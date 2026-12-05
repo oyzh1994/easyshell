@@ -16,7 +16,7 @@ import javafx.scene.Cursor;
  * MongoDB 视图设计标签页。
  *
  * @author oyzh
- * @since 2026-11-25
+ * @since 2026-11-03
  */
 public class ShellMongoViewDesignTab extends ShellMongoBaseTab {
 
@@ -48,19 +48,40 @@ public class ShellMongoViewDesignTab extends ShellMongoBaseTab {
         }
     }
 
+    /**
+     * 初始化
+     *
+     * @param view 视图
+     * @param dbItem 数据库Item
+     */
     public void init(MongoView view, ShellMongoDatabaseTreeItem dbItem) {
         this.controller().init(view, dbItem);
         this.flush();
     }
 
+    /**
+     * 获取视图名称
+     *
+     * @return 结果字符串
+     */
     public String viewName() {
         return this.controller().viewName();
     }
 
+    /**
+     * 获取数据库名称
+     *
+     * @return 结果字符串
+     */
     public String dbName() {
         return this.dbItem().dbName();
     }
 
+    /**
+     * 连接名称
+     *
+     * @return 结果字符串
+     */
     public String connectName() {
         return this.dbItem().connectName();
     }
@@ -75,6 +96,11 @@ public class ShellMongoViewDesignTab extends ShellMongoBaseTab {
         return this.controller().getDbItem();
     }
 
+    /**
+     * 判断是否为Unsaved
+     *
+     * @return 是否满足条件
+     */
     public boolean isUnsaved() {
         return this.controller().isUnsaved();
     }

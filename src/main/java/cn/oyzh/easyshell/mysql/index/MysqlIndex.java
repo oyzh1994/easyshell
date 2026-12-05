@@ -16,6 +16,9 @@ import cn.oyzh.fx.db.object.DBObject;
  */
 public class MysqlIndex extends DBObject implements DBIndex, ObjectCopier<MysqlIndex> {
 
+    /**
+     * 构造MysqlIndex实例
+     */
     public MysqlIndex() {
     }
 

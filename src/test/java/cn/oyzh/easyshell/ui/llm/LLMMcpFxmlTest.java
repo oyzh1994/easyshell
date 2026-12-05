@@ -24,6 +24,11 @@ import static org.junit.Assert.assertTrue;
 
 public class LLMMcpFxmlTest {
 
+    /**
+     * 启动JavaFx
+     *
+     * @throws Exception 异常
+     */
     @BeforeClass
     public static void startJavaFx() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -38,6 +43,11 @@ public class LLMMcpFxmlTest {
         assertTrue(startup.await(20, TimeUnit.SECONDS));
     }
 
+    /**
+     * 执行mcpPages加载ExpectedControllers处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void mcpPagesLoadWithExpectedControllers() throws Throwable {
         assertFxml("/fxml/llm/shellChat.fxml", ShellChatController.class);
@@ -47,6 +57,11 @@ public class LLMMcpFxmlTest {
         assertFxml("/fxml/llm/shellLLMUpdateMcpServer.fxml", ShellLLMUpdateMcpServerController.class);
     }
 
+    /**
+     * 执行mcp列表UsesRequestedTestJSONGlyphs处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void mcpListUsesRequestedTestAndJsonGlyphs() throws Throwable {
         Throwable[] error = new Throwable[1];
@@ -70,6 +85,13 @@ public class LLMMcpFxmlTest {
         }
     }
 
+    /**
+     * 断言Fxml
+     *
+     * @param resource 参数
+     * @param controllerType controller类型
+     * @throws Throwable 异常
+     */
     private static void assertFxml(String resource, Class<?> controllerType) throws Throwable {
         Throwable[] error = new Throwable[1];
         CountDownLatch done = new CountDownLatch(1);
@@ -90,6 +112,14 @@ public class LLMMcpFxmlTest {
         }
     }
 
+    /**
+     * 查找节点
+     *
+     * @param <T> 泛型类型
+     * @param parent 父级
+     * @param type 类型
+     * @return 处理结果
+     */
     private static <T extends Node> T findNode(Parent parent, Class<T> type) {
         for (Node child : parent.getChildrenUnmodifiable()) {
             if (type.isInstance(child)) {

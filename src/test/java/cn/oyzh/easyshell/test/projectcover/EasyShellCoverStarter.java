@@ -17,6 +17,12 @@ import java.net.URISyntaxException;
  */
 public class EasyShellCoverStarter extends Application {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws URISyntaxException 异常
+     */
     public static void main(String[] args) throws URISyntaxException {
         launch(EasyShellCoverStarter.class, args);
     }

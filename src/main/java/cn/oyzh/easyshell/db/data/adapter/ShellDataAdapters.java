@@ -43,6 +43,9 @@ public final class ShellDataAdapters {
 
     private static final ShellDataAdapter MONGO = new MongoDataAdapter();
 
+    /**
+     * 构造ShellDataAdapters实例
+     */
     private ShellDataAdapters() {
     }
 

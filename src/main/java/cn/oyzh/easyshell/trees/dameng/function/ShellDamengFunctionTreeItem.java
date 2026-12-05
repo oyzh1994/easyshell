@@ -136,9 +136,6 @@ public class ShellDamengFunctionTreeItem extends ShellDBFunctionTreeItem<ShellDB
         }
     }
 
-    /**
-     * 查看函数信息
-     */
     @Override
     public void showInfo() {
         ShellInfoViewFactory.functionInfo(this::loadFunctionInfo);

@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * H2 表检查设计组件。
  *
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class H2CheckControl extends H2Check {
 

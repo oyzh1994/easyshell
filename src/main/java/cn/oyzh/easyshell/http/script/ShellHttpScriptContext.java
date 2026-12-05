@@ -30,6 +30,13 @@ public class ShellHttpScriptContext {
 
     private ShellHttpResponse response;
 
+    /**
+     * 构造ShellHttpScriptContext实例
+     *
+     * @param workspace 参数
+     * @param request 请求
+     * @param environment 参数
+     */
     public ShellHttpScriptContext(ShellHttpWorkspace workspace, ShellHttpRequest request,
                                   ShellHttpEnvironment environment) {
         this.workspace = workspace;
@@ -37,34 +44,76 @@ public class ShellHttpScriptContext {
         this.environment = environment;
     }
 
+    /**
+     * 获取Workspace
+     *
+     * @return 获取到的Workspace
+     */
     public ShellHttpWorkspace getWorkspace() {
         return workspace;
     }
 
+    /**
+     * 获取请求
+     *
+     * @return 获取到的请求
+     */
     public ShellHttpRequest getRequest() {
         return request;
     }
 
+    /**
+     * 获取Environment
+     *
+     * @return 获取到的Environment
+     */
     public ShellHttpEnvironment getEnvironment() {
         return environment;
     }
 
+    /**
+     * 获取Variables
+     *
+     * @return 获取到的Variables
+     */
     public Map<String, String> getVariables() {
         return variables;
     }
 
+    /**
+     * 获取响应
+     *
+     * @return 获取到的响应
+     */
     public ShellHttpResponse getResponse() {
         return response;
     }
 
+    /**
+     * 设置响应
+     *
+     * @param response 响应
+     */
     public void setResponse(ShellHttpResponse response) {
         this.response = response;
     }
 
+    /**
+     * 获取TestResults
+     *
+     * @return 获取到的TestResults
+     */
     public List<TestResult> getTestResults() {
         return testResults;
     }
 
+    /**
+     * 添加Test结果
+     *
+     * @param name 名称
+     * @param passed 参数
+     * @param message 消息
+     */
     public void addTestResult(String name, boolean passed, String message) {
         this.testResults.add(new TestResult(name, passed, message));
     }

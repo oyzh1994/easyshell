@@ -28,10 +28,15 @@ import static org.junit.Assert.assertTrue;
 /**
  * SQLite 表字段列表刷新回归测试。
  *
- * @since 2026-11-05
+ * @since 2026-11-04
  */
 public class ShellSqliteTableColumnsRefreshTest {
 
+    /**
+     * 启动JavaFx
+     *
+     * @throws Exception 异常
+     */
     @BeforeClass
     public static void startJavaFx() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -43,6 +48,11 @@ public class ShellSqliteTableColumnsRefreshTest {
         assertTrue("JavaFX toolkit startup timed out", startup.await(20, TimeUnit.SECONDS));
     }
 
+    /**
+     * 执行表ColumnsReflectSchemaChangesWithoutReloading树处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void tableColumnsReflectSchemaChangesWithoutReloadingTree() throws Throwable {
         Path file = Files.createTempFile("easyshell-sqlite-columns-refresh-", ".db");
@@ -86,6 +96,11 @@ public class ShellSqliteTableColumnsRefreshTest {
         }
     }
 
+    /**
+     * 执行表记录编辑TriggersChange监听器处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void tableRecordEditTriggersChangeListener() throws Throwable {
         Path file = Files.createTempFile("easyshell-sqlite-record-change-", ".db");
@@ -146,6 +161,12 @@ public class ShellSqliteTableColumnsRefreshTest {
         }
     }
 
+    /**
+     * 获取客户端
+     *
+     * @param file 文件
+     * @return 处理结果
+     */
     private ShellSqliteClient client(Path file) {
         ShellConnect connect = new ShellConnect();
         connect.setName(file.getFileName().toString());

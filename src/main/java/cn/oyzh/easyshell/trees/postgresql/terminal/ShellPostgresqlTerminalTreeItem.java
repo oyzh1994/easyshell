@@ -13,7 +13,7 @@ import cn.oyzh.i18n.I18nHelper;
  * Postgresql数据库树终端节点
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2026-11-06
  */
 public class ShellPostgresqlTerminalTreeItem extends ShellDBTreeItem<ShellDBObjectTreeItemValue, ShellPostgresqlClient> {
 

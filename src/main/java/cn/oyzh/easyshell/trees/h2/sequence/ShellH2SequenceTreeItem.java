@@ -16,7 +16,7 @@ import cn.oyzh.fx.plus.window.StageManager;
  * H2 序列节点。
  *
  * @author oyzh
- * @since 2026-11-28
+ * @since 2026-12-02
  */
 public class ShellH2SequenceTreeItem extends ShellDBSequenceTreeItem<ShellDBObjectTreeItemValue, H2Sequence, ShellH2Client, ShellH2SequencesTreeItem> {
 

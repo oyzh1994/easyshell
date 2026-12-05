@@ -18,6 +18,9 @@ public class MongoGtCondition extends MongoCondition {
 
     public final static MongoGtCondition INSTANCE = new MongoGtCondition();
 
+    /**
+     * 构造MongoGtCondition实例
+     */
     public MongoGtCondition() {
         super(I18nHelper.gt(), ">");
     }

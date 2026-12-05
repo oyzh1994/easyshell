@@ -11,7 +11,7 @@ import java.util.Map;
  * Registry for built-in LLM provider templates.
  *
  * @author oyzh
- * @since 2026-10-31
+ * @since 2026-11-01
  */
 public final class LLMProviderTemplateManager {
 
@@ -19,10 +19,18 @@ public final class LLMProviderTemplateManager {
 
     private final Map<String, LLMProviderTemplate> templates = new LinkedHashMap<>();
 
+    /**
+     * 构造LLMProviderTemplateManager实例
+     */
     private LLMProviderTemplateManager() {
         this.registerBuiltIns();
     }
 
+    /**
+     * 注册
+     *
+     * @param template 参数
+     */
     public void register(LLMProviderTemplate template) {
         if (template == null) {
             throw new IllegalArgumentException("Template cannot be null");
@@ -32,18 +40,44 @@ public final class LLMProviderTemplateManager {
         }
     }
 
+    /**
+     * 注册
+     *
+     * @param id 标识
+     * @param name 名称
+     * @param baseUrl baseURL
+     * @param apiType api类型
+     */
     public void register(String id, String name, String baseUrl, LLMApiType apiType) {
         this.register(new LLMProviderTemplate(id, name, baseUrl, apiType));
     }
 
+    /**
+     * 获取Templates
+     *
+     * @return 获取到的Templates
+     */
     public List<LLMProviderTemplate> getTemplates() {
         return List.copyOf(this.templates.values());
     }
 
+    /**
+     * 获取Template
+     *
+     * @param id 标识
+     * @return 获取到的Template
+     */
     public LLMProviderTemplate getTemplate(String id) {
         return id == null ? null : this.templates.get(id);
     }
 
+    /**
+     * 查找Matching
+     *
+     * @param baseUrl baseURL
+     * @param apiType api类型
+     * @return 处理结果
+     */
     public LLMProviderTemplate findMatching(String baseUrl, LLMApiType apiType) {
         for (LLMProviderTemplate template : this.templates.values()) {
             if (template.matches(baseUrl, apiType)) {
@@ -70,6 +104,9 @@ public final class LLMProviderTemplateManager {
                 .toList();
     }
 
+    /**
+     * 注册BuiltIns
+     */
     private void registerBuiltIns() {
         // Providers are ordered by general ecosystem popularity and usage.
         this.register("openai", "OpenAI", "https://api.openai.com/v1", LLMApiType.OPENAI);

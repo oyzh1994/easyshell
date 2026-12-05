@@ -25,6 +25,9 @@ public class ZKCommandRegistryTest {
             "reqs", "ruok", "srst", "srvr", "wchc", "wchp", "wchs"
     );
 
+    /**
+     * 执行preservesLegacy命令Surface处理
+     */
     @Test
     public void preservesLegacyCommandSurface() {
         Set<String> actual = ZKCommandRegistry.commandNames().stream()
@@ -38,6 +41,11 @@ public class ZKCommandRegistryTest {
         }
     }
 
+    /**
+     * 执行discoversCliCommandsSupports版本Without连接处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void discoversCliCommandsAndSupportsVersionWithoutConnection() throws Exception {
         assertTrue(ZKCommandRegistry.contains("create"));
@@ -46,6 +54,9 @@ public class ZKCommandRegistryTest {
         assertTrue(output.contains("ZooKeeper CLI version:"));
     }
 
+    /**
+     * 执行discoversDeprecatedCliCommands处理
+     */
     @Test
     public void discoversDeprecatedCliCommands() {
         assertTrue(ZKCommandRegistry.find("ls").isPresent());
@@ -54,6 +65,9 @@ public class ZKCommandRegistryTest {
         assertTrue(ZKCommandRegistry.find("rmr").isPresent());
     }
 
+    /**
+     * 执行resolvesStat命令ByArgumentShape处理
+     */
     @Test
     public void resolvesStatCommandByArgumentShape() {
         ZKCommandDescriptor cliCommand = ZKCommandRegistry.find(List.of("stat", "/root")).orElseThrow();

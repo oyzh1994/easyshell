@@ -12,6 +12,11 @@ import cn.oyzh.event.EventUtil;
  * @since 2026-12-03
  */
 public class ShellDBQueryEventUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellDBQueryEventUtil() {
+    }
 
     /**
      * 查询新增事件

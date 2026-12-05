@@ -16,6 +16,9 @@ import static org.junit.Assert.assertTrue;
 
 public class SqlQueryCompletionParityTest {
 
+    /**
+     * 执行uppercaseKeywordsAreSuggested处理
+     */
     @Test
     public void uppercaseKeywordsAreSuggested() {
         String sql = "SEL";
@@ -33,6 +36,9 @@ public class SqlQueryCompletionParityTest {
                 ShellSqliteQueryTokenAnalyzer.INSTANCE.currentToken(sql, sql.length()), 0.5f), "SELECT");
     }
 
+    /**
+     * 执行promptsAreAvailableAfterWhitespace处理
+     */
     @Test
     public void promptsAreAvailableAfterWhitespace() {
         String sql = "SELECT * FROM ";
@@ -50,10 +56,21 @@ public class SqlQueryCompletionParityTest {
                 ShellSqliteQueryTokenAnalyzer.INSTANCE.currentToken(sql, sql.length()), 0.5f));
     }
 
+    /**
+     * 断言Contains
+     *
+     * @param items 参数
+     * @param content 参数
+     */
     private void assertContains(List<? extends DBQueryPromptItem> items, String content) {
         assertTrue(items.stream().anyMatch(item -> content.equals(item.getContent())));
     }
 
+    /**
+     * 断言NotEmpty
+     *
+     * @param items 参数
+     */
     private void assertNotEmpty(List<? extends DBQueryPromptItem> items) {
         assertFalse(items.isEmpty());
     }

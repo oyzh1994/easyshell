@@ -27,6 +27,11 @@ public class RDPPDUParser {
     
     private DataInputStream inputStream;
     
+    /**
+     * 构造RDPPDUParser实例
+     *
+     * @param inputStream 输入流
+     */
     public RDPPDUParser(DataInputStream inputStream) {
         this.inputStream = inputStream;
     }
@@ -59,6 +64,12 @@ public class RDPPDUParser {
         return packet;
     }
     
+    /**
+     * 解析RDP头信息
+     *
+     * @param packet 数据包
+     * @param buffer 缓冲区
+     */
     private void parseRDPHeader(RDPPacket packet, ByteBuffer buffer) {
         // X.224 COTP Data PDU
         byte code = buffer.get();
@@ -91,6 +102,8 @@ public class RDPPDUParser {
     
     /**
      * 解析 Server Update (位图更新)
+     *
+     * @param updateData 更新数据
      */
     public BitmapUpdate parseBitmapUpdate(byte[] updateData) throws IOException {
         ByteBuffer buffer = ByteBuffer.wrap(updateData);
@@ -115,6 +128,12 @@ public class RDPPDUParser {
         return bitmapUpdate;
     }
     
+    /**
+     * 解析Bitmap数据
+     *
+     * @param buffer 缓冲区
+     * @return 处理结果
+     */
     private BitmapData parseBitmapData(ByteBuffer buffer) {
         BitmapData bitmap = new BitmapData();
         
@@ -148,12 +167,24 @@ public class RDPPDUParser {
         return bitmap;
     }
     
+    /**
+     * 读取UInt16LE
+     *
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private short readUInt16LE() throws IOException {
         byte[] bytes = new byte[2];
         inputStream.readFully(bytes);
         return (short) ((bytes[1] << 8) | (bytes[0] & 0xFF));
     }
     
+    /**
+     * 读取UInt16LE
+     *
+     * @param buffer 缓冲区
+     * @return 处理结果
+     */
     private short readUInt16LE(ByteBuffer buffer) {
         return buffer.getShort();
     }

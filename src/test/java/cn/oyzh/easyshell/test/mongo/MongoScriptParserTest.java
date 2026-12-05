@@ -10,6 +10,9 @@ import static org.junit.Assert.assertTrue;
 
 public class MongoScriptParserTest {
 
+    /**
+     * 执行parsesIndentedStatements处理
+     */
     @Test
     public void parsesIndentedStatements() {
         String script = """
@@ -24,6 +27,9 @@ public class MongoScriptParserTest {
         assertEquals("    db.getCollection('users').countDocuments({status: 'active'});", statements.get(1));
     }
 
+    /**
+     * 执行keepsMultilineStatementTogether处理
+     */
     @Test
     public void keepsMultilineStatementTogether() {
         String script = """
@@ -40,6 +46,9 @@ public class MongoScriptParserTest {
         assertTrue(statements.getFirst().endsWith("]);"));
     }
 
+    /**
+     * 执行ignoresStatementsThatAreNotMongo数据库Commands处理
+     */
     @Test
     public void ignoresStatementsThatAreNotMongoDbCommands() {
         String script = """

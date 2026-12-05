@@ -8,6 +8,9 @@ import java.util.List;
  */
 public class ShellDBSetValueUtil {
 
+    /**
+     * 构造ShellDBSetValueUtil实例
+     */
     private ShellDBSetValueUtil() {
     }
 

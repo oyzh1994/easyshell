@@ -21,6 +21,9 @@ import static org.junit.Assert.fail;
  */
 public class SQLiteColumnKindTest {
 
+    /**
+     * 测试Normal列DropsGenerated属性
+     */
     @Test
     public void testNormalColumnDropsGeneratedAttributes() {
         SQLiteColumn column = new SQLiteColumn("name");
@@ -43,6 +46,9 @@ public class SQLiteColumnKindTest {
         assertTrue(sql.contains("DEFAULT 'unknown'"));
     }
 
+    /**
+     * 测试Generated列DropsNormal属性
+     */
     @Test
     public void testGeneratedColumnDropsNormalAttributes() {
         SQLiteColumn column = new SQLiteColumn("generated_name");
@@ -66,6 +72,9 @@ public class SQLiteColumnKindTest {
         assertFalse(sql.contains("AUTOINCREMENT"));
     }
 
+    /**
+     * 测试创建表SanitizesKindRequiresGeneratedExpression
+     */
     @Test
     public void testCreateTableSanitizesKindAndRequiresGeneratedExpression() {
         SQLiteColumn normal = new SQLiteColumn("normal");
@@ -97,6 +106,11 @@ public class SQLiteColumnKindTest {
         }
     }
 
+    /**
+     * 测试列KindUiWiringEcho状态
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testColumnKindUiWiringAndEchoState() throws Exception {
         SQLiteColumn parsedGenerated = SQLiteColumnDefinitionParser.parseColumn(

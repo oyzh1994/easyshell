@@ -18,6 +18,9 @@ import java.util.Locale;
  */
 public class ShellDriverStatusTableColumn extends FXTableColumn<JdbcDriver, String> {
 
+    /**
+     * 构造ShellDriverStatusTableColumn实例
+     */
     public ShellDriverStatusTableColumn() {
         this.setCellValueFactory(data -> {
             JdbcDriver driver = data.getValue();
@@ -29,6 +32,12 @@ public class ShellDriverStatusTableColumn extends FXTableColumn<JdbcDriver, Stri
         this.setCellFactory(column -> new StatusCell());
     }
 
+    /**
+     * 获取localize
+     *
+     * @param status 状态
+     * @return 结果字符串
+     */
     private static String localize(String status) {
         if (status == null) {
             return "";
@@ -48,6 +57,9 @@ public class ShellDriverStatusTableColumn extends FXTableColumn<JdbcDriver, Stri
 
         private final FXLabel versionLabel = new FXLabel();
 
+        /**
+         * 构造StatusCell实例
+         */
         private StatusCell() {
             this.content.setSpacing(3);
             this.content.getStyleClass().add("driver-status-cell");

@@ -18,6 +18,9 @@ import static org.junit.Assert.assertTrue;
  */
 public class ShellQueryIndexTest {
 
+    /**
+     * 执行scopesAreIsolatedFromEachOther处理
+     */
     @Test
     public void scopesAreIsolatedFromEachOther() {
         ShellQueryIndex<String, String, String, String, String, String> index = new ShellQueryIndex<>();
@@ -37,6 +40,9 @@ public class ShellQueryIndexTest {
         assertEquals("db1.schema1", index.currentScope());
     }
 
+    /**
+     * 执行默认值作用域IsUsedBeforeActivation处理
+     */
     @Test
     public void defaultScopeIsUsedBeforeActivation() {
         ShellQueryIndex<String, String, String, String, String, String> index = new ShellQueryIndex<>();
@@ -49,6 +55,9 @@ public class ShellQueryIndexTest {
         assertNull(index.currentScope());
     }
 
+    /**
+     * 执行same作用域ReusesSame索引处理
+     */
     @Test
     public void sameScopeReusesTheSameIndex() {
         ShellQueryIndex<String, String, String, String, String, String> index = new ShellQueryIndex<>();
@@ -62,6 +71,9 @@ public class ShellQueryIndexTest {
         assertEquals(List.of("t1"), index.tables());
     }
 
+    /**
+     * 清空Resets作用域数据
+     */
     @Test
     public void clearResetsScopeData() {
         ShellQueryIndex<String, String, String, String, String, String> index = new ShellQueryIndex<>();

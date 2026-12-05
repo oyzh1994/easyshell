@@ -151,9 +151,6 @@ public class ShellOracleViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
         }
     }
 
-    /**
-     * 查看视图信息
-     */
     @Override
     public void showInfo() {
         ShellInfoViewFactory.viewInfo(this::loadViewInfo);

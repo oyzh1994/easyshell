@@ -21,7 +21,7 @@ import javafx.stage.WindowEvent;
  * DB2 的 CREATE DATABASE 只能在实例级通过命令行执行，此页面保留入口，操作时会给出明确的提示。
  *
  * @author oyzh
- * @since 2026-12-03
+ * @since 2026-09-02
  */
 @StageAttribute(
         stageStyle = FXStageStyle.EXTENDED,

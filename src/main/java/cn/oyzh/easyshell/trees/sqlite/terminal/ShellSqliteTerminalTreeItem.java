@@ -13,7 +13,7 @@ import cn.oyzh.i18n.I18nHelper;
  * SQLite终端树节点
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellSqliteTerminalTreeItem extends ShellSqliteTreeItem<ShellDBObjectTreeItemValue> {
 
@@ -27,11 +27,6 @@ public class ShellSqliteTerminalTreeItem extends ShellSqliteTreeItem<ShellDBObje
         this.setValue(new ShellDBObjectTreeItemValue(this, I18nHelper::terminal, TerminalSVGGlyph::new));
     }
 
-    /**
-     * 获取父节点
-     *
-     * @return 父节点
-     */
     @Override
     public ShellSqliteRootTreeItem parent() {
         return (ShellSqliteRootTreeItem) super.parent();

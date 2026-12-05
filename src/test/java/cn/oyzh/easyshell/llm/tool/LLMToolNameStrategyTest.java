@@ -13,6 +13,9 @@ import static org.junit.Assert.fail;
 
 public class LLMToolNameStrategyTest {
 
+    /**
+     * 执行suggestsSnakeCaseToolForSnakeCaseAlias处理
+     */
     @Test
     public void suggestsSnakeCaseToolForSnakeCaseAlias() {
         assertEquals("ssh_execute_command",
@@ -22,6 +25,9 @@ public class LLMToolNameStrategyTest {
                 LLMToolNameStrategy.suggest(List.of("list_file", "list_files"), "list_files"));
     }
 
+    /**
+     * 执行returnsCorrectiveTool结果InsteadThrowing处理
+     */
     @Test
     public void returnsCorrectiveToolResultInsteadOfThrowing() {
         ToolExecutionRequest request = ToolExecutionRequest.builder()
@@ -39,6 +45,9 @@ public class LLMToolNameStrategyTest {
         assertTrue(result.text().contains("Did you mean 'ssh_execute_command'?"));
     }
 
+    /**
+     * 执行doesNotSuggestUnrelatedTool处理
+     */
     @Test
     public void doesNotSuggestAnUnrelatedTool() {
         assertEquals(null,
@@ -46,6 +55,9 @@ public class LLMToolNameStrategyTest {
                         List.of("ssh_get_connection_info", "ssh_execute_command"), "delete_everything"));
     }
 
+    /**
+     * 执行rejectsDuplicateToolNamesBeforeRegistration处理
+     */
     @Test
     public void rejectsDuplicateToolNamesBeforeRegistration() {
         try {
@@ -59,6 +71,9 @@ public class LLMToolNameStrategyTest {
         }
     }
 
+    /**
+     * 执行acceptsUniqueToolNames处理
+     */
     @Test
     public void acceptsUniqueToolNames() {
         LLMToolNameStrategy.validateUnique(
@@ -67,6 +82,11 @@ public class LLMToolNameStrategyTest {
 
     private static final class FirstToolGroup {
 
+        /**
+         * 获取first
+         *
+         * @return 结果字符串
+         */
         @Tool(name = "duplicate_tool", value = "first")
         public String first() {
             return "first";
@@ -75,6 +95,11 @@ public class LLMToolNameStrategyTest {
 
     private static final class SecondToolGroup {
 
+        /**
+         * 获取second
+         *
+         * @return 结果字符串
+         */
         @Tool(name = "duplicate_tool", value = "second")
         public String second() {
             return "second";

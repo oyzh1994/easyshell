@@ -50,6 +50,11 @@ import cn.oyzh.event.EventUtil;
  * @since 2026-09-02
  */
 public class ShellOracleEventUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellOracleEventUtil() {
+    }
 
     /**
      * 表打开事件
@@ -394,6 +399,12 @@ public class ShellOracleEventUtil {
         EventUtil.post(event);
     }
 
+    /**
+     * 执行designSequence处理
+     *
+     * @param sequence 参数
+     * @param dbItem 数据库Item
+     */
     public static void designSequence(OracleSequence sequence, ShellOracleSchemaTreeItem dbItem) {
         ShellDBSequenceDesignEvent event = new ShellDBSequenceDesignEvent();
         event.data(sequence);
@@ -401,12 +412,24 @@ public class ShellOracleEventUtil {
         EventUtil.post(event);
     }
 
+    /**
+     * 执行dropSequence处理
+     *
+     * @param treeItem 树Item
+     */
     public static void dropSequence(ShellOracleSequenceTreeItem treeItem) {
         ShellDBSequenceDroppedEvent event = new ShellDBSequenceDroppedEvent();
         event.data(treeItem);
         EventUtil.postSync(event);
     }
 
+    /**
+     * 执行sequenceRenamed处理
+     *
+     * @param oldSequenceName 旧Sequence名称
+     * @param newSequenceName newSequence名称
+     * @param dbItem 数据库Item
+     */
     public static void sequenceRenamed(String oldSequenceName, String newSequenceName, ShellOracleSchemaTreeItem dbItem) {
         ShellDBSequenceRenamedEvent event = new ShellDBSequenceRenamedEvent();
         event.setDbItem(dbItem);

@@ -179,6 +179,7 @@ public class ShellDb2DataImportHandler extends DBDataImportHandler<String> {
      *
      * @param reader 类型文件读取器
      * @param count  读取数量
+     * @param columns 参数
      * @return 记录列表
      * @throws Exception 异常
      */
@@ -231,6 +232,12 @@ public class ShellDb2DataImportHandler extends DBDataImportHandler<String> {
         this.addInsert(sqlList);
     }
 
+    /**
+     * 判断是否requiresBindingImport
+     *
+     * @param columns 参数
+     * @return 是否满足条件
+     */
     private boolean requiresBindingImport(DBColumns<Db2Column> columns) {
         for (Db2Column column : columns) {
             String type = column.getType() == null ? "" : column.getType().toUpperCase();
@@ -244,6 +251,13 @@ public class ShellDb2DataImportHandler extends DBDataImportHandler<String> {
         return false;
     }
 
+    /**
+     * 转换Bind值
+     *
+     * @param column 列
+     * @param value 值
+     * @return 处理结果
+     */
     private Object convertBindValue(Db2Column column, Object value) {
         if ((this.isCsvType() || this.isTxtType() || this.isExcelType())
                 && value instanceof String) {

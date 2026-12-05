@@ -10,6 +10,9 @@ import static org.junit.Assert.assertEquals;
 
 public class PostgresqlQuerySchemaTest {
 
+    /**
+     * 执行fillsMissing列SchemaFromExecutingSchema处理
+     */
     @Test
     public void fillsMissingColumnSchemaFromExecutingSchema() {
         PostgresqlColumn column = new PostgresqlColumn("id");
@@ -23,6 +26,9 @@ public class PostgresqlQuerySchemaTest {
         assertEquals("demo", result.schema());
     }
 
+    /**
+     * 执行keepsSchemaReturnedByMetadata处理
+     */
     @Test
     public void keepsSchemaReturnedByMetadata() {
         PostgresqlColumn column = new PostgresqlColumn("id");

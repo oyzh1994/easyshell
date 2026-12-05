@@ -15,7 +15,7 @@ import java.util.Map;
 /**
  * SQLite 数据导出处理器。
  *
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class SQLiteDataExportHandler extends DBDataExportHandler {
 
@@ -25,6 +25,12 @@ public class SQLiteDataExportHandler extends DBDataExportHandler {
 
     private List<SQLiteDataExportTable> tables;
 
+    /**
+     * 构造SQLiteDataExportHandler实例
+     *
+     * @param client 客户端
+     * @param dbName 数据库名称
+     */
     public SQLiteDataExportHandler(ShellSqliteClient client, String dbName) {
         super(DBDialect.SQLITE);
         this.dbName = dbName;
@@ -50,6 +56,12 @@ public class SQLiteDataExportHandler extends DBDataExportHandler {
         this.message("Export Finished");
     }
 
+    /**
+     * 执行export表处理
+     *
+     * @param table 表
+     * @throws Exception 异常
+     */
     private void exportTable(SQLiteDataExportTable table) throws Exception {
         List<SQLiteColumn> columns = table.selectedColumns();
         if (columns.isEmpty()) {
@@ -99,46 +111,101 @@ public class SQLiteDataExportHandler extends DBDataExportHandler {
         this.message("Exported " + table.getName() + " -> " + table.getFilePath());
     }
 
+    /**
+     * 设置Tables
+     *
+     * @param tables 参数
+     */
     public void setTables(List<SQLiteDataExportTable> tables) {
         this.tables = tables;
     }
 
+    /**
+     * 获取配置
+     *
+     * @return 获取到的配置
+     */
     public DBDataExportConfig getConfig() {
         return this.config;
     }
 
+    /**
+     * 获取客户端
+     *
+     * @return 获取到的客户端
+     */
     public ShellSqliteClient getClient() {
         return this.client;
     }
 
+    /**
+     * 执行日期格式处理
+     *
+     * @param value 值
+     */
     public void dateFormat(String value) {
         this.config.setDateFormat(value);
     }
 
+    /**
+     * 执行includeTitle处理
+     *
+     * @param value 值
+     */
     public void includeTitle(boolean value) {
         this.config.setIncludeTitle(value);
     }
 
+    /**
+     * 将字段转换为Attr
+     *
+     * @param value 值
+     */
     public void fieldToAttr(boolean value) {
         this.config.setFieldToAttr(value);
     }
 
+    /**
+     * 执行early版本处理
+     *
+     * @param value 值
+     */
     public void earlyVersion(boolean value) {
         this.config.setEarlyVersion(value);
     }
 
+    /**
+     * 执行字段分隔符处理
+     *
+     * @param value 值
+     */
     public void fieldSeparator(String value) {
         this.config.setFieldSeparator(value);
     }
 
+    /**
+     * 执行记录分隔符处理
+     *
+     * @param value 值
+     */
     public void recordSeparator(String value) {
         this.config.setRecordSeparator(value);
     }
 
+    /**
+     * 执行txtIdentifier处理
+     *
+     * @param value 值
+     */
     public void txtIdentifier(String value) {
         this.config.setTxtIdentifier(value);
     }
 
+    /**
+     * 执行字符集处理
+     *
+     * @param value 值
+     */
     public void charset(String value) {
         this.config.setCharset(value);
     }

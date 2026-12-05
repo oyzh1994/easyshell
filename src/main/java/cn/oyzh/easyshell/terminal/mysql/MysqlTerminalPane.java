@@ -46,6 +46,11 @@ public class MysqlTerminalPane extends DBTerminalPane {
      */
     private ShellMysqlClient client;
 
+    /**
+     * 获取客户端
+     *
+     * @return 获取到的客户端
+     */
     public ShellMysqlClient getClient() {
         return client;
     }
@@ -224,6 +229,11 @@ public class MysqlTerminalPane extends DBTerminalPane {
         }
     }
 
+    /**
+     * 获取ShellConnect
+     *
+     * @return 处理结果
+     */
     public ShellConnect shellConnect() {
         return this.getClient().getShellConnect();
     }
@@ -240,9 +250,6 @@ public class MysqlTerminalPane extends DBTerminalPane {
 //        this.saveFontSize();
 //    }
 
-    /**
-     * 保存字体大小
-     */
     @Override
     protected void saveFontSize() {
         ShellSetting setting = ShellSettingStore.SETTING;

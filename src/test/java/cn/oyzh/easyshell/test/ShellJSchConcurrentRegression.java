@@ -54,9 +54,17 @@ import java.util.concurrent.atomic.AtomicLong;
 
 public final class ShellJSchConcurrentRegression {
 
+    /**
+     * 构造ShellJSchConcurrentRegression实例
+     */
     private ShellJSchConcurrentRegression() {
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         try {
             run(args);
@@ -68,6 +76,12 @@ public final class ShellJSchConcurrentRegression {
         }
     }
 
+    /**
+     * 执行运行逻辑
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     private static void run(String[] args) throws Exception {
         String host;
         String user;
@@ -139,6 +153,15 @@ public final class ShellJSchConcurrentRegression {
         }
     }
 
+    /**
+     * 校验Forwarding
+     *
+     * @param client 客户端
+     * @param host 主机
+     * @param user 用户
+     * @param password 密码
+     * @throws Exception 异常
+     */
     private static void requireForwarding(ShellSSHClient client, String host, String user, String password) throws Exception {
         SSHConnect connect = new SSHConnect();
         connect.setHost(host.contains(":") ? host.substring(0, host.lastIndexOf(':')) : host);
@@ -196,6 +219,16 @@ public final class ShellJSchConcurrentRegression {
         }
     }
 
+    /**
+     * 获取tunnel
+     *
+     * @param type 类型
+     * @param localHost local主机
+     * @param localPort local端口
+     * @param remoteHost remote主机
+     * @param remotePort remote端口
+     * @return 处理结果
+     */
     private static SSHTunneling tunnel(String type, String localHost, int localPort, String remoteHost, int remotePort) {
         SSHTunneling tunneling = new SSHTunneling();
         tunneling.setType(type);
@@ -206,6 +239,14 @@ public final class ShellJSchConcurrentRegression {
         return tunneling;
     }
 
+    /**
+     * 创建Remote端口
+     *
+     * @param session 会话
+     * @param existing 参数
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static int newRemotePort(Session session, Set<String> existing) throws Exception {
         for (String forwarding : session.getPortForwardingR()) {
             if (!existing.contains(forwarding)) {
@@ -215,12 +256,25 @@ public final class ShellJSchConcurrentRegression {
         throw new IllegalStateException("remote forwarding port was not registered");
     }
 
+    /**
+     * 获取free端口
+     *
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static int freePort() throws IOException {
         try (ServerSocket socket = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
             return socket.getLocalPort();
         }
     }
 
+    /**
+     * 校验SocketEcho
+     *
+     * @param port 端口
+     * @param token 令牌
+     * @throws Exception 异常
+     */
     private static void requireSocketEcho(int port, String token) throws Exception {
         try (Socket socket = new Socket()) {
             socket.connect(new InetSocketAddress(InetAddress.getLoopbackAddress(), port), 15000);
@@ -234,12 +288,25 @@ public final class ShellJSchConcurrentRegression {
         }
     }
 
+    /**
+     * 校验Socks5Banner
+     *
+     * @param port 端口
+     * @throws Exception 异常
+     */
     private static void requireSocks5Banner(int port) throws Exception {
         try (Socket socket = openSocks5(port, "127.0.0.1", 22)) {
             requireSshBanner(socket);
         }
     }
 
+    /**
+     * 校验Socks5HalfClose
+     *
+     * @param proxyPort proxy端口
+     * @param echoPort echo端口
+     * @throws Exception 异常
+     */
     private static void requireSocks5HalfClose(int proxyPort, int echoPort) throws Exception {
         String token = "jsch-socks5-half-close-" + UUID.randomUUID();
         try (Socket socket = openSocks5(proxyPort, "127.0.0.1", echoPort)) {
@@ -253,6 +320,15 @@ public final class ShellJSchConcurrentRegression {
         }
     }
 
+    /**
+     * 打开Socks5
+     *
+     * @param proxyPort proxy端口
+     * @param host 主机
+     * @param targetPort 目标端口
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static Socket openSocks5(int proxyPort, String host, int targetPort) throws Exception {
         Socket socket = new Socket();
         try {
@@ -284,6 +360,14 @@ public final class ShellJSchConcurrentRegression {
         }
     }
 
+    /**
+     * 校验Socks4Banner
+     *
+     * @param proxyPort proxy端口
+     * @param host 主机
+     * @param targetPort 目标端口
+     * @throws Exception 异常
+     */
     private static void requireSocks4Banner(int proxyPort, String host, int targetPort) throws Exception {
         byte[] address = InetAddress.getByName(host).getAddress();
         if (address.length != 4) {
@@ -312,6 +396,12 @@ public final class ShellJSchConcurrentRegression {
         }
     }
 
+    /**
+     * 校验MalformedSocksRecovery
+     *
+     * @param proxyPort proxy端口
+     * @throws Exception 异常
+     */
     private static void requireMalformedSocksRecovery(int proxyPort) throws Exception {
         try (Socket socket = new Socket()) {
             socket.connect(new InetSocketAddress(InetAddress.getLoopbackAddress(), proxyPort), 15000);
@@ -326,6 +416,13 @@ public final class ShellJSchConcurrentRegression {
         requireSocks4Banner(proxyPort, "127.0.0.1", 22);
     }
 
+    /**
+     * 执行skipSocks地址处理
+     *
+     * @param input 输入
+     * @param addressType 地址类型
+     * @throws IOException 异常
+     */
     private static void skipSocksAddress(InputStream input, int addressType) throws IOException {
         int length = switch (addressType) {
             case 1 -> 4;
@@ -341,6 +438,12 @@ public final class ShellJSchConcurrentRegression {
         }
     }
 
+    /**
+     * 校验SshBanner
+     *
+     * @param port 端口
+     * @throws Exception 异常
+     */
     private static void requireSshBanner(int port) throws Exception {
         try (Socket socket = new Socket()) {
             socket.connect(new InetSocketAddress(InetAddress.getLoopbackAddress(), port), 15000);
@@ -348,6 +451,12 @@ public final class ShellJSchConcurrentRegression {
         }
     }
 
+    /**
+     * 校验SshBanner
+     *
+     * @param socket 参数
+     * @throws IOException 异常
+     */
     private static void requireSshBanner(Socket socket) throws IOException {
         socket.setSoTimeout(15000);
         String banner = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8)).readLine();
@@ -361,6 +470,11 @@ public final class ShellJSchConcurrentRegression {
         private final ServerSocket socket;
         private final int port;
 
+        /**
+         * 构造EchoServer实例
+         *
+         * @throws IOException 异常
+         */
         private EchoServer() throws IOException {
             this.socket = new ServerSocket(0, 50, InetAddress.getLoopbackAddress());
             this.port = this.socket.getLocalPort();
@@ -384,6 +498,12 @@ public final class ShellJSchConcurrentRegression {
         }
     }
 
+    /**
+     * 校验Shell
+     *
+     * @param client 客户端
+     * @throws Exception 异常
+     */
     private static void requireShell(ShellSSHClient client) throws Exception {
         ShellSSHShell shell = client.openShell();
         String token = "jsch-shell-" + UUID.randomUUID();
@@ -418,6 +538,12 @@ public final class ShellJSchConcurrentRegression {
         reopened.close();
     }
 
+    /**
+     * 校验Sftp
+     *
+     * @param client 客户端
+     * @throws Exception 异常
+     */
     private static void requireSftp(ShellSSHClient client) throws Exception {
         String suffix = UUID.randomUUID().toString();
         byte[] content = ("jsch-sftp-" + suffix).getBytes(StandardCharsets.UTF_8);
@@ -482,6 +608,14 @@ public final class ShellJSchConcurrentRegression {
         }
     }
 
+    /**
+     * 校验SftpStreams
+     *
+     * @param sftp 参数
+     * @param remote 参数
+     * @param content 参数
+     * @throws Exception 异常
+     */
     private static void requireSftpStreams(ShellSFTPClient sftp, String remote, byte[] content) throws Exception {
         AtomicLong uploadProgress = new AtomicLong();
         try (OutputStream output = sftp.putStream(remote, length -> {
@@ -516,6 +650,14 @@ public final class ShellJSchConcurrentRegression {
         sftp.delete(remote);
     }
 
+    /**
+     * 校验SftpDeep删除
+     *
+     * @param sftp 参数
+     * @param tree 树
+     * @param content 参数
+     * @throws Exception 异常
+     */
     private static void requireSftpDeepDelete(ShellSFTPClient sftp, String tree, byte[] content) throws Exception {
         sftp.createDirRecursive(tree);
         String current = tree;
@@ -534,6 +676,12 @@ public final class ShellJSchConcurrentRegression {
         }
     }
 
+    /**
+     * 执行cleanupRemote文件处理
+     *
+     * @param sftp 参数
+     * @param remote 参数
+     */
     private static void cleanupRemoteFile(ShellSFTPClient sftp, String remote) {
         try {
             if (sftp.exist(remote)) {
@@ -543,6 +691,12 @@ public final class ShellJSchConcurrentRegression {
         }
     }
 
+    /**
+     * 执行cleanupRemote树处理
+     *
+     * @param sftp 参数
+     * @param remote 参数
+     */
     private static void cleanupRemoteTree(ShellSFTPClient sftp, String remote) {
         try {
             if (sftp.exist(remote)) {
@@ -552,6 +706,13 @@ public final class ShellJSchConcurrentRegression {
         }
     }
 
+    /**
+     * 校验SftpReconnect
+     *
+     * @param client 客户端
+     * @param round 参数
+     * @throws Exception 异常
+     */
     private static void requireSftpReconnect(ShellSSHClient client, int round) throws Exception {
         String remote = "/tmp/easyshell-jsch-reconnect-" + round + "-" + UUID.randomUUID();
         ShellSFTPClient sftp = client.sftpClient();
@@ -565,6 +726,14 @@ public final class ShellJSchConcurrentRegression {
         }
     }
 
+    /**
+     * 校验FailedStartCleanup
+     *
+     * @param host 主机
+     * @param user 用户
+     * @param password 密码
+     * @throws Exception 异常
+     */
     private static void requireFailedStartCleanup(String host, String user, String password) throws Exception {
         try (ServerSocket occupied = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
             ShellTunnelingConfig tunneling = new ShellTunnelingConfig();
@@ -599,6 +768,14 @@ public final class ShellJSchConcurrentRegression {
         }
     }
 
+    /**
+     * 校验TunnelReconnect
+     *
+     * @param host 主机
+     * @param user 用户
+     * @param password 密码
+     * @throws Exception 异常
+     */
     private static void requireTunnelReconnect(String host, String user, String password) throws Exception {
         int localPort = freePort();
         ShellTunnelingConfig tunneling = new ShellTunnelingConfig();
@@ -632,6 +809,12 @@ public final class ShellJSchConcurrentRegression {
         }
     }
 
+    /**
+     * 校验MonitorConcurrency
+     *
+     * @param client 客户端
+     * @throws Exception 异常
+     */
     private static void requireMonitorConcurrency(ShellSSHClient client) throws Exception {
         try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
             List<Callable<Object>> tasks = new ArrayList<>();
@@ -644,6 +827,12 @@ public final class ShellJSchConcurrentRegression {
         }
     }
 
+    /**
+     * 校验Monitor
+     *
+     * @param monitor 参数
+     * @return 处理结果
+     */
     private static ShellServerMonitor requireMonitor(ShellServerMonitor monitor) {
         if (monitor == null) {
             throw new IllegalStateException("server monitor is null");
@@ -651,6 +840,11 @@ public final class ShellJSchConcurrentRegression {
         return monitor;
     }
 
+    /**
+     * 校验Docker命令
+     *
+     * @param client 客户端
+     */
     private static void requireDockerCommand(ShellSSHClient client) {
         String output = client.dockerExec().docker_version();
         if (output == null) {
@@ -658,6 +852,12 @@ public final class ShellJSchConcurrentRegression {
         }
     }
 
+    /**
+     * 校验服务端信息
+     *
+     * @param info 信息
+     * @return 处理结果
+     */
     private static ShellServerInfo requireServerInfo(ShellServerInfo info) {
         if (info == null) {
             throw new IllegalStateException("server info is null");
@@ -665,6 +865,12 @@ public final class ShellJSchConcurrentRegression {
         return info;
     }
 
+    /**
+     * 校验Process信息
+     *
+     * @param processes 参数
+     * @return 结果集合
+     */
     private static List<ShellProcessInfo> requireProcessInfo(List<ShellProcessInfo> processes) {
         if (processes == null || processes.isEmpty()) {
             throw new IllegalStateException("process info is empty");
@@ -672,6 +878,11 @@ public final class ShellJSchConcurrentRegression {
         return processes;
     }
 
+    /**
+     * 校验ProcessNetwork速度
+     *
+     * @param processes 参数
+     */
     private static void requireProcessNetworkSpeed(List<ShellProcessInfo> processes) {
         requireProcessInfo(processes);
         boolean networkParsed = processes.stream()
@@ -681,6 +892,12 @@ public final class ShellJSchConcurrentRegression {
         }
     }
 
+    /**
+     * 校验Exec超时时间
+     *
+     * @param client 客户端
+     * @throws Exception 异常
+     */
     private static void requireExecTimeout(ShellSSHClient client) throws Exception {
         long start = System.currentTimeMillis();
         client.exec("sleep 3; echo jsch-timeout-marker", 300);
@@ -693,6 +910,13 @@ public final class ShellJSchConcurrentRegression {
         }
     }
 
+    /**
+     * 校验Exec
+     *
+     * @param client 客户端
+     * @param round 参数
+     * @return 结果字符串
+     */
     private static String requireExec(ShellSSHClient client, int round) {
         String token = "jsch-concurrent-" + round;
         String output = client.exec("echo " + token);
@@ -702,6 +926,11 @@ public final class ShellJSchConcurrentRegression {
         return output;
     }
 
+    /**
+     * 校验路径Injection
+     *
+     * @param client 客户端
+     */
     private static void requirePathInjection(ShellSSHClient client) {
         if (client.isWindows()) {
             return;
@@ -719,6 +948,9 @@ public final class ShellJSchConcurrentRegression {
         }
     }
 
+    /**
+     * 校验Os类型Matching
+     */
     private static void requireOsTypeMatching() {
         requireOsType("Darwin", true, false, false, false);
         requireOsType("Macos", true, false, false, false);
@@ -735,6 +967,15 @@ public final class ShellJSchConcurrentRegression {
         requireOsType("CYGWIN_NT-10.0", false, false, false, true);
     }
 
+    /**
+     * 校验Os类型
+     *
+     * @param osType os类型
+     * @param macos 参数
+     * @param linux 参数
+     * @param unix 参数
+     * @param windows 参数
+     */
     private static void requireOsType(String osType, boolean macos, boolean linux, boolean unix, boolean windows) {
         OsTypeClient client = new OsTypeClient(osType);
         if (client.isMacos() != macos || client.isLinux() != linux || client.isUnix() != unix || client.isWindows() != windows) {
@@ -742,6 +983,13 @@ public final class ShellJSchConcurrentRegression {
         }
     }
 
+    /**
+     * 校验文件信息Pooling
+     *
+     * @param sftp 参数
+     * @param remote 参数
+     * @throws Exception 异常
+     */
     private static void requireFileInfoPooling(ShellSFTPClient sftp, String remote) throws Exception {
         ShellSFTPChannelPool pool = sftpChannelPool(sftp);
         for (int index = 0; index < 100; index++) {
@@ -755,6 +1003,12 @@ public final class ShellJSchConcurrentRegression {
         }
     }
 
+    /**
+     * 校验Sftp池Concurrency
+     *
+     * @param client 客户端
+     * @throws Exception 异常
+     */
     private static void requireSftpPoolConcurrency(ShellSSHClient client) throws Exception {
         try (ShellSFTPClient shared = new ShellSFTPClient(client.getShellConnect(), client.getSession(), false)) {
             shared.start(15000);
@@ -836,6 +1090,12 @@ public final class ShellJSchConcurrentRegression {
         }
     }
 
+    /**
+     * 校验Sftp池Reuse
+     *
+     * @param client 客户端
+     * @throws Exception 异常
+     */
     private static void requireSftpPoolReuse(ShellSSHClient client) throws Exception {
         try (ShellSFTPClient shared = new ShellSFTPClient(client.getShellConnect(), client.getSession(), false)) {
             shared.start(15000);
@@ -871,6 +1131,12 @@ public final class ShellJSchConcurrentRegression {
         }
     }
 
+    /**
+     * 校验SftpBorrow超时时间
+     *
+     * @param client 客户端
+     * @throws Exception 异常
+     */
     private static void requireSftpBorrowTimeout(ShellSSHClient client) throws Exception {
         ShellConnect timeoutConnect = new ShellConnect();
         timeoutConnect.setConnectTimeOut(3);
@@ -904,6 +1170,12 @@ public final class ShellJSchConcurrentRegression {
         }
     }
 
+    /**
+     * 校验SftpBorrowedCleanup
+     *
+     * @param client 客户端
+     * @throws Exception 异常
+     */
     private static void requireSftpBorrowedCleanup(ShellSSHClient client) throws Exception {
         ShellSFTPClient shared = new ShellSFTPClient(client.getShellConnect(), client.getSession(), false);
         ShellSFTPChannel borrowed = null;
@@ -925,6 +1197,13 @@ public final class ShellJSchConcurrentRegression {
         }
     }
 
+    /**
+     * 获取sftp通道池
+     *
+     * @param client 客户端
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static ShellSFTPChannelPool sftpChannelPool(ShellSFTPClient client) throws Exception {
         Field field = ShellSFTPClient.class.getDeclaredField("channelPool");
         field.setAccessible(true);
@@ -935,6 +1214,12 @@ public final class ShellJSchConcurrentRegression {
         return pool;
     }
 
+    /**
+     * 等待
+     *
+     * @param future 参数
+     * @throws Exception 异常
+     */
     private static void await(Future<Object> future) throws Exception {
         try {
             future.get();
@@ -947,6 +1232,14 @@ public final class ShellJSchConcurrentRegression {
         }
     }
 
+    /**
+     * 获取值
+     *
+     * @param property 属性
+     * @param args 参数
+     * @param index 索引
+     * @return 结果字符串
+     */
     private static String value(String property, String[] args, int index) {
         String result = System.getProperty(property);
         if (result == null && args.length > index) {
@@ -966,6 +1259,11 @@ public final class ShellJSchConcurrentRegression {
 
         private final ObjectProperty<ShellConnState> state = new SimpleObjectProperty<>(ShellConnState.CLOSED);
 
+        /**
+         * 构造OsTypeClient实例
+         *
+         * @param osType os类型
+         */
         private OsTypeClient(String osType) {
             super(new ShellConnect());
             this.osType = osType;

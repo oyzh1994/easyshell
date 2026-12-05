@@ -595,6 +595,13 @@ public class ShellDockerExec implements AutoCloseable {
         return output;
     }
 
+    /**
+     * 判断是否为命令Unavailable
+     *
+     * @param output 输出
+     * @param command 命令
+     * @return 是否满足条件
+     */
     private boolean isCommandUnavailable(String output, String command) {
         return StringUtil.isBlank(output)
                 || ShellUtil.isCommandNotFound(output)

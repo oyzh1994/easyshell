@@ -13,9 +13,14 @@ import java.util.Locale;
  * 类型清单按 DB2 LUW 的内置数据类型组织，不使用 Oracle 的 NUMBER/VARCHAR2 等类型。
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2026-11-29
  */
 public class ShellDb2ColumnUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellDb2ColumnUtil() {
+    }
 
     private static boolean initialized;
 
@@ -174,10 +179,21 @@ public class ShellDb2ColumnUtil {
         putFiled(dbclobField);
     }
 
+    /**
+     * 放入Filed
+     *
+     * @param columnField 列字段
+     */
     private static void putFiled(DBColumnField columnField) {
         DBColumnFieldManager.putFiled(DBDialect.DB2, columnField);
     }
 
+    /**
+     * 获取默认值值
+     *
+     * @param type 类型
+     * @return 处理结果
+     */
     public static Object defaultValue(String type) {
         if (DBColumnFieldManager.supportDefaultValue(DBDialect.DB2, type)) {
             if (DBColumnFieldManager.supportDigits(DBDialect.DB2, type)) {

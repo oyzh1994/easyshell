@@ -28,6 +28,11 @@ public class Pack {
 
     private boolean githubAction = false;
 
+    /**
+     * 获取Project路径
+     *
+     * @return 获取到的Project路径
+     */
     private String getProjectPath() {
         String projectPath = getClass().getResource("").getPath();
         if (OSUtil.isWindows()) {
@@ -38,6 +43,11 @@ public class Pack {
         return projectPath;
     }
 
+    /**
+     * 获取Pkg路径
+     *
+     * @return 获取到的Pkg路径
+     */
     private String getPkgPath() {
         try {
             String projectPath = Packer.class.getResource("").getPath();
@@ -53,6 +63,11 @@ public class Pack {
         return null;
     }
 
+    /**
+     * 获取Package路径
+     *
+     * @return 获取到的Package路径
+     */
     private String getPackagePath() {
         return this.getProjectPath() + "/package/";
     }
@@ -65,6 +80,11 @@ public class Pack {
     //        return this.getProjectPath() + "/target/dest";
     //    }
 
+    /**
+     * 执行winexe处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void win_exe() throws Exception {
         String packagePath = this.getPackagePath();
@@ -72,6 +92,11 @@ public class Pack {
         this.pack(win_pack_config);
     }
 
+    /**
+     * 执行winmsi处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void win_msi() throws Exception {
         String packagePath = this.getPackagePath();
@@ -79,6 +104,11 @@ public class Pack {
         this.pack(win_pack_config);
     }
 
+    /**
+     * 执行win图片处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void win_image() throws Exception {
         String packagePath = this.getPackagePath();
@@ -86,6 +116,11 @@ public class Pack {
         this.pack(win_pack_config);
     }
 
+    /**
+     * 执行linuxdeb处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void linux_deb() throws Exception {
         String packagePath = this.getPackagePath();
@@ -93,6 +128,11 @@ public class Pack {
         this.pack(linux_pack_config);
     }
 
+    /**
+     * 执行linuxrpm处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void linux_rpm() throws Exception {
         String packagePath = this.getPackagePath();
@@ -100,6 +140,11 @@ public class Pack {
         this.pack(linux_pack_config);
     }
 
+    /**
+     * 执行linux图片处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void linux_image() throws Exception {
         String packagePath = this.getPackagePath();
@@ -107,6 +152,11 @@ public class Pack {
         this.pack(linux_pack_config);
     }
 
+    /**
+     * 执行linuxApp图片处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void linux_AppImage() throws Exception {
         String packagePath = this.getPackagePath();
@@ -115,6 +165,11 @@ public class Pack {
         this.pack(linux_pack_config);
     }
 
+    /**
+     * 执行macosdmg处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void macos_dmg() throws Exception {
         String packagePath = this.getPackagePath();
@@ -122,6 +177,11 @@ public class Pack {
         this.pack(macos_pack_config);
     }
 
+    /**
+     * 执行macospkg处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void macos_pkg() throws Exception {
         String packagePath = this.getPackagePath();
@@ -129,6 +189,11 @@ public class Pack {
         this.pack(macos_pack_config);
     }
 
+    /**
+     * 执行macos图片处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void macos_image() throws Exception {
         String packagePath = this.getPackagePath();
@@ -200,6 +265,12 @@ public class Pack {
         packer.pack(pack_config, platform_config, properties, callback);
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         String packTypes = null;
         if (args.length > 0) {
@@ -241,6 +312,12 @@ public class Pack {
 
     public static class PackStarter {
 
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         * @throws Exception 异常
+         */
         public static void main(String[] args) throws Exception {
             // Pack.main(new String[]{"macos_image"});
             Pack.main(new String[]{"windows_image"});

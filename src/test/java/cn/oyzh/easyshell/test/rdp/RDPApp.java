@@ -26,6 +26,9 @@ public class RDPApp extends Application {
 
     private NativeRDPClient rdpClient;
 
+    /**
+     * 连接
+     */
     private void connect() {
         String host = hostField.getText();
         String user = userField.getText();
@@ -46,10 +49,20 @@ public class RDPApp extends Application {
         }
     }
 
+    /**
+     * 断开连接
+     *
+     * @throws Exception 异常
+     */
     public void disconnect() throws Exception {
         rdpClient.close();
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         launch(args);
     }
@@ -96,6 +109,12 @@ public class RDPApp extends Application {
 
     public static class RDPAppTest {
 
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         * @throws URISyntaxException 异常
+         */
         public static void main(String[] args) throws URISyntaxException {
             RDPApp.main(args);
         }

@@ -32,6 +32,11 @@ import static org.junit.Assert.assertTrue;
  */
 public class ShellGhosttyIntegrationTest {
 
+    /**
+     * 启动JavaFx
+     *
+     * @throws Exception 异常
+     */
     @BeforeClass
     public static void startJavaFx() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -43,6 +48,9 @@ public class ShellGhosttyIntegrationTest {
         assertTrue("JavaFX toolkit startup timed out", startup.await(20, TimeUnit.SECONDS));
     }
 
+    /**
+     * 执行终端EngineFollowsGlobal默认值处理
+     */
     @Test
     public void terminalEngineFollowsGlobalDefault() {
         var setting = new ShellSetting();
@@ -53,6 +61,11 @@ public class ShellGhosttyIntegrationTest {
         assertEquals(TtyTerminalEngine.GHOSTTY, TtyTerminalEngine.of(setting.getTerminalEngine()));
     }
 
+    /**
+     * 执行engineComboMapsBothEngines处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void engineComboMapsBothEngines() throws Exception {
         var combo = callOnFxThread(ShellTermEngineComboBox::new);
@@ -64,6 +77,11 @@ public class ShellGhosttyIntegrationTest {
         assertEquals(TtyTerminalEngine.GHOSTTY, callOnFxThread(combo::getEngine));
     }
 
+    /**
+     * 执行settings选择EngineForNewWidgets处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void settingsSelectEngineForNewWidgets() throws Exception {
         TtyTerminalEngine previous = TtyTermWidget.getDefaultEngine();
@@ -82,6 +100,11 @@ public class ShellGhosttyIntegrationTest {
         }
     }
 
+    /**
+     * 执行localShellRunsOnGhostty处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void localShellRunsOnGhostty() throws Exception {
         ShellProcessTermWidget widget = callOnFxThread(ShellProcessTermWidget::new);
@@ -138,6 +161,11 @@ public class ShellGhosttyIntegrationTest {
         }
     }
 
+    /**
+     * 执行local连接Passes终端类型BeforeProcessStart处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void localConnectionPassesTerminalTypeBeforeProcessStart() throws Exception {
         var connect = new ShellConnect();
@@ -177,6 +205,9 @@ public class ShellGhosttyIntegrationTest {
 
     private static final class TestWidget extends TtyTermWidget {
 
+        /**
+         * 构造TestWidget实例
+         */
         private TestWidget() {
             super(new FXDefaultSettingsProvider());
         }
@@ -187,6 +218,14 @@ public class ShellGhosttyIntegrationTest {
         }
     }
 
+    /**
+     * 获取callOnFx线程
+     *
+     * @param <T> 泛型类型
+     * @param action 参数
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static <T> T callOnFxThread(Callable<T> action) throws Exception {
         var future = new FutureTask<>(action);
         Platform.runLater(future);

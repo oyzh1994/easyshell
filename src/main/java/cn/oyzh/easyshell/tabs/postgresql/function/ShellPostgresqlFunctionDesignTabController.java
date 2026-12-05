@@ -413,6 +413,11 @@ public class ShellPostgresqlFunctionDesignTabController extends RichTabControlle
         return false;
     }
 
+    /**
+     * 获取临时数据
+     *
+     * @return 处理结果
+     */
     private PostgresqlFunction tempData() {
         // 创建临时对象
         PostgresqlFunction tempFunction = new PostgresqlFunction();

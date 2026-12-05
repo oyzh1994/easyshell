@@ -21,20 +21,39 @@ public class ShellLocalExecutionLLMTools implements LLMTools {
 
     private final LocalPublicIpResolver publicIpResolver;
 
+    /**
+     * 构造ShellLocalExecutionLLMTools实例
+     */
     public ShellLocalExecutionLLMTools() {
         this(new ShellLocalCommandExecutor());
     }
 
+    /**
+     * 构造ShellLocalExecutionLLMTools实例
+     *
+     * @param executor 执行器
+     */
     public ShellLocalExecutionLLMTools(ShellLocalCommandExecutor executor) {
         this(executor, new LocalPublicIpResolver());
     }
 
+    /**
+     * 构造ShellLocalExecutionLLMTools实例
+     *
+     * @param executor 执行器
+     * @param publicIpResolver publicIP 地址Resolver
+     */
     ShellLocalExecutionLLMTools(ShellLocalCommandExecutor executor,
                                 LocalPublicIpResolver publicIpResolver) {
         this.executor = executor;
         this.publicIpResolver = publicIpResolver;
     }
 
+    /**
+     * 获取PublicIP 地址
+     *
+     * @return 获取到的PublicIP 地址
+     */
     @Tool(name = "local_get_public_ip",
             value = "Get the current public egress IP of the machine running EasyShell "
                     + "by querying external IP echo services. This never returns a LAN, loopback, "
@@ -53,6 +72,12 @@ public class ShellLocalExecutionLLMTools implements LLMTools {
         return "Unable to determine the current public IP. " + errors;
     }
 
+    /**
+     * 执行命令
+     *
+     * @param command 命令
+     * @return 结果字符串
+     */
     @Tool(name = "local_execute_command_direct",
             value = "Directly execute a command on the local machine running EasyShell")
     public String executeCommand(
@@ -60,6 +85,14 @@ public class ShellLocalExecutionLLMTools implements LLMTools {
         return this.execute(command, null, ShellLocalCommandExecutor.DEFAULT_TIMEOUT_SECONDS);
     }
 
+    /**
+     * 执行命令In目录
+     *
+     * @param workingDirectory working目录
+     * @param command 命令
+     * @param timeoutSeconds 超时时间Seconds
+     * @return 结果字符串
+     */
     @Tool(name = "local_execute_command_in_directory_direct",
             value = "Directly execute a command in a specific local working directory")
     public String executeCommandInDirectory(
@@ -69,6 +102,14 @@ public class ShellLocalExecutionLLMTools implements LLMTools {
         return this.execute(command, workingDirectory, timeoutSeconds);
     }
 
+    /**
+     * 执行
+     *
+     * @param command 命令
+     * @param workingDirectory working目录
+     * @param timeoutSeconds 超时时间Seconds
+     * @return 结果字符串
+     */
     private String execute(String command, String workingDirectory, long timeoutSeconds) {
         return this.executor.execute(command, workingDirectory, timeoutSeconds).format();
     }

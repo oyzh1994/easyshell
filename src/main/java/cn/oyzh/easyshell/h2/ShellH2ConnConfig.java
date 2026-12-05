@@ -9,7 +9,7 @@ import java.nio.file.Path;
  * H2 连接配置。
  *
  * @author oyzh
- * @since 2026-11-28
+ * @since 2026-11-29
  */
 public class ShellH2ConnConfig extends DBConnConfig {
 

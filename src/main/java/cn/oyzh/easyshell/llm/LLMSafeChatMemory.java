@@ -29,6 +29,11 @@ public final class LLMSafeChatMemory implements ChatMemory {
 
     private final ChatMemory delegate;
 
+    /**
+     * 构造LLMSafeChatMemory实例
+     *
+     * @param delegate 参数
+     */
     private LLMSafeChatMemory(ChatMemory delegate) {
         this.delegate = Objects.requireNonNull(delegate, "delegate");
     }
@@ -84,6 +89,12 @@ public final class LLMSafeChatMemory implements ChatMemory {
         this.delegate.clear();
     }
 
+    /**
+     * 清理
+     *
+     * @param message 消息
+     * @return 处理结果
+     */
     static ChatMessage sanitize(ChatMessage message) {
         if (!(message instanceof AiMessage aiMessage) || !aiMessage.hasToolExecutionRequests()) {
             return message;
@@ -101,16 +112,34 @@ public final class LLMSafeChatMemory implements ChatMemory {
                 : message;
     }
 
+    /**
+     * 清理
+     *
+     * @param messages 参数
+     * @return 结果集合
+     */
     private static List<ChatMessage> sanitize(Iterable<ChatMessage> messages) {
         List<ChatMessage> sanitized = new ArrayList<>();
         messages.forEach(message -> sanitized.add(sanitize(message)));
         return sanitized;
     }
 
+    /**
+     * 清理
+     *
+     * @param messages 参数
+     * @return 结果集合
+     */
     private static List<ChatMessage> sanitize(List<ChatMessage> messages) {
         return messages.stream().map(LLMSafeChatMemory::sanitize).toList();
     }
 
+    /**
+     * 清理Arguments
+     *
+     * @param request 请求
+     * @return 结果字符串
+     */
     private static String sanitizeArguments(ToolExecutionRequest request) {
         String arguments = request.arguments();
         if (arguments == null || arguments.isBlank()) {
@@ -131,6 +160,12 @@ public final class LLMSafeChatMemory implements ChatMemory {
         }
     }
 
+    /**
+     * 判断是否包含控件Character
+     *
+     * @param value 值
+     * @return 是否满足条件
+     */
     private static boolean containsControlCharacter(String value) {
         for (int index = 0; index < value.length(); index++) {
             if (value.charAt(index) < 0x20) {

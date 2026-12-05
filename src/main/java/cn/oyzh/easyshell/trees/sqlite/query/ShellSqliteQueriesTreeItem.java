@@ -13,7 +13,7 @@ import java.util.ArrayList;
  * SQLite查询类型节点
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellSqliteQueriesTreeItem extends ShellDBQueryGroupTreeItem<ShellSqliteClient, ShellSqliteRootTreeItem> {
 

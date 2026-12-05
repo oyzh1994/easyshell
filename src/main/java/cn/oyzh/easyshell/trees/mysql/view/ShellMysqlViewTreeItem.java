@@ -123,9 +123,6 @@ public class ShellMysqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTre
         }
     }
 
-    /**
-     * 查看视图信息
-     */
     @Override
     public void showInfo() {
         ShellInfoViewFactory.viewInfo(this::loadViewInfo);

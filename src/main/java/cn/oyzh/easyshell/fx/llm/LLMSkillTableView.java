@@ -14,7 +14,7 @@ import java.util.List;
  * Agent Skill 表格。
  *
  * @author oyzh
- * @since 2026-11-21
+ * @since 2026-10-31
  */
 public class LLMSkillTableView extends FXTableView<LLMSkill> {
 
@@ -30,18 +30,38 @@ public class LLMSkillTableView extends FXTableView<LLMSkill> {
 
     private Runnable exportAction;
 
+    /**
+     * 设置添加Action
+     *
+     * @param addAction 添加Action
+     */
     public void setAddAction(Runnable addAction) {
         this.addAction = addAction;
     }
 
+    /**
+     * 设置编辑Action
+     *
+     * @param editAction 编辑Action
+     */
     public void setEditAction(Runnable editAction) {
         this.editAction = editAction;
     }
 
+    /**
+     * 设置删除Action
+     *
+     * @param deleteAction 删除Action
+     */
     public void setDeleteAction(Runnable deleteAction) {
         this.deleteAction = deleteAction;
     }
 
+    /**
+     * 设置ExportAction
+     *
+     * @param exportAction exportAction
+     */
     public void setExportAction(Runnable exportAction) {
         this.exportAction = exportAction;
     }

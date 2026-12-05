@@ -18,6 +18,9 @@ public class MongoLtEqCondition extends MongoCondition {
 
     public final static MongoLtEqCondition INSTANCE = new MongoLtEqCondition();
 
+    /**
+     * 构造MongoLtEqCondition实例
+     */
     public MongoLtEqCondition() {
         super(I18nHelper.ltEq(), "<=");
     }

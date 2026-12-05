@@ -18,6 +18,9 @@ import java.util.Set;
  */
 public final class ValkeyCommandBuilder {
 
+    /**
+     * 构造ValkeyCommandBuilder实例
+     */
     private ValkeyCommandBuilder() {
     }
 

@@ -37,18 +37,40 @@ public class ShellMysqlRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemV
         this.setValue(new ShellDBRootTreeItemValue(I18nHelper::database, DatabaseSVGGlyph::new));
     }
 
+    /**
+     * 加载Scopes
+     *
+     * @return 结果集合
+     */
     protected List<MysqlDatabase> loadScopes() {
         return this.client().selectDatabases();
     }
 
+    /**
+     * 加载作用域
+     *
+     * @param name 名称
+     * @return 处理结果
+     */
     protected MysqlDatabase loadScope(String name) {
         return this.client().database(name);
     }
 
+    /**
+     * 创建作用域节点
+     *
+     * @param scope 作用域
+     * @return 处理结果
+     */
     protected ShellMysqlDatabaseTreeItem createScopeNode(MysqlDatabase scope) {
         return new ShellMysqlDatabaseTreeItem(scope, this.getTreeView());
     }
 
+    /**
+     * 获取show添加作用域
+     *
+     * @return 结果字符串
+     */
     protected String showAddScope() {
         StageAdapter adapter = ShellMysqlViewFactory.addDatabase(this);
         return adapter == null ? null : adapter.getProp("databaseName");

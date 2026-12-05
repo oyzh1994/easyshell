@@ -18,7 +18,7 @@ import java.util.concurrent.locks.ReentrantLock;
  * sftp通道管理器
  *
  * @author oyzh
- * @since 2025-06-07
+ * @since 2025-03-07
  */
 public class ShellSFTPChannelPool extends Pool<ShellSFTPChannel> implements AutoCloseable {
 
@@ -46,6 +46,11 @@ public class ShellSFTPChannelPool extends Pool<ShellSFTPChannel> implements Auto
 
     private volatile boolean closed;
 
+    /**
+     * 构造ShellSFTPChannelPool实例
+     *
+     * @param client 客户端
+     */
     public ShellSFTPChannelPool(ShellSFTPClient client) {
         // 与 Exec 共用会话级动态通道预算；池上限为 Exec 和交互式 Shell 预留余量。
         super(1, 3);
@@ -195,6 +200,11 @@ public class ShellSFTPChannelPool extends Pool<ShellSFTPChannel> implements Auto
         }
     }
 
+    /**
+     * 创建通道
+     *
+     * @return 处理结果
+     */
     private ShellSFTPChannel createChannel() {
         ShellSFTPClient currentClient = this.client;
         if (currentClient == null) {
@@ -237,6 +247,11 @@ public class ShellSFTPChannelPool extends Pool<ShellSFTPChannel> implements Auto
         }
     }
 
+    /**
+     * 执行creationFailed处理
+     *
+     * @param cause 异常
+     */
     private void creationFailed(Throwable cause) {
         this.lock.lock();
         try {
@@ -250,6 +265,11 @@ public class ShellSFTPChannelPool extends Pool<ShellSFTPChannel> implements Auto
         }
     }
 
+    /**
+     * 执行discardLocked处理
+     *
+     * @param channel 通道
+     */
     private void discardLocked(ShellSFTPChannel channel) {
         this.borrowed.remove(channel);
         if (this.channels.remove(channel)) {
@@ -258,12 +278,20 @@ public class ShellSFTPChannelPool extends Pool<ShellSFTPChannel> implements Auto
         this.available.signal();
     }
 
+    /**
+     * 执行decrementCreated处理
+     */
     private void decrementCreated() {
         if (this.created > 0) {
             this.created--;
         }
     }
 
+    /**
+     * 执行discard处理
+     *
+     * @param channel 通道
+     */
     private void discard(ShellSFTPChannel channel) {
         boolean detached = false;
         this.lock.lock();
@@ -280,12 +308,22 @@ public class ShellSFTPChannelPool extends Pool<ShellSFTPChannel> implements Auto
         }
     }
 
+    /**
+     * 获取borrow超时时间Millis
+     *
+     * @return 处理结果
+     */
     private long borrowTimeoutMillis() {
         ShellSFTPClient currentClient = this.client;
         int timeout = currentClient == null ? 0 : currentClient.connectTimeout();
         return timeout > 0 ? timeout : DEFAULT_BORROW_TIMEOUT_MILLIS;
     }
 
+    /**
+     * 关闭Quietly
+     *
+     * @param channel 通道
+     */
     private void closeQuietly(ShellSFTPChannel channel) {
         if (channel == null) {
             return;

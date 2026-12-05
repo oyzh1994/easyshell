@@ -79,6 +79,11 @@ public class ShellMainController extends ParentStageController {
      */
     private final ShellSetting setting = ShellSettingStore.SETTING;
 
+    /**
+     * 获取TabPane
+     *
+     * @return 获取到的TabPane
+     */
     public ShellTabPane getTabPane() {
         return tabPane;
     }

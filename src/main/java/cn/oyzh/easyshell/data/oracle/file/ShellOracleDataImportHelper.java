@@ -29,9 +29,14 @@ import java.util.List;
  * Oracle数据导入助手
  *
  * @author oyzh
- * @since 2025-11-06
+ * @since 2026-11-18
  */
 public class ShellOracleDataImportHelper {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellOracleDataImportHelper() {
+    }
 
     /**
      * 参数化
@@ -140,41 +145,96 @@ public class ShellOracleDataImportHelper {
         return DBUtil.wrapData(value, DBDialect.ORACLE);
     }
 
+    /**
+     * 获取timestampLiteral
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String timestampLiteral(LocalDateTime value) {
         return "TO_TIMESTAMP('" + value.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS"))
                 + "','YYYY-MM-DD HH24:MI:SS.FF6')";
     }
 
+    /**
+     * 获取timestampTzLiteral
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String timestampTzLiteral(OffsetDateTime value) {
         return "TO_TIMESTAMP_TZ('" + value.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSSXXX"))
                 + "','YYYY-MM-DD HH24:MI:SS.FF6TZH:TZM')";
     }
 
+    /**
+     * 判断是否为TimestampTz
+     *
+     * @param column 列
+     * @return 是否满足条件
+     */
     private static boolean isTimestampTz(OracleColumn column) {
         String type = column.getType();
         return type != null && type.toUpperCase().contains("WITH TIME ZONE");
     }
 
+    /**
+     * 判断是否为间隔Ym
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     private static boolean isIntervalYm(String type) {
         return type.contains("INTERVAL YEAR");
     }
 
+    /**
+     * 判断是否为间隔Ds
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     private static boolean isIntervalDs(String type) {
         return type.contains("INTERVAL DAY");
     }
 
+    /**
+     * 判断是否为行标识
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     private static boolean isRowId(String type) {
         return "ROWID".equals(type) || "UROWID".equals(type);
     }
 
+    /**
+     * 判断是否为XML类型
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     private static boolean isXmlType(String type) {
         return type.contains("XMLTYPE");
     }
 
+    /**
+     * 判断是否为Vector
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     private static boolean isVector(String type) {
         return "VECTOR".equals(type);
     }
 
+    /**
+     * 解析偏移量日期时间
+     *
+     * @param value 值
+     * @param dateFormat 日期格式
+     * @return 处理结果
+     */
     private static OffsetDateTime parseOffsetDateTime(String value, String dateFormat) {
         List<DateTimeFormatter> formatters = new ArrayList<>();
         formatters.add(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
@@ -197,6 +257,14 @@ public class ShellOracleDataImportHelper {
         return null;
     }
 
+    /**
+     * 解析Local日期时间
+     *
+     * @param value 值
+     * @param dateFormat 日期格式
+     * @return 处理结果
+     * @throws ParseException 异常
+     */
     private static LocalDateTime parseLocalDateTime(String value, String dateFormat) throws ParseException {
         List<DateTimeFormatter> formatters = new ArrayList<>();
         formatters.add(DateTimeFormatter.ISO_LOCAL_DATE_TIME);

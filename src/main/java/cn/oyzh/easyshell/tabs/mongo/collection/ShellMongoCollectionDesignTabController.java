@@ -41,7 +41,7 @@ import java.util.ResourceBundle;
  * MongoDB 集合设计标签页业务。
  *
  * @author oyzh
- * @since 2026-11-25
+ * @since 2026-11-26
  */
 public class ShellMongoCollectionDesignTabController extends RichTabController {
 

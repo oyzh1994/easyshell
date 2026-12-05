@@ -32,6 +32,11 @@ import java.util.stream.Collectors;
  * @since 2026-09-02
  */
 public class ShellDb2Util {
+/**
+ * 私有构造，禁止实例化
+ */
+private ShellDb2Util() {
+}
 
 //    public static boolean ENABLE_PRINT_METADATA = true;
 

@@ -51,6 +51,9 @@ public class Db2CatalogSqlIntegrationTest {
 
     private static boolean available;
 
+    /**
+     * 检查Environment
+     */
     @BeforeClass
     public static void checkEnvironment() {
         url = System.getProperty("db2.url", "jdbc:db2://127.0.0.1:15000/TESTDB");
@@ -119,6 +122,8 @@ public class Db2CatalogSqlIntegrationTest {
      *     <li>-007：语句包含非法字符</li>
      *     <li>-060：对象类型不匹配</li>
      * </ul>
+     *
+     * @param ex 参数
      */
     private boolean isSyntaxError(Exception ex) {
         String message = String.valueOf(ex.getMessage());
@@ -127,6 +132,12 @@ public class Db2CatalogSqlIntegrationTest {
                 || message.contains("SQLCODE=-060");
     }
 
+    /**
+     * 判断是否为Preparable
+     *
+     * @param sql SQL
+     * @return 是否满足条件
+     */
     private boolean isPreparable(String sql) {
         String text = sql.strip().toUpperCase();
         if (!text.contains("SYSCAT.") && !text.contains("SYSIBM.")) {
@@ -139,6 +150,13 @@ public class Db2CatalogSqlIntegrationTest {
         return STATEMENT_PREFIXES.stream().anyMatch(text::startsWith);
     }
 
+    /**
+     * 提取
+     *
+     * @param file 文件
+     * @param source 来源
+     * @return 结果集合
+     */
     private List<Statement> extract(Path file, String source) {
         Set<String> unique = new LinkedHashSet<>();
         List<Statement> statements = new ArrayList<>();
@@ -173,6 +191,14 @@ public class Db2CatalogSqlIntegrationTest {
         return statements;
     }
 
+    /**
+     * 收集
+     *
+     * @param file 文件
+     * @param sql SQL
+     * @param unique 参数
+     * @param statements 参数
+     */
     private void collect(Path file, String sql, Set<String> unique, List<Statement> statements) {
         String text = sql.strip();
         if (text.length() < 20) {
@@ -191,6 +217,9 @@ public class Db2CatalogSqlIntegrationTest {
 
     /**
      * 判断位置所在行是否属于注释（被注释掉的旧实现同样不该参与校验）
+     *
+     * @param source 来源
+     * @param index 索引
      */
     private boolean isCommented(CharSequence source, int index) {
         int lineStart = index;
@@ -202,6 +231,11 @@ public class Db2CatalogSqlIntegrationTest {
     }
 
     private record Statement(String file, String sql) {
+        /**
+         * 获取head
+         *
+         * @return 结果字符串
+         */
         String head() {
             return this.sql.lines().filter(line -> !line.isBlank()).findFirst().orElse("").strip();
         }

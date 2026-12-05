@@ -14,7 +14,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * MariaDB查询token解析器
  *
  * @author oyzh
- * @since 2026-10-09
+ * @since 2025-11-06
  */
 public class ShellMariadbQueryTokenAnalyzer extends DBSqlQueryTokenAnalyzer<ShellMariadbQueryPromptItem, ShellMariadbQueryToken> {
 

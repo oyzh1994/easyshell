@@ -8,6 +8,9 @@ import static org.junit.Assert.assertTrue;
 
 public class LLMPromptUtilTest {
 
+    /**
+     * 执行enforces名称Content长度Limits处理
+     */
     @Test
     public void enforcesNameAndContentLengthLimits() {
         assertFalse(LLMPromptUtil.exceedsNameLimit("1234567890"));
@@ -18,6 +21,9 @@ public class LLMPromptUtilTest {
         assertTrue(LLMPromptUtil.exceedsNameLimit("😀".repeat(11)));
     }
 
+    /**
+     * 执行buildsHighestPrioritySystem消息处理
+     */
     @Test
     public void buildsHighestPrioritySystemMessage() {
         LLMPrompt prompt = new LLMPrompt();
@@ -32,6 +38,9 @@ public class LLMPromptUtilTest {
         assertTrue(message.endsWith("始终使用中文回答。"));
     }
 
+    /**
+     * 执行returnsEmptySystem消息WithoutPrompt处理
+     */
     @Test
     public void returnsEmptySystemMessageWithoutPrompt() {
         assertEquals("", LLMPromptUtil.systemMessage(null));
@@ -41,6 +50,9 @@ public class LLMPromptUtilTest {
         assertEquals("", LLMPromptUtil.systemMessage(prompt));
     }
 
+    /**
+     * 执行previewsSingle行文本处理
+     */
     @Test
     public void previewsSingleLineText() {
         assertEquals("line one line two",

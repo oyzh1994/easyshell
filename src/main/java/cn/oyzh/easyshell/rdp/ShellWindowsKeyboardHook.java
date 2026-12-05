@@ -34,6 +34,14 @@ final class ShellWindowsKeyboardHook {
     @FunctionalInterface
     interface KeySink {
 
+        /**
+         * 判断是否forward
+         *
+         * @param scanCode scan代码
+         * @param extended 参数
+         * @param release 参数
+         * @return 是否满足条件
+         */
         boolean forward(int scanCode, boolean extended, boolean release);
     }
 
@@ -63,9 +71,17 @@ final class ShellWindowsKeyboardHook {
 
     private LowLevelKeyboardProc callback;
 
+    /**
+     * 构造ShellWindowsKeyboardHook实例
+     */
     private ShellWindowsKeyboardHook() {
     }
 
+    /**
+     * 获取实例
+     *
+     * @return 处理结果
+     */
     static ShellWindowsKeyboardHook instance() {
         return INSTANCE;
     }
@@ -77,6 +93,12 @@ final class ShellWindowsKeyboardHook {
         this.ensureStarted(0);
     }
 
+    /**
+     * 判断是否activate
+     *
+     * @param sink 参数
+     * @return 是否满足条件
+     */
     boolean activate(KeySink sink) {
         if (!OSUtil.isWindows() || sink == null || !this.ensureStarted(500)) {
             return false;
@@ -85,12 +107,23 @@ final class ShellWindowsKeyboardHook {
         return true;
     }
 
+    /**
+     * 执行deactivate处理
+     *
+     * @param sink 参数
+     */
     void deactivate(KeySink sink) {
         if (sink != null) {
             this.activeSink.compareAndSet(sink, null);
         }
     }
 
+    /**
+     * 确保Started
+     *
+     * @param waitMillis waitMillis
+     * @return 是否满足条件
+     */
     private boolean ensureStarted(long waitMillis) {
         if (!OSUtil.isWindows()) {
             return false;
@@ -114,6 +147,9 @@ final class ShellWindowsKeyboardHook {
         return this.available;
     }
 
+    /**
+     * 运行HookLoop
+     */
     private void runHookLoop() {
         try {
             this.callback = this::handleKey;
@@ -145,6 +181,14 @@ final class ShellWindowsKeyboardHook {
         }
     }
 
+    /**
+     * 处理键
+     *
+     * @param code 代码
+     * @param message 消息
+     * @param data 数据
+     * @return 处理结果
+     */
     private LRESULT handleKey(int code, WPARAM message, KBDLLHOOKSTRUCT data) {
         HHOOK installed = this.hook;
         LPARAM dataPointer = data == null ? null
@@ -175,6 +219,11 @@ final class ShellWindowsKeyboardHook {
         return new LRESULT(1);
     }
 
+    /**
+     * 判断是否为ThisProcessInForeground
+     *
+     * @return 是否满足条件
+     */
     private boolean isThisProcessInForeground() {
         HWND foreground = User32.INSTANCE.GetForegroundWindow();
         if (foreground == null) {

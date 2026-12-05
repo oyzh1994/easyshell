@@ -29,6 +29,11 @@ public class MongoScriptEngine {
 
     private final MongoClient mongoClient;
 
+    /**
+     * 构造MongoScriptEngine实例
+     *
+     * @param mongoClient mongo客户端
+     */
     public MongoScriptEngine(MongoClient mongoClient) {
         this.mongoClient = mongoClient;
         this.initEngine();
@@ -38,6 +43,9 @@ public class MongoScriptEngine {
 
     private Bindings bindings;
 
+    /**
+     * 初始化Engine
+     */
     private void initEngine() {
         NashornScriptEngineFactory factory = new NashornScriptEngineFactory();
         this.engine = factory.getScriptEngine("--language=es6", "-scripting");
@@ -57,10 +65,20 @@ public class MongoScriptEngine {
         this.engine.put("MongoRegex", new MongoScriptRegexFunction());
     }
 
+    /**
+     * 获取Engine
+     *
+     * @return 获取到的Engine
+     */
     public ScriptEngine getEngine() {
         return engine;
     }
 
+    /**
+     * 执行数据库处理
+     *
+     * @param dbName 数据库名称
+     */
     public void db(String dbName) {
         // 注入包装后的 db 对象
         MongoDatabase database = this.mongoClient.getDatabase(dbName);
@@ -68,10 +86,23 @@ public class MongoScriptEngine {
         this.engine.put("dbName", dbName);
     }
 
+    /**
+     * 获取eval
+     *
+     * @param script 参数
+     * @return 处理结果
+     * @throws ScriptException 异常
+     */
     public Object eval(String script) throws ScriptException {
         return this.engine.eval(script);
     }
 
+    /**
+     * 放入
+     *
+     * @param key 键
+     * @param val 值
+     */
     public void put(String key, Object val) {
         this.engine.put(key, val);
     }

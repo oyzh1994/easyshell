@@ -37,6 +37,9 @@ public class ShellDriverProviderPane extends FXVBox {
 
     private String type;
 
+    /**
+     * 构造ShellDriverProviderPane实例
+     */
     public ShellDriverProviderPane() {
         this.setSpacing(10);
         this.setPadding(new Insets(16, 20, 16, 20));
@@ -90,11 +93,22 @@ public class ShellDriverProviderPane extends FXVBox {
         this.combo.setDisable(true);
     }
 
+    /**
+     * 设置类型
+     *
+     * @param type 类型
+     */
     public void setType(String type) {
         this.type = type == null ? "" : type.toUpperCase(Locale.ROOT);
         this.reload();
     }
 
+    /**
+     * 执行configure处理
+     *
+     * @param type 类型
+     * @param connect 参数
+     */
     public void configure(String type, ShellConnect connect) {
         this.setType(type);
         if (connect != null) {
@@ -104,6 +118,13 @@ public class ShellDriverProviderPane extends FXVBox {
         }
     }
 
+    /**
+     * 查询
+     *
+     * @param driverId driver标识
+     * @param version 版本
+     * @param source 来源
+     */
     public void select(String driverId, String version, String source) {
         if (driverId == null || driverId.isBlank()) {
             return;
@@ -120,6 +141,11 @@ public class ShellDriverProviderPane extends FXVBox {
         }
     }
 
+    /**
+     * 应用To
+     *
+     * @param connect 参数
+     */
     public void applyTo(ShellConnect connect) {
         ProviderSelection selection = this.combo.value();
         if (connect == null || selection == null) {
@@ -129,6 +155,9 @@ public class ShellDriverProviderPane extends FXVBox {
                 selection.version().getVersion(), selection.version().getSource());
     }
 
+    /**
+     * 重新加载
+     */
     public void reload() {
         ProviderSelection selected = this.combo.value();
         List<ProviderSelection> items = new ArrayList<>();

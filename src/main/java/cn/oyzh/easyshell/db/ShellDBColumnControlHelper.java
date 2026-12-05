@@ -33,6 +33,9 @@ public class ShellDBColumnControlHelper {
      */
     private static final String FLEX_WIDTH = "100% - 12";
 
+    /**
+     * 构造ShellDBColumnControlHelper实例
+     */
     private ShellDBColumnControlHelper() {
     }
 
@@ -344,6 +347,8 @@ public class ShellDBColumnControlHelper {
      *
      * @param column  字段
      * @param creator 控件创建器
+     * @param <M> 泛型类型
+     * @param <C> 泛型类型
      * @return 字段编辑控件
      */
     public static <M extends DBColumn, C extends DBColumn & ObjectCopier<M>> C of(M column, Supplier<C> creator) {
@@ -357,6 +362,8 @@ public class ShellDBColumnControlHelper {
      *
      * @param columns 字段列表
      * @param creator 控件创建器
+     * @param <M> 泛型类型
+     * @param <C> 泛型类型
      * @return 字段编辑控件列表
      */
     public static <M extends DBColumn, C extends DBColumn & ObjectCopier<M>> List<C> of(List<M> columns, Supplier<C> creator) {

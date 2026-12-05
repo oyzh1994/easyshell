@@ -106,7 +106,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * 聊天业务
  *
  * @author oyzh
- * @since 2025-03-03
+ * @since 2026-10-31
  */
 public class ShellChatController extends SubStageController {
 
@@ -130,28 +130,43 @@ public class ShellChatController extends SubStageController {
 
     private boolean syncingSessionState;
 
+    /**
+     * 执行llm处理
+     */
     @FXML
     private void llm() {
         ShellViewFactory.llmProviders(this.getWindow());
         this.view.refreshProviders();
     }
 
+    /**
+     * 执行模型处理
+     */
     @FXML
     private void model() {
         ShellViewFactory.llmModels(this.getWindow());
         this.view.refreshModels();
     }
 
+    /**
+     * 执行mcp处理
+     */
     @FXML
     private void mcp() {
         ShellViewFactory.llmMcpServers(this.getWindow());
     }
 
+    /**
+     * 执行prompt处理
+     */
     @FXML
     private void prompt() {
         ShellViewFactory.llmPrompts(this.getWindow());
     }
 
+    /**
+     * 执行skill处理
+     */
     @FXML
     private void skill() {
         ShellViewFactory.llmSkills(this.getWindow());
@@ -317,6 +332,12 @@ public class ShellChatController extends SubStageController {
         private long startedAtMillis;
     }
 
+    /**
+     * 初始化Assistant
+     *
+     * @param request 请求
+     * @return 处理结果
+     */
     private LLMAssistant initAssistant(LLMRequest request) {
         LLMProvider provider = request.provider;
         String modelName = LLMUtil.resolveModel(provider, request.model);
@@ -489,6 +510,29 @@ public class ShellChatController extends SubStageController {
         return this.assistant;
     }
 
+    /**
+     * 创建AgentRuntime
+     *
+     * @param chatModel chat模型
+     * @param streamingChatModel streamingChat模型
+     * @param tools 参数
+     * @param mcpSession mcp会话
+     * @param sessionSystemMessage 会话System消息
+     * @param internalSystemMessage internalSystem消息
+     * @param localExecutionSystemMessage localExecutionSystem消息
+     * @param promptSystemMessage promptSystem消息
+     * @param skillSession skill会话
+     * @param sessionContext 会话上下文
+     * @param executionMode execution模式
+     * @param audit 参数
+     * @param maxMessages 最大值Messages
+     * @param agentMode agent模式
+     * @param orchestrationMode orchestration模式
+     * @param agentMaxConcurrency agent最大值Concurrency
+     * @param agentMaxSteps agent最大值Steps
+     * @param agentFailurePolicy agentFailurePolicy
+     * @return 处理结果
+     */
     private LLMAgentRuntime createAgentRuntime(ChatModel chatModel,
                                                StreamingChatModel streamingChatModel,
                                                List<LLMTools> tools,
@@ -519,10 +563,23 @@ public class ShellChatController extends SubStageController {
         return runtime;
     }
 
+    /**
+     * 拼接SystemMessages
+     *
+     * @param messages 参数
+     * @return 结果字符串
+     */
     private static String joinSystemMessages(String... messages) {
         return LLMUtil.joinSystemMessages(messages);
     }
 
+    /**
+     * 构建ChatMemory
+     *
+     * @param currentMessage 当前消息
+     * @param request 请求
+     * @return 处理结果
+     */
     private ChatMemory buildChatMemory(LLMMessage currentMessage,
                                        LLMRequest request) {
         String memoryId = this.currentSession == null ? ChatMemoryService.DEFAULT : this.currentSession.getUid();
@@ -607,6 +664,11 @@ public class ShellChatController extends SubStageController {
         });
     }
 
+    /**
+     * 加载EnabledMcpServers
+     *
+     * @return 结果集合
+     */
     private List<LLMMcpServer> loadEnabledMcpServers() {
         try {
             return LLMMcpServerStore.INSTANCE.selectEnabled();
@@ -616,6 +678,11 @@ public class ShellChatController extends SubStageController {
         }
     }
 
+    /**
+     * 加载SelectedPrompt
+     *
+     * @return 处理结果
+     */
     private LLMPrompt loadSelectedPrompt() {
         try {
             return LLMPromptStore.INSTANCE.selectByUid(this.view.getSelectedPromptUid());
@@ -625,6 +692,12 @@ public class ShellChatController extends SubStageController {
         }
     }
 
+    /**
+     * 更新McpProgress
+     *
+     * @param request 请求
+     * @param progress 参数
+     */
     private void updateMcpProgress(LLMRequest request, LLMMcpToolSession.Progress progress) {
         if (!this.isRequestActive(request) || request.placeholder == null) {
             return;
@@ -643,6 +716,11 @@ public class ShellChatController extends SubStageController {
         this.view.replaceMessage(request.placeholder, text);
     }
 
+    /**
+     * 校验ProviderForSend
+     *
+     * @return 处理结果
+     */
     private LLMProvider validateProviderForSend() {
         if (this.view.getProviderComboBox().isItemEmpty()) {
             ShellViewFactory.llmProviders(this.getWindow());
@@ -656,6 +734,12 @@ public class ShellChatController extends SubStageController {
         return provider;
     }
 
+    /**
+     * 执行prepareExecute请求处理
+     *
+     * @param request 请求
+     * @param message 消息
+     */
     private void prepareAndExecuteRequest(LLMRequest request, LLMMessage message) {
         request.thread = Thread.currentThread();
         try {
@@ -685,6 +769,14 @@ public class ShellChatController extends SubStageController {
         }
     }
 
+    /**
+     * 执行请求
+     *
+     * @param request 请求
+     * @param assistant 参数
+     * @param message 消息
+     * @param streaming 参数
+     */
     private void executeRequest(LLMRequest request, LLMAssistant assistant, LLMMessage message, boolean streaming) {
         request.thread = Thread.currentThread();
         try {
@@ -775,6 +867,16 @@ public class ShellChatController extends SubStageController {
         }
     }
 
+    /**
+     * 启动Assistant流
+     *
+     * @param request 请求
+     * @param assistant 参数
+     * @param contents 参数
+     * @param placeholder 参数
+     * @param message 消息
+     * @param retry 重试
+     */
     private void startAssistantStream(LLMRequest request,
                                       LLMAssistant assistant,
                                       List<Content> contents,
@@ -853,6 +955,13 @@ public class ShellChatController extends SubStageController {
                 .start();
     }
 
+    /**
+     * 执行Agent请求
+     *
+     * @param request 请求
+     * @param message 消息
+     * @param placeholder 参数
+     */
     private void executeAgentRequest(LLMRequest request,
                                      LLMMessage message,
                                      LLMMessage placeholder) {
@@ -944,6 +1053,15 @@ public class ShellChatController extends SubStageController {
         }
     }
 
+    /**
+     * 执行记录Local命令跟踪信息处理
+     *
+     * @param request 请求
+     * @param placeholder 参数
+     * @param traces 参数
+     * @param commandIndex 命令索引
+     * @param execution 参数
+     */
     private void recordLocalCommandTrace(LLMRequest request,
                                          LLMMessage placeholder,
                                          ConcurrentHashMap<String, LLMAgentTrace> traces,
@@ -987,6 +1105,13 @@ public class ShellChatController extends SubStageController {
         }
     }
 
+    /**
+     * 获取命令Argument
+     *
+     * @param execution 参数
+     * @param name 名称
+     * @return 结果字符串
+     */
     private String commandArgument(ToolExecution execution, String name) {
         try {
             String arguments = execution.request() == null
@@ -1002,6 +1127,12 @@ public class ShellChatController extends SubStageController {
         }
     }
 
+    /**
+     * 获取tool结果
+     *
+     * @param execution 参数
+     * @return 结果字符串
+     */
     private String toolResult(ToolExecution execution) {
         try {
             String result = execution.result();
@@ -1011,6 +1142,12 @@ public class ShellChatController extends SubStageController {
         }
     }
 
+    /**
+     * 判断是否命令Failed
+     *
+     * @param result 结果
+     * @return 是否满足条件
+     */
     private static boolean commandFailed(String result) {
         if (result == null || result.isBlank()) {
             return false;
@@ -1028,6 +1165,13 @@ public class ShellChatController extends SubStageController {
         return result.contains("timedOut: true") || result.contains("interrupted: true");
     }
 
+    /**
+     * 获取llm错误消息
+     *
+     * @param ex 异常
+     * @param placeholder 参数
+     * @return 结果字符串
+     */
     private String llmErrorMessage(Throwable ex, LLMMessage placeholder) {
         if (LLMNetworkRetry.isRetryable(ex)) {
             String text = placeholder == null ? null : placeholder.getMessage();
@@ -1041,6 +1185,12 @@ public class ShellChatController extends SubStageController {
         return StringUtil.isBlank(message) ? I18nHelper.unknown() : message;
     }
 
+    /**
+     * 获取agent事件文本
+     *
+     * @param event 事件
+     * @return 结果字符串
+     */
     private String agentEventText(LLMAgentEvent event) {
         return switch (event.type()) {
             case PLANNING -> I18nResourceBundle.i18nString("shell.llm.agent.planning");
@@ -1055,6 +1205,13 @@ public class ShellChatController extends SubStageController {
         };
     }
 
+    /**
+     * 执行completeStreaming请求处理
+     *
+     * @param request 请求
+     * @param placeholder 参数
+     * @param response 响应
+     */
     private void completeStreamingRequest(LLMRequest request, LLMMessage placeholder, ChatResponse response) {
         try {
             if (!this.isRequestActive(request)) {
@@ -1087,6 +1244,12 @@ public class ShellChatController extends SubStageController {
         }
     }
 
+    /**
+     * 判断是否为请求Active
+     *
+     * @param request 请求
+     * @return 是否满足条件
+     */
     private boolean isRequestActive(LLMRequest request) {
         return request != null
                 && request == this.activeRequest
@@ -1094,6 +1257,9 @@ public class ShellChatController extends SubStageController {
                 && !request.finished.get();
     }
 
+    /**
+     * 停止当前请求
+     */
     private void stopCurrentRequest() {
         LLMRequest request = this.activeRequest;
         if (request == null || !request.cancelled.compareAndSet(false, true)) {
@@ -1105,6 +1271,11 @@ public class ShellChatController extends SubStageController {
         this.finishRequest(request, true);
     }
 
+    /**
+     * 执行markStoppedPlaceholder处理
+     *
+     * @param message 消息
+     */
     private void markStoppedPlaceholder(LLMMessage message) {
         if (message == null) {
             return;
@@ -1117,6 +1288,11 @@ public class ShellChatController extends SubStageController {
         }
     }
 
+    /**
+     * 清空Placeholder
+     *
+     * @param request 请求
+     */
     private void clearPlaceholder(LLMRequest request) {
         if (request == null) {
             return;
@@ -1128,6 +1304,12 @@ public class ShellChatController extends SubStageController {
         }
     }
 
+    /**
+     * 执行finish请求处理
+     *
+     * @param request 请求
+     * @param save 保存
+     */
     private void finishRequest(LLMRequest request, boolean save) {
         if (request == null) {
             return;
@@ -1145,6 +1327,12 @@ public class ShellChatController extends SubStageController {
         this.closeRequestResourcesIfDone(request);
     }
 
+    /**
+     * 执行complete请求Usage处理
+     *
+     * @param request 请求
+     * @param response 响应
+     */
     private void completeRequestUsage(LLMRequest request, ChatResponse response) {
         if (request != null) {
             request.usageTracker.complete(
@@ -1153,6 +1341,11 @@ public class ShellChatController extends SubStageController {
         }
     }
 
+    /**
+     * 应用请求Usage
+     *
+     * @param request 请求
+     */
     private void applyRequestUsage(LLMRequest request) {
         if (request == null || !request.usageApplied.compareAndSet(false, true)) {
             return;
@@ -1166,18 +1359,34 @@ public class ShellChatController extends SubStageController {
         }
     }
 
+    /**
+     * 获取请求时长Millis
+     *
+     * @param request 请求
+     * @return 处理结果
+     */
     private static long requestDurationMillis(LLMRequest request) {
         return request.startedAtMillis <= 0
                 ? LLMTokenUsageStats.UNKNOWN
                 : Math.max(0, System.currentTimeMillis() - request.startedAtMillis);
     }
 
+    /**
+     * 关闭请求ResourcesIfDone
+     *
+     * @param request 请求
+     */
     private void closeRequestResourcesIfDone(LLMRequest request) {
         if (request != null && request.finished.get() && !request.processing.get()) {
             this.closeRequestResources(request);
         }
     }
 
+    /**
+     * 关闭请求Resources
+     *
+     * @param request 请求
+     */
     private synchronized void closeRequestResources(LLMRequest request) {
         List<LLMTools> requestTools = request.tools;
         request.tools = null;
@@ -1196,6 +1405,11 @@ public class ShellChatController extends SubStageController {
         }
     }
 
+    /**
+     * 关闭Tools
+     *
+     * @param tools 参数
+     */
     private void closeTools(List<LLMTools> tools) {
         if (tools == null) {
             return;
@@ -1269,6 +1483,11 @@ public class ShellChatController extends SubStageController {
         this.loadInitialSession();
     }
 
+    /**
+     * 添加会话Tab
+     *
+     * @param capability 参数
+     */
     private void addSessionTab(LLMTabCapability capability) {
         LLMSessionTab sessionTab = new LLMSessionTab();
         sessionTab.setId(capability.getTabId());
@@ -1278,6 +1497,9 @@ public class ShellChatController extends SubStageController {
         this.view.getSessionTabComboBox().addItem(sessionTab);
     }
 
+    /**
+     * 查询当前MainTab
+     */
     private void selectCurrentMainTab() {
         if (this.tabPane == null) {
             return;
@@ -1291,6 +1513,9 @@ public class ShellChatController extends SubStageController {
         }
     }
 
+    /**
+     * 加载Initial会话
+     */
     private void loadInitialSession() {
         try {
             List<LLMSession> sessions = this.sessionStore.loadRecent();
@@ -1304,10 +1529,18 @@ public class ShellChatController extends SubStageController {
         this.createNewSession(false);
     }
 
+    /**
+     * 创建New会话
+     */
     private void createNewSession() {
         this.createNewSession(true);
     }
 
+    /**
+     * 创建New会话
+     *
+     * @param flushCurrent flush当前
+     */
     private void createNewSession(boolean flushCurrent) {
         if (flushCurrent) {
             this.saveCurrentSession();
@@ -1323,6 +1556,11 @@ public class ShellChatController extends SubStageController {
         }
     }
 
+    /**
+     * 解析New会话Tab
+     *
+     * @return 处理结果
+     */
     private LLMSessionTab resolveNewSessionTab() {
         if (this.tabPane != null) {
             Tab selected = this.tabPane.getSelectionModel().getSelectedItem();
@@ -1340,6 +1578,11 @@ public class ShellChatController extends SubStageController {
         return this.view.getSelectedSession();
     }
 
+    /**
+     * 恢复会话
+     *
+     * @param session 会话
+     */
     private void restoreSession(LLMSession session) {
         if (session == null) {
             return;
@@ -1362,6 +1605,11 @@ public class ShellChatController extends SubStageController {
         }
     }
 
+    /**
+     * 更新当前会话Tab
+     *
+     * @param sessionTab 会话Tab
+     */
     private void updateCurrentSessionTab(LLMSessionTab sessionTab) {
         if (this.currentSession == null) {
             return;
@@ -1374,6 +1622,11 @@ public class ShellChatController extends SubStageController {
         this.saveCurrentSession();
     }
 
+    /**
+     * 判断是否reject会话ChangeDuring请求
+     *
+     * @return 是否满足条件
+     */
     private boolean rejectSessionChangeDuringRequest() {
         if (this.activeRequest == null) {
             return false;
@@ -1383,6 +1636,12 @@ public class ShellChatController extends SubStageController {
         return true;
     }
 
+    /**
+     * 复制会话上下文
+     *
+     * @param capability 参数
+     * @param sessionTab 会话Tab
+     */
     private void copySessionContext(LLMTabCapability capability, LLMSessionTab sessionTab) {
         ShellConnect connect = capability instanceof ShellConnectTab connectTab
                 ? connectTab.shellConnect()
@@ -1396,6 +1655,11 @@ public class ShellChatController extends SubStageController {
         sessionTab.setUser(connect == null ? null : connect.getUser());
     }
 
+    /**
+     * 校验会话ForSend
+     *
+     * @return 是否满足条件
+     */
     private boolean validateSessionForSend() {
         if (this.currentSession == null) {
             this.createNewSession(false);
@@ -1414,6 +1678,11 @@ public class ShellChatController extends SubStageController {
         return true;
     }
 
+    /**
+     * 校验请求ForSend
+     *
+     * @return 是否满足条件
+     */
     private boolean validateRequestForSend() {
         if (!this.validateSessionForSend()) {
             return false;
@@ -1456,6 +1725,9 @@ public class ShellChatController extends SubStageController {
         return true;
     }
 
+    /**
+     * 保存当前会话
+     */
     private void saveCurrentSession() {
         FXUtil.runLater(() -> {
             // 请求进行中仅更新界面，避免持久化未完成的 LLM 消息
@@ -1493,6 +1765,9 @@ public class ShellChatController extends SubStageController {
         });
     }
 
+    /**
+     * 执行sync当前会话AfterHistory处理
+     */
     private void syncCurrentSessionAfterHistory() {
         if (this.currentSession == null) {
             return;

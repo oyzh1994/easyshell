@@ -11,12 +11,18 @@ import static org.junit.Assert.assertTrue;
  */
 public class ShellSSHOscWorkerDirSettingTest {
 
+    /**
+     * 执行missingSettingIsDisabledBy默认值处理
+     */
     @Test
     public void missingSettingIsDisabledByDefault() {
         assertFalse(ShellSSHUtil.isEnableOscWorkerDir(new ShellConnect()));
         assertFalse(ShellSSHUtil.isEnableOscWorkerDir(null));
     }
 
+    /**
+     * 执行settingIsStoredInExtras处理
+     */
     @Test
     public void settingIsStoredInExtras() {
         ShellConnect connect = new ShellConnect();
@@ -28,6 +34,9 @@ public class ShellSSHOscWorkerDirSettingTest {
         assertFalse(ShellSSHUtil.isEnableOscWorkerDir(connect));
     }
 
+    /**
+     * 执行文本Boolean值IsAccepted处理
+     */
     @Test
     public void textBooleanValueIsAccepted() {
         ShellConnect connect = new ShellConnect();
@@ -38,6 +47,9 @@ public class ShellSSHOscWorkerDirSettingTest {
         assertFalse(ShellSSHUtil.isEnableOscWorkerDir(connect));
     }
 
+    /**
+     * 执行malformedSettingIsDisabled处理
+     */
     @Test
     public void malformedSettingIsDisabled() {
         ShellConnect connect = new ShellConnect();

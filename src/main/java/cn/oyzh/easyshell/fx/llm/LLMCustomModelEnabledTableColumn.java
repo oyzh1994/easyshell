@@ -16,10 +16,13 @@ import javafx.util.Callback;
  * 自定义模型启用状态列。
  *
  * @author oyzh
- * @since 2026-11-24
+ * @since 2026-11-21
  */
 public class LLMCustomModelEnabledTableColumn extends FXTableColumn<LLMCustomModel, LLMCustomModel> {
 
+    /**
+     * 构造LLMCustomModelEnabledTableColumn实例
+     */
     public LLMCustomModelEnabledTableColumn() {
         this.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue()));
         this.setCellFactory(this.cellFactory());
@@ -39,6 +42,9 @@ public class LLMCustomModelEnabledTableColumn extends FXTableColumn<LLMCustomMod
 
         private boolean updating;
 
+        /**
+         * 构造EnabledCell实例
+         */
         private EnabledCell() {
             this.setAlignment(Pos.CENTER);
             this.toggleSwitch.setText(null);

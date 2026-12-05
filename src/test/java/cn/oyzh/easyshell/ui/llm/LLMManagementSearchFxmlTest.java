@@ -17,6 +17,11 @@ import static org.junit.Assert.assertTrue;
 
 public class LLMManagementSearchFxmlTest {
 
+    /**
+     * 启动JavaFx
+     *
+     * @throws Exception 异常
+     */
     @BeforeClass
     public static void startJavaFx() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -31,6 +36,11 @@ public class LLMManagementSearchFxmlTest {
         assertTrue(startup.await(20, TimeUnit.SECONDS));
     }
 
+    /**
+     * 执行allManagementListsExposeClearableSearchFields处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void allManagementListsExposeClearableSearchFields() throws Exception {
         for (String resource : List.of(
@@ -43,6 +53,12 @@ public class LLMManagementSearchFxmlTest {
         }
     }
 
+    /**
+     * 断言Search字段
+     *
+     * @param resource 参数
+     * @throws Exception 异常
+     */
     private static void assertSearchField(String resource) throws Exception {
         Throwable[] error = new Throwable[1];
         CountDownLatch done = new CountDownLatch(1);

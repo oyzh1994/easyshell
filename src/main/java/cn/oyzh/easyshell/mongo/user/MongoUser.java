@@ -21,34 +21,74 @@ public class MongoUser implements ObjectCopier<MongoUser>, ObjectComparator<Mong
 
     private List<MongoUserRole> roles;
 
+    /**
+     * 获取数据库
+     *
+     * @return 获取到的数据库
+     */
     public String getDb() {
         return db;
     }
 
+    /**
+     * 设置数据库
+     *
+     * @param db 数据库
+     */
     public void setDb(String db) {
         this.db = db;
     }
 
+    /**
+     * 获取用户
+     *
+     * @return 获取到的用户
+     */
     public String getUser() {
         return user;
     }
 
+    /**
+     * 设置用户
+     *
+     * @param user 用户
+     */
     public void setUser(String user) {
         this.user = user;
     }
 
+    /**
+     * 获取密码
+     *
+     * @return 获取到的密码
+     */
     public String getPassword() {
         return password;
     }
 
+    /**
+     * 设置密码
+     *
+     * @param password 密码
+     */
     public void setPassword(String password) {
         this.password = password;
     }
 
+    /**
+     * 获取Roles
+     *
+     * @return 获取到的Roles
+     */
     public List<MongoUserRole> getRoles() {
         return roles;
     }
 
+    /**
+     * 设置Roles
+     *
+     * @param roles 参数
+     */
     public void setRoles(List<MongoUserRole> roles) {
         this.roles = roles;
     }

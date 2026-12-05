@@ -31,6 +31,11 @@ import java.util.function.Predicate;
  */
 
 public class ShellZKNodeUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellZKNodeUtil() {
+    }
 
     /**
      * 权限属性
@@ -68,6 +73,7 @@ public class ShellZKNodeUtil {
      *
      * @param path   路径
      * @param client zk操作器
+     * @param properties 参数
      * @return zk节点
      */
     public static ShellZKNode getNode(ShellZKClient client, String path, String properties) throws Exception {
@@ -468,6 +474,12 @@ public class ShellZKNodeUtil {
         return list;
     }
 
+    /**
+     * 解码路径
+     *
+     * @param nodePath 节点路径
+     * @return 结果字符串
+     */
     public static String decodePath(String nodePath) {
         if (StringUtil.containsAny(nodePath, "%", "+")) {
             return URLDecoder.decode(nodePath, Charset.defaultCharset());

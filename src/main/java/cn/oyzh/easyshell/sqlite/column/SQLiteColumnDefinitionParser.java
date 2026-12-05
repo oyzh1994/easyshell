@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
 /**
  * SQLite CREATE TABLE 字段定义解析器。
  *
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public final class SQLiteColumnDefinitionParser {
 
@@ -59,9 +59,18 @@ public final class SQLiteColumnDefinitionParser {
     private static final Pattern CHECK_CONSTRAINT = Pattern.compile(
             "(?is)^(?:CONSTRAINT\\s+(" + IDENTIFIER + ")\\s+)?CHECK\\s*\\((.*)\\)\\s*$");
 
+    /**
+     * 构造SQLiteColumnDefinitionParser实例
+     */
     private SQLiteColumnDefinitionParser() {
     }
 
+    /**
+     * 执行enrich处理
+     *
+     * @param columns 参数
+     * @param createSql 创建SQL
+     */
     public static void enrich(List<SQLiteColumn> columns, String createSql) {
         if (columns == null || columns.isEmpty() || StringUtil.isBlank(createSql)) {
             return;
@@ -115,6 +124,12 @@ public final class SQLiteColumnDefinitionParser {
         return column;
     }
 
+    /**
+     * 应用Definition
+     *
+     * @param column 列
+     * @param definition 参数
+     */
     private static void applyDefinition(SQLiteColumn column, String definition) {
         String upper = definition.toUpperCase(Locale.ROOT);
         column.setAutoIncrement(upper.contains("AUTOINCREMENT"));
@@ -147,15 +162,33 @@ public final class SQLiteColumnDefinitionParser {
         return constraints.isEmpty() ? null : String.join(",\n", constraints);
     }
 
+    /**
+     * 判断是否为表Constraint
+     *
+     * @param definition 参数
+     * @return 是否满足条件
+     */
     public static boolean isTableConstraint(String definition) {
         return definition != null && TABLE_CONSTRAINT.matcher(definition.trim()).find();
     }
 
+    /**
+     * 判断是否为Foreign键Constraint
+     *
+     * @param definition 参数
+     * @return 是否满足条件
+     */
     public static boolean isForeignKeyConstraint(String definition) {
         return definition != null && Pattern.compile("(?is)^(?:CONSTRAINT\\s+" + IDENTIFIER
                 + "\\s+)?FOREIGN\\s+KEY\\b").matcher(definition.trim()).find();
     }
 
+    /**
+     * 判断是否为CheckConstraint
+     *
+     * @param definition 参数
+     * @return 是否满足条件
+     */
     public static boolean isCheckConstraint(String definition) {
         return definition != null && Pattern.compile("(?is)^(?:CONSTRAINT\\s+" + IDENTIFIER
                 + "\\s+)?CHECK\\s*\\(").matcher(definition.trim()).find();
@@ -163,6 +196,8 @@ public final class SQLiteColumnDefinitionParser {
 
     /**
      * 获取除外键和表检查外的约束，用于设计器保留主键、唯一等高级约束。
+     *
+     * @param createSql 创建SQL
      */
     public static String baseTableConstraints(String createSql) {
         if (StringUtil.isBlank(createSql)) {
@@ -177,6 +212,12 @@ public final class SQLiteColumnDefinitionParser {
         return constraints.isEmpty() ? null : String.join(",\n", constraints);
     }
 
+    /**
+     * 获取foreignKeys
+     *
+     * @param createSql 创建SQL
+     * @return 结果集合
+     */
     public static List<SQLiteForeignKey> foreignKeys(String createSql) {
         List<SQLiteForeignKey> foreignKeys = new ArrayList<>();
         if (StringUtil.isBlank(createSql)) {
@@ -213,6 +254,12 @@ public final class SQLiteColumnDefinitionParser {
         return foreignKeys;
     }
 
+    /**
+     * 获取checks
+     *
+     * @param createSql 创建SQL
+     * @return 结果集合
+     */
     public static List<SQLiteCheck> checks(String createSql) {
         List<SQLiteCheck> checks = new ArrayList<>();
         if (StringUtil.isBlank(createSql)) {
@@ -236,11 +283,23 @@ public final class SQLiteColumnDefinitionParser {
         return checks;
     }
 
+    /**
+     * 获取表名称
+     *
+     * @param createSql 创建SQL
+     * @return 结果字符串
+     */
     private static String tableName(String createSql) {
         Matcher matcher = CREATE_TABLE.matcher(createSql);
         return matcher.find() ? SQLiteGeneratorUtil.unquote(matcher.group(1)) : "table";
     }
 
+    /**
+     * 拆分Identifiers
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static List<String> splitIdentifiers(String value) {
         List<String> identifiers = new ArrayList<>();
         if (StringUtil.isBlank(value)) {
@@ -254,12 +313,24 @@ public final class SQLiteColumnDefinitionParser {
         return identifiers;
     }
 
+    /**
+     * 获取内容
+     *
+     * @param createSql 创建SQL
+     * @return 结果字符串
+     */
     private static String body(String createSql) {
         int start = createSql.indexOf('(');
         int end = createSql.lastIndexOf(')');
         return start >= 0 && end > start ? createSql.substring(start + 1, end) : createSql;
     }
 
+    /**
+     * 拆分Definitions
+     *
+     * @param body 内容
+     * @return 结果字符串
+     */
     private static List<String> splitDefinitions(String body) {
         List<String> definitions = new ArrayList<>();
         StringBuilder current = new StringBuilder();
@@ -303,10 +374,24 @@ public final class SQLiteColumnDefinitionParser {
         return definitions;
     }
 
+    /**
+     * 判断是否包含Word
+     *
+     * @param value 值
+     * @param word 参数
+     * @return 是否满足条件
+     */
     private static boolean containsWord(String value, String word) {
         return Pattern.compile("\\b" + word + "\\b").matcher(value).find();
     }
 
+    /**
+     * 匹配
+     *
+     * @param pattern 模式
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String match(Pattern pattern, String value) {
         Matcher matcher = pattern.matcher(value);
         return matcher.find() ? matcher.group(1) : null;

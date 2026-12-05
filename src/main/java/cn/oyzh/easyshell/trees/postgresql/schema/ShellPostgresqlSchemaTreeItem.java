@@ -77,7 +77,7 @@ import cn.oyzh.fx.db.param.DBTypeSelectParam;
  * Postgresql数据库树模式节点
  *
  * @author oyzh
- * @since 2025-11-06
+ * @since 2026-09-02
  */
 public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTreeItemValue, PostgresqlSchema, ShellPostgresqlClient, ShellPostgresqlDatabaseTreeItem> implements ShellTypeTarget {
 

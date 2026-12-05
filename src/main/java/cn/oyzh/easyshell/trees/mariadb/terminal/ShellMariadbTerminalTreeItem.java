@@ -13,7 +13,7 @@ import cn.oyzh.i18n.I18nHelper;
  * mariadb终端树节点
  *
  * @author oyzh
- * @since 2026-06-16
+ * @since 2026-10-09
  */
 public class ShellMariadbTerminalTreeItem extends ShellDBTreeItem<ShellDBObjectTreeItemValue, ShellMariadbClient> {
 

@@ -37,6 +37,9 @@ import cn.oyzh.fx.plus.flex.FlexUtil;
  */
 public final class ShellTerminalTargets {
 
+    /**
+     * 构造ShellTerminalTargets实例
+     */
     private ShellTerminalTargets() {
     }
 

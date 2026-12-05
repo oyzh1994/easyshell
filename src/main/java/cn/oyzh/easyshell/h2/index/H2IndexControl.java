@@ -25,7 +25,7 @@ import java.util.regex.Pattern;
  * H2 索引设计组件。
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class H2IndexControl extends H2Index {
 
@@ -40,10 +40,20 @@ public class H2IndexControl extends H2Index {
 
     private List<? extends H2Column> columnList;
 
+    /**
+     * 设置列列表
+     *
+     * @param columnList 列列表
+     */
     public void setColumnList(List<? extends H2Column> columnList) {
         this.columnList = columnList;
     }
 
+    /**
+     * 获取名称控件
+     *
+     * @return 获取到的名称控件
+     */
     public ClearableTextField getNameControl() {
         ClearableTextField field = new ClearableTextField();
         if (StringUtil.isEmpty(this.getName())) {
@@ -62,6 +72,11 @@ public class H2IndexControl extends H2Index {
         return field;
     }
 
+    /**
+     * 获取列控件
+     *
+     * @return 获取到的列控件
+     */
     public ShellDBIndexFieldTextFiled getColumnControl() {
         if (this.columnList == null) {
             this.columnList = new ArrayList<>();
@@ -113,6 +128,11 @@ public class H2IndexControl extends H2Index {
         return names;
     }
 
+    /**
+     * 获取列Names
+     *
+     * @return 获取到的列Names
+     */
     public List<String> getColumnNames() {
         List<String> columns = new ArrayList<>();
         for (String item : this.splitColumns(this.getColumnDefinition())) {
@@ -129,6 +149,12 @@ public class H2IndexControl extends H2Index {
         return super.isInvalid() || StringUtil.isBlank(this.getColumnDefinition());
     }
 
+    /**
+     * 构建列Definition
+     *
+     * @param columns 参数
+     * @return 结果字符串
+     */
     private String buildColumnDefinition(List<String> columns) {
         List<String> definitions = new ArrayList<>();
         for (String column : columns) {
@@ -145,6 +171,12 @@ public class H2IndexControl extends H2Index {
         return String.join(", ", definitions);
     }
 
+    /**
+     * 拆分Columns
+     *
+     * @param columns 参数
+     * @return 结果字符串
+     */
     private List<String> splitColumns(String columns) {
         List<String> list = new ArrayList<>();
         StringBuilder builder = new StringBuilder();
@@ -188,6 +220,12 @@ public class H2IndexControl extends H2Index {
         return list;
     }
 
+    /**
+     * 解析列名称
+     *
+     * @param definition 参数
+     * @return 结果字符串
+     */
     private String parseColumnName(String definition) {
         String value = StringUtil.blankToDefault(definition, "").trim();
         if (value.isEmpty()) {
@@ -223,6 +261,11 @@ public class H2IndexControl extends H2Index {
         return ShellDBIndexControlHelper.uniqueControl(this, true);
     }
 
+    /**
+     * 获取类型控件
+     *
+     * @return 获取到的类型控件
+     */
     public ShellDBIndexTypeComboBox getTypeControl() {
         ShellDBIndexTypeComboBox comboBox = new ShellDBIndexTypeComboBox(DBDialect.H2);
         comboBox.selectFirstIfNull(this.getIndexType());
@@ -244,6 +287,11 @@ public class H2IndexControl extends H2Index {
         return ShellDBIndexControlHelper.definitionControl(this, true);
     }
 
+    /**
+     * 获取列Definition
+     *
+     * @return 获取到的列Definition
+     */
     public String getColumnDefinition() {
         String sql = StringUtil.blankToDefault(this.getDefinition(), "");
         int open = this.indexColumnStart(sql);
@@ -261,11 +309,6 @@ public class H2IndexControl extends H2Index {
                 StringUtil.blankToDefault(this.getDefinition(), "")).find();
     }
 
-    /**
-     * 设置索引唯一性并同步重建定义。
-     *
-     * @param unique 是否唯一索引
-     */
     @Override
     public void setUnique(boolean unique) {
         this.setDefinition(this.buildDefinition(
@@ -298,11 +341,25 @@ public class H2IndexControl extends H2Index {
                 this.getName(), this.getColumnDefinition(), normalized, this.isUnique()));
     }
 
+    /**
+     * 判断是否为Spatial
+     *
+     * @return 是否满足条件
+     */
     private boolean isSpatial() {
         return SPATIAL_INDEX.matcher(
                 StringUtil.blankToDefault(this.getDefinition(), "")).find();
     }
 
+    /**
+     * 构建Definition
+     *
+     * @param name 名称
+     * @param columns 参数
+     * @param type 类型
+     * @param unique 参数
+     * @return 结果字符串
+     */
     private String buildDefinition(String name, String columns, String type, boolean unique) {
         StringBuilder builder = new StringBuilder("CREATE ");
         if (unique) {
@@ -323,6 +380,12 @@ public class H2IndexControl extends H2Index {
         return builder.append(';').toString();
     }
 
+    /**
+     * 获取索引列Start
+     *
+     * @param sql SQL
+     * @return 处理结果
+     */
     private int indexColumnStart(String sql) {
         int index = H2GeneratorUtil.keywordIndex(sql, "INDEX", 0);
         if (index < 0) {
@@ -359,6 +422,13 @@ public class H2IndexControl extends H2Index {
         return sql.indexOf('(', cursor);
     }
 
+    /**
+     * 获取skipIdentifier
+     *
+     * @param sql SQL
+     * @param start 参数
+     * @return 处理结果
+     */
     private int skipIdentifier(String sql, int start) {
         int cursor = skipWhitespace(sql, start);
         if (cursor >= sql.length()) {
@@ -390,6 +460,13 @@ public class H2IndexControl extends H2Index {
         return cursor;
     }
 
+    /**
+     * 获取skipWhitespace
+     *
+     * @param sql SQL
+     * @param start 参数
+     * @return 处理结果
+     */
     private int skipWhitespace(String sql, int start) {
         int cursor = start;
         while (cursor < sql.length() && Character.isWhitespace(sql.charAt(cursor))) {
@@ -398,6 +475,14 @@ public class H2IndexControl extends H2Index {
         return cursor;
     }
 
+    /**
+     * 判断是否matchesKeyword
+     *
+     * @param sql SQL
+     * @param start 参数
+     * @param keyword 参数
+     * @return 是否满足条件
+     */
     private boolean matchesKeyword(String sql, int start, String keyword) {
         return sql.regionMatches(true, start, keyword, 0, keyword.length())
                 && (start + keyword.length() == sql.length()
@@ -405,6 +490,13 @@ public class H2IndexControl extends H2Index {
                 && sql.charAt(start + keyword.length()) != '_'));
     }
 
+    /**
+     * 获取matchingParenthesis
+     *
+     * @param sql SQL
+     * @param openIndex open索引
+     * @return 处理结果
+     */
     private static int matchingParenthesis(String sql, int openIndex) {
         int depth = 0;
         char quote = 0;

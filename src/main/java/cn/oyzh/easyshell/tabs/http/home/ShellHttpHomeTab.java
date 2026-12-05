@@ -11,7 +11,7 @@ import javafx.scene.Cursor;
  * HTTP 工作区主页标签页。
  *
  * @author oyzh
- * @since 2026-11-07
+ * @since 2026-11-08
  */
 public class ShellHttpHomeTab extends RichTab {
 

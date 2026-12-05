@@ -8,6 +8,9 @@ import static org.junit.Assert.assertEquals;
 
 public class OracleTimestampSqlLiteralTest {
 
+    /**
+     * 执行wrapsTimestamp时间Zone字符串处理
+     */
     @Test
     public void wrapsTimestampWithTimeZoneString() {
         OracleColumn column = new OracleColumn();
@@ -18,6 +21,9 @@ public class OracleTimestampSqlLiteralTest {
                 ShellOracleDataUtil.parameterizedForSql(column, "2026-11-22T12:34:56.123456+08:00"));
     }
 
+    /**
+     * 执行wrapsLocalTimestamp字符串处理
+     */
     @Test
     public void wrapsLocalTimestampString() {
         OracleColumn column = new OracleColumn();

@@ -19,7 +19,7 @@ import java.util.List;
  * SqlServer数据库树序列类型节点
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2025-11-06
  */
 public class ShellSqlServerSequencesTreeItem extends ShellDBSequenceGroupTreeItem<ShellDBObjectGroupTreeItemValue, SqlServerSequence, ShellSqlServerClient, ShellSqlServerSchemaTreeItem> {
 

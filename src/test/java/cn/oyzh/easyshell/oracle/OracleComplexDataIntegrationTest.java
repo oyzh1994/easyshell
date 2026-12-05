@@ -113,12 +113,24 @@ public class OracleComplexDataIntegrationTest {
 
     private Path workDirectory;
 
+    /**
+     * 构造OracleComplexDataIntegrationTest实例
+     *
+     * @param mode 模式
+     * @param port 端口
+     * @param service 参数
+     */
     public OracleComplexDataIntegrationTest(String mode, int port, String service) {
         this.mode = mode;
         this.port = port;
         this.service = service;
     }
 
+    /**
+     * 获取endpoints
+     *
+     * @return 结果集合
+     */
     @Parameterized.Parameters(name = "{0}:{1}/{2}")
     public static Collection<Object[]> endpoints() {
         return List.of(
@@ -127,6 +139,11 @@ public class OracleComplexDataIntegrationTest {
         );
     }
 
+    /**
+     * 初始化Columns
+     *
+     * @throws Exception 异常
+     */
     @BeforeClass
     public static void initColumns() throws Exception {
         ShellOracleColumnUtil.init();
@@ -141,6 +158,11 @@ public class OracleComplexDataIntegrationTest {
         assertTrue("JavaFX toolkit startup timed out", startup.await(20, TimeUnit.SECONDS));
     }
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Throwable 异常
+     */
     @Before
     public void setUp() throws Throwable {
         String selectedMode = System.getProperty("oracle.test.mode");
@@ -159,6 +181,11 @@ public class OracleComplexDataIntegrationTest {
         this.workDirectory = Files.createTempDirectory("easyshell-oracle-complex-");
     }
 
+    /**
+     * 清理测试环境
+     *
+     * @throws Exception 异常
+     */
     @After
     public void tearDown() throws Exception {
         try {
@@ -184,6 +211,9 @@ public class OracleComplexDataIntegrationTest {
         }
     }
 
+    /**
+     * 执行editsComplexColumnsThrough客户端条目处理
+     */
     @Test
     public void editsComplexColumnsThroughClientEntry() {
         this.createComplexTable(this.sourceClient, this.sourceSchema, TABLE);
@@ -248,6 +278,11 @@ public class OracleComplexDataIntegrationTest {
         assertTrue(reloaded.getProperty("C_BFILE").isReadonly());
     }
 
+    /**
+     * 执行exportsImportsComplex表InEverySupported格式处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void exportsAndImportsComplexTableInEverySupportedFormat() throws Exception {
         this.createComplexTable(this.sourceClient, this.sourceSchema, TABLE);
@@ -292,6 +327,11 @@ public class OracleComplexDataIntegrationTest {
         }
     }
 
+    /**
+     * 执行editsExportsImports用户DefinedTypes处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void editsExportsAndImportsUserDefinedTypes() throws Exception {
         this.createUdtModel(this.sourceClient, this.sourceSchema, UDT_TABLE);
@@ -355,6 +395,9 @@ public class OracleComplexDataIntegrationTest {
         }
     }
 
+    /**
+     * 执行loadsInserts用户Defined类型ColumnsFromViews处理
+     */
     @Test
     public void loadsAndInsertsUserDefinedTypeColumnsFromViews() {
         this.createUdtModel(this.sourceClient, this.sourceSchema, UDT_TABLE);
@@ -396,6 +439,11 @@ public class OracleComplexDataIntegrationTest {
                 List.of(4, 5, 6), List.of("view-tag", "second"));
     }
 
+    /**
+     * 执行transportsComplex用户Defined类型TablesBetweenSchemas处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void transportsComplexAndUserDefinedTypeTablesBetweenSchemas() throws Exception {
         this.createComplexTable(this.sourceClient, this.sourceSchema, TABLE);
@@ -435,6 +483,9 @@ public class OracleComplexDataIntegrationTest {
                 List.of(1, 2, 3), List.of("tag1", "tag2"));
     }
 
+    /**
+     * 执行designsOracleVirtualColumnsThrough表条目处理
+     */
     @Test
     public void designsOracleVirtualColumnsThroughTableEntry() {
         String tableName = "VC_DESIGN";
@@ -526,6 +577,11 @@ public class OracleComplexDataIntegrationTest {
                         .getValue("VIRTUAL_TEXT")));
     }
 
+    /**
+     * 执行loadsSharedGenerated列Kind控件处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void loadsSharedGeneratedColumnKindControl() throws Exception {
         CountDownLatch done = new CountDownLatch(1);
@@ -549,6 +605,9 @@ public class OracleComplexDataIntegrationTest {
         }
     }
 
+    /**
+     * 将convertsExisting列转换为AutoIncrementThrough表Design条目
+     */
     @Test
     public void convertsExistingColumnToAutoIncrementThroughTableDesignEntry() {
         String tableName = "AUTO_INCREMENT_DESIGN";
@@ -601,6 +660,9 @@ public class OracleComplexDataIntegrationTest {
         assertEquals(11, ((Number) automatic.getValue("ID")).intValue());
     }
 
+    /**
+     * 执行modifiesColumnsReferencedByVirtualColumnsThrough表Design条目处理
+     */
     @Test
     public void modifiesColumnsReferencedByVirtualColumnsThroughTableDesignEntry() {
         String tableName = "VIRTUAL_DEPENDENCY_DESIGN";
@@ -633,6 +695,11 @@ public class OracleComplexDataIntegrationTest {
                 .compareTo(new BigDecimal(String.valueOf(record.getValue("DOUBLED")))));
     }
 
+    /**
+     * 执行editsSequence当前值ThroughDesign条目处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void editsSequenceCurrentValueThroughDesignEntry() throws Exception {
         String sequenceName = "CURRENT_VALUE_DESIGN_SEQ";
@@ -688,6 +755,9 @@ public class OracleComplexDataIntegrationTest {
         }
     }
 
+    /**
+     * 执行clones表Nested用户DefinedTypesThrough客户端条目处理
+     */
     @Test
     public void clonesTableWithNestedAndUserDefinedTypesThroughClientEntry() {
         this.createUdtModel(this.sourceClient, this.sourceSchema, UDT_TABLE);
@@ -721,6 +791,9 @@ public class OracleComplexDataIntegrationTest {
         }
     }
 
+    /**
+     * 执行clonesComplex表LongLobsVirtual列Through客户端条目处理
+     */
     @Test
     public void clonesComplexTableWithLongLobsAndVirtualColumnThroughClientEntry() {
         String sourceTable = "COMPLEX_TYPES_LONG_SOURCE";
@@ -750,6 +823,13 @@ public class OracleComplexDataIntegrationTest {
         }
     }
 
+    /**
+     * 创建Complex表
+     *
+     * @param client 客户端
+     * @param schema 参数
+     * @param tableName 表名称
+     */
     private void createComplexTable(ShellOracleClient client, String schema, String tableName) {
         String extra = "23c".equals(this.mode)
                 ? "\"C_BOOLEAN\" BOOLEAN,\n"
@@ -790,6 +870,12 @@ public class OracleComplexDataIntegrationTest {
                 + ")");
     }
 
+    /**
+     * 创建UdtTypes
+     *
+     * @param client 客户端
+     * @param schema 参数
+     */
     private void createUdtTypes(ShellOracleClient client, String schema) {
         client.executeSqlSimple(null, schema,
                 "CREATE TYPE \"" + schema + "\".\"T_ADDR\" AS OBJECT"
@@ -800,6 +886,13 @@ public class OracleComplexDataIntegrationTest {
                 "CREATE TYPE \"" + schema + "\".\"T_TAG_LIST\" AS TABLE OF VARCHAR2(50)");
     }
 
+    /**
+     * 创建Udt模型
+     *
+     * @param client 客户端
+     * @param schema 参数
+     * @param tableName 表名称
+     */
     private void createUdtModel(ShellOracleClient client, String schema, String tableName) {
         this.createUdtTypes(client, schema);
         client.executeSqlSimple(null, schema, "CREATE TABLE \"" + schema + "\".\"" + tableName + "\" ("
@@ -810,6 +903,15 @@ public class OracleComplexDataIntegrationTest {
                 + ") NESTED TABLE \"C_NESTED_TAB\" STORE AS \"NESTED_TAG_STORE\"");
     }
 
+    /**
+     * 插入Complex记录
+     *
+     * @param client 客户端
+     * @param schema 参数
+     * @param tableName 表名称
+     * @param suffix 后缀
+     * @return 处理结果
+     */
     private OracleRecord insertComplexRecord(ShellOracleClient client, String schema,
                                              String tableName, int suffix) {
         DBColumns<OracleColumn> columns = this.columns(client, schema, tableName);
@@ -839,6 +941,13 @@ public class OracleComplexDataIntegrationTest {
         return this.loadSingle(client, schema, tableName, suffix);
     }
 
+    /**
+     * 插入Udt记录
+     *
+     * @param client 客户端
+     * @param schema 参数
+     * @param tableName 表名称
+     */
     private void insertUdtRecord(ShellOracleClient client, String schema, String tableName) {
         DBColumns<OracleColumn> columns = this.columns(client, schema, tableName);
         OracleColumn objectColumn = columns.column("C_OBJECT");
@@ -888,10 +997,23 @@ public class OracleComplexDataIntegrationTest {
         }
     }
 
+    /**
+     * 执行exportComplex表处理
+     *
+     * @param format 格式
+     * @param file 文件
+     * @throws Exception 异常
+     */
     private void exportComplexTable(String format, Path file) throws Exception {
         this.exportTable(this.sourceClient, this.sourceSchema, TABLE, format, file);
     }
 
+    /**
+     * 断言ExportedCSVJSON
+     *
+     * @param file 文件
+     * @throws Exception 异常
+     */
     private void assertExportedCsvJson(Path file) throws Exception {
         if (!"23c".equals(this.mode)) {
             return;
@@ -910,6 +1032,16 @@ public class OracleComplexDataIntegrationTest {
         }
     }
 
+    /**
+     * 执行export表处理
+     *
+     * @param client 客户端
+     * @param schema 参数
+     * @param tableName 表名称
+     * @param format 格式
+     * @param file 文件
+     * @throws Exception 异常
+     */
     private void exportTable(ShellOracleClient client, String schema, String tableName,
                              String format, Path file) throws Exception {
         List<OracleColumn> columns = client.selectColumns(
@@ -931,10 +1063,27 @@ public class OracleComplexDataIntegrationTest {
         handler.doAction();
     }
 
+    /**
+     * 执行importComplex表处理
+     *
+     * @param format 格式
+     * @param file 文件
+     * @throws Exception 异常
+     */
     private void importComplexTable(String format, Path file) throws Exception {
         this.importTable(this.targetClient, this.targetSchema, TABLE, format, file);
     }
 
+    /**
+     * 执行import表处理
+     *
+     * @param client 客户端
+     * @param schema 参数
+     * @param tableName 表名称
+     * @param format 格式
+     * @param file 文件
+     * @throws Exception 异常
+     */
     private void importTable(ShellOracleClient client, String schema, String tableName,
                              String format, Path file) throws Exception {
         ShellDataImportFile importFile = new ShellDataImportFile();
@@ -958,11 +1107,25 @@ public class OracleComplexDataIntegrationTest {
         handler.doAction();
     }
 
+    /**
+     * 重置表
+     *
+     * @param client 客户端
+     * @param schema 参数
+     * @param tableName 表名称
+     */
     private void resetTable(ShellOracleClient client, String schema, String tableName) {
         this.dropTableIfExists(client, schema, tableName);
         this.createComplexTable(client, schema, tableName);
     }
 
+    /**
+     * 重置Udt表
+     *
+     * @param client 客户端
+     * @param schema 参数
+     * @param tableName 表名称
+     */
     private void resetUdtTable(ShellOracleClient client, String schema, String tableName) {
         this.dropTableIfExists(client, schema, tableName);
         client.executeSqlSimple(null, schema, "CREATE TABLE \"" + schema + "\".\"" + tableName + "\" ("
@@ -973,6 +1136,13 @@ public class OracleComplexDataIntegrationTest {
                 + ") NESTED TABLE \"C_NESTED_TAB\" STORE AS \"NESTED_TAG_STORE_2\"");
     }
 
+    /**
+     * 执行drop表IfExists处理
+     *
+     * @param client 客户端
+     * @param schema 参数
+     * @param tableName 表名称
+     */
     private void dropTableIfExists(ShellOracleClient client, String schema, String tableName) {
         try {
             client.executeSqlSimple(null, schema, "DROP TABLE \"" + schema + "\".\"" + tableName
@@ -981,11 +1151,28 @@ public class OracleComplexDataIntegrationTest {
         }
     }
 
+    /**
+     * 获取columns
+     *
+     * @param client 客户端
+     * @param schema 参数
+     * @param tableName 表名称
+     * @return 处理结果
+     */
     private DBColumns<OracleColumn> columns(ShellOracleClient client, String schema, String tableName) {
         return new DBColumns<>(client.selectColumns(
                 new DBColumnSelectParam(schema, schema, tableName)));
     }
 
+    /**
+     * 加载Single
+     *
+     * @param client 客户端
+     * @param schema 参数
+     * @param tableName 表名称
+     * @param id 标识
+     * @return 处理结果
+     */
     private OracleRecord loadSingle(ShellOracleClient client, String schema,
                                     String tableName, long id) {
         return this.selectRows(client, schema, tableName).stream()
@@ -994,6 +1181,14 @@ public class OracleComplexDataIntegrationTest {
                 .orElseThrow();
     }
 
+    /**
+     * 查询Rows
+     *
+     * @param client 客户端
+     * @param schema 参数
+     * @param tableName 表名称
+     * @return 结果集合
+     */
     private List<OracleRecord> selectRows(ShellOracleClient client, String schema,
                                           String tableName) {
         DBRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param = new DBRecordSelectParam<>(null, schema);
@@ -1005,6 +1200,12 @@ public class OracleComplexDataIntegrationTest {
         return client.selectRecords(param);
     }
 
+    /**
+     * 获取seed值列表
+     *
+     * @param suffix 后缀
+     * @return 结果字符串
+     */
     private Map<String, Object> seedValues(int suffix) {
         Map<String, Object> values = new LinkedHashMap<>();
         values.put("C_NUMBER", new BigDecimal("123.25").add(BigDecimal.valueOf(suffix)));
@@ -1041,6 +1242,12 @@ public class OracleComplexDataIntegrationTest {
         return values;
     }
 
+    /**
+     * 获取updated值列表
+     *
+     * @param suffix 后缀
+     * @return 结果字符串
+     */
     private Map<String, Object> updatedValues(int suffix) {
         Map<String, Object> values = this.seedValues(suffix);
         values.put("C_NUMBER", new BigDecimal("987.75"));
@@ -1058,6 +1265,13 @@ public class OracleComplexDataIntegrationTest {
         return values;
     }
 
+    /**
+     * 断言Imported值列表
+     *
+     * @param id 标识
+     * @param record 记录
+     * @param format 格式
+     */
     private void assertImportedValues(int id, OracleRecord record, String format) {
         Map<String, Object> expected = this.seedValues(id);
         assertEquals(format + " ID", id, ((Number) record.getValue("ID")).intValue());
@@ -1080,6 +1294,12 @@ public class OracleComplexDataIntegrationTest {
         }
     }
 
+    /**
+     * 断言Complex值列表
+     *
+     * @param expected 参数
+     * @param actual 参数
+     */
     private void assertComplexValues(Map<String, Object> expected, OracleRecord actual) {
         assertNotNull(actual);
         for (Map.Entry<String, Object> entry : expected.entrySet()) {
@@ -1123,12 +1343,26 @@ public class OracleComplexDataIntegrationTest {
         }
     }
 
+    /**
+     * 断言Generated值
+     *
+     * @param record 记录
+     */
     private static void assertGeneratedValue(OracleRecord record) {
         BigDecimal number = new BigDecimal(String.valueOf(record.getValue("C_NUMBER")));
         BigDecimal virtual = new BigDecimal(String.valueOf(record.getValue("C_VIRTUAL")));
         assertEquals(0, number.multiply(BigDecimal.valueOf(2)).compareTo(virtual));
     }
 
+    /**
+     * 断言Udt值列表
+     *
+     * @param record 记录
+     * @param street 参数
+     * @param city 参数
+     * @param array 数组
+     * @param nested 参数
+     */
     private static void assertUdtValues(OracleRecord record, String street,
                                         String city, List<?> array, List<?> nested) {
         Object objectValue = record.getValue("C_OBJECT");
@@ -1151,6 +1385,13 @@ public class OracleComplexDataIntegrationTest {
         assertEquals(nested.size(), ((List<?>) nestedValue).size());
     }
 
+    /**
+     * 断言Boolean
+     *
+     * @param name 名称
+     * @param expected 参数
+     * @param actual 参数
+     */
     private static void assertBoolean(String name, boolean expected, Object actual) {
         if (actual instanceof Boolean value) {
             assertEquals(name, expected, value);
@@ -1159,6 +1400,12 @@ public class OracleComplexDataIntegrationTest {
         }
     }
 
+    /**
+     * 获取数值
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private static Number number(Object value) {
         if (value instanceof Number number) {
             return number;
@@ -1166,6 +1413,13 @@ public class OracleComplexDataIntegrationTest {
         return new BigDecimal(String.valueOf(value));
     }
 
+    /**
+     * 获取字节数组
+     *
+     * @param size 大小
+     * @param suffix 后缀
+     * @return 结果集合
+     */
     private static byte[] bytes(int size, int suffix) {
         byte[] bytes = new byte[size];
         Arrays.fill(bytes, (byte) suffix);
@@ -1174,6 +1428,15 @@ public class OracleComplexDataIntegrationTest {
         return bytes;
     }
 
+    /**
+     * 获取列
+     *
+     * @param name 名称
+     * @param type 类型
+     * @param schema 参数
+     * @param table 表
+     * @return 处理结果
+     */
     private static OracleColumn column(String name, String type, String schema, String table) {
         OracleColumn column = new OracleColumn(name);
         column.setSchema(schema);
@@ -1182,6 +1445,14 @@ public class OracleComplexDataIntegrationTest {
         return column;
     }
 
+    /**
+     * 查找节点
+     *
+     * @param <T> 泛型类型
+     * @param parent 父级
+     * @param type 类型
+     * @return 处理结果
+     */
     private static <T extends Node> T findNode(Parent parent, Class<T> type) {
         for (Node child : parent.getChildrenUnmodifiable()) {
             if (type.isInstance(child)) {
@@ -1197,6 +1468,13 @@ public class OracleComplexDataIntegrationTest {
         return null;
     }
 
+    /**
+     * 获取记录控件值
+     *
+     * @param column 列
+     * @param value 值
+     * @return 处理结果
+     */
     private Object recordControlValue(OracleColumn column, Object value) {
         if (column == null || value == null) {
             return value;
@@ -1236,6 +1514,13 @@ public class OracleComplexDataIntegrationTest {
         return value;
     }
 
+    /**
+     * 打开客户端
+     *
+     * @param schema 参数
+     * @return 处理结果
+     * @throws Throwable 异常
+     */
     private ShellOracleClient openClient(String schema) throws Throwable {
         ShellConnect connect = new ShellConnect();
         connect.setType(ShellPrototype.ORACLE);
@@ -1249,6 +1534,14 @@ public class OracleComplexDataIntegrationTest {
         return client;
     }
 
+    /**
+     * 获取视图参数
+     *
+     * @param schema 参数
+     * @param viewName 视图名称
+     * @param columns 参数
+     * @return 处理结果
+     */
     private DBRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> viewParam(String schema, String viewName,
                                                                                 List<OracleColumn> columns) {
         DBRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param =
@@ -1260,6 +1553,12 @@ public class OracleComplexDataIntegrationTest {
         return param;
     }
 
+    /**
+     * 创建Schema
+     *
+     * @param schema 参数
+     * @throws Exception 异常
+     */
     private void createSchema(String schema) throws Exception {
         try (Connection connection = this.systemConnection();
              Statement statement = connection.createStatement()) {
@@ -1271,6 +1570,11 @@ public class OracleComplexDataIntegrationTest {
         }
     }
 
+    /**
+     * 执行dropSchema处理
+     *
+     * @param schema 参数
+     */
     private void dropSchema(String schema) {
         if (schema == null) {
             return;
@@ -1282,6 +1586,12 @@ public class OracleComplexDataIntegrationTest {
         }
     }
 
+    /**
+     * 获取system连接
+     *
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private Connection systemConnection() throws Exception {
         Properties properties = new Properties();
         properties.setProperty("user", SYSTEM_USER);
@@ -1292,6 +1602,13 @@ public class OracleComplexDataIntegrationTest {
                 properties);
     }
 
+    /**
+     * 获取schema连接
+     *
+     * @param schema 参数
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private Connection schemaConnection(String schema) throws Exception {
         Properties properties = new Properties();
         properties.setProperty("user", schema);

@@ -16,44 +16,35 @@ import java.util.stream.Collectors;
  * <p>公共字段与状态维护逻辑已提升至 {@link DBForeignKey}，
  * 此类仅保留 SQLite 特有的建表约束 SQL 生成能力。</p>
  *
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class SQLiteForeignKey extends DBObject implements DBForeignKey, ObjectCopier<SQLiteForeignKey> {
 
+    /**
+     * 构造SQLiteForeignKey实例
+     */
     public SQLiteForeignKey() {
     }
 
+    /**
+     * 构造SQLiteForeignKey实例
+     *
+     * @param name 名称
+     */
     public SQLiteForeignKey(String name) {
         this.setName(name);
     }
 
-    /**
-     * SQLite 没有引用库的概念。
-     *
-     * @return 始终为 {@code null}
-     */
     @Override
     public String getReferencedDatabase() {
         return null;
     }
 
-    /**
-     * SQLite 没有引用库的概念，设置操作不生效。
-     *
-     * @param referencedDatabase 引用库名称
-     */
     @Override
     public void setReferencedDatabase(String referencedDatabase) {
         // SQLite 无引用库概念
     }
 
-    /**
-     * 是否无效。
-     *
-     * <p>SQLite 不校验引用库。</p>
-     *
-     * @return 结果
-     */
     @Override
     public boolean isInvalid() {
         return StringUtil.isBlank(this.getName())

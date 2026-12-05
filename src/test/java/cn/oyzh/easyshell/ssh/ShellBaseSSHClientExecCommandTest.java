@@ -15,18 +15,27 @@ import static org.junit.Assert.assertEquals;
  */
 public class ShellBaseSSHClientExecCommandTest {
 
+    /**
+     * 执行linuxPosixShellUsesPosix前缀处理
+     */
     @Test
     public void linuxPosixShellUsesPosixPrefix() {
         TestClient client = new TestClient("Linux", "/bin/bash", "/bin", "/usr/bin");
         assertEquals("PATH='/bin:/usr/bin':\"$PATH\"; export PATH; echo ok", client.resolve("echo ok"));
     }
 
+    /**
+     * 执行freeBsdCshUsesNativeSetenv处理
+     */
     @Test
     public void freeBsdCshUsesNativeSetenv() {
         TestClient client = new TestClient("FreeBSD", "/bin/csh", "/bin", "/usr/bin");
         assertEquals("setenv PATH '/bin:/usr/bin':\"$PATH\"; echo ok", client.resolve("echo ok"));
     }
 
+    /**
+     * 执行windows命令UsesNative分隔符Set前缀处理
+     */
     @Test
     public void windowsCmdUsesNativeSeparatorAndSetPrefix() {
         TestClient client = new TestClient("Windows", "C:\\Windows\\System32\\cmd.exe",
@@ -36,6 +45,9 @@ public class ShellBaseSSHClientExecCommandTest {
                 client.resolve("echo ok"));
     }
 
+    /**
+     * 执行windowsPowershellUsesSingleQuoted路径处理
+     */
     @Test
     public void windowsPowershellUsesSingleQuotedPath() {
         TestClient client = new TestClient("Windows", "powershell.exe", "C:/Tools/O'Brien");
@@ -43,6 +55,9 @@ public class ShellBaseSSHClientExecCommandTest {
                 client.resolve("Write-Output ok"));
     }
 
+    /**
+     * 执行windowsUnixShellUsesColon分隔符Posix前缀处理
+     */
     @Test
     public void windowsUnixShellUsesColonSeparatorAndPosixPrefix() {
         TestClient client = new TestClient("MINGW64_NT-10.0", "/usr/bin/bash",
@@ -52,12 +67,18 @@ public class ShellBaseSSHClientExecCommandTest {
                 client.resolve("echo ok"));
     }
 
+    /**
+     * 执行windowsShellDetectionFallbackDoesNotUsePosixSyntax处理
+     */
     @Test
     public void windowsShellDetectionFallbackDoesNotUsePosixSyntax() {
         TestClient client = new TestClient("Windows", "bash", "C:/Windows/System32");
         assertEquals("echo ok", client.resolve("echo ok"));
     }
 
+    /**
+     * 执行unknownShellKeeps命令Untouched处理
+     */
     @Test
     public void unknownShellKeepsCommandUntouched() {
         TestClient windows = new TestClient("Windows", "nu.exe", "C:/Tools");
@@ -68,6 +89,9 @@ public class ShellBaseSSHClientExecCommandTest {
         assertEquals("echo ok", unix.resolve("echo ok"));
     }
 
+    /**
+     * 执行missingOrUnsafe路径Keeps命令Untouched处理
+     */
     @Test
     public void missingOrUnsafePathKeepsCommandUntouched() {
         TestClient empty = new TestClient("Linux", "/bin/sh");
@@ -78,6 +102,9 @@ public class ShellBaseSSHClientExecCommandTest {
         assertEquals("echo ok", unsafe.resolve("echo ok"));
     }
 
+    /**
+     * 执行路径ResolutionFailureKeeps命令Untouched处理
+     */
     @Test
     public void pathResolutionFailureKeepsCommandUntouched() {
         TestClient client = new TestClient("Linux", "/bin/sh", "/bin");
@@ -91,6 +118,13 @@ public class ShellBaseSSHClientExecCommandTest {
 
         private boolean failPathResolution;
 
+        /**
+         * 构造TestClient实例
+         *
+         * @param osType os类型
+         * @param shellType Shell类型
+         * @param paths 参数
+         */
         private TestClient(String osType, String shellType, String... paths) {
             super(new ShellConnect());
             this.osType = osType;
@@ -98,6 +132,12 @@ public class ShellBaseSSHClientExecCommandTest {
             this.environment = List.of(paths);
         }
 
+        /**
+         * 解析
+         *
+         * @param command 命令
+         * @return 结果字符串
+         */
         private String resolve(String command) {
             return this.resolveExecCommand(command);
         }

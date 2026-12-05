@@ -27,6 +27,11 @@ import static org.junit.Assert.assertTrue;
  */
 public class LLMModelFxmlTest {
 
+    /**
+     * 启动JavaFx
+     *
+     * @throws Exception 异常
+     */
     @BeforeClass
     public static void startJavaFx() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -38,6 +43,11 @@ public class LLMModelFxmlTest {
         assertTrue("JavaFX toolkit startup timed out", startup.await(20, TimeUnit.SECONDS));
     }
 
+    /**
+     * 执行列表Form加载处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void listAndFormLoad() throws Throwable {
         AtomicReference<Throwable> error = new AtomicReference<>();
@@ -70,6 +80,13 @@ public class LLMModelFxmlTest {
         }
     }
 
+    /**
+     * 断言上下文窗口
+     *
+     * @param controllerType controller类型
+     * @param controller 参数
+     * @throws Exception 异常
+     */
     private static void assertContextWindow(Class<?> controllerType, Object controller) throws Exception {
         Field contextField = controllerType.getDeclaredField("contextWindow");
         contextField.setAccessible(true);

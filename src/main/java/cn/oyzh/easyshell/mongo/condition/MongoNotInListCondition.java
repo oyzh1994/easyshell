@@ -19,6 +19,9 @@ public class MongoNotInListCondition extends MongoInListCondition {
 
     public final static MongoNotInListCondition INSTANCE = new MongoNotInListCondition();
 
+    /**
+     * 构造MongoNotInListCondition实例
+     */
     public MongoNotInListCondition() {
         super(I18nHelper.notInList(), "NOT IN");
     }

@@ -7,7 +7,7 @@ import cn.oyzh.event.Event;
  * 数据库函数已重命名事件
  *
  * @author oyzh
- * @since 2026-12-03
+ * @since 2025-11-06
  */
 public class ShellDBFunctionRenamedEvent extends Event<String> {
     /**
@@ -20,10 +20,20 @@ public class ShellDBFunctionRenamedEvent extends Event<String> {
      */
     private String newFunctionName;
 
+    /**
+     * 获取NewFunction名称
+     *
+     * @return 获取到的NewFunction名称
+     */
     public String getNewFunctionName() {
         return newFunctionName;
     }
 
+    /**
+     * 设置NewFunction名称
+     *
+     * @param newFunctionName newFunction名称
+     */
     public void setNewFunctionName(String newFunctionName) {
         this.newFunctionName = newFunctionName;
     }
@@ -46,6 +56,11 @@ public class ShellDBFunctionRenamedEvent extends Event<String> {
         return dbItem;
     }
 
+    /**
+     * 设置数据库Item
+     *
+     * @param dbItem 数据库Item
+     */
     public void setDbItem(ShellDBTreeItem<?, ?> dbItem) {
         this.dbItem = dbItem;
     }

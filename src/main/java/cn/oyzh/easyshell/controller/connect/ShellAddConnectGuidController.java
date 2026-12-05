@@ -178,6 +178,10 @@ public class ShellAddConnectGuidController extends StageController {
 
     /**
      * 卡片是否匹配搜索关键字与分组
+     *
+     * @param id 标识
+     * @param keyword 参数
+     * @param category 参数
      */
     private boolean matches(String id, String keyword, String category) {
         if (!CATEGORY_ALL.equals(category) && !category.equals(this.cardCategories.get(id))) {
@@ -199,6 +203,8 @@ public class ShellAddConnectGuidController extends StageController {
 
     /**
      * 选中指定协议
+     *
+     * @param id 标识
      */
     private void selectType(String id) {
         FXRadioButton card = this.cards.get(id);
@@ -233,6 +239,8 @@ public class ShellAddConnectGuidController extends StageController {
 
     /**
      * 读取 FXML 卡片中声明的协议名称（含 %key 解析后的 i18n 文本）
+     *
+     * @param id 标识
      */
     private String cardName(String id) {
         FXRadioButton card = this.cards.get(id);
@@ -248,6 +256,8 @@ public class ShellAddConnectGuidController extends StageController {
 
     /**
      * 协议卡片双击直接创建连接
+     *
+     * @param event 事件
      */
     @FXML
     private void onCardClicked(MouseEvent event) {
@@ -260,6 +270,8 @@ public class ShellAddConnectGuidController extends StageController {
 
     /**
      * 搜索框回车直接创建首个结果，Esc 清空搜索
+     *
+     * @param event 事件
      */
     @FXML
     private void onSearchKeyPressed(KeyEvent event) {

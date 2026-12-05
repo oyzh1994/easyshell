@@ -53,6 +53,14 @@ public class ShellHttpCookieTableView extends FXTableView<ShellHttpCookie> {
         this.getColumns().setAll(List.of(name, value, domain, path, expires, httpOnly, secure, sameSite));
     }
 
+    /**
+     * 获取列
+     *
+     * @param title 参数
+     * @param width 宽度
+     * @param valueFactory 值工厂
+     * @return 结果字符串
+     */
     private FXTableColumn<ShellHttpCookie, String> column(String title, double width,
                                                           java.util.function.Function<ShellHttpCookie,
                                                                   ReadOnlyStringWrapper> valueFactory) {
@@ -65,6 +73,14 @@ public class ShellHttpCookieTableView extends FXTableView<ShellHttpCookie> {
         return column;
     }
 
+    /**
+     * 获取boolean列
+     *
+     * @param title 参数
+     * @param width 宽度
+     * @param valueFactory 值工厂
+     * @return 处理结果
+     */
     private FXTableColumn<ShellHttpCookie, Boolean> booleanColumn(String title, double width,
                                                                   java.util.function.Function<ShellHttpCookie,
                                                                           ReadOnlyBooleanWrapper> valueFactory) {

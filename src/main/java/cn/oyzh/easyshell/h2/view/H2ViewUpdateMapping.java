@@ -10,7 +10,7 @@ import java.util.Map;
 /**
  * H2 简单视图到基表的更新映射。
  *
- * @since 2026-11-28
+ * @since 2026-11-29
  */
 public final class H2ViewUpdateMapping {
 
@@ -26,6 +26,13 @@ public final class H2ViewUpdateMapping {
      */
     private final Map<String, String> virtualColumns;
 
+    /**
+     * 构造H2ViewUpdateMapping实例
+     *
+     * @param tableName 表名称
+     * @param columns 参数
+     * @param virtualColumns virtualColumns
+     */
     public H2ViewUpdateMapping(String tableName, Map<String, String> columns,
                                Map<String, String> virtualColumns) {
         this.tableName = tableName;
@@ -33,23 +40,50 @@ public final class H2ViewUpdateMapping {
         this.virtualColumns = Map.copyOf(new LinkedHashMap<>(virtualColumns));
     }
 
+    /**
+     * 获取表名称
+     *
+     * @return 获取到的表名称
+     */
     public String getTableName() {
         return tableName;
     }
 
+    /**
+     * 获取Columns
+     *
+     * @return 获取到的Columns
+     */
     public Map<String, String> getColumns() {
         return columns;
     }
 
+    /**
+     * 获取VirtualColumns
+     *
+     * @return 获取到的VirtualColumns
+     */
     public Map<String, String> getVirtualColumns() {
         return virtualColumns;
     }
 
+    /**
+     * 判断是否为Virtual列
+     *
+     * @param viewColumn 视图列
+     * @return 是否满足条件
+     */
     public boolean isVirtualColumn(String viewColumn) {
         return this.virtualColumns.keySet().stream()
                 .anyMatch(item -> StringUtil.equalsIgnoreCase(item, viewColumn));
     }
 
+    /**
+     * 获取virtualExpression
+     *
+     * @param viewColumn 视图列
+     * @return 结果字符串
+     */
     public String virtualExpression(String viewColumn) {
         if (StringUtil.isBlank(viewColumn)) {
             return null;
@@ -62,6 +96,12 @@ public final class H2ViewUpdateMapping {
         return null;
     }
 
+    /**
+     * 获取来源列
+     *
+     * @param viewColumn 视图列
+     * @return 结果字符串
+     */
     public String sourceColumn(String viewColumn) {
         if (StringUtil.isBlank(viewColumn)) {
             return null;

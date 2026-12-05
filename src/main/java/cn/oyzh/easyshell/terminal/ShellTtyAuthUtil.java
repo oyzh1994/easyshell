@@ -76,10 +76,18 @@ public final class ShellTtyAuthUtil {
 
     private boolean completed;
 
+    /**
+     * 构造ShellTtyAuthUtil实例
+     */
     public ShellTtyAuthUtil() {
         this(DEFAULT_MAX_ATTEMPTS);
     }
 
+    /**
+     * 构造ShellTtyAuthUtil实例
+     *
+     * @param maxAttempts 最大值Attempts
+     */
     public ShellTtyAuthUtil(int maxAttempts) {
         this.maxAttempts = Math.max(1, maxAttempts);
     }
@@ -144,6 +152,13 @@ public final class ShellTtyAuthUtil {
         this.tail.setLength(0);
     }
 
+    /**
+     * 追加
+     *
+     * @param buffer 缓冲区
+     * @param offset 偏移量
+     * @param length 长度
+     */
     private void append(char[] buffer, int offset, int length) {
         this.tail.append(buffer, offset, length);
         int overflow = this.tail.length() - MAX_BUFFER_LENGTH;
@@ -152,6 +167,11 @@ public final class ShellTtyAuthUtil {
         }
     }
 
+    /**
+     * 获取detectPrompt
+     *
+     * @return 处理结果
+     */
     private AuthPrompt detectPrompt() {
         String line = this.lastLine(this.normalize(this.tail.toString()));
         if (this.passwordAttempts > 0 && SHELL_PROMPT.matcher(line).matches()) {
@@ -169,6 +189,12 @@ public final class ShellTtyAuthUtil {
         return AuthPrompt.NONE;
     }
 
+    /**
+     * 获取last行
+     *
+     * @param output 输出
+     * @return 结果字符串
+     */
     private String lastLine(String output) {
         int end = output.length();
         while (end > 0 && Character.isWhitespace(output.charAt(end - 1))) {
@@ -181,12 +207,24 @@ public final class ShellTtyAuthUtil {
         return output.substring(start, end);
     }
 
+    /**
+     * 规范化
+     *
+     * @param output 输出
+     * @return 结果字符串
+     */
     private String normalize(String output) {
         String value = ANSI_ESCAPE.matcher(output).replaceAll("");
         value = value.replace('\r', '\n');
         return CONTROL_CHARACTER.matcher(value).replaceAll("");
     }
 
+    /**
+     * 判断是否为Blank
+     *
+     * @param value 值
+     * @return 是否满足条件
+     */
     private static boolean isBlank(String value) {
         return value == null || value.isBlank();
     }

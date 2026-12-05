@@ -17,6 +17,11 @@ import static redis.clients.jedis.Protocol.Command.*;
  * @since 2025-09-01
  */
 public class ShellRedisQueryUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellRedisQueryUtil() {
+    }
 
     /**
      * 关键字
@@ -65,18 +70,38 @@ public class ShellRedisQueryUtil {
         }
     }
 
+    /**
+     * 获取Keywords
+     *
+     * @return 获取到的Keywords
+     */
     public static Set<String> getKeywords() {
         return KEYWORDS;
     }
 
+    /**
+     * 获取参数
+     *
+     * @return 获取到的参数
+     */
     public static Set<String> getParams() {
         return PARAMS;
     }
 
+    /**
+     * 获取Keys
+     *
+     * @return 获取到的Keys
+     */
     public static Set<String> getKeys() {
         return KEYS;
     }
 
+    /**
+     * 设置Keys
+     *
+     * @param keys 参数
+     */
     public static void setKeys(Collection<String> keys) {
         KEYS.clear();
         if (keys != null) {

@@ -22,10 +22,15 @@ import static org.junit.Assert.assertTrue;
  * HTTP 客户端代理集成测试。
  *
  * @author oyzh
- * @since 2026-11-13
+ * @since 2026-11-14
  */
 public class ShellHttpProxyIntegrationTest {
 
+    /**
+     * 执行usesHttpProxyWithoutAuthentication处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void usesHttpProxyWithoutAuthentication() throws Throwable {
         try (ProxyServer proxy = new ProxyServer(false, null, null)) {
@@ -33,6 +38,11 @@ public class ShellHttpProxyIntegrationTest {
         }
     }
 
+    /**
+     * 执行authenticatesHttpProxyBasicCredentials处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void authenticatesHttpProxyWithBasicCredentials() throws Throwable {
         try (ProxyServer proxy = new ProxyServer(true, "proxy-user", "proxy-pass")) {
@@ -40,6 +50,11 @@ public class ShellHttpProxyIntegrationTest {
         }
     }
 
+    /**
+     * 执行rejectsSocksProxyInsteadSilentlyConnectingDirectly处理
+     *
+     * @throws Throwable 异常
+     */
     @Test(expected = IllegalArgumentException.class)
     public void rejectsSocksProxyInsteadOfSilentlyConnectingDirectly() throws Throwable {
         ShellConnect connect = new ShellConnect();
@@ -65,6 +80,15 @@ public class ShellHttpProxyIntegrationTest {
         }
     }
 
+    /**
+     * 断言Proxied
+     *
+     * @param proxy 参数
+     * @param auth 参数
+     * @param user 用户
+     * @param password 密码
+     * @throws Throwable 异常
+     */
     private static void assertProxied(ProxyServer proxy, boolean auth,
                                       String user, String password) throws Throwable {
         ShellConnect connect = new ShellConnect();
@@ -109,6 +133,14 @@ public class ShellHttpProxyIntegrationTest {
 
         private final String password;
 
+        /**
+         * 构造ProxyServer实例
+         *
+         * @param authentication 参数
+         * @param user 用户
+         * @param password 密码
+         * @throws IOException 异常
+         */
         private ProxyServer(boolean authentication, String user, String password) throws IOException {
             this.authentication = authentication;
             this.user = user;
@@ -120,6 +152,14 @@ public class ShellHttpProxyIntegrationTest {
             this.server.start();
         }
 
+        /**
+         * 获取配置
+         *
+         * @param auth 参数
+         * @param user 用户
+         * @param password 密码
+         * @return 处理结果
+         */
         private ShellProxyConfig config(boolean auth, String user, String password) {
             ShellProxyConfig config = new ShellProxyConfig();
             config.setProtocol("HTTP");
@@ -131,6 +171,12 @@ public class ShellHttpProxyIntegrationTest {
             return config;
         }
 
+        /**
+         * 处理
+         *
+         * @param exchange 参数
+         * @throws IOException 异常
+         */
         private void handle(HttpExchange exchange) throws IOException {
             String authorization = exchange.getRequestHeaders().getFirst("Proxy-Authorization");
             String expected = "Basic " + Base64.getEncoder().encodeToString(

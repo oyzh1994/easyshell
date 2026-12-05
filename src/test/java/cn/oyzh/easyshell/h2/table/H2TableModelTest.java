@@ -19,6 +19,9 @@ import static org.junit.Assert.assertTrue;
  */
 public class H2TableModelTest {
 
+    /**
+     * 判断是否应当KeepStructured数据In创建表参数
+     */
     @Test
     public void shouldKeepStructuredDataInCreateTableParam() {
         H2Column id = new H2Column("ID");
@@ -50,6 +53,9 @@ public class H2TableModelTest {
         assertTrue(param.getColumns().hasAutoIncrement());
     }
 
+    /**
+     * 判断是否应当复制表WithoutStructuredCollections
+     */
     @Test
     public void shouldCopyTableWithoutStructuredCollections() {
         H2Table source = new H2Table("SOURCE");

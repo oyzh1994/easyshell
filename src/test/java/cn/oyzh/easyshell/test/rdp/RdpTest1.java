@@ -15,10 +15,15 @@ import java.net.URISyntaxException;
  * RDP 远程桌面连接的测试
  *
  * @author oyzh
- * @since 2025-09-12
+ * @since 2026-10-21
  */
 public class RdpTest1 extends FXApplication {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         launch(args);
     }
@@ -59,6 +64,12 @@ public class RdpTest1 extends FXApplication {
 
     public static class RdpTest1Starter {
 
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         * @throws URISyntaxException 异常
+         */
         public static void main(String[] args) throws URISyntaxException {
             RdpTest1.main(args);
         }

@@ -13,7 +13,7 @@ import javafx.fxml.FXML;
  * HTTP 工作区主页控制器。
  *
  * @author oyzh
- * @since 2026-11-07
+ * @since 2026-11-08
  */
 public class ShellHttpHomeTabController extends RichTabController {
 

@@ -37,18 +37,40 @@ public class ShellPostgresqlRootTreeItem extends ShellDBTreeItem<ShellDBRootTree
         this.setValue(new ShellDBRootTreeItemValue(I18nHelper::database, DatabaseSVGGlyph::new));
     }
 
+    /**
+     * 加载Scopes
+     *
+     * @return 结果集合
+     */
     protected List<PostgresqlDatabase> loadScopes() {
         return this.client().selectDatabases();
     }
 
+    /**
+     * 加载作用域
+     *
+     * @param name 名称
+     * @return 处理结果
+     */
     protected PostgresqlDatabase loadScope(String name) {
         return this.client().database(name);
     }
 
+    /**
+     * 创建作用域节点
+     *
+     * @param scope 作用域
+     * @return 处理结果
+     */
     protected ShellPostgresqlDatabaseTreeItem createScopeNode(PostgresqlDatabase scope) {
         return new ShellPostgresqlDatabaseTreeItem(scope, this.getTreeView());
     }
 
+    /**
+     * 获取show添加作用域
+     *
+     * @return 结果字符串
+     */
     protected String showAddScope() {
         StageAdapter adapter = ShellPostgresqlViewFactory.addDatabase(this);
         return adapter == null ? null : adapter.getProp("databaseName");

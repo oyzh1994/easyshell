@@ -49,14 +49,30 @@ final class LocalPublicIpResolver {
 
     private final HttpClient client;
 
+    /**
+     * 构造LocalPublicIpResolver实例
+     */
     LocalPublicIpResolver() {
         this(DEFAULT_ENDPOINTS, TIMEOUT);
     }
 
+    /**
+     * 构造LocalPublicIpResolver实例
+     *
+     * @param endpoints 参数
+     * @param timeout 超时时间
+     */
     LocalPublicIpResolver(List<URI> endpoints, Duration timeout) {
         this(endpoints, timeout, ProxySelector.getDefault());
     }
 
+    /**
+     * 构造LocalPublicIpResolver实例
+     *
+     * @param endpoints 参数
+     * @param timeout 超时时间
+     * @param proxySelector proxySelector
+     */
     LocalPublicIpResolver(List<URI> endpoints, Duration timeout, ProxySelector proxySelector) {
         this.endpoints = List.copyOf(endpoints);
         this.timeout = timeout;
@@ -69,6 +85,11 @@ final class LocalPublicIpResolver {
         this.client = builder.build();
     }
 
+    /**
+     * 解析
+     *
+     * @return 处理结果
+     */
     Resolution resolve() {
         List<String> errors = new ArrayList<>();
         for (URI endpoint : this.endpoints) {
@@ -102,6 +123,12 @@ final class LocalPublicIpResolver {
         return new Resolution(null, null, List.copyOf(errors));
     }
 
+    /**
+     * 提取PublicIP 地址
+     *
+     * @param text 文本
+     * @return 结果字符串
+     */
     static String extractPublicIp(String text) {
         if (text == null || text.isBlank()) {
             return null;
@@ -123,6 +150,12 @@ final class LocalPublicIpResolver {
         return null;
     }
 
+    /**
+     * 判断是否为PublicIP 地址
+     *
+     * @param value 值
+     * @return 是否满足条件
+     */
     static boolean isPublicIp(String value) {
         if (value == null || value.isBlank()) {
             return false;
@@ -151,6 +184,12 @@ final class LocalPublicIpResolver {
         }
     }
 
+    /**
+     * 判断是否为PublicIpv4
+     *
+     * @param address 地址
+     * @return 是否满足条件
+     */
     private static boolean isPublicIpv4(byte[] address) {
         int first = address[0] & 0xff;
         int second = address[1] & 0xff;
@@ -171,6 +210,12 @@ final class LocalPublicIpResolver {
                 && !(first == 255);
     }
 
+    /**
+     * 判断是否为PublicIpv6
+     *
+     * @param address 地址
+     * @return 是否满足条件
+     */
     private static boolean isPublicIpv6(byte[] address) {
         int first = address[0] & 0xff;
         int second = address[1] & 0xff;
@@ -183,6 +228,12 @@ final class LocalPublicIpResolver {
                 && (address[2] & 0xff) == 0x0d && (address[3] & 0xff) == 0xb8);
     }
 
+    /**
+     * 去除首尾空白地址
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String trimAddress(String value) {
         String result = value == null ? "" : value.trim();
         while (result.startsWith("[")) {
@@ -195,6 +246,12 @@ final class LocalPublicIpResolver {
         return zone < 0 ? result : result.substring(0, zone);
     }
 
+    /**
+     * 获取限制
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String limit(String value) {
         if (value == null) {
             return "";
@@ -204,6 +261,12 @@ final class LocalPublicIpResolver {
                 : value.substring(0, MAX_RESPONSE_LENGTH);
     }
 
+    /**
+     * 获取错误消息
+     *
+     * @param ex 异常
+     * @return 结果字符串
+     */
     private static String errorMessage(Exception ex) {
         String message = ex.getMessage();
         return message == null || message.isBlank()

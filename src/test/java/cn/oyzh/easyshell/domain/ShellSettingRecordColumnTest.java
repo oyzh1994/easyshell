@@ -15,6 +15,9 @@ import static org.junit.Assert.assertTrue;
  */
 public class ShellSettingRecordColumnTest {
 
+    /**
+     * 测试Show列类型DefaultsToTrue
+     */
     @Test
     public void testShowColumnTypeDefaultsToTrue() {
         ShellSetting setting = new ShellSetting();
@@ -27,6 +30,9 @@ public class ShellSettingRecordColumnTest {
         assertFalse(setting.isShowColumnComment());
     }
 
+    /**
+     * 测试复制Keeps记录列Setting
+     */
     @Test
     public void testCopyKeepsRecordColumnSetting() {
         ShellSetting source = new ShellSetting();
@@ -39,6 +45,9 @@ public class ShellSettingRecordColumnTest {
         assertFalse(target.isShowColumnComment());
     }
 
+    /**
+     * 测试记录列I18nExists
+     */
     @Test
     public void testRecordColumnI18nExists() {
         String type = ShellI18nHelper.recordShowColumnType();

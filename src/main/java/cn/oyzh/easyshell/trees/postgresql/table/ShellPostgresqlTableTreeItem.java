@@ -209,9 +209,6 @@ public class ShellPostgresqlTableTreeItem extends ShellDBTableTreeItem<ShellDBOb
         }
     }
 
-    /**
-     * 查看表信息
-     */
     @Override
     public void showInfo() {
         ShellInfoViewFactory.tableInfo(this::loadTableInfo);

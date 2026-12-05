@@ -11,13 +11,24 @@ import java.util.Map;
  * SQLite 记录 SQL 生成器。
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public final class SQLiteRecordSqlGenerator {
 
+    /**
+     * 构造SQLiteRecordSqlGenerator实例
+     */
     private SQLiteRecordSqlGenerator() {
     }
 
+    /**
+     * 插入
+     *
+     * @param tableName 表名称
+     * @param columns 参数
+     * @param values 值列表
+     * @return 结果字符串
+     */
     public static String insert(String tableName, Collection<String> columns, Map<String, Object> values) {
         SQLiteGeneratorUtil.requireName(tableName);
         if (columns == null || columns.isEmpty()) {

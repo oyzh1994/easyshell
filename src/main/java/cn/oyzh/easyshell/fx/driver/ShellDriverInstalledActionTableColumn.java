@@ -27,18 +27,36 @@ public class ShellDriverInstalledActionTableColumn extends FXTableColumn<ShellDr
 
     private static Consumer<ShellDriverVersionItem> openAction;
 
+    /**
+     * 设置移除Action
+     *
+     * @param action 参数
+     */
     public static void setRemoveAction(Consumer<ShellDriverVersionItem> action) {
         ShellDriverInstalledActionTableColumn.removeAction = action;
     }
 
+    /**
+     * 设置VerifyAction
+     *
+     * @param action 参数
+     */
     public static void setVerifyAction(Consumer<ShellDriverVersionItem> action) {
         ShellDriverInstalledActionTableColumn.verifyAction = action;
     }
 
+    /**
+     * 设置OpenAction
+     *
+     * @param action 参数
+     */
     public static void setOpenAction(Consumer<ShellDriverVersionItem> action) {
         ShellDriverInstalledActionTableColumn.openAction = action;
     }
 
+    /**
+     * 构造ShellDriverInstalledActionTableColumn实例
+     */
     public ShellDriverInstalledActionTableColumn() {
         this.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue()));
         this.setCellFactory(column -> new ActionCell());
@@ -48,6 +66,9 @@ public class ShellDriverInstalledActionTableColumn extends FXTableColumn<ShellDr
 
         private final FXHBox content = new FXHBox();
 
+        /**
+         * 构造ActionCell实例
+         */
         private ActionCell() {
             this.content.setSpacing(6);
             this.content.addClass("driver-installed-actions");

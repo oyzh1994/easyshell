@@ -19,6 +19,11 @@ import static cn.oyzh.easyshell.util.ShellClientUtil.isAvailable;
  * @since 2026-06-29
  */
 public class ShellMongoQueryUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellMongoQueryUtil() {
+    }
 
     /**
      * 关键字

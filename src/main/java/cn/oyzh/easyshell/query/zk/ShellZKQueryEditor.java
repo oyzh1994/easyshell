@@ -24,10 +24,20 @@ public class ShellZKQueryEditor extends ShellQueryEditor {
      */
     private ShellZKClient client;
 
+    /**
+     * 获取客户端
+     *
+     * @return 获取到的客户端
+     */
     public ShellZKClient getClient() {
         return client;
     }
 
+    /**
+     * 设置客户端
+     *
+     * @param client 客户端
+     */
     public void setClient(ShellZKClient client) {
         this.client = client;
     }

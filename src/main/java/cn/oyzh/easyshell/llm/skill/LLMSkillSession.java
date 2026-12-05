@@ -42,6 +42,15 @@ public final class LLMSkillSession implements AutoCloseable {
 
     private final String systemMessage;
 
+    /**
+     * 构造LLMSkillSession实例
+     *
+     * @param toolProviders toolProviders
+     * @param toolNames toolNames
+     * @param toolSources toolSources
+     * @param errors 错误
+     * @param systemMessage system消息
+     */
     private LLMSkillSession(List<ToolProvider> toolProviders,
                             Set<String> toolNames,
                             Map<String, String> toolSources,
@@ -54,10 +63,21 @@ public final class LLMSkillSession implements AutoCloseable {
         this.systemMessage = systemMessage;
     }
 
+    /**
+     * 加载Enabled
+     *
+     * @return 处理结果
+     */
     public static LLMSkillSession loadEnabled() {
         return loadEnabled(LLMSkillScriptMode.NONE);
     }
 
+    /**
+     * 加载Enabled
+     *
+     * @param scriptMode script模式
+     * @return 处理结果
+     */
     public static LLMSkillSession loadEnabled(LLMSkillScriptMode scriptMode) {
         try {
             return load(LLMSkillStore.INSTANCE.selectEnabled(),
@@ -68,15 +88,35 @@ public final class LLMSkillSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 获取empty会话
+     *
+     * @return 处理结果
+     */
     public static LLMSkillSession emptySession() {
         return empty(List.of());
     }
 
+    /**
+     * 加载
+     *
+     * @param configurations 参数
+     * @param manager 参数
+     * @return 处理结果
+     */
     static LLMSkillSession load(List<LLMSkill> configurations,
                                 LLMSkillManager manager) {
         return load(configurations, manager, LLMSkillScriptMode.NONE);
     }
 
+    /**
+     * 加载
+     *
+     * @param configurations 参数
+     * @param manager 参数
+     * @param scriptMode script模式
+     * @return 处理结果
+     */
     static LLMSkillSession load(List<LLMSkill> configurations,
                                 LLMSkillManager manager,
                                 LLMSkillScriptMode scriptMode) {
@@ -184,30 +224,66 @@ public final class LLMSkillSession implements AutoCloseable {
                 systemMessage.toString());
     }
 
+    /**
+     * 获取empty
+     *
+     * @param errors 错误
+     * @return 处理结果
+     */
     private static LLMSkillSession empty(List<String> errors) {
         return new LLMSkillSession(List.of(), Set.of(), Map.of(), errors, "");
     }
 
+    /**
+     * 判断是否包含Skills
+     *
+     * @return 是否满足条件
+     */
     public boolean hasSkills() {
         return !this.toolProviders.isEmpty();
     }
 
+    /**
+     * 获取ToolProviders
+     *
+     * @return 获取到的ToolProviders
+     */
     public List<ToolProvider> getToolProviders() {
         return this.toolProviders;
     }
 
+    /**
+     * 获取ToolNames
+     *
+     * @return 获取到的ToolNames
+     */
     public Set<String> getToolNames() {
         return this.toolNames;
     }
 
+    /**
+     * 获取ToolSources
+     *
+     * @return 获取到的ToolSources
+     */
     public Map<String, String> getToolSources() {
         return this.toolSources;
     }
 
+    /**
+     * 获取错误
+     *
+     * @return 获取到的错误
+     */
     public List<String> getErrors() {
         return this.errors;
     }
 
+    /**
+     * 获取System消息
+     *
+     * @return 获取到的System消息
+     */
     public String getSystemMessage() {
         return this.systemMessage;
     }

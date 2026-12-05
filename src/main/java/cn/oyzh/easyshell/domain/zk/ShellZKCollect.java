@@ -50,22 +50,34 @@ public class ShellZKCollect implements Serializable, ObjectCopier<ShellZKCollect
         this.path = path;
     }
 
-    /** 获取连接id */
+    /**
+     * 获取连接id
+     */
     public String getIid() {
         return iid;
     }
 
-    /** 设置连接id */
+    /**
+     * 设置连接id
+     *
+     * @param iid 参数
+     */
     public void setIid(String iid) {
         this.iid = iid;
     }
 
-    /** 获取路径 */
+    /**
+     * 获取路径
+     */
     public String getPath() {
         return path;
     }
 
-    /** 设置路径 */
+    /**
+     * 设置路径
+     *
+     * @param path 路径
+     */
     public void setPath(String path) {
         this.path = path;
     }

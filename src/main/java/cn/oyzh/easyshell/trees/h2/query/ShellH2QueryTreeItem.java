@@ -12,7 +12,7 @@ import cn.oyzh.fx.gui.tree.view.RichTreeView;
  * H2查询节点
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2025-11-06
  */
 public class ShellH2QueryTreeItem extends ShellDBQueryTreeItem<ShellDBObjectTreeItemValue, ShellH2Client, ShellH2QueriesTreeItem> {
 

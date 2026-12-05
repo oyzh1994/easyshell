@@ -21,6 +21,9 @@ public final class LLMModelContextWindowUtil {
             512 * 1024,
             1024 * 1024);
 
+    /**
+     * 构造LLMModelContextWindowUtil实例
+     */
     private LLMModelContextWindowUtil() {
     }
 
@@ -63,6 +66,12 @@ public final class LLMModelContextWindowUtil {
         return Long.toString(tokens);
     }
 
+    /**
+     * 获取compact
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String compact(double value) {
         String formatted = String.format(Locale.ROOT, "%.1f", value);
         return formatted.endsWith(".0")
@@ -80,6 +89,11 @@ public final class LLMModelContextWindowUtil {
 
         public static final ContextWindow UNKNOWN = new ContextWindow(-1, false);
 
+        /**
+         * 判断是否known
+         *
+         * @return 是否满足条件
+         */
         public boolean known() {
             return this.tokens > 0;
         }

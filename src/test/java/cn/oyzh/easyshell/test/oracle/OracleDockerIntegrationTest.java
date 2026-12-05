@@ -99,6 +99,9 @@ public class OracleDockerIntegrationTest {
 
     private static int port;
 
+    /**
+     * 加载配置
+     */
     @BeforeClass
     public static void loadConfiguration() {
         ShellOracleColumnUtil.init();
@@ -119,6 +122,11 @@ public class OracleDockerIntegrationTest {
         port = Integer.parseInt(matcher.group(2));
     }
 
+    /**
+     * 执行validatesJdbcUrlsMetadataCrudPlSQLPagination处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void validatesJdbcUrlsMetadataCrudPlSqlAndPagination() throws Exception {
         try (Connection connection = open(url, user, password);
@@ -162,6 +170,11 @@ public class OracleDockerIntegrationTest {
         assertInvalidServiceRejected();
     }
 
+    /**
+     * 执行refreshesExternal表Metadata处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void refreshesExternalTableMetadata() throws Exception {
         ShellConnect shellConnect = new ShellConnect();
@@ -202,6 +215,11 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 执行insertsLob记录InTemporarySchema处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void insertsLobRecordInTemporarySchema() throws Exception {
         String schema = "E2E_LOB_" + Long.toUnsignedString(System.nanoTime(), 16).toUpperCase(Locale.ROOT);
@@ -348,6 +366,11 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 执行clones表数据BeforeCreatingTriggers处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void clonesTableWithDataBeforeCreatingTriggers() throws Exception {
         String schema = "E2E_CLONE_" + Long.toUnsignedString(System.nanoTime(), 16).toUpperCase(Locale.ROOT);
@@ -388,6 +411,11 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 执行readsNativeJSON列InTemporarySchema处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void readsNativeJsonColumnInTemporarySchema() throws Exception {
         Assume.assumeTrue(mode.equals("23c"));
@@ -434,6 +462,11 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 查询记录更新EchoesPrimary键
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void queryRecordUpdateEchoesPrimaryKey() throws Exception {
         String schema = "E2E_QUERY_EDIT_" + Long.toUnsignedString(System.nanoTime(), 16).toUpperCase(Locale.ROOT);
@@ -502,6 +535,11 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 执行insertsNull对象Long类型Identifier处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void insertsNullObjectWithLongTypeIdentifier() throws Exception {
         String schema = "E2E_LONG_" + Long.toUnsignedString(System.nanoTime(), 16).toUpperCase(Locale.ROOT);
@@ -541,6 +579,11 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 查询记录插入EchoesSequenceGeneratedPrimary键
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void queryRecordInsertEchoesSequenceGeneratedPrimaryKey() throws Exception {
         String schema = "E2E_QUERY_INS_" + Long.toUnsignedString(System.nanoTime(), 16).toUpperCase(Locale.ROOT);
@@ -617,6 +660,11 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 执行roundTrips对象CollectionColumnsAsJSON处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void roundTripsObjectAndCollectionColumnsAsJson() throws Exception {
         String schema = "E2E_OBJ_" + Long.toUnsignedString(System.nanoTime(), 16).toUpperCase(Locale.ROOT);
@@ -737,6 +785,11 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 执行recreatesStale目标Schema会话After用户Recreated处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void recreatesStaleTargetSchemaSessionAfterUserRecreated() throws Exception {
         Assume.assumeTrue(mode.equals("23c"));
@@ -769,6 +822,11 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 执行transports用户DefinedTypesBeforeTables处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void transportsUserDefinedTypesBeforeTables() throws Exception {
         Assume.assumeTrue(mode.equals("23c"));
@@ -808,6 +866,12 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 断言Objects
+     *
+     * @param connection 连接
+     * @throws SQLException 异常
+     */
     private static void assertObjects(Connection connection) throws SQLException {
         assertTrue(queryValues(connection, "SELECT OBJECT_NAME FROM ALL_OBJECTS WHERE OWNER = 'DEMO' AND OBJECT_TYPE = 'TABLE'").containsAll(List.of("USERS", "ORDERS")));
         assertTrue(queryValues(connection, "SELECT OBJECT_NAME FROM ALL_OBJECTS WHERE OWNER = 'DEMO' AND OBJECT_TYPE = 'VIEW'").contains("V_USERS"));
@@ -831,6 +895,12 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 断言结果Metadata
+     *
+     * @param connection 连接
+     * @throws SQLException 异常
+     */
     private static void assertResultMetadata(Connection connection) throws SQLException {
         String sql = "SELECT ID, USERNAME FROM (SELECT ID, USERNAME FROM USERS ORDER BY ID) WHERE ROWNUM <= 1";
         try (PreparedStatement statement = connection.prepareStatement(sql);
@@ -845,6 +915,12 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 断言TimestampDisplay
+     *
+     * @param connection 连接
+     * @throws SQLException 异常
+     */
     private static void assertTimestampDisplay(Connection connection) throws SQLException {
         try (Statement statement = connection.createStatement();
              ResultSet resultSet = statement.executeQuery("SELECT CREATED_AT FROM USERS WHERE ROWNUM = 1")) {
@@ -854,6 +930,12 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 断言Crud
+     *
+     * @param connection 连接
+     * @throws Exception 异常
+     */
     private static void assertCrud(Connection connection) throws Exception {
         boolean autoCommit = connection.getAutoCommit();
         connection.setAutoCommit(false);
@@ -871,6 +953,12 @@ public class OracleDockerIntegrationTest {
         connection.setAutoCommit(autoCommit);
     }
 
+    /**
+     * 断言PlSQL
+     *
+     * @param connection 连接
+     * @throws Exception 异常
+     */
     private static void assertPlSql(Connection connection) throws Exception {
         String script = """
                 CREATE OR REPLACE PROCEDURE EASYSHELL_JDBC_CHECK_PROC AS
@@ -900,6 +988,13 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 断言Pagination
+     *
+     * @param connection 连接
+     * @param version 版本
+     * @throws SQLException 异常
+     */
     private static void assertPagination(Connection connection, String version) throws SQLException {
         String source = "SELECT ID, USERNAME FROM USERS ORDER BY ID";
         String sql = DBOraclePagination.paginate(source, 1, 2, version);
@@ -913,6 +1008,11 @@ public class OracleDockerIntegrationTest {
         assertEquals(List.of("bob", "carol"), values);
     }
 
+    /**
+     * 断言EasyShell客户端Metadata
+     *
+     * @throws Exception 异常
+     */
     private static void assertEasyShellClientMetadata() throws Exception {
         ShellConnect shellConnect = new ShellConnect();
         shellConnect.setType(ShellPrototype.ORACLE);
@@ -1025,6 +1125,9 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 断言InvalidServiceRejected
+     */
     private static void assertInvalidServiceRejected() {
         boolean rejected = false;
         try (Connection ignored = open("jdbc:oracle:thin:@tcp://" + host + ":" + port
@@ -1035,6 +1138,11 @@ public class OracleDockerIntegrationTest {
         assertTrue("invalid Oracle service should be rejected with ORA-12514", rejected);
     }
 
+    /**
+     * 断言MetadataReloadStability
+     *
+     * @param client 客户端
+     */
     private static void assertMetadataReloadStability(ShellOracleClient client) {
         for (int attempt = 0; attempt < 2; attempt++) {
             assertTrue(client.selectTables("DEMO", null).stream()
@@ -1052,6 +1160,12 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 断言表DesignRoundTrip
+     *
+     * @param client 客户端
+     * @throws Exception 异常
+     */
     private static void assertTableDesignRoundTrip(ShellOracleClient client) throws Exception {
         String tableName = "e2e_table_design";
         OracleTable table = new OracleTable();
@@ -1185,6 +1299,12 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 断言Foreign键PolicyRoundTrip
+     *
+     * @param client 客户端
+     * @throws Exception 异常
+     */
     private static void assertForeignKeyPolicyRoundTrip(ShellOracleClient client) throws Exception {
         String parentName = "E2E_FK_PARENT";
         String childName = "E2E_FK_CHILD";
@@ -1281,6 +1401,14 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 执行alertForeign键Policy处理
+     *
+     * @param client 客户端
+     * @param table 表
+     * @param foreignKey foreign键
+     * @throws Exception 异常
+     */
     private static void alertForeignKeyPolicy(ShellOracleClient client, OracleTable table,
                                               OracleForeignKey foreignKey) throws Exception {
         DBColumnSelectParam columnParam = new DBColumnSelectParam(null, table.getSchema(), table.getName());
@@ -1297,6 +1425,14 @@ public class OracleDockerIntegrationTest {
         client.alertTable(alertParam);
     }
 
+    /**
+     * 断言Foreign键Policies
+     *
+     * @param client 客户端
+     * @param tableName 表名称
+     * @param deletePolicy 删除Policy
+     * @param updatePolicy 更新Policy
+     */
     private static void assertForeignKeyPolicies(ShellOracleClient client, String tableName,
                                                  String deletePolicy, String updatePolicy) {
         OracleForeignKey foreignKey = client.<OracleForeignKey>selectForeignKeys("DEMO", null, tableName).stream()
@@ -1307,6 +1443,14 @@ public class OracleDockerIntegrationTest {
         assertEquals(updatePolicy, foreignKey.getUpdatePolicy());
     }
 
+    /**
+     * 执行dropForeign键Tables处理
+     *
+     * @param client 客户端
+     * @param parentName 父级名称
+     * @param childName 子级名称
+     * @throws Exception 异常
+     */
     private static void dropForeignKeyTables(ShellOracleClient client, String parentName,
                                              String childName) throws Exception {
         try (Statement statement = client.getConnManager().connection("DEMO").createStatement()) {
@@ -1321,6 +1465,13 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 执行dropGeneratedAutoIncrementObjects处理
+     *
+     * @param client 客户端
+     * @param tableName 表名称
+     * @throws Exception 异常
+     */
     private static void dropGeneratedAutoIncrementObjects(ShellOracleClient client, String tableName) throws Exception {
         String upperName = tableName.toUpperCase(Locale.ROOT);
         try (Statement statement = client.getConnManager().connection("DEMO").createStatement()) {
@@ -1337,6 +1488,11 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 断言SequenceAlterExecution
+     *
+     * @param client 客户端
+     */
     private static void assertSequenceAlterExecution(ShellOracleClient client) {
         String name = "ALTER_SEQ_TEST";
         String schema = "DEMO";
@@ -1384,6 +1540,11 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 断言ExecuteSQLSimpleTerminator
+     *
+     * @param client 客户端
+     */
     private static void assertExecuteSqlSimpleTerminator(ShellOracleClient client) {
         String schema = "DEMO";
         String name = "E2E_SQL_TERMINATOR_SEQ";
@@ -1401,6 +1562,12 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 断言数据TransportTerminators
+     *
+     * @param client 客户端
+     * @throws Exception 异常
+     */
     private static void assertDataTransportWithTerminators(ShellOracleClient client) throws Exception {
         String schema = "DEMO";
         String targetSchema = "SYSTEM";
@@ -1499,6 +1666,11 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 断言DropIfExistsBlock
+     *
+     * @param client 客户端
+     */
     private static void assertDropIfExistsBlock(ShellOracleClient client) {
         String schema = "DEMO";
         String name = "E2E_DROP_IF_EXISTS_SEQ";
@@ -1531,6 +1703,12 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 断言DumpRunSQL文件
+     *
+     * @param client 客户端
+     * @throws Exception 异常
+     */
     private static void assertDumpAndRunSqlFile(ShellOracleClient client) throws Exception {
         String schema = "DEMO";
         String tableName = "E2E_DUMP_RUN_TABLE";
@@ -1577,6 +1755,12 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 断言FullDumpReplay
+     *
+     * @param client 客户端
+     * @throws Exception 异常
+     */
     private static void assertFullDumpAndReplay(ShellOracleClient client) throws Exception {
         String schema = "DEMO";
         String targetSchema = "E2E_RPL_" + Long.toUnsignedString(System.nanoTime(), 16).toUpperCase(Locale.ROOT);
@@ -1639,6 +1823,13 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 创建TemporarySchema
+     *
+     * @param schema 参数
+     * @param password 密码
+     * @throws Exception 异常
+     */
     private static void createTemporarySchema(String schema, String password) throws Exception {
         try (Connection connection = open(url, systemUser, systemPassword);
              Statement statement = connection.createStatement()) {
@@ -1649,6 +1840,11 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 执行dropTemporarySchema处理
+     *
+     * @param schema 参数
+     */
     private static void dropTemporarySchema(String schema) {
         try (Connection connection = open(url, systemUser, systemPassword);
              Statement statement = connection.createStatement()) {
@@ -1657,6 +1853,14 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 打开Shell客户端
+     *
+     * @param schema 参数
+     * @param password 密码
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static ShellOracleClient openShellClient(String schema, String password) throws Exception {
         ShellConnect connect = new ShellConnect();
         connect.setType(ShellPrototype.ORACLE);
@@ -1676,6 +1880,11 @@ public class OracleDockerIntegrationTest {
         return client;
     }
 
+    /**
+     * 断言视图创建AlertExecution
+     *
+     * @param client 客户端
+     */
     private static void assertViewCreateAndAlertExecution(ShellOracleClient client) {
         String viewName = "EASYSHELL_VIEW_CREATE_TEST";
         OracleView view = new OracleView();
@@ -1724,6 +1933,12 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 断言Procedure重命名Execution
+     *
+     * @param client 客户端
+     * @throws Exception 异常
+     */
     private static void assertProcedureRenameExecution(ShellOracleClient client) throws Exception {
         String schema = "DEMO";
         String oldName = "EASYSHELL_RENAME_PROC";
@@ -1752,6 +1967,13 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 执行dropProcedureIfPresent处理
+     *
+     * @param client 客户端
+     * @param schema 参数
+     * @param name 名称
+     */
     private static void dropProcedureIfPresent(ShellOracleClient client, String schema, String name) {
         if (client.selectProceduresSimple(null, schema).stream().anyMatch(procedure -> name.equals(procedure.getName()))) {
             OracleProcedure procedure = new OracleProcedure();
@@ -1765,6 +1987,11 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 断言FunctionParameterRoundTrip
+     *
+     * @param client 客户端
+     */
     private static void assertFunctionParameterRoundTrip(ShellOracleClient client) {
         String schema = "DEMO";
         String name = "EASYSHELL_PARAM_FUNC";
@@ -1812,6 +2039,11 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 断言FunctionParameterCreationRoundTrip
+     *
+     * @param client 客户端
+     */
     private static void assertFunctionParameterCreationRoundTrip(ShellOracleClient client) {
         String schema = "DEMO";
         String name = "EASYSHELL_PARAM_CREATE_FUNC";
@@ -1851,6 +2083,11 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 断言FunctionSecurityRoundTrip
+     *
+     * @param client 客户端
+     */
     private static void assertFunctionSecurityRoundTrip(ShellOracleClient client) {
         String schema = "DEMO";
         String name = "EASYSHELL_SECURITY_FUNC";
@@ -1896,6 +2133,13 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 断言FunctionInvocation
+     *
+     * @param client 客户端
+     * @param schema 参数
+     * @param functionName function名称
+     */
     private static void assertFunctionInvocation(ShellOracleClient client, String schema, String functionName) {
         String sql = "{? = call " + functionName + "(?, ?, ?)}";
         try (CallableStatement statement = client.getConnManager().connection(schema).prepareCall(sql)) {
@@ -1912,6 +2156,12 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 断言PipelinedMetadataFallback
+     *
+     * @param client 客户端
+     * @throws Exception 异常
+     */
     private static void assertPipelinedMetadataFallback(ShellOracleClient client) throws Exception {
         String schema = "DEMO";
         String name = "EASYSHELL_INVALID_PIPE_FUNC";
@@ -1929,6 +2179,14 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 获取routine参数
+     *
+     * @param name 名称
+     * @param type 类型
+     * @param mode 模式
+     * @return 处理结果
+     */
     private static OracleRoutineParam routineParam(String name, String type, String mode) {
         OracleRoutineParam param = new OracleRoutineParam();
         param.setName(name);
@@ -1938,6 +2196,13 @@ public class OracleDockerIntegrationTest {
         return param;
     }
 
+    /**
+     * 执行dropFunctionIfPresent处理
+     *
+     * @param client 客户端
+     * @param schema 参数
+     * @param name 名称
+     */
     private static void dropFunctionIfPresent(ShellOracleClient client, String schema, String name) {
         if (client.selectFunctionsSimple(null,schema).stream().anyMatch(function -> name.equals(function.getName()))) {
             OracleFunction function = new OracleFunction();
@@ -1951,6 +2216,11 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 断言SystemSequencesUseBig整数
+     *
+     * @throws Exception 异常
+     */
     private static void assertSystemSequencesUseBigInteger() throws Exception {
         ShellConnect shellConnect = new ShellConnect();
         shellConnect.setType(ShellPrototype.ORACLE);
@@ -2008,6 +2278,14 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 查询值列表
+     *
+     * @param connection 连接
+     * @param sql SQL
+     * @return 结果字符串
+     * @throws SQLException 异常
+     */
     private static List<String> queryValues(Connection connection, String sql) throws SQLException {
         List<String> values = new ArrayList<>();
         try (Statement statement = connection.createStatement();
@@ -2019,6 +2297,14 @@ public class OracleDockerIntegrationTest {
         return values;
     }
 
+    /**
+     * 断言Scalar
+     *
+     * @param connection 连接
+     * @param sql SQL
+     * @param expected 参数
+     * @throws SQLException 异常
+     */
     private static void assertScalar(Connection connection, String sql, String expected) throws SQLException {
         try (Statement statement = connection.createStatement();
              ResultSet resultSet = statement.executeQuery(sql)) {
@@ -2027,6 +2313,15 @@ public class OracleDockerIntegrationTest {
         }
     }
 
+    /**
+     * 打开
+     *
+     * @param connectionString 连接字符串
+     * @param username 参数
+     * @param secret 参数
+     * @return 处理结果
+     * @throws SQLException 异常
+     */
     private static Connection open(String connectionString, String username, String secret) throws SQLException {
         Properties properties = new Properties();
         properties.setProperty("user", username);
@@ -2035,16 +2330,37 @@ public class OracleDockerIntegrationTest {
         return DriverManager.getConnection(connectionString, properties);
     }
 
+    /**
+     * 创建Manager
+     *
+     * @param username 参数
+     * @param secret 参数
+     * @return 处理结果
+     */
     private static ShellOracleConnManager createManager(String username, String secret) {
         ShellOracleConnManager manager = new ShellOracleConnManager();
         manager.setConfig(configFor(mode.equals("11g") ? "XE" : "FREEPDB1", username, secret));
         return manager;
     }
 
+    /**
+     * 获取配置
+     *
+     * @param database 数据库
+     * @return 处理结果
+     */
     private static DBConnConfig config(String database) {
         return configFor(database, user, password);
     }
 
+    /**
+     * 获取配置For
+     *
+     * @param database 数据库
+     * @param username 参数
+     * @param secret 参数
+     * @return 处理结果
+     */
     private static DBConnConfig configFor(String database, String username, String secret) {
         DBConnConfig config = new DBConnConfig();
         config.setHost(host);
@@ -2056,6 +2372,14 @@ public class OracleDockerIntegrationTest {
         return config;
     }
 
+    /**
+     * 获取值
+     *
+     * @param property 属性
+     * @param environment 参数
+     * @param defaultValue 默认值值
+     * @return 结果字符串
+     */
     private static String value(String property, String environment, String defaultValue) {
         String result = System.getProperty(property);
         if (result == null || result.isBlank()) {

@@ -146,9 +146,6 @@ public class ShellSqlServerFunctionTreeItem extends ShellDBFunctionTreeItem<Shel
         }
     }
 
-    /**
-     * 查看函数信息
-     */
     @Override
     public void showInfo() {
         ShellInfoViewFactory.functionInfo(this::loadFunctionInfo);

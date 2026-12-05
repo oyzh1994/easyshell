@@ -33,6 +33,9 @@ public class ShellLLMMcpImportController extends StageController {
     @FXML
     private JsonEditor json;
 
+    /**
+     * 执行import配置处理
+     */
     @FXML
     private void importConfig() {
         if (this.json.isEmpty()) {

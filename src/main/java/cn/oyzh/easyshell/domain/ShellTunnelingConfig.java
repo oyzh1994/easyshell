@@ -44,32 +44,50 @@ public class ShellTunnelingConfig extends SSHTunneling implements Serializable {
     @Column
     private Boolean enabled;
 
-    /** 获取连接id */
+    /**
+     * 获取连接id
+     */
     public String getIid() {
         return iid;
     }
 
-    /** 设置连接id */
+    /**
+     * 设置连接id
+     *
+     * @param iid 参数
+     */
     public void setIid(String iid) {
         this.iid = iid;
     }
 
-    /** 获取id */
+    /**
+     * 获取id
+     */
     public String getId() {
         return id;
     }
 
-    /** 设置id */
+    /**
+     * 设置id
+     *
+     * @param id 标识
+     */
     public void setId(String id) {
         this.id = id;
     }
 
-    /** 设置是否启用 */
+    /**
+     * 设置是否启用
+     *
+     * @param enabled 参数
+     */
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
     }
 
-    /** 是否启用 */
+    /**
+     * 是否启用
+     */
     public boolean isEnabled() {
         return this.enabled == null || this.enabled;
     }

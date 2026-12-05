@@ -33,6 +33,9 @@ public final class LLMContextUsageIndicator extends StackPane {
     private LLMModelContextWindowUtil.ContextWindow contextWindow =
             LLMModelContextWindowUtil.ContextWindow.UNKNOWN;
 
+    /**
+     * 构造LLMContextUsageIndicator实例
+     */
     public LLMContextUsageIndicator() {
         this.getStyleClass().add("llm-context-usage");
         this.setPrefSize(SIZE, SIZE);
@@ -98,14 +101,29 @@ public final class LLMContextUsageIndicator extends StackPane {
         return Math.min(1, used / (double) this.contextWindow.tokens());
     }
 
+    /**
+     * 获取tooltip文本
+     *
+     * @return 结果字符串
+     */
     public String tooltipText() {
         return this.tooltip.getText();
     }
 
+    /**
+     * 判断是否为ProgressVisible
+     *
+     * @return 是否满足条件
+     */
     boolean isProgressVisible() {
         return this.progress.isVisible();
     }
 
+    /**
+     * 构建Tooltip
+     *
+     * @return 结果字符串
+     */
     private String buildTooltip() {
         long used = this.stats.contextTokens();
         StringBuilder text = new StringBuilder();
@@ -147,6 +165,12 @@ public final class LLMContextUsageIndicator extends StackPane {
         return text.toString();
     }
 
+    /**
+     * 获取i18n
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
     private static String i18n(String key) {
         return I18nResourceBundle.i18nString(key);
     }

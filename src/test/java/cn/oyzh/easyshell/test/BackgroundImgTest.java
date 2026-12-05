@@ -24,6 +24,11 @@ import java.io.FileInputStream;
  */
 public class BackgroundImgTest extends Application {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     static void main(String[] args) {
         launch(BackgroundImgTest.class, args);
     }
@@ -58,6 +63,11 @@ public class BackgroundImgTest extends Application {
 
     public static class BackgroundImgTestStarter {
 
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         */
         static void main(String[] args) {
             BackgroundImgTest.main(args);
         }

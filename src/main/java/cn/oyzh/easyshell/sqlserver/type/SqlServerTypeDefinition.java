@@ -10,7 +10,7 @@ import cn.oyzh.fx.db.object.DBObject;
  * 此类仅保留 SqlServer 的对象类型常量。</p>
  *
  * @author oyzh
- * @since 2026-11-25
+ * @since 2026-11-20
  */
 public class SqlServerTypeDefinition extends DBObject implements DBTypeDefinition {
 

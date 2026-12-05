@@ -51,11 +51,22 @@ public class ShellRedisRetestFixture {
 
     private Path outputDir;
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         ShellRedisRetestFixture fixture = new ShellRedisRetestFixture();
         fixture.run();
     }
 
+    /**
+     * 执行运行逻辑
+     *
+     * @throws Exception 异常
+     */
     private void run() throws Exception {
         ShellConnect connect = new ShellConnect();
         connect.setName("redis-retest-fixture");
@@ -98,6 +109,9 @@ public class ShellRedisRetestFixture {
         System.exit(0);
     }
 
+    /**
+     * 执行clean旧Keys处理
+     */
     private void cleanOldKeys() {
         Set<String> keys = this.client.allKeys(DB, PREFIX + "*");
         if (!keys.isEmpty()) {
@@ -106,10 +120,19 @@ public class ShellRedisRetestFixture {
         }
     }
 
+    /**
+     * 获取k
+     *
+     * @param suffix 后缀
+     * @return 结果字符串
+     */
     private String k(String suffix) {
         return PREFIX + suffix;
     }
 
+    /**
+     * 写入AllTypes
+     */
     private void writeAllTypes() {
         // string：中文、emoji、XML 特殊字符、引号、换行、Tab、首尾空格
         this.client.set(DB, this.k("string"), "中文 😀 <tag>&\"'\n第二行\tTab  首尾空格  ");
@@ -154,6 +177,12 @@ public class ShellRedisRetestFixture {
         System.out.println("written keys: " + this.client.allKeys(DB, PREFIX + "*").size());
     }
 
+    /**
+     * 执行export处理
+     *
+     * @param fileType 文件类型
+     * @throws Exception 异常
+     */
     private void export(String fileType) throws Exception {
         String extension = "excel".equals(fileType) ? "xlsx" : fileType;
         File file = this.outputDir.resolve("redis-retest." + extension).toFile();

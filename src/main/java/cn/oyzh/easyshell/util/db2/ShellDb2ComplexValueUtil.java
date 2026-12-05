@@ -29,6 +29,9 @@ import java.util.Set;
  */
 public final class ShellDb2ComplexValueUtil {
 
+    /**
+     * 构造ShellDb2ComplexValueUtil实例
+     */
     private ShellDb2ComplexValueUtil() {
     }
 
@@ -118,6 +121,17 @@ public final class ShellDb2ComplexValueUtil {
         return loadTypeMeta(connection, owner, type, new HashMap<>(), new HashSet<>());
     }
 
+    /**
+     * 加载类型Meta
+     *
+     * @param connection 连接
+     * @param owner 参数
+     * @param type 类型
+     * @param cache 缓存
+     * @param loading 参数
+     * @return 处理结果
+     * @throws SQLException 异常
+     */
     private static Db2TypeMeta loadTypeMeta(Connection connection, String owner, String type,
                                                Map<String, Db2TypeMeta> cache, Set<String> loading)
             throws SQLException {
@@ -186,6 +200,14 @@ public final class ShellDb2ComplexValueUtil {
         return toSqlLiteral(meta, json, qualifyType);
     }
 
+    /**
+     * 转换为SQLLiteral
+     *
+     * @param meta 参数
+     * @param value 值
+     * @param qualifyType qualify类型
+     * @return 结果字符串
+     */
     private static String toSqlLiteral(Db2TypeMeta meta, Object value, boolean qualifyType) {
         if (value == null) {
             return "NULL";
@@ -228,6 +250,12 @@ public final class ShellDb2ComplexValueUtil {
         return String.valueOf(ShellDb2DataUtil.parameterizedForSql(column, value));
     }
 
+    /**
+     * 解析
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private static Object parse(Object value) {
         if (value instanceof CharSequence sequence) {
             String text = sequence.toString().trim();
@@ -239,6 +267,16 @@ public final class ShellDb2ComplexValueUtil {
         return value;
     }
 
+    /**
+     * 转换为Struct
+     *
+     * @param connection 连接
+     * @param owner 参数
+     * @param type 类型
+     * @param map 映射
+     * @return 处理结果
+     * @throws SQLException 异常
+     */
     private static Struct toStruct(Connection connection, String owner, String type, Map<?, ?> map)
             throws SQLException {
         List<AttributeMeta> attributes = objectAttributes(connection, owner, type);
@@ -255,6 +293,16 @@ public final class ShellDb2ComplexValueUtil {
         return connection.createStruct(typeName(owner, type), attributeValues);
     }
 
+    /**
+     * 转换为数组
+     *
+     * @param connection 连接
+     * @param owner 参数
+     * @param type 类型
+     * @param list 列表
+     * @return 处理结果
+     * @throws SQLException 异常
+     */
     private static Array toArray(Connection connection, String owner, String type, List<?> list)
             throws SQLException {
         ElementMeta element = collectionElement(connection, owner, type);
@@ -265,6 +313,16 @@ public final class ShellDb2ComplexValueUtil {
         return connection.createArrayOf(typeName(owner, type), values);
     }
 
+    /**
+     * 转换值
+     *
+     * @param connection 连接
+     * @param owner 参数
+     * @param type 类型
+     * @param value 值
+     * @return 处理结果
+     * @throws SQLException 异常
+     */
     private static Object convertValue(Connection connection, String owner, String type, Object value)
             throws SQLException {
         if (value == null) {
@@ -280,6 +338,15 @@ public final class ShellDb2ComplexValueUtil {
         return scalar(value);
     }
 
+    /**
+     * 获取对象属性
+     *
+     * @param connection 连接
+     * @param owner 参数
+     * @param type 类型
+     * @return 结果集合
+     * @throws SQLException 异常
+     */
     private static List<AttributeMeta> objectAttributes(Connection connection, String owner, String type)
             throws SQLException {
         if (StringUtil.isBlank(owner) || StringUtil.isBlank(type)) {
@@ -308,6 +375,15 @@ public final class ShellDb2ComplexValueUtil {
         return attributes;
     }
 
+    /**
+     * 获取collection元素
+     *
+     * @param connection 连接
+     * @param owner 参数
+     * @param type 类型
+     * @return 处理结果
+     * @throws SQLException 异常
+     */
     private static ElementMeta collectionElement(Connection connection, String owner, String type)
             throws SQLException {
         String sql = """
@@ -330,6 +406,15 @@ public final class ShellDb2ComplexValueUtil {
         throw new SQLException("Unable to resolve Db2 collection element type: " + owner + "." + type);
     }
 
+    /**
+     * 获取类型代码
+     *
+     * @param connection 连接
+     * @param owner 参数
+     * @param type 类型
+     * @return 结果字符串
+     * @throws SQLException 异常
+     */
     private static String typeCode(Connection connection, String owner, String type) throws SQLException {
         if (StringUtil.isBlank(owner) || StringUtil.isBlank(type)) {
             return null;
@@ -347,6 +432,13 @@ public final class ShellDb2ComplexValueUtil {
         }
     }
 
+    /**
+     * 获取类型名称
+     *
+     * @param owner 参数
+     * @param type 类型
+     * @return 结果字符串
+     */
     private static String typeName(String owner, String type) {
         String result = DBUtil.wrap(type, DBDialect.DB2);
         if (StringUtil.isBlank(owner)) {
@@ -355,6 +447,12 @@ public final class ShellDb2ComplexValueUtil {
         return DBUtil.wrap(owner, DBDialect.DB2) + "." + result;
     }
 
+    /**
+     * 解析类型名称
+     *
+     * @param sqlTypeName SQL类型名称
+     * @return 结果字符串
+     */
     private static String[] parseTypeName(String sqlTypeName) {
         if (StringUtil.isBlank(sqlTypeName)) {
             return new String[]{null, null};
@@ -367,6 +465,12 @@ public final class ShellDb2ComplexValueUtil {
         return new String[]{null, result};
     }
 
+    /**
+     * 获取scalar
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private static Object scalar(Object value) {
         if (value instanceof Number number) {
             return new BigDecimal(number.toString());
@@ -374,6 +478,12 @@ public final class ShellDb2ComplexValueUtil {
         return value;
     }
 
+    /**
+     * 转换为映射
+     *
+     * @param value 值
+     * @return 结果集合
+     */
     private static Map<?, ?> toMap(Object value) {
         if (value instanceof Map<?, ?> map) {
             return map;
@@ -384,6 +494,12 @@ public final class ShellDb2ComplexValueUtil {
         throw new IllegalArgumentException("Object value must be a JSON object: " + value);
     }
 
+    /**
+     * 转换为列表
+     *
+     * @param value 值
+     * @return 结果集合
+     */
     private static List<?> toList(Object value) {
         if (value instanceof List<?> list) {
             return list;

@@ -17,6 +17,9 @@ public class MongoNotStartWithCondition extends MongoStartWithCondition {
 
     public final static MongoNotStartWithCondition INSTANCE = new MongoNotStartWithCondition();
 
+    /**
+     * 构造MongoNotStartWithCondition实例
+     */
     public MongoNotStartWithCondition() {
         super(I18nHelper.notStartWith(), "NOT LIKE");
     }

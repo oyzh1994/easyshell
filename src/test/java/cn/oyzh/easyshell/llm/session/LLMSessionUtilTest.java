@@ -22,6 +22,11 @@ public class LLMSessionUtilTest {
 
     private final List<Path> tempFiles = new ArrayList<>();
 
+    /**
+     * 执行cleanup处理
+     *
+     * @throws IOException 异常
+     */
     @After
     public void cleanup() throws IOException {
         for (Path file : this.tempFiles) {
@@ -29,6 +34,11 @@ public class LLMSessionUtilTest {
         }
     }
 
+    /**
+     * 执行roundTripsMessagesAttachment处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     public void roundTripsMessagesWithAttachment() throws IOException {
         Path file = Files.createTempFile("llm-session-", ".txt");
@@ -61,6 +71,9 @@ public class LLMSessionUtilTest {
         assertEquals("test-model", messages.get(1).getModel());
     }
 
+    /**
+     * 执行handlesEmptyInvalidJSON处理
+     */
     @Test
     public void handlesEmptyAndInvalidJson() {
         assertTrue(LLMSessionUtil.fromJson(null).isEmpty());
@@ -69,6 +82,9 @@ public class LLMSessionUtilTest {
         assertTrue(LLMSessionUtil.fromJson("not-json").isEmpty());
     }
 
+    /**
+     * 执行creates会话FromBoundTab处理
+     */
     @Test
     public void createsSessionFromBoundTab() {
         LLMSessionTab tab = new LLMSessionTab("tab-1", "SSH server");
@@ -80,6 +96,9 @@ public class LLMSessionUtilTest {
         assertEquals("SSH server", session.getTitle());
     }
 
+    /**
+     * 执行counts会话Messages处理
+     */
     @Test
     public void countsSessionMessages() {
         LLMSession session = new LLMSession();
@@ -90,6 +109,9 @@ public class LLMSessionUtilTest {
         assertEquals(2, session.getMessageCount());
     }
 
+    /**
+     * 执行快照IsDetachedFromMutable会话处理
+     */
     @Test
     public void snapshotIsDetachedFromMutableSession() {
         LLMSession session = new LLMSession();
@@ -117,6 +139,9 @@ public class LLMSessionUtilTest {
         assertNull(LLMSessionUtil.snapshot(null));
     }
 
+    /**
+     * 创建会话StartsWithout令牌Usage
+     */
     @Test
     public void newSessionStartsWithoutTokenUsage() {
         LLMSession session = new LLMSession();

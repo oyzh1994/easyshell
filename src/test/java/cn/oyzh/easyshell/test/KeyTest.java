@@ -20,6 +20,12 @@ import java.security.KeyPair;
  */
 public class KeyTest {
 
+    /**
+     * 执行test1处理
+     *
+     * @throws GeneralSecurityException 异常
+     * @throws IOException 异常
+     */
     @Test
     public void test1() throws GeneralSecurityException, IOException {
         KeyPair keyPair = KeyUtils.generateKeyPair(KeyPairProvider.SSH_ED25519, 256);
@@ -41,6 +47,11 @@ public class KeyTest {
 
     }
 
+    /**
+     * 执行test2处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void test2() throws Exception {
         String[] res=  SSHKeyUtil.generateDsa(2048,"111");

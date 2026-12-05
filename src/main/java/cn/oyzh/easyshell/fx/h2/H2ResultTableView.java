@@ -19,7 +19,7 @@ import java.util.List;
  * H2 查询结果表格。
  *
  * @author oyzh
- * @since 2026-11-28
+ * @since 2026-11-03
  */
 public class H2ResultTableView extends FXTableView<H2Record> {
 
@@ -57,6 +57,11 @@ public class H2ResultTableView extends FXTableView<H2Record> {
         this.setItems(FXCollections.observableArrayList(records == null ? List.of() : records));
     }
 
+    /**
+     * 获取H2Columns
+     *
+     * @return 获取到的H2Columns
+     */
     public List<H2Column> getH2Columns() {
         return this.columns;
     }

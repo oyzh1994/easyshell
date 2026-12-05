@@ -13,7 +13,7 @@ import cn.oyzh.i18n.I18nHelper;
  * Db2数据库树终端节点
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2026-11-29
  */
 public class ShellDb2TerminalTreeItem extends ShellDBTreeItem<ShellDBObjectTreeItemValue, ShellDb2Client> {
 

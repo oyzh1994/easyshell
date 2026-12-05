@@ -10,7 +10,7 @@ import cn.oyzh.fx.db.object.DBObject;
  * <p>公共属性、原始快照与变更判断由 {@link DBForeignKey} 统一维护。</p>
  *
  * @author oyzh
- * @since 2026-10-09
+ * @since 2025-11-06
  */
 public class MariadbForeignKey extends DBObject implements DBForeignKey, ObjectCopier<MariadbForeignKey> {
 

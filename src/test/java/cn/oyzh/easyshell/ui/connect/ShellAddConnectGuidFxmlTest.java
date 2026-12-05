@@ -30,6 +30,11 @@ public class ShellAddConnectGuidFxmlTest {
 
     private static final String FXML = "/fxml/connect/shellAddConnectGuid.fxml";
 
+    /**
+     * 启动JavaFx
+     *
+     * @throws Exception 异常
+     */
     @BeforeClass
     public static void startJavaFx() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -44,6 +49,11 @@ public class ShellAddConnectGuidFxmlTest {
         assertTrue(startup.await(20, TimeUnit.SECONDS));
     }
 
+    /**
+     * 执行guideLoadsAllProtocolsCategories处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void guideLoadsWithAllProtocolsAndCategories() throws Throwable {
         FXMLResult result = load();
@@ -65,6 +75,11 @@ public class ShellAddConnectGuidFxmlTest {
         assertTrue(allCards(sectionBox).stream().allMatch(node -> node instanceof FXRadioButton));
     }
 
+    /**
+     * 初始化SetsI18n文本默认值Selection
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void initializeSetsI18nTextAndDefaultSelection() throws Throwable {
         FXMLResult result = load();
@@ -90,6 +105,11 @@ public class ShellAddConnectGuidFxmlTest {
                         && "ssh".equals(radio.getUserData())));
     }
 
+    /**
+     * 搜索CategoryFilterProtocolCards
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void searchAndCategoryFilterProtocolCards() throws Throwable {
         FXMLResult result = load();
@@ -123,6 +143,11 @@ public class ShellAddConnectGuidFxmlTest {
         assertEquals(32, visibleCards(sectionBox).size());
     }
 
+    /**
+     * 执行everyFxmlCardHas工厂Category处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void everyFxmlCardHasAFactoryAndCategory() throws Throwable {
         FXMLResult result = load();
@@ -148,6 +173,11 @@ public class ShellAddConnectGuidFxmlTest {
         assertEquals(navCategories, sectionCategories);
     }
 
+    /**
+     * 搜索字段KeepsFixed高度ForEveryCategory
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void searchFieldKeepsFixedHeightForEveryCategory() throws Throwable {
         FXMLResult result = load();
@@ -179,6 +209,16 @@ public class ShellAddConnectGuidFxmlTest {
     private record Heights(double search, double toolbar, double scroll, double footer) {
     }
 
+    /**
+     * 获取measure高度
+     *
+     * @param scene 场景
+     * @param root 根
+     * @param category 参数
+     * @param target 目标
+     * @return 处理结果
+     * @throws Throwable 异常
+     */
     private static Heights measureHeight(Scene scene, Parent root, FXRadioButton category, Node target) throws Throwable {
         AtomicReference<Heights> heights = new AtomicReference<>();
         runOnFx(() -> {
@@ -197,6 +237,11 @@ public class ShellAddConnectGuidFxmlTest {
         return heights.get();
     }
 
+    /**
+     * 执行hiddenSelectionIsCleared下一个步骤Disabled处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void hiddenSelectionIsClearedAndNextStepDisabled() throws Throwable {
         FXMLResult result = load();
@@ -217,12 +262,26 @@ public class ShellAddConnectGuidFxmlTest {
         assertTrue(((javafx.scene.Node) field(result.getController(), "nextButton")).isDisable());
     }
 
+    /**
+     * 获取category
+     *
+     * @param root 根
+     * @param id 标识
+     * @return 处理结果
+     */
     private static FXRadioButton category(Parent root, String id) {
         return (FXRadioButton) root.lookupAll(".connect-guide-category").stream()
                 .filter(node -> id.equals(node.getUserData()))
                 .findFirst().orElseThrow();
     }
 
+    /**
+     * 获取label文本
+     *
+     * @param root 根
+     * @param selector 参数
+     * @return 处理结果
+     */
     private static FXLabelText labelText(Parent root, String selector) {
         Node node = root.lookup(selector);
         assertNotNull(node);
@@ -233,24 +292,57 @@ public class ShellAddConnectGuidFxmlTest {
     private record FXLabelText(String text) {
     }
 
+    /**
+     * 获取sectionBox
+     *
+     * @param result 结果
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static Parent sectionBox(FXMLResult result) throws Exception {
         return (Parent) field(result.getController(), "sectionBox");
     }
 
+    /**
+     * 获取allCards
+     *
+     * @param sectionBox sectionBox
+     * @return 结果集合
+     */
     private static List<Node> allCards(Parent sectionBox) {
         return sectionBox.lookupAll(".connect-type-card").stream().toList();
     }
 
+    /**
+     * 获取visibleCards
+     *
+     * @param sectionBox sectionBox
+     * @return 结果集合
+     */
     private static List<Node> visibleCards(Parent sectionBox) {
         return allCards(sectionBox).stream().filter(Node::isManaged).toList();
     }
 
+    /**
+     * 获取字段
+     *
+     * @param target 目标
+     * @param name 名称
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static Object field(Object target, String name) throws Exception {
         java.lang.reflect.Field field = target.getClass().getDeclaredField(name);
         field.setAccessible(true);
         return field.get(target);
     }
 
+    /**
+     * 加载
+     *
+     * @return 处理结果
+     * @throws Throwable 异常
+     */
     private static FXMLResult load() throws Throwable {
         AtomicReference<FXMLResult> result = new AtomicReference<>();
         runOnFx(() -> {
@@ -265,6 +357,12 @@ public class ShellAddConnectGuidFxmlTest {
         return result.get();
     }
 
+    /**
+     * 运行OnFx
+     *
+     * @param action 参数
+     * @throws Throwable 异常
+     */
     private static void runOnFx(Runnable action) throws Throwable {
         Throwable[] error = new Throwable[1];
         CountDownLatch done = new CountDownLatch(1);

@@ -23,6 +23,11 @@ import static org.junit.Assert.assertTrue;
  */
 public class ZKV2LiveRegressionTest {
 
+    /**
+     * 执行executesDynamicZooKeeperCommands处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void executesDynamicZooKeeperCommands() throws Exception {
         Assume.assumeTrue("Enable with -Dzk.v2.live=true",
@@ -96,6 +101,18 @@ public class ZKV2LiveRegressionTest {
         }
     }
 
+    /**
+     * 执行
+     *
+     * @param executor 执行器
+     * @param commandName 命令名称
+     * @param args 参数
+     * @param zooKeeper zooKeeper
+     * @param host 主机
+     * @param port 端口
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private String execute(ZKCommandExecutor executor, String commandName, List<String> args,
                            ZooKeeper zooKeeper, String host, int port) throws Exception {
         ZKCommandDescriptor descriptor = ZKCommandRegistry.find(args).orElseThrow();

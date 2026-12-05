@@ -19,6 +19,11 @@ import java.util.Base64;
  * @since 2025-08-22
  */
 public class ShellProxyUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellProxyUtil() {
+    }
 
     /**
      * 初始化代理1
@@ -148,6 +153,15 @@ public class ShellProxyUtil {
         }
     }
 
+    /**
+     * 执行httpConnect处理
+     *
+     * @param socket 参数
+     * @param proxyConfig proxy配置
+     * @param targetHost 目标主机
+     * @param targetPort 目标端口
+     * @throws IOException 异常
+     */
     private static void httpConnect(Socket socket, ShellProxyConfig proxyConfig, String targetHost, int targetPort) throws IOException {
         InputStream input = socket.getInputStream();
         OutputStream output = socket.getOutputStream();
@@ -191,6 +205,13 @@ public class ShellProxyUtil {
         }
     }
 
+    /**
+     * 读取Ascii行
+     *
+     * @param input 输入
+     * @return 结果字符串
+     * @throws IOException 异常
+     */
     private static String readAsciiLine(InputStream input) throws IOException {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         int previous = -1;
@@ -215,6 +236,13 @@ public class ShellProxyUtil {
         return output.toString(StandardCharsets.US_ASCII);
     }
 
+    /**
+     * 格式化Authority
+     *
+     * @param host 主机
+     * @param port 端口
+     * @return 结果字符串
+     */
     private static String formatAuthority(String host, int port) {
         if (host.indexOf(':') >= 0 && !host.startsWith("[")) {
             return "[" + host + "]:" + port;

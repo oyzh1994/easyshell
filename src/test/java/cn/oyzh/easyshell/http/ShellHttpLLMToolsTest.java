@@ -54,6 +54,11 @@ public class ShellHttpLLMToolsTest {
 
     private static Path workDirectory;
 
+    /**
+     * 执行before类处理
+     *
+     * @throws Exception 异常
+     */
     @BeforeClass
     public static void beforeClass() throws Exception {
         workDirectory = Files.createTempDirectory("easyshell-http-llm-");
@@ -64,6 +69,11 @@ public class ShellHttpLLMToolsTest {
         JdbcManager.dialect = JdbcDialect.SQLITE;
     }
 
+    /**
+     * 执行after类处理
+     *
+     * @throws Exception 异常
+     */
     @AfterClass
     public static void afterClass() throws Exception {
         JdbcManager.destroy();
@@ -79,6 +89,11 @@ public class ShellHttpLLMToolsTest {
         }
     }
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Throwable 异常
+     */
     @Before
     public void setUp() throws Throwable {
         this.server = new ShellHttpMockServer();
@@ -130,6 +145,9 @@ public class ShellHttpLLMToolsTest {
         this.tools.setWorkspace(this.workspace);
     }
 
+    /**
+     * 清理测试环境
+     */
     @After
     public void tearDown() {
         if (this.client != null) {
@@ -140,6 +158,9 @@ public class ShellHttpLLMToolsTest {
         }
     }
 
+    /**
+     * 执行readsCompleteDefinitions处理
+     */
     @Test
     public void readsCompleteDefinitions() {
         String collections = this.tools.listCollections(null, 20);
@@ -169,6 +190,9 @@ public class ShellHttpLLMToolsTest {
         assertTrue(settings.contains("activeEnvironmentId"));
     }
 
+    /**
+     * 执行createsUpdatesDeletesCollection请求处理
+     */
     @Test
     public void createsUpdatesAndDeletesCollectionAndRequest() {
         String createdCollectionMessage = this.tools.createCollection("Created API");
@@ -246,6 +270,9 @@ public class ShellHttpLLMToolsTest {
         assertFalse(ShellHttpCollectionStore.INSTANCE.exist(createdCollection.getId()));
     }
 
+    /**
+     * 执行managesEnvironmentsSettingsActiveEnvironment处理
+     */
     @Test
     public void managesEnvironmentsSettingsAndActiveEnvironment() {
         String environmentJson = "{\"name\":\"Created env\",\"values\":["
@@ -291,6 +318,9 @@ public class ShellHttpLLMToolsTest {
         assertFalse(ShellHttpEnvironmentStore.INSTANCE.exist(createdEnvironment.getId()));
     }
 
+    /**
+     * 执行executesSaved请求Temporary请求SensitiveHeaders处理
+     */
     @Test
     public void executesSavedRequestAndTemporaryRequestWithSensitiveHeaders() {
         String saved = this.tools.executeRequest(this.request.getId());
@@ -309,6 +339,9 @@ public class ShellHttpLLMToolsTest {
         assertTrue(temporary.contains("temporary-secret"));
     }
 
+    /**
+     * 执行returns清空错误System消息处理
+     */
     @Test
     public void returnsClearErrorsAndSystemMessage() {
         assertTrue(this.tools.executeRequest("missing").contains("Request not found"));

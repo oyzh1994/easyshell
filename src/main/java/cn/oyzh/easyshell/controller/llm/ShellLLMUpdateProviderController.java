@@ -30,7 +30,7 @@ import java.util.List;
  * Update LLM provider.
  *
  * @author oyzh
- * @since 2026-10-30
+ * @since 2026-10-31
  */
 @StageAttribute(
         stageStyle = FXStageStyle.EXTENDED,
@@ -64,6 +64,9 @@ public class ShellLLMUpdateProviderController extends StageController {
 
     private final LLMProviderStore providerStore = LLMProviderStore.INSTANCE;
 
+    /**
+     * 执行fetchModels处理
+     */
     @FXML
     private void fetchModels() {
         if (!this.baseUrl.validate()) {
@@ -84,6 +87,11 @@ public class ShellLLMUpdateProviderController extends StageController {
         );
     }
 
+    /**
+     * 应用FetchedModels
+     *
+     * @param models 参数
+     */
     private void applyFetchedModels(List<String> models) {
         if (models == null || models.isEmpty()) {
             MessageBox.warn(I18nResourceBundle.i18nStringWithDefault("shell.llm.fetchModelsEmpty", "No models found"), this.getWindow());
@@ -94,6 +102,11 @@ public class ShellLLMUpdateProviderController extends StageController {
         MessageBox.okToast(I18nResourceBundle.i18nStringWithDefault("shell.llm.fetchModelsSuccess", "Model list updated"), this.getWindow());
     }
 
+    /**
+     * 执行showFetchModelsFailure处理
+     *
+     * @param ex 异常
+     */
     private void showFetchModelsFailure(Exception ex) {
         String message = I18nResourceBundle.i18nStringWithDefault("shell.llm.fetchModelsFail", "Failed to fetch models");
         String detail = ex == null ? null : ex.getClass().getSimpleName();
@@ -103,6 +116,9 @@ public class ShellLLMUpdateProviderController extends StageController {
         MessageBox.warn(message, this.getWindow());
     }
 
+    /**
+     * 更新
+     */
     @FXML
     private void update() {
         if (!this.name.validate() || !this.baseUrl.validate() || !this.apiType.validate() || !this.model.validate()) {

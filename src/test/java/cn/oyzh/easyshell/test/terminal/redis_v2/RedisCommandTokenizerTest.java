@@ -10,6 +10,9 @@ import static org.junit.Assert.assertEquals;
 
 public class RedisCommandTokenizerTest {
 
+    /**
+     * 执行tokenizesQuotedEscapedArguments处理
+     */
     @Test
     public void tokenizesQuotedAndEscapedArguments() {
         assertEquals(List.of("set", "key", "hello world", ""), RedisCommandTokenizer.tokenize(
@@ -18,11 +21,17 @@ public class RedisCommandTokenizerTest {
         assertEquals(List.of("set", "key", "a b"), RedisCommandTokenizer.tokenize("set key a\\ b"));
     }
 
+    /**
+     * 执行rejectsUnterminatedQuote处理
+     */
     @Test(expected = IllegalArgumentException.class)
     public void rejectsUnterminatedQuote() {
         RedisCommandTokenizer.tokenize("get \"key");
     }
 
+    /**
+     * 查询ParametersUseSameTokenizer
+     */
     @Test
     public void queryParametersUseTheSameTokenizer() {
         ShellRedisQueryParam param = new ShellRedisQueryParam();

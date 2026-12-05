@@ -41,7 +41,7 @@ import java.util.List;
  * {@link ShellQueryTarget} 委托。
  *
  * @author oyzh
- * @since 2026-12-05
+ * @since 2025-11-06
  */
 public class ShellDBQuerySelectTabController extends RichTabController {
 

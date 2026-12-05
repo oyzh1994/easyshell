@@ -28,6 +28,11 @@ import java.util.regex.Pattern;
  * @since 2026-06-29
  */
 public class ShellMongoUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellMongoUtil() {
+    }
 
     public static final String ID = "_id";
 

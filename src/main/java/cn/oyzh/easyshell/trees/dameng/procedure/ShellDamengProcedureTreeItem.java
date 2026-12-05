@@ -136,9 +136,6 @@ public class ShellDamengProcedureTreeItem extends ShellDBProcedureTreeItem<Shell
         }
     }
 
-    /**
-     * 查看过程信息
-     */
     @Override
     public void showInfo() {
         ShellInfoViewFactory.procedureInfo(this::loadProcedureInfo);

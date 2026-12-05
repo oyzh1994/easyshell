@@ -26,6 +26,9 @@ public class RDPSecurityLayer {
     private RC4Cipher encryptionCipher;
     private RC4Cipher decryptionCipher;
     
+    /**
+     * 构造RDPSecurityLayer实例
+     */
     public RDPSecurityLayer() {
         // 生成客户端随机数 (32 字节)
         this.clientRandom = new byte[32];
@@ -38,6 +41,10 @@ public class RDPSecurityLayer {
     /**
      * 派生加密密钥
      * 基于 MS-RDPBCGR 规范中的密钥衍生函数
+     *
+     * @param username 参数
+     * @param password 密码
+     * @param encryptionMethod encryption方法
      */
     public void deriveKeys(String username, String password, int encryptionMethod) throws Exception {
         this.encryptionMethod = encryptionMethod;
@@ -81,6 +88,8 @@ public class RDPSecurityLayer {
     
     /**
      * 加密数据
+     *
+     * @param data 数据
      */
     public byte[] encrypt(byte[] data) {
         if (encryptionCipher == null) {
@@ -91,6 +100,8 @@ public class RDPSecurityLayer {
     
     /**
      * 解密数据
+     *
+     * @param data 数据
      */
     public byte[] decrypt(byte[] data) {
         if (decryptionCipher == null) {
@@ -104,30 +115,65 @@ public class RDPSecurityLayer {
         return clientRandom;
     }
     
+    /**
+     * 设置服务端Random
+     *
+     * @param serverRandom 服务端Random
+     */
     public void setServerRandom(byte[] serverRandom) {
         this.serverRandom = serverRandom;
     }
     
+    /**
+     * 获取服务端Random
+     *
+     * @return 获取到的服务端Random
+     */
     public byte[] getServerRandom() {
         return serverRandom;
     }
     
+    /**
+     * 设置Encryption键
+     *
+     * @param key 键
+     */
     public void setEncryptionKey(byte[] key) {
         this.encryptionKey = key;
     }
     
+    /**
+     * 获取Encryption键
+     *
+     * @return 获取到的Encryption键
+     */
     public byte[] getEncryptionKey() {
         return encryptionKey;
     }
     
+    /**
+     * 设置Encryption方法
+     *
+     * @param method 方法
+     */
     public void setEncryptionMethod(int method) {
         this.encryptionMethod = method;
     }
     
+    /**
+     * 获取Encryption方法
+     *
+     * @return 获取到的Encryption方法
+     */
     public int getEncryptionMethod() {
         return encryptionMethod;
     }
     
+    /**
+     * 判断是否为EncryptionEnabled
+     *
+     * @return 是否满足条件
+     */
     public boolean isEncryptionEnabled() {
         return encryptionMethod != ENCRYPTION_METHOD_NONE;
     }

@@ -9,6 +9,9 @@ import java.nio.charset.Charset;
 
 public class ShellJSchTestTermWidget extends TtyTermWidget {
 
+    /**
+     * 构造ShellJSchTestTermWidget实例
+     */
     public ShellJSchTestTermWidget() {
         super(new FXDefaultSettingsProvider());
     }
@@ -18,6 +21,12 @@ public class ShellJSchTestTermWidget extends TtyTermWidget {
         return this.createTtyConnector(Charset.defaultCharset());
     }
 
+    /**
+     * 创建TtyConnector
+     *
+     * @param charset 字符集
+     * @return 处理结果
+     */
     public ShellJSchTestTtyConnector createTtyConnector(Charset charset) {
         return new ShellJSchTestTtyConnector(charset);
     }

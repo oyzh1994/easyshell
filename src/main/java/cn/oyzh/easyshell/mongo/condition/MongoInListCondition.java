@@ -21,10 +21,19 @@ public class MongoInListCondition extends MongoCondition {
 
     public final static MongoInListCondition INSTANCE = new MongoInListCondition();
 
+    /**
+     * 构造MongoInListCondition实例
+     */
     public MongoInListCondition() {
         super(I18nHelper.inList(), "IN");
     }
 
+    /**
+     * 构造MongoInListCondition实例
+     *
+     * @param name 名称
+     * @param value 值
+     */
     public MongoInListCondition(String name, String value) {
         super(name, value);
     }

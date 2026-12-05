@@ -18,6 +18,11 @@ import java.net.InetSocketAddress;
  * @since 2026-07-06
  */
 public class ShellMoshHelper {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellMoshHelper() {
+    }
 
     /**
      * 自动连接 Mosh 服务

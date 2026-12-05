@@ -95,6 +95,11 @@ public class MongoComplexDataIntegrationTest {
     private static MongoClient rawClient;
     private static Path workDirectory;
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Throwable 异常
+     */
     @BeforeClass
     public static void setUp() throws Throwable {
         Assume.assumeTrue("MongoDB endpoint is not reachable", isReachable(HOST, PORT));
@@ -118,6 +123,9 @@ public class MongoComplexDataIntegrationTest {
         workDirectory = Files.createTempDirectory("easyshell-mongo-complex-");
     }
 
+    /**
+     * 清理测试环境
+     */
     @AfterClass
     public static void tearDown() {
         if (client != null) {
@@ -128,6 +136,9 @@ public class MongoComplexDataIntegrationTest {
         }
     }
 
+    /**
+     * 执行seed来源处理
+     */
     @Before
     public void seedSource() {
         rawClient.getDatabase(DB).drop();
@@ -178,6 +189,9 @@ public class MongoComplexDataIntegrationTest {
         assertEquals(4, rawCollection(SOURCE).countDocuments());
     }
 
+    /**
+     * 执行editsComplex文档Fields处理
+     */
     @Test
     public void editsComplexDocumentFields() {
         MongoRecord record = selectSource().stream()
@@ -228,6 +242,9 @@ public class MongoComplexDataIntegrationTest {
         assertTrue(updated.get("code") instanceof Code);
     }
 
+    /**
+     * 执行insertsNew文档DefaultsClears状态处理
+     */
     @Test
     public void insertsNewDocumentWithDefaultsAndClearsStatus() {
         DBColumns<MongoColumn> columns = ShellMongoRecordUtil.copyColumns(selectSourceColumns());
@@ -263,6 +280,9 @@ public class MongoComplexDataIntegrationTest {
         assertTrue(inserted.get("mixed") instanceof List<?>);
     }
 
+    /**
+     * 执行filtersSystemCollections处理
+     */
     @Test
     public void filtersSystemCollections() {
         assertFalse(ShellMongoRecordUtil.isCollection("system.views"));
@@ -273,6 +293,9 @@ public class MongoComplexDataIntegrationTest {
         assertFalse(client.listCollectionNames("demo_complex").contains("system.js"));
     }
 
+    /**
+     * 执行marksViewsInCollection列表处理
+     */
     @Test
     public void marksViewsInCollectionList() {
         rawClient.getDatabase(DB).createView("complex_types_view", SOURCE,
@@ -288,6 +311,9 @@ public class MongoComplexDataIntegrationTest {
                 .anyMatch(item -> SOURCE.equals(item.getName())));
     }
 
+    /**
+     * 执行createsUpdatesDrops视图处理
+     */
     @Test
     public void createsUpdatesAndDropsView() {
         MongoView view = new MongoView();
@@ -321,6 +347,9 @@ public class MongoComplexDataIntegrationTest {
                 .anyMatch(item -> view.getName().equals(item.getName())));
     }
 
+    /**
+     * 执行renders视图DesignScript处理
+     */
     @Test
     public void rendersViewDesignScript() {
         MongoView view = new MongoView();
@@ -344,6 +373,11 @@ public class MongoComplexDataIntegrationTest {
         assertTrue(pipeline.getFirst().containsKey("$match"));
     }
 
+    /**
+     * 执行created对象标识UsesManual值处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void createdObjectIdUsesManualValue() throws Exception {
         initToolkit();
@@ -372,6 +406,11 @@ public class MongoComplexDataIntegrationTest {
         assertNotNull(inserted);
     }
 
+    /**
+     * 执行displays代码字段WithoutJSONParsing处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void displaysCodeFieldWithoutJsonParsing() throws Exception {
         initToolkit();
@@ -385,6 +424,11 @@ public class MongoComplexDataIntegrationTest {
         assertTrue(node.getValue() instanceof Code);
     }
 
+    /**
+     * 执行uiFieldsPreserveBsonTypes处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void uiFieldsPreserveBsonTypes() throws Exception {
         initToolkit();
@@ -407,6 +451,11 @@ public class MongoComplexDataIntegrationTest {
                 decimalProperty.get());
     }
 
+    /**
+     * 执行uiNumericFieldsPreserveBsonTypes处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void uiNumericFieldsPreserveBsonTypes() throws Exception {
         initToolkit();
@@ -435,6 +484,11 @@ public class MongoComplexDataIntegrationTest {
         assertEquals(1234567890123L, updated.get("int64"));
     }
 
+    /**
+     * 执行ui最小值最大值键FieldsPreserveTypes处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void uiMinMaxKeyFieldsPreserveTypes() throws Exception {
         initToolkit();
@@ -462,6 +516,11 @@ public class MongoComplexDataIntegrationTest {
         assertTrue(updated.get("maxKey") instanceof MaxKey);
     }
 
+    /**
+     * 执行ui代码字段更新Preserves类型处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void uiCodeFieldUpdatePreservesType() throws Exception {
         initToolkit();
@@ -484,6 +543,11 @@ public class MongoComplexDataIntegrationTest {
         assertEquals("function(){return 42;}", ((Code) updated.get("code")).getCode());
     }
 
+    /**
+     * 执行ui正则字段Preserves类型处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void uiRegexFieldPreservesType() throws Exception {
         initToolkit();
@@ -515,6 +579,11 @@ public class MongoComplexDataIntegrationTest {
         }
     }
 
+    /**
+     * 执行exportsImportsExtendedJSON处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void exportsAndImportsExtendedJson() throws Exception {
         Path file = workDirectory.resolve("complex_types.json");
@@ -549,6 +618,11 @@ public class MongoComplexDataIntegrationTest {
         assertTrue(imported.get("code") instanceof Code);
     }
 
+    /**
+     * 执行exportsImportsCSVWithout标识处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void exportsAndImportsCsvWithoutId() throws Exception {
         DBRecordSelectParam<MongoColumn, MongoRecordPrimaryKey> selectParam = selectParam(SOURCE);
@@ -567,6 +641,11 @@ public class MongoComplexDataIntegrationTest {
         assertTrue(imported.get("_id") instanceof ObjectId);
     }
 
+    /**
+     * 执行exportsImportsTxt处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void exportsAndImportsTxt() throws Exception {
         DBRecordSelectParam<MongoColumn, MongoRecordPrimaryKey> selectParam = selectParam(SOURCE);
@@ -585,6 +664,9 @@ public class MongoComplexDataIntegrationTest {
         assertTrue(imported.get("_id") instanceof ObjectId);
     }
 
+    /**
+     * 执行clonesCollectionStructureOptionsIndexesRecords处理
+     */
     @Test
     public void clonesCollectionStructureOptionsIndexesAndRecords() {
         String source = "clone_collection_source";
@@ -622,6 +704,11 @@ public class MongoComplexDataIntegrationTest {
         assertTrue(cloned.get("date") instanceof Date);
     }
 
+    /**
+     * 执行transportsComplexCollection处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void transportsComplexCollection() throws Exception {
         ShellMongoDataTransportHandler handler = new ShellMongoDataTransportHandler();
@@ -647,6 +734,11 @@ public class MongoComplexDataIntegrationTest {
         assertTrue(transported.get("timestamp") instanceof BsonTimestamp);
     }
 
+    /**
+     * 执行exportsComplexJavascript处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void exportsComplexJavascript() throws Exception {
         Path file = workDirectory.resolve("complex_types.js");
@@ -663,6 +755,11 @@ public class MongoComplexDataIntegrationTest {
         assertTrue(script, script.contains("nullValue: null"));
     }
 
+    /**
+     * 执行runsExportedJavascriptScript处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void runsExportedJavascriptScript() throws Exception {
         Path file = workDirectory.resolve("complex_types_run.js");
@@ -694,6 +791,11 @@ public class MongoComplexDataIntegrationTest {
         assertTrue(imported.get("code") instanceof Code);
     }
 
+    /**
+     * 执行runsLegacyRegExpScript处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void runsLegacyRegExpScript() throws Exception {
         rawClient.getDatabase(TARGET_DB).drop();
@@ -713,6 +815,9 @@ public class MongoComplexDataIntegrationTest {
         }
     }
 
+    /**
+     * 执行managesCollectionIndexesValidator处理
+     */
     @Test
     public void managesCollectionIndexesAndValidator() {
         MongoCollectionOptions options = client.selectCollectionOptions(DB, SOURCE);
@@ -754,6 +859,9 @@ public class MongoComplexDataIntegrationTest {
                 .anyMatch(item -> "idx_complex_types_name".equals(item.getName())));
     }
 
+    /**
+     * 执行readsCollection统计信息Ddl处理
+     */
     @Test
     public void readsCollectionStatsAndDdl() {
         Document stats = client.collectionStats(DB, SOURCE);
@@ -767,6 +875,9 @@ public class MongoComplexDataIntegrationTest {
         assertFalse(ddl, ddl.contains("_id_"));
     }
 
+    /**
+     * 执行createsDesignedCollectionIndexesValidator处理
+     */
     @Test
     public void createsDesignedCollectionWithIndexesAndValidator() {
         String collectionName = "complex_types_design";
@@ -801,6 +912,9 @@ public class MongoComplexDataIntegrationTest {
                 .anyMatch(item -> "idx_design_name".equals(item.getName())));
     }
 
+    /**
+     * 执行rendersCollectionDesignScript处理
+     */
     @Test
     public void rendersCollectionDesignScript() {
         MongoCollectionOptions options = new MongoCollectionOptions();
@@ -829,11 +943,23 @@ public class MongoComplexDataIntegrationTest {
         assertTrue(script, script.contains("\"partialFilterExpression\""));
     }
 
+    /**
+     * 更新值
+     *
+     * @param record 记录
+     * @param columnName 列名称
+     * @param value 值
+     */
     private static void updateValue(MongoRecord record, String columnName, Object value) {
         record.putValue(columnName, value);
         record.getProperty(columnName).setChanged(true);
     }
 
+    /**
+     * 查询来源
+     *
+     * @return 结果集合
+     */
     private static List<MongoRecord> selectSource() {
         try {
             return client.selectCollectionRecords(selectParam(SOURCE));
@@ -842,6 +968,11 @@ public class MongoComplexDataIntegrationTest {
         }
     }
 
+    /**
+     * 查询来源Columns
+     *
+     * @return 处理结果
+     */
     private static DBColumns<MongoColumn> selectSourceColumns() {
         try {
             return new DBColumns<>(new ArrayList<>(
@@ -851,6 +982,15 @@ public class MongoComplexDataIntegrationTest {
         }
     }
 
+    /**
+     * 执行export处理
+     *
+     * @param collectionName collection名称
+     * @param format 格式
+     * @param file 文件
+     * @param selectedColumns selectedColumns
+     * @throws Exception 异常
+     */
     private static void export(String collectionName, String format, Path file,
                                List<MongoColumn> selectedColumns) throws Exception {
         List<MongoColumn> columns = selectedColumns;
@@ -868,6 +1008,14 @@ public class MongoComplexDataIntegrationTest {
         handler.doAction();
     }
 
+    /**
+     * 执行import文件处理
+     *
+     * @param format 格式
+     * @param file 文件
+     * @param targetCollection 目标Collection
+     * @throws Exception 异常
+     */
     private static void importFile(String format, Path file, String targetCollection) throws Exception {
         ShellMongoDataImportFile importFile = new ShellMongoDataImportFile();
         importFile.setFile(file.toFile());
@@ -880,6 +1028,12 @@ public class MongoComplexDataIntegrationTest {
         handler.doAction();
     }
 
+    /**
+     * 查询参数
+     *
+     * @param collectionName collection名称
+     * @return 处理结果
+     */
     private static DBRecordSelectParam<MongoColumn, MongoRecordPrimaryKey> selectParam(String collectionName) {
         DBRecordSelectParam<MongoColumn, MongoRecordPrimaryKey> param = new DBRecordSelectParam<>(DB, null);
         param.setDbName(DB);
@@ -889,21 +1043,48 @@ public class MongoComplexDataIntegrationTest {
         return param;
     }
 
+    /**
+     * 获取rawCollection
+     *
+     * @param collectionName collection名称
+     * @return 结果集合
+     */
     private static MongoCollection<Document> rawCollection(String collectionName) {
         return rawClient.getDatabase(DB).getCollection(collectionName);
     }
 
+    /**
+     * 获取transport对象
+     *
+     * @param name 名称
+     * @return 处理结果
+     */
     private static DBDataTransportObject transportObject(String name) {
         DBDataTransportObject object = new DBDataTransportObject();
         object.setName(name);
         return object;
     }
 
+    /**
+     * 获取属性
+     *
+     * @param property 属性
+     * @param environment 参数
+     * @param defaultValue 默认值值
+     * @return 结果字符串
+     */
     private static String property(String property, String environment, String defaultValue) {
         return System.getProperty(property,
                 System.getenv().getOrDefault(environment, defaultValue));
     }
 
+    /**
+     * 判断是否为Reachable
+     *
+     * @param host 主机
+     * @param port 端口
+     * @return 是否满足条件
+     */
     private static boolean isReachable(String host, int port) {
         try (Socket socket = new Socket()) {
             socket.connect(new InetSocketAddress(host, port), 1000);
@@ -913,6 +1094,11 @@ public class MongoComplexDataIntegrationTest {
         }
     }
 
+    /**
+     * 初始化Toolkit
+     *
+     * @throws Exception 异常
+     */
     private static void initToolkit() throws Exception {
         try {
             CountDownLatch latch = new CountDownLatch(1);

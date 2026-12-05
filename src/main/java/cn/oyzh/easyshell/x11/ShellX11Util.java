@@ -9,6 +9,11 @@ import cn.oyzh.common.file.FileUtil;
  * @since 2025-03-09
  */
 public class ShellX11Util {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellX11Util() {
+    }
 
     /**
      * 查找存在的x11二进制命令

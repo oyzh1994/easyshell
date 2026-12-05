@@ -32,6 +32,9 @@ import static org.junit.Assert.assertTrue;
  */
 public class SQLiteGeneratorSqlTest {
 
+    /**
+     * 测试表GenerateApi
+     */
     @Test
     public void testTableGenerateApi() {
         DBTableCreateParam<SQLiteTable> createParam = this.createTableParam();
@@ -51,6 +54,9 @@ public class SQLiteGeneratorSqlTest {
         assertTrue(alertSqlList.getFirst().endsWith("COMMIT;"));
     }
 
+    /**
+     * 测试表重命名RewritesCheckGeneratedReferences
+     */
     @Test
     public void testTableRenameRewritesCheckAndGeneratedReferences() {
         SQLiteColumn renamed = new SQLiteColumn();
@@ -76,6 +82,9 @@ public class SQLiteGeneratorSqlTest {
         assertTrue(sql.contains("UNIQUE (\"aget\")"));
     }
 
+    /**
+     * 测试表AlertCopiesRenamed列From原始值名称
+     */
     @Test
     public void testTableAlertCopiesRenamedColumnFromOriginalName() {
         SQLiteColumn renamed = new SQLiteColumn();
@@ -98,6 +107,9 @@ public class SQLiteGeneratorSqlTest {
         assertTrue(sql.contains("(\"aget\")\nSELECT \"age\" FROM \"person\""));
     }
 
+    /**
+     * 测试视图GenerateApiAlertOrder
+     */
     @Test
     public void testViewGenerateApiAndAlertOrder() {
         SQLiteView view = new SQLiteView();
@@ -118,6 +130,9 @@ public class SQLiteGeneratorSqlTest {
         assertTrue(alertSql.indexOf("DROP VIEW IF EXISTS ") < alertSql.indexOf("CREATE VIEW "));
     }
 
+    /**
+     * 测试视图PreviewUses默认值值列表WhenRequired信息IsEmpty
+     */
     @Test
     public void testViewPreviewUsesDefaultValuesWhenRequiredInfoIsEmpty() {
         assertEquals("CREATE VIEW \"Unnamed_View\" AS\nSELECT 1;",
@@ -128,6 +143,9 @@ public class SQLiteGeneratorSqlTest {
                 SQLiteViewCreateSqlGenerator.createViewPreview("preview_view", " SELECT 2; "));
     }
 
+    /**
+     * 测试FunctionGenerateApi
+     */
     @Test
     public void testFunctionGenerateApi() {
         SQLiteFunction function = new SQLiteFunction();
@@ -152,6 +170,9 @@ public class SQLiteGeneratorSqlTest {
         assertTrue(alertSql.indexOf("CREATE VIEW ") > alertSql.indexOf("DROP VIEW IF EXISTS "));
     }
 
+    /**
+     * 测试FunctionGenerateUsesRaw值列表
+     */
     @Test
     public void testFunctionGenerateUsesRawValues() {
         SQLiteFunction function = new SQLiteFunction();
@@ -175,6 +196,11 @@ public class SQLiteGeneratorSqlTest {
                 SQLiteFunctionCreateSqlGenerator.createFunction(invalid));
     }
 
+    /**
+     * 创建表参数
+     *
+     * @return 处理结果
+     */
     private DBTableCreateParam<SQLiteTable> createTableParam() {
         SQLiteColumn id = new SQLiteColumn("id");
         id.setType("INTEGER");
@@ -187,6 +213,13 @@ public class SQLiteGeneratorSqlTest {
         return param;
     }
 
+    /**
+     * 统计
+     *
+     * @param sql SQL
+     * @param keyword 参数
+     * @return 处理结果
+     */
     private int count(String sql, String keyword) {
         int count = 0;
         int index = 0;

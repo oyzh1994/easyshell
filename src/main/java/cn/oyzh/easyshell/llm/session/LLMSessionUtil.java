@@ -19,6 +19,9 @@ import java.util.List;
  */
 public final class LLMSessionUtil {
 
+    /**
+     * 构造LLMSessionUtil实例
+     */
     private LLMSessionUtil() {
     }
 
@@ -106,6 +109,13 @@ public final class LLMSessionUtil {
         return i18n("shell.llm.newSessionConfirm", "Create a new session? The current session will be saved.");
     }
 
+    /**
+     * 获取i18n
+     *
+     * @param key 键
+     * @param defaultValue 默认值值
+     * @return 结果字符串
+     */
     private static String i18n(String key, String defaultValue) {
         try {
             if (I18nResourceBundle.containsI18nKey(key)) {

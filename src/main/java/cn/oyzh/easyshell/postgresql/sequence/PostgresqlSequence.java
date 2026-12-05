@@ -36,11 +36,6 @@ public class PostgresqlSequence extends DBObject
         this.setName(name);
     }
 
-    /**
-     * PostgreSQL 缓存值下限为 1
-     *
-     * @return 缓存值下限
-     */
     @Override
     public BigInteger minCacheSize() {
         return BigInteger.ONE;

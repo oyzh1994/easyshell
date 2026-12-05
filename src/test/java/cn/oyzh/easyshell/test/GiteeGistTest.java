@@ -18,6 +18,11 @@ public class GiteeGistTest {
 
     private String accessToken = ""; // 在 Gitee 设置中生成
 
+    /**
+     * 执行test1处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void test1() throws Exception {
         // 1. 列出所有代码片段
@@ -30,6 +35,11 @@ public class GiteeGistTest {
         }
     }
 
+    /**
+     * 执行test2处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void test2() throws Exception {
         ShellGiteeGistOperator operator = new ShellGiteeGistOperator(accessToken);
@@ -42,6 +52,11 @@ public class GiteeGistTest {
         System.out.println("创建成功，ID: " + newGistId);
     }
 
+    /**
+     * 执行test3处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void test3() throws Exception {
         ShellGiteeGistOperator operator = new ShellGiteeGistOperator(accessToken);
@@ -53,6 +68,11 @@ public class GiteeGistTest {
         System.out.println("URL: " + gistDetail.get("html_url"));
     }
 
+    /**
+     * 执行test4处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void test4() throws Exception {
         ShellGiteeGistOperator operator = new ShellGiteeGistOperator(accessToken);
@@ -67,6 +87,11 @@ public class GiteeGistTest {
         }
     }
 
+    /**
+     * 执行test5处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void test5() throws Exception {
         ShellGiteeGistOperator operator = new ShellGiteeGistOperator(accessToken);
@@ -79,6 +104,11 @@ public class GiteeGistTest {
         System.out.println("更新结果: " + (updated ? "成功" : "失败"));
     }
 
+    /**
+     * 执行test6处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void test6() throws Exception {
         ShellGiteeGistOperator operator = new ShellGiteeGistOperator(accessToken);
@@ -89,6 +119,11 @@ public class GiteeGistTest {
         System.out.println("代码片段存在: " + exists);
     }
 
+    /**
+     * 执行test7处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void test7() throws Exception {
         ShellGiteeGistOperator operator = new ShellGiteeGistOperator(accessToken);

@@ -13,7 +13,7 @@ import java.util.List;
  * PostgreSQL修改序列SQL生成器
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2026-10-21
  */
 public class PostgresqlSequenceAlertSqlGenerator extends DBSqlGenerator {
 

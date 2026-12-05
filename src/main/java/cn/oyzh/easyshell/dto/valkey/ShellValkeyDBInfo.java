@@ -13,42 +13,66 @@ public class ShellValkeyDBInfo {
     /** 键数量 */
     private int keys;
 
-    /** 获取键数量 */
+    /**
+     * 获取键数量
+     */
     public int getKeys() {
         return keys;
     }
 
-    /** 设置键数量 */
+    /**
+     * 设置键数量
+     *
+     * @param keys 参数
+     */
     public void setKeys(int keys) {
         this.keys = keys;
     }
 
-    /** 获取db索引 */
+    /**
+     * 获取db索引
+     */
     public int getIndex() {
         return index;
     }
 
-    /** 设置db索引 */
+    /**
+     * 设置db索引
+     *
+     * @param index 索引
+     */
     public void setIndex(int index) {
         this.index = index;
     }
 
-    /** 获取过期键数量 */
+    /**
+     * 获取过期键数量
+     */
     public int getExpires() {
         return expires;
     }
 
-    /** 设置过期键数量 */
+    /**
+     * 设置过期键数量
+     *
+     * @param expires 参数
+     */
     public void setExpires(int expires) {
         this.expires = expires;
     }
 
-    /** 获取平均存活时间 */
+    /**
+     * 获取平均存活时间
+     */
     public double getAvgTTL() {
         return avgTTL;
     }
 
-    /** 设置平均存活时间 */
+    /**
+     * 设置平均存活时间
+     *
+     * @param avgTTL avgTTL
+     */
     public void setAvgTTL(double avgTTL) {
         this.avgTTL = avgTTL;
     }

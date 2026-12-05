@@ -36,9 +36,17 @@ import java.util.concurrent.Future;
  */
 public final class ShellJSchPortForwardingRegression {
 
+    /**
+     * 构造ShellJSchPortForwardingRegression实例
+     */
     private ShellJSchPortForwardingRegression() {
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         try {
             run();
@@ -50,6 +58,11 @@ public final class ShellJSchPortForwardingRegression {
         }
     }
 
+    /**
+     * 执行运行逻辑
+     *
+     * @throws Exception 异常
+     */
     private static void run() throws Exception {
         int gatewayIndex = Integer.getInteger("test.forward.gateway.index", 1);
         int relayIndex = Integer.getInteger("test.forward.relay.index", 3);
@@ -73,6 +86,13 @@ public final class ShellJSchPortForwardingRegression {
         requireConfiguredMultiHopTunneling(List.of(gateway, relay, windowsRelay), target, 3);
     }
 
+    /**
+     * 校验ConfiguredLocalForwarding
+     *
+     * @param gateway 参数
+     * @param relay 参数
+     * @throws Exception 异常
+     */
     private static void requireConfiguredLocalForwarding(ShellJSchTestHosts.Host gateway,
                                                          ShellJSchTestHosts.Host relay) throws Exception {
         int localPort = freePort();
@@ -94,6 +114,15 @@ public final class ShellJSchPortForwardingRegression {
         System.out.println("Configured cross-host local forwarding verified");
     }
 
+    /**
+     * 校验ForwarderMatrix
+     *
+     * @param gatewayClient gateway客户端
+     * @param gateway 参数
+     * @param relay 参数
+     * @param target 目标
+     * @throws Exception 异常
+     */
     private static void requireForwarderMatrix(ShellSSHClient gatewayClient,
                                                ShellJSchTestHosts.Host gateway,
                                                ShellJSchTestHosts.Host relay,
@@ -138,6 +167,16 @@ public final class ShellJSchPortForwardingRegression {
         System.out.println("Local, remote and dynamic forwarding verified across hosts");
     }
 
+    /**
+     * 校验MultiHopForwarding
+     *
+     * @param hops 参数
+     * @param target 目标
+     * @param expectedHostname expectedHostname
+     * @param expectedSessions expectedSessions
+     * @param name 名称
+     * @throws Exception 异常
+     */
     private static void requireMultiHopForwarding(List<ShellJSchTestHosts.Host> hops,
                                                   ShellJSchTestHosts.Host target,
                                                   String expectedHostname,
@@ -160,6 +199,14 @@ public final class ShellJSchPortForwardingRegression {
         System.out.println(name + " forwarding verified: sessions=" + expectedSessions + ", targetMatched=true");
     }
 
+    /**
+     * 校验ConfiguredMultiHopTunneling
+     *
+     * @param hops 参数
+     * @param target 目标
+     * @param expectedSessions expectedSessions
+     * @throws Exception 异常
+     */
     private static void requireConfiguredMultiHopTunneling(List<ShellJSchTestHosts.Host> hops,
                                                            ShellJSchTestHosts.Host target,
                                                            int expectedSessions) throws Exception {
@@ -186,12 +233,27 @@ public final class ShellJSchPortForwardingRegression {
         System.out.println("Configured three-hop local forwarding verified: sessions=" + expectedSessions);
     }
 
+    /**
+     * 获取directHostname
+     *
+     * @param host 主机
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private static String directHostname(ShellJSchTestHosts.Host host) throws Exception {
         try (ShellSSHClient client = start(host)) {
             return requireNotBlank(client.exec("hostname", 10000), "direct target hostname is blank");
         }
     }
 
+    /**
+     * 获取forwardedHostname
+     *
+     * @param localPort local端口
+     * @param target 目标
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private static String forwardedHostname(int localPort, ShellJSchTestHosts.Host target) throws Exception {
         SSHConnect connect = toSSHConnect(target);
         connect.setHost("127.0.0.1");
@@ -211,6 +273,13 @@ public final class ShellJSchPortForwardingRegression {
         }
     }
 
+    /**
+     * 启动
+     *
+     * @param host 主机
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static ShellSSHClient start(ShellJSchTestHosts.Host host) throws Exception {
         ShellSSHClient client = new ShellSSHClient(host.newConnect());
         client.setVerifyFailureCallback(current -> null);
@@ -219,6 +288,13 @@ public final class ShellJSchPortForwardingRegression {
         return client;
     }
 
+    /**
+     * 启动
+     *
+     * @param connect 参数
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static ShellSSHClient start(ShellConnect connect) throws Exception {
         ShellSSHClient client = new ShellSSHClient(connect);
         client.setVerifyFailureCallback(current -> null);
@@ -227,6 +303,12 @@ public final class ShellJSchPortForwardingRegression {
         return client;
     }
 
+    /**
+     * 转换为SSHConnect
+     *
+     * @param host 主机
+     * @return 处理结果
+     */
     private static SSHConnect toSSHConnect(ShellJSchTestHosts.Host host) {
         SSHConnect connect = new SSHConnect();
         connect.setHost(host.host());
@@ -238,6 +320,16 @@ public final class ShellJSchPortForwardingRegression {
         return connect;
     }
 
+    /**
+     * 获取tunnel
+     *
+     * @param type 类型
+     * @param localHost local主机
+     * @param localPort local端口
+     * @param remoteHost remote主机
+     * @param remotePort remote端口
+     * @return 处理结果
+     */
     private static SSHTunneling tunnel(String type, String localHost, int localPort,
                                        String remoteHost, int remotePort) {
         SSHTunneling tunneling = new SSHTunneling();
@@ -249,11 +341,26 @@ public final class ShellJSchPortForwardingRegression {
         return tunneling;
     }
 
+    /**
+     * 获取remoteEcho命令
+     *
+     * @param remotePort remote端口
+     * @param token 令牌
+     * @return 结果字符串
+     */
     private static String remoteEchoCommand(int remotePort, String token) {
         return "exec 3<>/dev/tcp/127.0.0.1/" + remotePort
                 + "; printf '%s\\n' '" + token + "' >&3; IFS= read -r line <&3; printf '%s' \"$line\"";
     }
 
+    /**
+     * 创建Remote端口
+     *
+     * @param session 会话
+     * @param existing 参数
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static int newRemotePort(Session session, Set<String> existing) throws Exception {
         for (String forwarding : session.getPortForwardingR()) {
             if (!existing.contains(forwarding)) {
@@ -263,12 +370,26 @@ public final class ShellJSchPortForwardingRegression {
         throw new IllegalStateException("remote forwarding port was not registered");
     }
 
+    /**
+     * 获取forwardSessions
+     *
+     * @param forwarder 参数
+     * @return 结果集合
+     * @throws Exception 异常
+     */
     private static Set<?> forwardSessions(SSHJumpForwarder forwarder) throws Exception {
         Field field = SSHJumpForwarder.class.getSuperclass().getDeclaredField("sessions");
         field.setAccessible(true);
         return (Set<?>) field.get(forwarder);
     }
 
+    /**
+     * 获取ShellJumpForwarder
+     *
+     * @param client 客户端
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static SSHJumpForwarder shellJumpForwarder(ShellSSHClient client) throws Exception {
         Field field = ShellSSHClient.class.getDeclaredField("jumpForwarder");
         field.setAccessible(true);
@@ -277,6 +398,12 @@ public final class ShellJSchPortForwardingRegression {
         return (SSHJumpForwarder) value;
     }
 
+    /**
+     * 校验ConcurrentBanners
+     *
+     * @param ports 参数
+     * @throws Exception 异常
+     */
     private static void requireConcurrentBanners(int... ports) throws Exception {
         try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
             List<Callable<Object>> tasks = new ArrayList<>();
@@ -294,12 +421,27 @@ public final class ShellJSchPortForwardingRegression {
         }
     }
 
+    /**
+     * 校验Socks5Banner
+     *
+     * @param proxyPort proxy端口
+     * @param host 主机
+     * @param targetPort 目标端口
+     * @throws Exception 异常
+     */
     private static void requireSocks5Banner(int proxyPort, String host, int targetPort) throws Exception {
         try (Socket socket = openSocks5(proxyPort, host, targetPort)) {
             requireSshBanner(socket);
         }
     }
 
+    /**
+     * 校验Socks5HalfClose
+     *
+     * @param proxyPort proxy端口
+     * @param echoPort echo端口
+     * @throws Exception 异常
+     */
     private static void requireSocks5HalfClose(int proxyPort, int echoPort) throws Exception {
         String token = "jsch-socks5-half-close-" + UUID.randomUUID();
         try (Socket socket = openSocks5(proxyPort, "127.0.0.1", echoPort)) {
@@ -311,6 +453,15 @@ public final class ShellJSchPortForwardingRegression {
         }
     }
 
+    /**
+     * 打开Socks5
+     *
+     * @param proxyPort proxy端口
+     * @param host 主机
+     * @param targetPort 目标端口
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static Socket openSocks5(int proxyPort, String host, int targetPort) throws Exception {
         Socket socket = new Socket();
         try {
@@ -337,6 +488,14 @@ public final class ShellJSchPortForwardingRegression {
         }
     }
 
+    /**
+     * 校验Socks4Banner
+     *
+     * @param proxyPort proxy端口
+     * @param host 主机
+     * @param targetPort 目标端口
+     * @throws Exception 异常
+     */
     private static void requireSocks4Banner(int proxyPort, String host, int targetPort) throws Exception {
         byte[] address = InetAddress.getByName(host).getAddress();
         require(address.length == 4, "SOCKS4 test target is not IPv4");
@@ -358,6 +517,14 @@ public final class ShellJSchPortForwardingRegression {
         }
     }
 
+    /**
+     * 校验MalformedSocksRecovery
+     *
+     * @param proxyPort proxy端口
+     * @param host 主机
+     * @param targetPort 目标端口
+     * @throws Exception 异常
+     */
     private static void requireMalformedSocksRecovery(int proxyPort, String host, int targetPort) throws Exception {
         try (Socket socket = new Socket()) {
             socket.connect(new InetSocketAddress(InetAddress.getLoopbackAddress(), proxyPort), 15000);
@@ -372,6 +539,13 @@ public final class ShellJSchPortForwardingRegression {
         requireSocks4Banner(proxyPort, host, targetPort);
     }
 
+    /**
+     * 执行skipSocks地址处理
+     *
+     * @param input 输入
+     * @param addressType 地址类型
+     * @throws IOException 异常
+     */
     private static void skipSocksAddress(InputStream input, int addressType) throws IOException {
         int length = switch (addressType) {
             case 1 -> 4;
@@ -385,6 +559,12 @@ public final class ShellJSchPortForwardingRegression {
         require(input.read() >= 0 && input.read() >= 0, "socks5 reply port is incomplete");
     }
 
+    /**
+     * 校验SshBanner
+     *
+     * @param port 端口
+     * @throws Exception 异常
+     */
     private static void requireSshBanner(int port) throws Exception {
         try (Socket socket = new Socket()) {
             socket.connect(new InetSocketAddress(InetAddress.getLoopbackAddress(), port), 15000);
@@ -392,12 +572,24 @@ public final class ShellJSchPortForwardingRegression {
         }
     }
 
+    /**
+     * 校验SshBanner
+     *
+     * @param socket 参数
+     * @throws IOException 异常
+     */
     private static void requireSshBanner(Socket socket) throws IOException {
         socket.setSoTimeout(15000);
         String banner = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8)).readLine();
         require(banner != null && banner.startsWith("SSH-2.0-"), "ssh forwarding banner mismatch");
     }
 
+    /**
+     * 校验端口Closed
+     *
+     * @param port 端口
+     * @throws Exception 异常
+     */
     private static void requirePortClosed(int port) throws Exception {
         long deadline = System.currentTimeMillis() + 5000;
         while (System.currentTimeMillis() < deadline) {
@@ -411,17 +603,36 @@ public final class ShellJSchPortForwardingRegression {
         throw new IllegalStateException("forwarding port was not released: " + port);
     }
 
+    /**
+     * 获取free端口
+     *
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static int freePort() throws IOException {
         try (ServerSocket socket = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
             return socket.getLocalPort();
         }
     }
 
+    /**
+     * 校验NotBlank
+     *
+     * @param value 值
+     * @param message 消息
+     * @return 结果字符串
+     */
     private static String requireNotBlank(String value, String message) {
         require(value != null && !value.isBlank(), message);
         return value;
     }
 
+    /**
+     * 校验
+     *
+     * @param condition 条件
+     * @param message 消息
+     */
     private static void require(boolean condition, String message) {
         if (!condition) {
             throw new IllegalStateException(message);
@@ -432,6 +643,11 @@ public final class ShellJSchPortForwardingRegression {
 
         private final ServerSocket socket;
 
+        /**
+         * 构造EchoServer实例
+         *
+         * @throws IOException 异常
+         */
         private EchoServer() throws IOException {
             this.socket = new ServerSocket(0, 50, InetAddress.getLoopbackAddress());
             Thread.ofVirtual().start(() -> {
@@ -448,6 +664,11 @@ public final class ShellJSchPortForwardingRegression {
             });
         }
 
+        /**
+         * 获取端口
+         *
+         * @return 处理结果
+         */
         private int port() {
             return this.socket.getLocalPort();
         }

@@ -11,7 +11,7 @@ import java.util.Set;
  * SqlServer数据库模式
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2026-11-22
  */
 public class SqlServerSchema extends DBObject implements DBSchema {
 
@@ -39,10 +39,20 @@ public class SqlServerSchema extends DBObject implements DBSchema {
      */
     private Integer schemaId;
 
+    /**
+     * 获取Schema标识
+     *
+     * @return 获取到的Schema标识
+     */
     public Integer getSchemaId() {
         return schemaId;
     }
 
+    /**
+     * 设置Schema标识
+     *
+     * @param schemaId schema标识
+     */
     public void setSchemaId(Integer schemaId) {
         this.schemaId = schemaId;
     }

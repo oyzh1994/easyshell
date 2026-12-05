@@ -16,16 +16,24 @@ import java.util.regex.Pattern;
  * 此类仅保留 H2 特有的唯一性 SQL 解析与定义语句归一化能力。</p>
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class H2Index extends DBObject implements DBIndex, ObjectCopier<H2Index> {
 
     private static final Pattern UNIQUE_INDEX = Pattern.compile(
             "(?is)^\\s*CREATE\\s+UNIQUE\\s+(?:(?:HASH|SPATIAL)\\s+)?INDEX\\b");
 
+    /**
+     * 构造H2Index实例
+     */
     public H2Index() {
     }
 
+    /**
+     * 构造H2Index实例
+     *
+     * @param name 名称
+     */
     public H2Index(String name) {
         this.setName(name);
     }
@@ -87,6 +95,13 @@ public class H2Index extends DBObject implements DBIndex, ObjectCopier<H2Index> 
         this.setOriginalDefinition(index.getOriginalDefinition());
     }
 
+    /**
+     * 创建索引
+     *
+     * @param tableName 表名称
+     * @param columnName 列名称
+     * @return 处理结果
+     */
     public static H2Index newIndex(String tableName, String columnName) {
         H2Index index = new H2Index();
         index.setName(DBUtil.genIndexName());

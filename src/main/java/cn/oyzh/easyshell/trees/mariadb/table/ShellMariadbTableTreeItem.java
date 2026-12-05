@@ -181,9 +181,6 @@ public class ShellMariadbTableTreeItem extends ShellDBTableTreeItem<ShellDBObjec
         }
     }
 
-    /**
-     * 查看表信息
-     */
     @Override
     public void showInfo() {
         ShellInfoViewFactory.tableInfo(this::loadTableInfo);

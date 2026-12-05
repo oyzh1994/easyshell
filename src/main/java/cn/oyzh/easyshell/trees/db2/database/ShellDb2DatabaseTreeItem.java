@@ -75,11 +75,6 @@ public class ShellDb2DatabaseTreeItem extends ShellDBTreeItem<ShellDBScopeTreeIt
         return this.dbName();
     }
 
-    /**
-     * 获取数据库名称
-     *
-     * @return 数据库名称
-     */
     @Override
     public String dbName() {
         return this.value == null ? null : this.value.getName();

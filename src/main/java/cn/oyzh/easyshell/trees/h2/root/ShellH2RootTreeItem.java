@@ -33,7 +33,7 @@ import java.util.ArrayList;
  * H2树根节点
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValue, ShellH2Client>
         implements ShellDBScopeItem, ShellDBDatabaseScopeItem {
@@ -49,34 +49,17 @@ public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValu
         this.setValue(new ShellDBRootTreeItemValue(I18nHelper::schema, SchemaSVGGlyph::new));
     }
 
-    /**
-     * 获取数据库名称
-     * <p>H2 单库，根节点承载连接对应的默认库。</p>
-     *
-     * @return 数据库名称
-     */
     @Override
     public String databaseName() {
         ShellH2Client client = this.client();
         return client == null ? null : client.defaultDatabaseName();
     }
 
-    /**
-     * 获取数据库名称
-     *
-     * @return 数据库名称
-     */
     @Override
     public String dbName() {
         return this.databaseName();
     }
 
-    /**
-     * 获取作用域名称
-     * <p>根节点的作用域为连接默认模式。</p>
-     *
-     * @return 作用域名称
-     */
     @Override
     public String scopeName() {
         ShellH2Client client = this.client();
@@ -161,18 +144,40 @@ public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValu
         return this.client().explainSql(this.dbName(), schema, sql);
     }
 
+    /**
+     * 加载Scopes
+     *
+     * @return 结果集合
+     */
     protected List<H2Schema> loadScopes() {
         return this.client().selectSchemas();
     }
 
+    /**
+     * 加载作用域
+     *
+     * @param name 名称
+     * @return 处理结果
+     */
     protected H2Schema loadScope(String name) {
         return this.client().findSchema(name);
     }
 
+    /**
+     * 创建作用域节点
+     *
+     * @param schema 参数
+     * @return 处理结果
+     */
     protected ShellH2SchemaTreeItem createScopeNode(H2Schema schema) {
         return new ShellH2SchemaTreeItem(schema, this.getTreeView());
     }
 
+    /**
+     * 获取show添加作用域
+     *
+     * @return 结果字符串
+     */
     protected String showAddScope() {
         StageAdapter adapter = ShellH2ViewFactory.addSchema(this);
         return adapter == null ? null : adapter.getProp("databaseName");

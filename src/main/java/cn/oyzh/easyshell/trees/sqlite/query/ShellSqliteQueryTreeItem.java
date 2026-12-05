@@ -11,7 +11,7 @@ import cn.oyzh.fx.gui.tree.view.RichTreeView;
  * SQLite查询节点
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2025-11-06
  */
 public class ShellSqliteQueryTreeItem extends ShellDBQueryTreeItem<ShellDBObjectTreeItemValue, ShellSqliteClient, ShellSqliteQueriesTreeItem> {
 

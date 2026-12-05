@@ -19,6 +19,12 @@ import java.util.Base64;
  */
 public class OpenSSHKeyGenerator1 {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         // 生成RSA密钥对（2048位）
         KeyPair keyPair = generateRSAKeyPair(2048);
@@ -34,12 +40,25 @@ public class OpenSSHKeyGenerator1 {
         System.out.println(privateKey);
     }
 
+    /**
+     * 获取generateRSA键Pair
+     *
+     * @param keySize 键大小
+     * @return 处理结果
+     * @throws NoSuchAlgorithmException 异常
+     */
     private static KeyPair generateRSAKeyPair(int keySize) throws NoSuchAlgorithmException {
         KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");
         keyPairGenerator.initialize(keySize);
         return keyPairGenerator.generateKeyPair();
     }
 
+    /**
+     * 获取generateOpenSSHPublic键
+     *
+     * @param publicKey public键
+     * @return 结果字符串
+     */
     private static String generateOpenSSHPublicKey(PublicKey publicKey) {
         if (!(publicKey instanceof java.security.interfaces.RSAPublicKey)) {
             throw new IllegalArgumentException("Not an RSA public key");
@@ -74,6 +93,13 @@ public class OpenSSHKeyGenerator1 {
         }
     }
 
+    /**
+     * 获取generatePEMPrivate键
+     *
+     * @param privateKey private键
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private static String generatePEMPrivateKey(PrivateKey privateKey) throws Exception {
         // 转换私钥到PKCS#1格式
         PrivateKeyInfo pkInfo = PrivateKeyInfo.getInstance(privateKey.getEncoded());

@@ -26,10 +26,20 @@ public class ShellZKLLMTools implements LLMTools {
 
     private final ZKCommandExecutor commandExecutor = new ZKCommandExecutor();
 
+    /**
+     * 设置客户端
+     *
+     * @param client 客户端
+     */
     public void setClient(ShellZKClient client) {
         this.client = client;
     }
 
+    /**
+     * 获取服务端版本
+     *
+     * @return 获取到的服务端版本
+     */
     @Tool(name = "zk_get_server_version", value = "Get ZooKeeper server build and version information")
     public String getServerVersion() {
         if (this.client == null) {
@@ -46,6 +56,12 @@ public class ShellZKLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 执行命令
+     *
+     * @param command 命令
+     * @return 结果字符串
+     */
     @Tool(name = "zk_execute_command", value = "Execute a ZooKeeper command on the bound connection")
     public String executeCommand(
             @P(name = "command", value = "ZooKeeper command") String command) {
@@ -89,6 +105,12 @@ public class ShellZKLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取节点数据
+     *
+     * @param path 路径
+     * @return 获取到的节点数据
+     */
     @Tool(name = "get_node_data", value = "Read data from one ZooKeeper node")
     public String getNodeData(
             @P(name = "path", value = "ZooKeeper node path, for example /app/config") String path) {
@@ -107,6 +129,14 @@ public class ShellZKLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取列表子级
+     *
+     * @param path 路径
+     * @param filter 参数
+     * @param maxResults 最大值Results
+     * @return 结果字符串
+     */
     @Tool(name = "list_children", value = "List direct children of one ZooKeeper node")
     public String listChildren(
             @P(name = "path", value = "ZooKeeper node path") String path,
@@ -126,6 +156,12 @@ public class ShellZKLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 检查节点Exists
+     *
+     * @param path 路径
+     * @return 结果字符串
+     */
     @Tool(name = "check_node_exists", value = "Check whether a ZooKeeper node exists")
     public String checkNodeExists(
             @P(name = "path", value = "ZooKeeper node path") String path) {
@@ -143,6 +179,12 @@ public class ShellZKLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取节点Stat
+     *
+     * @param path 路径
+     * @return 获取到的节点Stat
+     */
     @Tool(name = "get_node_stat", value = "Get ZooKeeper node metadata such as version, timestamps, data length, and child count")
     public String getNodeStat(
             @P(name = "path", value = "ZooKeeper node path") String path) {
@@ -175,6 +217,12 @@ public class ShellZKLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取节点Acl
+     *
+     * @param path 路径
+     * @return 获取到的节点Acl
+     */
     @Tool(name = "get_node_acl", value = "Get the ACL entries of one ZooKeeper node")
     public String getNodeAcl(
             @P(name = "path", value = "ZooKeeper node path") String path) {
@@ -203,6 +251,12 @@ public class ShellZKLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取All子级数量
+     *
+     * @param path 路径
+     * @return 获取到的All子级数量
+     */
     @Tool(name = "get_all_children_count", value = "Count all descendants below one ZooKeeper node")
     public String getAllChildrenCount(
             @P(name = "path", value = "ZooKeeper node path") String path) {

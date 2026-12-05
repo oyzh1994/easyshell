@@ -16,7 +16,7 @@ import java.util.List;
  * PostgreSQL创建存储过程SQL生成器
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2026-11-06
  */
 public class PostgresqlProcedureCreateSqlGenerator extends DBSqlGenerator {
 

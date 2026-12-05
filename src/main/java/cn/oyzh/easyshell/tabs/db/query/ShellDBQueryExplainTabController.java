@@ -24,7 +24,7 @@ import java.util.List;
  * 各数据库共用此控制器，结果读取基于 {@link DBQueryResult} 基类完成。
  *
  * @author oyzh
- * @since 2026-12-05
+ * @since 2025-11-06
  */
 public class ShellDBQueryExplainTabController extends RichTabController {
 

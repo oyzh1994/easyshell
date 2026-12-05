@@ -37,18 +37,40 @@ public class ShellOracleRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
         this.setValue(new ShellDBRootTreeItemValue(I18nHelper::schema, SchemaSVGGlyph::new));
     }
 
+    /**
+     * 加载Scopes
+     *
+     * @return 结果集合
+     */
     protected List<OracleSchema> loadScopes() {
         return this.client().selectSchemas();
     }
 
+    /**
+     * 加载作用域
+     *
+     * @param name 名称
+     * @return 处理结果
+     */
     protected OracleSchema loadScope(String name) {
         return this.client().schema(null, name);
     }
 
+    /**
+     * 创建作用域节点
+     *
+     * @param scope 作用域
+     * @return 处理结果
+     */
     protected ShellOracleSchemaTreeItem createScopeNode(OracleSchema scope) {
         return new ShellOracleSchemaTreeItem(scope, this.getTreeView());
     }
 
+    /**
+     * 获取show添加作用域
+     *
+     * @return 结果字符串
+     */
     protected String showAddScope() {
         StageAdapter adapter = ShellOracleViewFactory.addSchema(this);
         return adapter == null ? null : adapter.getProp("databaseName");

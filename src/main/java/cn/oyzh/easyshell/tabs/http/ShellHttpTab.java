@@ -17,7 +17,7 @@ import java.util.function.Supplier;
  * HTTP 工作区标签页。
  *
  * @author oyzh
- * @since 2026-11-07
+ * @since 2025-03-04
  */
 public class ShellHttpTab extends ShellConnectTab implements LLMTabCapability {
 
@@ -28,10 +28,20 @@ public class ShellHttpTab extends ShellConnectTab implements LLMTabCapability {
         return this.shellConnect().getName() + "(" + this.shellConnect().getType().toUpperCase() + ")";
     }
 
+    /**
+     * 获取Tab名称
+     *
+     * @return 获取到的Tab名称
+     */
     public String getTabName() {
         return this.getTabTitle();
     }
 
+    /**
+     * 获取Tab标识
+     *
+     * @return 获取到的Tab标识
+     */
     public String getTabId() {
         return tabId;
     }
@@ -83,6 +93,12 @@ public class ShellHttpTab extends ShellConnectTab implements LLMTabCapability {
         };
     }
 
+    /**
+     * 获取
+     *
+     * @param connect 参数
+     * @return 处理结果
+     */
     public static ShellHttpTab of(ShellConnect connect) {
         ShellHttpTab tab = new ShellHttpTab();
         tab.init(connect);

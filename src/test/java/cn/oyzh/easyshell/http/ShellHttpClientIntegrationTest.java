@@ -29,7 +29,7 @@ import static org.junit.Assert.assertTrue;
  * HTTP 工作区客户端与 mock 服务集成测试。
  *
  * @author oyzh
- * @since 2026-11-07
+ * @since 2026-11-08
  */
 public class ShellHttpClientIntegrationTest {
 
@@ -39,6 +39,11 @@ public class ShellHttpClientIntegrationTest {
 
     private ShellHttpWorkspace workspace;
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Throwable 异常
+     */
     @Before
     public void setUp() throws Throwable {
         this.server = new ShellHttpMockServer();
@@ -52,6 +57,9 @@ public class ShellHttpClientIntegrationTest {
         this.workspace.getSettings().setTimeoutSeconds(10);
     }
 
+    /**
+     * 清理测试环境
+     */
     @After
     public void tearDown() {
         if (this.client != null) {
@@ -62,6 +70,11 @@ public class ShellHttpClientIntegrationTest {
         }
     }
 
+    /**
+     * 执行sendsGetEnvironmentVariables参数Headers处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void sendsGetWithEnvironmentVariablesParamsAndHeaders() throws Exception {
         ShellHttpEnvironment environment = new ShellHttpEnvironment();
@@ -87,6 +100,11 @@ public class ShellHttpClientIntegrationTest {
         assertTrue(response.getSize() > 0);
     }
 
+    /**
+     * 执行sendsJSON内容处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void sendsJsonBody() throws Exception {
         ShellHttpRequest request = new ShellHttpRequest();
@@ -103,6 +121,11 @@ public class ShellHttpClientIntegrationTest {
         assertTrue(response.getBody().contains("application/json"));
     }
 
+    /**
+     * 执行sendsBasicBearerAuthentication处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void sendsBasicAndBearerAuthentication() throws Exception {
         ShellHttpRequest basic = new ShellHttpRequest();
@@ -119,6 +142,11 @@ public class ShellHttpClientIntegrationTest {
         assertEquals(200, this.client.execute(bearer, this.workspace).getStatusCode());
     }
 
+    /**
+     * 执行sendsApi键In头信息查询处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void sendsApiKeyInHeaderAndQuery() throws Exception {
         ShellHttpRequest header = new ShellHttpRequest();
@@ -138,6 +166,11 @@ public class ShellHttpClientIntegrationTest {
         assertTrue(this.client.execute(query, this.workspace).getBody().contains("query-key"));
     }
 
+    /**
+     * 执行followsRedirectReturns状态处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void followsRedirectAndReturnsStatus() throws Exception {
         ShellHttpRequest request = new ShellHttpRequest();
@@ -150,6 +183,11 @@ public class ShellHttpClientIntegrationTest {
         assertTrue(response.getUri().toString().contains("redirected=true"));
     }
 
+    /**
+     * 执行createsBrowserPreviewForHtmlBaseURI处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void createsBrowserPreviewForHtmlWithBaseUri() throws Exception {
         ShellHttpRequest request = new ShellHttpRequest();
@@ -165,6 +203,11 @@ public class ShellHttpClientIntegrationTest {
         Files.deleteIfExists(preview);
     }
 
+    /**
+     * 执行reports服务端错误WithoutThrowing处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void reportsServerErrorsWithoutThrowing() throws Exception {
         ShellHttpRequest request = new ShellHttpRequest();
@@ -177,6 +220,11 @@ public class ShellHttpClientIntegrationTest {
     }
 
 
+    /**
+     * 执行decodesGzipHtml响应处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void decodesGzipHtmlResponse() throws Exception {
         ShellHttpRequest request = new ShellHttpRequest();
@@ -192,6 +240,11 @@ public class ShellHttpClientIntegrationTest {
 
 
 
+    /**
+     * 执行sendsURLEncodedBinaryBodies处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void sendsUrlEncodedAndBinaryBodies() throws Exception {
         ShellHttpRequest form = new ShellHttpRequest();
@@ -219,6 +272,11 @@ public class ShellHttpClientIntegrationTest {
     }
 
 
+    /**
+     * 执行sendsMultipartForm数据文本文件处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void sendsMultipartFormDataWithTextAndFile() throws Exception {
         Path file = Files.createTempFile("easyshell-http-form-", ".txt");
@@ -248,6 +306,11 @@ public class ShellHttpClientIntegrationTest {
     }
 
 
+    /**
+     * 将savesBinary下载转换为临时文件
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void savesBinaryDownloadToTempFile() throws Exception {
         ShellHttpRequest request = new ShellHttpRequest();
@@ -265,6 +328,11 @@ public class ShellHttpClientIntegrationTest {
         Files.deleteIfExists(file);
     }
 
+    /**
+     * 执行uploadsBinary文件处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void uploadsBinaryFile() throws Exception {
         Path file = Files.createTempFile("easyshell-http-upload-", ".bin");
@@ -285,6 +353,11 @@ public class ShellHttpClientIntegrationTest {
         }
     }
 
+    /**
+     * 执行supportsCommonHttpMethods处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void supportsCommonHttpMethods() throws Exception {
         for (String method : List.of("PUT", "PATCH", "DELETE")) {
@@ -297,6 +370,11 @@ public class ShellHttpClientIntegrationTest {
     }
 
 
+    /**
+     * 执行head响应HasNo内容ButExposes方法头信息处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void headResponseHasNoBodyButExposesMethodHeader() throws Exception {
         ShellHttpRequest request = new ShellHttpRequest();
@@ -314,6 +392,11 @@ public class ShellHttpClientIntegrationTest {
     }
 
 
+    /**
+     * 执行uploadsMixedForm数据文本文件处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void uploadsMixedFormDataWithTextAndFile() throws Exception {
         Path file = Files.createTempFile("easyshell-http-mixed-", ".txt");
@@ -345,6 +428,11 @@ public class ShellHttpClientIntegrationTest {
         }
     }
 
+    /**
+     * 执行handlesCommon响应Scenarios处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void handlesCommonResponseScenarios() throws Exception {
         ShellHttpRequest status = new ShellHttpRequest();
@@ -387,6 +475,11 @@ public class ShellHttpClientIntegrationTest {
     }
 
 
+    /**
+     * 执行doesNotDuplicate查询ParametersAlreadyInURL处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void doesNotDuplicateQueryParametersAlreadyInUrl() throws Exception {
         ShellHttpRequest request = new ShellHttpRequest();
@@ -403,6 +496,9 @@ public class ShellHttpClientIntegrationTest {
         assertTrue(query.contains("q=hello"));
     }
 
+    /**
+     * 执行syncs查询ParametersURL文本处理
+     */
     @Test
     public void syncsQueryParametersWithUrlText() {
         List<ShellHttpKeyValue> rows = ShellHttpUtil.parseQuery(
@@ -420,6 +516,11 @@ public class ShellHttpClientIntegrationTest {
 
 
 
+    /**
+     * 将sendsNo缓存头信息According转换为Setting
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void sendsNoCacheHeaderAccordingToSetting() throws Exception {
         ShellHttpRequest request = new ShellHttpRequest();
@@ -446,6 +547,11 @@ public class ShellHttpClientIntegrationTest {
     }
 
 
+    /**
+     * 执行请求SettingsOverrideGlobalNo缓存Redirects处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void requestSettingsOverrideGlobalNoCacheAndRedirects() throws Exception {
         boolean oldNoCache = this.workspace.getSettings().isSendNoCacheHeader();
@@ -487,6 +593,11 @@ public class ShellHttpClientIntegrationTest {
     }
 
 
+    /**
+     * 执行请求超时时间OverridesGlobalSetting处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void requestTimeoutOverridesGlobalSetting() throws Exception {
         int oldTimeout = this.workspace.getSettings().getTimeoutSeconds();
@@ -512,6 +623,11 @@ public class ShellHttpClientIntegrationTest {
     }
 
 
+    /**
+     * 执行handlesCssJavaScriptMarkdownResponses处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void handlesCssJavaScriptAndMarkdownResponses() throws Exception {
         ShellHttpRequest css = new ShellHttpRequest();
@@ -537,6 +653,9 @@ public class ShellHttpClientIntegrationTest {
     }
 
 
+    /**
+     * 执行formatsCookieExpirationVariants处理
+     */
     @Test
     public void formatsCookieExpirationVariants() {
         ShellHttpResponse expires = new ShellHttpResponse();
@@ -557,6 +676,11 @@ public class ShellHttpClientIntegrationTest {
     }
 
 
+    /**
+     * 执行rejects响应内容AboveConfigured限制处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void rejectsResponseBodyAboveConfiguredLimit() throws Exception {
         int old = this.workspace.getSettings().getMaxResponseSizeMb();
@@ -575,6 +699,11 @@ public class ShellHttpClientIntegrationTest {
     }
 
 
+    /**
+     * 执行decompressesBrotli响应处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void decompressesBrotliResponse() throws Exception {
         ShellHttpRequest request = new ShellHttpRequest();
@@ -584,6 +713,11 @@ public class ShellHttpClientIntegrationTest {
     }
 
 
+    /**
+     * 执行authenticatesDigestChallenge处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void authenticatesWithDigestChallenge() throws Exception {
         ShellHttpRequest request = new ShellHttpRequest();
@@ -597,6 +731,11 @@ public class ShellHttpClientIntegrationTest {
     }
 
 
+    /**
+     * 执行authenticatesOAuth2客户端Credentials处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void authenticatesWithOAuth2ClientCredentials() throws Exception {
         ShellHttpRequest request = new ShellHttpRequest();
@@ -612,6 +751,11 @@ public class ShellHttpClientIntegrationTest {
     }
 
 
+    /**
+     * 执行limitsHttp客户端缓存大小处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void limitsHttpClientCacheSize() throws Exception {
         for (int i = 1; i <= 16; i++) {
@@ -626,6 +770,9 @@ public class ShellHttpClientIntegrationTest {
         assertTrue(clients.size() <= 8);
     }
 
+    /**
+     * 执行stripsZero宽度CharactersFromDisplay文本处理
+     */
     @Test
     public void stripsZeroWidthCharactersFromDisplayText() {
         String raw = "下载地址&gt;&gt;\u200D 兰奏云下载地址2&gt;&gt;";
@@ -634,6 +781,11 @@ public class ShellHttpClientIntegrationTest {
         assertTrue(text.contains("下载地址&gt;&gt; 兰奏云下载地址2&gt;&gt;"));
     }
 
+    /**
+     * 执行rejectsRelative请求URLWithoutBase地址处理
+     *
+     * @throws Exception 异常
+     */
     @Test(expected = IllegalArgumentException.class)
     public void rejectsRelativeRequestUrlWithoutBaseAddress() throws Exception {
         ShellHttpRequest request = new ShellHttpRequest();

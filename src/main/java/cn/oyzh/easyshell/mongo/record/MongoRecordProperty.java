@@ -27,6 +27,14 @@ public class MongoRecordProperty extends DBRecordProperty {
      */
     private MongoRecord record;
 
+    /**
+     * 构造MongoRecordProperty实例
+     *
+     * @param record 记录
+     * @param column 列
+     * @param value 值
+     * @param readonly 参数
+     */
     public MongoRecordProperty(MongoRecord record, MongoColumn column, Object value, boolean readonly) {
         this.column = column;
         this.record = record;
@@ -164,6 +172,11 @@ public class MongoRecordProperty extends DBRecordProperty {
         return (MongoColumn) super.getColumn();
     }
 
+    /**
+     * 设置列
+     *
+     * @param column 列
+     */
     public void setColumn(MongoColumn column) {
         this.column = column;
     }

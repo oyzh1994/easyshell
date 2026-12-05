@@ -14,14 +14,22 @@ import java.util.Objects;
  * 此类仅保留 H2 特有的表类型与表级约束，字段、检查和外键由编辑参数独立承载。</p>
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class H2Table extends DBObject implements DBTable, ObjectCopier<H2Table>, ObjectComparator<H2Table> {
 
+    /**
+     * 构造H2Table实例
+     */
     public H2Table() {
         this.setType("table");
     }
 
+    /**
+     * 构造H2Table实例
+     *
+     * @param name 名称
+     */
     public H2Table(String name) {
         this.setName(name);
         this.setType("table");

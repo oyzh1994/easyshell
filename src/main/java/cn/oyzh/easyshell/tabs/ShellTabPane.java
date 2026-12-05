@@ -188,6 +188,11 @@ public class ShellTabPane extends RichTabPane implements FXEventListener {
         this.applyTabIndexes();
     }
 
+    /**
+     * 注册Tab索引
+     *
+     * @param tab 参数
+     */
     private void registerTabIndex(Tab tab) {
         if (tab == null || this.tabBaseTitles.containsKey(tab)) {
             return;
@@ -195,11 +200,19 @@ public class ShellTabPane extends RichTabPane implements FXEventListener {
         this.tabBaseTitles.put(tab, tab.getText());
     }
 
+    /**
+     * 注销Tab索引
+     *
+     * @param tab 参数
+     */
     private void unregisterTabIndex(Tab tab) {
         this.tabBaseTitles.remove(tab);
         this.tabRenderedTitles.remove(tab);
     }
 
+    /**
+     * 应用TabIndexes
+     */
     private void applyTabIndexes() {
         boolean enabled = ShellSettingStore.SETTING.isShowTabIndex();
         int index = 1;
@@ -231,6 +244,8 @@ public class ShellTabPane extends RichTabPane implements FXEventListener {
 
     /**
      * 应用设置变更
+     *
+     * @param event 事件
      */
     @EventSubscribe
     private void settingChanged(ShellSettingChangedEvent event) {

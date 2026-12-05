@@ -18,7 +18,7 @@ import java.util.List;
 /**
  * H2 外键设计组件。
  *
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class H2ForeignKeyControl extends H2ForeignKey {
 
@@ -34,6 +34,11 @@ public class H2ForeignKeyControl extends H2ForeignKey {
 
     private ShellDBFieldTextFiled referencedColumnControl;
 
+    /**
+     * 设置列列表
+     *
+     * @param columnList 列列表
+     */
     public void setColumnList(List<? extends H2Column> columnList) {
         this.columnList = columnList;
         if (this.columnControl != null) {
@@ -41,6 +46,11 @@ public class H2ForeignKeyControl extends H2ForeignKey {
         }
     }
 
+    /**
+     * 设置数据库客户端
+     *
+     * @param dbClient 数据库客户端
+     */
     public void setDbClient(ShellH2Client dbClient) {
         this.dbClient = dbClient;
         if (this.referencedTableControl != null) {
@@ -58,6 +68,11 @@ public class H2ForeignKeyControl extends H2ForeignKey {
         return ShellDBForeignKeyControlHelper.nameControl(this, true);
     }
 
+    /**
+     * 获取列控件
+     *
+     * @return 获取到的列控件
+     */
     public ShellDBFieldTextFiled getColumnControl() {
         if (this.columnList == null) {
             this.columnList = new ArrayList<>();
@@ -75,6 +90,11 @@ public class H2ForeignKeyControl extends H2ForeignKey {
         return field;
     }
 
+    /**
+     * 获取Referenced表控件
+     *
+     * @return 获取到的Referenced表控件
+     */
     public ShellDBTableComboBox getReferencedTableControl() {
         ShellDBTableComboBox comboBox = new ShellDBTableComboBox();
         this.referencedTableControl = comboBox;
@@ -90,6 +110,11 @@ public class H2ForeignKeyControl extends H2ForeignKey {
         return comboBox;
     }
 
+    /**
+     * 获取Referenced列控件
+     *
+     * @return 获取到的Referenced列控件
+     */
     public ShellDBFieldTextFiled getReferencedColumnControl() {
         this.referencedColumnList = this.loadReferencedColumns();
         ShellDBFieldTextFiled field = new ShellDBFieldTextFiled(
@@ -105,6 +130,11 @@ public class H2ForeignKeyControl extends H2ForeignKey {
         return field;
     }
 
+    /**
+     * 加载ReferencedColumns
+     *
+     * @return 结果集合
+     */
     private List<? extends H2Column> loadReferencedColumns() {
         if (this.dbClient == null || StringUtil.isBlank(this.getReferencedTable())) {
             return new ArrayList<>();
@@ -113,6 +143,9 @@ public class H2ForeignKeyControl extends H2ForeignKey {
                 null, this.dbClient.schema(), this.getReferencedTable()));
     }
 
+    /**
+     * 刷新ReferencedColumns
+     */
     private void refreshReferencedColumns() {
         this.referencedColumnList = this.loadReferencedColumns();
         if (this.referencedColumnControl != null) {

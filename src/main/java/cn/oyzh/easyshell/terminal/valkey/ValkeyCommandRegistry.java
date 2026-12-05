@@ -16,13 +16,18 @@ import java.util.TreeMap;
  * 从 Valkey COMMAND/INFO/DOCS 动态发现命令，避免维护命令类和参数硬编码。
  *
  * @author oyzh
- * @since 2026-10-20
+ * @since 2026-11-07
  */
 public final class ValkeyCommandRegistry {
 
     /** 以规范化命令名称索引的命令元数据。 */
     private final Map<String, ValkeyCommandDescriptor> commands;
 
+    /**
+     * 构造ValkeyCommandRegistry实例
+     *
+     * @param commands 参数
+     */
     private ValkeyCommandRegistry(Map<String, ValkeyCommandDescriptor> commands) {
         this.commands = Map.copyOf(commands);
     }
@@ -54,6 +59,12 @@ public final class ValkeyCommandRegistry {
     /**
      * 分批加载命令信息。valkey-java 5.x 对部分命令的 COMMAND INFO 返回值解析存在差异，
      * 失败时拆分批次并逐条降级，保证终端命令补全和帮助始终可用。
+     *
+     * @param client 客户端
+     * @param names 参数
+     * @param from 参数
+     * @param to 参数
+     * @param info 信息
      */
     private static void loadInfo(ShellValkeyClient client, List<String> names, int from, int to,
                                  Map<String, CommandInfo> info) {
@@ -98,6 +109,10 @@ public final class ValkeyCommandRegistry {
 
     /**
      * 使用命令名称和可用的命令信息、文档创建注册表。
+     *
+     * @param names 参数
+     * @param info 信息
+     * @param docs 参数
      */
     private static ValkeyCommandRegistry from(List<String> names, Map<String, CommandInfo> info,
                                               Map<String, CommandDocument> docs) {
@@ -193,6 +208,8 @@ public final class ValkeyCommandRegistry {
 
     /**
      * 获取用于补全匹配的命令名称。
+     *
+     * @param command 命令
      */
     private static String matchName(ValkeyCommandDescriptor command) {
         return command.path().isEmpty() ? command.name() : command.path().getLast();
@@ -212,6 +229,16 @@ public final class ValkeyCommandRegistry {
         return descriptor(name, path, info, docs, null);
     }
 
+    /**
+     * 获取descriptor
+     *
+     * @param name 名称
+     * @param path 路径
+     * @param info 信息
+     * @param docs 参数
+     * @param knownSubcommands knownSubcommands
+     * @return 处理结果
+     */
     private static ValkeyCommandDescriptor descriptor(String name, List<String> path, CommandInfo info,
                                                       Map<String, CommandDocument> docs,
                                                       Map<String, ValkeyCommandDescriptor> knownSubcommands) {

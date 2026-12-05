@@ -33,9 +33,17 @@ public final class ShellJSchPublicKeyAuthRegression {
 
     private static final String KEY_STORE_ID_PREFIX = "jsch-pubkey-test-";
 
+    /**
+     * 构造ShellJSchPublicKeyAuthRegression实例
+     */
     private ShellJSchPublicKeyAuthRegression() {
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         try {
             run();
@@ -47,6 +55,11 @@ public final class ShellJSchPublicKeyAuthRegression {
         }
     }
 
+    /**
+     * 执行运行逻辑
+     *
+     * @throws Exception 异常
+     */
     private static void run() throws Exception {
         int hostIndex = Integer.getInteger("test.pubkey.host.index", 1);
         long authTimeout = Long.getLong("test.pubkey.auth.timeout.millis", 15000L);
@@ -157,6 +170,12 @@ public final class ShellJSchPublicKeyAuthRegression {
         }
     }
 
+    /**
+     * 获取generateKeys
+     *
+     * @return 结果集合
+     * @throws Exception 异常
+     */
     private static List<GeneratedKey> generateKeys() throws Exception {
         List<GeneratedKey> keys = new ArrayList<>();
         keys.add(generate("RSA-2048", JSchKeyUtil.generateRsa(2048, null), null));
@@ -174,6 +193,15 @@ public final class ShellJSchPublicKeyAuthRegression {
         return keys;
     }
 
+    /**
+     * 获取generate
+     *
+     * @param algorithm 参数
+     * @param key 键
+     * @param passphrase 参数
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static GeneratedKey generate(String algorithm, String[] key, String passphrase) throws Exception {
         require(key != null && key.length == 2, algorithm + " key generation returned no key pair");
         String type = JSchKeyUtil.getKeyType(key[0], null);
@@ -182,6 +210,12 @@ public final class ShellJSchPublicKeyAuthRegression {
         return new GeneratedKey(algorithm, type, size, passphrase, key[0], key[1], true);
     }
 
+    /**
+     * 执行authorize服务端键Algorithms处理
+     *
+     * @param client 客户端
+     * @param keys 参数
+     */
     private static void authorizeServerKeyAlgorithms(ShellSSHClient client, List<GeneratedKey> keys) {
         Set<String> accepted = acceptedServerKeyAlgorithms(client);
         if (accepted == null) {
@@ -203,6 +237,12 @@ public final class ShellJSchPublicKeyAuthRegression {
         }
     }
 
+    /**
+     * 获取accepted服务端键Algorithms
+     *
+     * @param client 客户端
+     * @return 结果字符串
+     */
     private static Set<String> acceptedServerKeyAlgorithms(ShellSSHClient client) {
         String output = client.exec("sshd -T 2>&1 | grep -i '^pubkeyacceptedalgorithms'", 10000);
         if (output == null || (!output.contains("ssh-ed25519") && !output.contains("rsa-sha2-256"))) {
@@ -221,6 +261,17 @@ public final class ShellJSchPublicKeyAuthRegression {
         return algorithms;
     }
 
+    /**
+     * 验证ManagerAuth
+     *
+     * @param host 主机
+     * @param key 键
+     * @param keyIds 键Ids
+     * @param timeout 超时时间
+     * @param marker 参数
+     * @param localDir local目录
+     * @throws Exception 异常
+     */
     private static void verifyManagerAuth(ShellJSchTestHosts.Host host, GeneratedKey key, List<String> keyIds,
                                           long timeout, String marker, Path localDir) throws Exception {
         String keyId = KEY_STORE_ID_PREFIX + UUID.randomUUID();
@@ -258,6 +309,16 @@ public final class ShellJSchPublicKeyAuthRegression {
         }
     }
 
+    /**
+     * 验证CertificateAuth
+     *
+     * @param host 主机
+     * @param key 键
+     * @param timeout 超时时间
+     * @param marker 参数
+     * @param localDir local目录
+     * @throws Exception 异常
+     */
     private static void verifyCertificateAuth(ShellJSchTestHosts.Host host, GeneratedKey key, long timeout,
                                               String marker, Path localDir) throws Exception {
         require(key != null, "certificate authentication key is unavailable");
@@ -288,6 +349,15 @@ public final class ShellJSchPublicKeyAuthRegression {
         }
     }
 
+    /**
+     * 验证Unauthorized键Failure
+     *
+     * @param host 主机
+     * @param timeout 超时时间
+     * @param maxFailureMillis 最大值FailureMillis
+     * @param keyIds 键Ids
+     * @throws Exception 异常
+     */
     private static void verifyUnauthorizedKeyFailure(ShellJSchTestHosts.Host host, long timeout,
                                                      long maxFailureMillis, List<String> keyIds)
             throws Exception {
@@ -328,6 +398,15 @@ public final class ShellJSchPublicKeyAuthRegression {
         }
     }
 
+    /**
+     * 验证Sftp
+     *
+     * @param client 客户端
+     * @param algorithm 参数
+     * @param marker 参数
+     * @param localDir local目录
+     * @throws Exception 异常
+     */
     private static void verifySftp(ShellSSHClient client, String algorithm, String marker, Path localDir)
             throws Exception {
         String token = UUID.randomUUID().toString().replace("-", "");
@@ -353,6 +432,15 @@ public final class ShellJSchPublicKeyAuthRegression {
         }
     }
 
+    /**
+     * 恢复AuthorizedKeys
+     *
+     * @param client 客户端
+     * @param authorizedKeys authorizedKeys
+     * @param existed 参数
+     * @param backup 参数
+     * @throws Exception 异常
+     */
     private static void restoreAuthorizedKeys(ShellSSHClient client, String authorizedKeys, boolean existed,
                                               Path backup) throws Exception {
         if (existed && Files.isRegularFile(backup)) {
@@ -376,6 +464,12 @@ public final class ShellJSchPublicKeyAuthRegression {
         }
     }
 
+    /**
+     * 初始化Store
+     *
+     * @param storeDir store目录
+     * @throws Exception 异常
+     */
     private static void initializeStore(Path storeDir) throws Exception {
         JdbcConst.dbDialect(JdbcDialect.H2);
         JdbcConst.dbFile(storeDir.resolve("db").toString());
@@ -383,14 +477,32 @@ public final class ShellJSchPublicKeyAuthRegression {
         JdbcManager.giveback(connection);
     }
 
+    /**
+     * 查找
+     *
+     * @param keys 参数
+     * @param algorithm 参数
+     * @return 处理结果
+     */
     private static GeneratedKey find(List<GeneratedKey> keys, String algorithm) {
         return keys.stream().filter(key -> algorithm.equals(key.algorithm())).findFirst().orElse(null);
     }
 
+    /**
+     * 引用
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String quote(String value) {
         return "'" + value.replace("'", "'\"'\"'") + "'";
     }
 
+    /**
+     * 删除树
+     *
+     * @param path 路径
+     */
     private static void deleteTree(Path path) {
         if (path == null || !Files.exists(path)) {
             return;
@@ -406,6 +518,12 @@ public final class ShellJSchPublicKeyAuthRegression {
         }
     }
 
+    /**
+     * 校验
+     *
+     * @param condition 条件
+     * @param message 消息
+     */
     private static void require(boolean condition, String message) {
         if (!condition) {
             throw new IllegalStateException(message);
@@ -415,10 +533,21 @@ public final class ShellJSchPublicKeyAuthRegression {
     private record GeneratedKey(String algorithm, String type, int size, String passphrase,
                                 String publicKey, String privateKey, boolean serverEnabled) {
 
+        /**
+         * 判断是否包含Passphrase
+         *
+         * @return 是否满足条件
+         */
         private boolean hasPassphrase() {
             return this.passphrase != null && !this.passphrase.isEmpty();
         }
 
+        /**
+         * 获取服务端Enabled
+         *
+         * @param enabled 参数
+         * @return 处理结果
+         */
         private GeneratedKey withServerEnabled(boolean enabled) {
             return new GeneratedKey(this.algorithm, this.type, this.size, this.passphrase,
                     this.publicKey, this.privateKey, enabled);

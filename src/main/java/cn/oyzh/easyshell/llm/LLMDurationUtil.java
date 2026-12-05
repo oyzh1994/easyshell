@@ -8,6 +8,9 @@ package cn.oyzh.easyshell.llm;
  */
 public final class LLMDurationUtil {
 
+    /**
+     * 构造LLMDurationUtil实例
+     */
     private LLMDurationUtil() {
     }
 

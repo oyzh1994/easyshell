@@ -13,7 +13,7 @@ import java.util.Map;
  * HTTP 环境变量存储。
  *
  * @author oyzh
- * @since 2026-11-07
+ * @since 2026-11-08
  */
 public class ShellHttpEnvironmentStore extends JdbcStandardStore<ShellHttpEnvironment> {
 

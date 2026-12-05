@@ -17,6 +17,11 @@ public class ShellPrintSqlEvent extends Event<String> implements EventFormatter 
      */
     private ShellConnect connect;
 
+    /**
+     * 设置Connect
+     *
+     * @param connect 参数
+     */
     public void setConnect(ShellConnect connect) {
         this.connect = connect;
     }

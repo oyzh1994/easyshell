@@ -18,6 +18,9 @@ public class MongoNotEmptyCondition extends MongoCondition {
 
     public final static MongoNotEmptyCondition INSTANCE = new MongoNotEmptyCondition();
 
+    /**
+     * 构造MongoNotEmptyCondition实例
+     */
     public MongoNotEmptyCondition() {
         super(I18nHelper.notIsEmpty(), "!=''", false);
     }

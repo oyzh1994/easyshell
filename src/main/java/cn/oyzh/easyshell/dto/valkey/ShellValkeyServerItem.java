@@ -19,17 +19,25 @@ public class ShellValkeyServerItem {
      */
     private String role;
 
-    /** 获取服务版本 */
+    /**
+     * 获取服务版本
+     */
     public String getServerVersion() {
         return serverVersion;
     }
 
-    /** 设置服务版本 */
+    /**
+     * 设置服务版本
+     *
+     * @param serverVersion 服务端版本
+     */
     public void setServerVersion(String serverVersion) {
         this.serverVersion = serverVersion;
     }
 
-    /** 获取服务角色 */
+    /**
+     * 获取服务角色
+     */
     public String getRole() {
         return role;
     }
@@ -106,7 +114,9 @@ public class ShellValkeyServerItem {
         this.setTotalCommandsProcessed(String.valueOf(totalCommandsProcessed));
     }
 
-    /** 获取正常运行时间属性 */
+    /**
+     * 获取正常运行时间属性
+     */
     public SimpleStringProperty uptimeProperty() {
         if (this.uptimeProperty == null) {
             this.uptimeProperty = new SimpleStringProperty();
@@ -114,7 +124,9 @@ public class ShellValkeyServerItem {
         return uptimeProperty;
     }
 
-    /** 获取命中率属性 */
+    /**
+     * 获取命中率属性
+     */
     public SimpleStringProperty hitRateProperty() {
         if (this.hitRateProperty == null) {
             this.hitRateProperty = new SimpleStringProperty();
@@ -122,7 +134,9 @@ public class ShellValkeyServerItem {
         return hitRateProperty;
     }
 
-    /** 获取已使用内存属性 */
+    /**
+     * 获取已使用内存属性
+     */
     public SimpleStringProperty usedMemoryProperty() {
         if (this.usedMemoryProperty == null) {
             this.usedMemoryProperty = new SimpleStringProperty();
@@ -130,7 +144,9 @@ public class ShellValkeyServerItem {
         return usedMemoryProperty;
     }
 
-    /** 获取键数量属性 */
+    /**
+     * 获取键数量属性
+     */
     public SimpleStringProperty keyCountProperty() {
         if (this.keyCountProperty == null) {
             this.keyCountProperty = new SimpleStringProperty();
@@ -138,7 +154,9 @@ public class ShellValkeyServerItem {
         return keyCountProperty;
     }
 
-    /** 获取已处理命令属性 */
+    /**
+     * 获取已处理命令属性
+     */
     public SimpleStringProperty totalCommandsProcessedProperty() {
         if (this.totalCommandsProcessedProperty == null) {
             this.totalCommandsProcessedProperty = new SimpleStringProperty();
@@ -146,7 +164,9 @@ public class ShellValkeyServerItem {
         return totalCommandsProcessedProperty;
     }
 
-    /** 获取已连接客户端属性 */
+    /**
+     * 获取已连接客户端属性
+     */
     public SimpleStringProperty connectedClientsProperty() {
         if (this.connectedClientsProperty == null) {
             this.connectedClientsProperty = new SimpleStringProperty();
@@ -154,67 +174,107 @@ public class ShellValkeyServerItem {
         return connectedClientsProperty;
     }
 
-    /** 设置正常运行时间 */
+    /**
+     * 设置正常运行时间
+     *
+     * @param uptime 参数
+     */
     public void setUptime(String uptime) {
         this.uptimeProperty().setValue(uptime);
     }
 
-    /** 获取正常运行时间 */
+    /**
+     * 获取正常运行时间
+     */
     public String getUptime() {
         return this.uptimeProperty == null ? "N/A" : this.uptimeProperty().get();
     }
 
-    /** 设置已使用内存 */
+    /**
+     * 设置已使用内存
+     *
+     * @param usedMemory usedMemory
+     */
     public void setUsedMemory(String usedMemory) {
         this.usedMemoryProperty().setValue(usedMemory);
     }
 
-    /** 获取已使用内存 */
+    /**
+     * 获取已使用内存
+     */
     public String getUsedMemory() {
         return this.usedMemoryProperty == null ? "N/A" : this.usedMemoryProperty().get();
     }
 
-    /** 设置命中率 */
+    /**
+     * 设置命中率
+     *
+     * @param value 值
+     */
     public void setHitRate(String value) {
         this.hitRateProperty().setValue(value);
     }
 
-    /** 获取命中率 */
+    /**
+     * 获取命中率
+     */
     public String getHitRate() {
         return this.hitRateProperty == null ? "N/A" : this.hitRateProperty().get();
     }
 
-    /** 设置键数量 */
+    /**
+     * 设置键数量
+     *
+     * @param keyCount 键数量
+     */
     public void setKeyCount(String keyCount) {
         this.keyCountProperty().setValue(keyCount);
     }
 
-    /** 获取键数量 */
+    /**
+     * 获取键数量
+     */
     public String getKeyCount() {
         return this.keyCountProperty == null ? "N/A" : this.keyCountProperty().get();
     }
 
-    /** 设置已连接客户端数 */
+    /**
+     * 设置已连接客户端数
+     *
+     * @param connectedClients connectedClients
+     */
     public void setConnectedClients(String connectedClients) {
         this.connectedClientsProperty().setValue(connectedClients);
     }
 
-    /** 获取已连接客户端数 */
+    /**
+     * 获取已连接客户端数
+     */
     public String getConnectedClients() {
         return this.connectedClientsProperty == null ? "N/A" : this.connectedClientsProperty().get();
     }
 
-    /** 设置已处理命令数 */
+    /**
+     * 设置已处理命令数
+     *
+     * @param totalCommandsProcessed 总数CommandsProcessed
+     */
     public void setTotalCommandsProcessed(String totalCommandsProcessed) {
         this.totalCommandsProcessedProperty().setValue(totalCommandsProcessed);
     }
 
-    /** 获取已处理命令数 */
+    /**
+     * 获取已处理命令数
+     */
     public String getTotalCommandsProcessed() {
         return this.totalCommandsProcessedProperty == null ? "N/A" : this.totalCommandsProcessedProperty().get();
     }
 
-    /** 设置服务角色 */
+    /**
+     * 设置服务角色
+     *
+     * @param role 参数
+     */
     public void setRole(String role) {
         if (StringUtil.equalsIgnoreCase("master", role)) {
             this.role = I18nHelper.master();

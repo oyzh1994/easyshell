@@ -13,7 +13,7 @@ import java.util.Map;
  * MongoDB 视图。
  *
  * @author oyzh
- * @since 2026-11-25
+ * @since 2026-11-26
  */
 public class MongoView implements ObjectComparator<MongoView>, ObjectCopier<MongoView> {
 
@@ -76,6 +76,12 @@ public class MongoView implements ObjectComparator<MongoView>, ObjectCopier<Mong
         return pipeline;
     }
 
+    /**
+     * 转换为文档
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private static Document toDocument(Object value) {
         if (value instanceof Document document) {
             return document;
@@ -93,34 +99,74 @@ public class MongoView implements ObjectComparator<MongoView>, ObjectCopier<Mong
         return null;
     }
 
+    /**
+     * 获取名称
+     *
+     * @return 获取到的名称
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * 设置名称
+     *
+     * @param name 名称
+     */
     public void setName(String name) {
         this.name = name;
     }
 
+    /**
+     * 获取数据库名称
+     *
+     * @return 获取到的数据库名称
+     */
     public String getDbName() {
         return dbName;
     }
 
+    /**
+     * 设置数据库名称
+     *
+     * @param dbName 数据库名称
+     */
     public void setDbName(String dbName) {
         this.dbName = dbName;
     }
 
+    /**
+     * 获取视图On
+     *
+     * @return 获取到的视图On
+     */
     public String getViewOn() {
         return viewOn;
     }
 
+    /**
+     * 设置视图On
+     *
+     * @param viewOn 视图On
+     */
     public void setViewOn(String viewOn) {
         this.viewOn = viewOn;
     }
 
+    /**
+     * 获取Pipeline
+     *
+     * @return 获取到的Pipeline
+     */
     public List<Document> getPipeline() {
         return pipeline;
     }
 
+    /**
+     * 设置Pipeline
+     *
+     * @param pipeline 参数
+     */
     public void setPipeline(List<Document> pipeline) {
         this.pipeline = pipeline;
     }

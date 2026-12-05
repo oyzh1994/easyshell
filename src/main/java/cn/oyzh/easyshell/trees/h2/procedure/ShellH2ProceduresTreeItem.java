@@ -9,6 +9,11 @@ import cn.oyzh.fx.gui.tree.view.RichTreeView;
  */
 public class ShellH2ProceduresTreeItem extends ShellH2RoutinesTreeItem {
 
+    /**
+     * 构造ShellH2ProceduresTreeItem实例
+     *
+     * @param treeView 树视图
+     */
     public ShellH2ProceduresTreeItem(RichTreeView treeView) {
         super(treeView, H2RoutineKind.PROCEDURE);
     }

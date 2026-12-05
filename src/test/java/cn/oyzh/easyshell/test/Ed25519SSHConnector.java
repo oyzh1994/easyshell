@@ -27,6 +27,12 @@ public class Ed25519SSHConnector {
         Security.addProvider(new BouncyCastleProvider());
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         // 1. 生成Ed25519密钥对
         KeyPair keyPair = generateEd25519KeyPair();
@@ -41,11 +47,25 @@ public class Ed25519SSHConnector {
 
     }
 
+    /**
+     * 获取generateEd25519键Pair
+     *
+     * @return 处理结果
+     * @throws NoSuchAlgorithmException 异常
+     */
     private static KeyPair generateEd25519KeyPair() throws NoSuchAlgorithmException {
         KeyPairGenerator kpg = KeyPairGenerator.getInstance("Ed25519");
         return kpg.generateKeyPair();
     }
 
+    /**
+     * 获取generateEncryptedPrivate键
+     *
+     * @param privateKey private键
+     * @param password 密码
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private static String generateEncryptedPrivateKey(PrivateKey privateKey, String password) throws Exception {
 //        StringWriter sw = new StringWriter();
 //        try (JcaPEMWriter pw = new JcaPEMWriter(sw)) {
@@ -66,6 +86,12 @@ public class Ed25519SSHConnector {
 
     }
 
+    /**
+     * 获取generateOpenSSHPublic键
+     *
+     * @param publicKey public键
+     * @return 结果字符串
+     */
     private static String generateOpenSSHPublicKey(PublicKey publicKey) {
         byte[] encoded = publicKey.getEncoded();
         // Ed25519公钥的OpenSSH格式编码

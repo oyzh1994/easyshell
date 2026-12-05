@@ -18,6 +18,9 @@ import javafx.scene.control.Tab;
  */
 public final class ShellRecordViewFactory {
 
+    /**
+     * 构造ShellRecordViewFactory实例
+     */
     private ShellRecordViewFactory() {
     }
 

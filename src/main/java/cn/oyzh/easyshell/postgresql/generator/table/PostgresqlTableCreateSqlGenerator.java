@@ -27,7 +27,7 @@ import java.util.List;
  * PostgreSQL建表SQL生成器
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2026-11-06
  */
 public class PostgresqlTableCreateSqlGenerator extends DBSqlGenerator {
 

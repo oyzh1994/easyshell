@@ -16,6 +16,9 @@ import static org.junit.Assert.assertTrue;
 
 public class LLMTokenAwareChatMemoryTest {
 
+    /**
+     * 执行trims旧HistoryButPreservesLatest用户ToolExchange处理
+     */
     @Test
     public void trimsOldHistoryButPreservesLatestUserAndToolExchange() {
         ToolExecutionRequest request = ToolExecutionRequest.builder()
@@ -54,6 +57,9 @@ public class LLMTokenAwareChatMemoryTest {
         assertTrue(memory.lastTrim().latestUserPreserved());
     }
 
+    /**
+     * 执行enforces消息数量DropsOrphanToolResults处理
+     */
     @Test
     public void enforcesMessageCountAndDropsOrphanToolResults() {
         LLMTokenAwareChatMemory memory = LLMTokenAwareChatMemory.builder()
@@ -76,6 +82,9 @@ public class LLMTokenAwareChatMemoryTest {
         assertTrue(messages.size() <= 2);
     }
 
+    /**
+     * 执行reserves上下文SpaceForPromptsTools输出处理
+     */
     @Test
     public void reservesContextSpaceForPromptsToolsAndOutput() {
         assertEquals(50_791,

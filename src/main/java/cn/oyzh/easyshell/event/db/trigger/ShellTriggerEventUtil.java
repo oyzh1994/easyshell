@@ -11,6 +11,11 @@ import cn.oyzh.event.EventUtil;
  * @since 2026-11-28
  */
 public class ShellTriggerEventUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellTriggerEventUtil() {
+    }
 
     /**
      * 触发器设计事件

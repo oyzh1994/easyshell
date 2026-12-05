@@ -18,6 +18,12 @@ public enum LLMMcpConnectionState {
 
     FAILED;
 
+    /**
+     * 获取Display文本
+     *
+     * @param toolCount tool数量
+     * @return 获取到的Display文本
+     */
     public String getDisplayText(int toolCount) {
         return switch (this) {
             case UNKNOWN -> I18nResourceBundle.i18nString("shell.llm.mcp.connection.unknown");

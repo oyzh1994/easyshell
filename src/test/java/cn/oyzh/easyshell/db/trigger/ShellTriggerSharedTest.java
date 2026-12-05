@@ -40,6 +40,11 @@ import static org.junit.Assert.assertTrue;
  */
 public class ShellTriggerSharedTest {
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Exception 异常
+     */
     @BeforeClass
     public static void setUp() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -60,6 +65,12 @@ public class ShellTriggerSharedTest {
 
         private String tableName;
 
+        /**
+         * 构造TestTrigger实例
+         *
+         * @param name 名称
+         * @param tableName 表名称
+         */
         TestTrigger(String name, String tableName) {
             this.name = name;
             this.tableName = tableName;
@@ -139,6 +150,11 @@ public class ShellTriggerSharedTest {
         }
     }
 
+    /**
+     * 执行trigger节点Shows表Qualified名称处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void triggerNodeShowsTableQualifiedName() throws Throwable {
         runOnFx(() -> {
@@ -156,6 +172,11 @@ public class ShellTriggerSharedTest {
         });
     }
 
+    /**
+     * 执行类型节点KeepsLazy数量处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void typeNodeKeepsLazyCount() throws Throwable {
         runOnFx(() -> {
@@ -167,6 +188,11 @@ public class ShellTriggerSharedTest {
         });
     }
 
+    /**
+     * 执行designTabLoadsDefinitionEditor处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void designTabLoadsWithDefinitionEditor() throws Throwable {
         AtomicReference<Throwable> error = new AtomicReference<>();
@@ -194,6 +220,9 @@ public class ShellTriggerSharedTest {
         }
     }
 
+    /**
+     * 解析Trigger名称AcrossDialects
+     */
     @Test
     public void parseTriggerNameAcrossDialects() {
         assertEquals("TRG_A", ShellTriggerHelper.parseTriggerName(
@@ -216,6 +245,9 @@ public class ShellTriggerSharedTest {
         assertNull(ShellTriggerHelper.parseTriggerName(null));
     }
 
+    /**
+     * 执行detectTriggerStatements处理
+     */
     @Test
     public void detectTriggerStatements() {
         assertTrue(ShellTriggerHelper.isCreateTriggerSql("CREATE TRIGGER TRG_A AFTER INSERT ON T_A BEGIN END"));
@@ -230,6 +262,9 @@ public class ShellTriggerSharedTest {
         assertTrue(!ShellTriggerHelper.isDropTriggerSql(null));
     }
 
+    /**
+     * 替换TriggerStatements
+     */
     @Test
     public void replaceTriggerStatements() {
         // OR REPLACE / ALTER 为原地修改，保存时不应先删除原触发器
@@ -240,6 +275,9 @@ public class ShellTriggerSharedTest {
         assertTrue(!ShellTriggerHelper.isReplaceTriggerSql(null));
     }
 
+    /**
+     * 执行renamedForceTriggerDrops原始值Before创建处理
+     */
     @Test
     public void renamedForceTriggerDropsOriginalBeforeCreate() {
         assertTrue(ShellTriggerHelper.requiresDropBeforeCreate(List.of(
@@ -253,6 +291,9 @@ public class ShellTriggerSharedTest {
                 "ALTER TRIGGER TRG_NEW ON T_A AFTER INSERT AS BEGIN END")));
     }
 
+    /**
+     * 执行stripTerminator处理
+     */
     @Test
     public void stripTerminator() {
         assertEquals("CREATE TRIGGER TRG_A BEGIN END",
@@ -263,6 +304,9 @@ public class ShellTriggerSharedTest {
         assertNull(ShellTriggerHelper.stripTerminator(null));
     }
 
+    /**
+     * 执行allTriggerModelsImplementShellTrigger处理
+     */
     @Test
     public void allTriggerModelsImplementShellTrigger() {
         List<DBTrigger> triggers = List.of(
@@ -283,6 +327,11 @@ public class ShellTriggerSharedTest {
         }
     }
 
+    /**
+     * 执行allClientsExposeSharedTriggerContracts处理
+     *
+     * @throws NoSuchMethodException 异常
+     */
     @Test
     public void allClientsExposeSharedTriggerContracts() throws NoSuchMethodException {
         // DBClient 提供公共触发器契约，各数据库保留参数重载用于内部精确查询
@@ -327,6 +376,9 @@ public class ShellTriggerSharedTest {
         }
     }
 
+    /**
+     * 执行allSchemaNodesSupportTrigger目标处理
+     */
     @Test
     public void allSchemaNodesSupportTriggerTarget() {
         List<Class<?>> nodes = List.of(
@@ -343,6 +395,11 @@ public class ShellTriggerSharedTest {
         }
     }
 
+    /**
+     * 执行allTabPanesHandleTriggerEvents处理
+     *
+     * @throws NoSuchMethodException 异常
+     */
     @Test
     public void allTabPanesHandleTriggerEvents() throws NoSuchMethodException {
         List<Class<?>> panes = List.of(
@@ -364,6 +421,9 @@ public class ShellTriggerSharedTest {
         }
     }
 
+    /**
+     * 查询Trigger参数Bean
+     */
     @Test
     public void selectTriggerParamBean() {
         DBTriggerSelectParam param = new DBTriggerSelectParam("SCOPE", "SCOPE", "TRG_NAME");
@@ -380,7 +440,6 @@ public class ShellTriggerSharedTest {
     /**
      * 在JavaFX线程执行任务并等待完成
      *
-     * @param task 任务
      */
     @Test
     public void triggerMenuOrderMatchesFunctionAndView() throws Throwable {
@@ -397,6 +456,11 @@ public class ShellTriggerSharedTest {
         });
     }
 
+    /**
+     * 执行allTriggerTargetsSupport重命名Clone处理
+     *
+     * @throws NoSuchMethodException 异常
+     */
     @Test
     public void allTriggerTargetsSupportRenameAndClone() throws NoSuchMethodException {
         List<Class<?>> nodes = List.of(
@@ -422,6 +486,11 @@ public class ShellTriggerSharedTest {
         }
     }
 
+    /**
+     * 执行allTabPanesHandleTriggerRenamed处理
+     *
+     * @throws NoSuchMethodException 异常
+     */
     @Test
     public void allTabPanesHandleTriggerRenamed() throws NoSuchMethodException {
         List<Class<?>> panes = List.of(
@@ -439,6 +508,9 @@ public class ShellTriggerSharedTest {
         }
     }
 
+    /**
+     * 执行trigger重命名DefinitionKeepsQualifiers处理
+     */
     @Test
     public void triggerRenameDefinitionKeepsQualifiers() {
         assertEquals("CREATE TRIGGER TRG_NEW BEFORE INSERT ON T_USER BEGIN END",
@@ -449,6 +521,9 @@ public class ShellTriggerSharedTest {
                         "CREATE OR REPLACE TRIGGER \"S\".\"TRG_OLD\" BEGIN NULL; END;", "TRG_NEW"));
     }
 
+    /**
+     * 执行triggerRenamed事件Keeps旧名称处理
+     */
     @Test
     public void triggerRenamedEventKeepsOldName() {
         ShellTriggerRenamedEvent event = new ShellTriggerRenamedEvent();
@@ -461,6 +536,12 @@ public class ShellTriggerSharedTest {
         assertEquals("TRG_NEW", event.newTriggerName());
     }
 
+    /**
+     * 运行OnFx
+     *
+     * @param task 任务
+     * @throws Throwable 异常
+     */
     private static void runOnFx(Runnable task) throws Throwable {
         CountDownLatch latch = new CountDownLatch(1);
         AtomicReference<Throwable> errorRef = new AtomicReference<>();

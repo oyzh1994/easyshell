@@ -23,10 +23,15 @@ import java.util.List;
  * MongoDB 视图类型节点。
  *
  * @author oyzh
- * @since 2026-11-25
+ * @since 2025-11-06
  */
 public class ShellMongoViewsTreeItem extends ShellMongoTreeItem<ShellMongoViewsTreeItemValue> {
 
+    /**
+     * 构造ShellMongoViewsTreeItem实例
+     *
+     * @param treeView 树视图
+     */
     public ShellMongoViewsTreeItem(RichTreeView treeView) {
         super(treeView);
         super.setFilterable(true);
@@ -126,18 +131,38 @@ public class ShellMongoViewsTreeItem extends ShellMongoTreeItem<ShellMongoViewsT
         this.loadChild();
     }
 
+    /**
+     * 获取数据库名称
+     *
+     * @return 结果字符串
+     */
     public String dbName() {
         return this.parent().dbName();
     }
 
+    /**
+     * 获取客户端
+     *
+     * @return 处理结果
+     */
     public ShellMongoClient client() {
         return this.parent().client();
     }
 
+    /**
+     * 获取信息
+     *
+     * @return 处理结果
+     */
     public ShellConnect info() {
         return this.parent().info();
     }
 
+    /**
+     * 连接名称
+     *
+     * @return 结果字符串
+     */
     public String connectName() {
         return this.parent().connectName();
     }

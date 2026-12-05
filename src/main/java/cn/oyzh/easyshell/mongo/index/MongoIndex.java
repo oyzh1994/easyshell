@@ -11,7 +11,7 @@ import java.util.Map;
  * MongoDB 索引。
  *
  * @author oyzh
- * @since 2026-11-25
+ * @since 2026-11-26
  */
 public class MongoIndex extends DBObject implements ObjectCopier<MongoIndex> {
 
@@ -103,6 +103,13 @@ public class MongoIndex extends DBObject implements ObjectCopier<MongoIndex> {
         return null;
     }
 
+    /**
+     * 获取Boolean
+     *
+     * @param document 文档
+     * @param key 键
+     * @return 是否满足条件
+     */
     private static boolean getBoolean(Document document, String key) {
         Object value = document.get(key);
         if (value instanceof Boolean bool) {
@@ -165,6 +172,12 @@ public class MongoIndex extends DBObject implements ObjectCopier<MongoIndex> {
         return keys == null || keys.isEmpty();
     }
 
+    /**
+     * 解析键值
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private static Object parseKeyValue(String value) {
         try {
             return Integer.parseInt(value);
@@ -177,6 +190,12 @@ public class MongoIndex extends DBObject implements ObjectCopier<MongoIndex> {
         return value;
     }
 
+    /**
+     * 去除引号
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String unquote(String value) {
         if (value.length() >= 2) {
             char first = value.charAt(0);
@@ -207,6 +226,12 @@ public class MongoIndex extends DBObject implements ObjectCopier<MongoIndex> {
         return builder.toString();
     }
 
+    /**
+     * 格式化键值
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String formatKeyValue(Object value) {
         if (value instanceof String string) {
             return '"' + string + '"';
@@ -241,77 +266,162 @@ public class MongoIndex extends DBObject implements ObjectCopier<MongoIndex> {
         return StringUtil.isBlank(this.getName()) || isEmptyKeys(this.getKeys());
     }
 
+    /**
+     * 获取原始值名称
+     *
+     * @return 结果字符串
+     */
     public String originalName() {
         return (String) super.getOriginalData("name");
     }
 
+    /**
+     * 获取名称
+     *
+     * @return 获取到的名称
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * 设置名称
+     *
+     * @param name 名称
+     */
     public void setName(String name) {
         this.name = name;
         super.putOriginalData("name", name);
     }
 
+    /**
+     * 获取Keys
+     *
+     * @return 获取到的Keys
+     */
     public Document getKeys() {
         return keys;
     }
 
+    /**
+     * 设置Keys
+     *
+     * @param keys 参数
+     */
     public void setKeys(Document keys) {
         this.keys = keys;
         super.putOriginalData("keys", keys);
     }
 
+    /**
+     * 判断是否为Unique
+     *
+     * @return 是否满足条件
+     */
     public boolean isUnique() {
         return unique;
     }
 
+    /**
+     * 设置Unique
+     *
+     * @param unique 参数
+     */
     public void setUnique(boolean unique) {
         this.unique = unique;
         super.putOriginalData("unique", unique);
     }
 
+    /**
+     * 判断是否为Sparse
+     *
+     * @return 是否满足条件
+     */
     public boolean isSparse() {
         return sparse;
     }
 
+    /**
+     * 设置Sparse
+     *
+     * @param sparse 参数
+     */
     public void setSparse(boolean sparse) {
         this.sparse = sparse;
         super.putOriginalData("sparse", sparse);
     }
 
+    /**
+     * 判断是否为Background
+     *
+     * @return 是否满足条件
+     */
     public boolean isBackground() {
         return background;
     }
 
+    /**
+     * 设置Background
+     *
+     * @param background 参数
+     */
     public void setBackground(boolean background) {
         this.background = background;
         super.putOriginalData("background", background);
     }
 
+    /**
+     * 判断是否为Hidden
+     *
+     * @return 是否满足条件
+     */
     public boolean isHidden() {
         return hidden;
     }
 
+    /**
+     * 设置Hidden
+     *
+     * @param hidden 参数
+     */
     public void setHidden(boolean hidden) {
         this.hidden = hidden;
         super.putOriginalData("hidden", hidden);
     }
 
+    /**
+     * 获取ExpireAfterSeconds
+     *
+     * @return 获取到的ExpireAfterSeconds
+     */
     public Long getExpireAfterSeconds() {
         return expireAfterSeconds;
     }
 
+    /**
+     * 设置ExpireAfterSeconds
+     *
+     * @param expireAfterSeconds expireAfterSeconds
+     */
     public void setExpireAfterSeconds(Long expireAfterSeconds) {
         this.expireAfterSeconds = expireAfterSeconds;
         super.putOriginalData("expireAfterSeconds", expireAfterSeconds);
     }
 
+    /**
+     * 获取PartialFilterExpression
+     *
+     * @return 获取到的PartialFilterExpression
+     */
     public Document getPartialFilterExpression() {
         return partialFilterExpression;
     }
 
+    /**
+     * 设置PartialFilterExpression
+     *
+     * @param partialFilterExpression partialFilterExpression
+     */
     public void setPartialFilterExpression(Document partialFilterExpression) {
         this.partialFilterExpression = partialFilterExpression;
         super.putOriginalData("partialFilterExpression", partialFilterExpression);

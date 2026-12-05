@@ -20,7 +20,7 @@ import java.util.List;
  * H2视图类型节点
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellH2ViewsTreeItem extends ShellDBViewGroupTreeItem<ShellDBObjectGroupTreeItemValue, H2View, ShellH2Client, ShellH2SchemaTreeItem> {
 

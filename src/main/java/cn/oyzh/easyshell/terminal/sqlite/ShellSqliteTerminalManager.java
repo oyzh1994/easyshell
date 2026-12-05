@@ -13,10 +13,13 @@ import cn.oyzh.fx.terminal.util.TerminalManager;
  * SQLite 终端管理器。
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public final class ShellSqliteTerminalManager {
 
+    /**
+     * 构造ShellSqliteTerminalManager实例
+     */
     private ShellSqliteTerminalManager() {
     }
 

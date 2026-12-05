@@ -36,32 +36,64 @@ public class ShellShortcut implements Serializable {
     @Column
     private String keyMapsJson;
 
+    /**
+     * 获取标识
+     *
+     * @return 获取到的标识
+     */
     public String getId() {
         return this.id;
     }
 
+    /**
+     * 设置标识
+     *
+     * @param id 标识
+     */
     public void setId(String id) {
         this.id = id;
     }
 
+    /**
+     * 判断是否为Enabled
+     *
+     * @return 是否满足条件
+     */
     public boolean isEnabled() {
         return this.enabled == null || this.enabled;
     }
 
+    /**
+     * 设置Enabled
+     *
+     * @param enabled 参数
+     */
     public void setEnabled(Boolean enabled) {
         this.enabled = enabled;
     }
 
+    /**
+     * 获取键MapsJSON
+     *
+     * @return 获取到的键MapsJSON
+     */
     public String getKeyMapsJson() {
         return this.keyMapsJson;
     }
 
+    /**
+     * 设置键MapsJSON
+     *
+     * @param keyMapsJson 键MapsJSON
+     */
     public void setKeyMapsJson(String keyMapsJson) {
         this.keyMapsJson = keyMapsJson;
     }
 
     /**
      * Replaces this object's persisted fields with a synchronized copy.
+     *
+     * @param shortcut 参数
      */
     public void copy(ShellShortcut shortcut) {
         if (shortcut != null) {

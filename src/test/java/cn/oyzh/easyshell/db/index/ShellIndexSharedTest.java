@@ -41,6 +41,11 @@ import static org.junit.Assert.assertTrue;
  */
 public class ShellIndexSharedTest {
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Exception 异常
+     */
     @BeforeClass
     public static void setUp() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -63,6 +68,12 @@ public class ShellIndexSharedTest {
 
         private boolean unique;
 
+        /**
+         * 构造TestIndex实例
+         *
+         * @param name 名称
+         * @param tableName 表名称
+         */
         TestIndex(String name, String tableName) {
             this.name = name;
             this.tableName = tableName;
@@ -152,6 +163,11 @@ public class ShellIndexSharedTest {
         }
     }
 
+    /**
+     * 执行索引节点Shows表Qualified名称处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void indexNodeShowsTableQualifiedName() throws Throwable {
         runOnFx(() -> {
@@ -169,6 +185,11 @@ public class ShellIndexSharedTest {
         });
     }
 
+    /**
+     * 执行类型节点KeepsLazy数量处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void typeNodeKeepsLazyCount() throws Throwable {
         runOnFx(() -> {
@@ -180,6 +201,11 @@ public class ShellIndexSharedTest {
         });
     }
 
+    /**
+     * 执行designTabLoadsDefinitionEditor处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void designTabLoadsWithDefinitionEditor() throws Throwable {
         AtomicReference<Throwable> error = new AtomicReference<>();
@@ -207,6 +233,9 @@ public class ShellIndexSharedTest {
         }
     }
 
+    /**
+     * 解析索引名称AcrossDialects
+     */
     @Test
     public void parseIndexNameAcrossDialects() {
         assertEquals("IDX_A", ShellIndexHelper.parseIndexName("CREATE INDEX IDX_A ON T_A (C1)"));
@@ -222,6 +251,9 @@ public class ShellIndexSharedTest {
         assertNull(ShellIndexHelper.parseIndexName(null));
     }
 
+    /**
+     * 执行detect索引Statements处理
+     */
     @Test
     public void detectIndexStatements() {
         assertTrue(ShellIndexHelper.isCreateIndexSql("CREATE INDEX IDX_A ON T_A (C1)"));
@@ -237,6 +269,9 @@ public class ShellIndexSharedTest {
         assertTrue(!ShellIndexHelper.isDropIndexSql(null));
     }
 
+    /**
+     * 执行renamedHash索引Drops原始值Before创建处理
+     */
     @Test
     public void renamedHashIndexDropsOriginalBeforeCreate() {
         assertTrue(ShellIndexHelper.requiresDropBeforeCreate(List.of(
@@ -250,6 +285,9 @@ public class ShellIndexSharedTest {
                 "DROP INDEX IDX_OLD")));
     }
 
+    /**
+     * 执行stripTerminator处理
+     */
     @Test
     public void stripTerminator() {
         assertEquals("CREATE INDEX IDX_A ON T_A (C1)", ShellIndexHelper.stripTerminator("CREATE INDEX IDX_A ON T_A (C1);"));
@@ -276,6 +314,11 @@ public class ShellIndexSharedTest {
         });
     }
 
+    /**
+     * 执行all索引TargetsSupport重命名Clone处理
+     *
+     * @throws NoSuchMethodException 异常
+     */
     @Test
     public void allIndexTargetsSupportRenameAndClone() throws NoSuchMethodException {
         List<Class<?>> nodes = List.of(
@@ -301,6 +344,11 @@ public class ShellIndexSharedTest {
         }
     }
 
+    /**
+     * 执行allTabPanesHandle索引Renamed处理
+     *
+     * @throws NoSuchMethodException 异常
+     */
     @Test
     public void allTabPanesHandleIndexRenamed() throws NoSuchMethodException {
         List<Class<?>> panes = List.of(
@@ -318,6 +366,9 @@ public class ShellIndexSharedTest {
         }
     }
 
+    /**
+     * 执行索引重命名DefinitionKeepsQualifiers处理
+     */
     @Test
     public void indexRenameDefinitionKeepsQualifiers() {
         assertEquals("CREATE INDEX IDX_NEW ON T_USER (C1)",
@@ -331,6 +382,9 @@ public class ShellIndexSharedTest {
                 ShellIndexHelper.renameDefinition("DROP INDEX IDX_OLD", "IDX_NEW"));
     }
 
+    /**
+     * 执行索引Renamed事件Keeps旧名称处理
+     */
     @Test
     public void indexRenamedEventKeepsOldName() {
         ShellIndexRenamedEvent event = new ShellIndexRenamedEvent();
@@ -343,6 +397,12 @@ public class ShellIndexSharedTest {
         assertEquals("IDX_NEW", event.newIndexName());
     }
 
+    /**
+     * 运行OnFx
+     *
+     * @param task 任务
+     * @throws Throwable 异常
+     */
     private static void runOnFx(Runnable task) throws Throwable {
         CountDownLatch latch = new CountDownLatch(1);
         AtomicReference<Throwable> errorRef = new AtomicReference<>();
@@ -361,6 +421,9 @@ public class ShellIndexSharedTest {
         }
     }
 
+    /**
+     * 执行oracleSchemaSupports索引目标处理
+     */
     @Test
     public void oracleSchemaSupportsIndexTarget() {
         // Oracle 模式节点复用公共索引实现，不再保留独立的索引树节点与设计页面
@@ -368,6 +431,11 @@ public class ShellIndexSharedTest {
         assertTrue(!java.lang.reflect.Modifier.isAbstract(ShellOracleSchemaTreeItem.class.getModifiers()));
     }
 
+    /**
+     * 执行allClientsExposeShared索引Contracts处理
+     *
+     * @throws NoSuchMethodException 异常
+     */
     @Test
     public void allClientsExposeSharedIndexContracts() throws NoSuchMethodException {
         // DBClient 提供公共索引契约，各数据库保留参数重载用于内部精确查询
@@ -398,6 +466,9 @@ public class ShellIndexSharedTest {
         }
     }
 
+    /**
+     * 查询索引参数Bean
+     */
     @Test
     public void selectIndexParamBean() {
         DBIndexSelectParam param = new DBIndexSelectParam("SCOPE", "SCOPE", "IDX_NAME");
@@ -411,6 +482,9 @@ public class ShellIndexSharedTest {
         assertEquals("IDX", bean.getIndexName());
     }
 
+    /**
+     * 执行all索引ModelsImplementShell索引处理
+     */
     @Test
     public void allIndexModelsImplementShellIndex() {
         List<DBIndex> indexes = List.of(

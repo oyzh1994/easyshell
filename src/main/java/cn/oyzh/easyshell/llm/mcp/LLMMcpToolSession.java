@@ -63,6 +63,16 @@ public final class LLMMcpToolSession implements AutoCloseable {
 
     private boolean closed;
 
+    /**
+     * 构造LLMMcpToolSession实例
+     *
+     * @param servers 参数
+     * @param errors 错误
+     * @param toolProvider toolProvider
+     * @param toolNames toolNames
+     * @param toolSources toolSources
+     * @param systemMessage system消息
+     */
     private LLMMcpToolSession(List<ServerState> servers,
                               List<String> errors,
                               McpToolProvider toolProvider,
@@ -79,10 +89,21 @@ public final class LLMMcpToolSession implements AutoCloseable {
         this.leases = servers.stream().map(ServerState::lease).toList();
     }
 
+    /**
+     * 连接Enabled
+     *
+     * @return 处理结果
+     */
     public static LLMMcpToolSession connectEnabled() {
         return connectEnabled(null);
     }
 
+    /**
+     * 连接Enabled
+     *
+     * @param progress 参数
+     * @return 处理结果
+     */
     public static LLMMcpToolSession connectEnabled(Consumer<Progress> progress) {
         try {
             return connect(LLMMcpServerStore.INSTANCE.selectEnabled(), progress);
@@ -94,6 +115,12 @@ public final class LLMMcpToolSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 连接
+     *
+     * @param configurations 参数
+     * @return 处理结果
+     */
     public static LLMMcpToolSession connect(Collection<LLMMcpServer> configurations) {
         return connect(configurations, null);
     }
@@ -105,6 +132,13 @@ public final class LLMMcpToolSession implements AutoCloseable {
         LLMMcpConnectionManager.getInstance().closeAll();
     }
 
+    /**
+     * 连接
+     *
+     * @param configurations 参数
+     * @param progress 参数
+     * @return 处理结果
+     */
     public static LLMMcpToolSession connect(Collection<LLMMcpServer> configurations,
                                             Consumer<Progress> progress) {
         List<LLMMcpServer> enabled = configurations == null
@@ -271,6 +305,13 @@ public final class LLMMcpToolSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 连接One
+     *
+     * @param connectionManager 连接Manager
+     * @param configuration 配置
+     * @return 处理结果
+     */
     private static ConnectionResult connectOne(LLMMcpConnectionManager connectionManager,
                                                LLMMcpServer configuration) {
         LLMMcpConnectionManager.ConnectionLease lease = null;
@@ -289,6 +330,12 @@ public final class LLMMcpToolSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 通知Progress
+     *
+     * @param progress 参数
+     * @param value 值
+     */
     private static void notifyProgress(Consumer<Progress> progress, Progress value) {
         if (progress == null) {
             return;
@@ -300,6 +347,14 @@ public final class LLMMcpToolSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 构建System消息
+     *
+     * @param servers 参数
+     * @param aliases 参数
+     * @param errors 错误
+     * @return 结果字符串
+     */
     private static String buildSystemMessage(List<ServerState> servers,
                                              Map<String, String> aliases,
                                              List<String> errors) {
@@ -364,26 +419,56 @@ public final class LLMMcpToolSession implements AutoCloseable {
         return message.toString();
     }
 
+    /**
+     * 判断是否包含Clients
+     *
+     * @return 是否满足条件
+     */
     public boolean hasClients() {
         return !this.clients.isEmpty();
     }
 
+    /**
+     * 获取ToolProvider
+     *
+     * @return 获取到的ToolProvider
+     */
     public McpToolProvider getToolProvider() {
         return toolProvider;
     }
 
+    /**
+     * 获取ToolNames
+     *
+     * @return 获取到的ToolNames
+     */
     public Set<String> getToolNames() {
         return toolNames;
     }
 
+    /**
+     * 获取ToolSources
+     *
+     * @return 获取到的ToolSources
+     */
     public Map<String, String> getToolSources() {
         return toolSources;
     }
 
+    /**
+     * 获取错误
+     *
+     * @return 获取到的错误
+     */
     public List<String> getErrors() {
         return errors;
     }
 
+    /**
+     * 获取System消息
+     *
+     * @return 获取到的System消息
+     */
     public String getSystemMessage() {
         return systemMessage;
     }
@@ -399,6 +484,13 @@ public final class LLMMcpToolSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 获取映射Tool名称
+     *
+     * @param prefix 前缀
+     * @param originalName 原始值名称
+     * @return 结果字符串
+     */
     static String mapToolName(String prefix, String originalName) {
         String tool = sanitize(originalName, true);
         if (tool.isEmpty()) {
@@ -460,6 +552,13 @@ public final class LLMMcpToolSession implements AutoCloseable {
         return Map.copyOf(result);
     }
 
+    /**
+     * 追加StableHash
+     *
+     * @param mapped 参数
+     * @param original 原始值
+     * @return 结果字符串
+     */
     private static String appendStableHash(String mapped, String original) {
         String suffix = "_" + shortHash(original);
         int baseLength = Math.max(0, MAX_TOOL_NAME_LENGTH - suffix.length());
@@ -467,6 +566,13 @@ public final class LLMMcpToolSession implements AutoCloseable {
         return prefix + suffix;
     }
 
+    /**
+     * 获取tool前缀
+     *
+     * @param server 服务端
+     * @param key 键
+     * @return 结果字符串
+     */
     static String toolPrefix(LLMMcpServer server, String key) {
         String name = sanitize(serverName(server), false);
         if (name.isEmpty()) {
@@ -478,6 +584,13 @@ public final class LLMMcpToolSession implements AutoCloseable {
         return "mcp_" + name + "_" + shortHash(key);
     }
 
+    /**
+     * 清理
+     *
+     * @param value 值
+     * @param keepDash keepDash
+     * @return 结果字符串
+     */
     private static String sanitize(String value, boolean keepDash) {
         if (value == null) {
             return "";
@@ -508,10 +621,22 @@ public final class LLMMcpToolSession implements AutoCloseable {
         return result.toString();
     }
 
+    /**
+     * 获取shortHash
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String shortHash(String value) {
         return Integer.toUnsignedString(String.valueOf(value).hashCode(), 36);
     }
 
+    /**
+     * 获取服务端名称
+     *
+     * @param server 服务端
+     * @return 结果字符串
+     */
     private static String serverName(LLMMcpServer server) {
         if (server != null) {
             if (StringUtil.isNotBlank(server.getName())) {
@@ -524,6 +649,12 @@ public final class LLMMcpToolSession implements AutoCloseable {
         return "MCP server";
     }
 
+    /**
+     * 获取错误消息
+     *
+     * @param ex 异常
+     * @return 结果字符串
+     */
     private static String errorMessage(Exception ex) {
         Throwable current = ex;
         while (current.getCause() != null && current.getCause() != current) {
@@ -535,6 +666,13 @@ public final class LLMMcpToolSession implements AutoCloseable {
                 : message;
     }
 
+    /**
+     * 获取限制
+     *
+     * @param value 值
+     * @param maxLength 最大值长度
+     * @return 结果字符串
+     */
     private static String limit(String value, int maxLength) {
         if (value.length() <= maxLength) {
             return value;
@@ -542,6 +680,12 @@ public final class LLMMcpToolSession implements AutoCloseable {
         return value.substring(0, maxLength) + "\n...[truncated]";
     }
 
+    /**
+     * 获取indent
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String indent(String value) {
         return value.lines().map(line -> "    " + line).reduce((first, second) -> first + "\n" + second)
                 .orElse("    ");
@@ -554,6 +698,12 @@ public final class LLMMcpToolSession implements AutoCloseable {
                                boolean supportsResources,
                                LLMMcpConnectionManager.ConnectionLease lease) {
 
+        /**
+         * 判断是否accepts
+         *
+         * @param toolName tool名称
+         * @return 是否满足条件
+         */
         private boolean accepts(String toolName) {
             return CollectionUtil.isEmpty(this.allowedTools) || this.allowedTools.contains(toolName);
         }
@@ -593,6 +743,12 @@ public final class LLMMcpToolSession implements AutoCloseable {
             return this.delegate.createGetResourceExecutor(this.resourceClients(mcpClients));
         }
 
+        /**
+         * 获取resourceClients
+         *
+         * @param clients 参数
+         * @return 结果集合
+         */
         private List<McpClient> resourceClients(List<McpClient> clients) {
             return clients.stream()
                     .filter(client -> this.resourceClientKeys.contains(client.key()))

@@ -95,9 +95,6 @@ public abstract class ShellRecordColumn<T> extends FXTableColumn<T, Object> impl
         ShellRecordHeaderUtil.register(this);
     }
 
-    /**
-     * 刷新列头
-     */
     @Override
     public void refreshHeader() {
         Node graphic = this.buildHeader();

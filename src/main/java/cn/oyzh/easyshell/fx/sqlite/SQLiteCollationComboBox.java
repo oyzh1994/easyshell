@@ -12,7 +12,7 @@ import java.util.List;
  * SQLite 排序规则下拉框。
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class SQLiteCollationComboBox extends FXComboBox<String> {
 

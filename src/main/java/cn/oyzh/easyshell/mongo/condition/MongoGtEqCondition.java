@@ -18,6 +18,9 @@ public class MongoGtEqCondition extends MongoCondition {
 
     public final static MongoGtEqCondition INSTANCE = new MongoGtEqCondition();
 
+    /**
+     * 构造MongoGtEqCondition实例
+     */
     public MongoGtEqCondition() {
         super(I18nHelper.gtEq(), ">=");
     }

@@ -16,6 +16,9 @@ import java.util.UUID;
  */
 public final class ShellHttpDigest {
 
+    /**
+     * 构造ShellHttpDigest实例
+     */
     private ShellHttpDigest() {
     }
 
@@ -143,6 +146,13 @@ public final class ShellHttpDigest {
         return params;
     }
 
+    /**
+     * 哈希
+     *
+     * @param algorithm 参数
+     * @param value 值
+     * @return 判断是否成立
+     */
     private static String hash(String algorithm, String value) {
         try {
             java.security.MessageDigest digest = java.security.MessageDigest.getInstance(algorithm);
@@ -157,6 +167,12 @@ public final class ShellHttpDigest {
         }
     }
 
+    /**
+     * 转义
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String escape(String value) {
         return value == null ? "" : value.replace("\\", "\\\\").replace("\"", "\\\"");
     }

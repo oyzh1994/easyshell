@@ -8,7 +8,7 @@ import javafx.util.StringConverter;
  * 数据库字段种类下拉框
  *
  * @author oyzh
- * @since 2026-12-02
+ * @since 2026-11-03
  */
 public class ShellDBColumnKindComboBox extends FXComboBox<String> {
 

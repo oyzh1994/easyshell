@@ -35,6 +35,11 @@ import java.util.regex.Pattern;
  * @since 2026-09-02
  */
 public class ShellOracleHelper {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellOracleHelper() {
+    }
 
     private static final Pattern VIEW_READ_ONLY_PATTERN = Pattern.compile(
             "(?is)\\s+WITH\\s+READ\\s+ONLY\\s*;?\\s*$");
@@ -542,6 +547,8 @@ public class ShellOracleHelper {
 
     /**
      * 将完整触发器DDL、PL/SQL块或裸PL/SQL语句统一为可嵌入触发器的主体。
+     *
+     * @param definition 参数
      */
     public static String normalizeTriggerBody(String definition) {
         if (StringUtil.isBlank(definition)) {
@@ -570,6 +577,15 @@ public class ShellOracleHelper {
         return "BEGIN " + body + " END;";
     }
 
+    /**
+     * 重命名RoutineDefinition
+     *
+     * @param definition 参数
+     * @param routineType routine类型
+     * @param oldName 旧名称
+     * @param newName new名称
+     * @return 结果字符串
+     */
     public static String renameRoutineDefinition(String definition, String routineType, String oldName, String newName) {
         if (StringUtil.isBlank(definition)) {
             throw new IllegalArgumentException("Routine definition is empty");
@@ -595,11 +611,24 @@ public class ShellOracleHelper {
                 + " definition name: " + oldName);
     }
 
+    /**
+     * 删除SQLPlusTerminator
+     *
+     * @param definition 参数
+     * @return 结果字符串
+     */
     public static String removeSqlPlusTerminator(String definition) {
         String result = definition.strip();
         return result.endsWith("/") ? result.substring(0, result.length() - 1).stripTrailing() : result;
     }
 
+    /**
+     * 判断是否identifierEquals
+     *
+     * @param value 值
+     * @param expected 参数
+     * @return 是否满足条件
+     */
     private static boolean identifierEquals(String value, String expected) {
         String normalizedValue = unwrapIdentifier(value);
         String normalizedExpected = unwrapIdentifier(expected);
@@ -608,6 +637,12 @@ public class ShellOracleHelper {
                 : normalizedValue.equalsIgnoreCase(normalizedExpected);
     }
 
+    /**
+     * 解包Identifier
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String unwrapIdentifier(String value) {
         String result = value.strip();
         if (result.length() > 1 && result.startsWith("\"") && result.endsWith("\"")) {
@@ -616,6 +651,15 @@ public class ShellOracleHelper {
         return result;
     }
 
+    /**
+     * 获取表Definition
+     *
+     * @param connection 连接
+     * @param schema 参数
+     * @param tableName 表名称
+     * @return 获取到的表Definition
+     * @throws SQLException 异常
+     */
     public static String getTableDefinition(Connection connection, String schema, String tableName) throws SQLException {
         try {
             String definition = getMetadataDefinition(connection, schema, "TABLE", tableName);
@@ -629,6 +673,11 @@ public class ShellOracleHelper {
 
     /**
      * 去掉嵌套表列自动生成的隐藏列约束，数据字典生成的DDL不能直接引用这些隐藏列。
+     *
+     * @param connection 连接
+     * @param schema 参数
+     * @param tableName 表名称
+     * @param definition 参数
      */
     private static String normalizeTableDefinition(Connection connection, String schema,
                                                    String tableName, String definition)
@@ -680,6 +729,15 @@ public class ShellOracleHelper {
         return result.substring(0, close + 1) + storage + result.substring(close + 1);
     }
 
+    /**
+     * 获取视图Definition
+     *
+     * @param connection 连接
+     * @param schema 参数
+     * @param viewName 视图名称
+     * @return 获取到的视图Definition
+     * @throws SQLException 异常
+     */
     public static String getViewDefinition(Connection connection, String schema, String viewName) throws SQLException {
         try {
             String definition = getMetadataDefinition(connection, schema, "VIEW", viewName);
@@ -707,6 +765,15 @@ public class ShellOracleHelper {
         return result;
     }
 
+    /**
+     * 获取FunctionDefinition
+     *
+     * @param connection 连接
+     * @param schema 参数
+     * @param functionName function名称
+     * @return 获取到的FunctionDefinition
+     * @throws SQLException 异常
+     */
     public static String getFunctionDefinition(Connection connection, String schema, String functionName) throws SQLException {
         try {
             String definition = getMetadataDefinition(connection, schema, "FUNCTION", functionName);
@@ -842,6 +909,15 @@ public class ShellOracleHelper {
         return result;
     }
 
+    /**
+     * 获取ProcedureDefinition
+     *
+     * @param connection 连接
+     * @param schema 参数
+     * @param procedureName procedure名称
+     * @return 获取到的ProcedureDefinition
+     * @throws SQLException 异常
+     */
     public static String getProcedureDefinition(Connection connection, String schema, String procedureName) throws SQLException {
         try {
             String definition = getMetadataDefinition(connection, schema, "PROCEDURE", procedureName);
@@ -851,6 +927,15 @@ public class ShellOracleHelper {
         }
     }
 
+    /**
+     * 获取TriggerDefinition
+     *
+     * @param connection 连接
+     * @param schema 参数
+     * @param triggerName trigger名称
+     * @return 获取到的TriggerDefinition
+     * @throws SQLException 异常
+     */
     public static String getTriggerDefinition(Connection connection, String schema, String triggerName) throws SQLException {
         try {
             String definition = getMetadataDefinition(connection, schema, "TRIGGER", triggerName);
@@ -862,6 +947,15 @@ public class ShellOracleHelper {
         }
     }
 
+    /**
+     * 获取SequenceDefinition
+     *
+     * @param connection 连接
+     * @param schema 参数
+     * @param sequenceName sequence名称
+     * @return 获取到的SequenceDefinition
+     * @throws SQLException 异常
+     */
     public static String getSequenceDefinition(Connection connection, String schema, String sequenceName) throws SQLException {
         try {
             String definition = getMetadataDefinition(connection, schema, "SEQUENCE", sequenceName);
@@ -871,6 +965,15 @@ public class ShellOracleHelper {
         }
     }
 
+    /**
+     * 获取类型Definition
+     *
+     * @param connection 连接
+     * @param schema 参数
+     * @param typeName 类型名称
+     * @return 获取到的类型Definition
+     * @throws SQLException 异常
+     */
     public static String getTypeDefinition(Connection connection, String schema, String typeName) throws SQLException {
         try {
             String definition = getMetadataDefinition(connection, schema, "TYPE", typeName);
@@ -882,6 +985,15 @@ public class ShellOracleHelper {
         }
     }
 
+    /**
+     * 获取类型内容Definition
+     *
+     * @param connection 连接
+     * @param schema 参数
+     * @param typeName 类型名称
+     * @return 获取到的类型内容Definition
+     * @throws SQLException 异常
+     */
     public static String getTypeBodyDefinition(Connection connection, String schema, String typeName) throws SQLException {
         try {
             String definition = getMetadataDefinition(connection, schema, "TYPE BODY", typeName);
@@ -895,6 +1007,10 @@ public class ShellOracleHelper {
 
     /**
      * 当DBMS_METADATA不可用时，基于数据字典生成对象/集合类型DDL。
+     *
+     * @param connection 连接
+     * @param schema 参数
+     * @param typeName 类型名称
      */
     private static String buildTypeDefinition(Connection connection, String schema, String typeName)
             throws SQLException {
@@ -969,6 +1085,17 @@ public class ShellOracleHelper {
         return "";
     }
 
+    /**
+     * 获取类型值
+     *
+     * @param owner 参数
+     * @param type 类型
+     * @param length 长度
+     * @param precision 参数
+     * @param scale 参数
+     * @param charUsed 字符Used
+     * @return 结果字符串
+     */
     private static String typeValue(String owner, String type, Object length, Object precision,
                                     Object scale, String charUsed) {
         String typeName = StringUtil.isBlank(owner)
@@ -992,6 +1119,15 @@ public class ShellOracleHelper {
         return typeName;
     }
 
+    /**
+     * 构建类型内容Definition
+     *
+     * @param connection 连接
+     * @param schema 参数
+     * @param typeName 类型名称
+     * @return 结果字符串
+     * @throws SQLException 异常
+     */
     private static String buildTypeBodyDefinition(Connection connection, String schema, String typeName)
             throws SQLException {
         StringBuilder source = new StringBuilder();
@@ -1012,6 +1148,16 @@ public class ShellOracleHelper {
         return source.toString().strip();
     }
 
+    /**
+     * 获取MetadataDefinition
+     *
+     * @param connection 连接
+     * @param schema 参数
+     * @param objectType 对象类型
+     * @param objectName 对象名称
+     * @return 获取到的MetadataDefinition
+     * @throws SQLException 异常
+     */
     private static String getMetadataDefinition(Connection connection, String schema, String objectType, String objectName) throws SQLException {
         String sql = "SELECT DBMS_METADATA.GET_DDL(?, ?, ?) FROM DUAL";
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -1024,6 +1170,15 @@ public class ShellOracleHelper {
         }
     }
 
+    /**
+     * 构建视图Definition
+     *
+     * @param connection 连接
+     * @param schema 参数
+     * @param viewName 视图名称
+     * @return 结果字符串
+     * @throws SQLException 异常
+     */
     private static String buildViewDefinition(Connection connection, String schema, String viewName) throws SQLException {
         String sql = "SELECT TEXT FROM ALL_VIEWS WHERE OWNER = ? AND VIEW_NAME = ?";
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -1039,6 +1194,16 @@ public class ShellOracleHelper {
         }
     }
 
+    /**
+     * 构建RoutineDefinition
+     *
+     * @param connection 连接
+     * @param schema 参数
+     * @param routineName routine名称
+     * @param routineType routine类型
+     * @return 结果字符串
+     * @throws SQLException 异常
+     */
     private static String buildRoutineDefinition(Connection connection, String schema, String routineName, String routineType) throws SQLException {
         String sql = """
                 SELECT TEXT
@@ -1070,6 +1235,15 @@ public class ShellOracleHelper {
                 : "CREATE OR REPLACE " + definition;
     }
 
+    /**
+     * 构建TriggerDefinition
+     *
+     * @param connection 连接
+     * @param schema 参数
+     * @param triggerName trigger名称
+     * @return 结果字符串
+     * @throws SQLException 异常
+     */
     private static String buildTriggerDefinition(Connection connection, String schema, String triggerName) throws SQLException {
         String sql = """
                 SELECT DESCRIPTION, TRIGGER_BODY, WHEN_CLAUSE
@@ -1261,6 +1435,15 @@ public class ShellOracleHelper {
         return result;
     }
 
+    /**
+     * 构建SequenceDefinition
+     *
+     * @param connection 连接
+     * @param schema 参数
+     * @param sequenceName sequence名称
+     * @return 结果字符串
+     * @throws SQLException 异常
+     */
     private static String buildSequenceDefinition(Connection connection, String schema, String sequenceName) throws SQLException {
         String sql = """
                 SELECT MIN_VALUE, MAX_VALUE, INCREMENT_BY, LAST_NUMBER, CACHE_SIZE, CYCLE_FLAG, ORDER_FLAG
@@ -1294,6 +1477,15 @@ public class ShellOracleHelper {
         }
     }
 
+    /**
+     * 构建表Definition
+     *
+     * @param connection 连接
+     * @param schema 参数
+     * @param tableName 表名称
+     * @return 结果字符串
+     * @throws SQLException 异常
+     */
     private static String buildTableDefinition(Connection connection, String schema, String tableName) throws SQLException {
         String columnSql = """
                 SELECT COLUMN_NAME, DATA_TYPE, DATA_LENGTH, DATA_PRECISION, DATA_SCALE, NULLABLE,
@@ -1342,6 +1534,15 @@ public class ShellOracleHelper {
                 : definition + "\nTABLESPACE " + DBUtil.wrap(tableSpace, DBDialect.ORACLE);
     }
 
+    /**
+     * 读取表Space
+     *
+     * @param connection 连接
+     * @param schema 参数
+     * @param tableName 表名称
+     * @return 结果字符串
+     * @throws SQLException 异常
+     */
     private static String readTableSpace(Connection connection, String schema, String tableName) throws SQLException {
         String sql = "SELECT TABLESPACE_NAME FROM ALL_TABLES WHERE OWNER = ? AND TABLE_NAME = ?";
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -1353,6 +1554,15 @@ public class ShellOracleHelper {
         }
     }
 
+    /**
+     * 读取表Constraints
+     *
+     * @param connection 连接
+     * @param schema 参数
+     * @param tableName 表名称
+     * @return 结果字符串
+     * @throws SQLException 异常
+     */
     private static List<String> readTableConstraints(Connection connection, String schema, String tableName) throws SQLException {
         String sql = """
                 SELECT C.CONSTRAINT_NAME, C.CONSTRAINT_TYPE, CC.COLUMN_NAME
@@ -1394,6 +1604,15 @@ public class ShellOracleHelper {
         return definitions;
     }
 
+    /**
+     * 读取Foreign键Constraints
+     *
+     * @param connection 连接
+     * @param schema 参数
+     * @param tableName 表名称
+     * @return 结果字符串
+     * @throws SQLException 异常
+     */
     private static List<String> readForeignKeyConstraints(Connection connection, String schema, String tableName) throws SQLException {
         String sql = """
                 SELECT C.CONSTRAINT_NAME, CC.COLUMN_NAME, RC.TABLE_NAME, RCC.COLUMN_NAME, C.DELETE_RULE
@@ -1456,12 +1675,27 @@ public class ShellOracleHelper {
         private final StringBuilder columns = new StringBuilder();
         private final StringBuilder referencedColumns = new StringBuilder();
 
+        /**
+         * 构造ForeignKeyDefinition实例
+         *
+         * @param referencedTable referenced表
+         * @param deleteRule 删除规则
+         */
         private ForeignKeyDefinition(String referencedTable, String deleteRule) {
             this.referencedTable = referencedTable;
             this.deleteRule = deleteRule;
         }
     }
 
+    /**
+     * 获取列类型
+     *
+     * @param dataType 数据类型
+     * @param dataLength 数据长度
+     * @param precision 参数
+     * @param scale 参数
+     * @return 结果字符串
+     */
     private static String columnType(String dataType, int dataLength, int precision, int scale) {
         String normalized = dataType.toUpperCase();
         if (normalized.equals("NUMBER") && precision > 0) {
@@ -1473,14 +1707,36 @@ public class ShellOracleHelper {
         return dataType;
     }
 
+    /**
+     * 获取decimal
+     *
+     * @param value 值
+     * @param defaultValue 默认值值
+     * @return 结果字符串
+     */
     private static String decimal(BigDecimal value, BigDecimal defaultValue) {
         return value == null ? defaultValue.toPlainString() : value.toPlainString();
     }
 
+    /**
+     * 获取索引Keyword
+     *
+     * @param value 值
+     * @param keyword 参数
+     * @return 处理结果
+     */
     private static int indexOfKeyword(String value, String keyword) {
         return indexOfKeyword(value, keyword, 0);
     }
 
+    /**
+     * 获取索引Keyword
+     *
+     * @param value 值
+     * @param keyword 参数
+     * @param fromIndex from索引
+     * @return 处理结果
+     */
     private static int indexOfKeyword(String value, String keyword, int fromIndex) {
         Pattern pattern = Pattern.compile("\\b" + keyword + "\\b", Pattern.CASE_INSENSITIVE);
         Matcher matcher = pattern.matcher(value);

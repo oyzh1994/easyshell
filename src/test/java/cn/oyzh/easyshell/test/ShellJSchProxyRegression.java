@@ -233,9 +233,17 @@ public final class ShellJSchProxyRegression {
                 time.sleep(3600)
             """;
 
+    /**
+     * 构造ShellJSchProxyRegression实例
+     */
     private ShellJSchProxyRegression() {
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         try {
             run();
@@ -247,6 +255,11 @@ public final class ShellJSchProxyRegression {
         }
     }
 
+    /**
+     * 执行运行逻辑
+     *
+     * @throws Exception 异常
+     */
     private static void run() throws Exception {
         int hostIndex = Integer.getInteger("test.host.index", 1);
         ShellJSchTestHosts.Host host = ShellJSchTestHosts.load(hostIndex);
@@ -324,6 +337,13 @@ public final class ShellJSchProxyRegression {
         }
     }
 
+    /**
+     * 停止Proxy
+     *
+     * @param admin 参数
+     * @param directory 目录
+     * @param pid 参数
+     */
     private static void stopProxy(ShellSSHClient admin, String directory, String pid) {
         String actualPid = pid;
         if (actualPid == null) {
@@ -336,6 +356,14 @@ public final class ShellJSchProxyRegression {
         }
     }
 
+    /**
+     * 等待Ports
+     *
+     * @param admin 参数
+     * @param directory 目录
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private static String awaitPorts(ShellSSHClient admin, String directory) throws Exception {
         long deadline = System.currentTimeMillis() + 20000;
         while (System.currentTimeMillis() < deadline) {
@@ -350,6 +378,19 @@ public final class ShellJSchProxyRegression {
         throw new IllegalStateException("temporary proxy did not start: " + log);
     }
 
+    /**
+     * 校验Proxy
+     *
+     * @param admin 参数
+     * @param host 主机
+     * @param protocol 参数
+     * @param port 端口
+     * @param auth 参数
+     * @param targetHost 目标主机
+     * @param proxyUser proxy用户
+     * @param proxyPassword proxy密码
+     * @throws Exception 异常
+     */
     private static void requireProxy(ShellSSHClient admin, ShellJSchTestHosts.Host host, String protocol,
                                      int port, boolean auth, String targetHost,
                                      String proxyUser, String proxyPassword) throws Exception {
@@ -381,6 +422,13 @@ public final class ShellJSchProxyRegression {
         }
     }
 
+    /**
+     * 获取directHostname
+     *
+     * @param target 目标
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private static String directHostname(ShellJSchTestHosts.Host target) throws Exception {
         try (ShellSSHClient client = new ShellSSHClient(target.newConnect())) {
             client.setVerifyFailureCallback(current -> null);
@@ -390,6 +438,19 @@ public final class ShellJSchProxyRegression {
         }
     }
 
+    /**
+     * 校验ProxyJump
+     *
+     * @param admin 参数
+     * @param firstJump firstJump
+     * @param target 目标
+     * @param targetHostname 目标Hostname
+     * @param directory 目录
+     * @param proxyPort proxy端口
+     * @param protocol 参数
+     * @param extraJumps extraJumps
+     * @throws Exception 异常
+     */
     private static void requireProxyJump(ShellSSHClient admin, ShellJSchTestHosts.Host firstJump,
                                          ShellJSchTestHosts.Host target, String targetHostname,
                                          String directory, int proxyPort, String protocol,
@@ -440,6 +501,17 @@ public final class ShellJSchProxyRegression {
         System.out.println(name + " proxy SSH/SFTP verified: firstHopOnly=true, hops=" + jumps.size());
     }
 
+    /**
+     * 校验ProxyAuthFailure
+     *
+     * @param admin 参数
+     * @param host 主机
+     * @param protocol 参数
+     * @param port 端口
+     * @param proxyUser proxy用户
+     * @param proxyPassword proxy密码
+     * @throws Exception 异常
+     */
     private static void requireProxyAuthFailure(ShellSSHClient admin, ShellJSchTestHosts.Host host,
                                                 String protocol, int port, String proxyUser,
                                                 String proxyPassword) throws Exception {
@@ -476,6 +548,13 @@ public final class ShellJSchProxyRegression {
         }
     }
 
+    /**
+     * 校验Sftp
+     *
+     * @param client 客户端
+     * @param protocol 参数
+     * @throws Exception 异常
+     */
     private static void requireSftp(ShellSSHClient client, String protocol) throws Exception {
         String remote = "/tmp/easyshell-jsch-proxy-" + UUID.randomUUID() + ".txt";
         String content = "proxy-sftp-" + protocol + "-" + UUID.randomUUID();
@@ -493,6 +572,14 @@ public final class ShellJSchProxyRegression {
         }
     }
 
+    /**
+     * 统计
+     *
+     * @param admin 参数
+     * @param directory 目录
+     * @param marker 参数
+     * @return 处理结果
+     */
     private static int count(ShellSSHClient admin, String directory, String marker) {
         String output = admin.exec("grep -c " + quote("^" + marker) + " " + quote(directory + "/proxy.log") + " || true");
         try {
@@ -502,6 +589,14 @@ public final class ShellJSchProxyRegression {
         }
     }
 
+    /**
+     * 统计行
+     *
+     * @param admin 参数
+     * @param directory 目录
+     * @param line 行
+     * @return 处理结果
+     */
     private static int countLine(ShellSSHClient admin, String directory, String line) {
         String output = admin.exec("grep -Fxc " + quote(line) + " " + quote(directory + "/proxy.log") + " || true");
         try {
@@ -511,20 +606,45 @@ public final class ShellJSchProxyRegression {
         }
     }
 
+    /**
+     * 校验NotBlank
+     *
+     * @param value 值
+     * @param message 消息
+     * @return 结果字符串
+     */
     private static String requireNotBlank(String value, String message) {
         require(value != null && !value.isBlank(), message);
         return value;
     }
 
+    /**
+     * 校验Pid
+     *
+     * @param output 输出
+     * @return 结果字符串
+     */
     private static String requirePid(String output) {
         require(output != null && output.trim().matches("\\d+"), "temporary proxy pid is invalid");
         return output.trim();
     }
 
+    /**
+     * 引用
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String quote(String value) {
         return "'" + value.replace("'", "'\"'\"'") + "'";
     }
 
+    /**
+     * 校验
+     *
+     * @param condition 条件
+     * @param message 消息
+     */
     private static void require(boolean condition, String message) {
         if (!condition) {
             throw new IllegalStateException(message);

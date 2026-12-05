@@ -40,6 +40,9 @@ public class ShellTerminalApp2 extends Application {
 
     private OutputStream out;
 
+    /**
+     * 连接
+     */
     private void connect() {
         String host = hostField.getText();
         String user = userField.getText();
@@ -51,6 +54,15 @@ public class ShellTerminalApp2 extends Application {
         }
     }
 
+    /**
+     * 初始化Widget
+     *
+     * @param user 用户
+     * @param host 主机
+     * @param pass 参数
+     * @throws JSchException 异常
+     * @throws IOException 异常
+     */
     private void initWidget(String user, String host, String pass) throws JSchException, IOException {
         JSch jsch = new JSch();
         widget = new ShellJSchTestTermWidget();
@@ -102,6 +114,9 @@ public class ShellTerminalApp2 extends Application {
         }).start();
     }
 
+    /**
+     * 发送命令
+     */
     private void sendCommand() {
         String cmd = inputField.getText() + "\n";
         inputField.clear();
@@ -113,6 +128,9 @@ public class ShellTerminalApp2 extends Application {
         }
     }
 
+    /**
+     * 发送CtrlC命令
+     */
     private void sendCtrlCCommand() {
         inputField.clear();
         try {
@@ -123,6 +141,9 @@ public class ShellTerminalApp2 extends Application {
         }
     }
 
+    /**
+     * 发送Esc命令
+     */
     private void sendEscCommand() {
         inputField.clear();
         try {
@@ -137,6 +158,9 @@ public class ShellTerminalApp2 extends Application {
     //    outputArea.appendText(text);
     //}
 
+    /**
+     * 断开连接
+     */
     public void disconnect() {
         if (channel != null) {
             new Thread(() -> {
@@ -156,6 +180,11 @@ public class ShellTerminalApp2 extends Application {
         }
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         launch(args);
     }
@@ -212,6 +241,12 @@ public class ShellTerminalApp2 extends Application {
 
     public static class SSHTerminalApp2Test {
 
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         * @throws URISyntaxException 异常
+         */
         public static void main(String[] args) throws URISyntaxException {
             ShellTerminalApp2.main(args);
         }

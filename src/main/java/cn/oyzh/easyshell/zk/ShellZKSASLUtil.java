@@ -17,6 +17,11 @@ import java.util.Map;
  * @since 2025-09-04
  */
 public class ShellZKSASLUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellZKSASLUtil() {
+    }
 
     // /**
     //  * 连接存储

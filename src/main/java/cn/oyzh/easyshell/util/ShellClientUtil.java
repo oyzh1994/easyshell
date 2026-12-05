@@ -39,6 +39,11 @@ import cn.oyzh.easyshell.zk.ShellZKClient;
  * @since 2025-05-12
  */
 public class ShellClientUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellClientUtil() {
+    }
 
     /**
      * 客户端是否可用

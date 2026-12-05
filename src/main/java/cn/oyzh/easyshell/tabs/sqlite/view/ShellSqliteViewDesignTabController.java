@@ -21,7 +21,7 @@ import javafx.fxml.FXML;
 /**
  * SQLite 视图设计器控制器。
  *
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellSqliteViewDesignTabController extends RichTabController {
 
@@ -69,6 +69,12 @@ public class ShellSqliteViewDesignTabController extends RichTabController {
         this.definition.forgetHistory();
     }
 
+    /**
+     * 构建视图
+     *
+     * @param name 名称
+     * @return 处理结果
+     */
     private SQLiteView buildView(String name) {
         SQLiteView view = new SQLiteView();
         view.setName(name);
@@ -76,6 +82,9 @@ public class ShellSqliteViewDesignTabController extends RichTabController {
         return view;
     }
 
+    /**
+     * 初始化Preview
+     */
     private void initPreview() {
         String name = StringUtil.blankToDefault(
                 StringUtil.blankToDefault(this.originalName, this.pendingName),
@@ -83,6 +92,9 @@ public class ShellSqliteViewDesignTabController extends RichTabController {
         this.preview.text(SQLiteViewCreateSqlGenerator.createViewPreview(name, this.definition.getText()));
     }
 
+    /**
+     * 保存
+     */
     @FXML
     private void save() {
         try {
@@ -120,6 +132,9 @@ public class ShellSqliteViewDesignTabController extends RichTabController {
         }
     }
 
+    /**
+     * 刷新
+     */
     @FXML
     private void refresh() {
         if (this.originalName == null) {

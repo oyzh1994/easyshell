@@ -20,6 +20,9 @@ import javafx.util.Callback;
  */
 public class LLMSkillEnabledTableColumn extends FXTableColumn<LLMSkill, LLMSkill> {
 
+    /**
+     * 构造LLMSkillEnabledTableColumn实例
+     */
     public LLMSkillEnabledTableColumn() {
         this.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue()));
         this.setCellFactory(this.cellFactory());
@@ -38,6 +41,9 @@ public class LLMSkillEnabledTableColumn extends FXTableColumn<LLMSkill, LLMSkill
 
         private boolean updating;
 
+        /**
+         * 构造EnabledCell实例
+         */
         private EnabledCell() {
             this.setAlignment(Pos.CENTER);
             this.toggleSwitch.setText(null);

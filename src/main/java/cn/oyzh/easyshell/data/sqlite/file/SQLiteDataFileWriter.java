@@ -31,7 +31,7 @@ import java.util.Map;
  * <p>SQL 使用 SQLite 字面量；CSV、TXT、JSON、XML、HTML、XLS/XLSX 复用
  * base-store 的通用文件写入器。</p>
  *
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class SQLiteDataFileWriter implements AutoCloseable {
 
@@ -51,6 +51,16 @@ public class SQLiteDataFileWriter implements AutoCloseable {
 
     private boolean firstSqlRecord = true;
 
+    /**
+     * 构造SQLiteDataFileWriter实例
+     *
+     * @param filePath 文件路径
+     * @param fileType 文件类型
+     * @param objectName 对象名称
+     * @param config 配置
+     * @param columns 参数
+     * @throws Exception 异常
+     */
     public SQLiteDataFileWriter(String filePath, String fileType, String objectName,
                                 DBDataExportConfig config, List<SQLiteColumn> columns) throws Exception {
         this.fileType = fileType.toLowerCase(Locale.ROOT);
@@ -94,6 +104,11 @@ public class SQLiteDataFileWriter implements AutoCloseable {
         }
     }
 
+    /**
+     * 写入头信息
+     *
+     * @throws Exception 异常
+     */
     public void writeHeader() throws Exception {
         if (this.delegate != null) {
             this.delegate.writeHeader();
@@ -102,6 +117,12 @@ public class SQLiteDataFileWriter implements AutoCloseable {
         }
     }
 
+    /**
+     * 写入记录
+     *
+     * @param record 记录
+     * @throws Exception 异常
+     */
     public void writeRecord(Map<String, Object> record) throws Exception {
         if (this.sqlWriter != null) {
             if (!this.firstSqlRecord) {
@@ -131,16 +152,31 @@ public class SQLiteDataFileWriter implements AutoCloseable {
         }
     }
 
+    /**
+     * 写入Trial
+     *
+     * @throws Exception 异常
+     */
     public void writeTrial() throws Exception {
         if (this.delegate != null) {
             this.delegate.writeTrial();
         }
     }
 
+    /**
+     * 获取表名称
+     *
+     * @return 结果字符串
+     */
     private String tableName() {
         return this.objectName;
     }
 
+    /**
+     * 获取文件Columns
+     *
+     * @return 处理结果
+     */
     private FileColumns fileColumns() {
         FileColumns fileColumns = new FileColumns();
         for (int index = 0; index < this.columns.size(); index++) {
@@ -152,6 +188,13 @@ public class SQLiteDataFileWriter implements AutoCloseable {
         return fileColumns;
     }
 
+    /**
+     * 规范化
+     *
+     * @param column 列
+     * @param value 值
+     * @return 处理结果
+     */
     private Object normalize(SQLiteColumn column, Object value) {
         value = ShellSqliteDataUtil.valueStandardization(column, value);
         if (value == null) {
@@ -176,6 +219,12 @@ public class SQLiteDataFileWriter implements AutoCloseable {
         return value;
     }
 
+    /**
+     * 转义XML
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private Object escapeXml(Object value) {
         if (value == null) {
             return null;

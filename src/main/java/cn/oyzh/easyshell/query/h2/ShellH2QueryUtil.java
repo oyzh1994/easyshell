@@ -15,7 +15,7 @@ import static cn.oyzh.easyshell.util.ShellClientUtil.isAvailable;
  * H2 查询索引。
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public final class ShellH2QueryUtil {
 
@@ -25,17 +25,35 @@ public final class ShellH2QueryUtil {
 
     private static final Set<String> VIEWS = new CopyOnWriteArraySet<>();
 
+    /**
+     * 构造ShellH2QueryUtil实例
+     */
     private ShellH2QueryUtil() {
     }
 
+    /**
+     * 获取Databases
+     *
+     * @return 获取到的Databases
+     */
     public static Set<String> getDatabases() {
         return Set.copyOf(DATABASES);
     }
 
+    /**
+     * 获取Tables
+     *
+     * @return 获取到的Tables
+     */
     public static Set<String> getTables() {
         return Set.copyOf(TABLES);
     }
 
+    /**
+     * 获取Views
+     *
+     * @return 获取到的Views
+     */
     public static Set<String> getViews() {
         return Set.copyOf(VIEWS);
     }
@@ -159,6 +177,13 @@ public final class ShellH2QueryUtil {
         });
     }
 
+    /**
+     * 记录Refresh错误
+     *
+     * @param message 消息
+     * @param client 客户端
+     * @param ex 异常
+     */
     private static void logRefreshError(String message, ShellH2Client client, Exception ex) {
         if (isAvailable(client)) {
             JulLog.warn(message, ex);

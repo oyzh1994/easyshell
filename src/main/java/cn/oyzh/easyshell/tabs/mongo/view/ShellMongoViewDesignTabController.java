@@ -28,7 +28,7 @@ import java.util.ResourceBundle;
  * MongoDB 视图设计标签页业务。
  *
  * @author oyzh
- * @since 2026-11-25
+ * @since 2026-11-26
  */
 public class ShellMongoViewDesignTabController extends RichTabController {
 
@@ -58,6 +58,12 @@ public class ShellMongoViewDesignTabController extends RichTabController {
 
     private String newViewName;
 
+    /**
+     * 初始化
+     *
+     * @param view 视图
+     * @param dbItem 数据库Item
+     */
     public void init(MongoView view, ShellMongoDatabaseTreeItem dbItem) {
         this.view = view;
         this.dbItem = dbItem;
@@ -65,11 +71,17 @@ public class ShellMongoViewDesignTabController extends RichTabController {
         StageManager.showMask(this.getWindow(), this::doInit);
     }
 
+    /**
+     * 执行Init
+     */
     private void doInit() {
         this.initDBListener();
         this.initInfo();
     }
 
+    /**
+     * 初始化数据库监听器
+     */
     private void initDBListener() {
         if (this.listener != null) {
             return;
@@ -85,6 +97,9 @@ public class ShellMongoViewDesignTabController extends RichTabController {
                 this.listener.changed(observable, oldValue, newValue));
     }
 
+    /**
+     * 初始化Changed标志
+     */
     private void initChangedFlag() {
         if (!this.initiating) {
             this.unsaved = true;
@@ -92,6 +107,9 @@ public class ShellMongoViewDesignTabController extends RichTabController {
         }
     }
 
+    /**
+     * 初始化信息
+     */
     private void initInfo() {
         this.initiating = true;
         try {
@@ -133,6 +151,9 @@ public class ShellMongoViewDesignTabController extends RichTabController {
         }
     }
 
+    /**
+     * 初始化Sources
+     */
     private void initSources() {
         List<String> sources = new java.util.ArrayList<>(this.dbItem.client().listCollectionNames(this.dbName()));
         if (StringUtil.isNotBlank(this.view.getName())) {
@@ -142,11 +163,17 @@ public class ShellMongoViewDesignTabController extends RichTabController {
         this.viewOn.setItem(sources);
     }
 
+    /**
+     * 保存
+     */
     @FXML
     private void save() {
         StageManager.showMask(this.getWindow(), this::doSave);
     }
 
+    /**
+     * 执行保存
+     */
     private void doSave() {
         try {
             if (this.newData) {
@@ -196,6 +223,11 @@ public class ShellMongoViewDesignTabController extends RichTabController {
         }
     }
 
+    /**
+     * 获取当前视图
+     *
+     * @return 处理结果
+     */
     private MongoView currentView() {
         MongoView tempView = new MongoView();
         tempView.setDbName(this.dbName());
@@ -210,6 +242,9 @@ public class ShellMongoViewDesignTabController extends RichTabController {
         return tempView;
     }
 
+    /**
+     * 刷新
+     */
     @FXML
     private void refresh() {
         if (this.newData) {
@@ -224,6 +259,9 @@ public class ShellMongoViewDesignTabController extends RichTabController {
         });
     }
 
+    /**
+     * 初始化Preview
+     */
     private void initPreview() {
         try {
             this.preview.text(ShellMongoViewDesignUtil.toScript(this.currentView(), this.newData));
@@ -244,18 +282,38 @@ public class ShellMongoViewDesignTabController extends RichTabController {
         });
     }
 
+    /**
+     * 获取视图名称
+     *
+     * @return 结果字符串
+     */
     public String viewName() {
         return this.newData ? this.newViewName : this.view.getName();
     }
 
+    /**
+     * 获取数据库名称
+     *
+     * @return 结果字符串
+     */
     public String dbName() {
         return this.dbItem.dbName();
     }
 
+    /**
+     * 获取数据库Item
+     *
+     * @return 获取到的数据库Item
+     */
     public ShellMongoDatabaseTreeItem getDbItem() {
         return dbItem;
     }
 
+    /**
+     * 判断是否为Unsaved
+     *
+     * @return 是否满足条件
+     */
     public boolean isUnsaved() {
         return unsaved;
     }

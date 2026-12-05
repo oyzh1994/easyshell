@@ -10,6 +10,9 @@ import static org.junit.Assert.assertTrue;
 
 public class LLMContextBudgetUtilTest {
 
+    /**
+     * 执行allowsRequestsWithinConfigured上下文处理
+     */
     @Test
     public void allowsRequestsWithinConfiguredContext() {
         LLMModelCapability capability = capability(256 * 1024);
@@ -24,6 +27,9 @@ public class LLMContextBudgetUtilTest {
         assertTrue(result.allowed());
     }
 
+    /**
+     * 执行blocksBeforeSendingWhenPrompt输出ReserveExceed限制处理
+     */
     @Test
     public void blocksBeforeSendingWhenPromptAndOutputReserveExceedLimit() {
         LLMModelCapability capability = capability(64 * 1024);
@@ -40,6 +46,12 @@ public class LLMContextBudgetUtilTest {
         assertTrue(result.estimatedTokens() > result.limitTokens());
     }
 
+    /**
+     * 获取capability
+     *
+     * @param tokens 参数
+     * @return 处理结果
+     */
     private static LLMModelCapability capability(int tokens) {
         LLMModelCapability capability = new LLMModelCapability();
         capability.setContextWindowTokens(tokens);

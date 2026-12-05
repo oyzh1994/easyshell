@@ -11,6 +11,9 @@ import static org.junit.Assert.assertTrue;
 
 class ShellVersionCheckerTest {
 
+    /**
+     * 执行acceptsOnlyStableThreePartVersions处理
+     */
     @Test
     void acceptsOnlyStableThreePartVersions() {
         assertTrue(ShellVersionChecker.isStableVersion("v1.2.4"));
@@ -24,6 +27,9 @@ class ShellVersionCheckerTest {
         assertFalse(ShellVersionChecker.isStableVersion(null));
     }
 
+    /**
+     * 执行comparesVersionsNumerically处理
+     */
     @Test
     void comparesVersionsNumerically() {
         assertEquals(0, ShellVersionChecker.compareVersions("v1.2.4", "1.2.4"));
@@ -33,12 +39,18 @@ class ShellVersionCheckerTest {
         assertEquals(0, ShellVersionChecker.compareVersions("bad", "1.2.4"));
     }
 
+    /**
+     * 执行loadsReleaseURLFromProjectProperties处理
+     */
     @Test
     void loadsReleaseUrlFromProjectProperties() {
         assertEquals("https://github.com/oyzh1994/easyshell/releases",
                 cn.oyzh.common.dto.Project.load().getReleaseUrl());
     }
 
+    /**
+     * 执行appliesReminderFrequency处理
+     */
     @Test
     void appliesReminderFrequency() {
         ShellSetting setting = new ShellSetting();
@@ -81,6 +93,9 @@ class ShellVersionCheckerTest {
         assertTrue(ShellVersionChecker.shouldRemind(setting));
     }
 
+    /**
+     * 执行checksOnStartupOnlyWhenReminderEnabled处理
+     */
     @Test
     void checksOnStartupOnlyWhenReminderEnabled() {
         ShellSetting setting = new ShellSetting();
@@ -104,6 +119,9 @@ class ShellVersionCheckerTest {
         }
     }
 
+    /**
+     * 执行derivesGitHubReleasesApiURL处理
+     */
     @Test
     void derivesGitHubReleasesApiUrl() {
         assertEquals("https://api.github.com/repos/oyzh1994/easyshell/releases?per_page=100",

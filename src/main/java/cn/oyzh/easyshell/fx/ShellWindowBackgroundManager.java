@@ -174,6 +174,11 @@ public final class ShellWindowBackgroundManager {
 
     private boolean disposed;
 
+    /**
+     * 构造ShellWindowBackgroundManager实例
+     *
+     * @param root 根
+     */
     public ShellWindowBackgroundManager(FXPane root) {
         this.root = root;
         if (!this.root.getStylesheets().contains(STYLE_SHEET)) {
@@ -279,6 +284,9 @@ public final class ShellWindowBackgroundManager {
         }
     }
 
+    /**
+     * 确保BaseLayer
+     */
     private void ensureBaseLayer() {
         if (this.baseLayer != null) {
             return;
@@ -290,6 +298,9 @@ public final class ShellWindowBackgroundManager {
         this.resizeLayers();
     }
 
+    /**
+     * 确保图片Layer
+     */
     private void ensureImageLayer() {
         if (this.imageLayer != null) {
             return;
@@ -313,6 +324,9 @@ public final class ShellWindowBackgroundManager {
         this.resizeLayers();
     }
 
+    /**
+     * 确保WashLayer
+     */
     private void ensureWashLayer() {
         if (this.washLayer != null) {
             return;
@@ -341,6 +355,9 @@ public final class ShellWindowBackgroundManager {
         }
     }
 
+    /**
+     * 执行resizeLayers处理
+     */
     private void resizeLayers() {
         double width = this.root.getWidth();
         double height = this.root.getHeight();
@@ -366,6 +383,9 @@ public final class ShellWindowBackgroundManager {
 
     /**
      * 在离线图片上执行一次降饱和和模糊，避免运行时对全窗口持续执行 GaussianBlur。
+     *
+     * @param width 宽度
+     * @param height 高度
      */
     private void renderBackgroundImage(double width, double height) {
         if (this.imageLayer == null || this.sourceImage == null || width <= 0 || height <= 0
@@ -413,6 +433,10 @@ public final class ShellWindowBackgroundManager {
 
     /**
      * 按窗口比例裁剪图片，保证铺满窗口且不变形。
+     *
+     * @param image 图片
+     * @param width 宽度
+     * @param height 高度
      */
     private void updateImageViewport(Image image, double width, double height) {
         if (image == null || width <= 0 || height <= 0 || image.getWidth() <= 0 || image.getHeight() <= 0) {
@@ -423,6 +447,13 @@ public final class ShellWindowBackgroundManager {
         this.imageLayer.relocate(0, 0);
     }
 
+    /**
+     * 获取coverViewport
+     *
+     * @param image 图片
+     * @param targetRatio 目标比率
+     * @return 处理结果
+     */
     private Rectangle2D coverViewport(Image image, double targetRatio) {
         double imageRatio = image.getWidth() / image.getHeight();
         if (imageRatio > targetRatio) {
@@ -455,6 +486,13 @@ public final class ShellWindowBackgroundManager {
         this.imageRenderDelay.playFromStart();
     }
 
+    /**
+     * 判断是否为Rendered图片当前
+     *
+     * @param width 宽度
+     * @param height 高度
+     * @return 是否满足条件
+     */
     private boolean isRenderedImageCurrent(double width, double height) {
         if (this.renderedImage == null) {
             return false;
@@ -477,6 +515,8 @@ public final class ShellWindowBackgroundManager {
 
     /**
      * 递归处理节点，同时监听动态创建的父节点
+     *
+     * @param node 节点
      */
     private void refreshNode(Node node) {
         if (this.isTransparentSurface(node)) {
@@ -502,6 +542,12 @@ public final class ShellWindowBackgroundManager {
         }
     }
 
+    /**
+     * 判断是否为TransparentSurface
+     *
+     * @param node 节点
+     * @return 是否满足条件
+     */
     private boolean isTransparentSurface(Node node) {
         for (String styleClass : node.getStyleClass()) {
             if (TRANSPARENT_STYLE_CLASSES.contains(styleClass)) {
@@ -511,6 +557,11 @@ public final class ShellWindowBackgroundManager {
         return false;
     }
 
+    /**
+     * 构造Transparent
+     *
+     * @param node 节点
+     */
     private void makeTransparent(Node node) {
         String originalStyle = this.originalStyles.get(node);
         if (originalStyle == null) {
@@ -525,6 +576,11 @@ public final class ShellWindowBackgroundManager {
         }
     }
 
+    /**
+     * 应用终端Background
+     *
+     * @param terminalCanvas 终端Canvas
+     */
     private void applyTerminalBackground(TtyTerminalCanvas terminalCanvas) {
         if (this.setting == null || !(terminalCanvas.getParent() instanceof FXTerminalPanel terminalPanel)) {
             return;
@@ -542,6 +598,8 @@ public final class ShellWindowBackgroundManager {
      * <p>
      * ANSI 颜色、选中背景和光标颜色保持不变；只把默认背景的 alpha 置 0。
      * 原始主题会被缓存，关闭背景图时恢复。
+     *
+     * @param terminalView 终端视图
      */
     private void applyGhosttyBackground(TerminalView terminalView) {
         TerminalTheme current = terminalView.getTheme();
@@ -583,6 +641,9 @@ public final class ShellWindowBackgroundManager {
         terminalView.setTheme(original.withBackground(transparent));
     }
 
+    /**
+     * 调度SurfaceRefresh
+     */
     private void scheduleSurfaceRefresh() {
         if (!this.active || this.refreshScheduled || this.disposed) {
             return;

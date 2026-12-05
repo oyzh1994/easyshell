@@ -68,22 +68,49 @@ public class ShellHttpLLMTools implements LLMTools {
 
     private BiConsumer<String, String> workspaceChangeListener;
 
+    /**
+     * 设置客户端
+     *
+     * @param client 客户端
+     */
     public void setClient(ShellHttpClient client) {
         this.client = client;
     }
 
+    /**
+     * 设置Workspace
+     *
+     * @param workspace 参数
+     */
     public void setWorkspace(ShellHttpWorkspace workspace) {
         this.workspace = workspace;
     }
 
+    /**
+     * 设置WorkspaceSupplier
+     *
+     * @param workspaceSupplier workspaceSupplier
+     */
     public void setWorkspaceSupplier(Supplier<ShellHttpWorkspace> workspaceSupplier) {
         this.workspaceSupplier = workspaceSupplier;
     }
 
+    /**
+     * 设置WorkspaceChange监听器
+     *
+     * @param workspaceChangeListener workspaceChange监听器
+     */
     public void setWorkspaceChangeListener(BiConsumer<String, String> workspaceChangeListener) {
         this.workspaceChangeListener = workspaceChangeListener;
     }
 
+    /**
+     * 获取列表Collections
+     *
+     * @param filter 参数
+     * @param maxResults 最大值Results
+     * @return 结果字符串
+     */
     @Tool(name = "http_list_collections", value = "List saved HTTP request collections in the bound HTTP workspace")
     public String listCollections(
             @P(name = "filter", value = "Optional case-insensitive collection id or name filter") String filter,
@@ -108,6 +135,14 @@ public class ShellHttpLLMTools implements LLMTools {
         return formatList("collection", values, maxResults);
     }
 
+    /**
+     * 获取列表Requests
+     *
+     * @param collectionId collection标识
+     * @param filter 参数
+     * @param maxResults 最大值Results
+     * @return 结果字符串
+     */
     @Tool(name = "list_requests", value = "List saved HTTP requests in the bound HTTP workspace")
     public String listRequests(
             @P(name = "collectionId", value = "Optional collection id; empty means all collections") String collectionId,
@@ -149,6 +184,12 @@ public class ShellHttpLLMTools implements LLMTools {
         return formatList("request", values, maxResults);
     }
 
+    /**
+     * 获取请求Details
+     *
+     * @param requestId 请求标识
+     * @return 获取到的请求Details
+     */
     @Tool(name = "get_request_details", value = "Get one complete saved HTTP request definition, including parameters, headers, body, authentication, transport settings, and request scripts")
     public String getRequestDetails(
             @P(name = "requestId", value = "Saved HTTP request id") String requestId) {
@@ -166,6 +207,11 @@ public class ShellHttpLLMTools implements LLMTools {
         return pretty(this.requestJson(request));
     }
 
+    /**
+     * 获取列表Environments
+     *
+     * @return 结果字符串
+     */
     @Tool(name = "list_environments", value = "List all HTTP environments with their complete variable values and active state")
     public String listEnvironments() {
         ShellHttpWorkspace workspace = this.workspace();
@@ -182,6 +228,12 @@ public class ShellHttpLLMTools implements LLMTools {
         return pretty(values);
     }
 
+    /**
+     * 创建Collection
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     @Tool(name = "create_collection", value = "Create a new HTTP request collection in the bound workspace")
     public String createCollection(
             @P(name = "name", value = "Collection name") String name) {
@@ -203,6 +255,13 @@ public class ShellHttpLLMTools implements LLMTools {
         return "Created collection: id=" + collection.getId() + " | name=" + collection.getName();
     }
 
+    /**
+     * 更新Collection
+     *
+     * @param collectionId collection标识
+     * @param collectionJson collectionJSON
+     * @return 结果字符串
+     */
     @Tool(name = "update_collection", value = "Update a collection. Supports name in collectionJson; omitted fields stay unchanged")
     public String updateCollection(
             @P(name = "collectionId", value = "Collection id") String collectionId,
@@ -237,6 +296,12 @@ public class ShellHttpLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 删除Collection
+     *
+     * @param collectionId collection标识
+     * @return 结果字符串
+     */
     @Tool(name = "delete_collection", value = "Delete a collection together with all of its requests and request scripts")
     public String deleteCollection(
             @P(name = "collectionId", value = "Collection id") String collectionId) {
@@ -262,6 +327,13 @@ public class ShellHttpLLMTools implements LLMTools {
         return "Deleted collection: id=" + collection.getId() + " | requests=" + collection.requestCount();
     }
 
+    /**
+     * 创建请求
+     *
+     * @param collectionId collection标识
+     * @param requestJson 请求JSON
+     * @return 结果字符串
+     */
     @Tool(name = "create_request", value = "Create a saved HTTP request in a collection. requestJson supports name, method, url, params, headers, formBody, bodyType, bodyContentType, body, authType, authUser, authPassword, authToken, authKeyName, authKeyValue, authKeyPlacement, oauth2TokenUrl, oauth2ClientId, oauth2ClientSecret, oauth2Scope, httpVersion, followRedirects, sendNoCacheHeader, timeoutSeconds, preRequestScript, testScript")
     public String createRequest(
             @P(name = "collectionId", value = "Target collection id") String collectionId,
@@ -305,6 +377,13 @@ public class ShellHttpLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 更新请求
+     *
+     * @param requestId 请求标识
+     * @param requestJson 请求JSON
+     * @return 结果字符串
+     */
     @Tool(name = "update_request", value = "Partially update a saved HTTP request. Only fields present in requestJson are changed; arrays replace the whole list; null clears nullable fields. Supports name, collectionId, method, url, params, headers, formBody, bodyType, bodyContentType, body, authType, authUser, authPassword, authToken, authKeyName, authKeyValue, authKeyPlacement, oauth2TokenUrl, oauth2ClientId, oauth2ClientSecret, oauth2Scope, httpVersion, followRedirects, sendNoCacheHeader, timeoutSeconds, preRequestScript, testScript")
     public String updateRequest(
             @P(name = "requestId", value = "Saved HTTP request id") String requestId,
@@ -357,6 +436,12 @@ public class ShellHttpLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 删除请求
+     *
+     * @param requestId 请求标识
+     * @return 结果字符串
+     */
     @Tool(name = "delete_request", value = "Delete a saved HTTP request and its request scripts")
     public String deleteRequest(
             @P(name = "requestId", value = "Saved HTTP request id") String requestId) {
@@ -380,6 +465,12 @@ public class ShellHttpLLMTools implements LLMTools {
         return "Deleted request: id=" + request.getId() + " | name=" + request.getName();
     }
 
+    /**
+     * 创建Environment
+     *
+     * @param environmentJson environmentJSON
+     * @return 结果字符串
+     */
     @Tool(name = "create_environment", value = "Create an HTTP environment. environmentJson supports name and values; values is a JSON array of {key,value,enabled,description} objects")
     public String createEnvironment(
             @P(name = "environmentJson", value = "JSON object containing name and values") String environmentJson) {
@@ -406,6 +497,13 @@ public class ShellHttpLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 更新Environment
+     *
+     * @param environmentId environment标识
+     * @param environmentJson environmentJSON
+     * @return 结果字符串
+     */
     @Tool(name = "update_environment", value = "Partially update an HTTP environment. Supports name and values; values replaces the complete variable list")
     public String updateEnvironment(
             @P(name = "environmentId", value = "Environment id") String environmentId,
@@ -439,6 +537,12 @@ public class ShellHttpLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 删除Environment
+     *
+     * @param environmentId environment标识
+     * @return 结果字符串
+     */
     @Tool(name = "delete_environment", value = "Delete an HTTP environment. If it is active, the workspace is switched to no environment")
     public String deleteEnvironment(
             @P(name = "environmentId", value = "Environment id") String environmentId) {
@@ -463,6 +567,12 @@ public class ShellHttpLLMTools implements LLMTools {
         return "Deleted environment: id=" + environment.getId() + " | name=" + environment.getName();
     }
 
+    /**
+     * 设置ActiveEnvironment
+     *
+     * @param environmentId environment标识
+     * @return 结果字符串
+     */
     @Tool(name = "set_active_environment", value = "Select the active HTTP environment. Pass an empty environmentId to clear the active environment")
     public String setActiveEnvironment(
             @P(name = "environmentId", value = "Environment id, or empty to clear") String environmentId) {
@@ -485,6 +595,11 @@ public class ShellHttpLLMTools implements LLMTools {
         return "Active environment: " + (environment == null ? "(none)" : environment.getName());
     }
 
+    /**
+     * 获取Settings
+     *
+     * @return 获取到的Settings
+     */
     @Tool(name = "get_settings", value = "Get all HTTP workspace settings, including timeout, HTTP version, redirects, SSL verification, JSON formatting, no-cache header, maximum response size, and active environment")
     public String getSettings() {
         ShellHttpWorkspace workspace = this.workspace();
@@ -494,6 +609,12 @@ public class ShellHttpLLMTools implements LLMTools {
         return pretty(this.settingsJson());
     }
 
+    /**
+     * 更新Settings
+     *
+     * @param settingsJson settingsJSON
+     * @return 结果字符串
+     */
     @Tool(name = "update_settings", value = "Partially update HTTP workspace settings. Supports timeoutSeconds, httpVersion, followRedirects, verifySsl, prettyJson, sendNoCacheHeader, maxResponseSizeMb, activeEnvironmentId")
     public String updateSettings(
             @P(name = "settingsJson", value = "JSON object containing settings to update") String settingsJson) {
@@ -558,6 +679,12 @@ public class ShellHttpLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 执行请求
+     *
+     * @param requestId 请求标识
+     * @return 结果字符串
+     */
     @Tool(name = "execute_request", value = "Execute one saved HTTP request in the bound workspace and return the actual status, headers, and response body")
     public String executeRequest(
             @P(name = "requestId", value = "Saved HTTP request id") String requestId) {
@@ -587,6 +714,16 @@ public class ShellHttpLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 执行Http请求
+     *
+     * @param method 方法
+     * @param url URL
+     * @param headersJson headersJSON
+     * @param body 内容
+     * @param contentType content类型
+     * @return 结果字符串
+     */
     @Tool(name = "execute_http_request", value = "Send a temporary HTTP or HTTPS request without saving it. Any request headers may be supplied, including authentication headers")
     public String executeHttpRequest(
             @P(name = "method", value = "HTTP method: GET, POST, PUT, PATCH, DELETE, HEAD, or OPTIONS") String method,
@@ -649,12 +786,24 @@ public class ShellHttpLLMTools implements LLMTools {
         return base + "\n\n" + languageRule + "\n\n" + executionModeText;
     }
 
+    /**
+     * 通知WorkspaceChanged
+     *
+     * @param type 类型
+     * @param id 标识
+     */
     private void notifyWorkspaceChanged(String type, String id) {
         if (this.workspaceChangeListener != null) {
             this.workspaceChangeListener.accept(type, id);
         }
     }
 
+    /**
+     * 查找Collection
+     *
+     * @param collectionId collection标识
+     * @return 结果集合
+     */
     private ShellHttpCollection findCollection(String collectionId) {
         ShellHttpWorkspace workspace = this.workspace();
         if (workspace == null || StringUtil.isBlank(collectionId)) {
@@ -668,6 +817,12 @@ public class ShellHttpLLMTools implements LLMTools {
         return null;
     }
 
+    /**
+     * 获取请求JSON
+     *
+     * @param request 请求
+     * @return 处理结果
+     */
     private JSONObject requestJson(ShellHttpRequest request) {
         JSONObject json = new JSONObject();
         json.put("id", request.getId());
@@ -709,6 +864,12 @@ public class ShellHttpLLMTools implements LLMTools {
         return json;
     }
 
+    /**
+     * 获取environmentJSON
+     *
+     * @param environment 参数
+     * @return 处理结果
+     */
     private JSONObject environmentJson(ShellHttpEnvironment environment) {
         JSONObject json = new JSONObject();
         json.put("id", environment.getId());
@@ -719,6 +880,11 @@ public class ShellHttpLLMTools implements LLMTools {
         return json;
     }
 
+    /**
+     * 获取settingsJSON
+     *
+     * @return 处理结果
+     */
     private JSONObject settingsJson() {
         ShellHttpWorkspace workspace = this.workspace();
         ShellHttpSetting settings = workspace.getSettings();
@@ -736,6 +902,12 @@ public class ShellHttpLLMTools implements LLMTools {
         return json;
     }
 
+    /**
+     * 应用请求JSON
+     *
+     * @param request 请求
+     * @param json JSON
+     */
     private static void applyRequestJson(ShellHttpRequest request, JSONObject json) {
         if (json.containsKey("collectionId")) {
             String collectionId = json.getString("collectionId");
@@ -834,6 +1006,12 @@ public class ShellHttpLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 应用EnvironmentJSON
+     *
+     * @param environment 参数
+     * @param json JSON
+     */
     private static void applyEnvironmentJson(ShellHttpEnvironment environment, JSONObject json) {
         if (json.containsKey("name")) {
             environment.setName(StringUtil.blankToDefault(json.getString("name"), ""));
@@ -843,6 +1021,13 @@ public class ShellHttpLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 保存Scripts
+     *
+     * @param request 请求
+     * @param json JSON
+     * @return 是否满足条件
+     */
     private boolean saveScripts(ShellHttpRequest request, JSONObject json) {
         if (!json.containsKey("preRequestScript") && !json.containsKey("testScript")) {
             return true;
@@ -867,6 +1052,13 @@ public class ShellHttpLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 解析Rows
+     *
+     * @param value 值
+     * @param field 字段
+     * @return 结果集合
+     */
     private static List<ShellHttpKeyValue> parseRows(Object value, String field) {
         List<ShellHttpKeyValue> rows = new ArrayList<>();
         if (value == null) {
@@ -900,6 +1092,12 @@ public class ShellHttpLLMTools implements LLMTools {
         return rows;
     }
 
+    /**
+     * 获取rowsJSON
+     *
+     * @param rows 参数
+     * @return 处理结果
+     */
     private static JSONArray rowsJson(List<ShellHttpKeyValue> rows) {
         JSONArray array = new JSONArray();
         if (rows != null) {
@@ -919,6 +1117,13 @@ public class ShellHttpLLMTools implements LLMTools {
         return array;
     }
 
+    /**
+     * 解析JSON
+     *
+     * @param value 值
+     * @param field 字段
+     * @return 处理结果
+     */
     private static JSONObject parseJson(String value, String field) {
         if (StringUtil.isBlank(value)) {
             throw new IllegalArgumentException(field + " is required.");
@@ -936,6 +1141,15 @@ public class ShellHttpLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 规范化Choice
+     *
+     * @param field 字段
+     * @param value 值
+     * @param allowed 参数
+     * @param defaultValue 默认值值
+     * @return 结果字符串
+     */
     private static String normalizeChoice(String field, String value, Set<String> allowed,
                                           String defaultValue) {
         String normalized = StringUtil.blankToDefault(value, defaultValue).trim();
@@ -947,6 +1161,12 @@ public class ShellHttpLLMTools implements LLMTools {
         throw new IllegalArgumentException("Unsupported " + field + ": " + value);
     }
 
+    /**
+     * 规范化Http版本
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String normalizeHttpVersion(String value) {
         String normalized = StringUtil.blankToDefault(value, ShellHttpSetting.VERSION_HTTP_1_1).trim();
         if ("HTTP/2".equalsIgnoreCase(normalized)
@@ -962,10 +1182,22 @@ public class ShellHttpLLMTools implements LLMTools {
         throw new IllegalArgumentException("Unsupported httpVersion: " + value);
     }
 
+    /**
+     * 判断是否optionalBoolean
+     *
+     * @param value 值
+     * @return 是否满足条件
+     */
     private static Boolean optionalBoolean(Object value) {
         return value == null ? null : booleanValue(value);
     }
 
+    /**
+     * 判断是否boolean值
+     *
+     * @param value 值
+     * @return 是否满足条件
+     */
     private static boolean booleanValue(Object value) {
         if (value instanceof Boolean bool) {
             return bool;
@@ -974,10 +1206,22 @@ public class ShellHttpLLMTools implements LLMTools {
         return "1".equals(text) || Boolean.parseBoolean(text);
     }
 
+    /**
+     * 获取pretty
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String pretty(Object value) {
         return JSONObject.toJSONString(value, JSONWriter.Feature.PrettyFormat);
     }
 
+    /**
+     * 追加响应
+     *
+     * @param output 输出
+     * @param response 响应
+     */
     private void appendResponse(StringBuilder output, ShellHttpResponse response) {
         output.append("statusCode: ").append(response.getStatusCode()).append('\n');
         output.append("statusText: ").append(safe(response.getStatusText())).append('\n');
@@ -1011,6 +1255,12 @@ public class ShellHttpLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 追加Headers
+     *
+     * @param output 输出
+     * @param headers 参数
+     */
     private static void appendHeaders(StringBuilder output, Map<String, List<String>> headers) {
         TreeMap<String, List<String>> sorted = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         if (headers != null) {
@@ -1027,6 +1277,13 @@ public class ShellHttpLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 应用Headers
+     *
+     * @param request 请求
+     * @param headersJson headersJSON
+     * @return 结果字符串
+     */
     private String applyHeaders(ShellHttpRequest request, String headersJson) {
         if (StringUtil.isBlank(headersJson)) {
             return null;
@@ -1049,6 +1306,12 @@ public class ShellHttpLLMTools implements LLMTools {
         return null;
     }
 
+    /**
+     * 获取collection名称
+     *
+     * @param collectionId collection标识
+     * @return 结果字符串
+     */
     private String collectionName(String collectionId) {
         ShellHttpWorkspace workspace = this.workspace();
         if (workspace == null || StringUtil.isBlank(collectionId)) {
@@ -1062,6 +1325,11 @@ public class ShellHttpLLMTools implements LLMTools {
         return "";
     }
 
+    /**
+     * 获取workspace
+     *
+     * @return 处理结果
+     */
     private ShellHttpWorkspace workspace() {
         if (this.workspace != null) {
             return this.workspace;
@@ -1069,6 +1337,14 @@ public class ShellHttpLLMTools implements LLMTools {
         return this.workspaceSupplier == null ? null : this.workspaceSupplier.get();
     }
 
+    /**
+     * 格式化列表
+     *
+     * @param label 参数
+     * @param values 值列表
+     * @param maxResults 最大值Results
+     * @return 结果字符串
+     */
     private static String formatList(String label, List<String> values, int maxResults) {
         int limit = maxResults <= 0 ? DEFAULT_MAX_RESULTS : Math.min(maxResults, MAX_RESULTS);
         int shown = Math.min(values.size(), limit);
@@ -1084,14 +1360,34 @@ public class ShellHttpLLMTools implements LLMTools {
         return output.toString();
     }
 
+    /**
+     * 规范化Filter
+     *
+     * @param filter 参数
+     * @return 结果字符串
+     */
     private static String normalizeFilter(String filter) {
         return filter == null ? "" : filter.trim().toLowerCase(Locale.ROOT);
     }
 
+    /**
+     * 判断是否matches
+     *
+     * @param query 查询
+     * @param value 值
+     * @return 是否满足条件
+     */
     private static boolean matches(String query, String value) {
         return query.isBlank() || value.toLowerCase(Locale.ROOT).contains(query);
     }
 
+    /**
+     * 截断
+     *
+     * @param value 值
+     * @param maxChars 最大值Chars
+     * @return 结果字符串
+     */
     private static String truncate(String value, int maxChars) {
         if (value == null) {
             return "";
@@ -1102,10 +1398,22 @@ public class ShellHttpLLMTools implements LLMTools {
         return value.substring(0, maxChars) + "\n...[truncated " + (value.length() - maxChars) + " chars]";
     }
 
+    /**
+     * 获取safe
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String safe(String value) {
         return value == null ? "" : value;
     }
 
+    /**
+     * 获取消息
+     *
+     * @param ex 异常
+     * @return 结果字符串
+     */
     private static String message(Exception ex) {
         String message = ex.getMessage();
         return StringUtil.isBlank(message) ? ex.getClass().getSimpleName() : message;

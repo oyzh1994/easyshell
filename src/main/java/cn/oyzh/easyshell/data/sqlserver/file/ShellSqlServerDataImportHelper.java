@@ -23,9 +23,14 @@ import java.util.List;
  * SqlServer数据导入助手
  *
  * @author oyzh
- * @since 2025-11-06
+ * @since 2026-11-06
  */
 public class ShellSqlServerDataImportHelper {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellSqlServerDataImportHelper() {
+    }
 
     /**
      * 参数化
@@ -224,6 +229,13 @@ public class ShellSqlServerDataImportHelper {
         return "N'" + value.replace("'", "''") + "'";
     }
 
+    /**
+     * 转换为SQLLiteral
+     *
+     * @param column 列
+     * @param value 值
+     * @return 结果字符串
+     */
     public static String toSqlLiteral(SqlServerColumn column, Object value) {
         if (value == null) {
             return "NULL";

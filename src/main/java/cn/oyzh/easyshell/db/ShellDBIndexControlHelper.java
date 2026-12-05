@@ -25,6 +25,9 @@ import java.util.function.Supplier;
  */
 public class ShellDBIndexControlHelper {
 
+    /**
+     * 构造ShellDBIndexControlHelper实例
+     */
     private ShellDBIndexControlHelper() {
     }
 
@@ -158,6 +161,8 @@ public class ShellDBIndexControlHelper {
      *
      * @param index   索引
      * @param creator 控件创建器
+     * @param <M> 泛型类型
+     * @param <C> 泛型类型
      * @return 索引编辑控件
      */
     public static <M extends DBIndex, C extends DBIndex & ObjectCopier<M>> C of(M index, Supplier<C> creator) {
@@ -171,6 +176,8 @@ public class ShellDBIndexControlHelper {
      *
      * @param indices 索引列表
      * @param creator 控件创建器
+     * @param <M> 泛型类型
+     * @param <C> 泛型类型
      * @return 索引编辑控件列表
      */
     public static <M extends DBIndex, C extends DBIndex & ObjectCopier<M>> List<C> of(List<M> indices, Supplier<C> creator) {

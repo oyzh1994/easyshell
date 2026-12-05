@@ -66,6 +66,11 @@ public class DamengClientContractIntegrationTest {
 
     private static ShellDamengClient client;
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Throwable 异常
+     */
     @BeforeClass
     public static void setUp() throws Throwable {
         Assume.assumeTrue("Dameng endpoint is not reachable", isReachable(HOST, PORT));
@@ -75,6 +80,9 @@ public class DamengClientContractIntegrationTest {
         recreateSchema();
     }
 
+    /**
+     * 清理测试环境
+     */
     @AfterClass
     public static void tearDown() {
         try {
@@ -342,6 +350,13 @@ public class DamengClientContractIntegrationTest {
         }
     }
 
+    /**
+     * 获取表
+     *
+     * @param tableName 表名称
+     * @param columnNames 列Names
+     * @return 处理结果
+     */
     private static DBTableCreateParam<DamengTable> table(String tableName, String... columnNames) {
         DamengTable table = new DamengTable();
         table.setSchema(SCHEMA);
@@ -368,10 +383,19 @@ public class DamengClientContractIntegrationTest {
         return param;
     }
 
+    /**
+     * 获取quoted
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     private static String quoted(String name) {
         return "\"" + name + "\"";
     }
 
+    /**
+     * 执行recreateSchema处理
+     */
     private static void recreateSchema() {
         if (client.existSchema(SCHEMA)) {
             client.dropSchema(null, SCHEMA);
@@ -381,6 +405,12 @@ public class DamengClientContractIntegrationTest {
         client.createSchema(schema);
     }
 
+    /**
+     * 打开客户端
+     *
+     * @return 处理结果
+     * @throws Throwable 异常
+     */
     private static ShellDamengClient openClient() throws Throwable {
         ShellConnect connect = new ShellConnect();
         connect.setType(ShellPrototype.DAMENG);
@@ -394,6 +424,13 @@ public class DamengClientContractIntegrationTest {
         return client;
     }
 
+    /**
+     * 判断是否为Reachable
+     *
+     * @param host 主机
+     * @param port 端口
+     * @return 是否满足条件
+     */
     private static boolean isReachable(String host, int port) {
         try (Socket socket = new Socket()) {
             socket.connect(new InetSocketAddress(host, port), 2000);
@@ -403,6 +440,14 @@ public class DamengClientContractIntegrationTest {
         }
     }
 
+    /**
+     * 获取属性
+     *
+     * @param key 键
+     * @param envKey env键
+     * @param defaultValue 默认值值
+     * @return 结果字符串
+     */
     private static String property(String key, String envKey, String defaultValue) {
         String value = System.getProperty(key);
         if (value == null || value.isBlank()) {

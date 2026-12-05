@@ -157,6 +157,11 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
 
     private String appId;
 
+    /**
+     * 构造ShellS3ClientV2实例
+     *
+     * @param connect 参数
+     */
     public ShellS3ClientV2(ShellConnect connect) {
         this.connect = connect;
         this.state.set(ShellConnState.NOT_INITIALIZED);
@@ -176,6 +181,11 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
         return StringUtil.isBlank(region) ? "us-east-1" : region;
     }
 
+    /**
+     * 获取端点
+     *
+     * @return 结果字符串
+     */
     private String endpoint() {
         String endpoint = this.connect.getHost();
         if (StringUtil.isBlank(endpoint)) {
@@ -187,6 +197,11 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
         return endpoint;
     }
 
+    /**
+     * 初始化客户端
+     *
+     * @param timeout 超时时间
+     */
     private void initClient(int timeout) {
         this.clientTimeout = timeout;
         OkHttpClient.Builder httpBuilder = new OkHttpClient.Builder().connectTimeout(Duration.ofMillis(Math.max(timeout, 1))).readTimeout(Duration.ofMillis(Math.max(timeout, 1))).writeTimeout(Duration.ofMillis(Math.max(timeout, 1))).addInterceptor(chain -> {
@@ -232,6 +247,15 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
         }
     }
 
+    /**
+     * 构建客户端
+     *
+     * @param httpClient http客户端
+     * @param timeout 超时时间
+     * @param endpoint 端点
+     * @param region 参数
+     * @return 处理结果
+     */
     private MinioClient buildClient(OkHttpClient httpClient, int timeout, String endpoint, String region) {
         MinioClient client = MinioClient.builder().endpoint(endpoint).region(region).credentials(this.connect.getUser(), this.connect.getPassword()).httpClient(httpClient, false).build();
         if ((this.connect.isAlibabaS3Type() || this.connect.isTencentS3Type() || this.connect.isHuaweiS3Type()) && !this.isLoopbackHost(HttpUrl.get(endpoint).host())) {
@@ -242,6 +266,12 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
         return client;
     }
 
+    /**
+     * 获取端点ForRegion
+     *
+     * @param region 参数
+     * @return 结果字符串
+     */
     private String endpointForRegion(String region) {
         HttpUrl endpoint = HttpUrl.get(this.endpoint());
         String host = endpoint.host();
@@ -273,12 +303,26 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
         return endpoint.newBuilder().host(host).build().toString();
     }
 
+    /**
+     * 获取客户端ForBucket
+     *
+     * @param bucketName bucket名称
+     * @param forceDelete force删除
+     * @return 处理结果
+     */
     private MinioClient clientForBucket(String bucketName, boolean forceDelete) {
         boolean useForceDelete = forceDelete && this.connect.isMinioS3Type() && this.forceDeleteHttpClient != null;
         String region = StringUtil.isBlank(bucketName) ? this.regionId() : this.bucketRegions.getOrDefault(bucketName, this.regionId());
         return this.clientForRegion(region, useForceDelete);
     }
 
+    /**
+     * 获取客户端ForRegion
+     *
+     * @param region 参数
+     * @param forceDelete force删除
+     * @return 处理结果
+     */
     private MinioClient clientForRegion(String region, boolean forceDelete) {
         String regionId = StringUtil.isBlank(region) ? this.regionId() : region;
         if (forceDelete) {
@@ -287,6 +331,16 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
         return this.regionClients.computeIfAbsent(regionId, key -> this.buildClient(this.httpClient, this.clientTimeout, this.endpointForRegion(key), key));
     }
 
+    /**
+     * 获取Bucket客户端
+     *
+     * @param <T> 泛型类型
+     * @param bucketName bucket名称
+     * @param forceDelete force删除
+     * @param operation 参数
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private <T> T withBucketClient(String bucketName, boolean forceDelete, BucketClientOperation<T> operation) throws Exception {
         for (int attempt = 0; attempt < 2; attempt++) {
             try {
@@ -301,10 +355,26 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
         throw new IllegalStateException("S3 bucket client retry failed: " + bucketName);
     }
 
+    /**
+     * 获取Bucket客户端
+     *
+     * @param <T> 泛型类型
+     * @param bucketName bucket名称
+     * @param operation 参数
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private <T> T withBucketClient(String bucketName, BucketClientOperation<T> operation) throws Exception {
         return this.withBucketClient(bucketName, false, operation);
     }
 
+    /**
+     * 应用BucketRegionFromRedirect
+     *
+     * @param bucketName bucket名称
+     * @param ex 异常
+     * @return 是否满足条件
+     */
     private boolean applyBucketRegionFromRedirect(String bucketName, Throwable ex) {
         Throwable current = ex;
         boolean missingBucket = false;
@@ -338,6 +408,13 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
 
     @FunctionalInterface
     private interface BucketClientOperation<T> {
+        /**
+         * 执行
+         *
+         * @param client 客户端
+         * @return 处理结果
+         * @throws Exception 异常
+         */
         T execute(MinioClient client) throws Exception;
     }
 
@@ -623,10 +700,29 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
         return new DeferredUploadOutputStream(this, remoteFile, callback);
     }
 
+    /**
+     * 复制对象
+     *
+     * @param sourceBucket 来源Bucket
+     * @param sourceKey 来源键
+     * @param destinationBucket destinationBucket
+     * @param destinationKey destination键
+     * @throws Exception 异常
+     */
     private void copyObject(String sourceBucket, String sourceKey, String destinationBucket, String destinationKey) throws Exception {
         this.withBucketClient(destinationBucket, client -> client.copyObject(CopyObjectArgs.builder().source(SourceObject.builder().bucket(sourceBucket).object(sourceKey).build()).bucket(destinationBucket).object(destinationKey).build()));
     }
 
+    /**
+     * 获取列表Items
+     *
+     * @param bucketName bucket名称
+     * @param prefix 前缀
+     * @param recursive 参数
+     * @param includeVersions includeVersions
+     * @return 结果集合
+     * @throws Exception 异常
+     */
     private List<Item> listItems(String bucketName, String prefix, boolean recursive, boolean includeVersions) throws Exception {
         List<Item> items = new ArrayList<>();
         this.withBucketClient(bucketName, client -> {
@@ -639,6 +735,15 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
         return items;
     }
 
+    /**
+     * 删除Objects
+     *
+     * @param bucketName bucket名称
+     * @param prefix 前缀
+     * @param recursive 参数
+     * @param includeVersions includeVersions
+     * @throws Exception 异常
+     */
     private void removeObjects(String bucketName, String prefix, boolean recursive, boolean includeVersions) throws Exception {
         List<DeleteTarget> objects = new ArrayList<>();
         boolean prefixMarkerFound = false;
@@ -666,6 +771,14 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
         this.removeObjectBatch(bucketName, objects, includeVersions);
     }
 
+    /**
+     * 删除对象批次
+     *
+     * @param bucketName bucket名称
+     * @param targets 参数
+     * @param purgeVersions purgeVersions
+     * @throws Exception 异常
+     */
     private void removeObjectBatch(String bucketName, List<DeleteTarget> targets, boolean purgeVersions) throws Exception {
         if (targets.isEmpty()) {
             return;
@@ -690,6 +803,14 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
         });
     }
 
+    /**
+     * 删除Rustfs对象
+     *
+     * @param bucketName bucket名称
+     * @param target 目标
+     * @param purgeVersions purgeVersions
+     * @throws Exception 异常
+     */
     private void removeRustfsObject(String bucketName, DeleteTarget target, boolean purgeVersions) throws Exception {
         this.withBucketClient(bucketName, purgeVersions, client -> {
             RemoveObjectArgs.Builder builder = RemoveObjectArgs.builder().bucket(bucketName).object(target.key).bypassGovernanceMode(true);
@@ -727,12 +848,26 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
         private final String key;
         private final String versionId;
 
+        /**
+         * 构造DeleteTarget实例
+         *
+         * @param key 键
+         * @param versionId 版本标识
+         */
         private DeleteTarget(String key, String versionId) {
             this.key = key;
             this.versionId = versionId;
         }
     }
 
+    /**
+     * 判断是否exists目录
+     *
+     * @param bucketName bucket名称
+     * @param key 键
+     * @return 是否满足条件
+     * @throws Exception 异常
+     */
     private boolean existsDirectory(String bucketName, String key) throws Exception {
         String prefix = ShellS3Util.toPrefix(key);
         try {
@@ -752,6 +887,14 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
         return false;
     }
 
+    /**
+     * 判断是否为目录键
+     *
+     * @param bucketName bucket名称
+     * @param key 键
+     * @return 是否满足条件
+     * @throws Exception 异常
+     */
     private boolean isDirectoryKey(String bucketName, String key) throws Exception {
         try {
             StatObjectResponse response = this.withBucketClient(bucketName, client -> client.statObject(StatObjectArgs.builder().bucket(bucketName).object(key.endsWith("/") ? key : key + "/").build()));
@@ -783,6 +926,13 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
         return false;
     }
 
+    /**
+     * 转换为文件
+     *
+     * @param bucketName bucket名称
+     * @param item 参数
+     * @return 处理结果
+     */
     private ShellS3File toFile(String bucketName, Item item) {
         String key = item.objectName();
         boolean directory = item.isDir() || key.endsWith("/");
@@ -794,6 +944,15 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
         return new ShellS3File(bucketName, parentPath, fileName, directory, item.size(), modified);
     }
 
+    /**
+     * 转换为文件
+     *
+     * @param bucketName bucket名称
+     * @param key 键
+     * @param modified 参数
+     * @param size 大小
+     * @return 处理结果
+     */
     private ShellS3File toFile(String bucketName, String key, Instant modified, Long size) {
         boolean directory = key.endsWith("/");
         String normalized = directory ? key.substring(0, key.length() - 1) : key;
@@ -929,6 +1088,12 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
         return true;
     }
 
+    /**
+     * 获取rawBuckets
+     *
+     * @return 结果集合
+     * @throws Exception 异常
+     */
     private List<ListAllMyBucketsResult.Bucket> rawBuckets() throws Exception {
         List<ListAllMyBucketsResult.Bucket> buckets = this.minioClient.listBuckets();
         for (ListAllMyBucketsResult.Bucket bucket : buckets) {
@@ -971,6 +1136,8 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
      * 按需加载桶配置。
      *
      * <p>编辑桶时重新加载版本控制、对象锁定和保留策略，避免使用列表中的旧值。</p>
+     *
+     * @param bucket 参数
      */
     public void fillBucketMetadata(ShellS3Bucket bucket) {
         bucket.setRetention(this.getBucketRetention(bucket.getName()));
@@ -1005,6 +1172,12 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
         }
     }
 
+    /**
+     * 获取App标识
+     *
+     * @return 获取到的App标识
+     * @throws Exception 异常
+     */
     private String getAppId() throws Exception {
         if (this.appId == null) {
             this.appId = ShellS3Util.getAppId(this.connect.getUser(), this.connect.getPassword());
@@ -1012,6 +1185,11 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
         return this.appId;
     }
 
+    /**
+     * 执行fillApp标识处理
+     *
+     * @param bucketName bucket名称
+     */
     private void fillAppId(String bucketName) {
         if (this.appId != null || !this.connect.isTencentS3Type()) {
             return;
@@ -1104,6 +1282,8 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
 
     /**
      * 判断桶是否启用版本控制。
+     *
+     * @param bucketName bucket名称
      */
     public boolean isBucketVersioning(String bucketName) {
         try {
@@ -1118,6 +1298,9 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
 
     /**
      * 设置桶版本控制。
+     *
+     * @param bucketName bucket名称
+     * @param enable 参数
      */
     public void setBucketVersioning(String bucketName, boolean enable) {
         try {
@@ -1136,6 +1319,8 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
 
     /**
      * 判断桶是否启用对象锁定。
+     *
+     * @param bucketName bucket名称
      */
     public boolean isBucketObjectLock(String bucketName) {
         try {
@@ -1154,6 +1339,8 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
 
     /**
      * 开启桶对象锁定。
+     *
+     * @param bucketName bucket名称
      */
     public void enableBucketObjectLocking(String bucketName) {
         try {
@@ -1172,6 +1359,10 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
 
     /**
      * 设置默认按天保留模式。
+     *
+     * @param bucketName bucket名称
+     * @param days 参数
+     * @param mode 模式
      */
     public void setBucketRetentionByDays(String bucketName, int days, ShellS3RetentionMode mode) {
         if (days < 1 || days > 36500) {
@@ -1182,6 +1373,10 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
 
     /**
      * 设置默认按年保留模式。
+     *
+     * @param bucketName bucket名称
+     * @param years 参数
+     * @param mode 模式
      */
     public void setBucketRetentionByYears(String bucketName, int years, ShellS3RetentionMode mode) {
         if (years < 1 || years > 100) {
@@ -1190,6 +1385,14 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
         this.setBucketRetention(bucketName, mode, new RetentionDurationYears(years), RetentionDurationUnit.YEARS);
     }
 
+    /**
+     * 设置BucketRetention
+     *
+     * @param bucketName bucket名称
+     * @param mode 模式
+     * @param duration 时长
+     * @param unit 参数
+     */
     private void setBucketRetention(String bucketName, ShellS3RetentionMode mode, RetentionDuration duration, RetentionDurationUnit unit) {
         try {
             RetentionMode retentionMode = mode == ShellS3RetentionMode.COMPLIANCE ? RetentionMode.COMPLIANCE : RetentionMode.GOVERNANCE;
@@ -1214,6 +1417,14 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
         }
     }
 
+    /**
+     * 获取aliyun对象WormXML
+     *
+     * @param mode 模式
+     * @param duration 时长
+     * @param unit 参数
+     * @return 结果字符串
+     */
     private String aliyunObjectWormXml(RetentionMode mode, RetentionDuration duration, RetentionDurationUnit unit) {
         StringBuilder xml = new StringBuilder(192);
         xml.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>").append("<ObjectWormConfiguration><ObjectWormEnabled>Enabled</ObjectWormEnabled>");
@@ -1229,6 +1440,15 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
         return xml.append("</ObjectWormConfiguration>").toString();
     }
 
+    /**
+     * 获取callAliyun对象Worm
+     *
+     * @param bucketName bucket名称
+     * @param method 方法
+     * @param body 内容
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private String callAliyunObjectWorm(String bucketName, String method, String body) throws Exception {
         String date = DateTimeFormatter.ofPattern("EEE, dd MMM yyyy HH:mm:ss 'GMT'", Locale.US).format(ZonedDateTime.now(ZoneOffset.UTC));
         byte[] bodyBytes = body == null ? new byte[0] : body.getBytes(StandardCharsets.UTF_8);
@@ -1253,6 +1473,13 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
         }
     }
 
+    /**
+     * 获取HuaweiBucketLocation
+     *
+     * @param bucketName bucket名称
+     * @return 获取到的HuaweiBucketLocation
+     * @throws Exception 异常
+     */
     private String getHuaweiBucketLocation(String bucketName) throws Exception {
         String date = HTTP_DATE_FORMATTER.format(ZonedDateTime.now(ZoneOffset.UTC));
         String stringToSign = "GET\n\n\n" + date + "\n/" + bucketName + "/?location";
@@ -1270,6 +1497,12 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
         }
     }
 
+    /**
+     * 获取huaweiBucketLocationURL
+     *
+     * @param bucketName bucket名称
+     * @return 处理结果
+     */
     private HttpUrl huaweiBucketLocationUrl(String bucketName) {
         HttpUrl endpoint = HttpUrl.get(this.endpointForRegion(this.regionId()));
         HttpUrl.Builder builder = endpoint.newBuilder().encodedQuery("location");
@@ -1283,6 +1516,13 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
         return builder.host(host).build();
     }
 
+    /**
+     * 解析HuaweiBucketLocation
+     *
+     * @param xml XML
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private String parseHuaweiBucketLocation(String xml) throws Exception {
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
         factory.setNamespaceAware(false);
@@ -1301,11 +1541,23 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
         return region.isEmpty() ? null : region;
     }
 
+    /**
+     * 判断是否为Loopback主机
+     *
+     * @param host 主机
+     * @return 是否满足条件
+     */
     private boolean isLoopbackHost(String host) {
         String lowerHost = host.toLowerCase(Locale.ROOT);
         return "localhost".equals(lowerHost) || lowerHost.endsWith(".localhost") || lowerHost.startsWith("127.") || "::1".equals(lowerHost) || "[::1]".equals(lowerHost);
     }
 
+    /**
+     * 获取aliyun对象WormURL
+     *
+     * @param bucketName bucket名称
+     * @return 处理结果
+     */
     private HttpUrl aliyunObjectWormUrl(String bucketName) {
         String region = this.bucketRegions.getOrDefault(bucketName, this.regionId());
         HttpUrl endpoint = HttpUrl.get(this.endpointForRegion(region));
@@ -1316,12 +1568,26 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
         return endpoint.newBuilder().host(host).encodedQuery("objectWorm").build();
     }
 
+    /**
+     * 获取hmacSha1
+     *
+     * @param key 键
+     * @param data 数据
+     * @return 结果集合
+     * @throws Exception 异常
+     */
     private byte[] hmacSha1(byte[] key, byte[] data) throws Exception {
         Mac mac = Mac.getInstance("HmacSHA1");
         mac.init(new SecretKeySpec(key, "HmacSHA1"));
         return mac.doFinal(data);
     }
 
+    /**
+     * 解析对象锁日期
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private ZonedDateTime parseObjectLockDate(String value) {
         try {
             return ZonedDateTime.parse(value, DateTimeFormatter.ISO_ZONED_DATE_TIME);
@@ -1330,6 +1596,13 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
         }
     }
 
+    /**
+     * 解析Aliyun对象Worm
+     *
+     * @param xml XML
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private ShellS3Retention parseAliyunObjectWorm(String xml) throws Exception {
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
         factory.setNamespaceAware(false);
@@ -1354,6 +1627,8 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
 
     /**
      * 获取 Bucket 的默认保留规则。
+     *
+     * @param bucketName bucket名称
      */
     public ShellS3Retention getBucketRetention(String bucketName) {
         try {
@@ -1381,6 +1656,10 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
 
     /**
      * 创建带签名的访问地址。
+     *
+     * @param bucketName bucket名称
+     * @param key 键
+     * @param duration 时长
      */
     public String generatePresignedUrl(String bucketName, String key, Duration duration) {
         ShellClientActionUtil.forAction(this.connectName(), "generatePresignedUrl " + key);
@@ -1393,6 +1672,12 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
         }
     }
 
+    /**
+     * 判断是否为Unsupported
+     *
+     * @param ex 异常
+     * @return 是否满足条件
+     */
     private boolean isUnsupported(Throwable ex) {
         Throwable current = ex;
         while (current != null) {
@@ -1423,6 +1708,14 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
 
         private boolean closed;
 
+        /**
+         * 构造DeferredUploadOutputStream实例
+         *
+         * @param client 客户端
+         * @param remoteFile remote文件
+         * @param callback 回调
+         * @throws IOException 异常
+         */
         private DeferredUploadOutputStream(ShellS3ClientV2 client, String remoteFile, Function<Long, Boolean> callback) throws IOException {
             this.client = client;
             this.remoteFile = remoteFile;

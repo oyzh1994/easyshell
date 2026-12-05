@@ -16,6 +16,9 @@ import static org.junit.Assert.assertTrue;
 
 public class PostgresqlGeneratedColumnTest {
 
+    /**
+     * 执行generated列IsReadonlyExcludedFrom记录数据处理
+     */
     @Test
     public void generatedColumnIsReadonlyAndExcludedFromRecordData() {
         PostgresqlColumn text = column("c_text", 1);
@@ -36,6 +39,9 @@ public class PostgresqlGeneratedColumnTest {
         assertFalse(recordData.columns().contains("c_upper"));
     }
 
+    /**
+     * 复制PreservesGenerated列标志
+     */
     @Test
     public void copyPreservesGeneratedColumnFlag() {
         PostgresqlColumn source = column("c_upper", 1);
@@ -47,6 +53,9 @@ public class PostgresqlGeneratedColumnTest {
         assertTrue(target.isGenerated());
     }
 
+    /**
+     * 执行serializesJSON映射AsJSON文本处理
+     */
     @Test
     public void serializesJsonMapAsJsonText() {
         java.util.Map<String, Object> json = new java.util.LinkedHashMap<>();
@@ -60,6 +69,9 @@ public class PostgresqlGeneratedColumnTest {
         assertTrue(text, text.contains("\"name\":\"row10\""));
     }
 
+    /**
+     * 将converts字节数组转换为Bit文本Using列长度
+     */
     @Test
     public void convertsByteArrayToBitTextUsingColumnLength() {
         PostgresqlColumn bit = column("c_bit", 1);
@@ -78,6 +90,9 @@ public class PostgresqlGeneratedColumnTest {
         assertTrue(varbitText, varbitText.equals("1010"));
     }
 
+    /**
+     * 将clipsBitOne文本转换为Declared长度
+     */
     @Test
     public void clipsBitOneTextToDeclaredLength() {
         PostgresqlColumn bit = column("c_bit", 1);
@@ -90,6 +105,9 @@ public class PostgresqlGeneratedColumnTest {
         assertTrue(text, text.equals("1"));
     }
 
+    /**
+     * 执行keepsFixedBit长度InParameterCast处理
+     */
     @Test
     public void keepsFixedBitLengthInParameterCast() {
         PostgresqlColumn bit = column("c_bit", 1);
@@ -99,6 +117,9 @@ public class PostgresqlGeneratedColumnTest {
         assertEquals("?::BIT(8)", ShellPostgresqlClient.valuePlaceholder(bit));
     }
 
+    /**
+     * 执行excludesGeneratedColumnsFromDump插入SQL处理
+     */
     @Test
     public void excludesGeneratedColumnsFromDumpInsertSql() {
         PostgresqlColumn text = column("c_text", 1);
@@ -117,6 +138,13 @@ public class PostgresqlGeneratedColumnTest {
         assertFalse(sqlList.get(0), sqlList.get(0).contains("\"c_upper\""));
     }
 
+    /**
+     * 获取列
+     *
+     * @param name 名称
+     * @param position 位置
+     * @return 处理结果
+     */
     private static PostgresqlColumn column(String name, int position) {
         PostgresqlColumn column = new PostgresqlColumn();
         column.setName(name);

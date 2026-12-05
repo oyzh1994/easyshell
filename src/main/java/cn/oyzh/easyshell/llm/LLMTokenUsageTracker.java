@@ -107,6 +107,11 @@ public final class LLMTokenUsageTracker {
         return this.stats;
     }
 
+    /**
+     * 执行记录处理
+     *
+     * @param usage 参数
+     */
     private synchronized void record(TokenUsage usage) {
         this.observations++;
         this.stats = this.stats.record(usage, LLMTokenUsageStats.UNKNOWN);
@@ -116,6 +121,11 @@ public final class LLMTokenUsageTracker {
 
         private final ChatModel delegate;
 
+        /**
+         * 构造TrackingChatModel实例
+         *
+         * @param delegate 参数
+         */
         private TrackingChatModel(ChatModel delegate) {
             this.delegate = delegate;
         }
@@ -158,6 +168,11 @@ public final class LLMTokenUsageTracker {
 
         private final StreamingChatModel delegate;
 
+        /**
+         * 构造TrackingStreamingChatModel实例
+         *
+         * @param delegate 参数
+         */
         private TrackingStreamingChatModel(StreamingChatModel delegate) {
             this.delegate = delegate;
         }

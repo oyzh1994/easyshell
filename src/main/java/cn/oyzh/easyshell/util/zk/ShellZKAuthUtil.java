@@ -22,6 +22,11 @@ import java.util.Objects;
  */
 
 public class ShellZKAuthUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellZKAuthUtil() {
+    }
 
     // /**
     //  * 已认证信息列表

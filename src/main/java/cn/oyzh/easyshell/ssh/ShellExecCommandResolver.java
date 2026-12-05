@@ -18,6 +18,9 @@ final class ShellExecCommandResolver {
      */
     private static final int MAX_WINDOWS_COMMAND_LENGTH = 8000;
 
+    /**
+     * 构造ShellExecCommandResolver实例
+     */
     private ShellExecCommandResolver() {
     }
 
@@ -64,6 +67,9 @@ final class ShellExecCommandResolver {
 
     /**
      * POSIX shell 在当前 shell 内临时扩展 PATH，保留 cd、alias、函数、管道等原命令语义。
+     *
+     * @param command 命令
+     * @param path 路径
      */
     private static String resolvePosix(String command, String path) {
         return "PATH=" + ShellSSHUtil.quoteCommand(path) + ":\"$PATH\"; export PATH; " + command;
@@ -71,6 +77,9 @@ final class ShellExecCommandResolver {
 
     /**
      * Windows POSIX shell 在当前 shell 内临时扩展 PATH，保留 cd、alias、函数、管道等原命令语义。
+     *
+     * @param command 命令
+     * @param path 路径
      */
     private static String resolveWindowsPosix(String command, String path) {
         String resolved = "PATH=" + ShellSSHUtil.quoteCommand(path) + ":\"$PATH\"; export PATH; "
@@ -81,6 +90,9 @@ final class ShellExecCommandResolver {
     /**
      * csh/tcsh 不支持 POSIX 赋值语法，使用 setenv 扩展 PATH 后仍在原 shell 中执行命令。
      * 感叹号会触发 csh 历史展开，包含时放弃注入。
+     *
+     * @param command 命令
+     * @param path 路径
      */
     private static String resolveCsh(String command, String path) {
         if (path.indexOf('!') >= 0) {
@@ -91,6 +103,9 @@ final class ShellExecCommandResolver {
 
     /**
      * cmd.exe 使用 set 包装。路径中的双引号、百分号和感叹号会参与解析，发现后放弃注入。
+     *
+     * @param command 命令
+     * @param path 路径
      */
     private static String resolveCmd(String command, String path) {
         if (path.indexOf('"') >= 0 || path.indexOf('%') >= 0 || path.indexOf('!') >= 0) {
@@ -103,6 +118,9 @@ final class ShellExecCommandResolver {
     /**
      * PowerShell 使用单引号字符串，路径中的单引号通过双写转义，避免变量和子表达式展开。
      * PATH 设置被策略拦截时吞掉异常，确保原命令仍会执行。
+     *
+     * @param command 命令
+     * @param path 路径
      */
     private static String resolvePowershell(String command, String path) {
         String resolved = "try { $env:PATH=" + quotePowershell(path)
@@ -112,11 +130,19 @@ final class ShellExecCommandResolver {
 
     /**
      * 拒绝会跨行或被 shell 当作终止符的路径内容。无法安全注入时宁可使用远端默认 PATH。
+     *
+     * @param path 路径
      */
     private static boolean isSafeCommonPath(String path) {
         return path.indexOf('\0') < 0 && path.indexOf('\r') < 0 && path.indexOf('\n') < 0;
     }
 
+    /**
+     * 引用Powershell
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String quotePowershell(String value) {
         return "'" + value.replace("'", "''") + "'";
     }

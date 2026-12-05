@@ -28,7 +28,7 @@ import javafx.scene.input.KeyEvent;
  * MariaDB 连接标签页控制器
  *
  * @author oyzh
- * @since 2026-10-09
+ * @since 2025-11-06
  */
 public class ShellMariadbTabController extends ShellBaseTabController {
 

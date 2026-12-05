@@ -61,7 +61,7 @@ import java.util.function.Consumer;
  * and a final agent aggregates and verifies the results.</p>
  *
  * @author oyzh
- * @since 2026-11-20
+ * @since 2026-11-21
  */
 public final class LLMAgentRuntime {
 
@@ -121,6 +121,21 @@ public final class LLMAgentRuntime {
 
     private final LLMAgentFailurePolicy failurePolicy;
 
+    /**
+     * 构造LLMAgentRuntime实例
+     *
+     * @param chatModel chat模型
+     * @param streamingChatModel streamingChat模型
+     * @param tools 参数
+     * @param mcpSession mcp会话
+     * @param sessionSystemMessage 会话System消息
+     * @param internalSystemMessage internalSystem消息
+     * @param localExecutionSystemMessage localExecutionSystem消息
+     * @param mcpSystemMessage mcpSystem消息
+     * @param executionSystemMessage executionSystem消息
+     * @param languageSystemMessage 语言System消息
+     * @param audit 参数
+     */
     public LLMAgentRuntime(ChatModel chatModel,
                            StreamingChatModel streamingChatModel,
                            List<LLMTools> tools,
@@ -142,6 +157,22 @@ public final class LLMAgentRuntime {
                 LLMAgentFailurePolicy.CONTINUE);
     }
 
+    /**
+     * 构造LLMAgentRuntime实例
+     *
+     * @param chatModel chat模型
+     * @param streamingChatModel streamingChat模型
+     * @param tools 参数
+     * @param mcpSession mcp会话
+     * @param sessionSystemMessage 会话System消息
+     * @param internalSystemMessage internalSystem消息
+     * @param localExecutionSystemMessage localExecutionSystem消息
+     * @param sessionContext 会话上下文
+     * @param mcpSystemMessage mcpSystem消息
+     * @param executionSystemMessage executionSystem消息
+     * @param languageSystemMessage 语言System消息
+     * @param audit 参数
+     */
     public LLMAgentRuntime(ChatModel chatModel,
                            StreamingChatModel streamingChatModel,
                            List<LLMTools> tools,
@@ -164,6 +195,23 @@ public final class LLMAgentRuntime {
                 LLMAgentFailurePolicy.CONTINUE);
     }
 
+    /**
+     * 构造LLMAgentRuntime实例
+     *
+     * @param chatModel chat模型
+     * @param streamingChatModel streamingChat模型
+     * @param tools 参数
+     * @param mcpSession mcp会话
+     * @param sessionSystemMessage 会话System消息
+     * @param internalSystemMessage internalSystem消息
+     * @param localExecutionSystemMessage localExecutionSystem消息
+     * @param sessionContext 会话上下文
+     * @param mcpSystemMessage mcpSystem消息
+     * @param executionSystemMessage executionSystem消息
+     * @param languageSystemMessage 语言System消息
+     * @param audit 参数
+     * @param maxMessages 最大值Messages
+     */
     public LLMAgentRuntime(ChatModel chatModel,
                            StreamingChatModel streamingChatModel,
                            List<LLMTools> tools,
@@ -187,6 +235,24 @@ public final class LLMAgentRuntime {
                 LLMAgentFailurePolicy.CONTINUE);
     }
 
+    /**
+     * 构造LLMAgentRuntime实例
+     *
+     * @param chatModel chat模型
+     * @param streamingChatModel streamingChat模型
+     * @param tools 参数
+     * @param mcpSession mcp会话
+     * @param sessionSystemMessage 会话System消息
+     * @param internalSystemMessage internalSystem消息
+     * @param localExecutionSystemMessage localExecutionSystem消息
+     * @param sessionContext 会话上下文
+     * @param mcpSystemMessage mcpSystem消息
+     * @param executionSystemMessage executionSystem消息
+     * @param languageSystemMessage 语言System消息
+     * @param audit 参数
+     * @param maxMessages 最大值Messages
+     * @param agentMode agent模式
+     */
     public LLMAgentRuntime(ChatModel chatModel,
                            StreamingChatModel streamingChatModel,
                            List<LLMTools> tools,
@@ -211,6 +277,28 @@ public final class LLMAgentRuntime {
                 LLMAgentFailurePolicy.CONTINUE);
     }
 
+    /**
+     * 构造LLMAgentRuntime实例
+     *
+     * @param chatModel chat模型
+     * @param streamingChatModel streamingChat模型
+     * @param tools 参数
+     * @param mcpSession mcp会话
+     * @param sessionSystemMessage 会话System消息
+     * @param internalSystemMessage internalSystem消息
+     * @param localExecutionSystemMessage localExecutionSystem消息
+     * @param sessionContext 会话上下文
+     * @param mcpSystemMessage mcpSystem消息
+     * @param executionSystemMessage executionSystem消息
+     * @param languageSystemMessage 语言System消息
+     * @param audit 参数
+     * @param maxMessages 最大值Messages
+     * @param agentMode agent模式
+     * @param orchestrationMode orchestration模式
+     * @param maxConcurrency 最大值Concurrency
+     * @param maxSteps 最大值Steps
+     * @param failurePolicy failurePolicy
+     */
     public LLMAgentRuntime(ChatModel chatModel,
                            StreamingChatModel streamingChatModel,
                            List<LLMTools> tools,
@@ -253,23 +341,53 @@ public final class LLMAgentRuntime {
                 : failurePolicy;
     }
 
+    /**
+     * 设置PromptSystem消息
+     *
+     * @param promptSystemMessage promptSystem消息
+     */
     public void setPromptSystemMessage(String promptSystemMessage) {
         this.promptSystemMessage = value(promptSystemMessage);
     }
 
+    /**
+     * 设置Skill会话
+     *
+     * @param skillSession skill会话
+     */
     public void setSkillSession(LLMSkillSession skillSession) {
         this.skillSession = skillSession;
         this.skillSystemMessage = skillSession == null ? "" : value(skillSession.getSystemMessage());
     }
 
+    /**
+     * 设置ToolPolicy
+     *
+     * @param toolPolicy toolPolicy
+     */
     public void setToolPolicy(LLMToolRuntimePolicy toolPolicy) {
         this.toolPolicy = toolPolicy;
     }
 
+    /**
+     * 设置上下文令牌Budget
+     *
+     * @param historyTokenBudget history令牌Budget
+     */
     public void setContextTokenBudget(int historyTokenBudget) {
         this.historyTokenBudget = Math.max(1, historyTokenBudget);
     }
 
+    /**
+     * 执行
+     *
+     * @param task 任务
+     * @param history 参数
+     * @param listener 监听器
+     * @param cancelled 参数
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     public ChatResponse execute(String task,
                                 List<ChatMessage> history,
                                 LLMAgentListener listener,
@@ -281,6 +399,16 @@ public final class LLMAgentRuntime {
         return this.executeMulti(task, history, listener, cancelled);
     }
 
+    /**
+     * 执行Multi
+     *
+     * @param task 任务
+     * @param history 参数
+     * @param listener 监听器
+     * @param cancelled 参数
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private ChatResponse executeMulti(String task,
                                       List<ChatMessage> history,
                                       LLMAgentListener listener,
@@ -314,6 +442,18 @@ public final class LLMAgentRuntime {
         return this.finishMulti(task, context, plan, results, listener, cancelled);
     }
 
+    /**
+     * 获取finishMulti
+     *
+     * @param task 任务
+     * @param context 上下文
+     * @param plan 参数
+     * @param results 参数
+     * @param listener 监听器
+     * @param cancelled 参数
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private ChatResponse finishMulti(String task,
                                      String context,
                                      LLMAgentPlan plan,
@@ -338,6 +478,16 @@ public final class LLMAgentRuntime {
         return response;
     }
 
+    /**
+     * 执行SequentialPlan
+     *
+     * @param task 任务
+     * @param context 上下文
+     * @param plan 参数
+     * @param listener 监听器
+     * @param cancelled 参数
+     * @return 结果集合
+     */
     private List<LLMAgentStepResult> executeSequentialPlan(String task,
                                                            String context,
                                                            LLMAgentPlan plan,
@@ -362,6 +512,17 @@ public final class LLMAgentRuntime {
         return results;
     }
 
+    /**
+     * 执行ConcurrentPlan
+     *
+     * @param task 任务
+     * @param context 上下文
+     * @param plan 参数
+     * @param listener 监听器
+     * @param cancelled 参数
+     * @param honorDependencies honorDependencies
+     * @return 结果集合
+     */
     private List<LLMAgentStepResult> executeConcurrentPlan(String task,
                                                            String context,
                                                            LLMAgentPlan plan,
@@ -443,6 +604,22 @@ public final class LLMAgentRuntime {
         return results;
     }
 
+    /**
+     * 调度ReadySteps
+     *
+     * @param task 任务
+     * @param context 上下文
+     * @param plan 参数
+     * @param pending 参数
+     * @param resultsById resultsBy标识
+     * @param futures 参数
+     * @param activeTypes activeTypes
+     * @param honorDependencies honorDependencies
+     * @param listener 监听器
+     * @param cancelled 参数
+     * @param completion 参数
+     * @param limit 限制
+     */
     private void scheduleReadySteps(String task,
                                     String context,
                                     LLMAgentPlan plan,
@@ -479,6 +656,15 @@ public final class LLMAgentRuntime {
         }
     }
 
+    /**
+     * 执行skipBlockedSteps处理
+     *
+     * @param task 任务
+     * @param plan 参数
+     * @param pending 参数
+     * @param resultsById resultsBy标识
+     * @param listener 监听器
+     */
     private void skipBlockedSteps(String task,
                                   LLMAgentPlan plan,
                                   Map<String, LLMAgentStep> pending,
@@ -519,6 +705,18 @@ public final class LLMAgentRuntime {
         } while (changed);
     }
 
+    /**
+     * 执行步骤Policy
+     *
+     * @param task 任务
+     * @param context 上下文
+     * @param plan 参数
+     * @param previous 前一个
+     * @param step 步骤
+     * @param listener 监听器
+     * @param cancelled 参数
+     * @return 处理结果
+     */
     private LLMAgentStepResult executeStepWithPolicy(String task,
                                                      String context,
                                                      LLMAgentPlan plan,
@@ -539,6 +737,13 @@ public final class LLMAgentRuntime {
         return result;
     }
 
+    /**
+     * 判断是否dependenciesCompleted
+     *
+     * @param step 步骤
+     * @param resultsById resultsBy标识
+     * @return 是否满足条件
+     */
     private boolean dependenciesCompleted(LLMAgentStep step,
                                           Map<String, LLMAgentStepResult> resultsById) {
         for (String dependency : step.dependsOn()) {
@@ -550,6 +755,13 @@ public final class LLMAgentRuntime {
         return true;
     }
 
+    /**
+     * 获取resultsFor
+     *
+     * @param stepIds 步骤Ids
+     * @param resultsById resultsBy标识
+     * @return 结果集合
+     */
     private List<LLMAgentStepResult> resultsFor(
             List<String> stepIds,
             Map<String, LLMAgentStepResult> resultsById) {
@@ -563,6 +775,11 @@ public final class LLMAgentRuntime {
         return results;
     }
 
+    /**
+     * 校验Dependencies
+     *
+     * @param plan 参数
+     */
     private void validateDependencies(LLMAgentPlan plan) {
         Map<String, LLMAgentStep> byId = this.validateStepIds(plan);
         for (LLMAgentStep step : plan.steps()) {
@@ -581,6 +798,12 @@ public final class LLMAgentRuntime {
         }
     }
 
+    /**
+     * 校验步骤Ids
+     *
+     * @param plan 参数
+     * @return 结果字符串
+     */
     private Map<String, LLMAgentStep> validateStepIds(LLMAgentPlan plan) {
         Map<String, LLMAgentStep> byId = new LinkedHashMap<>();
         for (LLMAgentStep step : plan.steps()) {
@@ -591,6 +814,14 @@ public final class LLMAgentRuntime {
         return byId;
     }
 
+    /**
+     * 校验NoCycle
+     *
+     * @param id 标识
+     * @param byId by标识
+     * @param visiting 参数
+     * @param visited 参数
+     */
     private void validateNoCycle(String id,
                                  Map<String, LLMAgentStep> byId,
                                  Set<String> visiting,
@@ -608,6 +839,12 @@ public final class LLMAgentRuntime {
         visited.add(id);
     }
 
+    /**
+     * 获取步骤Failure
+     *
+     * @param result 结果
+     * @return 处理结果
+     */
     private IllegalStateException stepFailure(LLMAgentStepResult result) {
         String error = result.error() == null || result.error().isBlank()
                 ? "Agent step failed."
@@ -615,11 +852,29 @@ public final class LLMAgentRuntime {
         return new IllegalStateException(error);
     }
 
+    /**
+     * 获取callChat
+     *
+     * @param operation 参数
+     * @param call 参数
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private ChatResponse callChat(String operation,
                                   Callable<ChatResponse> call) throws Exception {
         return LLMNetworkRetry.execute(operation, call);
     }
 
+    /**
+     * 执行DynamicSupervisor
+     *
+     * @param task 任务
+     * @param history 参数
+     * @param listener 监听器
+     * @param cancelled 参数
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private ChatResponse executeDynamicSupervisor(String task,
                                                  List<ChatMessage> history,
                                                  LLMAgentListener listener,
@@ -684,6 +939,15 @@ public final class LLMAgentRuntime {
         return this.finishMulti(task, context, finalPlan, results, listener, cancelled);
     }
 
+    /**
+     * 创建DynamicDecision
+     *
+     * @param task 任务
+     * @param context 上下文
+     * @param results 参数
+     * @param currentObjective 当前Objective
+     * @return 处理结果
+     */
     private DynamicDecision createDynamicDecision(String task,
                                                   String context,
                                                   List<LLMAgentStepResult> results,
@@ -762,6 +1026,15 @@ public final class LLMAgentRuntime {
         }
     }
 
+    /**
+     * 获取dynamicFallback
+     *
+     * @param task 任务
+     * @param results 参数
+     * @param thinking 参数
+     * @param error 错误
+     * @return 处理结果
+     */
     private DynamicDecision dynamicFallback(String task,
                                             List<LLMAgentStepResult> results,
                                             String thinking,
@@ -773,6 +1046,16 @@ public final class LLMAgentRuntime {
                 task, "Dynamic supervisor fallback", thinking, error);
     }
 
+    /**
+     * 执行Single
+     *
+     * @param task 任务
+     * @param history 参数
+     * @param listener 监听器
+     * @param cancelled 参数
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private ChatResponse executeSingle(String task,
                                        List<ChatMessage> history,
                                        LLMAgentListener listener,
@@ -847,6 +1130,13 @@ public final class LLMAgentRuntime {
         }
     }
 
+    /**
+     * 创建Plan
+     *
+     * @param task 任务
+     * @param context 上下文
+     * @return 处理结果
+     */
     private PlanDecision createPlan(String task, String context) {
         String toolCatalog = this.toolCatalog();
         boolean hasSession = this.hasSession();
@@ -948,6 +1238,12 @@ public final class LLMAgentRuntime {
         }
     }
 
+    /**
+     * 规范化Plan
+     *
+     * @param plan 参数
+     * @return 处理结果
+     */
     private LLMAgentPlan normalizePlan(LLMAgentPlan plan) {
         List<LLMAgentStep> steps = new ArrayList<>(plan.steps().size());
         for (int index = 0; index < plan.steps().size(); index++) {
@@ -962,6 +1258,12 @@ public final class LLMAgentRuntime {
         return new LLMAgentPlan(plan.objective(), steps);
     }
 
+    /**
+     * 规范化Agent类型
+     *
+     * @param type 类型
+     * @return 处理结果
+     */
     private LLMAgentType normalizeAgentType(LLMAgentType type) {
         if (type == LLMAgentType.MCP && !this.hasMcp()) {
             return this.fallbackAgentType();
@@ -978,6 +1280,18 @@ public final class LLMAgentRuntime {
         return type;
     }
 
+    /**
+     * 执行步骤
+     *
+     * @param task 任务
+     * @param context 上下文
+     * @param plan 参数
+     * @param previous 前一个
+     * @param step 步骤
+     * @param cancelled 参数
+     * @param listener 监听器
+     * @return 处理结果
+     */
     private LLMAgentStepResult executeStep(String task,
                                            String context,
                                            LLMAgentPlan plan,
@@ -1057,6 +1371,18 @@ public final class LLMAgentRuntime {
         }
     }
 
+    /**
+     * 执行StreamingWorker
+     *
+     * @param type 类型
+     * @param system 参数
+     * @param prompt 参数
+     * @param trace 跟踪信息
+     * @param listener 监听器
+     * @param cancelled 参数
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private ChatResponse executeStreamingWorker(LLMAgentType type,
                                                String system,
                                                String prompt,
@@ -1067,6 +1393,18 @@ public final class LLMAgentRuntime {
                 services -> this.configureTools(services, type));
     }
 
+    /**
+     * 执行StreamingAgent
+     *
+     * @param system 参数
+     * @param prompt 参数
+     * @param trace 跟踪信息
+     * @param listener 监听器
+     * @param cancelled 参数
+     * @param toolConfigurer toolConfigurer
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private ChatResponse executeStreamingAgent(String system,
                                                String prompt,
                                                AtomicReference<LLMAgentTrace> trace,
@@ -1080,6 +1418,18 @@ public final class LLMAgentRuntime {
                 (retry, error) -> resetTraceForRetry(trace, listener));
     }
 
+    /**
+     * 执行StreamingAgent尝试
+     *
+     * @param system 参数
+     * @param prompt 参数
+     * @param trace 跟踪信息
+     * @param listener 监听器
+     * @param cancelled 参数
+     * @param toolConfigurer toolConfigurer
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private ChatResponse executeStreamingAgentAttempt(String system,
                                                       String prompt,
                                                       AtomicReference<LLMAgentTrace> trace,
@@ -1134,6 +1484,12 @@ public final class LLMAgentRuntime {
         return response.get();
     }
 
+    /**
+     * 重置跟踪信息For重试
+     *
+     * @param trace 跟踪信息
+     * @param listener 监听器
+     */
     private static void resetTraceForRetry(AtomicReference<LLMAgentTrace> trace,
                                            LLMAgentListener listener) {
         LLMAgentTrace previous = trace.get();
@@ -1147,6 +1503,13 @@ public final class LLMAgentRuntime {
         notifyTrace(listener, reset);
     }
 
+    /**
+     * 追加跟踪信息Thinking
+     *
+     * @param trace 跟踪信息
+     * @param listener 监听器
+     * @param text 文本
+     */
     private static void appendTraceThinking(AtomicReference<LLMAgentTrace> trace,
                                             LLMAgentListener listener,
                                             String text) {
@@ -1158,6 +1521,13 @@ public final class LLMAgentRuntime {
         notifyTrace(listener, updated);
     }
 
+    /**
+     * 追加跟踪信息Conclusion
+     *
+     * @param trace 跟踪信息
+     * @param listener 监听器
+     * @param text 文本
+     */
     private static void appendTraceConclusion(AtomicReference<LLMAgentTrace> trace,
                                               LLMAgentListener listener,
                                               String text) {
@@ -1169,15 +1539,36 @@ public final class LLMAgentRuntime {
         notifyTrace(listener, updated);
     }
 
+    /**
+     * 执行configureTools处理
+     *
+     * @param <T> 泛型类型
+     * @param services 参数
+     * @param type 类型
+     */
     private <T> void configureTools(AiServices<T> services, LLMAgentType type) {
         List<LLMTools> selected = this.toolsFor(type);
         this.configureTools(services, selected, type == LLMAgentType.MCP);
     }
 
+    /**
+     * 执行configureAllTools处理
+     *
+     * @param <T> 泛型类型
+     * @param services 参数
+     */
     private <T> void configureAllTools(AiServices<T> services) {
         this.configureTools(services, this.tools, true);
     }
 
+    /**
+     * 执行configureTools处理
+     *
+     * @param <T> 泛型类型
+     * @param services 参数
+     * @param selected 参数
+     * @param includeMcp includeMcp
+     */
     private <T> void configureTools(AiServices<T> services,
                                     List<LLMTools> selected,
                                     boolean includeMcp) {
@@ -1219,6 +1610,18 @@ public final class LLMAgentRuntime {
         }
     }
 
+    /**
+     * 获取synthesize
+     *
+     * @param task 任务
+     * @param context 上下文
+     * @param plan 参数
+     * @param results 参数
+     * @param listener 监听器
+     * @param cancelled 参数
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private ChatResponse synthesize(String task,
                                     String context,
                                     LLMAgentPlan plan,
@@ -1275,6 +1678,17 @@ public final class LLMAgentRuntime {
         }
     }
 
+    /**
+     * 获取流
+     *
+     * @param request 请求
+     * @param listener 监听器
+     * @param cancelled 参数
+     * @param onThinking onThinking
+     * @param onResponse on响应
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private ChatResponse stream(ChatRequest request,
                                 LLMAgentListener listener,
                                 BooleanSupplier cancelled,
@@ -1327,6 +1741,11 @@ public final class LLMAgentRuntime {
         return response.get();
     }
 
+    /**
+     * 获取toolCatalog
+     *
+     * @return 结果字符串
+     */
     private String toolCatalog() {
         StringBuilder result = new StringBuilder();
         if (this.hasSession()) {
@@ -1360,6 +1779,12 @@ public final class LLMAgentRuntime {
         return result.toString();
     }
 
+    /**
+     * 获取workerSystem消息
+     *
+     * @param type 类型
+     * @return 结果字符串
+     */
     private String workerSystemMessage(LLMAgentType type) {
         String domain = switch (type) {
             case CONNECTION -> this.sessionSystemMessage;
@@ -1388,6 +1813,11 @@ public final class LLMAgentRuntime {
         return result;
     }
 
+    /**
+     * 获取singleSystem消息
+     *
+     * @return 结果字符串
+     */
     private String singleSystemMessage() {
         String mcp = this.hasMcp() ? this.mcpSystemMessage : "";
         return LLMUtil.joinSystemMessages(
@@ -1410,6 +1840,12 @@ public final class LLMAgentRuntime {
                 this.languageSystemMessage);
     }
 
+    /**
+     * 获取toolsFor
+     *
+     * @param type 类型
+     * @return 结果集合
+     */
     private List<LLMTools> toolsFor(LLMAgentType type) {
         if (type == LLMAgentType.MCP) {
             return List.of();
@@ -1429,6 +1865,12 @@ public final class LLMAgentRuntime {
                 : List.of();
     }
 
+    /**
+     * 获取toolsByScopes
+     *
+     * @param scopes 参数
+     * @return 结果集合
+     */
     private List<LLMTools> toolsByScopes(LLMToolScope... scopes) {
         Set<LLMToolScope> allowed = Set.of(scopes);
         return this.tools.stream()
@@ -1437,38 +1879,79 @@ public final class LLMAgentRuntime {
                 .toList();
     }
 
+    /**
+     * 判断是否包含会话
+     *
+     * @return 是否满足条件
+     */
     private boolean hasSession() {
         return this.allowsScope(LLMToolScope.SESSION)
                 && this.tools.stream().anyMatch(tool -> tool.scope() == LLMToolScope.SESSION);
     }
 
+    /**
+     * 判断是否包含Internal
+     *
+     * @return 是否满足条件
+     */
     private boolean hasInternal() {
         return this.allowsScope(LLMToolScope.INTERNAL)
                 && this.tools.stream().anyMatch(tool -> tool.scope() == LLMToolScope.INTERNAL);
     }
 
+    /**
+     * 判断是否包含Local
+     *
+     * @return 是否满足条件
+     */
     private boolean hasLocal() {
         return this.allowsScope(LLMToolScope.LOCAL_EXECUTION)
                 && this.tools.stream().anyMatch(tool -> tool.scope() == LLMToolScope.LOCAL_EXECUTION);
     }
 
+    /**
+     * 判断是否包含Mcp
+     *
+     * @return 是否满足条件
+     */
     private boolean hasMcp() {
         return this.allowsScope(LLMToolScope.MCP)
                 && this.mcpSession != null && this.mcpSession.hasClients();
     }
 
+    /**
+     * 判断是否allows作用域
+     *
+     * @param scope 作用域
+     * @return 是否满足条件
+     */
     private boolean allowsScope(LLMToolScope scope) {
         return this.toolPolicy == null || this.toolPolicy.exposes(scope);
     }
 
+    /**
+     * 获取policyPrompt
+     *
+     * @return 结果字符串
+     */
     private String policyPrompt() {
         return this.toolPolicy == null ? "" : this.toolPolicy.promptText();
     }
 
+    /**
+     * 获取visibleSkillSystem消息
+     *
+     * @return 结果字符串
+     */
     private String visibleSkillSystemMessage() {
         return this.allowsScope(LLMToolScope.SKILL) ? this.skillSystemMessage : "";
     }
 
+    /**
+     * 获取会话作用域Prompt
+     *
+     * @return 结果字符串
+     */
     private String sessionScopePrompt() {
         if (this.sessionContext != null && this.sessionContext.available()) {
             return this.sessionContext.promptText();
@@ -1480,6 +1963,12 @@ public final class LLMAgentRuntime {
                 """;
     }
 
+    /**
+     * 拼接SystemMessages
+     *
+     * @param messages 参数
+     * @return 结果字符串
+     */
     private static String joinSystemMessages(String... messages) {
         StringBuilder result = new StringBuilder();
         for (String message : messages) {
@@ -1494,6 +1983,12 @@ public final class LLMAgentRuntime {
         return result.toString();
     }
 
+    /**
+     * 获取toolNames
+     *
+     * @param tools 参数
+     * @return 结果字符串
+     */
     private static List<String> toolNames(List<LLMTools> tools) {
         List<String> result = new ArrayList<>();
         for (LLMTools tool : tools) {
@@ -1504,6 +1999,14 @@ public final class LLMAgentRuntime {
         return result;
     }
 
+    /**
+     * 解析Plan
+     *
+     * @param text 文本
+     * @param task 任务
+     * @param maxSteps 最大值Steps
+     * @return 处理结果
+     */
     private static LLMAgentPlan parsePlan(String text, String task, int maxSteps) {
         if (text == null || text.isBlank()) {
             return null;
@@ -1558,6 +2061,12 @@ public final class LLMAgentRuntime {
         }
     }
 
+    /**
+     * 获取reindex
+     *
+     * @param steps 参数
+     * @return 结果集合
+     */
     private static List<LLMAgentStep> reindex(List<LLMAgentStep> steps) {
         List<LLMAgentStep> result = new ArrayList<>(steps.size());
         for (int index = 0; index < steps.size(); index++) {
@@ -1568,6 +2077,12 @@ public final class LLMAgentRuntime {
         return result;
     }
 
+    /**
+     * 获取fallbackPlan
+     *
+     * @param task 任务
+     * @return 处理结果
+     */
     private LLMAgentPlan fallbackPlan(String task) {
         return new LLMAgentPlan(task,
                 List.of(new LLMAgentStep(0,
@@ -1575,6 +2090,11 @@ public final class LLMAgentRuntime {
                         task, "Fallback single-agent execution")));
     }
 
+    /**
+     * 获取fallbackAgent类型
+     *
+     * @return 处理结果
+     */
     private LLMAgentType fallbackAgentType() {
         if (this.hasSession()) {
             return LLMAgentType.CONNECTION;
@@ -1588,6 +2108,12 @@ public final class LLMAgentRuntime {
         return LLMAgentType.INTERNAL;
     }
 
+    /**
+     * 格式化History
+     *
+     * @param history 参数
+     * @return 结果字符串
+     */
     private static String formatHistory(List<ChatMessage> history) {
         if (history == null || history.isEmpty()) {
             return "(none)";
@@ -1605,6 +2131,12 @@ public final class LLMAgentRuntime {
         return result.isEmpty() ? "(none)" : result.toString();
     }
 
+    /**
+     * 格式化Results
+     *
+     * @param results 参数
+     * @return 结果字符串
+     */
     private static String formatResults(List<LLMAgentStepResult> results) {
         if (results == null || results.isEmpty()) {
             return "(none)";
@@ -1627,16 +2159,33 @@ public final class LLMAgentRuntime {
         return result.toString();
     }
 
+    /**
+     * 确保Active
+     *
+     * @param cancelled 参数
+     */
     private static void ensureActive(BooleanSupplier cancelled) {
         if (isCancelled(cancelled) || Thread.currentThread().isInterrupted()) {
             throw new IllegalStateException("Agent request was cancelled.");
         }
     }
 
+    /**
+     * 判断是否为Cancelled
+     *
+     * @param cancelled 参数
+     * @return 是否满足条件
+     */
     private static boolean isCancelled(BooleanSupplier cancelled) {
         return cancelled != null && cancelled.getAsBoolean();
     }
 
+    /**
+     * 通知事件
+     *
+     * @param listener 监听器
+     * @param event 事件
+     */
     private static void notifyEvent(LLMAgentListener listener, LLMAgentEvent event) {
         if (listener == null || event == null) {
             return;
@@ -1648,6 +2197,12 @@ public final class LLMAgentRuntime {
         }
     }
 
+    /**
+     * 通知跟踪信息
+     *
+     * @param listener 监听器
+     * @param trace 跟踪信息
+     */
     private static void notifyTrace(LLMAgentListener listener, LLMAgentTrace trace) {
         if (listener == null || trace == null) {
             return;
@@ -1659,6 +2214,12 @@ public final class LLMAgentRuntime {
         }
     }
 
+    /**
+     * 通知Thinking
+     *
+     * @param listener 监听器
+     * @param text 文本
+     */
     private static void notifyThinking(LLMAgentListener listener, String text) {
         if (listener != null && text != null && !text.isBlank()) {
             try {
@@ -1669,6 +2230,12 @@ public final class LLMAgentRuntime {
         }
     }
 
+    /**
+     * 通知响应
+     *
+     * @param listener 监听器
+     * @param text 文本
+     */
     private static void notifyResponse(LLMAgentListener listener, String text) {
         if (listener != null && text != null && !text.isEmpty()) {
             try {
@@ -1679,10 +2246,21 @@ public final class LLMAgentRuntime {
         }
     }
 
+    /**
+     * 获取最大值Messages
+     *
+     * @return 处理结果
+     */
     int maxMessages() {
         return this.maxMessages;
     }
 
+    /**
+     * 获取failure消息
+     *
+     * @param throwable 异常
+     * @return 结果字符串
+     */
     private static String failureMessage(Throwable throwable) {
         if (throwable == null) {
             return "Unknown agent failure.";
@@ -1696,6 +2274,13 @@ public final class LLMAgentRuntime {
                 : current.getMessage();
     }
 
+    /**
+     * 获取限制
+     *
+     * @param value 值
+     * @param maxLength 最大值长度
+     * @return 结果字符串
+     */
     private static String limit(String value, int maxLength) {
         if (value == null || value.length() <= maxLength) {
             return value;
@@ -1703,6 +2288,12 @@ public final class LLMAgentRuntime {
         return value.substring(0, maxLength) + "\n...[truncated]";
     }
 
+    /**
+     * 获取值
+     *
+     * @param text 文本
+     * @return 结果字符串
+     */
     private static String value(String text) {
         return text == null ? "" : text;
     }
@@ -1710,18 +2301,36 @@ public final class LLMAgentRuntime {
     @FunctionalInterface
     private interface Planner {
 
+        /**
+         * 获取plan
+         *
+         * @param message 消息
+         * @return 处理结果
+         */
         ChatResponse plan(String message);
     }
 
     @FunctionalInterface
     private interface Worker {
 
+        /**
+         * 获取work
+         *
+         * @param message 消息
+         * @return 处理结果
+         */
         ChatResponse work(String message);
     }
 
     @FunctionalInterface
     private interface StreamingWorker {
 
+        /**
+         * 获取work
+         *
+         * @param message 消息
+         * @return 处理结果
+         */
         TokenStream work(String message);
     }
 

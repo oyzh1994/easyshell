@@ -34,6 +34,8 @@ public class ShellShortcutStore extends JdbcStandardStore<ShellShortcut> {
 
     /**
      * Saves and replaces the active in-memory shortcut configuration.
+     *
+     * @param shortcut 参数
      */
     public boolean replace(ShellShortcut shortcut) {
         if (shortcut == null) {

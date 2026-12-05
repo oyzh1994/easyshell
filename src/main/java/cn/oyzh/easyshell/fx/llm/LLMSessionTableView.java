@@ -25,26 +25,56 @@ public class LLMSessionTableView extends FXTableView<LLMSession> {
 
     private Runnable deleteAction;
 
+    /**
+     * 获取RestoreAction
+     *
+     * @return 获取到的RestoreAction
+     */
     public Runnable getRestoreAction() {
         return restoreAction;
     }
 
+    /**
+     * 设置RestoreAction
+     *
+     * @param restoreAction restoreAction
+     */
     public void setRestoreAction(Runnable restoreAction) {
         this.restoreAction = restoreAction;
     }
 
+    /**
+     * 获取编辑Action
+     *
+     * @return 获取到的编辑Action
+     */
     public Runnable getEditAction() {
         return editAction;
     }
 
+    /**
+     * 设置编辑Action
+     *
+     * @param editAction 编辑Action
+     */
     public void setEditAction(Runnable editAction) {
         this.editAction = editAction;
     }
 
+    /**
+     * 获取删除Action
+     *
+     * @return 获取到的删除Action
+     */
     public Runnable getDeleteAction() {
         return deleteAction;
     }
 
+    /**
+     * 设置删除Action
+     *
+     * @param deleteAction 删除Action
+     */
     public void setDeleteAction(Runnable deleteAction) {
         this.deleteAction = deleteAction;
     }

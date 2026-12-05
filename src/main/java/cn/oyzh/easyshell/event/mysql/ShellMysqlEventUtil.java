@@ -50,6 +50,11 @@ import cn.oyzh.event.EventUtil;
  * @since 2025-11-11
  */
 public class ShellMysqlEventUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellMysqlEventUtil() {
+    }
 
     /**
      * 表打开事件

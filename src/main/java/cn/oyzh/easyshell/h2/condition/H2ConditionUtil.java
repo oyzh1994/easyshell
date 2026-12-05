@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * H2 查询条件工具。
  *
- * @since 2026-11-02
+ * @since 2026-11-29
  */
 public class H2ConditionUtil {
 
@@ -28,9 +28,15 @@ public class H2ConditionUtil {
         DBConditionManager.registerInitializer(DBDialect.H2, H2ConditionUtil::init);
     }
 
+    /**
+     * 构造H2ConditionUtil实例
+     */
     private H2ConditionUtil() {
     }
 
+    /**
+     * 初始化
+     */
     public static void init() {
         for (DBCondition condition : List.of(
                 DBContainsCondition.of(DBDialect.H2),
@@ -93,6 +99,13 @@ public class H2ConditionUtil {
 //        return condition instanceof DBBetweenCondition;
 //    }
 
+    /**
+     * 获取generate节点
+     *
+     * @param column 列
+     * @param condition 条件
+     * @return 结果集合
+     */
     public static List<Node> generateNode(H2Column column, DBCondition condition) {
         condition = condition == null ? DBConditionManager.conditions(DBDialect.H2).getFirst() : condition;
         List<Node> nodes = new ArrayList<>();
@@ -115,6 +128,12 @@ public class H2ConditionUtil {
         return nodes;
     }
 
+    /**
+     * 设置节点值
+     *
+     * @param controls 参数
+     * @param value 值
+     */
     public static void setNodeVal(List<Node> controls, Object value) {
         for (int index = 0; index < controls.size(); index++) {
             if (value instanceof List<?> list) {
@@ -125,6 +144,13 @@ public class H2ConditionUtil {
         }
     }
 
+    /**
+     * 获取节点值
+     *
+     * @param controls 参数
+     * @return 获取到的节点值
+     * @throws Exception 异常
+     */
     public static Object getNodeVal(List<Node> controls) throws Exception {
         if (controls == null || controls.isEmpty()) {
             return null;

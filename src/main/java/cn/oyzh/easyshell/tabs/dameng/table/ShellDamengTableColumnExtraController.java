@@ -85,6 +85,9 @@ public class ShellDamengTableColumnExtraController extends SubTabController {
 
     private boolean ignoreChanged;
 
+    /**
+     * 应用
+     */
     private void apply() {
         try {
             if (this.ignoreChanged || this.column == null) {
@@ -156,6 +159,9 @@ public class ShellDamengTableColumnExtraController extends SubTabController {
         }
     }
 
+    /**
+     * 执行Init
+     */
     public void doInit() {
         this.ignoreChanged = true;
         if (this.column == null) {
@@ -227,10 +233,20 @@ public class ShellDamengTableColumnExtraController extends SubTabController {
         this.ignoreChanged = false;
     }
 
+    /**
+     * 判断是否generatedKindSelected
+     *
+     * @return 是否满足条件
+     */
     private boolean generatedKindSelected() {
         return DamengColumn.KIND_GENERATED.equals(this.columnKind.getValue());
     }
 
+    /**
+     * 更新KindLayout
+     *
+     * @param generated 参数
+     */
     private void updateKindLayout(boolean generated) {
         if (generated) {
             this.defaultValueBox.disappear();
@@ -251,6 +267,9 @@ public class ShellDamengTableColumnExtraController extends SubTabController {
         }
     }
 
+    /**
+     * 执行on列KindChanged处理
+     */
     private void onColumnKindChanged() {
         if (this.ignoreChanged || this.column == null) {
             return;

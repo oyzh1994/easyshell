@@ -109,6 +109,7 @@ public class ShellDamengViewFactory {
      * 修改模式
      *
      * @param connectItem 根节点
+     * @param schema 参数
      */
     public static void updateSchema(DamengSchema schema, ShellDamengRootTreeItem connectItem) {
         try {

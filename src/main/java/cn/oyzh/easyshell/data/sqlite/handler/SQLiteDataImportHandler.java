@@ -22,7 +22,7 @@ import cn.oyzh.fx.db.param.DBColumnSelectParam;
 /**
  * SQLite 数据导入处理器。
  *
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class SQLiteDataImportHandler extends DBDataImportHandler<String> {
 
@@ -32,6 +32,12 @@ public class SQLiteDataImportHandler extends DBDataImportHandler<String> {
 
     private List<SQLiteDataImportFile> files;
 
+    /**
+     * 构造SQLiteDataImportHandler实例
+     *
+     * @param client 客户端
+     * @param dbName 数据库名称
+     */
     public SQLiteDataImportHandler(ShellSqliteClient client, String dbName) {
         super(DBDialect.SQLITE);
         this.dbName = dbName;
@@ -58,6 +64,12 @@ public class SQLiteDataImportHandler extends DBDataImportHandler<String> {
         this.message("Import Finished");
     }
 
+    /**
+     * 执行import文件处理
+     *
+     * @param file 文件
+     * @throws Exception 异常
+     */
     private void importFile(SQLiteDataImportFile file) throws Exception {
         String tableName = file.getTargetTableName();
         List<SQLiteColumn> columns = this.client.selectColumns(new DBColumnSelectParam(null, null, tableName));
@@ -82,6 +94,13 @@ public class SQLiteDataImportHandler extends DBDataImportHandler<String> {
         }
     }
 
+    /**
+     * 初始化读取器
+     *
+     * @param file 文件
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private DBDataTypeFileReader initReader(File file) throws Exception {
         if (this.isCsvType()) {
             return new DBDataCsvTypeFileReader(file, this.config);
@@ -123,46 +142,101 @@ public class SQLiteDataImportHandler extends DBDataImportHandler<String> {
         return false;
     }
 
+    /**
+     * 设置Files
+     *
+     * @param files 参数
+     */
     public void setFiles(List<SQLiteDataImportFile> files) {
         this.files = files;
     }
 
+    /**
+     * 获取配置
+     *
+     * @return 获取到的配置
+     */
     public DBDataImportConfig getConfig() {
         return this.config;
     }
 
+    /**
+     * 执行import模式处理
+     *
+     * @param value 值
+     */
     public void importMode(String value) {
         this.config.setImportMode(value);
     }
 
+    /**
+     * 执行列索引处理
+     *
+     * @param value 值
+     */
     public void columnIndex(int value) {
         this.config.setColumnIndex(value);
     }
 
+    /**
+     * 执行数据行Starts处理
+     *
+     * @param value 值
+     */
     public void dataRowStarts(int value) {
         this.config.setDataRowStarts(value);
     }
 
+    /**
+     * 执行记录Label处理
+     *
+     * @param value 值
+     */
     public void recordLabel(String value) {
         this.config.setRecordLabel(value);
     }
 
+    /**
+     * 将attr转换为列
+     *
+     * @param value 值
+     */
     public void attrToColumn(boolean value) {
         this.config.setAttrToColumn(value);
     }
 
+    /**
+     * 执行记录分隔符处理
+     *
+     * @param value 值
+     */
     public void recordSeparator(String value) {
         this.config.setRecordSeparator(value);
     }
 
+    /**
+     * 执行txtIdentifier处理
+     *
+     * @param value 值
+     */
     public void txtIdentifier(String value) {
         this.config.setTxtIdentifier(value);
     }
 
+    /**
+     * 执行字段分隔符处理
+     *
+     * @param value 值
+     */
     public void fieldSeparator(String value) {
         this.config.setFieldSeparator(value);
     }
 
+    /**
+     * 执行日期格式处理
+     *
+     * @param value 值
+     */
     public void dateFormat(String value) {
         this.config.setDateFormat(value);
     }

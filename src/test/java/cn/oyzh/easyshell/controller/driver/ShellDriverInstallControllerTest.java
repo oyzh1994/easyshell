@@ -12,6 +12,9 @@ import static org.junit.Assert.assertEquals;
  */
 public class ShellDriverInstallControllerTest {
 
+    /**
+     * 执行missingDriver类型Selects默认值DriverThat类型处理
+     */
     @Test
     public void missingDriverTypeSelectsDefaultDriverOfThatType() {
         JdbcDriver mysqlLegacy = driver("mysql-legacy", "MYSQL", false);
@@ -22,6 +25,9 @@ public class ShellDriverInstallControllerTest {
                         List.of(mysqlLegacy, oracle, mysqlDefault), "mysql"));
     }
 
+    /**
+     * 将missingDriver类型FallsBack转换为FirstMatchingOrFirstAvailableDriver
+     */
     @Test
     public void missingDriverTypeFallsBackToFirstMatchingOrFirstAvailableDriver() {
         JdbcDriver mysql = driver("mysql", "MYSQL", false);
@@ -37,6 +43,14 @@ public class ShellDriverInstallControllerTest {
                         List.of(oracle, mysql), null));
     }
 
+    /**
+     * 获取driver
+     *
+     * @param id 标识
+     * @param type 类型
+     * @param defaultDriver 默认值Driver
+     * @return 处理结果
+     */
     private static JdbcDriver driver(String id, String type, boolean defaultDriver) {
         JdbcDriver driver = new JdbcDriver();
         driver.setId(id);

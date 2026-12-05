@@ -98,6 +98,12 @@ public class ShellRDPClient implements ShellBaseClient {
         }
     }
 
+    /**
+     * 初始化ProxyTunnel
+     *
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private InetSocketAddress initProxyTunnel() throws IOException {
         if (!this.shellConnect.isEnableProxy()) {
             return new InetSocketAddress(this.shellConnect.hostIp(), this.shellConnect.hostPort());
@@ -114,6 +120,9 @@ public class ShellRDPClient implements ShellBaseClient {
         return this.proxyTunnel.start();
     }
 
+    /**
+     * 关闭ProxyTunnel
+     */
     private void closeProxyTunnel() {
         if (this.proxyTunnel != null) {
             this.proxyTunnel.close();

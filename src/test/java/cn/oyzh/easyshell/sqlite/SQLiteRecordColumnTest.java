@@ -46,6 +46,11 @@ import static org.junit.Assert.assertTrue;
  */
 public class SQLiteRecordColumnTest {
 
+    /**
+     * 启动JavaFx
+     *
+     * @throws Exception 异常
+     */
     @BeforeClass
     public static void startJavaFx() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -57,6 +62,11 @@ public class SQLiteRecordColumnTest {
         assertTrue("JavaFX toolkit startup timed out", startup.await(20, TimeUnit.SECONDS));
     }
 
+    /**
+     * 测试记录列头信息ShowsGraphicOnly
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testRecordColumnHeaderShowsGraphicOnly() throws Exception {
         String base = Files.readString(Path.of(
@@ -77,6 +87,11 @@ public class SQLiteRecordColumnTest {
         assertTrue(resultTableSource.contains("new ShellDBRecordColumn<>(column)"));
     }
 
+    /**
+     * 测试记录列头信息上下文Menu
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testRecordColumnHeaderContextMenu() throws Throwable {
         AtomicReference<Throwable> error = new AtomicReference<>();
@@ -114,6 +129,11 @@ public class SQLiteRecordColumnTest {
         }
     }
 
+    /**
+     * 测试列头信息SwitchesPersisted
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testColumnHeaderSwitchesPersisted() throws Throwable {
         AtomicReference<Throwable> error = new AtomicReference<>();
@@ -166,6 +186,11 @@ public class SQLiteRecordColumnTest {
         setting.setShowColumnComment(true);
     }
 
+    /**
+     * 测试查询结果Uses记录列上下文Menu
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testQueryResultUsesRecordColumnContextMenu() throws Throwable {
         AtomicReference<Throwable> error = new AtomicReference<>();
@@ -189,6 +214,11 @@ public class SQLiteRecordColumnTest {
         }
     }
 
+    /**
+     * 测试记录MenuContainsSQLActions
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testRecordMenuContainsSqlActions() throws Exception {
         String source = Files.readString(Path.of(
@@ -199,6 +229,9 @@ public class SQLiteRecordColumnTest {
                 "MenuItemHelper.copyAsUpdateStatement_no_graphic(property::vCopyAsUpdateSql)"));
     }
 
+    /**
+     * 测试记录SQLGeneration
+     */
     @Test
     public void testRecordSqlGeneration() {
         SQLiteColumn id = this.column("id", "INTEGER");
@@ -218,6 +251,11 @@ public class SQLiteRecordColumnTest {
                 ShellSqliteDataUtil.toUpdateSql(record.getColumns(), record));
     }
 
+    /**
+     * 测试SQLiteUses文本EditorsExceptPrimary键
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testSQLiteUsesTextEditorsExceptPrimaryKey() throws Exception {
         ShellSqliteColumnUtil.init();
@@ -249,6 +287,9 @@ public class SQLiteRecordColumnTest {
         }
     }
 
+    /**
+     * 测试清空状态PublishesSingle状态Refresh
+     */
     @Test
     public void testClearStatusPublishesSingleStatusRefresh() {
         SQLiteColumn id = this.column("id", "INTEGER");
@@ -279,6 +320,13 @@ public class SQLiteRecordColumnTest {
         }
     }
 
+    /**
+     * 获取列
+     *
+     * @param name 名称
+     * @param type 类型
+     * @return 处理结果
+     */
     private SQLiteColumn column(String name, String type) {
         SQLiteColumn column = new SQLiteColumn();
         column.setName(name);

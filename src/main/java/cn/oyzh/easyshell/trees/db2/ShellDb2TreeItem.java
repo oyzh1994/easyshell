@@ -9,7 +9,7 @@ import cn.oyzh.fx.gui.tree.view.RichTreeView;
  * Db2数据库树节点
  *
  * @author oyzh
- * @since 2025-11-06
+ * @since 2026-11-29
  */
 public abstract class ShellDb2TreeItem<V extends RichTreeItemValue> extends ShellDBTreeItem<V, ShellDb2Client> {
 

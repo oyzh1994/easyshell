@@ -6,7 +6,7 @@ import java.util.Locale;
  * Agent worker tool domain.
  *
  * @author oyzh
- * @since 2026-11-20
+ * @since 2026-11-21
  */
 public enum LLMAgentType {
 
@@ -18,6 +18,12 @@ public enum LLMAgentType {
 
     MCP;
 
+    /**
+     * 从
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     public static LLMAgentType from(String value) {
         if (value == null) {
             return CONNECTION;

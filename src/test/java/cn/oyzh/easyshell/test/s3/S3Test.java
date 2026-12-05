@@ -11,6 +11,11 @@ import org.junit.Test;
  */
 public class S3Test {
 
+    /**
+     * 执行test1处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void test1() throws Exception {
         String appId = ShellS3Util.getAppId("", "");

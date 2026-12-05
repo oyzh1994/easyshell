@@ -262,11 +262,6 @@ public abstract class ShellDBDatabaseTreeItem<V extends RichTreeItemValue, T ext
         return this.client().existIndex(this.scopeName(), null, indexName);
     }
 
-    /**
-     * 删除索引
-     *
-     * @param index 索引
-     */
     @Override
     public void dropIndex(DBIndex index) {
         this.client().dropIndex(index);

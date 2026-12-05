@@ -16,10 +16,20 @@ public class ShellValkeyKeyFlushedEvent extends Event<Integer> {
      */
     private ShellConnect connect;
 
+    /**
+     * 获取Connect
+     *
+     * @return 获取到的Connect
+     */
     public ShellConnect getConnect() {
         return connect;
     }
 
+    /**
+     * 设置Connect
+     *
+     * @param connect 参数
+     */
     public void setConnect(ShellConnect connect) {
         this.connect = connect;
     }

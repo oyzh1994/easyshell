@@ -29,7 +29,7 @@ import javafx.fxml.FXML;
  * db序列内容组件
  *
  * @author oyzh
- * @since 2025-11-06
+ * @since 2026-10-21
  */
 public class ShellPostgresqlSequenceDesignTabController extends RichTabController {
 

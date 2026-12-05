@@ -23,10 +23,22 @@ public class ShellMongoLLMTools implements LLMTools {
 
     private ShellMongoClient client;
 
+    /**
+     * 设置客户端
+     *
+     * @param client 客户端
+     */
     public void setClient(ShellMongoClient client) {
         this.client = client;
     }
 
+    /**
+     * 运行命令
+     *
+     * @param database 数据库
+     * @param command 命令
+     * @return 结果字符串
+     */
     @Tool(name = "run_command", value = "Run a standard MongoDB database command encoded as a strict JSON object")
     public String runCommand(
             @P(name = "database", value = "MongoDB database name") String database,
@@ -58,6 +70,13 @@ public class ShellMongoLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 执行Script
+     *
+     * @param database 数据库
+     * @param script 参数
+     * @return 结果字符串
+     */
     @Tool(name = "execute_script", value = "Execute a MongoDB shell script on the bound connection")
     public String executeScript(
             @P(name = "database", value = "MongoDB database name") String database,
@@ -80,11 +99,23 @@ public class ShellMongoLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取example
+     *
+     * @return 结果字符串
+     */
     @Tool(name = "mongo_examples", value = "Return MongoDB runCommand and shell syntax examples")
     public String example() {
         return LLMUtil.readLlmText("mongo_example.txt");
     }
 
+    /**
+     * 获取列表Databases
+     *
+     * @param filter 参数
+     * @param maxResults 最大值Results
+     * @return 结果字符串
+     */
     @Tool(name = "mongo_list_databases", value = "List MongoDB databases on the bound connection")
     public String listDatabases(
             @P(name = "filter", value = "Optional case-insensitive database name filter") String filter,
@@ -99,6 +130,14 @@ public class ShellMongoLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取列表Collections
+     *
+     * @param database 数据库
+     * @param filter 参数
+     * @param maxResults 最大值Results
+     * @return 结果字符串
+     */
     @Tool(name = "mongo_list_collections", value = "List collections in a MongoDB database")
     public String listCollections(
             @P(name = "database", value = "MongoDB database name") String database,
@@ -121,6 +160,14 @@ public class ShellMongoLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取列表Buckets
+     *
+     * @param database 数据库
+     * @param filter 参数
+     * @param maxResults 最大值Results
+     * @return 结果字符串
+     */
     @Tool(name = "list_buckets", value = "List GridFS buckets in a MongoDB database")
     public String listBuckets(
             @P(name = "database", value = "MongoDB database name") String database,
@@ -143,6 +190,14 @@ public class ShellMongoLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取列表Functions
+     *
+     * @param database 数据库
+     * @param filter 参数
+     * @param maxResults 最大值Results
+     * @return 结果字符串
+     */
     @Tool(name = "list_functions", value = "List stored JavaScript functions in a MongoDB database")
     public String listFunctions(
             @P(name = "database", value = "MongoDB database name") String database,
@@ -165,6 +220,13 @@ public class ShellMongoLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取列表Users
+     *
+     * @param database 数据库
+     * @param maxResults 最大值Results
+     * @return 结果字符串
+     */
     @Tool(name = "list_users", value = "List MongoDB users and roles without exposing passwords")
     public String listUsers(
             @P(name = "database", value = "MongoDB database name") String database,
@@ -195,6 +257,11 @@ public class ShellMongoLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取服务端版本
+     *
+     * @return 获取到的服务端版本
+     */
     @Tool(name = "mongo_get_server_version", value = "Get the MongoDB server version")
     public String getServerVersion() {
         if (this.client == null) {
@@ -207,6 +274,12 @@ public class ShellMongoLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取ping数据库
+     *
+     * @param database 数据库
+     * @return 结果字符串
+     */
     @Tool(name = "ping_database", value = "Check whether a MongoDB database responds to ping")
     public String pingDatabase(
             @P(name = "database", value = "MongoDB database name") String database) {
@@ -223,6 +296,13 @@ public class ShellMongoLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 统计Collection
+     *
+     * @param database 数据库
+     * @param collection 参数
+     * @return 结果字符串
+     */
     @Tool(name = "count_collection", value = "Count documents in a MongoDB collection using a read-only count command")
     public String countCollection(
             @P(name = "database", value = "MongoDB database name") String database,

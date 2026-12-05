@@ -108,9 +108,6 @@ public class ShellMysqlFunctionTreeItem extends ShellDBFunctionTreeItem<ShellDBO
         }
     }
 
-    /**
-     * 查看函数信息
-     */
     @Override
     public void showInfo() {
         ShellInfoViewFactory.functionInfo(this::loadFunctionInfo);

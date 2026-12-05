@@ -34,6 +34,11 @@ public class ShellDBViewOpenEvent extends Event<ShellDBViewTreeItem<?, ?, ?, ?>>
         return dbItem;
     }
 
+    /**
+     * 设置数据库Item
+     *
+     * @param dbItem 数据库Item
+     */
     public void setDbItem(ShellDBTreeItem<?, ?> dbItem) {
         this.dbItem = dbItem;
     }

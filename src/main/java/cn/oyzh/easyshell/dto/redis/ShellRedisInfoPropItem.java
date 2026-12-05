@@ -31,7 +31,9 @@ public class ShellRedisInfoPropItem {
         this.setValue(value);
     }
 
-    /** 获取名称属性 */
+    /**
+     * 获取名称属性
+     */
     public SimpleStringProperty nameProperty() {
         if (this.nameProperty == null) {
             this.nameProperty = new SimpleStringProperty();
@@ -39,7 +41,9 @@ public class ShellRedisInfoPropItem {
         return nameProperty;
     }
 
-    /** 获取值属性 */
+    /**
+     * 获取值属性
+     */
     public SimpleStringProperty valueProperty() {
         if (this.valueProperty == null) {
             this.valueProperty = new SimpleStringProperty();
@@ -47,22 +51,34 @@ public class ShellRedisInfoPropItem {
         return valueProperty;
     }
 
-    /** 设置名称 */
+    /**
+     * 设置名称
+     *
+     * @param value 值
+     */
     public void setName(String value) {
         this.nameProperty().setValue(value);
     }
 
-    /** 获取名称 */
+    /**
+     * 获取名称
+     */
     public String getName() {
         return this.nameProperty == null ? null : this.nameProperty.get();
     }
 
-    /** 设置值 */
+    /**
+     * 设置值
+     *
+     * @param value 值
+     */
     public void setValue(String value) {
         this.valueProperty().setValue(value);
     }
 
-    /** 获取值 */
+    /**
+     * 获取值
+     */
     public String getValue() {
         return this.valueProperty == null ? null : this.valueProperty.get();
     }

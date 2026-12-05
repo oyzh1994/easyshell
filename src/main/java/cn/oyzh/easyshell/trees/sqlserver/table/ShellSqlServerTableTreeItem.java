@@ -199,9 +199,6 @@ public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBObj
         }
     }
 
-    /**
-     * 查看表信息
-     */
     @Override
     public void showInfo() {
         ShellInfoViewFactory.tableInfo(this::loadTableInfo);

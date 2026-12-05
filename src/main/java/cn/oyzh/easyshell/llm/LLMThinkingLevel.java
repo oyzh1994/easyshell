@@ -38,6 +38,12 @@ public enum LLMThinkingLevel {
      */
     MAX;
 
+    /**
+     * 从Ordinal
+     *
+     * @param ordinal 参数
+     * @return 处理结果
+     */
     public static LLMThinkingLevel fromOrdinal(Integer ordinal) {
         LLMThinkingLevel[] levels = values();
         return ordinal == null || ordinal < 0 || ordinal >= levels.length

@@ -18,6 +18,9 @@ import java.util.Set;
  */
 public final class RedisCommandBuilder {
 
+    /**
+     * 构造RedisCommandBuilder实例
+     */
     private RedisCommandBuilder() {
     }
 

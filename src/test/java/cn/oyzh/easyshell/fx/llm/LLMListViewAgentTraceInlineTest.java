@@ -36,6 +36,9 @@ import static org.junit.Assert.assertTrue;
  */
 public class LLMListViewAgentTraceInlineTest {
 
+    /**
+     * 执行agent跟踪信息StreamsInside消息Bubble处理
+     */
     @Test
     public void agentTraceStreamsInsideTheMessageBubble() {
         startToolkit();
@@ -86,6 +89,9 @@ public class LLMListViewAgentTraceInlineTest {
         }
     }
 
+    /**
+     * 执行normalThinkingCanBeHiddenWithoutHidingAnswer处理
+     */
     @Test
     public void normalThinkingCanBeHiddenWithoutHidingAnswer() {
         startToolkit();
@@ -127,6 +133,9 @@ public class LLMListViewAgentTraceInlineTest {
         }
     }
 
+    /**
+     * 执行finishedThinkingCollapsesCanBeExpandedInline处理
+     */
     @Test
     public void finishedThinkingCollapsesAndCanBeExpandedInline() {
         startToolkit();
@@ -195,6 +204,9 @@ public class LLMListViewAgentTraceInlineTest {
         }
     }
 
+    /**
+     * 执行finishedAgentThinkingCollapsesWhileResultsRemainVisible处理
+     */
     @Test
     public void finishedAgentThinkingCollapsesWhileResultsRemainVisible() {
         startToolkit();
@@ -228,6 +240,9 @@ public class LLMListViewAgentTraceInlineTest {
         }
     }
 
+    /**
+     * 执行local命令跟踪信息IsRenderedAsCollapsedSection处理
+     */
     @Test
     public void localCommandTraceIsRenderedAsCollapsedSection() {
         startToolkit();
@@ -283,6 +298,9 @@ public class LLMListViewAgentTraceInlineTest {
         }
     }
 
+    /**
+     * 执行partiallySuccessful命令组UsesYellowIndicator处理
+     */
     @Test
     public void partiallySuccessfulCommandGroupUsesYellowIndicator() {
         startToolkit();
@@ -326,6 +344,9 @@ public class LLMListViewAgentTraceInlineTest {
         }
     }
 
+    /**
+     * 执行longAgent跟踪信息AnswerShareOneEditor处理
+     */
     @Test
     public void longAgentTraceAndAnswerShareOneEditor() {
         startToolkit();
@@ -374,6 +395,11 @@ public class LLMListViewAgentTraceInlineTest {
         }
     }
 
+    /**
+     * 获取long跟踪信息
+     *
+     * @return 结果字符串
+     */
     private static String longTrace() {
         StringBuilder trace = new StringBuilder();
         for (int i = 0; i < 40; i++) {
@@ -388,6 +414,11 @@ public class LLMListViewAgentTraceInlineTest {
         return trace.toString();
     }
 
+    /**
+     * 创建上下文
+     *
+     * @return 处理结果
+     */
     private static TestContext createContext() {
         LLMListView listView = new LLMListView();
         LLMMessage message = LLMMessage.llm("final answer");
@@ -413,6 +444,14 @@ public class LLMListViewAgentTraceInlineTest {
         return new TestContext(stage, root, listView);
     }
 
+    /**
+     * 查找Styled视图
+     *
+     * @param listView 列表视图
+     * @param itemIndex item索引
+     * @param styleClass style类
+     * @return 处理结果
+     */
     private static LLMMessageView findStyledView(LLMListView listView, int itemIndex, String styleClass) {
         return runFx(() -> {
             for (Node node : listView.lookupAll("." + styleClass)) {
@@ -431,6 +470,9 @@ public class LLMListViewAgentTraceInlineTest {
         });
     }
 
+    /**
+     * 启动Toolkit
+     */
     private static void startToolkit() {
         try {
             Platform.startup(() -> {
@@ -441,6 +483,11 @@ public class LLMListViewAgentTraceInlineTest {
         }
     }
 
+    /**
+     * 运行FxWait
+     *
+     * @param task 任务
+     */
     private static void runFxAndWait(Runnable task) {
         runFx(() -> {
             task.run();
@@ -448,6 +495,13 @@ public class LLMListViewAgentTraceInlineTest {
         });
     }
 
+    /**
+     * 运行Fx
+     *
+     * @param <T> 泛型类型
+     * @param task 任务
+     * @return 处理结果
+     */
     private static <T> T runFx(FxCallable<T> task) {
         if (Platform.isFxApplicationThread()) {
             try {
@@ -480,6 +534,9 @@ public class LLMListViewAgentTraceInlineTest {
         return result.get();
     }
 
+    /**
+     * 等待ForPulse
+     */
     private static void waitForPulse() {
         runFxAndWait(() -> {
         });
@@ -499,6 +556,12 @@ public class LLMListViewAgentTraceInlineTest {
     @FunctionalInterface
     private interface FxCallable<T> {
 
+        /**
+         * 调用执行
+         *
+         * @return 处理结果
+         * @throws Exception 异常
+         */
         T call() throws Exception;
     }
 }

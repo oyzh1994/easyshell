@@ -25,6 +25,11 @@ public class ShellQueryResultMetadataTest {
         DBColumnFieldManager.registerInitializer(DBDialect.SQLITE, ShellSqliteColumnUtil::init);
     }
 
+    /**
+     * 执行enrichesH2查询结果AfterReadingRows处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void enrichesH2QueryResultAfterReadingRows() throws Exception {
         try (Connection connection = DriverManager.getConnection(
@@ -54,6 +59,11 @@ public class ShellQueryResultMetadataTest {
         }
     }
 
+    /**
+     * 执行enrichesSQLite查询结果AfterReadingRows处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void enrichesSQLiteQueryResultAfterReadingRows() throws Exception {
         try (Connection connection = DriverManager.getConnection("jdbc:sqlite::memory:")) {
@@ -84,6 +94,11 @@ public class ShellQueryResultMetadataTest {
         }
     }
 
+    /**
+     * 执行explain结果UsesRowsWithoutPreparing表Metadata处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void explainResultUsesRowsWithoutPreparingTableMetadata() throws Exception {
         try (Connection connection = DriverManager.getConnection(
@@ -110,6 +125,11 @@ public class ShellQueryResultMetadataTest {
         }
     }
 
+    /**
+     * 执行resolvesMissing结果来源FromSingle表SQL处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void resolvesMissingResultSourceFromSingleTableSql() throws Exception {
         try (Connection connection = DriverManager.getConnection(

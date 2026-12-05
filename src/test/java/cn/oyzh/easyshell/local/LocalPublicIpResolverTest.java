@@ -17,6 +17,11 @@ import static org.junit.Assert.assertTrue;
 
 public class LocalPublicIpResolverTest {
 
+    /**
+     * 执行fallsBackUntilPublicIP 地址IsFound处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void fallsBackUntilAPublicIpIsFound() throws Exception {
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
@@ -50,6 +55,9 @@ public class LocalPublicIpResolverTest {
         }
     }
 
+    /**
+     * 执行extractsIP 地址FromPlainLocalizedResponses处理
+     */
     @Test
     public void extractsIpFromPlainAndLocalizedResponses() {
         assertEquals("8.8.8.8", LocalPublicIpResolver.extractPublicIp("8.8.8.8\n"));
@@ -58,6 +66,9 @@ public class LocalPublicIpResolverTest {
         assertNull(LocalPublicIpResolver.extractPublicIp("<html>not an ip</html>"));
     }
 
+    /**
+     * 执行rejectsPrivateReservedDocumentation地址列表处理
+     */
     @Test
     public void rejectsPrivateReservedAndDocumentationAddresses() {
         assertFalse(LocalPublicIpResolver.isPublicIp("127.0.0.1"));

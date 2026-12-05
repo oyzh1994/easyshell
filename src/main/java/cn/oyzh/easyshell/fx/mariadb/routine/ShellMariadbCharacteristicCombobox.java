@@ -6,7 +6,7 @@ import cn.oyzh.fx.plus.controls.combo.FXComboBox;
  * MariaDB存储程序特性下拉框
  *
  * @author oyzh
- * @since 2026-10-09
+ * @since 2025-11-06
  */
 public class ShellMariadbCharacteristicCombobox extends FXComboBox<String> {
 

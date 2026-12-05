@@ -38,6 +38,12 @@ public class ShellTestTtyConnector extends TtyStreamConnector {
 
     private Session.Shell shell;
 
+    /**
+     * 初始化
+     *
+     * @param shell Shell
+     * @throws IOException 异常
+     */
     public void init(Session.Shell shell) throws IOException {
         this.shell = shell;
         this.reader = new InputStreamReader(shell.getInputStream(), this.charset());
@@ -48,6 +54,12 @@ public class ShellTestTtyConnector extends TtyStreamConnector {
 
     private final BlockingQueue<byte[]> dataQueue = new ArrayBlockingQueue<>(1000);
 
+    /**
+     * 初始化
+     *
+     * @param frontend 前端
+     * @throws IOException 异常
+     */
     public void init(MoshTerminalFrontend frontend) throws IOException {
         this.frontend = frontend;
         Thread reader = new Thread(() -> {
@@ -72,6 +84,13 @@ public class ShellTestTtyConnector extends TtyStreamConnector {
     private InputStream in;
     private OutputStream out;
 
+    /**
+     * 初始化
+     *
+     * @param out 参数
+     * @param in 参数
+     * @throws IOException 异常
+     */
     public void init(OutputStream out, InputStream in) throws IOException {
         this.in = in;
         this.out = out;
@@ -79,11 +98,23 @@ public class ShellTestTtyConnector extends TtyStreamConnector {
         this.writer = new OutputStreamWriter(out, this.charset());
     }
 
+    /**
+     * 初始化
+     *
+     * @param out 参数
+     * @throws IOException 异常
+     */
     public void init(OutputStream out) throws IOException {
         this.out = out;
         this.writer = new OutputStreamWriter(out, this.charset());
     }
 
+    /**
+     * 初始化
+     *
+     * @param in 参数
+     * @throws IOException 异常
+     */
     public void init(InputStream in) throws IOException {
         this.in = in;
         this.reader = new InputStreamReader(in, this.charset());
@@ -92,6 +123,12 @@ public class ShellTestTtyConnector extends TtyStreamConnector {
 
     private ChannelShell shell1;
 
+    /**
+     * 初始化
+     *
+     * @param shell Shell
+     * @throws IOException 异常
+     */
     public void init(ChannelShell shell) throws IOException {
         this.shell1 = shell;
         this.reader = new InputStreamReader(shell.getInputStream(), this.charset());
@@ -100,6 +137,13 @@ public class ShellTestTtyConnector extends TtyStreamConnector {
 
     private org.apache.sshd.client.channel.ChannelShell shell2;
 
+    /**
+     * 初始化
+     *
+     * @param shell Shell
+     * @throws IOException 异常
+     * @throws InterruptedException 异常
+     */
     public void init(org.apache.sshd.client.channel.ChannelShell shell) throws IOException, InterruptedException {
         this.shell2 = shell;
         ThreadUtil.sleep(200);
@@ -111,6 +155,11 @@ public class ShellTestTtyConnector extends TtyStreamConnector {
     //        super(process, charset, commandLines);
     //    }
 
+    /**
+     * 构造ShellTestTtyConnector实例
+     *
+     * @param charset 字符集
+     */
     public ShellTestTtyConnector(Charset charset) {
         super(charset);
     }

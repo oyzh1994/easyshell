@@ -57,6 +57,9 @@ public final class ShellJdbcDriverContext {
         DBConnManager.configureProvider(MANAGER, ShellJdbcDriverContext::onMissingDriver);
     }
 
+    /**
+     * 构造ShellJdbcDriverContext实例
+     */
     private ShellJdbcDriverContext() {
     }
 
@@ -67,6 +70,12 @@ public final class ShellJdbcDriverContext {
         // 触发静态块
     }
 
+    /**
+     * 获取代码来源
+     *
+     * @param type 类型
+     * @return 处理结果
+     */
     private static URL codeSource(Class<?> type) {
         if (type == null || type.getProtectionDomain() == null
                 || type.getProtectionDomain().getCodeSource() == null) {
@@ -75,6 +84,11 @@ public final class ShellJdbcDriverContext {
         return type.getProtectionDomain().getCodeSource().getLocation();
     }
 
+    /**
+     * 执行onMissingDriver处理
+     *
+     * @param exception 异常
+     */
     private static void onMissingDriver(DBDriverNotFoundException exception) {
         FXUtil.runLater(() -> {
             String driverType = driverType(exception);

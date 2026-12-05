@@ -13,7 +13,7 @@ import cn.oyzh.fx.db.object.DBObject;
  * MariaDB字段
  *
  * @author oyzh
- * @since 2026-10-09
+ * @since 2025-11-06
  */
 public class MariadbColumn extends DBObject implements DBColumn, ObjectCopier<MariadbColumn> {
 

@@ -17,7 +17,7 @@ import cn.oyzh.fx.plus.window.StageManager;
  * H2 函数/过程节点。
  *
  * @author oyzh
- * @since 2026-11-28
+ * @since 2026-11-29
  */
 public class ShellH2RoutineTreeItem extends ShellDBFunctionTreeItem<ShellDBObjectTreeItemValue, H2Routine, ShellH2Client, ShellH2RoutinesTreeItem> {
 

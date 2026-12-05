@@ -26,6 +26,11 @@ import java.util.Map;
  * @since 2026-09-02
  */
 public class ShellDamengHelper {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellDamengHelper() {
+    }
 
     /**
      * 判断字段是否为虚列。

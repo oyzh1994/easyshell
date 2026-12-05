@@ -13,11 +13,6 @@ import cn.oyzh.easyshell.util.ShellI18nHelper;
  */
 public class ShellMongoDatabaseDroppedEvent extends Event<ShellMongoDatabaseTreeItem> implements EventFormatter {
 
-    /**
-     * 格式化事件描述
-     *
-     * @return 事件描述
-     */
     @Override
     public String eventFormat() {
 return ShellI18nHelper.eventDatabaseDeleted(this.data().dbName());

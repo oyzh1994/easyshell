@@ -15,6 +15,9 @@ import javafx.scene.layout.Pane;
  */
 public final class ShellTermWidgetUtil {
 
+    /**
+     * 构造ShellTermWidgetUtil实例
+     */
     private ShellTermWidgetUtil() {
     }
 

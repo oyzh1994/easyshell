@@ -11,6 +11,11 @@ public final class LLMListViewSkin extends ListViewSkin<LLMMessage> {
 
     private LLMListViewVirtualFlow messageFlow;
 
+    /**
+     * 构造LLMListViewSkin实例
+     *
+     * @param control 控件
+     */
     public LLMListViewSkin(ListView<LLMMessage> control) {
         super(control);
     }
@@ -21,6 +26,9 @@ public final class LLMListViewSkin extends ListViewSkin<LLMMessage> {
         return this.messageFlow;
     }
 
+    /**
+     * 重置单元格大小Estimates
+     */
     public void resetCellSizeEstimates() {
         if (this.messageFlow != null) {
             this.messageFlow.invalidateSizeEstimates();
@@ -38,6 +46,11 @@ public final class LLMListViewSkin extends ListViewSkin<LLMMessage> {
         }
     }
 
+    /**
+     * 获取VerticalScrollBar
+     *
+     * @return 获取到的VerticalScrollBar
+     */
     public ScrollBar getVerticalScrollBar() {
         return this.messageFlow == null ? null : this.messageFlow.getVerticalScrollBar();
     }

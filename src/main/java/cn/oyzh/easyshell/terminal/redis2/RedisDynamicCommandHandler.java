@@ -39,13 +39,6 @@ public class RedisDynamicCommandHandler extends RedisTerminalCommandHandler<Term
         this.descriptor = null;
     }
 
-    /**
-     * 将完整 Redis 命令参数交给终端执行。
-     *
-     * @param command  已解析命令
-     * @param terminal Redis 终端
-     * @return 执行结果
-     */
     @Override
     public TerminalExecuteResult execute(TerminalCommand command, RedisTerminalPane terminal) {
         List<String> args = new ArrayList<>();
@@ -54,13 +47,6 @@ public class RedisDynamicCommandHandler extends RedisTerminalCommandHandler<Term
         return terminal.executeCommand(args);
     }
 
-    /**
-     * 根据命令元数据补全 Redis 键名。
-     *
-     * @param line     当前输入
-     * @param terminal Redis 终端
-     * @return 是否已处理补全
-     */
     @Override
     public boolean completion(String line, RedisTerminalPane terminal) {
         List<String> words = RedisCommandTokenizer.tokenize(line);

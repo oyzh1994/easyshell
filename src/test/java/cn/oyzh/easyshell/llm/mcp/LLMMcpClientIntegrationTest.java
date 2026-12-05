@@ -26,11 +26,19 @@ import static org.junit.Assert.assertTrue;
 
 public class LLMMcpClientIntegrationTest {
 
+    /**
+     * 关闭连接缓存
+     */
     @AfterClass
     public static void closeConnectionCache() {
         LLMMcpToolSession.closeAllConnections();
     }
 
+    /**
+     * 执行initializesListsExecutesToolsOverStdio处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void initializesListsAndExecutesToolsOverStdio() throws Exception {
         LLMMcpServer server = fixtureServer();
@@ -49,6 +57,11 @@ public class LLMMcpClientIntegrationTest {
         }
     }
 
+    /**
+     * 执行exposesMcpToolsThroughAiServices处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void exposesMcpToolsThroughAiServices() throws Exception {
         LLMMcpServer server = fixtureServer();
@@ -71,6 +84,11 @@ public class LLMMcpClientIntegrationTest {
         }
     }
 
+    /**
+     * 执行omitsResourceHelpersWhenNo服务端SupportsResources处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void omitsResourceHelpersWhenNoServerSupportsResources() throws Exception {
         LLMMcpServer server = fixtureServer(false);
@@ -85,6 +103,11 @@ public class LLMMcpClientIntegrationTest {
         }
     }
 
+    /**
+     * 执行resourceHelpersUseOnlyResourceCapableServers处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void resourceHelpersUseOnlyResourceCapableServers() throws Exception {
         LLMMcpServer resources = fixtureServer();
@@ -107,6 +130,11 @@ public class LLMMcpClientIntegrationTest {
         }
     }
 
+    /**
+     * 执行isolatesInvalid服务端FromAvailableServers处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void isolatesInvalidServerFromAvailableServers() throws Exception {
         LLMMcpServer invalid = new LLMMcpServer();
@@ -122,6 +150,11 @@ public class LLMMcpClientIntegrationTest {
         }
     }
 
+    /**
+     * 执行connectsUsingImportedStandardJSON配置处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void connectsUsingImportedStandardJsonConfiguration() throws Exception {
         Path script = Path.of("src/test/resources/llm/mcp-test-server.py").toAbsolutePath();
@@ -144,6 +177,9 @@ public class LLMMcpClientIntegrationTest {
         }
     }
 
+    /**
+     * 执行reports连接ProgressForAllServers处理
+     */
     @Test
     public void reportsConnectionProgressForAllServers() {
         LLMMcpServer first = fixtureServer();
@@ -163,6 +199,11 @@ public class LLMMcpClientIntegrationTest {
         }
     }
 
+    /**
+     * 执行reuses连接AcrossShortLivedSessions处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void reusesConnectionAcrossShortLivedSessions() throws Exception {
         LLMMcpServer server = fixtureServer();
@@ -205,6 +246,11 @@ public class LLMMcpClientIntegrationTest {
         }
     }
 
+    /**
+     * 执行refreshes连接When服务端配置Changes处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void refreshesConnectionWhenServerConfigurationChanges() throws Exception {
         LLMMcpServer server = fixtureServer();
@@ -231,6 +277,11 @@ public class LLMMcpClientIntegrationTest {
         }
     }
 
+    /**
+     * 执行evictsCached连接WhenServersAreDisabled处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void evictsCachedConnectionWhenServersAreDisabled() throws Exception {
         LLMMcpConnectionManager manager = LLMMcpConnectionManager.getInstance();
@@ -258,10 +309,21 @@ public class LLMMcpClientIntegrationTest {
         }
     }
 
+    /**
+     * 获取fixture服务端
+     *
+     * @return 处理结果
+     */
     private static LLMMcpServer fixtureServer() {
         return fixtureServer(true);
     }
 
+    /**
+     * 获取fixture服务端
+     *
+     * @param resources 参数
+     * @return 处理结果
+     */
     private static LLMMcpServer fixtureServer(boolean resources) {
         Path script = Path.of("src/test/resources/llm/mcp-test-server.py").toAbsolutePath();
         Assume.assumeTrue(Files.isRegularFile(script));
@@ -277,6 +339,12 @@ public class LLMMcpClientIntegrationTest {
         return server;
     }
 
+    /**
+     * 判断是否命令Available
+     *
+     * @param command 命令
+     * @return 是否满足条件
+     */
     private static boolean commandAvailable(String command) {
         try {
             Process process = new ProcessBuilder(command, "--version")
@@ -291,6 +359,12 @@ public class LLMMcpClientIntegrationTest {
 
     private interface Assistant {
 
+        /**
+         * 获取chat
+         *
+         * @param message 消息
+         * @return 结果字符串
+         */
         String chat(String message);
     }
 

@@ -7,7 +7,7 @@ import cn.oyzh.fx.gui.tabs.RichTab;
  * MariaDB 数据库操作标签页基类
  *
  * @author oyzh
- * @since 2026-10-09
+ * @since 2025-11-06
  */
 public abstract class ShellMariadbBaseTab extends RichTab {
 

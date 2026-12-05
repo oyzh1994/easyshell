@@ -82,7 +82,7 @@ import java.util.List;
  * MariaDB 数据库标签页容器，负责各类功能标签的打开、查找与事件响应
  *
  * @author oyzh
- * @since 2026-10-09
+ * @since 2025-11-10
  */
 public class ShellMariadbTabPane extends RichTabPane implements FXEventListener {
 
@@ -814,6 +814,8 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener 
      */
     /**
      * trigger重命名事件
+     *
+     * @param event 事件
      */
     @EventSubscribe
     private void onTriggerRenamed(ShellTriggerRenamedEvent event) {
@@ -831,6 +833,11 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener 
         }
     }
 
+    /**
+     * 执行onTriggerDropped处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onTriggerDropped(ShellTriggerDroppedEvent event) {
         if (event.dialect() != DBDialect.MARIADB) {
@@ -846,6 +853,11 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener 
         }
     }
 
+    /**
+     * 执行on索引Design处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onIndexDesign(ShellIndexDesignEvent event) {
         // 仅处理当前数据库类型的事件
@@ -891,6 +903,8 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener 
      */
     /**
      * index重命名事件
+     *
+     * @param event 事件
      */
     @EventSubscribe
     private void onIndexRenamed(ShellIndexRenamedEvent event) {
@@ -909,6 +923,11 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener 
         ShellMariadbQueryUtil.refreshIndex(this.getClient());
     }
 
+    /**
+     * 执行on索引Dropped处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onIndexDropped(ShellIndexDroppedEvent event) {
         if (event.dialect() != DBDialect.MARIADB) {

@@ -17,6 +17,11 @@ import java.util.List;
  * @since 2026-12-02
  */
 public class ShellDBNodeUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellDBNodeUtil() {
+    }
 
     /**
      * 按字段类型生成展示标签。

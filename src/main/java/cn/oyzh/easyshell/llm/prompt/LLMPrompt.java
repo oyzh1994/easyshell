@@ -27,30 +27,65 @@ public class LLMPrompt implements Serializable {
     @Column
     private String content;
 
+    /**
+     * 获取Uid
+     *
+     * @return 获取到的Uid
+     */
     public String getUid() {
         return uid;
     }
 
+    /**
+     * 设置Uid
+     *
+     * @param uid 参数
+     */
     public void setUid(String uid) {
         this.uid = uid;
     }
 
+    /**
+     * 获取名称
+     *
+     * @return 获取到的名称
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * 设置名称
+     *
+     * @param name 名称
+     */
     public void setName(String name) {
         this.name = LLMPromptUtil.normalizeName(name);
     }
 
+    /**
+     * 获取Content
+     *
+     * @return 获取到的Content
+     */
     public String getContent() {
         return content;
     }
 
+    /**
+     * 设置Content
+     *
+     * @param content 参数
+     */
     public void setContent(String content) {
         this.content = LLMPromptUtil.normalizeContent(content);
     }
 
+    /**
+     * 获取ContentPreview
+     *
+     * @return 获取到的ContentPreview
+     */
     @JSONField(serialize = false, deserialize = false)
     public String getContentPreview() {
         return LLMPromptUtil.preview(this.content);

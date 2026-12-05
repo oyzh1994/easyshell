@@ -13,6 +13,9 @@ import static org.junit.Assert.assertTrue;
  */
 public class SQLiteIndexControlTest {
 
+    /**
+     * 测试索引PartsAreParsedFromDefinition
+     */
     @Test
     public void testIndexPartsAreParsedFromDefinition() {
         SQLiteIndexControl control = new SQLiteIndexControl();
@@ -28,6 +31,9 @@ public class SQLiteIndexControlTest {
         assertEquals(java.util.List.of("lower(name)", "status"), control.getColumnNames());
     }
 
+    /**
+     * 测试Normal索引类型Is默认值
+     */
     @Test
     public void testNormalIndexTypeIsDefault() {
         SQLiteIndexControl control = new SQLiteIndexControl();
@@ -38,6 +44,9 @@ public class SQLiteIndexControlTest {
         assertEquals("NORMAL", control.getIndexType());
     }
 
+    /**
+     * 测试列OrderIsPreserved
+     */
     @Test
     public void testColumnOrderIsPreserved() {
         SQLiteIndexControl control = new SQLiteIndexControl();
@@ -46,6 +55,9 @@ public class SQLiteIndexControlTest {
         assertEquals(java.util.List.of("z", "a", "m", "b", "y"), control.getColumnNames());
     }
 
+    /**
+     * 测试ParenthesesInQuoted表名称AreIgnored
+     */
     @Test
     public void testParenthesesInQuotedTableNameAreIgnored() {
         SQLiteIndexControl control = new SQLiteIndexControl();
@@ -55,6 +67,11 @@ public class SQLiteIndexControlTest {
         assertEquals("id > 0", control.getWhere());
     }
 
+    /**
+     * 测试列控件UsesSqlite字段Selector
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testColumnControlUsesSqliteFieldSelector() throws Exception {
         String source = java.nio.file.Files.readString(java.nio.file.Path.of(

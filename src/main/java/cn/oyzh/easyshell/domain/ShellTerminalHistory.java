@@ -21,12 +21,18 @@ public class ShellTerminalHistory extends TerminalHistory {
     @PrimaryKey
     private String tid;
 
-    /** 获取数据id */
+    /**
+     * 获取数据id
+     */
     public String getTid() {
         return tid;
     }
 
-    /** 设置数据id */
+    /**
+     * 设置数据id
+     *
+     * @param tid 参数
+     */
     public void setTid(String tid) {
         this.tid = tid;
     }

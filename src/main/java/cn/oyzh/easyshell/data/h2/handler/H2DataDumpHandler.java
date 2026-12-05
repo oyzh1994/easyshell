@@ -22,7 +22,7 @@ import cn.oyzh.fx.db.param.DBColumnSelectParam;
 /**
  * H2 数据转储处理器。
  *
- * @since 2026-11-02
+ * @since 2026-11-29
  */
 public class H2DataDumpHandler extends DBDataDumpHandler {
 
@@ -30,6 +30,12 @@ public class H2DataDumpHandler extends DBDataDumpHandler {
 
     private final List<String> foreignKeyScripts = new ArrayList<>();
 
+    /**
+     * 构造H2DataDumpHandler实例
+     *
+     * @param client 客户端
+     * @param dbName 数据库名称
+     */
     public H2DataDumpHandler(ShellH2Client client, String dbName) {
         super(DBDialect.H2);
         this.dbName = dbName;
@@ -66,6 +72,11 @@ public class H2DataDumpHandler extends DBDataDumpHandler {
         }
     }
 
+    /**
+     * 输出数据库
+     *
+     * @throws Exception 异常
+     */
     private void dumpDatabase() throws Exception {
         this.fileWriter.writeLine("CREATE SCHEMA IF NOT EXISTS "
                 + H2GeneratorUtil.quote(this.schema) + ";");
@@ -118,10 +129,23 @@ public class H2DataDumpHandler extends DBDataDumpHandler {
         }
     }
 
+    /**
+     * 输出表
+     *
+     * @param tableName 表名称
+     * @throws Exception 异常
+     */
     private void dumpTable(String tableName) throws Exception {
         this.dumpTable(tableName, true);
     }
 
+    /**
+     * 输出表
+     *
+     * @param tableName 表名称
+     * @param writeDependencies 写入Dependencies
+     * @throws Exception 异常
+     */
     private void dumpTable(String tableName, boolean writeDependencies) throws Exception {
         tableName = this.client.canonicalObjectName(this.schema, tableName);
         H2Table table = this.client.selectTable(null, this.schema, tableName);
@@ -152,6 +176,11 @@ public class H2DataDumpHandler extends DBDataDumpHandler {
         }
     }
 
+    /**
+     * 写入Foreign键Scripts
+     *
+     * @throws java.io.IOException 异常
+     */
     private void writeForeignKeyScripts() throws java.io.IOException {
         for (String sql : this.foreignKeyScripts) {
             this.writeSql(sql);
@@ -237,6 +266,12 @@ public class H2DataDumpHandler extends DBDataDumpHandler {
                 + " AS " + definition.strip();
     }
 
+    /**
+     * 输出Records
+     *
+     * @param tableName 表名称
+     * @throws Exception 异常
+     */
     private void dumpRecords(String tableName) throws Exception {
         List<H2Column> columns = this.client.selectColumns(new DBColumnSelectParam(this.dbName, this.schema, tableName)).stream()
                 .filter(column -> !column.isGenerated())

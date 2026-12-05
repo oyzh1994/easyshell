@@ -9,6 +9,9 @@ import static org.junit.Assert.assertEquals;
 
 public class OracleQuerySourceTest {
 
+    /**
+     * 执行resolvesFillsQualified查询来源处理
+     */
     @Test
     public void resolvesAndFillsQualifiedQuerySource() {
         ShellOracleExecuteResult result = resultWithColumns();
@@ -21,6 +24,9 @@ public class OracleQuerySourceTest {
         assertEquals("USERS", result.tableName());
     }
 
+    /**
+     * 执行uses当前SchemaForUnqualified来源处理
+     */
     @Test
     public void usesCurrentSchemaForUnqualifiedSource() {
         ShellOracleExecuteResult result = resultWithColumns();
@@ -33,6 +39,11 @@ public class OracleQuerySourceTest {
         assertEquals("USERS", result.tableName());
     }
 
+    /**
+     * 获取结果Columns
+     *
+     * @return 处理结果
+     */
     private ShellOracleExecuteResult resultWithColumns() {
         DBColumns<OracleColumn> columns = new DBColumns<>();
         columns.add(new OracleColumn("ID"));

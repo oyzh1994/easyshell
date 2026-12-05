@@ -24,6 +24,11 @@ import static org.junit.Assert.assertTrue;
 
 public class LLMSkillFxmlTest {
 
+    /**
+     * 启动JavaFx
+     *
+     * @throws Exception 异常
+     */
     @BeforeClass
     public static void startJavaFx() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -38,6 +43,11 @@ public class LLMSkillFxmlTest {
         assertTrue(startup.await(20, TimeUnit.SECONDS));
     }
 
+    /**
+     * 执行skillPages加载ExpectedControllers处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void skillPagesLoadWithExpectedControllers() throws Throwable {
         assertFxml("/fxml/llm/shellChat.fxml", ShellChatController.class, SkillSVGGlyph.class);
@@ -47,12 +57,25 @@ public class LLMSkillFxmlTest {
         assertFxml("/fxml/llm/shellLLMUpdateSkill.fxml", ShellLLMUpdateSkillController.class, null);
     }
 
+    /**
+     * 添加更新PagesDoNotExposeEnabledSwitch
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void addAndUpdatePagesDoNotExposeEnabledSwitch() throws Throwable {
         assertNoNode("/fxml/llm/shellLLMAddSkill.fxml", FXCheckBox.class);
         assertNoNode("/fxml/llm/shellLLMUpdateSkill.fxml", FXCheckBox.class);
     }
 
+    /**
+     * 断言Fxml
+     *
+     * @param resource 参数
+     * @param controllerType controller类型
+     * @param requiredNode required节点
+     * @throws Throwable 异常
+     */
     private static void assertFxml(String resource,
                                    Class<?> controllerType,
                                    Class<? extends Node> requiredNode) throws Throwable {
@@ -78,6 +101,13 @@ public class LLMSkillFxmlTest {
         }
     }
 
+    /**
+     * 断言No节点
+     *
+     * @param resource 参数
+     * @param type 类型
+     * @throws Throwable 异常
+     */
     private static void assertNoNode(String resource, Class<? extends Node> type) throws Throwable {
         Throwable[] error = new Throwable[1];
         CountDownLatch done = new CountDownLatch(1);
@@ -97,6 +127,14 @@ public class LLMSkillFxmlTest {
         }
     }
 
+    /**
+     * 查找节点
+     *
+     * @param <T> 泛型类型
+     * @param parent 父级
+     * @param type 类型
+     * @return 处理结果
+     */
     private static <T extends Node> T findNode(Parent parent, Class<T> type) {
         for (Node child : parent.getChildrenUnmodifiable()) {
             if (type.isInstance(child)) {

@@ -13,7 +13,7 @@ import javafx.fxml.FXML;
  * 各数据库共用此控制器，信息输出由 {@link ShellQueryInfoUtil} 完成。
  *
  * @author oyzh
- * @since 2026-12-05
+ * @since 2026-12-03
  */
 public class ShellDBQueryInfoTabController extends RichTabController {
 

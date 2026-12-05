@@ -22,7 +22,7 @@ import javafx.fxml.FXML;
 /**
  * H2 视图设计器控制器。
  *
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellH2ViewDesignTabController extends RichTabController {
 
@@ -76,6 +76,12 @@ public class ShellH2ViewDesignTabController extends RichTabController {
         this.definition.forgetHistory();
     }
 
+    /**
+     * 构建视图
+     *
+     * @param name 名称
+     * @return 处理结果
+     */
     private H2View buildView(String name) {
         H2View view = new H2View();
         view.setName(name);
@@ -84,6 +90,9 @@ public class ShellH2ViewDesignTabController extends RichTabController {
         return view;
     }
 
+    /**
+     * 初始化Preview
+     */
     private void initPreview() {
         String name = StringUtil.blankToDefault(
                 StringUtil.blankToDefault(this.originalName, this.pendingName),
@@ -91,6 +100,9 @@ public class ShellH2ViewDesignTabController extends RichTabController {
         this.preview.text(H2ViewCreateSqlGenerator.createViewPreview(name, this.definition.getText()));
     }
 
+    /**
+     * 保存
+     */
     @FXML
     private void save() {
         try {
@@ -133,6 +145,9 @@ public class ShellH2ViewDesignTabController extends RichTabController {
         }
     }
 
+    /**
+     * 刷新
+     */
     @FXML
     private void refresh() {
         if (this.originalName == null) {

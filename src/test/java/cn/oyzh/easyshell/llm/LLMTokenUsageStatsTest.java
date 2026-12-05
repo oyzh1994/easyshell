@@ -9,6 +9,9 @@ import static org.junit.Assert.assertTrue;
 
 public class LLMTokenUsageStatsTest {
 
+    /**
+     * 执行accumulatesKnownUsageTracksLatest上下文处理
+     */
     @Test
     public void accumulatesKnownUsageAndTracksLatestContext() {
         LLMTokenUsageStats stats = LLMTokenUsageStats.EMPTY
@@ -29,6 +32,9 @@ public class LLMTokenUsageStatsTest {
         assertEquals(2_500, stats.lastDurationMillis());
     }
 
+    /**
+     * 执行missingProviderUsageNeverFabricates上下文比率处理
+     */
     @Test
     public void missingProviderUsageNeverFabricatesAContextRatio() {
         LLMTokenUsageStats stats = LLMTokenUsageStats.EMPTY
@@ -44,6 +50,9 @@ public class LLMTokenUsageStatsTest {
         assertEquals(800, stats.lastDurationMillis());
     }
 
+    /**
+     * 执行formatsCompact令牌Counts处理
+     */
     @Test
     public void formatsCompactTokenCounts() {
         assertEquals("?", LLMTokenUsageStats.formatTokens(-1));

@@ -14,6 +14,11 @@ public enum ShellConnState {
      * 未初始化
      */
     NOT_INITIALIZED {
+        /**
+         * 判断是否为Connected
+         *
+         * @return 是否满足条件
+         */
         public boolean isConnected() {
             return false;
         }
@@ -22,6 +27,11 @@ public enum ShellConnState {
      * 已连接
      */
     CONNECTED {
+        /**
+         * 判断是否为Connected
+         *
+         * @return 是否满足条件
+         */
         public boolean isConnected() {
             return true;
         }
@@ -30,6 +40,11 @@ public enum ShellConnState {
      * 连接中
      */
     CONNECTING {
+        /**
+         * 判断是否为Connected
+         *
+         * @return 是否满足条件
+         */
         public boolean isConnected() {
             return false;
         }
@@ -38,6 +53,11 @@ public enum ShellConnState {
      * 已关闭
      */
     CLOSED {
+        /**
+         * 判断是否为Connected
+         *
+         * @return 是否满足条件
+         */
         public boolean isConnected() {
             return false;
         }
@@ -46,6 +66,11 @@ public enum ShellConnState {
      * 失败
      */
     FAILED {
+        /**
+         * 判断是否为Connected
+         *
+         * @return 是否满足条件
+         */
         public boolean isConnected() {
             return false;
         }
@@ -54,6 +79,11 @@ public enum ShellConnState {
      * 中断
      */
     INTERRUPTED {
+        /**
+         * 判断是否为Connected
+         *
+         * @return 是否满足条件
+         */
         public boolean isConnected() {
             return false;
         }
@@ -62,6 +92,11 @@ public enum ShellConnState {
      * 重连
      */
     RECONNECTED {
+        /**
+         * 判断是否为Connected
+         *
+         * @return 是否满足条件
+         */
         public boolean isConnected() {
             return true;
         }

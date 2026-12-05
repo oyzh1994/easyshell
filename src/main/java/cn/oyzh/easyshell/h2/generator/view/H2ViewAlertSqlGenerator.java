@@ -14,7 +14,7 @@ import java.util.List;
  * <p>H2 使用 DROP + CREATE 表达视图修改，保持与其它数据库生成器一致的分层。</p>
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-29
  */
 public class H2ViewAlertSqlGenerator extends DBSqlGenerator {
 

@@ -108,9 +108,6 @@ public class ShellMysqlProcedureTreeItem extends ShellDBProcedureTreeItem<ShellD
         }
     }
 
-    /**
-     * 查看过程信息
-     */
     @Override
     public void showInfo() {
         ShellInfoViewFactory.procedureInfo(this::loadProcedureInfo);

@@ -11,6 +11,11 @@ import cn.oyzh.easyshell.dto.zk.ShellZKConnectInfo;
  */
 
 public class ShellZKConnectUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellZKConnectUtil() {
+    }
 
     // /**
     //  * 测试连接

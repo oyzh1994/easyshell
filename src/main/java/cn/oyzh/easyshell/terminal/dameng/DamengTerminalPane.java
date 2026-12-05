@@ -48,11 +48,6 @@ public class DamengTerminalPane extends DBTerminalPane {
      */
     private ShellDamengClient client;
 
-    /**
-     * 获取达梦客户端
-     *
-     * @return 达梦客户端
-     */
     @Override
     public ShellDamengClient getClient() {
         return client;
@@ -270,9 +265,6 @@ public class DamengTerminalPane extends DBTerminalPane {
 //        this.saveFontSize();
 //    }
 
-    /**
-     * 保存字体大小
-     */
     @Override
     protected void saveFontSize() {
         ShellSetting setting = ShellSettingStore.SETTING;

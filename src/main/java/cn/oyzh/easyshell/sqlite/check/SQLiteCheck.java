@@ -11,7 +11,7 @@ import cn.oyzh.fx.db.object.DBObject;
  *
  * <p>公共属性、原始快照与变更判断由 {@link DBCheck} 统一维护。</p>
  *
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class SQLiteCheck extends DBObject implements DBCheck, ObjectCopier<SQLiteCheck> {
 

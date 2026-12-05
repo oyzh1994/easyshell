@@ -202,12 +202,6 @@ public class OracleColumn extends DBObject implements DBColumn, ObjectCopier<Ora
         }
     }
 
-    /**
-     * 是否为真正的生成列。
-     * Oracle会把部分可写类型标记为虚拟列，因此需要排除XMLTYPE和集合类型。
-     *
-     * @return 结果
-     */
     @Override
     public boolean isGenerated() {
         // Oracle 11g在ALL_TAB_COLS中把XMLTYPE标记为虚拟列，但它实际允许写入

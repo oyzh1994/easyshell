@@ -17,9 +17,17 @@ import java.util.concurrent.atomic.AtomicReference;
  */
 public final class ShellJSchHostKeyRegression {
 
+    /**
+     * 构造ShellJSchHostKeyRegression实例
+     */
     private ShellJSchHostKeyRegression() {
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         try {
             run();
@@ -30,6 +38,11 @@ public final class ShellJSchHostKeyRegression {
         }
     }
 
+    /**
+     * 执行运行逻辑
+     *
+     * @throws Exception 异常
+     */
     private static void run() throws Exception {
         String mode = System.getProperty("test.hostkey.mode", "accept-new");
         String host = System.getProperty("test.hostkey.host", "127.0.0.1");
@@ -54,6 +67,16 @@ public final class ShellJSchHostKeyRegression {
         System.out.println("host key mode passed: " + mode);
     }
 
+    /**
+     * 执行rejectNew处理
+     *
+     * @param host 主机
+     * @param port 端口
+     * @param user 用户
+     * @param password 密码
+     * @param knownHosts knownHosts
+     * @throws Exception 异常
+     */
     private static void rejectNew(String host, int port, String user, String password, Path knownHosts)
             throws Exception {
         String before = Files.readString(knownHosts);
@@ -71,6 +94,16 @@ public final class ShellJSchHostKeyRegression {
         System.out.println("unknown host key rejected without persistence");
     }
 
+    /**
+     * 接受New
+     *
+     * @param host 主机
+     * @param port 端口
+     * @param user 用户
+     * @param password 密码
+     * @param knownHosts knownHosts
+     * @throws Exception 异常
+     */
     private static void acceptNew(String host, int port, String user, String password, Path knownHosts)
             throws Exception {
         AtomicInteger prompts = new AtomicInteger();
@@ -88,6 +121,15 @@ public final class ShellJSchHostKeyRegression {
         System.out.println("unknown host key accepted and persisted");
     }
 
+    /**
+     * 执行persist处理
+     *
+     * @param host 主机
+     * @param port 端口
+     * @param user 用户
+     * @param password 密码
+     * @throws Exception 异常
+     */
     private static void persist(String host, int port, String user, String password) throws Exception {
         try (ShellSSHClient client = newClient(host, port, user, password)) {
             client.setHostKeyConfirmCallback(message -> {
@@ -100,6 +142,16 @@ public final class ShellJSchHostKeyRegression {
         System.out.println("persisted host key accepted without prompt");
     }
 
+    /**
+     * 执行rejectChanged处理
+     *
+     * @param host 主机
+     * @param port 端口
+     * @param user 用户
+     * @param password 密码
+     * @param knownHosts knownHosts
+     * @throws Exception 异常
+     */
     private static void rejectChanged(String host, int port, String user, String password, Path knownHosts)
             throws Exception {
         String before = Files.readString(knownHosts);
@@ -117,6 +169,16 @@ public final class ShellJSchHostKeyRegression {
         System.out.println("changed host key rejected without updating known_hosts");
     }
 
+    /**
+     * 接受Changed
+     *
+     * @param host 主机
+     * @param port 端口
+     * @param user 用户
+     * @param password 密码
+     * @param knownHosts knownHosts
+     * @throws Exception 异常
+     */
     private static void acceptChanged(String host, int port, String user, String password, Path knownHosts)
             throws Exception {
         String before = Files.readString(knownHosts);
@@ -140,6 +202,13 @@ public final class ShellJSchHostKeyRegression {
         System.out.println("changed host key accepted and persisted");
     }
 
+    /**
+     * 期望Failure
+     *
+     * @param client 客户端
+     * @param expected 异常
+     * @param operation 参数
+     */
     private static void expectFailure(ShellSSHClient client, Class<? extends Throwable> expected,
                                       String operation) {
         try {
@@ -152,6 +221,13 @@ public final class ShellJSchHostKeyRegression {
         }
     }
 
+    /**
+     * 判断是否包含Cause
+     *
+     * @param throwable 异常
+     * @param expected 异常
+     * @return 是否满足条件
+     */
     private static boolean containsCause(Throwable throwable, Class<? extends Throwable> expected) {
         Throwable current = throwable;
         while (current != null) {
@@ -163,16 +239,37 @@ public final class ShellJSchHostKeyRegression {
         return false;
     }
 
+    /**
+     * 校验Exec
+     *
+     * @param client 客户端
+     */
     private static void requireExec(ShellSSHClient client) {
         String marker = "hostkey-" + UUID.randomUUID();
         require(marker.equals(client.exec("printf " + quote(marker))), "host key exec output mismatch");
     }
 
+    /**
+     * 校验Contains主机
+     *
+     * @param knownHosts knownHosts
+     * @param host 主机
+     * @param port 端口
+     */
     private static void requireContainsHost(String knownHosts, String host, int port) {
         String entry = "[" + host + "]:" + port;
         require(knownHosts.contains(entry), "known_hosts does not contain " + entry);
     }
 
+    /**
+     * 创建客户端
+     *
+     * @param host 主机
+     * @param port 端口
+     * @param user 用户
+     * @param password 密码
+     * @return 处理结果
+     */
     private static ShellSSHClient newClient(String host, int port, String user, String password) {
         ShellConnect connect = new ShellConnect();
         connect.setHost(host + ":" + port);
@@ -186,10 +283,23 @@ public final class ShellJSchHostKeyRegression {
         return client;
     }
 
+    /**
+     * 校验属性
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     private static String requireProperty(String name) {
         return requireProperty(name, null);
     }
 
+    /**
+     * 校验属性
+     *
+     * @param name 名称
+     * @param environmentName environment名称
+     * @return 结果字符串
+     */
     private static String requireProperty(String name, String environmentName) {
         String value = System.getProperty(name);
         if ((value == null || value.isBlank()) && environmentName != null) {
@@ -201,10 +311,22 @@ public final class ShellJSchHostKeyRegression {
         return value;
     }
 
+    /**
+     * 引用
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String quote(String value) {
         return "'" + value.replace("'", "'\"'\"'") + "'";
     }
 
+    /**
+     * 校验
+     *
+     * @param condition 条件
+     * @param message 消息
+     */
     private static void require(boolean condition, String message) {
         if (!condition) {
             throw new IllegalStateException(message);

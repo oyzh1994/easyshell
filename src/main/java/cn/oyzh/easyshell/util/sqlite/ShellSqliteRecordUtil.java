@@ -19,13 +19,23 @@ import java.util.List;
  *
  * <p>SQLite 记录网格与 MySQL 保持一致，由记录属性创建可编辑节点。</p>
  *
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public final class ShellSqliteRecordUtil {
 
+    /**
+     * 构造ShellSqliteRecordUtil实例
+     */
     private ShellSqliteRecordUtil() {
     }
 
+    /**
+     * 格式化值
+     *
+     * @param value 值
+     * @param column 列
+     * @return 结果字符串
+     */
     public static String formatValue(Object value, SQLiteColumn column) {
         return ShellSqliteDataUtil.formatValue(value, column);
     }

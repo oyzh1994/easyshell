@@ -18,6 +18,9 @@ import static org.junit.Assert.assertTrue;
 
 public class ShellFileLLMToolsTest {
 
+    /**
+     * 执行readsWritesThrough文件客户端处理
+     */
     @Test
     public void readsAndWritesThroughFileClient() {
         AtomicReference<byte[]> uploaded = new AtomicReference<>();
@@ -35,6 +38,9 @@ public class ShellFileLLMToolsTest {
         }
     }
 
+    /**
+     * 执行system消息Replaces文件Environment处理
+     */
     @Test
     public void systemMessageReplacesFileEnvironment() {
         ShellFile file = new TestFile("/hello.txt");
@@ -52,6 +58,13 @@ public class ShellFileLLMToolsTest {
         }
     }
 
+    /**
+     * 获取客户端
+     *
+     * @param file 文件
+     * @param uploaded 参数
+     * @return 处理结果
+     */
     private ShellFileClient<ShellFile> client(ShellFile file, AtomicReference<byte[]> uploaded) {
         return (ShellFileClient<ShellFile>) Proxy.newProxyInstance(
                 ShellFileClient.class.getClassLoader(),
@@ -82,6 +95,11 @@ public class ShellFileLLMToolsTest {
                 });
     }
 
+    /**
+     * 连接
+     *
+     * @return 处理结果
+     */
     private ShellConnect connect() {
         ShellConnect connect = new ShellConnect();
         connect.setName("demo");
@@ -90,6 +108,12 @@ public class ShellFileLLMToolsTest {
         return connect;
     }
 
+    /**
+     * 获取默认值值
+     *
+     * @param type 类型
+     * @return 处理结果
+     */
     private Object defaultValue(Class<?> type) {
         if (type == boolean.class) {
             return false;
@@ -109,6 +133,11 @@ public class ShellFileLLMToolsTest {
 
         private String fileName;
 
+        /**
+         * 构造TestFile实例
+         *
+         * @param path 路径
+         */
         private TestFile(String path) {
             this.path = path;
             this.fileName = path.substring(path.lastIndexOf('/') + 1);

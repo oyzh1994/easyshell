@@ -18,10 +18,20 @@ public class ShellShowSplitEvent extends Event<String> {
      */
     private List<ShellConnect> connects;
 
+    /**
+     * 获取Connects
+     *
+     * @return 获取到的Connects
+     */
     public List<ShellConnect> getConnects() {
         return connects;
     }
 
+    /**
+     * 设置Connects
+     *
+     * @param connects 参数
+     */
     public void setConnects(List<ShellConnect> connects) {
         this.connects = connects;
     }

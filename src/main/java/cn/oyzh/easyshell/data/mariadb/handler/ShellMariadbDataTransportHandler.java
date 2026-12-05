@@ -31,7 +31,7 @@ import java.util.List;
  * Mariadb数据传输处理器
  *
  * @author oyzh
- * @since 2026-10-09
+ * @since 2025-11-06
  */
 public class ShellMariadbDataTransportHandler extends DBDataTransportHandler<String> {
 

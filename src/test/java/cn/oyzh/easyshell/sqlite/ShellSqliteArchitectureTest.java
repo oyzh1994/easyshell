@@ -76,7 +76,7 @@ import static org.junit.Assert.assertTrue;
 /**
  * SQLite 架构与资源完整性测试。
  *
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellSqliteArchitectureTest {
 
@@ -106,6 +106,9 @@ public class ShellSqliteArchitectureTest {
             "/fxml/db/info/shellDBFunctionInfo.fxml"
     };
 
+    /**
+     * 测试客户端类型Routing
+     */
     @Test
     public void testClientTypeRouting() {
         ShellConnect connect = new ShellConnect();
@@ -115,6 +118,9 @@ public class ShellSqliteArchitectureTest {
         assertTrue(ShellClientUtil.newClient(connect) instanceof ShellSqliteClient);
     }
 
+    /**
+     * 测试连接ControllerResources
+     */
     @Test
     public void testConnectionControllerResources() {
         StageAttribute add = ShellAddSqliteConnectController.class.getAnnotation(StageAttribute.class);
@@ -127,6 +133,9 @@ public class ShellSqliteArchitectureTest {
         assertEquals(StageController.class, ShellUpdateSqliteConnectController.class.getSuperclass());
     }
 
+    /**
+     * 测试信息ControllerResources
+     */
     @Test
     public void testInfoControllerResources() {
         StageAttribute table = ShellDBTableInfoController.class.getAnnotation(StageAttribute.class);
@@ -148,6 +157,9 @@ public class ShellSqliteArchitectureTest {
         }
     }
 
+    /**
+     * 测试事件HandlingInfrastructure
+     */
     @Test
     public void testEventHandlingInfrastructure() {
         assertTrue(FXEventListener.class.isAssignableFrom(ShellSqliteTabPane.class));
@@ -159,6 +171,11 @@ public class ShellSqliteArchitectureTest {
         assertNotNull(ShellSqliteArchitectureTest.class.getResourceAsStream("/llm/sqlite_tool.txt"));
     }
 
+    /**
+     * 测试SqliteI18nKeysAreCompleteForAllFallbacks
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testSqliteI18nKeysAreCompleteForAllFallbacks() throws Exception {
         Set<String> english = this.sqliteKeys("/i18n_en.properties");
@@ -166,6 +183,11 @@ public class ShellSqliteArchitectureTest {
         assertEquals(english, this.sqliteKeys("/i18n_zh_CN.properties"));
     }
 
+    /**
+     * 测试连接FormUsesGroupedOptions
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testConnectionFormUsesGroupedOptions() throws Exception {
         for (String resource : List.of(
@@ -186,6 +208,11 @@ public class ShellSqliteArchitectureTest {
         }
     }
 
+    /**
+     * 测试数据库根树Shape
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testDatabaseRootTreeShape() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -238,6 +265,11 @@ public class ShellSqliteArchitectureTest {
         }
     }
 
+    /**
+     * 测试组Nodes加载OnDoubleClick
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testGroupNodesLoadOnDoubleClick() throws Exception {
         assertNotNull(ShellSqliteTablesTreeItem.class
@@ -250,6 +282,9 @@ public class ShellSqliteArchitectureTest {
                 .getMethod("onPrimaryDoubleClick"));
     }
 
+    /**
+     * 测试树PackagesAreAlignedMysql
+     */
     @Test
     public void testTreePackagesAreAlignedWithMysql() {
         assertEquals("cn.oyzh.easyshell.trees.sqlite.root",
@@ -312,6 +347,11 @@ public class ShellSqliteArchitectureTest {
         return (Class<?>) ((java.lang.reflect.ParameterizedType) superType).getActualTypeArguments()[index];
     }
 
+    /**
+     * 测试树NodesAreStructuredLikeMysqlDameng
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testTreeNodesAreStructuredLikeMysqlAndDameng() throws Exception {
         // 父节点类型由公共泛型声明表达（parent() 因泛型擦除返回公共基类）
@@ -342,6 +382,11 @@ public class ShellSqliteArchitectureTest {
         assertNotNull(ShellSqliteQueriesTreeItem.class.getMethod("addQuery", ShellQuery.class));
     }
 
+    /**
+     * 测试组CountsVisibleWhen树Loads
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testGroupCountsVisibleWhenTreeLoads() throws Throwable {
         Path directory = Files.createTempDirectory("easyshell-sqlite-count-");
@@ -421,6 +466,11 @@ public class ShellSqliteArchitectureTest {
         }
     }
 
+    /**
+     * 测试New表视图AppendToLoadedGroupsWithoutRebuilding树
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testNewTableAndViewAppendToLoadedGroupsWithoutRebuildingTree() throws Throwable {
         Path directory = Files.createTempDirectory("easyshell-sqlite-object-add-");
@@ -528,6 +578,9 @@ public class ShellSqliteArchitectureTest {
         }
     }
 
+    /**
+     * 测试目标表SearchFiltersCaseInsensitively
+     */
     @Test
     public void testTargetTableSearchFiltersCaseInsensitively() {
         List<String> tables = List.of("User", "USER_LOG", "orders");
@@ -539,6 +592,11 @@ public class ShellSqliteArchitectureTest {
         assertTrue(SQLiteTableSelectTextField.filterTables(tables, "missing").isEmpty());
     }
 
+    /**
+     * 测试查询组UpsertsRemovesNodesWithoutRebuilding树
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testQueryGroupUpsertsAndRemovesNodesWithoutRebuildingTree() throws Throwable {
         CountDownLatch startup = new CountDownLatch(1);
@@ -595,6 +653,11 @@ public class ShellSqliteArchitectureTest {
         }
     }
 
+    /**
+     * 测试列控件InitializationDoesNotMarkChanged
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testColumnControlInitializationDoesNotMarkChanged() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -642,6 +705,11 @@ public class ShellSqliteArchitectureTest {
         }
     }
 
+    /**
+     * 测试Sqlite表PagesMatchMysqlStructure
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testSqliteTablePagesMatchMysqlStructure() throws Exception {
         String design = this.resourceText("/tabs/sqlite/table/shellSqliteTableDesignTab.fxml");
@@ -801,6 +869,11 @@ public class ShellSqliteArchitectureTest {
         assertTrue(tabPane.contains("this.openViewDesign(viewName);"));
     }
 
+    /**
+     * 测试Sqlite查询结果EditingMatchesMysqlDameng
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testSqliteQueryResultEditingMatchesMysqlAndDameng() throws Exception {
         String controller = this.sourceText(
@@ -824,6 +897,11 @@ public class ShellSqliteArchitectureTest {
         assertTrue(fxml.contains("onMousePrimaryClicked=\"#reload\""));
     }
 
+    /**
+     * 测试数据ToolsUseMysqlWizardLayout
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testDataToolsUseMysqlWizardLayout() throws Exception {
         for (String resource : List.of(
@@ -874,6 +952,11 @@ public class ShellSqliteArchitectureTest {
         assertTrue(viewRecord.contains("setCtrlSAction(this::apply)"));
     }
 
+    /**
+     * 测试Sqlite表DesignControllerMatchesMysqlDamengFlow
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testSqliteTableDesignControllerMatchesMysqlAndDamengFlow() throws Exception {
         String controller = this.sourceText(
@@ -889,6 +972,13 @@ public class ShellSqliteArchitectureTest {
         assertTrue(controller.contains("NodeGroupUtil.display(this.getTab(), \"action3\")"));
     }
 
+    /**
+     * 获取resource文本
+     *
+     * @param resource 参数
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private String resourceText(String resource) throws Exception {
         try (InputStream input = ShellSqliteArchitectureTest.class.getResourceAsStream(resource)) {
             assertNotNull("Missing resource: " + resource, input);
@@ -924,10 +1014,24 @@ public class ShellSqliteArchitectureTest {
         throw new AssertionError("condition not satisfied in time");
     }
 
+    /**
+     * 获取来源文本
+     *
+     * @param resource 参数
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private String sourceText(String resource) throws Exception {
         return Files.readString(Path.of("src/main/java", resource), StandardCharsets.UTF_8);
     }
 
+    /**
+     * 获取sqliteKeys
+     *
+     * @param resource 参数
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private Set<String> sqliteKeys(String resource) throws Exception {
         Properties properties = new Properties();
         try (InputStream input = ShellSqliteArchitectureTest.class.getResourceAsStream(resource)) {
@@ -939,6 +1043,11 @@ public class ShellSqliteArchitectureTest {
                 .collect(java.util.stream.Collectors.toSet());
     }
 
+    /**
+     * 测试FxmlResourcesAreWellFormed
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testFxmlResourcesAreWellFormed() throws Exception {
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
@@ -963,6 +1072,11 @@ public class ShellSqliteArchitectureTest {
         }
     }
 
+    /**
+     * 测试FxmlResources加载Controllers
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testFxmlResourcesLoadWithControllers() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);

@@ -11,7 +11,7 @@ import javafx.scene.Cursor;
  * SQLite 主页标签页
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellSqliteHomeTab extends RichTab {
 

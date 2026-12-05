@@ -40,6 +40,11 @@ public class ShellDynamicDriverLoadingTest {
             "org.sqlite.JDBC"
     );
 
+    /**
+     * 执行applicationClasses加载WithoutNonBundledJdbcDrivers处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void applicationClassesLoadWithoutNonBundledJdbcDrivers() throws Exception {
         for (String className : APPLICATION_CLASSES) {
@@ -55,6 +60,12 @@ public class ShellDynamicDriverLoadingTest {
 
         private final Set<String> selfLoadedClasses;
 
+        /**
+         * 构造BlockingDriverClassLoader实例
+         *
+         * @param parent 父级
+         * @param selfLoadedClasses selfLoadedClasses
+         */
         private BlockingDriverClassLoader(ClassLoader parent, Set<String> selfLoadedClasses) {
             super(parent);
             this.selfLoadedClasses = selfLoadedClasses;

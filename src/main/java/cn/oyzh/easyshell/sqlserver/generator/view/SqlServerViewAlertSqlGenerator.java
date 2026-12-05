@@ -14,7 +14,7 @@ import java.util.List;
  * SqlServer修改视图SQL生成器
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2026-11-22
  */
 public class SqlServerViewAlertSqlGenerator extends DBSqlGenerator {
 
@@ -39,6 +39,14 @@ public class SqlServerViewAlertSqlGenerator extends DBSqlGenerator {
         }
     }
 
+    /**
+     * 获取commentSQL
+     *
+     * @param schema 参数
+     * @param viewName 视图名称
+     * @param comment 参数
+     * @return 结果字符串
+     */
     private String commentSql(String schema, String viewName, Object comment) {
         String fullName = DBUtil.wrap(schema, viewName, DBDialect.SQLSERVER);
         String levels = ", @level0type=N'SCHEMA', @level0name=N"

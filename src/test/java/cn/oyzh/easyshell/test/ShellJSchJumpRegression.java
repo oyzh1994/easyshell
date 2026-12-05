@@ -21,9 +21,17 @@ import java.util.UUID;
 
 public final class ShellJSchJumpRegression {
 
+    /**
+     * 构造ShellJSchJumpRegression实例
+     */
     private ShellJSchJumpRegression() {
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         try {
             run();
@@ -35,6 +43,11 @@ public final class ShellJSchJumpRegression {
         }
     }
 
+    /**
+     * 执行运行逻辑
+     *
+     * @throws Exception 异常
+     */
     private static void run() throws Exception {
         int jumpIndex = Integer.getInteger("test.jump.index", 1);
         int secondJumpIndex = Integer.getInteger("test.second.jump.index", 3);
@@ -69,6 +82,15 @@ public final class ShellJSchJumpRegression {
         requireJump(deepHop, directHostname, 3, "deep-hop");
     }
 
+    /**
+     * 校验Jump
+     *
+     * @param connect 参数
+     * @param expectedHostname expectedHostname
+     * @param expectedSessions expectedSessions
+     * @param name 名称
+     * @throws Exception 异常
+     */
     private static void requireJump(ShellConnect connect, String expectedHostname, int expectedSessions, String name)
             throws Exception {
         ShellSSHClient client = new ShellSSHClient(connect);
@@ -108,6 +130,13 @@ public final class ShellJSchJumpRegression {
         requirePortClosed(localPort, name + " forwarding port was not released");
     }
 
+    /**
+     * 校验Sftp
+     *
+     * @param client 客户端
+     * @param name 名称
+     * @throws Exception 异常
+     */
     private static void requireSftp(ShellSSHClient client, String name) throws Exception {
         String token = UUID.randomUUID().toString();
         String remote = "/tmp/easyshell-jsch-jump-" + token + ".txt";
@@ -127,6 +156,13 @@ public final class ShellJSchJumpRegression {
         }
     }
 
+    /**
+     * 获取jumpForwarder
+     *
+     * @param client 客户端
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static SSHJumpForwarder jumpForwarder(ShellSSHClient client) throws Exception {
         Field field = ShellSSHClient.class.getDeclaredField("jumpForwarder");
         field.setAccessible(true);
@@ -135,21 +171,48 @@ public final class ShellJSchJumpRegression {
         return (SSHJumpForwarder) value;
     }
 
+    /**
+     * 获取jumpSessions
+     *
+     * @param forwarder 参数
+     * @return 结果集合
+     * @throws Exception 异常
+     */
     private static Set<?> jumpSessions(SSHForwarder forwarder) throws Exception {
         Field field = SSHForwarder.class.getDeclaredField("sessions");
         field.setAccessible(true);
         return (Set<?>) field.get(forwarder);
     }
 
+    /**
+     * 引用
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String quote(String value) {
         return "'" + value.replace("'", "'\"'\"'") + "'";
     }
 
+    /**
+     * 校验NotBlank
+     *
+     * @param value 值
+     * @param message 消息
+     * @return 结果字符串
+     */
     private static String requireNotBlank(String value, String message) {
         require(value != null && !value.isBlank(), message);
         return value;
     }
 
+    /**
+     * 校验端口Closed
+     *
+     * @param port 端口
+     * @param message 消息
+     * @throws Exception 异常
+     */
     private static void requirePortClosed(int port, String message) throws Exception {
         long deadline = System.currentTimeMillis() + 5000;
         while (System.currentTimeMillis() < deadline) {
@@ -163,6 +226,12 @@ public final class ShellJSchJumpRegression {
         throw new IllegalStateException(message);
     }
 
+    /**
+     * 校验
+     *
+     * @param condition 条件
+     * @param message 消息
+     */
     private static void require(boolean condition, String message) {
         if (!condition) {
             throw new IllegalStateException(message);

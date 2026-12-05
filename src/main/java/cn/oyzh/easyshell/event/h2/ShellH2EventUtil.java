@@ -13,17 +13,33 @@ import cn.oyzh.event.EventUtil;
 /**
  * H2 事件工具。
  *
- * @since 2026-11-28
+ * @since 2026-11-29
  */
 public final class ShellH2EventUtil {
 
+    /**
+     * 构造ShellH2EventUtil实例
+     */
     private ShellH2EventUtil() {
     }
 
+    /**
+     * 执行表Open处理
+     *
+     * @param client 客户端
+     * @param tableName 表名称
+     */
     public static void tableOpen(ShellH2Client client, String tableName) {
         tableOpen(client, client.schema(), tableName);
     }
 
+    /**
+     * 执行表Open处理
+     *
+     * @param client 客户端
+     * @param schema 参数
+     * @param tableName 表名称
+     */
     public static void tableOpen(ShellH2Client client, String schema, String tableName) {
         ShellH2TableOpenEvent event = new ShellH2TableOpenEvent();
         event.setClient(client);
@@ -32,10 +48,23 @@ public final class ShellH2EventUtil {
         EventUtil.post(event);
     }
 
+    /**
+     * 执行design表处理
+     *
+     * @param client 客户端
+     * @param tableName 表名称
+     */
     public static void designTable(ShellH2Client client, String tableName) {
         designTable(client, client.schema(), tableName);
     }
 
+    /**
+     * 执行design表处理
+     *
+     * @param client 客户端
+     * @param schema 参数
+     * @param tableName 表名称
+     */
     public static void designTable(ShellH2Client client, String schema, String tableName) {
         ShellH2TableDesignEvent event = new ShellH2TableDesignEvent();
         event.setClient(client);
@@ -44,10 +73,25 @@ public final class ShellH2EventUtil {
         EventUtil.post(event);
     }
 
+    /**
+     * 执行表Changed处理
+     *
+     * @param client 客户端
+     * @param originalName 原始值名称
+     * @param tableName 表名称
+     */
     public static void tableChanged(ShellH2Client client, String originalName, String tableName) {
         tableChanged(client, client.schema(), originalName, tableName);
     }
 
+    /**
+     * 执行表Changed处理
+     *
+     * @param client 客户端
+     * @param schema 参数
+     * @param originalName 原始值名称
+     * @param tableName 表名称
+     */
     public static void tableChanged(ShellH2Client client, String schema,
                                     String originalName, String tableName) {
         ShellH2TableChangedEvent event = new ShellH2TableChangedEvent();
@@ -58,10 +102,23 @@ public final class ShellH2EventUtil {
         EventUtil.post(event);
     }
 
+    /**
+     * 执行视图Open处理
+     *
+     * @param client 客户端
+     * @param viewName 视图名称
+     */
     public static void viewOpen(ShellH2Client client, String viewName) {
         viewOpen(client, client.schema(), viewName);
     }
 
+    /**
+     * 执行视图Open处理
+     *
+     * @param client 客户端
+     * @param schema 参数
+     * @param viewName 视图名称
+     */
     public static void viewOpen(ShellH2Client client, String schema, String viewName) {
         ShellH2ViewOpenEvent event = new ShellH2ViewOpenEvent();
         event.setClient(client);
@@ -70,10 +127,23 @@ public final class ShellH2EventUtil {
         EventUtil.post(event);
     }
 
+    /**
+     * 执行design视图处理
+     *
+     * @param client 客户端
+     * @param viewName 视图名称
+     */
     public static void designView(ShellH2Client client, String viewName) {
         designView(client, client.schema(), viewName);
     }
 
+    /**
+     * 执行design视图处理
+     *
+     * @param client 客户端
+     * @param schema 参数
+     * @param viewName 视图名称
+     */
     public static void designView(ShellH2Client client, String schema, String viewName) {
         ShellH2ViewDesignEvent event = new ShellH2ViewDesignEvent();
         event.setClient(client);
@@ -82,10 +152,25 @@ public final class ShellH2EventUtil {
         EventUtil.post(event);
     }
 
+    /**
+     * 执行视图Changed处理
+     *
+     * @param client 客户端
+     * @param originalName 原始值名称
+     * @param viewName 视图名称
+     */
     public static void viewChanged(ShellH2Client client, String originalName, String viewName) {
         viewChanged(client, client.schema(), originalName, viewName);
     }
 
+    /**
+     * 执行视图Changed处理
+     *
+     * @param client 客户端
+     * @param schema 参数
+     * @param originalName 原始值名称
+     * @param viewName 视图名称
+     */
     public static void viewChanged(ShellH2Client client, String schema,
                                    String originalName, String viewName) {
         ShellH2ViewChangedEvent event = new ShellH2ViewChangedEvent();
@@ -125,10 +210,21 @@ public final class ShellH2EventUtil {
 //        EventUtil.post(event);
 //    }
 
+    /**
+     * 执行终端Open处理
+     *
+     * @param client 客户端
+     */
     public static void terminalOpen(ShellH2Client client) {
         terminalOpen(client, client.schema());
     }
 
+    /**
+     * 执行终端Open处理
+     *
+     * @param client 客户端
+     * @param schema 参数
+     */
     public static void terminalOpen(ShellH2Client client, String schema) {
         ShellH2TerminalOpenEvent event = new ShellH2TerminalOpenEvent();
         event.data(client);

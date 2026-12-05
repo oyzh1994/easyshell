@@ -12,10 +12,24 @@ public class RDPPacketDebugger {
     
     private static final int BYTES_PER_LINE = 16;
     
+    /**
+     * 获取hexDump
+     *
+     * @param data 数据
+     * @return 结果字符串
+     */
     public static String hexDump(byte[] data) {
         return hexDump(data, 0, data.length);
     }
     
+    /**
+     * 获取hexDump
+     *
+     * @param data 数据
+     * @param offset 偏移量
+     * @param length 长度
+     * @return 结果字符串
+     */
     public static String hexDump(byte[] data, int offset, int length) {
         StringBuilder sb = new StringBuilder();
         
@@ -54,6 +68,12 @@ public class RDPPacketDebugger {
         return sb.toString();
     }
     
+    /**
+     * 打印数据包
+     *
+     * @param name 名称
+     * @param data 数据
+     */
     public static void printPacket(String name, byte[] data) {
         System.out.println("\n" + "=".repeat(80));
         System.out.println("PACKET: " + name + " (" + data.length + " bytes)");
@@ -64,6 +84,8 @@ public class RDPPacketDebugger {
     
     /**
      * 解析 TPKT 头
+     *
+     * @param data 数据
      */
     public static void analyzeTpkt(byte[] data) {
         if (data.length < 4) {
@@ -82,6 +104,8 @@ public class RDPPacketDebugger {
     
     /**
      * 解析 X.224 头
+     *
+     * @param data 数据
      */
     public static void analyzeX224(byte[] data) {
         if (data.length < 7) {

@@ -18,7 +18,7 @@ import java.util.function.BiConsumer;
  * MCP Server 启用状态列。
  *
  * @author oyzh
- * @since 2026-11-20
+ * @since 2026-10-31
  */
 public class LLMMcpServerEnabledTableColumn extends FXTableColumn<LLMMcpServer, LLMMcpServer> {
 
@@ -26,6 +26,9 @@ public class LLMMcpServerEnabledTableColumn extends FXTableColumn<LLMMcpServer, 
 
     private boolean allDisabled;
 
+    /**
+     * 构造LLMMcpServerEnabledTableColumn实例
+     */
     public LLMMcpServerEnabledTableColumn() {
         this.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue()));
         this.setCellFactory(this.cellFactory());
@@ -36,10 +39,20 @@ public class LLMMcpServerEnabledTableColumn extends FXTableColumn<LLMMcpServer, 
         return column -> new EnabledCell();
     }
 
+    /**
+     * 设置EnabledAction
+     *
+     * @param enabledAction enabledAction
+     */
     public void setEnabledAction(BiConsumer<LLMMcpServer, Boolean> enabledAction) {
         this.enabledAction = enabledAction;
     }
 
+    /**
+     * 设置AllDisabled
+     *
+     * @param allDisabled allDisabled
+     */
     public void setAllDisabled(boolean allDisabled) {
         this.allDisabled = allDisabled;
     }
@@ -52,6 +65,9 @@ public class LLMMcpServerEnabledTableColumn extends FXTableColumn<LLMMcpServer, 
 
         private boolean updating;
 
+        /**
+         * 构造EnabledCell实例
+         */
         private EnabledCell() {
             this.setAlignment(Pos.CENTER);
             this.toggleSwitch.setText(null);

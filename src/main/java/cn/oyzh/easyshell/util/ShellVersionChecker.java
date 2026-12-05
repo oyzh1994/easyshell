@@ -57,6 +57,9 @@ public final class ShellVersionChecker {
      */
     private static volatile CheckResult cachedResult;
 
+    /**
+     * 构造ShellVersionChecker实例
+     */
     private ShellVersionChecker() {
     }
 
@@ -368,6 +371,13 @@ public final class ShellVersionChecker {
             boolean updateAvailable,
             String error) {
 
+        /**
+         * 获取failure
+         *
+         * @param currentVersion 当前版本
+         * @param error 错误
+         * @return 处理结果
+         */
         static CheckResult failure(String currentVersion, String error) {
             return new CheckResult(false, currentVersion, null, null, false, error);
         }

@@ -29,7 +29,7 @@ import java.util.Map;
  * 由 ShellOracleTypeFileWriter/ShellOracleSqlTypeFileWriter 的方言逻辑合并而来。
  *
  * @author oyzh
- * @since 2026-12-03
+ * @since 2025-11-06
  */
 public class ShellOracleDataFormatter extends ShellDBDataFormatter {
 
@@ -131,6 +131,12 @@ public class ShellOracleDataFormatter extends ShellDBDataFormatter {
         return ShellOracleInsertSqlBuilder.build((DBColumns<OracleColumn>) columns, object, includeTitle);
     }
 
+    /**
+     * 判断是否为TimestampTz
+     *
+     * @param column 列
+     * @return 是否满足条件
+     */
     private static boolean isTimestampTz(OracleColumn column) {
         String type = column.getType();
         return type != null

@@ -7,16 +7,26 @@ import cn.oyzh.event.Event;
 /**
  * SQLite 查询保存事件。
  *
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellSqliteQueryChangedEvent extends Event<ShellQuery> {
 
     private ShellSqliteClient client;
 
+    /**
+     * 获取客户端
+     *
+     * @return 处理结果
+     */
     public ShellSqliteClient client() {
         return this.client;
     }
 
+    /**
+     * 设置客户端
+     *
+     * @param client 客户端
+     */
     public void setClient(ShellSqliteClient client) {
         this.client = client;
     }

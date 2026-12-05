@@ -8,6 +8,9 @@ import static org.junit.Assert.assertNull;
 
 public class ShellSqlQuerySourceTest {
 
+    /**
+     * 执行parsesQualifiedSourcesCommonQuoteStyles处理
+     */
     @Test
     public void parsesQualifiedSourcesWithCommonQuoteStyles() {
         DBQuerySource postgresql = DBQuerySource.parse(
@@ -26,6 +29,9 @@ public class ShellSqlQuerySourceTest {
         assertEquals("users", sqlServer.name());
     }
 
+    /**
+     * 执行uses默认值SchemaForUnqualified来源处理
+     */
     @Test
     public void usesDefaultSchemaForUnqualifiedSource() {
         DBQuerySource source = DBQuerySource.parse(
@@ -35,6 +41,9 @@ public class ShellSqlQuerySourceTest {
         assertEquals("users", source.name());
     }
 
+    /**
+     * 执行ignoresCommentsRejectsMultipleSources处理
+     */
     @Test
     public void ignoresCommentsAndRejectsMultipleSources() {
         DBQuerySource source = DBQuerySource.parse("""
@@ -53,6 +62,9 @@ public class ShellSqlQuerySourceTest {
                 "SELECT id FROM (SELECT id FROM users) t", null));
     }
 
+    /**
+     * 执行keepsSchema名称ForThreePart来源处理
+     */
     @Test
     public void keepsSchemaAndNameForThreePartSource() {
         DBQuerySource source = DBQuerySource.parse(
@@ -62,6 +74,9 @@ public class ShellSqlQuerySourceTest {
         assertEquals("users", source.name());
     }
 
+    /**
+     * 执行returnsNullWithout来源处理
+     */
     @Test
     public void returnsNullWithoutSource() {
         assertNull(DBQuerySource.parse("SELECT 1", null));

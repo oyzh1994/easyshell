@@ -17,7 +17,7 @@ import java.util.regex.Pattern;
  *
  * <p>H2 是强类型数据库，类型能力必须按真实类型登记，不能沿用 SQLite 的弱类型规则。</p>
  *
- * @since 2026-11-02
+ * @since 2026-11-29
  */
 public final class ShellH2ColumnUtil {
 
@@ -49,6 +49,9 @@ public final class ShellH2ColumnUtil {
 
     private static boolean initialized;
 
+    /**
+     * 构造ShellH2ColumnUtil实例
+     */
     private ShellH2ColumnUtil() {
     }
 
@@ -152,6 +155,14 @@ public final class ShellH2ColumnUtil {
         putFiled(interval);
     }
 
+    /**
+     * 获取整数类型
+     *
+     * @param name 名称
+     * @param min 最小值
+     * @param max 最大值
+     * @return 处理结果
+     */
     private static DBColumnField integerType(String name, Long min, Long max) {
         DBColumnField field = new DBColumnField(name);
         field.minValue = min;
@@ -162,6 +173,14 @@ public final class ShellH2ColumnUtil {
         return field;
     }
 
+    /**
+     * 获取字符串类型
+     *
+     * @param name 名称
+     * @param alias 参数
+     * @param suggestSize suggest大小
+     * @return 处理结果
+     */
     private static DBColumnField stringType(String name, String alias, Integer suggestSize) {
         DBColumnField field = new DBColumnField(name);
         field.alias = alias;
@@ -172,6 +191,12 @@ public final class ShellH2ColumnUtil {
         return field;
     }
 
+    /**
+     * 获取文本类型
+     *
+     * @param name 名称
+     * @return 处理结果
+     */
     private static DBColumnField textType(String name) {
         DBColumnField field = new DBColumnField(name);
         field.supportText = true;
@@ -180,6 +205,14 @@ public final class ShellH2ColumnUtil {
         return field;
     }
 
+    /**
+     * 获取binary类型
+     *
+     * @param name 名称
+     * @param alias 参数
+     * @param suggestSize suggest大小
+     * @return 处理结果
+     */
     private static DBColumnField binaryType(String name, String alias, Integer suggestSize) {
         DBColumnField field = new DBColumnField(name);
         field.alias = alias;
@@ -190,6 +223,15 @@ public final class ShellH2ColumnUtil {
         return field;
     }
 
+    /**
+     * 获取numeric类型
+     *
+     * @param name 名称
+     * @param alias 参数
+     * @param suggestSize suggest大小
+     * @param supportDigits supportDigits
+     * @return 处理结果
+     */
     private static DBColumnField numericType(String name, String alias, Integer suggestSize,
                                              boolean supportDigits) {
         DBColumnField field = new DBColumnField(name);
@@ -201,6 +243,13 @@ public final class ShellH2ColumnUtil {
         return field;
     }
 
+    /**
+     * 获取real类型
+     *
+     * @param name 名称
+     * @param alias 参数
+     * @return 处理结果
+     */
     private static DBColumnField realType(String name, String alias) {
         DBColumnField field = new DBColumnField(name);
         field.alias = alias;
@@ -209,6 +258,13 @@ public final class ShellH2ColumnUtil {
         return field;
     }
 
+    /**
+     * 获取temporal类型
+     *
+     * @param name 名称
+     * @param dateTime 日期时间
+     * @return 处理结果
+     */
     private static DBColumnField temporalType(String name, boolean dateTime) {
         DBColumnField field = new DBColumnField(name);
         field.supportTimestamp = dateTime;
@@ -216,10 +272,21 @@ public final class ShellH2ColumnUtil {
         return field;
     }
 
+    /**
+     * 放入Filed
+     *
+     * @param field 字段
+     */
     private static void putFiled(DBColumnField field) {
         DBColumnFieldManager.putFiled(DBDialect.H2, field);
     }
 
+    /**
+     * 获取默认值值
+     *
+     * @param type 类型
+     * @return 处理结果
+     */
     public static Object defaultValue(String type) {
         String normalized = normalizeType(type);
         if (isBooleanType(normalized)) {
@@ -240,35 +307,83 @@ public final class ShellH2ColumnUtil {
         return null;
     }
 
+    /**
+     * 判断是否为整数类型
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     public static boolean isIntegerType(String type) {
         return INTEGER_TYPES.contains(normalizeType(type));
     }
 
+    /**
+     * 判断是否为Real类型
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     public static boolean isRealType(String type) {
         String normalized = normalizeType(type);
         return FLOATING_TYPES.contains(normalized) || DECIMAL_TYPES.contains(normalized);
     }
 
+    /**
+     * 判断是否为Floating类型
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     public static boolean isFloatingType(String type) {
         return FLOATING_TYPES.contains(normalizeType(type));
     }
 
+    /**
+     * 判断是否为Decimal类型
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     public static boolean isDecimalType(String type) {
         return DECIMAL_TYPES.contains(normalizeType(type));
     }
 
+    /**
+     * 判断是否为文本类型
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     public static boolean isTextType(String type) {
         return TEXT_TYPES.contains(normalizeType(type));
     }
 
+    /**
+     * 判断是否为Blob类型
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     public static boolean isBlobType(String type) {
         return BINARY_TYPES.contains(normalizeType(type));
     }
 
+    /**
+     * 判断是否为Boolean类型
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     public static boolean isBooleanType(String type) {
         return BOOLEAN_TYPES.contains(normalizeType(type));
     }
 
+    /**
+     * 判断是否为JSON类型
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     public static boolean isJsonType(String type) {
         return JSON_TYPES.contains(normalizeType(type));
     }
@@ -359,18 +474,43 @@ public final class ShellH2ColumnUtil {
         };
     }
 
+    /**
+     * 规范化Jdbc大小
+     *
+     * @param typeName 类型名称
+     * @return 处理结果
+     */
     public static Integer normalizeJdbcSize(String typeName) {
         return parseSize(typeName);
     }
 
+    /**
+     * 解析大小
+     *
+     * @param type 类型
+     * @return 处理结果
+     */
     public static Integer parseSize(String type) {
         return parse(type, SIZE_PATTERN);
     }
 
+    /**
+     * 解析Digits
+     *
+     * @param type 类型
+     * @return 处理结果
+     */
     public static Integer parseDigits(String type) {
         return parse(type, DIGITS_PATTERN);
     }
 
+    /**
+     * 解析
+     *
+     * @param type 类型
+     * @param pattern 模式
+     * @return 处理结果
+     */
     private static Integer parse(String type, Pattern pattern) {
         if (StringUtil.isBlank(type)) {
             return null;

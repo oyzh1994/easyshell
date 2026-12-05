@@ -23,9 +23,14 @@ import java.util.Map;
  * MariaDB工具类
  *
  * @author oyzh
- * @since 2026-10-09
+ * @since 2025-11-06
  */
 public class ShellMariadbHelper {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellMariadbHelper() {
+    }
 
     //public static String getFunctionDefinition(Connection connection, String functionName) throws Exception {
     //    String sql = "SHOW CREATE FUNCTION " + DBUtil.wrap(functionName, DBDialect.MARIADB);

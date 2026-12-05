@@ -114,6 +114,11 @@ public class MariadbComplexDataIntegrationTest {
     private static ShellMariadbClient targetClient;
     private static Path workDirectory;
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Throwable 异常
+     */
     @BeforeClass
     public static void setUp() throws Throwable {
         Assume.assumeTrue("MariaDB endpoint is not reachable", isReachable(HOST, PORT));
@@ -126,6 +131,11 @@ public class MariadbComplexDataIntegrationTest {
         workDirectory = Files.createTempDirectory("easyshell-mariadb-complex-");
     }
 
+    /**
+     * 清理测试环境
+     *
+     * @throws Throwable 异常
+     */
     @AfterClass
     public static void tearDown() throws Throwable {
         try {
@@ -145,11 +155,17 @@ public class MariadbComplexDataIntegrationTest {
         }
     }
 
+    /**
+     * 重置来源表
+     */
     @Before
     public void resetSourceTable() {
         resetTable(sourceClient, SOURCE_DB, TABLE);
     }
 
+    /**
+     * 查询PageSkipsGeneratedColumnsOn插入
+     */
     @Test
     public void queryPageSkipsGeneratedColumnsOnInsert() {
         var queryResult = sourceClient.executeSql(SOURCE_DB, null,
@@ -192,6 +208,9 @@ public class MariadbComplexDataIntegrationTest {
                 "alpha-value", "alpha-value");
     }
 
+    /**
+     * 执行editsEveryComplex列Through客户端条目处理
+     */
     @Test
     public void editsEveryComplexColumnThroughClientEntry() {
         MariadbRecord inserted = insertSeed(sourceClient, SOURCE_DB, TABLE);
@@ -228,6 +247,9 @@ public class MariadbComplexDataIntegrationTest {
         assertGeneratedValues(updated, "beta-value", "beta-value");
     }
 
+    /**
+     * 执行updatesJSONEditor对象Through客户端条目处理
+     */
     @Test
     public void updatesJsonEditorObjectThroughClientEntry() {
         MariadbRecord inserted = insertSeed(sourceClient, SOURCE_DB, TABLE);
@@ -256,6 +278,11 @@ public class MariadbComplexDataIntegrationTest {
                 JSONUtil.parseObject(updated.getValue("c_json").toString()));
     }
 
+    /**
+     * 执行exportsImportsEverySupported格式处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void exportsAndImportsEverySupportedFormat() throws Exception {
         insertSeed(sourceClient, SOURCE_DB, TABLE);
@@ -288,6 +315,11 @@ public class MariadbComplexDataIntegrationTest {
         }
     }
 
+    /**
+     * 将transportsEveryComplex列转换为AnotherSchema
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void transportsEveryComplexColumnToAnotherSchema() throws Exception {
         insertSeed(sourceClient, SOURCE_DB, TABLE);
@@ -314,6 +346,14 @@ public class MariadbComplexDataIntegrationTest {
         assertGeneratedValues(records.get(0), "alpha-value", "alpha-value");
     }
 
+    /**
+     * 执行export处理
+     *
+     * @param database 数据库
+     * @param format 格式
+     * @param file 文件
+     * @throws Exception 异常
+     */
     private static void export(String database, String format, Path file) throws Exception {
         List<MariadbColumn> columns = sourceClient.selectColumns(new DBColumnSelectParam(database, database, TABLE));
         ShellDBDataExportTable table = new ShellDBDataExportTable();
@@ -329,6 +369,15 @@ public class MariadbComplexDataIntegrationTest {
         handler.doAction();
     }
 
+    /**
+     * 执行import文件处理
+     *
+     * @param database 数据库
+     * @param table 表
+     * @param format 格式
+     * @param file 文件
+     * @throws Exception 异常
+     */
     private static void importFile(String database, String table, String format, Path file) throws Exception {
         ShellDataImportFile importFile = new ShellDataImportFile();
         importFile.setFile(file.toFile());
@@ -345,6 +394,14 @@ public class MariadbComplexDataIntegrationTest {
         handler.doAction();
     }
 
+    /**
+     * 插入Seed
+     *
+     * @param client 客户端
+     * @param database 数据库
+     * @param tableName 表名称
+     * @return 处理结果
+     */
     private static MariadbRecord insertSeed(ShellMariadbClient client, String database, String tableName) {
         List<MariadbColumn> columns = client.selectColumns(new DBColumnSelectParam(database, database, tableName));
         MariadbColumn virtual = columns.stream()
@@ -388,6 +445,15 @@ public class MariadbComplexDataIntegrationTest {
         return loadSingle(client, database, tableName, ((Number) primaryKey.getReturnData()).longValue());
     }
 
+    /**
+     * 加载Single
+     *
+     * @param client 客户端
+     * @param database 数据库
+     * @param tableName 表名称
+     * @param id 标识
+     * @return 处理结果
+     */
     private static MariadbRecord loadSingle(ShellMariadbClient client, String database, String tableName, long id) {
         DBRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = selectParam(database, tableName);
         param.setColumns(client.selectColumns(new DBColumnSelectParam(database, database, tableName)));
@@ -398,6 +464,13 @@ public class MariadbComplexDataIntegrationTest {
                 .orElseThrow();
     }
 
+    /**
+     * 查询参数
+     *
+     * @param database 数据库
+     * @param tableName 表名称
+     * @return 处理结果
+     */
     private static DBRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> selectParam(String database, String tableName) {
         DBRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = new DBRecordSelectParam<>(database, null);
         param.setDbName(database);
@@ -407,6 +480,11 @@ public class MariadbComplexDataIntegrationTest {
         return param;
     }
 
+    /**
+     * 获取seed值列表
+     *
+     * @return 结果字符串
+     */
     private static Map<String, Object> seedValues() {
         Map<String, Object> values = new LinkedHashMap<>();
         values.put("c_tiny", (byte) -12);
@@ -453,6 +531,11 @@ public class MariadbComplexDataIntegrationTest {
         return values;
     }
 
+    /**
+     * 获取updated值列表
+     *
+     * @return 结果字符串
+     */
     private static Map<String, Object> updatedValues() {
         Map<String, Object> values = new LinkedHashMap<>(seedValues());
         values.put("c_tiny", (byte) 12);
@@ -499,6 +582,12 @@ public class MariadbComplexDataIntegrationTest {
         return values;
     }
 
+    /**
+     * 断言Expected值列表
+     *
+     * @param expected 参数
+     * @param actual 参数
+     */
     private static void assertExpectedValues(Map<String, Object> expected, MariadbRecord actual) {
         for (Map.Entry<String, Object> entry : expected.entrySet()) {
             Object actualValue = actual.getValue(entry.getKey());
@@ -531,11 +620,24 @@ public class MariadbComplexDataIntegrationTest {
         }
     }
 
+    /**
+     * 断言Generated值列表
+     *
+     * @param record 记录
+     * @param virtual 参数
+     * @param stored 参数
+     */
     private static void assertGeneratedValues(MariadbRecord record, String virtual, String stored) {
         assertEquals(virtual + "-virtual", normalize(record.getValue("c_virtual")));
         assertEquals(stored + "-stored", normalize(record.getValue("c_stored")));
     }
 
+    /**
+     * 规范化
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String normalize(Object value) {
         if (value == null) {
             return null;
@@ -550,12 +652,26 @@ public class MariadbComplexDataIntegrationTest {
         return text;
     }
 
+    /**
+     * 创建Like
+     *
+     * @param client 客户端
+     * @param database 数据库
+     * @param targetTable 目标表
+     */
     private static void createLike(ShellMariadbClient client, String database, String targetTable) {
         client.executeSqlSimple(database, null, "DROP TABLE IF EXISTS `" + targetTable + "`");
         client.executeSqlSimple(database, null, "CREATE TABLE `" + targetTable + "` LIKE `"
                 + SOURCE_DB + "`.`" + TABLE + "`");
     }
 
+    /**
+     * 重置表
+     *
+     * @param client 客户端
+     * @param database 数据库
+     * @param tableName 表名称
+     */
     private static void resetTable(ShellMariadbClient client, String database, String tableName) {
         client.executeSqlSimple(database, null, "DROP TABLE IF EXISTS `" + tableName + "`");
         if (TABLE.equals(tableName)) {
@@ -563,6 +679,12 @@ public class MariadbComplexDataIntegrationTest {
         }
     }
 
+    /**
+     * 打开客户端
+     *
+     * @return 处理结果
+     * @throws Throwable 异常
+     */
     private static ShellMariadbClient openClient() throws Throwable {
         ShellConnect connect = new ShellConnect();
         connect.setType(ShellPrototype.MARIADB);
@@ -577,6 +699,12 @@ public class MariadbComplexDataIntegrationTest {
         return client;
     }
 
+    /**
+     * 执行recreate数据库处理
+     *
+     * @param client 客户端
+     * @param database 数据库
+     */
     private static void recreateDatabase(ShellMariadbClient client, String database) {
         dropDatabase(client, database);
         MariadbDatabase mariadbDatabase = new MariadbDatabase();
@@ -585,15 +713,36 @@ public class MariadbComplexDataIntegrationTest {
         client.createDatabase(mariadbDatabase);
     }
 
+    /**
+     * 执行drop数据库处理
+     *
+     * @param client 客户端
+     * @param database 数据库
+     */
     private static void dropDatabase(ShellMariadbClient client, String database) {
         client.executeSqlSimple(null, null, "DROP DATABASE IF EXISTS `" + database + "`");
     }
 
+    /**
+     * 获取属性
+     *
+     * @param property 属性
+     * @param environment 参数
+     * @param defaultValue 默认值值
+     * @return 结果字符串
+     */
     private static String property(String property, String environment, String defaultValue) {
         return System.getProperty(property,
                 System.getenv().getOrDefault(environment, defaultValue));
     }
 
+    /**
+     * 判断是否为Reachable
+     *
+     * @param host 主机
+     * @param port 端口
+     * @return 是否满足条件
+     */
     private static boolean isReachable(String host, int port) {
         try (Socket socket = new Socket()) {
             socket.connect(new InetSocketAddress(host, port), 1000);

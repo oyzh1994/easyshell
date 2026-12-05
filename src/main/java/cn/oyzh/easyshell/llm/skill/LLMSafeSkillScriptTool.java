@@ -46,9 +46,18 @@ final class LLMSafeSkillScriptTool {
             + ".sh, .bash, .zsh, .command, .ps1, .bat, .cmd, .rb, .pl, .php, .lua, "
             + ".R, .tcl, .groovy, .java, .kts, .fsx, .exs, .jl, .awk";
 
+    /**
+     * 构造LLMSafeSkillScriptTool实例
+     */
     private LLMSafeSkillScriptTool() {
     }
 
+    /**
+     * 创建
+     *
+     * @param skill 参数
+     * @return 处理结果
+     */
     static SafeScriptTool create(FileSystemSkill skill) {
         String toolName = toolName(skill.name());
         ToolSpecification specification = ToolSpecification.builder()
@@ -74,6 +83,12 @@ final class LLMSafeSkillScriptTool {
         return new SafeScriptTool(toolName, specification, executor);
     }
 
+    /**
+     * 获取tool名称
+     *
+     * @param skillName skill名称
+     * @return 结果字符串
+     */
     private static String toolName(String skillName) {
         String normalized = skillName == null
                 ? "skill"
@@ -99,6 +114,11 @@ final class LLMSafeSkillScriptTool {
 
         private final FileSystemSkill skill;
 
+        /**
+         * 构造Executor实例
+         *
+         * @param skill 参数
+         */
         private Executor(FileSystemSkill skill) {
             this.skill = skill;
         }
@@ -113,6 +133,13 @@ final class LLMSafeSkillScriptTool {
             }
         }
 
+        /**
+         * 执行运行逻辑
+         *
+         * @param argumentJson argumentJSON
+         * @return 结果字符串
+         * @throws Exception 异常
+         */
         private String run(String argumentJson) throws Exception {
             JSONObject arguments = JSON.parseObject(
                     argumentJson == null || argumentJson.isBlank() ? "{}" : argumentJson);
@@ -169,6 +196,12 @@ final class LLMSafeSkillScriptTool {
                     + "\nSTDERR:\n" + stderr.text();
         }
 
+        /**
+         * 获取命令
+         *
+         * @param script 参数
+         * @return 结果字符串
+         */
         private List<String> command(Path script) {
             String fileName = script.getFileName().toString().toLowerCase(Locale.ROOT);
             String absolute = script.toString();
@@ -242,6 +275,12 @@ final class LLMSafeSkillScriptTool {
             throw new IllegalArgumentException("Unsupported skill script type: " + fileName);
         }
 
+        /**
+         * 获取arguments
+         *
+         * @param root 根
+         * @return 结果字符串
+         */
         private List<String> arguments(JSONObject root) {
             JSONArray array = root.getJSONArray("arguments");
             if (array == null || array.isEmpty()) {
@@ -257,6 +296,12 @@ final class LLMSafeSkillScriptTool {
             return arguments;
         }
 
+        /**
+         * 获取超时时间Seconds
+         *
+         * @param arguments 参数
+         * @return 处理结果
+         */
         private long timeoutSeconds(JSONObject arguments) {
             Integer value = arguments.getInteger("timeout_seconds");
             if (value == null || value <= 0) {
@@ -265,6 +310,13 @@ final class LLMSafeSkillScriptTool {
             return Math.min(value, MAX_TIMEOUT_SECONDS);
         }
 
+        /**
+         * 启动读取器
+         *
+         * @param stream 流
+         * @param collector 参数
+         * @return 处理结果
+         */
         private static Thread startReader(InputStream stream, LimitedCollector collector) {
             return Thread.ofVirtual().start(() -> {
                 try (Reader reader = new InputStreamReader(stream, Charset.defaultCharset())) {
@@ -278,6 +330,11 @@ final class LLMSafeSkillScriptTool {
             });
         }
 
+        /**
+         * 执行destroy处理
+         *
+         * @param process 参数
+         */
         private static void destroy(Process process) {
             process.descendants().forEach(ProcessHandle::destroyForcibly);
             process.destroyForcibly();
@@ -290,6 +347,12 @@ final class LLMSafeSkillScriptTool {
 
         private boolean truncated;
 
+        /**
+         * 追加
+         *
+         * @param chars 参数
+         * @param length 长度
+         */
         private synchronized void append(char[] chars, int length) {
             int remaining = MAX_OUTPUT_CHARS - this.text.length();
             if (remaining > 0) {
@@ -300,6 +363,11 @@ final class LLMSafeSkillScriptTool {
             }
         }
 
+        /**
+         * 获取文本
+         *
+         * @return 结果字符串
+         */
         private synchronized String text() {
             return this.truncated
                     ? this.text + "\n...[truncated]"

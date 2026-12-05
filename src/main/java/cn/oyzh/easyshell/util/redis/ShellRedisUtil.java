@@ -8,9 +8,14 @@ import java.util.Collection;
 /**
  *
  * @author oyzh
- * @since 2026-10-07
+ * @since 2026-10-08
  */
 public class ShellRedisUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellRedisUtil() {
+    }
 
     /**
      * 是否被排除

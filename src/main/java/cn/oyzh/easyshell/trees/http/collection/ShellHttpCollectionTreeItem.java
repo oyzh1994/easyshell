@@ -28,7 +28,7 @@ import java.util.Objects;
  * HTTP 请求集合节点。
  *
  * @author oyzh
- * @since 2026-11-07
+ * @since 2026-11-08
  */
 public class ShellHttpCollectionTreeItem extends ShellHttpTreeItem<ShellHttpCollectionTreeItemValue> {
 
@@ -112,9 +112,6 @@ public class ShellHttpCollectionTreeItem extends ShellHttpTreeItem<ShellHttpColl
         this.tabPane().refreshHomeTab();
     }
 
-    /**
-     * 重命名
-     */
     @Override
     public void rename() {
         String name = MessageBox.prompt(I18nHelper.pleaseInputName(), this.collection.getName(), this.getWindow());
@@ -134,9 +131,6 @@ public class ShellHttpCollectionTreeItem extends ShellHttpTreeItem<ShellHttpColl
         this.getTreeView().selectData(this.collection);
     }
 
-    /**
-     * 删除
-     */
     @Override
     public void delete() {
         if (!MessageBox.confirm(ShellI18nHelper.httpConfirmDelete(this.collection.getName()), this.getWindow())) {

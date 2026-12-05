@@ -36,6 +36,9 @@ public class LLMListView extends FXListView<LLMMessage> {
     private final BooleanProperty thinkingVisible =
             new SimpleBooleanProperty(ShellSettingStore.SETTING.isLlmShowThinking());
 
+    /**
+     * 构造LLMListView实例
+     */
     public LLMListView() {
         this.getStyleClass().add("llm-message-list");
         this.setFocusTraversable(false);
@@ -104,10 +107,23 @@ public class LLMListView extends FXListView<LLMMessage> {
         }
     }
 
+    /**
+     * 添加用户消息
+     *
+     * @param message 消息
+     * @return 处理结果
+     */
     public LLMMessage addUserMessage(String message) {
         return this.addUserMessage(message, null);
     }
 
+    /**
+     * 添加用户消息
+     *
+     * @param message 消息
+     * @param file 文件
+     * @return 处理结果
+     */
     public LLMMessage addUserMessage(String message, File file) {
         this.scrollToBottom();
         LLMMessage result = LLMMessage.user(message, file);
@@ -115,18 +131,35 @@ public class LLMListView extends FXListView<LLMMessage> {
         return result;
     }
 
+    /**
+     * 添加Assistant消息
+     *
+     * @param message 消息
+     * @return 处理结果
+     */
     public LLMMessage addAssistantMessage(String message) {
         LLMMessage result = LLMMessage.llm(message);
         this.addMessage(result);
         return result;
     }
 
+    /**
+     * 添加错误消息
+     *
+     * @param message 消息
+     * @return 处理结果
+     */
     public LLMMessage addErrorMessage(String message) {
         LLMMessage result = LLMMessage.error(message);
         this.addMessage(result);
         return result;
     }
 
+    /**
+     * 添加消息
+     *
+     * @param message 消息
+     */
     public void addMessage(LLMMessage message) {
         boolean shouldScroll = this.autoScroll && !this.userScrolling;
         this.addItem(message);
@@ -137,6 +170,12 @@ public class LLMListView extends FXListView<LLMMessage> {
         this.scheduleMessageLayoutRefresh();
     }
 
+    /**
+     * 追加消息
+     *
+     * @param message 消息
+     * @param text 文本
+     */
     public void appendMessage(LLMMessage message, String text) {
         if (message == null || StringUtil.isBlank(text)) {
             return;
@@ -145,6 +184,12 @@ public class LLMListView extends FXListView<LLMMessage> {
         this.scheduleAppendFlush();
     }
 
+    /**
+     * 追加Thinking
+     *
+     * @param message 消息
+     * @param text 文本
+     */
     public void appendThinking(LLMMessage message, String text) {
         if (message == null || StringUtil.isBlank(text)) {
             return;
@@ -207,6 +252,9 @@ public class LLMListView extends FXListView<LLMMessage> {
         }
     }
 
+    /**
+     * 清空Messages
+     */
     public void clearMessages() {
         this.discardPendingAppends();
         this.pendingAgentTraces.clear();
@@ -228,12 +276,20 @@ public class LLMListView extends FXListView<LLMMessage> {
         this.scheduleMessageLayoutRefresh();
     }
 
+    /**
+     * 获取Messages
+     *
+     * @return 获取到的Messages
+     */
     public List<LLMMessage> getMessages() {
         this.flushPendingAppends();
         this.flushAgentTraceUpdates();
         return List.copyOf(this.getItems());
     }
 
+    /**
+     * 执行flush消息Updates处理
+     */
     public void flushMessageUpdates() {
         this.flushPendingAppends();
         this.flushAgentTraceUpdates();
@@ -261,12 +317,18 @@ public class LLMListView extends FXListView<LLMMessage> {
         }
     }
 
+    /**
+     * 通知消息Updated
+     */
     private void notifyMessageUpdated() {
         if (this.messageUpdateHandler != null) {
             this.messageUpdateHandler.run();
         }
     }
 
+    /**
+     * 重置Scroll状态
+     */
     private void resetScrollState() {
         this.userScrollActivity++;
         this.userScrolling = false;
@@ -331,6 +393,9 @@ public class LLMListView extends FXListView<LLMMessage> {
         this.scheduleScrollToBottom();
     }
 
+    /**
+     * 调度ScrollToBottom
+     */
     private void scheduleScrollToBottom() {
         if (this.scrollToBottomScheduled) {
             return;
@@ -358,12 +423,18 @@ public class LLMListView extends FXListView<LLMMessage> {
         });
     }
 
+    /**
+     * 调度AppendFlush
+     */
     private void scheduleAppendFlush() {
         if (this.appendFlushScheduled.compareAndSet(false, true)) {
             this.flushPendingAppends();
         }
     }
 
+    /**
+     * 调度消息LayoutRefresh
+     */
     private void scheduleMessageLayoutRefresh() {
         if (this.messageLayoutRefreshScheduled) {
             return;
@@ -381,6 +452,9 @@ public class LLMListView extends FXListView<LLMMessage> {
         });
     }
 
+    /**
+     * 重置消息单元格Sizes
+     */
     private void resetMessageCellSizes() {
         if (this.getSkin() instanceof LLMListViewSkin skin) {
             skin.resetCellSizeEstimates();
@@ -390,6 +464,8 @@ public class LLMListView extends FXListView<LLMMessage> {
 
     /**
      * 折叠状态改变后重新测量消息单元格。
+     *
+     * @param cell 单元格
      */
     void refreshMessageLayoutForFold(LLMMessageCell cell) {
         if (this.getSkin() instanceof LLMListViewSkin skin) {
@@ -403,6 +479,9 @@ public class LLMListView extends FXListView<LLMMessage> {
         }
     }
 
+    /**
+     * 执行flushPendingAppends处理
+     */
     private void flushPendingAppends() {
         boolean shouldScroll = this.autoScroll && !this.userScrolling;
         boolean updated = false;
@@ -444,10 +523,16 @@ public class LLMListView extends FXListView<LLMMessage> {
         }
     }
 
+    /**
+     * 执行discardPendingAppends处理
+     */
     private void discardPendingAppends() {
         this.pendingAppends.clear();
     }
 
+    /**
+     * 执行flushAgent跟踪信息Updates处理
+     */
     private void flushAgentTraceUpdates() {
         boolean shouldScroll = this.autoScroll && !this.userScrolling;
         LinkedHashMap<LLMMessage, String> updates = new LinkedHashMap<>();
@@ -475,6 +560,9 @@ public class LLMListView extends FXListView<LLMMessage> {
     private record AgentTraceUpdate(LLMMessage message, String text) {
     }
 
+    /**
+     * 执行installScrollBar监听器处理
+     */
     private void installScrollBarListener() {
         ScrollBar current = this.getVerticalScrollBar();
         if (current == this.verticalScrollBar) {
@@ -493,6 +581,11 @@ public class LLMListView extends FXListView<LLMMessage> {
         }
     }
 
+    /**
+     * 获取VerticalScrollBar
+     *
+     * @return 获取到的VerticalScrollBar
+     */
     private ScrollBar getVerticalScrollBar() {
         if (this.getSkin() instanceof LLMListViewSkin skin) {
             return skin.getVerticalScrollBar();
@@ -500,6 +593,11 @@ public class LLMListView extends FXListView<LLMMessage> {
         return FXUtil.getVScrollBar(this);
     }
 
+    /**
+     * 执行on用户Scroll处理
+     *
+     * @param event 事件
+     */
     private void onUserScroll(ScrollEvent event) {
         this.beginUserScroll();
         if (event.getDeltaY() > 0) {
@@ -511,6 +609,9 @@ public class LLMListView extends FXListView<LLMMessage> {
         this.endUserScrollLater();
     }
 
+    /**
+     * 执行begin用户Scroll处理
+     */
     private void beginUserScroll() {
         this.userScrolling = true;
         this.scrollingTowardBottom = false;
@@ -518,6 +619,9 @@ public class LLMListView extends FXListView<LLMMessage> {
         this.userScrollActivity++;
     }
 
+    /**
+     * 执行end用户ScrollLater处理
+     */
     private void endUserScrollLater() {
         int activity = this.userScrollActivity;
         Platform.runLater(() -> {
@@ -551,6 +655,12 @@ public class LLMListView extends FXListView<LLMMessage> {
         return scrollBar != null && scrollBar.getMax() > scrollBar.getVisibleAmount();
     }
 
+    /**
+     * 判断是否为位置Bottom
+     *
+     * @param scrollBar scrollBar
+     * @return 是否满足条件
+     */
     private boolean isAtBottom(ScrollBar scrollBar) {
         double range = scrollBar.getMax() - scrollBar.getMin();
         if (range <= 0 || scrollBar.getVisibleAmount() >= range - range * BOTTOM_TOLERANCE) {
@@ -559,6 +669,11 @@ public class LLMListView extends FXListView<LLMMessage> {
         return scrollBar.getValue() >= scrollBar.getMax() - range * BOTTOM_TOLERANCE;
     }
 
+    /**
+     * 判断是否为AutoScrollEnabled
+     *
+     * @return 是否满足条件
+     */
     boolean isAutoScrollEnabled() {
         return this.autoScroll;
     }

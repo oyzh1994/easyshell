@@ -9,9 +9,17 @@ import java.io.StringReader;
  */
 public final class ShellWindowsBomReaderRegression {
 
+    /**
+     * 构造ShellWindowsBomReaderRegression实例
+     */
     private ShellWindowsBomReaderRegression() {
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         try {
             verify("\u9518?127.0.0.1 localhost", "127.0.0.1 localhost");
@@ -30,18 +38,39 @@ public final class ShellWindowsBomReaderRegression {
         }
     }
 
+    /**
+     * 验证
+     *
+     * @param input 输入
+     * @param expected 参数
+     * @throws IOException 异常
+     */
     private static void verify(String input, String expected) throws IOException {
         try (ShellWindowsBomReader reader = new ShellWindowsBomReader(new StringReader(input))) {
             require(expected.equals(readAll(reader)), "unexpected BOM repair result for: " + input);
         }
     }
 
+    /**
+     * 验证Chunked
+     *
+     * @param input 输入
+     * @param expected 参数
+     * @throws IOException 异常
+     */
     private static void verifyChunked(String input, String expected) throws IOException {
         try (ShellWindowsBomReader reader = new ShellWindowsBomReader(new ChunkedReader(input))) {
             require(expected.equals(readAll(reader)), "unexpected chunked BOM repair result");
         }
     }
 
+    /**
+     * 验证Single字符读取
+     *
+     * @param input 输入
+     * @param expected 参数
+     * @throws IOException 异常
+     */
     private static void verifySingleCharRead(String input, String expected) throws IOException {
         try (ShellWindowsBomReader reader = new ShellWindowsBomReader(new StringReader(input))) {
             StringBuilder result = new StringBuilder();
@@ -53,6 +82,13 @@ public final class ShellWindowsBomReaderRegression {
         }
     }
 
+    /**
+     * 读取All
+     *
+     * @param reader 读取器
+     * @return 结果字符串
+     * @throws IOException 异常
+     */
     private static String readAll(Reader reader) throws IOException {
         StringBuilder result = new StringBuilder();
         char[] buffer = new char[64];
@@ -65,6 +101,12 @@ public final class ShellWindowsBomReaderRegression {
         return result.toString();
     }
 
+    /**
+     * 校验
+     *
+     * @param condition 条件
+     * @param message 消息
+     */
     private static void require(boolean condition, String message) {
         if (!condition) {
             throw new IllegalStateException(message);
@@ -76,6 +118,11 @@ public final class ShellWindowsBomReaderRegression {
         private final String value;
         private int offset;
 
+        /**
+         * 构造ChunkedReader实例
+         *
+         * @param value 值
+         */
         private ChunkedReader(String value) {
             this.value = value;
         }

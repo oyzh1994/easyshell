@@ -18,6 +18,9 @@ import java.io.InputStreamReader;
  */
 public class TermTest {
 
+    /**
+     * 执行test1处理
+     */
     @Test
     public void test1() {
         String sockFile = RuntimeUtil.execForStr(new String[]{"bash", "-c", "ls -l $SSH_AUTH_SOCK"});
@@ -38,30 +41,54 @@ public class TermTest {
         System.out.println("---" + RuntimeUtil.execForStr(new String[]{"sh", "-c", "echo $SSH_AGENT_PID"}));
     }
 
+    /**
+     * 执行test2处理
+     */
     @Test
     public void test2() {
         String sockFile = SSHUtil.getSSHAgentSockFile();
         System.out.println(sockFile);
     }
 
+    /**
+     * 执行test3处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void test3() throws Exception {
         String sockFile = getSSHAuthSock();
         System.out.println(sockFile);
     }
 
+    /**
+     * 执行test4处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void test4() throws Exception {
         String sockFile = findSSHAgentSocketByPattern();
         System.out.println(sockFile);
     }
 
+    /**
+     * 执行test5处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void test5() throws Exception {
         String sockFile = SSHUtil.getSSHAgentSockFile();
         System.out.println(sockFile);
     }
 
+    /**
+     * 获取SSHAuthSock
+     *
+     * @return 获取到的SSHAuthSock
+     * @throws Exception 异常
+     */
     public static String getSSHAuthSock() throws Exception {
         // Step 1: 获取 ssh-agent 的 PID
         ProcessBuilder pb = new ProcessBuilder("pgrep", "-f", "ssh-agent");
@@ -106,6 +133,13 @@ public class TermTest {
         throw new RuntimeException("Could not find valid SSH_AUTH_SOCK socket path.");
     }
 
+    /**
+     * 查找SSHAgentSocketBy模式
+     *
+     * @return 结果字符串
+     * @throws IOException 异常
+     * @throws InterruptedException 异常
+     */
     public static String findSSHAgentSocketByPattern() throws IOException, InterruptedException {
         ProcessBuilder pb = new ProcessBuilder("find", "/tmp/ssh-*/", "-name", "agent.*");
         Process process = pb.start();

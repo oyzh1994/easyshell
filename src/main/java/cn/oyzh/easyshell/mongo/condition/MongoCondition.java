@@ -13,14 +13,30 @@ import org.bson.conversions.Bson;
  */
 public abstract class MongoCondition extends DBCondition {
 
+    /**
+     * 构造MongoCondition实例
+     */
     public MongoCondition() {
         super();
     }
 
+    /**
+     * 构造MongoCondition实例
+     *
+     * @param name 名称
+     * @param value 值
+     */
     public MongoCondition(String name, String value) {
         super(name, value);
     }
 
+    /**
+     * 构造MongoCondition实例
+     *
+     * @param name 名称
+     * @param value 值
+     * @param requireCondition require条件
+     */
     public MongoCondition(String name, String value, boolean requireCondition) {
         super(name, value, requireCondition);
     }

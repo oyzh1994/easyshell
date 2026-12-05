@@ -7,9 +7,14 @@ import cn.oyzh.fx.db.DBDialect;
 
 /**
  * @author oyzh
- * @since 2026-10-09
+ * @since 2025-11-06
  */
 public class ShellMariadbColumnUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellMariadbColumnUtil() {
+    }
 
     private static boolean initialized;
 
@@ -305,38 +310,91 @@ public class ShellMariadbColumnUtil {
         putFiled(geometrycollectionField);
     }
 
+    /**
+     * 放入Filed
+     *
+     * @param columnField 列字段
+     */
     private static void putFiled(DBColumnField columnField) {
         DBColumnFieldManager.putFiled(DBDialect.MARIADB, columnField);
     }
 
+    /**
+     * 判断是否为Polygon类型
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     public static boolean isPolygonType(String type) {
         return "POLYGON".equalsIgnoreCase(type);
     }
 
+    /**
+     * 判断是否为MultiPolygon类型
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     public static boolean isMultiPolygonType(String type) {
         return "MULTIPOLYGON".equalsIgnoreCase(type);
     }
 
+    /**
+     * 判断是否为点类型
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     public static boolean isPointType(String type) {
         return "Point".equalsIgnoreCase(type);
     }
 
+    /**
+     * 判断是否为Multi点类型
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     public static boolean isMultiPointType(String type) {
         return "MultiPoint".equalsIgnoreCase(type);
     }
 
+    /**
+     * 判断是否为行字符串类型
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     public static boolean isLineStringType(String type) {
         return "LineString".equalsIgnoreCase(type);
     }
 
+    /**
+     * 判断是否为Multi行字符串类型
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     public static boolean isMultiLineStringType(String type) {
         return "MultiLineString".equalsIgnoreCase(type);
     }
 
+    /**
+     * 判断是否为GeomCollection类型
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     public static boolean isGeomCollectionType(String type) {
         return "GeomCollection".equalsIgnoreCase(type);
     }
 
+    /**
+     * 获取默认值值
+     *
+     * @param type 类型
+     * @return 处理结果
+     */
     public static Object defaultValue(String type) {
         if (DBColumnFieldManager.supportDefaultValue(DBDialect.MARIADB, type)) {
             if (DBColumnFieldManager.supportDigits(DBDialect.MARIADB, type)) {

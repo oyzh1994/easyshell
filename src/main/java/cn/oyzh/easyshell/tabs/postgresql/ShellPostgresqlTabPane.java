@@ -792,6 +792,8 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      */
     /**
      * type重命名事件
+     *
+     * @param event 事件
      */
     @EventSubscribe
     private void onTypeRenamed(ShellTypeRenamedEvent event) {
@@ -809,6 +811,11 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
         }
     }
 
+    /**
+     * 执行on类型Dropped处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onTypeDropped(ShellTypeDroppedEvent event) {
         if (event.dialect() != DBDialect.POSTGRESQL) {
@@ -874,6 +881,8 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      */
     /**
      * trigger重命名事件
+     *
+     * @param event 事件
      */
     @EventSubscribe
     private void onTriggerRenamed(ShellTriggerRenamedEvent event) {
@@ -891,6 +900,11 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
         }
     }
 
+    /**
+     * 执行onTriggerDropped处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onTriggerDropped(ShellTriggerDroppedEvent event) {
         if (event.dialect() != DBDialect.POSTGRESQL) {
@@ -906,6 +920,11 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
         }
     }
 
+    /**
+     * 执行on索引Design处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onIndexDesign(ShellIndexDesignEvent event) {
         // 仅处理当前数据库类型的事件
@@ -951,6 +970,8 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      */
     /**
      * index重命名事件
+     *
+     * @param event 事件
      */
     @EventSubscribe
     private void onIndexRenamed(ShellIndexRenamedEvent event) {
@@ -969,6 +990,11 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
         ShellPostgresqlQueryUtil.refreshIndex(this.getClient());
     }
 
+    /**
+     * 执行on索引Dropped处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onIndexDropped(ShellIndexDroppedEvent event) {
         if (event.dialect() != DBDialect.POSTGRESQL) {
@@ -1191,6 +1217,11 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
         return null;
     }
 
+    /**
+     * 执行onSequenceRenamed处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onSequenceRenamed(ShellDBSequenceRenamedEvent event) {
         // 仅处理当前数据库类型的事件
@@ -1208,6 +1239,11 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
         ShellPostgresqlQueryUtil.refreshSequences(this.getClient());
     }
 
+    /**
+     * 执行onSequenceDesign处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onSequenceDesign(ShellDBSequenceDesignEvent event) {
         // 仅处理当前数据库类型的事件
@@ -1227,6 +1263,11 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
         }
     }
 
+    /**
+     * 执行onSequenceDropped处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onSequenceDropped(ShellDBSequenceDroppedEvent event) {
         // 仅处理当前数据库类型的事件

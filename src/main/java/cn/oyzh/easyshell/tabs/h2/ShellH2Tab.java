@@ -15,7 +15,7 @@ import java.util.function.Supplier;
 /**
  * H2 连接标签页。
  *
- * @since 2026-11-02
+ * @since 2025-09-01
  */
 public class ShellH2Tab extends ShellConnectTab implements LLMTabCapability {
 
@@ -56,6 +56,11 @@ public class ShellH2Tab extends ShellConnectTab implements LLMTabCapability {
         }
     }
 
+    /**
+     * 获取客户端
+     *
+     * @return 处理结果
+     */
     public ShellH2Client client() {
         return this.controller().getClient();
     }
@@ -79,6 +84,12 @@ public class ShellH2Tab extends ShellConnectTab implements LLMTabCapability {
         };
     }
 
+    /**
+     * 获取
+     *
+     * @param connect 参数
+     * @return 处理结果
+     */
     public static ShellH2Tab of(ShellConnect connect) {
         ShellH2Tab tab = new ShellH2Tab();
         tab.init(connect);

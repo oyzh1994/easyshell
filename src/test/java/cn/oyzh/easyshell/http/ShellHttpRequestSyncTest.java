@@ -20,6 +20,11 @@ import static org.junit.Assert.assertTrue;
 
 public class ShellHttpRequestSyncTest {
 
+    /**
+     * 执行参数ChangeUpdatesURLDisableRemoves查询处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void paramsChangeUpdatesUrlAndDisableRemovesQuery() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -66,6 +71,15 @@ public class ShellHttpRequestSyncTest {
         }
     }
 
+    /**
+     * 获取字段
+     *
+     * @param <T> 泛型类型
+     * @param object 对象
+     * @param name 名称
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static <T> T field(Object object, String name) throws Exception {
         Field field = object.getClass().getDeclaredField(name);
         field.setAccessible(true);

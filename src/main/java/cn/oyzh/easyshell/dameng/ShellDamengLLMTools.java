@@ -22,10 +22,20 @@ public class ShellDamengLLMTools implements LLMTools {
 
     private ShellDamengClient client;
 
+    /**
+     * 设置客户端
+     *
+     * @param client 客户端
+     */
     public void setClient(ShellDamengClient client) {
         this.client = client;
     }
 
+    /**
+     * 获取服务端版本
+     *
+     * @return 获取到的服务端版本
+     */
     @Tool(name = "dameng_get_server_version", value = "Get the Dameng database server version")
     public String getServerVersion() {
         if (this.client == null) {
@@ -39,6 +49,13 @@ public class ShellDamengLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 执行SQL
+     *
+     * @param schema 参数
+     * @param sql SQL
+     * @return 结果字符串
+     */
     @Tool(name = "dameng_execute_sql", value = "Execute SQL on the bound Dameng connection")
     public String executeSql(
             @P(name = "schema", value = "Dameng schema name") String schema,
@@ -59,6 +76,12 @@ public class ShellDamengLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 执行SQL
+     *
+     * @param sql SQL
+     * @return 结果字符串
+     */
     @Tool(name = "dameng_execute_sql_default_schema", value = "Execute SQL on the bound Dameng connection")
     public String executeSql(
             @P(name = "sql", value = "SQL statement") String sql) {
@@ -75,6 +98,13 @@ public class ShellDamengLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 执行SQLRaw
+     *
+     * @param schema 参数
+     * @param sql SQL
+     * @return 结果字符串
+     */
     @Tool(name = "dameng_execute_sql_raw", value = "Execute SQL and return a safely serialized JSON representation of JDBC result sets")
     public String executeSqlRaw(
             @P(name = "schema", value = "Dameng schema name") String schema,
@@ -92,6 +122,12 @@ public class ShellDamengLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 执行SQLRaw
+     *
+     * @param sql SQL
+     * @return 结果字符串
+     */
     @Tool(name = "dameng_execute_sql_raw_default_schema", value = "Execute SQL and return a safely serialized JSON representation of JDBC result sets")
     public String executeSqlRaw(
             @P(name = "sql", value = "SQL statement") String sql) {
@@ -108,6 +144,13 @@ public class ShellDamengLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取列表Schemas
+     *
+     * @param filter 参数
+     * @param maxResults 最大值Results
+     * @return 结果字符串
+     */
     @Tool(name = "dameng_list_schemas", value = "List Dameng schemas on the bound connection")
     public String listSchemas(
             @P(name = "filter", value = "Optional case-insensitive schema name filter") String filter,
@@ -126,6 +169,14 @@ public class ShellDamengLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取列表Tables
+     *
+     * @param schema 参数
+     * @param filter 参数
+     * @param maxResults 最大值Results
+     * @return 结果字符串
+     */
     @Tool(name = "dameng_list_tables", value = "List tables in a Dameng schema")
     public String listTables(
             @P(name = "schema", value = "Dameng schema name") String schema,
@@ -148,6 +199,14 @@ public class ShellDamengLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取列表Views
+     *
+     * @param schema 参数
+     * @param filter 参数
+     * @param maxResults 最大值Results
+     * @return 结果字符串
+     */
     @Tool(name = "dameng_list_views", value = "List views in a Dameng schema")
     public String listViews(
             @P(name = "schema", value = "Dameng schema name") String schema,
@@ -170,6 +229,13 @@ public class ShellDamengLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取show创建表
+     *
+     * @param schema 参数
+     * @param table 表
+     * @return 结果字符串
+     */
     @Tool(name = "dameng_show_create_table", value = "Get the CREATE TABLE statement for a Dameng table")
     public String showCreateTable(
             @P(name = "schema", value = "Dameng schema name") String schema,
@@ -192,6 +258,13 @@ public class ShellDamengLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取show创建视图
+     *
+     * @param schema 参数
+     * @param view 视图
+     * @return 结果字符串
+     */
     @Tool(name = "dameng_show_create_view", value = "Get the CREATE VIEW statement for a Dameng view")
     public String showCreateView(
             @P(name = "schema", value = "Dameng schema name") String schema,
@@ -214,6 +287,13 @@ public class ShellDamengLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取列表Indexes
+     *
+     * @param schema 参数
+     * @param table 表
+     * @return 结果字符串
+     */
     @Tool(name = "dameng_list_indexes", value = "List indexes for a Dameng table")
     public String listIndexes(
             @P(name = "schema", value = "Dameng schema name") String schema,
@@ -243,6 +323,13 @@ public class ShellDamengLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取explainSQL
+     *
+     * @param schema 参数
+     * @param sql SQL
+     * @return 结果字符串
+     */
     @Tool(name = "dameng_explain_sql", value = "Explain a Dameng SQL statement without executing its data changes")
     public String explainSql(
             @P(name = "schema", value = "Dameng schema name") String schema,

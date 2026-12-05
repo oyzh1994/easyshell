@@ -11,6 +11,11 @@ import redis.clients.jedis.util.SafeEncoder;
  * @since 2025-10-24
  */
 public class ShellRedisJsonUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellRedisJsonUtil() {
+    }
 
     /**
      * JSON.SET 命令：设置 JSON 数据

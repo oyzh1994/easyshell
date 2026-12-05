@@ -14,6 +14,11 @@ import java.util.List;
  */
 public class SwingFileChooserDemo2 {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         // 在事件分发线程中运行 GUI 代码
         SwingUtilities.invokeLater(() -> {

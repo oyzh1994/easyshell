@@ -10,7 +10,7 @@ import cn.oyzh.fx.plus.FXConst;
  * 数据库查询信息标签页，用于展示SQL执行结果信息
  *
  * @author oyzh
- * @since 2026-12-05
+ * @since 2026-12-03
  */
 public class ShellDBQueryInfoTab extends RichTab {
 

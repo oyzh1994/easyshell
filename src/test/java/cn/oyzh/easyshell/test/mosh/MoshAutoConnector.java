@@ -18,6 +18,7 @@ public class MoshAutoConnector {
 
     /**
      * 自动连接 Mosh 服务
+     *
      * @param host 服务器 IP 或域名
      * @param port SSH 端口（默认 22）
      * @param username SSH 用户名

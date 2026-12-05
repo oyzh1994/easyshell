@@ -43,7 +43,7 @@ import cn.oyzh.fx.db.param.DBColumnSelectParam;
 /**
  * H2 客户端集成测试：生命周期、元数据、SQL 执行、事务、记录与对象生命周期。
  *
- * @since 2026-11-28
+ * @since 2026-11-29
  */
 public class ShellH2ClientTest {
 
@@ -57,11 +57,21 @@ public class ShellH2ClientTest {
 
     private Path tempDir;
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Throwable 异常
+     */
     @Before
     public void setUp() throws Throwable {
         this.tempDir = Files.createTempDirectory("easyshell-h2-client-test-");
     }
 
+    /**
+     * 清理测试环境
+     *
+     * @throws Throwable 异常
+     */
     @After
     public void tearDown() throws Throwable {
         if (this.tempDir != null && Files.exists(this.tempDir)) {
@@ -69,6 +79,14 @@ public class ShellH2ClientTest {
         }
     }
 
+    /**
+     * 连接
+     *
+     * @param file 文件
+     * @param readOnly 读取Only
+     * @param createIfMissing 创建IfMissing
+     * @return 处理结果
+     */
     private ShellConnect connect(Path file, boolean readOnly, boolean createIfMissing) {
         ShellConnect connect = new ShellConnect();
         connect.setName(file.getFileName().toString());
@@ -81,6 +99,11 @@ public class ShellH2ClientTest {
         return connect;
     }
 
+    /**
+     * 测试SchemaScopedObjectsRoutines
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testSchemaScopedObjectsAndRoutines() throws Throwable {
         Path file = this.tempDir.resolve("schema-tree");
@@ -115,6 +138,11 @@ public class ShellH2ClientTest {
         client.close();
     }
 
+    /**
+     * 测试FunctionAliasLifecycle
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testFunctionAliasLifecycle() throws Throwable {
         Path file = this.tempDir.resolve("function-alias-lifecycle");
@@ -171,6 +199,11 @@ public class ShellH2ClientTest {
         }
     }
 
+    /**
+     * 测试ProcedureAliasLifecycle
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testProcedureAliasLifecycle() throws Throwable {
         Path file = this.tempDir.resolve("procedure-alias-lifecycle");
@@ -205,6 +238,11 @@ public class ShellH2ClientTest {
         }
     }
 
+    /**
+     * 测试SequenceLifecycle
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testSequenceLifecycle() throws Throwable {
         Path file = this.tempDir.resolve("sequence-lifecycle");
@@ -258,6 +296,11 @@ public class ShellH2ClientTest {
         }
     }
 
+    /**
+     * 测试查询ExportUseSelectedSchema
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testQueryAndExportUseSelectedSchema() throws Throwable {
         Path file = this.tempDir.resolve("query-schema");
@@ -277,6 +320,11 @@ public class ShellH2ClientTest {
         }
     }
 
+    /**
+     * 测试Schema创建重命名Drop
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testSchemaCreateRenameAndDrop() throws Throwable {
         Path file = this.tempDir.resolve("schema-lifecycle");
@@ -292,6 +340,11 @@ public class ShellH2ClientTest {
         client.close();
     }
 
+    /**
+     * 测试Hash索引类型RoundTrip
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testHashIndexTypeRoundTrip() throws Throwable {
         Path file = this.tempDir.resolve("index-type-round-trip");
@@ -310,6 +363,11 @@ public class ShellH2ClientTest {
         client.close();
     }
 
+    /**
+     * 测试Exist索引Uses父级Template
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testExistIndexUsesParentTemplate() throws Throwable {
         Path file = this.tempDir.resolve("index-exists");
@@ -323,6 +381,11 @@ public class ShellH2ClientTest {
         client.close();
     }
 
+    /**
+     * 测试删除CheckConstraint
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testDeleteCheckConstraint() throws Throwable {
         Path file = this.tempDir.resolve("delete-check");
@@ -346,6 +409,11 @@ public class ShellH2ClientTest {
         client.close();
     }
 
+    /**
+     * 测试表列Comments
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testTableAndColumnComments() throws Throwable {
         Path file = this.tempDir.resolve("table-comments");
@@ -405,6 +473,11 @@ public class ShellH2ClientTest {
         client.close();
     }
 
+    /**
+     * 测试列CheckRoundTrip更新
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testColumnCheckRoundTripAndUpdate() throws Throwable {
         Path file = this.tempDir.resolve("column-check");
@@ -450,6 +523,11 @@ public class ShellH2ClientTest {
         client.close();
     }
 
+    /**
+     * 测试SQLTrigger内容CreatesH2Trigger来源
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testSqlTriggerBodyCreatesH2TriggerSource() throws Throwable {
         Path file = this.tempDir.resolve("trigger-source");

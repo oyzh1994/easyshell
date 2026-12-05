@@ -13,6 +13,9 @@ import java.util.Map;
  */
 public final class RedisResponseFormatter {
 
+    /**
+     * 构造RedisResponseFormatter实例
+     */
     private RedisResponseFormatter() {
     }
 
@@ -30,6 +33,11 @@ public final class RedisResponseFormatter {
 
     /**
      * 递归格式化任意 RESP 返回值。
+     *
+     * @param value 值
+     * @param ending 参数
+     * @param indent 参数
+     * @param topLevel top级别
      */
     private static String formatValue(Object value, String ending, int indent, boolean topLevel) {
         if (value == null) {
@@ -58,6 +66,11 @@ public final class RedisResponseFormatter {
 
     /**
      * 按 redis-cli 列表样式格式化集合。
+     *
+     * @param values 值列表
+     * @param ending 参数
+     * @param indent 参数
+     * @param topLevel top级别
      */
     private static String formatCollection(Collection<?> values, String ending, int indent, boolean topLevel) {
         if (values.isEmpty()) {
@@ -77,6 +90,10 @@ public final class RedisResponseFormatter {
 
     /**
      * 按字段和值样式格式化映射。
+     *
+     * @param map 映射
+     * @param ending 参数
+     * @param indent 参数
      */
     private static String formatMap(Map<?, ?> map, String ending, int indent) {
         if (map.isEmpty()) {
@@ -98,6 +115,8 @@ public final class RedisResponseFormatter {
 
     /**
      * 对字符串内容进行转义并添加双引号。
+     *
+     * @param value 值
      */
     private static String quote(String value) {
         StringBuilder builder = new StringBuilder("\"");

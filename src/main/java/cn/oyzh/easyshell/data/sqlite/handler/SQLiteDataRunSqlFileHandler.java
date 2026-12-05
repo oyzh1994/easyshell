@@ -13,12 +13,18 @@ import java.util.List;
 /**
  * SQLite SQL 文件执行处理器。
  *
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class SQLiteDataRunSqlFileHandler extends DBDataRunFileHandler<String> {
 
     private final ShellSqliteClient client;
 
+    /**
+     * 构造SQLiteDataRunSqlFileHandler实例
+     *
+     * @param client 客户端
+     * @param dbName 数据库名称
+     */
     public SQLiteDataRunSqlFileHandler(ShellSqliteClient client, String dbName) {
         super(DBDialect.SQLITE);
         this.dbName = dbName;

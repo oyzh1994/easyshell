@@ -17,7 +17,7 @@ import javafx.scene.Cursor;
  * H2 视图设计标签页
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellH2ViewDesignTab extends ShellH2BaseTab {
 

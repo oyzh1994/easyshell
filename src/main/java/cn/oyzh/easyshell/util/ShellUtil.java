@@ -13,12 +13,30 @@ import java.util.List;
  * @since 2025-03-26
  */
 public class ShellUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellUtil() {
+    }
 
+    /**
+     * 判断是否为命令NotFound
+     *
+     * @param output 输出
+     * @return 是否满足条件
+     */
     public static boolean isCommandNotFound(String output) {
         return StringUtil.containsAnyIgnoreCase(output, "not found", "未找到命令", "不是内部或外部",
                 "无法找到文件", "找不到文件", "not recognized", "无法将", "识别为 cmdlet");
     }
 
+    /**
+     * 判断是否为Windows命令NotFound
+     *
+     * @param output 输出
+     * @param cmd 命令
+     * @return 是否满足条件
+     */
     public static boolean isWindowsCommandNotFound(String output, String cmd) {
         if(isCommandNotFound(output)){
             return true;
@@ -63,6 +81,12 @@ public class ShellUtil {
     //        return permissions[0] + "" + permissions[1] + permissions[2];
     //    }
 
+    /**
+     * 获取Windows命令结果
+     *
+     * @param output 输出
+     * @return 获取到的Windows命令结果
+     */
     public static String getWindowsCommandResult(String output) {
         if (StringUtil.isBlank(output)) {
             return "";
@@ -103,6 +127,12 @@ public class ShellUtil {
         return output;
     }
 
+    /**
+     * 拆分Windows命令结果
+     *
+     * @param output 输出
+     * @return 结果字符串
+     */
     public static List<String> splitWindowsCommandResult(String output) {
         if (StringUtil.isBlank(output)) {
             return Collections.emptyList();

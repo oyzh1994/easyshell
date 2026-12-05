@@ -25,6 +25,9 @@ import java.util.Map;
  */
 public class ShellTestTermWidget extends TtyTermWidget {
 
+    /**
+     * 构造ShellTestTermWidget实例
+     */
     public ShellTestTermWidget( ) {
         super(new FXDefaultSettingsProvider());
     }
@@ -96,6 +99,13 @@ public class ShellTestTermWidget extends TtyTermWidget {
         return this.createTtyConnector(Charset.defaultCharset());
     }
 
+    /**
+     * 创建TtyConnector
+     *
+     * @param charset 字符集
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     public ShellTestTtyConnector createTtyConnector(Charset charset) throws IOException {
 //        PtyProcess process = this.createProcess();
 //        String[] command = this.getProcessCommand();
@@ -103,6 +113,13 @@ public class ShellTestTermWidget extends TtyTermWidget {
         return new ShellTestTtyConnector(charset);
     }
 
+    /**
+     * 创建JSchTtyConnector
+     *
+     * @param charset 字符集
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     public ShellJSchTestTtyConnector createJSchTtyConnector(Charset charset) throws IOException {
         return new ShellJSchTestTtyConnector(charset);
     }

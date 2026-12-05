@@ -19,15 +19,36 @@ import java.util.Set;
  * @since 2026-06-29
  */
 public class MongoScriptUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private MongoScriptUtil() {
+    }
 
+    /**
+     * 获取数据库Funcions
+     *
+     * @return 结果字符串
+     */
     public static Set<String> databaseFuncions() {
         return functions(MongoScriptDatabase.class);
     }
 
+    /**
+     * 获取collectionFuncions
+     *
+     * @return 结果字符串
+     */
     public static Set<String> collectionFuncions() {
         return functions(MongoScriptCollection.class);
     }
 
+    /**
+     * 获取functions
+     *
+     * @param clazz 参数
+     * @return 结果字符串
+     */
     public static Set<String> functions(Class<?> clazz) {
         Set<String> functions = new HashSet<>();
         Method[] methods = clazz.getMethods();
@@ -50,6 +71,12 @@ public class MongoScriptUtil {
 
     // === 公开 API ===
 
+    /**
+     * 转换为文档列表
+     *
+     * @param obj 对象
+     * @return 结果集合
+     */
     public static List<Document> toDocumentList(Object obj) {
         List<Document> list = new ArrayList<>();
         Collection<?> values;
@@ -71,6 +98,8 @@ public class MongoScriptUtil {
 
     /**
      * obj → Document。ScriptObjectMirror 数组返回 null。
+     *
+     * @param obj 对象
      */
     public static Document toDocument(Object obj) {
         if (obj instanceof ScriptObjectMirror mirror) {
@@ -84,6 +113,8 @@ public class MongoScriptUtil {
 
     /**
      * obj → Document，非 Map 时返回空 Document（filter 默认值场景）
+     *
+     * @param obj 对象
      */
     public static Document toDocumentOrDefault(Object obj) {
         Document doc = toDocument(obj);
@@ -92,6 +123,8 @@ public class MongoScriptUtil {
 
     /**
      * 递归转换：ScriptObjectMirror 数组→List，对象→Document，Collection→List
+     *
+     * @param value 值
      */
     public static Object convertValue(Object value) {
         if (value instanceof ScriptObjectMirror mirror) {
@@ -124,6 +157,8 @@ public class MongoScriptUtil {
 
     /**
      * Map → Document，递归转换所有 value
+     *
+     * @param map 映射
      */
     public static Document toDocument(Map<String, Object> map) {
         Document doc = new Document();

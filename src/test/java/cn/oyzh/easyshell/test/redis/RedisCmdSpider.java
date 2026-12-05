@@ -36,6 +36,11 @@ public class RedisCmdSpider {
 //    private final String filePath = "D:\\Workspaces\\OYZH\\easyredis\\src\\main\\resources\\redis_commands.json";
     private final String filePath = "/Users/oyzh/IdeaProjects/oyzh/easyshell/src/main/resources/redis_commands.json";
 
+    /**
+     * 执行fetch处理
+     *
+     * @throws IOException 异常
+     */
     private void fetch() throws IOException {
         System.out.println("fetch start---------->");
         RedisTerminalManager.registerHandlers();
@@ -91,6 +96,12 @@ public class RedisCmdSpider {
         System.out.println("fetch finish---------->");
     }
 
+    /**
+     * 判断是否为NeedFetch
+     *
+     * @param cmdName 命令名称
+     * @return 是否满足条件
+     */
     private boolean isNeedFetch(String cmdName) {
         if (StringUtil.equalsAnyIgnoreCase(cmdName, "clear", "help", "connect")) {
             return false;
@@ -106,6 +117,13 @@ public class RedisCmdSpider {
         return false;
     }
 
+    /**
+     * 获取Detail
+     *
+     * @param cmdName 命令名称
+     * @param redisCommand redis命令
+     * @throws Exception 异常
+     */
     private void getDetail(String cmdName, ShellRedisCommand redisCommand) throws Exception {
         String name = cmdName.replaceAll(" ", "-");
         Document document = Jsoup.connect(this.detailUrl + name + "/").get();
@@ -122,6 +140,12 @@ public class RedisCmdSpider {
         System.out.println("-------------------------------------->");
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String... args) throws Exception {
         RedisCmdSpider spider = new RedisCmdSpider();
         spider.fetch();

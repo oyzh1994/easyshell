@@ -25,6 +25,11 @@ import static org.junit.Assert.assertTrue;
  */
 public class ShellDBRecordFxmlTest {
 
+    /**
+     * 启动JavaFx
+     *
+     * @throws Exception 异常
+     */
     @BeforeClass
     public static void startJavaFx() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -36,6 +41,11 @@ public class ShellDBRecordFxmlTest {
         assertTrue("JavaFX toolkit startup timed out", startup.await(20, TimeUnit.SECONDS));
     }
 
+    /**
+     * 执行记录PageLoads处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void recordPageLoads() throws Throwable {
         AtomicReference<Throwable> error = new AtomicReference<>();
@@ -57,12 +67,18 @@ public class ShellDBRecordFxmlTest {
         }
     }
 
+    /**
+     * 执行unsupported来源IsRejected处理
+     */
     @Test
     public void unsupportedSourceIsRejected() {
         assertNull(ShellRecordTargets.of(null));
         assertNull(ShellRecordTargets.of(new Object()));
     }
 
+    /**
+     * 执行primary键DetectionHandlesSequence处理
+     */
     @Test
     public void primaryKeyDetectionHandlesSequence() {
         MysqlColumn id = new MysqlColumn("id");

@@ -31,7 +31,7 @@ import java.nio.file.Path;
 /**
  * SQLite 连接修改控制器。
  *
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 @StageAttribute(
         stageStyle = FXStageStyle.EXTENDED,
@@ -90,6 +90,9 @@ public class ShellUpdateSqliteConnectController extends StageController {
         this.stage.hideOnEscape();
     }
 
+    /**
+     * 测试Connect
+     */
     @FXML
     private void testConnect() {
         ShellConnect connect = this.buildConnect();
@@ -98,6 +101,9 @@ public class ShellUpdateSqliteConnectController extends StageController {
         }
     }
 
+    /**
+     * 更新
+     */
     @FXML
     private void update() {
         ShellConnect connect = this.buildConnect();
@@ -117,6 +123,11 @@ public class ShellUpdateSqliteConnectController extends StageController {
         }
     }
 
+    /**
+     * 构建Connect
+     *
+     * @return 处理结果
+     */
     private ShellConnect buildConnect() {
         try {
             String filePathText = this.filePath.getTextTrim();

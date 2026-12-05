@@ -21,6 +21,11 @@ import java.util.stream.Collectors;
  * @since 2025-09-06
  */
 public class ShellZKDataUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellZKDataUtil() {
+    }
 
     /**
      * 服务端路径

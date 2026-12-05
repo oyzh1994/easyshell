@@ -21,6 +21,11 @@ import static org.junit.Assert.assertTrue;
  */
 public class ShellHttpScriptEngineTest {
 
+    /**
+     * 执行runsScriptsAgainstMock服务端处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void runsScriptsAgainstMockServer() throws Throwable {
         try (ShellHttpMockServer server = new ShellHttpMockServer()) {
@@ -82,6 +87,11 @@ public class ShellHttpScriptEngineTest {
         }
     }
 
+    /**
+     * 执行runsPre请求ScriptTests处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void runsPreRequestScriptAndTests() throws Exception {
         ShellHttpWorkspace workspace = new ShellHttpWorkspace();

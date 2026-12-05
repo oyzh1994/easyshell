@@ -19,10 +19,19 @@ public class MongoBetweenCondition extends MongoCondition {
 
     public final static MongoBetweenCondition INSTANCE = new MongoBetweenCondition();
 
+    /**
+     * 构造MongoBetweenCondition实例
+     */
     public MongoBetweenCondition() {
         super(I18nHelper.between(), "BETWEEN");
     }
 
+    /**
+     * 构造MongoBetweenCondition实例
+     *
+     * @param name 名称
+     * @param value 值
+     */
     public MongoBetweenCondition(String name, String value) {
         super(name, value);
     }

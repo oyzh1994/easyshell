@@ -74,6 +74,9 @@ public final class LLMFileContentUtil {
             "mkv", "video/x-matroska"
     );
 
+    /**
+     * 构造LLMFileContentUtil实例
+     */
     private LLMFileContentUtil() {
     }
 
@@ -158,6 +161,11 @@ public final class LLMFileContentUtil {
         return LLMFileContentType.TEXT;
     }
 
+    /**
+     * 校验文件
+     *
+     * @param file 文件
+     */
     private static void validateFile(File file) {
         if (!file.exists()) {
             throw new IllegalArgumentException(ShellI18nHelper.fileNotExists(file.getName()));
@@ -170,6 +178,11 @@ public final class LLMFileContentUtil {
         }
     }
 
+    /**
+     * 校验Media大小
+     *
+     * @param file 文件
+     */
     private static void validateMediaSize(File file) {
         try {
             long size = Files.size(file.toPath());
@@ -182,6 +195,12 @@ public final class LLMFileContentUtil {
         }
     }
 
+    /**
+     * 读取文本字节数组
+     *
+     * @param file 文件
+     * @return 结果集合
+     */
     private static byte[] readTextBytes(File file) {
         try {
             long size = Files.size(file.toPath());
@@ -192,16 +211,36 @@ public final class LLMFileContentUtil {
         }
     }
 
+    /**
+     * 检查大小
+     *
+     * @param file 文件
+     * @param size 大小
+     * @param maxSize 最大值大小
+     */
     private static void checkSize(File file, long size, long maxSize) {
         if (size > maxSize) {
             throw new IllegalArgumentException(ShellI18nHelper.fileTooLarge(file.getName(), formatSize(size), formatSize(maxSize)));
         }
     }
 
+    /**
+     * 读取异常
+     *
+     * @param file 文件
+     * @param ex 异常
+     * @return 处理结果
+     */
     private static IllegalArgumentException readException(File file, Exception ex) {
         return new IllegalArgumentException(ShellI18nHelper.readFileFailed(file.getName()), ex);
     }
 
+    /**
+     * 格式化大小
+     *
+     * @param size 大小
+     * @return 结果字符串
+     */
     private static String formatSize(long size) {
         if (size >= 1024L * 1024) {
             return String.format(Locale.ROOT, "%.1fMB", size / (1024.0 * 1024.0));
@@ -212,6 +251,14 @@ public final class LLMFileContentUtil {
         return size + "B";
     }
 
+    /**
+     * 获取mediaDescription
+     *
+     * @param prompt 参数
+     * @param file 文件
+     * @param mimeType mime类型
+     * @return 结果字符串
+     */
     private static String mediaDescription(String prompt, File file, String mimeType) {
         StringBuilder builder = new StringBuilder();
         if (!prompt.isEmpty()) {
@@ -222,6 +269,14 @@ public final class LLMFileContentUtil {
         return builder.toString();
     }
 
+    /**
+     * 获取文本Description
+     *
+     * @param prompt 参数
+     * @param file 文件
+     * @param content 参数
+     * @return 结果字符串
+     */
     private static String textDescription(String prompt, File file, String content) {
         StringBuilder builder = new StringBuilder();
         if (!prompt.isEmpty()) {
@@ -237,6 +292,12 @@ public final class LLMFileContentUtil {
         return builder.toString();
     }
 
+    /**
+     * 获取extension
+     *
+     * @param file 文件
+     * @return 结果字符串
+     */
     private static String extension(File file) {
         String name = file.getName();
         int index = name.lastIndexOf('.');
@@ -244,6 +305,12 @@ public final class LLMFileContentUtil {
                 ? "" : name.substring(index + 1).toLowerCase(Locale.ROOT);
     }
 
+    /**
+     * 获取代码Fence语言
+     *
+     * @param file 文件
+     * @return 结果字符串
+     */
     private static String codeFenceLanguage(File file) {
         return switch (extension(file)) {
             case "java" -> "java";
@@ -283,6 +350,12 @@ public final class LLMFileContentUtil {
         };
     }
 
+    /**
+     * 判断是否为Binary
+     *
+     * @param bytes 字节数组
+     * @return 是否满足条件
+     */
     private static boolean isBinary(byte[] bytes) {
         if (startsWith(bytes, 0xEF, 0xBB, 0xBF)
                 || startsWith(bytes, 0xFF, 0xFE)
@@ -307,6 +380,12 @@ public final class LLMFileContentUtil {
         return controls > limit * BINARY_CONTROL_RATIO;
     }
 
+    /**
+     * 解码
+     *
+     * @param bytes 字节数组
+     * @return 结果字符串
+     */
     private static String decode(byte[] bytes) {
         if (startsWith(bytes, 0xEF, 0xBB, 0xBF)) {
             return decode(bytes, 3, StandardCharsets.UTF_8);
@@ -335,11 +414,27 @@ public final class LLMFileContentUtil {
         return new String(bytes, StandardCharsets.ISO_8859_1);
     }
 
+    /**
+     * 解码
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @param charset 字符集
+     * @return 结果字符串
+     */
     private static String decode(byte[] bytes, int offset, Charset charset) {
         String result = decodeStrict(bytes, offset, charset);
         return result == null ? new String(bytes, offset, bytes.length - offset, charset) : result;
     }
 
+    /**
+     * 解码Strict
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @param charset 字符集
+     * @return 结果字符串
+     */
     private static String decodeStrict(byte[] bytes, int offset, Charset charset) {
         try {
             return charset.newDecoder()
@@ -352,6 +447,13 @@ public final class LLMFileContentUtil {
         }
     }
 
+    /**
+     * 判断是否starts
+     *
+     * @param bytes 字节数组
+     * @param prefix 前缀
+     * @return 是否满足条件
+     */
     private static boolean startsWith(byte[] bytes, int... prefix) {
         if (bytes.length < prefix.length) {
             return false;

@@ -6,7 +6,7 @@ import cn.oyzh.event.Event;
  * 聊天事件
  *
  * @author oyzh
- * @since 2025-04-03
+ * @since 2026-10-31
  */
 public class ShellChatEvent extends Event<Object>   {
 

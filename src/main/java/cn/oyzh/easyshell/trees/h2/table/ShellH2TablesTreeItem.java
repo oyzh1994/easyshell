@@ -21,7 +21,7 @@ import java.util.List;
  * H2表类型节点
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellH2TablesTreeItem extends ShellDBTableGroupTreeItem<ShellDBObjectGroupTreeItemValue, H2Table, ShellH2Client, ShellH2SchemaTreeItem> {
 

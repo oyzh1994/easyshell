@@ -57,6 +57,9 @@ public class ShellJdbcDriverCoreTest {
     @Rule
     public TemporaryFolder temporaryFolder = new TemporaryFolder();
 
+    /**
+     * 执行mavenCoordinateParsing处理
+     */
     @Test
     public void mavenCoordinateParsing() {
         JdbcDriverCoordinate.Parsed parsed = JdbcDriverCoordinate.parse("com.mysql:mysql-connector-j:9.7.0");
@@ -76,6 +79,11 @@ public class ShellJdbcDriverCoreTest {
         assertEquals("MYSQL", JdbcDriverCoordinate.inferType("mysql-connector-j-9.7.0.jar", "com.mysql.cj.jdbc.Driver"));
     }
 
+    /**
+     * 执行seedCoversSupportedDatabasesH2Lines处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void seedCoversSupportedDatabasesAndH2Lines() throws Exception {
         Path dir = temporaryFolder.newFolder("drivers").toPath();
@@ -162,6 +170,11 @@ public class ShellJdbcDriverCoreTest {
         assertNotNull(JdbcDriverRegistry.findById(reloaded, "mysql-6-or-later"));
     }
 
+    /**
+     * 执行installed状态RequiresMainJarDependencies处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void installedStateRequiresMainJarAndDependencies() throws Exception {
         Path dir = temporaryFolder.newFolder("drivers-state").toPath();
@@ -181,6 +194,11 @@ public class ShellJdbcDriverCoreTest {
                 .findFirst().orElseThrow().isInstalled());
     }
 
+    /**
+     * 执行installed版本RequiresRecordedCompanionJars处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void installedVersionRequiresRecordedCompanionJars() throws Exception {
         Path dir = temporaryFolder.newFolder("drivers-oracle-state").toPath();
@@ -204,6 +222,11 @@ public class ShellJdbcDriverCoreTest {
         assertEquals(2, registry.jarPaths(oracle.getVersions().get(0)).size());
     }
 
+    /**
+     * 执行probeDriverClassesFromService文件处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void probeDriverClassesFromServiceFile() throws Exception {
         Path jar = temporaryFolder.newFile("probe.jar").toPath();
@@ -217,6 +240,11 @@ public class ShellJdbcDriverCoreTest {
                 JdbcDriverUtil.probeDriverClasses(jar));
     }
 
+    /**
+     * 执行probeUsesServiceJarAsMainDriverInMultiJar目录处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void probeUsesServiceJarAsMainDriverInMultiJarDirectory() throws Exception {
         Path dir = temporaryFolder.newFolder("probe-multi-jar").toPath();
@@ -253,6 +281,11 @@ public class ShellJdbcDriverCoreTest {
                 metadata.getJSONArray("depFiles").toList(String.class));
     }
 
+    /**
+     * 执行declaredDependency模式ResolvesClassifierOptionalArtifacts处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void declaredDependencyModeResolvesClassifierAndOptionalArtifacts() throws Exception {
         JdbcDriver driver = JSON.parseObject("""
@@ -286,6 +319,11 @@ public class ShellJdbcDriverCoreTest {
         ), artifacts);
     }
 
+    /**
+     * 执行importCustomDriverStoresActualDriver类处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void importCustomDriverStoresActualDriverClass() throws Exception {
         Path dir = temporaryFolder.newFolder("drivers-import").toPath();
@@ -316,6 +354,11 @@ public class ShellJdbcDriverCoreTest {
         assertNotNull(JdbcDriverRegistry.findById(manager.list(), driver.getId()));
     }
 
+    /**
+     * 执行importCustomDriverUsesUnknown版本Fallback处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void importCustomDriverUsesUnknownVersionFallback() throws Exception {
         Path dir = temporaryFolder.newFolder("drivers-unknown-version").toPath();
@@ -343,6 +386,11 @@ public class ShellJdbcDriverCoreTest {
                         .getVersions().getFirst().getVersion());
     }
 
+    /**
+     * 执行类LoaderKeepsJdkInterfacesIn父级处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void classLoaderKeepsJdkInterfacesInParent() throws Exception {
         JdbcDriverClassLoader loader = new JdbcDriverClassLoader(new java.net.URL[0]);
@@ -360,6 +408,11 @@ public class ShellJdbcDriverCoreTest {
         loader.close();
     }
 
+    /**
+     * 执行mirrors加载FromDriverManifest处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void mirrorsLoadFromDriverManifest() throws Exception {
         Path dir = temporaryFolder.newFolder("drivers-mirrors").toPath();
@@ -373,12 +426,18 @@ public class ShellJdbcDriverCoreTest {
                 JdbcDriverCoordinate.DEFAULT_REGISTRY_BASE.equals(mirror.baseUrl())));
     }
 
+    /**
+     * 执行版本ComparatorHandlesNumericSuffixes处理
+     */
     @Test
     public void versionComparatorHandlesNumericSuffixes() {
         assertTrue(JdbcDriverUtil.versionComparator().compare("2.5.252", "2.5.9") > 0);
         assertTrue(JdbcDriverUtil.versionComparator().compare("2.5.252", "2.4.240") > 0);
     }
 
+    /**
+     * 执行URLPatternsAliasesSupportMultiple数据库Families处理
+     */
     @Test
     public void urlPatternsAndAliasesSupportMultipleDatabaseFamilies() {
         JdbcDriver driver = testDriver("compatible-db", "COMPATIBLE",
@@ -391,6 +450,11 @@ public class ShellJdbcDriverCoreTest {
                 JdbcDriverUtil.inferType("compatdb-driver.jar", "", List.of(driver)));
     }
 
+    /**
+     * 执行multipleInstalledVersionsCoexistUninstallIndependently处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void multipleInstalledVersionsCoexistAndUninstallIndependently() throws Exception {
         Path dir = temporaryFolder.newFolder("drivers-multi").toPath();
@@ -418,6 +482,11 @@ public class ShellJdbcDriverCoreTest {
         assertEquals("2.5.220", h2.activeVersion().getVersion());
     }
 
+    /**
+     * 执行localRemoteSame版本UseDifferentDirectories处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void localAndRemoteSameVersionUseDifferentDirectories() throws Exception {
         Path dir = temporaryFolder.newFolder("drivers-sources").toPath();
@@ -456,6 +525,9 @@ public class ShellJdbcDriverCoreTest {
         assertTrue(Files.isRegularFile(localDir.resolve(JdbcDriverRegistry.METADATA_FILE)));
     }
 
+    /**
+     * 执行remarkUsesLicenseForRemoteNotesForLocal处理
+     */
     @Test
     public void remarkUsesLicenseForRemoteAndNotesForLocal() {
         JdbcDriver remote = new JdbcDriver();
@@ -470,6 +542,11 @@ public class ShellJdbcDriverCoreTest {
         assertEquals("my custom h2", local.remark());
     }
 
+    /**
+     * 执行连接ManagerSelectsConfiguredProvider版本来源处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void connectionManagerSelectsConfiguredProviderVersionAndSource() throws Exception {
         JdbcDriver driver = testDriver("h2-25", "H2", "jdbc:h2:{mode}");
@@ -516,6 +593,11 @@ public class ShellJdbcDriverCoreTest {
         }
     }
 
+    /**
+     * 执行连接ManagerPrefers默认值Driver行处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void connectionManagerPrefersDefaultDriverLine() throws Exception {
         JdbcDriver defaultDriver = testDriver("h2-default", "H2", "jdbc:h2:");
@@ -557,6 +639,11 @@ public class ShellJdbcDriverCoreTest {
         }
     }
 
+    /**
+     * 执行连接ManagerReportsUnknownConfiguredProviderWithoutNullPointer处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void connectionManagerReportsUnknownConfiguredProviderWithoutNullPointer() throws Exception {
         RecordingDriverManager provider = new RecordingDriverManager(List.of());
@@ -587,6 +674,9 @@ public class ShellJdbcDriverCoreTest {
         }
     }
 
+    /**
+     * 执行连接CarriesProviderSelectionThrough复制连接配置处理
+     */
     @Test
     public void connectionCarriesProviderSelectionThroughCopyAndConnConfig() {
         ShellConnect source = new ShellConnect();
@@ -606,6 +696,11 @@ public class ShellJdbcDriverCoreTest {
         assertEquals(JdbcDriverVersion.SOURCE_REMOTE, config.getDriverSource());
     }
 
+    /**
+     * 执行providerLoadsEachInstalledH2版本InItsOwn类Loader处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void providerLoadsEachInstalledH2VersionInItsOwnClassLoader() throws Exception {
         Path sourceJar = Path.of(Class.forName("org.h2.Driver")
@@ -644,6 +739,11 @@ public class ShellJdbcDriverCoreTest {
         }
     }
 
+    /**
+     * 执行driverLoadingConnectUseDriver上下文类Loader处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void driverLoadingAndConnectUseDriverContextClassLoader() throws Exception {
         Path dir = temporaryFolder.newFolder("drivers-tccl").toPath();
@@ -691,6 +791,11 @@ public class ShellJdbcDriverCoreTest {
         assertSame(original, thread.getContextClassLoader());
     }
 
+    /**
+     * 执行driverLifecycleJdk服务端版本AreEnforced处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void driverLifecycleJdkAndServerVersionAreEnforced() throws Exception {
         Path sourceJar = Path.of(Class.forName("org.h2.Driver")
@@ -750,6 +855,11 @@ public class ShellJdbcDriverCoreTest {
         assertFalse(Files.exists(versionDir));
     }
 
+    /**
+     * 执行damengJre8Jre11DriversCoexist处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void damengJre8AndJre11DriversCoexist() throws Exception {
         Path dir = temporaryFolder.newFolder("drivers-dm-artifacts").toPath();
@@ -794,6 +904,14 @@ public class ShellJdbcDriverCoreTest {
                 loadedJre11.getVersions().getFirst().getCoordinate());
     }
 
+    /**
+     * 写入RemoteMetadata
+     *
+     * @param registry 参数
+     * @param driver 参数
+     * @param version 版本
+     * @param jars 参数
+     */
     private static void writeRemoteMetadata(JdbcDriverRegistry registry, JdbcDriver driver,
                                             String version, List<String> jars) {
         Path dir = registry.versionDir(driver, JdbcDriverVersion.SOURCE_REMOTE, version);
@@ -808,6 +926,14 @@ public class ShellJdbcDriverCoreTest {
         registry.writeMetadata(dir, driver, metadata);
     }
 
+    /**
+     * 测试Driver
+     *
+     * @param id 标识
+     * @param type 类型
+     * @param urlPatterns URLPatterns
+     * @return 处理结果
+     */
     private static JdbcDriver testDriver(String id, String type, String... urlPatterns) {
         JdbcDriver driver = new JdbcDriver();
         driver.setId(id);
@@ -818,6 +944,13 @@ public class ShellJdbcDriverCoreTest {
         return driver;
     }
 
+    /**
+     * 测试版本
+     *
+     * @param version 版本
+     * @param source 来源
+     * @return 处理结果
+     */
     private static JdbcDriverVersion testVersion(String version, String source) {
         JdbcDriverVersion item = new JdbcDriverVersion();
         item.setVersion(version);
@@ -836,6 +969,11 @@ public class ShellJdbcDriverCoreTest {
 
         private final AtomicReference<String> source = new AtomicReference<>();
 
+        /**
+         * 构造RecordingDriverManager实例
+         *
+         * @param drivers 参数
+         */
         private RecordingDriverManager(List<JdbcDriver> drivers) {
             super(new JdbcDriverRegistry(
                     Path.of(System.getProperty("java.io.tmpdir"), "easyshell-provider-manager-test"),
@@ -860,6 +998,14 @@ public class ShellJdbcDriverCoreTest {
 
     private static final class TestConnManager extends DBConnManager {
 
+        /**
+         * 打开
+         *
+         * @param url URL
+         * @param properties 参数
+         * @return 处理结果
+         * @throws Exception 异常
+         */
         private Connection open(String url, Properties properties) throws Exception {
             return super.openConnection(url, properties);
         }
@@ -881,6 +1027,9 @@ public class ShellJdbcDriverCoreTest {
 
         static final AtomicReference<ClassLoader> CONNECT_CONTEXT = new AtomicReference<>();
 
+        /**
+         * 构造ContextAwareDriver实例
+         */
         public ContextAwareDriver() {
             CONSTRUCTOR_CONTEXT.set(Thread.currentThread().getContextClassLoader());
         }

@@ -92,6 +92,11 @@ public class ShellDriverInstallController extends StageController {
         this.stage.hideOnEscape();
     }
 
+    /**
+     * 初始化DriverCombo
+     *
+     * @param driverType driver类型
+     */
     private void initDriverCombo(String driverType) {
         List<JdbcDriver> drivers = this.driverManager.list().stream()
                 .filter(driver -> !driver.isCustom())
@@ -164,6 +169,11 @@ public class ShellDriverInstallController extends StageController {
         return matched == null ? drivers.getFirst() : matched;
     }
 
+    /**
+     * 执行switchDriver处理
+     *
+     * @param driver 参数
+     */
     private void switchDriver(JdbcDriver driver) {
         this.driver = driver;
         this.versionCombo.getItems().clear();
@@ -189,6 +199,8 @@ public class ShellDriverInstallController extends StageController {
 
     /**
      * 异步加载所选驱动的仓库可用版本。
+     *
+     * @param target 目标
      */
     private void loadVersions(JdbcDriver target) {
         int requestId = ++this.versionRequestId;
@@ -224,6 +236,12 @@ public class ShellDriverInstallController extends StageController {
         });
     }
 
+    /**
+     * 获取manifestVersions
+     *
+     * @param target 目标
+     * @return 结果字符串
+     */
     private List<String> manifestVersions(JdbcDriver target) {
         List<String> versions = new java.util.ArrayList<>();
         if (target != null && StringUtil.isNotBlank(target.getLatestVersion())) {
@@ -232,6 +250,12 @@ public class ShellDriverInstallController extends StageController {
         return versions;
     }
 
+    /**
+     * 应用Versions
+     *
+     * @param target 目标
+     * @param versions 参数
+     */
     private void applyVersions(JdbcDriver target, List<String> versions) {
         if (target != this.driver || versions == null || versions.isEmpty()) {
             return;
@@ -246,6 +270,9 @@ public class ShellDriverInstallController extends StageController {
         this.updateInstallButton();
     }
 
+    /**
+     * 更新InstallButton
+     */
     private void updateInstallButton() {
         this.installButton.setDisable(this.driver == null
                 || this.versionCombo.isDisable()
@@ -307,6 +334,12 @@ public class ShellDriverInstallController extends StageController {
         return ShellI18nHelper.driverInstallTitle();
     }
 
+    /**
+     * 解析Progress
+     *
+     * @param text 文本
+     * @return 处理结果
+     */
     private double parseProgress(String text) {
         if (StringUtil.isBlank(text)) {
             return 0;
@@ -322,6 +355,12 @@ public class ShellDriverInstallController extends StageController {
         }
     }
 
+    /**
+     * 获取消息
+     *
+     * @param ex 异常
+     * @return 结果字符串
+     */
     private static String message(Throwable ex) {
         if (ex == null) {
             return "";
@@ -330,6 +369,12 @@ public class ShellDriverInstallController extends StageController {
         return message == null || message.isBlank() ? ex.getClass().getSimpleName() : message;
     }
 
+    /**
+     * 获取driverCombo文本
+     *
+     * @param driver 参数
+     * @return 结果字符串
+     */
     static String driverComboText(JdbcDriver driver) {
         if (driver == null) {
             return "";

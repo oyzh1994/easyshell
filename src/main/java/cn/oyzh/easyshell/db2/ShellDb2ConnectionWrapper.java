@@ -18,11 +18,24 @@ public final class ShellDb2ConnectionWrapper implements InvocationHandler {
 
     private Connection proxy;
 
+    /**
+     * 构造ShellDb2ConnectionWrapper实例
+     *
+     * @param connection 连接
+     * @param tunnel 参数
+     */
     private ShellDb2ConnectionWrapper(Connection connection, AutoCloseable tunnel) {
         this.connection = connection;
         this.tunnel = tunnel;
     }
 
+    /**
+     * 包装
+     *
+     * @param connection 连接
+     * @param tunnel 参数
+     * @return 处理结果
+     */
     public static Connection wrap(Connection connection, AutoCloseable tunnel) {
         ShellDb2ConnectionWrapper handler = new ShellDb2ConnectionWrapper(connection, tunnel);
         handler.proxy = (Connection) Proxy.newProxyInstance(
@@ -69,6 +82,9 @@ public final class ShellDb2ConnectionWrapper implements InvocationHandler {
         }
     }
 
+    /**
+     * 关闭Tunnel
+     */
     private void closeTunnel() {
         try {
             this.tunnel.close();

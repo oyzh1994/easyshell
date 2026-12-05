@@ -19,7 +19,7 @@ import java.util.List;
  * Postgresql数据库树函数类型节点
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2025-11-06
  */
 public class ShellPostgresqlFunctionsTreeItem extends ShellDBFunctionGroupTreeItem<ShellDBObjectGroupTreeItemValue, PostgresqlFunction, ShellPostgresqlClient, ShellPostgresqlSchemaTreeItem> {
 

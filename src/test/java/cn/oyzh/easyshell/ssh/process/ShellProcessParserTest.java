@@ -15,6 +15,9 @@ public class ShellProcessParserTest {
     private static final String HEADER =
             "USER PID %CPU %MEM VSZ RSS TTY STAT START TIME COMMAND";
 
+    /**
+     * 执行parsesLinuxTwoPartStart时间命令Arguments处理
+     */
     @Test
     public void parsesLinuxTwoPartStartTimeAndCommandArguments() {
         String output = HEADER + "\n"
@@ -33,6 +36,9 @@ public class ShellProcessParserTest {
         assertEquals(13.92, process.getRss(), 0.01);
     }
 
+    /**
+     * 执行parsesBsdSinglePartStart时间处理
+     */
     @Test
     public void parsesBsdSinglePartStartTime() {
         String output = HEADER + "\n"
@@ -48,6 +54,9 @@ public class ShellProcessParserTest {
         assertEquals(1.03, process.getRss(), 0.01);
     }
 
+    /**
+     * 执行parsesLinuxSsPorts处理
+     */
     @Test
     public void parsesLinuxSsPorts() {
         String output = """
@@ -65,6 +74,9 @@ public class ShellProcessParserTest {
         assertEquals(3, ports.size());
     }
 
+    /**
+     * 执行parsesUnixNetstatPortsOnlyForListeningTcp处理
+     */
     @Test
     public void parsesUnixNetstatPortsOnlyForListeningTcp() {
         String output = """
@@ -80,6 +92,9 @@ public class ShellProcessParserTest {
         assertEquals(2, ports.size());
     }
 
+    /**
+     * 执行parsesWindowsNetstatPorts处理
+     */
     @Test
     public void parsesWindowsNetstatPorts() {
         String output = """
@@ -97,6 +112,9 @@ public class ShellProcessParserTest {
         assertEquals(3, ports.size());
     }
 
+    /**
+     * 执行parsesWindowsPowerShellPorts处理
+     */
     @Test
     public void parsesWindowsPowerShellPorts() {
         String output = """
@@ -113,6 +131,9 @@ public class ShellProcessParserTest {
         assertEquals(3, ports.size());
     }
 
+    /**
+     * 执行parsesMacosLsofPorts处理
+     */
     @Test
     public void parsesMacosLsofPorts() {
         String output = """
@@ -130,6 +151,9 @@ public class ShellProcessParserTest {
         assertEquals(2, ports.size());
     }
 
+    /**
+     * 执行parsesBsdSockstatPorts处理
+     */
     @Test
     public void parsesBsdSockstatPorts() {
         String output = """
@@ -145,6 +169,9 @@ public class ShellProcessParserTest {
         assertEquals(2, ports.size());
     }
 
+    /**
+     * 执行parsesOpenBSDFstatPorts处理
+     */
     @Test
     public void parsesOpenBSDFstatPorts() {
         String output = """
@@ -163,6 +190,9 @@ public class ShellProcessParserTest {
         assertEquals(3, ports.size());
     }
 
+    /**
+     * 执行mergesPortsIntoProcesses处理
+     */
     @Test
     public void mergesPortsIntoProcesses() {
         ShellProcessInfo process = new ShellProcessInfo();
@@ -174,6 +204,9 @@ public class ShellProcessParserTest {
         assertEquals("-", new ShellProcessInfo().getPortsData());
     }
 
+    /**
+     * 执行parsesMacosNettopCSV处理
+     */
     @Test
     public void parsesMacosNettopCsv() {
         String output = """
@@ -190,6 +223,9 @@ public class ShellProcessParserTest {
         assertEquals(1000, speeds.get("Google H.19261")[1], 0.01);
     }
 
+    /**
+     * 执行mergesMacosNettopPidFromLast片段处理
+     */
     @Test
     public void mergesMacosNettopPidFromLastSegment() {
         ShellProcessInfo process = new ShellProcessInfo();

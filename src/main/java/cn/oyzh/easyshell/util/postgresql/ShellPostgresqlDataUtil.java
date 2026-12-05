@@ -36,9 +36,14 @@ import java.util.UUID;
  * PostgreSQL数据工具类
  *
  * @author oyzh
- * @since 2025-11-06
+ * @since 2026-11-06
  */
 public class ShellPostgresqlDataUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellPostgresqlDataUtil() {
+    }
 
     /**
      * 转义单引号，PostgreSQL使用两个单引号进行转义

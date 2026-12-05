@@ -23,6 +23,9 @@ import java.util.function.Function;
  */
 public final class LLMToolNameStrategy {
 
+    /**
+     * 构造LLMToolNameStrategy实例
+     */
     private LLMToolNameStrategy() {
     }
 
@@ -96,6 +99,13 @@ public final class LLMToolNameStrategy {
         }
     }
 
+    /**
+     * 获取结果
+     *
+     * @param request 请求
+     * @param toolNames toolNames
+     * @return 处理结果
+     */
     static ToolExecutionResultMessage result(ToolExecutionRequest request, Collection<String> toolNames) {
         String suggestion = suggest(toolNames, request.name());
         StringBuilder text = new StringBuilder()
@@ -117,6 +127,13 @@ public final class LLMToolNameStrategy {
                 .build();
     }
 
+    /**
+     * 获取suggest
+     *
+     * @param toolNames toolNames
+     * @param requestedName requested名称
+     * @return 结果字符串
+     */
     static String suggest(Collection<String> toolNames, String requestedName) {
         String requested = normalize(requestedName);
         if (requested.isEmpty()) {
@@ -139,6 +156,12 @@ public final class LLMToolNameStrategy {
         return bestDistance <= threshold ? best : null;
     }
 
+    /**
+     * 规范化
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String normalize(String value) {
         if (value == null) {
             return "";
@@ -153,6 +176,13 @@ public final class LLMToolNameStrategy {
         return result.toString().toLowerCase(Locale.ROOT);
     }
 
+    /**
+     * 获取distance
+     *
+     * @param first 参数
+     * @param second 参数
+     * @return 处理结果
+     */
     private static int distance(String first, String second) {
         int[] previous = new int[second.length() + 1];
         int[] current = new int[second.length() + 1];

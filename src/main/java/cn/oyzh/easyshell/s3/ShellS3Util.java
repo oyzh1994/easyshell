@@ -22,6 +22,11 @@ import java.time.format.DateTimeFormatter;
  * @since 2025-06-15
  */
 public class ShellS3Util {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellS3Util() {
+    }
 
     /**
      * 转换为s3前缀

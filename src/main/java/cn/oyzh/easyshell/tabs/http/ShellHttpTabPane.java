@@ -28,7 +28,7 @@ import java.util.List;
  * HTTP 工作区标签页面板，负责请求、环境和设置标签页的打开与去重。
  *
  * @author oyzh
- * @since 2026-11-07
+ * @since 2026-11-08
  */
 public class ShellHttpTabPane extends RichTabPane {
 
@@ -115,7 +115,7 @@ public class ShellHttpTabPane extends RichTabPane {
     /**
      * 设置父控制器
      *
-     * @param parent 父控制器
+     * @param tabController tabController
      */
     public void setTabController(ShellHttpTabController tabController) {
         this.tabController = tabController;

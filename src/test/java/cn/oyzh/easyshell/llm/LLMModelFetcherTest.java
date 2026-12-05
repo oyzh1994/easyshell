@@ -13,6 +13,9 @@ import static org.junit.Assert.assertTrue;
 
 public class LLMModelFetcherTest {
 
+    /**
+     * 执行buildsOpenAi模型Urls处理
+     */
     @Test
     public void buildsOpenAiModelUrls() {
         assertEquals(List.of(
@@ -24,6 +27,9 @@ public class LLMModelFetcherTest {
                 LLMModelFetcher.buildUrls("https://api.openai.com/v1/chat/completions", LLMApiType.OPENAI));
     }
 
+    /**
+     * 执行buildsProviderSpecificUrls处理
+     */
     @Test
     public void buildsProviderSpecificUrls() {
         assertEquals(List.of(
@@ -41,6 +47,9 @@ public class LLMModelFetcherTest {
                 LLMModelFetcher.buildUrls("example.com/v1beta", LLMApiType.GEMINI));
     }
 
+    /**
+     * 执行buildsOpenAiFallbacksForAnthropicCompatibility处理
+     */
     @Test
     public void buildsOpenAiFallbacksForAnthropicCompatibility() {
         assertEquals(List.of(
@@ -56,6 +65,9 @@ public class LLMModelFetcherTest {
                 LLMModelFetcher.buildUrls("https://token-plan-cn.xiaomimimo.com/anthropic/v1", LLMApiType.ANTHROPIC));
     }
 
+    /**
+     * 执行parsesOpenAiAnthropic数据处理
+     */
     @Test
     public void parsesOpenAiAndAnthropicData() {
         assertEquals(List.of("gpt-4o", "gpt-4o-mini"),
@@ -69,6 +81,9 @@ public class LLMModelFetcherTest {
                         LLMApiType.ANTHROPIC));
     }
 
+    /**
+     * 执行parsesGeminiOllamaModels处理
+     */
     @Test
     public void parsesGeminiAndOllamaModels() {
         assertEquals(List.of("gemini-2.0-flash", "gemini-2.0-pro"),
@@ -84,6 +99,9 @@ public class LLMModelFetcherTest {
                         LLMApiType.OLLAMA));
     }
 
+    /**
+     * 执行handlesOtherShapesEmptyResponses处理
+     */
     @Test
     public void handlesOtherShapesAndEmptyResponses() {
         assertEquals(List.of("model-a", "model-b"),
@@ -94,6 +112,11 @@ public class LLMModelFetcherTest {
         assertTrue(LLMModelFetcher.buildUrls("", LLMApiType.OPENAI).isEmpty());
     }
 
+    /**
+     * 将fallsBack转换为请求WithoutSk
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void fallsBackToRequestWithoutSk() throws Exception {
         AtomicInteger requestCount = new AtomicInteger();

@@ -30,6 +30,12 @@ public enum LLMAgentOrchestrationMode {
      */
     DYNAMIC_SUPERVISOR;
 
+    /**
+     * 从Ordinal
+     *
+     * @param ordinal 参数
+     * @return 处理结果
+     */
     public static LLMAgentOrchestrationMode fromOrdinal(Integer ordinal) {
         LLMAgentOrchestrationMode[] modes = values();
         return ordinal == null || ordinal < 0 || ordinal >= modes.length
@@ -37,6 +43,11 @@ public enum LLMAgentOrchestrationMode {
                 : modes[ordinal];
     }
 
+    /**
+     * 获取Display名称
+     *
+     * @return 获取到的Display名称
+     */
     public String getDisplayName() {
         return switch (this) {
             case SEQUENTIAL -> I18nResourceBundle.i18nString(

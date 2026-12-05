@@ -24,7 +24,7 @@ import java.util.List;
 /**
  * H2 编辑模式页面。
  *
- * @since 2026-11-28
+ * @since 2026-11-29
  */
 @StageAttribute(
         stageStyle = FXStageStyle.EXTENDED,
@@ -43,6 +43,9 @@ public class ShellH2SchemaUpdateController extends StageController {
 
     private ShellH2RootTreeItem connectItem;
 
+    /**
+     * 保存
+     */
     @FXML
     private void save() {
         try {

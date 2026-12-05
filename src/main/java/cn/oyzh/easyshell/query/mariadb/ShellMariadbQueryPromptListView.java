@@ -17,7 +17,7 @@ import javafx.scene.paint.Color;
  * MariaDB查询提示列表视图
  *
  * @author oyzh
- * @since 2026-10-09
+ * @since 2025-09-01
  */
 public class ShellMariadbQueryPromptListView extends ShellQueryPromptListView<ShellMariadbQueryPromptItem> {
 

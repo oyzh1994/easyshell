@@ -161,9 +161,6 @@ public class ShellPostgresqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObje
         }
     }
 
-    /**
-     * 查看视图信息
-     */
     @Override
     public void showInfo() {
         ShellInfoViewFactory.viewInfo(this::loadViewInfo);

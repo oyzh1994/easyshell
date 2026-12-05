@@ -158,21 +158,11 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         this.addStateListener(this.stateListener);
     }
 
-    /**
-     * 获取方言
-     *
-     * @return 方言
-     */
     @Override
     public DBDialect dialect() {
         return DBDialect.MYSQL;
     }
 
-    /**
-     * 获取连接管理器
-     *
-     * @return 连接管理器
-     */
     @Override
     public DBConnManager getConnManager() {
         if (this.connManager == null) {
@@ -186,11 +176,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      */
     private Map<String, Object> properties;
 
-    /**
-     * 获取属性列表
-     *
-     * @return 结果映射
-     */
     @Override
     public Map<String, Object> getProperties() {
         if (this.properties == null) {
@@ -209,30 +194,16 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      */
     private final ChangeListener<ShellConnState> stateListener = (state1, state2, state3) -> ShellBaseClient.super.onStateChanged(state3);
 
-    /**
-     * 判断是否只读
-     *
-     * @return 是否只读
-     */
     @Override
     public boolean isReadonly() {
         return this.shellConnect.isReadonly();
     }
 
-    /**
-     * 开启/关闭外键约束检查
-     *
-     * @param database 库名称，可为空
-     * @param enabled  是否启用
-     */
     @Override
     public void setForeignKeyChecks(String database, boolean enabled) {
         this.executeSqlSimple(database, null, "SET FOREIGN_KEY_CHECKS = " + (enabled ? 1 : 0) + ";");
     }
 
-    /**
-     * 关闭对象
-     */
     @Override
     public void close() {
         try {
@@ -259,11 +230,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 获取连接信息
-     *
-     * @return 连接信息
-     */
     @Override
     public ShellConnect getShellConnect() {
         return this.shellConnect;
@@ -340,11 +306,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         return host;
     }
 
-    /**
-     * 判断是否已连接
-     *
-     * @return 是否已连接
-     */
     @Override
     public boolean isConnected() {
         try {
@@ -362,11 +323,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         return false;
     }
 
-    /**
-     * 启动对象
-     *
-     * @param timeout 参数
-     */
     @Override
     public void start(int timeout) throws Throwable {
         if (this.isConnected() || this.isConnecting()) {
@@ -407,11 +363,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 状态属性
-     *
-     * @return 属性
-     */
     @Override
     public ObjectProperty<ShellConnState> stateProperty() {
         return this.state;
@@ -435,11 +386,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
 
     // ===== 库与模式 =====
 
-    /**
-     * 查询数据库列表
-     *
-     * @return 数据库，不存在时返回 {@code null}
-     */
     @Override
     public List<MysqlDatabase> selectDatabases() {
         try {
@@ -463,12 +409,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询数据库
-     *
-     * @param dbName 数据库名称
-     * @return 数据库
-     */
     @Override
     public MysqlDatabase database(String dbName) {
         try {
@@ -482,12 +422,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 判断数据库是否存在
-     *
-     * @param dbName 数据库名称
-     * @return 是否存在
-     */
     @Override
     public boolean existDatabase(String dbName) {
         boolean result = false;
@@ -535,14 +469,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 创建模式
-     * <p>
-     * MySQL 中 SCHEMA 与 DATABASE 同义，这里是 {@code CREATE DATABASE} 的同义词，
-     * 字符集/排序规则请使用 {@link #createDatabase(MysqlDatabase)} 指定。
-     *
-     * @param schema 模式
-     */
     @Override
     public void createSchema(DBSchema schema) {
         if (schema == null || StringUtil.isBlank(schema.getName())) {
@@ -582,27 +508,11 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 修改模式
-     * <p>
-     * MySQL 的「模式」没有独立属性（字符集与排序规则属于库），
-     * 且 {@link DBSchema} 不承载这些属性，因此不提供修改能力；
-     * 库字符集修改请使用 {@link #alterDatabase(MysqlDatabase)}。
-     *
-     * @param schema 模式
-     * @return 始终返回 false
-     */
     @Override
     public boolean alterSchema(DBSchema schema) {
         return false;
     }
 
-    /**
-     * 删除数据库
-     *
-     * @param dbName 数据库名称
-     * @return 是否删除成功
-     */
     @Override
     public boolean dropDatabase(String dbName) {
         try {
@@ -617,15 +527,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 删除模式
-     * <p>
-     * 等价于 {@code DROP DATABASE}，复用库删除逻辑。
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 是否成功
-     */
     @Override
     public boolean dropSchema(String database, String schema) {
         String name = this.scopeOf(database, schema);
@@ -674,12 +575,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
 //        return this.selectTable(param);
 //    }
 
-    /**
-     * 查询表
-     *
-     * @param param 参数
-     * @return 表
-     */
     @Override
     public MysqlTable selectTable(DBTableSelectParam param) {
         try {
@@ -765,12 +660,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
 //        return this.selectTables(param);
 //    }
 
-    /**
-     * 查询表列表
-     *
-     * @param param 参数
-     * @return 表列表
-     */
     @Override
     public List<MysqlTable> selectTables(DBTableSelectParam param) {
         try {
@@ -847,11 +736,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 创建表
-     *
-     * @param param 参数
-     */
     @Override
     public void createTable(DBTableCreateParam<?> p) {
         DBTableCreateParam<?> param = (DBTableCreateParam<?>) p;
@@ -875,11 +759,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 修改表
-     *
-     * @param param 参数
-     */
     @Override
     public void alertTable(DBTableAlertParam<?> param) {
         Connection connection = null;
@@ -921,14 +800,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     //    return result;
     //}
 
-    /**
-     * 重命名表
-     *
-     * @param database     库名称
-     * @param schema       模式名称
-     * @param oldTableName 原表名称
-     * @param newTableName 新表名称
-     */
     @Override
     public void renameTable(String database, String schema, String oldTableName, String newTableName) {
         String dbName = this.scopeOf(database, schema);
@@ -953,15 +824,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     //     return dbConnect;
     // }
 
-    /**
-     * 克隆表
-     *
-     * @param database      库名称
-     * @param schema        模式名称
-     * @param tableName     表名称
-     * @param newTableName  新表名称
-     * @param includeRecord 是否包含数据
-     */
     @Override
     public String cloneTable(String database, String schema, String tableName, String newTableName, boolean includeRecord) {
         String dbName = this.scopeOf(database, schema);
@@ -1053,21 +915,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         return newTableName;
     }
 
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 重命名过程
-     *
-     * @param dbName           库名称
-     * @param oldProcedureName 过程名称
-     * @param newProcedureName 新过程名称
-     */
-        /**
-     * 清空表数据
-     *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param tableName 表名称
-     */
     @Override
     public void clearTable(String database, String schema, String tableName) {
         String dbName = this.scopeOf(database, schema);
@@ -1083,13 +930,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 截断表
-     *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param tableName 表名称
-     */
     @Override
     public void truncateTable(String database, String schema, String tableName) {
         String dbName = this.scopeOf(database, schema);
@@ -1105,13 +945,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 删除表
-     *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param tableName 表名称
-     */
     @Override
     public void dropTable(String database, String schema, String tableName) {
         String dbName = this.scopeOf(database, schema);
@@ -1127,14 +960,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询表的建表语句
-     *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @return 建表语句
-     */
     @Override
     public String showCreateTable(DBTable table) {
         String database = table.getDbName();
@@ -1169,13 +994,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     //        return this.getState() == ShellConnState.CONNECTING;
     //    }
 
-    /**
-     * 查询表数量
-     *
-     * @param database 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @return 数量
-     */
     @Override
     public int tableSize(String database, String schema) {
         String dbName = this.scopeOf(database, schema);
@@ -1299,12 +1117,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
 //        return this.selectView(param);
 //    }
 
-    /**
-     * 查询视图
-     *
-     * @param param 参数
-     * @return 结果
-     */
     @Override
     public MysqlView selectView(DBViewSelectParam param) {
         try {
@@ -1409,12 +1221,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
 //        return this.selectViews(param);
 //    }
 
-    /**
-     * 查询视图列表
-     *
-     * @param param 参数
-     * @return 结果
-     */
     @Override
     public List<MysqlView> selectViews(DBViewSelectParam param) {
         try {
@@ -1507,12 +1313,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询视图字段
-     *
-     * @param param 查询参数
-     * @return 字段列表
-     */
     @Override
     public List<MysqlColumn> viewColumns(DBColumnSelectParam param) {
         String database = param.getDbName();
@@ -1608,12 +1408,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         return columns;
     }
 
-    /**
-     * 查询视图记录
-     *
-     * @param param 查询参数
-     * @return 记录列表
-     */
     @Override
     public List<MysqlRecord> viewRecords(DBRecordSelectParam<?, ?> param) {
         try {
@@ -1673,14 +1467,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 判断视图是否存在
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param viewName 视图名称
-     * @return 是否存在
-     */
     @Override
     public boolean existView(String database, String schema, String viewName) {
         String dbName = this.scopeOf(database, schema);
@@ -1696,11 +1482,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         return result;
     }
 
-    /**
-     * 创建视图
-     *
-     * @param param 参数
-     */
     @Override
     public void createView(DBViewCreateParam<?> param) {
         try {
@@ -1714,11 +1495,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 修改视图
-     *
-     * @param param 参数
-     */
     @Override
     public void alertView(DBViewAlertParam<?> param) {
         try {
@@ -1732,37 +1508,12 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 重命名视图
-     *
-     * @param database    库名称
-     * @param schema      模式名称
-     * @param oldViewName 原视图名称
-     * @param newViewName 新视图名称
-     */
     @Override
     public void renameView(String database, String schema, String oldViewName, String newViewName) {
         String dbName = this.scopeOf(database, schema);
         this.renameTable(dbName, null, oldViewName, newViewName);
     }
 
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 克隆表
-     *
-     * @param dbName        数据库
-     * @param tableName     表名称
-     * @param newTableName  新表名称
-     * @param includeRecord 是否包含数据
-     */
-        /**
-     * 克隆视图
-     *
-     * @param database    库名称
-     * @param schema      模式名称
-     * @param viewName    视图名称
-     * @param newViewName 新视图名称
-     */
     @Override
     public void cloneView(String database, String schema, String viewName, String newViewName) {
         String dbName = this.scopeOf(database, schema);
@@ -1794,24 +1545,11 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         this.executeSqlSimple(dbName, null, sql);
     }
 
-    /**
-     * 删除视图。
-     *
-     * @param view 视图
-     */
     @Override
     public void dropView(DBView view) {
         this.dropView(view.getDbName(), view.getSchema(), (MysqlView) view);
     }
 
-    /**
-     * 查询视图的建视图语句
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param viewName 视图名称
-     * @return 建视图语句
-     */
     @Override
     public String showCreateView(DBView view) {
         String database = view.getDbName();
@@ -1949,13 +1687,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询视图数量
-     *
-     * @param database 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @return 数量
-     */
     @Override
     public int viewSize(String database, String schema) {
         String dbName = this.scopeOf(database, schema);
@@ -1980,12 +1711,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
 
     // ===== 字段 =====
 
-    /**
-     * 查询字段
-     *
-     * @param param 参数
-     * @return 结果
-     */
     @Override
     public List<MysqlColumn> selectColumns(DBColumnSelectParam param) {
         try {
@@ -2060,12 +1785,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
 
     // ===== 约束与键 =====
 
-    /**
-     * 查询检查约束
-     *
-     * @param param 参数
-     * @return 检查约束，不存在时返回 {@code null}
-     */
     @Override
     public List<MysqlCheck> selectChecks(DBCheckSelectParam param) {
         String database = param.getDbName();
@@ -2148,14 +1867,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     //        return this.selectChecks(dbName, null, tableName);
     //    }
 
-    /**
-     * 查询外键
-     *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @return 结果
-     */
     @Override
     public List<MysqlForeignKey> selectForeignKeys(DBForeignKeySelectParam param) {
         String database = param.getDbName();
@@ -2224,14 +1935,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 判断是否存在对象
-     *
-     * @param dbName 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @param tableName 表名称
-     * @return 是否存在
-     */
     @Override
     public boolean existPrimaryKey(String dbName, String schema, String tableName) {
         try {
@@ -2315,12 +2018,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     //        return this.selectIndexes(new DBIndexSelectParam(dbName));
     //    }
 
-    /**
-     * 查询索引列表
-     *
-     * @param param 参数
-     * @return 索引，不存在时返回 {@code null}
-     */
     @Override
     public List<MysqlIndex> selectIndexes(DBIndexSelectParam param) {
         String dbName = param.getScope();
@@ -2392,14 +2089,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询索引定义
-     *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param indexName 索引名称
-     * @return 索引定义
-     */
     @Override
     public String selectIndexDefinition(String database, String schema, String indexName) {
         String dbName = this.scopeOf(database, schema);
@@ -2450,13 +2139,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 执行索引相关SQL
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param sqlList  SQL列表
-     */
     @Override
     public void executeIndexSql(String database, String schema, List<String> sqlList) {
         //        if (CollectionUtil.isEmpty(sqlList)) {
@@ -2555,12 +2237,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     //        }
     //    }
 
-    /**
-     * 查询触发器列表
-     *
-     * @param param 参数
-     * @return 结果
-     */
     @Override
     public DBObjects<MysqlTrigger> selectTriggers(DBTriggerSelectParam param) {
         try {
@@ -2656,14 +2332,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     }
     */
 
-    /**
-     * 删除触发器
-     *
-     * @param database    库名称
-     * @param schema      模式名称
-     * @param triggerName 触发器名称
-     * @param tableName   所属表名称
-     */
     @Override
     public void dropTrigger(DBTrigger trigger) {
         String database = trigger.getDbName();
@@ -2675,14 +2343,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         this.executeTriggerSql(scope, null, List.of(sql));
     }
 
-    /**
-     * 查询触发器的建触发器语句
-     *
-     * @param database    库名称
-     * @param schema      模式名称
-     * @param triggerName 触发器名称
-     * @return 建触发器语句
-     */
     @Override
     public String showCreateTrigger(DBTrigger trigger) {
         String database = trigger.getDbName();
@@ -2711,12 +2371,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
 
     // ===== 例程（函数/过程） =====
 
-    /**
-     * 查询函数
-     *
-     * @param param 参数
-     * @return 结果
-     */
     @Override
     public MysqlFunction selectFunction(DBFunctionSelectParam param) {
         try {
@@ -2780,12 +2434,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询函数列表
-     *
-     * @param param 参数
-     * @return 结果
-     */
     @Override
     public List<MysqlFunction> selectFunctions(DBFunctionSelectParam param) {
         try {
@@ -2851,12 +2499,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询过程
-     *
-     * @param param 参数
-     * @return 结果
-     */
     @Override
     public MysqlProcedure selectProcedure(DBProcedureSelectParam param) {
         try {
@@ -2921,12 +2563,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询过程列表
-     *
-     * @param param 参数
-     * @return 结果
-     */
     @Override
     public List<MysqlProcedure> selectProcedures(DBProcedureSelectParam param) {
         try {
@@ -2992,25 +2628,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 克隆过程
-     *
-     * @param dbName           数据库
-     * @param procedureName    过程名称
-     * @param newProcedureName 新过程名称
-     */
-
-    /**
-     * 查询例程参数列表
-     *
-     * @param database    库名称
-     * @param schema      模式名称
-     * @param routineName 例程名称
-     * @param routineType 例程类型
-     * @return 例程参数列表
-     * @throws Exception 查询异常
-     */
     @Override
     public List<MysqlRoutineParam> listRoutineParam(String database, String schema, String routineName, String routineType) throws Exception {
         String dbName = this.scopeOf(database, schema);
@@ -3118,11 +2735,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     //     }
     // }
 
-    /**
-     * 创建函数
-     *
-     * @param param 参数
-     */
     @Override
     public void createFunction(DBFunctionCreateParam<?> param) {
         try {
@@ -3137,18 +2749,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 删除过程
-     *
-     * @param dbName  数据库名称
-     * @param routine 过程
-     */
-        /**
-     * 创建过程
-     *
-     * @param param 参数
-     */
     @Override
     public void createProcedure(DBProcedureCreateParam<?> param) {
         try {
@@ -3163,11 +2763,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 修改函数
-     *
-     * @param param 参数
-     */
     @Override
     public void alertFunction(DBFunctionAlertParam<?> param) {
         Connection connection = null;
@@ -3189,11 +2784,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 修改过程
-     *
-     * @param param 参数
-     */
     @Override
     public void alertProcedure(DBProcedureAlertParam<?> param) {
         Connection connection = null;
@@ -3215,23 +2805,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 重命名视图
-     *
-     * @param dbName      数据库名称
-     * @param oldViewName 原视图名称
-     * @param newViewName 新视图名称
-     */
-
-    /**
-     * 重命名函数
-     *
-     * @param database        库名称
-     * @param schema          模式名称
-     * @param oldFunctionName 函数名称
-     * @param newFunctionName 新函数名称
-     */
     @Override
     public void renameFunction(String database, String schema, String oldFunctionName, String newFunctionName) {
         String dbName = this.scopeOf(database, schema);
@@ -3247,22 +2820,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 重命名函数
-     *
-     * @param dbName          库名称
-     * @param oldFunctionName 函数名称
-     * @param newFunctionName 新函数名称
-     */
-        /**
-     * 重命名过程
-     *
-     * @param database         库名称
-     * @param schema           模式名称
-     * @param oldProcedureName 过程名称
-     * @param newProcedureName 新过程名称
-     */
     @Override
     public void renameProcedure(String database, String schema, String oldProcedureName, String newProcedureName) {
         String dbName = this.scopeOf(database, schema);
@@ -3278,22 +2835,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 克隆视图
-     *
-     * @param dbName      数据库
-     * @param viewName    视图名称
-     * @param newViewName 新视图名称
-     */
-        /**
-     * 克隆函数
-     *
-     * @param database        库名称
-     * @param schema          模式名称
-     * @param functionName    函数名称
-     * @param newFunctionName 新函数名称
-     */
     @Override
     public void cloneFunction(String database, String schema, String functionName, String newFunctionName) {
         String dbName = this.scopeOf(database, schema);
@@ -3312,22 +2853,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 克隆函数
-     *
-     * @param dbName          数据库
-     * @param functionName    函数名称
-     * @param newFunctionName 新函数名称
-     */
-        /**
-     * 克隆过程
-     *
-     * @param database         库名称
-     * @param schema           模式名称
-     * @param procedureName    过程名称
-     * @param newProcedureName 新过程名称
-     */
     @Override
     public void cloneProcedure(String database, String schema, String procedureName, String newProcedureName) {
         String dbName = this.scopeOf(database, schema);
@@ -3346,11 +2871,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 删除函数
-     *
-     * @param function 函数
-     */
     @Override
     public void dropFunction(DBFunction function) throws Exception {
         String dbName = this.scopeOf(function.getDbName(), function.getSchema());
@@ -3366,11 +2886,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 删除过程
-     *
-     * @param procedure 过程
-     */
     @Override
     public void dropProcedure(DBProcedure procedure) throws Exception {
         String dbName = this.scopeOf(procedure.getDbName(), procedure.getSchema());
@@ -3386,14 +2901,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询函数的建函数语句
-     *
-     * @param database     库名称
-     * @param schema       模式名称
-     * @param functionName 函数名称
-     * @return 建函数语句
-     */
     @Override
     public String showCreateFunction(DBFunction function) {
         String database = function.getDbName();
@@ -3419,14 +2926,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询过程的建过程语句
-     *
-     * @param database      库名称
-     * @param schema        模式名称
-     * @param procedureName 过程名称
-     * @return 建过程语句
-     */
     @Override
     public String showCreateProcedure(DBProcedure procedure) {
         String database = procedure.getDbName();
@@ -3452,13 +2951,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询函数数量
-     *
-     * @param database 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @return 数量
-     */
     @Override
     public int functionSize(String database, String schema) {
         String dbName = this.scopeOf(database, schema);
@@ -3534,13 +3026,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
 //        return this.insertBatch(dbName, null, sqlList);
 //    }
 
-    /**
-     * 查询存储过程数量
-     *
-     * @param database 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @return 数量
-     */
     @Override
     public int procedureSize(String database, String schema) {
         String dbName = this.scopeOf(database, schema);
@@ -3592,12 +3077,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
 
     // ===== 记录 =====
 
-    /**
-     * 查询单条记录
-     *
-     * @param param 参数
-     * @return 记录
-     */
     @Override
     public MysqlRecord selectRecord(DBRecordSelectParam<?, ?> p) {
         @SuppressWarnings("unchecked")
@@ -3641,12 +3120,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询记录数量
-     *
-     * @param param 参数
-     * @return 记录数量
-     */
     @Override
     public long selectRecordCount(DBRecordSelectParam<?, ?> p) {
         @SuppressWarnings("unchecked")
@@ -3676,12 +3149,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         return count;
     }
 
-    /**
-     * 查询记录列表
-     *
-     * @param param 参数
-     * @return 记录列表
-     */
     @Override
     public List<MysqlRecord> selectRecords(DBRecordSelectParam<?, ?> p) {
         @SuppressWarnings("unchecked")
@@ -3733,12 +3200,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 插入记录
-     *
-     * @param param 参数
-     * @return 受影响行数
-     */
     @Override
     public long insertRecord(DBRecordInsertParam<?> p) {
         @SuppressWarnings("unchecked")
@@ -3790,12 +3251,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 更新记录
-     *
-     * @param param 参数
-     * @return 受影响行数
-     */
     @Override
     public long updateRecord(DBRecordUpdateParam<?> p) {
         @SuppressWarnings("unchecked")
@@ -3873,12 +3328,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 删除记录
-     *
-     * @param param 参数
-     * @return 受影响行数
-     */
     @Override
     public long deleteRecord(DBRecordDeleteParam<?> p) {
         @SuppressWarnings("unchecked")
@@ -3950,17 +3399,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
 //        this.executeSqlSimple(dbName, null, sql);
 //    }
 
-    /**
-     * 批量插入
-     * <p>
-     * MySQL 走 JDBC batch，比逐条执行快，因此覆写模板的四参入口。
-     *
-     * @param database      数据库名称
-     * @param schema        模式名称，MySQL 为空
-     * @param sqlList       sql列表
-     * @param newConnection 是否使用新连接
-     * @return 结果
-     */
     @Override
     public int insertBatch(String database, String schema, List<String> sqlList, boolean newConnection) {
         String dbName = this.scopeOf(database, schema);
@@ -3993,13 +3431,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         return result;
     }
 
-    /**
-     * 执行单个sql
-     *
-     * @param dbName 数据库名称
-     * @param sql    sql
-     * @return 结果
-     */
     @Override
     public ShellMysqlExecuteResult executeSingleSql(String database, String schema, String sql) {
         String dbName = this.scopeOf(database, schema);
@@ -4042,14 +3473,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         return result;
     }
 
-    /**
-     * 执行SQL语句
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param sql      SQL语句
-     * @return 执行结果
-     */
     @Override
     public DBQueryResults<ShellMysqlExecuteResult> executeSql(String database, String schema, String sql) {
         String dbName = this.scopeOf(database, schema);
@@ -4099,13 +3522,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         return results;
     }
 
-    /**
-     * 执行计划sql
-     *
-     * @param dbName 数据库
-     * @param sql    sql
-     * @return 结果
-     */
     @Override
     public DBQueryResults<ShellMysqlExplainResult> explainSql(String database, String schema, String sql) {
         String dbName = this.scopeOf(database, schema);
@@ -4168,12 +3584,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
 //        return this.isSupportFeature(DBFeature.EVENT);
 //    }
 
-    /**
-     * 获取对象
-     *
-     * @param statement 语句
-     * @return 结果
-     */
     @Override
     public Long getGeneratedKeys(Statement statement) throws Exception {
         ResultSet rs = statement.getGeneratedKeys();
@@ -4209,11 +3619,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     // listProcedureParam(dbName, procedureName)。统一使用 DBClient 提供的
     // listRoutineParam/listFunctionParam/listProcedureParam(database, schema, name[, type])。
 
-    /**
-     * 打印 SQL
-     *
-     * @param sql SQL 语句
-     */
     @Override
     public void printSql(String sql) {
         DBUtil.printSql(sql);
@@ -4223,11 +3628,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
 
     // ===== 事件 =====
 
-    /**
-     * 创建方言的事件模型
-     *
-     * @return 事件实例
-     */
     @Override
     public DBEvent newEvent() {
         return new MysqlEvent();
@@ -4235,11 +3635,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
 
     // ===== 元信息 =====
 
-    /**
-     * 查询客户端字符集
-     *
-     * @return 结果
-     */
     @Override
     public String selectClientCharacter() {
         String character = "";
@@ -4262,11 +3657,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         return character;
     }
 
-    /**
-     * 查询产品信息
-     *
-     * @return 结果
-     */
     @Override
     public String selectProduct() {
         if (this.hasProperty("product")) {
@@ -4289,11 +3679,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         return product;
     }
 
-    /**
-     * 查询版本
-     *
-     * @return 结果
-     */
     @Override
     public String selectVersion() {
         if (this.hasProperty("version")) {
@@ -4316,11 +3701,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         return version;
     }
 
-    /**
-     * 查询支持的字符集列表
-     *
-     * @return 字符集列表
-     */
     @Override
     public List<String> charsets() {
         if (this.hasProperty("charsets")) {
@@ -4469,12 +3849,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
 
     // ===== 特性 =====
 
-    /**
-     * 判断是否端口
-     *
-     * @param feature 参数
-     * @return 是否成立
-     */
     @Override
     public boolean isSupportFeature(DBFeature feature) {
         try {

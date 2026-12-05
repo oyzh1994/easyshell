@@ -75,7 +75,7 @@ import cn.oyzh.fx.db.param.DBTypeSelectParam;
  * Dameng数据库树模式节点
  *
  * @author oyzh
- * @since 2025-11-06
+ * @since 2026-09-02
  */
 public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTreeItemValue, DamengSchema, ShellDamengClient, ShellDamengRootTreeItem> implements ShellTypeTarget {
 

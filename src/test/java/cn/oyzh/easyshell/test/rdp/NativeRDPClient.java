@@ -30,6 +30,12 @@ public class NativeRDPClient implements ShellBaseClient {
     private volatile boolean running = false;
     private Thread rdpMainLoop;
 
+    /**
+     * 构造NativeRDPClient实例
+     *
+     * @param shellConnect ShellConnect
+     * @param canvas 参数
+     */
     public NativeRDPClient(ShellConnect shellConnect, Canvas canvas) {
         this.shellConnect = shellConnect;
         this.canvas = canvas;
@@ -142,6 +148,8 @@ public class NativeRDPClient implements ShellBaseClient {
 
     /**
      * 判断数据包是否为位图更新
+     *
+     * @param data 数据
      */
     private boolean isBitmapUpdate(byte[] data) {
         if (data.length < 2)

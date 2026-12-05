@@ -17,7 +17,7 @@ import java.util.List;
  * SqlServer创建函数SQL生成器
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2026-11-22
  */
 public class SqlServerFunctionCreateSqlGenerator extends DBSqlGenerator {
 

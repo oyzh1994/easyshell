@@ -31,6 +31,11 @@ import java.util.Locale;
  * @since 2025-11-06
  */
 public class ShellOracleDataUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellOracleDataUtil() {
+    }
 
     /**
      * 转换为插入sql
@@ -270,7 +275,12 @@ public class ShellOracleDataUtil {
         return valueStandardization(value);
     }
 
-    /** 生成Oracle SQL值，日期和二进制使用Oracle原生函数，避免依赖NLS_DATE_FORMAT。 */
+    /**
+     * 生成Oracle SQL值，日期和二进制使用Oracle原生函数，避免依赖NLS_DATE_FORMAT。
+     *
+     * @param column 列
+     * @param value 值
+     */
     public static Object parameterizedForSql(OracleColumn column, Object value) {
         if (value == null) {
             return "NULL";
@@ -363,40 +373,95 @@ public class ShellOracleDataUtil {
         return DBUtil.wrapData(value, DBDialect.ORACLE);
     }
 
+    /**
+     * 获取SQL类型
+     *
+     * @param column 列
+     * @return 结果字符串
+     */
     private static String sqlType(OracleColumn column) {
         return column.getType() == null ? "" : column.getType().toUpperCase(Locale.ROOT);
     }
 
+    /**
+     * 判断是否为间隔Ym
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     private static boolean isIntervalYm(String type) {
         return StringUtil.contains(type, "INTERVAL YEAR");
     }
 
+    /**
+     * 判断是否为间隔Ds
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     private static boolean isIntervalDs(String type) {
         return StringUtil.contains(type, "INTERVAL DAY");
     }
 
+    /**
+     * 判断是否为行标识
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     private static boolean isRowId(String type) {
         return StringUtil.equalsAnyIgnoreCase(type, "ROWID", "UROWID");
     }
 
+    /**
+     * 判断是否为XML类型
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     private static boolean isXmlType(String type) {
         return StringUtil.contains(type, "XMLTYPE");
     }
 
+    /**
+     * 判断是否为JSON
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     private static boolean isJson(String type) {
         return StringUtil.equalsIgnoreCase(type, "JSON");
     }
 
+    /**
+     * 判断是否为Vector
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     private static boolean isVector(String type) {
         return StringUtil.equalsIgnoreCase(type, "VECTOR");
     }
 
+    /**
+     * 判断是否为TimestampTz
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     private static boolean isTimestampTz(String type) {
         return StringUtil.contains(type, "TIMESTAMP")
                 && StringUtil.contains(type, "WITH TIME ZONE")
                 && !StringUtil.contains(type, "LOCAL TIME ZONE");
     }
 
+    /**
+     * 获取间隔Literal
+     *
+     * @param type 类型
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String intervalLiteral(String type, String value) {
         if (isIntervalYm(type)) {
             return "INTERVAL " + quote(value) + " YEAR TO MONTH";
@@ -404,6 +469,12 @@ public class ShellOracleDataUtil {
         return "INTERVAL " + quote(value) + " DAY TO SECOND(6)";
     }
 
+    /**
+     * 获取XML值
+     *
+     * @param xmlType XML类型
+     * @return 结果字符串
+     */
     private static String xmlValue(Object xmlType) {
         try {
             return String.valueOf(ShellDriverReflectionUtil.invoke(xmlType, "getStringVal"));
@@ -412,15 +483,33 @@ public class ShellOracleDataUtil {
         }
     }
 
+    /**
+     * 引用
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String quote(String value) {
         return DBUtil.wrapString(value, DBDialect.ORACLE);
     }
 
+    /**
+     * 获取timestampTzLiteral
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String timestampTzLiteral(OffsetDateTime value) {
         return "TO_TIMESTAMP_TZ('" + value.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSSXXX"))
                 + "','YYYY-MM-DD HH24:MI:SS.FF6TZH:TZM')";
     }
 
+    /**
+     * 获取timestampTzLiteral
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String timestampTzLiteral(String value) {
         try {
             return timestampTzLiteral(OffsetDateTime.parse(value));
@@ -430,11 +519,23 @@ public class ShellOracleDataUtil {
         }
     }
 
+    /**
+     * 获取timestampLiteral
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String timestampLiteral(LocalDateTime value) {
         return "TO_TIMESTAMP('" + value.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS"))
                 + "','YYYY-MM-DD HH24:MI:SS.FF6')";
     }
 
+    /**
+     * 获取timestampLiteral
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String timestampLiteral(String value) {
         return "TO_TIMESTAMP('" + value.replaceFirst("T", " ").replace("'", "''")
                 + "','YYYY-MM-DD HH24:MI:SS.FF6')";

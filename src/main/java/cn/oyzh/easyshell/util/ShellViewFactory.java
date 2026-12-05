@@ -1785,6 +1785,7 @@ public class ShellViewFactory {
      * 修改bucket
      *
      * @param client 客户端
+     * @param bucket 参数
      */
     public static StageAdapter updateS3Bucket(ShellS3ClientV2 client, ShellS3Bucket bucket) {
         try {
@@ -1973,6 +1974,12 @@ public class ShellViewFactory {
         return null;
     }
 
+    /**
+     * 添加LLMProvider
+     *
+     * @param owner 参数
+     * @return 处理结果
+     */
     public static StageAdapter addLLMProvider(Window owner) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellLLMAddProviderController.class, owner);
@@ -1985,6 +1992,13 @@ public class ShellViewFactory {
         return null;
     }
 
+    /**
+     * 更新LLMProvider
+     *
+     * @param provider 参数
+     * @param owner 参数
+     * @return 处理结果
+     */
     public static StageAdapter updateLLMProvider(LLMProvider provider, Window owner) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellLLMUpdateProviderController.class, owner);
@@ -1998,6 +2012,11 @@ public class ShellViewFactory {
         return null;
     }
 
+    /**
+     * 执行llmProviders处理
+     *
+     * @param owner 参数
+     */
     public static void llmProviders(Window owner) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellLLMProviderListController.class, owner);
@@ -2008,6 +2027,11 @@ public class ShellViewFactory {
         }
     }
 
+    /**
+     * 执行llmModels处理
+     *
+     * @param owner 参数
+     */
     public static void llmModels(Window owner) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellLLMModelListController.class, owner);
@@ -2018,6 +2042,12 @@ public class ShellViewFactory {
         }
     }
 
+    /**
+     * 添加LLM模型
+     *
+     * @param owner 参数
+     * @return 处理结果
+     */
     public static StageAdapter addLLMModel(Window owner) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellLLMAddModelController.class, owner);
@@ -2030,6 +2060,13 @@ public class ShellViewFactory {
         return null;
     }
 
+    /**
+     * 更新LLM模型
+     *
+     * @param model 模型
+     * @param owner 参数
+     * @return 处理结果
+     */
     public static StageAdapter updateLLMModel(LLMCustomModel model, Window owner) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellLLMUpdateModelController.class, owner);
@@ -2043,6 +2080,11 @@ public class ShellViewFactory {
         return null;
     }
 
+    /**
+     * 执行llmMcpServers处理
+     *
+     * @param owner 参数
+     */
     public static void llmMcpServers(Window owner) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellLLMMcpServerListController.class, owner);
@@ -2053,6 +2095,11 @@ public class ShellViewFactory {
         }
     }
 
+    /**
+     * 执行llmPrompts处理
+     *
+     * @param owner 参数
+     */
     public static void llmPrompts(Window owner) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellLLMPromptListController.class, owner);
@@ -2063,6 +2110,12 @@ public class ShellViewFactory {
         }
     }
 
+    /**
+     * 添加LLMPrompt
+     *
+     * @param owner 参数
+     * @return 处理结果
+     */
     public static StageAdapter addLLMPrompt(Window owner) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellLLMAddPromptController.class, owner);
@@ -2075,6 +2128,13 @@ public class ShellViewFactory {
         return null;
     }
 
+    /**
+     * 更新LLMPrompt
+     *
+     * @param prompt 参数
+     * @param owner 参数
+     * @return 处理结果
+     */
     public static StageAdapter updateLLMPrompt(LLMPrompt prompt, Window owner) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellLLMUpdatePromptController.class, owner);
@@ -2088,6 +2148,11 @@ public class ShellViewFactory {
         return null;
     }
 
+    /**
+     * 执行llmSkills处理
+     *
+     * @param owner 参数
+     */
     public static void llmSkills(Window owner) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellLLMSkillListController.class, owner);
@@ -2098,6 +2163,12 @@ public class ShellViewFactory {
         }
     }
 
+    /**
+     * 添加LLMSkill
+     *
+     * @param owner 参数
+     * @return 处理结果
+     */
     public static StageAdapter addLLMSkill(Window owner) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellLLMAddSkillController.class, owner);
@@ -2110,6 +2181,13 @@ public class ShellViewFactory {
         return null;
     }
 
+    /**
+     * 更新LLMSkill
+     *
+     * @param skill 参数
+     * @param owner 参数
+     * @return 处理结果
+     */
     public static StageAdapter updateLLMSkill(LLMSkill skill, Window owner) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellLLMUpdateSkillController.class, owner);
@@ -2123,6 +2201,12 @@ public class ShellViewFactory {
         return null;
     }
 
+    /**
+     * 添加LLMMcp服务端
+     *
+     * @param owner 参数
+     * @return 处理结果
+     */
     public static StageAdapter addLLMMcpServer(Window owner) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellLLMAddMcpServerController.class, owner);
@@ -2135,6 +2219,12 @@ public class ShellViewFactory {
         return null;
     }
 
+    /**
+     * 获取importLLMMcpServers
+     *
+     * @param owner 参数
+     * @return 处理结果
+     */
     public static StageAdapter importLLMMcpServers(Window owner) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellLLMMcpImportController.class, owner);
@@ -2147,6 +2237,13 @@ public class ShellViewFactory {
         return null;
     }
 
+    /**
+     * 更新LLMMcp服务端
+     *
+     * @param server 服务端
+     * @param owner 参数
+     * @return 处理结果
+     */
     public static StageAdapter updateLLMMcpServer(LLMMcpServer server, Window owner) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellLLMUpdateMcpServerController.class, owner);

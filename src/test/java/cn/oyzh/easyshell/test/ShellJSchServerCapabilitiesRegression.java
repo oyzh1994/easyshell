@@ -20,9 +20,17 @@ import java.util.UUID;
  */
 public final class ShellJSchServerCapabilitiesRegression {
 
+    /**
+     * 构造ShellJSchServerCapabilitiesRegression实例
+     */
     private ShellJSchServerCapabilitiesRegression() {
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         try {
             run();
@@ -34,6 +42,11 @@ public final class ShellJSchServerCapabilitiesRegression {
         }
     }
 
+    /**
+     * 执行运行逻辑
+     *
+     * @throws Exception 异常
+     */
     private static void run() throws Exception {
         ShellJSchTestHosts.Host host = ShellJSchTestHosts.load(Integer.getInteger("test.host.index", 1));
         System.out.println("Server capabilities target: " + host);
@@ -53,6 +66,12 @@ public final class ShellJSchServerCapabilitiesRegression {
         }
     }
 
+    /**
+     * 验证Metadata
+     *
+     * @param client 客户端
+     * @return 结果字符串
+     */
     private static String verifyMetadata(ShellSSHClient client) {
         String osType = client.exec("uname -s");
         require(osType != null && !osType.isBlank(), "os type is blank");
@@ -65,6 +84,11 @@ public final class ShellJSchServerCapabilitiesRegression {
         return osType;
     }
 
+    /**
+     * 验证信息
+     *
+     * @param info 信息
+     */
     private static void verifyInfo(ShellServerInfo info) {
         require(info != null, "server info is null");
         require(info.getUname() != null && !info.getUname().isBlank(), "uname is blank");
@@ -77,6 +101,12 @@ public final class ShellJSchServerCapabilitiesRegression {
                 + ", memoryMB=" + info.getTotalMemory() + ", timezone=" + info.getTimezone());
     }
 
+    /**
+     * 验证Details
+     *
+     * @param client 客户端
+     * @param osType os类型
+     */
     private static void verifyDetails(ShellSSHClient client, String osType) {
         if (!osType.equalsIgnoreCase("OpenBSD")) {
             return;
@@ -111,17 +141,34 @@ public final class ShellJSchServerCapabilitiesRegression {
                 + ", gpu=" + gpu.replace('\n', ' ') + ", disks=" + disks.size());
     }
 
+    /**
+     * 校验Usable信息
+     *
+     * @param name 名称
+     * @param output 输出
+     */
     private static void requireUsableInfo(String name, String output) {
         requireInfoText(name, output);
         require(!output.equals("N/A"), name + " information is unavailable");
     }
 
+    /**
+     * 校验信息文本
+     *
+     * @param name 名称
+     * @param output 输出
+     */
     private static void requireInfoText(String name, String output) {
         require(output != null && !output.isBlank(), name + " information is blank");
         require(!output.toLowerCase().contains("not found"), name + " command is unavailable: " + output);
         require(!output.toLowerCase().contains("invalid"), name + " command failed: " + output);
     }
 
+    /**
+     * 验证Monitor
+     *
+     * @param monitor 参数
+     */
     private static void verifyMonitor(ShellServerMonitor monitor) {
         require(monitor != null, "server monitor is null");
         requireRange("cpu", monitor.getCpuUsage());
@@ -136,6 +183,11 @@ public final class ShellJSchServerCapabilitiesRegression {
                 + ", network=" + monitor.getNetworkReceiveSpeed() + "/" + monitor.getNetworkSendSpeed());
     }
 
+    /**
+     * 验证Processes
+     *
+     * @param processes 参数
+     */
     private static void verifyProcesses(List<ShellProcessInfo> processes) {
         require(processes != null && !processes.isEmpty(), "process list is empty");
         ShellProcessInfo process = processes.stream().filter(item -> item.getPid() > 0
@@ -151,6 +203,12 @@ public final class ShellJSchServerCapabilitiesRegression {
                 + ", rssMB=" + process.getRss() + ", command=" + process.getCommand());
     }
 
+    /**
+     * 验证文件Operations
+     *
+     * @param client 客户端
+     * @throws Exception 异常
+     */
     private static void verifyFileOperations(ShellSSHClient client) throws Exception {
         String root = "/tmp/easyshell-capability-" + UUID.randomUUID();
         String source = root + "/源 文件.txt";
@@ -200,18 +258,43 @@ public final class ShellJSchServerCapabilitiesRegression {
         }
     }
 
+    /**
+     * 校验范围
+     *
+     * @param name 名称
+     * @param value 值
+     */
     private static void requireRange(String name, double value) {
         require(value >= 0 && value <= 100, name + " usage is out of range: " + value);
     }
 
+    /**
+     * 校验Equals
+     *
+     * @param expected 参数
+     * @param actual 参数
+     * @param name 名称
+     */
     private static void requireEquals(Object expected, Object actual, String name) {
         require(expected.equals(actual), name + " mismatch: expected=" + expected + ", actual=" + actual);
     }
 
+    /**
+     * 引用
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String quote(String value) {
         return "'" + value.replace("'", "'\"'\"'") + "'";
     }
 
+    /**
+     * 校验
+     *
+     * @param condition 条件
+     * @param message 消息
+     */
     private static void require(boolean condition, String message) {
         if (!condition) {
             throw new IllegalStateException(message);

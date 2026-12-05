@@ -22,9 +22,17 @@ import java.util.concurrent.Callable;
  */
 public final class ShellJSchWindowsShellCompatibilityRegression {
 
+    /**
+     * 构造ShellJSchWindowsShellCompatibilityRegression实例
+     */
     private ShellJSchWindowsShellCompatibilityRegression() {
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         try {
             run();
@@ -36,6 +44,11 @@ public final class ShellJSchWindowsShellCompatibilityRegression {
         }
     }
 
+    /**
+     * 执行运行逻辑
+     *
+     * @throws Exception 异常
+     */
     private static void run() throws Exception {
         int hostIndex = Integer.getInteger("test.host.index", 2);
         ShellJSchTestHosts.Host host = ShellJSchTestHosts.load(hostIndex);
@@ -54,6 +67,11 @@ public final class ShellJSchWindowsShellCompatibilityRegression {
         }
     }
 
+    /**
+     * 验证Metadata
+     *
+     * @param client 客户端
+     */
     private static void verifyMetadata(ShellSSHClient client) {
         probe("$MSYSTEM", () -> client.execMetadata("echo $MSYSTEM"));
         probe("$OSTYPE", () -> client.execMetadata("echo $OSTYPE"));
@@ -86,6 +104,12 @@ public final class ShellJSchWindowsShellCompatibilityRegression {
         }
     }
 
+    /**
+     * 验证Commands
+     *
+     * @param client 客户端
+     * @throws Exception 异常
+     */
     private static void verifyCommands(ShellSSHClient client) throws Exception {
         if (client.isPowershellType()) {
             requireEquals("windows-compat", client.exec("Write-Output 'windows-compat'"), "basic command");
@@ -114,6 +138,12 @@ public final class ShellJSchWindowsShellCompatibilityRegression {
         }
     }
 
+    /**
+     * 验证服务端信息
+     *
+     * @param client 客户端
+     * @throws Exception 异常
+     */
     private static void verifyServerInfo(ShellSSHClient client) throws Exception {
         ShellServerInfo info = client.serverExec().info();
         System.out.println("server info: uname=" + info.getUname() + ", arch=" + info.getArch()
@@ -158,6 +188,12 @@ public final class ShellJSchWindowsShellCompatibilityRegression {
         require(notBlank(client.sshExec().cat_hosts()), "hosts file is blank");
     }
 
+    /**
+     * 验证Monitor
+     *
+     * @param client 客户端
+     * @throws Exception 异常
+     */
     private static void verifyMonitor(ShellSSHClient client) throws Exception {
         client.serverExec().monitor(true);
         Thread.sleep(3200L);
@@ -173,6 +209,12 @@ public final class ShellJSchWindowsShellCompatibilityRegression {
                 "network speed is invalid");
     }
 
+    /**
+     * 验证Processes
+     *
+     * @param client 客户端
+     * @throws Exception 异常
+     */
     private static void verifyProcesses(ShellSSHClient client) throws Exception {
         List<ShellProcessInfo> processes = client.processExec().ps();
         Thread.sleep(1200L);
@@ -194,6 +236,12 @@ public final class ShellJSchWindowsShellCompatibilityRegression {
         }
     }
 
+    /**
+     * 验证文件Operations
+     *
+     * @param client 客户端
+     * @throws Exception 异常
+     */
     private static void verifyFileOperations(ShellSSHClient client) throws Exception {
         ShellSFTPClient sftp = client.sftpClient();
         String workDir = sftp.workDir();
@@ -240,6 +288,11 @@ public final class ShellJSchWindowsShellCompatibilityRegression {
         System.out.println("file operations verified: copy=move=get=delete");
     }
 
+    /**
+     * 验证Docker
+     *
+     * @param client 客户端
+     */
     private static void verifyDocker(ShellSSHClient client) {
         try {
             verifyDockerCommandQuoting(client);
@@ -266,6 +319,11 @@ public final class ShellJSchWindowsShellCompatibilityRegression {
         }
     }
 
+    /**
+     * 验证Docker命令Quoting
+     *
+     * @param client 客户端
+     */
     private static void verifyDockerCommandQuoting(ShellSSHClient client) {
         ShellDockerCommit commit = new ShellDockerCommit();
         commit.setContainerId("container-id");
@@ -281,6 +339,12 @@ public final class ShellJSchWindowsShellCompatibilityRegression {
         System.out.println("docker command quoting verified: " + command);
     }
 
+    /**
+     * 执行probe处理
+     *
+     * @param name 名称
+     * @param action 参数
+     */
     private static void probe(String name, Callable<?> action) {
         try {
             Object value = action.call();
@@ -290,6 +354,12 @@ public final class ShellJSchWindowsShellCompatibilityRegression {
         }
     }
 
+    /**
+     * 格式化Process
+     *
+     * @param process 参数
+     * @return 结果字符串
+     */
     private static String formatProcess(ShellProcessInfo process) {
         if (process == null) {
             return "none";
@@ -298,6 +368,12 @@ public final class ShellJSchWindowsShellCompatibilityRegression {
                 + ", cpu=" + process.getCpuUsage() + ", memory=" + process.getMemUsage();
     }
 
+    /**
+     * 判断是否为命令Missing
+     *
+     * @param output 输出
+     * @return 是否满足条件
+     */
     private static boolean isCommandMissing(String output) {
         String value = output.toLowerCase();
         return value.contains("not recognized") || value.contains("not found")
@@ -305,6 +381,12 @@ public final class ShellJSchWindowsShellCompatibilityRegression {
                 || value.contains("找不到文件") || value.contains("commandnotfoundexception");
     }
 
+    /**
+     * 判断是否为DockerDaemonUnavailable
+     *
+     * @param output 输出
+     * @return 是否满足条件
+     */
     private static boolean isDockerDaemonUnavailable(String output) {
         if (output == null) {
             return false;
@@ -316,6 +398,12 @@ public final class ShellJSchWindowsShellCompatibilityRegression {
                 || value.contains("cannot find the file specified");
     }
 
+    /**
+     * 获取one行
+     *
+     * @param output 输出
+     * @return 结果字符串
+     */
     private static String oneLine(String output) {
         if (output == null || output.isBlank()) {
             return "blank";
@@ -324,19 +412,44 @@ public final class ShellJSchWindowsShellCompatibilityRegression {
         return value.length() > 240 ? value.substring(0, 240) + "..." : value;
     }
 
+    /**
+     * 获取safe消息
+     *
+     * @param ex 异常
+     * @return 结果字符串
+     */
     private static String safeMessage(Exception ex) {
         String message = ex.getMessage();
         return message == null ? "" : oneLine(message);
     }
 
+    /**
+     * 判断是否notBlank
+     *
+     * @param value 值
+     * @return 是否满足条件
+     */
     private static boolean notBlank(String value) {
         return value != null && !value.isBlank();
     }
 
+    /**
+     * 校验范围
+     *
+     * @param name 名称
+     * @param value 值
+     */
     private static void requireRange(String name, double value) {
         require(value >= 0 && value <= 100, name + " usage is out of range: " + value);
     }
 
+    /**
+     * 校验Equals
+     *
+     * @param expected 参数
+     * @param actual 参数
+     * @param name 名称
+     */
     private static void requireEquals(Object expected, Object actual, String name) {
         String normalizedExpected = expected == null ? null : expected.toString().replace("\r\n", "\n");
         String normalizedActual = actual == null ? null : actual.toString().replace("\r\n", "\n");
@@ -344,6 +457,12 @@ public final class ShellJSchWindowsShellCompatibilityRegression {
                 name + " mismatch: expected=" + normalizedExpected + ", actual=" + normalizedActual);
     }
 
+    /**
+     * 校验
+     *
+     * @param condition 条件
+     * @param message 消息
+     */
     private static void require(boolean condition, String message) {
         if (!condition) {
             throw new IllegalStateException(message);

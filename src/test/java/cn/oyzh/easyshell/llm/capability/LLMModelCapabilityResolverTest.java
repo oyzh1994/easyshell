@@ -11,6 +11,9 @@ import static org.junit.Assert.assertTrue;
 
 public class LLMModelCapabilityResolverTest {
 
+    /**
+     * 执行builtInDefaultsUse256K上下文处理
+     */
     @Test
     public void builtInDefaultsUse256KContext() {
         LLMModelCapability capability = LLMModelCapabilityResolver.builtIn(
@@ -23,6 +26,9 @@ public class LLMModelCapabilityResolverTest {
         assertTrue(capability.isThinking());
     }
 
+    /**
+     * 执行builtInCapabilitiesCoverKnownProviderFamilies处理
+     */
     @Test
     public void builtInCapabilitiesCoverKnownProviderFamilies() {
         LLMModelCapability openAi = LLMModelCapabilityResolver.builtIn(
@@ -39,6 +45,9 @@ public class LLMModelCapabilityResolverTest {
         assertTrue(gemini.isThinking());
     }
 
+    /**
+     * 执行embeddingModelsDoNotExposeToolCalling处理
+     */
     @Test
     public void embeddingModelsDoNotExposeToolCalling() {
         LLMModelCapability capability = LLMModelCapabilityResolver.builtIn(
@@ -47,6 +56,12 @@ public class LLMModelCapabilityResolverTest {
         assertFalse(capability.isThinking());
     }
 
+    /**
+     * 获取provider
+     *
+     * @param type 类型
+     * @return 处理结果
+     */
     private static LLMProvider provider(LLMApiType type) {
         LLMProvider provider = new LLMProvider();
         provider.setUid("provider-1");

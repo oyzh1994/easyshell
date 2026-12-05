@@ -536,14 +536,30 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
         this.tables = tables;
     }
 
+    /**
+     * 获取Types
+     *
+     * @return 获取到的Types
+     */
     public List<DBDataTransportObject> getTypes() {
         return types;
     }
 
+    /**
+     * 设置Types
+     *
+     * @param types 参数
+     */
     public void setTypes(List<DBDataTransportObject> types) {
         this.types = types;
     }
 
+    /**
+     * 判断是否应当Transport类型
+     *
+     * @param name 名称
+     * @return 是否满足条件
+     */
     private boolean shouldTransportType(String name) {
         return ShellDataTransportSelection.contains(this.types, name);
     }
@@ -602,10 +618,20 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
         this.procedures = procedures;
     }
 
+    /**
+     * 获取Sequences
+     *
+     * @return 获取到的Sequences
+     */
     public List<DBDataTransportObject> getSequences() {
         return sequences;
     }
 
+    /**
+     * 设置Sequences
+     *
+     * @param sequences 参数
+     */
     public void setSequences(List<DBDataTransportObject> sequences) {
         this.sequences = sequences;
     }

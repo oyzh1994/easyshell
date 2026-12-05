@@ -60,6 +60,11 @@ public class ShellRedisDataLiveTest {
 
     private Path tempDir;
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Exception 异常
+     */
     @Before
     public void setUp() throws Exception {
         this.host = System.getProperty("redis.host", "127.0.0.1:6379");
@@ -84,6 +89,11 @@ public class ShellRedisDataLiveTest {
         this.cleanKeys();
     }
 
+    /**
+     * 清理测试环境
+     *
+     * @throws Exception 异常
+     */
     @After
     public void tearDown() throws Exception {
         if (this.client != null) {
@@ -109,6 +119,9 @@ public class ShellRedisDataLiveTest {
         }
     }
 
+    /**
+     * 执行cleanKeys处理
+     */
     private void cleanKeys() {
         for (int db : new int[]{SRC_DB, DST_DB}) {
             Set<String> keys = this.client.allKeys(db, this.prefix + "*");
@@ -118,6 +131,12 @@ public class ShellRedisDataLiveTest {
         }
     }
 
+    /**
+     * 获取k
+     *
+     * @param suffix 后缀
+     * @return 结果字符串
+     */
     private String k(String suffix) {
         return this.prefix + suffix;
     }
@@ -126,6 +145,11 @@ public class ShellRedisDataLiveTest {
     // 各种奇怪数据：所有 Redis 类型 + 多字节/特殊字符/空值/长文本/二进制
     // ------------------------------------------------------------------
 
+    /**
+     * 创建Weird数据
+     *
+     * @return 结果字符串
+     */
     private List<String> createWeirdData() {
         List<String> keys = new ArrayList<>();
         this.client.set(SRC_DB, this.k("string"), "中文 😀 <tag>&\"'\n第二行\tTab  首尾空格  ");
@@ -167,11 +191,25 @@ public class ShellRedisDataLiveTest {
         return keys;
     }
 
+    /**
+     * 获取快照
+     *
+     * @param db 数据库
+     * @param key 键
+     * @return 结果字符串
+     */
     private String snapshot(int db, String key) {
         ShellRedisKey redisKey = ShellRedisKeyUtil.getKey(db, key, false, true, true, this.client);
         return redisKey == null ? null : redisKey.typeName() + "|" + ShellRedisKeyUtil.serializeNode(redisKey);
     }
 
+    /**
+     * 断言RoundTrip
+     *
+     * @param fileType 文件类型
+     * @param charsetName 字符集名称
+     * @throws Exception 异常
+     */
     private void assertRoundTrip(String fileType, String charsetName) throws Exception {
         Charset charset = Charset.forName(charsetName);
         List<String> suffixes = this.createWeirdData();
@@ -264,26 +302,51 @@ public class ShellRedisDataLiveTest {
         assertArrayEquals("二进制值应字节级还原", raw, this.client.get(SRC_DB, key.getBytes(UTF8)));
     }
 
+    /**
+     * 执行roundTripJSON处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void roundTripJson() throws Exception {
         this.assertRoundTrip("json", UTF8.name());
     }
 
+    /**
+     * 执行roundTripCSV处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void roundTripCsv() throws Exception {
         this.assertRoundTrip("csv", UTF8.name());
     }
 
+    /**
+     * 执行roundTripXML处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void roundTripXml() throws Exception {
         this.assertRoundTrip("xml", UTF8.name());
     }
 
+    /**
+     * 执行roundTripExcel处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void roundTripExcel() throws Exception {
         this.assertRoundTrip("excel", UTF8.name());
     }
 
+    /**
+     * 执行roundTripGbk处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void roundTripGbk() throws Exception {
         this.assertRoundTrip("json", "GBK");
@@ -385,6 +448,11 @@ public class ShellRedisDataLiveTest {
         assertEquals("ok", this.client.get(SRC_DB, this.k("ok")));
     }
 
+    /**
+     * 执行exportInterruptStopsTraversal处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void exportInterruptStopsTraversal() throws Exception {
         for (int i = 0; i < 30; i++) {
@@ -422,6 +490,11 @@ public class ShellRedisDataLiveTest {
     // 传输（同一实例，源 DB 0 -> 目标 DB 1）
     // ------------------------------------------------------------------
 
+    /**
+     * 执行transportCreatesAllTypesIncludingBinary处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void transportCreatesAllTypesIncludingBinary() throws Exception {
         List<String> suffixes = this.createWeirdData();
@@ -449,6 +522,11 @@ public class ShellRedisDataLiveTest {
         assertTrue("传输应保留 TTL", this.client.ttl(DST_DB, this.k("ttl")) > 0);
     }
 
+    /**
+     * 执行transportSkip更新Policies处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void transportSkipAndUpdatePolicies() throws Exception {
         String key = this.k("policy");
@@ -478,6 +556,11 @@ public class ShellRedisDataLiveTest {
         assertEquals("更新策略应覆盖目标键", "new", this.client.get(DST_DB, key));
     }
 
+    /**
+     * 执行transport键TypesFilter处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void transportKeyTypesFilter() throws Exception {
         this.client.set(SRC_DB, this.k("only-string"), "s");

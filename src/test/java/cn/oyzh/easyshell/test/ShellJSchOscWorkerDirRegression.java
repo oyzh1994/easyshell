@@ -15,9 +15,17 @@ public final class ShellJSchOscWorkerDirRegression {
 
     private static final char ESC = '\u001B';
 
+    /**
+     * 构造ShellJSchOscWorkerDirRegression实例
+     */
     private ShellJSchOscWorkerDirRegression() {
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         try {
             run();
@@ -29,6 +37,11 @@ public final class ShellJSchOscWorkerDirRegression {
         }
     }
 
+    /**
+     * 执行运行逻辑
+     *
+     * @throws Exception 异常
+     */
     private static void run() throws Exception {
         int hostIndex = Integer.getInteger("test.host.index", 1);
         ShellJSchTestHosts.Host host = ShellJSchTestHosts.load(hostIndex);
@@ -79,6 +92,14 @@ public final class ShellJSchOscWorkerDirRegression {
         }
     }
 
+    /**
+     * 读取
+     *
+     * @param connector 参数
+     * @param output 输出
+     * @param reading 参数
+     * @param readFailure 异常
+     */
     private static void read(ShellSSHTtyConnector connector, StringBuilder output,
                              AtomicBoolean reading, AtomicReference<Throwable> readFailure) {
         char[] buffer = new char[4096];
@@ -101,6 +122,16 @@ public final class ShellJSchOscWorkerDirRegression {
         }
     }
 
+    /**
+     * 验证
+     *
+     * @param client 客户端
+     * @param output 输出
+     * @param readFailure 异常
+     * @param expectedDir expected目录
+     * @param timeout 超时时间
+     * @throws Exception 异常
+     */
     private static void verify(ShellSSHClient client, StringBuilder output,
                                AtomicReference<Throwable> readFailure, String expectedDir,
                                long timeout) throws Exception {
@@ -131,10 +162,21 @@ public final class ShellJSchOscWorkerDirRegression {
                 + ", output=" + visible(raw));
     }
 
+    /**
+     * 获取visible
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String visible(String value) {
         return value.replace("\u001B", "<ESC>").replace("\u0007", "<BEL>").replace("\r", "<CR>");
     }
 
+    /**
+     * 休眠
+     *
+     * @param millis 参数
+     */
     private static void sleep(long millis) {
         try {
             Thread.sleep(millis);

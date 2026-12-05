@@ -22,9 +22,6 @@ public class ValkeyTerminalCompleteHandler extends BaseTerminalCompleteHandler<V
     /** 当前实例。 */
     public static final ValkeyTerminalCompleteHandler INSTANCE = new ValkeyTerminalCompleteHandler();
 
-    /**
-     * 查找可补全的静态和动态 Valkey 命令。
-     */
     @Override
     protected List<TerminalCommandHandler<?, ?>> findCommandHandlers(ValkeyTerminalPane terminal, String line) {
         List<String> words = ValkeyCommandTokenizer.tokenize(line);

@@ -6,20 +6,35 @@ import cn.oyzh.event.Event;
 /**
  * SQLite 表设计器打开事件。
  *
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellSqliteTableDesignEvent extends Event<String> {
 
     private ShellSqliteClient client;
 
+    /**
+     * 获取客户端
+     *
+     * @return 处理结果
+     */
     public ShellSqliteClient client() {
         return this.client;
     }
 
+    /**
+     * 设置客户端
+     *
+     * @param client 客户端
+     */
     public void setClient(ShellSqliteClient client) {
         this.client = client;
     }
 
+    /**
+     * 获取表名称
+     *
+     * @return 结果字符串
+     */
     public String tableName() {
         return this.data();
     }

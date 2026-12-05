@@ -28,7 +28,7 @@ import java.util.List;
  * PostgreSQL表结构修改SQL生成器，根据表变更参数生成对应的 ALTER TABLE 等语句
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2026-11-06
  */
 public class PostgresqlTableAlertSqlGenerator extends DBSqlGenerator {
 

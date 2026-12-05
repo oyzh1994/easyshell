@@ -27,13 +27,28 @@ public final class LLMParameterUtil {
 
     public static final int DEFAULT_HISTORY_TOKEN_BUDGET = 209_715;
 
+    /**
+     * 构造LLMParameterUtil实例
+     */
     private LLMParameterUtil() {
     }
 
+    /**
+     * 规范化最大值Messages
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     public static int normalizeMaxMessages(int value) {
         return Math.max(MIN_MAX_MESSAGES, Math.min(value, MAX_MAX_MESSAGES));
     }
 
+    /**
+     * 规范化最大值输出Tokens
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     public static int normalizeMaxOutputTokens(int value) {
         return Math.max(MIN_MAX_OUTPUT_TOKENS,
                 Math.min(value, MAX_MAX_OUTPUT_TOKENS));

@@ -40,7 +40,7 @@ import javafx.fxml.FXML;
  * MariaDB 函数设计标签页控制器
  *
  * @author oyzh
- * @since 2026-10-09
+ * @since 2025-11-06
  */
 public class ShellMariadbFunctionDesignTabController extends RichTabController {
 

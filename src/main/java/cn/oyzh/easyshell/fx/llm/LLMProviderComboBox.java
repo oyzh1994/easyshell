@@ -18,12 +18,18 @@ import java.util.List;
  */
 public class LLMProviderComboBox extends FXComboBox<LLMProvider> {
 
+    /**
+     * 构造LLMProviderComboBox实例
+     */
     public LLMProviderComboBox() {
         this.setCellFactory(list -> new LLMProviderCell());
         this.setButtonCell(new LLMProviderCell());
         this.reloadProviders();
     }
 
+    /**
+     * 重新加载Providers
+     */
     public void reloadProviders() {
         LLMProvider selected = this.getValue();
         String selectedUid = selected == null ? null : selected.getUid();

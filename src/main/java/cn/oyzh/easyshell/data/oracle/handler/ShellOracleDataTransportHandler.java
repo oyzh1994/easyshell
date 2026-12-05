@@ -167,6 +167,12 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
         }
     }
 
+    /**
+     * 判断是否needTransportTypes
+     *
+     * @return 是否满足条件
+     * @throws Exception 异常
+     */
     private boolean needTransportTypes() throws Exception {
         if (this.types != null) {
             return !this.types.isEmpty();
@@ -229,6 +235,12 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
         return true;
     }
 
+    /**
+     * 执行drop目标类型处理
+     *
+     * @param typeName 类型名称
+     * @throws Exception 异常
+     */
     private void dropTargetType(String typeName) throws Exception {
         if (this.targetClient.existObject(this.targetSchema, typeName, "TYPE")) {
             this.targetClient.dropTypeIfExists(null, this.targetSchema, typeName, "TYPE", true);
@@ -239,6 +251,12 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
         this.processedIncr();
     }
 
+    /**
+     * 判断是否为SystemGeneratedSequence
+     *
+     * @param sequenceName sequence名称
+     * @return 是否满足条件
+     */
     private static boolean isSystemGeneratedSequence(String sequenceName) {
         return sequenceName != null && sequenceName.startsWith("ISEQ$$_");
     }
@@ -317,6 +335,10 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
 
     /**
      * 通过客户端新增入口传输单条记录，确保LOB、复杂类型和特殊标量使用真实参数绑定。
+     *
+     * @param tableName 表名称
+     * @param targetColumns 目标Columns
+     * @param sourceRecord 来源记录
      */
     private void transportRecord(String tableName, DBColumns<OracleColumn> targetColumns,
                                  OracleRecord sourceRecord) {
@@ -509,6 +531,14 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
         }
     }
 
+    /**
+     * 执行drop目标对象处理
+     *
+     * @param objectType 对象类型
+     * @param objectName 对象名称
+     * @param objectLabel 对象Label
+     * @throws Exception 异常
+     */
     private void dropTargetObject(String objectType, String objectName, String objectLabel) throws Exception {
         if (this.targetClient.existObject(this.targetSchema, objectName, objectType)) {
             this.targetClient.dropObjectIfExists(null, this.targetSchema, objectName, objectType);
@@ -602,14 +632,30 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
         this.tables = tables;
     }
 
+    /**
+     * 获取Types
+     *
+     * @return 获取到的Types
+     */
     public List<DBDataTransportObject> getTypes() {
         return types;
     }
 
+    /**
+     * 设置Types
+     *
+     * @param types 参数
+     */
     public void setTypes(List<DBDataTransportObject> types) {
         this.types = types;
     }
 
+    /**
+     * 判断是否应当Transport类型
+     *
+     * @param name 名称
+     * @return 是否满足条件
+     */
     private boolean shouldTransportType(String name) {
         return ShellDataTransportSelection.contains(this.types, name);
     }
@@ -668,10 +714,20 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
         this.procedures = procedures;
     }
 
+    /**
+     * 获取Sequences
+     *
+     * @return 获取到的Sequences
+     */
     public List<DBDataTransportObject> getSequences() {
         return sequences;
     }
 
+    /**
+     * 设置Sequences
+     *
+     * @param sequences 参数
+     */
     public void setSequences(List<DBDataTransportObject> sequences) {
         this.sequences = sequences;
     }

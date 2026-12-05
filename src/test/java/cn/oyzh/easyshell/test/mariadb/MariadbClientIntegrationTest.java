@@ -52,6 +52,11 @@ public class MariadbClientIntegrationTest {
     private static final String DB_NAME = "easyshell_mariadb_it";
     private static ShellMariadbClient client;
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Throwable 异常
+     */
     @BeforeClass
     public static void setUp() throws Throwable {
         String host = System.getProperty("mariadb.host", System.getenv().getOrDefault("MARIADB_HOST", "127.0.0.1"));
@@ -71,6 +76,11 @@ public class MariadbClientIntegrationTest {
         assertTrue(client.isConnected());
     }
 
+    /**
+     * 清理测试环境
+     *
+     * @throws Throwable 异常
+     */
     @AfterClass
     public static void tearDown() throws Throwable {
         if (client == null) {
@@ -94,6 +104,9 @@ public class MariadbClientIntegrationTest {
         }
     }
 
+    /**
+     * 将end转换为EndMaria数据库Lifecycle
+     */
     @Test
     public void endToEndMariaDbLifecycle() {
         assertTrue(client.selectVersion().toLowerCase().contains("mariadb"));
@@ -229,6 +242,12 @@ public class MariadbClientIntegrationTest {
         assertEquals(0L, client.selectRecordCount(selectParam));
     }
 
+    /**
+     * 获取视图
+     *
+     * @param name 名称
+     * @return 处理结果
+     */
     private static MariadbView view(String name) {
         MariadbView view = new MariadbView();
         view.setDbName(DB_NAME);
@@ -236,6 +255,12 @@ public class MariadbClientIntegrationTest {
         return view;
     }
 
+    /**
+     * 获取function
+     *
+     * @param name 名称
+     * @return 处理结果
+     */
     private static MariadbFunction function(String name) {
         MariadbFunction function = new MariadbFunction();
         function.setDbName(DB_NAME);
@@ -243,6 +268,12 @@ public class MariadbClientIntegrationTest {
         return function;
     }
 
+    /**
+     * 获取procedure
+     *
+     * @param name 名称
+     * @return 处理结果
+     */
     private static MariadbProcedure procedure(String name) {
         MariadbProcedure procedure = new MariadbProcedure();
         procedure.setDbName(DB_NAME);
@@ -250,6 +281,12 @@ public class MariadbClientIntegrationTest {
         return procedure;
     }
 
+    /**
+     * 获取事件
+     *
+     * @param name 名称
+     * @return 处理结果
+     */
     private static MariadbEvent event(String name) {
         MariadbEvent event = new MariadbEvent();
         event.setDbName(DB_NAME);
@@ -257,6 +294,13 @@ public class MariadbClientIntegrationTest {
         return event;
     }
 
+    /**
+     * 判断是否为Reachable
+     *
+     * @param host 主机
+     * @param port 端口
+     * @return 是否满足条件
+     */
     private static boolean isReachable(String host, int port) {
         try (Socket socket = new Socket()) {
             socket.connect(new InetSocketAddress(host, port), 1000);

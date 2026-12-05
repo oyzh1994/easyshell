@@ -11,7 +11,7 @@ import cn.oyzh.fx.db.util.DBUtil;
  * 查询提示框
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2026-11-22
  */
 public class ShellSqlServerQueryPromptPopup extends DBQueryPromptPopup<ShellSqlServerQueryPromptItem, ShellSqlServerQueryToken> {
 

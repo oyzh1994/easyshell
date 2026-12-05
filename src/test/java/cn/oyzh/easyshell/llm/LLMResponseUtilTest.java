@@ -12,6 +12,9 @@ import static org.junit.Assert.assertTrue;
 
 public class LLMResponseUtilTest {
 
+    /**
+     * 执行usesComplete响应文本WhenThereWasNoPartial文本处理
+     */
     @Test
     public void usesCompleteResponseTextWhenThereWasNoPartialText() {
         ChatResponse response = ChatResponse.builder()
@@ -23,6 +26,9 @@ public class LLMResponseUtilTest {
         assertFalse(LLMResponseUtil.outputTruncated(response));
     }
 
+    /**
+     * 执行ignoresBlankFinal文本处理
+     */
     @Test
     public void ignoresBlankFinalText() {
         ChatResponse response = ChatResponse.builder()
@@ -32,6 +38,9 @@ public class LLMResponseUtilTest {
         assertNull(LLMResponseUtil.finalText(response));
     }
 
+    /**
+     * 执行detects长度Truncation处理
+     */
     @Test
     public void detectsLengthTruncation() {
         ChatResponse response = ChatResponse.builder()
@@ -42,6 +51,9 @@ public class LLMResponseUtilTest {
         assertTrue(LLMResponseUtil.outputTruncated(response));
     }
 
+    /**
+     * 执行mergesStreamedThinkingWithoutDuplicatingFinalRound处理
+     */
     @Test
     public void mergesStreamedThinkingWithoutDuplicatingFinalRound() {
         assertEquals("first\n\nsecond",

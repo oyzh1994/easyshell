@@ -7,7 +7,7 @@ import cn.oyzh.fx.plus.controls.combo.FXComboBox;
  * 字符集下拉选择框
  *
  * @author oyzh
- * @since 2026-12-02
+ * @since 2025-11-06
  */
 public class ShellDBCharsetComboBox extends FXComboBox<String> {
 

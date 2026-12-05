@@ -32,6 +32,12 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 public class LLMTest extends FXApplication {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws URISyntaxException 异常
+     */
     public static void main(String[] args) throws URISyntaxException {
         launch(LLMTest.class, args);
     }
@@ -55,6 +61,11 @@ public class LLMTest extends FXApplication {
 
     private String sessionId = "test";
 
+    /**
+     * 执行test1处理
+     *
+     * @param stage 阶段
+     */
     public void test1(Stage stage) {
         StreamingChatModel streamingModel = OpenAiStreamingChatModel.builder()
                 //.apiKey("sk-beee474324574e2dbe47c529a24152ca")
@@ -101,6 +112,12 @@ public class LLMTest extends FXApplication {
         stage.show();
     }
 
+    /**
+     * 执行test2处理
+     *
+     * @param stage 阶段
+     * @throws Throwable 异常
+     */
     public void test2(Stage stage) throws Throwable {
         OpenAiChatModel.OpenAiChatModelBuilder builder = new OpenAiChatModel.OpenAiChatModelBuilder()
                 .apiKey(System.getenv(this.sk))
@@ -136,6 +153,12 @@ public class LLMTest extends FXApplication {
         stage.show();
     }
 
+    /**
+     * 执行test3处理
+     *
+     * @param stage 阶段
+     * @throws Throwable 异常
+     */
     public void test3(Stage stage) throws Throwable {
         OpenAiChatModel.OpenAiChatModelBuilder builder = new OpenAiChatModel.OpenAiChatModelBuilder()
                 .apiKey(System.getenv(this.sk))
@@ -174,6 +197,12 @@ public class LLMTest extends FXApplication {
         stage.show();
     }
 
+    /**
+     * 执行test4处理
+     *
+     * @param stage 阶段
+     * @throws Throwable 异常
+     */
     public void test4(Stage stage) throws Throwable {
         OpenAiStreamingChatModel.OpenAiStreamingChatModelBuilder builder = new OpenAiStreamingChatModel.OpenAiStreamingChatModelBuilder()
                 .apiKey(System.getenv(this.sk))
@@ -232,6 +261,12 @@ public class LLMTest extends FXApplication {
         stage.show();
     }
 
+    /**
+     * 执行test5处理
+     *
+     * @param stage 阶段
+     * @throws Throwable 异常
+     */
     public void test5(Stage stage) throws Throwable {
         OpenAiStreamingChatModel.OpenAiStreamingChatModelBuilder builder = new OpenAiStreamingChatModel.OpenAiStreamingChatModelBuilder()
                 .apiKey(System.getenv(this.sk))
@@ -310,6 +345,12 @@ public class LLMTest extends FXApplication {
 
     public static class LLMTestStarter {
 
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         * @throws URISyntaxException 异常
+         */
         public static void main(String[] args) throws URISyntaxException {
             LLMTest.main(args);
         }

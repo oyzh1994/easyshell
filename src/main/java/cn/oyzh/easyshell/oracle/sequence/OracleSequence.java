@@ -36,11 +36,6 @@ public class OracleSequence extends DBObject
         this.setName(name);
     }
 
-    /**
-     * Oracle 要求缓存值不小于 2
-     *
-     * @return 缓存值下限
-     */
     @Override
     public BigInteger minCacheSize() {
         return BigInteger.TWO;

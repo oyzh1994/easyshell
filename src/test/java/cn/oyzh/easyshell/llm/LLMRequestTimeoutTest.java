@@ -14,6 +14,9 @@ import static org.junit.Assert.assertNull;
 
 public class LLMRequestTimeoutTest {
 
+    /**
+     * 执行exposesRequestedOptions处理
+     */
     @Test
     public void exposesRequestedOptions() {
         List<Integer> minutes = Arrays.stream(LLMRequestTimeout.values())
@@ -22,6 +25,9 @@ public class LLMRequestTimeoutTest {
         assertEquals(List.of(10, 20, 30, 60, 0), minutes);
     }
 
+    /**
+     * 将defaults转换为ThirtyMinutes
+     */
     @Test
     public void defaultsToThirtyMinutes() {
         assertEquals(30, new ShellSetting().getLlmTimeoutMinutes());
@@ -29,6 +35,9 @@ public class LLMRequestTimeoutTest {
         assertEquals(30, LLMRequestTimeout.fromMinutes(45).getMinutes());
     }
 
+    /**
+     * 执行unlimited超时时间HasNo时长处理
+     */
     @Test
     public void unlimitedTimeoutHasNoDuration() {
         ShellSetting setting = new ShellSetting();
@@ -38,12 +47,20 @@ public class LLMRequestTimeoutTest {
         assertNull(LLMRequestTimeout.UNLIMITED.getDuration());
     }
 
+    /**
+     * 执行超时时间SettingIsPersisted处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void timeoutSettingIsPersisted() throws Exception {
         Field field = ShellSetting.class.getDeclaredField("llmTimeoutMinutes");
         assertNotNull(field.getAnnotation(Column.class));
     }
 
+    /**
+     * 复制Keeps超时时间Setting
+     */
     @Test
     public void copyKeepsTimeoutSetting() {
         ShellSetting source = new ShellSetting();

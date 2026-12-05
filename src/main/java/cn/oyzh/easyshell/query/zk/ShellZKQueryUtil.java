@@ -11,6 +11,11 @@ import java.util.Set;
  * @since 2025-09-04
  */
 public class ShellZKQueryUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellZKQueryUtil() {
+    }
 
     /**
      * 节点列表
@@ -78,18 +83,38 @@ public class ShellZKQueryUtil {
         PARAMS.add("-v");
     }
 
+    /**
+     * 获取Keywords
+     *
+     * @return 获取到的Keywords
+     */
     public static Set<String> getKeywords() {
         return KEYWORDS;
     }
 
+    /**
+     * 获取Nodes
+     *
+     * @return 获取到的Nodes
+     */
     public static Set<String> getNodes() {
         return NODES;
     }
 
+    /**
+     * 获取参数
+     *
+     * @return 获取到的参数
+     */
     public static Set<String> getParams() {
         return PARAMS;
     }
 
+    /**
+     * 设置Nodes
+     *
+     * @param nodes 参数
+     */
     public static void setNodes(Collection<String> nodes) {
         NODES.clear();
         if (nodes != null) {

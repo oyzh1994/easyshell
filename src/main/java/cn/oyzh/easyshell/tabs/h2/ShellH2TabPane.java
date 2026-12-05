@@ -69,7 +69,7 @@ import java.util.function.Consumer;
 /**
  * H2 标签页容器。
  *
- * @since 2026-11-02
+ * @since 2026-11-29
  */
 public class ShellH2TabPane extends RichTabPane implements FXEventListener {
 
@@ -207,6 +207,9 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         });
     }
 
+    /**
+     * 执行flushHomeTab处理
+     */
     private void flushHomeTab() {
         if (this.getClient() == null || this.getClient().getState() == ShellConnState.CLOSED) {
             return;
@@ -218,6 +221,9 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         }
     }
 
+    /**
+     * 初始化HomeTab
+     */
     public void initHomeTab() {
         if (this.getHomeTab() == null) {
             this.addTab(new ShellH2HomeTab());
@@ -264,6 +270,13 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         }
     }
 
+    /**
+     * 判断是否为SchemaTab
+     *
+     * @param tab 参数
+     * @param schema 参数
+     * @return 是否满足条件
+     */
     private boolean isSchemaTab(Tab tab, String schema) {
         if (tab instanceof ShellDBRecordTab recordTab
                 && recordTab.target() != null) {
@@ -343,6 +356,13 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         this.openObject(this.getClient().schema(), objectName, view);
     }
 
+    /**
+     * 打开对象
+     *
+     * @param schema 参数
+     * @param objectName 对象名称
+     * @param view 视图
+     */
     public void openObject(String schema, String objectName, boolean view) {
         if (!view) {
             this.openTableRecord(schema, objectName);
@@ -360,6 +380,12 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         this.openTableRecord(this.getClient().schema(), tableName);
     }
 
+    /**
+     * 打开表记录
+     *
+     * @param schema 参数
+     * @param tableName 表名称
+     */
     public void openTableRecord(String schema, String tableName) {
         ShellDBRecordTab tab = this.getRecordTab(schema, tableName);
         if (tab == null) {
@@ -384,6 +410,12 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         this.openViewRecord(this.getClient().schema(), viewName);
     }
 
+    /**
+     * 打开视图记录
+     *
+     * @param schema 参数
+     * @param viewName 视图名称
+     */
     public void openViewRecord(String schema, String viewName) {
         ShellDBRecordTab tab = this.getRecordTab(schema, viewName);
         if (tab == null) {
@@ -433,6 +465,12 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         this.openTableDesign(this.getClient().schema(), tableName);
     }
 
+    /**
+     * 打开表Design
+     *
+     * @param schema 参数
+     * @param tableName 表名称
+     */
     public void openTableDesign(String schema, String tableName) {
         ShellH2TableDesignTab existing = this.getTableDesignTab(schema, tableName);
         if (existing != null) {
@@ -483,6 +521,12 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         this.openViewDesign(this.getClient().schema(), viewName);
     }
 
+    /**
+     * 打开视图Design
+     *
+     * @param schema 参数
+     * @param viewName 视图名称
+     */
     public void openViewDesign(String schema, String viewName) {
         ShellH2ViewDesignTab existing = this.getViewDesignTab(schema, viewName);
         if (existing != null) {
@@ -552,6 +596,11 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         this.select(tab);
     }
 
+    /**
+     * 执行on表Open处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onTableOpen(ShellH2TableOpenEvent event) {
         if (event.client() == this.getClient()) {
@@ -559,6 +608,11 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         }
     }
 
+    /**
+     * 执行on表Design处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onTableDesign(ShellH2TableDesignEvent event) {
         if (event.client() == this.getClient()) {
@@ -566,6 +620,11 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         }
     }
 
+    /**
+     * 执行on表Changed处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onTableChanged(ShellH2TableChangedEvent event) {
         if (event.client() != this.getClient()) {
@@ -606,6 +665,11 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         ShellH2QueryUtil.refreshTables(this.getClient());
     }
 
+    /**
+     * 执行on视图Open处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onViewOpen(ShellH2ViewOpenEvent event) {
         if (event.client() == this.getClient()) {
@@ -613,6 +677,11 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         }
     }
 
+    /**
+     * 执行on视图Design处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onViewDesign(ShellH2ViewDesignEvent event) {
         if (event.client() == this.getClient()) {
@@ -620,6 +689,11 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         }
     }
 
+    /**
+     * 执行on视图Changed处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onViewChanged(ShellH2ViewChangedEvent event) {
         if (event.client() != this.getClient()) {
@@ -759,6 +833,11 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         }
     }
 
+    /**
+     * 执行on索引Renamed处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onIndexRenamed(ShellIndexRenamedEvent event) {
         if (event.dialect() != DBDialect.H2) {
@@ -775,6 +854,11 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         ShellH2QueryUtil.refreshIndex(this.getClient());
     }
 
+    /**
+     * 执行onTriggerDropped处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onTriggerDropped(ShellTriggerDroppedEvent event) {
         if (event.dialect() != DBDialect.H2) {
@@ -790,6 +874,11 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         }
     }
 
+    /**
+     * 执行on索引Design处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onIndexDesign(ShellIndexDesignEvent event) {
         // 仅处理当前数据库类型的事件
@@ -849,6 +938,11 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         ShellH2QueryUtil.refreshIndex(this.getClient());
     }
 
+    /**
+     * 执行on查询Open处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onQueryOpen(ShellH2QueryOpenEvent event) {
         if (event.client() == this.getClient()) {
@@ -856,6 +950,11 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         }
     }
 
+    /**
+     * 执行on查询Changed处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onQueryChanged(ShellH2QueryChangedEvent event) {
         if (event.client() != this.getClient() || event.data() == null) {
@@ -873,6 +972,11 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         }
     }
 
+    /**
+     * 执行on查询Deleted处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onQueryDeleted(ShellH2QueryDeletedEvent event) {
         if (event.client() == this.getClient() && event.data() != null) {
@@ -886,6 +990,11 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         }
     }
 
+    /**
+     * 执行on查询Renamed处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onQueryRenamed(ShellH2QueryRenamedEvent event) {
         if (event.client() == this.getClient() && event.data() != null) {
@@ -900,6 +1009,11 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         }
     }
 
+    /**
+     * 执行on终端Open处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onTerminalOpen(ShellH2TerminalOpenEvent event) {
         if (event.client() == this.getClient()) {
@@ -907,6 +1021,13 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         }
     }
 
+    /**
+     * 获取记录Tab
+     *
+     * @param schema 参数
+     * @param tableName 表名称
+     * @return 获取到的记录Tab
+     */
     private ShellDBRecordTab getRecordTab(String schema, String tableName) {
         for (Tab tab : this.getTabs()) {
             if (tab instanceof ShellDBRecordTab recordTab
@@ -919,6 +1040,13 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         return null;
     }
 
+    /**
+     * 获取表DesignTab
+     *
+     * @param schema 参数
+     * @param tableName 表名称
+     * @return 获取到的表DesignTab
+     */
     private ShellH2TableDesignTab getTableDesignTab(String schema, String tableName) {
         for (Tab tab : this.getTabs()) {
             if (tab instanceof ShellH2TableDesignTab designTab
@@ -930,6 +1058,13 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         return null;
     }
 
+    /**
+     * 关闭表记录Tabs
+     *
+     * @param schema 参数
+     * @param tableNames 表Names
+     * @return 是否满足条件
+     */
     private boolean closeTableRecordTabs(String schema, String... tableNames) {
         boolean closed = false;
         for (String tableName : tableNames) {
@@ -942,6 +1077,12 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         return closed;
     }
 
+    /**
+     * 关闭表DesignTabs
+     *
+     * @param schema 参数
+     * @param tableNames 表Names
+     */
     private void closeTableDesignTabs(String schema, String... tableNames) {
         for (String tableName : tableNames) {
             ShellH2TableDesignTab tab = this.getTableDesignTab(schema, tableName);
@@ -951,6 +1092,13 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         }
     }
 
+    /**
+     * 获取视图DesignTab
+     *
+     * @param schema 参数
+     * @param viewName 视图名称
+     * @return 获取到的视图DesignTab
+     */
     private ShellH2ViewDesignTab getViewDesignTab(String schema, String viewName) {
         for (Tab tab : this.getTabs()) {
             if (tab instanceof ShellH2ViewDesignTab designTab
@@ -962,6 +1110,14 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         return null;
     }
 
+    /**
+     * 获取RoutineDesignTab
+     *
+     * @param schema 参数
+     * @param kind 参数
+     * @param functionName function名称
+     * @return 获取到的RoutineDesignTab
+     */
     private ShellH2FunctionDesignTab getRoutineDesignTab(String schema, H2RoutineKind kind,
                                                          String functionName) {
         for (Tab tab : this.getTabs()) {
@@ -994,6 +1150,13 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         }
     }
 
+    /**
+     * 获取SequenceDesignTab
+     *
+     * @param schema 参数
+     * @param sequenceName sequence名称
+     * @return 获取到的SequenceDesignTab
+     */
     private ShellH2SequenceDesignTab getSequenceDesignTab(String schema, String sequenceName) {
         for (Tab tab : this.getTabs()) {
             if (tab instanceof ShellH2SequenceDesignTab designTab
@@ -1007,6 +1170,12 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         return null;
     }
 
+    /**
+     * 关闭SequenceDesignTabs
+     *
+     * @param schema 参数
+     * @param sequenceNames sequenceNames
+     */
     public void closeSequenceDesignTabs(String schema, String... sequenceNames) {
         for (String sequenceName : sequenceNames) {
             ShellH2SequenceDesignTab tab = this.getSequenceDesignTab(schema, sequenceName);
@@ -1016,6 +1185,13 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         }
     }
 
+    /**
+     * 关闭视图记录Tabs
+     *
+     * @param schema 参数
+     * @param viewNames 视图Names
+     * @return 是否满足条件
+     */
     private boolean closeViewRecordTabs(String schema, String... viewNames) {
         boolean closed = false;
         for (String viewName : viewNames) {
@@ -1028,6 +1204,12 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         return closed;
     }
 
+    /**
+     * 关闭视图DesignTabs
+     *
+     * @param schema 参数
+     * @param viewNames 视图Names
+     */
     private void closeViewDesignTabs(String schema, String... viewNames) {
         for (String viewName : viewNames) {
             ShellH2ViewDesignTab tab = this.getViewDesignTab(schema, viewName);
@@ -1037,11 +1219,23 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         }
     }
 
+    /**
+     * 关闭视图Tabs
+     *
+     * @param schema 参数
+     * @param viewName 视图名称
+     */
     private void closeViewTabs(String schema, String viewName) {
         this.closeViewRecordTabs(schema, viewName);
         this.closeViewDesignTabs(schema, viewName);
     }
 
+    /**
+     * 获取查询Tab
+     *
+     * @param queryId 查询标识
+     * @return 获取到的查询Tab
+     */
     private ShellDBQueryMainTab getQueryTab(String queryId) {
         for (Tab tab : this.getTabs()) {
             if (tab instanceof ShellDBQueryMainTab queryTab

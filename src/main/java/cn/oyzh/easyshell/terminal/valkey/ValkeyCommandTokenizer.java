@@ -11,6 +11,9 @@ import java.util.List;
  */
 public final class ValkeyCommandTokenizer {
 
+    /**
+     * 构造ValkeyCommandTokenizer实例
+     */
     private ValkeyCommandTokenizer() {
     }
 

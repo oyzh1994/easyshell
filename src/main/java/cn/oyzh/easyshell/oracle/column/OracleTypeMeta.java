@@ -8,10 +8,20 @@ import java.util.List;
 public record OracleTypeMeta(String owner, String name, String typeCode,
                              List<Attribute> attributes, OracleTypeMeta element) {
 
+    /**
+     * 判断是否为对象
+     *
+     * @return 是否满足条件
+     */
     public boolean isObject() {
         return "OBJECT".equalsIgnoreCase(typeCode);
     }
 
+    /**
+     * 判断是否为Collection
+     *
+     * @return 是否满足条件
+     */
     public boolean isCollection() {
         return "COLLECTION".equalsIgnoreCase(typeCode);
     }

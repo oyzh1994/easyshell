@@ -11,6 +11,9 @@ import java.util.List;
  */
 public final class ZKCommandTokenizer {
 
+    /**
+     * 构造ZKCommandTokenizer实例
+     */
     private ZKCommandTokenizer() {
     }
 

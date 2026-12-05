@@ -19,6 +19,11 @@ import java.nio.file.Path;
  * @since 2025-02-14
  */
 public class ShellStoreUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellStoreUtil() {
+    }
 
     /**
      * 执行初始化

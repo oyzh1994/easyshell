@@ -18,6 +18,9 @@ import cn.oyzh.fx.db.object.DBObject;
  */
 public class Db2Index extends DBObject implements DBIndex, ObjectCopier<Db2Index>, ObjectComparator<Db2Index> {
 
+    /**
+     * 构造Db2Index实例
+     */
     public Db2Index() {
     }
 
@@ -41,11 +44,6 @@ public class Db2Index extends DBObject implements DBIndex, ObjectCopier<Db2Index
         }
     }
 
-    /**
-     * 是否无效
-     *
-     * @return 结果
-     */
     @Override
     public boolean isInvalid() {
         return StringUtil.isBlank(this.getName()) || CollectionUtil.isEmpty(this.getColumns());
@@ -56,12 +54,6 @@ public class Db2Index extends DBObject implements DBIndex, ObjectCopier<Db2Index
         this.copyIndex(index);
     }
 
-    /**
-     * 比较是否为同一个索引
-     *
-     * @param index 索引
-     * @return 结果
-     */
     @Override
     public boolean compare(Db2Index index) {
         return index != null && StringUtil.equalsIgnoreCase(this.getName(), index.getName());

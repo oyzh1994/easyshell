@@ -27,6 +27,11 @@ import java.util.TimeZone;
  * @since 2025-11-06
  */
 public class ShellMysqlHelper {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellMysqlHelper() {
+    }
 
     //public static String getFunctionDefinition(Connection connection, String functionName) throws Exception {
     //    String sql = "SHOW CREATE FUNCTION " + DBUtil.wrap(functionName, DBDialect.MYSQL);

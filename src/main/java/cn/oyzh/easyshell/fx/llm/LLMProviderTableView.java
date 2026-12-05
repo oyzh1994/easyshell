@@ -15,7 +15,7 @@ import java.util.List;
  * LLM provider table.
  *
  * @author oyzh
- * @since 2026-10-30
+ * @since 2026-10-31
  */
 public class LLMProviderTableView extends FXTableView<LLMProvider> {
 
@@ -29,26 +29,56 @@ public class LLMProviderTableView extends FXTableView<LLMProvider> {
 
     private Runnable deleteAction;
 
+    /**
+     * 获取添加Action
+     *
+     * @return 获取到的添加Action
+     */
     public Runnable getAddAction() {
         return addAction;
     }
 
+    /**
+     * 设置添加Action
+     *
+     * @param addAction 添加Action
+     */
     public void setAddAction(Runnable addAction) {
         this.addAction = addAction;
     }
 
+    /**
+     * 获取编辑Action
+     *
+     * @return 获取到的编辑Action
+     */
     public Runnable getEditAction() {
         return editAction;
     }
 
+    /**
+     * 设置编辑Action
+     *
+     * @param editAction 编辑Action
+     */
     public void setEditAction(Runnable editAction) {
         this.editAction = editAction;
     }
 
+    /**
+     * 获取删除Action
+     *
+     * @return 获取到的删除Action
+     */
     public Runnable getDeleteAction() {
         return deleteAction;
     }
 
+    /**
+     * 设置删除Action
+     *
+     * @param deleteAction 删除Action
+     */
     public void setDeleteAction(Runnable deleteAction) {
         this.deleteAction = deleteAction;
     }

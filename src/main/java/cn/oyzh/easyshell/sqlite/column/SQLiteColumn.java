@@ -11,7 +11,7 @@ import cn.oyzh.fx.db.object.DBObject;
  * SQLite 字段。
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class SQLiteColumn extends DBObject implements DBColumn, ObjectCopier<SQLiteColumn> {
 
@@ -60,13 +60,6 @@ public class SQLiteColumn extends DBObject implements DBColumn, ObjectCopier<SQL
         this.setName(name);
     }
 
-    /**
-     * 判断当前字段是否支持文本。
-     *
-     * <p>SQLite 主键仅对文本亲和类型开放文本编辑，其他字段按非二进制类型处理。</p>
-     *
-     * @return 支持文本返回 {@code true}
-     */
     @Override
     public boolean supportText() {
         if (this.isPrimaryKey()) {
@@ -75,13 +68,6 @@ public class SQLiteColumn extends DBObject implements DBColumn, ObjectCopier<SQL
         return !DBColumn.super.supportBinary();
     }
 
-    /**
-     * 判断当前字段是否支持字符串。
-     *
-     * <p>SQLite 主键仅对文本亲和类型开放字符串编辑，其他字段按非二进制类型处理。</p>
-     *
-     * @return 支持字符串返回 {@code true}
-     */
     @Override
     public boolean supportString() {
         if (this.isPrimaryKey()) {
@@ -166,16 +152,6 @@ public class SQLiteColumn extends DBObject implements DBColumn, ObjectCopier<SQL
         super.putOriginalData("check", check);
     }
 
-    /**
-     * 设置生成列表达式。
-     * <p>
-     * SQLite 的字段是否生成列由表达式决定：只要表达式非空，该字段就是生成列。
-     * 这里让标志位与表达式保持一致，避免调用方只设置表达式而漏设 {@code generated}，
-     * 导致生成列退化为普通列（建表/改表时丢失 {@code GENERATED ALWAYS AS ...}，
-     * 导出/复制数据时还会把生成列写进 INSERT 列表）。
-     *
-     * @param generatedExpression 生成列表达式
-     */
     @Override
     public void setGeneratedExpression(String generatedExpression) {
         DBColumn.super.setGeneratedExpression(generatedExpression);
@@ -197,11 +173,6 @@ public class SQLiteColumn extends DBObject implements DBColumn, ObjectCopier<SQL
         }
     }
 
-    /**
-     * 复制 SQLite 字段。
-     *
-     * @param column 源字段
-     */
     @Override
     public void copy(SQLiteColumn column) {
         if (column != null) {
@@ -215,11 +186,6 @@ public class SQLiteColumn extends DBObject implements DBColumn, ObjectCopier<SQL
         }
     }
 
-    /**
-     * 获取数据库方言。
-     *
-     * @return SQLite 方言
-     */
     @Override
     public DBDialect getDialect() {
         return DBDialect.SQLITE;

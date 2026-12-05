@@ -26,7 +26,7 @@ import javafx.scene.control.MenuItem;
  * SQLite 不支持持久化函数，节点只提供设计与信息查看，不提供重命名、删除、克隆。
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellSqliteFunctionTreeItem extends ShellDBFunctionTreeItem<ShellDBObjectTreeItemValue, SQLiteFunction, ShellSqliteClient, ShellSqliteFunctionsTreeItem> {
 
@@ -87,9 +87,6 @@ public class ShellSqliteFunctionTreeItem extends ShellDBFunctionTreeItem<ShellDB
         ShellSqliteEventUtil.designFunction(this.client(), this.value());
     }
 
-    /**
-     * 查看函数信息
-     */
     @Override
     public void showInfo() {
         ShellInfoViewFactory.functionInfo(this::loadFunctionInfo);

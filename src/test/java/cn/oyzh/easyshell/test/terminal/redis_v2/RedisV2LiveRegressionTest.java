@@ -21,6 +21,11 @@ import static org.junit.Assert.assertTrue;
  */
 public class RedisV2LiveRegressionTest {
 
+    /**
+     * 执行executesDynamicRedisCommands处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void executesDynamicRedisCommands() throws Exception {
         Assume.assumeTrue("Enable with -Dredis.v2.live=true",
@@ -81,6 +86,16 @@ public class RedisV2LiveRegressionTest {
         }
     }
 
+    /**
+     * 获取响应
+     *
+     * @param executor 执行器
+     * @param command 命令
+     * @param registry 参数
+     * @param session 会话
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private String response(RedisCommandExecutor executor, List<String> command,
                             RedisCommandRegistry registry, ShellRedisCommandSession session) throws Exception {
         return RedisResponseFormatter.format(

@@ -13,6 +13,9 @@ import java.sql.SQLException;
  */
 public final class ShellSequenceUtil {
 
+    /**
+     * 构造ShellSequenceUtil实例
+     */
     private ShellSequenceUtil() {
     }
 

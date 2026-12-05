@@ -152,10 +152,21 @@ public abstract class ShellBaseSSHClient implements ShellBaseClient {
      */
     private volatile boolean legacyAlgorithmFallback;
 
+    /**
+     * 构造ShellBaseSSHClient实例
+     *
+     * @param connect 参数
+     */
     public ShellBaseSSHClient(ShellConnect connect) {
         this(connect, new Semaphore(MAX_DYNAMIC_CHANNELS, true));
     }
 
+    /**
+     * 构造ShellBaseSSHClient实例
+     *
+     * @param connect 参数
+     * @param dynamicChannelPermits dynamic通道Permits
+     */
     protected ShellBaseSSHClient(ShellConnect connect, Semaphore dynamicChannelPermits) {
         this.shellConnect = connect;
         this.dynamicChannelPermits = dynamicChannelPermits;
@@ -166,6 +177,11 @@ public abstract class ShellBaseSSHClient implements ShellBaseClient {
         return shellConnect;
     }
 
+    /**
+     * 获取会话
+     *
+     * @return 获取到的会话
+     */
     public Session getSession() {
         return session;
     }
@@ -180,26 +196,56 @@ public abstract class ShellBaseSSHClient implements ShellBaseClient {
         return this.acquireDynamicChannel(this.connectTimeout());
     }
 
+    /**
+     * 判断是否acquireDynamic通道
+     *
+     * @param timeout 超时时间
+     * @return 是否满足条件
+     * @throws InterruptedException 异常
+     */
     protected boolean acquireDynamicChannel(long timeout) throws InterruptedException {
         return this.dynamicChannelPermits.tryAcquire(timeout, TimeUnit.MILLISECONDS);
     }
 
+    /**
+     * 释放Dynamic通道
+     */
     protected void releaseDynamicChannel() {
         this.dynamicChannelPermits.release();
     }
 
+    /**
+     * 设置VerifyFailure回调
+     *
+     * @param verifyFailureCallback verifyFailure回调
+     */
     public void setVerifyFailureCallback(Function<ShellConnect, ShellConnect> verifyFailureCallback) {
         this.verifyFailureCallback = verifyFailureCallback;
     }
 
+    /**
+     * 获取VerifyFailure回调
+     *
+     * @return 获取到的VerifyFailure回调
+     */
     public Function<ShellConnect, ShellConnect> getVerifyFailureCallback() {
         return this.verifyFailureCallback;
     }
 
+    /**
+     * 设置Verification代码Supplier
+     *
+     * @param verificationCodeSupplier verification代码Supplier
+     */
     public void setVerificationCodeSupplier(Supplier<String> verificationCodeSupplier) {
         this.verificationCodeSupplier = verificationCodeSupplier;
     }
 
+    /**
+     * 获取Verification代码Supplier
+     *
+     * @return 获取到的Verification代码Supplier
+     */
     public Supplier<String> getVerificationCodeSupplier() {
         return this.verificationCodeSupplier;
     }
@@ -339,10 +385,20 @@ public abstract class ShellBaseSSHClient implements ShellBaseClient {
         return this.twoFactorAuthenticationUsed;
     }
 
+    /**
+     * 设置主机键Confirm回调
+     *
+     * @param hostKeyConfirmCallback 主机键Confirm回调
+     */
     public void setHostKeyConfirmCallback(Function<String, Boolean> hostKeyConfirmCallback) {
         this.hostKeyConfirmCallback = hostKeyConfirmCallback;
     }
 
+    /**
+     * 获取主机键Confirm回调
+     *
+     * @return 获取到的主机键Confirm回调
+     */
     public Function<String, Boolean> getHostKeyConfirmCallback() {
         return this.hostKeyConfirmCallback;
     }
@@ -405,6 +461,13 @@ public abstract class ShellBaseSSHClient implements ShellBaseClient {
         return this.exec(command, this.connectTimeout());
     }
 
+    /**
+     * 执行
+     *
+     * @param command 命令
+     * @param timeout 超时时间
+     * @return 结果字符串
+     */
     public String exec(String command, int timeout) {
         return this.execInternal(command, timeout, false, true);
     }
@@ -420,6 +483,13 @@ public abstract class ShellBaseSSHClient implements ShellBaseClient {
         return this.execUtf8(command, this.connectTimeout());
     }
 
+    /**
+     * 执行Utf8
+     *
+     * @param command 命令
+     * @param timeout 超时时间
+     * @return 结果字符串
+     */
     public String execUtf8(String command, int timeout) {
         return this.execInternal(command, timeout, true, true);
     }
@@ -435,6 +505,13 @@ public abstract class ShellBaseSSHClient implements ShellBaseClient {
         return this.execWindows(command, this.connectTimeout());
     }
 
+    /**
+     * 执行Windows
+     *
+     * @param command 命令
+     * @param timeout 超时时间
+     * @return 结果字符串
+     */
     public String execWindows(String command, int timeout) {
         String charset = this.getWindowsNativeCharset();
         if (StringUtil.isBlank(charset)) {
@@ -449,6 +526,11 @@ public abstract class ShellBaseSSHClient implements ShellBaseClient {
      */
     protected volatile String windowsNativeCharset;
 
+    /**
+     * 获取WindowsNative字符集
+     *
+     * @return 获取到的WindowsNative字符集
+     */
     protected synchronized String getWindowsNativeCharset() {
         if (!this.isWindows()) {
             return null;
@@ -464,6 +546,8 @@ public abstract class ShellBaseSSHClient implements ShellBaseClient {
 
     /**
      * 执行元数据探测命令。探测命令不注入 PATH，也不触发元数据初始化，避免递归占用通道。
+     *
+     * @param command 命令
      */
     public String execMetadata(String command) {
         return this.execInternal(command, this.connectTimeout(), false, false);
@@ -471,15 +555,36 @@ public abstract class ShellBaseSSHClient implements ShellBaseClient {
 
     /**
      * 执行元数据探测命令。探测命令不注入 PATH，也不触发元数据初始化，避免递归占用通道。
+     *
+     * @param command 命令
      */
     public String execMetadataUtf8(String command) {
         return this.execInternal(command, this.connectTimeout(), true, false);
     }
 
+    /**
+     * 执行Internal
+     *
+     * @param command 命令
+     * @param timeout 超时时间
+     * @param preferUtf8 preferUtf8
+     * @param configureEnvironment configureEnvironment
+     * @return 结果字符串
+     */
     public String execInternal(String command, int timeout, boolean preferUtf8, boolean configureEnvironment) {
         return this.execInternal(command, timeout, preferUtf8, configureEnvironment, null);
     }
 
+    /**
+     * 执行Internal
+     *
+     * @param command 命令
+     * @param timeout 超时时间
+     * @param preferUtf8 preferUtf8
+     * @param configureEnvironment configureEnvironment
+     * @param outputCharset 输出字符集
+     * @return 结果字符串
+     */
     public String execInternal(String command, int timeout, boolean preferUtf8, boolean configureEnvironment, String outputCharset) {
         // 获取通道
         ChannelExec channel = null;
@@ -551,6 +656,14 @@ public abstract class ShellBaseSSHClient implements ShellBaseClient {
         }
     }
 
+    /**
+     * 解码Exec输出
+     *
+     * @param stream 流
+     * @param preferUtf8 preferUtf8
+     * @param outputCharset 输出字符集
+     * @return 结果字符串
+     */
     private String decodeExecOutput(ByteArrayOutputStream stream, boolean preferUtf8, String outputCharset) {
         byte[] bytes = stream.toByteArray();
         String bomDecoded = this.decodeBomOutput(bytes);
@@ -583,6 +696,8 @@ public abstract class ShellBaseSSHClient implements ShellBaseClient {
      * 按输出 BOM 解码。Windows 下部分 UTF-8 文件会被 type 原样输出 BOM，而控制台代码页仍为
      * GBK；若按控制台字符集解码，BOM 会显示为乱码。只对带 BOM 的输出切换编码，普通
      * Windows 本地化错误信息继续使用控制台字符集。
+     *
+     * @param bytes 字节数组
      */
     private String decodeBomOutput(byte[] bytes) {
         if (startsWith(bytes, 0xEF, 0xBB, 0xBF)) {
@@ -597,6 +712,13 @@ public abstract class ShellBaseSSHClient implements ShellBaseClient {
         return null;
     }
 
+    /**
+     * 判断是否starts
+     *
+     * @param bytes 字节数组
+     * @param prefix 前缀
+     * @return 是否满足条件
+     */
     private static boolean startsWith(byte[] bytes, int... prefix) {
         if (bytes.length < prefix.length) {
             return false;
@@ -609,6 +731,12 @@ public abstract class ShellBaseSSHClient implements ShellBaseClient {
         return true;
     }
 
+    /**
+     * 获取stripBom
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String stripBom(String value) {
         if (!value.isEmpty() && value.charAt(0) == '\uFEFF') {
             return value.substring(1);
@@ -762,18 +890,42 @@ public abstract class ShellBaseSSHClient implements ShellBaseClient {
         return this.isWindows() && StringUtil.equalsAnyIgnoreCase(this.getRemoteCharset(), "gbk", "gb18030");
     }
 
+    /**
+     * 判断是否为Macos类型
+     *
+     * @param value 值
+     * @return 是否满足条件
+     */
     private static boolean isMacosType(String value) {
         return StringUtil.containsAnyIgnoreCase(value, "Darwin", "Macos", "OS X");
     }
 
+    /**
+     * 判断是否为Linux类型
+     *
+     * @param value 值
+     * @return 是否满足条件
+     */
     private static boolean isLinuxType(String value) {
         return StringUtil.containsIgnoreCase(value, "Linux");
     }
 
+    /**
+     * 判断是否为Unix类型
+     *
+     * @param value 值
+     * @return 是否满足条件
+     */
     private static boolean isUnixType(String value) {
         return StringUtil.containsAnyIgnoreCase(value, "FreeBSD", "OpenBSD", "Aix", "HP-UX", "SunOS");
     }
 
+    /**
+     * 判断是否为Windows类型
+     *
+     * @param value 值
+     * @return 是否满足条件
+     */
     private static boolean isWindowsType(String value) {
         return StringUtil.containsAnyIgnoreCase(value, "Windows", "MINGW64_NT", "MSYS_NT", "CYGWIN_NT");
     }
@@ -865,6 +1017,8 @@ public abstract class ShellBaseSSHClient implements ShellBaseClient {
      * 创建exec通道
      *
      * @param command 命令
+     * @param activeSession active会话
+     * @param configureEnvironment configureEnvironment
      * @return exec通道
      */
     protected ChannelExec newExecChannel(Session activeSession, String command, boolean configureEnvironment) {
@@ -959,6 +1113,12 @@ public abstract class ShellBaseSSHClient implements ShellBaseClient {
         return this.isWindows() && this.isPosixShellType();
     }
 
+    /**
+     * 确保会话Connected
+     *
+     * @param timeout 超时时间
+     * @throws Exception 异常
+     */
     protected synchronized void ensureSessionConnected(int timeout) throws Exception {
         if (this.session != null && this.session.isConnected()) {
             if (this.getState() != ShellConnState.CONNECTED) {
@@ -1079,6 +1239,13 @@ public abstract class ShellBaseSSHClient implements ShellBaseClient {
         this.initCompression();
     }
 
+    /**
+     * 创建AuthInteractive
+     *
+     * @param password 密码
+     * @param passphrase 参数
+     * @return 处理结果
+     */
     private ShellSSHAuthInteractive newAuthInteractive(String password, String passphrase) {
         ShellSSHAuthInteractive interactive = new ShellSSHAuthInteractive(password, passphrase);
         interactive.setVerificationCodeSupplier(this.verificationCodeSupplier);
@@ -1087,6 +1254,13 @@ public abstract class ShellBaseSSHClient implements ShellBaseClient {
         return interactive;
     }
 
+    /**
+     * 连接会话
+     *
+     * @param timeout 超时时间
+     * @throws JSchException 异常
+     * @throws AgentProxyException 异常
+     */
     protected synchronized void connectSession(int timeout) throws JSchException, AgentProxyException {
         int retryCount = 0;
         while (true) {
@@ -1155,6 +1329,12 @@ public abstract class ShellBaseSSHClient implements ShellBaseClient {
         return this.agentIdentityRepository;
     }
 
+    /**
+     * 判断是否为AuthenticationFailure
+     *
+     * @param ex 异常
+     * @return 是否满足条件
+     */
     private boolean isAuthenticationFailure(JSchException ex) {
         // 代理 407/认证握手失败的消息也可能包含 authentication failed，但这不是 SSH
         // 账户认证失败，不能触发桌面认证页或重复提交 SSH 凭证。
@@ -1168,6 +1348,12 @@ public abstract class ShellBaseSSHClient implements ShellBaseClient {
         return this.isAuthenticationFailureMessage(ex.getMessage());
     }
 
+    /**
+     * 判断是否为AlgorithmNegotiationFailure
+     *
+     * @param throwable 异常
+     * @return 是否满足条件
+     */
     private boolean isAlgorithmNegotiationFailure(Throwable throwable) {
         Throwable current = throwable;
         while (current != null) {
@@ -1183,6 +1369,12 @@ public abstract class ShellBaseSSHClient implements ShellBaseClient {
         return false;
     }
 
+    /**
+     * 判断是否为ProxyFailure
+     *
+     * @param throwable 异常
+     * @return 是否满足条件
+     */
     private boolean isProxyFailure(Throwable throwable) {
         Throwable current = throwable;
         while (current != null) {
@@ -1194,6 +1386,12 @@ public abstract class ShellBaseSSHClient implements ShellBaseClient {
         return false;
     }
 
+    /**
+     * 判断是否为AuthenticationFailure消息
+     *
+     * @param message 消息
+     * @return 是否满足条件
+     */
     private boolean isAuthenticationFailureMessage(String message) {
         if (message == null) {
             return false;
@@ -1265,6 +1463,11 @@ public abstract class ShellBaseSSHClient implements ShellBaseClient {
 
     protected volatile ShellServerExec serverExec;
 
+    /**
+     * 获取服务端Exec
+     *
+     * @return 处理结果
+     */
     public synchronized ShellServerExec serverExec() {
         if (this.serverExec == null) {
             this.serverExec = new ShellServerExec(this);

@@ -11,6 +11,9 @@ import cn.oyzh.fx.plus.controls.combo.FXComboBox;
  */
 public class ShellDriverTypeComboBox extends FXComboBox<String> {
 
+    /**
+     * 构造ShellDriverTypeComboBox实例
+     */
     public ShellDriverTypeComboBox() {
         this.addItems(ShellJdbcDriverContext.SUPPORTED_TYPES.toArray(String[]::new));
         this.value(ShellJdbcDriverContext.SUPPORTED_TYPES.get(0));

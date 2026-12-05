@@ -30,7 +30,7 @@ import java.util.List;
  * H2 SQL 终端。
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellH2TerminalPane extends DBTerminalPane {
 
@@ -88,6 +88,11 @@ public class ShellH2TerminalPane extends DBTerminalPane {
         });
     }
 
+    /**
+     * 获取客户端
+     *
+     * @return 获取到的客户端
+     */
     public ShellH2Client getClient() {
         return this.client;
     }
@@ -101,6 +106,11 @@ public class ShellH2TerminalPane extends DBTerminalPane {
         return this.client == null || this.client.iid() == null;
     }
 
+    /**
+     * 获取ShellConnect
+     *
+     * @return 处理结果
+     */
     public ShellConnect shellConnect() {
         return this.client.getShellConnect();
     }
@@ -126,6 +136,11 @@ public class ShellH2TerminalPane extends DBTerminalPane {
         }
     }
 
+    /**
+     * 判断是否为Connected
+     *
+     * @return 是否满足条件
+     */
     public boolean isConnected() {
         return this.client != null && this.client.isConnected();
     }

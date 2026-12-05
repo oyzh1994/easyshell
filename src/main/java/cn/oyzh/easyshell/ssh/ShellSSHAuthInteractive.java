@@ -45,26 +45,55 @@ public class ShellSSHAuthInteractive implements UIKeyboardInteractive, UserInfo 
      */
     private volatile boolean verificationCodeRequested;
 
+    /**
+     * 构造ShellSSHAuthInteractive实例
+     */
     public ShellSSHAuthInteractive() {
     }
 
+    /**
+     * 构造ShellSSHAuthInteractive实例
+     *
+     * @param password 密码
+     */
     public ShellSSHAuthInteractive(String password) {
         this(password, null);
     }
 
+    /**
+     * 构造ShellSSHAuthInteractive实例
+     *
+     * @param password 密码
+     * @param passphrase 参数
+     */
     public ShellSSHAuthInteractive(String password, String passphrase) {
         this.password = password;
         this.passphrase = passphrase;
     }
 
+    /**
+     * 设置Verification代码Supplier
+     *
+     * @param verificationCodeSupplier verification代码Supplier
+     */
     public void setVerificationCodeSupplier(Supplier<String> verificationCodeSupplier) {
         this.verificationCodeSupplier = verificationCodeSupplier;
     }
 
+    /**
+     * 设置主机键Confirm回调
+     *
+     * @param hostKeyConfirmCallback 主机键Confirm回调
+     */
     public void setHostKeyConfirmCallback(Function<String, Boolean> hostKeyConfirmCallback) {
         this.hostKeyConfirmCallback = hostKeyConfirmCallback;
     }
 
+    /**
+     * 设置Verification代码Requested回调
+     *
+     * @param verificationCodeRequestedCallback verification代码Requested回调
+     */
     public void setVerificationCodeRequestedCallback(Runnable verificationCodeRequestedCallback) {
         this.verificationCodeRequestedCallback = verificationCodeRequestedCallback;
     }
@@ -98,6 +127,12 @@ public class ShellSSHAuthInteractive implements UIKeyboardInteractive, UserInfo 
         return responses;
     }
 
+    /**
+     * 判断是否为VerificationPrompt
+     *
+     * @param prompt 参数
+     * @return 是否满足条件
+     */
     private boolean isVerificationPrompt(String prompt) {
         return StringUtil.containsAnyIgnoreCase(prompt,
                 "verification", "one-time", "one time", "otp", "authenticator", "passcode", "pass code",
@@ -105,6 +140,11 @@ public class ShellSSHAuthInteractive implements UIKeyboardInteractive, UserInfo 
                 "验证码", "动态码", "动态口令", "一次性密码", "安全码", "令牌");
     }
 
+    /**
+     * 获取请求Verification代码
+     *
+     * @return 结果字符串
+     */
     private String requestVerificationCode() {
         String value;
         if (this.verificationCodeSupplier == null) {
@@ -128,6 +168,12 @@ public class ShellSSHAuthInteractive implements UIKeyboardInteractive, UserInfo 
         return value;
     }
 
+    /**
+     * 获取请求密码
+     *
+     * @param message 消息
+     * @return 结果字符串
+     */
     private String requestPassword(String message) {
         String value = MessageBox.prompt(message, StageManager.getFrontWindow());
         if (StringUtil.isEmpty(value)) {

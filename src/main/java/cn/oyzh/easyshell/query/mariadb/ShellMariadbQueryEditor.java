@@ -26,7 +26,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * db查询文本域
  *
  * @author oyzh
- * @since 2026-10-09
+ * @since 2025-11-06
  */
 public class ShellMariadbQueryEditor extends ShellQueryEditor {
 

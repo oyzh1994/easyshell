@@ -13,7 +13,7 @@ import java.util.List;
  * 一个 HTTP 连接下的全部集合、环境和设置，运行期聚合对象。
  *
  * @author oyzh
- * @since 2026-11-07
+ * @since 2026-11-08
  */
 public class ShellHttpWorkspace {
 
@@ -42,14 +42,29 @@ public class ShellHttpWorkspace {
      */
     private String activeEnvironmentId;
 
+    /**
+     * 获取Iid
+     *
+     * @return 获取到的Iid
+     */
     public String getIid() {
         return iid;
     }
 
+    /**
+     * 设置Iid
+     *
+     * @param iid 参数
+     */
     public void setIid(String iid) {
         this.iid = iid;
     }
 
+    /**
+     * 获取Collections
+     *
+     * @return 获取到的Collections
+     */
     public List<ShellHttpCollection> getCollections() {
         if (collections == null) {
             collections = new ArrayList<>();
@@ -57,10 +72,20 @@ public class ShellHttpWorkspace {
         return collections;
     }
 
+    /**
+     * 设置Collections
+     *
+     * @param collections 参数
+     */
     public void setCollections(List<ShellHttpCollection> collections) {
         this.collections = collections;
     }
 
+    /**
+     * 获取Environments
+     *
+     * @return 获取到的Environments
+     */
     public List<ShellHttpEnvironment> getEnvironments() {
         if (environments == null) {
             environments = new ArrayList<>();
@@ -68,10 +93,20 @@ public class ShellHttpWorkspace {
         return environments;
     }
 
+    /**
+     * 设置Environments
+     *
+     * @param environments 参数
+     */
     public void setEnvironments(List<ShellHttpEnvironment> environments) {
         this.environments = environments;
     }
 
+    /**
+     * 获取Settings
+     *
+     * @return 获取到的Settings
+     */
     public ShellHttpSetting getSettings() {
         if (settings == null) {
             settings = new ShellHttpSetting();
@@ -82,14 +117,29 @@ public class ShellHttpWorkspace {
         return settings;
     }
 
+    /**
+     * 设置Settings
+     *
+     * @param settings 参数
+     */
     public void setSettings(ShellHttpSetting settings) {
         this.settings = settings;
     }
 
+    /**
+     * 获取ActiveEnvironment标识
+     *
+     * @return 获取到的ActiveEnvironment标识
+     */
     public String getActiveEnvironmentId() {
         return activeEnvironmentId;
     }
 
+    /**
+     * 设置ActiveEnvironment标识
+     *
+     * @param activeEnvironmentId activeEnvironment标识
+     */
     public void setActiveEnvironmentId(String activeEnvironmentId) {
         this.activeEnvironmentId = activeEnvironmentId;
     }

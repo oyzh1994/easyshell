@@ -41,16 +41,27 @@ public class ShellLLMAddSkillController extends StageController {
 
     private final LLMSkillStore skillStore = LLMSkillStore.INSTANCE;
 
+    /**
+     * 执行choose文件处理
+     */
     @FXML
     private void chooseFile() {
         this.setSource(ShellLLMSkillUiUtil.chooseFile(this.getWindow()));
     }
 
+    /**
+     * 执行chooseFolder处理
+     */
     @FXML
     private void chooseFolder() {
         this.setSource(ShellLLMSkillUiUtil.chooseFolder(this.getWindow()));
     }
 
+    /**
+     * 设置来源
+     *
+     * @param source 来源
+     */
     private void setSource(File source) {
         this.source = source;
         ShellLLMSkillUiUtil.showSource(this.sourcePath, source, false);
@@ -59,6 +70,9 @@ public class ShellLLMAddSkillController extends StageController {
         }
     }
 
+    /**
+     * 添加
+     */
     @FXML
     private void add() {
         if (!this.name.validate()

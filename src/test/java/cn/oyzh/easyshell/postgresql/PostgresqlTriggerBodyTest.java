@@ -6,6 +6,9 @@ import static org.junit.Assert.assertEquals;
 
 public class PostgresqlTriggerBodyTest {
 
+    /**
+     * 将addsReturn路径转换为Inline内容
+     */
     @Test
     public void addsReturnPathToInlineBody() {
         String body = ShellPostgresqlHelper.normalizeTriggerBody(
@@ -16,6 +19,9 @@ public class PostgresqlTriggerBodyTest {
                 + " RETURN NEW; END;", body);
     }
 
+    /**
+     * 执行returns旧行For删除Trigger处理
+     */
     @Test
     public void returnsOldRowForDeleteTrigger() {
         String body = ShellPostgresqlHelper.normalizeTriggerBody(
@@ -28,6 +34,9 @@ public class PostgresqlTriggerBodyTest {
                 + "DELETE FROM demo.audit WHERE id = OLD.id; RETURN OLD; END;", body);
     }
 
+    /**
+     * 执行keepsExistingReturn路径处理
+     */
     @Test
     public void keepsExistingReturnPath() {
         String body = ShellPostgresqlHelper.normalizeTriggerBody(
@@ -42,6 +51,9 @@ public class PostgresqlTriggerBodyTest {
                 + "RETURN NEW; END;", body);
     }
 
+    /**
+     * 执行separatesKeywordFromCompact内容处理
+     */
     @Test
     public void separatesKeywordFromCompactBody() {
         String body = ShellPostgresqlHelper.normalizeTriggerBody(
@@ -51,6 +63,9 @@ public class PostgresqlTriggerBodyTest {
         assertEquals("BEGIN insert into demo.t2(name) values('a1');RETURN NEW; END;", body);
     }
 
+    /**
+     * 执行separatesKeywordAfterDeclareBlock处理
+     */
     @Test
     public void separatesKeywordAfterDeclareBlock() {
         String body = ShellPostgresqlHelper.normalizeTriggerBody(

@@ -159,21 +159,11 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         this.addStateListener(this.stateListener);
     }
 
-    /**
-     * 获取方言
-     *
-     * @return 方言
-     */
     @Override
     public DBDialect dialect() {
         return DBDialect.SQLSERVER;
     }
 
-    /**
-     * 获取连接管理器
-     *
-     * @return 连接管理器
-     */
     @Override
     public DBConnManager getConnManager() {
         if (this.connManager == null) {
@@ -187,11 +177,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      */
     private Map<String, Object> properties;
 
-    /**
-     * 获取属性列表
-     *
-     * @return 结果映射
-     */
     @Override
     public Map<String, Object> getProperties() {
         if (this.properties == null) {
@@ -210,21 +195,11 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      */
     private final ChangeListener<ShellConnState> stateListener = (state1, state2, state3) -> ShellBaseClient.super.onStateChanged(state3);
 
-    /**
-     * 判断是否只读
-     *
-     * @return 是否只读
-     */
     @Override
     public boolean isReadonly() {
         return this.shellConnect.isReadonly();
     }
 
-    /**
-     * 查询表空间列表
-     *
-     * @return 表空间列表
-     */
     @Override
     public List<String> tableSpaces() {
         try {
@@ -250,9 +225,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 关闭对象
-     */
     @Override
     public void close() {
         try {
@@ -268,11 +240,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 获取连接信息
-     *
-     * @return 连接信息
-     */
     @Override
     public ShellConnect getShellConnect() {
         return this.shellConnect;
@@ -348,11 +315,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         return host;
     }
 
-    /**
-     * 判断是否已连接
-     *
-     * @return 是否已连接
-     */
     @Override
     public boolean isConnected() {
         try {
@@ -370,11 +332,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         return false;
     }
 
-    /**
-     * 启动对象
-     *
-     * @param timeout 参数
-     */
     @Override
     public void start(int timeout) throws Throwable {
         if (this.isConnected() || this.isConnecting()) {
@@ -415,11 +372,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 状态属性
-     *
-     * @return 属性
-     */
     @Override
     public ObjectProperty<ShellConnState> stateProperty() {
         return this.state;
@@ -427,13 +379,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
 
     // ===== 库与模式 =====
 
-    /**
-     * 查询数据库列表
-     * <p>
-     * SQL Server 一个连接对应一个库，库清单从服务级的 sys.databases 读取。
-     *
-     * @return 数据库列表
-     */
     @Override
     public List<SqlServerDatabase> selectDatabases() {
         List<SqlServerDatabase> list = new ArrayList<>();
@@ -466,12 +411,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         return list;
     }
 
-    /**
-     * 查询指定库下的模式列表
-     *
-     * @param database 库名称，为空时使用当前连接的库
-     * @return 模式列表
-     */
     @Override
     public List<SqlServerSchema> selectSchemas(String database) {
         try {
@@ -568,12 +507,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询数据库
-     *
-     * @param name 名称
-     * @return 数据库，不存在时返回 {@code null}
-     */
     @Override
     public SqlServerDatabase database(String name) {
         SqlServerDatabase database = new SqlServerDatabase();
@@ -604,12 +537,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         return database;
     }
 
-    /**
-     * 查询模式信息
-     *
-     * @param schema 模式名称
-     * @return 模式对象
-     */
     @Override
     public SqlServerSchema schema(String dbName,String schema) {
         try {
@@ -623,12 +550,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 判断数据库是否存在
-     *
-     * @param name 数据库名称
-     * @return 是否存在
-     */
     @Override
     public boolean existDatabase(String name) {
         if (StringUtil.isBlank(name)) {
@@ -674,11 +595,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 创建模式
-     *
-     * @param schema 模式
-     */
     @Override
     public void createSchema(DBSchema schema) {
         this.createSchema(schema.getDbName(), schema);
@@ -740,12 +656,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 修改模式
-     *
-     * @param schema 模式
-     * @return 修改成功返回true，否则返回false
-     */
     @Override
     public boolean alterSchema(DBSchema schema) {
         return this.alterSchema(schema.getDbName(), schema);
@@ -768,12 +678,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         return false;
     }
 
-    /**
-     * 删除数据库
-     *
-     * @param name 数据库名称
-     * @return 是否成功
-     */
     @Override
     public boolean dropDatabase(String name) {
         Statement statement = null;
@@ -832,13 +736,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         return StringUtil.isBlank(database) ? "master" : database;
     }
 
-    /**
-     * 删除模式
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 删除成功返回true，否则返回false
-     */
     @Override
     public boolean dropSchema(String database, String schema) {
         try {
@@ -863,12 +760,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     //        return this.selectTable(param);
     //    }
 
-    /**
-     * 查询表信息
-     *
-     * @param param 查询参数
-     * @return 表对象
-     */
     @Override
     public SqlServerTable selectTable(DBTableSelectParam param) {
         try {
@@ -938,12 +829,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     //        return this.selectTables(param);
     //    }
 
-    /**
-     * 查询表列表
-     *
-     * @param param 查询参数
-     * @return 表列表
-     */
     @Override
     public List<SqlServerTable> selectTables(DBTableSelectParam param) {
         try {
@@ -1093,11 +978,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     //        }
     //    }
 
-    /**
-     * 创建表
-     *
-     * @param param 创建参数
-     */
     @Override
     public void createTable(DBTableCreateParam<?> p) {
         DBTableCreateParam<?> param = (DBTableCreateParam<?>) p;
@@ -1131,11 +1011,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 修改表
-     *
-     * @param param 修改参数
-     */
     @Override
     public void alertTable(DBTableAlertParam<?> param) {
         Connection connection = null;
@@ -1195,14 +1070,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     //        return result;
     //    }
 
-    /**
-     * 重命名表
-     *
-     * @param database 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @param oldTableName 原表名称
-     * @param newTableName 新表名称
-     */
     @Override
     public void renameTable(String database, String schema, String oldTableName, String newTableName) {
         try {
@@ -1213,16 +1080,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 克隆表
-     *
-     * @param database      库名称
-     * @param schema        模式名称
-     * @param tableName     表名称
-     * @param newTableName  新表名称
-     * @param includeRecord 是否包含数据
-     * @return 克隆表名称
-     */
     @Override
     public String cloneTable(String database, String schema, String tableName, String newTableName, boolean includeRecord) {
         Connection connection = null;
@@ -1313,13 +1170,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         return result;
     }
 
-    /**
-     * 清空表
-     *
-     * @param database 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @param tableName 表名称
-     */
     @Override
     public void clearTable(String database, String schema, String tableName) {
         try {
@@ -1334,13 +1184,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 截断表
-     *
-     * @param database 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @param tableName 表名称
-     */
     @Override
     public void truncateTable(String database, String schema, String tableName) {
         try {
@@ -1360,13 +1203,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 删除表
-     *
-     * @param database 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @param tableName 表名称
-     */
     @Override
     public void dropTable(String database, String schema, String tableName) {
         try {
@@ -1433,11 +1269,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         return result;
     }
 
-    /**
-     * 查询创建语句表
-     *
-     * @return 创建语句，不存在时返回 {@code null}
-     */
     @Override
     public String showCreateTable(DBTable table) {
         String database = table.getDbName();
@@ -1739,13 +1570,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     //        return this.getState() == ShellConnState.CONNECTING;
     //    }
 
-    /**
-     * 查询表数量
-     *
-     * @param database 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @return 数量
-     */
     @Override
     public int tableSize(String database, String schema) {
         int size = 0;
@@ -1784,12 +1608,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
 //        return this.selectView(param);
 //    }
 
-    /**
-     * 查询视图信息
-     *
-     * @param param 查询参数
-     * @return 视图对象
-     */
     @Override
     public SqlServerView selectView(DBViewSelectParam param) {
         try {
@@ -1863,12 +1681,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
 //        return this.selectViews(param);
 //    }
 
-    /**
-     * 查询视图列表
-     *
-     * @param param 查询参数
-     * @return 视图列表
-     */
     @Override
     public List<SqlServerView> selectViews(DBViewSelectParam param) {
         try {
@@ -1963,12 +1775,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     //        return this.viewColumns(null, schema, viewName);
     //    }
 
-    /**
-     * 查询视图字段列表
-     *
-     * @param param 参数
-     * @return 字段
-     */
     @Override
     public List<SqlServerColumn> viewColumns(DBColumnSelectParam param) {
         try {
@@ -2049,12 +1855,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询视图记录列表
-     *
-     * @param param 参数
-     * @return 记录
-     */
     @Override
     public List<SqlServerRecord> viewRecords(DBRecordSelectParam<?, ?> param) {
         try {
@@ -2107,14 +1907,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 判断是否存在视图
-     *
-     * @param database 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @param viewName 视图名称
-     * @return 是否存在
-     */
     @Override
     public boolean existView(String database, String schema, String viewName) {
         boolean result;
@@ -2138,11 +1930,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         return result;
     }
 
-    /**
-     * 创建视图
-     *
-     * @param param 参数
-     */
     @Override
     public void createView(DBViewCreateParam<?> param) {
         Connection connection = null;
@@ -2182,11 +1969,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 修改视图
-     *
-     * @param param 参数
-     */
     @Override
     public void alertView(DBViewAlertParam<?> param) {
         Connection connection = null;
@@ -2226,14 +2008,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 重命名视图
-     *
-     * @param database    库名称
-     * @param schema      模式名称
-     * @param oldViewName 原视图名称
-     * @param newViewName 新视图名称
-     */
     @Override
     public void renameView(String database, String schema, String oldViewName, String newViewName) {
         try {
@@ -2244,14 +2018,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 克隆视图
-     *
-     * @param database    库名称
-     * @param schema      模式名称
-     * @param viewName    视图名称
-     * @param newViewName 新视图名称
-     */
     @Override
     public void cloneView(String database, String schema, String viewName, String newViewName) {
         String sql = this.showCreateView(database, schema, viewName);
@@ -2268,11 +2034,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 删除视图
-     *
-     * @param view 视图
-     */
     @Override
     public void dropView(DBView p) {
         SqlServerView view = (SqlServerView) p;
@@ -2285,11 +2046,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         this.executeSqlSimple(view.getDbName(), view.getSchema(), sql);
     }
 
-    /**
-     * 查询创建语句视图
-     *
-     * @return 创建语句，不存在时返回 {@code null}
-     */
     @Override
     public String showCreateView(DBView view) {
         String database = view.getDbName();
@@ -2340,13 +2096,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询视图数量
-     *
-     * @param database 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @return 数量
-     */
     @Override
     public int viewSize(String database, String schema) {
         int size = 0;
@@ -2377,12 +2126,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
 
     // ===== 字段 =====
 
-    /**
-     * 查询字段列表
-     *
-     * @param param 查询参数
-     * @return 字段列表
-     */
     @Override
     public List<SqlServerColumn> selectColumns(DBColumnSelectParam param) {
         try {
@@ -2553,12 +2296,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     //        return this.selectChecks(null, schema, tableName);
     //    }
 
-    /**
-     * 查询检查约束
-     *
-     * @param param 参数
-     * @return 检查约束，不存在时返回 {@code null}
-     */
     @Override
     public List<SqlServerCheck> selectChecks(DBCheckSelectParam param) {
         String database = param.getDbName();
@@ -2633,13 +2370,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     //        return this.selectForeignKeyTables(null, schema);
     //    }
 
-    /**
-     * 查询表列表
-     *
-     * @param database 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @return 表，不存在时返回 {@code null}
-     */
     @Override
     public List<String> selectForeignKeyTables(String database, String schema) {
         try {
@@ -2669,12 +2399,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询外键
-     *
-     * @param param 参数
-     * @return 外键，不存在时返回 {@code null}
-     */
     @Override
     public List<SqlServerForeignKey> selectForeignKeys(DBForeignKeySelectParam param) {
         String database = param.getDbName();
@@ -2770,14 +2494,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         };
     }
 
-    /**
-     * 查询主键
-     *
-     * @param database 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @param tableName 表名称
-     * @return 主键，不存在时返回 {@code null}
-     */
     @Override
     public List<String> selectPrimaryKeys(String database, String schema, String tableName) {
         try {
@@ -2809,12 +2525,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
 
     // ===== 索引 =====
 
-    /**
-     * 查询索引列表（模式级别，包含所属表名称）
-     *
-     * @param param 查询参数，包含模式名称与索引名称
-     * @return 索引列表
-     */
     @Override
     public List<SqlServerIndex> selectIndexes(DBIndexSelectParam param) {
         String schema = param.getScope();
@@ -2890,14 +2600,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询索引
-     *
-     * @param database 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @param indexName 索引名称
-     * @return 结果
-     */
     @Override
     public String selectIndexDefinition(String database, String schema, String indexName) {
         try {
@@ -2986,13 +2688,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 执行索引
-     *
-     * @param database 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @param sqlList SQL 列表
-     */
     @Override
     public void executeIndexSql(String database, String schema, List<String> sqlList) {
         //        if (CollectionUtil.isEmpty(sqlList)) {
@@ -3111,12 +2806,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     //        }
     //    }
 
-    /**
-     * 查询触发器列表
-     *
-     * @param param 查询参数
-     * @return 触发器列表
-     */
     @Override
     public DBObjects<SqlServerTrigger> selectTriggers(DBTriggerSelectParam param) {
         try {
@@ -3295,11 +2984,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     //        this.executeIndexSql(database, schema, List.of(sql));
     //    }
 
-    /**
-     * 删除触发器
-     *
-     * @param trigger 触发器
-     */
     @Override
     public void dropTrigger(DBTrigger trigger) {
         String database = trigger.getDbName();
@@ -3310,11 +2994,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         this.executeTriggerSql(database, scope, List.of(sql));
     }
 
-    /**
-     * 查询创建语句触发器
-     *
-     * @return 创建语句，不存在时返回 {@code null}
-     */
     @Override
     public String showCreateTrigger(DBTrigger trigger) {
         String database = trigger.getDbName();
@@ -3371,12 +3050,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
 
     // ===== 类型 =====
 
-    /**
-     * 查询类型列表
-     *
-     * @param param 参数
-     * @return 类型，不存在时返回 {@code null}
-     */
     @Override
     public List<SqlServerTypeDefinition> selectTypes(DBTypeSelectParam param) {
         try {
@@ -3628,35 +3301,17 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         return definitions;
     }
 
-    /**
-     * 判断是否存在类型
-     *
-     * @param database 库名称，可为空
-     * @param scope 模式名称，可为空
-     * @param typeName 类型名称
-     * @return 是否存在
-     */
     @Override
     public boolean existType(String database, String scope, String typeName) {
         return !this.selectTypes(new DBTypeSelectParam(database, scope, typeName)).isEmpty();
     }
 
-    /**
-     * 删除类型
-     *
-     * @param definition 定义对象
-     */
     @Override
     public void dropType(DBTypeDefinition definition) {
         String sql = "DROP TYPE " + DBUtil.wrap(definition.getSchema(), definition.getName(), DBDialect.SQLSERVER);
         this.executeTypeSql(definition.getDbName(), definition.getSchema(), List.of(sql));
     }
 
-    /**
-     * 查询创建语句类型
-     *
-     * @return 创建语句，不存在时返回 {@code null}
-     */
     @Override
     public String showCreateType(String database, String scope, String typeName) {
         // 复用已有的完整类型查询，避免重复拼装DDL
@@ -3672,12 +3327,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
 
     // ===== 序列 =====
 
-    /**
-     * 查询序列
-     *
-     * @param param 参数
-     * @return 序列，不存在时返回 {@code null}
-     */
     @Override
     public SqlServerSequence selectSequence(DBSequenceSelectParam param) {
         try {
@@ -3739,12 +3388,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询序列列表
-     *
-     * @param param 查询参数
-     * @return 触发器列表
-     */
     @Override
     public DBObjects<SqlServerSequence> selectSequences(DBSequenceSelectParam param) {
         try {
@@ -3815,14 +3458,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 判断是否存在对象
-     *
-     * @param database 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @param tableName 表名称
-     * @return 是否存在
-     */
     @Override
     public boolean existAutoIncrement(String database, String schema, String tableName) {
         try {
@@ -3904,11 +3539,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     //        return this.dbaRole;
     //    }
 
-    /**
-     * 创建序列
-     *
-     * @param param 参数
-     */
     @Override
     public void createSequence(DBSequenceCreateParam<?> param) {
         try {
@@ -3923,11 +3553,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 修改序列
-     *
-     * @param param 参数
-     */
     @Override
     public void alertSequence(DBSequenceAlertParam<?> param) {
         Connection connection = null;
@@ -3962,14 +3587,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 重命名序列
-     *
-     * @param database 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @param oldSequenceName 原序列名称
-     * @param newSequenceName 新序列名称
-     */
     @Override
     public void renameSequence(String database, String schema, String oldSequenceName, String newSequenceName) {
         try {
@@ -3997,14 +3614,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
 //        return this.selectSequences(param);
 //    }
 
-    /**
-     * 克隆序列
-     *
-     * @param database 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @param sequenceName 序列名称
-     * @param newSequenceName 新序列名称
-     */
     @Override
     public void cloneSequence(String database, String schema, String sequenceName, String newSequenceName) {
         String sql = this.showCreateSequence(database, schema, sequenceName);
@@ -4022,11 +3631,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 删除序列
-     *
-     * @param sequence 序列
-     */
     @Override
     public void dropSequence(DBSequence sequence) throws SQLException {
         if (sequence == null || StringUtil.isBlank(sequence.getSchema()) || StringUtil.isBlank(sequence.getName())) {
@@ -4044,14 +3648,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 重置序列的下一个取值
-     *
-     * @param database     库名称，可为空
-     * @param schema       模式名称
-     * @param sequenceName 序列名称
-     * @param nextValue    下一个取值
-     */
     @Override
     public void restartSequence(String database, String schema, String sequenceName, BigInteger nextValue) {
         if (StringUtil.isBlank(sequenceName) || nextValue == null) {
@@ -4062,11 +3658,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         this.executeSqlSimple(database, schema, sql);
     }
 
-    /**
-     * 查询创建语句序列
-     *
-     * @return 创建语句，不存在时返回 {@code null}
-     */
     @Override
     public String showCreateSequence(DBSequence sequence) {
         String database = sequence.getDbName();
@@ -4131,13 +3722,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
 //        return this.sequenceSize(null, schema);
 //    }
 
-    /**
-     * 查询序列数量
-     *
-     * @param database 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @return 数量
-     */
     @Override
     public long sequenceSize(String database, String schema) {
         int size = 0;
@@ -4167,12 +3751,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
 
     // ===== 例程（函数/过程） =====
 
-    /**
-     * 查询函数
-     *
-     * @param param 参数
-     * @return 结果
-     */
     @Override
     public SqlServerFunction selectFunction(DBFunctionSelectParam param) {
         try {
@@ -4256,12 +3834,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询函数列表
-     *
-     * @param param 查询参数
-     * @return 函数列表
-     */
     @Override
     public List<SqlServerFunction> selectFunctions(DBFunctionSelectParam param) {
         try {
@@ -4348,12 +3920,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询存储过程信息
-     *
-     * @param param 查询参数
-     * @return 存储过程对象
-     */
     @Override
     public SqlServerProcedure selectProcedure(DBProcedureSelectParam param) {
         try {
@@ -4436,12 +4002,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询存储过程列表
-     *
-     * @param param 查询参数
-     * @return 存储过程列表
-     */
     @Override
     public List<SqlServerProcedure> selectProcedures(DBProcedureSelectParam param) {
         try {
@@ -4528,16 +4088,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询例程参数列表
-     *
-     * @param database    库名称
-     * @param schema      模式名称
-     * @param routineName 例程名称
-     * @param routineType 例程类型
-     * @return 例程参数列表
-     * @throws Exception 异常
-     */
     @Override
     public List<SqlServerRoutineParam> listRoutineParam(String database, String schema, String routineName, String routineType) throws Exception {
         try {
@@ -4714,11 +4264,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         return this.listRoutineParamByOid(oid, "PROCEDURE");
     }
 
-    /**
-     * 创建函数
-     *
-     * @param param 参数
-     */
     @Override
     public void createFunction(DBFunctionCreateParam<?> param) {
         try {
@@ -4733,11 +4278,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 创建过程
-     *
-     * @param param 参数
-     */
     @Override
     public void createProcedure(DBProcedureCreateParam<?> param) {
         try {
@@ -4752,11 +4292,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 修改函数
-     *
-     * @param param 参数
-     */
     @Override
     public void alertFunction(DBFunctionAlertParam<?> param) {
         Connection connection = null;
@@ -4789,11 +4324,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 修改过程
-     *
-     * @param param 参数
-     */
     @Override
     public void alertProcedure(DBProcedureAlertParam<?> param) {
         try {
@@ -4808,14 +4338,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 重命名函数
-     *
-     * @param database        库名称
-     * @param schema          模式名称
-     * @param oldFunctionName 函数名称
-     * @param newFunctionName 新函数名称
-     */
     @Override
     public void renameFunction(String database, String schema, String oldFunctionName, String newFunctionName) {
         try {
@@ -4826,14 +4348,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 重命名过程
-     *
-     * @param database         库名称
-     * @param schema           模式名称
-     * @param oldProcedureName 过程名称
-     * @param newProcedureName 新过程名称
-     */
     @Override
     public void renameProcedure(String database, String schema, String oldProcedureName, String newProcedureName) {
         try {
@@ -4844,14 +4358,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 克隆函数
-     *
-     * @param database        库名称
-     * @param schema          模式名称
-     * @param functionName    函数名称
-     * @param newFunctionName 新函数名称
-     */
     @Override
     public void cloneFunction(String database, String schema, String functionName, String newFunctionName) {
         String sql = this.showCreateFunction(database, schema, functionName);
@@ -4868,14 +4374,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 克隆过程
-     *
-     * @param database         库名称
-     * @param schema           模式名称
-     * @param procedureName    过程名称
-     * @param newProcedureName 新过程名称
-     */
     @Override
     public void cloneProcedure(String database, String schema, String procedureName, String newProcedureName) {
         String sql = this.showCreateProcedure(database, schema, procedureName);
@@ -4945,11 +4443,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         return definition.substring(0, nameStart) + replacement + definition.substring(nameEnd);
     }
 
-    /**
-     * 删除函数
-     *
-     * @param function 函数
-     */
     @Override
     public void dropFunction(DBFunction function) throws Exception {
         if (function == null || StringUtil.isBlank(function.getSchema()) || StringUtil.isBlank(function.getName())) {
@@ -4967,11 +4460,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 删除存储过程
-     *
-     * @param routine 存储过程
-     */
     @Override
     public void dropProcedure(DBProcedure routine) throws Exception {
         if (routine == null || StringUtil.isBlank(routine.getSchema()) || StringUtil.isBlank(routine.getName())) {
@@ -4989,11 +4477,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询创建语句函数
-     *
-     * @return 创建语句，不存在时返回 {@code null}
-     */
     @Override
     public String showCreateFunction(DBFunction function) {
         String database = function.getDbName();
@@ -5003,11 +4486,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         return StringUtil.isBlank(definition) ? "" : definition;
     }
 
-    /**
-     * 查询创建语句存储过程
-     *
-     * @return 创建语句，不存在时返回 {@code null}
-     */
     @Override
     public String showCreateProcedure(DBProcedure procedure) {
         String database = procedure.getDbName();
@@ -5016,13 +4494,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         return this.moduleDefinition("P", schema, procedureName);
     }
 
-    /**
-     * 查询函数数量
-     *
-     * @param database 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @return 数量
-     */
     @Override
     public int functionSize(String database, String schema) {
         int size = 0;
@@ -5051,13 +4522,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         return size;
     }
 
-    /**
-     * 查询存储过程数量
-     *
-     * @param database 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @return 数量
-     */
     @Override
     public int procedureSize(String database, String schema) {
         int size = 0;
@@ -5087,12 +4551,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
 
     // ===== 记录 =====
 
-    /**
-     * 查询单条记录
-     *
-     * @param param 查询参数
-     * @return 记录对象
-     */
     @Override
     public SqlServerRecord selectRecord(DBRecordSelectParam<?, ?> p) {
         @SuppressWarnings("unchecked")
@@ -5131,12 +4589,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询记录总数
-     *
-     * @param param 查询参数
-     * @return 记录总数
-     */
     @Override
     public long selectRecordCount(DBRecordSelectParam<?, ?> p) {
         @SuppressWarnings("unchecked")
@@ -5166,12 +4618,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         return count;
     }
 
-    /**
-     * 查询记录列表
-     *
-     * @param param 查询参数
-     * @return 记录列表
-     */
     @Override
     public List<SqlServerRecord> selectRecords(DBRecordSelectParam<?, ?> p) {
         @SuppressWarnings("unchecked")
@@ -5220,12 +4666,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 新增记录
-     *
-     * @param param 参数
-     * @return 结果
-     */
     @Override
     public long insertRecord(DBRecordInsertParam<?> param) {
         if (param == null || param.getRecord() == null) {
@@ -5324,12 +4764,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         return false;
     }
 
-    /**
-     * 更新记录
-     *
-     * @param param 参数
-     * @return 结果
-     */
     @Override
     public long updateRecord(DBRecordUpdateParam<?> param) {
         try {
@@ -5812,12 +5246,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     private record SqlServerTableTypeKey(String name, String type, List<String> columns) {
     }
 
-    /**
-     * 删除记录
-     *
-     * @param param 参数
-     * @return 结果
-     */
     @Override
     public long deleteRecord(DBRecordDeleteParam<?> param) {
         try {
@@ -5876,15 +5304,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
 
     // ===== SQL 执行 =====
 
-    /**
-     * 新增批量 SQL
-     *
-     * @param database 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @param sqlList SQL 列表
-     * @param newConnection 参数
-     * @return 结果
-     */
     @Override
     public int insertBatch(String database, String schema, List<String> sqlList, boolean newConnection) {
         Connection connection = null;
@@ -5954,6 +5373,10 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
 
     /**
      * 判断INSERT列清单中是否显式包含IDENTITY列。
+     *
+     * @param sql SQL
+     * @param schema 参数
+     * @param tableName 表名称
      */
     private boolean insertContainsIdentityColumn(String sql, String schema, String tableName) throws Exception {
         String sqlText = sql;
@@ -5977,14 +5400,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                 .anyMatch(insertColumns::contains);
     }
 
-    /**
-     * 执行单条SQL
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param sql      SQL语句
-     * @return 执行结果
-     */
     @Override
     public ShellSqlServerExecuteResult executeSingleSql(String database, String schema, String sql) {
         Connection connection = null;
@@ -6045,14 +5460,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
 //        return this.executeSql(null, schema, sql);
 //    }
 
-    /**
-     * 执行SQL语句
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param sql      SQL语句
-     * @return 执行结果
-     */
     @Override
     public DBQueryResults<ShellSqlServerExecuteResult> executeSql(String database, String schema, String sql) {
         DBQueryResults<ShellSqlServerExecuteResult> results = new DBQueryResults<>();
@@ -6121,13 +5528,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
 //        return this.executeSql(null, sql);
 //    }
 
-    /**
-     * 执行SQL
-     *
-     * @param name 名称
-     * @param sql SQL 语句
-     * @return SQL
-     */
     @Override
     public DBRawQueryResults executeSqlRaw(String name, String sql) throws Exception {
         DBRawQueryResults results = new DBRawQueryResults();
@@ -6177,13 +5577,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
 //        this.executeSqlSimple(null, schema, sql);
 //    }
 
-    /**
-     * 执行SQL
-     *
-     * @param database 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @param sql SQL 语句
-     */
     @Override
     public void executeSqlSimple(String database, String schema, String sql) {
         Connection connection = null;
@@ -6215,14 +5608,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 解释SQL
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param sql      SQL语句
-     * @return 执行计划结果
-     */
     @Override
     public DBQueryResults<ShellSqlServerExplainResult> explainSql(String database, String schema, String sql) {
         DBQueryResults<ShellSqlServerExplainResult> results = new DBQueryResults<>();
@@ -6271,12 +5656,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
 //        return this.isSupportFeature(DBFeature.CHECK);
 //    }
 
-    /**
-     * 获取对象
-     *
-     * @param statement 语句
-     * @return 结果
-     */
     @Override
     public Long getGeneratedKeys(Statement statement) throws Exception {
         Long newId = null;
@@ -6360,11 +5739,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         return value;
     }
 
-    /**
-     * 打印 SQL
-     *
-     * @param sql SQL 语句
-     */
     @Override
     public void printSql(String sql) {
         DBUtil.printSql(sql);
@@ -6374,11 +5748,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
 
     // ===== 元信息 =====
 
-    /**
-     * 查询产品信息
-     *
-     * @return 结果
-     */
     @Override
     public String selectProduct() {
         if (this.hasProperty("product")) {
@@ -6404,11 +5773,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         return product;
     }
 
-    /**
-     * 查询版本
-     *
-     * @return 结果
-     */
     @Override
     public String selectVersion() {
         if (this.hasProperty("version")) {
@@ -6445,12 +5809,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
 
     // ===== 特性 =====
 
-    /**
-     * 判断是否端口
-     *
-     * @param feature 参数
-     * @return 是否成立
-     */
     @Override
     public boolean isSupportFeature(DBFeature feature) {
         try {

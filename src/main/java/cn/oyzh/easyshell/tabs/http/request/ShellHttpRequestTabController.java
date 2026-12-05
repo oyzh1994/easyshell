@@ -75,7 +75,7 @@ import java.util.function.Function;
  * HTTP 请求标签页控制器。
  *
  * @author oyzh
- * @since 2026-11-07
+ * @since 2026-11-08
  */
 public class ShellHttpRequestTabController extends RichTabController {
 
@@ -1542,41 +1542,65 @@ public class ShellHttpRequestTabController extends RichTabController {
         });
     }
 
+    /**
+     * 添加参数
+     */
     @FXML
     private void addParam() {
         this.paramsTable.addRow();
     }
 
+    /**
+     * 删除参数
+     */
     @FXML
     private void deleteParam() {
         this.paramsTable.deleteSelectedRow();
     }
 
+    /**
+     * 添加头信息
+     */
     @FXML
     private void addHeader() {
         this.headersTable.addRow();
     }
 
+    /**
+     * 删除头信息
+     */
     @FXML
     private void deleteHeader() {
         this.headersTable.deleteSelectedRow();
     }
 
+    /**
+     * 添加Form数据
+     */
     @FXML
     private void addFormData() {
         this.formDataTable.addRow();
     }
 
+    /**
+     * 删除Form数据
+     */
     @FXML
     private void deleteFormData() {
         this.formDataTable.deleteSelectedRow();
     }
 
+    /**
+     * 添加Form内容
+     */
     @FXML
     private void addFormBody() {
         this.formBodyTable.addRow();
     }
 
+    /**
+     * 删除Form内容
+     */
     @FXML
     private void deleteFormBody() {
         this.formBodyTable.deleteSelectedRow();

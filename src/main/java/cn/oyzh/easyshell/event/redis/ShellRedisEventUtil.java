@@ -15,6 +15,11 @@ import java.util.List;
  */
 
 public class ShellRedisEventUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellRedisEventUtil() {
+    }
 
     // /**
     //  * list行添加事件

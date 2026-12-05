@@ -8,9 +8,17 @@ import java.util.UUID;
 /** 验证 ShellSSHTtyConnector 的 read 重写在非 Windows 主机上保持原行为。 */
 public final class ShellJSchTtyConnectorReadRegression {
 
+    /**
+     * 构造ShellJSchTtyConnectorReadRegression实例
+     */
     private ShellJSchTtyConnectorReadRegression() {
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         try {
             run();
@@ -22,6 +30,11 @@ public final class ShellJSchTtyConnectorReadRegression {
         }
     }
 
+    /**
+     * 执行运行逻辑
+     *
+     * @throws Exception 异常
+     */
     private static void run() throws Exception {
         int hostIndex = Integer.getInteger("test.host.index", 1);
         ShellJSchTestHosts.Host host = ShellJSchTestHosts.load(hostIndex);
@@ -54,6 +67,12 @@ public final class ShellJSchTtyConnectorReadRegression {
         }
     }
 
+    /**
+     * 校验
+     *
+     * @param condition 条件
+     * @param message 消息
+     */
     private static void require(boolean condition, String message) {
         if (!condition) {
             throw new IllegalStateException(message);

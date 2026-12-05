@@ -97,12 +97,21 @@ public final class ShellShortcutAction {
                 List.of("META+DOWN"), List.of("CTRL+SHIFT+DOWN"), true);
     }
 
+    /**
+     * 构造ShellShortcutAction实例
+     */
     private ShellShortcutAction() {
     }
 
     /**
      * Registers a shortcut action. Applications can add their own action and
      * persist bindings by using this stable id.
+     *
+     * @param id 标识
+     * @param displayName display名称
+     * @param macBindings macBindings
+     * @param windowsLinuxBindings windowsLinuxBindings
+     * @param editable 参数
      */
     public static synchronized void register(String id,
                                              Supplier<String> displayName,
@@ -127,6 +136,8 @@ public final class ShellShortcutAction {
 
     /**
      * Returns an action definition by its stable id.
+     *
+     * @param id 标识
      */
     public static Definition get(String id) {
         return DEFINITIONS.get(id);
@@ -139,6 +150,12 @@ public final class ShellShortcutAction {
         return List.copyOf(DEFINITIONS.keySet());
     }
 
+    /**
+     * 复制Bindings
+     *
+     * @param bindings 参数
+     * @return 结果字符串
+     */
     private static List<String> copyBindings(List<String> bindings) {
         if (bindings == null || bindings.isEmpty()) {
             return List.of();
@@ -161,6 +178,15 @@ public final class ShellShortcutAction {
 
         private final boolean editable;
 
+        /**
+         * 构造Definition实例
+         *
+         * @param id 标识
+         * @param displayName display名称
+         * @param macBindings macBindings
+         * @param windowsLinuxBindings windowsLinuxBindings
+         * @param editable 参数
+         */
         private Definition(String id,
                            Supplier<String> displayName,
                            List<String> macBindings,
@@ -173,22 +199,47 @@ public final class ShellShortcutAction {
             this.editable = editable;
         }
 
+        /**
+         * 获取标识
+         *
+         * @return 结果字符串
+         */
         public String id() {
             return this.id;
         }
 
+        /**
+         * 获取display名称
+         *
+         * @return 结果字符串
+         */
         public String displayName() {
             return this.displayName.get();
         }
 
+        /**
+         * 获取macBindings
+         *
+         * @return 结果字符串
+         */
         public List<String> macBindings() {
             return this.macBindings;
         }
 
+        /**
+         * 获取windowsLinuxBindings
+         *
+         * @return 结果字符串
+         */
         public List<String> windowsLinuxBindings() {
             return this.windowsLinuxBindings;
         }
 
+        /**
+         * 判断是否editable
+         *
+         * @return 是否满足条件
+         */
         public boolean editable() {
             return this.editable;
         }

@@ -41,23 +41,51 @@ public class ShellLocalCommandExecutor implements AutoCloseable {
 
     private volatile boolean closed;
 
+    /**
+     * 构造ShellLocalCommandExecutor实例
+     */
     public ShellLocalCommandExecutor() {
         this(Charset.defaultCharset());
     }
 
+    /**
+     * 构造ShellLocalCommandExecutor实例
+     *
+     * @param charset 字符集
+     */
     public ShellLocalCommandExecutor(Charset charset) {
         this(Path.of(System.getProperty("user.dir")), charset);
     }
 
+    /**
+     * 构造ShellLocalCommandExecutor实例
+     *
+     * @param defaultWorkingDirectory 默认值Working目录
+     * @param charset 字符集
+     */
     public ShellLocalCommandExecutor(Path defaultWorkingDirectory, Charset charset) {
         this.defaultWorkingDirectory = defaultWorkingDirectory.toAbsolutePath().normalize();
         this.charset = charset == null ? Charset.defaultCharset() : charset;
     }
 
+    /**
+     * 执行
+     *
+     * @param command 命令
+     * @return 处理结果
+     */
     public CommandResult execute(String command) {
         return this.execute(command, null, DEFAULT_TIMEOUT_SECONDS);
     }
 
+    /**
+     * 执行
+     *
+     * @param command 命令
+     * @param workingDirectory working目录
+     * @param timeoutSeconds 超时时间Seconds
+     * @return 处理结果
+     */
     public CommandResult execute(String command, String workingDirectory, long timeoutSeconds) {
         if (this.closed) {
             return CommandResult.failure(command, this.defaultWorkingDirectory,
@@ -118,6 +146,11 @@ public class ShellLocalCommandExecutor implements AutoCloseable {
                 stdout.text(), stderr.text(), timedOut, interrupted);
     }
 
+    /**
+     * 获取environment
+     *
+     * @return 结果字符串
+     */
     public Map<String, String> environment() {
         Map<String, String> environment = new LinkedHashMap<>();
         environment.put("os", System.getProperty("os.name"));
@@ -128,10 +161,21 @@ public class ShellLocalCommandExecutor implements AutoCloseable {
         return environment;
     }
 
+    /**
+     * 获取默认值Working目录
+     *
+     * @return 获取到的默认值Working目录
+     */
     public Path getDefaultWorkingDirectory() {
         return this.defaultWorkingDirectory;
     }
 
+    /**
+     * 解析Working目录
+     *
+     * @param workingDirectory working目录
+     * @return 处理结果
+     */
     private Path resolveWorkingDirectory(String workingDirectory) {
         if (workingDirectory == null || workingDirectory.isBlank()) {
             return this.defaultWorkingDirectory;
@@ -143,6 +187,12 @@ public class ShellLocalCommandExecutor implements AutoCloseable {
         return path.toAbsolutePath().normalize();
     }
 
+    /**
+     * 规范化超时时间
+     *
+     * @param timeoutSeconds 超时时间Seconds
+     * @return 处理结果
+     */
     private long normalizeTimeout(long timeoutSeconds) {
         if (timeoutSeconds <= 0) {
             return DEFAULT_TIMEOUT_SECONDS;
@@ -150,6 +200,12 @@ public class ShellLocalCommandExecutor implements AutoCloseable {
         return Math.min(timeoutSeconds, MAX_TIMEOUT_SECONDS);
     }
 
+    /**
+     * 获取命令行
+     *
+     * @param command 命令
+     * @return 结果字符串
+     */
     private List<String> commandLine(String command) {
         List<String> commandLine = new ArrayList<>();
         if (OSUtil.isWindows()) {
@@ -165,6 +221,11 @@ public class ShellLocalCommandExecutor implements AutoCloseable {
         return commandLine;
     }
 
+    /**
+     * 解析Shell
+     *
+     * @return 结果字符串
+     */
     private String resolveShell() {
         if (OSUtil.isWindows()) {
             String comspec = System.getenv("ComSpec");
@@ -182,6 +243,13 @@ public class ShellLocalCommandExecutor implements AutoCloseable {
         return "/bin/sh";
     }
 
+    /**
+     * 启动读取器
+     *
+     * @param inputStream 输入流
+     * @param collector 参数
+     * @return 处理结果
+     */
     private Thread startReader(InputStream inputStream, LimitedTextCollector collector) {
         return Thread.ofVirtual().name("local-tool-output").start(() -> {
             try (Reader reader = new InputStreamReader(inputStream, this.charset)) {
@@ -195,6 +263,13 @@ public class ShellLocalCommandExecutor implements AutoCloseable {
         });
     }
 
+    /**
+     * 执行finishReaders处理
+     *
+     * @param process 参数
+     * @param stdoutReader stdout读取器
+     * @param stderrReader stderr读取器
+     */
     private void finishReaders(Process process, Thread stdoutReader, Thread stderrReader) {
         this.joinReader(stdoutReader);
         this.joinReader(stderrReader);
@@ -212,6 +287,11 @@ public class ShellLocalCommandExecutor implements AutoCloseable {
         }
     }
 
+    /**
+     * 拼接读取器
+     *
+     * @param reader 读取器
+     */
     private void joinReader(Thread reader) {
         try {
             reader.join(2000);
@@ -220,6 +300,11 @@ public class ShellLocalCommandExecutor implements AutoCloseable {
         }
     }
 
+    /**
+     * 关闭Quietly
+     *
+     * @param inputStream 输入流
+     */
     private void closeQuietly(InputStream inputStream) {
         try {
             inputStream.close();
@@ -227,6 +312,11 @@ public class ShellLocalCommandExecutor implements AutoCloseable {
         }
     }
 
+    /**
+     * 等待AfterDestroy
+     *
+     * @param process 参数
+     */
     private void waitAfterDestroy(Process process) {
         try {
             process.waitFor(2, TimeUnit.SECONDS);
@@ -234,6 +324,12 @@ public class ShellLocalCommandExecutor implements AutoCloseable {
         }
     }
 
+    /**
+     * 获取exit代码
+     *
+     * @param process 参数
+     * @return 处理结果
+     */
     private int exitCode(Process process) {
         if (process.isAlive()) {
             return -1;
@@ -245,6 +341,11 @@ public class ShellLocalCommandExecutor implements AutoCloseable {
         }
     }
 
+    /**
+     * 执行destroy处理
+     *
+     * @param process 参数
+     */
     private void destroy(Process process) {
         process.descendants().forEach(handle -> {
             try {
@@ -267,10 +368,23 @@ public class ShellLocalCommandExecutor implements AutoCloseable {
     public record CommandResult(String command, Path workingDirectory, int exitCode,
                                 String stdout, String stderr, boolean timedOut, boolean interrupted) {
 
+        /**
+         * 获取failure
+         *
+         * @param command 命令
+         * @param workingDirectory working目录
+         * @param message 消息
+         * @return 处理结果
+         */
         public static CommandResult failure(String command, Path workingDirectory, String message) {
             return new CommandResult(command, workingDirectory, -1, "", message, false, false);
         }
 
+        /**
+         * 格式化
+         *
+         * @return 结果字符串
+         */
         public String format() {
             StringBuilder result = new StringBuilder(256);
             result.append("exitCode: ").append(this.exitCode).append('\n');
@@ -286,6 +400,13 @@ public class ShellLocalCommandExecutor implements AutoCloseable {
             return result.toString();
         }
 
+        /**
+         * 追加Section
+         *
+         * @param result 结果
+         * @param name 名称
+         * @param content 参数
+         */
         private static void appendSection(StringBuilder result, String name, String content) {
             result.append(name).append(":\n");
             if (content == null || content.isEmpty()) {
@@ -305,6 +426,12 @@ public class ShellLocalCommandExecutor implements AutoCloseable {
 
         private boolean truncated;
 
+        /**
+         * 追加
+         *
+         * @param buffer 缓冲区
+         * @param length 长度
+         */
         synchronized void append(char[] buffer, int length) {
             int remaining = MAX_OUTPUT_CHARS - this.content.length();
             if (remaining > 0) {
@@ -315,6 +442,11 @@ public class ShellLocalCommandExecutor implements AutoCloseable {
             }
         }
 
+        /**
+         * 获取文本
+         *
+         * @return 结果字符串
+         */
         synchronized String text() {
             if (!this.truncated) {
                 return this.content.toString();

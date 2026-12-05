@@ -18,6 +18,9 @@ import static org.junit.Assert.assertEquals;
 
 public class ColumnFieldRegistrationOrderTest {
 
+    /**
+     * 执行common列TypesAreRegisteredFirst处理
+     */
     @Test
     public void commonColumnTypesAreRegisteredFirst() {
         assertCommonTypes(DBDialect.MYSQL, ShellMysqlColumnUtil::init, List.of(
@@ -53,6 +56,13 @@ public class ColumnFieldRegistrationOrderTest {
         ));
     }
 
+    /**
+     * 断言CommonTypes
+     *
+     * @param dialect 参数
+     * @param initializer 参数
+     * @param expected 参数
+     */
     private void assertCommonTypes(DBDialect dialect, Runnable initializer, List<String> expected) {
         initializer.run();
         List<String> names = DBColumnFieldManager.fieldNames(dialect);

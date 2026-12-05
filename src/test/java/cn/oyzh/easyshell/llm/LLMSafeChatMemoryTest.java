@@ -15,6 +15,9 @@ import static org.junit.Assert.assertFalse;
 
 public class LLMSafeChatMemoryTest {
 
+    /**
+     * 执行repairsUnescaped控件CharactersInToolArguments处理
+     */
     @Test
     public void repairsUnescapedControlCharactersInToolArguments() {
         String malformed = "{\"command\":\"echo first\nsecond\"}";
@@ -28,6 +31,9 @@ public class LLMSafeChatMemoryTest {
         assertEquals("echo first\nsecond", JSON.parseObject(repaired).getString("command"));
     }
 
+    /**
+     * 执行replacesUnrecoverableToolArgumentsEmpty对象处理
+     */
     @Test
     public void replacesUnrecoverableToolArgumentsWithEmptyObject() {
         RecordingChatMemory delegate = new RecordingChatMemory();
@@ -37,6 +43,9 @@ public class LLMSafeChatMemoryTest {
         assertEquals("{}", delegate.lastToolArguments());
     }
 
+    /**
+     * 执行叶子节点ValidArgumentsRegularMessagesUnchanged处理
+     */
     @Test
     public void leavesValidArgumentsAndRegularMessagesUnchanged() {
         String valid = "{\"command\":\"echo first\\nsecond\"}";
@@ -49,6 +58,12 @@ public class LLMSafeChatMemoryTest {
         assertEquals("done", ((AiMessage) delegate.messages.get(1)).text());
     }
 
+    /**
+     * 获取tool请求
+     *
+     * @param arguments 参数
+     * @return 处理结果
+     */
     private static ToolExecutionRequest toolRequest(String arguments) {
         return ToolExecutionRequest.builder()
                 .id("call-1")
@@ -81,6 +96,11 @@ public class LLMSafeChatMemoryTest {
             this.messages.clear();
         }
 
+        /**
+         * 获取lastToolArguments
+         *
+         * @return 结果字符串
+         */
         private String lastToolArguments() {
             for (int index = this.messages.size() - 1; index >= 0; index--) {
                 if (this.messages.get(index) instanceof AiMessage message

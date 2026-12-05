@@ -114,52 +114,82 @@ public class ShellZKAuth implements ObjectComparator<ShellZKAuth>, ObjectCopier<
         this.password = auth.password;
     }
 
-    /** 是否启用 */
+    /**
+     * 是否启用
+     */
     public boolean isEnable() {
         return this.enable == null || this.enable;
     }
 
-    /** 获取数据id */
+    /**
+     * 获取数据id
+     */
     public String getUid() {
         return uid;
     }
 
-    /** 设置数据id */
+    /**
+     * 设置数据id
+     *
+     * @param uid 参数
+     */
     public void setUid(String uid) {
         this.uid = uid;
     }
 
-    /** 获取iid */
+    /**
+     * 获取iid
+     */
     public String getIid() {
         return iid;
     }
 
-    /** 设置iid */
+    /**
+     * 设置iid
+     *
+     * @param iid 参数
+     */
     public void setIid(String iid) {
         this.iid = iid;
     }
 
-    /** 获取用户名 */
+    /**
+     * 获取用户名
+     */
     public String getUser() {
         return user;
     }
 
-    /** 设置用户名 */
+    /**
+     * 设置用户名
+     *
+     * @param user 用户
+     */
     public void setUser(String user) {
         this.user = user;
     }
 
-    /** 获取密码 */
+    /**
+     * 获取密码
+     */
     public String getPassword() {
         return password;
     }
 
-    /** 设置密码 */
+    /**
+     * 设置密码
+     *
+     * @param password 密码
+     */
     public void setPassword(String password) {
         this.password = password;
     }
 
-    /** 设置是否启用 */
+    /**
+     * 设置是否启用
+     *
+     * @param enable 参数
+     */
     public void setEnable(Boolean enable) {
         this.enable = enable;
     }

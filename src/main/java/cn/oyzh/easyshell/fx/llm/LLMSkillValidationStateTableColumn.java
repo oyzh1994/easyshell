@@ -18,6 +18,9 @@ import javafx.util.Callback;
  */
 public class LLMSkillValidationStateTableColumn extends FXTableColumn<LLMSkill, LLMSkill> {
 
+    /**
+     * 构造LLMSkillValidationStateTableColumn实例
+     */
     public LLMSkillValidationStateTableColumn() {
         this.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue()));
         this.setCellFactory(this.cellFactory());
@@ -54,6 +57,12 @@ public class LLMSkillValidationStateTableColumn extends FXTableColumn<LLMSkill, 
             }
         }
 
+        /**
+         * 获取display文本
+         *
+         * @param state 状态
+         * @return 结果字符串
+         */
         private static String displayText(LLMSkillValidationState state) {
             return switch (state) {
                 case UNKNOWN -> I18nResourceBundle.i18nString(

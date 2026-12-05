@@ -116,16 +116,25 @@ public class ShellHomeTab2Controller extends RichTabController {
         ShellEventUtil.fileDragged(files);
     }
 
+    /**
+     * 添加Connect
+     */
     @FXML
     private void addConnect() {
         ShellViewFactory.addConnectGuid(null);
     }
 
+    /**
+     * 添加组
+     */
     @FXML
     private void addGroup() {
         this.tree.addGroup(null);
     }
 
+    /**
+     * 排序树
+     */
     @FXML
     private void sortTree() {
         if (this.sortPane.isAsc()) {
@@ -137,11 +146,17 @@ public class ShellHomeTab2Controller extends RichTabController {
         }
     }
 
+    /**
+     * 执行数据Import处理
+     */
     @FXML
     private void dataImport() {
         ShellViewFactory.dataImport(null);
     }
 
+    /**
+     * 执行数据Export处理
+     */
     @FXML
     private void dataExport() {
         ShellViewFactory.dataExport();

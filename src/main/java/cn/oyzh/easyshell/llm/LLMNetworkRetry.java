@@ -53,13 +53,35 @@ public final class LLMNetworkRetry {
             "sseclosed"
     );
 
+    /**
+     * 构造LLMNetworkRetry实例
+     */
     private LLMNetworkRetry() {
     }
 
+    /**
+     * 执行
+     *
+     * @param <T> 泛型类型
+     * @param operation 参数
+     * @param call 参数
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     public static <T> T execute(String operation, Callable<T> call) throws Exception {
         return execute(operation, call, null);
     }
 
+    /**
+     * 执行
+     *
+     * @param <T> 泛型类型
+     * @param operation 参数
+     * @param call 参数
+     * @param onRetry 异常
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     public static <T> T execute(String operation,
                                 Callable<T> call,
                                 BiConsumer<Integer, Throwable> onRetry) throws Exception {
@@ -125,6 +147,12 @@ public final class LLMNetworkRetry {
         return false;
     }
 
+    /**
+     * 获取重试延迟Millis
+     *
+     * @param retry 重试
+     * @return 处理结果
+     */
     public static long retryDelayMillis(int retry) {
         return Math.min(1_000L, 250L * (1L << Math.max(0, retry - 1)));
     }

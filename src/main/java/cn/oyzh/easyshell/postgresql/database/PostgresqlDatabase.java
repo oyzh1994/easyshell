@@ -9,7 +9,7 @@ import javafx.beans.property.SimpleStringProperty;
  * PostgreSQL数据库
  *
  * @author oyzh
- * @since 2026-12-03
+ * @since 2026-09-02
  */
 public class PostgresqlDatabase extends DBObject implements DBDatabase {
 

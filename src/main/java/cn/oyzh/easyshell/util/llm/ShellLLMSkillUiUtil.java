@@ -22,9 +22,18 @@ import java.util.Locale;
  */
 public final class ShellLLMSkillUiUtil {
 
+    /**
+     * 构造ShellLLMSkillUiUtil实例
+     */
     private ShellLLMSkillUiUtil() {
     }
 
+    /**
+     * 获取choose文件
+     *
+     * @param owner 参数
+     * @return 处理结果
+     */
     public  static File chooseFile(Window owner) {
         FileExtensionFilter filter = new FileExtensionFilter(
                 I18nResourceBundle.i18nString("shell.llm.skill.fileFilter"),
@@ -33,12 +42,25 @@ public final class ShellLLMSkillUiUtil {
                 I18nResourceBundle.i18nString("shell.llm.skill.selectFile"), filter, owner);
     }
 
+    /**
+     * 获取chooseFolder
+     *
+     * @param owner 参数
+     * @return 处理结果
+     */
     public static File chooseFolder(Window owner) {
         FXDirChooser chooser = new FXDirChooser();
         chooser.setTitle(I18nResourceBundle.i18nString("shell.llm.skill.selectFolder"));
         return chooser.showDialog(owner);
     }
 
+    /**
+     * 校验来源
+     *
+     * @param source 来源
+     * @param owner 参数
+     * @return 是否满足条件
+     */
     public static boolean validateSource(File source, Window owner) {
         if (source == null || !source.exists()) {
             MessageBox.warn(I18nResourceBundle.i18nString("shell.llm.skill.fileRequired"), owner);
@@ -58,6 +80,15 @@ public final class ShellLLMSkillUiUtil {
         return true;
     }
 
+    /**
+     * 校验名称
+     *
+     * @param name 名称
+     * @param excludeUid excludeUid
+     * @param store 参数
+     * @param owner 参数
+     * @return 是否满足条件
+     */
     public static boolean validateName(String name, String excludeUid, LLMSkillStore store, Window owner) {
         if (StringUtil.isBlank(name)) {
             MessageBox.warn(I18nResourceBundle.i18nString("shell.llm.skill.nameRequired"), owner);
@@ -70,6 +101,12 @@ public final class ShellLLMSkillUiUtil {
         return true;
     }
 
+    /**
+     * 获取suggested名称
+     *
+     * @param source 来源
+     * @return 结果字符串
+     */
     public static String suggestedName(File source) {
         if (source == null) {
             return "";
@@ -85,6 +122,13 @@ public final class ShellLLMSkillUiUtil {
         return name.length() > 64 ? name.substring(0, 64) : name;
     }
 
+    /**
+     * 执行show来源处理
+     *
+     * @param field 字段
+     * @param source 来源
+     * @param keepCurrent keep当前
+     */
     public static void showSource(ClearableTextField field, File source, boolean keepCurrent) {
         if (source != null) {
             field.setText(source.getAbsolutePath());

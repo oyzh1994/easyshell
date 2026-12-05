@@ -76,7 +76,7 @@ import cn.oyzh.fx.db.param.DBSequenceSelectParam;
  * Db2数据库树模式节点
  *
  * @author oyzh
- * @since 2025-11-06
+ * @since 2026-09-02
  */
 public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTreeItemValue, Db2Schema, ShellDb2Client, ShellDb2DatabaseTreeItem> implements ShellTypeTarget {
 

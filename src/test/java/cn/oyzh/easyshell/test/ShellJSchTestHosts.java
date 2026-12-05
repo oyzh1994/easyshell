@@ -22,9 +22,19 @@ public final class ShellJSchTestHosts {
     private static final String KNOWN_HOSTS_PATH_PROPERTY = "easyshell.known_hosts.path";
     private static boolean temporaryKnownHostsPrepared;
 
+    /**
+     * 构造ShellJSchTestHosts实例
+     */
     private ShellJSchTestHosts() {
     }
 
+    /**
+     * 加载
+     *
+     * @param index 索引
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     public static Host load(int index) throws IOException {
         String file = System.getProperty(HOSTS_FILE_PROPERTY);
         if (file == null || file.isBlank()) {
@@ -39,12 +49,17 @@ public final class ShellJSchTestHosts {
     /**
      * 集成测试使用临时 known_hosts，首次连接时自动接受测试主机密钥。
      * 主机密钥校验本身由 ShellJSchHostKeyRegression 单独覆盖。
+     *
+     * @param client 客户端
      */
     public static synchronized void acceptHostKeys(ShellBaseSSHClient client) {
         prepareTemporaryKnownHosts();
         client.setHostKeyConfirmCallback(message -> true);
     }
 
+    /**
+     * 执行prepareTemporaryKnownHosts处理
+     */
     private static void prepareTemporaryKnownHosts() {
         if (temporaryKnownHostsPrepared) {
             return;
@@ -63,6 +78,13 @@ public final class ShellJSchTestHosts {
         }
     }
 
+    /**
+     * 解析
+     *
+     * @param file 文件
+     * @return 结果集合
+     * @throws IOException 异常
+     */
     private static List<Host> parse(Path file) throws IOException {
         List<Host> hosts = new ArrayList<>();
         int index = 0;
@@ -94,6 +116,14 @@ public final class ShellJSchTestHosts {
         return hosts;
     }
 
+    /**
+     * 转换为主机
+     *
+     * @param index 索引
+     * @param label 参数
+     * @param values 值列表
+     * @return 处理结果
+     */
     private static Host toHost(int index, String label, Map<String, String> values) {
         String host = values.get("主机");
         String user = values.get("用户名");
@@ -107,6 +137,11 @@ public final class ShellJSchTestHosts {
 
     public record Host(int index, String label, String host, int port, String user, String password) {
 
+        /**
+         * 创建Connect
+         *
+         * @return 处理结果
+         */
         public ShellConnect newConnect() {
             ShellConnect connect = new ShellConnect();
             connect.setHost(this.host + ":" + this.port);
@@ -118,6 +153,11 @@ public final class ShellJSchTestHosts {
             return connect;
         }
 
+        /**
+         * 创建Jump配置
+         *
+         * @return 处理结果
+         */
         public ShellJumpConfig newJumpConfig() {
             ShellJumpConfig config = new ShellJumpConfig();
             config.setHost(this.host);

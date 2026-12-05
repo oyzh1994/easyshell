@@ -225,6 +225,10 @@ public class OracleTableCreateSqlGenerator extends DBSqlGenerator {
 
     /**
      * 生成兼容Oracle 11g 30字符标识符限制的对象名称。
+     *
+     * @param tableName 表名称
+     * @param columnName 列名称
+     * @param suffix 后缀
      */
     public static String autoIncrementObjectName(String tableName, String columnName, String suffix) {
         String raw = tableName + "_" + columnName;
@@ -334,6 +338,8 @@ public class OracleTableCreateSqlGenerator extends DBSqlGenerator {
 
     /**
      * 转换Oracle支持的外键删除策略。
+     *
+     * @param policy 参数
      */
     protected static String deletePolicy(String policy) {
         if (StringUtil.isBlank(policy) || StringUtil.equalsAnyIgnoreCase(policy, "NO ACTION", "RESTRICT")) {
@@ -342,6 +348,12 @@ public class OracleTableCreateSqlGenerator extends DBSqlGenerator {
         return " ON DELETE " + policy;
     }
 
+    /**
+     * 获取索引类型前缀
+     *
+     * @param index 索引
+     * @return 结果字符串
+     */
     protected static String indexTypePrefix(DBIndex index) {
         StringBuilder prefix = new StringBuilder();
         if (index.isUnique()) {
@@ -418,6 +430,12 @@ public class OracleTableCreateSqlGenerator extends DBSqlGenerator {
         return new OracleTableCreateSqlGenerator().generateSingle(param);
     }
 
+    /**
+     * 判断是否为Identity
+     *
+     * @param column 列
+     * @return 是否满足条件
+     */
     private boolean isIdentity(DBColumn column) {
         return this.identitySupported && column.isAutoIncrement() && column.isIdentityAutoIncrementType();
     }

@@ -27,10 +27,13 @@ import static org.junit.Assert.assertTrue;
 /**
  * SQLite 公共工具测试。
  *
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellSqliteUtilTest {
 
+    /**
+     * 测试NormalizeJdbc类型
+     */
     @Test
     public void testNormalizeJdbcType() {
         assertEquals("INTEGER", ShellSqliteColumnUtil.normalizeJdbcType(Types.BIGINT));
@@ -50,6 +53,11 @@ public class ShellSqliteUtilTest {
         assertNull(ShellSqliteColumnUtil.normalizeJdbcSize("VARCHAR"));
     }
 
+    /**
+     * 测试列数据FacadeUtilities
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testColumnDataAndFacadeUtilities() throws Exception {
         ShellSqliteColumnUtil.init();
@@ -148,6 +156,9 @@ public class ShellSqliteUtilTest {
         ShellSqliteViewFactory.class.getMethod("transportData", ShellConnect.class);
     }
 
+    /**
+     * 测试插入列SelectionReplace创建对象名称
+     */
     @Test
     public void testInsertColumnSelectionAndReplaceCreateObjectName() {
         SQLiteColumn id = this.column("id", "INTEGER");
@@ -191,6 +202,13 @@ public class ShellSqliteUtilTest {
                         "SELECT * FROM \"renamed_view\"", "renamed_view", "other_view"));
     }
 
+    /**
+     * 获取列
+     *
+     * @param name 名称
+     * @param type 类型
+     * @return 处理结果
+     */
     private SQLiteColumn column(String name, String type) {
         SQLiteColumn column = new SQLiteColumn();
         column.setName(name);

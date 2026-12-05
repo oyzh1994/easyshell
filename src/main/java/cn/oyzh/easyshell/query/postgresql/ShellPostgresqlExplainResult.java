@@ -8,7 +8,7 @@ package cn.oyzh.easyshell.query.postgresql;
  * 此处按行映射为字段与记录，保持解释结果界面的表格展示方式。
  *
  * @author oyzh
- * @since 2025-11-06
+ * @since 2026-11-06
  */
 public class ShellPostgresqlExplainResult extends ShellPostgresqlQueryResult {
 

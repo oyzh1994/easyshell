@@ -11,9 +11,14 @@ import cn.oyzh.fx.db.DBDialect;
  * SqlServer字段类型工具类
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2026-11-22
  */
 public class ShellSqlServerColumnUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellSqlServerColumnUtil() {
+    }
 
     private static boolean initialized;
 
@@ -252,10 +257,21 @@ public class ShellSqlServerColumnUtil {
 
     }
 
+    /**
+     * 放入Filed
+     *
+     * @param columnField 列字段
+     */
     private static void putFiled(DBColumnField columnField) {
         DBColumnFieldManager.putFiled(DBDialect.SQLSERVER, columnField);
     }
 
+    /**
+     * 获取默认值值
+     *
+     * @param type 类型
+     * @return 处理结果
+     */
     public static Object defaultValue(String type) {
         if (DBColumnFieldManager.supportDefaultValue(DBDialect.SQLSERVER, type)) {
             if (DBColumnFieldManager.supportDigits(DBDialect.SQLSERVER, type)) {
@@ -282,15 +298,29 @@ public class ShellSqlServerColumnUtil {
 
     /**
      * SQL Server不支持PostgreSQL的SERIAL系列伪类型。
+     *
+     * @param type 类型
      */
     public static boolean isSerialType(String type) {
         return false;
     }
 
+    /**
+     * 获取serial类型For
+     *
+     * @param type 类型
+     * @return 结果字符串
+     */
     public static String serialTypeFor(String type) {
         return null;
     }
 
+    /**
+     * 获取serialBase类型
+     *
+     * @param type 类型
+     * @return 结果字符串
+     */
     public static String serialBaseType(String type) {
         return type;
     }

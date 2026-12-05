@@ -29,6 +29,11 @@ public class TreeObjectCountCacheTest {
         return source.contains("unfilteredChildrenSize()") || source.contains("getObjectSize()");
     }
 
+    /**
+     * 执行对象添加MethodsInvalidateCachedCounts处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void objectAddMethodsInvalidateCachedCounts() throws Exception {
         AtomicInteger methods = new AtomicInteger();
@@ -58,6 +63,11 @@ public class TreeObjectCountCacheTest {
         assertTrue("Expected object add methods to be covered", methods.get() >= 30);
     }
 
+    /**
+     * 执行类型节点ExtraUsesUncached数量Getter处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void typeNodeExtraUsesUncachedCountGetter() throws Exception {
         AtomicInteger values = new AtomicInteger();
@@ -100,6 +110,11 @@ public class TreeObjectCountCacheTest {
         assertTrue("Expected shared group nodes to be covered", sharedGroups.get() >= 30);
     }
 
+    /**
+     * 统计GettersAreSynchronizedCachedGettersAreRemoved
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void countGettersAreSynchronizedAndCachedGettersAreRemoved() throws Exception {
         AtomicInteger getters = new AtomicInteger();

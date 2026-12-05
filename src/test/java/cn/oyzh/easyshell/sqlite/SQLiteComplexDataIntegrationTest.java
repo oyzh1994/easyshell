@@ -89,11 +89,19 @@ public class SQLiteComplexDataIntegrationTest {
 
     private Path targetFile;
 
+    /**
+     * 初始化Columns
+     */
     @BeforeClass
     public static void initColumns() {
         ShellSqliteColumnUtil.init();
     }
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Throwable 异常
+     */
     @Before
     public void setUp() throws Throwable {
         this.workDirectory = Files.createTempDirectory("easyshell-sqlite-complex-");
@@ -107,6 +115,11 @@ public class SQLiteComplexDataIntegrationTest {
         this.targetClient.executeSqlSimple(CREATE_TABLE);
     }
 
+    /**
+     * 清理测试环境
+     *
+     * @throws Exception 异常
+     */
     @org.junit.After
     public void tearDown() throws Exception {
         try {
@@ -130,6 +143,9 @@ public class SQLiteComplexDataIntegrationTest {
         }
     }
 
+    /**
+     * 执行editsComplex值列表Through客户端条目处理
+     */
     @Test
     public void editsComplexValuesThroughClientEntry() {
         SQLiteRecord inserted = insertSeed(this.sourceClient, seedValues(1));
@@ -159,6 +175,11 @@ public class SQLiteComplexDataIntegrationTest {
         assertGeneratedValues(reloaded, "BETA-VALUE-2", "Beta-Value-2-stored");
     }
 
+    /**
+     * 执行exportsImportsEverySupported格式处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void exportsAndImportsEverySupportedFormat() throws Exception {
         insertSeed(this.sourceClient, seedValues(1));
@@ -202,6 +223,11 @@ public class SQLiteComplexDataIntegrationTest {
         }
     }
 
+    /**
+     * 执行importsLegacyCommaCSVQuoted值列表处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void importsLegacyCommaCsvWithQuotedValues() throws Exception {
         this.targetClient.executeSqlSimple("DROP TABLE IF EXISTS legacy_csv");
@@ -240,6 +266,11 @@ public class SQLiteComplexDataIntegrationTest {
                 (byte[]) record.getValue("data"));
     }
 
+    /**
+     * 执行transportsComplex表BetweenSqliteFiles处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void transportsComplexTableBetweenSqliteFiles() throws Exception {
         insertSeed(this.sourceClient, seedValues(1));
@@ -270,6 +301,9 @@ public class SQLiteComplexDataIntegrationTest {
         assertGeneratedValues(byId.get(2L), "ALPHA-VALUE-2", "Alpha-Value-2-stored");
     }
 
+    /**
+     * 执行designsVirtualStoredGeneratedColumns处理
+     */
     @Test
     public void designsVirtualAndStoredGeneratedColumns() {
         insertSeed(this.sourceClient, seedValues(1));
@@ -323,6 +357,13 @@ public class SQLiteComplexDataIntegrationTest {
         assertSeedValuesExceptAny(seedValues(2), loadSingle(this.sourceClient, 2L));
     }
 
+    /**
+     * 执行export处理
+     *
+     * @param format 格式
+     * @param file 文件
+     * @throws Exception 异常
+     */
     private void export(String format, Path file) throws Exception {
         SQLiteDataExportTable table = new SQLiteDataExportTable();
         table.setName(TABLE);
@@ -337,6 +378,13 @@ public class SQLiteComplexDataIntegrationTest {
         handler.doAction();
     }
 
+    /**
+     * 执行import文件处理
+     *
+     * @param format 格式
+     * @param file 文件
+     * @throws Exception 异常
+     */
     private void importFile(String format, Path file) throws Exception {
         SQLiteDataImportFile importFile = new SQLiteDataImportFile();
         importFile.setClient(this.targetClient);
@@ -379,6 +427,13 @@ public class SQLiteComplexDataIntegrationTest {
         }
     }
 
+    /**
+     * 插入Seed
+     *
+     * @param client 客户端
+     * @param values 值列表
+     * @return 处理结果
+     */
     private static SQLiteRecord insertSeed(ShellSqliteClient client, Map<String, Object> values) {
         List<SQLiteColumn> columns = client.selectColumns(new DBColumnSelectParam(null, null, TABLE));
         SQLiteRecord record = new SQLiteRecord(columns);
@@ -399,6 +454,13 @@ public class SQLiteComplexDataIntegrationTest {
         return loadSingle(client, number(primaryKey.getReturnData()).longValue());
     }
 
+    /**
+     * 加载Single
+     *
+     * @param client 客户端
+     * @param id 标识
+     * @return 处理结果
+     */
     private static SQLiteRecord loadSingle(ShellSqliteClient client, long id) {
         return selectAll(client).stream()
                 .filter(record -> number(record.getValue("id")).longValue() == id)
@@ -406,6 +468,12 @@ public class SQLiteComplexDataIntegrationTest {
                 .orElseThrow();
     }
 
+    /**
+     * 查询All
+     *
+     * @param client 客户端
+     * @return 结果集合
+     */
     private static List<SQLiteRecord> selectAll(ShellSqliteClient client) {
         DBRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> param = new DBRecordSelectParam<>("main", null);
         param.setTableName(TABLE);
@@ -415,10 +483,22 @@ public class SQLiteComplexDataIntegrationTest {
         return client.selectRecords(param);
     }
 
+    /**
+     * 重置Rows
+     *
+     * @param client 客户端
+     */
     private void resetRows(ShellSqliteClient client) {
         client.executeSqlSimple("DELETE FROM " + TABLE);
     }
 
+    /**
+     * 断言Generated列
+     *
+     * @param name 名称
+     * @param storage 参数
+     * @param expression 参数
+     */
     private void assertGeneratedColumn(String name, String storage, String expression) {
         SQLiteColumn column = this.sourceClient.selectColumns(new DBColumnSelectParam(null, null, TABLE)).stream()
                 .filter(item -> name.equals(item.getName()))
@@ -431,6 +511,12 @@ public class SQLiteComplexDataIntegrationTest {
                 .contains(expression.replace(" ", "").toLowerCase()));
     }
 
+    /**
+     * 获取seed值列表
+     *
+     * @param index 索引
+     * @return 结果字符串
+     */
     private static Map<String, Object> seedValues(int index) {
         Map<String, Object> values = new LinkedHashMap<>();
         values.put("c_small", -1234 - index);
@@ -459,6 +545,11 @@ public class SQLiteComplexDataIntegrationTest {
         return values;
     }
 
+    /**
+     * 获取updated值列表
+     *
+     * @return 结果字符串
+     */
     private static Map<String, Object> updatedValues() {
         Map<String, Object> values = new LinkedHashMap<>();
         values.put("c_small", 4321);
@@ -486,6 +577,12 @@ public class SQLiteComplexDataIntegrationTest {
         return values;
     }
 
+    /**
+     * 断言Seed值列表
+     *
+     * @param expected 参数
+     * @param actual 参数
+     */
     private static void assertSeedValues(Map<String, Object> expected, SQLiteRecord actual) {
         assertNotNull(actual);
         for (Map.Entry<String, Object> entry : expected.entrySet()) {
@@ -508,12 +605,25 @@ public class SQLiteComplexDataIntegrationTest {
         }
     }
 
+    /**
+     * 断言Seed值列表ExceptAny
+     *
+     * @param expected 参数
+     * @param actual 参数
+     */
     private static void assertSeedValuesExceptAny(Map<String, Object> expected, SQLiteRecord actual) {
         Map<String, Object> values = new LinkedHashMap<>(expected);
         values.remove("c_any");
         assertSeedValues(values, actual);
     }
 
+    /**
+     * 断言ImportedSeed
+     *
+     * @param actual 参数
+     * @param format 格式
+     * @param expected 参数
+     */
     private static void assertImportedSeed(SQLiteRecord actual, String format,
                                            Map<String, Object> expected) {
         assertEquals(format + " c_text", expected.get("c_text"), actual.getValue("c_text"));
@@ -544,6 +654,13 @@ public class SQLiteComplexDataIntegrationTest {
         }
     }
 
+    /**
+     * 断言Generated值列表
+     *
+     * @param record 记录
+     * @param virtual 参数
+     * @param stored 参数
+     */
     private static void assertGeneratedValues(SQLiteRecord record, String virtual, String stored) {
         assertEquals(virtual, String.valueOf(record.getValue("c_virtual")));
         assertEquals(stored, String.valueOf(record.getValue("c_stored")));
@@ -551,6 +668,13 @@ public class SQLiteComplexDataIntegrationTest {
         assertTrue(record.getProperty("c_stored").isReadonly());
     }
 
+    /**
+     * 断言Boolean
+     *
+     * @param name 名称
+     * @param expected 参数
+     * @param actual 参数
+     */
     private static void assertBoolean(String name, boolean expected, Object actual) {
         boolean value;
         if (actual instanceof Boolean booleanValue) {
@@ -561,6 +685,12 @@ public class SQLiteComplexDataIntegrationTest {
         assertEquals(name, expected, value);
     }
 
+    /**
+     * 获取数值
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private static Number number(Object value) {
         if (value instanceof Number number) {
             return number;
@@ -568,6 +698,12 @@ public class SQLiteComplexDataIntegrationTest {
         return new BigDecimal(String.valueOf(value));
     }
 
+    /**
+     * 打开客户端
+     *
+     * @param file 文件
+     * @return 处理结果
+     */
     private static ShellSqliteClient openClient(Path file) {
         ShellConnect connect = new ShellConnect();
         connect.setName(file.getFileName().toString());

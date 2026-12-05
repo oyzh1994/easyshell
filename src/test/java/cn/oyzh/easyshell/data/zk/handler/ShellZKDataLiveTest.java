@@ -53,6 +53,11 @@ public class ShellZKDataLiveTest {
 
     private Path tempDir;
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Exception 异常
+     */
     @Before
     public void setUp() throws Exception {
         this.host = System.getProperty("zk.host", "127.0.0.1:2181");
@@ -74,6 +79,11 @@ public class ShellZKDataLiveTest {
         this.client.createIncludeParents(this.root, new byte[0], CreateMode.PERSISTENT);
     }
 
+    /**
+     * 清理测试环境
+     *
+     * @throws Exception 异常
+     */
     @After
     public void tearDown() throws Exception {
         if (this.client != null) {
@@ -103,26 +113,51 @@ public class ShellZKDataLiveTest {
     // 导出 -> 导入：各种格式 + 各种奇怪数据
     // ------------------------------------------------------------------
 
+    /**
+     * 执行roundTripJSONWeird数据处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void roundTripJsonWithWeirdData() throws Exception {
         this.assertRoundTrip("json", "UTF-8", this.weirdData(), false);
     }
 
+    /**
+     * 执行roundTripCSVWeird数据处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void roundTripCsvWithWeirdData() throws Exception {
         this.assertRoundTrip("csv", "UTF-8", this.weirdData(), false);
     }
 
+    /**
+     * 执行roundTripXMLWeird数据处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void roundTripXmlWithWeirdData() throws Exception {
         this.assertRoundTrip("xml", "UTF-8", this.weirdData(), false);
     }
 
+    /**
+     * 执行roundTripExcelWeird数据处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void roundTripExcelWithWeirdData() throws Exception {
         this.assertRoundTrip("excel", "UTF-8", this.weirdData(), false);
     }
 
+    /**
+     * 执行roundTripGbkChinese处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void roundTripGbkChinese() throws Exception {
         Map<String, byte[]> data = new LinkedHashMap<>();
@@ -133,6 +168,11 @@ public class ShellZKDataLiveTest {
         this.assertRoundTrip("excel", "GBK", data, false);
     }
 
+    /**
+     * 执行roundTripAcl处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void roundTripAcl() throws Exception {
         this.assertRoundTrip("json", "UTF-8", this.weirdData(), true);
@@ -158,6 +198,15 @@ public class ShellZKDataLiveTest {
         return data;
     }
 
+    /**
+     * 断言RoundTrip
+     *
+     * @param fileType 文件类型
+     * @param charsetName 字符集名称
+     * @param data 数据
+     * @param withAcl Acl
+     * @throws Exception 异常
+     */
     private void assertRoundTrip(String fileType, String charsetName,
                                  Map<String, byte[]> data, boolean withAcl) throws Exception {
         Charset charset = Charset.forName(charsetName);
@@ -220,6 +269,11 @@ public class ShellZKDataLiveTest {
     // 手写文件导入：空路径、非法路径、数字/日期单元格
     // ------------------------------------------------------------------
 
+    /**
+     * 执行importHandwrittenJSONOddRows处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void importHandwrittenJsonWithOddRows() throws Exception {
         String ns = this.root + "/odd-json";
@@ -251,6 +305,11 @@ public class ShellZKDataLiveTest {
     // 中断
     // ------------------------------------------------------------------
 
+    /**
+     * 执行exportInterruptStopsTraversalOnLiveZK处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void exportInterruptStopsTraversalOnLiveZK() throws Exception {
         String ns = this.root + "/interrupt";
@@ -289,6 +348,11 @@ public class ShellZKDataLiveTest {
     // 传输：源为真实 ShellZKClient，目标为同一实例上的 chroot 视图（真实 ZooKeeper 连接）
     // ------------------------------------------------------------------
 
+    /**
+     * 执行transportCreatesSubtreeConverts字符集处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void transportCreatesSubtreeAndConvertsCharset() throws Exception {
         String sourceRoot = this.root + "/transport-src";
@@ -342,6 +406,11 @@ public class ShellZKDataLiveTest {
         }
     }
 
+    /**
+     * 执行transportSkip更新Policies处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void transportSkipAndUpdatePolicies() throws Exception {
         String sourceRoot = this.root + "/policy-src";
@@ -381,6 +450,11 @@ public class ShellZKDataLiveTest {
         }
     }
 
+    /**
+     * 执行transportMissing节点计数器NonNegative处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void transportMissingNodeCounterNonNegative() throws Exception {
         String targetChroot = this.root.substring(1) + "/missing-dst";
@@ -404,6 +478,12 @@ public class ShellZKDataLiveTest {
     // 辅助
     // ------------------------------------------------------------------
 
+    /**
+     * 删除Recursive
+     *
+     * @param path 路径
+     * @throws Exception 异常
+     */
     private void deleteRecursive(String path) throws Exception {
         for (String child : this.client.getChildren(path)) {
             this.deleteRecursive(path + "/" + child);
@@ -419,6 +499,12 @@ public class ShellZKDataLiveTest {
 
         private final ZooKeeper zooKeeper;
 
+        /**
+         * 构造ChrootZKClient实例
+         *
+         * @param connectString connect字符串
+         * @throws Exception 异常
+         */
         ChrootZKClient(String connectString) throws Exception {
             super(new ShellConnect());
             this.zooKeeper = new ZooKeeper(connectString, 8_000, (Watcher) event -> {

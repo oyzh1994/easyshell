@@ -25,16 +25,31 @@ public class LLMSkillArchiveUtilTest {
 
     private Path root;
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Exception 异常
+     */
     @Before
     public void setUp() throws Exception {
         this.root = Files.createTempDirectory("easy-shell-skill-test-");
     }
 
+    /**
+     * 清理测试环境
+     *
+     * @throws Exception 异常
+     */
     @After
     public void tearDown() throws Exception {
         LLMSkillArchiveUtil.deleteTree(this.root);
     }
 
+    /**
+     * 执行preparesExtracts目录Skill处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void preparesAndExtractsDirectorySkill() throws Exception {
         Path source = this.createSkillDirectory("demo");
@@ -56,6 +71,11 @@ public class LLMSkillArchiveUtilTest {
         assertTrue(Files.isRegularFile(extracted.resolve("references/example.md")));
     }
 
+    /**
+     * 执行wrapsSingleSkillMarkdown处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void wrapsSingleSkillMarkdown() throws Exception {
         Path skillMd = this.root.resolve("prd-SKILL.md");
@@ -71,6 +91,11 @@ public class LLMSkillArchiveUtilTest {
         assertTrue(Files.isRegularFile(extracted.resolve("SKILL.md")));
     }
 
+    /**
+     * 执行stripsSingleTop级别目录FromImportedZIP处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void stripsSingleTopLevelDirectoryFromImportedZip() throws Exception {
         Path zip = this.root.resolve("wrapped.zip");
@@ -95,6 +120,11 @@ public class LLMSkillArchiveUtilTest {
         assertTrue(Files.isRegularFile(extracted.resolve("references/example.md")));
     }
 
+    /**
+     * 执行acceptsNestedSkillMarkdownAsResource处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void acceptsNestedSkillMarkdownAsResource() throws Exception {
         Path zip = this.root.resolve("nested.zip");
@@ -120,6 +150,11 @@ public class LLMSkillArchiveUtilTest {
         assertTrue(Files.isRegularFile(extracted.resolve("pptx/SKILL.md")));
     }
 
+    /**
+     * 执行rejectsZIPWithoutSkillMarkdown处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void rejectsZipWithoutSkillMarkdown() throws Exception {
         Path zip = this.root.resolve("invalid.zip");
@@ -133,6 +168,11 @@ public class LLMSkillArchiveUtilTest {
                 () -> LLMSkillArchiveUtil.prepare(zip.toString(), this.root.resolve("invalid-work")));
     }
 
+    /**
+     * 执行rejectsHashMismatchMissingArchive处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void rejectsHashMismatchAndMissingArchive() throws Exception {
         Path source = this.createSkillDirectory("hash");
@@ -146,6 +186,11 @@ public class LLMSkillArchiveUtilTest {
                         this.root.resolve("missing.zip"), archive.hash()));
     }
 
+    /**
+     * 执行releasesOnlyVerifiedSkillCan创建会话处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void releasesOnlyVerifiedSkillAndCanCreateSession() throws Exception {
         Path source = this.createSkillDirectory("session");
@@ -205,6 +250,11 @@ public class LLMSkillArchiveUtilTest {
         assertEquals(LLMSkillValidationState.FILE_MISSING, manager.check(skill));
     }
 
+    /**
+     * 执行safeScriptToolRunsOnlyScriptsInsideSkill根处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void safeScriptToolRunsOnlyScriptsInsideSkillRoot() throws Exception {
         Path source = this.createSkillDirectory("script-safe");
@@ -253,6 +303,13 @@ public class LLMSkillArchiveUtilTest {
                 () -> tool.executor().execute(traversal, null));
     }
 
+    /**
+     * 创建Skill目录
+     *
+     * @param name 名称
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private Path createSkillDirectory(String name) throws IOException {
         Path skillRoot = this.root.resolve("source-" + name);
         Path references = skillRoot.resolve("references");
@@ -264,6 +321,13 @@ public class LLMSkillArchiveUtilTest {
         return skillRoot;
     }
 
+    /**
+     * 获取validSkill
+     *
+     * @param name 名称
+     * @param description 参数
+     * @return 结果字符串
+     */
     private static String validSkill(String name, String description) {
         return """
                 ---

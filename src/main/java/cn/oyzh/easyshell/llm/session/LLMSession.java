@@ -98,51 +98,111 @@ public class LLMSession implements Serializable {
     @Column
     private long lastDurationMillis = LLMTokenUsageStats.UNKNOWN;
 
+    /**
+     * 获取Uid
+     *
+     * @return 获取到的Uid
+     */
     public String getUid() {
         return uid;
     }
 
+    /**
+     * 设置Uid
+     *
+     * @param uid 参数
+     */
     public void setUid(String uid) {
         this.uid = uid;
     }
 
+    /**
+     * 获取Title
+     *
+     * @return 获取到的Title
+     */
     public String getTitle() {
         return title;
     }
 
+    /**
+     * 设置Title
+     *
+     * @param title 参数
+     */
     public void setTitle(String title) {
         this.title = title;
     }
 
+    /**
+     * 获取Messages
+     *
+     * @return 获取到的Messages
+     */
     public String getMessages() {
         return messages;
     }
 
+    /**
+     * 设置Messages
+     *
+     * @param messages 参数
+     */
     public void setMessages(String messages) {
         this.messages = messages;
         this.messageCount = -1;
     }
 
+    /**
+     * 获取会话Tab标识
+     *
+     * @return 获取到的会话Tab标识
+     */
     public String getSessionTabId() {
         return sessionTabId;
     }
 
+    /**
+     * 设置会话Tab标识
+     *
+     * @param sessionTabId 会话Tab标识
+     */
     public void setSessionTabId(String sessionTabId) {
         this.sessionTabId = sessionTabId;
     }
 
+    /**
+     * 获取创建时间
+     *
+     * @return 获取到的创建时间
+     */
     public long getCreateTime() {
         return createTime;
     }
 
+    /**
+     * 设置创建时间
+     *
+     * @param createTime 创建时间
+     */
     public void setCreateTime(long createTime) {
         this.createTime = createTime;
     }
 
+    /**
+     * 获取更新时间
+     *
+     * @return 获取到的更新时间
+     */
     public long getUpdateTime() {
         return updateTime;
     }
 
+    /**
+     * 设置更新时间
+     *
+     * @param updateTime 更新时间
+     */
     public void setUpdateTime(long updateTime) {
         this.updateTime = updateTime;
     }
@@ -220,6 +280,11 @@ public class LLMSession implements Serializable {
         this.updateTime = System.currentTimeMillis();
     }
 
+    /**
+     * 获取消息数量
+     *
+     * @return 获取到的消息数量
+     */
     @JSONField(serialize = false, deserialize = false)
     public int getMessageCount() {
         if (this.messageCount < 0) {

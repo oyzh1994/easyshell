@@ -36,6 +36,11 @@ import static org.junit.Assert.assertTrue;
  */
 public class ShellMongoFieldInfoPopupTest {
 
+    /**
+     * 启动JavaFx
+     *
+     * @throws Exception 异常
+     */
     @BeforeClass
     public static void startJavaFx() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -47,6 +52,9 @@ public class ShellMongoFieldInfoPopupTest {
         assertTrue("JavaFX toolkit startup timed out", startup.await(20, TimeUnit.SECONDS));
     }
 
+    /**
+     * 测试PopupResource
+     */
     @Test
     public void testPopupResource() {
         PopupAttribute attribute = ShellMongoFieldInfoPopupController.class.getAnnotation(PopupAttribute.class);
@@ -57,6 +65,11 @@ public class ShellMongoFieldInfoPopupTest {
         assertNotNull("字段信息弹窗的样式表不存在", this.getClass().getResource(attribute.cssUrls()[0]));
     }
 
+    /**
+     * 测试PopupFills列信息
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testPopupFillsColumnInfo() throws Throwable {
         AtomicReference<Throwable> error = new AtomicReference<>();
@@ -108,6 +121,11 @@ public class ShellMongoFieldInfoPopupTest {
         }
     }
 
+    /**
+     * 测试GenerateTags
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testGenerateTags() throws Throwable {
         AtomicReference<Throwable> error = new AtomicReference<>();
@@ -144,6 +162,11 @@ public class ShellMongoFieldInfoPopupTest {
         }
     }
 
+    /**
+     * 测试记录列Has列信息Menu
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testRecordColumnHasColumnInfoMenu() throws Throwable {
         AtomicReference<Throwable> error = new AtomicReference<>();
@@ -170,6 +193,9 @@ public class ShellMongoFieldInfoPopupTest {
 
     /**
      * 读取控制器里的节点
+     *
+     * @param controller 参数
+     * @param name 名称
      */
     private Object node(ShellMongoFieldInfoPopupController controller, String name) throws Exception {
         Field field = ShellMongoFieldInfoPopupController.class.getDeclaredField(name);
@@ -179,6 +205,9 @@ public class ShellMongoFieldInfoPopupTest {
 
     /**
      * 读取控制器里的输入框文本
+     *
+     * @param controller 参数
+     * @param name 名称
      */
     private String text(ShellMongoFieldInfoPopupController controller, String name) throws Exception {
         Field field = ShellMongoFieldInfoPopupController.class.getDeclaredField(name);

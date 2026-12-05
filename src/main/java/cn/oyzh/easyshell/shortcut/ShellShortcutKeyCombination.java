@@ -26,6 +26,12 @@ public final class ShellShortcutKeyCombination extends KeyCombination {
 
     private ShellShortcutManager manager;
 
+    /**
+     * 构造ShellShortcutKeyCombination实例
+     *
+     * @param shortcut 参数
+     * @param actionId action标识
+     */
     public ShellShortcutKeyCombination(ShellShortcut shortcut, String actionId) {
         this.shortcut = Objects.requireNonNull(shortcut, "shortcut");
         this.actionId = Objects.requireNonNull(actionId, "actionId");
@@ -58,6 +64,11 @@ public final class ShellShortcutKeyCombination extends KeyCombination {
         return Objects.hash(System.identityHashCode(this.shortcut), this.actionId);
     }
 
+    /**
+     * 获取manager
+     *
+     * @return 处理结果
+     */
     private ShellShortcutManager manager() {
         String config = this.shortcut.getKeyMapsJson();
         if (this.manager == null || !Objects.equals(this.shortcutKeyConfig, config)) {

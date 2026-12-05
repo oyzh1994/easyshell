@@ -56,6 +56,11 @@ public class HandwritingApp extends Application {
         primaryStage.show();
     }
     
+    /**
+     * 创建Toolbar
+     *
+     * @return 处理结果
+     */
     private VBox createToolbar() {
         // 颜色选择器
         ColorPicker colorPicker = new ColorPicker(strokeColor);
@@ -93,6 +98,9 @@ public class HandwritingApp extends Application {
         return new VBox(10, controls);
     }
     
+    /**
+     * 初始化DrawingEvents
+     */
     private void setupDrawingEvents() {
         // 鼠标按下 - 开始新路径
         canvas.setOnMousePressed(e -> {
@@ -116,6 +124,9 @@ public class HandwritingApp extends Application {
         });
     }
     
+    /**
+     * 执行redrawCanvas处理
+     */
     private void redrawCanvas() {
         gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
         
@@ -130,6 +141,11 @@ public class HandwritingApp extends Application {
         }
     }
     
+    /**
+     * 执行draw路径处理
+     *
+     * @param path 路径
+     */
     private void drawPath(List<PathPoint> path) {
         if (path.isEmpty()) return;
         
@@ -151,6 +167,9 @@ public class HandwritingApp extends Application {
         gc.closePath();
     }
     
+    /**
+     * 执行undo处理
+     */
     private void undo() {
         if (!undoStack.isEmpty()) {
             redoStack.push(undoStack.pop());
@@ -158,6 +177,9 @@ public class HandwritingApp extends Application {
         }
     }
     
+    /**
+     * 执行redo处理
+     */
     private void redo() {
         if (!redoStack.isEmpty()) {
             undoStack.push(redoStack.pop());
@@ -165,6 +187,9 @@ public class HandwritingApp extends Application {
         }
     }
     
+    /**
+     * 清空Canvas
+     */
     private void clearCanvas() {
         redoStack.clear();
         if (!undoStack.isEmpty()) {
@@ -179,6 +204,14 @@ public class HandwritingApp extends Application {
         double width;
         Color color;
         
+        /**
+         * 构造PathPoint实例
+         *
+         * @param x 参数
+         * @param y 参数
+         * @param width 宽度
+         * @param color 颜色
+         */
         public PathPoint(double x, double y, double width, Color color) {
             this.x = x;
             this.y = y;
@@ -187,6 +220,11 @@ public class HandwritingApp extends Application {
         }
     }
     
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         launch(args);
         RLoginClient loginClient = new RLoginClient();
@@ -194,6 +232,11 @@ public class HandwritingApp extends Application {
 
     public static class HandwritingAppStarter{
 
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         */
         public static void main(String[] args) {
             HandwritingApp.main(args);
         }

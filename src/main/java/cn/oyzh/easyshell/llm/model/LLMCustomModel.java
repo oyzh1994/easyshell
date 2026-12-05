@@ -64,94 +64,209 @@ public class LLMCustomModel implements Serializable {
     @Column
     private boolean enabled = true;
 
+    /**
+     * 获取Uid
+     *
+     * @return 获取到的Uid
+     */
     public String getUid() {
         return uid;
     }
 
+    /**
+     * 设置Uid
+     *
+     * @param uid 参数
+     */
     public void setUid(String uid) {
         this.uid = uid;
     }
 
+    /**
+     * 获取名称
+     *
+     * @return 获取到的名称
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * 设置名称
+     *
+     * @param name 名称
+     */
     public void setName(String name) {
         this.name = name;
     }
 
+    /**
+     * 获取模型标识
+     *
+     * @return 获取到的模型标识
+     */
     public String getModelId() {
         return modelId;
     }
 
+    /**
+     * 设置模型标识
+     *
+     * @param modelId 模型标识
+     */
     public void setModelId(String modelId) {
         this.modelId = modelId;
     }
 
+    /**
+     * 获取上下文窗口Tokens
+     *
+     * @return 获取到的上下文窗口Tokens
+     */
     public int getContextWindowTokens() {
         return LLMModelContextWindowUtil.normalize(this.contextWindowTokens);
     }
 
+    /**
+     * 设置上下文窗口Tokens
+     *
+     * @param contextWindowTokens 上下文窗口Tokens
+     */
     public void setContextWindowTokens(int contextWindowTokens) {
         this.contextWindowTokens = LLMModelContextWindowUtil.normalize(contextWindowTokens);
     }
 
+    /**
+     * 获取上下文窗口文本
+     *
+     * @return 获取到的上下文窗口文本
+     */
     public String getContextWindowText() {
         return LLMModelContextWindowUtil.label(this.getContextWindowTokens());
     }
 
+    /**
+     * 判断是否为Tools
+     *
+     * @return 是否满足条件
+     */
     public boolean isTools() {
         return tools;
     }
 
+    /**
+     * 设置Tools
+     *
+     * @param tools 参数
+     */
     public void setTools(boolean tools) {
         this.tools = tools;
     }
 
+    /**
+     * 判断是否为图片
+     *
+     * @return 是否满足条件
+     */
     public boolean isImage() {
         return image;
     }
 
+    /**
+     * 设置图片
+     *
+     * @param image 图片
+     */
     public void setImage(boolean image) {
         this.image = image;
     }
 
+    /**
+     * 判断是否为Pdf
+     *
+     * @return 是否满足条件
+     */
     public boolean isPdf() {
         return pdf;
     }
 
+    /**
+     * 设置Pdf
+     *
+     * @param pdf 参数
+     */
     public void setPdf(boolean pdf) {
         this.pdf = pdf;
     }
 
+    /**
+     * 判断是否为Audio
+     *
+     * @return 是否满足条件
+     */
     public boolean isAudio() {
         return audio;
     }
 
+    /**
+     * 设置Audio
+     *
+     * @param audio 参数
+     */
     public void setAudio(boolean audio) {
         this.audio = audio;
     }
 
+    /**
+     * 判断是否为Video
+     *
+     * @return 是否满足条件
+     */
     public boolean isVideo() {
         return video;
     }
 
+    /**
+     * 设置Video
+     *
+     * @param video 参数
+     */
     public void setVideo(boolean video) {
         this.video = video;
     }
 
+    /**
+     * 判断是否为Thinking
+     *
+     * @return 是否满足条件
+     */
     public boolean isThinking() {
         return thinking;
     }
 
+    /**
+     * 设置Thinking
+     *
+     * @param thinking 参数
+     */
     public void setThinking(boolean thinking) {
         this.thinking = thinking;
     }
 
+    /**
+     * 判断是否为Enabled
+     *
+     * @return 是否满足条件
+     */
     public boolean isEnabled() {
         return enabled;
     }
 
+    /**
+     * 设置Enabled
+     *
+     * @param enabled 参数
+     */
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
     }
@@ -184,6 +299,13 @@ public class LLMCustomModel implements Serializable {
         return result.toString();
     }
 
+    /**
+     * 追加Capability
+     *
+     * @param result 结果
+     * @param enabled 参数
+     * @param key 键
+     */
     private void appendCapability(StringBuilder result, boolean enabled, String key) {
         if (!enabled) {
             return;

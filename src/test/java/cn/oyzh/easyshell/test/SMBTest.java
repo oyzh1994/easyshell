@@ -22,6 +22,11 @@ import java.util.Arrays;
  */
 public class SMBTest {
 
+    /**
+     * 测试
+     *
+     * @throws IOException 异常
+     */
     @Test
     public void test() throws IOException {
         String user = "ftp3";
@@ -40,6 +45,9 @@ public class SMBTest {
         share.list("\\");
     }
 
+    /**
+     * 执行test1处理
+     */
     @Test
     public void test1() {
         try {

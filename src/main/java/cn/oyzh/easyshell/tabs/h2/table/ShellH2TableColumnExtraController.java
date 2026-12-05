@@ -19,7 +19,7 @@ import java.util.ResourceBundle;
 /**
  * H2 字段扩展属性控制器。
  *
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellH2TableColumnExtraController extends SubTabController {
 
@@ -90,6 +90,9 @@ public class ShellH2TableColumnExtraController extends SubTabController {
         this.doInit();
     }
 
+    /**
+     * 执行Init
+     */
     private void doInit() {
         if (this.column == null) {
             this.defaultValue.clear();
@@ -141,10 +144,20 @@ public class ShellH2TableColumnExtraController extends SubTabController {
         }
     }
 
+    /**
+     * 判断是否generatedKindSelected
+     *
+     * @return 是否满足条件
+     */
     private boolean generatedKindSelected() {
         return H2Column.KIND_GENERATED.equals(this.columnKind.getValue());
     }
 
+    /**
+     * 更新KindLayout
+     *
+     * @param generated 参数
+     */
     private void updateKindLayout(boolean generated) {
         this.setBoxVisible(this.generatedExpressionBox, generated);
         if (this.column != null) {
@@ -153,6 +166,12 @@ public class ShellH2TableColumnExtraController extends SubTabController {
         }
     }
 
+    /**
+     * 设置BoxVisible
+     *
+     * @param box 参数
+     * @param visible 参数
+     */
     private void setBoxVisible(FXHBox box, boolean visible) {
         box.setVisible(visible);
         box.setManaged(visible);
@@ -168,6 +187,9 @@ public class ShellH2TableColumnExtraController extends SubTabController {
         this.generatedExpression.addTextChangeListener((observable, oldValue, newValue) -> this.apply());
     }
 
+    /**
+     * 执行on列KindChanged处理
+     */
     private void onColumnKindChanged() {
         if (this.ignoreChanged || this.column == null) {
             return;
@@ -188,6 +210,9 @@ public class ShellH2TableColumnExtraController extends SubTabController {
         this.apply();
     }
 
+    /**
+     * 应用
+     */
     private void apply() {
         if (this.ignoreChanged || this.column == null) {
             return;

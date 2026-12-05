@@ -66,72 +66,114 @@ public class ShellQuery implements Serializable {
     @Column
     private String schema;
 
-    /** 获取连接id */
+    /**
+     * 获取连接id
+     */
     public String getIid() {
         return iid;
     }
 
-    /** 设置连接id */
+    /**
+     * 设置连接id
+     *
+     * @param iid 参数
+     */
     public void setIid(String iid) {
         this.iid = iid;
     }
 
-    /** 获取主键 */
+    /**
+     * 获取主键
+     */
     public String getUid() {
         return uid;
     }
 
-    /** 设置主键 */
+    /**
+     * 设置主键
+     *
+     * @param uid 参数
+     */
     public void setUid(String uid) {
         this.uid = uid;
     }
 
-    /** 获取名称 */
+    /**
+     * 获取名称
+     */
     public String getName() {
         return name;
     }
 
-    /** 设置名称 */
+    /**
+     * 设置名称
+     *
+     * @param name 名称
+     */
     public void setName(String name) {
         this.name = name;
     }
 
-    /** 获取内容 */
+    /**
+     * 获取内容
+     */
     public String getContent() {
         return content;
     }
 
-    /** 设置内容 */
+    /**
+     * 设置内容
+     *
+     * @param content 参数
+     */
     public void setContent(String content) {
         this.content = content;
     }
 
-    /** 获取db索引 */
+    /**
+     * 获取db索引
+     */
     public int getDbIndex() {
         return dbIndex;
     }
 
-    /** 设置db索引 */
+    /**
+     * 设置db索引
+     *
+     * @param dbIndex 数据库索引
+     */
     public void setDbIndex(int dbIndex) {
         this.dbIndex = dbIndex;
     }
 
-    /** 获取数据库名称 */
+    /**
+     * 获取数据库名称
+     */
     public String getDbName() {
         return dbName;
     }
 
-    /** 设置数据库名称 */
+    /**
+     * 设置数据库名称
+     *
+     * @param dbName 数据库名称
+     */
     public void setDbName(String dbName) {
         this.dbName = dbName;
     }
 
-    /** 获取模式名称 */
+    /**
+     * 获取模式名称
+     */
     public String getSchema() {
         return schema;
     }
 
-    /** 设置模式名称 */
+    /**
+     * 设置模式名称
+     *
+     * @param schema 参数
+     */
     public void setSchema(String schema) {
         this.schema = schema;
     }

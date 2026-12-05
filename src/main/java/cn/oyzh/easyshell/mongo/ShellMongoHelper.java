@@ -23,6 +23,11 @@ import java.util.List;
  * @since 2026-06-30
  */
 public class ShellMongoHelper {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellMongoHelper() {
+    }
 
     /**
      * 角色列表
@@ -66,6 +71,8 @@ public class ShellMongoHelper {
 
     /**
      * 从 SSL 配置构建 SSLContext
+     *
+     * @param sslConfig ssl配置
      */
     public static SSLContext buildSSLContext(ShellSSLConfig sslConfig) throws Exception {
         String caPemFile = sslConfig.getCaCrt();
@@ -126,14 +133,32 @@ public class ShellMongoHelper {
         return columns;
     }
 
+    /**
+     * 获取数据库名称
+     *
+     * @param remoteFile remote文件
+     * @return 获取到的数据库名称
+     */
     public static String getDbName(String remoteFile) {
         return remoteFile.substring(0, remoteFile.indexOf("@"));
     }
 
+    /**
+     * 获取Bucket名称
+     *
+     * @param remoteFile remote文件
+     * @return 获取到的Bucket名称
+     */
     public static String getBucketName(String remoteFile) {
         return remoteFile.substring(remoteFile.indexOf("@") + 1, remoteFile.indexOf("/"));
     }
 
+    /**
+     * 获取文件名称
+     *
+     * @param remoteFile remote文件
+     * @return 获取到的文件名称
+     */
     public static String getFileName(String remoteFile) {
         return remoteFile.substring(remoteFile.indexOf("/") + 1);
     }

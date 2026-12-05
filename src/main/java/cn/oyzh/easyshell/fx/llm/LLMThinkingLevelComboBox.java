@@ -13,6 +13,9 @@ import javafx.scene.control.ListCell;
  */
 public class LLMThinkingLevelComboBox extends FXComboBox<LLMThinkingLevel> {
 
+    /**
+     * 构造LLMThinkingLevelComboBox实例
+     */
     public LLMThinkingLevelComboBox() {
         this.getItems().setAll(LLMThinkingLevel.values());
         this.setCellFactory(list -> new LLMThinkingLevelCell());

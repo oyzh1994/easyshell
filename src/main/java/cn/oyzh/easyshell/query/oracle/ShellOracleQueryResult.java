@@ -188,6 +188,12 @@ public abstract class ShellOracleQueryResult
         return new DBQuerySource(schema, source.name());
     }
 
+    /**
+     * 查找来源名称
+     *
+     * @param sql SQL
+     * @return 处理结果
+     */
     private DBQuerySource findSourceName(String sql) {
         if (StringUtil.isBlank(sql)) {
             return null;
@@ -221,6 +227,12 @@ public abstract class ShellOracleQueryResult
         }
     }
 
+    /**
+     * 去除引号
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private String unquote(String value) {
         String result = value.trim();
         if (result.length() >= 2

@@ -181,9 +181,6 @@ public class ShellMysqlTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectT
         }
     }
 
-    /**
-     * 查看表信息
-     */
     @Override
     public void showInfo() {
         ShellInfoViewFactory.tableInfo(this::loadTableInfo);

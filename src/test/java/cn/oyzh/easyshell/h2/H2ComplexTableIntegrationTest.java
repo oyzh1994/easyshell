@@ -46,6 +46,11 @@ public class H2ComplexTableIntegrationTest {
 
     private ShellH2Client client;
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Throwable 异常
+     */
     @Before
     public void setUp() throws Throwable {
         this.tempDir = Files.createTempDirectory("easyshell-h2-complex-");
@@ -55,6 +60,11 @@ public class H2ComplexTableIntegrationTest {
         this.createComplexSchema(this.client);
     }
 
+    /**
+     * 清理测试环境
+     *
+     * @throws Exception 异常
+     */
     @After
     public void tearDown() throws Exception {
         if (this.client != null) {
@@ -66,6 +76,12 @@ public class H2ComplexTableIntegrationTest {
         }
     }
 
+    /**
+     * 连接
+     *
+     * @param file 文件
+     * @return 处理结果
+     */
     private ShellConnect connect(Path file) {
         ShellConnect connect = new ShellConnect();
         connect.setName(file.getFileName().toString());
@@ -77,6 +93,11 @@ public class H2ComplexTableIntegrationTest {
         return connect;
     }
 
+    /**
+     * 创建ComplexSchema
+     *
+     * @param client 客户端
+     */
     private void createComplexSchema(ShellH2Client client) {
         client.executeSqlSimple("""
                 CREATE TABLE DEMO_DEPARTMENT(
@@ -198,6 +219,9 @@ public class H2ComplexTableIntegrationTest {
                 """);
     }
 
+    /**
+     * 测试ComplexMetadataJSON值
+     */
     @Test
     public void testComplexMetadataAndJsonValue() {
         List<H2Column> columns = this.client.<H2Column>selectColumns(new DBColumnSelectParam(null, this.client.schema(), "DEMO_COMPLEX_EDIT"));
@@ -220,6 +244,11 @@ public class H2ComplexTableIntegrationTest {
         Assert.assertTrue(records.getFirst().get("BINARY_DATA") instanceof byte[]);
     }
 
+    /**
+     * 测试ComplexCSVExportImport表编辑
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testComplexCsvExportImportAndTableEdit() throws Exception {
         List<H2Column> columns = this.client.<H2Column>selectColumns(new DBColumnSelectParam(null, this.client.schema(), "DEMO_COMPLEX_EDIT"));
@@ -294,6 +323,9 @@ public class H2ComplexTableIntegrationTest {
         Assert.assertEquals(Integer.valueOf(3), updatedAmount.getDigits());
     }
 
+    /**
+     * 测试Complex视图编辑查询记录编辑
+     */
     @Test
     public void testComplexViewEditAndQueryRecordEdit() {
         H2View view = this.client.selectView(null, null, "DEMO_V_COMPLEX_DEPARTMENT");
@@ -340,6 +372,9 @@ public class H2ComplexTableIntegrationTest {
                 check.getRecords().getFirst().getRecordData().value("TITLE"));
     }
 
+    /**
+     * 测试插入NewComplex记录Uses数据库Defaults
+     */
     @Test
     public void testInsertNewComplexRecordUsesDatabaseDefaults() {
         List<H2Column> columns = this.client.<H2Column>selectColumns(new DBColumnSelectParam(null, this.client.schema(), "DEMO_COMPLEX_EDIT"));
@@ -377,6 +412,9 @@ public class H2ComplexTableIntegrationTest {
                 result.getRecords().getFirst().getRecordData().value("CNT"));
     }
 
+    /**
+     * 测试更新JSON对象UsesJSONSQL值
+     */
     @Test
     public void testUpdateJsonObjectUsesJsonSqlValue() {
         List<H2Column> columns = this.client.<H2Column>selectColumns(new DBColumnSelectParam(null, this.client.schema(), "DEMO_COMPLEX_EDIT"));
@@ -410,6 +448,11 @@ public class H2ComplexTableIntegrationTest {
         Assert.assertEquals("record-editor", saved.getJSONArray("tags").getString(0));
     }
 
+    /**
+     * 测试TransportComplexTablesViews
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testTransportComplexTablesAndViews() throws Throwable {
         Path targetFile = this.tempDir.resolve("target");

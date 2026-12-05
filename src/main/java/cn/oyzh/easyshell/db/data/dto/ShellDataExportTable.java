@@ -27,7 +27,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * 结构、属性、控件工厂保持一致。
  *
  * @author oyzh
- * @since 2026-12-01
+ * @since 2025-11-06
  */
 public class ShellDataExportTable implements DBName {
 

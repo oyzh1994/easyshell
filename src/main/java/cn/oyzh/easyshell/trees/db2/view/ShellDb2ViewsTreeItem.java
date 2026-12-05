@@ -19,7 +19,7 @@ import java.util.List;
  * Db2数据库树视图类型节点
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2025-11-06
  */
 public class ShellDb2ViewsTreeItem extends ShellDBViewGroupTreeItem<ShellDBObjectGroupTreeItemValue, Db2View, ShellDb2Client, ShellDb2SchemaTreeItem> {
 

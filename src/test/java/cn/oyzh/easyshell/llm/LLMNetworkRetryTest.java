@@ -17,6 +17,11 @@ import static org.junit.Assert.fail;
 
 public class LLMNetworkRetryTest {
 
+    /**
+     * 执行retries连接Reset位置MostThreeTimes处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void retriesConnectionResetAtMostThreeTimes() throws Exception {
         AtomicInteger calls = new AtomicInteger();
@@ -33,6 +38,9 @@ public class LLMNetworkRetryTest {
         assertEquals(4, calls.get());
     }
 
+    /**
+     * 执行stopsAfterThird重试处理
+     */
     @Test
     public void stopsAfterThirdRetry() {
         AtomicInteger calls = new AtomicInteger();
@@ -48,6 +56,9 @@ public class LLMNetworkRetryTest {
         assertEquals(4, calls.get());
     }
 
+    /**
+     * 执行doesNot重试UnrelatedFailure处理
+     */
     @Test
     public void doesNotRetryUnrelatedFailure() {
         AtomicInteger calls = new AtomicInteger();
@@ -63,6 +74,9 @@ public class LLMNetworkRetryTest {
         assertEquals(1, calls.get());
     }
 
+    /**
+     * 执行detectsClosed流错误处理
+     */
     @Test
     public void detectsClosedStreamErrors() {
         assertTrue(LLMNetworkRetry.isPrematureStreamClose(
@@ -77,6 +91,11 @@ public class LLMNetworkRetryTest {
         assertTrue(LLMNetworkRetry.isPrematureStreamClose(new EOFException()));
     }
 
+    /**
+     * 执行retriesClosed流处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void retriesClosedStream() throws Exception {
         AtomicInteger calls = new AtomicInteger();
@@ -92,6 +111,9 @@ public class LLMNetworkRetryTest {
         assertEquals(2, calls.get());
     }
 
+    /**
+     * 执行doesNotTreatCancellationAsClosed流处理
+     */
     @Test
     public void doesNotTreatCancellationAsClosedStream() {
         assertFalse(LLMNetworkRetry.isPrematureStreamClose(

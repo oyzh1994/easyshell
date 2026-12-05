@@ -35,6 +35,11 @@ public class PostgresqlDataFormatRoundTripTest {
         DBColumnFieldManager.registerInitializer(DBDialect.POSTGRESQL, ShellPostgresqlColumnUtil::init);
     }
 
+    /**
+     * 执行roundTripsStructuredDelimitedFormats处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void roundTripsStructuredAndDelimitedFormats() throws Exception {
         DBColumns<PostgresqlColumn> columns = new DBColumns<>(List.of(
@@ -85,6 +90,11 @@ public class PostgresqlDataFormatRoundTripTest {
         });
     }
 
+    /**
+     * 执行SQLExportExcludesGeneratedColumns处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void sqlExportExcludesGeneratedColumns() throws Exception {
         PostgresqlColumn text = column("c_text", "TEXT");
@@ -111,6 +121,11 @@ public class PostgresqlDataFormatRoundTripTest {
         }
     }
 
+    /**
+     * 执行roundTripsXML属性处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void roundTripsXmlAttributes() throws Exception {
         DBColumns<PostgresqlColumn> columns = new DBColumns<>(List.of(
@@ -143,6 +158,16 @@ public class PostgresqlDataFormatRoundTripTest {
         }
     }
 
+    /**
+     * 断言RoundTrip
+     *
+     * @param columns 参数
+     * @param values 值列表
+     * @param extension 参数
+     * @param exportColumns exportColumns
+     * @param roundTrip roundTrip
+     * @throws Exception 异常
+     */
     private void assertRoundTrip(DBColumns<PostgresqlColumn> columns, Map<String, Object> values, String extension,
                                  DBColumns<PostgresqlColumn> exportColumns, FormatRoundTrip roundTrip) throws Exception {
         File file = File.createTempFile("postgresql-format-", "." + extension);
@@ -156,6 +181,11 @@ public class PostgresqlDataFormatRoundTripTest {
         }
     }
 
+    /**
+     * 获取值列表
+     *
+     * @return 结果字符串
+     */
     private Map<String, Object> values() {
         Map<String, Object> values = new LinkedHashMap<>();
         values.put("c_json", "{\"id\":1}");
@@ -165,6 +195,13 @@ public class PostgresqlDataFormatRoundTripTest {
         return values;
     }
 
+    /**
+     * 获取列
+     *
+     * @param name 名称
+     * @param type 类型
+     * @return 处理结果
+     */
     private PostgresqlColumn column(String name, String type) {
         PostgresqlColumn column = new PostgresqlColumn(name);
         column.setType(type);
@@ -175,6 +212,14 @@ public class PostgresqlDataFormatRoundTripTest {
 
     @FunctionalInterface
     private interface FormatRoundTrip {
+        /**
+         * 执行运行逻辑
+         *
+         * @param file 文件
+         * @param config 配置
+         * @return 结果字符串
+         * @throws Exception 异常
+         */
         Map<String, Object> run(String file, DBDataExportConfig config) throws Exception;
     }
 }

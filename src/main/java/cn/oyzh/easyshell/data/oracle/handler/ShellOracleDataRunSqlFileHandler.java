@@ -16,7 +16,7 @@ import java.util.regex.Pattern;
  * Oracle执行SQL文件处理器
  *
  * @author oyzh
- * @since 2025-11-06
+ * @since 2026-11-18
  */
 public class ShellOracleDataRunSqlFileHandler extends DBDataRunFileHandler<String> {
 
@@ -87,6 +87,12 @@ public class ShellOracleDataRunSqlFileHandler extends DBDataRunFileHandler<Strin
         }
     }
 
+    /**
+     * 校验目标Schema
+     *
+     * @param content 参数
+     * @return 是否满足条件
+     */
     private boolean validateTargetSchema(String content) {
         try {
             boolean exists;
@@ -122,6 +128,8 @@ public class ShellOracleDataRunSqlFileHandler extends DBDataRunFileHandler<Strin
 
     /**
      * 按Oracle SQL*Plus规则拆分脚本。普通SQL以分号结束，PL/SQL块以独立的/结束。
+     *
+     * @param script 参数
      */
     public static List<String> splitOracleSql(String script) {
         return SqlUtil.split(script, SqlDatabase.ORACLE);

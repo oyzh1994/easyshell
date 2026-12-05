@@ -8,7 +8,7 @@ import java.util.Objects;
  * Built-in LLM provider connection template.
  *
  * @author oyzh
- * @since 2026-10-31
+ * @since 2026-11-01
  */
 public final class LLMProviderTemplate {
 
@@ -20,6 +20,14 @@ public final class LLMProviderTemplate {
 
     private final LLMApiType apiType;
 
+    /**
+     * 构造LLMProviderTemplate实例
+     *
+     * @param id 标识
+     * @param name 名称
+     * @param baseUrl baseURL
+     * @param apiType api类型
+     */
     public LLMProviderTemplate(String id, String name, String baseUrl, LLMApiType apiType) {
         if (id == null || id.isBlank()) {
             throw new IllegalArgumentException("Template id cannot be empty");
@@ -36,22 +44,47 @@ public final class LLMProviderTemplate {
         this.apiType = Objects.requireNonNull(apiType, "apiType");
     }
 
+    /**
+     * 获取标识
+     *
+     * @return 获取到的标识
+     */
     public String getId() {
         return id;
     }
 
+    /**
+     * 获取名称
+     *
+     * @return 获取到的名称
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * 获取BaseURL
+     *
+     * @return 获取到的BaseURL
+     */
     public String getBaseUrl() {
         return baseUrl;
     }
 
+    /**
+     * 获取Api类型
+     *
+     * @return 获取到的Api类型
+     */
     public LLMApiType getApiType() {
         return apiType;
     }
 
+    /**
+     * 获取Api类型名称
+     *
+     * @return 获取到的Api类型名称
+     */
     public String getApiTypeName() {
         return this.apiType.name();
     }
@@ -68,11 +101,24 @@ public final class LLMProviderTemplate {
         return this.name + " · " + this.apiType.name();
     }
 
+    /**
+     * 判断是否matches
+     *
+     * @param baseUrl baseURL
+     * @param apiType api类型
+     * @return 是否满足条件
+     */
     public boolean matches(String baseUrl, LLMApiType apiType) {
         return apiType == this.apiType && baseUrl != null
                 && normalizeUrl(baseUrl).equalsIgnoreCase(this.baseUrl);
     }
 
+    /**
+     * 规范化URL
+     *
+     * @param url URL
+     * @return 结果字符串
+     */
     private static String normalizeUrl(String url) {
         String result = url.trim();
         while (result.endsWith("/")) {

@@ -31,16 +31,37 @@ public final class LLMSkillManager {
 
     private final LLMSkillStore store;
 
+    /**
+     * 构造LLMSkillManager实例
+     *
+     * @param archiveRoot archive根
+     * @param store 参数
+     */
     public LLMSkillManager(Path archiveRoot, LLMSkillStore store) {
         this(archiveRoot, archiveRoot.resolve("release"), store);
     }
 
+    /**
+     * 构造LLMSkillManager实例
+     *
+     * @param archiveRoot archive根
+     * @param releaseRoot release根
+     * @param store 参数
+     */
     public LLMSkillManager(Path archiveRoot, Path releaseRoot, LLMSkillStore store) {
         this.archiveRoot = archiveRoot.toAbsolutePath().normalize();
         this.releaseRoot = releaseRoot.toAbsolutePath().normalize();
         this.store = store;
     }
 
+    /**
+     * 创建
+     *
+     * @param name 名称
+     * @param source 来源
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     public synchronized LLMSkill create(String name, File source)
             throws IOException {
         this.validateSourceRoot(source);
@@ -78,6 +99,15 @@ public final class LLMSkillManager {
         }
     }
 
+    /**
+     * 更新
+     *
+     * @param skill 参数
+     * @param name 名称
+     * @param source 来源
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     public synchronized LLMSkill update(LLMSkill skill,
                                         String name,
                                         File source) throws IOException {
@@ -151,6 +181,12 @@ public final class LLMSkillManager {
         }
     }
 
+    /**
+     * 释放
+     *
+     * @param skill 参数
+     * @return 是否满足条件
+     */
     public synchronized boolean release(LLMSkill skill) {
         if (skill == null || StringUtil.isBlank(skill.getUid())) {
             JulLog.warn("refuse to release skill without uid");
@@ -202,10 +238,22 @@ public final class LLMSkillManager {
         }
     }
 
+    /**
+     * 验证
+     *
+     * @param skill 参数
+     * @return 是否满足条件
+     */
     public boolean verify(LLMSkill skill) {
         return this.check(skill) == LLMSkillValidationState.NORMAL;
     }
 
+    /**
+     * 检查
+     *
+     * @param skill 参数
+     * @return 处理结果
+     */
     public LLMSkillValidationState check(LLMSkill skill) {
         if (skill == null || StringUtil.isBlank(skill.getUid())) {
             return LLMSkillValidationState.INVALID;
@@ -230,6 +278,13 @@ public final class LLMSkillManager {
         }
     }
 
+    /**
+     * 执行export处理
+     *
+     * @param skill 参数
+     * @param target 目标
+     * @throws IOException 异常
+     */
     public void export(LLMSkill skill, Path target) throws IOException {
         if (skill == null) {
             throw new IllegalArgumentException("Skill is required");
@@ -237,6 +292,11 @@ public final class LLMSkillManager {
         LLMSkillArchiveUtil.copy(this.archivePath(skill.getUid()), target);
     }
 
+    /**
+     * 删除Files
+     *
+     * @param uid 参数
+     */
     public synchronized void deleteFiles(String uid) {
         if (StringUtil.isBlank(uid)) {
             return;
@@ -250,14 +310,32 @@ public final class LLMSkillManager {
         }
     }
 
+    /**
+     * 归档路径
+     *
+     * @param uid 参数
+     * @return 处理结果
+     */
     public Path archivePath(String uid) {
         return this.archiveRoot.resolve(requireSafeUid(uid) + ".zip").normalize();
     }
 
+    /**
+     * 释放路径
+     *
+     * @param uid 参数
+     * @return 处理结果
+     */
     public Path releasePath(String uid) {
         return this.releaseRoot.resolve(requireSafeUid(uid)).normalize();
     }
 
+    /**
+     * 校验SafeUid
+     *
+     * @param uid 参数
+     * @return 结果字符串
+     */
     private static String requireSafeUid(String uid) {
         if (StringUtil.isBlank(uid) || !uid.matches("[A-Za-z0-9_-]+")) {
             throw new IllegalArgumentException("Invalid skill uid");
@@ -265,6 +343,12 @@ public final class LLMSkillManager {
         return uid;
     }
 
+    /**
+     * 校验来源根
+     *
+     * @param source 来源
+     * @throws IOException 异常
+     */
     private void validateSourceRoot(File source) throws IOException {
         if (source == null || !source.isDirectory()) {
             return;
@@ -277,6 +361,16 @@ public final class LLMSkillManager {
         }
     }
 
+    /**
+     * 恢复Fields
+     *
+     * @param skill 参数
+     * @param name 名称
+     * @param enabled 参数
+     * @param hash 参数
+     * @param filePath 文件路径
+     * @param fileSize 文件大小
+     */
     private static void restoreFields(LLMSkill skill,
                                       String name,
                                       boolean enabled,

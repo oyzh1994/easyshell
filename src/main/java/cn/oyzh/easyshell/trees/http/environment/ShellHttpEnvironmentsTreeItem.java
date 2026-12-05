@@ -21,7 +21,7 @@ import java.util.List;
  * HTTP 环境分类节点。
  *
  * @author oyzh
- * @since 2026-11-07
+ * @since 2026-11-08
  */
 public class ShellHttpEnvironmentsTreeItem extends ShellHttpTreeItem<ShellHttpEnvironmentsTreeItemValue> {
 

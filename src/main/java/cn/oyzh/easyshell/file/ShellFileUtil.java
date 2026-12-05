@@ -18,6 +18,11 @@ import java.util.List;
  * @since 2025-04-26
  */
 public class ShellFileUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellFileUtil() {
+    }
 
     /**
      * 文件收藏存储

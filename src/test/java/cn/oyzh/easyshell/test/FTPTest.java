@@ -14,6 +14,11 @@ import java.io.IOException;
  */
 public class FTPTest {
 
+    /**
+     * 测试
+     *
+     * @throws IOException 异常
+     */
     @Test
     public void test() throws IOException {
         FTPClient ftp = new FTPClient();
@@ -26,6 +31,11 @@ public class FTPTest {
         }
     }
 
+    /**
+     * 执行test1处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     public void test1() throws IOException {
         FTPClient ftp = new FTPClient();
@@ -38,6 +48,11 @@ public class FTPTest {
         }
     }
 
+    /**
+     * 执行test2处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     public void test2() throws IOException {
         FTPClient ftp = new FTPClient();

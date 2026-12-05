@@ -34,6 +34,11 @@ import java.util.Locale;
  * @since 2025-11-06
  */
 public class ShellDb2DataUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellDb2DataUtil() {
+    }
 
     /**
      * 在结果集仍打开时物化字段值。
@@ -362,7 +367,12 @@ public class ShellDb2DataUtil {
         }
     }
 
-    /** 生成 Db2 LUW 原生 SQL 字面量。 */
+    /**
+     * 生成 Db2 LUW 原生 SQL 字面量。
+     *
+     * @param column 列
+     * @param value 值
+     */
     public static Object parameterizedForSql(Db2Column column, Object value) {
         if (value == null) {
             return "NULL";
@@ -462,40 +472,95 @@ public class ShellDb2DataUtil {
         return DBUtil.wrapData(value, DBDialect.DB2);
     }
 
+    /**
+     * 获取SQL类型
+     *
+     * @param column 列
+     * @return 结果字符串
+     */
     private static String sqlType(Db2Column column) {
         return column.getType() == null ? "" : column.getType().toUpperCase(Locale.ROOT);
     }
 
+    /**
+     * 判断是否为间隔Ym
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     private static boolean isIntervalYm(String type) {
         return StringUtil.contains(type, "INTERVAL YEAR");
     }
 
+    /**
+     * 判断是否为间隔Ds
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     private static boolean isIntervalDs(String type) {
         return StringUtil.contains(type, "INTERVAL DAY");
     }
 
+    /**
+     * 判断是否为行标识
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     private static boolean isRowId(String type) {
         return StringUtil.equalsAnyIgnoreCase(type, "ROWID", "UROWID");
     }
 
+    /**
+     * 判断是否为XML类型
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     private static boolean isXmlType(String type) {
         return StringUtil.equalsAnyIgnoreCase(type, "XML", "XMLTYPE");
     }
 
+    /**
+     * 判断是否为JSON
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     private static boolean isJson(String type) {
         return StringUtil.equalsIgnoreCase(type, "JSON");
     }
 
+    /**
+     * 判断是否为Vector
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     private static boolean isVector(String type) {
         return StringUtil.equalsIgnoreCase(type, "VECTOR");
     }
 
+    /**
+     * 判断是否为TimestampTz
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     private static boolean isTimestampTz(String type) {
         return StringUtil.contains(type, "TIMESTAMP")
                 && StringUtil.contains(type, "WITH TIME ZONE")
                 && !StringUtil.contains(type, "LOCAL TIME ZONE");
     }
 
+    /**
+     * 获取间隔Literal
+     *
+     * @param type 类型
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String intervalLiteral(String type, String value) {
         if (isIntervalYm(type)) {
             return "INTERVAL " + quote(value) + " YEAR TO MONTH";
@@ -503,6 +568,12 @@ public class ShellDb2DataUtil {
         return "INTERVAL " + quote(value) + " DAY TO SECOND(6)";
     }
 
+    /**
+     * 获取XML值
+     *
+     * @param xmlType XML类型
+     * @return 结果字符串
+     */
     private static String xmlValue(Object xmlType) {
         try {
             return String.valueOf(ShellDriverReflectionUtil.invoke(xmlType, "getStringVal"));
@@ -511,10 +582,22 @@ public class ShellDb2DataUtil {
         }
     }
 
+    /**
+     * 引用
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String quote(String value) {
         return DBUtil.wrapString(value, DBDialect.DB2);
     }
 
+    /**
+     * 获取文本Literal
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String textLiteral(String value) {
         if (value.length() <= 1000) {
             return quote(value);
@@ -532,6 +615,12 @@ public class ShellDb2DataUtil {
         return String.join(" || ", chunks);
     }
 
+    /**
+     * 获取binaryLiteral
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String binaryLiteral(byte[] value) {
         if (value.length <= 500) {
             return "X'" + HexUtil.encodeHexStr(value, false) + "'";
@@ -545,6 +634,12 @@ public class ShellDb2DataUtil {
         return String.join(" || ", chunks);
     }
 
+    /**
+     * 获取日期Literal
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String dateLiteral(Object value) {
         String text;
         if (value instanceof java.sql.Date date) {
@@ -560,6 +655,12 @@ public class ShellDb2DataUtil {
         return "DATE " + quote(text);
     }
 
+    /**
+     * 获取时间Literal
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String timeLiteral(Object value) {
         String text;
         if (value instanceof java.sql.Time time) {
@@ -576,11 +677,23 @@ public class ShellDb2DataUtil {
         return "TIME " + quote(text);
     }
 
+    /**
+     * 获取timestampTzLiteral
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String timestampTzLiteral(OffsetDateTime value) {
         return "TIMESTAMP " + quote(value.format(
                 DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSSXXX")));
     }
 
+    /**
+     * 获取timestampTzLiteral
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String timestampTzLiteral(String value) {
         try {
             return timestampTzLiteral(OffsetDateTime.parse(value));
@@ -589,11 +702,23 @@ public class ShellDb2DataUtil {
         }
     }
 
+    /**
+     * 获取timestampLiteral
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String timestampLiteral(LocalDateTime value) {
         return "TIMESTAMP " + quote(value.format(
                 DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS")));
     }
 
+    /**
+     * 获取timestampLiteral
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String timestampLiteral(String value) {
         return "TIMESTAMP " + quote(value.replaceFirst("T", " "));
     }

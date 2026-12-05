@@ -18,10 +18,20 @@ import cn.oyzh.easyshell.util.ShellI18nHelper;
      */
     private String nodePath;
 
+     /**
+      * 获取节点路径
+      *
+      * @return 获取到的节点路径
+      */
      public String getNodePath() {
          return nodePath;
      }
 
+     /**
+      * 设置节点路径
+      *
+      * @param nodePath 节点路径
+      */
      public void setNodePath(String nodePath) {
          this.nodePath = nodePath;
      }

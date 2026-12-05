@@ -59,6 +59,9 @@ public class ShellDriverImportController extends StageController {
 
     private final JdbcDriverManager driverManager = ShellJdbcDriverContext.MANAGER;
 
+    /**
+     * 初始化
+     */
     @FXML
     private void initialize() {
         this.pathField.textProperty().addListener((observable, oldValue, newValue) ->
@@ -144,6 +147,12 @@ public class ShellDriverImportController extends StageController {
         return ShellI18nHelper.driverImportTitle();
     }
 
+    /**
+     * 执行async处理
+     *
+     * @param action 参数
+     * @param errorHandler 异常
+     */
     private void async(ThrowingRunnable action, Consumer<Throwable> errorHandler) {
         ThreadUtil.start(() -> {
             try {
@@ -155,6 +164,12 @@ public class ShellDriverImportController extends StageController {
         });
     }
 
+    /**
+     * 获取消息
+     *
+     * @param ex 异常
+     * @return 结果字符串
+     */
     private static String message(Throwable ex) {
         if (ex == null) {
             return "";
@@ -163,11 +178,23 @@ public class ShellDriverImportController extends StageController {
         return message == null || message.isBlank() ? ex.getClass().getSimpleName() : message;
     }
 
+    /**
+     * 执行infer类型处理
+     *
+     * @param pathText 路径文本
+     * @param driverClass driver类
+     */
     private void inferType(String pathText, String driverClass) {
         List<String> classes = StringUtil.isBlank(driverClass) ? List.of() : List.of(driverClass);
         this.inferType(pathText, classes);
     }
 
+    /**
+     * 执行infer类型处理
+     *
+     * @param pathText 路径文本
+     * @param driverClasses driverClasses
+     */
     private void inferType(String pathText, List<String> driverClasses) {
         if (StringUtil.isBlank(pathText)) {
             return;
@@ -197,6 +224,11 @@ public class ShellDriverImportController extends StageController {
 
     @FunctionalInterface
     private interface ThrowingRunnable {
+        /**
+         * 执行运行逻辑
+         *
+         * @throws Exception 异常
+         */
         void run() throws Exception;
     }
 }

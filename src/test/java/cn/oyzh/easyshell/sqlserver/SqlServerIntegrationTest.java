@@ -95,6 +95,11 @@ public class SqlServerIntegrationTest {
 
     private static String password;
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Throwable 异常
+     */
     @BeforeClass
     public static void setUp() throws Throwable {
         host = System.getProperty("sqlserver.host", "127.0.0.1");
@@ -121,6 +126,9 @@ public class SqlServerIntegrationTest {
         assertTrue(client.isConnected());
     }
 
+    /**
+     * 清理测试环境
+     */
     @AfterClass
     public static void tearDown() {
         if (client != null) {
@@ -128,6 +136,11 @@ public class SqlServerIntegrationTest {
         }
     }
 
+    /**
+     * 确保数据库
+     *
+     * @throws Exception 异常
+     */
     private static void ensureDatabase() throws Exception {
         Class.forName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
         String url = "jdbc:sqlserver://" + host + ":" + port
@@ -152,6 +165,9 @@ public class SqlServerIntegrationTest {
         }
     }
 
+    /**
+     * 执行客户端MetadataCrudCloneLifecycle处理
+     */
     @Test
     public void clientMetadataCrudAndCloneLifecycle() {
         String table = "COMPLEX_TYPES";
@@ -249,6 +265,9 @@ public class SqlServerIntegrationTest {
         assertEquals(1, client.deleteRecord(deleteParam));
     }
 
+    /**
+     * 执行视图UsesBaseComputed列Metadata处理
+     */
     @Test
     public void viewUsesBaseComputedColumnMetadata() {
         String table = "VIEW_COMPUTED_SOURCE";
@@ -280,6 +299,9 @@ public class SqlServerIntegrationTest {
         assertTrue(record.getProperty("CALCULATED").isReadonly());
     }
 
+    /**
+     * 查询结果EditingUses来源表
+     */
     @Test
     public void queryResultEditingUsesSourceTable() {
         String table = "QUERY_EDIT";
@@ -324,6 +346,9 @@ public class SqlServerIntegrationTest {
                 selectParamFor(SOURCE_SCHEMA, table)).getFirst().getValue("LOG"));
     }
 
+    /**
+     * 执行客户端ShowsBuiltInSchemasDropsEmptySchema处理
+     */
     @Test
     public void clientShowsBuiltInSchemasAndDropsEmptySchema() {
         Map<String, SqlServerSchema> schemas = client.<SqlServerSchema>selectSchemas().stream()
@@ -348,6 +373,9 @@ public class SqlServerIntegrationTest {
         assertFalse(client.existSchema(null, schemaName));
     }
 
+    /**
+     * 查询对象索引LoadsAll对象TypesInOne查询
+     */
     @Test
     public void queryObjectIndexLoadsAllObjectTypesInOneQuery() {
         String table = "QUERY_INDEX_TABLE";
@@ -383,6 +411,9 @@ public class SqlServerIntegrationTest {
         assertTrue(objects.stream().noneMatch(object -> "sys".equalsIgnoreCase(object.schema())));
     }
 
+    /**
+     * 执行客户端视图FunctionProcedureSequenceLifecycle处理
+     */
     @Test
     public void clientViewFunctionProcedureAndSequenceLifecycle() {
         String table = "PROGRAMMABLE_BASE";
@@ -499,6 +530,9 @@ public class SqlServerIntegrationTest {
                 .anyMatch(item -> sequenceName.equals(item.getName())));
     }
 
+    /**
+     * 执行客户端FunctionProcedureParametersExecuteThrough客户端处理
+     */
     @Test
     public void clientFunctionAndProcedureParametersExecuteThroughClient() {
         String functionName = "PARAM_FUNCTION";
@@ -582,6 +616,9 @@ public class SqlServerIntegrationTest {
                 .getRecords().getFirst().getValue("answer")).intValue());
     }
 
+    /**
+     * 执行客户端ClonesRoutinesMultiSpace创建Headers处理
+     */
     @Test
     public void clientClonesRoutinesWithMultiSpaceCreateHeaders() {
         String procedureName = "CLONE_PROCEDURE_SRC";
@@ -636,6 +673,11 @@ public class SqlServerIntegrationTest {
                 + "DROP FUNCTION [EASYSHELL_SRC].[" + functionClone + "];");
     }
 
+    /**
+     * 执行客户端ExportsAllFormatsImportsPortableFormats处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void clientExportsAllFormatsAndImportsPortableFormats() throws Exception {
         String source = "EXPORT_TYPES";
@@ -724,6 +766,9 @@ public class SqlServerIntegrationTest {
         }
     }
 
+    /**
+     * 执行客户端PreservesBitBinary偏移量日期时间EmptyStrings处理
+     */
     @Test
     public void clientPreservesBitBinaryOffsetDateTimeAndEmptyStrings() {
         String table = "TYPE_EDGE_CASES";
@@ -777,6 +822,11 @@ public class SqlServerIntegrationTest {
         assertFalse(insertSql.contains("E'\\\\x"));
     }
 
+    /**
+     * 执行客户端ResetsSequenceDefaultsAfterImport处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void clientResetsSequenceDefaultsAfterImport() throws Exception {
         String sourceTable = "SEQ_IMPORT_SOURCE";
@@ -853,6 +903,11 @@ public class SqlServerIntegrationTest {
         assertEquals(1, ((Number) count).intValue());
     }
 
+    /**
+     * 执行客户端DumpRunSQL文件GoBatches处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void clientDumpRunSqlFileAndGoBatches() throws Exception {
         String source = "DUMP_TYPES";
@@ -920,6 +975,11 @@ public class SqlServerIntegrationTest {
         assertNotNull(client.selectProcedure(null, TARGET_SCHEMA, procedure));
     }
 
+    /**
+     * 执行客户端FullSchemaDumpRestoresAll对象Kinds处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void clientFullSchemaDumpRestoresAllObjectKinds() throws Exception {
         String table = "DUMP_ALL_PARENT";
@@ -1013,6 +1073,11 @@ public class SqlServerIntegrationTest {
                 .getValue("DOUBLE_VALUE")).doubleValue(), 0.001);
     }
 
+    /**
+     * 执行客户端TransportsSchemaObjects数据处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void clientTransportsSchemaObjectsAndData() throws Exception {
         String parent = "TRANSPORT_PARENT";
@@ -1153,6 +1218,9 @@ public class SqlServerIntegrationTest {
         assertEquals(2, client.selectRecordCount(selectParamFor(TARGET_SCHEMA, triggerLog)));
     }
 
+    /**
+     * 执行客户端表DesignCreatesAltersComputedColumnsConstraints处理
+     */
     @Test
     public void clientTableDesignCreatesAndAltersComputedColumnsAndConstraints() {
         String tableName = "DESIGN_COMPUTED";
@@ -1289,6 +1357,9 @@ public class SqlServerIntegrationTest {
         assertTrue(alteredTriggerDefinition.endsWith("END;"));
     }
 
+    /**
+     * 执行客户端AltersPrimary键列类型处理
+     */
     @Test
     public void clientAltersPrimaryKeyColumnType() {
         String tableName = "ALTER_PRIMARY_KEY_TYPE";
@@ -1329,6 +1400,9 @@ public class SqlServerIntegrationTest {
         assertEquals(originalPrimaryKeys, client.selectPrimaryKeys(null, SOURCE_SCHEMA, tableName));
     }
 
+    /**
+     * 执行客户端EditsSimpleUpdatable视图BasePrimary键处理
+     */
     @Test
     public void clientEditsSimpleUpdatableViewWithBasePrimaryKey() {
         String tableName = "EDITABLE_VIEW_BASE";
@@ -1391,6 +1465,11 @@ public class SqlServerIntegrationTest {
                 + viewName + "]; DROP TABLE IF EXISTS [EASYSHELL_SRC].[" + tableName + "]");
     }
 
+    /**
+     * 执行dumpsImports用户DefinedAliasTypes处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void dumpsAndImportsUserDefinedAliasTypes() throws Exception {
         String sourceSchema = "EASYSHELL_TYPE_SRC";
@@ -1472,6 +1551,15 @@ public class SqlServerIntegrationTest {
         }
     }
 
+    /**
+     * 获取design列
+     *
+     * @param name 名称
+     * @param type 类型
+     * @param size 大小
+     * @param position 位置
+     * @return 处理结果
+     */
     private SqlServerColumn designColumn(String name, String type, Integer size, int position) {
         SqlServerColumn column = new SqlServerColumn(name);
         column.setType(type);
@@ -1482,12 +1570,25 @@ public class SqlServerIntegrationTest {
         return column;
     }
 
+    /**
+     * 获取transport对象
+     *
+     * @param name 名称
+     * @return 处理结果
+     */
     private DBDataTransportObject transportObject(String name) {
         DBDataTransportObject object = new DBDataTransportObject();
         object.setName(name);
         return object;
     }
 
+    /**
+     * 查询参数For
+     *
+     * @param schema 参数
+     * @param table 表
+     * @return 处理结果
+     */
     private DBRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> selectParamFor(String schema, String table) {
         DBRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param = new DBRecordSelectParam<>(null, schema);
         param.setSchema(schema);
@@ -1497,6 +1598,16 @@ public class SqlServerIntegrationTest {
         return param;
     }
 
+    /**
+     * 获取视图参数
+     *
+     * @param schema 参数
+     * @param view 视图
+     * @param start 参数
+     * @param limit 限制
+     * @param columns 参数
+     * @return 处理结果
+     */
     private static DBRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> viewParam(
             String schema, String view, Long start, Long limit, List<SqlServerColumn> columns) {
         DBRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param =

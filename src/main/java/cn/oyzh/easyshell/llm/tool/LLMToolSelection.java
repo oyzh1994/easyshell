@@ -30,6 +30,14 @@ public final class LLMToolSelection {
 
     private final String localExecutionSystemMessage;
 
+    /**
+     * 构造LLMToolSelection实例
+     *
+     * @param sessionTools 会话Tools
+     * @param internalTools internalTools
+     * @param localExecutionTools localExecutionTools
+     * @param executionMode execution模式
+     */
     public LLMToolSelection(LLMTools sessionTools,
                             LLMTools internalTools,
                             LLMTools localExecutionTools,
@@ -38,6 +46,15 @@ public final class LLMToolSelection {
                 LLMToolAccessMode.SESSION_WITH_LOCAL);
     }
 
+    /**
+     * 构造LLMToolSelection实例
+     *
+     * @param sessionTools 会话Tools
+     * @param internalTools internalTools
+     * @param localExecutionTools localExecutionTools
+     * @param executionMode execution模式
+     * @param accessMode access模式
+     */
     public LLMToolSelection(LLMTools sessionTools,
                             LLMTools internalTools,
                             LLMTools localExecutionTools,
@@ -102,30 +119,65 @@ public final class LLMToolSelection {
                         : value(localExecutionTools.systemMessage(executionMode));
     }
 
+    /**
+     * 获取tools
+     *
+     * @return 结果集合
+     */
     public List<LLMTools> tools() {
         return this.tools;
     }
 
+    /**
+     * 获取access模式
+     *
+     * @return 处理结果
+     */
     public LLMToolAccessMode accessMode() {
         return this.accessMode;
     }
 
+    /**
+     * 判断是否包含会话
+     *
+     * @return 是否满足条件
+     */
     public boolean hasSession() {
         return this.hasSession;
     }
 
+    /**
+     * 获取会话System消息
+     *
+     * @return 结果字符串
+     */
     public String sessionSystemMessage() {
         return this.sessionSystemMessage;
     }
 
+    /**
+     * 获取internalSystem消息
+     *
+     * @return 结果字符串
+     */
     public String internalSystemMessage() {
         return this.internalSystemMessage;
     }
 
+    /**
+     * 获取localExecutionSystem消息
+     *
+     * @return 结果字符串
+     */
     public String localExecutionSystemMessage() {
         return this.localExecutionSystemMessage;
     }
 
+    /**
+     * 获取system消息
+     *
+     * @return 结果字符串
+     */
     public String systemMessage() {
         return LLMUtil.joinSystemMessages(
                 this.sessionSystemMessage,
@@ -133,6 +185,12 @@ public final class LLMToolSelection {
                 this.localExecutionSystemMessage);
     }
 
+    /**
+     * 获取值
+     *
+     * @param message 消息
+     * @return 结果字符串
+     */
     private static String value(String message) {
         return message == null ? "" : message;
     }

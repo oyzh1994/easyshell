@@ -18,6 +18,9 @@ import static org.junit.Assert.assertTrue;
 
 public class ShellShortcutManagerTest {
 
+    /**
+     * 执行editingBuiltIn映射CreatesIndependent复制处理
+     */
     @Test
     public void editingBuiltInMapCreatesAnIndependentCopy() {
         ShellShortcutManager manager = ShellShortcutManager.loadJson(null);
@@ -36,6 +39,9 @@ public class ShellShortcutManagerTest {
         assertTrue(manager.getKeyMaps().stream().anyMatch(keyMap -> keyMap.getId().equals(builtInId)));
     }
 
+    /**
+     * 执行platformDefaultsRemainAvailable处理
+     */
     @Test
     public void platformDefaultsRemainAvailable() {
         assertEquals(List.of("META+C"),
@@ -46,6 +52,9 @@ public class ShellShortcutManagerTest {
                         ShellShortcutAction.TERMINAL_COPY, ShellShortcutPlatform.WINDOWS_LINUX));
     }
 
+    /**
+     * 执行resettingBindingRestoresPlatform默认值处理
+     */
     @Test
     public void resettingBindingRestoresThePlatformDefault() {
         ShellShortcutManager manager = ShellShortcutManager.loadJson(null);
@@ -59,6 +68,9 @@ public class ShellShortcutManagerTest {
         assertEquals(defaults, manager.getBindings(ShellShortcutAction.TERMINAL_PASTE));
     }
 
+    /**
+     * 执行用户MapsSurviveSerialization处理
+     */
     @Test
     public void userMapsSurviveSerialization() {
         ShellShortcutManager manager = ShellShortcutManager.loadJson(null);
@@ -74,6 +86,9 @@ public class ShellShortcutManagerTest {
         assertFalse(loaded.getSelectedKeyMap().isBuiltIn());
     }
 
+    /**
+     * 执行fixed终端KeysCannotBeCopiedIntoEditableBindings处理
+     */
     @Test
     public void fixedTerminalKeysCannotBeCopiedIntoEditableBindings() {
         ShellShortcutManager manager = ShellShortcutManager.loadJson(null);
@@ -87,6 +102,9 @@ public class ShellShortcutManagerTest {
         assertEquals(mapCount, manager.getKeyMaps().size());
     }
 
+    /**
+     * 执行digitBindingsConflictTabSwitcher处理
+     */
     @Test
     public void digitBindingsConflictWithTheTabSwitcher() {
         ShellShortcutManager manager = ShellShortcutManager.loadJson(null);
@@ -95,6 +113,9 @@ public class ShellShortcutManagerTest {
                 manager.findConflict(ShellShortcutAction.TERMINAL_COPY, "META+DIGIT1"));
     }
 
+    /**
+     * 执行liveCombinationUsesLatestPersisted键映射处理
+     */
     @Test
     public void liveCombinationUsesTheLatestPersistedKeyMap() {
         ShellShortcut shortcut = new ShellShortcut();
@@ -110,6 +131,9 @@ public class ShellShortcutManagerTest {
         assertTrue(combination.match(event));
     }
 
+    /**
+     * 执行bracketKeysUseReadableLabels处理
+     */
     @Test
     public void bracketKeysUseReadableLabels() {
         KeyEvent openBracket = new KeyEvent(
@@ -131,6 +155,9 @@ public class ShellShortcutManagerTest {
                 manager.getBindingDisplay(ShellShortcutAction.TERMINAL_FONT_DECREASE));
     }
 
+    /**
+     * 执行onlyTabSwitchGeneralizesDigitKeys处理
+     */
     @Test
     public void onlyTabSwitchGeneralizesDigitKeys() {
         KeyEvent digit = new KeyEvent(
@@ -145,6 +172,9 @@ public class ShellShortcutManagerTest {
         assertNull(ShellShortcutManager.tabSwitchBinding(Set.of()));
     }
 
+    /**
+     * 执行shortcut配置RoundTripsThrough数据Export处理
+     */
     @Test
     public void shortcutConfigurationRoundTripsThroughDataExport() {
         ShellShortcut shortcut = new ShellShortcut();

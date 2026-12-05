@@ -17,13 +17,21 @@ import java.util.Objects;
  * 此类仅保留 H2 特有的简单视图更新映射。</p>
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class H2View extends DBObject implements DBView, ObjectCopier<H2View>, ObjectComparator<H2View> {
 
+    /**
+     * 构造H2View实例
+     */
     public H2View() {
     }
 
+    /**
+     * 构造H2View实例
+     *
+     * @param name 名称
+     */
     public H2View(String name) {
         this.setName(name);
     }

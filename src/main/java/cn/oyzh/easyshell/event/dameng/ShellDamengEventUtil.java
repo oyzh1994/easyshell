@@ -48,6 +48,11 @@ import cn.oyzh.event.EventUtil;
  * @since 2026-09-02
  */
 public class ShellDamengEventUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellDamengEventUtil() {
+    }
 
     /**
      * 表打开事件
@@ -392,6 +397,12 @@ public class ShellDamengEventUtil {
         EventUtil.post(event);
     }
 
+    /**
+     * 执行designSequence处理
+     *
+     * @param sequence 参数
+     * @param dbItem 数据库Item
+     */
     public static void designSequence(DamengSequence sequence, ShellDamengSchemaTreeItem dbItem) {
         ShellDBSequenceDesignEvent event = new ShellDBSequenceDesignEvent();
         event.data(sequence);
@@ -399,12 +410,24 @@ public class ShellDamengEventUtil {
         EventUtil.post(event);
     }
 
+    /**
+     * 执行dropSequence处理
+     *
+     * @param treeItem 树Item
+     */
     public static void dropSequence(ShellDamengSequenceTreeItem treeItem) {
         ShellDBSequenceDroppedEvent event = new ShellDBSequenceDroppedEvent();
         event.data(treeItem);
         EventUtil.postSync(event);
     }
 
+    /**
+     * 执行sequenceRenamed处理
+     *
+     * @param oldSequenceName 旧Sequence名称
+     * @param newSequenceName newSequence名称
+     * @param dbItem 数据库Item
+     */
     public static void sequenceRenamed(String oldSequenceName, String newSequenceName, ShellDamengSchemaTreeItem dbItem) {
         ShellDBSequenceRenamedEvent event = new ShellDBSequenceRenamedEvent();
         event.setDbItem(dbItem);

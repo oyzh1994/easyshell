@@ -17,7 +17,7 @@ import java.util.regex.Pattern;
  * 百分号编码。解析器有状态，终端输出应按块持续传入同一个实例。
  *
  * @author oyzh
- * @since 2026-10-24
+ * @since 2026-10-25
  */
 public final class ShellOscParser {
 
@@ -144,6 +144,9 @@ public final class ShellOscParser {
         return lastDir;
     }
 
+    /**
+     * 执行finishOsc处理
+     */
     private void finishOsc() {
         this.oscBuffer.setLength(0);
         this.state = OscState.TEXT;

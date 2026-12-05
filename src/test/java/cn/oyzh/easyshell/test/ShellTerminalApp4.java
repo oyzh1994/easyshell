@@ -43,6 +43,9 @@ public class ShellTerminalApp4 extends Application {
     //
     private OutputStream out;
 
+    /**
+     * 连接
+     */
     private void connect() {
         String host = hostField.getText();
         String user = userField.getText();
@@ -86,6 +89,9 @@ public class ShellTerminalApp4 extends Application {
         }
     }
 
+    /**
+     * 发送CtrlC命令
+     */
     private void sendCtrlCCommand() {
         inputField.clear();
         try {
@@ -95,6 +101,9 @@ public class ShellTerminalApp4 extends Application {
         }
     }
 
+    /**
+     * 发送Esc命令
+     */
     private void sendEscCommand() {
         inputField.clear();
         try {
@@ -104,15 +113,31 @@ public class ShellTerminalApp4 extends Application {
         }
     }
 
+    /**
+     * 追加文本
+     *
+     * @param text 文本
+     * @throws IOException 异常
+     */
     private void appendText(String text) throws IOException {
         widget.getTtyConnector().write(text);
     }
 
+    /**
+     * 断开连接
+     *
+     * @throws IOException 异常
+     */
     public void disconnect() throws IOException {
         if (channel != null) channel.close();
         if (session != null) session.close();
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         launch(args);
     }
@@ -176,6 +201,12 @@ public class ShellTerminalApp4 extends Application {
 
     public static class SSHTerminalApp4Test {
 
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         * @throws URISyntaxException 异常
+         */
         public static void main(String[] args) throws URISyntaxException {
             ShellTerminalApp4.main(args);
         }

@@ -23,7 +23,7 @@ import java.util.regex.Pattern;
  * SQLite创建表SQL生成器
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class SQLiteTableCreateSqlGenerator extends DBSqlGenerator {
 
@@ -190,6 +190,14 @@ public class SQLiteTableCreateSqlGenerator extends DBSqlGenerator {
         return columnDefinition(column, includePrimaryKey, renamedColumns);
     }
 
+    /**
+     * 获取列Definition
+     *
+     * @param column 列
+     * @param includePrimaryKey includePrimary键
+     * @param renamedColumns renamedColumns
+     * @return 结果字符串
+     */
     private static String columnDefinition(DBColumn column, boolean includePrimaryKey,
                                            Map<String, String> renamedColumns) {
         StringBuilder sql = new StringBuilder(SQLiteGeneratorUtil.quote(column.getName()));
@@ -231,6 +239,12 @@ public class SQLiteTableCreateSqlGenerator extends DBSqlGenerator {
         return sql.toString();
     }
 
+    /**
+     * 获取renamedColumns
+     *
+     * @param columns 参数
+     * @return 结果字符串
+     */
     private static Map<String, String> renamedColumns(Collection<? extends DBColumn> columns) {
         Map<String, String> result = new LinkedHashMap<>();
         if (columns == null) {
@@ -248,11 +262,22 @@ public class SQLiteTableCreateSqlGenerator extends DBSqlGenerator {
         return result;
     }
 
+    /**
+     * 判断是否包含表Primary键
+     *
+     * @param constraints 参数
+     * @return 是否满足条件
+     */
     private static boolean containsTablePrimaryKey(String constraints) {
         return constraints != null && Pattern.compile("\\bPRIMARY\\s+KEY\\b", Pattern.CASE_INSENSITIVE)
                 .matcher(constraints).find();
     }
 
+    /**
+     * 校验列
+     *
+     * @param column 列
+     */
     private static void validateColumn(DBColumn column) {
         if (column == null) {
             throw new IllegalArgumentException("SQLite column is null");

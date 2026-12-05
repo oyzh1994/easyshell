@@ -10,13 +10,22 @@ import java.util.regex.Pattern;
 /**
  * H2 函数别名 SQL 生成器。
  *
- * @since 2026-11-28
+ * @since 2026-11-29
  */
 public final class H2FunctionSqlGenerator {
 
+    /**
+     * 构造H2FunctionSqlGenerator实例
+     */
     private H2FunctionSqlGenerator() {
     }
 
+    /**
+     * 创建
+     *
+     * @param routine 参数
+     * @return 结果字符串
+     */
     public static String create(H2Routine routine) {
         H2GeneratorUtil.requireName(routine == null ? null : routine.getName());
         StringBuilder sql = new StringBuilder("CREATE ALIAS ")
@@ -38,6 +47,13 @@ public final class H2FunctionSqlGenerator {
         throw new IllegalArgumentException("H2 function source or external method is required");
     }
 
+    /**
+     * 获取drop
+     *
+     * @param schema 参数
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String drop(String schema, String name) {
         H2GeneratorUtil.requireName(name);
         return "DROP ALIAS IF EXISTS " + H2GeneratorUtil.qualified(schema, name);
@@ -45,6 +61,8 @@ public final class H2FunctionSqlGenerator {
 
     /**
      * H2 的 AS 参数是方法源码，不是完整 Java 类。兼容用户粘贴完整单方法类。
+     *
+     * @param source 来源
      */
     static String normalizeSource(String source) {
         String value = source.strip();
@@ -69,12 +87,25 @@ public final class H2FunctionSqlGenerator {
                 + "\n}";
     }
 
+    /**
+     * 删除StaticModifiers
+     *
+     * @param source 来源
+     * @return 结果字符串
+     */
     private static String removeStaticModifiers(String source) {
         Matcher matcher = Pattern.compile("^(public\\s+)?static\\s+")
                 .matcher(source);
         return matcher.find() ? source.substring(matcher.end()) : source;
     }
 
+    /**
+     * 获取matchingBrace
+     *
+     * @param source 来源
+     * @param start 参数
+     * @return 处理结果
+     */
     private static int matchingBrace(String source, int start) {
         if (start < 0) {
             return -1;

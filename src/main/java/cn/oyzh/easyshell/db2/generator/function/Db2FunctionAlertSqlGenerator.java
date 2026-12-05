@@ -9,7 +9,7 @@ import cn.oyzh.fx.db.param.DBFunctionAlertParam;
  * Db2修改函数SQL生成器
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2026-11-29
  */
 public class Db2FunctionAlertSqlGenerator extends DBSqlGenerator {
 

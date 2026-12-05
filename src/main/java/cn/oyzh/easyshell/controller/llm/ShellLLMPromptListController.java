@@ -49,6 +49,9 @@ public class ShellLLMPromptListController extends StageController {
 
     private List<LLMPrompt> allItems = new ArrayList<>();
 
+    /**
+     * 添加
+     */
     @FXML
     private void add() {
         StageAdapter adapter = ShellViewFactory.addLLMPrompt(this.getWindow());
@@ -62,6 +65,9 @@ public class ShellLLMPromptListController extends StageController {
         }
     }
 
+    /**
+     * 更新
+     */
     @FXML
     private void update() {
         LLMPrompt prompt = this.promptTableView.getSelectedItem();
@@ -74,6 +80,9 @@ public class ShellLLMPromptListController extends StageController {
         }
     }
 
+    /**
+     * 删除
+     */
     @FXML
     private void delete() {
         LLMPrompt prompt = this.promptTableView.getSelectedItem();
@@ -119,6 +128,9 @@ public class ShellLLMPromptListController extends StageController {
         this.stage.hideOnEscape();
     }
 
+    /**
+     * 应用Filter
+     */
     private void applyFilter() {
         this.promptTableView.setItem(ShellLLMListSearchUtil.filter(
                 this.allItems,

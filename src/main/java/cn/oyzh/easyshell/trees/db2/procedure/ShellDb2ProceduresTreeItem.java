@@ -19,7 +19,7 @@ import java.util.List;
  * Db2数据库树过程类型节点
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2025-11-06
  */
 public class ShellDb2ProceduresTreeItem extends ShellDBProcedureGroupTreeItem<ShellDBObjectGroupTreeItemValue, Db2Procedure, ShellDb2Client, ShellDb2SchemaTreeItem> {
 

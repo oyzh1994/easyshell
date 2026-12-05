@@ -65,6 +65,12 @@ public final class ShellHomeEasterEggManager {
 
     private int lastEgg = -1;
 
+    /**
+     * 构造ShellHomeEasterEggManager实例
+     *
+     * @param logo 参数
+     * @param layer 参数
+     */
     public ShellHomeEasterEggManager(ImageView logo, Pane layer) {
         this.logo = logo;
         this.layer = layer;
@@ -72,6 +78,8 @@ public final class ShellHomeEasterEggManager {
 
     /**
      * Handles a logo click and triggers a random egg after enough clicks.
+     *
+     * @param event 事件
      */
     public void click(MouseEvent event) {
         if (event.getButton() != MouseButton.PRIMARY) {
@@ -110,6 +118,9 @@ public final class ShellHomeEasterEggManager {
         }
     }
 
+    /**
+     * 执行playBounce处理
+     */
     private void playBounce() {
         TranslateTransition jump = new TranslateTransition(Duration.millis(150), this.logo);
         jump.setByY(-30);
@@ -132,6 +143,9 @@ public final class ShellHomeEasterEggManager {
         this.playAndReset(new ParallelTransition(jump, squash, tilt));
     }
 
+    /**
+     * 执行playSpin处理
+     */
     private void playSpin() {
         RotateTransition spin = new RotateTransition(Duration.millis(1_050), this.logo);
         spin.setFromAngle(0);
@@ -147,6 +161,9 @@ public final class ShellHomeEasterEggManager {
         this.playAndReset(new ParallelTransition(spin, breathe));
     }
 
+    /**
+     * 执行playRainbow处理
+     */
     private void playRainbow() {
         Effect previousEffect = this.logo.getEffect();
         ColorAdjust colorAdjust = new ColorAdjust();
@@ -176,6 +193,9 @@ public final class ShellHomeEasterEggManager {
         transition.play();
     }
 
+    /**
+     * 执行playConfetti处理
+     */
     private void playConfetti() {
         Bounds bounds = this.logoBoundsInLayer();
         double centerX = bounds.getMinX() + bounds.getWidth() / 2;
@@ -219,6 +239,9 @@ public final class ShellHomeEasterEggManager {
         burst.play();
     }
 
+    /**
+     * 执行playOrbit处理
+     */
     private void playOrbit() {
         Bounds bounds = this.logoBoundsInLayer();
         double centerX = bounds.getMinX() + bounds.getWidth() / 2;
@@ -267,6 +290,9 @@ public final class ShellHomeEasterEggManager {
         transition.play();
     }
 
+    /**
+     * 执行playPulse处理
+     */
     private void playPulse() {
         Bounds bounds = this.logoBoundsInLayer();
         double centerX = bounds.getMinX() + bounds.getWidth() / 2;
@@ -313,6 +339,9 @@ public final class ShellHomeEasterEggManager {
         pulse.play();
     }
 
+    /**
+     * 执行playFlip处理
+     */
     private void playFlip() {
         Point3D previousAxis = this.logo.getRotationAxis();
         this.logo.setRotationAxis(Rotate.Y_AXIS);
@@ -337,6 +366,9 @@ public final class ShellHomeEasterEggManager {
         transition.play();
     }
 
+    /**
+     * 执行playGlitch处理
+     */
     private void playGlitch() {
         ImageView cyan = this.createGhost(-0.45);
         ImageView magenta = this.createGhost(0.48);
@@ -364,6 +396,12 @@ public final class ShellHomeEasterEggManager {
         glitch.play();
     }
 
+    /**
+     * 创建Ghost
+     *
+     * @param hue 参数
+     * @return 处理结果
+     */
     private ImageView createGhost(double hue) {
         Bounds bounds = this.logoBoundsInLayer();
         ColorAdjust colorAdjust = new ColorAdjust();
@@ -383,6 +421,9 @@ public final class ShellHomeEasterEggManager {
         return ghost;
     }
 
+    /**
+     * 执行playStarRain处理
+     */
     private void playStarRain() {
         Bounds bounds = this.logoBoundsInLayer();
         String accent = this.toWebColor(ThemeManager.currentAccentColor());
@@ -430,6 +471,9 @@ public final class ShellHomeEasterEggManager {
         rain.play();
     }
 
+    /**
+     * 执行playVortex处理
+     */
     private void playVortex() {
         Bounds bounds = this.logoBoundsInLayer();
         double centerX = bounds.getMinX() + bounds.getWidth() / 2;
@@ -493,6 +537,11 @@ public final class ShellHomeEasterEggManager {
         pull.play();
     }
 
+    /**
+     * 执行playReset处理
+     *
+     * @param animation 参数
+     */
     private void playAndReset(Animation animation) {
         animation.setOnFinished(event -> {
             this.resetLogo();
@@ -501,6 +550,9 @@ public final class ShellHomeEasterEggManager {
         animation.play();
     }
 
+    /**
+     * 重置Logo
+     */
     private void resetLogo() {
         this.logo.setTranslateX(0);
         this.logo.setTranslateY(0);
@@ -510,11 +562,22 @@ public final class ShellHomeEasterEggManager {
         this.logo.setOpacity(1);
     }
 
+    /**
+     * 获取logoBoundsInLayer
+     *
+     * @return 处理结果
+     */
     private Bounds logoBoundsInLayer() {
         Bounds sceneBounds = this.logo.localToScene(this.logo.getBoundsInLocal());
         return this.layer.sceneToLocal(sceneBounds);
     }
 
+    /**
+     * 转换为Web颜色
+     *
+     * @param color 颜色
+     * @return 结果字符串
+     */
     private String toWebColor(Color color) {
         Color value = color == null ? Color.web("#4D96FF") : color;
         return String.format("#%02X%02X%02X",

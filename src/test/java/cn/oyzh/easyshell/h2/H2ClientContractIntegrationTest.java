@@ -56,6 +56,11 @@ public class H2ClientContractIntegrationTest {
     private static Path tempDir;
     private static ShellH2Client client;
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Throwable 异常
+     */
     @BeforeClass
     public static void setUp() throws Throwable {
         ShellJdbcDriverContextHolder.initialize();
@@ -69,6 +74,11 @@ public class H2ClientContractIntegrationTest {
         client.executeSqlSimple("CREATE SCHEMA " + SCHEMA);
     }
 
+    /**
+     * 清理测试环境
+     *
+     * @throws Throwable 异常
+     */
     @AfterClass
     public static void tearDown() throws Throwable {
         try {
@@ -332,6 +342,13 @@ public class H2ClientContractIntegrationTest {
         client.dropTable(null, SCHEMA, tableA);
     }
 
+    /**
+     * 获取trigger
+     *
+     * @param triggerName trigger名称
+     * @param tableName 表名称
+     * @return 处理结果
+     */
     private static H2Trigger trigger(String triggerName, String tableName) {
         H2Trigger trigger = new H2Trigger(triggerName);
         trigger.setPolicy("BEFORE INSERT");
@@ -339,6 +356,13 @@ public class H2ClientContractIntegrationTest {
         return trigger;
     }
 
+    /**
+     * 获取视图
+     *
+     * @param viewName 视图名称
+     * @param tableName 表名称
+     * @return 处理结果
+     */
     private static DBViewCreateParam<H2View> view(String viewName, String tableName) {
         H2View view = new H2View(viewName);
         view.setDbName(SCHEMA);
@@ -346,6 +370,13 @@ public class H2ClientContractIntegrationTest {
         return new DBViewCreateParam<>(view);
     }
 
+    /**
+     * 获取表
+     *
+     * @param tableName 表名称
+     * @param columnNames 列Names
+     * @return 处理结果
+     */
     private static DBTableCreateParam<H2Table> table(String tableName, String... columnNames) {
         H2Table table = new H2Table(tableName);
         table.setDbName(SCHEMA);
@@ -368,6 +399,13 @@ public class H2ClientContractIntegrationTest {
         return param;
     }
 
+    /**
+     * 打开客户端
+     *
+     * @param file 文件
+     * @return 处理结果
+     * @throws Throwable 异常
+     */
     private static ShellH2Client openClient(Path file) throws Throwable {
         ShellConnect connect = new ShellConnect();
         connect.setName(file.getFileName().toString());
@@ -387,6 +425,9 @@ public class H2ClientContractIntegrationTest {
      */
     private static final class ShellJdbcDriverContextHolder {
 
+        /**
+         * 初始化
+         */
         private static void initialize() {
             try {
                 Class.forName("cn.oyzh.easyshell.driver.ShellJdbcDriverContext");

@@ -17,6 +17,11 @@ import cn.oyzh.fx.db.param.DBColumnSelectParam;
  */
 public class SQLiteForeignKeyControlTest {
 
+    /**
+     * 测试Foreign键Controls加载数据库Metadata
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testForeignKeyControlsLoadDatabaseMetadata() throws Exception {
         String control = Files.readString(Path.of(
@@ -37,6 +42,9 @@ public class SQLiteForeignKeyControlTest {
         assertTrue(controller.contains("foreignKey.setDbClient(this.client)"));
     }
 
+    /**
+     * 测试Referenced表UsesObservable值
+     */
     @Test
     public void testReferencedTableUsesObservableValue() {
         SQLiteForeignKey foreignKey = new SQLiteForeignKey();

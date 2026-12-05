@@ -11,6 +11,11 @@ import static org.junit.Assert.assertEquals;
  */
 public class ShellTtyAuthUtilTest {
 
+    /**
+     * 执行recognizesPromptSplitAcrossChunks处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void recognizesPromptSplitAcrossChunks() throws Exception {
         ShellTtyAuthUtil util = new ShellTtyAuthUtil();
@@ -22,6 +27,11 @@ public class ShellTtyAuthUtilTest {
         assertEquals("alice\r\n", writer.toString());
     }
 
+    /**
+     * 执行recognizesUsernamePromptVariants处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void recognizesUsernamePromptVariants() throws Exception {
         String[] prompts = {"login:", "login as:", "login id:", "host login:", "User Name:", "Username:",
@@ -34,6 +44,11 @@ public class ShellTtyAuthUtilTest {
         }
     }
 
+    /**
+     * 执行recognizes密码PromptVariants处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void recognizesPasswordPromptVariants() throws Exception {
         String[] prompts = {"Password: ", "passwd：", "Enter current password:",
@@ -47,6 +62,11 @@ public class ShellTtyAuthUtilTest {
         }
     }
 
+    /**
+     * 执行ignoresPasswordsThatShouldNotBeAutoFilled处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void ignoresPasswordsThatShouldNotBeAutoFilled() throws Exception {
         String[] prompts = {"New password:", "Retype new password:", "Verification code:",
@@ -59,6 +79,11 @@ public class ShellTtyAuthUtilTest {
         }
     }
 
+    /**
+     * 执行ignoresAnsi控件Sequences处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void ignoresAnsiAndControlSequences() throws Exception {
         String prompt = "Welcome\r\n\u001B[32mPassword:\u001B[0m \u0000";
@@ -70,6 +95,11 @@ public class ShellTtyAuthUtilTest {
         assertEquals("secret\r\n", writer.toString());
     }
 
+    /**
+     * 执行recognizesAnsiSequenceSplitAcrossChunks处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void recognizesAnsiSequenceSplitAcrossChunks() throws Exception {
         StringWriter writer = new StringWriter();
@@ -83,6 +113,11 @@ public class ShellTtyAuthUtilTest {
         assertEquals("secret\r\n", writer.toString());
     }
 
+    /**
+     * 执行ignoresLoginHistory处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void ignoresLoginHistory() throws Exception {
         StringWriter writer = new StringWriter();
@@ -95,6 +130,11 @@ public class ShellTtyAuthUtilTest {
         assertEquals("", writer.toString());
     }
 
+    /**
+     * 执行doesNotCompleteOnHashInBannerBefore密码处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void doesNotCompleteOnHashInBannerBeforePassword() throws Exception {
         StringWriter writer = new StringWriter();
@@ -107,6 +147,11 @@ public class ShellTtyAuthUtilTest {
         assertEquals("alice\r\nsecret\r\n", writer.toString());
     }
 
+    /**
+     * 将retries密码OnlyUp转换为Configured限制
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void retriesPasswordOnlyUpToConfiguredLimit() throws Exception {
         StringWriter writer = new StringWriter();
@@ -118,6 +163,11 @@ public class ShellTtyAuthUtilTest {
         assertEquals("secret\rsecret\r", writer.toString());
     }
 
+    /**
+     * 执行doesNot写入BlankCredentials处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void doesNotWriteBlankCredentials() throws Exception {
         StringWriter writer = new StringWriter();
@@ -129,6 +179,11 @@ public class ShellTtyAuthUtilTest {
         assertEquals("", writer.toString());
     }
 
+    /**
+     * 执行completionStopsFurtherAuthentication处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void completionStopsFurtherAuthentication() throws Exception {
         StringWriter writer = new StringWriter();
@@ -140,6 +195,11 @@ public class ShellTtyAuthUtilTest {
         assertEquals("", writer.toString());
     }
 
+    /**
+     * 执行completesAfterShellPrompt处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void completesAfterShellPrompt() throws Exception {
         StringWriter writer = new StringWriter();
@@ -154,6 +214,11 @@ public class ShellTtyAuthUtilTest {
         assertEquals("secret\r\n", writer.toString());
     }
 
+    /**
+     * 执行completesAfterUnicodeShellPrompt处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void completesAfterUnicodeShellPrompt() throws Exception {
         StringWriter writer = new StringWriter();
@@ -166,6 +231,11 @@ public class ShellTtyAuthUtilTest {
         assertEquals("secret\r\n", writer.toString());
     }
 
+    /**
+     * 执行doesNotTreatEarlier输出AsShellPrompt处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void doesNotTreatEarlierOutputAsShellPrompt() throws Exception {
         StringWriter writer = new StringWriter();

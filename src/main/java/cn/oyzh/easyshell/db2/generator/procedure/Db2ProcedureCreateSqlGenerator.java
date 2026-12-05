@@ -9,7 +9,7 @@ import cn.oyzh.fx.db.param.DBProcedureCreateParam;
  * Db2创建存储过程SQL生成器
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2026-11-29
  */
 public class Db2ProcedureCreateSqlGenerator extends DBSqlGenerator {
 

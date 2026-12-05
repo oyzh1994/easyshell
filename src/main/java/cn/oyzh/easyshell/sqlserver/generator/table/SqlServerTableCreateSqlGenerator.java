@@ -26,7 +26,7 @@ import java.util.List;
  * SqlServer建表SQL生成器
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2026-11-06
  */
 public class SqlServerTableCreateSqlGenerator extends DBSqlGenerator {
 
@@ -312,6 +312,15 @@ public class SqlServerTableCreateSqlGenerator extends DBSqlGenerator {
         return "IDENTITY(1,1)";
     }
 
+    /**
+     * 获取commentSQL
+     *
+     * @param schema 参数
+     * @param tableName 表名称
+     * @param columnName 列名称
+     * @param comment 参数
+     * @return 结果字符串
+     */
     private String commentSql(String schema, String tableName, String columnName, Object comment) {
         String objectName = columnName == null
                 ? DBUtil.wrap(schema, tableName, DBDialect.SQLSERVER)

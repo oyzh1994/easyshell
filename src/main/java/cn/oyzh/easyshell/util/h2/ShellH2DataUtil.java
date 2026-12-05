@@ -45,7 +45,7 @@ import java.util.TreeMap;
 /**
  * H2 数据值和 DML 转换工具。
  *
- * @since 2026-11-02
+ * @since 2026-11-29
  */
 public final class ShellH2DataUtil {
 
@@ -60,6 +60,9 @@ public final class ShellH2DataUtil {
             .appendOffsetId()
             .toFormatter();
 
+    /**
+     * 构造ShellH2DataUtil实例
+     */
     private ShellH2DataUtil() {
     }
 
@@ -190,6 +193,14 @@ public final class ShellH2DataUtil {
         return builder.toString();
     }
 
+    /**
+     * 转换为插入SQL
+     *
+     * @param tableName 表名称
+     * @param columns 参数
+     * @param records 参数
+     * @return 结果字符串
+     */
     public static List<String> toInsertSql(String tableName, List<H2Column> columns,
                                            List<Map<String, Object>> records) {
         if (columns == null || columns.isEmpty()) {
@@ -214,6 +225,15 @@ public final class ShellH2DataUtil {
         return sqlList;
     }
 
+    /**
+     * 转换为更新SQL
+     *
+     * @param tableName 表名称
+     * @param columns 参数
+     * @param record 记录
+     * @param primaryKey primary键
+     * @return 结果字符串
+     */
     public static String toUpdateSql(String tableName, List<H2Column> columns,
                                      Map<String, Object> record, Map<String, Object> primaryKey) {
         if (columns == null || columns.isEmpty()) {
@@ -245,6 +265,16 @@ public final class ShellH2DataUtil {
                 + String.join(", ", assignments) + " WHERE " + String.join(" AND ", conditions) + ";";
     }
 
+    /**
+     * 转换为更新SQL
+     *
+     * @param tableName 表名称
+     * @param columns 参数
+     * @param record 记录
+     * @param original 原始值
+     * @param keyColumns 键Columns
+     * @return 结果字符串
+     */
     public static String toUpdateSql(String tableName, List<H2Column> columns,
                                      Map<String, Object> record, Map<String, Object> original,
                                      List<String> keyColumns) {
@@ -265,12 +295,29 @@ public final class ShellH2DataUtil {
                 + String.join(", ", assignments) + whereSql(columns, original, keyColumns) + ";";
     }
 
+    /**
+     * 转换为删除SQL
+     *
+     * @param tableName 表名称
+     * @param columns 参数
+     * @param original 原始值
+     * @param keyColumns 键Columns
+     * @return 结果字符串
+     */
     public static String toDeleteSql(String tableName, List<H2Column> columns,
                                      Map<String, Object> original, List<String> keyColumns) {
         return "DELETE FROM " + H2GeneratorUtil.quote(tableName)
                 + whereSql(columns, original, keyColumns) + ";";
     }
 
+    /**
+     * 获取whereSQL
+     *
+     * @param columns 参数
+     * @param original 原始值
+     * @param keyColumns 键Columns
+     * @return 结果字符串
+     */
     private static String whereSql(List<H2Column> columns, Map<String, Object> original,
                                    List<String> keyColumns) {
         List<String> conditions = new ArrayList<>();
@@ -292,6 +339,13 @@ public final class ShellH2DataUtil {
         return " WHERE " + String.join(" AND ", conditions);
     }
 
+    /**
+     * 规范化
+     *
+     * @param columns 参数
+     * @param record 记录
+     * @return 结果字符串
+     */
     public static Map<String, Object> normalize(List<H2Column> columns, Map<String, Object> record) {
         // 外部文件表头（如 CSV）与实际列名可能存在大小写差异，按大小写不敏感匹配
         Map<String, Object> lookup = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
@@ -310,6 +364,13 @@ public final class ShellH2DataUtil {
         return values;
     }
 
+    /**
+     * 规范化值
+     *
+     * @param column 列
+     * @param value 值
+     * @return 处理结果
+     */
     private static Object normalizeValue(H2Column column, Object value) {
         value = valueStandardization(column, value);
         if (value == null || value instanceof byte[]) {
@@ -401,6 +462,12 @@ public final class ShellH2DataUtil {
         return value;
     }
 
+    /**
+     * 转换为Local日期
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private static LocalDate toLocalDate(Object value) {
         if (value instanceof LocalDate date) {
             return date;
@@ -434,6 +501,12 @@ public final class ShellH2DataUtil {
         return null;
     }
 
+    /**
+     * 转换为时间文本
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String toTimeText(Object value) {
         if (value instanceof LocalTime time) {
             return time.format(TIME_FORMATTER);
@@ -474,6 +547,12 @@ public final class ShellH2DataUtil {
         return null;
     }
 
+    /**
+     * 解析BlobLiteral
+     *
+     * @param value 值
+     * @return 结果集合
+     */
     private static byte[] parseBlobLiteral(String value) {
         String text = value.trim();
         String hex = null;
@@ -496,6 +575,13 @@ public final class ShellH2DataUtil {
         }
     }
 
+    /**
+     * 格式化值
+     *
+     * @param value 值
+     * @param column 列
+     * @return 结果字符串
+     */
     public static String formatValue(Object value, H2Column column) {
         value = valueStandardization(column, value);
         if (value == null) {
@@ -577,6 +663,13 @@ public final class ShellH2DataUtil {
         return value;
     }
 
+    /**
+     * 插入Columns
+     *
+     * @param columns 参数
+     * @param record 记录
+     * @return 结果字符串
+     */
     private static List<String> insertColumns(List<H2Column> columns, Map<String, Object> record) {
         // 记录键来自外部文件表头，与实际列名可能存在大小写差异，按大小写不敏感匹配
         Map<String, Object> lookup = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);

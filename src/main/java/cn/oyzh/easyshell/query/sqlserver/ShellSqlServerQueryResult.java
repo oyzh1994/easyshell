@@ -18,7 +18,7 @@ import java.util.List;
  * SqlServer查询结果
  *
  * @author oyzh
- * @since 2025-11-06
+ * @since 2026-11-22
  */
 public abstract class ShellSqlServerQueryResult
         extends DBExecuteResult<SqlServerColumn, SqlServerRecord> {
@@ -33,11 +33,6 @@ public abstract class ShellSqlServerQueryResult
         return (List<SqlServerRecord>) super.getRecords();
     }
 
-    /**
-     * SQL Server 只有能安全定位来源表时才允许编辑。
-     *
-     * @return 是否可更新
-     */
     @Override
     public boolean isUpdatable() {
         return StringUtil.isNotBlank(this.tableName()) && super.isUpdatable();

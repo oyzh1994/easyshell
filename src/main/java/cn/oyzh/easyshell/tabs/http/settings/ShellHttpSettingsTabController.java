@@ -28,7 +28,7 @@ import java.util.concurrent.Future;
  * HTTP 设置标签页控制器。
  *
  * @author oyzh
- * @since 2026-11-07
+ * @since 2026-11-08
  */
 public class ShellHttpSettingsTabController extends RichTabController {
 

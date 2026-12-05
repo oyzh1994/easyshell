@@ -10,10 +10,15 @@ import javafx.scene.paint.Color;
  * MongoDB 视图类型节点值。
  *
  * @author oyzh
- * @since 2026-11-25
+ * @since 2025-11-06
  */
 public class ShellMongoViewsTreeItemValue extends RichTreeItemValue {
 
+    /**
+     * 构造ShellMongoViewsTreeItemValue实例
+     *
+     * @param item 参数
+     */
     public ShellMongoViewsTreeItemValue(ShellMongoViewsTreeItem item) {
         super(item);
     }

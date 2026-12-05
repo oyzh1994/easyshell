@@ -26,7 +26,7 @@ import java.util.List;
  * 由 ShellPostgresqlTypeFileWriter/ShellPostgresqlSqlTypeFileWriter 的方言逻辑合并而来。
  *
  * @author oyzh
- * @since 2026-12-03
+ * @since 2026-11-06
  */
 public class ShellPostgresqlDataFormatter extends ShellDBDataFormatter {
 
@@ -86,18 +86,6 @@ public class ShellPostgresqlDataFormatter extends ShellDBDataFormatter {
         return value.toString();
     }
 
-    /**
-     * JSON 导出前的原始值处理
-     * <p>
-     * {@link #parameterized} 会按文本语境转义 JSON 列（引号转成 {@code \"}），
-     * 而 JSON 文件由 {@code jsonValue} 再次序列化，会导致反斜杠二次转义、
-     * 导入端读出的值与原文不一致。因此 JSON 导出只做 PGobject 标准化。
-     *
-     * @param dbColumn 字段
-     * @param value    值
-     * @param config   导出配置
-     * @return 处理后的值
-     */
     @Override
     public Object jsonRawValue(DBColumn dbColumn, Object value, DBDataExportConfig config) {
         if (value != null && dbColumn instanceof PostgresqlColumn column && column.supportJson()) {

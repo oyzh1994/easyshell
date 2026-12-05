@@ -98,6 +98,11 @@ public class ShellSqliteFullUiParityTest {
             Map.entry("tabs-table-tabledesigntab/外键", 4500),
             Map.entry("tabs-table-tabledesigntab/选项", 4000));
 
+    /**
+     * 启动JavaFx
+     *
+     * @throws Exception 异常
+     */
     @BeforeClass
     public static void startJavaFx() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -110,6 +115,11 @@ public class ShellSqliteFullUiParityTest {
         Platform.runLater(() -> Application.setUserAgentStylesheet(ThemeManager.currentUserAgentStylesheet()));
     }
 
+    /**
+     * 执行generateFullUiParityReport处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void generateFullUiParityReport() throws Exception {
         List<PagePair> pairs = this.pagePairs();
@@ -146,6 +156,11 @@ public class ShellSqliteFullUiParityTest {
         }
     }
 
+    /**
+     * 执行generateTabContentParityReport处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void generateTabContentParityReport() throws Exception {
         List<PagePair> pairs = this.pagePairs();
@@ -191,6 +206,13 @@ public class ShellSqliteFullUiParityTest {
         }
     }
 
+    /**
+     * 获取renderAll
+     *
+     * @param pairs 参数
+     * @return 结果集合
+     * @throws IOException 异常
+     */
     private List<PageResult> renderAll(List<PagePair> pairs) throws IOException {
         Files.createDirectories(REPORT_ROOT);
         List<PageResult> results = new ArrayList<>();
@@ -223,6 +245,13 @@ public class ShellSqliteFullUiParityTest {
         return results;
     }
 
+    /**
+     * 获取renderAllTabs
+     *
+     * @param pairs 参数
+     * @return 结果集合
+     * @throws IOException 异常
+     */
     private List<TabResult> renderAllTabs(List<PagePair> pairs) throws IOException {
         Path tabRoot = REPORT_ROOT.resolve("tabs");
         Files.createDirectories(tabRoot);
@@ -284,6 +313,14 @@ public class ShellSqliteFullUiParityTest {
         return results;
     }
 
+    /**
+     * 创建场景
+     *
+     * @param root 根
+     * @param width 宽度
+     * @param height 高度
+     * @return 处理结果
+     */
     private Scene createScene(Parent root, int width, int height) {
         Scene scene = new Scene(root, width, height);
         root.applyCss();
@@ -291,6 +328,14 @@ public class ShellSqliteFullUiParityTest {
         return scene;
     }
 
+    /**
+     * 查询
+     *
+     * @param pane 参数
+     * @param tab 参数
+     * @param scene 场景
+     * @param root 根
+     */
     private void select(TabPane pane, Tab tab, Scene scene, Parent root) {
         pane.getSelectionModel().select(tab);
         root.applyCss();
@@ -303,12 +348,24 @@ public class ShellSqliteFullUiParityTest {
         scene.getRoot().layout();
     }
 
+    /**
+     * 查找TabPane
+     *
+     * @param root 根
+     * @return 处理结果
+     */
     private TabPane findTabPane(Parent root) {
         List<TabPane> panes = new ArrayList<>();
         this.collectTabPanes(root, panes);
         return panes.stream().max(Comparator.comparingInt(pane -> pane.getTabs().size())).orElse(null);
     }
 
+    /**
+     * 收集TabPanes
+     *
+     * @param node 节点
+     * @param panes 参数
+     */
     private void collectTabPanes(Node node, List<TabPane> panes) {
         if (node instanceof TabPane pane) {
             panes.add(pane);
@@ -320,6 +377,13 @@ public class ShellSqliteFullUiParityTest {
         }
     }
 
+    /**
+     * 查找Tab
+     *
+     * @param pane 参数
+     * @param source 来源
+     * @return 处理结果
+     */
     private Tab findTab(TabPane pane, Tab source) {
         for (Tab tab : pane.getTabs()) {
             if (source.getId() != null && source.getId().equals(tab.getId())) {
@@ -334,6 +398,12 @@ public class ShellSqliteFullUiParityTest {
         return null;
     }
 
+    /**
+     * 获取快照节点
+     *
+     * @param node 节点
+     * @return 处理结果
+     */
     private Snapshot snapshotNode(Node node) {
         if (node instanceof Parent parent) {
             parent.applyCss();
@@ -352,14 +422,33 @@ public class ShellSqliteFullUiParityTest {
         return new Snapshot(image, pixels, nonBlank);
     }
 
+    /**
+     * 获取tab名称
+     *
+     * @param tab 参数
+     * @return 结果字符串
+     */
     private String tabName(Tab tab) {
         return tab.getText() == null ? String.valueOf(tab.getId()) : tab.getText();
     }
 
+    /**
+     * 获取safe名称
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private String safeName(String value) {
         return value.replaceAll("[^\\p{L}\\p{N}]+", "_");
     }
 
+    /**
+     * 加载
+     *
+     * @param resource 参数
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private LoadedPage load(String resource) throws IOException {
         FXMLLoader loader = new FXMLLoader(ShellSqliteFullUiParityTest.class.getResource(resource));
         loader.setResources(I18nResourceBundle.INSTANCE);
@@ -370,6 +459,14 @@ public class ShellSqliteFullUiParityTest {
                 Double.isFinite(height) ? (int) Math.ceil(height) : 0);
     }
 
+    /**
+     * 获取快照
+     *
+     * @param root 根
+     * @param width 宽度
+     * @param height 高度
+     * @return 处理结果
+     */
     private Snapshot snapshot(Parent root, int width, int height) {
         Scene scene = new Scene(root, width, height);
         root.applyCss();
@@ -387,6 +484,13 @@ public class ShellSqliteFullUiParityTest {
         return new Snapshot(image, pixels, nonBlank);
     }
 
+    /**
+     * 比较大小
+     *
+     * @param left 参数
+     * @param right 参数
+     * @return 处理结果
+     */
     private Diff compare(Snapshot left, Snapshot right) {
         assertEquals("snapshot width", left.width(), right.width());
         assertEquals("snapshot height", left.height(), right.height());
@@ -421,6 +525,13 @@ public class ShellSqliteFullUiParityTest {
         return new Diff(differentPixels, maxChannelDelta, minX, minY, maxX, maxY, diffImage);
     }
 
+    /**
+     * 获取通道Delta
+     *
+     * @param left 参数
+     * @param right 参数
+     * @return 处理结果
+     */
     private int channelDelta(int left, int right) {
         int delta = 0;
         for (int shift = 0; shift <= 24; shift += 8) {
@@ -429,6 +540,12 @@ public class ShellSqliteFullUiParityTest {
         return delta;
     }
 
+    /**
+     * 获取pixels
+     *
+     * @param image 图片
+     * @return 结果集合
+     */
     private int[] pixels(WritableImage image) {
         int width = (int) image.getWidth();
         int height = (int) image.getHeight();
@@ -438,10 +555,25 @@ public class ShellSqliteFullUiParityTest {
         return pixels;
     }
 
+    /**
+     * 写入图片
+     *
+     * @param name 名称
+     * @param image 图片
+     * @throws IOException 异常
+     */
     private void writeImage(String name, WritableImage image) throws IOException {
         this.writeImage(REPORT_ROOT, name, image);
     }
 
+    /**
+     * 写入图片
+     *
+     * @param directory 目录
+     * @param name 名称
+     * @param image 图片
+     * @throws IOException 异常
+     */
     private void writeImage(Path directory, String name, WritableImage image) throws IOException {
         Files.createDirectories(directory);
         BufferedImage buffered = new BufferedImage((int) image.getWidth(), (int) image.getHeight(),
@@ -452,6 +584,12 @@ public class ShellSqliteFullUiParityTest {
         ImageIO.write(buffered, "png", directory.resolve(name).toFile());
     }
 
+    /**
+     * 写入Report
+     *
+     * @param results 参数
+     * @throws IOException 异常
+     */
     private void writeReport(List<PageResult> results) throws IOException {
         StringBuilder report = new StringBuilder();
         report.append("# SQLite 全页面 UI 像素差异诊断\n\n");
@@ -471,6 +609,12 @@ public class ShellSqliteFullUiParityTest {
         Files.writeString(REPORT_ROOT.resolve("report.md"), report.toString(), StandardCharsets.UTF_8);
     }
 
+    /**
+     * 写入TabReport
+     *
+     * @param results 参数
+     * @throws IOException 异常
+     */
     private void writeTabReport(List<TabResult> results) throws IOException {
         StringBuilder report = new StringBuilder();
         report.append("# SQLite 页签内容区 UI 像素差异诊断\n\n");
@@ -494,10 +638,22 @@ public class ShellSqliteFullUiParityTest {
         Files.writeString(REPORT_ROOT.resolve("tab-report.md"), report.toString(), StandardCharsets.UTF_8);
     }
 
+    /**
+     * 获取markdownLink
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     private String markdownLink(String name) {
         return "[" + name + "](" + name + "-sqlite.png)";
     }
 
+    /**
+     * 获取pagePairs
+     *
+     * @return 结果集合
+     * @throws IOException 异常
+     */
     private List<PagePair> pagePairs() throws IOException {
         Map<String, PagePair> pairs = new LinkedHashMap<>();
         try (Stream<Path> paths = Files.walk(RESOURCE_ROOT)) {
@@ -521,16 +677,35 @@ public class ShellSqliteFullUiParityTest {
         return new ArrayList<>(pairs.values());
     }
 
+    /**
+     * 获取otherDialect
+     *
+     * @param resource 参数
+     * @param dialect 参数
+     * @return 结果字符串
+     */
     private String otherDialect(String resource, String dialect) {
         String value = resource.replace("/sqlite/", "/" + dialect + "/");
         value = value.replace("Sqlite", dialect.equals("mysql") ? "Mysql" : "Dameng");
         return value;
     }
 
+    /**
+     * 判断是否exists
+     *
+     * @param resource 参数
+     * @return 是否满足条件
+     */
     private boolean exists(String resource) {
         return this.getClass().getResource(resource) != null;
     }
 
+    /**
+     * 获取键
+     *
+     * @param resource 参数
+     * @return 结果字符串
+     */
     private String key(String resource) {
         String value = resource.substring(1).replace('/', '-').replace(".fxml", "");
         return value.replace("sqlite-", "").replace("shellSqlite", "").toLowerCase();
@@ -540,10 +715,20 @@ public class ShellSqliteFullUiParityTest {
     }
 
     private record Snapshot(WritableImage image, int[] pixels, boolean nonBlank) {
+        /**
+         * 获取宽度
+         *
+         * @return 处理结果
+         */
         int width() {
             return (int) this.image.getWidth();
         }
 
+        /**
+         * 获取高度
+         *
+         * @return 处理结果
+         */
         int height() {
             return (int) this.image.getHeight();
         }
@@ -554,6 +739,11 @@ public class ShellSqliteFullUiParityTest {
     }
 
     private record PagePair(String key, String sqlite, String mysql, String dameng) {
+        /**
+         * 获取名称
+         *
+         * @return 结果字符串
+         */
         String name() {
             return this.key;
         }

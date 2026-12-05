@@ -12,7 +12,7 @@ import javafx.beans.property.SimpleStringProperty;
  * 所属实例与注释等展示性信息，不提供排序规则/字符集等实例级参数。
  *
  * @author oyzh
- * @since 2026-12-03
+ * @since 2026-09-02
  */
 public class Db2Database extends DBObject implements DBDatabase {
 

@@ -16,7 +16,7 @@ import javafx.scene.paint.Color;
  * SQLite 查询提示列表。
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellSqliteQueryPromptListView extends ShellQueryPromptListView<ShellSqliteQueryPromptItem> {
 

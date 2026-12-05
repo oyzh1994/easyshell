@@ -15,6 +15,11 @@ public class LLMSkillStore extends JdbcStandardStore<LLMSkill> {
 
     public static final LLMSkillStore INSTANCE = new LLMSkillStore();
 
+    /**
+     * 查询Enabled
+     *
+     * @return 结果集合
+     */
     public List<LLMSkill> selectEnabled() {
         List<LLMSkill> skills = super.selectList();
         if (skills == null) {
@@ -23,6 +28,13 @@ public class LLMSkillStore extends JdbcStandardStore<LLMSkill> {
         return skills.stream().filter(LLMSkill::isEnabled).toList();
     }
 
+    /**
+     * 设置Enabled
+     *
+     * @param skill 参数
+     * @param enabled 参数
+     * @return 是否满足条件
+     */
     public boolean setEnabled(LLMSkill skill, boolean enabled) {
         if (skill == null || skill.getUid() == null) {
             return false;
@@ -31,6 +43,13 @@ public class LLMSkillStore extends JdbcStandardStore<LLMSkill> {
         return super.update(skill);
     }
 
+    /**
+     * 设置ScriptEnabled
+     *
+     * @param skill 参数
+     * @param scriptEnabled scriptEnabled
+     * @return 是否满足条件
+     */
     public boolean setScriptEnabled(LLMSkill skill, boolean scriptEnabled) {
         if (skill == null || skill.getUid() == null) {
             return false;
@@ -44,6 +63,13 @@ public class LLMSkillStore extends JdbcStandardStore<LLMSkill> {
         return false;
     }
 
+    /**
+     * 判断是否名称Exists
+     *
+     * @param name 名称
+     * @param excludeUid excludeUid
+     * @return 是否满足条件
+     */
     public boolean nameExists(String name, String excludeUid) {
         if (name == null || name.isBlank()) {
             return false;

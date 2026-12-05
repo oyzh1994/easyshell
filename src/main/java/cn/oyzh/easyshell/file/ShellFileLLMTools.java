@@ -38,17 +38,36 @@ public class ShellFileLLMTools<E extends ShellFile> implements LLMTools {
 
     private ShellFileClient<E> client;
 
+    /**
+     * 构造ShellFileLLMTools实例
+     */
     public ShellFileLLMTools() {
     }
 
+    /**
+     * 构造ShellFileLLMTools实例
+     *
+     * @param client 客户端
+     */
     public ShellFileLLMTools(ShellFileClient<E> client) {
         this.client = client;
     }
 
+    /**
+     * 设置客户端
+     *
+     * @param client 客户端
+     */
     public void setClient(ShellFileClient<E> client) {
         this.client = client;
     }
 
+    /**
+     * 获取列表Files
+     *
+     * @param path 路径
+     * @return 结果字符串
+     */
     @Tool(name = "list_files", value = "List files and directories at a remote path")
     public String listFiles(
             @P(name = "path", value = "Absolute remote directory path") String path) {
@@ -78,6 +97,12 @@ public class ShellFileLLMTools<E extends ShellFile> implements LLMTools {
         }
     }
 
+    /**
+     * 获取文件信息
+     *
+     * @param path 路径
+     * @return 获取到的文件信息
+     */
     @Tool(name = "get_file_info", value = "Get metadata for a remote file or directory")
     public String getFileInfo(
             @P(name = "path", value = "Absolute remote file or directory path") String path) {
@@ -93,6 +118,12 @@ public class ShellFileLLMTools<E extends ShellFile> implements LLMTools {
         }
     }
 
+    /**
+     * 获取exists
+     *
+     * @param path 路径
+     * @return 结果字符串
+     */
     @Tool(name = "check_remote_path_exists", value = "Check whether a remote path exists")
     public String exists(
             @P(name = "path", value = "Absolute remote path") String path) {
@@ -104,6 +135,11 @@ public class ShellFileLLMTools<E extends ShellFile> implements LLMTools {
         }
     }
 
+    /**
+     * 获取Remote连接信息
+     *
+     * @return 获取到的Remote连接信息
+     */
     @Tool(name = "get_remote_connection_info", value = "Get read-only metadata for the bound file connection and its current working directory")
     public String getRemoteConnectionInfo() {
         try {
@@ -121,6 +157,11 @@ public class ShellFileLLMTools<E extends ShellFile> implements LLMTools {
         }
     }
 
+    /**
+     * 获取服务端版本
+     *
+     * @return 获取到的服务端版本
+     */
     @Tool(name = "file_get_server_version", value = "Get remote file server version or protocol information when the protocol exposes a server version")
     public String getServerVersion() {
         try {
@@ -139,6 +180,12 @@ public class ShellFileLLMTools<E extends ShellFile> implements LLMTools {
         }
     }
 
+    /**
+     * 解析Remote路径
+     *
+     * @param path 路径
+     * @return 结果字符串
+     */
     @Tool(name = "resolve_remote_path", value = "Resolve a relative or absolute remote path against the bound connection")
     public String resolveRemotePath(
             @P(name = "path", value = "Remote path to resolve; empty resolves to the remote root") String path) {
@@ -150,6 +197,12 @@ public class ShellFileLLMTools<E extends ShellFile> implements LLMTools {
         }
     }
 
+    /**
+     * 创建文件
+     *
+     * @param path 路径
+     * @return 结果字符串
+     */
     @Tool(name = "create_remote_file", value = "Create an empty remote file")
     public String createFile(
             @P(name = "path", value = "Absolute remote file path") String path) {
@@ -162,6 +215,12 @@ public class ShellFileLLMTools<E extends ShellFile> implements LLMTools {
         }
     }
 
+    /**
+     * 创建目录
+     *
+     * @param path 路径
+     * @return 结果字符串
+     */
     @Tool(name = "create_remote_directory", value = "Create one remote directory")
     public String createDirectory(
             @P(name = "path", value = "Absolute remote directory path") String path) {
@@ -177,6 +236,12 @@ public class ShellFileLLMTools<E extends ShellFile> implements LLMTools {
         }
     }
 
+    /**
+     * 创建目录Recursive
+     *
+     * @param path 路径
+     * @return 结果字符串
+     */
     @Tool(name = "create_remote_directory_recursive", value = "Create all missing remote directories in a path")
     public String createDirectoryRecursive(
             @P(name = "path", value = "Absolute remote directory path") String path) {
@@ -192,6 +257,13 @@ public class ShellFileLLMTools<E extends ShellFile> implements LLMTools {
         }
     }
 
+    /**
+     * 重命名
+     *
+     * @param path 路径
+     * @param newName new名称
+     * @return 结果字符串
+     */
     @Tool(name = "rename_remote_file_or_directory", value = "Rename a remote file or directory within the same parent directory")
     public String rename(
             @P(name = "path", value = "Absolute current remote path") String path,
@@ -216,6 +288,12 @@ public class ShellFileLLMTools<E extends ShellFile> implements LLMTools {
         }
     }
 
+    /**
+     * 删除文件
+     *
+     * @param path 路径
+     * @return 结果字符串
+     */
     @Tool(name = "delete_remote_file", value = "Delete one remote file")
     public String deleteFile(
             @P(name = "path", value = "Absolute remote file path") String path) {
@@ -235,6 +313,12 @@ public class ShellFileLLMTools<E extends ShellFile> implements LLMTools {
         }
     }
 
+    /**
+     * 删除目录
+     *
+     * @param path 路径
+     * @return 结果字符串
+     */
     @Tool(name = "delete_remote_directory", value = "Delete one remote directory using the connection protocol's non-recursive semantics")
     public String deleteDirectory(
             @P(name = "path", value = "Absolute remote directory path") String path) {
@@ -254,6 +338,12 @@ public class ShellFileLLMTools<E extends ShellFile> implements LLMTools {
         }
     }
 
+    /**
+     * 删除目录Recursive
+     *
+     * @param path 路径
+     * @return 结果字符串
+     */
     @Tool(name = "delete_remote_directory_recursive", value = "Recursively delete a remote directory and all contents")
     public String deleteDirectoryRecursive(
             @P(name = "path", value = "Absolute remote directory path") String path) {
@@ -273,6 +363,13 @@ public class ShellFileLLMTools<E extends ShellFile> implements LLMTools {
         }
     }
 
+    /**
+     * 读取文本文件
+     *
+     * @param path 路径
+     * @param maxBytes 最大值字节数组
+     * @return 结果字符串
+     */
     @Tool(name = "read_remote_text_file", value = "Read up to 64 KiB of text from a remote file")
     public String readTextFile(
             @P(name = "path", value = "Absolute remote file path") String path,
@@ -304,6 +401,13 @@ public class ShellFileLLMTools<E extends ShellFile> implements LLMTools {
         }
     }
 
+    /**
+     * 写入文本文件
+     *
+     * @param path 路径
+     * @param content 参数
+     * @return 结果字符串
+     */
     @Tool(name = "write_remote_text_file", value = "Create or overwrite a remote text file")
     public String writeTextFile(
             @P(name = "path", value = "Absolute remote file path") String path,
@@ -330,6 +434,13 @@ public class ShellFileLLMTools<E extends ShellFile> implements LLMTools {
         }
     }
 
+    /**
+     * 设置Permissions
+     *
+     * @param path 路径
+     * @param permissions 参数
+     * @return 结果字符串
+     */
     @Tool(name = "set_remote_file_permissions", value = "Set Unix-style permissions on a remote file or directory")
     public String setPermissions(
             @P(name = "path", value = "Absolute remote path") String path,
@@ -347,6 +458,13 @@ public class ShellFileLLMTools<E extends ShellFile> implements LLMTools {
         }
     }
 
+    /**
+     * 上传Local文件
+     *
+     * @param localPath local路径
+     * @param remotePath remote路径
+     * @return 结果字符串
+     */
     @Tool(name = "upload_local_file", value = "Upload one local file to the bound remote connection")
     public String uploadLocalFile(
             @P(name = "localPath", value = "Absolute local file path") String localPath,
@@ -363,6 +481,13 @@ public class ShellFileLLMTools<E extends ShellFile> implements LLMTools {
         }
     }
 
+    /**
+     * 下载Remote文件
+     *
+     * @param remotePath remote路径
+     * @param localPath local路径
+     * @return 结果字符串
+     */
     @Tool(name = "download_remote_file", value = "Download one remote file to a local path")
     public String downloadRemoteFile(
             @P(name = "remotePath", value = "Absolute remote file path") String remotePath,
@@ -417,6 +542,13 @@ public class ShellFileLLMTools<E extends ShellFile> implements LLMTools {
         return base + "\n\n" + environment + "\n\n" + languageRule + "\n\n" + executionModeText;
     }
 
+    /**
+     * 规范化路径
+     *
+     * @param path 路径
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private String normalizePath(String path) throws Exception {
         if (path == null || path.isBlank()) {
             return "/";
@@ -425,10 +557,23 @@ public class ShellFileLLMTools<E extends ShellFile> implements LLMTools {
         return resolved == null || resolved.isBlank() ? "/" : resolved;
     }
 
+    /**
+     * 获取文件信息IfPresent
+     *
+     * @param remotePath remote路径
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private E fileInfoIfPresent(String remotePath) throws Exception {
         return this.client.exist(remotePath) ? this.client.fileInfo(remotePath) : null;
     }
 
+    /**
+     * 获取local文件
+     *
+     * @param localPath local路径
+     * @return 处理结果
+     */
     private Path localFile(String localPath) {
         if (localPath == null || localPath.isBlank()) {
             throw new IllegalArgumentException("Local path is required.");
@@ -436,6 +581,14 @@ public class ShellFileLLMTools<E extends ShellFile> implements LLMTools {
         return Path.of(localPath.trim()).toAbsolutePath().normalize();
     }
 
+    /**
+     * 读取Remote
+     *
+     * @param file 文件
+     * @param limit 限制
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private ReadResult readRemote(E file, int limit) throws Exception {
         try (InputStream input = this.client.getStream(file, null)) {
             byte[] bytes = input.readNBytes(limit + 1);
@@ -444,6 +597,12 @@ public class ShellFileLLMTools<E extends ShellFile> implements LLMTools {
         }
     }
 
+    /**
+     * 判断是否为Binary
+     *
+     * @param bytes 字节数组
+     * @return 是否满足条件
+     */
     private boolean isBinary(byte[] bytes) {
         int count = Math.min(bytes.length, 8192);
         for (int index = 0; index < count; index++) {
@@ -454,6 +613,12 @@ public class ShellFileLLMTools<E extends ShellFile> implements LLMTools {
         return false;
     }
 
+    /**
+     * 解码文本
+     *
+     * @param bytes 字节数组
+     * @return 结果字符串
+     */
     private String decodeText(byte[] bytes) {
         Charset charset = this.client.getCharset();
         int offset = 0;
@@ -477,6 +642,12 @@ public class ShellFileLLMTools<E extends ShellFile> implements LLMTools {
         return new String(bytes, offset, bytes.length - offset, charset);
     }
 
+    /**
+     * 解析Permissions
+     *
+     * @param permissions 参数
+     * @return 处理结果
+     */
     private int parsePermissions(String permissions) {
         if (permissions == null || permissions.isBlank()) {
             throw new IllegalArgumentException("Permissions are required.");
@@ -500,6 +671,11 @@ public class ShellFileLLMTools<E extends ShellFile> implements LLMTools {
         return result;
     }
 
+    /**
+     * 获取working目录
+     *
+     * @return 结果字符串
+     */
     private String workingDirectory() {
         if (this.client.isWorkDirSupport()) {
             try {
@@ -510,6 +686,12 @@ public class ShellFileLLMTools<E extends ShellFile> implements LLMTools {
         return "-";
     }
 
+    /**
+     * 格式化文件
+     *
+     * @param file 文件
+     * @return 结果字符串
+     */
     private String formatFile(E file) {
         StringBuilder result = new StringBuilder();
         result.append("path: ").append(this.value(file.getFilePath())).append('\n');
@@ -523,6 +705,12 @@ public class ShellFileLLMTools<E extends ShellFile> implements LLMTools {
         return result.toString();
     }
 
+    /**
+     * 格式化文件行
+     *
+     * @param file 文件
+     * @return 结果字符串
+     */
     private String formatFileLine(E file) {
         return this.fileType(file)
                 + " | " + file.getFileSize()
@@ -530,6 +718,12 @@ public class ShellFileLLMTools<E extends ShellFile> implements LLMTools {
                 + " | " + this.value(file.getFilePath());
     }
 
+    /**
+     * 获取文件类型
+     *
+     * @param file 文件
+     * @return 结果字符串
+     */
     private String fileType(E file) {
         if (file.isLink()) {
             return "link";
@@ -543,12 +737,26 @@ public class ShellFileLLMTools<E extends ShellFile> implements LLMTools {
         return "other";
     }
 
+    /**
+     * 获取failure
+     *
+     * @param action 参数
+     * @param path 路径
+     * @param ex 异常
+     * @return 结果字符串
+     */
     private String failure(String action, String path, Exception ex) {
         String message = ex.getMessage();
         return action + " failed for " + this.value(path) + ": "
                 + (message == null || message.isBlank() ? ex.getClass().getSimpleName() : message);
     }
 
+    /**
+     * 获取值
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private String value(String value) {
         return value == null || value.isBlank() ? "-" : value;
     }

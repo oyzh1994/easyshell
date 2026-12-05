@@ -26,7 +26,7 @@ import java.util.List;
  * LLM provider list.
  *
  * @author oyzh
- * @since 2026-10-30
+ * @since 2026-10-31
  */
 @StageAttribute(
         stageStyle = FXStageStyle.EXTENDED,
@@ -45,6 +45,9 @@ public class ShellLLMProviderListController extends StageController {
 
     private List<LLMProvider> allItems = new ArrayList<>();
 
+    /**
+     * 添加
+     */
     @FXML
     private void add() {
         StageAdapter adapter = ShellViewFactory.addLLMProvider(this.getWindow());
@@ -58,6 +61,9 @@ public class ShellLLMProviderListController extends StageController {
         }
     }
 
+    /**
+     * 更新
+     */
     @FXML
     private void update() {
         LLMProvider provider = this.providerTableView.getSelectedItem();
@@ -74,6 +80,9 @@ public class ShellLLMProviderListController extends StageController {
         }
     }
 
+    /**
+     * 删除
+     */
     @FXML
     private void delete() {
         LLMProvider provider = this.providerTableView.getSelectedItem();
@@ -112,6 +121,9 @@ public class ShellLLMProviderListController extends StageController {
         this.stage.hideOnEscape();
     }
 
+    /**
+     * 应用Filter
+     */
     private void applyFilter() {
         this.providerTableView.setItem(ShellLLMListSearchUtil.filter(
                 this.allItems,

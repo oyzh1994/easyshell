@@ -30,7 +30,7 @@ import java.util.List;
  * MariaDB终端文本域
  *
  * @author oyzh
- * @since 2026-10-09
+ * @since 2026-06-16
  */
 public class MariadbTerminalPane extends DBTerminalPane {
 
@@ -45,6 +45,11 @@ public class MariadbTerminalPane extends DBTerminalPane {
      */
     private ShellMariadbClient client;
 
+    /**
+     * 获取客户端
+     *
+     * @return 获取到的客户端
+     */
     public ShellMariadbClient getClient() {
         return client;
     }
@@ -223,6 +228,11 @@ public class MariadbTerminalPane extends DBTerminalPane {
         }
     }
 
+    /**
+     * 获取ShellConnect
+     *
+     * @return 处理结果
+     */
     public ShellConnect shellConnect() {
         return this.getClient().getShellConnect();
     }
@@ -239,9 +249,6 @@ public class MariadbTerminalPane extends DBTerminalPane {
 //        this.saveFontSize();
 //    }
 
-    /**
-     * 保存字体大小
-     */
     @Override
     protected void saveFontSize() {
         ShellSetting setting = ShellSettingStore.SETTING;

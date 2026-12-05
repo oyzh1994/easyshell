@@ -27,6 +27,13 @@ public final class ShellRedisCommandSession implements AutoCloseable {
     private boolean watching;
     private int currentDb;
 
+    /**
+     * 构造ShellRedisCommandSession实例
+     *
+     * @param client 客户端
+     * @param jedis 参数
+     * @param cluster 集群
+     */
     ShellRedisCommandSession(ShellRedisClient client, Jedis jedis, JedisCluster cluster) {
         this.client = client;
         this.jedis = jedis;
@@ -35,6 +42,13 @@ public final class ShellRedisCommandSession implements AutoCloseable {
         this.currentDb = this.initialDb;
     }
 
+    /**
+     * 执行
+     *
+     * @param <T> 泛型类型
+     * @param command 命令
+     * @return 处理结果
+     */
     public <T> T execute(CommandObject<T> command) {
         this.checkOpen();
         List<Rawable> arguments = new ArrayList<>();
@@ -70,10 +84,21 @@ public final class ShellRedisCommandSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 判断是否为Transaction
+     *
+     * @return 是否满足条件
+     */
     public boolean isTransaction() {
         return this.transaction;
     }
 
+    /**
+     * 获取命令GetKeys
+     *
+     * @param command 命令
+     * @return 结果字符串
+     */
     public List<String> commandGetKeys(List<String> command) {
         ProtocolCommand commandType = () -> SafeEncoder.encode("COMMAND");
         CommandArguments arguments = new CommandArguments(commandType);
@@ -83,14 +108,28 @@ public final class ShellRedisCommandSession implements AutoCloseable {
         return response.stream().map(String::valueOf).toList();
     }
 
+    /**
+     * 判断是否为集群
+     *
+     * @return 是否满足条件
+     */
     public boolean isCluster() {
         return this.cluster != null;
     }
 
+    /**
+     * 获取文本
+     *
+     * @param argument 参数
+     * @return 结果字符串
+     */
     private static String text(Rawable argument) {
         return new String(argument.getRaw(), StandardCharsets.UTF_8);
     }
 
+    /**
+     * 检查Open
+     */
     private void checkOpen() {
         if (this.closed) {
             throw new IllegalStateException("Redis command session is closed");
@@ -119,6 +158,11 @@ public final class ShellRedisCommandSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 执行控件处理
+     *
+     * @param commandName 命令名称
+     */
     private void control(String commandName) {
         ProtocolCommand command = () -> SafeEncoder.encode(commandName);
         this.execute(new CommandObject<>(new CommandArguments(command), BuilderFactory.RAW_OBJECT));

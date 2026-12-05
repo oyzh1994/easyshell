@@ -44,12 +44,22 @@ public class FileChooserMultipleFiltersExample extends Application {
         }
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         launch(args);
     }
 
     public static class FileChooserMultipleFiltersExampleApp{
 
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         */
         public static void main(String[] args) {
             System.setProperty("javafx.embed.singleThread", "true");
 

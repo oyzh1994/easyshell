@@ -20,7 +20,7 @@ import java.util.List;
 /**
  * H2 记录过滤条件。
  *
- * @since 2026-11-02
+ * @since 2025-11-06
  */
 public class H2RecordFilter extends DBRecordFilter {
 
@@ -37,6 +37,11 @@ public class H2RecordFilter extends DBRecordFilter {
         return this.value = H2ConditionUtil.getNodeVal(this.valueBox.getChildren());
     }
 
+    /**
+     * 获取值控件
+     *
+     * @return 获取到的值控件
+     */
     public Node getValueControl() {
         this.updateValueControl();
         return this.valueBox;
@@ -77,6 +82,11 @@ public class H2RecordFilter extends DBRecordFilter {
         this.valueBox.setChild(nodes);
     }
 
+    /**
+     * 获取列控件
+     *
+     * @return 获取到的列控件
+     */
     public DBColumnComboBox getColumnControl() {
         DBColumnComboBox comboBox = new DBColumnComboBox(this.columns);
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> {
@@ -88,6 +98,11 @@ public class H2RecordFilter extends DBRecordFilter {
         return comboBox;
     }
 
+    /**
+     * 获取条件控件
+     *
+     * @return 获取到的条件控件
+     */
     public DBConditionComboBox getConditionControl() {
         H2ConditionUtil.ensureRegistered();
         DBConditionComboBox comboBox = new DBConditionComboBox(DBDialect.H2);
@@ -100,18 +115,38 @@ public class H2RecordFilter extends DBRecordFilter {
         return comboBox;
     }
 
+    /**
+     * 获取列
+     *
+     * @return 结果字符串
+     */
     public String column() {
         return this.column.getName();
     }
 
+    /**
+     * 判断是否为Require条件
+     *
+     * @return 是否满足条件
+     */
     public boolean isRequireCondition() {
         return this.condition.isRequireCondition();
     }
 
+    /**
+     * 获取条件
+     *
+     * @return 获取到的条件
+     */
     public DBCondition getCondition() {
         return this.condition;
     }
 
+    /**
+     * 设置条件
+     *
+     * @param condition 条件
+     */
     public void setCondition(DBCondition condition) {
         this.condition = condition;
     }

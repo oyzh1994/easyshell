@@ -25,6 +25,11 @@ import java.util.regex.Pattern;
  * @since 2026-09-02
  */
 public class ShellPostgresqlHelper {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellPostgresqlHelper() {
+    }
 
     //    public static String getFunctionDefinition(Connection connection, String functionName) throws Exception {
     //        String sql = "SELECT DBMS_METADATA.GET_DDL('FUNCTION', " + DBUtil.wrapData(functionName) + ") FROM DUAL";

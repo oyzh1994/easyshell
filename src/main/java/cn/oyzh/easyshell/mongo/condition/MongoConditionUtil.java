@@ -22,6 +22,11 @@ import java.util.regex.Pattern;
  * @since 2026-06-29
  */
 public class MongoConditionUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private MongoConditionUtil() {
+    }
 
     static {
         ensureRegistered();
@@ -180,6 +185,12 @@ public class MongoConditionUtil {
         return list;
     }
 
+    /**
+     * 获取标识Filter正则
+     *
+     * @param pattern 模式
+     * @return 处理结果
+     */
     public static Bson idFilterRegex(Pattern pattern) {
         return Filters.expr(
                 new Document("$regexMatch",
@@ -189,6 +200,12 @@ public class MongoConditionUtil {
         );
     }
 
+    /**
+     * 获取标识Filter正则Not
+     *
+     * @param pattern 模式
+     * @return 处理结果
+     */
     public static Bson idFilterRegexNot(Pattern pattern) {
         return Filters.expr(
                 new Document("$not",

@@ -22,6 +22,12 @@ import java.net.URISyntaxException;
 public class SvgTest extends Application {
 
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws URISyntaxException 异常
+     */
     public static void main(String[] args) throws URISyntaxException {
         launch(SvgTest.class, args);
     }
@@ -86,6 +92,12 @@ public class SvgTest extends Application {
 
     public static class SvgTestStart {
 
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         * @throws URISyntaxException 异常
+         */
         public static void main(String[] args) throws URISyntaxException {
             SvgTest.main(args);
         }

@@ -21,7 +21,7 @@ import java.util.Properties;
  * Schema仅作为运行时上下文，不对应连接配置字段。</p>
  *
  * @author oyzh
- * @since 2026-11-29
+ * @since 2026-11-18
  */
 public class ShellDb2ConnManager extends DBConnManager {
 
@@ -96,6 +96,13 @@ public class ShellDb2ConnManager extends DBConnManager {
                 + database.replaceFirst("^/+", "");
     }
 
+    /**
+     * 获取configureProxy
+     *
+     * @param config 配置
+     * @return 处理结果
+     * @throws SQLException 异常
+     */
     private ShellDb2ProxyTunnel configureProxy(DBConnConfig config) throws SQLException {
         String type = config.getProxyType();
         if (StringUtil.isBlank(config.getProxyHost()) || config.getProxyPort() == null || config.getProxyPort() <= 0) {
@@ -123,6 +130,12 @@ public class ShellDb2ConnManager extends DBConnManager {
         }
     }
 
+    /**
+     * 创建Proxy配置
+     *
+     * @param config 配置
+     * @return 处理结果
+     */
     private ShellProxyConfig createProxyConfig(DBConnConfig config) {
         ShellProxyConfig proxyConfig = new ShellProxyConfig();
         proxyConfig.setProtocol(config.getProxyType());
@@ -137,10 +150,21 @@ public class ShellDb2ConnManager extends DBConnManager {
         return proxyConfig;
     }
 
+    /**
+     * 判断是否为SocksProxy
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     private static boolean isSocksProxy(String type) {
         return StringUtil.equalsAnyIgnoreCase(type, "socks", "socks4", "socks5");
     }
 
+    /**
+     * 关闭Quietly
+     *
+     * @param closeable 参数
+     */
     private static void closeQuietly(AutoCloseable closeable) {
         if (closeable == null) {
             return;
@@ -151,6 +175,13 @@ public class ShellDb2ConnManager extends DBConnManager {
         }
     }
 
+    /**
+     * 执行useSchema处理
+     *
+     * @param connection 连接
+     * @param schema 参数
+     * @throws SQLException 异常
+     */
     private void useSchema(Connection connection, String schema) throws SQLException {
         String normalized = schema.trim();
         if (normalized.isEmpty() || normalized.length() > 128 || normalized.indexOf('\0') >= 0) {

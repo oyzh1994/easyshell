@@ -12,6 +12,9 @@ import javafx.scene.control.ListCell;
  */
 public class LLMModelContextWindowComboBox extends FXComboBox<Integer> {
 
+    /**
+     * 构造LLMModelContextWindowComboBox实例
+     */
     public LLMModelContextWindowComboBox() {
         this.setCellFactory(list -> new ContextWindowCell());
         this.setButtonCell(new ContextWindowCell());
@@ -19,11 +22,21 @@ public class LLMModelContextWindowComboBox extends FXComboBox<Integer> {
         this.setTokens(LLMModelContextWindowUtil.DEFAULT_TOKENS);
     }
 
+    /**
+     * 获取SelectedTokens
+     *
+     * @return 获取到的SelectedTokens
+     */
     public int getSelectedTokens() {
         Integer value = this.getValue();
         return value == null ? LLMModelContextWindowUtil.DEFAULT_TOKENS : value;
     }
 
+    /**
+     * 设置Tokens
+     *
+     * @param tokens 参数
+     */
     public void setTokens(int tokens) {
         int normalized = LLMModelContextWindowUtil.normalize(tokens);
         this.getSelectionModel().select(normalized);

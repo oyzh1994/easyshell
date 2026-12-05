@@ -97,7 +97,7 @@ import java.util.stream.Collectors;
  * SQLite 数据库客户端。
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellSqliteClient implements ShellBaseClient, DBClient {
 
@@ -107,18 +107,12 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * ShellSqliteClient
      *
      * @param shellConnect 参数
-     * @return 结果
      */
     public ShellSqliteClient(ShellConnect shellConnect) {
         this.shellConnect = shellConnect;
         this.registerStateListener();
     }
 
-    /**
-     * 获取方言
-     *
-     * @return 方言
-     */
     @Override
     public DBDialect dialect() {
         return DBDialect.SQLITE;
@@ -161,11 +155,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         return value.isEmpty() ? this.defaultDatabaseName() : value;
     }
 
-    /**
-     * 获取连接管理器
-     *
-     * @return 连接管理器
-     */
     @Override
     public ShellSqliteConnManager getConnManager() {
         if (this.connManager == null) {
@@ -175,11 +164,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         return this.connManager;
     }
 
-    /**
-     * 获取属性列表
-     *
-     * @return 结果映射
-     */
     @Override
     public Map<String, Object> getProperties() {
         if (this.properties == null) {
@@ -188,21 +172,11 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         return this.properties;
     }
 
-    /**
-     * 判断是否只读
-     *
-     * @return 是否只读
-     */
     @Override
     public boolean isReadonly() {
         return this.shellConnect.isReadonly();
     }
 
-    /**
-     * 关闭对象
-     *
-     * @return 结果
-     */
     @Override
     public synchronized void close() {
         try {
@@ -218,21 +192,11 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 获取连接信息
-     *
-     * @return 连接信息
-     */
     @Override
     public ShellConnect getShellConnect() {
         return this.shellConnect;
     }
 
-    /**
-     * 判断是否已连接
-     *
-     * @return 是否已连接
-     */
     @Override
     public boolean isConnected() {
         try {
@@ -246,12 +210,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 启动对象
-     *
-     * @param timeout 参数
-     * @return 结果
-     */
     @Override
     public synchronized void start(int timeout) throws Throwable {
         if (this.isConnected() || this.isConnecting()) {
@@ -276,11 +234,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 状态属性
-     *
-     * @return 属性
-     */
     @Override
     public ObjectProperty<ShellConnState> stateProperty() {
         return this.state;
@@ -288,11 +241,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
 
     // ===== 库与模式 =====
 
-    /**
-     * 查询数据库列表
-     *
-     * @return 数据库，不存在时返回 {@code null}
-     */
     @Override
     public List<SQLiteDatabase> selectDatabases() {
         return this.databases();
@@ -316,12 +264,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         return List.of(this.database("main"));
     }
 
-    /**
-     * 查询数据库。
-     *
-     * @param dbName 数据库名称
-     * @return 数据库
-     */
     @Override
     public SQLiteDatabase database(String dbName) {
         try {
@@ -344,12 +286,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 删除数据库
-     *
-     * @param database 库名称，可为空
-     * @return 是否成功
-     */
     @Override
     public boolean dropDatabase(String database) {
         throw new ShellException("SQLite不支持通过数据库连接删除数据库");
@@ -380,12 +316,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
 
     // ===== 表 =====
 
-    /**
-     * 查询指定表
-     *
-     * @param param 参数
-     * @return 表定义
-     */
     @Override
     public SQLiteTable selectTable(DBTableSelectParam param) {
         String dbName = this.databaseName(param.getDbName(), param.getSchema());
@@ -452,12 +382,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     //        return this.selectTables(param);
     //    }
 
-    /**
-     * 查询表列表
-     *
-     * @param param 参数
-     * @return 表列表
-     */
     @Override
     public List<SQLiteTable> selectTables(DBTableSelectParam param) {
         String dbName = this.databaseName(param.getDbName(), param.getSchema());
@@ -527,11 +451,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
                 table.isWithoutRowid(), table.isStrict()));
     }
 
-    /**
-     * 创建表
-     *
-     * @param param 参数
-     */
     @Override
     public void createTable(DBTableCreateParam<?> param) {
         List<String> sqlList = SQLiteTableCreateSqlGenerator.generateSql(param);
@@ -540,11 +459,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 修改表。SQLite 通过临时表重建实现，保留 SQLite 必要差异。
-     *
-     * @param param 参数
-     */
     @Override
     public void alertTable(DBTableAlertParam<?> param) {
         String sql = SQLiteTableAlertSqlGenerator.generateSqlSingle(param);
@@ -560,14 +474,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 重命名表。
-     *
-     * @param database 库名称
-     * @param schema   模式名称（SQLite 无模式层级，仅作旧调用兼容）
-     * @param oldName  原表名
-     * @param newName  新表名
-     */
     @Override
     public void renameTable(String database, String schema, String oldName, String newName) {
         String dbName = this.databaseName(database, schema);
@@ -586,16 +492,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 克隆表。
-     *
-     * @param database       库名称
-     * @param schema         模式名称（SQLite 无模式层级，仅作旧调用兼容）
-     * @param sourceName     源表名
-     * @param targetName     目标表名
-     * @param includeRecords 是否复制数据
-     * @return 目标表名
-     */
     @Override
     public String cloneTable(String database, String schema, String sourceName,
                              String targetName, boolean includeRecords) {
@@ -643,13 +539,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         return targetName;
     }
 
-    /**
-     * 清空表数据。
-     *
-     * @param database  库名称
-     * @param schema    模式名称（SQLite 无模式层级，仅作旧调用兼容）
-     * @param tableName 表名
-     */
     @Override
     public void clearTable(String database, String schema, String tableName) {
         String dbName = this.databaseName(database, schema);
@@ -658,13 +547,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
                 "DELETE FROM " + SQLiteGeneratorUtil.qualified(dbName, tableName));
     }
 
-    /**
-     * 清空表数据并重置 AUTOINCREMENT 序列。
-     *
-     * @param database  库名称
-     * @param schema    模式名称（SQLite 无模式层级，仅作旧调用兼容）
-     * @param tableName 表名
-     */
     @Override
     public void truncateTable(String database, String schema, String tableName) {
         String dbName = this.databaseName(database, schema);
@@ -679,13 +561,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         this.executeSqlSimple(dbName, null, script);
     }
 
-    /**
-     * 删除表。
-     *
-     * @param database  库名称
-     * @param schema    模式名称（SQLite 无模式层级，仅作旧调用兼容）
-     * @param tableName 表名
-     */
     @Override
     public void dropTable(String database, String schema, String tableName) {
         String dbName = this.databaseName(database, schema);
@@ -694,14 +569,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
                 "DROP TABLE " + SQLiteGeneratorUtil.qualified(dbName, tableName));
     }
 
-    /**
-     * 查询表的建表语句
-     *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @return 建表语句
-     */
     @Override
     public String showCreateTable(DBTable table) {
         String database = table.getDbName();
@@ -710,13 +577,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         return this.showCreate(this.databaseName(database, schema), tableName);
     }
 
-    /**
-     * 查询表数量
-     *
-     * @param database 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @return 数量
-     */
     @Override
     public int tableSize(String database, String schema) {
         String dbName = this.databaseName(database, schema);
@@ -743,12 +603,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     //        return this.selectView(param);
     //    }
 
-    /**
-     * 查询指定视图
-     *
-     * @param param 参数
-     * @return 视图定义
-     */
     @Override
     public SQLiteView selectView(DBViewSelectParam param) {
         String dbName = this.databaseName(param.getDbName(), param.getSchema());
@@ -818,12 +672,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     //        return this.selectViews(param);
     //    }
 
-    /**
-     * 查询视图列表
-     *
-     * @param param 参数
-     * @return 视图列表
-     */
     @Override
     public List<SQLiteView> selectViews(DBViewSelectParam param) {
         String dbName = this.databaseName(param.getDbName(), param.getSchema());
@@ -869,12 +717,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询视图字段
-     *
-     * @param param 查询参数
-     * @return 字段列表
-     */
     @Override
     public List<SQLiteColumn> viewColumns(DBColumnSelectParam param) {
         String dbName = this.databaseName(param.getDbName(), param.getSchema());
@@ -973,12 +815,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         return StringUtil.isBlank(filter) ? "" : " WHERE (" + filter.trim() + ")";
     }
 
-    /**
-     * 查询视图记录
-     *
-     * @param param 查询参数
-     * @return 记录列表
-     */
     @Override
     @SuppressWarnings("unchecked")
     public List<SQLiteRecord> viewRecords(DBRecordSelectParam<?, ?> param) {
@@ -989,14 +825,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         return this.selectRecords(selectParam);
     }
 
-    /**
-     * 判断视图是否存在
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param viewName 视图名称
-     * @return 是否存在
-     */
     @Override
     public boolean existView(String database, String schema, String viewName) {
         String dbName = this.databaseName(database, schema);
@@ -1004,34 +832,16 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
                 .anyMatch(item -> StringUtil.equalsIgnoreCase(item, viewName));
     }
 
-    /**
-     * 创建视图
-     *
-     * @param param 参数
-     */
     @Override
     public void createView(DBViewCreateParam<?> param) {
         this.executeSqlSimple(SQLiteViewCreateSqlGenerator.generateSqlSingle(param));
     }
 
-    /**
-     * 修改视图
-     *
-     * @param param 参数
-     */
     @Override
     public void alertView(DBViewAlertParam<?> param) {
         this.executeSqlSimple(SQLiteViewAlertSqlGenerator.generateSqlSingle(param));
     }
 
-    /**
-     * 重命名视图。
-     *
-     * @param database 库名称
-     * @param schema   模式名称（SQLite 无模式层级，仅作旧调用兼容）
-     * @param oldName  原视图名
-     * @param newName  新视图名
-     */
     @Override
     public void renameView(String database, String schema, String oldName, String newName) {
         String dbName = this.databaseName(database, schema);
@@ -1070,14 +880,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         this.executeScript(dbName, script.toString());
     }
 
-    /**
-     * 克隆视图
-     *
-     * @param database    库名称
-     * @param schema      模式名称（SQLite 无模式层级，仅作旧调用兼容）
-     * @param viewName    原视图名称
-     * @param newViewName 新视图名称
-     */
     @Override
     public void cloneView(String database, String schema, String viewName, String newViewName) {
         String dbName = this.databaseName(database, schema);
@@ -1092,11 +894,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
                 SQLiteViewCreateSqlGenerator.createView(newViewName, source.getDefinition()));
     }
 
-    /**
-     * 删除视图。
-     *
-     * @param view 视图
-     */
     @Override
     public void dropView(DBView view) {
         String dbName = this.databaseName(view.getDbName(), view.getSchema());
@@ -1105,14 +902,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
                 "DROP VIEW " + SQLiteGeneratorUtil.qualified(dbName, view.getName()));
     }
 
-    /**
-     * 查询视图的创建语句
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param viewName 视图名称
-     * @return 创建语句
-     */
     @Override
     public String showCreateView(DBView view) {
         String database = view.getDbName();
@@ -1121,13 +910,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         return this.showCreate(this.databaseName(database, schema), viewName);
     }
 
-    /**
-     * 查询视图数量
-     *
-     * @param database 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @return 数量
-     */
     @Override
     public int viewSize(String database, String schema) {
         String dbName = this.databaseName(database, schema);
@@ -1138,12 +920,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
 
     // ===== 字段 =====
 
-    /**
-     * 查询字段
-     *
-     * @param param 参数
-     * @return 字段列表
-     */
     @Override
     public List<SQLiteColumn> selectColumns(DBColumnSelectParam param) {
         String dbName = this.databaseName(param.getDbName(), param.getSchema());
@@ -1192,12 +968,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     //        return new SQLiteTriggers(this.selectTriggers(dbName, tableName));
     //    }
 
-    /**
-     * 查询检查约束
-     *
-     * @param param 参数
-     * @return 检查约束，不存在时返回 {@code null}
-     */
     @Override
     public List<SQLiteCheck> selectChecks(DBCheckSelectParam param) {
         String database = param.getDbName();
@@ -1249,12 +1019,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     //        return new SQLiteChecks(this.selectChecks(dbName, tableName));
     //    }
 
-    /**
-     * 查询外键
-     *
-     * @param param 参数
-     * @return 外键，不存在时返回 {@code null}
-     */
     @Override
     public List<SQLiteForeignKey> selectForeignKeys(DBForeignKeySelectParam param) {
         String database = param.getDbName();
@@ -1278,14 +1042,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         return foreignKeys;
     }
 
-    /**
-     * 查询主键
-     *
-     * @param dbName 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @param tableName 表名称
-     * @return 主键，不存在时返回 {@code null}
-     */
     @Override
     public List<String> selectPrimaryKeys(String dbName, String schema, String tableName) {
         return this.selectColumns(new DBColumnSelectParam(dbName, schema, tableName)).stream()
@@ -1335,12 +1091,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     //        return this.selectIndexes(new DBIndexSelectParam(dbName));
     //    }
 
-    /**
-     * 查询索引列表
-     *
-     * @param param 参数
-     * @return 索引，不存在时返回 {@code null}
-     */
     @Override
     public List<SQLiteIndex> selectIndexes(DBIndexSelectParam param) {
         // SQLite 为单文件数据库，直接在当前连接上查询
@@ -1365,14 +1115,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         return indexName != null && indexName.startsWith("sqlite_autoindex");
     }
 
-    /**
-     * 查询索引定义
-     *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param indexName 索引名称
-     * @return 索引定义
-     */
     @Override
     public String selectIndexDefinition(String database, String schema, String indexName) {
         String dbName = this.databaseName(database, schema);
@@ -1382,9 +1124,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     /**
      * 查询索引的创建语句
      *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param indexName 索引名称
+     * @param index 索引
      * @return 创建语句
      */
     public String showCreateIndex(DBIndex index) {
@@ -1394,13 +1134,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         return this.showCreate(this.databaseName(database, schema), indexName);
     }
 
-    /**
-     * 执行索引
-     *
-     * @param database 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @param sqlList SQL 列表
-     */
     @Override
     public void executeIndexSql(String database, String schema, List<String> sqlList) {
         if (sqlList == null || sqlList.isEmpty()) {
@@ -1432,12 +1165,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     //        return this.selectTriggers(param);
     //    }
 
-    /**
-     * 查询触发器列表
-     *
-     * @param param 参数
-     * @return 触发器，不存在时返回 {@code null}
-     */
     @Override
     public List<SQLiteTrigger> selectTriggers(DBTriggerSelectParam param) {
         DBObjects<SQLiteTrigger> triggers = new DBObjects<>();
@@ -1506,14 +1233,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     //        this.executeIndexSql(dbName, null, List.of(sql));
     //    }
 
-    /**
-     * 判断触发器是否存在
-     *
-     * @param database    库名称
-     * @param schema      模式名称
-     * @param triggerName 触发器名称
-     * @return 是否存在
-     */
     @Override
     public boolean existTrigger(String database, String schema, String triggerName) {
         String scope = this.databaseName(database, schema);
@@ -1535,11 +1254,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     //        this.executeTriggerSql(scope, null, List.of(sql));
     //    }
 
-    /**
-     * 删除触发器
-     *
-     * @param trigger 触发器
-     */
     @Override
     public void dropTrigger(DBTrigger trigger) {
         String scope = this.databaseName(trigger.getDbName(), trigger.getSchema());
@@ -1547,14 +1261,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         this.executeTriggerSql(scope, null, List.of(sql));
     }
 
-    /**
-     * 查询触发器的创建语句
-     *
-     * @param database    库名称
-     * @param schema      模式名称
-     * @param triggerName 触发器名称
-     * @return 创建语句
-     */
     @Override
     public String showCreateTrigger(DBTrigger trigger) {
         String database = trigger.getDbName();
@@ -1565,11 +1271,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
 
     // ===== 序列 =====
 
-    /**
-     * 修改序列
-     *
-     * @param param 参数
-     */
     @Override
     public void alertSequence(DBSequenceAlertParam<?> param) {
         // 该方言不提供序列修改能力
@@ -1577,12 +1278,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
 
     // ===== 例程（函数/过程） =====
 
-    /**
-     * 查询指定函数
-     *
-     * @param param 参数
-     * @return 函数信息
-     */
     @Override
     public SQLiteFunction selectFunction(DBFunctionSelectParam param) {
         return this.<SQLiteFunction>selectFunctionsSimple(param.getDbName(), param.getSchema()).stream()
@@ -1646,6 +1341,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * 查询 sqlite_master 中指定类型的对象名称。
      *
      * @param types 对象类型
+     * @param dbName 数据库名称
      * @return 对象名称列表
      */
     private List<String> objectNames(String dbName, String... types) {
@@ -1729,12 +1425,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         return triggers;
     }
 
-    /**
-     * 查询函数列表
-     *
-     * @param param 参数
-     * @return 函数列表
-     */
     @Override
     public List<SQLiteFunction> selectFunctions(DBFunctionSelectParam param) {
         List<SQLiteFunction> functions = new ArrayList<>();
@@ -1779,22 +1469,12 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         return functions;
     }
 
-    /**
-     * 创建函数。SQLite 无服务端持久化函数，支持生成列、表函数视图和 SQL 表达式模板。
-     *
-     * @param param 参数
-     */
     @Override
     public void createFunction(DBFunctionCreateParam<?> param) {
         SQLiteFunction.validate((SQLiteFunction) param.getFunction());
         this.executeSqlSimple(SQLiteFunctionCreateSqlGenerator.generateSqlSingle(param));
     }
 
-    /**
-     * 修改函数。SQLite 无服务端持久化函数，按创建逻辑重建。
-     *
-     * @param param 参数
-     */
     @Override
     public void alertFunction(DBFunctionAlertParam<?> param) {
         SQLiteFunction.validate((SQLiteFunction) param.getFunction());
@@ -1938,31 +1618,11 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         this.executeSqlSimple(dbName, null, "EXPLAIN " + sql);
     }
 
-    /**
-     * 克隆函数
-     * <p>
-     * SQLite 不支持在库内定义函数，只能通过驱动注册，故不支持克隆。
-     *
-     * @param database        库名称
-     * @param schema          模式名称
-     * @param functionName    原函数名称
-     * @param newFunctionName 新函数名称
-     */
     @Override
     public void cloneFunction(String database, String schema, String functionName, String newFunctionName) {
         throw new UnsupportedOperationException("SQLite does not support function cloning");
     }
 
-    /**
-     * 克隆过程
-     * <p>
-     * SQLite 不支持存储过程，故不支持克隆。
-     *
-     * @param database         库名称
-     * @param schema           模式名称
-     * @param procedureName    原过程名称
-     * @param newProcedureName 新过程名称
-     */
     @Override
     public void cloneProcedure(String database, String schema, String procedureName, String newProcedureName) {
         throw new UnsupportedOperationException("SQLite does not support procedure cloning");
@@ -2029,14 +1689,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询函数的创建语句。SQLite 不支持服务端持久化函数，返回扩展函数的定义（如有）。
-     *
-     * @param database     库名称
-     * @param schema       模式名称
-     * @param functionName 函数名称
-     * @return 创建语句
-     */
     @Override
     public String showCreateFunction(DBFunction function) {
         String database = function.getDbName();
@@ -2047,26 +1699,12 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         return full == null ? null : full.getDefinition();
     }
 
-    /**
-     * 查询函数数量
-     *
-     * @param database 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @return 数量
-     */
     @Override
     public int functionSize(String database, String schema) {
         String dbName = this.databaseName(database, schema);
         return this.selectFunctions(dbName, null).size();
     }
 
-    /**
-     * 查询存储过程数量
-     *
-     * @param database 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @return 数量
-     */
     @Override
     public int procedureSize(String database, String schema) {
         String dbName = this.databaseName(database, schema);
@@ -2075,12 +1713,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
 
     // ===== 记录 =====
 
-    /**
-     * 查询记录
-     *
-     * @param param 参数
-     * @return 记录，不存在时返回 {@code null}
-     */
     @Override
     public SQLiteRecord selectRecord(DBRecordSelectParam<?, ?> param) {
         String dbName = this.databaseName(param.getDbName(), param.getSchema());
@@ -2131,12 +1763,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 统计记录
-     *
-     * @param param 参数
-     * @return 数量
-     */
     @Override
     public long selectRecordCount(DBRecordSelectParam<?, ?> param) {
         StringBuilder builder = new StringBuilder("SELECT COUNT(*) FROM ")
@@ -2233,12 +1859,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         return records;
     }
 
-    /**
-     * 查询记录列表
-     *
-     * @param param 参数
-     * @return 记录列表
-     */
     @Override
     public List<SQLiteRecord> selectRecords(DBRecordSelectParam<?, ?> param) {
         String dbName = this.databaseName(param.getDbName(), param.getSchema());
@@ -2284,12 +1904,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 插入记录
-     *
-     * @param param 参数
-     * @return 受影响行数
-     */
     @Override
     public long insertRecord(DBRecordInsertParam<?> param) {
         if (param == null || param.getRecord() == null || param.getRecord().isEmpty()) {
@@ -2330,11 +1944,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 更新记录
-     *
-     * @return 受影响行数
-     */
     @Override
     public long updateRecord(DBRecordUpdateParam<?> param) {
         if (param == null || param.getUpdateRecord() == null || param.getUpdateRecord().isEmpty()) {
@@ -2383,11 +1992,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 删除记录
-     *
-     * @return 受影响行数
-     */
     @Override
     public long deleteRecord(DBRecordDeleteParam<?> param) {
         if (param == null) {
@@ -2452,17 +2056,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
 
     // ===== SQL 执行 =====
 
-    /**
-     * 批量执行SQL。
-     * <p>
-     * SQLite 单文件固定串行写入，库/模式与新连接参数均不参与连接定位，此处仅逐条执行并累计更新行数。
-     *
-     * @param database      库名称
-     * @param schema        模式名称
-     * @param sqlList       SQL列表
-     * @param newConnection 是否使用新连接，SQLite 单文件固定串行，此处忽略
-     * @return 更新数量
-     */
     @Override
     public int insertBatch(String database, String schema, List<String> sqlList, boolean newConnection) {
         if (sqlList == null || sqlList.isEmpty()) {
@@ -2496,12 +2089,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 执行单条SQL
-     *
-     * @param sql SQL
-     * @return 执行结果
-     */
     @Override
     public ShellSQLiteExecuteResult executeSingleSql(String dbName, String schema, String sql) {
         DBQueryResults<ShellSQLiteExecuteResult> results =
@@ -2520,14 +2107,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         return results.getResults().getFirst();
     }
 
-    /**
-     * 执行SQL
-     *
-     * @param database 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @param sql SQL 语句
-     * @return 执行结果
-     */
     @Override
     public DBQueryResults<? extends DBQueryResult> executeSql(String database, String schema, String sql) {
         DBQueryResults<ShellSQLiteExecuteResult> results = new DBQueryResults<>();
@@ -2724,24 +2303,11 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 执行SQL
-     *
-     * @param name 名称
-     * @param sql SQL 语句
-     * @return SQL
-     */
     @Override
     public DBRawQueryResults executeSqlRaw(String name, String sql) throws Exception {
         return this.executeSqlRaw(sql);
     }
 
-    /**
-     * 执行SQL
-     *
-     * @param sql SQL 语句
-     * @return SQL
-     */
     @Override
     public DBRawQueryResults executeSqlRaw(String sql) throws Exception {
         DBRawQueryResults results = new DBRawQueryResults();
@@ -2810,13 +2376,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         this.executeSqlSimple(null, null, sql);
     }
 
-    /**
-     * 在指定库中执行单条或脚本 SQL，失败时抛出异常。
-     *
-     * @param database 库名称
-     * @param schema   模式名称（SQLite 无模式层级，仅作旧调用兼容）
-     * @param sql      SQL
-     */
     @Override
     public void executeSqlSimple(String database, String schema, String sql) {
         DBQueryResults<? extends DBQueryResult> results = this.executeSql(database, schema, sql);
@@ -2825,12 +2384,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 执行 SQLite 查询计划分析。
-     *
-     * @param sql SQL
-     * @return 分析结果
-     */
     @Override
     public DBQueryResults<ShellSQLiteExecuteResult> explainSql(String dbName, String schema, String sql) {
         return this.explainSql(sql);
@@ -2945,6 +2498,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * 是否失效视图。
      *
      * @param viewName 视图名称
+     * @param dbName 数据库名称
      * @return 结果
      */
     private boolean isBrokenView(String dbName, String viewName) {
@@ -3076,12 +2630,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 获取对象
-     *
-     * @param statement 语句
-     * @return 结果
-     */
     @Override
     public Long getGeneratedKeys(Statement statement) throws Exception {
         try (ResultSet resultSet = statement.getGeneratedKeys()) {
@@ -3089,11 +2637,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 打印 SQL
-     *
-     * @param sql SQL 语句
-     */
     @Override
     public void printSql(String sql) {
         DBUtil.printSql(sql);
@@ -3124,31 +2667,16 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     //        return !this.selectPrimaryKeys(dbName, tableName).isEmpty();
     //    }
 
-    /**
-     * 查询客户端字符集
-     *
-     * @return 结果
-     */
     @Override
     public String selectClientCharacter() {
         return this.queryString("PRAGMA encoding");
     }
 
-    /**
-     * 查询产品信息
-     *
-     * @return 结果
-     */
     @Override
     public String selectProduct() {
         return "SQLite " + this.selectVersion();
     }
 
-    /**
-     * 查询版本
-     *
-     * @return 结果
-     */
     @Override
     public String selectVersion() {
         return this.queryString("SELECT sqlite_version()");
@@ -3158,12 +2686,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
 
     // 已下线：单作用域批量插入入口，统一使用 insertBatch(database, schema, sqlList, newConnection)
 
-    /**
-     * 判断是否端口
-     *
-     * @param feature 参数
-     * @return 是否成立
-     */
     @Override
     public boolean isSupportFeature(DBFeature feature) {
         return feature == DBFeature.CHECK;

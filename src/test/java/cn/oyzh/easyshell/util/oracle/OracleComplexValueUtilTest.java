@@ -49,6 +49,12 @@ public class OracleComplexValueUtilTest {
         assertSame(values, driver.values);
     }
 
+    /**
+     * 获取连接Proxy
+     *
+     * @param driver 参数
+     * @return 处理结果
+     */
     private static Connection connectionProxy(OracleDriverStub driver) {
         return (Connection) Proxy.newProxyInstance(
                 OracleComplexValueUtilTest.class.getClassLoader(),
@@ -66,6 +72,11 @@ public class OracleComplexValueUtilTest {
                 });
     }
 
+    /**
+     * 获取数组Proxy
+     *
+     * @return 处理结果
+     */
     private static Array arrayProxy() {
         return (Array) Proxy.newProxyInstance(
                 OracleComplexValueUtilTest.class.getClassLoader(),
@@ -78,6 +89,12 @@ public class OracleComplexValueUtilTest {
                 });
     }
 
+    /**
+     * 获取默认值值
+     *
+     * @param type 类型
+     * @return 处理结果
+     */
     private static Object defaultValue(Class<?> type) {
         if (!type.isPrimitive()) {
             return null;
@@ -122,11 +139,25 @@ public class OracleComplexValueUtilTest {
 
         private Object values;
 
+        /**
+         * 构造OracleDriverStub实例
+         *
+         * @param array 数组
+         * @param legacy 参数
+         */
         private OracleDriverStub(Array array, boolean legacy) {
             this.array = array;
             this.legacy = legacy;
         }
 
+        /**
+         * 创建Oracle数组
+         *
+         * @param typeName 类型名称
+         * @param values 值列表
+         * @return 处理结果
+         * @throws NoSuchMethodException 异常
+         */
         public Array createOracleArray(String typeName, Object values) throws NoSuchMethodException {
             if (this.legacy) {
                 throw new NoSuchMethodException("createOracleArray");
@@ -136,6 +167,13 @@ public class OracleComplexValueUtilTest {
             return this.array;
         }
 
+        /**
+         * 创建数组
+         *
+         * @param typeName 类型名称
+         * @param values 值列表
+         * @return 处理结果
+         */
         public Array createARRAY(String typeName, Object values) {
             this.typeName = typeName;
             this.values = values;

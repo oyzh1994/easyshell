@@ -17,7 +17,7 @@ import cn.oyzh.fx.plus.util.ClipboardUtil;
  * SQLite记录属性
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class SQLiteRecordProperty extends DBRecordProperty {
 

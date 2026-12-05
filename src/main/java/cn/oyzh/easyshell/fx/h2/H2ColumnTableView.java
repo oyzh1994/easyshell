@@ -11,7 +11,7 @@ import javafx.beans.property.SimpleObjectProperty;
  * H2 字段表格。
  *
  * @author oyzh
- * @since 2026-11-28
+ * @since 2026-11-03
  */
 public class H2ColumnTableView extends FXTableView<H2Column> {
 
@@ -29,6 +29,13 @@ public class H2ColumnTableView extends FXTableView<H2Column> {
         super.initNode();
     }
 
+    /**
+     * 获取列
+     *
+     * @param title 参数
+     * @param getter 参数
+     * @return 处理结果
+     */
     private FXTableColumn<H2Column, Object> column(String title, java.util.function.Function<H2Column, Object> getter) {
         FXTableColumn<H2Column, Object> column = new FXTableColumn<>(title);
         column.setCellValueFactory(param -> new SimpleObjectProperty<>(getter.apply(param.getValue())));

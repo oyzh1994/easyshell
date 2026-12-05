@@ -14,7 +14,7 @@ import javafx.scene.Cursor;
  * zk查询标签页
  *
  * @author oyzh
- * @since 2026-11-07
+ * @since 2026-11-03
  */
 public class ShellZKQueryTab extends RichTab {
 

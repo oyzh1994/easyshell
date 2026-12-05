@@ -28,6 +28,11 @@ import static org.junit.Assert.assertTrue;
  */
 public class MongoCollectionDesignFxmlTest {
 
+    /**
+     * 执行collectionDesignFxmlLoads处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void collectionDesignFxmlLoads() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -74,6 +79,11 @@ public class MongoCollectionDesignFxmlTest {
         }
     }
 
+    /**
+     * 执行视图DesignFxmlLoads处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void viewDesignFxmlLoads() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -111,6 +121,11 @@ public class MongoCollectionDesignFxmlTest {
         }
     }
 
+    /**
+     * 执行视图记录FxmlLoads处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void viewRecordFxmlLoads() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -148,6 +163,11 @@ public class MongoCollectionDesignFxmlTest {
         }
     }
 
+    /**
+     * 执行mongo信息FxmlLoads处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void mongoInfoFxmlLoads() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);

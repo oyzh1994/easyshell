@@ -6,7 +6,7 @@ import cn.oyzh.fx.db.query.DBQueryPromptItem;
  * H2 查询提示项。
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellH2QueryPromptItem extends DBQueryPromptItem {
 

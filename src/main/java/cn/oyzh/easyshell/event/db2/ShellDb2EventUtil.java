@@ -47,9 +47,14 @@ import cn.oyzh.event.EventUtil;
  * Db2数据库事件工具类，用于发布Db2相关事件
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2026-11-29
  */
 public class ShellDb2EventUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellDb2EventUtil() {
+    }
 
     /**
      * 表打开事件
@@ -442,6 +447,12 @@ public class ShellDb2EventUtil {
         EventUtil.post(event);
     }
 
+    /**
+     * 执行designSequence处理
+     *
+     * @param sequence 参数
+     * @param dbItem 数据库Item
+     */
     public static void designSequence(Db2Sequence sequence, ShellDb2SchemaTreeItem dbItem) {
         ShellDBSequenceDesignEvent event = new ShellDBSequenceDesignEvent();
         event.data(sequence);
@@ -449,12 +460,24 @@ public class ShellDb2EventUtil {
         EventUtil.post(event);
     }
 
+    /**
+     * 执行dropSequence处理
+     *
+     * @param treeItem 树Item
+     */
     public static void dropSequence(ShellDb2SequenceTreeItem treeItem) {
         ShellDBSequenceDroppedEvent event = new ShellDBSequenceDroppedEvent();
         event.data(treeItem);
         EventUtil.postSync(event);
     }
 
+    /**
+     * 执行sequenceRenamed处理
+     *
+     * @param oldSequenceName 旧Sequence名称
+     * @param newSequenceName newSequence名称
+     * @param dbItem 数据库Item
+     */
     public static void sequenceRenamed(String oldSequenceName, String newSequenceName, ShellDb2SchemaTreeItem dbItem) {
         ShellDBSequenceRenamedEvent event = new ShellDBSequenceRenamedEvent();
         event.setDbItem(dbItem);

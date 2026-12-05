@@ -9,6 +9,9 @@ import static org.junit.Assert.assertEquals;
 
 public class LLMListSearchUtilTest {
 
+    /**
+     * 执行filtersByAnyConfigured字段IgnoringCase处理
+     */
     @Test
     public void filtersByAnyConfiguredFieldIgnoringCase() {
         List<Item> items = List.of(
@@ -21,6 +24,9 @@ public class LLMListSearchUtilTest {
                 items, "CACHE", Item::name, Item::endpoint, Item::model));
     }
 
+    /**
+     * 执行blankSearchReturnsAllNoMatchReturnsEmpty处理
+     */
     @Test
     public void blankSearchReturnsAllAndNoMatchReturnsEmpty() {
         List<Item> items = List.of(

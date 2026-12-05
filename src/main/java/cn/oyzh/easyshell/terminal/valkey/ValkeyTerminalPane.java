@@ -38,7 +38,7 @@ import java.util.Set;
  * 基于 Valkey 原生命令动态执行的 v2 终端。
  *
  * @author oyzh
- * @since 2026-10-20
+ * @since 2025-09-01
  */
 public class ValkeyTerminalPane extends TerminalPane {
 
@@ -327,13 +327,15 @@ public class ValkeyTerminalPane extends TerminalPane {
         }
     }
 
+    /**
+     * 获取ShellConnect
+     *
+     * @return 处理结果
+     */
     public ShellConnect shellConnect() {
         return this.client == null ? null : this.client.shellConnect();
     }
 
-    /**
-     * 查找静态命令处理器，其余输入交给动态命令处理器。
-     */
     @Override
     protected TerminalCommandHandler findHandler(String input) {
         TerminalCommandHandler<?, ?> handler = TerminalManager.findHandler(TERMINAL_NAME, input);
@@ -406,6 +408,8 @@ public class ValkeyTerminalPane extends TerminalPane {
 
     /**
      * 判断命令元数据是否标记为写命令。
+     *
+     * @param descriptor 参数
      */
     private boolean isWriteCommand(ValkeyCommandDescriptor descriptor) {
         return descriptor != null && descriptor.flags().stream().anyMatch(flag -> flag.equalsIgnoreCase("write"));

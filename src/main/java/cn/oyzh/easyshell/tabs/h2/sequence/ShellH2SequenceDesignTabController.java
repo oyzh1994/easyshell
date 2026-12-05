@@ -26,7 +26,7 @@ import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 /**
  * H2 序列设计器控制器。
  *
- * @since 2026-11-28
+ * @since 2026-11-29
  */
 public class ShellH2SequenceDesignTabController extends RichTabController {
 
@@ -65,6 +65,12 @@ public class ShellH2SequenceDesignTabController extends RichTabController {
 
     private boolean initiating;
 
+    /**
+     * 初始化
+     *
+     * @param sequence 参数
+     * @param group 组
+     */
     public void init(H2Sequence sequence, ShellH2SequencesTreeItem group) {
         this.group = group;
         this.sequence = sequence == null ? new H2Sequence() : sequence;
@@ -76,6 +82,9 @@ public class ShellH2SequenceDesignTabController extends RichTabController {
         StageManager.showMask(this.getWindow(), this::initInfo);
     }
 
+    /**
+     * 初始化信息
+     */
     private void initInfo() {
         try {
             if (!this.newData && this.originalName != null) {
@@ -112,6 +121,9 @@ public class ShellH2SequenceDesignTabController extends RichTabController {
         NodeUtil.nodeOnCtrlS(this.getTab() == null ? null : this.getTab().getContent(), this::save);
     }
 
+    /**
+     * 执行changed处理
+     */
     private void changed() {
         if (!this.initiating) {
             this.unsaved = true;
@@ -120,11 +132,17 @@ public class ShellH2SequenceDesignTabController extends RichTabController {
         }
     }
 
+    /**
+     * 保存
+     */
     @FXML
     private void save() {
         StageManager.showMask(this.getWindow(), this::doSave);
     }
 
+    /**
+     * 执行保存
+     */
     private void doSave() {
         try {
             String targetName = this.originalName;
@@ -177,6 +195,9 @@ public class ShellH2SequenceDesignTabController extends RichTabController {
         }
     }
 
+    /**
+     * 刷新
+     */
     @FXML
     private void refresh() {
         if (this.newData) {
@@ -191,6 +212,9 @@ public class ShellH2SequenceDesignTabController extends RichTabController {
         this.init(current, this.group);
     }
 
+    /**
+     * 初始化Preview
+     */
     private void initPreview() {
         String name = StringUtil.blankToDefault(this.originalName,
                 StringUtil.blankToDefault(this.pendingName, "UNNAMED_SEQUENCE"));
@@ -204,6 +228,12 @@ public class ShellH2SequenceDesignTabController extends RichTabController {
         }
     }
 
+    /**
+     * 获取目标数据
+     *
+     * @param name 名称
+     * @return 处理结果
+     */
     private H2Sequence targetData(String name) {
         H2Sequence target = new H2Sequence();
         target.setSchema(this.group.schema());
@@ -227,26 +257,56 @@ public class ShellH2SequenceDesignTabController extends RichTabController {
         return value == null ? "" : value.toString();
     }
 
+    /**
+     * 获取sequence名称
+     *
+     * @return 结果字符串
+     */
     public String sequenceName() {
         return StringUtil.blankToDefault(this.originalName, this.pendingName);
     }
 
+    /**
+     * 获取原始值名称
+     *
+     * @return 结果字符串
+     */
     public String originalName() {
         return this.originalName;
     }
 
+    /**
+     * 判断是否为New数据
+     *
+     * @return 是否满足条件
+     */
     public boolean isNewData() {
         return this.newData;
     }
 
+    /**
+     * 判断是否为Unsaved
+     *
+     * @return 是否满足条件
+     */
     public boolean isUnsaved() {
         return this.unsaved;
     }
 
+    /**
+     * 获取schema
+     *
+     * @return 结果字符串
+     */
     public String schema() {
         return this.group.schema();
     }
 
+    /**
+     * 获取数据库Item
+     *
+     * @return 获取到的数据库Item
+     */
     public ShellH2RootTreeItem getDbItem() {
         return this.group.parent().parent();
     }

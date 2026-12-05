@@ -14,7 +14,7 @@ import java.util.Objects;
  * Db2修改序列SQL生成器
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2026-10-21
  */
 public class Db2SequenceAlertSqlGenerator extends DBSqlGenerator {
 
@@ -81,6 +81,8 @@ public class Db2SequenceAlertSqlGenerator extends DBSqlGenerator {
     /**
      * DB2 LUW 的 ALTER SEQUENCE 支持 RESTART WITH，无需 Oracle 那种通过临时增量移动下一值的方案。
      * 这里保留方法签名，直接生成 RESTART WITH 语句。
+     *
+     * @param param 参数
      */
     private void addCurrentValueFallback(DBSequenceAlertParam<?> param) {
         Db2Sequence sequence = param.sequence();
@@ -99,6 +101,13 @@ public class Db2SequenceAlertSqlGenerator extends DBSqlGenerator {
         //                + "END;");
     }
 
+    /**
+     * 判断是否changed
+     *
+     * @param value 值
+     * @param originalValue 原始值值
+     * @return 是否满足条件
+     */
     private static boolean changed(Object value, Object originalValue) {
         return value != null && (originalValue == null || !Objects.equals(value, originalValue));
     }

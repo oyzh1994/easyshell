@@ -16,21 +16,48 @@ public final class LLMPromptUtil {
 
     private static final int PREVIEW_LENGTH = 120;
 
+    /**
+     * 构造LLMPromptUtil实例
+     */
     private LLMPromptUtil() {
     }
 
+    /**
+     * 规范化名称
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String normalizeName(String name) {
         return name == null ? "" : name.trim();
     }
 
+    /**
+     * 规范化Content
+     *
+     * @param content 参数
+     * @return 结果字符串
+     */
     public static String normalizeContent(String content) {
         return content == null ? "" : content.trim();
     }
 
+    /**
+     * 判断是否exceeds名称限制
+     *
+     * @param name 名称
+     * @return 是否满足条件
+     */
     public static boolean exceedsNameLimit(String name) {
         return codePointLength(normalizeName(name)) > MAX_NAME_LENGTH;
     }
 
+    /**
+     * 判断是否exceedsContent限制
+     *
+     * @param content 参数
+     * @return 是否满足条件
+     */
     public static boolean exceedsContentLimit(String content) {
         return codePointLength(normalizeContent(content)) > MAX_CONTENT_LENGTH;
     }
@@ -58,6 +85,12 @@ public final class LLMPromptUtil {
                 + prompt.getContent().trim();
     }
 
+    /**
+     * 获取preview
+     *
+     * @param content 参数
+     * @return 结果字符串
+     */
     public static String preview(String content) {
         String normalized = normalizeContent(content)
                 .replace('\r', ' ')
@@ -74,6 +107,12 @@ public final class LLMPromptUtil {
         return normalized.substring(0, end) + "...";
     }
 
+    /**
+     * 获取代码点长度
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     public static int codePointLength(String value) {
         return value == null ? 0 : value.codePointCount(0, value.length());
     }

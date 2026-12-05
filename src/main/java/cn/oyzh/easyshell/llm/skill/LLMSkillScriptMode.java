@@ -14,6 +14,12 @@ public enum LLMSkillScriptMode {
 
     UNSAFE;
 
+    /**
+     * 从Ordinal
+     *
+     * @param ordinal 参数
+     * @return 处理结果
+     */
     public static LLMSkillScriptMode fromOrdinal(Integer ordinal) {
         LLMSkillScriptMode[] values = values();
         return ordinal == null || ordinal < 0 || ordinal >= values.length

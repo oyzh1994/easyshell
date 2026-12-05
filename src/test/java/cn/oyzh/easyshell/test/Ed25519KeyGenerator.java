@@ -23,6 +23,12 @@ import java.util.Base64;
  */
 public class Ed25519KeyGenerator {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         Security.addProvider(new BouncyCastleProvider());
 

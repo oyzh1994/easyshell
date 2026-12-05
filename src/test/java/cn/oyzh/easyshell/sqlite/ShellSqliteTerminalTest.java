@@ -43,6 +43,9 @@ public class ShellSqliteTerminalTest {
 //        assertArrayEquals(new String[]{"use", "main;"}, useCommand.getArgs());
 //    }
 
+    /**
+     * 测试SQLLegacyCommandsUseSQLFallback
+     */
     @Test
     public void testSqlAndLegacyCommandsUseSqlFallback() {
         ShellSqliteTerminalManager.registerHandlers();

@@ -21,7 +21,7 @@ import java.util.regex.Pattern;
  * 本类保留创建 SQL 的解析与生成逻辑。</p>
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class H2Trigger extends DBObject implements DBTrigger, ObjectCopier<H2Trigger> {
 
@@ -56,11 +56,6 @@ public class H2Trigger extends DBObject implements DBTrigger, ObjectCopier<H2Tri
         this.setName(name);
     }
 
-    /**
-     * H2 触发器还要求主体非空
-     *
-     * @return 结果
-     */
     @Override
     public boolean isInvalid() {
         return StringUtil.isBlank(this.getName()) || StringUtil.isBlank(this.getDefinition());
@@ -112,6 +107,12 @@ public class H2Trigger extends DBObject implements DBTrigger, ObjectCopier<H2Tri
         return H2GeneratorUtil.stripSemicolon(sql);
     }
 
+    /**
+     * 获取trigger类名称
+     *
+     * @param createSql 创建SQL
+     * @return 结果字符串
+     */
     private static String triggerClassName(String createSql) {
         Matcher matcher = CALL_CLASS.matcher(createSql);
         if (!matcher.find()) {
@@ -126,6 +127,12 @@ public class H2Trigger extends DBObject implements DBTrigger, ObjectCopier<H2Tri
         return null;
     }
 
+    /**
+     * 获取triggerSQL内容
+     *
+     * @param createSql 创建SQL
+     * @return 结果字符串
+     */
     private static String triggerSqlBody(String createSql) {
         Matcher sourceMatcher = AS_SOURCE.matcher(createSql);
         if (!sourceMatcher.find()) {
@@ -148,6 +155,12 @@ public class H2Trigger extends DBObject implements DBTrigger, ObjectCopier<H2Tri
         return statements.isEmpty() ? null : String.join(System.lineSeparator(), statements);
     }
 
+    /**
+     * 解码UnicodeLiteral
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String decodeUnicodeLiteral(String value) {
         StringBuilder result = new StringBuilder(value.length());
         for (int index = 0; index < value.length(); index++) {
@@ -183,6 +196,12 @@ public class H2Trigger extends DBObject implements DBTrigger, ObjectCopier<H2Tri
         return result.toString();
     }
 
+    /**
+     * 解码Java字符串
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String decodeJavaString(String value) {
         StringBuilder result = new StringBuilder(value.length());
         for (int index = 0; index < value.length(); index++) {
@@ -202,6 +221,12 @@ public class H2Trigger extends DBObject implements DBTrigger, ObjectCopier<H2Tri
         return result.toString();
     }
 
+    /**
+     * 获取trigger内容
+     *
+     * @param createSql 创建SQL
+     * @return 结果字符串
+     */
     private static String triggerBody(String createSql) {
         int begin = H2GeneratorUtil.keywordIndex(createSql, "BEGIN", 0);
         if (begin < 0) {

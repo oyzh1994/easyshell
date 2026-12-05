@@ -35,11 +35,21 @@ public class ShellRedisDataHandlerTest {
 
     private Path tempDir;
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Exception 异常
+     */
     @Before
     public void setUp() throws Exception {
         this.tempDir = Files.createTempDirectory("easyshell-redis-data-test");
     }
 
+    /**
+     * 清理测试环境
+     *
+     * @throws Exception 异常
+     */
     @After
     public void tearDown() throws Exception {
         if (this.tempDir == null) {
@@ -56,6 +66,11 @@ public class ShellRedisDataHandlerTest {
         }
     }
 
+    /**
+     * 执行importExcelNumericCells处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void importExcelNumericCells() throws Exception {
         File file = this.tempDir.resolve("numeric.xlsx").toFile();
@@ -87,6 +102,11 @@ public class ShellRedisDataHandlerTest {
         assertEquals("值", client.get(3, "/redis/numeric"));
     }
 
+    /**
+     * 执行importSkipsInvalidRowsWithoutNegative数量处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void importSkipsInvalidRowsWithoutNegativeCount() throws Exception {
         File file = this.tempDir.resolve("invalid.json").toFile();
@@ -115,6 +135,11 @@ public class ShellRedisDataHandlerTest {
         assertEquals("ok", client.get(2, "/ok"));
     }
 
+    /**
+     * 执行importInterruptStopsTraversal处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void importInterruptStopsTraversal() throws Exception {
         File file = this.tempDir.resolve("interrupt.json").toFile();
@@ -156,6 +181,11 @@ public class ShellRedisDataHandlerTest {
         assertTrue("中断后不应继续导入全部键，实际=" + client.size(), client.size() < 20);
     }
 
+    /**
+     * 执行import更新DoesNotOverwrite用户Backup处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void importUpdateDoesNotOverwriteUserBackup() throws Exception {
         String key = "/exist";
@@ -186,14 +216,29 @@ public class ShellRedisDataHandlerTest {
 
         private final Map<String, Map<String, String>> data = new LinkedHashMap<>();
 
+        /**
+         * 构造MemoryRedisClient实例
+         */
         MemoryRedisClient() {
             super(new ShellConnect());
         }
 
+        /**
+         * 获取元素数量
+         *
+         * @return 处理结果
+         */
         int size() {
             return this.data.values().stream().mapToInt(Map::size).sum();
         }
 
+        /**
+         * 获取
+         *
+         * @param db 数据库
+         * @param key 键
+         * @return 获取到的结果
+         */
         String get(int db, String key) {
             Map<String, String> dbData = this.data.get(db + "");
             return dbData == null ? null : dbData.get(key);

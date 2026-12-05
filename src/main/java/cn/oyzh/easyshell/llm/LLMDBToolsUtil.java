@@ -46,6 +46,9 @@ public final class LLMDBToolsUtil {
 
     private static final int MAX_SERIALIZED_CHARS = 64 * 1024;
 
+    /**
+     * 构造LLMDBToolsUtil实例
+     */
     private LLMDBToolsUtil() {
     }
 
@@ -66,6 +69,15 @@ public final class LLMDBToolsUtil {
                 + "\nminorVersion: " + metadata.getDatabaseMinorVersion();
     }
 
+    /**
+     * 格式化列表
+     *
+     * @param label 参数
+     * @param values 值列表
+     * @param filter 参数
+     * @param maxResults 最大值Results
+     * @return 结果字符串
+     */
     public static String formatList(String label, Collection<String> values, String filter, int maxResults) {
         String query = filter == null ? "" : filter.trim().toLowerCase(Locale.ROOT);
         List<String> matched = new ArrayList<>();
@@ -94,6 +106,12 @@ public final class LLMDBToolsUtil {
         return output.toString();
     }
 
+    /**
+     * 格式化
+     *
+     * @param results 参数
+     * @return 结果字符串
+     */
     public static String format(DBQueryResults<? extends DBQueryResult> results) {
         if (results == null) {
             return "No execution result.";
@@ -149,6 +167,13 @@ public final class LLMDBToolsUtil {
         return json.length() <= MAX_SERIALIZED_CHARS ? json : truncateJson(json);
     }
 
+    /**
+     * 格式化结果Set
+     *
+     * @param resultSet 结果Set
+     * @param index 索引
+     * @return 结果字符串
+     */
     private static Map<String, Object> formatResultSet(ResultSet resultSet, int index) {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("index", index);
@@ -203,6 +228,13 @@ public final class LLMDBToolsUtil {
         return result;
     }
 
+    /**
+     * 获取safe结果值
+     *
+     * @param resultSet 结果Set
+     * @param columnIndex 列索引
+     * @return 处理结果
+     */
     private static Object safeResultValue(ResultSet resultSet, int columnIndex) {
         try {
             return safeValue(resultSet.getObject(columnIndex));
@@ -215,6 +247,12 @@ public final class LLMDBToolsUtil {
         }
     }
 
+    /**
+     * 获取safe值
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private static Object safeValue(Object value) {
         if (value == null) {
             return null;
@@ -271,6 +309,14 @@ public final class LLMDBToolsUtil {
         }
     }
 
+    /**
+     * 获取文本值
+     *
+     * @param text 文本
+     * @param originalLength 原始值长度
+     * @param truncated 参数
+     * @return 处理结果
+     */
     private static Object textValue(String text, long originalLength, boolean truncated) {
         if (text == null) {
             return null;
@@ -286,6 +332,13 @@ public final class LLMDBToolsUtil {
         return value;
     }
 
+    /**
+     * 获取binary值
+     *
+     * @param bytes 字节数组
+     * @param totalLength 总数长度
+     * @return 处理结果
+     */
     private static Object binaryValue(byte[] bytes, long totalLength) {
         int length = Math.min(bytes.length, MAX_BINARY_BYTES);
         Map<String, Object> value = new LinkedHashMap<>();
@@ -298,6 +351,12 @@ public final class LLMDBToolsUtil {
         return value;
     }
 
+    /**
+     * 获取estimate长度
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private static int estimateLength(Object value) {
         if (value == null) {
             return 4;
@@ -322,6 +381,12 @@ public final class LLMDBToolsUtil {
         return String.valueOf(value).length() + 2;
     }
 
+    /**
+     * 截断JSON
+     *
+     * @param json JSON
+     * @return 结果字符串
+     */
     private static String truncateJson(String json) {
         Map<String, Object> value = new LinkedHashMap<>();
         value.put("truncated", true);
@@ -330,6 +395,12 @@ public final class LLMDBToolsUtil {
         return JSONUtil.toJson(value);
     }
 
+    /**
+     * 格式化结果
+     *
+     * @param result 结果
+     * @return 结果字符串
+     */
     private static String formatResult(DBQueryResult result) {
         if (result == null) {
             return "OK";
@@ -383,6 +454,14 @@ public final class LLMDBToolsUtil {
         return "OK";
     }
 
+    /**
+     * 格式化Rows
+     *
+     * @param columns 参数
+     * @param records 参数
+     * @param result 结果
+     * @return 结果字符串
+     */
     private static String formatRows(
             List<? extends DBColumn> columns,
             List<? extends DBRecord> records,
@@ -415,6 +494,12 @@ public final class LLMDBToolsUtil {
         return output.toString();
     }
 
+    /**
+     * 格式化值
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String formatValue(Object value) {
         if (value == null) {
             return "NULL";

@@ -17,9 +17,17 @@ import java.util.regex.Pattern;
  */
 public final class ShellJSchTerminalResizeRegression {
 
+    /**
+     * 构造ShellJSchTerminalResizeRegression实例
+     */
     private ShellJSchTerminalResizeRegression() {
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         try {
             run();
@@ -31,6 +39,11 @@ public final class ShellJSchTerminalResizeRegression {
         }
     }
 
+    /**
+     * 执行运行逻辑
+     *
+     * @throws Exception 异常
+     */
     private static void run() throws Exception {
         int hostIndex = Integer.getInteger("test.host.index", 1);
         ShellJSchTestHosts.Host host = ShellJSchTestHosts.load(hostIndex);
@@ -88,11 +101,27 @@ public final class ShellJSchTerminalResizeRegression {
         }
     }
 
+    /**
+     * 写入
+     *
+     * @param output 输出
+     * @param value 值
+     * @throws Exception 异常
+     */
     private static void write(OutputStream output, String value) throws Exception {
         output.write(value.getBytes(StandardCharsets.UTF_8));
         output.flush();
     }
 
+    /**
+     * 读取Until
+     *
+     * @param input 输入
+     * @param marker 参数
+     * @param maxWaitMillis 最大值WaitMillis
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private static String readUntil(InputStream input, String marker, long maxWaitMillis) throws Exception {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         long start = System.currentTimeMillis();
@@ -116,6 +145,13 @@ public final class ShellJSchTerminalResizeRegression {
         return value;
     }
 
+    /**
+     * 清空
+     *
+     * @param input 输入
+     * @param quietMillis quietMillis
+     * @throws Exception 异常
+     */
     private static void drain(InputStream input, long quietMillis) throws Exception {
         long start = System.currentTimeMillis();
         long lastRead = start;
@@ -133,10 +169,22 @@ public final class ShellJSchTerminalResizeRegression {
         }
     }
 
+    /**
+     * 引用
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String quote(String value) {
         return "'" + value.replace("'", "'\"'\"'") + "'";
     }
 
+    /**
+     * 校验
+     *
+     * @param condition 条件
+     * @param message 消息
+     */
     private static void require(boolean condition, String message) {
         if (!condition) {
             throw new IllegalStateException(message);

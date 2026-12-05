@@ -6,7 +6,7 @@ import cn.oyzh.fx.terminal.help.BaseTerminalHelpHandler;
  * Valkey v2 终端帮助处理器。
  *
  * @author oyzh
- * @since 2026-10-20
+ * @since 2026-11-07
  */
 public class ValkeyTerminalHelpHandler extends BaseTerminalHelpHandler<ValkeyTerminalPane> {
 

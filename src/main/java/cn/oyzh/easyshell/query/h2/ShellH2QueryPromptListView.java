@@ -16,7 +16,7 @@ import javafx.scene.paint.Color;
  * H2 查询提示列表。
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellH2QueryPromptListView extends ShellQueryPromptListView<ShellH2QueryPromptItem> {
 

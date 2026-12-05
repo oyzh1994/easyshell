@@ -136,9 +136,6 @@ public class ShellPostgresqlSequenceTreeItem extends ShellDBSequenceTreeItem<She
         }
     }
 
-    /**
-     * 查看序列信息
-     */
     @Override
     public void showInfo() {
         ShellInfoViewFactory.sequenceInfo(this::loadSequenceInfo);

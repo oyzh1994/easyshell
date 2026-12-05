@@ -89,17 +89,35 @@ public class ShellLLMTools implements LLMTools {
 
     private ShellTabPane tabPane;
 
+    /**
+     * 构造ShellLLMTools实例
+     */
     public ShellLLMTools() {
     }
 
+    /**
+     * 构造ShellLLMTools实例
+     *
+     * @param tabPane tabPane
+     */
     public ShellLLMTools(ShellTabPane tabPane) {
         this.tabPane = tabPane;
     }
 
+    /**
+     * 设置TabPane
+     *
+     * @param tabPane tabPane
+     */
     public void setTabPane(ShellTabPane tabPane) {
         this.tabPane = tabPane;
     }
 
+    /**
+     * 获取Project信息
+     *
+     * @return 获取到的Project信息
+     */
     @Tool(name = "get_project_info", value = "Get EasyShell project metadata")
     public String getProjectInfo() {
         try {
@@ -123,6 +141,11 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取Project版本
+     *
+     * @return 获取到的Project版本
+     */
     @Tool(name = "get_project_version", value = "Get the EasyShell application version")
     public String getProjectVersion() {
         try {
@@ -133,6 +156,11 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取Jdk版本
+     *
+     * @return 获取到的Jdk版本
+     */
     @Tool(name = "get_jdk_version", value = "Get the Java runtime and JDK version used by EasyShell")
     public String getJdkVersion() {
         try {
@@ -151,6 +179,11 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取Runtime信息
+     *
+     * @return 获取到的Runtime信息
+     */
     @Tool(name = "get_runtime_info", value = "Get process, operating system, memory, locale, and timezone information")
     public String getRuntimeInfo() {
         try {
@@ -179,6 +212,11 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取ProjectPaths
+     *
+     * @return 获取到的ProjectPaths
+     */
     @Tool(name = "get_project_paths", value = "Get EasyShell data, cache, key cache, node cache, log paths, and LLM tool audit file path")
     public String getProjectPaths() {
         try {
@@ -197,6 +235,11 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取Stored数据Summary
+     *
+     * @return 获取到的Stored数据Summary
+     */
     @Tool(name = "get_stored_data_summary", value = "Get counts of locally stored EasyShell data without exposing record contents")
     public String getStoredDataSummary() {
         StringBuilder result = new StringBuilder();
@@ -221,16 +264,33 @@ public class ShellLLMTools implements LLMTools {
         return result.toString();
     }
 
+    /**
+     * 获取ApplicationCapabilities
+     *
+     * @return 获取到的ApplicationCapabilities
+     */
     @Tool(name = "get_application_capabilities", value = "List EasyShell connection protocols and supported feature areas")
     public String getApplicationCapabilities() {
         return LLMUtil.readLlmText("internal_capabilities.txt");
     }
 
+    /**
+     * 获取列表SupportedProtocols
+     *
+     * @return 结果字符串
+     */
     @Tool(name = "list_supported_protocols", value = "List all supported connection protocols and their feature categories")
     public String listSupportedProtocols() {
         return LLMUtil.readLlmText("internal_protocols.txt");
     }
 
+    /**
+     * 获取列表SavedConnections
+     *
+     * @param filter 参数
+     * @param maxResults 最大值Results
+     * @return 结果字符串
+     */
     @Tool(name = "list_saved_connections", value = "List saved EasyShell connections without passwords, keys, tokens, or certificates")
     public String listSavedConnections(
             @P(name = "filter", value = "Optional case-insensitive text filter for name, type, host, or remark") String filter,
@@ -266,6 +326,13 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取列表OpenConnections
+     *
+     * @param filter 参数
+     * @param maxResults 最大值Results
+     * @return 结果字符串
+     */
     @Tool(name = "list_open_connections", value = "List connection tabs currently open in EasyShell with live connection state")
     public String listOpenConnections(
             @P(name = "filter", value = "Optional case-insensitive text filter for tab title, name, type, or host") String filter,
@@ -299,6 +366,13 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取列表Groups
+     *
+     * @param filter 参数
+     * @param maxResults 最大值Results
+     * @return 结果字符串
+     */
     @Tool(name = "list_groups", value = "List saved connection groups and their connection counts")
     public String listGroups(
             @P(name = "filter", value = "Optional case-insensitive group name filter") String filter,
@@ -334,6 +408,13 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取列表Snippets
+     *
+     * @param filter 参数
+     * @param maxResults 最大值Results
+     * @return 结果字符串
+     */
     @Tool(name = "list_snippets", value = "List saved terminal snippets without returning their full content")
     public String listSnippets(
             @P(name = "filter", value = "Optional case-insensitive snippet name filter") String filter,
@@ -364,6 +445,13 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取列表SavedKeys
+     *
+     * @param filter 参数
+     * @param maxResults 最大值Results
+     * @return 结果字符串
+     */
     @Tool(name = "list_saved_keys", value = "List saved SSH key metadata without exposing private keys, public keys, or passwords")
     public String listSavedKeys(
             @P(name = "filter", value = "Optional case-insensitive key name or type filter") String filter,
@@ -396,6 +484,13 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取列表Queries
+     *
+     * @param filter 参数
+     * @param maxResults 最大值Results
+     * @return 结果字符串
+     */
     @Tool(name = "list_queries", value = "List saved query metadata without returning SQL content")
     public String listQueries(
             @P(name = "filter", value = "Optional case-insensitive query name, connection name, or database filter") String filter,
@@ -433,6 +528,13 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取列表文件Favorites
+     *
+     * @param filter 参数
+     * @param maxResults 最大值Results
+     * @return 结果字符串
+     */
     @Tool(name = "list_file_favorites", value = "List saved file or directory favorites without changing remote files or project data")
     public String listFileFavorites(
             @P(name = "filter", value = "Optional case-insensitive path or connection name filter") String filter,
@@ -467,6 +569,13 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取列表RedisFavorites
+     *
+     * @param filter 参数
+     * @param maxResults 最大值Results
+     * @return 结果字符串
+     */
     @Tool(name = "list_redis_favorites", value = "List saved Redis key favorites without reading or changing the keys")
     public String listRedisFavorites(
             @P(name = "filter", value = "Optional case-insensitive key or connection name filter") String filter,
@@ -500,6 +609,13 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取列表ZkFavorites
+     *
+     * @param filter 参数
+     * @param maxResults 最大值Results
+     * @return 结果字符串
+     */
     @Tool(name = "list_zk_favorites", value = "List saved ZooKeeper node favorites without reading or changing node data")
     public String listZkFavorites(
             @P(name = "filter", value = "Optional case-insensitive path or connection name filter") String filter,
@@ -531,6 +647,13 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取Snippet
+     *
+     * @param snippetId snippet标识
+     * @param maxChars 最大值Chars
+     * @return 获取到的Snippet
+     */
     @Tool(name = "get_snippet", value = "Read one saved terminal snippet by id. This is read-only and truncates long content.")
     public String getSnippet(
             @P(name = "snippetId", value = "Snippet id returned by listSnippets") String snippetId,
@@ -551,6 +674,13 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取查询
+     *
+     * @param queryId 查询标识
+     * @param maxChars 最大值Chars
+     * @return 获取到的查询
+     */
     @Tool(name = "get_query", value = "Read one saved query by id without changing it. This is read-only and truncates long content.")
     public String getQuery(
             @P(name = "queryId", value = "Query id returned by listQueries") String queryId,
@@ -576,6 +706,13 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取列表LlmProviders
+     *
+     * @param filter 参数
+     * @param maxResults 最大值Results
+     * @return 结果字符串
+     */
     @Tool(name = "list_llm_providers", value = "List configured LLM providers without exposing API keys")
     public String listLlmProviders(
             @P(name = "filter", value = "Optional case-insensitive provider name, base URL, API type, or model filter") String filter,
@@ -614,6 +751,13 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取列表LlmSessions
+     *
+     * @param filter 参数
+     * @param maxResults 最大值Results
+     * @return 结果字符串
+     */
     @Tool(name = "list_llm_sessions", value = "List saved LLM session metadata without exposing message content")
     public String listLlmSessions(
             @P(name = "filter", value = "Optional case-insensitive session title filter") String filter,
@@ -648,6 +792,12 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取连接Details
+     *
+     * @param connectionId 连接标识
+     * @return 获取到的连接Details
+     */
     @Tool(name = "get_connection_details", value = "Get non-sensitive details for one saved EasyShell connection")
     public String getConnectionDetails(
             @P(name = "connectionId", value = "Connection id returned by listSavedConnections") String connectionId) {
@@ -718,6 +868,26 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 创建连接
+     *
+     * @param type 类型
+     * @param name 名称
+     * @param host 主机
+     * @param port 端口
+     * @param user 用户
+     * @param password 密码
+     * @param groupId 组标识
+     * @param remark 参数
+     * @param charset 字符集
+     * @param keyId 键标识
+     * @param authMethod auth方法
+     * @param readonly 参数
+     * @param connectTimeoutSeconds connect超时时间Seconds
+     * @param sslMode ssl模式
+     * @param typeOptions 类型Options
+     * @return 结果字符串
+     */
     @Tool(name = "create_connection",
             value = "Create and persist a new EasyShell connection without connecting to it. Existing connections are never modified or deleted.")
     public String createConnection(
@@ -805,6 +975,13 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 重命名连接
+     *
+     * @param connectionId 连接标识
+     * @param newName new名称
+     * @return 结果字符串
+     */
     @Tool(name = "rename_connection", value = "Rename one saved EasyShell connection without changing any other field")
     public String renameConnection(
             @P(name = "connectionId", value = "Connection id returned by listSavedConnections") String connectionId,
@@ -829,6 +1006,13 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 更新连接组
+     *
+     * @param connectionId 连接标识
+     * @param groupId 组标识
+     * @return 结果字符串
+     */
     @Tool(name = "update_connection_group", value = "Move one saved EasyShell connection to another existing group, or to the root when groupId is empty")
     public String updateConnectionGroup(
             @P(name = "connectionId", value = "Connection id returned by listSavedConnections") String connectionId,
@@ -850,6 +1034,13 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 更新连接Remark
+     *
+     * @param connectionId 连接标识
+     * @param remark 参数
+     * @return 结果字符串
+     */
     @Tool(name = "update_connection_remark", value = "Update the remark of one saved EasyShell connection without changing credentials or connection settings")
     public String updateConnectionRemark(
             @P(name = "connectionId", value = "Connection id returned by listSavedConnections") String connectionId,
@@ -870,6 +1061,13 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 创建组
+     *
+     * @param name 名称
+     * @param parentGroupId 父级组标识
+     * @return 结果字符串
+     */
     @Tool(name = "create_group", value = "Create and persist a new EasyShell connection group without modifying or deleting existing groups")
     public String createGroup(
             @P(name = "name", value = "New group name") String name,
@@ -903,6 +1101,13 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 重命名组
+     *
+     * @param groupId 组标识
+     * @param newName new名称
+     * @return 结果字符串
+     */
     @Tool(name = "rename_group", value = "Rename one existing EasyShell connection group without changing its hierarchy or connections")
     public String renameGroup(
             @P(name = "groupId", value = "Group id returned by listGroups") String groupId,
@@ -931,6 +1136,13 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 创建Snippet
+     *
+     * @param name 名称
+     * @param content 参数
+     * @return 结果字符串
+     */
     @Tool(name = "create_snippet", value = "Create and persist a new terminal snippet; existing snippets are not modified or deleted")
     public String createSnippet(
             @P(name = "name", value = "Snippet name") String name,
@@ -957,6 +1169,16 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 创建查询
+     *
+     * @param connectionId 连接标识
+     * @param name 名称
+     * @param content 参数
+     * @param database 数据库
+     * @param dbIndex 数据库索引
+     * @return 结果字符串
+     */
     @Tool(name = "create_query", value = "Create and persist a new saved query for an existing connection; existing queries are not modified or deleted")
     public String createQuery(
             @P(name = "connectionId", value = "Connection id returned by listSavedConnections") String connectionId,
@@ -998,6 +1220,11 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取数据库Support信息
+     *
+     * @return 获取到的数据库Support信息
+     */
     @Tool(name = "get_database_support_info", value = "Get supported database and NoSQL types plus bundled client driver versions")
     public String getDatabaseSupportInfo() {
         StringBuilder result = new StringBuilder();
@@ -1019,6 +1246,12 @@ public class ShellLLMTools implements LLMTools {
         return result.toString();
     }
 
+    /**
+     * 获取Open数据库Versions
+     *
+     * @param filter 参数
+     * @return 获取到的Open数据库Versions
+     */
     @Tool(name = "get_open_database_versions", value = "Get database or NoSQL server versions for currently open connected tabs")
     public String getOpenDatabaseVersions(
             @P(name = "filter", value = "Optional case-insensitive connection name or type filter") String filter) {
@@ -1042,6 +1275,11 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取ApplicationSettingsSummary
+     *
+     * @return 获取到的ApplicationSettingsSummary
+     */
     @Tool(name = "get_application_settings_summary", value = "Get non-sensitive EasyShell application settings")
     public String getApplicationSettingsSummary() {
         try {
@@ -1091,6 +1329,13 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取列表Themes
+     *
+     * @param filter 参数
+     * @param maxResults 最大值Results
+     * @return 结果字符串
+     */
     @Tool(name = "list_themes", value = "List available application themes")
     public String listThemes(
             @P(name = "filter", value = "Optional case-insensitive theme name or description filter") String filter,
@@ -1119,6 +1364,11 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取当前Theme
+     *
+     * @return 获取到的当前Theme
+     */
     @Tool(name = "get_current_theme", value = "Get the currently applied application theme and colors")
     public String getCurrentTheme() {
         try {
@@ -1128,6 +1378,12 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 设置Theme
+     *
+     * @param themeName theme名称
+     * @return 结果字符串
+     */
     @Tool(name = "set_theme", value = "Change and persist the application theme")
     public String setTheme(
             @P(name = "themeName", value = "Exact theme name returned by listThemes") String themeName) {
@@ -1146,6 +1402,11 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取toggleTheme
+     *
+     * @return 结果字符串
+     */
     @Tool(name = "toggle_theme", value = "Switch between the current theme and its light or dark counterpart")
     public String toggleTheme() {
         try {
@@ -1161,6 +1422,13 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取列表Fonts
+     *
+     * @param filter 参数
+     * @param maxResults 最大值Results
+     * @return 结果字符串
+     */
     @Tool(name = "list_fonts", value = "List system fonts available to JavaFX")
     public String listFonts(
             @P(name = "filter", value = "Optional case-insensitive font family filter") String filter,
@@ -1185,6 +1453,11 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取当前字体
+     *
+     * @return 获取到的当前字体
+     */
     @Tool(name = "get_current_font", value = "Get current application, editor, and terminal font settings")
     public String getCurrentFont() {
         try {
@@ -1205,6 +1478,14 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 设置Application字体
+     *
+     * @param fontFamily 字体Family
+     * @param fontSize 字体大小
+     * @param fontWeight 字体权重
+     * @return 结果字符串
+     */
     @Tool(name = "set_application_font", value = "Change and persist the main application font")
     public String setApplicationFont(
             @P(name = "fontFamily", value = "Exact font family returned by listFonts") String fontFamily,
@@ -1239,6 +1520,11 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取DependencyVersions
+     *
+     * @return 获取到的DependencyVersions
+     */
     @Tool(name = "get_dependency_versions", value = "Get JavaFX, LangChain4j, database driver, and other bundled dependency versions")
     public String getDependencyVersions() {
         Map<String, String> versions = new LinkedHashMap<>();
@@ -1258,6 +1544,11 @@ public class ShellLLMTools implements LLMTools {
         return result.toString();
     }
 
+    /**
+     * 获取X服务端状态
+     *
+     * @return 获取到的X服务端状态
+     */
     @Tool(name = "get_xserver_status", value = "Get built-in X server status and non-sensitive X11 settings")
     public String getXServerStatus() {
         try {
@@ -1284,6 +1575,11 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 启动X服务端
+     *
+     * @return 结果字符串
+     */
     @Tool(name = "start_xserver", value = "Start EasyShell's built-in X server")
     public String startXServer() {
         try {
@@ -1294,6 +1590,11 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 停止X服务端
+     *
+     * @return 结果字符串
+     */
     @Tool(name = "stop_xserver", value = "Stop EasyShell's built-in X server")
     public String stopXServer() {
         try {
@@ -1316,6 +1617,11 @@ public class ShellLLMTools implements LLMTools {
         return LLMToolScope.INTERNAL;
     }
 
+    /**
+     * 获取toolSystem消息
+     *
+     * @return 结果字符串
+     */
     public String toolSystemMessage() {
         String base = LLMUtil.readLlmText("internal_tool.txt");
         Project project = Project.load();
@@ -1329,10 +1635,24 @@ public class ShellLLMTools implements LLMTools {
         return base + "\n\n" + environment;
     }
 
+    /**
+     * 追加
+     *
+     * @param result 结果
+     * @param name 名称
+     * @param value 值
+     */
     private void append(StringBuilder result, String name, Object value) {
         result.append(name).append(": ").append(this.value(value)).append('\n');
     }
 
+    /**
+     * 追加数量
+     *
+     * @param result 结果
+     * @param name 名称
+     * @param source 来源
+     */
     private void appendCount(StringBuilder result, String name, CountSource source) {
         try {
             this.append(result, name, source.get());
@@ -1341,10 +1661,22 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取属性
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     private String property(String name) {
         return this.value(System.getProperty(name));
     }
 
+    /**
+     * 获取describe路径
+     *
+     * @param path 路径
+     * @return 结果字符串
+     */
     private String describePath(Path path) {
         try {
             boolean exists = Files.exists(path);
@@ -1358,6 +1690,13 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取enum名称
+     *
+     * @param values 值列表
+     * @param ordinal 参数
+     * @return 结果字符串
+     */
     private String enumName(Enum<?>[] values, int ordinal) {
         if (ordinal < 0 || ordinal >= values.length) {
             return "UNKNOWN";
@@ -1365,6 +1704,12 @@ public class ShellLLMTools implements LLMTools {
         return values[ordinal].name();
     }
 
+    /**
+     * 格式化字节数组
+     *
+     * @param bytes 字节数组
+     * @return 结果字符串
+     */
     private String formatBytes(long bytes) {
         if (bytes < 1024) {
             return bytes + " B";
@@ -1379,15 +1724,34 @@ public class ShellLLMTools implements LLMTools {
         return String.format(Locale.ROOT, "%.2f %s", value, units[unitIndex]);
     }
 
+    /**
+     * 获取failure
+     *
+     * @param action 参数
+     * @param exception 异常
+     * @return 结果字符串
+     */
     private String failure(String action, Exception exception) {
         return action + " failed: " + this.error(exception);
     }
 
+    /**
+     * 获取错误
+     *
+     * @param exception 异常
+     * @return 结果字符串
+     */
     private String error(Exception exception) {
         String message = exception.getMessage();
         return message == null || message.isBlank() ? exception.getClass().getSimpleName() : message;
     }
 
+    /**
+     * 获取值
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private String value(Object value) {
         if (value == null) {
             return "-";
@@ -1396,6 +1760,11 @@ public class ShellLLMTools implements LLMTools {
         return text.isBlank() ? "-" : text;
     }
 
+    /**
+     * 获取组Names
+     *
+     * @return 结果字符串
+     */
     private Map<String, String> groupNames() {
         Map<String, String> result = new LinkedHashMap<>();
         for (ShellGroup group : ShellGroupStore.INSTANCE.selectList()) {
@@ -1404,6 +1773,11 @@ public class ShellLLMTools implements LLMTools {
         return result;
     }
 
+    /**
+     * 获取连接Names
+     *
+     * @return 结果字符串
+     */
     private Map<String, String> connectionNames() {
         Map<String, String> result = new LinkedHashMap<>();
         for (ShellConnect connection : ShellConnectStore.INSTANCE.selectList()) {
@@ -1412,6 +1786,12 @@ public class ShellLLMTools implements LLMTools {
         return result;
     }
 
+    /**
+     * 查找Snippet
+     *
+     * @param snippetId snippet标识
+     * @return 处理结果
+     */
     private ShellSnippet findSnippet(String snippetId) {
         if (snippetId == null || snippetId.isBlank()) {
             return null;
@@ -1423,6 +1803,12 @@ public class ShellLLMTools implements LLMTools {
                 .orElse(null);
     }
 
+    /**
+     * 查找查询
+     *
+     * @param queryId 查询标识
+     * @return 处理结果
+     */
     private ShellQuery findQuery(String queryId) {
         if (queryId == null || queryId.isBlank()) {
             return null;
@@ -1434,6 +1820,12 @@ public class ShellLLMTools implements LLMTools {
                 .orElse(null);
     }
 
+    /**
+     * 获取消息数量
+     *
+     * @param session 会话
+     * @return 处理结果
+     */
     private int messageCount(LLMSession session) {
         try {
             return session.getMessageCount();
@@ -1442,6 +1834,12 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 查找连接
+     *
+     * @param connectionId 连接标识
+     * @return 处理结果
+     */
     private ShellConnect findConnection(String connectionId) {
         if (connectionId == null || connectionId.isBlank()) {
             return null;
@@ -1449,6 +1847,12 @@ public class ShellLLMTools implements LLMTools {
         return ShellConnectStore.INSTANCE.selectOne(connectionId.trim());
     }
 
+    /**
+     * 查找Full连接
+     *
+     * @param connectionId 连接标识
+     * @return 处理结果
+     */
     private ShellConnect findFullConnection(String connectionId) {
         if (connectionId == null || connectionId.isBlank()) {
             return null;
@@ -1460,6 +1864,12 @@ public class ShellLLMTools implements LLMTools {
                 .orElse(null);
     }
 
+    /**
+     * 查找组
+     *
+     * @param groupId 组标识
+     * @return 处理结果
+     */
     private ShellGroup findGroup(String groupId) {
         if (groupId == null || groupId.isBlank()) {
             return null;
@@ -1475,6 +1885,12 @@ public class ShellLLMTools implements LLMTools {
                 .orElse(null);
     }
 
+    /**
+     * 校验Existing组标识
+     *
+     * @param groupId 组标识
+     * @return 结果字符串
+     */
     private String requireExistingGroupId(String groupId) {
         if (groupId == null || groupId.isBlank()) {
             return null;
@@ -1486,6 +1902,14 @@ public class ShellLLMTools implements LLMTools {
         return id;
     }
 
+    /**
+     * 应用类型Options
+     *
+     * @param connection 连接
+     * @param type 类型
+     * @param rawHost raw主机
+     * @param typeOptions 类型Options
+     */
     private void applyTypeOptions(ShellConnect connection, String type, String rawHost, String typeOptions) {
         JSONObject options = null;
         if (typeOptions != null && !typeOptions.isBlank()) {
@@ -1601,6 +2025,13 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 应用字符串选项
+     *
+     * @param options 参数
+     * @param key 键
+     * @param setter 参数
+     */
     private void applyStringOption(JSONObject options, String key, java.util.function.Consumer<String> setter) {
         String value = this.optionString(options, key);
         if (value != null && !value.isBlank()) {
@@ -1608,12 +2039,26 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 应用Boolean选项
+     *
+     * @param options 参数
+     * @param key 键
+     * @param setter 参数
+     */
     private void applyBooleanOption(JSONObject options, String key, java.util.function.Consumer<Boolean> setter) {
         if (options.containsKey(key)) {
             setter.accept(options.getBoolean(key));
         }
     }
 
+    /**
+     * 获取选项字符串
+     *
+     * @param options 参数
+     * @param key 键
+     * @return 结果字符串
+     */
     private String optionString(JSONObject options, String key) {
         if (!options.containsKey(key) || options.get(key) == null) {
             return null;
@@ -1622,10 +2067,23 @@ public class ShellLLMTools implements LLMTools {
         return value == null ? null : value.trim();
     }
 
+    /**
+     * 获取firstNonBlank
+     *
+     * @param first 参数
+     * @param second 参数
+     * @return 结果字符串
+     */
     private String firstNonBlank(String first, String second) {
         return first != null && !first.isBlank() ? first : second;
     }
 
+    /**
+     * 规范化S3类型
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private String normalizeS3Type(String value) {
         return switch (value.trim().toLowerCase(Locale.ROOT)) {
             case "minio" -> "Minio";
@@ -1637,6 +2095,12 @@ public class ShellLLMTools implements LLMTools {
         };
     }
 
+    /**
+     * 解析SerialStopBits
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private int resolveSerialStopBits(String value) {
         return switch (value.trim().toLowerCase(Locale.ROOT)) {
             case "1", "one" -> SerialPort.ONE_STOP_BIT;
@@ -1646,6 +2110,12 @@ public class ShellLLMTools implements LLMTools {
         };
     }
 
+    /**
+     * 解析SerialParity
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private int resolveSerialParity(String value) {
         return switch (value.trim().toLowerCase(Locale.ROOT)) {
             case "none", "no" -> SerialPort.NO_PARITY;
@@ -1657,6 +2127,12 @@ public class ShellLLMTools implements LLMTools {
         };
     }
 
+    /**
+     * 解析SerialFlow控件
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private int resolveSerialFlowControl(String value) {
         return switch (value.trim().toLowerCase(Locale.ROOT)) {
             case "none", "disabled" -> SerialPort.FLOW_CONTROL_DISABLED;
@@ -1668,6 +2144,12 @@ public class ShellLLMTools implements LLMTools {
         };
     }
 
+    /**
+     * 规范化连接类型
+     *
+     * @param type 类型
+     * @return 结果字符串
+     */
     private String normalizeConnectionType(String type) {
         if (type == null || type.isBlank()) {
             throw new IllegalArgumentException("Connection type is required.");
@@ -1701,6 +2183,14 @@ public class ShellLLMTools implements LLMTools {
         };
     }
 
+    /**
+     * 构建连接主机
+     *
+     * @param host 主机
+     * @param port 端口
+     * @param type 类型
+     * @return 结果字符串
+     */
     private String buildConnectionHost(String host, Integer port, String type) {
         if (type.equals("local") || type.equals("serial") || type.equals("sqlite") || type.equals("h2")) {
             return host;
@@ -1711,6 +2201,12 @@ public class ShellLLMTools implements LLMTools {
         return host + ":" + port;
     }
 
+    /**
+     * 判断是否包含Explicit端口
+     *
+     * @param host 主机
+     * @return 是否满足条件
+     */
     private boolean hasExplicitPort(String host) {
         if (host == null || host.isBlank()) {
             return false;
@@ -1732,6 +2228,13 @@ public class ShellLLMTools implements LLMTools {
         return true;
     }
 
+    /**
+     * 获取连接Summary
+     *
+     * @param connection 连接
+     * @param groupNames 组Names
+     * @return 结果字符串
+     */
     private String connectionSummary(ShellConnect connection, Map<String, String> groupNames) {
         StringBuilder result = new StringBuilder();
         this.append(result, "id", connection.getId());
@@ -1746,10 +2249,23 @@ public class ShellLLMTools implements LLMTools {
         return result.toString();
     }
 
+    /**
+     * 获取长度
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private int length(String value) {
         return value == null ? 0 : value.length();
     }
 
+    /**
+     * 截断
+     *
+     * @param value 值
+     * @param maxChars 最大值Chars
+     * @return 结果字符串
+     */
     private String truncate(String value, int maxChars) {
         if (value == null) {
             return "";
@@ -1758,6 +2274,13 @@ public class ShellLLMTools implements LLMTools {
         return value.length() <= limit ? value : value.substring(0, limit) + "\n... content truncated";
     }
 
+    /**
+     * 判断是否matches连接
+     *
+     * @param connection 连接
+     * @param filter 参数
+     * @return 是否满足条件
+     */
     private boolean matchesConnection(ShellConnect connection, String filter) {
         if (filter == null || filter.isBlank()) {
             return true;
@@ -1769,6 +2292,13 @@ public class ShellLLMTools implements LLMTools {
                 || this.value(connection.getRemark()).toLowerCase(Locale.ROOT).contains(query);
     }
 
+    /**
+     * 判断是否matchesOpen连接
+     *
+     * @param connection 连接
+     * @param filter 参数
+     * @return 是否满足条件
+     */
     private boolean matchesOpenConnection(OpenConnectionSnapshot connection, String filter) {
         if (filter == null || filter.isBlank()) {
             return true;
@@ -1780,12 +2310,23 @@ public class ShellLLMTools implements LLMTools {
                 || this.value(connection.connect().getHost()).toLowerCase(Locale.ROOT).contains(query);
     }
 
+    /**
+     * 判断是否包含Authentication
+     *
+     * @param connection 连接
+     * @return 是否满足条件
+     */
     private boolean hasAuthentication(ShellConnect connection) {
         return !this.value(connection.getPassword()).equals("-")
                 || !this.value(connection.getKeyId()).equals("-")
                 || !this.value(connection.getCertificate()).equals("-");
     }
 
+    /**
+     * 打开Connections
+     *
+     * @return 结果集合
+     */
     private List<OpenConnectionSnapshot> openConnections() {
         List<OpenConnectionSnapshot> result = new ArrayList<>();
         if (this.tabPane == null) {
@@ -1814,6 +2355,12 @@ public class ShellLLMTools implements LLMTools {
         return result;
     }
 
+    /**
+     * 判断是否为数据库客户端
+     *
+     * @param client 客户端
+     * @return 是否满足条件
+     */
     private boolean isDatabaseClient(ShellBaseClient client) {
         return client instanceof ShellMysqlClient
                 || client instanceof ShellMariadbClient
@@ -1825,6 +2372,12 @@ public class ShellLLMTools implements LLMTools {
                 || client instanceof ShellValkeyClient;
     }
 
+    /**
+     * 获取数据库版本
+     *
+     * @param client 客户端
+     * @return 结果字符串
+     */
     private String databaseVersion(ShellBaseClient client) {
         try {
             if (client instanceof ShellMysqlClient mysqlClient) {
@@ -1871,6 +2424,14 @@ public class ShellLLMTools implements LLMTools {
         return "-";
     }
 
+    /**
+     * 规范化限制
+     *
+     * @param requested 参数
+     * @param defaultLimit 默认值限制
+     * @param maxLimit 最大值限制
+     * @return 处理结果
+     */
     private int normalizeLimit(int requested, int defaultLimit, int maxLimit) {
         if (requested <= 0) {
             return defaultLimit;
@@ -1878,6 +2439,12 @@ public class ShellLLMTools implements LLMTools {
         return Math.min(requested, maxLimit);
     }
 
+    /**
+     * 获取package版本
+     *
+     * @param className 类名称
+     * @return 结果字符串
+     */
     private String packageVersion(String className) {
         try {
             Class<?> type = Class.forName(className, false, ShellLLMTools.class.getClassLoader());
@@ -1901,6 +2468,12 @@ public class ShellLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取themeSummary
+     *
+     * @param theme 参数
+     * @return 结果字符串
+     */
     private String themeSummary(ThemeStyle theme) {
         if (theme == null) {
             return "-";
@@ -1913,6 +2486,11 @@ public class ShellLLMTools implements LLMTools {
                 + " | accent: " + this.value(theme.getAccentColorHex());
     }
 
+    /**
+     * 应用Theme
+     *
+     * @param theme 参数
+     */
     private void applyTheme(ThemeStyle theme) {
         ShellSetting setting = ShellSettingStore.SETTING;
         setting.setTheme(theme.getName());
@@ -1923,10 +2501,24 @@ public class ShellLLMTools implements LLMTools {
         FXUtil.runWait(() -> ThemeManager.apply(theme));
     }
 
+    /**
+     * 追加字体配置
+     *
+     * @param result 结果
+     * @param name 名称
+     * @param config 配置
+     */
     private void appendFontConfig(StringBuilder result, String name, FontConfig config) {
         result.append(this.fontConfigSummary(name, config)).append('\n');
     }
 
+    /**
+     * 获取字体配置Summary
+     *
+     * @param name 名称
+     * @param config 配置
+     * @return 结果字符串
+     */
     private String fontConfigSummary(String name, FontConfig config) {
         return name + " | family: " + this.value(config == null ? null : config.getFamily())
                 + " | size: " + this.value(config == null ? null : config.getSize())
@@ -1944,6 +2536,12 @@ public class ShellLLMTools implements LLMTools {
 
     @FunctionalInterface
     private interface CountSource {
+        /**
+         * 获取
+         *
+         * @return 获取到的结果
+         * @throws Exception 异常
+         */
         int get() throws Exception;
     }
 }

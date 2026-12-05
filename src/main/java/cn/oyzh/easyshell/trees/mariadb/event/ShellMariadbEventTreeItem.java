@@ -113,9 +113,6 @@ public class ShellMariadbEventTreeItem extends ShellDBEventTreeItem<ShellDBObjec
         }
     }
 
-    /**
-     * 查看事件信息
-     */
     @Override
     public void showInfo() {
         ShellInfoViewFactory.eventInfo(this::loadEventInfo);

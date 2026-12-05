@@ -192,21 +192,11 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         this.addStateListener(this.stateListener);
     }
 
-    /**
-     * 获取方言
-     *
-     * @return 方言
-     */
     @Override
     public DBDialect dialect() {
         return DBDialect.DB2;
     }
 
-    /**
-     * 获取连接管理器
-     *
-     * @return 连接管理器
-     */
     @Override
     public DBConnManager getConnManager() {
         if (this.connManager == null) {
@@ -220,11 +210,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      */
     private Map<String, Object> properties;
 
-    /**
-     * 获取属性列表
-     *
-     * @return 结果映射
-     */
     @Override
     public Map<String, Object> getProperties() {
         if (this.properties == null) {
@@ -243,21 +228,11 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      */
     private final ChangeListener<ShellConnState> stateListener = (state1, state2, state3) -> ShellBaseClient.super.onStateChanged(state3);
 
-    /**
-     * 判断是否只读
-     *
-     * @return 是否只读
-     */
     @Override
     public boolean isReadonly() {
         return this.shellConnect.isReadonly();
     }
 
-    /**
-     * 查询表空间列表
-     *
-     * @return 表空间
-     */
     @Override
     public List<String> tableSpaces() {
         try {
@@ -277,9 +252,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 关闭对象
-     */
     @Override
     public void close() {
         try {
@@ -295,11 +267,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 获取连接信息
-     *
-     * @return 连接信息
-     */
     @Override
     public ShellConnect getShellConnect() {
         return this.shellConnect;
@@ -373,11 +340,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         return host;
     }
 
-    /**
-     * 判断是否已连接
-     *
-     * @return 是否已连接
-     */
     @Override
     public boolean isConnected() {
         try {
@@ -395,11 +357,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         return false;
     }
 
-    /**
-     * 启动对象
-     *
-     * @param timeout 参数
-     */
     @Override
     public void start(int timeout) throws Throwable {
         if (this.isConnected() || this.isConnecting()) {
@@ -440,11 +397,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 状态属性
-     *
-     * @return 属性
-     */
     @Override
     public ObjectProperty<ShellConnState> stateProperty() {
         return this.state;
@@ -452,11 +404,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 
     // ===== 库与模式 =====
 
-    /**
-     * 查询数据库列表
-     *
-     * @return 数据库，不存在时返回 {@code null}
-     */
     @Override
     public List<Db2Database> selectDatabases() {
         List<Db2Database> list = new ArrayList<>();
@@ -506,12 +453,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         return name;
     }
 
-    /**
-     * 查询模式列表
-     *
-     * @param database 库名称，可为空
-     * @return 模式，不存在时返回 {@code null}
-     */
     @Override
     public List<Db2Schema> selectSchemas(String database) {
         try {
@@ -539,12 +480,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询数据库
-     *
-     * @param name 名称
-     * @return 数据库，不存在时返回 {@code null}
-     */
     @Override
     public Db2Database database(String name) {
         Db2Database database = new Db2Database();
@@ -555,13 +490,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         return database;
     }
 
-    /**
-     * 查询模式
-     *
-     * @param dbName 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @return 模式，不存在时返回 {@code null}
-     */
     @Override
     public Db2Schema schema(String dbName,String schema) {
         try {
@@ -575,32 +503,16 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 判断是否存在数据库
-     *
-     * @param name 名称
-     * @return 是否存在
-     */
     @Override
     public boolean existDatabase(String name) {
         return StringUtil.isNotBlank(name) && StringUtil.equalsIgnoreCase(name, this.currentDatabase());
     }
 
-    /**
-     * 创建数据库
-     *
-     * @param database 库名称，可为空
-     */
     @Override
     public void createDatabase(DBDatabase database) {
         throw new ShellException("DB2不支持通过数据库连接创建数据库，请在服务器上使用 CREATE DATABASE 命令操作");
     }
 
-    /**
-     * 创建模式
-     *
-     * @param schema 模式
-     */
     @Override
     public void createSchema(DBSchema schema) {
         Connection connection = null;
@@ -625,23 +537,11 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 修改数据库
-     *
-     * @param database 库名称，可为空
-     * @return 是否成功
-     */
     @Override
     public boolean alterDatabase(DBDatabase database) {
         throw new ShellException("DB2不支持通过数据库连接修改数据库属性，请在服务器上使用命令行操作");
     }
 
-    /**
-     * 修改模式
-     *
-     * @param schema 模式
-     * @return 修改成功返回true，否则返回false
-     */
     @Override
     public boolean alterSchema(DBSchema schema) {
         try {
@@ -654,12 +554,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 删除数据库
-     *
-     * @param database 库名称，可为空
-     * @return 是否成功
-     */
     @Override
     public boolean dropDatabase(String database) {
         throw new ShellException("DB2不支持通过数据库连接删除数据库，请在服务器上使用 DROP DATABASE 命令操作");
@@ -678,13 +572,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 删除模式
-     *
-     * @param dbName 库名称
-     * @param schema 模式名称
-     * @return 删除成功返回true，否则返回false
-     */
     @Override
     public boolean dropSchema(String dbName, String schema) {
         Connection connection = null;
@@ -711,6 +598,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 
     /**
      * 生成兼容Db2 11g的用户密码标识符。
+     *
+     * @param password 密码
      */
     private static String db2Password(String password) {
         if (StringUtil.isBlank(password)) {
@@ -797,12 +686,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 
     // ===== 表 =====
 
-    /**
-     * 查询表
-     *
-     * @param param 参数
-     * @return 表，不存在时返回 {@code null}
-     */
     @Override
     public Db2Table selectTable(DBTableSelectParam param) {
         try {
@@ -856,12 +739,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询表列表
-     *
-     * @param param 参数
-     * @return 表，不存在时返回 {@code null}
-     */
     @Override
     public List<Db2Table> selectTables(DBTableSelectParam param) {
         try {
@@ -921,11 +798,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 创建表
-     *
-     * @param param 参数
-     */
     @Override
     public void createTable(DBTableCreateParam<?> param) {
         Connection connection = null;
@@ -950,11 +822,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 修改表
-     *
-     * @param param 参数
-     */
     @Override
     public void alertTable(DBTableAlertParam<?> param) {
         Connection connection = null;
@@ -986,14 +853,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 重命名表
-     *
-     * @param database     库名称
-     * @param schema       模式名称
-     * @param oldTableName 原表名称
-     * @param newTableName 新表名称
-     */
     @Override
     public void renameTable(String database, String schema, String oldTableName, String newTableName) {
         schema = this.scopeOf(database, schema);
@@ -1020,6 +879,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     /**
      * DB2 不允许直接重命名仍被触发器、视图、外键或检查约束引用的表。
      * 依赖对象先暂存并删除，完成重命名后再按原定义恢复。
+     *
+     * @param schema 参数
+     * @param oldTableName 旧表名称
+     * @param newTableName new表名称
      */
     private void renameTableWithDependencies(String schema, String oldTableName,
                                              String newTableName) {
@@ -1363,16 +1226,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     private record Db2OwnedForeignKey(String tableName, Db2ForeignKey foreignKey) {
     }
 
-    /**
-     * 克隆表
-     *
-     * @param dbName 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @param tableName 表名称
-     * @param newTableName 新表名称
-     * @param includeRecord 参数
-     * @return 结果
-     */
     @Override
     public String cloneTable(String dbName, String schema, String tableName, String newTableName, boolean includeRecord) {
         // DB2 LUW 的对象名最大长度为 128 字符
@@ -1488,6 +1341,11 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     /**
      * DB2 不允许检查约束引用生成列。删除或转换列后可能留下这种历史约束，
      * 克隆时只跳过这些无法重建的约束，避免整张表克隆失败。
+     *
+     * @param schema 参数
+     * @param tableName 表名称
+     * @param checks 参数
+     * @param columns 参数
      */
     static List<Db2Check> filterCloneChecksReferencingGeneratedColumns(
             String schema, String tableName, List<Db2Check> checks, DBColumns<Db2Column> columns) {
@@ -1576,6 +1434,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 
     /**
      * 生成当前Db2版本可用的克隆表名称。
+     *
+     * @param tableName 表名称
      */
     public String cloneTableName(String tableName) {
         return cloneObjectName(tableName, DBUtil.genCloneName(),
@@ -1584,6 +1444,12 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 
     /**
      * 不含LONG列时使用单条INSERT SELECT复制数据。
+     *
+     * @param connection 连接
+     * @param schema 参数
+     * @param tableName 表名称
+     * @param newTableName new表名称
+     * @param copyColumns 复制Columns
      */
     private void copyTableRecordsDirectly(Connection connection, String schema, String tableName,
                                           String newTableName, List<Db2Column> copyColumns)
@@ -1616,6 +1482,11 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     /**
      * Db2不允许在INSERT SELECT中直接引用LONG列，
      * 因此通过真实记录查询和新增入口逐条复制。
+     *
+     * @param schema 参数
+     * @param tableName 表名称
+     * @param newTableName new表名称
+     * @param copyColumns 复制Columns
      */
     private void copyTableRecordsWithLong(String schema, String tableName, String newTableName,
                                           List<Db2Column> copyColumns) {
@@ -1834,13 +1705,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         return result;
     }
 
-    /**
-     * 清空表数据
-     *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param tableName 表名称
-     */
     @Override
     public void clearTable(String database, String schema, String tableName) {
         schema = this.scopeOf(database, schema);
@@ -1856,13 +1720,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 截断表
-     *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param tableName 表名称
-     */
     @Override
     public void truncateTable(String database, String schema, String tableName) {
         schema = this.scopeOf(database, schema);
@@ -1879,13 +1736,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 删除表
-     *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param tableName 表名称
-     */
     @Override
     public void dropTable(String database, String schema, String tableName) {
         schema = this.scopeOf(database, schema);
@@ -2006,11 +1856,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询创建语句表
-     *
-     * @return 创建语句，不存在时返回 {@code null}
-     */
     @Override
     public String showCreateTable(DBTable table) {
         String database = table.getDbName();
@@ -2026,13 +1871,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 获取表数量
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 表数量
-     */
     @Override
     public int tableSize(String database, String schema) {
         String owner = this.scopeOf(database, schema);
@@ -2042,12 +1880,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 
     // ===== 视图 =====
 
-    /**
-     * 查询视图
-     *
-     * @param param 参数
-     * @return 视图，不存在时返回 {@code null}
-     */
     @Override
     public Db2View selectView(DBViewSelectParam param) {
         try {
@@ -2122,12 +1954,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询视图列表
-     *
-     * @param param 参数
-     * @return 视图，不存在时返回 {@code null}
-     */
     @Override
     public List<Db2View> selectViews(DBViewSelectParam param) {
         try {
@@ -2204,12 +2030,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询视图字段列表
-     *
-     * @param param 参数
-     * @return 字段
-     */
     @Override
     public List<Db2Column> viewColumns(DBColumnSelectParam param) {
         try {
@@ -2326,6 +2146,11 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     /**
      * DB2 目录不把基表的主键和生成列属性复制到视图列。
      * 对只依赖单张表的简单视图，按同名列补全只读和主键元数据。
+     *
+     * @param connection 连接
+     * @param schema 参数
+     * @param viewName 视图名称
+     * @param columns 参数
      */
     private void initViewDerivedMetadata(Connection connection, String schema,
                                          String viewName, DBColumns<Db2Column> columns) throws SQLException {
@@ -2396,12 +2221,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     private record Db2ViewBaseTable(String schema, String name) {
     }
 
-    /**
-     * 查询视图记录列表
-     *
-     * @param param 参数
-     * @return 记录
-     */
     @Override
     public List<Db2Record> viewRecords(DBRecordSelectParam<?, ?> param) {
         try {
@@ -2481,14 +2300,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 判断是否存在视图
-     *
-     * @param database 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @param viewName 视图名称
-     * @return 是否存在
-     */
     @Override
     public boolean existView(String database, String schema, String viewName) {
         boolean result;
@@ -2564,11 +2375,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         return "";
     }
 
-    /**
-     * 创建视图
-     *
-     * @param param 参数
-     */
     @Override
     public void createView(DBViewCreateParam<?> param) {
         Connection connection = null;
@@ -2604,11 +2410,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 修改视图
-     *
-     * @param param 参数
-     */
     @Override
     public void alertView(DBViewAlertParam<?> param) {
         Connection connection = null;
@@ -2692,14 +2493,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         return matcher.find() ? matcher.group(1).strip() : value;
     }
 
-    /**
-     * 重命名视图
-     *
-     * @param database    库名称
-     * @param schema      模式名称
-     * @param oldViewName 原视图名称
-     * @param newViewName 新视图名称
-     */
     @Override
     public void renameView(String database, String schema, String oldViewName, String newViewName) {
         schema = this.scopeOf(database, schema);
@@ -2721,13 +2514,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 克隆视图
-     *
-     * @param schema      数据库
-     * @param viewName    视图名称
-     * @param newViewName 新视图名称
-     */
     @Override
     public void cloneView(String dbName, String schema, String viewName, String newViewName) {
         try {
@@ -2747,11 +2533,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 删除视图
-     *
-     * @param view 视图
-     */
     @Override
     public void dropView(DBView view) {
         try {
@@ -2766,11 +2547,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询创建语句视图
-     *
-     * @return 创建语句，不存在时返回 {@code null}
-     */
     @Override
     public String showCreateView(DBView view) {
         String database = view.getDbName();
@@ -2786,13 +2562,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 获取视图数量
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 视图数量
-     */
     @Override
     public int viewSize(String database, String schema) {
         String owner = this.scopeOf(database, schema);
@@ -2802,12 +2571,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 
     // ===== 字段 =====
 
-    /**
-     * 查询字段列表
-     *
-     * @param param 参数
-     * @return 字段，不存在时返回 {@code null}
-     */
     @Override
     public List<Db2Column> selectColumns(DBColumnSelectParam param) {
         try {
@@ -2933,6 +2696,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param schema     模式
      * @param name       名称
      * @param columns    字段列表
+     * @param isView is视图
      * @throws SQLException 异常
      */
     private void initAutoIncrement(Connection connection, String schema, String name, DBColumns<Db2Column> columns, boolean isView) throws SQLException {
@@ -3089,12 +2853,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 
     // ===== 约束与键 =====
 
-    /**
-     * 查询检查约束
-     *
-     * @param param 参数
-     * @return 检查约束，不存在时返回 {@code null}
-     */
     @Override
     public List<Db2Check> selectChecks(DBCheckSelectParam param) {
         String database = param.getDbName();
@@ -3155,13 +2913,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询表列表
-     *
-     * @param database 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @return 表，不存在时返回 {@code null}
-     */
     @Override
     public List<String> selectForeignKeyTables(String database, String schema) {
         try {
@@ -3193,12 +2944,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询外键
-     *
-     * @param param 参数
-     * @return 外键，不存在时返回 {@code null}
-     */
     @Override
     public List<Db2ForeignKey> selectForeignKeys(DBForeignKeySelectParam param) {
         String database = param.getDbName();
@@ -3286,14 +3031,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询主键约束列表
-     *
-     * @param dbName    库名称
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @return 主键约束名称列表
-     */
     @Override
     public List<String> selectPrimaryKeys(String dbName, String schema, String tableName) {
         try {
@@ -3320,12 +3057,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 
     // ===== 索引 =====
 
-    /**
-     * 查询索引列表
-     *
-     * @param param 参数
-     * @return 索引，不存在时返回 {@code null}
-     */
     @Override
     public List<Db2Index> selectIndexes(DBIndexSelectParam param) {
         try {
@@ -3436,13 +3167,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 执行索引
-     *
-     * @param database 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @param sqlList SQL 列表
-     */
     @Override
     public void executeIndexSql(String database, String schema, List<String> sqlList) {
         schema = this.scopeOf(database, schema);
@@ -3484,6 +3208,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 
     /**
      * 将 DB2 未创建对象的 warning 转为业务异常，避免界面把未发生的 DDL 当成成功。
+     *
+     * @param statement 参数
      */
     private void throwIfDb2DdlWarning(Statement statement) throws SQLException {
         SQLWarning warning = statement.getWarnings();
@@ -3498,12 +3224,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 
     // ===== 触发器 =====
 
-    /**
-     * 查询触发器列表
-     *
-     * @param param 参数
-     * @return 对象列表
-     */
     @Override
     public DBObjects<Db2Trigger> selectTriggers(DBTriggerSelectParam param) {
         try {
@@ -3575,25 +3295,12 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 判断是否存在触发器
-     *
-     * @param database 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @param triggerName 触发器名称
-     * @return 是否存在
-     */
     @Override
     public boolean existTrigger(String database, String schema, String triggerName) {
         String scope = this.scopeOf(database, schema);
         return !this.selectTriggers(new DBTriggerSelectParam(scope, scope, triggerName)).isEmpty();
     }
 
-    /**
-     * 删除触发器
-     *
-     * @param trigger 触发器
-     */
     @Override
     public void dropTrigger(DBTrigger trigger) {
         String database = trigger.getDbName();
@@ -3605,11 +3312,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         this.executeTriggerSql(null, scope, List.of(sql));
     }
 
-    /**
-     * 查询创建语句触发器
-     *
-     * @return 创建语句，不存在时返回 {@code null}
-     */
     @Override
     public String showCreateTrigger(DBTrigger trigger) {
         String database = trigger.getDbName();
@@ -3627,12 +3329,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 
     // ===== 类型 =====
 
-    /**
-     * 查询类型列表
-     *
-     * @param param 参数
-     * @return 类型，不存在时返回 {@code null}
-     */
     @Override
     public List<Db2TypeDefinition> selectTypes(DBTypeSelectParam param) {
         try {
@@ -3678,35 +3374,17 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 判断是否存在类型
-     *
-     * @param database 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @param typeName 类型名称
-     * @return 是否存在
-     */
     @Override
     public boolean existType(String database, String schema, String typeName) {
         String scope = this.scopeOf(database, schema);
         return !this.selectTypes(new DBTypeSelectParam(scope, scope, typeName)).isEmpty();
     }
 
-    /**
-     * 创建类型
-     *
-     * @param type 类型
-     */
     @Override
     public void createType(DBTypeDefinition type) {
         this.executeTypeSql(type.getDbName(), type.getSchema(), List.of(type.getCreateDefinition()));
     }
 
-    /**
-     * 修改类型
-     *
-     * @param definition 定义对象
-     */
     @Override
     public void alertType(DBTypeDefinition definition) {
         if (definition == null || StringUtil.isBlank(definition.getCreateDefinition())) {
@@ -3719,14 +3397,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 definition.getCreateDefinition()));
     }
 
-    /**
-     * 重命名类型
-     *
-     * @param dbName 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @param oldName 原名称
-     * @param newName 新名称
-     */
     @Override
     public void renameType(String dbName, String schema, String oldName, String newName) {
         String definition = this.showCreateType(dbName, schema, oldName);
@@ -3752,14 +3422,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 克隆类型
-     *
-     * @param dbName 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @param oldName 原名称
-     * @param newName 新名称
-     */
     @Override
     public void cloneType(String dbName, String schema, String oldName, String newName) {
         String definition = this.showCreateType(dbName, schema, oldName);
@@ -3770,11 +3432,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 ShellTypeHelper.renameDefinition(definition, newName)));
     }
 
-    /**
-     * 删除类型
-     *
-     * @param definition 定义对象
-     */
     @Override
     public void dropType(DBTypeDefinition definition) {
         String scope = this.scopeOf(definition.getDbName(), definition.getSchema());
@@ -3782,11 +3439,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         this.executeTypeSql(null, scope, List.of(sql));
     }
 
-    /**
-     * 查询创建语句类型
-     *
-     * @return 创建语句，不存在时返回 {@code null}
-     */
     @Override
     public String showCreateType(String database, String schema, String typeName) {
         // 复用已有的完整类型查询，避免重复拼装DDL
@@ -3805,12 +3457,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 
     // ===== 序列 =====
 
-    /**
-     * 查询序列
-     *
-     * @param param 参数
-     * @return 序列，不存在时返回 {@code null}
-     */
     @Override
     public Db2Sequence selectSequence(DBSequenceSelectParam param) {
         String schema = this.scopeOf(param.getDbName(), param.getSchema());
@@ -3872,12 +3518,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询序列列表
-     *
-     * @param param 参数
-     * @return 对象列表
-     */
     @Override
     public DBObjects<Db2Sequence> selectSequences(DBSequenceSelectParam param) {
         try {
@@ -3946,13 +3586,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 判断表是否存在自增列
-     *
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @return 存在返回true，否则返回false
-     */
     @Override
     public boolean existAutoIncrement(String dbName, String schema, String tableName) {
         try {
@@ -3977,11 +3610,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 创建序列
-     *
-     * @param param 参数
-     */
     @Override
     public void createSequence(DBSequenceCreateParam<?> param) {
         try {
@@ -3996,11 +3624,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 修改序列
-     *
-     * @param param 参数
-     */
     @Override
     public void alertSequence(DBSequenceAlertParam<?> param) {
         DBSequenceAlertParam<Db2Sequence> p = new DBSequenceAlertParam<>(param.getDbName(), param.getSchema());
@@ -4047,16 +3670,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 重命名序列
-     * <p>
-     * DB2 没有 `ALTER SEQUENCE ... RENAME`，按建序列定义创建新名再删除旧名。
-     *
-     * @param database        库名称
-     * @param schema          模式名称
-     * @param oldSequenceName 原序列名称
-     * @param newSequenceName 新序列名称
-     */
     @Override
     public void renameSequence(String database, String schema, String oldSequenceName, String newSequenceName) {
         schema = this.scopeOf(database, schema);
@@ -4072,14 +3685,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 克隆序列
-     *
-     * @param database 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @param sequenceName 序列名称
-     * @param newSequenceName 新序列名称
-     */
     @Override
     public void cloneSequence(String database, String schema, String sequenceName, String newSequenceName) {
         String sql = this.showCreateSequence(null, schema, sequenceName);
@@ -4097,11 +3702,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 删除序列
-     *
-     * @param sequence 序列
-     */
     @Override
     public void dropSequence(DBSequence sequence) throws SQLException {
         try {
@@ -4116,11 +3716,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询创建语句序列
-     *
-     * @return 创建语句，不存在时返回 {@code null}
-     */
     @Override
     public String showCreateSequence(DBSequence sequence) {
         String database = sequence.getDbName();
@@ -4135,13 +3730,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询序列数量
-     *
-     * @param dbName 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @return 数量
-     */
     @Override
     public long sequenceSize(String dbName, String schema) {
         int size = 0;
@@ -4173,12 +3761,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 
     // ===== 例程（函数/过程） =====
 
-    /**
-     * 查询函数
-     *
-     * @param param 参数
-     * @return 结果
-     */
     @Override
     public Db2Function selectFunction(DBFunctionSelectParam param) {
         try {
@@ -4268,12 +3850,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询函数列表
-     *
-     * @param param 查询参数
-     * @return 函数列表
-     */
     @Override
     public List<Db2Function> selectFunctions(DBFunctionSelectParam param) {
         try {
@@ -4365,12 +3941,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询存储过程信息
-     *
-     * @param param 查询参数
-     * @return 存储过程对象
-     */
     @Override
     public Db2Procedure selectProcedure(DBProcedureSelectParam param) {
         try {
@@ -4458,12 +4028,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询存储过程列表
-     *
-     * @param param 查询参数
-     * @return 存储过程列表
-     */
     @Override
     public List<Db2Procedure> selectProcedures(DBProcedureSelectParam param) {
         try {
@@ -4555,16 +4119,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询例程参数列表
-     *
-     * @param database    库名称
-     * @param schema      模式名称
-     * @param routineName 例程名称
-     * @param routineType 例程类型
-     * @return 例程参数列表
-     * @throws Exception 异常
-     */
     @Override
     public List<Db2RoutineParam> listRoutineParam(String database, String schema, String routineName,
                                                    String routineType) throws Exception {
@@ -4785,11 +4339,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 创建函数
-     *
-     * @param param 参数
-     */
     @Override
     public void createFunction(DBFunctionCreateParam<?> param) {
         try {
@@ -4810,11 +4359,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 创建过程
-     *
-     * @param param 参数
-     */
     @Override
     public void createProcedure(DBProcedureCreateParam<?> param) {
         try {
@@ -4829,11 +4373,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 修改函数
-     *
-     * @param param 参数
-     */
     @Override
     public void alertFunction(DBFunctionAlertParam<?> param) {
         try {
@@ -4860,11 +4399,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 修改过程
-     *
-     * @param param 参数
-     */
     @Override
     public void alertProcedure(DBProcedureAlertParam<?> param) {
         try {
@@ -4879,14 +4413,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 重命名函数
-     *
-     * @param database        库名称
-     * @param schema          模式名称
-     * @param oldFunctionName 函数名称
-     * @param newFunctionName 新函数名称
-     */
     @Override
     public void renameFunction(String database, String schema, String oldFunctionName, String newFunctionName) {
         schema = this.scopeOf(database, schema);
@@ -4902,14 +4428,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 重命名过程
-     *
-     * @param database         库名称
-     * @param schema           模式名称
-     * @param oldProcedureName 过程名称
-     * @param newProcedureName 新过程名称
-     */
     @Override
     public void renameProcedure(String database, String schema, String oldProcedureName, String newProcedureName) {
         schema = this.scopeOf(database, schema);
@@ -4925,14 +4443,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 克隆函数
-     *
-     * @param dbName 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @param functionName 函数名称
-     * @param newFunctionName 新函数名称
-     */
     @Override
     public void cloneFunction(String dbName, String schema, String functionName, String newFunctionName) {
         String sql = this.showCreateFunction(null, schema, functionName);
@@ -4952,13 +4462,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 克隆过程
-     *
-     * @param schema           数据库
-     * @param procedureName    过程名称
-     * @param newProcedureName 新过程名称
-     */
     @Override
     public void cloneProcedure(String dbName, String schema, String procedureName, String newProcedureName) {
         String sql = this.showCreateProcedure(null, schema, procedureName);
@@ -4978,11 +4481,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 删除函数
-     *
-     * @param function 函数
-     */
     @Override
     public void dropFunction(DBFunction function) throws Exception {
         try {
@@ -4997,11 +4495,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 删除存储过程
-     *
-     * @param routine 存储过程
-     */
     @Override
     public void dropProcedure(DBProcedure routine) throws Exception {
         try {
@@ -5016,11 +4509,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询创建语句函数
-     *
-     * @return 创建语句，不存在时返回 {@code null}
-     */
     @Override
     public String showCreateFunction(DBFunction function) {
         String database = function.getDbName();
@@ -5036,11 +4524,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询创建语句存储过程
-     *
-     * @return 创建语句，不存在时返回 {@code null}
-     */
     @Override
     public String showCreateProcedure(DBProcedure procedure) {
         String database = procedure.getDbName();
@@ -5056,13 +4539,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询函数数量
-     *
-     * @param database 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @return 数量
-     */
     @Override
     public int functionSize(String database, String schema) {
         String owner = this.scopeOf(database, schema);
@@ -5079,13 +4555,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         return this.count(database, owner, sql, owner);
     }
 
-    /**
-     * 查询存储过程数量
-     *
-     * @param database 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @return 数量
-     */
     @Override
     public int procedureSize(String database, String schema) {
         String owner = this.scopeOf(database, schema);
@@ -5104,12 +4573,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 
     // ===== 记录 =====
 
-    /**
-     * 查询单条记录
-     *
-     * @param param 查询参数
-     * @return 记录对象
-     */
     @Override
     public Db2Record selectRecord(DBRecordSelectParam<?, ?> param) {
         try {
@@ -5150,12 +4613,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 统计记录
-     *
-     * @param param 参数
-     * @return 数量
-     */
     @Override
     public long selectRecordCount(DBRecordSelectParam<?, ?> param) {
         long count = 0;
@@ -5183,11 +4640,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         return count;
     }
 
-    /**
-     * 查询记录列表
-     *
-     * @return 记录列表
-     */
     @Override
     public List<Db2Record> selectRecords(DBRecordSelectParam<?, ?> param) {
         try {
@@ -5251,12 +4703,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 新增记录
-     *
-     * @param param 参数
-     * @return 结果
-     */
     @Override
     public long insertRecord(DBRecordInsertParam<?> param) {
         if (param == null || param.getRecord() == null) {
@@ -5382,6 +4828,13 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     /**
      * Db2 11g不允许在同一条语句中同时绑定超过4000字节的LONG和LOB数据，
      * 此时先插入普通列和LONG列并返回ROWID，再按ROWID更新LOB列。
+     *
+     * @param connection 连接
+     * @param insertColumns 插入Columns
+     * @param recordData 记录数据
+     * @param primaryKey primary键
+     * @param schema 参数
+     * @param tableName 表名称
      */
     private int insertRecordSplit(Connection connection, List<DBColumn> insertColumns,
                                   DBRecordData recordData, Db2RecordPrimaryKey primaryKey,
@@ -5574,6 +5027,9 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     /**
      * 在 JDBC 转换前校验 DECIMAL/NUMERIC 的整数位容量，避免 JCC 返回
      * SQLCODE=-4220 以及不可读的 BigDecimal 溢出信息。
+     *
+     * @param column 列
+     * @param value 值
      */
     private void validateExactNumericRange(DBColumn column, Object value) throws SQLException {
         if (column == null || value == null
@@ -6041,12 +5497,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 更新记录
-     *
-     * @param param 参数
-     * @return 结果
-     */
     @Override
     public long updateRecord(DBRecordUpdateParam<?> param) {
         try {
@@ -6145,6 +5595,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 
     /**
      * Db2 11g 同一 UPDATE 中不能同时绑定 LOB 和 LONG，按普通列、LOB 分组更新。
+     *
+     * @param connection 连接
+     * @param param 参数
+     * @param entries 参数
      */
     private long updateRecordSplit(Connection connection, DBRecordUpdateParam<?> param,
                                    List<Map.Entry<DBColumn, Object>> entries) {
@@ -6189,12 +5643,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 删除记录
-     *
-     * @param param 参数
-     * @return 结果
-     */
     @Override
     public long deleteRecord(DBRecordDeleteParam<?> param) {
         try {
@@ -6252,15 +5700,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 
     // ===== SQL 执行 =====
 
-    /**
-     * 新增批量 SQL
-     *
-     * @param dbName 库名称，可为空
-     * @param schema 模式名称，可为空
-     * @param sqlList SQL 列表
-     * @param newConnection 参数
-     * @return 结果
-     */
     @Override
     public int insertBatch(String dbName, String schema, List<String> sqlList, boolean newConnection) {
         Connection connection = null;
@@ -6293,14 +5732,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         return result;
     }
 
-    /**
-     * 执行单条SQL
-     *
-     * @param dbName 库名称
-     * @param schema 模式名称
-     * @param sql    SQL语句
-     * @return 执行结果
-     */
     @Override
     public ShellDb2ExecuteResult executeSingleSql(String dbName, String schema, String sql) {
         Connection connection = null;
@@ -6342,14 +5773,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         return result;
     }
 
-    /**
-     * 执行SQL语句
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param sql      SQL语句
-     * @return 执行结果
-     */
     @Override
     public DBQueryResults<ShellDb2ExecuteResult> executeSql(String database, String schema, String sql) {
         schema = this.scopeOf(database, schema);
@@ -6397,13 +5820,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         return results;
     }
 
-    /**
-     * 解释SQL
-     *
-     * @param schema 模式名称
-     * @param sql    SQL语句
-     * @return 执行计划结果
-     */
     @Override
     public DBQueryResults<ShellDb2ExplainResult> explainSql(String dbName, String schema, String sql) {
         DBQueryResults<ShellDb2ExplainResult> results = new DBQueryResults<>();
@@ -6465,12 +5881,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         return results;
     }
 
-    /**
-     * 获取对象
-     *
-     * @param statement 语句
-     * @return 结果
-     */
     @Override
     public Long getGeneratedKeys(Statement statement) throws Exception {
         ResultSet rs = statement.getGeneratedKeys();
@@ -6522,11 +5932,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         return null;
     }
 
-    /**
-     * 打印 SQL
-     *
-     * @param sql SQL 语句
-     */
     @Override
     public void printSql(String sql) {
         DBUtil.printSql(sql);
@@ -6536,11 +5941,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 
     // ===== 元信息 =====
 
-    /**
-     * 查询产品信息
-     *
-     * @return 结果
-     */
     @Override
     public String selectProduct() {
         if (this.hasProperty("product")) {
@@ -6557,11 +5957,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         return product;
     }
 
-    /**
-     * 查询版本
-     *
-     * @return 结果
-     */
     @Override
     public String selectVersion() {
         if (this.hasProperty("version")) {
@@ -6627,12 +6022,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 
     // ===== 特性 =====
 
-    /**
-     * 判断是否端口
-     *
-     * @param feature 参数
-     * @return 是否成立
-     */
     @Override
     public boolean isSupportFeature(DBFeature feature) {
         try {

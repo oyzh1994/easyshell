@@ -25,6 +25,9 @@ import static org.junit.Assert.assertTrue;
  */
 public class LLMListViewScrollFollowTest {
 
+    /**
+     * 执行upwardScrollStaysLatchedWhenContent高度Changes处理
+     */
     @Test
     public void upwardScrollStaysLatchedWhenContentHeightChanges() {
         startToolkit();
@@ -84,6 +87,9 @@ public class LLMListViewScrollFollowTest {
         }
     }
 
+    /**
+     * 执行manualSendRestoresAutoFollowAfterUpwardScroll处理
+     */
     @Test
     public void manualSendRestoresAutoFollowAfterUpwardScroll() {
         startToolkit();
@@ -147,6 +153,12 @@ public class LLMListViewScrollFollowTest {
         }
     }
 
+    /**
+     * 获取verticalScrollBar
+     *
+     * @param listView 列表视图
+     * @return 处理结果
+     */
     private static ScrollBar verticalScrollBar(LLMListView listView) {
         ScrollBar scrollBar = null;
         if (listView.getSkin() instanceof LLMListViewSkin skin) {
@@ -158,6 +170,11 @@ public class LLMListViewScrollFollowTest {
         return scrollBar;
     }
 
+    /**
+     * 获取upwardScroll事件
+     *
+     * @return 处理结果
+     */
     private static ScrollEvent upwardScrollEvent() {
         return new ScrollEvent(ScrollEvent.SCROLL, 0, 0, 0, 0,
                 false, false, false, false, true, false,
@@ -166,6 +183,9 @@ public class LLMListViewScrollFollowTest {
                 ScrollEvent.VerticalTextScrollUnits.NONE, 0, 1, null);
     }
 
+    /**
+     * 启动Toolkit
+     */
     private static void startToolkit() {
         try {
             Platform.startup(() -> {
@@ -176,6 +196,11 @@ public class LLMListViewScrollFollowTest {
         }
     }
 
+    /**
+     * 运行FxWait
+     *
+     * @param task 任务
+     */
     private static void runFxAndWait(Runnable task) {
         if (Platform.isFxApplicationThread()) {
             task.run();
@@ -203,6 +228,9 @@ public class LLMListViewScrollFollowTest {
         }
     }
 
+    /**
+     * 等待ForPulse
+     */
     private static void waitForPulse() {
         runFxAndWait(() -> {
         });

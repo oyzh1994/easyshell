@@ -24,10 +24,20 @@ public class ShellMongoDatabaseUpdatedEvent extends Event<MongoDatabase> impleme
 return ShellI18nHelper.eventDatabaseUpdated(this.data().getName());
     }
 
+    /**
+     * 获取ConnectItem
+     *
+     * @return 获取到的ConnectItem
+     */
     public ShellMongoRootTreeItem getConnectItem() {
         return connectItem;
     }
 
+    /**
+     * 设置ConnectItem
+     *
+     * @param connectItem connectItem
+     */
     public void setConnectItem(ShellMongoRootTreeItem connectItem) {
         this.connectItem = connectItem;
     }

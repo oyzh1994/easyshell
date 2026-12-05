@@ -23,6 +23,11 @@ import java.util.List;
  * @since 2025-11-06
  */
 public class ShellDamengDataImportHelper {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellDamengDataImportHelper() {
+    }
 
     /**
      * 参数化

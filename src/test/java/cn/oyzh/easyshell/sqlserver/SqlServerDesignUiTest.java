@@ -85,6 +85,11 @@ import static org.junit.Assert.assertTrue;
  */
 public class SqlServerDesignUiTest {
 
+    /**
+     * 启动JavaFx
+     *
+     * @throws Exception 异常
+     */
     @BeforeClass
     public static void startJavaFx() throws Exception {
         // 连接建立依赖 JDBC provider manager，必须先完成驱动上下文初始化
@@ -98,6 +103,11 @@ public class SqlServerDesignUiTest {
         assertTrue(startup.await(20, TimeUnit.SECONDS));
     }
 
+    /**
+     * 执行loadsGenerated列DesignControls处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void loadsGeneratedColumnDesignControls() throws Exception {
         AtomicReference<Throwable> error = new AtomicReference<>();
@@ -128,6 +138,11 @@ public class SqlServerDesignUiTest {
         }
     }
 
+    /**
+     * 执行loads表DesignTab处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void loadsTableDesignTab() throws Exception {
         AtomicReference<Throwable> error = new AtomicReference<>();
@@ -150,6 +165,11 @@ public class SqlServerDesignUiTest {
         }
     }
 
+    /**
+     * 执行usesOnlySQL服务端IdentityForAutoIncrement处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void usesOnlySqlServerIdentityForAutoIncrement() throws Exception {
         ShellSqlServerColumnUtil.init();
@@ -180,6 +200,9 @@ public class SqlServerDesignUiTest {
         assertFalse(sql.contains("OVERRIDING SYSTEM VALUE"));
     }
 
+    /**
+     * 执行keepsOneTrailingSemicolonOnCreatedChangedTriggers处理
+     */
     @Test
     public void keepsOneTrailingSemicolonOnCreatedAndChangedTriggers() {
         String body = ShellSqlServerHelper.normalizeTriggerBody(
@@ -212,6 +235,9 @@ public class SqlServerDesignUiTest {
         assertFalse(alertSql.contains("END;;"));
     }
 
+    /**
+     * 执行removes视图头信息BeforeRegeneratingDefinition处理
+     */
     @Test
     public void removesViewHeaderBeforeRegeneratingDefinition() {
         assertEquals("SELECT * FROM t_log",
@@ -237,6 +263,9 @@ public class SqlServerDesignUiTest {
                 .stripLeading().toUpperCase().startsWith("CREATE"));
     }
 
+    /**
+     * 执行functionParametersAreAlways输入Only处理
+     */
     @Test
     public void functionParametersAreAlwaysInputOnly() {
         SqlServerRoutineParam first = new SqlServerRoutineParam();
@@ -299,6 +328,9 @@ public class SqlServerDesignUiTest {
         assertFalse(procedureModes.getItems().contains("INOUT"));
     }
 
+    /**
+     * 执行procedure编辑Keeps创建OrAlterPreserves输出Parameters处理
+     */
     @Test
     public void procedureEditKeepsCreateOrAlterAndPreservesOutputParameters() {
         SqlServerRoutineParam first = new SqlServerRoutineParam();
@@ -341,6 +373,9 @@ public class SqlServerDesignUiTest {
         assertEquals(1, sql.toUpperCase().split("\\bEND\\b", -1).length - 1);
     }
 
+    /**
+     * 创建SequenceUsesPositiveDefaults
+     */
     @Test
     public void newSequenceUsesPositiveDefaults() {
         String fxml;
@@ -365,6 +400,11 @@ public class SqlServerDesignUiTest {
         assertFalse(sql.contains("NO MINVALUE"));
     }
 
+    /**
+     * 执行exposesOnlySQLServer2022TypesParsesSequenceDefaults处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void exposesOnlySqlServer2022TypesAndParsesSequenceDefaults() throws Exception {
         ShellSqlServerColumnUtil.init();
@@ -418,6 +458,11 @@ public class SqlServerDesignUiTest {
         assertTrue(triggerPolicy.getItems().contains("INSTEAD OF INSERT"));
     }
 
+    /**
+     * 执行loadsAllSQL服务端FxmlPages处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void loadsAllSqlServerFxmlPages() throws Exception {
         List<String> resources;
@@ -471,6 +516,11 @@ public class SqlServerDesignUiTest {
         }
     }
 
+    /**
+     * 执行usesSQL服务端DefaultsIn添加更新连接Forms处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void usesSqlServerDefaultsInAddAndUpdateConnectionForms() throws Exception {
         AtomicReference<Throwable> error = new AtomicReference<>();
@@ -495,6 +545,11 @@ public class SqlServerDesignUiTest {
         }
     }
 
+    /**
+     * 将keepsEdited记录值列表Mapped转换为TheirColumns
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void keepsEditedRecordValuesMappedToTheirColumns() throws Exception {
         ShellSqlServerColumnUtil.init();
@@ -565,6 +620,11 @@ public class SqlServerDesignUiTest {
         }
     }
 
+    /**
+     * 执行displaysSQL服务端BitAsBoolean处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void displaysSqlServerBitAsBoolean() throws Exception {
         ShellSqlServerColumnUtil.init();
@@ -594,6 +654,11 @@ public class SqlServerDesignUiTest {
         }
     }
 
+    /**
+     * 执行openingExisting表DesignDoesNotMarkTabChanged处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void openingExistingTableDesignDoesNotMarkTabChanged() throws Exception {
         AtomicReference<Throwable> error = new AtomicReference<>();
@@ -688,6 +753,11 @@ public class SqlServerDesignUiTest {
         }
     }
 
+    /**
+     * 执行insertsBinary日期时间值列表FromUi记录处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void insertsBinaryAndDateTimeValuesFromUiRecord() throws Exception {
         AtomicReference<Throwable> error = new AtomicReference<>();
@@ -783,6 +853,15 @@ public class SqlServerDesignUiTest {
         }
     }
 
+    /**
+     * 获取列
+     *
+     * @param name 名称
+     * @param type 类型
+     * @param position 位置
+     * @param autoIncrement autoIncrement
+     * @return 处理结果
+     */
     private static SqlServerColumn column(String name, String type, int position, boolean autoIncrement) {
         SqlServerColumn column = new SqlServerColumn(name);
         column.setType(type);
@@ -794,6 +873,13 @@ public class SqlServerDesignUiTest {
         return column;
     }
 
+    /**
+     * 设置节点值
+     *
+     * @param record 记录
+     * @param columnName 列名称
+     * @param value 值
+     */
     private static void setNodeValue(SqlServerRecord record, String columnName, Object value) {
         SqlServerColumn column = record.getColumns().column(columnName);
         Node node = getNode(record, columnName);
@@ -803,11 +889,25 @@ public class SqlServerDesignUiTest {
         ((DBRecordProperty) record.getProperty(columnName)).setChanged(true);
     }
 
+    /**
+     * 获取节点
+     *
+     * @param record 记录
+     * @param columnName 列名称
+     * @return 获取到的节点
+     */
     private static Node getNode(SqlServerRecord record, String columnName) {
         return (Node) ((cn.oyzh.easyshell.sqlserver.record.SqlServerRecordProperty)
                 record.getProperty(columnName)).getValue();
     }
 
+    /**
+     * 断言连接Defaults
+     *
+     * @param result 结果
+     * @param controllerType controller类型
+     * @throws Exception 异常
+     */
     private static void assertConnectionDefaults(FXMLResult result, Class<?> controllerType)
             throws Exception {
         assertTrue(controllerType.isInstance(result.getController()));
@@ -818,12 +918,28 @@ public class SqlServerDesignUiTest {
         assertEquals("sa", ((ClearableTextField) getField(controller, "userName")).getTextTrim());
     }
 
+    /**
+     * 获取字段
+     *
+     * @param target 目标
+     * @param name 名称
+     * @return 获取到的字段
+     * @throws Exception 异常
+     */
     private static Object getField(Object target, String name) throws Exception {
         Field field = target.getClass().getDeclaredField(name);
         field.setAccessible(true);
         return field.get(target);
     }
 
+    /**
+     * 设置字段
+     *
+     * @param target 目标
+     * @param name 名称
+     * @param value 值
+     * @throws Exception 异常
+     */
     private static void setField(Object target, String name, Object value) throws Exception {
         Field field = target.getClass().getDeclaredField(name);
         field.setAccessible(true);
@@ -832,10 +948,18 @@ public class SqlServerDesignUiTest {
 
     private static class TestableTableDesignTab extends ShellSqlServerTableDesignTab {
 
+        /**
+         * 加载ContentForTest
+         */
         private void loadContentForTest() {
             this.loadContent();
         }
 
+        /**
+         * 获取controllerForTest
+         *
+         * @return 处理结果
+         */
         private ShellSqlServerTableDesignTabController controllerForTest() {
             return this.controller();
         }

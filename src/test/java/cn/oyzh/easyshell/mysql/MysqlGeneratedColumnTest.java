@@ -24,11 +24,17 @@ import static org.junit.Assert.assertTrue;
  */
 public class MysqlGeneratedColumnTest {
 
+    /**
+     * 初始化测试环境
+     */
     @Before
     public void setUp() {
         ShellMysqlColumnUtil.init();
     }
 
+    /**
+     * 执行createsVirtualStoredColumns处理
+     */
     @Test
     public void createsVirtualAndStoredColumns() {
         MysqlColumn name = column("name", "VARCHAR", 100);
@@ -53,6 +59,9 @@ public class MysqlGeneratedColumnTest {
         assertFalse(sql, sql.contains("`name_virtual` VARCHAR(100) DEFAULT"));
     }
 
+    /**
+     * 执行altersGeneratedColumnsRejectsMissingExpression处理
+     */
     @Test
     public void altersGeneratedColumnsAndRejectsMissingExpression() {
         MysqlColumn generated = column("name_upper", "VARCHAR", 100);
@@ -86,6 +95,9 @@ public class MysqlGeneratedColumnTest {
         assertTrue(invalid.isInvalid());
     }
 
+    /**
+     * 执行unescapesInformationSchemaGenerationExpression处理
+     */
     @Test
     public void unescapesInformationSchemaGenerationExpression() {
         String escaped = "concat(`name`,_utf8mb4\\'a\\\\\\'b\\',_utf8mb4\\'C:\\\\\\\\tmp\\')";
@@ -93,6 +105,11 @@ public class MysqlGeneratedColumnTest {
         assertEquals(expected, ShellMysqlHelper.unescapeGenerationExpression(escaped));
     }
 
+    /**
+     * 执行designUiContainsGenerated列Controls处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void designUiContainsGeneratedColumnControls() throws Exception {
         String fxml = Files.readString(Path.of(
@@ -108,6 +125,11 @@ public class MysqlGeneratedColumnTest {
         assertTrue(controller.contains("setGeneratedStorage("));
     }
 
+    /**
+     * 获取表
+     *
+     * @return 处理结果
+     */
     private static MysqlTable table() {
         MysqlTable table = new MysqlTable();
         table.setDbName("demo");
@@ -115,6 +137,14 @@ public class MysqlGeneratedColumnTest {
         return table;
     }
 
+    /**
+     * 获取列
+     *
+     * @param name 名称
+     * @param type 类型
+     * @param size 大小
+     * @return 处理结果
+     */
     private static MysqlColumn column(String name, String type, int size) {
         MysqlColumn column = new MysqlColumn(name);
         column.setType(type);

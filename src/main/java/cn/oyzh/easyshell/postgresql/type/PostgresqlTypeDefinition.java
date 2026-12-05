@@ -10,7 +10,7 @@ import cn.oyzh.fx.db.object.DBObject;
  * 此类仅保留 PostgreSQL 的对象类型常量。</p>
  *
  * @author oyzh
- * @since 2026-11-25
+ * @since 2026-11-20
  */
 public class PostgresqlTypeDefinition extends DBObject implements DBTypeDefinition {
 

@@ -62,7 +62,7 @@ import java.util.function.Consumer;
 /**
  * SQLite 标签页容器。
  *
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
 
@@ -200,6 +200,9 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
         });
     }
 
+    /**
+     * 执行flushHomeTab处理
+     */
     private void flushHomeTab() {
         if (this.getClient() == null || this.getClient().getState() == ShellConnState.CLOSED) {
             return;
@@ -211,6 +214,9 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
         }
     }
 
+    /**
+     * 初始化HomeTab
+     */
     public void initHomeTab() {
         if (this.getHomeTab() == null) {
             this.addTab(new ShellSqliteHomeTab());
@@ -403,6 +409,11 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
         this.select(tab);
     }
 
+    /**
+     * 执行on表Open处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onTableOpen(ShellSqliteTableOpenEvent event) {
         if (event.client() == this.getClient()) {
@@ -410,6 +421,11 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
         }
     }
 
+    /**
+     * 执行on表Design处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onTableDesign(ShellSqliteTableDesignEvent event) {
         if (event.client() == this.getClient()) {
@@ -417,6 +433,11 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
         }
     }
 
+    /**
+     * 执行on表Changed处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onTableChanged(ShellSqliteTableChangedEvent event) {
         if (event.client() != this.getClient()) {
@@ -447,6 +468,11 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
         ShellSqliteQueryUtil.refreshTables(this.getClient());
     }
 
+    /**
+     * 执行on视图Open处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onViewOpen(ShellSqliteViewOpenEvent event) {
         if (event.client() == this.getClient()) {
@@ -454,6 +480,11 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
         }
     }
 
+    /**
+     * 执行on视图Design处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onViewDesign(ShellSqliteViewDesignEvent event) {
         if (event.client() == this.getClient()) {
@@ -461,6 +492,11 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
         }
     }
 
+    /**
+     * 执行on视图Changed处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onViewChanged(ShellSqliteViewChangedEvent event) {
         if (event.client() != this.getClient()) {
@@ -578,6 +614,8 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
      */
     /**
      * trigger重命名事件
+     *
+     * @param event 事件
      */
     @EventSubscribe
     private void onTriggerRenamed(ShellTriggerRenamedEvent event) {
@@ -595,6 +633,11 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
         }
     }
 
+    /**
+     * 执行onTriggerDropped处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onTriggerDropped(ShellTriggerDroppedEvent event) {
         if (event.dialect() != DBDialect.SQLITE) {
@@ -610,6 +653,11 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
         }
     }
 
+    /**
+     * 执行on索引Design处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onIndexDesign(ShellIndexDesignEvent event) {
         // 仅处理当前数据库类型的事件
@@ -655,6 +703,8 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
      */
     /**
      * index重命名事件
+     *
+     * @param event 事件
      */
     @EventSubscribe
     private void onIndexRenamed(ShellIndexRenamedEvent event) {
@@ -673,6 +723,11 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
         ShellSqliteQueryUtil.refreshIndex(this.getClient());
     }
 
+    /**
+     * 执行on索引Dropped处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onIndexDropped(ShellIndexDroppedEvent event) {
         if (event.dialect() != DBDialect.SQLITE) {
@@ -689,6 +744,11 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
         ShellSqliteQueryUtil.refreshIndex(this.getClient());
     }
 
+    /**
+     * 执行onFunctionDesign处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onFunctionDesign(ShellSqliteFunctionDesignEvent event) {
         if (event.client() == this.getClient()) {
@@ -696,6 +756,11 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
         }
     }
 
+    /**
+     * 执行onFunctionChanged处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onFunctionChanged(ShellSqliteFunctionChangedEvent event) {
         if (event.client() != this.getClient() || event.data() == null) {
@@ -711,6 +776,11 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
         }
     }
 
+    /**
+     * 执行on查询Open处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onQueryOpen(ShellSqliteQueryOpenEvent event) {
         if (event.client() == this.getClient()) {
@@ -718,6 +788,11 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
         }
     }
 
+    /**
+     * 执行on查询Changed处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onQueryChanged(ShellSqliteQueryChangedEvent event) {
         if (event.client() != this.getClient() || event.data() == null) {
@@ -735,6 +810,11 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
         }
     }
 
+    /**
+     * 执行on查询Deleted处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onQueryDeleted(ShellSqliteQueryDeletedEvent event) {
         if (event.client() == this.getClient() && event.data() != null) {
@@ -748,6 +828,11 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
         }
     }
 
+    /**
+     * 执行on查询Renamed处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onQueryRenamed(ShellSqliteQueryRenamedEvent event) {
         if (event.client() == this.getClient() && event.data() != null) {
@@ -762,6 +847,11 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
         }
     }
 
+    /**
+     * 执行on终端Open处理
+     *
+     * @param event 事件
+     */
     @EventSubscribe
     private void onTerminalOpen(ShellSqliteTerminalOpenEvent event) {
         if (event.client() == this.getClient()) {
@@ -769,6 +859,12 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
         }
     }
 
+    /**
+     * 获取记录Tab
+     *
+     * @param tableName 表名称
+     * @return 获取到的记录Tab
+     */
     private ShellDBRecordTab getRecordTab(String tableName) {
         for (Tab tab : this.getTabs()) {
             if (tab instanceof ShellDBRecordTab recordTab
@@ -780,6 +876,12 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
         return null;
     }
 
+    /**
+     * 获取查询Tab
+     *
+     * @param queryId 查询标识
+     * @return 获取到的查询Tab
+     */
     private ShellDBQueryMainTab getQueryTab(String queryId) {
         for (Tab tab : this.getTabs()) {
             if (tab instanceof ShellDBQueryMainTab queryTab

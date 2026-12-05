@@ -15,6 +15,11 @@ import java.util.regex.Pattern;
  * @since 2026-11-28
  */
 public class ShellTriggerHelper {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellTriggerHelper() {
+    }
 
     /**
      * 创建/修改触发器语句匹配模式

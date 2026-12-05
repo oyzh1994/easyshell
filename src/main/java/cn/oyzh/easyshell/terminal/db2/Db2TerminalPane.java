@@ -104,10 +104,20 @@ public class Db2TerminalPane extends DBTerminalPane {
 
     private ShellDb2SchemaTreeItem dbItem;
 
+    /**
+     * 获取数据库Item
+     *
+     * @return 获取到的数据库Item
+     */
     public ShellDb2SchemaTreeItem getDbItem() {
         return dbItem;
     }
 
+    /**
+     * 设置数据库Item
+     *
+     * @param dbItem 数据库Item
+     */
     public void setDbItem(ShellDb2SchemaTreeItem dbItem) {
         this.dbItem = dbItem;
     }
@@ -277,9 +287,6 @@ public class Db2TerminalPane extends DBTerminalPane {
 //        this.saveFontSize();
 //    }
 
-    /**
-     * 保存字体大小
-     */
     @Override
     protected void saveFontSize() {
         ShellSetting setting = ShellSettingStore.SETTING;

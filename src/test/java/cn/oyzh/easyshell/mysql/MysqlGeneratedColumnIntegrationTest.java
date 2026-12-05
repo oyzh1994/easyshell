@@ -43,6 +43,11 @@ public class MysqlGeneratedColumnIntegrationTest {
 
     private static ShellMysqlClient client;
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Throwable 异常
+     */
     @BeforeClass
     public static void setUp() throws Throwable {
         Assume.assumeTrue("MySQL endpoint is not reachable", isReachable(HOST, PORT));
@@ -56,6 +61,9 @@ public class MysqlGeneratedColumnIntegrationTest {
         client.createDatabase(database);
     }
 
+    /**
+     * 清理测试环境
+     */
     @AfterClass
     public static void tearDown() {
         try {
@@ -69,6 +77,9 @@ public class MysqlGeneratedColumnIntegrationTest {
         }
     }
 
+    /**
+     * 执行createsGeneratedColumnsRoundTripsExpressionThrough客户端处理
+     */
     @Test
     public void createsGeneratedColumnsAndRoundTripsExpressionThroughClient() {
         String tableName = "create_generated";
@@ -118,6 +129,9 @@ public class MysqlGeneratedColumnIntegrationTest {
         assertGeneratedValues(tableName);
     }
 
+    /**
+     * 执行视图UsesBaseGenerated列Metadata处理
+     */
     @Test
     public void viewUsesBaseGeneratedColumnMetadata() {
         String tableName = "view_generated_source";
@@ -153,6 +167,9 @@ public class MysqlGeneratedColumnIntegrationTest {
         assertTrue(record.getProperty("calculated").isReadonly());
     }
 
+    /**
+     * 执行rebuilds列ForGeneratedKindStorageChanges处理
+     */
     @Test
     public void rebuildsColumnForGeneratedKindAndStorageChanges() {
         String tableName = "alter_generated";
@@ -198,6 +215,11 @@ public class MysqlGeneratedColumnIntegrationTest {
         assertEquals("calculated", selectColumns(tableName).getLast().getName());
     }
 
+    /**
+     * 插入AssertGenerated值列表
+     *
+     * @param tableName 表名称
+     */
     private static void insertAndAssertGeneratedValues(String tableName) {
         List<MysqlColumn> columns = selectColumns(tableName);
         MysqlRecord record = new MysqlRecord(columns);
@@ -214,6 +236,11 @@ public class MysqlGeneratedColumnIntegrationTest {
         assertGeneratedValues(tableName);
     }
 
+    /**
+     * 断言Generated值列表
+     *
+     * @param tableName 表名称
+     */
     private static void assertGeneratedValues(String tableName) {
         DBRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param = new DBRecordSelectParam<>(DATABASE, null);
         param.setDbName(DATABASE);
@@ -229,6 +256,12 @@ public class MysqlGeneratedColumnIntegrationTest {
         assertEquals("alpha".length(), stored.intValue());
     }
 
+    /**
+     * 执行alter列处理
+     *
+     * @param tableName 表名称
+     * @param column 列
+     */
     private static void alterColumn(String tableName, MysqlColumn column) {
         List<MysqlColumn> columns = selectColumns(tableName);
         columns.replaceAll(candidate -> column.getName().equals(candidate.getName())
@@ -239,6 +272,13 @@ public class MysqlGeneratedColumnIntegrationTest {
         client.alertTable(param);
     }
 
+    /**
+     * 获取selected列
+     *
+     * @param tableName 表名称
+     * @param columnName 列名称
+     * @return 处理结果
+     */
     private static MysqlColumn selectedColumn(String tableName, String columnName) {
         return selectColumns(tableName).stream()
                 .filter(column -> columnName.equals(column.getName()))
@@ -246,10 +286,22 @@ public class MysqlGeneratedColumnIntegrationTest {
                 .orElseThrow();
     }
 
+    /**
+     * 查询Columns
+     *
+     * @param tableName 表名称
+     * @return 结果集合
+     */
     private static List<MysqlColumn> selectColumns(String tableName) {
         return client.selectColumns(new DBColumnSelectParam(DATABASE, DATABASE, tableName));
     }
 
+    /**
+     * 获取表
+     *
+     * @param tableName 表名称
+     * @return 处理结果
+     */
     private static MysqlTable table(String tableName) {
         MysqlTable table = new MysqlTable();
         table.setDbName(DATABASE);
@@ -257,6 +309,13 @@ public class MysqlGeneratedColumnIntegrationTest {
         return table;
     }
 
+    /**
+     * 获取列
+     *
+     * @param name 名称
+     * @param type 类型
+     * @return 处理结果
+     */
     private static MysqlColumn column(String name, String type) {
         MysqlColumn column = new MysqlColumn(name);
         column.setType(type);
@@ -264,6 +323,12 @@ public class MysqlGeneratedColumnIntegrationTest {
         return column;
     }
 
+    /**
+     * 打开客户端
+     *
+     * @return 处理结果
+     * @throws Throwable 异常
+     */
     private static ShellMysqlClient openClient() throws Throwable {
         ShellConnect connect = new ShellConnect();
         connect.setType(ShellPrototype.MYSQL);
@@ -278,15 +343,33 @@ public class MysqlGeneratedColumnIntegrationTest {
         return client;
     }
 
+    /**
+     * 执行drop数据库处理
+     */
     private static void dropDatabase() {
         client.executeSqlSimple(null, null, "DROP DATABASE IF EXISTS `" + DATABASE + "`");
     }
 
+    /**
+     * 获取属性
+     *
+     * @param property 属性
+     * @param environment 参数
+     * @param defaultValue 默认值值
+     * @return 结果字符串
+     */
     private static String property(String property, String environment, String defaultValue) {
         return System.getProperty(property,
                 System.getenv().getOrDefault(environment, defaultValue));
     }
 
+    /**
+     * 判断是否为Reachable
+     *
+     * @param host 主机
+     * @param port 端口
+     * @return 是否满足条件
+     */
     private static boolean isReachable(String host, int port) {
         try (Socket socket = new Socket()) {
             socket.connect(new InetSocketAddress(host, port), 1000);

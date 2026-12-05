@@ -19,7 +19,7 @@ import java.util.Set;
  * HTTP 键值表格，用于请求参数、请求头、表单和环境变量。
  *
  * @author oyzh
- * @since 2026-11-07
+ * @since 2026-11-08
  */
 public class ShellHttpKeyValueTableView extends FXTableView<ShellHttpKeyValue> {
 
@@ -81,12 +81,16 @@ public class ShellHttpKeyValueTableView extends FXTableView<ShellHttpKeyValue> {
     /**
      * 设置是否显示描述列。
      *
-     * @param descriptionVisible 是否显示
      */
     public boolean isDescriptionVisible() {
         return descriptionVisible;
     }
 
+    /**
+     * 设置DescriptionVisible
+     *
+     * @param descriptionVisible descriptionVisible
+     */
     public void setDescriptionVisible(boolean descriptionVisible) {
         this.descriptionVisible = descriptionVisible;
         if (this.descriptionColumn != null) {

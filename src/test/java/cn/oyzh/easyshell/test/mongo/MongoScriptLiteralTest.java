@@ -10,6 +10,9 @@ import static org.junit.Assert.assertEquals;
  */
 public class MongoScriptLiteralTest {
 
+    /**
+     * 执行escapesMultiline代码ForScriptLiteral处理
+     */
     @Test
     public void escapesMultilineCodeForScriptLiteral() {
         String script = ShellMongoDataUtil.toCodeScript(
@@ -18,6 +21,9 @@ public class MongoScriptLiteralTest {
         assertEquals("Code('function func(){\\n    return \\'value\\';\\n}')", script);
     }
 
+    /**
+     * 执行escapesJavaScript行Separators处理
+     */
     @Test
     public void escapesJavaScriptLineSeparators() {
         String script = ShellMongoDataUtil.toCodeScript("function func(){\u2028}");

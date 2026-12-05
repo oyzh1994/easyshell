@@ -12,6 +12,11 @@ import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
  */
 public class ShellMongoUserTreeItemValue extends RichTreeItemValue {
 
+    /**
+     * 构造ShellMongoUserTreeItemValue实例
+     *
+     * @param item 参数
+     */
     public ShellMongoUserTreeItemValue(ShellMongoUserTreeItem item) {
         super(item);
         super.setRichMode(true);

@@ -44,6 +44,9 @@ public class ShellLLMModelListController extends StageController {
 
     private List<LLMCustomModel> allItems = new ArrayList<>();
 
+    /**
+     * 添加
+     */
     @FXML
     private void add() {
         StageAdapter adapter = ShellViewFactory.addLLMModel(this.getWindow());
@@ -53,6 +56,9 @@ public class ShellLLMModelListController extends StageController {
         }
     }
 
+    /**
+     * 更新
+     */
     @FXML
     private void update() {
         LLMCustomModel model = this.modelTableView.getSelectedItem();
@@ -65,6 +71,9 @@ public class ShellLLMModelListController extends StageController {
         }
     }
 
+    /**
+     * 删除
+     */
     @FXML
     private void delete() {
         LLMCustomModel model = this.modelTableView.getSelectedItem();
@@ -106,6 +115,9 @@ public class ShellLLMModelListController extends StageController {
         this.stage.hideOnEscape();
     }
 
+    /**
+     * 应用Filter
+     */
     private void applyFilter() {
         this.modelTableView.setItem(ShellLLMListSearchUtil.filter(
                 this.allItems,

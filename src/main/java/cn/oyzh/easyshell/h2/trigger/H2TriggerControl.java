@@ -12,7 +12,7 @@ import java.util.List;
  * H2 触发器设计组件。
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class H2TriggerControl extends H2Trigger {
 

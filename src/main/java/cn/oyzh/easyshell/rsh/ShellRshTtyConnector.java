@@ -16,7 +16,7 @@ import java.io.OutputStreamWriter;
  * rsh终端tty连接器
  *
  * @author oyzh
- * @since 2026-11-14
+ * @since 2025-04-24
  */
 public class ShellRshTtyConnector extends TtyStreamConnector {
 

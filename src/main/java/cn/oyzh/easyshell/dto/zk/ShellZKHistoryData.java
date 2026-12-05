@@ -50,32 +50,50 @@ public class ShellZKHistoryData {
         return this.dataLength / 1024 / 1024 / 1024 + "Gb";
     }
 
-    /** 获取内容 */
+    /**
+     * 获取内容
+     */
     public byte[] getData() {
         return data;
     }
 
-    /** 获取数据大小 */
+    /**
+     * 获取数据大小
+     */
     public long getDataLength() {
         return dataLength;
     }
 
-    /** 设置数据大小 */
+    /**
+     * 设置数据大小
+     *
+     * @param dataLength 数据长度
+     */
     public void setDataLength(long dataLength) {
         this.dataLength = dataLength;
     }
 
-    /** 获取保存时间 */
+    /**
+     * 获取保存时间
+     */
     public long getSaveTime() {
         return saveTime;
     }
 
-    /** 设置保存时间 */
+    /**
+     * 设置保存时间
+     *
+     * @param saveTime 保存时间
+     */
     public void setSaveTime(long saveTime) {
         this.saveTime = saveTime;
     }
 
-    /** 设置内容 */
+    /**
+     * 设置内容
+     *
+     * @param data 数据
+     */
     public void setData(byte[] data) {
         this.data = data;
         if (data != null) {

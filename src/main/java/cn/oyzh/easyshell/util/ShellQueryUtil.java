@@ -11,6 +11,9 @@ import cn.oyzh.fx.db.util.DBUtil;
  */
 public final class ShellQueryUtil {
 
+    /**
+     * 构造ShellQueryUtil实例
+     */
     private ShellQueryUtil() {
     }
 

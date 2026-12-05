@@ -18,16 +18,26 @@ import java.util.List;
 /**
  * 绑定 H2 连接的 LLM 工具。
  *
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellH2LLMTools implements LLMTools {
 
     private ShellH2Client client;
 
+    /**
+     * 设置客户端
+     *
+     * @param client 客户端
+     */
     public void setClient(ShellH2Client client) {
         this.client = client;
     }
 
+    /**
+     * 获取服务端版本
+     *
+     * @return 获取到的服务端版本
+     */
     @Tool(name = "h2_get_server_version", value = "Get the H2 engine version")
     public String getServerVersion() {
         if (this.client == null) {
@@ -41,6 +51,12 @@ public class ShellH2LLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 执行SQL
+     *
+     * @param sql SQL
+     * @return 结果字符串
+     */
     @Tool(name = "h2_execute_sql", value = "Execute SQL on the bound H2 database file")
     public String executeSql(@P(name = "sql", value = "SQL statement") String sql) {
         if (this.client == null) {
@@ -56,6 +72,12 @@ public class ShellH2LLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 执行SQLRaw
+     *
+     * @param sql SQL
+     * @return 结果字符串
+     */
     @Tool(name = "h2_execute_sql_raw", value = "Execute SQL on the bound H2 database and return a safely serialized JSON representation of JDBC result sets")
     public String executeSqlRaw(@P(name = "sql", value = "SQL statement") String sql) {
         if (this.client == null) {
@@ -71,6 +93,13 @@ public class ShellH2LLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取列表Databases
+     *
+     * @param filter 参数
+     * @param maxResults 最大值Results
+     * @return 结果字符串
+     */
     @Tool(name = "h2_list_databases", value = "List attached H2 databases on the bound connection")
     public String listDatabases(
             @P(name = "filter", value = "Optional case-insensitive database name filter") String filter,
@@ -85,6 +114,14 @@ public class ShellH2LLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取列表Tables
+     *
+     * @param database 数据库
+     * @param filter 参数
+     * @param maxResults 最大值Results
+     * @return 结果字符串
+     */
     @Tool(name = "h2_list_tables", value = "List tables in a H2 database")
     public String listTables(
             @P(name = "database", value = "H2 database name, usually the default database name") String database,
@@ -105,6 +142,14 @@ public class ShellH2LLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取列表Views
+     *
+     * @param database 数据库
+     * @param filter 参数
+     * @param maxResults 最大值Results
+     * @return 结果字符串
+     */
     @Tool(name = "h2_list_views", value = "List views in a H2 database")
     public String listViews(
             @P(name = "database", value = "H2 database name, usually the default database name") String database,
@@ -125,6 +170,13 @@ public class ShellH2LLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取show创建表
+     *
+     * @param database 数据库
+     * @param table 表
+     * @return 结果字符串
+     */
     @Tool(name = "h2_show_create_table", value = "Get the CREATE TABLE statement for a H2 table")
     public String showCreateTable(
             @P(name = "database", value = "H2 database name, usually the default database name") String database,
@@ -148,6 +200,13 @@ public class ShellH2LLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取show创建视图
+     *
+     * @param database 数据库
+     * @param view 视图
+     * @return 结果字符串
+     */
     @Tool(name = "h2_show_create_view", value = "Get the CREATE VIEW statement for a H2 view")
     public String showCreateView(
             @P(name = "database", value = "H2 database name, usually the default database name") String database,
@@ -171,6 +230,13 @@ public class ShellH2LLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取列表Indexes
+     *
+     * @param database 数据库
+     * @param table 表
+     * @return 结果字符串
+     */
     @Tool(name = "h2_list_indexes", value = "List indexes for a H2 table")
     public String listIndexes(
             @P(name = "database", value = "H2 database name, usually the default database name") String database,
@@ -194,6 +260,12 @@ public class ShellH2LLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取explainSQL
+     *
+     * @param sql SQL
+     * @return 结果字符串
+     */
     @Tool(name = "h2_explain_sql", value = "Explain a H2 SQL statement without executing its data changes")
     public String explainSql(@P(name = "sql", value = "SQL statement to explain") String sql) {
         if (this.client == null) {

@@ -10,9 +10,18 @@ import com.jcraft.jsch.ProxySOCKS5;
 
 public final class ShellJSchKeyRegression {
 
+    /**
+     * 构造ShellJSchKeyRegression实例
+     */
     private ShellJSchKeyRegression() {
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         validate(JSchKeyUtil.generateRsa(2048, null), "ssh-rsa", 2048);
         validate(JSchKeyUtil.generateRsa(2048, "jsch-local-passphrase"), "ssh-rsa", 2048, "jsch-local-passphrase");
@@ -34,10 +43,27 @@ public final class ShellJSchKeyRegression {
         System.exit(0);
     }
 
+    /**
+     * 校验
+     *
+     * @param key 键
+     * @param expectedType expected类型
+     * @param expectedSize expected大小
+     * @throws Exception 异常
+     */
     private static void validate(String[] key, String expectedType, int expectedSize) throws Exception {
         validate(key, expectedType, expectedSize, null);
     }
 
+    /**
+     * 校验
+     *
+     * @param key 键
+     * @param expectedType expected类型
+     * @param expectedSize expected大小
+     * @param passphrase 参数
+     * @throws Exception 异常
+     */
     private static void validate(String[] key, String expectedType, int expectedSize, String passphrase) throws Exception {
         if (!expectedType.equals(JSchKeyUtil.getKeyType(key[1], passphrase))) {
             throw new IllegalStateException("key type mismatch");
@@ -56,6 +82,9 @@ public final class ShellJSchKeyRegression {
         }
     }
 
+    /**
+     * 校验ProxyMapping
+     */
     private static void validateProxyMapping() {
         assertProxy("http", ProxyHTTP.class);
         assertProxy("socks4", ProxySOCKS4.class);
@@ -68,6 +97,12 @@ public final class ShellJSchKeyRegression {
         }
     }
 
+    /**
+     * 断言Proxy
+     *
+     * @param protocol 参数
+     * @param expectedType expected类型
+     */
     private static void assertProxy(String protocol, Class<? extends Proxy> expectedType) {
         SSHProxyConfig config = new SSHProxyConfig();
         config.setHost("127.0.0.1");

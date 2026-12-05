@@ -23,9 +23,17 @@ import java.util.UUID;
  */
 public final class ShellJSchAgentForwardingRegression {
 
+    /**
+     * 构造ShellJSchAgentForwardingRegression实例
+     */
     private ShellJSchAgentForwardingRegression() {
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         try {
             run();
@@ -37,6 +45,11 @@ public final class ShellJSchAgentForwardingRegression {
         }
     }
 
+    /**
+     * 执行运行逻辑
+     *
+     * @throws Exception 异常
+     */
     private static void run() throws Exception {
         String jumpHost = System.getenv().getOrDefault("EASYSHELL_FORWARD_JUMP_HOST", "127.0.0.1");
         int jumpPort = Integer.parseInt(System.getenv().getOrDefault("EASYSHELL_FORWARD_JUMP_PORT", "2223"));
@@ -100,6 +113,11 @@ public final class ShellJSchAgentForwardingRegression {
                 + ", forward-disabled=rejected");
     }
 
+    /**
+     * 验证AgentIdentities
+     *
+     * @throws Exception 异常
+     */
     private static void verifyAgentIdentities() throws Exception {
         AgentIdentityRepository repository = JschUtil.initAgentIdentityRepository();
         List<Identity> identities = new ArrayList<>(repository.getIdentities());
@@ -107,6 +125,18 @@ public final class ShellJSchAgentForwardingRegression {
         System.out.println("ssh-agent identities=" + identities.size());
     }
 
+    /**
+     * 验证ExecForwarding
+     *
+     * @param client 客户端
+     * @param envName env名称
+     * @param envValue env值
+     * @param targetHost 目标主机
+     * @param targetPort 目标端口
+     * @param user 用户
+     * @param marker 参数
+     * @param authMode auth模式
+     */
     private static void verifyExecForwarding(ShellSSHClient client, String envName, String envValue,
                                              String targetHost, int targetPort, String user, String marker,
                                              String authMode) {
@@ -136,6 +166,14 @@ public final class ShellJSchAgentForwardingRegression {
         System.out.println("agent forwarding Exec and nested SSH(" + authMode + ")=3/3");
     }
 
+    /**
+     * 验证ShellEnvironment
+     *
+     * @param client 客户端
+     * @param envName env名称
+     * @param envValue env值
+     * @throws Exception 异常
+     */
     private static void verifyShellEnvironment(ShellSSHClient client, String envName, String envValue)
             throws Exception {
         ShellSSHShell shell = client.openShell();
@@ -156,6 +194,16 @@ public final class ShellJSchAgentForwardingRegression {
         System.out.println("agent forwarding Shell and environment=PASS");
     }
 
+    /**
+     * 验证ForwardingDisabled
+     *
+     * @param jumpHost jump主机
+     * @param jumpPort jump端口
+     * @param user 用户
+     * @param environment 参数
+     * @param targetHost 目标主机
+     * @param targetPort 目标端口
+     */
     private static void verifyForwardingDisabled(String jumpHost, int jumpPort, String user, String environment,
                                                  String targetHost, int targetPort) {
         try (ShellSSHClient client = newAgentClient(jumpHost, jumpPort, user, false, environment)) {
@@ -177,6 +225,15 @@ public final class ShellJSchAgentForwardingRegression {
         System.out.println("agent forwarding disabled control=rejected");
     }
 
+    /**
+     * 获取authorizePublic键
+     *
+     * @param client 客户端
+     * @param publicKey public键
+     * @param marker 参数
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static AuthorizedKey authorizePublicKey(ShellSSHClient client, Path publicKey, String marker)
             throws Exception {
         String keyLine = publicKeyLine(publicKey, marker);
@@ -204,6 +261,12 @@ public final class ShellJSchAgentForwardingRegression {
         return new AuthorizedKey(authorizedKeys, backup, existed);
     }
 
+    /**
+     * 恢复Authorized键
+     *
+     * @param client 客户端
+     * @param key 键
+     */
     private static void restoreAuthorizedKey(ShellSSHClient client, AuthorizedKey key) {
         if (key.existed) {
             String output = client.exec("cp -p " + quote(key.backup) + " " + quote(key.authorizedKeys)
@@ -218,12 +281,28 @@ public final class ShellJSchAgentForwardingRegression {
         System.out.println("authorized_keys cleaned: " + key.authorizedKeys);
     }
 
+    /**
+     * 获取public键行
+     *
+     * @param publicKey public键
+     * @param marker 参数
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private static String publicKeyLine(Path publicKey, String marker) throws Exception {
         String[] parts = Files.readString(publicKey, StandardCharsets.UTF_8).trim().split("\\s+");
         require(parts.length >= 2, "agent public key format is invalid");
         return parts[0] + " " + parts[1] + " " + marker;
     }
 
+    /**
+     * 读取Available
+     *
+     * @param input 输入
+     * @param maxWaitMillis 最大值WaitMillis
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private static String readAvailable(InputStream input, long maxWaitMillis) throws Exception {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         long start = System.currentTimeMillis();
@@ -240,6 +319,15 @@ public final class ShellJSchAgentForwardingRegression {
         return output.toString(StandardCharsets.UTF_8);
     }
 
+    /**
+     * 读取Until
+     *
+     * @param input 输入
+     * @param marker 参数
+     * @param maxWaitMillis 最大值WaitMillis
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private static String readUntil(InputStream input, String marker, long maxWaitMillis) throws Exception {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         long start = System.currentTimeMillis();
@@ -261,20 +349,61 @@ public final class ShellJSchAgentForwardingRegression {
         return value;
     }
 
+    /**
+     * 创建密码客户端
+     *
+     * @param host 主机
+     * @param port 端口
+     * @param user 用户
+     * @param password 密码
+     * @return 处理结果
+     */
     private static ShellSSHClient newPasswordClient(String host, int port, String user, String password) {
         return newClient(host, port, user, "password", password, false, null);
     }
 
+    /**
+     * 创建密码Forward客户端
+     *
+     * @param host 主机
+     * @param port 端口
+     * @param user 用户
+     * @param password 密码
+     * @param environment 参数
+     * @return 处理结果
+     */
     private static ShellSSHClient newPasswordForwardClient(String host, int port, String user,
                                                            String password, String environment) {
         return newClient(host, port, user, "password", password, true, environment);
     }
 
+    /**
+     * 创建Agent客户端
+     *
+     * @param host 主机
+     * @param port 端口
+     * @param user 用户
+     * @param forwardAgent forwardAgent
+     * @param environment 参数
+     * @return 处理结果
+     */
     private static ShellSSHClient newAgentClient(String host, int port, String user,
                                                  boolean forwardAgent, String environment) {
         return newClient(host, port, user, "sshAgent", null, forwardAgent, environment);
     }
 
+    /**
+     * 创建客户端
+     *
+     * @param host 主机
+     * @param port 端口
+     * @param user 用户
+     * @param authMethod auth方法
+     * @param password 密码
+     * @param forwardAgent forwardAgent
+     * @param environment 参数
+     * @return 处理结果
+     */
     private static ShellSSHClient newClient(String host, int port, String user, String authMethod,
                                             String password, boolean forwardAgent, String environment) {
         ShellConnect connect = new ShellConnect();
@@ -291,6 +420,12 @@ public final class ShellJSchAgentForwardingRegression {
         return client;
     }
 
+    /**
+     * 校验Env
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     private static String requireEnv(String name) {
         String value = System.getenv(name);
         if (value == null || value.isBlank()) {
@@ -299,10 +434,22 @@ public final class ShellJSchAgentForwardingRegression {
         return value;
     }
 
+    /**
+     * 引用
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String quote(String value) {
         return "'" + value.replace("'", "'\"'\"'") + "'";
     }
 
+    /**
+     * 校验
+     *
+     * @param condition 条件
+     * @param message 消息
+     */
     private static void require(boolean condition, String message) {
         if (!condition) {
             throw new IllegalStateException(message);

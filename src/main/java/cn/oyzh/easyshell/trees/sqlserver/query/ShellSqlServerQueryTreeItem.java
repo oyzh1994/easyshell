@@ -12,7 +12,7 @@ import cn.oyzh.fx.gui.tree.view.RichTreeView;
  * SqlServer数据库树查询节点
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2025-11-06
  */
 public class ShellSqlServerQueryTreeItem extends ShellDBQueryTreeItem<ShellDBObjectTreeItemValue, ShellSqlServerClient, ShellSqlServerQueriesTreeItem> {
 

@@ -21,11 +21,17 @@ import static org.junit.Assert.assertTrue;
  */
 public class MysqlTableCreateLengthTest {
 
+    /**
+     * 初始化测试环境
+     */
     @Before
     public void setUp() {
         ShellMysqlColumnUtil.init();
     }
 
+    /**
+     * 测试VarcharUsesSpecified大小
+     */
     @Test
     public void testVarcharUsesSpecifiedSize() {
         MysqlColumn name = new MysqlColumn("name");
@@ -36,6 +42,9 @@ public class MysqlTableCreateLengthTest {
         assertTrue(sql, sql.contains("`name` VARCHAR(11)"));
     }
 
+    /**
+     * 测试Required字符串BinarySizesHaveSafeFallback
+     */
     @Test
     public void testRequiredStringAndBinarySizesHaveSafeFallback() {
         MysqlColumn id = new MysqlColumn("id");
@@ -54,6 +63,11 @@ public class MysqlTableCreateLengthTest {
         assertFalse(sql, sql.contains("`id` INT(255)"));
     }
 
+    /**
+     * 测试New列大小SuggestionIsWrittenTo模型AcrossDialects
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testNewColumnSizeSuggestionIsWrittenToModelAcrossDialects() throws Exception {
         // 建议长度的回填逻辑已上提到共享助手，各方言 ColumnControl 只负责委派
@@ -72,6 +86,12 @@ public class MysqlTableCreateLengthTest {
         }
     }
 
+    /**
+     * 获取参数
+     *
+     * @param columns 参数
+     * @return 处理结果
+     */
     private DBTableCreateParam<MysqlTable> param(MysqlColumn... columns) {
         MysqlTable table = new MysqlTable();
         table.setDbName("demo");
@@ -83,6 +103,12 @@ public class MysqlTableCreateLengthTest {
         return param;
     }
 
+    /**
+     * 获取列控件
+     *
+     * @param dialect 参数
+     * @return 结果字符串
+     */
     private String columnControl(String dialect) {
         if ("sqlserver".equals(dialect)) {
             return "SqlServerColumnControl.java";

@@ -127,6 +127,8 @@ public class ShellSettingsProvider extends FXDefaultSettingsProvider implements 
 
     /**
      * Resolves the active key-map binding for a terminal action.
+     *
+     * @param actionId action标识
      */
     private List<KeyCombination> keyCombinations(String actionId) {
         if (!ShellShortcutStore.SHORTCUT.isEnabled()) {

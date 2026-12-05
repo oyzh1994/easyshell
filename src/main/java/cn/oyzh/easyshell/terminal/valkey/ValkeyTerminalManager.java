@@ -8,7 +8,7 @@ import cn.oyzh.fx.terminal.util.TerminalManager;
  * Valkey v2 终端管理器。
  *
  * @author oyzh
- * @since 2026-10-20
+ * @since 2026-11-07
  */
 public class ValkeyTerminalManager {
 

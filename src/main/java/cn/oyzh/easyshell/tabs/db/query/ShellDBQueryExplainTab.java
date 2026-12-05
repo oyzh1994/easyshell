@@ -8,7 +8,7 @@ import cn.oyzh.fx.plus.FXConst;
  * 数据库SQL解释结果标签页，用于展示执行计划与耗时等信息
  *
  * @author oyzh
- * @since 2026-12-05
+ * @since 2026-12-03
  */
 public class ShellDBQueryExplainTab extends RichTab {
 

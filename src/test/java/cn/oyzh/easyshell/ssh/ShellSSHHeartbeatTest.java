@@ -12,11 +12,17 @@ import static org.junit.Assert.assertEquals;
 
 public class ShellSSHHeartbeatTest {
 
+    /**
+     * 执行默认值Heartbeat间隔IsSixtySeconds处理
+     */
     @Test
     public void defaultHeartbeatIntervalIsSixtySeconds() {
         assertEquals(60, ShellSSHUtil.getHeartbeatInterval(new ShellConnect()));
     }
 
+    /**
+     * 执行heartbeat间隔IsStoredInExtras处理
+     */
     @Test
     public void heartbeatIntervalIsStoredInExtras() {
         ShellConnect connect = new ShellConnect();
@@ -25,6 +31,9 @@ public class ShellSSHHeartbeatTest {
         assertEquals(15, (Object) connect.getExtra(ShellSSHUtil.HEARTBEAT_INTERVAL_EXTRA));
     }
 
+    /**
+     * 执行zeroDisablesHeartbeat处理
+     */
     @Test
     public void zeroDisablesHeartbeat() {
         ShellConnect connect = new ShellConnect();
@@ -32,6 +41,9 @@ public class ShellSSHHeartbeatTest {
         assertEquals(0, ShellSSHUtil.getHeartbeatInterval(connect));
     }
 
+    /**
+     * 执行invalidHeartbeat间隔Uses默认值处理
+     */
     @Test
     public void invalidHeartbeatIntervalUsesDefault() {
         ShellConnect connect = new ShellConnect();
@@ -39,6 +51,11 @@ public class ShellSSHHeartbeatTest {
         assertEquals(60, ShellSSHUtil.getHeartbeatInterval(connect));
     }
 
+    /**
+     * 执行会话UsesConfiguredHeartbeat间隔处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void sessionUsesConfiguredHeartbeatInterval() throws Exception {
         ShellConnect connect = new ShellConnect();
@@ -54,10 +71,21 @@ public class ShellSSHHeartbeatTest {
 
         private final ObjectProperty<ShellConnState> state = new SimpleObjectProperty<>();
 
+        /**
+         * 构造TestSSHClient实例
+         *
+         * @param connect 参数
+         */
         private TestSSHClient(ShellConnect connect) {
             super(connect);
         }
 
+        /**
+         * 执行configure处理
+         *
+         * @param session 会话
+         * @throws Exception 异常
+         */
         private void configure(Session session) throws Exception {
             this.session = session;
             this.initSession();

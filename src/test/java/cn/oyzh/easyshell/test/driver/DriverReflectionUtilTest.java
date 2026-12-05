@@ -69,17 +69,38 @@ public class DriverReflectionUtilTest {
      */
     static class HiddenDriverObject {
 
+        /**
+         * 构造HiddenDriverObject实例
+         */
         public HiddenDriverObject() {
         }
 
+        /**
+         * 获取echo
+         *
+         * @param value 值
+         * @return 结果字符串
+         */
         public String echo(String value) {
             return value;
         }
 
+        /**
+         * 获取nullable
+         *
+         * @param value 值
+         * @return 结果字符串
+         */
         public String nullable(String value) {
             return value == null ? "null" : value;
         }
 
+        /**
+         * 获取fail
+         *
+         * @return 结果字符串
+         * @throws SQLException 异常
+         */
         public String fail() throws SQLException {
             throw new SQLException("boom");
         }

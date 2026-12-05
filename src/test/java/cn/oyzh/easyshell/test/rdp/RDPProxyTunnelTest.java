@@ -24,6 +24,11 @@ import static org.junit.Assert.fail;
 
 public class RDPProxyTunnelTest {
 
+    /**
+     * 执行httpConnectWithoutAuthentication处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void httpConnectWithoutAuthentication() throws Exception {
         try (RdpTargetServer target = new RdpTargetServer();
@@ -32,6 +37,11 @@ public class RDPProxyTunnelTest {
         }
     }
 
+    /**
+     * 执行httpConnectAuthentication处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void httpConnectWithAuthentication() throws Exception {
         try (RdpTargetServer target = new RdpTargetServer();
@@ -40,6 +50,11 @@ public class RDPProxyTunnelTest {
         }
     }
 
+    /**
+     * 执行httpConnectRejectsMissingOrWrongAuthentication处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void httpConnectRejectsMissingOrWrongAuthentication() throws Exception {
         try (RdpTargetServer target = new RdpTargetServer();
@@ -49,6 +64,11 @@ public class RDPProxyTunnelTest {
         }
     }
 
+    /**
+     * 执行socks5WithoutAuthentication处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void socks5WithoutAuthentication() throws Exception {
         try (RdpTargetServer target = new RdpTargetServer();
@@ -57,6 +77,11 @@ public class RDPProxyTunnelTest {
         }
     }
 
+    /**
+     * 执行socks5Authentication处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void socks5WithAuthentication() throws Exception {
         try (RdpTargetServer target = new RdpTargetServer();
@@ -65,6 +90,11 @@ public class RDPProxyTunnelTest {
         }
     }
 
+    /**
+     * 执行socks5RejectsMissingOrWrongAuthentication处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void socks5RejectsMissingOrWrongAuthentication() throws Exception {
         try (RdpTargetServer target = new RdpTargetServer();
@@ -74,6 +104,11 @@ public class RDPProxyTunnelTest {
         }
     }
 
+    /**
+     * 执行localTunnelForwardsRdpHandshake处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void localTunnelForwardsRdpHandshake() throws Exception {
         try (RdpTargetServer target = new RdpTargetServer();
@@ -93,6 +128,11 @@ public class RDPProxyTunnelTest {
         }
     }
 
+    /**
+     * 执行directConnectWorksWithoutProxy处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void directConnectWorksWithoutProxy() throws Exception {
         try (RdpTargetServer target = new RdpTargetServer()) {
@@ -100,6 +140,12 @@ public class RDPProxyTunnelTest {
         }
     }
 
+    /**
+     * 断言Rejected
+     *
+     * @param config 配置
+     * @param targetPort 目标端口
+     */
     private static void assertRejected(ShellProxyConfig config, int targetPort) {
         try {
             ShellRDPProxyTunnel.verifyConnectivity(config, "127.0.0.1", targetPort, 3000);
@@ -108,6 +154,15 @@ public class RDPProxyTunnelTest {
         }
     }
 
+    /**
+     * 获取配置
+     *
+     * @param protocol 参数
+     * @param auth 参数
+     * @param user 用户
+     * @param password 密码
+     * @return 处理结果
+     */
     private static ShellProxyConfig config(String protocol, boolean auth, String user, String password) {
         ShellProxyConfig config = new ShellProxyConfig();
         config.setHost("127.0.0.1");
@@ -119,10 +174,20 @@ public class RDPProxyTunnelTest {
         return config;
     }
 
+    /**
+     * 获取当前Http端口
+     *
+     * @return 处理结果
+     */
     private static int currentHttpPort() {
         return TestPorts.HTTP;
     }
 
+    /**
+     * 获取当前Socks端口
+     *
+     * @return 处理结果
+     */
     private static int currentSocksPort() {
         return TestPorts.SOCKS;
     }
@@ -137,15 +202,28 @@ public class RDPProxyTunnelTest {
         private final Set<Socket> sockets = Collections.newSetFromMap(new ConcurrentHashMap<>());
         private volatile boolean closed;
 
+        /**
+         * 构造RdpTargetServer实例
+         *
+         * @throws IOException 异常
+         */
         private RdpTargetServer() throws IOException {
             this.serverSocket = new ServerSocket(0, 20, InetAddress.getLoopbackAddress());
             Thread.startVirtualThread(this::acceptLoop);
         }
 
+        /**
+         * 获取端口
+         *
+         * @return 处理结果
+         */
         private int port() {
             return this.serverSocket.getLocalPort();
         }
 
+        /**
+         * 接受Loop
+         */
         private void acceptLoop() {
             while (!this.closed) {
                 try {
@@ -158,6 +236,11 @@ public class RDPProxyTunnelTest {
             }
         }
 
+        /**
+         * 处理
+         *
+         * @param socket 参数
+         */
         private void handle(Socket socket) {
             try {
                 socket.setSoTimeout(3000);
@@ -197,6 +280,14 @@ public class RDPProxyTunnelTest {
         private final Set<Socket> sockets = Collections.newSetFromMap(new ConcurrentHashMap<>());
         private volatile boolean closed;
 
+        /**
+         * 构造ProxyServer实例
+         *
+         * @param protocol 参数
+         * @param authentication 参数
+         * @param targetPort 目标端口
+         * @throws IOException 异常
+         */
         private ProxyServer(String protocol, boolean authentication, int targetPort) throws IOException {
             this.protocol = protocol;
             this.authentication = authentication;
@@ -210,10 +301,18 @@ public class RDPProxyTunnelTest {
             Thread.startVirtualThread(this::acceptLoop);
         }
 
+        /**
+         * 获取端口
+         *
+         * @return 处理结果
+         */
         private int port() {
             return this.serverSocket.getLocalPort();
         }
 
+        /**
+         * 接受Loop
+         */
         private void acceptLoop() {
             while (!this.closed) {
                 try {
@@ -226,6 +325,11 @@ public class RDPProxyTunnelTest {
             }
         }
 
+        /**
+         * 处理
+         *
+         * @param client 客户端
+         */
         private void handle(Socket client) {
             Socket target = null;
             try {
@@ -243,6 +347,13 @@ public class RDPProxyTunnelTest {
             }
         }
 
+        /**
+         * 处理Http
+         *
+         * @param client 客户端
+         * @return 处理结果
+         * @throws IOException 异常
+         */
         private Socket handleHttp(Socket client) throws IOException {
             InputStream input = client.getInputStream();
             String requestLine = readLine(input);
@@ -270,6 +381,13 @@ public class RDPProxyTunnelTest {
             return target;
         }
 
+        /**
+         * 处理Socks
+         *
+         * @param client 客户端
+         * @return 处理结果
+         * @throws IOException 异常
+         */
         private Socket handleSocks(Socket client) throws IOException {
             InputStream input = client.getInputStream();
             byte[] greeting = readExact(input, 2);
@@ -327,11 +445,23 @@ public class RDPProxyTunnelTest {
         }
     }
 
+    /**
+     * 执行bridge处理
+     *
+     * @param first 参数
+     * @param second 参数
+     */
     private static void bridge(Socket first, Socket second) {
         Thread.startVirtualThread(() -> copy(first, second));
         copy(second, first);
     }
 
+    /**
+     * 复制
+     *
+     * @param source 来源
+     * @param target 目标
+     */
     private static void copy(Socket source, Socket target) {
         try {
             InputStream input = source.getInputStream();
@@ -346,6 +476,14 @@ public class RDPProxyTunnelTest {
         }
     }
 
+    /**
+     * 读取Exact
+     *
+     * @param input 输入
+     * @param length 长度
+     * @return 结果集合
+     * @throws IOException 异常
+     */
     private static byte[] readExact(InputStream input, int length) throws IOException {
         byte[] data = new byte[length];
         int offset = 0;
@@ -359,6 +497,13 @@ public class RDPProxyTunnelTest {
         return data;
     }
 
+    /**
+     * 读取行
+     *
+     * @param input 输入
+     * @return 结果字符串
+     * @throws IOException 异常
+     */
     private static String readLine(InputStream input) throws IOException {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         int previous = -1;
@@ -374,15 +519,36 @@ public class RDPProxyTunnelTest {
         return output.size() == 0 ? null : output.toString(StandardCharsets.US_ASCII);
     }
 
+    /**
+     * 写入Ascii
+     *
+     * @param socket 参数
+     * @param text 文本
+     * @throws IOException 异常
+     */
     private static void writeAscii(Socket socket, String text) throws IOException {
         writeBytes(socket, text.getBytes(StandardCharsets.US_ASCII));
     }
 
+    /**
+     * 写入字节数组
+     *
+     * @param socket 参数
+     * @param data 数据
+     * @throws IOException 异常
+     */
     private static void writeBytes(Socket socket, byte[] data) throws IOException {
         socket.getOutputStream().write(data);
         socket.getOutputStream().flush();
     }
 
+    /**
+     * 判断是否操作
+     *
+     * @param data 数据
+     * @param value 值
+     * @return 是否满足条件
+     */
     private static boolean contains(byte[] data, byte value) {
         for (byte item : data) {
             if (item == value) {
@@ -392,6 +558,11 @@ public class RDPProxyTunnelTest {
         return false;
     }
 
+    /**
+     * 关闭Socket
+     *
+     * @param socket 参数
+     */
     private static void closeSocket(Socket socket) {
         if (socket != null) {
             try {

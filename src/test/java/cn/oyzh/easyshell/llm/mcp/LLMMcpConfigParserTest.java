@@ -13,6 +13,9 @@ import static org.junit.Assert.assertTrue;
 
 public class LLMMcpConfigParserTest {
 
+    /**
+     * 执行parsesQuoted命令Arguments处理
+     */
     @Test
     public void parsesQuotedCommandArguments() {
         List<String> command = LLMMcpConfigParser.parseCommandLine(
@@ -26,6 +29,9 @@ public class LLMMcpConfigParserTest {
                 "--name=a b"), command);
     }
 
+    /**
+     * 执行parsesEnvironmentHeaders处理
+     */
     @Test
     public void parsesEnvironmentAndHeaders() {
         Map<String, String> environment = LLMMcpConfigParser.parseEnvironment("""
@@ -44,12 +50,18 @@ public class LLMMcpConfigParserTest {
         assertEquals("a:b", headers.get("X-Test"));
     }
 
+    /**
+     * 执行parsesToolAllowlist处理
+     */
     @Test
     public void parsesToolAllowlist() {
         assertEquals(List.of("read_file", "write_file", "search"),
                 LLMMcpConfigParser.parseToolNames("read_file\nwrite_file, search").stream().toList());
     }
 
+    /**
+     * 执行generatedToolNamesAreValidStable处理
+     */
     @Test
     public void generatedToolNamesAreValidAndStable() {
         LLMMcpServer first = new LLMMcpServer();
@@ -72,6 +84,9 @@ public class LLMMcpConfigParserTest {
         assertEquals(mapped, LLMMcpToolSession.mapToolName(firstPrefix, "read.file"));
     }
 
+    /**
+     * 执行disambiguatesToolNamesThatCollideAfterSanitization处理
+     */
     @Test
     public void disambiguatesToolNamesThatCollideAfterSanitization() {
         String prefix = LLMMcpToolSession.toolPrefix(server("collision"), "collision-key");
@@ -88,6 +103,9 @@ public class LLMMcpConfigParserTest {
                 .count() >= 2);
     }
 
+    /**
+     * 执行duplicate原始值McpToolNamesAreRejected处理
+     */
     @Test
     public void duplicateOriginalMcpToolNamesAreRejected() {
         String prefix = LLMMcpToolSession.toolPrefix(server("duplicate"), "duplicate-key");
@@ -101,6 +119,9 @@ public class LLMMcpConfigParserTest {
         }
     }
 
+    /**
+     * 执行invalidTransportOrdinalUsesStdio默认值处理
+     */
     @Test
     public void invalidTransportOrdinalUsesStdioDefault() {
         LLMMcpServer server = new LLMMcpServer();
@@ -110,12 +131,24 @@ public class LLMMcpConfigParserTest {
         assertEquals(LLMMcpTransport.STDIO, server.getTransport());
     }
 
+    /**
+     * 获取服务端
+     *
+     * @param name 名称
+     * @return 处理结果
+     */
     private static LLMMcpServer server(String name) {
         LLMMcpServer server = new LLMMcpServer();
         server.setName(name);
         return server;
     }
 
+    /**
+     * 获取tool
+     *
+     * @param name 名称
+     * @return 处理结果
+     */
     private static ToolSpecification tool(String name) {
         return ToolSpecification.builder()
                 .name(name)

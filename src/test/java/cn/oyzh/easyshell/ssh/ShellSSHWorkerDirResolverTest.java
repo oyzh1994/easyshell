@@ -25,12 +25,18 @@ public class ShellSSHWorkerDirResolverTest {
 
     private static final String ST = ESC + "\\";
 
+    /**
+     * 执行parsesOsc7BelTerminator处理
+     */
     @Test
     public void parsesOsc7WithBelTerminator() {
         String output = ESC + "]7;file://server/srv/app" + BEL;
         assertEquals("/srv/app", ShellSSHUtil.resolveWorkerDir(output, "/home/demo"));
     }
 
+    /**
+     * 执行oscParserCanBeUsedIndependently处理
+     */
     @Test
     public void oscParserCanBeUsedIndependently() {
         ShellOscParser parser = new ShellOscParser();
@@ -39,6 +45,9 @@ public class ShellSSHWorkerDirResolverTest {
                 ShellOscParser.removeOsc("user@host:/srv/app$" + ESC + "]0;title" + BEL));
     }
 
+    /**
+     * 执行recognizesSupportedShellsForOscIntegration处理
+     */
     @Test
     public void recognizesSupportedShellsForOscIntegration() {
         assertTrue(ShellOscShellIntegration.isSupported("/bin/bash", UNIX));
@@ -67,6 +76,9 @@ public class ShellSSHWorkerDirResolverTest {
         assertFalse(ShellOscShellIntegration.isWindowsShell("/usr/bin/bash"));
     }
 
+    /**
+     * 执行ShellIntegrationEmitsOsc7RestoresEcho处理
+     */
     @Test
     public void shellIntegrationEmitsOsc7AndRestoresEcho() {
         ShellOscShellIntegration.Command bash = ShellOscShellIntegration.command("/bin/bash", UNIX);
@@ -125,6 +137,9 @@ public class ShellSSHWorkerDirResolverTest {
         assertTrue(gitBash.restoreEcho().contains("stty echo"));
     }
 
+    /**
+     * 执行freeBsdShellsReport目录WithoutPromptHookFiles处理
+     */
     @Test
     public void freeBsdShellsReportDirectoryWithoutPromptHookFiles() {
         ShellOscShellIntegration.Command sh = ShellOscShellIntegration.command("/bin/sh", FREEBSD);
@@ -142,6 +157,9 @@ public class ShellSSHWorkerDirResolverTest {
         assertTrue(csh.restoreEcho().contains("set prompt="));
     }
 
+    /**
+     * 执行windowsHookIsWrittenAsSingle行WithoutUnixEcho控件处理
+     */
     @Test
     public void windowsHookIsWrittenAsSingleLineWithoutUnixEchoControl() {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
@@ -156,6 +174,9 @@ public class ShellSSHWorkerDirResolverTest {
         assertFalse(command.contains("stty"));
     }
 
+    /**
+     * 执行powershellHookIs读取WithoutPs读取行Echo处理
+     */
     @Test
     public void powershellHookIsReadWithoutPsReadLineEcho() {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
@@ -171,18 +192,27 @@ public class ShellSSHWorkerDirResolverTest {
                 < command.indexOf("function global:prompt"));
     }
 
+    /**
+     * 执行parsesOsc7字符串Terminator处理
+     */
     @Test
     public void parsesOsc7WithStringTerminator() {
         String output = ESC + "]7;file://localhost/tmp/project" + ST;
         assertEquals("/tmp/project", ShellSSHUtil.resolveWorkerDir(output, "/home/demo"));
     }
 
+    /**
+     * 执行decodesUtf8Percent编码WithoutTreatingPlusAsSpace处理
+     */
     @Test
     public void decodesUtf8PercentEncodingWithoutTreatingPlusAsSpace() {
         String output = ESC + "]7;file:///tmp/a%20b/%E4%B8%AD%E6%96%87+c" + BEL;
         assertEquals("/tmp/a b/中文+c", ShellSSHUtil.resolveWorkerDir(output, null));
     }
 
+    /**
+     * 执行parsesOsc7AcrossChunks处理
+     */
     @Test
     public void parsesOsc7AcrossChunks() {
         ShellWorkerDirResolver resolver = new ShellWorkerDirResolver();
@@ -190,6 +220,9 @@ public class ShellSSHWorkerDirResolverTest {
         assertEquals("/opt/my project", resolver.resolve("%20project" + BEL, "/home/demo"));
     }
 
+    /**
+     * 执行parsesOsc7WhenEveryCharacterArrivesSeparately处理
+     */
     @Test
     public void parsesOsc7WhenEveryCharacterArrivesSeparately() {
         ShellWorkerDirResolver resolver = new ShellWorkerDirResolver();
@@ -204,6 +237,9 @@ public class ShellSSHWorkerDirResolverTest {
         assertEquals("/srv/中文", dir);
     }
 
+    /**
+     * 执行usesLatestOsc目录处理
+     */
     @Test
     public void usesLatestOscDirectory() {
         String output = ESC + "]7;file://host/old" + BEL
@@ -212,53 +248,80 @@ public class ShellSSHWorkerDirResolverTest {
         assertEquals("/new", ShellSSHUtil.resolveWorkerDir(output, null));
     }
 
+    /**
+     * 执行parsesWindows终端Osc99处理
+     */
     @Test
     public void parsesWindowsTerminalOsc99() {
         String output = ESC + "]9;9;C:\\Users\\demo\\project" + BEL;
         assertEquals("/C:/Users/demo/project", ShellSSHUtil.resolveWorkerDir(output, null));
     }
 
+    /**
+     * 执行parsesWindowsOsc7文件URI处理
+     */
     @Test
     public void parsesWindowsOsc7FileUri() {
         String output = ESC + "]7;file://server/C:/Users/demo/project" + ST;
         assertEquals("/C:/Users/demo/project", ShellSSHUtil.resolveWorkerDir(output, null));
     }
 
+    /**
+     * 执行osc99KeepsRawSpacesPercentSigns处理
+     */
     @Test
     public void osc99KeepsRawSpacesAndPercentSigns() {
         String output = ESC + "]9;9;/srv/100% real path" + ST;
         assertEquals("/srv/100% real path", ShellSSHUtil.resolveWorkerDir(output, null));
     }
 
+    /**
+     * 将fallsBack转换为PromptWhenOscIsUnsupported
+     */
     @Test
     public void fallsBackToPromptWhenOscIsUnsupported() {
         String output = ESC + "]0;terminal title" + BEL + "user@host:/var/log$";
         assertEquals("/var/log", ShellSSHUtil.resolveWorkerDir(output, "/home/demo"));
     }
 
+    /**
+     * 将fallsBack转换为PromptWhenOscURIIsInvalid
+     */
     @Test
     public void fallsBackToPromptWhenOscUriIsInvalid() {
         String output = ESC + "]7;https://example.com/tmp" + BEL + "user@host:/srv/app$";
         assertEquals("/srv/app", ShellSSHUtil.resolveWorkerDir(output, "/home/demo"));
     }
 
+    /**
+     * 执行keepsLiteralPercentWhen编码IsInvalid处理
+     */
     @Test
     public void keepsLiteralPercentWhenEncodingIsInvalid() {
         String output = ESC + "]7;file:///tmp/%ZZ" + BEL + "user@host:/data$";
         assertEquals("/tmp/%ZZ", ShellSSHUtil.resolveWorkerDir(output, "/home/demo"));
     }
 
+    /**
+     * 执行promptFallbackStillExpandsHome处理
+     */
     @Test
     public void promptFallbackStillExpandsHome() {
         assertEquals("/home/demo", ShellSSHUtil.resolveWorkerDir("[user@host ~]$", "/home/demo"));
     }
 
+    /**
+     * 执行promptFallbackStillScans前一个Lines处理
+     */
     @Test
     public void promptFallbackStillScansPreviousLines() {
         String output = "user@host:/srv/app$\ncommand output without a prompt";
         assertEquals("/srv/app", ShellSSHUtil.resolveWorkerDir(output, "/home/demo"));
     }
 
+    /**
+     * 执行preservesPrompt状态Until行IsComplete处理
+     */
     @Test
     public void preservesPromptStateUntilLineIsComplete() {
         ShellWorkerDirResolver resolver = new ShellWorkerDirResolver();
@@ -266,6 +329,9 @@ public class ShellSSHWorkerDirResolverTest {
         assertEquals("/opt/project", resolver.resolve("/opt/project$", "/home/demo"));
     }
 
+    /**
+     * 执行keeps当前目录AfterTyping下一个命令处理
+     */
     @Test
     public void keepsCurrentDirectoryAfterTypingNextCommand() {
         ShellWorkerDirResolver resolver = new ShellWorkerDirResolver();
@@ -278,6 +344,9 @@ public class ShellSSHWorkerDirResolverTest {
         assertEquals("/opt/project", resolver.resolve("user@host:/opt/project$", "/home/demo"));
     }
 
+    /**
+     * 执行keepsLatest目录WhenPrompt输出ArriveTogether处理
+     */
     @Test
     public void keepsLatestDirectoryWhenPromptAndOutputArriveTogether() {
         ShellWorkerDirResolver resolver = new ShellWorkerDirResolver();
@@ -288,6 +357,9 @@ public class ShellSSHWorkerDirResolverTest {
         assertEquals("/opt/project", resolver.resolve("\r\nuser@host:/opt/project$ ls", "/home/demo"));
     }
 
+    /**
+     * 执行resetsIncremental状态处理
+     */
     @Test
     public void resetsIncrementalState() {
         ShellWorkerDirResolver resolver = new ShellWorkerDirResolver();

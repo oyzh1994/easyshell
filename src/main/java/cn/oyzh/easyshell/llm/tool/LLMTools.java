@@ -13,6 +13,12 @@ public interface LLMTools extends AutoCloseable {
         return LLMToolScope.SESSION;
     }
 
+    /**
+     * 获取system消息
+     *
+     * @param executionMode execution模式
+     * @return 结果字符串
+     */
     String systemMessage(LLMExecutionMode executionMode);
 
     @Override

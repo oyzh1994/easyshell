@@ -40,23 +40,50 @@ public class MongoRecord extends DBObject implements DBRecord, ObjectCopier<Mong
      */
     private DBColumns<MongoColumn> columns;
 
+    /**
+     * 构造MongoRecord实例
+     *
+     * @param columns 参数
+     */
     public MongoRecord(DBColumns<MongoColumn> columns) {
         this(columns, false);
     }
 
+    /**
+     * 构造MongoRecord实例
+     *
+     * @param columns 参数
+     */
     public MongoRecord(List<MongoColumn> columns) {
         this(new DBColumns<>(columns), false);
     }
 
+    /**
+     * 构造MongoRecord实例
+     *
+     * @param columns 参数
+     * @param readonly 参数
+     */
     public MongoRecord(List<MongoColumn> columns, boolean readonly) {
         this(new DBColumns<>(columns), readonly);
     }
 
+    /**
+     * 构造MongoRecord实例
+     *
+     * @param columns 参数
+     * @param readonly 参数
+     */
     public MongoRecord(DBColumns<MongoColumn> columns, boolean readonly) {
         this.columns = columns;
         this.readonly = readonly;
     }
 
+    /**
+     * 获取Columns
+     *
+     * @return 获取到的Columns
+     */
     public DBColumns<MongoColumn> getColumns() {
         return columns;
     }
@@ -231,6 +258,11 @@ public class MongoRecord extends DBObject implements DBRecord, ObjectCopier<Mong
        throw new UnsupportedOperationException();
     }
 
+    /**
+     * 转换为映射
+     *
+     * @return 结果字符串
+     */
     public Map<String, Object> toMap() {
         Map<String, Object> map = new HashMap<>();
         for (Map.Entry<String, MongoRecordProperty> value : this.properties.entrySet()) {
@@ -256,10 +288,21 @@ public class MongoRecord extends DBObject implements DBRecord, ObjectCopier<Mong
         return this.properties;
     }
 
+    /**
+     * 设置标识
+     *
+     * @param _id 标识
+     */
     public void set_id(Object _id) {
         this.putValue(ShellMongoUtil.ID, _id);
     }
 
+    /**
+     * 获取列
+     *
+     * @param columnName 列名称
+     * @return 处理结果
+     */
     public MongoColumn column(String columnName) {
         if (this.columns == null) {
             return null;
@@ -267,10 +310,20 @@ public class MongoRecord extends DBObject implements DBRecord, ObjectCopier<Mong
         return this.columns.column(columnName);
     }
 
+    /**
+     * 获取标识列
+     *
+     * @return 处理结果
+     */
     public MongoColumn _idColumn() {
         return this.column(ShellMongoUtil.ID);
     }
 
+    /**
+     * 获取标识值
+     *
+     * @return 处理结果
+     */
     public Object _idValue() {
         MongoRecordProperty property = (MongoRecordProperty) this.getProperty(ShellMongoUtil.ID);
         if (property == null) {

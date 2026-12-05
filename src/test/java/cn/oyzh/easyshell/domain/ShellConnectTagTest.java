@@ -10,6 +10,9 @@ import static org.junit.Assert.assertTrue;
 
 public class ShellConnectTagTest {
 
+    /**
+     * 执行parsesSerializesFixedTagOrder处理
+     */
     @Test
     public void parsesAndSerializesFixedTagOrder() {
         EnumSet<ShellConnectTag> tags = ShellConnectTag.parse("blue,red,unknown,red");
@@ -20,6 +23,9 @@ public class ShellConnectTagTest {
         assertNull(ShellConnectTag.serialize(EnumSet.noneOf(ShellConnectTag.class)));
     }
 
+    /**
+     * 执行copiesTagsConnectionsGroups处理
+     */
     @Test
     public void copiesTagsWithConnectionsAndGroups() {
         ShellConnect connect = new ShellConnect();

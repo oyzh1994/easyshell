@@ -35,7 +35,20 @@ import java.util.List;
  * @since 2025-11-06
  */
 public class ShellSqlServerRecordUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellSqlServerRecordUtil() {
+    }
 
+    /**
+     * 获取节点
+     *
+     * @param property 属性
+     * @param object 对象
+     * @param column 列
+     * @return 获取到的节点
+     */
     public static Node getNode(SqlServerRecordProperty property, Object object, SqlServerColumn column) {
         object = ShellSqlServerDataUtil.valueStandardization(column, object);
         Node node;
@@ -117,6 +130,13 @@ public class ShellSqlServerRecordUtil {
         return node;
     }
 
+    /**
+     * 格式化值
+     *
+     * @param object 对象
+     * @param column 列
+     * @return 结果字符串
+     */
     public static String formatValue(Object object, SqlServerColumn column) {
         object = ShellSqlServerDataUtil.valueStandardization(column, object);
         String val = null;
@@ -197,6 +217,12 @@ public class ShellSqlServerRecordUtil {
     //        return contextMenu;
     //    }
 
+    /**
+     * 获取列MenuItem
+     *
+     * @param property 属性
+     * @return 获取到的列MenuItem
+     */
     public static List<FXMenuItem> getColumnMenuItem(SqlServerRecordProperty property) {
         List<FXMenuItem> menuItems = new ArrayList<>();
         FXMenuItem copy = MenuItemHelper.copy_no_graphic(property::vCopy);

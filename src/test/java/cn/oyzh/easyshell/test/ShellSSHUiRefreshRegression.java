@@ -38,6 +38,9 @@ public class ShellSSHUiRefreshRegression extends Application {
         thread.start();
     }
 
+    /**
+     * 运行Test
+     */
     private void runTest() {
         try {
             ShellJSchTestHosts.Host host = ShellJSchTestHosts.load(Integer.getInteger("test.host.index", 6));
@@ -94,6 +97,12 @@ public class ShellSSHUiRefreshRegression extends Application {
         }
     }
 
+    /**
+     * 打开Widget
+     *
+     * @param widget 参数
+     * @return 处理结果
+     */
     private TtyConnector openWidget(ShellSSHTermWidget widget) {
         try {
             TtyConnector connector = this.createConnector(widget);
@@ -106,6 +115,12 @@ public class ShellSSHUiRefreshRegression extends Application {
         }
     }
 
+    /**
+     * 创建Connector
+     *
+     * @param widget 参数
+     * @return 处理结果
+     */
     private TtyConnector createConnector(ShellSSHTermWidget widget) {
         try {
             widget.initBackspaceCode(this.client.getShellConnect().getBackspaceType());
@@ -116,6 +131,12 @@ public class ShellSSHUiRefreshRegression extends Application {
         }
     }
 
+    /**
+     * 等待ForScreen
+     *
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private String waitForScreen() throws Exception {
         String previous = "";
         long stableSince = System.currentTimeMillis();
@@ -135,6 +156,12 @@ public class ShellSSHUiRefreshRegression extends Application {
         return previous;
     }
 
+    /**
+     * 打印Screen
+     *
+     * @param name 名称
+     * @param screen 参数
+     */
     private static void printScreen(String name, String screen) {
         System.out.println("--- " + name + " screen ---");
         List<String> lines = screen.lines().toList();
@@ -144,12 +171,24 @@ public class ShellSSHUiRefreshRegression extends Application {
         System.out.println("--- " + name + " screen end ---");
     }
 
+    /**
+     * 校验
+     *
+     * @param condition 条件
+     * @param message 消息
+     */
     private static void require(boolean condition, String message) {
         if (!condition) {
             throw new IllegalStateException(message);
         }
     }
 
+    /**
+     * 判断是否包含Banner
+     *
+     * @param output 输出
+     * @return 是否满足条件
+     */
     private static boolean containsBanner(String output) {
         String value = output.toLowerCase();
         return value.contains("welcome to") || value.contains("system information")
@@ -159,6 +198,11 @@ public class ShellSSHUiRefreshRegression extends Application {
                 || value.contains("disk usage") || value.contains("load average");
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         launch(args);
     }

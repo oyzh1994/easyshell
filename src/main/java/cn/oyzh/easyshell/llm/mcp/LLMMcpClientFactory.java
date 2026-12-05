@@ -26,9 +26,18 @@ public final class LLMMcpClientFactory {
 
     private static final String CLIENT_NAME = Project.load().getName();
 
+    /**
+     * 构造LLMMcpClientFactory实例
+     */
     private LLMMcpClientFactory() {
     }
 
+    /**
+     * 创建客户端
+     *
+     * @param server 服务端
+     * @return 处理结果
+     */
     public static McpClient createClient(LLMMcpServer server) {
         if (server == null) {
             throw new IllegalArgumentException("MCP server is required");
@@ -57,6 +66,12 @@ public final class LLMMcpClientFactory {
         }
     }
 
+    /**
+     * 创建Transport
+     *
+     * @param server 服务端
+     * @return 处理结果
+     */
     public static McpTransport createTransport(LLMMcpServer server) {
         validateConfiguration(server);
         return switch (server.getTransport()) {
@@ -66,6 +81,11 @@ public final class LLMMcpClientFactory {
         };
     }
 
+    /**
+     * 校验配置
+     *
+     * @param server 服务端
+     */
     public static void validateConfiguration(LLMMcpServer server) {
         if (server == null) {
             throw new IllegalArgumentException("MCP server is required");
@@ -91,6 +111,12 @@ public final class LLMMcpClientFactory {
         }
     }
 
+    /**
+     * 创建StdioTransport
+     *
+     * @param server 服务端
+     * @return 处理结果
+     */
     private static McpTransport createStdioTransport(LLMMcpServer server) {
         Map<String, String> environment = LLMMcpConfigParser.parseEnvironment(server.getEnvironmentText());
         List<String> command = LLMMcpConfigParser.parseCommandLine(server.getCommandText()).stream()
@@ -115,6 +141,12 @@ public final class LLMMcpClientFactory {
         return builder.build();
     }
 
+    /**
+     * 创建HttpTransport
+     *
+     * @param server 服务端
+     * @return 处理结果
+     */
     private static McpTransport createHttpTransport(LLMMcpServer server) {
         URI uri = requireUri(resolveUrl(server), "http", "https");
         return StreamableHttpMcpTransport.builder()
@@ -124,6 +156,12 @@ public final class LLMMcpClientFactory {
                 .build();
     }
 
+    /**
+     * 创建WebSocketTransport
+     *
+     * @param server 服务端
+     * @return 处理结果
+     */
     private static McpTransport createWebSocketTransport(LLMMcpServer server) {
         URI uri = requireUri(resolveUrl(server), "ws", "wss");
         return WebSocketMcpTransport.builder()
@@ -133,6 +171,12 @@ public final class LLMMcpClientFactory {
                 .build();
     }
 
+    /**
+     * 获取expandedHeaders
+     *
+     * @param server 服务端
+     * @return 结果字符串
+     */
     private static Map<String, String> expandedHeaders(LLMMcpServer server) {
         Map<String, String> headers = LLMMcpConfigParser.parseHeaders(server.getHeadersText());
         if (headers.isEmpty()) {
@@ -144,10 +188,23 @@ public final class LLMMcpClientFactory {
         return result;
     }
 
+    /**
+     * 解析URL
+     *
+     * @param server 服务端
+     * @return 结果字符串
+     */
     private static String resolveUrl(LLMMcpServer server) {
         return LLMMcpConfigParser.expandVariables(server.getUrl(), null);
     }
 
+    /**
+     * 校验URI
+     *
+     * @param value 值
+     * @param schemes 参数
+     * @return 处理结果
+     */
     private static URI requireUri(String value, String... schemes) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException("MCP server URL cannot be empty");
@@ -169,6 +226,12 @@ public final class LLMMcpClientFactory {
         throw new IllegalArgumentException("Unsupported MCP URL scheme: " + uri.getScheme());
     }
 
+    /**
+     * 获取客户端键
+     *
+     * @param server 服务端
+     * @return 结果字符串
+     */
     static String clientKey(LLMMcpServer server) {
         if (StringUtil.isNotBlank(server.getUid())) {
             return server.getUid();
@@ -179,11 +242,21 @@ public final class LLMMcpClientFactory {
         return "mcp-server";
     }
 
+    /**
+     * 获取客户端版本
+     *
+     * @return 结果字符串
+     */
     private static String clientVersion() {
         String version = LLMMcpClientFactory.class.getPackage().getImplementationVersion();
         return version == null || version.isBlank() ? "dev" : version;
     }
 
+    /**
+     * 关闭Quietly
+     *
+     * @param transport 参数
+     */
     private static void closeQuietly(McpTransport transport) {
         try {
             transport.close();

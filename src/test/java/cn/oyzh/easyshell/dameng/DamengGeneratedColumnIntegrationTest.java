@@ -42,6 +42,11 @@ public class DamengGeneratedColumnIntegrationTest {
 
     private static ShellDamengClient client;
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Throwable 异常
+     */
     @BeforeClass
     public static void setUp() throws Throwable {
         Assume.assumeTrue("Dameng endpoint is not reachable", isReachable(HOST, PORT));
@@ -56,6 +61,9 @@ public class DamengGeneratedColumnIntegrationTest {
         client.createSchema(schema);
     }
 
+    /**
+     * 清理测试环境
+     */
     @AfterClass
     public static void tearDown() {
         try {
@@ -69,6 +77,9 @@ public class DamengGeneratedColumnIntegrationTest {
         }
     }
 
+    /**
+     * 执行createsGenerated列RoundTripsMetadata处理
+     */
     @Test
     public void createsGeneratedColumnAndRoundTripsMetadata() {
         String tableName = "CREATE_GENERATED";
@@ -114,6 +125,9 @@ public class DamengGeneratedColumnIntegrationTest {
                 .getValue("GENERATED_VALUE").toString());
     }
 
+    /**
+     * 执行changesNormalGenerated列Kinds处理
+     */
     @Test
     public void changesNormalAndGeneratedColumnKinds() {
         String tableName = "ALTER_GENERATED";
@@ -140,6 +154,12 @@ public class DamengGeneratedColumnIntegrationTest {
         assertNull(computed.getGeneratedExpression());
     }
 
+    /**
+     * 查询Records
+     *
+     * @param tableName 表名称
+     * @return 结果集合
+     */
     private static List<DamengRecord> selectRecords(String tableName) {
         DBRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> param = new DBRecordSelectParam<>(null, SCHEMA);
         param.setSchema(SCHEMA);
@@ -149,6 +169,12 @@ public class DamengGeneratedColumnIntegrationTest {
         return client.selectRecords(param);
     }
 
+    /**
+     * 执行alter列处理
+     *
+     * @param tableName 表名称
+     * @param column 列
+     */
     private static void alterColumn(String tableName, DamengColumn column) {
         List<DamengColumn> columns = selectColumns(tableName);
         columns.replaceAll(candidate -> column.getName().equals(candidate.getName())
@@ -159,6 +185,13 @@ public class DamengGeneratedColumnIntegrationTest {
         client.alertTable(param);
     }
 
+    /**
+     * 获取selected列
+     *
+     * @param tableName 表名称
+     * @param columnName 列名称
+     * @return 处理结果
+     */
     private static DamengColumn selectedColumn(String tableName, String columnName) {
         return selectColumns(tableName).stream()
                 .filter(column -> columnName.equals(column.getName()))
@@ -166,10 +199,22 @@ public class DamengGeneratedColumnIntegrationTest {
                 .orElseThrow();
     }
 
+    /**
+     * 查询Columns
+     *
+     * @param tableName 表名称
+     * @return 结果集合
+     */
     private static List<DamengColumn> selectColumns(String tableName) {
         return client.selectColumns(new DBColumnSelectParam(SCHEMA, SCHEMA, tableName));
     }
 
+    /**
+     * 获取表
+     *
+     * @param tableName 表名称
+     * @return 处理结果
+     */
     private static DamengTable table(String tableName) {
         DamengTable table = new DamengTable();
         table.setSchema(SCHEMA);
@@ -177,6 +222,13 @@ public class DamengGeneratedColumnIntegrationTest {
         return table;
     }
 
+    /**
+     * 获取列
+     *
+     * @param name 名称
+     * @param type 类型
+     * @return 处理结果
+     */
     private static DamengColumn column(String name, String type) {
         DamengColumn column = new DamengColumn(name);
         column.setType(type);
@@ -185,6 +237,12 @@ public class DamengGeneratedColumnIntegrationTest {
         return column;
     }
 
+    /**
+     * 打开客户端
+     *
+     * @return 处理结果
+     * @throws Throwable 异常
+     */
     private static ShellDamengClient openClient() throws Throwable {
         ShellConnect connect = new ShellConnect();
         connect.setType(ShellPrototype.DAMENG);
@@ -198,11 +256,26 @@ public class DamengGeneratedColumnIntegrationTest {
         return client;
     }
 
+    /**
+     * 获取属性
+     *
+     * @param property 属性
+     * @param environment 参数
+     * @param defaultValue 默认值值
+     * @return 结果字符串
+     */
     private static String property(String property, String environment, String defaultValue) {
         return System.getProperty(property,
                 System.getenv().getOrDefault(environment, defaultValue));
     }
 
+    /**
+     * 判断是否为Reachable
+     *
+     * @param host 主机
+     * @param port 端口
+     * @return 是否满足条件
+     */
     private static boolean isReachable(String host, int port) {
         try (Socket socket = new Socket()) {
             socket.connect(new InetSocketAddress(host, port), 1000);

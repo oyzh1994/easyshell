@@ -27,6 +27,11 @@ public class SqlServerTerminalIntegrationTest {
 
     private static ShellSqlServerClient client;
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Throwable 异常
+     */
     @BeforeClass
     public static void setUp() throws Throwable {
         CountDownLatch startup = new CountDownLatch(1);
@@ -54,6 +59,9 @@ public class SqlServerTerminalIntegrationTest {
                 """);
     }
 
+    /**
+     * 清理测试环境
+     */
     @AfterClass
     public static void tearDown() {
         if (client != null) {
@@ -99,6 +107,15 @@ public class SqlServerTerminalIntegrationTest {
 //        }
 //    }
 
+    /**
+     * 执行
+     *
+     * @param handler 处理器
+     * @param input 输入
+     * @param pane 参数
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     @SuppressWarnings({"rawtypes", "unchecked"})
     private static String execute(TerminalCommandHandler handler,
                                   String input, SqlServerTerminalPane pane) throws Exception {
@@ -108,6 +125,14 @@ public class SqlServerTerminalIntegrationTest {
         return String.valueOf(result.getResult());
     }
 
+    /**
+     * 设置字段
+     *
+     * @param target 目标
+     * @param name 名称
+     * @param value 值
+     * @throws Exception 异常
+     */
     private static void setField(Object target, String name, Object value) throws Exception {
         Field field = target.getClass().getDeclaredField(name);
         field.setAccessible(true);

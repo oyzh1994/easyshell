@@ -41,7 +41,7 @@ import java.util.List;
  * 表/视图的结构变更入口以及数据工作流都收敛在这里，连接根节点只负责模式列表。
  *
  * @author oyzh
- * @since 2026-11-28
+ * @since 2026-11-29
  */
 public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTreeItemValue, H2Schema, ShellH2Client, ShellH2RootTreeItem> {
 
@@ -113,9 +113,6 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
         this.parent().tabPane().closeSchemaTabs(this.schema());
     }
 
-    /**
-     * 编辑模式名称
-     */
     @Override
     public void editDB() {
         ShellH2ViewFactory.updateSchema(this.value(), this.parent());

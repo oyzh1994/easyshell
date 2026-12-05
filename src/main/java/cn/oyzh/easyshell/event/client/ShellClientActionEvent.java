@@ -16,10 +16,20 @@ public class ShellClientActionEvent extends Event<String> implements EventFormat
      */
     private String action;
 
+    /**
+     * 获取Action
+     *
+     * @return 获取到的Action
+     */
     public String getAction() {
         return action;
     }
 
+    /**
+     * 设置Action
+     *
+     * @param action 参数
+     */
     public void setAction(String action) {
         this.action = action;
     }

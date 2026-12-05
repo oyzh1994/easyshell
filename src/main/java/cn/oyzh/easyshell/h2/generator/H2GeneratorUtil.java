@@ -12,10 +12,13 @@ import java.util.regex.Pattern;
  * H2 SQL 生成基础工具。
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public final class H2GeneratorUtil {
 
+    /**
+     * 构造H2GeneratorUtil实例
+     */
     private H2GeneratorUtil() {
     }
 
@@ -218,6 +221,13 @@ public final class H2GeneratorUtil {
         return result.toString();
     }
 
+    /**
+     * 获取replacement名称
+     *
+     * @param name 名称
+     * @param replacements 参数
+     * @return 结果字符串
+     */
     private static String replacementName(String name, Map<String, String> replacements) {
         for (Map.Entry<String, String> item : replacements.entrySet()) {
             if (item.getKey() != null && item.getKey().equalsIgnoreCase(name)) {
@@ -227,6 +237,15 @@ public final class H2GeneratorUtil {
         return null;
     }
 
+    /**
+     * 获取quotedEnd
+     *
+     * @param sql SQL
+     * @param start 参数
+     * @param opening 参数
+     * @param closing 参数
+     * @return 处理结果
+     */
     private static int quotedEnd(String sql, int start, char opening, char closing) {
         int index = start + 1;
         while (index < sql.length()) {
@@ -243,6 +262,13 @@ public final class H2GeneratorUtil {
         return sql.length();
     }
 
+    /**
+     * 获取前一个Significant
+     *
+     * @param sql SQL
+     * @param start 参数
+     * @return 处理结果
+     */
     private static int previousSignificant(String sql, int start) {
         for (int index = start - 1; index >= 0; index--) {
             if (!Character.isWhitespace(sql.charAt(index))) {
@@ -252,6 +278,13 @@ public final class H2GeneratorUtil {
         return -1;
     }
 
+    /**
+     * 获取下一个Significant
+     *
+     * @param sql SQL
+     * @param start 参数
+     * @return 处理结果
+     */
     private static int nextSignificant(String sql, int start) {
         for (int index = start; index < sql.length(); index++) {
             if (!Character.isWhitespace(sql.charAt(index))) {
@@ -261,10 +294,22 @@ public final class H2GeneratorUtil {
         return -1;
     }
 
+    /**
+     * 判断是否为IdentifierStart
+     *
+     * @param value 值
+     * @return 是否满足条件
+     */
     private static boolean isIdentifierStart(char value) {
         return Character.isLetter(value) || value == '_' || Character.getType(value) == Character.CURRENCY_SYMBOL;
     }
 
+    /**
+     * 判断是否为IdentifierPart
+     *
+     * @param value 值
+     * @return 是否满足条件
+     */
     private static boolean isIdentifierPart(char value) {
         return Character.isLetterOrDigit(value) || value == '_' || value == '$'
                 || Character.getType(value) == Character.CURRENCY_SYMBOL;

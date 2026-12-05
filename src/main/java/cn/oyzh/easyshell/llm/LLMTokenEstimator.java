@@ -26,9 +26,18 @@ public final class LLMTokenEstimator {
 
     private static final long MEDIA_TOKEN_ESTIMATE = 1024;
 
+    /**
+     * 构造LLMTokenEstimator实例
+     */
     private LLMTokenEstimator() {
     }
 
+    /**
+     * 获取estimate
+     *
+     * @param message 消息
+     * @return 处理结果
+     */
     public static long estimate(ChatMessage message) {
         if (message == null) {
             return 0;
@@ -62,6 +71,12 @@ public final class LLMTokenEstimator {
         return estimateText(message.toString());
     }
 
+    /**
+     * 获取estimate
+     *
+     * @param message 消息
+     * @return 处理结果
+     */
     public static long estimate(LLMMessage message) {
         if (message == null || message.isError()) {
             return 0;
@@ -69,6 +84,12 @@ public final class LLMTokenEstimator {
         return estimateText(message.getMessage()) + estimateFile(message.getFile());
     }
 
+    /**
+     * 获取estimate文本
+     *
+     * @param text 文本
+     * @return 处理结果
+     */
     public static long estimateText(String text) {
         if (text == null || text.isEmpty()) {
             return 0;
@@ -78,6 +99,12 @@ public final class LLMTokenEstimator {
         return Math.max(codePoints, (utf8Bytes + 3L) / 4L);
     }
 
+    /**
+     * 获取estimate文件
+     *
+     * @param file 文件
+     * @return 处理结果
+     */
     static long estimateFile(File file) {
         if (file == null || !file.isFile()) {
             return 0;
@@ -87,6 +114,12 @@ public final class LLMTokenEstimator {
                 : 0;
     }
 
+    /**
+     * 获取estimate
+     *
+     * @param content 参数
+     * @return 处理结果
+     */
     private static long estimate(Content content) {
         if (content instanceof TextContent textContent) {
             return estimateText(textContent.text());

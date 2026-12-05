@@ -9,7 +9,7 @@ import cn.oyzh.fx.db.query.ui.DBQueryPromptListView;
  * H2 查询提示弹窗。
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-29
  */
 public class ShellH2QueryPromptPopup extends DBQueryPromptPopup<ShellH2QueryPromptItem, ShellH2QueryToken> {
 

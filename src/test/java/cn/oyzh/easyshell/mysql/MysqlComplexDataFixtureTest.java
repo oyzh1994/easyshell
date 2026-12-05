@@ -98,6 +98,9 @@ public class MysqlComplexDataFixtureTest {
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
             """;
 
+    /**
+     * 初始化测试环境
+     */
     @BeforeClass
     public static void setUp() {
         Assume.assumeTrue("Set -Dmysql.complex.fixture=true to create persistent fixture data",
@@ -106,6 +109,11 @@ public class MysqlComplexDataFixtureTest {
         ShellMysqlColumnUtil.init();
     }
 
+    /**
+     * 创建PersistentComplex数据Fixture
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void createPersistentComplexDataFixture() throws Throwable {
         ShellMysqlClient client = openClient();
@@ -144,6 +152,14 @@ public class MysqlComplexDataFixtureTest {
         }
     }
 
+    /**
+     * 查询Records
+     *
+     * @param client 客户端
+     * @param database 数据库
+     * @param table 表
+     * @return 结果集合
+     */
     private static List<MysqlRecord> selectRecords(ShellMysqlClient client,
                                                    String database, String table) {
         DBRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param = new DBRecordSelectParam<>(database, null);
@@ -153,6 +169,13 @@ public class MysqlComplexDataFixtureTest {
         return client.selectRecords(param);
     }
 
+    /**
+     * 插入行
+     *
+     * @param client 客户端
+     * @param columns 参数
+     * @param index 索引
+     */
     private static void insertRow(ShellMysqlClient client, DBColumns<MysqlColumn> columns, int index) {
         MysqlRecord record = new MysqlRecord(columns);
         rowValues(index).forEach(record::putValue);
@@ -168,6 +191,12 @@ public class MysqlComplexDataFixtureTest {
         assertNotNull(primaryKey.getReturnData());
     }
 
+    /**
+     * 获取行值列表
+     *
+     * @param index 索引
+     * @return 结果字符串
+     */
     private static Map<String, Object> rowValues(int index) {
         String[] enumValues = {"alpha", "beta", "gamma"};
         String[] setValues = {"red", "red,blue", "green,blue", "red,green,blue"};
@@ -230,6 +259,12 @@ public class MysqlComplexDataFixtureTest {
         return values;
     }
 
+    /**
+     * 打开客户端
+     *
+     * @return 处理结果
+     * @throws Throwable 异常
+     */
     private static ShellMysqlClient openClient() throws Throwable {
         ShellConnect connect = new ShellConnect();
         connect.setType(ShellPrototype.MYSQL);
@@ -244,6 +279,12 @@ public class MysqlComplexDataFixtureTest {
         return client;
     }
 
+    /**
+     * 执行recreate数据库处理
+     *
+     * @param client 客户端
+     * @param database 数据库
+     */
     private static void recreateDatabase(ShellMysqlClient client, String database) {
         client.executeSqlSimple(null, null, "DROP DATABASE IF EXISTS `" + database + "`");
         MysqlDatabase mysqlDatabase = new MysqlDatabase();
@@ -252,11 +293,26 @@ public class MysqlComplexDataFixtureTest {
         client.createDatabase(mysqlDatabase);
     }
 
+    /**
+     * 获取属性
+     *
+     * @param property 属性
+     * @param environment 参数
+     * @param defaultValue 默认值值
+     * @return 结果字符串
+     */
     private static String property(String property, String environment, String defaultValue) {
         return System.getProperty(property,
                 System.getenv().getOrDefault(environment, defaultValue));
     }
 
+    /**
+     * 判断是否为Reachable
+     *
+     * @param host 主机
+     * @param port 端口
+     * @return 是否满足条件
+     */
     private static boolean isReachable(String host, int port) {
         try (Socket socket = new Socket()) {
             socket.connect(new InetSocketAddress(host, port), 1000);

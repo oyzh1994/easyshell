@@ -6,7 +6,7 @@ import cn.oyzh.event.Event;
 /**
  * H2 表结构变更事件。
  *
- * @since 2026-11-28
+ * @since 2026-11-29
  */
 public class ShellH2TableChangedEvent extends Event<String> {
 
@@ -16,30 +16,65 @@ public class ShellH2TableChangedEvent extends Event<String> {
 
     private String originalName;
 
+    /**
+     * 获取客户端
+     *
+     * @return 处理结果
+     */
     public ShellH2Client client() {
         return this.client;
     }
 
+    /**
+     * 设置客户端
+     *
+     * @param client 客户端
+     */
     public void setClient(ShellH2Client client) {
         this.client = client;
     }
 
+    /**
+     * 获取Schema
+     *
+     * @return 获取到的Schema
+     */
     public String getSchema() {
         return this.schema;
     }
 
+    /**
+     * 设置Schema
+     *
+     * @param schema 参数
+     */
     public void setSchema(String schema) {
         this.schema = schema;
     }
 
+    /**
+     * 获取原始值名称
+     *
+     * @return 结果字符串
+     */
     public String originalName() {
         return this.originalName;
     }
 
+    /**
+     * 设置原始值名称
+     *
+     * @param originalName 原始值名称
+     */
     public void setOriginalName(String originalName) {
         this.originalName = originalName;
     }
 
+    /**
+     * 获取表名称
+     *
+     * @return 结果字符串
+     */
     public String tableName() {
         return this.data();
     }

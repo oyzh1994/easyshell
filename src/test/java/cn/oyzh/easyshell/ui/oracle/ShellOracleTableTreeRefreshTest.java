@@ -35,6 +35,11 @@ public class ShellOracleTableTreeRefreshTest {
 
     private static int port;
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Exception 异常
+     */
     @BeforeClass
     public static void setUp() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -60,6 +65,11 @@ public class ShellOracleTableTreeRefreshTest {
         port = Integer.parseInt(matcher.group(2));
     }
 
+    /**
+     * 执行refreshes表树AfterExternal表Creation处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void refreshesTableTreeAfterExternalTableCreation() throws Throwable {
         ShellConnect connect = new ShellConnect();
@@ -119,6 +129,12 @@ public class ShellOracleTableTreeRefreshTest {
         }
     }
 
+    /**
+     * 等待
+     *
+     * @param condition 条件
+     * @throws InterruptedException 异常
+     */
     private static void await(BooleanSupplier condition) throws InterruptedException {
         long deadline = System.currentTimeMillis() + 20000;
         while (!condition.getAsBoolean() && System.currentTimeMillis() < deadline) {
@@ -127,6 +143,14 @@ public class ShellOracleTableTreeRefreshTest {
         assertTrue("Timed out waiting for Oracle table tree refresh", condition.getAsBoolean());
     }
 
+    /**
+     * 获取值
+     *
+     * @param property 属性
+     * @param environment 参数
+     * @param defaultValue 默认值值
+     * @return 结果字符串
+     */
     private static String value(String property, String environment, String defaultValue) {
         String result = System.getProperty(property);
         if (result == null || result.isBlank()) {

@@ -10,6 +10,9 @@ import static org.junit.Assert.assertEquals;
 
 public class OracleQuerySchemaTest {
 
+    /**
+     * 执行fillsMissing列SchemaFromExecutingSchema处理
+     */
     @Test
     public void fillsMissingColumnSchemaFromExecutingSchema() {
         OracleColumn column = new OracleColumn("id");
@@ -23,6 +26,9 @@ public class OracleQuerySchemaTest {
         assertEquals("DEMO", result.schema());
     }
 
+    /**
+     * 执行keepsSchemaReturnedByMetadata处理
+     */
     @Test
     public void keepsSchemaReturnedByMetadata() {
         OracleColumn column = new OracleColumn("id");

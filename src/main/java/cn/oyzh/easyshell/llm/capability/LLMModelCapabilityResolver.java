@@ -16,6 +16,9 @@ import java.util.Locale;
  */
 public final class LLMModelCapabilityResolver {
 
+    /**
+     * 构造LLMModelCapabilityResolver实例
+     */
     private LLMModelCapabilityResolver() {
     }
 
@@ -64,6 +67,13 @@ public final class LLMModelCapabilityResolver {
         return LLMModelCapabilityStore.INSTANCE.save(capability);
     }
 
+    /**
+     * 获取builtIn
+     *
+     * @param provider 参数
+     * @param model 模型
+     * @return 处理结果
+     */
     static LLMModelCapability builtIn(LLMProvider provider, String model) {
         LLMModelCapability result = new LLMModelCapability();
         result.setProviderUid(provider == null ? null : provider.getUid());

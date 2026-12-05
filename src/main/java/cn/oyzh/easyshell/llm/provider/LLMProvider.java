@@ -73,9 +73,20 @@ public class LLMProvider implements Serializable {
     @Column
     private String modelsText;
 
+    /**
+     * 构造LLMProvider实例
+     */
     public LLMProvider() {
     }
 
+    /**
+     * 构造LLMProvider实例
+     *
+     * @param name 名称
+     * @param baseUrl baseURL
+     * @param sk 参数
+     * @param models 参数
+     */
     public LLMProvider(String name, String baseUrl, String sk, List<String> models) {
         this.name = name;
         this.baseUrl = baseUrl;
@@ -258,6 +269,12 @@ public class LLMProvider implements Serializable {
         return Collections.unmodifiableList(models);
     }
 
+    /**
+     * 拼接Models
+     *
+     * @param models 参数
+     * @return 结果字符串
+     */
     private static String joinModels(List<String> models) {
         if (models == null || models.isEmpty()) {
             return null;
@@ -275,26 +292,56 @@ public class LLMProvider implements Serializable {
         return builder.isEmpty() ? null : builder.toString();
     }
 
+    /**
+     * 获取Uid
+     *
+     * @return 获取到的Uid
+     */
     public String getUid() {
         return uid;
     }
 
+    /**
+     * 设置Uid
+     *
+     * @param uid 参数
+     */
     public void setUid(String uid) {
         this.uid = uid;
     }
 
+    /**
+     * 获取Api类型
+     *
+     * @return 获取到的Api类型
+     */
     public int getApiType() {
         return LLMApiType.fromOrdinal(this.apiType).ordinal();
     }
 
+    /**
+     * 设置Api类型
+     *
+     * @param apiType api类型
+     */
     public void setApiType(int apiType) {
         this.apiType = LLMApiType.fromOrdinal(apiType).ordinal();
     }
 
+    /**
+     * 判断是否为Active
+     *
+     * @return 是否满足条件
+     */
     public boolean isActive() {
         return active;
     }
 
+    /**
+     * 设置Active
+     *
+     * @param active 参数
+     */
     public void setActive(boolean active) {
         this.active = active;
     }

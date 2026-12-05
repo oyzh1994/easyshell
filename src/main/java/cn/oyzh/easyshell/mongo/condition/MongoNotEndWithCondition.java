@@ -17,6 +17,9 @@ public class MongoNotEndWithCondition extends MongoEndWithCondition {
 
     public final static MongoNotEndWithCondition INSTANCE = new MongoNotEndWithCondition();
 
+    /**
+     * 构造MongoNotEndWithCondition实例
+     */
     public MongoNotEndWithCondition() {
         super(I18nHelper.notEndWith(), "NOT LIKE");
     }

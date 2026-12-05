@@ -20,6 +20,9 @@ import java.util.function.Supplier;
  */
 public class ShellDBCheckControlHelper {
 
+    /**
+     * 构造ShellDBCheckControlHelper实例
+     */
     private ShellDBCheckControlHelper() {
     }
 
@@ -108,6 +111,8 @@ public class ShellDBCheckControlHelper {
      *
      * @param check   检查约束
      * @param creator 控件创建器
+     * @param <M> 泛型类型
+     * @param <C> 泛型类型
      * @return 检查约束编辑控件
      */
     public static <M extends DBCheck, C extends DBCheck & ObjectCopier<M>> C of(M check, Supplier<C> creator) {
@@ -121,6 +126,8 @@ public class ShellDBCheckControlHelper {
      *
      * @param checks  检查约束列表
      * @param creator 控件创建器
+     * @param <M> 泛型类型
+     * @param <C> 泛型类型
      * @return 检查约束编辑控件列表
      */
     public static <M extends DBCheck, C extends DBCheck & ObjectCopier<M>> List<C> of(List<M> checks, Supplier<C> creator) {

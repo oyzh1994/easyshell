@@ -10,7 +10,7 @@ import cn.oyzh.fx.gui.tree.view.RichTreeView;
  *
  * @param <V> 节点值类型
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public abstract class ShellSqliteTreeItem<V extends RichTreeItemValue> extends ShellDBTreeItem<V, ShellSqliteClient> {
 

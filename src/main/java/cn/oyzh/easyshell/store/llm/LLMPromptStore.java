@@ -17,6 +17,12 @@ public class LLMPromptStore extends JdbcStandardStore<LLMPrompt> {
 
     public static final LLMPromptStore INSTANCE = new LLMPromptStore();
 
+    /**
+     * 查询ByUid
+     *
+     * @param uid 参数
+     * @return 处理结果
+     */
     public LLMPrompt selectByUid(String uid) {
         if (StringUtil.isBlank(uid)) {
             return null;
@@ -31,6 +37,13 @@ public class LLMPromptStore extends JdbcStandardStore<LLMPrompt> {
                 .orElse(null);
     }
 
+    /**
+     * 判断是否名称Exists
+     *
+     * @param name 名称
+     * @param excludeUid excludeUid
+     * @return 是否满足条件
+     */
     public boolean nameExists(String name, String excludeUid) {
         String normalized = LLMPromptUtil.normalizeName(name);
         if (normalized.isEmpty()) {

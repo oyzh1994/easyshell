@@ -35,6 +35,11 @@ public class ShellSqliteBrokenViewNavigationTest {
         cn.oyzh.easyshell.driver.ShellJdbcDriverContext.initialize();
     }
 
+    /**
+     * 启动JavaFx
+     *
+     * @throws Exception 异常
+     */
     @BeforeClass
     public static void startJavaFx() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -46,6 +51,11 @@ public class ShellSqliteBrokenViewNavigationTest {
         assertTrue("JavaFX toolkit startup timed out", startup.await(20, TimeUnit.SECONDS));
     }
 
+    /**
+     * 执行broken视图OpensDesignerInstead记录Tab处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void brokenViewOpensDesignerInsteadOfRecordTab() throws Throwable {
         Path file = Files.createTempFile("easyshell-sqlite-broken-view-nav-", ".db");
@@ -120,6 +130,12 @@ public class ShellSqliteBrokenViewNavigationTest {
         }
     }
 
+    /**
+     * 获取客户端
+     *
+     * @param file 文件
+     * @return 处理结果
+     */
     private ShellSqliteClient client(Path file) {
         ShellConnect connect = new ShellConnect();
         connect.setName(file.getFileName().toString());

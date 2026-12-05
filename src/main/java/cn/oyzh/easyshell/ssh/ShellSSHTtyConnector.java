@@ -41,11 +41,22 @@ public class ShellSSHTtyConnector extends TtyStreamConnector {
      */
     private volatile boolean detached;
 
+    /**
+     * 构造ShellSSHTtyConnector实例
+     *
+     * @param client 客户端
+     * @throws Exception 异常
+     */
     public ShellSSHTtyConnector(ShellSSHClient client) throws Exception {
         super(client.getCharset());
         this.client = client;
     }
 
+    /**
+     * 获取客户端
+     *
+     * @return 获取到的客户端
+     */
     public ShellSSHClient getClient() {
         return this.client;
     }

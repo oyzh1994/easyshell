@@ -8,9 +8,14 @@ import java.util.Collection;
 /**
  *
  * @author oyzh
- * @since 2026-10-07
+ * @since 2026-10-08
  */
 public class ShellValkeyUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellValkeyUtil() {
+    }
 
     /**
      * 是否被排除

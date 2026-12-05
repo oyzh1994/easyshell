@@ -45,7 +45,20 @@ import java.util.Set;
  * @since 2026-06-29
  */
 public class ShellMongoRecordUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellMongoRecordUtil() {
+    }
 
+    /**
+     * 获取节点
+     *
+     * @param property 属性
+     * @param object 对象
+     * @param column 列
+     * @return 获取到的节点
+     */
     public static Node getNode(MongoRecordProperty property, Object object, MongoColumn column) {
         object = ShellMongoDataUtil.valueStandardization(object);
         Node node;
@@ -160,6 +173,13 @@ public class ShellMongoRecordUtil {
         return node;
     }
 
+    /**
+     * 格式化值
+     *
+     * @param object 对象
+     * @param column 列
+     * @return 结果字符串
+     */
     public static String formatValue(Object object, MongoColumn column) {
         String val;
         if (column.supportInteger() || column.supportBigInteger()) {

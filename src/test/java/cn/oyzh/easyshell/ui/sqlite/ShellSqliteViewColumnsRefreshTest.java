@@ -23,10 +23,15 @@ import static org.junit.Assert.assertTrue;
 /**
  * SQLite 视图字段列表刷新回归测试。
  *
- * @since 2026-11-06
+ * @since 2026-11-04
  */
 public class ShellSqliteViewColumnsRefreshTest {
 
+    /**
+     * 启动JavaFx
+     *
+     * @throws Exception 异常
+     */
     @BeforeClass
     public static void startJavaFx() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -38,6 +43,11 @@ public class ShellSqliteViewColumnsRefreshTest {
         assertTrue("JavaFX toolkit startup timed out", startup.await(20, TimeUnit.SECONDS));
     }
 
+    /**
+     * 执行视图ColumnsReflectDefinitionChangesWithoutReloading树处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void viewColumnsReflectDefinitionChangesWithoutReloadingTree() throws Throwable {
         Path file = Files.createTempFile("easyshell-sqlite-view-columns-refresh-", ".db");
@@ -80,6 +90,12 @@ public class ShellSqliteViewColumnsRefreshTest {
         }
     }
 
+    /**
+     * 获取客户端
+     *
+     * @param file 文件
+     * @return 处理结果
+     */
     private ShellSqliteClient client(Path file) {
         ShellConnect connect = new ShellConnect();
         connect.setName(file.getFileName().toString());

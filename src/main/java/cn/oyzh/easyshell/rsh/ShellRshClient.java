@@ -22,7 +22,7 @@ import java.util.concurrent.atomic.AtomicReference;
  * rsh客户端
  *
  * @author oyzh
- * @since 2026-11-14
+ * @since 2025-05-27
  */
 public class ShellRshClient implements ShellBaseClient {
 

@@ -26,11 +26,17 @@ import static org.junit.Assert.assertTrue;
  */
 public class DamengGeneratedColumnTest {
 
+    /**
+     * 初始化测试环境
+     */
     @Before
     public void setUp() {
         ShellDamengColumnUtil.init();
     }
 
+    /**
+     * 执行createsGenerated列Ddl处理
+     */
     @Test
     public void createsGeneratedColumnDdl() {
         DamengColumn value = column("VALUE", "INT", 0);
@@ -47,6 +53,9 @@ public class DamengGeneratedColumnTest {
         assertFalse(sql, sql.contains("\"VALUE_PLUS\" INT DEFAULT"));
     }
 
+    /**
+     * 将rebuildsNormal转换为GeneratedButModifiesGeneratedToNormal
+     */
     @Test
     public void rebuildsNormalToGeneratedButModifiesGeneratedToNormal() {
         DamengColumn generated = column("COMPUTED", "INT", 0);
@@ -74,6 +83,9 @@ public class DamengGeneratedColumnTest {
         assertTrue(sql, sql.contains("\"COMPUTED\" INT NULL"));
     }
 
+    /**
+     * 执行detectsGeneratedExpressionFromDamengDdl处理
+     */
     @Test
     public void detectsGeneratedExpressionFromDamengDdl() {
         String ddl = """
@@ -88,6 +100,9 @@ public class DamengGeneratedColumnTest {
         assertTrue(ShellDamengHelper.extractGeneratedExpression(ddl, "V").contains("中文😀"));
     }
 
+    /**
+     * 执行generated列IsReadonlyExcludedFromDml处理
+     */
     @Test
     public void generatedColumnIsReadonlyAndExcludedFromDml() {
         DamengColumn value = column("VALUE", "INT", 0);
@@ -101,6 +116,9 @@ public class DamengGeneratedColumnTest {
         assertFalse(record.getRecordData().columns().contains("COMPUTED"));
     }
 
+    /**
+     * 执行identity列IsReadonlyExcludedFromDml处理
+     */
     @Test
     public void identityColumnIsReadonlyAndExcludedFromDml() {
         DamengColumn id = column("ID", "BIGINT", 0);
@@ -114,6 +132,11 @@ public class DamengGeneratedColumnTest {
         assertFalse(record.getRecordData().columns().contains("ID"));
     }
 
+    /**
+     * 执行designUiContainsGenerated列Controls处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void designUiContainsGeneratedColumnControls() throws Exception {
         String fxml = Files.readString(Path.of(
@@ -126,6 +149,11 @@ public class DamengGeneratedColumnTest {
         assertTrue(controller.contains("setGeneratedExpression("));
     }
 
+    /**
+     * 获取表
+     *
+     * @return 处理结果
+     */
     private static DamengTable table() {
         DamengTable table = new DamengTable();
         table.setSchema("SYSDBA");
@@ -133,6 +161,14 @@ public class DamengGeneratedColumnTest {
         return table;
     }
 
+    /**
+     * 获取列
+     *
+     * @param name 名称
+     * @param type 类型
+     * @param size 大小
+     * @return 处理结果
+     */
     private static DamengColumn column(String name, String type, int size) {
         DamengColumn column = new DamengColumn(name);
         column.setType(type);

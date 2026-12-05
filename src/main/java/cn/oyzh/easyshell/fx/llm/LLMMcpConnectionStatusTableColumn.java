@@ -18,6 +18,9 @@ import javafx.util.Callback;
  */
 public class LLMMcpConnectionStatusTableColumn extends FXTableColumn<LLMMcpServer, LLMMcpServer> {
 
+    /**
+     * 构造LLMMcpConnectionStatusTableColumn实例
+     */
     public LLMMcpConnectionStatusTableColumn() {
         this.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue()));
         this.setCellFactory(this.cellFactory());

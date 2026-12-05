@@ -37,38 +37,83 @@ public class ShellHttpCookie {
 
     private String sameSite;
 
+    /**
+     * 获取名称
+     *
+     * @return 获取到的名称
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * 设置名称
+     *
+     * @param name 名称
+     */
     public void setName(String name) {
         this.name = name;
     }
 
+    /**
+     * 获取值
+     *
+     * @return 获取到的值
+     */
     public String getValue() {
         return value;
     }
 
+    /**
+     * 设置值
+     *
+     * @param value 值
+     */
     public void setValue(String value) {
         this.value = value;
     }
 
+    /**
+     * 获取Domain
+     *
+     * @return 获取到的Domain
+     */
     public String getDomain() {
         return domain;
     }
 
+    /**
+     * 设置Domain
+     *
+     * @param domain 参数
+     */
     public void setDomain(String domain) {
         this.domain = domain;
     }
 
+    /**
+     * 获取路径
+     *
+     * @return 获取到的路径
+     */
     public String getPath() {
         return path;
     }
 
+    /**
+     * 设置路径
+     *
+     * @param path 路径
+     */
     public void setPath(String path) {
         this.path = path;
     }
 
+    /**
+     * 获取Expires
+     *
+     * @return 获取到的Expires
+     */
     public String getExpires() {
         return expires;
     }
@@ -95,30 +140,65 @@ public class ShellHttpCookie {
         return date == null ? this.expires : DateUtil.format(date, "yyyy-MM-dd HH:mm:ss");
     }
 
+    /**
+     * 设置Expires
+     *
+     * @param expires 参数
+     */
     public void setExpires(String expires) {
         this.expires = expires;
     }
 
+    /**
+     * 判断是否为HttpOnly
+     *
+     * @return 是否满足条件
+     */
     public boolean isHttpOnly() {
         return httpOnly;
     }
 
+    /**
+     * 设置HttpOnly
+     *
+     * @param httpOnly httpOnly
+     */
     public void setHttpOnly(boolean httpOnly) {
         this.httpOnly = httpOnly;
     }
 
+    /**
+     * 判断是否为Secure
+     *
+     * @return 是否满足条件
+     */
     public boolean isSecure() {
         return secure;
     }
 
+    /**
+     * 设置Secure
+     *
+     * @param secure 参数
+     */
     public void setSecure(boolean secure) {
         this.secure = secure;
     }
 
+    /**
+     * 获取SameSite
+     *
+     * @return 获取到的SameSite
+     */
     public String getSameSite() {
         return sameSite;
     }
 
+    /**
+     * 设置SameSite
+     *
+     * @param sameSite sameSite
+     */
     public void setSameSite(String sameSite) {
         this.sameSite = sameSite;
     }
@@ -151,8 +231,7 @@ public class ShellHttpCookie {
     /**
      * 解析单个 Set-Cookie 值。
      *
-     * @param header Set-Cookie
-     * @param uri    响应地址
+     * @param value 值
      * @return Cookie
      */
     private static Date parseExpires(String value) {
@@ -185,6 +264,13 @@ public class ShellHttpCookie {
         return null;
     }
 
+    /**
+     * 解析
+     *
+     * @param header 头信息
+     * @param uri URI
+     * @return 处理结果
+     */
     private static ShellHttpCookie parse(String header, URI uri) {
         if (StringUtil.isBlank(header)) {
             return null;

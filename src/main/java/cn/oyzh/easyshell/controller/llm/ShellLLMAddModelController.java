@@ -58,6 +58,9 @@ public class ShellLLMAddModelController extends StageController {
 
     private final LLMCustomModelStore modelStore = LLMCustomModelStore.INSTANCE;
 
+    /**
+     * 添加
+     */
     @FXML
     private void add() {
         if (!this.name.validate() || !this.modelId.validate()) {

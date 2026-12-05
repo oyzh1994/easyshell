@@ -19,6 +19,9 @@ import static org.junit.Assert.assertTrue;
 
 public class LLMContextUsageIndicatorTest {
 
+    /**
+     * 执行showsCircular比率Actual上下文Details处理
+     */
     @Test
     public void showsCircularRatioAndActualContextDetails() {
         startToolkit();
@@ -45,6 +48,9 @@ public class LLMContextUsageIndicatorTest {
         });
     }
 
+    /**
+     * 执行reportsUnknownInsteadFabricating容量处理
+     */
     @Test
     public void reportsUnknownInsteadOfFabricatingCapacity() {
         startToolkit();
@@ -66,6 +72,11 @@ public class LLMContextUsageIndicatorTest {
         });
     }
 
+    /**
+     * 执行compactToolbarKeeps上下文Ring位置Fixed大小处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void compactToolbarKeepsContextRingAtFixedSize() throws Exception {
         startToolkit();
@@ -119,6 +130,9 @@ public class LLMContextUsageIndicatorTest {
         }
     }
 
+    /**
+     * 执行zeroUsageDoesNotRenderAsCompressedDot处理
+     */
     @Test
     public void zeroUsageDoesNotRenderAsCompressedDot() {
         startToolkit();
@@ -140,6 +154,9 @@ public class LLMContextUsageIndicatorTest {
         });
     }
 
+    /**
+     * 执行usageBelowOnePercentStillShows小型ProgressDot处理
+     */
     @Test
     public void usageBelowOnePercentStillShowsSmallProgressDot() {
         startToolkit();
@@ -163,6 +180,9 @@ public class LLMContextUsageIndicatorTest {
         });
     }
 
+    /**
+     * 启动Toolkit
+     */
     private static void startToolkit() {
         try {
             Platform.startup(() -> {
@@ -172,6 +192,11 @@ public class LLMContextUsageIndicatorTest {
         }
     }
 
+    /**
+     * 运行FxWait
+     *
+     * @param task 任务
+     */
     private static void runFxAndWait(Runnable task) {
         if (Platform.isFxApplicationThread()) {
             task.run();

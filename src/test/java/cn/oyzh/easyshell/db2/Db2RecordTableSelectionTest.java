@@ -31,6 +31,8 @@ public class Db2RecordTableSelectionTest {
 
     /**
      * 提取 selectedItemChanged 监听器代码块
+     *
+     * @param source 来源
      */
     private static String selectionListenerBlock(String source) {
         int start = source.indexOf("this.recordTable.selectedItemChanged(");
@@ -52,6 +54,11 @@ public class Db2RecordTableSelectionTest {
         throw new AssertionError("监听器代码块未闭合");
     }
 
+    /**
+     * 执行selecting记录DoesNotRefreshWhole表处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     public void selectingRecordDoesNotRefreshWholeTable() throws IOException {
         for (String path : CONTROLLERS) {

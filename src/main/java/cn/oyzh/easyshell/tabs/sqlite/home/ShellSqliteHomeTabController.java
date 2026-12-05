@@ -15,7 +15,7 @@ import javafx.fxml.Initializable;
  * SQLite 主页标签页控制器
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellSqliteHomeTabController extends RichTabController implements Initializable {
 

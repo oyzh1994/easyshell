@@ -11,9 +11,17 @@ import cn.oyzh.easyshell.ssh.ShellSSHShell;
  */
 public final class ShellJSchX11Regression {
 
+    /**
+     * 构造ShellJSchX11Regression实例
+     */
     private ShellJSchX11Regression() {
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         try {
             run();
@@ -25,6 +33,11 @@ public final class ShellJSchX11Regression {
         }
     }
 
+    /**
+     * 执行运行逻辑
+     *
+     * @throws Exception 异常
+     */
     private static void run() throws Exception {
         ShellJSchTestHosts.Host host = ShellJSchTestHosts.load(Integer.getInteger("test.host.index", 1));
         System.out.println("X11 regression target: " + host);
@@ -52,6 +65,12 @@ public final class ShellJSchX11Regression {
         }
     }
 
+    /**
+     * 校验
+     *
+     * @param condition 条件
+     * @param message 消息
+     */
     private static void require(boolean condition, String message) {
         if (!condition) {
             throw new IllegalStateException(message);

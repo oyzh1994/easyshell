@@ -25,6 +25,8 @@ public class ShellShortcutKeyMapComboBox extends FXComboBox<ShellShortcutKeyMap>
 
     /**
      * Refreshes the key-map options and current selection.
+     *
+     * @param manager 参数
      */
     public void setManager(ShellShortcutManager manager) {
         this.manager = manager;
@@ -42,6 +44,11 @@ public class ShellShortcutKeyMapComboBox extends FXComboBox<ShellShortcutKeyMap>
         this.getSelectionModel().select(this.manager.getSelectedKeyMap());
     }
 
+    /**
+     * 创建单元格
+     *
+     * @return 结果集合
+     */
     private ListCell<ShellShortcutKeyMap> createCell() {
         return new ListCell<>() {
             @Override

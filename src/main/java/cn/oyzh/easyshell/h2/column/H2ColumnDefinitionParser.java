@@ -19,7 +19,7 @@ import java.util.regex.Pattern;
 /**
  * H2 CREATE TABLE 字段定义解析器。
  *
- * @since 2026-11-02
+ * @since 2026-11-29
  */
 public final class H2ColumnDefinitionParser {
 
@@ -66,9 +66,18 @@ public final class H2ColumnDefinitionParser {
             "(?is)^(?:CONSTRAINT\\s+(" + QUALIFIED_IDENTIFIER + ")\\s+)?"
                     + "CHECK\\s*\\((.*)\\)(?:\\s+NOCHECK)?\\s*$");
 
+    /**
+     * 构造H2ColumnDefinitionParser实例
+     */
     private H2ColumnDefinitionParser() {
     }
 
+    /**
+     * 执行enrich处理
+     *
+     * @param columns 参数
+     * @param createSql 创建SQL
+     */
     public static void enrich(List<H2Column> columns, String createSql) {
         if (columns == null || columns.isEmpty() || StringUtil.isBlank(createSql)) {
             return;
@@ -144,6 +153,13 @@ public final class H2ColumnDefinitionParser {
                 .toList();
     }
 
+    /**
+     * 判断是否references列
+     *
+     * @param clause 参数
+     * @param columnName 列名称
+     * @return 是否满足条件
+     */
     private static boolean referencesColumn(String clause, String columnName) {
         if (StringUtil.isBlank(clause) || StringUtil.isBlank(columnName)) {
             return false;
@@ -186,6 +202,12 @@ public final class H2ColumnDefinitionParser {
         return column;
     }
 
+    /**
+     * 应用Definition
+     *
+     * @param column 列
+     * @param definition 参数
+     */
     private static void applyDefinition(H2Column column, String definition) {
         String upper = definition.toUpperCase(Locale.ROOT);
         column.setAutoIncrement(upper.contains("IDENTITY"));
@@ -223,15 +245,33 @@ public final class H2ColumnDefinitionParser {
         return constraints.isEmpty() ? null : String.join(",\n", constraints);
     }
 
+    /**
+     * 判断是否为表Constraint
+     *
+     * @param definition 参数
+     * @return 是否满足条件
+     */
     public static boolean isTableConstraint(String definition) {
         return definition != null && TABLE_CONSTRAINT.matcher(definition.trim()).find();
     }
 
+    /**
+     * 判断是否为Foreign键Constraint
+     *
+     * @param definition 参数
+     * @return 是否满足条件
+     */
     public static boolean isForeignKeyConstraint(String definition) {
         return definition != null && Pattern.compile("(?is)^(?:CONSTRAINT\\s+" + IDENTIFIER
                 + "\\s+)?FOREIGN\\s+KEY\\b").matcher(definition.trim()).find();
     }
 
+    /**
+     * 判断是否为CheckConstraint
+     *
+     * @param definition 参数
+     * @return 是否满足条件
+     */
     public static boolean isCheckConstraint(String definition) {
         return definition != null && Pattern.compile("(?is)^(?:CONSTRAINT\\s+" + IDENTIFIER
                 + "\\s+)?CHECK\\s*\\(").matcher(definition.trim()).find();
@@ -284,6 +324,8 @@ public final class H2ColumnDefinitionParser {
 
     /**
      * 移除一个约束定义中的约束名。H2 约束名在 schema 内全局唯一，克隆表时必须重新生成。
+     *
+     * @param definition 参数
      */
     public static String withoutConstraintName(String definition) {
         if (StringUtil.isBlank(definition)) {
@@ -296,6 +338,8 @@ public final class H2ColumnDefinitionParser {
 
     /**
      * 移除一组表约束中的约束名。
+     *
+     * @param constraints 参数
      */
     public static String withoutConstraintNames(String constraints) {
         if (StringUtil.isBlank(constraints)) {
@@ -308,6 +352,8 @@ public final class H2ColumnDefinitionParser {
 
     /**
      * 获取除外键和表检查外的约束，用于设计器保留主键、唯一等高级约束。
+     *
+     * @param createSql 创建SQL
      */
     public static String baseTableConstraints(String createSql) {
         if (StringUtil.isBlank(createSql)) {
@@ -325,6 +371,12 @@ public final class H2ColumnDefinitionParser {
         return constraints.isEmpty() ? null : String.join(",\n", constraints);
     }
 
+    /**
+     * 获取foreignKeys
+     *
+     * @param createSql 创建SQL
+     * @return 结果集合
+     */
     public static List<H2ForeignKey> foreignKeys(String createSql) {
         List<H2ForeignKey> foreignKeys = new ArrayList<>();
         if (StringUtil.isBlank(createSql)) {
@@ -361,6 +413,12 @@ public final class H2ColumnDefinitionParser {
         return foreignKeys;
     }
 
+    /**
+     * 获取checks
+     *
+     * @param createSql 创建SQL
+     * @return 结果集合
+     */
     public static List<H2Check> checks(String createSql) {
         List<H2Check> checks = new ArrayList<>();
         if (StringUtil.isBlank(createSql)) {
@@ -384,11 +442,23 @@ public final class H2ColumnDefinitionParser {
         return checks;
     }
 
+    /**
+     * 获取表名称
+     *
+     * @param createSql 创建SQL
+     * @return 结果字符串
+     */
     private static String tableName(String createSql) {
         Matcher matcher = CREATE_TABLE.matcher(createSql);
         return matcher.find() ? lastIdentifier(matcher.group(1)) : "table";
     }
 
+    /**
+     * 获取lastIdentifier
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String lastIdentifier(String value) {
         if (StringUtil.isBlank(value)) {
             return value;
@@ -415,6 +485,12 @@ public final class H2ColumnDefinitionParser {
         return H2GeneratorUtil.unquote(value.substring(start).trim());
     }
 
+    /**
+     * 拆分Identifiers
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static List<String> splitIdentifiers(String value) {
         List<String> identifiers = new ArrayList<>();
         if (StringUtil.isBlank(value)) {
@@ -428,12 +504,24 @@ public final class H2ColumnDefinitionParser {
         return identifiers;
     }
 
+    /**
+     * 获取内容
+     *
+     * @param createSql 创建SQL
+     * @return 结果字符串
+     */
     private static String body(String createSql) {
         int start = createSql.indexOf('(');
         int end = createSql.lastIndexOf(')');
         return start >= 0 && end > start ? createSql.substring(start + 1, end) : createSql;
     }
 
+    /**
+     * 拆分Definitions
+     *
+     * @param body 内容
+     * @return 结果字符串
+     */
     private static List<String> splitDefinitions(String body) {
         List<String> definitions = new ArrayList<>();
         StringBuilder current = new StringBuilder();
@@ -477,10 +565,24 @@ public final class H2ColumnDefinitionParser {
         return definitions;
     }
 
+    /**
+     * 判断是否包含Word
+     *
+     * @param value 值
+     * @param word 参数
+     * @return 是否满足条件
+     */
     private static boolean containsWord(String value, String word) {
         return Pattern.compile("\\b" + word + "\\b").matcher(value).find();
     }
 
+    /**
+     * 匹配
+     *
+     * @param pattern 模式
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String match(Pattern pattern, String value) {
         Matcher matcher = pattern.matcher(value);
         return matcher.find() ? matcher.group(1) : null;
@@ -488,6 +590,8 @@ public final class H2ColumnDefinitionParser {
 
     /**
      * 提取真正的默认值，跳过 IDENTITY 定义中的 BY DEFAULT。
+     *
+     * @param definition 参数
      */
     private static String defaultValue(String definition) {
         Matcher matcher = DEFAULT.matcher(definition);
@@ -504,6 +608,8 @@ public final class H2ColumnDefinitionParser {
 
     /**
      * 去掉 SQL 单引号字面量外层引号，并还原转义的单引号。
+     *
+     * @param value 值
      */
     private static String sqlLiteral(String value) {
         if (StringUtil.isBlank(value)) {

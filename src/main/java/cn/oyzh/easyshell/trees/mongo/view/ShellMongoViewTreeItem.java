@@ -26,12 +26,18 @@ import java.util.List;
  * MongoDB 视图节点。
  *
  * @author oyzh
- * @since 2026-11-25
+ * @since 2026-11-26
  */
 public class ShellMongoViewTreeItem extends ShellMongoTreeItem<ShellMongoViewTreeItemValue> {
 
     private final MongoView value;
 
+    /**
+     * 构造ShellMongoViewTreeItem实例
+     *
+     * @param view 视图
+     * @param treeView 树视图
+     */
     public ShellMongoViewTreeItem(MongoView view, RichTreeView treeView) {
         super(treeView);
         this.value = view;
@@ -43,26 +49,56 @@ public class ShellMongoViewTreeItem extends ShellMongoTreeItem<ShellMongoViewTre
         return (ShellMongoViewsTreeItem) super.parent();
     }
 
+    /**
+     * 获取值
+     *
+     * @return 处理结果
+     */
     public MongoView value() {
         return value;
     }
 
+    /**
+     * 获取视图名称
+     *
+     * @return 结果字符串
+     */
     public String viewName() {
         return this.value.getName();
     }
 
+    /**
+     * 获取数据库名称
+     *
+     * @return 结果字符串
+     */
     public String dbName() {
         return this.parent().dbName();
     }
 
+    /**
+     * 连接名称
+     *
+     * @return 结果字符串
+     */
     public String connectName() {
         return this.parent().connectName();
     }
 
+    /**
+     * 获取数据库Item
+     *
+     * @return 处理结果
+     */
     public ShellMongoDatabaseTreeItem dbItem() {
         return this.parent() == null ? null : this.parent().parent();
     }
 
+    /**
+     * 获取客户端
+     *
+     * @return 处理结果
+     */
     public ShellMongoClient client() {
         return this.parent().client();
     }
@@ -89,14 +125,23 @@ public class ShellMongoViewTreeItem extends ShellMongoTreeItem<ShellMongoViewTre
         ShellMongoEventUtil.viewOpen(this, this.dbItem());
     }
 
+    /**
+     * 执行design处理
+     */
     private void design() {
         ShellMongoEventUtil.designView(this.value, this.dbItem());
     }
 
+    /**
+     * 执行视图信息处理
+     */
     private void viewInfo() {
         ShellMongoViewFactory.viewInfo(this);
     }
 
+    /**
+     * 执行export处理
+     */
     private void export() {
         ShellMongoViewFactory.exportData(this.client(), this.dbName(), this.viewName());
     }
@@ -115,6 +160,16 @@ public class ShellMongoViewTreeItem extends ShellMongoTreeItem<ShellMongoViewTre
         }
     }
 
+    /**
+     * 获取记录Page
+     *
+     * @param pageNo pageNo
+     * @param limit 限制
+     * @param filters 参数
+     * @param columns 参数
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     public Paging<MongoRecord> recordPage(long pageNo, long limit,
                                           List<MongoRecordFilter> filters, DBColumns<MongoColumn> columns) throws Exception {
         DBRecordSelectParam<MongoColumn, MongoRecordPrimaryKey> param = new DBRecordSelectParam<>(this.dbName(), null);

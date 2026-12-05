@@ -8,7 +8,7 @@ import cn.oyzh.fx.gui.tabs.RichTab;
  * H2 数据库操作标签页基类
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public abstract class ShellH2BaseTab extends RichTab {
 

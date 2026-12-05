@@ -10,6 +10,9 @@ import cn.oyzh.fx.db.DBDriverNotFoundException;
  */
 public final class ShellDriverExceptionUtil {
 
+    /**
+     * 构造ShellDriverExceptionUtil实例
+     */
     private ShellDriverExceptionUtil() {
     }
 

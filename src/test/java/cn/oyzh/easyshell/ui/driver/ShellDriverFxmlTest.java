@@ -32,6 +32,11 @@ import static org.junit.Assert.assertTrue;
  */
 public class ShellDriverFxmlTest {
 
+    /**
+     * 启动JavaFx
+     *
+     * @throws Exception 异常
+     */
     @BeforeClass
     public static void startJavaFx() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -43,6 +48,11 @@ public class ShellDriverFxmlTest {
         assertTrue("JavaFX toolkit startup timed out", startup.await(20, TimeUnit.SECONDS));
     }
 
+    /**
+     * 执行driverPageLoads处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void driverPageLoads() throws Throwable {
         AtomicReference<Throwable> error = new AtomicReference<>();
@@ -108,6 +118,11 @@ public class ShellDriverFxmlTest {
         }
     }
 
+    /**
+     * 执行allJdbc连接FormsExposeDriverProviderTab处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void allJdbcConnectionFormsExposeDriverProviderTab() throws Exception {
         List<String> resources = List.of(

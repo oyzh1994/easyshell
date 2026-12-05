@@ -21,12 +21,20 @@ public class MoshTtyConnector implements TtyConnector {
     private final BlockingQueue<byte[]> dataQueue = new ArrayBlockingQueue<>(1000);
     private volatile boolean isRunning = true;
 
+    /**
+     * 构造MoshTtyConnector实例
+     *
+     * @param frontend 前端
+     */
     public MoshTtyConnector(MoshTerminalFrontend frontend) {
         this.frontend = frontend;
         // 启动一个后台线程，持续从 mosh4j 读取数据并放入队列
         startReaderThread();
     }
 
+    /**
+     * 启动读取器线程
+     */
     private void startReaderThread() {
         Thread reader = new Thread(() -> {
             try {

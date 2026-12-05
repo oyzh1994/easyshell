@@ -20,7 +20,7 @@ import java.util.List;
  * SQLite函数类型节点
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellSqliteFunctionsTreeItem extends ShellDBFunctionGroupTreeItem<ShellDBObjectGroupTreeItemValue, SQLiteFunction, ShellSqliteClient, ShellSqliteRootTreeItem> {
 

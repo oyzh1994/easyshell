@@ -34,10 +34,13 @@ import static org.junit.Assert.assertTrue;
  * HTTP 协议接入与资源完整性测试。
  *
  * @author oyzh
- * @since 2026-11-07
+ * @since 2026-11-08
  */
 public class ShellHttpArchitectureTest {
 
+    /**
+     * 执行客户端Connect类型AreWired处理
+     */
     @Test
     public void clientAndConnectTypeAreWired() {
         ShellConnect connect = new ShellConnect();
@@ -47,6 +50,11 @@ public class ShellHttpArchitectureTest {
         assertTrue(ShellClientUtil.newClient(connect) instanceof ShellHttpClient);
     }
 
+    /**
+     * 执行controllerResourcesAreDeclaredParseable处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void controllerResourcesAreDeclaredAndParseable() throws Exception {
         StageAttribute add = ShellAddHttpConnectController.class.getAnnotation(StageAttribute.class);
@@ -69,6 +77,11 @@ public class ShellHttpArchitectureTest {
         }
     }
 
+    /**
+     * 执行tabFxmlLoadsBuildsThreeTop级别Nodes处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void tabFxmlLoadsAndBuildsThreeTopLevelNodes() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -104,6 +117,11 @@ public class ShellHttpArchitectureTest {
         }
     }
 
+    /**
+     * 执行tabPages加载处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void tabPagesLoad() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -141,6 +159,11 @@ public class ShellHttpArchitectureTest {
         }
     }
 
+    /**
+     * 连接Forms加载ProxyControls
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void connectFormsLoadWithProxyControls() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -184,6 +207,9 @@ public class ShellHttpArchitectureTest {
     }
 
 
+    /**
+     * 执行树LoadsCollectionsRequests处理
+     */
     @Test
     public void treeLoadsCollectionsAndRequests() {
         ShellHttpCollection collection = new ShellHttpCollection();
@@ -208,6 +234,11 @@ public class ShellHttpArchitectureTest {
     }
 
 
+    /**
+     * 执行httpI18nKeysExistInAllLocales处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void httpI18nKeysExistInAllLocales() throws Exception {
         String[] locales = {"en", "zh_CN", "zh_TW", "de", "fr_FR", "it_IT", "ja_JP", "ko_KR"};
@@ -235,6 +266,9 @@ public class ShellHttpArchitectureTest {
     }
 
 
+    /**
+     * 将defaults转换为Http11ForCompatibility
+     */
     @Test
     public void defaultsToHttp11ForCompatibility() {
         cn.oyzh.easyshell.domain.http.ShellHttpSetting settings = new cn.oyzh.easyshell.domain.http.ShellHttpSetting();
@@ -245,6 +279,9 @@ public class ShellHttpArchitectureTest {
     }
 
 
+    /**
+     * 执行请求EnvironmentJSONColumnsRoundTrip处理
+     */
     @Test
     public void requestAndEnvironmentJsonColumnsRoundTrip() {
         ShellHttpRequest request = new ShellHttpRequest();

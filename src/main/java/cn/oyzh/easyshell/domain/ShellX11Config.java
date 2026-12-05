@@ -59,52 +59,82 @@ public class ShellX11Config implements Serializable, ObjectCopier<ShellX11Config
         return StringUtil.equalsAnyIgnoreCase(this.host, "localhost", "127.0.0.1");
     }
 
-    /** 获取端口 */
+    /**
+     * 获取端口
+     */
     public int getPort() {
         return port;
     }
 
-    /** 设置端口 */
+    /**
+     * 设置端口
+     *
+     * @param port 端口
+     */
     public void setPort(int port) {
         this.port = port;
     }
 
-    /** 获取数据id */
+    /**
+     * 获取数据id
+     */
     public String getId() {
         return id;
     }
 
-    /** 设置数据id */
+    /**
+     * 设置数据id
+     *
+     * @param id 标识
+     */
     public void setId(String id) {
         this.id = id;
     }
 
-    /** 获取连接id */
+    /**
+     * 获取连接id
+     */
     public String getIid() {
         return iid;
     }
 
-    /** 设置连接id */
+    /**
+     * 设置连接id
+     *
+     * @param iid 参数
+     */
     public void setIid(String iid) {
         this.iid = iid;
     }
 
-    /** 获取地址 */
+    /**
+     * 获取地址
+     */
     public String getHost() {
         return host;
     }
 
-    /** 设置地址 */
+    /**
+     * 设置地址
+     *
+     * @param host 主机
+     */
     public void setHost(String host) {
         this.host = host;
     }
 
-    /** 获取cookie */
+    /**
+     * 获取cookie
+     */
     public String getCookie() {
         return cookie;
     }
 
-    /** 设置cookie */
+    /**
+     * 设置cookie
+     *
+     * @param cookie 参数
+     */
     public void setCookie(String cookie) {
         this.cookie = cookie;
     }

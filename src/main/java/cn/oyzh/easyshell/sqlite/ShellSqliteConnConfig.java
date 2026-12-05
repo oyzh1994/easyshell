@@ -9,7 +9,7 @@ import java.nio.file.Path;
  * SQLite 文件连接配置。
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellSqliteConnConfig extends DBConnConfig {
 

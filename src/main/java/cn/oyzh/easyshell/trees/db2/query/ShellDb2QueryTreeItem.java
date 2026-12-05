@@ -11,7 +11,7 @@ import cn.oyzh.fx.gui.tree.view.RichTreeView;
  * Db2数据库树查询节点
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2025-11-06
  */
 public class ShellDb2QueryTreeItem extends ShellDBQueryTreeItem<ShellDBObjectTreeItemValue, ShellDb2Client, ShellDb2QueriesTreeItem> {
 

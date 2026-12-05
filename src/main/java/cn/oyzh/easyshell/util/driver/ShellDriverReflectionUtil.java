@@ -14,11 +14,17 @@ import cn.oyzh.common.util.ReflectUtil;
  */
 public final class ShellDriverReflectionUtil {
 
+    /**
+     * 构造ShellDriverReflectionUtil实例
+     */
     private ShellDriverReflectionUtil() {
     }
 
     /**
      * 判断对象是否为指定类型或其子类、子接口。
+     *
+     * @param value 值
+     * @param classNames 类Names
      */
     public static boolean isType(Object value, String... classNames) {
         return ReflectUtil.isType(value, classNames);
@@ -26,6 +32,10 @@ public final class ShellDriverReflectionUtil {
 
     /**
      * 调用对象方法，自动匹配参数、授权非public方法并还原原始异常。
+     *
+     * @param target 目标
+     * @param methodName 方法名称
+     * @param arguments 参数
      */
     public static Object invoke(Object target, String methodName, Object... arguments)
             throws ReflectiveOperationException {
@@ -34,6 +44,11 @@ public final class ShellDriverReflectionUtil {
 
     /**
      * 按指定构造参数创建动态驱动类型。
+     *
+     * @param classLoader 类Loader
+     * @param className 类名称
+     * @param parameterTypes parameterTypes
+     * @param arguments 参数
      */
     public static Object construct(ClassLoader classLoader, String className,
                                    Class<?>[] parameterTypes, Object... arguments)

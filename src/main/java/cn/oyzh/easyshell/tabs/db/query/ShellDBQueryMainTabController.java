@@ -33,7 +33,7 @@ import java.util.List;
  * {@link ShellQueryTarget} 委托。查询编辑器因方言而异，采用编程式创建。
  *
  * @author oyzh
- * @since 2026-12-05
+ * @since 2025-11-06
  */
 public class ShellDBQueryMainTabController extends RichTabController {
 

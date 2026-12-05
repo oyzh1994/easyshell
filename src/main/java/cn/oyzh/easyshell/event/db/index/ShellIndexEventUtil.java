@@ -11,6 +11,11 @@ import cn.oyzh.fx.db.DBIndex;
  * @since 2026-11-28
  */
 public class ShellIndexEventUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellIndexEventUtil() {
+    }
 
     /**
      * 索引设计事件

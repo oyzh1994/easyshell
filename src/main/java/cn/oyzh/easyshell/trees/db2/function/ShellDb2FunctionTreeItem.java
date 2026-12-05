@@ -136,9 +136,6 @@ public class ShellDb2FunctionTreeItem extends ShellDBFunctionTreeItem<ShellDBObj
         }
     }
 
-    /**
-     * 查看函数信息
-     */
     @Override
     public void showInfo() {
         ShellInfoViewFactory.functionInfo(this::loadFunctionInfo);

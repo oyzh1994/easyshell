@@ -23,11 +23,17 @@ import static org.junit.Assert.assertTrue;
  */
 public class MysqlComplexDataUnitTest {
 
+    /**
+     * 初始化测试环境
+     */
     @Before
     public void setUp() {
         ShellMysqlColumnUtil.init();
     }
 
+    /**
+     * 执行字符串Put值Keeps列Metadata处理
+     */
     @Test
     public void stringPutValueKeepsColumnMetadata() {
         MysqlColumn point = column("c_point", "POINT", "complex_types");
@@ -37,6 +43,9 @@ public class MysqlComplexDataUnitTest {
         assertTrue(record.getRecordData().isTypeGeometry("c_point"));
     }
 
+    /**
+     * 执行parsesGenerated列Storage处理
+     */
     @Test
     public void parsesGeneratedColumnStorage() {
         MysqlColumn virtual = column("c_virtual", "VARCHAR(100)", "complex_types");
@@ -54,6 +63,9 @@ public class MysqlComplexDataUnitTest {
         assertFalse(virtual.supportDefaultValue());
     }
 
+    /**
+     * 执行tinyIntOneFormatsAsBoolean处理
+     */
     @Test
     public void tinyIntOneFormatsAsBoolean() {
         MysqlColumn tinyInt = column("c_bool", "TINYINT(1)", "complex_types");
@@ -65,6 +77,11 @@ public class MysqlComplexDataUnitTest {
         assertTrue(boolColumn.supportBoolean());
     }
 
+    /**
+     * 执行importSQLRestoresSpecialLiteralsSkipsGeneratedColumns处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void importSqlRestoresSpecialLiteralsAndSkipsGeneratedColumns() throws Exception {
         MysqlColumn id = column("id", "BIGINT", "complex_types");
@@ -95,6 +112,9 @@ public class MysqlComplexDataUnitTest {
         assertFalse(sql, sql.contains("c_virtual"));
     }
 
+    /**
+     * 执行distinguishesEnumSetSelection值列表处理
+     */
     @Test
     public void distinguishesEnumAndSetSelectionValues() {
         MysqlColumn enumColumn = column("c_enum", "ENUM('red','green','blue')", "complex_types");
@@ -109,6 +129,11 @@ public class MysqlComplexDataUnitTest {
                 ShellDBSetValueUtil.joinValues(List.of("red", "green", "blue")));
     }
 
+    /**
+     * 设置PopupUsesCheckBoxes
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void setPopupUsesCheckBoxes() throws Exception {
         String fxml = Files.readString(Path.of(
@@ -120,6 +145,14 @@ public class MysqlComplexDataUnitTest {
         assertTrue(controller.contains("checkBox.isSelected()"));
     }
 
+    /**
+     * 获取列
+     *
+     * @param name 名称
+     * @param type 类型
+     * @param tableName 表名称
+     * @return 处理结果
+     */
     private static MysqlColumn column(String name, String type, String tableName) {
         MysqlColumn column = new MysqlColumn(name);
         column.setType(type);

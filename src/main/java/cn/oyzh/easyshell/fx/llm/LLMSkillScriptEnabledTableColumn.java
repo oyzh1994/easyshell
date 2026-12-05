@@ -26,6 +26,9 @@ import javafx.util.Callback;
  */
 public class LLMSkillScriptEnabledTableColumn extends FXTableColumn<LLMSkill, LLMSkill> {
 
+    /**
+     * 构造LLMSkillScriptEnabledTableColumn实例
+     */
     public LLMSkillScriptEnabledTableColumn() {
         this.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue()));
         this.setCellFactory(this.cellFactory());
@@ -44,6 +47,9 @@ public class LLMSkillScriptEnabledTableColumn extends FXTableColumn<LLMSkill, LL
 
         private boolean updating;
 
+        /**
+         * 构造ScriptEnabledCell实例
+         */
         private ScriptEnabledCell() {
             this.setAlignment(Pos.CENTER);
             this.toggleSwitch.setText(null);
@@ -85,12 +91,22 @@ public class LLMSkillScriptEnabledTableColumn extends FXTableColumn<LLMSkill, LL
         }
     }
 
+    /**
+     * 判断是否为Script模式Disabled
+     *
+     * @return 是否满足条件
+     */
     private static boolean isScriptModeDisabled() {
         return LLMSkillScriptMode.fromOrdinal(
                 ShellSettingStore.SETTING.getLlmSkillScriptMode())
                 == LLMSkillScriptMode.NONE;
     }
 
+    /**
+     * 获取disabledTip
+     *
+     * @return 结果字符串
+     */
     private static String disabledTip() {
         return I18nResourceBundle.i18nString("shell.llm.skill.scriptMode.noneTip");
     }

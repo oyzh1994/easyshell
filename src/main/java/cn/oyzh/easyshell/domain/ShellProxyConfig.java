@@ -27,22 +27,34 @@ public class ShellProxyConfig extends SSHProxyConfig {
     @PrimaryKey
     private String id;
 
-    /** 获取所属连接id */
+    /**
+     * 获取所属连接id
+     */
     public String getIid() {
         return iid;
     }
 
-    /** 设置所属连接id */
+    /**
+     * 设置所属连接id
+     *
+     * @param iid 参数
+     */
     public void setIid(String iid) {
         this.iid = iid;
     }
 
-    /** 获取数据id */
+    /**
+     * 获取数据id
+     */
     public String getId() {
         return id;
     }
 
-    /** 设置数据id */
+    /**
+     * 设置数据id
+     *
+     * @param id 标识
+     */
     public void setId(String id) {
         this.id = id;
     }

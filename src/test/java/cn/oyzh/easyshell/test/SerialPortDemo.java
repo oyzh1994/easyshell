@@ -14,6 +14,12 @@ import java.io.OutputStream;
  * @since 2025-04-23
  */
 public class SerialPortDemo {
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws IOException 异常
+     */
     public static void main(String[] args) throws IOException {
         // 获取所有可用串口
         SerialPort[] ports = SerialPort.getCommPorts();

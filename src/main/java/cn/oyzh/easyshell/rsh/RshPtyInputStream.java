@@ -54,6 +54,11 @@ final class RshPtyInputStream extends FilterInputStream {
      */
     private volatile boolean resizeSupported;
 
+    /**
+     * 构造RshPtyInputStream实例
+     *
+     * @param inputStream 输入流
+     */
     RshPtyInputStream(InputStream inputStream) {
         super(inputStream);
     }

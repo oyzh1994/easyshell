@@ -32,6 +32,11 @@ import java.util.regex.Pattern;
  * @since 2025-03-21
  */
 public class ShellSSHUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellSSHUtil() {
+    }
 
     private static final String KNOWN_HOSTS_PATH_PROPERTY = "easyshell.known_hosts.path";
 
@@ -43,10 +48,22 @@ public class ShellSSHUtil {
 
     public static final String OSC_WORKER_DIR_EXTRA = "enableOscWorkerDir";
 
+    /**
+     * 设置Heartbeat间隔
+     *
+     * @param connect 参数
+     * @param seconds 参数
+     */
     public static void setHeartbeatInterval(ShellConnect connect, int seconds) {
         connect.putExtra(HEARTBEAT_INTERVAL_EXTRA, seconds);
     }
 
+    /**
+     * 获取Heartbeat间隔
+     *
+     * @param connect 参数
+     * @return 获取到的Heartbeat间隔
+     */
     public static int getHeartbeatInterval(ShellConnect connect) {
         Object value = connect == null ? null : connect.getExtra(HEARTBEAT_INTERVAL_EXTRA);
         int interval;
@@ -97,6 +114,12 @@ public class ShellSSHUtil {
         return false;
     }
 
+    /**
+     * 创建Proxy
+     *
+     * @param proxyConfig proxy配置
+     * @return 处理结果
+     */
     public static Proxy newProxy(ShellProxyConfig proxyConfig) {
         return JschUtil.newProxy(proxyConfig);
     }
@@ -720,17 +743,31 @@ public class ShellSSHUtil {
         return path1;
     }
 
+    /**
+     * 引用命令
+     *
+     * @param command 命令
+     * @return 结果字符串
+     */
     public static String quoteCommand(String command) {
         return "'" + command.replace("'", "'\"'\"'") + "'";
     }
 
     /**
      * cmd.exe 参数。Windows 文件名不允许双引号，仍拒绝异常输入以免破坏命令。
+     *
+     * @param value 值
      */
     public static String quoteCmdArgument(String value) {
         return "\"" + value.replace("\"", "") + "\"";
     }
 
+    /**
+     * 引用PowerShellArgument
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     public static String quotePowerShellArgument(String value) {
         return "'" + value.replace("'", "''") + "'";
     }

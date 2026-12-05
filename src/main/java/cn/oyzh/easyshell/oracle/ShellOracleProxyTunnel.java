@@ -38,6 +38,12 @@ public final class ShellOracleProxyTunnel implements AutoCloseable {
 
     private Thread acceptThread;
 
+    /**
+     * 构造ShellOracleProxyTunnel实例
+     *
+     * @param proxyConfig proxy配置
+     * @param connectTimeout connect超时时间
+     */
     public ShellOracleProxyTunnel(ShellProxyConfig proxyConfig, int connectTimeout) {
         if (proxyConfig == null || !ShellProxyUtil.isNeedProxy(proxyConfig)) {
             throw new IllegalArgumentException("Oracle proxy configuration is required");
@@ -50,6 +56,12 @@ public final class ShellOracleProxyTunnel implements AutoCloseable {
         this.socks = proxyConfig.isSocksProxy();
     }
 
+    /**
+     * 启动
+     *
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     public synchronized InetSocketAddress start() throws IOException {
         if (this.serverSocket != null && !this.serverSocket.isClosed()) {
             return (InetSocketAddress) this.serverSocket.getLocalSocketAddress();
@@ -63,14 +75,27 @@ public final class ShellOracleProxyTunnel implements AutoCloseable {
         return (InetSocketAddress) this.serverSocket.getLocalSocketAddress();
     }
 
+    /**
+     * 判断是否为Socks
+     *
+     * @return 是否满足条件
+     */
     public boolean isSocks() {
         return this.socks;
     }
 
+    /**
+     * 判断是否为Running
+     *
+     * @return 是否满足条件
+     */
     public boolean isRunning() {
         return this.serverSocket != null && !this.serverSocket.isClosed() && !this.closed.get();
     }
 
+    /**
+     * 接受Loop
+     */
     private void acceptLoop() {
         while (this.isRunning()) {
             try {
@@ -91,6 +116,11 @@ public final class ShellOracleProxyTunnel implements AutoCloseable {
         }
     }
 
+    /**
+     * 处理
+     *
+     * @param localSocket localSocket
+     */
     private void handle(Socket localSocket) {
         Socket remoteSocket = null;
         boolean handshakeCompleted = false;
@@ -123,10 +153,25 @@ public final class ShellOracleProxyTunnel implements AutoCloseable {
         }
     }
 
+    /**
+     * 连接目标
+     *
+     * @param host 主机
+     * @param port 端口
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private Socket connectTarget(String host, int port) throws IOException {
         return ShellProxyUtil.createSocket(this.proxyConfig, host, port, this.connectTimeout);
     }
 
+    /**
+     * 读取Http目标
+     *
+     * @param socket 参数
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private Target readHttpTarget(Socket socket) throws IOException {
         InputStream input = socket.getInputStream();
         String requestLine = readAsciiLine(input);
@@ -147,6 +192,13 @@ public final class ShellOracleProxyTunnel implements AutoCloseable {
         return target;
     }
 
+    /**
+     * 读取Socks目标
+     *
+     * @param socket 参数
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private Target readSocksTarget(Socket socket) throws IOException {
         InputStream input = socket.getInputStream();
         byte[] greeting = readExact(input, 2);
@@ -178,6 +230,11 @@ public final class ShellOracleProxyTunnel implements AutoCloseable {
         return new Target(host, ((port[0] & 0xff) << 8) | (port[1] & 0xff));
     }
 
+    /**
+     * 发送Failure
+     *
+     * @param socket 参数
+     */
     private void sendFailure(Socket socket) {
         try {
             if (this.socks) {
@@ -189,6 +246,12 @@ public final class ShellOracleProxyTunnel implements AutoCloseable {
         }
     }
 
+    /**
+     * 复制
+     *
+     * @param source 来源
+     * @param target 目标
+     */
     private void copy(Socket source, Socket target) {
         try {
             InputStream input = source.getInputStream();
@@ -209,16 +272,35 @@ public final class ShellOracleProxyTunnel implements AutoCloseable {
         }
     }
 
+    /**
+     * 写入Ascii
+     *
+     * @param socket 参数
+     * @param value 值
+     * @throws IOException 异常
+     */
     private void writeAscii(Socket socket, String value) throws IOException {
         this.writeAll(socket, value.getBytes(StandardCharsets.US_ASCII));
     }
 
+    /**
+     * 写入All
+     *
+     * @param socket 参数
+     * @param bytes 字节数组
+     * @throws IOException 异常
+     */
     private void writeAll(Socket socket, byte[] bytes) throws IOException {
         OutputStream output = socket.getOutputStream();
         output.write(bytes);
         output.flush();
     }
 
+    /**
+     * 关闭Socket
+     *
+     * @param socket 参数
+     */
     private void closeSocket(Socket socket) {
         if (socket == null) {
             return;
@@ -250,6 +332,13 @@ public final class ShellOracleProxyTunnel implements AutoCloseable {
         }
     }
 
+    /**
+     * 解析Authority
+     *
+     * @param authority 参数
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static Target parseAuthority(String authority) throws IOException {
         String host;
         String portValue;
@@ -280,6 +369,12 @@ public final class ShellOracleProxyTunnel implements AutoCloseable {
         return new Target(host, port);
     }
 
+    /**
+     * 格式化Ipv6
+     *
+     * @param address 地址
+     * @return 结果字符串
+     */
     private static String formatIpv6(byte[] address) {
         StringBuilder result = new StringBuilder();
         for (int index = 0; index < address.length; index += 2) {
@@ -291,6 +386,14 @@ public final class ShellOracleProxyTunnel implements AutoCloseable {
         return result.toString();
     }
 
+    /**
+     * 读取Exact
+     *
+     * @param input 输入
+     * @param length 长度
+     * @return 结果集合
+     * @throws IOException 异常
+     */
     private static byte[] readExact(InputStream input, int length) throws IOException {
         byte[] bytes = new byte[length];
         int offset = 0;
@@ -304,6 +407,13 @@ public final class ShellOracleProxyTunnel implements AutoCloseable {
         return bytes;
     }
 
+    /**
+     * 读取Ascii行
+     *
+     * @param input 输入
+     * @return 结果字符串
+     * @throws IOException 异常
+     */
     private static String readAsciiLine(InputStream input) throws IOException {
         StringBuilder result = new StringBuilder();
         int previous = -1;

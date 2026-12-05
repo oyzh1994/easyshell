@@ -118,6 +118,11 @@ public class ShellDriverController extends StageController {
         }
     }
 
+    /**
+     * 打开版本
+     *
+     * @param item 参数
+     */
     private void openVersion(ShellDriverVersionItem item) {
         Path versionDir = item == null ? null
                 : ShellJdbcDriverContext.REGISTRY.versionDir(item.getDriver(), item.getVersion());
@@ -191,12 +196,18 @@ public class ShellDriverController extends StageController {
         return ShellI18nHelper.driverTitle();
     }
 
+    /**
+     * 更新Overview
+     */
     private void updateOverview() {
         if (this.installedCountLabel != null) {
             this.installedCountLabel.text(String.valueOf(this.allItems.size()));
         }
     }
 
+    /**
+     * 应用Filter
+     */
     private void applyFilter() {
         String keyword = this.searchField == null ? "" : this.searchField.getText();
         String lower = keyword == null ? "" : keyword.trim().toLowerCase(Locale.ROOT);
@@ -221,10 +232,22 @@ public class ShellDriverController extends StageController {
         this.updateOverview();
     }
 
+    /**
+     * 判断是否操作
+     *
+     * @param value 值
+     * @param keyword 参数
+     * @return 是否满足条件
+     */
     private static boolean contains(String value, String keyword) {
         return value != null && value.toLowerCase(Locale.ROOT).contains(keyword);
     }
 
+    /**
+     * 查询
+     *
+     * @param driver 参数
+     */
     private void select(JdbcDriver driver) {
         if (driver == null) {
             return;
@@ -237,6 +260,11 @@ public class ShellDriverController extends StageController {
         }
     }
 
+    /**
+     * 删除版本
+     *
+     * @param item 参数
+     */
     private void removeVersion(ShellDriverVersionItem item) {
         if (item == null) {
             return;
@@ -260,6 +288,11 @@ public class ShellDriverController extends StageController {
         }
     }
 
+    /**
+     * 验证版本
+     *
+     * @param item 参数
+     */
     private void verifyVersion(ShellDriverVersionItem item) {
         if (item == null) {
             return;
@@ -284,6 +317,12 @@ public class ShellDriverController extends StageController {
         });
     }
 
+    /**
+     * 获取消息
+     *
+     * @param ex 异常
+     * @return 结果字符串
+     */
     private static String message(Throwable ex) {
         if (ex == null) {
             return "";

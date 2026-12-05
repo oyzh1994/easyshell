@@ -25,9 +25,17 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public final class ShellJSchExecStressRegression {
 
+    /**
+     * 构造ShellJSchExecStressRegression实例
+     */
     private ShellJSchExecStressRegression() {
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         try {
             run();
@@ -39,6 +47,11 @@ public final class ShellJSchExecStressRegression {
         }
     }
 
+    /**
+     * 执行运行逻辑
+     *
+     * @throws Exception 异常
+     */
     private static void run() throws Exception {
         ShellJSchTestHosts.Host testHost = ShellJSchTestHosts.load(Integer.getInteger("test.host.index"));
         ShellConnect connect = testHost.newConnect();
@@ -144,6 +157,14 @@ public final class ShellJSchExecStressRegression {
         }
     }
 
+    /**
+     * 获取命令
+     *
+     * @param client 客户端
+     * @param worker 参数
+     * @param round 参数
+     * @return 结果字符串
+     */
     private static String command(ShellSSHClient client, int worker, int round) {
         if (client.isWindows()) {
             return switch (round % 3) {
@@ -161,6 +182,13 @@ public final class ShellJSchExecStressRegression {
         };
     }
 
+    /**
+     * 校验Sftp列表
+     *
+     * @param sftp 参数
+     * @param path 路径
+     * @throws Exception 异常
+     */
     private static void requireSftpList(ShellSFTPClient sftp, String path) throws Exception {
         if (sftp == null) {
             throw new IllegalStateException("sftp client is null");
@@ -170,6 +198,12 @@ public final class ShellJSchExecStressRegression {
         }
     }
 
+    /**
+     * 校验SftpTransfer
+     *
+     * @param sftp 参数
+     * @throws Exception 异常
+     */
     private static void requireSftpTransfer(ShellSFTPClient sftp) throws Exception {
         String suffix = UUID.randomUUID().toString();
         Path localSource = Files.createTempFile("easyshell-stress-", ".bin");
@@ -199,6 +233,16 @@ public final class ShellJSchExecStressRegression {
         }
     }
 
+    /**
+     * 执行记录处理
+     *
+     * @param failures 参数
+     * @param messages 参数
+     * @param client 客户端
+     * @param operation 参数
+     * @param command 命令
+     * @param elapsed 参数
+     */
     private static void record(AtomicInteger failures, List<String> messages, ShellSSHClient client,
                                String operation, String command, long elapsed) {
         failures.incrementAndGet();
@@ -210,6 +254,12 @@ public final class ShellJSchExecStressRegression {
         System.out.println(message);
     }
 
+    /**
+     * 获取通道数量
+     *
+     * @param session 会话
+     * @return 处理结果
+     */
     private static int channelCount(Session session) {
         if (session == null) {
             return -1;
@@ -223,6 +273,12 @@ public final class ShellJSchExecStressRegression {
         }
     }
 
+    /**
+     * 获取通道Summary
+     *
+     * @param session 会话
+     * @return 结果字符串
+     */
     private static String channelSummary(Session session) {
         if (session == null) {
             return "no-session";
@@ -254,6 +310,11 @@ public final class ShellJSchExecStressRegression {
         }
     }
 
+    /**
+     * 休眠
+     *
+     * @param millis 参数
+     */
     private static void sleep(long millis) {
         try {
             Thread.sleep(millis);

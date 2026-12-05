@@ -162,7 +162,9 @@ public class ShellZKServerInfo {
         return val;
     }
 
-    /** 获取命令信息属性 */
+    /**
+     * 获取命令信息属性
+     */
     public SimpleStringProperty commandInfoProperty() {
         if (this.commandInfoProperty == null) {
             this.commandInfoProperty = new SimpleStringProperty();
@@ -170,17 +172,25 @@ public class ShellZKServerInfo {
         return commandInfoProperty;
     }
 
-    /** 设置命令信息 */
+    /**
+     * 设置命令信息
+     *
+     * @param commandInfo 命令信息
+     */
     public void setCommandInfo(String commandInfo) {
         this.commandInfoProperty().set(commandInfo);
     }
 
-    /** 获取命令信息 */
+    /**
+     * 获取命令信息
+     */
     public String getCommandInfo() {
         return commandInfoProperty == null ? "N/A" : commandInfoProperty.getValue();
     }
 
-    /** 获取已连接客户端属性 */
+    /**
+     * 获取已连接客户端属性
+     */
     public SimpleStringProperty connectionsProperty() {
         if (this.connectionsProperty == null) {
             this.connectionsProperty = new SimpleStringProperty();
@@ -188,7 +198,11 @@ public class ShellZKServerInfo {
         return connectionsProperty;
     }
 
-    /** 设置已连接客户端 */
+    /**
+     * 设置已连接客户端
+     *
+     * @param connections 参数
+     */
     public void setConnections(String connections) {
         if (connections != null) {
             this.connectionsProperty().set(connections.trim());
@@ -216,7 +230,9 @@ public class ShellZKServerInfo {
         return val;
     }
 
-    /** 获取已连接客户端 */
+    /**
+     * 获取已连接客户端
+     */
     public String getConnections() {
         return connectionsProperty == null ? "N/A" : connectionsProperty.getValue();
     }
@@ -242,7 +258,9 @@ public class ShellZKServerInfo {
         return val;
     }
 
-    /** 获取节点数量属性 */
+    /**
+     * 获取节点数量属性
+     */
     public SimpleStringProperty nodeCountProperty() {
         if (this.nodeCountProperty == null) {
             this.nodeCountProperty = new SimpleStringProperty();
@@ -250,19 +268,27 @@ public class ShellZKServerInfo {
         return nodeCountProperty;
     }
 
-    /** 设置节点数量 */
+    /**
+     * 设置节点数量
+     *
+     * @param nodeCount 节点数量
+     */
     public void setNodeCount(String nodeCount) {
         if (nodeCount != null) {
             this.nodeCountProperty().set(nodeCount.trim());
         }
     }
 
-    /** 获取节点数量 */
+    /**
+     * 获取节点数量
+     */
     public String getNodeCount() {
         return nodeCountProperty == null ? "N/A" : nodeCountProperty.getValue();
     }
 
-    /** 获取延迟信息属性 */
+    /**
+     * 获取延迟信息属性
+     */
     public SimpleStringProperty latencyInfoProperty() {
         if (this.latencyInfoProperty == null) {
             this.latencyInfoProperty = new SimpleStringProperty();
@@ -270,7 +296,11 @@ public class ShellZKServerInfo {
         return latencyInfoProperty;
     }
 
-    /** 设置延迟信息 */
+    /**
+     * 设置延迟信息
+     *
+     * @param latencyInfo latency信息
+     */
     public void setLatencyInfo(String latencyInfo) {
         this.latencyInfoProperty().set(latencyInfo);
     }
@@ -338,12 +368,16 @@ public class ShellZKServerInfo {
         return val;
     }
 
-    /** 获取延迟信息 */
+    /**
+     * 获取延迟信息
+     */
     public String getLatencyInfo() {
         return latencyInfoProperty == null ? "N/A" : latencyInfoProperty.getValue();
     }
 
-    /** 获取服务id属性 */
+    /**
+     * 获取服务id属性
+     */
     public SimpleStringProperty zxidProperty() {
         if (this.zxidProperty == null) {
             this.zxidProperty = new SimpleStringProperty();
@@ -351,17 +385,25 @@ public class ShellZKServerInfo {
         return zxidProperty;
     }
 
-    /** 设置服务id */
+    /**
+     * 设置服务id
+     *
+     * @param zxid ZXID
+     */
     public void setZxid(String zxid) {
         this.zxidProperty().set(zxid);
     }
 
-    /** 获取服务id */
+    /**
+     * 获取服务id
+     */
     public String getZxid() {
         return zxidProperty == null ? "N/A" : zxidProperty.getValue();
     }
 
-    /** 获取服务类型属性 */
+    /**
+     * 获取服务类型属性
+     */
     public SimpleStringProperty modeProperty() {
         if (this.modeProperty == null) {
             this.modeProperty = new SimpleStringProperty();
@@ -369,17 +411,25 @@ public class ShellZKServerInfo {
         return modeProperty;
     }
 
-    /** 设置服务类型 */
+    /**
+     * 设置服务类型
+     *
+     * @param zxid ZXID
+     */
     public void setMode(String zxid) {
         this.modeProperty().set(zxid);
     }
 
-    /** 获取服务类型 */
+    /**
+     * 获取服务类型
+     */
     public String getMode() {
         return modeProperty == null ? "N/A" : modeProperty.getValue();
     }
 
-    /** 获取服务版本属性 */
+    /**
+     * 获取服务版本属性
+     */
     public SimpleStringProperty versionProperty() {
         if (this.versionProperty == null) {
             this.versionProperty = new SimpleStringProperty();
@@ -387,7 +437,11 @@ public class ShellZKServerInfo {
         return versionProperty;
     }
 
-    /** 设置服务版本 */
+    /**
+     * 设置服务版本
+     *
+     * @param version 版本
+     */
     public void setVersion(String version) {
         if (version != null) {
             version = version.split("-")[0];
@@ -395,7 +449,9 @@ public class ShellZKServerInfo {
         }
     }
 
-    /** 获取服务版本 */
+    /**
+     * 获取服务版本
+     */
     public String getVersion() {
         return versionProperty == null ? "N/A" : versionProperty.getValue();
     }

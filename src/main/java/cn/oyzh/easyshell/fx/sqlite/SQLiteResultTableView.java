@@ -19,7 +19,7 @@ import java.util.List;
  * SQLite 查询结果表格。
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class SQLiteResultTableView extends FXTableView<SQLiteRecord> {
 
@@ -57,6 +57,11 @@ public class SQLiteResultTableView extends FXTableView<SQLiteRecord> {
         this.setItems(FXCollections.observableArrayList(records == null ? List.of() : records));
     }
 
+    /**
+     * 获取SqliteColumns
+     *
+     * @return 获取到的SqliteColumns
+     */
     public List<SQLiteColumn> getSqliteColumns() {
         return this.columns;
     }

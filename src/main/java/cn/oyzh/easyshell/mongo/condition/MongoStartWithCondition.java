@@ -17,10 +17,19 @@ public class MongoStartWithCondition extends MongoCondition {
 
     public final static MongoStartWithCondition INSTANCE = new MongoStartWithCondition();
 
+    /**
+     * 构造MongoStartWithCondition实例
+     */
     public MongoStartWithCondition() {
         super(I18nHelper.startWith(), "LIKE");
     }
 
+    /**
+     * 构造MongoStartWithCondition实例
+     *
+     * @param name 名称
+     * @param value 值
+     */
     public MongoStartWithCondition(String name, String value) {
         super(name, value);
     }

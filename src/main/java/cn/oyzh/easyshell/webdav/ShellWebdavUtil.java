@@ -10,6 +10,11 @@ import com.github.sardine.DavResource;
  * @since 2025-10-09
  */
 public class ShellWebdavUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellWebdavUtil() {
+    }
 
     /**
      * 是否文件自身

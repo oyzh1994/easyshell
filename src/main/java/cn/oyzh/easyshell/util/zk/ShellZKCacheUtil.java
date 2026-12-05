@@ -13,6 +13,11 @@ import java.io.File;
  */
 
 public class ShellZKCacheUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellZKCacheUtil() {
+    }
 
     /**
      * 获取基础路径

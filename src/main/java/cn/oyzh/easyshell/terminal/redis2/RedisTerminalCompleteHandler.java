@@ -22,9 +22,6 @@ public class RedisTerminalCompleteHandler extends BaseTerminalCompleteHandler<Re
     /** 当前实例。 */
     public static final RedisTerminalCompleteHandler INSTANCE = new RedisTerminalCompleteHandler();
 
-    /**
-     * 查找可补全的静态和动态 Redis 命令。
-     */
     @Override
     protected List<TerminalCommandHandler<?, ?>> findCommandHandlers(RedisTerminalPane terminal, String line) {
         List<String> words = RedisCommandTokenizer.tokenize(line);

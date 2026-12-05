@@ -16,6 +16,9 @@ import static org.junit.Assert.assertTrue;
 
 public class ShellSqlServerQueryTokenAnalyzerTest {
 
+    /**
+     * 打开BracketShowsIdentifierPrompts
+     */
     @Test
     public void openBracketShowsIdentifierPrompts() {
         String schemaName = "prompt_schema";
@@ -71,6 +74,9 @@ public class ShellSqlServerQueryTokenAnalyzerTest {
         }
     }
 
+    /**
+     * 打开BracketKeepsTyped文本AsPrompt输入
+     */
     @Test
     public void openBracketKeepsTypedTextAsPromptInput() {
         String sql = "SELECT * FROM [prompt_";

@@ -21,7 +21,7 @@ import cn.oyzh.fx.db.param.DBColumnSelectParam;
 /**
  * SQLite 数据库间表、视图和数据传输处理器。
  *
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class SQLiteDataTransportHandler extends DBDataTransportHandler<String> {
 
@@ -37,6 +37,9 @@ public class SQLiteDataTransportHandler extends DBDataTransportHandler<String> {
 
     private final List<String> viewsWithTriggers = new ArrayList<>();
 
+    /**
+     * 构造SQLiteDataTransportHandler实例
+     */
     public SQLiteDataTransportHandler() {
         super(DBDialect.SQLITE);
     }
@@ -81,6 +84,12 @@ public class SQLiteDataTransportHandler extends DBDataTransportHandler<String> {
         this.message("Transport Finished");
     }
 
+    /**
+     * 执行transport表处理
+     *
+     * @param tableName 表名称
+     * @throws Exception 异常
+     */
     private void transportTable(String tableName) throws Exception {
         SQLiteTable source = this.sourceClient.<SQLiteTable>selectTable(null, null, tableName);
         if (source == null) {
@@ -118,6 +127,12 @@ public class SQLiteDataTransportHandler extends DBDataTransportHandler<String> {
         this.tablesWithDependencies.add(tableName);
     }
 
+    /**
+     * 执行transport视图处理
+     *
+     * @param viewName 视图名称
+     * @throws Exception 异常
+     */
     private void transportView(String viewName) throws Exception {
         String definition = this.sourceClient.showCreate(viewName);
         if (definition == null) {
@@ -127,6 +142,11 @@ public class SQLiteDataTransportHandler extends DBDataTransportHandler<String> {
         this.targetClient.executeSqlSimple(definition);
     }
 
+    /**
+     * 执行transportDeferredDependencies处理
+     *
+     * @throws Exception 异常
+     */
     private void transportDeferredDependencies() throws Exception {
         for (String tableName : this.tablesWithDependencies) {
             this.checkInterrupt();
@@ -181,6 +201,12 @@ public class SQLiteDataTransportHandler extends DBDataTransportHandler<String> {
         this.targetClient.executeSqlSimple(sql);
     }
 
+    /**
+     * 处理Transport错误
+     *
+     * @param ex 异常
+     * @throws Exception 异常
+     */
     private void handleTransportError(Exception ex) throws Exception {
         this.handleFailure(ex, this.isContinueWithErrors());
     }
@@ -212,18 +238,38 @@ public class SQLiteDataTransportHandler extends DBDataTransportHandler<String> {
         return false;
     }
 
+    /**
+     * 设置来源客户端
+     *
+     * @param sourceClient 来源客户端
+     */
     public void setSourceClient(ShellSqliteClient sourceClient) {
         this.sourceClient = sourceClient;
     }
 
+    /**
+     * 设置目标客户端
+     *
+     * @param targetClient 目标客户端
+     */
     public void setTargetClient(ShellSqliteClient targetClient) {
         this.targetClient = targetClient;
     }
 
+    /**
+     * 设置Tables
+     *
+     * @param tables 参数
+     */
     public void setTables(List<DBDataTransportObject> tables) {
         this.tables = tables;
     }
 
+    /**
+     * 设置Views
+     *
+     * @param views 参数
+     */
     public void setViews(List<DBDataTransportObject> views) {
         this.views = views;
     }

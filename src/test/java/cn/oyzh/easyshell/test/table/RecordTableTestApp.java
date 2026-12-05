@@ -18,6 +18,11 @@ import javafx.stage.Stage;
  */
 public class RecordTableTestApp extends FXApplication {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         launch(RecordTableTestApp.class, args);
     }
@@ -61,6 +66,11 @@ public class RecordTableTestApp extends FXApplication {
 
     public static class RecordTableTestAppStarter {
 
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         */
         public static void main(String[] args) {
             RecordTableTestApp.main(args);
         }

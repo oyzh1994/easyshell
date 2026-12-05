@@ -19,7 +19,7 @@ import java.util.List;
  * Oracle数据库树视图类型节点
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2025-11-06
  */
 public class ShellOracleViewsTreeItem extends ShellDBViewGroupTreeItem<ShellDBObjectGroupTreeItemValue, OracleView, ShellOracleClient, ShellOracleSchemaTreeItem> {
 

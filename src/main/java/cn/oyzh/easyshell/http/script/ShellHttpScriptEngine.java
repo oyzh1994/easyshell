@@ -20,6 +20,11 @@ public class ShellHttpScriptEngine {
 
     private final ShellHttpScriptContext context;
 
+    /**
+     * 构造ShellHttpScriptEngine实例
+     *
+     * @param context 上下文
+     */
     public ShellHttpScriptEngine(ShellHttpScriptContext context) {
         this.context = context;
     }
@@ -79,6 +84,11 @@ public class ShellHttpScriptEngine {
      */
     public static class Console {
 
+        /**
+         * 记录
+         *
+         * @param values 值列表
+         */
         public void log(Object... values) {
             StringBuilder builder = new StringBuilder();
             for (Object value : values) {

@@ -102,6 +102,16 @@ public final class LLMToolAudit {
      */
     private volatile Consumer<ToolExecution> executionListener;
 
+    /**
+     * 构造LLMToolAudit实例
+     *
+     * @param tools 参数
+     * @param sessionId 会话标识
+     * @param sessionTabId 会话Tab标识
+     * @param provider 参数
+     * @param model 模型
+     * @param executionMode execution模式
+     */
     public LLMToolAudit(Collection<?> tools,
                         String sessionId,
                         String sessionTabId,
@@ -111,6 +121,17 @@ public final class LLMToolAudit {
         this(defaultAuditFile(), tools, sessionId, sessionTabId, provider, model, executionMode);
     }
 
+    /**
+     * 构造LLMToolAudit实例
+     *
+     * @param auditFile audit文件
+     * @param tools 参数
+     * @param sessionId 会话标识
+     * @param sessionTabId 会话Tab标识
+     * @param provider 参数
+     * @param model 模型
+     * @param executionMode execution模式
+     */
     public LLMToolAudit(Path auditFile,
                         Collection<?> tools,
                         String sessionId,
@@ -234,6 +255,12 @@ public final class LLMToolAudit {
                 || this.toolScopes.get(toolName) == LLMToolScope.LOCAL_EXECUTION;
     }
 
+    /**
+     * 构建记录
+     *
+     * @param execution 参数
+     * @return 结果字符串
+     */
     private Map<String, Object> buildRecord(ToolExecution execution) {
         ToolExecutionRequest request = execution.request();
         InvocationContext invocationContext = execution.invocationContext();
@@ -313,6 +340,12 @@ public final class LLMToolAudit {
         }
     }
 
+    /**
+     * 写入
+     *
+     * @param record 记录
+     * @throws Exception 异常
+     */
     private void write(Map<String, Object> record) throws Exception {
         String line = JSONUtil.toJson(record) + "\n";
         Path parent = this.auditFile.toAbsolutePath().getParent();
@@ -328,6 +361,12 @@ public final class LLMToolAudit {
         }
     }
 
+    /**
+     * 获取redactArguments
+     *
+     * @param text 文本
+     * @return 处理结果
+     */
     private Arguments redactArguments(String text) {
         if (text == null || text.isBlank()) {
             return new Arguments(text, false);
@@ -344,6 +383,13 @@ public final class LLMToolAudit {
         }
     }
 
+    /**
+     * 获取redact值
+     *
+     * @param value 值
+     * @param redaction 参数
+     * @return 处理结果
+     */
     private static Object redactValue(Object value, Redaction redaction) {
         if (value instanceof Map<?, ?> map) {
             Map<String, Object> result = new LinkedHashMap<>();
@@ -364,6 +410,12 @@ public final class LLMToolAudit {
         return value;
     }
 
+    /**
+     * 判断是否为Sensitive键
+     *
+     * @param key 键
+     * @return 是否满足条件
+     */
     private static boolean isSensitiveKey(String key) {
         if (key == null) {
             return false;
@@ -388,6 +440,12 @@ public final class LLMToolAudit {
                 || normalized.contains("authorization");
     }
 
+    /**
+     * 获取redactSensitive文本
+     *
+     * @param text 文本
+     * @return 结果字符串
+     */
     private static String redactSensitiveText(String text) {
         Matcher matcher = SENSITIVE_TEXT_PATTERN.matcher(text);
         StringBuilder result = new StringBuilder();
@@ -400,6 +458,12 @@ public final class LLMToolAudit {
         return result.toString();
     }
 
+    /**
+     * 获取结果文本
+     *
+     * @param execution 参数
+     * @return 结果字符串
+     */
     private static String resultText(ToolExecution execution) {
         Object resultObject = execution.resultObject();
         if (resultObject != null && containsJdbcResource(resultObject)) {
@@ -420,6 +484,12 @@ public final class LLMToolAudit {
         }
     }
 
+    /**
+     * 判断是否包含JdbcResource
+     *
+     * @param result 结果
+     * @return 是否满足条件
+     */
     private static boolean containsJdbcResource(Object result) {
         if (result instanceof java.sql.ResultSet
                 || result instanceof java.sql.Statement
@@ -438,6 +508,12 @@ public final class LLMToolAudit {
         return false;
     }
 
+    /**
+     * 截断
+     *
+     * @param text 文本
+     * @return 结果字符串
+     */
     private static String truncate(String text) {
         if (text == null || text.length() <= MAX_TEXT_LENGTH) {
             return text;
@@ -445,6 +521,12 @@ public final class LLMToolAudit {
         return text.substring(0, MAX_TEXT_LENGTH) + "\n...[truncated]";
     }
 
+    /**
+     * 解析ToolClasses
+     *
+     * @param tools 参数
+     * @return 结果字符串
+     */
     private static Map<String, String> resolveToolClasses(Collection<?> tools) {
         Map<String, String> result = new LinkedHashMap<>();
         if (tools == null) {
@@ -465,6 +547,12 @@ public final class LLMToolAudit {
         return result;
     }
 
+    /**
+     * 解析ToolScopes
+     *
+     * @param tools 参数
+     * @return 结果字符串
+     */
     private static Map<String, LLMToolScope> resolveToolScopes(Collection<?> tools) {
         Map<String, LLMToolScope> result = new LinkedHashMap<>();
         if (tools == null) {
@@ -488,10 +576,23 @@ public final class LLMToolAudit {
         return result;
     }
 
+    /**
+     * 获取firstNonBlank
+     *
+     * @param first 参数
+     * @param second 参数
+     * @return 结果字符串
+     */
     private static String firstNonBlank(String first, String second) {
         return first != null && !first.isBlank() ? first : second;
     }
 
+    /**
+     * 获取stringify
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String stringify(Object value) {
         return value == null ? null : String.valueOf(value);
     }

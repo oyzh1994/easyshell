@@ -13,10 +13,13 @@ import cn.oyzh.fx.terminal.util.TerminalManager;
  * H2 终端管理器。
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-29
  */
 public final class ShellH2TerminalManager {
 
+    /**
+     * 构造ShellH2TerminalManager实例
+     */
     private ShellH2TerminalManager() {
     }
 

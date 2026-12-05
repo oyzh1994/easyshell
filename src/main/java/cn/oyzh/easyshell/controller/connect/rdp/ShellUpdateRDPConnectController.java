@@ -227,6 +227,11 @@ public class ShellUpdateRDPConnectController extends StageController {
         return hostText;
     }
 
+    /**
+     * 获取Proxy配置
+     *
+     * @return 获取到的Proxy配置
+     */
     private ShellProxyConfig getProxyConfig() {
         ShellProxyConfig config = new ShellProxyConfig();
         config.setHost(this.proxyHost.getTextTrim());
@@ -238,6 +243,11 @@ public class ShellUpdateRDPConnectController extends StageController {
         return config;
     }
 
+    /**
+     * 校验Proxy
+     *
+     * @return 是否满足条件
+     */
     private boolean validateProxy() {
         if (!this.enableProxy.isSelected()) {
             return true;

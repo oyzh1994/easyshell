@@ -31,7 +31,7 @@ import java.math.BigInteger;
  * db序列内容组件
  *
  * @author oyzh
- * @since 2025-11-06
+ * @since 2026-10-21
  */
 public class ShellSqlServerSequenceDesignTabController extends RichTabController {
 

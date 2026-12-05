@@ -23,7 +23,7 @@ import java.util.List;
  * MariaDB创建表SQL生成器
  *
  * @author oyzh
- * @since 2026-10-09
+ * @since 2025-11-06
  */
 public class MariadbTableCreateSqlGenerator extends DBSqlGenerator {
 

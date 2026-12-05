@@ -95,6 +95,11 @@ public class LLMModelTextField extends SelectTextFiled<String> {
         return this.models.isEmpty() ? null : this.models.getFirst();
     }
 
+    /**
+     * 应用Filter
+     *
+     * @param searchText search文本
+     */
     private void applyFilter(String searchText) {
         String keyword = searchText == null ? "" : searchText.trim();
         boolean showAllModels = this.models.contains(keyword);

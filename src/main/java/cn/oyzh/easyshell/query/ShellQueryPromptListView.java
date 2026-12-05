@@ -93,6 +93,12 @@ public abstract class ShellQueryPromptListView<E extends DBQueryPromptItem> exte
         this.setRealWidth(Math.ceil(width));
     }
 
+    /**
+     * 设置控件宽度
+     *
+     * @param node 节点
+     * @param width 宽度
+     */
     private void setControlWidth(Node node, double width) {
         if (node instanceof Region region) {
             region.setMinWidth(width);

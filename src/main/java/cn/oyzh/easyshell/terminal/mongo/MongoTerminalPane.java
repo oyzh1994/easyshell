@@ -42,6 +42,11 @@ public class MongoTerminalPane extends TerminalPane {
      */
     private ShellMongoClient client;
 
+    /**
+     * 获取客户端
+     *
+     * @return 获取到的客户端
+     */
     public ShellMongoClient getClient() {
         return client;
     }
@@ -96,10 +101,20 @@ public class MongoTerminalPane extends TerminalPane {
      */
     private String dbName;
 
+    /**
+     * 获取数据库名称
+     *
+     * @return 获取到的数据库名称
+     */
     public String getDbName() {
         return dbName;
     }
 
+    /**
+     * 设置数据库名称
+     *
+     * @param dbName 数据库名称
+     */
     public void setDbName(String dbName) {
         this.dbName = dbName;
         this.client.shellEngine().db(dbName);
@@ -280,6 +295,11 @@ public class MongoTerminalPane extends TerminalPane {
         }
     }
 
+    /**
+     * 获取ShellConnect
+     *
+     * @return 处理结果
+     */
     public ShellConnect shellConnect() {
         return this.client == null ? null : this.getClient().getShellConnect();
     }

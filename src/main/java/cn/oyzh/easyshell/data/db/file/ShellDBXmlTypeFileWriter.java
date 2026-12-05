@@ -17,7 +17,7 @@ import java.util.Map;
  * 方言值处理差异由 {@link ShellDBDataFormatter#xmlValue} 承载。
  *
  * @author oyzh
- * @since 2026-12-03
+ * @since 2025-11-06
  */
 public class ShellDBXmlTypeFileWriter extends ShellDBTypeFileWriter {
 

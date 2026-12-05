@@ -27,9 +27,17 @@ public final class ShellJSchHostKeyEdgeRegression {
 
     private static final String KNOWN_HOSTS_PROPERTY = "easyshell.known_hosts.path";
 
+    /**
+     * 构造ShellJSchHostKeyEdgeRegression实例
+     */
     private ShellJSchHostKeyEdgeRegression() {
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         try {
             run();
@@ -41,6 +49,11 @@ public final class ShellJSchHostKeyEdgeRegression {
         }
     }
 
+    /**
+     * 执行运行逻辑
+     *
+     * @throws Exception 异常
+     */
     private static void run() throws Exception {
         testEndpointParsing();
         int hostIndex = Integer.getInteger("test.host.index", 5);
@@ -66,6 +79,9 @@ public final class ShellJSchHostKeyEdgeRegression {
         }
     }
 
+    /**
+     * 测试端点Parsing
+     */
     private static void testEndpointParsing() {
         ShellConnect ipv6 = new ShellConnect();
         ipv6.setHost("[::1]:2202");
@@ -79,6 +95,13 @@ public final class ShellJSchHostKeyEdgeRegression {
         System.out.println("endpoint parsing verified");
     }
 
+    /**
+     * 测试Ipv6
+     *
+     * @param host 主机
+     * @param knownHosts knownHosts
+     * @throws Exception 异常
+     */
     private static void testIpv6(ShellJSchTestHosts.Host host, Path knownHosts) throws Exception {
         System.setProperty(KNOWN_HOSTS_PROPERTY, knownHosts.toString());
         String endpoint = "[::1]:" + host.port();
@@ -122,6 +145,13 @@ public final class ShellJSchHostKeyEdgeRegression {
         System.out.println("IPv6 known_hosts plain/hashed verified");
     }
 
+    /**
+     * 测试ConcurrentFirstTrust
+     *
+     * @param host 主机
+     * @param knownHosts knownHosts
+     * @throws Exception 异常
+     */
     private static void testConcurrentFirstTrust(ShellJSchTestHosts.Host host, Path knownHosts) throws Exception {
         System.setProperty(KNOWN_HOSTS_PROPERTY, knownHosts.toString());
         int connections = Integer.getInteger("test.hostkey.concurrent.connections", 8);
@@ -173,6 +203,12 @@ public final class ShellJSchHostKeyEdgeRegression {
                 + ", prompts=" + prompts.get() + ", entries=" + entries);
     }
 
+    /**
+     * 测试Unwritable路径
+     *
+     * @param host 主机
+     * @throws Exception 异常
+     */
     private static void testUnwritablePath(ShellJSchTestHosts.Host host) throws Exception {
         String invalid = "/dev/null/easyshell-known_hosts";
         System.setProperty(KNOWN_HOSTS_PROPERTY, invalid);
@@ -189,16 +225,36 @@ public final class ShellJSchHostKeyEdgeRegression {
         System.out.println("unwritable known_hosts reported explicitly");
     }
 
+    /**
+     * 创建KnownHosts
+     *
+     * @param files 参数
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static Path newKnownHosts(List<Path> files) throws Exception {
         Path file = Files.createTempFile("easyshell-jsch-known-hosts-edge-", ".txt");
         files.add(file);
         return file;
     }
 
+    /**
+     * 获取knownHosts主机
+     *
+     * @param host 主机
+     * @param port 端口
+     * @return 结果字符串
+     */
     private static String knownHostsHost(String host, int port) {
         return port == 22 ? host : "[" + host + "]:" + port;
     }
 
+    /**
+     * 判断是否为Ipv6Reachable
+     *
+     * @param port 端口
+     * @return 是否满足条件
+     */
     private static boolean isIpv6Reachable(int port) {
         try (Socket socket = new Socket()) {
             socket.connect(new InetSocketAddress(InetAddress.getByName("::1"), port), 2000);
@@ -208,6 +264,13 @@ public final class ShellJSchHostKeyEdgeRegression {
         }
     }
 
+    /**
+     * 判断是否包含消息
+     *
+     * @param throwable 异常
+     * @param expected 参数
+     * @return 是否满足条件
+     */
     private static boolean containsMessage(Throwable throwable, String expected) {
         Throwable current = throwable;
         while (current != null) {
@@ -219,11 +282,25 @@ public final class ShellJSchHostKeyEdgeRegression {
         return false;
     }
 
+    /**
+     * 校验Exec
+     *
+     * @param client 客户端
+     * @param prefix 前缀
+     */
     private static void requireExec(ShellSSHClient client, String prefix) {
         String marker = prefix + "-" + UUID.randomUUID();
         require(marker.equals(client.exec("printf " + quote(marker))), "exec output mismatch for " + prefix);
     }
 
+    /**
+     * 创建客户端
+     *
+     * @param endpoint 端点
+     * @param user 用户
+     * @param password 密码
+     * @return 处理结果
+     */
     private static ShellSSHClient newClient(String endpoint, String user, String password) {
         ShellConnect connect = new ShellConnect();
         connect.setHost(endpoint);
@@ -237,6 +314,11 @@ public final class ShellJSchHostKeyEdgeRegression {
         return client;
     }
 
+    /**
+     * 恢复属性
+     *
+     * @param value 值
+     */
     private static void restoreProperty(String value) {
         if (value == null) {
             System.clearProperty(KNOWN_HOSTS_PROPERTY);
@@ -245,10 +327,22 @@ public final class ShellJSchHostKeyEdgeRegression {
         }
     }
 
+    /**
+     * 引用
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String quote(String value) {
         return "'" + value.replace("'", "'\"'\"'") + "'";
     }
 
+    /**
+     * 校验
+     *
+     * @param condition 条件
+     * @param message 消息
+     */
     private static void require(boolean condition, String message) {
         if (!condition) {
             throw new IllegalStateException(message);

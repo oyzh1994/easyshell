@@ -14,7 +14,7 @@ import java.util.Map;
  * HTTP 请求存储。
  *
  * @author oyzh
- * @since 2026-11-07
+ * @since 2026-11-08
  */
 public class ShellHttpRequestStore extends JdbcStandardStore<ShellHttpRequest> {
 

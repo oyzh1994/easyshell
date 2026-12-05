@@ -18,6 +18,13 @@ import java.io.IOException;
  */
 public class SSHTest {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws JSchException 异常
+     * @throws IOException 异常
+     */
     public static void main(String[] args) throws JSchException, IOException {
         SSHTest sshTest = new SSHTest();
         for (int i = 0; i < 20; i++) {
@@ -26,6 +33,11 @@ public class SSHTest {
         }
     }
 
+    /**
+     * 执行test1处理
+     *
+     * @throws JSchException 异常
+     */
     public void test1() throws JSchException {
         double m1 = SystemUtil.getUsedMemory();
         JSch jsch = new JSch();
@@ -47,6 +59,11 @@ public class SSHTest {
         System.out.println("----------------------------");
     }
 
+    /**
+     * 执行test2处理
+     *
+     * @throws IOException 异常
+     */
     public void test2() throws IOException {
         double m1 = SystemUtil.getUsedMemory();
         SSHClient sshClient = new SSHClient();

@@ -28,6 +28,11 @@ import java.util.List;
  * @since 2025-11-06
  */
 public class ShellDamengDataUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellDamengDataUtil() {
+    }
 
     //    /**
     //     * 转义符号
@@ -810,6 +815,12 @@ public class ShellDamengDataUtil {
         return text;
     }
 
+    /**
+     * 获取structLiteral
+     *
+     * @param struct 参数
+     * @return 结果字符串
+     */
     private static String structLiteral(Struct struct) {
         try {
             Object[] attributes = struct.getAttributes();
@@ -827,6 +838,12 @@ public class ShellDamengDataUtil {
         }
     }
 
+    /**
+     * 获取数组Literal
+     *
+     * @param array 数组
+     * @return 结果字符串
+     */
     private static String arrayLiteral(Array array) {
         try {
             Object values = array.getArray();
@@ -889,6 +906,13 @@ public class ShellDamengDataUtil {
         return value.toString();
     }
 
+    /**
+     * 获取dameng属性类型名称
+     *
+     * @param struct 参数
+     * @param index 索引
+     * @return 结果字符串
+     */
     private static String damengAttributeTypeName(Struct struct, int index) {
         Object descriptor = field(struct, "m_strctDesc");
         Object fields = field(descriptor, "m_fieldsObj");
@@ -899,6 +923,13 @@ public class ShellDamengDataUtil {
         return stringField(field(field, "column"), "typeName");
     }
 
+    /**
+     * 获取字段
+     *
+     * @param target 目标
+     * @param name 名称
+     * @return 处理结果
+     */
     private static Object field(Object target, String name) {
         if (target == null) {
             return null;
@@ -911,11 +942,25 @@ public class ShellDamengDataUtil {
         }
     }
 
+    /**
+     * 获取字符串字段
+     *
+     * @param target 目标
+     * @param name 名称
+     * @return 结果字符串
+     */
     private static String stringField(Object target, String name) {
         Object value = field(target, name);
         return value == null ? null : value.toString();
     }
 
+    /**
+     * 获取invoke字符串
+     *
+     * @param target 目标
+     * @param method 方法
+     * @return 结果字符串
+     */
     private static String invokeString(Object target, String method) {
         try {
             Object value = ShellDriverReflectionUtil.invoke(target, method);
@@ -925,6 +970,12 @@ public class ShellDamengDataUtil {
         }
     }
 
+    /**
+     * 读取Clob
+     *
+     * @param clob 参数
+     * @return 结果字符串
+     */
     private static String readClob(Clob clob) {
         try {
             return clob.getSubString(1, Math.toIntExact(clob.length()));
@@ -933,6 +984,12 @@ public class ShellDamengDataUtil {
         }
     }
 
+    /**
+     * 读取Blob
+     *
+     * @param blob 参数
+     * @return 结果集合
+     */
     private static byte[] readBlob(Blob blob) {
         try {
             return blob.getBytes(1, Math.toIntExact(blob.length()));

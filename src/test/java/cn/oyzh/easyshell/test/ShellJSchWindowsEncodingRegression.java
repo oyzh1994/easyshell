@@ -13,9 +13,17 @@ public final class ShellJSchWindowsEncodingRegression {
     private static final String HOSTS = "C:\\Windows\\System32\\drivers\\etc\\hosts";
     private static final String MISSING_COMMAND = "__easyshell_missing_encoding_test__";
 
+    /**
+     * 构造ShellJSchWindowsEncodingRegression实例
+     */
     private ShellJSchWindowsEncodingRegression() {
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         try {
             run();
@@ -27,6 +35,11 @@ public final class ShellJSchWindowsEncodingRegression {
         }
     }
 
+    /**
+     * 执行运行逻辑
+     *
+     * @throws Exception 异常
+     */
     private static void run() throws Exception {
         int hostIndex = Integer.getInteger("test.windows.encoding.host.index", 4);
         ShellJSchTestHosts.Host host = ShellJSchTestHosts.load(hostIndex);
@@ -65,6 +78,13 @@ public final class ShellJSchWindowsEncodingRegression {
         }
     }
 
+    /**
+     * 验证InteractiveShell
+     *
+     * @param client 客户端
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private static String verifyInteractiveShell(ShellSSHClient client) throws Exception {
         ShellSSHTtyConnector connector = new ShellSSHTtyConnector(client);
         try {
@@ -91,6 +111,12 @@ public final class ShellJSchWindowsEncodingRegression {
         }
     }
 
+    /**
+     * 验证Hosts输出
+     *
+     * @param output 输出
+     * @param method 方法
+     */
     private static void verifyHostsOutput(String output, String method) {
         require(output != null && !output.isBlank(), method + " hosts output is blank");
         require(output.contains("127.0.0.1"), method + " hosts output lost ASCII content");
@@ -99,6 +125,12 @@ public final class ShellJSchWindowsEncodingRegression {
         require(!output.contains("\uFFFD"), method + " hosts output contains a replacement character");
     }
 
+    /**
+     * 校验
+     *
+     * @param condition 条件
+     * @param message 消息
+     */
     private static void require(boolean condition, String message) {
         if (!condition) {
             throw new IllegalStateException(message);

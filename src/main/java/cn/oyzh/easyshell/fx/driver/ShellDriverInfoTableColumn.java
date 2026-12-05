@@ -31,6 +31,9 @@ import java.util.Locale;
  */
 public class ShellDriverInfoTableColumn extends FXTableColumn<JdbcDriver, JdbcDriver> {
 
+    /**
+     * 构造ShellDriverInfoTableColumn实例
+     */
     public ShellDriverInfoTableColumn() {
         this.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue()));
         this.setCellFactory(column -> new InfoCell());
@@ -46,6 +49,9 @@ public class ShellDriverInfoTableColumn extends FXTableColumn<JdbcDriver, JdbcDr
 
         private final FXLabel metaLabel = new FXLabel();
 
+        /**
+         * 构造InfoCell实例
+         */
         private InfoCell() {
             this.content.setSpacing(11);
             this.content.getStyleClass().add("driver-identity-cell");
@@ -86,6 +92,12 @@ public class ShellDriverInfoTableColumn extends FXTableColumn<JdbcDriver, JdbcDr
         }
     }
 
+    /**
+     * 获取图标For
+     *
+     * @param type 类型
+     * @return 处理结果
+     */
     private static SVGGlyph iconFor(String type) {
         String typeValue = type == null ? "" : type.toUpperCase(Locale.ROOT);
         return switch (typeValue) {

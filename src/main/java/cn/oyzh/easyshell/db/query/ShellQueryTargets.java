@@ -99,10 +99,13 @@ import java.util.function.Supplier;
  * Mongo 查询页不在这里处理。
  *
  * @author oyzh
- * @since 2026-12-05
+ * @since 2026-12-03
  */
 public final class ShellQueryTargets {
 
+    /**
+     * 构造ShellQueryTargets实例
+     */
     private ShellQueryTargets() {
     }
 
@@ -935,6 +938,15 @@ public final class ShellQueryTargets {
         return null;
     }
 
+    /**
+     * 获取构建器
+     *
+     * @param source 来源
+     * @param dialect 参数
+     * @param connectName connect名称
+     * @param scope 作用域
+     * @return 处理结果
+     */
     private static TargetBuilder builder(Object source, DBDialect dialect, String connectName, String scope) {
         return new TargetBuilder(source, dialect, connectName, scope);
     }
@@ -1066,6 +1078,14 @@ public final class ShellQueryTargets {
          */
         private ShellQuery query;
 
+        /**
+         * 构造TargetBuilder实例
+         *
+         * @param source 来源
+         * @param dialect 参数
+         * @param connectName connect名称
+         * @param scope 作用域
+         */
         private TargetBuilder(Object source, DBDialect dialect, String connectName, String scope) {
             this.source = source;
             this.dialect = dialect;
@@ -1073,61 +1093,132 @@ public final class ShellQueryTargets {
             this.scope = scope;
         }
 
+        /**
+         * 获取editor
+         *
+         * @param supplier 参数
+         * @return 处理结果
+         */
         private TargetBuilder editor(Supplier<ShellQueryEditor> supplier) {
             this.editorSupplier = supplier;
             return this;
         }
 
+        /**
+         * 获取执行器
+         *
+         * @param executor 执行器
+         * @return 处理结果
+         */
         private TargetBuilder executor(Function<String, DBQueryResults<?>> executor) {
             this.executor = executor;
             return this;
         }
 
+        /**
+         * 获取explainer
+         *
+         * @param explainer 参数
+         * @return 处理结果
+         */
         private TargetBuilder explainer(Function<String, DBQueryResults<?>> explainer) {
             this.explainer = explainer;
             return this;
         }
 
+        /**
+         * 获取single执行器
+         *
+         * @param singleExecutor single执行器
+         * @return 处理结果
+         */
         private TargetBuilder singleExecutor(Function<String, DBQueryResult> singleExecutor) {
             this.singleExecutor = singleExecutor;
             return this;
         }
 
+        /**
+         * 获取信息标识
+         *
+         * @param supplier 参数
+         * @return 处理结果
+         */
         private TargetBuilder infoId(Supplier<Object> supplier) {
             this.infoIdSupplier = supplier;
             return this;
         }
 
+        /**
+         * 保存
+         *
+         * @param saveOp 保存操作
+         * @return 处理结果
+         */
         private TargetBuilder save(Function<ShellQuery, Boolean> saveOp) {
             this.saveOp = saveOp;
             return this;
         }
 
+        /**
+         * 获取索引
+         *
+         * @param indexOp 索引操作
+         * @return 处理结果
+         */
         private TargetBuilder index(Runnable indexOp) {
             this.indexOp = indexOp;
             return this;
         }
 
+        /**
+         * 插入
+         *
+         * @param insertOp 插入操作
+         * @return 处理结果
+         */
         private TargetBuilder insert(BiConsumer<DBRecord, DBQueryResult> insertOp) {
             this.insertOp = insertOp;
             return this;
         }
 
+        /**
+         * 更新
+         *
+         * @param updateOp 更新操作
+         * @return 处理结果
+         */
         private TargetBuilder update(BiConsumer<DBRecord, DBQueryResult> updateOp) {
             this.updateOp = updateOp;
             return this;
         }
 
+        /**
+         * 删除
+         *
+         * @param deleteOp 删除操作
+         * @return 处理结果
+         */
         private TargetBuilder delete(BiPredicate<DBRecord, DBQueryResult> deleteOp) {
             this.deleteOp = deleteOp;
             return this;
         }
 
+        /**
+         * 获取export
+         *
+         * @param exportOp export操作
+         * @return 处理结果
+         */
         private TargetBuilder export(BiConsumer<DBQueryResult, String> exportOp) {
             this.exportOp = exportOp;
             return this;
         }
 
+        /**
+         * 查询
+         *
+         * @param query 查询
+         */
         private void query(ShellQuery query) {
             this.query = query;
         }

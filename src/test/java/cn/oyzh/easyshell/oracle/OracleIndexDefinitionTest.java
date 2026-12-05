@@ -18,7 +18,7 @@ import static org.junit.Assert.assertTrue;
  * <p>
  * 索引定义以DDL形式直接编辑，这里校验定义中的索引名称解析、语句识别与拆分。
  *
- * @since 2026-11-27
+ * @since 2026-11-28
  */
 public class OracleIndexDefinitionTest {
 
@@ -45,6 +45,9 @@ public class OracleIndexDefinitionTest {
         return index;
     }
 
+    /**
+     * 从Dictionary构建Definition
+     */
     @Test
     public void buildDefinitionFromDictionary() {
         // 普通索引
@@ -65,6 +68,9 @@ public class OracleIndexDefinitionTest {
                 ShellOracleHelper.buildCreateIndexSql("DEMO", uniqueBitmap));
     }
 
+    /**
+     * 从Definition解析索引名称
+     */
     @Test
     public void parseIndexNameFromDefinition() {
         // 普通、唯一、位图索引
@@ -84,6 +90,9 @@ public class OracleIndexDefinitionTest {
         assertNull(ShellOracleHelper.parseIndexName(null));
     }
 
+    /**
+     * 执行detect创建Drop索引SQL处理
+     */
     @Test
     public void detectCreateAndDropIndexSql() {
         assertTrue(ShellOracleHelper.isCreateIndexSql("CREATE INDEX \"DEMO\".\"IDX_A\" ON \"DEMO\".\"T_A\" (\"C1\")"));
@@ -97,6 +106,9 @@ public class OracleIndexDefinitionTest {
         assertFalse(ShellOracleHelper.isDropIndexSql(null));
     }
 
+    /**
+     * 执行definitionIsSplitIntoStatements处理
+     */
     @Test
     public void definitionIsSplitIntoStatements() {
         // 注释模板不应产生可执行语句
@@ -115,6 +127,9 @@ public class OracleIndexDefinitionTest {
         assertEquals("IDX_A", ShellOracleHelper.parseIndexName(sqlList.get(1)));
     }
 
+    /**
+     * 执行索引CompareUses名称处理
+     */
     @Test
     public void indexCompareUsesName() {
         OracleIndex index1 = this.index("IDX_H", "T_H", "NORMAL", "BTREE", "C1");

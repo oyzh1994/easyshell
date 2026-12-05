@@ -18,6 +18,9 @@ public class MongoNotEqCondition extends MongoCondition {
 
     public final static MongoNotEqCondition INSTANCE = new MongoNotEqCondition();
 
+    /**
+     * 构造MongoNotEqCondition实例
+     */
     public MongoNotEqCondition() {
         super(I18nHelper.notEq(), "!=");
     }

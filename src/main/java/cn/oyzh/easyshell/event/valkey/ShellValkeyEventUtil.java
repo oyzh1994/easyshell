@@ -15,6 +15,11 @@ import java.util.List;
  */
 
 public class ShellValkeyEventUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellValkeyEventUtil() {
+    }
 
     // /**
     //  * list行添加事件

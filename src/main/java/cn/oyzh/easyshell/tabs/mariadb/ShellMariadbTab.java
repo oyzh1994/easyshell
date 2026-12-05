@@ -16,7 +16,7 @@ import java.util.function.Supplier;
  * MariaDB 连接标签页
  *
  * @author oyzh
- * @since 2026-10-09
+ * @since 2025-09-01
  */
 public class ShellMariadbTab extends ShellConnectTab implements LLMTabCapability {
 

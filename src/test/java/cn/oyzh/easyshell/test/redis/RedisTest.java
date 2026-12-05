@@ -12,6 +12,11 @@ import org.junit.Test;
  */
 public class RedisTest {
 
+    /**
+     * 执行test1处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void test1() throws Throwable {
         ShellConnect connect = new ShellConnect();
@@ -23,6 +28,11 @@ public class RedisTest {
         System.out.println(redisClient.get(0, "s1"));
     }
 
+    /**
+     * 执行test2处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void test2() throws Throwable {
         ShellConnect connect = new ShellConnect();
@@ -35,6 +45,11 @@ public class RedisTest {
         System.out.println(redisClient.get(0, "s1"));
     }
 
+    /**
+     * 执行test3处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void test3() throws Throwable {
         ShellConnect connect = new ShellConnect();

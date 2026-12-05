@@ -110,6 +110,12 @@ public class ShellProcessParser {
         return Collections.emptyList();
     }
 
+    /**
+     * 判断是否为Month
+     *
+     * @param value 值
+     * @return 是否满足条件
+     */
     private static boolean isMonth(String value) {
         return StringUtil.equalsAnyIgnoreCase(value,
                 "Jan", "Feb", "Mar", "Apr", "May", "Jun",
@@ -182,6 +188,8 @@ public class ShellProcessParser {
      * 解析进程信息，windows
      *
      * @param output 输出
+     * @param attrs 参数
+     * @param totalMemory 总数Memory
      * @return 结果
      */
     public static List<ShellProcessInfo> psForWindows(String output, Map<String, ShellProcessAttr> attrs, long totalMemory) {
@@ -482,6 +490,10 @@ public class ShellProcessParser {
 
     /**
      * 添加端口
+     *
+     * @param ports 参数
+     * @param pid 参数
+     * @param port 端口
      */
     private static void addPort(Map<Integer, Set<Integer>> ports, int pid, int port) {
         ports.computeIfAbsent(pid, key -> new TreeSet<>()).add(port);
@@ -489,6 +501,8 @@ public class ShellProcessParser {
 
     /**
      * 转换端口映射
+     *
+     * @param ports 参数
      */
     private static Map<Integer, List<Integer>> toPortMap(Map<Integer, Set<Integer>> ports) {
         Map<Integer, List<Integer>> result = new HashMap<>(ports.size());
@@ -498,6 +512,8 @@ public class ShellProcessParser {
 
     /**
      * 从本地地址中解析端口
+     *
+     * @param address 地址
      */
     private static int parsePort(String address) {
         if (StringUtil.isBlank(address)) {

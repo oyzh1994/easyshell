@@ -23,6 +23,11 @@ public class ZkTest {
     private class Obj implements Comparable<Obj> {
         private String name;
 
+        /**
+         * 构造Obj实例
+         *
+         * @param name 名称
+         */
         public Obj(String name) {
             this.name = name;
         }
@@ -51,6 +56,11 @@ public class ZkTest {
 
     private class ObjA extends Obj {
 
+        /**
+         * 构造ObjA实例
+         *
+         * @param name 名称
+         */
         public ObjA(String name) {
             super(name);
         }
@@ -63,6 +73,11 @@ public class ZkTest {
 
     private class ObjB extends Obj {
 
+        /**
+         * 构造ObjB实例
+         *
+         * @param name 名称
+         */
         public ObjB(String name) {
             super(name);
         }
@@ -76,12 +91,20 @@ public class ZkTest {
 
     private class ObjC extends Obj {
 
+        /**
+         * 构造ObjC实例
+         *
+         * @param name 名称
+         */
         public ObjC(String name) {
             super(name);
         }
 
     }
 
+    /**
+     * 测试
+     */
     @Test
     public void test() {
         ObjA a = new ObjA("first");
@@ -116,6 +139,9 @@ public class ZkTest {
 
     }
 
+    /**
+     * 执行test1处理
+     */
     @Test
     public void test1() {
         // ShellZKReturnTreeItem a = new ShellZKReturnTreeItem(null);

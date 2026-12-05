@@ -26,7 +26,7 @@ import java.util.List;
  * SqlServer表结构修改SQL生成器，根据表变更参数生成对应的 ALTER TABLE 等语句
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2026-11-22
  */
 public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
 
@@ -550,6 +550,15 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
         return "IDENTITY(1,1)";
     }
 
+    /**
+     * 获取commentSQL
+     *
+     * @param schema 参数
+     * @param tableName 表名称
+     * @param columnName 列名称
+     * @param comment 参数
+     * @return 结果字符串
+     */
     private String commentSql(String schema, String tableName, String columnName, Object comment) {
         String sql = "IF EXISTS (SELECT 1 FROM SYS.EXTENDED_PROPERTIES WHERE NAME=N'MS_Description' "
                 + "AND MAJOR_ID=OBJECT_ID(N'" + DBUtil.wrap(schema, tableName, DBDialect.SQLSERVER)

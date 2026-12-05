@@ -26,7 +26,7 @@ import cn.oyzh.fx.db.param.DBColumnSelectParam;
 /**
  * H2 数据库间表、视图和数据传输处理器。
  *
- * @since 2026-11-02
+ * @since 2026-11-29
  */
 public class H2DataTransportHandler extends DBDataTransportHandler<String> {
 
@@ -44,6 +44,9 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
 
     private final List<String> foreignKeyScripts = new ArrayList<>();
 
+    /**
+     * 构造H2DataTransportHandler实例
+     */
     public H2DataTransportHandler() {
         super(DBDialect.H2);
     }
@@ -88,6 +91,11 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
         this.message("Transport Finished");
     }
 
+    /**
+     * 判断是否same数据库
+     *
+     * @return 是否满足条件
+     */
     private boolean sameDatabase() {
         ShellH2ConnConfig source = this.sourceClient.h2Config();
         ShellH2ConnConfig target = this.targetClient.h2Config();
@@ -103,6 +111,12 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
                 && Objects.equals(source.getDatabase(), target.getDatabase());
     }
 
+    /**
+     * 执行transport表处理
+     *
+     * @param tableName 表名称
+     * @throws Exception 异常
+     */
     private void transportTable(String tableName) throws Exception {
         String sourceSchema = this.sourceClient.schemaName(this.sourceDatabase);
         String targetSchema = this.targetClient.schemaName(this.targetDatabase);
@@ -154,6 +168,11 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
         this.tablesWithDependencies.add(sourceTableName);
     }
 
+    /**
+     * 执行transportForeignKeys处理
+     *
+     * @throws Exception 异常
+     */
     private void transportForeignKeys() throws Exception {
         for (String sql : this.foreignKeyScripts) {
             this.targetClient.executeSqlSimple(null, this.targetClient.schemaName(this.targetDatabase), sql);
@@ -161,6 +180,12 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
         this.foreignKeyScripts.clear();
     }
 
+    /**
+     * 执行transport视图处理
+     *
+     * @param viewName 视图名称
+     * @throws Exception 异常
+     */
     private void transportView(String viewName) throws Exception {
         String sourceSchema = this.sourceClient.schemaName(this.sourceDatabase);
         String targetSchema = this.targetClient.schemaName(this.targetDatabase);
@@ -177,6 +202,11 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
                 H2ViewCreateSqlGenerator.createView(targetSchema, targetViewName, definition));
     }
 
+    /**
+     * 执行transportDeferredDependencies处理
+     *
+     * @throws Exception 异常
+     */
     private void transportDeferredDependencies() throws Exception {
         String sourceSchema = this.sourceClient.schemaName(this.sourceDatabase);
         String targetSchema = this.targetClient.schemaName(this.targetDatabase);
@@ -263,6 +293,12 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
         return H2SqlSchemaRewriter.rewriteStatement(sql, sourceSchema, targetSchema);
     }
 
+    /**
+     * 处理Transport错误
+     *
+     * @param ex 异常
+     * @throws Exception 异常
+     */
     private void handleTransportError(Exception ex) throws Exception {
         this.handleFailure(ex, this.isContinueWithErrors());
     }
@@ -294,18 +330,38 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
         return false;
     }
 
+    /**
+     * 设置来源客户端
+     *
+     * @param sourceClient 来源客户端
+     */
     public void setSourceClient(ShellH2Client sourceClient) {
         this.sourceClient = sourceClient;
     }
 
+    /**
+     * 设置目标客户端
+     *
+     * @param targetClient 目标客户端
+     */
     public void setTargetClient(ShellH2Client targetClient) {
         this.targetClient = targetClient;
     }
 
+    /**
+     * 设置Tables
+     *
+     * @param tables 参数
+     */
     public void setTables(List<DBDataTransportObject> tables) {
         this.tables = tables;
     }
 
+    /**
+     * 设置Views
+     *
+     * @param views 参数
+     */
     public void setViews(List<DBDataTransportObject> views) {
         this.views = views;
     }

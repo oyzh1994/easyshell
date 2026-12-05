@@ -18,6 +18,12 @@ public enum LLMAgentMode {
      */
     SINGLE;
 
+    /**
+     * 从Ordinal
+     *
+     * @param ordinal 参数
+     * @return 处理结果
+     */
     public static LLMAgentMode fromOrdinal(Integer ordinal) {
         LLMAgentMode[] modes = values();
         return ordinal == null || ordinal < 0 || ordinal >= modes.length

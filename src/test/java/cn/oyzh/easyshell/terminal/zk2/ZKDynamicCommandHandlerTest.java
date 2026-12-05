@@ -9,6 +9,11 @@ import static org.junit.Assert.assertEquals;
 
 public class ZKDynamicCommandHandlerTest {
 
+    /**
+     * 执行includes命令名称ForCliExecution处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void includesCommandNameForCliExecution() throws Exception {
         ZKDynamicCommandHandler handler = new ZKDynamicCommandHandler("create");

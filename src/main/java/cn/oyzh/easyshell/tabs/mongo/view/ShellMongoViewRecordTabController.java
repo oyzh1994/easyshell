@@ -39,7 +39,7 @@ import java.util.Set;
  * MongoDB 视图记录标签页业务。
  *
  * @author oyzh
- * @since 2026-11-25
+ * @since 2026-11-26
  */
 public class ShellMongoViewRecordTabController extends RichTabController {
 
@@ -86,10 +86,20 @@ public class ShellMongoViewRecordTabController extends RichTabController {
         this.reload();
     }
 
+    /**
+     * 获取Item
+     *
+     * @return 获取到的Item
+     */
     public ShellMongoViewTreeItem getItem() {
         return this.itemProperty == null ? null : this.itemProperty.get();
     }
 
+    /**
+     * 初始化数据列表
+     *
+     * @param pageNo pageNo
+     */
     private void initDataList(long pageNo) {
         try {
             this.pageData = this.getItem().recordPage(pageNo,
@@ -104,10 +114,20 @@ public class ShellMongoViewRecordTabController extends RichTabController {
         }
     }
 
+    /**
+     * 初始化数据列表ByMask
+     *
+     * @param pageNo pageNo
+     */
     private void initDataListByMask(long pageNo) {
         StageManager.showMask(this.getWindow(), () -> this.initDataList(pageNo));
     }
 
+    /**
+     * 获取enabledFilters
+     *
+     * @return 结果集合
+     */
     private List<MongoRecordFilter> enabledFilters() {
         if (CollectionUtil.isNotEmpty(this.filters)) {
             return this.filters.stream().filter(MongoRecordFilter::isEnabled).toList();
@@ -115,6 +135,11 @@ public class ShellMongoViewRecordTabController extends RichTabController {
         return null;
     }
 
+    /**
+     * 更新Columns
+     *
+     * @param records 参数
+     */
     private void updateColumns(List<MongoRecord> records) {
         boolean changed = false;
         DBColumns<MongoColumn> columnList = this.columns;
@@ -149,6 +174,11 @@ public class ShellMongoViewRecordTabController extends RichTabController {
         }
     }
 
+    /**
+     * 初始化Columns
+     *
+     * @param columns 参数
+     */
     private void initColumns(DBColumns<MongoColumn> columns) {
         this.columns = columns;
         if (this.columns == null) {
@@ -165,6 +195,11 @@ public class ShellMongoViewRecordTabController extends RichTabController {
         this.recordTable.setColumn(columnList);
     }
 
+    /**
+     * 初始化Records
+     *
+     * @param records 参数
+     */
     private void initRecords(List<MongoRecord> records) {
         for (MongoRecord record : records) {
             record.setEditable(false);
@@ -172,17 +207,26 @@ public class ShellMongoViewRecordTabController extends RichTabController {
         this.recordTable.setItem(records);
     }
 
+    /**
+     * 执行correctRecords处理
+     */
     private void correctRecords() {
         for (MongoRecord record : this.recordTable.getItems()) {
             record.correctColumns(this.columns);
         }
     }
 
+    /**
+     * 重新加载
+     */
     @FXML
     public void reload() {
         StageManager.showMask(this.getWindow(), this::doReload);
     }
 
+    /**
+     * 执行Reload
+     */
     private void doReload() {
         try {
             this.initDataListByMask(0);
@@ -192,6 +236,9 @@ public class ShellMongoViewRecordTabController extends RichTabController {
         }
     }
 
+    /**
+     * 过滤
+     */
     @FXML
     private void filter() {
         try {
@@ -208,31 +255,51 @@ public class ShellMongoViewRecordTabController extends RichTabController {
         }
     }
 
+    /**
+     * 执行下一个Page处理
+     */
     @FXML
     private void nextPage() {
         this.initDataListByMask(this.pageData.nextPage());
     }
 
+    /**
+     * 执行前一个Page处理
+     */
     @FXML
     private void prevPage() {
         this.initDataListByMask(this.pageData.prevPage());
     }
 
+    /**
+     * 执行lastPage处理
+     */
     @FXML
     private void lastPage() {
         this.initDataListByMask(this.pageData.lastPage());
     }
 
+    /**
+     * 执行firstPage处理
+     */
     @FXML
     private void firstPage() {
         this.initDataListByMask(0);
     }
 
+    /**
+     * 执行pageJump处理
+     *
+     * @param event 事件
+     */
     @FXML
     private void pageJump(PageEvent.PageJumpEvent event) {
         this.initDataListByMask(event.getPage());
     }
 
+    /**
+     * 执行pageSetting处理
+     */
     @FXML
     private void pageSetting() {
         PopupAdapter popup = PopupManager.parsePopup(ShellMongoPageSettingPopupController.class);
@@ -245,12 +312,20 @@ public class ShellMongoViewRecordTabController extends RichTabController {
         });
     }
 
+    /**
+     * 执行export数据处理
+     */
     @FXML
     private void exportData() {
         ShellMongoViewFactory.exportData(this.getItem().client(),
                 this.getItem().dbName(), this.getItem().viewName());
     }
 
+    /**
+     * 设置Filters
+     *
+     * @param filters 参数
+     */
     public void setFilters(List<MongoRecordFilter> filters) {
         this.filters = filters;
     }

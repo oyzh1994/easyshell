@@ -12,10 +12,13 @@ import cn.oyzh.fx.db.object.DBObject;
  * 此类仅保留 MariaDB 特有的类型/方式解析规则。</p>
  *
  * @author oyzh
- * @since 2026-10-09
+ * @since 2025-11-06
  */
 public class MariadbIndex extends DBObject implements DBIndex, ObjectCopier<MariadbIndex> {
 
+    /**
+     * 构造MariadbIndex实例
+     */
     public MariadbIndex() {
     }
 

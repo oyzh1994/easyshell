@@ -31,6 +31,11 @@ public class ShellChangelogTabController extends RichTabController {
         this.changelog.init(this.loadChangelogs());
     }
 
+    /**
+     * 加载Changelogs
+     *
+     * @return 结果集合
+     */
     private List<Changelog> loadChangelogs() {
         // 更新日志列表
         List<Changelog> changelogs = ChangelogManager.load();

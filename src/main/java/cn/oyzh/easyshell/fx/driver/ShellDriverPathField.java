@@ -26,6 +26,9 @@ public class ShellDriverPathField extends ChooseTextField {
         this.setAction(this::choose);
     }
 
+    /**
+     * 执行choose处理
+     */
     private void choose() {
         ContextMenu menu = new ContextMenu();
         MenuItem fileItem = new MenuItem(ShellI18nHelper.driverChooseFile());

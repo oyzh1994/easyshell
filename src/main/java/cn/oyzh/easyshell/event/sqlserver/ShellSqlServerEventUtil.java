@@ -50,9 +50,14 @@ import cn.oyzh.event.EventUtil;
  * SqlServer数据库事件工具类，用于发布SqlServer相关事件
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2026-11-22
  */
 public class ShellSqlServerEventUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellSqlServerEventUtil() {
+    }
 
     /**
      * 表打开事件
@@ -445,6 +450,12 @@ public class ShellSqlServerEventUtil {
         EventUtil.post(event);
     }
 
+    /**
+     * 执行designSequence处理
+     *
+     * @param sequence 参数
+     * @param dbItem 数据库Item
+     */
     public static void designSequence(SqlServerSequence sequence, ShellSqlServerSchemaTreeItem dbItem) {
         ShellDBSequenceDesignEvent event = new ShellDBSequenceDesignEvent();
         event.data(sequence);
@@ -452,12 +463,24 @@ public class ShellSqlServerEventUtil {
         EventUtil.post(event);
     }
 
+    /**
+     * 执行dropSequence处理
+     *
+     * @param treeItem 树Item
+     */
     public static void dropSequence(ShellSqlServerSequenceTreeItem treeItem) {
         ShellDBSequenceDroppedEvent event = new ShellDBSequenceDroppedEvent();
         event.data(treeItem);
         EventUtil.postSync(event);
     }
 
+    /**
+     * 执行sequenceRenamed处理
+     *
+     * @param oldSequenceName 旧Sequence名称
+     * @param newSequenceName newSequence名称
+     * @param dbItem 数据库Item
+     */
     public static void sequenceRenamed(String oldSequenceName, String newSequenceName, ShellSqlServerSchemaTreeItem dbItem) {
         ShellDBSequenceRenamedEvent event = new ShellDBSequenceRenamedEvent();
         event.setDbItem(dbItem);

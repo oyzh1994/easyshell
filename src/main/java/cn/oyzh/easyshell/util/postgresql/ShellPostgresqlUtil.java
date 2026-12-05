@@ -37,9 +37,14 @@ import java.util.stream.Collectors;
  * PostgreSQL工具类
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2026-11-06
  */
 public class ShellPostgresqlUtil {
+/**
+ * 私有构造，禁止实例化
+ */
+private ShellPostgresqlUtil() {
+}
 
 //    public static boolean ENABLE_PRINT_METADATA = true;
 

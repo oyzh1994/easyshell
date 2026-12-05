@@ -351,6 +351,8 @@ public class ShellSqlServerTableColumnExtraController extends SubTabController {
 
     /**
      * 更新字段种类对应布局。
+     *
+     * @param generated 参数
      */
     private void updateKindLayout(boolean generated) {
         if (generated) {

@@ -11,9 +11,14 @@ import java.util.List;
  * MongoDB 视图设计工具。
  *
  * @author oyzh
- * @since 2026-11-25
+ * @since 2026-11-26
  */
 public class ShellMongoViewDesignUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellMongoViewDesignUtil() {
+    }
 
     private static final JsonWriterSettings JSON_SETTINGS = JsonWriterSettings.builder()
             .indent(true)
@@ -69,6 +74,12 @@ public class ShellMongoViewDesignUtil {
         return "db.runCommand(" + command.toJson(JSON_SETTINGS) + ");";
     }
 
+    /**
+     * 引用
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String quote(String value) {
         String text = value == null ? "" : value;
         return "'" + text.replace("\\", "\\\\").replace("'", "\\'") + "'";

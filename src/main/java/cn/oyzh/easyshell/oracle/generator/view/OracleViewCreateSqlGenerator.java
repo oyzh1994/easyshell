@@ -22,6 +22,7 @@ public class OracleViewCreateSqlGenerator extends DBSqlGenerator {
      * 生成SQL片段
      *
      * @param param 创建视图参数
+     * @param includeSecurityType includeSecurity类型
      */
     private void _generate(DBViewCreateParam<?> param, boolean includeSecurityType) {
         OracleView view = (OracleView) param.getView();

@@ -569,6 +569,11 @@ public class ShellSqlServerFunctionDesignTabController extends RichTabController
         }
     }
 
+    /**
+     * 执行prepareFunction参数处理
+     *
+     * @param params 参数
+     */
     private void prepareFunctionParams(List<SqlServerRoutineParam> params) {
         if (params != null) {
             for (SqlServerRoutineParam param : params) {

@@ -201,6 +201,9 @@ public class Db2TableCreateSqlGenerator extends DBSqlGenerator {
      * 为生成列表达式中匹配当前表字段的未引用标识符补双引号。
      * 表设计器允许输入 {@code concat(a,b)}，但字段实际创建为 {@code "a"}、
      * {@code "b"}；不补引号时 DB2 会按大写 A、B 查找并报 SQLCODE=-205。
+     *
+     * @param expression 参数
+     * @param param 参数
      */
     private String normalizeGeneratedExpression(String expression, DBTableCreateParam<?> param) {
         StringBuilder result = new StringBuilder(expression.length() + 16);
@@ -379,6 +382,8 @@ public class Db2TableCreateSqlGenerator extends DBSqlGenerator {
 
     /**
      * 转换Db2支持的外键删除策略。
+     *
+     * @param policy 参数
      */
     protected static String deletePolicy(String policy) {
         if (StringUtil.isBlank(policy) || StringUtil.equalsAnyIgnoreCase(policy, "NO ACTION", "RESTRICT")) {
@@ -392,6 +397,8 @@ public class Db2TableCreateSqlGenerator extends DBSqlGenerator {
      * <p>
      * DB2 LUW 没有 BITMAP 索引，只有普通索引（可加 CLUSTER 聚簇属性），
      * 因此这里仅输出 UNIQUE / CLUSTER 前缀。
+     *
+     * @param index 索引
      */
     protected static String indexTypePrefix(DBIndex index) {
         StringBuilder prefix = new StringBuilder();
@@ -447,6 +454,12 @@ public class Db2TableCreateSqlGenerator extends DBSqlGenerator {
         return new Db2TableCreateSqlGenerator().generateSingle(param);
     }
 
+    /**
+     * 判断是否为Identity
+     *
+     * @param column 列
+     * @return 是否满足条件
+     */
     private boolean isIdentity(DBColumn column) {
         // 表设计器可能仍带有旧版默认值 SEQUENCE_TRIGGER。DB2 LUW 支持原生
         // IDENTITY，因此所有新建自增列都落为 IDENTITY，避免生成空的预览和 DDL。

@@ -14,6 +14,9 @@ import static org.junit.Assert.fail;
 
 public class LLMToolSelectionTest {
 
+    /**
+     * 执行会话SelectionContains会话LocalExecutionOnly处理
+     */
     @Test
     public void sessionSelectionContainsSessionAndLocalExecutionOnly() {
         FakeTools session = new FakeTools(LLMToolScope.SESSION);
@@ -29,6 +32,9 @@ public class LLMToolSelectionTest {
         assertEquals("SESSION\n\nLOCAL_EXECUTION", selection.systemMessage());
     }
 
+    /**
+     * 执行localTabUsesSame会话Policy处理
+     */
     @Test
     public void localTabUsesTheSameSessionPolicy() {
         FakeTools localTab = new FakeTools(LLMToolScope.SESSION);
@@ -41,6 +47,9 @@ public class LLMToolSelectionTest {
         assertEquals(List.of(localTab, localExecution), selection.tools());
     }
 
+    /**
+     * 执行no会话SelectionContainsInternalLocalExecutionOnly处理
+     */
     @Test
     public void noSessionSelectionContainsInternalAndLocalExecutionOnly() {
         FakeTools internal = new FakeTools(LLMToolScope.INTERNAL);
@@ -56,6 +65,9 @@ public class LLMToolSelectionTest {
         assertEquals("INTERNAL\n\nLOCAL_EXECUTION", selection.systemMessage());
     }
 
+    /**
+     * 执行会话Only模式DoesNotExposeLocalOrInternalTools处理
+     */
     @Test
     public void sessionOnlyModeDoesNotExposeLocalOrInternalTools() {
         FakeTools session = new FakeTools(LLMToolScope.SESSION);
@@ -70,6 +82,9 @@ public class LLMToolSelectionTest {
         assertEquals("SESSION", selection.systemMessage());
     }
 
+    /**
+     * 执行complete模式Combines当前会话LocalInternalTools处理
+     */
     @Test
     public void completeModeCombinesCurrentSessionLocalAndInternalTools() {
         FakeTools session = new FakeTools(LLMToolScope.SESSION);
@@ -86,6 +101,9 @@ public class LLMToolSelectionTest {
         assertTrue(selection.systemMessage().contains("INTERNAL"));
     }
 
+    /**
+     * 执行complete模式Without会话UsesInternalLocalTools处理
+     */
     @Test
     public void completeModeWithoutSessionUsesInternalAndLocalTools() {
         FakeTools internal = new FakeTools(LLMToolScope.INTERNAL);
@@ -99,6 +117,9 @@ public class LLMToolSelectionTest {
         assertFalse(selection.hasSession());
     }
 
+    /**
+     * 执行会话Only模式Without会话UsesInternalToolsOnly处理
+     */
     @Test
     public void sessionOnlyModeWithoutSessionUsesInternalToolsOnly() {
         FakeTools internal = new FakeTools(LLMToolScope.INTERNAL);
@@ -112,6 +133,9 @@ public class LLMToolSelectionTest {
         assertFalse(selection.hasSession());
     }
 
+    /**
+     * 执行rejectsInternal会话Together处理
+     */
     @Test
     public void rejectsInternalAndSessionTogether() {
         try {
@@ -126,6 +150,9 @@ public class LLMToolSelectionTest {
         }
     }
 
+    /**
+     * 执行toolAccess模式IsPersistedInvalid值列表Use默认值处理
+     */
     @Test
     public void toolAccessModeIsPersistedAndInvalidValuesUseDefault() {
         ShellSetting setting = new ShellSetting();
@@ -144,6 +171,11 @@ public class LLMToolSelectionTest {
 
         private final LLMToolScope scope;
 
+        /**
+         * 构造FakeTools实例
+         *
+         * @param scope 作用域
+         */
         private FakeTools(LLMToolScope scope) {
             this.scope = scope;
         }

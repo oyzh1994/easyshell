@@ -25,10 +25,13 @@ import java.util.Properties;
  * SQLite 业务辅助工具。
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public final class ShellSqliteHelper {
 
+    /**
+     * 构造ShellSqliteHelper实例
+     */
     private ShellSqliteHelper() {
     }
 
@@ -82,6 +85,13 @@ public final class ShellSqliteHelper {
         SQLiteColumnDefinitionParser.enrich(columns, createSql);
     }
 
+    /**
+     * 查找列
+     *
+     * @param columns 参数
+     * @param name 名称
+     * @return 处理结果
+     */
     private static SQLiteColumn findColumn(List<SQLiteColumn> columns, String name) {
         for (SQLiteColumn column : columns) {
             if (StringUtil.equalsIgnoreCase(column.getName(), name)) {
@@ -243,6 +253,12 @@ public final class ShellSqliteHelper {
                 || !isIdentifierPart(argument.charAt(name.length())));
     }
 
+    /**
+     * 判断是否为IdentifierPart
+     *
+     * @param value 值
+     * @return 是否满足条件
+     */
     private static boolean isIdentifierPart(char value) {
         return Character.isLetterOrDigit(value) || value == '_';
     }
@@ -269,6 +285,13 @@ public final class ShellSqliteHelper {
         return null;
     }
 
+    /**
+     * 判断是否为命令
+     *
+     * @param content 参数
+     * @param command 命令
+     * @return 是否满足条件
+     */
     private static boolean isCommand(String content, String command) {
         if (!content.startsWith(command)) {
             return false;
@@ -280,6 +303,12 @@ public final class ShellSqliteHelper {
         return Character.isWhitespace(next) || next == ';';
     }
 
+    /**
+     * 将rollback转换为Savepoint
+     *
+     * @param content 参数
+     * @return 是否满足条件
+     */
     private static boolean rollbackToSavepoint(String content) {
         String value = content.substring("ROLLBACK".length()).trim();
         if (value.startsWith("TRANSACTION")) {
@@ -288,6 +317,12 @@ public final class ShellSqliteHelper {
         return value.startsWith("TO");
     }
 
+    /**
+     * 获取stripLeadingComments
+     *
+     * @param sql SQL
+     * @return 结果字符串
+     */
     private static String stripLeadingComments(String sql) {
         int index = 0;
         while (index < sql.length()) {
@@ -422,6 +457,13 @@ public final class ShellSqliteHelper {
         return builder.toString();
     }
 
+    /**
+     * 追加行
+     *
+     * @param builder 构建器
+     * @param values 值列表
+     * @param widths 参数
+     */
     private static void appendRow(StringBuilder builder, List<String> values, int[] widths) {
         for (int index = 0; index < values.size(); index++) {
             builder.append(String.format("%-" + (widths[index] + 2) + "s", values.get(index)));

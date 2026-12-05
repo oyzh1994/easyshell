@@ -25,11 +25,24 @@ public final class ShellOracleConnectionWrapper implements InvocationHandler {
 
     private Connection proxy;
 
+    /**
+     * 构造ShellOracleConnectionWrapper实例
+     *
+     * @param connection 连接
+     * @param tunnel 参数
+     */
     private ShellOracleConnectionWrapper(Connection connection, AutoCloseable tunnel) {
         this.connection = connection;
         this.tunnel = tunnel;
     }
 
+    /**
+     * 包装
+     *
+     * @param connection 连接
+     * @param tunnel 参数
+     * @return 处理结果
+     */
     public static Connection wrap(Connection connection, AutoCloseable tunnel) {
         ShellOracleConnectionWrapper handler = new ShellOracleConnectionWrapper(connection, tunnel);
         List<Class<?>> interfaces = new ArrayList<>();
@@ -107,6 +120,9 @@ public final class ShellOracleConnectionWrapper implements InvocationHandler {
         }
     }
 
+    /**
+     * 关闭Tunnel
+     */
     private void closeTunnel() {
         try {
             this.tunnel.close();

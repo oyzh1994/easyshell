@@ -63,6 +63,9 @@ import static org.junit.Assert.assertTrue;
  */
 public class LLMToolsLiveRegressionTest {
 
+    /**
+     * 执行exposesValidToolSpecifications处理
+     */
     @Test
     public void exposesValidToolSpecifications() {
         List<ToolSpecification> mongoSpecs = ToolSpecifications.toolSpecificationsFrom(new ShellMongoLLMTools());
@@ -100,6 +103,9 @@ public class LLMToolsLiveRegressionTest {
                 "get_node_stat", "get_node_acl", "get_all_children_count", "zk_get_server_version")));
     }
 
+    /**
+     * 执行连接ToolsExpose服务端版本处理
+     */
     @Test
     public void connectionToolsExposeServerVersion() {
         List<Object> tools = List.of(
@@ -126,6 +132,9 @@ public class LLMToolsLiveRegressionTest {
         }
     }
 
+    /**
+     * 执行allLlmToolNamesUseSnakeCase处理
+     */
     @Test
     public void allLlmToolNamesUseSnakeCase() {
         List<Object> tools = List.of(
@@ -154,6 +163,9 @@ public class LLMToolsLiveRegressionTest {
         }
     }
 
+    /**
+     * 执行allLlmToolsUseExplicitParameterNames处理
+     */
     @Test
     public void allLlmToolsUseExplicitParameterNames() {
         List<Object> tools = List.of(
@@ -178,6 +190,9 @@ public class LLMToolsLiveRegressionTest {
         }
     }
 
+    /**
+     * 执行rawJdbc结果SetsAreSafelyExposedAs文本Tools处理
+     */
     @Test
     public void rawJdbcResultSetsAreSafelyExposedAsTextTools() {
         List<Object> tools = List.of(
@@ -195,6 +210,9 @@ public class LLMToolsLiveRegressionTest {
         }
     }
 
+    /**
+     * 执行executesToolsThroughAiServices处理
+     */
     @Test
     public void executesToolsThroughAiServices() {
         RecordingTool tool = new RecordingTool();
@@ -208,6 +226,11 @@ public class LLMToolsLiveRegressionTest {
         assertEquals("hello", tool.lastValue.get());
     }
 
+    /**
+     * 执行executesToolsThroughStreamingAiServices处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void executesToolsThroughStreamingAiServices() throws Exception {
         RecordingTool tool = new RecordingTool();
@@ -236,6 +259,11 @@ public class LLMToolsLiveRegressionTest {
         assertTrue(tool.streamToolExecuted.get());
     }
 
+    /**
+     * 执行mongoToolReflectsReal数据库Changes处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void mongoToolReflectsRealDatabaseChanges() throws Throwable {
         Assume.assumeTrue("Enable with -Dllm.live=true", Boolean.getBoolean("llm.live"));
@@ -381,6 +409,11 @@ public class LLMToolsLiveRegressionTest {
         }
     }
 
+    /**
+     * 执行zookeeperToolReflectsReal节点Changes处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void zookeeperToolReflectsRealNodeChanges() throws Throwable {
         Assume.assumeTrue("Enable with -Dllm.live=true", Boolean.getBoolean("llm.live"));
@@ -467,6 +500,13 @@ public class LLMToolsLiveRegressionTest {
         }
     }
 
+    /**
+     * 判断是否为Reachable
+     *
+     * @param host 主机
+     * @param port 端口
+     * @return 是否满足条件
+     */
     private static boolean isReachable(String host, int port) {
         try (Socket socket = new Socket()) {
             socket.connect(new InetSocketAddress(host, port), 1_000);
@@ -476,6 +516,14 @@ public class LLMToolsLiveRegressionTest {
         }
     }
 
+    /**
+     * 查找Mongo记录
+     *
+     * @param client 客户端
+     * @param database 数据库
+     * @param filter 参数
+     * @return 处理结果
+     */
     private static MongoRecord findMongoRecord(ShellMongoClient client, String database, String filter) {
         ShellMongoExecuteResult result = client.executeSingleScript(database,
                 "db.getCollection('users').findOne(" + filter + ");");
@@ -488,8 +536,20 @@ public class LLMToolsLiveRegressionTest {
 
     private interface Assistant {
 
+        /**
+         * 获取chat
+         *
+         * @param message 消息
+         * @return 结果字符串
+         */
         String chat(String message);
 
+        /**
+         * 获取chat流
+         *
+         * @param message 消息
+         * @return 处理结果
+         */
         TokenStream chatStream(String message);
     }
 
@@ -502,6 +562,12 @@ public class LLMToolsLiveRegressionTest {
         private final java.util.concurrent.atomic.AtomicBoolean streamToolExecuted =
                 new java.util.concurrent.atomic.AtomicBoolean();
 
+        /**
+         * 获取记录
+         *
+         * @param value 值
+         * @return 结果字符串
+         */
         @Tool("Record the supplied value")
         public String record(@P(name = "value", value = "Value to record") String value) {
             this.calls.incrementAndGet();
@@ -512,6 +578,11 @@ public class LLMToolsLiveRegressionTest {
 
     private abstract static class ForcedToolModelSupport {
 
+        /**
+         * 获取toolCall响应
+         *
+         * @return 处理结果
+         */
         protected static ChatResponse toolCallResponse() {
             ToolExecutionRequest request = ToolExecutionRequest.builder()
                     .id("call-1")
@@ -523,12 +594,23 @@ public class LLMToolsLiveRegressionTest {
                     .build();
         }
 
+        /**
+         * 获取final响应
+         *
+         * @return 处理结果
+         */
         protected static ChatResponse finalResponse() {
             return ChatResponse.builder()
                     .aiMessage(AiMessage.from("tool-result: hello"))
                     .build();
         }
 
+        /**
+         * 判断是否包含Tool结果
+         *
+         * @param request 请求
+         * @return 是否满足条件
+         */
         protected static boolean hasToolResult(ChatRequest request) {
             return request.messages().stream().anyMatch(ToolExecutionResultMessage.class::isInstance);
         }

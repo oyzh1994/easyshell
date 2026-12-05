@@ -148,6 +148,11 @@ public class ShellSyncManager {
 
     /**
      * 获取同步数据，不包含快捷键。
+     *
+     * @param key 键
+     * @param group 组
+     * @param snippet 参数
+     * @param connect 参数
      */
     public static ShellDataExport getSyncData(boolean key, boolean group,
                                               boolean snippet, boolean connect) throws Exception {
@@ -207,6 +212,12 @@ public class ShellSyncManager {
 
     /**
      * 保存同步数据，不包含快捷键。
+     *
+     * @param data 数据
+     * @param key 键
+     * @param group 组
+     * @param snippet 参数
+     * @param connect 参数
      */
     public static void saveSyncData(ShellDataExport data, boolean key, boolean group,
                                     boolean snippet, boolean connect) throws Exception {

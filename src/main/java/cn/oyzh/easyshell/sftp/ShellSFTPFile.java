@@ -78,14 +78,29 @@ public class ShellSFTPFile implements ShellFile {
      */
     private SVGGlyph icon;
 
+    /**
+     * 获取条目
+     *
+     * @return 获取到的条目
+     */
     public ChannelSftp.LsEntry getEntry() {
         return entry;
     }
 
+    /**
+     * 设置条目
+     *
+     * @param entry 条目
+     */
     public void setEntry(ChannelSftp.LsEntry entry) {
         this.entry = entry;
     }
 
+    /**
+     * 获取Attrs
+     *
+     * @return 获取到的Attrs
+     */
     public SftpATTRS getAttrs() {
         if (this.attrs == null) {
             return this.entry.getAttrs();
@@ -93,10 +108,20 @@ public class ShellSFTPFile implements ShellFile {
         return this.attrs;
     }
 
+    /**
+     * 获取LinkAttrs
+     *
+     * @return 获取到的LinkAttrs
+     */
     public SftpATTRS getLinkAttrs() {
         return linkAttrs;
     }
 
+    /**
+     * 设置LinkAttrs
+     *
+     * @param linkAttrs linkAttrs
+     */
     public void setLinkAttrs(SftpATTRS linkAttrs) {
         this.linkAttrs = linkAttrs;
         if (this.icon != null) {
@@ -104,14 +129,29 @@ public class ShellSFTPFile implements ShellFile {
         }
     }
 
+    /**
+     * 获取Owner
+     *
+     * @return 获取到的Owner
+     */
     public String getOwner() {
         return owner;
     }
 
+    /**
+     * 设置Owner
+     *
+     * @param owner 参数
+     */
     public void setOwner(String owner) {
         this.owner = owner;
     }
 
+    /**
+     * 获取组
+     *
+     * @return 获取到的组
+     */
     public String getGroup() {
         return group;
     }
@@ -126,26 +166,57 @@ public class ShellSFTPFile implements ShellFile {
         this.getAttrs().setSIZE(fileSize);
     }
 
+    /**
+     * 设置组
+     *
+     * @param group 组
+     */
     public void setGroup(String group) {
         this.group = group;
     }
 
+    /**
+     * 设置文件名称
+     *
+     * @param fileName 文件名称
+     */
     public void setFileName(String fileName) {
         this.fileName = fileName;
     }
 
+    /**
+     * 获取父级路径
+     *
+     * @return 获取到的父级路径
+     */
     public String getParentPath() {
         return parentPath;
     }
 
+    /**
+     * 设置父级路径
+     *
+     * @param parentPath 父级路径
+     */
     public void setParentPath(String parentPath) {
         this.parentPath = parentPath;
     }
 
+    /**
+     * 设置图标
+     *
+     * @param icon 图标
+     */
     public void setIcon(SVGGlyph icon) {
         this.icon = icon;
     }
 
+    /**
+     * 构造ShellSFTPFile实例
+     *
+     * @param parentPath 父级路径
+     * @param entry 条目
+     */
     public ShellSFTPFile(String parentPath, ChannelSftp.LsEntry entry) {
         this.parentPath = parentPath;
         this.entry = entry;
@@ -159,6 +230,13 @@ public class ShellSFTPFile implements ShellFile {
         this.updatePermissions();
     }
 
+    /**
+     * 构造ShellSFTPFile实例
+     *
+     * @param parentPath 父级路径
+     * @param fileName 文件名称
+     * @param attrs 参数
+     */
     public ShellSFTPFile(String parentPath, String fileName, SftpATTRS attrs) {
         this.parentPath = parentPath;
         this.fileName = fileName;
@@ -200,6 +278,11 @@ public class ShellSFTPFile implements ShellFile {
 
     private StringProperty permissionsProperty;
 
+    /**
+     * 获取permissions属性
+     *
+     * @return 结果字符串
+     */
     public StringProperty permissionsProperty() {
         if (this.permissionsProperty == null) {
             this.permissionsProperty = new SimpleStringProperty();
@@ -207,6 +290,9 @@ public class ShellSFTPFile implements ShellFile {
         return this.permissionsProperty;
     }
 
+    /**
+     * 更新Permissions
+     */
     protected void updatePermissions() {
         this.permissionsProperty().set(ShellSFTPUtil.formatPermissions(this.getAttrs()));
     }
@@ -226,6 +312,11 @@ public class ShellSFTPFile implements ShellFile {
         this.updatePermissions();
     }
 
+    /**
+     * 获取添加时间
+     *
+     * @return 获取到的添加时间
+     */
     public String getAddTime() {
         if (this.isReturnDirectory() || this.isCurrentFile()) {
             return "";
@@ -260,10 +351,20 @@ public class ShellSFTPFile implements ShellFile {
         this.getAttrs().setACMODTIME(atime, mtime);
     }
 
+    /**
+     * 获取Uid
+     *
+     * @return 获取到的Uid
+     */
     public int getUid() {
         return this.getAttrs().getUId();
     }
 
+    /**
+     * 获取Gid
+     *
+     * @return 获取到的Gid
+     */
     public int getGid() {
         return this.getAttrs().getGId();
     }

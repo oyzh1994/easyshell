@@ -10,6 +10,11 @@ import cn.oyzh.common.util.RegexUtil;
  * @since 2026-06-29
  */
 public class ShellMongoDataImportHelper {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellMongoDataImportHelper() {
+    }
 
     /**
      * 解析值

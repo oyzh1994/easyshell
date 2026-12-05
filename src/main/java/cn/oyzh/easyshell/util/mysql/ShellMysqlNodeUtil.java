@@ -23,7 +23,18 @@ import java.util.List;
  * @since 2025-11-06
  */
 public class ShellMysqlNodeUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellMysqlNodeUtil() {
+    }
 
+    /**
+     * 获取节点值
+     *
+     * @param node 节点
+     * @return 获取到的节点值
+     */
     public static Object getNodeVal(Node node) {
         if (node instanceof ShellDBSetTextFiled textFiled) {
             return textFiled.getValue();
@@ -54,6 +65,12 @@ public class ShellMysqlNodeUtil {
         //        return val;
     }
 
+    /**
+     * 设置节点值
+     *
+     * @param node 节点
+     * @param val 值
+     */
     public static void setNodeVal(Node node, Object val) {
         val = ShellMysqlDataUtil.valueStandardization(val);
         if (node instanceof ShellDBSetTextFiled textFiled) {
@@ -81,10 +98,23 @@ public class ShellMysqlNodeUtil {
         //        }
     }
 
+    /**
+     * 获取generate节点
+     *
+     * @param column 列
+     * @return 处理结果
+     */
     public static Node generateNode(MysqlColumn column) {
         return generateNode(column, true);
     }
 
+    /**
+     * 获取generate节点
+     *
+     * @param column 列
+     * @param handlerDefaultValue 处理器默认值值
+     * @return 处理结果
+     */
     public static Node generateNode(MysqlColumn column, boolean handlerDefaultValue) {
         Node node;
         if (column.isSetType()) {

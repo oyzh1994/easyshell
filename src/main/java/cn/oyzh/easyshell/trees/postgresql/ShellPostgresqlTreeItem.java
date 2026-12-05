@@ -9,7 +9,7 @@ import cn.oyzh.fx.gui.tree.view.RichTreeView;
  * Postgresql数据库树节点
  *
  * @author oyzh
- * @since 2025-11-06
+ * @since 2026-11-06
  */
 public abstract class ShellPostgresqlTreeItem<V extends RichTreeItemValue> extends ShellDBTreeItem<V, ShellPostgresqlClient> {
 

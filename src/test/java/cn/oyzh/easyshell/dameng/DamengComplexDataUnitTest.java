@@ -19,11 +19,17 @@ import static org.junit.Assert.assertTrue;
  */
 public class DamengComplexDataUnitTest {
 
+    /**
+     * 初始化测试环境
+     */
     @Before
     public void setUp() {
         ShellDamengColumnUtil.init();
     }
 
+    /**
+     * 插入SQLSupportsBinarySkipsGeneratedColumns
+     */
     @Test
     public void insertSqlSupportsBinaryAndSkipsGeneratedColumns() {
         DamengColumn id = column("ID", "BIGINT");
@@ -45,6 +51,13 @@ public class DamengComplexDataUnitTest {
         assertFalse(sql, sql.contains("C_VIRTUAL"));
     }
 
+    /**
+     * 获取列
+     *
+     * @param name 名称
+     * @param type 类型
+     * @return 处理结果
+     */
     private static DamengColumn column(String name, String type) {
         DamengColumn column = new DamengColumn(name);
         column.setType(type);

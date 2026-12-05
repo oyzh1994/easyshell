@@ -34,6 +34,9 @@ import static org.junit.Assert.assertTrue;
  */
 public class DBIndexUniquePropertyTest {
 
+    /**
+     * 测试MysqlUniqueIsIndependentFrom索引类型
+     */
     @Test
     public void testMysqlUniqueIsIndependentFromIndexType() {
         MysqlIndex index = new MysqlIndex();
@@ -58,6 +61,9 @@ public class DBIndexUniquePropertyTest {
         assertEquals("BTREE", legacy.getMethod());
     }
 
+    /**
+     * 测试MysqlDefinitionKeepsUniqueStrong类型
+     */
     @Test
     public void testMysqlDefinitionKeepsUniqueAndStrongType() {
         MysqlTable table = new MysqlTable();
@@ -86,6 +92,9 @@ public class DBIndexUniquePropertyTest {
         assertTrue(sql, sql.contains("UNIQUE FULLTEXT INDEX"));
     }
 
+    /**
+     * 测试OtherDatabasesKeepUnique方法Independent
+     */
     @Test
     public void testOtherDatabasesKeepUniqueAndMethodIndependent() {
         MariadbIndex mariadb = new MariadbIndex();
@@ -115,6 +124,9 @@ public class DBIndexUniquePropertyTest {
         assertEquals("HASH", dameng.methodName());
     }
 
+    /**
+     * 测试DamengSpecial索引MethodsArePreserved
+     */
     @Test
     public void testDamengSpecialIndexMethodsArePreserved() {
         DamengIndex bitmap = new DamengIndex();
@@ -151,6 +163,9 @@ public class DBIndexUniquePropertyTest {
         assertTrue(sql, sql.contains("CREATE BITMAP INDEX"));
     }
 
+    /**
+     * 测试复制DoesNotMarkUnique索引AsChanged
+     */
     @Test
     public void testCopyDoesNotMarkUniqueIndexAsChanged() {
         MysqlIndex source = new MysqlIndex();
@@ -166,6 +181,9 @@ public class DBIndexUniquePropertyTest {
         assertFalse(control.isChanged());
     }
 
+    /**
+     * 测试SqliteUniqueToggleRebuildsDefinition
+     */
     @Test
     public void testSqliteUniqueToggleRebuildsDefinition() {
         SQLiteIndexControl index = new SQLiteIndexControl();
@@ -183,6 +201,11 @@ public class DBIndexUniquePropertyTest {
         assertTrue(index.getDefinition().startsWith("CREATE UNIQUE INDEX"));
     }
 
+    /**
+     * 测试索引DesignExposesUniqueAsCheckbox列
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testIndexDesignExposesUniqueAsCheckboxColumn() throws Exception {
         String[] dialects = {"mysql", "mariadb", "oracle", "postgresql", "sqlserver", "dameng", "sqlite"};
@@ -203,6 +226,11 @@ public class DBIndexUniquePropertyTest {
         }
     }
 
+    /**
+     * 测试OnlyMysqlDialectsKeepIndependent索引类型
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testOnlyMysqlDialectsKeepIndependentIndexType() throws Exception {
         String combo = Files.readString(Path.of(
@@ -218,6 +246,11 @@ public class DBIndexUniquePropertyTest {
         assertTrue(combo.contains("default -> this.addItem(\"NORMAL\")"));
     }
 
+    /**
+     * 测试方法OptionsCoverSupportedSpecialIndexes
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testMethodOptionsCoverSupportedSpecialIndexes() throws Exception {
         String combo = Files.readString(Path.of(

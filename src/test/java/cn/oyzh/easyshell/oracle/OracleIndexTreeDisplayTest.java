@@ -24,6 +24,11 @@ import static org.junit.Assert.assertTrue;
  */
 public class OracleIndexTreeDisplayTest {
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Exception 异常
+     */
     @BeforeClass
     public static void setUp() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -50,6 +55,11 @@ public class OracleIndexTreeDisplayTest {
         return index;
     }
 
+    /**
+     * 执行索引节点Shows表Qualified名称处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void indexNodeShowsTableQualifiedName() throws Throwable {
         runOnFx(() -> {
@@ -66,6 +76,11 @@ public class OracleIndexTreeDisplayTest {
         });
     }
 
+    /**
+     * 执行类型节点KeepsLazy数量处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void typeNodeKeepsLazyCount() throws Throwable {
         runOnFx(() -> {

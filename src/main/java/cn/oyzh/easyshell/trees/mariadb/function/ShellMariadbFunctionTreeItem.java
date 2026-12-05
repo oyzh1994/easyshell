@@ -108,9 +108,6 @@ public class ShellMariadbFunctionTreeItem extends ShellDBFunctionTreeItem<ShellD
         }
     }
 
-    /**
-     * 查看函数信息
-     */
     @Override
     public void showInfo() {
         ShellInfoViewFactory.functionInfo(this::loadFunctionInfo);

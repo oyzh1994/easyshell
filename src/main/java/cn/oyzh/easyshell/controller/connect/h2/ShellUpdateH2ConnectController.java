@@ -37,7 +37,7 @@ import java.nio.file.Path;
  *
  * <p>支持文件、远程两种连接模式。</p>
  *
- * @since 2026-11-28
+ * @since 2026-11-29
  */
 @StageAttribute(
         stageStyle = FXStageStyle.EXTENDED,
@@ -165,6 +165,9 @@ public class ShellUpdateH2ConnectController extends StageController {
         return data == null ? "file" : data.toString();
     }
 
+    /**
+     * 测试Connect
+     */
     @FXML
     private void testConnect() {
         ShellConnect connect = this.buildConnect();
@@ -173,6 +176,9 @@ public class ShellUpdateH2ConnectController extends StageController {
         }
     }
 
+    /**
+     * 更新
+     */
     @FXML
     private void update() {
         ShellConnect connect = this.buildConnect();
@@ -192,6 +198,11 @@ public class ShellUpdateH2ConnectController extends StageController {
         }
     }
 
+    /**
+     * 构建Connect
+     *
+     * @return 处理结果
+     */
     private ShellConnect buildConnect() {
         try {
             String mode = this.currentMode();

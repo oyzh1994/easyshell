@@ -19,7 +19,7 @@ import javafx.stage.WindowEvent;
 /**
  * H2 新增模式页面。
  *
- * @since 2026-11-28
+ * @since 2026-09-02
  */
 @StageAttribute(
         stageStyle = FXStageStyle.EXTENDED,
@@ -36,6 +36,9 @@ public class ShellH2SchemaAddController extends StageController {
 
     private ShellH2RootTreeItem connectItem;
 
+    /**
+     * 添加
+     */
     @FXML
     private void add() {
         try {

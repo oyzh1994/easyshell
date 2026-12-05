@@ -26,7 +26,7 @@ import java.util.Objects;
  * HTTP 请求节点。
  *
  * @author oyzh
- * @since 2026-11-07
+ * @since 2026-11-08
  */
 public class ShellHttpRequestTreeItem extends ShellHttpTreeItem<ShellHttpRequestTreeItemValue> {
 
@@ -106,9 +106,6 @@ public class ShellHttpRequestTreeItem extends ShellHttpTreeItem<ShellHttpRequest
         this.tabPane().refreshHomeTab();
     }
 
-    /**
-     * 重命名
-     */
     @Override
     public void rename() {
         String name = MessageBox.prompt(I18nHelper.pleaseInputName(), this.request.getName(), this.getWindow());
@@ -128,9 +125,6 @@ public class ShellHttpRequestTreeItem extends ShellHttpTreeItem<ShellHttpRequest
         this.tabPane().renameRequestTab(this.request.getId(), this.request.getName());
     }
 
-    /**
-     * 删除
-     */
     @Override
     public void delete() {
         if (!MessageBox.confirm(ShellI18nHelper.httpConfirmDelete(this.request.getName()), this.getWindow())) {

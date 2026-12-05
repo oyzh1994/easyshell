@@ -11,7 +11,7 @@ import java.util.Locale;
  * SQLite创建触发器SQL生成器。
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class SQLiteTriggerCreateSqlGenerator extends DBSqlGenerator {
 

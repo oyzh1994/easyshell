@@ -13,6 +13,9 @@ import java.util.List;
  */
 public final class ShellRecordUtil {
 
+    /**
+     * 构造ShellRecordUtil实例
+     */
     private ShellRecordUtil() {
     }
 

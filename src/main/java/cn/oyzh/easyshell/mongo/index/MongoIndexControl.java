@@ -12,7 +12,7 @@ import org.bson.Document;
  * MongoDB 索引编辑控件。
  *
  * @author oyzh
- * @since 2026-11-25
+ * @since 2026-11-26
  */
 public class MongoIndexControl extends MongoIndex {
 
@@ -137,6 +137,11 @@ public class MongoIndexControl extends MongoIndex {
         }
     }
 
+    /**
+     * 获取名称控件
+     *
+     * @return 获取到的名称控件
+     */
     public ClearableTextField getNameControl() {
         ClearableTextField textField = new ClearableTextField();
         if (cn.oyzh.common.util.StringUtil.isBlank(this.getName())) {
@@ -151,6 +156,11 @@ public class MongoIndexControl extends MongoIndex {
         return textField;
     }
 
+    /**
+     * 获取Keys控件
+     *
+     * @return 获取到的Keys控件
+     */
     public ClearableTextField getKeysControl() {
         ClearableTextField textField = new ClearableTextField();
         textField.setFlexWidth("100% - 12");
@@ -163,6 +173,11 @@ public class MongoIndexControl extends MongoIndex {
         return textField;
     }
 
+    /**
+     * 获取Unique控件
+     *
+     * @return 获取到的Unique控件
+     */
     public FXCheckBox getUniqueControl() {
         FXCheckBox checkBox = new FXCheckBox(this.isUnique());
         checkBox.setDisable(this.isIdIndex());
@@ -172,6 +187,11 @@ public class MongoIndexControl extends MongoIndex {
         return checkBox;
     }
 
+    /**
+     * 获取Sparse控件
+     *
+     * @return 获取到的Sparse控件
+     */
     public FXCheckBox getSparseControl() {
         FXCheckBox checkBox = new FXCheckBox(this.isSparse());
         checkBox.setDisable(this.isIdIndex());
@@ -181,6 +201,11 @@ public class MongoIndexControl extends MongoIndex {
         return checkBox;
     }
 
+    /**
+     * 获取Background控件
+     *
+     * @return 获取到的Background控件
+     */
     public FXCheckBox getBackgroundControl() {
         FXCheckBox checkBox = new FXCheckBox(this.isBackground());
         checkBox.setDisable(this.isIdIndex());
@@ -190,6 +215,11 @@ public class MongoIndexControl extends MongoIndex {
         return checkBox;
     }
 
+    /**
+     * 获取Hidden控件
+     *
+     * @return 获取到的Hidden控件
+     */
     public FXCheckBox getHiddenControl() {
         FXCheckBox checkBox = new FXCheckBox(this.isHidden());
         checkBox.setDisable(this.isIdIndex());
@@ -199,6 +229,11 @@ public class MongoIndexControl extends MongoIndex {
         return checkBox;
     }
 
+    /**
+     * 获取ExpireAfterSeconds控件
+     *
+     * @return 获取到的ExpireAfterSeconds控件
+     */
     public NumberTextField getExpireAfterSecondsControl() {
         NumberTextField textField = new NumberTextField();
         textField.setFlexWidth("100% - 12");
@@ -211,6 +246,11 @@ public class MongoIndexControl extends MongoIndex {
         return textField;
     }
 
+    /**
+     * 获取PartialFilterExpression控件
+     *
+     * @return 获取到的PartialFilterExpression控件
+     */
     public ClearableTextField getPartialFilterExpressionControl() {
         ClearableTextField textField = new ClearableTextField();
         textField.setFlexWidth("100% - 12");

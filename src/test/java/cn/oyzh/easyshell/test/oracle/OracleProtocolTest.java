@@ -60,11 +60,17 @@ import static org.junit.Assert.fail;
  */
 public class OracleProtocolTest {
 
+    /**
+     * 初始化列Fields
+     */
     @BeforeClass
     public static void initColumnFields() {
         ShellOracleColumnUtil.init();
     }
 
+    /**
+     * 执行buildsService名称SidDescriptorSslUrls处理
+     */
     @Test
     public void buildsServiceNameSidDescriptorAndSslUrls() {
         DBConnConfig config = new DBConnConfig();
@@ -89,6 +95,9 @@ public class OracleProtocolTest {
                 ShellOracleConnManager.buildConnectionString(config));
     }
 
+    /**
+     * 执行matchesOracleTypesPrecisionScale处理
+     */
     @Test
     public void matchesOracleTypesWithPrecisionAndScale() {
         assertTrue(DBColumnFieldManager.supportTimestamp(DBDialect.ORACLE, "TIMESTAMP(6)"));
@@ -106,6 +115,9 @@ public class OracleProtocolTest {
         assertNull(DBColumnFieldManager.exampleValue(DBDialect.ORACLE, "TIMESTAMP(6)"));
     }
 
+    /**
+     * 执行formatsUnconventionalOracleSQLLiterals处理
+     */
     @Test
     public void formatsUnconventionalOracleSqlLiterals() {
         assertEquals("5-3", ShellOracleDataUtil.valueStandardization(new INTERVALYM("5-3")));
@@ -146,6 +158,11 @@ public class OracleProtocolTest {
                         OffsetDateTime.of(2026, 2, 11, 10, 20, 30, 123456000, ZoneOffset.ofHours(8))));
     }
 
+    /**
+     * 执行parsesIsoTimestamp值列表OnImport处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void parsesIsoTimestampValuesOnImport() throws Exception {
         DBDataImportConfig config = new DBDataImportConfig();
@@ -160,6 +177,11 @@ public class OracleProtocolTest {
                         "2026-02-11T10:20:30.123456", config));
     }
 
+    /**
+     * 执行unescapesEscapedJSON值列表OnImport处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void unescapesEscapedJsonValuesOnImport() throws Exception {
         DBDataImportConfig config = new DBDataImportConfig();
@@ -169,6 +191,11 @@ public class OracleProtocolTest {
                         "{\\\"id\\\":10,\\\"ok\\\":true}", config));
     }
 
+    /**
+     * 执行quotesRaw字符串值列表OnImport处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void quotesRawStringValuesOnImport() throws Exception {
         DBDataImportConfig config = new DBDataImportConfig();
@@ -181,6 +208,11 @@ public class OracleProtocolTest {
                 ShellOracleDataImportHelper.parameterized(varchar, "'abc'", config));
     }
 
+    /**
+     * 执行excludesNonWritableColumnsFromImportSQL处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void excludesNonWritableColumnsFromImportSql() throws Exception {
         OracleColumn id = column("ID", "NUMBER", "DEMO", "T");
@@ -200,6 +232,11 @@ public class OracleProtocolTest {
         assertFalse(sql.contains("C_BFILE"));
     }
 
+    /**
+     * 执行escapesXML类型值列表InXMLExport处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void escapesXmlTypeValuesInXmlExport() throws Exception {
         OracleColumn xml = column("C_XML", "XMLTYPE", "DEMO", "T");
@@ -227,6 +264,9 @@ public class OracleProtocolTest {
         }
     }
 
+    /**
+     * 执行ignoresOracleTimestamp默认值Expressions处理
+     */
     @Test
     public void ignoresOracleTimestampDefaultExpressions() {
         OracleColumn createdAt = column("CREATED_AT", "TIMESTAMP(6)", "DEMO", "USERS");
@@ -237,6 +277,9 @@ public class OracleProtocolTest {
         assertFalse(data.columns().contains("CREATED_AT"));
     }
 
+    /**
+     * 执行treatsSequence默认值AsMissingPrimary键值处理
+     */
     @Test
     public void treatsSequenceDefaultAsMissingPrimaryKeyValue() {
         OracleColumn id = column("ID", "NUMBER", "DEMO", "USERS");
@@ -251,6 +294,9 @@ public class OracleProtocolTest {
         assertTrue(primaryKey.shouldReturnData());
     }
 
+    /**
+     * 执行excludesOracleVirtualColumnsFromDml处理
+     */
     @Test
     public void excludesOracleVirtualColumnsFromDml() {
         OracleColumn username = column("USERNAME", "VARCHAR2", "DEMO", "ALL_TYPE_TEST");
@@ -316,6 +362,9 @@ public class OracleProtocolTest {
         assertTrue(sql.contains("\"C_COLLECTION\""));
     }
 
+    /**
+     * 执行renamesOracleRoutineDefinitionsWithoutChanging内容处理
+     */
     @Test
     public void renamesOracleRoutineDefinitionsWithoutChangingBody() {
         String procedureDefinition = """
@@ -358,6 +407,9 @@ public class OracleProtocolTest {
         }
     }
 
+    /**
+     * 执行generatesSequenceTriggerCompatibleAutoIncrement处理
+     */
     @Test
     public void generatesSequenceTriggerCompatibleAutoIncrement() {
         OracleTable table = new OracleTable();
@@ -388,6 +440,9 @@ public class OracleProtocolTest {
         assertTrue(ddl.contains(":NEW.\"ID\""));
     }
 
+    /**
+     * 执行generatesOracleIdentityWhenExplicitlySelected处理
+     */
     @Test
     public void generatesOracleIdentityWhenExplicitlySelected() {
         OracleTable table = new OracleTable();
@@ -413,6 +468,9 @@ public class OracleProtocolTest {
         assertFalse(ddl.contains("CREATE OR REPLACE TRIGGER"));
     }
 
+    /**
+     * 执行generatesUpdatesOracleVirtualColumns处理
+     */
     @Test
     public void generatesAndUpdatesOracleVirtualColumns() {
         OracleTable table = new OracleTable();
@@ -475,6 +533,11 @@ public class OracleProtocolTest {
         assertFalse(alertSql, alertSql.contains("SET \"TMP_"));
     }
 
+    /**
+     * 执行exposesEditableOracleGenerated列Controls处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void exposesEditableOracleGeneratedColumnControls() throws Exception {
         String fxml = Files.readString(Path.of(
@@ -493,6 +556,9 @@ public class OracleProtocolTest {
         assertTrue(controller.contains("this.column.normalizeGeneratedAttributes()"));
     }
 
+    /**
+     * 将defaultsMissingSizesFallsBack转换为SequenceOnOracle11g
+     */
     @Test
     public void defaultsMissingSizesAndFallsBackToSequenceOnOracle11g() {
         OracleTable table = new OracleTable();
@@ -526,6 +592,9 @@ public class OracleProtocolTest {
         assertTrue(legacyDdl.contains("CREATE OR REPLACE TRIGGER \"DEMO\".\"T1_ID_TRG\""));
     }
 
+    /**
+     * 将convertsExisting列转换为IdentitySequenceTriggerFallback
+     */
     @Test
     public void convertsExistingColumnToIdentityWithSequenceTriggerFallback() {
         OracleTable table = new OracleTable();
@@ -554,6 +623,9 @@ public class OracleProtocolTest {
         assertTrue(ddl, ddl.contains("CREATE OR REPLACE TRIGGER \"APP\".\"USERS_ID_TRG\""));
     }
 
+    /**
+     * 执行rebuildsVirtualColumnsThatReferenceModifiedColumns处理
+     */
     @Test
     public void rebuildsVirtualColumnsThatReferenceModifiedColumns() {
         OracleTable table = new OracleTable();
@@ -595,6 +667,9 @@ public class OracleProtocolTest {
                 "\"DOUBLED\" NUMBER(20) GENERATED ALWAYS AS (\"AMOUNT\" * 2) VIRTUAL"));
     }
 
+    /**
+     * 执行renamesLegacyAutoIncrementObjects处理
+     */
     @Test
     public void renamesLegacyAutoIncrementObjects() {
         OracleTable table = new OracleTable();
@@ -620,6 +695,9 @@ public class OracleProtocolTest {
         assertTrue(ddl.contains("CREATE OR REPLACE TRIGGER \"APP\".\"USERS_USER_ID_TRG\""));
     }
 
+    /**
+     * 执行skips列ModifyWhenOnlyCommentChanges处理
+     */
     @Test
     public void skipsColumnModifyWhenOnlyCommentChanges() {
         OracleTable table = new OracleTable();
@@ -641,6 +719,9 @@ public class OracleProtocolTest {
         assertTrue(sql.contains("COMMENT ON COLUMN"));
     }
 
+    /**
+     * 执行omitsUnchangedNotNullIn列Modify处理
+     */
     @Test
     public void omitsUnchangedNotNullInColumnModify() {
         OracleTable table = new OracleTable();
@@ -661,6 +742,9 @@ public class OracleProtocolTest {
         assertFalse(sql.contains("NOT NULL"));
     }
 
+    /**
+     * 执行preservesCustomSequenceTriggerNames处理
+     */
     @Test
     public void preservesCustomSequenceAndTriggerNames() {
         OracleTable table = new OracleTable();
@@ -691,6 +775,9 @@ public class OracleProtocolTest {
         assertTrue(ddl.contains("SELECT \"APP\".\"CUSTOM_ID_SEQ\".NEXTVAL INTO :NEW.\"USER_ID\""));
     }
 
+    /**
+     * 执行generatesCompatibleSequence视图Ddl处理
+     */
     @Test
     public void generatesCompatibleSequenceAndViewDdl() {
         OracleSequence sequence = new OracleSequence("USER_ID_SEQ");
@@ -723,6 +810,9 @@ public class OracleProtocolTest {
                 .contains("BEQUEATH CURRENT_USER"));
     }
 
+    /**
+     * 执行normalizesFullBareTriggerBodies处理
+     */
     @Test
     public void normalizesFullAndBareTriggerBodies() {
         String fullDdl = "CREATE OR REPLACE TRIGGER \"APP\".\"T\" BEFORE INSERT ON \"APP\".\"USERS\" FOR EACH ROW BEGIN :NEW.\"ID\" := 1; END;";
@@ -732,6 +822,9 @@ public class OracleProtocolTest {
                 ShellOracleHelper.normalizeTriggerBody("BEGIN SELECT 1 INTO :NEW.\"ID\" FROM DUAL; END;"));
     }
 
+    /**
+     * 执行normalizesTriggerWhenClauseParentheses处理
+     */
     @Test
     public void normalizesTriggerWhenClauseWithParentheses() {
         String trigger = """
@@ -754,6 +847,9 @@ public class OracleProtocolTest {
         assertFalse(normalizedMetadata.contains("ALTER TRIGGER"));
     }
 
+    /**
+     * 执行buildsRepeatableOracleDropBlocks处理
+     */
     @Test
     public void buildsRepeatableOracleDropBlocks() {
         String ddl = ShellOracleHelper.buildDropIfExistsSql("TABLE", "USERS");
@@ -765,6 +861,9 @@ public class OracleProtocolTest {
         assertTrue(cascadeDdl.contains("EXECUTE IMMEDIATE 'DROP TABLE \"USERS\" CASCADE CONSTRAINTS'"));
     }
 
+    /**
+     * 执行detectsOracle对象NotFound错误处理
+     */
     @Test
     public void detectsOracleObjectNotFoundErrors() {
         assertTrue(ShellOracleHelper.isObjectNotExists(
@@ -791,6 +890,9 @@ public class OracleProtocolTest {
                 ShellOracleHelper.stripLeadingComments("/* script */\n-- table\nDROP TABLE \"USERS\""));
     }
 
+    /**
+     * 执行splitsOracleSQLPlusPlSQLScripts处理
+     */
     @Test
     public void splitsOracleSqlPlusAndPlSqlScripts() {
         String script = """
@@ -817,6 +919,15 @@ public class OracleProtocolTest {
         assertEquals("SELECT q'{c;d}' FROM DUAL", statements.get(2));
     }
 
+    /**
+     * 获取列
+     *
+     * @param name 名称
+     * @param type 类型
+     * @param schema 参数
+     * @param tableName 表名称
+     * @return 处理结果
+     */
     private static OracleColumn column(String name, String type, String schema, String tableName) {
         OracleColumn column = new OracleColumn();
         column.setName(name);

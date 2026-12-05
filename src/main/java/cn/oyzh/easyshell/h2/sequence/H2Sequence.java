@@ -11,7 +11,7 @@ import cn.oyzh.fx.db.object.DBObject;
  * 本类仅保留方言差异。</p>
  *
  * @author oyzh
- * @since 2026-11-28
+ * @since 2026-11-29
  */
 public class H2Sequence extends DBObject implements DBSequence, ObjectCopier<H2Sequence> {
 

@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
  * <p>EasyShell 转储会生成完整的 schema 限定名。运行 SQL 文件到其它 schema 时，
  * 需要先重写这些限定名，否则显式限定名会覆盖执行会话的目标 schema。</p>
  *
- * @since 2026-11-28
+ * @since 2026-11-29
  */
 public final class H2SqlSchemaRewriter {
 
@@ -31,6 +31,9 @@ public final class H2SqlSchemaRewriter {
                     + "|ALTER\\s+SCHEMA|DROP\\s+SCHEMA(?:\\s+IF\\s+EXISTS)?"
                     + "|SET\\s+SCHEMA)\\s*$");
 
+    /**
+     * 构造H2SqlSchemaRewriter实例
+     */
     private H2SqlSchemaRewriter() {
     }
 
@@ -132,6 +135,13 @@ public final class H2SqlSchemaRewriter {
         return null;
     }
 
+    /**
+     * 判断是否为SchemaQualified
+     *
+     * @param sql SQL
+     * @param offset 偏移量
+     * @return 是否满足条件
+     */
     private static boolean isSchemaQualified(String sql, int offset) {
         int index = offset;
         while (index < sql.length() && Character.isWhitespace(sql.charAt(index))) {
@@ -140,6 +150,14 @@ public final class H2SqlSchemaRewriter {
         return index < sql.length() && sql.charAt(index) == '.';
     }
 
+    /**
+     * 获取skipQuoted
+     *
+     * @param sql SQL
+     * @param start 参数
+     * @param quote 参数
+     * @return 处理结果
+     */
     private static int skipQuoted(String sql, int start, char quote) {
         int index = start + 1;
         while (index < sql.length()) {
@@ -155,10 +173,22 @@ public final class H2SqlSchemaRewriter {
         return sql.length();
     }
 
+    /**
+     * 引用
+     *
+     * @param identifier 参数
+     * @return 结果字符串
+     */
     private static String quote(String identifier) {
         return "\"" + identifier.replace("\"", "\"\"") + "\"";
     }
 
+    /**
+     * 去除引号
+     *
+     * @param identifier 参数
+     * @return 结果字符串
+     */
     private static String unquote(String identifier) {
         if (StringUtil.isBlank(identifier)) {
             return identifier;

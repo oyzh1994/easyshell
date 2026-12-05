@@ -11,7 +11,7 @@ import javafx.beans.property.SimpleObjectProperty;
  * SQLite 字段表格。
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class SQLiteColumnTableView extends FXTableView<SQLiteColumn> {
 
@@ -29,6 +29,13 @@ public class SQLiteColumnTableView extends FXTableView<SQLiteColumn> {
         super.initNode();
     }
 
+    /**
+     * 获取列
+     *
+     * @param title 参数
+     * @param getter 参数
+     * @return 处理结果
+     */
     private FXTableColumn<SQLiteColumn, Object> column(String title, java.util.function.Function<SQLiteColumn, Object> getter) {
         FXTableColumn<SQLiteColumn, Object> column = new FXTableColumn<>(title);
         column.setCellValueFactory(param -> new SimpleObjectProperty<>(getter.apply(param.getValue())));

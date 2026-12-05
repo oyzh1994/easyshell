@@ -38,7 +38,7 @@ import java.util.List;
  * H2表节点
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTreeItemValue, H2Table, ShellH2Client, ShellH2TablesTreeItem> {
 
@@ -346,9 +346,6 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
         });
     }
 
-    /**
-     * 查看表信息
-     */
     @Override
     public void showInfo() {
         ShellInfoViewFactory.tableInfo(this::loadTableInfo);

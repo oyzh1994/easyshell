@@ -14,7 +14,7 @@ import java.util.List;
  * 自定义 LLM 模型表格。
  *
  * @author oyzh
- * @since 2026-11-24
+ * @since 2026-10-31
  */
 public class LLMCustomModelTableView extends FXTableView<LLMCustomModel> {
 
@@ -28,14 +28,29 @@ public class LLMCustomModelTableView extends FXTableView<LLMCustomModel> {
 
     private Runnable deleteAction;
 
+    /**
+     * 设置添加Action
+     *
+     * @param addAction 添加Action
+     */
     public void setAddAction(Runnable addAction) {
         this.addAction = addAction;
     }
 
+    /**
+     * 设置编辑Action
+     *
+     * @param editAction 编辑Action
+     */
     public void setEditAction(Runnable editAction) {
         this.editAction = editAction;
     }
 
+    /**
+     * 设置删除Action
+     *
+     * @param deleteAction 删除Action
+     */
     public void setDeleteAction(Runnable deleteAction) {
         this.deleteAction = deleteAction;
     }

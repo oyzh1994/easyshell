@@ -23,7 +23,9 @@ public class ShellRedisInfoProp {
      */
     private Map<String, JSONObject> props;
 
-    /** 获取属性列表 */
+    /**
+     * 获取属性列表
+     */
     public Map<String, JSONObject> getProps() {
         return props;
     }

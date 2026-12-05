@@ -8,9 +8,17 @@ import cn.oyzh.easyshell.ssh.ShellSSHUtil;
  */
 public final class ShellJSchExecCommandRegression {
 
+    /**
+     * 构造ShellJSchExecCommandRegression实例
+     */
     private ShellJSchExecCommandRegression() {
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         try {
             run();
@@ -22,6 +30,11 @@ public final class ShellJSchExecCommandRegression {
         }
     }
 
+    /**
+     * 执行运行逻辑
+     *
+     * @throws Exception 异常
+     */
     private static void run() throws Exception {
         int hostIndex = Integer.getInteger("test.exec.command.host.index", 1);
         ShellJSchTestHosts.Host host = ShellJSchTestHosts.load(hostIndex);
@@ -44,6 +57,12 @@ public final class ShellJSchExecCommandRegression {
         }
     }
 
+    /**
+     * 验证Unix命令
+     *
+     * @param client 客户端
+     * @throws Exception 异常
+     */
     private static void verifyUnixCommand(ShellSSHClient client) throws Exception {
         requireEquals("exec:a b", client.exec("printf '%s' 'exec:a b'"), "quoted argument");
         requireEquals("EXEC:A B", client.exec("printf '%s' 'exec:a b' | tr a-z A-Z"), "pipeline");
@@ -62,6 +81,12 @@ public final class ShellJSchExecCommandRegression {
         }
     }
 
+    /**
+     * 验证Windows命令
+     *
+     * @param client 客户端
+     * @throws Exception 异常
+     */
     private static void verifyWindowsCommand(ShellSSHClient client) throws Exception {
         if (client.isCmdType()) {
             requireEquals("cmd-before\ncmd-after", client.exec("echo cmd-before&echo cmd-after"), "cmd chaining");
@@ -80,6 +105,11 @@ public final class ShellJSchExecCommandRegression {
         }
     }
 
+    /**
+     * 验证WindowsGitBash
+     *
+     * @param client 客户端
+     */
     private static void verifyWindowsGitBash(ShellSSHClient client) {
         String exists = client.exec("if exist \"C:\\Program Files\\Git\\bin\\bash.exe\" (echo yes)");
         if (!"yes".equals(exists)) {
@@ -96,6 +126,11 @@ public final class ShellJSchExecCommandRegression {
                 "Git Bash wrapper lost PATH: " + path);
     }
 
+    /**
+     * 验证路径Injection
+     *
+     * @param client 客户端
+     */
     private static void verifyPathInjection(ShellSSHClient client) {
         String configured = client.getExportPath();
         require(configured != null && !configured.isBlank(), "configured export path is blank");
@@ -119,12 +154,24 @@ public final class ShellJSchExecCommandRegression {
         require(path.length() > prefix.length(), "exec command replaced remote PATH: " + path);
     }
 
+    /**
+     * 验证RepeatedExecution
+     *
+     * @param client 客户端
+     */
     private static void verifyRepeatedExecution(ShellSSHClient client) {
         for (int i = 0; i < 3; i++) {
             requireEquals("exec-repeat-" + i, client.exec("echo exec-repeat-" + i), "repeated command");
         }
     }
 
+    /**
+     * 校验Equals
+     *
+     * @param expected 参数
+     * @param actual 参数
+     * @param name 名称
+     */
     private static void requireEquals(String expected, String actual, String name) {
         String normalizedExpected = expected == null ? null : expected.replace("\r\n", "\n");
         String normalizedActual = actual == null ? null : actual.replace("\r\n", "\n");
@@ -132,6 +179,12 @@ public final class ShellJSchExecCommandRegression {
                 name + " mismatch: expected=" + normalizedExpected + ", actual=" + normalizedActual);
     }
 
+    /**
+     * 校验
+     *
+     * @param condition 条件
+     * @param message 消息
+     */
     private static void require(boolean condition, String message) {
         if (!condition) {
             throw new IllegalStateException(message);

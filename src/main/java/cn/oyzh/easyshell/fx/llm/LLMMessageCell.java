@@ -77,6 +77,11 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
     private final ChangeListener<Boolean> thinkingCollapsedListener =
             (observable, oldValue, newValue) -> this.refreshText();
 
+    /**
+     * 构造LLMMessageCell实例
+     *
+     * @param thinkingVisible thinkingVisible
+     */
     public LLMMessageCell(BooleanProperty thinkingVisible) {
         this.thinkingVisible = thinkingVisible;
         this.getStyleClass().add("llm-message-cell");
@@ -239,6 +244,9 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
         return item.isUser() || item.isError() ? EditorFormatType.RAW : EditorFormatType.LLM_CHAT;
     }
 
+    /**
+     * 刷新文本
+     */
     private void refreshText() {
         LLMMessage item = this.getItem();
         if (item != null) {
@@ -252,12 +260,23 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
         }
     }
 
+    /**
+     * 更新文本Visibility
+     *
+     * @param displayText display文本
+     */
     private void updateTextVisibility(String displayText) {
         boolean visible = displayText != null && !displayText.isBlank();
         this.text.setManaged(visible);
         this.text.setVisible(visible);
     }
 
+    /**
+     * 获取display文本
+     *
+     * @param item 参数
+     * @return 结果字符串
+     */
     private String displayText(LLMMessage item) {
         String thinking = item.getThinking();
         String message = item.getMessage();

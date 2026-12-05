@@ -38,12 +38,19 @@ public class RDPInputHandler {
     
     private DataOutputStream outputStream;
     
+    /**
+     * 构造RDPInputHandler实例
+     *
+     * @param outputStream 输出流
+     */
     public RDPInputHandler(DataOutputStream outputStream) {
         this.outputStream = outputStream;
     }
     
     /**
      * 处理鼠标移动事件
+     *
+     * @param event 事件
      */
     public void handleMouseMove(MouseEvent event) throws IOException {
         int x = (int) event.getX();
@@ -54,6 +61,8 @@ public class RDPInputHandler {
     
     /**
      * 处理鼠标按下事件
+     *
+     * @param event 事件
      */
     public void handleMousePressed(MouseEvent event) throws IOException {
         int x = (int) event.getX();
@@ -73,6 +82,8 @@ public class RDPInputHandler {
     
     /**
      * 处理鼠标释放事件
+     *
+     * @param event 事件
      */
     public void handleMouseReleased(MouseEvent event) throws IOException {
         int x = (int) event.getX();
@@ -92,6 +103,11 @@ public class RDPInputHandler {
     
     /**
      * 发送鼠标事件到 RDP 服务器
+     *
+     * @param x 参数
+     * @param y 参数
+     * @param flags 参数
+     * @param wheelData wheel数据
      */
     private void sendMouseEvent(int x, int y, int flags, int wheelData) throws IOException {
         ByteBuffer buffer = ByteBuffer.allocate(6);
@@ -106,6 +122,8 @@ public class RDPInputHandler {
     
     /**
      * 处理键盘按下事件
+     *
+     * @param event 事件
      */
     public void handleKeyPressed(KeyEvent event) throws IOException {
         int scanCode = mapKeyToScanCode(event.getCode());
@@ -122,6 +140,8 @@ public class RDPInputHandler {
     
     /**
      * 处理键盘释放事件
+     *
+     * @param event 事件
      */
     public void handleKeyReleased(KeyEvent event) throws IOException {
         int scanCode = mapKeyToScanCode(event.getCode());
@@ -138,6 +158,9 @@ public class RDPInputHandler {
     
     /**
      * 发送键盘事件到 RDP 服务器
+     *
+     * @param scanCode scan代码
+     * @param flags 参数
      */
     private void sendKeyboardEvent(int scanCode, int flags) throws IOException {
         ByteBuffer buffer = ByteBuffer.allocate(2);
@@ -151,6 +174,8 @@ public class RDPInputHandler {
     
     /**
      * JavaFX KeyCode 映射到 RDP 扫描码
+     *
+     * @param code 代码
      */
     private int mapKeyToScanCode(KeyCode code) {
         switch (code) {
@@ -240,6 +265,8 @@ public class RDPInputHandler {
     
     /**
      * 检查是否为扩展键（需要设置 extended 标志）
+     *
+     * @param code 代码
      */
     private boolean isExtendedKey(KeyCode code) {
         switch (code) {
@@ -265,6 +292,9 @@ public class RDPInputHandler {
     
     /**
      * 发送输入事件到 RDP 服务器
+     *
+     * @param eventType 事件类型
+     * @param eventData 事件数据
      */
     private void sendInputEvent(int eventType, byte[] eventData) throws IOException {
         ByteBuffer buffer = ByteBuffer.allocate(6 + eventData.length);

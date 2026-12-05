@@ -26,9 +26,17 @@ import java.util.concurrent.TimeUnit;
  */
 public final class ShellJSchAgentAuthRegression {
 
+    /**
+     * 构造ShellJSchAgentAuthRegression实例
+     */
     private ShellJSchAgentAuthRegression() {
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         try {
             run();
@@ -40,6 +48,11 @@ public final class ShellJSchAgentAuthRegression {
         }
     }
 
+    /**
+     * 执行运行逻辑
+     *
+     * @throws Exception 异常
+     */
     private static void run() throws Exception {
         String host = System.getenv().getOrDefault("EASYSHELL_AGENT_HOST", "127.0.0.1");
         int port = Integer.parseInt(System.getenv().getOrDefault("EASYSHELL_AGENT_PORT", "2222"));
@@ -81,6 +94,11 @@ public final class ShellJSchAgentAuthRegression {
                 + ", sftp=PASS, unauthorized=rejected");
     }
 
+    /**
+     * 验证AgentIdentities
+     *
+     * @throws Exception 异常
+     */
     private static void verifyAgentIdentities() throws Exception {
         AgentIdentityRepository repository = JschUtil.initAgentIdentityRepository();
         List<Identity> identities = new ArrayList<>(repository.getIdentities());
@@ -88,6 +106,15 @@ public final class ShellJSchAgentAuthRegression {
         System.out.println("ssh-agent identities=" + identities.size());
     }
 
+    /**
+     * 验证SequentialConnections
+     *
+     * @param host 主机
+     * @param port 端口
+     * @param user 用户
+     * @param iterations 参数
+     * @throws Exception 异常
+     */
     private static void verifySequentialConnections(String host, int port, String user, int iterations)
             throws Exception {
         long start = System.currentTimeMillis();
@@ -103,6 +130,13 @@ public final class ShellJSchAgentAuthRegression {
                 + ", elapsed=" + (System.currentTimeMillis() - start) + "ms");
     }
 
+    /**
+     * 验证连接Reuse
+     *
+     * @param host 主机
+     * @param port 端口
+     * @param user 用户
+     */
     private static void verifyConnectionReuse(String host, int port, String user) {
         long start = System.currentTimeMillis();
         try (ShellSSHClient client = newAgentClient(host, port, user)) {
@@ -115,6 +149,15 @@ public final class ShellJSchAgentAuthRegression {
         System.out.println("agent connection reuse=5, elapsed=" + (System.currentTimeMillis() - start) + "ms");
     }
 
+    /**
+     * 验证Sftp
+     *
+     * @param host 主机
+     * @param port 端口
+     * @param user 用户
+     * @param marker 参数
+     * @throws Exception 异常
+     */
     private static void verifySftp(String host, int port, String user, String marker) throws Exception {
         String remote = "/tmp/" + marker + ".txt";
         String content = marker + "-sftp";
@@ -144,6 +187,15 @@ public final class ShellJSchAgentAuthRegression {
         System.out.println("agent SFTP upload/download=PASS");
     }
 
+    /**
+     * 验证ConcurrentConnections
+     *
+     * @param host 主机
+     * @param port 端口
+     * @param user 用户
+     * @param concurrency 参数
+     * @throws Exception 异常
+     */
     private static void verifyConcurrentConnections(String host, int port, String user, int concurrency)
             throws Exception {
         ExecutorService executor = Executors.newFixedThreadPool(concurrency);
@@ -181,6 +233,15 @@ public final class ShellJSchAgentAuthRegression {
                 + ", elapsed=" + (System.currentTimeMillis() - start) + "ms");
     }
 
+    /**
+     * 验证UnauthorizedAgent键Rejected
+     *
+     * @param passwordClient 密码客户端
+     * @param authorizedKey authorized键
+     * @param host 主机
+     * @param port 端口
+     * @param user 用户
+     */
     private static void verifyUnauthorizedAgentKeyRejected(ShellSSHClient passwordClient,
                                                             ShellAuthorizedKey authorizedKey,
                                                             String host, int port, String user) {
@@ -198,11 +259,26 @@ public final class ShellJSchAgentAuthRegression {
         }
     }
 
+    /**
+     * 校验Exec
+     *
+     * @param client 客户端
+     * @param expected 参数
+     */
     private static void requireExec(ShellSSHClient client, String expected) {
         String output = client.exec("printf '%s' " + quote(expected), 10000);
         require(output != null && output.contains(expected), "agent Exec output mismatch: " + expected);
     }
 
+    /**
+     * 获取authorizePublic键
+     *
+     * @param client 客户端
+     * @param publicKey public键
+     * @param marker 参数
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static ShellAuthorizedKey authorizePublicKey(ShellSSHClient client, Path publicKey, String marker)
             throws Exception {
         String keyLine = publicKeyLine(publicKey, marker);
@@ -230,6 +306,12 @@ public final class ShellJSchAgentAuthRegression {
         return new ShellAuthorizedKey(authorizedKeys, backup, existed, marker);
     }
 
+    /**
+     * 删除Authorized键
+     *
+     * @param client 客户端
+     * @param key 键
+     */
     private static void removeAuthorizedKey(ShellSSHClient client, ShellAuthorizedKey key) {
         String temporary = key.authorizedKeys + ".tmp";
         client.exec("grep -vF " + quote(key.marker) + " " + quote(key.authorizedKeys)
@@ -238,6 +320,12 @@ public final class ShellJSchAgentAuthRegression {
                 + "chmod 600 " + quote(key.authorizedKeys), 10000);
     }
 
+    /**
+     * 恢复Authorized键
+     *
+     * @param client 客户端
+     * @param key 键
+     */
     private static void restoreAuthorizedKey(ShellSSHClient client, ShellAuthorizedKey key) {
         if (key.existed) {
             String output = client.exec("cp -p " + quote(key.backup) + " " + quote(key.authorizedKeys)
@@ -253,20 +341,55 @@ public final class ShellJSchAgentAuthRegression {
         }
     }
 
+    /**
+     * 获取public键行
+     *
+     * @param publicKey public键
+     * @param marker 参数
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private static String publicKeyLine(Path publicKey, String marker) throws Exception {
         String[] parts = Files.readString(publicKey, StandardCharsets.UTF_8).trim().split("\\s+");
         require(parts.length >= 2, "agent public key format is invalid");
         return parts[0] + " " + parts[1] + " " + marker;
     }
 
+    /**
+     * 创建密码客户端
+     *
+     * @param host 主机
+     * @param port 端口
+     * @param user 用户
+     * @param password 密码
+     * @return 处理结果
+     */
     private static ShellSSHClient newPasswordClient(String host, int port, String user, String password) {
         return newClient(host, port, user, "password", password);
     }
 
+    /**
+     * 创建Agent客户端
+     *
+     * @param host 主机
+     * @param port 端口
+     * @param user 用户
+     * @return 处理结果
+     */
     private static ShellSSHClient newAgentClient(String host, int port, String user) {
         return newClient(host, port, user, "sshAgent", null);
     }
 
+    /**
+     * 创建客户端
+     *
+     * @param host 主机
+     * @param port 端口
+     * @param user 用户
+     * @param authMethod auth方法
+     * @param password 密码
+     * @return 处理结果
+     */
     private static ShellSSHClient newClient(String host, int port, String user,
                                             String authMethod, String password) {
         ShellConnect connect = new ShellConnect();
@@ -281,6 +404,12 @@ public final class ShellJSchAgentAuthRegression {
         return client;
     }
 
+    /**
+     * 校验Env
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     private static String requireEnv(String name) {
         String value = System.getenv(name);
         if (value == null || value.isBlank()) {
@@ -289,10 +418,22 @@ public final class ShellJSchAgentAuthRegression {
         return value;
     }
 
+    /**
+     * 引用
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String quote(String value) {
         return "'" + value.replace("'", "'\"'\"'") + "'";
     }
 
+    /**
+     * 校验
+     *
+     * @param condition 条件
+     * @param message 消息
+     */
     private static void require(boolean condition, String message) {
         if (!condition) {
             throw new IllegalStateException(message);

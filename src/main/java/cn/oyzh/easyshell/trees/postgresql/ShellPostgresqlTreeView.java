@@ -10,7 +10,7 @@ import cn.oyzh.easyshell.trees.postgresql.root.ShellPostgresqlRootTreeItem;
  * Postgresql数据库树视图
  *
  * @author oyzh
- * @since 2025-11-06
+ * @since 2026-11-06
  */
 public class ShellPostgresqlTreeView extends ShellDBTreeView<ShellPostgresqlClient> {
 

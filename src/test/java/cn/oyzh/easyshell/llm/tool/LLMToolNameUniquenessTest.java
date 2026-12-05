@@ -20,6 +20,11 @@ public class LLMToolNameUniquenessTest {
     private static final Pattern TOOL_NAME = Pattern.compile(
             "@Tool\\(name\\s*=\\s*\"([^\"]+)\"");
 
+    /**
+     * 执行allAnnotatedToolNamesAreGloballyUnique处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void allAnnotatedToolNamesAreGloballyUnique() throws Exception {
         Path root = Path.of("src/main/java");

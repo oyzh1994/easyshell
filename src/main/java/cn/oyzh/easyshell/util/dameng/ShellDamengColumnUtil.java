@@ -10,6 +10,11 @@ import cn.oyzh.fx.db.DBDialect;
  * @since 2026-09-02
  */
 public class ShellDamengColumnUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellDamengColumnUtil() {
+    }
 
     private static boolean initialized;
 
@@ -252,10 +257,21 @@ public class ShellDamengColumnUtil {
         putFiled(doublePrecisionField);
     }
 
+    /**
+     * 放入Filed
+     *
+     * @param columnField 列字段
+     */
     private static void putFiled(DBColumnField columnField) {
         DBColumnFieldManager.putFiled(DBDialect.DAMENG, columnField);
     }
 
+    /**
+     * 获取默认值值
+     *
+     * @param type 类型
+     * @return 处理结果
+     */
     public static Object defaultValue(String type) {
         if (DBColumnFieldManager.supportDefaultValue(DBDialect.DAMENG, type)) {
             if (DBColumnFieldManager.supportDigits(DBDialect.DAMENG, type)) {

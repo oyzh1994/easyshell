@@ -8,10 +8,15 @@ import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
  * MongoDB 视图节点值。
  *
  * @author oyzh
- * @since 2026-11-25
+ * @since 2025-11-06
  */
 public class ShellMongoViewTreeItemValue extends RichTreeItemValue {
 
+    /**
+     * 构造ShellMongoViewTreeItemValue实例
+     *
+     * @param item 参数
+     */
     public ShellMongoViewTreeItemValue(ShellMongoViewTreeItem item) {
         super(item);
         super.setRichMode(true);

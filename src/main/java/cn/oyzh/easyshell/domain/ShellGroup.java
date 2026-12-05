@@ -38,12 +38,18 @@ public class ShellGroup extends AppGroup {
         super(gid, name, expand);
     }
 
-    /** 获取标签 */
+    /**
+     * 获取标签
+     */
     public String getTags() {
         return this.tags;
     }
 
-    /** 设置标签 */
+    /**
+     * 设置标签
+     *
+     * @param tags 参数
+     */
     public void setTags(String tags) {
         this.tags = tags;
     }

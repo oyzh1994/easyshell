@@ -27,6 +27,11 @@ import static org.junit.Assert.assertTrue;
  */
 public class DatabaseTerminalCommandTest {
 
+    /**
+     * 测试Help清空Commands
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testHelpAndClearCommands() throws Exception {
         this.assertBuiltInCommands(MysqlTerminalPane.TERMINAL_NAME, MysqlTerminalManager::registerHandlers);
@@ -43,6 +48,13 @@ public class DatabaseTerminalCommandTest {
 //        this.assertUseCommand(SqlServerTerminalPane.TERMINAL_NAME, "use dbo;", SqlServerUseTerminalCommandHandler.class);
     }
 
+    /**
+     * 断言BuiltInCommands
+     *
+     * @param terminalName 终端名称
+     * @param register 参数
+     * @throws Exception 异常
+     */
     private void assertBuiltInCommands(String terminalName, Runnable register) throws Exception {
         register.run();
         assertTrue(TerminalManager.findHandler(terminalName, "help") instanceof HelpTerminalCommandHandler);
@@ -56,6 +68,13 @@ public class DatabaseTerminalCommandTest {
         assertTrue(clearHisCommand.isClearHis());
     }
 
+    /**
+     * 断言Use命令
+     *
+     * @param terminalName 终端名称
+     * @param input 输入
+     * @param handlerType 处理器类型
+     */
     private void assertUseCommand(String terminalName, String input, Class<?> handlerType) {
         assertTrue(handlerType.isInstance(TerminalManager.findHandler(terminalName, input)));
     }

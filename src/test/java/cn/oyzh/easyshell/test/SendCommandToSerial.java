@@ -16,6 +16,11 @@ import java.util.Scanner;
  * @since 2025-04-24
  */
 public class SendCommandToSerial {
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         // 替换为你的虚拟串口设备路径
         String portName = "/dev/pts/2";

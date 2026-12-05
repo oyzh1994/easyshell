@@ -21,6 +21,11 @@ import javafx.stage.Stage;
  */
 public class NodeTest extends Application {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         launch(NodeTest.class, args);
     }
@@ -33,6 +38,11 @@ public class NodeTest extends Application {
         stage.setTitle("node test");
     }
 
+    /**
+     * 执行test1处理
+     *
+     * @param stage 阶段
+     */
     private void test1(Stage stage) {
 
         Button button = new Button("新页面");
@@ -72,6 +82,11 @@ public class NodeTest extends Application {
 
     public static class NodeTestStarter {
 
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         */
         public static void main(String[] args) {
             NodeTest.main(args);
         }

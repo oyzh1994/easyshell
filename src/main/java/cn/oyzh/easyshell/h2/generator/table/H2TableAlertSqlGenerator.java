@@ -25,7 +25,7 @@ import java.util.Map;
  * <p>H2 支持标准 ALTER TABLE，字段与约束更新使用 ALTER 序列而非临时表重建。</p>
  *
  * @author oyzh
- * @since 2026-11-28
+ * @since 2026-11-29
  */
 public class H2TableAlertSqlGenerator extends DBSqlGenerator {
 
@@ -165,6 +165,7 @@ public class H2TableAlertSqlGenerator extends DBSqlGenerator {
      * @param tableName  表名称
      * @param columnName 数据库中的字段名称
      * @param column     新字段定义
+     * @param schema 参数
      */
     private static void appendColumnAlterScripts(List<String> scripts, String schema, String tableName,
                                                  String columnName, DBColumn column) {
@@ -207,6 +208,12 @@ public class H2TableAlertSqlGenerator extends DBSqlGenerator {
         }
     }
 
+    /**
+     * 获取renamedColumns
+     *
+     * @param columns 参数
+     * @return 结果字符串
+     */
     private static Map<String, String> renamedColumns(List<DBColumn> columns) {
         Map<String, String> result = new LinkedHashMap<>();
         if (columns == null) {

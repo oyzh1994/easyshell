@@ -18,15 +18,23 @@ import java.util.Objects;
  * 此类仅保留 SQLite 特有的类型、WITHOUT ROWID、STRICT、约束与字段集合。</p>
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class SQLiteTable extends DBObject implements DBTable, ObjectCopier<SQLiteTable>, ObjectComparator<SQLiteTable> {
 
+    /**
+     * 构造SQLiteTable实例
+     */
     public SQLiteTable() {
         this.setDbName("main");
         this.setType("table");
     }
 
+    /**
+     * 构造SQLiteTable实例
+     *
+     * @param name 名称
+     */
     public SQLiteTable(String name) {
         this.setName(name);
         this.setDbName("main");

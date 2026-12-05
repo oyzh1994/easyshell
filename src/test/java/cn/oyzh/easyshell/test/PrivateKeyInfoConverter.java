@@ -31,6 +31,8 @@ public class PrivateKeyInfoConverter {
 
     /**
      * 将PrivateKeyInfo转换为KeyPair（支持RSA算法）
+     *
+     * @param privateKeyInfo private键信息
      */
     public static KeyPair convertToKeyPair(PrivateKeyInfo privateKeyInfo) throws Exception {
         // 获取算法标识符
@@ -46,6 +48,8 @@ public class PrivateKeyInfoConverter {
 
     /**
      * 处理RSA私钥转换
+     *
+     * @param privateKeyInfo private键信息
      */
     private static KeyPair convertRSAPrivateKeyInfoToKeyPair(PrivateKeyInfo privateKeyInfo) throws Exception {
         // 正确解析RSA私钥结构
@@ -67,6 +71,8 @@ public class PrivateKeyInfoConverter {
 
     /**
      * 从RSAPrivateKey创建KeyPair
+     *
+     * @param rsaPrivateKey rsaPrivate键
      */
     private static KeyPair createRSAKeyPair(RSAPrivateKey rsaPrivateKey) throws Exception {
         // 获取RSA参数
@@ -93,6 +99,8 @@ public class PrivateKeyInfoConverter {
 
     /**
      * 使用JcaPEMKeyConverter进行转换（备选方案）
+     *
+     * @param privateKeyInfo private键信息
      */
     public static KeyPair convertWithJcaPEMKeyConverter(PrivateKeyInfo privateKeyInfo) throws PEMException {
         JcaPEMKeyConverter converter = new JcaPEMKeyConverter().setProvider("BC");

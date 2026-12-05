@@ -18,6 +18,11 @@ import cn.oyzh.i18n.I18nHelper;
  * @since 2023-08-16
  */
 public class ShellConnectUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellConnectUtil() {
+    }
 
     // /**
     //  * 关闭连接

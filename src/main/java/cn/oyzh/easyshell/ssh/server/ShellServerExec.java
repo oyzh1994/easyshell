@@ -1511,6 +1511,12 @@ public class ShellServerExec implements AutoCloseable {
         return StandardCharsets.UTF_8.name();
     }
 
+    /**
+     * 判断是否为Supported字符集
+     *
+     * @param charset 字符集
+     * @return 是否满足条件
+     */
     private boolean isSupportedCharset(String charset) {
         if (StringUtil.isBlank(charset)) {
             return false;

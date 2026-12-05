@@ -10,7 +10,7 @@ import cn.oyzh.fx.db.object.DBObject;
  * MariaDB事件
  *
  * @author oyzh
- * @since 2026-10-09
+ * @since 2025-11-06
  */
 public class MariadbEvent extends DBObject implements DBEvent, ObjectCopier<MariadbEvent>, ObjectComparator<MariadbEvent> {
 

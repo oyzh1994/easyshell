@@ -16,7 +16,7 @@ import javafx.scene.Cursor;
  * MariaDB 事件设计标签页
  *
  * @author oyzh
- * @since 2026-10-09
+ * @since 2025-11-06
  */
 public class ShellMariadbEventDesignTab extends ShellMariadbBaseTab {
 

@@ -15,7 +15,7 @@ import cn.oyzh.fx.db.object.DBObject;
  * 此类仅保留 Oracle 的方言差异。</p>
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2025-11-06
  */
 public class OracleView extends DBObject implements DBView, ObjectCopier<OracleView>, ObjectComparator<OracleView> {
 

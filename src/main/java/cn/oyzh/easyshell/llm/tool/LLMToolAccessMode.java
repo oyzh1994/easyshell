@@ -26,6 +26,12 @@ public enum LLMToolAccessMode {
      */
     COMPLETE;
 
+    /**
+     * 从Ordinal
+     *
+     * @param ordinal 参数
+     * @return 处理结果
+     */
     public static LLMToolAccessMode fromOrdinal(int ordinal) {
         LLMToolAccessMode[] modes = values();
         return ordinal < 0 || ordinal >= modes.length

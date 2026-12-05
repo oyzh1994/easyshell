@@ -9,6 +9,11 @@ import cn.oyzh.easyshell.event.ShellEventUtil;
  * @since 2025-04-21
  */
 public class ShellClientActionUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellClientActionUtil() {
+    }
 
     /**
      * 触发客户端动作事件

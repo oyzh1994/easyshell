@@ -8,6 +8,9 @@ import static org.junit.Assert.assertTrue;
 
 public class LLMSessionContextTest {
 
+    /**
+     * 执行buildsAuthoritative上下文From会话Tab处理
+     */
     @Test
     public void buildsAuthoritativeContextFromSessionTab() {
         LLMSessionTab tab = new LLMSessionTab("tab-1", "server-a");
@@ -29,6 +32,9 @@ public class LLMSessionContextTest {
         assertFalse(prompt.toLowerCase().contains("password"));
     }
 
+    /**
+     * 执行local会话TargetsLocalMachine处理
+     */
     @Test
     public void localSessionTargetsTheLocalMachine() {
         LLMSessionContext context = new LLMSessionContext(

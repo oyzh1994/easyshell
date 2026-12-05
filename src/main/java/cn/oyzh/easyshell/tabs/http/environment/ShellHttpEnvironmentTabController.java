@@ -25,7 +25,7 @@ import java.util.concurrent.Future;
  * HTTP 环境标签页控制器。
  *
  * @author oyzh
- * @since 2026-11-07
+ * @since 2026-11-08
  */
 public class ShellHttpEnvironmentTabController extends RichTabController {
 
@@ -172,11 +172,17 @@ public class ShellHttpEnvironmentTabController extends RichTabController {
         }
     }
 
+    /**
+     * 添加值
+     */
     @FXML
     private void addValue() {
         this.valuesTable.addRow();
     }
 
+    /**
+     * 删除值
+     */
     @FXML
     private void deleteValue() {
         this.valuesTable.deleteSelectedRow();

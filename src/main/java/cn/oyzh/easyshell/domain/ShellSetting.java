@@ -455,6 +455,8 @@ public class ShellSetting extends AppSetting {
 
     /**
      * 设置redis键加载上限
+     *
+     * @param keyLoadLimit 键加载限制
      */
     public void setKeyLoadLimit(int keyLoadLimit) {
         this.keyLoadLimit = keyLoadLimit;
@@ -462,6 +464,8 @@ public class ShellSetting extends AppSetting {
 
     /**
      * 设置redis行页码限制
+     *
+     * @param rowPageLimit 行Page限制
      */
     public void setRowPageLimit(int rowPageLimit) {
         this.rowPageLimit = rowPageLimit;
@@ -483,6 +487,8 @@ public class ShellSetting extends AppSetting {
 
     /**
      * 设置是否连接后收起左侧
+     *
+     * @param hiddenLeftAfterConnected hiddenLeftAfterConnected
      */
     public void setHiddenLeftAfterConnected(boolean hiddenLeftAfterConnected) {
         this.hiddenLeftAfterConnected = hiddenLeftAfterConnected;
@@ -532,6 +538,8 @@ public class ShellSetting extends AppSetting {
 
     /**
      * 设置是否显示标签序号
+     *
+     * @param showTabIndex showTab索引
      */
     public void setShowTabIndex(boolean showTabIndex) {
         this.showTabIndex = showTabIndex;
@@ -546,6 +554,8 @@ public class ShellSetting extends AppSetting {
 
     /**
      * 设置是否显示字段类型
+     *
+     * @param showColumnType show列类型
      */
     public void setShowColumnType(boolean showColumnType) {
         this.showColumnType = showColumnType;
@@ -560,6 +570,8 @@ public class ShellSetting extends AppSetting {
 
     /**
      * 设置是否显示字段注释
+     *
+     * @param showColumnComment show列Comment
      */
     public void setShowColumnComment(boolean showColumnComment) {
         this.showColumnComment = showColumnComment;
@@ -1011,6 +1023,8 @@ public class ShellSetting extends AppSetting {
 
     /**
      * 设置x11目录
+     *
+     * @param x11Path x11路径
      */
     @Deprecated
     public void setX11Path(String x11Path) {
@@ -1058,6 +1072,7 @@ public class ShellSetting extends AppSetting {
     /**
      * 设置终端背景图片
      *
+     * @param termBackgroundImage termBackground图片
      * @deprecated 终端背景图已由主窗口背景图统一替代，后续版本将移除。
      */
     @Deprecated
@@ -1074,6 +1089,8 @@ public class ShellSetting extends AppSetting {
 
     /**
      * 设置主窗口背景图片
+     *
+     * @param windowBackgroundImage 窗口Background图片
      */
     public void setWindowBackgroundImage(String windowBackgroundImage) {
         this.windowBackgroundImage = windowBackgroundImage;
@@ -1088,6 +1105,8 @@ public class ShellSetting extends AppSetting {
 
     /**
      * 设置主窗口背景图片透明度
+     *
+     * @param windowBackgroundOpacity 窗口BackgroundOpacity
      */
     public void setWindowBackgroundOpacity(int windowBackgroundOpacity) {
         this.windowBackgroundOpacity = windowBackgroundOpacity;
@@ -1102,6 +1121,8 @@ public class ShellSetting extends AppSetting {
 
     /**
      * 设置是否启用背景图
+     *
+     * @param enableBackgroundImage enableBackground图片
      */
     public void setEnableBackgroundImage(boolean enableBackgroundImage) {
         this.enableBackgroundImage = enableBackgroundImage;
@@ -1116,6 +1137,8 @@ public class ShellSetting extends AppSetting {
 
     /**
      * 设置终端类型
+     *
+     * @param termType term类型
      */
     public void setTermType(String termType) {
         this.termType = termType;
@@ -1133,6 +1156,8 @@ public class ShellSetting extends AppSetting {
 
     /**
      * 设置终端引擎
+     *
+     * @param terminalEngine 终端Engine
      */
     public void setTerminalEngine(String terminalEngine) {
         this.terminalEngine = terminalEngine;
@@ -1147,6 +1172,8 @@ public class ShellSetting extends AppSetting {
 
     /**
      * 设置是否终端蜂鸣声
+     *
+     * @param termBeep termBeep
      */
     public void setTermBeep(boolean termBeep) {
         this.termBeep = termBeep;
@@ -1161,6 +1188,8 @@ public class ShellSetting extends AppSetting {
 
     /**
      * 设置终端光标样式
+     *
+     * @param termCursorStyle termCursorStyle
      */
     public void setTermCursorStyle(int termCursorStyle) {
         this.termCursorStyle = termCursorStyle;
@@ -1175,6 +1204,8 @@ public class ShellSetting extends AppSetting {
 
     /**
      * 设置终端光标闪烁
+     *
+     * @param termCursorBlinks termCursorBlinks
      */
     public void setTermCursorBlinks(Integer termCursorBlinks) {
         this.termCursorBlinks = termCursorBlinks;
@@ -1189,6 +1220,8 @@ public class ShellSetting extends AppSetting {
 
     /**
      * 设置终端最大行数
+     *
+     * @param termMaxLineCount term最大值行数量
      */
     public void setTermMaxLineCount(Integer termMaxLineCount) {
         this.termMaxLineCount = termMaxLineCount;
@@ -1203,6 +1236,8 @@ public class ShellSetting extends AppSetting {
 
     /**
      * 设置是否终端选中时复制
+     *
+     * @param termCopyOnSelected term复制OnSelected
      */
     public void setTermCopyOnSelected(boolean termCopyOnSelected) {
         this.termCopyOnSelected = termCopyOnSelected;
@@ -1218,6 +1253,8 @@ public class ShellSetting extends AppSetting {
 
     /**
      * 设置是否终端鼠标中键粘贴
+     *
+     * @param termPasteByMiddle termPasteByMiddle
      */
     @Deprecated
     public void setTermPasteByMiddle(boolean termPasteByMiddle) {
@@ -1233,6 +1270,8 @@ public class ShellSetting extends AppSetting {
 
     /**
      * 设置终端刷新率
+     *
+     * @param termRefreshRate termRefresh比率
      */
     public void setTermRefreshRate(Integer termRefreshRate) {
         this.termRefreshRate = termRefreshRate;
@@ -1254,6 +1293,8 @@ public class ShellSetting extends AppSetting {
 
     /**
      * 设置终端是否使用抗锯齿
+     *
+     * @param termUseAntialiasing termUseAntialiasing
      */
     public void setTermUseAntialiasing(boolean termUseAntialiasing) {
         this.termUseAntialiasing = termUseAntialiasing;
@@ -1276,6 +1317,8 @@ public class ShellSetting extends AppSetting {
 
     /**
      * 设置是否终端解析超链接
+     *
+     * @param termParseHyperlink termParseHyperlink
      */
     public void setTermParseHyperlink(boolean termParseHyperlink) {
         this.termParseHyperlink = termParseHyperlink;
@@ -1314,6 +1357,8 @@ public class ShellSetting extends AppSetting {
 
     /**
      * 设置是否连接显示类型
+     *
+     * @param connectShowType connectShow类型
      */
     public void setConnectShowType(Boolean connectShowType) {
         this.connectShowType = connectShowType;
@@ -1328,6 +1373,8 @@ public class ShellSetting extends AppSetting {
 
     /**
      * 设置是否连接显示更多信息
+     *
+     * @param connectShowMoreInfo connectShowMore信息
      */
     public void setConnectShowMoreInfo(boolean connectShowMoreInfo) {
         this.connectShowMoreInfo = connectShowMoreInfo;
@@ -1460,6 +1507,8 @@ public class ShellSetting extends AppSetting {
 
     /**
      * 设置节点加载模式
+     *
+     * @param loadMode 加载模式
      */
     public void setLoadMode(Byte loadMode) {
         this.loadMode = loadMode;
@@ -1474,6 +1523,8 @@ public class ShellSetting extends AppSetting {
 
     /**
      * 设置节点视图
+     *
+     * @param viewport 参数
      */
     public void setViewport(Byte viewport) {
         this.viewport = viewport;
@@ -1492,6 +1543,7 @@ public class ShellSetting extends AppSetting {
     /**
      * 设置zk内容视图
      *
+     * @param zkContentViewport zkContentViewport
      * @deprecated zk 已移除列表模式
      */
     @Deprecated
@@ -1541,6 +1593,8 @@ public class ShellSetting extends AppSetting {
 
     /**
      * 设置节点加载限制
+     *
+     * @param nodeLoadLimit 节点加载限制
      */
     public void setNodeLoadLimit(Integer nodeLoadLimit) {
         this.nodeLoadLimit = nodeLoadLimit;
@@ -1555,6 +1609,8 @@ public class ShellSetting extends AppSetting {
 
     /**
      * 设置同步id
+     *
+     * @param syncId sync标识
      */
     public void setSyncId(String syncId) {
         this.syncId = syncId;
@@ -1605,6 +1661,8 @@ public class ShellSetting extends AppSetting {
 
     /**
      * 设置同步时间
+     *
+     * @param syncTime sync时间
      */
     public void setSyncTime(Long syncTime) {
         this.syncTime = syncTime;
@@ -1619,6 +1677,8 @@ public class ShellSetting extends AppSetting {
 
     /**
      * 设置同步类型
+     *
+     * @param syncType sync类型
      */
     public void setSyncType(String syncType) {
         this.syncType = syncType;
@@ -1633,6 +1693,8 @@ public class ShellSetting extends AppSetting {
 
     /**
      * 设置是否同步密钥
+     *
+     * @param syncKey sync键
      */
     public void setSyncKey(boolean syncKey) {
         this.syncKey = syncKey;
@@ -1647,6 +1709,8 @@ public class ShellSetting extends AppSetting {
 
     /**
      * 设置是否同步分组
+     *
+     * @param syncGroup sync组
      */
     public void setSyncGroup(boolean syncGroup) {
         this.syncGroup = syncGroup;
@@ -1661,6 +1725,8 @@ public class ShellSetting extends AppSetting {
 
     /**
      * 设置是否同步片段
+     *
+     * @param syncSnippet syncSnippet
      */
     public void setSyncSnippet(boolean syncSnippet) {
         this.syncSnippet = syncSnippet;
@@ -1675,6 +1741,8 @@ public class ShellSetting extends AppSetting {
 
     /**
      * 设置是否同步连接
+     *
+     * @param syncConnect syncConnect
      */
     public void setSyncConnect(boolean syncConnect) {
         this.syncConnect = syncConnect;
@@ -1689,6 +1757,8 @@ public class ShellSetting extends AppSetting {
 
     /**
      * 设置是否同步快捷键
+     *
+     * @param syncShortcut syncShortcut
      */
     public void setSyncShortcut(boolean syncShortcut) {
         this.syncShortcut = syncShortcut;
@@ -1703,6 +1773,8 @@ public class ShellSetting extends AppSetting {
 
     /**
      * 设置同步令牌
+     *
+     * @param syncToken sync令牌
      */
     public void setSyncToken(String syncToken) {
         this.syncToken = syncToken;
@@ -1737,6 +1809,8 @@ public class ShellSetting extends AppSetting {
 
     /**
      * 设置数据库记录加载限制
+     *
+     * @param recordPageLimit 记录Page限制
      */
     public void setRecordPageLimit(int recordPageLimit) {
         this.recordPageLimit = recordPageLimit;
@@ -1782,6 +1856,8 @@ public class ShellSetting extends AppSetting {
 
     /**
      * 设置mongo记录每页限制
+     *
+     * @param mongoRecordPageLimit mongo记录Page限制
      */
     public void setMongoRecordPageLimit(int mongoRecordPageLimit) {
         this.mongoRecordPageLimit = mongoRecordPageLimit;
@@ -1857,58 +1933,128 @@ public class ShellSetting extends AppSetting {
         return this.windowBackgroundImage;
     }
 
+    /**
+     * 获取Graphic模式
+     *
+     * @return 获取到的Graphic模式
+     */
     public int getGraphicMode() {
         return graphicMode == null ? 1 : graphicMode;
     }
 
+    /**
+     * 设置Graphic模式
+     *
+     * @param graphicMode graphic模式
+     */
     public void setGraphicMode(int graphicMode) {
         this.graphicMode = graphicMode;
     }
 
+    /**
+     * 判断是否为X11Glx
+     *
+     * @return 是否满足条件
+     */
     public boolean isX11Glx() {
         return x11Glx == null || x11Glx;
     }
 
+    /**
+     * 设置X11Glx
+     *
+     * @param x11Glx x11Glx
+     */
     public void setX11Glx(boolean x11Glx) {
         this.x11Glx = x11Glx;
     }
 
+    /**
+     * 获取X11端口
+     *
+     * @return 获取到的X11端口
+     */
     public int getX11Port() {
         return x11Port == null ? 6010 : x11Port;
     }
 
+    /**
+     * 设置X11端口
+     *
+     * @param x11Port x11端口
+     */
     public void setX11Port(int x11Port) {
         this.x11Port = x11Port;
     }
 
+    /**
+     * 获取X11Auth
+     *
+     * @return 获取到的X11Auth
+     */
     public String getX11Auth() {
         return x11Auth;
     }
 
+    /**
+     * 设置X11Auth
+     *
+     * @param x11Auth x11Auth
+     */
     public void setX11Auth(String x11Auth) {
         this.x11Auth = x11Auth;
     }
 
+    /**
+     * 判断是否为X11Local
+     *
+     * @return 是否满足条件
+     */
     public boolean isX11Local() {
         return x11Local == null || x11Glx;
     }
 
+    /**
+     * 设置X11Local
+     *
+     * @param x11Local x11Local
+     */
     public void setX11Local(boolean x11Local) {
         this.x11Local = x11Local;
     }
 
+    /**
+     * 判断是否为X11Single窗口
+     *
+     * @return 是否满足条件
+     */
     public boolean isX11SingleWindow() {
         return BooleanUtil.isTrue(x11SingleWindow);
     }
 
+    /**
+     * 设置X11Single窗口
+     *
+     * @param x11SingleWindow x11Single窗口
+     */
     public void setX11SingleWindow(boolean x11SingleWindow) {
         this.x11SingleWindow = x11SingleWindow;
     }
 
+    /**
+     * 判断是否为X11FocusOnClick
+     *
+     * @return 是否满足条件
+     */
     public boolean isX11FocusOnClick() {
         return BooleanUtil.isTrue(x11FocusOnClick);
     }
 
+    /**
+     * 设置X11FocusOnClick
+     *
+     * @param x11FocusOnClick x11FocusOnClick
+     */
     public void setX11FocusOnClick(boolean x11FocusOnClick) {
         this.x11FocusOnClick = x11FocusOnClick;
     }

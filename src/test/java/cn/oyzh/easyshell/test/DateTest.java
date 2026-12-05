@@ -29,6 +29,12 @@ public class DateTest {
 
     public static final SimpleDateFormat FORMAT_T_2 = new SimpleDateFormat("yyyy-MM-dd'T'HH");
 
+    /**
+     * 格式化
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     public static String format(Object value) {
         if (value == null) {
             return null;
@@ -49,6 +55,11 @@ public class DateTest {
         return value.toString();
     }
 
+    /**
+     * 测试
+     *
+     * @throws ParseException 异常
+     */
     @Test
     public void test() throws ParseException {
         Date date = FORMAT_T_1.parse("2027-01-07T00:00");

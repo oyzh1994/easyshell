@@ -156,6 +156,12 @@ public class ShellDockerParser {
         return dockerResource;
     }
 
+    /**
+     * 解析Long
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private static long parseLong(String value) {
         try {
             return Long.parseLong(value.trim());
@@ -260,6 +266,12 @@ public class ShellDockerParser {
         return histories;
     }
 
+    /**
+     * 获取stripCarriageReturn
+     *
+     * @param line 行
+     * @return 结果字符串
+     */
     private static String stripCarriageReturn(String line) {
         if (line != null && line.endsWith("\r")) {
             return line.substring(0, line.length() - 1);

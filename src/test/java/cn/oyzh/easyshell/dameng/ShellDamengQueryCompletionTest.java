@@ -19,6 +19,9 @@ public class ShellDamengQueryCompletionTest {
 
     private final ShellDamengQueryTokenAnalyzer analyzer = ShellDamengQueryTokenAnalyzer.INSTANCE;
 
+    /**
+     * 执行parsesUppercaseIdentifierKeywords处理
+     */
     @Test
     public void parsesUppercaseIdentifierAndKeywords() {
         ShellDamengQueryToken token = this.analyzer.currentToken("SEL", 3);
@@ -32,6 +35,9 @@ public class ShellDamengQueryCompletionTest {
         assertEquals("SELECT", prompts.getFirst().getContent());
     }
 
+    /**
+     * 执行suggestsAfterWhitespaceWithoutTypedIdentifier处理
+     */
     @Test
     public void suggestsAfterWhitespaceWithoutTypedIdentifier() {
         ShellDamengQueryToken token = this.analyzer.currentToken("SELECT * FROM ", 14);
@@ -45,6 +51,9 @@ public class ShellDamengQueryCompletionTest {
         assertFalse(prompts.isEmpty());
     }
 
+    /**
+     * 执行parsesQualifierBeforeDot处理
+     */
     @Test
     public void parsesQualifierBeforeDot() {
         ShellDamengQueryToken token = this.analyzer.currentToken("SELECT * FROM DMHR.", 19);
@@ -55,6 +64,9 @@ public class ShellDamengQueryCompletionTest {
         assertTrue(token.isPossibilityTable());
     }
 
+    /**
+     * 执行parses列上下文处理
+     */
     @Test
     public void parsesColumnContext() {
         ShellDamengQueryToken token = this.analyzer.currentToken("SELECT * FROM EMP WHERE ", 24);
@@ -63,6 +75,9 @@ public class ShellDamengQueryCompletionTest {
         assertEquals("WHERE", token.getContext());
     }
 
+    /**
+     * 执行parsesQuotedQualifier处理
+     */
     @Test
     public void parsesQuotedQualifier() {
         ShellDamengQueryToken token = this.analyzer.currentToken("SELECT * FROM \"DMHR\".", 21);
@@ -71,6 +86,9 @@ public class ShellDamengQueryCompletionTest {
         assertEquals("DMHR", token.getQualifier());
     }
 
+    /**
+     * 执行excludesShorterUnrelatedCandidates处理
+     */
     @Test
     public void excludesShorterAndUnrelatedCandidates() {
         List<DamengTable> added = new ArrayList<>();
@@ -92,6 +110,9 @@ public class ShellDamengQueryCompletionTest {
         }
     }
 
+    /**
+     * 执行acceptsPartialSequentialMatches处理
+     */
     @Test
     public void acceptsPartialSequentialMatches() {
         List<DamengTable> added = new ArrayList<>();
@@ -111,6 +132,12 @@ public class ShellDamengQueryCompletionTest {
         }
     }
 
+    /**
+     * 获取表
+     *
+     * @param name 名称
+     * @return 处理结果
+     */
     private DamengTable table(String name) {
         DamengTable table = new DamengTable();
         table.setSchema("TEST");

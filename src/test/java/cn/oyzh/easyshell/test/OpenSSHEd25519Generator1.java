@@ -27,6 +27,12 @@ import java.util.Base64;
  */
 public class OpenSSHEd25519Generator1 {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         // 生成RSA密钥对（2048位）
         KeyPair keyPair = generateEd25519KeyPair();
@@ -50,11 +56,23 @@ public class OpenSSHEd25519Generator1 {
         System.out.println(privateKeyPkcs8);
     }
 
+    /**
+     * 获取generateEd25519键Pair
+     *
+     * @return 处理结果
+     * @throws NoSuchAlgorithmException 异常
+     */
     private static KeyPair generateEd25519KeyPair() throws NoSuchAlgorithmException {
         KeyPairGenerator kpg = KeyPairGenerator.getInstance("Ed25519");
         return kpg.generateKeyPair();
     }
 
+    /**
+     * 获取generateSSHPublic键
+     *
+     * @param publicKey public键
+     * @return 结果字符串
+     */
     private static String generateSSHPublicKey(PublicKey publicKey) {
         if (!"EdDSA".equals(publicKey.getAlgorithm())) {
             throw new IllegalArgumentException("Not an Ed25519 public key");
@@ -87,7 +105,10 @@ public class OpenSSHEd25519Generator1 {
 
     /**
      * 生成加密的PEM私钥
+     *
      * @param formatType PKCS#1 或 PKCS#8
+     * @param privateKey private键
+     * @param password 密码
      */
     private static String generatePEMPrivateKey(PrivateKey privateKey,
                                                 String password,

@@ -9,6 +9,9 @@ import static org.junit.Assert.assertTrue;
 
 public class ShellQueryUtilTest {
 
+    /**
+     * 执行clones查询New名称Identity处理
+     */
     @Test
     public void clonesQueryWithNewNameAndIdentity() {
         ShellQuery source = new ShellQuery();

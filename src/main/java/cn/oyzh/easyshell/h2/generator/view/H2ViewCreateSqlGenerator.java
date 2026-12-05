@@ -12,7 +12,7 @@ import java.util.List;
  * H2创建视图SQL生成器
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class H2ViewCreateSqlGenerator extends DBSqlGenerator {
 
@@ -111,6 +111,14 @@ public class H2ViewCreateSqlGenerator extends DBSqlGenerator {
         return createViewSql(null, viewName, viewDefinition);
     }
 
+    /**
+     * 创建视图SQL
+     *
+     * @param schema 参数
+     * @param name 名称
+     * @param definition 参数
+     * @return 结果字符串
+     */
     private static String createViewSql(String schema, String name, String definition) {
         return "CREATE VIEW " + H2GeneratorUtil.qualified(schema, name) + " AS\n"
                 + H2GeneratorUtil.stripSemicolon(definition) + ";";

@@ -17,6 +17,11 @@ import static org.junit.Assert.assertTrue;
  */
 public class SQLiteDefaultValueTest {
 
+    /**
+     * 测试默认值值条目SQLGeneration
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testDefaultValueEntryAndSqlGeneration() throws Exception {
         String fxml = Files.readString(Path.of(

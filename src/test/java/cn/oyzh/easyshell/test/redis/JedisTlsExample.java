@@ -30,6 +30,12 @@ import java.util.Base64;
  */
 public class JedisTlsExample {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         // 1. 创建 SSL Socket Factory
         SSLSocketFactory sslSocketFactory = createSslSocketFactory();
@@ -70,6 +76,12 @@ public class JedisTlsExample {
     static   String clientKeyPath = "/Users/oyzh/IdeaProjects/oyzh/easyshell/docker/redis/ssl/redis.key";
 
 
+    /**
+     * 创建SslSocket工厂
+     *
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static SSLSocketFactory createSslSocketFactory() throws Exception {
         // 加载 CA 证书（受信任的证书）
         CertificateFactory cf = CertificateFactory.getInstance("X.509");

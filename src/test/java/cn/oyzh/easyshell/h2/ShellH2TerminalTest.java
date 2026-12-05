@@ -27,7 +27,7 @@ import static org.junit.Assert.assertTrue;
 /**
  * H2 终端命令测试。
  *
- * @since 2026-11-28
+ * @since 2026-11-29
  */
 public class ShellH2TerminalTest {
 
@@ -60,6 +60,9 @@ public class ShellH2TerminalTest {
 //        assertArrayEquals(new String[]{"use", "PUBLIC;"}, useCommand.getArgs());
 //    }
 
+    /**
+     * 测试SQLLegacyCommandsUseSQLFallback
+     */
     @Test
     public void testSqlAndLegacyCommandsUseSqlFallback() {
         ShellH2TerminalManager.registerHandlers();
@@ -69,6 +72,11 @@ public class ShellH2TerminalTest {
         assertNull(TerminalManager.findHandler(ShellH2TerminalPane.TERMINAL_NAME, ".tables"));
     }
 
+    /**
+     * 测试Use处理器Switches终端Schema
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testUseHandlerSwitchesTerminalSchema() throws Exception {
         // H2 中 use 命令切换终端 schema，避免沿用 sqlite 的 ATTACH 语义
@@ -147,6 +155,15 @@ public class ShellH2TerminalTest {
 //        }
 //    }
 
+    /**
+     * 执行
+     *
+     * @param handler 处理器
+     * @param input 输入
+     * @param pane 参数
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     @SuppressWarnings({"rawtypes", "unchecked"})
     private static String execute(TerminalCommandHandler handler,
                                   String input, ShellH2TerminalPane pane) throws Exception {
@@ -157,6 +174,14 @@ public class ShellH2TerminalTest {
         return String.valueOf(result.getResult());
     }
 
+    /**
+     * 设置字段
+     *
+     * @param target 目标
+     * @param name 名称
+     * @param value 值
+     * @throws Exception 异常
+     */
     private static void setField(Object target, String name, Object value) throws Exception {
         Field field = target.getClass().getDeclaredField(name);
         field.setAccessible(true);

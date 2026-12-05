@@ -23,6 +23,12 @@ public enum LLMAgentFailurePolicy {
      */
     RETRY;
 
+    /**
+     * 从Ordinal
+     *
+     * @param ordinal 参数
+     * @return 处理结果
+     */
     public static LLMAgentFailurePolicy fromOrdinal(Integer ordinal) {
         LLMAgentFailurePolicy[] policies = values();
         return ordinal == null || ordinal < 0 || ordinal >= policies.length

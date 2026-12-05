@@ -90,6 +90,9 @@ import java.util.function.Supplier;
  */
 public final class ShellRecordTargets {
 
+    /**
+     * 构造ShellRecordTargets实例
+     */
     private ShellRecordTargets() {
     }
 
@@ -409,21 +412,54 @@ public final class ShellRecordTargets {
         return null;
     }
 
+    /**
+     * 获取构建器
+     *
+     * @param source 来源
+     * @param dialect 参数
+     * @param connectName connect名称
+     * @param scope 作用域
+     * @param objectName 对象名称
+     * @param view 视图
+     * @param editable 参数
+     * @param client 客户端
+     * @return 处理结果
+     */
     private static TargetBuilder builder(Object source, DBDialect dialect, String connectName, String scope,
                                          String objectName, boolean view, boolean editable, Object client) {
         return new TargetBuilder(source, dialect, connectName, scope, objectName, view, editable, client);
     }
 
+    /**
+     * 获取filters
+     *
+     * @param <T> 泛型类型
+     * @param filters 参数
+     * @return 结果集合
+     */
     @SuppressWarnings("unchecked")
     private static <T extends DBRecordFilter> List<T> filters(List<? extends DBRecordFilter> filters) {
         return (List<T>) filters;
     }
 
+    /**
+     * 获取columns
+     *
+     * @param <T> 泛型类型
+     * @param columns 参数
+     * @return 结果集合
+     */
     @SuppressWarnings("unchecked")
     private static <T extends DBColumn> List<T> columns(List<? extends DBColumn> columns) {
         return (List<T>) columns;
     }
 
+    /**
+     * 获取paging
+     *
+     * @param paging 参数
+     * @return 处理结果
+     */
     @SuppressWarnings("unchecked")
     private static Paging<DBRecord> paging(Paging<? extends DBRecord> paging) {
         return (Paging<DBRecord>) paging;
@@ -431,6 +467,9 @@ public final class ShellRecordTargets {
 
     /**
      * 按方言创建空记录。
+     *
+     * @param dialect 参数
+     * @param columns 参数
      */
     public static DBRecord createRecord(DBDialect dialect, List<? extends DBColumn> columns) {
         if (columns == null) {
@@ -452,6 +491,8 @@ public final class ShellRecordTargets {
 
     /**
      * 按方言创建空记录过滤条件。
+     *
+     * @param dialect 参数
      */
     private static DBRecordFilter createFilter(DBDialect dialect) {
         return switch (dialect) {
@@ -512,6 +553,9 @@ public final class ShellRecordTargets {
 
     /**
      * 按记录类型创建主键对象。
+     *
+     * @param column 列
+     * @param record 记录
      */
     public static Object createKey(DBColumn column, DBRecord record) {
         if (column == null || record == null) {
@@ -604,27 +648,61 @@ public final class ShellRecordTargets {
 
     @FunctionalInterface
     private interface PageLoader {
+        /**
+         * 加载
+         *
+         * @param pageNo pageNo
+         * @param limit 限制
+         * @param filters 参数
+         * @param columns 参数
+         * @return 处理结果
+         */
         Paging<? extends DBRecord> load(long pageNo, long limit, List<? extends DBRecordFilter> filters,
                                         List<? extends DBColumn> columns);
     }
 
     @FunctionalInterface
     private interface InsertOp {
+        /**
+         * 应用
+         *
+         * @param data 数据
+         * @param key 键
+         */
         void apply(DBRecordData data, Object key);
     }
 
     @FunctionalInterface
     private interface UpdateOp {
+        /**
+         * 应用
+         *
+         * @param data 数据
+         * @param key 键
+         */
         void apply(DBRecordData data, Object key);
     }
 
     @FunctionalInterface
     private interface UpdateOriginalOp {
+        /**
+         * 应用
+         *
+         * @param data 数据
+         * @param original 原始值
+         */
         void apply(DBRecordData data, DBRecordData original);
     }
 
     @FunctionalInterface
     private interface DeleteOp {
+        /**
+         * 应用
+         *
+         * @param data 数据
+         * @param key 键
+         * @return 处理结果
+         */
         long apply(DBRecordData data, Object key);
     }
 
@@ -650,6 +728,18 @@ public final class ShellRecordTargets {
         private Function<Object, DBRecord> selector;
         private DeleteOp deleteOp;
 
+        /**
+         * 构造TargetBuilder实例
+         *
+         * @param source 来源
+         * @param dialect 参数
+         * @param connectName connect名称
+         * @param scope 作用域
+         * @param objectName 对象名称
+         * @param view 视图
+         * @param editable 参数
+         * @param client 客户端
+         */
         private TargetBuilder(Object source, DBDialect dialect, String connectName, String scope,
                               String objectName, boolean view, boolean editable, Object client) {
             this.source = source;
@@ -662,41 +752,89 @@ public final class ShellRecordTargets {
             this.client = client;
         }
 
+        /**
+         * 获取columns
+         *
+         * @param supplier 参数
+         * @return 处理结果
+         */
         private TargetBuilder columns(Supplier<List<? extends DBColumn>> supplier) {
             this.columnSupplier = supplier;
             return this;
         }
 
+        /**
+         * 获取primary键
+         *
+         * @param supplier 参数
+         * @return 处理结果
+         */
         private TargetBuilder primaryKey(Supplier<DBColumn> supplier) {
             this.primaryKeySupplier = supplier;
             return this;
         }
 
+        /**
+         * 获取page
+         *
+         * @param loader 参数
+         * @return 处理结果
+         */
         private TargetBuilder page(PageLoader loader) {
             this.pageLoader = loader;
             return this;
         }
 
+        /**
+         * 插入
+         *
+         * @param op 操作
+         * @return 处理结果
+         */
         private TargetBuilder insert(InsertOp op) {
             this.insertOp = op;
             return this;
         }
 
+        /**
+         * 更新
+         *
+         * @param op 操作
+         * @return 处理结果
+         */
         private TargetBuilder update(UpdateOp op) {
             this.updateOp = op;
             return this;
         }
 
+        /**
+         * 更新By原始值
+         *
+         * @param op 操作
+         * @return 处理结果
+         */
         private TargetBuilder updateByOriginal(UpdateOriginalOp op) {
             this.updateOriginalOp = op;
             return this;
         }
 
+        /**
+         * 查询
+         *
+         * @param selector 参数
+         * @return 处理结果
+         */
         private TargetBuilder select(Function<Object, DBRecord> selector) {
             this.selector = selector;
             return this;
         }
 
+        /**
+         * 删除
+         *
+         * @param op 操作
+         * @return 处理结果
+         */
         private TargetBuilder delete(DeleteOp op) {
             this.deleteOp = op;
             return this;

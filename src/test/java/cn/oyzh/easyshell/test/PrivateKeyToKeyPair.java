@@ -13,6 +13,13 @@ import java.security.spec.RSAPublicKeySpec;
  * @since 2025-09-03
  */
 public class PrivateKeyToKeyPair {
+    /**
+     * 转换To键Pair
+     *
+     * @param privateKeyInfo private键信息
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     public static KeyPair convertToKeyPair(PrivateKeyInfo privateKeyInfo) throws Exception {
         // 转换私钥
         JcaPEMKeyConverter converter = new JcaPEMKeyConverter().setProvider("BC");

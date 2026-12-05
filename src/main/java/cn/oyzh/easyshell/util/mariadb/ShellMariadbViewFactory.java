@@ -16,7 +16,7 @@ import cn.oyzh.fx.plus.window.StageManager;
  * msyql页面工厂
  *
  * @author oyzh
- * @since 2026-10-09
+ * @since 2025-11-07
  */
 public class ShellMariadbViewFactory {
 

@@ -436,6 +436,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置是否启用压缩
+     *
+     * @param enableCompress enableCompress
      */
     public void setEnableCompress(boolean enableCompress) {
         this.enableCompress = enableCompress;
@@ -450,6 +452,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置是否启用ZModem
+     *
+     * @param enableZModem enableZModem
      */
     public void setEnableZModem(boolean enableZModem) {
         this.enableZModem = enableZModem;
@@ -465,6 +469,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置是否启用代理转发
+     *
+     * @param enableProxy enableProxy
      */
     public void setEnableProxy(boolean enableProxy) {
         this.enableProxy = enableProxy;
@@ -486,6 +492,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置代理配置
+     *
+     * @param proxyConfig proxy配置
      */
     public void setProxyConfig(ShellProxyConfig proxyConfig) {
         this.proxyConfig = proxyConfig;
@@ -500,6 +508,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置密钥id
+     *
+     * @param keyId 键标识
      */
     public void setKeyId(String keyId) {
         this.keyId = keyId;
@@ -561,6 +571,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置系统类型
+     *
+     * @param osType os类型
      */
     public void setOsType(String osType) {
         this.osType = osType;
@@ -575,6 +587,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置认证方式
+     *
+     * @param authMethod auth方法
      */
     public void setAuthMethod(String authMethod) {
         this.authMethod = authMethod;
@@ -589,6 +603,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置证书路径
+     *
+     * @param certificate 参数
      */
     public void setCertificate(String certificate) {
         this.certificate = certificate;
@@ -764,6 +780,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置数据id
+     *
+     * @param id 标识
      */
     public void setId(String id) {
         this.id = id;
@@ -778,6 +796,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置连接地址
+     *
+     * @param host 主机
      */
     public void setHost(String host) {
         if (host != null) {
@@ -796,6 +816,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置名称
+     *
+     * @param name 名称
      */
     public void setName(String name) {
         this.name = name;
@@ -810,6 +832,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置备注信息
+     *
+     * @param remark 参数
      */
     public void setRemark(String remark) {
         this.remark = remark;
@@ -824,6 +848,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置分组id
+     *
+     * @param groupId 组标识
      */
     public void setGroupId(String groupId) {
         this.groupId = groupId;
@@ -838,6 +864,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置标签
+     *
+     * @param tags 参数
      */
     public void setTags(String tags) {
         this.tags = tags;
@@ -852,6 +880,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置认证用户
+     *
+     * @param user 用户
      */
     public void setUser(String user) {
         this.user = user;
@@ -866,6 +896,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置认证密码
+     *
+     * @param password 密码
      */
     public void setPassword(String password) {
         this.password = password;
@@ -873,6 +905,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置连接超时时间
+     *
+     * @param connectTimeOut connect时间Out
      */
     public void setConnectTimeOut(Integer connectTimeOut) {
         this.connectTimeOut = connectTimeOut;
@@ -884,6 +918,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置是否x11转发
+     *
+     * @param x11forwarding 参数
      */
     public void setX11forwarding(boolean x11forwarding) {
         this.x11forwarding = x11forwarding;
@@ -898,6 +934,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置x11配置
+     *
+     * @param x11Config x11配置
      */
     public void setX11Config(ShellX11Config x11Config) {
         this.x11Config = x11Config;
@@ -912,6 +950,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置字符集
+     *
+     * @param charset 字符集
      */
     public void setCharset(String charset) {
         this.charset = charset;
@@ -926,6 +966,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置数据库名称
+     *
+     * @param database 数据库
      */
     public void setDatabase(String database) {
         this.database = database;
@@ -1011,6 +1053,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置终端类型
+     *
+     * @param termType term类型
      */
     public void setTermType(String termType) {
         this.termType = termType;
@@ -1038,6 +1082,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置跳板信息
+     *
+     * @param jumpConfigs jumpConfigs
      */
     public void setJumpConfigs(List<ShellJumpConfig> jumpConfigs) {
         this.jumpConfigs = jumpConfigs;
@@ -1085,6 +1131,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置隧道信息
+     *
+     * @param tunnelingConfigs tunnelingConfigs
      */
     public void setTunnelingConfigs(List<ShellTunnelingConfig> tunnelingConfigs) {
         this.tunnelingConfigs = tunnelingConfigs;
@@ -1099,6 +1147,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置连接类型
+     *
+     * @param type 类型
      */
     public void setType(String type) {
         this.type = type;
@@ -1373,6 +1423,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置波特率-串口
+     *
+     * @param serialBaudRate serialBaud比率
      */
     public void setSerialBaudRate(int serialBaudRate) {
         this.serialBaudRate = serialBaudRate;
@@ -1387,6 +1439,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置端口-串口
+     *
+     * @param serialPortName serial端口名称
      */
     public void setSerialPortName(String serialPortName) {
         this.serialPortName = serialPortName;
@@ -1401,6 +1455,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置校验位-串口
+     *
+     * @param serialParityBits serialParityBits
      */
     public void setSerialParityBits(int serialParityBits) {
         this.serialParityBits = serialParityBits;
@@ -1415,6 +1471,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置数据位-串口
+     *
+     * @param serialNumDataBits serial数值数据Bits
      */
     public void setSerialNumDataBits(int serialNumDataBits) {
         this.serialNumDataBits = serialNumDataBits;
@@ -1429,6 +1487,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置停止位-串口
+     *
+     * @param serialNumStopBits serial数值StopBits
      */
     public void setSerialNumStopBits(int serialNumStopBits) {
         this.serialNumStopBits = serialNumStopBits;
@@ -1443,6 +1503,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置流控-串口
+     *
+     * @param serialFlowControl serialFlow控件
      */
     public void setSerialFlowControl(int serialFlowControl) {
         this.serialFlowControl = serialFlowControl;
@@ -1457,6 +1519,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置ssl模式
+     *
+     * @param sslMode ssl模式
      */
     public void setSSLMode(boolean sslMode) {
         this.sslMode = sslMode;
@@ -1471,6 +1535,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置ftp被动模式
+     *
+     * @param ftpPassiveMode ftpPassive模式
      */
     public void setFtpPassiveMode(boolean ftpPassiveMode) {
         this.ftpPassiveMode = ftpPassiveMode;
@@ -1485,6 +1551,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置环境信息
+     *
+     * @param environment 参数
      */
     public void setEnvironment(String environment) {
         this.environment = environment;
@@ -1555,6 +1623,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置s3区域
+     *
+     * @param region 参数
      */
     public void setRegion(String region) {
         this.region = region;
@@ -1569,6 +1639,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置证书密码
+     *
+     * @param certificatePwd certificatePwd
      */
     public void setCertificatePwd(String certificatePwd) {
         this.certificatePwd = certificatePwd;
@@ -1583,6 +1655,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置是否显示文件
+     *
+     * @param showFile show文件
      */
     public void setShowFile(boolean showFile) {
         this.showFile = showFile;
@@ -1597,6 +1671,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置是否显示服务监控
+     *
+     * @param serverMonitor 服务端Monitor
      */
     public void setServerMonitor(boolean serverMonitor) {
         this.serverMonitor = serverMonitor;
@@ -1611,6 +1687,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置是否跟随终端目录
+     *
+     * @param followTerminalDir follow终端目录
      */
     public void setFollowTerminalDir(boolean followTerminalDir) {
         this.followTerminalDir = followTerminalDir;
@@ -1625,6 +1703,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置是否显示隐藏文件
+     *
+     * @param showHiddenFile showHidden文件
      */
     public void setShowHiddenFile(boolean showHiddenFile) {
         this.showHiddenFile = showHiddenFile;
@@ -1639,6 +1719,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置s3类型
+     *
+     * @param s3Type s3类型
      */
     public void setS3Type(String s3Type) {
         this.s3Type = s3Type;
@@ -1711,6 +1793,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置smb共享名称
+     *
+     * @param smbShareName smbShare名称
      */
     public void setSmbShareName(String smbShareName) {
         this.smbShareName = smbShareName;
@@ -1725,6 +1809,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置是否启用客户端转发
+     *
+     * @param forwardAgent forwardAgent
      */
     public void setForwardAgent(boolean forwardAgent) {
         this.forwardAgent = forwardAgent;
@@ -1739,6 +1825,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置是否只读
+     *
+     * @param readonly 参数
      */
     public void setReadonly(boolean readonly) {
         this.readonly = readonly;
@@ -1753,6 +1841,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置执行超时
+     *
+     * @param executeTimeOut execute时间Out
      */
     public void setExecuteTimeOut(Integer executeTimeOut) {
         this.executeTimeOut = executeTimeOut;
@@ -1776,6 +1866,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置ssl配置
+     *
+     * @param sslConfig ssl配置
      */
     public void setSslConfig(ShellSSLConfig sslConfig) {
         this.sslConfig = sslConfig;
@@ -1783,6 +1875,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置是否开启sasl认证
+     *
+     * @param saslAuth saslAuth
      */
     public void setSaslAuth(Boolean saslAuth) {
         this.saslAuth = saslAuth;
@@ -1806,6 +1900,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置兼容模式
+     *
+     * @param compatibility 参数
      */
     public void setCompatibility(Integer compatibility) {
         this.compatibility = compatibility;
@@ -1868,6 +1964,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置会话超时
+     *
+     * @param sessionTimeOut 会话时间Out
      */
     public void setSessionTimeOut(Integer sessionTimeOut) {
         this.sessionTimeOut = sessionTimeOut;
@@ -1891,6 +1989,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置sasl配置
+     *
+     * @param saslConfig sasl配置
      */
     public void setSaslConfig(ShellZKSASLConfig saslConfig) {
         this.saslConfig = saslConfig;
@@ -1905,6 +2005,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置终端退格类型
+     *
+     * @param backspaceType backspace类型
      */
     public void setBackspaceType(Integer backspaceType) {
         this.backspaceType = backspaceType;
@@ -1919,6 +2021,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置终端alt修饰
+     *
+     * @param altSendsEscape altSendsEscape
      */
     public void setAltSendsEscape(boolean altSendsEscape) {
         this.altSendsEscape = altSendsEscape;
@@ -1933,6 +2037,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置域
+     *
+     * @param domain 参数
      */
     public void setDomain(String domain) {
         this.domain = domain;
@@ -1967,6 +2073,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置MongoDB认证数据库
+     *
+     * @param mongoAuthDatabase mongoAuth数据库
      */
     public void setMongoAuthDatabase(String mongoAuthDatabase) {
         this.mongoAuthDatabase = mongoAuthDatabase;
@@ -1981,6 +2089,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置MongoDB指定数据库
+     *
+     * @param mongoSpecifiedDatabase mongoSpecified数据库
      */
     public void setMongoSpecifiedDatabase(String mongoSpecifiedDatabase) {
         this.mongoSpecifiedDatabase = mongoSpecifiedDatabase;
@@ -2025,6 +2135,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置Mosh认证key
+     *
+     * @param moshKey mosh键
      */
     public void setMoshKey(String moshKey) {
         this.moshKey = moshKey;
@@ -2039,6 +2151,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置收藏列表
+     *
+     * @param collects 参数
      */
     public void setCollects(List<String> collects) {
         this.collects = collects;
@@ -2094,6 +2208,8 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
 
     /**
      * 设置扩展内容
+     *
+     * @param extras 参数
      */
     public void setExtras(String extras) {
         this.extras = extras;
@@ -2146,6 +2262,7 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
      * 获取扩展内容
      *
      * @param key 键
+     * @param <T> 泛型类型
      * @return 扩展内容
      */
     public <T> T getExtra(String key) {

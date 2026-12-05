@@ -342,6 +342,13 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
         return identityMaxValues;
     }
 
+    /**
+     * 收集Identity最大值值列表
+     *
+     * @param records 参数
+     * @param identityColumns identityColumns
+     * @param maxValues 最大值值列表
+     */
     private void collectIdentityMaxValues(List<Db2Record> records, List<Db2Column> identityColumns,
                                           Map<String, BigDecimal> maxValues) {
         if (identityColumns.isEmpty()) {
@@ -357,6 +364,14 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
         }
     }
 
+    /**
+     * 输出IdentityRestart
+     *
+     * @param table 表
+     * @param columns 参数
+     * @param maxValues 最大值值列表
+     * @throws IOException 异常
+     */
     private void dumpIdentityRestart(Db2Table table, DBColumns<Db2Column> columns,
                                      Map<String, BigDecimal> maxValues) throws IOException {
         if (maxValues.isEmpty()) {
@@ -376,6 +391,12 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
         }
     }
 
+    /**
+     * 转换为Decimal
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private static BigDecimal toDecimal(Object value) {
         if (value == null) {
             return null;
@@ -554,15 +575,33 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
         }
     }
 
+    /**
+     * 判断是否为SystemGeneratedSequence
+     *
+     * @param sequenceName sequence名称
+     * @return 是否满足条件
+     */
     private static boolean isSystemGeneratedSequence(String sequenceName) {
         return sequenceName != null && sequenceName.startsWith("ISEQ$$_");
     }
 
+    /**
+     * 获取SQLStatement
+     *
+     * @param definition 参数
+     * @return 结果字符串
+     */
     private static String sqlStatement(String definition) {
         String value = definition == null ? "" : definition.strip();
         return value.endsWith(";") ? value : value + ";";
     }
 
+    /**
+     * 获取SQLPlusBlock
+     *
+     * @param definition 参数
+     * @return 结果字符串
+     */
     private static String sqlPlusBlock(String definition) {
         String value = definition == null ? "" : definition.stripTrailing();
         return value.endsWith("/") ? value : value + "\n/";

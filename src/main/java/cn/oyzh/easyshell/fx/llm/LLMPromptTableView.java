@@ -15,7 +15,7 @@ import java.util.List;
  * 用户提示词表格。
  *
  * @author oyzh
- * @since 2026-11-21
+ * @since 2026-10-31
  */
 public class LLMPromptTableView extends FXTableView<LLMPrompt> {
 
@@ -29,14 +29,29 @@ public class LLMPromptTableView extends FXTableView<LLMPrompt> {
 
     private Runnable deleteAction;
 
+    /**
+     * 设置添加Action
+     *
+     * @param addAction 添加Action
+     */
     public void setAddAction(Runnable addAction) {
         this.addAction = addAction;
     }
 
+    /**
+     * 设置编辑Action
+     *
+     * @param editAction 编辑Action
+     */
     public void setEditAction(Runnable editAction) {
         this.editAction = editAction;
     }
 
+    /**
+     * 设置删除Action
+     *
+     * @param deleteAction 删除Action
+     */
     public void setDeleteAction(Runnable deleteAction) {
         this.deleteAction = deleteAction;
     }

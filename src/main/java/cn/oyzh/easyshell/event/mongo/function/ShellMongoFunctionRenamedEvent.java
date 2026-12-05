@@ -23,10 +23,20 @@ public class ShellMongoFunctionRenamedEvent extends Event<String> implements Eve
      */
     private String newFunctionName;
 
+    /**
+     * 获取NewFunction名称
+     *
+     * @return 获取到的NewFunction名称
+     */
     public String getNewFunctionName() {
         return newFunctionName;
     }
 
+    /**
+     * 设置NewFunction名称
+     *
+     * @param newFunctionName newFunction名称
+     */
     public void setNewFunctionName(String newFunctionName) {
         this.newFunctionName = newFunctionName;
     }
@@ -49,10 +59,20 @@ public class ShellMongoFunctionRenamedEvent extends Event<String> implements Eve
         return this.dbItem.dbName();
     }
 
+    /**
+     * 获取数据库Item
+     *
+     * @return 获取到的数据库Item
+     */
     public ShellMongoDatabaseTreeItem getDbItem() {
         return dbItem;
     }
 
+    /**
+     * 设置数据库Item
+     *
+     * @param dbItem 数据库Item
+     */
     public void setDbItem(ShellMongoDatabaseTreeItem dbItem) {
         this.dbItem = dbItem;
     }

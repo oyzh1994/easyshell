@@ -439,6 +439,8 @@ public class ShellRedisDataImportHandler extends DataImportHandler {
 
     /**
      * 解析整数，空串或非法值返回 null。
+     *
+     * @param value 值
      */
     private Integer parseInt(String value) {
         if (StringUtil.isBlank(value)) {
@@ -453,6 +455,8 @@ public class ShellRedisDataImportHandler extends DataImportHandler {
 
     /**
      * 解析长整数，空串或非法值返回 null。
+     *
+     * @param value 值
      */
     private Long parseLong(String value) {
         if (StringUtil.isBlank(value)) {
@@ -467,6 +471,10 @@ public class ShellRedisDataImportHandler extends DataImportHandler {
 
     /**
      * 更新失败时把备份键恢复为原键。
+     *
+     * @param key 键
+     * @param backupKey backup键
+     * @param dbIndex 数据库索引
      */
     private void restoreBackup(String key, String backupKey, Integer dbIndex) {
         try {

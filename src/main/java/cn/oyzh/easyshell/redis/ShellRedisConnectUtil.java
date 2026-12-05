@@ -11,6 +11,11 @@ import cn.oyzh.easyshell.dto.redis.ShellRedisConnectInfo;
  */
 
 public class ShellRedisConnectUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellRedisConnectUtil() {
+    }
 
     // /**
     //  * 测试连接

@@ -37,6 +37,11 @@ public final class LLMTokenAwareChatMemory implements ChatMemory {
 
     private volatile TrimReport lastTrim = TrimReport.EMPTY;
 
+    /**
+     * 构造LLMTokenAwareChatMemory实例
+     *
+     * @param builder 构建器
+     */
     private LLMTokenAwareChatMemory(Builder builder) {
         this.id = Objects.requireNonNull(builder.id, "id");
         this.maxMessages = Math.max(1, builder.maxMessages);
@@ -107,22 +112,48 @@ public final class LLMTokenAwareChatMemory implements ChatMemory {
         this.lastTrim = TrimReport.EMPTY;
     }
 
+    /**
+     * 获取最大值Messages
+     *
+     * @return 处理结果
+     */
     public int maxMessages() {
         return this.maxMessages;
     }
 
+    /**
+     * 获取最大值Tokens
+     *
+     * @return 处理结果
+     */
     public int maxTokens() {
         return this.maxTokens;
     }
 
+    /**
+     * 获取lastTrim
+     *
+     * @return 处理结果
+     */
     public TrimReport lastTrim() {
         return this.lastTrim;
     }
 
+    /**
+     * 获取构建器
+     *
+     * @return 处理结果
+     */
     public static Builder builder() {
         return new Builder();
     }
 
+    /**
+     * 去除首尾空白
+     *
+     * @param source 来源
+     * @return 结果集合
+     */
     private List<ChatMessage> trim(List<ChatMessage> source) {
         List<ChatMessage> messages = source == null ? List.of() : source;
         SystemMessage systemMessage = null;
@@ -178,6 +209,12 @@ public final class LLMTokenAwareChatMemory implements ChatMemory {
         return List.copyOf(result);
     }
 
+    /**
+     * 获取units
+     *
+     * @param messages 参数
+     * @return 结果集合
+     */
     private static List<MessageUnit> units(List<ChatMessage> messages) {
         List<MessageUnit> result = new ArrayList<>();
         for (int index = 0; index < messages.size(); index++) {
@@ -205,6 +242,12 @@ public final class LLMTokenAwareChatMemory implements ChatMemory {
         return result;
     }
 
+    /**
+     * 获取latest用户Unit
+     *
+     * @param units 参数
+     * @return 处理结果
+     */
     private static int latestUserUnit(List<MessageUnit> units) {
         for (int i = units.size() - 1; i >= 0; i--) {
             if (units.get(i).containsUser()) {
@@ -220,17 +263,32 @@ public final class LLMTokenAwareChatMemory implements ChatMemory {
 
         private long tokens;
 
+        /**
+         * 构造MessageUnit实例
+         *
+         * @param first 参数
+         */
         private MessageUnit(ChatMessage first) {
             this.messages.add(first);
             this.tokens = LLMTokenEstimator.estimate(first);
         }
 
+        /**
+         * 判断是否为ToolExchange
+         *
+         * @return 是否满足条件
+         */
         private boolean isToolExchange() {
             return !this.messages.isEmpty()
                     && this.messages.getFirst() instanceof AiMessage aiMessage
                     && aiMessage.hasToolExecutionRequests();
         }
 
+        /**
+         * 判断是否包含用户
+         *
+         * @return 是否满足条件
+         */
         private boolean containsUser() {
             return this.messages.stream().anyMatch(UserMessage.class::isInstance);
         }
@@ -244,21 +302,44 @@ public final class LLMTokenAwareChatMemory implements ChatMemory {
 
         private int maxTokens = LLMParameterUtil.DEFAULT_HISTORY_TOKEN_BUDGET;
 
+        /**
+         * 获取标识
+         *
+         * @param id 标识
+         * @return 处理结果
+         */
         public Builder id(Object id) {
             this.id = id;
             return this;
         }
 
+        /**
+         * 获取最大值Messages
+         *
+         * @param maxMessages 最大值Messages
+         * @return 处理结果
+         */
         public Builder maxMessages(int maxMessages) {
             this.maxMessages = maxMessages;
             return this;
         }
 
+        /**
+         * 获取最大值Tokens
+         *
+         * @param maxTokens 最大值Tokens
+         * @return 处理结果
+         */
         public Builder maxTokens(int maxTokens) {
             this.maxTokens = maxTokens;
             return this;
         }
 
+        /**
+         * 构建
+         *
+         * @return 处理结果
+         */
         public LLMTokenAwareChatMemory build() {
             return new LLMTokenAwareChatMemory(this);
         }

@@ -16,14 +16,22 @@ import java.util.Objects;
  * 此类仅保留 SQLite 的方言差异。</p>
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class SQLiteView extends DBObject implements DBView, ObjectCopier<SQLiteView>, ObjectComparator<SQLiteView> {
 
+    /**
+     * 构造SQLiteView实例
+     */
     public SQLiteView() {
         this.setDbName("main");
     }
 
+    /**
+     * 构造SQLiteView实例
+     *
+     * @param name 名称
+     */
     public SQLiteView(String name) {
         this.setName(name);
         this.setDbName("main");

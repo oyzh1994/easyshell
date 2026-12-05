@@ -200,6 +200,9 @@ public class LLMView extends FXSplitPane {
 
     private LLMModelCapability modelCapability = new LLMModelCapability();
 
+    /**
+     * 构造LLMView实例
+     */
     public LLMView() {
         this.getStyleClass().add("llm-view");
         FXVBox composer = this.buildComposer();
@@ -218,6 +221,11 @@ public class LLMView extends FXSplitPane {
         super.initNode();
     }
 
+    /**
+     * 构建Composer
+     *
+     * @return 处理结果
+     */
     private FXVBox buildComposer() {
         FXVBox composer = new FXVBox();
         composer.getStyleClass().add("llm-composer");
@@ -324,6 +332,11 @@ public class LLMView extends FXSplitPane {
         return composer;
     }
 
+    /**
+     * 构建ResizableLayout
+     *
+     * @param composer 参数
+     */
     private void buildResizableLayout(FXVBox composer) {
         this.getItems().addAll(this.messageListView, composer);
         this.setDividerPositions(0.7, 0.3);
@@ -331,6 +344,14 @@ public class LLMView extends FXSplitPane {
         this.messageListView.setMinHeight(250);
     }
 
+    /**
+     * 获取labeledCombo
+     *
+     * @param <T> 泛型类型
+     * @param labelText label文本
+     * @param comboBox comboBox
+     * @return 处理结果
+     */
     private <T> FXHBox labeledCombo(String labelText, FXComboBox<T> comboBox) {
         FXLabel label = new FXLabel(labelText);
         label.getStyleClass().add("llm-field-label");
@@ -349,6 +370,11 @@ public class LLMView extends FXSplitPane {
         return box;
     }
 
+    /**
+     * 构建AttachButton
+     *
+     * @return 处理结果
+     */
     private FXButton buildAttachButton() {
         FileSVGGlyph glyph = new FileSVGGlyph();
         this.attachButton.setGraphic(glyph);
@@ -358,6 +384,11 @@ public class LLMView extends FXSplitPane {
         return this.attachButton;
     }
 
+    /**
+     * 构建SendButton
+     *
+     * @return 处理结果
+     */
     private FXButton buildSendButton() {
         this.sendGlyph.setColor(Color.WHITE);
         this.stopGlyph.setColor(Color.WHITE);
@@ -380,6 +411,11 @@ public class LLMView extends FXSplitPane {
         return this.sendButton;
     }
 
+    /**
+     * 构建SettingsButton
+     *
+     * @return 处理结果
+     */
     private FXButton buildSettingsButton() {
         SettingSVGGlyph glyph = new SettingSVGGlyph();
         this.settingsButton.setGraphic(glyph);
@@ -389,6 +425,9 @@ public class LLMView extends FXSplitPane {
         return this.settingsButton;
     }
 
+    /**
+     * 执行showSettingsMenu处理
+     */
     private void showSettingsMenu() {
         ContextMenu menu = new ContextMenu();
         Menu skillScriptModeMenu = this.buildSkillScriptModeMenu();
@@ -422,6 +461,11 @@ public class LLMView extends FXSplitPane {
         menu.show(this.settingsButton, Side.TOP, 0, -4);
     }
 
+    /**
+     * 构建上下文窗口Menu
+     *
+     * @return 处理结果
+     */
     private Menu buildContextWindowMenu() {
         LLMModelChoice choice = this.modelComboBox.getValue();
         Menu menu = new Menu(I18nResourceBundle.i18nString(
@@ -448,6 +492,11 @@ public class LLMView extends FXSplitPane {
         return menu;
     }
 
+    /**
+     * 构建模型CapabilityMenu
+     *
+     * @return 处理结果
+     */
     private Menu buildModelCapabilityMenu() {
         LLMModelChoice choice = this.modelComboBox.getValue();
         Menu menu = new Menu(I18nResourceBundle.i18nString("shell.llm.modelCapability"));
@@ -474,6 +523,15 @@ public class LLMView extends FXSplitPane {
         return menu;
     }
 
+    /**
+     * 获取capabilityItem
+     *
+     * @param key 键
+     * @param selected 参数
+     * @param disabled 参数
+     * @param setter 参数
+     * @return 处理结果
+     */
     private CheckMenuItem capabilityItem(String key,
                                          boolean selected,
                                          boolean disabled,
@@ -487,6 +545,11 @@ public class LLMView extends FXSplitPane {
         return item;
     }
 
+    /**
+     * 更新模型Capability
+     *
+     * @param updater 参数
+     */
     private void updateModelCapability(Consumer<LLMModelCapability> updater) {
         LLMProvider provider = this.getSelectedProvider();
         LLMModelChoice choice = this.modelComboBox.getValue();
@@ -503,6 +566,11 @@ public class LLMView extends FXSplitPane {
         }
     }
 
+    /**
+     * 构建ProviderMenu
+     *
+     * @return 处理结果
+     */
     private Menu buildProviderMenu() {
         Menu menu = new Menu(I18nHelper.provider());
         List<LLMProvider> providers = LLMProviderStore.INSTANCE.selectList();
@@ -526,6 +594,11 @@ public class LLMView extends FXSplitPane {
         return menu;
     }
 
+    /**
+     * 构建PromptMenu
+     *
+     * @return 处理结果
+     */
     private Menu buildPromptMenu() {
         Menu menu = new Menu(I18nResourceBundle.i18nString("shell.llm.prompt"));
         ToggleGroup group = new ToggleGroup();
@@ -566,6 +639,11 @@ public class LLMView extends FXSplitPane {
         return menu;
     }
 
+    /**
+     * 构建SkillScript模式Menu
+     *
+     * @return 处理结果
+     */
     private Menu buildSkillScriptModeMenu() {
         LLMSkillScriptMode selected = this.getSelectedSkillScriptMode();
         Menu menu = new Menu(I18nResourceBundle.i18nString(
@@ -581,6 +659,12 @@ public class LLMView extends FXSplitPane {
         return menu;
     }
 
+    /**
+     * 获取SkillScript模式名称
+     *
+     * @param mode 模式
+     * @return 获取到的SkillScript模式名称
+     */
     private String getSkillScriptModeName(LLMSkillScriptMode mode) {
         return switch (mode) {
             case NONE -> I18nResourceBundle.i18nString("shell.llm.skill.scriptMode.none");
@@ -589,6 +673,11 @@ public class LLMView extends FXSplitPane {
         };
     }
 
+    /**
+     * 构建ThinkingMenu
+     *
+     * @return 处理结果
+     */
     private Menu buildThinkingMenu() {
         LLMThinkingLevel selected = this.getSelectedThinkingLevel();
         Menu menu = new Menu(I18nHelper.thinkingIntensity());
@@ -603,6 +692,11 @@ public class LLMView extends FXSplitPane {
         return menu;
     }
 
+    /**
+     * 构建ThinkingProcessMenu
+     *
+     * @return 处理结果
+     */
     private Menu buildThinkingProcessMenu() {
         boolean visible = this.setting.isLlmShowThinking();
         Menu menu = new Menu(I18nResourceBundle.i18nString("shell.llm.thinkingProcess"));
@@ -621,6 +715,11 @@ public class LLMView extends FXSplitPane {
         return menu;
     }
 
+    /**
+     * 构建Agent模式Menu
+     *
+     * @return 处理结果
+     */
     private Menu buildAgentModeMenu() {
         LLMAgentMode selected = this.getSelectedAgentMode();
         Menu menu = new Menu(I18nResourceBundle.i18nString("shell.llm.agentMode"));
@@ -635,6 +734,12 @@ public class LLMView extends FXSplitPane {
         return menu;
     }
 
+    /**
+     * 获取Agent模式名称
+     *
+     * @param mode 模式
+     * @return 获取到的Agent模式名称
+     */
     private String getAgentModeName(LLMAgentMode mode) {
         return switch (mode) {
             case MULTI -> I18nResourceBundle.i18nString("shell.llm.agentMode.multi");
@@ -642,6 +747,11 @@ public class LLMView extends FXSplitPane {
         };
     }
 
+    /**
+     * 构建AgentOrchestrationMenu
+     *
+     * @return 处理结果
+     */
     private Menu buildAgentOrchestrationMenu() {
         LLMAgentOrchestrationMode selected = this.getSelectedOrchestrationMode();
         Menu menu = new Menu(I18nResourceBundle.i18nString("shell.llm.agent.orchestration"));
@@ -657,10 +767,21 @@ public class LLMView extends FXSplitPane {
         return menu;
     }
 
+    /**
+     * 获取Orchestration模式名称
+     *
+     * @param mode 模式
+     * @return 获取到的Orchestration模式名称
+     */
     private String getOrchestrationModeName(LLMAgentOrchestrationMode mode) {
         return mode.getDisplayName();
     }
 
+    /**
+     * 构建AgentConcurrencyMenu
+     *
+     * @return 处理结果
+     */
     private Menu buildAgentConcurrencyMenu() {
         int selected = this.setting.getLlmAgentMaxConcurrency();
         Menu menu = new Menu(I18nResourceBundle.i18nString("shell.llm.agent.maxConcurrency"));
@@ -687,6 +808,11 @@ public class LLMView extends FXSplitPane {
         return menu;
     }
 
+    /**
+     * 构建AgentFailurePolicyMenu
+     *
+     * @return 处理结果
+     */
     private Menu buildAgentFailurePolicyMenu() {
         LLMAgentFailurePolicy selected = this.getSelectedAgentFailurePolicy();
         Menu menu = new Menu(I18nResourceBundle.i18nString("shell.llm.agent.failurePolicy"));
@@ -702,6 +828,11 @@ public class LLMView extends FXSplitPane {
         return menu;
     }
 
+    /**
+     * 构建Agent最大值StepsMenu
+     *
+     * @return 处理结果
+     */
     private Menu buildAgentMaxStepsMenu() {
         int selected = this.setting.getLlmAgentMaxSteps();
         Menu menu = new Menu(I18nResourceBundle.i18nString("shell.llm.agent.maxSteps"));
@@ -717,6 +848,12 @@ public class LLMView extends FXSplitPane {
         return menu;
     }
 
+    /**
+     * 获取FailurePolicy名称
+     *
+     * @param policy 参数
+     * @return 获取到的FailurePolicy名称
+     */
     private String getFailurePolicyName(LLMAgentFailurePolicy policy) {
         return switch (policy) {
             case CONTINUE -> I18nResourceBundle.i18nString("shell.llm.agent.failurePolicy.continue");
@@ -725,10 +862,20 @@ public class LLMView extends FXSplitPane {
         };
     }
 
+    /**
+     * 判断是否为MultiAgent配置Enabled
+     *
+     * @return 是否满足条件
+     */
     private boolean isMultiAgentConfigurationEnabled() {
         return this.getSelectedAgentMode() == LLMAgentMode.MULTI;
     }
 
+    /**
+     * 构建Execution模式Menu
+     *
+     * @return 处理结果
+     */
     private Menu buildExecutionModeMenu() {
         LLMExecutionMode selected = this.getSelectedExecutionMode();
         Menu menu = new Menu(I18nResourceBundle.i18nString("shell.llm.executionMode"));
@@ -749,6 +896,11 @@ public class LLMView extends FXSplitPane {
         return menu;
     }
 
+    /**
+     * 构建ToolAccess模式Menu
+     *
+     * @return 处理结果
+     */
     private Menu buildToolAccessModeMenu() {
         LLMToolAccessMode selected = this.getSelectedToolAccessMode();
         Menu menu = new Menu(I18nResourceBundle.i18nString("shell.llm.toolAccessMode"));
@@ -770,6 +922,11 @@ public class LLMView extends FXSplitPane {
         return menu;
     }
 
+    /**
+     * 执行installToolAccess模式Tooltip处理
+     *
+     * @param item 参数
+     */
     private void installToolAccessModeTooltip(MenuItem item) {
         Node node = item.getStyleableNode();
         Object text = item.getProperties().get(TOOL_ACCESS_MODE_TOOLTIP);
@@ -787,6 +944,11 @@ public class LLMView extends FXSplitPane {
         node.getProperties().put(TOOL_ACCESS_MODE_TOOLTIP, tooltip);
     }
 
+    /**
+     * 执行installMenuItemTooltip处理
+     *
+     * @param item 参数
+     */
     private void installMenuItemTooltip(MenuItem item) {
         Node node = item.getStyleableNode();
         Object text = item.getProperties().get(EXECUTION_MODE_TOOLTIP);
@@ -804,6 +966,12 @@ public class LLMView extends FXSplitPane {
         node.getProperties().put(EXECUTION_MODE_TOOLTIP, tooltip);
     }
 
+    /**
+     * 获取Execution模式名称
+     *
+     * @param mode 模式
+     * @return 获取到的Execution模式名称
+     */
     private String getExecutionModeName(LLMExecutionMode mode) {
         return switch (mode) {
             case SUGGEST -> I18nResourceBundle.i18nString("shell.llm.executionMode.suggest");
@@ -812,6 +980,12 @@ public class LLMView extends FXSplitPane {
         };
     }
 
+    /**
+     * 获取Execution模式Description
+     *
+     * @param mode 模式
+     * @return 获取到的Execution模式Description
+     */
     private String getExecutionModeDescription(LLMExecutionMode mode) {
         return switch (mode) {
             case SUGGEST -> I18nResourceBundle.i18nString("shell.llm.executionMode.suggest.desc");
@@ -820,6 +994,12 @@ public class LLMView extends FXSplitPane {
         };
     }
 
+    /**
+     * 获取ToolAccess模式名称
+     *
+     * @param mode 模式
+     * @return 获取到的ToolAccess模式名称
+     */
     private String getToolAccessModeName(LLMToolAccessMode mode) {
         return switch (mode) {
             case SESSION_WITH_LOCAL ->
@@ -831,6 +1011,12 @@ public class LLMView extends FXSplitPane {
         };
     }
 
+    /**
+     * 获取ToolAccess模式Description
+     *
+     * @param mode 模式
+     * @return 获取到的ToolAccess模式Description
+     */
     private String getToolAccessModeDescription(LLMToolAccessMode mode) {
         return switch (mode) {
             case SESSION_WITH_LOCAL ->
@@ -842,6 +1028,11 @@ public class LLMView extends FXSplitPane {
         };
     }
 
+    /**
+     * 构建StreamingMenu
+     *
+     * @return 处理结果
+     */
     private Menu buildStreamingMenu() {
         boolean streaming = this.isStreamingEnabled();
         Menu menu = new Menu(I18nResourceBundle.i18nString("base.streaming"));
@@ -858,6 +1049,11 @@ public class LLMView extends FXSplitPane {
         return menu;
     }
 
+    /**
+     * 构建超时时间Menu
+     *
+     * @return 处理结果
+     */
     private Menu buildTimeoutMenu() {
         LLMRequestTimeout selected = LLMRequestTimeout.fromMinutes(this.setting.getLlmTimeoutMinutes());
         Menu menu = new Menu(I18nResourceBundle.i18nString("shell.llm.timeout"));
@@ -872,6 +1068,12 @@ public class LLMView extends FXSplitPane {
         return menu;
     }
 
+    /**
+     * 获取超时时间名称
+     *
+     * @param timeout 超时时间
+     * @return 获取到的超时时间名称
+     */
     private String getTimeoutName(LLMRequestTimeout timeout) {
         if (timeout == LLMRequestTimeout.UNLIMITED) {
             return I18nResourceBundle.i18nString("shell.llm.timeout.unlimited");
@@ -884,6 +1086,11 @@ public class LLMView extends FXSplitPane {
      */
     public static final List<Integer> LLM_MAX_MESSAGE_OPTIONS = List.of(10, 20, 50, 100);
 
+    /**
+     * 构建消息限制Menu
+     *
+     * @return 处理结果
+     */
     private Menu buildMessageLimitMenu() {
         int selected = this.setting.getLlmMaxMessages();
         Menu menu = new Menu(I18nResourceBundle.i18nString("shell.llm.messageLimit"));
@@ -904,6 +1111,11 @@ public class LLMView extends FXSplitPane {
     public static final List<Integer> LLM_MAX_OUTPUT_TOKEN_OPTIONS =
             List.of(2048, 4096, 8192, 16384, 32768, 65536, 131072);
 
+    /**
+     * 构建最大值输出TokensMenu
+     *
+     * @return 处理结果
+     */
     private Menu buildMaxOutputTokensMenu() {
         int selected = this.setting.getLlmMaxOutputTokens();
         Menu menu = new Menu(I18nResourceBundle.i18nString("shell.llm.maxOutputTokens"));
@@ -918,6 +1130,9 @@ public class LLMView extends FXSplitPane {
         return menu;
     }
 
+    /**
+     * 初始化Selectors
+     */
     private void initSelectors() {
         this.providerComboBox.valueProperty().addListener((observable, oldValue, newValue) -> {
             this.syncProviderSetting(newValue);
@@ -944,6 +1159,11 @@ public class LLMView extends FXSplitPane {
         this.updateModels(provider);
     }
 
+    /**
+     * 获取SavedThinking级别
+     *
+     * @return 获取到的SavedThinking级别
+     */
     private LLMThinkingLevel getSavedThinkingLevel() {
         LLMThinkingLevel[] levels = LLMThinkingLevel.values();
         int ordinal = this.setting.getLlmThinkingLevel();
@@ -953,6 +1173,11 @@ public class LLMView extends FXSplitPane {
         return levels[ordinal];
     }
 
+    /**
+     * 更新Models
+     *
+     * @param provider 参数
+     */
     private void updateModels(LLMProvider provider) {
         List<LLMModelChoice> choices = new ArrayList<>();
         if (provider != null) {
@@ -994,6 +1219,13 @@ public class LLMView extends FXSplitPane {
         }
     }
 
+    /**
+     * 查找模型Choice
+     *
+     * @param choices 参数
+     * @param key 键
+     * @return 处理结果
+     */
     private LLMModelChoice findModelChoice(List<LLMModelChoice> choices, String key) {
         if (key == null) {
             return null;
@@ -1006,6 +1238,11 @@ public class LLMView extends FXSplitPane {
         return null;
     }
 
+    /**
+     * 执行persist模型处理
+     *
+     * @param modelKey 模型键
+     */
     private void persistModel(String modelKey) {
         if (!Objects.equals(this.setting.getLlmModel(), modelKey)) {
             this.setting.setLlmModel(modelKey);
@@ -1013,6 +1250,9 @@ public class LLMView extends FXSplitPane {
         }
     }
 
+    /**
+     * 执行choose文件处理
+     */
     private void chooseFile() {
         File file = FileChooserHelper.choose(I18nHelper.pleaseSelectFile(), this.getWindow());
         if (file != null) {
@@ -1020,11 +1260,22 @@ public class LLMView extends FXSplitPane {
         }
     }
 
+    /**
+     * 判断是否为PasteShortcut
+     *
+     * @param event 事件
+     * @return 是否满足条件
+     */
     private boolean isPasteShortcut(KeyEvent event) {
         return event.getCode() == KeyCode.V && event.isShortcutDown()
                 || event.getCode() == KeyCode.INSERT && event.isControlDown() && event.isShiftDown();
     }
 
+    /**
+     * 判断是否pasteAttachment
+     *
+     * @return 是否满足条件
+     */
     private boolean pasteAttachment() {
         Clipboard clipboard = Clipboard.getSystemClipboard();
         if (!LLMAttachmentCache.hasAttachment(clipboard)) {
@@ -1044,6 +1295,9 @@ public class LLMView extends FXSplitPane {
         }
     }
 
+    /**
+     * 打开Selected文件
+     */
     private void openSelectedFile() {
         File file = this.selectedFile;
         if (file == null || !file.isFile()) {
@@ -1057,6 +1311,9 @@ public class LLMView extends FXSplitPane {
         }
     }
 
+    /**
+     * 加载Style
+     */
     private void loadStyle() {
         URL style = LLMView.class.getResource("/css/llm/llm-chat.css");
         if (style != null) {
@@ -1064,6 +1321,9 @@ public class LLMView extends FXSplitPane {
         }
     }
 
+    /**
+     * 发送消息
+     */
     public void sendMessage() {
         if (this.busy) {
             return;
@@ -1086,6 +1346,9 @@ public class LLMView extends FXSplitPane {
         }
     }
 
+    /**
+     * 更新Send状态
+     */
     private void updateSendState() {
         String text = this.inputArea.getText();
         boolean hasText = StringUtil.isNotBlank(text);
@@ -1113,18 +1376,39 @@ public class LLMView extends FXSplitPane {
         return this.messageListView.getMessages();
     }
 
+    /**
+     * 执行flush消息Updates处理
+     */
     public void flushMessageUpdates() {
         this.messageListView.flushMessageUpdates();
     }
 
+    /**
+     * 判断是否为消息Empty
+     *
+     * @return 是否满足条件
+     */
     public boolean isMessageEmpty() {
         return CollectionUtil.isEmpty(this.getMessages());
     }
 
+    /**
+     * 添加Assistant消息
+     *
+     * @param text 文本
+     * @return 处理结果
+     */
     public LLMMessage addAssistantMessage(String text) {
         return this.addAssistantMessage(text, this.getSelectedSessionTabId());
     }
 
+    /**
+     * 添加Assistant消息
+     *
+     * @param text 文本
+     * @param sessionTabId 会话Tab标识
+     * @return 处理结果
+     */
     public LLMMessage addAssistantMessage(String text, String sessionTabId) {
         LLMMessage message = LLMMessage.llm(text);
         message.setModel(this.getSelectedModel());
@@ -1133,10 +1417,23 @@ public class LLMView extends FXSplitPane {
         return message;
     }
 
+    /**
+     * 添加用户消息
+     *
+     * @param text 文本
+     * @return 处理结果
+     */
     public LLMMessage addUserMessage(String text) {
         return this.addUserMessage(text, null);
     }
 
+    /**
+     * 添加用户消息
+     *
+     * @param text 文本
+     * @param file 文件
+     * @return 处理结果
+     */
     public LLMMessage addUserMessage(String text, File file) {
         LLMMessage message = LLMMessage.user(text, file);
         message.setSessionTabId(this.getSelectedSessionTabId());
@@ -1144,10 +1441,23 @@ public class LLMView extends FXSplitPane {
         return message;
     }
 
+    /**
+     * 添加错误消息
+     *
+     * @param text 文本
+     * @return 处理结果
+     */
     public LLMMessage addErrorMessage(String text) {
         return this.addErrorMessage(text, this.getSelectedSessionTabId());
     }
 
+    /**
+     * 添加错误消息
+     *
+     * @param text 文本
+     * @param sessionTabId 会话Tab标识
+     * @return 处理结果
+     */
     public LLMMessage addErrorMessage(String text, String sessionTabId) {
         LLMMessage message = LLMMessage.error(text);
         message.setSessionTabId(sessionTabId);
@@ -1155,10 +1465,22 @@ public class LLMView extends FXSplitPane {
         return message;
     }
 
+    /**
+     * 追加消息
+     *
+     * @param message 消息
+     * @param text 文本
+     */
     public void appendMessage(LLMMessage message, String text) {
         this.messageListView.appendMessage(message, text);
     }
 
+    /**
+     * 追加Thinking
+     *
+     * @param message 消息
+     * @param text 文本
+     */
     public void appendThinking(LLMMessage message, String text) {
         this.messageListView.appendThinking(message, text);
     }
@@ -1173,19 +1495,40 @@ public class LLMView extends FXSplitPane {
         this.messageListView.replaceMessage(message, text);
     }
 
+    /**
+     * 替换Thinking
+     *
+     * @param message 消息
+     * @param text 文本
+     */
     public void replaceThinking(LLMMessage message, String text) {
         this.messageListView.replaceThinking(message, text);
     }
 
+    /**
+     * 替换Agent跟踪信息
+     *
+     * @param message 消息
+     * @param text 文本
+     */
     public void replaceAgentTrace(LLMMessage message, String text) {
         this.messageListView.replaceAgentTrace(message, text);
     }
 
+    /**
+     * 清空Messages
+     */
     public void clearMessages() {
         this.messageListView.clearMessages();
         this.resetTaskStatus();
     }
 
+    /**
+     * 设置上下文Usage
+     *
+     * @param usedTokens usedTokens
+     * @param maxTokens 最大值Tokens
+     */
     public void setContextUsage(long usedTokens, long maxTokens) {
         this.tokenUsageStats = new LLMTokenUsageStats(
                 usedTokens, LLMTokenUsageStats.UNKNOWN, usedTokens,
@@ -1196,6 +1539,11 @@ public class LLMView extends FXSplitPane {
         this.refreshContextUsage();
     }
 
+    /**
+     * 设置上下文Usage
+     *
+     * @param ratio 比率
+     */
     public void setContextUsage(double ratio) {
         this.tokenUsageStats = LLMTokenUsageStats.EMPTY;
         this.contextWindowOverride = ratio < 0
@@ -1221,10 +1569,18 @@ public class LLMView extends FXSplitPane {
         this.refreshContextUsage();
     }
 
+    /**
+     * 获取上下文UsageIndicator
+     *
+     * @return 获取到的上下文UsageIndicator
+     */
     public LLMContextUsageIndicator getContextUsageIndicator() {
         return this.contextUsageIndicator;
     }
 
+    /**
+     * 刷新上下文Usage
+     */
     private void refreshContextUsage() {
         LLMModelContextWindowUtil.ContextWindow window = this.contextWindowOverride;
         if (window == null) {
@@ -1236,6 +1592,9 @@ public class LLMView extends FXSplitPane {
         FXUtil.runLater(() -> this.contextUsageIndicator.update(stats, targetWindow));
     }
 
+    /**
+     * 刷新模型Capabilities
+     */
     private void refreshModelCapabilities() {
         LLMModelChoice choice = this.modelComboBox.getValue();
         this.modelCapability = choice == null
@@ -1253,10 +1612,20 @@ public class LLMView extends FXSplitPane {
                         "shell.llm.modelCapability.attachmentHint"), supported)));
     }
 
+    /**
+     * 获取模型Capability
+     *
+     * @return 获取到的模型Capability
+     */
     public LLMModelCapability getModelCapability() {
         return this.modelCapability.copy();
     }
 
+    /**
+     * 设置Busy
+     *
+     * @param busy 参数
+     */
     public synchronized void setBusy(boolean busy) {
         boolean wasBusy = this.busy;
         if (busy && !wasBusy) {
@@ -1269,6 +1638,11 @@ public class LLMView extends FXSplitPane {
         FXUtil.runLater(() -> this.applyBusyState(busy));
     }
 
+    /**
+     * 应用Busy状态
+     *
+     * @param targetBusy 目标Busy
+     */
     private void applyBusyState(boolean targetBusy) {
         this.sendButton.setGraphic(targetBusy ? this.stopGlyph : this.sendGlyph);
         this.sendButtonTooltip.setText(targetBusy ? I18nHelper.stop() : I18nHelper.send());
@@ -1283,6 +1657,9 @@ public class LLMView extends FXSplitPane {
         this.updateSendState();
     }
 
+    /**
+     * 启动任务Timer
+     */
     private void startTaskTimer() {
         if (this.taskTimeline == null) {
             this.taskTimeline = new Timeline(new KeyFrame(Duration.seconds(1), event -> this.updateTaskStatus()));
@@ -1292,12 +1669,18 @@ public class LLMView extends FXSplitPane {
         this.taskTimeline.playFromStart();
     }
 
+    /**
+     * 停止任务Timer
+     */
     private void stopTaskTimer() {
         if (this.taskTimeline != null) {
             this.taskTimeline.stop();
         }
     }
 
+    /**
+     * 更新任务状态
+     */
     private void updateTaskStatus() {
         if (!this.taskEverStarted) {
             this.taskStatusLabel.setText("");
@@ -1318,6 +1701,9 @@ public class LLMView extends FXSplitPane {
         this.taskStatusLabel.setManaged(true);
     }
 
+    /**
+     * 重置任务状态
+     */
     private synchronized void resetTaskStatus() {
         this.taskEverStarted = false;
         this.taskStartedAt = 0;
@@ -1328,10 +1714,20 @@ public class LLMView extends FXSplitPane {
         });
     }
 
+    /**
+     * 判断是否为Busy
+     *
+     * @return 是否满足条件
+     */
     public boolean isBusy() {
         return busy;
     }
 
+    /**
+     * 设置Send处理器
+     *
+     * @param sendHandler send处理器
+     */
     public void setSendHandler(LLMSendHandler sendHandler) {
         this.sendHandler = sendHandler;
     }
@@ -1354,14 +1750,27 @@ public class LLMView extends FXSplitPane {
         this.sendValidator = sendValidator;
     }
 
+    /**
+     * 获取消息列表视图
+     *
+     * @return 获取到的消息列表视图
+     */
     public LLMListView getMessageListView() {
         return messageListView;
     }
 
+    /**
+     * 获取输入区域
+     *
+     * @return 获取到的输入区域
+     */
     public Editor getInputArea() {
         return inputArea;
     }
 
+    /**
+     * 刷新Providers
+     */
     public void refreshProviders() {
         this.providerComboBox.reloadProviders();
         LLMProvider provider = this.providerComboBox.getSelectedProvider();
@@ -1378,6 +1787,11 @@ public class LLMView extends FXSplitPane {
         this.refreshContextUsage();
     }
 
+    /**
+     * 执行syncProviderSetting处理
+     *
+     * @param provider 参数
+     */
     private void syncProviderSetting(LLMProvider provider) {
         String uid = provider == null ? null : provider.getUid();
         if (Objects.equals(this.setting.getLlmProviderUid(), uid)) {
@@ -1387,37 +1801,75 @@ public class LLMView extends FXSplitPane {
         this.settingStore.replace(this.setting);
     }
 
+    /**
+     * 刷新Sessions
+     */
     public void refreshSessions() {
         if (!this.sessionTabComboBox.isItemEmpty() && this.sessionTabComboBox.getSelectedIndex() < 0) {
             this.sessionTabComboBox.selectFirst();
         }
     }
 
+    /**
+     * 获取ProviderComboBox
+     *
+     * @return 获取到的ProviderComboBox
+     */
     public LLMProviderComboBox getProviderComboBox() {
         return providerComboBox;
     }
 
+    /**
+     * 获取模型ComboBox
+     *
+     * @return 获取到的模型ComboBox
+     */
     public FXComboBox<LLMModelChoice> getModelComboBox() {
         return modelComboBox;
     }
 
+    /**
+     * 获取Thinking级别ComboBox
+     *
+     * @return 获取到的Thinking级别ComboBox
+     */
     public LLMThinkingLevelComboBox getThinkingLevelComboBox() {
         return thinkingLevelComboBox;
     }
 
+    /**
+     * 获取SelectedProvider
+     *
+     * @return 获取到的SelectedProvider
+     */
     public LLMProvider getSelectedProvider() {
         return providerComboBox.getSelectedProvider();
     }
 
+    /**
+     * 获取Selected会话
+     *
+     * @return 获取到的Selected会话
+     */
     public LLMSessionTab getSelectedSession() {
         return sessionTabComboBox.getSelectedTab();
     }
 
+    /**
+     * 获取Selected会话Tab标识
+     *
+     * @return 获取到的Selected会话Tab标识
+     */
     private String getSelectedSessionTabId() {
         LLMSessionTab sessionTab = this.getSelectedSession();
         return sessionTab == null ? null : sessionTab.getId();
     }
 
+    /**
+     * 获取Selected模型
+     *
+     * @return 获取到的Selected模型
+     */
     public String getSelectedModel() {
         LLMModelChoice choice = modelComboBox.getValue();
         return choice == null ? null : choice.getModelId();
@@ -1442,19 +1894,39 @@ public class LLMView extends FXSplitPane {
         return choice == null ? null : choice.getName();
     }
 
+    /**
+     * 获取SelectedPromptUid
+     *
+     * @return 获取到的SelectedPromptUid
+     */
     public String getSelectedPromptUid() {
         return this.setting.getLlmPromptUid();
     }
 
+    /**
+     * 设置PromptUid
+     *
+     * @param promptUid promptUid
+     */
     public void setPromptUid(String promptUid) {
         this.setting.setLlmPromptUid(promptUid);
         this.settingStore.replace(this.setting);
     }
 
+    /**
+     * 获取SelectedSkillScript模式
+     *
+     * @return 获取到的SelectedSkillScript模式
+     */
     public LLMSkillScriptMode getSelectedSkillScriptMode() {
         return LLMSkillScriptMode.fromOrdinal(this.setting.getLlmSkillScriptMode());
     }
 
+    /**
+     * 设置SkillScript模式
+     *
+     * @param mode 模式
+     */
     public void setSkillScriptMode(LLMSkillScriptMode mode) {
         if (mode != null) {
             this.setting.setLlmSkillScriptMode(mode.ordinal());
@@ -1462,6 +1934,11 @@ public class LLMView extends FXSplitPane {
         }
     }
 
+    /**
+     * 获取SelectedThinking级别
+     *
+     * @return 获取到的SelectedThinking级别
+     */
     public LLMThinkingLevel getSelectedThinkingLevel() {
         return thinkingLevelComboBox.getSelectedLevel();
     }
@@ -1560,11 +2037,21 @@ public class LLMView extends FXSplitPane {
         }
     }
 
+    /**
+     * 获取SelectedOrchestration模式
+     *
+     * @return 获取到的SelectedOrchestration模式
+     */
     public LLMAgentOrchestrationMode getSelectedOrchestrationMode() {
         return LLMAgentOrchestrationMode.fromOrdinal(
                 this.setting.getLlmAgentOrchestrationMode());
     }
 
+    /**
+     * 设置Orchestration模式
+     *
+     * @param mode 模式
+     */
     public void setOrchestrationMode(LLMAgentOrchestrationMode mode) {
         if (mode != null) {
             this.setting.setLlmAgentOrchestrationMode(mode.ordinal());
@@ -1572,28 +2059,58 @@ public class LLMView extends FXSplitPane {
         }
     }
 
+    /**
+     * 获取SelectedAgent最大值Concurrency
+     *
+     * @return 获取到的SelectedAgent最大值Concurrency
+     */
     public int getSelectedAgentMaxConcurrency() {
         return this.setting.getLlmAgentMaxConcurrency();
     }
 
+    /**
+     * 设置Agent最大值Concurrency
+     *
+     * @param concurrency 参数
+     */
     public void setAgentMaxConcurrency(int concurrency) {
         this.setting.setLlmAgentMaxConcurrency(concurrency);
         this.settingStore.replace(this.setting);
     }
 
+    /**
+     * 获取SelectedAgent最大值Steps
+     *
+     * @return 获取到的SelectedAgent最大值Steps
+     */
     public int getSelectedAgentMaxSteps() {
         return this.setting.getLlmAgentMaxSteps();
     }
 
+    /**
+     * 设置Agent最大值Steps
+     *
+     * @param maxSteps 最大值Steps
+     */
     public void setAgentMaxSteps(int maxSteps) {
         this.setting.setLlmAgentMaxSteps(maxSteps);
         this.settingStore.replace(this.setting);
     }
 
+    /**
+     * 获取SelectedAgentFailurePolicy
+     *
+     * @return 获取到的SelectedAgentFailurePolicy
+     */
     public LLMAgentFailurePolicy getSelectedAgentFailurePolicy() {
         return LLMAgentFailurePolicy.fromOrdinal(this.setting.getLlmAgentFailurePolicy());
     }
 
+    /**
+     * 设置AgentFailurePolicy
+     *
+     * @param policy 参数
+     */
     public void setAgentFailurePolicy(LLMAgentFailurePolicy policy) {
         if (policy != null) {
             this.setting.setLlmAgentFailurePolicy(policy.ordinal());
@@ -1679,6 +2196,11 @@ public class LLMView extends FXSplitPane {
         this.settingStore.replace(this.setting);
     }
 
+    /**
+     * 获取会话TabComboBox
+     *
+     * @return 获取到的会话TabComboBox
+     */
     public LLMSessionTabComboBox getSessionTabComboBox() {
         return sessionTabComboBox;
     }
@@ -1701,10 +2223,20 @@ public class LLMView extends FXSplitPane {
         this.sessionTabComboBox.selectTab(tab);
     }
 
+    /**
+     * 获取Selected文件
+     *
+     * @return 获取到的Selected文件
+     */
     public File getSelectedFile() {
         return selectedFile;
     }
 
+    /**
+     * 设置Selected文件
+     *
+     * @param file 文件
+     */
     public void setSelectedFile(File file) {
         if (file != null
                 && !this.modelCapability.supports(LLMFileContentUtil.contentType(file))) {
@@ -1731,6 +2263,12 @@ public class LLMView extends FXSplitPane {
         this.updateSendState();
     }
 
+    /**
+     * 查找会话Tab
+     *
+     * @param tabId tab标识
+     * @return 处理结果
+     */
     public LLMSessionTab findSessionTab(String tabId) {
         if (tabId == null) {
             return null;
@@ -1743,12 +2281,21 @@ public class LLMView extends FXSplitPane {
         return null;
     }
 
+    /**
+     * 清空会话Tab
+     */
     public void clearSessionTab() {
         this.sessionTabComboBox.clearSelection();
     }
 
     @FunctionalInterface
     private interface CapabilitySetter {
+        /**
+         * 设置
+         *
+         * @param capability 参数
+         * @param value 值
+         */
         void set(LLMModelCapability capability, boolean value);
     }
 }

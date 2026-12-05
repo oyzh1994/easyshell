@@ -19,7 +19,7 @@ import java.util.List;
  * HTTP 请求集合分类节点。
  *
  * @author oyzh
- * @since 2026-11-07
+ * @since 2026-11-08
  */
 public class ShellHttpCollectionsTreeItem extends ShellHttpTreeItem<ShellHttpCollectionsTreeItemValue> {
 

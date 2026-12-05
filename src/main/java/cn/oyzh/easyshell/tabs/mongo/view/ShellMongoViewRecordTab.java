@@ -15,7 +15,7 @@ import java.util.List;
  * MongoDB 视图记录标签页。
  *
  * @author oyzh
- * @since 2026-11-25
+ * @since 2026-11-26
  */
 public class ShellMongoViewRecordTab extends ShellMongoBaseTab {
 
@@ -40,6 +40,11 @@ public class ShellMongoViewRecordTab extends ShellMongoBaseTab {
                 + "(" + this.item().connectName() + ")");
     }
 
+    /**
+     * 初始化
+     *
+     * @param item 参数
+     */
     public void init(ShellMongoViewTreeItem item) {
         this.controller().init(item);
         this.flush();
@@ -55,18 +60,38 @@ public class ShellMongoViewRecordTab extends ShellMongoBaseTab {
         this.controller().reload();
     }
 
+    /**
+     * 获取客户端
+     *
+     * @return 处理结果
+     */
     public ShellMongoClient client() {
         return this.item().client();
     }
 
+    /**
+     * 设置Filters
+     *
+     * @param filters 参数
+     */
     public void setFilters(List<MongoRecordFilter> filters) {
         this.controller().setFilters(filters);
     }
 
+    /**
+     * 获取item
+     *
+     * @return 处理结果
+     */
     public ShellMongoViewTreeItem item() {
         return this.controller().getItem();
     }
 
+    /**
+     * 获取视图名称
+     *
+     * @return 结果字符串
+     */
     public String viewName() {
         return this.item().viewName();
     }

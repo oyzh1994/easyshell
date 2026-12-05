@@ -14,9 +14,14 @@ import java.util.List;
  * 条件工具类
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2026-11-29
  */
 public class Db2ConditionUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private Db2ConditionUtil() {
+    }
 
     static {
         ensureRegistered();

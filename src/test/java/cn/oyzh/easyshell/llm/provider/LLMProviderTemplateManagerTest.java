@@ -15,6 +15,9 @@ import static org.junit.Assert.assertTrue;
 
 public class LLMProviderTemplateManagerTest {
 
+    /**
+     * 执行registersCommonProviderTemplates处理
+     */
     @Test
     public void registersCommonProviderTemplates() {
         List<LLMProviderTemplate> templates = LLMProviderTemplateManager.INSTANCE.getTemplates();
@@ -51,6 +54,9 @@ public class LLMProviderTemplateManagerTest {
         this.assertTemplate("github-models", "https://models.github.ai/inference", LLMApiType.OPENAI);
     }
 
+    /**
+     * 执行matchesTemplateBy地址Api类型处理
+     */
     @Test
     public void matchesTemplateByAddressAndApiType() {
         LLMProviderTemplate openAi = LLMProviderTemplateManager.INSTANCE.findMatching(
@@ -64,6 +70,9 @@ public class LLMProviderTemplateManagerTest {
                 "https://api.deepseek.com", LLMApiType.ANTHROPIC));
     }
 
+    /**
+     * 执行displaysApi类型ForDualProtocolProviders处理
+     */
     @Test
     public void displaysApiTypeForDualProtocolProviders() {
         LLMProviderTemplate deepSeek = LLMProviderTemplateManager.INSTANCE.getTemplate("deepseek-anthropic");
@@ -73,6 +82,9 @@ public class LLMProviderTemplateManagerTest {
         assertEquals("OpenAI", openAi.getDisplayName());
     }
 
+    /**
+     * 执行searchesTemplatesBy名称地址处理
+     */
     @Test
     public void searchesTemplatesByNameAndAddress() {
         assertTrue(LLMProviderTemplateManager.INSTANCE.search("MiMo").stream()
@@ -87,6 +99,13 @@ public class LLMProviderTemplateManagerTest {
                 LLMProviderTemplateManager.INSTANCE.search("  ").size());
     }
 
+    /**
+     * 断言Template
+     *
+     * @param id 标识
+     * @param baseUrl baseURL
+     * @param apiType api类型
+     */
     private void assertTemplate(String id, String baseUrl, LLMApiType apiType) {
         LLMProviderTemplate template = LLMProviderTemplateManager.INSTANCE.getTemplate(id);
         assertNotNull(id, template);

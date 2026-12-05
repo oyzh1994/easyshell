@@ -24,7 +24,7 @@ import java.util.Objects;
  * HTTP 环境节点。
  *
  * @author oyzh
- * @since 2026-11-07
+ * @since 2026-11-08
  */
 public class ShellHttpEnvironmentTreeItem extends ShellHttpTreeItem<ShellHttpEnvironmentTreeItemValue> {
 
@@ -103,9 +103,6 @@ public class ShellHttpEnvironmentTreeItem extends ShellHttpTreeItem<ShellHttpEnv
         this.getTreeView().refreshEnvironmentCombo();
     }
 
-    /**
-     * 重命名
-     */
     @Override
     public void rename() {
         String name = MessageBox.prompt(I18nHelper.pleaseInputName(), this.environment.getName(), this.getWindow());
@@ -127,9 +124,6 @@ public class ShellHttpEnvironmentTreeItem extends ShellHttpTreeItem<ShellHttpEnv
         this.tabPane().refreshHomeTab();
     }
 
-    /**
-     * 删除
-     */
     @Override
     public void delete() {
         if (!MessageBox.confirm(ShellI18nHelper.httpConfirmDelete(this.environment.getName()), this.getWindow())) {

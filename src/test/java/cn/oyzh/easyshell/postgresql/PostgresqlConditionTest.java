@@ -26,6 +26,9 @@ import static org.junit.Assert.assertTrue;
 
 public class PostgresqlConditionTest {
 
+    /**
+     * 执行reusesBase条件Design处理
+     */
     @Test
     public void reusesBaseConditionDesign() {
         DBDialect dialect = DBDialect.POSTGRESQL;
@@ -43,6 +46,9 @@ public class PostgresqlConditionTest {
         assertEquals(dialect, DBEqCondition.of(dialect).getDialect());
     }
 
+    /**
+     * 执行negativeConditionsExtendPositiveConditions处理
+     */
     @Test
     public void negativeConditionsExtendPositiveConditions() {
         DBDialect dialect = DBDialect.POSTGRESQL;
@@ -53,6 +59,11 @@ public class PostgresqlConditionTest {
         assertTrue(DBNotEndWithCondition.of(dialect) instanceof DBEndWithCondition);
     }
 
+    /**
+     * 执行buildsCompleteContains条件处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void buildsCompleteContainsCondition() throws Exception {
         PostgresqlRecordFilter filter = new PostgresqlRecordFilter() {

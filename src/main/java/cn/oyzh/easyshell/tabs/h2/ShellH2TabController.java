@@ -28,7 +28,7 @@ import javafx.scene.input.KeyEvent;
  * H2 连接标签页控制器
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2025-11-06
  */
 public class ShellH2TabController extends ShellBaseTabController {
 

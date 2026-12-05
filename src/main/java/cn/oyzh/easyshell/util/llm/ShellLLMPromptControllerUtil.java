@@ -17,15 +17,33 @@ import javafx.stage.Window;
  */
 public final class ShellLLMPromptControllerUtil {
 
+    /**
+     * 构造ShellLLMPromptControllerUtil实例
+     */
     private ShellLLMPromptControllerUtil() {
     }
 
+    /**
+     * 执行prepareEditor处理
+     *
+     * @param editor 参数
+     */
     public static void prepareEditor(MarkdownEditor editor) {
         editor.setWrapText(true);
         editor.setHighlightCurrentParagraph(false);
         editor.setAutoPairEnabled(false);
     }
 
+    /**
+     * 校验
+     *
+     * @param name 名称
+     * @param content 参数
+     * @param store 参数
+     * @param excludeUid excludeUid
+     * @param owner 参数
+     * @return 是否满足条件
+     */
     public static boolean validate(ClearableTextField name,
                             MarkdownEditor content,
                             LLMPromptStore store,

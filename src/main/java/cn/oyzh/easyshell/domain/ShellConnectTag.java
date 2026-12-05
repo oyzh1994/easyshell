@@ -38,26 +38,50 @@ public enum ShellConnectTag {
 
     private final Supplier<String> displayName;
 
+    /**
+     * 构造ShellConnectTag实例
+     *
+     * @param id 标识
+     * @param color 颜色
+     * @param displayName display名称
+     */
     ShellConnectTag(String id, Color color, Supplier<String> displayName) {
         this.id = id;
         this.color = color;
         this.displayName = displayName;
     }
 
+    /**
+     * 获取标识
+     *
+     * @return 结果字符串
+     */
     public String id() {
         return this.id;
     }
 
+    /**
+     * 获取颜色
+     *
+     * @return 处理结果
+     */
     public Color color() {
         return this.color;
     }
 
+    /**
+     * 获取display名称
+     *
+     * @return 结果字符串
+     */
     public String displayName() {
         return this.displayName.get();
     }
 
     /**
      * Parses persisted comma-separated tag ids.
+     *
+     * @param tags 参数
      */
     public static EnumSet<ShellConnectTag> parse(String tags) {
         EnumSet<ShellConnectTag> result = EnumSet.noneOf(ShellConnectTag.class);
@@ -74,6 +98,8 @@ public enum ShellConnectTag {
 
     /**
      * Serializes tags in the fixed preset order.
+     *
+     * @param tags 参数
      */
     public static String serialize(Collection<ShellConnectTag> tags) {
         if (tags == null || tags.isEmpty()) {
@@ -90,11 +116,19 @@ public enum ShellConnectTag {
 
     /**
      * Returns display colors for a persisted tag string.
+     *
+     * @param tags 参数
      */
     public static List<Color> colors(String tags) {
         return parse(tags).stream().map(ShellConnectTag::color).toList();
     }
 
+    /**
+     * 从标识
+     *
+     * @param id 标识
+     * @return 处理结果
+     */
     public static ShellConnectTag fromId(String id) {
         for (ShellConnectTag tag : values()) {
             if (tag.id.equalsIgnoreCase(id)) {

@@ -16,7 +16,7 @@ import javafx.scene.control.TreeItem;
  * H2数据库树视图
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-29
  */
 public class ShellH2TreeView extends ShellDBTreeView<ShellH2Client> {
 

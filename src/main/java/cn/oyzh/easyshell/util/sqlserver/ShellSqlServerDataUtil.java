@@ -34,9 +34,14 @@ import java.util.UUID;
  * SqlServer数据工具类
  *
  * @author oyzh
- * @since 2025-11-06
+ * @since 2026-11-06
  */
 public class ShellSqlServerDataUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellSqlServerDataUtil() {
+    }
 
     /**
      * 转义单引号，SqlServer使用两个单引号进行转义

@@ -24,18 +24,38 @@ public class ShellZKClientActionEvent extends Event<String> implements EventForm
      */
     private String action;
 
+    /**
+     * 获取Arguments
+     *
+     * @return 获取到的Arguments
+     */
     public List<ShellZKClientActionArgument> getArguments() {
         return arguments;
     }
 
+    /**
+     * 设置Arguments
+     *
+     * @param arguments 参数
+     */
     public void setArguments(List<ShellZKClientActionArgument> arguments) {
         this.arguments = arguments;
     }
 
+    /**
+     * 获取Action
+     *
+     * @return 获取到的Action
+     */
     public String getAction() {
         return action;
     }
 
+    /**
+     * 设置Action
+     *
+     * @param action 参数
+     */
     public void setAction(String action) {
         this.action = action;
     }

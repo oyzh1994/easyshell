@@ -28,14 +28,28 @@ public class MongoColumn extends DBObject implements DBColumn, ObjectCopier<Mong
      */
     private String aliasName;
 
+    /**
+     * 构造MongoColumn实例
+     */
     public MongoColumn() {
 
     }
 
+    /**
+     * 构造MongoColumn实例
+     *
+     * @param name 名称
+     */
     public MongoColumn(String name) {
         this.setName(name);
     }
 
+    /**
+     * 构造MongoColumn实例
+     *
+     * @param name 名称
+     * @param aliasName alias名称
+     */
     public MongoColumn(String name, String aliasName) {
         this.setName(name);
         this.aliasName = aliasName;
@@ -67,18 +81,38 @@ public class MongoColumn extends DBObject implements DBColumn, ObjectCopier<Mong
         }
     }
 
+    /**
+     * 判断是否为标识
+     *
+     * @return 是否满足条件
+     */
     public boolean is_id() {
         return ShellMongoUtil.ID.equalsIgnoreCase(this.getName());
     }
 
+    /**
+     * 获取Alias名称
+     *
+     * @return 获取到的Alias名称
+     */
     public String getAliasName() {
         return aliasName;
     }
 
+    /**
+     * 设置Alias名称
+     *
+     * @param aliasName alias名称
+     */
     public void setAliasName(String aliasName) {
         this.aliasName = aliasName;
     }
 
+    /**
+     * 获取display名称
+     *
+     * @return 结果字符串
+     */
     public String displayName() {
         return this.aliasName == null ? this.getName() : this.aliasName;
     }

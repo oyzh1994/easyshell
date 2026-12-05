@@ -18,6 +18,12 @@ import java.util.Base64;
  */
 public class OpenSSHEd25519Generator2 {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         // 生成Ed25519密钥对
         KeyPair keyPair = generateEd25519KeyPair();
@@ -33,11 +39,23 @@ public class OpenSSHEd25519Generator2 {
         System.out.println(privateKey);
     }
 
+    /**
+     * 获取generateEd25519键Pair
+     *
+     * @return 处理结果
+     * @throws NoSuchAlgorithmException 异常
+     */
     private static KeyPair generateEd25519KeyPair() throws NoSuchAlgorithmException {
         KeyPairGenerator kpg = KeyPairGenerator.getInstance("Ed25519");
         return kpg.generateKeyPair();
     }
 
+    /**
+     * 获取generateSSHPublic键
+     *
+     * @param publicKey public键
+     * @return 结果字符串
+     */
     private static String generateSSHPublicKey(PublicKey publicKey) {
         if (!"EdDSA".equals(publicKey.getAlgorithm())) {
             throw new IllegalArgumentException("Not an Ed25519 public key");
@@ -68,6 +86,13 @@ public class OpenSSHEd25519Generator2 {
         }
     }
 
+    /**
+     * 获取generatePEMPrivate键
+     *
+     * @param privateKey private键
+     * @return 结果字符串
+     * @throws IOException 异常
+     */
     private static String generatePEMPrivateKey(PrivateKey privateKey) throws IOException {
         // 构造PKCS#8格式的PEM文件
 //        PemObject pemObject = new PemObject("ED25519 PRIVATE KEY", privateKey.getEncoded());

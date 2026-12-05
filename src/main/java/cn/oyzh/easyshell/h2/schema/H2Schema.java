@@ -7,16 +7,26 @@ import cn.oyzh.fx.db.object.DBObject;
  * H2 模式。
  *
  * @author oyzh
- * @since 2026-11-28
+ * @since 2026-11-29
  */
 public class H2Schema extends DBObject implements DBSchema {
 
     private String owner;
 
+    /**
+     * 获取Owner
+     *
+     * @return 获取到的Owner
+     */
     public String getOwner() {
         return this.owner;
     }
 
+    /**
+     * 设置Owner
+     *
+     * @param owner 参数
+     */
     public void setOwner(String owner) {
         this.owner = owner;
     }

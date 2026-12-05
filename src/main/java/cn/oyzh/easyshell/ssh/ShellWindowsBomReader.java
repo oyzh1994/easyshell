@@ -24,6 +24,11 @@ final class ShellWindowsBomReader extends Reader {
     private boolean lineStart = true;
     private boolean closed;
 
+    /**
+     * 构造ShellWindowsBomReader实例
+     *
+     * @param delegate 参数
+     */
     ShellWindowsBomReader(Reader delegate) {
         this.delegate = delegate;
     }
@@ -73,6 +78,12 @@ final class ShellWindowsBomReader extends Reader {
         return count;
     }
 
+    /**
+     * 获取下一个字符
+     *
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private int nextChar() throws IOException {
         if (this.pushedChar >= 0) {
             int ch = this.pushedChar;

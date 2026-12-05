@@ -33,6 +33,15 @@ public final class LLMToolRuntimePolicy {
 
     private final boolean localRequested;
 
+    /**
+     * 构造LLMToolRuntimePolicy实例
+     *
+     * @param executionMode execution模式
+     * @param accessMode access模式
+     * @param session 会话
+     * @param task 任务
+     * @param toolScopes toolScopes
+     */
     public LLMToolRuntimePolicy(LLMExecutionMode executionMode,
                                 LLMToolAccessMode accessMode,
                                 LLMSessionContext session,
@@ -83,22 +92,49 @@ public final class LLMToolRuntimePolicy {
         return Decision.allow();
     }
 
+    /**
+     * 判断是否exposes
+     *
+     * @param scope 作用域
+     * @return 是否满足条件
+     */
     public boolean exposes(LLMToolScope scope) {
         return scope != null && this.exposedScopes.contains(scope);
     }
 
+    /**
+     * 获取作用域
+     *
+     * @param toolName tool名称
+     * @return 处理结果
+     */
     public LLMToolScope scopeOf(String toolName) {
         return toolName == null ? null : this.toolScopes.get(toolName);
     }
 
+    /**
+     * 判断是否localRequested
+     *
+     * @return 是否满足条件
+     */
     public boolean localRequested() {
         return this.localRequested;
     }
 
+    /**
+     * 获取execution模式
+     *
+     * @return 处理结果
+     */
     public LLMExecutionMode executionMode() {
         return this.executionMode;
     }
 
+    /**
+     * 获取access模式
+     *
+     * @return 处理结果
+     */
     public LLMToolAccessMode accessMode() {
         return this.accessMode;
     }
@@ -128,6 +164,11 @@ public final class LLMToolRuntimePolicy {
         return "";
     }
 
+    /**
+     * 解析ExposedScopes
+     *
+     * @return 结果集合
+     */
     private Set<LLMToolScope> resolveExposedScopes() {
         if (this.executionMode == LLMExecutionMode.SUGGEST) {
             return Set.of();
@@ -156,6 +197,12 @@ public final class LLMToolRuntimePolicy {
         return Set.copyOf(scopes);
     }
 
+    /**
+     * 获取作用域Denied消息
+     *
+     * @param scope 作用域
+     * @return 结果字符串
+     */
     private String scopeDeniedMessage(LLMToolScope scope) {
         String name = scope == null ? "unknown" : scope.name();
         return """
@@ -165,6 +212,11 @@ public final class LLMToolRuntimePolicy {
                 """.formatted(name, this.targetDescription());
     }
 
+    /**
+     * 获取preferred会话Tool
+     *
+     * @return 结果字符串
+     */
     private String preferredSessionTool() {
         String type = this.session == null ? "" : this.session.type().toLowerCase(Locale.ROOT);
         String expected = type.isBlank() ? "execute_command" : type + "_execute_command";
@@ -183,6 +235,11 @@ public final class LLMToolRuntimePolicy {
         return fallback == null ? "a current-session command tool" : fallback;
     }
 
+    /**
+     * 获取目标Description
+     *
+     * @return 结果字符串
+     */
     private String targetDescription() {
         if (!this.hasSession()) {
             return "the local machine running EasyShell";
@@ -197,10 +254,20 @@ public final class LLMToolRuntimePolicy {
         return type + " " + identity;
     }
 
+    /**
+     * 判断是否包含会话
+     *
+     * @return 是否满足条件
+     */
     private boolean hasSession() {
         return this.session != null && this.session.available();
     }
 
+    /**
+     * 判断是否包含NonLocal会话
+     *
+     * @return 是否满足条件
+     */
     private boolean hasNonLocalSession() {
         if (!this.hasSession()) {
             return false;
@@ -209,6 +276,12 @@ public final class LLMToolRuntimePolicy {
         return !type.contains("local");
     }
 
+    /**
+     * 判断是否requestsLocalMachine
+     *
+     * @param task 任务
+     * @return 是否满足条件
+     */
     private static boolean requestsLocalMachine(String task) {
         if (StringUtil.isBlank(task)) {
             return false;
@@ -236,16 +309,34 @@ public final class LLMToolRuntimePolicy {
                 || text.contains("locally");
     }
 
+    /**
+     * 获取值
+     *
+     * @param value 值
+     * @param fallback 参数
+     * @return 结果字符串
+     */
     private static String value(String value, String fallback) {
         return StringUtil.isBlank(value) ? fallback : value.trim();
     }
 
     public record Decision(boolean allowed, String blockReason) {
 
+        /**
+         * 获取allow
+         *
+         * @return 处理结果
+         */
         static Decision allow() {
             return new Decision(true, "");
         }
 
+        /**
+         * 获取deny
+         *
+         * @param reason 参数
+         * @return 处理结果
+         */
         static Decision deny(String reason) {
             return new Decision(false, BLOCKED_PREFIX + reason.strip());
         }

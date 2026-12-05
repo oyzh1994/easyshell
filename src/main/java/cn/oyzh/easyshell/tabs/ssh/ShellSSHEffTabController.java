@@ -237,6 +237,7 @@ public class ShellSSHEffTabController extends SubTabController implements ShellS
     /**
      * 初始化tty连接器
      *
+     * @param widget 参数
      * @return tty连接器
      * @throws Exception 异常
      */

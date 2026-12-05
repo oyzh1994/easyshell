@@ -15,10 +15,20 @@ public class MongoScriptParser {
 
     private final String scriptContent;
 
+    /**
+     * 构造MongoScriptParser实例
+     *
+     * @param scriptContent scriptContent
+     */
     public MongoScriptParser(String scriptContent) {
         this.scriptContent = scriptContent;
     }
 
+    /**
+     * 删除Comment
+     *
+     * @return 结果字符串
+     */
     public String removeComment() {
         return ShellMongoUtil.removeComment(this.scriptContent);
     }
@@ -48,6 +58,11 @@ public class MongoScriptParser {
     //        return false;
     //    }
 
+    /**
+     * 解析Script
+     *
+     * @return 结果字符串
+     */
     public List<String> parseScript() {
         String sqlContent = this.removeComment().strip();
         List<String> sqlList = new ArrayList<>();
@@ -94,6 +109,12 @@ public class MongoScriptParser {
     //        return this.sqlContent;
     //    }
 
+    /**
+     * 获取Parser
+     *
+     * @param script 参数
+     * @return 获取到的Parser
+     */
     public static MongoScriptParser getParser(String script) {
         return new MongoScriptParser(script);
     }

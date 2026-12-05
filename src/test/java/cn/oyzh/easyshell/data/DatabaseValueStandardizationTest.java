@@ -44,6 +44,9 @@ public class DatabaseValueStandardizationTest {
         DBColumnFieldManager.registerInitializer(DBDialect.POSTGRESQL, ShellPostgresqlColumnUtil::init);
     }
 
+    /**
+     * 执行standardizesMysqlDriver值列表处理
+     */
     @Test
     public void standardizesMysqlDriverValues() {
         byte[] bytes = {1, 2, 3};
@@ -58,6 +61,9 @@ public class DatabaseValueStandardizationTest {
         assertEquals(Boolean.TRUE, ShellMysqlDataUtil.valueStandardization(bitColumn, true));
     }
 
+    /**
+     * 执行standardizesMariadbDriver值列表处理
+     */
     @Test
     public void standardizesMariadbDriverValues() {
         byte[] bytes = "mariadb blob".getBytes(StandardCharsets.UTF_8);
@@ -74,6 +80,11 @@ public class DatabaseValueStandardizationTest {
                 (byte[]) ShellMariadbDataUtil.valueStandardization(bitColumn, false));
     }
 
+    /**
+     * 执行standardizesDamengDriver值列表处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void standardizesDamengDriverValues() throws Exception {
         byte[] bytes = {7, 8, 9};
@@ -89,6 +100,11 @@ public class DatabaseValueStandardizationTest {
         assertEquals(bFile.getFullName(), ShellDamengDataUtil.valueStandardization(bFile));
     }
 
+    /**
+     * 执行standardizesPostgresqlDriver值列表处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void standardizesPostgresqlDriverValues() throws Exception {
         PGpoint point = new PGpoint(1, 2);
@@ -109,6 +125,9 @@ public class DatabaseValueStandardizationTest {
                 (byte[]) ShellPostgresqlDataUtil.valueStandardization(bitColumn, false));
     }
 
+    /**
+     * 执行standardizesPostgresqlXML数组值列表处理
+     */
     @Test
     public void standardizesPostgresqlXmlAndArrayValues() {
         AtomicBoolean xmlFreed = new AtomicBoolean();
@@ -144,6 +163,9 @@ public class DatabaseValueStandardizationTest {
         assertTrue(arrayFreed.get());
     }
 
+    /**
+     * 执行standardizesSqliteJdbc值列表处理
+     */
     @Test
     public void standardizesSqliteJdbcValues() {
         assertNull(ShellSqliteDataUtil.valueStandardization(null));

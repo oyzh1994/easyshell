@@ -37,6 +37,9 @@ public class ShellLLMAddPromptController extends StageController {
 
     private final LLMPromptStore promptStore = LLMPromptStore.INSTANCE;
 
+    /**
+     * 添加
+     */
     @FXML
     private void add() {
         if (!ShellLLMPromptControllerUtil.validate(this.name, this.content,

@@ -12,6 +12,11 @@ import java.util.Arrays;
  * @since 2025-10-09
  */
 public class ShellSMBUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellSMBUtil() {
+    }
 
     /**
      * AES-CMAC子密钥生成常量

@@ -18,14 +18,29 @@ public class ShellLocalLLMTools implements LLMTools {
 
     private ShellLocalCommandExecutor executor;
 
+    /**
+     * 设置客户端
+     *
+     * @param client 客户端
+     */
     public void setClient(ShellLocalClient client) {
         this.executor = new ShellLocalCommandExecutor(client == null ? null : client.getCharset());
     }
 
+    /**
+     * 设置执行器
+     *
+     * @param executor 执行器
+     */
     public void setExecutor(ShellLocalCommandExecutor executor) {
         this.executor = executor;
     }
 
+    /**
+     * 获取LocalEnvironment
+     *
+     * @return 获取到的LocalEnvironment
+     */
     @Tool(name = "get_local_environment", value = "Get read-only information about the local shell environment used by EasyShell")
     public String getLocalEnvironment() {
         if (this.executor == null) {
@@ -42,6 +57,11 @@ public class ShellLocalLLMTools implements LLMTools {
         return result.toString();
     }
 
+    /**
+     * 获取服务端版本
+     *
+     * @return 获取到的服务端版本
+     */
     @Tool(name = "local_get_server_version", value = "Get the local operating system and Java runtime versions")
     public String getServerVersion() {
         return "osName: " + System.getProperty("os.name")
@@ -50,12 +70,26 @@ public class ShellLocalLLMTools implements LLMTools {
                 + "\njavaVersion: " + Runtime.version();
     }
 
+    /**
+     * 执行命令
+     *
+     * @param command 命令
+     * @return 结果字符串
+     */
     @Tool(name = "execute_local_command", value = "Execute a command on the local machine")
     public String executeCommand(
             @P(name = "command", value = "The command to execute") String command) {
         return this.execute(command, null, ShellLocalCommandExecutor.DEFAULT_TIMEOUT_SECONDS);
     }
 
+    /**
+     * 执行命令In目录
+     *
+     * @param workingDirectory working目录
+     * @param command 命令
+     * @param timeoutSeconds 超时时间Seconds
+     * @return 结果字符串
+     */
     @Tool(name = "execute_local_command_in_directory",
             value = "Execute a command on the local machine in a specific working directory")
     public String executeCommandInDirectory(
@@ -65,6 +99,14 @@ public class ShellLocalLLMTools implements LLMTools {
         return this.execute(command, workingDirectory, timeoutSeconds);
     }
 
+    /**
+     * 执行
+     *
+     * @param command 命令
+     * @param workingDirectory working目录
+     * @param timeoutSeconds 超时时间Seconds
+     * @return 结果字符串
+     */
     private String execute(String command, String workingDirectory, long timeoutSeconds) {
         if (this.executor == null) {
             return "Local command executor is unavailable.";

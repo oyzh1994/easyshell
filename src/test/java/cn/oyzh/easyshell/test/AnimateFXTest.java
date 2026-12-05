@@ -100,6 +100,12 @@ import java.net.URISyntaxException;
  */
 public class AnimateFXTest extends Application {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws URISyntaxException 异常
+     */
     public static void main(String[] args) throws URISyntaxException {
         launch(AnimateFXTest.class, args);
     }
@@ -158,6 +164,11 @@ public class AnimateFXTest extends Application {
         primaryStage.show();
     }
 
+    /**
+     * 处理Click
+     *
+     * @param actionEvent action事件
+     */
     public void handleClick(ActionEvent actionEvent) {
 
         Button button = (Button) actionEvent.getSource();
@@ -522,6 +533,12 @@ public class AnimateFXTest extends Application {
 
     public static class AnimateFXTestStart {
 
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         * @throws URISyntaxException 异常
+         */
         public static void main(String[] args) throws URISyntaxException {
             AnimateFXTest.main(args);
         }

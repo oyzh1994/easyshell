@@ -11,7 +11,7 @@ import java.util.List;
  * MariaDB存储程序结构
  *
  * @author oyzh
- * @since 2026-10-09
+ * @since 2025-11-06
  */
 public class MariadbRoutineSchema extends DBObject implements DBRoutineSchema, ObjectComparator<MariadbRoutineSchema> {
 
@@ -38,11 +38,6 @@ public class MariadbRoutineSchema extends DBObject implements DBRoutineSchema, O
         this.params = params;
     }
 
-    /**
-     * 设置程序创建定义，同时从语句中解析定义者与注释。
-     *
-     * @param createDefinition 程序创建定义
-     */
     @Override
     public void setCreateDefinition(String createDefinition) {
         DBRoutineSchema.super.setCreateDefinition(createDefinition);

@@ -15,6 +15,11 @@ import com.jcraft.jsch.SftpException;
  * @since 2025-03-06
  */
 public class ShellSFTPUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellSFTPUtil() {
+    }
 
     ///**
     // * 获取拥有者

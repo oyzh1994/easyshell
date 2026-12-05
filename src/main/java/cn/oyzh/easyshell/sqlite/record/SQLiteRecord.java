@@ -17,7 +17,7 @@ import java.util.Map;
  * SQLite记录
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class SQLiteRecord extends DBObject implements DBRecord, ObjectCopier<SQLiteRecord> {
 
@@ -43,18 +43,40 @@ public class SQLiteRecord extends DBObject implements DBRecord, ObjectCopier<SQL
      */
     private HashMap<String, SQLiteRecordProperty> properties = new HashMap<>();
 
+    /**
+     * 构造SQLiteRecord实例
+     *
+     * @param columns 参数
+     */
     public SQLiteRecord(DBColumns<SQLiteColumn> columns) {
         this(columns, false);
     }
 
+    /**
+     * 构造SQLiteRecord实例
+     *
+     * @param columns 参数
+     */
     public SQLiteRecord(List<SQLiteColumn> columns) {
         this(new DBColumns<>(columns), false);
     }
 
+    /**
+     * 构造SQLiteRecord实例
+     *
+     * @param columns 参数
+     * @param readonly 参数
+     */
     public SQLiteRecord(List<SQLiteColumn> columns, boolean readonly) {
         this(new DBColumns<>(columns), readonly);
     }
 
+    /**
+     * 构造SQLiteRecord实例
+     *
+     * @param columns 参数
+     * @param readonly 参数
+     */
     public SQLiteRecord(DBColumns<SQLiteColumn> columns, boolean readonly) {
         this.columns = columns;
         this.readonly = readonly;
@@ -88,10 +110,22 @@ public class SQLiteRecord extends DBObject implements DBRecord, ObjectCopier<SQL
         return result;
     }
 
+    /**
+     * 获取Columns
+     *
+     * @return 获取到的Columns
+     */
     public DBColumns<SQLiteColumn> getColumns() {
         return this.columns;
     }
 
+    /**
+     * 放入值
+     *
+     * @param column 列
+     * @param value 值
+     * @return 处理结果
+     */
     public SQLiteRecordProperty putValue(String column, Object value) {
         SQLiteColumn dbColumn = this.columns.column(column);
         if (dbColumn == null) {
@@ -100,6 +134,13 @@ public class SQLiteRecord extends DBObject implements DBRecord, ObjectCopier<SQL
         return this.putValue(dbColumn, value);
     }
 
+    /**
+     * 放入值
+     *
+     * @param column 列
+     * @param value 值
+     * @return 处理结果
+     */
     public SQLiteRecordProperty putValue(SQLiteColumn column, Object value) {
         SQLiteRecordProperty property = this.properties.get(column.getName());
         if (property == null) {
@@ -112,23 +153,52 @@ public class SQLiteRecord extends DBObject implements DBRecord, ObjectCopier<SQL
         return property;
     }
 
+    /**
+     * 设置值
+     *
+     * @param column 列
+     * @param value 值
+     */
     public void setValue(SQLiteColumn column, Object value) {
         this.putValue(column, value);
     }
 
+    /**
+     * 获取值
+     *
+     * @param column 列
+     * @return 获取到的值
+     */
     public Object getValue(SQLiteColumn column) {
         DBRecordProperty property = this.getProperty(column.getName());
         return property == null ? null : property.get();
     }
 
+    /**
+     * 判断是否包含值
+     *
+     * @param column 列
+     * @return 是否满足条件
+     */
     public boolean hasValue(SQLiteColumn column) {
         return this.properties.containsKey(column.getName());
     }
 
+    /**
+     * 判断是否为Null
+     *
+     * @param column 列
+     * @return 是否满足条件
+     */
     public boolean isNull(SQLiteColumn column) {
         return this.hasValue(column) && this.getValue(column) == null;
     }
 
+    /**
+     * 获取值列表
+     *
+     * @return 获取到的值列表
+     */
     public Map<String, Object> getValues() {
         Map<String, Object> values = new LinkedHashMap<>();
         for (Map.Entry<String, SQLiteRecordProperty> entry : this.properties.entrySet()) {
@@ -137,6 +207,11 @@ public class SQLiteRecord extends DBObject implements DBRecord, ObjectCopier<SQL
         return values;
     }
 
+    /**
+     * 获取原始值值列表
+     *
+     * @return 获取到的原始值值列表
+     */
     public Map<String, Object> getOriginalValues() {
         Map<String, Object> values = new LinkedHashMap<>();
         for (Map.Entry<String, SQLiteRecordProperty> entry : this.properties.entrySet()) {
@@ -145,6 +220,11 @@ public class SQLiteRecord extends DBObject implements DBRecord, ObjectCopier<SQL
         return values;
     }
 
+    /**
+     * 更新
+     *
+     * @param rowData 行数据
+     */
     public void update(Map<String, Object> rowData) {
         if (rowData != null) {
             for (Map.Entry<String, Object> entry : rowData.entrySet()) {
@@ -214,6 +294,11 @@ public class SQLiteRecord extends DBObject implements DBRecord, ObjectCopier<SQL
         return recordData;
     }
 
+    /**
+     * 转换为映射
+     *
+     * @return 结果字符串
+     */
     public Map<String, Object> toMap() {
         return this.getValues();
     }

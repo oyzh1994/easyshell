@@ -37,7 +37,7 @@ import java.util.List;
  * SQLite表节点
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTreeItemValue, SQLiteTable, ShellSqliteClient, ShellSqliteTablesTreeItem> {
 
@@ -335,9 +335,6 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
         });
     }
 
-    /**
-     * 查看表信息
-     */
     @Override
     public void showInfo() {
         ShellInfoViewFactory.tableInfo(this::loadTableInfo);

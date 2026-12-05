@@ -25,6 +25,11 @@ public class ShellDBSchemaAddedEvent extends Event<DBName> {
         return connectItem;
     }
 
+    /**
+     * 设置ConnectItem
+     *
+     * @param connectItem connectItem
+     */
     public void setConnectItem(ShellDBTreeItem<?, ?> connectItem) {
         this.connectItem = connectItem;
     }

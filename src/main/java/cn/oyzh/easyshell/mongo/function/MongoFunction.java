@@ -16,10 +16,20 @@ public class MongoFunction extends DBObject implements DBRoutineSchema, ObjectCo
 
     private String code;
 
+    /**
+     * 获取代码
+     *
+     * @return 获取到的代码
+     */
     public String getCode() {
         return code;
     }
 
+    /**
+     * 设置代码
+     *
+     * @param code 代码
+     */
     public void setCode(String code) {
         this.code = code;
     }

@@ -48,6 +48,9 @@ public final class ZKCommandRegistry {
     /** 可实例化的 ZooKeeper CLI 命令类型。 */
     private static final Map<String, CliCommandType> CLI_COMMANDS = loadCliCommands();
 
+    /**
+     * 构造ZKCommandRegistry实例
+     */
     private ZKCommandRegistry() {
     }
 

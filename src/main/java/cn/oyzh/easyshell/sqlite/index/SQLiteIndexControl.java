@@ -25,16 +25,26 @@ import java.util.List;
  * SQLite 索引设计组件。
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class SQLiteIndexControl extends SQLiteIndex {
 
     private List<? extends SQLiteColumn> columnList;
 
+    /**
+     * 设置列列表
+     *
+     * @param columnList 列列表
+     */
     public void setColumnList(List<? extends SQLiteColumn> columnList) {
         this.columnList = columnList;
     }
 
+    /**
+     * 获取名称控件
+     *
+     * @return 获取到的名称控件
+     */
     public ClearableTextField getNameControl() {
         ClearableTextField field = new ClearableTextField();
         if (StringUtil.isEmpty(this.getName())) {
@@ -52,6 +62,11 @@ public class SQLiteIndexControl extends SQLiteIndex {
         return field;
     }
 
+    /**
+     * 获取列控件
+     *
+     * @return 获取到的列控件
+     */
     public ShellDBIndexFieldTextFiled getColumnControl() {
         if (this.columnList == null) {
             this.columnList = new ArrayList<>();
@@ -112,6 +127,11 @@ public class SQLiteIndexControl extends SQLiteIndex {
         return names;
     }
 
+    /**
+     * 获取列Names
+     *
+     * @return 获取到的列Names
+     */
     public List<String> getColumnNames() {
         List<String> columns = new ArrayList<>();
         for (String item : this.splitColumns(this.getColumnDefinition())) {
@@ -128,6 +148,12 @@ public class SQLiteIndexControl extends SQLiteIndex {
         return super.isInvalid() || StringUtil.isBlank(this.getColumnDefinition());
     }
 
+    /**
+     * 构建列Definition
+     *
+     * @param columns 参数
+     * @return 结果字符串
+     */
     private String buildColumnDefinition(List<String> columns) {
         List<String> definitions = new ArrayList<>();
         for (String column : columns) {
@@ -144,6 +170,12 @@ public class SQLiteIndexControl extends SQLiteIndex {
         return String.join(", ", definitions);
     }
 
+    /**
+     * 拆分Columns
+     *
+     * @param columns 参数
+     * @return 结果字符串
+     */
     private List<String> splitColumns(String columns) {
         List<String> list = new ArrayList<>();
         StringBuilder builder = new StringBuilder();
@@ -187,6 +219,12 @@ public class SQLiteIndexControl extends SQLiteIndex {
         return list;
     }
 
+    /**
+     * 解析列名称
+     *
+     * @param definition 参数
+     * @return 结果字符串
+     */
     private String parseColumnName(String definition) {
         String value = StringUtil.blankToDefault(definition, "").trim();
         if (value.isEmpty()) {
@@ -234,6 +272,11 @@ public class SQLiteIndexControl extends SQLiteIndex {
     //     return comboBox;
     // }
 
+    /**
+     * 获取Where控件
+     *
+     * @return 获取到的Where控件
+     */
     public ClearableTextField getWhereControl() {
         ClearableTextField field = new ClearableTextField();
         field.setPromptText(I18nHelper.pleaseInputContent());
@@ -257,6 +300,11 @@ public class SQLiteIndexControl extends SQLiteIndex {
         return ShellDBIndexControlHelper.definitionControl(this, true);
     }
 
+    /**
+     * 获取列Definition
+     *
+     * @return 获取到的列Definition
+     */
     public String getColumnDefinition() {
         String sql = StringUtil.blankToDefault(this.getDefinition(), "");
         int open = this.indexColumnStart(sql);
@@ -268,6 +316,11 @@ public class SQLiteIndexControl extends SQLiteIndex {
                 : sql.substring(open + 1, close).trim();
     }
 
+    /**
+     * 获取Where
+     *
+     * @return 获取到的Where
+     */
     public String getWhere() {
         String sql = StringUtil.blankToDefault(this.getDefinition(), "");
         int open = this.indexColumnStart(sql);
@@ -283,10 +336,23 @@ public class SQLiteIndexControl extends SQLiteIndex {
                 : SQLiteGeneratorUtil.stripSemicolon(sql.substring(where + 5));
     }
 
+    /**
+     * 获取索引类型
+     *
+     * @return 获取到的索引类型
+     */
     public String getIndexType() {
         return "NORMAL";
     }
 
+    /**
+     * 构建Definition
+     *
+     * @param name 名称
+     * @param columns 参数
+     * @param where 参数
+     * @return 结果字符串
+     */
     private String buildDefinition(String name, String columns, String where) {
         StringBuilder builder = new StringBuilder("CREATE ");
         if (this.isUnique()) {
@@ -305,6 +371,12 @@ public class SQLiteIndexControl extends SQLiteIndex {
         return builder.append(';').toString();
     }
 
+    /**
+     * 获取索引列Start
+     *
+     * @param sql SQL
+     * @return 处理结果
+     */
     private int indexColumnStart(String sql) {
         int index = SQLiteGeneratorUtil.keywordIndex(sql, "INDEX", 0);
         if (index < 0) {
@@ -341,6 +413,13 @@ public class SQLiteIndexControl extends SQLiteIndex {
         return sql.indexOf('(', cursor);
     }
 
+    /**
+     * 获取skipIdentifier
+     *
+     * @param sql SQL
+     * @param start 参数
+     * @return 处理结果
+     */
     private int skipIdentifier(String sql, int start) {
         int cursor = skipWhitespace(sql, start);
         if (cursor >= sql.length()) {
@@ -372,6 +451,13 @@ public class SQLiteIndexControl extends SQLiteIndex {
         return cursor;
     }
 
+    /**
+     * 获取skipWhitespace
+     *
+     * @param sql SQL
+     * @param start 参数
+     * @return 处理结果
+     */
     private int skipWhitespace(String sql, int start) {
         int cursor = start;
         while (cursor < sql.length() && Character.isWhitespace(sql.charAt(cursor))) {
@@ -380,6 +466,14 @@ public class SQLiteIndexControl extends SQLiteIndex {
         return cursor;
     }
 
+    /**
+     * 判断是否matchesKeyword
+     *
+     * @param sql SQL
+     * @param start 参数
+     * @param keyword 参数
+     * @return 是否满足条件
+     */
     private boolean matchesKeyword(String sql, int start, String keyword) {
         return sql.regionMatches(true, start, keyword, 0, keyword.length())
                 && (start + keyword.length() == sql.length()
@@ -387,6 +481,13 @@ public class SQLiteIndexControl extends SQLiteIndex {
                 && sql.charAt(start + keyword.length()) != '_'));
     }
 
+    /**
+     * 获取matchingParenthesis
+     *
+     * @param sql SQL
+     * @param openIndex open索引
+     * @return 处理结果
+     */
     private static int matchingParenthesis(String sql, int openIndex) {
         int depth = 0;
         char quote = 0;

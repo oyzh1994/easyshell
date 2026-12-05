@@ -287,12 +287,6 @@ public class Db2Column extends DBObject implements DBColumn, ObjectCopier<Db2Col
         return !this.isGenerated() && !this.isBfile() && !this.isAnyDataType();
     }
 
-    /**
-     * 当前类型是否允许设计为Db2生成列。
-     * DB2 LUW 的生成列不支持 LOB、XML、LONG VARCHAR 等类型。
-     *
-     * @return 结果
-     */
     @Override
     public boolean supportGenerated() {
         String type = this.getType();

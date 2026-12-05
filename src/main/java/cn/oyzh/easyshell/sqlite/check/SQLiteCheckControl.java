@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * SQLite 表检查设计组件。
  *
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class SQLiteCheckControl extends SQLiteCheck {
 

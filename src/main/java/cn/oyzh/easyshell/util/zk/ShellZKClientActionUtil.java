@@ -13,6 +13,11 @@ import java.util.List;
  */
 
 public class ShellZKClientActionUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellZKClientActionUtil() {
+    }
 
     // public static void forAction(Record record) {
     //     String connectName = ThreadLocalUtil.getVal("connectName");
@@ -36,10 +41,26 @@ public class ShellZKClientActionUtil {
     //     }
     // }
 
+    /**
+     * 执行forAction处理
+     *
+     * @param connectName connect名称
+     * @param action 参数
+     */
     public static void forAction(String connectName, String action) {
         ShellZKEventUtil.zkClientAction(connectName, action);
     }
 
+    /**
+     * 执行for创建Action处理
+     *
+     * @param connectName connect名称
+     * @param path 路径
+     * @param data 数据
+     * @param createMode 创建模式
+     * @param aclList acl列表
+     * @param ttl 参数
+     */
     public static void forCreateAction(String connectName, String path, byte[] data, CreateMode createMode, List<? extends ACL> aclList, Long ttl) {
         List<ShellZKClientActionArgument> arguments = new ArrayList<>(12);
         if (createMode.isSequential()) {
@@ -64,6 +85,15 @@ public class ShellZKClientActionUtil {
         ShellZKEventUtil.zkClientAction(connectName, "create", arguments);
     }
 
+    /**
+     * 执行forSetAction处理
+     *
+     * @param connectName connect名称
+     * @param path 路径
+     * @param data 数据
+     * @param version 版本
+     * @param stat 参数
+     */
     public static void forSetAction(String connectName, String path, byte[] data, Integer version, boolean stat) {
         List<ShellZKClientActionArgument> arguments = new ArrayList<>(12);
         if (stat) {
@@ -81,6 +111,15 @@ public class ShellZKClientActionUtil {
         ShellZKEventUtil.zkClientAction(connectName, "set", arguments);
     }
 
+    /**
+     * 执行forLsAction处理
+     *
+     * @param connectName connect名称
+     * @param path 路径
+     * @param stat 参数
+     * @param watch 参数
+     * @param recursion 参数
+     */
     public static void forLsAction(String connectName, String path, boolean stat, boolean watch, boolean recursion) {
         List<ShellZKClientActionArgument> arguments = new ArrayList<>(12);
         if (stat) {
@@ -96,6 +135,14 @@ public class ShellZKClientActionUtil {
         ShellZKEventUtil.zkClientAction(connectName, "ls", arguments);
     }
 
+    /**
+     * 执行forGetAction处理
+     *
+     * @param connectName connect名称
+     * @param path 路径
+     * @param stat 参数
+     * @param watch 参数
+     */
     public static void forGetAction(String connectName, String path, boolean stat, boolean watch) {
         List<ShellZKClientActionArgument> arguments = new ArrayList<>(12);
         if (stat) {
@@ -108,6 +155,16 @@ public class ShellZKClientActionUtil {
         ShellZKEventUtil.zkClientAction(connectName, "get", arguments);
     }
 
+    /**
+     * 执行forSetAclAction处理
+     *
+     * @param connectName connect名称
+     * @param path 路径
+     * @param stat 参数
+     * @param recursion 参数
+     * @param version 版本
+     * @param aclList acl列表
+     */
     public static void forSetAclAction(String connectName, String path, boolean stat, boolean recursion, Integer version, List<? extends ACL> aclList) {
         List<ShellZKClientActionArgument> arguments = new ArrayList<>(12);
         if (stat) {
@@ -124,6 +181,13 @@ public class ShellZKClientActionUtil {
         ShellZKEventUtil.zkClientAction(connectName, "setAcl", arguments);
     }
 
+    /**
+     * 执行forGetAclAction处理
+     *
+     * @param connectName connect名称
+     * @param path 路径
+     * @param watch 参数
+     */
     public static void forGetAclAction(String connectName, String path, boolean watch) {
         List<ShellZKClientActionArgument> arguments = new ArrayList<>(12);
         if (watch) {
@@ -133,6 +197,13 @@ public class ShellZKClientActionUtil {
         ShellZKEventUtil.zkClientAction(connectName, "getAcl", arguments);
     }
 
+    /**
+     * 执行forStatAction处理
+     *
+     * @param connectName connect名称
+     * @param path 路径
+     * @param watch 参数
+     */
     public static void forStatAction(String connectName, String path, boolean watch) {
         List<ShellZKClientActionArgument> arguments = new ArrayList<>(12);
         if (watch) {
@@ -142,24 +213,49 @@ public class ShellZKClientActionUtil {
         ShellZKEventUtil.zkClientAction(connectName, "stat", arguments);
     }
 
+    /**
+     * 执行forGetEphemeralsAction处理
+     *
+     * @param connectName connect名称
+     * @param path 路径
+     */
     public static void forGetEphemeralsAction(String connectName, String path) {
         List<ShellZKClientActionArgument> arguments = new ArrayList<>(12);
         arguments.add(ShellZKClientActionArgument.ofArgument(path));
         ShellZKEventUtil.zkClientAction(connectName, "getEphemerals", arguments);
     }
 
+    /**
+     * 执行forGetAll子级数值Action处理
+     *
+     * @param connectName connect名称
+     * @param path 路径
+     */
     public static void forGetAllChildrenNumberAction(String connectName, String path) {
         List<ShellZKClientActionArgument> arguments = new ArrayList<>(4);
         arguments.add(ShellZKClientActionArgument.ofArgument(path));
         ShellZKEventUtil.zkClientAction(connectName, "getAllChildrenNumber", arguments);
     }
 
+    /**
+     * 执行forSyncAction处理
+     *
+     * @param connectName connect名称
+     * @param path 路径
+     */
     public static void forSyncAction(String connectName, String path) {
         List<ShellZKClientActionArgument> arguments = new ArrayList<>(4);
         arguments.add(ShellZKClientActionArgument.ofArgument(path));
         ShellZKEventUtil.zkClientAction(connectName, "sync", arguments);
     }
 
+    /**
+     * 执行for删除Action处理
+     *
+     * @param connectName connect名称
+     * @param path 路径
+     * @param version 版本
+     */
     public static void forDeleteAction(String connectName, String path, Integer version) {
         List<ShellZKClientActionArgument> arguments = new ArrayList<>(4);
         if (version != null) {
@@ -169,12 +265,26 @@ public class ShellZKClientActionUtil {
         ShellZKEventUtil.zkClientAction(connectName, "delete", arguments);
     }
 
+    /**
+     * 执行for列表QuotaAction处理
+     *
+     * @param connectName connect名称
+     * @param path 路径
+     */
     public static void forListQuotaAction(String connectName, String path) {
         List<ShellZKClientActionArgument> arguments = new ArrayList<>(4);
         arguments.add(ShellZKClientActionArgument.ofArgument(path));
         ShellZKEventUtil.zkClientAction(connectName, "listquota", arguments);
     }
 
+    /**
+     * 执行forDelQuotaAction处理
+     *
+     * @param connectName connect名称
+     * @param path 路径
+     * @param bytes 字节数组
+     * @param count 数量
+     */
     public static void forDelQuotaAction(String connectName, String path, boolean bytes, boolean count) {
         List<ShellZKClientActionArgument> arguments = new ArrayList<>(8);
         if (bytes) {
@@ -187,6 +297,14 @@ public class ShellZKClientActionUtil {
         ShellZKEventUtil.zkClientAction(connectName, "delquota", arguments);
     }
 
+    /**
+     * 执行forSetQuotaAction处理
+     *
+     * @param connectName connect名称
+     * @param path 路径
+     * @param bytes 字节数组
+     * @param count 数量
+     */
     public static void forSetQuotaAction(String connectName, String path, long bytes, long count) {
         List<ShellZKClientActionArgument> arguments = new ArrayList<>(8);
         if (bytes >= 0) {
@@ -199,6 +317,13 @@ public class ShellZKClientActionUtil {
         ShellZKEventUtil.zkClientAction(connectName, "setquota", arguments);
     }
 
+    /**
+     * 执行for添加AuthAction处理
+     *
+     * @param connectName connect名称
+     * @param scheme 参数
+     * @param auth 参数
+     */
     public static void forAddAuthAction(String connectName, String scheme, String auth) {
         List<ShellZKClientActionArgument> arguments = new ArrayList<>(4);
         arguments.add(ShellZKClientActionArgument.ofArgument(scheme));

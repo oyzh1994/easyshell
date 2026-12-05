@@ -13,7 +13,7 @@ import cn.oyzh.i18n.I18nHelper;
  * H2终端树节点
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-29
  */
 public class ShellH2TerminalTreeItem extends ShellDBTreeItem<ShellDBObjectTreeItemValue, ShellH2Client> {
 
@@ -27,11 +27,6 @@ public class ShellH2TerminalTreeItem extends ShellDBTreeItem<ShellDBObjectTreeIt
         this.setValue(new ShellDBObjectTreeItemValue(this, I18nHelper::terminal, TerminalSVGGlyph::new));
     }
 
-    /**
-     * 获取父节点
-     *
-     * @return 父节点
-     */
     @Override
     public ShellH2SchemaTreeItem parent() {
         return (ShellH2SchemaTreeItem) super.parent();

@@ -17,10 +17,19 @@ public class MongoContainsCondition extends MongoCondition {
 
     public final static MongoContainsCondition INSTANCE = new MongoContainsCondition();
 
+    /**
+     * 构造MongoContainsCondition实例
+     */
     public MongoContainsCondition() {
         super(I18nHelper.contains(), "LIKE");
     }
 
+    /**
+     * 构造MongoContainsCondition实例
+     *
+     * @param name 名称
+     * @param value 值
+     */
     public MongoContainsCondition(String name, String value) {
         super(name, value);
     }

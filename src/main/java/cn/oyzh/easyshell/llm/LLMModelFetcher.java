@@ -46,9 +46,21 @@ public final class LLMModelFetcher {
             .followRedirects(HttpClient.Redirect.NORMAL)
             .build();
 
+    /**
+     * 构造LLMModelFetcher实例
+     */
     private LLMModelFetcher() {
     }
 
+    /**
+     * 获取fetch
+     *
+     * @param baseUrl baseURL
+     * @param sk 参数
+     * @param apiType api类型
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     public static List<String> fetch(String baseUrl, String sk, LLMApiType apiType) throws Exception {
         if (apiType == null) {
             throw new IllegalArgumentException("LLM api type is required");
@@ -95,6 +107,13 @@ public final class LLMModelFetcher {
         throw lastException == null ? new IllegalStateException("No model endpoint available") : lastException;
     }
 
+    /**
+     * 构建Requests
+     *
+     * @param endpoints 参数
+     * @param sk 参数
+     * @return 结果集合
+     */
     private static List<ModelRequest> buildRequests(List<ModelEndpoint> endpoints, String sk) {
         List<ModelRequest> requests = new ArrayList<>();
         for (ModelEndpoint endpoint : endpoints) {
@@ -106,6 +125,14 @@ public final class LLMModelFetcher {
         return requests;
     }
 
+    /**
+     * 发送
+     *
+     * @param request 请求
+     * @param sk 参数
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private static HttpResponse<String> send(ModelRequest request, String sk)
             throws Exception {
         ModelEndpoint endpoint = request.endpoint();
@@ -143,6 +170,13 @@ public final class LLMModelFetcher {
                 .toList();
     }
 
+    /**
+     * 构建Endpoints
+     *
+     * @param baseUrl baseURL
+     * @param apiType api类型
+     * @return 结果集合
+     */
     private static List<ModelEndpoint> buildEndpoints(String baseUrl, LLMApiType apiType) {
         if (apiType == null || !hasText(baseUrl)) {
             return List.of();
@@ -179,6 +213,13 @@ public final class LLMModelFetcher {
         return endpoints;
     }
 
+    /**
+     * 添加OpenAiEndpoints
+     *
+     * @param endpoints 参数
+     * @param seen 参数
+     * @param base 参数
+     */
     private static void addOpenAiEndpoints(List<ModelEndpoint> endpoints, Set<String> seen, String base) {
         if (endsWithPath(base, "/v1")) {
             addEndpoint(endpoints, seen, base + "/models", LLMApiType.OPENAI);
@@ -188,6 +229,14 @@ public final class LLMModelFetcher {
         }
     }
 
+    /**
+     * 添加端点
+     *
+     * @param endpoints 参数
+     * @param seen 参数
+     * @param url URL
+     * @param authType auth类型
+     */
     private static void addEndpoint(List<ModelEndpoint> endpoints, Set<String> seen,
                                     String url, LLMApiType authType) {
         if (seen.add(url + "|" + authType)) {
@@ -195,6 +244,12 @@ public final class LLMModelFetcher {
         }
     }
 
+    /**
+     * 获取anthropicOpenAiBase
+     *
+     * @param base 参数
+     * @return 结果字符串
+     */
     private static String anthropicOpenAiBase(String base) {
         if (endsWithPath(base, "/anthropic/v1")) {
             return stripPathSuffix(base, "/anthropic/v1");
@@ -208,6 +263,13 @@ public final class LLMModelFetcher {
         return base;
     }
 
+    /**
+     * 获取strip路径后缀
+     *
+     * @param value 值
+     * @param suffix 后缀
+     * @return 结果字符串
+     */
     private static String stripPathSuffix(String value, String suffix) {
         String result = value.substring(0, value.length() - suffix.length());
         while (result.endsWith("/")) {
@@ -267,6 +329,13 @@ public final class LLMModelFetcher {
         return List.copyOf(result);
     }
 
+    /**
+     * 规范化BaseURL
+     *
+     * @param baseUrl baseURL
+     * @param apiType api类型
+     * @return 结果字符串
+     */
     private static String normalizeBaseUrl(String baseUrl, LLMApiType apiType) {
         String base = baseUrl.trim();
         int queryIndex = base.indexOf('?');
@@ -294,6 +363,12 @@ public final class LLMModelFetcher {
         return base;
     }
 
+    /**
+     * 获取strip端点
+     *
+     * @param base 参数
+     * @return 结果字符串
+     */
     private static String stripEndpoint(String base) {
         String lower = base.toLowerCase(Locale.ROOT);
         for (String suffix : ENDPOINT_SUFFIXES) {
@@ -308,10 +383,24 @@ public final class LLMModelFetcher {
         return base;
     }
 
+    /**
+     * 判断是否ends路径
+     *
+     * @param path 路径
+     * @param suffix 后缀
+     * @return 是否满足条件
+     */
     private static boolean endsWithPath(String path, String suffix) {
         return path.toLowerCase(Locale.ROOT).endsWith(suffix);
     }
 
+    /**
+     * 获取first文本
+     *
+     * @param object 对象
+     * @param keys 参数
+     * @return 结果字符串
+     */
     private static String firstText(JSONObject object, String... keys) {
         for (String key : keys) {
             String value = object.getString(key);
@@ -322,11 +411,26 @@ public final class LLMModelFetcher {
         return null;
     }
 
+    /**
+     * 追加查询
+     *
+     * @param url URL
+     * @param key 键
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String appendQuery(String url, String key, String value) {
         String separator = url.contains("?") ? "&" : "?";
         return url + separator + key + "=" + URLEncoder.encode(value, StandardCharsets.UTF_8);
     }
 
+    /**
+     * 格式化Http错误
+     *
+     * @param status 状态
+     * @param body 内容
+     * @return 结果字符串
+     */
     private static String formatHttpError(int status, String body) {
         String message = parseErrorMessage(body);
         if (hasText(message)) {
@@ -335,6 +439,12 @@ public final class LLMModelFetcher {
         return "HTTP " + status;
     }
 
+    /**
+     * 解析错误消息
+     *
+     * @param body 内容
+     * @return 结果字符串
+     */
     private static String parseErrorMessage(String body) {
         if (!hasText(body)) {
             return null;
@@ -362,6 +472,12 @@ public final class LLMModelFetcher {
         return message.length() > 300 ? message.substring(0, 300) + "..." : message;
     }
 
+    /**
+     * 判断是否包含文本
+     *
+     * @param value 值
+     * @return 是否满足条件
+     */
     private static boolean hasText(String value) {
         return value != null && !value.isBlank();
     }

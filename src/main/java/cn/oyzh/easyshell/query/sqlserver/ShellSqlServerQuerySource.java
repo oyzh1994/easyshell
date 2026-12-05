@@ -519,6 +519,14 @@ record ShellSqlServerQuerySource(String schema, String table) {
         return builder.toString();
     }
 
+    /**
+     * 判断是否startsKeyword
+     *
+     * @param content 参数
+     * @param start 参数
+     * @param keyword 参数
+     * @return 是否满足条件
+     */
     private static boolean startsWithKeyword(String content, int start, String keyword) {
         int end = start + keyword.length();
         if (start < 0 || end > content.length()
@@ -529,6 +537,13 @@ record ShellSqlServerQuerySource(String schema, String table) {
                 && (end == content.length() || !isIdentifierPart(content.charAt(end)));
     }
 
+    /**
+     * 获取skipSpaces
+     *
+     * @param content 参数
+     * @param start 参数
+     * @return 处理结果
+     */
     private static int skipSpaces(String content, int start) {
         int offset = start;
         while (offset < content.length() && Character.isWhitespace(content.charAt(offset))) {
@@ -537,10 +552,22 @@ record ShellSqlServerQuerySource(String schema, String table) {
         return offset;
     }
 
+    /**
+     * 判断是否为IdentifierStart
+     *
+     * @param ch 参数
+     * @return 是否满足条件
+     */
     private static boolean isIdentifierStart(char ch) {
         return Character.isLetter(ch) || ch == '_' || ch == '#' || ch == '@';
     }
 
+    /**
+     * 判断是否为IdentifierPart
+     *
+     * @param ch 参数
+     * @return 是否满足条件
+     */
     private static boolean isIdentifierPart(char ch) {
         return Character.isLetterOrDigit(ch) || ch == '_' || ch == '$' || ch == '#' || ch == '@';
     }

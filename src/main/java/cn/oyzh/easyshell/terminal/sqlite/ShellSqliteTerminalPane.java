@@ -30,7 +30,7 @@ import java.util.List;
  * SQLite SQL 终端。
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellSqliteTerminalPane extends DBTerminalPane {
 
@@ -88,6 +88,11 @@ public class ShellSqliteTerminalPane extends DBTerminalPane {
         });
     }
 
+    /**
+     * 获取客户端
+     *
+     * @return 获取到的客户端
+     */
     public ShellSqliteClient getClient() {
         return this.client;
     }
@@ -101,6 +106,11 @@ public class ShellSqliteTerminalPane extends DBTerminalPane {
         return this.client == null || this.client.iid() == null;
     }
 
+    /**
+     * 获取ShellConnect
+     *
+     * @return 处理结果
+     */
     public ShellConnect shellConnect() {
         return this.client.getShellConnect();
     }
@@ -126,6 +136,11 @@ public class ShellSqliteTerminalPane extends DBTerminalPane {
         }
     }
 
+    /**
+     * 判断是否为Connected
+     *
+     * @return 是否满足条件
+     */
     public boolean isConnected() {
         return this.client != null && this.client.isConnected();
     }

@@ -14,7 +14,7 @@ import java.util.List;
 /**
  * H2 表设计字段控制组件
  *
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class H2ColumnControl extends H2Column {
 

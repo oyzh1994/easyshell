@@ -13,7 +13,7 @@ import java.util.List;
  * MariaDB终端提示器
  *
  * @author oyzh
- * @since 2026-10-09
+ * @since 2026-06-16
  */
 public class MariadbTerminalCompleteHandler extends BaseTerminalCompleteHandler<MariadbTerminalPane> {
 

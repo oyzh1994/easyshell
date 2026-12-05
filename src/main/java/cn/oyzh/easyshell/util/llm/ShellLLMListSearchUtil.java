@@ -15,9 +15,21 @@ import java.util.function.Function;
  */
 public final class ShellLLMListSearchUtil {
 
+    /**
+     * 构造ShellLLMListSearchUtil实例
+     */
     private ShellLLMListSearchUtil() {
     }
 
+    /**
+     * 过滤
+     *
+     * @param <T> 泛型类型
+     * @param items 参数
+     * @param keyword 参数
+     * @param extractors 参数
+     * @return 结果集合
+     */
     @SafeVarargs
     public static <T> List<T> filter(Collection<T> items,
                                      String keyword,

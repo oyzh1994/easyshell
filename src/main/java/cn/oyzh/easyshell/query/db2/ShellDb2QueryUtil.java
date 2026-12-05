@@ -27,6 +27,11 @@ import static cn.oyzh.easyshell.util.ShellClientUtil.isAvailable;
  * @since 2025-11-06
  */
 public class ShellDb2QueryUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellDb2QueryUtil() {
+    }
 
     /**
      * 补全索引
@@ -320,6 +325,13 @@ public class ShellDb2QueryUtil {
         }
     }
 
+    /**
+     * 记录Refresh错误
+     *
+     * @param message 消息
+     * @param client 客户端
+     * @param ex 异常
+     */
     private static void logRefreshError(String message, ShellDb2Client client, Exception ex) {
         if (isAvailable(client)) {
             JulLog.warn(message, ex);

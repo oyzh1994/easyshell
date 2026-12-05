@@ -33,7 +33,7 @@ import javafx.scene.input.KeyEvent;
  * HTTP 工作区控制器，负责左侧树与右侧标签页的协同。
  *
  * @author oyzh
- * @since 2026-11-07
+ * @since 2026-11-08
  */
 public class ShellHttpTabController extends ShellBaseTabController {
 
@@ -157,9 +157,6 @@ public class ShellHttpTabController extends ShellBaseTabController {
         ThreadUtil.start(() -> this.treeView.filter());
     }
 
-    /**
-     * 绑定快捷键
-     */
     @Override
     protected void bindListeners() {
         super.bindListeners();

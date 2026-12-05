@@ -38,21 +38,41 @@ public class I18nResourceIntegrityTest {
             "代码", "视频", "音频", "日志", "登录", "使用者端"
     );
 
+    /**
+     * 执行easyShellLocalesHaveSameKeysNoEmpty值列表处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     public void easyShellLocalesHaveSameKeysAndNoEmptyValues() throws IOException {
         assertLocaleFiles("i18n_%s.properties", "src/main/resources");
     }
 
+    /**
+     * 执行baseI18nLocalesHaveSameKeysNoEmpty值列表处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     public void baseI18nLocalesHaveSameKeysAndNoEmptyValues() throws IOException {
         assertLocaleFiles("base_i18n_%s.properties", "../base/base-i18n/src/main/resources");
     }
 
+    /**
+     * 执行baseCompoundLocalesHaveSameKeysNoEmpty值列表处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     public void baseCompoundLocalesHaveSameKeysAndNoEmptyValues() throws IOException {
         assertLocaleFiles("base_compound_%s.properties", "../base/base-i18n/src/main/resources");
     }
 
+    /**
+     * 执行compoundKeysMatchBaseResources处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     public void compoundKeysMatchBaseResources() throws IOException {
         Properties compound = loadProperties("base_compound_zh_CN.properties");
@@ -61,6 +81,11 @@ public class I18nResourceIntegrityTest {
         assertEquals("添加连接", compound.getProperty("base.compound.add.connect"));
     }
 
+    /**
+     * 执行placeholdersAreConsistentAcrossLocales处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     public void placeholdersAreConsistentAcrossLocales() throws IOException {
         assertPlaceholders("i18n_%s.properties");
@@ -68,6 +93,11 @@ public class I18nResourceIntegrityTest {
         assertPlaceholders("base_compound_%s.properties");
     }
 
+    /**
+     * 执行zhTwDoesNotContainKnownLegacyTerminology处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     public void zhTwDoesNotContainKnownLegacyTerminology() throws IOException {
         for (String name : List.of(
@@ -85,6 +115,11 @@ public class I18nResourceIntegrityTest {
         }
     }
 
+    /**
+     * 执行Shell辅助类KeysExistInEvery区域设置处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     public void shellHelperKeysExistInEveryLocale() throws IOException {
         Path helperSource = projectDir().resolve("src/main/java/cn/oyzh/easyshell/util/ShellI18nHelper.java");
@@ -105,6 +140,11 @@ public class I18nResourceIntegrityTest {
         }
     }
 
+    /**
+     * 执行ShellI18n辅助类UsesExplicitResourceKeys处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     public void shellI18nHelperUsesExplicitResourceKeys() throws IOException {
         Path helperSource = projectDir().resolve("src/main/java/cn/oyzh/easyshell/util/ShellI18nHelper.java");
@@ -114,6 +154,11 @@ public class I18nResourceIntegrityTest {
                 dynamicKey.matcher(source).find());
     }
 
+    /**
+     * 执行来源HasNoCompositeI18n辅助类Calls处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     public void sourceHasNoCompositeI18nHelperCalls() throws IOException {
         Pattern composite = Pattern.compile(
@@ -136,6 +181,11 @@ public class I18nResourceIntegrityTest {
         }
     }
 
+    /**
+     * 执行onlySupportedLocalesRemainInRuntimeResources处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     public void onlySupportedLocalesRemainInRuntimeResources() throws IOException {
         Path resources = projectDir().resolve("src/main/resources");
@@ -161,6 +211,11 @@ public class I18nResourceIntegrityTest {
         assertEquals(new TreeSet<>(LOCALES), baseLocales);
     }
 
+    /**
+     * 执行legacyResourcesAreArchivedButNotLoaded处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     public void legacyResourcesAreArchivedButNotLoaded() throws IOException {
         Path archive = projectDir().resolve("resource/i18n-legacy");
@@ -169,6 +224,13 @@ public class I18nResourceIntegrityTest {
         assertTrue(Files.exists(archive.resolve("README.md")));
     }
 
+    /**
+     * 断言区域设置Files
+     *
+     * @param pattern 模式
+     * @param directory 目录
+     * @throws IOException 异常
+     */
     private void assertLocaleFiles(String pattern, String directory) throws IOException {
         Properties reference = loadProperties(String.format(pattern, LOCALES.getFirst()));
         Set<String> expectedKeys = new TreeSet<>(reference.stringPropertyNames());
@@ -188,6 +250,12 @@ public class I18nResourceIntegrityTest {
         assertNotNull(directory);
     }
 
+    /**
+     * 断言Placeholders
+     *
+     * @param pattern 模式
+     * @throws IOException 异常
+     */
     private void assertPlaceholders(String pattern) throws IOException {
         Properties reference = loadProperties(String.format(pattern, LOCALES.getFirst()));
         for (String locale : LOCALES) {
@@ -200,6 +268,12 @@ public class I18nResourceIntegrityTest {
         }
     }
 
+    /**
+     * 获取placeholders
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private List<String> placeholders(String value) {
         Matcher matcher = Pattern.compile("%(?:\\d+\\$)?[sd]|\\{\\d+}").matcher(value);
         List<String> placeholders = new ArrayList<>();
@@ -209,12 +283,26 @@ public class I18nResourceIntegrityTest {
         return placeholders.stream().sorted().toList();
     }
 
+    /**
+     * 统计Properties
+     *
+     * @param directory 目录
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private long countProperties(Path directory) throws IOException {
         try (Stream<Path> files = Files.list(directory)) {
             return files.filter(path -> path.toString().endsWith(".properties")).count();
         }
     }
 
+    /**
+     * 加载Properties
+     *
+     * @param name 名称
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private Properties loadProperties(String name) throws IOException {
         Properties properties = new Properties();
         try (InputStream stream = getClass().getClassLoader().getResourceAsStream(name)) {
@@ -224,6 +312,11 @@ public class I18nResourceIntegrityTest {
         return properties;
     }
 
+    /**
+     * 获取project目录
+     *
+     * @return 处理结果
+     */
     private Path projectDir() {
         return Path.of(System.getProperty("user.dir")).toAbsolutePath().normalize();
     }

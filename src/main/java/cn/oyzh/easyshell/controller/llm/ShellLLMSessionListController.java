@@ -44,6 +44,9 @@ public class ShellLLMSessionListController extends StageController {
 
     private List<LLMSession> allItems = new ArrayList<>();
 
+    /**
+     * 恢复
+     */
     @FXML
     private void restore() {
         LLMSession session = this.sessionTableView.getSelectedItem();
@@ -54,6 +57,9 @@ public class ShellLLMSessionListController extends StageController {
         this.closeWindow();
     }
 
+    /**
+     * 更新
+     */
     @FXML
     private void update() {
         LLMSession session = this.sessionTableView.getSelectedItem();
@@ -77,6 +83,9 @@ public class ShellLLMSessionListController extends StageController {
         }
     }
 
+    /**
+     * 删除
+     */
     @FXML
     private void delete() {
         List<LLMSession> sessions = new ArrayList<>(this.sessionTableView.getSelectedItems());
@@ -122,6 +131,9 @@ public class ShellLLMSessionListController extends StageController {
         this.stage.hideOnEscape();
     }
 
+    /**
+     * 应用Filter
+     */
     private void applyFilter() {
         this.sessionTableView.setItem(ShellLLMListSearchUtil.filter(
                 this.allItems,
@@ -129,6 +141,9 @@ public class ShellLLMSessionListController extends StageController {
                 LLMSessionUtil::getDisplayTitle));
     }
 
+    /**
+     * 初始化行Actions
+     */
     private void initRowActions() {
         this.sessionTableView.setRowFactory(tableView -> {
             TableRow<LLMSession> row = new TableRow<>();

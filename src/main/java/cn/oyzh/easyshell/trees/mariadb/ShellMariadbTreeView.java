@@ -10,7 +10,7 @@ import cn.oyzh.easyshell.trees.mariadb.root.ShellMariadbRootTreeItem;
  * mariadb树视图
  *
  * @author oyzh
- * @since 2025-11-06
+ * @since 2026-10-09
  */
 public class ShellMariadbTreeView extends ShellDBTreeView<ShellMariadbClient> {
 

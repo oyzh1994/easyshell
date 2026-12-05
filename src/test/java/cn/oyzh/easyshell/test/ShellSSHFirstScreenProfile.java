@@ -8,9 +8,18 @@ import cn.oyzh.easyshell.ssh.ShellSSHTtyConnector;
  */
 public final class ShellSSHFirstScreenProfile {
 
+    /**
+     * 构造ShellSSHFirstScreenProfile实例
+     */
     private ShellSSHFirstScreenProfile() {
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         int hostIndex = Integer.getInteger("test.host.index", 6);
         ShellJSchTestHosts.Host host = ShellJSchTestHosts.load(hostIndex);
@@ -43,6 +52,13 @@ public final class ShellSSHFirstScreenProfile {
         }
     }
 
+    /**
+     * 获取elapsedMillis
+     *
+     * @param start 参数
+     * @param end 参数
+     * @return 处理结果
+     */
     private static long elapsedMillis(long start, long end) {
         return (end - start) / 1_000_000;
     }

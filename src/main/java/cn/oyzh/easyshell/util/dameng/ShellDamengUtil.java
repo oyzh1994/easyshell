@@ -32,6 +32,11 @@ import java.util.stream.Collectors;
  * @since 2026-09-02
  */
 public class ShellDamengUtil {
+/**
+ * 私有构造，禁止实例化
+ */
+private ShellDamengUtil() {
+}
 
 //    public static boolean ENABLE_PRINT_METADATA = true;
 

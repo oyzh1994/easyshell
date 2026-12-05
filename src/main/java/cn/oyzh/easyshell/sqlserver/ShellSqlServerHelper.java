@@ -29,6 +29,11 @@ import java.util.regex.Pattern;
  * @since 2026-09-02
  */
 public class ShellSqlServerHelper {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellSqlServerHelper() {
+    }
 
     //    public static String getFunctionDefinition(Connection connection, String functionName) throws Exception {
     //        String sql = "SELECT DBMS_METADATA.GET_DDL('FUNCTION', " + DBUtil.wrapData(functionName) + ") FROM DUAL";
@@ -272,6 +277,15 @@ public class ShellSqlServerHelper {
                 getViewDefinition(connection, schema, viewName));
     }
 
+    /**
+     * 获取视图Definition
+     *
+     * @param connection 连接
+     * @param schema 参数
+     * @param viewName 视图名称
+     * @return 获取到的视图Definition
+     * @throws Exception 异常
+     */
     private static String getViewDefinition(Connection connection, String schema, String viewName) throws Exception {
         String sql = """
                 SELECT M.DEFINITION
@@ -717,6 +731,12 @@ public class ShellSqlServerHelper {
         return unwrapRedundantFunctionBlock(stripTrailingSemicolons(body));
     }
 
+    /**
+     * 获取stripTrailingSemicolons
+     *
+     * @param body 内容
+     * @return 结果字符串
+     */
     private static String stripTrailingSemicolons(String body) {
         String value = body == null ? "" : body.stripTrailing();
         while (value.endsWith(";")) {
@@ -725,6 +745,12 @@ public class ShellSqlServerHelper {
         return value;
     }
 
+    /**
+     * 解包RedundantFunctionBlock
+     *
+     * @param body 内容
+     * @return 结果字符串
+     */
     private static String unwrapRedundantFunctionBlock(String body) {
         String value = body;
         while (StringUtil.startWithIgnoreCase(value, "BEGIN")) {

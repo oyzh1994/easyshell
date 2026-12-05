@@ -12,6 +12,11 @@ import java.util.List;
  * @since 2025-04-03
  */
 public class ShellKeyUtil {
+/**
+ * 私有构造，禁止实例化
+ */
+private ShellKeyUtil() {
+}
 
 //    /**
 //     * 生成私钥文件

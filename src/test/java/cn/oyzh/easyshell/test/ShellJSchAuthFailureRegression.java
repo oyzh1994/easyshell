@@ -14,9 +14,17 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public final class ShellJSchAuthFailureRegression {
 
+    /**
+     * 构造ShellJSchAuthFailureRegression实例
+     */
     private ShellJSchAuthFailureRegression() {
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         try {
             run();
@@ -28,6 +36,11 @@ public final class ShellJSchAuthFailureRegression {
         }
     }
 
+    /**
+     * 执行运行逻辑
+     *
+     * @throws Exception 异常
+     */
     private static void run() throws Exception {
         int hostIndex = Integer.getInteger("test.auth.host.index", 1);
         long maxFailureMillis = Long.getLong("test.auth.max.failure.millis", 10000L);
@@ -40,6 +53,12 @@ public final class ShellJSchAuthFailureRegression {
         requireRetryAfterWrongUser(host);
     }
 
+    /**
+     * 校验异常Classification
+     *
+     * @param host 主机
+     * @throws Exception 异常
+     */
     private static void requireExceptionClassification(ShellJSchTestHosts.Host host) throws Exception {
         ShellSSHClient client = new ShellSSHClient(host.newConnect());
         ShellJSchTestHosts.acceptHostKeys(client);
@@ -60,6 +79,13 @@ public final class ShellJSchAuthFailureRegression {
         System.out.println("auth exception classification verified");
     }
 
+    /**
+     * 校验Wrong密码Cancellation
+     *
+     * @param host 主机
+     * @param maxFailureMillis 最大值FailureMillis
+     * @throws Exception 异常
+     */
     private static void requireWrongPasswordCancellation(ShellJSchTestHosts.Host host, long maxFailureMillis)
             throws Exception {
         ShellConnect connect = host.newConnect();
@@ -89,6 +115,12 @@ public final class ShellJSchAuthFailureRegression {
         }
     }
 
+    /**
+     * 校验重试AfterWrong密码
+     *
+     * @param host 主机
+     * @throws Exception 异常
+     */
     private static void requireRetryAfterWrongPassword(ShellJSchTestHosts.Host host) throws Exception {
         ShellConnect connect = host.newConnect();
         connect.setPassword("invalid-" + UUID.randomUUID());
@@ -108,6 +140,12 @@ public final class ShellJSchAuthFailureRegression {
         System.out.println("wrong password retry: callbackCalls=" + callbacks.get() + ", connected=true");
     }
 
+    /**
+     * 校验重试AfterWrong用户
+     *
+     * @param host 主机
+     * @throws Exception 异常
+     */
     private static void requireRetryAfterWrongUser(ShellJSchTestHosts.Host host) throws Exception {
         ShellConnect connect = host.newConnect();
         connect.setUser("missing_" + UUID.randomUUID().toString().replace("-", ""));
@@ -127,6 +165,12 @@ public final class ShellJSchAuthFailureRegression {
         System.out.println("wrong user retry: callbackCalls=" + callbacks.get() + ", connected=true");
     }
 
+    /**
+     * 校验
+     *
+     * @param condition 条件
+     * @param message 消息
+     */
     private static void require(boolean condition, String message) {
         if (!condition) {
             throw new IllegalStateException(message);

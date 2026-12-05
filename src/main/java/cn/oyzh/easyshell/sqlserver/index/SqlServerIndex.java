@@ -16,6 +16,9 @@ import cn.oyzh.fx.db.object.DBObject;
  */
 public class SqlServerIndex extends DBObject implements DBIndex, ObjectCopier<SqlServerIndex> {
 
+    /**
+     * 构造SqlServerIndex实例
+     */
     public SqlServerIndex() {
     }
 

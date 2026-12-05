@@ -22,6 +22,9 @@ import static org.junit.Assert.assertTrue;
  */
 public class SQLiteTriggerControlTest {
 
+    /**
+     * 测试DefinitionContainsOnly用户内容
+     */
     @Test
     public void testDefinitionContainsOnlyUserBody() {
         SQLiteTrigger trigger = SQLiteTrigger.of("before insert", "item",
@@ -34,6 +37,9 @@ public class SQLiteTriggerControlTest {
         assertTrue(trigger.isChangedDefinition());
     }
 
+    /**
+     * 测试创建SQLIsAssembledFromTrigger属性
+     */
     @Test
     public void testCreateSqlIsAssembledFromTriggerAttributes() {
         SQLiteTrigger trigger = new SQLiteTrigger();
@@ -49,6 +55,9 @@ public class SQLiteTriggerControlTest {
         assertTrue(sql.endsWith("\nEND;"));
     }
 
+    /**
+     * 测试NewTriggerDoesNotGenerateDefinition
+     */
     @Test
     public void testNewTriggerDoesNotGenerateDefinition() {
         SQLiteTrigger trigger = SQLiteTrigger.newTrigger("item");
@@ -57,6 +66,9 @@ public class SQLiteTriggerControlTest {
         assertEquals("AFTER INSERT", trigger.getPolicy());
     }
 
+    /**
+     * 测试GeneratorDoesNotValidateCaller数据
+     */
     @Test
     public void testGeneratorDoesNotValidateCallerData() {
         SQLiteTrigger trigger = new SQLiteTrigger();
@@ -69,6 +81,11 @@ public class SQLiteTriggerControlTest {
         assertTrue(sql.contains("UPDATE item SET name = NEW.name;"));
     }
 
+    /**
+     * 测试控件InitializationDoesNotMarkExistingTriggerChanged
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testControlInitializationDoesNotMarkExistingTriggerChanged() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -108,6 +125,11 @@ public class SQLiteTriggerControlTest {
         }
     }
 
+    /**
+     * 测试表DesignerMatchesMysqlDamengColumns
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testTableDesignerMatchesMysqlAndDamengColumns() throws Exception {
         String source = java.nio.file.Files.readString(java.nio.file.Path.of(
@@ -133,6 +155,13 @@ public class SQLiteTriggerControlTest {
         org.junit.Assert.assertFalse(controller.contains("column.setName(\"id\")"));
     }
 
+    /**
+     * 获取occurrences
+     *
+     * @param source 来源
+     * @param value 值
+     * @return 处理结果
+     */
     private int occurrences(String source, String value) {
         int count = 0;
         int index = source.indexOf(value);

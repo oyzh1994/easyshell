@@ -41,16 +41,31 @@ import static org.junit.Assert.assertTrue;
  */
 public class ShellS3ClientV2IntegrationTest {
 
+    /**
+     * 测试Rustfs
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testRustfs() throws Exception {
         this.run("EASY_SHELL_RUSTFS_", "minio", "us-east-1");
     }
 
+    /**
+     * 测试Aliyun
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testAliyun() throws Exception {
         this.run("EASY_SHELL_ALIYUN_", "alibaba", "oss-cn-beijing");
     }
 
+    /**
+     * 测试AliyunBucketRetention
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testAliyunBucketRetention() throws Exception {
         String endpoint = System.getenv("EASY_SHELL_ALIYUN_ENDPOINT");
@@ -97,6 +112,11 @@ public class ShellS3ClientV2IntegrationTest {
         }
     }
 
+    /**
+     * 测试TencentBucketRetentionByYears
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testTencentBucketRetentionByYears() throws Exception {
         String endpoint = System.getenv("EASY_SHELL_TENCENT_ENDPOINT");
@@ -143,6 +163,11 @@ public class ShellS3ClientV2IntegrationTest {
         }
     }
 
+    /**
+     * 测试对象锁RetainUntilHttp日期
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testObjectLockRetainUntilHttpDate() throws Exception {
         AtomicBoolean headCalled = new AtomicBoolean();
@@ -192,6 +217,11 @@ public class ShellS3ClientV2IntegrationTest {
         }
     }
 
+    /**
+     * 测试连接CheckUses列表Buckets
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testConnectionCheckUsesListBuckets() throws Exception {
         AtomicInteger headRequests = new AtomicInteger();
@@ -235,6 +265,11 @@ public class ShellS3ClientV2IntegrationTest {
         }
     }
 
+    /**
+     * 测试列表BucketsIncludesMetadata
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testListBucketsIncludesMetadata() throws Exception {
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
@@ -298,6 +333,11 @@ public class ShellS3ClientV2IntegrationTest {
         }
     }
 
+    /**
+     * 测试HuaweiCrossRegionNoSuchBucket
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testHuaweiCrossRegionNoSuchBucket() throws Exception {
         AtomicInteger listRequests = new AtomicInteger();
@@ -376,6 +416,11 @@ public class ShellS3ClientV2IntegrationTest {
         }
     }
 
+    /**
+     * 测试AliyunCrossRegionBucket
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testAliyunCrossRegionBucket() throws Exception {
         String endpoint = System.getenv("EASY_SHELL_ALIYUN_CROSS_REGION_ENDPOINT");
@@ -417,6 +462,14 @@ public class ShellS3ClientV2IntegrationTest {
         }
     }
 
+    /**
+     * 执行运行逻辑
+     *
+     * @param prefix 前缀
+     * @param defaultType 默认值类型
+     * @param defaultRegion 默认值Region
+     * @throws Exception 异常
+     */
     private void run(String prefix, String defaultType, String defaultRegion) throws Exception {
         String endpoint = System.getenv(prefix + "ENDPOINT");
         String accessKey = System.getenv(prefix + "ACCESS_KEY");
@@ -458,6 +511,14 @@ public class ShellS3ClientV2IntegrationTest {
         }
     }
 
+    /**
+     * 验证客户端
+     *
+     * @param client 客户端
+     * @param bucketName bucket名称
+     * @param strictDeletion strictDeletion
+     * @throws Exception 异常
+     */
     private void verifyClient(ShellS3ClientV2 client, String bucketName, boolean strictDeletion) throws Exception {
         String root = "/" + bucketName;
         assertTrue(client.exist(root));
@@ -585,6 +646,14 @@ public class ShellS3ClientV2IntegrationTest {
         }
     }
 
+    /**
+     * 下载
+     *
+     * @param client 客户端
+     * @param file 文件
+     * @return 结果集合
+     * @throws Exception 异常
+     */
     private byte[] download(ShellS3ClientV2 client, ShellS3File file) throws Exception {
         Path path = Files.createTempFile("easyshell-s3-v2-copy-", ".bin");
         try {

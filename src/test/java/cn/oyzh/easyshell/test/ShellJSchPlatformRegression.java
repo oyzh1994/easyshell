@@ -9,9 +9,17 @@ import java.util.Arrays;
  */
 public final class ShellJSchPlatformRegression {
 
+    /**
+     * 构造ShellJSchPlatformRegression实例
+     */
     private ShellJSchPlatformRegression() {
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         try {
             int[] indices = Arrays.stream(System.getProperty("test.host.indices", "1,2,3,4,5,6").split(","))
@@ -36,6 +44,12 @@ public final class ShellJSchPlatformRegression {
         }
     }
 
+    /**
+     * 判断是否probe
+     *
+     * @param index 索引
+     * @return 是否满足条件
+     */
     private static boolean probe(int index) {
         ShellJSchTestHosts.Host host;
         try {
@@ -76,6 +90,12 @@ public final class ShellJSchPlatformRegression {
         }
     }
 
+    /**
+     * 判断是否为命令Missing
+     *
+     * @param output 输出
+     * @return 是否满足条件
+     */
     private static boolean isCommandMissing(String output) {
         if (output == null || output.isBlank()) {
             return true;
@@ -86,6 +106,12 @@ public final class ShellJSchPlatformRegression {
                 || value.contains("无法找到文件") || value.contains("找不到文件");
     }
 
+    /**
+     * 获取dockerAvailability
+     *
+     * @param output 输出
+     * @return 结果字符串
+     */
     private static String dockerAvailability(String output) {
         if (output == null || isCommandMissing(output)) {
             return "unavailable";
@@ -93,6 +119,12 @@ public final class ShellJSchPlatformRegression {
         return "available";
     }
 
+    /**
+     * 获取one行
+     *
+     * @param output 输出
+     * @return 结果字符串
+     */
     private static String oneLine(String output) {
         if (output == null || output.isBlank()) {
             return "unknown";
@@ -101,6 +133,12 @@ public final class ShellJSchPlatformRegression {
         return value.length() > 80 ? value.substring(0, 80) : value;
     }
 
+    /**
+     * 获取safe消息
+     *
+     * @param ex 异常
+     * @return 结果字符串
+     */
     private static String safeMessage(Exception ex) {
         String message = ex.getMessage();
         if (message == null) {

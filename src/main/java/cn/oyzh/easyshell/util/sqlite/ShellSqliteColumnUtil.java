@@ -13,15 +13,21 @@ import java.util.regex.Pattern;
 /**
  * SQLite 字段类型能力工具。
  *
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public final class ShellSqliteColumnUtil {
 
     private static boolean initialized;
 
+    /**
+     * 构造ShellSqliteColumnUtil实例
+     */
     private ShellSqliteColumnUtil() {
     }
 
+    /**
+     * 初始化
+     */
     public static synchronized void init() {
         if (initialized) {
             return;
@@ -138,6 +144,12 @@ public final class ShellSqliteColumnUtil {
         DBColumnFieldManager.putFiled(DBDialect.SQLITE, any);
     }
 
+    /**
+     * 获取整数类型
+     *
+     * @param name 名称
+     * @return 处理结果
+     */
     private static DBColumnField integerType(String name) {
         DBColumnField field = new DBColumnField(name);
         field.supportInteger = true;
@@ -147,6 +159,12 @@ public final class ShellSqliteColumnUtil {
         return field;
     }
 
+    /**
+     * 获取real类型
+     *
+     * @param name 名称
+     * @return 处理结果
+     */
     private static DBColumnField realType(String name) {
         DBColumnField field = new DBColumnField(name);
         field.supportDigits = true;
@@ -156,6 +174,12 @@ public final class ShellSqliteColumnUtil {
         return field;
     }
 
+    /**
+     * 获取文本类型
+     *
+     * @param name 名称
+     * @return 处理结果
+     */
     private static DBColumnField textType(String name) {
         DBColumnField field = new DBColumnField(name);
         field.supportText = true;
@@ -175,6 +199,12 @@ public final class ShellSqliteColumnUtil {
 //        return field;
 //    }
 
+    /**
+     * 获取默认值值
+     *
+     * @param type 类型
+     * @return 处理结果
+     */
     public static Object defaultValue(String type) {
         if (isBooleanType(type)) {
             return false;
@@ -191,43 +221,104 @@ public final class ShellSqliteColumnUtil {
         return null;
     }
 
+    /**
+     * 判断是否为整数类型
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     public static boolean isIntegerType(String type) {
         return contains(type, "INT") || isBooleanType(type);
     }
 
+    /**
+     * 判断是否为Real类型
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     public static boolean isRealType(String type) {
         return isFloatingType(type) || isDecimalType(type);
     }
 
+    /**
+     * 判断是否为Floating类型
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     public static boolean isFloatingType(String type) {
         return contains(type, "REAL") || contains(type, "FLOA") || contains(type, "DOUB");
     }
 
+    /**
+     * 判断是否为Decimal类型
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     public static boolean isDecimalType(String type) {
         return contains(type, "NUM") || contains(type, "DEC");
     }
 
+    /**
+     * 判断是否为文本类型
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     public static boolean isTextType(String type) {
         return contains(type, "CHAR") || contains(type, "CLOB") || contains(type, "TEXT")
                 || contains(type, "STRING") || isJsonType(type);
     }
 
+    /**
+     * 判断是否为Blob类型
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     public static boolean isBlobType(String type) {
         return contains(type, "BLOB") || contains(type, "BINARY");
     }
 
+    /**
+     * 判断是否为Boolean类型
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     public static boolean isBooleanType(String type) {
         return contains(type, "BOOL");
     }
 
+    /**
+     * 判断是否为JSON类型
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     public static boolean isJsonType(String type) {
         return contains(type, "JSON");
     }
 
+    /**
+     * 判断是否操作
+     *
+     * @param type 类型
+     * @param token 令牌
+     * @return 是否满足条件
+     */
     private static boolean contains(String type, String token) {
         return type != null && type.toUpperCase(java.util.Locale.ROOT).contains(token);
     }
 
+    /**
+     * 规范化类型
+     *
+     * @param type 类型
+     * @return 结果字符串
+     */
     public static String normalizeType(String type) {
         String value = StringUtil.blankToDefault(type, "TEXT").trim();
         int index = value.indexOf('(');
@@ -307,6 +398,12 @@ public final class ShellSqliteColumnUtil {
         return parseSize(typeName);
     }
 
+    /**
+     * 解析大小
+     *
+     * @param type 类型
+     * @return 处理结果
+     */
     public static Integer parseSize(String type) {
         if (StringUtil.isBlank(type)) {
             return null;

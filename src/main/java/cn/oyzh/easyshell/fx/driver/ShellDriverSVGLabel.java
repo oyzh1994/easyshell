@@ -12,6 +12,9 @@ import cn.oyzh.fx.plus.controls.svg.SVGLabel;
  */
 public class ShellDriverSVGLabel extends SVGLabel {
 
+    /**
+     * 构造ShellDriverSVGLabel实例
+     */
     public ShellDriverSVGLabel() {
         this.setGraphic(new DriverSVGGlyph());
     }

@@ -14,6 +14,9 @@ import static org.junit.Assert.assertEquals;
 
 public class LLMAssistantTest {
 
+    /**
+     * 执行returnsThinking文本FromNonStreaming响应处理
+     */
     @Test
     public void returnsThinkingAndTextFromNonStreamingResponse() {
         ChatModel model = new ChatModel() {

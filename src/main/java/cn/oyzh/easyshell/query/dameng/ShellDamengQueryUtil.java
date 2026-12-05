@@ -27,6 +27,11 @@ import static cn.oyzh.easyshell.util.ShellClientUtil.isAvailable;
  * @since 2025-11-06
  */
 public class ShellDamengQueryUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellDamengQueryUtil() {
+    }
 
     /**
      * 补全索引
@@ -320,6 +325,13 @@ public class ShellDamengQueryUtil {
         }
     }
 
+    /**
+     * 记录Refresh错误
+     *
+     * @param message 消息
+     * @param client 客户端
+     * @param ex 异常
+     */
     private static void logRefreshError(String message, ShellDamengClient client, Exception ex) {
         if (isAvailable(client)) {
             JulLog.warn(message, ex);

@@ -47,42 +47,92 @@ public class ShellHttpRequestScript implements Serializable {
     @Column
     private String testScript = "";
 
+    /**
+     * 获取标识
+     *
+     * @return 获取到的标识
+     */
     public String getId() {
         return id;
     }
 
+    /**
+     * 设置标识
+     *
+     * @param id 标识
+     */
     public void setId(String id) {
         this.id = id;
     }
 
+    /**
+     * 获取Iid
+     *
+     * @return 获取到的Iid
+     */
     public String getIid() {
         return iid;
     }
 
+    /**
+     * 设置Iid
+     *
+     * @param iid 参数
+     */
     public void setIid(String iid) {
         this.iid = iid;
     }
 
+    /**
+     * 获取请求标识
+     *
+     * @return 获取到的请求标识
+     */
     public String getRequestId() {
         return requestId;
     }
 
+    /**
+     * 设置请求标识
+     *
+     * @param requestId 请求标识
+     */
     public void setRequestId(String requestId) {
         this.requestId = requestId;
     }
 
+    /**
+     * 获取Pre请求Script
+     *
+     * @return 获取到的Pre请求Script
+     */
     public String getPreRequestScript() {
         return preRequestScript == null ? "" : preRequestScript;
     }
 
+    /**
+     * 设置Pre请求Script
+     *
+     * @param preRequestScript pre请求Script
+     */
     public void setPreRequestScript(String preRequestScript) {
         this.preRequestScript = preRequestScript == null ? "" : preRequestScript;
     }
 
+    /**
+     * 获取TestScript
+     *
+     * @return 获取到的TestScript
+     */
     public String getTestScript() {
         return testScript == null ? "" : testScript;
     }
 
+    /**
+     * 设置TestScript
+     *
+     * @param testScript testScript
+     */
     public void setTestScript(String testScript) {
         this.testScript = testScript == null ? "" : testScript;
     }

@@ -37,9 +37,20 @@ public final class LLMSkillArchiveUtil {
 
     private static final int BUFFER_SIZE = 8192;
 
+    /**
+     * 构造LLMSkillArchiveUtil实例
+     */
     private LLMSkillArchiveUtil() {
     }
 
+    /**
+     * 获取prepare
+     *
+     * @param sourcePath 来源路径
+     * @param workDirectory work目录
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     public static PreparedArchive prepare(String sourcePath, Path workDirectory) throws IOException {
         if (StringUtil.isBlank(sourcePath)) {
             throw new IllegalArgumentException("Skill source is required");
@@ -71,6 +82,14 @@ public final class LLMSkillArchiveUtil {
         return new PreparedArchive(zip, sha256(zip));
     }
 
+    /**
+     * 提取
+     *
+     * @param zip ZIP
+     * @param destination 参数
+     * @param prefix 前缀
+     * @throws IOException 异常
+     */
     public static void extract(Path zip, Path destination, String prefix) throws IOException {
         Path root = destination.toAbsolutePath().normalize();
         Files.createDirectories(root);
@@ -106,6 +125,13 @@ public final class LLMSkillArchiveUtil {
         }
     }
 
+    /**
+     * 校验Integrity
+     *
+     * @param zip ZIP
+     * @param expectedHash expectedHash
+     * @throws IOException 异常
+     */
     public static void validateIntegrity(Path zip, String expectedHash) throws IOException {
         if (!Files.isRegularFile(zip)) {
             throw new IOException("Skill archive does not exist: " + zip);
@@ -117,6 +143,13 @@ public final class LLMSkillArchiveUtil {
         }
     }
 
+    /**
+     * 获取sha256
+     *
+     * @param file 文件
+     * @return 结果字符串
+     * @throws IOException 异常
+     */
     public static String sha256(Path file) throws IOException {
         try (InputStream input = Files.newInputStream(file)) {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
@@ -131,6 +164,12 @@ public final class LLMSkillArchiveUtil {
         }
     }
 
+    /**
+     * 删除树
+     *
+     * @param path 路径
+     * @throws IOException 异常
+     */
     public static void deleteTree(Path path) throws IOException {
         if (path == null || !Files.exists(path)) {
             return;
@@ -153,11 +192,25 @@ public final class LLMSkillArchiveUtil {
         });
     }
 
+    /**
+     * 复制
+     *
+     * @param source 来源
+     * @param target 目标
+     * @throws IOException 异常
+     */
     public static void copy(Path source, Path target) throws IOException {
         Files.createDirectories(target.toAbsolutePath().getParent());
         Files.copy(source, target, StandardCopyOption.REPLACE_EXISTING);
     }
 
+    /**
+     * 执行ZIP目录处理
+     *
+     * @param source 来源
+     * @param zip ZIP
+     * @throws IOException 异常
+     */
     private static void zipDirectory(Path source, Path zip) throws IOException {
         long[] total = {0};
         int[] count = {0};
@@ -189,6 +242,14 @@ public final class LLMSkillArchiveUtil {
         ArchiveUtil.createZip(source, zip);
     }
 
+    /**
+     * 执行ZIPSingle文件处理
+     *
+     * @param source 来源
+     * @param zip ZIP
+     * @param workDirectory work目录
+     * @throws IOException 异常
+     */
     private static void zipSingleFile(Path source, Path zip, Path workDirectory) throws IOException {
         Files.createDirectories(workDirectory);
         Path skillMd = workDirectory.resolve("SKILL.md");
@@ -200,6 +261,13 @@ public final class LLMSkillArchiveUtil {
         }
     }
 
+    /**
+     * 获取inspectArchive
+     *
+     * @param zip ZIP
+     * @return 结果字符串
+     * @throws IOException 异常
+     */
     public static String inspectArchive(Path zip) throws IOException {
         Set<String> names = new LinkedHashSet<>();
         String prefix = null;
@@ -259,10 +327,24 @@ public final class LLMSkillArchiveUtil {
         return prefix;
     }
 
+    /**
+     * 将belongs转换为前缀
+     *
+     * @param name 名称
+     * @param prefix 前缀
+     * @return 是否满足条件
+     */
     private static boolean belongsToPrefix(String name, String prefix) {
         return prefix.isEmpty() || name.equals(prefix) || name.startsWith(prefix);
     }
 
+    /**
+     * 规范化条目名称
+     *
+     * @param value 值
+     * @return 结果字符串
+     * @throws IOException 异常
+     */
     private static String normalizeEntryName(String value) throws IOException {
         if (value == null || value.isBlank()) {
             return null;
@@ -278,24 +360,54 @@ public final class LLMSkillArchiveUtil {
         return name;
     }
 
+    /**
+     * 校验文件大小
+     *
+     * @param file 文件
+     * @throws IOException 异常
+     */
     private static void requireFileSize(Path file) throws IOException {
         if (Files.size(file) > MAX_FILE_BYTES) {
             throw new IOException("Skill file exceeds 10 MB");
         }
     }
 
+    /**
+     * 判断是否为ZIP
+     *
+     * @param file 文件
+     * @return 是否满足条件
+     */
     private static boolean isZip(Path file) {
         return FileNameUtil.isZipType(FileNameUtil.extName(file.toFile()));
     }
 
+    /**
+     * 判断是否为Markdown
+     *
+     * @param file 文件
+     * @return 是否满足条件
+     */
     private static boolean isMarkdown(Path file) {
         return FileNameUtil.isMarkdownType(FileNameUtil.extName(file.toFile()));
     }
 
+    /**
+     * 判断是否为MacMetadata
+     *
+     * @param name 名称
+     * @return 是否满足条件
+     */
     private static boolean isMacMetadata(String name) {
         return FileUtil.isMacMetadata(name);
     }
 
+    /**
+     * 校验ExtractedContent
+     *
+     * @param root 根
+     * @throws IOException 异常
+     */
     private static void validateExtractedContent(Path root) throws IOException {
         long[] total = {0};
         int[] count = {0};

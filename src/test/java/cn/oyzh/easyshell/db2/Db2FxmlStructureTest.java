@@ -107,6 +107,13 @@ public class Db2FxmlStructureTest {
         }
     }
 
+    /**
+     * 检查文件
+     *
+     * @param file 文件
+     * @param problems 参数
+     * @throws Exception 异常
+     */
     private void checkFile(Path file, List<String> problems) throws Exception {
         // 已停用并整体注释的页面不参与解析
         if (isCommentedOut(file)) {
@@ -144,6 +151,9 @@ public class Db2FxmlStructureTest {
      * 收集 {@code #method} 形式的事件处理器引用。
      * <p>
      * fx:id 不做校验：FXMLLoader 在找不到对应字段时会忽略该属性，不会导致加载失败。
+     *
+     * @param element 元素
+     * @param referenced 参数
      */
     private void collectReferences(Element element, Set<String> referenced) {
         NamedNodeMap attributes = element.getAttributes();
@@ -164,6 +174,9 @@ public class Db2FxmlStructureTest {
 
     /**
      * 在控制器及其父类中查找字段或方法
+     *
+     * @param type 类型
+     * @param name 名称
      */
     private boolean hasMember(Class<?> type, String name) {
         Class<?> current = type;
@@ -217,6 +230,13 @@ public class Db2FxmlStructureTest {
         assertNotNull(properties.getProperty("shell.db2.databaseTip"));
     }
 
+    /**
+     * 收集I18nKeys
+     *
+     * @param file 文件
+     * @param keys 参数
+     * @throws Exception 异常
+     */
     private void collectI18nKeys(Path file, Set<String> keys) throws Exception {
         String content = Files.readString(file);
         java.util.regex.Matcher matcher = java.util.regex.Pattern
@@ -265,6 +285,13 @@ public class Db2FxmlStructureTest {
         assertTrue(fxml, fxml.contains("fx:id=\"securityType\""));
     }
 
+    /**
+     * 查找By标识
+     *
+     * @param element 元素
+     * @param id 标识
+     * @return 处理结果
+     */
     private Element findById(Element element, String id) {
         if (id.equals(element.getAttributeNS(FX_NAMESPACE, "id"))) {
             return element;

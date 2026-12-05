@@ -28,6 +28,11 @@ import java.util.Objects;
  */
 
 public class ShellZKACLUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellZKACLUtil() {
+    }
 
     /**
      * 开放的acl权限

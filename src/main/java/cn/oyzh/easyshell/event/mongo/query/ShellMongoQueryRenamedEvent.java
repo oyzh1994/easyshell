@@ -19,18 +19,38 @@ public class ShellMongoQueryRenamedEvent extends Event<ShellMongoQueryTreeItem> 
      */
     private String queryName;
 
+    /**
+     * 获取查询名称
+     *
+     * @return 获取到的查询名称
+     */
     public String getQueryName() {
         return queryName;
     }
 
+    /**
+     * 设置查询名称
+     *
+     * @param queryName 查询名称
+     */
     public void setQueryName(String queryName) {
         this.queryName = queryName;
     }
 
+    /**
+     * 创建查询名称
+     *
+     * @return 结果字符串
+     */
     public String newQueryName() {
         return this.data().queryName();
     }
 
+    /**
+     * 查询标识
+     *
+     * @return 结果字符串
+     */
     public String queryId() {
         return this.data().value().getUid();
     }

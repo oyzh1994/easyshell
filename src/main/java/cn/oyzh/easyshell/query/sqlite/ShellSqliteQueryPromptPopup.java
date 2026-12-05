@@ -9,7 +9,7 @@ import cn.oyzh.fx.db.query.ui.DBQueryPromptListView;
  * SQLite 查询提示弹窗。
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellSqliteQueryPromptPopup extends DBQueryPromptPopup<ShellSqliteQueryPromptItem, ShellSqliteQueryToken> {
 

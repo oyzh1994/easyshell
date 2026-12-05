@@ -42,6 +42,11 @@ import static org.junit.Assert.assertTrue;
  */
 public class ShellTypeSharedTest {
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Exception 异常
+     */
     @BeforeClass
     public static void setUp() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -64,6 +69,12 @@ public class ShellTypeSharedTest {
 
         private String createDefinition;
 
+        /**
+         * 构造TestType实例
+         *
+         * @param name 名称
+         * @param objectType 对象类型
+         */
         TestType(String name, String objectType) {
             this.name = name;
             this.objectType = objectType;
@@ -153,6 +164,11 @@ public class ShellTypeSharedTest {
         }
     }
 
+    /**
+     * 执行类型节点Shows名称对象类型处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void typeNodeShowsNameAndObjectType() throws Throwable {
         runOnFx(() -> {
@@ -170,6 +186,11 @@ public class ShellTypeSharedTest {
         });
     }
 
+    /**
+     * 执行类型列表节点KeepsLazy数量处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void typeListNodeKeepsLazyCount() throws Throwable {
         runOnFx(() -> {
@@ -182,6 +203,11 @@ public class ShellTypeSharedTest {
         });
     }
 
+    /**
+     * 执行designTabLoadsDefinitionEditor处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void designTabLoadsWithDefinitionEditor() throws Throwable {
         AtomicReference<Throwable> error = new AtomicReference<>();
@@ -209,6 +235,9 @@ public class ShellTypeSharedTest {
         }
     }
 
+    /**
+     * 解析类型名称AcrossDialects
+     */
     @Test
     public void parseTypeNameAcrossDialects() {
         assertEquals("T_ADDRESS", ShellTypeHelper.parseTypeName(
@@ -231,6 +260,9 @@ public class ShellTypeSharedTest {
         assertNull(ShellTypeHelper.parseTypeName(null));
     }
 
+    /**
+     * 执行detect类型Statements处理
+     */
     @Test
     public void detectTypeStatements() {
         assertTrue(ShellTypeHelper.isCreateTypeSql("CREATE TYPE T_ADDRESS AS OBJECT (CITY VARCHAR2(100))"));
@@ -249,6 +281,9 @@ public class ShellTypeSharedTest {
         assertTrue(!ShellTypeHelper.isDropTypeSql(null));
     }
 
+    /**
+     * 替换类型Statements
+     */
     @Test
     public void replaceTypeStatements() {
         // OR REPLACE / ALTER 为原地修改，保存时不应先删除原类型
@@ -261,6 +296,9 @@ public class ShellTypeSharedTest {
         assertTrue(!ShellTypeHelper.isReplaceTypeSql(null));
     }
 
+    /**
+     * 执行stripTerminator处理
+     */
     @Test
     public void stripTerminator() {
         assertEquals("CREATE TYPE T_A AS OBJECT (N NUMBER)",
@@ -271,6 +309,9 @@ public class ShellTypeSharedTest {
         assertNull(ShellTypeHelper.stripTerminator(null));
     }
 
+    /**
+     * 执行all类型ModelsImplement数据库类型Definition处理
+     */
     @Test
     public void allTypeModelsImplementDBTypeDefinition() {
         List<DBTypeDefinition> types = List.of(
@@ -290,6 +331,11 @@ public class ShellTypeSharedTest {
         }
     }
 
+    /**
+     * 执行allClientsExposeShared类型Contracts处理
+     *
+     * @throws NoSuchMethodException 异常
+     */
     @Test
     public void allClientsExposeSharedTypeContracts() throws NoSuchMethodException {
         // DBClient 提供公共类型契约，不支持的数据库使用默认空实现
@@ -318,6 +364,9 @@ public class ShellTypeSharedTest {
         }
     }
 
+    /**
+     * 执行allSchemaNodesSupport类型目标处理
+     */
     @Test
     public void allSchemaNodesSupportTypeTarget() {
         List<Class<?>> nodes = List.of(
@@ -331,6 +380,11 @@ public class ShellTypeSharedTest {
         }
     }
 
+    /**
+     * 执行allTabPanesHandle类型Events处理
+     *
+     * @throws NoSuchMethodException 异常
+     */
     @Test
     public void allTabPanesHandleTypeEvents() throws NoSuchMethodException {
         List<Class<?>> panes = List.of(
@@ -349,6 +403,9 @@ public class ShellTypeSharedTest {
         }
     }
 
+    /**
+     * 查询类型参数Bean
+     */
     @Test
     public void selectTypeParamBean() {
         DBTypeSelectParam param = new DBTypeSelectParam("SCOPE", "SCOPE", "T_ADDRESS");
@@ -380,6 +437,11 @@ public class ShellTypeSharedTest {
         });
     }
 
+    /**
+     * 执行all类型TargetsSupport重命名Clone处理
+     *
+     * @throws NoSuchMethodException 异常
+     */
     @Test
     public void allTypeTargetsSupportRenameAndClone() throws NoSuchMethodException {
         List<Class<?>> nodes = List.of(
@@ -395,6 +457,11 @@ public class ShellTypeSharedTest {
         }
     }
 
+    /**
+     * 执行allTabPanesHandle类型Renamed处理
+     *
+     * @throws NoSuchMethodException 异常
+     */
     @Test
     public void allTabPanesHandleTypeRenamed() throws NoSuchMethodException {
         List<Class<?>> panes = List.of(
@@ -408,6 +475,9 @@ public class ShellTypeSharedTest {
         }
     }
 
+    /**
+     * 执行类型重命名DefinitionKeeps内容Qualifiers处理
+     */
     @Test
     public void typeRenameDefinitionKeepsBodyAndQualifiers() {
         assertEquals("CREATE TYPE T_NEW AS OBJECT (N NUMBER)",
@@ -419,6 +489,9 @@ public class ShellTypeSharedTest {
                 ShellTypeHelper.renameDefinition(definition, "T_NEW"));
     }
 
+    /**
+     * 执行类型Renamed事件Keeps旧名称处理
+     */
     @Test
     public void typeRenamedEventKeepsOldName() {
         ShellTypeRenamedEvent event = new ShellTypeRenamedEvent();
@@ -431,6 +504,12 @@ public class ShellTypeSharedTest {
         assertEquals("T_NEW", event.newTypeName());
     }
 
+    /**
+     * 运行OnFx
+     *
+     * @param task 任务
+     * @throws Throwable 异常
+     */
     private static void runOnFx(Runnable task) throws Throwable {
         CountDownLatch latch = new CountDownLatch(1);
         AtomicReference<Throwable> errorRef = new AtomicReference<>();

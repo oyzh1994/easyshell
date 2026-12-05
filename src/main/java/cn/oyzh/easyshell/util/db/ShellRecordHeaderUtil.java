@@ -19,6 +19,11 @@ import java.util.WeakHashMap;
  * @since 2026-11-27
  */
 public class ShellRecordHeaderUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellRecordHeaderUtil() {
+    }
 
     /**
      * 主键标记

@@ -11,6 +11,9 @@ import dev.langchain4j.model.output.FinishReason;
  */
 public final class LLMResponseUtil {
 
+    /**
+     * 构造LLMResponseUtil实例
+     */
     private LLMResponseUtil() {
     }
 

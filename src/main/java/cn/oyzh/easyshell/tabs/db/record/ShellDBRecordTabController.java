@@ -48,7 +48,7 @@ import java.util.List;
  * {@link ShellRecordTarget} 委托。Mongo 文档页不复用本控制器。
  *
  * @author oyzh
- * @since 2026-12-01
+ * @since 2025-11-06
  */
 public class ShellDBRecordTabController extends RichTabController {
 

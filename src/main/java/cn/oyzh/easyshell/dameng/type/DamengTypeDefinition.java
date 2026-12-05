@@ -9,7 +9,7 @@ import cn.oyzh.fx.db.object.DBObject;
  * <p>公共字段与状态维护逻辑已提升至 {@link DBTypeDefinition}，此类不再保留重复字段。</p>
  *
  * @author oyzh
- * @since 2026-11-25
+ * @since 2026-11-20
  */
 public class DamengTypeDefinition extends DBObject implements DBTypeDefinition {
 }

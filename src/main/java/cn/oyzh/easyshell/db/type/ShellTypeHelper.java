@@ -15,6 +15,11 @@ import java.util.regex.Pattern;
  * @since 2026-11-28
  */
 public class ShellTypeHelper {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellTypeHelper() {
+    }
 
     /**
      * 创建/修改类型语句匹配模式

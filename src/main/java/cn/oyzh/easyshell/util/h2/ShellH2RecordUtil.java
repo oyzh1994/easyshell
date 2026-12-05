@@ -19,13 +19,23 @@ import java.util.List;
  *
  * <p>H2 记录网格与 MySQL 保持一致，由记录属性创建可编辑节点。</p>
  *
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public final class ShellH2RecordUtil {
 
+    /**
+     * 构造ShellH2RecordUtil实例
+     */
     private ShellH2RecordUtil() {
     }
 
+    /**
+     * 格式化值
+     *
+     * @param value 值
+     * @param column 列
+     * @return 结果字符串
+     */
     public static String formatValue(Object value, H2Column column) {
         return ShellH2DataUtil.formatValue(value, column);
     }

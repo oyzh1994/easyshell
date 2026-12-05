@@ -46,11 +46,21 @@ public class ShellZKDataHandlerTest {
 
     private Path tempDir;
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Exception 异常
+     */
     @Before
     public void setUp() throws Exception {
         this.tempDir = Files.createTempDirectory("easyshell-zk-data-test");
     }
 
+    /**
+     * 清理测试环境
+     *
+     * @throws Exception 异常
+     */
     @After
     public void tearDown() throws Exception {
         if (this.tempDir == null) {
@@ -72,21 +82,41 @@ public class ShellZKDataHandlerTest {
     // 导出 -> 导入 往返（各文件类型）
     // ------------------------------------------------------------------
 
+    /**
+     * 执行roundTripJSON处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void roundTripJson() throws Exception {
         this.assertRoundTrip("json", StandardCharsets.UTF_8.name(), "中文内容", "line1\nline2", "123");
     }
 
+    /**
+     * 执行roundTripCSV处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void roundTripCsv() throws Exception {
         this.assertRoundTrip("csv", StandardCharsets.UTF_8.name(), "中文内容", "plain-value", "123");
     }
 
+    /**
+     * 执行roundTripXML处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void roundTripXml() throws Exception {
         this.assertRoundTrip("xml", StandardCharsets.UTF_8.name(), "中文内容", "plain-value", "123");
     }
 
+    /**
+     * 执行roundTripExcel处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void roundTripExcel() throws Exception {
         this.assertRoundTrip("excel", StandardCharsets.UTF_8.name(), "中文内容", "plain-value", "456");
@@ -230,6 +260,11 @@ public class ShellZKDataHandlerTest {
     // 传输
     // ------------------------------------------------------------------
 
+    /**
+     * 执行transportCopiesSubtreeSkipPolicy处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void transportCopiesSubtreeWithSkipPolicy() throws Exception {
         MemoryZKClient source = new MemoryZKClient();
@@ -254,6 +289,11 @@ public class ShellZKDataHandlerTest {
         assertFalse("临时节点不应被传输", target.exists("/app/ephemeral"));
     }
 
+    /**
+     * 执行transportUpdatesExisting节点更新Policy处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void transportUpdatesExistingNodeWithUpdatePolicy() throws Exception {
         MemoryZKClient source = new MemoryZKClient();
@@ -298,6 +338,14 @@ public class ShellZKDataHandlerTest {
     // 辅助方法
     // ------------------------------------------------------------------
 
+    /**
+     * 断言RoundTrip
+     *
+     * @param fileType 文件类型
+     * @param charsetName 字符集名称
+     * @param values 值列表
+     * @throws Exception 异常
+     */
     private void assertRoundTrip(String fileType, String charsetName, String... values) throws Exception {
         Charset charset = Charset.forName(charsetName);
         MemoryZKClient source = new MemoryZKClient();
@@ -334,6 +382,12 @@ public class ShellZKDataHandlerTest {
         assertArrayEquals(values[2].getBytes(charset), target.get("/app/num"));
     }
 
+    /**
+     * 判断是否包含Interrupted异常
+     *
+     * @param ex 异常
+     * @return 是否满足条件
+     */
     private static boolean hasInterruptedException(Throwable ex) {
         while (ex != null) {
             if (ex instanceof InterruptedException) {
@@ -354,39 +408,82 @@ public class ShellZKDataHandlerTest {
         private final Set<String> ephemeral = new HashSet<>();
         private int dataReads;
 
+        /**
+         * 构造MemoryZKClient实例
+         */
         MemoryZKClient() {
             super(new ShellConnect());
             this.data.put("/", new byte[0]);
             this.acls.put("/", ZooDefs.Ids.OPEN_ACL_UNSAFE);
         }
 
+        /**
+         * 放入
+         *
+         * @param path 路径
+         * @param bytes 字节数组
+         */
         void put(String path, byte[] bytes) {
             this.createParents(path);
             this.data.put(path, bytes == null ? new byte[0] : bytes);
             this.acls.put(path, ZooDefs.Ids.OPEN_ACL_UNSAFE);
         }
 
+        /**
+         * 放入Ephemeral
+         *
+         * @param path 路径
+         * @param bytes 字节数组
+         */
         void putEphemeral(String path, byte[] bytes) {
             this.put(path, bytes);
             this.ephemeral.add(path);
         }
 
+        /**
+         * 设置Acls
+         *
+         * @param path 路径
+         * @param aclList acl列表
+         */
         void setAcls(String path, List<ACL> aclList) {
             this.acls.put(path, aclList);
         }
 
+        /**
+         * 获取
+         *
+         * @param path 路径
+         * @return 获取到的结果
+         */
         byte[] get(String path) {
             return this.data.get(path);
         }
 
+        /**
+         * 获取Acls
+         *
+         * @param path 路径
+         * @return 获取到的Acls
+         */
         List<ACL> getAcls(String path) {
             return this.acls.get(path);
         }
 
+        /**
+         * 获取数据Reads
+         *
+         * @return 获取到的数据Reads
+         */
         int getDataReads() {
             return this.dataReads;
         }
 
+        /**
+         * 创建Parents
+         *
+         * @param path 路径
+         */
         private void createParents(String path) {
             if (path == null || !path.startsWith("/")) {
                 return;

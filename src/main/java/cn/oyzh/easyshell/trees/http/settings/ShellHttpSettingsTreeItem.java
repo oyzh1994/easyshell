@@ -14,7 +14,7 @@ import java.util.List;
  * HTTP 设置节点。
  *
  * @author oyzh
- * @since 2026-11-07
+ * @since 2026-11-08
  */
 public class ShellHttpSettingsTreeItem extends ShellHttpTreeItem<ShellHttpSettingsTreeItemValue> {
 

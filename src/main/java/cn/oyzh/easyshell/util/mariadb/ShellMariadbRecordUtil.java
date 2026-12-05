@@ -35,9 +35,14 @@ import java.util.List;
 
 /**
  * @author oyzh
- * @since 2026-10-09
+ * @since 2025-11-06
  */
 public class ShellMariadbRecordUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellMariadbRecordUtil() {
+    }
 
     /**
      * 获取节点

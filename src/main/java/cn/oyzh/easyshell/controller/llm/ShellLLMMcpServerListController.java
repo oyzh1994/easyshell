@@ -77,6 +77,9 @@ public class ShellLLMMcpServerListController extends StageController {
 
     private boolean refreshing;
 
+    /**
+     * 添加
+     */
     @FXML
     private void add() {
         StageAdapter adapter = ShellViewFactory.addLLMMcpServer(this.getWindow());
@@ -94,6 +97,9 @@ public class ShellLLMMcpServerListController extends StageController {
         }
     }
 
+    /**
+     * 执行import配置处理
+     */
     @FXML
     private void importConfig() {
         StageAdapter adapter = ShellViewFactory.importLLMMcpServers(this.getWindow());
@@ -105,6 +111,9 @@ public class ShellLLMMcpServerListController extends StageController {
         LLMMcpUiUtil.clearStatus(this.testResult);
     }
 
+    /**
+     * 更新
+     */
     @FXML
     private void update() {
         LLMMcpServer server = this.serverTableView.getSelectedItem();
@@ -119,6 +128,9 @@ public class ShellLLMMcpServerListController extends StageController {
         }
     }
 
+    /**
+     * 删除
+     */
     @FXML
     private void delete() {
         LLMMcpServer server = this.serverTableView.getSelectedItem();
@@ -139,6 +151,9 @@ public class ShellLLMMcpServerListController extends StageController {
         }
     }
 
+    /**
+     * 测试
+     */
     @FXML
     private void test() {
         if (this.testing) {
@@ -188,6 +203,9 @@ public class ShellLLMMcpServerListController extends StageController {
         });
     }
 
+    /**
+     * 刷新All
+     */
     @FXML
     private void refreshAll() {
         if (this.refreshing) {
@@ -217,6 +235,11 @@ public class ShellLLMMcpServerListController extends StageController {
         ThreadUtil.startVirtual(() -> this.refreshAllAsync(servers));
     }
 
+    /**
+     * 刷新AllAsync
+     *
+     * @param servers 参数
+     */
     private void refreshAllAsync(List<LLMMcpServer> servers) {
         ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
         CompletionService<ServerCheckResult> completion = new ExecutorCompletionService<>(executor);
@@ -268,6 +291,12 @@ public class ShellLLMMcpServerListController extends StageController {
         }
     }
 
+    /**
+     * 检查服务端
+     *
+     * @param server 服务端
+     * @return 处理结果
+     */
     private ServerCheckResult checkServer(LLMMcpServer server) {
         try (McpClient client = LLMMcpClientFactory.createClient(server)) {
             return new ServerCheckResult(server, true, client.listTools().size(), null);
@@ -276,6 +305,12 @@ public class ShellLLMMcpServerListController extends StageController {
         }
     }
 
+    /**
+     * 执行changeEnabled处理
+     *
+     * @param server 服务端
+     * @param enabled 参数
+     */
     private void changeEnabled(LLMMcpServer server, boolean enabled) {
         if (!enabled) {
             server.setEnabling(false);
@@ -356,6 +391,9 @@ public class ShellLLMMcpServerListController extends StageController {
         this.refreshAll();
     }
 
+    /**
+     * 应用Filter
+     */
     private void applyFilter() {
         this.serverTableView.setItem(ShellLLMListSearchUtil.filter(
                 this.allItems,

@@ -42,9 +42,17 @@ final class LLMMcpConnectionManager {
 
     private final AtomicLong cacheHits = new AtomicLong();
 
+    /**
+     * 构造LLMMcpConnectionManager实例
+     */
     private LLMMcpConnectionManager() {
     }
 
+    /**
+     * 获取实例
+     *
+     * @return 获取到的实例
+     */
     static LLMMcpConnectionManager getInstance() {
         return INSTANCE;
     }
@@ -115,14 +123,32 @@ final class LLMMcpConnectionManager {
         this.connectionLocks.clear();
     }
 
+    /**
+     * 获取缓存大小
+     *
+     * @return 处理结果
+     */
     int cacheSize() {
         return this.connections.size();
     }
 
+    /**
+     * 获取缓存Hits
+     *
+     * @return 处理结果
+     */
     long cacheHits() {
         return this.cacheHits.get();
     }
 
+    /**
+     * 获取tryAcquire
+     *
+     * @param key 键
+     * @param connection 连接
+     * @param fingerprint 参数
+     * @return 处理结果
+     */
     private ConnectionLease tryAcquire(String key,
                                        CachedConnection connection,
                                        String fingerprint) {
@@ -162,6 +188,14 @@ final class LLMMcpConnectionManager {
         }
     }
 
+    /**
+     * 连接
+     *
+     * @param configuration 配置
+     * @param fingerprint 参数
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private CachedConnection connect(LLMMcpServer configuration,
                                      String fingerprint) throws Exception {
         McpClient client = null;
@@ -179,6 +213,12 @@ final class LLMMcpConnectionManager {
         }
     }
 
+    /**
+     * 判断是否supportsResources
+     *
+     * @param client 客户端
+     * @return 是否满足条件
+     */
     private static boolean supportsResources(McpClient client) {
         try {
             client.listResources();
@@ -189,6 +229,12 @@ final class LLMMcpConnectionManager {
         }
     }
 
+    /**
+     * 获取fingerprint
+     *
+     * @param server 服务端
+     * @return 结果字符串
+     */
     private static String fingerprint(LLMMcpServer server) {
         String value = String.join("\u0000",
                 value(server.getName()),
@@ -209,6 +255,12 @@ final class LLMMcpConnectionManager {
         }
     }
 
+    /**
+     * 获取值
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String value(String value) {
         return value == null ? "" : value;
     }
@@ -218,14 +270,39 @@ final class LLMMcpConnectionManager {
      */
     interface ConnectionLease extends AutoCloseable {
 
+        /**
+         * 获取客户端
+         *
+         * @return 处理结果
+         */
         McpClient client();
 
+        /**
+         * 获取配置
+         *
+         * @return 处理结果
+         */
         LLMMcpServer configuration();
 
+        /**
+         * 获取tools
+         *
+         * @return 结果集合
+         */
         List<ToolSpecification> tools();
 
+        /**
+         * 获取allowedTools
+         *
+         * @return 结果字符串
+         */
         Set<String> allowedTools();
 
+        /**
+         * 判断是否supportsResources
+         *
+         * @return 是否满足条件
+         */
         boolean supportsResources();
 
         @Override
@@ -254,6 +331,16 @@ final class LLMMcpConnectionManager {
 
         private volatile boolean invalid;
 
+        /**
+         * 构造CachedConnection实例
+         *
+         * @param configuration 配置
+         * @param fingerprint 参数
+         * @param client 客户端
+         * @param tools 参数
+         * @param allowedTools allowedTools
+         * @param supportsResources supportsResources
+         */
         private CachedConnection(LLMMcpServer configuration,
                                  String fingerprint,
                                  McpClient client,
@@ -268,11 +355,19 @@ final class LLMMcpConnectionManager {
             this.supportsResources = supportsResources;
         }
 
+        /**
+         * 判断是否expired
+         *
+         * @return 是否满足条件
+         */
         private boolean expired() {
             return System.currentTimeMillis() - this.createdAt
                     >= TOOL_CACHE_TTL_MILLIS;
         }
 
+        /**
+         * 检查Health
+         */
         private void checkHealth() {
             long now = System.currentTimeMillis();
             if (now - this.lastHealthCheck < HEALTH_CHECK_INTERVAL_MILLIS) {
@@ -282,17 +377,28 @@ final class LLMMcpConnectionManager {
             this.lastHealthCheck = now;
         }
 
+        /**
+         * 获取lease
+         *
+         * @return 处理结果
+         */
         private ConnectionLease lease() {
             this.leases.incrementAndGet();
             return new Lease(this);
         }
 
+        /**
+         * 释放
+         */
         private synchronized void release() {
             if (this.leases.decrementAndGet() == 0 && this.invalid) {
                 IOUtil.closeQuietly(this.client);
             }
         }
 
+        /**
+         * 执行retire处理
+         */
         private synchronized void retire() {
             this.invalid = true;
             if (this.leases.get() == 0) {
@@ -307,6 +413,11 @@ final class LLMMcpConnectionManager {
 
         private final AtomicBoolean closed = new AtomicBoolean();
 
+        /**
+         * 构造Lease实例
+         *
+         * @param connection 连接
+         */
         private Lease(CachedConnection connection) {
             this.connection = connection;
         }

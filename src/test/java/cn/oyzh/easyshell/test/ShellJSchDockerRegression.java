@@ -25,9 +25,17 @@ public final class ShellJSchDockerRegression {
 
     private static final String EXIT_MARKER = "__JSCH_DOCKER_EXIT__";
 
+    /**
+     * 构造ShellJSchDockerRegression实例
+     */
     private ShellJSchDockerRegression() {
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         try {
             run(args);
@@ -39,6 +47,12 @@ public final class ShellJSchDockerRegression {
         }
     }
 
+    /**
+     * 执行运行逻辑
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     private static void run(String[] args) throws Exception {
         String host;
         String user;
@@ -93,6 +107,11 @@ public final class ShellJSchDockerRegression {
         }
     }
 
+    /**
+     * 校验DockerBasics
+     *
+     * @param docker 参数
+     */
     private static void requireDockerBasics(ShellDockerExec docker) {
         String version = docker.docker_version();
         requireNotBlank(version, "docker version output is blank");
@@ -117,6 +136,15 @@ public final class ShellJSchDockerRegression {
         System.out.println("Docker basics verified");
     }
 
+    /**
+     * 确保图片
+     *
+     * @param client 客户端
+     * @param docker 参数
+     * @param image 图片
+     * @param fixture 参数
+     * @return 是否满足条件
+     */
     private static boolean ensureImage(ShellSSHClient client, ShellDockerExec docker, String image, DockerFixture fixture) {
         if (imageExists(docker, image)) {
             System.out.println("Docker test image already available");
@@ -135,6 +163,13 @@ public final class ShellJSchDockerRegression {
         return true;
     }
 
+    /**
+     * 构建Local图片
+     *
+     * @param client 客户端
+     * @param image 图片
+     * @param suffix 后缀
+     */
     private static void buildLocalImage(ShellSSHClient client, String image, String suffix) {
         String root = "/tmp/easyshell-jsch-image-" + suffix;
         String tar = root + ".tar";
@@ -150,6 +185,12 @@ public final class ShellJSchDockerRegression {
         execChecked(client, command, 60000);
     }
 
+    /**
+     * 校验图片Visible
+     *
+     * @param docker 参数
+     * @param image 图片
+     */
     private static void requireImageVisible(ShellDockerExec docker, String image) {
         List<ShellDockerImage> images = ShellDockerParser.images(docker.docker_images());
         require(!images.isEmpty(), "docker images parser returned no images");
@@ -157,6 +198,14 @@ public final class ShellJSchDockerRegression {
                 "docker images parser did not return the prepared image");
     }
 
+    /**
+     * 执行exerciseContainer处理
+     *
+     * @param client 客户端
+     * @param docker 参数
+     * @param image 图片
+     * @param fixture 参数
+     */
     private static void exerciseContainer(ShellSSHClient client, ShellDockerExec docker, String image, DockerFixture fixture) {
         requireRunCommandOptions(docker, image);
         createRunningContainer(docker, image, fixture);
@@ -171,6 +220,12 @@ public final class ShellJSchDockerRegression {
         System.out.println("Docker container and image lifecycle verified");
     }
 
+    /**
+     * 校验Run命令Options
+     *
+     * @param docker 参数
+     * @param image 图片
+     */
     private static void requireRunCommandOptions(ShellDockerExec docker, String image) {
         ShellDockerRun preview = new ShellDockerRun();
         preview.setImageName(image);
@@ -192,6 +247,13 @@ public final class ShellJSchDockerRegression {
         require(command.contains(shellQuote(image)), "docker run preview image is not quoted");
     }
 
+    /**
+     * 创建RunningContainer
+     *
+     * @param docker 参数
+     * @param image 图片
+     * @param fixture 参数
+     */
     private static void createRunningContainer(ShellDockerExec docker, String image, DockerFixture fixture) {
         ShellDockerRun run = new ShellDockerRun();
         run.setContainerName(fixture.containerName);
@@ -251,6 +313,12 @@ public final class ShellJSchDockerRegression {
         requireContains(json, "/data", "container mount target is missing from inspect output");
     }
 
+    /**
+     * 校验RunningContainer
+     *
+     * @param docker 参数
+     * @param fixture 参数
+     */
     private static void requireRunningContainer(ShellDockerExec docker, DockerFixture fixture) {
         List<ShellDockerContainer> running = ShellDockerParser.ps(docker.docker_ps());
         ShellDockerContainer current = findContainer(running, fixture.containerName);
@@ -268,6 +336,12 @@ public final class ShellJSchDockerRegression {
                 && port.getOuterPort().contains(":")), "docker port parser did not return the expected mapping");
     }
 
+    /**
+     * 校验ContainerMetadata
+     *
+     * @param docker 参数
+     * @param fixture 参数
+     */
     private static void requireContainerMetadata(ShellDockerExec docker, DockerFixture fixture) {
         ShellDockerResource resource = ShellDockerParser.resource(docker.docker_resource(fixture.containerName));
         require(resource != null, "docker resource parser returned null");
@@ -275,6 +349,13 @@ public final class ShellJSchDockerRegression {
         require(resource.getCpuShares() == 0, "new container should not have cpu shares");
     }
 
+    /**
+     * 校验Docker更新
+     *
+     * @param docker 参数
+     * @param image 图片
+     * @param fixture 参数
+     */
     private static void requireDockerUpdate(ShellDockerExec docker, String image, DockerFixture fixture) {
         ShellDockerResource update = new ShellDockerResource();
         update.setMemory(64);
@@ -324,6 +405,12 @@ public final class ShellJSchDockerRegression {
         require(!containerExists(docker, fixture.resourceContainerName), "resource test container was not removed");
     }
 
+    /**
+     * 校验PauseRestart重命名
+     *
+     * @param docker 参数
+     * @param fixture 参数
+     */
     private static void requirePauseRestartAndRename(ShellDockerExec docker, DockerFixture fixture) {
         docker.docker_pause(fixture.containerName);
         require("paused".equals(inspect(docker, fixture.containerName, "{{.State.Status}}")), "docker pause did not pause the container");
@@ -345,6 +432,13 @@ public final class ShellJSchDockerRegression {
         require(!before.equals(after), "docker restart did not change the start time");
     }
 
+    /**
+     * 校验LogsExec
+     *
+     * @param client 客户端
+     * @param docker 参数
+     * @param fixture 参数
+     */
     private static void requireLogsAndExec(ShellSSHClient client, ShellDockerExec docker, DockerFixture fixture) {
         String execOutput = execChecked(client, "docker exec " + shellQuote(fixture.renamedName)
                 + " echo " + shellQuote(fixture.execToken), 30000);
@@ -357,6 +451,12 @@ public final class ShellJSchDockerRegression {
         requireContains(logs, fixture.logToken, "docker logs did not return the emitted log line");
     }
 
+    /**
+     * 校验StopStartKill
+     *
+     * @param docker 参数
+     * @param fixture 参数
+     */
     private static void requireStopStartAndKill(ShellDockerExec docker, DockerFixture fixture) {
         docker.docker_stop(fixture.renamedName);
         require("exited".equals(inspect(docker, fixture.renamedName, "{{.State.Status}}")), "docker stop did not stop the container");
@@ -372,6 +472,13 @@ public final class ShellJSchDockerRegression {
         awaitStatus(docker, fixture.renamedName, "exited", 15000);
     }
 
+    /**
+     * 校验图片Lifecycle
+     *
+     * @param client 客户端
+     * @param docker 参数
+     * @param fixture 参数
+     */
     private static void requireImageLifecycle(ShellSSHClient client, ShellDockerExec docker, DockerFixture fixture) {
         ShellDockerCommit commit = new ShellDockerCommit();
         commit.setContainerId(fixture.containerId);
@@ -419,6 +526,13 @@ public final class ShellJSchDockerRegression {
         require(!imageExists(docker, fixture.commitImage), "docker rmi -f did not remove the committed image");
     }
 
+    /**
+     * 校验Removal
+     *
+     * @param docker 参数
+     * @param image 图片
+     * @param fixture 参数
+     */
     private static void requireRemoval(ShellDockerExec docker, String image, DockerFixture fixture) {
         String rmOutput = docker.docker_rm(fixture.renamedName);
         requireContains(rmOutput, fixture.renamedName, "docker rm did not return the removed container name");
@@ -437,6 +551,9 @@ public final class ShellJSchDockerRegression {
         require(!containerExists(docker, fixture.secondContainerName), "docker rm -f did not remove the running container");
     }
 
+    /**
+     * 校验ParserResilience
+     */
     private static void requireParserResilience() {
         require(ShellDockerParser.ps("Error response from daemon: unavailable").isEmpty(),
                 "docker ps parser should ignore non-tabular error output");
@@ -455,6 +572,14 @@ public final class ShellJSchDockerRegression {
         System.out.println("Docker parser resilience verified");
     }
 
+    /**
+     * 执行cleanup处理
+     *
+     * @param client 客户端
+     * @param docker 参数
+     * @param fixture 参数
+     * @param imageCreated 图片Created
+     */
     private static void cleanup(ShellSSHClient client, ShellDockerExec docker, DockerFixture fixture, boolean imageCreated) {
         for (String name : new String[]{fixture.containerName, fixture.renamedName, fixture.activeContainerName,
                 fixture.secondContainerName, fixture.resourceContainerName}) {
@@ -478,6 +603,14 @@ public final class ShellJSchDockerRegression {
         }
     }
 
+    /**
+     * 等待状态
+     *
+     * @param docker 参数
+     * @param name 名称
+     * @param expected 参数
+     * @param timeout 超时时间
+     */
     private static void awaitStatus(ShellDockerExec docker, String name, String expected, long timeout) {
         long deadline = System.currentTimeMillis() + timeout;
         String status = null;
@@ -491,22 +624,51 @@ public final class ShellJSchDockerRegression {
         throw new IllegalStateException("docker container " + name + " did not reach " + expected + ", actual: " + status);
     }
 
+    /**
+     * 获取inspect
+     *
+     * @param docker 参数
+     * @param id 标识
+     * @param format 格式
+     * @return 结果字符串
+     */
     private static String inspect(ShellDockerExec docker, String id, String format) {
         String output = docker.docker_inspect(id, format);
         requireNotBlank(output, "docker inspect returned no output");
         return output.trim();
     }
 
+    /**
+     * 判断是否图片Exists
+     *
+     * @param docker 参数
+     * @param image 图片
+     * @return 是否满足条件
+     */
     private static boolean imageExists(ShellDockerExec docker, String image) {
         String output = docker.docker_inspect(image, "{{.Id}}");
         return output != null && output.trim().startsWith("sha256:");
     }
 
+    /**
+     * 判断是否containerExists
+     *
+     * @param docker 参数
+     * @param name 名称
+     * @return 是否满足条件
+     */
     private static boolean containerExists(ShellDockerExec docker, String name) {
         String output = docker.docker_inspect(name, "{{.Id}}");
         return output != null && output.trim().matches("[0-9a-f]{12,64}");
     }
 
+    /**
+     * 查找Container
+     *
+     * @param containers 参数
+     * @param name 名称
+     * @return 处理结果
+     */
     private static ShellDockerContainer findContainer(List<ShellDockerContainer> containers, String name) {
         return containers.stream()
                 .filter(container -> name.equals(container.getNames()))
@@ -514,6 +676,14 @@ public final class ShellJSchDockerRegression {
                 .orElse(null);
     }
 
+    /**
+     * 执行Checked
+     *
+     * @param client 客户端
+     * @param command 命令
+     * @param timeout 超时时间
+     * @return 结果字符串
+     */
     private static String execChecked(ShellSSHClient client, String command, int timeout) {
         String wrapped = command + "; __jsch_docker_rc=$?; printf '\\n" + EXIT_MARKER + ":%s\\n' \"$__jsch_docker_rc\"";
         String output = client.exec(wrapped, timeout);
@@ -532,10 +702,24 @@ public final class ShellJSchDockerRegression {
         return result;
     }
 
+    /**
+     * 获取ShellQuote
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String shellQuote(String value) {
         return "'" + value.replace("'", "'\"'\"'") + "'";
     }
 
+    /**
+     * 获取值
+     *
+     * @param property 属性
+     * @param args 参数
+     * @param index 索引
+     * @return 结果字符串
+     */
     private static String value(String property, String[] args, int index) {
         String result = System.getProperty(property);
         if (result == null && args.length > index) {
@@ -551,20 +735,44 @@ public final class ShellJSchDockerRegression {
         return result;
     }
 
+    /**
+     * 校验
+     *
+     * @param condition 条件
+     * @param message 消息
+     */
     private static void require(boolean condition, String message) {
         if (!condition) {
             throw new IllegalStateException(message);
         }
     }
 
+    /**
+     * 校验NotBlank
+     *
+     * @param value 值
+     * @param message 消息
+     */
     private static void requireNotBlank(String value, String message) {
         require(value != null && !value.isBlank(), message);
     }
 
+    /**
+     * 校验Contains
+     *
+     * @param value 值
+     * @param expected 参数
+     * @param message 消息
+     */
     private static void requireContains(String value, String expected, String message) {
         require(value != null && value.contains(expected), message);
     }
 
+    /**
+     * 休眠
+     *
+     * @param millis 参数
+     */
     private static void sleep(long millis) {
         try {
             Thread.sleep(millis);
@@ -574,6 +782,11 @@ public final class ShellJSchDockerRegression {
         }
     }
 
+    /**
+     * 获取后缀
+     *
+     * @return 结果字符串
+     */
     private static String suffix() {
         return Long.toString(System.currentTimeMillis(), 36)
                 + Integer.toString(ThreadLocalRandom.current().nextInt(0x1000), 36);
@@ -619,6 +832,11 @@ public final class ShellJSchDockerRegression {
 
         private String activeContainerName;
 
+        /**
+         * 构造DockerFixture实例
+         *
+         * @param image 图片
+         */
         private DockerFixture(String image) {
             this.image = image;
         }

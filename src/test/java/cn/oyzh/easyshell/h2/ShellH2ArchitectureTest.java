@@ -77,7 +77,7 @@ import cn.oyzh.fx.db.param.DBColumnSelectParam;
 /**
  * H2 架构与资源完整性测试。
  *
- * @since 2026-11-28
+ * @since 2026-11-29
  */
 public class ShellH2ArchitectureTest {
 
@@ -120,6 +120,9 @@ public class ShellH2ArchitectureTest {
             "/fxml/db/info/shellDBViewInfo.fxml"
     };
 
+    /**
+     * 测试客户端类型Routing
+     */
     @Test
     public void testClientTypeRouting() {
         ShellConnect connect = new ShellConnect();
@@ -129,6 +132,9 @@ public class ShellH2ArchitectureTest {
         assertTrue(ShellClientUtil.newClient(connect) instanceof ShellH2Client);
     }
 
+    /**
+     * 测试连接ControllerResources
+     */
     @Test
     public void testConnectionControllerResources() {
         StageAttribute add = ShellAddH2ConnectController.class.getAnnotation(StageAttribute.class);
@@ -141,6 +147,9 @@ public class ShellH2ArchitectureTest {
         assertEquals(StageController.class, ShellUpdateH2ConnectController.class.getSuperclass());
     }
 
+    /**
+     * 测试信息ControllerResources
+     */
     @Test
     public void testInfoControllerResources() {
         StageAttribute table = ShellDBTableInfoController.class.getAnnotation(StageAttribute.class);
@@ -158,6 +167,9 @@ public class ShellH2ArchitectureTest {
         }
     }
 
+    /**
+     * 测试事件HandlingInfrastructure
+     */
     @Test
     public void testEventHandlingInfrastructure() {
         assertTrue(FXEventListener.class.isAssignableFrom(cn.oyzh.easyshell.tabs.h2.ShellH2TabPane.class));
@@ -169,6 +181,11 @@ public class ShellH2ArchitectureTest {
         assertNotNull(ShellH2ArchitectureTest.class.getResourceAsStream("/llm/h2_tool.txt"));
     }
 
+    /**
+     * 测试H2I18nKeysAreCompleteForAllLocales
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testH2I18nKeysAreCompleteForAllLocales() throws Exception {
         Set<String> english = this.h2Keys("/i18n_en.properties");
@@ -178,6 +195,11 @@ public class ShellH2ArchitectureTest {
         assertFalse("shell.h2 i18n keys are missing", english.isEmpty());
     }
 
+    /**
+     * 测试H2I18nDoesNotContainSqliteSpecific文本
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testH2I18nDoesNotContainSqliteSpecificText() throws Exception {
         for (String resource : I18N_RESOURCES) {
@@ -200,6 +222,11 @@ public class ShellH2ArchitectureTest {
         }
     }
 
+    /**
+     * 测试连接FormsKeepSameLayout
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testConnectionFormsKeepTheSameLayout() throws Exception {
         String add = this.resourceText("/fxml/connect/h2/shellAddH2Connect.fxml")
@@ -211,6 +238,11 @@ public class ShellH2ArchitectureTest {
         assertEquals(add, update);
     }
 
+    /**
+     * 测试连接FormSupports文件TcpModes
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testConnectionFormSupportsFileAndTcpModes() throws Exception {
         for (String resource : List.of(
@@ -233,6 +265,11 @@ public class ShellH2ArchitectureTest {
         }
     }
 
+    /**
+     * 测试数据库根树Shape
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testDatabaseRootTreeShape() throws Throwable {
         Path directory = Files.createTempDirectory("easyshell-h2-root-");
@@ -286,6 +323,11 @@ public class ShellH2ArchitectureTest {
         }
     }
 
+    /**
+     * 测试作用域值UsesSharedRich子级颜色Rules
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testScopeValueUsesSharedRichAndChildColorRules() throws Throwable {
         this.onFx(() -> {
@@ -300,6 +342,11 @@ public class ShellH2ArchitectureTest {
         });
     }
 
+    /**
+     * 测试Find表DoesNot加载OtherSchemas
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testFindTableDoesNotLoadOtherSchemas() throws Throwable {
         Path directory = Files.createTempDirectory("easyshell-h2-find-table-");
@@ -364,6 +411,11 @@ public class ShellH2ArchitectureTest {
     }
 
 
+    /**
+     * 测试Simple视图记录Edits写入ThroughBase表
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testSimpleViewRecordEditsWriteThroughBaseTable() throws Throwable {
         Path directory = Files.createTempDirectory("easyshell-h2-view-editable-");
@@ -469,6 +521,11 @@ public class ShellH2ArchitectureTest {
     }
 
 
+    /**
+     * 测试组Nodes加载OnDoubleClick
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testGroupNodesLoadOnDoubleClick() throws Exception {
         assertNotNull(ShellH2SchemaTreeItem.class.getMethod("onPrimaryDoubleClick"));
@@ -492,6 +549,11 @@ public class ShellH2ArchitectureTest {
                 int.class, cn.oyzh.easyshell.data.h2.dto.H2DataExportTable.class));
     }
 
+    /**
+     * 测试H2查询ExportUsesSchemaInsteadSqliteMain
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testH2QueryExportUsesSchemaInsteadOfSqliteMain() throws Exception {
         String content = this.resourceText("/fxml/db/data/shellDBDataExport.fxml");
@@ -501,6 +563,11 @@ public class ShellH2ArchitectureTest {
                 "executeSql", String.class, String.class));
     }
 
+    /**
+     * 测试SchemaPagesAlignOracleStructure
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testSchemaPagesAlignOracleStructure() throws Exception {
         StageAttribute add = ShellH2SchemaAddController.class.getAnnotation(StageAttribute.class);
@@ -528,6 +595,9 @@ public class ShellH2ArchitectureTest {
         }
     }
 
+    /**
+     * 测试树PackagesAreAlignedSqlite
+     */
     @Test
     public void testTreePackagesAreAlignedWithSqlite() {
         assertEquals("cn.oyzh.easyshell.trees.h2.root",
@@ -593,6 +663,11 @@ public class ShellH2ArchitectureTest {
         return (Class<?>) ((java.lang.reflect.ParameterizedType) superType).getActualTypeArguments()[index];
     }
 
+    /**
+     * 测试树NodesAreStructuredLikeSqlite
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testTreeNodesAreStructuredLikeSqlite() throws Exception {
         // 父节点类型由公共泛型声明表达（parent() 因泛型擦除返回公共基类）
@@ -619,6 +694,11 @@ public class ShellH2ArchitectureTest {
                 cn.oyzh.easyshell.domain.ShellQuery.class));
     }
 
+    /**
+     * 测试New表视图AppendToLoadedGroupsWithoutRebuilding树
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testNewTableAndViewAppendToLoadedGroupsWithoutRebuildingTree() throws Throwable {
         Path directory = Files.createTempDirectory("easyshell-h2-object-add-");
@@ -712,6 +792,11 @@ public class ShellH2ArchitectureTest {
     }
 
 
+    /**
+     * 测试查询组UpsertsRemovesNodesWithoutRebuilding树
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testQueryGroupUpsertsAndRemovesNodesWithoutRebuildingTree() throws Throwable {
         Path directory = Files.createTempDirectory("easyshell-h2-query-tree-");
@@ -789,6 +874,11 @@ public class ShellH2ArchitectureTest {
     }
 
 
+    /**
+     * 测试H2表PagesMatchSqliteStructure
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testH2TablePagesMatchSqliteStructure() throws Exception {
         String design = this.resourceText("/tabs/h2/table/shellH2TableDesignTab.fxml");
@@ -842,6 +932,11 @@ public class ShellH2ArchitectureTest {
         assertTrue(query.contains("ExplainSVGGlyph"));
     }
 
+    /**
+     * 测试数据ToolsUseWizardLayout
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testDataToolsUseWizardLayout() throws Exception {
         for (String resource : List.of(
@@ -917,6 +1012,13 @@ public class ShellH2ArchitectureTest {
         throw new AssertionError("condition not satisfied in time");
     }
 
+    /**
+     * 获取resource文本
+     *
+     * @param resource 参数
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private String resourceText(String resource) throws Exception {
         try (InputStream input = ShellH2ArchitectureTest.class.getResourceAsStream(resource)) {
             assertNotNull("Missing resource: " + resource, input);
@@ -924,6 +1026,13 @@ public class ShellH2ArchitectureTest {
         }
     }
 
+    /**
+     * 获取h2Keys
+     *
+     * @param resource 参数
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private Set<String> h2Keys(String resource) throws Exception {
         Properties properties = new Properties();
         try (InputStream input = ShellH2ArchitectureTest.class.getResourceAsStream(resource)) {
@@ -935,6 +1044,11 @@ public class ShellH2ArchitectureTest {
                 .collect(java.util.stream.Collectors.toSet());
     }
 
+    /**
+     * 测试FxmlResourcesAreWellFormed
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testFxmlResourcesAreWellFormed() throws Exception {
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
@@ -959,6 +1073,11 @@ public class ShellH2ArchitectureTest {
         }
     }
 
+    /**
+     * 测试FxmlResources加载Controllers
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testFxmlResourcesLoadWithControllers() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);

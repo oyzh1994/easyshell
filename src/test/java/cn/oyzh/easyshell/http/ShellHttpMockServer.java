@@ -22,7 +22,7 @@ import java.util.regex.Pattern;
  * 小型 HTTP 测试服务，可通过 main 方法独立启动。
  *
  * @author oyzh
- * @since 2026-11-07
+ * @since 2026-11-08
  */
 public class ShellHttpMockServer implements AutoCloseable {
 
@@ -30,10 +30,21 @@ public class ShellHttpMockServer implements AutoCloseable {
 
     private final int port;
 
+    /**
+     * 构造ShellHttpMockServer实例
+     *
+     * @throws IOException 异常
+     */
     public ShellHttpMockServer() throws IOException {
         this(0);
     }
 
+    /**
+     * 构造ShellHttpMockServer实例
+     *
+     * @param port 端口
+     * @throws IOException 异常
+     */
     public ShellHttpMockServer(int port) throws IOException {
         this.server = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
         this.port = this.server.getAddress().getPort();
@@ -69,14 +80,27 @@ public class ShellHttpMockServer implements AutoCloseable {
         this.server.createContext("/error", this::error);
     }
 
+    /**
+     * 启动
+     */
     public void start() {
         this.server.start();
     }
 
+    /**
+     * 获取baseURL
+     *
+     * @return 结果字符串
+     */
     public String baseUrl() {
         return "http://127.0.0.1:" + this.port;
     }
 
+    /**
+     * 获取端口
+     *
+     * @return 处理结果
+     */
     public int port() {
         return port;
     }
@@ -86,6 +110,12 @@ public class ShellHttpMockServer implements AutoCloseable {
         this.server.stop(0);
     }
 
+    /**
+     * 执行hello处理
+     *
+     * @param exchange 参数
+     * @throws IOException 异常
+     */
     private void hello(HttpExchange exchange) throws IOException {
         JSONObject body = new JSONObject();
         body.put("message", "hello");
@@ -95,6 +125,12 @@ public class ShellHttpMockServer implements AutoCloseable {
         this.json(exchange, 200, body);
     }
 
+    /**
+     * 执行echo处理
+     *
+     * @param exchange 参数
+     * @throws IOException 异常
+     */
     private void echo(HttpExchange exchange) throws IOException {
         String requestBody = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
         JSONObject body = new JSONObject();
@@ -104,6 +140,12 @@ public class ShellHttpMockServer implements AutoCloseable {
         this.json(exchange, 200, body);
     }
 
+    /**
+     * 执行JSON数据处理
+     *
+     * @param exchange 参数
+     * @throws IOException 异常
+     */
     private void jsonData(HttpExchange exchange) throws IOException {
         JSONObject data = new JSONObject();
         data.put("id", 1);
@@ -115,6 +157,12 @@ public class ShellHttpMockServer implements AutoCloseable {
         this.json(exchange, 200, body);
     }
 
+    /**
+     * 上传Form
+     *
+     * @param exchange 参数
+     * @throws IOException 异常
+     */
     private void uploadForm(HttpExchange exchange) throws IOException {
         String contentType = first(exchange.getRequestHeaders(), "Content-Type");
         if (contentType == null || !contentType.toLowerCase().contains("multipart/form-data")) {
@@ -184,6 +232,12 @@ public class ShellHttpMockServer implements AutoCloseable {
         this.json(exchange, 200, body);
     }
 
+    /**
+     * 执行状态处理
+     *
+     * @param exchange 参数
+     * @throws IOException 异常
+     */
     private void status(HttpExchange exchange) throws IOException {
         int code = 200;
         String query = exchange.getRequestURI().getQuery();
@@ -200,12 +254,24 @@ public class ShellHttpMockServer implements AutoCloseable {
         this.json(exchange, code, Map.of("status", code));
     }
 
+    /**
+     * 执行noContent处理
+     *
+     * @param exchange 参数
+     * @throws IOException 异常
+     */
     private void noContent(HttpExchange exchange) throws IOException {
         exchange.getResponseHeaders().set("X-Method", exchange.getRequestMethod());
         exchange.sendResponseHeaders(204, -1);
         exchange.close();
     }
 
+    /**
+     * 执行cookie处理
+     *
+     * @param exchange 参数
+     * @throws IOException 异常
+     */
     private void cookie(HttpExchange exchange) throws IOException {
         exchange.getResponseHeaders().add("Set-Cookie",
                 "session=mock; Path=/; HttpOnly; SameSite=Lax; "
@@ -213,17 +279,35 @@ public class ShellHttpMockServer implements AutoCloseable {
         this.json(exchange, 200, Map.of("cookie", "session=mock"));
     }
 
+    /**
+     * 执行api键处理
+     *
+     * @param exchange 参数
+     * @throws IOException 异常
+     */
     private void apiKey(HttpExchange exchange) throws IOException {
         boolean accepted = "test-api-key".equals(first(exchange.getRequestHeaders(), "X-API-Key"));
         this.json(exchange, accepted ? 200 : 401,
                 Map.of("authenticated", accepted, "scheme", "apiKey"));
     }
 
+    /**
+     * 执行XML处理
+     *
+     * @param exchange 参数
+     * @throws IOException 异常
+     */
     private void xml(HttpExchange exchange) throws IOException {
         this.text(exchange, 200, "application/xml; charset=UTF-8",
                 "<?xml version=\"1.0\" encoding=\"UTF-8\"?><root><message>hello</message></root>");
     }
 
+    /**
+     * 执行gbk处理
+     *
+     * @param exchange 参数
+     * @throws IOException 异常
+     */
     private void gbk(HttpExchange exchange) throws IOException {
         byte[] bytes = "中文 GBK 响应".getBytes(Charset.forName("GBK"));
         exchange.getResponseHeaders().set("Content-Type", "text/plain; charset=GBK");
@@ -233,6 +317,12 @@ public class ShellHttpMockServer implements AutoCloseable {
         exchange.close();
     }
 
+    /**
+     * 执行方法处理
+     *
+     * @param exchange 参数
+     * @throws IOException 异常
+     */
     private void method(HttpExchange exchange) throws IOException {
         JSONObject body = new JSONObject();
         body.put("method", exchange.getRequestMethod());
@@ -241,6 +331,12 @@ public class ShellHttpMockServer implements AutoCloseable {
         this.json(exchange, 200, body);
     }
 
+    /**
+     * 上传
+     *
+     * @param exchange 参数
+     * @throws IOException 异常
+     */
     private void upload(HttpExchange exchange) throws IOException {
         byte[] bytes = exchange.getRequestBody().readAllBytes();
         JSONObject body = new JSONObject();
@@ -249,6 +345,12 @@ public class ShellHttpMockServer implements AutoCloseable {
         this.json(exchange, 200, body);
     }
 
+    /**
+     * 下载
+     *
+     * @param exchange 参数
+     * @throws IOException 异常
+     */
     private void download(HttpExchange exchange) throws IOException {
         byte[] bytes = "EasyShell binary download".getBytes(StandardCharsets.UTF_8);
         exchange.getResponseHeaders().set("Content-Type", "application/octet-stream");
@@ -258,6 +360,12 @@ public class ShellHttpMockServer implements AutoCloseable {
         exchange.close();
     }
 
+    /**
+     * 执行headers处理
+     *
+     * @param exchange 参数
+     * @throws IOException 异常
+     */
     private void headers(HttpExchange exchange) throws IOException {
         JSONObject headers = new JSONObject();
         exchange.getRequestHeaders().forEach((key, values) ->
@@ -265,6 +373,12 @@ public class ShellHttpMockServer implements AutoCloseable {
         this.json(exchange, 200, Map.of("headers", headers));
     }
 
+    /**
+     * 执行大型处理
+     *
+     * @param exchange 参数
+     * @throws IOException 异常
+     */
     private void large(HttpExchange exchange) throws IOException {
         int bytes = 2 * 1024 * 1024;
         String query = exchange.getRequestURI().getQuery();
@@ -287,6 +401,12 @@ public class ShellHttpMockServer implements AutoCloseable {
         exchange.close();
     }
 
+    /**
+     * 执行slow处理
+     *
+     * @param exchange 参数
+     * @throws IOException 异常
+     */
     private void slow(HttpExchange exchange) throws IOException {
         try {
             Thread.sleep(1500);
@@ -299,7 +419,8 @@ public class ShellHttpMockServer implements AutoCloseable {
     /**
      * 用户名 user
      * 密码 pass
-     * @param exchange
+     *
+     * @param exchange 参数
      * @throws IOException
      */
     private void basicAuth(HttpExchange exchange) throws IOException {
@@ -308,6 +429,12 @@ public class ShellHttpMockServer implements AutoCloseable {
                 Map.of("authenticated", accepted, "scheme", "basic"));
     }
 
+    /**
+     * 执行oauth令牌处理
+     *
+     * @param exchange 参数
+     * @throws IOException 异常
+     */
     private void oauthToken(HttpExchange exchange) throws IOException {
         boolean accepted = "Basic Y2xpZW50OnNlY3JldA==".equals(
                 first(exchange.getRequestHeaders(), "Authorization"));
@@ -322,6 +449,12 @@ public class ShellHttpMockServer implements AutoCloseable {
         this.json(exchange, 200, body);
     }
 
+    /**
+     * 执行oauth2处理
+     *
+     * @param exchange 参数
+     * @throws IOException 异常
+     */
     private void oauth2(HttpExchange exchange) throws IOException {
         boolean accepted = "Bearer oauth-access-token".equals(
                 first(exchange.getRequestHeaders(), "Authorization"));
@@ -329,6 +462,12 @@ public class ShellHttpMockServer implements AutoCloseable {
                 Map.of("authenticated", accepted, "scheme", "oauth2"));
     }
 
+    /**
+     * 计算摘要
+     *
+     * @param exchange 参数
+     * @throws IOException 异常
+     */
     private void digest(HttpExchange exchange) throws IOException {
         String authorization = first(exchange.getRequestHeaders(), "Authorization");
         if (authorization == null || !authorization.regionMatches(true, 0, "Digest ", 0, 7)) {
@@ -361,6 +500,12 @@ public class ShellHttpMockServer implements AutoCloseable {
                 Map.of("authenticated", accepted, "scheme", "digest"));
     }
 
+    /**
+     * 获取md5
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String md5(String value) {
         try {
             byte[] bytes = java.security.MessageDigest.getInstance("MD5")
@@ -375,33 +520,69 @@ public class ShellHttpMockServer implements AutoCloseable {
         }
     }
 
+    /**
+     * 执行bearer处理
+     *
+     * @param exchange 参数
+     * @throws IOException 异常
+     */
     private void bearer(HttpExchange exchange) throws IOException {
         boolean accepted = "Bearer test-token".equals(first(exchange.getRequestHeaders(), "Authorization"));
         this.json(exchange, accepted ? 200 : 401,
                 Map.of("authenticated", accepted, "scheme", "bearer"));
     }
 
+    /**
+     * 执行html处理
+     *
+     * @param exchange 参数
+     * @throws IOException 异常
+     */
     private void html(HttpExchange exchange) throws IOException {
         String html = "<!doctype html><html><head><title>Mock</title></head>"
                 + "<body><h1>EasyShell HTTP Preview</h1><a href=\"/api/hello\">Hello</a></body></html>";
         this.text(exchange, 200, "text/html; charset=UTF-8", html);
     }
 
+    /**
+     * 执行css处理
+     *
+     * @param exchange 参数
+     * @throws IOException 异常
+     */
     private void css(HttpExchange exchange) throws IOException {
         this.text(exchange, 200, "text/css; charset=UTF-8",
                 "body { color: #336699; }\n.card { padding: 12px; }");
     }
 
+    /**
+     * 执行javascript处理
+     *
+     * @param exchange 参数
+     * @throws IOException 异常
+     */
     private void javascript(HttpExchange exchange) throws IOException {
         this.text(exchange, 200, "text/javascript; charset=UTF-8",
                 "function greet(name) {\n  return 'Hello, ' + name;\n}\nconsole.log(greet('EasyShell'));");
     }
 
+    /**
+     * 执行markdown处理
+     *
+     * @param exchange 参数
+     * @throws IOException 异常
+     */
     private void markdown(HttpExchange exchange) throws IOException {
         this.text(exchange, 200, "text/markdown; charset=UTF-8",
                 "# EasyShell\n\n**Markdown** response\n\n- css\n- javascript\n- markdown");
     }
 
+    /**
+     * 执行brotli处理
+     *
+     * @param exchange 参数
+     * @throws IOException 异常
+     */
     private void brotli(HttpExchange exchange) throws IOException {
         // "Brotli compressed response" 的 Brotli 压缩结果
         byte[] bytes = java.util.Base64.getDecoder().decode(
@@ -414,6 +595,12 @@ public class ShellHttpMockServer implements AutoCloseable {
         exchange.close();
     }
 
+    /**
+     * 执行gzip处理
+     *
+     * @param exchange 参数
+     * @throws IOException 异常
+     */
     private void gzip(HttpExchange exchange) throws IOException {
         String html = "<!doctype html><html><head><meta charset=\"UTF-8\"><title>Gzip</title></head>"
                 + "<body><h1>压缩响应</h1><p>gzip compressed html</p></body></html>";
@@ -429,20 +616,49 @@ public class ShellHttpMockServer implements AutoCloseable {
         exchange.close();
     }
 
+    /**
+     * 执行redirect处理
+     *
+     * @param exchange 参数
+     * @throws IOException 异常
+     */
     private void redirect(HttpExchange exchange) throws IOException {
         exchange.getResponseHeaders().add("Location", "/api/hello?redirected=true");
         exchange.sendResponseHeaders(302, -1);
         exchange.close();
     }
 
+    /**
+     * 执行错误处理
+     *
+     * @param exchange 参数
+     * @throws IOException 异常
+     */
     private void error(HttpExchange exchange) throws IOException {
         this.json(exchange, 500, Map.of("message", "mock error"));
     }
 
+    /**
+     * 执行JSON处理
+     *
+     * @param exchange 参数
+     * @param status 状态
+     * @param body 内容
+     * @throws IOException 异常
+     */
     private void json(HttpExchange exchange, int status, Object body) throws IOException {
         this.text(exchange, status, "application/json; charset=UTF-8", JSONObject.toJSONString(body));
     }
 
+    /**
+     * 执行文本处理
+     *
+     * @param exchange 参数
+     * @param status 状态
+     * @param contentType content类型
+     * @param body 内容
+     * @throws IOException 异常
+     */
     private void text(HttpExchange exchange, int status, String contentType, String body)
             throws IOException {
         byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
@@ -457,11 +673,24 @@ public class ShellHttpMockServer implements AutoCloseable {
         exchange.close();
     }
 
+    /**
+     * 获取first
+     *
+     * @param headers 参数
+     * @param name 名称
+     * @return 结果字符串
+     */
     private static String first(Headers headers, String name) {
         List<String> values = headers.get(name);
         return values == null || values.isEmpty() ? null : values.getFirst();
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         ShellHttpMockServer server = new ShellHttpMockServer(18081);
         server.start();

@@ -22,6 +22,11 @@ import static org.junit.Assert.assertTrue;
 
 public class LLMPromptFxmlTest {
 
+    /**
+     * 启动JavaFx
+     *
+     * @throws Exception 异常
+     */
     @BeforeClass
     public static void startJavaFx() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -36,6 +41,11 @@ public class LLMPromptFxmlTest {
         assertTrue(startup.await(20, TimeUnit.SECONDS));
     }
 
+    /**
+     * 执行promptPages加载ExpectedControllers处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void promptPagesLoadWithExpectedControllers() throws Throwable {
         assertFxml("/fxml/llm/shellChat.fxml", ShellChatController.class);
@@ -44,6 +54,11 @@ public class LLMPromptFxmlTest {
         assertFxml("/fxml/llm/shellLLMUpdatePrompt.fxml", ShellLLMUpdatePromptController.class);
     }
 
+    /**
+     * 执行chatUsesPromptGlyphPromptEditorsUseMarkdown处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void chatUsesPromptGlyphAndPromptEditorsUseMarkdown() throws Throwable {
         Throwable[] error = new Throwable[1];
@@ -68,6 +83,13 @@ public class LLMPromptFxmlTest {
         }
     }
 
+    /**
+     * 断言Fxml
+     *
+     * @param resource 参数
+     * @param controllerType controller类型
+     * @throws Throwable 异常
+     */
     private static void assertFxml(String resource, Class<?> controllerType) throws Throwable {
         Throwable[] error = new Throwable[1];
         CountDownLatch done = new CountDownLatch(1);
@@ -88,6 +110,14 @@ public class LLMPromptFxmlTest {
         }
     }
 
+    /**
+     * 查找节点
+     *
+     * @param <T> 泛型类型
+     * @param parent 父级
+     * @param type 类型
+     * @return 处理结果
+     */
     private static <T extends Node> T findNode(Parent parent, Class<T> type) {
         for (Node child : parent.getChildrenUnmodifiable()) {
             if (type.isInstance(child)) {

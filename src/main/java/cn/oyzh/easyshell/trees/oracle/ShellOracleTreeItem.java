@@ -9,7 +9,7 @@ import cn.oyzh.fx.gui.tree.view.RichTreeView;
  * Oracle数据库树节点
  *
  * @author oyzh
- * @since 2025-11-06
+ * @since 2026-09-02
  */
 public abstract class ShellOracleTreeItem<V extends RichTreeItemValue> extends ShellDBTreeItem<V, ShellOracleClient> {
 

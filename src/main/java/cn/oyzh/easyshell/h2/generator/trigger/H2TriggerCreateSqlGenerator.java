@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
  * H2创建触发器SQL生成器。
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-29
  */
 public class H2TriggerCreateSqlGenerator extends DBSqlGenerator {
 
@@ -92,6 +92,12 @@ public class H2TriggerCreateSqlGenerator extends DBSqlGenerator {
                 """).toString();
     }
 
+    /**
+     * 获取java字符串
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String javaString(String value) {
         return '"' + value.replace("\\", "\\\\")
                 .replace("\"", "\\\"")

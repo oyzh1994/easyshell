@@ -93,6 +93,8 @@ public class ShellShortcutKeyTableView extends FXTableView<ShellShortcutKeyEntry
 
     /**
      * Sets the working copy used by this table.
+     *
+     * @param manager 参数
      */
     public void setManager(ShellShortcutManager manager) {
         this.cancelCapture();
@@ -102,6 +104,8 @@ public class ShellShortcutKeyTableView extends FXTableView<ShellShortcutKeyEntry
 
     /**
      * Notifies the owner when an edit automatically changes the active key map.
+     *
+     * @param keyMapChanged 键映射Changed
      */
     public void setKeyMapChanged(Consumer<ShellShortcutKeyMap> keyMapChanged) {
         this.keyMapChanged = keyMapChanged;
@@ -163,6 +167,11 @@ public class ShellShortcutKeyTableView extends FXTableView<ShellShortcutKeyEntry
         this.refreshItems();
     }
 
+    /**
+     * 创建上下文Menu
+     *
+     * @return 处理结果
+     */
     private ContextMenu createContextMenu() {
         ContextMenu menu = new ContextMenu();
         MenuItem edit = new MenuItem(I18nHelper.edit());
@@ -173,6 +182,9 @@ public class ShellShortcutKeyTableView extends FXTableView<ShellShortcutKeyEntry
         return menu;
     }
 
+    /**
+     * 启动Capture
+     */
     private void startCapture() {
         ShellShortcutKeyEntry entry = this.getSelectedItem();
         if (entry == null) {
@@ -226,6 +238,9 @@ public class ShellShortcutKeyTableView extends FXTableView<ShellShortcutKeyEntry
     /**
      * Handles the tab switcher where only modifiers are editable and the
      * numeric range is fixed.
+     *
+     * @param event 事件
+     * @param entry 条目
      */
     private void handleTabSwitchCapture(KeyEvent event, ShellShortcutKeyEntry entry) {
         event.consume();
@@ -254,10 +269,21 @@ public class ShellShortcutKeyTableView extends FXTableView<ShellShortcutKeyEntry
         }
     }
 
+    /**
+     * 获取tabSwitchBinding
+     *
+     * @return 结果字符串
+     */
     private String tabSwitchBinding() {
         return ShellShortcutManager.tabSwitchBinding(this.tabSwitchModifiers);
     }
 
+    /**
+     * 获取modifier令牌
+     *
+     * @param code 代码
+     * @return 结果字符串
+     */
     private static String modifierToken(KeyCode code) {
         return switch (code) {
             case CONTROL -> "CTRL";
@@ -268,6 +294,13 @@ public class ShellShortcutKeyTableView extends FXTableView<ShellShortcutKeyEntry
         };
     }
 
+    /**
+     * 判断是否commitBinding
+     *
+     * @param entry 条目
+     * @param binding 参数
+     * @return 是否满足条件
+     */
     private boolean commitBinding(ShellShortcutKeyEntry entry, String binding) {
         if (binding == null) {
             return false;
@@ -296,6 +329,9 @@ public class ShellShortcutKeyTableView extends FXTableView<ShellShortcutKeyEntry
         return keyMap != null;
     }
 
+    /**
+     * 重置SelectedBinding
+     */
     private void resetSelectedBinding() {
         ShellShortcutKeyEntry entry = this.getSelectedItem();
         if (entry == null) {
@@ -312,12 +348,18 @@ public class ShellShortcutKeyTableView extends FXTableView<ShellShortcutKeyEntry
         }
     }
 
+    /**
+     * 执行cancelCapture处理
+     */
     private void cancelCapture() {
         this.removeCaptureHandler();
         this.capturingActionId = null;
         this.tabSwitchModifiers.clear();
     }
 
+    /**
+     * 删除Capture处理器
+     */
     private void removeCaptureHandler() {
         if (this.captureScene != null && this.captureHandler != null) {
             this.captureScene.removeEventFilter(KeyEvent.KEY_PRESSED, this.captureHandler);
@@ -331,6 +373,12 @@ public class ShellShortcutKeyTableView extends FXTableView<ShellShortcutKeyEntry
         this.captureMouseHandler = null;
     }
 
+    /**
+     * 查找行
+     *
+     * @param target 目标
+     * @return 处理结果
+     */
     private TableRow<?> findRow(Object target) {
         Node node = target instanceof Node value ? value : null;
         while (node != null && node != this) {

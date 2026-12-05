@@ -11,6 +11,9 @@ import static org.junit.Assert.assertNull;
  */
 public class ShellJdbcDriverContextTest {
 
+    /**
+     * 执行usesDriver类型For下载PageSelection处理
+     */
     @Test
     public void usesDriverTypeForDownloadPageSelection() {
         DBDriverNotFoundException exception =
@@ -19,6 +22,9 @@ public class ShellJdbcDriverContextTest {
         assertEquals("MYSQL", ShellJdbcDriverContext.driverType(exception));
     }
 
+    /**
+     * 将fallsBack转换为Driver标识When类型IsBlank
+     */
     @Test
     public void fallsBackToDriverIdWhenTypeIsBlank() {
         DBDriverNotFoundException exception =
@@ -27,6 +33,9 @@ public class ShellJdbcDriverContextTest {
         assertEquals("oracle-23", ShellJdbcDriverContext.driverType(exception));
     }
 
+    /**
+     * 执行returnsNullWithout异常处理
+     */
     @Test
     public void returnsNullWithoutException() {
         assertNull(ShellJdbcDriverContext.driverType(null));

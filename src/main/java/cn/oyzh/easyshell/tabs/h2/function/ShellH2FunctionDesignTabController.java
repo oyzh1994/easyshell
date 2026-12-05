@@ -23,7 +23,7 @@ import javafx.fxml.FXML;
 /**
  * H2 函数设计器控制器。
  *
- * @since 2026-11-28
+ * @since 2026-11-29
  */
 public class ShellH2FunctionDesignTabController extends RichTabController {
 
@@ -51,6 +51,12 @@ public class ShellH2FunctionDesignTabController extends RichTabController {
 
     private boolean initiating;
 
+    /**
+     * 初始化
+     *
+     * @param function 参数
+     * @param group 组
+     */
     public void init(H2Routine function, ShellH2RoutinesTreeItem group) {
         this.group = group;
         this.function = function == null ? new H2Routine() : function;
@@ -62,6 +68,9 @@ public class ShellH2FunctionDesignTabController extends RichTabController {
         StageManager.showMask(this.getWindow(), this::initInfo);
     }
 
+    /**
+     * 初始化信息
+     */
     private void initInfo() {
         try {
             if (!this.newData && this.originalName != null) {
@@ -106,6 +115,9 @@ public class ShellH2FunctionDesignTabController extends RichTabController {
         NodeUtil.nodeOnCtrlS(this.method, this::save);
     }
 
+    /**
+     * 执行changed处理
+     */
     private void changed() {
         if (!this.initiating) {
             this.unsaved = true;
@@ -114,11 +126,17 @@ public class ShellH2FunctionDesignTabController extends RichTabController {
         }
     }
 
+    /**
+     * 保存
+     */
     @FXML
     private void save() {
         StageManager.showMask(this.getWindow(), this::doSave);
     }
 
+    /**
+     * 执行保存
+     */
     private void doSave() {
         try {
             String definition = this.source.getText().strip();
@@ -176,6 +194,9 @@ public class ShellH2FunctionDesignTabController extends RichTabController {
         }
     }
 
+    /**
+     * 刷新
+     */
     @FXML
     private void refresh() {
         if (!MessageBox.confirm(ShellI18nHelper.confirmRefreshData(), this.getWindow())) {
@@ -194,12 +215,21 @@ public class ShellH2FunctionDesignTabController extends RichTabController {
         this.init(current, this.group);
     }
 
+    /**
+     * 初始化Preview
+     */
     private void initPreview() {
         H2Routine target = this.targetData(
                 StringUtil.blankToDefault(this.originalName, "UNNAMED_FUNCTION"));
         this.preview.text(H2FunctionSqlGenerator.create(target) + ";");
     }
 
+    /**
+     * 获取目标数据
+     *
+     * @param name 名称
+     * @return 处理结果
+     */
     private H2Routine targetData(String name) {
         H2Routine target = new H2Routine();
         target.setSchema(this.group.schema());
@@ -211,35 +241,75 @@ public class ShellH2FunctionDesignTabController extends RichTabController {
         return target;
     }
 
+    /**
+     * 获取function名称
+     *
+     * @return 结果字符串
+     */
     public String functionName() {
         return StringUtil.blankToDefault(this.originalName,
                 this.function == null ? null : this.function.getName());
     }
 
+    /**
+     * 获取原始值名称
+     *
+     * @return 结果字符串
+     */
     public String originalName() {
         return this.originalName;
     }
 
+    /**
+     * 判断是否为New数据
+     *
+     * @return 是否满足条件
+     */
     public boolean isNewData() {
         return this.newData;
     }
 
+    /**
+     * 判断是否为Unsaved
+     *
+     * @return 是否满足条件
+     */
     public boolean isUnsaved() {
         return this.unsaved;
     }
 
+    /**
+     * 获取schema
+     *
+     * @return 结果字符串
+     */
     public String schema() {
         return this.group.schema();
     }
 
+    /**
+     * 获取Function
+     *
+     * @return 获取到的Function
+     */
     public H2Routine getFunction() {
         return this.function;
     }
 
+    /**
+     * 判断是否为Procedure
+     *
+     * @return 是否满足条件
+     */
     public boolean isProcedure() {
         return this.group.kind() == H2RoutineKind.PROCEDURE;
     }
 
+    /**
+     * 获取数据库Item
+     *
+     * @return 获取到的数据库Item
+     */
     public ShellH2RootTreeItem getDbItem() {
         return this.group.parent().parent();
     }

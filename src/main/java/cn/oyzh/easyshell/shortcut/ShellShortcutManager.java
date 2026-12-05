@@ -39,6 +39,9 @@ public final class ShellShortcutManager {
 
     private String selectedKeyMapId;
 
+    /**
+     * 构造ShellShortcutManager实例
+     */
     private ShellShortcutManager() {
         this.keyMaps.add(this.createBuiltInKeyMap(ShellShortcutPlatform.MACOS));
         this.keyMaps.add(this.createBuiltInKeyMap(ShellShortcutPlatform.WINDOWS_LINUX));
@@ -48,6 +51,8 @@ public final class ShellShortcutManager {
     /**
      * Loads a manager from the persisted JSON. Invalid or obsolete bindings are
      * ignored and built-in defaults remain available.
+     *
+     * @param json JSON
      */
     public static ShellShortcutManager loadJson(String json) {
         ShellShortcutManager manager = new ShellShortcutManager();
@@ -89,6 +94,8 @@ public final class ShellShortcutManager {
 
     /**
      * Loads a manager from the dedicated shortcut domain object.
+     *
+     * @param shortcut 参数
      */
     public static ShellShortcutManager load(ShellShortcut shortcut) {
         return loadJson(shortcut == null ? null : shortcut.getKeyMapsJson());
@@ -113,12 +120,19 @@ public final class ShellShortcutManager {
         return keyMap;
     }
 
+    /**
+     * 获取Selected键映射标识
+     *
+     * @return 获取到的Selected键映射标识
+     */
     public String getSelectedKeyMapId() {
         return this.getSelectedKeyMap().getId();
     }
 
     /**
      * Selects a key map without mutating either the key map or its bindings.
+     *
+     * @param keyMapId 键映射标识
      */
     public boolean select(String keyMapId) {
         if (this.findKeyMap(keyMapId) == null) {
@@ -169,6 +183,8 @@ public final class ShellShortcutManager {
     /**
      * Updates one binding. Editing a built-in map first creates a copy.
      *
+     * @param actionId action标识
+     * @param bindings 参数
      * @return the map that now contains the binding, or {@code null} when the
      * action is unknown or is fixed by the terminal implementation
      */
@@ -187,6 +203,8 @@ public final class ShellShortcutManager {
 
     /**
      * Restores one binding in a user key map.
+     *
+     * @param actionId action标识
      */
     public boolean resetBinding(String actionId) {
         ShellShortcutKeyMap selected = this.getSelectedKeyMap();
@@ -201,6 +219,8 @@ public final class ShellShortcutManager {
     /**
      * Finds the active bindings for an action. If a newly registered action is
      * absent from an older user copy, the platform default remains usable.
+     *
+     * @param actionId action标识
      */
     public List<String> getBindings(String actionId) {
         ShellShortcutAction.Definition action = ShellShortcutAction.get(actionId);
@@ -218,6 +238,8 @@ public final class ShellShortcutManager {
     /**
      * Returns a human-readable shortcut. Aliases that render identically are
      * collapsed.
+     *
+     * @param actionId action标识
      */
     public String getBindingDisplay(String actionId) {
         Set<String> displays = new LinkedHashSet<>();
@@ -229,6 +251,9 @@ public final class ShellShortcutManager {
 
     /**
      * Tests whether a key event matches the active binding for an action.
+     *
+     * @param actionId action标识
+     * @param event 事件
      */
     public boolean matches(String actionId, KeyEvent event) {
         if (event == null) {
@@ -244,6 +269,8 @@ public final class ShellShortcutManager {
 
     /**
      * Converts all JavaFX-compatible bindings for terminal action providers.
+     *
+     * @param actionId action标识
      */
     public List<KeyCombination> getKeyCombinations(String actionId) {
         List<KeyCombination> result = new ArrayList<>();
@@ -258,6 +285,9 @@ public final class ShellShortcutManager {
 
     /**
      * Finds an action whose binding would be duplicated by the supplied event.
+     *
+     * @param actionId action标识
+     * @param binding 参数
      */
     public String findConflict(String actionId, String binding) {
         String normalizedBinding = normalizeBinding(binding);
@@ -276,6 +306,9 @@ public final class ShellShortcutManager {
 
     /**
      * Creates a key binding spec from a pressed event.
+     *
+     * @param event 事件
+     * @param actionId action标识
      */
     public static String bindingOf(KeyEvent event, String actionId) {
         List<String> parts = new ArrayList<>();
@@ -300,6 +333,8 @@ public final class ShellShortcutManager {
     /**
      * Builds a tab-switch binding from editable modifiers. The numeric range is
      * always fixed to 1..9.
+     *
+     * @param modifiers 参数
      */
     public static String tabSwitchBinding(Set<String> modifiers) {
         if (modifiers == null || modifiers.isEmpty()) {
@@ -341,12 +376,22 @@ public final class ShellShortcutManager {
 
     /**
      * Returns the built-in defaults for a platform.
+     *
+     * @param actionId action标识
+     * @param platform 参数
      */
     public static List<String> defaultBindings(String actionId, ShellShortcutPlatform platform) {
         ShellShortcutAction.Definition action = ShellShortcutAction.get(actionId);
         return action == null ? List.of() : defaultBindings(action, platform);
     }
 
+    /**
+     * 获取默认值Bindings
+     *
+     * @param action 参数
+     * @param platform 参数
+     * @return 结果字符串
+     */
     private static List<String> defaultBindings(ShellShortcutAction.Definition action,
                                                 ShellShortcutPlatform platform) {
         return platform == ShellShortcutPlatform.MACOS
@@ -354,6 +399,12 @@ public final class ShellShortcutManager {
                 : action.windowsLinuxBindings();
     }
 
+    /**
+     * 创建BuiltIn键映射
+     *
+     * @param platform 参数
+     * @return 结果集合
+     */
     private ShellShortcutKeyMap createBuiltInKeyMap(ShellShortcutPlatform platform) {
         ShellShortcutKeyMap keyMap = new ShellShortcutKeyMap();
         keyMap.setId(defaultKeyMapId(platform));
@@ -365,6 +416,12 @@ public final class ShellShortcutManager {
         return keyMap;
     }
 
+    /**
+     * 创建默认值Bindings
+     *
+     * @param platform 参数
+     * @return 结果字符串
+     */
     private Map<String, List<String>> createDefaultBindings(ShellShortcutPlatform platform) {
         Map<String, List<String>> bindings = new LinkedHashMap<>();
         for (ShellShortcutAction.Definition action : ShellShortcutAction.all()) {
@@ -373,6 +430,11 @@ public final class ShellShortcutManager {
         return bindings;
     }
 
+    /**
+     * 获取下一个Custom名称
+     *
+     * @return 结果字符串
+     */
     private String nextCustomName() {
         String baseName = I18nHelper.custom();
         Set<String> names = new LinkedHashSet<>();
@@ -389,6 +451,12 @@ public final class ShellShortcutManager {
         return baseName + " " + index;
     }
 
+    /**
+     * 规范化Bindings
+     *
+     * @param bindings 参数
+     * @return 结果字符串
+     */
     private List<String> normalizeBindings(List<String> bindings) {
         if (bindings == null) {
             return List.of();
@@ -402,10 +470,22 @@ public final class ShellShortcutManager {
         return List.copyOf(result);
     }
 
+    /**
+     * 规范化Binding
+     *
+     * @param binding 参数
+     * @return 结果字符串
+     */
     private static String normalizeBinding(String binding) {
         return binding == null ? "" : binding.replace(" ", "").toUpperCase(Locale.ROOT);
     }
 
+    /**
+     * 格式化Binding
+     *
+     * @param binding 参数
+     * @return 结果字符串
+     */
     private static String formatBinding(String binding) {
         if (StringUtil.isBlank(binding)) {
             return "";
@@ -445,6 +525,12 @@ public final class ShellShortcutManager {
         return primary + " (" + String.join(" + ", symbols) + ")";
     }
 
+    /**
+     * 获取键Label
+     *
+     * @param token 令牌
+     * @return 结果字符串
+     */
     private static String keyLabel(String token) {
         return switch (token) {
             case ShellShortcutAction.DIGIT_KEY -> "1..9";
@@ -480,6 +566,13 @@ public final class ShellShortcutManager {
         };
     }
 
+    /**
+     * 获取symbolFor键
+     *
+     * @param token 令牌
+     * @param label 参数
+     * @return 结果字符串
+     */
     private static String symbolForKey(String token, String label) {
         return switch (token) {
             case "PAGE_UP" -> "⇞";
@@ -492,6 +585,13 @@ public final class ShellShortcutManager {
         };
     }
 
+    /**
+     * 判断是否matchesBinding
+     *
+     * @param binding 参数
+     * @param event 事件
+     * @return 是否满足条件
+     */
     private static boolean matchesBinding(String binding, KeyEvent event) {
         String[] tokens = normalizeBinding(binding).split("\\+");
         boolean ctrl = false;
@@ -525,6 +625,13 @@ public final class ShellShortcutManager {
         }
     }
 
+    /**
+     * 判断是否bindingsConflict
+     *
+     * @param first 参数
+     * @param second 参数
+     * @return 是否满足条件
+     */
     private static boolean bindingsConflict(String first, String second) {
         String normalizedFirst = normalizeBinding(first);
         String normalizedSecond = normalizeBinding(second);
@@ -554,6 +661,12 @@ public final class ShellShortcutManager {
         return firstModifiers.equals(secondModifiers);
     }
 
+    /**
+     * 判断是否为Digit键
+     *
+     * @param key 键
+     * @return 是否满足条件
+     */
     private static boolean isDigitKey(String key) {
         try {
             return KeyCode.valueOf(key).isDigitKey();
@@ -562,6 +675,12 @@ public final class ShellShortcutManager {
         }
     }
 
+    /**
+     * 转换为键Combination
+     *
+     * @param binding 参数
+     * @return 处理结果
+     */
     private static KeyCombination toKeyCombination(String binding) {
         String[] tokens = normalizeBinding(binding).split("\\+");
         List<KeyCombination.Modifier> modifiers = new ArrayList<>();
@@ -588,6 +707,12 @@ public final class ShellShortcutManager {
         return new KeyCodeCombination(keyCode, modifiers.toArray(KeyCombination.Modifier[]::new));
     }
 
+    /**
+     * 查找键映射
+     *
+     * @param keyMapId 键映射标识
+     * @return 结果集合
+     */
     private ShellShortcutKeyMap findKeyMap(String keyMapId) {
         if (keyMapId == null) {
             return null;
@@ -600,10 +725,22 @@ public final class ShellShortcutManager {
         return null;
     }
 
+    /**
+     * 判断是否包含键映射
+     *
+     * @param keyMapId 键映射标识
+     * @return 是否满足条件
+     */
     private boolean containsKeyMap(String keyMapId) {
         return this.findKeyMap(keyMapId) != null;
     }
 
+    /**
+     * 获取默认值键映射标识
+     *
+     * @param platform 参数
+     * @return 结果字符串
+     */
     private static String defaultKeyMapId(ShellShortcutPlatform platform) {
         return platform == ShellShortcutPlatform.MACOS
                 ? MACOS_KEY_MAP_ID

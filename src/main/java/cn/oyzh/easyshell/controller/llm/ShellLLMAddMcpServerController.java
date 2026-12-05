@@ -82,6 +82,9 @@ public class ShellLLMAddMcpServerController extends StageController {
 
     private boolean testing;
 
+    /**
+     * 添加
+     */
     @FXML
     private void add() {
         LLMMcpServer server = this.readServer(new LLMMcpServer(), true);
@@ -101,6 +104,9 @@ public class ShellLLMAddMcpServerController extends StageController {
         }
     }
 
+    /**
+     * 测试
+     */
     @FXML
     private void test() {
         if (this.testing) {
@@ -137,6 +143,13 @@ public class ShellLLMAddMcpServerController extends StageController {
         });
     }
 
+    /**
+     * 读取服务端
+     *
+     * @param server 服务端
+     * @param validateName validate名称
+     * @return 处理结果
+     */
     private LLMMcpServer readServer(LLMMcpServer server, boolean validateName) {
         if (validateName && !this.name.validate()) {
             return null;
@@ -201,6 +214,9 @@ public class ShellLLMAddMcpServerController extends StageController {
         this.transport.selectedItemChanged((observable, oldValue, newValue) -> this.updateTransportFields());
     }
 
+    /**
+     * 更新TransportFields
+     */
     private void updateTransportFields() {
         boolean stdio = this.transport.getSelectedItem() == LLMMcpTransport.STDIO;
         this.stdioBox.setVisible(stdio);

@@ -103,6 +103,14 @@ public class ShellOracleConnManager extends DBConnManager {
                 + database.strip().replaceFirst("^/+", "");
     }
 
+    /**
+     * 获取configureProxy
+     *
+     * @param config 配置
+     * @param properties 参数
+     * @return 处理结果
+     * @throws SQLException 异常
+     */
     private ShellOracleProxyTunnel configureProxy(DBConnConfig config, Properties properties) throws SQLException {
         String type = config.getProxyType();
         if (StringUtil.isBlank(config.getProxyHost()) || config.getProxyPort() == null || config.getProxyPort() <= 0) {
@@ -137,6 +145,13 @@ public class ShellOracleConnManager extends DBConnManager {
         }
     }
 
+    /**
+     * 应用NativeProxy
+     *
+     * @param config 配置
+     * @param properties 参数
+     * @param socks 参数
+     */
     private void applyNativeProxy(DBConnConfig config, Properties properties, boolean socks) {
         if (socks) {
             properties.setProperty("oracle.net.socksProxyHost", config.getProxyHost());
@@ -149,6 +164,12 @@ public class ShellOracleConnManager extends DBConnManager {
         properties.setProperty("oracle.net.proxyRemoteDNS", "true");
     }
 
+    /**
+     * 创建Proxy配置
+     *
+     * @param config 配置
+     * @return 处理结果
+     */
     private ShellProxyConfig createProxyConfig(DBConnConfig config) {
         ShellProxyConfig proxyConfig = new ShellProxyConfig();
         proxyConfig.setProtocol(config.getProxyType());
@@ -163,10 +184,21 @@ public class ShellOracleConnManager extends DBConnManager {
         return proxyConfig;
     }
 
+    /**
+     * 判断是否为SocksProxy
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     private static boolean isSocksProxy(String type) {
         return StringUtil.equalsAnyIgnoreCase(type, "socks", "socks4", "socks5");
     }
 
+    /**
+     * 关闭Quietly
+     *
+     * @param closeable 参数
+     */
     private static void closeQuietly(AutoCloseable closeable) {
         if (closeable == null) {
             return;
@@ -177,6 +209,13 @@ public class ShellOracleConnManager extends DBConnManager {
         }
     }
 
+    /**
+     * 执行useSchema处理
+     *
+     * @param connection 连接
+     * @param schema 参数
+     * @throws SQLException 异常
+     */
     private void useSchema(Connection connection, String schema) throws SQLException {
         String normalized = schema.trim();
         if (normalized.isEmpty() || normalized.length() > 128 || !normalized.matches("[A-Za-z0-9_$#]+")) {

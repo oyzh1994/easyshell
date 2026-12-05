@@ -27,7 +27,7 @@ import java.util.List;
  * SqlServer终端文本域
  *
  * @author oyzh
- * @since 2026-06-16
+ * @since 2026-11-06
  */
 public class SqlServerTerminalPane extends DBTerminalPane {
 
@@ -263,9 +263,6 @@ public class SqlServerTerminalPane extends DBTerminalPane {
     //        this.saveFontSize();
     //    }
 
-    /**
-     * 保存字体大小
-     */
     @Override
     protected void saveFontSize() {
         ShellSetting setting = ShellSettingStore.SETTING;

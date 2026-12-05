@@ -29,6 +29,11 @@ import static org.junit.Assert.assertTrue;
 
 public class LLMToolAuditTest {
 
+    /**
+     * 执行aiServicesHookRecordsArguments结果处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void aiServicesHookRecordsArgumentsAndResult() throws Exception {
         Path file = Files.createTempFile("llm-tool-audit-", ".jsonl");
@@ -66,6 +71,11 @@ public class LLMToolAuditTest {
         assertTrue(record.getString("arguments").contains("***"));
     }
 
+    /**
+     * 执行redactsNestedSensitiveArguments处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void redactsNestedSensitiveArguments() throws Exception {
         Path file = Files.createTempFile("llm-tool-audit-", ".jsonl");
@@ -89,6 +99,11 @@ public class LLMToolAuditTest {
         assertTrue(record.getBooleanValue("argumentsRedacted"));
     }
 
+    /**
+     * 执行recordsFailedExecution处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void recordsFailedExecution() throws Exception {
         Path file = Files.createTempFile("llm-tool-audit-", ".jsonl");
@@ -106,6 +121,11 @@ public class LLMToolAuditTest {
         assertEquals("permission denied", record.getString("result"));
     }
 
+    /**
+     * 执行marksRuntimePolicyDenialAsBlocked处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void marksRuntimePolicyDenialAsBlocked() throws Exception {
         Path file = Files.createTempFile("llm-tool-audit-", ".jsonl");
@@ -129,6 +149,11 @@ public class LLMToolAuditTest {
                 record.getString("blockReason"));
     }
 
+    /**
+     * 执行recordsHiddenTool尝试FromHallucinatedToolStrategy处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void recordsHiddenToolAttemptFromHallucinatedToolStrategy() throws Exception {
         Path file = Files.createTempFile("llm-tool-audit-", ".jsonl");
@@ -165,6 +190,11 @@ public class LLMToolAuditTest {
         assertTrue(record.getString("blockReason").contains("current bound target"));
     }
 
+    /**
+     * 执行recordsLocalExecution作用域处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void recordsLocalExecutionScope() throws Exception {
         Path file = Files.createTempFile("llm-tool-audit-", ".jsonl");
@@ -179,6 +209,11 @@ public class LLMToolAuditTest {
         assertEquals("LOCAL_EXECUTION", record.getString("toolScope"));
     }
 
+    /**
+     * 执行records作用域BlockedInvocationWithoutExecutingTool处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void recordsScopeBlockedInvocationWithoutExecutingTool() throws Exception {
         Path file = Files.createTempFile("llm-tool-audit-", ".jsonl");
@@ -199,6 +234,11 @@ public class LLMToolAuditTest {
         assertTrue(record.getString("blockReason").contains("excludes local execution"));
     }
 
+    /**
+     * 执行redactsSensitive文本WhenArgumentsAreNotJSON处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void redactsSensitiveTextWhenArgumentsAreNotJson() throws Exception {
         Path file = Files.createTempFile("llm-tool-audit-", ".jsonl");
@@ -216,6 +256,11 @@ public class LLMToolAuditTest {
         assertTrue(record.getBooleanValue("argumentsRedacted"));
     }
 
+    /**
+     * 执行truncatesLongArgumentsResults处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void truncatesLongArgumentsAndResults() throws Exception {
         Path file = Files.createTempFile("llm-tool-audit-", ".jsonl");
@@ -235,12 +280,27 @@ public class LLMToolAuditTest {
         assertTrue(record.getString("result").endsWith("[truncated]"));
     }
 
+    /**
+     * 读取Single记录
+     *
+     * @param file 文件
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static JSONObject readSingleRecord(Path file) throws Exception {
         List<String> lines = Files.readAllLines(file);
         assertEquals(1, lines.size());
         return JSONUtil.parseObject(lines.getFirst());
     }
 
+    /**
+     * 获取execution
+     *
+     * @param name 名称
+     * @param arguments 参数
+     * @param result 结果
+     * @return 处理结果
+     */
     private static ToolExecution execution(String name, String arguments, ToolExecutionResult result) {
         ToolExecutionRequest request = ToolExecutionRequest.builder()
                 .id("call-1")
@@ -259,6 +319,12 @@ public class LLMToolAuditTest {
                 .build();
     }
 
+    /**
+     * 获取success
+     *
+     * @param text 文本
+     * @return 处理结果
+     */
     private static ToolExecutionResult success(String text) {
         return ToolExecutionResult.builder()
                 .resultText(text)
@@ -267,11 +333,24 @@ public class LLMToolAuditTest {
 
     private interface Assistant {
 
+        /**
+         * 获取chat
+         *
+         * @param message 消息
+         * @return 结果字符串
+         */
         String chat(String message);
     }
 
     public static class RecordingTool {
 
+        /**
+         * 获取记录
+         *
+         * @param value 值
+         * @param password 密码
+         * @return 结果字符串
+         */
         @Tool(name = "record", value = "Record the supplied value")
         public String record(@P(name = "value", value = "Value to record") String value,
                              @P(name = "password", value = "Optional password") String password) {

@@ -12,10 +12,13 @@ import java.util.function.Consumer;
  * Provider model-list fetch action shared by add and update dialogs.
  *
  * @author oyzh
- * @since 2026-10-31
+ * @since 2026-11-01
  */
 public final class LLMProviderFetchUtil {
 
+    /**
+     * 构造LLMProviderFetchUtil实例
+     */
     private LLMProviderFetchUtil() {
     }
 

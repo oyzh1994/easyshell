@@ -10,6 +10,11 @@ import cn.oyzh.fx.db.DBDialect;
  * @since 2026-08-21
  */
 public class ShellMongoColumnUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellMongoColumnUtil() {
+    }
 
     private static boolean initialized;
 
@@ -71,6 +76,11 @@ public class ShellMongoColumnUtil {
         putFiled(binaryField);
     }
 
+    /**
+     * 放入Filed
+     *
+     * @param columnField 列字段
+     */
     private static void putFiled(DBColumnField columnField) {
         DBColumnFieldManager.putFiled(DBDialect.MONGODB, columnField);
     }

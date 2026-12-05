@@ -10,6 +10,12 @@ import java.util.Base64;
  * @since 2025-04-03
  */
 public class JSchEd25519Generator {
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         // 生成密钥对（需Java 15+或BouncyCastle）
         KeyPairGenerator kpg = KeyPairGenerator.getInstance("Ed25519");

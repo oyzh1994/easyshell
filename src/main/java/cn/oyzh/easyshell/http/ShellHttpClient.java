@@ -55,7 +55,7 @@ import java.util.Map;
  * HTTP 工作区客户端。使用 JDK 自带 HttpClient，不依赖 Web 模块。
  *
  * @author oyzh
- * @since 2026-11-07
+ * @since 2026-11-08
  */
 public class ShellHttpClient implements ShellBaseClient {
 
@@ -111,6 +111,11 @@ public class ShellHttpClient implements ShellBaseClient {
      */
     private final Object clientLock = new Object();
 
+    /**
+     * 构造ShellHttpClient实例
+     *
+     * @param shellConnect ShellConnect
+     */
     public ShellHttpClient(ShellConnect shellConnect) {
         this.shellConnect = shellConnect;
         this.addStateListener(this.stateListener);
@@ -427,6 +432,12 @@ public class ShellHttpClient implements ShellBaseClient {
         private final String token;
         private final long expiresAt;
 
+        /**
+         * 构造OAuth2Token实例
+         *
+         * @param token 令牌
+         * @param expiresAt expires位置
+         */
         private OAuth2Token(String token, long expiresAt) {
             this.token = token;
             this.expiresAt = expiresAt;
@@ -504,6 +515,7 @@ public class ShellHttpClient implements ShellBaseClient {
      * @param builder     请求构建器
      * @param request     请求
      * @param environment 环境
+     * @param settings 参数
      */
     private void applyHeaders(HttpRequest.Builder builder, ShellHttpRequest request,
                               ShellHttpEnvironment environment, ShellHttpSetting settings) {
@@ -825,6 +837,11 @@ public class ShellHttpClient implements ShellBaseClient {
         private final HttpClientEntry entry;
         private final HttpClient client;
 
+        /**
+         * 构造ClientLease实例
+         *
+         * @param entry 条目
+         */
         private ClientLease(HttpClientEntry entry) {
             this.entry = entry;
             this.client = entry.client;
@@ -838,6 +855,11 @@ public class ShellHttpClient implements ShellBaseClient {
         private final HttpClient client;
         private int references;
 
+        /**
+         * 构造HttpClientEntry实例
+         *
+         * @param client 客户端
+         */
         private HttpClientEntry(HttpClient client) {
             this.client = client;
         }

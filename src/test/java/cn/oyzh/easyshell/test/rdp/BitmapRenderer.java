@@ -23,6 +23,13 @@ public class BitmapRenderer {
     private int screenWidth;
     private int screenHeight;
     
+    /**
+     * 构造BitmapRenderer实例
+     *
+     * @param canvas 参数
+     * @param screenWidth screen宽度
+     * @param screenHeight screen高度
+     */
     public BitmapRenderer(Canvas canvas, int screenWidth, int screenHeight) {
         this.canvas = canvas;
         this.screenWidth = screenWidth;
@@ -31,6 +38,13 @@ public class BitmapRenderer {
     
     /**
      * 渲染位图到画布
+     *
+     * @param x 参数
+     * @param y 参数
+     * @param width 宽度
+     * @param height 高度
+     * @param bitsPerPixel bitsPerPixel
+     * @param bitmapData bitmap数据
      */
     public void renderBitmap(int x, int y, int width, int height, 
                              int bitsPerPixel, byte[] bitmapData) {
@@ -52,6 +66,11 @@ public class BitmapRenderer {
     /**
      * 解码 RDP 位图数据为 JavaFX Image
      * 支持 8-bit, 16-bit, 24-bit, 32-bit 色深
+     *
+     * @param width 宽度
+     * @param height 高度
+     * @param bitsPerPixel bitsPerPixel
+     * @param bitmapData bitmap数据
      */
     private WritableImage decodeBitmap(int width, int height, 
                                        int bitsPerPixel, byte[] bitmapData) {
@@ -80,6 +99,10 @@ public class BitmapRenderer {
     
     /**
      * 从位图数据中提取单个像素 ARGB 值
+     *
+     * @param buffer 缓冲区
+     * @param offset 偏移量
+     * @param bitsPerPixel bitsPerPixel
      */
     private int extractPixel(ByteBuffer buffer, int offset, int bitsPerPixel) {
         buffer.position(offset);
@@ -132,6 +155,9 @@ public class BitmapRenderer {
     
     /**
      * 设置画布分辨率
+     *
+     * @param width 宽度
+     * @param height 高度
      */
     public void setResolution(int width, int height) {
         this.screenWidth = width;

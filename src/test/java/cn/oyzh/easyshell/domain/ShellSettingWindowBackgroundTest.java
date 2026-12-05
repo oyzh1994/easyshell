@@ -16,6 +16,9 @@ import static org.junit.Assert.assertTrue;
  */
 public class ShellSettingWindowBackgroundTest {
 
+    /**
+     * 将defaults转换为SeventyFivePercentOpacity
+     */
     @Test
     public void defaultsToSeventyFivePercentOpacity() {
         ShellSetting setting = new ShellSetting();
@@ -23,6 +26,9 @@ public class ShellSettingWindowBackgroundTest {
         assertFalse(setting.isEnableBackgroundImage());
     }
 
+    /**
+     * 执行blank图片IsInvalid处理
+     */
     @Test
     public void blankImageIsInvalid() {
         ShellSetting setting = new ShellSetting();
@@ -33,6 +39,9 @@ public class ShellSettingWindowBackgroundTest {
         assertEquals("   ", setting.getWindowBackgroundImageUrl());
     }
 
+    /**
+     * 执行remote图片IsAcceptedAsIs处理
+     */
     @Test
     public void remoteImageIsAcceptedAsIs() {
         ShellSetting setting = new ShellSetting();
@@ -42,6 +51,11 @@ public class ShellSettingWindowBackgroundTest {
         assertEquals("https://example.com/background.png", setting.getWindowBackgroundImageUrl());
     }
 
+    /**
+     * 将local图片IsConverted转换为文件URL
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void localImageIsConvertedToFileUrl() throws Exception {
         File file = File.createTempFile("fx-shell-background", ".png");
@@ -53,6 +67,9 @@ public class ShellSettingWindowBackgroundTest {
         assertTrue(setting.getWindowBackgroundImageUrl().startsWith("file:"));
     }
 
+    /**
+     * 执行missingLocal图片IsInvalid处理
+     */
     @Test
     public void missingLocalImageIsInvalid() {
         ShellSetting setting = new ShellSetting();
@@ -61,6 +78,9 @@ public class ShellSettingWindowBackgroundTest {
         assertTrue(setting.isWindowBackgroundImageInvalid());
     }
 
+    /**
+     * 复制Keeps窗口BackgroundSettings
+     */
     @Test
     public void copyKeepsWindowBackgroundSettings() {
         ShellSetting source = new ShellSetting();

@@ -48,52 +48,82 @@ public class ShellZKSASLConfig implements Serializable, ObjectCopier<ShellZKSASL
     @Column
     private String password;
 
-    /** 获取数据id */
+    /**
+     * 获取数据id
+     */
     public String getId() {
         return id;
     }
 
-    /** 设置数据id */
+    /**
+     * 设置数据id
+     *
+     * @param id 标识
+     */
     public void setId(String id) {
         this.id = id;
     }
 
-    /** 获取zk连接id */
+    /**
+     * 获取zk连接id
+     */
     public String getIid() {
         return iid;
     }
 
-    /** 设置zk连接id */
+    /**
+     * 设置zk连接id
+     *
+     * @param iid 参数
+     */
     public void setIid(String iid) {
         this.iid = iid;
     }
 
-    /** 获取sasl类型 */
+    /**
+     * 获取sasl类型
+     */
     public String getType() {
         return type;
     }
 
-    /** 设置sasl类型 */
+    /**
+     * 设置sasl类型
+     *
+     * @param type 类型
+     */
     public void setType(String type) {
         this.type = type;
     }
 
-    /** 获取用户名 */
+    /**
+     * 获取用户名
+     */
     public String getUserName() {
         return userName;
     }
 
-    /** 设置用户名 */
+    /**
+     * 设置用户名
+     *
+     * @param userName 用户名称
+     */
     public void setUserName(String userName) {
         this.userName = userName;
     }
 
-    /** 获取密码 */
+    /**
+     * 获取密码
+     */
     public String getPassword() {
         return password;
     }
 
-    /** 设置密码 */
+    /**
+     * 设置密码
+     *
+     * @param password 密码
+     */
     public void setPassword(String password) {
         this.password = password;
     }

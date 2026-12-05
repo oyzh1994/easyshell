@@ -46,7 +46,7 @@ import java.util.Map;
  * 当前仅支持同种数据库之间传输，来源与目标必须为同一种数据库。
  *
  * @author oyzh
- * @since 2026-12-01
+ * @since 2025-11-06
  */
 @StageAttribute(
         multipliable = true,

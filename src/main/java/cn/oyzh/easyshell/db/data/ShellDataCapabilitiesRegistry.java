@@ -113,6 +113,9 @@ public final class ShellDataCapabilitiesRegistry {
         return map;
     }
 
+    /**
+     * 构造ShellDataCapabilitiesRegistry实例
+     */
     private ShellDataCapabilitiesRegistry() {
     }
 

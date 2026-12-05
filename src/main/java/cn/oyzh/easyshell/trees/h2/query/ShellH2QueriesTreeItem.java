@@ -15,7 +15,7 @@ import java.util.List;
  * H2查询类型节点
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellH2QueriesTreeItem extends ShellDBQueryGroupTreeItem<ShellH2Client, ShellH2SchemaTreeItem> {
 

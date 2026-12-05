@@ -18,7 +18,7 @@ import java.util.List;
  * PostgreSQL查询结果
  *
  * @author oyzh
- * @since 2025-11-06
+ * @since 2026-11-06
  */
 public abstract class ShellPostgresqlQueryResult
         extends DBExecuteResult<PostgresqlColumn, PostgresqlRecord> {

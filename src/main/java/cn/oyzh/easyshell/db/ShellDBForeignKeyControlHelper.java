@@ -31,6 +31,9 @@ public class ShellDBForeignKeyControlHelper {
     private static final List<String> POLICIES = List.of(
             "NO ACTION", "RESTRICT", "CASCADE", "SET NULL", "SET DEFAULT");
 
+    /**
+     * 构造ShellDBForeignKeyControlHelper实例
+     */
     private ShellDBForeignKeyControlHelper() {
     }
 
@@ -158,6 +161,8 @@ public class ShellDBForeignKeyControlHelper {
      *
      * @param foreignKey 外键
      * @param creator    控件创建器
+     * @param <M> 泛型类型
+     * @param <C> 泛型类型
      * @return 外键编辑控件
      */
     public static <M extends DBForeignKey, C extends DBForeignKey & ObjectCopier<M>> C of(M foreignKey, Supplier<C> creator) {
@@ -171,6 +176,8 @@ public class ShellDBForeignKeyControlHelper {
      *
      * @param foreignKeys 外键列表
      * @param creator     控件创建器
+     * @param <M> 泛型类型
+     * @param <C> 泛型类型
      * @return 外键编辑控件列表
      */
     public static <M extends DBForeignKey, C extends DBForeignKey & ObjectCopier<M>> List<C> of(List<M> foreignKeys, Supplier<C> creator) {

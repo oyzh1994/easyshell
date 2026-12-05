@@ -16,16 +16,24 @@ import java.util.regex.Pattern;
  * 此类仅保留 SQLite 特有的唯一性 SQL 解析与定义语句归一化能力。</p>
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class SQLiteIndex extends DBObject implements DBIndex, ObjectCopier<SQLiteIndex> {
 
     private static final Pattern UNIQUE_INDEX = Pattern.compile(
             "(?is)^\\s*CREATE\\s+UNIQUE\\s+INDEX\\b");
 
+    /**
+     * 构造SQLiteIndex实例
+     */
     public SQLiteIndex() {
     }
 
+    /**
+     * 构造SQLiteIndex实例
+     *
+     * @param name 名称
+     */
     public SQLiteIndex(String name) {
         this.setName(name);
     }
@@ -87,6 +95,13 @@ public class SQLiteIndex extends DBObject implements DBIndex, ObjectCopier<SQLit
         this.setOriginalDefinition(index.getOriginalDefinition());
     }
 
+    /**
+     * 创建索引
+     *
+     * @param tableName 表名称
+     * @param columnName 列名称
+     * @return 处理结果
+     */
     public static SQLiteIndex newIndex(String tableName, String columnName) {
         SQLiteIndex index = new SQLiteIndex();
         index.setName(DBUtil.genIndexName());

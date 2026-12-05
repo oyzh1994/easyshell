@@ -22,7 +22,7 @@ import java.util.List;
  * MCP Server 表格。
  *
  * @author oyzh
- * @since 2026-11-20
+ * @since 2026-10-31
  */
 public class LLMMcpServerTableView extends FXTableView<LLMMcpServer> {
 
@@ -38,18 +38,38 @@ public class LLMMcpServerTableView extends FXTableView<LLMMcpServer> {
 
     private Runnable deleteAction;
 
+    /**
+     * 设置添加Action
+     *
+     * @param addAction 添加Action
+     */
     public void setAddAction(Runnable addAction) {
         this.addAction = addAction;
     }
 
+    /**
+     * 设置TestAction
+     *
+     * @param testAction testAction
+     */
     public void setTestAction(Runnable testAction) {
         this.testAction = testAction;
     }
 
+    /**
+     * 设置编辑Action
+     *
+     * @param editAction 编辑Action
+     */
     public void setEditAction(Runnable editAction) {
         this.editAction = editAction;
     }
 
+    /**
+     * 设置删除Action
+     *
+     * @param deleteAction 删除Action
+     */
     public void setDeleteAction(Runnable deleteAction) {
         this.deleteAction = deleteAction;
     }

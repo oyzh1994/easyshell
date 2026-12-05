@@ -33,7 +33,7 @@ import java.util.zip.InflaterInputStream;
  * HTTP 工作区工具方法。
  *
  * @author oyzh
- * @since 2026-11-07
+ * @since 2026-11-08
  */
 public final class ShellHttpUtil {
 
@@ -67,6 +67,9 @@ public final class ShellHttpUtil {
             "sql"
     };
 
+    /**
+     * 构造ShellHttpUtil实例
+     */
     private ShellHttpUtil() {
     }
 
@@ -414,6 +417,12 @@ public final class ShellHttpUtil {
         return "bin";
     }
 
+    /**
+     * 判断是否为文本Content
+     *
+     * @param contentType content类型
+     * @return 是否满足条件
+     */
     public static boolean isTextContent(String contentType) {
         if (StringUtil.isBlank(contentType)) {
             return true;
@@ -638,6 +647,9 @@ public final class ShellHttpUtil {
      * 响应体超过限制异常。
      */
     public static class ResponseTooLargeException extends IOException {
+        /**
+         * 构造ResponseTooLargeException实例
+         */
         public ResponseTooLargeException() {
             super("Response body exceeds the maximum size");
         }
@@ -657,6 +669,7 @@ public final class ShellHttpUtil {
      * 解压 gzip 数据。
      *
      * @param body 数据
+     * @param maxBytes 最大值字节数组
      * @return 解压结果
      * @throws IOException 解压异常
      */
@@ -670,6 +683,7 @@ public final class ShellHttpUtil {
      * 解压 deflate 数据。
      *
      * @param body 数据
+     * @param maxBytes 最大值字节数组
      * @return 解压结果
      * @throws IOException 解压异常
      */
@@ -679,6 +693,14 @@ public final class ShellHttpUtil {
         }
     }
 
+    /**
+     * 获取inflate
+     *
+     * @param body 内容
+     * @param maxBytes 最大值字节数组
+     * @return 结果集合
+     * @throws IOException 异常
+     */
     private static byte[] inflate(byte[] body, long maxBytes) throws IOException {
         try (InflaterInputStream input = new InflaterInputStream(new ByteArrayInputStream(body))) {
             return readLimited(input, maxBytes);

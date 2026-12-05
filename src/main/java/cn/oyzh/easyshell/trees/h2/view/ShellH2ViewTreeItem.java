@@ -43,7 +43,7 @@ import java.util.List;
  * H2视图节点
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2025-11-06
  */
 public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeItemValue, H2View, ShellH2Client, ShellH2ViewsTreeItem> {
 
@@ -387,9 +387,6 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
         ShellH2ViewFactory.exportData(this.client(), this.viewName());
     }
 
-    /**
-     * 查看视图信息
-     */
     @Override
     public void showInfo() {
         ShellInfoViewFactory.viewInfo(this::loadViewInfo);
@@ -451,11 +448,6 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
         ShellH2EventUtil.viewChanged(this.client(), this.schema(), oldName, newName);
     }
 
-    /**
-     * 追加导出菜单
-     *
-     * @param items 菜单列表
-     */
     @Override
     protected void appendMenuItems(List<MenuItem> items) {
         items.add(MenuItemHelper.exportData(this::export));

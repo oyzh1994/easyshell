@@ -34,7 +34,7 @@ import java.util.List;
  * redis键列表节点
  *
  * @author oyzh
- * @since 2026-11-07
+ * @since 2025-09-01
  */
 public class ShellRedisKeysTreeItem extends ShellRedisTreeItem<ShellRedisKeysTreeItemValue> {
 
@@ -233,9 +233,6 @@ public class ShellRedisKeysTreeItem extends ShellRedisTreeItem<ShellRedisKeysTre
         }
     }
 
-    /**
-     * 加载子节点
-     */
     @Override
     public void loadChild() {
         if (!this.isLoading()) {

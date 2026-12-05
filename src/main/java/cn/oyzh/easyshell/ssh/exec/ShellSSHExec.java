@@ -203,6 +203,8 @@ public class ShellSSHExec implements AutoCloseable {
     /**
      * nvidia-smi 在部分 Windows 环境中可能被同名程序占用并返回无关内容，
      * 只有包含驱动或 GPU 标志的输出才可信。
+     *
+     * @param output 输出
      */
     private static boolean isNvidiaSmiOutput(String output) {
         return StringUtil.isNotBlank(output)

@@ -24,6 +24,11 @@ public class LLMSessionStoreTest {
 
     private static Path workDirectory;
 
+    /**
+     * 执行before类处理
+     *
+     * @throws Exception 异常
+     */
     @BeforeClass
     public static void beforeClass() throws Exception {
         workDirectory = Files.createTempDirectory("easyshell-llm-session-");
@@ -33,6 +38,11 @@ public class LLMSessionStoreTest {
         JdbcManager.dialect = JdbcDialect.SQLITE;
     }
 
+    /**
+     * 执行after类处理
+     *
+     * @throws Exception 异常
+     */
     @AfterClass
     public static void afterClass() throws Exception {
         JdbcManager.destroy();
@@ -48,6 +58,9 @@ public class LLMSessionStoreTest {
         }
     }
 
+    /**
+     * 执行persistsUpdates令牌UsagePer会话处理
+     */
     @Test
     public void persistsAndUpdatesTokenUsagePerSession() {
         LLMSessionStore store = new LLMSessionStore();
@@ -80,6 +93,9 @@ public class LLMSessionStoreTest {
         assertEquals(2_500, updated.getTokenUsageStats().lastDurationMillis());
     }
 
+    /**
+     * 执行persistsPer模型CapabilityOverrides处理
+     */
     @Test
     public void persistsPerModelCapabilityOverrides() {
         LLMModelCapabilityStore store = new LLMModelCapabilityStore();

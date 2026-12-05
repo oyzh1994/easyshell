@@ -17,7 +17,7 @@ import cn.oyzh.fx.plus.util.ClipboardUtil;
  * MariaDB记录属性
  *
  * @author oyzh
- * @since 2026-10-09
+ * @since 2025-11-06
  */
 public class MariadbRecordProperty extends DBRecordProperty {
 

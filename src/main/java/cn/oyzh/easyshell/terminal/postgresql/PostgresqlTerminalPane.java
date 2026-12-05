@@ -40,7 +40,7 @@ import java.util.List;
  * PostgreSQL终端文本域
  *
  * @author oyzh
- * @since 2026-06-16
+ * @since 2026-11-06
  */
 public class PostgresqlTerminalPane extends DBTerminalPane {
 
@@ -321,9 +321,6 @@ public class PostgresqlTerminalPane extends DBTerminalPane {
 //        this.saveFontSize();
 //    }
 
-    /**
-     * 保存字体大小
-     */
     @Override
     protected void saveFontSize() {
         ShellSetting setting = ShellSettingStore.SETTING;
@@ -798,6 +795,12 @@ public class PostgresqlTerminalPane extends DBTerminalPane {
         return sb.toString();
     }
 
+    /**
+     * 格式化终端值
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private String formatTerminalValue(Object value) {
         if (value == null) {
             return "NULL";

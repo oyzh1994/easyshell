@@ -45,9 +45,6 @@ public class ZKDynamicCommandHandler extends ZKTerminalCommandHandler<TerminalCo
         this.descriptor = ZKCommandRegistry.find(commandName).orElse(null);
     }
 
-    /**
-     * 使用 ZooKeeper 命令分词规则解析命令。
-     */
     @Override
     public TerminalCommand parseCommand(String line) {
         List<String> words = ZKCommandTokenizer.tokenize(line);
@@ -72,9 +69,6 @@ public class ZKDynamicCommandHandler extends ZKTerminalCommandHandler<TerminalCo
         return args;
     }
 
-    /**
-     * 补全 ZooKeeper 节点路径或命令选项。
-     */
     @Override
     public boolean completion(String line, ZKTerminalPane terminal) {
         List<String> words = ZKCommandTokenizer.tokenize(line);
@@ -87,6 +81,10 @@ public class ZKDynamicCommandHandler extends ZKTerminalCommandHandler<TerminalCo
 
     /**
      * 根据命令用法补全可选参数。
+     *
+     * @param line 行
+     * @param input 输入
+     * @param terminal 终端
      */
     private boolean completeOption(String line, String input, ZKTerminalPane terminal) {
         if (descriptor == null || !input.startsWith("-")) {
@@ -115,6 +113,10 @@ public class ZKDynamicCommandHandler extends ZKTerminalCommandHandler<TerminalCo
 
     /**
      * 查询父节点并补全 ZooKeeper 节点路径。
+     *
+     * @param line 行
+     * @param path 路径
+     * @param terminal 终端
      */
     private boolean completePath(String line, String path, ZKTerminalPane terminal) {
         try {

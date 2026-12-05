@@ -14,6 +14,9 @@ import static org.junit.Assert.assertTrue;
 
 public class ShellLocalCommandExecutorTest {
 
+    /**
+     * 执行executes命令Captures输出处理
+     */
     @Test
     public void executesCommandAndCapturesOutput() {
         try (ShellLocalCommandExecutor executor = new ShellLocalCommandExecutor()) {
@@ -26,6 +29,9 @@ public class ShellLocalCommandExecutorTest {
         }
     }
 
+    /**
+     * 执行capturesExit代码Standard错误处理
+     */
     @Test
     public void capturesExitCodeAndStandardError() {
         String command = OSUtil.isWindows()
@@ -39,6 +45,9 @@ public class ShellLocalCommandExecutorTest {
         }
     }
 
+    /**
+     * 执行preservesQuoted命令Arguments处理
+     */
     @Test
     public void preservesQuotedCommandArguments() {
         String quote = String.valueOf((char) 34);
@@ -51,6 +60,11 @@ public class ShellLocalCommandExecutorTest {
         }
     }
 
+    /**
+     * 执行usesSpecifiedWorking目录处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     public void usesSpecifiedWorkingDirectory() throws IOException {
         Path directory = Files.createTempDirectory("easyshell-local-tool-");
@@ -72,6 +86,9 @@ public class ShellLocalCommandExecutorTest {
         }
     }
 
+    /**
+     * 执行terminates命令After超时时间处理
+     */
     @Test
     public void terminatesCommandAfterTimeout() {
         String command = OSUtil.isWindows()

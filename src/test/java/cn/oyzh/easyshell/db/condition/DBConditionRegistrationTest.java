@@ -23,6 +23,9 @@ import static org.junit.Assert.assertTrue;
  */
 public class DBConditionRegistrationTest {
 
+    /**
+     * 执行registersCommonConditionsForEverySQLDialect处理
+     */
     @Test
     public void registersCommonConditionsForEverySqlDialect() {
         Db2ConditionUtil.ensureRegistered();

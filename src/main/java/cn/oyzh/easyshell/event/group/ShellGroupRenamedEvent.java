@@ -12,10 +12,20 @@ import cn.oyzh.easyshell.util.ShellI18nHelper;
  */
 public class ShellGroupRenamedEvent extends Event<String> implements EventFormatter {
 
+    /**
+     * 获取旧名称
+     *
+     * @return 获取到的旧名称
+     */
     public String getOldName() {
         return oldName;
     }
 
+    /**
+     * 设置旧名称
+     *
+     * @param oldName 旧名称
+     */
     public void setOldName(String oldName) {
         this.oldName = oldName;
     }

@@ -16,6 +16,9 @@ import cn.oyzh.fx.db.object.DBObject;
  */
 public class DamengIndex extends DBObject implements DBIndex, ObjectCopier<DamengIndex> {
 
+    /**
+     * 构造DamengIndex实例
+     */
     public DamengIndex() {
     }
 

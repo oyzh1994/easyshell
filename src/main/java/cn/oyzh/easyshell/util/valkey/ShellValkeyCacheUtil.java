@@ -13,7 +13,18 @@ import java.nio.charset.StandardCharsets;
  * @since 2025-09-01
  */
 public class ShellValkeyCacheUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellValkeyCacheUtil() {
+    }
 
+    /**
+     * 获取base目录
+     *
+     * @param hashCode hash代码
+     * @return 结果字符串
+     */
     private static String baseDir(int hashCode) {
         return ShellConst.getKeyCachePath() + hashCode;
     }

@@ -16,6 +16,9 @@ import cn.oyzh.fx.db.object.DBObject;
  */
 public class PostgresqlIndex extends DBObject implements DBIndex, ObjectCopier<PostgresqlIndex> {
 
+    /**
+     * 构造PostgresqlIndex实例
+     */
     public PostgresqlIndex() {
     }
 

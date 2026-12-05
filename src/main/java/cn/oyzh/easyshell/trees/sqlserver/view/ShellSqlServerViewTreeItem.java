@@ -151,9 +151,6 @@ public class ShellSqlServerViewTreeItem extends ShellDBViewTreeItem<ShellDBObjec
         }
     }
 
-    /**
-     * 查看视图信息
-     */
     @Override
     public void showInfo() {
         ShellInfoViewFactory.viewInfo(this::loadViewInfo);

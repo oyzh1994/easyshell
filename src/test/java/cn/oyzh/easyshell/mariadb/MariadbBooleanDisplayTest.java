@@ -17,6 +17,11 @@ import static org.junit.Assert.assertTrue;
 
 public class MariadbBooleanDisplayTest {
 
+    /**
+     * 启动JavaFx
+     *
+     * @throws Exception 异常
+     */
     @BeforeClass
     public static void startJavaFx() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -28,6 +33,11 @@ public class MariadbBooleanDisplayTest {
         assertTrue("JavaFX toolkit startup timed out", startup.await(20, TimeUnit.SECONDS));
     }
 
+    /**
+     * 执行tinyIntOneUsesBoolean控件Formatting处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void tinyIntOneUsesBooleanControlAndFormatting() throws Throwable {
         AtomicReference<Throwable> error = new AtomicReference<>();

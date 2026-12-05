@@ -17,7 +17,7 @@ import java.util.List;
  * HTTP 环境变量实体。
  *
  * @author oyzh
- * @since 2026-11-07
+ * @since 2026-11-08
  */
 @Table("t_http_environment")
 public class ShellHttpEnvironment implements Serializable {
@@ -53,39 +53,84 @@ public class ShellHttpEnvironment implements Serializable {
     @JSONField(serialize = false, deserialize = false)
     private transient List<ShellHttpKeyValue> values;
 
+    /**
+     * 获取标识
+     *
+     * @return 获取到的标识
+     */
     public String getId() {
         return id;
     }
 
+    /**
+     * 设置标识
+     *
+     * @param id 标识
+     */
     public void setId(String id) {
         this.id = id;
     }
 
+    /**
+     * 获取Iid
+     *
+     * @return 获取到的Iid
+     */
     public String getIid() {
         return iid;
     }
 
+    /**
+     * 设置Iid
+     *
+     * @param iid 参数
+     */
     public void setIid(String iid) {
         this.iid = iid;
     }
 
+    /**
+     * 获取名称
+     *
+     * @return 获取到的名称
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * 设置名称
+     *
+     * @param name 名称
+     */
     public void setName(String name) {
         this.name = name;
     }
 
+    /**
+     * 获取值列表JSON
+     *
+     * @return 获取到的值列表JSON
+     */
     public String getValuesJson() {
         return valuesJson;
     }
 
+    /**
+     * 设置值列表JSON
+     *
+     * @param valuesJson 值列表JSON
+     */
     public void setValuesJson(String valuesJson) {
         this.valuesJson = valuesJson;
         this.values = null;
     }
 
+    /**
+     * 获取值列表
+     *
+     * @return 获取到的值列表
+     */
     @JSONField(serialize = false, deserialize = false)
     public List<ShellHttpKeyValue> getValues() {
         if (this.values == null) {
@@ -103,6 +148,11 @@ public class ShellHttpEnvironment implements Serializable {
         return this.values;
     }
 
+    /**
+     * 设置值列表
+     *
+     * @param values 值列表
+     */
     public void setValues(List<ShellHttpKeyValue> values) {
         this.values = values;
         this.valuesJson = JSONUtil.toJson(values);

@@ -24,6 +24,11 @@ public class PostgresqlQueryResultValueTest {
         DBColumnFieldManager.registerInitializer(DBDialect.POSTGRESQL, ShellPostgresqlColumnUtil::init);
     }
 
+    /**
+     * 执行keepsBytea值AsBinary处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void keepsByteaValueAsBinary() throws Exception {
         PostgresqlColumn column = new PostgresqlColumn("c_bytea");
@@ -41,6 +46,11 @@ public class PostgresqlQueryResultValueTest {
         assertSame(bytes, record.getProperty(column.getName()).get());
     }
 
+    /**
+     * 执行keepsBit值AsBinaryBits处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void keepsBitValueAsBinaryBits() throws Exception {
         PostgresqlColumn column = new PostgresqlColumn("c_bit");
@@ -52,6 +62,11 @@ public class PostgresqlQueryResultValueTest {
         assertArrayEquals(new byte[]{1}, (byte[]) parsed);
     }
 
+    /**
+     * 执行readsXML值As文本处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void readsXmlValueAsText() throws Exception {
         PostgresqlColumn column = new PostgresqlColumn("c_xml");
@@ -79,6 +94,14 @@ public class PostgresqlQueryResultValueTest {
 
     private static final class TestQueryResult extends ShellPostgresqlQueryResult {
 
+        /**
+         * 解析
+         *
+         * @param column 列
+         * @param value 值
+         * @return 处理结果
+         * @throws Exception 异常
+         */
         private Object parse(PostgresqlColumn column, Object value) throws Exception {
             return this.parseValue(column, value);
         }

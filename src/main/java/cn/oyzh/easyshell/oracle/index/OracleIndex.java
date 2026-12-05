@@ -17,6 +17,9 @@ import cn.oyzh.fx.db.object.DBObject;
  */
 public class OracleIndex extends DBObject implements DBIndex, ObjectCopier<OracleIndex>, ObjectComparator<OracleIndex> {
 
+    /**
+     * 构造OracleIndex实例
+     */
     public OracleIndex() {
     }
 
@@ -43,12 +46,6 @@ public class OracleIndex extends DBObject implements DBIndex, ObjectCopier<Oracl
         this.copyIndex(index);
     }
 
-    /**
-     * 比较是否为同一个索引
-     *
-     * @param index 索引
-     * @return 结果
-     */
     @Override
     public boolean compare(OracleIndex index) {
         return index != null && StringUtil.equalsIgnoreCase(this.getName(), index.getName());

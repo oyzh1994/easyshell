@@ -19,6 +19,9 @@ import javafx.util.Callback;
  */
 public class LLMProviderActiveTableColumn extends FXTableColumn<LLMProvider, LLMProvider> {
 
+    /**
+     * 构造LLMProviderActiveTableColumn实例
+     */
     public LLMProviderActiveTableColumn() {
         this.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue()));
         this.setCellFactory(this.cellFactory());
@@ -37,6 +40,9 @@ public class LLMProviderActiveTableColumn extends FXTableColumn<LLMProvider, LLM
 
         private boolean updating;
 
+        /**
+         * 构造ActiveCell实例
+         */
         private ActiveCell() {
             this.toggleSwitch.setText(null);
             this.toggleSwitch.selectedChanged((observable, oldValue, newValue) -> {

@@ -13,9 +13,6 @@ public class ZKTerminalHelpHandler extends BaseTerminalHelpHandler<ZKTerminalPan
     /** 当前实例。 */
     public static final ZKTerminalHelpHandler INSTANCE = new ZKTerminalHelpHandler();
 
-    /**
-     * 输出 ZooKeeper 命令帮助。
-     */
     @Override
     public void help(String input, ZKTerminalPane terminal) {
         terminal.outputByPrompt(ZKHelpCommandHandler.render(input));

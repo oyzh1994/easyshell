@@ -25,7 +25,7 @@ import java.util.List;
  * 由 ShellSqlServerTypeFileWriter/ShellSqlServerSqlTypeFileWriter 的方言逻辑合并而来。
  *
  * @author oyzh
- * @since 2026-12-03
+ * @since 2026-11-06
  */
 public class ShellSqlServerDataFormatter extends ShellDBDataFormatter {
 

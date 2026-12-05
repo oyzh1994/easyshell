@@ -45,6 +45,9 @@ public class ShellMongoViewInfoController extends StageController {
 
     private ShellMongoViewTreeItem treeItem;
 
+    /**
+     * 初始化信息
+     */
     private void initInfo() {
         MongoView view = this.treeItem.dbItem()
                 .selectView(this.treeItem.viewName());

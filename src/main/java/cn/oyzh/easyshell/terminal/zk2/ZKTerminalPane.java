@@ -36,7 +36,7 @@ import java.util.Set;
  * 基于动态命令发现的 ZooKeeper v2 终端。
  *
  * @author oyzh
- * @since 2026-10-20
+ * @since 2025-09-01
  */
 public class ZKTerminalPane extends TerminalPane {
 
@@ -284,13 +284,15 @@ public class ZKTerminalPane extends TerminalPane {
         }
     }
 
+    /**
+     * 获取ShellConnect
+     *
+     * @return 处理结果
+     */
     public ShellConnect shellConnect() {
         return this.client == null ? null : this.client.getShellConnect();
     }
 
-    /**
-     * 查找静态命令处理器，其余输入交给动态命令处理器。
-     */
     @Override
     protected TerminalCommandHandler findHandler(String input) {
         TerminalCommandHandler<?, ?> handler = TerminalManager.findHandler(TERMINAL_NAME, input);

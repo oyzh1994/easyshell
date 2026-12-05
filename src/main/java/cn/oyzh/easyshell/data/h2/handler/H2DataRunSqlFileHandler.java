@@ -17,7 +17,7 @@ import java.util.regex.Pattern;
 /**
  * H2 SQL 文件执行处理器。
  *
- * @since 2026-11-02
+ * @since 2026-11-29
  */
 public class H2DataRunSqlFileHandler extends DBDataRunFileHandler<String> {
 
@@ -28,6 +28,12 @@ public class H2DataRunSqlFileHandler extends DBDataRunFileHandler<String> {
 
     private final ShellH2Client client;
 
+    /**
+     * 构造H2DataRunSqlFileHandler实例
+     *
+     * @param client 客户端
+     * @param dbName 数据库名称
+     */
     public H2DataRunSqlFileHandler(ShellH2Client client, String dbName) {
         super(DBDialect.H2);
         this.dbName = dbName;
@@ -102,6 +108,12 @@ public class H2DataRunSqlFileHandler extends DBDataRunFileHandler<String> {
         return false;
     }
 
+    /**
+     * 判断是否为SchemaStatement
+     *
+     * @param sql SQL
+     * @return 是否满足条件
+     */
     private boolean isSchemaStatement(String sql) {
         String value = sql.stripLeading().toUpperCase();
         return value.startsWith("CREATE SCHEMA ")
@@ -110,6 +122,12 @@ public class H2DataRunSqlFileHandler extends DBDataRunFileHandler<String> {
                 || value.startsWith("SET SCHEMA ");
     }
 
+    /**
+     * 获取dropTriggerSQL
+     *
+     * @param sql SQL
+     * @return 结果字符串
+     */
     private String dropTriggerSql(String sql) {
         Matcher matcher = CREATE_TRIGGER.matcher(sql);
         if (!matcher.find()) {
@@ -129,6 +147,12 @@ public class H2DataRunSqlFileHandler extends DBDataRunFileHandler<String> {
                 + H2GeneratorUtil.qualified(schema, trigger);
     }
 
+    /**
+     * 去除引号
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String unquote(String value) {
         if (StringUtil.isBlank(value)) {
             return value;

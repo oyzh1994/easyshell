@@ -55,62 +55,98 @@ public class ShellSSLConfig implements Serializable, ObjectCopier<ShellSSLConfig
     @Column
     private String caCrt;
 
-    /** 获取所属连接id */
+    /**
+     * 获取所属连接id
+     */
     public String getIid() {
         return iid;
     }
 
-    /** 设置所属连接id */
+    /**
+     * 设置所属连接id
+     *
+     * @param iid 参数
+     */
     public void setIid(String iid) {
         this.iid = iid;
     }
 
-    /** 获取数据id */
+    /**
+     * 获取数据id
+     */
     public String getId() {
         return id;
     }
 
-    /** 设置数据id */
+    /**
+     * 设置数据id
+     *
+     * @param id 标识
+     */
     public void setId(String id) {
         this.id = id;
     }
 
-    /** 获取客户端密钥 */
+    /**
+     * 获取客户端密钥
+     */
     public String getClientKey() {
         return clientKey;
     }
 
-    /** 设置客户端密钥 */
+    /**
+     * 设置客户端密钥
+     *
+     * @param clientKey 客户端键
+     */
     public void setClientKey(String clientKey) {
         this.clientKey = clientKey;
     }
 
-    /** 获取客户端证书 */
+    /**
+     * 获取客户端证书
+     */
     public String getClientCrt() {
         return clientCrt;
     }
 
-    /** 设置客户端证书 */
+    /**
+     * 设置客户端证书
+     *
+     * @param clientCrt 客户端Crt
+     */
     public void setClientCrt(String clientCrt) {
         this.clientCrt = clientCrt;
     }
 
-    /** 获取ca证书 */
+    /**
+     * 获取ca证书
+     */
     public String getCaCrt() {
         return caCrt;
     }
 
-    /** 设置ca证书 */
+    /**
+     * 设置ca证书
+     *
+     * @param caCrt caCrt
+     */
     public void setCaCrt(String caCrt) {
         this.caCrt = caCrt;
     }
 
-    /** 获取客户端密码 */
+    /**
+     * 获取客户端密码
+     */
     public String getClientPwd() {
         return clientPwd;
     }
 
-    /** 设置客户端密码 */
+    /**
+     * 设置客户端密码
+     *
+     * @param clientPwd 客户端Pwd
+     */
     public void setClientPwd(String clientPwd) {
         this.clientPwd = clientPwd;
     }

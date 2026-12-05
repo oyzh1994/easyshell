@@ -91,6 +91,11 @@ public class Db2ComplexTypeClientIntegrationTest {
     private static JdbcDriverManager testDriverManager;
     private static Path workDirectory;
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Throwable 异常
+     */
     @BeforeClass
     public static void setUp() throws Throwable {
         Assume.assumeTrue("DB2 endpoint is not reachable", isReachable(HOST, PORT));
@@ -115,6 +120,9 @@ public class Db2ComplexTypeClientIntegrationTest {
         workDirectory = Files.createTempDirectory("easyshell-db2-complex-");
     }
 
+    /**
+     * 清理测试环境
+     */
     @AfterClass
     public static void tearDown() {
         try {
@@ -136,12 +144,18 @@ public class Db2ComplexTypeClientIntegrationTest {
         }
     }
 
+    /**
+     * 重置Tables
+     */
     @Before
     public void resetTables() {
         resetComplexTable(sourceClient, SOURCE_SCHEMA, true);
         resetComplexTable(targetClient, TARGET_SCHEMA, false);
     }
 
+    /**
+     * 执行queriesSearchesComplex表视图Through客户端条目处理
+     */
     @Test
     public void queriesAndSearchesComplexTableAndViewThroughClientEntry() {
         Db2Record inserted = insertSeed(sourceClient, SOURCE_SCHEMA);
@@ -195,6 +209,9 @@ public class Db2ComplexTypeClientIntegrationTest {
                 "alpha O'Reilly 中文 😀");
     }
 
+    /**
+     * 执行editsEveryComplex列Through客户端条目处理
+     */
     @Test
     public void editsEveryComplexColumnThroughClientEntry() {
         Db2Record inserted = insertSeed(sourceClient, SOURCE_SCHEMA);
@@ -270,6 +287,9 @@ public class Db2ComplexTypeClientIntegrationTest {
         assertTrue(selectRows(sourceClient, SOURCE_SCHEMA).isEmpty());
     }
 
+    /**
+     * 执行rejectsOut范围DecimalThrough视图BeforeJdbcConversion处理
+     */
     @Test
     public void rejectsOutOfRangeDecimalThroughViewBeforeJdbcConversion() {
         Db2Record inserted = insertSeed(sourceClient, SOURCE_SCHEMA);
@@ -311,6 +331,9 @@ public class Db2ComplexTypeClientIntegrationTest {
                 .getFirst().getValue("DECIMAL_VALUE")));
     }
 
+    /**
+     * 执行insertsUiStyle记录UsingMaterialized列Defaults处理
+     */
     @Test
     public void insertsUiStyleRecordUsingMaterializedColumnDefaults() {
         DBColumns<Db2Column> columns = new DBColumns<>(sourceClient.selectColumns(
@@ -353,6 +376,9 @@ public class Db2ComplexTypeClientIntegrationTest {
         assertVirtualText(inserted, "ui-default-row");
     }
 
+    /**
+     * 执行insertsUiStyle记录Through视图UsingInheritedDefaults处理
+     */
     @Test
     public void insertsUiStyleRecordThroughViewUsingInheritedDefaults() {
         DBColumns<Db2Column> columns = DBColumns.of(
@@ -389,6 +415,9 @@ public class Db2ComplexTypeClientIntegrationTest {
         assertVirtualText(inserted, "view-default-row");
     }
 
+    /**
+     * 执行createsGenerated列表Through客户端条目处理
+     */
     @Test
     public void createsGeneratedColumnTableThroughClientEntry() {
         String tableName = "GENERATED_TYPES";
@@ -458,6 +487,9 @@ public class Db2ComplexTypeClientIntegrationTest {
         }
     }
 
+    /**
+     * 将convertsExisting列转换为IdentityThrough客户端条目
+     */
     @Test
     public void convertsExistingColumnToIdentityThroughClientEntry() {
         String tableName = "DESIGN_IDENTITY";
@@ -514,6 +546,9 @@ public class Db2ComplexTypeClientIntegrationTest {
         }
     }
 
+    /**
+     * 执行createsTriggerWithoutTrailingSemicolonThrough客户端条目处理
+     */
     @Test
     public void createsTriggerWithoutTrailingSemicolonThroughClientEntry() {
         String sourceTable = "TRIGGER_SOURCE";
@@ -552,6 +587,9 @@ public class Db2ComplexTypeClientIntegrationTest {
         }
     }
 
+    /**
+     * 执行insertsMultipleTriggersGenerated键Through客户端条目处理
+     */
     @Test
     public void insertsWithMultipleTriggersAndGeneratedKeyThroughClientEntry() {
         String sourceTable = "MULTI_TRIGGER_SOURCE";
@@ -614,6 +652,9 @@ public class Db2ComplexTypeClientIntegrationTest {
         }
     }
 
+    /**
+     * 执行altersIndexed列类型Through客户端条目处理
+     */
     @Test
     public void altersIndexedColumnTypeThroughClientEntry() {
         String tableName = "INDEXED_COLUMN";
@@ -680,6 +721,11 @@ public class Db2ComplexTypeClientIntegrationTest {
         }
     }
 
+    /**
+     * 执行exportsImportsComplex表InEverySupported格式处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void exportsAndImportsComplexTableInEverySupportedFormat() throws Exception {
         insertSeed(sourceClient, SOURCE_SCHEMA);
@@ -719,6 +765,11 @@ public class Db2ComplexTypeClientIntegrationTest {
         }
     }
 
+    /**
+     * 执行transportsComplex表Its视图BetweenSchemas处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void transportsComplexTableAndItsViewBetweenSchemas() throws Exception {
         insertSeed(sourceClient, SOURCE_SCHEMA);
@@ -757,6 +808,11 @@ public class Db2ComplexTypeClientIntegrationTest {
         assertVirtualText(targetViewRecords.getFirst(), "alpha O'Reilly 中文 😀");
     }
 
+    /**
+     * 执行transportsOnlyExplicitlySelectedCustomTypes处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void transportsOnlyExplicitlySelectedCustomTypes() throws Exception {
         String selectedName = "TRANSPORT_SELECTED_TYPE";
@@ -804,6 +860,12 @@ public class Db2ComplexTypeClientIntegrationTest {
         }
     }
 
+    /**
+     * 打开客户端
+     *
+     * @return 处理结果
+     * @throws Throwable 异常
+     */
     private static ShellDb2Client openClient() throws Throwable {
         ShellConnect connect = new ShellConnect();
         connect.setType(ShellPrototype.DB2);
@@ -819,6 +881,12 @@ public class Db2ComplexTypeClientIntegrationTest {
         return client;
     }
 
+    /**
+     * 获取simple表参数
+     *
+     * @param tableName 表名称
+     * @return 处理结果
+     */
     private static DBTableCreateParam<Db2Table> simpleTableParam(String tableName) {
         Db2Table table = new Db2Table();
         table.setSchema(SOURCE_SCHEMA);
@@ -839,6 +907,12 @@ public class Db2ComplexTypeClientIntegrationTest {
         return param;
     }
 
+    /**
+     * 创建Schema
+     *
+     * @param client 客户端
+     * @param schema 参数
+     */
     private static void createSchema(ShellDb2Client client, String schema) {
         if (!client.existSchema(schema)) {
             Db2Schema db2Schema = new Db2Schema();
@@ -847,6 +921,12 @@ public class Db2ComplexTypeClientIntegrationTest {
         }
     }
 
+    /**
+     * 执行dropSchema处理
+     *
+     * @param client 客户端
+     * @param schema 参数
+     */
     private static void dropSchema(ShellDb2Client client, String schema) {
         try {
             for (Connection connection : client.getConnManager().getConnections().values()) {
@@ -864,6 +944,13 @@ public class Db2ComplexTypeClientIntegrationTest {
         }
     }
 
+    /**
+     * 重置Complex表
+     *
+     * @param client 客户端
+     * @param schema 参数
+     * @param createView 创建视图
+     */
     private static void resetComplexTable(ShellDb2Client client, String schema, boolean createView) {
         dropObject(client, schema, VIEW, "VIEW");
         dropObject(client, schema, TABLE, "TABLE");
@@ -901,6 +988,14 @@ public class Db2ComplexTypeClientIntegrationTest {
         }
     }
 
+    /**
+     * 执行drop对象处理
+     *
+     * @param client 客户端
+     * @param schema 参数
+     * @param name 名称
+     * @param type 类型
+     */
     private static void dropObject(ShellDb2Client client, String schema,
                                    String name, String type) {
         try {
@@ -910,6 +1005,13 @@ public class Db2ComplexTypeClientIntegrationTest {
         }
     }
 
+    /**
+     * 执行drop类型处理
+     *
+     * @param client 客户端
+     * @param schema 参数
+     * @param name 名称
+     */
     private static void dropType(ShellDb2Client client, String schema, String name) {
         try {
             client.dropType(null, schema, name, "T");
@@ -917,11 +1019,25 @@ public class Db2ComplexTypeClientIntegrationTest {
         }
     }
 
+    /**
+     * 获取类型InSchema
+     *
+     * @param schema 参数
+     * @param type 类型
+     * @return 处理结果
+     */
     private static Db2TypeDefinition typeInSchema(String schema, Db2TypeDefinition type) {
         type.setSchema(schema);
         return type;
     }
 
+    /**
+     * 获取db2类型
+     *
+     * @param name 名称
+     * @param sourceType 来源类型
+     * @return 处理结果
+     */
     private static Db2TypeDefinition db2Type(String name, String sourceType) {
         Db2TypeDefinition type = new Db2TypeDefinition();
         type.setName(name);
@@ -930,6 +1046,13 @@ public class Db2ComplexTypeClientIntegrationTest {
         return type;
     }
 
+    /**
+     * 插入Seed
+     *
+     * @param client 客户端
+     * @param schema 参数
+     * @return 处理结果
+     */
     private static Db2Record insertSeed(ShellDb2Client client, String schema) {
         DBColumns<Db2Column> columns = new DBColumns<>(client.selectColumns(
                 new DBColumnSelectParam(schema, schema, TABLE)));
@@ -955,12 +1078,27 @@ public class Db2ComplexTypeClientIntegrationTest {
         return loadSingle(client, schema, number(returnedId).longValue());
     }
 
+    /**
+     * 加载Single
+     *
+     * @param client 客户端
+     * @param schema 参数
+     * @param id 标识
+     * @return 处理结果
+     */
     private static Db2Record loadSingle(ShellDb2Client client, String schema, long id) {
         return selectRows(client, schema).stream()
                 .filter(record -> number(record.getValue("ID")).longValue() == id)
                 .findFirst().orElseThrow();
     }
 
+    /**
+     * 查询Rows
+     *
+     * @param client 客户端
+     * @param schema 参数
+     * @return 结果集合
+     */
     private static List<Db2Record> selectRows(ShellDb2Client client, String schema) {
         DBRecordSelectParam<Db2Column, Db2RecordPrimaryKey> param = new DBRecordSelectParam<>(null, schema);
         param.setSchema(schema);
@@ -971,6 +1109,13 @@ public class Db2ComplexTypeClientIntegrationTest {
         return client.selectRecords(param);
     }
 
+    /**
+     * 获取primary键
+     *
+     * @param record 记录
+     * @param id 标识
+     * @return 处理结果
+     */
     private static Db2RecordPrimaryKey primaryKey(Db2Record record, long id) {
         Db2RecordPrimaryKey primaryKey = new Db2RecordPrimaryKey();
         primaryKey.init(record.getColumns().column("ID"), record);
@@ -978,6 +1123,16 @@ public class Db2ComplexTypeClientIntegrationTest {
         return primaryKey;
     }
 
+    /**
+     * 执行export表处理
+     *
+     * @param client 客户端
+     * @param schema 参数
+     * @param tableName 表名称
+     * @param format 格式
+     * @param file 文件
+     * @throws Exception 异常
+     */
     private static void exportTable(ShellDb2Client client, String schema, String tableName,
                                     String format, Path file) throws Exception {
         List<Db2Column> columns = client.selectColumns(
@@ -1000,6 +1155,15 @@ public class Db2ComplexTypeClientIntegrationTest {
         handler.doAction();
     }
 
+    /**
+     * 执行import表处理
+     *
+     * @param schema 参数
+     * @param tableName 表名称
+     * @param format 格式
+     * @param file 文件
+     * @throws Exception 异常
+     */
     private static void importTable(String schema, String tableName,
                                     String format, Path file) throws Exception {
         ShellDataImportFile importFile = new ShellDataImportFile();
@@ -1025,6 +1189,11 @@ public class Db2ComplexTypeClientIntegrationTest {
         handler.doAction();
     }
 
+    /**
+     * 获取seed值列表
+     *
+     * @return 结果字符串
+     */
     private static Map<String, Object> seedValues() {
         Map<String, Object> values = new LinkedHashMap<>();
         values.put("SMALLINT_VALUE", (short) 12);
@@ -1050,6 +1219,11 @@ public class Db2ComplexTypeClientIntegrationTest {
         return values;
     }
 
+    /**
+     * 获取updated值列表
+     *
+     * @return 结果字符串
+     */
     private static Map<String, Object> updatedValues() {
         Map<String, Object> values = new LinkedHashMap<>();
         values.put("SMALLINT_VALUE", (short) -7);
@@ -1075,6 +1249,12 @@ public class Db2ComplexTypeClientIntegrationTest {
         return values;
     }
 
+    /**
+     * 获取blob
+     *
+     * @param length 长度
+     * @return 结果集合
+     */
     private static byte[] blob(int length) {
         byte[] bytes = new byte[length];
         for (int i = 0; i < bytes.length; i++) {
@@ -1083,6 +1263,12 @@ public class Db2ComplexTypeClientIntegrationTest {
         return bytes;
     }
 
+    /**
+     * 断言值列表
+     *
+     * @param expected 参数
+     * @param record 记录
+     */
     private static void assertValues(Map<String, Object> expected, Db2Record record) {
         for (Map.Entry<String, Object> entry : expected.entrySet()) {
             Object actual = record.getValue(entry.getKey());
@@ -1111,12 +1297,23 @@ public class Db2ComplexTypeClientIntegrationTest {
         }
     }
 
+    /**
+     * 断言Virtual文本
+     *
+     * @param record 记录
+     * @param varchar 参数
+     */
     private static void assertVirtualText(Db2Record record, String varchar) {
         Db2Column virtual = record.getColumns().column("VIRTUAL_TEXT");
         assertNotNull(virtual);
         assertEquals(varchar + "-virtual", record.getValue("VIRTUAL_TEXT"));
     }
 
+    /**
+     * 断言Generated列
+     *
+     * @param record 记录
+     */
     private static void assertGeneratedColumn(Db2Record record) {
         Db2Column virtual = record.getColumns().column("VIRTUAL_TEXT");
         assertNotNull(virtual);
@@ -1124,12 +1321,24 @@ public class Db2ComplexTypeClientIntegrationTest {
         assertFalse(virtual.isDmlWritable());
     }
 
+    /**
+     * 规范化时间
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String normalizeTime(Object value) {
         String text = value.toString();
         int whitespace = text.indexOf(' ');
         return whitespace >= 0 ? text.substring(whitespace + 1) : text;
     }
 
+    /**
+     * 规范化Timestamp
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String normalizeTimestamp(String value) {
         String text = value.replace('T', ' ');
         while (text.matches(".*\\d{2}:\\d{2}:\\d{2}\\.0+$")) {
@@ -1138,15 +1347,36 @@ public class Db2ComplexTypeClientIntegrationTest {
         return text;
     }
 
+    /**
+     * 获取数值
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private static Number number(Object value) {
         return Objects.requireNonNull((Number) value);
     }
 
+    /**
+     * 获取属性
+     *
+     * @param property 属性
+     * @param environment 参数
+     * @param defaultValue 默认值值
+     * @return 结果字符串
+     */
     private static String property(String property, String environment, String defaultValue) {
         return System.getProperty(property,
                 System.getenv().getOrDefault(environment, defaultValue));
     }
 
+    /**
+     * 判断是否为Reachable
+     *
+     * @param host 主机
+     * @param port 端口
+     * @return 是否满足条件
+     */
     private static boolean isReachable(String host, int port) {
         try (Socket socket = new Socket()) {
             socket.connect(new InetSocketAddress(host, port), 1000);
@@ -1156,6 +1386,18 @@ public class Db2ComplexTypeClientIntegrationTest {
         }
     }
 
+    /**
+     * 获取视图Records
+     *
+     * @param client 客户端
+     * @param schema 参数
+     * @param viewName 视图名称
+     * @param start 参数
+     * @param limit 限制
+     * @param filters 参数
+     * @param columns 参数
+     * @return 结果集合
+     */
     private static List<Db2Record> viewRecords(ShellDb2Client client, String schema, String viewName,
                                                Long start, Long limit,
                                                List<? extends cn.oyzh.fx.db.record.DBRecordFilter> filters,

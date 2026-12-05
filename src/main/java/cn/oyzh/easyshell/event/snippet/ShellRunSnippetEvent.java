@@ -15,10 +15,20 @@ public class ShellRunSnippetEvent extends Event<String>   {
      */
     private boolean runAll;
 
+    /**
+     * 判断是否为RunAll
+     *
+     * @return 是否满足条件
+     */
     public boolean isRunAll() {
         return runAll;
     }
 
+    /**
+     * 设置RunAll
+     *
+     * @param runAll runAll
+     */
     public void setRunAll(boolean runAll) {
         this.runAll = runAll;
     }

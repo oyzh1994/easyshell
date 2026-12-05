@@ -73,6 +73,11 @@ public class Db2TableDesignClientIntegrationTest {
     private static ShellDb2Client client;
     private static JdbcDriverManager testDriverManager;
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Throwable 异常
+     */
     @BeforeClass
     public static void setUp() throws Throwable {
         Assume.assumeTrue("DB2 endpoint is not reachable", isReachable(HOST, PORT));
@@ -98,6 +103,9 @@ public class Db2TableDesignClientIntegrationTest {
         }
     }
 
+    /**
+     * 清理测试环境
+     */
     @AfterClass
     public static void tearDown() {
         try {
@@ -647,6 +655,13 @@ public class Db2TableDesignClientIntegrationTest {
         }
     }
 
+    /**
+     * 获取identity列
+     *
+     * @param name 名称
+     * @param primaryKey primary键
+     * @return 处理结果
+     */
     private static Db2Column identityColumn(String name, boolean primaryKey) {
         Db2Column column = new Db2Column(name);
         column.setType("INTEGER");
@@ -658,6 +673,16 @@ public class Db2TableDesignClientIntegrationTest {
         return column;
     }
 
+    /**
+     * 获取列
+     *
+     * @param name 名称
+     * @param type 类型
+     * @param size 大小
+     * @param nullable 参数
+     * @param comment 参数
+     * @return 处理结果
+     */
     private static Db2Column column(String name, String type, int size,
                                     boolean nullable, String comment) {
         Db2Column column = new Db2Column(name);
@@ -668,6 +693,13 @@ public class Db2TableDesignClientIntegrationTest {
         return column;
     }
 
+    /**
+     * 检查
+     *
+     * @param name 名称
+     * @param clause 参数
+     * @return 处理结果
+     */
     private static Db2Check check(String name, String clause) {
         Db2Check check = new Db2Check(name);
         check.setCreated(true);
@@ -675,6 +707,14 @@ public class Db2TableDesignClientIntegrationTest {
         return check;
     }
 
+    /**
+     * 获取索引
+     *
+     * @param name 名称
+     * @param unique 参数
+     * @param columns 参数
+     * @return 处理结果
+     */
     private static Db2Index index(String name, boolean unique, String... columns) {
         Db2Index index = new Db2Index();
         index.setCreated(true);
@@ -685,6 +725,16 @@ public class Db2TableDesignClientIntegrationTest {
         return index;
     }
 
+    /**
+     * 获取foreign键
+     *
+     * @param name 名称
+     * @param column 列
+     * @param referencedTable referenced表
+     * @param referencedColumn referenced列
+     * @param deletePolicy 删除Policy
+     * @return 处理结果
+     */
     private static Db2ForeignKey foreignKey(String name, String column,
                                             String referencedTable,
                                             String referencedColumn,
@@ -701,6 +751,14 @@ public class Db2TableDesignClientIntegrationTest {
         return foreignKey;
     }
 
+    /**
+     * 获取trigger
+     *
+     * @param name 名称
+     * @param policy 参数
+     * @param definition 参数
+     * @return 处理结果
+     */
     private static Db2Trigger trigger(String name, String policy, String definition) {
         Db2Trigger trigger = new Db2Trigger();
         trigger.setCreated(true);
@@ -710,11 +768,25 @@ public class Db2TableDesignClientIntegrationTest {
         return trigger;
     }
 
+    /**
+     * 插入日志
+     *
+     * @param logTable 日志表
+     * @param event 事件
+     * @return 结果字符串
+     */
     private static String insertLog(String logTable, String event) {
         return "INSERT INTO " + quoted(logTable)
                 + "(\"event\") VALUES ('" + event + "')";
     }
 
+    /**
+     * 获取表
+     *
+     * @param name 名称
+     * @param comment 参数
+     * @return 处理结果
+     */
     private static Db2Table table(String name, String comment) {
         Db2Table table = new Db2Table();
         table.setSchema(SCHEMA);
@@ -723,6 +795,13 @@ public class Db2TableDesignClientIntegrationTest {
         return table;
     }
 
+    /**
+     * 创建参数
+     *
+     * @param table 表
+     * @param columns 参数
+     * @return 处理结果
+     */
     private static DBTableCreateParam<Db2Table> createParam(Db2Table table, List<Db2Column> columns) {
         for (Db2Column column : columns) {
             column.setSchema(table.getSchema());
@@ -734,6 +813,13 @@ public class Db2TableDesignClientIntegrationTest {
         return param;
     }
 
+    /**
+     * 获取alter参数
+     *
+     * @param table 表
+     * @param columns 参数
+     * @return 处理结果
+     */
     private static DBTableAlertParam<Db2Table> alterParam(Db2Table table, List<Db2Column> columns) {
         DBTableAlertParam<Db2Table> param = new DBTableAlertParam<>(table);
         param.setTable(table);
@@ -743,6 +829,11 @@ public class Db2TableDesignClientIntegrationTest {
         return param;
     }
 
+    /**
+     * 创建Identity键表
+     *
+     * @param tableName 表名称
+     */
     private static void createIdentityKeyTable(String tableName) {
         Db2Table table = table(tableName, null);
         client.createTable(createParam(table, List.of(
@@ -750,78 +841,180 @@ public class Db2TableDesignClientIntegrationTest {
                 column("name", "VARCHAR", 20, false, null))));
     }
 
+    /**
+     * 插入Identity键行
+     *
+     * @param tableName 表名称
+     * @return 处理结果
+     */
     private static long insertIdentityKeyRow(String tableName) {
         execute("INSERT INTO " + quoted(tableName) + "(\"name\") VALUES ('parent')");
         return queryLong("SELECT \"id\" AS \"value\" FROM " + quoted(tableName)
                 + " ORDER BY \"id\" DESC FETCH FIRST 1 ROW ONLY");
     }
 
+    /**
+     * 获取columns
+     *
+     * @param tableName 表名称
+     * @return 处理结果
+     */
     private static DBColumns<Db2Column> columns(String tableName) {
         return new DBColumns<>(client.selectColumns(
                 new DBColumnSelectParam(SCHEMA, SCHEMA, tableName)));
     }
 
+    /**
+     * 查找列
+     *
+     * @param columns 参数
+     * @param name 名称
+     * @return 处理结果
+     */
     private static Db2Column findColumn(List<Db2Column> columns, String name) {
         return columns.stream().filter(column -> equalsName(column.getName(), name))
                 .findFirst().orElse(null);
     }
 
+    /**
+     * 查找索引
+     *
+     * @param indexes 参数
+     * @param name 名称
+     * @return 处理结果
+     */
     private static Db2Index findIndex(List<Db2Index> indexes, String name) {
         return indexes.stream().filter(index -> equalsName(index.getName(), name))
                 .findFirst().orElse(null);
     }
 
+    /**
+     * 查找Check
+     *
+     * @param checks 参数
+     * @param name 名称
+     * @return 处理结果
+     */
     private static Db2Check findCheck(List<Db2Check> checks, String name) {
         return checks.stream().filter(check -> equalsName(check.getName(), name))
                 .findFirst().orElse(null);
     }
 
+    /**
+     * 查找Foreign键
+     *
+     * @param foreignKeys foreignKeys
+     * @param name 名称
+     * @return 处理结果
+     */
     private static Db2ForeignKey findForeignKey(List<Db2ForeignKey> foreignKeys, String name) {
         return foreignKeys.stream().filter(fk -> equalsName(fk.getName(), name))
                 .findFirst().orElse(null);
     }
 
+    /**
+     * 查找Trigger
+     *
+     * @param triggers 参数
+     * @param name 名称
+     * @return 处理结果
+     */
     private static Db2Trigger findTrigger(List<Db2Trigger> triggers, String name) {
         return triggers.stream().filter(trigger -> equalsName(trigger.getName(), name))
                 .findFirst().orElse(null);
     }
 
+    /**
+     * 比较名称
+     *
+     * @param left 参数
+     * @param right 参数
+     * @return 是否满足条件
+     */
     private static boolean equalsName(String left, String right) {
         return left != null && right != null && left.equalsIgnoreCase(right);
     }
 
+    /**
+     * 执行
+     *
+     * @param sql SQL
+     * @return 处理结果
+     */
     private static ShellDb2ExecuteResult execute(String sql) {
         DBQueryResults<ShellDb2ExecuteResult> results = executeSql(sql);
         assertTrue(results.getErrMsg(), results.isSuccess());
         return results.getResults().getFirst();
     }
 
+    /**
+     * 执行SQL
+     *
+     * @param sql SQL
+     * @return 处理结果
+     */
     private static DBQueryResults<ShellDb2ExecuteResult> executeSql(String sql) {
         return client.executeSql(null, SCHEMA, sql);
     }
 
+    /**
+     * 查询First
+     *
+     * @param sql SQL
+     * @return 处理结果
+     */
     private static Db2Record queryFirst(String sql) {
         return execute(sql).getRecords().getFirst();
     }
 
+    /**
+     * 查询Long
+     *
+     * @param sql SQL
+     * @return 处理结果
+     */
     private static long queryLong(String sql) {
         return number(queryFirst(sql).getValue("value")).longValue();
     }
 
+    /**
+     * 查询Strings
+     *
+     * @param sql SQL
+     * @return 结果字符串
+     */
     private static List<String> queryStrings(String sql) {
         return execute(sql).getRecords().stream()
                 .map(record -> Objects.toString(record.getValue("value"), null))
                 .toList();
     }
 
+    /**
+     * 获取数值
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private static Number number(Object value) {
         return Objects.requireNonNull((Number) value);
     }
 
+    /**
+     * 获取quoted
+     *
+     * @param tableName 表名称
+     * @return 结果字符串
+     */
     private static String quoted(String tableName) {
         return "\"" + SCHEMA + "\".\"" + tableName + "\"";
     }
 
+    /**
+     * 打开客户端
+     *
+     * @return 处理结果
+     * @throws Throwable 异常
+     */
     private static ShellDb2Client openClient() throws Throwable {
         ShellConnect connect = new ShellConnect();
         connect.setType(ShellPrototype.DB2);
@@ -837,6 +1030,11 @@ public class Db2TableDesignClientIntegrationTest {
         return db2Client;
     }
 
+    /**
+     * 执行drop对象处理
+     *
+     * @param tableName 表名称
+     */
     private static void dropObject(String tableName) {
         try {
             client.executeSqlSimple(null, SCHEMA, "DROP TABLE " + quoted(tableName));
@@ -844,11 +1042,26 @@ public class Db2TableDesignClientIntegrationTest {
         }
     }
 
+    /**
+     * 获取属性
+     *
+     * @param property 属性
+     * @param environment 参数
+     * @param defaultValue 默认值值
+     * @return 结果字符串
+     */
     private static String property(String property, String environment, String defaultValue) {
         return System.getProperty(property,
                 System.getenv().getOrDefault(environment, defaultValue));
     }
 
+    /**
+     * 判断是否为Reachable
+     *
+     * @param host 主机
+     * @param port 端口
+     * @return 是否满足条件
+     */
     private static boolean isReachable(String host, int port) {
         try (Socket socket = new Socket()) {
             socket.connect(new InetSocketAddress(host, port), 1000);

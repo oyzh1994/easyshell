@@ -14,6 +14,11 @@ import java.util.List;
  */
 
 public class ShellZKEventUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellZKEventUtil() {
+    }
 
     // /**
     //  * 节点acl修改事件

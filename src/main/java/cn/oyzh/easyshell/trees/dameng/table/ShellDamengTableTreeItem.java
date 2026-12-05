@@ -198,9 +198,6 @@ public class ShellDamengTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
         }
     }
 
-    /**
-     * 查看表信息
-     */
     @Override
     public void showInfo() {
         ShellInfoViewFactory.tableInfo(this::loadTableInfo);

@@ -13,16 +13,25 @@ import static org.junit.Assert.assertTrue;
  */
 public class ShellDataTransportSelectionTest {
 
+    /**
+     * 执行nullSelectionKeepsLegacyAutomaticDependencyBehavior处理
+     */
     @Test
     public void nullSelectionKeepsLegacyAutomaticDependencyBehavior() {
         assertTrue(ShellDataTransportSelection.contains(null, "ADDRESS_TYPE"));
     }
 
+    /**
+     * 执行emptySelectionExplicitlySelectsNothing处理
+     */
     @Test
     public void emptySelectionExplicitlySelectsNothing() {
         assertFalse(ShellDataTransportSelection.contains(List.of(), "ADDRESS_TYPE"));
     }
 
+    /**
+     * 执行nonEmptySelectionMatchesOnlySelectedNames处理
+     */
     @Test
     public void nonEmptySelectionMatchesOnlySelectedNames() {
         DBDataTransportObject selected = new DBDataTransportObject();

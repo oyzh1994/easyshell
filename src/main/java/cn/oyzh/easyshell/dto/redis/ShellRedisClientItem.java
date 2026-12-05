@@ -39,62 +39,98 @@ public class ShellRedisClientItem {
      */
     private String idle;
 
-    /** 获取编号 */
+    /**
+     * 获取编号
+     */
     public int getIndex() {
         return index;
     }
 
-    /** 设置编号 */
+    /**
+     * 设置编号
+     *
+     * @param index 索引
+     */
     public void setIndex(int index) {
         this.index = index;
     }
 
-    /** 获取地址 */
+    /**
+     * 获取地址
+     */
     public String getAddr() {
         return addr;
     }
 
-    /** 设置地址 */
+    /**
+     * 设置地址
+     *
+     * @param addr 参数
+     */
     public void setAddr(String addr) {
         this.addr = addr;
     }
 
-    /** 获取标记 */
+    /**
+     * 获取标记
+     */
     public String getFlags() {
         return flags;
     }
 
-    /** 设置标记 */
+    /**
+     * 设置标记
+     *
+     * @param flags 参数
+     */
     public void setFlags(String flags) {
         this.flags = flags;
     }
 
-    /** 获取当前db */
+    /**
+     * 获取当前db
+     */
     public String getDb() {
         return db;
     }
 
-    /** 设置当前db */
+    /**
+     * 设置当前db
+     *
+     * @param db 数据库
+     */
     public void setDb(String db) {
         this.db = db;
     }
 
-    /** 获取存活时间 */
+    /**
+     * 获取存活时间
+     */
     public String getAge() {
         return age;
     }
 
-    /** 设置存活时间 */
+    /**
+     * 设置存活时间
+     *
+     * @param age 参数
+     */
     public void setAge(String age) {
         this.age = age;
     }
 
-    /** 获取空闲时间 */
+    /**
+     * 获取空闲时间
+     */
     public String getIdle() {
         return idle;
     }
 
-    /** 设置空闲时间 */
+    /**
+     * 设置空闲时间
+     *
+     * @param idle 参数
+     */
     public void setIdle(String idle) {
         this.idle = idle;
     }

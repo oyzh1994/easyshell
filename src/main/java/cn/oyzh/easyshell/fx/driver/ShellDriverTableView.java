@@ -45,58 +45,128 @@ public class ShellDriverTableView extends FXTableView<JdbcDriver> {
 
     private Runnable openDirAction;
 
+    /**
+     * 获取ImportAction
+     *
+     * @return 获取到的ImportAction
+     */
     public Runnable getImportAction() {
         return importAction;
     }
 
+    /**
+     * 设置ImportAction
+     *
+     * @param importAction importAction
+     */
     public void setImportAction(Runnable importAction) {
         this.importAction = importAction;
     }
 
+    /**
+     * 获取InstallAction
+     *
+     * @return 获取到的InstallAction
+     */
     public Runnable getInstallAction() {
         return installAction;
     }
 
+    /**
+     * 设置InstallAction
+     *
+     * @param installAction installAction
+     */
     public void setInstallAction(Runnable installAction) {
         this.installAction = installAction;
     }
 
+    /**
+     * 获取InstalledAction
+     *
+     * @return 获取到的InstalledAction
+     */
     public Runnable getInstalledAction() {
         return installedAction;
     }
 
+    /**
+     * 设置InstalledAction
+     *
+     * @param installedAction installedAction
+     */
     public void setInstalledAction(Runnable installedAction) {
         this.installedAction = installedAction;
     }
 
+    /**
+     * 获取移除Action
+     *
+     * @return 获取到的移除Action
+     */
     public Runnable getRemoveAction() {
         return removeAction;
     }
 
+    /**
+     * 设置移除Action
+     *
+     * @param removeAction 移除Action
+     */
     public void setRemoveAction(Runnable removeAction) {
         this.removeAction = removeAction;
     }
 
+    /**
+     * 获取VerifyAction
+     *
+     * @return 获取到的VerifyAction
+     */
     public Runnable getVerifyAction() {
         return verifyAction;
     }
 
+    /**
+     * 设置VerifyAction
+     *
+     * @param verifyAction verifyAction
+     */
     public void setVerifyAction(Runnable verifyAction) {
         this.verifyAction = verifyAction;
     }
 
+    /**
+     * 获取RefreshAction
+     *
+     * @return 获取到的RefreshAction
+     */
     public Runnable getRefreshAction() {
         return refreshAction;
     }
 
+    /**
+     * 设置RefreshAction
+     *
+     * @param refreshAction refreshAction
+     */
     public void setRefreshAction(Runnable refreshAction) {
         this.refreshAction = refreshAction;
     }
 
+    /**
+     * 获取Open目录Action
+     *
+     * @return 获取到的Open目录Action
+     */
     public Runnable getOpenDirAction() {
         return openDirAction;
     }
 
+    /**
+     * 设置Open目录Action
+     *
+     * @param openDirAction open目录Action
+     */
     public void setOpenDirAction(Runnable openDirAction) {
         this.openDirAction = openDirAction;
     }

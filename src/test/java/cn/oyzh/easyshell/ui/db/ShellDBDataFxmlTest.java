@@ -32,6 +32,11 @@ import static org.junit.Assert.assertTrue;
  */
 public class ShellDBDataFxmlTest {
 
+    /**
+     * 启动JavaFx
+     *
+     * @throws Exception 异常
+     */
     @BeforeClass
     public static void startJavaFx() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -43,6 +48,11 @@ public class ShellDBDataFxmlTest {
         assertTrue("JavaFX toolkit startup timed out", startup.await(20, TimeUnit.SECONDS));
     }
 
+    /**
+     * 执行数据Pages加载处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void dataPagesLoad() throws Throwable {
         AtomicReference<Throwable> error = new AtomicReference<>();
@@ -80,6 +90,9 @@ public class ShellDBDataFxmlTest {
         }
     }
 
+    /**
+     * 执行capabilitiesMatchLegacyPages处理
+     */
     @Test
     public void capabilitiesMatchLegacyPages() {
         // 关系型数据库：导出含sql，导入不含sql
@@ -118,6 +131,12 @@ public class ShellDBDataFxmlTest {
         }
     }
 
+    /**
+     * 断言Equals
+     *
+     * @param expected 参数
+     * @param actual 参数
+     */
     private static void assertEquals(Object expected, Object actual) {
         org.junit.Assert.assertEquals(expected, actual);
     }

@@ -29,6 +29,9 @@ import static org.junit.Assert.assertEquals;
  */
 public class ManualPrimaryKeyRecordDataTest {
 
+    /**
+     * 执行includesManualPrimary键ForEverySQL记录模型处理
+     */
     @Test
     public void includesManualPrimaryKeyForEverySqlRecordModel() {
         DamengColumn damengCode = column(new DamengColumn("CODE"));
@@ -85,43 +88,104 @@ public class ManualPrimaryKeyRecordDataTest {
         assertManualKey(sqlite.getRecordData());
     }
 
+    /**
+     * 断言Manual键
+     *
+     * @param data 数据
+     */
     private static void assertManualKey(DBRecordData data) {
         assertEquals("C", data.value("CODE"));
         assertEquals("aa", data.value("LABEL"));
     }
 
+    /**
+     * 获取列
+     *
+     * @param column 列
+     * @return 处理结果
+     */
     private static DamengColumn column(DamengColumn column) {
         return column(column, "VARCHAR", 1);
     }
 
+    /**
+     * 获取列
+     *
+     * @param column 列
+     * @return 处理结果
+     */
     private static MysqlColumn column(MysqlColumn column) {
         return column(column, "VARCHAR", 1);
     }
 
+    /**
+     * 获取列
+     *
+     * @param column 列
+     * @return 处理结果
+     */
     private static MariadbColumn column(MariadbColumn column) {
         return column(column, "VARCHAR", 1);
     }
 
+    /**
+     * 获取列
+     *
+     * @param column 列
+     * @return 处理结果
+     */
     private static OracleColumn column(OracleColumn column) {
         return column(column, "VARCHAR2", 1);
     }
 
+    /**
+     * 获取列
+     *
+     * @param column 列
+     * @return 处理结果
+     */
     private static PostgresqlColumn column(PostgresqlColumn column) {
         return column(column, "VARCHAR", 1);
     }
 
+    /**
+     * 获取列
+     *
+     * @param column 列
+     * @return 处理结果
+     */
     private static SqlServerColumn column(SqlServerColumn column) {
         return column(column, "VARCHAR", 1);
     }
 
+    /**
+     * 获取列
+     *
+     * @param column 列
+     * @return 处理结果
+     */
     private static H2Column column(H2Column column) {
         return column(column, "VARCHAR", 1);
     }
 
+    /**
+     * 获取列
+     *
+     * @param column 列
+     * @return 处理结果
+     */
     private static SQLiteColumn column(SQLiteColumn column) {
         return column(column, "TEXT", 1);
     }
 
+    /**
+     * 获取列
+     *
+     * @param column 列
+     * @param type 类型
+     * @param size 大小
+     * @return 处理结果
+     */
     private static DamengColumn column(DamengColumn column, String type, int size) {
         column.setType(type);
         column.setSize(size);
@@ -129,6 +193,14 @@ public class ManualPrimaryKeyRecordDataTest {
         return column;
     }
 
+    /**
+     * 获取列
+     *
+     * @param column 列
+     * @param type 类型
+     * @param size 大小
+     * @return 处理结果
+     */
     private static MysqlColumn column(MysqlColumn column, String type, int size) {
         column.setType(type);
         column.setSize(size);
@@ -136,6 +208,14 @@ public class ManualPrimaryKeyRecordDataTest {
         return column;
     }
 
+    /**
+     * 获取列
+     *
+     * @param column 列
+     * @param type 类型
+     * @param size 大小
+     * @return 处理结果
+     */
     private static MariadbColumn column(MariadbColumn column, String type, int size) {
         column.setType(type);
         column.setSize(size);
@@ -143,6 +223,14 @@ public class ManualPrimaryKeyRecordDataTest {
         return column;
     }
 
+    /**
+     * 获取列
+     *
+     * @param column 列
+     * @param type 类型
+     * @param size 大小
+     * @return 处理结果
+     */
     private static OracleColumn column(OracleColumn column, String type, int size) {
         column.setType(type);
         column.setSize(size);
@@ -150,6 +238,14 @@ public class ManualPrimaryKeyRecordDataTest {
         return column;
     }
 
+    /**
+     * 获取列
+     *
+     * @param column 列
+     * @param type 类型
+     * @param size 大小
+     * @return 处理结果
+     */
     private static PostgresqlColumn column(PostgresqlColumn column, String type, int size) {
         column.setType(type);
         column.setSize(size);
@@ -157,6 +253,14 @@ public class ManualPrimaryKeyRecordDataTest {
         return column;
     }
 
+    /**
+     * 获取列
+     *
+     * @param column 列
+     * @param type 类型
+     * @param size 大小
+     * @return 处理结果
+     */
     private static SqlServerColumn column(SqlServerColumn column, String type, int size) {
         column.setType(type);
         column.setSize(size);
@@ -164,6 +268,14 @@ public class ManualPrimaryKeyRecordDataTest {
         return column;
     }
 
+    /**
+     * 获取列
+     *
+     * @param column 列
+     * @param type 类型
+     * @param size 大小
+     * @return 处理结果
+     */
     private static H2Column column(H2Column column, String type, int size) {
         column.setType(type);
         column.setSize(size);
@@ -171,6 +283,14 @@ public class ManualPrimaryKeyRecordDataTest {
         return column;
     }
 
+    /**
+     * 获取列
+     *
+     * @param column 列
+     * @param type 类型
+     * @param size 大小
+     * @return 处理结果
+     */
     private static SQLiteColumn column(SQLiteColumn column, String type, int size) {
         column.setType(type);
         column.setSize(size);

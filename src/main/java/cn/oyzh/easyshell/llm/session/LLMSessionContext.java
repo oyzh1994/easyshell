@@ -15,6 +15,12 @@ public record LLMSessionContext(String id,
                                 Integer port,
                                 String user) {
 
+    /**
+     * 从
+     *
+     * @param tab 参数
+     * @return 处理结果
+     */
     public static LLMSessionContext from(LLMSessionTab tab) {
         if (tab == null) {
             return null;
@@ -28,12 +34,22 @@ public record LLMSessionContext(String id,
                 value(tab.getUser()));
     }
 
+    /**
+     * 判断是否available
+     *
+     * @return 是否满足条件
+     */
     public boolean available() {
         return StringUtil.isNotBlank(this.type)
                 || StringUtil.isNotBlank(this.host)
                 || StringUtil.isNotBlank(this.name);
     }
 
+    /**
+     * 获取prompt文本
+     *
+     * @return 结果字符串
+     */
     public String promptText() {
         if (!this.available()) {
             return "";
@@ -67,10 +83,22 @@ public record LLMSessionContext(String id,
                 target);
     }
 
+    /**
+     * 获取值
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String value(String value) {
         return value == null ? "" : value;
     }
 
+    /**
+     * 获取dash
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String dash(String value) {
         return StringUtil.isBlank(value) ? "-" : value;
     }

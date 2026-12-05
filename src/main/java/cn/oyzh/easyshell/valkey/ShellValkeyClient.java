@@ -127,6 +127,11 @@ public class ShellValkeyClient implements ShellBaseClient {
      */
     private String role;
 
+    /**
+     * 获取Role
+     *
+     * @return 获取到的Role
+     */
     public String getRole() {
         return role;
     }
@@ -156,6 +161,11 @@ public class ShellValkeyClient implements ShellBaseClient {
      */
     private final ShellConnect shellConnect;
 
+    /**
+     * 获取ShellConnect
+     *
+     * @return 处理结果
+     */
     public ShellConnect shellConnect() {
         return shellConnect;
     }
@@ -204,6 +214,11 @@ public class ShellValkeyClient implements ShellBaseClient {
         return this.state;
     }
 
+    /**
+     * 构造ShellValkeyClient实例
+     *
+     * @param shellConnect ShellConnect
+     */
     public ShellValkeyClient(ShellConnect shellConnect) {
         this.shellConnect = shellConnect;
         // if (redisConnect.isSSHForward() && redisConnect.getSshConfig() != null) {
@@ -290,6 +305,8 @@ public class ShellValkeyClient implements ShellBaseClient {
 
     /**
      * 初始化客户端
+     *
+     * @param connectTimeout connect超时时间
      */
     private void initClient(int connectTimeout) throws Exception {
         String hostAddr = this.initHost();
@@ -4896,6 +4913,12 @@ public class ShellValkeyClient implements ShellBaseClient {
 
     /**
      * 分批加载命令信息，兼容 valkey-java 对部分命令返回值的解析差异。
+     *
+     * @param jedis 参数
+     * @param names 参数
+     * @param from 参数
+     * @param to 参数
+     * @param result 结果
      */
     private void loadCommandInfo(Jedis jedis, List<String> names, int from, int to,
                                  Map<String, CommandInfo> result) {
@@ -5023,6 +5046,11 @@ public class ShellValkeyClient implements ShellBaseClient {
         }
     }
 
+    /**
+     * 释放命令Resource
+     *
+     * @param jedis 参数
+     */
     void releaseCommandResource(Jedis jedis) {
         this.returnResource(jedis);
     }
@@ -5045,6 +5073,11 @@ public class ShellValkeyClient implements ShellBaseClient {
         return this.shellConnect.getName();
     }
 
+    /**
+     * 获取iid
+     *
+     * @return 结果字符串
+     */
     public String iid() {
         return this.shellConnect.getId();
     }

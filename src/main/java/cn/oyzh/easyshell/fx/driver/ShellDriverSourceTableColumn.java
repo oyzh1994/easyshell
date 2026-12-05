@@ -14,6 +14,9 @@ import javafx.beans.property.ReadOnlyObjectWrapper;
  */
 public class ShellDriverSourceTableColumn extends FXTableColumn<ShellDriverVersionItem, String> {
 
+    /**
+     * 构造ShellDriverSourceTableColumn实例
+     */
     public ShellDriverSourceTableColumn() {
         this.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue().getSourceText()));
         this.setCellFactory(column -> new FXTableCell<>() {

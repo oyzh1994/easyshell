@@ -52,6 +52,9 @@ public final class ShellServerMonitorPane extends FXGridPane {
      */
     private final MetricCard diskCard = new MetricCard(I18nHelper.disk(), "disk", MetricCard.GaugeType.DUAL);
 
+    /**
+     * 构造ShellServerMonitorPane实例
+     */
     public ShellServerMonitorPane() {
         this.getStyleClass().add("server-monitor-pane");
         this.setAlignment(Pos.CENTER_LEFT);
@@ -140,14 +143,32 @@ public final class ShellServerMonitorPane extends FXGridPane {
         this.setVisible(false);
     }
 
+    /**
+     * 获取positive
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private static double positive(double value) {
         return Double.isFinite(value) ? Math.max(0, value) : 0;
     }
 
+    /**
+     * 格式化Percent
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String formatPercent(double value) {
         return format(value) + "%";
     }
 
+    /**
+     * 格式化
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String format(double value) {
         synchronized (NUMBER_FORMAT) {
             return NUMBER_FORMAT.format(value);
@@ -165,6 +186,13 @@ public final class ShellServerMonitorPane extends FXGridPane {
 
         private final FXProgressBar secondaryGauge;
 
+        /**
+         * 构造MetricCard实例
+         *
+         * @param title 参数
+         * @param styleClass style类
+         * @param gaugeType gauge类型
+         */
         MetricCard(String title, String styleClass, GaugeType gaugeType) {
             this.getStyleClass().addAll("server-metric-card", "server-metric-" + styleClass);
             this.setAlignment(Pos.CENTER_LEFT);
@@ -227,15 +255,32 @@ public final class ShellServerMonitorPane extends FXGridPane {
             this.getChildren().addAll(marker, text);
         }
 
+        /**
+         * 设置值
+         *
+         * @param value 值
+         */
         void setValue(String value) {
              this.valueLabel.text(value);
         }
 
+        /**
+         * 设置Percent
+         *
+         * @param value 值
+         */
         void setPercent(double value) {
             this.setValue(formatPercent(value));
             this.setGauge(value);
         }
 
+        /**
+         * 设置Pair
+         *
+         * @param value 值
+         * @param first 参数
+         * @param second 参数
+         */
         void setPair(String value, double first, double second) {
             this.setValue(value);
             if (this.gauge == null || this.secondaryGauge == null) {
@@ -251,6 +296,11 @@ public final class ShellServerMonitorPane extends FXGridPane {
             this.secondaryGauge.setProgress(second / total);
         }
 
+        /**
+         * 设置Gauge
+         *
+         * @param value 值
+         */
         void setGauge(double value) {
             if (this.gauge == null) {
                 return;
@@ -268,6 +318,11 @@ public final class ShellServerMonitorPane extends FXGridPane {
             }
         }
 
+        /**
+         * 设置Tooltip
+         *
+         * @param text 文本
+         */
         void setTooltip(String text) {
             if (text == null || text.isBlank()) {
                 this.valueLabel.setTooltip(null);
@@ -281,6 +336,9 @@ public final class ShellServerMonitorPane extends FXGridPane {
             }
         }
 
+        /**
+         * 设置ResponsiveCard
+         */
         void setResponsiveCard() {
             this.setMinWidth(0);
             this.setPrefWidth(1);

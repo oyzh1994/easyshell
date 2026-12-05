@@ -6,7 +6,7 @@ import cn.oyzh.event.Event;
 /**
  * SQLite 视图结构变更事件。
  *
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellSqliteViewChangedEvent extends Event<String> {
 
@@ -14,22 +14,47 @@ public class ShellSqliteViewChangedEvent extends Event<String> {
 
     private String originalName;
 
+    /**
+     * 获取客户端
+     *
+     * @return 处理结果
+     */
     public ShellSqliteClient client() {
         return this.client;
     }
 
+    /**
+     * 设置客户端
+     *
+     * @param client 客户端
+     */
     public void setClient(ShellSqliteClient client) {
         this.client = client;
     }
 
+    /**
+     * 获取原始值名称
+     *
+     * @return 结果字符串
+     */
     public String originalName() {
         return this.originalName;
     }
 
+    /**
+     * 设置原始值名称
+     *
+     * @param originalName 原始值名称
+     */
     public void setOriginalName(String originalName) {
         this.originalName = originalName;
     }
 
+    /**
+     * 获取视图名称
+     *
+     * @return 结果字符串
+     */
     public String viewName() {
         return this.data();
     }

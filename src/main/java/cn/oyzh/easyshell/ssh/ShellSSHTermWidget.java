@@ -5,6 +5,13 @@ import com.jediterm.core.util.TermSize;
 
 public class ShellSSHTermWidget extends ShellStreamTermWidget {
 
+    /**
+     * 创建TtyConnector
+     *
+     * @param client 客户端
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     public ShellSSHTtyConnector createTtyConnector(ShellSSHClient client) throws Exception {
         ShellSSHTtyConnector connector = new ShellSSHTtyConnector(client);
         connector.terminalSizeProperty().addListener(observable -> this.initPtySize());
@@ -16,11 +23,19 @@ public class ShellSSHTermWidget extends ShellStreamTermWidget {
         return (ShellSSHTtyConnector) super.getTtyConnector();
     }
 
+    /**
+     * 获取客户端
+     *
+     * @return 处理结果
+     */
     public ShellSSHClient client() {
         ShellSSHTtyConnector connector = this.getTtyConnector();
         return connector == null ? null : connector.getClient();
     }
 
+    /**
+     * 初始化Pty大小
+     */
     public void initPtySize() {
         ShellSSHClient client = this.client();
         if (client == null) {

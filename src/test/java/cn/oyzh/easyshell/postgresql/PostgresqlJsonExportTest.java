@@ -28,6 +28,11 @@ public class PostgresqlJsonExportTest {
         DBColumnFieldManager.registerInitializer(DBDialect.POSTGRESQL, ShellPostgresqlColumnUtil::init);
     }
 
+    /**
+     * 执行escapesJsonpathByteaStrings处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void escapesJsonpathAndByteaStrings() throws Exception {
         PostgresqlColumn jsonpath = column("c_jsonpath", "JSONPATH");
@@ -61,6 +66,13 @@ public class PostgresqlJsonExportTest {
         }
     }
 
+    /**
+     * 获取列
+     *
+     * @param name 名称
+     * @param type 类型
+     * @return 处理结果
+     */
     private static PostgresqlColumn column(String name, String type) {
         PostgresqlColumn column = new PostgresqlColumn(name);
         column.setType(type);

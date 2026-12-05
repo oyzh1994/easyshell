@@ -10,7 +10,7 @@ import cn.oyzh.fx.db.object.DBObject;
  * H2 字段。
  *
  * @author oyzh
- * @since 2026-11-28
+ * @since 2026-11-03
  */
 public class H2Column extends DBObject implements DBColumn, ObjectCopier<H2Column> {
 
@@ -160,11 +160,6 @@ public class H2Column extends DBObject implements DBColumn, ObjectCopier<H2Colum
         }
     }
 
-    /**
-     * 复制 H2 字段。
-     *
-     * @param column 源字段
-     */
     @Override
     public void copy(H2Column column) {
         if (column != null) {
@@ -179,11 +174,6 @@ public class H2Column extends DBObject implements DBColumn, ObjectCopier<H2Colum
         }
     }
 
-    /**
-     * 获取数据库方言。
-     *
-     * @return H2 方言
-     */
     @Override
     public DBDialect getDialect() {
         return DBDialect.H2;

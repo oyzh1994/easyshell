@@ -19,6 +19,11 @@ import javafx.stage.Stage;
  */
 public class MediaTest extends Application {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         launch(MediaTest.class, args);
     }
@@ -31,6 +36,11 @@ public class MediaTest extends Application {
         stage.setTitle("code area");
     }
 
+    /**
+     * 执行test1处理
+     *
+     * @param stage 阶段
+     */
     private void test1(Stage stage) {
 
         Button button = new Button("新页面");
@@ -61,6 +71,11 @@ public class MediaTest extends Application {
 
     public static class MediaTestStarter {
 
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         */
         public static void main(String[] args) {
             MediaTest.main(args);
         }

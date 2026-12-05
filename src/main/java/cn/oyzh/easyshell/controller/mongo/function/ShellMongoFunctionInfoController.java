@@ -19,7 +19,7 @@ import javafx.stage.WindowEvent;
  * MongoDB 函数信息。
  *
  * @author oyzh
- * @since 2026-11-26
+ * @since 2025-11-21
  */
 @StageAttribute(
         stageStyle = FXStageStyle.EXTENDED,
@@ -42,6 +42,9 @@ public class ShellMongoFunctionInfoController extends StageController {
 
     private ShellMongoFunctionTreeItem treeItem;
 
+    /**
+     * 初始化信息
+     */
     private void initInfo() {
         MongoFunction function = this.treeItem.dbItem()
                 .selectFunction(this.treeItem.functionName());

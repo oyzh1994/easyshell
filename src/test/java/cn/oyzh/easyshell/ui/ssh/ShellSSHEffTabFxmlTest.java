@@ -34,6 +34,11 @@ import static org.junit.Assert.assertTrue;
  */
 public class ShellSSHEffTabFxmlTest {
 
+    /**
+     * 启动JavaFx
+     *
+     * @throws Exception 异常
+     */
     @BeforeClass
     public static void startJavaFx() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -45,6 +50,11 @@ public class ShellSSHEffTabFxmlTest {
         assertTrue("JavaFX toolkit startup timed out", startup.await(20, TimeUnit.SECONDS));
     }
 
+    /**
+     * 执行monitorPaneLoadsInjectsController处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void monitorPaneLoadsAndInjectsController() throws Throwable {
         AtomicReference<Throwable> error = new AtomicReference<>();
@@ -71,6 +81,11 @@ public class ShellSSHEffTabFxmlTest {
         }
     }
 
+    /**
+     * 执行monitorCardsStayEqualWhen宽度Changes处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void monitorCardsStayEqualWhenWidthChanges() throws Throwable {
         AtomicReference<Throwable> error = new AtomicReference<>();
@@ -93,6 +108,11 @@ public class ShellSSHEffTabFxmlTest {
         }
     }
 
+    /**
+     * 执行monitorPaneFillsRemaining行宽度处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void monitorPaneFillsRemainingRowWidth() throws Throwable {
         AtomicReference<Throwable> error = new AtomicReference<>();
@@ -120,6 +140,11 @@ public class ShellSSHEffTabFxmlTest {
         }
     }
 
+    /**
+     * 执行指标值列表FitAcross字体Families处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void metricValuesFitAcrossFontFamilies() throws Throwable {
         AtomicReference<Throwable> error = new AtomicReference<>();
@@ -144,6 +169,11 @@ public class ShellSSHEffTabFxmlTest {
         }
     }
 
+    /**
+     * 执行gaugeRowsStayAligned处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void gaugeRowsStayAligned() throws Throwable {
         AtomicReference<Throwable> error = new AtomicReference<>();
@@ -181,6 +211,12 @@ public class ShellSSHEffTabFxmlTest {
         }
     }
 
+    /**
+     * 断言指标值列表Fit
+     *
+     * @param family 参数
+     * @param size 大小
+     */
     private static void assertMetricValuesFit(String family, int size) {
         ShellServerMonitorPane pane = new ShellServerMonitorPane();
         pane.showMetrics();
@@ -212,6 +248,12 @@ public class ShellSSHEffTabFxmlTest {
         }
     }
 
+    /**
+     * 应用字体
+     *
+     * @param node 节点
+     * @param font 字体
+     */
     private static void applyFont(Node node, Font font) {
         if (node instanceof FontAdapter adapter) {
             adapter.changeFont(font);
@@ -223,18 +265,38 @@ public class ShellSSHEffTabFxmlTest {
         }
     }
 
+    /**
+     * 获取labels
+     *
+     * @param node 节点
+     * @return 结果集合
+     */
     private static List<Label> labels(Node node) {
         List<Label> labels = new java.util.ArrayList<>();
         collectLabels(node, labels);
         return labels;
     }
 
+    /**
+     * 获取nodesStyle
+     *
+     * @param node 节点
+     * @param styleClass style类
+     * @return 结果集合
+     */
     private static List<Node> nodesWithStyle(Node node, String styleClass) {
         List<Node> nodes = new java.util.ArrayList<>();
         collectNodesWithStyle(node, styleClass, nodes);
         return nodes;
     }
 
+    /**
+     * 收集NodesStyle
+     *
+     * @param node 节点
+     * @param styleClass style类
+     * @param nodes 参数
+     */
     private static void collectNodesWithStyle(Node node, String styleClass, List<Node> nodes) {
         if (node.getStyleClass().contains(styleClass)) {
             nodes.add(node);
@@ -246,6 +308,12 @@ public class ShellSSHEffTabFxmlTest {
         }
     }
 
+    /**
+     * 收集Labels
+     *
+     * @param node 节点
+     * @param labels 参数
+     */
     private static void collectLabels(Node node, List<Label> labels) {
         if (node instanceof Label label) {
             labels.add(label);
@@ -257,6 +325,12 @@ public class ShellSSHEffTabFxmlTest {
         }
     }
 
+    /**
+     * 断言EqualCardWidths
+     *
+     * @param pane 参数
+     * @param width 宽度
+     */
     private static void assertEqualCardWidths(ShellServerMonitorPane pane, double width) {
         pane.resize(width, 30);
         pane.applyCss();
@@ -264,6 +338,12 @@ public class ShellSSHEffTabFxmlTest {
         assertEqualCards(pane, width);
     }
 
+    /**
+     * 断言EqualCards
+     *
+     * @param pane 参数
+     * @param width 宽度
+     */
     private static void assertEqualCards(ShellServerMonitorPane pane, double width) {
         List<Node> cards = pane.getChildrenUnmodifiable().stream().toList();
         assertTrue(cards.size() == 4);

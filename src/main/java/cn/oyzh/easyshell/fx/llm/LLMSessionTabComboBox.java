@@ -22,6 +22,9 @@ public class LLMSessionTabComboBox extends FXComboBox<LLMSessionTab> {
      */
     private final LLMSessionTab unboundItem = new LLMSessionTab(null, I18nResourceBundle.i18nString("shell.llm.unboundTab"));
 
+    /**
+     * 构造LLMSessionTabComboBox实例
+     */
     public LLMSessionTabComboBox() {
         this.addItem(this.unboundItem);
         this.setCellFactory(list -> new LLMSessionTabCell(null));
@@ -108,9 +111,6 @@ public class LLMSessionTabComboBox extends FXComboBox<LLMSessionTab> {
         this.getSelectionModel().select(tab);
     }
 
-    /**
-     * 选中首个真实会话，跳过未绑定选项
-     */
     @Override
     public void selectFirst() {
         for (LLMSessionTab tab : this.getItems()) {
@@ -121,6 +121,11 @@ public class LLMSessionTabComboBox extends FXComboBox<LLMSessionTab> {
         }
     }
 
+    /**
+     * 删除Tab
+     *
+     * @param tabId tab标识
+     */
     public void removeTab(String tabId) {
         LLMSessionTab removed = null;
         for (LLMSessionTab item : this.getItems()) {
@@ -138,6 +143,11 @@ public class LLMSessionTabComboBox extends FXComboBox<LLMSessionTab> {
 
         private final String emptyText;
 
+        /**
+         * 构造LLMSessionTabCell实例
+         *
+         * @param emptyText empty文本
+         */
         private LLMSessionTabCell(String emptyText) {
             this.emptyText = emptyText;
         }

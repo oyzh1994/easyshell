@@ -14,7 +14,7 @@ import java.util.Properties;
  * MariaDB连接管理器
  *
  * @author oyzh
- * @since 2026-10-09
+ * @since 2025-11-07
  */
 public class ShellMariadbConnManager extends DBConnManager {
 

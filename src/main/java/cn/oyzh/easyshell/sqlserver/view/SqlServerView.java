@@ -15,7 +15,7 @@ import cn.oyzh.fx.db.object.DBObject;
  * 此类仅保留 SqlServer 特有的可更新状态初始化标识。</p>
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2025-11-06
  */
 public class SqlServerView extends DBObject implements DBView, ObjectCopier<SqlServerView>, ObjectComparator<SqlServerView> {
 

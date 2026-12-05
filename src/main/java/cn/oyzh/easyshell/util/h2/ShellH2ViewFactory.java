@@ -16,65 +16,156 @@ import cn.oyzh.fx.plus.window.StageManager;
 /**
  * H2 页面工厂。
  *
- * @since 2026-11-28
+ * @since 2026-11-29
  */
 public final class ShellH2ViewFactory {
 
+    /**
+     * 构造ShellH2ViewFactory实例
+     */
     private ShellH2ViewFactory() {
     }
 
+    /**
+     * 执行export数据处理
+     *
+     * @param client 客户端
+     * @param tableName 表名称
+     */
     public static void exportData(ShellH2Client client, String tableName) {
         exportData(client, client.schema(), tableName, 0, null);
     }
 
+    /**
+     * 执行export数据处理
+     *
+     * @param client 客户端
+     * @param dbName 数据库名称
+     * @param tableName 表名称
+     */
     public static void exportData(ShellH2Client client, String dbName, String tableName) {
         exportData(client, dbName, tableName, 0, null);
     }
 
+    /**
+     * 执行export数据处理
+     *
+     * @param client 客户端
+     * @param tableName 表名称
+     * @param exportMode export模式
+     * @param exportTable export表
+     */
     public static void exportData(ShellH2Client client, String tableName, int exportMode,
                                   H2DataExportTable exportTable) {
         exportData(client, client.schema(), tableName, exportMode, exportTable);
     }
 
+    /**
+     * 执行export数据处理
+     *
+     * @param client 客户端
+     * @param dbName 数据库名称
+     * @param tableName 表名称
+     * @param exportMode export模式
+     * @param exportTable export表
+     */
     public static void exportData(ShellH2Client client, String dbName, String tableName,
                                   int exportMode, H2DataExportTable exportTable) {
         ShellDataViewFactory.exportData(client, client.schemaName(dbName), tableName, exportMode, exportTable);
     }
 
+    /**
+     * 执行import数据处理
+     *
+     * @param client 客户端
+     */
     public static void importData(ShellH2Client client) {
         ShellDataViewFactory.importData(client, null);
     }
 
+    /**
+     * 输出数据
+     *
+     * @param client 客户端
+     * @param tableName 表名称
+     */
     public static void dumpData(ShellH2Client client, String tableName) {
         dumpData(client, client.schema(), tableName,
                 StringUtil.isBlank(tableName) ? 0 : 2, 0);
     }
 
+    /**
+     * 输出数据
+     *
+     * @param client 客户端
+     * @param schema 参数
+     * @param tableName 表名称
+     * @param dumpType dump类型
+     */
     public static void dumpData(ShellH2Client client, String schema, String tableName, int dumpType) {
         dumpData(client, schema, tableName, dumpType, 0);
     }
 
+    /**
+     * 输出数据
+     *
+     * @param client 客户端
+     * @param tableName 表名称
+     * @param dumpType dump类型
+     * @param dataType 数据类型
+     */
     public static void dumpData(ShellH2Client client, String tableName, int dumpType, int dataType) {
         dumpData(client, client.schema(), tableName, dumpType, dataType);
     }
 
+    /**
+     * 输出数据
+     *
+     * @param client 客户端
+     * @param schema 参数
+     * @param tableName 表名称
+     * @param dumpType dump类型
+     * @param dataType 数据类型
+     */
     public static void dumpData(ShellH2Client client, String schema, String tableName,
                                 int dumpType, int dataType) {
         ShellDataViewFactory.dumpData(client, schema, tableName, dumpType, dataType);
     }
 
+    /**
+     * 运行SQL文件
+     *
+     * @param client 客户端
+     */
     public static void runSqlFile(ShellH2Client client) {
         runSqlFile(client, client.schema());
     }
 
+    /**
+     * 运行SQL文件
+     *
+     * @param client 客户端
+     * @param schema 参数
+     */
     public static void runSqlFile(ShellH2Client client, String schema) {
         ShellDataViewFactory.runFile(client, schema);
     }
 
+    /**
+     * 执行transport数据处理
+     *
+     * @param connect 参数
+     */
     public static void transportData(ShellConnect connect) {
         transportData(connect, null);
     }
 
+    /**
+     * 执行transport数据处理
+     *
+     * @param connect 参数
+     * @param schema 参数
+     */
     public static void transportData(ShellConnect connect, String schema) {
         ShellDataViewFactory.transportData(connect, schema);
     }

@@ -18,6 +18,11 @@ public class LLMAttachmentCacheTest {
 
     private Path root;
 
+    /**
+     * 执行cleanup处理
+     *
+     * @throws IOException 异常
+     */
     @After
     public void cleanup() throws IOException {
         if (this.root != null && Files.exists(this.root)) {
@@ -29,6 +34,11 @@ public class LLMAttachmentCacheTest {
         }
     }
 
+    /**
+     * 执行copies文件Into缓存WithoutChangingContent处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     public void copiesFileIntoCacheWithoutChangingContent() throws IOException {
         this.root = Files.createTempDirectory("llm-attachment-cache-");

@@ -17,7 +17,7 @@ import java.util.Locale;
  * hook 不修改用户配置文件，shell 退出后自动失效。
  *
  * @author oyzh
- * @since 2026-10-24
+ * @since 2026-10-25
  */
 public final class ShellOscShellIntegration {
 
@@ -69,6 +69,9 @@ public final class ShellOscShellIntegration {
      */
     private static final long POWERSHELL_READ_HOOK_MILLIS = 500L;
 
+    /**
+     * 构造ShellOscShellIntegration实例
+     */
     private ShellOscShellIntegration() {
     }
 
@@ -144,6 +147,11 @@ public final class ShellOscShellIntegration {
         return true;
     }
 
+    /**
+     * 休眠
+     *
+     * @param millis 参数
+     */
     private static void sleep(long millis) {
         try {
             Thread.sleep(millis);
@@ -185,6 +193,8 @@ public final class ShellOscShellIntegration {
 
     /**
      * 获取 Windows shell 的安装命令
+     *
+     * @param shellName Shell名称
      */
     private static Command windowsCommand(String shellName) {
         return switch (shellName) {
@@ -200,6 +210,8 @@ public final class ShellOscShellIntegration {
     /**
      * 获取 FreeBSD shell 的安装命令。FreeBSD 的 /bin/csh 实际为 tcsh，
      * /bin/sh 支持在 PS1 中使用 \e、\w、\a 等提示符转义。
+     *
+     * @param shellName Shell名称
      */
     private static Command freeBsdCommand(String shellName) {
         if ("sh".equals(shellName)) {
@@ -211,6 +223,8 @@ public final class ShellOscShellIntegration {
     /**
      * 获取 OpenBSD shell 的安装命令。OpenBSD 的 /bin/sh 与 /bin/ksh 均为 ksh，
      * 提示符原生支持 \e、\w、\a，可直接通过 PS1 上报目录且无需修改历史配置。
+     *
+     * @param shellName Shell名称
      */
     private static Command openBsdCommand(String shellName) {
         return switch (shellName) {
@@ -221,6 +235,8 @@ public final class ShellOscShellIntegration {
 
     /**
      * 获取通用 Unix shell 的安装命令
+     *
+     * @param shellName Shell名称
      */
     private static Command unixCommand(String shellName) {
         return switch (shellName) {

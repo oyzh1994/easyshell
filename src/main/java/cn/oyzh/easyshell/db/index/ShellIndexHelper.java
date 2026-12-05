@@ -18,6 +18,11 @@ import java.util.regex.Pattern;
  * @since 2026-11-28
  */
 public class ShellIndexHelper {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellIndexHelper() {
+    }
 
     /**
      * 创建索引语句匹配模式
@@ -134,6 +139,9 @@ public class ShellIndexHelper {
 
     /**
      * 生成重命名后的标识符，保留原有模式前缀与引号风格
+     *
+     * @param token 令牌
+     * @param newName new名称
      */
     private static String renameIdentifier(String token, String newName) {
         if (StringUtil.isBlank(token)) {

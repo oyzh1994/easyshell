@@ -33,7 +33,7 @@ import cn.oyzh.fx.db.param.DBColumnSelectParam;
 /**
  * H2 设计器与数据工具集成测试：ALTER 序列、克隆、导出、导入、dump、SQL 文件执行。
  *
- * @since 2026-11-28
+ * @since 2026-11-29
  */
 public class H2DesignAndDataTest {
 
@@ -47,11 +47,21 @@ public class H2DesignAndDataTest {
 
     private Path tempDir;
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Exception 异常
+     */
     @Before
     public void setUp() throws Exception {
         this.tempDir = Files.createTempDirectory("easyshell-h2-data-test-");
     }
 
+    /**
+     * 清理测试环境
+     *
+     * @throws Exception 异常
+     */
     @After
     public void tearDown() throws Exception {
         if (this.tempDir != null && Files.exists(this.tempDir)) {
@@ -59,6 +69,12 @@ public class H2DesignAndDataTest {
         }
     }
 
+    /**
+     * 连接
+     *
+     * @param file 文件
+     * @return 处理结果
+     */
     private ShellConnect connect(Path file) {
         ShellConnect connect = new ShellConnect();
         connect.setName(file.getFileName().toString());
@@ -203,6 +219,11 @@ public class H2DesignAndDataTest {
         }
     }
 
+    /**
+     * 测试JSON日期时间RoundTrip
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testJsonDateAndTimeRoundTrip() throws Throwable {
         ShellH2Client client = new ShellH2Client(
@@ -391,6 +412,11 @@ public class H2DesignAndDataTest {
         }
     }
 
+    /**
+     * 测试RunDumpInto目标SchemaRewrites来源Schema
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testRunDumpIntoTargetSchemaRewritesSourceSchema() throws Throwable {
         ShellH2Client client = new ShellH2Client(
@@ -433,6 +459,11 @@ public class H2DesignAndDataTest {
         }
     }
 
+    /**
+     * 测试RunSQL文件ReplacesExistingTrigger
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testRunSqlFileReplacesExistingTrigger() throws Throwable {
         ShellH2Client client = new ShellH2Client(
@@ -464,6 +495,11 @@ public class H2DesignAndDataTest {
         }
     }
 
+    /**
+     * 测试ImportFailureIncrementsFailure数量
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testImportFailureIncrementsFailureCount() throws Throwable {
         ShellH2Client client = new ShellH2Client(
@@ -497,6 +533,11 @@ public class H2DesignAndDataTest {
         }
     }
 
+    /**
+     * 测试TransportTriggerBetweenSchemasInSame数据库
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testTransportTriggerBetweenSchemasInSameDatabase() throws Throwable {
         ShellH2Client client = new ShellH2Client(

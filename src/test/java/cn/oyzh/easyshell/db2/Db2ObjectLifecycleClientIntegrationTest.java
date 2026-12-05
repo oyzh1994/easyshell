@@ -83,6 +83,11 @@ public class Db2ObjectLifecycleClientIntegrationTest {
 
     private static ShellDb2Client client;
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Throwable 异常
+     */
     @BeforeClass
     public static void setUp() throws Throwable {
         Assume.assumeTrue("DB2 endpoint is not reachable", isReachable(HOST, PORT));
@@ -106,6 +111,9 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         }
     }
 
+    /**
+     * 清理测试环境
+     */
     @AfterClass
     public static void tearDown() {
         try {
@@ -130,6 +138,9 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         }
     }
 
+    /**
+     * 执行表LifecycleCoversClone清空Truncate重命名Drop处理
+     */
     @Test
     public void tableLifecycleCoversCloneClearTruncateRenameDrop() {
         String source = "OBJ_TABLE";
@@ -185,6 +196,9 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         }
     }
 
+    /**
+     * 插入记录Includes用户EnteredPrimary键
+     */
     @Test
     public void insertRecordIncludesUserEnteredPrimaryKey() {
         String table = "OBJ_MANUAL_PK";
@@ -214,6 +228,9 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         }
     }
 
+    /**
+     * 执行complex表重命名PreservesDependentsBehavior处理
+     */
     @Test
     public void complexTableRenamePreservesDependentsAndBehavior() {
         String parent = "OBJ_RENAME_PARENT";
@@ -355,6 +372,9 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         }
     }
 
+    /**
+     * 执行索引LifecycleCovers创建ModifyClone重命名Drop处理
+     */
     @Test
     public void indexLifecycleCoversCreateModifyCloneRenameDrop() {
         String table = "OBJ_INDEX_TABLE";
@@ -412,6 +432,9 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         }
     }
 
+    /**
+     * 执行triggerLifecycleCovers创建ModifyClone重命名Drop处理
+     */
     @Test
     public void triggerLifecycleCoversCreateModifyCloneRenameDrop() {
         String table = "OBJ_TRIGGER_TABLE";
@@ -469,6 +492,11 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         }
     }
 
+    /**
+     * 执行cloneCleanupDropsDb2表WithoutOracleOnlyClauses处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void cloneCleanupDropsDb2TableWithoutOracleOnlyClauses() throws Exception {
         String table = "OBJ_CLONE_CLEANUP";
@@ -483,6 +511,9 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         }
     }
 
+    /**
+     * 执行clonesExistingComplexDemo表WithoutGenerated列CheckFailure处理
+     */
     @Test
     public void clonesExistingComplexDemoTableWithoutGeneratedColumnCheckFailure() {
         String clone = "COMPLEX_TYPES_CLONE_REGRESSION";
@@ -504,6 +535,9 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         }
     }
 
+    /**
+     * 执行recognizesDemo视图Primary键Generated列处理
+     */
     @Test
     public void recognizesDemoViewPrimaryKeyAndGeneratedColumn() {
         Assume.assumeTrue("DEMO.v1 fixture is not available",
@@ -518,6 +552,9 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         assertNotNull(columns.column("VIRTUAL_TEXT").getGeneratedExpression());
     }
 
+    /**
+     * 执行视图LifecycleCovers创建AlertClone重命名Drop处理
+     */
     @Test
     public void viewLifecycleCoversCreateAlertCloneRenameDrop() {
         String table = "OBJ_VIEW_TABLE";
@@ -569,6 +606,11 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         }
     }
 
+    /**
+     * 执行sequenceLifecycleCovers创建AlertClone重命名Drop处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void sequenceLifecycleCoversCreateAlertCloneRenameDrop() throws Exception {
         String sequence = "OBJ_SEQ";
@@ -606,6 +648,11 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         }
     }
 
+    /**
+     * 执行functionLifecycleCovers创建AlertClone重命名Drop处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void functionLifecycleCoversCreateAlertCloneRenameDrop() throws Exception {
         String function = "OBJ_FUNCTION";
@@ -640,6 +687,11 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         }
     }
 
+    /**
+     * 执行procedureLifecycleCovers创建AlertClone重命名Drop处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void procedureLifecycleCoversCreateAlertCloneRenameDrop() throws Exception {
         String table = "OBJ_PROC_TABLE";
@@ -680,6 +732,9 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         }
     }
 
+    /**
+     * 执行类型LifecycleCovers创建AlertClone重命名Drop处理
+     */
     @Test
     public void typeLifecycleCoversCreateAlertCloneRenameDrop() {
         String type = "OBJ_TYPE";
@@ -755,6 +810,14 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         }
     }
 
+    /**
+     * 创建Simple表
+     *
+     * @param name 名称
+     * @param withObjects Objects
+     * @param logTable 日志表
+     * @param indexName 索引名称
+     */
     private static void createSimpleTable(String name, boolean withObjects,
                                           String logTable, String indexName) {
         Db2Table table = new Db2Table();
@@ -798,6 +861,13 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         client.createTable(param);
     }
 
+    /**
+     * 创建视图
+     *
+     * @param name 名称
+     * @param definition 参数
+     * @param comment 参数
+     */
     private static void createView(String name, String definition, String comment) {
         Db2View view = new Db2View();
         view.setSchema(SCHEMA);
@@ -810,6 +880,16 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         client.createView(param);
     }
 
+    /**
+     * 获取sequence
+     *
+     * @param name 名称
+     * @param start 参数
+     * @param increment 参数
+     * @param cache 缓存
+     * @param cycle 参数
+     * @return 处理结果
+     */
     private static Db2Sequence sequence(String name, long start, long increment,
                                         long cache, boolean cycle) {
         Db2Sequence sequence = new Db2Sequence(name);
@@ -824,6 +904,11 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         return sequence;
     }
 
+    /**
+     * 创建Sequence
+     *
+     * @param sequence 参数
+     */
     private static void createSequence(Db2Sequence sequence) {
         DBSequenceCreateParam<Db2Sequence> param = new DBSequenceCreateParam<>(null, SCHEMA);
         param.setSchema(SCHEMA);
@@ -831,6 +916,13 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         client.createSequence(param);
     }
 
+    /**
+     * 获取function
+     *
+     * @param name 名称
+     * @param delta 参数
+     * @return 处理结果
+     */
     private static Db2Function function(String name, int delta) {
         Db2Function function = new Db2Function();
         function.setSchema(SCHEMA);
@@ -841,6 +933,12 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         return function;
     }
 
+    /**
+     * 创建Function
+     *
+     * @param name 名称
+     * @param delta 参数
+     */
     private static void createFunction(String name, int delta) {
         DBFunctionCreateParam<Db2Function> param = new DBFunctionCreateParam<>(null, SCHEMA);
         param.setSchema(SCHEMA);
@@ -848,6 +946,14 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         client.createFunction(param);
     }
 
+    /**
+     * 获取procedure
+     *
+     * @param name 名称
+     * @param table 表
+     * @param expression 参数
+     * @return 处理结果
+     */
     private static Db2Procedure procedure(String name, String table, String expression) {
         Db2Procedure procedure = new Db2Procedure();
         procedure.setSchema(SCHEMA);
@@ -858,6 +964,13 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         return procedure;
     }
 
+    /**
+     * 创建Procedure
+     *
+     * @param name 名称
+     * @param table 表
+     * @param expression 参数
+     */
     private static void createProcedure(String name, String table, String expression) {
         DBProcedureCreateParam<Db2Procedure> param = new DBProcedureCreateParam<>(null, SCHEMA);
         param.setSchema(SCHEMA);
@@ -865,6 +978,15 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         client.createProcedure(param);
     }
 
+    /**
+     * 获取routine参数
+     *
+     * @param name 名称
+     * @param type 类型
+     * @param mode 模式
+     * @param position 位置
+     * @return 处理结果
+     */
     private static Db2RoutineParam routineParam(String name, String type,
                                                 String mode, int position) {
         Db2RoutineParam param = new Db2RoutineParam();
@@ -875,11 +997,25 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         return param;
     }
 
+    /**
+     * 获取类型InSchema
+     *
+     * @param schema 参数
+     * @param type 类型
+     * @return 处理结果
+     */
     private static Db2TypeDefinition typeInSchema(String schema, Db2TypeDefinition type) {
         type.setSchema(schema);
         return type;
     }
 
+    /**
+     * 获取类型
+     *
+     * @param name 名称
+     * @param sourceType 来源类型
+     * @return 处理结果
+     */
     private static Db2TypeDefinition type(String name, String sourceType) {
         Db2TypeDefinition type = new Db2TypeDefinition();
         type.setName(name);
@@ -889,28 +1025,64 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         return type;
     }
 
+    /**
+     * 获取下一个Sequence
+     *
+     * @param name 名称
+     * @return 处理结果
+     */
     private static long nextSequence(String name) {
         return scalar("VALUES NEXT VALUE FOR " + quoted(name));
     }
 
+    /**
+     * 获取行数量
+     *
+     * @param table 表
+     * @return 处理结果
+     */
     private static long rowCount(String table) {
         return scalar("SELECT COUNT(*) AS \"value\" FROM " + quoted(table));
     }
 
+    /**
+     * 获取scalar
+     *
+     * @param sql SQL
+     * @return 处理结果
+     */
     private static long scalar(String sql) {
         Object value = scalarValue(sql);
         return number(value).longValue();
     }
 
+    /**
+     * 获取scalar字符串
+     *
+     * @param sql SQL
+     * @return 结果字符串
+     */
     private static String scalarString(String sql) {
         return Objects.toString(scalarValue(sql), null);
     }
 
+    /**
+     * 获取scalar值
+     *
+     * @param sql SQL
+     * @return 处理结果
+     */
     private static Object scalarValue(String sql) {
         var record = execute(sql).getRecords().getFirst();
         return record.getValue(record.columns().iterator().next());
     }
 
+    /**
+     * 执行
+     *
+     * @param sql SQL
+     * @return 处理结果
+     */
     private static ShellDb2ExecuteResult execute(String sql) {
         DBQueryResults<ShellDb2ExecuteResult> results = client.executeSql(null, SCHEMA, sql);
         assertTrue(results.getErrMsg(), results.isSuccess());
@@ -919,36 +1091,82 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         return result;
     }
 
+    /**
+     * 执行结果
+     *
+     * @param sql SQL
+     * @return 处理结果
+     */
     private static ShellDb2ExecuteResult executeResult(String sql) {
         DBQueryResults<ShellDb2ExecuteResult> results = client.executeSql(null, SCHEMA, sql);
         return results.getResults().getFirst();
     }
 
+    /**
+     * 获取数值
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private static Number number(Object value) {
         return Objects.requireNonNull((Number) value);
     }
 
+    /**
+     * 获取quoted
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     private static String quoted(String name) {
         return "\"" + SCHEMA + "\".\"" + name + "\"";
     }
 
+    /**
+     * 获取routine名称
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     private static String routineName(String name) {
         return quoted(name);
     }
 
+    /**
+     * 查找索引
+     *
+     * @param indexes 参数
+     * @param name 名称
+     * @return 处理结果
+     */
     private static Db2Index findIndex(List<Db2Index> indexes, String name) {
         return indexes.stream().filter(item -> item.getName().equalsIgnoreCase(name))
                 .findFirst().orElse(null);
     }
 
+    /**
+     * 执行drop表处理
+     *
+     * @param name 名称
+     */
     private static void dropTable(String name) {
         try { client.dropTable(null, SCHEMA, name); } catch (Exception ignored) { }
     }
 
+    /**
+     * 执行dropDemo表处理
+     *
+     * @param name 名称
+     */
     private static void dropDemoTable(String name) {
         try { client.dropTable(null, "DEMO", name); } catch (Exception ignored) { }
     }
 
+    /**
+     * 执行drop视图处理
+     *
+     * @param name 名称
+     */
     private static void dropView(String name) {
         try {
             Db2View view = new Db2View();
@@ -958,6 +1176,11 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         } catch (Exception ignored) { }
     }
 
+    /**
+     * 执行drop索引处理
+     *
+     * @param name 名称
+     */
     private static void dropIndex(String name) {
         try {
             Db2Index index = selectIndex(SCHEMA, name);
@@ -968,6 +1191,11 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         }
     }
 
+    /**
+     * 执行dropTrigger处理
+     *
+     * @param name 名称
+     */
     private static void dropTrigger(String name) {
         try {
             DBTrigger t = new DBTriggerBase();
@@ -978,6 +1206,11 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         }
     }
 
+    /**
+     * 执行dropSequence处理
+     *
+     * @param name 名称
+     */
     private static void dropSequence(String name) {
         try {
             Db2Sequence sequence = new Db2Sequence(name);
@@ -986,6 +1219,11 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         } catch (Exception ignored) { }
     }
 
+    /**
+     * 执行dropFunction处理
+     *
+     * @param name 名称
+     */
     private static void dropFunction(String name) {
         try {
             Db2Function function = new Db2Function();
@@ -995,6 +1233,11 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         } catch (Exception ignored) { }
     }
 
+    /**
+     * 执行dropProcedure处理
+     *
+     * @param name 名称
+     */
     private static void dropProcedure(String name) {
         try {
             Db2Procedure procedure = new Db2Procedure();
@@ -1004,10 +1247,21 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         } catch (Exception ignored) { }
     }
 
+    /**
+     * 执行drop类型处理
+     *
+     * @param name 名称
+     */
     private static void dropType(String name) {
         try { client.dropType(null, SCHEMA, name, "T"); } catch (Exception ignored) { }
     }
 
+    /**
+     * 打开客户端
+     *
+     * @return 处理结果
+     * @throws Throwable 异常
+     */
     private static ShellDb2Client openClient() throws Throwable {
         ShellConnect connect = new ShellConnect();
         connect.setType(ShellPrototype.DB2);
@@ -1023,11 +1277,26 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         return db2Client;
     }
 
+    /**
+     * 获取属性
+     *
+     * @param property 属性
+     * @param environment 参数
+     * @param defaultValue 默认值值
+     * @return 结果字符串
+     */
     private static String property(String property, String environment, String defaultValue) {
         return System.getProperty(property,
                 System.getenv().getOrDefault(environment, defaultValue));
     }
 
+    /**
+     * 判断是否为Reachable
+     *
+     * @param host 主机
+     * @param port 端口
+     * @return 是否满足条件
+     */
     private static boolean isReachable(String host, int port) {
         try (Socket socket = new Socket()) {
             socket.connect(new InetSocketAddress(host, port), 1000);

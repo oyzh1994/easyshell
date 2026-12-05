@@ -19,12 +19,18 @@ import cn.oyzh.fx.db.param.DBColumnSelectParam;
 /**
  * SQLite 数据转储处理器。
  *
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class SQLiteDataDumpHandler extends DBDataDumpHandler {
 
     private final ShellSqliteClient client;
 
+    /**
+     * 构造SQLiteDataDumpHandler实例
+     *
+     * @param client 客户端
+     * @param dbName 数据库名称
+     */
     public SQLiteDataDumpHandler(ShellSqliteClient client, String dbName) {
         super(DBDialect.SQLITE);
         this.dbName = dbName;
@@ -58,6 +64,11 @@ public class SQLiteDataDumpHandler extends DBDataDumpHandler {
         }
     }
 
+    /**
+     * 输出数据库
+     *
+     * @throws Exception 异常
+     */
     private void dumpDatabase() throws Exception {
         for (SQLiteTable table : this.client.<SQLiteTable>selectTables(this.dbName, null)) {
             this.checkInterrupt();
@@ -106,10 +117,23 @@ public class SQLiteDataDumpHandler extends DBDataDumpHandler {
         }
     }
 
+    /**
+     * 输出表
+     *
+     * @param tableName 表名称
+     * @throws Exception 异常
+     */
     private void dumpTable(String tableName) throws Exception {
         this.dumpTable(tableName, true);
     }
 
+    /**
+     * 输出表
+     *
+     * @param tableName 表名称
+     * @param writeDependencies 写入Dependencies
+     * @throws Exception 异常
+     */
     private void dumpTable(String tableName, boolean writeDependencies) throws Exception {
         SQLiteTable table = this.client.<SQLiteTable>selectTable(this.dbName, null, tableName);
         if (table == null) {
@@ -161,6 +185,12 @@ public class SQLiteDataDumpHandler extends DBDataDumpHandler {
         }
     }
 
+    /**
+     * 输出Records
+     *
+     * @param tableName 表名称
+     * @throws Exception 异常
+     */
     private void dumpRecords(String tableName) throws Exception {
         List<SQLiteColumn> columns = this.client.selectColumns(new DBColumnSelectParam(this.dbName, null, tableName)).stream()
                 .filter(column -> !column.isGenerated())

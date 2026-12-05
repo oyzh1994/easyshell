@@ -18,6 +18,9 @@ import static org.junit.Assert.assertTrue;
 
 public class RedisDynamicCommandTest {
 
+    /**
+     * 执行discovers命令MetadataWithout命令Classes处理
+     */
     @Test
     public void discoversCommandMetadataWithoutCommandClasses() {
         CommandInfo getInfo = new CommandInfo(2, List.of("readonly"), 1, 1, 1, List.of(), List.of(), List.of());
@@ -29,6 +32,9 @@ public class RedisDynamicCommandTest {
         assertEquals(List.of("get"), registry.commandNames());
     }
 
+    /**
+     * 执行buildsRaw命令MarksKeysFor集群Routing处理
+     */
     @Test
     public void buildsRawCommandAndMarksKeysForClusterRouting() {
         RedisCommandDescriptor descriptor = new RedisCommandDescriptor(
@@ -39,6 +45,9 @@ public class RedisDynamicCommandTest {
         assertEquals(List.of("key-a", "key-b"), command.getArguments().getKeys());
     }
 
+    /**
+     * 执行formatsRedisCliTypes处理
+     */
     @Test
     public void formatsRedisCliTypes() {
         String output = RedisResponseFormatter.format(List.of(
@@ -55,6 +64,9 @@ public class RedisDynamicCommandTest {
         assertEquals("(nil)", RedisResponseFormatter.format(null, "\n"));
     }
 
+    /**
+     * 执行rendersDynamicHelp处理
+     */
     @Test
     public void rendersDynamicHelp() {
         CommandInfo setInfo = new CommandInfo(3, List.of("write", "denyoom"), 1, 1, 1, List.of(), List.of(), List.of());

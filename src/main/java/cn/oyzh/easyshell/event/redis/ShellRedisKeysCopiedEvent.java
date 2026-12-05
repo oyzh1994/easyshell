@@ -30,10 +30,20 @@ public class ShellRedisKeysCopiedEvent extends Event<List<String>> implements Ev
      */
     private ShellConnect connect;
 
+    /**
+     * 获取目标数据库
+     *
+     * @return 获取到的目标数据库
+     */
     public int getTargetDB() {
         return targetDB;
     }
 
+    /**
+     * 设置目标数据库
+     *
+     * @param targetDB 目标数据库
+     */
     public void setTargetDB(int targetDB) {
         this.targetDB = targetDB;
     }
@@ -43,18 +53,38 @@ public class ShellRedisKeysCopiedEvent extends Event<List<String>> implements Ev
 return ShellI18nHelper.redisKeysCopied(connect.getName(), this.data(), sourceDB, this.targetDB);
     }
 
+    /**
+     * 获取来源数据库
+     *
+     * @return 获取到的来源数据库
+     */
     public int getSourceDB() {
         return sourceDB;
     }
 
+    /**
+     * 设置来源数据库
+     *
+     * @param sourceDB 来源数据库
+     */
     public void setSourceDB(int sourceDB) {
         this.sourceDB = sourceDB;
     }
 
+    /**
+     * 获取Connect
+     *
+     * @return 获取到的Connect
+     */
     public ShellConnect getConnect() {
         return connect;
     }
 
+    /**
+     * 设置Connect
+     *
+     * @param connect 参数
+     */
     public void setConnect(ShellConnect connect) {
         this.connect = connect;
     }

@@ -60,6 +60,11 @@ public class WelcomeTitle extends FXLabel {
         return this.logo;
     }
 
+    /**
+     * 执行clickEasterEgg处理
+     *
+     * @param event 事件
+     */
     private void clickEasterEgg(MouseEvent event) {
         Bounds logoBounds = this.logo.localToScene(this.logo.getBoundsInLocal());
         if (!logoBounds.contains(event.getSceneX(), event.getSceneY())) {
@@ -76,6 +81,11 @@ public class WelcomeTitle extends FXLabel {
         this.easterEggManager.click(event);
     }
 
+    /**
+     * 查找EasterEggLayer
+     *
+     * @return 处理结果
+     */
     private Pane findEasterEggLayer() {
         Node parent = this.logo.getParent();
         while (parent != null) {

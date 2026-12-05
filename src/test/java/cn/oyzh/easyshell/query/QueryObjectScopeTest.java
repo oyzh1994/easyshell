@@ -39,6 +39,8 @@ public class QueryObjectScopeTest {
 
     /**
      * 读取源码
+     *
+     * @param path 路径
      */
     private String source(Path path) throws Exception {
         return Files.readString(path, StandardCharsets.UTF_8);
@@ -62,6 +64,9 @@ public class QueryObjectScopeTest {
 
     /**
      * 统计出现次数
+     *
+     * @param text 文本
+     * @param token 令牌
      */
     private int count(String text, String token) {
         int count = 0;
@@ -73,6 +78,11 @@ public class QueryObjectScopeTest {
         return count;
     }
 
+    /**
+     * 查询对象CarriesSchema字段
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void queryObjectCarriesSchemaField() throws Exception {
         String source = this.source(QUERY);
@@ -80,6 +90,11 @@ public class QueryObjectScopeTest {
         assertTrue("查询对象缺少模式读写方法", source.contains("getSchema()") && source.contains("setSchema("));
     }
 
+    /**
+     * 执行storeQueriesBy数据库Schema处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void storeQueriesByDatabaseAndSchema() throws Exception {
         String source = this.source(STORE);
@@ -91,6 +106,11 @@ public class QueryObjectScopeTest {
         assertTrue("库+模式查询缺少库条件", method.contains("QueryParam.of(\"dbName\", dbName)"));
     }
 
+    /**
+     * 执行组节点LoadsQueriesBy作用域处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void groupNodeLoadsQueriesByScope() throws Exception {
         String source = this.source(GROUP);
@@ -99,6 +119,11 @@ public class QueryObjectScopeTest {
         assertTrue("两层结构应默认无模式", source.contains("protected String querySchema() {\n        return null;\n    }"));
     }
 
+    /**
+     * 执行three级别Dialects保存数据库Schema处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void threeLevelDialectsSaveDatabaseAndSchema() throws Exception {
         String source = this.source(TARGETS);
@@ -114,6 +139,11 @@ public class QueryObjectScopeTest {
         assertTrue("SqlServer保存查询缺少模式名", sqlServer.contains("query.setSchema(item.schema());"));
     }
 
+    /**
+     * 执行two级别DialectsTreat数据库名称AsSchema处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void twoLevelDialectsTreatDatabaseNameAsSchema() throws Exception {
         String source = this.source(TARGETS);

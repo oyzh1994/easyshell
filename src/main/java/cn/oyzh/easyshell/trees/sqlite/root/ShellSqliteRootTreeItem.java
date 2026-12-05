@@ -43,7 +43,7 @@ import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
  * SQLite 没有独立的库/模式层级，采用 FLAT 模式直接挂载分组节点。
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValue, ShellSqliteClient>
         implements ShellDBScopeItem, ShellDBDatabaseScopeItem, ShellIndexTarget, ShellTriggerTarget {
@@ -74,22 +74,11 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
         return DEFAULT_DB_NAME;
     }
 
-    /**
-     * 获取数据库名称。
-     * <p>SQLite 单文件数据库没有独立数据库节点，根节点即默认库 main。</p>
-     *
-     * @return 数据库名称
-     */
     @Override
     public String databaseName() {
         return DEFAULT_DB_NAME;
     }
 
-    /**
-     * 获取库名称。
-     *
-     * @return 库名称
-     */
     @Override
     public String dbName() {
         return DEFAULT_DB_NAME;

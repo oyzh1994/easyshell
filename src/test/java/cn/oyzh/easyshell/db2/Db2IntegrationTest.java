@@ -48,6 +48,9 @@ public class Db2IntegrationTest {
 
     private static boolean available;
 
+    /**
+     * 检查Environment
+     */
     @BeforeClass
     public static void checkEnvironment() {
         url = System.getProperty("db2.url", "jdbc:db2://127.0.0.1:15000/TESTDB");
@@ -60,6 +63,12 @@ public class Db2IntegrationTest {
         }
     }
 
+    /**
+     * 连接
+     *
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private Connection connect() throws Exception {
         Assume.assumeTrue("本地未启动 DB2，跳过集成测试", available);
         Connection connection = DriverManager.getConnection(url, user, password);
@@ -441,6 +450,14 @@ public class Db2IntegrationTest {
         }
     }
 
+    /**
+     * 插入Null行
+     *
+     * @param connection 连接
+     * @param insertColumns 插入Columns
+     * @param marker 参数
+     * @throws Exception 异常
+     */
     private void insertNullRow(Connection connection, List<Db2Column> insertColumns, String marker)
             throws Exception {
             String names = insertColumns.stream()
@@ -613,6 +630,14 @@ public class Db2IntegrationTest {
         }
     }
 
+    /**
+     * 查询Long
+     *
+     * @param statement 参数
+     * @param sql SQL
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private long queryLong(Statement statement, String sql) throws Exception {
         try (ResultSet resultSet = statement.executeQuery(sql)) {
             assertTrue(resultSet.next());

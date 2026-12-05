@@ -31,7 +31,7 @@ import java.util.Objects;
  * @param <C> 客户端类型
  * @param <P> 父节点类型
  * @author oyzh
- * @since 2026-12-02
+ * @since 2025-11-06
  */
 public abstract class ShellDBQueryTreeItem<V extends RichTreeItemValue, C extends ShellBaseClient & DBClient, P extends ShellDBQueryGroupTreeItem<C, ?>>
         extends ShellDBTreeItem<V, C> {

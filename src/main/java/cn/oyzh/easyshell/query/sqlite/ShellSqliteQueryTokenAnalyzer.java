@@ -14,7 +14,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * SQLite 查询提示分析器。
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellSqliteQueryTokenAnalyzer extends DBSqlQueryTokenAnalyzer<ShellSqliteQueryPromptItem, ShellSqliteQueryToken> {
 

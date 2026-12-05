@@ -67,42 +67,66 @@ public class ShellValkeyCollect implements Serializable, ObjectCopier<ShellValke
         this.dbIndex = dbIndex;
     }
 
-    /** 获取连接id */
+    /**
+     * 获取连接id
+     */
     public String getIid() {
         return iid;
     }
 
-    /** 设置连接id */
+    /**
+     * 设置连接id
+     *
+     * @param iid 参数
+     */
     public void setIid(String iid) {
         this.iid = iid;
     }
 
-    /** 获取db索引 */
+    /**
+     * 获取db索引
+     */
     public int getDbIndex() {
         return dbIndex;
     }
 
-    /** 设置db索引 */
+    /**
+     * 设置db索引
+     *
+     * @param dbIndex 数据库索引
+     */
     public void setDbIndex(int dbIndex) {
         this.dbIndex = dbIndex;
     }
 
-    /** 获取键 */
+    /**
+     * 获取键
+     */
     public String getKey() {
         return key;
     }
 
-    /** 设置键 */
+    /**
+     * 设置键
+     *
+     * @param key 键
+     */
     public void setKey(String key) {
         this.key = key;
     }
 
-    /** 获取数据id */
+    /**
+     * 获取数据id
+     */
     public String getUid() {
         return uid;
     }
 
-    /** 设置数据id */
+    /**
+     * 设置数据id
+     *
+     * @param uid 参数
+     */
     public void setUid(String uid) {
         this.uid = uid;
     }

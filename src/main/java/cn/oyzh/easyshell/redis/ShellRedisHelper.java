@@ -29,6 +29,11 @@ import java.util.Base64;
  * @since 2025-09-01
  */
 public class ShellRedisHelper {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellRedisHelper() {
+    }
 
     /**
      * 初始化客户端配置
@@ -71,6 +76,7 @@ public class ShellRedisHelper {
     /**
      * 创建ssl连接工厂
      *
+     * @param sslConfig ssl配置
      * @return SSLSocketFactory
      * @throws Exception 异常
      */

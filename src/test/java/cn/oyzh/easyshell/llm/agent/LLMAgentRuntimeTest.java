@@ -37,6 +37,11 @@ import static org.junit.Assert.fail;
 
 public class LLMAgentRuntimeTest {
 
+    /**
+     * 执行executesCompositePlanReportsProgress处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void executesCompositePlanAndReportsProgress() throws Exception {
         LLMAgentRuntime runtime = runtime(new RoutingChatModel("""
@@ -87,6 +92,11 @@ public class LLMAgentRuntimeTest {
         assertEquals("verified: inspect and verify", traces.get("verifier").conclusion());
     }
 
+    /**
+     * 执行single步骤ReturnsWorker结果WithoutSynthesis处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void singleStepReturnsWorkerResultWithoutSynthesis() throws Exception {
         RoutingChatModel model = new RoutingChatModel("""
@@ -115,6 +125,11 @@ public class LLMAgentRuntimeTest {
         assertFalse(model.synthesisCalled);
     }
 
+    /**
+     * 将invalidPlanFallsBack转换为Single连接Agent
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void invalidPlanFallsBackToSingleConnectionAgent() throws Exception {
         RoutingChatModel model = new RoutingChatModel("not json");
@@ -126,6 +141,11 @@ public class LLMAgentRuntimeTest {
         assertEquals(1, model.workerCalls);
     }
 
+    /**
+     * 将compositeFinal响应Streams转换为监听器
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void compositeFinalResponseStreamsToListener() throws Exception {
         RoutingChatModel model = new RoutingChatModel("""
@@ -152,6 +172,11 @@ public class LLMAgentRuntimeTest {
         assertEquals("streamed", streamed.toString());
     }
 
+    /**
+     * 执行streamingWorker跟踪信息ContainsLiveThinkingConclusion处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void streamingWorkerTraceContainsLiveThinkingAndConclusion() throws Exception {
         RoutingChatModel chatModel = new RoutingChatModel("""
@@ -184,6 +209,11 @@ public class LLMAgentRuntimeTest {
         assertEquals("streamed worker result", runningConclusion.get());
     }
 
+    /**
+     * 执行internalWorkerInNo会话模式ReceivesInternalTools处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void internalWorkerInNoSessionModeReceivesInternalTools() throws Exception {
         ToolAwareChatModel model = new ToolAwareChatModel("""
@@ -207,6 +237,11 @@ public class LLMAgentRuntimeTest {
         assertTrue(model.requestTools.get(1).contains("echo_value"));
     }
 
+    /**
+     * 执行会话WorkerReceivesOnly会话Tools处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void sessionWorkerReceivesOnlySessionTools() throws Exception {
         ToolAwareChatModel model = new ToolAwareChatModel("""
@@ -230,6 +265,11 @@ public class LLMAgentRuntimeTest {
         assertFalse(workerTools.contains("echo_value"));
     }
 
+    /**
+     * 执行complete模式RoutesInternalWorkerWithout会话Tools处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void completeModeRoutesInternalWorkerWithoutSessionTools() throws Exception {
         ToolAwareChatModel model = new ToolAwareChatModel("""
@@ -254,6 +294,11 @@ public class LLMAgentRuntimeTest {
         assertFalse(workerTools.contains("local_echo"));
     }
 
+    /**
+     * 将staleInternalPlanIsCorrected转换为会话作用域
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void staleInternalPlanIsCorrectedToSessionScope() throws Exception {
         ToolAwareChatModel model = new ToolAwareChatModel("""
@@ -277,6 +322,11 @@ public class LLMAgentRuntimeTest {
         assertFalse(workerTools.contains("echo_value"));
     }
 
+    /**
+     * 执行internalWorkerWithout会话ReceivesOnlyInternalTools处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void internalWorkerWithoutSessionReceivesOnlyInternalTools() throws Exception {
         ToolAwareChatModel model = new ToolAwareChatModel("""
@@ -299,6 +349,11 @@ public class LLMAgentRuntimeTest {
         assertFalse(workerTools.contains("local_echo"));
     }
 
+    /**
+     * 执行localWorkerReceivesOnlyLocalExecutionTools处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void localWorkerReceivesOnlyLocalExecutionTools() throws Exception {
         ToolAwareChatModel model = new ToolAwareChatModel("""
@@ -323,6 +378,11 @@ public class LLMAgentRuntimeTest {
         assertFalse(workerTools.contains("echo_value"));
     }
 
+    /**
+     * 执行plannerCatalogSeparates会话InternalLocalMcp处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void plannerCatalogSeparatesSessionInternalLocalAndMcp() throws Exception {
         ToolAwareChatModel model = new ToolAwareChatModel("""
@@ -349,6 +409,11 @@ public class LLMAgentRuntimeTest {
         assertTrue(plannerRequest.contains("Never use one scope as a fallback"));
     }
 
+    /**
+     * 执行plannerWorkerReceiveSameBound会话上下文处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void plannerAndWorkerReceiveTheSameBoundSessionContext() throws Exception {
         ToolAwareChatModel model = new ToolAwareChatModel("""
@@ -378,6 +443,11 @@ public class LLMAgentRuntimeTest {
         assertFalse(workerRequest.toLowerCase().contains("password"));
     }
 
+    /**
+     * 执行连接WorkerExecutesItsRegisteredTool处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void connectionWorkerExecutesItsRegisteredTool() throws Exception {
         ToolAwareChatModel model = new ToolAwareChatModel("""
@@ -400,6 +470,11 @@ public class LLMAgentRuntimeTest {
         assertTrue(model.requestTools.get(1).contains("echo_value"));
     }
 
+    /**
+     * 执行streamingWorkerExecutesItsRegisteredTool处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void streamingWorkerExecutesItsRegisteredTool() throws Exception {
         RoutingChatModel chatModel = new RoutingChatModel("""
@@ -427,6 +502,9 @@ public class LLMAgentRuntimeTest {
         assertEquals("streamed tool result", traces.get("worker-0").conclusion());
     }
 
+    /**
+     * 执行workerUsesConfigured消息窗口处理
+     */
     @Test
     public void workerUsesConfiguredMessageWindow() {
         RoutingChatModel model = new RoutingChatModel("""
@@ -442,6 +520,11 @@ public class LLMAgentRuntimeTest {
         assertEquals(7, runtime.maxMessages());
     }
 
+    /**
+     * 执行single模式SkipsPlannerUsesAllSelectedToolScopes处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void singleModeSkipsPlannerAndUsesAllSelectedToolScopes() throws Exception {
         SingleCallChatModel model = new SingleCallChatModel();
@@ -484,6 +567,11 @@ public class LLMAgentRuntimeTest {
         assertEquals("single direct result", traces.get("single").conclusion());
     }
 
+    /**
+     * 执行single模式StreamsWithoutCallingPlannerOrVerifier处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void singleModeStreamsWithoutCallingPlannerOrVerifier() throws Exception {
         RoutingChatModel chatModel = new RoutingChatModel("""
@@ -504,6 +592,11 @@ public class LLMAgentRuntimeTest {
         assertFalse(chatModel.synthesisCalled);
     }
 
+    /**
+     * 执行single模式Retries连接Reset处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void singleModeRetriesConnectionReset() throws Exception {
         ResettingStreamingModel streamingModel = new ResettingStreamingModel();
@@ -521,6 +614,11 @@ public class LLMAgentRuntimeTest {
         assertEquals(2, streamingModel.attempts.get());
     }
 
+    /**
+     * 执行single模式IncludesHighestPriorityPrompt处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void singleModeIncludesHighestPriorityPrompt() throws Exception {
         CapturingSystemChatModel chatModel = new CapturingSystemChatModel();
@@ -537,6 +635,11 @@ public class LLMAgentRuntimeTest {
         assertTrue(chatModel.systemMessage.contains("HIGH PRIORITY PROMPT"));
     }
 
+    /**
+     * 执行parallelOrchestrationRunsDifferentScopesConcurrently处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void parallelOrchestrationRunsDifferentScopesConcurrently() throws Exception {
         ConcurrentPlanChatModel model = new ConcurrentPlanChatModel("""
@@ -559,6 +662,11 @@ public class LLMAgentRuntimeTest {
         assertEquals(2, model.maxActive.get());
     }
 
+    /**
+     * 执行parallelOrchestrationSerializesSharedTool作用域处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void parallelOrchestrationSerializesSharedToolScope() throws Exception {
         ConcurrentPlanChatModel model = new ConcurrentPlanChatModel("""
@@ -579,6 +687,11 @@ public class LLMAgentRuntimeTest {
         assertEquals(1, model.maxActive.get());
     }
 
+    /**
+     * 执行parallelOrchestrationHonorsConfiguredConcurrency限制处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void parallelOrchestrationHonorsConfiguredConcurrencyLimit() throws Exception {
         ConcurrentPlanChatModel model = new ConcurrentPlanChatModel("""
@@ -601,6 +714,11 @@ public class LLMAgentRuntimeTest {
         assertEquals(2, model.maxActive.get());
     }
 
+    /**
+     * 执行dagOrchestrationWaitsForDependencies处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void dagOrchestrationWaitsForDependencies() throws Exception {
         ConcurrentPlanChatModel model = new ConcurrentPlanChatModel("""
@@ -625,6 +743,11 @@ public class LLMAgentRuntimeTest {
         assertEquals(1, model.maxActive.get());
     }
 
+    /**
+     * 执行dagSkipsDependent步骤WhenContinuePolicyIsUsed处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void dagSkipsDependentStepWhenContinuePolicyIsUsed() throws Exception {
         DagDependencyFailureModel model = new DagDependencyFailureModel();
@@ -641,6 +764,11 @@ public class LLMAgentRuntimeTest {
         assertEquals(1, model.workerCalls.get());
     }
 
+    /**
+     * 执行dynamicSupervisorReplansAfterEach步骤处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void dynamicSupervisorReplansAfterEachStep() throws Exception {
         DynamicSupervisorModel model = new DynamicSupervisorModel();
@@ -661,6 +789,11 @@ public class LLMAgentRuntimeTest {
                 .anyMatch(text -> text.contains("dynamic worker result")));
     }
 
+    /**
+     * 执行重试PolicyRetriesFailedWorkerOnce处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void retryPolicyRetriesFailedWorkerOnce() throws Exception {
         RetryPlanChatModel model = new RetryPlanChatModel();
@@ -677,6 +810,11 @@ public class LLMAgentRuntimeTest {
         assertEquals(2, model.workerCalls.get());
     }
 
+    /**
+     * 执行failFastStopsAfterFailedWorker处理
+     *
+     * @throws Exception 异常
+     */
     @Test(expected = IllegalStateException.class)
     public void failFastStopsAfterFailedWorker() throws Exception {
         FailFastPlanChatModel model = new FailFastPlanChatModel();
@@ -693,6 +831,11 @@ public class LLMAgentRuntimeTest {
         }
     }
 
+    /**
+     * 执行continuePolicyRunsIndependentStepsAfterFailure处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void continuePolicyRunsIndependentStepsAfterFailure() throws Exception {
         ContinueFailurePlanChatModel model = new ContinueFailurePlanChatModel();
@@ -709,6 +852,11 @@ public class LLMAgentRuntimeTest {
         assertEquals(2, model.workerCalls.get());
     }
 
+    /**
+     * 执行configuredMaximumStepsAllowsPlansBeyondSixSteps处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void configuredMaximumStepsAllowsPlansBeyondSixSteps() throws Exception {
         ConfiguredStepLimitChatModel model = new ConfiguredStepLimitChatModel();
@@ -727,6 +875,11 @@ public class LLMAgentRuntimeTest {
         assertTrue(model.plannerPrompt.contains("Maximum 20 steps"));
     }
 
+    /**
+     * 执行streamingSynthesisStopsWaitingAfterCancellation处理
+     *
+     * @throws Exception 异常
+     */
     @Test(timeout = 3000)
     public void streamingSynthesisStopsWaitingAfterCancellation() throws Exception {
         RoutingChatModel model = new RoutingChatModel("""
@@ -751,6 +904,11 @@ public class LLMAgentRuntimeTest {
         }
     }
 
+    /**
+     * 执行cancellationAfterWorkerDoesNotStartSynthesis处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void cancellationAfterWorkerDoesNotStartSynthesis() throws Exception {
         AtomicBoolean cancelled = new AtomicBoolean();
@@ -791,6 +949,11 @@ public class LLMAgentRuntimeTest {
         assertFalse(synthesisCalled.get());
     }
 
+    /**
+     * 执行监听器FailuresDoNotAbort请求处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void listenerFailuresDoNotAbortTheRequest() throws Exception {
         RoutingChatModel model = new RoutingChatModel("""
@@ -814,6 +977,9 @@ public class LLMAgentRuntimeTest {
         assertEquals("worker: query rows", response.aiMessage().text());
     }
 
+    /**
+     * 执行跟踪信息FormatterIncludesPlannerWorkersVerifier处理
+     */
     @Test
     public void traceFormatterIncludesPlannerWorkersAndVerifier() {
         LLMAgentTrace planner = LLMAgentTrace.running("planner",
@@ -840,6 +1006,9 @@ public class LLMAgentRuntimeTest {
         assertTrue(trace.contains("final answer"));
     }
 
+    /**
+     * 执行跟踪信息FormatterCanHideThinkingWithoutHidingResults处理
+     */
     @Test
     public void traceFormatterCanHideThinkingWithoutHidingResults() {
         LLMAgentTrace worker = LLMAgentTrace.running("worker-0",
@@ -856,6 +1025,9 @@ public class LLMAgentRuntimeTest {
         assertFalse(hidden.contains("easyshell-thinking"));
     }
 
+    /**
+     * 执行跟踪信息FormatterRendersLocal命令跟踪信息处理
+     */
     @Test
     public void traceFormatterRendersLocalCommandTrace() {
         long startedAt = System.currentTimeMillis();
@@ -883,6 +1055,9 @@ public class LLMAgentRuntimeTest {
                 .contains("mvn -q -DskipTests compile"));
     }
 
+    /**
+     * 执行跟踪信息FormatterGroupsLocalCommands处理
+     */
     @Test
     public void traceFormatterGroupsLocalCommands() {
         long startedAt = System.currentTimeMillis();
@@ -906,12 +1081,28 @@ public class LLMAgentRuntimeTest {
         assertTrue(formatted.contains("✓ $ git diff --check"));
     }
 
+    /**
+     * 获取runtime
+     *
+     * @param model 模型
+     * @return 处理结果
+     */
     private static LLMAgentRuntime runtime(ChatModel model) {
         return new LLMAgentRuntime(model, null, List.of(), null,
                 "session tools", "internal tools", "local execution tools", "mcp tools",
                 "execution rules", "language rules", null);
     }
 
+    /**
+     * 获取orchestrationRuntime
+     *
+     * @param model 模型
+     * @param tools 参数
+     * @param mode 模式
+     * @param maxConcurrency 最大值Concurrency
+     * @param failurePolicy failurePolicy
+     * @return 处理结果
+     */
     private static LLMAgentRuntime orchestrationRuntime(ChatModel model,
                                                         List<LLMTools> tools,
                                                         LLMAgentOrchestrationMode mode,
@@ -932,6 +1123,11 @@ public class LLMAgentRuntimeTest {
 
         private boolean synthesisCalled;
 
+        /**
+         * 构造RoutingChatModel实例
+         *
+         * @param plan 参数
+         */
         private RoutingChatModel(String plan) {
             this.plan = plan;
         }
@@ -958,6 +1154,12 @@ public class LLMAgentRuntimeTest {
             return response("unexpected");
         }
 
+        /**
+         * 获取任务FromPrompt
+         *
+         * @param prompt 参数
+         * @return 结果字符串
+         */
         private static String taskFromPrompt(String prompt) {
             String marker = "Original user task:\n";
             int start = prompt.indexOf(marker);
@@ -969,10 +1171,23 @@ public class LLMAgentRuntimeTest {
             return end < 0 ? prompt.substring(start) : prompt.substring(start, end);
         }
 
+        /**
+         * 获取响应
+         *
+         * @param text 文本
+         * @return 处理结果
+         */
         private static ChatResponse response(String text) {
             return response(text, null);
         }
 
+        /**
+         * 获取响应
+         *
+         * @param text 文本
+         * @param thinking 参数
+         * @return 处理结果
+         */
         private static ChatResponse response(String text, String thinking) {
             AiMessage.Builder message = AiMessage.builder().text(text);
             if (thinking != null) {
@@ -1041,6 +1256,11 @@ public class LLMAgentRuntimeTest {
 
         private final AtomicBoolean cancelled;
 
+        /**
+         * 构造CancellingStreamingModel实例
+         *
+         * @param cancelled 参数
+         */
         private CancellingStreamingModel(AtomicBoolean cancelled) {
             this.cancelled = cancelled;
         }
@@ -1093,6 +1313,12 @@ public class LLMAgentRuntimeTest {
 
         private final List<String> requestTexts = new ArrayList<>();
 
+        /**
+         * 构造ToolAwareChatModel实例
+         *
+         * @param plan 参数
+         * @param executeTool executeTool
+         */
         private ToolAwareChatModel(String plan, boolean executeTool) {
             this.plan = plan;
             this.executeTool = executeTool;
@@ -1177,6 +1403,12 @@ public class LLMAgentRuntimeTest {
 
         private final List<String> prompts = new CopyOnWriteArrayList<>();
 
+        /**
+         * 构造ConcurrentPlanChatModel实例
+         *
+         * @param plan 参数
+         * @param workerDelayMillis worker延迟Millis
+         */
         private ConcurrentPlanChatModel(String plan, long workerDelayMillis) {
             this.plan = plan;
             this.workerDelayMillis = workerDelayMillis;
@@ -1392,14 +1624,28 @@ public class LLMAgentRuntimeTest {
 
         private final LLMToolScope scope;
 
+        /**
+         * 构造EchoTools实例
+         */
         private EchoTools() {
             this(LLMToolScope.SESSION);
         }
 
+        /**
+         * 构造EchoTools实例
+         *
+         * @param scope 作用域
+         */
         private EchoTools(LLMToolScope scope) {
             this.scope = scope;
         }
 
+        /**
+         * 获取echo
+         *
+         * @param value 值
+         * @return 结果字符串
+         */
         @Tool(name = "echo_value", value = "Echo a value")
         public String echo(@P("value to echo") String value) {
             this.calls++;
@@ -1419,6 +1665,11 @@ public class LLMAgentRuntimeTest {
 
     private static final class SessionEchoTools implements LLMTools {
 
+        /**
+         * 获取echo
+         *
+         * @return 结果字符串
+         */
         @Tool(name = "session_echo", value = "Echo a session value")
         public String echo() {
             return "session";
@@ -1432,6 +1683,11 @@ public class LLMAgentRuntimeTest {
 
     private static final class LocalEchoTools implements LLMTools {
 
+        /**
+         * 获取echo
+         *
+         * @return 结果字符串
+         */
         @Tool(name = "local_echo", value = "Echo a local value")
         public String echo() {
             return "local";

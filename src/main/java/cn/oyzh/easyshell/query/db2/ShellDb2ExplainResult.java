@@ -9,7 +9,7 @@ import java.sql.Connection;
  * Db2解释结果
  *
  * @author oyzh
- * @since 2025-11-06
+ * @since 2026-11-29
  */
 public class ShellDb2ExplainResult extends ShellDb2QueryResult {
 

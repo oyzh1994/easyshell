@@ -15,7 +15,7 @@ import java.util.Map;
 /**
  * H2 数据导出处理器。
  *
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class H2DataExportHandler extends DBDataExportHandler {
 
@@ -25,6 +25,12 @@ public class H2DataExportHandler extends DBDataExportHandler {
 
     private List<H2DataExportTable> tables;
 
+    /**
+     * 构造H2DataExportHandler实例
+     *
+     * @param client 客户端
+     * @param dbName 数据库名称
+     */
     public H2DataExportHandler(ShellH2Client client, String dbName) {
         super(DBDialect.H2);
         this.dbName = dbName;
@@ -51,6 +57,12 @@ public class H2DataExportHandler extends DBDataExportHandler {
         this.message("Export Finished");
     }
 
+    /**
+     * 执行export表处理
+     *
+     * @param table 表
+     * @throws Exception 异常
+     */
     private void exportTable(H2DataExportTable table) throws Exception {
         // 表名可能来自用户输入，归一化为数据库中的实际名称，保证生成的 INSERT 语句可用
         String objectName = this.client.canonicalObjectName(this.schema, table.getName());
@@ -103,46 +115,101 @@ public class H2DataExportHandler extends DBDataExportHandler {
         this.message("Exported " + objectName + " -> " + table.getFilePath());
     }
 
+    /**
+     * 设置Tables
+     *
+     * @param tables 参数
+     */
     public void setTables(List<H2DataExportTable> tables) {
         this.tables = tables;
     }
 
+    /**
+     * 获取配置
+     *
+     * @return 获取到的配置
+     */
     public DBDataExportConfig getConfig() {
         return this.config;
     }
 
+    /**
+     * 获取客户端
+     *
+     * @return 获取到的客户端
+     */
     public ShellH2Client getClient() {
         return this.client;
     }
 
+    /**
+     * 执行日期格式处理
+     *
+     * @param value 值
+     */
     public void dateFormat(String value) {
         this.config.setDateFormat(value);
     }
 
+    /**
+     * 执行includeTitle处理
+     *
+     * @param value 值
+     */
     public void includeTitle(boolean value) {
         this.config.setIncludeTitle(value);
     }
 
+    /**
+     * 将字段转换为Attr
+     *
+     * @param value 值
+     */
     public void fieldToAttr(boolean value) {
         this.config.setFieldToAttr(value);
     }
 
+    /**
+     * 执行early版本处理
+     *
+     * @param value 值
+     */
     public void earlyVersion(boolean value) {
         this.config.setEarlyVersion(value);
     }
 
+    /**
+     * 执行字段分隔符处理
+     *
+     * @param value 值
+     */
     public void fieldSeparator(String value) {
         this.config.setFieldSeparator(value);
     }
 
+    /**
+     * 执行记录分隔符处理
+     *
+     * @param value 值
+     */
     public void recordSeparator(String value) {
         this.config.setRecordSeparator(value);
     }
 
+    /**
+     * 执行txtIdentifier处理
+     *
+     * @param value 值
+     */
     public void txtIdentifier(String value) {
         this.config.setTxtIdentifier(value);
     }
 
+    /**
+     * 执行字符集处理
+     *
+     * @param value 值
+     */
     public void charset(String value) {
         this.config.setCharset(value);
     }

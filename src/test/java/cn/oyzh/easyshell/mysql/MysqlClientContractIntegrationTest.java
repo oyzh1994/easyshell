@@ -70,6 +70,11 @@ public class MysqlClientContractIntegrationTest {
 
     private static ShellMysqlClient client;
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Throwable 异常
+     */
     @BeforeClass
     public static void setUp() throws Throwable {
         Assume.assumeTrue("MySQL endpoint is not reachable", isReachable(HOST, PORT));
@@ -83,6 +88,9 @@ public class MysqlClientContractIntegrationTest {
         client.createDatabase(database);
     }
 
+    /**
+     * 清理测试环境
+     */
     @AfterClass
     public static void tearDown() {
         try {
@@ -407,6 +415,13 @@ public class MysqlClientContractIntegrationTest {
         client.dropTable(DATABASE, null, tableA);
     }
 
+    /**
+     * 获取表
+     *
+     * @param tableName 表名称
+     * @param columnNames 列Names
+     * @return 处理结果
+     */
     private static DBTableCreateParam<MysqlTable> table(String tableName, String... columnNames) {
         MysqlTable table = new MysqlTable();
         table.setDbName(DATABASE);
@@ -431,6 +446,12 @@ public class MysqlClientContractIntegrationTest {
         return param;
     }
 
+    /**
+     * 打开客户端
+     *
+     * @return 处理结果
+     * @throws Throwable 异常
+     */
     private static ShellMysqlClient openClient() throws Throwable {
         ShellConnect connect = new ShellConnect();
         connect.setType(ShellPrototype.MYSQL);
@@ -445,10 +466,25 @@ public class MysqlClientContractIntegrationTest {
         return shellClient;
     }
 
+    /**
+     * 获取属性
+     *
+     * @param property 属性
+     * @param environment 参数
+     * @param defaultValue 默认值值
+     * @return 结果字符串
+     */
     private static String property(String property, String environment, String defaultValue) {
         return System.getProperty(property, System.getenv().getOrDefault(environment, defaultValue));
     }
 
+    /**
+     * 判断是否为Reachable
+     *
+     * @param host 主机
+     * @param port 端口
+     * @return 是否满足条件
+     */
     private static boolean isReachable(String host, int port) {
         try (Socket socket = new Socket()) {
             socket.connect(new InetSocketAddress(host, port), 1000);

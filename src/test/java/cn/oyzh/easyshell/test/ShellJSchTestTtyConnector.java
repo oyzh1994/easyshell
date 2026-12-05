@@ -14,10 +14,21 @@ public class ShellJSchTestTtyConnector extends TtyStreamConnector {
 
     private ChannelShell shell;
 
+    /**
+     * 构造ShellJSchTestTtyConnector实例
+     *
+     * @param charset 字符集
+     */
     public ShellJSchTestTtyConnector(Charset charset) {
         super(charset);
     }
 
+    /**
+     * 初始化
+     *
+     * @param shell Shell
+     * @throws IOException 异常
+     */
     public void init(ChannelShell shell) throws IOException {
         this.shell = shell;
         this.reader = new InputStreamReader(shell.getInputStream(), this.charset());

@@ -21,6 +21,9 @@ import static org.junit.Assert.assertTrue;
 
 public class ShellLLMToolsTest {
 
+    /**
+     * 执行returnsProjectJdkInformation处理
+     */
     @Test
     public void returnsProjectAndJdkInformation() {
         ShellLLMTools tools = new ShellLLMTools();
@@ -39,6 +42,9 @@ public class ShellLLMToolsTest {
         assertTrue(projectPaths.contains("llmToolAuditFile"));
     }
 
+    /**
+     * 执行returnsCapabilitiesSystem消息处理
+     */
     @Test
     public void returnsCapabilitiesAndSystemMessage() {
         ShellLLMTools tools = new ShellLLMTools();
@@ -53,6 +59,11 @@ public class ShellLLMToolsTest {
         assertFalse(systemMessage.contains("local_execute_command_direct"));
     }
 
+    /**
+     * 执行parsesSafe类型OptionsWithoutPersisting连接处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void parsesSafeTypeOptionsWithoutPersistingConnection() throws Exception {
         ShellLLMTools tools = new ShellLLMTools();
@@ -72,6 +83,9 @@ public class ShellLLMToolsTest {
         assertTrue(connection.isAltSendsEscape());
     }
 
+    /**
+     * 执行executesLocalCommandsDirectly处理
+     */
     @Test
     public void executesLocalCommandsDirectly() {
         try (ShellLocalExecutionLLMTools tools = new ShellLocalExecutionLLMTools()) {
@@ -82,6 +96,9 @@ public class ShellLLMToolsTest {
         }
     }
 
+    /**
+     * 执行builtInExecutionScopesAreSeparated处理
+     */
     @Test
     public void builtInExecutionScopesAreSeparated() {
         try (ShellLLMTools internal = new ShellLLMTools();
@@ -103,6 +120,9 @@ public class ShellLLMToolsTest {
         }
     }
 
+    /**
+     * 执行returnsStored数据SettingsSummaries处理
+     */
     @Test
     public void returnsStoredDataAndSettingsSummaries() {
         ShellLLMTools tools = new ShellLLMTools();
@@ -116,6 +136,9 @@ public class ShellLLMToolsTest {
         assertTrue(settingsSummary.contains("x11Port:"));
     }
 
+    /**
+     * 执行returnsProtocol连接Theme字体数据库Information处理
+     */
     @Test
     public void returnsProtocolConnectionThemeFontAndDatabaseInformation() {
         ShellLLMTools tools = new ShellLLMTools();
@@ -158,6 +181,9 @@ public class ShellLLMToolsTest {
         assertFalse(dependencies.contains("langChain4j: -"));
     }
 
+    /**
+     * 执行toolNamesAreUnique处理
+     */
     @Test
     public void toolNamesAreUnique() {
         Set<String> names = new HashSet<>();
@@ -189,6 +215,9 @@ public class ShellLLMToolsTest {
         assertFalse(names.contains("update_connection_credentials"));
     }
 
+    /**
+     * 执行internal会话LocalToolNamesAreUnique处理
+     */
     @Test
     public void internalAndSessionLocalToolNamesAreUnique() {
         Set<String> names = new HashSet<>();
@@ -212,6 +241,12 @@ public class ShellLLMToolsTest {
         }
     }
 
+    /**
+     * 获取toolNames
+     *
+     * @param type 类型
+     * @return 结果字符串
+     */
     private static Set<String> toolNames(Class<?> type) {
         Set<String> names = new HashSet<>();
         for (Method method : type.getMethods()) {

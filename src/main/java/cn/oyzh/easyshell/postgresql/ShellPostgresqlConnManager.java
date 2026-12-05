@@ -15,7 +15,7 @@ import java.util.Properties;
  * PostgreSQL连接管理器
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2026-11-06
  */
 public class ShellPostgresqlConnManager extends DBConnManager {
 
@@ -31,15 +31,6 @@ public class ShellPostgresqlConnManager extends DBConnManager {
         return "postgres";
     }
 
-    /**
-     * 执行模式连接
-     * <p>
-     * 模式依附于库，此处使用配置中的默认库建立连接，再设置模式（search_path）。
-     *
-     * @param schema 模式名称
-     * @return 结果
-     * @throws Exception 异常
-     */
     @Override
     public Connection connection(String schema) throws Exception {
         if (StringUtil.isBlank(schema)) {

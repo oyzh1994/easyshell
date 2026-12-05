@@ -23,6 +23,11 @@ import java.util.List;
 
 public class LLMChatDemo extends Application {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         launch(LLMChatDemo.class, args);
     }
@@ -49,6 +54,11 @@ public class LLMChatDemo extends Application {
         this.maybeSnapshot(scene);
     }
 
+    /**
+     * 执行fillDemo处理
+     *
+     * @param view 视图
+     */
     private void fillDemo(LLMView view) {
         view.getSessionTabComboBox().setTabs(List.of(
                 new LLMSessionTab("terminal-prod", "终端 · 生产服务器"),
@@ -66,6 +76,11 @@ public class LLMChatDemo extends Application {
         view.setSelectedFile(new File("docker-diagnose.log"));
     }
 
+    /**
+     * 执行simulateReply处理
+     *
+     * @param view 视图
+     */
     private void simulateReply(LLMView view) {
         view.setBusy(true);
         PauseTransition thinking = new PauseTransition(Duration.millis(420));
@@ -96,6 +111,11 @@ public class LLMChatDemo extends Application {
         thinking.play();
     }
 
+    /**
+     * 执行maybe快照处理
+     *
+     * @param scene 场景
+     */
     private void maybeSnapshot(Scene scene) {
         String path = System.getProperty("llm.snapshot");
         if (path == null || path.isBlank()) {
@@ -113,6 +133,13 @@ public class LLMChatDemo extends Application {
         delay.play();
     }
 
+    /**
+     * 保存快照
+     *
+     * @param scene 场景
+     * @param file 文件
+     * @throws Exception 异常
+     */
     private void saveSnapshot(Scene scene, File file) throws Exception {
         WritableImage image = scene.snapshot(null);
         int width = (int) image.getWidth();
@@ -129,6 +156,11 @@ public class LLMChatDemo extends Application {
 
     public static class LLMChatDemoStarter {
 
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         */
         public static void main(String[] args) {
             LLMChatDemo.main(args);
         }

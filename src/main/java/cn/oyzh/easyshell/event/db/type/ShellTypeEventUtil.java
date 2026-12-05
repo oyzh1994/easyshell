@@ -11,6 +11,11 @@ import cn.oyzh.fx.db.DBTypeDefinition;
  * @since 2026-11-28
  */
 public class ShellTypeEventUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellTypeEventUtil() {
+    }
 
     /**
      * 类型设计事件

@@ -23,6 +23,9 @@ import java.util.function.Supplier;
  */
 public class ShellDBTriggerControlHelper {
 
+    /**
+     * 构造ShellDBTriggerControlHelper实例
+     */
     private ShellDBTriggerControlHelper() {
     }
 
@@ -83,6 +86,8 @@ public class ShellDBTriggerControlHelper {
      *
      * @param trigger 触发器
      * @param creator 控件创建器
+     * @param <M> 泛型类型
+     * @param <C> 泛型类型
      * @return 触发器编辑控件
      */
     public static <M extends DBTrigger, C extends DBTrigger & ObjectCopier<M>> C of(M trigger, Supplier<C> creator) {
@@ -96,6 +101,8 @@ public class ShellDBTriggerControlHelper {
      *
      * @param triggers 触发器列表
      * @param creator  控件创建器
+     * @param <M> 泛型类型
+     * @param <C> 泛型类型
      * @return 触发器编辑控件列表
      */
     public static <M extends DBTrigger, C extends DBTrigger & ObjectCopier<M>> List<C> of(List<M> triggers, Supplier<C> creator) {

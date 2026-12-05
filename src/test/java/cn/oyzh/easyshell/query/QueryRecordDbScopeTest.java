@@ -47,6 +47,9 @@ public class QueryRecordDbScopeTest {
 
     /**
      * 统计出现次数
+     *
+     * @param text 文本
+     * @param token 令牌
      */
     private int count(String text, String token) {
         int count = 0;
@@ -58,6 +61,11 @@ public class QueryRecordDbScopeTest {
         return count;
     }
 
+    /**
+     * 执行postgresql记录参数Carry数据库处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void postgresqlRecordParamsCarryDatabase() throws Exception {
         String branch = this.branch(this.source(),
@@ -69,6 +77,11 @@ public class QueryRecordDbScopeTest {
         assertEquals("selectRecord 参数缺少 setDbName", 2, this.count(branch, "selectParam.setDbName("));
     }
 
+    /**
+     * 执行SQL服务端记录参数Carry数据库处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void sqlServerRecordParamsCarryDatabase() throws Exception {
         String branch = this.branch(this.source(),

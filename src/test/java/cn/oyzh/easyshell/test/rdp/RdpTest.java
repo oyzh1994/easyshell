@@ -20,16 +20,31 @@ import java.util.Formatter;
  */
 public class RdpTest {
 
+    /**
+     * 执行test1处理
+     */
     @Test
     public void test1(){
         getMstsc("192.168.3.71",3389,"rdp1","123456");
     }
 
+    /**
+     * 执行test2处理
+     */
     @Test
     public void test2(){
         getMstsc("192.168.3.156",3389,"oyzh","123456");
     }
 
+    /**
+     * 获取Mstsc
+     *
+     * @param ip IP 地址
+     * @param port 端口
+     * @param username 参数
+     * @param password 密码
+     * @return 是否满足条件
+     */
     public static boolean getMstsc(String ip, int port, String username, String password) {
         File tempFile = new File("temp.rdp");
         ArrayList<String> list = new ArrayList<>();
@@ -87,6 +102,12 @@ public class RdpTest {
         return cmd("mstsc temp.rdp");
     }
 
+    /**
+     * 判断是否命令
+     *
+     * @param command 命令
+     * @return 是否满足条件
+     */
     public static boolean cmd(String command) {
         boolean flag = false;
         try {
@@ -98,6 +119,12 @@ public class RdpTest {
         return flag;
     }
 
+    /**
+     * 获取cryptRdpPassword0
+     *
+     * @param password 密码
+     * @return 结果字符串
+     */
     public static String cryptRdpPassword0(String password) {
         WinCrypt.DATA_BLOB pDataIn = new WinCrypt.DATA_BLOB(password.getBytes(StandardCharsets.UTF_16LE));
         WinCrypt.DATA_BLOB pDataEncrypted = new WinCrypt.DATA_BLOB();
@@ -112,10 +139,22 @@ public class RdpTest {
         return epwsb.toString();
     }
 
+    /**
+     * 获取cryptRdp密码
+     *
+     * @param password 密码
+     * @return 结果字符串
+     */
     public static String cryptRdpPassword(String password) {
         return toHexString(Crypt32Util.cryptProtectData(password.getBytes(StandardCharsets.UTF_16LE)));
     }
 
+    /**
+     * 转换为Hex字符串
+     *
+     * @param bytes 字节数组
+     * @return 结果字符串
+     */
     public static String toHexString(byte[] bytes) {
         StringBuilder sb = new StringBuilder();
         Formatter formatter = new Formatter(sb);
@@ -125,6 +164,12 @@ public class RdpTest {
         formatter.close();
         return sb.toString();
     }
+    /**
+     * 解码Rdp密码
+     *
+     * @param password 密码
+     * @return 结果字符串
+     */
     public static String decodeRdpPassword(String password) {
         try {
             return new String(Crypt32Util.cryptUnprotectData(toBytes(password)), "UTF-16LE");
@@ -133,6 +178,12 @@ public class RdpTest {
             return "ERROR";
         }
     }
+    /**
+     * 转换为字节数组
+     *
+     * @param str 字符串
+     * @return 结果集合
+     */
     public static byte[] toBytes(String str) {// 去掉0x以后,转整数再转型成字节
         if (str == null || str.trim().equals("")) {
             return new byte[0];

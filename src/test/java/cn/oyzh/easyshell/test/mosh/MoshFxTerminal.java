@@ -107,6 +107,12 @@ public class MoshFxTerminal extends Application {
         });
     }
 
+    /**
+     * 将映射键转换为AnsiSequence
+     *
+     * @param event 事件
+     * @return 结果集合
+     */
     private byte[] mapKeyToAnsiSequence(KeyEvent event) {
         return switch (event.getCode()) {
             case ENTER -> new byte[]{'\r'};
@@ -127,11 +133,21 @@ public class MoshFxTerminal extends Application {
         };
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         launch(args);
     }
 
     public static class MoshFxTerminalStarter {
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         */
         static void main(String[] args) {
             MoshFxTerminal.main(args);
         }

@@ -75,10 +75,19 @@ public final class Protocol {
 
   private static final byte[] INVALIDATE_BYTES = SafeEncoder.encode("invalidate");
 
+  /**
+   * 构造Protocol实例
+   */
   private Protocol() {
     throw new InstantiationError("Must not instantiate this class");
   }
 
+  /**
+   * 发送命令
+   *
+   * @param os 参数
+   * @param args 参数
+   */
   public static void sendCommand(final RedisOutputStream os, CommandArguments args) {
     try {
       String connectName = ThreadLocalUtil.getVal("connectName");
@@ -97,6 +106,11 @@ public final class Protocol {
     }
   }
 
+  /**
+   * 处理错误
+   *
+   * @param is 参数
+   */
   private static void processError(final RedisInputStream is) {
     String message = is.readLine();
     // TODO: I'm not sure if this is the best way to do this.
@@ -121,6 +135,12 @@ public final class Protocol {
     throw new JedisDataException(message);
   }
 
+  /**
+   * 读取错误行IfPossible
+   *
+   * @param is 参数
+   * @return 结果字符串
+   */
   public static String readErrorLineIfPossible(RedisInputStream is) {
     final byte b = is.readByte();
     // if buffer contains other type of response, just ignore.
@@ -130,6 +150,12 @@ public final class Protocol {
     return is.readLine();
   }
 
+  /**
+   * 解析目标主机Slot
+   *
+   * @param clusterRedirectResponse 集群Redirect响应
+   * @return 结果字符串
+   */
   private static String[] parseTargetHostAndSlot(String clusterRedirectResponse) {
     String[] response = new String[2];
     String[] messageInfo = clusterRedirectResponse.split(" ");
@@ -138,6 +164,12 @@ public final class Protocol {
     return response;
   }
 
+  /**
+   * 处理
+   *
+   * @param is 参数
+   * @return 处理结果
+   */
   private static Object process(final RedisInputStream is) {
     final byte b = is.readByte();
     // System.out.println("BYTE: " + (char) b);
@@ -174,6 +206,12 @@ public final class Protocol {
     }
   }
 
+  /**
+   * 处理BulkReply
+   *
+   * @param is 参数
+   * @return 结果集合
+   */
   private static byte[] processBulkReply(final RedisInputStream is) {
     final int len = is.readIntCrLf();
     if (len == -1) {
@@ -197,6 +235,12 @@ public final class Protocol {
     return read;
   }
 
+  /**
+   * 处理MultiBulkReply
+   *
+   * @param is 参数
+   * @return 结果集合
+   */
   private static List<Object> processMultiBulkReply(final RedisInputStream is) {
     final int num = is.readIntCrLf();
     if (num == -1)
@@ -212,6 +256,12 @@ public final class Protocol {
     return ret;
   }
 
+  /**
+   * 处理映射键值Reply
+   *
+   * @param is 参数
+   * @return 结果集合
+   */
   private static List<KeyValue> processMapKeyValueReply(final RedisInputStream is) {
     final int num = is.readIntCrLf();
     switch (num) {
@@ -228,16 +278,36 @@ public final class Protocol {
     }
   }
 
+  /**
+   * 读取
+   *
+   * @param is 参数
+   * @return 处理结果
+   */
   public static Object read(final RedisInputStream is) {
     return process(is);
   }
 
+  /**
+   * 读取
+   *
+   * @param is 参数
+   * @param cache 缓存
+   * @return 处理结果
+   */
   @Experimental
   public static Object read(final RedisInputStream is, final Cache cache) {
     readPushes(is, cache, false);
     return process(is);
   }
 
+  /**
+   * 读取Pushes
+   *
+   * @param is 参数
+   * @param cache 缓存
+   * @param onlyPendingBuffer onlyPending缓冲区
+   */
   @Experimental
   public static void readPushes(final RedisInputStream is, final Cache cache, boolean onlyPendingBuffer) {
     if (onlyPendingBuffer) {
@@ -257,6 +327,12 @@ public final class Protocol {
     }
   }
 
+  /**
+   * 处理Push
+   *
+   * @param is 参数
+   * @param cache 缓存
+   */
   private static void processPush(final RedisInputStream is, Cache cache) {
     List<Object> list = processMultiBulkReply(is);
     if (list.size() == 2 && list.get(0) instanceof byte[]
@@ -265,18 +341,42 @@ public final class Protocol {
     }
   }
 
+  /**
+   * 转换为字节数组
+   *
+   * @param value 值
+   * @return 结果集合
+   */
   public static final byte[] toByteArray(final boolean value) {
     return value ? BYTES_TRUE : BYTES_FALSE;
   }
 
+  /**
+   * 转换为字节数组
+   *
+   * @param value 值
+   * @return 结果集合
+   */
   public static final byte[] toByteArray(final int value) {
     return SafeEncoder.encode(String.valueOf(value));
   }
 
+  /**
+   * 转换为字节数组
+   *
+   * @param value 值
+   * @return 结果集合
+   */
   public static final byte[] toByteArray(final long value) {
     return SafeEncoder.encode(String.valueOf(value));
   }
 
+  /**
+   * 转换为字节数组
+   *
+   * @param value 值
+   * @return 结果集合
+   */
   public static final byte[] toByteArray(final double value) {
     if (value == Double.POSITIVE_INFINITY) {
       return POSITIVE_INFINITY_BYTES;
@@ -321,6 +421,9 @@ public final class Protocol {
 
     private final byte[] raw;
 
+    /**
+     * 构造Command实例
+     */
     private Command() {
       raw = SafeEncoder.encode(name());
     }
@@ -349,6 +452,9 @@ public final class Protocol {
 
     private final byte[] raw;
 
+    /**
+     * 构造Keyword实例
+     */
     private Keyword() {
       raw = SafeEncoder.encode(name());
     }
@@ -366,10 +472,18 @@ public final class Protocol {
 
     private final byte[] raw;
 
+    /**
+     * 构造SentinelKeyword实例
+     */
     private SentinelKeyword() {
       raw = SafeEncoder.encode(name());
     }
 
+    /**
+     * 构造SentinelKeyword实例
+     *
+     * @param str 字符串
+     */
     private SentinelKeyword(String str) {
       raw = SafeEncoder.encode(str);
     }
@@ -387,6 +501,9 @@ public final class Protocol {
 
     private final byte[] raw;
 
+    /**
+     * 构造ResponseKeyword实例
+     */
     private ResponseKeyword() {
       raw = SafeEncoder.encode(name().toLowerCase(Locale.ENGLISH));
     }
@@ -406,6 +523,9 @@ public final class Protocol {
 
     private final byte[] raw;
 
+    /**
+     * 构造ClusterKeyword实例
+     */
     private ClusterKeyword() {
       raw = SafeEncoder.encode(name());
     }

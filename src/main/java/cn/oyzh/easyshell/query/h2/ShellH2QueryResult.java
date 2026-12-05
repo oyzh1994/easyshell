@@ -22,7 +22,7 @@ import java.util.Map;
  * H2查询结果
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-04
  */
 public abstract class ShellH2QueryResult
         extends DBExecuteResult<H2Column, H2Record> {

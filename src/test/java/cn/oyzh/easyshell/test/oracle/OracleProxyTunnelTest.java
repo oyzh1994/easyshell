@@ -25,6 +25,11 @@ import static org.junit.Assert.assertTrue;
 
 public class OracleProxyTunnelTest {
 
+    /**
+     * 执行tunnelsOracleHttpProxyHandshake处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void tunnelsOracleHttpProxyHandshake() throws Exception {
         try (EchoServer target = new EchoServer();
@@ -47,6 +52,11 @@ public class OracleProxyTunnelTest {
         }
     }
 
+    /**
+     * 执行tunnelsOracleSocksProxyHandshake处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void tunnelsOracleSocksProxyHandshake() throws Exception {
         try (EchoServer target = new EchoServer();
@@ -68,6 +78,14 @@ public class OracleProxyTunnelTest {
         }
     }
 
+    /**
+     * 获取proxy配置
+     *
+     * @param protocol 参数
+     * @param port 端口
+     * @param authentication 参数
+     * @return 处理结果
+     */
     private static ShellProxyConfig proxyConfig(String protocol, int port, boolean authentication) {
         ShellProxyConfig config = new ShellProxyConfig();
         config.setProtocol(protocol);
@@ -79,6 +97,14 @@ public class OracleProxyTunnelTest {
         return config;
     }
 
+    /**
+     * 读取Exact
+     *
+     * @param input 输入
+     * @param length 长度
+     * @return 结果集合
+     * @throws IOException 异常
+     */
     private static byte[] readExact(InputStream input, int length) throws IOException {
         byte[] bytes = new byte[length];
         int offset = 0;
@@ -92,6 +118,13 @@ public class OracleProxyTunnelTest {
         return bytes;
     }
 
+    /**
+     * 读取行
+     *
+     * @param input 输入
+     * @return 结果字符串
+     * @throws IOException 异常
+     */
     private static String readLine(InputStream input) throws IOException {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         int previous = -1;
@@ -109,6 +142,13 @@ public class OracleProxyTunnelTest {
         }
     }
 
+    /**
+     * 执行bridge处理
+     *
+     * @param first 参数
+     * @param second 参数
+     * @throws IOException 异常
+     */
     private static void bridge(Socket first, Socket second) throws IOException {
         Thread reverse = Thread.startVirtualThread(() -> copy(second, first));
         copy(first, second);
@@ -119,6 +159,12 @@ public class OracleProxyTunnelTest {
         }
     }
 
+    /**
+     * 复制
+     *
+     * @param source 来源
+     * @param target 目标
+     */
     private static void copy(Socket source, Socket target) {
         try {
             InputStream input = source.getInputStream();
@@ -133,6 +179,11 @@ public class OracleProxyTunnelTest {
         }
     }
 
+    /**
+     * 关闭Socket
+     *
+     * @param socket 参数
+     */
     private static void closeSocket(Socket socket) {
         if (socket != null) {
             try {
@@ -147,15 +198,28 @@ public class OracleProxyTunnelTest {
         private final Set<Socket> sockets = Collections.newSetFromMap(new ConcurrentHashMap<>());
         private volatile boolean closed;
 
+        /**
+         * 构造TestServer实例
+         *
+         * @throws IOException 异常
+         */
         private TestServer() throws IOException {
             this.serverSocket = new ServerSocket(0, 20, InetAddress.getLoopbackAddress());
             Thread.startVirtualThread(this::acceptLoop);
         }
 
+        /**
+         * 获取端口
+         *
+         * @return 处理结果
+         */
         int port() {
             return this.serverSocket.getLocalPort();
         }
 
+        /**
+         * 接受Loop
+         */
         private void acceptLoop() {
             while (!this.closed) {
                 try {
@@ -168,6 +232,11 @@ public class OracleProxyTunnelTest {
             }
         }
 
+        /**
+         * 处理客户端
+         *
+         * @param socket 参数
+         */
         abstract void handleClient(Socket socket);
 
         @Override
@@ -184,6 +253,11 @@ public class OracleProxyTunnelTest {
     }
 
     private static final class EchoServer extends TestServer {
+        /**
+         * 构造EchoServer实例
+         *
+         * @throws IOException 异常
+         */
         private EchoServer() throws IOException {
         }
 
@@ -204,6 +278,12 @@ public class OracleProxyTunnelTest {
     private static final class HttpProxyServer extends TestServer {
         private final int targetPort;
 
+        /**
+         * 构造HttpProxyServer实例
+         *
+         * @param targetPort 目标端口
+         * @throws IOException 异常
+         */
         private HttpProxyServer(int targetPort) throws IOException {
             this.targetPort = targetPort;
         }
@@ -244,6 +324,12 @@ public class OracleProxyTunnelTest {
     private static final class SocksProxyServer extends TestServer {
         private final int targetPort;
 
+        /**
+         * 构造SocksProxyServer实例
+         *
+         * @param targetPort 目标端口
+         * @throws IOException 异常
+         */
         private SocksProxyServer(int targetPort) throws IOException {
             this.targetPort = targetPort;
         }

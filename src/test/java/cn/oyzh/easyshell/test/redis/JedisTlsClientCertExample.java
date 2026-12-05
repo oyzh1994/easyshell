@@ -32,6 +32,12 @@ import java.util.Base64;
  */
 public class JedisTlsClientCertExample {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         // 1. 创建 SSL Socket Factory (同时加载客户端证书和CA信任证书)
         // SSLSocketFactory sslSocketFactory = createInsecureSslSocketFactory();
@@ -65,6 +71,12 @@ public class JedisTlsClientCertExample {
     static String clientCertPath = "C:\\Users\\oyzh\\Projects\\easyshell\\docker\\redis\\ssl\\redis.crt";
     static String clientKeyPath = "C:\\Users\\oyzh\\Projects\\easyshell\\docker\\redis\\ssl\\redis.key";
 
+    /**
+     * 创建SslSocket工厂客户端Cert
+     *
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static SSLSocketFactory createSslSocketFactoryWithClientCert() throws Exception {
         // 加载 CA 证书（信任库）- 用于验证服务器证书
         CertificateFactory cf = CertificateFactory.getInstance("X.509");
@@ -115,18 +127,41 @@ public class JedisTlsClientCertExample {
         return sslContext.getSocketFactory();
     }
 
+    /**
+     * 创建InsecureSslSocket工厂
+     *
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static SSLSocketFactory createInsecureSslSocketFactory() throws Exception {
         // 创建一个信任所有证书的TrustManager（仅用于测试！）
         TrustManager[] trustAllCerts = new TrustManager[]{
                 new X509TrustManager() {
+                    /**
+                     * 获取AcceptedIssuers
+                     *
+                     * @return 获取到的AcceptedIssuers
+                     */
                     public java.security.cert.X509Certificate[] getAcceptedIssuers() {
                         return null;
                     }
 
+                    /**
+                     * 检查客户端Trusted
+                     *
+                     * @param certs 参数
+                     * @param authType auth类型
+                     */
                     public void checkClientTrusted(
                             java.security.cert.X509Certificate[] certs, String authType) {
                     }
 
+                    /**
+                     * 检查服务端Trusted
+                     *
+                     * @param certs 参数
+                     * @param authType auth类型
+                     */
                     public void checkServerTrusted(
                             java.security.cert.X509Certificate[] certs, String authType) {
                     }
@@ -140,6 +175,12 @@ public class JedisTlsClientCertExample {
         return sslContext.getSocketFactory();
     }
 
+    /**
+     * 创建SslSocket工厂
+     *
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static SSLSocketFactory createSslSocketFactory() throws Exception {
         // 加载 CA 证书（受信任的证书）
         CertificateFactory cf = CertificateFactory.getInstance("X.509");

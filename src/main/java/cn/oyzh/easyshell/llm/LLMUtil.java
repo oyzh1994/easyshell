@@ -46,13 +46,32 @@ public final class LLMUtil {
      */
     private static final Map<String, String> LLM_TEXT_CACHE = new ConcurrentHashMap<>();
 
+    /**
+     * 构造LLMUtil实例
+     */
     private LLMUtil() {
     }
 
+    /**
+     * 创建Chat模型
+     *
+     * @param provider 参数
+     * @param thinkingLevel thinking级别
+     * @return 处理结果
+     */
     public static ChatModel createChatModel(LLMProvider provider, LLMThinkingLevel thinkingLevel) {
         return createChatModel(provider, null, thinkingLevel, DEFAULT_MAX_OUTPUT_TOKENS);
     }
 
+    /**
+     * 创建Chat模型
+     *
+     * @param provider 参数
+     * @param modelName 模型名称
+     * @param thinkingLevel thinking级别
+     * @param maxOutputTokens 最大值输出Tokens
+     * @return 处理结果
+     */
     public static ChatModel createChatModel(LLMProvider provider,
                                             String modelName,
                                             LLMThinkingLevel thinkingLevel,
@@ -61,6 +80,16 @@ public final class LLMUtil {
                 configuredRequestTimeout());
     }
 
+    /**
+     * 创建Chat模型
+     *
+     * @param provider 参数
+     * @param modelName 模型名称
+     * @param thinkingLevel thinking级别
+     * @param maxOutputTokens 最大值输出Tokens
+     * @param requestTimeout 请求超时时间
+     * @return 处理结果
+     */
     public static ChatModel createChatModel(LLMProvider provider,
                                             String modelName,
                                             LLMThinkingLevel thinkingLevel,
@@ -119,11 +148,27 @@ public final class LLMUtil {
         };
     }
 
+    /**
+     * 创建StreamingChat模型
+     *
+     * @param provider 参数
+     * @param thinkingLevel thinking级别
+     * @return 处理结果
+     */
     public static StreamingChatModel createStreamingChatModel(LLMProvider provider,
                                                               LLMThinkingLevel thinkingLevel) {
         return createStreamingChatModel(provider, null, thinkingLevel, DEFAULT_MAX_OUTPUT_TOKENS);
     }
 
+    /**
+     * 创建StreamingChat模型
+     *
+     * @param provider 参数
+     * @param modelName 模型名称
+     * @param thinkingLevel thinking级别
+     * @param maxOutputTokens 最大值输出Tokens
+     * @return 处理结果
+     */
     public static StreamingChatModel createStreamingChatModel(LLMProvider provider,
                                                               String modelName,
                                                               LLMThinkingLevel thinkingLevel,
@@ -132,6 +177,16 @@ public final class LLMUtil {
                 maxOutputTokens, configuredRequestTimeout());
     }
 
+    /**
+     * 创建StreamingChat模型
+     *
+     * @param provider 参数
+     * @param modelName 模型名称
+     * @param thinkingLevel thinking级别
+     * @param maxOutputTokens 最大值输出Tokens
+     * @param requestTimeout 请求超时时间
+     * @return 处理结果
+     */
     public static StreamingChatModel createStreamingChatModel(LLMProvider provider,
                                                               String modelName,
                                                               LLMThinkingLevel thinkingLevel,
@@ -191,6 +246,9 @@ public final class LLMUtil {
     }
 
     /**
+     *
+     * @param provider 参数
+     * @param thinkingLevel thinking级别
      * @deprecated use {@link #createStreamingChatModel(LLMProvider, LLMThinkingLevel)}.
      */
     @Deprecated
@@ -199,6 +257,13 @@ public final class LLMUtil {
         return createStreamingChatModel(provider, thinkingLevel);
     }
 
+    /**
+     * 解析模型
+     *
+     * @param provider 参数
+     * @param modelName 模型名称
+     * @return 结果字符串
+     */
     public static String resolveModel(LLMProvider provider, String modelName) {
         validateProvider(provider);
         String model = modelName == null || modelName.isBlank()
@@ -238,10 +303,22 @@ public final class LLMUtil {
         return available.getFirst();
     }
 
+    /**
+     * 规范化最大值输出Tokens
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     public static int normalizeMaxOutputTokens(int value) {
         return LLMParameterUtil.normalizeMaxOutputTokens(value);
     }
 
+    /**
+     * 规范化级别
+     *
+     * @param level 级别
+     * @return 处理结果
+     */
     public static LLMThinkingLevel normalizeLevel(LLMThinkingLevel level) {
         return level == null ? LLMThinkingLevel.MEDIUM : level;
     }
@@ -273,6 +350,12 @@ public final class LLMUtil {
         return String.join("\n\n", List.copyOf(paragraphs));
     }
 
+    /**
+     * 应用OpenAiThinking
+     *
+     * @param builder 构建器
+     * @param level 级别
+     */
     private static void applyOpenAiThinking(OpenAiChatModel.OpenAiChatModelBuilder builder,
                                             LLMThinkingLevel level) {
         if (level != LLMThinkingLevel.OFF) {
@@ -281,6 +364,12 @@ public final class LLMUtil {
         }
     }
 
+    /**
+     * 应用OpenAiThinking
+     *
+     * @param builder 构建器
+     * @param level 级别
+     */
     private static void applyOpenAiThinking(OpenAiStreamingChatModel.OpenAiStreamingChatModelBuilder builder,
                                             LLMThinkingLevel level) {
         if (level != LLMThinkingLevel.OFF) {
@@ -289,6 +378,13 @@ public final class LLMUtil {
         }
     }
 
+    /**
+     * 应用AnthropicThinking
+     *
+     * @param builder 构建器
+     * @param level 级别
+     * @param maxOutputTokens 最大值输出Tokens
+     */
     private static void applyAnthropicThinking(AnthropicChatModel.AnthropicChatModelBuilder builder,
                                                LLMThinkingLevel level,
                                                int maxOutputTokens) {
@@ -304,6 +400,13 @@ public final class LLMUtil {
         }
     }
 
+    /**
+     * 应用AnthropicThinking
+     *
+     * @param builder 构建器
+     * @param level 级别
+     * @param maxOutputTokens 最大值输出Tokens
+     */
     private static void applyAnthropicThinking(AnthropicStreamingChatModel.AnthropicStreamingChatModelBuilder builder,
                                                LLMThinkingLevel level,
                                                int maxOutputTokens) {
@@ -319,6 +422,12 @@ public final class LLMUtil {
         }
     }
 
+    /**
+     * 应用GeminiThinking
+     *
+     * @param builder 构建器
+     * @param level 级别
+     */
     private static void applyGeminiThinking(GoogleAiGeminiChatModel.GoogleAiGeminiChatModelBuilder builder,
                                             LLMThinkingLevel level) {
         if (level != LLMThinkingLevel.OFF) {
@@ -331,6 +440,12 @@ public final class LLMUtil {
         }
     }
 
+    /**
+     * 应用GeminiThinking
+     *
+     * @param builder 构建器
+     * @param level 级别
+     */
     private static void applyGeminiThinking(
             GoogleAiGeminiStreamingChatModel.GoogleAiGeminiStreamingChatModelBuilder builder,
             LLMThinkingLevel level) {
@@ -344,6 +459,12 @@ public final class LLMUtil {
         }
     }
 
+    /**
+     * 打开AiReasoningEffort
+     *
+     * @param level 级别
+     * @return 结果字符串
+     */
     static String openAiReasoningEffort(LLMThinkingLevel level) {
         return switch (normalizeLevel(level)) {
             case OFF -> "low";
@@ -353,10 +474,23 @@ public final class LLMUtil {
         };
     }
 
+    /**
+     * 获取anthropicThinkingBudget
+     *
+     * @param level 级别
+     * @return 处理结果
+     */
     static int anthropicThinkingBudget(LLMThinkingLevel level) {
         return anthropicThinkingBudget(level, DEFAULT_MAX_OUTPUT_TOKENS);
     }
 
+    /**
+     * 获取anthropicThinkingBudget
+     *
+     * @param level 级别
+     * @param maxOutputTokens 最大值输出Tokens
+     * @return 处理结果
+     */
     static int anthropicThinkingBudget(LLMThinkingLevel level, int maxOutputTokens) {
         int normalizedMaxTokens = normalizeMaxOutputTokens(maxOutputTokens);
         if (normalizedMaxTokens <= 1024) {
@@ -372,6 +506,12 @@ public final class LLMUtil {
         return Math.min(requestedBudget, normalizedMaxTokens - 1);
     }
 
+    /**
+     * 获取geminiThinking级别
+     *
+     * @param level 级别
+     * @return 处理结果
+     */
     static GeminiThinkingConfig.GeminiThinkingLevel geminiThinkingLevel(LLMThinkingLevel level) {
         return switch (normalizeLevel(level)) {
             case OFF, LOW -> GeminiThinkingConfig.GeminiThinkingLevel.LOW;
@@ -380,18 +520,34 @@ public final class LLMUtil {
         };
     }
 
+    /**
+     * 校验Provider
+     *
+     * @param provider 参数
+     */
     private static void validateProvider(LLMProvider provider) {
         if (provider == null) {
             throw new IllegalArgumentException("LLM provider is required.");
         }
     }
 
+    /**
+     * 创建Http客户端构建器
+     *
+     * @param requestTimeout 请求超时时间
+     * @return 处理结果
+     */
     private static HttpClientBuilder createHttpClientBuilder(Duration requestTimeout) {
         HttpClientBuilder builder = HttpClientBuilderLoader.loadHttpClientBuilder()
                 .connectTimeout(DEFAULT_CONNECT_TIMEOUT);
         return requestTimeout == null ? builder : builder.readTimeout(requestTimeout);
     }
 
+    /**
+     * 获取configured请求超时时间
+     *
+     * @return 处理结果
+     */
     private static Duration configuredRequestTimeout() {
         return LLMRequestTimeout.fromMinutes(
                 ShellSettingStore.SETTING.getLlmTimeoutMinutes()).getDuration();
@@ -435,6 +591,12 @@ public final class LLMUtil {
         return LLM_TEXT_CACHE.computeIfAbsent(fileName, LLMUtil::loadLlmText);
     }
 
+    /**
+     * 加载Llm文本
+     *
+     * @param fileName 文件名称
+     * @return 结果字符串
+     */
     private static String loadLlmText(String fileName) {
         String path = "llm/" + fileName;
         try (InputStream stream = ResourceUtil.getResourceAsStream(path)) {

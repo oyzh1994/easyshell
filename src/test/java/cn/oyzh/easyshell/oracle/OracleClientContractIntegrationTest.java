@@ -83,12 +83,24 @@ public class OracleClientContractIntegrationTest {
 
     private ShellOracleClient client;
 
+    /**
+     * 构造OracleClientContractIntegrationTest实例
+     *
+     * @param mode 模式
+     * @param port 端口
+     * @param service 参数
+     */
     public OracleClientContractIntegrationTest(String mode, int port, String service) {
         this.mode = mode;
         this.port = port;
         this.service = service;
     }
 
+    /**
+     * 获取endpoints
+     *
+     * @return 结果集合
+     */
     @Parameterized.Parameters(name = "{0}:{1}/{2}")
     public static Collection<Object[]> endpoints() {
         return List.of(
@@ -97,6 +109,9 @@ public class OracleClientContractIntegrationTest {
         );
     }
 
+    /**
+     * 初始化Driver
+     */
     @BeforeClass
     public static void initDriver() {
         // 连接建立依赖 JDBC provider manager，必须先完成驱动上下文初始化
@@ -104,6 +119,11 @@ public class OracleClientContractIntegrationTest {
         ShellOracleColumnUtil.init();
     }
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Throwable 异常
+     */
     @Before
     public void setUp() throws Throwable {
         String selectedMode = System.getProperty("oracle.test.mode");
@@ -116,6 +136,9 @@ public class OracleClientContractIntegrationTest {
         this.client = this.openClient(this.schema);
     }
 
+    /**
+     * 清理测试环境
+     */
     @After
     public void tearDown() {
         try {
@@ -360,6 +383,9 @@ public class OracleClientContractIntegrationTest {
 
     /**
      * 构造建表参数：ID 为 NUMBER 主键，其余为 VARCHAR2(100)。
+     *
+     * @param tableName 表名称
+     * @param columnNames 列Names
      */
     private DBTableCreateParam<OracleTable> table(String tableName, String... columnNames) {
         OracleTable table = new OracleTable();
@@ -388,6 +414,12 @@ public class OracleClientContractIntegrationTest {
         return param;
     }
 
+    /**
+     * 创建Schema
+     *
+     * @param schemaName schema名称
+     * @throws Exception 异常
+     */
     private void createSchema(String schemaName) throws Exception {
         try (Connection connection = this.systemConnection();
              Statement statement = connection.createStatement()) {
@@ -399,6 +431,11 @@ public class OracleClientContractIntegrationTest {
         }
     }
 
+    /**
+     * 执行dropSchema处理
+     *
+     * @param schemaName schema名称
+     */
     private void dropSchema(String schemaName) {
         if (schemaName == null) {
             return;
@@ -410,6 +447,12 @@ public class OracleClientContractIntegrationTest {
         }
     }
 
+    /**
+     * 获取system连接
+     *
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private Connection systemConnection() throws Exception {
         Properties properties = new Properties();
         properties.setProperty("user", SYSTEM_USER);
@@ -418,6 +461,13 @@ public class OracleClientContractIntegrationTest {
                 + this.service, properties);
     }
 
+    /**
+     * 打开客户端
+     *
+     * @param schemaName schema名称
+     * @return 处理结果
+     * @throws Throwable 异常
+     */
     private ShellOracleClient openClient(String schemaName) throws Throwable {
         ShellConnect connect = new ShellConnect();
         connect.setType(ShellPrototype.ORACLE);

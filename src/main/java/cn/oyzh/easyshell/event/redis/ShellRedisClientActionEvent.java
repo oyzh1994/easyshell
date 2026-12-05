@@ -18,10 +18,20 @@ public class ShellRedisClientActionEvent extends Event<String> implements EventF
      */
     private CommandArguments arguments;
 
+    /**
+     * 获取Arguments
+     *
+     * @return 获取到的Arguments
+     */
     public CommandArguments getArguments() {
         return arguments;
     }
 
+    /**
+     * 设置Arguments
+     *
+     * @param arguments 参数
+     */
     public void setArguments(CommandArguments arguments) {
         this.arguments = arguments;
     }

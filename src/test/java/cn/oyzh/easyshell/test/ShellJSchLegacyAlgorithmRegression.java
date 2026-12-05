@@ -21,9 +21,17 @@ import java.util.UUID;
  */
 public final class ShellJSchLegacyAlgorithmRegression {
 
+    /**
+     * 构造ShellJSchLegacyAlgorithmRegression实例
+     */
     private ShellJSchLegacyAlgorithmRegression() {
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         try {
             run();
@@ -35,6 +43,11 @@ public final class ShellJSchLegacyAlgorithmRegression {
         }
     }
 
+    /**
+     * 执行运行逻辑
+     *
+     * @throws Exception 异常
+     */
     private static void run() throws Exception {
         String host = requireProperty("test.legacy.host", null);
         int port = Integer.parseInt(requireProperty("test.legacy.port", null));
@@ -84,6 +97,15 @@ public final class ShellJSchLegacyAlgorithmRegression {
         System.out.println("legacy kex + ssh-rsa SSH/Exec/SFTP verified, jump=" + jump);
     }
 
+    /**
+     * 校验JumpFallback
+     *
+     * @param host 主机
+     * @param port 端口
+     * @param user 用户
+     * @param password 密码
+     * @throws Exception 异常
+     */
     private static void requireJumpFallback(String host, int port, String user, String password) throws Exception {
         SSHConnect hop = new SSHConnect();
         hop.setHost(host);
@@ -112,6 +134,13 @@ public final class ShellJSchLegacyAlgorithmRegression {
         }
     }
 
+    /**
+     * 校验Sftp
+     *
+     * @param client 客户端
+     * @param marker 参数
+     * @throws Exception 异常
+     */
     private static void requireSftp(ShellSSHClient client, String marker) throws Exception {
         String remote = "/tmp/easyshell-jsch-legacy-" + UUID.randomUUID() + ".txt";
         Path local = Files.createTempFile("easyshell-legacy-", ".txt");
@@ -125,6 +154,13 @@ public final class ShellJSchLegacyAlgorithmRegression {
         }
     }
 
+    /**
+     * 校验属性
+     *
+     * @param name 名称
+     * @param environmentName environment名称
+     * @return 结果字符串
+     */
     private static String requireProperty(String name, String environmentName) {
         String value = System.getProperty(name);
         if ((value == null || value.isBlank()) && environmentName != null) {
@@ -136,10 +172,22 @@ public final class ShellJSchLegacyAlgorithmRegression {
         return value;
     }
 
+    /**
+     * 引用
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String quote(String value) {
         return "'" + value.replace("'", "'\"'\"'") + "'";
     }
 
+    /**
+     * 校验
+     *
+     * @param condition 条件
+     * @param message 消息
+     */
     private static void require(boolean condition, String message) {
         if (!condition) {
             throw new IllegalStateException(message);

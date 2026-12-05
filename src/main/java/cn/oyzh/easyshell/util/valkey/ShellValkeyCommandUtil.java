@@ -16,6 +16,11 @@ import java.util.List;
  * @since 2025-09-01
  */
 public class ShellValkeyCommandUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellValkeyCommandUtil() {
+    }
 
     /**
      * 版本缓存
@@ -34,6 +39,11 @@ public class ShellValkeyCommandUtil {
         }
     }
 
+    /**
+     * 获取Commands
+     *
+     * @return 获取到的Commands
+     */
     public static List<ShellValkeyCommand> getCommands() {
         return COMMANDS;
     }

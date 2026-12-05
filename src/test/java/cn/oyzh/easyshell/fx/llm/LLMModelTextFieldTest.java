@@ -15,6 +15,9 @@ import static org.junit.Assert.assertTrue;
 
 public class LLMModelTextFieldTest {
 
+    /**
+     * 执行fetched模型列表默认值模型RemainSeparate处理
+     */
     @Test
     public void fetchedModelListAndDefaultModelRemainSeparate() {
         startToolkit();
@@ -59,6 +62,9 @@ public class LLMModelTextFieldTest {
         }
     }
 
+    /**
+     * 启动Toolkit
+     */
     private static void startToolkit() {
         try {
             Platform.startup(() -> {
@@ -68,6 +74,11 @@ public class LLMModelTextFieldTest {
         }
     }
 
+    /**
+     * 运行FxWait
+     *
+     * @param task 任务
+     */
     private static void runFxAndWait(Runnable task) {
         if (Platform.isFxApplicationThread()) {
             task.run();

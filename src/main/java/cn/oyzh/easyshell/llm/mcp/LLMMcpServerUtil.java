@@ -15,6 +15,9 @@ import java.util.Map;
  */
 public final class LLMMcpServerUtil {
 
+    /**
+     * 构造LLMMcpServerUtil实例
+     */
     private LLMMcpServerUtil() {
     }
 
@@ -60,12 +63,23 @@ public final class LLMMcpServerUtil {
         return new ImportResult(inserted, updated, failed);
     }
 
+    /**
+     * 获取normalized名称
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     private static String normalizedName(String name) {
         return name == null ? "" : name.trim().toLowerCase(Locale.ROOT);
     }
 
     public record ImportResult(int inserted, int updated, int failed) {
 
+        /**
+         * 获取总数
+         *
+         * @return 处理结果
+         */
         public int total() {
             return this.inserted + this.updated;
         }

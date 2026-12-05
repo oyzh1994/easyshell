@@ -23,11 +23,17 @@ import static org.junit.Assert.assertTrue;
  */
 public class MariadbComplexDataUnitTest {
 
+    /**
+     * 初始化测试环境
+     */
     @Before
     public void setUp() {
         ShellMariadbColumnUtil.init();
     }
 
+    /**
+     * 执行字符串Put值Keeps列Metadata处理
+     */
     @Test
     public void stringPutValueKeepsColumnMetadata() {
         MariadbColumn point = column("c_point", "POINT", "complex_types");
@@ -37,6 +43,9 @@ public class MariadbComplexDataUnitTest {
         assertTrue(record.getRecordData().isTypeGeometry("c_point"));
     }
 
+    /**
+     * 执行parsesGenerated列Storage处理
+     */
     @Test
     public void parsesGeneratedColumnStorage() {
         MariadbColumn virtual = column("c_virtual", "VARCHAR(100)", "complex_types");
@@ -54,6 +63,9 @@ public class MariadbComplexDataUnitTest {
         assertFalse(virtual.supportDefaultValue());
     }
 
+    /**
+     * 执行tinyIntOneFormatsAsBoolean处理
+     */
     @Test
     public void tinyIntOneFormatsAsBoolean() {
         MariadbColumn tinyInt = column("c_bool", "TINYINT(1)", "complex_types");
@@ -65,6 +77,11 @@ public class MariadbComplexDataUnitTest {
         assertTrue(boolColumn.supportBoolean());
     }
 
+    /**
+     * 执行importSQLRestoresSpecialLiteralsSkipsGeneratedColumns处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void importSqlRestoresSpecialLiteralsAndSkipsGeneratedColumns() throws Exception {
         MariadbColumn id = column("id", "BIGINT", "complex_types");
@@ -95,6 +112,11 @@ public class MariadbComplexDataUnitTest {
         assertFalse(sql, sql.contains("c_virtual"));
     }
 
+    /**
+     * 执行distinguishesEnumSetSelection值列表处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void distinguishesEnumAndSetSelectionValues() throws Exception {
         MariadbColumn enumColumn = column("c_enum", "ENUM('red','green','blue')", "complex_types");
@@ -114,6 +136,11 @@ public class MariadbComplexDataUnitTest {
         assertTrue(nodeUtil.contains("new ShellDBSetTextFiled(column.getValueList())"));
     }
 
+    /**
+     * 设置PopupUsesCheckBoxes
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void setPopupUsesCheckBoxes() throws Exception {
         String fxml = Files.readString(Path.of(
@@ -125,6 +152,14 @@ public class MariadbComplexDataUnitTest {
         assertTrue(controller.contains("checkBox.isSelected()"));
     }
 
+    /**
+     * 获取列
+     *
+     * @param name 名称
+     * @param type 类型
+     * @param tableName 表名称
+     * @return 处理结果
+     */
     private static MariadbColumn column(String name, String type, String tableName) {
         MariadbColumn column = new MariadbColumn(name);
         column.setType(type);

@@ -114,7 +114,9 @@ public class ShellFileDeleteTask extends ShellFileTask {
         }
     }
 
-    /** 获取文件路径 */
+    /**
+     * 获取文件路径
+     */
     public String getFilePath() {
         return this.remoteFile.getFilePath();
     }
@@ -146,7 +148,9 @@ public class ShellFileDeleteTask extends ShellFileTask {
     //     return this.status == ShellFileStatus.CANCELED;
     // }
 
-    /** 获取远程文件 */
+    /**
+     * 获取远程文件
+     */
     public ShellFile getRemoteFile() {
         return remoteFile;
     }

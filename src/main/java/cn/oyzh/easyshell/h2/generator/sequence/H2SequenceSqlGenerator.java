@@ -12,13 +12,22 @@ import java.util.Objects;
 /**
  * H2 序列 SQL 生成器。
  *
- * @since 2026-11-28
+ * @since 2026-11-29
  */
 public final class H2SequenceSqlGenerator {
 
+    /**
+     * 构造H2SequenceSqlGenerator实例
+     */
     private H2SequenceSqlGenerator() {
     }
 
+    /**
+     * 创建
+     *
+     * @param sequence 参数
+     * @return 结果字符串
+     */
     public static String create(H2Sequence sequence) {
         H2GeneratorUtil.requireName(sequence == null ? null : sequence.getName());
         validate(sequence, null);
@@ -28,6 +37,14 @@ public final class H2SequenceSqlGenerator {
         return sql.toString();
     }
 
+    /**
+     * 获取alter
+     *
+     * @param originalName 原始值名称
+     * @param original 原始值
+     * @param sequence 参数
+     * @return 结果字符串
+     */
     public static List<String> alter(String originalName, H2Sequence original,
                                      H2Sequence sequence) {
         H2GeneratorUtil.requireName(sequence == null ? null : sequence.getName());
@@ -50,6 +67,15 @@ public final class H2SequenceSqlGenerator {
         return scripts;
     }
 
+    /**
+     * 追加Options
+     *
+     * @param sql SQL
+     * @param sequence 参数
+     * @param create 创建
+     * @param updateStart 更新Start
+     * @param restart 参数
+     */
     private static void appendOptions(StringBuilder sql, H2Sequence sequence,
                                       boolean create, boolean updateStart, boolean restart) {
         if (updateStart && sequence.getCurrentVal() != null) {
@@ -119,6 +145,14 @@ public final class H2SequenceSqlGenerator {
         }
     }
 
+    /**
+     * 判断是否in范围
+     *
+     * @param value 值
+     * @param minimum 参数
+     * @param maximum 参数
+     * @return 是否满足条件
+     */
     private static boolean inRange(BigInteger value, BigInteger minimum, BigInteger maximum) {
         if (value == null) {
             return true;
@@ -127,6 +161,14 @@ public final class H2SequenceSqlGenerator {
                 && (maximum == null || value.compareTo(maximum) <= 0);
     }
 
+    /**
+     * 校验In范围
+     *
+     * @param value 值
+     * @param minimum 参数
+     * @param maximum 参数
+     * @param name 名称
+     */
     private static void requireInRange(BigInteger value, BigInteger minimum,
                                        BigInteger maximum, String name) {
         if (value != null && !inRange(value, minimum, maximum)) {
@@ -153,6 +195,13 @@ public final class H2SequenceSqlGenerator {
         }
     }
 
+    /**
+     * 获取drop
+     *
+     * @param schema 参数
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String drop(String schema, String name) {
         H2GeneratorUtil.requireName(name);
         return "DROP SEQUENCE IF EXISTS " + H2GeneratorUtil.qualified(schema, name);

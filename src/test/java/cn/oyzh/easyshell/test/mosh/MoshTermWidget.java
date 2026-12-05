@@ -13,6 +13,13 @@ import java.io.IOException;
  */
 public class MoshTermWidget extends ShellProcessTermWidget {
 
+    /**
+     * 创建TtyConnector
+     *
+     * @param frontend 前端
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     public MoshTtyConnector createTtyConnector(MoshTerminalFrontend frontend) throws IOException {
         MoshTtyConnector connector = new MoshTtyConnector(frontend);
         return connector;

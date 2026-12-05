@@ -15,7 +15,7 @@ import java.util.List;
  * MariaDB创建函数SQL生成器
  *
  * @author oyzh
- * @since 2026-10-09
+ * @since 2026-08-28
  */
 public class MariadbFunctionCreateSqlGenerator extends DBSqlGenerator {
 

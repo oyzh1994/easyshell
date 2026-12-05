@@ -17,6 +17,9 @@ public class MongoNotContainsCondition extends MongoContainsCondition {
 
     public final static MongoNotContainsCondition INSTANCE = new MongoNotContainsCondition();
 
+    /**
+     * 构造MongoNotContainsCondition实例
+     */
     public MongoNotContainsCondition() {
         super(I18nHelper.notContains(), "NOT LIKE");
     }

@@ -13,6 +13,11 @@ import com.jediterm.terminal.CursorShape;
  * @since 2026-07-06
  */
 public class ShellTerminalUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellTerminalUtil() {
+    }
 
     //    /**
     //     * 获取退格码

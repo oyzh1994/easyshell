@@ -39,6 +39,9 @@ public class ShellLLMUpdatePromptController extends StageController {
 
     private final LLMPromptStore promptStore = LLMPromptStore.INSTANCE;
 
+    /**
+     * 更新
+     */
     @FXML
     private void update() {
         if (this.prompt == null || !ShellLLMPromptControllerUtil.validate(this.name, this.content,

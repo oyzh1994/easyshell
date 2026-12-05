@@ -243,10 +243,20 @@ public class SqlServerRoutineParam extends DBObject implements DBRoutineParam {
         return comboBox;
     }
 
+    /**
+     * 判断是否为Function参数
+     *
+     * @return 是否满足条件
+     */
     public boolean isFunctionParam() {
         return functionParam;
     }
 
+    /**
+     * 设置Function参数
+     *
+     * @param functionParam function参数
+     */
     public void setFunctionParam(boolean functionParam) {
         this.functionParam = functionParam;
         if (functionParam) {

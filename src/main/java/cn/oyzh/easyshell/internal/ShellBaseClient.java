@@ -185,6 +185,7 @@ public interface ShellBaseClient extends AutoCloseable {
      * 如果不需要fork，则直接返回自己即可
      * 如果fork失败，则建议返回自己
      *
+     * @param <T> 泛型类型
      * @return fork出来的子客户端
      * @throws Throwable 派生异常
      * @see #isForked() 配合这个方法这是个子客户端

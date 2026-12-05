@@ -33,7 +33,18 @@ import java.util.List;
  * @since 2026-06-29
  */
 public class ShellMongoNodeUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellMongoNodeUtil() {
+    }
 
+    /**
+     * 获取节点值
+     *
+     * @param node 节点
+     * @return 获取到的节点值
+     */
     public static Object getNodeVal(Node node) {
 //        Object val = null;
 //        if (node instanceof NumberTextField textField) {
@@ -129,6 +140,12 @@ public class ShellMongoNodeUtil {
         return value;
     }
 
+    /**
+     * 设置节点值
+     *
+     * @param node 节点
+     * @param val 值
+     */
     public static void setNodeVal(Node node, Object val) {
         val = ShellMongoDataUtil.valueStandardization(val);
         DBNodeUtil.setNodeVal(node, val);
@@ -151,6 +168,12 @@ public class ShellMongoNodeUtil {
 
     }
 
+    /**
+     * 获取generate节点
+     *
+     * @param column 列
+     * @return 处理结果
+     */
     public static Node generateNode(MongoColumn column) {
         Node node;
         if (column.supportInteger() || column.supportBigInteger()) {

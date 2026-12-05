@@ -38,9 +38,14 @@ import java.util.stream.Collectors;
  * SqlServer工具类
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2026-11-06
  */
 public class ShellSqlServerUtil {
+/**
+ * 私有构造，禁止实例化
+ */
+private ShellSqlServerUtil() {
+}
 
 //    public static boolean ENABLE_PRINT_METADATA = true;
 
@@ -543,6 +548,12 @@ public class ShellSqlServerUtil {
         return result;
     }
 
+    /**
+     * 追加SQL服务端批次
+     *
+     * @param result 结果
+     * @param batch 批次
+     */
     private static void appendSqlServerBatch(List<String> result, String batch) {
         String sql = batch == null ? "" : batch.trim();
         if (sql.isEmpty()) {
@@ -555,6 +566,12 @@ public class ShellSqlServerUtil {
         }
     }
 
+    /**
+     * 判断是否为ModuleDefinition
+     *
+     * @param sql SQL
+     * @return 是否满足条件
+     */
     private static boolean isModuleDefinition(String sql) {
         String normalized = sql.replaceAll("(?m)^\\s*--.*$", " ")
                 .replaceAll("(?s)/\\*.*?\\*/", " ")
@@ -568,6 +585,8 @@ public class ShellSqlServerUtil {
 
     /**
      * 包含T-SQL局部变量的批次必须整体执行，变量作用域不能跨批次。
+     *
+     * @param sql SQL
      */
     private static boolean containsBatchVariable(String sql) {
         return Pattern.compile("(?i)\\b(?:DECLARE|SET|SELECT)\\s+@[A-Za-z_][A-Za-z0-9_]*")

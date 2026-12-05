@@ -136,11 +136,6 @@ public class DamengColumn extends DBObject implements DBColumn, ObjectCopier<Dam
         }
     }
 
-    /**
-     * 复制达梦字段。
-     *
-     * @param column 源字段
-     */
     @Override
     public void copy(DamengColumn column) {
         if (column != null) {

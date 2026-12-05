@@ -58,6 +58,11 @@ public class PostgresqlDataFormatIntegrationTest {
     private static DBColumns<PostgresqlColumn> columns;
     private static List<PostgresqlRecord> records;
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Throwable 异常
+     */
     @BeforeClass
     public static void setUp() throws Throwable {
         DBColumnFieldManager.registerInitializer(DBDialect.POSTGRESQL, ShellPostgresqlColumnUtil::init);
@@ -91,6 +96,9 @@ public class PostgresqlDataFormatIntegrationTest {
         Assume.assumeFalse("Source table has no records", records.isEmpty());
     }
 
+    /**
+     * 清理测试环境
+     */
     @AfterClass
     public static void tearDown() {
         if (client != null) {
@@ -98,6 +106,11 @@ public class PostgresqlDataFormatIntegrationTest {
         }
     }
 
+    /**
+     * 执行importsRealRecordsInEvery数据格式处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void importsRealRecordsInEveryDataFormat() throws Exception {
         for (String[] format : List.of(
@@ -110,6 +123,13 @@ public class PostgresqlDataFormatIntegrationTest {
         }
     }
 
+    /**
+     * 验证格式
+     *
+     * @param format 格式
+     * @param extension 参数
+     * @throws Exception 异常
+     */
     private void verifyFormat(String format, String extension) throws Exception {
         String targetSchema = "easyshell_it_" + format;
         Connection connection = client.getConnManager().connection();
@@ -183,12 +203,23 @@ public class PostgresqlDataFormatIntegrationTest {
         }
     }
 
+    /**
+     * 获取first值
+     *
+     * @param format 格式
+     * @param file 文件
+     * @param column 列
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private Object firstValue(String format, File file, String column) throws Exception {
         return allValues(format, file).get(0).get(column);
     }
 
     /**
      * 判定导入值是否等价于空值，文本格式（csv/txt）无法区分 NULL 与空串，会读回空串。
+     *
+     * @param value 值
      */
     private static boolean isNullish(Object value) {
         if (value == null) {
@@ -198,6 +229,14 @@ public class PostgresqlDataFormatIntegrationTest {
         return text.isEmpty() || "null".equalsIgnoreCase(text);
     }
 
+    /**
+     * 获取all值列表
+     *
+     * @param format 格式
+     * @param file 文件
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private List<Map<String, Object>> allValues(String format, File file) throws Exception {
         DBDataImportConfig config = new DBDataImportConfig();
         return switch (format) {
@@ -230,6 +269,11 @@ public class PostgresqlDataFormatIntegrationTest {
         };
     }
 
+    /**
+     * 判断是否为Reachable
+     *
+     * @return 是否满足条件
+     */
     private static boolean isReachable() {
         try (Socket socket = new Socket()) {
             socket.connect(new InetSocketAddress(host, port), 1500);

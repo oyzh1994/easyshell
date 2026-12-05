@@ -14,7 +14,7 @@ import java.util.Objects;
  * Oracle修改序列SQL生成器
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2026-10-21
  */
 public class OracleSequenceAlertSqlGenerator extends DBSqlGenerator {
 
@@ -71,6 +71,8 @@ public class OracleSequenceAlertSqlGenerator extends DBSqlGenerator {
 
     /**
      * Oracle 11g没有RESTART语法，通过临时增量将下一值移动到目标位置。
+     *
+     * @param param 参数
      */
     private void addCurrentValueFallback(DBSequenceAlertParam<?> param) {
         OracleSequence sequence = param.sequence();
@@ -98,6 +100,13 @@ public class OracleSequenceAlertSqlGenerator extends DBSqlGenerator {
                 + "END;");
     }
 
+    /**
+     * 判断是否changed
+     *
+     * @param value 值
+     * @param originalValue 原始值值
+     * @return 是否满足条件
+     */
     private static boolean changed(Object value, Object originalValue) {
         return value != null && (originalValue == null || !Objects.equals(value, originalValue));
     }

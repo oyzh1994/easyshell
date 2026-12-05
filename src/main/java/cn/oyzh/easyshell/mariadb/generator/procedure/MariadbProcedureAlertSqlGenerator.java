@@ -15,7 +15,7 @@ import java.util.List;
  * MariaDB修改存储过程SQL生成器
  *
  * @author oyzh
- * @since 2026-10-09
+ * @since 2026-08-28
  */
 public class MariadbProcedureAlertSqlGenerator extends DBSqlGenerator {
 

@@ -38,11 +38,6 @@ public class MysqlRoutineSchema extends DBObject implements DBRoutineSchema, Obj
         this.params = params;
     }
 
-    /**
-     * 设置程序创建定义，同时从语句中解析定义者与注释。
-     *
-     * @param createDefinition 程序创建定义
-     */
     @Override
     public void setCreateDefinition(String createDefinition) {
         DBRoutineSchema.super.setCreateDefinition(createDefinition);

@@ -30,82 +30,182 @@ public class LLMSessionMessage {
 
     private String sessionTabId;
 
+    /**
+     * 获取消息标识
+     *
+     * @return 获取到的消息标识
+     */
     public String getMessageId() {
         return messageId;
     }
 
+    /**
+     * 设置消息标识
+     *
+     * @param messageId 消息标识
+     */
     public void setMessageId(String messageId) {
         this.messageId = messageId;
     }
 
+    /**
+     * 获取类型
+     *
+     * @return 获取到的类型
+     */
     public LLMMessageType getType() {
         return type;
     }
 
+    /**
+     * 设置类型
+     *
+     * @param type 类型
+     */
     public void setType(LLMMessageType type) {
         this.type = type;
     }
 
+    /**
+     * 获取时间
+     *
+     * @return 获取到的时间
+     */
     public long getTime() {
         return time;
     }
 
+    /**
+     * 设置时间
+     *
+     * @param time 时间
+     */
     public void setTime(long time) {
         this.time = time;
     }
 
+    /**
+     * 获取消息
+     *
+     * @return 获取到的消息
+     */
     public String getMessage() {
         return message;
     }
 
+    /**
+     * 设置消息
+     *
+     * @param message 消息
+     */
     public void setMessage(String message) {
         this.message = message;
     }
 
+    /**
+     * 获取Thinking
+     *
+     * @return 获取到的Thinking
+     */
     public String getThinking() {
         return thinking;
     }
 
+    /**
+     * 设置Thinking
+     *
+     * @param thinking 参数
+     */
     public void setThinking(String thinking) {
         this.thinking = thinking;
     }
 
+    /**
+     * 获取ThinkingCollapsed
+     *
+     * @return 是否满足条件
+     */
     public Boolean getThinkingCollapsed() {
         return thinkingCollapsed;
     }
 
+    /**
+     * 设置ThinkingCollapsed
+     *
+     * @param thinkingCollapsed thinkingCollapsed
+     */
     public void setThinkingCollapsed(Boolean thinkingCollapsed) {
         this.thinkingCollapsed = thinkingCollapsed;
     }
 
+    /**
+     * 获取Agent跟踪信息
+     *
+     * @return 获取到的Agent跟踪信息
+     */
     public String getAgentTrace() {
         return agentTrace;
     }
 
+    /**
+     * 设置Agent跟踪信息
+     *
+     * @param agentTrace agent跟踪信息
+     */
     public void setAgentTrace(String agentTrace) {
         this.agentTrace = agentTrace;
     }
 
+    /**
+     * 获取文件路径
+     *
+     * @return 获取到的文件路径
+     */
     public String getFilePath() {
         return filePath;
     }
 
+    /**
+     * 设置文件路径
+     *
+     * @param filePath 文件路径
+     */
     public void setFilePath(String filePath) {
         this.filePath = filePath;
     }
 
+    /**
+     * 获取模型
+     *
+     * @return 获取到的模型
+     */
     public String getModel() {
         return model;
     }
 
+    /**
+     * 设置模型
+     *
+     * @param model 模型
+     */
     public void setModel(String model) {
         this.model = model;
     }
 
+    /**
+     * 获取会话Tab标识
+     *
+     * @return 获取到的会话Tab标识
+     */
     public String getSessionTabId() {
         return sessionTabId;
     }
 
+    /**
+     * 设置会话Tab标识
+     *
+     * @param sessionTabId 会话Tab标识
+     */
     public void setSessionTabId(String sessionTabId) {
         this.sessionTabId = sessionTabId;
     }

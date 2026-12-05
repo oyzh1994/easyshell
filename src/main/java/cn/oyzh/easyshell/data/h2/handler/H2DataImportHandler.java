@@ -22,7 +22,7 @@ import java.util.Map;
 /**
  * H2 数据导入处理器。
  *
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class H2DataImportHandler extends DBDataImportHandler<String> {
 
@@ -32,6 +32,12 @@ public class H2DataImportHandler extends DBDataImportHandler<String> {
 
     private List<H2DataImportFile> files;
 
+    /**
+     * 构造H2DataImportHandler实例
+     *
+     * @param client 客户端
+     * @param dbName 数据库名称
+     */
     public H2DataImportHandler(ShellH2Client client, String dbName) {
         super(DBDialect.H2);
         this.dbName = dbName;
@@ -59,6 +65,12 @@ public class H2DataImportHandler extends DBDataImportHandler<String> {
         this.message("Import Finished");
     }
 
+    /**
+     * 执行import文件处理
+     *
+     * @param file 文件
+     * @throws Exception 异常
+     */
     private void importFile(H2DataImportFile file) throws Exception {
         // 目标表名可能来自文件名或用户输入，归一化为数据库中的实际名称
         String tableName = this.client.canonicalObjectName(file.getTargetTableName());
@@ -85,6 +97,13 @@ public class H2DataImportHandler extends DBDataImportHandler<String> {
         }
     }
 
+    /**
+     * 初始化读取器
+     *
+     * @param file 文件
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private DBDataTypeFileReader initReader(File file) throws Exception {
         if (this.isCsvType()) {
             return new DBDataCsvTypeFileReader(file, this.config);
@@ -132,46 +151,101 @@ public class H2DataImportHandler extends DBDataImportHandler<String> {
         return false;
     }
 
+    /**
+     * 设置Files
+     *
+     * @param files 参数
+     */
     public void setFiles(List<H2DataImportFile> files) {
         this.files = files;
     }
 
+    /**
+     * 获取配置
+     *
+     * @return 获取到的配置
+     */
     public DBDataImportConfig getConfig() {
         return this.config;
     }
 
+    /**
+     * 执行import模式处理
+     *
+     * @param value 值
+     */
     public void importMode(String value) {
         this.config.setImportMode(value);
     }
 
+    /**
+     * 执行列索引处理
+     *
+     * @param value 值
+     */
     public void columnIndex(int value) {
         this.config.setColumnIndex(value);
     }
 
+    /**
+     * 执行数据行Starts处理
+     *
+     * @param value 值
+     */
     public void dataRowStarts(int value) {
         this.config.setDataRowStarts(value);
     }
 
+    /**
+     * 执行记录Label处理
+     *
+     * @param value 值
+     */
     public void recordLabel(String value) {
         this.config.setRecordLabel(value);
     }
 
+    /**
+     * 将attr转换为列
+     *
+     * @param value 值
+     */
     public void attrToColumn(boolean value) {
         this.config.setAttrToColumn(value);
     }
 
+    /**
+     * 执行记录分隔符处理
+     *
+     * @param value 值
+     */
     public void recordSeparator(String value) {
         this.config.setRecordSeparator(value);
     }
 
+    /**
+     * 执行txtIdentifier处理
+     *
+     * @param value 值
+     */
     public void txtIdentifier(String value) {
         this.config.setTxtIdentifier(value);
     }
 
+    /**
+     * 执行字段分隔符处理
+     *
+     * @param value 值
+     */
     public void fieldSeparator(String value) {
         this.config.setFieldSeparator(value);
     }
 
+    /**
+     * 执行日期格式处理
+     *
+     * @param value 值
+     */
     public void dateFormat(String value) {
         this.config.setDateFormat(value);
     }

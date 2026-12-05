@@ -14,17 +14,11 @@ import cn.oyzh.i18n.I18nHelper;
  */
 public class RedisConnectCommandHandler extends RedisTerminalCommandHandler<TerminalCommand> {
 
-    /**
-     * 校验 connect 命令至少包含连接参数。
-     */
     @Override
     protected boolean checkArgs(String[] words) {
         return words != null && words.length >= 2;
     }
 
-    /**
-     * 为临时终端建立 Redis 连接。
-     */
     @Override
     public TerminalExecuteResult execute(TerminalCommand command, RedisTerminalPane terminal) {
         if (!terminal.isTemporary()) {

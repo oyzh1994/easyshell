@@ -10,6 +10,9 @@ import static org.junit.Assert.assertNull;
 
 public class SqlServerQuerySourceTest {
 
+    /**
+     * 执行fills来源表ForSimple选择处理
+     */
     @Test
     public void fillsSourceTableForSimpleSelect() {
         ShellSqlServerExecuteResult result = resultWithIdentityColumn(
@@ -20,6 +23,9 @@ public class SqlServerQuerySourceTest {
         assertEquals(true, result.isUpdatable());
     }
 
+    /**
+     * 执行fills来源表ForPlain列选择处理
+     */
     @Test
     public void fillsSourceTableForPlainColumnSelect() {
         ShellSqlServerExecuteResult result = resultWithIdentityColumn(
@@ -29,6 +35,9 @@ public class SqlServerQuerySourceTest {
         assertEquals("t_log", result.tableName());
     }
 
+    /**
+     * 执行ignoresCommentsStrings表Hints处理
+     */
     @Test
     public void ignoresCommentsStringsAndTableHints() {
         ShellSqlServerExecuteResult result = resultWithIdentityColumn("""
@@ -41,6 +50,9 @@ public class SqlServerQuerySourceTest {
         assertEquals("t_log", result.tableName());
     }
 
+    /**
+     * 执行叶子节点Join结果ReadonlyWhen表CannotBeDetermined处理
+     */
     @Test
     public void leavesJoinResultReadonlyWhenTableCannotBeDetermined() {
         ShellSqlServerExecuteResult result = resultWithIdentityColumn(
@@ -50,6 +62,9 @@ public class SqlServerQuerySourceTest {
         assertFalse(result.isUpdatable());
     }
 
+    /**
+     * 执行叶子节点Multiple来源结果Readonly处理
+     */
     @Test
     public void leavesMultipleSourceResultReadonly() {
         ShellSqlServerExecuteResult result = resultWithIdentityColumn(
@@ -59,6 +74,9 @@ public class SqlServerQuerySourceTest {
         assertFalse(result.isUpdatable());
     }
 
+    /**
+     * 执行叶子节点Computed结果Readonly处理
+     */
     @Test
     public void leavesComputedResultReadonly() {
         ShellSqlServerExecuteResult result = resultWithIdentityColumn(
@@ -68,6 +86,9 @@ public class SqlServerQuerySourceTest {
         assertFalse(result.isUpdatable());
     }
 
+    /**
+     * 执行叶子节点Aliased结果Readonly处理
+     */
     @Test
     public void leavesAliasedResultReadonly() {
         ShellSqlServerExecuteResult result = resultWithIdentityColumn(
@@ -77,6 +98,12 @@ public class SqlServerQuerySourceTest {
         assertFalse(result.isUpdatable());
     }
 
+    /**
+     * 获取结果Identity列
+     *
+     * @param sql SQL
+     * @return 处理结果
+     */
     private ShellSqlServerExecuteResult resultWithIdentityColumn(String sql) {
         SqlServerColumn id = new SqlServerColumn("id");
         id.setAutoIncrement(true);

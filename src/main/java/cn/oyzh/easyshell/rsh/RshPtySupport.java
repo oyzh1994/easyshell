@@ -45,6 +45,9 @@ final class RshPtySupport {
     private static final String PYTHON_BASE64 = Base64.getEncoder()
             .encodeToString(compress(loadPythonScript()));
 
+    /**
+     * 构造RshPtySupport实例
+     */
     private RshPtySupport() {
     }
 

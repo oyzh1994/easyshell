@@ -17,9 +17,17 @@ public final class ShellRLoginAuthRegression {
 
     private static final Pattern SHELL_PROMPT = Pattern.compile("(?m)^[^\\r\\n]*[#$%>]\\s*$");
 
+    /**
+     * 构造ShellRLoginAuthRegression实例
+     */
     private ShellRLoginAuthRegression() {
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         try {
             run();
@@ -31,6 +39,11 @@ public final class ShellRLoginAuthRegression {
         }
     }
 
+    /**
+     * 执行运行逻辑
+     *
+     * @throws Throwable 异常
+     */
     private static void run() throws Throwable {
         ShellConnect connect = new ShellConnect();
         connect.setHost(System.getProperty("test.rlogin.host", "127.0.0.1:1513"));
@@ -69,6 +82,14 @@ public final class ShellRLoginAuthRegression {
         }
     }
 
+    /**
+     * 读取
+     *
+     * @param connector 参数
+     * @param output 输出
+     * @param reading 参数
+     * @param failure 异常
+     */
     private static void read(ShellRLoginTtyConnector connector, StringBuilder output,
                              AtomicBoolean reading, AtomicReference<Throwable> failure) {
         char[] buffer = new char[4096];
@@ -91,6 +112,15 @@ public final class ShellRLoginAuthRegression {
         }
     }
 
+    /**
+     * 等待For
+     *
+     * @param check 参数
+     * @param failure 异常
+     * @param output 输出
+     * @param name 名称
+     * @throws Exception 异常
+     */
     private static void waitFor(Check check, AtomicReference<Throwable> failure,
                                 StringBuilder output, String name) throws Exception {
         long deadline = System.currentTimeMillis() + 15_000;
@@ -112,6 +142,11 @@ public final class ShellRLoginAuthRegression {
     @FunctionalInterface
     private interface Check {
 
+        /**
+         * 判断是否done
+         *
+         * @return 是否满足条件
+         */
         boolean done();
     }
 }

@@ -13,26 +13,54 @@ import java.util.List;
 /**
  * H2 字段节点工具。
  *
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public final class ShellH2NodeUtil {
 
+    /**
+     * 构造ShellH2NodeUtil实例
+     */
     private ShellH2NodeUtil() {
     }
 
+    /**
+     * 获取节点值
+     *
+     * @param node 节点
+     * @return 获取到的节点值
+     */
     public static Object getNodeVal(Node node) {
         return DBNodeUtil.getNodeVal(node);
     }
 
+    /**
+     * 设置节点值
+     *
+     * @param node 节点
+     * @param value 值
+     */
     public static void setNodeVal(Node node, Object value) {
         value = ShellH2DataUtil.valueStandardization(value);
         DBNodeUtil.setNodeVal(node, value);
     }
 
+    /**
+     * 获取generate节点
+     *
+     * @param column 列
+     * @return 处理结果
+     */
     public static Node generateNode(H2Column column) {
         return generateNode(column, true);
     }
 
+    /**
+     * 获取generate节点
+     *
+     * @param column 列
+     * @param handlerDefaultValue 处理器默认值值
+     * @return 处理结果
+     */
     public static Node generateNode(H2Column column, boolean handlerDefaultValue) {
         Node node = DBNodeUtil.generateNode(column);
         if (handlerDefaultValue && column != null && column.getDefaultValue() != null) {

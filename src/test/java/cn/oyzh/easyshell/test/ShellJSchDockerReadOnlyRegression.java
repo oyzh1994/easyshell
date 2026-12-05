@@ -19,9 +19,17 @@ public final class ShellJSchDockerReadOnlyRegression {
 
     private static final int MAX_INSPECT_ITEMS = 3;
 
+    /**
+     * 构造ShellJSchDockerReadOnlyRegression实例
+     */
     private ShellJSchDockerReadOnlyRegression() {
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         try {
             boolean executed = run();
@@ -37,6 +45,12 @@ public final class ShellJSchDockerReadOnlyRegression {
         }
     }
 
+    /**
+     * 执行运行逻辑
+     *
+     * @return 是否满足条件
+     * @throws Exception 异常
+     */
     private static boolean run() throws Exception {
         int hostIndex = Integer.getInteger("test.docker.readonly.host.index", 2);
         ShellJSchTestHosts.Host host = ShellJSchTestHosts.load(hostIndex);
@@ -141,6 +155,13 @@ public final class ShellJSchDockerReadOnlyRegression {
         }
     }
 
+    /**
+     * 获取healthyOrEmpty
+     *
+     * @param output 输出
+     * @param command 命令
+     * @return 结果字符串
+     */
     private static String healthyOrEmpty(String output, String command) {
         if (output == null || output.isBlank()) {
             return "";
@@ -149,12 +170,25 @@ public final class ShellJSchDockerReadOnlyRegression {
         return output;
     }
 
+    /**
+     * 校验Healthy
+     *
+     * @param output 输出
+     * @param command 命令
+     * @return 结果字符串
+     */
     private static String requireHealthy(String output, String command) {
         require(output != null && !output.isBlank(), command + " output is blank");
         require(!isFailureOutput(output), command + " failed: " + firstLine(output));
         return output;
     }
 
+    /**
+     * 判断是否为Failure输出
+     *
+     * @param output 输出
+     * @return 是否满足条件
+     */
     private static boolean isFailureOutput(String output) {
         String value = output.toLowerCase(Locale.ROOT);
         return value.contains("command not found")
@@ -168,6 +202,9 @@ public final class ShellJSchDockerReadOnlyRegression {
                 || value.contains("the system cannot find the file specified");
     }
 
+    /**
+     * 校验ParsersResilient
+     */
     private static void requireParsersResilient() {
         List<ShellDockerContainer> containers = ShellDockerParser.ps("Error response from daemon: unavailable");
         require(containers.isEmpty(), "docker ps parser accepted daemon error as a container");
@@ -177,6 +214,12 @@ public final class ShellJSchDockerReadOnlyRegression {
         require(resource != null && resource.getMemory() == 0, "docker resource parser did not tolerate invalid memory");
     }
 
+    /**
+     * 校验Utf8Clean
+     *
+     * @param output 输出
+     * @param command 命令
+     */
     private static void requireUtf8Clean(String output, String command) {
         if (output == null) {
             return;
@@ -184,15 +227,34 @@ public final class ShellJSchDockerReadOnlyRegression {
         require(!output.contains("\uFFFD"), command + " contains a UTF-8 replacement character");
     }
 
+    /**
+     * 获取first行
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String firstLine(String value) {
         int lineEnd = value.indexOf('\n');
         return lineEnd < 0 ? value : value.substring(0, lineEnd);
     }
 
+    /**
+     * 校验Contains
+     *
+     * @param value 值
+     * @param expected 参数
+     * @param message 消息
+     */
     private static void requireContains(String value, String expected, String message) {
         require(value.contains(expected), message);
     }
 
+    /**
+     * 校验
+     *
+     * @param condition 条件
+     * @param message 消息
+     */
     private static void require(boolean condition, String message) {
         if (!condition) {
             throw new IllegalStateException(message);

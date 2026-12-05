@@ -10,32 +10,50 @@ import cn.oyzh.easyshell.valkey.ShellValkeyClient;
  */
 public class ShellValkeyPubsubItem {
 
-    /** 获取编号 */
+    /**
+     * 获取编号
+     */
     public int getIndex() {
         return index;
     }
 
-    /** 设置编号 */
+    /**
+     * 设置编号
+     *
+     * @param index 索引
+     */
     public void setIndex(int index) {
         this.index = index;
     }
 
-    /** 获取通道 */
+    /**
+     * 获取通道
+     */
     public String getChannel() {
         return channel;
     }
 
-    /** 设置通道 */
+    /**
+     * 设置通道
+     *
+     * @param channel 通道
+     */
     public void setChannel(String channel) {
         this.channel = channel;
     }
 
-    /** 获取redis客户端 */
+    /**
+     * 获取redis客户端
+     */
     public ShellValkeyClient getClient() {
         return client;
     }
 
-    /** 设置redis客户端 */
+    /**
+     * 设置redis客户端
+     *
+     * @param client 客户端
+     */
     public void setClient(ShellValkeyClient client) {
         this.client = client;
     }

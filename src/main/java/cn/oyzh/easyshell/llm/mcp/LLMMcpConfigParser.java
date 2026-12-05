@@ -15,6 +15,9 @@ import java.util.Set;
  */
 public final class LLMMcpConfigParser {
 
+    /**
+     * 构造LLMMcpConfigParser实例
+     */
     private LLMMcpConfigParser() {
     }
 
@@ -83,6 +86,12 @@ public final class LLMMcpConfigParser {
         return List.copyOf(result);
     }
 
+    /**
+     * 解析Environment
+     *
+     * @param text 文本
+     * @return 结果字符串
+     */
     public static Map<String, String> parseEnvironment(String text) {
         Map<String, String> result = new LinkedHashMap<>();
         for (String line : lines(text)) {
@@ -98,6 +107,12 @@ public final class LLMMcpConfigParser {
         return result;
     }
 
+    /**
+     * 解析Headers
+     *
+     * @param text 文本
+     * @return 结果字符串
+     */
     public static Map<String, String> parseHeaders(String text) {
         Map<String, String> result = new LinkedHashMap<>();
         for (String line : lines(text)) {
@@ -113,6 +128,12 @@ public final class LLMMcpConfigParser {
         return result;
     }
 
+    /**
+     * 解析ToolNames
+     *
+     * @param text 文本
+     * @return 结果字符串
+     */
     public static Set<String> parseToolNames(String text) {
         Set<String> result = new LinkedHashSet<>();
         if (text == null || text.isBlank()) {
@@ -129,6 +150,9 @@ public final class LLMMcpConfigParser {
 
     /**
      * 展开 ${NAME} 变量，未定义的变量保持原样。
+     *
+     * @param text 文本
+     * @param localVariables localVariables
      */
     public static String expandVariables(String text, Map<String, String> localVariables) {
         if (text == null || text.indexOf('$') < 0) {
@@ -157,6 +181,12 @@ public final class LLMMcpConfigParser {
         return result.toString();
     }
 
+    /**
+     * 获取lines
+     *
+     * @param text 文本
+     * @return 结果字符串
+     */
     private static List<String> lines(String text) {
         List<String> result = new ArrayList<>();
         if (text == null) {

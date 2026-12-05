@@ -7,7 +7,7 @@ import cn.oyzh.event.Event;
  * 数据库事件已重命名事件
  *
  * @author oyzh
- * @since 2026-12-03
+ * @since 2025-11-06
  */
 public class ShellDBEventRenamedEvent extends Event<String> {
     /**
@@ -20,10 +20,20 @@ public class ShellDBEventRenamedEvent extends Event<String> {
      */
     private String newEventName;
 
+    /**
+     * 获取New事件名称
+     *
+     * @return 获取到的New事件名称
+     */
     public String getNewEventName() {
         return newEventName;
     }
 
+    /**
+     * 设置New事件名称
+     *
+     * @param newEventName new事件名称
+     */
     public void setNewEventName(String newEventName) {
         this.newEventName = newEventName;
     }
@@ -46,6 +56,11 @@ public class ShellDBEventRenamedEvent extends Event<String> {
         return dbItem;
     }
 
+    /**
+     * 设置数据库Item
+     *
+     * @param dbItem 数据库Item
+     */
     public void setDbItem(ShellDBTreeItem<?, ?> dbItem) {
         this.dbItem = dbItem;
     }

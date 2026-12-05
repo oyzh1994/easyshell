@@ -19,6 +19,9 @@ public class MongoNotBetweenCondition extends MongoBetweenCondition {
 
     public final static MongoNotBetweenCondition INSTANCE = new MongoNotBetweenCondition();
 
+    /**
+     * 构造MongoNotBetweenCondition实例
+     */
     public MongoNotBetweenCondition() {
         super(I18nHelper.notBetween(), "NOT BETWEEN");
     }

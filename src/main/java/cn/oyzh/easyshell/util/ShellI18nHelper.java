@@ -9,1684 +9,3986 @@ import cn.oyzh.i18n.I18nResourceBundle;
  */
 
 public class ShellI18nHelper {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellI18nHelper() {
+    }
 
+    /**
+     * 获取文件Tip1
+     *
+     * @return 结果字符串
+     */
     public static String fileTip1() {
         return I18nResourceBundle.i18nString("shell.file.tip1");
     }
 
+    /**
+     * 获取文件Tip2
+     *
+     * @return 结果字符串
+     */
     public static String fileTip2() {
         return I18nResourceBundle.i18nString("shell.file.tip2");
     }
 
+    /**
+     * 获取文件Tip3
+     *
+     * @return 结果字符串
+     */
     public static String fileTip3() {
         return I18nResourceBundle.i18nString("shell.file.tip3");
     }
 
+    /**
+     * 获取文件Tip4
+     *
+     * @return 结果字符串
+     */
     public static String fileTip4() {
         return I18nResourceBundle.i18nString("shell.file.tip4");
     }
 
+    /**
+     * 获取文件Tip5
+     *
+     * @return 结果字符串
+     */
     public static String fileTip5() {
         return I18nResourceBundle.i18nString("shell.file.tip5");
     }
 
+    /**
+     * 获取文件Tip6
+     *
+     * @return 结果字符串
+     */
     public static String fileTip6() {
         return I18nResourceBundle.i18nString("shell.file.tip6");
     }
 
+    /**
+     * 获取文件Tip7
+     *
+     * @return 结果字符串
+     */
     public static String fileTip7() {
         return I18nResourceBundle.i18nString("shell.file.tip7");
     }
 
+    /**
+     * 获取文件Tip8
+     *
+     * @return 结果字符串
+     */
     public static String fileTip8() {
         return I18nResourceBundle.i18nString("shell.file.tip8");
     }
 
+    /**
+     * 获取文件Tip9
+     *
+     * @return 结果字符串
+     */
     public static String fileTip9() {
         return I18nResourceBundle.i18nString("shell.file.tip9");
     }
 
+    /**
+     * 获取文件Tip11
+     *
+     * @return 结果字符串
+     */
     public static String fileTip11() {
         return I18nResourceBundle.i18nString("shell.file.tip11");
     }
 
+    /**
+     * 获取文件Tip12
+     *
+     * @return 结果字符串
+     */
     public static String fileTip12() {
         return I18nResourceBundle.i18nString("shell.file.tip12");
     }
 
+    /**
+     * 获取文件Tip13
+     *
+     * @return 结果字符串
+     */
     public static String fileTip13() {
         return I18nResourceBundle.i18nString("shell.file.tip13");
     }
 
+    /**
+     * 获取文件Tip15
+     *
+     * @return 结果字符串
+     */
     public static String fileTip15() {
         return I18nResourceBundle.i18nString("shell.file.tip15");
     }
 
+    /**
+     * 获取文件Tip16
+     *
+     * @return 结果字符串
+     */
     public static String fileTip16() {
         return I18nResourceBundle.i18nString("shell.file.tip16");
     }
 
+    /**
+     * 获取文件Tip17
+     *
+     * @return 结果字符串
+     */
     public static String fileTip17() {
         return I18nResourceBundle.i18nString("shell.file.tip17");
     }
 
+    /**
+     * 获取文件Tip18
+     *
+     * @return 结果字符串
+     */
     public static String fileTip18() {
         return I18nResourceBundle.i18nString("shell.file.tip18");
     }
 
+    /**
+     * 获取文件Tip19
+     *
+     * @return 结果字符串
+     */
     public static String fileTip19() {
         return I18nResourceBundle.i18nString("shell.file.tip19");
     }
 
+    /**
+     * 获取文件Tip20
+     *
+     * @return 结果字符串
+     */
     public static String fileTip20() {
         return I18nResourceBundle.i18nString("shell.file.tip20");
     }
 
+    /**
+     * 获取文件Tip21
+     *
+     * @return 结果字符串
+     */
     public static String fileTip21() {
         return I18nResourceBundle.i18nString("shell.file.tip21");
     }
 
+    /**
+     * 连接Tip5
+     *
+     * @return 结果字符串
+     */
     public static String connectTip5() {
         return I18nResourceBundle.i18nString("shell.connect.tip5");
     }
 
+    /**
+     * 连接Tip6
+     *
+     * @return 结果字符串
+     */
     public static String connectTip6() {
         return I18nResourceBundle.i18nString("shell.connect.tip6");
     }
 
+    /**
+     * 连接Tip7
+     *
+     * @return 结果字符串
+     */
     public static String connectTip7() {
         return I18nResourceBundle.i18nString("shell.connect.tip7");
     }
 
+    /**
+     * 获取backgroundTab
+     *
+     * @return 结果字符串
+     */
     public static String backgroundTab() {
         return I18nResourceBundle.i18nString("shell.background.tab");
     }
 
+    /**
+     * 获取键Tip1
+     *
+     * @return 结果字符串
+     */
     public static String keyTip1() {
         return I18nResourceBundle.i18nString("shell.key.tip1");
     }
 
+    /**
+     * 获取termTip1
+     *
+     * @return 结果字符串
+     */
     public static String termTip1() {
         return I18nResourceBundle.i18nString("shell.term.tip1");
     }
 
+    /**
+     * 获取termTip2
+     *
+     * @return 结果字符串
+     */
     public static String termTip2() {
         return I18nResourceBundle.i18nString("shell.term.tip2");
     }
 
+    /**
+     * 获取termTip3
+     *
+     * @return 结果字符串
+     */
     public static String termTip3() {
         return I18nResourceBundle.i18nString("shell.term.tip3");
     }
 
+    /**
+     * 获取termTip4
+     *
+     * @return 结果字符串
+     */
     public static String termTip4() {
         return I18nResourceBundle.i18nString("shell.term.tip4");
     }
 
+    /**
+     * 获取termTip5
+     *
+     * @return 结果字符串
+     */
     public static String termTip5() {
         return I18nResourceBundle.i18nString("shell.term.tip5");
     }
 
+    /**
+     * 获取termTip6
+     *
+     * @return 结果字符串
+     */
     public static String termTip6() {
         return I18nResourceBundle.i18nString("shell.term.tip6");
     }
 
+    /**
+     * 获取termTip7
+     *
+     * @return 结果字符串
+     */
     public static String termTip7() {
         return I18nResourceBundle.i18nString("shell.term.tip7");
     }
 
+    /**
+     * 获取termTip8
+     *
+     * @return 结果字符串
+     */
     public static String termTip8() {
         return I18nResourceBundle.i18nString("shell.term.tip8");
     }
 
+    /**
+     * 获取termTip15
+     *
+     * @return 结果字符串
+     */
     public static String termTip15() {
         return I18nResourceBundle.i18nString("shell.term.tip15");
     }
 
+    /**
+     * 获取x11Tip1
+     *
+     * @return 结果字符串
+     */
     public static String x11Tip1() {
         return I18nResourceBundle.i18nString("shell.x11.tip1");
     }
 
+    /**
+     * 获取redis键Tip9
+     *
+     * @return 结果字符串
+     */
     public static String redisKeyTip9() {
         return I18nResourceBundle.i18nString("shell.redis.key.tip9");
     }
 
+    /**
+     * 获取redisTtlTip1
+     *
+     * @return 结果字符串
+     */
     public static String redisTtlTip1() {
         return I18nResourceBundle.i18nString("shell.redis.ttl.tip1");
     }
 
+    /**
+     * 获取redis添加Tip2
+     *
+     * @return 结果字符串
+     */
     public static String redisAddTip2() {
         return I18nResourceBundle.i18nString("shell.redis.add.tip2");
     }
 
+    /**
+     * 获取redis添加Tip3
+     *
+     * @return 结果字符串
+     */
     public static String redisAddTip3() {
         return I18nResourceBundle.i18nString("shell.redis.add.tip3");
     }
 
+    /**
+     * 获取redis添加Tip4
+     *
+     * @return 结果字符串
+     */
     public static String redisAddTip4() {
         return I18nResourceBundle.i18nString("shell.redis.add.tip4");
     }
 
+    /**
+     * 获取redis添加Tip1
+     *
+     * @return 结果字符串
+     */
     public static String redisAddTip1() {
         return I18nResourceBundle.i18nString("shell.redis.add.tip1");
     }
 
+    /**
+     * 获取redis批次Tip1
+     *
+     * @return 结果字符串
+     */
     public static String redisBatchTip1() {
         return I18nResourceBundle.i18nString("shell.redis.batch.tip1");
     }
 
+    /**
+     * 获取redis批次Tip2
+     *
+     * @return 结果字符串
+     */
     public static String redisBatchTip2() {
         return I18nResourceBundle.i18nString("shell.redis.batch.tip2");
     }
 
+    /**
+     * 获取redis批次Tip3
+     *
+     * @return 结果字符串
+     */
     public static String redisBatchTip3() {
         return I18nResourceBundle.i18nString("shell.redis.batch.tip3");
     }
 
+    /**
+     * 获取redis批次Tip4
+     *
+     * @return 结果字符串
+     */
     public static String redisBatchTip4() {
         return I18nResourceBundle.i18nString("shell.redis.batch.tip4");
     }
 
+    /**
+     * 获取redis批次Tip5
+     *
+     * @return 结果字符串
+     */
     public static String redisBatchTip5() {
         return I18nResourceBundle.i18nString("shell.redis.batch.tip5");
     }
 
+    /**
+     * 获取redis批次Tip6
+     *
+     * @return 结果字符串
+     */
     public static String redisBatchTip6() {
         return I18nResourceBundle.i18nString("shell.redis.batch.tip6");
     }
 
+    /**
+     * 获取redis移动Tip1
+     *
+     * @return 结果字符串
+     */
     public static String redisMoveTip1() {
         return I18nResourceBundle.i18nString("shell.redis.move.tip1");
     }
 
+    /**
+     * 获取redis移动Tip2
+     *
+     * @return 结果字符串
+     */
     public static String redisMoveTip2() {
         return I18nResourceBundle.i18nString("shell.redis.move.tip2");
     }
 
+    /**
+     * 获取redis复制Tip1
+     *
+     * @return 结果字符串
+     */
     public static String redisCopyTip1() {
         return I18nResourceBundle.i18nString("shell.redis.copy.tip1");
     }
 
+    /**
+     * 获取redisPubsubTip1
+     *
+     * @return 结果字符串
+     */
     public static String redisPubsubTip1() {
         return I18nResourceBundle.i18nString("shell.redis.pubsub.tip1");
     }
 
+    /**
+     * 获取zk节点Tip1
+     *
+     * @return 结果字符串
+     */
     public static String zkNodeTip1() {
         return I18nResourceBundle.i18nString("shell.zk.nodeTip1");
     }
 
+    /**
+     * 获取zk节点Tip2
+     *
+     * @return 结果字符串
+     */
     public static String zkNodeTip2() {
         return I18nResourceBundle.i18nString("shell.zk.nodeTip2");
     }
 
+    /**
+     * 获取zk节点Tip3
+     *
+     * @return 结果字符串
+     */
     public static String zkNodeTip3() {
         return I18nResourceBundle.i18nString("shell.zk.nodeTip3");
     }
 
+    /**
+     * 获取zk节点Tip4
+     *
+     * @return 结果字符串
+     */
     public static String zkNodeTip4() {
         return I18nResourceBundle.i18nString("shell.zk.nodeTip4");
     }
 
+    /**
+     * 获取zk节点Tip5
+     *
+     * @return 结果字符串
+     */
     public static String zkNodeTip5() {
         return I18nResourceBundle.i18nString("shell.zk.nodeTip5");
     }
 
+    /**
+     * 获取zk节点Tip6
+     *
+     * @return 结果字符串
+     */
     public static String zkNodeTip6() {
         return I18nResourceBundle.i18nString("shell.zk.nodeTip6");
     }
 
+    /**
+     * 获取zk节点Tip7
+     *
+     * @return 结果字符串
+     */
     public static String zkNodeTip7() {
         return I18nResourceBundle.i18nString("shell.zk.node.tip7");
     }
 
+    /**
+     * 获取zkAclC
+     *
+     * @return 结果字符串
+     */
     public static String zkAclC() {
         return I18nResourceBundle.i18nString("shell.zk.acl.c");
     }
 
+    /**
+     * 获取rdpTip2
+     *
+     * @return 结果字符串
+     */
     public static String rdpTip2() {
         return I18nResourceBundle.i18nString("shell.rdp.tip2");
     }
 
+    /**
+     * 获取rdpTip3
+     *
+     * @return 结果字符串
+     */
     public static String rdpTip3() {
         return I18nResourceBundle.i18nString("shell.rdp.tip3");
     }
 
+    /**
+     * 获取settingTip1
+     *
+     * @return 结果字符串
+     */
     public static String settingTip1() {
         return I18nResourceBundle.i18nString("shell.setting.tip1");
     }
 
+    /**
+     * 获取sshTip1
+     *
+     * @return 结果字符串
+     */
     public static String sshTip1() {
         return I18nResourceBundle.i18nString("shell.ssh.tip1");
     }
 
+    /**
+     * 获取sshTip2
+     *
+     * @return 结果字符串
+     */
     public static String sshTip2() {
         return I18nResourceBundle.i18nString("shell.ssh.tip2");
     }
 
+    /**
+     * 获取welcome
+     *
+     * @return 结果字符串
+     */
     public static String welcome() {
         return I18nResourceBundle.i18nString("shell.home.welcome");
     }
 
+    /**
+     * 获取终端ConnectPrompt
+     *
+     * @param product 参数
+     * @return 结果字符串
+     */
     public static String terminalConnectPrompt(String product) {
         return text("shell.terminal.connectPrompt", product);
     }
 
+    /**
+     * 获取终端选项
+     *
+     * @param flag 标志
+     * @param label 参数
+     * @return 结果字符串
+     */
     public static String terminalOption(String flag, String label) {
         return text("shell.format.option", flag, label);
     }
 
+    /**
+     * 获取终端Reconnected
+     *
+     * @param host 主机
+     * @return 结果字符串
+     */
     public static String terminalReconnected(String host) {
         return text("shell.terminal.reconnected", host);
     }
 
+    /**
+     * 获取阶段ImportInProgress
+     *
+     * @return 结果字符串
+     */
     public static String phaseImportInProgress() {
         return text("shell.phase.importInProgress");
     }
 
+    /**
+     * 获取阶段ExportInProgress
+     *
+     * @return 结果字符串
+     */
     public static String phaseExportInProgress() {
         return text("shell.phase.exportInProgress");
     }
 
+    /**
+     * 获取阶段TransportInProgress
+     *
+     * @return 结果字符串
+     */
     public static String phaseTransportInProgress() {
         return text("shell.phase.transportInProgress");
     }
 
+    /**
+     * 获取阶段DumpProcessing
+     *
+     * @return 结果字符串
+     */
     public static String phaseDumpProcessing() {
         return text("shell.phase.dumpProcessing");
     }
 
+    /**
+     * 获取阶段ExecProcessing
+     *
+     * @return 结果字符串
+     */
     public static String phaseExecProcessing() {
         return text("shell.phase.execProcessing");
     }
 
+    /**
+     * 获取阶段ImportProcessing
+     *
+     * @return 结果字符串
+     */
     public static String phaseImportProcessing() {
         return text("shell.phase.importProcessing");
     }
 
+    /**
+     * 获取阶段ExportProcessing
+     *
+     * @return 结果字符串
+     */
     public static String phaseExportProcessing() {
         return text("shell.phase.exportProcessing");
     }
 
+    /**
+     * 获取阶段ConnectIng
+     *
+     * @return 结果字符串
+     */
     public static String phaseConnectIng() {
         return text("shell.phase.connectIng");
     }
 
+    /**
+     * 获取阶段ExecuteIng
+     *
+     * @return 结果字符串
+     */
     public static String phaseExecuteIng() {
         return text("shell.phase.executeIng");
     }
 
+    /**
+     * 获取当前时间
+     *
+     * @param date 日期
+     * @return 结果字符串
+     */
     public static String currentTime(String date) {
         return text("shell.format.currentTime", date);
     }
 
+    /**
+     * 获取numberedLabel
+     *
+     * @param label 参数
+     * @param index 索引
+     * @return 结果字符串
+     */
     public static String numberedLabel(String label, int index) {
         return text("shell.format.numberedLabel", label, index);
     }
 
+    /**
+     * 获取label值
+     *
+     * @param labelKey label键
+     * @param value 值
+     * @return 结果字符串
+     */
     public static String labelValue(String labelKey, Object value) {
         return text("shell.format.labelValue", I18nResourceBundle.i18nString(labelKey), value);
     }
 
+    /**
+     * 获取label
+     *
+     * @param label 参数
+     * @param value 值
+     * @return 结果字符串
+     */
     public static String label(Object label, Object value) {
         return text("shell.format.labelValue", label, value);
     }
 
+    /**
+     * 查询时间
+     *
+     * @param milliseconds 参数
+     * @return 结果字符串
+     */
     public static String queryTime(Object milliseconds) {
         return text("shell.query.time", milliseconds);
     }
 
+    /**
+     * 查询时间行
+     *
+     * @param milliseconds 参数
+     * @return 结果字符串
+     */
     public static String queryTimeLine(Object milliseconds) {
         return text("shell.query.timeLine", milliseconds);
     }
 
+    /**
+     * 查询Cost行
+     *
+     * @param seconds 参数
+     * @return 结果字符串
+     */
     public static String queryCostLine(Object seconds) {
         return text("shell.query.costLine", seconds);
     }
 
+    /**
+     * 查询总数
+     *
+     * @param count 数量
+     * @return 结果字符串
+     */
     public static String queryTotal(Object count) {
         return text("shell.query.total", count);
     }
 
+    /**
+     * 获取clone查询
+     *
+     * @return 结果字符串
+     */
     public static String cloneQuery() {
         return text("shell.query.clone");
     }
 
+    /**
+     * 获取版本信息
+     *
+     * @param version 版本
+     * @return 结果字符串
+     */
     public static String versionInfo(Object version) {
         return text("shell.home.version", version);
     }
 
+    /**
+     * 更新日期信息
+     *
+     * @param date 日期
+     * @return 结果字符串
+     */
     public static String updateDateInfo(Object date) {
         return text("shell.home.updateDate", date);
     }
 
+    /**
+     * 获取environment信息
+     *
+     * @param environment 参数
+     * @return 结果字符串
+     */
     public static String environmentInfo(Object environment) {
         return text("shell.home.environment", environment);
     }
 
+    /**
+     * 更新Title
+     *
+     * @return 结果字符串
+     */
     public static String updateTitle() {
         return text("shell.update.title");
     }
 
+    /**
+     * 更新消息
+     *
+     * @param latestVersion latest版本
+     * @param currentVersion 当前版本
+     * @return 结果字符串
+     */
     public static String updateMessage(Object latestVersion, Object currentVersion) {
         return text("shell.update.message", latestVersion, currentVersion);
     }
 
+    /**
+     * 更新Go
+     *
+     * @return 结果字符串
+     */
     public static String updateGo() {
         return text("shell.update.go");
     }
 
+    /**
+     * 更新IgnoreDay
+     *
+     * @return 结果字符串
+     */
     public static String updateIgnoreDay() {
         return text("shell.update.ignoreDay");
     }
 
+    /**
+     * 更新IgnoreWeek
+     *
+     * @return 结果字符串
+     */
     public static String updateIgnoreWeek() {
         return text("shell.update.ignoreWeek");
     }
 
+    /**
+     * 更新IgnoreMonth
+     *
+     * @return 结果字符串
+     */
     public static String updateIgnoreMonth() {
         return text("shell.update.ignoreMonth");
     }
 
+    /**
+     * 更新Tab
+     *
+     * @return 结果字符串
+     */
     public static String updateTab() {
         return text("shell.update.tab");
     }
 
+    /**
+     * 更新当前版本
+     *
+     * @param version 版本
+     * @return 结果字符串
+     */
     public static String updateCurrentVersion(Object version) {
         return text("shell.update.current", version);
     }
 
+    /**
+     * 更新Latest版本
+     *
+     * @param version 版本
+     * @return 结果字符串
+     */
     public static String updateLatestVersion(Object version) {
         return text("shell.update.latest", version);
     }
 
+    /**
+     * 更新Reminder状态
+     *
+     * @param status 状态
+     * @return 结果字符串
+     */
     public static String updateReminderStatus(Object status) {
         return text("shell.update.reminderStatus", status);
     }
 
+    /**
+     * 更新ReminderLabel
+     *
+     * @return 结果字符串
+     */
     public static String updateReminderLabel() {
         return text("shell.update.reminder");
     }
 
+    /**
+     * 更新Startup
+     *
+     * @return 结果字符串
+     */
     public static String updateStartup() {
         return text("shell.update.startup");
     }
 
+    /**
+     * 更新Normal
+     *
+     * @return 结果字符串
+     */
     public static String updateNormal() {
         return text("shell.update.normal");
     }
 
+    /**
+     * 更新Forever
+     *
+     * @return 结果字符串
+     */
     public static String updateForever() {
         return text("shell.update.forever");
     }
 
+    /**
+     * 更新Check
+     *
+     * @return 结果字符串
+     */
     public static String updateCheck() {
         return text("shell.update.check");
     }
 
+    /**
+     * 更新Open
+     *
+     * @return 结果字符串
+     */
     public static String updateOpen() {
         return text("shell.update.open");
     }
 
+    /**
+     * 更新Checking
+     *
+     * @return 结果字符串
+     */
     public static String updateChecking() {
         return text("shell.update.checking");
     }
 
+    /**
+     * 更新Unchecked
+     *
+     * @return 结果字符串
+     */
     public static String updateUnchecked() {
         return text("shell.update.unchecked");
     }
 
+    /**
+     * 更新Failed
+     *
+     * @return 结果字符串
+     */
     public static String updateFailed() {
         return text("shell.update.failed");
     }
 
+    /**
+     * 更新UpTo日期
+     *
+     * @return 结果字符串
+     */
     public static String updateUpToDate() {
         return text("shell.update.upToDate");
     }
 
+    /**
+     * 更新Available
+     *
+     * @return 结果字符串
+     */
     public static String updateAvailable() {
         return text("shell.update.available");
     }
 
+    /**
+     * 更新状态Normal
+     *
+     * @return 结果字符串
+     */
     public static String updateStatusNormal() {
         return text("shell.update.statusNormal");
     }
 
+    /**
+     * 更新状态Days
+     *
+     * @param days 参数
+     * @return 结果字符串
+     */
     public static String updateStatusDays(Object days) {
         return text("shell.update.statusDays", days);
     }
 
+    /**
+     * 更新状态Forever
+     *
+     * @return 结果字符串
+     */
     public static String updateStatusForever() {
         return text("shell.update.statusForever");
     }
 
+    /**
+     * 更新Found
+     *
+     * @return 结果字符串
+     */
     public static String updateFound() {
         return text("shell.update.found");
     }
 
+    /**
+     * 获取clone名称
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String cloneName(String name) {
         return text("shell.format.cloneName", name);
     }
 
+    /**
+     * 获取memoryUsage
+     *
+     * @param size 大小
+     * @return 结果字符串
+     */
     public static String memoryUsage(Object size) {
         return text("shell.redis.memoryUsage", size);
     }
 
+    /**
+     * 获取uptimeDays
+     *
+     * @param days 参数
+     * @return 结果字符串
+     */
     public static String uptimeDays(Object days) {
         return text("shell.redis.uptimeDays", days);
     }
 
+    /**
+     * 获取redisExport后缀
+     *
+     * @param fileType 文件类型
+     * @return 结果字符串
+     */
     public static String redisExportSuffix(String fileType) {
         return text("shell.redis.exportSuffix", fileType);
     }
 
+    /**
+     * 获取zkExport文件名称
+     *
+     * @param connectName connect名称
+     * @param fileType 文件类型
+     * @return 结果字符串
+     */
     public static String zkExportFileName(String connectName, String fileType) {
         return text("shell.zk.exportFileName", connectName, fileType);
     }
 
+    /**
+     * 获取数据Export文件名称
+     *
+     * @param date 日期
+     * @return 结果字符串
+     */
     public static String dataExportFileName(String date) {
         return text("shell.data.exportFileName", date);
     }
 
+    /**
+     * 获取文件信息
+     *
+     * @param count 数量
+     * @param size 大小
+     * @return 结果字符串
+     */
     public static String fileInfo(Object count, String size) {
         return text("shell.file.info", count, size);
     }
 
+    /**
+     * 获取compressing
+     *
+     * @param path 路径
+     * @return 结果字符串
+     */
     public static String compressing(String path) {
         return text("shell.file.compressing", path);
     }
 
+    /**
+     * 获取uploading
+     *
+     * @param path 路径
+     * @return 结果字符串
+     */
     public static String uploading(String path) {
         return text("shell.file.uploading", path);
     }
 
+    /**
+     * 获取文件速度
+     *
+     * @param speed 速度
+     * @return 结果字符串
+     */
     public static String fileSpeed(String speed) {
         return text("shell.file.speed", speed);
     }
 
+    /**
+     * 获取键PairGenerated
+     *
+     * @param privateFile private文件
+     * @param publicFile public文件
+     * @return 结果字符串
+     */
     public static String keyPairGenerated(String privateFile, String publicFile) {
         return text("shell.key.generated", privateFile, publicFile);
     }
 
+    /**
+     * 获取s3AliyunOss
+     *
+     * @return 结果字符串
+     */
     public static String s3AliyunOss() {
         return text("shell.s3.type.aliyun");
     }
 
+    /**
+     * 获取s3TencentCos
+     *
+     * @return 结果字符串
+     */
     public static String s3TencentCos() {
         return text("shell.s3.type.tencent");
     }
 
+    /**
+     * 获取s3HuaweiObs
+     *
+     * @return 结果字符串
+     */
     public static String s3HuaweiObs() {
         return text("shell.s3.type.huawei");
     }
 
+    /**
+     * 获取s3Standard
+     *
+     * @return 结果字符串
+     */
     public static String s3Standard() {
         return text("shell.s3.type.standard");
     }
 
+    /**
+     * 获取zkAuth信息
+     *
+     * @param user 用户
+     * @param password 密码
+     * @return 结果字符串
+     */
     public static String zkAuthInfo(String user, String password) {
         return text("shell.zk.authInfo", user, password);
     }
 
+    /**
+     * 获取zkAuthCombo
+     *
+     * @param user 用户
+     * @param password 密码
+     * @return 结果字符串
+     */
     public static String zkAuthCombo(String user, String password) {
         return text("shell.zk.authCombo", user, password);
     }
 
+    /**
+     * 获取zkDigestAuth
+     *
+     * @return 结果字符串
+     */
     public static String zkDigestAuth() {
         return text("shell.zk.digestAuth");
     }
 
+    /**
+     * 获取blink时长
+     *
+     * @param label 参数
+     * @param milliseconds 参数
+     * @return 结果字符串
+     */
     public static String blinkDuration(String label, int milliseconds) {
         return text("shell.format.millisLabel", label, milliseconds);
     }
 
+    /**
+     * 获取颜色Depth
+     *
+     * @param bits 参数
+     * @return 结果字符串
+     */
     public static String colorDepth(int bits) {
         return text("shell.format.colorDepth", bits);
     }
 
+    /**
+     * 获取invalid值
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     public static String invalidValue(Object value) {
         return text("shell.zk.invalidValue", value);
     }
 
+    /**
+     * 获取invalid路径
+     *
+     * @param path 路径
+     * @return 结果字符串
+     */
     public static String invalidPath(String path) {
         return text("shell.zk.invalidPath", path);
     }
 
+    /**
+     * 获取invalid数据
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     public static String invalidData(String value) {
         return text("shell.zk.invalidData", value);
     }
 
+    /**
+     * 获取invalidPerms
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     public static String invalidPerms(String value) {
         return text("shell.zk.invalidPerms", value);
     }
 
+    /**
+     * 获取permsNotEmpty
+     *
+     * @return 结果字符串
+     */
     public static String permsNotEmpty() {
         return text("shell.zk.permsNotEmpty");
     }
 
+    /**
+     * 获取thinkingPlaceholder
+     *
+     * @return 结果字符串
+     */
     public static String thinkingPlaceholder() {
         return text("shell.llm.thinkingPlaceholder");
     }
 
+    /**
+     * 获取empty响应
+     *
+     * @return 结果字符串
+     */
     public static String emptyResponse() {
         return text("shell.llm.emptyResponse");
     }
 
+    /**
+     * 获取输出Truncated
+     *
+     * @return 结果字符串
+     */
     public static String outputTruncated() {
         return text("shell.llm.outputTruncated");
     }
 
+    /**
+     * 获取流Interrupted
+     *
+     * @return 结果字符串
+     */
     public static String streamInterrupted() {
         return text("shell.llm.stream.interrupted");
     }
 
+    /**
+     * 获取流重试Failed
+     *
+     * @return 结果字符串
+     */
     public static String streamRetryFailed() {
         return text("shell.llm.stream.retryFailed");
     }
 
+    /**
+     * 获取thinkingLabel
+     *
+     * @return 结果字符串
+     */
     public static String thinkingLabel() {
         return text("shell.llm.thinkingLabel");
     }
 
+    /**
+     * 获取answerLabel
+     *
+     * @return 结果字符串
+     */
     public static String answerLabel() {
         return text("shell.llm.answerLabel");
     }
 
+    /**
+     * 获取错误前缀
+     *
+     * @return 结果字符串
+     */
     public static String errorPrefix() {
         return text("shell.llm.errorPrefix");
     }
 
+    /**
+     * 删除Foreign键
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String deleteForeignKey(String name) {
         return text("shell.sqlite.deleteForeignKey", name);
     }
 
+    /**
+     * 删除Check
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String deleteCheck(String name) {
         return text("shell.sqlite.deleteCheck", name);
     }
 
+    /**
+     * 获取图片标识消息
+     *
+     * @param imageId 图片标识
+     * @return 结果字符串
+     */
     public static String imageIdMessage(Object imageId) {
         return text("shell.docker.imageId", imageId);
     }
 
+    /**
+     * 获取container标识消息
+     *
+     * @param containerId container标识
+     * @return 结果字符串
+     */
     public static String containerIdMessage(Object containerId) {
         return text("shell.docker.containerId", containerId);
     }
 
+    /**
+     * 获取shortcutConflict
+     *
+     * @return 结果字符串
+     */
     public static String shortcutConflict() {
         return text("shell.shortcut.conflict.title");
     }
 
+    /**
+     * 获取shortcutConflict消息
+     *
+     * @param action 参数
+     * @return 结果字符串
+     */
     public static String shortcutConflictMessage(Object action) {
         return text("shell.shortcut.conflict.message", action);
     }
 
+    /**
+     * 获取shortcutResetTitle
+     *
+     * @return 结果字符串
+     */
     public static String shortcutResetTitle() {
         return text("shell.shortcut.reset.title");
     }
 
+    /**
+     * 获取shortcutResetConfirm
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String shortcutResetConfirm(Object name) {
         return text("shell.shortcut.reset.confirm", name);
     }
 
+    /**
+     * 获取shortcut删除Title
+     *
+     * @return 结果字符串
+     */
     public static String shortcutDeleteTitle() {
         return text("shell.shortcut.delete.title");
     }
 
+    /**
+     * 获取shortcut删除Confirm
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String shortcutDeleteConfirm(Object name) {
         return text("shell.shortcut.delete.confirm", name);
     }
 
+    /**
+     * 获取shortcutTabSwitchPrompt
+     *
+     * @return 结果字符串
+     */
     public static String shortcutTabSwitchPrompt() {
         return text("shell.shortcut.tabSwitch.prompt");
     }
 
+    /**
+     * 获取tags
+     *
+     * @return 结果字符串
+     */
     public static String tags() {
         return text("shell.tags");
     }
 
+    /**
+     * 获取tagRed
+     *
+     * @return 结果字符串
+     */
     public static String tagRed() {
         return text("shell.tags.red");
     }
 
+    /**
+     * 获取tagOrange
+     *
+     * @return 结果字符串
+     */
     public static String tagOrange() {
         return text("shell.tags.orange");
     }
 
+    /**
+     * 获取tagYellow
+     *
+     * @return 结果字符串
+     */
     public static String tagYellow() {
         return text("shell.tags.yellow");
     }
 
+    /**
+     * 获取tagGreen
+     *
+     * @return 结果字符串
+     */
     public static String tagGreen() {
         return text("shell.tags.green");
     }
 
+    /**
+     * 获取tagBlue
+     *
+     * @return 结果字符串
+     */
     public static String tagBlue() {
         return text("shell.tags.blue");
     }
 
+    /**
+     * 获取tagPurple
+     *
+     * @return 结果字符串
+     */
     public static String tagPurple() {
         return text("shell.tags.purple");
     }
 
+    /**
+     * 获取tagGray
+     *
+     * @return 结果字符串
+     */
     public static String tagGray() {
         return text("shell.tags.gray");
     }
 
+    /**
+     * 获取文本
+     *
+     * @param key 键
+     * @param args 参数
+     * @return 结果字符串
+     */
     private static String text(String key, Object... args) {
         String text = I18nResourceBundle.i18nString(key);
         return args.length == 0 ? text : String.format(text, args);
     }
 
+    /**
+     * 确认删除Jump主机
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmDeleteJumpHost(Object name) {
         return text("shell.confirm.deleteJumpHost", name);
     }
 
+    /**
+     * 确认删除Tunneling
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmDeleteTunneling(Object name) {
         return text("shell.confirm.deleteTunneling", name);
     }
 
+    /**
+     * 确认删除
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmDelete(Object name) {
         return text("shell.confirm.delete", name);
     }
 
+    /**
+     * 确认Refresh数据
+     *
+     * @return 结果字符串
+     */
     public static String confirmRefreshData() {
         return text("shell.confirm.refreshData");
     }
 
+    /**
+     * 确认删除记录
+     *
+     * @return 结果字符串
+     */
     public static String confirmDeleteRecord() {
         return text("shell.confirm.deleteRecord");
     }
 
+    /**
+     * 确认删除字段
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmDeleteField(Object name) {
         return text("shell.confirm.deleteField", name);
     }
 
+    /**
+     * 确认删除索引
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmDeleteIndex(Object name) {
         return text("shell.confirm.deleteIndex", name);
     }
 
+    /**
+     * 添加索引
+     *
+     * @return 结果字符串
+     */
     public static String addIndex() {
         return text("shell.db.addIndex");
     }
 
+    /**
+     * 获取design索引
+     *
+     * @return 结果字符串
+     */
     public static String designIndex() {
         return text("shell.db.designIndex");
     }
 
+    /**
+     * 重命名索引
+     *
+     * @return 结果字符串
+     */
     public static String renameIndex() {
         return text("shell.db.renameIndex");
     }
 
+    /**
+     * 获取clone索引
+     *
+     * @return 结果字符串
+     */
     public static String cloneIndex() {
         return text("shell.db.cloneIndex");
     }
 
+    /**
+     * 获取索引DefinitionTip
+     *
+     * @return 结果字符串
+     */
     public static String indexDefinitionTip() {
         return text("shell.db.indexDefinitionTip");
     }
 
+    /**
+     * 添加Trigger
+     *
+     * @return 结果字符串
+     */
     public static String addTrigger() {
         return text("shell.db.addTrigger");
     }
 
+    /**
+     * 获取designTrigger
+     *
+     * @return 结果字符串
+     */
     public static String designTrigger() {
         return text("shell.db.designTrigger");
     }
 
+    /**
+     * 重命名Trigger
+     *
+     * @return 结果字符串
+     */
     public static String renameTrigger() {
         return text("shell.db.renameTrigger");
     }
 
+    /**
+     * 获取cloneTrigger
+     *
+     * @return 结果字符串
+     */
     public static String cloneTrigger() {
         return text("shell.db.cloneTrigger");
     }
 
+    /**
+     * 获取triggerDefinitionTip
+     *
+     * @return 结果字符串
+     */
     public static String triggerDefinitionTip() {
         return text("shell.db.triggerDefinitionTip");
     }
 
+    /**
+     * 获取types
+     *
+     * @return 结果字符串
+     */
     public static String types() {
         return text("shell.db.types");
     }
 
+    /**
+     * 添加类型
+     *
+     * @return 结果字符串
+     */
     public static String addType() {
         return text("shell.db.addType");
     }
 
+    /**
+     * 获取design类型
+     *
+     * @return 结果字符串
+     */
     public static String designType() {
         return text("shell.db.designType");
     }
 
+    /**
+     * 重命名类型
+     *
+     * @return 结果字符串
+     */
     public static String renameType() {
         return text("shell.db.renameType");
     }
 
+    /**
+     * 获取clone类型
+     *
+     * @return 结果字符串
+     */
     public static String cloneType() {
         return text("shell.db.cloneType");
     }
 
+    /**
+     * 获取类型DefinitionTip
+     *
+     * @return 结果字符串
+     */
     public static String typeDefinitionTip() {
         return text("shell.db.typeDefinitionTip");
     }
 
+    /**
+     * 删除类型
+     *
+     * @return 结果字符串
+     */
     public static String deleteType() {
         return text("shell.db.deleteType");
     }
 
+    /**
+     * 确认删除类型
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmDeleteType(Object name) {
         return text("shell.confirm.deleteType", name);
     }
 
+    /**
+     * 确认删除Foreign键
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmDeleteForeignKey(Object name) {
         return text("shell.confirm.deleteForeignKey", name);
     }
 
+    /**
+     * 确认删除Trigger
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmDeleteTrigger(Object name) {
         return text("shell.confirm.deleteTrigger", name);
     }
 
+    /**
+     * 确认删除Check
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmDeleteCheck(Object name) {
         return text("shell.confirm.deleteCheck", name);
     }
 
+    /**
+     * 确认删除Function
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmDeleteFunction(Object name) {
         return text("shell.confirm.deleteFunction", name);
     }
 
+    /**
+     * 确认删除Procedure
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmDeleteProcedure(Object name) {
         return text("shell.confirm.deleteProcedure", name);
     }
 
+    /**
+     * 确认删除视图
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmDeleteView(Object name) {
         return text("shell.confirm.deleteView", name);
     }
 
+    /**
+     * 确认删除事件
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmDeleteEvent(Object name) {
         return text("shell.confirm.deleteEvent", name);
     }
 
+    /**
+     * 确认删除表
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmDeleteTable(Object name) {
         return text("shell.confirm.deleteTable", name);
     }
 
+    /**
+     * 确认清空表
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmClearTable(Object name) {
         return text("shell.confirm.clearTable", name);
     }
 
+    /**
+     * 确认Truncate表
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmTruncateTable(Object name) {
         return text("shell.confirm.truncateTable", name);
     }
 
+    /**
+     * 确认清空表数据
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmClearTableData(Object name) {
         return text("shell.confirm.clearTableData", name);
     }
 
+    /**
+     * 确认删除数据库
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmDeleteDatabase(Object name) {
         return text("shell.confirm.deleteDatabase", name);
     }
 
+    /**
+     * 确认删除Schema
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmDeleteSchema(Object name) {
         return text("shell.confirm.deleteSchema", name);
     }
 
+    /**
+     * 确认删除Sequence
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmDeleteSequence(Object name) {
         return text("shell.confirm.deleteSequence", name);
     }
 
+    /**
+     * 确认删除Collection
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmDeleteCollection(Object name) {
         return text("shell.confirm.deleteCollection", name);
     }
 
+    /**
+     * 确认清空Collection
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmClearCollection(Object name) {
         return text("shell.confirm.clearCollection", name);
     }
 
+    /**
+     * 确认删除Bucket
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmDeleteBucket(Object name) {
         return text("shell.confirm.deleteBucket", name);
     }
 
+    /**
+     * 确认清空Bucket
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmClearBucket(Object name) {
         return text("shell.confirm.clearBucket", name);
     }
 
+    /**
+     * 确认删除用户
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmDeleteUser(Object name) {
         return text("shell.confirm.deleteUser", name);
     }
 
+    /**
+     * 确认删除文档
+     *
+     * @return 结果字符串
+     */
     public static String confirmDeleteDocument() {
         return text("shell.confirm.deleteDocument");
     }
 
+    /**
+     * 确认删除Member
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmDeleteMember(Object name) {
         return text("shell.confirm.deleteMember", name);
     }
 
+    /**
+     * 确认删除元素
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmDeleteElement(Object name) {
         return text("shell.confirm.deleteElement", name);
     }
 
+    /**
+     * 确认删除Coordinate
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmDeleteCoordinate(Object name) {
         return text("shell.confirm.deleteCoordinate", name);
     }
 
+    /**
+     * 确认删除消息
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmDeleteMessage(Object name) {
         return text("shell.confirm.deleteMessage", name);
     }
 
+    /**
+     * 确认删除键
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmDeleteKey(Object name) {
         return text("shell.confirm.deleteKey", name);
     }
 
+    /**
+     * 确认删除Acl
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmDeleteAcl(Object name) {
         return text("shell.confirm.deleteACL", name);
     }
 
+    /**
+     * 确认删除目录
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmDeleteDir(Object name) {
         return text("shell.confirm.deleteDir", name);
     }
 
+    /**
+     * 确认删除文件
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmDeleteFile(Object name) {
         return text("shell.confirm.deleteFile", name);
     }
 
+    /**
+     * 确认删除图片
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmDeleteImage(Object name) {
         return text("shell.confirm.deleteImage", name);
     }
 
+    /**
+     * 确认删除Container
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmDeleteContainer(Object name) {
         return text("shell.confirm.deleteContainer", name);
     }
 
+    /**
+     * 确认StartContainer
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmStartContainer(Object name) {
         return text("shell.confirm.start1Container", name);
     }
 
+    /**
+     * 确认StopContainer
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmStopContainer(Object name) {
         return text("shell.confirm.stop1Container", name);
     }
 
+    /**
+     * 确认KillContainer
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmKillContainer(Object name) {
         return text("shell.confirm.killContainer", name);
     }
 
+    /**
+     * 确认RestartContainer
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmRestartContainer(Object name) {
         return text("shell.confirm.restartContainer", name);
     }
 
+    /**
+     * 确认PauseContainer
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmPauseContainer(Object name) {
         return text("shell.confirm.pauseContainer", name);
     }
 
+    /**
+     * 确认UnpauseContainer
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmUnpauseContainer(Object name) {
         return text("shell.confirm.unpauseContainer", name);
     }
 
+    /**
+     * 确认KillProcess
+     *
+     * @param pid 参数
+     * @return 结果字符串
+     */
     public static String confirmKillProcess(Object pid) {
         return text("shell.confirm.killProcess", pid);
     }
 
+    /**
+     * 确认ForceKillProcess
+     *
+     * @param pid 参数
+     * @return 结果字符串
+     */
     public static String confirmForceKillProcess(Object pid) {
         return text("shell.confirm.forceKillProcess", pid);
     }
 
+    /**
+     * 确认Quit
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String confirmQuit(Object name) {
         return text("shell.confirm.quit", name);
     }
 
+    /**
+     * 确认Restart
+     *
+     * @return 结果字符串
+     */
     public static String confirmRestart() {
         return text("shell.confirm.restart");
     }
 
+    /**
+     * 获取zk请求统计信息
+     *
+     * @return 结果字符串
+     */
     public static String zkRequestStats() {
         return text("shell.zk.requestStats");
     }
 
+    /**
+     * 获取zkLatency
+     *
+     * @return 结果字符串
+     */
     public static String zkLatency() {
         return text("shell.zk.latency");
     }
 
+    /**
+     * 获取zkAclEmpty
+     *
+     * @return 结果字符串
+     */
     public static String zkAclEmpty() {
         return text("shell.zk.aclEmpty");
     }
 
+    /**
+     * 获取zkQuota
+     *
+     * @param count 数量
+     * @param bytes 字节数组
+     * @return 结果字符串
+     */
     public static String zkQuota(Object count, Object bytes) {
         return text("shell.zk.quota", count, bytes);
     }
 
+    /**
+     * 获取zkAuth
+     *
+     * @param user 用户
+     * @param password 密码
+     * @return 结果字符串
+     */
     public static String zkAuth(String user, String password) {
         return text("shell.zk.auth", user, password);
     }
 
+    /**
+     * 获取zk加载时间
+     *
+     * @param time 时间
+     * @return 结果字符串
+     */
     public static String zkLoadTime(Object time) {
         return text("shell.zk.loadTime", time);
     }
 
+    /**
+     * 获取zk数据大小
+     *
+     * @param size 大小
+     * @return 结果字符串
+     */
     public static String zkDataSize(Object size) {
         return text("shell.zk.dataSize", size);
     }
 
+    /**
+     * 获取zkCost
+     *
+     * @param seconds 参数
+     * @return 结果字符串
+     */
     public static String zkCost(Object seconds) {
         return text("shell.zk.cost", seconds);
     }
 
+    /**
+     * 获取zk节点AlreadyExists
+     *
+     * @param path 路径
+     * @return 结果字符串
+     */
     public static String zkNodeAlreadyExists(String path) {
         return text("shell.zk.nodeAlreadyExists", path);
     }
 
+    /**
+     * 获取redisOpenSubscribe
+     *
+     * @return 结果字符串
+     */
     public static String redisOpenSubscribe() {
         return text("shell.redis.openSubscribe");
     }
 
+    /**
+     * 获取zkOpenAuth
+     *
+     * @return 结果字符串
+     */
     public static String zkOpenAuth() {
         return text("shell.zk.openAuth");
     }
 
+    /**
+     * 获取数据库Hidden
+     *
+     * @return 结果字符串
+     */
     public static String dbHidden() {
         return text("shell.db.hidden");
     }
 
+    /**
+     * 获取zkHistoryRestored
+     *
+     * @param connect 参数
+     * @param path 路径
+     * @return 结果字符串
+     */
     public static String zkHistoryRestored(String connect, String path) {
         return text("shell.zk.historyRestored", connect, path);
     }
 
+    /**
+     * 获取数据库Generated列
+     *
+     * @return 结果字符串
+     */
     public static String dbGeneratedColumn() {
         return text("shell.db.generatedColumn");
     }
 
+    /**
+     * 获取数据库Virtual列
+     *
+     * @return 结果字符串
+     */
     public static String dbVirtualColumn() {
         return text("shell.db.virtualColumn");
     }
 
+    /**
+     * 获取字段AlreadyExists
+     *
+     * @param field 字段
+     * @return 结果字符串
+     */
     public static String fieldAlreadyExists(String field) {
         return text("shell.redis.fieldAlreadyExists", field);
     }
 
+    /**
+     * 获取memberAlreadyExists
+     *
+     * @param member 参数
+     * @return 结果字符串
+     */
     public static String memberAlreadyExists(String member) {
         return text("shell.redis.memberAlreadyExists", member);
     }
 
+    /**
+     * 获取coordinatesAlreadyExists
+     *
+     * @param coordinates 参数
+     * @return 结果字符串
+     */
     public static String coordinatesAlreadyExists(String coordinates) {
         return text("shell.redis.coordinatesAlreadyExists", coordinates);
     }
 
+    /**
+     * 获取数据库AlreadyExists
+     *
+     * @param database 数据库
+     * @return 结果字符串
+     */
     public static String databaseAlreadyExists(String database) {
         return text("shell.database.alreadyExists", database);
     }
 
+    /**
+     * 获取alreadyExists
+     *
+     * @param item 参数
+     * @return 结果字符串
+     */
     public static String alreadyExists(String item) {
         return text("shell.alert.alreadyExists", item);
     }
 
+    /**
+     * 获取redis键AlreadyExists
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
     public static String redisKeyAlreadyExists(String key) {
         return text("shell.alert.keyAlreadyExists", key);
     }
 
+    /**
+     * 获取zkPermsAlreadyExists
+     *
+     * @return 结果字符串
+     */
     public static String zkPermsAlreadyExists() {
         return text("shell.zk.permsAlreadyExists");
     }
 
+    /**
+     * 连接Failed
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String connectFailed(String name) {
         return text("shell.connect.failed", name);
     }
 
+    /**
+     * 连接InitFailed
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String connectInitFailed(String name) {
         return text("shell.connect.initFailed", name);
     }
 
+    /**
+     * 下载Failed
+     *
+     * @param error 错误
+     * @return 结果字符串
+     */
     public static String downloadFailed(String error) {
         return text("shell.file.downloadFailed", error);
     }
 
+    /**
+     * 上传Failed
+     *
+     * @param error 错误
+     * @return 结果字符串
+     */
     public static String uploadFailed(String error) {
         return text("shell.file.uploadFailed", error);
     }
 
+    /**
+     * 获取transportFailed
+     *
+     * @param error 错误
+     * @return 结果字符串
+     */
     public static String transportFailed(String error) {
         return text("shell.file.transportFailed", error);
     }
 
+    /**
+     * 获取redisExpired键删除Confirm
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
     public static String redisExpiredKeyDeleteConfirm(String key) {
         return text("shell.redis.expiredKeyDelete", key);
     }
 
+    /**
+     * 获取redis删除键Success
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
     public static String redisDeleteKeySuccess(String key) {
         return text("shell.redis.deleteKey.success", key);
     }
 
+    /**
+     * 获取redis删除键Fail
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
     public static String redisDeleteKeyFail(String key) {
         return text("shell.redis.deleteKey.fail", key);
     }
 
+    /**
+     * 获取redisHandle键Success
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
     public static String redisHandleKeySuccess(String key) {
         return text("shell.redis.handleKey.success", key);
     }
 
+    /**
+     * 获取redisHandle键Fail
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
     public static String redisHandleKeyFail(String key) {
         return text("shell.redis.handleKey.fail", key);
     }
 
+    /**
+     * 获取redis移动键Success
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
     public static String redisMoveKeySuccess(String key) {
         return text("shell.redis.moveKey.success", key);
     }
 
+    /**
+     * 获取redis移动键Fail
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
     public static String redisMoveKeyFail(String key) {
         return text("shell.redis.moveKey.fail", key);
     }
 
+    /**
+     * 获取redis复制键Success
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
     public static String redisCopyKeySuccess(String key) {
         return text("shell.redis.copyKey.success", key);
     }
 
+    /**
+     * 获取redis复制键Fail
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
     public static String redisCopyKeyFail(String key) {
         return text("shell.redis.copyKey.fail", key);
     }
 
+    /**
+     * 获取redis批次Summary
+     *
+     * @param success 参数
+     * @param fail 参数
+     * @return 结果字符串
+     */
     public static String redisBatchSummary(Object success, Object fail) {
         return text("shell.redis.batchSummary", success, fail);
     }
 
+    /**
+     * 获取redisFound
+     *
+     * @param count 数量
+     * @return 结果字符串
+     */
     public static String redisFound(Object count) {
         return text("shell.redis.found", count);
     }
 
+    /**
+     * 获取seconds
+     *
+     * @param seconds 参数
+     * @return 结果字符串
+     */
     public static String seconds(Object seconds) {
         return text("shell.format.seconds", seconds);
     }
 
+    /**
+     * 获取redisUnsupported命令
+     *
+     * @param command 命令
+     * @return 结果字符串
+     */
     public static String redisUnsupportedCommand(String command) {
         return text("shell.redis.unsupportedCommand", command);
     }
 
+    /**
+     * 获取redisKeysCopied
+     *
+     * @param connect 参数
+     * @param keys 参数
+     * @param sourceDb 来源数据库
+     * @param targetDb 目标数据库
+     * @return 结果字符串
+     */
     public static String redisKeysCopied(String connect, Object keys, int sourceDb, int targetDb) {
         return text("shell.redis.keysCopied", connect, keys, sourceDb, targetDb);
     }
 
+    /**
+     * 获取redisTtlUpdated
+     *
+     * @param connect 参数
+     * @param key 键
+     * @param db 数据库
+     * @param ttl 参数
+     * @return 结果字符串
+     */
     public static String redisTtlUpdated(String connect, String key, int db, Long ttl) {
         return text("shell.redis.ttlUpdated", connect, key, db, ttl);
     }
 
+    /**
+     * 获取终端ConnectingPrompt
+     *
+     * @return 结果字符串
+     */
     public static String terminalConnectingPrompt() {
         return text("shell.terminal.connectingPrompt");
     }
 
+    /**
+     * 获取终端Connecting
+     *
+     * @param host 主机
+     * @return 结果字符串
+     */
     public static String terminalConnecting(String host) {
         return text("shell.terminal.connecting", host);
     }
 
+    /**
+     * 获取终端Connected
+     *
+     * @param host 主机
+     * @return 结果字符串
+     */
     public static String terminalConnected(String host) {
         return text("shell.terminal.connected", host);
     }
 
+    /**
+     * 获取终端Closed
+     *
+     * @param host 主机
+     * @return 结果字符串
+     */
     public static String terminalClosed(String host) {
         return text("shell.terminal.closed", host);
     }
 
+    /**
+     * 获取终端Interrupted
+     *
+     * @param host 主机
+     * @return 结果字符串
+     */
     public static String terminalInterrupted(String host) {
         return text("shell.terminal.interrupted", host);
     }
 
+    /**
+     * 获取终端Failed
+     *
+     * @param host 主机
+     * @return 结果字符串
+     */
     public static String terminalFailed(String host) {
         return text("shell.terminal.failed", host);
     }
 
+    /**
+     * 获取终端Connecting数据库Prompt
+     *
+     * @param db 数据库
+     * @return 结果字符串
+     */
     public static String terminalConnectingDbPrompt(Object db) {
         return text("shell.terminal.connectingDbPrompt", db);
     }
 
+    /**
+     * 获取终端ConnectedPrompt
+     *
+     * @return 结果字符串
+     */
     public static String terminalConnectedPrompt() {
         return text("shell.terminal.connectedPrompt");
     }
 
+    /**
+     * 获取终端Connected数据库Prompt
+     *
+     * @param db 数据库
+     * @return 结果字符串
+     */
     public static String terminalConnectedDbPrompt(Object db) {
         return text("shell.terminal.connectedDbPrompt", db);
     }
 
+    /**
+     * 获取终端ReadonlyPrompt
+     *
+     * @return 结果字符串
+     */
     public static String terminalReadonlyPrompt() {
         return text("shell.terminal.readonlyPrompt");
     }
 
+    /**
+     * 获取终端ConnectedReadonlyPrompt
+     *
+     * @return 结果字符串
+     */
     public static String terminalConnectedReadonlyPrompt() {
         return text("shell.terminal.connectedReadonlyPrompt");
     }
 
+    /**
+     * 获取终端Readonly数据库Prompt
+     *
+     * @param db 数据库
+     * @return 结果字符串
+     */
     public static String terminalReadonlyDbPrompt(Object db) {
         return text("shell.terminal.readonlyDbPrompt", db);
     }
 
+    /**
+     * 获取x11状态NotStarted
+     *
+     * @return 结果字符串
+     */
     public static String x11StatusNotStarted() {
         return text("shell.x11.status.notStarted");
     }
 
+    /**
+     * 获取x11状态Running
+     *
+     * @param clients 参数
+     * @return 结果字符串
+     */
     public static String x11StatusRunning(Object clients) {
         return text("shell.x11.status.running", clients);
     }
 
+    /**
+     * 获取x11状态Stopped
+     *
+     * @return 结果字符串
+     */
     public static String x11StatusStopped() {
         return text("shell.x11.status.stopped");
     }
 
+    /**
+     * 获取端口Scan结果
+     *
+     * @param total 总数
+     * @param available 参数
+     * @return 结果字符串
+     */
     public static String portScanResult(Object total, Object available) {
         return text("shell.portScan.result", total, available);
     }
 
+    /**
+     * 读取文件Failed
+     *
+     * @param file 文件
+     * @return 结果字符串
+     */
     public static String readFileFailed(String file) {
         return text("shell.llm.readFileFailed", file);
     }
 
+    /**
+     * 获取文件NotSupported
+     *
+     * @param file 文件
+     * @return 结果字符串
+     */
     public static String fileNotSupported(String file) {
         return text("shell.llm.fileNotSupported", file);
     }
 
+    /**
+     * 获取文件NotExists
+     *
+     * @param file 文件
+     * @return 结果字符串
+     */
     public static String fileNotExists(String file) {
         return text("shell.llm.fileNotExists", file);
     }
 
+    /**
+     * 获取folderNotSupported
+     *
+     * @param file 文件
+     * @return 结果字符串
+     */
     public static String folderNotSupported(String file) {
         return text("shell.llm.folderNotSupported", file);
     }
 
+    /**
+     * 获取文件Invalid
+     *
+     * @param file 文件
+     * @return 结果字符串
+     */
     public static String fileInvalid(String file) {
         return text("shell.llm.fileInvalid", file);
     }
 
+    /**
+     * 获取文件Too大型
+     *
+     * @param file 文件
+     * @param size 大小
+     * @param maxSize 最大值大小
+     * @return 结果字符串
+     */
     public static String fileTooLarge(String file, Object size, Object maxSize) {
         return text("shell.llm.fileTooLarge", file, size, maxSize);
     }
 
+    /**
+     * 获取文件Description
+     *
+     * @param file 文件
+     * @return 结果字符串
+     */
     public static String fileDescription(String file) {
         return text("shell.llm.fileDescription", file);
     }
 
+    /**
+     * 连接Suspended
+     *
+     * @param host 主机
+     * @return 结果字符串
+     */
     public static String connectSuspended(String host) {
         return text("shell.connect.suspended", host);
     }
 
+    /**
+     * 获取事件ConnectAdded
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String eventConnectAdded(String name) {
         return text("shell.event.connect.added", name);
     }
 
+    /**
+     * 获取事件ConnectUpdated
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String eventConnectUpdated(String name) {
         return text("shell.event.connect.updated", name);
     }
 
+    /**
+     * 获取事件ConnectDeleted
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String eventConnectDeleted(String name) {
         return text("shell.event.connect.deleted", name);
     }
 
+    /**
+     * 获取事件连接Closed
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String eventConnectionClosed(String name) {
         return text("shell.event.connection.closed", name);
     }
 
+    /**
+     * 获取事件连接Connected
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String eventConnectionConnected(String name) {
         return text("shell.event.connection.connected", name);
     }
 
+    /**
+     * 获取事件组Added
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String eventGroupAdded(String name) {
         return text("shell.event.group.added", name);
     }
 
+    /**
+     * 获取事件组Deleted
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String eventGroupDeleted(String name) {
         return text("shell.event.group.deleted", name);
     }
 
+    /**
+     * 获取事件组Renamed
+     *
+     * @param name 名称
+     * @param oldName 旧名称
+     * @return 结果字符串
+     */
     public static String eventGroupRenamed(String name, String oldName) {
         return text("shell.event.group.renamed", name, oldName);
     }
 
+    /**
+     * 获取事件键Added
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String eventKeyAdded(String name) {
         return text("shell.event.key.added", name);
     }
 
+    /**
+     * 获取事件键Updated
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String eventKeyUpdated(String name) {
         return text("shell.event.key.updated", name);
     }
 
+    /**
+     * 获取事件查询Added
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String eventQueryAdded(String name) {
         return text("shell.event.query.added", name);
     }
 
+    /**
+     * 获取事件查询Deleted
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String eventQueryDeleted(String name) {
         return text("shell.event.query.deleted", name);
     }
 
+    /**
+     * 获取事件查询Renamed
+     *
+     * @param name 名称
+     * @param newName new名称
+     * @return 结果字符串
+     */
     public static String eventQueryRenamed(String name, String newName) {
         return text("shell.event.query.renamed", name, newName);
     }
 
+    /**
+     * 获取事件数据库Added
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String eventDatabaseAdded(String name) {
         return text("shell.event.database.added", name);
     }
 
+    /**
+     * 获取事件数据库Updated
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String eventDatabaseUpdated(String name) {
         return text("shell.event.database.updated", name);
     }
 
+    /**
+     * 获取事件数据库Deleted
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String eventDatabaseDeleted(String name) {
         return text("shell.event.database.deleted", name);
     }
 
+    /**
+     * 获取事件数据库Closed
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String eventDatabaseClosed(String name) {
         return text("shell.event.database.closed", name);
     }
 
+    /**
+     * 获取事件CollectionDropped
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String eventCollectionDropped(String name) {
         return text("shell.event.collection.dropped", name);
     }
 
+    /**
+     * 获取事件CollectionRenamed
+     *
+     * @param name 名称
+     * @param newName new名称
+     * @return 结果字符串
+     */
     public static String eventCollectionRenamed(String name, String newName) {
         return text("shell.event.collection.renamed", name, newName);
     }
 
+    /**
+     * 获取事件FunctionDropped
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String eventFunctionDropped(String name) {
         return text("shell.event.function.dropped", name);
     }
 
+    /**
+     * 获取事件FunctionRenamed
+     *
+     * @param name 名称
+     * @param newName new名称
+     * @return 结果字符串
+     */
     public static String eventFunctionRenamed(String name, String newName) {
         return text("shell.event.function.renamed", name, newName);
     }
 
+    /**
+     * 获取事件用户Deleted
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String eventUserDeleted(String name) {
         return text("shell.event.user.deleted", name);
     }
 
+    /**
+     * 获取事件BucketDropped
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String eventBucketDropped(String name) {
         return text("shell.event.bucket.dropped", name);
     }
 
+    /**
+     * 获取x11Tip2
+     *
+     * @return 结果字符串
+     */
     public static String x11Tip2() {
         return text("shell.x11.tip2");
     }
 
+    /**
+     * 获取httpURLEmpty
+     *
+     * @return 结果字符串
+     */
     public static String httpUrlEmpty() {
         return text("shell.http.urlEmpty");
     }
 
+    /**
+     * 获取httpURLInvalid
+     *
+     * @return 结果字符串
+     */
     public static String httpUrlInvalid() {
         return text("shell.http.urlInvalid");
     }
 
+    /**
+     * 获取http添加Collection
+     *
+     * @return 结果字符串
+     */
     public static String httpAddCollection() {
         return text("shell.http.addCollection");
     }
 
+    /**
+     * 获取http添加请求
+     *
+     * @return 结果字符串
+     */
     public static String httpAddRequest() {
         return text("shell.http.addRequest");
     }
 
+    /**
+     * 获取http添加Environment
+     *
+     * @return 结果字符串
+     */
     public static String httpAddEnvironment() {
         return text("shell.http.addEnvironment");
     }
 
+    /**
+     * 获取httpEnvironment
+     *
+     * @return 结果字符串
+     */
     public static String httpEnvironment() {
         return text("shell.http.environment");
     }
 
+    /**
+     * 获取httpEnvironments
+     *
+     * @return 结果字符串
+     */
     public static String httpEnvironments() {
         return text("shell.http.environments");
     }
 
+    /**
+     * 获取httpNoEnvironment
+     *
+     * @return 结果字符串
+     */
     public static String httpNoEnvironment() {
         return text("shell.http.noEnvironment");
     }
 
+    /**
+     * 获取httpActive
+     *
+     * @return 结果字符串
+     */
     public static String httpActive() {
         return text("shell.http.active");
     }
 
+    /**
+     * 获取httpSetActive
+     *
+     * @return 结果字符串
+     */
     public static String httpSetActive() {
         return text("shell.http.setActive");
     }
 
+    /**
+     * 获取http复制后缀
+     *
+     * @return 结果字符串
+     */
     public static String httpCopySuffix() {
         return text("shell.http.copySuffix");
     }
 
+    /**
+     * 获取httpUntitled请求
+     *
+     * @return 结果字符串
+     */
     public static String httpUntitledRequest() {
         return text("shell.http.untitledRequest");
     }
 
+    /**
+     * 获取httpSending
+     *
+     * @return 结果字符串
+     */
     public static String httpSending() {
         return text("shell.http.sending");
     }
 
+    /**
+     * 获取http请求Failed
+     *
+     * @return 结果字符串
+     */
     public static String httpRequestFailed() {
         return text("shell.http.requestFailed");
     }
 
+    /**
+     * 获取httpNotHtml
+     *
+     * @return 结果字符串
+     */
     public static String httpNotHtml() {
         return text("shell.http.notHtml");
     }
 
+    /**
+     * 获取http头信息
+     *
+     * @return 结果字符串
+     */
     public static String httpHeader() {
         return text("shell.http.header");
     }
 
+    /**
+     * 获取http键Placeholder
+     *
+     * @return 结果字符串
+     */
     public static String httpKeyPlaceholder() {
         return text("shell.http.keyPlaceholder");
     }
 
+    /**
+     * 获取http值Placeholder
+     *
+     * @return 结果字符串
+     */
     public static String httpValuePlaceholder() {
         return text("shell.http.valuePlaceholder");
     }
 
+    /**
+     * 获取httpDescription
+     *
+     * @return 结果字符串
+     */
     public static String httpDescription() {
         return text("shell.http.description");
     }
 
+    /**
+     * 获取httpDescriptionPlaceholder
+     *
+     * @return 结果字符串
+     */
     public static String httpDescriptionPlaceholder() {
         return text("shell.http.descriptionPlaceholder");
     }
 
+    /**
+     * 获取httpCookieHttpOnly
+     *
+     * @return 结果字符串
+     */
     public static String httpCookieHttpOnly() {
         return text("shell.http.cookieHttpOnly");
     }
 
+    /**
+     * 获取httpCookieSecure
+     *
+     * @return 结果字符串
+     */
     public static String httpCookieSecure() {
         return text("shell.http.cookieSecure");
     }
 
+    /**
+     * 获取httpCookieSameSite
+     *
+     * @return 结果字符串
+     */
     public static String httpCookieSameSite() {
         return text("shell.http.cookieSameSite");
     }
 
+    /**
+     * 获取httpCookieExpires
+     *
+     * @return 结果字符串
+     */
     public static String httpCookieExpires() {
         return text("shell.http.cookieExpires");
     }
 
+    /**
+     * 获取http响应Too大型
+     *
+     * @param limit 限制
+     * @return 结果字符串
+     */
     public static String httpResponseTooLarge(String limit) {
         return text("shell.http.responseTooLarge", limit);
     }
 
+    /**
+     * 获取http内容Raw
+     *
+     * @return 结果字符串
+     */
     public static String httpBodyRaw() {
         return text("shell.http.bodyRaw");
     }
 
+    /**
+     * 获取http内容Urlencoded
+     *
+     * @return 结果字符串
+     */
     public static String httpBodyUrlencoded() {
         return text("shell.http.bodyUrlencoded");
     }
 
+    /**
+     * 获取http内容Binary
+     *
+     * @return 结果字符串
+     */
     public static String httpBodyBinary() {
         return text("shell.http.bodyBinary");
     }
 
+    /**
+     * 获取http内容文件
+     *
+     * @return 结果字符串
+     */
     public static String httpBodyFile() {
         return text("shell.http.bodyFile");
     }
 
+    /**
+     * 获取http内容文件Required
+     *
+     * @return 结果字符串
+     */
     public static String httpBodyFileRequired() {
         return text("shell.http.bodyFileRequired");
     }
 
+    /**
+     * 获取http内容文件NotFound
+     *
+     * @param file 文件
+     * @return 结果字符串
+     */
     public static String httpBodyFileNotFound(Object file) {
         return text("shell.http.bodyFileNotFound", file);
     }
 
+    /**
+     * 获取httpBasicAuth
+     *
+     * @return 结果字符串
+     */
     public static String httpBasicAuth() {
         return text("shell.http.basicAuth");
     }
 
+    /**
+     * 获取httpDigestAuth
+     *
+     * @return 结果字符串
+     */
     public static String httpDigestAuth() {
         return text("shell.http.digestAuth");
     }
 
+    /**
+     * 获取httpBearerAuth
+     *
+     * @return 结果字符串
+     */
     public static String httpBearerAuth() {
         return text("shell.http.bearerAuth");
     }
 
+    /**
+     * 获取httpOAuth2Auth
+     *
+     * @return 结果字符串
+     */
     public static String httpOAuth2Auth() {
         return text("shell.http.oauth2Auth");
     }
 
+    /**
+     * 获取httpOAuth2令牌URL
+     *
+     * @return 结果字符串
+     */
     public static String httpOAuth2TokenUrl() {
         return text("shell.http.oauth2TokenUrl");
     }
 
+    /**
+     * 获取httpOAuth2客户端标识
+     *
+     * @return 结果字符串
+     */
     public static String httpOAuth2ClientId() {
         return text("shell.http.oauth2ClientId");
     }
 
+    /**
+     * 获取httpOAuth2客户端Secret
+     *
+     * @return 结果字符串
+     */
     public static String httpOAuth2ClientSecret() {
         return text("shell.http.oauth2ClientSecret");
     }
 
+    /**
+     * 获取httpOAuth2作用域
+     *
+     * @return 结果字符串
+     */
     public static String httpOAuth2Scope() {
         return text("shell.http.oauth2Scope");
     }
 
+    /**
+     * 获取httpApi键Auth
+     *
+     * @return 结果字符串
+     */
     public static String httpApiKeyAuth() {
         return text("shell.http.apiKeyAuth");
     }
 
+    /**
+     * 获取httpConfirm删除
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String httpConfirmDelete(Object name) {
         return text("shell.http.confirmDelete", name);
     }
 
+    /**
+     * 获取httpBinary响应
+     *
+     * @param size 大小
+     * @param contentType content类型
+     * @return 结果字符串
+     */
     public static String httpBinaryResponse(Object size, Object contentType) {
         String type = StringUtil.isBlank(contentType == null ? null : contentType.toString())
                 ? "" : ", " + contentType;
         return text("shell.http.binaryResponse", size, type);
     }
 
+    /**
+     * 获取mongoCollection
+     *
+     * @return 结果字符串
+     */
     public static String mongoCollection() {
         return text("shell.mongo.collection");
     }
 
+    /**
+     * 获取mongoNested字段
+     *
+     * @return 结果字符串
+     */
     public static String mongoNestedField() {
         return text("shell.mongo.nestedField");
     }
 
+    /**
+     * 获取mongoDesignCollection
+     *
+     * @return 结果字符串
+     */
     public static String mongoDesignCollection() {
         return text("shell.mongo.designCollection");
     }
 
+    /**
+     * 获取mongoUnnamedCollection
+     *
+     * @return 结果字符串
+     */
     public static String mongoUnnamedCollection() {
         return text("shell.mongo.unnamedCollection");
     }
 
+    /**
+     * 获取mongoInvalidCollection名称
+     *
+     * @return 结果字符串
+     */
     public static String mongoInvalidCollectionName() {
         return text("shell.mongo.invalidCollectionName");
     }
 
+    /**
+     * 获取mongoCollectionExists
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String mongoCollectionExists(Object name) {
         return text("shell.mongo.collectionExists", name);
     }
 
+    /**
+     * 获取mongoInvalid索引
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String mongoInvalidIndex(Object name) {
         return text("shell.mongo.invalidIndex", name);
     }
 
+    /**
+     * 获取mongoInvalidValidator
+     *
+     * @return 结果字符串
+     */
     public static String mongoInvalidValidator() {
         return text("shell.mongo.invalidValidator");
     }
 
+    /**
+     * 获取mongoCapped大小Required
+     *
+     * @return 结果字符串
+     */
     public static String mongoCappedSizeRequired() {
         return text("shell.mongo.cappedSizeRequired");
     }
 
+    /**
+     * 获取mongo标识索引NotEditable
+     *
+     * @return 结果字符串
+     */
     public static String mongoIdIndexNotEditable() {
         return text("shell.mongo.idIndexNotEditable");
     }
 
+    /**
+     * 获取mongoOnlyNewOptions
+     *
+     * @return 结果字符串
+     */
     public static String mongoOnlyNewOptions() {
         return text("shell.mongo.onlyNewOptions");
     }
 
+    /**
+     * 获取mongo视图来源
+     *
+     * @return 结果字符串
+     */
     public static String mongoViewSource() {
         return text("shell.mongo.viewSource");
     }
 
+    /**
+     * 获取mongo视图Pipeline
+     *
+     * @return 结果字符串
+     */
     public static String mongoViewPipeline() {
         return text("shell.mongo.viewPipeline");
     }
 
+    /**
+     * 获取mongoUnnamed视图
+     *
+     * @return 结果字符串
+     */
     public static String mongoUnnamedView() {
         return text("shell.mongo.unnamedView");
     }
 
+    /**
+     * 获取mongoInvalid视图名称
+     *
+     * @return 结果字符串
+     */
     public static String mongoInvalidViewName() {
         return text("shell.mongo.invalidViewName");
     }
 
+    /**
+     * 获取mongo视图Exists
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String mongoViewExists(Object name) {
         return text("shell.mongo.viewExists", name);
     }
 
+    /**
+     * 获取mongoInvalid视图来源
+     *
+     * @return 结果字符串
+     */
     public static String mongoInvalidViewSource() {
         return text("shell.mongo.invalidViewSource");
     }
 
+    /**
+     * 获取mongoInvalid视图Pipeline
+     *
+     * @return 结果字符串
+     */
     public static String mongoInvalidViewPipeline() {
         return text("shell.mongo.invalidViewPipeline");
     }
 
+    /**
+     * 获取mongoCollection信息
+     *
+     * @return 结果字符串
+     */
     public static String mongoCollectionInfo() {
         return text("shell.mongo.collectionInfo");
     }
 
     // ==================== 新增连接引导页 ====================
 
+    /**
+     * 连接GuidSubtitle
+     *
+     * @return 结果字符串
+     */
     public static String connectGuidSubtitle() {
         return text("shell.connect.guid.subtitle");
     }
 
+    /**
+     * 连接Guid结果数量
+     *
+     * @param count 数量
+     * @return 结果字符串
+     */
     public static String connectGuidResultCount(Object count) {
         return text("shell.connect.guid.resultCount", count);
     }
 
+    /**
+     * 连接GuidEmpty
+     *
+     * @return 结果字符串
+     */
     public static String connectGuidEmpty() {
         return text("shell.connect.guid.empty");
     }
 
+    /**
+     * 连接GuidSelected
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String connectGuidSelected(Object name) {
         return text("shell.connect.guid.selected", name);
     }
 
     // ==================== 记录表格列头 ====================
 
+    /**
+     * 获取记录Show列类型
+     *
+     * @return 结果字符串
+     */
     public static String recordShowColumnType() {
         return text("shell.record.showColumnType");
     }
 
+    /**
+     * 获取记录Show列Comment
+     *
+     * @return 结果字符串
+     */
     public static String recordShowColumnComment() {
         return text("shell.record.showColumnComment");
     }
 
     // ==================== JDBC 驱动管理 ====================
 
+    /**
+     * 获取driver
+     *
+     * @return 结果字符串
+     */
     public static String driver() {
         return text("shell.driver");
     }
 
+    /**
+     * 获取driverTitle
+     *
+     * @return 结果字符串
+     */
     public static String driverTitle() {
         return text("shell.driver.title");
     }
 
+    /**
+     * 获取driver名称
+     *
+     * @return 结果字符串
+     */
     public static String driverName() {
         return text("shell.driver.name");
     }
 
+    /**
+     * 获取driver类型
+     *
+     * @return 结果字符串
+     */
     public static String driverType() {
         return text("shell.driver.type");
     }
 
+    /**
+     * 获取driver版本
+     *
+     * @return 结果字符串
+     */
     public static String driverVersion() {
         return text("shell.driver.version");
     }
 
+    /**
+     * 获取driver当前版本
+     *
+     * @return 结果字符串
+     */
     public static String driverCurrentVersion() {
         return text("shell.driver.currentVersion");
     }
 
+    /**
+     * 获取driverLatest版本
+     *
+     * @return 结果字符串
+     */
     public static String driverLatestVersion() {
         return text("shell.driver.latestVersion");
     }
 
+    /**
+     * 获取driver类
+     *
+     * @return 结果字符串
+     */
     public static String driverClass() {
         return text("shell.driver.driverClass");
     }
 
+    /**
+     * 获取driverLicense
+     *
+     * @return 结果字符串
+     */
     public static String driverLicense() {
         return text("shell.driver.license");
     }
 
+    /**
+     * 获取driverSearchTip
+     *
+     * @return 结果字符串
+     */
     public static String driverSearchTip() {
         return text("shell.driver.searchTip");
     }
 
+    /**
+     * 获取driverInstall
+     *
+     * @return 结果字符串
+     */
     public static String driverInstall() {
         return text("shell.driver.install");
     }
 
+    /**
+     * 获取driverManage
+     *
+     * @return 结果字符串
+     */
     public static String driverManage() {
         return text("shell.driver.manage");
     }
 
+    /**
+     * 获取driverUpgrade
+     *
+     * @return 结果字符串
+     */
     public static String driverUpgrade() {
         return text("shell.driver.upgrade");
     }
 
+    /**
+     * 获取driverImport
+     *
+     * @return 结果字符串
+     */
     public static String driverImport() {
         return text("shell.driver.import");
     }
 
+    /**
+     * 获取driverDetect
+     *
+     * @return 结果字符串
+     */
     public static String driverDetect() {
         return text("shell.driver.detect");
     }
 
+    /**
+     * 获取driverImportTitle
+     *
+     * @return 结果字符串
+     */
     public static String driverImportTitle() {
         return text("shell.driver.importTitle");
     }
 
+    /**
+     * 获取driver文件
+     *
+     * @return 结果字符串
+     */
     public static String driverFile() {
         return text("shell.driver.file");
     }
 
+    /**
+     * 获取driver文件Tip
+     *
+     * @return 结果字符串
+     */
     public static String driverFileTip() {
         return text("shell.driver.fileTip");
     }
 
+    /**
+     * 获取driverChoose文件
+     *
+     * @return 结果字符串
+     */
     public static String driverChooseFile() {
         return text("shell.driver.chooseFile");
     }
 
+    /**
+     * 获取driverChoose目录
+     *
+     * @return 结果字符串
+     */
     public static String driverChooseDir() {
         return text("shell.driver.chooseDir");
     }
 
+    /**
+     * 获取driver名称Required
+     *
+     * @return 结果字符串
+     */
     public static String driverNameRequired() {
         return text("shell.driver.nameRequired");
     }
 
+    /**
+     * 获取driver路径Required
+     *
+     * @return 结果字符串
+     */
     public static String driverPathRequired() {
         return text("shell.driver.pathRequired");
     }
 
+    /**
+     * 获取driver类Required
+     *
+     * @return 结果字符串
+     */
     public static String driverClassRequired() {
         return text("shell.driver.classRequired");
     }
 
+    /**
+     * 获取driverDetected
+     *
+     * @param count 数量
+     * @param version 版本
+     * @return 结果字符串
+     */
     public static String driverDetected(Object count, Object version) {
         return text("shell.driver.detected", count, version);
     }
 
+    /**
+     * 获取driverDetectFail
+     *
+     * @param error 错误
+     * @return 结果字符串
+     */
     public static String driverDetectFail(Object error) {
         return text("shell.driver.detectFail", error);
     }
 
+    /**
+     * 获取driver移除
+     *
+     * @return 结果字符串
+     */
     public static String driverRemove() {
         return text("shell.driver.remove");
     }
 
+    /**
+     * 获取driverTest
+     *
+     * @return 结果字符串
+     */
     public static String driverTest() {
         return text("shell.driver.test");
     }
 
+    /**
+     * 获取driverRefresh
+     *
+     * @return 结果字符串
+     */
     public static String driverRefresh() {
         return text("shell.driver.refresh");
     }
 
+    /**
+     * 获取driverOpen
+     *
+     * @return 结果字符串
+     */
     public static String driverOpen() {
         return text("shell.driver.open");
     }
 
+    /**
+     * 获取driver状态
+     *
+     * @param status 状态
+     * @return 结果字符串
+     */
     public static String driverStatus(String status) {
         return switch (status) {
             case "installed" -> text("shell.driver.status.installed");
@@ -1695,18 +3997,39 @@ public class ShellI18nHelper {
         };
     }
 
+    /**
+     * 获取driverRemark
+     *
+     * @return 结果字符串
+     */
     public static String driverRemark() {
         return text("shell.driver.remark");
     }
 
+    /**
+     * 获取driverInstalled
+     *
+     * @return 结果字符串
+     */
     public static String driverInstalled() {
         return text("shell.driver.installed");
     }
 
+    /**
+     * 获取driverInstallTitle
+     *
+     * @return 结果字符串
+     */
     public static String driverInstallTitle() {
         return text("shell.driver.installTitle");
     }
 
+    /**
+     * 获取driver来源
+     *
+     * @param source 来源
+     * @return 结果字符串
+     */
     public static String driverSource(String source) {
         return switch (source) {
             case "remote" -> text("shell.driver.source.remote");
@@ -1715,78 +4038,185 @@ public class ShellI18nHelper {
         };
     }
 
+    /**
+     * 获取driverAvailableVersions
+     *
+     * @return 结果字符串
+     */
     public static String driverAvailableVersions() {
         return text("shell.driver.availableVersions");
     }
 
+    /**
+     * 获取driver选择版本
+     *
+     * @return 结果字符串
+     */
     public static String driverSelectVersion() {
         return text("shell.driver.selectVersion");
     }
 
+    /**
+     * 获取driverNoVersions
+     *
+     * @return 结果字符串
+     */
     public static String driverNoVersions() {
         return text("shell.driver.noVersions");
     }
 
+    /**
+     * 获取driverVersionsFail
+     *
+     * @param error 错误
+     * @return 结果字符串
+     */
     public static String driverVersionsFail(Object error) {
         return text("shell.driver.versionsFail", error);
     }
 
+    /**
+     * 获取driverOperation
+     *
+     * @return 结果字符串
+     */
     public static String driverOperation() {
         return text("shell.driver.operation");
     }
 
+    /**
+     * 获取driverConfirm移除
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String driverConfirmRemove(Object name) {
         return text("shell.driver.confirmRemove", name);
     }
 
+    /**
+     * 获取driverInstallSuccess
+     *
+     * @return 结果字符串
+     */
     public static String driverInstallSuccess() {
         return text("shell.driver.installSuccess");
     }
 
+    /**
+     * 获取driverInstallFail
+     *
+     * @param error 错误
+     * @return 结果字符串
+     */
     public static String driverInstallFail(Object error) {
         return text("shell.driver.installFail", error);
     }
 
+    /**
+     * 获取driverImportSuccess
+     *
+     * @return 结果字符串
+     */
     public static String driverImportSuccess() {
         return text("shell.driver.importSuccess");
     }
 
+    /**
+     * 获取driverImportFail
+     *
+     * @param error 错误
+     * @return 结果字符串
+     */
     public static String driverImportFail(Object error) {
         return text("shell.driver.importFail", error);
     }
 
+    /**
+     * 获取driverVerifySuccess
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     public static String driverVerifySuccess(Object value) {
         return text("shell.driver.verifySuccess", value);
     }
 
+    /**
+     * 获取driverVerifyFail
+     *
+     * @param error 错误
+     * @return 结果字符串
+     */
     public static String driverVerifyFail(Object error) {
         return text("shell.driver.verifyFail", error);
     }
 
+    /**
+     * 获取driverNoAuto下载
+     *
+     * @return 结果字符串
+     */
     public static String driverNoAutoDownload() {
         return text("shell.driver.noAutoDownload");
     }
 
+    /**
+     * 获取driverNotInstalled
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String driverNotInstalled(Object name) {
         return text("shell.driver.notInstalled", name);
     }
 
+    /**
+     * 获取driverDownloading
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     public static String driverDownloading(Object name) {
         return text("shell.driver.downloading", name);
     }
 
+    /**
+     * 获取driverNoDriver类
+     *
+     * @return 结果字符串
+     */
     public static String driverNoDriverClass() {
         return text("shell.driver.noDriverClass");
     }
 
+    /**
+     * 获取driverOpen目录Fail
+     *
+     * @param error 错误
+     * @return 结果字符串
+     */
     public static String driverOpenDirFail(Object error) {
         return text("shell.driver.openDirFail", error);
     }
 
+    /**
+     * 获取driverJdkIncompatible
+     *
+     * @param required 参数
+     * @param current 当前
+     * @return 结果字符串
+     */
     public static String driverJdkIncompatible(Object required, Object current) {
         return text("shell.driver.jdkIncompatible", required, current);
     }
 
+    /**
+     * 获取driverInUse
+     *
+     * @param count 数量
+     * @return 结果字符串
+     */
     public static String driverInUse(Object count) {
         return text("shell.driver.inUse", count);
     }

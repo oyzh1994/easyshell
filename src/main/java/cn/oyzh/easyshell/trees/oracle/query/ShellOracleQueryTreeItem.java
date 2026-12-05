@@ -11,7 +11,7 @@ import cn.oyzh.fx.gui.tree.view.RichTreeView;
  * Oracle数据库树查询节点
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2025-11-06
  */
 public class ShellOracleQueryTreeItem extends ShellDBQueryTreeItem<ShellDBObjectTreeItemValue, ShellOracleClient, ShellOracleQueriesTreeItem> {
 

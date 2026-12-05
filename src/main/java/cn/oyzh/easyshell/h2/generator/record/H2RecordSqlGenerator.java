@@ -13,13 +13,24 @@ import java.util.Map;
  * H2 记录 SQL 生成器。
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-29
  */
 public final class H2RecordSqlGenerator {
 
+    /**
+     * 构造H2RecordSqlGenerator实例
+     */
     private H2RecordSqlGenerator() {
     }
 
+    /**
+     * 插入
+     *
+     * @param tableName 表名称
+     * @param columns 参数
+     * @param values 值列表
+     * @return 结果字符串
+     */
     public static String insert(String tableName, Collection<String> columns, Map<String, Object> values) {
         H2GeneratorUtil.requireName(tableName);
         if (columns == null || columns.isEmpty()) {
@@ -37,6 +48,10 @@ public final class H2RecordSqlGenerator {
 
     /**
      * 按字段类型生成 INSERT，正确处理 JSON、UUID 等 H2 专用字面量。
+     *
+     * @param tableName 表名称
+     * @param columns 参数
+     * @param values 值列表
      */
     public static String insertWithTypes(String tableName, List<H2Column> columns, Map<String, Object> values) {
         return insertWithTypes(null, tableName, columns, values);
@@ -69,6 +84,13 @@ public final class H2RecordSqlGenerator {
                 + ") VALUES (" + String.join(", ", data) + ");";
     }
 
+    /**
+     * 获取literal
+     *
+     * @param column 列
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String literal(H2Column column, Object value) {
         if (value == null) {
             return "NULL";

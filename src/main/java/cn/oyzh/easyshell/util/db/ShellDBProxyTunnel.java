@@ -36,6 +36,14 @@ public final class ShellDBProxyTunnel implements AutoCloseable {
 
     private ServerSocket serverSocket;
 
+    /**
+     * 构造ShellDBProxyTunnel实例
+     *
+     * @param proxyConfig proxy配置
+     * @param targetHost 目标主机
+     * @param targetPort 目标端口
+     * @param connectTimeout connect超时时间
+     */
     public ShellDBProxyTunnel(ShellProxyConfig proxyConfig, String targetHost,
                               int targetPort, int connectTimeout) {
         if (proxyConfig == null || !ShellProxyUtil.isNeedProxy(proxyConfig)) {
@@ -47,6 +55,12 @@ public final class ShellDBProxyTunnel implements AutoCloseable {
         this.connectTimeout = Math.max(1, connectTimeout);
     }
 
+    /**
+     * 启动
+     *
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     public synchronized int start() throws IOException {
         if (this.serverSocket != null && !this.serverSocket.isClosed()) {
             return this.serverSocket.getLocalPort();
@@ -60,6 +74,9 @@ public final class ShellDBProxyTunnel implements AutoCloseable {
         return this.serverSocket.getLocalPort();
     }
 
+    /**
+     * 接受Loop
+     */
     private void acceptLoop() {
         while (!this.closed.get() && this.serverSocket != null && !this.serverSocket.isClosed()) {
             try {
@@ -75,6 +92,11 @@ public final class ShellDBProxyTunnel implements AutoCloseable {
         }
     }
 
+    /**
+     * 执行forward处理
+     *
+     * @param local 参数
+     */
     private void forward(Socket local) {
         Socket remote = null;
         try {
@@ -94,6 +116,12 @@ public final class ShellDBProxyTunnel implements AutoCloseable {
         }
     }
 
+    /**
+     * 复制
+     *
+     * @param source 来源
+     * @param target 目标
+     */
     private void copy(Socket source, Socket target) {
         try {
             InputStream input = source.getInputStream();
@@ -114,6 +142,11 @@ public final class ShellDBProxyTunnel implements AutoCloseable {
         }
     }
 
+    /**
+     * 关闭Socket
+     *
+     * @param socket 参数
+     */
     private void closeSocket(Socket socket) {
         if (socket == null) {
             return;

@@ -10,7 +10,7 @@ import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
  * HTTP 工作区树节点基类。
  *
  * @author oyzh
- * @since 2026-11-07
+ * @since 2026-11-08
  */
 public abstract class ShellHttpTreeItem<V extends RichTreeItemValue> extends RichTreeItem<V> {
 

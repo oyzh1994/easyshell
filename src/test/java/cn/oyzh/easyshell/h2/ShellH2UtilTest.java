@@ -19,17 +19,27 @@ import java.util.Properties;
 /**
  * H2 工具与连接配置测试。
  *
- * @since 2026-11-28
+ * @since 2026-11-29
  */
 public class ShellH2UtilTest {
 
     private Path tempDir;
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Exception 异常
+     */
     @Before
     public void setUp() throws Exception {
         this.tempDir = Files.createTempDirectory("easyshell-h2-util-test-");
     }
 
+    /**
+     * 清理测试环境
+     *
+     * @throws Exception 异常
+     */
     @After
     public void tearDown() throws Exception {
         if (this.tempDir != null && Files.exists(this.tempDir)) {
@@ -37,6 +47,13 @@ public class ShellH2UtilTest {
         }
     }
 
+    /**
+     * 连接
+     *
+     * @param file 文件
+     * @param env 参数
+     * @return 处理结果
+     */
     private ShellConnect connect(Path file, String env) {
         ShellConnect connect = new ShellConnect();
         connect.setName("h2-test");

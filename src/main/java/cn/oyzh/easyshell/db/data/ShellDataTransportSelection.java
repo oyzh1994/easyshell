@@ -28,6 +28,9 @@ public final class ShellDataTransportSelection {
                 || selection.stream().anyMatch(object -> StringUtil.equals(object.getName(), name));
     }
 
+    /**
+     * 构造ShellDataTransportSelection实例
+     */
     private ShellDataTransportSelection() {
     }
 }

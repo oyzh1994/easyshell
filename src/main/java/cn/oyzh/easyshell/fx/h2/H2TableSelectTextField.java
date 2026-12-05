@@ -10,17 +10,29 @@ import java.util.Locale;
 /**
  * H2 表名可搜索选择框。
  *
- * @since 2026-11-28
+ * @since 2026-11-03
  */
 public class H2TableSelectTextField extends SelectTextFiled<String> {
 
     private List<String> tables = List.of();
 
+    /**
+     * 设置Tables
+     *
+     * @param tables 参数
+     */
     public void setTables(Collection<String> tables) {
         this.tables = tables == null ? List.of() : List.copyOf(tables);
         this.setItemList(this.tables);
     }
 
+    /**
+     * 过滤Tables
+     *
+     * @param tables 参数
+     * @param keyword 参数
+     * @return 结果字符串
+     */
     public static List<String> filterTables(Collection<String> tables, String keyword) {
         if (tables == null || tables.isEmpty()) {
             return List.of();

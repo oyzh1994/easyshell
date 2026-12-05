@@ -15,9 +15,17 @@ import java.util.UUID;
  */
 public final class ShellJSchShellBannerRegression {
 
+    /**
+     * 构造ShellJSchShellBannerRegression实例
+     */
     private ShellJSchShellBannerRegression() {
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         try {
             run();
@@ -29,6 +37,11 @@ public final class ShellJSchShellBannerRegression {
         }
     }
 
+    /**
+     * 执行运行逻辑
+     *
+     * @throws Exception 异常
+     */
     private static void run() throws Exception {
         int hostIndex = Integer.getInteger("test.host.index", 1);
         int minInitialBytes = Integer.getInteger("test.shell.min.initial.bytes", 1);
@@ -46,6 +59,15 @@ public final class ShellJSchShellBannerRegression {
         }
     }
 
+    /**
+     * 验证Cycle
+     *
+     * @param client 客户端
+     * @param cycle 参数
+     * @param minInitialBytes 最小值Initial字节数组
+     * @param requireBanner requireBanner
+     * @throws Exception 异常
+     */
     private static void verifyCycle(ShellSSHClient client, String cycle, int minInitialBytes, boolean requireBanner)
             throws Exception {
         ShellSSHShell shell = client.openShell();
@@ -79,6 +101,15 @@ public final class ShellJSchShellBannerRegression {
         System.out.println(cycle + " interactive shell verified");
     }
 
+    /**
+     * 读取Initial
+     *
+     * @param input 输入
+     * @param maxWaitMillis 最大值WaitMillis
+     * @param quietMillis quietMillis
+     * @return 结果集合
+     * @throws Exception 异常
+     */
     private static byte[] readInitial(InputStream input, long maxWaitMillis, long quietMillis) throws Exception {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         long start = System.currentTimeMillis();
@@ -102,6 +133,15 @@ public final class ShellJSchShellBannerRegression {
         return output.toByteArray();
     }
 
+    /**
+     * 读取Until
+     *
+     * @param input 输入
+     * @param marker 参数
+     * @param maxWaitMillis 最大值WaitMillis
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private static String readUntil(InputStream input, String marker, long maxWaitMillis) throws Exception {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         long start = System.currentTimeMillis();
@@ -125,11 +165,23 @@ public final class ShellJSchShellBannerRegression {
         return value;
     }
 
+    /**
+     * 判断是否包含Prompt
+     *
+     * @param output 输出
+     * @return 是否满足条件
+     */
     private static boolean containsPrompt(String output) {
         return output.contains("$ ") || output.contains("# ") || output.contains("> ")
                 || output.contains("$") || output.contains("#");
     }
 
+    /**
+     * 判断是否包含Banner
+     *
+     * @param output 输出
+     * @return 是否满足条件
+     */
     private static boolean containsBanner(String output) {
         String value = output.toLowerCase();
         return value.contains("welcome to") || value.contains("system information")
@@ -139,6 +191,12 @@ public final class ShellJSchShellBannerRegression {
                 || value.contains("disk usage") || value.contains("load average");
     }
 
+    /**
+     * 获取行数量
+     *
+     * @param output 输出
+     * @return 处理结果
+     */
     private static int lineCount(String output) {
         if (output.isEmpty()) {
             return 0;
@@ -146,6 +204,12 @@ public final class ShellJSchShellBannerRegression {
         return output.split("\\R", -1).length;
     }
 
+    /**
+     * 校验
+     *
+     * @param condition 条件
+     * @param message 消息
+     */
     private static void require(boolean condition, String message) {
         if (!condition) {
             throw new IllegalStateException(message);

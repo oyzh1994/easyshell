@@ -26,9 +26,14 @@ import static cn.oyzh.easyshell.util.ShellClientUtil.isAvailable;
  * 不再加载其他库与模式的数据。三级结构下不展示库列表，仅展示模式列表。
  *
  * @author oyzh
- * @since 2025-11-06
+ * @since 2026-11-06
  */
 public class ShellPostgresqlQueryUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellPostgresqlQueryUtil() {
+    }
 
     /**
      * 补全索引
@@ -385,6 +390,13 @@ public class ShellPostgresqlQueryUtil {
         return "public";
     }
 
+    /**
+     * 记录Refresh错误
+     *
+     * @param message 消息
+     * @param client 客户端
+     * @param ex 异常
+     */
     private static void logRefreshError(String message, ShellPostgresqlClient client, Exception ex) {
         if (isAvailable(client)) {
             JulLog.warn(message, ex);

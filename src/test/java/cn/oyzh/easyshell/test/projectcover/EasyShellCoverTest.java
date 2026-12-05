@@ -11,6 +11,11 @@ import org.junit.Test;
  */
 public class EasyShellCoverTest {
 
+    /**
+     * 测试
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void test() throws Exception {
         I18nCoverChecker i18nChecker1 = new I18nCoverChecker();

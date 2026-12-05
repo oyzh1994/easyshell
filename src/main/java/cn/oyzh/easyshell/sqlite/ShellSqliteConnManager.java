@@ -13,7 +13,7 @@ import java.util.Properties;
  * SQLite 文件连接管理器。
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellSqliteConnManager extends DBConnManager {
 

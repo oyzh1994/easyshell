@@ -10,7 +10,7 @@ import cn.oyzh.easyshell.trees.oracle.root.ShellOracleRootTreeItem;
  * Oracle数据库树视图
  *
  * @author oyzh
- * @since 2025-11-06
+ * @since 2026-11-18
  */
 public class ShellOracleTreeView extends ShellDBTreeView<ShellOracleClient> {
 

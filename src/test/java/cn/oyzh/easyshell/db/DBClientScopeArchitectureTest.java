@@ -37,7 +37,7 @@ import static org.junit.Assert.assertTrue;
  * 并保留仅单作用域的兼容入口；同时校验方言声明的层级与连接划分。
  *
  * @author oyzh
- * @since 2026-12-03
+ * @since 2026-12-04
  */
 public class DBClientScopeArchitectureTest {
 
@@ -145,6 +145,9 @@ public class DBClientScopeArchitectureTest {
             "selectTables", "selectViews", "selectIndexes", "selectTriggers"
     };
 
+    /**
+     * 测试客户端Declares数据库SchemaOverloads
+     */
     @Test
     public void testClientDeclaresDatabaseAndSchemaOverloads() {
         for (Class<?> client : CLIENTS) {
@@ -183,6 +186,9 @@ public class DBClientScopeArchitectureTest {
         }
     }
 
+    /**
+     * 测试客户端DeclaresDialect参数Methods
+     */
     @Test
     public void testClientDeclaresDialectParamMethods() {
         for (Class<?> client : CLIENTS) {
@@ -195,6 +201,9 @@ public class DBClientScopeArchitectureTest {
         }
     }
 
+    /**
+     * 测试客户端DeclaresGenericDesign参数
+     */
     @Test
     public void testClientDeclaresGenericDesignParams() {
         // 各客户端必须以通用参数对象实现设计入口，避免落到 DBClient 的空实现
@@ -228,6 +237,11 @@ public class DBClientScopeArchitectureTest {
         assertNotNull(client.getSimpleName() + " 缺少 " + name + "(" + paramType.getSimpleName() + "<?>)", method);
     }
 
+    /**
+     * 测试Exist索引Inherits数据库客户端Template
+     *
+     * @throws NoSuchMethodException 异常
+     */
     @Test
     public void testExistIndexInheritsDbClientTemplate() throws NoSuchMethodException {        for (Class<?> client : CLIENTS) {
             Method method = client.getMethod("existIndex", String.class, String.class, String.class);
@@ -236,6 +250,9 @@ public class DBClientScopeArchitectureTest {
         }
     }
 
+    /**
+     * 测试客户端Declares对象级别Overloads
+     */
     @Test
     public void testClientDeclaresObjectLevelOverloads() {
         for (Class<?> client : CLIENTS) {
@@ -253,6 +270,9 @@ public class DBClientScopeArchitectureTest {
         }
     }
 
+    /**
+     * 测试数据库客户端DeclaresPairs
+     */
     @Test
     public void testDbClientDeclaresPairs() {
         // 作用域级：库 + 模式
@@ -285,6 +305,9 @@ public class DBClientScopeArchitectureTest {
         }
     }
 
+    /**
+     * 测试DialectCapabilities
+     */
     @Test
     public void testDialectCapabilities() {
         // 库层级

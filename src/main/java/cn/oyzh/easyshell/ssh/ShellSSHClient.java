@@ -299,6 +299,11 @@ public class ShellSSHClient extends ShellBaseSSHClient {
      */
     private final ChangeListener<ShellConnState> stateListener = (state1, state2, state3) -> super.onStateChanged(state3);
 
+    /**
+     * 构造ShellSSHClient实例
+     *
+     * @param shellConnect ShellConnect
+     */
     public ShellSSHClient(ShellConnect shellConnect) {
         super(shellConnect);
         this.addStateListener(this.stateListener);
@@ -473,6 +478,9 @@ public class ShellSSHClient extends ShellBaseSSHClient {
         }
     }
 
+    /**
+     * 释放Resources
+     */
     private void releaseResources() {
         this.cancelPendingPtyResize();
         this.cancelOscWorkerDirIntegration();
@@ -502,6 +510,12 @@ public class ShellSSHClient extends ShellBaseSSHClient {
         this.connectHost = null;
     }
 
+    /**
+     * 关闭Quietly
+     *
+     * @param resource 参数
+     * @param name 名称
+     */
     private void closeQuietly(AutoCloseable resource, String name) {
         if (resource == null) {
             return;
@@ -588,6 +602,11 @@ public class ShellSSHClient extends ShellBaseSSHClient {
      */
     private volatile boolean x11ForwardingRejected;
 
+    /**
+     * 获取Shell
+     *
+     * @return 获取到的Shell
+     */
     public ShellSSHShell getShell() {
         return shell;
     }
@@ -705,6 +724,12 @@ public class ShellSSHClient extends ShellBaseSSHClient {
         return this.x11ForwardingRejected;
     }
 
+    /**
+     * 等待ShellReady
+     *
+     * @param timeout 超时时间
+     * @throws IOException 异常
+     */
     public synchronized void waitShellReady(int timeout) throws IOException {
         try {
             ShellSSHShell currentShell = this.openShell();
@@ -729,6 +754,14 @@ public class ShellSSHClient extends ShellBaseSSHClient {
      */
     private long ptySizeVersion;
 
+    /**
+     * 设置Pty大小
+     *
+     * @param columns 参数
+     * @param rows 参数
+     * @param width 宽度
+     * @param height 高度
+     */
     public synchronized void setPtySize(int columns, int rows, int width, int height) {
         if (columns <= 0 || rows <= 0) {
             return;
@@ -743,6 +776,16 @@ public class ShellSSHClient extends ShellBaseSSHClient {
                 columns, rows, width, height), PTY_RESIZE_DEBOUNCE_MILLIS);
     }
 
+    /**
+     * 执行flushPty大小处理
+     *
+     * @param shell Shell
+     * @param version 版本
+     * @param columns 参数
+     * @param rows 参数
+     * @param width 宽度
+     * @param height 高度
+     */
     private synchronized void flushPtySize(ShellSSHShell shell, long version,
                                            int columns, int rows, int width, int height) {
         if (version != this.ptySizeVersion) {
@@ -754,6 +797,9 @@ public class ShellSSHClient extends ShellBaseSSHClient {
         }
     }
 
+    /**
+     * 执行cancelPendingPtyResize处理
+     */
     private synchronized void cancelPendingPtyResize() {
         this.ptySizeVersion++;
         if (this.ptySizeFuture != null) {
@@ -764,6 +810,11 @@ public class ShellSSHClient extends ShellBaseSSHClient {
 
     private ShellDockerExec dockerExec;
 
+    /**
+     * 获取dockerExec
+     *
+     * @return 处理结果
+     */
     public synchronized ShellDockerExec dockerExec() {
         if (this.dockerExec == null) {
             this.dockerExec = new ShellDockerExec(this);
@@ -798,6 +849,9 @@ public class ShellSSHClient extends ShellBaseSSHClient {
 
     /**
      * 从 which/where 输出中提取可执行文件目录。兼容多行输出和 Windows 本地化失败提示。
+     *
+     * @param output 输出
+     * @param command 命令
      */
     private String resolveCommandDirectory(String output, String command) {
         if (StringUtil.isBlank(output)
@@ -815,6 +869,11 @@ public class ShellSSHClient extends ShellBaseSSHClient {
         return null;
     }
 
+    /**
+     * 添加Environment路径
+     *
+     * @param path 路径
+     */
     private void addEnvironmentPath(String path) {
         this.initEnvironment();
         if (StringUtil.isNotBlank(path) && !this.environment.contains(path)) {
@@ -824,6 +883,11 @@ public class ShellSSHClient extends ShellBaseSSHClient {
 
     private ShellSSHExec sshExec;
 
+    /**
+     * 获取sshExec
+     *
+     * @return 处理结果
+     */
     public synchronized ShellSSHExec sshExec() {
         if (this.sshExec == null) {
             this.sshExec = new ShellSSHExec(this);
@@ -833,6 +897,11 @@ public class ShellSSHClient extends ShellBaseSSHClient {
 
     private ShellProcessExec processExec;
 
+    /**
+     * 处理Exec
+     *
+     * @return 处理结果
+     */
     public synchronized ShellProcessExec processExec() {
         if (this.processExec == null) {
             this.processExec = new ShellProcessExec(this);

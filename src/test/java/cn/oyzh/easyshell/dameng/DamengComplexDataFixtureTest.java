@@ -86,6 +86,9 @@ public class DamengComplexDataFixtureTest {
             )
             """;
 
+    /**
+     * 初始化测试环境
+     */
     @BeforeClass
     public static void setUp() {
         Assume.assumeTrue("Set -Ddameng.complex.fixture=true to create persistent fixture data",
@@ -95,6 +98,11 @@ public class DamengComplexDataFixtureTest {
         ShellDamengColumnUtil.init();
     }
 
+    /**
+     * 创建PersistentComplex数据Fixture
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void createPersistentComplexDataFixture() throws Throwable {
         ShellDamengClient client = openClient();
@@ -133,6 +141,14 @@ public class DamengComplexDataFixtureTest {
         }
     }
 
+    /**
+     * 创建UdtObjects
+     *
+     * @param client 客户端
+     * @param schema 参数
+     * @param tableName 表名称
+     * @param importTableName import表名称
+     */
     private static void createUdtObjects(ShellDamengClient client, String schema,
                                          String tableName, String importTableName) {
         client.executeSqlSimple(null, schema,
@@ -147,6 +163,11 @@ public class DamengComplexDataFixtureTest {
         }
     }
 
+    /**
+     * 插入UdtRows
+     *
+     * @param client 客户端
+     */
     private static void insertUdtRows(ShellDamengClient client) {
         List<DamengColumn> columns = client.selectColumns(
                 new DBColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, UDT_TABLE));
@@ -169,6 +190,12 @@ public class DamengComplexDataFixtureTest {
         }
     }
 
+    /**
+     * 获取值列表
+     *
+     * @param index 索引
+     * @return 结果字符串
+     */
     private static Map<String, Object> values(int index) {
         Map<String, Object> values = new LinkedHashMap<>();
         values.put("C_TINY", index);
@@ -209,6 +236,12 @@ public class DamengComplexDataFixtureTest {
         return values;
     }
 
+    /**
+     * 执行recreateSchema处理
+     *
+     * @param client 客户端
+     * @param schemaName schema名称
+     */
     private static void recreateSchema(ShellDamengClient client, String schemaName) {
         if (client.existSchema(schemaName)) {
             client.dropSchema(null, schemaName);
@@ -218,6 +251,12 @@ public class DamengComplexDataFixtureTest {
         client.createSchema(schema);
     }
 
+    /**
+     * 打开客户端
+     *
+     * @return 处理结果
+     * @throws Throwable 异常
+     */
     private static ShellDamengClient openClient() throws Throwable {
         ShellConnect connect = new ShellConnect();
         connect.setType(ShellPrototype.DAMENG);
@@ -231,11 +270,26 @@ public class DamengComplexDataFixtureTest {
         return client;
     }
 
+    /**
+     * 获取属性
+     *
+     * @param property 属性
+     * @param environment 参数
+     * @param defaultValue 默认值值
+     * @return 结果字符串
+     */
     private static String property(String property, String environment, String defaultValue) {
         return System.getProperty(property,
                 System.getenv().getOrDefault(environment, defaultValue));
     }
 
+    /**
+     * 判断是否为Reachable
+     *
+     * @param host 主机
+     * @param port 端口
+     * @return 是否满足条件
+     */
     private static boolean isReachable(String host, int port) {
         try (Socket socket = new Socket()) {
             socket.connect(new InetSocketAddress(host, port), 1000);

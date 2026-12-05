@@ -26,6 +26,11 @@ import java.util.List;
  * @since 2025-11-06
  */
 public class ShellMysqlDataImportHelper {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellMysqlDataImportHelper() {
+    }
 
     /**
      * 参数化

@@ -26,7 +26,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * H2 SQL 查询编辑器。
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellH2QueryEditor extends ShellQueryEditor {
 

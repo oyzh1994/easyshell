@@ -27,6 +27,11 @@ import java.util.List;
  * @since 2025-11-06
  */
 public class ShellMysqlDataUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellMysqlDataUtil() {
+    }
 
     //    /**
     //     * 转义符号

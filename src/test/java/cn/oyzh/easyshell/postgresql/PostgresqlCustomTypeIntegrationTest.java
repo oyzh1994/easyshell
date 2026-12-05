@@ -37,6 +37,11 @@ public class PostgresqlCustomTypeIntegrationTest {
 
     private static ShellPostgresqlClient client;
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Throwable 异常
+     */
     @BeforeClass
     public static void setUp() throws Throwable {
         String host = System.getProperty("pg.host", System.getenv().getOrDefault("PG_HOST", "127.0.0.1"));
@@ -60,6 +65,9 @@ public class PostgresqlCustomTypeIntegrationTest {
         recreateSchema(TARGET_SCHEMA);
     }
 
+    /**
+     * 清理测试环境
+     */
     @AfterClass
     public static void tearDown() {
         if (client != null) {
@@ -72,6 +80,11 @@ public class PostgresqlCustomTypeIntegrationTest {
         }
     }
 
+    /**
+     * 执行dumps范围OrderedCompositeTypes处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void dumpsRangeAndOrderedCompositeTypes() throws Exception {
         client.executeSqlSimple(null, SOURCE_SCHEMA, """
@@ -133,6 +146,11 @@ public class PostgresqlCustomTypeIntegrationTest {
         assertEquals(1, client.selectRecordCount(selectParamFor(TARGET_SCHEMA, TABLE)));
     }
 
+    /**
+     * 执行recreateSchema处理
+     *
+     * @param schema 参数
+     */
     private static void recreateSchema(String schema) {
         if (client.existSchema(null, schema)) {
             client.dropSchema(null, schema);
@@ -142,6 +160,13 @@ public class PostgresqlCustomTypeIntegrationTest {
         client.createSchema(postgresqlSchema);
     }
 
+    /**
+     * 查询参数For
+     *
+     * @param schema 参数
+     * @param table 表
+     * @return 处理结果
+     */
     private static DBRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> selectParamFor(String schema, String table) {
         DBRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param = new DBRecordSelectParam<>(null, schema);
         param.setSchema(schema);
@@ -151,6 +176,13 @@ public class PostgresqlCustomTypeIntegrationTest {
         return param;
     }
 
+    /**
+     * 判断是否为Reachable
+     *
+     * @param host 主机
+     * @param port 端口
+     * @return 是否满足条件
+     */
     private static boolean isReachable(String host, int port) {
         try (Socket socket = new Socket()) {
             socket.connect(new InetSocketAddress(host, port), 1000);

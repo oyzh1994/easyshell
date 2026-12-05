@@ -24,11 +24,18 @@ public class QueryIndexScopeTest {
 
     /**
      * 读取源码
+     *
+     * @param path 路径
      */
     private String source(String path) throws Exception {
         return Files.readString(Path.of(path), StandardCharsets.UTF_8);
     }
 
+    /**
+     * 执行everyDialect索引Supports作用域处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void everyDialectIndexSupportsScope() throws Exception {
         String[][] dialects = {
@@ -56,6 +63,11 @@ public class QueryIndexScopeTest {
         }
     }
 
+    /**
+     * 执行three级别DialectsUse数据库Schema作用域处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void threeLevelDialectsUseDatabaseAndSchemaScope() throws Exception {
         String pg = this.source(QUERY_DIR.resolve("postgresql/ShellPostgresqlQueryUtil.java").toString());
@@ -66,6 +78,11 @@ public class QueryIndexScopeTest {
                 && sqlServer.contains("SqlServerDataAdapter.scopeSchema(scope)"));
     }
 
+    /**
+     * 执行promptShowsSchemaOr数据库列表Only处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void promptShowsSchemaOrDatabaseListOnly() throws Exception {
         // 三级结构仅展示模式列表
@@ -81,6 +98,11 @@ public class QueryIndexScopeTest {
         assertFalse("MySQL提示不应展示模式列表", mysqlAnalyzer.contains("getSchemas()"));
     }
 
+    /**
+     * 查询PageActivates索引作用域
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void queryPageActivatesIndexScope() throws Exception {
         String controller = this.source("src/main/java/cn/oyzh/easyshell/tabs/db/query/ShellDBQueryMainTabController.java");

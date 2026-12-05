@@ -13,7 +13,7 @@ import cn.oyzh.fx.terminal.util.TerminalManager;
  * PostgreSQL终端管理器
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2026-11-06
  */
 public class PostgresqlTerminalManager {
 

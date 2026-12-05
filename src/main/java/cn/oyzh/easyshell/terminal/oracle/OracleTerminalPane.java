@@ -104,10 +104,20 @@ public class OracleTerminalPane extends DBTerminalPane {
 
     private ShellOracleSchemaTreeItem dbItem;
 
+    /**
+     * 获取数据库Item
+     *
+     * @return 获取到的数据库Item
+     */
     public ShellOracleSchemaTreeItem getDbItem() {
         return dbItem;
     }
 
+    /**
+     * 设置数据库Item
+     *
+     * @param dbItem 数据库Item
+     */
     public void setDbItem(ShellOracleSchemaTreeItem dbItem) {
         this.dbItem = dbItem;
     }
@@ -277,9 +287,6 @@ public class OracleTerminalPane extends DBTerminalPane {
 //        this.saveFontSize();
 //    }
 
-    /**
-     * 保存字体大小
-     */
     @Override
     protected void saveFontSize() {
         ShellSetting setting = ShellSettingStore.SETTING;

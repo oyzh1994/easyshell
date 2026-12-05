@@ -39,7 +39,7 @@ import java.util.List;
  * SQLite视图节点
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2025-11-06
  */
 public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeItemValue, SQLiteView, ShellSqliteClient, ShellSqliteViewsTreeItem> {
 
@@ -277,9 +277,6 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
         ShellSqliteViewFactory.exportData(this.client(), this.viewName());
     }
 
-    /**
-     * 查看视图信息
-     */
     @Override
     public void showInfo() {
         ShellInfoViewFactory.viewInfo(this::loadViewInfo);
@@ -344,11 +341,6 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
         ShellSqliteEventUtil.viewChanged(this.client(), oldName, newName);
     }
 
-    /**
-     * 追加导出菜单
-     *
-     * @param items 菜单列表
-     */
     @Override
     protected void appendMenuItems(List<MenuItem> items) {
         items.add(MenuItemHelper.exportData(this::export));

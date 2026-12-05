@@ -20,7 +20,7 @@ import cn.oyzh.fx.db.param.DBSequenceSelectParam;
  * H2 序列分组节点。
  *
  * @author oyzh
- * @since 2026-11-28
+ * @since 2026-11-29
  */
 public class ShellH2SequencesTreeItem extends ShellDBSequenceGroupTreeItem<ShellDBObjectGroupTreeItemValue, H2Sequence, ShellH2Client, ShellH2SchemaTreeItem> {
 

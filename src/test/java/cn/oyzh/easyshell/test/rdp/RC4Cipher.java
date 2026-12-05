@@ -12,12 +12,19 @@ public class RC4Cipher {
     private int x;
     private int y;
     
+    /**
+     * 构造RC4Cipher实例
+     *
+     * @param key 键
+     */
     public RC4Cipher(byte[] key) {
         init(key);
     }
     
     /**
      * 初始化 RC4 状态向量
+     *
+     * @param key 键
      */
     private void init(byte[] key) {
         state = new byte[256];
@@ -44,6 +51,8 @@ public class RC4Cipher {
     
     /**
      * 加密或解密数据（RC4 的加密和解密相同）
+     *
+     * @param data 数据
      */
     public byte[] crypt(byte[] data) {
         byte[] output = new byte[data.length];

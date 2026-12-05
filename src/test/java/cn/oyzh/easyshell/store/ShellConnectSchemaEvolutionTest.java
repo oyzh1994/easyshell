@@ -58,6 +58,11 @@ public class ShellConnectSchemaEvolutionTest {
 
     private String dev1Sha256;
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Exception 异常
+     */
     @Before
     public void setUp() throws Exception {
         Assume.assumeTrue("dev1 database not found: " + DEV1_DATABASE,
@@ -71,6 +76,11 @@ public class ShellConnectSchemaEvolutionTest {
         assertEquals(EXPECTED_ROWS, this.rowCount());
     }
 
+    /**
+     * 清理测试环境
+     *
+     * @throws Exception 异常
+     */
     @After
     public void tearDown() throws Exception {
         JdbcManager.destroy();
@@ -84,6 +94,11 @@ public class ShellConnectSchemaEvolutionTest {
         }
     }
 
+    /**
+     * 执行addsMissing列PreservesExistingRows处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void addsMissingColumnAndPreservesExistingRows() throws Exception {
         List<String> columns = this.columnNames();
@@ -101,6 +116,11 @@ public class ShellConnectSchemaEvolutionTest {
         assertEquals(EXPECTED_ROWS, this.rowCount());
     }
 
+    /**
+     * 执行dropsObsolete列PreservesExistingRows处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void dropsObsoleteColumnAndPreservesExistingRows() throws Exception {
         List<String> columns = this.columnNames();
@@ -124,6 +144,11 @@ public class ShellConnectSchemaEvolutionTest {
         assertEquals(EXPECTED_ROWS, this.rowCount());
     }
 
+    /**
+     * 执行restoresChangedNumeric列类型值列表处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void restoresChangedNumericColumnTypeAndValues() throws Exception {
         List<String> columns = this.columnNames();
@@ -150,6 +175,11 @@ public class ShellConnectSchemaEvolutionTest {
         this.assertShellConnectSchema();
     }
 
+    /**
+     * 执行restoresChanged文本列类型值列表处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void restoresChangedTextColumnTypeAndValues() throws Exception {
         List<String> columns = this.columnNames();
@@ -178,6 +208,11 @@ public class ShellConnectSchemaEvolutionTest {
         }
     }
 
+    /**
+     * 执行repairsCombinedSchemaDriftInOneStartup处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void repairsCombinedSchemaDriftInOneStartup() throws Exception {
         List<String> columns = this.columnNames();
@@ -214,6 +249,11 @@ public class ShellConnectSchemaEvolutionTest {
         this.assertShellConnectSchema();
     }
 
+    /**
+     * 执行ShellConnectStoreCrudWorksOnRealDev1复制处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void shellConnectStoreCrudWorksOnRealDev1Copy() throws Exception {
         ShellConnectStore store = new ShellConnectStore();
@@ -244,6 +284,9 @@ public class ShellConnectSchemaEvolutionTest {
         this.assertShellConnectSchema();
     }
 
+    /**
+     * 执行configure数据库处理
+     */
     private void configureDatabase() {
         JdbcManager.destroy();
         JdbcConst.dbFile(this.database.toString());
@@ -251,10 +294,22 @@ public class ShellConnectSchemaEvolutionTest {
         JdbcManager.dialect = JdbcDialect.SQLITE;
     }
 
+    /**
+     * 打开连接
+     *
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private Connection openConnection() throws Exception {
         return DriverManager.getConnection("jdbc:sqlite:" + this.database);
     }
 
+    /**
+     * 执行
+     *
+     * @param sql SQL
+     * @throws Exception 异常
+     */
     private void execute(String sql) throws Exception {
         try (Connection connection = this.openConnection();
              Statement statement = connection.createStatement()) {
@@ -262,6 +317,12 @@ public class ShellConnectSchemaEvolutionTest {
         }
     }
 
+    /**
+     * 获取integrityCheck
+     *
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private String integrityCheck() throws Exception {
         try (Connection connection = this.openConnection();
              Statement statement = connection.createStatement();
@@ -270,6 +331,12 @@ public class ShellConnectSchemaEvolutionTest {
         }
     }
 
+    /**
+     * 获取行数量
+     *
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private long rowCount() throws Exception {
         try (Connection connection = this.openConnection();
              Statement statement = connection.createStatement();
@@ -279,6 +346,12 @@ public class ShellConnectSchemaEvolutionTest {
         }
     }
 
+    /**
+     * 获取列信息
+     *
+     * @return 结果集合
+     * @throws Exception 异常
+     */
     private List<ColumnInfo> columnInfo() throws Exception {
         List<ColumnInfo> columns = new ArrayList<>();
         try (Connection connection = this.openConnection();
@@ -297,6 +370,12 @@ public class ShellConnectSchemaEvolutionTest {
         return columns;
     }
 
+    /**
+     * 获取列Names
+     *
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private List<String> columnNames() throws Exception {
         List<String> names = new ArrayList<>();
         for (ColumnInfo column : this.columnInfo()) {
@@ -305,6 +384,13 @@ public class ShellConnectSchemaEvolutionTest {
         return names;
     }
 
+    /**
+     * 判断是否列Exists
+     *
+     * @param columnName 列名称
+     * @return 是否满足条件
+     * @throws Exception 异常
+     */
     private boolean columnExists(String columnName) throws Exception {
         for (ColumnInfo column : this.columnInfo()) {
             if (column.name.equalsIgnoreCase(columnName)) {
@@ -314,6 +400,13 @@ public class ShellConnectSchemaEvolutionTest {
         return false;
     }
 
+    /**
+     * 获取列类型
+     *
+     * @param columnName 列名称
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private String columnType(String columnName) throws Exception {
         for (ColumnInfo column : this.columnInfo()) {
             if (column.name.equalsIgnoreCase(columnName)) {
@@ -323,6 +416,13 @@ public class ShellConnectSchemaEvolutionTest {
         return "";
     }
 
+    /**
+     * 统计TablesLike
+     *
+     * @param pattern 模式
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private long countTablesLike(String pattern) throws Exception {
         try (Connection connection = this.openConnection();
              PreparedStatement statement = connection.prepareStatement(
@@ -334,6 +434,11 @@ public class ShellConnectSchemaEvolutionTest {
         }
     }
 
+    /**
+     * 断言ShellConnectSchema
+     *
+     * @throws Exception 异常
+     */
     private void assertShellConnectSchema() throws Exception {
         List<ColumnInfo> actual = this.columnInfo();
         TableDefinition model = TableDefinition.ofClass(ShellConnect.class);
@@ -358,6 +463,12 @@ public class ShellConnectSchemaEvolutionTest {
         assertEquals(EXPECTED_ROWS, this.rowCount());
     }
 
+    /**
+     * 获取primary键列
+     *
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private String primaryKeyColumn() throws Exception {
         List<String> primaryKeys = new ArrayList<>();
         for (ColumnInfo column : this.columnInfo()) {
@@ -369,6 +480,13 @@ public class ShellConnectSchemaEvolutionTest {
         return primaryKeys.get(0);
     }
 
+    /**
+     * 获取firstIds
+     *
+     * @param limit 限制
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private List<String> firstIds(int limit) throws Exception {
         List<String> ids = new ArrayList<>();
         try (Connection connection = this.openConnection();
@@ -383,6 +501,13 @@ public class ShellConnectSchemaEvolutionTest {
         return ids;
     }
 
+    /**
+     * 读取整数值列表
+     *
+     * @param column 列
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private Map<String, Integer> readIntegerValues(String column) throws Exception {
         Map<String, Integer> values = new LinkedHashMap<>();
         String sql = "SELECT " + SqliteUtil.wrap("ID") + "," + SqliteUtil.wrap(column)
@@ -403,6 +528,13 @@ public class ShellConnectSchemaEvolutionTest {
         return values;
     }
 
+    /**
+     * 获取快照
+     *
+     * @param columns 参数
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private List<String> snapshot(List<String> columns) throws Exception {
         List<String> rows = new ArrayList<>();
         StringBuilder sql = new StringBuilder("SELECT ");
@@ -433,6 +565,13 @@ public class ShellConnectSchemaEvolutionTest {
         return rows;
     }
 
+    /**
+     * 执行rebuild列类型处理
+     *
+     * @param columnName 列名称
+     * @param type 类型
+     * @throws Exception 异常
+     */
     private void rebuildWithColumnType(String columnName, String type) throws Exception {
         List<ColumnInfo> columns = this.columnInfo();
         String backup = "t_connect_schema_legacy";
@@ -486,6 +625,14 @@ public class ShellConnectSchemaEvolutionTest {
         }
     }
 
+    /**
+     * 更新文本
+     *
+     * @param id 标识
+     * @param column 列
+     * @param value 值
+     * @throws Exception 异常
+     */
     private void updateText(String id, String column, String value) throws Exception {
         String sql = "UPDATE " + SqliteUtil.wrap(TABLE) + " SET " + SqliteUtil.wrap(column)
                 + "=? WHERE " + SqliteUtil.wrap("ID") + "=?";
@@ -497,6 +644,13 @@ public class ShellConnectSchemaEvolutionTest {
         }
     }
 
+    /**
+     * 获取without
+     *
+     * @param columns 参数
+     * @param excluded 参数
+     * @return 结果字符串
+     */
     private List<String> without(List<String> columns, String excluded) {
         List<String> result = new ArrayList<>();
         for (String column : columns) {
@@ -507,6 +661,13 @@ public class ShellConnectSchemaEvolutionTest {
         return result;
     }
 
+    /**
+     * 获取sha256
+     *
+     * @param file 文件
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private String sha256(Path file) throws Exception {
         MessageDigest digest = MessageDigest.getInstance("SHA-256");
         StringBuilder result = new StringBuilder();
@@ -516,6 +677,11 @@ public class ShellConnectSchemaEvolutionTest {
         return result.toString();
     }
 
+    /**
+     * 删除Quietly
+     *
+     * @param path 路径
+     */
     private void deleteQuietly(Path path) {
         try {
             Files.deleteIfExists(path);

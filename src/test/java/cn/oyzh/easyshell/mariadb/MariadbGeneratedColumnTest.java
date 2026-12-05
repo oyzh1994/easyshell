@@ -24,11 +24,17 @@ import static org.junit.Assert.assertTrue;
  */
 public class MariadbGeneratedColumnTest {
 
+    /**
+     * 初始化测试环境
+     */
     @Before
     public void setUp() {
         ShellMariadbColumnUtil.init();
     }
 
+    /**
+     * 执行createsVirtualStoredColumns处理
+     */
     @Test
     public void createsVirtualAndStoredColumns() {
         MariadbColumn name = column("name", "VARCHAR", 100);
@@ -53,6 +59,9 @@ public class MariadbGeneratedColumnTest {
         assertFalse(sql, sql.contains("`name_virtual` VARCHAR(100) DEFAULT"));
     }
 
+    /**
+     * 执行altersGeneratedColumnsRejectsMissingExpression处理
+     */
     @Test
     public void altersGeneratedColumnsAndRejectsMissingExpression() {
         MariadbColumn generated = column("name_upper", "VARCHAR", 100);
@@ -86,6 +95,9 @@ public class MariadbGeneratedColumnTest {
         assertTrue(invalid.isInvalid());
     }
 
+    /**
+     * 执行extractsGenerationExpressionFromShow创建处理
+     */
     @Test
     public void extractsGenerationExpressionFromShowCreate() {
         String createSql = """
@@ -98,6 +110,11 @@ public class MariadbGeneratedColumnTest {
                 ShellMariadbHelper.extractGeneratedExpression(createSql, "value"));
     }
 
+    /**
+     * 执行designUiContainsGenerated列Controls处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void designUiContainsGeneratedColumnControls() throws Exception {
         String fxml = Files.readString(Path.of(
@@ -113,6 +130,11 @@ public class MariadbGeneratedColumnTest {
         assertTrue(controller.contains("setGeneratedStorage("));
     }
 
+    /**
+     * 获取表
+     *
+     * @return 处理结果
+     */
     private static MariadbTable table() {
         MariadbTable table = new MariadbTable();
         table.setDbName("demo");
@@ -120,6 +142,14 @@ public class MariadbGeneratedColumnTest {
         return table;
     }
 
+    /**
+     * 获取列
+     *
+     * @param name 名称
+     * @param type 类型
+     * @param size 大小
+     * @return 处理结果
+     */
     private static MariadbColumn column(String name, String type, int size) {
         MariadbColumn column = new MariadbColumn(name);
         column.setType(type);

@@ -133,6 +133,9 @@ public final class LLMMessageView extends LLMEditor {
      */
     private Map<String, Boolean> foldStates = Map.of();
 
+    /**
+     * 构造LLMMessageView实例
+     */
     public LLMMessageView() {
         this.getStyleClass().add("llm-message-text");
         this.setEditable(false);
@@ -215,6 +218,8 @@ public final class LLMMessageView extends LLMEditor {
 
     /**
      * 应用待更新消息
+     *
+     * @param notifyFoldChanges notifyFoldChanges
      */
     private void applyMessage(boolean notifyFoldChanges) {
         String text = this.pendingText == null ? "" : this.pendingText;
@@ -253,6 +258,7 @@ public final class LLMMessageView extends LLMEditor {
      *
      * @param text      消息内容
      * @param collapsed 是否折叠
+     * @param notifyFoldChanges notifyFoldChanges
      */
     private void applyThinkingFolds(String text, boolean collapsed, boolean notifyFoldChanges) {
         String commandHeader = "### " + I18nResourceBundle.i18nString(
@@ -404,6 +410,7 @@ public final class LLMMessageView extends LLMEditor {
      *
      * @param headings 段落标题
      * @param folds 折叠配置
+     * @param notifyFoldChanges notifyFoldChanges
      */
     private void updateBlocks(List<EditorHeading> headings,
                               List<EditorFold> folds,

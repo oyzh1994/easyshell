@@ -16,9 +16,14 @@ import cn.oyzh.event.EventUtil;
  * 数据库查询事件工具
  *
  * @author oyzh
- * @since 2026-12-03
+ * @since 2026-12-04
  */
 public class ShellDBSchemaEventUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellDBSchemaEventUtil() {
+    }
 
     /**
      * 模式关闭事件

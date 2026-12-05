@@ -17,9 +17,17 @@ import java.util.regex.Pattern;
  */
 public final class ShellJSchTerminalRefreshRegression {
 
+    /**
+     * 构造ShellJSchTerminalRefreshRegression实例
+     */
     private ShellJSchTerminalRefreshRegression() {
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         try {
             run();
@@ -31,6 +39,11 @@ public final class ShellJSchTerminalRefreshRegression {
         }
     }
 
+    /**
+     * 执行运行逻辑
+     *
+     * @throws Exception 异常
+     */
     private static void run() throws Exception {
         int hostIndex = Integer.getInteger("test.host.index", 1);
         ShellJSchTestHosts.Host host = ShellJSchTestHosts.load(hostIndex);
@@ -101,6 +114,15 @@ public final class ShellJSchTerminalRefreshRegression {
         }
     }
 
+    /**
+     * 启动读取器
+     *
+     * @param connector 参数
+     * @param output 输出
+     * @param reading 参数
+     * @param failure 异常
+     * @return 处理结果
+     */
     private static Thread startReader(ShellSSHTtyConnector connector, StringBuilder output,
                                       AtomicBoolean reading, AtomicReference<Throwable> failure) {
         Thread thread = new Thread(() -> {
@@ -128,6 +150,17 @@ public final class ShellJSchTerminalRefreshRegression {
         return thread;
     }
 
+    /**
+     * 读取ShellPid
+     *
+     * @param client 客户端
+     * @param connector 参数
+     * @param output 输出
+     * @param failure 异常
+     * @param prefix 前缀
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private static String readShellPid(ShellSSHClient client, ShellSSHTtyConnector connector, StringBuilder output,
                                        AtomicReference<Throwable> failure, String prefix) throws Exception {
         boolean posixShell = !client.isWindows() || client.isWindowsPosixShellType();
@@ -160,6 +193,12 @@ public final class ShellJSchTerminalRefreshRegression {
         throw new IllegalStateException("shell pid was not observed: " + marker);
     }
 
+    /**
+     * 校验
+     *
+     * @param condition 条件
+     * @param message 消息
+     */
     private static void require(boolean condition, String message) {
         if (!condition) {
             throw new IllegalStateException(message);

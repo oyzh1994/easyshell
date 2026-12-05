@@ -23,9 +23,17 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public final class ShellJSchTwoFactorAuthRegression {
 
+    /**
+     * 构造ShellJSchTwoFactorAuthRegression实例
+     */
     private ShellJSchTwoFactorAuthRegression() {
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         try {
             run();
@@ -37,6 +45,11 @@ public final class ShellJSchTwoFactorAuthRegression {
         }
     }
 
+    /**
+     * 执行运行逻辑
+     *
+     * @throws Exception 异常
+     */
     private static void run() throws Exception {
         String host = System.getenv().getOrDefault("EASYSHELL_2FA_HOST", "127.0.0.1");
         int port = Integer.parseInt(System.getenv().getOrDefault("EASYSHELL_2FA_PORT", "2224"));
@@ -49,6 +62,16 @@ public final class ShellJSchTwoFactorAuthRegression {
         verifyWrongTotpRejected(host, port, user, password, secret);
     }
 
+    /**
+     * 验证SuccessfulAuthentication
+     *
+     * @param host 主机
+     * @param port 端口
+     * @param user 用户
+     * @param password 密码
+     * @param secret 参数
+     * @throws Exception 异常
+     */
     private static void verifySuccessfulAuthentication(String host, int port, String user,
                                                         String password, String secret) throws Exception {
         ShellConnect connect = new ShellConnect();
@@ -85,6 +108,16 @@ public final class ShellJSchTwoFactorAuthRegression {
         }
     }
 
+    /**
+     * 验证WrongTotpRejected
+     *
+     * @param host 主机
+     * @param port 端口
+     * @param user 用户
+     * @param password 密码
+     * @param secret 参数
+     * @throws Exception 异常
+     */
     private static void verifyWrongTotpRejected(String host, int port, String user,
                                                 String password, String secret) throws Exception {
         ShellConnect connect = new ShellConnect();
@@ -126,6 +159,14 @@ public final class ShellJSchTwoFactorAuthRegression {
         }
     }
 
+    /**
+     * 验证Sftp
+     *
+     * @param client 客户端
+     * @param marker 参数
+     * @param downloaded 参数
+     * @throws Exception 异常
+     */
     private static void verifySftp(ShellSSHClient client, String marker, Path downloaded) throws Exception {
         String remote = "/tmp/" + marker + ".txt";
         String content = marker + "-sftp";
@@ -150,6 +191,14 @@ public final class ShellJSchTwoFactorAuthRegression {
         }
     }
 
+    /**
+     * 获取totp
+     *
+     * @param secret 参数
+     * @param stepOffset 步骤偏移量
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private static String totp(String secret, long stepOffset) throws Exception {
         byte[] key = decodeBase32(secret);
         long counter = System.currentTimeMillis() / 1000L / 30L + stepOffset;
@@ -165,6 +214,13 @@ public final class ShellJSchTwoFactorAuthRegression {
         return String.format(Locale.ROOT, "%06d", binary % 1_000_000);
     }
 
+    /**
+     * 获取totpUnchecked
+     *
+     * @param secret 参数
+     * @param stepOffset 步骤偏移量
+     * @return 结果字符串
+     */
     private static String totpUnchecked(String secret, long stepOffset) {
         try {
             return totp(secret, stepOffset);
@@ -173,6 +229,12 @@ public final class ShellJSchTwoFactorAuthRegression {
         }
     }
 
+    /**
+     * 获取invalidTotp
+     *
+     * @param secret 参数
+     * @return 结果字符串
+     */
     private static String invalidTotp(String secret) {
         while (true) {
             String candidate = String.format(Locale.ROOT, "%06d",
@@ -190,6 +252,12 @@ public final class ShellJSchTwoFactorAuthRegression {
         }
     }
 
+    /**
+     * 解码Base32
+     *
+     * @param value 值
+     * @return 结果集合
+     */
     private static byte[] decodeBase32(String value) {
         String normalized = value.replace("=", "").replace(" ", "").toUpperCase(Locale.ROOT);
         int buffer = 0;
@@ -215,6 +283,12 @@ public final class ShellJSchTwoFactorAuthRegression {
         return output;
     }
 
+    /**
+     * 校验Env
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     private static String requireEnv(String name) {
         String value = System.getenv(name);
         if (value == null || value.isBlank()) {
@@ -223,10 +297,22 @@ public final class ShellJSchTwoFactorAuthRegression {
         return value;
     }
 
+    /**
+     * 引用
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String quote(String value) {
         return "'" + value.replace("'", "'\"'\"'") + "'";
     }
 
+    /**
+     * 校验
+     *
+     * @param condition 条件
+     * @param message 消息
+     */
     private static void require(boolean condition, String message) {
         if (!condition) {
             throw new IllegalStateException(message);

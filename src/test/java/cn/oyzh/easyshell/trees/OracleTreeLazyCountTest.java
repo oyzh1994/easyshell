@@ -28,6 +28,11 @@ import static org.junit.Assert.assertTrue;
  */
 public class OracleTreeLazyCountTest {
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Exception 异常
+     */
     @BeforeClass
     public static void setUp() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -39,6 +44,11 @@ public class OracleTreeLazyCountTest {
         assertTrue("JavaFX toolkit startup timed out", startup.await(20, TimeUnit.SECONDS));
     }
 
+    /**
+     * 执行类型节点数量IsLazyLoaded处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void typeNodeCountIsLazyLoaded() throws Throwable {
         runOnFx(() -> {

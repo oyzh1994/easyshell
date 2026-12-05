@@ -22,6 +22,9 @@ import java.util.Set;
  */
 public final class LLMMcpJsonConfigParser {
 
+    /**
+     * 构造LLMMcpJsonConfigParser实例
+     */
     private LLMMcpJsonConfigParser() {
     }
 
@@ -62,6 +65,9 @@ public final class LLMMcpJsonConfigParser {
 
     /**
      * 将命令和参数转换为现有配置模型使用的命令行文本。
+     *
+     * @param command 命令
+     * @param arguments 参数
      */
     public static String toCommandText(String command, Collection<?> arguments) {
         if (command == null || command.isBlank()) {
@@ -79,6 +85,13 @@ public final class LLMMcpJsonConfigParser {
                 .orElseThrow();
     }
 
+    /**
+     * 解析服务端
+     *
+     * @param name 名称
+     * @param object 对象
+     * @return 处理结果
+     */
     private static LLMMcpServer parseServer(String name, JSONObject object) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("MCP server name cannot be empty");
@@ -116,6 +129,13 @@ public final class LLMMcpJsonConfigParser {
         return server;
     }
 
+    /**
+     * 解析Transport
+     *
+     * @param object 对象
+     * @param url URL
+     * @return 处理结果
+     */
     private static LLMMcpTransport parseTransport(JSONObject object, String url) {
         String type = firstNonBlank(value(object.get("type")), value(object.get("transport")));
         if (type == null || type.isBlank()) {
@@ -137,6 +157,12 @@ public final class LLMMcpJsonConfigParser {
         };
     }
 
+    /**
+     * 读取Enabled
+     *
+     * @param object 对象
+     * @return 是否满足条件
+     */
     private static boolean readEnabled(JSONObject object) {
         Boolean disabled = booleanValue(object.get("disabled"));
         if (disabled != null) {
@@ -146,6 +172,12 @@ public final class LLMMcpJsonConfigParser {
         return enabled == null || enabled;
     }
 
+    /**
+     * 读取超时时间
+     *
+     * @param object 对象
+     * @return 处理结果
+     */
     private static int readTimeout(JSONObject object) {
         Object timeout = firstNonNull(object.get("timeoutSeconds"), object.get("timeout"));
         if (timeout == null) {
@@ -159,6 +191,12 @@ public final class LLMMcpJsonConfigParser {
         }
     }
 
+    /**
+     * 格式化Environment
+     *
+     * @param environment 参数
+     * @return 结果字符串
+     */
     private static String formatEnvironment(JSONObject environment) {
         if (environment == null || environment.isEmpty()) {
             return null;
@@ -169,6 +207,12 @@ public final class LLMMcpJsonConfigParser {
         return String.join(System.lineSeparator(), lines);
     }
 
+    /**
+     * 格式化Headers
+     *
+     * @param headers 参数
+     * @return 结果字符串
+     */
     private static String formatHeaders(JSONObject headers) {
         if (headers == null || headers.isEmpty()) {
             return null;
@@ -179,6 +223,12 @@ public final class LLMMcpJsonConfigParser {
         return String.join(System.lineSeparator(), lines);
     }
 
+    /**
+     * 读取字符串Set
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static Set<String> readStringSet(Object value) {
         Set<String> result = new LinkedHashSet<>();
         if (value == null) {
@@ -197,6 +247,13 @@ public final class LLMMcpJsonConfigParser {
         return result;
     }
 
+    /**
+     * 作为对象
+     *
+     * @param value 值
+     * @param field 字段
+     * @return 处理结果
+     */
     private static JSONObject asObject(Object value, String field) {
         if (value == null) {
             return null;
@@ -212,6 +269,13 @@ public final class LLMMcpJsonConfigParser {
         throw new IllegalArgumentException(field + " must be a JSON object");
     }
 
+    /**
+     * 作为数组
+     *
+     * @param value 值
+     * @param field 字段
+     * @return 处理结果
+     */
     private static JSONArray asArray(Object value, String field) {
         if (value == null) {
             return null;
@@ -225,6 +289,12 @@ public final class LLMMcpJsonConfigParser {
         throw new IllegalArgumentException(field + " must be a JSON array");
     }
 
+    /**
+     * 判断是否boolean值
+     *
+     * @param value 值
+     * @return 是否满足条件
+     */
     private static Boolean booleanValue(Object value) {
         if (value == null) {
             return null;
@@ -242,14 +312,33 @@ public final class LLMMcpJsonConfigParser {
         throw new IllegalArgumentException("Expected a boolean value: " + value);
     }
 
+    /**
+     * 获取值
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String value(Object value) {
         return value == null ? null : String.valueOf(value);
     }
 
+    /**
+     * 获取firstNonBlank
+     *
+     * @param first 参数
+     * @param second 参数
+     * @return 结果字符串
+     */
     private static String firstNonBlank(String first, String second) {
         return first != null && !first.isBlank() ? first.trim() : second;
     }
 
+    /**
+     * 获取firstNonNull
+     *
+     * @param values 值列表
+     * @return 处理结果
+     */
     private static Object firstNonNull(Object... values) {
         for (Object value : values) {
             if (value != null) {
@@ -259,6 +348,12 @@ public final class LLMMcpJsonConfigParser {
         return null;
     }
 
+    /**
+     * 引用Argument
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String quoteArgument(String value) {
         if (!value.isEmpty() && value.matches("[A-Za-z0-9_./:=@%+,~-]+")) {
             return value;

@@ -14,7 +14,7 @@ import java.util.List;
  * SqlServer创建视图SQL生成器
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2026-11-22
  */
 public class SqlServerViewCreateSqlGenerator extends DBSqlGenerator {
 
@@ -39,6 +39,14 @@ public class SqlServerViewCreateSqlGenerator extends DBSqlGenerator {
         }
     }
 
+    /**
+     * 获取commentSQL
+     *
+     * @param schema 参数
+     * @param viewName 视图名称
+     * @param comment 参数
+     * @return 结果字符串
+     */
     private String commentSql(String schema, String viewName, Object comment) {
         return "EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value="
                 + "N" + DBUtil.wrapString(String.valueOf(comment), DBDialect.SQLSERVER)

@@ -36,6 +36,11 @@ public class JedisPEMKeyPairExample {
     // 私钥密码（有密码则填写，无则为null）
     private static final String PRIVATE_KEY_PASSWORD = null;
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         try {
             // 在密钥操作前执行
@@ -132,8 +137,26 @@ public class JedisPEMKeyPairExample {
     private static TrustManager[] createTrustManagers(X509Certificate caCert) {
         return new TrustManager[]{
                 new X509TrustManager() {
+                    /**
+                     * 获取AcceptedIssuers
+                     *
+                     * @return 获取到的AcceptedIssuers
+                     */
                     public X509Certificate[] getAcceptedIssuers() { return new X509Certificate[0]; }
+                    /**
+                     * 检查客户端Trusted
+                     *
+                     * @param certs 参数
+                     * @param authType auth类型
+                     */
                     public void checkClientTrusted(X509Certificate[] certs, String authType) {}
+                    /**
+                     * 检查服务端Trusted
+                     *
+                     * @param certs 参数
+                     * @param authType auth类型
+                     * @throws java.security.cert.CertificateException 异常
+                     */
                     public void checkServerTrusted(X509Certificate[] certs, String authType) throws java.security.cert.CertificateException {
                         try {
                             certs[0].verify(caCert.getPublicKey());

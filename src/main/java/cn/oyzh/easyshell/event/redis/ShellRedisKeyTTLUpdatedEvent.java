@@ -18,26 +18,56 @@ public class ShellRedisKeyTTLUpdatedEvent extends Event<ShellConnect> implements
      */
     private Long ttl;
 
+    /**
+     * 获取Ttl
+     *
+     * @return 获取到的Ttl
+     */
     public Long getTtl() {
         return ttl;
     }
 
+    /**
+     * 设置Ttl
+     *
+     * @param ttl 参数
+     */
     public void setTtl(Long ttl) {
         this.ttl = ttl;
     }
 
+    /**
+     * 获取键
+     *
+     * @return 获取到的键
+     */
     public String getKey() {
         return key;
     }
 
+    /**
+     * 设置键
+     *
+     * @param key 键
+     */
     public void setKey(String key) {
         this.key = key;
     }
 
+    /**
+     * 获取数据库索引
+     *
+     * @return 获取到的数据库索引
+     */
     public int getDbIndex() {
         return dbIndex;
     }
 
+    /**
+     * 设置数据库索引
+     *
+     * @param dbIndex 数据库索引
+     */
     public void setDbIndex(int dbIndex) {
         this.dbIndex = dbIndex;
     }

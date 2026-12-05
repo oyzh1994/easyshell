@@ -23,6 +23,11 @@ public class LLMFileContentUtilTest {
 
     private final List<Path> tempFiles = new ArrayList<>();
 
+    /**
+     * 执行cleanup处理
+     *
+     * @throws IOException 异常
+     */
     @After
     public void cleanup() throws IOException {
         for (Path file : this.tempFiles) {
@@ -30,6 +35,11 @@ public class LLMFileContentUtilTest {
         }
     }
 
+    /**
+     * 执行converts文本文件Prompt处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     public void convertsTextFileWithPrompt() throws IOException {
         Path file = this.temp("sample.txt", "hello\n世界".getBytes(StandardCharsets.UTF_8));
@@ -43,6 +53,11 @@ public class LLMFileContentUtilTest {
         assertTrue(text.contains("hello\n世界"));
     }
 
+    /**
+     * 执行convertsAttachmentWithoutPrompt处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     public void convertsAttachmentWithoutPrompt() throws IOException {
         Path file = this.temp("only-file.txt", "attachment".getBytes(StandardCharsets.UTF_8));
@@ -55,6 +70,11 @@ public class LLMFileContentUtilTest {
         assertTrue(text.contains("attachment"));
     }
 
+    /**
+     * 执行decodesGbk文本文件处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     public void decodesGbkTextFile() throws IOException {
         Path file = this.temp("server.log", "中文日志".getBytes(Charset.forName("GB18030")));
@@ -65,6 +85,11 @@ public class LLMFileContentUtilTest {
         assertTrue(text.contains("中文日志"));
     }
 
+    /**
+     * 执行decodesUtf16文本文件Bom处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     public void decodesUtf16TextFileWithBom() throws IOException {
         byte[] body = "UTF-16文本".getBytes(StandardCharsets.UTF_16LE);
@@ -80,6 +105,11 @@ public class LLMFileContentUtilTest {
         assertTrue(text.contains("UTF-16文本"));
     }
 
+    /**
+     * 执行converts图片文件处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     public void convertsImageFile() throws IOException {
         byte[] png = new byte[]{(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n', 0, 0, 0, 0};
@@ -92,6 +122,11 @@ public class LLMFileContentUtilTest {
         assertTrue(contents.get(1) instanceof ImageContent);
     }
 
+    /**
+     * 执行convertsPdf文件处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     public void convertsPdfFile() throws IOException {
         Path file = this.temp("document.pdf", "%PDF-1.4\n%%EOF".getBytes(StandardCharsets.US_ASCII));
@@ -103,6 +138,11 @@ public class LLMFileContentUtilTest {
         assertTrue(contents.get(1) instanceof PdfFileContent);
     }
 
+    /**
+     * 执行classifiesAttachmentTypesWithoutReading内容处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     public void classifiesAttachmentTypesWithoutReadingTheBody() throws IOException {
         assertEquals(LLMFileContentType.IMAGE,
@@ -117,6 +157,11 @@ public class LLMFileContentUtilTest {
                 LLMFileContentUtil.contentType(this.temp("notes.md", new byte[0]).toFile()));
     }
 
+    /**
+     * 执行rejectsUnknownBinary文件处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     public void rejectsUnknownBinaryFile() throws IOException {
         Path file = this.temp("archive.bin", new byte[]{0, 1, 2, 3, 4});
@@ -129,6 +174,14 @@ public class LLMFileContentUtilTest {
         }
     }
 
+    /**
+     * 获取临时
+     *
+     * @param suffix 后缀
+     * @param content 参数
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private Path temp(String suffix, byte[] content) throws IOException {
         Path file = Files.createTempFile("llm-file-", "-" + suffix);
         Files.write(file, content);

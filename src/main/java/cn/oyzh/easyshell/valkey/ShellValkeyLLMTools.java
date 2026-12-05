@@ -32,16 +32,34 @@ public class ShellValkeyLLMTools implements LLMTools {
 
     private final ValkeyCommandExecutor commandExecutor = new ValkeyCommandExecutor();
 
+    /**
+     * 设置客户端
+     *
+     * @param client 客户端
+     */
     public void setClient(ShellValkeyClient client) {
         this.client = client;
     }
 
+    /**
+     * 执行命令
+     *
+     * @param command 命令
+     * @return 结果字符串
+     */
     @Tool(name = "valkey_execute_command", value = "Execute a Valkey command on the bound connection")
     public String executeCommand(
             @P(name = "command", value = "Valkey command") String command) {
         return this.executeCommand(command, this.dbIndex);
     }
 
+    /**
+     * 执行命令
+     *
+     * @param command 命令
+     * @param dbIndex 数据库索引
+     * @return 结果字符串
+     */
     @Tool(name = "valkey_execute_command_in_database", value = "Execute a Valkey command on a selected database")
     public String executeCommand(
             @P(name = "command", value = "Valkey command") String command,
@@ -82,6 +100,12 @@ public class ShellValkeyLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取服务端信息
+     *
+     * @param section 参数
+     * @return 获取到的服务端信息
+     */
     @Tool(name = "valkey_get_server_info", value = "Get Valkey server information for one INFO section, such as server, clients, memory, stats, or keyspace")
     public String getServerInfo(
             @P(name = "section", value = "Optional INFO section; empty returns the default section") String section) {
@@ -96,6 +120,11 @@ public class ShellValkeyLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取服务端版本
+     *
+     * @return 获取到的服务端版本
+     */
     @Tool(name = "valkey_get_server_version", value = "Get the Valkey server version")
     public String getServerVersion() {
         if (this.client == null) {
@@ -108,6 +137,11 @@ public class ShellValkeyLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取列表Databases
+     *
+     * @return 结果字符串
+     */
     @Tool(name = "valkey_list_databases", value = "List configured Valkey database indexes without selecting them")
     public String listDatabases() {
         if (this.client == null) {
@@ -125,6 +159,12 @@ public class ShellValkeyLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取数据库信息
+     *
+     * @param dbIndex 数据库索引
+     * @return 获取到的数据库信息
+     */
     @Tool(name = "valkey_get_database_info", value = "Get read-only statistics for one Valkey database")
     public String getDatabaseInfo(
             @P(name = "dbIndex", value = "Valkey database index") int dbIndex) {
@@ -141,6 +181,13 @@ public class ShellValkeyLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取键信息
+     *
+     * @param dbIndex 数据库索引
+     * @param key 键
+     * @return 获取到的键信息
+     */
     @Tool(name = "valkey_get_key_info", value = "Get read-only metadata for one Valkey key: type, TTL, memory usage, encoding, reference count, and idle time")
     public String getKeyInfo(
             @P(name = "dbIndex", value = "Valkey database index") int dbIndex,
@@ -171,6 +218,13 @@ public class ShellValkeyLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取列表Commands
+     *
+     * @param filter 参数
+     * @param maxResults 最大值Results
+     * @return 结果字符串
+     */
     @Tool(name = "valkey_list_commands", value = "List Valkey commands supported by the connected server")
     public String listCommands(
             @P(name = "filter", value = "Optional case-insensitive command name filter") String filter,
@@ -185,15 +239,32 @@ public class ShellValkeyLLMTools implements LLMTools {
         }
     }
 
+    /**
+     * 获取值
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private String value(Object value) {
         return value == null ? "-" : String.valueOf(value);
     }
 
+    /**
+     * 截断
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private String truncate(String value) {
         int maxChars = 64 * 1024;
         return value.length() <= maxChars ? value : value.substring(0, maxChars) + "\n... output truncated";
     }
 
+    /**
+     * 获取registry
+     *
+     * @return 处理结果
+     */
     private ValkeyCommandRegistry registry() {
         if (this.registry == null) {
             try {
@@ -205,11 +276,20 @@ public class ShellValkeyLLMTools implements LLMTools {
         return this.registry;
     }
 
+    /**
+     * 判断是否为写入命令
+     *
+     * @param descriptor 参数
+     * @return 是否满足条件
+     */
     private boolean isWriteCommand(ValkeyCommandDescriptor descriptor) {
         return descriptor != null
                 && descriptor.flags().stream().anyMatch(flag -> flag.equalsIgnoreCase("write"));
     }
 
+    /**
+     * 关闭命令会话
+     */
     private void closeCommandSession() {
         if (this.commandSession != null) {
             try {

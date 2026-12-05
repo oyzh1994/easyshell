@@ -13,6 +13,9 @@ import java.util.List;
  */
 public final class LLMContextBudgetUtil {
 
+    /**
+     * 构造LLMContextBudgetUtil实例
+     */
     private LLMContextBudgetUtil() {
     }
 
@@ -45,6 +48,12 @@ public final class LLMContextBudgetUtil {
         return new Result(estimated <= limit, estimated, limit);
     }
 
+    /**
+     * 获取estimateMessages
+     *
+     * @param messages 参数
+     * @return 处理结果
+     */
     static long estimateMessages(List<LLMMessage> messages) {
         long result = 0;
         if (messages != null) {
@@ -57,10 +66,22 @@ public final class LLMContextBudgetUtil {
         return result;
     }
 
+    /**
+     * 获取estimate文本
+     *
+     * @param text 文本
+     * @return 处理结果
+     */
     static long estimateText(String text) {
         return LLMTokenEstimator.estimateText(text);
     }
 
+    /**
+     * 获取estimate文件
+     *
+     * @param file 文件
+     * @return 处理结果
+     */
     private static long estimateFile(File file) {
         return LLMTokenEstimator.estimateFile(file);
     }

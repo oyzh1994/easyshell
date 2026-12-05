@@ -14,6 +14,12 @@ import org.junit.Test;
  */
 public class ScpTest {
 
+    /**
+     * 执行test1处理
+     *
+     * @throws TransportException 异常
+     * @throws ConnectionException 异常
+     */
     @Test
     public void test1() throws TransportException, ConnectionException {
 

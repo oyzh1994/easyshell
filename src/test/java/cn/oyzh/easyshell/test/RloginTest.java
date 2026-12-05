@@ -13,6 +13,12 @@ import java.io.IOException;
  */
 public class RloginTest {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws IOException 异常
+     */
     public static void main(String[] args) throws IOException {
         System.setProperty("java.net.preferIPv4Stack", "true");
         RLoginClient client = new RLoginClient();
@@ -20,6 +26,11 @@ public class RloginTest {
         client.rlogin("root", "root", "vt100");
     }
 
+    /**
+     * 执行test1处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     public void test1() throws IOException {
         System.setProperty("java.net.preferIPv4Stack", "true");

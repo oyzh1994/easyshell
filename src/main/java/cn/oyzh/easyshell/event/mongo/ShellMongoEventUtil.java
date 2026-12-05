@@ -48,6 +48,11 @@ import cn.oyzh.event.EventUtil;
  * @since 2026-06-29
  */
 public class ShellMongoEventUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellMongoEventUtil() {
+    }
 
     /**
      * 数据库关闭事件

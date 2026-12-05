@@ -17,6 +17,9 @@ public class MongoEqCondition extends MongoCondition {
 
     public final static MongoEqCondition INSTANCE = new MongoEqCondition();
 
+    /**
+     * 构造MongoEqCondition实例
+     */
     public MongoEqCondition() {
         super(I18nHelper.eq(), "=");
     }

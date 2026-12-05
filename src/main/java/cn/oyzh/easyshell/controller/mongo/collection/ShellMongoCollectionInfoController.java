@@ -60,6 +60,9 @@ public class ShellMongoCollectionInfoController extends StageController {
 
     private ShellMongoCollectionTreeItem treeItem;
 
+    /**
+     * 初始化信息
+     */
     private void initInfo() {
         String dbName = this.treeItem.dbName();
         String collectionName = this.treeItem.collectionName();
@@ -99,6 +102,14 @@ public class ShellMongoCollectionInfoController extends StageController {
                 .toCreateCollectionScript(options, indexes));
     }
 
+    /**
+     * 获取Long
+     *
+     * @param document 文档
+     * @param key 键
+     * @param defaultValue 默认值值
+     * @return 获取到的Long
+     */
     private static long getLong(Document document, String key, long defaultValue) {
         if (document == null) {
             return defaultValue;

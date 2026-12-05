@@ -8,7 +8,7 @@ import cn.oyzh.event.Event;
  * MongoDB 集合设计事件。
  *
  * @author oyzh
- * @since 2026-11-25
+ * @since 2026-06-29
  */
 public class ShellMongoCollectionDesignEvent extends Event<MongoCollection> {
 
@@ -35,10 +35,20 @@ public class ShellMongoCollectionDesignEvent extends Event<MongoCollection> {
         return this.dbItem.dbName();
     }
 
+    /**
+     * 获取数据库Item
+     *
+     * @return 获取到的数据库Item
+     */
     public ShellMongoDatabaseTreeItem getDbItem() {
         return dbItem;
     }
 
+    /**
+     * 设置数据库Item
+     *
+     * @param dbItem 数据库Item
+     */
     public void setDbItem(ShellMongoDatabaseTreeItem dbItem) {
         this.dbItem = dbItem;
     }

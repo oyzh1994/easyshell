@@ -35,6 +35,11 @@ public class WebdavTest {
     // private String url = "http://127.0.0.1:18082";
     private String url = "https://dav.jianguoyun.com/dav/test";
 
+    /**
+     * 执行test1处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     public void test1() throws IOException {
         Sardine sardine = SardineFactory.begin(username, password);
@@ -42,6 +47,11 @@ public class WebdavTest {
         System.out.println(resources);
     }
 
+    /**
+     * 执行test2处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     public void test2() throws IOException {
         // 使用自定义 HttpClient 创建 Sardine 实例
@@ -51,6 +61,11 @@ public class WebdavTest {
         fIn.close();
     }
 
+    /**
+     * 执行test21处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void test21() throws Throwable {
         ShellConnect shellConnect = new ShellConnect();
@@ -70,6 +85,11 @@ public class WebdavTest {
         fIn.close();
     }
 
+    /**
+     * 执行test3处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     public void test3() throws IOException {
 // 使用自定义 HttpClient 创建 Sardine 实例
@@ -79,6 +99,11 @@ public class WebdavTest {
         fIn.close();
     }
 
+    /**
+     * 执行test4处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     public void test4() throws IOException {
         SardineImpl sardine = new SardineImpl(username, password);
@@ -86,6 +111,11 @@ public class WebdavTest {
         sardine.put(url + "/k2.pub", file, null);
     }
 
+    /**
+     * 执行test5处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     public void test5() throws IOException {
         SardineImpl sardine = new SardineImpl(username, password);

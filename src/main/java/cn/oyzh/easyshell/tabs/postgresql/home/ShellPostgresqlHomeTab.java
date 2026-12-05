@@ -10,7 +10,7 @@ import javafx.scene.Cursor;
  * postgresql主页tab
  *
  * @author oyzh
- * @since 2025-11-10
+ * @since 2026-11-06
  */
 public class ShellPostgresqlHomeTab extends RichTab {
 

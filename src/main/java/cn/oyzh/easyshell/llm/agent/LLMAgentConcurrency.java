@@ -24,6 +24,9 @@ public final class LLMAgentConcurrency {
 
     public static final List<Integer> FIXED_OPTIONS = List.of(2, 4, 8, 12, 20);
 
+    /**
+     * 构造LLMAgentConcurrency实例
+     */
     private LLMAgentConcurrency() {
     }
 
@@ -31,12 +34,25 @@ public final class LLMAgentConcurrency {
         private static final int COUNT = probePhysicalProcessorCount();
     }
 
+    /**
+     * 规范化
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     public static int normalize(int value) {
         return value == PHYSICAL_CORES || value == UNLIMITED || FIXED_OPTIONS.contains(value)
                 ? value
                 : PHYSICAL_CORES;
     }
 
+    /**
+     * 解析
+     *
+     * @param configured 参数
+     * @param scheduledSteps scheduledSteps
+     * @return 处理结果
+     */
     public static int resolve(int configured, int scheduledSteps) {
         int steps = Math.max(1, scheduledSteps);
         int normalized = normalize(configured);
@@ -50,10 +66,20 @@ public final class LLMAgentConcurrency {
         return Math.max(1, Math.min(limit, steps));
     }
 
+    /**
+     * 获取physicalProcessor数量
+     *
+     * @return 处理结果
+     */
     public static int physicalProcessorCount() {
         return PhysicalProcessorHolder.COUNT;
     }
 
+    /**
+     * 获取probePhysicalProcessor数量
+     *
+     * @return 处理结果
+     */
     private static int probePhysicalProcessorCount() {
         String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
         try {
@@ -74,6 +100,12 @@ public final class LLMAgentConcurrency {
         return Math.max(1, Runtime.getRuntime().availableProcessors());
     }
 
+    /**
+     * 获取linuxPhysicalProcessor数量
+     *
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static int linuxPhysicalProcessorCount() throws IOException {
         Path cpuInfo = Path.of("/proc/cpuinfo");
         if (!Files.isRegularFile(cpuInfo)) {
@@ -109,6 +141,13 @@ public final class LLMAgentConcurrency {
         return !cores.isEmpty() ? cores.size() : fallback == null ? -1 : fallback;
     }
 
+    /**
+     * 运行命令
+     *
+     * @param command 命令
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private static String runCommand(String... command) throws Exception {
         Process process = new ProcessBuilder(command).redirectErrorStream(true).start();
         if (!process.waitFor(2, TimeUnit.SECONDS)) {
@@ -118,6 +157,12 @@ public final class LLMAgentConcurrency {
         return new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8).trim();
     }
 
+    /**
+     * 解析数量
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private static int parseCount(String value) {
         try {
             return Integer.parseInt(value.trim());

@@ -244,6 +244,8 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
 
     /**
      * Oracle在列非空时不允许直接减小NUMBER精度或标度，此时需要重建该列。
+     *
+     * @param column 列
      */
     private boolean requiresColumnRebuild(DBColumn column) {
         if (column.isPrimaryKey() || column.isAutoIncrement() || column.isGenerated()) {
@@ -269,6 +271,13 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
         return targetPrecision > 0 && originalPrecision > 0 && targetPrecision < originalPrecision;
     }
 
+    /**
+     * 获取effectiveScale
+     *
+     * @param type 类型
+     * @param digits 参数
+     * @return 处理结果
+     */
     private int effectiveScale(String type, Integer digits) {
         String upper = StringUtil.blankToDefault(type, "").toUpperCase(java.util.Locale.ROOT);
         if (upper.equals("INT") || upper.contains("INTEGER")
@@ -278,6 +287,12 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
         return digits == null ? 0 : digits;
     }
 
+    /**
+     * 判断是否为Numeric类型
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     private boolean isNumericType(String type) {
         String upper = StringUtil.blankToDefault(type, "").toUpperCase(java.util.Locale.ROOT);
         return upper.contains("NUMBER") || upper.contains("INTEGER") || upper.equals("INT")
@@ -288,6 +303,10 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
 
     /**
      * 通过临时列转换并替换原列，避免Oracle要求先清空数据。
+     *
+     * @param tableFullName 表Full名称
+     * @param param 参数
+     * @param column 列
      */
     private void rebuildColumn(String tableFullName, DBTableAlertParam<?> param, DBColumn column) {
         String temporary = "TMP_" + Integer.toUnsignedString(
@@ -321,6 +340,8 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
 
     /**
      * 查找因基础列定义变化而必须临时重建的已有虚拟列。
+     *
+     * @param param 参数
      */
     private List<DBColumn> dependentVirtualColumns(DBTableAlertParam<?> param) {
         List<? extends DBColumn> changedBaseColumns = param.getColumns().stream()
@@ -375,6 +396,13 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
         return result;
     }
 
+    /**
+     * 判断是否expressionReferences
+     *
+     * @param expression 参数
+     * @param columnName 列名称
+     * @return 是否满足条件
+     */
     private boolean expressionReferences(String expression, String columnName) {
         if (StringUtil.isBlank(expression) || StringUtil.isBlank(columnName)) {
             return false;
@@ -387,6 +415,10 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
 
     /**
      * Oracle不能直接移除虚拟列表达式，先复制计算值到临时普通列，再替换原列。
+     *
+     * @param tableFullName 表Full名称
+     * @param param 参数
+     * @param column 列
      */
     private void materializeVirtualColumn(String tableFullName, DBTableAlertParam<?> param,
                                           DBColumn column) {
@@ -413,6 +445,10 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
 
     /**
      * Oracle不能直接把普通列改成虚拟列，通过临时虚拟列替换原列。
+     *
+     * @param tableFullName 表Full名称
+     * @param param 参数
+     * @param column 列
      */
     private void convertColumnToVirtual(String tableFullName, DBTableAlertParam<?> param,
                                         DBColumn column) {
@@ -455,6 +491,12 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
         }
     }
 
+    /**
+     * 判断是否包含DefinitionChanged
+     *
+     * @param column 列
+     * @return 是否满足条件
+     */
     private boolean hasDefinitionChanged(DBColumn column) {
         return column.isNameChanged()
                 || column.isTypeChanged()
@@ -470,6 +512,9 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
 
     /**
      * 维护兼容Oracle 11g的序列和触发器式自增。
+     *
+     * @param param 参数
+     * @param column 列
      */
     protected void autoIncrementHandle(DBTableAlertParam<?> param, DBColumn column) {
         if (!DBObjectList.isCreated(column) && !column.isAutoIncrementChanged()
@@ -552,6 +597,11 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
 
     /**
      * 新建序列。已有表从当前最大值之后开始，避免自增列与存量主键冲突。
+     *
+     * @param param 参数
+     * @param sequenceName sequence名称
+     * @param columnName 列名称
+     * @param created 参数
      */
     private void createAutoIncrementSequence(DBTableAlertParam<?> param, String sequenceName,
                                              String columnName, boolean created) {
@@ -574,16 +624,32 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
                 + "END;");
     }
 
+    /**
+     * 执行dropAutoIncrementTrigger处理
+     *
+     * @param param 参数
+     * @param triggerName trigger名称
+     */
     private void dropAutoIncrementTrigger(DBTableAlertParam<?> param, String triggerName) {
         this.sqlList.add("DROP TRIGGER " + DBUtil.wrap(param.getSchema(), triggerName, DBDialect.ORACLE) + ";");
     }
 
+    /**
+     * 执行dropAutoIncrementSequence处理
+     *
+     * @param param 参数
+     * @param sequenceName sequence名称
+     */
     private void dropAutoIncrementSequence(DBTableAlertParam<?> param, String sequenceName) {
         this.sqlList.add("DROP SEQUENCE " + DBUtil.wrap(param.getSchema(), sequenceName, DBDialect.ORACLE) + ";");
     }
 
     /**
      * 生成兼容Oracle 11g 30字符标识符限制的对象名称。
+     *
+     * @param tableName 表名称
+     * @param columnName 列名称
+     * @param suffix 后缀
      */
     protected static String autoIncrementObjectName(String tableName, String columnName, String suffix) {
         String raw = tableName + "_" + columnName;
@@ -807,6 +873,12 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
         }
     }
 
+    /**
+     * 追加列数据类型
+     *
+     * @param builder 构建器
+     * @param column 列
+     */
     private void appendColumnDataType(StringBuilder builder, DBColumn column) {
         builder.append(" ").append(column.getType());
         Integer size = column.getSize() != null
@@ -888,6 +960,12 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
         return new OracleTableAlertSqlGenerator().generateSingle(param);
     }
 
+    /**
+     * 判断是否为Identity
+     *
+     * @param column 列
+     * @return 是否满足条件
+     */
     private boolean isIdentity(DBColumn column) {
         return this.identitySupported && column.isAutoIncrement() && column.isIdentityAutoIncrementType();
     }

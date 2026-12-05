@@ -16,44 +16,35 @@ import java.util.stream.Collectors;
  * <p>公共字段与状态维护逻辑已提升至 {@link DBForeignKey}，
  * 此类仅保留 H2 特有的建表约束 SQL 生成能力。</p>
  *
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class H2ForeignKey extends DBObject implements DBForeignKey, ObjectCopier<H2ForeignKey> {
 
+    /**
+     * 构造H2ForeignKey实例
+     */
     public H2ForeignKey() {
     }
 
+    /**
+     * 构造H2ForeignKey实例
+     *
+     * @param name 名称
+     */
     public H2ForeignKey(String name) {
         this.setName(name);
     }
 
-    /**
-     * H2 没有引用库的概念。
-     *
-     * @return 始终为 {@code null}
-     */
     @Override
     public String getReferencedDatabase() {
         return null;
     }
 
-    /**
-     * H2 没有引用库的概念，设置操作不生效。
-     *
-     * @param referencedDatabase 引用库名称
-     */
     @Override
     public void setReferencedDatabase(String referencedDatabase) {
         // H2 无引用库概念
     }
 
-    /**
-     * 是否无效。
-     *
-     * <p>H2 不校验引用库。</p>
-     *
-     * @return 结果
-     */
     @Override
     public boolean isInvalid() {
         return StringUtil.isBlank(this.getName())

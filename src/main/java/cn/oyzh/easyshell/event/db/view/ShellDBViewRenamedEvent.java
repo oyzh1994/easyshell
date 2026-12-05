@@ -7,7 +7,7 @@ import cn.oyzh.event.Event;
  * 数据库视图已重命名事件
  *
  * @author oyzh
- * @since 2026-12-03
+ * @since 2025-11-06
  */
 public class ShellDBViewRenamedEvent extends Event<String> {
     /**
@@ -20,10 +20,20 @@ public class ShellDBViewRenamedEvent extends Event<String> {
      */
     private String newViewName;
 
+    /**
+     * 获取New视图名称
+     *
+     * @return 获取到的New视图名称
+     */
     public String getNewViewName() {
         return newViewName;
     }
 
+    /**
+     * 设置New视图名称
+     *
+     * @param newViewName new视图名称
+     */
     public void setNewViewName(String newViewName) {
         this.newViewName = newViewName;
     }
@@ -46,6 +56,11 @@ public class ShellDBViewRenamedEvent extends Event<String> {
         return dbItem;
     }
 
+    /**
+     * 设置数据库Item
+     *
+     * @param dbItem 数据库Item
+     */
     public void setDbItem(ShellDBTreeItem<?, ?> dbItem) {
         this.dbItem = dbItem;
     }

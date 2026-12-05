@@ -12,7 +12,7 @@ import java.util.Locale;
  * Formats agent execution traces for the chat message component.
  *
  * @author oyzh
- * @since 2026-11-20
+ * @since 2026-11-21
  */
 public final class LLMAgentTraceFormatter {
 
@@ -22,9 +22,18 @@ public final class LLMAgentTraceFormatter {
 
     private static final int MAX_TRACE_LENGTH = 128 * 1024;
 
+    /**
+     * 构造LLMAgentTraceFormatter实例
+     */
     private LLMAgentTraceFormatter() {
     }
 
+    /**
+     * 格式化
+     *
+     * @param traces 参数
+     * @return 结果字符串
+     */
     public static String format(Collection<LLMAgentTrace> traces) {
         if (traces == null || traces.isEmpty()) {
             return "";
@@ -100,6 +109,12 @@ public final class LLMAgentTraceFormatter {
         return result.toString();
     }
 
+    /**
+     * 追加命令组
+     *
+     * @param result 结果
+     * @param commands 参数
+     */
     private static void appendCommandGroup(StringBuilder result,
                                            List<LLMAgentTrace> commands) {
         String title = commands.size() == 1
@@ -112,6 +127,12 @@ public final class LLMAgentTraceFormatter {
         }
     }
 
+    /**
+     * 获取命令状态
+     *
+     * @param status 状态
+     * @return 结果字符串
+     */
     private static String commandStatus(LLMAgentTrace.Status status) {
         return switch (status) {
             case RUNNING -> "…";
@@ -121,6 +142,12 @@ public final class LLMAgentTraceFormatter {
         };
     }
 
+    /**
+     * 获取类型Order
+     *
+     * @param type 类型
+     * @return 处理结果
+     */
     private static int typeOrder(LLMAgentTrace.Type type) {
         return switch (type) {
             case PLANNER -> 0;
@@ -146,6 +173,12 @@ public final class LLMAgentTraceFormatter {
         return result.replaceAll("\\R{3,}", "\n\n").strip();
     }
 
+    /**
+     * 删除ThinkingSections
+     *
+     * @param trace 跟踪信息
+     * @return 结果字符串
+     */
     private static String removeThinkingSections(String trace) {
         String separator = "\n\n---\n\n";
         String thinkingHeader = "**" + text("shell.llm.thinkingLabel") + "**";
@@ -178,6 +211,12 @@ public final class LLMAgentTraceFormatter {
         return output.toString();
     }
 
+    /**
+     * 获取title
+     *
+     * @param trace 跟踪信息
+     * @return 结果字符串
+     */
     private static String title(LLMAgentTrace trace) {
         return switch (trace.type()) {
             case SINGLE -> text("shell.llm.agent.trace.single");
@@ -189,6 +228,13 @@ public final class LLMAgentTraceFormatter {
         };
     }
 
+    /**
+     * 获取preview
+     *
+     * @param value 值
+     * @param maxLength 最大值长度
+     * @return 结果字符串
+     */
     private static String preview(String value, int maxLength) {
         String text = value == null ? "" : value.replaceAll("\\s+", " ").strip();
         return text.length() <= maxLength
@@ -196,6 +242,12 @@ public final class LLMAgentTraceFormatter {
                 : text.substring(0, Math.max(0, maxLength - 3)) + "...";
     }
 
+    /**
+     * 获取状态
+     *
+     * @param status 状态
+     * @return 结果字符串
+     */
     private static String status(LLMAgentTrace.Status status) {
         return switch (status) {
             case RUNNING -> text("shell.llm.agent.trace.status.running");
@@ -205,10 +257,22 @@ public final class LLMAgentTraceFormatter {
         };
     }
 
+    /**
+     * 获取文本
+     *
+     * @param key 键
+     * @return 结果字符串
+     */
     private static String text(String key) {
         return I18nResourceBundle.i18nString(key);
     }
 
+    /**
+     * 格式化时长
+     *
+     * @param millis 参数
+     * @return 结果字符串
+     */
     private static String formatDuration(long millis) {
         long value = Math.max(0, millis);
         if (value < 1_000) {
@@ -222,6 +286,13 @@ public final class LLMAgentTraceFormatter {
                 totalSeconds / 60, totalSeconds % 60);
     }
 
+    /**
+     * 获取限制
+     *
+     * @param value 值
+     * @param maxLength 最大值长度
+     * @return 结果字符串
+     */
     private static String limit(String value, int maxLength) {
         if (value == null) {
             return "";

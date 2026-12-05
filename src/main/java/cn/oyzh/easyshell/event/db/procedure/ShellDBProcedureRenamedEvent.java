@@ -7,7 +7,7 @@ import cn.oyzh.event.Event;
  * 数据库存储过程已重命名事件
  *
  * @author oyzh
- * @since 2026-12-03
+ * @since 2025-11-06
  */
 public class ShellDBProcedureRenamedEvent extends Event<String> {
     /**
@@ -20,10 +20,20 @@ public class ShellDBProcedureRenamedEvent extends Event<String> {
      */
     private String newProcedureName;
 
+    /**
+     * 获取NewProcedure名称
+     *
+     * @return 获取到的NewProcedure名称
+     */
     public String getNewProcedureName() {
         return newProcedureName;
     }
 
+    /**
+     * 设置NewProcedure名称
+     *
+     * @param newProcedureName newProcedure名称
+     */
     public void setNewProcedureName(String newProcedureName) {
         this.newProcedureName = newProcedureName;
     }
@@ -46,6 +56,11 @@ public class ShellDBProcedureRenamedEvent extends Event<String> {
         return dbItem;
     }
 
+    /**
+     * 设置数据库Item
+     *
+     * @param dbItem 数据库Item
+     */
     public void setDbItem(ShellDBTreeItem<?, ?> dbItem) {
         this.dbItem = dbItem;
     }

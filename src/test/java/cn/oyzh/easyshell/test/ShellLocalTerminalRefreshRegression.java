@@ -49,6 +49,11 @@ public class ShellLocalTerminalRefreshRegression extends Application {
         testThread.start();
     }
 
+    /**
+     * 运行Test
+     *
+     * @param oldConnector 旧Connector
+     */
     private void runTest(TtyConnector oldConnector) {
         try {
             String oldMarker = "__LOCAL_REFRESH_OLD_" + UUID.randomUUID().toString().replace("-", "") + "__";
@@ -83,6 +88,13 @@ public class ShellLocalTerminalRefreshRegression extends Application {
         }
     }
 
+    /**
+     * 初始化Widget
+     *
+     * @param widget 参数
+     * @param client 客户端
+     * @return 处理结果
+     */
     private TtyConnector initWidget(ShellLocalTermWidget widget, ShellLocalClient client) {
         try {
             ShellLocalTtyConnector connector = widget.createTtyConnector(client);
@@ -95,6 +107,13 @@ public class ShellLocalTerminalRefreshRegression extends Application {
         }
     }
 
+    /**
+     * 等待For文本
+     *
+     * @param widget 参数
+     * @param marker 参数
+     * @throws Exception 异常
+     */
     private static void waitForText(ShellLocalTermWidget widget, String marker) throws Exception {
         long deadline = System.currentTimeMillis() + 10000;
         while (System.currentTimeMillis() < deadline) {
@@ -106,6 +125,11 @@ public class ShellLocalTerminalRefreshRegression extends Application {
         throw new IllegalStateException("terminal output was not rendered: " + marker);
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         launch(args);
     }

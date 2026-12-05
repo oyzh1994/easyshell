@@ -32,7 +32,7 @@ import javafx.stage.WindowEvent;
  * 新增 HTTP 工作区。
  *
  * @author oyzh
- * @since 2026-11-07
+ * @since 2026-11-08
  */
 @StageAttribute(
         stageStyle = FXStageStyle.EXTENDED,
@@ -139,6 +139,9 @@ public class ShellAddHttpConnectController extends StageController {
         this.stage.hideOnEscape();
     }
 
+    /**
+     * 添加
+     */
     @FXML
     private void add() {
         if (!this.validateProxy()) {

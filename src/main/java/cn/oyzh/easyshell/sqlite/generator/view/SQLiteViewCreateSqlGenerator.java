@@ -12,7 +12,7 @@ import java.util.List;
  * SQLite创建视图SQL生成器
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class SQLiteViewCreateSqlGenerator extends DBSqlGenerator {
 
@@ -97,6 +97,13 @@ public class SQLiteViewCreateSqlGenerator extends DBSqlGenerator {
         return createViewSql(viewName, viewDefinition);
     }
 
+    /**
+     * 创建视图SQL
+     *
+     * @param name 名称
+     * @param definition 参数
+     * @return 结果字符串
+     */
     private static String createViewSql(String name, String definition) {
         return "CREATE VIEW " + SQLiteGeneratorUtil.quote(name) + " AS\n"
                 + SQLiteGeneratorUtil.stripSemicolon(definition) + ";";

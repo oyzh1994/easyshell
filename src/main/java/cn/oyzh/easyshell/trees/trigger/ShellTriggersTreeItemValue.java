@@ -10,7 +10,7 @@ import javafx.scene.paint.Color;
  * 数据库树触发器类型节点值
  *
  * @author oyzh
- * @since 2026-11-28
+ * @since 2025-11-06
  */
 public class ShellTriggersTreeItemValue extends RichTreeItemValue {
 

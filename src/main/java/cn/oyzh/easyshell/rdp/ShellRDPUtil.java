@@ -22,6 +22,11 @@ import java.util.ArrayList;
  * @since 2025-09-12
  */
 public class ShellRDPUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellRDPUtil() {
+    }
 
     /**
      * 启用远程桌面壁纸的扩展参数

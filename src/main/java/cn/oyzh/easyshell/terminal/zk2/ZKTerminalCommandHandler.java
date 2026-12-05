@@ -12,9 +12,6 @@ import cn.oyzh.fx.terminal.command.TerminalCommand;
 public abstract class ZKTerminalCommandHandler<C extends TerminalCommand>
         extends BaseTerminalCommandHandler<C, ZKTerminalPane> {
 
-    /**
-     * 按标准命令模型解析命令名称和参数。
-     */
     @Override
     protected C parseCommand(String line, String[] words) {
         TerminalCommand command = new TerminalCommand();

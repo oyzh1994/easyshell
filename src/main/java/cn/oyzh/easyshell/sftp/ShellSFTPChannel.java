@@ -28,10 +28,21 @@ public class ShellSFTPChannel extends ShellSSHChannel {
 
     private final AtomicBoolean closeCallbackInvoked = new AtomicBoolean();
 
+    /**
+     * 构造ShellSFTPChannel实例
+     *
+     * @param channel 通道
+     */
     public ShellSFTPChannel(ChannelSftp channel) {
         this(channel, null);
     }
 
+    /**
+     * 构造ShellSFTPChannel实例
+     *
+     * @param channel 通道
+     * @param closeCallback close回调
+     */
     public ShellSFTPChannel(ChannelSftp channel, Runnable closeCallback) {
         super(channel);
         this.closeCallback = closeCallback;
@@ -53,15 +64,35 @@ public class ShellSFTPChannel extends ShellSSHChannel {
         return (ChannelSftp) super.getChannel();
     }
 
+    /**
+     * 解析路径
+     *
+     * @param file 文件
+     * @return 结果字符串
+     * @throws SftpException 异常
+     */
     private String resolvePath(String file) throws SftpException {
         return ShellSFTPUtil.resolvePath(file, this::pwd);
     }
 
+    /**
+     * 获取ls
+     *
+     * @param path 路径
+     * @return 处理结果
+     * @throws SftpException 异常
+     */
     public Vector<ChannelSftp.LsEntry> ls(String path) throws SftpException {
         path = this.resolvePath(path);
         return this.getChannel().ls(path);
     }
 
+    /**
+     * 执行cd处理
+     *
+     * @param path 路径
+     * @throws SftpException 异常
+     */
     public void cd(String path) throws SftpException {
         path = this.resolvePath(path);
         this.getChannel().cd(path);
@@ -127,31 +158,69 @@ public class ShellSFTPChannel extends ShellSSHChannel {
         }
     }
 
+    /**
+     * 获取ls文件Normal
+     *
+     * @param path 路径
+     * @return 结果集合
+     * @throws Exception 异常
+     */
     @Deprecated
     public List<ShellSFTPFile> lsFileNormal(String path) throws Exception {
         List<ShellSFTPFile> files = this.lsFile(path);
         return files.stream().filter(ShellSFTPFile::isNormal).collect(Collectors.toList());
     }
 
+    /**
+     * 执行rm处理
+     *
+     * @param path 路径
+     * @throws SftpException 异常
+     */
     public void rm(String path) throws SftpException {
         path = this.resolvePath(path);
         this.getChannel().rm(path);
     }
 
+    /**
+     * 执行rmdir处理
+     *
+     * @param path 路径
+     * @throws SftpException 异常
+     */
     public void rmdir(String path) throws SftpException {
         path = this.resolvePath(path);
         this.getChannel().rmdir(path);
     }
 
+    /**
+     * 获取pwd
+     *
+     * @return 结果字符串
+     * @throws SftpException 异常
+     */
     public String pwd() throws SftpException {
         return this.getChannel().pwd();
     }
 
+    /**
+     * 执行mkdir处理
+     *
+     * @param path 路径
+     * @throws SftpException 异常
+     */
     public void mkdir(String path) throws SftpException {
         path = this.resolvePath(path);
         this.getChannel().mkdir(path);
     }
 
+    /**
+     * 判断是否exist
+     *
+     * @param path 路径
+     * @return 是否满足条件
+     * @throws SftpException 异常
+     */
     public boolean exist(String path) throws SftpException {
         try {
             path = this.resolvePath(path);
@@ -164,6 +233,12 @@ public class ShellSFTPChannel extends ShellSSHChannel {
         }
     }
 
+    /**
+     * 执行touch处理
+     *
+     * @param path 路径
+     * @throws SftpException 异常
+     */
     public void touch(String path) throws SftpException {
         path = this.resolvePath(path);
         ByteArrayInputStream stream = new ByteArrayInputStream(new byte[0]);
@@ -174,6 +249,13 @@ public class ShellSFTPChannel extends ShellSSHChannel {
         }
     }
 
+    /**
+     * 重命名
+     *
+     * @param path 路径
+     * @param newPath new路径
+     * @throws SftpException 异常
+     */
     public void rename(String path, String newPath) throws SftpException {
         path = this.resolvePath(path);
         this.getChannel().rename(path, newPath);
@@ -270,11 +352,28 @@ public class ShellSFTPChannel extends ShellSSHChannel {
         }
     }
 
+    /**
+     * 放入
+     *
+     * @param src 参数
+     * @param dest 参数
+     * @param monitor 参数
+     * @throws SftpException 异常
+     */
     @Deprecated
     public void put(String src, String dest, SftpProgressMonitor monitor) throws SftpException {
         this.put(src, dest, monitor, ChannelSftp.OVERWRITE);
     }
 
+    /**
+     * 放入
+     *
+     * @param src 参数
+     * @param dest 参数
+     * @param monitor 参数
+     * @param mode 模式
+     * @throws SftpException 异常
+     */
     @Deprecated
     public void put(String src, String dest, SftpProgressMonitor monitor, int mode) throws SftpException {
         src = this.resolvePath(src);
@@ -282,6 +381,15 @@ public class ShellSFTPChannel extends ShellSSHChannel {
         this.getChannel().put(src, dest, monitor, mode);
     }
 
+    /**
+     * 放入
+     *
+     * @param src 参数
+     * @param dest 参数
+     * @param monitor 参数
+     * @param mode 模式
+     * @throws SftpException 异常
+     */
     @Deprecated
     public void put(InputStream src, String dest, SftpProgressMonitor monitor, int mode) throws SftpException {
         dest = this.resolvePath(dest);
@@ -292,22 +400,56 @@ public class ShellSFTPChannel extends ShellSSHChannel {
         }
     }
 
+    /**
+     * 放入
+     *
+     * @param dest 参数
+     * @param monitor 参数
+     * @return 处理结果
+     * @throws SftpException 异常
+     */
     @Deprecated
     public OutputStream put(String dest, SftpProgressMonitor monitor) throws SftpException {
         return this.put(dest, monitor, ChannelSftp.OVERWRITE);
     }
 
+    /**
+     * 放入
+     *
+     * @param dest 参数
+     * @param monitor 参数
+     * @param mode 模式
+     * @return 处理结果
+     * @throws SftpException 异常
+     */
     @Deprecated
     public OutputStream put(String dest, SftpProgressMonitor monitor, int mode) throws SftpException {
         dest = this.resolvePath(dest);
         return this.getChannel().put(dest, monitor, mode);
     }
 
+    /**
+     * 获取
+     *
+     * @param src 参数
+     * @param dest 参数
+     * @param monitor 参数
+     * @throws SftpException 异常
+     */
     @Deprecated
     public void get(String src, String dest, SftpProgressMonitor monitor) throws SftpException {
         this.get(src, dest, monitor, ChannelSftp.OVERWRITE);
     }
 
+    /**
+     * 获取
+     *
+     * @param src 参数
+     * @param dest 参数
+     * @param monitor 参数
+     * @param mode 模式
+     * @throws SftpException 异常
+     */
     @Deprecated
     public void get(String src, String dest, SftpProgressMonitor monitor, int mode) throws SftpException {
         src = this.resolvePath(src);
@@ -315,6 +457,14 @@ public class ShellSFTPChannel extends ShellSSHChannel {
         this.getChannel().get(src, dest, monitor, mode);
     }
 
+    /**
+     * 获取
+     *
+     * @param src 参数
+     * @param monitor 参数
+     * @return 获取到的结果
+     * @throws SftpException 异常
+     */
     @Deprecated
     public InputStream get(String src, SftpProgressMonitor monitor) throws SftpException {
         src = this.resolvePath(src);

@@ -45,6 +45,11 @@ import java.util.stream.Collectors;
  */
 
 public class ShellValkeyKeyUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellValkeyKeyUtil() {
+    }
 
     // /**
     //  * 是否被过滤

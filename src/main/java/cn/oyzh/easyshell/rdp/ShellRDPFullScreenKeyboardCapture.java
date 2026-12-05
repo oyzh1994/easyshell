@@ -52,6 +52,12 @@ final class ShellRDPFullScreenKeyboardCapture implements AutoCloseable {
 
     private boolean activationWarningLogged;
 
+    /**
+     * 构造ShellRDPFullScreenKeyboardCapture实例
+     *
+     * @param view 视图
+     * @param frontend 前端
+     */
     ShellRDPFullScreenKeyboardCapture(RdpView view, FxRdpFrontend frontend) {
         this.view = view;
         this.frontend = frontend;
@@ -60,6 +66,11 @@ final class ShellRDPFullScreenKeyboardCapture implements AutoCloseable {
         this.bindScene(this.view.getScene());
     }
 
+    /**
+     * 设置Active
+     *
+     * @param active 参数
+     */
     void setActive(boolean active) {
         if (this.active == active) {
             return;
@@ -68,6 +79,11 @@ final class ShellRDPFullScreenKeyboardCapture implements AutoCloseable {
         this.refresh();
     }
 
+    /**
+     * 绑定场景
+     *
+     * @param nextScene 下一个场景
+     */
     private void bindScene(Scene nextScene) {
         if (this.scene == nextScene) {
             return;
@@ -82,6 +98,11 @@ final class ShellRDPFullScreenKeyboardCapture implements AutoCloseable {
         this.bindWindow(nextScene == null ? null : nextScene.getWindow());
     }
 
+    /**
+     * 绑定窗口
+     *
+     * @param nextWindow 下一个窗口
+     */
     private void bindWindow(Window nextWindow) {
         if (this.window == nextWindow) {
             return;
@@ -98,6 +119,9 @@ final class ShellRDPFullScreenKeyboardCapture implements AutoCloseable {
         this.refresh();
     }
 
+    /**
+     * 刷新
+     */
     private void refresh() {
         if (this.closed) {
             return;
@@ -117,6 +141,14 @@ final class ShellRDPFullScreenKeyboardCapture implements AutoCloseable {
         }
     }
 
+    /**
+     * 判断是否forward键
+     *
+     * @param scanCode scan代码
+     * @param extended 参数
+     * @param release 参数
+     * @return 是否满足条件
+     */
     private boolean forwardKey(int scanCode, boolean extended, boolean release) {
         if (scanCode == SCANCODE_F11 && !extended) {
             return false;
@@ -134,6 +166,9 @@ final class ShellRDPFullScreenKeyboardCapture implements AutoCloseable {
         return true;
     }
 
+    /**
+     * 释放NativeKeys
+     */
     private void releaseNativeKeys() {
         for (Integer nativeKey : this.nativePressedKeys.toArray(Integer[]::new)) {
             if (this.nativePressedKeys.remove(nativeKey)) {

@@ -106,12 +106,20 @@ public class DamengComplexDataIntegrationTest {
     private static ShellDamengClient targetClient;
     private static Path workDirectory;
 
+    /**
+     * 重置来源表
+     */
     @Before
     public void resetSourceTable() {
         client.executeSqlSimple(null, SCHEMA, "DROP TABLE IF EXISTS \"" + TABLE + "\"");
         client.executeSqlSimple(null, SCHEMA, CREATE_TABLE);
     }
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Throwable 异常
+     */
     @BeforeClass
     public static void setUp() throws Throwable {
         Assume.assumeTrue("Dameng endpoint is not reachable", isReachable(HOST, PORT));
@@ -134,6 +142,9 @@ public class DamengComplexDataIntegrationTest {
         workDirectory = Files.createTempDirectory("easyshell-dameng-complex-");
     }
 
+    /**
+     * 清理测试环境
+     */
     @AfterClass
     public static void tearDown() {
         try {
@@ -153,6 +164,9 @@ public class DamengComplexDataIntegrationTest {
         }
     }
 
+    /**
+     * 执行editsEveryComplex列Through客户端条目处理
+     */
     @Test
     public void editsEveryComplexColumnThroughClientEntry() {
         DamengRecord inserted = insertSeed();
@@ -186,6 +200,11 @@ public class DamengComplexDataIntegrationTest {
                 reloaded.getValue("C_VIRTUAL").toString());
     }
 
+    /**
+     * 执行exportsImportsEverySupported格式处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void exportsAndImportsEverySupportedFormat() throws Exception {
         insertSeed();
@@ -216,6 +235,11 @@ public class DamengComplexDataIntegrationTest {
         }
     }
 
+    /**
+     * 执行exportsImports用户DefinedTypes处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void exportsAndImportsUserDefinedTypes() throws Exception {
         prepareUdtSource();
@@ -255,6 +279,11 @@ public class DamengComplexDataIntegrationTest {
         }
     }
 
+    /**
+     * 执行transports用户DefinedTypes处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void transportsUserDefinedTypes() throws Exception {
         prepareUdtSource();
@@ -295,6 +324,11 @@ public class DamengComplexDataIntegrationTest {
                 && numbers.contains("13"));
     }
 
+    /**
+     * 执行dumps用户DefinedTypesBeforeTables处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void dumpsUserDefinedTypesBeforeTables() throws Exception {
         prepareUdtSource();
@@ -352,6 +386,11 @@ public class DamengComplexDataIntegrationTest {
                 "INT_ARRAY".equals(column.getType())));
     }
 
+    /**
+     * 将transportsEveryComplex列转换为AnotherSchema
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void transportsEveryComplexColumnToAnotherSchema() throws Exception {
         insertSeed();
@@ -377,6 +416,9 @@ public class DamengComplexDataIntegrationTest {
                 records.getFirst().getValue("C_VIRTUAL").toString());
     }
 
+    /**
+     * 执行edits用户Defined对象数组Types处理
+     */
     @Test
     public void editsUserDefinedObjectAndArrayTypes() {
         client.executeSqlSimple(null, SCHEMA, "DROP TABLE IF EXISTS \"UDT_TYPES\"");
@@ -452,6 +494,14 @@ public class DamengComplexDataIntegrationTest {
                 && updatedNumbers.contains("5") && updatedNumbers.contains("6"));
     }
 
+    /**
+     * 执行export处理
+     *
+     * @param tableName 表名称
+     * @param format 格式
+     * @param file 文件
+     * @throws Exception 异常
+     */
     private static void export(String tableName, String format, Path file) throws Exception {
         List<DamengColumn> columns = client.selectColumns(
                 new DBColumnSelectParam(SCHEMA, SCHEMA, tableName));
@@ -468,6 +518,9 @@ public class DamengComplexDataIntegrationTest {
         handler.doAction();
     }
 
+    /**
+     * 执行prepareUdt来源处理
+     */
     private static void prepareUdtSource() {
         client.executeSqlSimple(null, SCHEMA,
                 "DROP TABLE IF EXISTS \"" + UDT_TABLE + "\"");
@@ -480,6 +533,9 @@ public class DamengComplexDataIntegrationTest {
         client.executeSqlSimple(null, SCHEMA, CREATE_UDT_TABLE);
     }
 
+    /**
+     * 执行prepareUdt目标处理
+     */
     private static void prepareUdtTarget() {
         dropUdtTables(targetClient, TARGET_SCHEMA);
         dropTypeIfExists(targetClient, TARGET_SCHEMA, "INT_ARRAY");
@@ -490,6 +546,11 @@ public class DamengComplexDataIntegrationTest {
                 "CREATE TYPE \"INT_ARRAY\" AS VARRAY(10) OF INT");
     }
 
+    /**
+     * 创建目标Udt表
+     *
+     * @param tableName 表名称
+     */
     private static void createTargetUdtTable(String tableName) {
         targetClient.executeSqlSimple(null, TARGET_SCHEMA,
                 "DROP TABLE IF EXISTS \"" + tableName + "\"");
@@ -497,6 +558,13 @@ public class DamengComplexDataIntegrationTest {
                 CREATE_UDT_TABLE.replaceFirst("\"UDT_TYPES\"", "\"" + tableName + "\""));
     }
 
+    /**
+     * 执行drop类型IfExists处理
+     *
+     * @param client 客户端
+     * @param schema 参数
+     * @param type 类型
+     */
     private static void dropTypeIfExists(ShellDamengClient client, String schema, String type) {
         try {
             client.executeSqlSimple(null, schema, "DROP TYPE \"" + type + "\"");
@@ -504,6 +572,12 @@ public class DamengComplexDataIntegrationTest {
         }
     }
 
+    /**
+     * 执行dropUdtTables处理
+     *
+     * @param client 客户端
+     * @param schema 参数
+     */
     private static void dropUdtTables(ShellDamengClient client, String schema) {
         for (String table : List.of("UDT_TYPES", "UDT_IMPORT_CSV", "UDT_IMPORT_JSON",
                 "UDT_IMPORT_XML", "UDT_IMPORT_TXT", "UDT_IMPORT_XLSX")) {
@@ -511,6 +585,14 @@ public class DamengComplexDataIntegrationTest {
         }
     }
 
+    /**
+     * 执行import文件处理
+     *
+     * @param table 表
+     * @param format 格式
+     * @param file 文件
+     * @throws Exception 异常
+     */
     private static void importFile(String table, String format, Path file) throws Exception {
         ShellDataImportFile importFile = new ShellDataImportFile();
         importFile.setScope(TARGET_SCHEMA);
@@ -529,6 +611,11 @@ public class DamengComplexDataIntegrationTest {
         handler.doAction();
     }
 
+    /**
+     * 创建目标表
+     *
+     * @param tableName 表名称
+     */
     private static void createTargetTable(String tableName) {
         targetClient.executeSqlSimple(null, TARGET_SCHEMA,
                 "DROP TABLE IF EXISTS \"" + tableName + "\"");
@@ -537,6 +624,12 @@ public class DamengComplexDataIntegrationTest {
         targetClient.executeSqlSimple(null, TARGET_SCHEMA, ddl);
     }
 
+    /**
+     * 查询目标Records
+     *
+     * @param tableName 表名称
+     * @return 结果集合
+     */
     private static List<DamengRecord> selectTargetRecords(String tableName) {
         DBRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> param = new DBRecordSelectParam<>(null, TARGET_SCHEMA);
         param.setSchema(TARGET_SCHEMA);
@@ -548,6 +641,11 @@ public class DamengComplexDataIntegrationTest {
         return targetClient.selectRecords(param);
     }
 
+    /**
+     * 插入Seed
+     *
+     * @return 处理结果
+     */
     private static DamengRecord insertSeed() {
         List<DamengColumn> columns = selectColumns();
         DamengColumn virtual = columns.stream()
@@ -572,6 +670,12 @@ public class DamengComplexDataIntegrationTest {
         return loadSingle(((Number) primaryKey.getReturnData()).longValue());
     }
 
+    /**
+     * 加载Single
+     *
+     * @param id 标识
+     * @return 处理结果
+     */
     private static DamengRecord loadSingle(long id) {
         DBRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> param = new DBRecordSelectParam<>(null, SCHEMA);
         param.setSchema(SCHEMA);
@@ -586,10 +690,20 @@ public class DamengComplexDataIntegrationTest {
                 .orElseThrow();
     }
 
+    /**
+     * 查询Columns
+     *
+     * @return 结果集合
+     */
     private static List<DamengColumn> selectColumns() {
         return client.selectColumns(new DBColumnSelectParam(SCHEMA, SCHEMA, TABLE));
     }
 
+    /**
+     * 获取seed值列表
+     *
+     * @return 结果字符串
+     */
     private static Map<String, Object> seedValues() {
         Map<String, Object> values = new LinkedHashMap<>();
         values.put("C_TINY", 12);
@@ -623,6 +737,11 @@ public class DamengComplexDataIntegrationTest {
         return values;
     }
 
+    /**
+     * 获取updated值列表
+     *
+     * @return 结果字符串
+     */
     private static Map<String, Object> updatedValues() {
         Map<String, Object> values = new LinkedHashMap<>(seedValues());
         values.put("C_INT", 123456);
@@ -654,6 +773,12 @@ public class DamengComplexDataIntegrationTest {
         return values;
     }
 
+    /**
+     * 断言Expected值列表
+     *
+     * @param expected 参数
+     * @param actual 参数
+     */
     private static void assertExpectedValues(Map<String, Object> expected, DamengRecord actual) {
         for (Map.Entry<String, Object> entry : expected.entrySet()) {
             Object actualValue = actual.getValue(entry.getKey());
@@ -680,6 +805,12 @@ public class DamengComplexDataIntegrationTest {
         }
     }
 
+    /**
+     * 规范化
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String normalize(Object value) {
         if (value == null) {
             return null;
@@ -694,6 +825,12 @@ public class DamengComplexDataIntegrationTest {
         return text;
     }
 
+    /**
+     * 打开客户端
+     *
+     * @return 处理结果
+     * @throws Throwable 异常
+     */
     private static ShellDamengClient openClient() throws Throwable {
         ShellConnect connect = new ShellConnect();
         connect.setType(ShellPrototype.DAMENG);
@@ -707,11 +844,26 @@ public class DamengComplexDataIntegrationTest {
         return client;
     }
 
+    /**
+     * 获取属性
+     *
+     * @param property 属性
+     * @param environment 参数
+     * @param defaultValue 默认值值
+     * @return 结果字符串
+     */
     private static String property(String property, String environment, String defaultValue) {
         return System.getProperty(property,
                 System.getenv().getOrDefault(environment, defaultValue));
     }
 
+    /**
+     * 判断是否为Reachable
+     *
+     * @param host 主机
+     * @param port 端口
+     * @return 是否满足条件
+     */
     private static boolean isReachable(String host, int port) {
         try (Socket socket = new Socket()) {
             socket.connect(new InetSocketAddress(host, port), 1000);

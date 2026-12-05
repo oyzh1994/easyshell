@@ -31,7 +31,7 @@ import javafx.stage.WindowEvent;
  * 修改 HTTP 工作区。
  *
  * @author oyzh
- * @since 2026-11-07
+ * @since 2026-11-08
  */
 @StageAttribute(
         stageStyle = FXStageStyle.EXTENDED,
@@ -149,6 +149,9 @@ public class ShellUpdateHttpConnectController extends StageController {
         this.stage.hideOnEscape();
     }
 
+    /**
+     * 更新
+     */
     @FXML
     private void update() {
         String nameText = this.name.getTextTrim();

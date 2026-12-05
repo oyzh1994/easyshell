@@ -32,6 +32,11 @@ import java.util.stream.Collectors;
  * @since 2026-09-02
  */
 public class ShellOracleUtil {
+/**
+ * 私有构造，禁止实例化
+ */
+private ShellOracleUtil() {
+}
 
 //    public static boolean ENABLE_PRINT_METADATA = true;
 

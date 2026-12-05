@@ -9,6 +9,11 @@ import org.apache.commons.net.ftp.FTPFile;
  * @since 2025-04-25
  */
 public class ShellFTPUtil {
+/**
+ * 私有构造，禁止实例化
+ */
+private ShellFTPUtil() {
+}
 
 //    /**
 //     * 下载文件夹

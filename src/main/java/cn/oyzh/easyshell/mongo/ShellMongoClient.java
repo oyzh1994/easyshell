@@ -162,6 +162,11 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
         return this.state;
     }
 
+    /**
+     * 构造ShellMongoClient实例
+     *
+     * @param value 值
+     */
     public ShellMongoClient(ShellConnect value) {
         this.shellConnect = value;
         this.addStateListener(this.stateListener);
@@ -524,15 +529,33 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
         return list;
     }
 
+    /**
+     * 获取collection
+     *
+     * @param dbName 数据库名称
+     * @param collectionName collection名称
+     * @return 结果集合
+     */
     private com.mongodb.client.MongoCollection<Document> collection(String dbName, String collectionName) {
         return this.mongoClient.getDatabase(dbName).getCollection(collectionName);
     }
 
+    /**
+     * 创建数据库
+     *
+     * @param dbName 数据库名称
+     */
     public void createDatabase(String dbName) {
         com.mongodb.client.MongoDatabase database = this.mongoClient.getDatabase(dbName);
         database.createCollection("_empty_");
     }
 
+    /**
+     * 判断是否exist数据库
+     *
+     * @param dbName 数据库名称
+     * @return 是否满足条件
+     */
     public boolean existDatabase(String dbName) {
         try {
             com.mongodb.client.MongoDatabase database = this.mongoClient.getDatabase(dbName);
@@ -548,6 +571,12 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
     //        return false;
     //    }
 
+    /**
+     * 判断是否drop数据库
+     *
+     * @param dbName 数据库名称
+     * @return 是否满足条件
+     */
     public boolean dropDatabase(String dbName) {
         try {
             com.mongodb.client.MongoDatabase database = this.mongoClient.getDatabase(dbName);
@@ -1484,6 +1513,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
      * @param dbName     数据库名称
      * @param bucketName 桶名称
      * @param file       文件
+     * @param fName f名称
      * @return 结果
      */
     public ObjectId uploadBucketRecord(String dbName, String bucketName, String fName, InputStream file) throws Exception {

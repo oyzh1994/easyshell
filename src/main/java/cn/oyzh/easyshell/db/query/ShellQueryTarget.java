@@ -18,7 +18,7 @@ import java.util.List;
  * 表记录页差异由 {@link cn.oyzh.easyshell.db.record.ShellRecordTarget} 承载，二者分离。
  *
  * @author oyzh
- * @since 2026-12-05
+ * @since 2026-12-03
  */
 public interface ShellQueryTarget {
 

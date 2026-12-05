@@ -29,6 +29,9 @@ import static org.junit.Assert.assertTrue;
 
 public class LLMToolRuntimePolicyTest {
 
+    /**
+     * 执行nonLocal会话HidesBlocksLocalExecutionWithoutExplicitLocalIntent处理
+     */
     @Test
     public void nonLocalSessionHidesAndBlocksLocalExecutionWithoutExplicitLocalIntent() {
         SessionTools session = new SessionTools();
@@ -52,6 +55,9 @@ public class LLMToolRuntimePolicyTest {
         assertEquals(0, local.calls.get());
     }
 
+    /**
+     * 执行explicitLocalIntentAllowsLocalExecution处理
+     */
     @Test
     public void explicitLocalIntentAllowsLocalExecution() {
         LocalTools local = new LocalTools();
@@ -64,6 +70,9 @@ public class LLMToolRuntimePolicyTest {
                 LLMToolScope.LOCAL_EXECUTION).allowed());
     }
 
+    /**
+     * 执行local会话Exposes会话LocalExecution处理
+     */
     @Test
     public void localSessionExposesSessionAndLocalExecution() {
         LocalTools local = new LocalTools();
@@ -81,6 +90,9 @@ public class LLMToolRuntimePolicyTest {
                 LLMToolScope.LOCAL_EXECUTION).allowed());
     }
 
+    /**
+     * 执行suggest模式ExposesNoTools处理
+     */
     @Test
     public void suggestModeExposesNoTools() {
         LocalTools local = new LocalTools();
@@ -97,6 +109,9 @@ public class LLMToolRuntimePolicyTest {
                 LLMToolScope.LOCAL_EXECUTION).blockReason().contains("Suggest"));
     }
 
+    /**
+     * 执行会话PolicyKeepsMcpSkillScopesIndependent处理
+     */
     @Test
     public void sessionPolicyKeepsMcpAndSkillScopesIndependent() {
         LLMToolRuntimePolicy policy = policy(LLMExecutionMode.APPROVE,
@@ -108,6 +123,9 @@ public class LLMToolRuntimePolicyTest {
         assertFalse(policy.exposes(LLMToolScope.LOCAL_EXECUTION));
     }
 
+    /**
+     * 执行会话Only模式BlocksLocalExecution处理
+     */
     @Test
     public void sessionOnlyModeBlocksLocalExecution() {
         LLMToolRuntimePolicy policy = policy(LLMExecutionMode.APPROVE,
@@ -119,6 +137,9 @@ public class LLMToolRuntimePolicyTest {
                 LLMToolScope.LOCAL_EXECUTION).allowed());
     }
 
+    /**
+     * 执行policy执行器Returns错误WithoutInvokingDelegate处理
+     */
     @Test
     public void policyExecutorReturnsErrorWithoutInvokingDelegate() {
         SessionTools session = new SessionTools();
@@ -146,6 +167,9 @@ public class LLMToolRuntimePolicyTest {
         assertEquals(0, delegateCalls.get());
     }
 
+    /**
+     * 执行registryInvokesExposedStaticToolThroughAiServices处理
+     */
     @Test
     public void registryInvokesExposedStaticToolThroughAiServices() {
         SessionTools session = new SessionTools();
@@ -163,6 +187,9 @@ public class LLMToolRuntimePolicyTest {
         assertEquals("ok", toolResult.get());
     }
 
+    /**
+     * 执行registryResolvesRealLocalExecutionToolSpecifications处理
+     */
     @Test
     public void registryResolvesRealLocalExecutionToolSpecifications() {
         try (ShellLocalExecutionLLMTools tools = new ShellLocalExecutionLLMTools()) {
@@ -181,6 +208,9 @@ public class LLMToolRuntimePolicyTest {
         }
     }
 
+    /**
+     * 执行suggest模式FiltersDynamicMcpSkillProviders处理
+     */
     @Test
     public void suggestModeFiltersDynamicMcpAndSkillProviders() {
         LLMToolRuntimePolicy policy = new LLMToolRuntimePolicy(
@@ -202,6 +232,15 @@ public class LLMToolRuntimePolicyTest {
         assertTrue(result.aiServiceTools().isEmpty());
     }
 
+    /**
+     * 获取policy
+     *
+     * @param executionMode execution模式
+     * @param accessMode access模式
+     * @param task 任务
+     * @param tools 参数
+     * @return 处理结果
+     */
     private static LLMToolRuntimePolicy policy(LLMExecutionMode executionMode,
                                                LLMToolAccessMode accessMode,
                                                String task,
@@ -220,6 +259,12 @@ public class LLMToolRuntimePolicyTest {
             return LLMToolScope.SESSION;
         }
 
+        /**
+         * 执行命令
+         *
+         * @param command 命令
+         * @return 结果字符串
+         */
         @Tool(name = "ssh_execute_command")
         public String executeCommand(String command) {
             this.calls.incrementAndGet();
@@ -240,6 +285,12 @@ public class LLMToolRuntimePolicyTest {
             return LLMToolScope.LOCAL_EXECUTION;
         }
 
+        /**
+         * 执行命令
+         *
+         * @param command 命令
+         * @return 结果字符串
+         */
         @Tool(name = "local_execute_command")
         public String executeCommand(String command) {
             this.calls.incrementAndGet();
@@ -259,6 +310,11 @@ public class LLMToolRuntimePolicyTest {
             return LLMToolScope.INTERNAL;
         }
 
+        /**
+         * 获取版本
+         *
+         * @return 结果字符串
+         */
         @Tool(name = "internal_get_version")
         public String version() {
             return "1.0";
@@ -272,6 +328,12 @@ public class LLMToolRuntimePolicyTest {
 
     private interface Assistant {
 
+        /**
+         * 获取chat
+         *
+         * @param message 消息
+         * @return 结果字符串
+         */
         String chat(String message);
     }
 

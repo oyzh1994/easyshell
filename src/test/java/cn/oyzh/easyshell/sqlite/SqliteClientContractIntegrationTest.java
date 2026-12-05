@@ -48,6 +48,11 @@ public class SqliteClientContractIntegrationTest {
     private static Path workDirectory;
     private static ShellSqliteClient client;
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Throwable 异常
+     */
     @BeforeClass
     public static void setUp() throws Throwable {
         initializeDriver();
@@ -60,6 +65,9 @@ public class SqliteClientContractIntegrationTest {
         }
     }
 
+    /**
+     * 清理测试环境
+     */
     @AfterClass
     public static void tearDown() {
         try {
@@ -259,6 +267,13 @@ public class SqliteClientContractIntegrationTest {
         client.dropTable(DATABASE, null, tableName);
     }
 
+    /**
+     * 获取表
+     *
+     * @param tableName 表名称
+     * @param columnNames 列Names
+     * @return 处理结果
+     */
     private static DBTableCreateParam<SQLiteTable> table(String tableName, String... columnNames) {
         SQLiteTable table = new SQLiteTable(tableName);
         table.setDbName(DATABASE);
@@ -280,6 +295,13 @@ public class SqliteClientContractIntegrationTest {
         return param;
     }
 
+    /**
+     * 打开客户端
+     *
+     * @param file 文件
+     * @return 处理结果
+     * @throws Throwable 异常
+     */
     private static ShellSqliteClient openClient(Path file) throws Throwable {
         ShellConnect connect = new ShellConnect();
         connect.setName(file.getFileName().toString());
@@ -294,6 +316,9 @@ public class SqliteClientContractIntegrationTest {
         return shellClient;
     }
 
+    /**
+     * 初始化Driver
+     */
     private static void initializeDriver() {
         try {
             Class.forName("cn.oyzh.easyshell.driver.ShellJdbcDriverContext");

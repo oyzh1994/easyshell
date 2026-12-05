@@ -6,7 +6,7 @@ import cn.oyzh.fx.db.query.DBQueryPromptItem;
  * 查询提示内容
  *
  * @author oyzh
- * @since 2026-10-09
+ * @since 2025-11-06
  */
 public class ShellMariadbQueryPromptItem extends DBQueryPromptItem {
 

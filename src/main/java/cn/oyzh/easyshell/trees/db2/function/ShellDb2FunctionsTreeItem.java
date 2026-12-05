@@ -19,7 +19,7 @@ import java.util.List;
  * Db2数据库树函数类型节点
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2025-11-06
  */
 public class ShellDb2FunctionsTreeItem extends ShellDBFunctionGroupTreeItem<ShellDBObjectGroupTreeItemValue, Db2Function, ShellDb2Client, ShellDb2SchemaTreeItem> {
 

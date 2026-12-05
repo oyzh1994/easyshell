@@ -167,6 +167,7 @@ public class ShellMongoDataImportHandler extends DBDataImportHandler<MongoRecord
      *
      * @param reader 类型文件读取器
      * @param count  读取数量
+     * @param collectionName collection名称
      * @return 记录列表
      * @throws Exception 异常
      */
@@ -195,6 +196,8 @@ public class ShellMongoDataImportHandler extends DBDataImportHandler<MongoRecord
 
     /**
      * JSON 导入使用扩展 JSON 还原 ObjectId、日期、Decimal128、二进制等 BSON 类型。
+     *
+     * @param objectMap 对象映射
      */
     private Map<String, Object> normalizeRecord(Map<String, Object> objectMap) {
         if (!this.isJsonType()) {

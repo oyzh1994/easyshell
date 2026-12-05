@@ -17,7 +17,7 @@ import java.util.List;
  * PostgreSQL修改函数SQL生成器
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2026-11-06
  */
 public class PostgresqlFunctionAlertSqlGenerator extends DBSqlGenerator {
 

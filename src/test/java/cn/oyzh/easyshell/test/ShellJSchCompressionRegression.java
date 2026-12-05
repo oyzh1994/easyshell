@@ -17,9 +17,17 @@ import java.util.UUID;
 
 public final class ShellJSchCompressionRegression {
 
+    /**
+     * 构造ShellJSchCompressionRegression实例
+     */
     private ShellJSchCompressionRegression() {
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         try {
             run();
@@ -31,6 +39,11 @@ public final class ShellJSchCompressionRegression {
         }
     }
 
+    /**
+     * 执行运行逻辑
+     *
+     * @throws Exception 异常
+     */
     private static void run() throws Exception {
         int hostIndex = Integer.getInteger("test.host.index", 1);
         ShellJSchTestHosts.Host host = ShellJSchTestHosts.load(hostIndex);
@@ -48,6 +61,13 @@ public final class ShellJSchCompressionRegression {
         }
     }
 
+    /**
+     * 校验TransportCompression
+     *
+     * @param host 主机
+     * @param enabled 参数
+     * @throws Exception 异常
+     */
     private static void requireTransportCompression(ShellJSchTestHosts.Host host, boolean enabled) throws Exception {
         try (ShellSSHClient client = new ShellSSHClient(host.newConnect())) {
             client.getShellConnect().setEnableCompress(enabled);
@@ -82,6 +102,12 @@ public final class ShellJSchCompressionRegression {
         }
     }
 
+    /**
+     * 校验文件Compression
+     *
+     * @param client 客户端
+     * @throws Exception 异常
+     */
     private static void requireFileCompression(ShellSSHClient client) throws Exception {
         String token = UUID.randomUUID().toString();
         Path local = Files.createTempFile("easyshell-compress-", ".txt");
@@ -131,6 +157,12 @@ public final class ShellJSchCompressionRegression {
         }
     }
 
+    /**
+     * 校验SftpTransfer
+     *
+     * @param client 客户端
+     * @throws Exception 异常
+     */
     private static void requireSftpTransfer(ShellSSHClient client) throws Exception {
         String token = UUID.randomUUID().toString();
         String remote = "/tmp/easyshell-jsch-compress-sftp-" + token + ".bin";
@@ -153,20 +185,45 @@ public final class ShellJSchCompressionRegression {
         }
     }
 
+    /**
+     * 获取sha256
+     *
+     * @param bytes 字节数组
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private static String sha256(byte[] bytes) throws Exception {
         return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
     }
 
+    /**
+     * 引用
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String quote(String value) {
         return "'" + value.replace("'", "'\"'\"'") + "'";
     }
 
+    /**
+     * 校验
+     *
+     * @param condition 条件
+     * @param message 消息
+     */
     private static void require(boolean condition, String message) {
         if (!condition) {
             throw new IllegalStateException(message);
         }
     }
 
+    /**
+     * 校验NotBlank
+     *
+     * @param value 值
+     * @param message 消息
+     */
     private static void requireNotBlank(String value, String message) {
         require(value != null && !value.isBlank(), message);
     }

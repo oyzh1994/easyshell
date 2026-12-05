@@ -50,6 +50,11 @@ import java.util.stream.Collectors;
  */
 
 public class ShellRedisKeyUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellRedisKeyUtil() {
+    }
 
     // /**
     //  * 是否被过滤

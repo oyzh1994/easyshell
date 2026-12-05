@@ -14,7 +14,7 @@ import java.util.List;
  * HTTP 请求集合。
  *
  * @author oyzh
- * @since 2026-11-07
+ * @since 2026-11-08
  */
 @Table("t_http_collection")
 public class ShellHttpCollection implements Serializable {
@@ -46,30 +46,65 @@ public class ShellHttpCollection implements Serializable {
     @JSONField(serialize = false, deserialize = false)
     private transient List<ShellHttpRequest> requests = new ArrayList<>();
 
+    /**
+     * 获取标识
+     *
+     * @return 获取到的标识
+     */
     public String getId() {
         return id;
     }
 
+    /**
+     * 设置标识
+     *
+     * @param id 标识
+     */
     public void setId(String id) {
         this.id = id;
     }
 
+    /**
+     * 获取Iid
+     *
+     * @return 获取到的Iid
+     */
     public String getIid() {
         return iid;
     }
 
+    /**
+     * 设置Iid
+     *
+     * @param iid 参数
+     */
     public void setIid(String iid) {
         this.iid = iid;
     }
 
+    /**
+     * 获取名称
+     *
+     * @return 获取到的名称
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * 设置名称
+     *
+     * @param name 名称
+     */
     public void setName(String name) {
         this.name = name;
     }
 
+    /**
+     * 获取Requests
+     *
+     * @return 获取到的Requests
+     */
     public List<ShellHttpRequest> getRequests() {
         if (requests == null) {
             requests = new ArrayList<>();
@@ -77,6 +112,11 @@ public class ShellHttpCollection implements Serializable {
         return requests;
     }
 
+    /**
+     * 设置Requests
+     *
+     * @param requests 参数
+     */
     public void setRequests(List<ShellHttpRequest> requests) {
         this.requests = requests;
     }

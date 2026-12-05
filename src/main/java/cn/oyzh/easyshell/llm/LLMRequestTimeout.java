@@ -14,18 +14,39 @@ public enum LLMRequestTimeout {
 
     private final int minutes;
 
+    /**
+     * 构造LLMRequestTimeout实例
+     *
+     * @param minutes 参数
+     */
     LLMRequestTimeout(int minutes) {
         this.minutes = minutes;
     }
 
+    /**
+     * 获取Minutes
+     *
+     * @return 获取到的Minutes
+     */
     public int getMinutes() {
         return this.minutes;
     }
 
+    /**
+     * 获取时长
+     *
+     * @return 获取到的时长
+     */
     public Duration getDuration() {
         return this == UNLIMITED ? null : Duration.ofMinutes(this.minutes);
     }
 
+    /**
+     * 从Minutes
+     *
+     * @param minutes 参数
+     * @return 处理结果
+     */
     public static LLMRequestTimeout fromMinutes(Integer minutes) {
         if (minutes != null) {
             for (LLMRequestTimeout timeout : values()) {

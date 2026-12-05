@@ -19,7 +19,7 @@ import java.util.regex.Pattern;
  * 本类保留创建 SQL 的解析与生成逻辑。</p>
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class SQLiteTrigger extends DBObject implements DBTrigger, ObjectCopier<SQLiteTrigger> {
 
@@ -44,11 +44,6 @@ public class SQLiteTrigger extends DBObject implements DBTrigger, ObjectCopier<S
         this.setName(name);
     }
 
-    /**
-     * SQLite 触发器还要求主体非空
-     *
-     * @return 结果
-     */
     @Override
     public boolean isInvalid() {
         return StringUtil.isBlank(this.getName()) || StringUtil.isBlank(this.getDefinition());
@@ -92,6 +87,12 @@ public class SQLiteTrigger extends DBObject implements DBTrigger, ObjectCopier<S
         return SQLiteGeneratorUtil.stripSemicolon(sql);
     }
 
+    /**
+     * 获取trigger内容
+     *
+     * @param createSql 创建SQL
+     * @return 结果字符串
+     */
     private static String triggerBody(String createSql) {
         int begin = SQLiteGeneratorUtil.keywordIndex(createSql, "BEGIN", 0);
         if (begin < 0) {

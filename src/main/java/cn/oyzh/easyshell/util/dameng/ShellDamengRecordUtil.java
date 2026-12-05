@@ -34,7 +34,20 @@ import java.util.List;
  * @since 2025-11-06
  */
 public class ShellDamengRecordUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellDamengRecordUtil() {
+    }
 
+    /**
+     * 获取节点
+     *
+     * @param property 属性
+     * @param object 对象
+     * @param column 列
+     * @return 获取到的节点
+     */
     public static Node getNode(DamengRecordProperty property, Object object, DamengColumn column) {
         object = ShellDamengDataUtil.valueStandardization(column, object);
         Node node;
@@ -116,6 +129,13 @@ public class ShellDamengRecordUtil {
         return node;
     }
 
+    /**
+     * 格式化值
+     *
+     * @param object 对象
+     * @param column 列
+     * @return 结果字符串
+     */
     public static String formatValue(Object object, DamengColumn column) {
         object = ShellDamengDataUtil.valueStandardization(column, object);
         String val = null;
@@ -192,6 +212,12 @@ public class ShellDamengRecordUtil {
     //        return contextMenu;
     //    }
 
+    /**
+     * 获取列MenuItem
+     *
+     * @param property 属性
+     * @return 获取到的列MenuItem
+     */
     public static List<FXMenuItem> getColumnMenuItem(DamengRecordProperty property) {
         List<FXMenuItem> menuItems = new ArrayList<>();
         FXMenuItem copy = MenuItemHelper.copy_no_graphic(property::vCopy);

@@ -83,6 +83,11 @@ public class TreeLazyCountAllDatabaseTest {
      */
     private static final List<Object[]> NODES = new ArrayList<>();
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Exception 异常
+     */
     @BeforeClass
     public static void setUp() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -153,10 +158,22 @@ public class TreeLazyCountAllDatabaseTest {
         assertTrue("未覆盖到所有数据库类型节点", NODES.size() >= 33);
     }
 
+    /**
+     * 添加
+     *
+     * @param view 视图
+     * @param node 节点
+     * @param getter 参数
+     */
     private static void add(RichTreeView view, RichTreeItem<?> node, String getter) {
         NODES.add(new Object[]{node.getClass().getSimpleName(), node, getter});
     }
 
+    /**
+     * 执行类型节点CountsAreLazyLoaded处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void typeNodeCountsAreLazyLoaded() throws Throwable {
         runOnFx(() -> NODES.forEach(node -> {

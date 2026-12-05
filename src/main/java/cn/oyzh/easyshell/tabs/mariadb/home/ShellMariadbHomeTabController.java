@@ -13,7 +13,7 @@ import javafx.fxml.Initializable;
  * MariaDB 主页标签页控制器
  *
  * @author oyzh
- * @since 2026-10-09
+ * @since 2025-11-10
  */
 public class ShellMariadbHomeTabController extends RichTabController implements Initializable {
 

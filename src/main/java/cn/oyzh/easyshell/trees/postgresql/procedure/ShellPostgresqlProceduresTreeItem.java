@@ -19,7 +19,7 @@ import java.util.List;
  * Postgresql数据库树过程类型节点
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2025-11-06
  */
 public class ShellPostgresqlProceduresTreeItem extends ShellDBProcedureGroupTreeItem<ShellDBObjectGroupTreeItemValue, PostgresqlProcedure, ShellPostgresqlClient, ShellPostgresqlSchemaTreeItem> {
 

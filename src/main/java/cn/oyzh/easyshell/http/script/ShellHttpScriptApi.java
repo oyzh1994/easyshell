@@ -37,6 +37,11 @@ public class ShellHttpScriptApi {
 
     private final Response response;
 
+    /**
+     * 构造ShellHttpScriptApi实例
+     *
+     * @param context 上下文
+     */
     public ShellHttpScriptApi(ShellHttpScriptContext context) {
         this.context = context;
         this.environment = new Environment(context);
@@ -45,18 +50,38 @@ public class ShellHttpScriptApi {
         this.response = new Response(context);
     }
 
+    /**
+     * 获取Environment
+     *
+     * @return 获取到的Environment
+     */
     public Environment getEnvironment() {
         return environment;
     }
 
+    /**
+     * 获取Variables
+     *
+     * @return 获取到的Variables
+     */
     public Variables getVariables() {
         return variables;
     }
 
+    /**
+     * 获取请求
+     *
+     * @return 获取到的请求
+     */
     public Request getRequest() {
         return request;
     }
 
+    /**
+     * 获取响应
+     *
+     * @return 获取到的响应
+     */
     public Response getResponse() {
         return response;
     }
@@ -99,110 +124,233 @@ public class ShellHttpScriptApi {
 
         private final boolean negate;
 
+        /**
+         * 构造Expect实例
+         *
+         * @param actual 参数
+         */
         private Expect(Object actual) {
             this(actual, false);
         }
 
+        /**
+         * 构造Expect实例
+         *
+         * @param actual 参数
+         * @param negate 参数
+         */
         private Expect(Object actual, boolean negate) {
             this.actual = actual;
             this.negate = negate;
         }
 
+        /**
+         * 获取To
+         *
+         * @return 获取到的To
+         */
         public Expect getTo() {
             return this;
         }
 
+        /**
+         * 获取Be
+         *
+         * @return 获取到的Be
+         */
         public Expect getBe() {
             return this;
         }
 
+        /**
+         * 获取Have
+         *
+         * @return 获取到的Have
+         */
         public Expect getHave() {
             return this;
         }
 
+        /**
+         * 获取
+         *
+         * @return 获取到的
+         */
         public Expect getAn() {
             return this;
         }
 
+        /**
+         * 获取Not
+         *
+         * @return 获取到的Not
+         */
         public Expect getNot() {
             return new Expect(this.actual, !this.negate);
         }
 
+        /**
+         * 执行equal处理
+         *
+         * @param expected 参数
+         */
         public void equal(Object expected) {
             this.assertion(Objects.equals(this.actual, expected),
                     "Expected " + expected + " but got " + this.actual);
         }
 
+        /**
+         * 执行eql处理
+         *
+         * @param expected 参数
+         */
         public void eql(Object expected) {
             this.equal(expected);
         }
 
+        /**
+         * 执行处理
+         *
+         * @param type 类型
+         */
         public void a(Object type) {
             this.assertion(this.isType(type), "Expected " + type + " but got " + this.actual);
         }
 
+        /**
+         * 执行处理
+         *
+         * @param type 类型
+         */
         public void an(Object type) {
             this.a(type);
         }
 
+        /**
+         * 执行include处理
+         *
+         * @param expected 参数
+         */
         public void include(Object expected) {
             this.assertion(this.contains(expected), "Expected value to include " + expected);
         }
 
+        /**
+         * 执行contain处理
+         *
+         * @param expected 参数
+         */
         public void contain(Object expected) {
             this.include(expected);
         }
 
+        /**
+         * 执行属性处理
+         *
+         * @param name 名称
+         */
         public void property(String name) {
             this.assertion(this.hasProperty(name), "Expected property " + name);
         }
 
+        /**
+         * 执行长度处理
+         *
+         * @param length 长度
+         */
         public void lengthOf(int length) {
             this.assertion(this.length() == length,
                     "Expected length " + length + " but got " + this.length());
         }
 
+        /**
+         * 执行above处理
+         *
+         * @param expected 参数
+         */
         public void above(Object expected) {
             this.assertion(this.compare(expected) > 0, "Expected value above " + expected);
         }
 
+        /**
+         * 执行below处理
+         *
+         * @param expected 参数
+         */
         public void below(Object expected) {
             this.assertion(this.compare(expected) < 0, "Expected value below " + expected);
         }
 
+        /**
+         * 匹配
+         *
+         * @param regex 正则
+         */
         public void match(String regex) {
             this.assertion(this.actual != null
                             && Pattern.compile(regex).matcher(String.valueOf(this.actual)).find(),
                     "Expected value to match " + regex);
         }
 
+        /**
+         * 获取True
+         *
+         * @return 是否满足条件
+         */
         public boolean getTrue() {
             this.assertion(Boolean.TRUE.equals(this.actual), "Expected true but got " + this.actual);
             return true;
         }
 
+        /**
+         * 获取False
+         *
+         * @return 是否满足条件
+         */
         public boolean getFalse() {
             this.assertion(Boolean.FALSE.equals(this.actual), "Expected false but got " + this.actual);
             return true;
         }
 
+        /**
+         * 获取Null
+         *
+         * @return 是否满足条件
+         */
         public boolean getNull() {
             this.assertion(this.actual == null, "Expected null but got " + this.actual);
             return true;
         }
 
+        /**
+         * 获取Ok
+         *
+         * @return 是否满足条件
+         */
         public boolean getOk() {
             this.assertion(this.actual != null && !Boolean.FALSE.equals(this.actual),
                     "Expected truthy value");
             return true;
         }
 
+        /**
+         * 执行assertion处理
+         *
+         * @param condition 条件
+         * @param message 消息
+         */
         private void assertion(boolean condition, String message) {
             if (this.negate ? condition : !condition) {
                 throw new AssertionError(message);
             }
         }
 
+        /**
+         * 判断是否为类型
+         *
+         * @param type 类型
+         * @return 是否满足条件
+         */
         private boolean isType(Object type) {
             if (this.actual == null) {
                 return "null".equalsIgnoreCase(String.valueOf(type));
@@ -219,6 +367,12 @@ public class ShellHttpScriptApi {
             };
         }
 
+        /**
+         * 判断是否操作
+         *
+         * @param expected 参数
+         * @return 是否满足条件
+         */
         private boolean contains(Object expected) {
             if (this.actual instanceof CharSequence text) {
                 return expected != null && text.toString().contains(String.valueOf(expected));
@@ -240,10 +394,21 @@ public class ShellHttpScriptApi {
             return false;
         }
 
+        /**
+         * 判断是否包含属性
+         *
+         * @param name 名称
+         * @return 是否满足条件
+         */
         private boolean hasProperty(String name) {
             return this.actual instanceof Map<?, ?> map && map.containsKey(name);
         }
 
+        /**
+         * 获取长度
+         *
+         * @return 处理结果
+         */
         private int length() {
             if (this.actual instanceof CharSequence text) {
                 return text.length();
@@ -257,6 +422,12 @@ public class ShellHttpScriptApi {
             return -1;
         }
 
+        /**
+         * 比较大小
+         *
+         * @param expected 参数
+         * @return 处理结果
+         */
         private int compare(Object expected) {
             if (!(this.actual instanceof Number left) || !(expected instanceof Number right)) {
                 return 0;
@@ -272,10 +443,21 @@ public class ShellHttpScriptApi {
 
         private final ShellHttpScriptContext context;
 
+        /**
+         * 构造Environment实例
+         *
+         * @param context 上下文
+         */
         private Environment(ShellHttpScriptContext context) {
             this.context = context;
         }
 
+        /**
+         * 获取
+         *
+         * @param key 键
+         * @return 获取到的结果
+         */
         public String get(String key) {
             ShellHttpEnvironment environment = this.context.getEnvironment();
             if (environment != null) {
@@ -288,6 +470,12 @@ public class ShellHttpScriptApi {
             return this.context.getVariables().get(key);
         }
 
+        /**
+         * 设置
+         *
+         * @param key 键
+         * @param value 值
+         */
         public void set(String key, Object value) {
             String text = value == null ? "" : String.valueOf(value);
             this.context.getVariables().put(key, text);
@@ -312,10 +500,19 @@ public class ShellHttpScriptApi {
             ShellHttpEnvironmentStore.INSTANCE.update(environment);
         }
 
+        /**
+         * 判断是否操作
+         *
+         * @param key 键
+         * @return 是否满足条件
+         */
         public boolean has(String key) {
             return this.get(key) != null;
         }
 
+        /**
+         * 清空
+         */
         public void clear() {
             this.context.getVariables().clear();
             ShellHttpEnvironment environment = this.context.getEnvironment();
@@ -326,6 +523,11 @@ public class ShellHttpScriptApi {
             ShellHttpEnvironmentStore.INSTANCE.update(environment);
         }
 
+        /**
+         * 执行unset处理
+         *
+         * @param key 键
+         */
         public void unset(String key) {
             this.context.getVariables().remove(key);
             ShellHttpEnvironment environment = this.context.getEnvironment();
@@ -344,26 +546,57 @@ public class ShellHttpScriptApi {
 
         private final ShellHttpScriptContext context;
 
+        /**
+         * 构造Variables实例
+         *
+         * @param context 上下文
+         */
         private Variables(ShellHttpScriptContext context) {
             this.context = context;
         }
 
+        /**
+         * 获取
+         *
+         * @param key 键
+         * @return 获取到的结果
+         */
         public String get(String key) {
             return this.context.getVariables().get(key);
         }
 
+        /**
+         * 设置
+         *
+         * @param key 键
+         * @param value 值
+         */
         public void set(String key, Object value) {
             this.context.getVariables().put(key, value == null ? "" : String.valueOf(value));
         }
 
+        /**
+         * 判断是否操作
+         *
+         * @param key 键
+         * @return 是否满足条件
+         */
         public boolean has(String key) {
             return this.context.getVariables().containsKey(key);
         }
 
+        /**
+         * 清空
+         */
         public void clear() {
             this.context.getVariables().clear();
         }
 
+        /**
+         * 执行unset处理
+         *
+         * @param key 键
+         */
         public void unset(String key) {
             this.context.getVariables().remove(key);
         }
@@ -376,34 +609,74 @@ public class ShellHttpScriptApi {
 
         private final ShellHttpScriptContext context;
 
+        /**
+         * 构造Request实例
+         *
+         * @param context 上下文
+         */
         private Request(ShellHttpScriptContext context) {
             this.context = context;
         }
 
+        /**
+         * 获取URL
+         *
+         * @return 获取到的URL
+         */
         public RequestUrl getUrl() {
             return new RequestUrl(this.context);
         }
 
+        /**
+         * 设置URL
+         *
+         * @param url URL
+         */
         public void setUrl(String url) {
             this.context.getRequest().setUrl(url);
         }
 
+        /**
+         * 获取内容
+         *
+         * @return 获取到的内容
+         */
         public RequestBody getBody() {
             return new RequestBody(this.context);
         }
 
+        /**
+         * 添加查询参数
+         *
+         * @param query 查询
+         */
         public void addQueryParams(String query) {
             this.getUrl().addQueryParams(query);
         }
 
+        /**
+         * 获取方法
+         *
+         * @return 获取到的方法
+         */
         public String getMethod() {
             return this.context.getRequest().getMethod();
         }
 
+        /**
+         * 设置方法
+         *
+         * @param method 方法
+         */
         public void setMethod(String method) {
             this.context.getRequest().setMethod(method);
         }
 
+        /**
+         * 获取Headers
+         *
+         * @return 获取到的Headers
+         */
         public RequestHeaders getHeaders() {
             return new RequestHeaders(this.context.getRequest());
         }
@@ -416,14 +689,29 @@ public class ShellHttpScriptApi {
 
         private final ShellHttpScriptContext context;
 
+        /**
+         * 构造RequestUrl实例
+         *
+         * @param context 上下文
+         */
         private RequestUrl(ShellHttpScriptContext context) {
             this.context = context;
         }
 
+        /**
+         * 获取查询
+         *
+         * @return 获取到的查询
+         */
         public RequestQuery getQuery() {
             return new RequestQuery(this.context);
         }
 
+        /**
+         * 添加查询参数
+         *
+         * @param query 查询
+         */
         public void addQueryParams(String query) {
             if (StringUtil.isBlank(query)) {
                 return;
@@ -434,6 +722,11 @@ public class ShellHttpScriptApi {
             }
         }
 
+        /**
+         * 添加查询参数
+         *
+         * @param object 对象
+         */
         public void addQueryParams(Object object) {
             String key = property(object, "key");
             String value = property(object, "value");
@@ -455,10 +748,21 @@ public class ShellHttpScriptApi {
 
         private final ShellHttpScriptContext context;
 
+        /**
+         * 构造RequestQuery实例
+         *
+         * @param context 上下文
+         */
         private RequestQuery(ShellHttpScriptContext context) {
             this.context = context;
         }
 
+        /**
+         * 获取
+         *
+         * @param key 键
+         * @return 获取到的结果
+         */
         public String get(String key) {
             for (ShellHttpKeyValue row : this.context.getRequest().getParams()) {
                 if (row != null && row.isEnabled() && StringUtil.equals(row.getKey(), key)) {
@@ -468,14 +772,31 @@ public class ShellHttpScriptApi {
             return null;
         }
 
+        /**
+         * 判断是否操作
+         *
+         * @param key 键
+         * @return 是否满足条件
+         */
         public boolean has(String key) {
             return this.get(key) != null;
         }
 
+        /**
+         * 添加
+         *
+         * @param key 键
+         * @param value 值
+         */
         public void add(String key, String value) {
             this.context.getRequest().getParams().add(new ShellHttpKeyValue(key, value));
         }
 
+        /**
+         * 添加
+         *
+         * @param object 对象
+         */
         public void add(Object object) {
             String key = property(object, "key");
             String value = property(object, "value");
@@ -484,11 +805,21 @@ public class ShellHttpScriptApi {
             }
         }
 
+        /**
+         * 删除
+         *
+         * @param key 键
+         */
         public void remove(String key) {
             this.context.getRequest().getParams().removeIf(
                     row -> row != null && StringUtil.equals(row.getKey(), key));
         }
 
+        /**
+         * 转换为对象
+         *
+         * @return 结果字符串
+         */
         public Map<String, String> toObject() {
             Map<String, String> values = new java.util.LinkedHashMap<>();
             for (ShellHttpKeyValue row : this.context.getRequest().getParams()) {
@@ -507,10 +838,20 @@ public class ShellHttpScriptApi {
 
         private final ShellHttpScriptContext context;
 
+        /**
+         * 构造RequestBody实例
+         *
+         * @param context 上下文
+         */
         private RequestBody(ShellHttpScriptContext context) {
             this.context = context;
         }
 
+        /**
+         * 获取模式
+         *
+         * @return 获取到的模式
+         */
         public String getMode() {
             String type = this.context.getRequest().getBodyType();
             if (ShellHttpRequest.BODY_RAW.equalsIgnoreCase(type)) {
@@ -528,19 +869,39 @@ public class ShellHttpScriptApi {
             return "none";
         }
 
+        /**
+         * 获取Raw
+         *
+         * @return 获取到的Raw
+         */
         public String getRaw() {
             return this.context.getRequest().getBody();
         }
 
+        /**
+         * 设置Raw
+         *
+         * @param raw 参数
+         */
         public void setRaw(String raw) {
             this.context.getRequest().setBody(raw);
             this.context.getRequest().setBodyType(ShellHttpRequest.BODY_RAW);
         }
 
+        /**
+         * 获取Urlencoded
+         *
+         * @return 获取到的Urlencoded
+         */
         public RequestFormRows getUrlencoded() {
             return new RequestFormRows(this.context);
         }
 
+        /**
+         * 获取Formdata
+         *
+         * @return 获取到的Formdata
+         */
         public RequestFormRows getFormdata() {
             return new RequestFormRows(this.context);
         }
@@ -553,10 +914,21 @@ public class ShellHttpScriptApi {
 
         private final ShellHttpScriptContext context;
 
+        /**
+         * 构造RequestFormRows实例
+         *
+         * @param context 上下文
+         */
         private RequestFormRows(ShellHttpScriptContext context) {
             this.context = context;
         }
 
+        /**
+         * 获取
+         *
+         * @param key 键
+         * @return 获取到的结果
+         */
         public String get(String key) {
             for (ShellHttpKeyValue row : this.context.getRequest().getFormBody()) {
                 if (row != null && row.isEnabled() && StringUtil.equals(row.getKey(), key)) {
@@ -566,10 +938,21 @@ public class ShellHttpScriptApi {
             return null;
         }
 
+        /**
+         * 添加
+         *
+         * @param key 键
+         * @param value 值
+         */
         public void add(String key, String value) {
             this.context.getRequest().getFormBody().add(new ShellHttpKeyValue(key, value));
         }
 
+        /**
+         * 添加
+         *
+         * @param object 对象
+         */
         public void add(Object object) {
             String key = property(object, "key");
             String value = property(object, "value");
@@ -578,11 +961,21 @@ public class ShellHttpScriptApi {
             }
         }
 
+        /**
+         * 删除
+         *
+         * @param key 键
+         */
         public void remove(String key) {
             this.context.getRequest().getFormBody().removeIf(
                     row -> row != null && StringUtil.equals(row.getKey(), key));
         }
 
+        /**
+         * 转换为对象
+         *
+         * @return 结果字符串
+         */
         public Map<String, String> toObject() {
             Map<String, String> values = new java.util.LinkedHashMap<>();
             for (ShellHttpKeyValue row : this.context.getRequest().getFormBody()) {
@@ -601,10 +994,21 @@ public class ShellHttpScriptApi {
 
         private final ShellHttpRequest request;
 
+        /**
+         * 构造RequestHeaders实例
+         *
+         * @param request 请求
+         */
         private RequestHeaders(ShellHttpRequest request) {
             this.request = request;
         }
 
+        /**
+         * 获取
+         *
+         * @param key 键
+         * @return 获取到的结果
+         */
         public String get(String key) {
             for (ShellHttpKeyValue row : this.request.getHeaders()) {
                 if (row != null && row.isEnabled() && StringUtil.equals(row.getKey(), key)) {
@@ -614,10 +1018,21 @@ public class ShellHttpScriptApi {
             return null;
         }
 
+        /**
+         * 判断是否操作
+         *
+         * @param key 键
+         * @return 是否满足条件
+         */
         public boolean has(String key) {
             return this.get(key) != null;
         }
 
+        /**
+         * 转换为对象
+         *
+         * @return 结果字符串
+         */
         public Map<String, String> toObject() {
             Map<String, String> values = new java.util.LinkedHashMap<>();
             for (ShellHttpKeyValue row : this.request.getHeaders()) {
@@ -628,10 +1043,21 @@ public class ShellHttpScriptApi {
             return values;
         }
 
+        /**
+         * 添加
+         *
+         * @param key 键
+         * @param value 值
+         */
         public void add(String key, String value) {
             this.request.getHeaders().add(new ShellHttpKeyValue(key, value));
         }
 
+        /**
+         * 添加
+         *
+         * @param object 对象
+         */
         public void add(Object object) {
             String key = property(object, "key");
             String value = property(object, "value");
@@ -640,6 +1066,12 @@ public class ShellHttpScriptApi {
             }
         }
 
+        /**
+         * 执行upsert处理
+         *
+         * @param key 键
+         * @param value 值
+         */
         public void upsert(String key, String value) {
             for (ShellHttpKeyValue row : this.request.getHeaders()) {
                 if (row != null && StringUtil.equals(row.getKey(), key)) {
@@ -651,6 +1083,11 @@ public class ShellHttpScriptApi {
             this.add(key, value);
         }
 
+        /**
+         * 删除
+         *
+         * @param key 键
+         */
         public void remove(String key) {
             this.request.getHeaders().removeIf(row -> row != null && StringUtil.equals(row.getKey(), key));
         }
@@ -663,40 +1100,80 @@ public class ShellHttpScriptApi {
 
         private final ShellHttpScriptContext context;
 
+        /**
+         * 构造Response实例
+         *
+         * @param context 上下文
+         */
         private Response(ShellHttpScriptContext context) {
             this.context = context;
         }
 
+        /**
+         * 获取代码
+         *
+         * @return 获取到的代码
+         */
         public int getCode() {
             ShellHttpResponse response = this.context.getResponse();
             return response == null ? 0 : response.getStatusCode();
         }
 
+        /**
+         * 获取状态
+         *
+         * @return 获取到的状态
+         */
         public String getStatus() {
             ShellHttpResponse response = this.context.getResponse();
             return response == null ? null : response.getStatusText();
         }
 
+        /**
+         * 获取响应时间
+         *
+         * @return 获取到的响应时间
+         */
         public long getResponseTime() {
             ShellHttpResponse response = this.context.getResponse();
             return response == null ? 0 : response.getDurationMs();
         }
 
+        /**
+         * 获取响应大小
+         *
+         * @return 获取到的响应大小
+         */
         public long getResponseSize() {
             ShellHttpResponse response = this.context.getResponse();
             return response == null ? 0 : response.getSize();
         }
 
+        /**
+         * 获取Content类型
+         *
+         * @return 获取到的Content类型
+         */
         public String getContentType() {
             ShellHttpResponse response = this.context.getResponse();
             return response == null ? null : response.getContentType();
         }
 
+        /**
+         * 获取文本
+         *
+         * @return 结果字符串
+         */
         public String text() {
             ShellHttpResponse response = this.context.getResponse();
             return response == null ? null : response.getBody();
         }
 
+        /**
+         * 获取JSON
+         *
+         * @return 处理结果
+         */
         public Object json() {
             String text = this.text();
             if (StringUtil.isBlank(text)) {
@@ -705,18 +1182,38 @@ public class ShellHttpScriptApi {
             return JSONUtil.parseObject(text);
         }
 
+        /**
+         * 获取Headers
+         *
+         * @return 获取到的Headers
+         */
         public ResponseHeaders getHeaders() {
             return new ResponseHeaders(this.context.getResponse());
         }
 
+        /**
+         * 获取headers
+         *
+         * @return 处理结果
+         */
         public ResponseHeaders headers() {
             return this.getHeaders();
         }
 
+        /**
+         * 获取Cookies
+         *
+         * @return 获取到的Cookies
+         */
         public ResponseCookies getCookies() {
             return new ResponseCookies(this.context.getResponse());
         }
 
+        /**
+         * 获取To
+         *
+         * @return 获取到的To
+         */
         public To getTo() {
             return new To(this.context);
         }
@@ -731,15 +1228,30 @@ public class ShellHttpScriptApi {
 
         private final Have have;
 
+        /**
+         * 构造To实例
+         *
+         * @param context 上下文
+         */
         private To(ShellHttpScriptContext context) {
             this.context = context;
             this.have = new Have(context);
         }
 
+        /**
+         * 获取Have
+         *
+         * @return 获取到的Have
+         */
         public Have getHave() {
             return this.have;
         }
 
+        /**
+         * 获取Be
+         *
+         * @return 获取到的Be
+         */
         public Be getBe() {
             return new Be(this.context);
         }
@@ -752,10 +1264,20 @@ public class ShellHttpScriptApi {
 
         private final ShellHttpScriptContext context;
 
+        /**
+         * 构造Have实例
+         *
+         * @param context 上下文
+         */
         private Have(ShellHttpScriptContext context) {
             this.context = context;
         }
 
+        /**
+         * 执行状态处理
+         *
+         * @param code 代码
+         */
         public void status(int code) {
             ShellHttpResponse response = this.context.getResponse();
             int actual = response == null ? 0 : response.getStatusCode();
@@ -764,6 +1286,11 @@ public class ShellHttpScriptApi {
             }
         }
 
+        /**
+         * 执行头信息处理
+         *
+         * @param name 名称
+         */
         public void header(String name) {
             ShellHttpResponse response = this.context.getResponse();
             if (response == null || response.getHeaders() == null
@@ -772,6 +1299,12 @@ public class ShellHttpScriptApi {
             }
         }
 
+        /**
+         * 执行头信息处理
+         *
+         * @param name 名称
+         * @param value 值
+         */
         public void header(String name, String value) {
             ShellHttpResponse response = this.context.getResponse();
             String actual = response == null ? null : response.getHeaders().entrySet().stream()
@@ -784,6 +1317,11 @@ public class ShellHttpScriptApi {
             }
         }
 
+        /**
+         * 执行内容处理
+         *
+         * @param expected 参数
+         */
         public void body(String expected) {
             ShellHttpResponse response = this.context.getResponse();
             String actual = response == null ? null : response.getBody();
@@ -792,6 +1330,9 @@ public class ShellHttpScriptApi {
             }
         }
 
+        /**
+         * 执行JSON内容处理
+         */
         public void jsonBody() {
             ShellHttpResponse response = this.context.getResponse();
             if (response == null || StringUtil.isBlank(response.getBody())
@@ -808,69 +1349,145 @@ public class ShellHttpScriptApi {
 
         private final ShellHttpScriptContext context;
 
+        /**
+         * 构造Be实例
+         *
+         * @param context 上下文
+         */
         private Be(ShellHttpScriptContext context) {
             this.context = context;
         }
 
+        /**
+         * 获取Ok
+         *
+         * @return 是否满足条件
+         */
         public boolean getOk() {
             return this.ok();
         }
 
+        /**
+         * 判断是否ok
+         *
+         * @return 是否满足条件
+         */
         public boolean ok() {
             this.check(this.status() >= 200 && this.status() < 300, "ok");
             return true;
         }
 
+        /**
+         * 获取Success
+         *
+         * @return 是否满足条件
+         */
         public boolean getSuccess() {
             return this.success();
         }
 
+        /**
+         * 判断是否success
+         *
+         * @return 是否满足条件
+         */
         public boolean success() {
             this.check(this.status() >= 200 && this.status() < 300, "success");
             return true;
         }
 
+        /**
+         * 获取客户端错误
+         *
+         * @return 是否满足条件
+         */
         public boolean getClientError() {
             return this.clientError();
         }
 
+        /**
+         * 判断是否客户端错误
+         *
+         * @return 是否满足条件
+         */
         public boolean clientError() {
             this.check(this.status() >= 400 && this.status() < 500, "client error");
             return true;
         }
 
+        /**
+         * 获取服务端错误
+         *
+         * @return 是否满足条件
+         */
         public boolean getServerError() {
             return this.serverError();
         }
 
+        /**
+         * 判断是否服务端错误
+         *
+         * @return 是否满足条件
+         */
         public boolean serverError() {
             this.check(this.status() >= 500 && this.status() < 600, "server error");
             return true;
         }
 
+        /**
+         * 获取错误
+         *
+         * @return 是否满足条件
+         */
         public boolean getError() {
             return this.error();
         }
 
+        /**
+         * 判断是否错误
+         *
+         * @return 是否满足条件
+         */
         public boolean error() {
             this.check(this.status() >= 400, "error");
             return true;
         }
 
+        /**
+         * 获取Redirect
+         *
+         * @return 是否满足条件
+         */
         public boolean getRedirect() {
             return this.redirect();
         }
 
+        /**
+         * 判断是否redirect
+         *
+         * @return 是否满足条件
+         */
         public boolean redirect() {
             this.check(this.status() >= 300 && this.status() < 400, "redirect");
             return true;
         }
 
+        /**
+         * 获取状态
+         *
+         * @return 处理结果
+         */
         private int status() {
             ShellHttpResponse response = this.context.getResponse();
             return response == null ? 0 : response.getStatusCode();
         }
 
+        /**
+         * 检查
+         *
+         * @param condition 条件
+         * @param type 类型
+         */
         private void check(boolean condition, String type) {
             if (!condition) {
                 throw new AssertionError("Expected response to be " + type
@@ -886,10 +1503,21 @@ public class ShellHttpScriptApi {
 
         private final ShellHttpResponse response;
 
+        /**
+         * 构造ResponseHeaders实例
+         *
+         * @param response 响应
+         */
         private ResponseHeaders(ShellHttpResponse response) {
             this.response = response;
         }
 
+        /**
+         * 获取
+         *
+         * @param key 键
+         * @return 获取到的结果
+         */
         public String get(String key) {
             if (this.response == null || this.response.getHeaders() == null) {
                 return null;
@@ -903,10 +1531,21 @@ public class ShellHttpScriptApi {
             return values == null || values.isEmpty() ? null : values.getFirst();
         }
 
+        /**
+         * 判断是否操作
+         *
+         * @param key 键
+         * @return 是否满足条件
+         */
         public boolean has(String key) {
             return this.get(key) != null;
         }
 
+        /**
+         * 转换为对象
+         *
+         * @return 结果字符串
+         */
         public Map<String, String> toObject() {
             Map<String, String> values = new java.util.LinkedHashMap<>();
             if (this.response != null && this.response.getHeaders() != null) {
@@ -927,10 +1566,21 @@ public class ShellHttpScriptApi {
 
         private final ShellHttpResponse response;
 
+        /**
+         * 构造ResponseCookies实例
+         *
+         * @param response 响应
+         */
         private ResponseCookies(ShellHttpResponse response) {
             this.response = response;
         }
 
+        /**
+         * 获取
+         *
+         * @param name 名称
+         * @return 获取到的结果
+         */
         public ShellHttpCookie get(String name) {
             for (ShellHttpCookie cookie : ShellHttpCookie.parse(this.response)) {
                 if (StringUtil.equals(cookie.getName(), name)) {
@@ -940,10 +1590,21 @@ public class ShellHttpScriptApi {
             return null;
         }
 
+        /**
+         * 判断是否操作
+         *
+         * @param name 名称
+         * @return 是否满足条件
+         */
         public boolean has(String name) {
             return this.get(name) != null;
         }
 
+        /**
+         * 转换为对象
+         *
+         * @return 结果字符串
+         */
         public Map<String, String> toObject() {
             Map<String, String> values = new java.util.LinkedHashMap<>();
             for (ShellHttpCookie cookie : ShellHttpCookie.parse(this.response)) {
@@ -953,6 +1614,13 @@ public class ShellHttpScriptApi {
         }
     }
 
+    /**
+     * 获取属性
+     *
+     * @param object 对象
+     * @param name 名称
+     * @return 结果字符串
+     */
     private static String property(Object object, String name) {
         if (object instanceof ScriptObjectMirror mirror) {
             Object value = mirror.get(name);

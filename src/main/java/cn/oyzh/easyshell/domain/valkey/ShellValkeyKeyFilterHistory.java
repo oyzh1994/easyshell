@@ -62,42 +62,66 @@ public class ShellValkeyKeyFilterHistory implements ObjectComparator<ShellValkey
         return Objects.equals(this.pattern, t1.pattern);
     }
 
-    /** 获取数据id */
+    /**
+     * 获取数据id
+     */
     public String getUid() {
         return uid;
     }
 
-    /** 设置数据id */
+    /**
+     * 设置数据id
+     *
+     * @param uid 参数
+     */
     public void setUid(String uid) {
         this.uid = uid;
     }
 
-    /** 获取模式 */
+    /**
+     * 获取模式
+     */
     public String getPattern() {
         return pattern;
     }
 
-    /** 设置模式 */
+    /**
+     * 设置模式
+     *
+     * @param pattern 模式
+     */
     public void setPattern(String pattern) {
         this.pattern = pattern;
     }
 
-    /** 获取保存时间 */
+    /**
+     * 获取保存时间
+     */
     public long getSaveTime() {
         return saveTime;
     }
 
-    /** 设置保存时间 */
+    /**
+     * 设置保存时间
+     *
+     * @param saveTime 保存时间
+     */
     public void setSaveTime(long saveTime) {
         this.saveTime = saveTime;
     }
 
-    /** 获取连接id */
+    /**
+     * 获取连接id
+     */
     public String getIid() {
         return iid;
     }
 
-    /** 设置连接id */
+    /**
+     * 设置连接id
+     *
+     * @param iid 参数
+     */
     public void setIid(String iid) {
         this.iid = iid;
     }

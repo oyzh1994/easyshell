@@ -11,6 +11,11 @@ import cn.oyzh.easyshell.exception.valkey.ShellValkeyUnsupportedCommandException
  */
 
 public class ShellValkeyVersionUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellValkeyVersionUtil() {
+    }
 
     /**
      * 获取支持的版本

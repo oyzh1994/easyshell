@@ -30,7 +30,7 @@ import java.util.Map;
  * 由 ShellDb2TypeFileWriter/ShellDb2SqlTypeFileWriter 的方言逻辑合并而来。
  *
  * @author oyzh
- * @since 2026-12-03
+ * @since 2025-11-06
  */
 public class ShellDb2DataFormatter extends ShellDBDataFormatter {
 
@@ -111,18 +111,6 @@ public class ShellDb2DataFormatter extends ShellDBDataFormatter {
         return value.toString();
     }
 
-    /**
-     * XML 字段值处理
-     * <p>
-     * XML 的空元素无法区分 NULL 与空字符串（读取端只有一个空文本），
-     * 导出时必须写入 {@link ShellDb2DataImportHelper#encodeXmlValue} 的显式标记，
-     * 导入端的 {@code decodeXmlValue} 才能还原两者。
-     *
-     * @param dbColumn 字段
-     * @param value    原始值
-     * @param config   导出配置
-     * @return 写入值
-     */
     @Override
     public Object xmlValue(DBColumn dbColumn, Object value, DBDataExportConfig config) {
         return ShellDb2DataImportHelper.encodeXmlValue(
@@ -151,6 +139,12 @@ public class ShellDb2DataFormatter extends ShellDBDataFormatter {
         return ShellDb2DataImportHelper.encodeDelimitedValue(value);
     }
 
+    /**
+     * 判断是否为TimestampTz
+     *
+     * @param column 列
+     * @return 是否满足条件
+     */
     private static boolean isTimestampTz(Db2Column column) {
         String type = column.getType();
         return type != null

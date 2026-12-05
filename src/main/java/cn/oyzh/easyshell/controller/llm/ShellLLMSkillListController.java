@@ -58,6 +58,9 @@ public class ShellLLMSkillListController extends StageController {
 
     private boolean checking;
 
+    /**
+     * 添加
+     */
     @FXML
     private void add() {
         StageAdapter adapter = ShellViewFactory.addLLMSkill(this.getWindow());
@@ -67,6 +70,9 @@ public class ShellLLMSkillListController extends StageController {
         }
     }
 
+    /**
+     * 更新
+     */
     @FXML
     private void update() {
         LLMSkill skill = this.skillTableView.getSelectedItem();
@@ -79,6 +85,9 @@ public class ShellLLMSkillListController extends StageController {
         }
     }
 
+    /**
+     * 删除
+     */
     @FXML
     private void delete() {
         LLMSkill skill = this.skillTableView.getSelectedItem();
@@ -100,6 +109,9 @@ public class ShellLLMSkillListController extends StageController {
         MessageBox.okToast(I18nHelper.operationSuccess(), this.getWindow());
     }
 
+    /**
+     * 执行export处理
+     */
     @FXML
     private void export() {
         LLMSkill skill = this.skillTableView.getSelectedItem();
@@ -125,11 +137,17 @@ public class ShellLLMSkillListController extends StageController {
         }
     }
 
+    /**
+     * 刷新
+     */
     @FXML
     private void refresh() {
         this.checkAll();
     }
 
+    /**
+     * 检查All
+     */
     private void checkAll() {
         if (this.checking) {
             return;
@@ -185,6 +203,9 @@ public class ShellLLMSkillListController extends StageController {
         this.stage.hideOnEscape();
     }
 
+    /**
+     * 应用Filter
+     */
     private void applyFilter() {
         this.skillTableView.setItem(ShellLLMListSearchUtil.filter(
                 this.allItems,

@@ -8,7 +8,7 @@ import cn.oyzh.common.util.StringUtil;
  * 终端输出按任意块大小到达，OSC 序列和提示符都可能跨块，因此应持续复用同一个实例。
  *
  * @author oyzh
- * @since 2026-10-24
+ * @since 2026-10-25
  */
 public final class ShellWorkerDirResolver {
 

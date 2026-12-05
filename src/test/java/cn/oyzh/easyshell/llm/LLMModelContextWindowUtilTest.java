@@ -7,6 +7,9 @@ import static org.junit.Assert.assertTrue;
 
 public class LLMModelContextWindowUtilTest {
 
+    /**
+     * 执行defaultsTo256KSupportsExpectedOptions处理
+     */
     @Test
     public void defaultsTo256KAndSupportsExpectedOptions() {
         assertEquals(256 * 1024, LLMModelContextWindowUtil.DEFAULT_TOKENS);

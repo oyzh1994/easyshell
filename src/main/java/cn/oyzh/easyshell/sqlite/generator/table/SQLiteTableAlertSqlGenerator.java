@@ -21,7 +21,7 @@ import java.util.UUID;
  * <p>SQLite 不支持 MySQL 式的字段修改语法，必要差异是采用临时表重建。</p>
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class SQLiteTableAlertSqlGenerator extends DBSqlGenerator {
 

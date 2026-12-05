@@ -325,7 +325,6 @@ public class ShellDb2TableColumnExtraController extends SubTabController {
     /**
      * 处理生成列状态变化，并隐藏与生成列互斥的普通列属性。
      *
-     * @param generated 是否生成列
      */
     private void onColumnKindChanged() {
         if (this.ignoreChanged || this.column == null) {

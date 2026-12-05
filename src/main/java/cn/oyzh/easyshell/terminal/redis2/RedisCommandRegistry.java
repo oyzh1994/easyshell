@@ -23,6 +23,11 @@ public final class RedisCommandRegistry {
     /** 以规范化命令名称索引的命令元数据。 */
     private final Map<String, RedisCommandDescriptor> commands;
 
+    /**
+     * 构造RedisCommandRegistry实例
+     *
+     * @param commands 参数
+     */
     private RedisCommandRegistry(Map<String, RedisCommandDescriptor> commands) {
         this.commands = Map.copyOf(commands);
     }

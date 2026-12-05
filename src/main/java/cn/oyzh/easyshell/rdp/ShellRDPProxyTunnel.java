@@ -42,6 +42,14 @@ public final class ShellRDPProxyTunnel implements AutoCloseable {
 
     private Thread acceptThread;
 
+    /**
+     * 构造ShellRDPProxyTunnel实例
+     *
+     * @param proxyConfig proxy配置
+     * @param targetHost 目标主机
+     * @param targetPort 目标端口
+     * @param connectTimeout connect超时时间
+     */
     public ShellRDPProxyTunnel(ShellProxyConfig proxyConfig, String targetHost, int targetPort, int connectTimeout) {
         this.proxyConfig = ShellProxyConfig.clone(proxyConfig);
         this.targetHost = targetHost;
@@ -49,6 +57,12 @@ public final class ShellRDPProxyTunnel implements AutoCloseable {
         this.connectTimeout = connectTimeout;
     }
 
+    /**
+     * 启动
+     *
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     public synchronized InetSocketAddress start() throws IOException {
         if (this.serverSocket != null && !this.serverSocket.isClosed()) {
             return (InetSocketAddress) this.serverSocket.getLocalSocketAddress();
@@ -62,10 +76,18 @@ public final class ShellRDPProxyTunnel implements AutoCloseable {
         return (InetSocketAddress) this.serverSocket.getLocalSocketAddress();
     }
 
+    /**
+     * 判断是否为Running
+     *
+     * @return 是否满足条件
+     */
     public boolean isRunning() {
         return this.serverSocket != null && !this.serverSocket.isClosed() && !this.closed.get();
     }
 
+    /**
+     * 接受Loop
+     */
     private void acceptLoop() {
         while (this.isRunning()) {
             try {
@@ -86,6 +108,11 @@ public final class ShellRDPProxyTunnel implements AutoCloseable {
         }
     }
 
+    /**
+     * 处理
+     *
+     * @param localSocket localSocket
+     */
     private void handle(Socket localSocket) {
         Socket remoteSocket = null;
         try {
@@ -108,6 +135,12 @@ public final class ShellRDPProxyTunnel implements AutoCloseable {
         }
     }
 
+    /**
+     * 复制
+     *
+     * @param source 来源
+     * @param target 目标
+     */
     private void copy(Socket source, Socket target) {
         try {
             InputStream input = source.getInputStream();
@@ -125,6 +158,15 @@ public final class ShellRDPProxyTunnel implements AutoCloseable {
         }
     }
 
+    /**
+     * 验证Connectivity
+     *
+     * @param proxyConfig proxy配置
+     * @param targetHost 目标主机
+     * @param targetPort 目标端口
+     * @param timeout 超时时间
+     * @throws IOException 异常
+     */
     public static void verifyConnectivity(ShellProxyConfig proxyConfig, String targetHost, int targetPort, int timeout) throws IOException {
         try (Socket socket = ShellProxyUtil.createSocket(proxyConfig, targetHost, targetPort, timeout)) {
             socket.setSoTimeout(timeout);
@@ -132,6 +174,12 @@ public final class ShellRDPProxyTunnel implements AutoCloseable {
         }
     }
 
+    /**
+     * 验证Rdp端点
+     *
+     * @param socket 参数
+     * @throws IOException 异常
+     */
     public static void verifyRdpEndpoint(Socket socket) throws IOException {
         OutputStream output = socket.getOutputStream();
         output.write(new byte[]{
@@ -167,10 +215,23 @@ public final class ShellRDPProxyTunnel implements AutoCloseable {
         }
     }
 
+    /**
+     * 判断是否为ReachableDirectly
+     *
+     * @param targetHost 目标主机
+     * @param targetPort 目标端口
+     * @param timeout 超时时间
+     * @return 是否满足条件
+     */
     public static boolean isReachableDirectly(String targetHost, int targetPort, int timeout) {
         return NetworkUtil.reachable(targetHost, targetPort, timeout);
     }
 
+    /**
+     * 关闭Socket
+     *
+     * @param socket 参数
+     */
     private void closeSocket(Socket socket) {
         if (socket == null) {
             return;

@@ -12,10 +12,21 @@ public enum ShellS3RetentionMode {
 
     GOVERNANCE;
 
+    /**
+     * 获取索引
+     *
+     * @param index 索引
+     * @return 处理结果
+     */
     public static ShellS3RetentionMode ofIndex(int index) {
         return index == 0 ? COMPLIANCE : GOVERNANCE;
     }
 
+    /**
+     * 转换为索引
+     *
+     * @return 处理结果
+     */
     public int toIndex() {
         return this == COMPLIANCE ? 0 : 1;
     }

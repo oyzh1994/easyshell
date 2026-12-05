@@ -21,6 +21,11 @@ import java.util.function.Consumer;
  * @since 2025-09-04
  */
 public class ShellZKClientUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellZKClientUtil() {
+    }
 
     /**
      * 构建zk客户端

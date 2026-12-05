@@ -19,6 +19,11 @@ import java.util.regex.Pattern;
  * @since 2026-12-05
  */
 public class ShellDdlHelper {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellDdlHelper() {
+    }
 
     /**
      * 建对象语句中对象名称的匹配模式
@@ -63,6 +68,7 @@ public class ShellDdlHelper {
      * @param schema     模式名称
      * @param oldName    原对象名称
      * @param newName    新对象名称
+     * @param dialect 参数
      * @return 替换后的语句
      */
     public static String renameQualifiedReferences(String definition, String schema, String oldName,

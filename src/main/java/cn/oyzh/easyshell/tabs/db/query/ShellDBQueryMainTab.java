@@ -16,7 +16,7 @@ import javafx.scene.Cursor;
  * {@link ShellQueryTarget} 提供。
  *
  * @author oyzh
- * @since 2026-12-05
+ * @since 2026-12-03
  */
 public class ShellDBQueryMainTab extends RichTab {
 

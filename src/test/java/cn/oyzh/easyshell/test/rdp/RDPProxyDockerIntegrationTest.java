@@ -18,30 +18,53 @@ public class RDPProxyDockerIntegrationTest {
     private static final String HOST = System.getProperty("rdp.proxy.host", "192.168.22.157");
     private static final int PORT = Integer.getInteger("rdp.proxy.port", 3389);
 
+    /**
+     * 执行dockerHttpOpen处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void dockerHttpOpen() throws Exception {
         Assume.assumeTrue("enable with -Drdp.proxy.it=true", Boolean.getBoolean("rdp.proxy.it"));
         ShellRDPProxyTunnel.verifyConnectivity(config("HTTP", 31280, false, null, null), HOST, PORT, 5000);
     }
 
+    /**
+     * 执行dockerHttpAuthentication处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void dockerHttpAuthentication() throws Exception {
         Assume.assumeTrue("enable with -Drdp.proxy.it=true", Boolean.getBoolean("rdp.proxy.it"));
         ShellRDPProxyTunnel.verifyConnectivity(config("HTTP", 31281, true, "proxyuser", "proxy-pass"), HOST, PORT, 5000);
     }
 
+    /**
+     * 执行dockerSocksOpen处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void dockerSocksOpen() throws Exception {
         Assume.assumeTrue("enable with -Drdp.proxy.it=true", Boolean.getBoolean("rdp.proxy.it"));
         ShellRDPProxyTunnel.verifyConnectivity(config("SOCKS5", 31282, false, null, null), HOST, PORT, 5000);
     }
 
+    /**
+     * 执行dockerSocksAuthentication处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void dockerSocksAuthentication() throws Exception {
         Assume.assumeTrue("enable with -Drdp.proxy.it=true", Boolean.getBoolean("rdp.proxy.it"));
         ShellRDPProxyTunnel.verifyConnectivity(config("SOCKS5", 31283, true, "proxyuser", "proxy-pass"), HOST, PORT, 5000);
     }
 
+    /**
+     * 执行dockerAuthenticationFailures处理
+     */
     @Test
     public void dockerAuthenticationFailures() {
         Assume.assumeTrue("enable with -Drdp.proxy.it=true", Boolean.getBoolean("rdp.proxy.it"));
@@ -49,6 +72,9 @@ public class RDPProxyDockerIntegrationTest {
         assertRejected(config("SOCKS5", 31283, true, "proxyuser", "wrong"), HOST, PORT);
     }
 
+    /**
+     * 基准测试RdpProxyConnectivity
+     */
     @Test
     public void benchmarkRdpProxyConnectivity() {
         Assume.assumeTrue("enable with -Drdp.proxy.it=true", Boolean.getBoolean("rdp.proxy.it"));
@@ -78,6 +104,11 @@ public class RDPProxyDockerIntegrationTest {
         assertTrue(true);
     }
 
+    /**
+     * 运行Scenario
+     *
+     * @param scenario 参数
+     */
     private static void runScenario(String scenario) {
         try {
             switch (scenario) {
@@ -93,6 +124,13 @@ public class RDPProxyDockerIntegrationTest {
         }
     }
 
+    /**
+     * 断言Rejected
+     *
+     * @param config 配置
+     * @param host 主机
+     * @param port 端口
+     */
     private static void assertRejected(ShellProxyConfig config, String host, int port) {
         try {
             ShellRDPProxyTunnel.verifyConnectivity(config, host, port, 5000);
@@ -101,6 +139,16 @@ public class RDPProxyDockerIntegrationTest {
         }
     }
 
+    /**
+     * 获取配置
+     *
+     * @param protocol 参数
+     * @param port 端口
+     * @param auth 参数
+     * @param user 用户
+     * @param password 密码
+     * @return 处理结果
+     */
     private static ShellProxyConfig config(String protocol, int port, boolean auth, String user, String password) {
         ShellProxyConfig config = new ShellProxyConfig();
         config.setHost("127.0.0.1");

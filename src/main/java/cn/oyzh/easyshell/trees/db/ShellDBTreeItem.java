@@ -97,13 +97,6 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
         return client == null ? null : client.dialect();
     }
 
-    /**
-     * 节点是否可见
-     * <p>
-     * 分组节点与对象节点是否可见只取决于自身，避免子节点被过滤后父节点意外隐藏。
-     *
-     * @return 结果
-     */
     @Override
     public boolean itemVisible() {
         return this.isVisible();

@@ -17,6 +17,11 @@ import static org.junit.Assert.assertTrue;
  */
 public class ShellExecCommandResolverTest {
 
+    /**
+     * 执行posix包装器Preserves命令Semantics处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void posixWrapperPreservesCommandSemantics() throws Exception {
         String command = "cd /tmp; printf '%s' \"path-test:a b\" | tr a-z A-Z";
@@ -24,6 +29,11 @@ public class ShellExecCommandResolverTest {
         assertEquals("PATH-TEST:A B", execute("/bin/sh", "-c", resolved));
     }
 
+    /**
+     * 执行posix包装器Quotes路径KeepsRemote路径处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void posixWrapperQuotesPathAndKeepsRemotePath() throws Exception {
         String resolved = ShellExecCommandResolver.resolve(
@@ -33,6 +43,9 @@ public class ShellExecCommandResolverTest {
         assertTrue(output, output.length() > "/tmp/it's path:/bin:".length());
     }
 
+    /**
+     * 执行csh包装器UsesNativeSetenvExtends路径处理
+     */
     @Test
     public void cshWrapperUsesNativeSetenvAndExtendsPath() {
         String resolved = ShellExecCommandResolver.resolve(
@@ -40,6 +53,11 @@ public class ShellExecCommandResolverTest {
         assertEquals("setenv PATH '/custom/bin':\"$PATH\"; echo ok", resolved);
     }
 
+    /**
+     * 执行csh包装器ExecutesInCsh处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void cshWrapperExecutesInCsh() throws Exception {
         Assume.assumeTrue(Files.isExecutable(Path.of("/bin/csh")));
@@ -50,6 +68,9 @@ public class ShellExecCommandResolverTest {
         assertTrue(output, output.length() > "/tmp/exec csh:".length());
     }
 
+    /**
+     * 执行命令包装器IsStableForCommonQuotedCommands处理
+     */
     @Test
     public void cmdWrapperIsStableForCommonAndQuotedCommands() {
         String command = "echo \"a&b\" & echo second";
@@ -57,6 +78,9 @@ public class ShellExecCommandResolverTest {
         assertEquals("set \"PATH=C:/Windows/System32;C:/Program Files;%PATH%\" & " + command, resolved);
     }
 
+    /**
+     * 将命令Unsafe路径FallsBack转换为原始值命令
+     */
     @Test
     public void cmdUnsafePathFallsBackToOriginalCommand() {
         String command = "echo safe";
@@ -66,6 +90,9 @@ public class ShellExecCommandResolverTest {
         assertEquals(command, ShellExecCommandResolver.resolve(command, "C:/bad\npath", Family.CMD));
     }
 
+    /**
+     * 执行powershell包装器EscapesSingleQuote处理
+     */
     @Test
     public void powershellWrapperEscapesSingleQuote() {
         String command = "Write-Output 'still runs'";
@@ -74,6 +101,9 @@ public class ShellExecCommandResolverTest {
         assertTrue(resolved.endsWith(command));
     }
 
+    /**
+     * 执行windowsPosix包装器ExportsMsysVariables处理
+     */
     @Test
     public void windowsPosixWrapperExportsMsysVariables() {
         String command = "printf '%s' native";
@@ -84,6 +114,9 @@ public class ShellExecCommandResolverTest {
         assertTrue(resolved.endsWith(command));
     }
 
+    /**
+     * 将powershellUnsafe路径FallsBack转换为原始值命令
+     */
     @Test
     public void powershellUnsafePathFallsBackToOriginalCommand() {
         String command = "Write-Output 'safe'";
@@ -91,6 +124,9 @@ public class ShellExecCommandResolverTest {
         assertEquals(command, ShellExecCommandResolver.resolve(command, "C:/bad\npath", Family.POWERSHELL));
     }
 
+    /**
+     * 执行unsupportedShellBlank路径DoNotChange命令处理
+     */
     @Test
     public void unsupportedShellAndBlankPathDoNotChangeCommand() {
         String command = "echo untouched";
@@ -99,6 +135,9 @@ public class ShellExecCommandResolverTest {
         assertEquals(command, ShellExecCommandResolver.resolve(command, null, Family.CMD));
     }
 
+    /**
+     * 将overlongWindows包装器FallsBack转换为原始值命令
+     */
     @Test
     public void overlongWindowsWrapperFallsBackToOriginalCommand() {
         String command = "echo safe";
@@ -108,6 +147,9 @@ public class ShellExecCommandResolverTest {
         assertEquals(command, ShellExecCommandResolver.resolve(command, path, Family.WINDOWS_POSIX));
     }
 
+    /**
+     * 将cshHistoryCharacterFallsBack转换为原始值命令
+     */
     @Test
     public void cshHistoryCharacterFallsBackToOriginalCommand() {
         String command = "echo safe";
@@ -115,6 +157,13 @@ public class ShellExecCommandResolverTest {
         assertFalse(ShellExecCommandResolver.resolve(command, "/tmp/good", Family.CSH).equals(command));
     }
 
+    /**
+     * 执行
+     *
+     * @param command 命令
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private static String execute(String... command) throws Exception {
         Process process = new ProcessBuilder(command).redirectErrorStream(true).start();
         String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);

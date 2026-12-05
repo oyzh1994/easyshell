@@ -58,6 +58,11 @@ public class ShellSqliteQueryPromptUiParityTest {
 
     private static final Color EXT_TEXT_COLOR = Color.valueOf("#D3D3D3");
 
+    /**
+     * 启动JavaFx
+     *
+     * @throws Exception 异常
+     */
     @BeforeClass
     public static void startJavaFx() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -69,6 +74,11 @@ public class ShellSqliteQueryPromptUiParityTest {
         assertTrue("JavaFX toolkit startup timed out", startup.await(20, TimeUnit.SECONDS));
     }
 
+    /**
+     * 测试PopupWiringMatchesMysqlDameng
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testPopupWiringMatchesMysqlAndDameng() throws Exception {
         AtomicReference<Throwable> error = new AtomicReference<>();
@@ -98,6 +108,11 @@ public class ShellSqliteQueryPromptUiParityTest {
         }
     }
 
+    /**
+     * 测试Prompt列表RowsMatchMysqlDameng
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testPromptListRowsMatchMysqlAndDameng() throws Exception {
         AtomicReference<Throwable> error = new AtomicReference<>();
@@ -127,6 +142,11 @@ public class ShellSqliteQueryPromptUiParityTest {
         }
     }
 
+    /**
+     * 测试SqlitePrompt列表MatchesMysqlDamengPixelForPixel
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testSqlitePromptListMatchesMysqlAndDamengPixelForPixel() throws Exception {
         AtomicReference<RenderResult> resultRef = new AtomicReference<>();
@@ -177,6 +197,11 @@ public class ShellSqliteQueryPromptUiParityTest {
         assertEquals(reportHint + "\n" + sqliteDameng, 0, sqliteDameng.differentPixels());
     }
 
+    /**
+     * 断言Rows
+     *
+     * @param list 列表
+     */
     private void assertRows(DBQueryPromptListView<?> list) {
         this.assertPopupListSize(list);
         List<?> rows = new ArrayList<>(list.getItems());
@@ -188,6 +213,14 @@ public class ShellSqliteQueryPromptUiParityTest {
         this.assertRow(rows.get(4), ProcedureSVGGlyph.class, "refresh_cache", "main");
     }
 
+    /**
+     * 断言行
+     *
+     * @param value 值
+     * @param glyphType glyph类型
+     * @param content 参数
+     * @param extContent extContent
+     */
     private void assertRow(Object value, Class<?> glyphType, String content, String extContent) {
         FXHBox row = (FXHBox) value;
         int expectedChildren = extContent == null ? 1 : 2;
@@ -209,11 +242,22 @@ public class ShellSqliteQueryPromptUiParityTest {
         }
     }
 
+    /**
+     * 断言Popup列表大小
+     *
+     * @param list 列表
+     */
     private void assertPopupListSize(DBQueryPromptListView<?> list) {
         assertEquals(360.0, list.getPrefWidth(), 0.001);
         assertEquals(240.0, list.getPrefHeight(), 0.001);
     }
 
+    /**
+     * 获取render
+     *
+     * @param list 列表
+     * @return 处理结果
+     */
     private WritableImage render(DBQueryPromptListView<?> list) {
         list.changeTheme(ThemeManager.currentTheme());
         StackPane root = new StackPane(list);
@@ -225,6 +269,14 @@ public class ShellSqliteQueryPromptUiParityTest {
         return scene.snapshot(null);
     }
 
+    /**
+     * 比较大小
+     *
+     * @param name 名称
+     * @param left 参数
+     * @param right 参数
+     * @return 处理结果
+     */
     private Diff compare(String name, WritableImage left, WritableImage right) {
         int width = (int) left.getWidth();
         int height = (int) left.getHeight();
@@ -256,6 +308,13 @@ public class ShellSqliteQueryPromptUiParityTest {
                 minX, minY, maxX, maxY);
     }
 
+    /**
+     * 获取通道Delta
+     *
+     * @param left 参数
+     * @param right 参数
+     * @return 处理结果
+     */
     private int channelDelta(int left, int right) {
         int delta = 0;
         for (int shift = 0; shift <= 24; shift += 8) {
@@ -264,6 +323,14 @@ public class ShellSqliteQueryPromptUiParityTest {
         return delta;
     }
 
+    /**
+     * 获取pixels
+     *
+     * @param image 图片
+     * @param width 宽度
+     * @param height 高度
+     * @return 结果集合
+     */
     private int[] pixels(WritableImage image, int width, int height) {
         int[] pixels = new int[width * height];
         image.getPixelReader().getPixels(0, 0, width, height,
@@ -271,6 +338,12 @@ public class ShellSqliteQueryPromptUiParityTest {
         return pixels;
     }
 
+    /**
+     * 获取distinctColors
+     *
+     * @param image 图片
+     * @return 处理结果
+     */
     private int distinctColors(WritableImage image) {
         int width = (int) image.getWidth();
         int height = (int) image.getHeight();
@@ -285,6 +358,14 @@ public class ShellSqliteQueryPromptUiParityTest {
         return colors.size();
     }
 
+    /**
+     * 写入Report
+     *
+     * @param result 结果
+     * @param diffs 参数
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private Path writeReport(RenderResult result, Diff... diffs) throws IOException {
         Path dir = Path.of(System.getProperty("easyshell.ui.report.dir",
                 "target/ui-test-report/sqlite-query-prompt"));
@@ -318,6 +399,13 @@ public class ShellSqliteQueryPromptUiParityTest {
         return dir;
     }
 
+    /**
+     * 写入图片
+     *
+     * @param image 图片
+     * @param file 文件
+     * @throws IOException 异常
+     */
     private void writeImage(WritableImage image, File file) throws IOException {
         int width = (int) image.getWidth();
         int height = (int) image.getHeight();
@@ -326,6 +414,14 @@ public class ShellSqliteQueryPromptUiParityTest {
         ImageIO.write(buffered, "png", file);
     }
 
+    /**
+     * 写入Diff
+     *
+     * @param left 参数
+     * @param right 参数
+     * @param file 文件
+     * @throws IOException 异常
+     */
     private void writeDiff(WritableImage left, WritableImage right, File file) throws IOException {
         int width = (int) left.getWidth();
         int height = (int) left.getHeight();
@@ -347,6 +443,11 @@ public class ShellSqliteQueryPromptUiParityTest {
         ImageIO.write(buffered, "png", file);
     }
 
+    /**
+     * 获取mysqlItems
+     *
+     * @return 结果集合
+     */
     private List<ShellMysqlQueryPromptItem> mysqlItems() {
         List<ShellMysqlQueryPromptItem> items = new ArrayList<>();
         for (Row row : this.rows()) {
@@ -357,6 +458,11 @@ public class ShellSqliteQueryPromptUiParityTest {
         return items;
     }
 
+    /**
+     * 获取damengItems
+     *
+     * @return 结果集合
+     */
     private List<ShellDamengQueryPromptItem> damengItems() {
         List<ShellDamengQueryPromptItem> items = new ArrayList<>();
         for (Row row : this.rows()) {
@@ -367,6 +473,11 @@ public class ShellSqliteQueryPromptUiParityTest {
         return items;
     }
 
+    /**
+     * 获取sqliteItems
+     *
+     * @return 结果集合
+     */
     private List<ShellSqliteQueryPromptItem> sqliteItems() {
         List<ShellSqliteQueryPromptItem> items = new ArrayList<>();
         for (Row row : this.rows()) {
@@ -377,6 +488,12 @@ public class ShellSqliteQueryPromptUiParityTest {
         return items;
     }
 
+    /**
+     * 应用
+     *
+     * @param item 参数
+     * @param row 行
+     */
     private void apply(DBQueryPromptItem item, Row row) {
         item.setType(row.type());
         item.setContent(row.content());
@@ -384,6 +501,11 @@ public class ShellSqliteQueryPromptUiParityTest {
         item.setCorrelation(1);
     }
 
+    /**
+     * 获取rows
+     *
+     * @return 结果集合
+     */
     private List<Row> rows() {
         return List.of(
                 new Row((byte) 4, "SELECT", null),
@@ -403,6 +525,11 @@ public class ShellSqliteQueryPromptUiParityTest {
     private record Diff(String name, int width, int height, int differentPixels,
                         int maxChannelDelta, int minX, int minY, int maxX, int maxY) {
 
+        /**
+         * 获取bounds
+         *
+         * @return 结果字符串
+         */
         private String bounds() {
             if (this.differentPixels == 0) {
                 return "none";

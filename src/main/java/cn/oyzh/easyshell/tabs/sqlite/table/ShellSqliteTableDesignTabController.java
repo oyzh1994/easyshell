@@ -51,7 +51,7 @@ import java.util.List;
 /**
  * SQLite 表设计器控制器。
  *
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellSqliteTableDesignTabController extends ParentTabController {
 
@@ -268,6 +268,11 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
         this.flushTab();
     }
 
+    /**
+     * 加载Indexes
+     *
+     * @return 结果集合
+     */
     private List<SQLiteIndexControl> loadIndexes() {
         return SQLiteIndexControl.of(this.client
                 .<SQLiteIndex>selectIndexes(this.dbItem.dbName(), null, this.originalName).stream()
@@ -275,6 +280,11 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
                 .toList());
     }
 
+    /**
+     * 加载Triggers
+     *
+     * @return 结果集合
+     */
     private List<SQLiteTriggerControl> loadTriggers() {
         return SQLiteTriggerControl.of(new ArrayList<>(this.client
                 .<SQLiteTrigger>selectTriggers(DBTriggerSelectParam.of(this.dbItem.dbName(), null, this.originalName))).stream()
@@ -413,6 +423,9 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
         }
     }
 
+    /**
+     * 执行添加
+     */
     @FXML
     private void doAdd() {
         if (this.tabPane.isSelectedTab("columnTab")) {
@@ -428,6 +441,9 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
         }
     }
 
+    /**
+     * 执行删除
+     */
     @FXML
     private void doDelete() {
         if (this.tabPane.isSelectedTab("columnTab")) {
@@ -443,6 +459,9 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
         }
     }
 
+    /**
+     * 添加列
+     */
     private void addColumn() {
         SQLiteColumnControl column = new SQLiteColumnControl();
         column.setCreated(true);
@@ -452,6 +471,9 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
         this.columnTable.selectLast();
     }
 
+    /**
+     * 删除列
+     */
     private void deleteColumn() {
         try {
             SQLiteColumn column = this.columnTable.getSelectedItem();
@@ -470,6 +492,9 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
         }
     }
 
+    /**
+     * 添加索引
+     */
     private void addIndex() {
         SQLiteIndexControl index = new SQLiteIndexControl();
         index.setTableName(this.designTableName());
@@ -479,6 +504,9 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
         this.indexTable.selectLast();
     }
 
+    /**
+     * 添加Trigger
+     */
     private void addTrigger() {
         SQLiteTriggerControl trigger = new SQLiteTriggerControl();
         trigger.setTableName(this.designTableName());
@@ -487,6 +515,9 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
         this.triggerTable.selectLast();
     }
 
+    /**
+     * 添加Foreign键
+     */
     private void addForeignKey() {
         SQLiteForeignKeyControl foreignKey = new SQLiteForeignKeyControl();
         foreignKey.setName(DBUtil.genForeignKeyName());
@@ -496,6 +527,9 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
         this.foreignKeyTable.selectLast();
     }
 
+    /**
+     * 添加Check
+     */
     private void addCheck() {
         SQLiteCheckControl check = new SQLiteCheckControl();
         check.setName(DBUtil.genCheckName());
@@ -504,6 +538,9 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
         this.checkTable.selectLast();
     }
 
+    /**
+     * 删除Foreign键
+     */
     private void deleteForeignKey() {
         try {
             SQLiteForeignKeyControl foreignKey = this.foreignKeyTable.getSelectedItem();
@@ -523,6 +560,9 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
         }
     }
 
+    /**
+     * 删除Check
+     */
     private void deleteCheck() {
         try {
             SQLiteCheckControl check = this.checkTable.getSelectedItem();
@@ -542,6 +582,9 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
         }
     }
 
+    /**
+     * 删除索引
+     */
     private void deleteIndex() {
         try {
             SQLiteIndex index = this.indexTable.getSelectedItem();
@@ -560,6 +603,9 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
         }
     }
 
+    /**
+     * 删除Trigger
+     */
     private void deleteTrigger() {
         try {
             SQLiteTrigger trigger = this.triggerTable.getSelectedItem();
@@ -685,6 +731,12 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
         this.foreignKeyTable.reset();
     }
 
+    /**
+     * 构建表
+     *
+     * @param name 名称
+     * @return 处理结果
+     */
     private SQLiteTable buildTable(String name) {
         SQLiteTable result = new SQLiteTable();
         result.setName(name);
@@ -701,6 +753,11 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
         return result;
     }
 
+    /**
+     * 构建Constraints
+     *
+     * @return 结果字符串
+     */
     private String buildConstraints() {
         List<String> definitions = new ArrayList<>();
         String base = this.constraints.getTextTrim();
@@ -720,6 +777,9 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
         return String.join(",\n", definitions);
     }
 
+    /**
+     * 执行dropChangedIndexes处理
+     */
     private void dropChangedIndexes() {
         if (this.indexTable.getDeleteItems() != null) {
             for (SQLiteIndexControl index : this.indexTable.getDeleteItems()) {
@@ -733,6 +793,9 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
         }
     }
 
+    /**
+     * 执行dropChangedTriggers处理
+     */
     private void dropChangedTriggers() {
         if (this.triggerTable.getDeleteItems() != null) {
             for (SQLiteTriggerControl trigger : this.triggerTable.getDeleteItems()) {
@@ -746,6 +809,11 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
         }
     }
 
+    /**
+     * 执行drop索引处理
+     *
+     * @param index 索引
+     */
     private void dropIndex(SQLiteIndex index) {
         String name = StringUtil.blankToDefault(index.originalName(), index.getName());
         if (StringUtil.isNotBlank(name)) {
@@ -756,6 +824,11 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
         }
     }
 
+    /**
+     * 执行dropTrigger处理
+     *
+     * @param trigger 参数
+     */
     private void dropTrigger(SQLiteTrigger trigger) {
         String name = StringUtil.blankToDefault(trigger.originalName(), trigger.getName());
         if (StringUtil.isNotBlank(name)) {
@@ -767,6 +840,12 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
         }
     }
 
+    /**
+     * 创建ChangedIndexes
+     *
+     * @param previousName 前一个名称
+     * @param targetName 目标名称
+     */
     private void createChangedIndexes(String previousName, String targetName) {
         for (SQLiteIndexControl index : this.indexTable.getItems()) {
             if (index.isDeleted() || StringUtil.isBlank(index.getDefinition())) {
@@ -779,6 +858,12 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
         }
     }
 
+    /**
+     * 创建ChangedTriggers
+     *
+     * @param previousName 前一个名称
+     * @param targetName 目标名称
+     */
     private void createChangedTriggers(String previousName, String targetName) {
         for (SQLiteTriggerControl trigger : this.triggerTable.getItems()) {
             if (trigger.isDeleted() || StringUtil.isBlank(trigger.getDefinition())) {
@@ -810,6 +895,9 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
         }
     }
 
+    /**
+     * 执行移动Up
+     */
     @FXML
     private void doMoveUp() {
         try {
@@ -829,6 +917,9 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
         }
     }
 
+    /**
+     * 执行移动Down
+     */
     @FXML
     private void doMoveDown() {
         try {
@@ -882,6 +973,11 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
         return this.table == null ? null : this.table.getName();
     }
 
+    /**
+     * 获取design表名称
+     *
+     * @return 结果字符串
+     */
     private String designTableName() {
         return StringUtil.blankToDefault(this.tableName(), "Unnamed_Table");
     }

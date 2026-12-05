@@ -16,7 +16,7 @@ import java.util.List;
  * SqlServer执行SQL文件处理器
  *
  * @author oyzh
- * @since 2025-11-06
+ * @since 2026-11-06
  */
 public class ShellSqlServerDataRunSqlFileHandler extends DBDataRunFileHandler<String> {
 
@@ -74,6 +74,8 @@ public class ShellSqlServerDataRunSqlFileHandler extends DBDataRunFileHandler<St
 
     /**
      * 解析转储文件头中的源模式。
+     *
+     * @param content 参数
      */
     private String parseSourceSchema(String content) {
         for (String line : content.lines().toList()) {

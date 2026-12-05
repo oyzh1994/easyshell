@@ -9,7 +9,7 @@ import javafx.beans.property.SimpleStringProperty;
  * MariaDB数据库
  *
  * @author oyzh
- * @since 2026-10-09
+ * @since 2025-11-06
  */
 public class MariadbDatabase extends DBObject implements DBDatabase {
 

@@ -26,6 +26,9 @@ import static org.junit.Assert.assertTrue;
 
 public class LLMUtilSettingsTest {
 
+    /**
+     * 执行selected模型输出限制ReachChatStreamingModels处理
+     */
     @Test
     public void selectedModelAndOutputLimitReachChatAndStreamingModels() {
         LLMProvider provider = provider(LLMApiType.OPENAI, "provider-default");
@@ -46,6 +49,9 @@ public class LLMUtilSettingsTest {
         assertEquals("high", streamingModel.defaultRequestParameters().reasoningEffort());
     }
 
+    /**
+     * 执行provider默认值IsUsedWhenNo模型IsSelected处理
+     */
     @Test
     public void providerDefaultIsUsedWhenNoModelIsSelected() {
         LLMProvider provider = provider(LLMApiType.OPENAI, "provider-default");
@@ -56,6 +62,9 @@ public class LLMUtilSettingsTest {
         assertNull(((OpenAiChatRequestParameters) model.defaultRequestParameters()).reasoningEffort());
     }
 
+    /**
+     * 执行模型SelectionPersistsFallsBackWhenProviderChanges处理
+     */
     @Test
     public void modelSelectionPersistsAndFallsBackWhenProviderChanges() {
         assertEquals("saved-model", LLMUtil.selectModel(
@@ -70,6 +79,9 @@ public class LLMUtilSettingsTest {
         assertNull(LLMUtil.selectModel(List.of(), "model", "model", "model"));
     }
 
+    /**
+     * 执行providerThinkingLevelsUseValidProvider值列表处理
+     */
     @Test
     public void providerThinkingLevelsUseValidProviderValues() {
         assertEquals("low", LLMUtil.openAiReasoningEffort(LLMThinkingLevel.LOW));
@@ -83,6 +95,9 @@ public class LLMUtilSettingsTest {
                 LLMUtil.geminiThinkingLevel(LLMThinkingLevel.XHIGH));
     }
 
+    /**
+     * 执行anthropicThinkingBudgetStaysBelow输出限制处理
+     */
     @Test
     public void anthropicThinkingBudgetStaysBelowOutputLimit() {
         assertEquals(4096, LLMUtil.anthropicThinkingBudget(LLMThinkingLevel.HIGH, 8192));
@@ -97,6 +112,9 @@ public class LLMUtilSettingsTest {
         assertEquals(Integer.valueOf(4096), parameters.thinkingBudgetTokens());
     }
 
+    /**
+     * 执行settingsClampPersistLlmParameters处理
+     */
     @Test
     public void settingsClampAndPersistLlmParameters() {
         ShellSetting setting = new ShellSetting();
@@ -122,6 +140,9 @@ public class LLMUtilSettingsTest {
         assertEquals("model-a", copy.getLlmModel());
     }
 
+    /**
+     * 执行invalidApi类型OrdinalUsesSafe默认值处理
+     */
     @Test
     public void invalidApiTypeOrdinalUsesSafeDefault() {
         assertEquals(LLMApiType.OPENAI, LLMApiType.fromOrdinal(-1));
@@ -136,6 +157,9 @@ public class LLMUtilSettingsTest {
         assertEquals("model-a", provider.getDefaultModel());
     }
 
+    /**
+     * 执行joinedSystemMessagesDoNotRepeatSharedRules处理
+     */
     @Test
     public void joinedSystemMessagesDoNotRepeatSharedRules() {
         String message = LLMUtil.joinSystemMessages(
@@ -147,6 +171,11 @@ public class LLMUtilSettingsTest {
                 + "\n\nlocal tools\n\nmcp tools", message);
     }
 
+    /**
+     * 执行模型输出SettingsArePersistentColumns处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void modelAndOutputSettingsArePersistentColumns() throws Exception {
         Field model = ShellSetting.class.getDeclaredField("llmModel");
@@ -155,6 +184,11 @@ public class LLMUtilSettingsTest {
         assertNotNull(outputTokens.getAnnotation(Column.class));
     }
 
+    /**
+     * 执行thinkingVisibilityIsIndependentPersistent处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void thinkingVisibilityIsIndependentAndPersistent() throws Exception {
         ShellSetting setting = new ShellSetting();
@@ -171,6 +205,11 @@ public class LLMUtilSettingsTest {
         assertNotNull(field.getAnnotation(Column.class));
     }
 
+    /**
+     * 将agent模式Defaults转换为MultiPersistsSingle
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void agentModeDefaultsToMultiAndPersistsSingle() throws Exception {
         ShellSetting setting = new ShellSetting();
@@ -186,6 +225,11 @@ public class LLMUtilSettingsTest {
         assertNotNull(field.getAnnotation(Column.class));
     }
 
+    /**
+     * 执行agentOrchestrationDefaultsPersists处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void agentOrchestrationDefaultsAndPersists() throws Exception {
         ShellSetting setting = new ShellSetting();
@@ -220,6 +264,9 @@ public class LLMUtilSettingsTest {
                 .getAnnotation(Column.class));
     }
 
+    /**
+     * 执行agentConcurrencyResolvesFixedPhysicalUnlimited值列表处理
+     */
     @Test
     public void agentConcurrencyResolvesFixedPhysicalAndUnlimitedValues() {
         assertEquals(2, LLMAgentConcurrency.resolve(2, 6));
@@ -235,6 +282,13 @@ public class LLMUtilSettingsTest {
         assertEquals(20, LLMAgentStepLimit.normalize(20));
     }
 
+    /**
+     * 获取provider
+     *
+     * @param type 类型
+     * @param defaultModel 默认值模型
+     * @return 处理结果
+     */
     private static LLMProvider provider(LLMApiType type, String defaultModel) {
         LLMProvider provider = new LLMProvider();
         provider.setName("test");

@@ -17,7 +17,7 @@ import java.io.File;
  * 目标表/集合下拉框由 {@link ShellDataAdapter} 提供。
  *
  * @author oyzh
- * @since 2026-12-01
+ * @since 2025-11-06
  */
 public class ShellDataImportFile {
 

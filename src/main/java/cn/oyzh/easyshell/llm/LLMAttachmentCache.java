@@ -28,6 +28,9 @@ public final class LLMAttachmentCache {
 
     private static final String ATTACHMENT_DIRECTORY = "llm_attachments";
 
+    /**
+     * 构造LLMAttachmentCache实例
+     */
     private LLMAttachmentCache() {
     }
 
@@ -92,6 +95,14 @@ public final class LLMAttachmentCache {
         return cacheFile(cacheRoot(), source);
     }
 
+    /**
+     * 获取缓存文件
+     *
+     * @param root 根
+     * @param source 来源
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     static File cacheFile(Path root, File source) throws IOException {
         if (source == null || !source.isFile() || !source.canRead()) {
             throw new IOException("Attachment is not a readable file: " + source);
@@ -113,6 +124,14 @@ public final class LLMAttachmentCache {
         return cacheImage(cacheRoot(), image);
     }
 
+    /**
+     * 获取缓存图片
+     *
+     * @param root 根
+     * @param image 图片
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     static File cacheImage(Path root, Image image) throws IOException {
         if (image == null || image.isError()) {
             throw new IOException("Clipboard image is unavailable");
@@ -136,10 +155,21 @@ public final class LLMAttachmentCache {
         return target.toFile();
     }
 
+    /**
+     * 获取缓存根
+     *
+     * @return 处理结果
+     */
     static Path cacheRoot() {
         return Path.of(ShellConst.getCachePath(), ATTACHMENT_DIRECTORY);
     }
 
+    /**
+     * 获取URI列表文件
+     *
+     * @param clipboard 参数
+     * @return 处理结果
+     */
     private static File uriListFile(Clipboard clipboard) {
         DataFormat format = DataFormat.lookupMimeType("text/uri-list");
         if (format == null) {
@@ -165,6 +195,12 @@ public final class LLMAttachmentCache {
         return null;
     }
 
+    /**
+     * 获取safe文件名称
+     *
+     * @param fileName 文件名称
+     * @return 结果字符串
+     */
     private static String safeFileName(String fileName) {
         String result = fileName == null ? "" : fileName
                 .replace('\\', '_')

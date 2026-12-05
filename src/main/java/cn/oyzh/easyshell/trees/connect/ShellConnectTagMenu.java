@@ -23,6 +23,9 @@ import java.util.function.Function;
  */
 public final class ShellConnectTagMenu {
 
+    /**
+     * 构造ShellConnectTagMenu实例
+     */
     private ShellConnectTagMenu() {
     }
 

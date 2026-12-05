@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
  * 数据库索引字段选择框
  *
  * @author oyzh
- * @since 2025-11-06
+ * @since 2026-12-02
  */
 public class ShellDBIndexColumnListView extends FXListView<FXHBox> {
 

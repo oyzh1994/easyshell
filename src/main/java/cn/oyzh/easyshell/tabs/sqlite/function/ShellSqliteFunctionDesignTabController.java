@@ -32,7 +32,7 @@ import java.util.Objects;
  *
  * <p>SQLite 不支持持久化存储函数，设计动作分别生成 SQL 表达式、表函数视图或生成列。</p>
  *
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellSqliteFunctionDesignTabController extends RichTabController {
 
@@ -149,11 +149,17 @@ public class ShellSqliteFunctionDesignTabController extends RichTabController {
         this.definition.textProperty().addListener((observable, oldValue, newValue) -> this.markUnsaved());
     }
 
+    /**
+     * 执行markUnsaved处理
+     */
     private void markUnsaved() {
         this.unsaved = true;
         this.flushTab();
     }
 
+    /**
+     * 更新KindLayout
+     */
     private void updateKindLayout() {
         String kind = this.kind.getValue();
         boolean tableView = SQLiteFunction.KIND_TABLE_VIEW.equals(kind);
@@ -179,6 +185,12 @@ public class ShellSqliteFunctionDesignTabController extends RichTabController {
         this.kind.setTipText(I18nResourceBundle.i18nString(hintKey));
     }
 
+    /**
+     * 构建Function
+     *
+     * @param name 名称
+     * @return 处理结果
+     */
     private SQLiteFunction buildFunction(String name) {
         SQLiteFunction result = new SQLiteFunction();
         result.setKind(this.kind.getValue());
@@ -196,6 +208,9 @@ public class ShellSqliteFunctionDesignTabController extends RichTabController {
         return result;
     }
 
+    /**
+     * 初始化Preview
+     */
     private void initPreview() {
         try {
             String name = StringUtil.blankToDefault(this.functionName, "Unnamed_Function");
@@ -205,6 +220,9 @@ public class ShellSqliteFunctionDesignTabController extends RichTabController {
         }
     }
 
+    /**
+     * 保存
+     */
     @FXML
     private void save() {
         try {

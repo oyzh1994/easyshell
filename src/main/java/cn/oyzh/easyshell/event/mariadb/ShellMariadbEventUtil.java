@@ -50,6 +50,11 @@ import cn.oyzh.event.EventUtil;
  * @since 2026-10-09
  */
 public class ShellMariadbEventUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellMariadbEventUtil() {
+    }
 
     /**
      * 表打开事件

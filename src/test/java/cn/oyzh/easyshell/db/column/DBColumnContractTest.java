@@ -36,6 +36,9 @@ public class DBColumnContractTest {
             SqlServerColumn::new
     );
 
+    /**
+     * 判断是否应当读取Back当前值列表Keep原始值快照
+     */
     @Test
     public void shouldReadBackCurrentValuesAndKeepOriginalSnapshot() {
         for (Supplier<DBColumn> supplier : COLUMNS) {
@@ -81,6 +84,9 @@ public class DBColumnContractTest {
         }
     }
 
+    /**
+     * 判断是否应当UseShared类型JudgmentsAcrossDialects
+     */
     @Test
     public void shouldUseSharedTypeJudgmentsAcrossDialects() {
         Db2Column db2 = new Db2Column();

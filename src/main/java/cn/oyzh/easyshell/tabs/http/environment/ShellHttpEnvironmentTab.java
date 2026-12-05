@@ -15,7 +15,7 @@ import javafx.scene.Cursor;
  * HTTP 环境标签页。
  *
  * @author oyzh
- * @since 2026-11-07
+ * @since 2026-11-08
  */
 public class ShellHttpEnvironmentTab extends RichTab {
 

@@ -12,9 +12,14 @@ import java.util.List;
  * MongoDB 集合设计工具。
  *
  * @author oyzh
- * @since 2026-11-25
+ * @since 2026-11-26
  */
 public class ShellMongoCollectionDesignUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellMongoCollectionDesignUtil() {
+    }
 
     /**
      * JSON 输出配置
@@ -185,6 +190,12 @@ public class ShellMongoCollectionDesignUtil {
         return document;
     }
 
+    /**
+     * 引用
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String quote(String value) {
         String text = value == null ? "" : value;
         return "'" + text.replace("\\", "\\\\").replace("'", "\\'") + "'";

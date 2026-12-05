@@ -8,6 +8,9 @@ import static org.junit.Assert.assertTrue;
 
 public class ShellLocalLLMToolsTest {
 
+    /**
+     * 执行system消息ContainsEnvironment处理
+     */
     @Test
     public void systemMessageContainsEnvironment() {
         try (ShellLocalLLMTools tools = new ShellLocalLLMTools()) {
@@ -21,6 +24,9 @@ public class ShellLocalLLMToolsTest {
         }
     }
 
+    /**
+     * 执行命令ReturnsStructured结果
+     */
     @Test
     public void executeCommandReturnsStructuredResult() {
         try (ShellLocalLLMTools tools = new ShellLocalLLMTools()) {
@@ -33,6 +39,9 @@ public class ShellLocalLLMToolsTest {
         }
     }
 
+    /**
+     * 执行returnsLocalEnvironmentWithoutProcessEnvironmentDump处理
+     */
     @Test
     public void returnsLocalEnvironmentWithoutProcessEnvironmentDump() {
         try (ShellLocalLLMTools tools = new ShellLocalLLMTools()) {

@@ -26,10 +26,13 @@ import static org.junit.Assert.assertTrue;
 /**
  * H2 SQL 生成器测试：标识符、字面量、建表、视图、记录语句。
  *
- * @since 2026-11-28
+ * @since 2026-11-29
  */
 public class H2GeneratorSqlTest {
 
+    /**
+     * 测试QuoteUnquote
+     */
     @Test
     public void testQuoteAndUnquote() {
         // quote 原样加引号，避免标识符大小写歧义；名称大小写由调用方（INFORMATION_SCHEMA）保证
@@ -41,6 +44,9 @@ public class H2GeneratorSqlTest {
         assertEquals("ITEM", H2GeneratorUtil.unquote("ITEM"));
     }
 
+    /**
+     * 测试Literal
+     */
     @Test
     public void testLiteral() {
         assertEquals("NULL", H2GeneratorUtil.literal(null));
@@ -52,6 +58,9 @@ public class H2GeneratorSqlTest {
         assertEquals("true", H2GeneratorUtil.literal(Boolean.TRUE));
     }
 
+    /**
+     * 测试StripSemicolonRequire名称
+     */
     @Test
     public void testStripSemicolonAndRequireName() {
         assertEquals("SELECT 1", H2GeneratorUtil.stripSemicolon("SELECT 1;"));
@@ -61,6 +70,9 @@ public class H2GeneratorSqlTest {
         H2GeneratorUtil.requireName("ok");
     }
 
+    /**
+     * 测试创建表GeneratesQuotedDefinitions
+     */
     @Test
     public void testCreateTableGeneratesQuotedDefinitions() {
         // 列名来自 INFORMATION_SCHEMA.COLUMNS，均为大写
@@ -82,6 +94,9 @@ public class H2GeneratorSqlTest {
         assertTrue(sql, sql.contains("DEFAULT 'anon'"));
     }
 
+    /**
+     * 测试创建表RejectsInvalid输入
+     */
     @Test
     public void testCreateTableRejectsInvalidInput() {
         assertThrows(IllegalArgumentException.class,
@@ -90,6 +105,9 @@ public class H2GeneratorSqlTest {
                 () -> H2TableCreateSqlGenerator.createTable("t", List.of(), null));
     }
 
+    /**
+     * 测试创建视图RoundTrip
+     */
     @Test
     public void testCreateViewRoundTrip() {
         String sql = H2ViewCreateSqlGenerator.createView("item_view",
@@ -104,6 +122,9 @@ public class H2GeneratorSqlTest {
         assertTrue(preview.contains("CREATE VIEW"));
     }
 
+    /**
+     * 测试记录插入SQL
+     */
     @Test
     public void testRecordInsertSql() {
         Map<String, Object> values = new LinkedHashMap<>();
@@ -125,6 +146,9 @@ public class H2GeneratorSqlTest {
                 () -> H2RecordSqlGenerator.insert(null, List.of("ID"), Map.of()));
     }
 
+    /**
+     * 测试Generated列ExcludedInExport写入器Flow
+     */
     @Test
     public void testGeneratedColumnExcludedInExportWriterFlow() {
         // H2DataFileWriter 导出时排除生成列，生成器侧保证定义不参与 insert 列名
@@ -142,6 +166,9 @@ public class H2GeneratorSqlTest {
         assertEquals("ID * 2", computed.getGeneratedExpression());
     }
 
+    /**
+     * 测试H2数据TypesPreservePrecisionStrongTyping
+     */
     @Test
     public void testH2DataTypesPreservePrecisionAndStrongTyping() {
         H2Column amount = new H2Column("amount");
@@ -173,6 +200,9 @@ public class H2GeneratorSqlTest {
         assertFalse(sql, sql.contains("VIRTUAL"));
     }
 
+    /**
+     * 测试NullableSemanticsAreNotInverted
+     */
     @Test
     public void testNullableSemanticsAreNotInverted() {
         H2Column required = H2ColumnDefinitionParser.parseColumn("ID INTEGER NOT NULL");
@@ -187,6 +217,9 @@ public class H2GeneratorSqlTest {
         assertTrue(H2TableCreateSqlGenerator.columnDefinition(notNull).contains("NOT NULL"));
     }
 
+    /**
+     * 测试索引UniqueCheckboxRebuildsDefinition
+     */
     @Test
     public void testIndexUniqueCheckboxRebuildsDefinition() {
         H2IndexControl index = new H2IndexControl();
@@ -216,6 +249,9 @@ public class H2GeneratorSqlTest {
         assertTrue(index.getDefinition().startsWith("CREATE INDEX"));
     }
 
+    /**
+     * 测试Sequence缓存属性Validation
+     */
     @Test
     public void testSequenceCacheAndAttributeValidation() {
         H2Sequence sequence = new H2Sequence();
@@ -236,6 +272,9 @@ public class H2GeneratorSqlTest {
                 () -> H2SequenceSqlGenerator.create(sequence));
     }
 
+    /**
+     * 测试SQLSchemaRewriteKeeps字符串Literals
+     */
     @Test
     public void testSqlSchemaRewriteKeepsStringLiterals() {
         String sql = "CREATE TABLE \"PUBLIC\".\"ITEM\"("
@@ -246,6 +285,9 @@ public class H2GeneratorSqlTest {
         assertFalse(rewritten, rewritten.contains("CREATE TABLE \"PUBLIC\""));
     }
 
+    /**
+     * 测试TransportRewritesSchemaWithoutChangingAliases
+     */
     @Test
     public void testTransportRewritesSchemaWithoutChangingAliases() {
         String sql = "CREATE FORCE TRIGGER \"test1\".\"trigger_2e188\" "
@@ -268,6 +310,9 @@ public class H2GeneratorSqlTest {
         assertFalse(viewRewritten, viewRewritten.contains("\"test7\".\"ID\""));
     }
 
+    /**
+     * 测试插入Normalizes日期时间Strings
+     */
     @Test
     public void testInsertNormalizesDateAndTimeStrings() {
         H2Column date = new H2Column("D");
@@ -285,6 +330,9 @@ public class H2GeneratorSqlTest {
         assertFalse(sql, sql.contains("'2026-01-15 00:00:00'"));
     }
 
+    /**
+     * 测试插入NormalizesEmptyJSONBooleanStrings
+     */
     @Test
     public void testInsertNormalizesEmptyJsonAndBooleanStrings() {
         H2Column enabled = new H2Column("ENABLED");
@@ -303,6 +351,9 @@ public class H2GeneratorSqlTest {
         assertFalse(sql, sql.contains("JSON ''"));
     }
 
+    /**
+     * 测试Replace创建对象名称KeepsNoSchema前缀
+     */
     @Test
     public void testReplaceCreateObjectNameKeepsNoSchemaPrefix() {
         // 定义语句由元数据重建时会带「模式.」限定名，替换对象名时必须丢弃模式前缀
@@ -318,6 +369,9 @@ public class H2GeneratorSqlTest {
                         "CREATE UNIQUE INDEX `PUBLIC`.`IDX_A` ON `T1` (`A`);", "IDX_X"));
     }
 
+    /**
+     * 测试Replace表ReferenceSchema前缀
+     */
     @Test
     public void testReplaceTableReferenceWithSchemaPrefix() {
         assertEquals("CREATE INDEX \"PUBLIC\".\"IDX_X\" ON \"PUBLIC\".\"DST\" (\"A\");",

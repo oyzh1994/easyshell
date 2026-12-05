@@ -22,22 +22,47 @@ public class MongoUserRoleDb {
 
     private Set<String> roles;
 
+    /**
+     * 获取数据库
+     *
+     * @return 获取到的数据库
+     */
     public String getDb() {
         return db;
     }
 
+    /**
+     * 设置数据库
+     *
+     * @param db 数据库
+     */
     public void setDb(String db) {
         this.db = db;
     }
 
+    /**
+     * 获取Roles
+     *
+     * @return 获取到的Roles
+     */
     public Set<String> getRoles() {
         return roles;
     }
 
+    /**
+     * 设置Roles
+     *
+     * @param roles 参数
+     */
     public void setRoles(Set<String> roles) {
         this.roles = roles;
     }
 
+    /**
+     * 获取roles
+     *
+     * @return 结果字符串
+     */
     public Set<String> roles() {
         if (this.roles == null) {
             this.roles = new HashSet<>();
@@ -45,6 +70,11 @@ public class MongoUserRoleDb {
         return this.getRoles();
     }
 
+    /**
+     * 判断是否为空
+     *
+     * @return 是否满足条件
+     */
     public boolean isEmpty() {
         return CollectionUtil.isEmpty(this.roles);
     }
@@ -53,6 +83,11 @@ public class MongoUserRoleDb {
 
     private static final Insets ROLES_MAIGIN = new Insets(10, 0, 0, 0);
 
+    /**
+     * 获取Roles控件
+     *
+     * @return 获取到的Roles控件
+     */
     public FXHBox getRolesControl() {
         if (this.rolesControl == null) {
             this.rolesControl = new FXHBox();
@@ -72,6 +107,11 @@ public class MongoUserRoleDb {
         return this.rolesControl;
     }
 
+    /**
+     * 获取Roles文本
+     *
+     * @return 获取到的Roles文本
+     */
     public String getRolesText() {
         return StringUtil.join(",", this.roles);
     }

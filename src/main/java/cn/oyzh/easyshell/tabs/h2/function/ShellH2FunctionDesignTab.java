@@ -17,7 +17,7 @@ import javafx.scene.Cursor;
 /**
  * H2 函数设计标签页。
  *
- * @since 2026-11-28
+ * @since 2026-11-29
  */
 public class ShellH2FunctionDesignTab extends ShellH2BaseTab {
 
@@ -47,31 +47,67 @@ public class ShellH2FunctionDesignTab extends ShellH2BaseTab {
         this.text(this.isUnsaved() ? "* " + title : title);
     }
 
+    /**
+     * 初始化
+     *
+     * @param function 参数
+     * @param group 组
+     */
     public void init(H2Routine function, ShellH2RoutinesTreeItem group) {
         this.controller().init(function, group);
         this.flush();
     }
 
+    /**
+     * 获取function名称
+     *
+     * @return 结果字符串
+     */
     public String functionName() {
         return this.controller().functionName();
     }
 
+    /**
+     * 获取原始值名称
+     *
+     * @return 结果字符串
+     */
     public String originalName() {
         return this.controller().originalName();
     }
 
+    /**
+     * 判断是否为New数据
+     *
+     * @return 是否满足条件
+     */
     public boolean isNewData() {
         return this.controller().isNewData();
     }
 
+    /**
+     * 判断是否为Procedure
+     *
+     * @return 是否满足条件
+     */
     public boolean isProcedure() {
         return this.controller().isProcedure();
     }
 
+    /**
+     * 判断是否为Unsaved
+     *
+     * @return 是否满足条件
+     */
     public boolean isUnsaved() {
         return this.controller().isUnsaved();
     }
 
+    /**
+     * 获取schema
+     *
+     * @return 结果字符串
+     */
     public String schema() {
         return this.controller().schema();
     }

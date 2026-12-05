@@ -15,7 +15,7 @@ import cn.oyzh.fx.db.object.DBObject;
  * 此类仅保留 MariaDB 特有的定义者、算法、检查选项。</p>
  *
  * @author oyzh
- * @since 2026-10-09
+ * @since 2025-11-06
  */
 public class MariadbView extends DBObject implements DBView, ObjectCopier<MariadbView>, ObjectComparator<MariadbView> {
 

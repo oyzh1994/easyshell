@@ -11,9 +11,14 @@ import cn.oyzh.fx.db.DBDialect;
  * PostgreSQL字段类型工具类
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2026-11-06
  */
 public class ShellPostgresqlColumnUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellPostgresqlColumnUtil() {
+    }
 
     private static boolean initialized;
 
@@ -331,10 +336,21 @@ public class ShellPostgresqlColumnUtil {
         putFiled(tsqueryField);
     }
 
+    /**
+     * 放入Filed
+     *
+     * @param columnField 列字段
+     */
     private static void putFiled(DBColumnField columnField) {
         DBColumnFieldManager.putFiled(DBDialect.POSTGRESQL, columnField);
     }
 
+    /**
+     * 获取默认值值
+     *
+     * @param type 类型
+     * @return 处理结果
+     */
     public static Object defaultValue(String type) {
         if (DBColumnFieldManager.supportDefaultValue(DBDialect.POSTGRESQL, type)) {
             if (DBColumnFieldManager.supportDigits(DBDialect.POSTGRESQL, type)) {

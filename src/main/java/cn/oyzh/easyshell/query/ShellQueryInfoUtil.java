@@ -19,6 +19,9 @@ import java.util.List;
  */
 public final class ShellQueryInfoUtil {
 
+    /**
+     * 构造ShellQueryInfoUtil实例
+     */
     private ShellQueryInfoUtil() {
     }
 
@@ -59,6 +62,12 @@ public final class ShellQueryInfoUtil {
         }
     }
 
+    /**
+     * 添加行
+     *
+     * @param lines 参数
+     * @param line 行
+     */
     private static void addLine(List<String> lines, String line) {
         if (line != null) {
             lines.add(line);

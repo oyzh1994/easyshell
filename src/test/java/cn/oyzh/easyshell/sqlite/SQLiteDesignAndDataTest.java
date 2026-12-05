@@ -63,7 +63,7 @@ import cn.oyzh.fx.db.param.DBColumnSelectParam;
 /**
  * SQLite 设计器与数据管理核心测试。
  *
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class SQLiteDesignAndDataTest {
 
@@ -85,11 +85,17 @@ public class SQLiteDesignAndDataTest {
     private static final DBCondition BETWEEN = DBBetweenCondition.of(DBDialect.SQLITE);
     private static final DBCondition GT_EQ = DBGtEqCondition.of(DBDialect.SQLITE);
 
+    /**
+     * 初始化列Fields
+     */
     @BeforeClass
     public static void initColumnFields() {
         ShellSqliteColumnUtil.init();
     }
 
+    /**
+     * 测试Sqlite记录FilterConditions
+     */
     @Test
     public void testSqliteRecordFilterConditions() {
         assertEquals("LIKE '%ab%'", CONTAINS.wrapCondition("name", "ab"));
@@ -102,6 +108,11 @@ public class SQLiteDesignAndDataTest {
         assertEquals("BETWEEN 1 AND 9", BETWEEN.wrapCondition("age", List.of(1, 9)));
     }
 
+    /**
+     * 测试查询索引SkipsInvalid视图
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testQueryIndexSkipsInvalidView() throws Throwable {
         Path file = Files.createTempFile("easyshell-sqlite-invalid-view-", ".db");
@@ -128,6 +139,11 @@ public class SQLiteDesignAndDataTest {
         }
     }
 
+    /**
+     * 测试Sqlite查询PromptAnalysis
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testSqliteQueryPromptAnalysis() throws Throwable {
         Path file = Files.createTempFile("easyshell-sqlite-query-prompt-", ".db");
@@ -194,6 +210,11 @@ public class SQLiteDesignAndDataTest {
         }
     }
 
+    /**
+     * 测试重命名表Broken视图
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testRenameTableWithBrokenView() throws Throwable {
         Path file = Files.createTempFile("easyshell-sqlite-rename-broken-view-", ".db");
@@ -221,6 +242,11 @@ public class SQLiteDesignAndDataTest {
         }
     }
 
+    /**
+     * 测试DesignBroken视图
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testDesignBrokenView() throws Throwable {
         Path file = Files.createTempFile("easyshell-sqlite-design-broken-view-", ".db");
@@ -247,6 +273,11 @@ public class SQLiteDesignAndDataTest {
         }
     }
 
+    /**
+     * 测试Sqlite记录FilterIntegration
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testSqliteRecordFilterIntegration() throws Throwable {
         Path file = Files.createTempFile("easyshell-sqlite-filter-", ".db");
@@ -305,6 +336,11 @@ public class SQLiteDesignAndDataTest {
         }
     }
 
+    /**
+     * 测试DesignerDdl视图Function表Rebuild
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testDesignerDdlViewFunctionAndTableRebuild() throws Throwable {
         Path file = Files.createTempFile("easyshell-sqlite-design-", ".db");
@@ -373,6 +409,9 @@ public class SQLiteDesignAndDataTest {
         }
     }
 
+    /**
+     * 测试Function保存RejectsInvalid数据
+     */
     @Test
     public void testFunctionSaveRejectsInvalidData() {
         SQLiteFunction function = new SQLiteFunction();
@@ -386,6 +425,9 @@ public class SQLiteDesignAndDataTest {
         }
     }
 
+    /**
+     * 测试视图DefinitionParsing
+     */
     @Test
     public void testViewDefinitionParsing() {
         assertEquals("SELECT 'as' AS value",
@@ -412,6 +454,9 @@ public class SQLiteDesignAndDataTest {
         assertFalse(SQLiteColumnDefinitionParser.isTableConstraint("\"name\" TEXT UNIQUE"));
     }
 
+    /**
+     * 测试SQLGeneratorValidatesGeneratedAutoIncrementColumns
+     */
     @Test
     public void testSqlGeneratorValidatesGeneratedAndAutoIncrementColumns() {
         SQLiteColumn generated = this.column("value", "INTEGER", false, false, false);
@@ -439,6 +484,9 @@ public class SQLiteDesignAndDataTest {
         assertTrue(sql.contains("\"name\" TEXT(120)"));
     }
 
+    /**
+     * 测试CompositePrimary键WithoutRowidValidation
+     */
     @Test
     public void testCompositePrimaryKeyAndWithoutRowidValidation() {
         SQLiteColumn left = this.column("left", "TEXT", true, true, false);
@@ -467,6 +515,9 @@ public class SQLiteDesignAndDataTest {
         }
     }
 
+    /**
+     * 测试Definition控件Normalization
+     */
     @Test
     public void testDefinitionControlNormalization() {
         SQLiteIndexControl index = new SQLiteIndexControl();
@@ -484,6 +535,9 @@ public class SQLiteDesignAndDataTest {
         assertTrue(triggerSql.startsWith("CREATE TRIGGER \"new_trigger\" AFTER INSERT ON \"new_table\""));
     }
 
+    /**
+     * 测试Foreign键表CheckParsing
+     */
     @Test
     public void testForeignKeyAndTableCheckParsing() {
         String ddl = "CREATE TABLE child ("
@@ -515,6 +569,11 @@ public class SQLiteDesignAndDataTest {
         assertFalse(base.contains("CHECK (amount >= 0)"));
     }
 
+    /**
+     * 测试Foreign键CheckConstraintCreation
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testForeignKeyAndCheckConstraintCreation() throws Throwable {
         Path file = Files.createTempFile("easyshell-sqlite-fk-check-", ".db");
@@ -549,6 +608,11 @@ public class SQLiteDesignAndDataTest {
         }
     }
 
+    /**
+     * 测试重命名列RewritesCheckCopies数据
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testRenameColumnRewritesCheckAndCopiesData() throws Throwable {
         Path file = Files.createTempFile("easyshell-sqlite-rename-check-", ".db");
@@ -584,6 +648,11 @@ public class SQLiteDesignAndDataTest {
         }
     }
 
+    /**
+     * 测试表RebuildDisablesForeignKeysBeforeCopying
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testTableRebuildDisablesForeignKeysBeforeCopying() throws Throwable {
         Path file = Files.createTempFile("easyshell-sqlite-fk-rebuild-", ".db");
@@ -616,6 +685,11 @@ public class SQLiteDesignAndDataTest {
         }
     }
 
+    /**
+     * 测试SchemaManagerRestoresForeignKeys状态
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testSchemaManagerRestoresForeignKeysState() throws Throwable {
         Path file = Files.createTempFile("easyshell-sqlite-pragma-", ".db");
@@ -634,6 +708,11 @@ public class SQLiteDesignAndDataTest {
         }
     }
 
+    /**
+     * 测试SQLExportSkipsGeneratedColumns
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testSqlExportSkipsGeneratedColumns() throws Throwable {
         Path file = Files.createTempFile("easyshell-sqlite-generated-export-", ".db");
@@ -662,6 +741,11 @@ public class SQLiteDesignAndDataTest {
         }
     }
 
+    /**
+     * 测试ExportImportDumpRunSQL文件
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testExportImportDumpAndRunSqlFile() throws Throwable {
         Path file = Files.createTempFile("easyshell-sqlite-data-", ".db");
@@ -758,6 +842,11 @@ public class SQLiteDesignAndDataTest {
         }
     }
 
+    /**
+     * 测试TransportBetweenSqliteFiles
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testTransportBetweenSqliteFiles() throws Throwable {
         Path sourceFile = Files.createTempFile("easyshell-sqlite-source-", ".db");
@@ -811,6 +900,16 @@ public class SQLiteDesignAndDataTest {
         }
     }
 
+    /**
+     * 获取列
+     *
+     * @param name 名称
+     * @param type 类型
+     * @param primaryKey primary键
+     * @param notNull notNull
+     * @param autoIncrement autoIncrement
+     * @return 处理结果
+     */
     private SQLiteColumn column(String name, String type, boolean primaryKey,
                                 boolean notNull, boolean autoIncrement) {
         SQLiteColumn column = new SQLiteColumn();
@@ -822,6 +921,16 @@ public class SQLiteDesignAndDataTest {
         return column;
     }
 
+    /**
+     * 过滤
+     *
+     * @param columns 参数
+     * @param column 列
+     * @param condition 条件
+     * @param value 值
+     * @param joinSymbol joinSymbol
+     * @return 处理结果
+     */
     private SQLiteRecordFilter filter(List<SQLiteColumn> columns, String column,
                                       DBCondition condition, Object value, String joinSymbol) {
         SQLiteRecordFilter filter = new SQLiteRecordFilter();
@@ -834,10 +943,23 @@ public class SQLiteDesignAndDataTest {
         return filter;
     }
 
+    /**
+     * 获取客户端
+     *
+     * @param file 文件
+     * @return 处理结果
+     */
     private ShellSqliteClient client(Path file) {
         return this.client(file, true);
     }
 
+    /**
+     * 获取客户端
+     *
+     * @param file 文件
+     * @param foreignKeys foreignKeys
+     * @return 处理结果
+     */
     private ShellSqliteClient client(Path file, boolean foreignKeys) {
         ShellConnect connect = new ShellConnect();
         connect.setName(file.getFileName().toString());
@@ -850,6 +972,12 @@ public class SQLiteDesignAndDataTest {
         return new ShellSqliteClient(connect);
     }
 
+    /**
+     * 等待查询索引
+     *
+     * @param condition 条件
+     * @throws InterruptedException 异常
+     */
     private void awaitQueryIndex(BooleanSupplier condition) throws InterruptedException {
         long deadline = System.currentTimeMillis() + 5000;
         while (System.currentTimeMillis() < deadline) {
@@ -861,6 +989,13 @@ public class SQLiteDesignAndDataTest {
         fail("SQLite query index update timed out");
     }
 
+    /**
+     * 获取occurrences
+     *
+     * @param value 值
+     * @param token 令牌
+     * @return 处理结果
+     */
     private int occurrences(String value, String token) {
         int count = 0;
         int index = 0;

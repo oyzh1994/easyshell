@@ -12,7 +12,7 @@ import java.util.List;
  * HTTP 请求集合存储。
  *
  * @author oyzh
- * @since 2026-11-07
+ * @since 2026-11-08
  */
 public class ShellHttpCollectionStore extends JdbcStandardStore<ShellHttpCollection> {
 

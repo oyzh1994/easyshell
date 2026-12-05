@@ -13,7 +13,7 @@ import javafx.scene.Cursor;
  * HTTP 设置标签页。
  *
  * @author oyzh
- * @since 2026-11-07
+ * @since 2026-11-08
  */
 public class ShellHttpSettingsTab extends RichTab {
 

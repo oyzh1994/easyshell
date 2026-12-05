@@ -14,6 +14,11 @@ public class PackageSpecificClassLoader extends ClassLoader {
 
     private final Map<String, Class<?>> loadedClasses = new HashMap<>();  // 记录已加载的类，避免重复
 
+    /**
+     * 构造PackageSpecificClassLoader实例
+     *
+     * @param parent 父级
+     */
     public PackageSpecificClassLoader(ClassLoader parent) {
         super(parent);
     }

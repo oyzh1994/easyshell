@@ -11,7 +11,7 @@ import cn.oyzh.fx.db.util.DBUtil;
  * MariaDB修改视图SQL生成器
  *
  * @author oyzh
- * @since 2026-10-09
+ * @since 2026-08-28
  */
 public class MariadbViewAlertSqlGenerator extends DBSqlGenerator {
 

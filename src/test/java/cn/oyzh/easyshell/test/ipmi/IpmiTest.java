@@ -29,6 +29,11 @@ public class IpmiTest {
     private static final long TIMEOUT_MS = 10000;     // 10s 超时
 
 
+    /**
+     * 测试
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void test() throws Exception {
         System.out.println("test");

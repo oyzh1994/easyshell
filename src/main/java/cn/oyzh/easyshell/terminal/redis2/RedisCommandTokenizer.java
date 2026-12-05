@@ -11,6 +11,9 @@ import java.util.List;
  */
 public final class RedisCommandTokenizer {
 
+    /**
+     * 构造RedisCommandTokenizer实例
+     */
     private RedisCommandTokenizer() {
     }
 

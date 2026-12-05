@@ -38,6 +38,11 @@ public class SequenceBigIntegerTest {
 
     private static final BigInteger INCREMENT_BY = new BigInteger("9223372036854775808");
 
+    /**
+     * 执行readsSequence值列表BeyondLong范围处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void readsSequenceValuesBeyondLongRange() throws Exception {
         CachedRowSet rowSet = RowSetProvider.newFactory().createCachedRowSet();
@@ -58,6 +63,9 @@ public class SequenceBigIntegerTest {
         assertEquals(MAX_VAL, ShellSequenceUtil.getBigInteger(rowSet, "SEQUENCE_VALUE"));
     }
 
+    /**
+     * 执行oracleSequenceRetainsBig整数值列表处理
+     */
     @Test
     public void oracleSequenceRetainsBigIntegerValues() {
         OracleSequence sequence = oracleSequence();
@@ -71,6 +79,9 @@ public class SequenceBigIntegerTest {
                 OracleSequenceAlertSqlGenerator.generateSqlSingle(alertParam(sequence)));
     }
 
+    /**
+     * 执行oracleAlertSQLOmitsUnchanged最小值值处理
+     */
     @Test
     public void oracleAlertSqlOmitsUnchangedMinValue() {
         OracleSequence original = oracleSequence();
@@ -86,6 +97,9 @@ public class SequenceBigIntegerTest {
         assertFalse(sql.endsWith(";"));
     }
 
+    /**
+     * 执行oracleAlertChanges当前值版本Fallback处理
+     */
     @Test
     public void oracleAlertChangesCurrentValueWithVersionFallback() {
         OracleSequence original = oracleSequence();
@@ -111,6 +125,9 @@ public class SequenceBigIntegerTest {
         assertTrue(fallback.contains("INCREMENT BY ' || TO_CHAR(V_TARGET - V_CURRENT - V_INCREMENT)"));
     }
 
+    /**
+     * 执行damengSequenceRetainsBig整数值列表处理
+     */
     @Test
     public void damengSequenceRetainsBigIntegerValues() {
         DamengSequence sequence = damengSequence();
@@ -124,6 +141,9 @@ public class SequenceBigIntegerTest {
                 DamengSequenceAlertSqlGenerator.generateSqlSingle(alertParam(sequence)));
     }
 
+    /**
+     * 执行postgresqlSequenceRetainsBig整数值列表处理
+     */
     @Test
     public void postgresqlSequenceRetainsBigIntegerValues() {
         PostgresqlSequence sequence = postgresqlSequence();
@@ -137,6 +157,11 @@ public class SequenceBigIntegerTest {
                 PostgresqlSequenceAlertSqlGenerator.generateSqlSingle(alertParam(sequence)));
     }
 
+    /**
+     * 获取oracleSequence
+     *
+     * @return 处理结果
+     */
     private static OracleSequence oracleSequence() {
         OracleSequence sequence = new OracleSequence("LARGE_SEQ");
         sequence.setSchema("SYSTEM");
@@ -145,6 +170,11 @@ public class SequenceBigIntegerTest {
         return sequence;
     }
 
+    /**
+     * 获取damengSequence
+     *
+     * @return 处理结果
+     */
     private static DamengSequence damengSequence() {
         DamengSequence sequence = new DamengSequence("LARGE_SEQ");
         sequence.setSchema("SYSDBA");
@@ -153,6 +183,11 @@ public class SequenceBigIntegerTest {
         return sequence;
     }
 
+    /**
+     * 获取postgresqlSequence
+     *
+     * @return 处理结果
+     */
     private static PostgresqlSequence postgresqlSequence() {
         PostgresqlSequence sequence = new PostgresqlSequence("LARGE_SEQ");
         sequence.setSchema("public");
@@ -161,6 +196,15 @@ public class SequenceBigIntegerTest {
         return sequence;
     }
 
+    /**
+     * 设置值列表
+     *
+     * @param minVal 最小值值
+     * @param maxVal 最大值值
+     * @param currentVal 当前值
+     * @param cacheSize 缓存大小
+     * @param incrementBy incrementBy
+     */
     private static void setValues(SequenceValueConsumer minVal, SequenceValueConsumer maxVal,
                                   SequenceValueConsumer currentVal, SequenceValueConsumer cacheSize,
                                   SequenceValueConsumer incrementBy) {
@@ -171,6 +215,12 @@ public class SequenceBigIntegerTest {
         incrementBy.accept(INCREMENT_BY);
     }
 
+    /**
+     * 断言SequenceSQL
+     *
+     * @param createSql 创建SQL
+     * @param alertSql alertSQL
+     */
     private static void assertSequenceSql(String createSql, String alertSql) {
         for (String sql : new String[]{createSql, alertSql}) {
             assertFalse(sql.endsWith(";"));
@@ -181,12 +231,24 @@ public class SequenceBigIntegerTest {
         }
     }
 
+    /**
+     * 创建参数
+     *
+     * @param sequence 参数
+     * @return 处理结果
+     */
     private static DBSequenceCreateParam<OracleSequence> createParam(OracleSequence sequence) {
         DBSequenceCreateParam<OracleSequence> param = new DBSequenceCreateParam<>(null, null);
         param.setSequence(sequence);
         return param;
     }
 
+    /**
+     * 获取alert参数
+     *
+     * @param sequence 参数
+     * @return 处理结果
+     */
     private static DBSequenceAlertParam<OracleSequence> alertParam(OracleSequence sequence) {
         DBSequenceAlertParam<OracleSequence> param = new DBSequenceAlertParam<>(null, null);
         param.setSequence(sequence);
@@ -194,24 +256,48 @@ public class SequenceBigIntegerTest {
         return param;
     }
 
+    /**
+     * 创建参数
+     *
+     * @param sequence 参数
+     * @return 处理结果
+     */
     private static DBSequenceCreateParam<DamengSequence> createParam(DamengSequence sequence) {
         DBSequenceCreateParam<DamengSequence> param = new DBSequenceCreateParam<>(null, null);
         param.setSequence(sequence);
         return param;
     }
 
+    /**
+     * 获取alert参数
+     *
+     * @param sequence 参数
+     * @return 处理结果
+     */
     private static DBSequenceAlertParam<DamengSequence> alertParam(DamengSequence sequence) {
         DBSequenceAlertParam<DamengSequence> param = new DBSequenceAlertParam<>(null, null);
         param.setSequence(sequence);
         return param;
     }
 
+    /**
+     * 创建参数
+     *
+     * @param sequence 参数
+     * @return 处理结果
+     */
     private static DBSequenceCreateParam<PostgresqlSequence> createParam(PostgresqlSequence sequence) {
         DBSequenceCreateParam<PostgresqlSequence> param = new DBSequenceCreateParam<>(null, null);
         param.setSequence(sequence);
         return param;
     }
 
+    /**
+     * 获取alert参数
+     *
+     * @param sequence 参数
+     * @return 处理结果
+     */
     private static DBSequenceAlertParam<PostgresqlSequence> alertParam(PostgresqlSequence sequence) {
         DBSequenceAlertParam<PostgresqlSequence> param = new DBSequenceAlertParam<>(null, null);
         param.setSequence(sequence);
@@ -220,6 +306,11 @@ public class SequenceBigIntegerTest {
 
     @FunctionalInterface
     private interface SequenceValueConsumer {
+        /**
+         * 接受
+         *
+         * @param value 值
+         */
         void accept(BigInteger value);
     }
 }

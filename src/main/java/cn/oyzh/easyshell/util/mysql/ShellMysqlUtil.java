@@ -19,6 +19,11 @@ import java.util.Objects;
  * @since 2025-11-06
  */
 public class ShellMysqlUtil {
+/**
+ * 私有构造，禁止实例化
+ */
+private ShellMysqlUtil() {
+}
 
 //    /**
 //     * 是否开启打印元数据功能
@@ -82,6 +87,7 @@ public class ShellMysqlUtil {
      *
      * @param resultSet 结果集
      * @param dbName    数据库名称
+     * @param tableName 表名称
      * @return 结果
      * @throws SQLException 异常
      */
@@ -126,6 +132,7 @@ public class ShellMysqlUtil {
      *
      * @param resultSet 结果集
      * @param dbName    数据库名称
+     * @param schema 参数
      * @return 结果
      * @throws SQLException 异常
      */

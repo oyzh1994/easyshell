@@ -27,7 +27,7 @@ import java.util.Map;
  * H2创建表SQL生成器
  *
  * @author oyzh
- * @since 2026-11-28
+ * @since 2026-11-29
  */
 public class H2TableCreateSqlGenerator extends DBSqlGenerator {
 
@@ -216,6 +216,14 @@ public class H2TableCreateSqlGenerator extends DBSqlGenerator {
         return sqlList;
     }
 
+    /**
+     * 获取commentOn表SQL
+     *
+     * @param schema 参数
+     * @param tableName 表名称
+     * @param comment 参数
+     * @return 结果字符串
+     */
     public static String commentOnTableSql(String schema, String tableName, String comment) {
         if (StringUtil.isBlank(comment)) {
             return null;
@@ -224,6 +232,15 @@ public class H2TableCreateSqlGenerator extends DBSqlGenerator {
                 + " IS " + H2GeneratorUtil.literal(comment.trim());
     }
 
+    /**
+     * 获取commentOn列SQL
+     *
+     * @param schema 参数
+     * @param tableName 表名称
+     * @param columnName 列名称
+     * @param comment 参数
+     * @return 结果字符串
+     */
     public static String commentOnColumnSql(String schema, String tableName,
                                             String columnName, String comment) {
         if (StringUtil.isBlank(columnName)) {
@@ -303,6 +320,12 @@ public class H2TableCreateSqlGenerator extends DBSqlGenerator {
         return value.append(')').toString();
     }
 
+    /**
+     * 获取renamedColumns
+     *
+     * @param columns 参数
+     * @return 结果字符串
+     */
     private static Map<String, String> renamedColumns(Collection<? extends DBColumn> columns) {
         Map<String, String> result = new LinkedHashMap<>();
         if (columns == null) {
@@ -320,6 +343,11 @@ public class H2TableCreateSqlGenerator extends DBSqlGenerator {
         return result;
     }
 
+    /**
+     * 校验列
+     *
+     * @param column 列
+     */
     private static void validateColumn(DBColumn column) {
         if (column == null) {
             throw new IllegalArgumentException("H2 column is null");

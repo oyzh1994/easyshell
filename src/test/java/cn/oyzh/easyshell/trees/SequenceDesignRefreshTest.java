@@ -10,6 +10,11 @@ import static org.junit.Assert.assertTrue;
 
 public class SequenceDesignRefreshTest {
 
+    /**
+     * 执行sequenceDesignTabsCanReloadExistingSequences处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void sequenceDesignTabsCanReloadExistingSequences() throws Exception {
         List<String> dialects = List.of("dameng", "oracle", "postgresql", "sqlserver");

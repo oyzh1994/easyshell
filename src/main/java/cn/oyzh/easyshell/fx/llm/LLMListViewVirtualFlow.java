@@ -8,6 +8,9 @@ import javafx.scene.layout.Region;
 
 public final class LLMListViewVirtualFlow extends VirtualFlow<ListCell<LLMMessage>> {
 
+    /**
+     * 执行invalidate大小Estimates处理
+     */
     public void invalidateSizeEstimates() {
         int cellCount = this.getCellCount();
         if (cellCount == 0) {
@@ -17,6 +20,11 @@ public final class LLMListViewVirtualFlow extends VirtualFlow<ListCell<LLMMessag
         this.setCellCount(cellCount);
     }
 
+    /**
+     * 获取VerticalScrollBar
+     *
+     * @return 获取到的VerticalScrollBar
+     */
     public ScrollBar getVerticalScrollBar() {
         return this.getVbar();
     }

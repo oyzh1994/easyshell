@@ -9,6 +9,9 @@ import static org.junit.Assert.assertTrue;
 
 public class RoutineParamModeStatusTest {
 
+    /**
+     * 执行postgresql模式ChangeMarks参数Changed处理
+     */
     @Test
     public void postgresqlModeChangeMarksParamChanged() {
         PostgresqlRoutineParam param = new PostgresqlRoutineParam();
@@ -19,6 +22,9 @@ public class RoutineParamModeStatusTest {
         assertTrue(param.isChanged());
     }
 
+    /**
+     * 执行dameng模式ChangeMarks参数Changed处理
+     */
     @Test
     public void damengModeChangeMarksParamChanged() {
         DamengRoutineParam param = new DamengRoutineParam();

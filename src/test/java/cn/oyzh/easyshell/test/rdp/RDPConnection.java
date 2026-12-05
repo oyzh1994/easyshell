@@ -32,6 +32,14 @@ public class RDPConnection {
     private int screenHeight = 768;
     private int userId = 0;
     
+    /**
+     * 构造RDPConnection实例
+     *
+     * @param host 主机
+     * @param port 端口
+     * @param username 参数
+     * @param password 密码
+     */
     public RDPConnection(String host, int port, String username, String password) {
         this.host = host;
         this.port = port > 0 ? port : DEFAULT_RDP_PORT;
@@ -39,6 +47,11 @@ public class RDPConnection {
         this.password = password != null ? password : "";
     }
     
+    /**
+     * 连接
+     *
+     * @throws Exception 异常
+     */
     public void connect() throws Exception {
         try {
             connectSocket();
@@ -68,6 +81,11 @@ public class RDPConnection {
         }
     }
     
+    /**
+     * 连接Socket
+     *
+     * @throws IOException 异常
+     */
     private void connectSocket() throws IOException {
         System.out.println("[RDP] ⧗ Connecting to " + host + ":" + port);
         socket = new Socket(host, port);
@@ -80,6 +98,11 @@ public class RDPConnection {
         System.out.println("[RDP] ✓ TCP connection established");
     }
     
+    /**
+     * 执行step1X224连接请求处理
+     *
+     * @throws IOException 异常
+     */
     private void step1_X224ConnectionRequest() throws IOException {
         System.out.println("[RDP] Step 1: Sending X.224 Connection Request...");
         
@@ -118,6 +141,11 @@ public class RDPConnection {
         System.out.println("[RDP] ✓ Step 1 complete");
     }
     
+    /**
+     * 执行step2X224连接Confirm处理
+     *
+     * @throws IOException 异常
+     */
     private void step2_X224ConnectionConfirm() throws IOException {
         System.out.println("[RDP] Step 2: Waiting for X.224 Connection Confirm...");
         
@@ -139,6 +167,11 @@ public class RDPConnection {
         System.out.println("[RDP] ✓ Step 2 complete");
     }
     
+    /**
+     * 执行step3MCSConnectInitial处理
+     *
+     * @throws IOException 异常
+     */
     private void step3_MCSConnectInitial() throws IOException {
         System.out.println("[RDP] Step 3: Sending MCS Connect Initial...");
         
@@ -171,6 +204,11 @@ public class RDPConnection {
         System.out.println("[RDP] ✓ Step 3 complete (GCC data: " + gccData.length + " bytes)");
     }
     
+    /**
+     * 执行step4MCSConnect响应处理
+     *
+     * @throws IOException 异常
+     */
     private void step4_MCSConnectResponse() throws IOException {
         System.out.println("[RDP] Step 4: Waiting for MCS Connect Response...");
         
@@ -242,6 +280,11 @@ public class RDPConnection {
         System.out.println("[RDP] ✓ Step 4.5 complete (" + packetCount + " packets)");
     }
     
+    /**
+     * 执行step5Attach用户请求处理
+     *
+     * @throws IOException 异常
+     */
     private void step5_AttachUserRequest() throws IOException {
         System.out.println("[RDP] Step 5: Sending Attach User Request...");
         
@@ -270,6 +313,11 @@ public class RDPConnection {
         System.out.println("[RDP] ✓ Step 5 complete");
     }
     
+    /**
+     * 执行step6Attach用户响应处理
+     *
+     * @throws IOException 异常
+     */
     private void step6_AttachUserResponse() throws IOException {
         System.out.println("[RDP] Step 6: Waiting for Attach User Response...");
         
@@ -300,6 +348,11 @@ public class RDPConnection {
         System.out.println("[RDP] ✓ Step 6 complete");
     }
     
+    /**
+     * 执行step7通道Joins处理
+     *
+     * @throws IOException 异常
+     */
     private void step7_ChannelJoins() throws IOException {
         System.out.println("[RDP] Step 7: Receiving Channel Join Confirms...");
         
@@ -334,6 +387,12 @@ public class RDPConnection {
         System.out.println("[RDP] ✓ Step 7 complete (" + channelCount + " channels)");
     }
     
+    /**
+     * 构建GCCConference创建请求
+     *
+     * @return 结果集合
+     * @throws IOException 异常
+     */
     private byte[] buildGCCConferenceCreateRequest() throws IOException {
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         DataOutputStream dos = new DataOutputStream(baos);
@@ -425,6 +484,13 @@ public class RDPConnection {
         return baos.toByteArray();
     }
     
+    /**
+     * 编码长度
+     *
+     * @param dos 参数
+     * @param length 长度
+     * @throws IOException 异常
+     */
     private void encodeLength(DataOutputStream dos, int length) throws IOException {
         if (length < 128) {
             dos.writeByte(length);
@@ -438,10 +504,20 @@ public class RDPConnection {
         }
     }
     
+    /**
+     * 判断是否为Connected
+     *
+     * @return 是否满足条件
+     */
     public boolean isConnected() {
         return connected && socket != null && socket.isConnected();
     }
     
+    /**
+     * 断开连接
+     *
+     * @throws IOException 异常
+     */
     public void disconnect() throws IOException {
         connected = false;
         try {
@@ -454,14 +530,30 @@ public class RDPConnection {
         System.out.println("[RDP] ✓ Disconnected");
     }
     
+    /**
+     * 获取输入流
+     *
+     * @return 获取到的输入流
+     */
     public DataInputStream getInputStream() {
         return inputStream;
     }
     
+    /**
+     * 获取输出流
+     *
+     * @return 获取到的输出流
+     */
     public DataOutputStream getOutputStream() {
         return outputStream;
     }
     
+    /**
+     * 设置ScreenDimensions
+     *
+     * @param width 宽度
+     * @param height 高度
+     */
     public void setScreenDimensions(int width, int height) {
         this.screenWidth = width;
         this.screenHeight = height;

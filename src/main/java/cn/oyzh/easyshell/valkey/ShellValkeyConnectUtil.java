@@ -11,6 +11,11 @@ import cn.oyzh.easyshell.dto.valkey.ShellValkeyConnectInfo;
  */
 
 public class ShellValkeyConnectUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellValkeyConnectUtil() {
+    }
 
     // /**
     //  * 测试连接

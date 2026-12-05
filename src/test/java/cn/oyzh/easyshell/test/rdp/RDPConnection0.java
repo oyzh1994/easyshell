@@ -43,6 +43,14 @@ public class RDPConnection0 {
     private int screenWidth = 1024;
     private int screenHeight = 768;
     
+    /**
+     * 构造RDPConnection0实例
+     *
+     * @param host 主机
+     * @param port 端口
+     * @param username 参数
+     * @param password 密码
+     */
     public RDPConnection0(String host, int port, String username, String password) {
         this.host = host;
         this.port = port > 0 ? port : DEFAULT_RDP_PORT;
@@ -51,6 +59,11 @@ public class RDPConnection0 {
         this.securityLayer = new RDPSecurityLayer();
     }
 
+    /**
+     * 连接
+     *
+     * @throws Exception 异常
+     */
     public void connect() throws Exception {
         try {
             connectSocket();
@@ -84,12 +97,34 @@ public class RDPConnection0 {
         }
     }
 
+    /**
+     * 执行performTlsHandshake处理
+     *
+     * @throws Exception 异常
+     */
     private void performTlsHandshake() throws Exception {
         // 创建信任所有证书的 TrustManager
         TrustManager[] trustAllCerts = new TrustManager[] {
                 new X509TrustManager() {
+                    /**
+                     * 获取AcceptedIssuers
+                     *
+                     * @return 获取到的AcceptedIssuers
+                     */
                     public java.security.cert.X509Certificate[] getAcceptedIssuers() { return null; }
+                    /**
+                     * 检查客户端Trusted
+                     *
+                     * @param certs 参数
+                     * @param authType auth类型
+                     */
                     public void checkClientTrusted(X509Certificate[] certs, String authType) { }
+                    /**
+                     * 检查服务端Trusted
+                     *
+                     * @param certs 参数
+                     * @param authType auth类型
+                     */
                     public void checkServerTrusted(X509Certificate[] certs, String authType) { }
                 }
         };
@@ -113,6 +148,11 @@ public class RDPConnection0 {
 //        securityLayer.setTlsEnabled(true);
     }
     
+    /**
+     * 连接Socket
+     *
+     * @throws IOException 异常
+     */
     private void connectSocket() throws IOException {
         System.out.println("[RDP] ⧗ Connecting to " + host + ":" + port);
         socket = new Socket(host, port);
@@ -125,6 +165,11 @@ public class RDPConnection0 {
         System.out.println("[RDP] ✓ TCP connection established");
     }
     
+    /**
+     * 发送X224连接请求
+     *
+     * @throws IOException 异常
+     */
     private void sendX224ConnectionRequest() throws IOException {
         System.out.println("[RDP] ⧗ Sending X.224 Connection Request...");
         
@@ -152,6 +197,11 @@ public class RDPConnection0 {
         System.out.println("[RDP] ✓ X.224 Connection Request sent");
     }
     
+    /**
+     * 发送客户端MCSConnectInitial
+     *
+     * @throws IOException 异常
+     */
     private void sendClientMCSConnectInitial() throws IOException {
         System.out.println("[RDP] ⧗ Sending Client MCS Connect Initial...");
         
@@ -238,6 +288,11 @@ public class RDPConnection0 {
                           totalBytes + " bytes total)");
     }
     
+    /**
+     * 发送客户端MCSConnect响应
+     *
+     * @throws IOException 异常
+     */
     private void sendClientMCSConnectResponse() throws IOException {
         System.out.println("[RDP] ⧗ Sending Client MCS Connect Response...");
         
@@ -265,6 +320,11 @@ public class RDPConnection0 {
 
     private int selectedProtocol = 0; // 成员变量
 
+    /**
+     * 读取X224连接Confirm
+     *
+     * @throws IOException 异常
+     */
     private void readX224ConnectionConfirm() throws IOException {
         System.out.println("[RDP] ⧗ Waiting for X.224 Connection Confirm...");
 
@@ -438,14 +498,30 @@ public class RDPConnection0 {
         return baos.toByteArray();
     }
     
+    /**
+     * 编码UCS2LE
+     *
+     * @param str 字符串
+     * @return 结果集合
+     */
     private byte[] encodeUCS2LE(String str) {
         return str.getBytes(StandardCharsets.UTF_16LE);
     }
     
+    /**
+     * 判断是否为Connected
+     *
+     * @return 是否满足条件
+     */
     public boolean isConnected() {
         return connected && socket != null && socket.isConnected();
     }
     
+    /**
+     * 断开连接
+     *
+     * @throws IOException 异常
+     */
     public void disconnect() throws IOException {
         connected = false;
         try {
@@ -458,18 +534,39 @@ public class RDPConnection0 {
         System.out.println("[RDP] ✓ Disconnected");
     }
     
+    /**
+     * 获取输入流
+     *
+     * @return 获取到的输入流
+     */
     public DataInputStream getInputStream() {
         return inputStream;
     }
     
+    /**
+     * 获取输出流
+     *
+     * @return 获取到的输出流
+     */
     public DataOutputStream getOutputStream() {
         return outputStream;
     }
     
+    /**
+     * 获取SecurityLayer
+     *
+     * @return 获取到的SecurityLayer
+     */
     public RDPSecurityLayer getSecurityLayer() {
         return securityLayer;
     }
     
+    /**
+     * 设置ScreenDimensions
+     *
+     * @param width 宽度
+     * @param height 高度
+     */
     public void setScreenDimensions(int width, int height) {
         this.screenWidth = width;
         this.screenHeight = height;

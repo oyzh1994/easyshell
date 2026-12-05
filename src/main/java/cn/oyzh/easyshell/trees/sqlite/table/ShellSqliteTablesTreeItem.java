@@ -21,7 +21,7 @@ import java.util.List;
  * SQLite表类型节点
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellSqliteTablesTreeItem extends ShellDBTableGroupTreeItem<ShellDBObjectGroupTreeItemValue, SQLiteTable, ShellSqliteClient, ShellSqliteRootTreeItem> {
 

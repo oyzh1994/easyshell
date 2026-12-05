@@ -17,7 +17,7 @@ import javafx.scene.Cursor;
  * SQLite 表设计标签页
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellSqliteTableDesignTab extends ShellSqliteBaseTab {
 

@@ -11,6 +11,11 @@ import cn.oyzh.easyshell.exception.redis.ShellRedisUnsupportedCommandException;
  */
 
 public class ShellRedisVersionUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellRedisVersionUtil() {
+    }
 
     /**
      * 获取支持的版本

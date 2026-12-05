@@ -14,7 +14,7 @@ import java.util.Properties;
  * SqlServer连接管理器
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2026-11-06
  */
 public class ShellSqlServerConnManager extends DBConnManager {
 
@@ -84,6 +84,12 @@ public class ShellSqlServerConnManager extends DBConnManager {
         return "jdbc:sqlserver://" + this.config.getHost() + ":" + this.config.getPort();
     }
 
+    /**
+     * 转义属性值
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private String escapePropertyValue(String value) {
         return value.replace(";", ";;");
     }

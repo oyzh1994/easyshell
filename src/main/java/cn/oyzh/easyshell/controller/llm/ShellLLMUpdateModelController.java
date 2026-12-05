@@ -60,6 +60,9 @@ public class ShellLLMUpdateModelController extends StageController {
 
     private final LLMCustomModelStore modelStore = LLMCustomModelStore.INSTANCE;
 
+    /**
+     * 更新
+     */
     @FXML
     private void update() {
         if (!this.name.validate() || !this.modelId.validate()) {

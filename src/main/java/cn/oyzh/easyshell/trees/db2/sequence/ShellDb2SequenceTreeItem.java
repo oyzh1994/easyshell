@@ -136,9 +136,6 @@ public class ShellDb2SequenceTreeItem extends ShellDBSequenceTreeItem<ShellDBObj
         }
     }
 
-    /**
-     * 查看序列信息
-     */
     @Override
     public void showInfo() {
         ShellInfoViewFactory.sequenceInfo(this::loadSequenceInfo);

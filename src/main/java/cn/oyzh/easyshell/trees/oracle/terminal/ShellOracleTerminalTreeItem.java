@@ -13,7 +13,7 @@ import cn.oyzh.i18n.I18nHelper;
  * Oracle数据库树终端节点
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2026-11-18
  */
 public class ShellOracleTerminalTreeItem extends ShellDBTreeItem<ShellDBObjectTreeItemValue, ShellOracleClient> {
 

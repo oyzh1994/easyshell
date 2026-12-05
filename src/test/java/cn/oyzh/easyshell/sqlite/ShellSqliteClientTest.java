@@ -41,7 +41,7 @@ import cn.oyzh.fx.db.param.DBColumnSelectParam;
 /**
  * SQLite 客户端、元数据、SQL 与生命周期测试。
  *
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class ShellSqliteClientTest {
 
@@ -55,6 +55,11 @@ public class ShellSqliteClientTest {
 
     private Path workDirectory;
 
+    /**
+     * 清理测试环境
+     *
+     * @throws Exception 异常
+     */
     @After
     public void tearDown() throws Exception {
         if (this.workDirectory != null && Files.exists(this.workDirectory)) {
@@ -69,6 +74,11 @@ public class ShellSqliteClientTest {
         }
     }
 
+    /**
+     * 测试创建OpenReopen
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testCreateOpenAndReopen() throws Throwable {
         Path file = this.path("lifecycle.db");
@@ -94,6 +104,11 @@ public class ShellSqliteClientTest {
         readOnly.close();
     }
 
+    /**
+     * 测试MetadataQuotedObjects
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testMetadataWithQuotedObjects() throws Throwable {
         Path file = this.path("metadata.db");
@@ -128,6 +143,11 @@ public class ShellSqliteClientTest {
         client.close();
     }
 
+    /**
+     * 测试查询结果EditingMetadata
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testQueryResultEditingMetadata() throws Throwable {
         Path file = this.path("query-editing.db");
@@ -186,6 +206,11 @@ public class ShellSqliteClientTest {
         client.close();
     }
 
+    /**
+     * 测试视图RecordsAreReadonly
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testViewRecordsAreReadonly() throws Throwable {
         Path file = this.path("view-readonly.db");
@@ -222,6 +247,11 @@ public class ShellSqliteClientTest {
         }
     }
 
+    /**
+     * 测试GeneratedColumnsAreReadonlyIn表查询Results
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testGeneratedColumnsAreReadonlyInTableAndQueryResults() throws Throwable {
         Path file = this.path("generated-readonly.db");
@@ -258,6 +288,11 @@ public class ShellSqliteClientTest {
         }
     }
 
+    /**
+     * 测试表视图信息Metadata
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testTableAndViewInfoMetadata() throws Throwable {
         Path file = this.path("object-info.db");
@@ -303,6 +338,11 @@ public class ShellSqliteClientTest {
         client.close();
     }
 
+    /**
+     * 测试SQLTransactionResults
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testSqlTransactionAndResults() throws Throwable {
         Path file = this.path("sql.db");
@@ -354,6 +394,11 @@ public class ShellSqliteClientTest {
         client.close();
     }
 
+    /**
+     * 测试RawResults错误Paths
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testRawResultsAndErrorPaths() throws Throwable {
         Path file = this.path("raw.db");
@@ -390,6 +435,9 @@ public class ShellSqliteClientTest {
         }
     }
 
+    /**
+     * 测试EnvironmentValidationTransaction控件
+     */
     @Test
     public void testEnvironmentValidationAndTransactionControl() {
         ShellSqliteConnConfig config = new ShellSqliteConnConfig();
@@ -424,6 +472,11 @@ public class ShellSqliteClientTest {
         }
     }
 
+    /**
+     * 测试ExplicitTransactionLifecycleRestores连接状态
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testExplicitTransactionLifecycleRestoresConnectionState() throws Throwable {
         Path file = this.path("explicit-state.db");
@@ -445,6 +498,11 @@ public class ShellSqliteClientTest {
         client.close();
     }
 
+    /**
+     * 测试表LifecycleOperationsClone
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testTableLifecycleOperationsAndClone() throws Throwable {
         Path file = this.path("table-lifecycle.db");
@@ -489,6 +547,11 @@ public class ShellSqliteClientTest {
         client.close();
     }
 
+    /**
+     * 测试视图LifecyclePreservesTriggerDependencies
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testViewLifecyclePreservesTriggerAndDependencies() throws Throwable {
         Path file = this.path("view-lifecycle.db");
@@ -522,6 +585,11 @@ public class ShellSqliteClientTest {
         client.close();
     }
 
+    /**
+     * 测试Empty字符串NullBlobDefaultsRemainDistinct
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void testEmptyStringNullBlobAndDefaultsRemainDistinct() throws Throwable {
         Path file = this.path("record-values.db");
@@ -555,6 +623,14 @@ public class ShellSqliteClientTest {
         client.close();
     }
 
+    /**
+     * 获取客户端
+     *
+     * @param file 文件
+     * @param readOnly 读取Only
+     * @param createIfMissing 创建IfMissing
+     * @return 处理结果
+     */
     private ShellSqliteClient client(Path file, boolean readOnly, boolean createIfMissing) {
         ShellConnect connect = new ShellConnect();
         connect.setName(file.getFileName().toString());
@@ -568,6 +644,13 @@ public class ShellSqliteClientTest {
         return new ShellSqliteClient(connect);
     }
 
+    /**
+     * 获取路径
+     *
+     * @param name 名称
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private Path path(String name) throws Exception {
         if (this.workDirectory == null) {
             this.workDirectory = Files.createTempDirectory("easyshell-sqlite-test-");
@@ -575,6 +658,11 @@ public class ShellSqliteClientTest {
         return this.workDirectory.resolve(name);
     }
 
+    /**
+     * 断言Success
+     *
+     * @param results 参数
+     */
     private void assertSuccess(DBQueryResults<?> results) {
         assertNotNull(results);
         assertTrue(results.getErrMsg(), results.isSuccess());

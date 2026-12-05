@@ -17,10 +17,19 @@ public class MongoEndWithCondition extends MongoCondition {
 
     public final static MongoEndWithCondition INSTANCE = new MongoEndWithCondition();
 
+    /**
+     * 构造MongoEndWithCondition实例
+     */
     public MongoEndWithCondition() {
         super(I18nHelper.endWith(), "LIKE");
     }
 
+    /**
+     * 构造MongoEndWithCondition实例
+     *
+     * @param name 名称
+     * @param value 值
+     */
     public MongoEndWithCondition(String name, String value) {
         super(name, value);
     }

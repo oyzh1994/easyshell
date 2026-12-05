@@ -10,7 +10,7 @@ import cn.oyzh.easyshell.trees.db2.root.ShellDb2RootTreeItem;
  * Db2数据库树视图
  *
  * @author oyzh
- * @since 2025-11-06
+ * @since 2026-11-29
  */
 public class ShellDb2TreeView extends ShellDBTreeView<ShellDb2Client> {
 

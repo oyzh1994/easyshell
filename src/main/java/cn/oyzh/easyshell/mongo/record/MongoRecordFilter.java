@@ -130,10 +130,20 @@ public class MongoRecordFilter extends DBRecordFilter {
         return this.condition.isRequireCondition();
     }
 
+    /**
+     * 获取条件
+     *
+     * @return 获取到的条件
+     */
     public MongoCondition getCondition() {
         return condition;
     }
 
+    /**
+     * 设置条件
+     *
+     * @param condition 条件
+     */
     public void setCondition(MongoCondition condition) {
         this.condition = condition;
     }

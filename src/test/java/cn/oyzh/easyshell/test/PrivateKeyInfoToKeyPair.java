@@ -54,6 +54,13 @@ public class PrivateKeyInfoToKeyPair {
     //     }
     // }
 
+    /**
+     * 转换为键Pair
+     *
+     * @param privateKeyInfo private键信息
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     public static KeyPair toKeyPair(PrivateKeyInfo privateKeyInfo) throws Exception {
         JcaPEMKeyConverter converter = new JcaPEMKeyConverter().setProvider("BC");
         PrivateKey privateKey = converter.getPrivateKey(privateKeyInfo);
@@ -75,6 +82,8 @@ public class PrivateKeyInfoToKeyPair {
 
     /**
      * 处理RSA私钥，从中提取信息并生成对应的RSA公钥:cite[6]。
+     *
+     * @param privateKey private键
      */
     private static KeyPair getKeyPairFromRSA(PrivateKey privateKey) throws Exception {
         // 将JDK PrivateKey 转换回 Bouncy Castle 的 RSAPrivateKey 结构以提取参数
@@ -188,6 +197,8 @@ public class PrivateKeyInfoToKeyPair {
     /**
      * 验证生成的KeyPair中的公钥和私钥是否匹配:cite[8]。
      * 通过使用公钥加密数据，然后用私钥解密，看是否能还原原始数据。
+     *
+     * @param keyPair 键Pair
      */
     private static boolean verifyKeyPair(KeyPair keyPair) {
         try {

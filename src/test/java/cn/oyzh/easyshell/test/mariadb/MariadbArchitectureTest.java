@@ -35,6 +35,11 @@ public class MariadbArchitectureTest {
     private static final Pattern CLASS_NAME = Pattern.compile(
             "(?:import\\s+)?((?:cn\\.oyzh\\.easyshell\\.)[A-Za-z0-9_.]*mariadb(?:\\.[A-Za-z0-9_]+)*\\.[A-Z][A-Za-z0-9_]*)");
 
+    /**
+     * 将mariadb类型Dispatches转换为Own客户端
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void mariadbTypeDispatchesToOwnClient() throws Exception {
         ShellConnect connect = new ShellConnect();
@@ -45,6 +50,9 @@ public class MariadbArchitectureTest {
         client.close();
     }
 
+    /**
+     * 执行mariadbBusinessRegistriesUseOwnDialect处理
+     */
     @Test
     public void mariadbBusinessRegistriesUseOwnDialect() {
         MariadbConditionUtil.init();
@@ -53,6 +61,11 @@ public class MariadbArchitectureTest {
         assertFalse(DBColumnFieldManager.fields(DBDialect.MARIADB).isEmpty());
     }
 
+    /**
+     * 执行mariadbJavaResourcesUseOwnPackages处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void mariadbJavaAndResourcesUseOwnPackages() throws Exception {
         Path javaRoot = Paths.get("src/main/java/cn/oyzh/easyshell");
@@ -92,6 +105,11 @@ public class MariadbArchitectureTest {
         }
     }
 
+    /**
+     * 执行mariadbControllerResourcesExist处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     public void mariadbControllerResourcesExist() throws IOException {
         Path javaRoot = Paths.get("src/main/java/cn/oyzh/easyshell");
@@ -111,6 +129,12 @@ public class MariadbArchitectureTest {
         }
     }
 
+    /**
+     * 提取Resources
+     *
+     * @param content 参数
+     * @return 结果字符串
+     */
     private List<String> extractResources(String content) {
         List<String> resources = new ArrayList<>();
         addMatches(resources, content, "FXConst.FXML_PATH\\s*\\+\\s*\"([^\"]+)\"", "fxml/");
@@ -120,6 +144,12 @@ public class MariadbArchitectureTest {
         return resources;
     }
 
+    /**
+     * 获取stripComments
+     *
+     * @param content 参数
+     * @return 结果字符串
+     */
     private String stripComments(String content) {
         return content
                 .replaceAll("(?s)/\\*.*?\\*/", "")
@@ -127,6 +157,14 @@ public class MariadbArchitectureTest {
                 .replaceAll("(?s)<!--.*?-->", "");
     }
 
+    /**
+     * 添加Matches
+     *
+     * @param target 目标
+     * @param content 参数
+     * @param regex 正则
+     * @param prefix 前缀
+     */
     private void addMatches(List<String> target, String content, String regex, String prefix) {
         Matcher matcher = Pattern.compile(regex).matcher(content);
         while (matcher.find()) {
@@ -135,10 +173,22 @@ public class MariadbArchitectureTest {
         }
     }
 
+    /**
+     * 获取resource根For
+     *
+     * @param resource 参数
+     * @return 处理结果
+     */
     private Path resourceRootFor(String resource) {
         return Paths.get("src/main/resources").resolve(resource);
     }
 
+    /**
+     * 判断是否为来源文件
+     *
+     * @param path 路径
+     * @return 是否满足条件
+     */
     private static boolean isSourceFile(Path path) {
         String name = path.getFileName().toString();
         return !name.equals(".DS_Store") && !name.startsWith("._");

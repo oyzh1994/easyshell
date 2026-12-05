@@ -36,6 +36,9 @@ import java.util.function.Function;
  */
 public final class LLMToolRegistry {
 
+    /**
+     * 构造LLMToolRegistry实例
+     */
     private LLMToolRegistry() {
     }
 
@@ -46,6 +49,7 @@ public final class LLMToolRegistry {
      * @param tools            ordinary EasyShell tools
      * @param dynamicProviders MCP and Skill providers
      * @param policy           runtime policy
+     * @param <T> 泛型类型
      */
     public static <T> void configure(AiServices<T> services,
                                      Collection<LLMTools> tools,
@@ -124,18 +128,38 @@ public final class LLMToolRegistry {
         };
     }
 
+    /**
+     * 获取stripBlocked前缀
+     *
+     * @param reason 参数
+     * @return 结果字符串
+     */
     private static String stripBlockedPrefix(String reason) {
         return reason != null && reason.startsWith(LLMToolRuntimePolicy.BLOCKED_PREFIX)
                 ? reason.substring(LLMToolRuntimePolicy.BLOCKED_PREFIX.length()).trim()
                 : reason;
     }
 
+    /**
+     * 获取staticProvider
+     *
+     * @param tools 参数
+     * @param policy 参数
+     * @return 处理结果
+     */
     private static ToolProvider staticProvider(Collection<LLMTools> tools,
                                                LLMToolRuntimePolicy policy) {
         ToolProviderResult result = staticResult(tools, policy);
         return request -> result;
     }
 
+    /**
+     * 获取static结果
+     *
+     * @param tools 参数
+     * @param policy 参数
+     * @return 处理结果
+     */
     static ToolProviderResult staticResult(Collection<LLMTools> tools,
                                            LLMToolRuntimePolicy policy) {
         List<AiServiceTool> registered = new ArrayList<>();
@@ -148,6 +172,13 @@ public final class LLMToolRegistry {
         return result(registered);
     }
 
+    /**
+     * 获取staticTools
+     *
+     * @param tools 参数
+     * @param policy 参数
+     * @return 结果集合
+     */
     private static List<AiServiceTool> staticTools(LLMTools tools,
                                                    LLMToolRuntimePolicy policy) {
         Map<String, ToolMethod> methods = methods(tools);
@@ -178,6 +209,12 @@ public final class LLMToolRegistry {
         return result;
     }
 
+    /**
+     * 获取methods
+     *
+     * @param tools 参数
+     * @return 结果字符串
+     */
     private static Map<String, ToolMethod> methods(LLMTools tools) {
         Map<String, ToolMethod> result = new LinkedHashMap<>();
         for (Method method : Utils.allConcreteMethods(tools.getClass())) {
@@ -194,6 +231,13 @@ public final class LLMToolRegistry {
     private record ToolMethod(Method original, Method invoke) {
     }
 
+    /**
+     * 获取policyProvider
+     *
+     * @param delegate 参数
+     * @param policy 参数
+     * @return 处理结果
+     */
     static ToolProvider policyProvider(ToolProvider delegate,
                                        LLMToolRuntimePolicy policy) {
         return request -> {
@@ -224,6 +268,12 @@ public final class LLMToolRegistry {
         };
     }
 
+    /**
+     * 获取结果
+     *
+     * @param tools 参数
+     * @return 处理结果
+     */
     private static ToolProviderResult result(List<AiServiceTool> tools) {
         ToolProviderResult.Builder builder = ToolProviderResult.builder();
         for (AiServiceTool tool : tools) {
@@ -263,6 +313,12 @@ public final class LLMToolRegistry {
                     : CompletableFuture.completedFuture(denied(decision.blockReason()));
         }
 
+        /**
+         * 获取denied
+         *
+         * @param reason 参数
+         * @return 处理结果
+         */
         private static ToolExecutionResult denied(String reason) {
             return ToolExecutionResult.builder()
                     .isError(true)

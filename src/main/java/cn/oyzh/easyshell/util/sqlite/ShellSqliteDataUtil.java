@@ -30,10 +30,13 @@ import java.util.Map;
 /**
  * SQLite 数据值和 DML 转换工具。
  *
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public final class ShellSqliteDataUtil {
 
+    /**
+     * 构造ShellSqliteDataUtil实例
+     */
     private ShellSqliteDataUtil() {
     }
 
@@ -164,6 +167,14 @@ public final class ShellSqliteDataUtil {
         return builder.toString();
     }
 
+    /**
+     * 转换为插入SQL
+     *
+     * @param tableName 表名称
+     * @param columns 参数
+     * @param records 参数
+     * @return 结果字符串
+     */
     public static List<String> toInsertSql(String tableName, List<SQLiteColumn> columns,
                                            List<Map<String, Object>> records) {
         if (columns == null || columns.isEmpty()) {
@@ -185,6 +196,15 @@ public final class ShellSqliteDataUtil {
         return sqlList;
     }
 
+    /**
+     * 转换为更新SQL
+     *
+     * @param tableName 表名称
+     * @param columns 参数
+     * @param record 记录
+     * @param primaryKey primary键
+     * @return 结果字符串
+     */
     public static String toUpdateSql(String tableName, List<SQLiteColumn> columns,
                                      Map<String, Object> record, Map<String, Object> primaryKey) {
         if (columns == null || columns.isEmpty()) {
@@ -216,6 +236,16 @@ public final class ShellSqliteDataUtil {
                 + String.join(", ", assignments) + " WHERE " + String.join(" AND ", conditions) + ";";
     }
 
+    /**
+     * 转换为更新SQL
+     *
+     * @param tableName 表名称
+     * @param columns 参数
+     * @param record 记录
+     * @param original 原始值
+     * @param keyColumns 键Columns
+     * @return 结果字符串
+     */
     public static String toUpdateSql(String tableName, List<SQLiteColumn> columns,
                                      Map<String, Object> record, Map<String, Object> original,
                                      List<String> keyColumns) {
@@ -236,12 +266,29 @@ public final class ShellSqliteDataUtil {
                 + String.join(", ", assignments) + whereSql(columns, original, keyColumns) + ";";
     }
 
+    /**
+     * 转换为删除SQL
+     *
+     * @param tableName 表名称
+     * @param columns 参数
+     * @param original 原始值
+     * @param keyColumns 键Columns
+     * @return 结果字符串
+     */
     public static String toDeleteSql(String tableName, List<SQLiteColumn> columns,
                                      Map<String, Object> original, List<String> keyColumns) {
         return "DELETE FROM " + SQLiteGeneratorUtil.quote(tableName)
                 + whereSql(columns, original, keyColumns) + ";";
     }
 
+    /**
+     * 获取whereSQL
+     *
+     * @param columns 参数
+     * @param original 原始值
+     * @param keyColumns 键Columns
+     * @return 结果字符串
+     */
     private static String whereSql(List<SQLiteColumn> columns, Map<String, Object> original,
                                    List<String> keyColumns) {
         List<String> conditions = new ArrayList<>();
@@ -263,6 +310,13 @@ public final class ShellSqliteDataUtil {
         return " WHERE " + String.join(" AND ", conditions);
     }
 
+    /**
+     * 规范化
+     *
+     * @param columns 参数
+     * @param record 记录
+     * @return 结果字符串
+     */
     public static Map<String, Object> normalize(List<SQLiteColumn> columns, Map<String, Object> record) {
         Map<String, Object> values = new HashMap<>(record);
         for (SQLiteColumn column : columns) {
@@ -277,6 +331,13 @@ public final class ShellSqliteDataUtil {
         return values;
     }
 
+    /**
+     * 规范化值
+     *
+     * @param column 列
+     * @param value 值
+     * @return 处理结果
+     */
     private static Object normalizeValue(SQLiteColumn column, Object value) {
         value = valueStandardization(column, value);
         if (value == null || value instanceof byte[]) {
@@ -324,6 +385,12 @@ public final class ShellSqliteDataUtil {
         return value;
     }
 
+    /**
+     * 解析BlobLiteral
+     *
+     * @param value 值
+     * @return 结果集合
+     */
     private static byte[] parseBlobLiteral(String value) {
         String text = value.trim();
         String hex = null;
@@ -346,6 +413,13 @@ public final class ShellSqliteDataUtil {
         }
     }
 
+    /**
+     * 格式化值
+     *
+     * @param value 值
+     * @param column 列
+     * @return 结果字符串
+     */
     public static String formatValue(Object value, SQLiteColumn column) {
         value = valueStandardization(column, value);
         if (value == null) {
@@ -405,6 +479,13 @@ public final class ShellSqliteDataUtil {
         return value;
     }
 
+    /**
+     * 插入Columns
+     *
+     * @param columns 参数
+     * @param record 记录
+     * @return 结果字符串
+     */
     private static List<String> insertColumns(List<SQLiteColumn> columns, Map<String, Object> record) {
         return columns.stream()
                 .filter(column -> !column.isGenerated())

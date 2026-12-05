@@ -14,6 +14,9 @@ public class MongoNullCondition extends MongoCondition {
 
     public final static MongoNullCondition INSTANCE = new MongoNullCondition();
 
+    /**
+     * 构造MongoNullCondition实例
+     */
     public MongoNullCondition() {
         super(I18nHelper.isNull(), "IS NULL", false);
     }

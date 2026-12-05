@@ -21,6 +21,9 @@ import static org.junit.Assert.assertTrue;
 
 public class LLMTokenUsageTrackerTest {
 
+    /**
+     * 执行tracksEveryRawChatCallWithoutDoubleCountingAggregate响应处理
+     */
     @Test
     public void tracksEveryRawChatCallWithoutDoubleCountingAggregateResponse() {
         LLMTokenUsageTracker tracker = new LLMTokenUsageTracker();
@@ -44,6 +47,9 @@ public class LLMTokenUsageTrackerTest {
         assertEquals(4_200, stats.lastDurationMillis());
     }
 
+    /**
+     * 执行capturesStreamingComplete响应Usage处理
+     */
     @Test
     public void capturesStreamingCompleteResponseUsage() {
         LLMTokenUsageTracker tracker = new LLMTokenUsageTracker();
@@ -73,6 +79,9 @@ public class LLMTokenUsageTrackerTest {
         assertEquals(3_000, stats.lastDurationMillis());
     }
 
+    /**
+     * 执行successfulProviderWithoutUsageRemainsExplicitlyUnknown处理
+     */
     @Test
     public void successfulProviderWithoutUsageRemainsExplicitlyUnknown() {
         LLMTokenUsageTracker tracker = new LLMTokenUsageTracker();
@@ -94,6 +103,11 @@ public class LLMTokenUsageTrackerTest {
 
         private final Queue<TokenUsage> usages = new ArrayDeque<>();
 
+        /**
+         * 构造UsageChatModel实例
+         *
+         * @param usages 参数
+         */
         private UsageChatModel(TokenUsage... usages) {
             for (TokenUsage usage : usages) {
                 if (usage != null) {
@@ -115,6 +129,11 @@ public class LLMTokenUsageTrackerTest {
 
         private final TokenUsage usage;
 
+        /**
+         * 构造UsageStreamingModel实例
+         *
+         * @param usage 参数
+         */
         private UsageStreamingModel(TokenUsage usage) {
             this.usage = usage;
         }

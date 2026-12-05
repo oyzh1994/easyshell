@@ -14,7 +14,7 @@ import java.util.Properties;
  * H2 连接管理器。
  *
  * @author oyzh
- * @since 2026-11-28
+ * @since 2026-11-29
  */
 public class ShellH2ConnManager extends DBConnManager {
 

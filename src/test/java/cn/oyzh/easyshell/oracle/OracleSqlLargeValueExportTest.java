@@ -21,6 +21,11 @@ import static org.junit.Assert.assertTrue;
 
 public class OracleSqlLargeValueExportTest {
 
+    /**
+     * 执行writesClobAsPlsqlVariable处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void writesClobAsPlsqlVariable() throws Exception {
         Path file = Files.createTempFile("oracle-large-clob-", ".sql");
@@ -44,6 +49,9 @@ public class OracleSqlLargeValueExportTest {
         assertFalse(sql.contains("'" + "x".repeat(4001)));
     }
 
+    /**
+     * 执行buildsDump插入PlsqlVariable处理
+     */
     @Test
     public void buildsDumpInsertWithPlsqlVariable() {
         OracleColumn id = new OracleColumn("ID");

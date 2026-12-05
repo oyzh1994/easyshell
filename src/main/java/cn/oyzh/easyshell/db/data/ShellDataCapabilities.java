@@ -55,6 +55,18 @@ public final class ShellDataCapabilities {
      */
     private final boolean fileDatabase;
 
+    /**
+     * 构造ShellDataCapabilities实例
+     *
+     * @param dialect 参数
+     * @param objectLabelKey 对象Label键
+     * @param exportFormats exportFormats
+     * @param importFormats importFormats
+     * @param transportObjects transportObjects
+     * @param dumpExtension dumpExtension
+     * @param runFileExtension run文件Extension
+     * @param fileDatabase 文件数据库
+     */
     public ShellDataCapabilities(DBDialect dialect,
                                  String objectLabelKey,
                                  List<String> exportFormats,

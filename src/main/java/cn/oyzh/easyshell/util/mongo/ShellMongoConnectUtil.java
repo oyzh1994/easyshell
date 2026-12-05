@@ -12,6 +12,11 @@ import cn.oyzh.easyshell.dto.mongo.ShellMongoConnectInfo;
  */
 
 public class ShellMongoConnectUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellMongoConnectUtil() {
+    }
 
     /**
      * 解析连接

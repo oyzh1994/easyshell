@@ -32,6 +32,11 @@ import java.util.regex.Pattern;
  * @since 2026-06-29
  */
 public class ShellMongoDataUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellMongoDataUtil() {
+    }
 
     //    /**
     //     * 转义符号
@@ -370,10 +375,22 @@ public class ShellMongoDataUtil {
         return new BsonRegularExpression(text, "");
     }
 
+    /**
+     * 判断是否值IsBlank
+     *
+     * @param value 值
+     * @return 是否满足条件
+     */
     private static boolean valueIsBlank(String value) {
         return value == null || value.isBlank();
     }
 
+    /**
+     * 获取模式Options
+     *
+     * @param flags 参数
+     * @return 结果字符串
+     */
     private static String patternOptions(int flags) {
         StringBuilder options = new StringBuilder();
         if ((flags & Pattern.CASE_INSENSITIVE) != 0) {

@@ -26,6 +26,11 @@ import static org.junit.Assert.assertNotNull;
  */
 public class ShellHttp2IntegrationTest {
 
+    /**
+     * 执行negotiatesHttp2Tls处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void negotiatesHttp2WithTls() throws Throwable {
         HeldCertificate certificate = new HeldCertificate.Builder()

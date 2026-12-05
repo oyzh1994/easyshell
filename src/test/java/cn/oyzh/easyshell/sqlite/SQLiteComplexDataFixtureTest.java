@@ -73,11 +73,19 @@ public class SQLiteComplexDataFixtureTest {
             )
             """;
 
+    /**
+     * 初始化Columns
+     */
     @BeforeClass
     public static void initColumns() {
         ShellSqliteColumnUtil.init();
     }
 
+    /**
+     * 执行regenerateManualFixtures处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void regenerateManualFixtures() throws Throwable {
         Assume.assumeTrue("Set -Dsqlite.fixture=true to regenerate the manual SQLite fixtures",
@@ -112,6 +120,13 @@ public class SQLiteComplexDataFixtureTest {
         }
     }
 
+    /**
+     * 插入
+     *
+     * @param client 客户端
+     * @param table 表
+     * @param values 值列表
+     */
     private static void insert(ShellSqliteClient client, String table, Map<String, Object> values) {
         List<SQLiteColumn> columns = client.selectColumns(new DBColumnSelectParam(null, null, table));
         SQLiteRecord record = new SQLiteRecord(columns);
@@ -126,6 +141,12 @@ public class SQLiteComplexDataFixtureTest {
         assertNotNull(primaryKey.getReturnData());
     }
 
+    /**
+     * 获取complex值列表
+     *
+     * @param index 索引
+     * @return 结果字符串
+     */
     private static Map<String, Object> complexValues(int index) {
         Map<String, Object> values = new LinkedHashMap<>();
         values.put("c_small", -1234 - index);
@@ -154,6 +175,12 @@ public class SQLiteComplexDataFixtureTest {
         return values;
     }
 
+    /**
+     * 打开
+     *
+     * @param file 文件
+     * @return 处理结果
+     */
     private static ShellSqliteClient open(Path file) {
         ShellConnect connect = new ShellConnect();
         connect.setName(file.getFileName().toString());

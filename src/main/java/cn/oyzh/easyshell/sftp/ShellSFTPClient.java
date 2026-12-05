@@ -98,18 +98,44 @@ public class ShellSFTPClient extends ShellBaseSSHClient implements ShellFileClie
      */
     private final ChangeListener<ShellConnState> stateListener = (state1, state2, state3) -> super.onStateChanged(state3);
 
+    /**
+     * 构造ShellSFTPClient实例
+     *
+     * @param shellConnect ShellConnect
+     */
     public ShellSFTPClient(ShellConnect shellConnect) {
         this(shellConnect, null);
     }
 
+    /**
+     * 构造ShellSFTPClient实例
+     *
+     * @param shellConnect ShellConnect
+     * @param session 会话
+     */
     public ShellSFTPClient(ShellConnect shellConnect, Session session) {
         this(shellConnect, session, session == null);
     }
 
+    /**
+     * 构造ShellSFTPClient实例
+     *
+     * @param shellConnect ShellConnect
+     * @param session 会话
+     * @param ownsSession owns会话
+     */
     public ShellSFTPClient(ShellConnect shellConnect, Session session, boolean ownsSession) {
         this(shellConnect, session, ownsSession, new Semaphore(MAX_DYNAMIC_CHANNELS, true));
     }
 
+    /**
+     * 构造ShellSFTPClient实例
+     *
+     * @param shellConnect ShellConnect
+     * @param session 会话
+     * @param ownsSession owns会话
+     * @param dynamicChannelPermits dynamic通道Permits
+     */
     public ShellSFTPClient(ShellConnect shellConnect, Session session, boolean ownsSession, Semaphore dynamicChannelPermits) {
         super(shellConnect, dynamicChannelPermits);
         this.ownsSession = ownsSession;
@@ -122,6 +148,14 @@ public class ShellSFTPClient extends ShellBaseSSHClient implements ShellFileClie
         super.addStateListener(this.stateListener);
     }
 
+    /**
+     * 构造ShellSFTPClient实例
+     *
+     * @param shellConnect ShellConnect
+     * @param session 会话
+     * @param cache 缓存
+     * @param pool 池
+     */
     public ShellSFTPClient(ShellConnect shellConnect, Session session, ShellSFTPCache cache, ShellSFTPChannelPool pool) {
         super(shellConnect);
         this.ownsSession = session == null;
@@ -134,6 +168,11 @@ public class ShellSFTPClient extends ShellBaseSSHClient implements ShellFileClie
         super.addStateListener(this.stateListener);
     }
 
+    /**
+     * 设置会话Supplier
+     *
+     * @param sessionSupplier 会话Supplier
+     */
     public void setSessionSupplier(Supplier<Session> sessionSupplier) {
         this.sessionSupplier = sessionSupplier;
     }
@@ -259,10 +298,21 @@ public class ShellSFTPClient extends ShellBaseSSHClient implements ShellFileClie
         }
     }
 
+    /**
+     * 获取会话Supplier
+     *
+     * @return 获取到的会话Supplier
+     */
     private Session getSessionWithSupplier(){
         return this.sessionSupplier == null ? this.session : this.sessionSupplier.get();
     }
 
+    /**
+     * 打开SFTP通道
+     *
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private ShellSFTPChannel openSFTPChannel() throws Exception {
         if (this.channelPool == null) {
             throw new ShellException("sftp client is closed");
@@ -317,6 +367,12 @@ public class ShellSFTPClient extends ShellBaseSSHClient implements ShellFileClie
         }
     }
 
+    /**
+     * 判断是否为Recoverable通道Failure
+     *
+     * @param throwable 异常
+     * @return 是否满足条件
+     */
     private boolean isRecoverableChannelFailure(Throwable throwable) {
         Throwable current = throwable;
         while (current != null) {
@@ -428,6 +484,13 @@ public class ShellSFTPClient extends ShellBaseSSHClient implements ShellFileClie
         }
     }
 
+    /**
+     * 删除目录Recursive
+     *
+     * @param channel 通道
+     * @param dir 目录
+     * @throws SftpException 异常
+     */
     private void deleteDirRecursive(ShellSFTPChannel channel, String dir) throws SftpException {
         Vector<ChannelSftp.LsEntry> entries = channel.ls(dir);
         for (ChannelSftp.LsEntry entry : entries) {
@@ -511,6 +574,13 @@ public class ShellSFTPClient extends ShellBaseSSHClient implements ShellFileClie
         }
     }
 
+    /**
+     * 获取stat
+     *
+     * @param filePath 文件路径
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     public SftpATTRS stat(String filePath) throws Exception {
         ShellClientActionUtil.forAction(this.connectName(), "stat " + filePath);
         ShellSFTPChannel channel = this.takeChannel();
@@ -655,6 +725,9 @@ public class ShellSFTPClient extends ShellBaseSSHClient implements ShellFileClie
     /**
      * 将长连接流绑定到对应的 SFTP 通道。调用方关闭流时立即归还通道和动态通道许可，
      * 而不是等待 closeDelayResources 或客户端关闭。
+     *
+     * @param stream 流
+     * @param channel 通道
      */
     private InputStream closeChannelOnClose(InputStream stream, ShellSFTPChannel channel) {
         return new FilterInputStream(stream) {
@@ -677,6 +750,9 @@ public class ShellSFTPClient extends ShellBaseSSHClient implements ShellFileClie
 
     /**
      * 将长连接流绑定到对应的 SFTP 通道。
+     *
+     * @param stream 流
+     * @param channel 通道
      */
     private OutputStream closeChannelOnClose(OutputStream stream, ShellSFTPChannel channel) {
         return new FilterOutputStream(stream) {
@@ -712,6 +788,11 @@ public class ShellSFTPClient extends ShellBaseSSHClient implements ShellFileClie
         };
     }
 
+    /**
+     * 释放流通道
+     *
+     * @param channel 通道
+     */
     private void releaseStreamChannel(ShellSFTPChannel channel) {
         this.delayChannels.remove(channel);
         channel.close();
@@ -776,6 +857,14 @@ public class ShellSFTPClient extends ShellBaseSSHClient implements ShellFileClie
         }
     }
 
+    /**
+     * 重命名
+     *
+     * @param filePath 文件路径
+     * @param newPath new路径
+     * @return 是否满足条件
+     * @throws Exception 异常
+     */
     public boolean rename(String filePath, String newPath) throws Exception {
         ShellClientActionUtil.forAction(this.connectName(), "rename " + filePath + " " + newPath);
         ShellSFTPChannel channel = this.takeChannel();
@@ -794,6 +883,9 @@ public class ShellSFTPClient extends ShellBaseSSHClient implements ShellFileClie
         return this.rename(filePath, newPath);
     }
 
+    /**
+     * 执行destroy处理
+     */
     public void destroy() {
         this.close();
     }

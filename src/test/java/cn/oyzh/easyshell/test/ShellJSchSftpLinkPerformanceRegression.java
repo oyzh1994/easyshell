@@ -16,9 +16,17 @@ public final class ShellJSchSftpLinkPerformanceRegression {
     private static final List<String> DEFAULT_PATHS = List.of(
             "/usr/bin", "/usr/local/bin", "/bin", "/sbin", "/usr/sbin");
 
+    /**
+     * 构造ShellJSchSftpLinkPerformanceRegression实例
+     */
     private ShellJSchSftpLinkPerformanceRegression() {
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         try {
             run();
@@ -30,6 +38,11 @@ public final class ShellJSchSftpLinkPerformanceRegression {
         }
     }
 
+    /**
+     * 执行运行逻辑
+     *
+     * @throws Exception 异常
+     */
     private static void run() throws Exception {
         int hostIndex = Integer.getInteger("test.host.index", 1);
         long maxMillis = Long.getLong("test.sftp.link.max.ms", 1000L);
@@ -78,6 +91,14 @@ public final class ShellJSchSftpLinkPerformanceRegression {
         }
     }
 
+    /**
+     * 查找Link目录
+     *
+     * @param client 客户端
+     * @param paths 参数
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private static String findLinkDirectory(ShellSSHClient client, List<String> paths) throws Exception {
         for (String path : paths) {
             if (!directoryExists(client, path)) {
@@ -92,11 +113,27 @@ public final class ShellJSchSftpLinkPerformanceRegression {
         throw new IllegalStateException("no directory containing symlinks was found: " + paths);
     }
 
+    /**
+     * 判断是否目录Exists
+     *
+     * @param client 客户端
+     * @param path 路径
+     * @return 是否满足条件
+     * @throws Exception 异常
+     */
     private static boolean directoryExists(ShellSSHClient client, String path) throws Exception {
         String output = client.exec("test -d " + quote(path) + " && echo present || true");
         return output != null && output.contains("present");
     }
 
+    /**
+     * 获取measureRawLs
+     *
+     * @param client 客户端
+     * @param path 路径
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static long measureRawLs(ShellSSHClient client, String path) throws Exception {
         ChannelSftp channel = (ChannelSftp) client.getSession().openChannel("sftp");
         try {
@@ -110,6 +147,13 @@ public final class ShellJSchSftpLinkPerformanceRegression {
         }
     }
 
+    /**
+     * 校验LazyClickResolution
+     *
+     * @param client 客户端
+     * @param path 路径
+     * @throws Exception 异常
+     */
     private static void requireLazyClickResolution(ShellSSHClient client, String path) throws Exception {
         List<ShellSFTPFile> files = client.sftpClient().lsFile(path);
         ShellSFTPFile link = files.stream()
@@ -125,6 +169,12 @@ public final class ShellJSchSftpLinkPerformanceRegression {
         System.out.println("link click resolution: name=" + link.getFileName() + ", elapsed=" + elapsed + "ms");
     }
 
+    /**
+     * 校验LazyLinks
+     *
+     * @param path 路径
+     * @param files 参数
+     */
     private static void requireLazyLinks(String path, List<ShellSFTPFile> files) {
         List<String> resolved = new ArrayList<>();
         for (ShellSFTPFile file : files) {
@@ -135,22 +185,52 @@ public final class ShellJSchSftpLinkPerformanceRegression {
         require(resolved.isEmpty(), path + " eagerly resolved links: " + resolved);
     }
 
+    /**
+     * 校验LinkEntries
+     *
+     * @param path 路径
+     * @param files 参数
+     */
     private static void requireLinkEntries(String path, List<ShellSFTPFile> files) {
         require(linkCount(files) > 0, path + " does not contain any symlink entries");
     }
 
+    /**
+     * 获取link数量
+     *
+     * @param files 参数
+     * @return 处理结果
+     */
     private static long linkCount(List<ShellSFTPFile> files) {
         return files.stream().filter(ShellSFTPFile::isLink).count();
     }
 
+    /**
+     * 获取elapsedMillis
+     *
+     * @param start 参数
+     * @return 处理结果
+     */
     private static long elapsedMillis(long start) {
         return (System.nanoTime() - start) / 1_000_000L;
     }
 
+    /**
+     * 引用
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String quote(String value) {
         return "'" + value.replace("'", "'\"'\"'") + "'";
     }
 
+    /**
+     * 校验
+     *
+     * @param condition 条件
+     * @param message 消息
+     */
     private static void require(boolean condition, String message) {
         if (!condition) {
             throw new IllegalStateException(message);

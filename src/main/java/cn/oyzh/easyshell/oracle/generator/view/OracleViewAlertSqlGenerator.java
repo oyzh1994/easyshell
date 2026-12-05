@@ -22,6 +22,7 @@ public class OracleViewAlertSqlGenerator extends DBSqlGenerator {
      * 生成SQL片段
      *
      * @param param 修改视图参数
+     * @param includeSecurityType includeSecurity类型
      */
     private void _generate(DBViewAlertParam<?> param, boolean includeSecurityType) {
         OracleView view = (OracleView) param.getView();

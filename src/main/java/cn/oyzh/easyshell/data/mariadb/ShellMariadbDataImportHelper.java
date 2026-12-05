@@ -23,9 +23,14 @@ import java.util.List;
  * Mariadb数据导入助手
  *
  * @author oyzh
- * @since 2026-10-09
+ * @since 2025-11-06
  */
 public class ShellMariadbDataImportHelper {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellMariadbDataImportHelper() {
+    }
 
     /**
      * 参数化

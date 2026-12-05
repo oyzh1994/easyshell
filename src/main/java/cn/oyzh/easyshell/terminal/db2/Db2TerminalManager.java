@@ -13,7 +13,7 @@ import cn.oyzh.fx.terminal.util.TerminalManager;
  * Db2终端管理器
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2026-11-29
  */
 public class Db2TerminalManager {
 

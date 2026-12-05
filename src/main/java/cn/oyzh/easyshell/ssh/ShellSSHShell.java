@@ -22,10 +22,22 @@ public class ShellSSHShell extends ShellSSHChannel {
      */
     private OutputStream outputStream;
 
+    /**
+     * 构造ShellSSHShell实例
+     *
+     * @param channel 通道
+     */
     public ShellSSHShell(ChannelShell channel) {
         super(channel);
     }
 
+    /**
+     * 构造ShellSSHShell实例
+     *
+     * @param channel 通道
+     * @param inputStream 输入流
+     * @param outputStream 输出流
+     */
     public ShellSSHShell(ChannelShell channel, InputStream inputStream, OutputStream outputStream) {
         super(channel);
         this.inputStream = inputStream;
@@ -37,6 +49,14 @@ public class ShellSSHShell extends ShellSSHChannel {
         return (ChannelShell) super.getChannel();
     }
 
+    /**
+     * 设置Pty大小
+     *
+     * @param columns 参数
+     * @param rows 参数
+     * @param sizeW 大小W
+     * @param sizeH 大小H
+     */
     public void setPtySize(int columns, int rows, int sizeW, int sizeH) {
         this.getChannel().setPtySize(columns, rows, sizeW, sizeH);
     }

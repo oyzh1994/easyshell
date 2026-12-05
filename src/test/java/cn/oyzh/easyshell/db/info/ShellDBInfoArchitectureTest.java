@@ -63,6 +63,11 @@ public class ShellDBInfoArchitectureTest {
         INFO_PAGES.put("/fxml/db/info/shellDBSequenceInfo.fxml", ShellDBSequenceInfoController.class);
     }
 
+    /**
+     * 启动JavaFx
+     *
+     * @throws Exception 异常
+     */
     @BeforeClass
     public static void startJavaFx() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);

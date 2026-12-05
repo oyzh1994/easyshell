@@ -8,7 +8,7 @@ import java.sql.ResultSet;
  * Oracle执行结果
  *
  * @author oyzh
- * @since 2025-11-06
+ * @since 2026-11-18
  */
 public class ShellOracleExecuteResult extends ShellOracleQueryResult {
 

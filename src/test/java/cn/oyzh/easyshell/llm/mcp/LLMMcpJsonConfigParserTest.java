@@ -10,6 +10,9 @@ import static org.junit.Assert.assertTrue;
 
 public class LLMMcpJsonConfigParserTest {
 
+    /**
+     * 执行parsesStandardMcpServers配置处理
+     */
     @Test
     public void parsesStandardMcpServersConfiguration() {
         List<LLMMcpServer> servers = LLMMcpJsonConfigParser.parse("""
@@ -33,6 +36,9 @@ public class LLMMcpJsonConfigParserTest {
                 LLMMcpConfigParser.parseCommandLine(server.getCommandText()));
     }
 
+    /**
+     * 执行parsesMultipleLocalRemoteServers处理
+     */
     @Test
     public void parsesMultipleLocalAndRemoteServers() {
         List<LLMMcpServer> servers = LLMMcpJsonConfigParser.parse("""
@@ -77,6 +83,9 @@ public class LLMMcpJsonConfigParserTest {
         assertEquals(LLMMcpTransport.WEBSOCKET, socket.getTransport());
     }
 
+    /**
+     * 执行parsesDirectSingle服务端Disabled标志处理
+     */
     @Test
     public void parsesDirectSingleServerAndDisabledFlag() {
         List<LLMMcpServer> servers = LLMMcpJsonConfigParser.parse("""
@@ -93,6 +102,9 @@ public class LLMMcpJsonConfigParserTest {
         assertFalse(servers.getFirst().isEnabled());
     }
 
+    /**
+     * 执行rejectsUnsupportedSseTransport处理
+     */
     @Test(expected = IllegalArgumentException.class)
     public void rejectsUnsupportedSseTransport() {
         LLMMcpJsonConfigParser.parse("""

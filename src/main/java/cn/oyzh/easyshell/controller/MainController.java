@@ -178,6 +178,8 @@ public class MainController extends ParentStageController {
 
     /**
      * 设置已更新
+     *
+     * @param event 事件
      */
     @EventSubscribe
     private void settingChanged(ShellSettingChangedEvent event) {

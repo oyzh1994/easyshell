@@ -13,6 +13,9 @@ import static org.junit.Assert.assertTrue;
  */
 public class LLMModelChoiceTest {
 
+    /**
+     * 将custom模型Converts转换为Capability
+     */
     @Test
     public void customModelConvertsToCapability() {
         LLMCustomModel model = new LLMCustomModel();
@@ -40,6 +43,9 @@ public class LLMModelChoiceTest {
         assertFalse(capability.isThinking());
     }
 
+    /**
+     * 执行provider模型Keeps标识As键Display名称处理
+     */
     @Test
     public void providerModelKeepsIdAsKeyAndDisplayName() {
         LLMModelChoice choice = LLMModelChoice.provider("gpt-4o");
@@ -50,6 +56,9 @@ public class LLMModelChoiceTest {
         assertFalse(choice.isCustom());
     }
 
+    /**
+     * 执行上下文窗口UsesSupportedPreset处理
+     */
     @Test
     public void contextWindowUsesSupportedPreset() {
         LLMCustomModel model = new LLMCustomModel();

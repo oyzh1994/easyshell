@@ -49,6 +49,11 @@ import java.util.List;
  */
 
 public class ShellEventUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellEventUtil() {
+    }
 
     /**
      * 连接打开事件
@@ -807,6 +812,9 @@ public class ShellEventUtil {
         EventUtil.post(event);
     }
 
+    /**
+     * 执行chat处理
+     */
     public static void chat() {
         ShellChatEvent event = new ShellChatEvent();
         EventUtil.post(event);

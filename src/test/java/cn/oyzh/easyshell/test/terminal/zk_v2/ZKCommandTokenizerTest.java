@@ -9,6 +9,9 @@ import static org.junit.Assert.assertEquals;
 
 public class ZKCommandTokenizerTest {
 
+    /**
+     * 执行tokenizesQuotedEscapedArguments处理
+     */
     @Test
     public void tokenizesQuotedAndEscapedArguments() {
         assertEquals(List.of("create", "/node", "hello world", ""), ZKCommandTokenizer.tokenize(
@@ -19,6 +22,9 @@ public class ZKCommandTokenizerTest {
                 "set /node a\\ b"));
     }
 
+    /**
+     * 执行rejectsUnterminatedQuote处理
+     */
     @Test(expected = IllegalArgumentException.class)
     public void rejectsUnterminatedQuote() {
         ZKCommandTokenizer.tokenize("get \"/node");

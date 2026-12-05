@@ -37,12 +37,22 @@ public record LLMTokenUsageStats(
         return this.lastInputTokens >= 0 ? this.lastInputTokens : UNKNOWN;
     }
 
+    /**
+     * 判断是否包含LastUsage
+     *
+     * @return 是否满足条件
+     */
     public boolean hasLastUsage() {
         return this.lastInputTokens >= 0
                 || this.lastOutputTokens >= 0
                 || this.lastTotalTokens >= 0;
     }
 
+    /**
+     * 判断是否包含会话Usage
+     *
+     * @return 是否满足条件
+     */
     public boolean hasSessionUsage() {
         return this.sessionInputTokens > 0
                 || this.sessionOutputTokens > 0
@@ -125,10 +135,22 @@ public record LLMTokenUsageStats(
                 this.sessionTotalTokens, false, duration);
     }
 
+    /**
+     * 获取令牌数量
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private static long tokenCount(Integer value) {
         return value == null || value < 0 ? UNKNOWN : value;
     }
 
+    /**
+     * 判断是否包含Any
+     *
+     * @param values 值列表
+     * @return 是否满足条件
+     */
     private static boolean hasAny(long... values) {
         for (long value : values) {
             if (value >= 0) {
@@ -138,6 +160,13 @@ public record LLMTokenUsageStats(
         return false;
     }
 
+    /**
+     * 获取总和Known
+     *
+     * @param first 参数
+     * @param second 参数
+     * @return 处理结果
+     */
     private static long sumKnown(long first, long second) {
         if (first < 0 && second < 0) {
             return UNKNOWN;
@@ -145,6 +174,13 @@ public record LLMTokenUsageStats(
         return Math.max(0, first) + Math.max(0, second);
     }
 
+    /**
+     * 添加Known
+     *
+     * @param total 总数
+     * @param value 值
+     * @return 处理结果
+     */
     private static long addKnown(long total, long value) {
         if (total < 0 || value < 0) {
             return total < 0 && value >= 0 ? value : total;
