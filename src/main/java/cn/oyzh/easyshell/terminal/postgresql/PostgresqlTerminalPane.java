@@ -245,8 +245,8 @@ public class PostgresqlTerminalPane extends DBTerminalPane {
         try {
             String database = this.getDbName();
             Connection connection = database == null
-                    ? this.client.getConnManager().connection()
-                    : this.client.getConnManager().connection(database, this.getSchema());
+                    ? this.client.connection()
+                    : this.client.connection(database, this.getSchema());
             statement = connection.createStatement();
             statement.execute("SET search_path TO " + DBUtil.wrap(this.getSchema(), DBDialect.POSTGRESQL));
         } catch (Exception ex) {

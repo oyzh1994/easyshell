@@ -224,7 +224,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             sql = "SELECT SPCNAME FROM PG_CATALOG.PG_TABLESPACE ORDER BY SPCNAME";
             //            }
             this.printSql(sql);
-            Statement statement = this.getConnManager().connection().createStatement();
+            Statement statement = this.connection().createStatement();
             ResultSet resultSet = statement.executeQuery(sql);
             DBUtil.printMetaData(resultSet);
             while (resultSet.next()) {
@@ -334,7 +334,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             if (this.connManager == null) {
                 return false;
             }
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             if (connection == null) {
                 return false;
             }
@@ -362,7 +362,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             // 更新连接状态
             this.state.set(ShellConnState.CONNECTING);
             // 连接成功前阻塞线程
-            if (this.getConnManager().connection().isValid(Math.max(1, timeout / 1000))) {
+            if (this.connection().isValid(Math.max(1, timeout / 1000))) {
                 // 更新连接状态
                 this.state.set(ShellConnState.CONNECTED);
                 // 添加到状态监听器队列
@@ -415,7 +415,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                         D.DATNAME
                     """;
             this.printSql(sql);
-            Statement statement = this.getConnManager().connection().createStatement();
+            Statement statement = this.connection().createStatement();
             ResultSet resultSet = statement.executeQuery(sql);
             while (resultSet.next()) {
                 PostgresqlDatabase database = new PostgresqlDatabase();
@@ -444,7 +444,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     @Override
     public List<PostgresqlSchema> selectSchemas(String database) {
         try {
-            Statement statement = this.getConnManager().connection(database, null).createStatement();
+            Statement statement = this.connection(database, null).createStatement();
             List<PostgresqlSchema> list = new ArrayList<>();
             String sql;
             //            if (this.isDbaRole()) {
@@ -504,7 +504,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                         D.DATNAME = ?
                     """;
             this.printSql(sql);
-            PreparedStatement statement = this.getConnManager().connection().prepareStatement(sql);
+            PreparedStatement statement = this.connection().prepareStatement(sql);
             statement.setString(1, name);
             ResultSet resultSet = statement.executeQuery();
             if (resultSet.next()) {
@@ -558,7 +558,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         try {
             String sql = "SELECT 1 FROM PG_CATALOG.PG_DATABASE WHERE DATNAME = ?";
             this.printSql(sql);
-            PreparedStatement statement = this.getConnManager().connection().prepareStatement(sql);
+            PreparedStatement statement = this.connection().prepareStatement(sql);
             statement.setString(1, name);
             ResultSet resultSet = statement.executeQuery();
             boolean exist = resultSet.next();
@@ -581,21 +581,21 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         Statement statement = null;
         try {
             StringBuilder sql = new StringBuilder("CREATE DATABASE ")
-                    .append(DBUtil.wrap(database.getName(), DBDialect.POSTGRESQL));
+                    .append(DBUtil.wrap(database.getName(), this.dialect()));
             if (StringUtil.isNotBlank(database.getOwner())) {
-                sql.append(" OWNER ").append(DBUtil.wrap(database.getOwner(), DBDialect.POSTGRESQL));
+                sql.append(" OWNER ").append(DBUtil.wrap(database.getOwner(), this.dialect()));
             }
             if (StringUtil.isNotBlank(database.getEncoding())) {
-                sql.append(" ENCODING ").append(DBUtil.wrapString(database.getEncoding(), DBDialect.POSTGRESQL));
+                sql.append(" ENCODING ").append(DBUtil.wrapString(database.getEncoding(), this.dialect()));
             }
             this.printSql(sql.toString());
-            connection = this.getConnManager().connection();
+            connection = this.connection();
             connection.setAutoCommit(true);
             statement = connection.createStatement();
             statement.executeUpdate(sql.toString());
             if (StringUtil.isNotBlank(database.getComment())) {
-                String commentSql = "COMMENT ON DATABASE " + DBUtil.wrap(database.getName(), DBDialect.POSTGRESQL)
-                        + " IS " + DBUtil.wrapString(database.getComment(), DBDialect.POSTGRESQL);
+                String commentSql = "COMMENT ON DATABASE " + DBUtil.wrap(database.getName(), this.dialect())
+                        + " IS " + DBUtil.wrapString(database.getComment(), this.dialect());
                 this.printSql(commentSql);
                 statement.executeUpdate(commentSql);
             }
@@ -621,10 +621,10 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public void createSchema(String database, DBSchema schema) {
         try {
             StringBuilder builder = new StringBuilder("CREATE SCHEMA ");
-            builder.append(DBUtil.wrap(schema.getName(), DBDialect.POSTGRESQL));
+            builder.append(DBUtil.wrap(schema.getName(), this.dialect()));
             String sql = builder.toString();
             this.printSql(sql);
-            Statement statement = this.getConnManager().connection(database, null).createStatement();
+            Statement statement = this.connection(database, null).createStatement();
             statement.execute(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
@@ -643,29 +643,29 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         Connection connection = null;
         Statement statement = null;
         try {
-            connection = this.getConnManager().connection();
+            connection = this.connection();
             connection.setAutoCommit(true);
             statement = connection.createStatement();
             // 重命名
             String originalName = database.originalName();
             if (StringUtil.isNotBlank(originalName) && !StringUtil.equals(originalName, database.getName())) {
-                String sql = "ALTER DATABASE " + DBUtil.wrap(originalName, DBDialect.POSTGRESQL)
-                        + " RENAME TO " + DBUtil.wrap(database.getName(), DBDialect.POSTGRESQL);
+                String sql = "ALTER DATABASE " + DBUtil.wrap(originalName, this.dialect())
+                        + " RENAME TO " + DBUtil.wrap(database.getName(), this.dialect());
                 this.printSql(sql);
                 statement.executeUpdate(sql);
             }
             // 所有者
             if (StringUtil.isNotBlank(database.getOwner())) {
-                String sql = "ALTER DATABASE " + DBUtil.wrap(database.getName(), DBDialect.POSTGRESQL)
-                        + " OWNER TO " + DBUtil.wrap(database.getOwner(), DBDialect.POSTGRESQL);
+                String sql = "ALTER DATABASE " + DBUtil.wrap(database.getName(), this.dialect())
+                        + " OWNER TO " + DBUtil.wrap(database.getOwner(), this.dialect());
                 this.printSql(sql);
                 statement.executeUpdate(sql);
             }
             // 注释
             if (database.hasOriginalData("comment")) {
-                String sql = "COMMENT ON DATABASE " + DBUtil.wrap(database.getName(), DBDialect.POSTGRESQL)
+                String sql = "COMMENT ON DATABASE " + DBUtil.wrap(database.getName(), this.dialect())
                         + " IS " + (StringUtil.isBlank(database.getComment())
-                        ? "NULL" : DBUtil.wrapString(database.getComment(), DBDialect.POSTGRESQL));
+                        ? "NULL" : DBUtil.wrapString(database.getComment(), this.dialect()));
                 this.printSql(sql);
                 statement.executeUpdate(sql);
             }
@@ -697,10 +697,10 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             String newName = schema.getName();
             // 名称变更时生成重命名语句
             if (StringUtil.isNotBlank(oldName) && StringUtil.isNotBlank(newName) && !oldName.equals(newName)) {
-                String sql = "ALTER SCHEMA " + DBUtil.wrap(oldName, DBDialect.POSTGRESQL)
-                        + " RENAME TO " + DBUtil.wrap(newName, DBDialect.POSTGRESQL);
+                String sql = "ALTER SCHEMA " + DBUtil.wrap(oldName, this.dialect())
+                        + " RENAME TO " + DBUtil.wrap(newName, this.dialect());
                 this.printSql(sql);
-                Statement statement = this.getConnManager().connection(database, null).createStatement();
+                Statement statement = this.connection(database, null).createStatement();
                 try {
                     statement.executeUpdate(sql);
                 } finally {
@@ -719,9 +719,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         try {
             // 先释放该库的所有连接，避免库仍被连接占用
             this.closeDatabase(name);
-            String sql = "DROP DATABASE " + DBUtil.wrap(name, DBDialect.POSTGRESQL);
+            String sql = "DROP DATABASE " + DBUtil.wrap(name, this.dialect());
             this.printSql(sql);
-            statement = this.getConnManager().connection().createStatement();
+            statement = this.connection().createStatement();
             statement.executeUpdate(sql);
             return true;
         } catch (Exception ex) {
@@ -746,9 +746,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     @Override
     public boolean dropSchema(String database, String schema) {
         try {
-            String sql = "DROP SCHEMA " + DBUtil.wrap(schema, DBDialect.POSTGRESQL) + " CASCADE";
+            String sql = "DROP SCHEMA " + DBUtil.wrap(schema, this.dialect()) + " CASCADE";
             this.printSql(sql);
-            Statement statement = this.getConnManager().connection(database, null).createStatement();
+            Statement statement = this.connection(database, null).createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
             return true;
@@ -786,7 +786,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             table.setSchema(schema);
             table.setDbName(database);
             table.setName(tableName);
-            Connection connection = this.getConnManager().connection(database, null);
+            Connection connection = this.connection(database, null);
             String sql = """
                     SELECT
                         PG_CATALOG.OBJ_DESCRIPTION(C.OID, 'pg_class') AS "TABLE_COMMENT",
@@ -865,7 +865,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             String database = param.getDbName();
             String tableNameFilter = param.getTableName();
             List<PostgresqlTable> tables = new ArrayList<>();
-            Connection connection = this.getConnManager().connection(database, null);
+            Connection connection = this.connection(database, null);
             StringBuilder sql = new StringBuilder("""
                     SELECT
                         C.RELNAME AS "TABLE_NAME",
@@ -939,7 +939,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         boolean autoCommit = true;
         Statement statement = null;
         try {
-            connection = this.getConnManager().connection(database, null);
+            connection = this.connection(database, null);
             autoCommit = connection.getAutoCommit();
             connection.setAutoCommit(false);
             statement = connection.createStatement();
@@ -977,7 +977,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             if (CollectionUtil.isEmpty(sqlList)) {
                 return;
             }
-            connection = this.getConnManager().connection(database, null);
+            connection = this.connection(database, null);
             autoCommit = connection.getAutoCommit();
             connection.setAutoCommit(false);
             statement = connection.createStatement();
@@ -1011,7 +1011,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     //        boolean result;
     //        try {
     //            String sql = "SELECT COUNT(*) FROM ALL_TABLES WHERE OWNER = ? AND TABLE_NAME = ?";
-    //            PreparedStatement statement = this.getConnManager().connection(schema).prepareStatement(sql);
+    //            PreparedStatement statement = this.connection(null, schema).prepareStatement(sql);
     //            statement.setString(1, schema);
     //            statement.setString(2, tableName);
     //            ResultSet resultSet = statement.executeQuery();
@@ -1028,9 +1028,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     @Override
     public void renameTable(String database, String schema, String oldTableName, String newTableName) {
         try {
-            String sql = "ALTER TABLE " + DBUtil.wrap(schema, oldTableName, DBDialect.POSTGRESQL)
-                    + " RENAME TO " + DBUtil.wrap(newTableName, DBDialect.POSTGRESQL);
-            Connection connection = this.getConnManager().connection(database, null);
+            String sql = "ALTER TABLE " + DBUtil.wrap(schema, oldTableName, this.dialect())
+                    + " RENAME TO " + DBUtil.wrap(newTableName, this.dialect());
+            Connection connection = this.connection(database, null);
             Statement statement = connection.createStatement();
             this.printSql(sql);
             statement.execute(sql);
@@ -1044,9 +1044,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     @Override
     public String cloneTable(String database, String schema, String tableName, String newTableName, boolean includeRecord) {
         try {
-            Connection connection = this.getConnManager().connection(database, null);
-            String sourceTable = DBUtil.wrap(schema, tableName, DBDialect.POSTGRESQL);
-            String newTable = DBUtil.wrap(schema, newTableName, DBDialect.POSTGRESQL);
+            Connection connection = this.connection(database, null);
+            String sourceTable = DBUtil.wrap(schema, tableName, this.dialect());
+            String newTable = DBUtil.wrap(schema, newTableName, this.dialect());
             // 克隆表结构（包含默认值、约束、索引、注释、IDENTITY、SERIAL默认表达式等）
             String sql = "CREATE TABLE " + newTable + " (LIKE " + sourceTable + " INCLUDING ALL)";
             this.printSql(sql);
@@ -1093,8 +1093,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             if (serialType == null) {
                 continue;
             }
-            String targetColumn = DBUtil.wrap(column.getName(), DBDialect.POSTGRESQL);
-            String targetFullName = DBUtil.wrap(schema, targetTable, DBDialect.POSTGRESQL);
+            String targetColumn = DBUtil.wrap(column.getName(), this.dialect());
+            String targetFullName = DBUtil.wrap(schema, targetTable, this.dialect());
             String dropDefault = "ALTER TABLE " + targetFullName
                     + " ALTER COLUMN " + targetColumn + " DROP DEFAULT;";
             this.printSql(dropDefault);
@@ -1130,7 +1130,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @throws Exception 异常
      */
     private boolean hasAlwaysIdentityColumn(String database, String schema, String tableName) throws Exception {
-        Connection connection = this.getConnManager().connection(database, null);
+        Connection connection = this.connection(database, null);
         String sql = """
                 SELECT
                     COUNT(*)
@@ -1160,8 +1160,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     @Override
     public void clearTable(String database, String schema, String tableName) {
         try {
-            Statement statement = this.getConnManager().connection(database, null).createStatement();
-            String sql = "DELETE FROM " + DBUtil.wrap(schema, tableName, DBDialect.POSTGRESQL);
+            Statement statement = this.connection(database, null).createStatement();
+            String sql = "DELETE FROM " + DBUtil.wrap(schema, tableName, this.dialect());
             this.printSql(sql);
             statement.executeUpdate(sql);
             IOUtil.close(statement);
@@ -1174,8 +1174,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     @Override
     public void truncateTable(String database, String schema, String tableName) {
         try {
-            Statement statement = this.getConnManager().connection(database, null).createStatement();
-            String sql = "TRUNCATE TABLE " + DBUtil.wrap(schema, tableName, DBDialect.POSTGRESQL) + " RESTART IDENTITY";
+            Statement statement = this.connection(database, null).createStatement();
+            String sql = "TRUNCATE TABLE " + DBUtil.wrap(schema, tableName, this.dialect()) + " RESTART IDENTITY";
             this.printSql(sql);
             statement.executeUpdate(sql);
             IOUtil.close(statement);
@@ -1188,8 +1188,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     @Override
     public void dropTable(String database, String schema, String tableName) {
         try {
-            Statement statement = this.getConnManager().connection(database, null).createStatement();
-            String sql = "DROP TABLE IF EXISTS " + DBUtil.wrap(schema, tableName, DBDialect.POSTGRESQL) + " CASCADE";
+            Statement statement = this.connection(database, null).createStatement();
+            String sql = "DROP TABLE IF EXISTS " + DBUtil.wrap(schema, tableName, this.dialect()) + " CASCADE";
             this.printSql(sql);
             statement.executeUpdate(sql);
             IOUtil.close(statement);
@@ -1223,7 +1223,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                     """;
             //            }
             this.printSql(sql);
-            PreparedStatement statement = this.getConnManager().connection(database, null).prepareStatement(sql);
+            PreparedStatement statement = this.connection(database, null).prepareStatement(sql);
             statement.setString(1, schema);
             ResultSet resultSet = statement.executeQuery();
             if (resultSet.next()) {
@@ -1243,8 +1243,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         String schema = table.getSchema();
         String tableName = table.getName();
         try {
-            Connection connection = this.getConnManager().connection(database, null);
-            String fullName = DBUtil.wrap(schema, tableName, DBDialect.POSTGRESQL);
+            Connection connection = this.connection(database, null);
+            String fullName = DBUtil.wrap(schema, tableName, this.dialect());
             List<String> definitions = new ArrayList<>();
             List<String> comments = new ArrayList<>();
             // 字段定义
@@ -1303,7 +1303,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                         : null;
                 boolean serial = serialType != null;
                 StringBuilder builder = new StringBuilder("  ");
-                builder.append(DBUtil.wrap(field, DBDialect.POSTGRESQL))
+                builder.append(DBUtil.wrap(field, this.dialect()))
                         .append(" ").append(serial ? serialType : type);
                 if (generatedColumn) {
                     builder.append(" GENERATED ALWAYS AS (").append(defaultValue).append(") ")
@@ -1322,7 +1322,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 definitions.add(builder.toString());
                 if (StringUtil.isNotBlank(comment)) {
                     comments.add("COMMENT ON COLUMN " + fullName + "."
-                            + DBUtil.wrap(field, DBDialect.POSTGRESQL) + " IS " + this.quoteLiteral(comment) + ";");
+                            + DBUtil.wrap(field, this.dialect()) + " IS " + this.quoteLiteral(comment) + ";");
                 }
             }
             IOUtil.close(resultSet);
@@ -1364,9 +1364,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             if (!primaryKeys.isEmpty()) {
                 StringBuilder builder = new StringBuilder("  CONSTRAINT ");
-                builder.append(DBUtil.wrap(primaryKeyName, DBDialect.POSTGRESQL)).append(" PRIMARY KEY (");
+                builder.append(DBUtil.wrap(primaryKeyName, this.dialect())).append(" PRIMARY KEY (");
                 for (String primaryKey : primaryKeys) {
-                    builder.append(DBUtil.wrap(primaryKey, DBDialect.POSTGRESQL)).append(",");
+                    builder.append(DBUtil.wrap(primaryKey, this.dialect())).append(",");
                 }
                 StringUtil.deleteLast(builder, ",");
                 builder.append(")");
@@ -1409,9 +1409,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             for (Map.Entry<String, List<String>> entry : uniqueConstraints.entrySet()) {
                 StringBuilder builder = new StringBuilder("  CONSTRAINT ");
-                builder.append(DBUtil.wrap(entry.getKey(), DBDialect.POSTGRESQL)).append(" UNIQUE (");
+                builder.append(DBUtil.wrap(entry.getKey(), this.dialect())).append(" UNIQUE (");
                 for (String column : entry.getValue()) {
-                    builder.append(DBUtil.wrap(column, DBDialect.POSTGRESQL)).append(",");
+                    builder.append(DBUtil.wrap(column, this.dialect())).append(",");
                 }
                 StringUtil.deleteLast(builder, ",");
                 builder.append(")");
@@ -1422,16 +1422,16 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             if (foreignKeys != null) {
                 for (PostgresqlForeignKey foreignKey : foreignKeys) {
                     StringBuilder builder = new StringBuilder("  CONSTRAINT ");
-                    builder.append(DBUtil.wrap(foreignKey.getName(), DBDialect.POSTGRESQL)).append(" FOREIGN KEY (");
+                    builder.append(DBUtil.wrap(foreignKey.getName(), this.dialect())).append(" FOREIGN KEY (");
                     for (String column : foreignKey.getColumns()) {
-                        builder.append(DBUtil.wrap(column, DBDialect.POSTGRESQL)).append(",");
+                        builder.append(DBUtil.wrap(column, this.dialect())).append(",");
                     }
                     StringUtil.deleteLast(builder, ",");
                     builder.append(") REFERENCES ")
-                            .append(DBUtil.wrap(foreignKey.getReferencedDatabase(), foreignKey.getReferencedTable(), DBDialect.POSTGRESQL))
+                            .append(DBUtil.wrap(foreignKey.getReferencedDatabase(), foreignKey.getReferencedTable(), this.dialect()))
                             .append(" (");
                     for (String column : foreignKey.getReferencedColumns()) {
-                        builder.append(DBUtil.wrap(column, DBDialect.POSTGRESQL)).append(",");
+                        builder.append(DBUtil.wrap(column, this.dialect())).append(",");
                     }
                     StringUtil.deleteLast(builder, ",");
                     builder.append(")");
@@ -1451,7 +1451,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                     if (StringUtil.isBlank(check.getClause())) {
                         continue;
                     }
-                    definitions.add("  CONSTRAINT " + DBUtil.wrap(check.getName(), DBDialect.POSTGRESQL)
+                    definitions.add("  CONSTRAINT " + DBUtil.wrap(check.getName(), this.dialect())
                             + " CHECK (" + check.getClause() + ")");
                 }
             }
@@ -1485,14 +1485,14 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                     if (index.isUnique()) {
                         builder.append("UNIQUE ");
                     }
-                    builder.append("INDEX ").append(DBUtil.wrap(index.getName(), DBDialect.POSTGRESQL))
+                    builder.append("INDEX ").append(DBUtil.wrap(index.getName(), this.dialect()))
                             .append(" ON ").append(fullName);
                     if (StringUtil.isNotBlank(index.getMethod())) {
                         builder.append(" USING ").append(index.getMethod());
                     }
                     builder.append(" (");
                     for (DBIndexColumn column : index.getColumns()) {
-                        builder.append(DBUtil.wrap(column.getColumnName(), DBDialect.POSTGRESQL)).append(",");
+                        builder.append(DBUtil.wrap(column.getColumnName(), this.dialect())).append(",");
                     }
                     StringUtil.deleteLast(builder, ",");
                     builder.append(");");
@@ -1527,7 +1527,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @throws Exception 异常
      */
     private String selectTableComment(String database, String schema, String tableName) throws Exception {
-        Connection connection = this.getConnManager().connection(database, null);
+        Connection connection = this.connection(database, null);
         String sql = """
                 SELECT
                     PG_CATALOG.OBJ_DESCRIPTION(C.OID, 'pg_class') AS "TABLE_COMMENT"
@@ -1576,7 +1576,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public int tableSize(String database, String schema) {
         int size = 0;
         try {
-            Connection connection = this.getConnManager().connection(database, null);
+            Connection connection = this.connection(database, null);
             String sql = """
                     SELECT
                         COUNT(*)
@@ -1653,7 +1653,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                         C.RELKIND = 'v'
                     """;
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection(database, null);
+            Connection connection = this.connection(database, null);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, viewName);
@@ -1752,7 +1752,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             }
             sql.append(" ORDER BY C.RELNAME");
             this.printSql(sql.toString());
-            Connection connection = this.getConnManager().connection(database, null);
+            Connection connection = this.connection(database, null);
             PreparedStatement statement = connection.prepareStatement(sql.toString());
             statement.setString(1, schema);
             if (StringUtil.isNotBlank(viewName)) {
@@ -1853,7 +1853,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                     ORDER BY
                         A.ATTNUM
                     """;
-            Connection connection = this.getConnManager().connection(database, null);
+            Connection connection = this.connection(database, null);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, viewName);
@@ -1914,9 +1914,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             Long limit = param.getLimit();
             List<? extends DBRecordFilter> filters = param.getFilters();
             List<? extends DBColumn> columns = param.getColumns();
-            Connection connection = this.getConnManager().connection(database, null);
+            Connection connection = this.connection(database, null);
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
-            builder.append(DBUtil.wrap(schema, viewName, DBDialect.POSTGRESQL));
+            builder.append(DBUtil.wrap(schema, viewName, this.dialect()));
             String filterCondition = DBUtil.buildCondition(filters);
             if (StringUtil.isNotBlank(filterCondition)) {
                 builder.append(" WHERE ").append(filterCondition);
@@ -1971,7 +1971,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                     AND
                         C.RELKIND = 'v'
                     """;
-            PreparedStatement statement = this.getConnManager().connection(database, null).prepareStatement(sql);
+            PreparedStatement statement = this.connection(database, null).prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, viewName);
             ResultSet resultSet = statement.executeQuery();
@@ -1996,7 +1996,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             if (CollectionUtil.isEmpty(sqlList)) {
                 return;
             }
-            connection = this.getConnManager().connection(database, null);
+            connection = this.connection(database, null);
             autoCommit = connection.getAutoCommit();
             connection.setAutoCommit(false);
             statement = connection.createStatement();
@@ -2036,7 +2036,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             if (CollectionUtil.isEmpty(sqlList)) {
                 return;
             }
-            connection = this.getConnManager().connection(database, null);
+            connection = this.connection(database, null);
             autoCommit = connection.getAutoCommit();
             connection.setAutoCommit(false);
             statement = connection.createStatement();
@@ -2067,9 +2067,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     @Override
     public void renameView(String database, String schema, String oldViewName, String newViewName) {
         try {
-            String sql = "ALTER VIEW " + DBUtil.wrap(schema, oldViewName, DBDialect.POSTGRESQL)
-                    + " RENAME TO " + DBUtil.wrap(newViewName, DBDialect.POSTGRESQL);
-            Connection connection = this.getConnManager().connection(database, null);
+            String sql = "ALTER VIEW " + DBUtil.wrap(schema, oldViewName, this.dialect())
+                    + " RENAME TO " + DBUtil.wrap(newViewName, this.dialect());
+            Connection connection = this.connection(database, null);
             Statement statement = connection.createStatement();
             this.printSql(sql);
             statement.execute(sql);
@@ -2084,10 +2084,10 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public void cloneView(String database, String schema, String viewName, String newViewName) {
         String sql = this.showCreateView(database, schema, viewName);
         try {
-            sql = sql.replace("VIEW " + DBUtil.wrap(viewName, DBDialect.POSTGRESQL), "VIEW " + DBUtil.wrap(newViewName, DBDialect.POSTGRESQL));
-            sql = sql.replace("VIEW " + DBUtil.wrap(schema, viewName, DBDialect.POSTGRESQL), "VIEW " + DBUtil.wrap(schema, newViewName, DBDialect.POSTGRESQL));
+            sql = sql.replace("VIEW " + DBUtil.wrap(viewName, this.dialect()), "VIEW " + DBUtil.wrap(newViewName, this.dialect()));
+            sql = sql.replace("VIEW " + DBUtil.wrap(schema, viewName, this.dialect()), "VIEW " + DBUtil.wrap(schema, newViewName, this.dialect()));
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection(database, null);
+            Connection connection = this.connection(database, null);
             PreparedStatement stmt = connection.prepareStatement(sql);
             stmt.execute();
             IOUtil.close(stmt);
@@ -2105,8 +2105,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         }
         String database = view.getDbName();
         try {
-            String sql = "DROP VIEW IF EXISTS " + DBUtil.wrap(view.getSchema(), view.getName(), DBDialect.POSTGRESQL) + " CASCADE";
-            Statement statement = this.getConnManager().connection(database, null).createStatement();
+            String sql = "DROP VIEW IF EXISTS " + DBUtil.wrap(view.getSchema(), view.getName(), this.dialect()) + " CASCADE";
+            Statement statement = this.connection(database, null).createStatement();
             this.printSql(sql);
             statement.executeUpdate(sql);
             IOUtil.close(statement);
@@ -2122,7 +2122,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         String schema = view.getSchema();
         String viewName = view.getName();
         try {
-            Connection connection = this.getConnManager().connection(database, null);
+            Connection connection = this.connection(database, null);
             String sql = """
                     SELECT
                         PG_CATALOG.PG_GET_VIEWDEF(C.OID, TRUE) AS "DEFINITION",
@@ -2160,7 +2160,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 return "";
             }
             StringBuilder builder = new StringBuilder("CREATE OR REPLACE VIEW ")
-                    .append(DBUtil.wrap(schema, viewName, DBDialect.POSTGRESQL));
+                    .append(DBUtil.wrap(schema, viewName, this.dialect()));
             if (StringUtil.isNotBlank(securityInvoker)) {
                 builder.append(" WITH (security_invoker = ").append(securityInvoker).append(")");
             }
@@ -2224,7 +2224,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public int viewSize(String database, String schema) {
         int size = 0;
         try {
-            Connection connection = this.getConnManager().connection(database, null);
+            Connection connection = this.connection(database, null);
             String sql = """
                     SELECT
                         COUNT(*)
@@ -2259,7 +2259,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     //    public List<PostgresqlTable> selectTablesSimple(String schema) {
     //        try {
     //            List<PostgresqlTable> tables = new ArrayList<>();
-    //            Connection connection = this.getConnManager().connection(schema);
+    //            Connection connection = this.connection(null, schema);
     //            String sql = """
     //                        SELECT
     //                            T.TABLE_NAME, T.TABLESPACE_NAME AS "TABLE_SPACE"
@@ -2378,7 +2378,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                         A.ATTNUM
                     """;
             //            }
-            Connection connection = this.getConnManager().connection(database, null);
+            Connection connection = this.connection(database, null);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, tableName);
@@ -2729,7 +2729,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                         TC.RELNAME
                     """;
             this.printSql(sql);
-            PreparedStatement statement = this.getConnManager().connection(database, null).prepareStatement(sql);
+            PreparedStatement statement = this.connection(database, null).prepareStatement(sql);
             statement.setString(1, schema);
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
@@ -2856,7 +2856,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     @Override
     public List<String> selectPrimaryKeys(String database, String schema, String tableName) {
         try {
-            Connection connection = this.getConnManager().connection(database, null);
+            Connection connection = this.connection(database, null);
             String sql = """
                     SELECT
                         CON.CONNAME AS "CONSTRAINT_NAME"
@@ -2900,7 +2900,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         String indexName = param.getIndexName();
         String tableNameFilter = param.getTableName();
         try {
-            Connection connection = this.getConnManager().connection(database, null);
+            Connection connection = this.connection(database, null);
             String sql = """
                     SELECT
                         TC.RELNAME AS "Table_name",
@@ -3006,7 +3006,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                         C.RELKIND = 'i'
                     """;
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection(database, null);
+            Connection connection = this.connection(database, null);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, indexName);
@@ -3030,7 +3030,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         //        }
         //        Connection connection = null;
         //        try {
-        //            connection = this.getConnManager().connection(database, null);
+        //            connection = this.connection(database, null);
         //            connection.setAutoCommit(false);
         //            Statement statement = connection.createStatement();
         //            for (String sql : sqlList) {
@@ -3114,7 +3114,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     //                            A.OWNER = ?
     //                    """;
     //            this.printSql(sql);
-    //            PreparedStatement statement = this.getConnManager().connection(schema).prepareStatement(sql);
+    //            PreparedStatement statement = this.connection(null, schema).prepareStatement(sql);
     //            statement.setString(1, schema);
     //            ResultSet resultSet = statement.executeQuery();
     //            List<PostgresqlTrigger> list = new ArrayList<>();
@@ -3165,7 +3165,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             String schema = param.getSchema();
             String database = param.getDbName();
             PreparedStatement statement;
-            Connection connection = this.getConnManager().connection(database, null);
+            Connection connection = this.connection(database, null);
             // 模式为必备条件；表名、触发器名按参数可选收窄。
             StringBuilder sql = new StringBuilder("""
                     SELECT
@@ -3301,7 +3301,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                         C.RELKIND = 'i'
                     """;
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection(database, null);
+            Connection connection = this.connection(database, null);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, indexName);
@@ -3340,7 +3340,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     //     * @param tableName 表名称
     //     */
     //    public void dropIndex(String database, String schema, String indexName, String tableName) {
-    //        String sql = "DROP INDEX " + DBUtil.wrap(schema, indexName, DBDialect.POSTGRESQL);
+    //        String sql = "DROP INDEX " + DBUtil.wrap(schema, indexName, this.dialect());
     //        this.executeIndexSql(database, schema, List.of(sql));
     //    }
 
@@ -3358,8 +3358,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 break;
             }
         }
-        String sql = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(triggerName, DBDialect.POSTGRESQL)
-                + " ON " + DBUtil.wrap(scope, tableName, DBDialect.POSTGRESQL);
+        String sql = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(triggerName, this.dialect())
+                + " ON " + DBUtil.wrap(scope, tableName, this.dialect());
         this.executeTriggerSql(database, scope, List.of(sql));
     }
 
@@ -3369,7 +3369,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         String schema = trigger.getSchema();
         String triggerName = trigger.getName();
         try {
-            Connection connection = this.getConnManager().connection(database, null);
+            Connection connection = this.connection(database, null);
             String sql = """
                     SELECT
                         PG_CATALOG.PG_GET_TRIGGERDEF(T.OID, TRUE) AS "DEFINITION"
@@ -3415,7 +3415,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     @Override
     public List<PostgresqlTypeDefinition> selectTypes(DBTypeSelectParam param) {
         try {
-            Connection connection = this.getConnManager().connection(param.getDbName(), null);
+            Connection connection = this.connection(param.getDbName(), null);
             String sql = """
                     SELECT
                         T.TYPNAME AS "NAME",
@@ -3463,7 +3463,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
 
             List<PostgresqlTypeDefinition> typeDefinitions = new ArrayList<>();
             for (PostgresqlTypeInfo type : types) {
-                String fullName = DBUtil.wrap(param.getScope(), type.name(), DBDialect.POSTGRESQL);
+                String fullName = DBUtil.wrap(param.getScope(), type.name(), this.dialect());
                 StringBuilder builder = new StringBuilder("CREATE ");
                 String objectType;
                 if (StringUtil.equalsIgnoreCase(type.type(), "e")) {
@@ -3487,7 +3487,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                     List<PostgresqlTypeConstraint> constraints = this.selectDomainConstraints(connection, type.typeId());
                     for (PostgresqlTypeConstraint constraint : constraints) {
                         builder.append(" CONSTRAINT ")
-                                .append(DBUtil.wrap(constraint.name(), DBDialect.POSTGRESQL))
+                                .append(DBUtil.wrap(constraint.name(), this.dialect()))
                                 .append(" ").append(constraint.definition());
                     }
                 } else if (StringUtil.equalsIgnoreCase(type.type(), "r")) {
@@ -3497,19 +3497,19 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                             .append(range.subtype());
                     if (StringUtil.isNotBlank(range.opclassName())) {
                         builder.append(", SUBTYPE_OPCLASS = ")
-                                .append(DBUtil.wrap(range.opclassSchema(), range.opclassName(), DBDialect.POSTGRESQL));
+                                .append(DBUtil.wrap(range.opclassSchema(), range.opclassName(), this.dialect()));
                     }
                     if (StringUtil.isNotBlank(range.collationName())) {
                         builder.append(", COLLATION = ")
-                                .append(DBUtil.wrap(range.collationSchema(), range.collationName(), DBDialect.POSTGRESQL));
+                                .append(DBUtil.wrap(range.collationSchema(), range.collationName(), this.dialect()));
                     }
                     if (StringUtil.isNotBlank(range.canonicalName())) {
                         builder.append(", CANONICAL = ")
-                                .append(DBUtil.wrap(range.canonicalSchema(), range.canonicalName(), DBDialect.POSTGRESQL));
+                                .append(DBUtil.wrap(range.canonicalSchema(), range.canonicalName(), this.dialect()));
                     }
                     if (StringUtil.isNotBlank(range.subtypeDiffName())) {
                         builder.append(", SUBTYPE_DIFF = ")
-                                .append(DBUtil.wrap(range.subtypeDiffSchema(), range.subtypeDiffName(), DBDialect.POSTGRESQL));
+                                .append(DBUtil.wrap(range.subtypeDiffSchema(), range.subtypeDiffName(), this.dialect()));
                     }
                     builder.append(")");
                 } else {
@@ -3517,7 +3517,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                     builder.append("TYPE ").append(fullName).append(" AS (");
                     List<PostgresqlTypeAttribute> attributes = this.selectCompositeAttributes(connection, type.relId());
                     for (PostgresqlTypeAttribute attribute : attributes) {
-                        builder.append(DBUtil.wrap(attribute.name(), DBDialect.POSTGRESQL))
+                        builder.append(DBUtil.wrap(attribute.name(), this.dialect()))
                                 .append(" ").append(attribute.type());
                         if (attribute.notNull()) {
                             builder.append(" NOT NULL");
@@ -3560,7 +3560,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     @Override
     public void dropType(DBTypeDefinition definition) {
         String keyword = StringUtil.equalsIgnoreCase(definition.getObjectType(), PostgresqlTypeDefinition.OBJECT_TYPE_DOMAIN) ? "DOMAIN" : "TYPE";
-        String sql = "DROP " + keyword + " " + DBUtil.wrap(definition.getSchema(), definition.getName(), DBDialect.POSTGRESQL);
+        String sql = "DROP " + keyword + " " + DBUtil.wrap(definition.getSchema(), definition.getName(), this.dialect());
         this.executeTypeSql(definition.getDbName(), definition.getSchema(), List.of(sql));
     }
 
@@ -3578,7 +3578,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         }
         String keyword = StringUtil.equalsIgnoreCase(objectType, PostgresqlTypeDefinition.OBJECT_TYPE_DOMAIN) ? "DOMAIN" : "TYPE";
         String sql = "DROP " + keyword + " IF EXISTS "
-                + DBUtil.wrap(schema, typeName, DBDialect.POSTGRESQL) + " CASCADE";
+                + DBUtil.wrap(schema, typeName, this.dialect()) + " CASCADE";
         this.executeTypeSql(database, schema, List.of(sql));
     }
 
@@ -3594,7 +3594,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             return;
         }
         String sql = "DROP " + type + " IF EXISTS "
-                + DBUtil.wrap(schema, objectName, DBDialect.POSTGRESQL) + " CASCADE";
+                + DBUtil.wrap(schema, objectName, this.dialect()) + " CASCADE";
         this.executeSqlSimple(database, schema, sql);
     }
 
@@ -3603,8 +3603,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         if (StringUtil.isBlank(sequenceName) || nextValue == null) {
             return;
         }
-        String sequence = DBUtil.wrap(schema, sequenceName, DBDialect.POSTGRESQL);
-        String sequenceLiteral = DBUtil.wrapData(sequence, DBDialect.POSTGRESQL).toString();
+        String sequence = DBUtil.wrap(schema, sequenceName, this.dialect());
+        String sequenceLiteral = DBUtil.wrapData(sequence, this.dialect()).toString();
         // is_called=false 表示该值由下一次 nextval 返回
         this.executeSqlSimple(database, schema,
                 "SELECT setval(" + sequenceLiteral + "::regclass, " + nextValue + ", false);");
@@ -3697,7 +3697,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             String database = param.getDbName();
             String sequenceName = param.getSequenceName();
             PreparedStatement statement;
-            Connection connection = this.getConnManager().connection(database, null);
+            Connection connection = this.connection(database, null);
             StringBuilder sql = new StringBuilder("""
                     SELECT
                         S.SCHEMANAME AS "SEQUENCE_OWNER",
@@ -3779,7 +3779,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     @Override
     public boolean existAutoIncrement(String database, String schema, String tableName) {
         try {
-            Connection connection = this.getConnManager().connection(database, null);
+            Connection connection = this.connection(database, null);
             boolean exist = false;
             //            if (this.isDbaRole()) {
             //                // String sql = "SELECT COUNT(*) FROM ALL_CONSTRAINTS WHERE OWNER = ? AND TABLE_NAME = ? AND CONSTRAINT_TYPE = 'P'";
@@ -3857,7 +3857,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     //            synchronized (this.dbaRoleLock) {
     //                ResultSet resultSet = null;
     //                try {
-    //                    Statement statement = this.getConnManager().connection().createStatement();
+    //                    Statement statement = this.connection().createStatement();
     //                    String sql = "SELECT COUNT(*) FROM SYSOBJECTS";
     //                    this.printSql(sql);
     //                    resultSet = statement.executeQuery(sql);
@@ -3878,7 +3878,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         try {
             String sql = PostgresqlSequenceCreateSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
-            Statement statement = this.getConnManager().connection(database, null).createStatement();
+            Statement statement = this.connection(database, null).createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
@@ -3899,7 +3899,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             if (StringUtil.isBlank(sql)) {
                 return;
             }
-            connection = this.getConnManager().connection(database, null);
+            connection = this.connection(database, null);
             autoCommit = connection.getAutoCommit();
             connection.setAutoCommit(false);
             statement = connection.createStatement();
@@ -3925,10 +3925,10 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     @Override
     public void renameSequence(String database, String schema, String oldSequenceName, String newSequenceName) {
         try {
-            String sql = "ALTER SEQUENCE " + DBUtil.wrap(schema, oldSequenceName, DBDialect.POSTGRESQL)
-                    + " RENAME TO " + DBUtil.wrap(newSequenceName, DBDialect.POSTGRESQL);
+            String sql = "ALTER SEQUENCE " + DBUtil.wrap(schema, oldSequenceName, this.dialect())
+                    + " RENAME TO " + DBUtil.wrap(newSequenceName, this.dialect());
             this.printSql(sql);
-            Statement statement = this.getConnManager().connection(database, null).createStatement();
+            Statement statement = this.connection(database, null).createStatement();
             statement.execute(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
@@ -3950,10 +3950,10 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public void cloneSequence(String database, String schema, String sequenceName, String newSequenceName) {
         String sql = this.showCreateSequence(database, schema, sequenceName);
         try {
-            sql = sql.replace("SEQUENCE " + DBUtil.wrap(sequenceName, DBDialect.POSTGRESQL), "SEQUENCE " + DBUtil.wrap(newSequenceName, DBDialect.POSTGRESQL));
-            sql = sql.replace("SEQUENCE " + DBUtil.wrap(schema, sequenceName, DBDialect.POSTGRESQL), "SEQUENCE " + DBUtil.wrap(schema, newSequenceName, DBDialect.POSTGRESQL));
+            sql = sql.replace("SEQUENCE " + DBUtil.wrap(sequenceName, this.dialect()), "SEQUENCE " + DBUtil.wrap(newSequenceName, this.dialect()));
+            sql = sql.replace("SEQUENCE " + DBUtil.wrap(schema, sequenceName, this.dialect()), "SEQUENCE " + DBUtil.wrap(schema, newSequenceName, this.dialect()));
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection(database, null);
+            Connection connection = this.connection(database, null);
             PreparedStatement stmt = connection.prepareStatement(sql);
             stmt.execute();
             IOUtil.close(stmt);
@@ -3970,9 +3970,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         }
         String database = sequence.getDbName();
         try {
-            String sql = "DROP SEQUENCE IF EXISTS " + DBUtil.wrap(sequence.getSchema(), sequence.getName(), DBDialect.POSTGRESQL);
+            String sql = "DROP SEQUENCE IF EXISTS " + DBUtil.wrap(sequence.getSchema(), sequence.getName(), this.dialect());
             this.printSql(sql);
-            Statement statement = this.getConnManager().connection(database, null).createStatement();
+            Statement statement = this.connection(database, null).createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
@@ -3987,7 +3987,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         String schema = sequence.getSchema();
         String sequenceName = sequence.getName();
         try {
-            Connection connection = this.getConnManager().connection(database, null);
+            Connection connection = this.connection(database, null);
             String sql = """
                     SELECT
                         START_VALUE,
@@ -4017,7 +4017,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 BigInteger cacheSize = ShellSequenceUtil.getBigInteger(resultSet, "CACHE_SIZE");
                 boolean cycle = resultSet.getBoolean("CYCLE");
                 builder.append("CREATE SEQUENCE ")
-                        .append(DBUtil.wrap(schema, sequenceName, DBDialect.POSTGRESQL));
+                        .append(DBUtil.wrap(schema, sequenceName, this.dialect()));
                 if (incrementBy != null) {
                     builder.append("\n    INCREMENT BY ").append(incrementBy);
                 }
@@ -4052,7 +4052,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public long sequenceSize(String database, String schema) {
         int size = 0;
         try {
-            Connection connection = this.getConnManager().connection(database, null);
+            Connection connection = this.connection(database, null);
             String sql = """
                     SELECT
                         COUNT(*)
@@ -4121,7 +4121,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                     LIMIT 1
                     """;
             this.printSql(sql);
-            PreparedStatement statement = this.getConnManager().connection(database, null).prepareStatement(sql);
+            PreparedStatement statement = this.connection(database, null).prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, functionName);
             // 执行SQL查询并获取结果集
@@ -4226,7 +4226,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             }
             sql.append(" ORDER BY P.PRONAME, P.OID");
             this.printSql(sql.toString());
-            PreparedStatement statement = this.getConnManager().connection(database, null).prepareStatement(sql.toString());
+            PreparedStatement statement = this.connection(database, null).prepareStatement(sql.toString());
             statement.setString(1, schema);
             if (StringUtil.isNotBlank(functionName)) {
                 statement.setString(2, functionName);
@@ -4312,7 +4312,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                     LIMIT 1
                     """;
             this.printSql(sql);
-            PreparedStatement statement = this.getConnManager().connection(database, null).prepareStatement(sql);
+            PreparedStatement statement = this.connection(database, null).prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, produceName);
             // 执行SQL查询并获取结果集
@@ -4404,7 +4404,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             }
             sql.append(" ORDER BY P.PRONAME, P.OID");
             this.printSql(sql.toString());
-            PreparedStatement statement = this.getConnManager().connection(database, null).prepareStatement(sql.toString());
+            PreparedStatement statement = this.connection(database, null).prepareStatement(sql.toString());
             statement.setString(1, schema);
             if (StringUtil.isNotBlank(procedureName)) {
                 statement.setString(2, procedureName);
@@ -4464,7 +4464,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     @Override
     public List<PostgresqlRoutineParam> listRoutineParam(String database, String schema, String routineName, String routineType) throws Exception {
         try {
-            Connection connection = this.getConnManager().connection(database, null);
+            Connection connection = this.connection(database, null);
             String prokind = StringUtil.equalsIgnoreCase(routineType, "PROCEDURE") ? "p" : "f";
             // 查询函数/过程oid及返回类型
             String procSql = """
@@ -4564,7 +4564,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      */
     public List<PostgresqlRoutineParam> listRoutineParamByOid(long oid, String routineType) throws Exception {
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             String prokind = StringUtil.equalsIgnoreCase(routineType, "PROCEDURE") ? "p" : "f";
             String returnSql = """
                     SELECT
@@ -4681,7 +4681,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         try {
             String sql = PostgresqlFunctionCreateSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
-            Statement statement = this.getConnManager().connection(database, null).createStatement();
+            Statement statement = this.connection(database, null).createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
@@ -4696,7 +4696,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         try {
             String sql = PostgresqlProcedureCreateSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
-            Statement statement = this.getConnManager().connection(database, null).createStatement();
+            Statement statement = this.connection(database, null).createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
@@ -4714,7 +4714,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         try {
             String sql = PostgresqlFunctionAlertSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
-            connection = this.getConnManager().connection(database, null);
+            connection = this.connection(database, null);
             autoCommit = connection.getAutoCommit();
             connection.setAutoCommit(false);
             statement = connection.createStatement();
@@ -4742,7 +4742,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         try {
             String sql = PostgresqlProcedureAlertSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
-            Statement statement = this.getConnManager().connection(database, null).createStatement();
+            Statement statement = this.connection(database, null).createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
@@ -4755,12 +4755,12 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public void renameFunction(String database, String schema, String oldFunctionName, String newFunctionName) {
         try {
             String arguments = this.functionIdentityArguments(database, schema, oldFunctionName, "f");
-            String sql = "ALTER FUNCTION " + DBUtil.wrap(schema, oldFunctionName, DBDialect.POSTGRESQL);
+            String sql = "ALTER FUNCTION " + DBUtil.wrap(schema, oldFunctionName, this.dialect());
             if (arguments != null) {
                 sql += "(" + arguments + ")";
             }
-            sql += " RENAME TO " + DBUtil.wrap(newFunctionName, DBDialect.POSTGRESQL);
-            Connection connection = this.getConnManager().connection(database, null);
+            sql += " RENAME TO " + DBUtil.wrap(newFunctionName, this.dialect());
+            Connection connection = this.connection(database, null);
             Statement statement = connection.createStatement();
             this.printSql(sql);
             statement.execute(sql);
@@ -4795,7 +4795,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @throws Exception 异常
      */
     private String functionIdentityArguments(String database, String schema, String name, String kind) throws Exception {
-        Connection connection = this.getConnManager().connection(database, null);
+        Connection connection = this.connection(database, null);
         String sql = """
                 SELECT
                     PG_CATALOG.PG_GET_FUNCTION_IDENTITY_ARGUMENTS(P.OID) AS "ARGUMENTS"
@@ -4831,12 +4831,12 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public void renameProcedure(String database, String schema, String oldProcedureName, String newProcedureName) {
         try {
             String arguments = this.functionIdentityArguments(database, schema, oldProcedureName, "p");
-            String sql = "ALTER PROCEDURE " + DBUtil.wrap(schema, oldProcedureName, DBDialect.POSTGRESQL);
+            String sql = "ALTER PROCEDURE " + DBUtil.wrap(schema, oldProcedureName, this.dialect());
             if (arguments != null) {
                 sql += "(" + arguments + ")";
             }
-            sql += " RENAME TO " + DBUtil.wrap(newProcedureName, DBDialect.POSTGRESQL);
-            Connection connection = this.getConnManager().connection(database, null);
+            sql += " RENAME TO " + DBUtil.wrap(newProcedureName, this.dialect());
+            Connection connection = this.connection(database, null);
             Statement statement = connection.createStatement();
             this.printSql(sql);
             statement.execute(sql);
@@ -4853,7 +4853,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         try {
             sql = this.replaceRoutineName(sql, "FUNCTION", schema, newFunctionName);
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection(database, null);
+            Connection connection = this.connection(database, null);
             PreparedStatement stmt = connection.prepareStatement(sql);
             stmt.execute();
             IOUtil.close(stmt);
@@ -4869,7 +4869,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         try {
             sql = this.replaceRoutineName(sql, "PROCEDURE", schema, newProcedureName);
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection(database, null);
+            Connection connection = this.connection(database, null);
             PreparedStatement stmt = connection.prepareStatement(sql);
             stmt.execute();
             IOUtil.close(stmt);
@@ -4901,7 +4901,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         if (end < 0) {
             return definition;
         }
-        String replacement = DBUtil.wrap(schema, newName, DBDialect.POSTGRESQL);
+        String replacement = DBUtil.wrap(schema, newName, this.dialect());
         return definition.substring(0, start) + replacement + definition.substring(end);
     }
 
@@ -4912,9 +4912,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         }
         String database = function.getDbName();
         try {
-            String sql = "DROP FUNCTION IF EXISTS " + DBUtil.wrap(function.getSchema(), function.getName(), DBDialect.POSTGRESQL);
+            String sql = "DROP FUNCTION IF EXISTS " + DBUtil.wrap(function.getSchema(), function.getName(), this.dialect());
             this.printSql(sql);
-            Statement statement = this.getConnManager().connection(database, null).createStatement();
+            Statement statement = this.connection(database, null).createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
@@ -4930,9 +4930,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         }
         String database = routine.getDbName();
         try {
-            String sql = "DROP PROCEDURE IF EXISTS " + DBUtil.wrap(routine.getSchema(), routine.getName(), DBDialect.POSTGRESQL);
+            String sql = "DROP PROCEDURE IF EXISTS " + DBUtil.wrap(routine.getSchema(), routine.getName(), this.dialect());
             this.printSql(sql);
-            Statement statement = this.getConnManager().connection(database, null).createStatement();
+            Statement statement = this.connection(database, null).createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
@@ -4947,7 +4947,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         String schema = function.getSchema();
         String functionName = function.getName();
         try {
-            Connection connection = this.getConnManager().connection(database, null);
+            Connection connection = this.connection(database, null);
             String sql = """
                     SELECT
                         PG_CATALOG.PG_GET_FUNCTIONDEF(P.OID) AS "DEFINITION"
@@ -4991,7 +4991,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         String schema = procedure.getSchema();
         String procedureName = procedure.getName();
         try {
-            Connection connection = this.getConnManager().connection(database, null);
+            Connection connection = this.connection(database, null);
             String sql = """
                     SELECT
                         PG_CATALOG.PG_GET_FUNCTIONDEF(P.OID) AS "DEFINITION"
@@ -5031,7 +5031,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public int functionSize(String database, String schema) {
         int size = 0;
         try {
-            Connection connection = this.getConnManager().connection(database, null);
+            Connection connection = this.connection(database, null);
             String sql = """
                     SELECT
                         COUNT(*)
@@ -5073,7 +5073,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public int procedureSize(String database, String schema) {
         int size = 0;
         try {
-            Connection connection = this.getConnManager().connection(database, null);
+            Connection connection = this.connection(database, null);
             String sql = """
                     SELECT
                         COUNT(*)
@@ -5113,12 +5113,12 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             String schema = param.getSchema();
             String database = param.getDbName();
             String tableName = param.getTableName();
-            Connection connection = this.getConnManager().connection(database, null);
+            Connection connection = this.connection(database, null);
             PostgresqlRecordPrimaryKey primaryKey = (PostgresqlRecordPrimaryKey) param.getPrimaryKey();
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
-            builder.append(DBUtil.wrap(schema, tableName, DBDialect.POSTGRESQL))
+            builder.append(DBUtil.wrap(schema, tableName, this.dialect()))
                     .append(" WHERE ")
-                    .append(DBUtil.wrap(primaryKey.getColumnName(), DBDialect.POSTGRESQL))
+                    .append(DBUtil.wrap(primaryKey.getColumnName(), this.dialect()))
                     .append(" = ?");
             String sql = builder.toString();
             this.printSql(sql);
@@ -5150,9 +5150,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         String database = param.getDbName();
         long count = 0;
         try {
-            Connection connection = this.getConnManager().connection(database, null);
+            Connection connection = this.connection(database, null);
             StringBuilder builder = new StringBuilder("SELECT COUNT(*) FROM ");
-            builder.append(DBUtil.wrap(param.getSchema(), param.getTableName(), DBDialect.POSTGRESQL));
+            builder.append(DBUtil.wrap(param.getSchema(), param.getTableName(), this.dialect()));
             String filterCondition = DBUtil.buildCondition(param.getFilters());
             if (StringUtil.isNotBlank(filterCondition)) {
                 builder.append(" WHERE ").append(filterCondition);
@@ -5179,9 +5179,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         DBRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param = (DBRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey>) p;
         String database = param.getDbName();
         try {
-            Connection connection = this.getConnManager().connection(database, null);
+            Connection connection = this.connection(database, null);
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
-            builder.append(DBUtil.wrap(param.getSchema(), param.getTableName(), DBDialect.POSTGRESQL));
+            builder.append(DBUtil.wrap(param.getSchema(), param.getTableName(), this.dialect()));
             String filterCondition = DBUtil.buildCondition(param.getFilters());
             if (StringUtil.isNotBlank(filterCondition)) {
                 builder.append(" WHERE ").append(filterCondition);
@@ -5231,7 +5231,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         String database = param.getDbName();
         try {
             DBRecordData recordData = param.getRecord();
-            String tableName = DBUtil.wrap(param.getSchema(), param.getTableName(), DBDialect.POSTGRESQL);
+            String tableName = DBUtil.wrap(param.getSchema(), param.getTableName(), this.dialect());
             // 需要插入的字段
             List<String> insertColumns = new ArrayList<>();
             for (String column : recordData.columns()) {
@@ -5246,7 +5246,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             } else {
                 builder.append("(");
                 for (String column : insertColumns) {
-                    builder.append(DBUtil.wrap(column, DBDialect.POSTGRESQL)).append(",");
+                    builder.append(DBUtil.wrap(column, this.dialect())).append(",");
                 }
                 StringUtil.deleteLast(builder);
                 builder.append(")");
@@ -5267,11 +5267,11 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             boolean returning = primaryKey != null && primaryKey.shouldReturnData()
                     && StringUtil.isNotBlank(primaryKey.getColumnName());
             if (returning) {
-                builder.append(" RETURNING ").append(DBUtil.wrap(primaryKey.getColumnName(), DBDialect.POSTGRESQL));
+                builder.append(" RETURNING ").append(DBUtil.wrap(primaryKey.getColumnName(), this.dialect()));
             }
             String sql = builder.toString();
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection(database, null);
+            Connection connection = this.connection(database, null);
             PreparedStatement statement = connection.prepareStatement(sql);
             int index = 1;
             for (String column : insertColumns) {
@@ -5369,16 +5369,16 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             }
             StringBuilder builder = new StringBuilder();
             builder.append("UPDATE ")
-                    .append(DBUtil.wrap(schema, tableName, DBDialect.POSTGRESQL))
+                    .append(DBUtil.wrap(schema, tableName, this.dialect()))
                     .append(" SET ");
             for (String column : updateColumns) {
                 DBColumn dbColumn = recordData.column(column);
-                builder.append(DBUtil.wrap(column, DBDialect.POSTGRESQL))
+                builder.append(DBUtil.wrap(column, this.dialect()))
                         .append(" = ").append(ShellPostgresqlClient.valuePlaceholder(dbColumn)).append(",");
             }
             builder.deleteCharAt(builder.length() - 1);
             builder.append(" WHERE ");
-            Connection connection = this.getConnManager().connection(database, null);
+            Connection connection = this.connection(database, null);
             if (param.getPrimaryKey() == null) {
                 DBRecordData originalRecordData = param.getRecord();
                 // 参数
@@ -5391,10 +5391,10 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                     }
                     Object value = originalRecordData.value(column);
                     if (value == null) {
-                        builder.append(DBUtil.wrap(column, DBDialect.POSTGRESQL)).append(" IS NULL");
+                        builder.append(DBUtil.wrap(column, this.dialect())).append(" IS NULL");
                     } else {
                         DBColumn dbColumn = originalRecordData.column(column);
-                        builder.append(DBUtil.wrap(column, DBDialect.POSTGRESQL))
+                        builder.append(DBUtil.wrap(column, this.dialect()))
                                 .append(" = ").append(ShellPostgresqlClient.valuePlaceholder(dbColumn));
                     }
                 }
@@ -5419,7 +5419,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 IOUtil.close(statement);
             } else {
                 PostgresqlRecordPrimaryKey primaryKey = (PostgresqlRecordPrimaryKey) param.getPrimaryKey();
-                builder.append(DBUtil.wrap(primaryKey.getColumnName(), DBDialect.POSTGRESQL)).append(" = ?");
+                builder.append(DBUtil.wrap(primaryKey.getColumnName(), this.dialect())).append(" = ?");
                 String sql = builder.toString();
                 DBUtil.printInfo(sql, recordData);
                 PreparedStatement statement = connection.prepareStatement(sql);
@@ -5782,10 +5782,10 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             String schema = param.getSchema();
             String database = param.getDbName();
             String tableName = param.getTableName();
-            Connection connection = this.getConnManager().connection(database, null);
+            Connection connection = this.connection(database, null);
             StringBuilder builder = new StringBuilder();
             builder.append("DELETE FROM ")
-                    .append(DBUtil.wrap(schema, tableName, DBDialect.POSTGRESQL))
+                    .append(DBUtil.wrap(schema, tableName, this.dialect()))
                     .append(" WHERE ");
             if (param.getPrimaryKey() == null) {
                 DBRecordData recordData = param.getRecord();
@@ -5797,10 +5797,10 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                         builder.append(" AND ");
                     }
                     if (recordData.hasValue(colName)) {
-                        builder.append(DBUtil.wrap(colName, DBDialect.POSTGRESQL))
+                        builder.append(DBUtil.wrap(colName, this.dialect()))
                                 .append(" = ?");
                     } else {
-                        builder.append(DBUtil.wrap(colName, DBDialect.POSTGRESQL))
+                        builder.append(DBUtil.wrap(colName, this.dialect()))
                                 .append(" IS NULL");
                     }
                 }
@@ -5816,7 +5816,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 updateCount = DBUtil.executeUpdate(statement);
             } else {
                 PostgresqlRecordPrimaryKey primaryKey = (PostgresqlRecordPrimaryKey) param.getPrimaryKey();
-                builder.append(DBUtil.wrap(primaryKey.getColumnName(), DBDialect.POSTGRESQL))
+                builder.append(DBUtil.wrap(primaryKey.getColumnName(), this.dialect()))
                         .append(" = ?");
                 String sql = builder.toString();
                 this.printSql(sql);
@@ -5841,7 +5841,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         Statement statement = null;
         int result = 0;
         try {
-            connection = newConnection ? this.getConnManager().newConnection(database, null) : this.getConnManager().connection(database, schema);
+            connection = newConnection ? this.getConnManager().newConnection(database, null) : this.connection(database, schema);
             if (newConnection && StringUtil.isNotBlank(schema)) {
                 connection.setSchema(schema);
             }
@@ -5904,7 +5904,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             this.printSql(sql);
             DBSqlParser parser = DBSqlParser.getParser(sql, DBDialect.POSTGRESQL);
             String execSql = parser.parseSingleSql();
-            connection = this.getConnManager().connection(database, schema);
+            connection = this.connection(database, schema);
             autoCommit = connection.getAutoCommit();
             // 单条语句按自动提交语义执行，兼容 CREATE DATABASE / VACUUM 等不能运行在事务块中的语句
             connection.setAutoCommit(true);
@@ -5962,7 +5962,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             this.printSql(sql);
             DBSqlParser parser = DBSqlParser.getParser(sql, DBDialect.POSTGRESQL);
             List<String> list = parser.parseSql();
-            connection = this.getConnManager().connection(database, schema);
+            connection = this.connection(database, schema);
             autoCommit = connection.getAutoCommit();
             // PostgreSQL 的 DDL/DML 都是事务性的。查询页按 psql 的自动提交语义逐条执行，
             // 避免关闭连接时回滚未提交的 DDL/DML；用户显式写 BEGIN/COMMIT/ROLLBACK 时仍按事务执行。
@@ -6028,7 +6028,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             this.printSql(sql);
             List<String> sqlList = DBSqlParser.getParser(sql, this.dialect()).parseSql();
             // PostgreSQL一个连接对应一个数据库，name仅作为schema提示，SQL中已限定schema
-            connection = this.getConnManager().connection();
+            connection = this.connection();
             // 原始结果集需要保持可读，且执行 DML 时不能被关闭连接回滚，因此使用自动提交
             connection.setAutoCommit(true);
             for (String execSql : sqlList) {
@@ -6076,7 +6076,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         Statement statement = null;
         try {
             this.printSql(sql);
-            connection = this.getConnManager().connection(database, schema);
+            connection = this.connection(database, schema);
             autoCommit = connection.getAutoCommit();
             // 自动提交，兼容 CREATE DATABASE / VACUUM 等不能运行在事务块中的语句
             connection.setAutoCommit(true);
@@ -6106,7 +6106,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             this.printSql(sql);
             DBSqlParser parser = DBSqlParser.getParser(sql, DBDialect.POSTGRESQL);
             List<String> list = parser.parseSql();
-            connection = this.getConnManager().connection(database, schema);
+            connection = this.connection(database, schema);
             Statement statement = connection.createStatement();
             for (String execSql : list) {
                 ShellPostgresqlExplainResult result = new ShellPostgresqlExplainResult();
@@ -6210,9 +6210,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         name = name.replace("\"", "");
         String sql;
         if (StringUtil.isBlank(schema)) {
-            sql = "SELECT last_value FROM " + DBUtil.wrap(name, DBDialect.POSTGRESQL);
+            sql = "SELECT last_value FROM " + DBUtil.wrap(name, this.dialect());
         } else {
-            sql = "SELECT last_value FROM " + DBUtil.wrap(schema, name, DBDialect.POSTGRESQL);
+            sql = "SELECT last_value FROM " + DBUtil.wrap(schema, name, this.dialect());
         }
         this.printSql(sql);
         Connection connection = statement.getConnection();
@@ -6244,7 +6244,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         }
         String product = "";
         try {
-            Connection conn = this.getConnManager().connection();
+            Connection conn = this.connection();
             Statement stmt = conn.createStatement();
             ResultSet resultSet = stmt.executeQuery("SELECT version()");
             if (resultSet.next()) {
@@ -6269,7 +6269,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         }
         String version = "";
         try {
-            Statement stmt = this.getConnManager().connection().createStatement();
+            Statement stmt = this.connection().createStatement();
             ResultSet resultSet = stmt.executeQuery("SHOW server_version");
             if (resultSet.next()) {
                 version = resultSet.getString(1);
@@ -6279,7 +6279,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         } catch (Exception e) {
             // 兼容SHOW不可用的场景
             try {
-                Statement stmt = this.getConnManager().connection().createStatement();
+                Statement stmt = this.connection().createStatement();
                 ResultSet resultSet = stmt.executeQuery("SELECT current_setting('server_version')");
                 if (resultSet.next()) {
                     version = resultSet.getString(1);
@@ -6298,9 +6298,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
 
     //public void dropEvent(String schema, PostgresqlEvent event) {
     //    try {
-    //        String sql = "DROP EVENT " + DBUtil.wrap(event.getschema(), event.getName(), DBDialect.POSTGRESQL);
+    //        String sql = "DROP EVENT " + DBUtil.wrap(event.getschema(), event.getName(), this.dialect());
     //        this.printSql(sql);
-    //        Statement statement = this.getConnManager().connection(schema).createStatement();
+    //        Statement statement = this.connection(null, schema).createStatement();
     //        statement.executeUpdate(sql);
     //        IOUtil.close(statement);
     //    } catch (Exception ex) {
@@ -6313,7 +6313,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     //        try {
     //            String sql = PostgresqlEventCreateSqlGenerator.generateSql(event);
     //            this.printSql(sql);
-    //            Statement statement = this.getConnManager().connection(schema).createStatement();
+    //            Statement statement = this.connection(null, schema).createStatement();
     //            statement.executeUpdate(sql);
     //            IOUtil.close(statement);
     //        } catch (Exception ex) {
@@ -6326,7 +6326,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     //        try {
     //            String sql = EventAlertSqlGenerator.generateSql(event);
     //            this.printSql(sql);
-    //            Statement statement = this.getConnManager().connection(schema).createStatement();
+    //            Statement statement = this.connection(null, schema).createStatement();
     //            statement.executeUpdate(sql);
     //            IOUtil.close(statement);
     //        } catch (Exception ex) {

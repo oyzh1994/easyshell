@@ -107,7 +107,7 @@ public class Db2Column extends DBObject implements DBColumn, ObjectCopier<Db2Col
                 return valStr.toUpperCase();
             }
         }
-        return DBUtil.wrapData(defaultValue, DBDialect.DB2);
+        return DBUtil.wrapData(defaultValue, this.getDialect());
     }
 
     /**
@@ -152,7 +152,7 @@ public class Db2Column extends DBObject implements DBColumn, ObjectCopier<Db2Col
      * @return 推荐长度
      */
     public Integer suggestSize() {
-        return DBColumnFieldManager.suggestSize(DBDialect.DB2, this.getType());
+        return DBColumnFieldManager.suggestSize(this.getDialect(), this.getType());
     }
 
     @Override

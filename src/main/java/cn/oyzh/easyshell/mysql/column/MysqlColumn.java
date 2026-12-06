@@ -124,7 +124,7 @@ public class MysqlColumn extends DBObject implements DBColumn, ObjectCopier<Mysq
      * @return 推荐长度
      */
     public Integer suggestSize() {
-        return DBColumnFieldManager.suggestSize(DBDialect.MYSQL, this.getType());
+        return DBColumnFieldManager.suggestSize(this.getDialect(), this.getType());
     }
 
     /**

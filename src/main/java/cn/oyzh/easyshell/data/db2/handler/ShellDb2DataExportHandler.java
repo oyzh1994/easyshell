@@ -225,7 +225,7 @@ public class ShellDb2DataExportHandler extends DBDataExportHandler {
             objects.add(filtered);
         }
         // 规整化值
-        Connection connection = this.dbClient.getConnManager().connection(this.getSchema());
+        Connection connection = this.dbClient.connection(this.getSchema());
         for (Map<String, Object> object : objects) {
             for (Map.Entry<String, Object> entry : object.entrySet()) {
                 entry.setValue(ShellDb2DataUtil.valueStandardization(connection, entry.getValue()));

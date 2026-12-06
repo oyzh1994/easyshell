@@ -124,7 +124,7 @@ public class MariadbColumn extends DBObject implements DBColumn, ObjectCopier<Ma
      * @return 推荐长度
      */
     public Integer suggestSize() {
-        return DBColumnFieldManager.suggestSize(DBDialect.MARIADB, this.getType());
+        return DBColumnFieldManager.suggestSize(this.getDialect(), this.getType());
     }
 
     /**

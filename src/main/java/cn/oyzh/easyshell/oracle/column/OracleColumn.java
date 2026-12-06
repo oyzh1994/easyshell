@@ -98,7 +98,7 @@ public class OracleColumn extends DBObject implements DBColumn, ObjectCopier<Ora
                 return valStr.toUpperCase();
             }
         }
-        return DBUtil.wrapData(defaultValue, DBDialect.ORACLE);
+        return DBUtil.wrapData(defaultValue, this.getDialect());
     }
 
     /**
@@ -143,7 +143,7 @@ public class OracleColumn extends DBObject implements DBColumn, ObjectCopier<Ora
      * @return 推荐长度
      */
     public Integer suggestSize() {
-        return DBColumnFieldManager.suggestSize(DBDialect.ORACLE, this.getType());
+        return DBColumnFieldManager.suggestSize(this.getDialect(), this.getType());
     }
 
     @Override

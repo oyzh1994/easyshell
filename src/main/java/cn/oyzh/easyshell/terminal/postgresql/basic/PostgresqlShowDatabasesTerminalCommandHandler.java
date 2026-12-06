@@ -61,7 +61,7 @@
 //        Statement statement = null;
 //        ResultSet resultSet = null;
 //        try {
-//            connection = terminal.getClient().getConnManager().connection();
+//            connection = terminal.getClient().connection();
 //            statement = connection.createStatement();
 //            // 查询全部数据库，等价于psql的\l
 //            resultSet = statement.executeQuery("SELECT datname FROM pg_database ORDER BY datname");

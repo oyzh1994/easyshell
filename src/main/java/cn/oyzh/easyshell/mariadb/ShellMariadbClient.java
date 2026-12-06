@@ -306,7 +306,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             if (this.connManager == null) {
                 return false;
             }
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             if (connection == null) {
                 return false;
             }
@@ -334,7 +334,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             // 更新连接状态
             this.state.set(ShellConnState.CONNECTING);
             // 连接成功前阻塞线程
-            if (this.getConnManager().connection().isValid(Math.max(1, timeout / 1000))) {
+            if (this.connection().isValid(Math.max(1, timeout / 1000))) {
                 // 更新连接状态
                 this.state.set(ShellConnState.CONNECTED);
                 // 添加到状态监听器队列
@@ -383,7 +383,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     @Override
     public List<MariadbDatabase> selectDatabases() {
         try {
-            Statement statement = this.getConnManager().connection().createStatement();
+            Statement statement = this.connection().createStatement();
             ResultSet resultSet = statement.executeQuery("SHOW DATABASES");
             List<MariadbDatabase> list = new ArrayList<>();
             while (resultSet.next()) {
@@ -420,7 +420,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     public boolean existDatabase(String dbName) {
         boolean result = false;
         try {
-            DatabaseMetaData metaData = this.getConnManager().connection().getMetaData();
+            DatabaseMetaData metaData = this.connection().getMetaData();
             // 执行查询操作，检查数据库是否存在
             ResultSet resultSet = metaData.getCatalogs();
             while (resultSet.next()) {
@@ -447,14 +447,14 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             StringBuilder builder = new StringBuilder("CREATE DATABASE ");
             builder.append(DBUtil.wrap(database.getName(), this.dialect()));
             if (StringUtil.isNotBlank(database.getCharset())) {
-                builder.append(" CHARACTER SET ").append(DBUtil.wrapData(database.getCharset(), DBDialect.MARIADB));
+                builder.append(" CHARACTER SET ").append(DBUtil.wrapData(database.getCharset(), this.dialect()));
             }
             if (StringUtil.isNotBlank(database.getCollation())) {
-                builder.append(" COLLATE ").append(DBUtil.wrapData(database.getCollation(), DBDialect.MARIADB));
+                builder.append(" COLLATE ").append(DBUtil.wrapData(database.getCollation(), this.dialect()));
             }
             String sql = builder.toString();
             this.printSql(sql);
-            Statement statement = this.getConnManager().connection().createStatement();
+            Statement statement = this.connection().createStatement();
             statement.execute(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
@@ -477,14 +477,14 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             }
             StringBuilder builder = new StringBuilder("ALTER DATABASE ").append(DBUtil.wrap(database.getName(), this.dialect()));
             if (database.getCharset() != null) {
-                builder.append(" CHARACTER SET ").append(DBUtil.wrapData(database.getCharset(), DBDialect.MARIADB));
+                builder.append(" CHARACTER SET ").append(DBUtil.wrapData(database.getCharset(), this.dialect()));
             }
             if (database.getCollation() != null) {
-                builder.append(" COLLATE ").append(DBUtil.wrapData(database.getCollation(), DBDialect.MARIADB));
+                builder.append(" COLLATE ").append(DBUtil.wrapData(database.getCollation(), this.dialect()));
             }
             String sql = builder.toString();
             this.printSql(sql);
-            Statement statement = this.getConnManager().connection().createStatement();
+            Statement statement = this.connection().createStatement();
             statement.execute(sql);
             IOUtil.close(statement);
             return true;
@@ -498,7 +498,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         try {
             String sql = "DROP DATABASE IF EXISTS " + DBUtil.wrap(dbName, this.dialect());
             this.printSql(sql);
-            Statement statement = this.getConnManager().connection().createStatement();
+            Statement statement = this.connection().createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
             return true;
@@ -514,7 +514,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      */
     public List<String> databaseNames() {
         try {
-            Statement statement = this.getConnManager().connection().createStatement();
+            Statement statement = this.connection().createStatement();
             ResultSet resultSet = statement.executeQuery("SHOW DATABASES");
             List<String> list = new ArrayList<>();
             while (resultSet.next()) {
@@ -1493,8 +1493,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         String dbName = this.scopeOf(database, schema);
         String sql = this.showCreateView(dbName, null, viewName);
         try {
-            sql = sql.replace("VIEW " + DBUtil.wrap(viewName, DBDialect.MARIADB), "VIEW " + DBUtil.wrap(newViewName, DBDialect.MARIADB));
-            sql = sql.replace("VIEW " + DBUtil.wrap(dbName, viewName, DBDialect.MARIADB), "VIEW " + DBUtil.wrap(dbName, newViewName, DBDialect.MARIADB));
+            sql = sql.replace("VIEW " + DBUtil.wrap(viewName, this.dialect()), "VIEW " + DBUtil.wrap(newViewName, this.dialect()));
+            sql = sql.replace("VIEW " + DBUtil.wrap(dbName, viewName, this.dialect()), "VIEW " + DBUtil.wrap(dbName, newViewName, this.dialect()));
             this.printSql(sql);
             Connection connection = this.connection(database, schema);
             PreparedStatement stmt = connection.prepareStatement(sql);
@@ -2111,12 +2111,12 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                 builder.append(typeName).append(" ");
             }
             builder.append("INDEX ")
-                    .append(DBUtil.wrap(index.getName(), DBDialect.MARIADB))
+                    .append(DBUtil.wrap(index.getName(), this.dialect()))
                     .append(" ON ")
-                    .append(DBUtil.wrap(dbName, index.getTableName(), DBDialect.MARIADB))
+                    .append(DBUtil.wrap(dbName, index.getTableName(), this.dialect()))
                     .append(" (");
             for (DBIndexColumn column : index.getColumns()) {
-                builder.append(DBUtil.wrap(column.getColumnName(), DBDialect.MARIADB));
+                builder.append(DBUtil.wrap(column.getColumnName(), this.dialect()));
                 if (column.getSubPart() != null && column.getSubPart() > 0) {
                     builder.append("(").append(column.getSubPart()).append(")");
                 }
@@ -2130,7 +2130,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             }
             // 索引注释
             if (StringUtil.isNotBlank(index.getComment())) {
-                builder.append(" COMMENT ").append(DBUtil.wrapData(index.getComment(), DBDialect.MARIADB));
+                builder.append(" COMMENT ").append(DBUtil.wrapData(index.getComment(), this.dialect()));
             }
             return builder.toString();
         } catch (Exception ex) {
@@ -2340,7 +2340,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         String triggerName = trigger.getName();
         String tableName = trigger.getTableName();
         String scope = this.scopeOf(database, schema);
-        String sql = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(scope, triggerName, DBDialect.MARIADB);
+        String sql = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(scope, triggerName, this.dialect());
         this.executeTriggerSql(scope, null, List.of(sql));
     }
 
@@ -2694,7 +2694,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     //                     `ROUTINE_TYPE` = 'FUNCTION'
     //                 """;
     //         this.printSql(sql);
-    //         PreparedStatement statement = this.getConnManager().connection().prepareStatement(sql);
+    //         PreparedStatement statement = this.connection().prepareStatement(sql);
     //         statement.setString(1, dbName);
     //         statement.setString(2, functionName);
     //         // 执行SQL查询并获取结果集
@@ -2709,7 +2709,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     //             String securityType = resultSet.getString("SECURITY_TYPE");
     //             String definition = resultSet.getString("ROUTINE_DEFINITION");
     //             String sqlDataAccess = resultSet.getString("SQL_DATA_ACCESS");
-    //             List<MariadbRoutineParam> params = ShellMariadbHelper.listFunctionParam(this.getConnManager().connection(), dbName, functionName);
+    //             List<MariadbRoutineParam> params = ShellMariadbHelper.listFunctionParam(this.connection(), dbName, functionName);
     //             String createDefinition = this.showCreateFunction(dbName, null, functionName);
     //             function.setDbName(dbName);
     //             function.setParams(params);
@@ -2833,8 +2833,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         String dbName = this.scopeOf(database, schema);
         String sql = this.showCreateFunction(dbName, null, functionName);
         try {
-            sql = sql.replace("FUNCTION " + DBUtil.wrap(functionName, DBDialect.MARIADB), "FUNCTION " + DBUtil.wrap(newFunctionName, DBDialect.MARIADB));
-            sql = sql.replace("FUNCTION " + DBUtil.wrap(dbName, functionName, DBDialect.MARIADB), "FUNCTION " + DBUtil.wrap(dbName, newFunctionName, DBDialect.MARIADB));
+            sql = sql.replace("FUNCTION " + DBUtil.wrap(functionName, this.dialect()), "FUNCTION " + DBUtil.wrap(newFunctionName, this.dialect()));
+            sql = sql.replace("FUNCTION " + DBUtil.wrap(dbName, functionName, this.dialect()), "FUNCTION " + DBUtil.wrap(dbName, newFunctionName, this.dialect()));
             this.printSql(sql);
             Connection connection = this.connection(database, schema);
             PreparedStatement stmt = connection.prepareStatement(sql);
@@ -2851,8 +2851,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         String dbName = this.scopeOf(database, schema);
         String sql = this.showCreateProcedure(dbName, null, procedureName);
         try {
-            sql = sql.replace("PROCEDURE " + DBUtil.wrap(procedureName, DBDialect.MARIADB), "PROCEDURE " + DBUtil.wrap(newProcedureName, DBDialect.MARIADB));
-            sql = sql.replace("PROCEDURE " + DBUtil.wrap(dbName, procedureName, DBDialect.MARIADB), "PROCEDURE " + DBUtil.wrap(dbName, newProcedureName, DBDialect.MARIADB));
+            sql = sql.replace("PROCEDURE " + DBUtil.wrap(procedureName, this.dialect()), "PROCEDURE " + DBUtil.wrap(newProcedureName, this.dialect()));
+            sql = sql.replace("PROCEDURE " + DBUtil.wrap(dbName, procedureName, this.dialect()), "PROCEDURE " + DBUtil.wrap(dbName, newProcedureName, this.dialect()));
             this.printSql(sql);
             Connection connection = this.connection(database, schema);
             PreparedStatement stmt = connection.prepareStatement(sql);
@@ -3619,7 +3619,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     public String selectClientCharacter() {
         String character = "";
         try {
-            Connection conn = this.getConnManager().connection();
+            Connection conn = this.connection();
             Statement stmt = conn.createStatement();
             ResultSet resultSet = stmt.executeQuery("SHOW VARIABLES LIKE 'character_set_%'");
             while (resultSet.next()) {
@@ -3644,7 +3644,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         }
         String product = "";
         try {
-            Connection conn = this.getConnManager().connection();
+            Connection conn = this.connection();
             Statement stmt = conn.createStatement();
             ResultSet resultSet = stmt.executeQuery("SELECT @@version_comment AS db_product");
             if (resultSet.next()) {
@@ -3666,7 +3666,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         }
         String version = "";
         try {
-            Connection conn = this.getConnManager().connection();
+            Connection conn = this.connection();
             Statement stmt = conn.createStatement();
             ResultSet resultSet = stmt.executeQuery("SELECT VERSION()");
             if (resultSet.next()) {
@@ -3688,7 +3688,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         }
         try {
             List<String> charsets = new ArrayList<>();
-            Statement statement = this.getConnManager().connection().createStatement();
+            Statement statement = this.connection().createStatement();
             String sql = """
                     SELECT
                         CHARACTER_SET_NAME
@@ -3736,7 +3736,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                         CHARACTER_SET_NAME = ?;
                     """;
             this.printSql(sql);
-            PreparedStatement statement = this.getConnManager().connection().prepareStatement(sql);
+            PreparedStatement statement = this.connection().prepareStatement(sql);
             statement.setString(1, charset);
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
@@ -3774,7 +3774,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                         SCHEMA_NAME = ?;
                     """;
             this.printSql(sql);
-            PreparedStatement statement = this.getConnManager().connection().prepareStatement(sql);
+            PreparedStatement statement = this.connection().prepareStatement(sql);
             statement.setString(1, dbName);
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
@@ -3813,7 +3813,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                         SUPPORT = 'DEFAULT'
                     """;
             this.printSql(sql);
-            Statement statement = this.getConnManager().connection().createStatement();
+            Statement statement = this.connection().createStatement();
             ResultSet resultSet = statement.executeQuery(sql);
             DBUtil.printMetaData(resultSet);
             while (resultSet.next()) {

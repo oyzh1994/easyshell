@@ -106,7 +106,7 @@ public class SqlServerColumn extends DBObject implements DBColumn, ObjectCopier<
                 || SEQUENCE_DEFAULT_PATTERN.matcher(valStr).find()) {
             return valStr;
         }
-        return DBUtil.wrapData(defaultValue, DBDialect.SQLSERVER);
+        return DBUtil.wrapData(defaultValue, this.getDialect());
     }
 
     /**
@@ -147,7 +147,7 @@ public class SqlServerColumn extends DBObject implements DBColumn, ObjectCopier<
      * @return 推荐长度
      */
     public Integer suggestSize() {
-        return DBColumnFieldManager.suggestSize(DBDialect.SQLSERVER, this.getType());
+        return DBColumnFieldManager.suggestSize(this.getDialect(), this.getType());
     }
 
     @Override

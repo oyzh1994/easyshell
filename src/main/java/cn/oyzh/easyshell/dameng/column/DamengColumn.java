@@ -75,7 +75,7 @@ public class DamengColumn extends DBObject implements DBColumn, ObjectCopier<Dam
                 return valStr;
             }
         }
-        return DBUtil.wrapData(defaultValue, DBDialect.DAMENG);
+        return DBUtil.wrapData(defaultValue, this.getDialect());
     }
 
     /**
@@ -98,7 +98,7 @@ public class DamengColumn extends DBObject implements DBColumn, ObjectCopier<Dam
         if (StringUtil.isBlank(this.getType())) {
             return false;
         }
-        return DBColumnFieldManager.fieldNames(DBDialect.DAMENG).stream()
+        return DBColumnFieldManager.fieldNames(this.getDialect()).stream()
                 .noneMatch(type -> Objects.equals(type.trim().toUpperCase(),
                         this.getType().trim().toUpperCase()));
     }
@@ -110,7 +110,7 @@ public class DamengColumn extends DBObject implements DBColumn, ObjectCopier<Dam
      * @return 推荐长度
      */
     public Integer suggestSize() {
-        return DBColumnFieldManager.suggestSize(DBDialect.DAMENG, this.getType());
+        return DBColumnFieldManager.suggestSize(this.getDialect(), this.getType());
     }
 
     @Override

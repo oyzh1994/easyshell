@@ -61,7 +61,7 @@
 //        Statement statement = null;
 //        ResultSet resultSet = null;
 //        try {
-//            connection = terminal.getClient().getConnManager().connection();
+//            connection = terminal.getClient().connection();
 //            statement = connection.createStatement();
 //            terminal.getClient().selectSchemas();
 //            resultSet = statement.executeQuery(

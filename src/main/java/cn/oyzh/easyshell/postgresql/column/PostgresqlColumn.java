@@ -89,7 +89,7 @@ public class PostgresqlColumn extends DBObject implements DBColumn, ObjectCopier
                 || StringUtil.startWithIgnoreCase(valStr, "('")) {
             return valStr;
         }
-        return DBUtil.wrapData(defaultValue, DBDialect.POSTGRESQL);
+        return DBUtil.wrapData(defaultValue, this.getDialect());
     }
 
     /**
@@ -204,7 +204,7 @@ public class PostgresqlColumn extends DBObject implements DBColumn, ObjectCopier
      * @return 推荐长度
      */
     public Integer suggestSize() {
-        return DBColumnFieldManager.suggestSize(DBDialect.POSTGRESQL, this.getType());
+        return DBColumnFieldManager.suggestSize(this.getDialect(), this.getType());
     }
 
     @Override

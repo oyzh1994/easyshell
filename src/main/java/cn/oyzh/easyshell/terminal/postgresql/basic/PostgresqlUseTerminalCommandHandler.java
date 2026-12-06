@@ -75,7 +75,7 @@
 //            }
 //            // PostgreSQL 一个连接对应一个数据库，use 切换的是模式（search_path），
 //            // 必须使用终端同一个连接，不能按模式名重新建立数据库连接。
-//            Connection connection = terminal.getClient().getConnManager().connection();
+//            Connection connection = terminal.getClient().connection();
 //            Statement statement = null;
 //            try {
 //                statement = connection.createStatement();

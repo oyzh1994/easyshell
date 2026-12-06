@@ -222,7 +222,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         this.state.set(ShellConnState.CONNECTING);
         try {
             this.getConnManager().setConnectTimeout(Math.max(1, timeout / 1000));
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             if (connection == null || !connection.isValid(Math.max(1, timeout / 1000))) {
                 throw new ShellException("SQLite connection is invalid");
             }
@@ -336,7 +336,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
                 """.formatted(this.sqliteMaster(dbName));
         SQLiteTable table = null;
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
                 statement.setString(1, param.getTableName());
                 try (ResultSet resultSet = statement.executeQuery()) {
@@ -406,7 +406,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         sql += " ORDER BY name";
         List<SQLiteTable> tables = new ArrayList<>();
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
                 if (StringUtil.isNotBlank(tableName)) {
                     statement.setString(1, tableName);
@@ -623,7 +623,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
                 """.formatted(this.sqliteMaster(dbName));
         SQLiteView view = null;
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
                 statement.setString(1, param.getViewName());
                 try (ResultSet resultSet = statement.executeQuery()) {
@@ -696,7 +696,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         sql += " ORDER BY name";
         List<SQLiteView> views = new ArrayList<>();
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
                 if (StringUtil.isNotBlank(viewName)) {
                     statement.setString(1, viewName);
@@ -759,7 +759,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     public String showCreate(String database, String objectName) {
         String dbName = this.databaseName(database);
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             try (java.sql.PreparedStatement statement = connection.prepareStatement(
                     "SELECT sql FROM " + this.sqliteMaster(dbName) + " WHERE name = ?")) {
                 statement.setString(1, objectName);
@@ -931,7 +931,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
                 + ".table_xinfo(" + ShellSqliteHelper.quote(objectName) + ")";
         List<SQLiteColumn> columns = new ArrayList<>();
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             try (Statement statement = connection.createStatement();
                  ResultSet resultSet = statement.executeQuery(sql)) {
                 while (resultSet.next()) {
@@ -1217,7 +1217,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     //     */
     //    public void dropIndex(String database, String schema, String indexName, String tableName) {
     //        String dbName = this.databaseName(database, schema);
-    //        String sql = "DROP INDEX " + DBUtil.wrap(indexName, DBDialect.SQLITE);
+    //        String sql = "DROP INDEX " + DBUtil.wrap(indexName, this.dialect());
     //        this.executeIndexSql(dbName, null, List.of(sql));
     //    }
     //
@@ -1232,7 +1232,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     //    @Override
     //    public void dropIndex(String database, String schema, String indexName) {
     //        String dbName = this.databaseName(database, schema);
-    //        String sql = "DROP INDEX " + DBUtil.wrap(indexName, DBDialect.SQLITE);
+    //        String sql = "DROP INDEX " + DBUtil.wrap(indexName, this.dialect());
     //        this.executeIndexSql(dbName, null, List.of(sql));
     //    }
 
@@ -1253,14 +1253,14 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     // 已停用：零散参数不可控，删除触发器统一使用 dropTrigger(DBTrigger)
     //    public void dropTrigger(String database, String schema, String triggerName, String tableName) {
     //        String scope = this.databaseName(database, schema);
-    //        String sql = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(triggerName, DBDialect.SQLITE);
+    //        String sql = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(triggerName, this.dialect());
     //        this.executeTriggerSql(scope, null, List.of(sql));
     //    }
 
     @Override
     public void dropTrigger(DBTrigger trigger) {
         String scope = this.databaseName(trigger.getDbName(), trigger.getSchema());
-        String sql = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(trigger.getName(), DBDialect.SQLITE);
+        String sql = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(trigger.getName(), this.dialect());
         this.executeTriggerSql(scope, null, List.of(sql));
     }
 
@@ -1302,7 +1302,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
             }
         }
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             try (Statement statement = connection.createStatement();
                  ResultSet resultSet = statement.executeQuery("PRAGMA collation_list")) {
                 ResultSetMetaData metadata = resultSet.getMetaData();
@@ -1356,7 +1356,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         String sql = "SELECT name FROM " + this.sqliteMaster(dbName) + " WHERE type IN ("
                 + placeholders + ") AND name NOT LIKE 'sqlite_%' ORDER BY type, name";
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
                 for (int index = 0; index < types.length; index++) {
                     statement.setString(index + 1, types[index]);
@@ -1383,7 +1383,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         String sql = "SELECT name, tbl_name, sql FROM sqlite_master"
                 + " WHERE type = 'index' AND name NOT LIKE 'sqlite_%' ORDER BY name";
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             try (Statement statement = connection.createStatement();
                  ResultSet resultSet = statement.executeQuery(sql)) {
                 while (resultSet.next()) {
@@ -1414,7 +1414,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         String sql = "SELECT name, tbl_name, sql FROM " + this.sqliteMaster(dbName)
                 + " WHERE type = 'trigger' AND name NOT LIKE 'sqlite_%' ORDER BY name";
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             try (Statement statement = connection.createStatement();
                  ResultSet resultSet = statement.executeQuery(sql)) {
                 while (resultSet.next()) {
@@ -1432,7 +1432,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     public List<SQLiteFunction> selectFunctions(DBFunctionSelectParam param) {
         List<SQLiteFunction> functions = new ArrayList<>();
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             try (PreparedStatement statement = connection.prepareStatement("PRAGMA function_list");
                  ResultSet resultSet = statement.executeQuery()) {
                 ResultSetMetaData metadata = resultSet.getMetaData();
@@ -1679,7 +1679,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      */
     private boolean hasInternalTable(String dbName, String tableName) {
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             try (java.sql.PreparedStatement statement = connection.prepareStatement(
                     "SELECT 1 FROM " + this.sqliteMaster(dbName) + " WHERE type = 'table' AND name = ?")) {
                 statement.setString(1, tableName);
@@ -1785,7 +1785,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
             builder.append(" LIMIT 1");
             String sql = builder.toString();
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
                 if (value != null) {
                     statement.setObject(1, value);
@@ -1818,7 +1818,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
             }
             String sql = builder.toString();
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             try (Statement statement = connection.createStatement();
                  ResultSet resultSet = statement.executeQuery(sql)) {
                 return resultSet.next() ? resultSet.getLong(1) : 0L;
@@ -1881,7 +1881,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
                 + whereSql(filter) + " LIMIT ? OFFSET ?";
         List<Map<String, Object>> records = new ArrayList<>();
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             try (java.sql.PreparedStatement statement = connection.prepareStatement(sql)) {
                 statement.setInt(1, Math.max(0, limit));
                 statement.setLong(2, Math.max(0L, offset));
@@ -1923,7 +1923,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
             }
             String sql = builder.toString();
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
                 int index = 1;
                 if (param.hasPageControl()) {
@@ -1971,7 +1971,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
             }
             String sql = builder.toString();
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             try (PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
                 int index = 1;
                 for (DBColumnValue value : values) {
@@ -2018,7 +2018,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         String sql = builder.toString();
         this.printSql(sql);
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
                 int index = 1;
                 for (DBColumnValue value : values) {
@@ -2059,7 +2059,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         String sql = builder.toString();
         this.printSql(sql);
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
                 int index = 1;
                 for (DBColumnValue condition : conditions) {
@@ -2110,7 +2110,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         boolean oldAutoCommit = true;
         int result = 0;
         try {
-            connection = this.getConnManager().connection();
+            connection = this.connection();
             oldAutoCommit = connection.getAutoCommit();
             connection.setAutoCommit(false);
             statement = connection.createStatement();
@@ -2250,7 +2250,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     //        try {
     //            this.printSql(sql);
     //            List<String> sqlList = DBSqlParser.parseSql(sql, this.dialect());
-    //            connection = this.getConnManager().connection();
+    //            connection = this.connection();
     //            oldAutoCommit = connection.getAutoCommit();
     //            transactional = oldAutoCommit
     //                    && sqlList.stream().noneMatch(ShellSqliteHelper::isTransactionControl)
@@ -2362,7 +2362,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         try {
             this.printSql(sql);
             List<String> sqlList = DBSqlParser.parseSql(sql, this.dialect());
-            connection = this.getConnManager().connection();
+            connection = this.connection();
             oldAutoCommit = connection.getAutoCommit();
             transactional = oldAutoCommit
                     && sqlList.stream().noneMatch(ShellSqliteHelper::isTransactionControl);
@@ -2471,7 +2471,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      */
     private String queryString(String sql) {
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             try (Statement statement = connection.createStatement();
                  ResultSet resultSet = statement.executeQuery(sql)) {
                 return resultSet.next() ? resultSet.getString(1) : null;

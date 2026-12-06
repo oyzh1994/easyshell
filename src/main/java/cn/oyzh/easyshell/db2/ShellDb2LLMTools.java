@@ -43,7 +43,7 @@ public class ShellDb2LLMTools implements LLMTools {
         }
         try {
             return LLMDBToolsUtil.formatServerVersion(
-                    this.client.getConnManager().connection().getMetaData());
+                    this.client.connection().getMetaData());
         } catch (Exception ex) {
             return "Execution failed: " + ex.getMessage();
         }

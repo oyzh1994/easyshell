@@ -239,7 +239,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         this.state.set(ShellConnState.CONNECTING);
         try {
             this.getConnManager().setConnectTimeout(Math.max(1, timeout / 1000));
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             if (connection == null || !connection.isValid(Math.max(1, timeout / 1000))) {
                 throw new ShellException("H2 connection is invalid");
             }
@@ -600,7 +600,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                 """;
         List<H2Table> tables = new ArrayList<>();
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
                 statement.setString(1, schema);
                 try (ResultSet resultSet = statement.executeQuery()) {
@@ -1014,7 +1014,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                                                  DBColumns<?> viewColumns) {
         try {
             schema = this.schemaName(dbName, schema);
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             return this.resolveViewUpdateMapping(connection, dbName, schema, viewName, viewColumns);
         } catch (Exception ex) {
             JulLog.debug("Resolve h2 view update mapping failed: {}", ex.getMessage());
@@ -1071,7 +1071,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     //        // IS_GENERATED=TRUE 标记主键等自动生成的索引，直接在查询中排除
     //        String sql = "SELECT INDEX_NAME, TABLE_NAME, INDEX_TYPE_NAME FROM INFORMATION_SCHEMA.INDEXES"
     //                + " WHERE INDEX_SCHEMA = ? AND IS_GENERATED = FALSE ORDER BY INDEX_NAME";
-    //        try (PreparedStatement statement = this.getConnManager().connection().prepareStatement(sql)) {
+    //        try (PreparedStatement statement = this.connection().prepareStatement(sql)) {
     //            statement.setString(1, schema);
     //            try (ResultSet resultSet = statement.executeQuery()) {
     //                while (resultSet.next()) {
@@ -1137,7 +1137,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                     TRIGGER_NAME
                 """;
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             Map<String, String> scriptedDefinitions = this.scriptTriggerDefinitions(connection);
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
                 statement.setString(1, schema);
@@ -1210,7 +1210,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     private String buildIndexDefinition(String schema, String indexName,
                                         String tableName, String indexType) {
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             List<String> columns = new ArrayList<>();
             boolean unique = false;
             try (ResultSet resultSet = connection.getMetaData()
@@ -1294,7 +1294,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                 """;
         List<H2View> views = new ArrayList<>();
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
                 statement.setString(1, schema);
                 try (ResultSet resultSet = statement.executeQuery()) {
@@ -1407,7 +1407,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         String createTable = null;
         List<String> constraints = new ArrayList<>();
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             try (Statement statement = connection.createStatement();
                  ResultSet resultSet = statement.executeQuery(sql)) {
                 while (resultSet.next()) {
@@ -1726,7 +1726,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                 """;
         List<H2Column> columns = new ArrayList<>();
         try {
-            Connection connection = this.getConnManager().connection(dbName, schema);
+            Connection connection = this.connection(dbName, schema);
             List<String> primaryKeys = this.selectPrimaryKeys(connection, schema, objectName);
             if (primaryKeys.isEmpty() && this.isView(connection, schema, objectName)) {
                 primaryKeys = this.inferViewPrimaryKeys(connection, schema, objectName);
@@ -1806,7 +1806,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         }
         sql.append(" ORDER BY TC.CONSTRAINT_NAME");
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             try (PreparedStatement statement = connection.prepareStatement(sql.toString())) {
                 int index = 1;
                 statement.setString(index++, schema);
@@ -2329,7 +2329,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         // IS_GENERATED=TRUE 标记主键等自动生成的索引，直接在查询中排除
         String sql = "SELECT INDEX_NAME, TABLE_NAME, INDEX_TYPE_NAME FROM INFORMATION_SCHEMA.INDEXES"
                 + " WHERE UPPER(INDEX_SCHEMA) = UPPER(?) AND IS_GENERATED = FALSE ORDER BY INDEX_NAME";
-        try (PreparedStatement statement = this.getConnManager().connection().prepareStatement(sql)) {
+        try (PreparedStatement statement = this.connection().prepareStatement(sql)) {
             statement.setString(1, schema);
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
@@ -2516,7 +2516,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         List<H2Sequence> sequences = new ArrayList<>();
         try {
             String schema = this.schemaName(param.getDbName(), param.getSchema());
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
                 statement.setString(1, schema);
                 try (ResultSet resultSet = statement.executeQuery()) {
@@ -2700,7 +2700,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                 WHERE UPPER(TABLE_SCHEMA) = UPPER(?) AND TABLE_NAME = ?
                 """;
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
                 statement.setString(1, schema);
                 statement.setString(2, viewName);
@@ -2744,7 +2744,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                 WHERE UPPER(TABLE_SCHEMA) = UPPER(?) AND UPPER(TABLE_NAME) = ?
                 """;
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
                 statement.setString(1, schema);
                 statement.setString(2, objectName.trim().toUpperCase(Locale.ROOT));
@@ -2809,7 +2809,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         List<H2Routine> routines = new ArrayList<>();
         try {
             schema = this.schemaName(dbName, schema);
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
                 statement.setString(1, schema);
                 statement.setString(2, routineType);
@@ -3094,7 +3094,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
             builder.append(" LIMIT 1");
             String sql = builder.toString();
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
                 if (value != null) {
                     statement.setObject(1, value);
@@ -3131,7 +3131,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
             }
             String sql = builder.toString();
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             try (Statement statement = connection.createStatement();
                  ResultSet resultSet = statement.executeQuery(sql)) {
                 return resultSet.next() ? resultSet.getLong(1) : 0L;
@@ -3213,7 +3213,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                 + whereSql(filter) + " LIMIT ? OFFSET ?";
         List<Map<String, Object>> records = new ArrayList<>();
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             try (java.sql.PreparedStatement statement = connection.prepareStatement(sql)) {
                 statement.setInt(1, Math.max(0, limit));
                 statement.setLong(2, Math.max(0L, offset));
@@ -3258,7 +3258,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
             }
             String sql = builder.toString();
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
                 int index = 1;
                 if (param.hasPageControl()) {
@@ -3311,7 +3311,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
             }
             String sql = builder.toString();
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             try (PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
                 int index = 1;
                 for (DBColumnValue value : values) {
@@ -3364,7 +3364,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         String sql = builder.toString();
         this.printSql(sql);
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
                 int index = 1;
                 for (DBColumnValue value : values) {
@@ -3409,7 +3409,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         String sql = builder.toString();
         this.printSql(sql);
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
                 int index = 1;
                 for (DBColumnValue condition : conditions) {
@@ -3525,7 +3525,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         boolean oldAutoCommit = true;
         int result = 0;
         try {
-            connection = this.getConnManager().connection();
+            connection = this.connection();
             oldSchema = connection.getSchema();
             String scope = this.schemaName(database, schema);
             if (!StringUtil.equalsIgnoreCase(oldSchema, scope)) {
@@ -3779,7 +3779,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         try {
             this.printSql(sql);
             List<String> sqlList = DBSqlParser.parseSql(sql, this.dialect());
-            connection = this.getConnManager().connection();
+            connection = this.connection();
             oldAutoCommit = connection.getAutoCommit();
             transactional = oldAutoCommit
                     && sqlList.stream().noneMatch(ShellH2Helper::isTransactionControl);
@@ -3885,7 +3885,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      */
     private String queryString(String sql) {
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.connection();
             try (Statement statement = connection.createStatement();
                  ResultSet resultSet = statement.executeQuery(sql)) {
                 return resultSet.next() ? resultSet.getString(1) : null;
