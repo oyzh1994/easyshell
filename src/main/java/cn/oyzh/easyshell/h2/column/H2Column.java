@@ -14,16 +14,6 @@ import cn.oyzh.fx.db.object.DBObject;
  */
 public class H2Column extends DBObject implements DBColumn, ObjectCopier<H2Column> {
 
-    /**
-     * 普通列类型。
-     */
-    public static final String KIND_NORMAL = "NORMAL";
-
-    /**
-     * 生成列类型。
-     */
-    public static final String KIND_GENERATED = "GENERATED";
-
     static {
         ShellH2ColumnUtil.init();
     }

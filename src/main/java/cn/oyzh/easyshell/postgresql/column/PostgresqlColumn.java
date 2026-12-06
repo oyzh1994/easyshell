@@ -198,14 +198,14 @@ public class PostgresqlColumn extends DBObject implements DBColumn, ObjectCopier
         return null;
     }
 
-    /**
-     * 获取推荐长度
-     *
-     * @return 推荐长度
-     */
-    public Integer suggestSize() {
-        return DBColumnFieldManager.suggestSize(this.getDialect(), this.getType());
-    }
+//    /**
+//     * 获取推荐长度
+//     *
+//     * @return 推荐长度
+//     */
+//    public Integer suggestSize() {
+//        return DBColumnFieldManager.suggestSize(this.getDialect(), this.getType());
+//    }
 
     @Override
     public DBDialect getDialect() {

@@ -16,16 +16,6 @@ import cn.oyzh.fx.db.object.DBObject;
 public class SQLiteColumn extends DBObject implements DBColumn, ObjectCopier<SQLiteColumn> {
 
     /**
-     * 普通列类型。
-     */
-    public static final String KIND_NORMAL = "NORMAL";
-
-    /**
-     * 生成列类型。
-     */
-    public static final String KIND_GENERATED = "GENERATED";
-
-    /**
      * 是否隐藏字段。
      */
     private boolean hidden;

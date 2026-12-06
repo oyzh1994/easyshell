@@ -17,10 +17,6 @@ import cn.oyzh.fx.db.object.DBObject;
  */
 public class MysqlColumn extends DBObject implements DBColumn, ObjectCopier<MysqlColumn> {
 
-    public static final String KIND_NORMAL = "NORMAL";
-
-    public static final String KIND_GENERATED = "GENERATED";
-
     /**
      * 构造字段
      */
@@ -118,14 +114,14 @@ public class MysqlColumn extends DBObject implements DBColumn, ObjectCopier<Mysq
         return DBDialect.MYSQL;
     }
 
-    /**
-     * 获取推荐长度
-     *
-     * @return 推荐长度
-     */
-    public Integer suggestSize() {
-        return DBColumnFieldManager.suggestSize(this.getDialect(), this.getType());
-    }
+//    /**
+//     * 获取推荐长度
+//     *
+//     * @return 推荐长度
+//     */
+//    public Integer suggestSize() {
+//        return DBColumnFieldManager.suggestSize(this.getDialect(), this.getType());
+//    }
 
     /**
      * 解析字段类型

@@ -27,16 +27,6 @@ public class SqlServerColumn extends DBObject implements DBColumn, ObjectCopier<
                     + "(?:\\s*\\.\\s*(?:\\[[^\\]]+\\]|[\\p{L}\\p{N}_$]+))?)");
 
     /**
-     * 普通列
-     */
-    public static final String KIND_NORMAL = "NORMAL";
-
-    /**
-     * 生成列
-     */
-    public static final String KIND_GENERATED = "GENERATED";
-
-    /**
      * 构造SqlServer数据库字段
      */
     public SqlServerColumn() {
@@ -141,14 +131,14 @@ public class SqlServerColumn extends DBObject implements DBColumn, ObjectCopier<
         return matcher.find() ? matcher.group(1).trim() : null;
     }
 
-    /**
-     * 获取推荐长度
-     *
-     * @return 推荐长度
-     */
-    public Integer suggestSize() {
-        return DBColumnFieldManager.suggestSize(this.getDialect(), this.getType());
-    }
+//    /**
+//     * 获取推荐长度
+//     *
+//     * @return 推荐长度
+//     */
+//    public Integer suggestSize() {
+//        return DBColumnFieldManager.suggestSize(this.getDialect(), this.getType());
+//    }
 
     @Override
     public DBDialect getDialect() {

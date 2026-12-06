@@ -17,10 +17,6 @@ import cn.oyzh.fx.db.object.DBObject;
  */
 public class MariadbColumn extends DBObject implements DBColumn, ObjectCopier<MariadbColumn> {
 
-    public static final String KIND_NORMAL = "NORMAL";
-
-    public static final String KIND_GENERATED = "GENERATED";
-
     /**
      * 构造字段
      */
@@ -118,14 +114,14 @@ public class MariadbColumn extends DBObject implements DBColumn, ObjectCopier<Ma
         return DBDialect.MARIADB;
     }
 
-    /**
-     * 获取推荐长度
-     *
-     * @return 推荐长度
-     */
-    public Integer suggestSize() {
-        return DBColumnFieldManager.suggestSize(this.getDialect(), this.getType());
-    }
+//    /**
+//     * 获取推荐长度
+//     *
+//     * @return 推荐长度
+//     */
+//    public Integer suggestSize() {
+//        return DBColumnFieldManager.suggestSize(this.getDialect(), this.getType());
+//    }
 
     /**
      * 解析字段类型

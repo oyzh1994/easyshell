@@ -47,6 +47,8 @@ public class DBColumnContractTest {
 
             column.setName("amount");
             column.setType("INTEGER");
+            column.setTypeOwner("SYS");
+            column.setTypeCode("OBJECT");
             column.setSize(10);
             column.setComment("origin");
             column.setNullable(false);
@@ -58,6 +60,8 @@ public class DBColumnContractTest {
             assertFalse(dialect, column.isNullable());
 
             column.setName("total_amount");
+            column.setTypeOwner("APP");
+            column.setTypeCode("COLLECTION");
             column.setSize(20);
             column.setComment("updated");
             column.setDefaultValue(0);
@@ -66,6 +70,10 @@ public class DBColumnContractTest {
 
             assertEquals(dialect, "total_amount", column.getName());
             assertEquals(dialect, "amount", column.originalName());
+            assertEquals(dialect, "SYS", column.originalTypeOwner());
+            assertEquals(dialect, "OBJECT", column.originalTypeCode());
+            assertTrue(dialect, column.isTypeOwnerChanged());
+            assertTrue(dialect, column.isTypeCodeChanged());
             assertEquals(dialect, Integer.valueOf(20), column.getSize());
             assertEquals(dialect, Integer.valueOf(10), column.originalSize());
             assertEquals(dialect, "updated", column.getComment());
@@ -107,5 +115,20 @@ public class DBColumnContractTest {
         PostgresqlColumn postgresql = new PostgresqlColumn();
         postgresql.setAutoIncrementType("BIGSERIAL");
         assertTrue(postgresql.isIdentityAutoIncrementType());
+
+        OracleColumn objectColumn = new OracleColumn();
+        objectColumn.setTypeCode("OBJECT");
+        assertTrue(objectColumn.isObjectType());
+        objectColumn.setTypeCode("COLLECTION");
+        assertTrue(objectColumn.isCollectionType());
+        objectColumn.setTypeCode("ANYDATA");
+        assertTrue(objectColumn.isAnyDataType());
+
+        db2.setTypeCode("OBJECT");
+        assertTrue(db2.isObjectType());
+        db2.setTypeCode("COLLECTION");
+        assertTrue(db2.isCollectionType());
+        db2.setTypeCode("ANYDATA");
+        assertTrue(db2.isAnyDataType());
     }
 }

@@ -20,10 +20,6 @@ import java.util.Objects;
  */
 public class DamengColumn extends DBObject implements DBColumn, ObjectCopier<DamengColumn> {
 
-    public static final String KIND_NORMAL = "NORMAL";
-
-    public static final String KIND_GENERATED = "GENERATED";
-
     /**
      * 构造达梦数据库字段
      */
@@ -103,15 +99,14 @@ public class DamengColumn extends DBObject implements DBColumn, ObjectCopier<Dam
                         this.getType().trim().toUpperCase()));
     }
 
-
-    /**
-     * 获取推荐长度
-     *
-     * @return 推荐长度
-     */
-    public Integer suggestSize() {
-        return DBColumnFieldManager.suggestSize(this.getDialect(), this.getType());
-    }
+//    /**
+//     * 获取推荐长度
+//     *
+//     * @return 推荐长度
+//     */
+//    public Integer suggestSize() {
+//        return DBColumnFieldManager.suggestSize(this.getDialect(), this.getType());
+//    }
 
     @Override
     public DBDialect getDialect() {
