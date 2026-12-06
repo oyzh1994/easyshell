@@ -260,7 +260,7 @@ public class ShellMariadbTableTreeItem extends ShellDBTableTreeItem<ShellDBObjec
     //     * @return 表列列表
     //     */
     //    public List<MariadbColumn> columns() {
-    //        return this.client().selectColumns(new DBColumnSelectParam(this.dbName(), this.dbName(), this.tableName()));
+    //        return this.client().selectColumns(new DBColumnSelectParam(this.dbName(), this.schema(), this.tableName()));
     //    }
 
     // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。

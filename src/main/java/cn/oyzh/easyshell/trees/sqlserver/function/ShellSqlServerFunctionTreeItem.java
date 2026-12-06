@@ -175,7 +175,7 @@ public class ShellSqlServerFunctionTreeItem extends ShellDBFunctionTreeItem<Shel
         try {
             this.setLoaded(true);
             this.setLoading(true);
-            SqlServerFunction function = this.client().selectFunction(this.dbName(), this.dbName(), this.functionName());
+            SqlServerFunction function = this.client().selectFunction(this.dbName(), this.schema(), this.functionName());
             if (function != null) {
                 this.value().copy(function);
             }

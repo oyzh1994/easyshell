@@ -100,7 +100,7 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
     //    public DBColumns<SQLiteColumn> columns() {
     //        // 表结构可能被设计器、终端或 SQL 修改，字段列表必须实时读取，避免记录页继续显示旧字段
     //        this.columns = new DBColumns<>(this.client().selectColumns(
-    //                new DBColumnSelectParam(this.dbName(), this.dbName(), this.tableName())));
+    //                new DBColumnSelectParam(this.dbName(), this.schema(), this.tableName())));
     //        return this.columns;
     //    }
 
