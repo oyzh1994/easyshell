@@ -5,6 +5,7 @@ import org.junit.Test;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
@@ -93,5 +94,32 @@ public class ShellQueryIndexTest {
         assertTrue(scope.procedures().isEmpty());
         assertTrue(scope.sequences().isEmpty());
         assertTrue(scope.events().isEmpty());
+    }
+
+    /**
+     * 对象变更后除当前作用域外的索引必须失效
+     * <p>
+     * 变更事件不带作用域，无法精确刷新其它库/模式；这些作用域应被清空并置为未加载，
+     * 由下次激活重新拉取，否则补全会读到变更前的旧数据。
+     */
+    @Test
+    public void invalidateOtherScopesKeepsCurrentAndDropsOthers() {
+        ShellQueryIndex<String, String, String, String, String, String, String> index = new ShellQueryIndex<>();
+        ShellQueryIndex.Scope<String, String, String, String, String, String> other = index.use("db.schema1");
+        other.tables().add("t1");
+        other.setLoaded(true);
+        ShellQueryIndex.Scope<String, String, String, String, String, String> current = index.use("db.schema2");
+        current.tables().add("t2");
+        current.setLoaded(true);
+
+        index.invalidateOtherScopes();
+
+        // 当前作用域保持原样（由 refreshXxx 精确刷新）
+        assertTrue(current.isLoaded());
+        assertEquals(List.of("t2"), current.tables());
+        // 其它作用域被清空并置为未加载，下次激活会重新拉取
+        assertFalse(other.isLoaded());
+        assertTrue(other.tables().isEmpty());
+        assertEquals(List.of("t2"), index.tables());
     }
 }

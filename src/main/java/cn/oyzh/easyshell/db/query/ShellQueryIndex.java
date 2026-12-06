@@ -113,6 +113,23 @@ public class ShellQueryIndex<D, T, V, F, P, S, E> {
     }
 
     /**
+     * 失效其它作用域
+     * <p>
+     * 对象变更事件只声明对象种类，不保证携带作用域：变更可能发生在非当前库/模式下。
+     * 当前作用域由各族的 {@code refreshXxx} 精确刷新，其余作用域在这里清空并标记为未加载，
+     * 下次激活时按需重新拉取，避免补全读到变更前的旧数据。
+     */
+    public void invalidateOtherScopes() {
+        String current = this.currentScope == null ? "" : this.currentScope;
+        this.scopes.forEach((key, scope) -> {
+            if (!key.equals(current)) {
+                scope.clear();
+                scope.setLoaded(false);
+            }
+        });
+    }
+
+    /**
      * 获取库（模式）列表
      *
      * @return 库（模式）列表

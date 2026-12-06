@@ -1228,10 +1228,16 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener 
             case PROCEDURE -> ShellMariadbQueryUtil.refreshProcedures(this.getClient());
             case EVENT -> ShellMariadbQueryUtil.refreshEvents(this.getClient());
             case INDEX, TRIGGER, TYPE -> {
-                // 这些对象不参与查询补全缓存
+                // 这些对象不参与查询补全缓存，也不影响作用域数据
+                return;
             }
             default -> {
+                // 未参与补全的对象族
+                return;
             }
         }
+        // 变更可能发生在其它库/模式：当前作用域已由上面的 refreshXxx 精确刷新，
+        // 其余作用域统一失效，下次激活时重新拉取，避免补全读到旧数据
+        ShellMariadbQueryUtil.invalidateOtherScopes(this.getClient());
     }
 }

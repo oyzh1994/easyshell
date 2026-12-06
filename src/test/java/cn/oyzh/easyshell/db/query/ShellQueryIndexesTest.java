@@ -83,13 +83,17 @@ public class ShellQueryIndexesTest {
     @Test
     public void exceedingLimitRecyclesOldestIndex() throws Exception {
         ShellQueryIndexes<String, String, String, String, String, String, String> indexes = new ShellQueryIndexes<>();
+        // 上限可配置，默认值需能覆盖「同时开几十个连接」的常规用法
+        assertEquals(ShellQueryIndexes.DEFAULT_MAX_CONNECT_SIZE, indexes.getMaxConnectSize());
+        assertTrue("默认上限不应过小", ShellQueryIndexes.DEFAULT_MAX_CONNECT_SIZE >= 32);
+        indexes.setMaxConnectSize(3);
         // 关闭闲置回收，仅验证上限策略
         indexes.setIdleTimeoutMs(Long.MAX_VALUE);
-        for (int i = 0; i < 12; i++) {
+        for (int i = 0; i < 8; i++) {
             indexes.index("c" + i);
             Thread.sleep(2);
         }
         indexes.evictIdle();
-        assertTrue("索引数量应受上限约束", indexes.size() <= 8);
+        assertTrue("索引数量应受上限约束", indexes.size() <= 3);
     }
 }

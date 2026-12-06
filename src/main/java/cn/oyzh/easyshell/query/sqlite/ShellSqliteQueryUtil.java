@@ -151,6 +151,21 @@ public final class ShellSqliteQueryUtil {
     }
 
     /**
+     * 失效其它作用域的索引
+     * <p>
+     * 变更事件不保证携带作用域，当前作用域由各族 refreshXxx 精确刷新，
+     * 其余作用域清空并标记未加载，下次激活时重新拉取。
+     *
+     * @param client 客户端
+     */
+    public static void invalidateOtherScopes(ShellSqliteClient client) {
+        if (!isAvailable(client)) {
+            return;
+        }
+        connectionIndex(client).invalidateOtherScopes();
+    }
+
+    /**
      * 刷新表索引。
      *
      * @param client SQLite客户端

@@ -949,6 +949,26 @@ public class ShellTreeArchitectureTest {
     }
 
     /**
+     * 对象变更处理器必须让非当前作用域的索引失效
+     * <p>
+     * 变更事件不携带作用域，只有当前作用域能被 refreshXxx 精确刷新；
+     * 其它库/模式的作用域若不失效，补全会一直读到变更前的旧数据。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void objectChangeHandlersInvalidateOtherScopes() throws Exception {
+        for (String dialect : DIALECTS) {
+            List<Path> panes = this.list(Path.of("src/main/java/cn/oyzh/easyshell/tabs", dialect), "TabPane.java");
+            assertEquals(dialect + " 页签数量不符", 1, panes.size());
+            String source = stripComments(Files.readString(panes.get(0)));
+            String body = this.methodBody(source, "onObjectChanged");
+            assertTrue(panes.get(0) + " 的 onObjectChanged 未让其它作用域失效",
+                    body.contains("QueryUtil.invalidateOtherScopes("));
+        }
+    }
+
+    /**
      * 声明了新增回调的页签必须由新增事件驱动
      * <p>
      * 表/视图的新增回调用于回填树节点并刷新数量，若没有订阅新增事件，
