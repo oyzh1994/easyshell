@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.fx.svg.glyph.redis;
 
-import cn.oyzh.fx.plus.controls.svg.ScalingSVGGlyph;
+import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 
 /**
  * Redis Hash 数据类型图标
@@ -8,7 +8,7 @@ import cn.oyzh.fx.plus.controls.svg.ScalingSVGGlyph;
  * @author oyzh
  * @since 2026-08-21
  */
-public class HashSVGGlyph extends ScalingSVGGlyph {
+public class HashSVGGlyph extends SVGGlyph {
 
     /**
      * 构造 Redis Hash 数据类型图标

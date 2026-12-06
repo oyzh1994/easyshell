@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.fx.svg.glyph.valkey;
 
-import cn.oyzh.fx.plus.controls.svg.ScalingSVGGlyph;
+import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 
 /**
  * Valkey JSON 数据类型图标
@@ -8,7 +8,7 @@ import cn.oyzh.fx.plus.controls.svg.ScalingSVGGlyph;
  * @author oyzh
  * @since 2026-08-21
  */
-public class JsonSVGGlyph extends ScalingSVGGlyph {
+public class JsonSVGGlyph extends SVGGlyph {
 
     /**
      * 构造 Valkey JSON 数据类型图标

@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.fx.svg.glyph.protocol;
 
-import cn.oyzh.fx.plus.controls.svg.ScalingSVGGlyph;
+import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 
 /**
  * S3协议SVG图标
@@ -8,7 +8,7 @@ import cn.oyzh.fx.plus.controls.svg.ScalingSVGGlyph;
  * @author oyzh
  * @since 2025-06-29
  */
-public class S3SVGGlyph extends ScalingSVGGlyph {
+public class S3SVGGlyph extends SVGGlyph {
 
     /**
      * 构造S3协议SVG图标
