@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.sqlite;
 
+import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataExportTable;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;

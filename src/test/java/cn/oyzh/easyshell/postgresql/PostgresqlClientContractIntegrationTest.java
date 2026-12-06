@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.postgresql;
 
+import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellPrototype;

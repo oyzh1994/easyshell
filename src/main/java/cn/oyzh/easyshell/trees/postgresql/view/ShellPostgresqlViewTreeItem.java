@@ -5,6 +5,7 @@ import cn.oyzh.fx.db.param.DBRecordUpdateParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.common.dto.Paging;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
@@ -29,7 +30,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellPostgresqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeItemValue, PostgresqlView, ShellPostgresqlClient, ShellPostgresqlViewsTreeItem> {
+public class ShellPostgresqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeItemValue, PostgresqlView, ShellPostgresqlClient, ShellDBViewGroupTreeItem<ShellPostgresqlClient>> {
 
     /**
      * 获取所属库名称
@@ -100,7 +101,7 @@ public class ShellPostgresqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObje
      */
     @Override
     public ShellPostgresqlSchemaTreeItem dbItem() {
-        return this.parent().parent();
+        return (ShellPostgresqlSchemaTreeItem) this.parent().parent();
     }
 
     // 旧实现：已由父类 ShellDBViewTreeItem#open/#design 统一为模板方法，原文注释保留待清理
@@ -149,20 +150,21 @@ public class ShellPostgresqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObje
     //        StageManager.showMask(this.getWindow(), this::doCloneView);
     //    }
 
-    /**
-     * 执行克隆视图
-     */
-    @Override
-    protected void doCloneView() {
-        try {
-            String cloneView = this.cloneName();
-            this.dbItem().cloneView(this.viewName(), cloneView);
-            PostgresqlView view = this.dbItem().selectView(cloneView);
-            this.parent().addView(view);
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
-        }
-    }
+    // 已上移到基类：克隆流程（复制 → 重新查询 → 挂载到分组）由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 执行克隆视图
+//      */
+//     @Override
+//     protected void doCloneView() {
+//         try {
+//             String cloneView = this.cloneName();
+//             this.dbItem().cloneView(this.viewName(), cloneView);
+//             PostgresqlView view = this.dbItem().selectView(cloneView);
+//             this.parent().addView(view);
+//         } catch (Exception ex) {
+//             MessageBox.exception(ex, this.getWindow());
+//         }
+//     }
 
     // 已由父类 ShellDBViewTreeItem 的统一实现取代，原文注释保留待清理。
 //    public void showInfo() {
@@ -225,141 +227,149 @@ public class ShellPostgresqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObje
     //        return this.value().isUpdatable();
     //    }
 
-    /**
-     * 分页查询记录
-     *
-     * @param pageNo  页码
-     * @param limit   每页数量
-     * @param filters 过滤条件
-     * @param columns 列
-     * @return 分页数据
-     */
-    public Paging<PostgresqlRecord> recordPage(long pageNo, long limit, List<PostgresqlRecordFilter> filters, List<PostgresqlColumn> columns) {
-        DBRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param = new DBRecordSelectParam<>(this.ownerDbName(), this.dbName());
-        param.setLimit(limit);
-        param.setFilters(filters);
-        param.setColumns(columns);
-        param.setStart(pageNo * limit);
-        param.setDbName(this.dbName());
-        param.setSchema(this.schema());
-        param.setDbName(this.ownerDbName());
-        param.setTableName(this.viewName());
-        List<PostgresqlRecord> records = this.client().viewRecords(param);
-        long count = this.client().selectRecordCount(param);
-        Paging<PostgresqlRecord> paging = new Paging<>(records, limit, count);
-        paging.currentPage(pageNo);
-        return paging;
-    }
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 分页查询记录
+//      *
+//      * @param pageNo  页码
+//      * @param limit   每页数量
+//      * @param filters 过滤条件
+//      * @param columns 列
+//      * @return 分页数据
+//      */
+//     public Paging<PostgresqlRecord> recordPage(long pageNo, long limit, List<PostgresqlRecordFilter> filters, List<PostgresqlColumn> columns) {
+//         DBRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param = new DBRecordSelectParam<>(this.ownerDbName(), this.dbName());
+//         param.setLimit(limit);
+//         param.setFilters(filters);
+//         param.setColumns(columns);
+//         param.setStart(pageNo * limit);
+//         param.setDbName(this.dbName());
+//         param.setSchema(this.schema());
+//         param.setDbName(this.ownerDbName());
+//         param.setTableName(this.viewName());
+//         List<PostgresqlRecord> records = this.client().viewRecords(param);
+//         long count = this.client().selectRecordCount(param);
+//         Paging<PostgresqlRecord> paging = new Paging<>(records, limit, count);
+//         paging.currentPage(pageNo);
+//         return paging;
+//     }
 
-    /**
-     * 新增记录
-     *
-     * @param recordData 记录数据
-     * @return 影响行数
-     */
-    public long insertRecord(DBRecordData recordData) {
-        return this.insertRecord(recordData, null);
-    }
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 新增记录
+//      *
+//      * @param recordData 记录数据
+//      * @return 影响行数
+//      */
+//     public long insertRecord(DBRecordData recordData) {
+//         return this.insertRecord(recordData, null);
+//     }
 
-    /**
-     * 新增记录
-     *
-     * @param recordData 记录数据
-     * @param primaryKey 主键
-     * @return 影响行数
-     */
-    public long insertRecord(DBRecordData recordData, PostgresqlRecordPrimaryKey primaryKey) {
-        DBRecordInsertParam<PostgresqlRecordPrimaryKey> param = new DBRecordInsertParam<>(this.ownerDbName(), this.dbName());
-        param.setRecord(recordData);
-        param.setDbName(this.dbName());
-        param.setSchema(this.schema());
-        param.setDbName(this.ownerDbName());
-        param.setPrimaryKey(primaryKey);
-        param.setTableName(this.viewName());
-        return this.client().insertRecord(param);
-    }
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 新增记录
+//      *
+//      * @param recordData 记录数据
+//      * @param primaryKey 主键
+//      * @return 影响行数
+//      */
+//     public long insertRecord(DBRecordData recordData, PostgresqlRecordPrimaryKey primaryKey) {
+//         DBRecordInsertParam<PostgresqlRecordPrimaryKey> param = new DBRecordInsertParam<>(this.ownerDbName(), this.dbName());
+//         param.setRecord(recordData);
+//         param.setDbName(this.dbName());
+//         param.setSchema(this.schema());
+//         param.setDbName(this.ownerDbName());
+//         param.setPrimaryKey(primaryKey);
+//         param.setTableName(this.viewName());
+//         return this.client().insertRecord(param);
+//     }
 
-    /**
-     * 删除记录
-     *
-     * @param recordData 记录数据
-     * @return 影响行数
-     */
-    public long deleteRecord(DBRecordData recordData) {
-        DBRecordDeleteParam<PostgresqlRecordPrimaryKey> param = new DBRecordDeleteParam<>(this.ownerDbName(), this.dbName());
-        param.setRecord(recordData);
-        param.setDbName(this.dbName());
-        param.setSchema(this.schema());
-        param.setDbName(this.ownerDbName());
-        param.setTableName(this.viewName());
-        return this.client().deleteRecord(param);
-    }
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 删除记录
+//      *
+//      * @param recordData 记录数据
+//      * @return 影响行数
+//      */
+//     public long deleteRecord(DBRecordData recordData) {
+//         DBRecordDeleteParam<PostgresqlRecordPrimaryKey> param = new DBRecordDeleteParam<>(this.ownerDbName(), this.dbName());
+//         param.setRecord(recordData);
+//         param.setDbName(this.dbName());
+//         param.setSchema(this.schema());
+//         param.setDbName(this.ownerDbName());
+//         param.setTableName(this.viewName());
+//         return this.client().deleteRecord(param);
+//     }
 
-    /**
-     * 删除记录
-     *
-     * @param primaryKey 主键
-     * @return 影响行数
-     */
-    public long deleteRecord(PostgresqlRecordPrimaryKey primaryKey) {
-        DBRecordDeleteParam<PostgresqlRecordPrimaryKey> param = new DBRecordDeleteParam<>(this.ownerDbName(), this.dbName());
-        param.setDbName(this.dbName());
-        param.setSchema(this.schema());
-        param.setDbName(this.ownerDbName());
-        param.setTableName(this.viewName());
-        param.setPrimaryKey(primaryKey);
-        return this.client().deleteRecord(param);
-    }
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 删除记录
+//      *
+//      * @param primaryKey 主键
+//      * @return 影响行数
+//      */
+//     public long deleteRecord(PostgresqlRecordPrimaryKey primaryKey) {
+//         DBRecordDeleteParam<PostgresqlRecordPrimaryKey> param = new DBRecordDeleteParam<>(this.ownerDbName(), this.dbName());
+//         param.setDbName(this.dbName());
+//         param.setSchema(this.schema());
+//         param.setDbName(this.ownerDbName());
+//         param.setTableName(this.viewName());
+//         param.setPrimaryKey(primaryKey);
+//         return this.client().deleteRecord(param);
+//     }
 
-    /**
-     * 查询记录
-     *
-     * @param primaryKey 主键
-     * @return 记录
-     */
-    public PostgresqlRecord selectRecord(PostgresqlRecordPrimaryKey primaryKey) {
-        DBRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param = new DBRecordSelectParam<>(this.ownerDbName(), this.dbName());
-        param.setDbName(this.dbName());
-        param.setSchema(this.schema());
-        param.setDbName(this.ownerDbName());
-        param.setTableName(this.viewName());
-        param.setPrimaryKey(primaryKey);
-        return this.client().selectRecord(param);
-    }
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 查询记录
+//      *
+//      * @param primaryKey 主键
+//      * @return 记录
+//      */
+//     public PostgresqlRecord selectRecord(PostgresqlRecordPrimaryKey primaryKey) {
+//         DBRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param = new DBRecordSelectParam<>(this.ownerDbName(), this.dbName());
+//         param.setDbName(this.dbName());
+//         param.setSchema(this.schema());
+//         param.setDbName(this.ownerDbName());
+//         param.setTableName(this.viewName());
+//         param.setPrimaryKey(primaryKey);
+//         return this.client().selectRecord(param);
+//     }
 
-    /**
-     * 修改记录
-     *
-     * @param recordData 记录数据
-     * @param primaryKey 主键
-     * @return 影响行数
-     */
-    public long updateRecord(DBRecordData recordData, PostgresqlRecordPrimaryKey primaryKey) {
-        DBRecordUpdateParam<PostgresqlRecordPrimaryKey> param = new DBRecordUpdateParam<>(this.ownerDbName(), this.dbName());
-        param.setDbName(this.dbName());
-        param.setSchema(this.schema());
-        param.setDbName(this.ownerDbName());
-        param.setTableName(this.viewName());
-        param.setPrimaryKey(primaryKey);
-        param.setUpdateRecord(recordData);
-        return this.client().updateRecord(param);
-    }
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 修改记录
+//      *
+//      * @param recordData 记录数据
+//      * @param primaryKey 主键
+//      * @return 影响行数
+//      */
+//     public long updateRecord(DBRecordData recordData, PostgresqlRecordPrimaryKey primaryKey) {
+//         DBRecordUpdateParam<PostgresqlRecordPrimaryKey> param = new DBRecordUpdateParam<>(this.ownerDbName(), this.dbName());
+//         param.setDbName(this.dbName());
+//         param.setSchema(this.schema());
+//         param.setDbName(this.ownerDbName());
+//         param.setTableName(this.viewName());
+//         param.setPrimaryKey(primaryKey);
+//         param.setUpdateRecord(recordData);
+//         return this.client().updateRecord(param);
+//     }
 
-    /**
-     * 修改记录
-     *
-     * @param recordData         记录数据
-     * @param originalRecordData 原始记录数据
-     * @return 影响行数
-     */
-    public long updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
-        DBRecordUpdateParam<PostgresqlRecordPrimaryKey> param = new DBRecordUpdateParam<>(this.ownerDbName(), this.dbName());
-        param.setDbName(this.dbName());
-        param.setSchema(this.schema());
-        param.setDbName(this.ownerDbName());
-        param.setTableName(this.viewName());
-        param.setUpdateRecord(recordData);
-        param.setRecord(originalRecordData);
-        return this.client().updateRecord(param);
-    }
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 修改记录
+//      *
+//      * @param recordData         记录数据
+//      * @param originalRecordData 原始记录数据
+//      * @return 影响行数
+//      */
+//     public long updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
+//         DBRecordUpdateParam<PostgresqlRecordPrimaryKey> param = new DBRecordUpdateParam<>(this.ownerDbName(), this.dbName());
+//         param.setDbName(this.dbName());
+//         param.setSchema(this.schema());
+//         param.setDbName(this.ownerDbName());
+//         param.setTableName(this.viewName());
+//         param.setUpdateRecord(recordData);
+//         param.setRecord(originalRecordData);
+//         return this.client().updateRecord(param);
+//     }
 }

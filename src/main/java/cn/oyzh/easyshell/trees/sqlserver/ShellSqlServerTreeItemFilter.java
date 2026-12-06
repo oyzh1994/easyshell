@@ -3,13 +3,13 @@
 //package cn.oyzh.easyshell.trees.sqlserver;
 //
 //import cn.oyzh.common.util.TextUtil;
-//import cn.oyzh.easyshell.trees.sqlserver.function.ShellSqlServerFunctionsTreeItem;
-//import cn.oyzh.easyshell.trees.sqlserver.procedure.ShellSqlServerProceduresTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBProcedureGroupTreeItem;
 //import cn.oyzh.easyshell.trees.sqlserver.query.ShellSqlServerQueriesTreeItem;
 //import cn.oyzh.easyshell.trees.sqlserver.root.ShellSqlServerRootTreeItem;
 //import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
-//import cn.oyzh.easyshell.trees.sqlserver.table.ShellSqlServerTablesTreeItem;
-//import cn.oyzh.easyshell.trees.sqlserver.view.ShellSqlServerViewsTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
 //import cn.oyzh.easyshell.trees.index.ShellIndexTreeItem;
 //import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
 //import cn.oyzh.easyshell.trees.trigger.ShellTriggerTreeItem;
@@ -59,12 +59,12 @@
 //        }
 //        // 部分节点不参与过滤
 //        if (item instanceof ShellSqlServerRootTreeItem
-//                || item instanceof ShellSqlServerViewsTreeItem
-//                || item instanceof ShellSqlServerTablesTreeItem
+//                || item instanceof ShellDBViewGroupTreeItem<ShellSqlServerClient>
+//                || item instanceof ShellDBTableGroupTreeItem<ShellSqlServerClient>
 //                || item instanceof ShellSqlServerQueriesTreeItem
 //                || item instanceof ShellSqlServerSchemaTreeItem
-//                || item instanceof ShellSqlServerFunctionsTreeItem
-//                || item instanceof ShellSqlServerProceduresTreeItem) {
+//                || item instanceof ShellDBFunctionGroupTreeItem<ShellSqlServerClient>
+//                || item instanceof ShellDBProcedureGroupTreeItem<ShellSqlServerClient>) {
 //            return true;
 //        }
 //        // 键节点

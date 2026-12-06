@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.postgresql;
 
+import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;

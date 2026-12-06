@@ -7,6 +7,7 @@ import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.column.H2Column;
@@ -23,6 +24,7 @@ import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.record.DBRecordData;
+import cn.oyzh.fx.db.record.DBRecordPrimaryKey;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.ViewSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -37,7 +39,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeItemValue, H2View, ShellH2Client, ShellH2ViewsTreeItem> {
+public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeItemValue, H2View, ShellH2Client, ShellDBViewGroupTreeItem<ShellH2Client>> {
 
     /**
      * 构造视图节点
@@ -51,20 +53,21 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
         this.setValue(new ShellDBObjectTreeItemValue(this, this::viewName, ViewSVGGlyph::new));
     }
 
-    /**
-     * 克隆视图实际业务
-     */
-    @Override
-    protected void doCloneView() {
-        try {
-            String cloneName = this.cloneName();
-            this.client().cloneView(this.dbName(), this.schema(), this.viewName(), cloneName);
-            H2View cloneView = this.client().selectView(this.dbName(), this.schema(), cloneName);
-            this.parent().addView(cloneView);
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
-        }
-    }
+    // 已上移到基类：克隆流程（复制 → 重新查询 → 挂载到分组）由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 克隆视图实际业务
+//      */
+//     @Override
+//     protected void doCloneView() {
+//         try {
+//             String cloneName = this.cloneName();
+//             this.client().cloneView(this.dbName(), this.schema(), this.viewName(), cloneName);
+//             H2View cloneView = this.client().selectView(this.dbName(), this.schema(), cloneName);
+//             this.parent().addView(cloneView);
+//         } catch (Exception ex) {
+//             MessageBox.exception(ex, this.getWindow());
+//         }
+//     }
 
     // 旧实现：已由父类 ShellDBViewTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
     //    /**
@@ -229,148 +232,200 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
     //        return this.value().isUpdatable();
     //    }
 
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 分页查询视图记录
+//      *
+//      * @param pageNo  页码
+//      * @param limit   每页大小
+//      * @param filters 过滤条件
+//      * @param columns 列信息
+//      * @return 分页结果
+//      */
+//     public Paging<H2Record> recordPage(long pageNo, long limit, List<H2RecordFilter> filters,
+//                                        List<H2Column> columns) {
+//         DBRecordSelectParam<H2Column, H2RecordPrimaryKey> param = new DBRecordSelectParam<>(this.dbName(), null);
+//         param.setLimit(limit);
+//         param.setReadonly(!this.isUpdatable());
+//         param.setFilters(filters);
+//         param.setColumns(columns);
+//         param.setDbName(this.dbName());
+//         param.setSchema(this.schema());
+//         param.setStart(pageNo * limit);
+//         param.setTableName(this.viewName());
+//         List<H2Record> records = this.client().selectRecords(param);
+//         long count = this.client().selectRecordCount(param);
+//         Paging<H2Record> paging = new Paging<>(records, limit, count);
+//         paging.currentPage(pageNo);
+//         return paging;
+//     }
+
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 新增视图记录
+//      *
+//      * @param recordData 记录数据
+//      * @return 受影响行数
+//      */
+//     public long insertRecord(DBRecordData recordData) {
+//         return this.insertRecord(recordData, null);
+//     }
+
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 新增视图记录
+//      *
+//      * @param recordData 记录数据
+//      * @param primaryKey 主键
+//      * @return 受影响行数
+//      */
+//     public long insertRecord(DBRecordData recordData, H2RecordPrimaryKey primaryKey) {
+//         H2ViewUpdateMapping mapping = this.requireUpdateMapping();
+//         H2RecordPrimaryKey sourcePrimaryKey = this.mapPrimaryKey(primaryKey, mapping);
+//         DBRecordInsertParam<H2RecordPrimaryKey> param = new DBRecordInsertParam<>(this.dbName(), null);
+//         param.setRecord(this.mapRecordData(recordData, mapping));
+//         param.setDbName(this.dbName());
+//         param.setSchema(this.schema());
+//         param.setPrimaryKey(sourcePrimaryKey);
+//         param.setTableName(mapping.getTableName());
+//         long result = this.client().insertRecord(param);
+//         if (primaryKey != null && sourcePrimaryKey != null) {
+//             primaryKey.setReturnData(sourcePrimaryKey.getReturnData());
+//         }
+//         return result;
+//     }
+
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 删除视图记录
+//      *
+//      * @param recordData 记录数据
+//      * @return 受影响行数
+//      */
+//     public long deleteRecord(DBRecordData recordData) {
+//         H2ViewUpdateMapping mapping = this.requireUpdateMapping();
+//         DBRecordDeleteParam<H2RecordPrimaryKey> param = new DBRecordDeleteParam<>(this.dbName(), null);
+//         param.setDbName(this.dbName());
+//         param.setSchema(this.schema());
+//         param.setTableName(mapping.getTableName());
+//         param.setRecord(this.mapRecordData(recordData, mapping));
+//         return this.client().deleteRecord(param);
+//     }
+
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 删除视图记录
+//      *
+//      * @param primaryKey 主键
+//      * @return 受影响行数
+//      */
+//     public long deleteRecord(H2RecordPrimaryKey primaryKey) {
+//         H2ViewUpdateMapping mapping = this.requireUpdateMapping();
+//         DBRecordDeleteParam<H2RecordPrimaryKey> param = new DBRecordDeleteParam<>(this.dbName(), null);
+//         param.setDbName(this.dbName());
+//         param.setSchema(this.schema());
+//         param.setTableName(mapping.getTableName());
+//         param.setPrimaryKey(this.mapPrimaryKey(primaryKey, mapping));
+//         return this.client().deleteRecord(param);
+//     }
+
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 查询单条视图记录
+//      *
+//      * @param primaryKey 主键
+//      * @return 视图记录
+//      */
+//     public H2Record selectRecord(H2RecordPrimaryKey primaryKey) {
+//         H2ViewUpdateMapping mapping = this.requireUpdateMapping();
+//         DBRecordSelectParam<H2Column, H2RecordPrimaryKey> param = new DBRecordSelectParam<>(this.dbName(), null);
+//         param.setDbName(this.dbName());
+//         param.setSchema(this.schema());
+//         param.setTableName(mapping.getTableName());
+//         param.setPrimaryKey(this.mapPrimaryKey(primaryKey, mapping));
+//         return this.client().selectRecord(param);
+//     }
+
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 更新视图记录
+//      *
+//      * @param recordData 记录数据
+//      * @param primaryKey 主键
+//      * @return 受影响行数
+//      */
+//     public long updateRecord(DBRecordData recordData, H2RecordPrimaryKey primaryKey) {
+//         H2ViewUpdateMapping mapping = this.requireUpdateMapping();
+//         DBRecordUpdateParam<H2RecordPrimaryKey> param = new DBRecordUpdateParam<>(this.dbName(), null);
+//         param.setDbName(this.dbName());
+//         param.setSchema(this.schema());
+//         param.setTableName(mapping.getTableName());
+//         param.setPrimaryKey(this.mapPrimaryKey(primaryKey, mapping));
+//         param.setUpdateRecord(this.mapRecordData(recordData, mapping));
+//         return this.client().updateRecord(param);
+//     }
+
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 更新视图记录
+//      *
+//      * @param recordData         记录数据
+//      * @param originalRecordData 原始记录数据
+//      * @return 受影响行数
+//      */
+//     public long updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
+//         H2ViewUpdateMapping mapping = this.requireUpdateMapping();
+//         DBRecordUpdateParam<H2RecordPrimaryKey> param = new DBRecordUpdateParam<>(this.dbName(), null);
+//         param.setDbName(this.dbName());
+//         param.setSchema(this.schema());
+//         param.setTableName(mapping.getTableName());
+//         param.setUpdateRecord(this.mapRecordData(recordData, mapping));
+//         param.setRecord(this.mapRecordData(originalRecordData, mapping));
+//         return this.client().updateRecord(param);
+//     }
+
     /**
-     * 分页查询视图记录
+     * 记录操作的目标表名称
+     * <p>
+     * H2 的普通视图不能直接写入，必须映射到基础表，这里返回映射后的表名。
      *
-     * @param pageNo  页码
-     * @param limit   每页大小
-     * @param filters 过滤条件
-     * @param columns 列信息
-     * @return 分页结果
+     * @return 目标表名称
      */
-    public Paging<H2Record> recordPage(long pageNo, long limit, List<H2RecordFilter> filters,
-                                       List<H2Column> columns) {
-        DBRecordSelectParam<H2Column, H2RecordPrimaryKey> param = new DBRecordSelectParam<>(this.dbName(), null);
-        param.setLimit(limit);
-        param.setReadonly(!this.isUpdatable());
-        param.setFilters(filters);
-        param.setColumns(columns);
-        param.setDbName(this.dbName());
-        param.setSchema(this.schema());
-        param.setStart(pageNo * limit);
-        param.setTableName(this.viewName());
-        List<H2Record> records = this.client().selectRecords(param);
-        long count = this.client().selectRecordCount(param);
-        Paging<H2Record> paging = new Paging<>(records, limit, count);
-        paging.currentPage(pageNo);
-        return paging;
+    @Override
+    protected String recordTableName() {
+        return this.requireUpdateMapping().getTableName();
     }
 
     /**
-     * 新增视图记录
+     * 记录查询是否只读
      *
-     * @param recordData 记录数据
-     * @return 受影响行数
+     * @return 只读返回 true
      */
-    public long insertRecord(DBRecordData recordData) {
-        return this.insertRecord(recordData, null);
+    @Override
+    protected boolean recordReadonly() {
+        return !this.isUpdatable();
     }
 
     /**
-     * 新增视图记录
+     * 主键映射
      *
-     * @param recordData 记录数据
-     * @param primaryKey 主键
-     * @return 受影响行数
+     * @param primaryKey 视图主键
+     * @return 基础表主键
      */
-    public long insertRecord(DBRecordData recordData, H2RecordPrimaryKey primaryKey) {
-        H2ViewUpdateMapping mapping = this.requireUpdateMapping();
-        H2RecordPrimaryKey sourcePrimaryKey = this.mapPrimaryKey(primaryKey, mapping);
-        DBRecordInsertParam<H2RecordPrimaryKey> param = new DBRecordInsertParam<>(this.dbName(), null);
-        param.setRecord(this.mapRecordData(recordData, mapping));
-        param.setDbName(this.dbName());
-        param.setSchema(this.schema());
-        param.setPrimaryKey(sourcePrimaryKey);
-        param.setTableName(mapping.getTableName());
-        long result = this.client().insertRecord(param);
-        if (primaryKey != null && sourcePrimaryKey != null) {
-            primaryKey.setReturnData(sourcePrimaryKey.getReturnData());
-        }
-        return result;
+    @Override
+    protected DBRecordPrimaryKey<?> mapPrimaryKey(DBRecordPrimaryKey<?> primaryKey) {
+        return this.mapPrimaryKey((H2RecordPrimaryKey) primaryKey, this.requireUpdateMapping());
     }
 
     /**
-     * 删除视图记录
+     * 记录数据映射
      *
-     * @param recordData 记录数据
-     * @return 受影响行数
+     * @param recordData 视图记录
+     * @return 基础表记录
      */
-    public long deleteRecord(DBRecordData recordData) {
-        H2ViewUpdateMapping mapping = this.requireUpdateMapping();
-        DBRecordDeleteParam<H2RecordPrimaryKey> param = new DBRecordDeleteParam<>(this.dbName(), null);
-        param.setDbName(this.dbName());
-        param.setSchema(this.schema());
-        param.setTableName(mapping.getTableName());
-        param.setRecord(this.mapRecordData(recordData, mapping));
-        return this.client().deleteRecord(param);
-    }
-
-    /**
-     * 删除视图记录
-     *
-     * @param primaryKey 主键
-     * @return 受影响行数
-     */
-    public long deleteRecord(H2RecordPrimaryKey primaryKey) {
-        H2ViewUpdateMapping mapping = this.requireUpdateMapping();
-        DBRecordDeleteParam<H2RecordPrimaryKey> param = new DBRecordDeleteParam<>(this.dbName(), null);
-        param.setDbName(this.dbName());
-        param.setSchema(this.schema());
-        param.setTableName(mapping.getTableName());
-        param.setPrimaryKey(this.mapPrimaryKey(primaryKey, mapping));
-        return this.client().deleteRecord(param);
-    }
-
-    /**
-     * 查询单条视图记录
-     *
-     * @param primaryKey 主键
-     * @return 视图记录
-     */
-    public H2Record selectRecord(H2RecordPrimaryKey primaryKey) {
-        H2ViewUpdateMapping mapping = this.requireUpdateMapping();
-        DBRecordSelectParam<H2Column, H2RecordPrimaryKey> param = new DBRecordSelectParam<>(this.dbName(), null);
-        param.setDbName(this.dbName());
-        param.setSchema(this.schema());
-        param.setTableName(mapping.getTableName());
-        param.setPrimaryKey(this.mapPrimaryKey(primaryKey, mapping));
-        return this.client().selectRecord(param);
-    }
-
-    /**
-     * 更新视图记录
-     *
-     * @param recordData 记录数据
-     * @param primaryKey 主键
-     * @return 受影响行数
-     */
-    public long updateRecord(DBRecordData recordData, H2RecordPrimaryKey primaryKey) {
-        H2ViewUpdateMapping mapping = this.requireUpdateMapping();
-        DBRecordUpdateParam<H2RecordPrimaryKey> param = new DBRecordUpdateParam<>(this.dbName(), null);
-        param.setDbName(this.dbName());
-        param.setSchema(this.schema());
-        param.setTableName(mapping.getTableName());
-        param.setPrimaryKey(this.mapPrimaryKey(primaryKey, mapping));
-        param.setUpdateRecord(this.mapRecordData(recordData, mapping));
-        return this.client().updateRecord(param);
-    }
-
-    /**
-     * 更新视图记录
-     *
-     * @param recordData         记录数据
-     * @param originalRecordData 原始记录数据
-     * @return 受影响行数
-     */
-    public long updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
-        H2ViewUpdateMapping mapping = this.requireUpdateMapping();
-        DBRecordUpdateParam<H2RecordPrimaryKey> param = new DBRecordUpdateParam<>(this.dbName(), null);
-        param.setDbName(this.dbName());
-        param.setSchema(this.schema());
-        param.setTableName(mapping.getTableName());
-        param.setUpdateRecord(this.mapRecordData(recordData, mapping));
-        param.setRecord(this.mapRecordData(originalRecordData, mapping));
-        return this.client().updateRecord(param);
+    @Override
+    protected DBRecordData mapRecordData(DBRecordData recordData) {
+        return this.mapRecordData(recordData, this.requireUpdateMapping());
     }
 
     /**

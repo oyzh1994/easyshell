@@ -270,7 +270,9 @@ public class ShellPostgresqlDatabaseTreeItem extends ShellDBTreeItem<ShellDBScop
      * @param schema 模式
      */
     public void createSchema(PostgresqlSchema schema) {
-        this.client().createSchema(this.dbName(), schema);
+        // 作用域随对象一起传给契约入口，避免客户端保留 (dbName, schema) 的重载
+        schema.setDbName(this.dbName());
+        this.client().createSchema(schema);
     }
 
     /**
@@ -280,7 +282,8 @@ public class ShellPostgresqlDatabaseTreeItem extends ShellDBTreeItem<ShellDBScop
      * @return 是否成功
      */
     public boolean alterSchema(PostgresqlSchema schema) {
-        return this.client().alterSchema(this.dbName(), schema);
+        schema.setDbName(this.dbName());
+        return this.client().alterSchema(schema);
     }
 
     /**

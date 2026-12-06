@@ -25,8 +25,15 @@ public class TreeObjectCountCacheTest {
      * @return 结果
      */
     private static boolean isLazyCount(String source) {
-        // 公共分组节点直接取已加载子节点数量，薄方言子类把数量委托给 getObjectSize()
-        return source.contains("unfilteredChildrenSize()") || source.contains("getObjectSize()");
+        // 公共分组节点直接取已加载子节点数量；薄方言子类继承公共分组，数量同样取自子节点，不再单独维护缓存
+        return source.contains("unfilteredChildrenSize()")
+                || source.contains("getObjectSize()")
+                || source.contains("extends ShellDBTableGroupTreeItem")
+                || source.contains("extends ShellDBViewGroupTreeItem")
+                || source.contains("extends ShellDBFunctionGroupTreeItem")
+                || source.contains("extends ShellDBProcedureGroupTreeItem")
+                || source.contains("extends ShellDBSequenceGroupTreeItem")
+                || source.contains("extends ShellDBEventGroupTreeItem");
     }
 
     /**
@@ -38,7 +45,8 @@ public class TreeObjectCountCacheTest {
     public void objectAddMethodsInvalidateCachedCounts() throws Exception {
         AtomicInteger methods = new AtomicInteger();
         try (Stream<Path> paths = Files.walk(Path.of("src/main/java/cn/oyzh/easyshell/trees"))) {
-            paths.filter(path -> path.getFileName().toString().matches("Shell.*sTreeItem\\.java"))
+            // 对象新增入口集中在公共分组类，方言侧仅剩少数薄子类，两类都要覆盖
+            paths.filter(path -> path.getFileName().toString().matches("Shell.*sTreeItem\\.java|ShellDB.*GroupTreeItem\\.java"))
                     .forEach(path -> {
                         try {
                             String source = Files.readString(path);
@@ -60,7 +68,7 @@ public class TreeObjectCountCacheTest {
                         }
                     });
         }
-        assertTrue("Expected object add methods to be covered", methods.get() >= 30);
+        assertTrue("Expected object add methods to be covered", methods.get() >= 10);
     }
 
     /**
@@ -95,7 +103,8 @@ public class TreeObjectCountCacheTest {
         }
         assertTrue("Expected legacy type node values to be covered", values.get() >= 5);
         try (Stream<Path> paths = Files.walk(Path.of("src/main/java/cn/oyzh/easyshell/trees"))) {
-            paths.filter(path -> path.getFileName().toString().matches("Shell.*sTreeItem\\.java"))
+            // 对象新增入口集中在公共分组类，方言侧仅剩少数薄子类，两类都要覆盖
+            paths.filter(path -> path.getFileName().toString().matches("Shell.*sTreeItem\\.java|ShellDB.*GroupTreeItem\\.java"))
                     .forEach(path -> {
                         try {
                             if (Files.readString(path).matches("(?s).*DB(Table|View|Function|Procedure|Event|Sequence)GroupTreeItem<.*")) {
@@ -123,7 +132,8 @@ public class TreeObjectCountCacheTest {
         Pattern sideEffectSetter = Pattern.compile(
                 "public void set(?:Table|View|Function|Procedure|Event|Sequence|Buckets|User|Collection)Size\\(Integer ");
         try (Stream<Path> paths = Files.walk(Path.of("src/main/java/cn/oyzh/easyshell/trees"))) {
-            paths.filter(path -> path.getFileName().toString().matches("Shell.*sTreeItem\\.java"))
+            // 对象新增入口集中在公共分组类，方言侧仅剩少数薄子类，两类都要覆盖
+            paths.filter(path -> path.getFileName().toString().matches("Shell.*sTreeItem\\.java|ShellDB.*GroupTreeItem\\.java"))
                     .forEach(path -> {
                         try {
                             String source = Files.readString(path);

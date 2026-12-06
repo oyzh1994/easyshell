@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.oracle.schema.OracleSchema;
 import cn.oyzh.easyshell.trees.oracle.ShellOracleTreeView;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.easyshell.trees.oracle.table.ShellOracleTableTreeItem;
-import cn.oyzh.easyshell.trees.oracle.table.ShellOracleTablesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
 import javafx.application.Platform;
 import org.junit.Assume;
 import org.junit.BeforeClass;
@@ -104,7 +104,7 @@ public class ShellOracleTableTreeRefreshTest {
             schemaItem.loadChild();
             await(() -> schemaItem.isLoaded() && !schemaItem.isLoading());
 
-            ShellOracleTablesTreeItem tablesItem = schemaItem.getTableTypeChild();
+            ShellDBTableGroupTreeItem<ShellOracleClient> tablesItem = schemaItem.getTableTypeChild();
             tablesItem.loadChild();
             await(() -> tablesItem.isLoaded() && !tablesItem.isLoading());
             int initialSize = tablesItem.unfilteredChildrenSize();

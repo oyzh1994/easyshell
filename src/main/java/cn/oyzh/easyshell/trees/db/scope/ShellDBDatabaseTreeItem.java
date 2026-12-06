@@ -9,6 +9,8 @@ import cn.oyzh.easyshell.event.db.database.ShellDBDatabaseEventUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBProcedureGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
 import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
 import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
@@ -34,7 +36,8 @@ import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
  * 数据库节点
  * <p>
  * 数据库节点的关闭、编辑、删除、转储、SQL 文件、数据传输与索引/触发器能力在此独立实现，
- * 不与模式节点共用父类。
+ * 不与模式节点共用父类；表、视图、函数、过程、序列、事件、记录与 SQL 的对象操作则由
+ * {@link ShellDBScopeTarget} 的默认方法统一提供（库节点 schema 维度为 null，模式节点两者都有）。
  *
  * @param <V> 节点值类型
  * @param <T> 数据库对象类型
@@ -44,7 +47,7 @@ import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
  * @since 2026-12-02
  */
 public abstract class ShellDBDatabaseTreeItem<V extends RichTreeItemValue, T extends DBName, C extends ShellBaseClient & DBClient, R extends ShellDBTreeItem<?, C>>
-        extends ShellDBTreeItem<V, C> implements ShellDBScopeItem, ShellIndexTarget, ShellTriggerTarget {
+        extends ShellDBTreeItem<V, C> implements ShellDBScopeItem, ShellDBScopeTarget<C>, ShellIndexTarget, ShellTriggerTarget {
 
     /**
      * 数据库对象
@@ -260,22 +263,48 @@ public abstract class ShellDBDatabaseTreeItem<V extends RichTreeItemValue, T ext
     }
 
     /**
-     * 获取索引分组子节点
+     * 获取过程分组子节点
+     * <p>
+     * 库级方言的过程分组就是公共过程分组，这里收窄返回类型，调用方无需再强转。
      *
-     * @return 索引分组子节点
+     * @return 过程分组子节点
      */
-    public ShellIndexesTreeItem getIndexTypeChild() {
-        return this.child(ShellIndexesTreeItem.class);
+    @SuppressWarnings("unchecked")
+    @Override
+    public ShellDBProcedureGroupTreeItem<C> getProcedureTypeChild() {
+        return this.child(ShellDBProcedureGroupTreeItem.class);
     }
 
-    /**
-     * 获取触发器分组子节点
-     *
-     * @return 触发器分组子节点
-     */
-    public ShellTriggersTreeItem getTriggerTypeChild() {
-        return this.child(ShellTriggersTreeItem.class);
-    }
+    // 旧实现：索引/触发器/查询分组查找已上移到 ShellDBTreeItem（库节点与模式节点共用），原文注释保留待清理
+//    /**
+//     * 获取索引分组子节点
+//     *
+//     * @return 索引分组子节点
+//     */
+//    public ShellIndexesTreeItem getIndexTypeChild() {
+//        return this.child(ShellIndexesTreeItem.class);
+//    }
+//
+//    /**
+//     * 获取触发器分组子节点
+//     *
+//     * @return 触发器分组子节点
+//     */
+//    public ShellTriggersTreeItem getTriggerTypeChild() {
+//        return this.child(ShellTriggersTreeItem.class);
+//    }
+//
+//    /**
+//     * 获取查询分组子节点
+//     * <p>
+//     * 查询分组已由 {@link ShellDBQueryGroupTreeItem} 统一实现，方言不再各写一份子类。
+//     *
+//     * @return 查询分组子节点
+//     */
+//    @SuppressWarnings("unchecked")
+//    public ShellDBQueryGroupTreeItem<C> getQueryTypeChild() {
+//        return this.child(ShellDBQueryGroupTreeItem.class);
+//    }
 
     // ===== 索引能力 =====
 

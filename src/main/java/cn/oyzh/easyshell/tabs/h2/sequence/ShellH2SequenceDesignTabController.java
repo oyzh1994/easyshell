@@ -4,9 +4,10 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceEventUtil;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.h2.generator.sequence.H2SequenceSqlGenerator;
+import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.sequence.H2Sequence;
 import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
-import cn.oyzh.easyshell.trees.h2.sequence.ShellH2SequencesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBSequenceGroupTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.param.DBSequenceAlertParam;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;
@@ -52,7 +53,7 @@ public class ShellH2SequenceDesignTabController extends RichTabController {
     @FXML
     private ShellDBEditor preview;
 
-    private ShellH2SequencesTreeItem group;
+    private ShellDBSequenceGroupTreeItem<ShellH2Client> group;
 
     private H2Sequence sequence;
 
@@ -72,7 +73,7 @@ public class ShellH2SequenceDesignTabController extends RichTabController {
      * @param sequence 参数
      * @param group 组
      */
-    public void init(H2Sequence sequence, ShellH2SequencesTreeItem group) {
+    public void init(H2Sequence sequence, ShellDBSequenceGroupTreeItem<ShellH2Client> group) {
         this.group = group;
         this.sequence = sequence == null ? new H2Sequence() : sequence;
         this.sequence.setSchema(group.schema());
@@ -316,7 +317,7 @@ public class ShellH2SequenceDesignTabController extends RichTabController {
      * @return 获取到的数据库Item
      */
     public ShellH2RootTreeItem getDbItem() {
-        return this.group.parent().parent();
+        return (ShellH2RootTreeItem) this.group.parent().parent();
     }
 
     @Override

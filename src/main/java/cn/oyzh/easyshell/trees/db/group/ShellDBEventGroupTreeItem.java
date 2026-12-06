@@ -3,17 +3,19 @@ package cn.oyzh.easyshell.trees.db.group;
 import cn.oyzh.common.thread.Task;
 import cn.oyzh.common.thread.TaskBuilder;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.event.db.event.ShellDBEventEventUtil;
+import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBGroupItem;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBEventTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBEvent;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
-import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
+import cn.oyzh.fx.gui.svg.glyph.database.EventSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
+import cn.oyzh.i18n.I18nHelper;
 import javafx.collections.ObservableList;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TreeItem;
@@ -24,33 +26,28 @@ import java.util.List;
 /**
  * 数据库事件分组节点
  * <p>
- * 事件分组的加载、增量更新、过滤、排序与懒数量在此独立实现，
- * 不与其它对象分组共用父类。
+ * 事件在各方言之间的差异只有「取哪个客户端的事件列表」与「新建哪种事件模型」，
+ * 这两点都由 {@link DBClient} 契约提供，因此分组节点的加载、增量更新、过滤、排序、
+ * 懒数量与菜单全部收敛到本类，方言直接实例化即可，不再各写一份子类。
  *
- * @param <V> 节点值类型
- * @param <T> 事件对象类型
  * @param <C> 客户端类型
- * @param <P> 父节点类型
  * @author oyzh
  * @since 2026-12-02
  */
-public abstract class ShellDBEventGroupTreeItem<V extends RichTreeItemValue, T extends DBEvent, C extends ShellBaseClient & DBClient, P extends ShellDBTreeItem<?, C>>
-        extends ShellDBTreeItem<V, C> implements ShellDBGroupItem {
+public class ShellDBEventGroupTreeItem<C extends ShellBaseClient & DBClient>
+        extends ShellDBTreeItem<ShellDBObjectGroupTreeItemValue, C> implements ShellDBGroupItem {
 
     /**
      * 构造事件分组节点
      *
      * @param treeView 树视图
      */
-    protected ShellDBEventGroupTreeItem(RichTreeView treeView) {
+    public ShellDBEventGroupTreeItem(RichTreeView treeView) {
         super(treeView);
         super.setFilterable(true);
-    }
-
-    @SuppressWarnings("unchecked")
-    @Override
-    public P parent() {
-        return (P) this.getParent();
+        ShellDBObjectGroupTreeItemValue value = new ShellDBObjectGroupTreeItemValue(this,
+                I18nHelper::event, EventSVGGlyph::new, this::getObjectSize);
+        this.setValue(value);
     }
 
     /**
@@ -58,7 +55,15 @@ public abstract class ShellDBEventGroupTreeItem<V extends RichTreeItemValue, T e
      *
      * @return 事件列表
      */
-    protected abstract List<T> selectItems();
+    protected List<DBEvent> selectItems() {
+        return this.client().selectEventsSimple(this.dbName(), this.schema());
+    }
+
+    @SuppressWarnings("unchecked")
+    @Override
+    public ShellDBTreeItem<?, C> parent() {
+        return (ShellDBTreeItem<?, C>) (Object) this.getParent();
+    }
 
     /**
      * 创建事件节点
@@ -66,7 +71,9 @@ public abstract class ShellDBEventGroupTreeItem<V extends RichTreeItemValue, T e
      * @param item 事件对象
      * @return 事件节点
      */
-    protected abstract ShellDBEventTreeItem<?, T, C, ?> createItemNode(T item);
+    protected ShellDBEventTreeItem<C> createItemNode(DBEvent item) {
+        return new ShellDBEventTreeItem<>(item, this.getTreeView());
+    }
 
     /**
      * 更新事件节点的值
@@ -74,7 +81,8 @@ public abstract class ShellDBEventGroupTreeItem<V extends RichTreeItemValue, T e
      * @param node 事件节点
      * @param item 新事件对象
      */
-    protected void updateItemValue(ShellDBEventTreeItem<?, T, C, ?> node, T item) {
+    protected void updateItemValue(ShellDBEventTreeItem<C> node, DBEvent item) {
+        node.value().copyEvent(item);
     }
 
     /**
@@ -84,7 +92,7 @@ public abstract class ShellDBEventGroupTreeItem<V extends RichTreeItemValue, T e
      * @param object2 事件2
      * @return 结果
      */
-    protected boolean isSame(T object1, T object2) {
+    protected boolean isSame(DBEvent object1, DBEvent object2) {
         if (object1 == null || object2 == null) {
             return false;
         }
@@ -119,34 +127,34 @@ public abstract class ShellDBEventGroupTreeItem<V extends RichTreeItemValue, T e
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     protected void doLoadChild() {
-        List<T> items = this.selectItems();
+        List<DBEvent> items = this.selectItems();
         // 无数据直接更新列表
         if (this.isChildEmpty()) {
             List<TreeItem<?>> nodes = new ArrayList<>();
-            for (T item : items) {
+            for (DBEvent item : items) {
                 nodes.add(this.createItemNode(item));
             }
             this.setChild(nodes);
             return;
         }
         ObservableList children = this.richChildren();
-        ObservableList<ShellDBEventTreeItem<?, T, C, ?>> nodes = children;
-        List<ShellDBEventTreeItem<?, T, C, ?>> delList = new ArrayList<>();
-        List<ShellDBEventTreeItem<?, T, C, ?>> addList = new ArrayList<>();
+        ObservableList<ShellDBEventTreeItem<C>> nodes = children;
+        List<ShellDBEventTreeItem<C>> delList = new ArrayList<>();
+        List<ShellDBEventTreeItem<C>> addList = new ArrayList<>();
         // 删除
-        for (ShellDBEventTreeItem<?, T, C, ?> node : nodes) {
+        for (ShellDBEventTreeItem<C> node : nodes) {
             if (items.parallelStream().noneMatch(f -> this.isSame(f, node.value()))) {
                 delList.add(node);
             }
         }
         // 新增
-        for (T item : items) {
+        for (DBEvent item : items) {
             if (nodes.parallelStream().noneMatch(node -> this.isSame(item, node.value()))) {
                 addList.add(this.createItemNode(item));
             }
         }
         // 更新
-        for (ShellDBEventTreeItem<?, T, C, ?> node : nodes) {
+        for (ShellDBEventTreeItem<C> node : nodes) {
             if (!addList.contains(node) && !delList.contains(node)) {
                 items.parallelStream()
                         .filter(f -> this.isSame(f, node.value()))
@@ -180,11 +188,20 @@ public abstract class ShellDBEventGroupTreeItem<V extends RichTreeItemValue, T e
     }
 
     /**
+     * 获取事件数量
+     *
+     * @return 事件数量
+     */
+    public Integer getEventSize() {
+        return this.getObjectSize();
+    }
+
+    /**
      * 新增事件节点并排序
      *
      * @param item 事件对象
      */
-    public void addItem(T item) {
+    public void addItem(DBEvent item) {
         this.addChild(this.createItemNode(item));
         this.sortChild(this.isSortAsc());
     }
@@ -197,7 +214,7 @@ public abstract class ShellDBEventGroupTreeItem<V extends RichTreeItemValue, T e
      *
      * @param event 事件对象
      */
-    public void addEvent(T event) {
+    public void addEvent(DBEvent event) {
         if (event == null) {
             return;
         }
@@ -240,8 +257,15 @@ public abstract class ShellDBEventGroupTreeItem<V extends RichTreeItemValue, T e
 
     /**
      * 新增事件
+     * <p>
+     * 事件模型由客户端提供，作用域取当前分组所在库与模式。
      */
-    protected abstract void addEvent();
+    protected void addEvent() {
+        DBEvent event = this.client().newEventInstance();
+        event.setDbName(this.dbName());
+        event.setSchema(this.schema());
+        ShellDBEventEventUtil.designEvent(event, this.parent());
+    }
 
     /**
      * 创建刷新菜单

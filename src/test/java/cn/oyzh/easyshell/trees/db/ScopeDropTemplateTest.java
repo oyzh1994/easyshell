@@ -73,7 +73,7 @@ public class ScopeDropTemplateTest {
         Path directory = file.getParent();
         ShellH2Client client = this.h2Client(file);
         try {
-            client.createSchema(DROP_SCHEMA);
+            client.createSchema(new H2Schema(DROP_SCHEMA));
             ShellH2TreeView treeView = new ShellH2TreeView();
             treeView.setClient(client);
             ShellH2RootTreeItem root = treeView.root();

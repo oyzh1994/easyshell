@@ -1,5 +1,8 @@
 package cn.oyzh.easyshell.sqlite;
 
+import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
+import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataExportTable;
 import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataImportFile;
 import cn.oyzh.easyshell.data.sqlite.handler.SQLiteDataDumpHandler;
@@ -120,11 +123,11 @@ public class SQLiteDesignAndDataTest {
         ShellSqliteClient client = this.client(file);
         client.start();
         try {
-            client.executeSqlSimple("CREATE TABLE index_item (id INTEGER PRIMARY KEY, name TEXT)");
-            client.executeSqlSimple("CREATE TABLE T_COLLECT (id INTEGER PRIMARY KEY)");
-            client.executeSqlSimple("CREATE VIEW broken_view AS SELECT * FROM T_COLLECT");
-            client.executeSqlSimple("PRAGMA legacy_alter_table=ON");
-            client.executeSqlSimple("ALTER TABLE T_COLLECT RENAME TO renamed_collect");
+            client.executeSqlSimple(null, null, "CREATE TABLE index_item (id INTEGER PRIMARY KEY, name TEXT)");
+            client.executeSqlSimple(null, null, "CREATE TABLE T_COLLECT (id INTEGER PRIMARY KEY)");
+            client.executeSqlSimple(null, null, "CREATE VIEW broken_view AS SELECT * FROM T_COLLECT");
+            client.executeSqlSimple(null, null, "PRAGMA legacy_alter_table=ON");
+            client.executeSqlSimple(null, null, "ALTER TABLE T_COLLECT RENAME TO renamed_collect");
 
             ShellSqliteQueryUtil.refreshIndex(client);
             this.awaitQueryIndex(() -> ShellSqliteQueryUtil.getTables(client.iid()).contains("index_item")
@@ -151,8 +154,8 @@ public class SQLiteDesignAndDataTest {
         ShellSqliteClient client = this.client(file);
         client.start();
         try {
-            client.executeSqlSimple("CREATE TABLE prompt_item (id INTEGER PRIMARY KEY, name TEXT)");
-            client.executeSqlSimple("CREATE VIEW prompt_view AS SELECT id, name FROM prompt_item");
+            client.executeSqlSimple(null, null, "CREATE TABLE prompt_item (id INTEGER PRIMARY KEY, name TEXT)");
+            client.executeSqlSimple(null, null, "CREATE VIEW prompt_view AS SELECT id, name FROM prompt_item");
 
             ShellSqliteQueryUtil.refreshIndex(client);
             this.awaitQueryIndex(() -> ShellSqliteQueryUtil.getDatabases(client.iid()).contains("main")
@@ -222,13 +225,13 @@ public class SQLiteDesignAndDataTest {
         ShellSqliteClient client = this.client(file);
         client.start();
         try {
-            client.executeSqlSimple("CREATE TABLE T_COLLECT (id INTEGER PRIMARY KEY, name TEXT)");
-            client.executeSqlSimple("CREATE VIEW func5 AS SELECT * FROM T_COLLECT");
-            client.executeSqlSimple("CREATE TRIGGER trg_func5 INSTEAD OF INSERT ON func5 BEGIN SELECT 1; END");
-            client.executeSqlSimple("PRAGMA legacy_alter_table=ON");
-            client.executeSqlSimple("ALTER TABLE T_COLLECT RENAME TO T_COLLECT_OLD");
-            client.executeSqlSimple("PRAGMA legacy_alter_table=OFF");
-            client.executeSqlSimple("CREATE TABLE T_FILE_COLLECT (id INTEGER PRIMARY KEY)");
+            client.executeSqlSimple(null, null, "CREATE TABLE T_COLLECT (id INTEGER PRIMARY KEY, name TEXT)");
+            client.executeSqlSimple(null, null, "CREATE VIEW func5 AS SELECT * FROM T_COLLECT");
+            client.executeSqlSimple(null, null, "CREATE TRIGGER trg_func5 INSTEAD OF INSERT ON func5 BEGIN SELECT 1; END");
+            client.executeSqlSimple(null, null, "PRAGMA legacy_alter_table=ON");
+            client.executeSqlSimple(null, null, "ALTER TABLE T_COLLECT RENAME TO T_COLLECT_OLD");
+            client.executeSqlSimple(null, null, "PRAGMA legacy_alter_table=OFF");
+            client.executeSqlSimple(null, null, "CREATE TABLE T_FILE_COLLECT (id INTEGER PRIMARY KEY)");
 
             client.renameTable(null, null, "T_FILE_COLLECT", "T_FILE_COLLECT1");
 
@@ -254,8 +257,8 @@ public class SQLiteDesignAndDataTest {
         ShellSqliteClient client = this.client(file);
         client.start();
         try {
-            client.executeSqlSimple("CREATE TABLE view_source (id INTEGER PRIMARY KEY, name TEXT)");
-            client.executeSqlSimple("CREATE VIEW broken_view AS SELECT * FROM missing_view_source");
+            client.executeSqlSimple(null, null, "CREATE TABLE view_source (id INTEGER PRIMARY KEY, name TEXT)");
+            client.executeSqlSimple(null, null, "CREATE VIEW broken_view AS SELECT * FROM missing_view_source");
 
             SQLiteView view = client.<SQLiteView>selectView(null, null, "broken_view");
 
@@ -285,9 +288,9 @@ public class SQLiteDesignAndDataTest {
         ShellSqliteClient client = this.client(file);
         client.start();
         try {
-            client.executeSqlSimple("CREATE TABLE filter_item ("
+            client.executeSqlSimple(null, null, "CREATE TABLE filter_item ("
                     + "id INTEGER PRIMARY KEY, name TEXT, age INTEGER, note TEXT)");
-            client.executeSqlSimple("INSERT INTO filter_item (name, age, note) VALUES "
+            client.executeSqlSimple(null, null, "INSERT INTO filter_item (name, age, note) VALUES "
                     + "('Alice', 30, 'red'), ('Bob', 20, NULL), ('Carol', 40, ''), "
                     + "('Dave', 25, 'blue'), ('Eve', 35, NULL)");
             List<SQLiteColumn> columns = client.selectColumns(new DBColumnSelectParam(null, null, "filter_item"));
@@ -359,8 +362,10 @@ public class SQLiteDesignAndDataTest {
             table.setName("person");
             table.setColumns(List.of(id, name, price, quantity, amount));
             table.setConstraints("CHECK (price >= 0)");
-            client.createTable(table);
-            client.executeSqlSimple("INSERT INTO person (name, price, quantity) VALUES ('Ada', 2, 3)");
+            DBTableCreateParam<SQLiteTable> createParam = new DBTableCreateParam<>(table);
+            createParam.setColumns(new DBColumns<>(table.getColumns()));
+            client.createTable(createParam);
+            client.executeSqlSimple(null, null, "INSERT INTO person (name, price, quantity) VALUES ('Ada', 2, 3)");
 
             SQLiteColumn note = this.column("note", "TEXT", false, false, false);
             table.setColumns(new ArrayList<>(List.of(id, name, price, quantity, amount, note)));
@@ -379,7 +384,7 @@ public class SQLiteDesignAndDataTest {
             dependent.setName("person_view_dependent");
             dependent.setDefinition("SELECT * FROM person_view");
             client.saveView(null, null, null, dependent);
-            client.executeSqlSimple("CREATE TRIGGER person_dependent_insert INSTEAD OF INSERT ON "
+            client.executeSqlSimple(null, null, "CREATE TRIGGER person_dependent_insert INSTEAD OF INSERT ON "
                     + "person_view_dependent BEGIN SELECT NEW.name; END");
             SQLiteView renamed = new SQLiteView();
             renamed.setName("person_renamed");
@@ -581,7 +586,7 @@ public class SQLiteDesignAndDataTest {
         ShellSqliteClient client = this.client(file);
         client.start();
         try {
-            client.executeSqlSimple("CREATE TABLE parent (id INTEGER PRIMARY KEY)");
+            client.executeSqlSimple(null, null, "CREATE TABLE parent (id INTEGER PRIMARY KEY)");
             List<SQLiteColumn> columns = List.of(
                     this.column("id", "INTEGER", true, false, true),
                     this.column("parent_id", "INTEGER", false, false, false),
@@ -597,7 +602,7 @@ public class SQLiteDesignAndDataTest {
             check.setClause("amount >= 0");
             String constraints = foreignKey.toConstraintSql() + ",\n" + check.toConstraintSql()
                     + ",\nUNIQUE (parent_id, amount)";
-            client.executeSqlSimple(SQLiteTableCreateSqlGenerator.createTable("child", columns, constraints, false, false));
+            client.executeSqlSimple(null, null, SQLiteTableCreateSqlGenerator.createTable("child", columns, constraints, false, false));
             String ddl = client.showCreate("child");
             assertEquals(1, SQLiteColumnDefinitionParser.foreignKeys(ddl).size());
             assertEquals(1, SQLiteColumnDefinitionParser.checks(ddl).size());
@@ -620,10 +625,10 @@ public class SQLiteDesignAndDataTest {
         ShellSqliteClient client = this.client(file);
         client.start();
         try {
-            client.executeSqlSimple("CREATE TABLE \"aa\" ("
+            client.executeSqlSimple(null, null, "CREATE TABLE \"aa\" ("
                     + "\"id\" INTEGER PRIMARY KEY AUTOINCREMENT, "
                     + "\"age\" TEXT CHECK (age > 5))");
-            client.executeSqlSimple("INSERT INTO \"aa\" (\"age\") VALUES ('6')");
+            client.executeSqlSimple(null, null, "INSERT INTO \"aa\" (\"age\") VALUES ('6')");
 
             SQLiteTable table = client.<SQLiteTable>selectTable(null, null, "aa");
             List<SQLiteColumn> columns = client.selectColumns(new DBColumnSelectParam(null, null, "aa"));
@@ -660,11 +665,11 @@ public class SQLiteDesignAndDataTest {
         ShellSqliteClient client = this.client(file);
         client.start();
         try {
-            client.executeSqlSimple("PRAGMA foreign_keys=ON");
-            client.executeSqlSimple("CREATE TABLE t2 (id INTEGER PRIMARY KEY)");
-            client.executeSqlSimple("CREATE TABLE test2 ("
+            client.executeSqlSimple(null, null, "PRAGMA foreign_keys=ON");
+            client.executeSqlSimple(null, null, "CREATE TABLE t2 (id INTEGER PRIMARY KEY)");
+            client.executeSqlSimple(null, null, "CREATE TABLE test2 ("
                     + "t2_id INTEGER, a TEXT, id INTEGER PRIMARY KEY)");
-            client.executeSqlSimple("INSERT INTO test2 (t2_id, a, id) VALUES (1, 'value', 1)");
+            client.executeSqlSimple(null, null, "INSERT INTO test2 (t2_id, a, id) VALUES (1, 'value', 1)");
 
             SQLiteTable table = client.<SQLiteTable>selectTable(null, null, "test2");
             table.setColumns(client.selectColumns(new DBColumnSelectParam(null, null, "test2")));
@@ -697,12 +702,12 @@ public class SQLiteDesignAndDataTest {
         ShellSqliteClient client = this.client(file, false);
         client.start();
         try {
-            client.executeSqlSimple("CREATE TABLE item (id INTEGER PRIMARY KEY)");
+            client.executeSqlSimple(null, null, "CREATE TABLE item (id INTEGER PRIMARY KEY)");
             SQLiteView view = new SQLiteView();
             view.setName("item_view");
             view.setDefinition("SELECT id FROM item");
             client.saveView(null, null, null, view);
-            assertFalse(client.database().isForeignKeys());
+            assertFalse(client.database(client.defaultDatabaseName()).isForeignKeys());
         } finally {
             client.close();
         }
@@ -720,9 +725,9 @@ public class SQLiteDesignAndDataTest {
         ShellSqliteClient client = this.client(file);
         client.start();
         try {
-            client.executeSqlSimple("CREATE TABLE generated (id INTEGER PRIMARY KEY, price REAL, "
+            client.executeSqlSimple(null, null, "CREATE TABLE generated (id INTEGER PRIMARY KEY, price REAL, "
                     + "amount REAL GENERATED ALWAYS AS (price * 2) VIRTUAL)");
-            client.executeSqlSimple("INSERT INTO generated (price) VALUES (3)");
+            client.executeSqlSimple(null, null, "INSERT INTO generated (price) VALUES (3)");
             Path directory = Files.createTempDirectory("easyshell-sqlite-generated-output-");
             SQLiteDataExportTable exportTable = new SQLiteDataExportTable();
             exportTable.setName("generated");
@@ -753,12 +758,12 @@ public class SQLiteDesignAndDataTest {
         ShellSqliteClient client = this.client(file);
         client.start();
         try {
-            client.executeSqlSimple("CREATE TABLE item (id INTEGER PRIMARY KEY, name TEXT NOT NULL)");
-            client.executeSqlSimple("CREATE INDEX idx_item_name ON item(name)");
-            client.executeSqlSimple("CREATE VIEW item_view AS SELECT id, name FROM item");
-            client.executeSqlSimple("CREATE TRIGGER item_view_insert INSTEAD OF INSERT ON item_view "
+            client.executeSqlSimple(null, null, "CREATE TABLE item (id INTEGER PRIMARY KEY, name TEXT NOT NULL)");
+            client.executeSqlSimple(null, null, "CREATE INDEX idx_item_name ON item(name)");
+            client.executeSqlSimple(null, null, "CREATE VIEW item_view AS SELECT id, name FROM item");
+            client.executeSqlSimple(null, null, "CREATE TRIGGER item_view_insert INSTEAD OF INSERT ON item_view "
                     + "BEGIN INSERT INTO item(name) VALUES (NEW.name); END");
-            client.executeSqlSimple("INSERT INTO item (name) VALUES ('one'), ('two')");
+            client.executeSqlSimple(null, null, "INSERT INTO item (name) VALUES ('one'), ('two')");
             Path directory = Files.createTempDirectory("easyshell-sqlite-output-");
             SQLiteDataExportTable exportTable = new SQLiteDataExportTable();
             exportTable.setName("item");
@@ -785,7 +790,7 @@ public class SQLiteDesignAndDataTest {
             viewExportHandler.doAction();
             assertTrue(Files.readString(directory.resolve("item-view.csv")).contains("one"));
 
-            client.executeSqlSimple("CREATE TABLE imported (id INTEGER PRIMARY KEY, name TEXT)");
+            client.executeSqlSimple(null, null, "CREATE TABLE imported (id INTEGER PRIMARY KEY, name TEXT)");
             Path csv = directory.resolve("import.csv");
             Files.writeString(csv, "id,name\n3,three\n");
             SQLiteDataImportFile importFile = new SQLiteDataImportFile();
@@ -815,7 +820,7 @@ public class SQLiteDesignAndDataTest {
             ShellSqliteClient restore = this.client(restoreFile);
             restore.start();
             try {
-                restore.executeSqlSimple(dumpSql);
+                restore.executeSqlSimple(null, null, dumpSql);
                 assertEquals(2, restore.selectRowCount("item"));
                 assertNotNull(restore.<SQLiteView>selectView(null, null, "item_view"));
                 assertNotNull(restore.showCreate("item_view_insert"));
@@ -858,17 +863,17 @@ public class SQLiteDesignAndDataTest {
         source.start();
         target.start();
         try {
-            source.executeSqlSimple("CREATE TABLE item (id INTEGER PRIMARY KEY, name TEXT, "
+            source.executeSqlSimple(null, null, "CREATE TABLE item (id INTEGER PRIMARY KEY, name TEXT, "
                     + "CONSTRAINT name_not_empty CHECK (length(name) > 0))");
-            source.executeSqlSimple("CREATE INDEX idx_item_name ON item(name)");
-            source.executeSqlSimple("INSERT INTO item (name) VALUES ('transported')");
-            source.executeSqlSimple("CREATE VIEW item_view AS SELECT id, name FROM item");
-            source.executeSqlSimple("CREATE TRIGGER item_view_insert INSTEAD OF INSERT ON item_view "
+            source.executeSqlSimple(null, null, "CREATE INDEX idx_item_name ON item(name)");
+            source.executeSqlSimple(null, null, "INSERT INTO item (name) VALUES ('transported')");
+            source.executeSqlSimple(null, null, "CREATE VIEW item_view AS SELECT id, name FROM item");
+            source.executeSqlSimple(null, null, "CREATE TRIGGER item_view_insert INSTEAD OF INSERT ON item_view "
                     + "BEGIN INSERT INTO item(name) VALUES (NEW.name); END");
-            source.executeSqlSimple("CREATE TABLE audit (message TEXT)");
-            source.executeSqlSimple("CREATE TRIGGER item_audit AFTER INSERT ON item "
+            source.executeSqlSimple(null, null, "CREATE TABLE audit (message TEXT)");
+            source.executeSqlSimple(null, null, "CREATE TRIGGER item_audit AFTER INSERT ON item "
                     + "BEGIN INSERT INTO audit(message) VALUES (NEW.name); END");
-            source.executeSqlSimple("CREATE TABLE auto_item (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT)");
+            source.executeSqlSimple(null, null, "CREATE TABLE auto_item (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT)");
             SQLiteDataTransportHandler handler = new SQLiteDataTransportHandler();
             handler.setSourceClient(source);
             handler.setTargetClient(target);

@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.trees.db2.table;
 
 import cn.oyzh.common.dto.Paging;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.column.Db2Column;
@@ -31,7 +32,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellDb2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTreeItemValue, Db2Table, ShellDb2Client, ShellDb2TablesTreeItem> {
+public class ShellDb2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTreeItemValue, Db2Table, ShellDb2Client, ShellDBTableGroupTreeItem<ShellDb2Client>> {
 
     /**
      * 表列信息缓存
@@ -97,7 +98,7 @@ public class ShellDb2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTre
      */
     @Override
     public ShellDb2SchemaTreeItem dbItem() {
-        return this.parent().parent();
+        return (ShellDb2SchemaTreeItem) this.parent().parent();
     }
 
     // 旧实现：已由父类 ShellDBTableTreeItem#open/#design 统一为模板方法，原文注释保留待清理
@@ -182,76 +183,81 @@ public class ShellDb2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTre
     //        StageManager.showMask(this.getWindow(), () -> this.doCloneTable(includeRecord));
     //    }
 
-    /**
-     * 执行克隆表
-     *
-     * @param includeRecord 是否包含记录
-     */
-    @Override
-    protected void doCloneTable(boolean includeRecord) {
-        try {
-            String cloneTable = this.cloneName();
-            this.dbItem().cloneTable(this.tableName(), cloneTable, includeRecord);
-            Db2Table table = this.dbItem().selectTable(cloneTable);
-            this.parent().addTable(table);
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
-        }
-    }
+    // 已上移到基类：克隆流程（复制 → 重新查询 → 挂载到分组）由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 执行克隆表
+//      *
+//      * @param includeRecord 是否包含记录
+//      */
+//     @Override
+//     protected void doCloneTable(boolean includeRecord) {
+//         try {
+//             String cloneTable = this.cloneName();
+//             this.dbItem().cloneTable(this.tableName(), cloneTable, includeRecord);
+//             Db2Table table = this.dbItem().selectTable(cloneTable);
+//             this.parent().addTable(table);
+//         } catch (Exception ex) {
+//             MessageBox.exception(ex, this.getWindow());
+//         }
+//     }
 
     // 已由父类 ShellDBTableTreeItem 的统一实现取代，原文注释保留待清理。
     //    public void showInfo() {
     //        ShellInfoViewFactory.tableInfo(this::loadTableInfo);
     //    }
 
-    @Override
-    protected ShellInfoTable loadTableInfo() {
-        Db2Table table = this.dbItem().selectTable(this.tableName());
-        if (table == null) {
-            return null;
-        }
-        return ShellInfoTable.of(DBDialect.DB2, table.getName())
-                .comment(table.getComment())
-                .tableSpace(table.getTableSpace())
-                .createDefinition(table.getCreateDefinition());
-    }
+// @Override
+    // 已上移到基类：表信息（注释/表空间/建表语句）由 ShellDBTableTreeItem#loadTableInfo 统一实现，原文注释保留待清理。
+//     @Override
+//     protected ShellInfoTable loadTableInfo() {
+//         Db2Table table = this.dbItem().selectTable(this.tableName());
+//         if (table == null) {
+//             return null;
+//         }
+//         return ShellInfoTable.of(DBDialect.DB2, table.getName())
+//                 .comment(table.getComment())
+//                 .tableSpace(table.getTableSpace())
+//                 .createDefinition(table.getCreateDefinition());
+//     }
 
-    @Override
-    public void loadChild() {
-        try {
-            Db2Table table = this.client().selectTable(null, this.dbName(), this.tableName());
-            if (table != null) {
-                this.value().copy(table);
-            }
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
-        }
-    }
+// @Override
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     public void loadChild() {
+//         try {
+//             Db2Table table = this.client().selectTable(null, this.dbName(), this.tableName());
+//             if (table != null) {
+//                 this.value().copy(table);
+//             }
+//         } catch (Exception ex) {
+//             MessageBox.exception(ex, this.getWindow());
+//         }
+//     }
 
-    /**
-     * 分页查询记录
-     *
-     * @param pageNo  页码
-     * @param limit   每页数量
-     * @param filters 过滤条件
-     * @param columns 列
-     * @return 分页数据
-     */
-    public Paging<Db2Record> recordPage(long pageNo, long limit, List<Db2RecordFilter> filters, List<Db2Column> columns) {
-        DBRecordSelectParam<Db2Column, Db2RecordPrimaryKey> param = new DBRecordSelectParam<>(null, this.dbName());
-        param.setLimit(limit);
-        param.setFilters(filters);
-        param.setColumns(columns);
-        param.setDbName(this.dbName());
-        param.setSchema(this.schema());
-        param.setStart(pageNo * limit);
-        param.setTableName(this.tableName());
-        List<Db2Record> rows = this.client().selectRecords(param);
-        long count = this.client().selectRecordCount(param);
-        Paging<Db2Record> paging = new Paging<>(rows, limit, count);
-        paging.currentPage(pageNo);
-        return paging;
-    }
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 分页查询记录
+//      *
+//      * @param pageNo  页码
+//      * @param limit   每页数量
+//      * @param filters 过滤条件
+//      * @param columns 列
+//      * @return 分页数据
+//      */
+//     public Paging<Db2Record> recordPage(long pageNo, long limit, List<Db2RecordFilter> filters, List<Db2Column> columns) {
+//         DBRecordSelectParam<Db2Column, Db2RecordPrimaryKey> param = new DBRecordSelectParam<>(null, this.dbName());
+//         param.setLimit(limit);
+//         param.setFilters(filters);
+//         param.setColumns(columns);
+//         param.setDbName(this.dbName());
+//         param.setSchema(this.schema());
+//         param.setStart(pageNo * limit);
+//         param.setTableName(this.tableName());
+//         List<Db2Record> rows = this.client().selectRecords(param);
+//         long count = this.client().selectRecordCount(param);
+//         Paging<Db2Record> paging = new Paging<>(rows, limit, count);
+//         paging.currentPage(pageNo);
+//         return paging;
+//     }
 
     // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
     //    /**
@@ -341,109 +347,116 @@ public class ShellDb2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTre
     //        return !this.columns.primaryKeys().isEmpty();
     //    }
 
-    /**
-     * 新增记录
-     *
-     * @param recordData 记录数据
-     * @return 影响行数
-     */
-    public long insertRecord(DBRecordData recordData) {
-        return this.insertRecord(recordData, null);
-    }
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 新增记录
+//      *
+//      * @param recordData 记录数据
+//      * @return 影响行数
+//      */
+//     public long insertRecord(DBRecordData recordData) {
+//         return this.insertRecord(recordData, null);
+//     }
 
-    /**
-     * 新增记录
-     *
-     * @param recordData 记录数据
-     * @param primaryKey 主键
-     * @return 影响行数
-     */
-    public long insertRecord(DBRecordData recordData, Db2RecordPrimaryKey primaryKey) {
-        DBRecordInsertParam<Db2RecordPrimaryKey> param = new DBRecordInsertParam<>(this.dbName(), this.schema());
-        param.setRecord(recordData);
-        param.setDbName(this.dbName());
-        param.setSchema(this.schema());
-        param.setPrimaryKey(primaryKey);
-        param.setTableName(this.tableName());
-        return this.client().insertRecord(param);
-    }
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 新增记录
+//      *
+//      * @param recordData 记录数据
+//      * @param primaryKey 主键
+//      * @return 影响行数
+//      */
+//     public long insertRecord(DBRecordData recordData, Db2RecordPrimaryKey primaryKey) {
+//         DBRecordInsertParam<Db2RecordPrimaryKey> param = new DBRecordInsertParam<>(this.dbName(), this.schema());
+//         param.setRecord(recordData);
+//         param.setDbName(this.dbName());
+//         param.setSchema(this.schema());
+//         param.setPrimaryKey(primaryKey);
+//         param.setTableName(this.tableName());
+//         return this.client().insertRecord(param);
+//     }
 
-    /**
-     * 删除记录
-     *
-     * @param recordData 记录数据
-     * @return 影响行数
-     */
-    public long deleteRecord(DBRecordData recordData) {
-        DBRecordDeleteParam<?> param = new DBRecordDeleteParam<>(this.dbName(), this.schema());
-        param.setDbName(this.dbName());
-        param.setSchema(this.schema());
-        param.setTableName(this.tableName());
-        param.setRecord(recordData);
-        return this.client().deleteRecord(param);
-    }
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 删除记录
+//      *
+//      * @param recordData 记录数据
+//      * @return 影响行数
+//      */
+//     public long deleteRecord(DBRecordData recordData) {
+//         DBRecordDeleteParam<?> param = new DBRecordDeleteParam<>(this.dbName(), this.schema());
+//         param.setDbName(this.dbName());
+//         param.setSchema(this.schema());
+//         param.setTableName(this.tableName());
+//         param.setRecord(recordData);
+//         return this.client().deleteRecord(param);
+//     }
 
-    /**
-     * 删除记录
-     *
-     * @param primaryKey 主键
-     * @return 影响行数
-     */
-    public long deleteRecord(Db2RecordPrimaryKey primaryKey) {
-        DBRecordDeleteParam<Db2RecordPrimaryKey> param = new DBRecordDeleteParam<>(this.dbName(), this.schema());
-        param.setDbName(this.dbName());
-        param.setSchema(this.schema());
-        param.setTableName(this.tableName());
-        param.setPrimaryKey(primaryKey);
-        return this.client().deleteRecord(param);
-    }
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 删除记录
+//      *
+//      * @param primaryKey 主键
+//      * @return 影响行数
+//      */
+//     public long deleteRecord(Db2RecordPrimaryKey primaryKey) {
+//         DBRecordDeleteParam<Db2RecordPrimaryKey> param = new DBRecordDeleteParam<>(this.dbName(), this.schema());
+//         param.setDbName(this.dbName());
+//         param.setSchema(this.schema());
+//         param.setTableName(this.tableName());
+//         param.setPrimaryKey(primaryKey);
+//         return this.client().deleteRecord(param);
+//     }
 
-    /**
-     * 查询记录
-     *
-     * @param primaryKey 主键
-     * @return 记录
-     */
-    public Db2Record selectRecord(Db2RecordPrimaryKey primaryKey) {
-        DBRecordSelectParam<Db2Column, Db2RecordPrimaryKey> param = new DBRecordSelectParam<>(null, this.dbName());
-        param.setDbName(this.dbName());
-        param.setSchema(this.schema());
-        param.setTableName(this.tableName());
-        param.setPrimaryKey(primaryKey);
-        return this.client().selectRecord(param);
-    }
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 查询记录
+//      *
+//      * @param primaryKey 主键
+//      * @return 记录
+//      */
+//     public Db2Record selectRecord(Db2RecordPrimaryKey primaryKey) {
+//         DBRecordSelectParam<Db2Column, Db2RecordPrimaryKey> param = new DBRecordSelectParam<>(null, this.dbName());
+//         param.setDbName(this.dbName());
+//         param.setSchema(this.schema());
+//         param.setTableName(this.tableName());
+//         param.setPrimaryKey(primaryKey);
+//         return this.client().selectRecord(param);
+//     }
 
-    /**
-     * 修改记录
-     *
-     * @param recordData 记录数据
-     * @param primaryKey 主键
-     * @return 影响行数
-     */
-    public long updateRecord(DBRecordData recordData, Db2RecordPrimaryKey primaryKey) {
-        DBRecordUpdateParam<Db2RecordPrimaryKey> param = new DBRecordUpdateParam<>(this.dbName(), this.schema());
-        param.setDbName(this.dbName());
-        param.setSchema(this.schema());
-        param.setTableName(this.tableName());
-        param.setPrimaryKey(primaryKey);
-        param.setUpdateRecord(recordData);
-        return this.client().updateRecord(param);
-    }
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 修改记录
+//      *
+//      * @param recordData 记录数据
+//      * @param primaryKey 主键
+//      * @return 影响行数
+//      */
+//     public long updateRecord(DBRecordData recordData, Db2RecordPrimaryKey primaryKey) {
+//         DBRecordUpdateParam<Db2RecordPrimaryKey> param = new DBRecordUpdateParam<>(this.dbName(), this.schema());
+//         param.setDbName(this.dbName());
+//         param.setSchema(this.schema());
+//         param.setTableName(this.tableName());
+//         param.setPrimaryKey(primaryKey);
+//         param.setUpdateRecord(recordData);
+//         return this.client().updateRecord(param);
+//     }
 
-    /**
-     * 修改记录
-     *
-     * @param recordData         记录数据
-     * @param originalRecordData 原始记录数据
-     * @return 影响行数
-     */
-    public long updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
-        DBRecordUpdateParam<Db2RecordPrimaryKey> param = new DBRecordUpdateParam<>(this.dbName(), this.schema());
-        param.setDbName(this.dbName());
-        param.setSchema(this.schema());
-        param.setTableName(this.tableName());
-        param.setUpdateRecord(recordData);
-        param.setRecord(originalRecordData);
-        return this.client().updateRecord(param);
-    }
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 修改记录
+//      *
+//      * @param recordData         记录数据
+//      * @param originalRecordData 原始记录数据
+//      * @return 影响行数
+//      */
+//     public long updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
+//         DBRecordUpdateParam<Db2RecordPrimaryKey> param = new DBRecordUpdateParam<>(this.dbName(), this.schema());
+//         param.setDbName(this.dbName());
+//         param.setSchema(this.schema());
+//         param.setTableName(this.tableName());
+//         param.setUpdateRecord(recordData);
+//         param.setRecord(originalRecordData);
+//         return this.client().updateRecord(param);
+//     }
 }

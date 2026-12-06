@@ -9,13 +9,13 @@
 //import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
 //import cn.oyzh.easyshell.trees.type.ShellTypeTreeItem;
 //import cn.oyzh.easyshell.trees.type.ShellTypesTreeItem;
-//import cn.oyzh.easyshell.trees.oracle.function.ShellOracleFunctionsTreeItem;
-//import cn.oyzh.easyshell.trees.oracle.procedure.ShellOracleProceduresTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBProcedureGroupTreeItem;
 //import cn.oyzh.easyshell.trees.oracle.query.ShellOracleQueriesTreeItem;
 //import cn.oyzh.easyshell.trees.oracle.root.ShellOracleRootTreeItem;
 //import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
-//import cn.oyzh.easyshell.trees.oracle.table.ShellOracleTablesTreeItem;
-//import cn.oyzh.easyshell.trees.oracle.view.ShellOracleViewsTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
 //import cn.oyzh.fx.gui.tree.view.RichTreeItem;
 //import cn.oyzh.fx.gui.tree.view.RichTreeItemFilter;
 //import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
@@ -59,12 +59,12 @@
 //        }
 //        // 部分节点不参与过滤
 //        if (item instanceof ShellOracleRootTreeItem
-//                || item instanceof ShellOracleViewsTreeItem
-//                || item instanceof ShellOracleTablesTreeItem
+//                || item instanceof ShellDBViewGroupTreeItem<ShellOracleClient>
+//                || item instanceof ShellDBTableGroupTreeItem<ShellOracleClient>
 //                || item instanceof ShellOracleQueriesTreeItem
 //                || item instanceof ShellOracleSchemaTreeItem
-//                || item instanceof ShellOracleFunctionsTreeItem
-//                || item instanceof ShellOracleProceduresTreeItem) {
+//                || item instanceof ShellDBFunctionGroupTreeItem<ShellOracleClient>
+//                || item instanceof ShellDBProcedureGroupTreeItem<ShellOracleClient>) {
 //            return true;
 //        }
 //        // 键节点

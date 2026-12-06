@@ -14,20 +14,20 @@
 // * @author oyzh
 // * @since 2026-10-09
 // */
-//public class ShellMariadbTablesTreeItemValue extends RichTreeItemValue {
+//public class ShellDBTableGroupTreeItem<ShellMariadbClient>Value extends RichTreeItemValue {
 //
 //    /**
 //     * 构造表类型节点值
 //     *
 //     * @param item 表类型节点
 //     */
-//    public ShellMariadbTablesTreeItemValue(ShellMariadbTablesTreeItem item) {
+//    public ShellDBTableGroupTreeItem<ShellMariadbClient>Value(ShellDBTableGroupTreeItem<ShellMariadbClient> item) {
 //        super(item);
 //    }
 //
 //    @Override
-//    public ShellMariadbTablesTreeItem item() {
-//        return (ShellMariadbTablesTreeItem) super.item();
+//    public ShellDBTableGroupTreeItem<ShellMariadbClient> item() {
+//        return (ShellDBTableGroupTreeItem<ShellMariadbClient>) super.item();
 //    }
 //
 //    @Override

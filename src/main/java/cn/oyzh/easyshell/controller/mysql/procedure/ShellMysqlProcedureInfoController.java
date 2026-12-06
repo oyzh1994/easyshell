@@ -4,7 +4,7 @@
 //
 //import cn.oyzh.easyshell.mysql.procedure.MysqlProcedure;
 //import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
-//import cn.oyzh.easyshell.trees.mysql.procedure.ShellMysqlProcedureTreeItem;
+//import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
 //import cn.oyzh.fx.editor.incubator.Editor;
 //import cn.oyzh.fx.gui.text.area.ReadOnlyTextArea;
 //import cn.oyzh.fx.gui.text.field.ReadOnlyTextField;
@@ -58,7 +58,7 @@
 //    /**
 //     * 过程节点
 //     */
-//    private ShellMysqlProcedureTreeItem treeItem;
+//    private ShellDBProcedureTreeItem<ShellMysqlClient> treeItem;
 //
 //    /**
 //     * 初始化信息

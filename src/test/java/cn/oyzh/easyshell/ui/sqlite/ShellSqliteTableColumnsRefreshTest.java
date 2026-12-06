@@ -60,7 +60,7 @@ public class ShellSqliteTableColumnsRefreshTest {
         ShellSqliteClient client = this.client(file);
         client.start();
         try {
-            client.executeSqlSimple("CREATE TABLE item (id INTEGER PRIMARY KEY, name TEXT)");
+            client.executeSqlSimple(null, null, "CREATE TABLE item (id INTEGER PRIMARY KEY, name TEXT)");
 
             AtomicReference<Throwable> error = new AtomicReference<>();
             CountDownLatch done = new CountDownLatch(1);
@@ -73,11 +73,11 @@ public class ShellSqliteTableColumnsRefreshTest {
                     assertNotNull(item);
                     assertEquals(2, item.columns().size());
 
-                    client.executeSqlSimple("ALTER TABLE item ADD COLUMN age INTEGER");
+                    client.executeSqlSimple(null, null, "ALTER TABLE item ADD COLUMN age INTEGER");
                     assertEquals(3, item.columns().size());
                     assertNotNull(item.columns().column("age"));
 
-                    client.executeSqlSimple("ALTER TABLE item DROP COLUMN name");
+                    client.executeSqlSimple(null, null, "ALTER TABLE item DROP COLUMN name");
                     assertEquals(2, item.columns().size());
                     assertFalse(item.columns().columnNames().contains("name"));
                 } catch (Throwable ex) {
@@ -108,8 +108,8 @@ public class ShellSqliteTableColumnsRefreshTest {
         ShellSqliteClient client = this.client(file);
         client.start();
         try {
-            client.executeSqlSimple("CREATE TABLE item (id INTEGER PRIMARY KEY, name TEXT)");
-            client.executeSqlSimple("INSERT INTO item(id, name) VALUES (1, 'before')");
+            client.executeSqlSimple(null, null, "CREATE TABLE item (id INTEGER PRIMARY KEY, name TEXT)");
+            client.executeSqlSimple(null, null, "INSERT INTO item(id, name) VALUES (1, 'before')");
 
             AtomicReference<Throwable> error = new AtomicReference<>();
             CountDownLatch done = new CountDownLatch(1);
@@ -122,7 +122,7 @@ public class ShellSqliteTableColumnsRefreshTest {
                     ShellSqliteTableTreeItem item = treeView.findTableItem("item");
                     assertNotNull(item);
 
-                    SQLiteRecord record = item.recordPage(
+                    SQLiteRecord record = (SQLiteRecord) item.recordPage(
                             0L, 10L, null, item.columns()).dataList().getFirst();
                     SQLiteRecordProperty property =
                             (SQLiteRecordProperty) record.getProperty("name");

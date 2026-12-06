@@ -3,7 +3,7 @@
 //package cn.oyzh.easyshell.controller.db2.procedure;
 //
 //import cn.oyzh.easyshell.db2.procedure.Db2Procedure;
-//import cn.oyzh.easyshell.trees.db2.procedure.ShellDb2ProcedureTreeItem;
+//import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
 //import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 //import cn.oyzh.fx.editor.incubator.Editor;
 //import cn.oyzh.fx.gui.text.area.ReadOnlyTextArea;
@@ -58,7 +58,7 @@
 //    /**
 //     * 过程节点
 //     */
-//    private ShellDb2ProcedureTreeItem treeItem;
+//    private ShellDBProcedureTreeItem<ShellDb2Client> treeItem;
 //
 //    /**
 //     * 初始化信息

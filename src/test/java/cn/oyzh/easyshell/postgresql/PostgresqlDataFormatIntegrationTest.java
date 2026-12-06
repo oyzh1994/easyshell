@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.postgresql;
 
+import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.data.db.file.ShellDBCsvTypeFileWriter;
 import cn.oyzh.easyshell.data.db.file.ShellDBExcelTypeFileWriter;

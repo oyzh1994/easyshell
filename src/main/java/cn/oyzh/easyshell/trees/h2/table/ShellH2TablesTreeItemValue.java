@@ -14,20 +14,20 @@
 // * @author oyzh
 // * @since 2026-11-02
 // */
-//public class ShellH2TablesTreeItemValue extends RichTreeItemValue {
+//public class ShellDBTableGroupTreeItem<ShellH2Client>Value extends RichTreeItemValue {
 //
 //    /**
 //     * 构造表类型节点值
 //     *
 //     * @param item 表类型节点
 //     */
-//    public ShellH2TablesTreeItemValue(ShellH2TablesTreeItem item) {
+//    public ShellDBTableGroupTreeItem<ShellH2Client>Value(ShellDBTableGroupTreeItem<ShellH2Client> item) {
 //        super(item);
 //    }
 //
 //    @Override
-//    public ShellH2TablesTreeItem item() {
-//        return (ShellH2TablesTreeItem) super.item();
+//    public ShellDBTableGroupTreeItem<ShellH2Client> item() {
+//        return (ShellDBTableGroupTreeItem<ShellH2Client>) super.item();
 //    }
 //
 //    @Override

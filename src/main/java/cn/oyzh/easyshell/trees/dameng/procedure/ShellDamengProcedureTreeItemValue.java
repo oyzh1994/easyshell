@@ -12,21 +12,21 @@
 // * @author oyzh
 // * @since 2025-11-06
 // */
-//public class ShellDamengProcedureTreeItemValue extends RichTreeItemValue {
+//public class ShellDBProcedureTreeItem<ShellDamengClient>Value extends RichTreeItemValue {
 //
 //    /**
 //     * 构造达梦数据库树过程节点值
 //     *
 //     * @param item 过程节点
 //     */
-//    public ShellDamengProcedureTreeItemValue(ShellDamengProcedureTreeItem item) {
+//    public ShellDBProcedureTreeItem<ShellDamengClient>Value(ShellDBProcedureTreeItem<ShellDamengClient> item) {
 //        super(item);
 //        this.setRichMode(true);
 //    }
 //
 //    @Override
-//    public ShellDamengProcedureTreeItem item() {
-//        return (ShellDamengProcedureTreeItem) super.item();
+//    public ShellDBProcedureTreeItem<ShellDamengClient> item() {
+//        return (ShellDBProcedureTreeItem<ShellDamengClient>) super.item();
 //    }
 //
 //    @Override

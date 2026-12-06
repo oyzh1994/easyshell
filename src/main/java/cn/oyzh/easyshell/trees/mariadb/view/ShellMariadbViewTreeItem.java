@@ -5,6 +5,7 @@ import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
 import cn.oyzh.common.dto.Paging;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
@@ -29,7 +30,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellMariadbViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeItemValue, MariadbView, ShellMariadbClient, ShellMariadbViewsTreeItem> {
+public class ShellMariadbViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeItemValue, MariadbView, ShellMariadbClient, ShellDBViewGroupTreeItem<ShellMariadbClient>> {
 
     /**
      * 构造视图节点
@@ -59,7 +60,7 @@ public class ShellMariadbViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectT
      */
     @Override
     public ShellMariadbDatabaseTreeItem dbItem() {
-        return this.parent().parent();
+        return (ShellMariadbDatabaseTreeItem) this.parent().parent();
     }
 
     // 旧实现：已由父类 ShellDBViewTreeItem#open/#design 统一为模板方法，原文注释保留待清理
@@ -106,20 +107,21 @@ public class ShellMariadbViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectT
     //        StageManager.showMask(this.getWindow(), this::doCloneView);
     //    }
 
-    /**
-     * 执行克隆视图
-     */
-    @Override
-    protected void doCloneView() {
-        try {
-            String cloneView = this.cloneName();
-            this.dbItem().cloneView(this.viewName(), cloneView);
-            MariadbView view = this.dbItem().selectView(cloneView);
-            this.dbItem().getViewTypeChild().addView(view);
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
-        }
-    }
+    // 已上移到基类：克隆流程（复制 → 重新查询 → 挂载到分组）由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 执行克隆视图
+//      */
+//     @Override
+//     protected void doCloneView() {
+//         try {
+//             String cloneView = this.cloneName();
+//             this.dbItem().cloneView(this.viewName(), cloneView);
+//             MariadbView view = this.dbItem().selectView(cloneView);
+//             this.dbItem().getViewTypeChild().addView(view);
+//         } catch (Exception ex) {
+//             MessageBox.exception(ex, this.getWindow());
+//         }
+//     }
 
     // 已由父类 ShellDBViewTreeItem 的统一实现取代，原文注释保留待清理。
 //    public void showInfo() {
@@ -182,129 +184,137 @@ public class ShellMariadbViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectT
     //        return this.value().isUpdatable();
     //    }
 
-    /**
-     * 分页查询视图记录
-     *
-     * @param pageNo  页码
-     * @param limit   每页大小
-     * @param filters 过滤条件
-     * @param columns 列信息
-     * @return 分页结果
-     */
-    public Paging<MariadbRecord> recordPage(long pageNo, long limit, List<MariadbRecordFilter> filters, List<MariadbColumn> columns) {
-        DBRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = new DBRecordSelectParam<>(this.dbName(), null);
-        param.setLimit(limit);
-        param.setFilters(filters);
-        param.setColumns(columns);
-        param.setStart(pageNo * limit);
-        param.setDbName(this.dbName());
-        param.setTableName(this.viewName());
-        List<MariadbRecord> records = this.client().viewRecords(param);
-        long count = this.client().selectRecordCount(param);
-        Paging<MariadbRecord> paging = new Paging<>(records, limit, count);
-        paging.currentPage(pageNo);
-        return paging;
-    }
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 分页查询视图记录
+//      *
+//      * @param pageNo  页码
+//      * @param limit   每页大小
+//      * @param filters 过滤条件
+//      * @param columns 列信息
+//      * @return 分页结果
+//      */
+//     public Paging<MariadbRecord> recordPage(long pageNo, long limit, List<MariadbRecordFilter> filters, List<MariadbColumn> columns) {
+//         DBRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = new DBRecordSelectParam<>(this.dbName(), null);
+//         param.setLimit(limit);
+//         param.setFilters(filters);
+//         param.setColumns(columns);
+//         param.setStart(pageNo * limit);
+//         param.setDbName(this.dbName());
+//         param.setTableName(this.viewName());
+//         List<MariadbRecord> records = this.client().viewRecords(param);
+//         long count = this.client().selectRecordCount(param);
+//         Paging<MariadbRecord> paging = new Paging<>(records, limit, count);
+//         paging.currentPage(pageNo);
+//         return paging;
+//     }
 
-    /**
-     * 新增视图记录
-     *
-     * @param recordData 记录数据
-     * @return 受影响行数
-     */
-    public long insertRecord(DBRecordData recordData) {
-        return this.insertRecord(recordData, null);
-    }
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 新增视图记录
+//      *
+//      * @param recordData 记录数据
+//      * @return 受影响行数
+//      */
+//     public long insertRecord(DBRecordData recordData) {
+//         return this.insertRecord(recordData, null);
+//     }
 
-    /**
-     * 新增视图记录
-     *
-     * @param recordData 记录数据
-     * @param primaryKey 主键
-     * @return 受影响行数
-     */
-    public long insertRecord(DBRecordData recordData, MariadbRecordPrimaryKey primaryKey) {
-        DBRecordInsertParam<MariadbRecordPrimaryKey> param = new DBRecordInsertParam<>(this.dbName(), null);
-        param.setRecord(recordData);
-        param.setDbName(this.dbName());
-        param.setPrimaryKey(primaryKey);
-        param.setTableName(this.viewName());
-        return this.client().insertRecord(param);
-    }
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 新增视图记录
+//      *
+//      * @param recordData 记录数据
+//      * @param primaryKey 主键
+//      * @return 受影响行数
+//      */
+//     public long insertRecord(DBRecordData recordData, MariadbRecordPrimaryKey primaryKey) {
+//         DBRecordInsertParam<MariadbRecordPrimaryKey> param = new DBRecordInsertParam<>(this.dbName(), null);
+//         param.setRecord(recordData);
+//         param.setDbName(this.dbName());
+//         param.setPrimaryKey(primaryKey);
+//         param.setTableName(this.viewName());
+//         return this.client().insertRecord(param);
+//     }
 
-    /**
-     * 删除视图记录
-     *
-     * @param recordData 记录数据
-     * @return 受影响行数
-     */
-    public long deleteRecord(DBRecordData recordData) {
-        DBRecordDeleteParam<MariadbRecordPrimaryKey> param = new DBRecordDeleteParam<>(this.dbName(), null);
-        param.setRecord(recordData);
-        param.setDbName(this.dbName());
-        param.setTableName(this.viewName());
-        return this.client().deleteRecord(param);
-    }
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 删除视图记录
+//      *
+//      * @param recordData 记录数据
+//      * @return 受影响行数
+//      */
+//     public long deleteRecord(DBRecordData recordData) {
+//         DBRecordDeleteParam<MariadbRecordPrimaryKey> param = new DBRecordDeleteParam<>(this.dbName(), null);
+//         param.setRecord(recordData);
+//         param.setDbName(this.dbName());
+//         param.setTableName(this.viewName());
+//         return this.client().deleteRecord(param);
+//     }
 
-    /**
-     * 删除视图记录
-     *
-     * @param primaryKey 主键
-     * @return 受影响行数
-     */
-    public long deleteRecord(MariadbRecordPrimaryKey primaryKey) {
-        DBRecordDeleteParam<MariadbRecordPrimaryKey> param = new DBRecordDeleteParam<>(this.dbName(), null);
-        param.setDbName(this.dbName());
-        param.setTableName(this.viewName());
-        param.setPrimaryKey(primaryKey);
-        return this.client().deleteRecord(param);
-    }
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 删除视图记录
+//      *
+//      * @param primaryKey 主键
+//      * @return 受影响行数
+//      */
+//     public long deleteRecord(MariadbRecordPrimaryKey primaryKey) {
+//         DBRecordDeleteParam<MariadbRecordPrimaryKey> param = new DBRecordDeleteParam<>(this.dbName(), null);
+//         param.setDbName(this.dbName());
+//         param.setTableName(this.viewName());
+//         param.setPrimaryKey(primaryKey);
+//         return this.client().deleteRecord(param);
+//     }
 
-    /**
-     * 查询单条视图记录
-     *
-     * @param primaryKey 主键
-     * @return 视图记录
-     */
-    public MariadbRecord selectRecord(MariadbRecordPrimaryKey primaryKey) {
-        DBRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = new DBRecordSelectParam<>(this.dbName(), null);
-        param.setDbName(this.dbName());
-        param.setTableName(this.viewName());
-        param.setPrimaryKey(primaryKey);
-        return this.client().selectRecord(param);
-    }
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 查询单条视图记录
+//      *
+//      * @param primaryKey 主键
+//      * @return 视图记录
+//      */
+//     public MariadbRecord selectRecord(MariadbRecordPrimaryKey primaryKey) {
+//         DBRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = new DBRecordSelectParam<>(this.dbName(), null);
+//         param.setDbName(this.dbName());
+//         param.setTableName(this.viewName());
+//         param.setPrimaryKey(primaryKey);
+//         return this.client().selectRecord(param);
+//     }
 
-    /**
-     * 更新视图记录
-     *
-     * @param recordData 记录数据
-     * @param primaryKey 主键
-     * @return 受影响行数
-     */
-    public long updateRecord(DBRecordData recordData, MariadbRecordPrimaryKey primaryKey) {
-        DBRecordUpdateParam<MariadbRecordPrimaryKey> param = new DBRecordUpdateParam<>(this.dbName(), null);
-        param.setDbName(this.dbName());
-        param.setTableName(this.viewName());
-        param.setPrimaryKey(primaryKey);
-        param.setUpdateRecord(recordData);
-        return this.client().updateRecord(param);
-    }
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 更新视图记录
+//      *
+//      * @param recordData 记录数据
+//      * @param primaryKey 主键
+//      * @return 受影响行数
+//      */
+//     public long updateRecord(DBRecordData recordData, MariadbRecordPrimaryKey primaryKey) {
+//         DBRecordUpdateParam<MariadbRecordPrimaryKey> param = new DBRecordUpdateParam<>(this.dbName(), null);
+//         param.setDbName(this.dbName());
+//         param.setTableName(this.viewName());
+//         param.setPrimaryKey(primaryKey);
+//         param.setUpdateRecord(recordData);
+//         return this.client().updateRecord(param);
+//     }
 
-    /**
-     * 更新视图记录
-     *
-     * @param recordData         记录数据
-     * @param originalRecordData 原始记录数据
-     * @return 受影响行数
-     */
-    public long updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
-        DBRecordUpdateParam<MariadbRecordPrimaryKey> param = new DBRecordUpdateParam<>(this.dbName(), null);
-        param.setDbName(this.dbName());
-        param.setTableName(this.viewName());
-        param.setUpdateRecord(recordData);
-        param.setRecord(originalRecordData);
-        return this.client().updateRecord(param);
-    }
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 更新视图记录
+//      *
+//      * @param recordData         记录数据
+//      * @param originalRecordData 原始记录数据
+//      * @return 受影响行数
+//      */
+//     public long updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
+//         DBRecordUpdateParam<MariadbRecordPrimaryKey> param = new DBRecordUpdateParam<>(this.dbName(), null);
+//         param.setDbName(this.dbName());
+//         param.setTableName(this.viewName());
+//         param.setUpdateRecord(recordData);
+//         param.setRecord(originalRecordData);
+//         return this.client().updateRecord(param);
+//     }
 
     // 旧实现：与 connectName() 完全等价（仅别名），已统一为基类 connectName()，原文注释保留待清理
 //    /**

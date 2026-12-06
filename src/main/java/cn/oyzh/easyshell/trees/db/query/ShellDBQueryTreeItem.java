@@ -6,12 +6,13 @@ import cn.oyzh.easyshell.event.db.query.ShellDBQueryEventUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.store.ShellQueryStore;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.ShellQueryUtil;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.CopySVGGlyph;
-import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
+import cn.oyzh.fx.gui.svg.glyph.QuerySVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.menu.FXMenuItem;
@@ -25,16 +26,15 @@ import java.util.Objects;
 /**
  * 数据库查询节点
  * <p>
- * 查询保存在本地，克隆、重命名、删除流程统一，仅打开与事件通知由方言提供。
+ * 查询保存在本地，克隆、重命名、删除流程统一，打开与事件通知也与方言无关，
+ * 因此各方言直接使用本类，不再各自实现一份查询节点。
  *
- * @param <V> 节点值类型
  * @param <C> 客户端类型
- * @param <P> 父节点类型
  * @author oyzh
  * @since 2025-11-06
  */
-public abstract class ShellDBQueryTreeItem<V extends RichTreeItemValue, C extends ShellBaseClient & DBClient, P extends ShellDBQueryGroupTreeItem<C, ?>>
-        extends ShellDBTreeItem<V, C> {
+public class ShellDBQueryTreeItem<C extends ShellBaseClient & DBClient>
+        extends ShellDBTreeItem<ShellDBObjectTreeItemValue, C> {
 
     /**
      * 查询对象
@@ -47,9 +47,10 @@ public abstract class ShellDBQueryTreeItem<V extends RichTreeItemValue, C extend
      * @param treeView 树视图
      * @param value    查询对象
      */
-    protected ShellDBQueryTreeItem(RichTreeView treeView, ShellQuery value) {
+    public ShellDBQueryTreeItem(ShellQuery value, RichTreeView treeView) {
         super(treeView);
         this.value = value;
+        this.setValue(new ShellDBObjectTreeItemValue(this, this::queryName, QuerySVGGlyph::new));
     }
 
     /**
@@ -63,8 +64,8 @@ public abstract class ShellDBQueryTreeItem<V extends RichTreeItemValue, C extend
 
     @SuppressWarnings("unchecked")
     @Override
-    public P parent() {
-        return (P) this.getParent();
+    public ShellDBQueryGroupTreeItem<C> parent() {
+        return (ShellDBQueryGroupTreeItem<C>) (Object) this.getParent();
     }
 
     /**
@@ -183,9 +184,4 @@ public abstract class ShellDBQueryTreeItem<V extends RichTreeItemValue, C extend
     public String database() {
         return this.value().getDbName();
     }
-
-    //    @Override
-    //    public boolean itemVisible() {
-    //        return this.isVisible();
-    //    }
 }

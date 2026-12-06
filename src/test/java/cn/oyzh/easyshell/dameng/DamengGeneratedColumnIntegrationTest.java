@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.dameng;
 
+import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBTableAlertParam;

@@ -12,21 +12,21 @@
 // * @author oyzh
 // * @since 2025-11-06
 // */
-//public class ShellSqlServerProcedureTreeItemValue extends RichTreeItemValue {
+//public class ShellDBProcedureTreeItem<ShellSqlServerClient>Value extends RichTreeItemValue {
 //
 //    /**
 //     * 构造SqlServer数据库树过程节点值
 //     *
 //     * @param item 过程节点
 //     */
-//    public ShellSqlServerProcedureTreeItemValue(ShellSqlServerProcedureTreeItem item) {
+//    public ShellDBProcedureTreeItem<ShellSqlServerClient>Value(ShellDBProcedureTreeItem<ShellSqlServerClient> item) {
 //        super(item);
 //        this.setRichMode(true);
 //    }
 //
 //    @Override
-//    public ShellSqlServerProcedureTreeItem item() {
-//        return (ShellSqlServerProcedureTreeItem) super.item();
+//    public ShellDBProcedureTreeItem<ShellSqlServerClient> item() {
+//        return (ShellDBProcedureTreeItem<ShellSqlServerClient>) super.item();
 //    }
 //
 //    @Override

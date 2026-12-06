@@ -63,8 +63,8 @@ public class H2DataRunSqlFileHandler extends DBDataRunFileHandler<String> {
                         // 先执行已缓存的插入，保证 SQL 文件的执行顺序
                         this.doBatchInsert();
                         if (this.isSchemaStatement(sql)) {
-                            // 目标 schema 尚不存在时不能先切换到该 schema
-                            this.client.executeSqlSimple(sql);
+                            // 目标 schema 尚不存在时不能先切换到该 schema，这里固定用客户端默认模式执行
+                            this.client.executeSqlSimple(null, this.client.schema(), sql);
                         } else {
                             String dropTrigger = this.dropTriggerSql(sql);
                             if (dropTrigger != null) {

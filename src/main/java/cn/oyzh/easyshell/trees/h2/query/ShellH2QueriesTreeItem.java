@@ -1,45 +1,47 @@
-package cn.oyzh.easyshell.trees.h2.query;
-
-import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.h2.ShellH2Client;
-import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
-import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
-
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-
-/**
- * H2查询类型节点
- *
- * @author oyzh
- * @since 2026-11-03
- */
-public class ShellH2QueriesTreeItem extends ShellDBQueryGroupTreeItem<ShellH2Client, ShellH2SchemaTreeItem> {
-
-    /**
-     * 构造查询类型节点
-     *
-     * @param treeView 树视图
-     */
-    public ShellH2QueriesTreeItem(RichTreeView treeView) {
-        super(treeView);
-    }
-
-    @Override
-    protected ShellDBQueryTreeItem<?, ShellH2Client, ?> createQueryNode(ShellQuery query) {
-        return new ShellH2QueryTreeItem(query, this.getTreeView());
-    }
-
+// 已停用：查询分组与查询节点已由 trees/db/query 下的 ShellDBQueryGroupTreeItem / ShellDBQueryTreeItem 统一实现，方言直接使用公共实现
+// 原实现整体保留为注释，仅作历史参考，不再参与编译。
+//package cn.oyzh.easyshell.trees.h2.query;
+//
+//import cn.oyzh.easyshell.domain.ShellQuery;
+//import cn.oyzh.easyshell.h2.ShellH2Client;
+//import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
+//import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
+//import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
+//import cn.oyzh.fx.gui.tree.view.RichTreeView;
+//
+//import java.util.ArrayList;
+//import java.util.LinkedHashMap;
+//import java.util.List;
+//
+///**
+// * H2查询类型节点
+// *
+// * @author oyzh
+// * @since 2026-11-03
+// */
+//public class ShellH2QueriesTreeItem extends ShellDBQueryGroupTreeItem<ShellH2Client, ShellH2SchemaTreeItem> {
+//
+//    /**
+//     * 构造查询类型节点
+//     *
+//     * @param treeView 树视图
+//     */
+//    public ShellH2QueriesTreeItem(RichTreeView treeView) {
+//        super(treeView);
+//    }
+//
+//    @Override
+//    protected ShellDBQueryTreeItem<?, ShellH2Client, ?> createQueryNode(ShellQuery query) {
+//        return new ShellH2QueryTreeItem(query, this.getTreeView());
+//    }
+//
 //    @Override
 //    protected void onAddQuery() {
 //        ShellQuery query = new ShellQuery();
 //        query.setDbName(this.dbName());
 //        ShellH2EventUtil.queryOpen(this.client(), query);
 //    }
-
+//
 //    /**
 //     * 加载查询列表
 //     * <p>
@@ -73,7 +75,7 @@ public class ShellH2QueriesTreeItem extends ShellDBQueryGroupTreeItem<ShellH2Cli
 //                        (left, right) -> left, LinkedHashMap::new))
 //                .values().stream().toList();
 //    }
-
+//
 //    /**
 //     * 新增或更新查询子节点
 //     *
@@ -126,7 +128,7 @@ public class ShellH2QueriesTreeItem extends ShellDBQueryGroupTreeItem<ShellH2Cli
 //        this.clearQuerySize();
 //        this.refresh();
 //    }
-
+//
 //    /**
 //     * 新增查询并刷新排序
 //     *
@@ -139,13 +141,14 @@ public class ShellH2QueriesTreeItem extends ShellDBQueryGroupTreeItem<ShellH2Cli
 //        }
 //        super.addQuery(query);
 //    }
-
-    /**
-     * 获取查询数量
-     *
-     * @return 查询数量
-     */
-    public int querySize() {
-        return this.getQuerySize();
-    }
-}
+//
+//    /**
+//     * 获取查询数量
+//     *
+//     * @return 查询数量
+//     */
+//    public int querySize() {
+//        return this.getQuerySize();
+//    }
+//}
+//

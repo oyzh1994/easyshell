@@ -1,26 +1,23 @@
 package cn.oyzh.easyshell.trees.sqlite.function;
 
-import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
-import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
-import cn.oyzh.easyshell.sqlite.function.SQLiteFunction;
 import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
-import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
-import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;
+import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
+import cn.oyzh.fx.db.DBFunction;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
-import cn.oyzh.i18n.I18nHelper;
 
 import java.util.List;
 
 /**
  * SQLite函数类型节点
+ * <p>
+ * SQLite 不支持持久化函数，函数模型固定为 null，查询与新增由本类收窄。
  *
  * @author oyzh
  * @since 2026-11-03
  */
-public class ShellSqliteFunctionsTreeItem extends ShellDBFunctionGroupTreeItem<ShellDBObjectGroupTreeItemValue, SQLiteFunction, ShellSqliteClient, ShellSqliteRootTreeItem> {
+public class ShellSqliteFunctionsTreeItem extends ShellDBFunctionGroupTreeItem<ShellSqliteClient> {
 
     /**
      * 构造函数类型节点
@@ -29,53 +26,31 @@ public class ShellSqliteFunctionsTreeItem extends ShellDBFunctionGroupTreeItem<S
      */
     public ShellSqliteFunctionsTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::function, FunctionSVGGlyph::new, this::getObjectSize));
     }
 
     @Override
-    protected List<SQLiteFunction> selectItems() {
-        return this.client().<SQLiteFunction>selectFunctions(null, null);
+    protected List<DBFunction> selectItems() {
+        return this.client().selectFunctions(null, null);
     }
 
     @Override
-    protected ShellDBFunctionTreeItem<?, SQLiteFunction, ShellSqliteClient, ?> createItemNode(SQLiteFunction item) {
+    protected ShellDBFunctionTreeItem<ShellSqliteClient> createItemNode(DBFunction item) {
         return new ShellSqliteFunctionTreeItem(item, this.getTreeView());
     }
 
-    // 旧实现：已由父类 ShellDBFunctionGroupTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
-    //    @Override
-    //    protected MenuItem createAddMenuItem() {
-    //        return MenuItemHelper.addFunction(() -> ShellDBFunctionEventUtil.designFunction(null, this.parent()));
-    //    }
-
     /**
-     * 新增函数
-     */
-    @Override
-    protected void addFunction() {
-        ShellDBFunctionEventUtil.designFunction(null, this.parent());
-    }
-
-    /**
-     * 获取函数数量
-     *
-     * @return 函数数量
-     */
-    public Integer getFunctionSize() {
-        return this.getObjectSize();
-    }
-
-    @Override
-    /**
-     * 新增函数并刷新排序
+     * 新增函数并刷新数量
+     * <p>
+     * SQLite 允许匿名函数，名称为空时直接忽略。
      *
      * @param function 函数对象
      */
-    public void addFunction(SQLiteFunction function) {
+    @Override
+    public void addFunction(DBFunction function) {
         if (function == null || StringUtil.isBlank(function.getName())) {
             return;
         }
-        this.addItem(function);
-        ShellDBFunctionEventUtil.functionAdded(function, this.parent());
+        super.addFunction(function);
+        this.refreshCount();
     }
 }

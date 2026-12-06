@@ -1,17 +1,19 @@
 package cn.oyzh.easyshell.trees.db.object;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.event.db.event.ShellDBEventEventUtil;
-import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBEventGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBEvent;
-import cn.oyzh.fx.db.object.DBNameObject;
+import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
-import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
+import cn.oyzh.fx.gui.svg.glyph.database.EventSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.window.StageManager;
@@ -25,33 +27,31 @@ import java.util.Objects;
 /**
  * 数据库事件节点
  * <p>
- * 事件节点的设计、克隆与信息入口在此独立实现，不与其它对象共用父类，
- * 方言只需提供实际操作。
+ * 事件节点的设计、删除、重命名、克隆与信息入口全部基于 {@link DBClient} 的事件契约实现，
+ * 作用域统一取 {@link #dbName()} 与 {@link #schema()}，因此各方言共用本类，不再各写一份子类。
  *
- * @param <V> 节点值类型
- * @param <T> 事件对象类型
  * @param <C> 客户端类型
- * @param <P> 父节点类型
  * @author oyzh
  * @since 2026-12-02
  */
-public abstract class ShellDBEventTreeItem<V extends RichTreeItemValue, T extends DBEvent, C extends ShellBaseClient & DBClient, P extends ShellDBTreeItem<?, C>>
-        extends ShellDBTreeItem<V, C> {
+public class ShellDBEventTreeItem<C extends ShellBaseClient & DBClient>
+        extends ShellDBTreeItem<ShellDBObjectTreeItemValue, C> {
 
     /**
      * 事件对象
      */
-    private final T value;
+    private final DBEvent value;
 
     /**
      * 构造事件节点
      *
-     * @param treeView 树视图
      * @param value    事件对象
+     * @param treeView 树视图
      */
-    protected ShellDBEventTreeItem(RichTreeView treeView, T value) {
+    public ShellDBEventTreeItem(DBEvent value, RichTreeView treeView) {
         super(treeView);
         this.value = value;
+        this.setValue(new ShellDBObjectTreeItemValue(this, this::eventName, EventSVGGlyph::new));
     }
 
     /**
@@ -59,14 +59,23 @@ public abstract class ShellDBEventTreeItem<V extends RichTreeItemValue, T extend
      *
      * @return 事件对象
      */
-    public T value() {
+    public DBEvent value() {
         return this.value;
     }
 
     @SuppressWarnings("unchecked")
     @Override
-    public P parent() {
-        return (P) this.getParent();
+    public ShellDBEventGroupTreeItem<C> parent() {
+        return (ShellDBEventGroupTreeItem<C>) (Object) this.getParent();
+    }
+
+    /**
+     * 获取事件名称
+     *
+     * @return 事件名称
+     */
+    public String eventName() {
+        return this.objectName();
     }
 
     /**
@@ -79,6 +88,15 @@ public abstract class ShellDBEventTreeItem<V extends RichTreeItemValue, T extend
     }
 
     /**
+     * 获取事件目标节点
+     *
+     * @return 所属作用域节点
+     */
+    protected ShellDBTreeItem<?, C> dbItem() {
+        return this.scopeItem();
+    }
+
+    /**
      * 打开事件，默认进入设计
      */
     public void open() {
@@ -87,20 +105,9 @@ public abstract class ShellDBEventTreeItem<V extends RichTreeItemValue, T extend
 
     /**
      * 设计事件
-     * <p>
-     * 方言差异只在事件目标节点，由 {@link #dbItem()} 提供。
      */
     public void design() {
         ShellDBEventEventUtil.designEvent(this.value(), this.dbItem());
-    }
-
-    /**
-     * 获取事件目标节点
-     *
-     * @return 所属作用域节点
-     */
-    protected ShellDBTreeItem<?, C> dbItem() {
-        return this.scopeItem();
     }
 
     /**
@@ -115,9 +122,19 @@ public abstract class ShellDBEventTreeItem<V extends RichTreeItemValue, T extend
     /**
      * 克隆事件实际业务
      * <p>
-     * 克隆后的挂载与刷新方式各方言不同，由子类实现。
+     * 克隆后重新读取一次事件对象并挂到事件分组上。
      */
     protected void doCloneEvent() {
+        try {
+            String cloneName = this.eventName() + DBUtil.genCloneName();
+            this.client().cloneEvent(this.dbName(), this.schema(), this.eventName(), cloneName);
+            DBEvent event = this.client().selectEvent(this.dbName(), this.schema(), cloneName);
+            if (event != null && this.parent() != null) {
+                this.parent().addEvent(event);
+            }
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
     }
 
     /**
@@ -148,7 +165,9 @@ public abstract class ShellDBEventTreeItem<V extends RichTreeItemValue, T extend
     /**
      * 执行删除
      */
-    protected abstract void dropObject();
+    protected void dropObject() {
+        this.client().dropEvent(this.value());
+    }
 
     /**
      * 删除后回调
@@ -163,7 +182,9 @@ public abstract class ShellDBEventTreeItem<V extends RichTreeItemValue, T extend
      * @param oldName 原名称
      * @param newName 新名称
      */
-    protected abstract void renameObject(String oldName, String newName);
+    protected void renameObject(String oldName, String newName) {
+        this.client().renameEvent(this.dbName(), this.schema(), oldName, newName);
+    }
 
     /**
      * 重命名后回调
@@ -237,15 +258,11 @@ public abstract class ShellDBEventTreeItem<V extends RichTreeItemValue, T extend
 
     /**
      * 设置对象名称
-     * <p>
-     * 默认写入名称公共模型，方言对象不支持时自行覆盖。
      *
      * @param name 新名称
      */
     protected void setObjectName(String name) {
-        if (this.value instanceof DBNameObject object) {
-            object.setName(name);
-        }
+        this.value().setName(name);
     }
 
     @Override
@@ -264,11 +281,20 @@ public abstract class ShellDBEventTreeItem<V extends RichTreeItemValue, T extend
     public boolean itemVisible() {
         return this.isVisible();
     }
+
     /**
      * 加载event信息
      *
      * @return 信息
      */
-    protected abstract ShellInfoDefinition loadEventInfo();
-
+    protected ShellInfoDefinition loadEventInfo() {
+        DBEvent event = this.client().selectEvent(this.dbName(), this.schema(), this.eventName());
+        if (event == null) {
+            return null;
+        }
+        return ShellInfoDefinition.of(this.dialect(), event.getName())
+                .comment(event.getComment())
+                .definition(event.getDefinition())
+                .createDefinition(event.getCreateDefinition());
+    }
 }

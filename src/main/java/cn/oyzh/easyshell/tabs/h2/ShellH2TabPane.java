@@ -30,8 +30,8 @@ import cn.oyzh.easyshell.event.db.view.ShellDBViewDroppedEvent;
 import cn.oyzh.easyshell.event.db.view.ShellDBViewOpenEvent;
 import cn.oyzh.easyshell.event.db.view.ShellDBViewRenamedEvent;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
-import cn.oyzh.easyshell.trees.h2.query.ShellH2QueryTreeItem;
 import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.common.thread.TaskManager;
 import cn.oyzh.common.util.StringUtil;
@@ -75,7 +75,7 @@ import cn.oyzh.easyshell.trees.h2.function.H2RoutineKind;
 import cn.oyzh.easyshell.trees.h2.function.ShellH2RoutinesTreeItem;
 import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
-import cn.oyzh.easyshell.trees.h2.sequence.ShellH2SequencesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBSequenceGroupTreeItem;
 import cn.oyzh.easyshell.trees.h2.table.ShellH2TableTreeItem;
 import cn.oyzh.easyshell.trees.h2.view.ShellH2ViewTreeItem;
 import cn.oyzh.event.EventSubscribe;
@@ -618,7 +618,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
      * @param sequence 序列
      * @param group    序列分组
      */
-    public void openSequenceDesign(H2Sequence sequence, ShellH2SequencesTreeItem group) {
+    public void openSequenceDesign(H2Sequence sequence, ShellDBSequenceGroupTreeItem<ShellH2Client> group) {
         String schema = group.schema();
         String sequenceName = sequence == null ? null : sequence.getName();
         ShellH2SequenceDesignTab existing = this.getSequenceDesignTab(schema, sequenceName);
@@ -966,7 +966,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
             return;
         }
         H2Sequence sequence = event.data() instanceof H2Sequence item ? item : null;
-        ShellH2SequencesTreeItem group = dbItem.getSequenceTypeChild();
+        ShellDBSequenceGroupTreeItem<ShellH2Client> group = dbItem.getSequenceTypeChild();
         if (group == null) {
             return;
         }
@@ -1328,7 +1328,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
      */
     @EventSubscribe
     private void onQueryDeleted(ShellDBQueryDeletedEvent event) {
-        if (!(event.data() instanceof ShellH2QueryTreeItem queryItem)
+        if (!(event.data() instanceof ShellDBQueryTreeItem<?> queryItem)
                 || queryItem.getTreeView() != this.treeView) {
             return;
         }
@@ -1348,7 +1348,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
      */
     @EventSubscribe
     private void onQueryRenamed(ShellDBQueryRenamedEvent event) {
-        if (!(event.data() instanceof ShellH2QueryTreeItem queryItem)
+        if (!(event.data() instanceof ShellDBQueryTreeItem<?> queryItem)
                 || queryItem.getTreeView() != this.treeView) {
             return;
         }

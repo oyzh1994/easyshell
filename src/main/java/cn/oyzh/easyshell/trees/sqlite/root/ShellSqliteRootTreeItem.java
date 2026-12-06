@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.sqlite.root;
 
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
@@ -16,14 +17,15 @@ import cn.oyzh.easyshell.trees.db.value.ShellDBRootTreeItemValue;
 import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.ShellSqliteTreeView;
 import cn.oyzh.easyshell.trees.sqlite.function.ShellSqliteFunctionsTreeItem;
-import cn.oyzh.easyshell.trees.sqlite.query.ShellSqliteQueriesTreeItem;
-import cn.oyzh.easyshell.trees.sqlite.table.ShellSqliteTablesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.terminal.ShellSqliteTerminalTreeItem;
-import cn.oyzh.easyshell.trees.sqlite.view.ShellSqliteViewsTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
 import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteViewFactory;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.DBView;
+import cn.oyzh.fx.db.DBTable;
 import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
@@ -35,6 +37,10 @@ import javafx.scene.control.TreeItem;
 import java.util.ArrayList;
 import java.util.List;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
+import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
+import cn.oyzh.easyshell.trees.sqlite.view.ShellSqliteViewTreeItem;
+import cn.oyzh.easyshell.trees.sqlite.table.ShellSqliteTableTreeItem;
 
 /**
  * SQLite树根节点
@@ -140,12 +146,12 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
      */
     protected List<TreeItem<?>> createFlatChildNodes() {
         List<TreeItem<?>> items = new ArrayList<>();
-        items.add(new ShellSqliteTablesTreeItem(this.getTreeView()));
-        items.add(new ShellSqliteViewsTreeItem(this.getTreeView()));
+        items.add(new ShellDBTableGroupTreeItem<ShellSqliteClient>(this.getTreeView()));
+        items.add(new ShellDBViewGroupTreeItem<ShellSqliteClient>(this.getTreeView()));
         items.add(new ShellIndexesTreeItem(this.getTreeView(), this));
         items.add(new ShellTriggersTreeItem(this.getTreeView(), this));
         items.add(new ShellSqliteFunctionsTreeItem(this.getTreeView()));
-        items.add(new ShellSqliteQueriesTreeItem(this.getTreeView()));
+        items.add(new ShellDBQueryGroupTreeItem<ShellSqliteClient>(this.getTreeView()));
         items.add(new ShellSqliteTerminalTreeItem(this.getTreeView()));
         return items;
     }
@@ -170,7 +176,7 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
      * @param query 查询对象
      */
     public void upsertQuery(ShellQuery query) {
-        ShellSqliteQueriesTreeItem queryGroup = this.child(ShellSqliteQueriesTreeItem.class);
+        ShellDBQueryGroupTreeItem<ShellSqliteClient> queryGroup = this.child(ShellDBQueryGroupTreeItem.class);
         if (queryGroup != null) {
             queryGroup.upsertQuery(query);
         }
@@ -182,7 +188,7 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
      * @param query 查询对象
      */
     public void removeQuery(ShellQuery query) {
-        ShellSqliteQueriesTreeItem queryGroup = this.child(ShellSqliteQueriesTreeItem.class);
+        ShellDBQueryGroupTreeItem<ShellSqliteClient> queryGroup = this.child(ShellDBQueryGroupTreeItem.class);
         if (queryGroup != null) {
             queryGroup.removeQuery(query);
         }
@@ -194,7 +200,7 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
      * @param view 视图对象
      */
     public void addView(SQLiteView view) {
-        ShellSqliteViewsTreeItem viewGroup = this.child(ShellSqliteViewsTreeItem.class);
+        ShellDBViewGroupTreeItem<ShellSqliteClient> viewGroup = this.child(ShellDBViewGroupTreeItem.class);
         if (viewGroup != null && view != null) {
             viewGroup.addView(view);
         }
@@ -215,7 +221,7 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
      * @param table 表对象
      */
     public void addTable(SQLiteTable table) {
-        ShellSqliteTablesTreeItem tableGroup = this.child(ShellSqliteTablesTreeItem.class);
+        ShellDBTableGroupTreeItem<ShellSqliteClient> tableGroup = this.child(ShellDBTableGroupTreeItem.class);
         if (tableGroup != null && table != null) {
             tableGroup.addTable(table);
         }
@@ -234,7 +240,7 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
      * 刷新视图数量
      */
     public void refreshViewCount() {
-        ShellSqliteViewsTreeItem viewGroup = this.child(ShellSqliteViewsTreeItem.class);
+        ShellDBViewGroupTreeItem<ShellSqliteClient> viewGroup = this.child(ShellDBViewGroupTreeItem.class);
         if (viewGroup != null) {
             viewGroup.refreshCount();
         }
@@ -244,7 +250,7 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
      * 刷新表数量
      */
     public void refreshTableCount() {
-        ShellSqliteTablesTreeItem tableGroup = this.child(ShellSqliteTablesTreeItem.class);
+        ShellDBTableGroupTreeItem<ShellSqliteClient> tableGroup = this.child(ShellDBTableGroupTreeItem.class);
         if (tableGroup != null) {
             tableGroup.refreshCount();
         }
@@ -301,6 +307,28 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
     @Override
     public boolean existIndex(String indexName) {
         return this.client().existIndex(this.dbName(), null, indexName);
+    }
+
+    /**
+     * 创建表节点
+     *
+     * @param table 表对象
+     * @return 表节点
+     */
+    @Override
+    public ShellDBTableTreeItem<?, ?, ShellSqliteClient, ?> newTableNode(DBTable table) {
+        return new ShellSqliteTableTreeItem((SQLiteTable) table, this.getTreeView());
+    }
+
+    /**
+     * 创建视图节点
+     *
+     * @param view 视图对象
+     * @return 视图节点
+     */
+    @Override
+    public ShellDBViewTreeItem<?, ?, ShellSqliteClient, ?> newViewNode(DBView view) {
+        return new ShellSqliteViewTreeItem((SQLiteView) view, this.getTreeView());
     }
 
     @Override

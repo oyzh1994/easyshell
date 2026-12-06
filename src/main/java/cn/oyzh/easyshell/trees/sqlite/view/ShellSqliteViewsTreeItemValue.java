@@ -14,20 +14,20 @@
 // * @author oyzh
 // * @since 2026-11-02
 // */
-//public class ShellSqliteViewsTreeItemValue extends RichTreeItemValue {
+//public class ShellDBViewGroupTreeItem<ShellSqliteClient>Value extends RichTreeItemValue {
 //
 //    /**
 //     * 构造视图类型节点值
 //     *
 //     * @param item 视图类型节点
 //     */
-//    public ShellSqliteViewsTreeItemValue(ShellSqliteViewsTreeItem item) {
+//    public ShellDBViewGroupTreeItem<ShellSqliteClient>Value(ShellDBViewGroupTreeItem<ShellSqliteClient> item) {
 //        super(item);
 //    }
 //
 //    @Override
-//    public ShellSqliteViewsTreeItem item() {
-//        return (ShellSqliteViewsTreeItem) super.item();
+//    public ShellDBViewGroupTreeItem<ShellSqliteClient> item() {
+//        return (ShellDBViewGroupTreeItem<ShellSqliteClient>) super.item();
 //    }
 //
 //    @Override

@@ -26,26 +26,33 @@ import cn.oyzh.easyshell.sqlserver.table.SqlServerTable;
 import cn.oyzh.easyshell.sqlserver.trigger.SqlServerTrigger;
 import cn.oyzh.easyshell.sqlserver.type.SqlServerTypeDefinition;
 import cn.oyzh.easyshell.sqlserver.view.SqlServerView;
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
 import cn.oyzh.easyshell.trees.index.ShellIndexTreeItem;
 import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
-import cn.oyzh.easyshell.trees.sqlserver.function.ShellSqlServerFunctionTreeItem;
-import cn.oyzh.easyshell.trees.sqlserver.function.ShellSqlServerFunctionsTreeItem;
-import cn.oyzh.easyshell.trees.sqlserver.procedure.ShellSqlServerProcedureTreeItem;
-import cn.oyzh.easyshell.trees.sqlserver.procedure.ShellSqlServerProceduresTreeItem;
-import cn.oyzh.easyshell.trees.sqlserver.query.ShellSqlServerQueriesTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBProcedureGroupTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.database.ShellSqlServerDatabaseTreeItem;
-import cn.oyzh.easyshell.trees.sqlserver.sequence.ShellSqlServerSequencesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBSequenceGroupTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.table.ShellSqlServerTableTreeItem;
-import cn.oyzh.easyshell.trees.sqlserver.table.ShellSqlServerTablesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.terminal.ShellSqlServerTerminalTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.view.ShellSqlServerViewTreeItem;
-import cn.oyzh.easyshell.trees.sqlserver.view.ShellSqlServerViewsTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
 import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
 import cn.oyzh.easyshell.trees.type.ShellTypesTreeItem;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerViewFactory;
+import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
+import cn.oyzh.fx.db.DBFunction;
 import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.DBView;
+import cn.oyzh.fx.db.DBTable;
+import cn.oyzh.fx.db.DBProcedure;
+import cn.oyzh.fx.db.DBSequence;
 import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.DBTypeDefinition;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
@@ -98,15 +105,15 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
     @Override
     protected List<TreeItem<?>> createGroupNodes() {
         List<TreeItem<?>> items = new ArrayList<>();
-        items.add(new ShellSqlServerTablesTreeItem(this.getTreeView()));
-        items.add(new ShellSqlServerViewsTreeItem(this.getTreeView()));
+        items.add(new ShellDBTableGroupTreeItem<ShellSqlServerClient>(this.getTreeView()));
+        items.add(new ShellDBViewGroupTreeItem<ShellSqlServerClient>(this.getTreeView()));
         items.add(new ShellIndexesTreeItem(this.getTreeView(), this));
         items.add(new ShellTriggersTreeItem(this.getTreeView(), this));
         items.add(new ShellTypesTreeItem(this.getTreeView(), this));
-        items.add(new ShellSqlServerFunctionsTreeItem(this.getTreeView()));
-        items.add(new ShellSqlServerProceduresTreeItem(this.getTreeView()));
-        items.add(new ShellSqlServerSequencesTreeItem(this.getTreeView()));
-        items.add(new ShellSqlServerQueriesTreeItem(this.getTreeView()));
+        items.add(new ShellDBFunctionGroupTreeItem<ShellSqlServerClient>(this.getTreeView()));
+        items.add(new ShellDBProcedureGroupTreeItem<ShellSqlServerClient>(this.getTreeView()));
+        items.add(new ShellDBSequenceGroupTreeItem<ShellSqlServerClient>(this.getTreeView()));
+        items.add(new ShellDBQueryGroupTreeItem<ShellSqlServerClient>(this.getTreeView()));
         items.add(new ShellSqlServerTerminalTreeItem(this.getTreeView()));
         return items;
     }
@@ -193,8 +200,8 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @return 表类型子节点
      */
     @Override
-    public ShellSqlServerTablesTreeItem getTableTypeChild() {
-        return this.child(ShellSqlServerTablesTreeItem.class);
+    public ShellDBTableGroupTreeItem<ShellSqlServerClient> getTableTypeChild() {
+        return this.child(ShellDBTableGroupTreeItem.class);
     }
 
     /**
@@ -205,7 +212,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
     @Override
     public List<ShellSqlServerTableTreeItem> getTableChild() {
         List<ShellSqlServerTableTreeItem> list = new ArrayList<>();
-        ShellSqlServerTablesTreeItem typeChild = this.getTableTypeChild();
+        ShellDBTableGroupTreeItem<ShellSqlServerClient> typeChild = this.getTableTypeChild();
         if (typeChild != null) {
             for (var child : typeChild.richChildren()) {
                 if (child instanceof ShellSqlServerTableTreeItem treeItem) {
@@ -222,8 +229,8 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @return 视图类型子节点
      */
     @Override
-    public ShellSqlServerViewsTreeItem getViewTypeChild() {
-        return this.child(ShellSqlServerViewsTreeItem.class);
+    public ShellDBViewGroupTreeItem<ShellSqlServerClient> getViewTypeChild() {
+        return this.child(ShellDBViewGroupTreeItem.class);
     }
 
     /**
@@ -234,7 +241,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
     @Override
     public List<ShellSqlServerViewTreeItem> getViewChild() {
         List<ShellSqlServerViewTreeItem> list = new ArrayList<>();
-        ShellSqlServerViewsTreeItem typeChild = this.getViewTypeChild();
+        ShellDBViewGroupTreeItem<ShellSqlServerClient> typeChild = this.getViewTypeChild();
         if (typeChild != null) {
             for (var child : typeChild.richChildren()) {
                 if (child instanceof ShellSqlServerViewTreeItem treeItem) {
@@ -270,8 +277,8 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @return 函数类型子节点
      */
     @Override
-    public ShellSqlServerFunctionsTreeItem getFunctionTypeChild() {
-        return this.child(ShellSqlServerFunctionsTreeItem.class);
+    public ShellDBFunctionGroupTreeItem<ShellSqlServerClient> getFunctionTypeChild() {
+        return this.child(ShellDBFunctionGroupTreeItem.class);
     }
 
     /**
@@ -280,12 +287,12 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @return 函数节点列表
      */
     @Override
-    public List<ShellSqlServerFunctionTreeItem> getFunctionChild() {
-        List<ShellSqlServerFunctionTreeItem> list = new ArrayList<>();
-        ShellSqlServerFunctionsTreeItem typeChild = this.getFunctionTypeChild();
+    public List<ShellDBFunctionTreeItem<?>> getFunctionChild() {
+        List<ShellDBFunctionTreeItem<?>> list = new ArrayList<>();
+        ShellDBFunctionGroupTreeItem<ShellSqlServerClient> typeChild = this.getFunctionTypeChild();
         if (typeChild != null) {
             for (var child : typeChild.richChildren()) {
-                if (child instanceof ShellSqlServerFunctionTreeItem treeItem) {
+                if (child instanceof ShellDBFunctionTreeItem<?> treeItem) {
                     list.add(treeItem);
                 }
             }
@@ -299,8 +306,8 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @return 过程类型子节点
      */
     @Override
-    public ShellSqlServerProceduresTreeItem getProcedureTypeChild() {
-        return this.child(ShellSqlServerProceduresTreeItem.class);
+    public ShellDBProcedureGroupTreeItem<ShellSqlServerClient> getProcedureTypeChild() {
+        return this.child(ShellDBProcedureGroupTreeItem.class);
     }
 
     /**
@@ -309,12 +316,12 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @return 过程节点列表
      */
     @Override
-    public List<ShellSqlServerProcedureTreeItem> getProcedureChild() {
-        List<ShellSqlServerProcedureTreeItem> list = new ArrayList<>();
-        ShellSqlServerProceduresTreeItem typeChild = this.getProcedureTypeChild();
+    public List<ShellDBProcedureTreeItem<?>> getProcedureChild() {
+        List<ShellDBProcedureTreeItem<?>> list = new ArrayList<>();
+        ShellDBProcedureGroupTreeItem<ShellSqlServerClient> typeChild = this.child(ShellDBProcedureGroupTreeItem.class);
         if (typeChild != null) {
             for (var child : typeChild.richChildren()) {
-                if (child instanceof ShellSqlServerProcedureTreeItem treeItem) {
+                if (child instanceof ShellDBProcedureTreeItem<?> treeItem) {
                     list.add(treeItem);
                 }
             }
@@ -322,25 +329,8 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
         return list;
     }
 
-    /**
-     * 获取序列类型子节点
-     *
-     * @return 序列类型子节点
-     */
-    @Override
-    public ShellSqlServerSequencesTreeItem getSequenceTypeChild() {
-        return this.child(ShellSqlServerSequencesTreeItem.class);
-    }
+    // 旧实现：序列分组已由 ShellDBSchemaTreeItem#getSequenceTypeChild 统一提供，原文注释保留待清理
 
-    /**
-     * 获取查询类型子节点
-     *
-     * @return 查询类型子节点
-     */
-    @Override
-    public ShellSqlServerQueriesTreeItem getQueryTypeChild() {
-        return this.child(ShellSqlServerQueriesTreeItem.class);
-    }
 
     // ===== 表操作 =====
 
@@ -914,6 +904,90 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
     //        param.setSchema(this.schema());
     //        this.client().alertSequence(param);
     //    }
+
+    /**
+     * 创建方言的函数模型
+     *
+     * @return 函数模型
+     */
+    @Override
+    public DBFunction newFunction() {
+        SqlServerFunction function = new SqlServerFunction();
+        function.setSchema(this.schema());
+        return function;
+    }
+
+    /**
+     * 创建方言的过程模型
+     *
+     * @return 过程模型
+     */
+    @Override
+    public DBProcedure newProcedure() {
+        SqlServerProcedure procedure = new SqlServerProcedure();
+        procedure.setSchema(this.schema());
+        return procedure;
+    }
+
+    /**
+     * 创建方言的序列模型
+     *
+     * @return 序列模型
+     */
+    @Override
+    public DBSequence newSequence() {
+        SqlServerSequence sequence = new SqlServerSequence();
+        sequence.setSchema(this.schema());
+        return sequence;
+    }
+
+    /**
+     * 创建表节点
+     *
+     * @param table 表对象
+     * @return 表节点
+     */
+    @Override
+    public ShellDBTableTreeItem<?, ?, ShellSqlServerClient, ?> newTableNode(DBTable table) {
+        return new ShellSqlServerTableTreeItem((SqlServerTable) table, this.getTreeView());
+    }
+
+    /**
+     * 创建视图节点
+     *
+     * @param view 视图对象
+     * @return 视图节点
+     */
+    @Override
+    public ShellDBViewTreeItem<?, ?, ShellSqlServerClient, ?> newViewNode(DBView view) {
+        return new ShellSqlServerViewTreeItem((SqlServerView) view, this.getTreeView());
+    }
+
+    /**
+     * 创建方言的表模型
+     *
+     * @return 表模型
+     */
+    @Override
+    public DBTable newTable() {
+        SqlServerTable table = new SqlServerTable();
+        table.setDbName(this.dbName());
+        table.setSchema(this.schema());
+        return table;
+    }
+
+    /**
+     * 创建方言的视图模型
+     *
+     * @return 视图模型
+     */
+    @Override
+    public DBView newView() {
+        SqlServerView view = new SqlServerView();
+        view.setDbName(this.dbName());
+        view.setSchema(this.schema());
+        return view;
+    }
 
     @Override
     public DBIndex newIndex() {

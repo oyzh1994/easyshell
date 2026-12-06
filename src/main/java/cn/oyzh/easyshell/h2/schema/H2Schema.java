@@ -13,6 +13,13 @@ public class H2Schema extends DBObject implements DBSchema {
 
     private String owner;
 
+    public H2Schema() {
+    }
+
+    public H2Schema(String name) {
+        this.setName(name);
+    }
+
     /**
      * 获取Owner
      *

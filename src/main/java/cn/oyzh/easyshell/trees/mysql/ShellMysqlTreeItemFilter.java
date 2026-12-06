@@ -5,12 +5,12 @@
 //import cn.oyzh.common.util.TextUtil;
 //import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 //import cn.oyzh.easyshell.trees.mysql.event.ShellMysqlEventsTreeItem;
-//import cn.oyzh.easyshell.trees.mysql.function.ShellMysqlFunctionsTreeItem;
-//import cn.oyzh.easyshell.trees.mysql.procedure.ShellMysqlProceduresTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBProcedureGroupTreeItem;
 //import cn.oyzh.easyshell.trees.mysql.query.ShellMysqlQueriesTreeItem;
 //import cn.oyzh.easyshell.trees.mysql.root.ShellMysqlRootTreeItem;
-//import cn.oyzh.easyshell.trees.mysql.table.ShellMysqlTablesTreeItem;
-//import cn.oyzh.easyshell.trees.mysql.view.ShellMysqlViewsTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
 //import cn.oyzh.easyshell.trees.index.ShellIndexTreeItem;
 //import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
 //import cn.oyzh.easyshell.trees.trigger.ShellTriggerTreeItem;
@@ -49,13 +49,13 @@
 //        }
 //        // 部分节点不参与过滤
 //        if (item instanceof ShellMysqlRootTreeItem
-//                || item instanceof ShellMysqlViewsTreeItem
+//                || item instanceof ShellDBViewGroupTreeItem<ShellMysqlClient>
 //                || item instanceof ShellMysqlEventsTreeItem
-//                || item instanceof ShellMysqlTablesTreeItem
+//                || item instanceof ShellDBTableGroupTreeItem<ShellMysqlClient>
 //                || item instanceof ShellMysqlQueriesTreeItem
 //                || item instanceof ShellMysqlDatabaseTreeItem
-//                || item instanceof ShellMysqlFunctionsTreeItem
-//                || item instanceof ShellMysqlProceduresTreeItem) {
+//                || item instanceof ShellDBFunctionGroupTreeItem<ShellMysqlClient>
+//                || item instanceof ShellDBProcedureGroupTreeItem<ShellMysqlClient>) {
 //            return true;
 //        }
 //        // 键节点

@@ -260,13 +260,36 @@ public class ShellDBInfoArchitectureTest {
                         continue;
                     }
                     assertFalse(node.toString(), content.contains("loadInfoData"));
-                    assertTrue(node.toString(), content.contains("ShellInfoViewFactory."));
+                    // 信息页入口已上提到公共基类（ShellDB*TreeItem），方言子类只需继承，
+                    // 因此本类不含工厂调用、但公共基类含时同样视为已接入公共工厂
+                    assertTrue(node.toString(), content.contains("ShellInfoViewFactory.")
+                            || this.commonBaseProvidesInfoFactory(name, types));
                     assertFalse(node.toString(), content.contains("sqliteFunctionInfo"));
                     count++;
                 }
             }
         }
         assertEquals(40, count);
+    }
+
+    /**
+     * 判断对象树节点的公共基类是否统一提供信息页工厂
+     * <p>
+     * 方言节点继承 {@code ShellDB*TreeItem}，信息页入口由基类统一实现，
+     * 子类不再重复声明 {@code ShellInfoViewFactory} 调用。
+     *
+     * @param name  节点类名
+     * @param types 对象类型后缀集合
+     * @return 是否由公共基类提供
+     * @throws IOException 读取异常
+     */
+    private boolean commonBaseProvidesInfoFactory(String name, List<String> types) throws IOException {
+        String type = types.stream().filter(name::endsWith).findFirst().orElse(null);
+        if (type == null) {
+            return false;
+        }
+        Path base = Path.of("src/main/java/cn/oyzh/easyshell/trees/db/object", "ShellDB" + type + ".java");
+        return Files.exists(base) && Files.readString(base).contains("ShellInfoViewFactory.");
     }
 
     /**

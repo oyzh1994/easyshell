@@ -14,20 +14,20 @@
 // * @author oyzh
 // * @since 2025-11-06
 // */
-//public class ShellDamengFunctionsTreeItemValue extends RichTreeItemValue {
+//public class ShellDBFunctionGroupTreeItem<ShellDamengClient>Value extends RichTreeItemValue {
 //
 //    /**
 //     * 构造达梦数据库树函数类型节点值
 //     *
 //     * @param item 函数类型节点
 //     */
-//    public ShellDamengFunctionsTreeItemValue(ShellDamengFunctionsTreeItem item) {
+//    public ShellDBFunctionGroupTreeItem<ShellDamengClient>Value(ShellDBFunctionGroupTreeItem<ShellDamengClient> item) {
 //        super(item);
 //    }
 //
 //    @Override
-//    public ShellDamengFunctionsTreeItem item() {
-//        return (ShellDamengFunctionsTreeItem) super.item();
+//    public ShellDBFunctionGroupTreeItem<ShellDamengClient> item() {
+//        return (ShellDBFunctionGroupTreeItem<ShellDamengClient>) super.item();
 //    }
 //
 //    @Override

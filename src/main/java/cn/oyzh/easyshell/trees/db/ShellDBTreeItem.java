@@ -3,8 +3,26 @@ package cn.oyzh.easyshell.trees.db;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
+import cn.oyzh.easyshell.trees.db.group.ShellDBEventGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBProcedureGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBSequenceGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
+import cn.oyzh.easyshell.trees.index.ShellIndexTreeItem;
+import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
+import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
+import cn.oyzh.easyshell.trees.type.ShellTypesTreeItem;
 import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.fx.db.DBProcedure;
+import cn.oyzh.fx.db.DBFunction;
+import cn.oyzh.fx.db.DBSequence;
+import cn.oyzh.fx.db.DBView;
+import cn.oyzh.fx.db.DBTable;
 import cn.oyzh.fx.db.DBDatabase;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
@@ -17,6 +35,8 @@ import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TreeItem;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Function;
 
 // 旧实现（按具体基类逐层判定）依赖以下 import，随实现一并注释保留待清理：
@@ -384,6 +404,279 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
      * @param databaseName 数据库名称
      */
     public void addDatabase(String databaseName) {
+    }
+
+    /**
+     * 创建方言的序列模型
+     * <p>
+     * 各方言的序列实现类不同，由库节点或模式节点提供；不支持序列的方言返回 null。
+     *
+     * @return 序列模型
+     */
+    public DBSequence newSequence() {
+        return null;
+    }
+
+    /**
+     * 创建方言的函数模型
+     * <p>
+     * 各方言的函数实现类不同，由库节点或模式节点提供；不支持持久化函数的方言返回 null。
+     *
+     * @return 函数模型
+     */
+    public DBFunction newFunction() {
+        return null;
+    }
+
+    /**
+     * 创建方言的过程模型
+     * <p>
+     * 各方言的过程实现类不同，由库节点或模式节点提供；不支持过程的方言返回 null。
+     *
+     * @return 过程模型
+     */
+    public DBProcedure newProcedure() {
+        return null;
+    }
+
+    /**
+     * 创建方言的表模型
+     * <p>
+     * 各方言的表实现类不同，由库节点、模式节点或根节点提供，
+     * 表分组据此生成「新建表」的空白对象，避免把模型类硬编码进公共层。
+     *
+     * @return 表模型
+     */
+    public DBTable newTable() {
+        return null;
+    }
+
+    /**
+     * 创建方言的视图模型
+     * <p>
+     * 各方言的视图实现类不同，由库节点、模式节点或根节点提供，
+     * 视图分组据此生成「新建视图」的空白对象。
+     *
+     * @return 视图模型
+     */
+    public DBView newView() {
+        return null;
+    }
+
+    /**
+     * 创建表节点
+     * <p>
+     * 表分组不再各自声明方言节点类型，由所属作用域节点回答「用哪个表节点类」，
+     * 这样分组本身可以做成全方言共用的单一实现。
+     *
+     * @param table 表对象
+     * @return 表节点
+     */
+    public ShellDBTableTreeItem<?, ?, C, ?> newTableNode(DBTable table) {
+        return null;
+    }
+
+    /**
+     * 创建视图节点
+     * <p>
+     * 与 {@link #newTableNode(DBTable)} 同一约定，由所属作用域节点回答视图节点类型。
+     *
+     * @param view 视图对象
+     * @return 视图节点
+     */
+    public ShellDBViewTreeItem<?, ?, C, ?> newViewNode(DBView view) {
+        return null;
+    }
+
+    /**
+     * 获取用户名
+     * <p>
+     * 库节点与模式节点都需要展示连接用户，统一在基类提供。
+     *
+     * @return 用户名
+     */
+    public String userName() {
+        ShellConnect connect = this.connect();
+        return connect == null ? null : connect.getUser();
+    }
+
+    // ===== 分组子节点 =====
+    //
+    // 库节点与模式节点的分组形态一致，只是分组集合不同（由 createGroupNodes 声明）。
+    // 分组查找统一放在基类：分组类已全部收敛为公共实现，方言不再各写一份子类，
+    // 因此这里可以直接返回带客户端泛型的节点，调用方无需再强转。
+
+    /**
+     * 获取表分组子节点
+     *
+     * @return 表分组子节点
+     */
+    @SuppressWarnings("unchecked")
+    public ShellDBTableGroupTreeItem<C> getTableTypeChild() {
+        return this.child(ShellDBTableGroupTreeItem.class);
+    }
+
+    /**
+     * 获取视图分组子节点
+     *
+     * @return 视图分组子节点
+     */
+    @SuppressWarnings("unchecked")
+    public ShellDBViewGroupTreeItem<C> getViewTypeChild() {
+        return this.child(ShellDBViewGroupTreeItem.class);
+    }
+
+    /**
+     * 获取函数分组子节点
+     *
+     * @return 函数分组子节点
+     */
+    @SuppressWarnings("unchecked")
+    public ShellDBFunctionGroupTreeItem<C> getFunctionTypeChild() {
+        return this.child(ShellDBFunctionGroupTreeItem.class);
+    }
+
+    /**
+     * 获取过程分组子节点
+     * <p>
+     * H2 的过程分组与函数分组共用同一父类型，因此这里只保证返回树节点。
+     *
+     * @return 过程分组子节点
+     */
+    public RichTreeItem<?> getProcedureTypeChild() {
+        return this.child(ShellDBProcedureGroupTreeItem.class);
+    }
+
+    /**
+     * 获取序列分组子节点
+     *
+     * @return 序列分组子节点
+     */
+    @SuppressWarnings("unchecked")
+    public ShellDBSequenceGroupTreeItem<C> getSequenceTypeChild() {
+        return this.child(ShellDBSequenceGroupTreeItem.class);
+    }
+
+    /**
+     * 获取事件分组子节点
+     *
+     * @return 事件分组子节点
+     */
+    @SuppressWarnings("unchecked")
+    public ShellDBEventGroupTreeItem<C> getEventTypeChild() {
+        return this.child(ShellDBEventGroupTreeItem.class);
+    }
+
+    /**
+     * 获取查询分组子节点
+     *
+     * @return 查询分组子节点
+     */
+    @SuppressWarnings("unchecked")
+    public ShellDBQueryGroupTreeItem<C> getQueryTypeChild() {
+        return this.child(ShellDBQueryGroupTreeItem.class);
+    }
+
+    /**
+     * 获取索引分组子节点
+     *
+     * @return 索引分组子节点
+     */
+    public ShellIndexesTreeItem getIndexTypeChild() {
+        return this.child(ShellIndexesTreeItem.class);
+    }
+
+    /**
+     * 获取触发器分组子节点
+     *
+     * @return 触发器分组子节点
+     */
+    public ShellTriggersTreeItem getTriggerTypeChild() {
+        return this.child(ShellTriggersTreeItem.class);
+    }
+
+    /**
+     * 获取类型分组子节点
+     *
+     * @return 类型分组子节点
+     */
+    public ShellTypesTreeItem getTypeListChild() {
+        return this.child(ShellTypesTreeItem.class);
+    }
+
+    /**
+     * 从分组节点下收集指定类型的子节点
+     *
+     * @param group 分组节点
+     * @param type  子节点类型
+     * @param <T>   子节点类型
+     * @return 子节点列表
+     */
+    protected <T> List<T> childItems(Object group, Class<T> type) {
+        List<T> list = new ArrayList<>();
+        if (!(group instanceof RichTreeItem<?> item)) {
+            return list;
+        }
+        for (var child : item.richChildren()) {
+            if (type.isInstance(child)) {
+                list.add(type.cast(child));
+            }
+        }
+        return list;
+    }
+
+    /**
+     * 获取表节点列表
+     *
+     * @return 表节点列表
+     */
+    public List<?> getTableChild() {
+        return this.childItems(this.getTableTypeChild(), ShellDBTreeItem.class);
+    }
+
+    /**
+     * 获取视图节点列表
+     *
+     * @return 视图节点列表
+     */
+    public List<?> getViewChild() {
+        return this.childItems(this.getViewTypeChild(), ShellDBTreeItem.class);
+    }
+
+    /**
+     * 获取函数节点列表
+     *
+     * @return 函数节点列表
+     */
+    public List<?> getFunctionChild() {
+        return this.childItems(this.getFunctionTypeChild(), ShellDBTreeItem.class);
+    }
+
+    /**
+     * 获取过程节点列表
+     *
+     * @return 过程节点列表
+     */
+    public List<?> getProcedureChild() {
+        return this.childItems(this.getProcedureTypeChild(), ShellDBTreeItem.class);
+    }
+
+    /**
+     * 获取事件节点列表
+     *
+     * @return 事件节点列表
+     */
+    public List<?> getEventChild() {
+        return this.childItems(this.getEventTypeChild(), ShellDBTreeItem.class);
+    }
+
+    /**
+     * 获取索引节点列表
+     *
+     * @return 索引节点列表
+     */
+    public List<ShellIndexTreeItem> getIndexChild() {
+        return this.childItems(this.getIndexTypeChild(), ShellIndexTreeItem.class);
     }
 
     /**

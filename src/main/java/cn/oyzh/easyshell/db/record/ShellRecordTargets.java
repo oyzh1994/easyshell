@@ -29,6 +29,8 @@ import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
 import cn.oyzh.easyshell.popups.db.ShellDBFieldInfoPopupController;
 import cn.oyzh.easyshell.popups.db.ShellDBRecordFilterPopupController;
 import cn.oyzh.easyshell.util.db.ShellDBNodeUtil;
+import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordFilter;
@@ -41,30 +43,13 @@ import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordFilter;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordPrimaryKey;
-import cn.oyzh.easyshell.trees.dameng.table.ShellDamengTableTreeItem;
-import cn.oyzh.easyshell.trees.dameng.view.ShellDamengViewTreeItem;
-import cn.oyzh.easyshell.trees.db2.table.ShellDb2TableTreeItem;
-import cn.oyzh.easyshell.trees.db2.view.ShellDb2ViewTreeItem;
-import cn.oyzh.easyshell.trees.h2.table.ShellH2TableTreeItem;
-import cn.oyzh.easyshell.trees.h2.view.ShellH2ViewTreeItem;
-import cn.oyzh.easyshell.trees.mariadb.table.ShellMariadbTableTreeItem;
-import cn.oyzh.easyshell.trees.mariadb.view.ShellMariadbViewTreeItem;
-import cn.oyzh.easyshell.trees.mysql.table.ShellMysqlTableTreeItem;
-import cn.oyzh.easyshell.trees.mysql.view.ShellMysqlViewTreeItem;
-import cn.oyzh.easyshell.trees.oracle.table.ShellOracleTableTreeItem;
-import cn.oyzh.easyshell.trees.oracle.view.ShellOracleViewTreeItem;
-import cn.oyzh.easyshell.trees.postgresql.table.ShellPostgresqlTableTreeItem;
-import cn.oyzh.easyshell.trees.postgresql.view.ShellPostgresqlViewTreeItem;
-import cn.oyzh.easyshell.trees.sqlite.table.ShellSqliteTableTreeItem;
-import cn.oyzh.easyshell.trees.sqlite.view.ShellSqliteViewTreeItem;
-import cn.oyzh.easyshell.trees.sqlserver.table.ShellSqlServerTableTreeItem;
-import cn.oyzh.easyshell.trees.sqlserver.view.ShellSqlServerViewTreeItem;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.record.DBRecord;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.record.DBRecordFilter;
+import cn.oyzh.fx.db.record.DBRecordPrimaryKey;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.mouse.MouseUtil;
 import cn.oyzh.fx.plus.window.PopupAdapter;
@@ -103,311 +88,29 @@ public final class ShellRecordTargets {
      * @return 目标对象，不支持时返回 null
      */
     public static ShellRecordTarget of(Object source) {
-        if (source instanceof ShellMysqlTableTreeItem item) {
-            return builder(item, item.dialect(), item.connectName(), item.dbName(), item.tableName(), false, true, item.client())
+        // 表与视图的节点基类已统一承载记录操作（作用域、主键、分页、增删改全部模板化），
+        // 这里只按基类分流，不再按 9 个方言 × 表/视图逐一枚举。
+        if (source instanceof ShellDBTableTreeItem<?, ?, ?, ?> item) {
+            return builder(item, item.dialect(), item.connectName(), item.scopeName(), item.objectName(), false, true, item.client())
                     .columns(item::columns)
                     .primaryKey(item::getPrimaryKey)
-                    .page((pageNo, limit, filters, columns) -> item.recordPage(pageNo, limit, filters(filters), columns(columns)))
-                    .insert((data, key) -> {
-                        if (key == null) {
-                            item.insertRecord(data);
-                        } else {
-                            item.insertRecord(data, (MysqlRecordPrimaryKey) key);
-                        }
-                    })
-                    .update((data, key) -> item.updateRecord(data, (MysqlRecordPrimaryKey) key))
-                    .updateByOriginal((data, original) -> item.updateRecord(data, original))
-                    .select(key -> item.selectRecord((MysqlRecordPrimaryKey) key))
-                    .delete((data, key) -> key == null ? item.deleteRecord(data) : item.deleteRecord((MysqlRecordPrimaryKey) key));
+                    .page(item::recordPage)
+                    .insert((data, key) -> item.insertRecord(data, (DBRecordPrimaryKey<?>) key))
+                    .update((data, key) -> item.updateRecord(data, (DBRecordPrimaryKey<?>) key))
+                    .updateByOriginal(item::updateRecord)
+                    .select(key -> item.selectRecord((DBRecordPrimaryKey<?>) key))
+                    .delete((data, key) -> key == null ? item.deleteRecord(data) : item.deleteRecord((DBRecordPrimaryKey<?>) key));
         }
-        if (source instanceof ShellMysqlViewTreeItem item) {
-            return builder(item, item.dialect(), item.connectName(), item.dbName(), item.viewName(), true, item.isUpdatable(), item.client())
+        if (source instanceof ShellDBViewTreeItem<?, ?, ?, ?> item) {
+            return builder(item, item.dialect(), item.connectName(), item.scopeName(), item.objectName(), true, item.isUpdatable(), item.client())
                     .columns(item::columns)
                     .primaryKey(item::getPrimaryKey)
-                    .page((pageNo, limit, filters, columns) -> item.recordPage(pageNo, limit, filters(filters), columns(columns)))
-                    .insert((data, key) -> {
-                        if (key == null) {
-                            item.insertRecord(data);
-                        } else {
-                            item.insertRecord(data, (MysqlRecordPrimaryKey) key);
-                        }
-                    })
-                    .update((data, key) -> item.updateRecord(data, (MysqlRecordPrimaryKey) key))
-                    .updateByOriginal((data, original) -> item.updateRecord(data, original))
-                    .select(key -> item.selectRecord((MysqlRecordPrimaryKey) key))
-                    .delete((data, key) -> key == null ? item.deleteRecord(data) : item.deleteRecord((MysqlRecordPrimaryKey) key));
-        }
-        if (source instanceof ShellMariadbTableTreeItem item) {
-            return builder(item, item.dialect(), item.connectName(), item.dbName(), item.tableName(), false, true, item.client())
-                    .columns(item::columns)
-                    .primaryKey(item::getPrimaryKey)
-                    .page((pageNo, limit, filters, columns) -> item.recordPage(pageNo, limit, filters(filters), columns(columns)))
-                    .insert((data, key) -> {
-                        if (key == null) {
-                            item.insertRecord(data);
-                        } else {
-                            item.insertRecord(data, (MariadbRecordPrimaryKey) key);
-                        }
-                    })
-                    .update((data, key) -> item.updateRecord(data, (MariadbRecordPrimaryKey) key))
-                    .updateByOriginal((data, original) -> item.updateRecord(data, original))
-                    .select(key -> item.selectRecord((MariadbRecordPrimaryKey) key))
-                    .delete((data, key) -> key == null ? item.deleteRecord(data) : item.deleteRecord((MariadbRecordPrimaryKey) key));
-        }
-        if (source instanceof ShellMariadbViewTreeItem item) {
-            return builder(item, item.dialect(), item.connectName(), item.dbName(), item.viewName(), true, item.isUpdatable(), item.client())
-                    .columns(item::columns)
-                    .primaryKey(item::getPrimaryKey)
-                    .page((pageNo, limit, filters, columns) -> item.recordPage(pageNo, limit, filters(filters), columns(columns)))
-                    .insert((data, key) -> {
-                        if (key == null) {
-                            item.insertRecord(data);
-                        } else {
-                            item.insertRecord(data, (MariadbRecordPrimaryKey) key);
-                        }
-                    })
-                    .update((data, key) -> item.updateRecord(data, (MariadbRecordPrimaryKey) key))
-                    .updateByOriginal((data, original) -> item.updateRecord(data, original))
-                    .select(key -> item.selectRecord((MariadbRecordPrimaryKey) key))
-                    .delete((data, key) -> key == null ? item.deleteRecord(data) : item.deleteRecord((MariadbRecordPrimaryKey) key));
-        }
-        if (source instanceof ShellDamengTableTreeItem item) {
-            return builder(item, item.dialect(), item.connectName(), item.schema(), item.tableName(), false, true, item.client())
-                    .columns(item::columns)
-                    .primaryKey(item::getPrimaryKey)
-                    .page((pageNo, limit, filters, columns) -> item.recordPage(pageNo, limit, filters(filters), columns(columns)))
-                    .insert((data, key) -> {
-                        if (key == null) {
-                            item.insertRecord(data);
-                        } else {
-                            item.insertRecord(data, (DamengRecordPrimaryKey) key);
-                        }
-                    })
-                    .update((data, key) -> item.updateRecord(data, (DamengRecordPrimaryKey) key))
-                    .updateByOriginal((data, original) -> item.updateRecord(data, original))
-                    .select(key -> item.selectRecord((DamengRecordPrimaryKey) key))
-                    .delete((data, key) -> key == null ? item.deleteRecord(data) : item.deleteRecord((DamengRecordPrimaryKey) key));
-        }
-        if (source instanceof ShellDamengViewTreeItem item) {
-            return builder(item, item.dialect(), item.connectName(), item.schema(), item.viewName(), true, item.isUpdatable(), item.client())
-                    .columns(item::columns)
-                    .primaryKey(item::getPrimaryKey)
-                    .page((pageNo, limit, filters, columns) -> item.recordPage(pageNo, limit, filters(filters), columns(columns)))
-                    .insert((data, key) -> {
-                        if (key == null) {
-                            item.insertRecord(data);
-                        } else {
-                            item.insertRecord(data, (DamengRecordPrimaryKey) key);
-                        }
-                    })
-                    .update((data, key) -> item.updateRecord(data, (DamengRecordPrimaryKey) key))
-                    .updateByOriginal((data, original) -> item.updateRecord(data, original))
-                    .select(key -> item.selectRecord((DamengRecordPrimaryKey) key))
-                    .delete((data, key) -> key == null ? item.deleteRecord(data) : item.deleteRecord((DamengRecordPrimaryKey) key));
-        }
-        if (source instanceof ShellDb2TableTreeItem item) {
-            return builder(item, item.dialect(), item.connectName(), item.schema(), item.tableName(), false, true, item.client())
-                    .columns(item::columns)
-                    .primaryKey(item::getPrimaryKey)
-                    .page((pageNo, limit, filters, columns) -> item.recordPage(pageNo, limit, filters(filters), columns(columns)))
-                    .insert((data, key) -> {
-                        if (key == null) {
-                            item.insertRecord(data);
-                        } else {
-                            item.insertRecord(data, (Db2RecordPrimaryKey) key);
-                        }
-                    })
-                    .update((data, key) -> item.updateRecord(data, (Db2RecordPrimaryKey) key))
-                    .updateByOriginal((data, original) -> item.updateRecord(data, original))
-                    .select(key -> item.selectRecord((Db2RecordPrimaryKey) key))
-                    .delete((data, key) -> key == null ? item.deleteRecord(data) : item.deleteRecord((Db2RecordPrimaryKey) key));
-        }
-        if (source instanceof ShellDb2ViewTreeItem item) {
-            return builder(item, item.dialect(), item.connectName(), item.schema(), item.viewName(), true, item.isUpdatable(), item.client())
-                    .columns(item::columns)
-                    .primaryKey(item::getPrimaryKey)
-                    .page((pageNo, limit, filters, columns) -> item.recordPage(pageNo, limit, filters(filters), columns(columns)))
-                    .insert((data, key) -> {
-                        if (key == null) {
-                            item.insertRecord(data);
-                        } else {
-                            item.insertRecord(data, (Db2RecordPrimaryKey) key);
-                        }
-                    })
-                    .update((data, key) -> item.updateRecord(data, (Db2RecordPrimaryKey) key))
-                    .updateByOriginal((data, original) -> item.updateRecord(data, original))
-                    .select(key -> item.selectRecord((Db2RecordPrimaryKey) key))
-                    .delete((data, key) -> key == null ? item.deleteRecord(data) : item.deleteRecord((Db2RecordPrimaryKey) key));
-        }
-        if (source instanceof ShellOracleTableTreeItem item) {
-            return builder(item, item.dialect(), item.connectName(), item.schema(), item.tableName(), false, true, item.client())
-                    .columns(item::columns)
-                    .primaryKey(item::getPrimaryKey)
-                    .page((pageNo, limit, filters, columns) -> item.recordPage(pageNo, limit, filters(filters), columns(columns)))
-                    .insert((data, key) -> {
-                        if (key == null) {
-                            item.insertRecord(data);
-                        } else {
-                            item.insertRecord(data, (OracleRecordPrimaryKey) key);
-                        }
-                    })
-                    .update((data, key) -> item.updateRecord(data, (OracleRecordPrimaryKey) key))
-                    .updateByOriginal((data, original) -> item.updateRecord(data, original))
-                    .select(key -> item.selectRecord((OracleRecordPrimaryKey) key))
-                    .delete((data, key) -> key == null ? item.deleteRecord(data) : item.deleteRecord((OracleRecordPrimaryKey) key));
-        }
-        if (source instanceof ShellOracleViewTreeItem item) {
-            return builder(item, item.dialect(), item.connectName(), item.schema(), item.viewName(), true, item.isUpdatable(), item.client())
-                    .columns(item::columns)
-                    .primaryKey(item::getPrimaryKey)
-                    .page((pageNo, limit, filters, columns) -> item.recordPage(pageNo, limit, filters(filters), columns(columns)))
-                    .insert((data, key) -> {
-                        if (key == null) {
-                            item.insertRecord(data);
-                        } else {
-                            item.insertRecord(data, (OracleRecordPrimaryKey) key);
-                        }
-                    })
-                    .update((data, key) -> item.updateRecord(data, (OracleRecordPrimaryKey) key))
-                    .updateByOriginal((data, original) -> item.updateRecord(data, original))
-                    .select(key -> item.selectRecord((OracleRecordPrimaryKey) key))
-                    .delete((data, key) -> key == null ? item.deleteRecord(data) : item.deleteRecord((OracleRecordPrimaryKey) key));
-        }
-        if (source instanceof ShellPostgresqlTableTreeItem item) {
-            return builder(item, item.dialect(), item.connectName(), item.schema(), item.tableName(), false, true, item.client())
-                    .columns(item::columns)
-                    .primaryKey(item::getPrimaryKey)
-                    .page((pageNo, limit, filters, columns) -> item.recordPage(pageNo, limit, filters(filters), columns(columns)))
-                    .insert((data, key) -> {
-                        if (key == null) {
-                            item.insertRecord(data);
-                        } else {
-                            item.insertRecord(data, (PostgresqlRecordPrimaryKey) key);
-                        }
-                    })
-                    .update((data, key) -> item.updateRecord(data, (PostgresqlRecordPrimaryKey) key))
-                    .updateByOriginal((data, original) -> item.updateRecord(data, original))
-                    .select(key -> item.selectRecord((PostgresqlRecordPrimaryKey) key))
-                    .delete((data, key) -> key == null ? item.deleteRecord(data) : item.deleteRecord((PostgresqlRecordPrimaryKey) key));
-        }
-        if (source instanceof ShellPostgresqlViewTreeItem item) {
-            return builder(item, item.dialect(), item.connectName(), item.schema(), item.viewName(), true, item.isUpdatable(), item.client())
-                    .columns(item::columns)
-                    .primaryKey(item::getPrimaryKey)
-                    .page((pageNo, limit, filters, columns) -> item.recordPage(pageNo, limit, filters(filters), columns(columns)))
-                    .insert((data, key) -> {
-                        if (key == null) {
-                            item.insertRecord(data);
-                        } else {
-                            item.insertRecord(data, (PostgresqlRecordPrimaryKey) key);
-                        }
-                    })
-                    .update((data, key) -> item.updateRecord(data, (PostgresqlRecordPrimaryKey) key))
-                    .updateByOriginal((data, original) -> item.updateRecord(data, original))
-                    .select(key -> item.selectRecord((PostgresqlRecordPrimaryKey) key))
-                    .delete((data, key) -> key == null ? item.deleteRecord(data) : item.deleteRecord((PostgresqlRecordPrimaryKey) key));
-        }
-        if (source instanceof ShellSqlServerTableTreeItem item) {
-            return builder(item, item.dialect(), item.connectName(), item.schema(), item.tableName(), false, true, item.client())
-                    .columns(item::columns)
-                    .primaryKey(item::getPrimaryKey)
-                    .page((pageNo, limit, filters, columns) -> item.recordPage(pageNo, limit, filters(filters), columns(columns)))
-                    .insert((data, key) -> {
-                        if (key == null) {
-                            item.insertRecord(data);
-                        } else {
-                            item.insertRecord(data, (SqlServerRecordPrimaryKey) key);
-                        }
-                    })
-                    .update((data, key) -> item.updateRecord(data, (SqlServerRecordPrimaryKey) key))
-                    .updateByOriginal((data, original) -> item.updateRecord(data, original))
-                    .select(key -> item.selectRecord((SqlServerRecordPrimaryKey) key))
-                    .delete((data, key) -> key == null ? item.deleteRecord(data) : item.deleteRecord((SqlServerRecordPrimaryKey) key));
-        }
-        if (source instanceof ShellSqlServerViewTreeItem item) {
-            return builder(item, item.dialect(), item.connectName(), item.schema(), item.viewName(), true, item.isUpdatable(), item.client())
-                    .columns(item::columns)
-                    .primaryKey(item::getPrimaryKey)
-                    .page((pageNo, limit, filters, columns) -> item.recordPage(pageNo, limit, filters(filters), columns(columns)))
-                    .insert((data, key) -> {
-                        if (key == null) {
-                            item.insertRecord(data);
-                        } else {
-                            item.insertRecord(data, (SqlServerRecordPrimaryKey) key);
-                        }
-                    })
-                    .update((data, key) -> item.updateRecord(data, (SqlServerRecordPrimaryKey) key))
-                    .updateByOriginal((data, original) -> item.updateRecord(data, original))
-                    .select(key -> item.selectRecord((SqlServerRecordPrimaryKey) key))
-                    .delete((data, key) -> key == null ? item.deleteRecord(data) : item.deleteRecord((SqlServerRecordPrimaryKey) key));
-        }
-        if (source instanceof ShellH2TableTreeItem item) {
-            return builder(item, item.dialect(), item.connectName(), item.dbName(), item.tableName(), false, true, item.client())
-                    .columns(item::columns)
-                    .primaryKey(item::getPrimaryKey)
-                    .page((pageNo, limit, filters, columns) -> item.recordPage(pageNo, limit, filters(filters), columns(columns)))
-                    .insert((data, key) -> {
-                        if (key == null) {
-                            item.insertRecord(data);
-                        } else {
-                            item.insertRecord(data, (H2RecordPrimaryKey) key);
-                        }
-                    })
-                    .update((data, key) -> item.updateRecord(data, (H2RecordPrimaryKey) key))
-                    .updateByOriginal((data, original) -> item.updateRecord(data, original))
-                    .select(key -> item.selectRecord((H2RecordPrimaryKey) key))
-                    .delete((data, key) -> key == null ? item.deleteRecord(data) : item.deleteRecord((H2RecordPrimaryKey) key));
-        }
-        if (source instanceof ShellH2ViewTreeItem item) {
-            return builder(item, item.dialect(), item.connectName(), item.dbName(), item.viewName(), true, item.isUpdatable(), item.client())
-                    .columns(item::columns)
-                    .primaryKey(item::getPrimaryKey)
-                    .page((pageNo, limit, filters, columns) -> item.recordPage(pageNo, limit, filters(filters), columns(columns)))
-                    .insert((data, key) -> {
-                        if (key == null) {
-                            item.insertRecord(data);
-                        } else {
-                            item.insertRecord(data, (H2RecordPrimaryKey) key);
-                        }
-                    })
-                    .update((data, key) -> item.updateRecord(data, (H2RecordPrimaryKey) key))
-                    .updateByOriginal((data, original) -> item.updateRecord(data, original))
-                    .select(key -> item.selectRecord((H2RecordPrimaryKey) key))
-                    .delete((data, key) -> key == null ? item.deleteRecord(data) : item.deleteRecord((H2RecordPrimaryKey) key));
-        }
-        if (source instanceof ShellSqliteTableTreeItem item) {
-            return builder(item, item.dialect(), item.connectName(), item.dbName(), item.tableName(), false, true, item.client())
-                    .columns(item::columns)
-                    .primaryKey(item::getPrimaryKey)
-                    .page((pageNo, limit, filters, columns) -> item.recordPage(pageNo, limit, filters(filters), columns(columns)))
-                    .insert((data, key) -> {
-                        if (key == null) {
-                            item.insertRecord(data);
-                        } else {
-                            item.insertRecord(data, (SQLiteRecordPrimaryKey) key);
-                        }
-                    })
-                    .update((data, key) -> item.updateRecord(data, (SQLiteRecordPrimaryKey) key))
-                    .updateByOriginal((data, original) -> item.updateRecord(data, original))
-                    .select(key -> item.selectRecord((SQLiteRecordPrimaryKey) key))
-                    .delete((data, key) -> key == null ? item.deleteRecord(data) : item.deleteRecord((SQLiteRecordPrimaryKey) key));
-        }
-        if (source instanceof ShellSqliteViewTreeItem item) {
-            return builder(item, item.dialect(), item.connectName(), item.dbName(), item.viewName(), true, item.isUpdatable(), item.client())
-                    .columns(item::columns)
-                    .primaryKey(item::getPrimaryKey)
-                    .page((pageNo, limit, filters, columns) -> item.recordPage(pageNo, limit, filters(filters), columns(columns)))
-                    .insert((data, key) -> {
-                        if (key == null) {
-                            item.insertRecord(data);
-                        } else {
-                            item.insertRecord(data, (SQLiteRecordPrimaryKey) key);
-                        }
-                    })
-                    .update((data, key) -> item.updateRecord(data, (SQLiteRecordPrimaryKey) key))
-                    .updateByOriginal((data, original) -> item.updateRecord(data, original))
-                    .select(key -> item.selectRecord((SQLiteRecordPrimaryKey) key))
-                    .delete((data, key) -> key == null ? item.deleteRecord(data) : item.deleteRecord((SQLiteRecordPrimaryKey) key));
+                    .page(item::recordPage)
+                    .insert((data, key) -> item.insertRecord(data, (DBRecordPrimaryKey<?>) key))
+                    .update((data, key) -> item.updateRecord(data, (DBRecordPrimaryKey<?>) key))
+                    .updateByOriginal(item::updateRecord)
+                    .select(key -> item.selectRecord((DBRecordPrimaryKey<?>) key))
+                    .delete((data, key) -> key == null ? item.deleteRecord(data) : item.deleteRecord((DBRecordPrimaryKey<?>) key));
         }
         return null;
     }

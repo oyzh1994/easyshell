@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.mariadb;
 
+import cn.oyzh.fx.db.DBDatabase;
 import cn.oyzh.fx.db.DBChecks;
 import cn.oyzh.fx.db.DBTable;
 import cn.oyzh.fx.db.DBTrigger;
@@ -442,15 +443,17 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      *
      * @param database 数据库
      */
-    public void createDatabase(MariadbDatabase database) {
+    @Override
+    public void createDatabase(DBDatabase database) {
+        MariadbDatabase db = (MariadbDatabase) database;
         try {
             StringBuilder builder = new StringBuilder("CREATE DATABASE ");
-            builder.append(DBUtil.wrap(database.getName(), this.dialect()));
-            if (StringUtil.isNotBlank(database.getCharset())) {
-                builder.append(" CHARACTER SET ").append(DBUtil.wrapData(database.getCharset(), this.dialect()));
+            builder.append(DBUtil.wrap(db.getName(), this.dialect()));
+            if (StringUtil.isNotBlank(db.getCharset())) {
+                builder.append(" CHARACTER SET ").append(DBUtil.wrapData(db.getCharset(), this.dialect()));
             }
-            if (StringUtil.isNotBlank(database.getCollation())) {
-                builder.append(" COLLATE ").append(DBUtil.wrapData(database.getCollation(), this.dialect()));
+            if (StringUtil.isNotBlank(db.getCollation())) {
+                builder.append(" COLLATE ").append(DBUtil.wrapData(db.getCollation(), this.dialect()));
             }
             String sql = builder.toString();
             this.printSql(sql);
@@ -469,18 +472,20 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      * @param database 数据库
      * @return 是否修改成功
      */
-    public boolean alterDatabase(MariadbDatabase database) {
+    @Override
+    public boolean alterDatabase(DBDatabase database) {
+        MariadbDatabase db = (MariadbDatabase) database;
         try {
             // 无变化
-            if (database.getCharset() == null && database.getCollation() == null) {
+            if (db.getCharset() == null && db.getCollation() == null) {
                 return true;
             }
-            StringBuilder builder = new StringBuilder("ALTER DATABASE ").append(DBUtil.wrap(database.getName(), this.dialect()));
-            if (database.getCharset() != null) {
-                builder.append(" CHARACTER SET ").append(DBUtil.wrapData(database.getCharset(), this.dialect()));
+            StringBuilder builder = new StringBuilder("ALTER DATABASE ").append(DBUtil.wrap(db.getName(), this.dialect()));
+            if (db.getCharset() != null) {
+                builder.append(" CHARACTER SET ").append(DBUtil.wrapData(db.getCharset(), this.dialect()));
             }
-            if (database.getCollation() != null) {
-                builder.append(" COLLATE ").append(DBUtil.wrapData(database.getCollation(), this.dialect()));
+            if (db.getCollation() != null) {
+                builder.append(" COLLATE ").append(DBUtil.wrapData(db.getCollation(), this.dialect()));
             }
             String sql = builder.toString();
             this.printSql(sql);
@@ -1507,21 +1512,15 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 删除视图（指定库）
+     * 删除视图
      *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param view     视图
+     * @param view 视图
      */
-    public void dropView(String database, String schema, DBView view) {
-        String dbName = this.scopeOf(database, view.getDbName());
-        String sql = "DROP VIEW IF EXISTS " + DBUtil.wrap(dbName, view.getName(), this.dialect());
-        this.executeSqlSimple(dbName, null, sql);
-    }
-
     @Override
     public void dropView(DBView view) {
-        this.dropView(view.getDbName(), view.getSchema(), view);
+        String dbName = this.scopeOf(view.getDbName(), view.getSchema());
+        String sql = "DROP VIEW IF EXISTS " + DBUtil.wrap(dbName, view.getName(), this.dialect());
+        this.executeSqlSimple(dbName, null, sql);
     }
 
     @Override

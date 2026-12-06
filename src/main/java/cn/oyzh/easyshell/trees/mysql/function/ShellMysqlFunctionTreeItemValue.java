@@ -12,21 +12,21 @@
 // * @author oyzh
 // * @since 2025-11-06
 // */
-//public class ShellMysqlFunctionTreeItemValue extends RichTreeItemValue {
+//public class ShellDBFunctionTreeItem<ShellMysqlClient>Value extends RichTreeItemValue {
 //
 //    /**
 //     * 构造函数节点值
 //     *
 //     * @param item 函数节点
 //     */
-//    public ShellMysqlFunctionTreeItemValue(ShellMysqlFunctionTreeItem item) {
+//    public ShellDBFunctionTreeItem<ShellMysqlClient>Value(ShellDBFunctionTreeItem<ShellMysqlClient> item) {
 //        super(item);
 //        this.setRichMode(true);
 //    }
 //
 //    @Override
-//    public ShellMysqlFunctionTreeItem item() {
-//        return (ShellMysqlFunctionTreeItem) super.item();
+//    public ShellDBFunctionTreeItem<ShellMysqlClient> item() {
+//        return (ShellDBFunctionTreeItem<ShellMysqlClient>) super.item();
 //    }
 //
 //    @Override

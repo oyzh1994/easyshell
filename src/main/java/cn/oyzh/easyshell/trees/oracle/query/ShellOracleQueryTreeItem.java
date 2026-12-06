@@ -1,31 +1,33 @@
-package cn.oyzh.easyshell.trees.oracle.query;
-
-import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.oracle.ShellOracleClient;
-import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
-import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
-import cn.oyzh.fx.gui.svg.glyph.QuerySVGGlyph;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
-
-/**
- * Oracle数据库树查询节点
- *
- * @author oyzh
- * @since 2025-11-06
- */
-public class ShellOracleQueryTreeItem extends ShellDBQueryTreeItem<ShellDBObjectTreeItemValue, ShellOracleClient, ShellOracleQueriesTreeItem> {
-
-    /**
-     * 构造Oracle数据库树查询节点
-     *
-     * @param query    查询对象
-     * @param treeView 树视图
-     */
-    public ShellOracleQueryTreeItem(ShellQuery query, RichTreeView treeView) {
-        super(treeView, query);
-        this.setValue(new ShellDBObjectTreeItemValue(this, this::queryName, QuerySVGGlyph::new));
-    }
-
+// 已停用：查询分组与查询节点已由 trees/db/query 下的 ShellDBQueryGroupTreeItem / ShellDBQueryTreeItem 统一实现，方言直接使用公共实现
+// 原实现整体保留为注释，仅作历史参考，不再参与编译。
+//package cn.oyzh.easyshell.trees.oracle.query;
+//
+//import cn.oyzh.easyshell.domain.ShellQuery;
+//import cn.oyzh.easyshell.oracle.ShellOracleClient;
+//import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
+//import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+//import cn.oyzh.fx.gui.svg.glyph.QuerySVGGlyph;
+//import cn.oyzh.fx.gui.tree.view.RichTreeView;
+//
+///**
+// * Oracle数据库树查询节点
+// *
+// * @author oyzh
+// * @since 2025-11-06
+// */
+//public class ShellOracleQueryTreeItem extends ShellDBQueryTreeItem<ShellDBObjectTreeItemValue, ShellOracleClient, ShellOracleQueriesTreeItem> {
+//
+//    /**
+//     * 构造Oracle数据库树查询节点
+//     *
+//     * @param query    查询对象
+//     * @param treeView 树视图
+//     */
+//    public ShellOracleQueryTreeItem(ShellQuery query, RichTreeView treeView) {
+//        super(treeView, query);
+//        this.setValue(new ShellDBObjectTreeItemValue(this, this::queryName, QuerySVGGlyph::new));
+//    }
+//
 //    /**
 //     * 获取模式名称
 //     *
@@ -43,12 +45,12 @@ public class ShellOracleQueryTreeItem extends ShellDBQueryTreeItem<ShellDBObject
 //    public ShellOracleSchemaTreeItem dbItem() {
 //        return this.parent().parent();
 //    }
-
+//
 //    @Override
 //    protected void openQuery() {
 //        ShellDBQueryEventUtil.queryOpen(this.value(), this.dbItem());
 //    }
-
+//
 //    @Override
 //    protected void onDeleted() {
 //        ShellOracleEventUtil.queryDeleted(this);
@@ -58,4 +60,5 @@ public class ShellOracleQueryTreeItem extends ShellDBQueryTreeItem<ShellDBObject
 //    protected void onRenamed(String oldName) {
 //        ShellOracleEventUtil.queryRenamed(this, oldName);
 //    }
-}
+//}
+//

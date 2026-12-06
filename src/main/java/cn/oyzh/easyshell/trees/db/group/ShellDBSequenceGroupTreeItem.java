@@ -3,54 +3,58 @@ package cn.oyzh.easyshell.trees.db.group;
 import cn.oyzh.common.thread.Task;
 import cn.oyzh.common.thread.TaskBuilder;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceEventUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBGroupItem;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBSequenceTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBSequence;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
-import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
+import cn.oyzh.fx.gui.svg.glyph.database.SequenceSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
+import cn.oyzh.i18n.I18nHelper;
 import javafx.collections.ObservableList;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TreeItem;
 
 import java.util.ArrayList;
 import java.util.List;
-import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceEventUtil;
 
 /**
  * 数据库序列分组节点
  * <p>
- * 序列分组的加载、增量更新、过滤、排序与懒数量在此独立实现，
- * 不与其它对象分组共用父类。
+ * 序列在各方言之间的差异只有「取哪个客户端的序列列表」与「新建哪种序列模型」，
+ * 前者由 {@link DBClient} 契约提供，后者由作用域节点的
+ * {@link ShellDBScopeTarget#newSequence()} 提供，因此分组的加载、增量更新、
+ * 过滤、排序、懒数量与菜单全部收敛到本类，方言直接实例化即可。
  *
- * @param <V> 节点值类型
- * @param <T> 序列对象类型
  * @param <C> 客户端类型
- * @param <P> 父节点类型
  * @author oyzh
  * @since 2026-12-02
  */
-public abstract class ShellDBSequenceGroupTreeItem<V extends RichTreeItemValue, T extends DBSequence, C extends ShellBaseClient & DBClient, P extends ShellDBTreeItem<?, C>>
-        extends ShellDBTreeItem<V, C> implements ShellDBGroupItem {
+public class ShellDBSequenceGroupTreeItem<C extends ShellBaseClient & DBClient>
+        extends ShellDBTreeItem<ShellDBObjectGroupTreeItemValue, C> implements ShellDBGroupItem {
 
     /**
      * 构造序列分组节点
      *
      * @param treeView 树视图
      */
-    protected ShellDBSequenceGroupTreeItem(RichTreeView treeView) {
+    public ShellDBSequenceGroupTreeItem(RichTreeView treeView) {
         super(treeView);
         super.setFilterable(true);
+        ShellDBObjectGroupTreeItemValue value = new ShellDBObjectGroupTreeItemValue(this,
+                I18nHelper::sequence, SequenceSVGGlyph::new, this::getObjectSize);
+        this.setValue(value);
     }
 
     @SuppressWarnings("unchecked")
     @Override
-    public P parent() {
-        return (P) this.getParent();
+    public ShellDBTreeItem<?, C> parent() {
+        return (ShellDBTreeItem<?, C>) (Object) this.getParent();
     }
 
     /**
@@ -58,7 +62,9 @@ public abstract class ShellDBSequenceGroupTreeItem<V extends RichTreeItemValue, 
      *
      * @return 序列列表
      */
-    protected abstract List<T> selectItems();
+    protected List<DBSequence> selectItems() {
+        return this.client().selectSequencesSimple(this.dbName(), this.schema());
+    }
 
     /**
      * 创建序列节点
@@ -66,7 +72,9 @@ public abstract class ShellDBSequenceGroupTreeItem<V extends RichTreeItemValue, 
      * @param item 序列对象
      * @return 序列节点
      */
-    protected abstract ShellDBSequenceTreeItem<?, T, C, ?> createItemNode(T item);
+    protected ShellDBSequenceTreeItem<C> createItemNode(DBSequence item) {
+        return new ShellDBSequenceTreeItem<>(item, this.getTreeView());
+    }
 
     /**
      * 更新序列节点的值
@@ -74,7 +82,8 @@ public abstract class ShellDBSequenceGroupTreeItem<V extends RichTreeItemValue, 
      * @param node 序列节点
      * @param item 新序列对象
      */
-    protected void updateItemValue(ShellDBSequenceTreeItem<?, T, C, ?> node, T item) {
+    protected void updateItemValue(ShellDBSequenceTreeItem<C> node, DBSequence item) {
+        node.value().copySequence(item);
     }
 
     /**
@@ -84,7 +93,7 @@ public abstract class ShellDBSequenceGroupTreeItem<V extends RichTreeItemValue, 
      * @param object2 序列2
      * @return 结果
      */
-    protected boolean isSame(T object1, T object2) {
+    protected boolean isSame(DBSequence object1, DBSequence object2) {
         if (object1 == null || object2 == null) {
             return false;
         }
@@ -119,34 +128,34 @@ public abstract class ShellDBSequenceGroupTreeItem<V extends RichTreeItemValue, 
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     protected void doLoadChild() {
-        List<T> items = this.selectItems();
+        List<DBSequence> items = this.selectItems();
         // 无数据直接更新列表
         if (this.isChildEmpty()) {
             List<TreeItem<?>> nodes = new ArrayList<>();
-            for (T item : items) {
+            for (DBSequence item : items) {
                 nodes.add(this.createItemNode(item));
             }
             this.setChild(nodes);
             return;
         }
         ObservableList children = this.richChildren();
-        ObservableList<ShellDBSequenceTreeItem<?, T, C, ?>> nodes = children;
-        List<ShellDBSequenceTreeItem<?, T, C, ?>> delList = new ArrayList<>();
-        List<ShellDBSequenceTreeItem<?, T, C, ?>> addList = new ArrayList<>();
+        ObservableList<ShellDBSequenceTreeItem<C>> nodes = children;
+        List<ShellDBSequenceTreeItem<C>> delList = new ArrayList<>();
+        List<ShellDBSequenceTreeItem<C>> addList = new ArrayList<>();
         // 删除
-        for (ShellDBSequenceTreeItem<?, T, C, ?> node : nodes) {
+        for (ShellDBSequenceTreeItem<C> node : nodes) {
             if (items.parallelStream().noneMatch(f -> this.isSame(f, node.value()))) {
                 delList.add(node);
             }
         }
         // 新增
-        for (T item : items) {
+        for (DBSequence item : items) {
             if (nodes.parallelStream().noneMatch(node -> this.isSame(item, node.value()))) {
                 addList.add(this.createItemNode(item));
             }
         }
         // 更新
-        for (ShellDBSequenceTreeItem<?, T, C, ?> node : nodes) {
+        for (ShellDBSequenceTreeItem<C> node : nodes) {
             if (!addList.contains(node) && !delList.contains(node)) {
                 items.parallelStream()
                         .filter(f -> this.isSame(f, node.value()))
@@ -180,11 +189,20 @@ public abstract class ShellDBSequenceGroupTreeItem<V extends RichTreeItemValue, 
     }
 
     /**
+     * 获取序列数量
+     *
+     * @return 序列数量
+     */
+    public Integer getSequenceSize() {
+        return this.getObjectSize();
+    }
+
+    /**
      * 新增序列节点并排序
      *
      * @param item 序列对象
      */
-    public void addItem(T item) {
+    public void addItem(DBSequence item) {
         this.addChild(this.createItemNode(item));
         this.sortChild(this.isSortAsc());
     }
@@ -224,8 +242,18 @@ public abstract class ShellDBSequenceGroupTreeItem<V extends RichTreeItemValue, 
 
     /**
      * 新增序列
+     * <p>
+     * 序列模型由作用域节点提供，作用域取当前分组所在库与模式。
      */
-    protected abstract void addSequence();
+    protected void addSequence() {
+        DBSequence sequence = this.parent().newSequence();
+        if (sequence == null) {
+            return;
+        }
+        sequence.setDbName(this.dbName());
+        sequence.setSchema(this.schema());
+        ShellDBSequenceEventUtil.designSequence(sequence, this.parent());
+    }
 
     /**
      * 新增序列节点并发布新增事件
@@ -235,7 +263,7 @@ public abstract class ShellDBSequenceGroupTreeItem<V extends RichTreeItemValue, 
      *
      * @param sequence 序列对象
      */
-    public void addSequence(T sequence) {
+    public void addSequence(DBSequence sequence) {
         if (sequence == null) {
             return;
         }

@@ -1,4 +1,13 @@
 package cn.oyzh.easyshell.db.trigger;
+import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
+import cn.oyzh.easyshell.h2.ShellH2Client;
+import cn.oyzh.easyshell.dameng.ShellDamengClient;
+import cn.oyzh.easyshell.db2.ShellDb2Client;
+import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
+import cn.oyzh.easyshell.oracle.ShellOracleClient;
+import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
+import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
+import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.tabs.db.trigger.ShellTriggerDesignTabController;

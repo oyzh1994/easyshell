@@ -1,4 +1,5 @@
 package cn.oyzh.easyshell.db2;
+import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.fx.db.DBIndexs;
 
 import cn.oyzh.common.util.StringUtil;

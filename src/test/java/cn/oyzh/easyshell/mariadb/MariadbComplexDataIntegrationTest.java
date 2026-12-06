@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.mariadb;
 
+import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;

@@ -3,13 +3,13 @@
 //package cn.oyzh.easyshell.trees.postgresql;
 //
 //import cn.oyzh.common.util.TextUtil;
-//import cn.oyzh.easyshell.trees.postgresql.function.ShellPostgresqlFunctionsTreeItem;
-//import cn.oyzh.easyshell.trees.postgresql.procedure.ShellPostgresqlProceduresTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBProcedureGroupTreeItem;
 //import cn.oyzh.easyshell.trees.postgresql.query.ShellPostgresqlQueriesTreeItem;
 //import cn.oyzh.easyshell.trees.postgresql.root.ShellPostgresqlRootTreeItem;
 //import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
-//import cn.oyzh.easyshell.trees.postgresql.table.ShellPostgresqlTablesTreeItem;
-//import cn.oyzh.easyshell.trees.postgresql.view.ShellPostgresqlViewsTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
 //import cn.oyzh.easyshell.trees.index.ShellIndexTreeItem;
 //import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
 //import cn.oyzh.easyshell.trees.trigger.ShellTriggerTreeItem;
@@ -59,12 +59,12 @@
 //        }
 //        // 部分节点不参与过滤
 //        if (item instanceof ShellPostgresqlRootTreeItem
-//                || item instanceof ShellPostgresqlViewsTreeItem
-//                || item instanceof ShellPostgresqlTablesTreeItem
+//                || item instanceof ShellDBViewGroupTreeItem<ShellPostgresqlClient>
+//                || item instanceof ShellDBTableGroupTreeItem<ShellPostgresqlClient>
 //                || item instanceof ShellPostgresqlQueriesTreeItem
 //                || item instanceof ShellPostgresqlSchemaTreeItem
-//                || item instanceof ShellPostgresqlFunctionsTreeItem
-//                || item instanceof ShellPostgresqlProceduresTreeItem) {
+//                || item instanceof ShellDBFunctionGroupTreeItem<ShellPostgresqlClient>
+//                || item instanceof ShellDBProcedureGroupTreeItem<ShellPostgresqlClient>) {
 //            return true;
 //        }
 //        // 键节点

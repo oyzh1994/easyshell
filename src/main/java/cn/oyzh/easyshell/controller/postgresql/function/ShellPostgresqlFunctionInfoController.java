@@ -3,7 +3,7 @@
 //package cn.oyzh.easyshell.controller.postgresql.function;
 //
 //import cn.oyzh.easyshell.postgresql.function.PostgresqlFunction;
-//import cn.oyzh.easyshell.trees.postgresql.function.ShellPostgresqlFunctionTreeItem;
+//import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 //import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 //import cn.oyzh.fx.editor.incubator.Editor;
 //import cn.oyzh.fx.gui.text.area.ReadOnlyTextArea;
@@ -58,7 +58,7 @@
 //    /**
 //     * 函数节点
 //     */
-//    private ShellPostgresqlFunctionTreeItem treeItem;
+//    private ShellDBFunctionTreeItem<ShellPostgresqlClient> treeItem;
 //
 //    /**
 //     * 初始化信息

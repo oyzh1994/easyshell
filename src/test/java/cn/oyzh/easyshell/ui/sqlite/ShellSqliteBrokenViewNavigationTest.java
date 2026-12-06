@@ -63,7 +63,7 @@ public class ShellSqliteBrokenViewNavigationTest {
         ShellSqliteClient client = this.client(file);
         client.start();
         try {
-            client.executeSqlSimple("CREATE VIEW broken_view AS SELECT * FROM missing_view_source");
+            client.executeSqlSimple(null, null, "CREATE VIEW broken_view AS SELECT * FROM missing_view_source");
 
             AtomicReference<ShellSqliteTreeView> treeRef = new AtomicReference<>();
             AtomicReference<RecordingTabPane> paneRef = new AtomicReference<>();

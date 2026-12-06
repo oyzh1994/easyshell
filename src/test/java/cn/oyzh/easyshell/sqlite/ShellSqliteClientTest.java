@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.sqlite;
 
+import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlite.index.SQLiteIndex;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -130,7 +131,7 @@ public class ShellSqliteClientTest {
         assertFalse(columns.get(0).isNullable());
         assertEquals("a\"b", columns.get(1).getName());
         assertNotNull(client.showCreate("order"));
-        SQLiteDatabase database = client.database();
+        SQLiteDatabase database = client.database(client.defaultDatabaseName());
         assertNotNull(database);
         assertTrue(database.isForeignKeys());
         assertEquals(0, client.selectRowCount("order"));
@@ -519,11 +520,11 @@ public class ShellSqliteClientTest {
 
         client.clearTable(null, null, "renamed");
         assertEquals(0, client.selectRowCount("renamed"));
-        client.executeSqlSimple("DELETE FROM sqlite_sequence WHERE name = 'renamed'");
-        client.executeSqlSimple("INSERT INTO renamed(name) VALUES ('before truncate')");
+        client.executeSqlSimple(null, null, "DELETE FROM sqlite_sequence WHERE name = 'renamed'");
+        client.executeSqlSimple(null, null, "INSERT INTO renamed(name) VALUES ('before truncate')");
         client.truncateTable(null, null, "renamed");
         assertEquals(0, client.selectRowCount("renamed"));
-        client.executeSqlSimple("INSERT INTO renamed(name) VALUES ('after truncate')");
+        client.executeSqlSimple(null, null, "INSERT INTO renamed(name) VALUES ('after truncate')");
         List<Map<String, Object>> records = client.selectRecords(
                 null, null, "renamed", client.selectColumns(new DBColumnSelectParam(null, null, "renamed")), 0, 10);
         assertEquals(1, records.size());
@@ -572,7 +573,7 @@ public class ShellSqliteClientTest {
         assertTrue(client.showCreate("item_view_dependent").contains("renamed_view"));
         assertTrue(client.showCreate("item_view_insert").contains("ON renamed_view"));
         assertTrue(client.showCreate("item_view_dependent_insert").contains("ON item_view_dependent"));
-        client.executeSqlSimple("INSERT INTO renamed_view(name) VALUES ('through trigger')");
+        client.executeSqlSimple(null, null, "INSERT INTO renamed_view(name) VALUES ('through trigger')");
         assertEquals(1, client.selectRowCount("item"));
 
         client.cloneView(null, null, "renamed_view", "renamed_view_copy");
@@ -606,7 +607,7 @@ public class ShellSqliteClientTest {
                 "data", new byte[]{0, (byte) 0xFF}
         ))).getFirst();
         assertTrue(insert.contains("\"name\""));
-        client.executeSqlSimple(insert);
+        client.executeSqlSimple(null, null, insert);
         Map<String, Object> record = client.selectRecords(null, null, "value_item", columns, 0, 1).getFirst();
         assertEquals("", record.get("name"));
         assertEquals("", record.get("empty_text"));
@@ -616,7 +617,7 @@ public class ShellSqliteClientTest {
         String defaults = ShellSqliteDataUtil.toInsertSql(
                 "value_item", columns, List.of(new java.util.HashMap<>())).getFirst();
         assertEquals("INSERT INTO \"value_item\" DEFAULT VALUES;", defaults);
-        client.executeSqlSimple(defaults);
+        client.executeSqlSimple(null, null, defaults);
         List<Map<String, Object>> rows = client.selectRecords(null, null, "value_item", columns, 0, 10);
         assertEquals("fallback", rows.get(1).get("name"));
         assertNotNull(rows.get(1).get("id"));

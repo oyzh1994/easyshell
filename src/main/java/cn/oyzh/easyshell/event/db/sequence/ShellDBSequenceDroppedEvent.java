@@ -14,7 +14,7 @@ import cn.oyzh.fx.db.DBDialect;
  * @author oyzh
  * @since 2026-12-03
  */
-public class ShellDBSequenceDroppedEvent extends Event<ShellDBSequenceTreeItem<?, ?, ?, ?>> implements ShellDBObjectChangedEvent {
+public class ShellDBSequenceDroppedEvent extends Event<ShellDBSequenceTreeItem<?>> implements ShellDBObjectChangedEvent {
     /**
      * 获取序列名称
      *

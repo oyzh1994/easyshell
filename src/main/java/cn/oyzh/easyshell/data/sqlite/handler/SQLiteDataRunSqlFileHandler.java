@@ -49,7 +49,7 @@ public class SQLiteDataRunSqlFileHandler extends DBDataRunFileHandler<String> {
                     } else {
                         // 先执行已缓存的插入，保证 SQL 文件的执行顺序
                         this.doBatchInsert();
-                        this.client.executeSqlSimple(sql);
+                        this.client.executeSqlSimple(null, null, sql);
                         this.processedIncr();
                     }
                 } catch (Exception ex) {

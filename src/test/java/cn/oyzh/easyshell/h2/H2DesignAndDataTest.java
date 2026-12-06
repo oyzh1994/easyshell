@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.h2;
 
+import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.data.h2.dto.H2DataExportTable;
 import cn.oyzh.easyshell.data.h2.dto.H2DataImportFile;
 import cn.oyzh.easyshell.data.h2.handler.H2DataDumpHandler;
@@ -230,7 +231,7 @@ public class H2DesignAndDataTest {
                 this.connect(this.tempDir.resolve("json-date-time")));
         client.start();
         try {
-            client.executeSqlSimple("""
+            client.executeSqlSimple(null, client.schema(), """
                     CREATE TABLE JSON_SOURCE(
                         ID INT PRIMARY KEY,
                         EFFECTIVE_DATE DATE,
@@ -240,7 +241,7 @@ public class H2DesignAndDataTest {
                         ENABLED BOOLEAN,
                         JSON_DATA JSON)
                     """);
-            client.executeSqlSimple("""
+            client.executeSqlSimple(null, client.schema(), """
                     INSERT INTO JSON_SOURCE VALUES(
                         1, DATE '2026-01-15', TIME '09:30:00',
                         TIMESTAMP '2026-11-28 19:11:29',
@@ -264,7 +265,7 @@ public class H2DesignAndDataTest {
             Assert.assertTrue(content, content.contains("\"ENABLED\" : true"));
             Assert.assertTrue(content, content.contains("\"JSON_DATA\" : null"));
 
-            client.executeSqlSimple("""
+            client.executeSqlSimple(null, client.schema(), """
                     CREATE TABLE JSON_TARGET(
                         ID INT PRIMARY KEY,
                         EFFECTIVE_DATE DATE,
@@ -298,7 +299,7 @@ public class H2DesignAndDataTest {
             xmlExport.setTables(List.of(xmlExportTable));
             xmlExport.doAction();
 
-            client.executeSqlSimple("""
+            client.executeSqlSimple(null, client.schema(), """
                     CREATE TABLE XML_TARGET(
                         ID INT PRIMARY KEY,
                         EFFECTIVE_DATE DATE,
@@ -331,13 +332,13 @@ public class H2DesignAndDataTest {
         ShellH2Client source = new ShellH2Client(this.connect(this.tempDir.resolve("schema-source")));
         source.start();
         try {
-            source.executeSqlSimple("CREATE SCHEMA SRC");
-            source.executeSqlSimple("CREATE TABLE SRC.ITEM("
+            source.executeSqlSimple(null, source.schema(), "CREATE SCHEMA SRC");
+            source.executeSqlSimple(null, source.schema(), "CREATE TABLE SRC.ITEM("
                     + "ID INT PRIMARY KEY, NAME VARCHAR(20) NOT NULL, QUANTITY BIGINT)");
-            source.executeSqlSimple("CREATE INDEX SRC.IDX_ITEM_NAME ON SRC.ITEM(NAME)");
-            source.executeSqlSimple("CREATE VIEW SRC.ITEM_VIEW AS "
+            source.executeSqlSimple(null, source.schema(), "CREATE INDEX SRC.IDX_ITEM_NAME ON SRC.ITEM(NAME)");
+            source.executeSqlSimple(null, source.schema(), "CREATE VIEW SRC.ITEM_VIEW AS "
                     + "SELECT \"E\".\"ID\", \"E\".\"NAME\" FROM SRC.ITEM \"E\"");
-            source.executeSqlSimple("INSERT INTO SRC.ITEM VALUES(1, 'one', 10)");
+            source.executeSqlSimple(null, source.schema(), "INSERT INTO SRC.ITEM VALUES(1, 'one', 10)");
             H2Trigger trigger = new H2Trigger("TRG_SRC_ITEM");
             trigger.setPolicy("BEFORE INSERT");
             trigger.setDefinition("SELECT 1;");
@@ -380,7 +381,7 @@ public class H2DesignAndDataTest {
             ShellH2Client target = new ShellH2Client(this.connect(targetFile));
             target.start();
             try {
-                target.executeSqlSimple("CREATE SCHEMA TGT");
+                target.executeSqlSimple(null, target.schema(), "CREATE SCHEMA TGT");
                 H2DataTransportHandler transport = new H2DataTransportHandler();
                 transport.setSourceClient(source);
                 transport.setTargetClient(target);
@@ -423,11 +424,11 @@ public class H2DesignAndDataTest {
                 this.connect(this.tempDir.resolve("schema-rewrite")));
         client.start();
         try {
-            client.executeSqlSimple("CREATE SCHEMA SRC");
-            client.executeSqlSimple(
+            client.executeSqlSimple(null, client.schema(), "CREATE SCHEMA SRC");
+            client.executeSqlSimple(null, client.schema(), 
                     "CREATE TABLE SRC.ITEM(ID INT PRIMARY KEY, NAME VARCHAR(20))");
-            client.executeSqlSimple("INSERT INTO SRC.ITEM VALUES(1, 'public-value')");
-            client.executeSqlSimple(
+            client.executeSqlSimple(null, client.schema(), "INSERT INTO SRC.ITEM VALUES(1, 'public-value')");
+            client.executeSqlSimple(null, client.schema(), 
                     "CREATE VIEW SRC.ITEM_VIEW AS SELECT ID, NAME FROM SRC.ITEM");
             H2Trigger sourceTrigger = new H2Trigger("TRG_SRC_ITEM");
             sourceTrigger.setPolicy("BEFORE INSERT");
@@ -470,8 +471,8 @@ public class H2DesignAndDataTest {
                 this.connect(this.tempDir.resolve("trigger-rerun")));
         client.start();
         try {
-            client.executeSqlSimple("CREATE SCHEMA TGT");
-            client.executeSqlSimple(
+            client.executeSqlSimple(null, client.schema(), "CREATE SCHEMA TGT");
+            client.executeSqlSimple(null, client.schema(), 
                     "CREATE TABLE TGT.ITEM(ID INT PRIMARY KEY)");
             H2Trigger trigger = new H2Trigger("TRG_ITEM");
             trigger.setPolicy("BEFORE INSERT");
@@ -506,8 +507,8 @@ public class H2DesignAndDataTest {
                 this.connect(this.tempDir.resolve("import-failure-count")));
         client.start();
         try {
-            client.executeSqlSimple("CREATE TABLE IMPORT_TARGET(ID INT PRIMARY KEY)");
-            client.executeSqlSimple("INSERT INTO IMPORT_TARGET VALUES(1)");
+            client.executeSqlSimple(null, client.schema(), "CREATE TABLE IMPORT_TARGET(ID INT PRIMARY KEY)");
+            client.executeSqlSimple(null, client.schema(), "INSERT INTO IMPORT_TARGET VALUES(1)");
             Path json = this.tempDir.resolve("IMPORT_TARGET.json");
             Files.writeString(json, "[{\"ID\":1}]");
             H2DataImportFile importFile = new H2DataImportFile();
@@ -544,11 +545,11 @@ public class H2DesignAndDataTest {
                 this.connect(this.tempDir.resolve("same-database-transport")));
         client.start();
         try {
-            client.executeSqlSimple("CREATE SCHEMA SRC");
-            client.executeSqlSimple("CREATE SCHEMA TGT");
-            client.executeSqlSimple(
+            client.executeSqlSimple(null, client.schema(), "CREATE SCHEMA SRC");
+            client.executeSqlSimple(null, client.schema(), "CREATE SCHEMA TGT");
+            client.executeSqlSimple(null, client.schema(), 
                     "CREATE TABLE SRC.ITEM(ID INT PRIMARY KEY, NAME VARCHAR(20))");
-            client.executeSqlSimple("INSERT INTO SRC.ITEM VALUES(1, 'one')");
+            client.executeSqlSimple(null, client.schema(), "INSERT INTO SRC.ITEM VALUES(1, 'one')");
             H2Trigger trigger = new H2Trigger("TRG_ITEM");
             trigger.setPolicy("BEFORE INSERT");
             trigger.setDefinition("SELECT 1;");

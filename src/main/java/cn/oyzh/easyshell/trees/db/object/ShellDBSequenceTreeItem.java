@@ -6,53 +6,55 @@ import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceEventUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
-import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTarget;
+import cn.oyzh.easyshell.trees.db.group.ShellDBSequenceGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.scope.ShellDBScopeTarget;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSequence;
-import cn.oyzh.fx.db.object.DBNameObject;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
+import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
-import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
+import cn.oyzh.fx.gui.svg.glyph.database.SequenceSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
+import cn.oyzh.fx.plus.window.StageManager;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.control.MenuItem;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import cn.oyzh.fx.plus.window.StageManager;
 
 /**
  * 数据库序列节点
  * <p>
- * 序列节点的设计、克隆与信息入口在此独立实现，不与其它对象共用父类，
- * 方言只需提供实际操作。
+ * 序列节点的设计、删除、重命名、克隆与信息入口全部基于 {@link DBClient} 的序列契约实现，
+ * 作用域统一取 {@link #dbName()} 与 {@link #schema()}，因此各方言共用本类，不再各写一份子类。
  *
- * @param <V> 节点值类型
- * @param <T> 序列对象类型
  * @param <C> 客户端类型
- * @param <P> 父节点类型
  * @author oyzh
  * @since 2026-12-02
  */
-public abstract class ShellDBSequenceTreeItem<V extends RichTreeItemValue, T extends DBSequence, C extends ShellBaseClient & DBClient, P extends ShellDBTreeItem<?, C>>
-        extends ShellDBTreeItem<V, C> {
+public class ShellDBSequenceTreeItem<C extends ShellBaseClient & DBClient>
+        extends ShellDBTreeItem<ShellDBObjectTreeItemValue, C> {
 
     /**
      * 序列对象
      */
-    private final T value;
+    private final DBSequence value;
 
     /**
      * 构造序列节点
      *
-     * @param treeView 树视图
      * @param value    序列对象
+     * @param treeView 树视图
      */
-    protected ShellDBSequenceTreeItem(RichTreeView treeView, T value) {
+    public ShellDBSequenceTreeItem(DBSequence value, RichTreeView treeView) {
         super(treeView);
         this.value = value;
+        this.setValue(new ShellDBObjectTreeItemValue(this, this::sequenceName, SequenceSVGGlyph::new));
     }
 
     /**
@@ -60,14 +62,14 @@ public abstract class ShellDBSequenceTreeItem<V extends RichTreeItemValue, T ext
      *
      * @return 序列对象
      */
-    public T value() {
+    public DBSequence value() {
         return this.value;
     }
 
     @SuppressWarnings("unchecked")
     @Override
-    public P parent() {
-        return (P) this.getParent();
+    public ShellDBSequenceGroupTreeItem<C> parent() {
+        return (ShellDBSequenceGroupTreeItem<C>) (Object) this.getParent();
     }
 
     /**
@@ -97,15 +99,13 @@ public abstract class ShellDBSequenceTreeItem<V extends RichTreeItemValue, T ext
 
     /**
      * 设计序列
-     * <p>
-     * 方言差异只在事件目标节点，由 {@link #dbItem()} 提供。
      */
     public void design() {
         ShellDBSequenceEventUtil.designSequence(this.value(), this.dbItem());
     }
 
     /**
-     * 获取事件目标节点
+     * 获取序列目标节点
      *
      * @return 所属作用域节点
      */
@@ -125,9 +125,20 @@ public abstract class ShellDBSequenceTreeItem<V extends RichTreeItemValue, T ext
     /**
      * 克隆序列实际业务
      * <p>
-     * 克隆后的挂载与刷新方式各方言不同，由子类实现。
+     * 克隆后重新读取一次序列对象并挂到序列分组上。
      */
     protected void doCloneSequence() {
+        try {
+            String cloneName = this.sequenceName() + DBUtil.genCloneName();
+            this.client().cloneSequence(this.dbName(), this.schema(), this.sequenceName(), cloneName);
+            DBSequenceSelectParam param = new DBSequenceSelectParam(this.dbName(), this.schema(), cloneName);
+            DBSequence sequence = this.client().selectSequence(param);
+            if (sequence != null && this.parent() != null) {
+                this.parent().addSequence(sequence);
+            }
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
     }
 
     /**
@@ -139,11 +150,13 @@ public abstract class ShellDBSequenceTreeItem<V extends RichTreeItemValue, T ext
 
     /**
      * 是否展示信息菜单
+     * <p>
+     * H2 的序列没有可展示的 DDL 定义，其余支持序列的方言均展示。
      *
      * @return 结果
      */
     protected boolean infoSupported() {
-        return true;
+        return this.dialect() != DBDialect.H2;
     }
 
     /**
@@ -159,9 +172,9 @@ public abstract class ShellDBSequenceTreeItem<V extends RichTreeItemValue, T ext
      * 执行删除
      */
     protected void dropObject() throws Exception {
-        DBSequence sequence = (DBSequence) this.value();
+        DBSequence sequence = this.value();
         ShellDBTreeItem<?, C> item = this.dbItem();
-        if (item instanceof ShellDBSchemaTarget target) {
+        if (item instanceof ShellDBScopeTarget target) {
             target.dropSequence(sequence);
         } else {
             this.client().dropSequence(sequence);
@@ -183,7 +196,7 @@ public abstract class ShellDBSequenceTreeItem<V extends RichTreeItemValue, T ext
      */
     protected void renameObject(String oldName, String newName) {
         ShellDBTreeItem<?, C> item = this.dbItem();
-        if (item instanceof ShellDBSchemaTarget target) {
+        if (item instanceof ShellDBScopeTarget target) {
             target.renameSequence(oldName, newName);
         } else {
             this.client().renameSequence(this.dbName(), this.schema(), oldName, newName);
@@ -262,15 +275,11 @@ public abstract class ShellDBSequenceTreeItem<V extends RichTreeItemValue, T ext
 
     /**
      * 设置对象名称
-     * <p>
-     * 默认写入名称公共模型，方言对象不支持时自行覆盖。
      *
      * @param name 新名称
      */
     protected void setObjectName(String name) {
-        if (this.value instanceof DBNameObject object) {
-            object.setName(name);
-        }
+        this.value().setName(name);
     }
 
     @Override
@@ -285,15 +294,33 @@ public abstract class ShellDBSequenceTreeItem<V extends RichTreeItemValue, T ext
         this.loadChild();
     }
 
-//    @Override
-//    public boolean itemVisible() {
-//        return this.isVisible();
-//    }
-
     /**
      * 加载序列信息
      *
      * @return 序列信息
      */
-    protected abstract ShellInfoSequence loadSequenceInfo();
+    protected ShellInfoSequence loadSequenceInfo() {
+        DBSequenceSelectParam param = new DBSequenceSelectParam(this.dbName(), this.schema(), this.sequenceName());
+        DBSequence sequence = this.client().selectSequence(param);
+        if (sequence == null) {
+            return null;
+        }
+        ShellInfoSequence data = ShellInfoSequence.of(this.dialect(), sequence.getName())
+                .createDefinition(sequence.getCreateDefinition());
+        if (sequence.getMinVal() != null) {
+            data.minVal(sequence.getMinVal() + "");
+        }
+        if (sequence.getMaxVal() != null) {
+            data.maxVal(sequence.getMaxVal() + "");
+        }
+        if (sequence.getCurrentVal() != null) {
+            data.currentVal(sequence.getCurrentVal() + "");
+        }
+        if (sequence.getIncrementBy() != null) {
+            data.incrementBy(sequence.getIncrementBy() + "");
+        }
+        data.order(sequence.isOrder() ? "Y" : "N")
+                .cycle(sequence.isCycle() ? "Y" : "N");
+        return data;
+    }
 }

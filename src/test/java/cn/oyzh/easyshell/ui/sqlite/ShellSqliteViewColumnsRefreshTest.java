@@ -55,8 +55,8 @@ public class ShellSqliteViewColumnsRefreshTest {
         ShellSqliteClient client = this.client(file);
         client.start();
         try {
-            client.executeSqlSimple("CREATE TABLE item (id INTEGER PRIMARY KEY, name TEXT)");
-            client.executeSqlSimple("CREATE VIEW item_view AS SELECT id, name FROM item");
+            client.executeSqlSimple(null, null, "CREATE TABLE item (id INTEGER PRIMARY KEY, name TEXT)");
+            client.executeSqlSimple(null, null, "CREATE VIEW item_view AS SELECT id, name FROM item");
 
             AtomicReference<Throwable> error = new AtomicReference<>();
             CountDownLatch done = new CountDownLatch(1);
@@ -69,8 +69,8 @@ public class ShellSqliteViewColumnsRefreshTest {
                     assertNotNull(item);
                     assertEquals(2, item.columns().size());
 
-                    client.executeSqlSimple("DROP VIEW item_view");
-                    client.executeSqlSimple("CREATE VIEW item_view AS SELECT id FROM item");
+                    client.executeSqlSimple(null, null, "DROP VIEW item_view");
+                    client.executeSqlSimple(null, null, "CREATE VIEW item_view AS SELECT id FROM item");
                     assertEquals(1, item.columns().size());
                     assertNotNull(item.columns().column("id"));
                     assertFalse(item.columns().columnNames().contains("name"));

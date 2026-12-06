@@ -24,7 +24,7 @@ public class ShellDBFunctionEventUtil {
      *
      * @param treeItem 树节点
      */
-    public static void dropFunction(ShellDBFunctionTreeItem<?, ?, ?, ?> treeItem) {
+    public static void dropFunction(ShellDBFunctionTreeItem<?> treeItem) {
         ShellDBFunctionDroppedEvent event = new ShellDBFunctionDroppedEvent();
         event.data(treeItem);
         EventUtil.postSync(event);
@@ -37,7 +37,7 @@ public class ShellDBFunctionEventUtil {
      * @param newName  新名称
      * @param treeItem 树节点
      */
-    public static void functionRenamed(String oldName, String newName, ShellDBFunctionTreeItem<?, ?, ?, ?> treeItem) {
+    public static void functionRenamed(String oldName, String newName, ShellDBFunctionTreeItem<?> treeItem) {
         ShellDBFunctionRenamedEvent event = new ShellDBFunctionRenamedEvent();
         event.setDbItem(treeItem.scopeItem());
         event.data(oldName);

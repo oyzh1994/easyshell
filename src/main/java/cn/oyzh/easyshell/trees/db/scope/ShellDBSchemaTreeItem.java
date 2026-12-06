@@ -53,7 +53,8 @@ import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
  * 模式节点
  * <p>
  * 模式节点的关闭、编辑、删除、转储、SQL 文件、数据传输、类型以及索引/触发器能力在此独立实现，
- * 不与数据库节点共用父类。
+ * 不与数据库节点共用父类；表、视图、函数、过程、序列、事件、记录与 SQL 的对象操作则由
+ * {@link ShellDBScopeTarget} 的默认方法统一提供（库节点与模式节点共用同一套模板）。
  *
  * @param <V> 节点值类型
  * @param <T> 模式对象类型
@@ -63,7 +64,7 @@ import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
  * @since 2026-12-02
  */
 public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T extends DBName, C extends ShellBaseClient & DBClient, R extends ShellDBTreeItem<?, C>>
-        extends ShellDBTreeItem<V, C> implements ShellDBScopeItem, ShellDBSchemaTarget<C>, ShellIndexTarget, ShellTriggerTarget {
+        extends ShellDBTreeItem<V, C> implements ShellDBScopeItem, ShellDBScopeTarget<C>, ShellIndexTarget, ShellTriggerTarget {
 
     /**
      * 模式对象
@@ -290,14 +291,15 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
         }
     }
 
-    /**
-     * 获取用户名
-     *
-     * @return 用户名
-     */
-    public String userName() {
-        return this.connect().getUser();
-    }
+    // 旧实现：用户名访问器已上移到 ShellDBTreeItem（库节点与模式节点共用），原文注释保留待清理
+//    /**
+//     * 获取用户名
+//     *
+//     * @return 用户名
+//     */
+//    public String userName() {
+//        return this.connect().getUser();
+//    }
 
     // ===== 类型能力（ShellTypeTarget 的公共模板） =====
 
@@ -373,152 +375,159 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
         }
     }
 
-    /**
-     * 获取索引分组子节点
-     *
-     * @return 索引分组子节点
-     */
-    public ShellIndexesTreeItem getIndexTypeChild() {
-        return this.child(ShellIndexesTreeItem.class);
-    }
-
-    /**
-     * 获取触发器分组子节点
-     *
-     * @return 触发器分组子节点
-     */
-    public ShellTriggersTreeItem getTriggerTypeChild() {
-        return this.child(ShellTriggersTreeItem.class);
-    }
-
-    /**
-     * 获取表分组子节点
-     *
-     * @return 表分组子节点
-     */
-    public RichTreeItem<?> getTableTypeChild() {
-        return this.child(ShellDBTableGroupTreeItem.class);
-    }
-
-    /**
-     * 获取视图分组子节点
-     *
-     * @return 视图分组子节点
-     */
-    public RichTreeItem<?> getViewTypeChild() {
-        return this.child(ShellDBViewGroupTreeItem.class);
-    }
-
-    /**
-     * 获取函数分组子节点
-     *
-     * @return 函数分组子节点
-     */
-    public RichTreeItem<?> getFunctionTypeChild() {
-        return this.child(ShellDBFunctionGroupTreeItem.class);
-    }
-
-    /**
-     * 获取过程分组子节点
-     *
-     * @return 过程分组子节点
-     */
-    public RichTreeItem<?> getProcedureTypeChild() {
-        return this.child(ShellDBProcedureGroupTreeItem.class);
-    }
-
-    /**
-     * 获取序列分组子节点
-     *
-     * @return 序列分组子节点
-     */
-    public RichTreeItem<?> getSequenceTypeChild() {
-        return this.child(ShellDBSequenceGroupTreeItem.class);
-    }
-
-    /**
-     * 获取查询分组子节点
-     *
-     * @return 查询分组子节点
-     */
-    public RichTreeItem<?> getQueryTypeChild() {
-        return this.child(ShellDBQueryGroupTreeItem.class);
-    }
-
-    /**
-     * 获取类型分组子节点
-     *
-     * @return 类型分组子节点
-     */
-    public ShellTypesTreeItem getTypeListChild() {
-        return this.child(ShellTypesTreeItem.class);
-    }
-
-    /**
-     * 从分组节点下收集指定类型的子节点
-     *
-     * @param group 分组节点
-     * @param type  子节点类型
-     * @param <T>   子节点类型
-     * @return 子节点列表
-     */
-    private <T> List<T> childItems(Object group, Class<T> type) {
-        List<T> list = new ArrayList<>();
-        if (group == null) {
-            return list;
-        }
-        for (var child : ((RichTreeItem<?>) group).richChildren()) {
-            if (type.isInstance(child)) {
-                list.add(type.cast(child));
-            }
-        }
-        return list;
-    }
-
-    /**
-     * 获取表节点列表
-     *
-     * @return 表节点列表
-     */
-    public List<?> getTableChild() {
-        return this.childItems(this.getTableTypeChild(), ShellDBTreeItem.class);
-    }
-
-    /**
-     * 获取视图节点列表
-     *
-     * @return 视图节点列表
-     */
-    public List<?> getViewChild() {
-        return this.childItems(this.getViewTypeChild(), ShellDBTreeItem.class);
-    }
-
-    /**
-     * 获取索引节点列表
-     *
-     * @return 索引节点列表
-     */
-    public List<ShellIndexTreeItem> getIndexChild() {
-        return this.childItems(this.getIndexTypeChild(), ShellIndexTreeItem.class);
-    }
-
-    /**
-     * 获取函数节点列表
-     *
-     * @return 函数节点列表
-     */
-    public List<?> getFunctionChild() {
-        return this.childItems(this.getFunctionTypeChild(), ShellDBTreeItem.class);
-    }
-
-    /**
-     * 获取过程节点列表
-     *
-     * @return 过程节点列表
-     */
-    public List<?> getProcedureChild() {
-        return this.childItems(this.getProcedureTypeChild(), ShellDBTreeItem.class);
-    }
+    // 旧实现：分组子节点查找、子节点列表与 childItems 已上移到 ShellDBTreeItem（库节点与模式节点共用），原文注释保留待清理
+//    /**
+//     * 获取索引分组子节点
+//     *
+//     * @return 索引分组子节点
+//     */
+//    public ShellIndexesTreeItem getIndexTypeChild() {
+//        return this.child(ShellIndexesTreeItem.class);
+//    }
+//
+//    /**
+//     * 获取触发器分组子节点
+//     *
+//     * @return 触发器分组子节点
+//     */
+//    public ShellTriggersTreeItem getTriggerTypeChild() {
+//        return this.child(ShellTriggersTreeItem.class);
+//    }
+//
+//    /**
+//     * 获取表分组子节点
+//     *
+//     * @return 表分组子节点
+//     */
+//    public RichTreeItem<?> getTableTypeChild() {
+//        return this.child(ShellDBTableGroupTreeItem.class);
+//    }
+//
+//    /**
+//     * 获取视图分组子节点
+//     *
+//     * @return 视图分组子节点
+//     */
+//    public RichTreeItem<?> getViewTypeChild() {
+//        return this.child(ShellDBViewGroupTreeItem.class);
+//    }
+//
+//    /**
+//     * 获取函数分组子节点
+//     *
+//     * @return 函数分组子节点
+//     */
+//    @SuppressWarnings("unchecked")
+//    public ShellDBFunctionGroupTreeItem<C> getFunctionTypeChild() {
+//        return this.child(ShellDBFunctionGroupTreeItem.class);
+//    }
+//
+//    /**
+//     * 获取过程分组子节点
+//     *
+//     * @return 过程分组子节点
+//     */
+//    public RichTreeItem<?> getProcedureTypeChild() {
+//        return this.child(ShellDBProcedureGroupTreeItem.class);
+//    }
+//
+//    /**
+//     * 获取序列分组子节点
+//     *
+//     * @return 序列分组子节点
+//     */
+//    @SuppressWarnings("unchecked")
+//    public ShellDBSequenceGroupTreeItem<C> getSequenceTypeChild() {
+//        return this.child(ShellDBSequenceGroupTreeItem.class);
+//    }
+//
+//    /**
+//     * 获取查询分组子节点
+//     * <p>
+//     * 查询分组已由 {@link ShellDBQueryGroupTreeItem} 统一实现，方言不再各写一份子类，
+//     * 因此这里可以直接返回带客户端泛型的节点，调用方无需再强转。
+//     *
+//     * @return 查询分组子节点
+//     */
+//    @SuppressWarnings("unchecked")
+//    public ShellDBQueryGroupTreeItem<C> getQueryTypeChild() {
+//        return this.child(ShellDBQueryGroupTreeItem.class);
+//    }
+//
+//    /**
+//     * 获取类型分组子节点
+//     *
+//     * @return 类型分组子节点
+//     */
+//    public ShellTypesTreeItem getTypeListChild() {
+//        return this.child(ShellTypesTreeItem.class);
+//    }
+//
+//    /**
+//     * 从分组节点下收集指定类型的子节点
+//     *
+//     * @param group 分组节点
+//     * @param type  子节点类型
+//     * @param <T>   子节点类型
+//     * @return 子节点列表
+//     */
+//    private <T> List<T> childItems(Object group, Class<T> type) {
+//        List<T> list = new ArrayList<>();
+//        if (group == null) {
+//            return list;
+//        }
+//        for (var child : ((RichTreeItem<?>) group).richChildren()) {
+//            if (type.isInstance(child)) {
+//                list.add(type.cast(child));
+//            }
+//        }
+//        return list;
+//    }
+//
+//    /**
+//     * 获取表节点列表
+//     *
+//     * @return 表节点列表
+//     */
+//    public List<?> getTableChild() {
+//        return this.childItems(this.getTableTypeChild(), ShellDBTreeItem.class);
+//    }
+//
+//    /**
+//     * 获取视图节点列表
+//     *
+//     * @return 视图节点列表
+//     */
+//    public List<?> getViewChild() {
+//        return this.childItems(this.getViewTypeChild(), ShellDBTreeItem.class);
+//    }
+//
+//    /**
+//     * 获取索引节点列表
+//     *
+//     * @return 索引节点列表
+//     */
+//    public List<ShellIndexTreeItem> getIndexChild() {
+//        return this.childItems(this.getIndexTypeChild(), ShellIndexTreeItem.class);
+//    }
+//
+//    /**
+//     * 获取函数节点列表
+//     *
+//     * @return 函数节点列表
+//     */
+//    public List<?> getFunctionChild() {
+//        return this.childItems(this.getFunctionTypeChild(), ShellDBTreeItem.class);
+//    }
+//
+//    /**
+//     * 获取过程节点列表
+//     *
+//     * @return 过程节点列表
+//     */
+//    public List<?> getProcedureChild() {
+//        return this.childItems(this.getProcedureTypeChild(), ShellDBTreeItem.class);
+//    }
 
     // ===== 索引能力 =====
 

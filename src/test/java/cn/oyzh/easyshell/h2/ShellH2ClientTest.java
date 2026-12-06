@@ -1,4 +1,5 @@
 package cn.oyzh.easyshell.h2;
+import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.fx.db.DBChecks;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
@@ -18,6 +19,7 @@ import cn.oyzh.easyshell.h2.database.H2Database;
 import cn.oyzh.easyshell.h2.index.H2Index;
 import cn.oyzh.easyshell.h2.index.H2IndexControl;
 import cn.oyzh.easyshell.h2.record.H2Record;
+import cn.oyzh.easyshell.h2.schema.H2Schema;
 import cn.oyzh.easyshell.h2.record.H2RecordPrimaryKey;
 import cn.oyzh.easyshell.h2.routine.H2Routine;
 import cn.oyzh.easyshell.h2.sequence.H2Sequence;
@@ -109,12 +111,12 @@ public class ShellH2ClientTest {
         Path file = this.tempDir.resolve("schema-tree");
         ShellH2Client client = new ShellH2Client(this.connect(file, false, true));
         client.start(5);
-        client.executeSqlSimple("CREATE SCHEMA S1");
-        client.executeSqlSimple("CREATE TABLE S1.T1(ID INT PRIMARY KEY, NAME VARCHAR(20))");
-        client.executeSqlSimple("CREATE VIEW S1.V1 AS SELECT ID, NAME FROM S1.T1");
-        client.executeSqlSimple("CREATE SEQUENCE S1.SEQ1 START WITH 10");
-        client.executeSqlSimple("CREATE ALIAS S1.F_SQRT FOR \"java.lang.Math.sqrt\"");
-        client.executeSqlSimple("INSERT INTO S1.T1 VALUES(1, 'one')");
+        client.executeSqlSimple(null, client.schema(), "CREATE SCHEMA S1");
+        client.executeSqlSimple(null, client.schema(), "CREATE TABLE S1.T1(ID INT PRIMARY KEY, NAME VARCHAR(20))");
+        client.executeSqlSimple(null, client.schema(), "CREATE VIEW S1.V1 AS SELECT ID, NAME FROM S1.T1");
+        client.executeSqlSimple(null, client.schema(), "CREATE SEQUENCE S1.SEQ1 START WITH 10");
+        client.executeSqlSimple(null, client.schema(), "CREATE ALIAS S1.F_SQRT FOR \"java.lang.Math.sqrt\"");
+        client.executeSqlSimple(null, client.schema(), "INSERT INTO S1.T1 VALUES(1, 'one')");
 
         List<String> schemas = client.selectSchemas().stream()
                 .map(schema -> schema.getName()).toList();
@@ -149,7 +151,7 @@ public class ShellH2ClientTest {
         ShellH2Client client = new ShellH2Client(this.connect(file, false, true));
         client.start(5);
         try {
-            client.createSchema("APP");
+            client.createSchema(new H2Schema("APP"));
             H2Routine function = new H2Routine();
             function.setSchema("APP");
             function.setName("F_ADD");
@@ -162,13 +164,13 @@ public class ShellH2ClientTest {
                     }
                     """);
             function.setDeterministic(true);
-            H2Routine created = client.createFunction(function);
+            H2Routine created = client.createRoutine(function);
             Assert.assertNotNull(created);
             Assert.assertTrue(created.isDeterministic());
             Assert.assertTrue(created.getDefinition().contains("return a + b"));
 
             function.setDefinition("int add(int a, int b) { return a + b + 1; }");
-            H2Routine altered = client.alterFunction("F_ADD", function);
+            H2Routine altered = client.alterRoutine("F_ADD", function);
             Assert.assertTrue(altered.getDefinition().contains("a + b + 1"));
 
             client.renameFunction(null, "APP", "F_ADD", "F_PLUS");
@@ -185,7 +187,7 @@ public class ShellH2ClientTest {
             external.setName("F_SQRT");
             external.setType("FUNCTION");
             external.setExternalName("java.lang.Math.sqrt");
-            client.createFunction(external);
+            client.createRoutine(external);
             Assert.assertEquals("java.lang.Math.sqrt",
             client.<H2Routine>selectFunction(null, "APP", "F_SQRT").getExternalName());
 
@@ -210,7 +212,7 @@ public class ShellH2ClientTest {
         ShellH2Client client = new ShellH2Client(this.connect(file, false, true));
         client.start(5);
         try {
-            client.createSchema("APP");
+            client.createSchema(new H2Schema("APP"));
             H2Routine procedure = new H2Routine();
             procedure.setSchema("APP");
             procedure.setName("P_ECHO");
@@ -249,7 +251,7 @@ public class ShellH2ClientTest {
         ShellH2Client client = new ShellH2Client(this.connect(file, false, true));
         client.start(5);
         try {
-            client.createSchema("APP");
+            client.createSchema(new H2Schema("APP"));
             H2Sequence sequence = new H2Sequence();
             sequence.setSchema("APP");
             sequence.setName("SEQ_ORDER");
@@ -307,7 +309,7 @@ public class ShellH2ClientTest {
         ShellH2Client client = new ShellH2Client(this.connect(file, false, true));
         client.start(5);
         try {
-            client.createSchema("APP");
+            client.createSchema(new H2Schema("APP"));
             client.executeSqlSimple(null, "APP", "CREATE TABLE ITEM(ID INT)");
             ShellH2ExecuteResult result = client.executeSingleSql(
                     null, "APP", "SELECT * FROM ITEM");
@@ -330,12 +332,12 @@ public class ShellH2ClientTest {
         Path file = this.tempDir.resolve("schema-lifecycle");
         ShellH2Client client = new ShellH2Client(this.connect(file, false, true));
         client.start(5);
-        client.createSchema("TEMP_SCHEMA");
+        client.createSchema(new H2Schema("TEMP_SCHEMA"));
         Assert.assertNotNull(client.findSchema("TEMP_SCHEMA"));
         client.renameSchema("TEMP_SCHEMA", "RENAMED_SCHEMA");
         Assert.assertNull(client.findSchema("TEMP_SCHEMA"));
         Assert.assertNotNull(client.findSchema("RENAMED_SCHEMA"));
-        client.dropSchema("RENAMED_SCHEMA");
+        client.dropSchema(null, "RENAMED_SCHEMA");
         Assert.assertNull(client.findSchema("RENAMED_SCHEMA"));
         client.close();
     }
@@ -350,8 +352,8 @@ public class ShellH2ClientTest {
         Path file = this.tempDir.resolve("index-type-round-trip");
         ShellH2Client client = new ShellH2Client(this.connect(file, false, true));
         client.start(5);
-        client.executeSqlSimple("CREATE TABLE T1(ID INT, NAME VARCHAR(20))");
-        client.executeSqlSimple("CREATE UNIQUE HASH INDEX IDX_HASH ON T1(ID)");
+        client.executeSqlSimple(null, client.schema(), "CREATE TABLE T1(ID INT, NAME VARCHAR(20))");
+        client.executeSqlSimple(null, client.schema(), "CREATE UNIQUE HASH INDEX IDX_HASH ON T1(ID)");
 
         H2Index index = client.<H2Index>selectIndexes("PUBLIC", null, "T1").stream()
                 .filter(item -> "IDX_HASH".equalsIgnoreCase(item.getName()))
@@ -373,8 +375,8 @@ public class ShellH2ClientTest {
         Path file = this.tempDir.resolve("index-exists");
         ShellH2Client client = new ShellH2Client(this.connect(file, false, true));
         client.start(5);
-        client.executeSqlSimple("CREATE TABLE T1(ID INT, NAME VARCHAR(20))");
-        client.executeSqlSimple("CREATE INDEX IDX_T1_ID ON T1(ID)");
+        client.executeSqlSimple(null, client.schema(), "CREATE TABLE T1(ID INT, NAME VARCHAR(20))");
+        client.executeSqlSimple(null, client.schema(), "CREATE INDEX IDX_T1_ID ON T1(ID)");
 
         Assert.assertTrue(client.existIndex("PUBLIC", null, "IDX_T1_ID"));
         Assert.assertFalse(client.existIndex("PUBLIC", null, "IDX_MISSING"));
@@ -391,7 +393,7 @@ public class ShellH2ClientTest {
         Path file = this.tempDir.resolve("delete-check");
         ShellH2Client client = new ShellH2Client(this.connect(file, false, true));
         client.start(5);
-        client.executeSqlSimple("CREATE TABLE T(ID INT PRIMARY KEY, "
+        client.executeSqlSimple(null, client.schema(), "CREATE TABLE T(ID INT PRIMARY KEY, "
                 + "AMOUNT NUMERIC(10,2), CONSTRAINT CK_AMOUNT CHECK(AMOUNT >= 0))");
                 H2Check check = client.<H2Check>selectChecks("PUBLIC", null, "T").getFirst();
         check.setDeleted(true);
@@ -533,8 +535,8 @@ public class ShellH2ClientTest {
         Path file = this.tempDir.resolve("trigger-source");
         ShellH2Client client = new ShellH2Client(this.connect(file, false, true));
         client.start(5);
-        client.executeSqlSimple("CREATE TABLE \"t1\"(\"a\" VARCHAR(10))");
-        client.executeSqlSimple("CREATE TABLE \"t2\"(\"a\" VARCHAR(10))");
+        client.executeSqlSimple(null, client.schema(), "CREATE TABLE \"t1\"(\"a\" VARCHAR(10))");
+        client.executeSqlSimple(null, client.schema(), "CREATE TABLE \"t2\"(\"a\" VARCHAR(10))");
         H2Trigger trigger = new H2Trigger("TR_COPY");
         trigger.setTableName("t2");
         trigger.setPolicy("BEFORE INSERT");
@@ -550,7 +552,7 @@ public class ShellH2ClientTest {
                                 conn.setAutoCommit(false);
                             }
                 """, "");
-        client.executeSqlSimple(legacySql);
+        client.executeSqlSimple(null, client.schema(), legacySql);
         java.sql.Connection connection = client.getConnManager().connection();
         connection.setAutoCommit(true);
         H2Column column = client.selectColumns(new DBColumnSelectParam(null, "PUBLIC", "t2")).getFirst();
@@ -655,7 +657,7 @@ public class ShellH2ClientTest {
 
         Assert.assertEquals(2, client.selectRowCount("user"));
 
-        H2Database database = client.database();
+        H2Database database = client.database(client.defaultDatabaseName());
         Assert.assertNotNull(database);
         Assert.assertNotNull(database.getVersion());
         Assert.assertEquals("PUBLIC", database.getSchema());
@@ -673,8 +675,8 @@ public class ShellH2ClientTest {
         Path file = this.tempDir.resolve("show-create");
         ShellH2Client client = new ShellH2Client(this.connect(file, false, true));
         client.start(5);
-        client.executeSqlSimple("CREATE TABLE parent(id INT PRIMARY KEY)");
-        client.executeSqlSimple("""
+        client.executeSqlSimple(null, client.schema(), "CREATE TABLE parent(id INT PRIMARY KEY)");
+        client.executeSqlSimple(null, client.schema(), """
                 CREATE TABLE child(
                     id INT PRIMARY KEY,
                     code VARCHAR(20) UNIQUE,
@@ -683,7 +685,7 @@ public class ShellH2ClientTest {
                     CONSTRAINT fk_child_parent FOREIGN KEY(parent_id) REFERENCES parent(id)
                 )
                 """);
-        client.executeSqlSimple("CREATE VIEW child_view AS SELECT id, amount FROM child");
+        client.executeSqlSimple(null, client.schema(), "CREATE VIEW child_view AS SELECT id, amount FROM child");
 
         String tableDdl = client.showCreate("child");
         Assert.assertNotNull(tableDdl);
@@ -703,9 +705,9 @@ public class ShellH2ClientTest {
         Path targetFile = this.tempDir.resolve("show-create-target");
         ShellH2Client target = new ShellH2Client(this.connect(targetFile, false, true));
         target.start(5);
-        target.executeSqlSimple("CREATE TABLE parent(id INT PRIMARY KEY)");
-        target.executeSqlSimple(tableDdl);
-        target.executeSqlSimple(viewDdl);
+        target.executeSqlSimple(null, target.schema(), "CREATE TABLE parent(id INT PRIMARY KEY)");
+        target.executeSqlSimple(null, target.schema(), tableDdl);
+        target.executeSqlSimple(null, target.schema(), viewDdl);
         Assert.assertNotNull(target.selectTable(null, null, "child"));
         Assert.assertNotNull(target.selectView(null, null, "child_view"));
         target.close();
@@ -720,7 +722,7 @@ public class ShellH2ClientTest {
         Path file = this.tempDir.resolve("alter-constraints");
         ShellH2Client client = new ShellH2Client(this.connect(file, false, true));
         client.start(5);
-        client.executeSqlSimple("CREATE TABLE t(id INT PRIMARY KEY, "
+        client.executeSqlSimple(null, client.schema(), "CREATE TABLE t(id INT PRIMARY KEY, "
                 + "amount NUMERIC(10,2), CONSTRAINT ck_amount CHECK(amount >= 0))");
 
         List<H2Column> columns = client.<H2Column>selectColumns(new DBColumnSelectParam(null, client.schema(), "t"));
@@ -761,8 +763,8 @@ public class ShellH2ClientTest {
         Path file = this.tempDir.resolve("alter-existing-indexes");
         ShellH2Client client = new ShellH2Client(this.connect(file, false, true));
         client.start(5);
-        client.executeSqlSimple("CREATE TABLE t1(a INT, b INT)");
-        client.executeSqlSimple("CREATE INDEX idx_t1_a ON t1(a)");
+        client.executeSqlSimple(null, client.schema(), "CREATE TABLE t1(a INT, b INT)");
+        client.executeSqlSimple(null, client.schema(), "CREATE INDEX idx_t1_a ON t1(a)");
 
         H2Table target = new H2Table("T1");
         DBTableAlertParam<H2Table> param = new DBTableAlertParam<>(target);
@@ -771,7 +773,7 @@ public class ShellH2ClientTest {
         param.getTable().setOriginalName("t1");
         client.alertTable(param);
 
-        client.executeSqlSimple("CREATE INDEX idx_t1_b ON t1(b)");
+        client.executeSqlSimple(null, client.schema(), "CREATE INDEX idx_t1_b ON t1(b)");
         client.alertTable(param);
 
         List<String> indexNames = client.selectIndexes(
@@ -791,11 +793,11 @@ public class ShellH2ClientTest {
         Path sourceFile = this.tempDir.resolve("dump-source");
         ShellH2Client source = new ShellH2Client(this.connect(sourceFile, false, true));
         source.start(5);
-        source.executeSqlSimple("CREATE TABLE parent(id INT PRIMARY KEY)");
-        source.executeSqlSimple("CREATE TABLE child(id INT PRIMARY KEY, parent_id INT, "
+        source.executeSqlSimple(null, source.schema(), "CREATE TABLE parent(id INT PRIMARY KEY)");
+        source.executeSqlSimple(null, source.schema(), "CREATE TABLE child(id INT PRIMARY KEY, parent_id INT, "
                 + "CONSTRAINT fk_parent FOREIGN KEY(parent_id) REFERENCES parent(id))");
-        source.executeSqlSimple("INSERT INTO parent VALUES(1)");
-        source.executeSqlSimple("INSERT INTO child VALUES(2, 1)");
+        source.executeSqlSimple(null, source.schema(), "INSERT INTO parent VALUES(1)");
+        source.executeSqlSimple(null, source.schema(), "INSERT INTO child VALUES(2, 1)");
 
         Path dumpFile = this.tempDir.resolve("foreign-key-dump.sql");
         cn.oyzh.easyshell.data.h2.handler.H2DataDumpHandler handler =
@@ -808,7 +810,7 @@ public class ShellH2ClientTest {
         ShellH2Client restore = new ShellH2Client(
                 this.connect(this.tempDir.resolve("dump-target"), false, true));
         restore.start(5);
-        restore.executeSqlSimple(Files.readString(dumpFile));
+        restore.executeSqlSimple(null, restore.schema(), Files.readString(dumpFile));
         Assert.assertEquals(1, restore.selectRowCount("child"));
         Assert.assertFalse(restore.selectForeignKeys(
                 restore.defaultDatabaseName(), null, "child").isEmpty());
@@ -824,16 +826,16 @@ public class ShellH2ClientTest {
         Path file = this.tempDir.resolve("view-primary-key");
         ShellH2Client client = new ShellH2Client(this.connect(file, false, true));
         client.start(5);
-        client.executeSqlSimple("CREATE TABLE dept(id BIGINT PRIMARY KEY, name VARCHAR(40))");
-        client.executeSqlSimple("CREATE TABLE employee("
+        client.executeSqlSimple(null, client.schema(), "CREATE TABLE dept(id BIGINT PRIMARY KEY, name VARCHAR(40))");
+        client.executeSqlSimple(null, client.schema(), "CREATE TABLE employee("
                 + "id BIGINT PRIMARY KEY, dept_id BIGINT, name VARCHAR(40), "
                 + "CONSTRAINT fk_dept FOREIGN KEY(dept_id) REFERENCES dept(id))");
-        client.executeSqlSimple("CREATE VIEW employee_simple AS SELECT * FROM employee");
-        client.executeSqlSimple("CREATE VIEW employee_alias AS "
+        client.executeSqlSimple(null, client.schema(), "CREATE VIEW employee_simple AS SELECT * FROM employee");
+        client.executeSqlSimple(null, client.schema(), "CREATE VIEW employee_alias AS "
                 + "SELECT id AS emp_id, name, dept_id FROM employee");
-        client.executeSqlSimple("CREATE VIEW employee_filtered AS "
+        client.executeSqlSimple(null, client.schema(), "CREATE VIEW employee_filtered AS "
                 + "SELECT id, name FROM employee WHERE id > 0");
-        client.executeSqlSimple("CREATE VIEW employee_join AS "
+        client.executeSqlSimple(null, client.schema(), "CREATE VIEW employee_join AS "
                 + "SELECT e.id AS emp_id, e.name, d.name AS dept_name "
                 + "FROM employee e JOIN dept d ON d.id = e.dept_id");
 
@@ -860,19 +862,19 @@ public class ShellH2ClientTest {
         ShellH2Client client = new ShellH2Client(this.connect(file, false, true));
         client.start(5);
         try {
-            client.executeSqlSimple("CREATE TABLE VIEW_SOURCE("
+            client.executeSqlSimple(null, client.schema(), "CREATE TABLE VIEW_SOURCE("
                     + "ID INT PRIMARY KEY, NAME VARCHAR(40), NOTE VARCHAR(40), "
                     + "NAME_UPPER VARCHAR(40) GENERATED ALWAYS AS (UPPER(NAME)))");
-            client.executeSqlSimple("CREATE TABLE VIEW_JOIN_SOURCE("
+            client.executeSqlSimple(null, client.schema(), "CREATE TABLE VIEW_JOIN_SOURCE("
                     + "ID INT PRIMARY KEY, SOURCE_ID INT)");
-            client.executeSqlSimple("CREATE VIEW VIEW_EDIT_SIMPLE AS "
+            client.executeSqlSimple(null, client.schema(), "CREATE VIEW VIEW_EDIT_SIMPLE AS "
                     + "SELECT ID AS VIEW_ID, NAME FROM VIEW_SOURCE");
-            client.executeSqlSimple("CREATE VIEW VIEW_EDIT_COMPLEX AS "
+            client.executeSqlSimple(null, client.schema(), "CREATE VIEW VIEW_EDIT_COMPLEX AS "
                     + "SELECT S.ID, S.NAME FROM VIEW_SOURCE S "
                     + "JOIN VIEW_JOIN_SOURCE J ON J.SOURCE_ID = S.ID");
-            client.executeSqlSimple("CREATE VIEW VIEW_EDIT_EXPRESSION AS "
+            client.executeSqlSimple(null, client.schema(), "CREATE VIEW VIEW_EDIT_EXPRESSION AS "
                     + "SELECT ID, NAME, UPPER(NAME) AS TITLE_UPPER FROM VIEW_SOURCE");
-            client.executeSqlSimple("CREATE VIEW VIEW_EDIT_GENERATED AS "
+            client.executeSqlSimple(null, client.schema(), "CREATE VIEW VIEW_EDIT_GENERATED AS "
                     + "SELECT ID, NAME, NOTE, NAME_UPPER FROM VIEW_SOURCE");
 
                     H2View simple = client.selectView("PUBLIC", null, "VIEW_EDIT_SIMPLE");

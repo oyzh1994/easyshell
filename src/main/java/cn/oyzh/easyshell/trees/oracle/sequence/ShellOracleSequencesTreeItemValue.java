@@ -14,20 +14,20 @@
 // * @author oyzh
 // * @since 2025-11-06
 // */
-//public class ShellOracleSequencesTreeItemValue extends RichTreeItemValue {
+//public class ShellDBSequenceGroupTreeItem<ShellOracleClient>Value extends RichTreeItemValue {
 //
 //    /**
 //     * 构造Oracle数据库树序列类型节点值
 //     *
 //     * @param item 序列类型节点
 //     */
-//    public ShellOracleSequencesTreeItemValue(ShellOracleSequencesTreeItem item) {
+//    public ShellDBSequenceGroupTreeItem<ShellOracleClient>Value(ShellDBSequenceGroupTreeItem<ShellOracleClient> item) {
 //        super(item);
 //    }
 //
 //    @Override
-//    public ShellOracleSequencesTreeItem item() {
-//        return (ShellOracleSequencesTreeItem) super.item();
+//    public ShellDBSequenceGroupTreeItem<ShellOracleClient> item() {
+//        return (ShellDBSequenceGroupTreeItem<ShellOracleClient>) super.item();
 //    }
 //
 //    @Override

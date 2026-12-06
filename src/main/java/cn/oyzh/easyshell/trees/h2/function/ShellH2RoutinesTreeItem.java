@@ -2,12 +2,12 @@ package cn.oyzh.easyshell.trees.h2.function;
 
 import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
 import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureEventUtil;
-import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.routine.H2Routine;
 import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
-import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
+import cn.oyzh.fx.db.DBFunction;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
@@ -15,17 +15,19 @@ import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.control.MenuItem;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
  * H2 函数/过程分组节点。
  * <p>
- * H2 的函数与过程共用同一例程模型，分组类型决定查询与新增行为。
+ * H2 的函数与过程共用同一例程模型，分组类型决定查询、新增与菜单行为，
+ * 这是与其它方言分组节点唯一的差异。
  *
  * @author oyzh
  * @since 2026-11-29
  */
-public class ShellH2RoutinesTreeItem extends ShellDBFunctionGroupTreeItem<ShellDBObjectGroupTreeItemValue, H2Routine, ShellH2Client, ShellH2SchemaTreeItem> {
+public class ShellH2RoutinesTreeItem extends ShellDBFunctionGroupTreeItem<ShellH2Client> {
 
     /**
      * 例程分组类型
@@ -55,33 +57,18 @@ public class ShellH2RoutinesTreeItem extends ShellDBFunctionGroupTreeItem<ShellD
         return this.kind;
     }
 
-    // 旧实现取的是库名（H2 单库多模式，库里没有同名模式），改由父链解析模式名，原文注释保留待清理
-//    /**
-//     * 获取模式名称
-//     *
-//     * @return 模式名称
-//     */
-//    public String schema() {
-//        return this.dbName();
-//    }
-
     @Override
-    protected List<H2Routine> selectItems() {
-        return this.kind == H2RoutineKind.FUNCTION
-        ? this.client().selectFunctions(null, this.schema())
-        : this.client().selectProcedures(null, this.schema());
-    }
-
-    @Override
-    protected ShellDBFunctionTreeItem<?, H2Routine, ShellH2Client, ?> createItemNode(H2Routine item) {
-        return new ShellH2RoutineTreeItem(item, this.getTreeView());
-    }
-
-    @Override
-    protected void updateItemValue(ShellDBFunctionTreeItem<?, H2Routine, ShellH2Client, ?> node, H2Routine item) {
-        if (node instanceof ShellH2RoutineTreeItem routineItem) {
-            routineItem.value().copy(item);
+    protected List<DBFunction> selectItems() {
+        if (this.kind == H2RoutineKind.FUNCTION) {
+            return this.client().selectFunctions(null, this.schema());
         }
+        // H2 例程同时实现函数与过程契约，过程列表可直接按函数节点承载
+        return new ArrayList<>(this.client().<H2Routine>selectProcedures(null, this.schema()));
+    }
+
+    @Override
+    protected ShellDBFunctionTreeItem<ShellH2Client> createItemNode(DBFunction item) {
+        return new ShellH2RoutineTreeItem(item, this.getTreeView());
     }
 
     @Override
@@ -99,20 +86,18 @@ public class ShellH2RoutinesTreeItem extends ShellDBFunctionGroupTreeItem<ShellD
         H2Routine function = new H2Routine();
         function.setSchema(this.schema());
         function.setType("FUNCTION");
-        // 旧实现：直接调用 tabPane 打开设计页，已统一改为发布 db 层设计事件，原文注释保留待清理
-//        this.parent().parent().tabPane().openRoutineDesign(function, this);
         ShellDBFunctionEventUtil.designFunction(function, this.parent());
     }
 
     /**
      * 新增过程
+     * <p>
+     * H2 的过程设计页仍由函数设计事件承载（同一例程模型），因此这里直接发布函数设计事件。
      */
     protected void addProcedure() {
         H2Routine procedure = new H2Routine();
         procedure.setSchema(this.schema());
         procedure.setType("PROCEDURE");
-        // 旧实现：直接调用 tabPane 打开设计页，已统一改为发布 db 层设计事件，原文注释保留待清理
-//        this.parent().parent().tabPane().openRoutineDesign(procedure, this);
         ShellDBFunctionEventUtil.designFunction(procedure, this.parent());
     }
 
@@ -128,13 +113,12 @@ public class ShellH2RoutinesTreeItem extends ShellDBFunctionGroupTreeItem<ShellD
     /**
      * 添加函数节点
      * <p>
-     * H2 函数与过程共用同一分组模型，故需按分组类型过滤，
-     * 这是与其它方言分组节点唯一的差异。
+     * H2 函数与过程共用同一分组模型，故需按分组类型过滤。
      *
      * @param function 函数
      */
     @Override
-    public void addFunction(H2Routine function) {
+    public void addFunction(DBFunction function) {
         if (this.kind == H2RoutineKind.FUNCTION) {
             super.addFunction(function);
         }

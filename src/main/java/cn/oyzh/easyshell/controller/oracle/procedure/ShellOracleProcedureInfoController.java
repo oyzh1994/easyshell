@@ -3,7 +3,7 @@
 //package cn.oyzh.easyshell.controller.oracle.procedure;
 //
 //import cn.oyzh.easyshell.oracle.procedure.OracleProcedure;
-//import cn.oyzh.easyshell.trees.oracle.procedure.ShellOracleProcedureTreeItem;
+//import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
 //import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 //import cn.oyzh.fx.editor.incubator.Editor;
 //import cn.oyzh.fx.gui.text.area.ReadOnlyTextArea;
@@ -58,7 +58,7 @@
 //    /**
 //     * 过程节点
 //     */
-//    private ShellOracleProcedureTreeItem treeItem;
+//    private ShellDBProcedureTreeItem<ShellOracleClient> treeItem;
 //
 //    /**
 //     * 初始化信息

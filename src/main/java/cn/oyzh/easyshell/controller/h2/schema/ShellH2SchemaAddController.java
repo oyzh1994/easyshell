@@ -54,7 +54,9 @@ public class ShellH2SchemaAddController extends StageController {
                 MessageBox.warn(ShellI18nHelper.alreadyExists(schemaName), this.getWindow());
                 return;
             }
-            H2Schema schema = this.connectItem.client().createSchema(schemaName);
+            H2Schema schema = new H2Schema();
+            schema.setName(schemaName);
+            this.connectItem.client().createSchema(schema);
             this.setProp("databaseName", schema.getName());
             this.closeWindow();
         } catch (Exception ex) {

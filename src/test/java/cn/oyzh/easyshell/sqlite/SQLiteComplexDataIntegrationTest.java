@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.sqlite;
 
+import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
@@ -111,8 +112,8 @@ public class SQLiteComplexDataIntegrationTest {
         this.targetClient = openClient(this.targetFile);
         this.sourceClient.start();
         this.targetClient.start();
-        this.sourceClient.executeSqlSimple(CREATE_TABLE);
-        this.targetClient.executeSqlSimple(CREATE_TABLE);
+        this.sourceClient.executeSqlSimple(null, null, CREATE_TABLE);
+        this.targetClient.executeSqlSimple(null, null, CREATE_TABLE);
     }
 
     /**
@@ -230,8 +231,8 @@ public class SQLiteComplexDataIntegrationTest {
      */
     @Test
     public void importsLegacyCommaCsvWithQuotedValues() throws Exception {
-        this.targetClient.executeSqlSimple("DROP TABLE IF EXISTS legacy_csv");
-        this.targetClient.executeSqlSimple(
+        this.targetClient.executeSqlSimple(null, null, "DROP TABLE IF EXISTS legacy_csv");
+        this.targetClient.executeSqlSimple(null, null, 
                 "CREATE TABLE legacy_csv (id INTEGER PRIMARY KEY, name TEXT, json TEXT, data BLOB)");
         Path file = this.workDirectory.resolve("legacy.csv");
         Files.writeString(file, """
@@ -489,7 +490,7 @@ public class SQLiteComplexDataIntegrationTest {
      * @param client 客户端
      */
     private void resetRows(ShellSqliteClient client) {
-        client.executeSqlSimple("DELETE FROM " + TABLE);
+        client.executeSqlSimple(null, null, "DELETE FROM " + TABLE);
     }
 
     /**

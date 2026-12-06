@@ -34,7 +34,7 @@ public class ShellDBQueryEventUtil {
      *
      * @param item 查询节点
      */
-    public static void queryDeleted(ShellDBQueryTreeItem<?, ?, ?> item) {
+    public static void queryDeleted(ShellDBQueryTreeItem<?> item) {
         ShellDBQueryDeletedEvent event = new ShellDBQueryDeletedEvent();
         event.data(item);
         EventUtil.post(event);
@@ -59,7 +59,7 @@ public class ShellDBQueryEventUtil {
      * @param item      查询节点
      * @param queryName 查询名称
      */
-    public static void queryRenamed(ShellDBQueryTreeItem<?, ?, ?> item, String queryName) {
+    public static void queryRenamed(ShellDBQueryTreeItem<?> item, String queryName) {
         ShellDBQueryRenamedEvent event = new ShellDBQueryRenamedEvent();
         event.data(item);
         event.setQueryName(queryName);

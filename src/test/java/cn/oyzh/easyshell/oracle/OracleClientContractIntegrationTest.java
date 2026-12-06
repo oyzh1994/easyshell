@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.oracle;
 
+import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellPrototype;

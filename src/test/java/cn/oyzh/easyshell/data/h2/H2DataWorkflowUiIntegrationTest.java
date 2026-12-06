@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.h2;
 
+import cn.oyzh.easyshell.h2.schema.H2Schema;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilities;
 import cn.oyzh.easyshell.db.data.ShellDataObjectType;
@@ -109,8 +110,8 @@ public class H2DataWorkflowUiIntegrationTest {
     public static void tearDown() {
         try {
             if (client != null) {
-                client.executeSqlSimple("DROP SCHEMA IF EXISTS " + SCHEMA + " CASCADE");
-                client.executeSqlSimple("DROP SCHEMA IF EXISTS " + TARGET_SCHEMA + " CASCADE");
+                client.executeSqlSimple(null, client.schema(), "DROP SCHEMA IF EXISTS " + SCHEMA + " CASCADE");
+                client.executeSqlSimple(null, client.schema(), "DROP SCHEMA IF EXISTS " + TARGET_SCHEMA + " CASCADE");
                 client.close();
             }
         } catch (Exception ignored) {
@@ -304,7 +305,7 @@ public class H2DataWorkflowUiIntegrationTest {
         ShellH2Client restored = openClient(workDirectory.resolve("single-table"));
         try {
             // 单表转储只含该表及其依赖，目标库需已存在同名模式（整库转储才写 CREATE SCHEMA）
-            restored.executeSqlSimple("CREATE SCHEMA IF NOT EXISTS " + SCHEMA);
+            restored.executeSqlSimple(null, restored.schema(), "CREATE SCHEMA IF NOT EXISTS " + SCHEMA);
             DBDataRunFileHandler runHandler = (DBDataRunFileHandler) adapter.createRunFileHandler(restored, SCHEMA);
             runHandler.file(dump.toFile());
             runHandler.doAction();
@@ -323,7 +324,7 @@ public class H2DataWorkflowUiIntegrationTest {
      */
     @Test
     public void transportsObjectsToAnotherSchema() throws Throwable {
-        client.createSchema(TARGET_SCHEMA);
+        client.createSchema(new H2Schema(TARGET_SCHEMA));
         try {
             Map<ShellDataObjectType, List<cn.oyzh.fx.db.data.dto.DBDataTransportObject>> objects =
                     new EnumMap<>(ShellDataObjectType.class);
@@ -348,7 +349,7 @@ public class H2DataWorkflowUiIntegrationTest {
             assertEquals("alpha-value", client.queryString(null, TARGET_SCHEMA,
                     "SELECT \"NAME\" FROM " + qualified(TARGET_SCHEMA, TABLE) + " WHERE \"ID\" = 1"));
         } finally {
-            client.executeSqlSimple("DROP SCHEMA IF EXISTS " + TARGET_SCHEMA + " CASCADE");
+            client.executeSqlSimple(null, client.schema(), "DROP SCHEMA IF EXISTS " + TARGET_SCHEMA + " CASCADE");
         }
     }
 
@@ -493,8 +494,8 @@ public class H2DataWorkflowUiIntegrationTest {
      * @param dbClient 客户端
      */
     private static void prepareFixture(ShellH2Client dbClient) throws Exception {
-        dbClient.executeSqlSimple("CREATE SCHEMA IF NOT EXISTS " + SCHEMA);
-        dbClient.executeSqlSimple("CREATE TABLE IF NOT EXISTS " + qualified("UI_AUDIT") + " (\"ID\" INT)");
+        dbClient.executeSqlSimple(null, dbClient.schema(), "CREATE SCHEMA IF NOT EXISTS " + SCHEMA);
+        dbClient.executeSqlSimple(null, dbClient.schema(), "CREATE TABLE IF NOT EXISTS " + qualified("UI_AUDIT") + " (\"ID\" INT)");
         dbClient.executeSqlSimple(null, SCHEMA, "DROP TABLE IF EXISTS " + qualified(TABLE));
         dbClient.executeSqlSimple(null, SCHEMA, "CREATE TABLE " + qualified(TABLE) + " ("
                 + "\"ID\" INT PRIMARY KEY,"

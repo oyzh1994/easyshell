@@ -18,7 +18,7 @@ public class ShellDBSequenceRenamedEvent extends Event<String> implements ShellD
     /**
      * 数据库节点
      */
-    private ShellDBSequenceTreeItem<?, ?,?, ?> dbItem;
+    private ShellDBSequenceTreeItem<?> dbItem;
 
     /**
      * 新序列名称
@@ -67,7 +67,7 @@ public class ShellDBSequenceRenamedEvent extends Event<String> implements ShellD
      *
      * @param dbItem 数据库Item
      */
-    public void setDbItem(ShellDBSequenceTreeItem<?, ?, ?, ?> dbItem) {
+    public void setDbItem(ShellDBSequenceTreeItem<?> dbItem) {
         this.dbItem = dbItem;
     }
 

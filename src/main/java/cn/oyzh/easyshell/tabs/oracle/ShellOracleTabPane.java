@@ -5,7 +5,6 @@ import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.common.thread.TaskManager;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
-import cn.oyzh.easyshell.trees.oracle.query.ShellOracleQueryTreeItem;
 import cn.oyzh.easyshell.oracle.function.OracleFunction;
 import cn.oyzh.easyshell.oracle.procedure.OracleProcedure;
 import cn.oyzh.easyshell.oracle.view.OracleView;
@@ -70,6 +69,7 @@ import cn.oyzh.easyshell.db.terminal.ShellTerminalTargets;
 import cn.oyzh.easyshell.tabs.db.terminal.ShellDBTerminalTab;
 import cn.oyzh.easyshell.tabs.oracle.view.ShellOracleViewDesignTab;
 
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.event.EventSubscribe;
 import cn.oyzh.easyshell.event.db.ShellDBObjectChangedEvent;
@@ -542,7 +542,8 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onQueryDeleted(ShellDBQueryDeletedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (!(event.data() instanceof ShellOracleQueryTreeItem)) {
+        if (!(event.data() instanceof ShellDBQueryTreeItem<?> queryItem)
+                || queryItem.dialect() != DBDialect.ORACLE) {
             return;
         }
         try {
@@ -587,7 +588,8 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onQueryRenamed(ShellDBQueryRenamedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (!(event.data() instanceof ShellOracleQueryTreeItem)) {
+        if (!(event.data() instanceof ShellDBQueryTreeItem<?> queryItem)
+                || queryItem.dialect() != DBDialect.ORACLE) {
             return;
         }
         try {

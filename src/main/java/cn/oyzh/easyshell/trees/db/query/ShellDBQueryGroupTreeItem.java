@@ -1,14 +1,14 @@
 package cn.oyzh.easyshell.trees.db.query;
 
-import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.thread.Task;
 import cn.oyzh.common.thread.TaskBuilder;
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.event.db.query.ShellDBQueryEventUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.store.ShellQueryStore;
-import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.ShellDBGroupItem;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
@@ -25,15 +25,16 @@ import java.util.List;
 /**
  * 数据库查询分组节点
  * <p>
- * 查询保存在本地，与数据库对象模型无关，因此独立于 {@link ShellDBQueryGroupTreeItem}。
- * 各数据库只需提供查询节点的创建方式与新增入口。
+ * 查询保存在本地，与数据库对象模型无关，所有方言的行为完全一致：
+ * 库名与模式名都沿父链解析（两级结构取库名，三级结构取「库 + 模式」），
+ * 因此各方言直接使用本类，不再各自实现一份分组节点。
  *
  * @param <C> 客户端类型
- * @param <P> 父节点类型
  * @author oyzh
  * @since 2026-12-02
  */
-public abstract class ShellDBQueryGroupTreeItem<C extends ShellBaseClient & DBClient, P extends ShellDBTreeItem<?, C>> extends ShellDBTreeItem<ShellDBObjectGroupTreeItemValue, C> implements ShellDBGroupItem {
+public class ShellDBQueryGroupTreeItem<C extends ShellBaseClient & DBClient>
+        extends ShellDBTreeItem<ShellDBObjectGroupTreeItemValue, C> implements ShellDBGroupItem {
 
     /**
      * 查询数量缓存
@@ -45,7 +46,7 @@ public abstract class ShellDBQueryGroupTreeItem<C extends ShellBaseClient & DBCl
      *
      * @param treeView 树视图
      */
-    protected ShellDBQueryGroupTreeItem(RichTreeView treeView) {
+    public ShellDBQueryGroupTreeItem(RichTreeView treeView) {
         super(treeView);
         super.setFilterable(true);
         ShellDBObjectGroupTreeItemValue value =
@@ -56,8 +57,8 @@ public abstract class ShellDBQueryGroupTreeItem<C extends ShellBaseClient & DBCl
 
     @SuppressWarnings("unchecked")
     @Override
-    public P parent() {
-        return (P) this.getParent();
+    public ShellDBTreeItem<?, C> parent() {
+        return (ShellDBTreeItem<?, C>) this.getParent();
     }
 
     /**
@@ -74,25 +75,26 @@ public abstract class ShellDBQueryGroupTreeItem<C extends ShellBaseClient & DBCl
     /**
      * 获取查询所属的数据库名称
      * <p>
-     * 默认取上级作用域节点的作用域名称，两级结构下即为模式名称（或库名称）。
+     * 直接取上级作用域节点的库维度：两级结构下即为库名称，三级结构下为库名称。
      *
      * @return 数据库名称
      */
     protected String queryDatabase() {
-        P parent = this.parent();
+        ShellDBTreeItem<?, C> parent = this.parent();
         return parent == null ? null : parent.dbName();
     }
 
     /**
      * 获取查询所属的模式名称
      * <p>
-     * 默认返回 null，表示该数据库为两级结构，数据库名称即模式名称；
-     * 三级结构的方言需要覆写此方法。
+     * 直接取上级作用域节点的模式维度：两级结构返回 null（库名即模式名），
+     * 三级结构返回模式名称。
      *
      * @return 模式名称
      */
     protected String querySchema() {
-        return null;
+        ShellDBTreeItem<?, C> parent = this.parent();
+        return parent == null ? null : parent.schema();
     }
 
     /**
@@ -101,12 +103,14 @@ public abstract class ShellDBQueryGroupTreeItem<C extends ShellBaseClient & DBCl
      * @param query 查询对象
      * @return 查询节点
      */
-    protected abstract ShellDBQueryTreeItem<?, C, ?> createQueryNode(ShellQuery query);
+    protected ShellDBQueryTreeItem<C> createQueryNode(ShellQuery query) {
+        return new ShellDBQueryTreeItem<>(query, this.getTreeView());
+    }
 
     /**
      * 新增查询入口
      */
-    protected  void onAddQuery(){
+    protected void onAddQuery() {
         ShellDBQueryEventUtil.queryAdd(this.parent());
     }
 
@@ -200,7 +204,7 @@ public abstract class ShellDBQueryGroupTreeItem<C extends ShellBaseClient & DBCl
      */
     public void upsertQuery(ShellQuery query) {
         for (var child : this.richChildren()) {
-            if (child instanceof ShellDBQueryTreeItem<?, ?, ?> item && this.isSameQuery(item.value(), query)) {
+            if (child instanceof ShellDBQueryTreeItem<?> item && this.isSameQuery(item.value(), query)) {
                 ShellQuery target = item.value();
                 target.setName(query.getName());
                 target.setContent(query.getContent());
@@ -238,7 +242,7 @@ public abstract class ShellDBQueryGroupTreeItem<C extends ShellBaseClient & DBCl
      */
     public void removeQuery(ShellQuery query) {
         for (var child : this.richChildren()) {
-            if (child instanceof ShellDBQueryTreeItem<?, ?, ?> item && item.value() == query) {
+            if (child instanceof ShellDBQueryTreeItem<?> item && item.value() == query) {
                 item.remove();
                 this.clearQuerySize();
                 return;

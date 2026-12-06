@@ -1,5 +1,14 @@
 package cn.oyzh.easyshell.db;
 
+import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
+import cn.oyzh.easyshell.h2.ShellH2Client;
+import cn.oyzh.easyshell.dameng.ShellDamengClient;
+import cn.oyzh.easyshell.db2.ShellDb2Client;
+import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
+import cn.oyzh.easyshell.oracle.ShellOracleClient;
+import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
+import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
+import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBConnectionScope;
 import cn.oyzh.fx.db.DBDialect;
@@ -570,7 +579,7 @@ public class DBClientScopeArchitectureTest {
         try (Stream<Path> paths = Files.walk(root)) {
             for (Path path : paths.filter(Files::isRegularFile)
                     .filter(p -> p.getFileName().toString().endsWith("Column.java"))
-                    .filter(p -> p.toString().contains("/column/"))
+                    .filter(p -> p.toString().replace('\\', '/').contains("/column/"))
                     .toList()) {
                 String source = this.stripComments(Files.readString(path));
                 assertTrue(path + " 未覆写 getDialect()", source.contains("getDialect()"));

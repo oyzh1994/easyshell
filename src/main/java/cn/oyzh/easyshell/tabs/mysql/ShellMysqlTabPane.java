@@ -6,7 +6,6 @@ import cn.oyzh.common.thread.TaskManager;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
-import cn.oyzh.easyshell.trees.mysql.query.ShellMysqlQueryTreeItem;
 import cn.oyzh.easyshell.mysql.function.MysqlFunction;
 import cn.oyzh.easyshell.mysql.procedure.MysqlProcedure;
 import cn.oyzh.easyshell.mysql.view.MysqlView;
@@ -65,6 +64,7 @@ import cn.oyzh.easyshell.db.terminal.ShellTerminalTargets;
 import cn.oyzh.easyshell.tabs.db.terminal.ShellDBTerminalTab;
 import cn.oyzh.easyshell.tabs.mysql.view.ShellMysqlViewDesignTab;
 
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.event.EventSubscribe;
 import cn.oyzh.easyshell.event.db.ShellDBObjectChangedEvent;
@@ -502,7 +502,8 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onQueryDeleted(ShellDBQueryDeletedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (!(event.data() instanceof ShellMysqlQueryTreeItem)) {
+        if (!(event.data() instanceof ShellDBQueryTreeItem<?> queryItem)
+                || queryItem.dialect() != DBDialect.MYSQL) {
             return;
         }
         try {
@@ -547,7 +548,8 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onQueryRenamed(ShellDBQueryRenamedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (!(event.data() instanceof ShellMysqlQueryTreeItem)) {
+        if (!(event.data() instanceof ShellDBQueryTreeItem<?> queryItem)
+                || queryItem.dialect() != DBDialect.MYSQL) {
             return;
         }
         try {

@@ -3,7 +3,7 @@
 //package cn.oyzh.easyshell.controller.oracle.function;
 //
 //import cn.oyzh.easyshell.oracle.function.OracleFunction;
-//import cn.oyzh.easyshell.trees.oracle.function.ShellOracleFunctionTreeItem;
+//import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 //import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 //import cn.oyzh.fx.editor.incubator.Editor;
 //import cn.oyzh.fx.gui.text.area.ReadOnlyTextArea;
@@ -58,7 +58,7 @@
 //    /**
 //     * 函数节点
 //     */
-//    private ShellOracleFunctionTreeItem treeItem;
+//    private ShellDBFunctionTreeItem<ShellOracleClient> treeItem;
 //
 //    /**
 //     * 初始化信息

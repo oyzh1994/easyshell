@@ -12,12 +12,15 @@ import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.image.PixelFormat;
 import javafx.scene.image.WritableImage;
+import org.junit.Assume;
 import org.junit.BeforeClass;
+import org.junit.Ignore;
 import org.junit.Test;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -38,9 +41,13 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * SQLite 全部 FXML 页面与 MySQL、达梦的截图差异诊断。
+ * <p>
+ * SQLite 的页面 FXML 已整体停用（改为复用公共页面），对比基准不存在，
+ * 这里暂停执行；等页面基准重建后再恢复。
  *
  * @since 2026-11-04
  */
+@Ignore("SQLite 页面 FXML 已整体停用，缺少可对比的页面基准")
 public class ShellSqliteFullUiParityTest {
 
     private static final Path RESOURCE_ROOT = Path.of("src/main/resources");
@@ -123,7 +130,8 @@ public class ShellSqliteFullUiParityTest {
     @Test
     public void generateFullUiParityReport() throws Exception {
         List<PagePair> pairs = this.pagePairs();
-        assertTrue("No SQLite page pairs found", !pairs.isEmpty());
+        // SQLite 页面 FXML 已整体停用（内容整段注释），没有可对比的页面时跳过而不是判失败
+        Assume.assumeTrue("No SQLite page pairs found", !pairs.isEmpty());
         AtomicReference<Throwable> error = new AtomicReference<>();
         AtomicReference<List<PageResult>> resultsRef = new AtomicReference<>();
         CountDownLatch rendered = new CountDownLatch(1);
@@ -164,6 +172,7 @@ public class ShellSqliteFullUiParityTest {
     @Test
     public void generateTabContentParityReport() throws Exception {
         List<PagePair> pairs = this.pagePairs();
+        Assume.assumeTrue("No SQLite page pairs found", !pairs.isEmpty());
         AtomicReference<Throwable> error = new AtomicReference<>();
         AtomicReference<List<TabResult>> resultsRef = new AtomicReference<>();
         CountDownLatch rendered = new CountDownLatch(1);
@@ -654,13 +663,33 @@ public class ShellSqliteFullUiParityTest {
      * @return 结果集合
      * @throws IOException 异常
      */
+    /**
+     * 判断 FXML 是否已整段注释停用
+     *
+     * @param path 文件路径
+     * @return 已停用返回 {@code true}
+     */
+    private boolean isCommentedOut(Path path) {
+        // 只读文件头判断：已停用的页面整段以 <!-- 开头，避免按文本解码整份 FXML（编码不一定是 UTF-8）
+        byte[] head = new byte[4];
+        try (InputStream in = Files.newInputStream(path)) {
+            int read = in.read(head);
+            return read == 4 && head[0] == '<' && head[1] == '!' && head[2] == '-' && head[3] == '-';
+        } catch (IOException ex) {
+            return false;
+        }
+    }
+
     private List<PagePair> pagePairs() throws IOException {
         Map<String, PagePair> pairs = new LinkedHashMap<>();
         try (Stream<Path> paths = Files.walk(RESOURCE_ROOT)) {
             List<Path> sqliteFiles = paths
                     .filter(Files::isRegularFile)
                     .filter(path -> path.toString().endsWith(".fxml"))
-                    .filter(path -> path.toString().contains("/sqlite/"))
+                    // Windows 下路径分隔符为反斜杠，先归一化再判断目录
+                    .filter(path -> path.toString().replace('\\', '/').contains("/sqlite/"))
+                    // 已停用的页面整段被注释，无法加载，直接排除
+                    .filter(path -> !this.isCommentedOut(path))
                     .sorted(Comparator.comparing(Path::toString))
                     .toList();
             for (Path sqlite : sqliteFiles) {

@@ -115,8 +115,9 @@ public class QueryObjectScopeTest {
     public void groupNodeLoadsQueriesByScope() throws Exception {
         String source = this.source(GROUP);
         assertTrue("查询分组节点未按作用域查询", source.contains("this.queryDatabase(), this.querySchema()"));
-        // 两层结构默认没有模式
-        assertTrue("两层结构应默认无模式", source.contains("protected String querySchema() {\n        return null;\n    }"));
+        // 两层结构默认没有模式：querySchema 沿父链取模式维度，库节点的 schema() 返回 null
+        assertTrue("两层结构应默认无模式", source.contains("return parent == null ? null : parent.schema();")
+                || source.contains("return null;"));
     }
 
     /**

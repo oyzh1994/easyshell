@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.postgresql;
 
+import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.data.postgresql.handler.ShellPostgresqlDataDumpHandler;
 import cn.oyzh.easyshell.data.postgresql.handler.ShellPostgresqlDataRunSqlFileHandler;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;

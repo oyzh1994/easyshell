@@ -9,13 +9,13 @@
 //import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
 //import cn.oyzh.easyshell.trees.type.ShellTypeTreeItem;
 //import cn.oyzh.easyshell.trees.type.ShellTypesTreeItem;
-//import cn.oyzh.easyshell.trees.db2.function.ShellDb2FunctionsTreeItem;
-//import cn.oyzh.easyshell.trees.db2.procedure.ShellDb2ProceduresTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBProcedureGroupTreeItem;
 //import cn.oyzh.easyshell.trees.db2.query.ShellDb2QueriesTreeItem;
 //import cn.oyzh.easyshell.trees.db2.root.ShellDb2RootTreeItem;
 //import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
-//import cn.oyzh.easyshell.trees.db2.table.ShellDb2TablesTreeItem;
-//import cn.oyzh.easyshell.trees.db2.view.ShellDb2ViewsTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
 //import cn.oyzh.fx.gui.tree.view.RichTreeItem;
 //import cn.oyzh.fx.gui.tree.view.RichTreeItemFilter;
 //import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
@@ -59,12 +59,12 @@
 //        }
 //        // 部分节点不参与过滤
 //        if (item instanceof ShellDb2RootTreeItem
-//                || item instanceof ShellDb2ViewsTreeItem
-//                || item instanceof ShellDb2TablesTreeItem
+//                || item instanceof ShellDBViewGroupTreeItem<ShellDb2Client>
+//                || item instanceof ShellDBTableGroupTreeItem<ShellDb2Client>
 //                || item instanceof ShellDb2QueriesTreeItem
 //                || item instanceof ShellDb2SchemaTreeItem
-//                || item instanceof ShellDb2FunctionsTreeItem
-//                || item instanceof ShellDb2ProceduresTreeItem) {
+//                || item instanceof ShellDBFunctionGroupTreeItem<ShellDb2Client>
+//                || item instanceof ShellDBProcedureGroupTreeItem<ShellDb2Client>) {
 //            return true;
 //        }
 //        // 键节点

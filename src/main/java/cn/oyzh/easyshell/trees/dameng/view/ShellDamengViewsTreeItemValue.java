@@ -14,14 +14,14 @@
 // * @author oyzh
 // * @since 2025-11-06
 // */
-//public class ShellDamengViewsTreeItemValue extends RichTreeItemValue {
+//public class ShellDBViewGroupTreeItem<ShellDamengClient>Value extends RichTreeItemValue {
 //
 //    /**
 //     * 构造达梦数据库树视图类型节点值
 //     *
 //     * @param item 视图类型节点
 //     */
-//    public ShellDamengViewsTreeItemValue(ShellDamengViewsTreeItem item) {
+//    public ShellDBViewGroupTreeItem<ShellDamengClient>Value(ShellDBViewGroupTreeItem<ShellDamengClient> item) {
 //        super(item);
 //    }
 //
@@ -31,8 +31,8 @@
 //    }
 //
 //    @Override
-//    public ShellDamengViewsTreeItem item() {
-//        return (ShellDamengViewsTreeItem) super.item();
+//    public ShellDBViewGroupTreeItem<ShellDamengClient> item() {
+//        return (ShellDBViewGroupTreeItem<ShellDamengClient>) super.item();
 //    }
 //
 //    @Override

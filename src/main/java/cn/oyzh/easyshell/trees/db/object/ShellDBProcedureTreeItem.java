@@ -1,59 +1,60 @@
 package cn.oyzh.easyshell.trees.db.object;
 
-import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureEventUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureEventUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
-import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTarget;
+import cn.oyzh.easyshell.trees.db.group.ShellDBProcedureGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.scope.ShellDBScopeTarget;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBProcedure;
-import cn.oyzh.fx.db.DBName;
-import cn.oyzh.fx.db.object.DBNameObject;
+import cn.oyzh.fx.db.DBRoutineSchema;
+import cn.oyzh.fx.db.param.DBProcedureSelectParam;
+import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
-import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
+import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
+import cn.oyzh.fx.plus.window.StageManager;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.control.MenuItem;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import cn.oyzh.fx.plus.window.StageManager;
 
 /**
  * 数据库过程节点
  * <p>
- * 过程节点的设计、克隆与信息入口在此独立实现，不与其它对象共用父类，
- * 方言只需提供实际操作。
+ * 过程节点的设计、删除、重命名、克隆与信息入口全部基于 {@link DBClient} 的过程契约实现，
+ * 作用域统一取 {@link #dbName()} 与 {@link #schema()}，因此各方言共用本类，不再各写一份子类。
  *
- * @param <V> 节点值类型
- * @param <T> 过程对象类型
  * @param <C> 客户端类型
- * @param <P> 父节点类型
  * @author oyzh
  * @since 2026-12-02
  */
-public abstract class ShellDBProcedureTreeItem<V extends RichTreeItemValue, T extends DBName, C extends ShellBaseClient & DBClient, P extends ShellDBTreeItem<?, C>>
-        extends ShellDBTreeItem<V, C> {
+public class ShellDBProcedureTreeItem<C extends ShellBaseClient & DBClient>
+        extends ShellDBTreeItem<ShellDBObjectTreeItemValue, C> {
 
     /**
      * 过程对象
      */
-    private final T value;
+    private final DBProcedure value;
 
     /**
      * 构造过程节点
      *
-     * @param treeView 树视图
      * @param value    过程对象
+     * @param treeView 树视图
      */
-    protected ShellDBProcedureTreeItem(RichTreeView treeView, T value) {
+    public ShellDBProcedureTreeItem(DBProcedure value, RichTreeView treeView) {
         super(treeView);
         this.value = value;
+        this.setValue(new ShellDBObjectTreeItemValue(this, this::procedureName, ProcedureSVGGlyph::new));
     }
 
     /**
@@ -61,14 +62,14 @@ public abstract class ShellDBProcedureTreeItem<V extends RichTreeItemValue, T ex
      *
      * @return 过程对象
      */
-    public T value() {
+    public DBProcedure value() {
         return this.value;
     }
 
     @SuppressWarnings("unchecked")
     @Override
-    public P parent() {
-        return (P) this.getParent();
+    public ShellDBProcedureGroupTreeItem<C> parent() {
+        return (ShellDBProcedureGroupTreeItem<C>) (Object) this.getParent();
     }
 
     /**
@@ -98,15 +99,13 @@ public abstract class ShellDBProcedureTreeItem<V extends RichTreeItemValue, T ex
 
     /**
      * 设计过程
-     * <p>
-     * 方言差异只在事件目标节点，由 {@link #dbItem()} 提供。
      */
     public void design() {
         ShellDBProcedureEventUtil.designProcedure(this.value(), this.dbItem());
     }
 
     /**
-     * 获取事件目标节点
+     * 获取过程目标节点
      *
      * @return 所属作用域节点
      */
@@ -126,9 +125,20 @@ public abstract class ShellDBProcedureTreeItem<V extends RichTreeItemValue, T ex
     /**
      * 克隆过程实际业务
      * <p>
-     * 克隆后的挂载与刷新方式各方言不同，由子类实现。
+     * 克隆后重新读取一次过程对象并挂到过程分组上。
      */
     protected void doCloneProcedure() {
+        try {
+            String cloneName = this.procedureName() + DBUtil.genCloneName();
+            this.client().cloneProcedure(this.dbName(), this.schema(), this.procedureName(), cloneName);
+            DBProcedure procedure = this.client().selectProcedure(
+                    new DBProcedureSelectParam(this.dbName(), this.schema(), cloneName));
+            if (procedure != null && this.parent() != null) {
+                this.parent().addProcedure(procedure);
+            }
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
     }
 
     /**
@@ -160,9 +170,9 @@ public abstract class ShellDBProcedureTreeItem<V extends RichTreeItemValue, T ex
      * 执行删除
      */
     protected void dropObject() throws Exception {
-        DBProcedure procedure = (DBProcedure) this.value();
+        DBProcedure procedure = this.value();
         ShellDBTreeItem<?, C> item = this.dbItem();
-        if (item instanceof ShellDBSchemaTarget target) {
+        if (item instanceof ShellDBScopeTarget target) {
             target.dropProcedure(procedure);
         } else {
             this.client().dropProcedure(procedure);
@@ -184,7 +194,7 @@ public abstract class ShellDBProcedureTreeItem<V extends RichTreeItemValue, T ex
      */
     protected void renameObject(String oldName, String newName) {
         ShellDBTreeItem<?, C> item = this.dbItem();
-        if (item instanceof ShellDBSchemaTarget target) {
+        if (item instanceof ShellDBScopeTarget target) {
             target.renameProcedure(oldName, newName);
         } else {
             this.client().renameProcedure(this.dbName(), this.schema(), oldName, newName);
@@ -263,15 +273,11 @@ public abstract class ShellDBProcedureTreeItem<V extends RichTreeItemValue, T ex
 
     /**
      * 设置对象名称
-     * <p>
-     * 默认写入名称公共模型，方言对象不支持时自行覆盖。
      *
      * @param name 新名称
      */
     protected void setObjectName(String name) {
-        if (this.value instanceof DBNameObject object) {
-            object.setName(name);
-        }
+        this.value().setName(name);
     }
 
     @Override
@@ -286,15 +292,31 @@ public abstract class ShellDBProcedureTreeItem<V extends RichTreeItemValue, T ex
         this.loadChild();
     }
 
-    //    @Override
-    //    public boolean itemVisible() {
-    //        return this.isVisible();
-    //    }
+    @Override
+    public boolean itemVisible() {
+        return this.isVisible();
+    }
 
     /**
      * 加载过程信息
      *
-     * @return 过程信息
+     * @return 信息
      */
-    protected abstract ShellInfoDefinition loadProcedureInfo();
+    protected ShellInfoDefinition loadProcedureInfo() {
+        DBProcedure procedure = this.client().selectProcedure(
+                new DBProcedureSelectParam(this.dbName(), this.schema(), this.procedureName()));
+        if (procedure == null) {
+            return null;
+        }
+        ShellInfoDefinition data = ShellInfoDefinition.of(this.dialect(), procedure.getName());
+        // 定义与注释由例程公共模型提供，未实现该模型的方言只展示名称
+        if (procedure instanceof DBRoutineSchema routine) {
+            data.definition(routine.getDefinition())
+                    .createDefinition(routine.getCreateDefinition());
+            if (StringUtil.isNotBlank(routine.getComment())) {
+                data.comment(routine.getComment());
+            }
+        }
+        return data;
+    }
 }

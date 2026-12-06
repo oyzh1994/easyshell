@@ -6,9 +6,9 @@ import cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTabPane;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeView;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.table.ShellSqliteTableTreeItem;
-import cn.oyzh.easyshell.trees.sqlite.table.ShellSqliteTablesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.view.ShellSqliteViewTreeItem;
-import cn.oyzh.easyshell.trees.sqlite.view.ShellSqliteViewsTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
 import javafx.scene.control.TreeItem;
 
 /**
@@ -83,10 +83,8 @@ public class ShellSqliteTreeView extends ShellDBTreeView<ShellSqliteClient> {
      * @return 表节点
      */
     private ShellSqliteTableTreeItem findTableItem(TreeItem<?> parent, String tableName) {
-        if (parent instanceof ShellSqliteTablesTreeItem group) {
-            if (!group.isLoaded()) {
-                group.loadChild();
-            }
+        if (parent instanceof ShellDBTableGroupTreeItem<?> group && !group.isLoaded()) {
+            group.loadChildSync();
         }
         for (TreeItem<?> child : parent.getChildren()) {
             if (child instanceof ShellSqliteTableTreeItem item && item.tableName().equals(tableName)) {
@@ -118,10 +116,8 @@ public class ShellSqliteTreeView extends ShellDBTreeView<ShellSqliteClient> {
      * @return 视图节点
      */
     private ShellSqliteViewTreeItem findViewItem(TreeItem<?> parent, String viewName) {
-        if (parent instanceof ShellSqliteViewsTreeItem group) {
-            if (!group.isLoaded()) {
-                group.loadChild();
-            }
+        if (parent instanceof ShellDBViewGroupTreeItem<?> group && !group.isLoaded()) {
+            group.loadChildSync();
         }
         for (TreeItem<?> child : parent.getChildren()) {
             if (child instanceof ShellSqliteViewTreeItem item && item.viewName().equals(viewName)) {

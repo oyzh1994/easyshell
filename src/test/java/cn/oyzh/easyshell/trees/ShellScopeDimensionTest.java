@@ -13,16 +13,16 @@ import cn.oyzh.easyshell.trees.h2.ShellH2TreeView;
 import cn.oyzh.easyshell.trees.h2.function.ShellH2FunctionsTreeItem;
 import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
-import cn.oyzh.easyshell.trees.h2.sequence.ShellH2SequencesTreeItem;
-import cn.oyzh.easyshell.trees.h2.table.ShellH2TablesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBSequenceGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.ShellPostgresqlTreeView;
 import cn.oyzh.easyshell.trees.postgresql.database.ShellPostgresqlDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.table.ShellPostgresqlTableTreeItem;
-import cn.oyzh.easyshell.trees.postgresql.table.ShellPostgresqlTablesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.ShellSqliteTreeView;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
-import cn.oyzh.easyshell.trees.sqlite.table.ShellSqliteTablesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
 import javafx.application.Platform;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -101,7 +101,7 @@ public class ShellScopeDimensionTest {
             schema.setName(H2_SCHEMA);
             ShellH2SchemaTreeItem schemaItem = new ShellH2SchemaTreeItem(schema, treeView);
             root.addChild(schemaItem);
-            ShellH2TablesTreeItem tablesItem = new ShellH2TablesTreeItem(treeView);
+            ShellDBTableGroupTreeItem<ShellH2Client> tablesItem = new ShellDBTableGroupTreeItem<ShellH2Client>(treeView);
             schemaItem.addChild(tablesItem);
             ShellH2FunctionsTreeItem functionsItem = new ShellH2FunctionsTreeItem(treeView);
             schemaItem.addChild(functionsItem);
@@ -127,7 +127,7 @@ public class ShellScopeDimensionTest {
             assertEquals(H2_SCHEMA, functionsItem.schema());
 
             // 对象级分组同理：历史上各自覆写 schema(){ return this.dbName(); }，会把库名当模式名
-            ShellH2SequencesTreeItem sequencesItem = new ShellH2SequencesTreeItem(treeView);
+            ShellDBSequenceGroupTreeItem<ShellH2Client> sequencesItem = new ShellDBSequenceGroupTreeItem<>(treeView);
             schemaItem.addChild(sequencesItem);
             assertEquals(H2_SCHEMA, sequencesItem.schema());
             assertEquals(dbName, sequencesItem.dbName());
@@ -151,7 +151,7 @@ public class ShellScopeDimensionTest {
             ShellSqliteTreeView treeView = new ShellSqliteTreeView();
             treeView.setClient(client);
             ShellSqliteRootTreeItem root = treeView.root();
-            ShellSqliteTablesTreeItem tablesItem = new ShellSqliteTablesTreeItem(treeView);
+            ShellDBTableGroupTreeItem<ShellSqliteClient> tablesItem = new ShellDBTableGroupTreeItem<ShellSqliteClient>(treeView);
             root.addChild(tablesItem);
 
             assertEquals("main", root.dbName());
@@ -200,7 +200,7 @@ public class ShellScopeDimensionTest {
         assertEquals("scope_db.scope_sch", schemaItem.dataScope());
 
         // 对象节点跨三级解析：表节点必须拿到模式名，而不是库名
-        ShellPostgresqlTablesTreeItem tablesItem = new ShellPostgresqlTablesTreeItem(treeView);
+        ShellDBTableGroupTreeItem<ShellPostgresqlClient> tablesItem = new ShellDBTableGroupTreeItem<ShellPostgresqlClient>(treeView);
         schemaItem.addChild(tablesItem);
         PostgresqlTable table = new PostgresqlTable();
         table.setName("t_scope");

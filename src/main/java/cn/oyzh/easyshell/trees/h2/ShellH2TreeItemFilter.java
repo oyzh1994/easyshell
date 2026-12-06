@@ -7,9 +7,9 @@
 //import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
 //import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 //import cn.oyzh.easyshell.trees.h2.function.ShellH2RoutinesTreeItem;
-//import cn.oyzh.easyshell.trees.h2.sequence.ShellH2SequencesTreeItem;
-//import cn.oyzh.easyshell.trees.h2.table.ShellH2TablesTreeItem;
-//import cn.oyzh.easyshell.trees.h2.view.ShellH2ViewsTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBSequenceGroupTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
 //import cn.oyzh.easyshell.trees.index.ShellIndexTreeItem;
 //import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
 //import cn.oyzh.easyshell.trees.trigger.ShellTriggerTreeItem;
@@ -49,10 +49,10 @@
 //        // 部分节点不参与过滤
 //        if (item instanceof ShellH2RootTreeItem
 //                || item instanceof ShellH2SchemaTreeItem
-//                || item instanceof ShellH2TablesTreeItem
-//                || item instanceof ShellH2ViewsTreeItem
+//                || item instanceof ShellDBTableGroupTreeItem<ShellH2Client>
+//                || item instanceof ShellDBViewGroupTreeItem<ShellH2Client>
 //                || item instanceof ShellH2RoutinesTreeItem
-//                || item instanceof ShellH2SequencesTreeItem
+//                || item instanceof ShellDBSequenceGroupTreeItem<ShellH2Client>
 //                || item instanceof ShellH2QueriesTreeItem) {
 //            return true;
 //        }

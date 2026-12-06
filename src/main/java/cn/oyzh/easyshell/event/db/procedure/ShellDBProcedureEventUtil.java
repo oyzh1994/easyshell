@@ -24,7 +24,7 @@ public class ShellDBProcedureEventUtil {
      *
      * @param treeItem 树节点
      */
-    public static void dropProcedure(ShellDBProcedureTreeItem<?, ?, ?, ?> treeItem) {
+    public static void dropProcedure(ShellDBProcedureTreeItem<?> treeItem) {
         ShellDBProcedureDroppedEvent event = new ShellDBProcedureDroppedEvent();
         event.data(treeItem);
         EventUtil.postSync(event);
@@ -37,7 +37,7 @@ public class ShellDBProcedureEventUtil {
      * @param newName  新名称
      * @param treeItem 树节点
      */
-    public static void procedureRenamed(String oldName, String newName, ShellDBProcedureTreeItem<?, ?, ?, ?> treeItem) {
+    public static void procedureRenamed(String oldName, String newName, ShellDBProcedureTreeItem<?> treeItem) {
         ShellDBProcedureRenamedEvent event = new ShellDBProcedureRenamedEvent();
         event.setDbItem(treeItem.scopeItem());
         event.data(oldName);

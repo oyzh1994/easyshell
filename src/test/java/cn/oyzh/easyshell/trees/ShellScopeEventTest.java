@@ -22,7 +22,7 @@ import cn.oyzh.easyshell.postgresql.schema.PostgresqlSchema;
 import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.mysql.table.ShellMysqlTableTreeItem;
-import cn.oyzh.easyshell.trees.mysql.table.ShellMysqlTablesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.ShellPostgresqlTreeView;
 import cn.oyzh.easyshell.trees.postgresql.database.ShellPostgresqlDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
@@ -165,7 +165,7 @@ public class ShellScopeEventTest {
         database.setName("scope_db");
         ShellMysqlDatabaseTreeItem databaseItem = new ShellMysqlDatabaseTreeItem(database, treeView);
         treeView.root().addChild(databaseItem);
-        ShellMysqlTablesTreeItem tablesItem = new ShellMysqlTablesTreeItem(treeView);
+        ShellDBTableGroupTreeItem<ShellMysqlClient> tablesItem = new ShellDBTableGroupTreeItem<ShellMysqlClient>(treeView);
         databaseItem.addChild(tablesItem);
         MysqlTable table = new MysqlTable();
         table.setName("scope_table");

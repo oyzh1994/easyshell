@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.h2;
 
+import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -263,7 +264,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
 
     @Override
     public List<H2Database> selectDatabases() {
-        return this.databases();
+        return List.of(this.database(this.defaultDatabaseName()));
     }
 
     /**
@@ -307,23 +308,25 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         return schemas;
     }
 
-    /**
-     * 获取H2数据库与连接信息。
-     *
-     * @return 数据库信息
-     */
-    public H2Database database() {
-        return this.database(this.defaultDatabaseName());
-    }
+    // 旧实现：database() 只是 database(defaultDatabaseName()) 的便捷重载，已删除，调用方统一走契约方法 database(String)
+//    /**
+//     * 获取H2数据库与连接信息。
+//     *
+//     * @return 数据库信息
+//     */
+//    public H2Database database() {
+//        return this.database(this.defaultDatabaseName());
+//    }
 
-    /**
-     * 查询数据库列表。H2 单库固定返回当前默认库。
-     *
-     * @return 数据库列表
-     */
-    public List<H2Database> databases() {
-        return List.of(this.database(this.defaultDatabaseName()));
-    }
+    // 旧实现：databases() 与契约入口 selectDatabases() 完全重复，已并入 selectDatabases()，原文注释保留待清理
+//    /**
+//     * 查询数据库列表。H2 单库固定返回当前默认库。
+//     *
+//     * @return 数据库列表
+//     */
+//    public List<H2Database> databases() {
+//        return List.of(this.database(this.defaultDatabaseName()));
+//    }
 
     @Override
     public H2Database database(String dbName) {
@@ -417,22 +420,26 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
 
     @Override
     public void createSchema(DBSchema schema) {
-        this.createSchema(schema.getName());
-    }
-
-    /**
-     * 创建模式。
-     *
-     * @param name 模式名称
-     * @return 新模式
-     */
-    public H2Schema createSchema(String name) {
-        if (StringUtil.isBlank(name)) {
+        if (schema == null || StringUtil.isBlank(schema.getName())) {
             throw new IllegalArgumentException("H2 schema name is empty");
         }
-        this.executeSqlSimple("CREATE SCHEMA " + H2GeneratorUtil.quote(name.trim()));
-        return this.findSchema(name.trim());
+        this.executeSqlSimple(null, this.schema(), "CREATE SCHEMA " + H2GeneratorUtil.quote(schema.getName().trim()));
     }
+
+    // 旧实现：createSchema(String) 是契约入口的便捷重载（额外返回新对象），已降为私有辅助，调用方统一走 createSchema(DBSchema)
+//    /**
+//     * 创建模式。
+//     *
+//     * @param name 模式名称
+//     * @return 新模式
+//     */
+//    public H2Schema createSchema(String name) {
+//        if (StringUtil.isBlank(name)) {
+//            throw new IllegalArgumentException("H2 schema name is empty");
+//        }
+//        this.executeSqlSimple("CREATE SCHEMA " + H2GeneratorUtil.quote(name.trim()));
+//        return this.findSchema(name.trim());
+//    }
 
     /**
      * 重命名模式。
@@ -447,7 +454,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         if (StringUtil.equalsIgnoreCase(originalName, targetName)) {
             return;
         }
-        this.executeSqlSimple("ALTER SCHEMA " + H2GeneratorUtil.quote(originalName)
+        this.executeSqlSimple(null, this.schema(), "ALTER SCHEMA " + H2GeneratorUtil.quote(originalName)
                 + " RENAME TO " + H2GeneratorUtil.quote(targetName.trim()));
     }
 
@@ -498,21 +505,26 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
 
     @Override
     public boolean dropSchema(String dbName, String schema) {
-        this.dropSchema(this.schemaName(dbName, schema));
-        return true;
-    }
-
-    /**
-     * 删除模式及其对象。
-     *
-     * @param name 模式名称
-     */
-    public void dropSchema(String name) {
+        String name = this.schemaName(dbName, schema);
         if (StringUtil.isBlank(name)) {
             throw new IllegalArgumentException("H2 schema name is empty");
         }
-        this.executeSqlSimple("DROP SCHEMA " + H2GeneratorUtil.quote(name) + " CASCADE");
+        this.executeSqlSimple(null, this.schema(), "DROP SCHEMA " + H2GeneratorUtil.quote(name) + " CASCADE");
+        return true;
     }
+
+    // 旧实现：dropSchema(String) 是契约入口的便捷重载，已并入 dropSchema(dbName, schema)，原文注释保留待清理
+//    /**
+//     * 删除模式及其对象。
+//     *
+//     * @param name 模式名称
+//     */
+//    public void dropSchema(String name) {
+//        if (StringUtil.isBlank(name)) {
+//            throw new IllegalArgumentException("H2 schema name is empty");
+//        }
+//        this.executeSqlSimple("DROP SCHEMA " + H2GeneratorUtil.quote(name) + " CASCADE");
+//    }
 
     /**
      * 查询数据库名称列表。H2 单库固定返回当前默认库。
@@ -634,11 +646,11 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         }
         List<String> sqlList = H2TableCreateSqlGenerator.generateSql(param);
         for (String sql : sqlList) {
-            this.executeSqlSimple(sql);
+            this.executeSqlSimple(null, this.schema(), sql);
         }
         for (String commentSql : H2TableCreateSqlGenerator.commentSql(
                 schema, table.getName(), table.getComment(), param.getColumns())) {
-            this.executeSqlSimple(commentSql);
+            this.executeSqlSimple(null, this.schema(), commentSql);
         }
     }
 
@@ -678,13 +690,13 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                 ? DBTriggers.of(this.selectTriggers(DBTriggerSelectParam.of(null, schema, originalName))) : param.getTriggers());
         Map<String, H2View> savedViews = this.loadReferencedViews(schema, originalName);
         for (H2View view : savedViews.values()) {
-            this.executeSqlSimple("DROP VIEW IF EXISTS "
+            this.executeSqlSimple(null, this.schema(), "DROP VIEW IF EXISTS "
                     + H2GeneratorUtil.qualified(schema, view.getName()) + " CASCADE");
         }
         try {
             String sql = H2TableAlertSqlGenerator.generateSqlSingle(alertParam);
             if (StringUtil.isNotBlank(sql)) {
-                this.executeSqlSimple(sql);
+                this.executeSqlSimple(null, this.schema(), sql);
             }
         } catch (Exception ex) {
             this.restoreViews(schema, savedViews, originalName, target.getName(), new ArrayList<DBColumn>(param.getColumns()));
@@ -755,7 +767,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
             Exception firstError = null;
             for (H2View view : failed) {
                 try {
-                    this.executeSqlSimple(H2ViewCreateSqlGenerator.createView(
+                    this.executeSqlSimple(null, this.schema(), H2ViewCreateSqlGenerator.createView(
                             schema, view.getName(), view.getDefinition()));
                 } catch (Exception ex) {
                     retry.add(view);
@@ -789,7 +801,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         //        this.renameTable(this.scopeOf(database, schema), oldName, newName);
         oldName = this.requireExistingObject(schema, oldName, "table");
         this.requireAvailableName(schema, newName, oldName);
-        this.executeSqlSimple("ALTER TABLE " + H2GeneratorUtil.qualified(schema, oldName)
+        this.executeSqlSimple(null, this.schema(), "ALTER TABLE " + H2GeneratorUtil.qualified(schema, oldName)
                 + " RENAME TO " + H2GeneratorUtil.quote(newName));
     }
 
@@ -853,7 +865,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
             indexSql = H2GeneratorUtil.qualifyCreateIndex(indexSql, schema);
             script.append(indexSql).append(";\n");
         }
-        this.executeSqlSimple(script.toString());
+        this.executeSqlSimple(null, this.schema(), script.toString());
         return targetName;
     }
 
@@ -890,7 +902,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     @Override
     public void clearTable(String database, String schema, String tableName) {
         tableName = this.requireExistingObject(schema, tableName, "table");
-        this.executeSqlSimple("DELETE FROM " + H2GeneratorUtil.qualified(schema, tableName));
+        this.executeSqlSimple(null, this.schema(), "DELETE FROM " + H2GeneratorUtil.qualified(schema, tableName));
     }
 
     //    /**
@@ -917,7 +929,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     @Override
     public void truncateTable(String database, String schema, String tableName) {
         tableName = this.requireExistingObject(schema, tableName, "table");
-        this.executeSqlSimple("TRUNCATE TABLE " + H2GeneratorUtil.qualified(schema, tableName));
+        this.executeSqlSimple(null, this.schema(), "TRUNCATE TABLE " + H2GeneratorUtil.qualified(schema, tableName));
     }
 
     //    /**
@@ -944,7 +956,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     @Override
     public void dropTable(String database, String schema, String tableName) {
         tableName = this.requireExistingObject(schema, tableName, "table");
-        this.executeSqlSimple("DROP TABLE " + H2GeneratorUtil.qualified(schema, tableName));
+        this.executeSqlSimple(null, this.schema(), "DROP TABLE " + H2GeneratorUtil.qualified(schema, tableName));
 
     }
 
@@ -1579,19 +1591,19 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
 
     @Override
     public void createView(DBViewCreateParam<?> param) {
-        this.executeSqlSimple(H2ViewCreateSqlGenerator.generateSqlSingle(param));
+        this.executeSqlSimple(null, this.schema(), H2ViewCreateSqlGenerator.generateSqlSingle(param));
     }
 
     @Override
     public void alertView(DBViewAlertParam<?> param) {
-        this.executeSqlSimple(H2ViewAlertSqlGenerator.generateSqlSingle(param));
+        this.executeSqlSimple(null, this.schema(), H2ViewAlertSqlGenerator.generateSqlSingle(param));
     }
 
     @Override
     public void renameView(String database, String schema, String oldName, String newName) {
         String scope = this.schemaName(database, schema);
         oldName = this.requireExistingObject(scope, oldName, "view");
-        this.executeSqlSimple("ALTER TABLE " + H2GeneratorUtil.qualified(scope, oldName)
+        this.executeSqlSimple(null, this.schema(), "ALTER TABLE " + H2GeneratorUtil.qualified(scope, oldName)
                 + " RENAME TO " + H2GeneratorUtil.quote(newName));
     }
 
@@ -1605,7 +1617,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         if (this.selectView(null, scope, newViewName) != null) {
             throw new IllegalArgumentException("H2 view already exists: " + newViewName);
         }
-        this.executeSqlSimple(H2ViewCreateSqlGenerator.createView(
+        this.executeSqlSimple(null, this.schema(), H2ViewCreateSqlGenerator.createView(
                 scope, newViewName, source.getDefinition()));
     }
 
@@ -1663,20 +1675,23 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
 
     @Override
     public void dropView(DBView view) {
-        this.dropView(view.getSchema(), view);
+        String schema = this.schemaName(view.getSchema());
+        String viewName = this.requireExistingObject(schema, view.getName(), "view");
+        this.executeSqlSimple(null, this.schema(), "DROP VIEW " + H2GeneratorUtil.qualified(schema, viewName));
     }
 
-    /**
-     * 删除视图。
-     *
-     * @param schema 模式名称
-     * @param view   视图
-     */
-    private void dropView(String schema, DBView view) {
-        schema = this.schemaName(schema);
-        String viewName = this.requireExistingObject(schema, view.getName(), "view");
-        this.executeSqlSimple("DROP VIEW " + H2GeneratorUtil.qualified(schema, viewName));
-    }
+    // 旧实现：dropView(String, DBView) 仅内部转发、且与契约入口作用相同，已并入 dropView(DBView)，原文注释保留待清理
+//    /**
+//     * 删除视图。
+//     *
+//     * @param schema 模式名称
+//     * @param view   视图
+//     */
+//    private void dropView(String schema, DBView view) {
+//        schema = this.schemaName(schema);
+//        String viewName = this.requireExistingObject(schema, view.getName(), "view");
+//        this.executeSqlSimple(null, this.schema(), "DROP VIEW " + H2GeneratorUtil.qualified(schema, viewName));
+//    }
 
     //    /**
     //     * 查询视图的创建语句
@@ -2364,13 +2379,16 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
 
     /**
      * 查询索引的创建语句
+     * <p>
+     * 原 {@code showCreateIndex(String dbName, String indexName)} 未覆写 {@code DBClient} 契约，
+     * 通过 {@code DBClient} 引用调用会落到默认实现，现改为按索引对象的统一入口。
      *
-     * @param dbName    数据库名称
-     * @param indexName 索引名称
+     * @param index 索引
      * @return 创建语句
      */
-    public String showCreateIndex(String dbName, String indexName) {
-        return this.showCreate(indexName);
+    @Override
+    public String showCreateIndex(DBIndex index) {
+        return this.showCreate(index.getName());
     }
 
     @Override
@@ -2499,7 +2517,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @return 序列
      */
     private H2Sequence createSequenceInternal(H2Sequence sequence) {
-        this.executeSqlSimple(H2SequenceSqlGenerator.create(sequence));
+        this.executeSqlSimple(null, this.schema(), H2SequenceSqlGenerator.create(sequence));
         return this.selectSequenceInternal(sequence.getSchema(), sequence.getName());
     }
 
@@ -2576,7 +2594,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     private H2Sequence alterSequenceInternal(String originalName, H2Sequence sequence) {
         H2Sequence original = this.selectSequenceInternal(sequence.getSchema(), originalName);
         for (String sql : H2SequenceSqlGenerator.alter(originalName, original, sequence)) {
-            this.executeSqlSimple(sql);
+            this.executeSqlSimple(null, this.schema(), sql);
         }
         return this.selectSequenceInternal(sequence.getSchema(), sequence.getName());
     }
@@ -2595,7 +2613,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param sequenceName 序列名称
      */
     private void dropSequenceInternal(String schema, String sequenceName) {
-        this.executeSqlSimple(H2SequenceSqlGenerator.drop(schema, sequenceName));
+        this.executeSqlSimple(null, this.schema(), H2SequenceSqlGenerator.drop(schema, sequenceName));
     }
 
     @Override
@@ -2859,13 +2877,16 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 新增函数。
+     * 新增函数（内部实现）。
+     * <p>
+     * 原 {@code createFunction(H2Routine)} 是契约入口的同名重载，会与
+     * {@link #createFunction(DBFunctionCreateParam)} 形成两个公开入口，现降为私有辅助。
      *
      * @param function 函数
      * @return 已创建的函数
      */
-    public H2Routine createFunction(H2Routine function) {
-        this.executeSqlSimple(H2FunctionSqlGenerator.create(function));
+    private H2Routine doCreateFunction(H2Routine function) {
+        this.executeSqlSimple(null, this.schema(), H2FunctionSqlGenerator.create(function));
         return this.selectRoutine(null, function.getSchema(), function.getName());
     }
 
@@ -2882,7 +2903,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         if (param == null || !(param.getFunction() instanceof H2Routine function)) {
             throw new IllegalArgumentException("H2 requires a routine to create a function");
         }
-        this.createFunction(function);
+        this.doCreateFunction(function);
     }
 
     /**
@@ -2894,7 +2915,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      */
     public H2Routine alterFunction(String originalName, H2Routine function) {
         this.dropFunctionInternal(function.getSchema(), originalName);
-        return this.createFunction(function);
+        return this.doCreateFunction(function);
     }
 
     /**
@@ -2904,7 +2925,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @return 结果
      */
     public H2Routine createRoutine(H2Routine routine) {
-        return this.createFunction(routine);
+        return this.doCreateFunction(routine);
     }
 
     /**
@@ -2925,7 +2946,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param functionName 函数名称
      */
     private void dropFunctionInternal(String schema, String functionName) {
-        this.executeSqlSimple(H2FunctionSqlGenerator.drop(schema, functionName));
+        this.executeSqlSimple(null, this.schema(), H2FunctionSqlGenerator.drop(schema, functionName));
     }
 
     //    /**
@@ -2968,7 +2989,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
             throw new IllegalArgumentException("H2 function already exists: " + targetName);
         }
         source.setName(targetName);
-        return this.createFunction(source);
+        return this.doCreateFunction(source);
     }
 
     @Override
@@ -3040,7 +3061,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         }
         source.setName(targetName);
         this.dropFunctionInternal(schema, originalName);
-        return this.createFunction(source);
+        return this.doCreateFunction(source);
     }
 
     @Override
@@ -3828,18 +3849,20 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 执行单条或脚本 SQL，失败时抛出异常。
-     *
-     * @param sql SQL
-     */
-    public void executeSqlSimple(String sql) {
-        DBQueryResults<ShellH2ExecuteResult> results =
-                (DBQueryResults<ShellH2ExecuteResult>) this.executeSql(null, this.schema(), sql);
-        if (!results.isSuccess()) {
-            throw new ShellException(results.getErrMsg());
-        }
-    }
+    // 旧实现：executeSqlSimple(String) 是契约入口 executeSqlSimple(database, schema, sql) 的便捷重载，已删除，
+    // 内部调用统一显式传入 (null, this.schema())，原文注释保留待清理
+//    /**
+//     * 执行单条或脚本 SQL，失败时抛出异常。
+//     *
+//     * @param sql SQL
+//     */
+//    public void executeSqlSimple(String sql) {
+//        DBQueryResults<ShellH2ExecuteResult> results =
+//                (DBQueryResults<ShellH2ExecuteResult>) this.executeSql(null, this.schema(), sql);
+//        if (!results.isSuccess()) {
+//            throw new ShellException(results.getErrMsg());
+//        }
+//    }
 
     @Override
     public void executeSqlSimple(String database, String schema, String sql) {
@@ -3960,7 +3983,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      */
     @Override
     public void setForeignKeyChecks(String database, boolean enabled) {
-        this.executeSqlSimple("SET REFERENTIAL_INTEGRITY " + (enabled ? "TRUE" : "FALSE") + ";");
+        this.executeSqlSimple(null, this.schema(), "SET REFERENTIAL_INTEGRITY " + (enabled ? "TRUE" : "FALSE") + ";");
     }
 
     /**

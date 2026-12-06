@@ -4,7 +4,7 @@
 //
 //import cn.oyzh.easyshell.mariadb.function.MariadbFunction;
 //import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
-//import cn.oyzh.easyshell.trees.mariadb.function.ShellMariadbFunctionTreeItem;
+//import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 //import cn.oyzh.fx.editor.incubator.Editor;
 //import cn.oyzh.fx.gui.text.area.ReadOnlyTextArea;
 //import cn.oyzh.fx.gui.text.field.ReadOnlyTextField;
@@ -58,7 +58,7 @@
 //    /**
 //     * 函数节点
 //     */
-//    private ShellMariadbFunctionTreeItem treeItem;
+//    private ShellDBFunctionTreeItem<ShellMariadbClient> treeItem;
 //
 //    /**
 //     * 初始化信息

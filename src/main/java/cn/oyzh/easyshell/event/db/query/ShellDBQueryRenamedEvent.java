@@ -11,7 +11,7 @@ import cn.oyzh.event.EventFormatter;
  * @author oyzh
  * @since 2026-12-03
  */
-public class ShellDBQueryRenamedEvent extends Event<ShellDBQueryTreeItem<?, ?, ?>> implements EventFormatter {
+public class ShellDBQueryRenamedEvent extends Event<ShellDBQueryTreeItem<?>> implements EventFormatter {
     /**
      * 查询名称
      */

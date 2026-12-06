@@ -1,4 +1,5 @@
 package cn.oyzh.easyshell.sqlserver;
+import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.fx.db.DBTriggers;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.controller.connect.sqlserver.ShellAddSqlServerConnectController;

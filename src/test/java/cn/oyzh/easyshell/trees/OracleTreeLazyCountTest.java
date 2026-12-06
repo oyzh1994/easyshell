@@ -1,10 +1,11 @@
 package cn.oyzh.easyshell.trees;
 
+import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.schema.OracleSchema;
 import cn.oyzh.easyshell.oracle.table.OracleTable;
 import cn.oyzh.easyshell.trees.oracle.ShellOracleTreeView;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
-import cn.oyzh.easyshell.trees.oracle.table.ShellOracleTablesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.application.Platform;
 import org.junit.BeforeClass;
@@ -57,7 +58,7 @@ public class OracleTreeLazyCountTest {
             OracleSchema schema = new OracleSchema();
             schema.setName("DEMO");
             ShellOracleSchemaTreeItem schemaItem = new ShellOracleSchemaTreeItem(schema, treeView);
-            ShellOracleTablesTreeItem tablesItem = new ShellOracleTablesTreeItem(treeView);
+            ShellDBTableGroupTreeItem<ShellOracleClient> tablesItem = new ShellDBTableGroupTreeItem<ShellOracleClient>(treeView);
             schemaItem.addChild(tablesItem);
 
             // 未加载时应返回空，且不访问数据库

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.sqlserver;
 
+import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.terminal.sqlserver.SqlServerTerminalManager;

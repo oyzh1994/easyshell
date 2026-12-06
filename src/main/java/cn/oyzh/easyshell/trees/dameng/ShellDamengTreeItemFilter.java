@@ -3,13 +3,13 @@
 //package cn.oyzh.easyshell.trees.dameng;
 //
 //import cn.oyzh.common.util.TextUtil;
-//import cn.oyzh.easyshell.trees.dameng.function.ShellDamengFunctionsTreeItem;
-//import cn.oyzh.easyshell.trees.dameng.procedure.ShellDamengProceduresTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBProcedureGroupTreeItem;
 //import cn.oyzh.easyshell.trees.dameng.query.ShellDamengQueriesTreeItem;
 //import cn.oyzh.easyshell.trees.dameng.root.ShellDamengRootTreeItem;
 //import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
-//import cn.oyzh.easyshell.trees.dameng.table.ShellDamengTablesTreeItem;
-//import cn.oyzh.easyshell.trees.dameng.view.ShellDamengViewsTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
 //import cn.oyzh.easyshell.trees.index.ShellIndexTreeItem;
 //import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
 //import cn.oyzh.easyshell.trees.trigger.ShellTriggerTreeItem;
@@ -59,12 +59,12 @@
 //        }
 //        // 部分节点不参与过滤
 //        if (item instanceof ShellDamengRootTreeItem
-//                || item instanceof ShellDamengViewsTreeItem
-//                || item instanceof ShellDamengTablesTreeItem
+//                || item instanceof ShellDBViewGroupTreeItem<ShellDamengClient>
+//                || item instanceof ShellDBTableGroupTreeItem<ShellDamengClient>
 //                || item instanceof ShellDamengQueriesTreeItem
 //                || item instanceof ShellDamengSchemaTreeItem
-//                || item instanceof ShellDamengFunctionsTreeItem
-//                || item instanceof ShellDamengProceduresTreeItem) {
+//                || item instanceof ShellDBFunctionGroupTreeItem<ShellDamengClient>
+//                || item instanceof ShellDBProcedureGroupTreeItem<ShellDamengClient>) {
 //            return true;
 //        }
 //        // 键节点

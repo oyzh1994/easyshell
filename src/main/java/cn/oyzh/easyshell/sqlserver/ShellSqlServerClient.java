@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.sqlserver;
 
+import cn.oyzh.fx.db.DBDatabase;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
@@ -576,13 +577,15 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      *
      * @param database 数据库对象
      */
-    public void createDatabase(SqlServerDatabase database) {
+    @Override
+    public void createDatabase(DBDatabase database) {
+        SqlServerDatabase db = (SqlServerDatabase) database;
         Statement statement = null;
         try {
             StringBuilder sql = new StringBuilder("CREATE DATABASE ")
-                    .append(DBUtil.wrap(database.getName(), this.dialect()));
-            if (StringUtil.isNotBlank(database.getCollation())) {
-                sql.append(" COLLATE ").append(database.getCollation());
+                    .append(DBUtil.wrap(db.getName(), this.dialect()));
+            if (StringUtil.isNotBlank(db.getCollation())) {
+                sql.append(" COLLATE ").append(db.getCollation());
             }
             this.printSql(sql.toString());
             statement = this.connection().createStatement();
@@ -597,22 +600,12 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
 
     @Override
     public void createSchema(DBSchema schema) {
-        this.createSchema(schema.getDbName(), schema);
-    }
-
-    /**
-     * 创建模式
-     *
-     * @param database 库名称
-     * @param schema   模式
-     */
-    public void createSchema(String database, DBSchema schema) {
         try {
             StringBuilder builder = new StringBuilder("CREATE SCHEMA ");
             builder.append(DBUtil.wrap(schema.getName(), this.dialect()));
             String sql = builder.toString();
             this.printSql(sql);
-            Statement statement = this.connection(database, null).createStatement();
+            Statement statement = this.connection(schema.getDbName(), null).createStatement();
             statement.execute(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
@@ -621,32 +614,56 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
+    // 旧实现：createSchema(String, DBSchema) 仅内部转发、且与契约入口作用相同，已并入 createSchema(DBSchema)，原文注释保留待清理
+//    /**
+//     * 创建模式
+//     *
+//     * @param database 库名称
+//     * @param schema   模式
+//     */
+//    public void createSchema(String database, DBSchema schema) {
+//        try {
+//            StringBuilder builder = new StringBuilder("CREATE SCHEMA ");
+//            builder.append(DBUtil.wrap(schema.getName(), this.dialect()));
+//            String sql = builder.toString();
+//            this.printSql(sql);
+//            Statement statement = this.connection(database, null).createStatement();
+//            statement.execute(sql);
+//            IOUtil.close(statement);
+//        } catch (Exception ex) {
+//            ex.printStackTrace();
+//            throw new ShellException(ex);
+//        }
+//    }
+
     /**
      * 修改数据库
      *
      * @param database 数据库对象
      * @return 是否成功
      */
-    public boolean alterDatabase(SqlServerDatabase database) {
+    @Override
+    public boolean alterDatabase(DBDatabase database) {
+        SqlServerDatabase db = (SqlServerDatabase) database;
         Statement statement = null;
         try {
             statement = this.connection().createStatement();
             // 重命名
-            String originalName = database.originalName();
-            if (StringUtil.isNotBlank(originalName) && !StringUtil.equals(originalName, database.getName())) {
+            String originalName = db.originalName();
+            if (StringUtil.isNotBlank(originalName) && !StringUtil.equals(originalName, db.getName())) {
                 String sql = "ALTER DATABASE " + DBUtil.wrap(originalName, this.dialect())
-                        + " MODIFY NAME = " + DBUtil.wrap(database.getName(), this.dialect());
+                        + " MODIFY NAME = " + DBUtil.wrap(db.getName(), this.dialect());
                 this.printSql(sql);
                 statement.executeUpdate(sql);
             }
             // 所有者
-            if (StringUtil.isNotBlank(database.getOwner())) {
-                String sql = "ALTER AUTHORIZATION ON DATABASE::" + DBUtil.wrap(database.getName(), this.dialect())
-                        + " TO " + DBUtil.wrap(database.getOwner(), this.dialect());
+            if (StringUtil.isNotBlank(db.getOwner())) {
+                String sql = "ALTER AUTHORIZATION ON DATABASE::" + DBUtil.wrap(db.getName(), this.dialect())
+                        + " TO " + DBUtil.wrap(db.getOwner(), this.dialect());
                 this.printSql(sql);
                 statement.executeUpdate(sql);
             }
-            database.commitCurrentData();
+            db.commitCurrentData();
             return true;
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -658,25 +675,30 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
 
     @Override
     public boolean alterSchema(DBSchema schema) {
-        return this.alterSchema(schema.getDbName(), schema);
-    }
-
-    /**
-     * 修改模式
-     * <p>
-     * SQL Server 没有原生的模式重命名语句，只能「建新模式 + 逐个 TRANSFER 对象 + 删旧模式」，
-     * 而 TRANSFER 会让视图、函数、存储过程里以两段式名字引用的旧模式对象集体失效。
-     * 与其返回 {@code true} 让界面误以为改名成功，这里明确返回 {@code false}，
-     * 与 DB2 的处理保持一致。
-     *
-     * @param database 库名称
-     * @param schema   模式
-     * @return 修改成功返回true，否则返回false
-     */
-    public boolean alterSchema(String database, DBSchema schema) {
+        // SQL Server 没有原生的模式重命名语句，只能「建新模式 + 逐个 TRANSFER 对象 + 删旧模式」，
+        // 而 TRANSFER 会让视图、函数、存储过程里以两段式名字引用的旧模式对象集体失效。
+        // 与其返回 true 让界面误以为改名成功，这里明确返回 false，与 DB2 的处理保持一致。
         JulLog.warn("SQL Server does not support renaming schema [{}] directly.", schema.getName());
         return false;
     }
+
+    // 旧实现：alterSchema(String, DBSchema) 仅内部转发、且与契约入口作用相同，已并入 alterSchema(DBSchema)，原文注释保留待清理
+//    /**
+//     * 修改模式
+//     * <p>
+//     * SQL Server 没有原生的模式重命名语句，只能「建新模式 + 逐个 TRANSFER 对象 + 删旧模式」，
+//     * 而 TRANSFER 会让视图、函数、存储过程里以两段式名字引用的旧模式对象集体失效。
+//     * 与其返回 {@code true} 让界面误以为改名成功，这里明确返回 {@code false}，
+//     * 与 DB2 的处理保持一致。
+//     *
+//     * @param database 库名称
+//     * @param schema   模式
+//     * @return 修改成功返回true，否则返回false
+//     */
+//    public boolean alterSchema(String database, DBSchema schema) {
+//        JulLog.warn("SQL Server does not support renaming schema [{}] directly.", schema.getName());
+//        return false;
+//    }
 
     @Override
     public boolean dropDatabase(String name) {

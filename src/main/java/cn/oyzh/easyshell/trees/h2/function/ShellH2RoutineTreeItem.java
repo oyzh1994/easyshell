@@ -3,10 +3,12 @@ package cn.oyzh.easyshell.trees.h2.function;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.h2.routine.H2Routine;
+import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.fx.db.DBFunction;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
@@ -19,7 +21,7 @@ import cn.oyzh.fx.plus.information.MessageBox;
  * @author oyzh
  * @since 2026-11-29
  */
-public class ShellH2RoutineTreeItem extends ShellDBFunctionTreeItem<ShellDBObjectTreeItemValue, H2Routine, ShellH2Client, ShellH2RoutinesTreeItem> {
+public class ShellH2RoutineTreeItem extends ShellDBFunctionTreeItem<ShellH2Client> {
 
     /**
      * 构造例程节点
@@ -27,8 +29,8 @@ public class ShellH2RoutineTreeItem extends ShellDBFunctionTreeItem<ShellDBObjec
      * @param value    例程
      * @param treeView 树视图
      */
-    public ShellH2RoutineTreeItem(H2Routine value, RichTreeView treeView) {
-        super(treeView, value);
+    public ShellH2RoutineTreeItem(DBFunction value, RichTreeView treeView) {
+        super(value, treeView);
         super.setFilterable(true);
         this.setValue(new ShellDBObjectTreeItemValue(this, this::routineName,
                 () -> this.isProcedure() ? new ProcedureSVGGlyph() : new FunctionSVGGlyph()));
@@ -49,8 +51,9 @@ public class ShellH2RoutineTreeItem extends ShellDBFunctionTreeItem<ShellDBObjec
      * @return 结果
      */
     private boolean isProcedure() {
-        ShellH2RoutinesTreeItem group = this.parent();
-        return group != null && group.kind() == H2RoutineKind.PROCEDURE;
+        ShellDBFunctionGroupTreeItem<?> group = this.parent();
+        return group instanceof ShellH2RoutinesTreeItem routineGroup
+                && routineGroup.kind() == H2RoutineKind.PROCEDURE;
     }
 
     /**

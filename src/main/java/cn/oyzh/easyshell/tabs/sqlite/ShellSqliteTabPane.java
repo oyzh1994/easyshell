@@ -36,8 +36,8 @@ import cn.oyzh.easyshell.event.db.index.ShellDBIndexDroppedEvent;
 import cn.oyzh.easyshell.event.db.query.ShellDBQueryDeletedEvent;
 import cn.oyzh.easyshell.event.db.query.ShellDBQueryOpenEvent;
 import cn.oyzh.easyshell.event.db.query.ShellDBQueryRenamedEvent;
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
-import cn.oyzh.easyshell.trees.sqlite.query.ShellSqliteQueryTreeItem;
 import cn.oyzh.easyshell.sqlite.function.SQLiteFunction;
 import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
 import cn.oyzh.easyshell.sqlite.view.SQLiteView;
@@ -1012,7 +1012,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
      */
     @EventSubscribe
     private void onQueryDeleted(ShellDBQueryDeletedEvent event) {
-        if (!(event.data() instanceof ShellSqliteQueryTreeItem queryItem)
+        if (!(event.data() instanceof ShellDBQueryTreeItem<?> queryItem)
                 || queryItem.getTreeView() != this.treeView) {
             return;
         }
@@ -1032,7 +1032,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
      */
     @EventSubscribe
     private void onQueryRenamed(ShellDBQueryRenamedEvent event) {
-        if (!(event.data() instanceof ShellSqliteQueryTreeItem queryItem)
+        if (!(event.data() instanceof ShellDBQueryTreeItem<?> queryItem)
                 || queryItem.getTreeView() != this.treeView) {
             return;
         }

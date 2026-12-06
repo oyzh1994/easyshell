@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.h2;
 
+import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.controller.connect.h2.ShellAddH2ConnectController;
 import cn.oyzh.easyshell.controller.connect.h2.ShellUpdateH2ConnectController;
 import cn.oyzh.easyshell.controller.db.info.ShellDBTableInfoController;
@@ -21,6 +22,7 @@ import cn.oyzh.easyshell.h2.view.H2View;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.llm.LLMTabCapability;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
+import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
@@ -29,16 +31,16 @@ import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
 import cn.oyzh.easyshell.trees.h2.ShellH2TreeView;
 import cn.oyzh.easyshell.trees.h2.function.ShellH2FunctionsTreeItem;
 import cn.oyzh.easyshell.trees.h2.function.ShellH2RoutinesTreeItem;
-import cn.oyzh.easyshell.trees.h2.query.ShellH2QueriesTreeItem;
-import cn.oyzh.easyshell.trees.h2.query.ShellH2QueryTreeItem;
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
-import cn.oyzh.easyshell.trees.h2.sequence.ShellH2SequencesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBSequenceGroupTreeItem;
 import cn.oyzh.easyshell.trees.h2.table.ShellH2TableTreeItem;
-import cn.oyzh.easyshell.trees.h2.table.ShellH2TablesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
 import cn.oyzh.easyshell.trees.h2.terminal.ShellH2TerminalTreeItem;
 import cn.oyzh.easyshell.trees.h2.view.ShellH2ViewTreeItem;
-import cn.oyzh.easyshell.trees.h2.view.ShellH2ViewsTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
 import cn.oyzh.easyshell.util.ShellClientUtil;
 import cn.oyzh.fx.plus.controller.StageController;
 import cn.oyzh.fx.plus.event.FXEventListener;
@@ -311,9 +313,9 @@ public class ShellH2ArchitectureTest {
                 ShellH2SchemaTreeItem schema = schemas.get();
                 assertEquals(9, schema.getChildren().size());
                 assertTrue(schema.getMenuItems().size() >= 5);
-                assertTrue(schema.getChildren().get(0) instanceof ShellH2TablesTreeItem);
-                assertTrue(schema.getChildren().get(1) instanceof ShellH2ViewsTreeItem);
-                assertTrue(schema.getChildren().get(7) instanceof ShellH2QueriesTreeItem);
+                assertTrue(schema.getChildren().get(0) instanceof ShellDBTableGroupTreeItem<?>);
+                assertTrue(schema.getChildren().get(1) instanceof ShellDBViewGroupTreeItem<?>);
+                assertTrue(schema.getChildren().get(7) instanceof ShellDBQueryGroupTreeItem);
                 assertTrue(schema.getChildren().get(8) instanceof ShellH2TerminalTreeItem);
             });
         } finally {
@@ -337,7 +339,7 @@ public class ShellH2ArchitectureTest {
             ShellH2SchemaTreeItem schemaItem = new ShellH2SchemaTreeItem(schema, treeView);
 
             assertTrue(schemaItem.getValue().isRichMode());
-            schemaItem.addChild(new ShellH2TablesTreeItem(treeView));
+            schemaItem.addChild(new ShellDBTableGroupTreeItem<ShellH2Client>(treeView));
             assertEquals(Color.GREEN, schemaItem.getValue().graphicColor());
         });
     }
@@ -363,7 +365,7 @@ public class ShellH2ArchitectureTest {
         client.start();
         try {
             for (int i = 0; i < 35; i++) {
-                client.executeSqlSimple("CREATE TABLE T_" + i + "(ID INT PRIMARY KEY)");
+                client.executeSqlSimple(null, client.schema(), "CREATE TABLE T_" + i + "(ID INT PRIMARY KEY)");
             }
             CountDownLatch startup = new CountDownLatch(1);
             try {
@@ -374,7 +376,7 @@ public class ShellH2ArchitectureTest {
             assertTrue(startup.await(10, TimeUnit.SECONDS));
             AtomicReference<ShellH2TreeView> treeViews = new AtomicReference<>();
             AtomicReference<ShellH2SchemaTreeItem> schemas = new AtomicReference<>();
-            AtomicReference<ShellH2TablesTreeItem> tablesGroup = new AtomicReference<>();
+            AtomicReference<ShellDBTableGroupTreeItem<ShellH2Client>> tablesGroup = new AtomicReference<>();
             AtomicReference<ShellH2SchemaTreeItem> systemSchemas = new AtomicReference<>();
             this.onFx(() -> {
                 ShellH2TreeView treeView = new ShellH2TreeView();
@@ -390,14 +392,14 @@ public class ShellH2ArchitectureTest {
             });
             this.awaitTruthy(() -> schemas.get().getChildren().size() == 9);
             this.onFx(() -> {
-                ShellH2TablesTreeItem tables =
-                        (ShellH2TablesTreeItem) schemas.get().getChildren().get(0);
+                ShellDBTableGroupTreeItem<ShellH2Client> tables =
+                        (ShellDBTableGroupTreeItem<ShellH2Client>) schemas.get().getChildren().get(0);
                 tablesGroup.set(tables);
                 tables.loadChild();
             });
             this.awaitTruthy(() -> tablesGroup.get().getObjectSize() != null);
             this.onFx(() -> {
-                ShellH2TablesTreeItem tables = tablesGroup.get();
+                ShellDBTableGroupTreeItem<ShellH2Client> tables = tablesGroup.get();
                 String lastTable = ((ShellH2TableTreeItem) tables.getChildren().getLast()).tableName();
                 assertNotNull(treeViews.get().findTableItem("PUBLIC", lastTable));
                 assertFalse(systemSchemas.get().isLoaded());
@@ -431,12 +433,12 @@ public class ShellH2ArchitectureTest {
         ShellH2Client client = new ShellH2Client(connect);
         client.start();
         try {
-            client.executeSqlSimple("CREATE TABLE VIEW_EDIT("
+            client.executeSqlSimple(null, client.schema(), "CREATE TABLE VIEW_EDIT("
                     + "ID INT PRIMARY KEY, NAME VARCHAR(40), NOTE VARCHAR(40), "
                     + "TITLE_UPPER VARCHAR(40) GENERATED ALWAYS AS (UPPER(NAME)))");
-            client.executeSqlSimple("INSERT INTO VIEW_EDIT(ID, NAME, NOTE) "
+            client.executeSqlSimple(null, client.schema(), "INSERT INTO VIEW_EDIT(ID, NAME, NOTE) "
                     + "VALUES(1, 'before', 'keep')");
-            client.executeSqlSimple("CREATE VIEW VIEW_EDIT_SIMPLE AS "
+            client.executeSqlSimple(null, client.schema(), "CREATE VIEW VIEW_EDIT_SIMPLE AS "
                     + "SELECT ID AS VIEW_ID, NAME, TITLE_UPPER FROM VIEW_EDIT");
 
             CountDownLatch startup = new CountDownLatch(1);
@@ -447,7 +449,7 @@ public class ShellH2ArchitectureTest {
             }
             assertTrue(startup.await(10, TimeUnit.SECONDS));
             AtomicReference<ShellH2SchemaTreeItem> schemas = new AtomicReference<>();
-            AtomicReference<ShellH2ViewsTreeItem> viewGroups = new AtomicReference<>();
+            AtomicReference<ShellDBViewGroupTreeItem<ShellH2Client>> viewGroups = new AtomicReference<>();
             this.onFx(() -> {
                 ShellH2TreeView treeView = new ShellH2TreeView();
                 treeView.setClient(client);
@@ -459,14 +461,14 @@ public class ShellH2ArchitectureTest {
             });
             this.awaitTruthy(() -> schemas.get().getChildren().size() == 9);
             this.onFx(() -> {
-                ShellH2ViewsTreeItem views =
-                        (ShellH2ViewsTreeItem) schemas.get().getChildren().get(1);
+                ShellDBViewGroupTreeItem<ShellH2Client> views =
+                        (ShellDBViewGroupTreeItem<ShellH2Client>) schemas.get().getChildren().get(1);
                 viewGroups.set(views);
                 views.loadChild();
             });
             this.awaitTruthy(() -> viewGroups.get().getObjectSize() != null);
             this.onFx(() -> {
-                ShellH2ViewsTreeItem views = viewGroups.get();
+                ShellDBViewGroupTreeItem<ShellH2Client> views = viewGroups.get();
                 ShellH2ViewTreeItem view = views.richChildren().stream()
                         .filter(ShellH2ViewTreeItem.class::isInstance)
                         .map(ShellH2ViewTreeItem.class::cast)
@@ -529,21 +531,21 @@ public class ShellH2ArchitectureTest {
     @Test
     public void testGroupNodesLoadOnDoubleClick() throws Exception {
         assertNotNull(ShellH2SchemaTreeItem.class.getMethod("onPrimaryDoubleClick"));
-        assertNotNull(ShellH2TablesTreeItem.class.getMethod("onPrimaryDoubleClick"));
-        assertNotNull(ShellH2ViewsTreeItem.class.getMethod("onPrimaryDoubleClick"));
-        assertNotNull(ShellH2QueriesTreeItem.class.getMethod("onPrimaryDoubleClick"));
+        assertNotNull(ShellDBTableGroupTreeItem.class.getMethod("onPrimaryDoubleClick"));
+        assertNotNull(ShellDBViewGroupTreeItem.class.getMethod("onPrimaryDoubleClick"));
+        assertNotNull(ShellDBQueryGroupTreeItem.class.getMethod("onPrimaryDoubleClick"));
         assertNotNull(ShellH2FunctionsTreeItem.class.getMethod(
-                "addFunction", H2Routine.class));
+                "addFunction", cn.oyzh.fx.db.DBFunction.class));
         assertNotNull(ShellH2RoutinesTreeItem.class.getMethod(
                 "addProcedure", H2Routine.class));
         assertNotNull(cn.oyzh.easyshell.tabs.h2.ShellH2TabPane.class.getMethod(
                 "openFunctionDesign", H2Routine.class, ShellH2FunctionsTreeItem.class));
         assertNotNull(cn.oyzh.easyshell.tabs.h2.ShellH2TabPane.class.getMethod(
                 "openRoutineDesign", H2Routine.class, ShellH2RoutinesTreeItem.class));
-        assertNotNull(ShellH2SequencesTreeItem.class.getMethod(
-                "addSequence", H2Sequence.class));
+        assertNotNull(ShellDBSequenceGroupTreeItem.class.getMethod(
+                "addSequence", cn.oyzh.fx.db.DBSequence.class));
         assertNotNull(cn.oyzh.easyshell.tabs.h2.ShellH2TabPane.class.getMethod(
-                "openSequenceDesign", H2Sequence.class, ShellH2SequencesTreeItem.class));
+                "openSequenceDesign", H2Sequence.class, ShellDBSequenceGroupTreeItem.class));
         assertNotNull(cn.oyzh.easyshell.util.h2.ShellH2ViewFactory.class.getMethod(
                 "exportData", ShellH2Client.class, String.class, String.class,
                 int.class, cn.oyzh.easyshell.data.h2.dto.H2DataExportTable.class));
@@ -602,18 +604,20 @@ public class ShellH2ArchitectureTest {
     public void testTreePackagesAreAlignedWithSqlite() {
         assertEquals("cn.oyzh.easyshell.trees.h2.root",
                 ShellH2RootTreeItem.class.getPackageName());
-        assertEquals("cn.oyzh.easyshell.trees.h2.table",
-                ShellH2TablesTreeItem.class.getPackageName());
+        // 表/视图分组已统一到公共实现，不再有方言专属分组包
+        assertEquals("cn.oyzh.easyshell.trees.db.group",
+                ShellDBTableGroupTreeItem.class.getPackageName());
         assertEquals("cn.oyzh.easyshell.trees.h2.table",
                 ShellH2TableTreeItem.class.getPackageName());
-        assertEquals("cn.oyzh.easyshell.trees.h2.view",
-                ShellH2ViewsTreeItem.class.getPackageName());
+        assertEquals("cn.oyzh.easyshell.trees.db.group",
+                ShellDBViewGroupTreeItem.class.getPackageName());
         assertEquals("cn.oyzh.easyshell.trees.h2.view",
                 ShellH2ViewTreeItem.class.getPackageName());
-        assertEquals("cn.oyzh.easyshell.trees.h2.query",
-                ShellH2QueriesTreeItem.class.getPackageName());
-        assertEquals("cn.oyzh.easyshell.trees.h2.query",
-                ShellH2QueryTreeItem.class.getPackageName());
+        // 查询分组与查询节点已统一到公共实现，不再有方言专属查询包
+        assertEquals("cn.oyzh.easyshell.trees.db.query",
+                ShellDBQueryGroupTreeItem.class.getPackageName());
+        assertEquals("cn.oyzh.easyshell.trees.db.query",
+                ShellDBQueryTreeItem.class.getPackageName());
         assertEquals("cn.oyzh.easyshell.trees.h2.terminal",
                 ShellH2TerminalTreeItem.class.getPackageName());
         assertEquals("cn.oyzh.easyshell.trees.h2",
@@ -623,19 +627,20 @@ public class ShellH2ArchitectureTest {
                 this.superTypeArg(ShellH2RootTreeItem.class, 0));
         assertEquals(ShellDBScopeTreeItemValue.class,
                 this.superTypeArg(ShellH2SchemaTreeItem.class, 0));
-        assertEquals(ShellDBObjectGroupTreeItemValue.class,
-                this.superTypeArg(ShellH2TablesTreeItem.class, 0));
+        // 表分组基类直接继承数据库树节点基类，节点值类型固定在公共分组内部
+        assertEquals(ShellDBTreeItem.class,
+                ShellDBTableGroupTreeItem.class.getSuperclass());
         assertEquals(ShellDBObjectTreeItemValue.class,
                 this.superTypeArg(ShellH2TableTreeItem.class, 0));
-        assertEquals(ShellDBObjectGroupTreeItemValue.class,
-                this.superTypeArg(ShellH2ViewsTreeItem.class, 0));
+        assertEquals(ShellDBTreeItem.class,
+                ShellDBViewGroupTreeItem.class.getSuperclass());
         assertEquals(ShellDBObjectTreeItemValue.class,
                 this.superTypeArg(ShellH2ViewTreeItem.class, 0));
         // 查询分组继承公共查询分组，值类型固定为 ShellDBObjectGroupTreeItemValue
         assertEquals(ShellDBObjectGroupTreeItemValue.class,
                 this.queryGroupValueType());
         assertEquals(ShellDBObjectTreeItemValue.class,
-                this.superTypeArg(ShellH2QueryTreeItem.class, 0));
+                this.superTypeArg(ShellDBQueryTreeItem.class, 0));
         assertEquals(ShellDBObjectTreeItemValue.class,
                 this.superTypeArg(ShellH2TerminalTreeItem.class, 0));
     }
@@ -660,7 +665,12 @@ public class ShellH2ArchitectureTest {
      */
     private Class<?> superTypeArg(Class<?> clazz, int index) {
         java.lang.reflect.Type superType = clazz.getGenericSuperclass();
-        return (Class<?>) ((java.lang.reflect.ParameterizedType) superType).getActualTypeArguments()[index];
+        java.lang.reflect.Type arg = ((java.lang.reflect.ParameterizedType) superType).getActualTypeArguments()[index];
+        // 泛型实参本身也可能是参数化类型（例如父节点泛型写成 ShellDBTableGroupTreeItem<XxxClient>）
+        if (arg instanceof java.lang.reflect.ParameterizedType parameterized) {
+            return (Class<?>) parameterized.getRawType();
+        }
+        return (Class<?>) arg;
     }
 
     /**
@@ -671,11 +681,14 @@ public class ShellH2ArchitectureTest {
     @Test
     public void testTreeNodesAreStructuredLikeSqlite() throws Exception {
         // 父节点类型由公共泛型声明表达（parent() 因泛型擦除返回公共基类）
-        assertEquals(ShellH2TablesTreeItem.class, this.superTypeArg(ShellH2TableTreeItem.class, 3));
-        assertEquals(ShellH2ViewsTreeItem.class, this.superTypeArg(ShellH2ViewTreeItem.class, 3));
-        assertEquals(ShellH2SchemaTreeItem.class, this.superTypeArg(ShellH2QueriesTreeItem.class, 1));
-        assertEquals(ShellH2SchemaTreeItem.class, this.superTypeArg(ShellH2TablesTreeItem.class, 3));
-        assertEquals(ShellH2SchemaTreeItem.class, this.superTypeArg(ShellH2ViewsTreeItem.class, 3));
+        assertEquals(ShellDBTableGroupTreeItem.class, this.superTypeArg(ShellH2TableTreeItem.class, 3));
+        assertEquals(ShellDBViewGroupTreeItem.class, this.superTypeArg(ShellH2ViewTreeItem.class, 3));
+        // 查询分组已统一到公共实现，分组查找进一步上移到树节点基类（库节点与模式节点共用）
+        assertEquals(ShellDBTreeItem.class,
+                ShellH2SchemaTreeItem.class.getMethod("getQueryTypeChild").getDeclaringClass());
+        // 表/视图分组已是单泛型公共实现，父节点类型由 parent() 统一收窄
+        assertEquals(ShellDBTreeItem.class, ShellDBTableGroupTreeItem.class.getSuperclass());
+        assertEquals(ShellDBTreeItem.class, ShellDBViewGroupTreeItem.class.getSuperclass());
         assertEquals(ShellH2RootTreeItem.class, this.superTypeArg(ShellH2SchemaTreeItem.class, 3));
         assertEquals(ShellH2TerminalTreeItem.class.getSuperclass(),
                 ShellDBTreeItem.class);
@@ -684,13 +697,13 @@ public class ShellH2ArchitectureTest {
                 .getConstructor(H2Table.class, cn.oyzh.fx.gui.tree.view.RichTreeView.class));
         assertNotNull(ShellH2ViewTreeItem.class
                 .getConstructor(H2View.class, cn.oyzh.fx.gui.tree.view.RichTreeView.class));
-        assertNotNull(ShellH2QueryTreeItem.class
+        assertNotNull(ShellDBQueryTreeItem.class
                 .getConstructor(cn.oyzh.easyshell.domain.ShellQuery.class,
                         cn.oyzh.fx.gui.tree.view.RichTreeView.class));
 
-        assertNotNull(ShellH2TablesTreeItem.class.getMethod("addTable", H2Table.class));
-        assertNotNull(ShellH2ViewsTreeItem.class.getMethod("addView", H2View.class));
-        assertNotNull(ShellH2QueriesTreeItem.class.getMethod("addQuery",
+        assertNotNull(ShellDBTableGroupTreeItem.class.getMethod("addTable", cn.oyzh.fx.db.DBTable.class));
+        assertNotNull(ShellDBViewGroupTreeItem.class.getMethod("addView", cn.oyzh.fx.db.DBView.class));
+        assertNotNull(ShellDBQueryGroupTreeItem.class.getMethod("addQuery",
                 cn.oyzh.easyshell.domain.ShellQuery.class));
     }
 
@@ -714,8 +727,8 @@ public class ShellH2ArchitectureTest {
         ShellH2Client client = new ShellH2Client(connect);
         client.start();
         try {
-            client.executeSqlSimple("CREATE TABLE item (id INT PRIMARY KEY)");
-            client.executeSqlSimple("CREATE VIEW old_view AS SELECT \"ID\" FROM item");
+            client.executeSqlSimple(null, client.schema(), "CREATE TABLE item (id INT PRIMARY KEY)");
+            client.executeSqlSimple(null, client.schema(), "CREATE VIEW old_view AS SELECT \"ID\" FROM item");
             CountDownLatch startup = new CountDownLatch(1);
             try {
                 Platform.startup(startup::countDown);
@@ -725,8 +738,8 @@ public class ShellH2ArchitectureTest {
             assertTrue(startup.await(10, TimeUnit.SECONDS));
             AtomicReference<ShellH2RootTreeItem> roots = new AtomicReference<>();
             AtomicReference<ShellH2SchemaTreeItem> schemas = new AtomicReference<>();
-            AtomicReference<ShellH2TablesTreeItem> tablesGroup = new AtomicReference<>();
-            AtomicReference<ShellH2ViewsTreeItem> viewsGroup = new AtomicReference<>();
+            AtomicReference<ShellDBTableGroupTreeItem<ShellH2Client>> tablesGroup = new AtomicReference<>();
+            AtomicReference<ShellDBViewGroupTreeItem<ShellH2Client>> viewsGroup = new AtomicReference<>();
             this.onFx(() -> {
                 ShellH2TreeView treeView = new ShellH2TreeView();
                 treeView.setClient(client);
@@ -741,10 +754,10 @@ public class ShellH2ArchitectureTest {
             this.awaitTruthy(() -> schemas.get().getChildren().size() == 9);
             this.onFx(() -> {
                 ShellH2SchemaTreeItem schema = schemas.get();
-                ShellH2TablesTreeItem tableGroup =
-                        (ShellH2TablesTreeItem) schema.unfilteredChildren().get(0);
-                ShellH2ViewsTreeItem viewGroup =
-                        (ShellH2ViewsTreeItem) schema.unfilteredChildren().get(1);
+                ShellDBTableGroupTreeItem<ShellH2Client> tableGroup =
+                        (ShellDBTableGroupTreeItem<ShellH2Client>) schema.unfilteredChildren().get(0);
+                ShellDBViewGroupTreeItem<ShellH2Client> viewGroup =
+                        (ShellDBViewGroupTreeItem<ShellH2Client>) schema.unfilteredChildren().get(1);
                 tablesGroup.set(tableGroup);
                 viewsGroup.set(viewGroup);
                 tableGroup.loadChild();
@@ -755,14 +768,14 @@ public class ShellH2ArchitectureTest {
             this.onFx(() -> {
                 ShellH2RootTreeItem root = roots.get();
                 ShellH2SchemaTreeItem schema = schemas.get();
-                ShellH2TablesTreeItem tableGroup = tablesGroup.get();
-                ShellH2ViewsTreeItem viewGroup = viewsGroup.get();
+                ShellDBTableGroupTreeItem<ShellH2Client> tableGroup = tablesGroup.get();
+                ShellDBViewGroupTreeItem<ShellH2Client> viewGroup = viewsGroup.get();
                 assertEquals(1, tableGroup.unfilteredChildrenSize());
                 assertEquals(1, viewGroup.unfilteredChildrenSize());
 
-                client.executeSqlSimple("CREATE VIEW new_view AS SELECT \"ID\" FROM item");
+                client.executeSqlSimple(null, client.schema(), "CREATE VIEW new_view AS SELECT \"ID\" FROM item");
                 root.addView("PUBLIC", "new_view");
-                client.executeSqlSimple("CREATE TABLE new_table (id INT PRIMARY KEY)");
+                client.executeSqlSimple(null, client.schema(), "CREATE TABLE new_table (id INT PRIMARY KEY)");
                 root.addTable("PUBLIC", "new_table");
 
                 assertSame(tableGroup, schema.unfilteredChildren().get(0));
@@ -821,7 +834,7 @@ public class ShellH2ArchitectureTest {
             assertTrue(startup.await(10, TimeUnit.SECONDS));
             AtomicReference<ShellH2RootTreeItem> roots = new AtomicReference<>();
             AtomicReference<ShellH2SchemaTreeItem> schemas = new AtomicReference<>();
-            AtomicReference<ShellH2QueriesTreeItem> queryGroups = new AtomicReference<>();
+            AtomicReference<ShellDBQueryGroupTreeItem> queryGroups = new AtomicReference<>();
             this.onFx(() -> {
                 ShellH2TreeView treeView = new ShellH2TreeView();
                 treeView.setClient(client);
@@ -836,8 +849,8 @@ public class ShellH2ArchitectureTest {
             this.onFx(() -> {
                 ShellH2RootTreeItem root = roots.get();
                 ShellH2SchemaTreeItem schema = schemas.get();
-                ShellH2QueriesTreeItem queryGroup =
-                        (ShellH2QueriesTreeItem) schema.unfilteredChildren().get(7);
+                ShellDBQueryGroupTreeItem queryGroup =
+                        (ShellDBQueryGroupTreeItem) schema.unfilteredChildren().get(7);
                 queryGroups.set(queryGroup);
 
                 cn.oyzh.easyshell.domain.ShellQuery query = new cn.oyzh.easyshell.domain.ShellQuery();
@@ -848,8 +861,8 @@ public class ShellH2ArchitectureTest {
 
                 assertSame(queryGroup, schema.unfilteredChildren().get(7));
                 assertEquals(1, queryGroup.unfilteredChildrenSize());
-                ShellH2QueryTreeItem item =
-                        (ShellH2QueryTreeItem) queryGroup.unfilteredChildren().getFirst();
+                ShellDBQueryTreeItem item =
+                        (ShellDBQueryTreeItem) queryGroup.unfilteredChildren().getFirst();
                 assertEquals("first", item.queryName());
 
                 cn.oyzh.easyshell.domain.ShellQuery renamed = new cn.oyzh.easyshell.domain.ShellQuery();

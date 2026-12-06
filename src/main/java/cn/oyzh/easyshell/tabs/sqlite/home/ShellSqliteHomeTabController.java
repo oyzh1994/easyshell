@@ -96,7 +96,7 @@ public class ShellSqliteHomeTabController extends RichTabController implements I
             if (client.isClosed()) {
                 return;
             }
-            SQLiteDatabase info = client.database();
+            SQLiteDatabase info = client.database(client.defaultDatabaseName());
             this.type.text(client.selectProduct());
             this.version.text(info.getVersion());
             this.filePath.text(info.getFilePath());

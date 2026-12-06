@@ -2,55 +2,60 @@ package cn.oyzh.easyshell.trees.db.group;
 
 import cn.oyzh.common.thread.Task;
 import cn.oyzh.common.thread.TaskBuilder;
+import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBGroupItem;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBFunction;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
-import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
+import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
+import cn.oyzh.i18n.I18nHelper;
 import javafx.collections.ObservableList;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TreeItem;
 
 import java.util.ArrayList;
 import java.util.List;
-import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
 
 /**
  * 数据库函数分组节点
  * <p>
- * 函数分组的加载、增量更新、过滤、排序与懒数量在此独立实现，
- * 不与其它对象分组共用父类。
+ * 函数在各方言之间的差异只有「取哪个客户端的函数列表」与「新建哪种函数模型」，
+ * 前者由 {@link DBClient} 契约提供，后者由作用域节点的
+ * {@link ShellDBScopeTarget#newFunction()} 提供，因此分组的加载、增量更新、
+ * 过滤、排序、懒数量与菜单全部收敛到本类，方言直接实例化即可。
  *
- * @param <V> 节点值类型
- * @param <T> 函数对象类型
  * @param <C> 客户端类型
- * @param <P> 父节点类型
  * @author oyzh
  * @since 2026-12-02
  */
-public abstract class ShellDBFunctionGroupTreeItem<V extends RichTreeItemValue, T extends DBFunction, C extends ShellBaseClient & DBClient, P extends ShellDBTreeItem<?, C>>
-        extends ShellDBTreeItem<V, C> implements ShellDBGroupItem {
+public class ShellDBFunctionGroupTreeItem<C extends ShellBaseClient & DBClient>
+        extends ShellDBTreeItem<ShellDBObjectGroupTreeItemValue, C> implements ShellDBGroupItem {
 
     /**
      * 构造函数分组节点
      *
      * @param treeView 树视图
      */
-    protected ShellDBFunctionGroupTreeItem(RichTreeView treeView) {
+    public ShellDBFunctionGroupTreeItem(RichTreeView treeView) {
         super(treeView);
         super.setFilterable(true);
+        ShellDBObjectGroupTreeItemValue value = new ShellDBObjectGroupTreeItemValue(this,
+                I18nHelper::function, FunctionSVGGlyph::new, this::getObjectSize);
+        this.setValue(value);
     }
 
     @SuppressWarnings("unchecked")
     @Override
-    public P parent() {
-        return (P) this.getParent();
+    public ShellDBTreeItem<?, C> parent() {
+        return (ShellDBTreeItem<?, C>) (Object) this.getParent();
     }
 
     /**
@@ -58,7 +63,9 @@ public abstract class ShellDBFunctionGroupTreeItem<V extends RichTreeItemValue, 
      *
      * @return 函数列表
      */
-    protected abstract List<T> selectItems();
+    protected List<DBFunction> selectItems() {
+        return this.client().selectFunctionsSimple(this.dbName(), this.schema());
+    }
 
     /**
      * 创建函数节点
@@ -66,7 +73,9 @@ public abstract class ShellDBFunctionGroupTreeItem<V extends RichTreeItemValue, 
      * @param item 函数对象
      * @return 函数节点
      */
-    protected abstract ShellDBFunctionTreeItem<?, T, C, ?> createItemNode(T item);
+    protected ShellDBFunctionTreeItem<C> createItemNode(DBFunction item) {
+        return new ShellDBFunctionTreeItem<>(item, this.getTreeView());
+    }
 
     /**
      * 更新函数节点的值
@@ -74,7 +83,11 @@ public abstract class ShellDBFunctionGroupTreeItem<V extends RichTreeItemValue, 
      * @param node 函数节点
      * @param item 新函数对象
      */
-    protected void updateItemValue(ShellDBFunctionTreeItem<?, T, C, ?> node, T item) {
+    protected void updateItemValue(ShellDBFunctionTreeItem<C> node, DBFunction item) {
+        // 各方言模型都实现了 ObjectCopier，按对象复制契约统一更新
+        if (node.value() instanceof ObjectCopier copier) {
+            copier.copy(item);
+        }
     }
 
     /**
@@ -84,7 +97,7 @@ public abstract class ShellDBFunctionGroupTreeItem<V extends RichTreeItemValue, 
      * @param object2 函数2
      * @return 结果
      */
-    protected boolean isSame(T object1, T object2) {
+    protected boolean isSame(DBFunction object1, DBFunction object2) {
         if (object1 == null || object2 == null) {
             return false;
         }
@@ -119,34 +132,34 @@ public abstract class ShellDBFunctionGroupTreeItem<V extends RichTreeItemValue, 
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     protected void doLoadChild() {
-        List<T> items = this.selectItems();
+        List<DBFunction> items = this.selectItems();
         // 无数据直接更新列表
         if (this.isChildEmpty()) {
             List<TreeItem<?>> nodes = new ArrayList<>();
-            for (T item : items) {
+            for (DBFunction item : items) {
                 nodes.add(this.createItemNode(item));
             }
             this.setChild(nodes);
             return;
         }
         ObservableList children = this.richChildren();
-        ObservableList<ShellDBFunctionTreeItem<?, T, C, ?>> nodes = children;
-        List<ShellDBFunctionTreeItem<?, T, C, ?>> delList = new ArrayList<>();
-        List<ShellDBFunctionTreeItem<?, T, C, ?>> addList = new ArrayList<>();
+        ObservableList<ShellDBFunctionTreeItem<C>> nodes = children;
+        List<ShellDBFunctionTreeItem<C>> delList = new ArrayList<>();
+        List<ShellDBFunctionTreeItem<C>> addList = new ArrayList<>();
         // 删除
-        for (ShellDBFunctionTreeItem<?, T, C, ?> node : nodes) {
+        for (ShellDBFunctionTreeItem<C> node : nodes) {
             if (items.parallelStream().noneMatch(f -> this.isSame(f, node.value()))) {
                 delList.add(node);
             }
         }
         // 新增
-        for (T item : items) {
+        for (DBFunction item : items) {
             if (nodes.parallelStream().noneMatch(node -> this.isSame(item, node.value()))) {
                 addList.add(this.createItemNode(item));
             }
         }
         // 更新
-        for (ShellDBFunctionTreeItem<?, T, C, ?> node : nodes) {
+        for (ShellDBFunctionTreeItem<C> node : nodes) {
             if (!addList.contains(node) && !delList.contains(node)) {
                 items.parallelStream()
                         .filter(f -> this.isSame(f, node.value()))
@@ -180,11 +193,20 @@ public abstract class ShellDBFunctionGroupTreeItem<V extends RichTreeItemValue, 
     }
 
     /**
+     * 获取函数数量
+     *
+     * @return 函数数量
+     */
+    public Integer getFunctionSize() {
+        return this.getObjectSize();
+    }
+
+    /**
      * 新增函数节点并排序
      *
      * @param item 函数对象
      */
-    public void addItem(T item) {
+    public void addItem(DBFunction item) {
         this.addChild(this.createItemNode(item));
         this.sortChild(this.isSortAsc());
     }
@@ -224,8 +246,27 @@ public abstract class ShellDBFunctionGroupTreeItem<V extends RichTreeItemValue, 
 
     /**
      * 新增函数
+     * <p>
+     * 函数模型由作用域节点提供；不支持持久化函数的方言（如 SQLite）返回 null，
+     * 设计页按 null 处理。
      */
-    protected abstract void addFunction();
+    protected void addFunction() {
+        DBFunction function = this.parent().newFunction();
+        if (function != null) {
+            function.setDbName(this.dbName());
+            function.setSchema(this.schema());
+        }
+        ShellDBFunctionEventUtil.designFunction(function, this.parent());
+    }
+
+    /**
+     * 刷新数量展示
+     * <p>
+     * 节点值里的数量是懒加载的，列表变化后通知节点值重算，供根节点等外部调用。
+     */
+    public void refreshCount() {
+        this.refresh();
+    }
 
     /**
      * 新增函数节点并发布新增事件
@@ -235,7 +276,7 @@ public abstract class ShellDBFunctionGroupTreeItem<V extends RichTreeItemValue, 
      *
      * @param function 函数对象
      */
-    public void addFunction(T function) {
+    public void addFunction(DBFunction function) {
         if (function == null) {
             return;
         }

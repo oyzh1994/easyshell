@@ -7,7 +7,6 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
-import cn.oyzh.easyshell.trees.sqlserver.query.ShellSqlServerQueryTreeItem;
 import cn.oyzh.easyshell.sqlserver.function.SqlServerFunction;
 import cn.oyzh.easyshell.sqlserver.procedure.SqlServerProcedure;
 import cn.oyzh.easyshell.sqlserver.view.SqlServerView;
@@ -70,6 +69,7 @@ import cn.oyzh.easyshell.db.terminal.ShellTerminalTargets;
 import cn.oyzh.easyshell.tabs.db.terminal.ShellDBTerminalTab;
 import cn.oyzh.easyshell.tabs.sqlserver.view.ShellSqlServerViewDesignTab;
 
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 import cn.oyzh.event.EventSubscribe;
 import cn.oyzh.easyshell.event.db.ShellDBObjectChangedEvent;
@@ -508,7 +508,8 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
     @EventSubscribe
     private void onQueryDeleted(ShellDBQueryDeletedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (!(event.data() instanceof ShellSqlServerQueryTreeItem)) {
+        if (!(event.data() instanceof ShellDBQueryTreeItem<?> queryItem)
+                || queryItem.dialect() != DBDialect.SQLSERVER) {
             return;
         }
         try {
@@ -553,7 +554,8 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
     @EventSubscribe
     private void onQueryRenamed(ShellDBQueryRenamedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (!(event.data() instanceof ShellSqlServerQueryTreeItem)) {
+        if (!(event.data() instanceof ShellDBQueryTreeItem<?> queryItem)
+                || queryItem.dialect() != DBDialect.SQLSERVER) {
             return;
         }
         try {

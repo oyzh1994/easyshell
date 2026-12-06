@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.h2;
 
+import cn.oyzh.easyshell.h2.schema.H2Schema;
+import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.h2.check.H2Check;
 import cn.oyzh.easyshell.h2.column.H2Column;
@@ -78,7 +80,7 @@ public class H2ClientContractIntegrationTest {
             // 缺少 H2 驱动包或 JavaFX 运行环境时跳过，避免把环境缺失算作断言失败
             Assume.assumeNoException("H2 client is not available", ex);
         }
-        client.executeSqlSimple("CREATE SCHEMA " + SCHEMA);
+        client.executeSqlSimple(null, client.schema(), "CREATE SCHEMA " + SCHEMA);
     }
 
     /**
@@ -90,7 +92,7 @@ public class H2ClientContractIntegrationTest {
     public static void tearDown() throws Throwable {
         try {
             if (client != null) {
-                client.executeSqlSimple("DROP SCHEMA IF EXISTS " + SCHEMA + " CASCADE");
+                client.executeSqlSimple(null, client.schema(), "DROP SCHEMA IF EXISTS " + SCHEMA + " CASCADE");
                 client.close();
             }
         } catch (Exception ignored) {
@@ -315,7 +317,7 @@ public class H2ClientContractIntegrationTest {
      */
     @Test
     public void alterSchemaRenamesThroughContractEntry() {
-        client.createSchema("CONTRACT_SCHEMA_SRC");
+        client.createSchema(new H2Schema("CONTRACT_SCHEMA_SRC"));
         DBSchema schema = client.findSchema("CONTRACT_SCHEMA_SRC");
         assertNotNull(schema);
         schema.initStatus();

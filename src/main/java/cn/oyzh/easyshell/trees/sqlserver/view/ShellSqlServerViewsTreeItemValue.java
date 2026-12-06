@@ -14,14 +14,14 @@
 // * @author oyzh
 // * @since 2025-11-06
 // */
-//public class ShellSqlServerViewsTreeItemValue extends RichTreeItemValue {
+//public class ShellDBViewGroupTreeItem<ShellSqlServerClient>Value extends RichTreeItemValue {
 //
 //    /**
 //     * 构造SqlServer数据库树视图类型节点值
 //     *
 //     * @param item 视图类型节点
 //     */
-//    public ShellSqlServerViewsTreeItemValue(ShellSqlServerViewsTreeItem item) {
+//    public ShellDBViewGroupTreeItem<ShellSqlServerClient>Value(ShellDBViewGroupTreeItem<ShellSqlServerClient> item) {
 //        super(item);
 //    }
 //
@@ -31,8 +31,8 @@
 //    }
 //
 //    @Override
-//    public ShellSqlServerViewsTreeItem item() {
-//        return (ShellSqlServerViewsTreeItem) super.item();
+//    public ShellDBViewGroupTreeItem<ShellSqlServerClient> item() {
+//        return (ShellDBViewGroupTreeItem<ShellSqlServerClient>) super.item();
 //    }
 //
 //    @Override

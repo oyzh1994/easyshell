@@ -6,7 +6,8 @@ import cn.oyzh.easyshell.event.db.view.ShellDBViewEventUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
-import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTarget;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.scope.ShellDBScopeTarget;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBView;
@@ -14,6 +15,15 @@ import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.object.DBNameObject;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBRecordDeleteParam;
+import cn.oyzh.fx.db.param.DBRecordInsertParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
+import cn.oyzh.fx.db.param.DBRecordUpdateParam;
+import cn.oyzh.fx.db.record.DBRecord;
+import cn.oyzh.fx.db.record.DBRecordData;
+import cn.oyzh.fx.db.record.DBRecordFilter;
+import cn.oyzh.fx.db.record.DBRecordPrimaryKey;
+import cn.oyzh.common.dto.Paging;
 import cn.oyzh.fx.db.util.DBColumnUtil;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
@@ -187,9 +197,21 @@ public abstract class ShellDBViewTreeItem<V extends RichTreeItemValue, T extends
     /**
      * 克隆视图实际业务
      * <p>
-     * 克隆后的挂载位置各方言不同（部分挂在视图分组、部分挂在模式节点），由子类实现。
+     * 「复制 → 重新查询 → 挂到视图分组」是各对象族的固定模板，作用域由
+     * {@link DBClient#applyScope} 折算，方言不再各写一份。
      */
     protected void doCloneView() {
+        try {
+            String cloneName = this.cloneName();
+            this.client().cloneView(this.dbName(), this.schema(), this.viewName(), cloneName);
+            DBView view = this.client().selectView(this.dbName(), this.schema(), cloneName);
+            // 挂载到视图分组：分组基类已统一 addView(DBView)，这里只按基类判断，不依赖方言泛型
+            if (view != null && this.getParent() instanceof ShellDBViewGroupTreeItem<?> group) {
+                group.addView(view);
+            }
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
     }
 
     /**
@@ -232,7 +254,7 @@ public abstract class ShellDBViewTreeItem<V extends RichTreeItemValue, T extends
     protected void dropObject() {
         DBView view = (DBView) this.value();
         ShellDBTreeItem<?, C> item = this.dbItem();
-        if (item instanceof ShellDBSchemaTarget target) {
+        if (item instanceof ShellDBScopeTarget target) {
             target.dropView(view);
         } else {
             this.client().dropView(view);
@@ -254,7 +276,7 @@ public abstract class ShellDBViewTreeItem<V extends RichTreeItemValue, T extends
      */
     protected void renameObject(String oldName, String newName) {
         ShellDBTreeItem<?, C> item = this.dbItem();
-        if (item instanceof ShellDBSchemaTarget target) {
+        if (item instanceof ShellDBScopeTarget target) {
             target.renameView(oldName, newName);
         } else {
             this.client().renameView(this.dbName(), this.schema(), oldName, newName);
@@ -361,6 +383,203 @@ public abstract class ShellDBViewTreeItem<V extends RichTreeItemValue, T extends
     public boolean itemVisible() {
         return this.isVisible();
     }
+
+    // ===== 视图记录 =====
+
+    /**
+     * 分页查询视图记录
+     * <p>
+     * 与表记录同源：主键类型统一为 {@link DBRecordPrimaryKey}，记录类型统一为 {@link DBRecord}，
+     * 作用域由 {@link DBClient#applyScope} 统一折算，方言不再各写一份。
+     *
+     * @param pageNo  页码
+     * @param limit   每页大小
+     * @param filters 过滤条件
+     * @param columns 列信息
+     * @return 分页结果
+     */
+    public Paging<? extends DBRecord> recordPage(long pageNo, long limit,
+                                                 List<? extends DBRecordFilter> filters,
+                                                 List<? extends DBColumn> columns) {
+        DBRecordSelectParam<DBColumn, DBRecordPrimaryKey<?>> param =
+                new DBRecordSelectParam<>(this.dbName(), this.schema());
+        param.setLimit(limit);
+        param.setStart(pageNo * limit);
+        param.setFilters(filters);
+        param.setColumns(ShellDBViewTreeItem.cast(columns));
+        param.setReadonly(this.recordReadonly());
+        param.setTableName(this.recordTableName());
+        this.client().applyScope(param, this.dbName(), this.schema());
+        List<? extends DBRecord> rows = this.client().selectRecords(param);
+        long count = this.client().selectRecordCount(param);
+        Paging<DBRecord> paging = new Paging<>(ShellDBViewTreeItem.cast(rows), limit, count);
+        paging.currentPage(pageNo);
+        return paging;
+    }
+
+    /**
+     * 新增视图记录
+     *
+     * @param recordData 记录数据
+     * @return 受影响行数
+     */
+    public long insertRecord(DBRecordData recordData) {
+        return this.insertRecord(recordData, null);
+    }
+
+    /**
+     * 新增视图记录
+     *
+     * @param recordData 记录数据
+     * @param primaryKey 主键
+     * @return 受影响行数
+     */
+    public long insertRecord(DBRecordData recordData, DBRecordPrimaryKey<?> primaryKey) {
+        DBRecordInsertParam<DBRecordPrimaryKey<?>> param =
+                new DBRecordInsertParam<>(this.dbName(), this.schema());
+        param.setRecord(this.mapRecordData(recordData));
+        param.setPrimaryKey(this.mapPrimaryKey(primaryKey));
+        param.setTableName(this.recordTableName());
+        this.client().applyScope(param, this.dbName(), this.schema());
+        return this.client().insertRecord(param);
+    }
+
+    /**
+     * 删除视图记录
+     *
+     * @param recordData 记录数据
+     * @return 受影响行数
+     */
+    public long deleteRecord(DBRecordData recordData) {
+        DBRecordDeleteParam<DBRecordPrimaryKey<?>> param =
+                new DBRecordDeleteParam<>(this.dbName(), this.schema());
+        param.setRecord(this.mapRecordData(recordData));
+        param.setTableName(this.recordTableName());
+        this.client().applyScope(param, this.dbName(), this.schema());
+        return this.client().deleteRecord(param);
+    }
+
+    /**
+     * 删除视图记录
+     *
+     * @param primaryKey 主键
+     * @return 受影响行数
+     */
+    public long deleteRecord(DBRecordPrimaryKey<?> primaryKey) {
+        DBRecordDeleteParam<DBRecordPrimaryKey<?>> param =
+                new DBRecordDeleteParam<>(this.dbName(), this.schema());
+        param.setPrimaryKey(this.mapPrimaryKey(primaryKey));
+        param.setTableName(this.recordTableName());
+        this.client().applyScope(param, this.dbName(), this.schema());
+        return this.client().deleteRecord(param);
+    }
+
+    /**
+     * 查询单条视图记录
+     *
+     * @param primaryKey 主键
+     * @return 视图记录
+     */
+    public DBRecord selectRecord(DBRecordPrimaryKey<?> primaryKey) {
+        DBRecordSelectParam<DBColumn, DBRecordPrimaryKey<?>> param =
+                new DBRecordSelectParam<>(this.dbName(), this.schema());
+        param.setPrimaryKey(this.mapPrimaryKey(primaryKey));
+        param.setTableName(this.recordTableName());
+        this.client().applyScope(param, this.dbName(), this.schema());
+        return this.client().selectRecord(param);
+    }
+
+    /**
+     * 更新视图记录
+     *
+     * @param recordData 记录数据
+     * @param primaryKey 主键
+     * @return 受影响行数
+     */
+    public long updateRecord(DBRecordData recordData, DBRecordPrimaryKey<?> primaryKey) {
+        DBRecordUpdateParam<DBRecordPrimaryKey<?>> param =
+                new DBRecordUpdateParam<>(this.dbName(), this.schema());
+        param.setUpdateRecord(this.mapRecordData(recordData));
+        param.setPrimaryKey(this.mapPrimaryKey(primaryKey));
+        param.setTableName(this.recordTableName());
+        this.client().applyScope(param, this.dbName(), this.schema());
+        return this.client().updateRecord(param);
+    }
+
+    /**
+     * 更新视图记录
+     *
+     * @param recordData         记录数据
+     * @param originalRecordData 原始记录数据
+     * @return 受影响行数
+     */
+    public long updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
+        DBRecordUpdateParam<DBRecordPrimaryKey<?>> param =
+                new DBRecordUpdateParam<>(this.dbName(), this.schema());
+        param.setUpdateRecord(this.mapRecordData(recordData));
+        param.setRecord(this.mapRecordData(originalRecordData));
+        param.setTableName(this.recordTableName());
+        this.client().applyScope(param, this.dbName(), this.schema());
+        return this.client().updateRecord(param);
+    }
+
+    /**
+     * 记录操作的目标表名称
+     * <p>
+     * 普通视图直接读写视图名；部分方言的视图不可直接写，需要映射到基础表，
+     * 由方言覆写本方法回答真实目标表。
+     *
+     * @return 目标表名称
+     */
+    protected String recordTableName() {
+        return this.viewName();
+    }
+
+    /**
+     * 记录查询是否只读
+     *
+     * @return 只读返回 true
+     */
+    protected boolean recordReadonly() {
+        return false;
+    }
+
+    /**
+     * 主键映射
+     * <p>
+     * 视图映射到基础表时，主键字段需要一并换算，方言按需覆写。
+     *
+     * @param primaryKey 视图主键
+     * @return 目标表主键
+     */
+    protected DBRecordPrimaryKey<?> mapPrimaryKey(DBRecordPrimaryKey<?> primaryKey) {
+        return primaryKey;
+    }
+
+    /**
+     * 记录数据映射
+     * <p>
+     * 视图字段与基础表字段不一致时按需换算，方言按需覆写。
+     *
+     * @param recordData 视图记录
+     * @return 目标表记录
+     */
+    protected DBRecordData mapRecordData(DBRecordData recordData) {
+        return recordData;
+    }
+
+    /**
+     * 泛型擦除转换
+     *
+     * @param list 原始集合
+     * @param <T>  目标元素类型
+     * @return 转换后的集合
+     */
+    @SuppressWarnings("unchecked")
+    private static <T> List<T> cast(List<?> list) {
+        return (List<T>) list;
+    }
+
     /**
      * 加载view信息
      *

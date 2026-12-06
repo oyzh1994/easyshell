@@ -12,21 +12,21 @@
 // * @author oyzh
 // * @since 2026-10-09
 // */
-//public class ShellMariadbFunctionTreeItemValue extends RichTreeItemValue {
+//public class ShellDBFunctionTreeItem<ShellMariadbClient>Value extends RichTreeItemValue {
 //
 //    /**
 //     * 构造函数节点值
 //     *
 //     * @param item 函数节点
 //     */
-//    public ShellMariadbFunctionTreeItemValue(ShellMariadbFunctionTreeItem item) {
+//    public ShellDBFunctionTreeItem<ShellMariadbClient>Value(ShellDBFunctionTreeItem<ShellMariadbClient> item) {
 //        super(item);
 //        this.setRichMode(true);
 //    }
 //
 //    @Override
-//    public ShellMariadbFunctionTreeItem item() {
-//        return (ShellMariadbFunctionTreeItem) super.item();
+//    public ShellDBFunctionTreeItem<ShellMariadbClient> item() {
+//        return (ShellDBFunctionTreeItem<ShellMariadbClient>) super.item();
 //    }
 //
 //    @Override

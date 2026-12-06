@@ -14,14 +14,14 @@
 // * @author oyzh
 // * @since 2026-10-09
 // */
-//public class ShellMariadbViewsTreeItemValue extends RichTreeItemValue {
+//public class ShellDBViewGroupTreeItem<ShellMariadbClient>Value extends RichTreeItemValue {
 //
 //    /**
 //     * 构造视图类型节点值
 //     *
 //     * @param item 视图类型节点
 //     */
-//    public ShellMariadbViewsTreeItemValue(ShellMariadbViewsTreeItem item) {
+//    public ShellDBViewGroupTreeItem<ShellMariadbClient>Value(ShellDBViewGroupTreeItem<ShellMariadbClient> item) {
 //        super(item);
 //    }
 //
@@ -31,8 +31,8 @@
 //    }
 //
 //    @Override
-//    public ShellMariadbViewsTreeItem item() {
-//        return (ShellMariadbViewsTreeItem) super.item();
+//    public ShellDBViewGroupTreeItem<ShellMariadbClient> item() {
+//        return (ShellDBViewGroupTreeItem<ShellMariadbClient>) super.item();
 //    }
 //
 //    @Override

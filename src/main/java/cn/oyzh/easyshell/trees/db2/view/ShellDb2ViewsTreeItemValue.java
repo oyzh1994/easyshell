@@ -14,14 +14,14 @@
 // * @author oyzh
 // * @since 2025-11-06
 // */
-//public class ShellDb2ViewsTreeItemValue extends RichTreeItemValue {
+//public class ShellDBViewGroupTreeItem<ShellDb2Client>Value extends RichTreeItemValue {
 //
 //    /**
 //     * 构造Db2数据库树视图类型节点值
 //     *
 //     * @param item 视图类型节点
 //     */
-//    public ShellDb2ViewsTreeItemValue(ShellDb2ViewsTreeItem item) {
+//    public ShellDBViewGroupTreeItem<ShellDb2Client>Value(ShellDBViewGroupTreeItem<ShellDb2Client> item) {
 //        super(item);
 //    }
 //
@@ -31,8 +31,8 @@
 //    }
 //
 //    @Override
-//    public ShellDb2ViewsTreeItem item() {
-//        return (ShellDb2ViewsTreeItem) super.item();
+//    public ShellDBViewGroupTreeItem<ShellDb2Client> item() {
+//        return (ShellDBViewGroupTreeItem<ShellDb2Client>) super.item();
 //    }
 //
 //    @Override

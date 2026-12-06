@@ -246,26 +246,28 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
 
     @Override
     public List<SQLiteDatabase> selectDatabases() {
-        return this.databases();
+        return List.of(this.database(this.defaultDatabaseName()));
     }
 
-    /**
-     * 获取SQLite文件与连接信息。
-     *
-     * @return 数据库信息
-     */
-    public SQLiteDatabase database() {
-        return this.database("main");
-    }
+    // 旧实现：database() 只是 database("main") 的便捷重载，已删除，调用方统一走契约方法 database(String)
+//    /**
+//     * 获取SQLite文件与连接信息。
+//     *
+//     * @return 数据库信息
+//     */
+//    public SQLiteDatabase database() {
+//        return this.database("main");
+//    }
 
-    /**
-     * 查询数据库列表。SQLite 单文件数据库固定返回 main。
-     *
-     * @return 数据库列表
-     */
-    public List<SQLiteDatabase> databases() {
-        return List.of(this.database("main"));
-    }
+    // 旧实现：databases() 与契约入口 selectDatabases() 完全重复，已并入 selectDatabases()，原文注释保留待清理
+//    /**
+//     * 查询数据库列表。SQLite 单文件数据库固定返回 main。
+//     *
+//     * @return 数据库列表
+//     */
+//    public List<SQLiteDatabase> databases() {
+//        return List.of(this.database("main"));
+//    }
 
     @Override
     public SQLiteDatabase database(String dbName) {
@@ -443,22 +445,23 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 创建表。
-     *
-     * @param table 表定义
-     */
-    public void createTable(SQLiteTable table) {
-        this.executeSqlSimple(SQLiteTableCreateSqlGenerator.createTable(
-                table.getName(), table.getColumns(), table.getConstraints(),
-                table.isWithoutRowid(), table.isStrict()));
-    }
+    // 旧实现：createTable(SQLiteTable) 与契约入口 createTable(DBTableCreateParam) 作用重复且无调用方，已删除，原文注释保留待清理
+//    /**
+//     * 创建表。
+//     *
+//     * @param table 表定义
+//     */
+//    public void createTable(SQLiteTable table) {
+//        this.executeSqlSimple(null, null, SQLiteTableCreateSqlGenerator.createTable(
+//                table.getName(), table.getColumns(), table.getConstraints(),
+//                table.isWithoutRowid(), table.isStrict()));
+//    }
 
     @Override
     public void createTable(DBTableCreateParam<?> param) {
         List<String> sqlList = SQLiteTableCreateSqlGenerator.generateSql(param);
         for (String sql : sqlList) {
-            this.executeSqlSimple(sql);
+            this.executeSqlSimple(null, null, sql);
         }
     }
 
@@ -468,12 +471,12 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         if (StringUtil.isBlank(sql)) {
             return;
         }
-        boolean foreignKeys = this.database().isForeignKeys();
-        this.executeSqlSimple("PRAGMA foreign_keys=OFF");
+        boolean foreignKeys = this.database(this.defaultDatabaseName()).isForeignKeys();
+        this.executeSqlSimple(null, null, "PRAGMA foreign_keys=OFF");
         try {
-            this.executeSqlSimple(sql);
+            this.executeSqlSimple(null, null, sql);
         } finally {
-            this.executeSqlSimple("PRAGMA foreign_keys=" + (foreignKeys ? "ON" : "OFF"));
+            this.executeSqlSimple(null, null, "PRAGMA foreign_keys=" + (foreignKeys ? "ON" : "OFF"));
         }
     }
 
@@ -837,12 +840,12 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
 
     @Override
     public void createView(DBViewCreateParam<?> param) {
-        this.executeSqlSimple(SQLiteViewCreateSqlGenerator.generateSqlSingle(param));
+        this.executeSqlSimple(null, null, SQLiteViewCreateSqlGenerator.generateSqlSingle(param));
     }
 
     @Override
     public void alertView(DBViewAlertParam<?> param) {
-        this.executeSqlSimple(SQLiteViewAlertSqlGenerator.generateSqlSingle(param));
+        this.executeSqlSimple(null, null, SQLiteViewAlertSqlGenerator.generateSqlSingle(param));
     }
 
     @Override
@@ -1142,7 +1145,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         if (sqlList == null || sqlList.isEmpty()) {
             return;
         }
-        this.executeSqlSimple(String.join(";\n", sqlList));
+        this.executeSqlSimple(null, null, String.join(";\n", sqlList));
     }
 
     // ===== 触发器 =====
@@ -1475,13 +1478,13 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     @Override
     public void createFunction(DBFunctionCreateParam<?> param) {
         SQLiteFunction.validate((SQLiteFunction) param.getFunction());
-        this.executeSqlSimple(SQLiteFunctionCreateSqlGenerator.generateSqlSingle(param));
+        this.executeSqlSimple(null, null, SQLiteFunctionCreateSqlGenerator.generateSqlSingle(param));
     }
 
     @Override
     public void alertFunction(DBFunctionAlertParam<?> param) {
         SQLiteFunction.validate((SQLiteFunction) param.getFunction());
-        this.executeSqlSimple(SQLiteFunctionAlertSqlGenerator.generateSqlSingle(param));
+        this.executeSqlSimple(null, null, SQLiteFunctionAlertSqlGenerator.generateSqlSingle(param));
     }
 
     /**
@@ -2411,14 +2414,16 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 执行单条或脚本 SQL，失败时抛出异常。
-     *
-     * @param sql SQL
-     */
-    public void executeSqlSimple(String sql) {
-        this.executeSqlSimple(null, null, sql);
-    }
+    // 旧实现：executeSqlSimple(String) 是契约入口 executeSqlSimple(database, schema, sql) 的便捷重载，已删除，
+    // 内部与调用方统一显式传入 (null, null)，原文注释保留待清理
+//    /**
+//     * 执行单条或脚本 SQL，失败时抛出异常。
+//     *
+//     * @param sql SQL
+//     */
+//    public void executeSqlSimple(String sql) {
+//        this.executeSqlSimple(null, null, sql);
+//    }
 
     @Override
     public void executeSqlSimple(String database, String schema, String sql) {

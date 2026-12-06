@@ -185,7 +185,7 @@ public final class ShellQueryTargets {
                             selectParam.setSchema(result.schema());
                             selectParam.setTableName(result.tableName());
                             // 处理回显
-                            ShellRecordUtil.copyValues(r, item.selectRecord(selectParam));
+                            ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
                         } else {// 主键不存在，则根据所有字段更新
                             param.setUpdateRecord(r.getChangedRecordData());
                             item.client().updateRecord(param);
@@ -272,7 +272,7 @@ public final class ShellQueryTargets {
                             selectParam.setPrimaryKey(key);
                             selectParam.setSchema(result.schema());
                             selectParam.setTableName(result.tableName());
-                            ShellRecordUtil.copyValues(r, item.selectRecord(selectParam));
+                            ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
                         } else {
                             param.setUpdateRecord(r.getChangedRecordData());
                             item.client().updateRecord(param);
@@ -361,7 +361,7 @@ public final class ShellQueryTargets {
                             selectParam.setPrimaryKey(key);
                             selectParam.setSchema(result.schema());
                             selectParam.setTableName(result.tableName());
-                            ShellRecordUtil.copyValues(r, item.selectRecord(selectParam));
+                            ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
                         } else {
                             param.setUpdateRecord(r.getChangedRecordData());
                             item.client().updateRecord(param);
@@ -454,7 +454,7 @@ public final class ShellQueryTargets {
                             selectParam.setDbName(item.dbName());
                             selectParam.setSchema(result.schema());
                             selectParam.setTableName(result.tableName());
-                            ShellRecordUtil.copyValues(r, item.selectRecord(selectParam));
+                            ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
                         } else {
                             param.setUpdateRecord(r.getChangedRecordData());
                             item.client().updateRecord(param);
@@ -546,7 +546,7 @@ public final class ShellQueryTargets {
                             selectParam.setDbName(item.dbName());
                             selectParam.setSchema(result.schema());
                             selectParam.setTableName(result.tableName());
-                            ShellRecordUtil.copyValues(r, item.selectRecord(selectParam));
+                            ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
                         } else {
                             param.setUpdateRecord(r.getChangedRecordData());
                             item.client().updateRecord(param);
@@ -634,7 +634,7 @@ public final class ShellQueryTargets {
                             selectParam.setPrimaryKey(key);
                             selectParam.setDbName(result.dbName());
                             selectParam.setTableName(result.tableName());
-                            ShellRecordUtil.copyValues(r, item.selectRecord(selectParam));
+                            ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
                         } else {
                             param.setUpdateRecord(r.getChangedRecordData());
                             item.client().updateRecord(param);
@@ -721,7 +721,7 @@ public final class ShellQueryTargets {
                             selectParam.setPrimaryKey(key);
                             selectParam.setDbName(result.dbName());
                             selectParam.setTableName(result.tableName());
-                            ShellRecordUtil.copyValues(r, item.selectRecord(selectParam));
+                            ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
                         } else {
                             param.setUpdateRecord(r.getChangedRecordData());
                             item.client().updateRecord(param);

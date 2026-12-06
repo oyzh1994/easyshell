@@ -14,14 +14,14 @@
 // * @author oyzh
 // * @since 2025-11-06
 // */
-//public class ShellMysqlViewsTreeItemValue extends RichTreeItemValue {
+//public class ShellDBViewGroupTreeItem<ShellMysqlClient>Value extends RichTreeItemValue {
 //
 //    /**
 //     * 构造视图类型节点值
 //     *
 //     * @param item 视图类型节点
 //     */
-//    public ShellMysqlViewsTreeItemValue(ShellMysqlViewsTreeItem item) {
+//    public ShellDBViewGroupTreeItem<ShellMysqlClient>Value(ShellDBViewGroupTreeItem<ShellMysqlClient> item) {
 //        super(item);
 //    }
 //
@@ -31,8 +31,8 @@
 //    }
 //
 //    @Override
-//    public ShellMysqlViewsTreeItem item() {
-//        return (ShellMysqlViewsTreeItem) super.item();
+//    public ShellDBViewGroupTreeItem<ShellMysqlClient> item() {
+//        return (ShellDBViewGroupTreeItem<ShellMysqlClient>) super.item();
 //    }
 //
 //    @Override

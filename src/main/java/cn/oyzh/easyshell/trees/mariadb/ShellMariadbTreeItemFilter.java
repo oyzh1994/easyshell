@@ -5,12 +5,12 @@
 //import cn.oyzh.common.util.TextUtil;
 //import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 //import cn.oyzh.easyshell.trees.mariadb.event.ShellMariadbEventsTreeItem;
-//import cn.oyzh.easyshell.trees.mariadb.function.ShellMariadbFunctionsTreeItem;
-//import cn.oyzh.easyshell.trees.mariadb.procedure.ShellMariadbProceduresTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBProcedureGroupTreeItem;
 //import cn.oyzh.easyshell.trees.mariadb.query.ShellMariadbQueriesTreeItem;
 //import cn.oyzh.easyshell.trees.mariadb.root.ShellMariadbRootTreeItem;
-//import cn.oyzh.easyshell.trees.mariadb.table.ShellMariadbTablesTreeItem;
-//import cn.oyzh.easyshell.trees.mariadb.view.ShellMariadbViewsTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
 //import cn.oyzh.easyshell.trees.index.ShellIndexTreeItem;
 //import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
 //import cn.oyzh.easyshell.trees.trigger.ShellTriggerTreeItem;
@@ -49,13 +49,13 @@
 //        }
 //        // 部分节点不参与过滤
 //        if (item instanceof ShellMariadbRootTreeItem
-//                || item instanceof ShellMariadbViewsTreeItem
+//                || item instanceof ShellDBViewGroupTreeItem<ShellMariadbClient>
 //                || item instanceof ShellMariadbEventsTreeItem
-//                || item instanceof ShellMariadbTablesTreeItem
+//                || item instanceof ShellDBTableGroupTreeItem<ShellMariadbClient>
 //                || item instanceof ShellMariadbQueriesTreeItem
 //                || item instanceof ShellMariadbDatabaseTreeItem
-//                || item instanceof ShellMariadbFunctionsTreeItem
-//                || item instanceof ShellMariadbProceduresTreeItem) {
+//                || item instanceof ShellDBFunctionGroupTreeItem<ShellMariadbClient>
+//                || item instanceof ShellDBProcedureGroupTreeItem<ShellMariadbClient>) {
 //            return true;
 //        }
 //        // 键节点

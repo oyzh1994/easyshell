@@ -3,7 +3,7 @@
 //package cn.oyzh.easyshell.controller.dameng.procedure;
 //
 //import cn.oyzh.easyshell.dameng.procedure.DamengProcedure;
-//import cn.oyzh.easyshell.trees.dameng.procedure.ShellDamengProcedureTreeItem;
+//import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
 //import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 //import cn.oyzh.fx.editor.incubator.Editor;
 //import cn.oyzh.fx.gui.text.area.ReadOnlyTextArea;
@@ -58,7 +58,7 @@
 //    /**
 //     * 过程节点
 //     */
-//    private ShellDamengProcedureTreeItem treeItem;
+//    private ShellDBProcedureTreeItem<ShellDamengClient> treeItem;
 //
 //    /**
 //     * 初始化信息

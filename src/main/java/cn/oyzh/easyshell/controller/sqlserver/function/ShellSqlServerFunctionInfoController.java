@@ -3,7 +3,7 @@
 //package cn.oyzh.easyshell.controller.sqlserver.function;
 //
 //import cn.oyzh.easyshell.sqlserver.function.SqlServerFunction;
-//import cn.oyzh.easyshell.trees.sqlserver.function.ShellSqlServerFunctionTreeItem;
+//import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 //import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 //import cn.oyzh.fx.editor.incubator.Editor;
 //import cn.oyzh.fx.gui.text.area.ReadOnlyTextArea;
@@ -58,7 +58,7 @@
 //    /**
 //     * 函数节点
 //     */
-//    private ShellSqlServerFunctionTreeItem treeItem;
+//    private ShellDBFunctionTreeItem<ShellSqlServerClient> treeItem;
 //
 //    /**
 //     * 初始化信息

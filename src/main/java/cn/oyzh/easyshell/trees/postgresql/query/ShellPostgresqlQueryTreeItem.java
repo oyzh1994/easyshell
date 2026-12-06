@@ -1,31 +1,33 @@
-package cn.oyzh.easyshell.trees.postgresql.query;
-
-import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
-import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
-import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
-import cn.oyzh.fx.gui.svg.glyph.QuerySVGGlyph;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
-
-/**
- * Postgresql数据库树查询节点
- *
- * @author oyzh
- * @since 2025-11-06
- */
-public class ShellPostgresqlQueryTreeItem extends ShellDBQueryTreeItem<ShellDBObjectTreeItemValue, ShellPostgresqlClient, ShellPostgresqlQueriesTreeItem> {
-
-    /**
-     * 构造Postgresql数据库树查询节点
-     *
-     * @param query    查询对象
-     * @param treeView 树视图
-     */
-    public ShellPostgresqlQueryTreeItem(ShellQuery query, RichTreeView treeView) {
-        super(treeView, query);
-        this.setValue(new ShellDBObjectTreeItemValue(this, this::queryName, QuerySVGGlyph::new));
-    }
-
+// 已停用：查询分组与查询节点已由 trees/db/query 下的 ShellDBQueryGroupTreeItem / ShellDBQueryTreeItem 统一实现，方言直接使用公共实现
+// 原实现整体保留为注释，仅作历史参考，不再参与编译。
+//package cn.oyzh.easyshell.trees.postgresql.query;
+//
+//import cn.oyzh.easyshell.domain.ShellQuery;
+//import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
+//import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
+//import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+//import cn.oyzh.fx.gui.svg.glyph.QuerySVGGlyph;
+//import cn.oyzh.fx.gui.tree.view.RichTreeView;
+//
+///**
+// * Postgresql数据库树查询节点
+// *
+// * @author oyzh
+// * @since 2025-11-06
+// */
+//public class ShellPostgresqlQueryTreeItem extends ShellDBQueryTreeItem<ShellDBObjectTreeItemValue, ShellPostgresqlClient, ShellPostgresqlQueriesTreeItem> {
+//
+//    /**
+//     * 构造Postgresql数据库树查询节点
+//     *
+//     * @param query    查询对象
+//     * @param treeView 树视图
+//     */
+//    public ShellPostgresqlQueryTreeItem(ShellQuery query, RichTreeView treeView) {
+//        super(treeView, query);
+//        this.setValue(new ShellDBObjectTreeItemValue(this, this::queryName, QuerySVGGlyph::new));
+//    }
+//
 //    /**
 //     * 获取模式名称
 //     * <p>
@@ -48,7 +50,7 @@ public class ShellPostgresqlQueryTreeItem extends ShellDBQueryTreeItem<ShellDBOb
 //    public String database() {
 //        return this.value().getDbName();
 //    }
-
+//
 //    /**
 //     * 获取所属模式节点
 //     *
@@ -57,12 +59,12 @@ public class ShellPostgresqlQueryTreeItem extends ShellDBQueryTreeItem<ShellDBOb
 //    public ShellPostgresqlSchemaTreeItem dbItem() {
 //        return this.parent().parent();
 //    }
-
+//
 //    @Override
 //    protected void openQuery() {
 //        ShellDBQueryEventUtil.queryOpen(this.value(), this.scopeItem());
 //    }
-
+//
 //    @Override
 //    protected void onDeleted() {
 //        ShellPostgresqlEventUtil.queryDeleted(this);
@@ -72,4 +74,5 @@ public class ShellPostgresqlQueryTreeItem extends ShellDBQueryTreeItem<ShellDBOb
 //    protected void onRenamed(String oldName) {
 //        ShellPostgresqlEventUtil.queryRenamed(this, oldName);
 //    }
-}
+//}
+//

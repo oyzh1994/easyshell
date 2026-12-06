@@ -14,20 +14,20 @@
 // * @author oyzh
 // * @since 2025-11-06
 // */
-//public class ShellPostgresqlProceduresTreeItemValue extends RichTreeItemValue {
+//public class ShellDBProcedureGroupTreeItem<ShellPostgresqlClient>Value extends RichTreeItemValue {
 //
 //    /**
 //     * 构造PostgreSQL数据库树过程类型节点值
 //     *
 //     * @param item 过程类型节点
 //     */
-//    public ShellPostgresqlProceduresTreeItemValue(ShellPostgresqlProceduresTreeItem item) {
+//    public ShellDBProcedureGroupTreeItem<ShellPostgresqlClient>Value(ShellDBProcedureGroupTreeItem<ShellPostgresqlClient> item) {
 //        super(item);
 //    }
 //
 //    @Override
-//    public ShellPostgresqlProceduresTreeItem item() {
-//        return (ShellPostgresqlProceduresTreeItem) super.item();
+//    public ShellDBProcedureGroupTreeItem<ShellPostgresqlClient> item() {
+//        return (ShellDBProcedureGroupTreeItem<ShellPostgresqlClient>) super.item();
 //    }
 //
 //    @Override

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.postgresql;
 
+import cn.oyzh.fx.db.DBDatabase;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
@@ -576,26 +577,28 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      *
      * @param database 库对象
      */
-    public void createDatabase(PostgresqlDatabase database) {
+    @Override
+    public void createDatabase(DBDatabase database) {
+        PostgresqlDatabase db = (PostgresqlDatabase) database;
         Connection connection = null;
         Statement statement = null;
         try {
             StringBuilder sql = new StringBuilder("CREATE DATABASE ")
-                    .append(DBUtil.wrap(database.getName(), this.dialect()));
-            if (StringUtil.isNotBlank(database.getOwner())) {
-                sql.append(" OWNER ").append(DBUtil.wrap(database.getOwner(), this.dialect()));
+                    .append(DBUtil.wrap(db.getName(), this.dialect()));
+            if (StringUtil.isNotBlank(db.getOwner())) {
+                sql.append(" OWNER ").append(DBUtil.wrap(db.getOwner(), this.dialect()));
             }
-            if (StringUtil.isNotBlank(database.getEncoding())) {
-                sql.append(" ENCODING ").append(DBUtil.wrapString(database.getEncoding(), this.dialect()));
+            if (StringUtil.isNotBlank(db.getEncoding())) {
+                sql.append(" ENCODING ").append(DBUtil.wrapString(db.getEncoding(), this.dialect()));
             }
             this.printSql(sql.toString());
             connection = this.connection();
             connection.setAutoCommit(true);
             statement = connection.createStatement();
             statement.executeUpdate(sql.toString());
-            if (StringUtil.isNotBlank(database.getComment())) {
-                String commentSql = "COMMENT ON DATABASE " + DBUtil.wrap(database.getName(), this.dialect())
-                        + " IS " + DBUtil.wrapString(database.getComment(), this.dialect());
+            if (StringUtil.isNotBlank(db.getComment())) {
+                String commentSql = "COMMENT ON DATABASE " + DBUtil.wrap(db.getName(), this.dialect())
+                        + " IS " + DBUtil.wrapString(db.getComment(), this.dialect());
                 this.printSql(commentSql);
                 statement.executeUpdate(commentSql);
             }
@@ -609,22 +612,13 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
 
     @Override
     public void createSchema(DBSchema schema) {
-        this.createSchema(((PostgresqlSchema) schema).getDbName(), schema);
-    }
-
-    /**
-     * 创建模式（指定库）
-     *
-     * @param database 库名称
-     * @param schema   模式
-     */
-    public void createSchema(String database, DBSchema schema) {
         try {
             StringBuilder builder = new StringBuilder("CREATE SCHEMA ");
             builder.append(DBUtil.wrap(schema.getName(), this.dialect()));
             String sql = builder.toString();
             this.printSql(sql);
-            Statement statement = this.connection(database, null).createStatement();
+            // 作用域直接取自模式对象，不再保留 (database, schema) 的重载入口
+            Statement statement = this.connection(schema.getDbName(), null).createStatement();
             statement.execute(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
@@ -633,13 +627,37 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         }
     }
 
+    // 旧实现：createSchema(String, DBSchema) 仅内部转发、且与契约入口作用相同，已并入 createSchema(DBSchema)，原文注释保留待清理
+//    /**
+//     * 创建模式（指定库）
+//     *
+//     * @param database 库名称
+//     * @param schema   模式
+//     */
+//    public void createSchema(String database, DBSchema schema) {
+//        try {
+//            StringBuilder builder = new StringBuilder("CREATE SCHEMA ");
+//            builder.append(DBUtil.wrap(schema.getName(), this.dialect()));
+//            String sql = builder.toString();
+//            this.printSql(sql);
+//            Statement statement = this.connection(database, null).createStatement();
+//            statement.execute(sql);
+//            IOUtil.close(statement);
+//        } catch (Exception ex) {
+//            ex.printStackTrace();
+//            throw new ShellException(ex);
+//        }
+//    }
+
     /**
      * 修改库
      *
      * @param database 库对象
      * @return 是否成功
      */
-    public boolean alterDatabase(PostgresqlDatabase database) {
+    @Override
+    public boolean alterDatabase(DBDatabase database) {
+        PostgresqlDatabase db = (PostgresqlDatabase) database;
         Connection connection = null;
         Statement statement = null;
         try {
@@ -647,29 +665,29 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             connection.setAutoCommit(true);
             statement = connection.createStatement();
             // 重命名
-            String originalName = database.originalName();
-            if (StringUtil.isNotBlank(originalName) && !StringUtil.equals(originalName, database.getName())) {
+            String originalName = db.originalName();
+            if (StringUtil.isNotBlank(originalName) && !StringUtil.equals(originalName, db.getName())) {
                 String sql = "ALTER DATABASE " + DBUtil.wrap(originalName, this.dialect())
-                        + " RENAME TO " + DBUtil.wrap(database.getName(), this.dialect());
+                        + " RENAME TO " + DBUtil.wrap(db.getName(), this.dialect());
                 this.printSql(sql);
                 statement.executeUpdate(sql);
             }
             // 所有者
-            if (StringUtil.isNotBlank(database.getOwner())) {
-                String sql = "ALTER DATABASE " + DBUtil.wrap(database.getName(), this.dialect())
-                        + " OWNER TO " + DBUtil.wrap(database.getOwner(), this.dialect());
+            if (StringUtil.isNotBlank(db.getOwner())) {
+                String sql = "ALTER DATABASE " + DBUtil.wrap(db.getName(), this.dialect())
+                        + " OWNER TO " + DBUtil.wrap(db.getOwner(), this.dialect());
                 this.printSql(sql);
                 statement.executeUpdate(sql);
             }
             // 注释
-            if (database.hasOriginalData("comment")) {
-                String sql = "COMMENT ON DATABASE " + DBUtil.wrap(database.getName(), this.dialect())
-                        + " IS " + (StringUtil.isBlank(database.getComment())
-                        ? "NULL" : DBUtil.wrapString(database.getComment(), this.dialect()));
+            if (db.hasOriginalData("comment")) {
+                String sql = "COMMENT ON DATABASE " + DBUtil.wrap(db.getName(), this.dialect())
+                        + " IS " + (StringUtil.isBlank(db.getComment())
+                        ? "NULL" : DBUtil.wrapString(db.getComment(), this.dialect()));
                 this.printSql(sql);
                 statement.executeUpdate(sql);
             }
-            database.commitCurrentData();
+            db.commitCurrentData();
             return true;
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -681,17 +699,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
 
     @Override
     public boolean alterSchema(DBSchema schema) {
-        return this.alterSchema(((PostgresqlSchema) schema).getDbName(), schema);
-    }
-
-    /**
-     * 修改模式（指定库）
-     *
-     * @param database 库名称
-     * @param schema   模式
-     * @return 修改成功返回true，否则返回false
-     */
-    public boolean alterSchema(String database, DBSchema schema) {
         try {
             String oldName = schema.originalName();
             String newName = schema.getName();
@@ -700,7 +707,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 String sql = "ALTER SCHEMA " + DBUtil.wrap(oldName, this.dialect())
                         + " RENAME TO " + DBUtil.wrap(newName, this.dialect());
                 this.printSql(sql);
-                Statement statement = this.connection(database, null).createStatement();
+                // 作用域直接取自模式对象，不再保留 (database, schema) 的重载入口
+                Statement statement = this.connection(schema.getDbName(), null).createStatement();
                 try {
                     statement.executeUpdate(sql);
                 } finally {
@@ -712,6 +720,36 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             throw new ShellException(ex);
         }
     }
+
+    // 旧实现：alterSchema(String, DBSchema) 仅内部转发、且与契约入口作用相同，已并入 alterSchema(DBSchema)，原文注释保留待清理
+//    /**
+//     * 修改模式（指定库）
+//     *
+//     * @param database 库名称
+//     * @param schema   模式
+//     * @return 修改成功返回true，否则返回false
+//     */
+//    public boolean alterSchema(String database, DBSchema schema) {
+//        try {
+//            String oldName = schema.originalName();
+//            String newName = schema.getName();
+//            // 名称变更时生成重命名语句
+//            if (StringUtil.isNotBlank(oldName) && StringUtil.isNotBlank(newName) && !oldName.equals(newName)) {
+//                String sql = "ALTER SCHEMA " + DBUtil.wrap(oldName, this.dialect())
+//                        + " RENAME TO " + DBUtil.wrap(newName, this.dialect());
+//                this.printSql(sql);
+//                Statement statement = this.connection(database, null).createStatement();
+//                try {
+//                    statement.executeUpdate(sql);
+//                } finally {
+//                    IOUtil.close(statement);
+//                }
+//            }
+//            return true;
+//        } catch (Exception ex) {
+//            throw new ShellException(ex);
+//        }
+//    }
 
     @Override
     public boolean dropDatabase(String name) {

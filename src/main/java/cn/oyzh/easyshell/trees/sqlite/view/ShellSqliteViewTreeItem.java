@@ -5,6 +5,7 @@ import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
 import cn.oyzh.common.dto.Paging;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
@@ -33,7 +34,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeItemValue, SQLiteView, ShellSqliteClient, ShellSqliteViewsTreeItem> {
+public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeItemValue, SQLiteView, ShellSqliteClient, ShellDBViewGroupTreeItem<ShellSqliteClient>> {
 
     /**
      * 构造视图节点
@@ -57,20 +58,21 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
         return this.scopeItem();
     }
 
-    /**
-     * 克隆视图实际业务
-     */
-    @Override
-    protected void doCloneView() {
-        try {
-            String cloneName = this.cloneName();
-            this.client().cloneView(this.dbName(), null, this.viewName(), cloneName);
-            SQLiteView cloneView = this.client().selectView(this.dbName(), null, cloneName);
-            this.parent().addView(cloneView);
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
-        }
-    }
+    // 已上移到基类：克隆流程（复制 → 重新查询 → 挂载到分组）由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 克隆视图实际业务
+//      */
+//     @Override
+//     protected void doCloneView() {
+//         try {
+//             String cloneName = this.cloneName();
+//             this.client().cloneView(this.dbName(), null, this.viewName(), cloneName);
+//             SQLiteView cloneView = this.client().selectView(this.dbName(), null, cloneName);
+//             this.parent().addView(cloneView);
+//         } catch (Exception ex) {
+//             MessageBox.exception(ex, this.getWindow());
+//         }
+//     }
 
     // 旧实现：已由父类 ShellDBViewTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
     //    /**
@@ -160,133 +162,141 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
     //        return this.value().isUpdatable();
     //    }
 
-    /**
-     * 分页查询视图记录
-     *
-     * @param pageNo  页码
-     * @param limit   每页大小
-     * @param filters 过滤条件
-     * @param columns 列信息
-     * @return 分页结果
-     */
-    public Paging<SQLiteRecord> recordPage(long pageNo, long limit, List<SQLiteRecordFilter> filters,
-                                           List<SQLiteColumn> columns) {
-        DBRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> param = new DBRecordSelectParam<>(this.dbName(), null);
-        param.setLimit(limit);
-        param.setReadonly(true);
-        param.setFilters(filters);
-        param.setColumns(columns);
-        param.setDbName(this.dbName());
-        param.setStart(pageNo * limit);
-        param.setTableName(this.viewName());
-        List<SQLiteRecord> records = this.client().selectRecords(param);
-        long count = this.client().selectRecordCount(param);
-        Paging<SQLiteRecord> paging = new Paging<>(records, limit, count);
-        paging.currentPage(pageNo);
-        return paging;
-    }
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 分页查询视图记录
+//      *
+//      * @param pageNo  页码
+//      * @param limit   每页大小
+//      * @param filters 过滤条件
+//      * @param columns 列信息
+//      * @return 分页结果
+//      */
+//     public Paging<SQLiteRecord> recordPage(long pageNo, long limit, List<SQLiteRecordFilter> filters,
+//                                            List<SQLiteColumn> columns) {
+//         DBRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> param = new DBRecordSelectParam<>(this.dbName(), null);
+//         param.setLimit(limit);
+//         param.setReadonly(true);
+//         param.setFilters(filters);
+//         param.setColumns(columns);
+//         param.setDbName(this.dbName());
+//         param.setStart(pageNo * limit);
+//         param.setTableName(this.viewName());
+//         List<SQLiteRecord> records = this.client().selectRecords(param);
+//         long count = this.client().selectRecordCount(param);
+//         Paging<SQLiteRecord> paging = new Paging<>(records, limit, count);
+//         paging.currentPage(pageNo);
+//         return paging;
+//     }
 
-    /**
-     * 新增视图记录
-     *
-     * @param recordData 记录数据
-     * @return 受影响行数
-     */
-    public long insertRecord(DBRecordData recordData) {
-        return this.insertRecord(recordData, null);
-    }
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 新增视图记录
+//      *
+//      * @param recordData 记录数据
+//      * @return 受影响行数
+//      */
+//     public long insertRecord(DBRecordData recordData) {
+//         return this.insertRecord(recordData, null);
+//     }
 
-    /**
-     * 新增视图记录
-     *
-     * @param recordData 记录数据
-     * @param primaryKey 主键
-     * @return 受影响行数
-     */
-    public long insertRecord(DBRecordData recordData, SQLiteRecordPrimaryKey primaryKey) {
-        DBRecordInsertParam<SQLiteRecordPrimaryKey> param = new DBRecordInsertParam<>(this.dbName(), null);
-        param.setRecord(recordData);
-        param.setDbName(this.dbName());
-        param.setPrimaryKey(primaryKey);
-        param.setTableName(this.viewName());
-        return this.client().insertRecord(param);
-    }
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 新增视图记录
+//      *
+//      * @param recordData 记录数据
+//      * @param primaryKey 主键
+//      * @return 受影响行数
+//      */
+//     public long insertRecord(DBRecordData recordData, SQLiteRecordPrimaryKey primaryKey) {
+//         DBRecordInsertParam<SQLiteRecordPrimaryKey> param = new DBRecordInsertParam<>(this.dbName(), null);
+//         param.setRecord(recordData);
+//         param.setDbName(this.dbName());
+//         param.setPrimaryKey(primaryKey);
+//         param.setTableName(this.viewName());
+//         return this.client().insertRecord(param);
+//     }
 
-    /**
-     * 删除视图记录
-     *
-     * @param recordData 记录数据
-     * @return 受影响行数
-     */
-    public long deleteRecord(DBRecordData recordData) {
-        DBRecordDeleteParam<SQLiteRecordPrimaryKey> param = new DBRecordDeleteParam<>(this.dbName(), null);
-        param.setDbName(this.dbName());
-        param.setTableName(this.viewName());
-        param.setRecord(recordData);
-        return this.client().deleteRecord(param);
-    }
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 删除视图记录
+//      *
+//      * @param recordData 记录数据
+//      * @return 受影响行数
+//      */
+//     public long deleteRecord(DBRecordData recordData) {
+//         DBRecordDeleteParam<SQLiteRecordPrimaryKey> param = new DBRecordDeleteParam<>(this.dbName(), null);
+//         param.setDbName(this.dbName());
+//         param.setTableName(this.viewName());
+//         param.setRecord(recordData);
+//         return this.client().deleteRecord(param);
+//     }
 
-    /**
-     * 删除视图记录
-     *
-     * @param primaryKey 主键
-     * @return 受影响行数
-     */
-    public long deleteRecord(SQLiteRecordPrimaryKey primaryKey) {
-        DBRecordDeleteParam<SQLiteRecordPrimaryKey> param = new DBRecordDeleteParam<>(this.dbName(), null);
-        param.setDbName(this.dbName());
-        param.setTableName(this.viewName());
-        param.setPrimaryKey(primaryKey);
-        return this.client().deleteRecord(param);
-    }
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 删除视图记录
+//      *
+//      * @param primaryKey 主键
+//      * @return 受影响行数
+//      */
+//     public long deleteRecord(SQLiteRecordPrimaryKey primaryKey) {
+//         DBRecordDeleteParam<SQLiteRecordPrimaryKey> param = new DBRecordDeleteParam<>(this.dbName(), null);
+//         param.setDbName(this.dbName());
+//         param.setTableName(this.viewName());
+//         param.setPrimaryKey(primaryKey);
+//         return this.client().deleteRecord(param);
+//     }
 
-    /**
-     * 查询单条视图记录
-     *
-     * @param primaryKey 主键
-     * @return 视图记录
-     */
-    public SQLiteRecord selectRecord(SQLiteRecordPrimaryKey primaryKey) {
-        DBRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> param = new DBRecordSelectParam<>(this.dbName(), null);
-        param.setDbName(this.dbName());
-        param.setTableName(this.viewName());
-        param.setColumns(this.columns());
-        param.setPrimaryKey(primaryKey);
-        param.setReadonly(true);
-        return this.client().selectRecord(param);
-    }
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 查询单条视图记录
+//      *
+//      * @param primaryKey 主键
+//      * @return 视图记录
+//      */
+//     public SQLiteRecord selectRecord(SQLiteRecordPrimaryKey primaryKey) {
+//         DBRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> param = new DBRecordSelectParam<>(this.dbName(), null);
+//         param.setDbName(this.dbName());
+//         param.setTableName(this.viewName());
+//         param.setColumns(this.columns());
+//         param.setPrimaryKey(primaryKey);
+//         param.setReadonly(true);
+//         return this.client().selectRecord(param);
+//     }
 
-    /**
-     * 更新视图记录
-     *
-     * @param recordData 记录数据
-     * @param primaryKey 主键
-     * @return 受影响行数
-     */
-    public long updateRecord(DBRecordData recordData, SQLiteRecordPrimaryKey primaryKey) {
-        DBRecordUpdateParam<SQLiteRecordPrimaryKey> param = new DBRecordUpdateParam<>(this.dbName(), null);
-        param.setDbName(this.dbName());
-        param.setTableName(this.viewName());
-        param.setPrimaryKey(primaryKey);
-        param.setUpdateRecord(recordData);
-        return this.client().updateRecord(param);
-    }
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 更新视图记录
+//      *
+//      * @param recordData 记录数据
+//      * @param primaryKey 主键
+//      * @return 受影响行数
+//      */
+//     public long updateRecord(DBRecordData recordData, SQLiteRecordPrimaryKey primaryKey) {
+//         DBRecordUpdateParam<SQLiteRecordPrimaryKey> param = new DBRecordUpdateParam<>(this.dbName(), null);
+//         param.setDbName(this.dbName());
+//         param.setTableName(this.viewName());
+//         param.setPrimaryKey(primaryKey);
+//         param.setUpdateRecord(recordData);
+//         return this.client().updateRecord(param);
+//     }
 
-    /**
-     * 更新视图记录
-     *
-     * @param recordData         记录数据
-     * @param originalRecordData 原始记录数据
-     * @return 受影响行数
-     */
-    public long updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
-        DBRecordUpdateParam<SQLiteRecordPrimaryKey> param = new DBRecordUpdateParam<>(this.dbName(), null);
-        param.setDbName(this.dbName());
-        param.setTableName(this.viewName());
-        param.setUpdateRecord(recordData);
-        param.setRecord(originalRecordData);
-        return this.client().updateRecord(param);
-    }
+    // 已上移到基类：记录操作（分页/增删改查）与完整信息加载由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。
+//     /**
+//      * 更新视图记录
+//      *
+//      * @param recordData         记录数据
+//      * @param originalRecordData 原始记录数据
+//      * @return 受影响行数
+//      */
+//     public long updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
+//         DBRecordUpdateParam<SQLiteRecordPrimaryKey> param = new DBRecordUpdateParam<>(this.dbName(), null);
+//         param.setDbName(this.dbName());
+//         param.setTableName(this.viewName());
+//         param.setUpdateRecord(recordData);
+//         param.setRecord(originalRecordData);
+//         return this.client().updateRecord(param);
+//     }
 
     // 旧实现：已由父类 ShellDBViewTreeItem#open/#design 统一为模板方法，原文注释保留待清理
     //    @Override
@@ -311,6 +321,18 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
 //        super.showInfo();
 //        ShellInfoViewFactory.viewInfo(this::loadViewInfo);
 //    }
+
+    /**
+     * 记录查询是否只读
+     * <p>
+     * SQLite 视图不支持直接写入，记录页按只读处理。
+     *
+     * @return 只读返回 true
+     */
+    @Override
+    protected boolean recordReadonly() {
+        return true;
+    }
 
     @Override
     protected ShellInfoDefinition loadViewInfo() {

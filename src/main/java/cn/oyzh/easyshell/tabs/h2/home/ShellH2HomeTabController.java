@@ -102,7 +102,7 @@ public class ShellH2HomeTabController extends RichTabController implements Initi
             if (client.isClosed()) {
                 return;
             }
-            H2Database info = client.database();
+            H2Database info = client.database(client.defaultDatabaseName());
             this.type.text(client.selectProduct());
             this.version.text(info.getVersion());
             this.name.text(info.getName());

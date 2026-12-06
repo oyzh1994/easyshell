@@ -1,56 +1,68 @@
 package cn.oyzh.easyshell.trees.db.group;
 
+import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.thread.Task;
 import cn.oyzh.common.thread.TaskBuilder;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewEventUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBGroupItem;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBView;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
-import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
+import cn.oyzh.fx.gui.svg.glyph.database.ViewSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
+import cn.oyzh.i18n.I18nHelper;
 import javafx.collections.ObservableList;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TreeItem;
 
 import java.util.ArrayList;
 import java.util.List;
-import cn.oyzh.easyshell.event.db.view.ShellDBViewEventUtil;
 
 /**
  * 数据库视图分组节点
  * <p>
- * 视图分组的加载、增量更新、过滤、排序与懒数量在此独立实现，
- * 不与其它对象分组共用父类。
+ * 视图分组的加载、增量更新、过滤、排序、懒数量与新增入口在此统一实现，
+ * 全方言共用同一份代码：视图对象类型统一为 {@link DBView}，具体视图节点类由所属作用域节点的
+ * {@link ShellDBTreeItem#newViewNode(DBView)} 回答，视图模型由 {@link ShellDBTreeItem#newView()} 回答。
  *
- * @param <V> 节点值类型
- * @param <T> 视图对象类型
  * @param <C> 客户端类型
- * @param <P> 父节点类型
  * @author oyzh
  * @since 2026-12-02
  */
-public abstract class ShellDBViewGroupTreeItem<V extends RichTreeItemValue, T extends DBView, C extends ShellBaseClient & DBClient, P extends ShellDBTreeItem<?, C>>
-        extends ShellDBTreeItem<V, C> implements ShellDBGroupItem {
+public class ShellDBViewGroupTreeItem<C extends ShellBaseClient & DBClient>
+        extends ShellDBTreeItem<ShellDBObjectGroupTreeItemValue, C> implements ShellDBGroupItem {
 
     /**
      * 构造视图分组节点
      *
      * @param treeView 树视图
      */
-    protected ShellDBViewGroupTreeItem(RichTreeView treeView) {
+    public ShellDBViewGroupTreeItem(RichTreeView treeView) {
         super(treeView);
         super.setFilterable(true);
+        ShellDBObjectGroupTreeItemValue value = new ShellDBObjectGroupTreeItemValue(this,
+                I18nHelper::view, ViewSVGGlyph::new, this::getObjectSize);
+        this.setValue(value);
     }
 
+    /**
+     * 获取父节点
+     * <p>
+     * 分组本身不限定具体作用域节点类型（库节点、模式节点或根节点），
+     * 只约定它必须是数据库树节点，因此返回类型统一收窄到 {@link ShellDBTreeItem}。
+     *
+     * @return 父节点
+     */
     @SuppressWarnings("unchecked")
     @Override
-    public P parent() {
-        return (P) this.getParent();
+    public ShellDBTreeItem<?, C> parent() {
+        return (ShellDBTreeItem<?, C>) this.getParent();
     }
 
     /**
@@ -58,7 +70,9 @@ public abstract class ShellDBViewGroupTreeItem<V extends RichTreeItemValue, T ex
      *
      * @return 视图列表
      */
-    protected abstract List<T> selectItems();
+    protected List<? extends DBView> selectItems() {
+        return this.client().selectViewsSimple(this.dbName(), this.schema());
+    }
 
     /**
      * 创建视图节点
@@ -66,7 +80,10 @@ public abstract class ShellDBViewGroupTreeItem<V extends RichTreeItemValue, T ex
      * @param item 视图对象
      * @return 视图节点
      */
-    protected abstract ShellDBViewTreeItem<?, T, C, ?> createItemNode(T item);
+    @SuppressWarnings("unchecked")
+    protected ShellDBViewTreeItem<?, ?, C, ?> createItemNode(DBView item) {
+        return (ShellDBViewTreeItem<?, ?, C, ?>) this.parent().newViewNode(item);
+    }
 
     /**
      * 更新视图节点的值
@@ -74,7 +91,11 @@ public abstract class ShellDBViewGroupTreeItem<V extends RichTreeItemValue, T ex
      * @param node 视图节点
      * @param item 新视图对象
      */
-    protected void updateItemValue(ShellDBViewTreeItem<?, T, C, ?> node, T item) {
+    protected void updateItemValue(ShellDBViewTreeItem<?, ?, C, ?> node, DBView item) {
+        // 各方言视图模型都实现了 ObjectCopier，按对象复制契约统一更新，方言不再各写一份 instanceof 判断
+        if (node.value() instanceof ObjectCopier copier) {
+            copier.copy(item);
+        }
     }
 
     /**
@@ -84,7 +105,7 @@ public abstract class ShellDBViewGroupTreeItem<V extends RichTreeItemValue, T ex
      * @param object2 视图2
      * @return 结果
      */
-    protected boolean isSame(T object1, T object2) {
+    protected boolean isSame(DBView object1, DBView object2) {
         if (object1 == null || object2 == null) {
             return false;
         }
@@ -115,38 +136,54 @@ public abstract class ShellDBViewGroupTreeItem<V extends RichTreeItemValue, T ex
     }
 
     /**
+     * 同步加载子节点
+     * <p>
+     * {@link #loadChild()} 走异步任务，查找节点等需要立即拿到结果的场景无法直接使用；
+     * 这里提供同步入口，避免调用方在任务完成前遍历空的子节点列表。
+     */
+    public void loadChildSync() {
+        if (this.isLoading() || this.isLoaded()) {
+            return;
+        }
+        this.setLoaded(true);
+        this.doLoadChild();
+        this.doFilter();
+        this.doSort();
+    }
+
+    /**
      * 执行加载与增量更新
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     protected void doLoadChild() {
-        List<T> items = this.selectItems();
+        List<? extends DBView> items = this.selectItems();
         // 无数据直接更新列表
         if (this.isChildEmpty()) {
             List<TreeItem<?>> nodes = new ArrayList<>();
-            for (T item : items) {
+            for (DBView item : items) {
                 nodes.add(this.createItemNode(item));
             }
             this.setChild(nodes);
             return;
         }
         ObservableList children = this.richChildren();
-        ObservableList<ShellDBViewTreeItem<?, T, C, ?>> nodes = children;
-        List<ShellDBViewTreeItem<?, T, C, ?>> delList = new ArrayList<>();
-        List<ShellDBViewTreeItem<?, T, C, ?>> addList = new ArrayList<>();
+        ObservableList<ShellDBViewTreeItem<?, ?, C, ?>> nodes = children;
+        List<ShellDBViewTreeItem<?, ?, C, ?>> delList = new ArrayList<>();
+        List<ShellDBViewTreeItem<?, ?, C, ?>> addList = new ArrayList<>();
         // 删除
-        for (ShellDBViewTreeItem<?, T, C, ?> node : nodes) {
+        for (ShellDBViewTreeItem<?, ?, C, ?> node : nodes) {
             if (items.parallelStream().noneMatch(f -> this.isSame(f, node.value()))) {
                 delList.add(node);
             }
         }
         // 新增
-        for (T item : items) {
+        for (DBView item : items) {
             if (nodes.parallelStream().noneMatch(node -> this.isSame(item, node.value()))) {
                 addList.add(this.createItemNode(item));
             }
         }
         // 更新
-        for (ShellDBViewTreeItem<?, T, C, ?> node : nodes) {
+        for (ShellDBViewTreeItem<?, ?, C, ?> node : nodes) {
             if (!addList.contains(node) && !delList.contains(node)) {
                 items.parallelStream()
                         .filter(f -> this.isSame(f, node.value()))
@@ -172,6 +209,15 @@ public abstract class ShellDBViewGroupTreeItem<V extends RichTreeItemValue, T ex
      *
      * @return 视图数量，未加载时返回null
      */
+    /**
+     * 刷新数量展示
+     * <p>
+     * 节点值里的数量是懒加载的，列表变化后通知节点值重算，供根节点等外部调用。
+     */
+    public void refreshCount() {
+        this.refresh();
+    }
+
     public Integer getObjectSize() {
         if (!this.isLoaded() || this.isLoading()) {
             return null;
@@ -180,11 +226,20 @@ public abstract class ShellDBViewGroupTreeItem<V extends RichTreeItemValue, T ex
     }
 
     /**
+     * 获取视图数量
+     *
+     * @return 视图数量
+     */
+    public Integer getViewSize() {
+        return this.getObjectSize();
+    }
+
+    /**
      * 新增视图节点并排序
      *
      * @param item 视图对象
      */
-    public void addItem(T item) {
+    public void addItem(DBView item) {
         this.addChild(this.createItemNode(item));
         this.sortChild(this.isSortAsc());
     }
@@ -224,23 +279,37 @@ public abstract class ShellDBViewGroupTreeItem<V extends RichTreeItemValue, T ex
 
     /**
      * 新增视图
+     * <p>
+     * 空白视图模型由所属作用域节点的 {@link ShellDBTreeItem#newView()} 提供，
+     * 库名与模式名也在工厂里设置好；不支持视图模型的方言返回 null，设计页自行创建。
      */
-    protected abstract void addView();
+    protected void addView() {
+        ShellDBViewEventUtil.designView(this.parent().newView(), this.parent());
+    }
 
     /**
      * 新增视图节点并发布新增事件
      * <p>
-     * 新增入口不只在树上（SQL 编辑器可直接执行 DDL），事件统一在这里发布，
-     * 各方言子类不再各写一份「挂载节点 + 发事件」的模板。
+     * 新增入口不只在树上（SQL 编辑器可直接执行 DDL），事件统一在这里发布。
      *
      * @param view 视图对象
      */
-    public void addView(T view) {
-        if (view == null) {
+    public void addView(DBView view) {
+        if (view == null || StringUtil.isBlank(view.getName())) {
             return;
+        }
+        // 同一对象重复新增（例如 SQL 编辑器执行 DDL 后回调）只刷新数量，不再挂载第二个节点
+        for (var child : this.richChildren()) {
+            if (child instanceof ShellDBViewTreeItem<?, ?, ?, ?> item
+                    && StringUtil.equals(item.objectName(), view.getName())) {
+                this.refreshCount();
+                return;
+            }
         }
         this.addItem(view);
         ShellDBViewEventUtil.viewAdded(view, this.parent());
+        this.expend();
+        this.refreshCount();
     }
 
     /**

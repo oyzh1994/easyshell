@@ -1,5 +1,14 @@
 package cn.oyzh.easyshell.trees;
 
+import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
+import cn.oyzh.easyshell.h2.ShellH2Client;
+import cn.oyzh.easyshell.dameng.ShellDamengClient;
+import cn.oyzh.easyshell.db2.ShellDb2Client;
+import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
+import cn.oyzh.easyshell.oracle.ShellOracleClient;
+import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
+import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
+import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import org.junit.Test;
 
 import java.io.IOException;
@@ -505,22 +514,22 @@ public class ShellTreeArchitectureTest {
         assertFalse("表分组导入不应再是抽象方法", tableGroupBase.contains("abstract void importData"));
         assertTrue("表分组作用域应取自所属作用域节点",
                 tableGroupBase.contains("ShellDBScopeItem scope"));
-        List<String> dialectTableGroups = List.of(
-                "src/main/java/cn/oyzh/easyshell/trees/mysql/table/ShellMysqlTablesTreeItem.java",
-                "src/main/java/cn/oyzh/easyshell/trees/mariadb/table/ShellMariadbTablesTreeItem.java",
-                "src/main/java/cn/oyzh/easyshell/trees/oracle/table/ShellOracleTablesTreeItem.java",
-                "src/main/java/cn/oyzh/easyshell/trees/db2/table/ShellDb2TablesTreeItem.java",
-                "src/main/java/cn/oyzh/easyshell/trees/dameng/table/ShellDamengTablesTreeItem.java",
-                "src/main/java/cn/oyzh/easyshell/trees/h2/table/ShellH2TablesTreeItem.java",
-                "src/main/java/cn/oyzh/easyshell/trees/sqlite/table/ShellSqliteTablesTreeItem.java",
-                "src/main/java/cn/oyzh/easyshell/trees/postgresql/table/ShellPostgresqlTablesTreeItem.java",
-                "src/main/java/cn/oyzh/easyshell/trees/sqlserver/table/ShellSqlServerTablesTreeItem.java");
-        for (String file : dialectTableGroups) {
-            String source = stripComments(Files.readString(Path.of(file)));
-            assertFalse(file + " 重复声明 exportData", source.contains("void exportData()"));
-            assertFalse(file + " 重复声明 importData", source.contains("void importData()"));
-            assertFalse(file + " 不应自行拼装数据作用域", source.contains("dataScope()"));
+        // 方言表分组已全部停用，表分组只剩公共实现一份
+        int disabledGroups = 0;
+        for (String dialect : List.of("mysql", "mariadb", "postgresql", "oracle", "sqlserver", "db2", "dameng", "h2", "sqlite")) {
+            Path dir = Path.of("src/main/java/cn/oyzh/easyshell/trees/" + dialect + "/table");
+            if (!Files.isDirectory(dir)) {
+                continue;
+            }
+            try (var stream = Files.list(dir)) {
+                for (Path file : stream.filter(f -> f.getFileName().toString().endsWith("sTreeItem.java")).toList()) {
+                    assertTrue(file + " 应为已停用的历史文件",
+                            Files.readString(file).startsWith("// 已停用"));
+                    disabledGroups++;
+                }
+            }
         }
+        assertTrue("方言表分组应全部停用", disabledGroups >= 9);
 
         // 方言作用域节点不得再各自声明这些入口
         List<String> dialectScopeNodes = List.of(
@@ -1068,7 +1077,8 @@ public class ShellTreeArchitectureTest {
         List<Path> files = new ArrayList<>();
         try (Stream<Path> stream = Files.walk(Path.of("src/main/java/cn/oyzh/easyshell/trees"))) {
             for (Path file : stream.filter(Files::isRegularFile).toList()) {
-                String relative = file.toString();
+                // 统一成正斜杠再判断，避免 Windows 下路径分隔符为反斜杠时匹配不到
+                String relative = file.toString().replace('\\', '/');
                 // 仅检查 JDBC 方言目录
                 if (DIALECTS.stream().noneMatch(dialect -> relative.contains("/trees/" + dialect + "/"))) {
                     continue;
@@ -1149,7 +1159,8 @@ public class ShellTreeArchitectureTest {
                             source.contains(declaration));
                 }
                 assertFalse(items.get(0) + " 重复实现了已统一的主键方法", primaryKey.matcher(source).find());
-                assertTrue(items.get(0) + " 未提供克隆差异实现: " + hooks.get(family),
+                // 克隆流程已整体上移到公共基类，方言不再保留任何克隆入口
+                assertFalse(items.get(0) + " 不应重复实现已统一的克隆流程: " + hooks.get(family),
                         source.contains(hooks.get(family)));
             }
         }
@@ -1222,11 +1233,17 @@ public class ShellTreeArchitectureTest {
                     }
                     checked++;
                     String source = stripComments(Files.readString(file));
+                    // 已整体注释停用的方言节点不参与约束（实现已上移到公共层）
+                    if (source.isBlank()) {
+                        continue;
+                    }
                     if (source.contains("public void cloneObject(")) {
                         violations.add(file.toString());
                     }
-                    // 父类钩子默认空实现，方言若连钩子都不写，克隆会静默失效
-                    if (!source.contains("doClone")) {
+                    // 表/视图的克隆流程已完全上移到公共基类，方言无需再实现钩子；
+                    // 其余对象族仍是「基类空钩子 + 方言实现」的结构，缺钩子会让克隆静默失效
+                    boolean cloneHookRequired = !"table".equals(family) && !"view".equals(family);
+                    if (cloneHookRequired && !source.contains("doClone")) {
                         violations.add(file + "(缺少 doCloneXxx 实现)");
                     }
                 }

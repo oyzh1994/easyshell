@@ -327,7 +327,7 @@ public class ShellH2FunctionDesignTabController extends RichTabController {
      * @return 获取到的数据库Item
      */
     public ShellH2RootTreeItem getDbItem() {
-        return this.group.parent().parent();
+        return (ShellH2RootTreeItem) this.group.parent().parent();
     }
 
     @Override

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.sqlite;
 
+import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
@@ -94,14 +95,14 @@ public class SQLiteComplexDataFixtureTest {
              ShellSqliteClient target = open(TARGET)) {
             source.start();
             target.start();
-            source.executeSqlSimple("DROP TABLE IF EXISTS \"complex_types\"");
-            source.executeSqlSimple("DROP TABLE IF EXISTS \"generated_design\"");
-            target.executeSqlSimple("DROP TABLE IF EXISTS \"complex_types\"");
-            target.executeSqlSimple("DROP TABLE IF EXISTS \"generated_design\"");
-            source.executeSqlSimple(COMPLEX_TABLE);
-            target.executeSqlSimple(COMPLEX_TABLE);
-            source.executeSqlSimple(DESIGN_TABLE);
-            target.executeSqlSimple(DESIGN_TABLE);
+            source.executeSqlSimple(null, null, "DROP TABLE IF EXISTS \"complex_types\"");
+            source.executeSqlSimple(null, null, "DROP TABLE IF EXISTS \"generated_design\"");
+            target.executeSqlSimple(null, null, "DROP TABLE IF EXISTS \"complex_types\"");
+            target.executeSqlSimple(null, null, "DROP TABLE IF EXISTS \"generated_design\"");
+            source.executeSqlSimple(null, null, COMPLEX_TABLE);
+            target.executeSqlSimple(null, null, COMPLEX_TABLE);
+            source.executeSqlSimple(null, null, DESIGN_TABLE);
+            target.executeSqlSimple(null, null, DESIGN_TABLE);
 
             for (int index = 1; index <= 10; index++) {
                 insert(source, "complex_types", complexValues(index));

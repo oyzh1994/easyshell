@@ -101,7 +101,7 @@ public class SQLiteDataTransportHandler extends DBDataTransportHandler<String> {
         if (source.getDefinition() == null || source.getDefinition().isBlank()) {
             throw new IllegalArgumentException("Source SQLite table definition is empty: " + tableName);
         }
-        this.targetClient.executeSqlSimple(source.getDefinition());
+        this.targetClient.executeSqlSimple(null, null, source.getDefinition());
         if (this.dataType != 1) {
             List<SQLiteColumn> insertColumns = columns.stream()
                     .filter(column -> !column.isGenerated())
@@ -139,7 +139,7 @@ public class SQLiteDataTransportHandler extends DBDataTransportHandler<String> {
             throw new IllegalArgumentException("Source SQLite view does not exist: " + viewName);
         }
         this.targetClient.dropViewIfExists(null, null, viewName);
-        this.targetClient.executeSqlSimple(definition);
+        this.targetClient.executeSqlSimple(null, null, definition);
     }
 
     /**
@@ -198,7 +198,7 @@ public class SQLiteDataTransportHandler extends DBDataTransportHandler<String> {
             return;
         }
         this.targetClient.dropObjectIfExists(null, null, name, type);
-        this.targetClient.executeSqlSimple(sql);
+        this.targetClient.executeSqlSimple(null, null, sql);
     }
 
     /**

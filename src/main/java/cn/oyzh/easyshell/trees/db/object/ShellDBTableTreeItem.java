@@ -7,7 +7,8 @@ import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
-import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTarget;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.scope.ShellDBScopeTarget;
 import cn.oyzh.easyshell.util.db.ShellDB18nHelper;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBClient;
@@ -20,7 +21,18 @@ import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.object.DBNameObject;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBRecordDeleteParam;
+import cn.oyzh.fx.db.param.DBRecordInsertParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
+import cn.oyzh.fx.db.param.DBRecordUpdateParam;
+import cn.oyzh.fx.db.param.DBTableSelectParam;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
+import cn.oyzh.fx.db.record.DBRecord;
+import cn.oyzh.fx.db.record.DBRecordData;
+import cn.oyzh.fx.db.record.DBRecordFilter;
+import cn.oyzh.fx.db.record.DBRecordPrimaryKey;
+import cn.oyzh.common.dto.Paging;
+import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.CopySVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
@@ -318,11 +330,23 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
     /**
      * 克隆表实际业务
      * <p>
-     * 克隆后的挂载位置各方言不同（部分挂在表分组、部分挂在模式节点），由子类实现。
+     * 「复制 → 重新查询 → 挂到表分组」是各对象族的固定模板，作用域由
+     * {@link DBClient#applyScope} 折算，方言不再各写一份。
      *
      * @param includeRecord 是否包含数据
      */
     protected void doCloneTable(boolean includeRecord) {
+        try {
+            String cloneName = this.cloneName();
+            this.client().cloneTable(this.dbName(), this.schema(), this.tableName(), cloneName, includeRecord);
+            DBTable table = this.client().selectTable(this.dbName(), this.schema(), cloneName);
+            // 挂载到表分组：分组基类已统一 addTable(DBTable)，这里只按基类判断，不依赖方言泛型
+            if (table != null && this.getParent() instanceof ShellDBTableGroupTreeItem<?> group) {
+                group.addTable(table);
+            }
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
     }
 
     /**
@@ -364,7 +388,7 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
      */
     protected void dropObject() {
         ShellDBTreeItem<?, C> item = this.dbItem();
-        if (item instanceof ShellDBSchemaTarget target) {
+        if (item instanceof ShellDBScopeTarget target) {
             target.dropTable(this.objectName());
         } else {
             this.client().dropTable(this.dbName(), this.schema(), this.objectName());
@@ -386,7 +410,7 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
      */
     protected void renameObject(String oldName, String newName) {
         ShellDBTreeItem<?, C> item = this.dbItem();
-        if (item instanceof ShellDBSchemaTarget target) {
+        if (item instanceof ShellDBScopeTarget target) {
             target.renameTable(oldName, newName);
         } else {
             this.client().renameTable(this.dbName(), this.schema(), oldName, newName);
@@ -518,16 +542,207 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
         this.loadChild();
     }
 
+    /**
+     * 加载表完整信息并回填到当前表对象
+     * <p>
+     * 各方言只是查询参数不同，作用域由 {@link DBClient#applyScope} 统一折算，
+     * 回填统一走对象复制契约 {@link ObjectCopier}，方言不再各写一份。
+     */
+    @Override
+    public void loadChild() {
+        try {
+            DBTableSelectParam param = new DBTableSelectParam(this.dbName(), this.schema());
+            param.setFull(true);
+            param.setTableName(this.tableName());
+            this.client().applyScope(param, this.dbName(), this.schema());
+            DBTable table = this.client().selectTable(param);
+            if (table != null && this.value() instanceof ObjectCopier copier) {
+                copier.copy(table);
+            }
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
+    }
+
+    // ===== 表记录 =====
+
+    /**
+     * 分页查询表记录
+     * <p>
+     * 记录页与方言无关：主键类型统一为 {@link DBRecordPrimaryKey}，记录类型统一为 {@link DBRecord}，
+     * 各方言不再各写一份「拼参数 → 查询 → 统计 → 组装分页」的模板。
+     *
+     * @param pageNo  页码
+     * @param limit   每页大小
+     * @param filters 过滤条件
+     * @param columns 列信息
+     * @return 分页结果
+     */
+    public Paging<? extends DBRecord> recordPage(long pageNo, long limit,
+                                                 List<? extends DBRecordFilter> filters,
+                                                 List<? extends DBColumn> columns) {
+        DBRecordSelectParam<DBColumn, DBRecordPrimaryKey<?>> param =
+                new DBRecordSelectParam<>(this.dbName(), this.schema());
+        param.setLimit(limit);
+        param.setStart(pageNo * limit);
+        param.setFilters(filters);
+        param.setColumns(ShellDBTableTreeItem.cast(columns));
+        param.setTableName(this.tableName());
+        this.client().applyScope(param, this.dbName(), this.schema());
+        List<? extends DBRecord> rows = this.client().selectRecords(param);
+        long count = this.client().selectRecordCount(param);
+        Paging<DBRecord> paging = new Paging<>(ShellDBTableTreeItem.cast(rows), limit, count);
+        paging.currentPage(pageNo);
+        return paging;
+    }
+
+    /**
+     * 新增表记录
+     *
+     * @param recordData 记录数据
+     * @return 受影响行数
+     */
+    public long insertRecord(DBRecordData recordData) {
+        return this.insertRecord(recordData, null);
+    }
+
+    /**
+     * 新增表记录
+     *
+     * @param recordData 记录数据
+     * @param primaryKey 主键
+     * @return 受影响行数
+     */
+    public long insertRecord(DBRecordData recordData, DBRecordPrimaryKey<?> primaryKey) {
+        DBRecordInsertParam<DBRecordPrimaryKey<?>> param =
+                new DBRecordInsertParam<>(this.dbName(), this.schema());
+        param.setRecord(recordData);
+        param.setPrimaryKey(primaryKey);
+        param.setTableName(this.tableName());
+        this.client().applyScope(param, this.dbName(), this.schema());
+        return this.client().insertRecord(param);
+    }
+
+    /**
+     * 删除表记录
+     *
+     * @param recordData 记录数据
+     * @return 受影响行数
+     */
+    public long deleteRecord(DBRecordData recordData) {
+        DBRecordDeleteParam<DBRecordPrimaryKey<?>> param =
+                new DBRecordDeleteParam<>(this.dbName(), this.schema());
+        param.setRecord(recordData);
+        param.setTableName(this.tableName());
+        this.client().applyScope(param, this.dbName(), this.schema());
+        return this.client().deleteRecord(param);
+    }
+
+    /**
+     * 删除表记录
+     *
+     * @param primaryKey 主键
+     * @return 受影响行数
+     */
+    public long deleteRecord(DBRecordPrimaryKey<?> primaryKey) {
+        DBRecordDeleteParam<DBRecordPrimaryKey<?>> param =
+                new DBRecordDeleteParam<>(this.dbName(), this.schema());
+        param.setPrimaryKey(primaryKey);
+        param.setTableName(this.tableName());
+        this.client().applyScope(param, this.dbName(), this.schema());
+        return this.client().deleteRecord(param);
+    }
+
+    /**
+     * 查询单条表记录
+     *
+     * @param primaryKey 主键
+     * @return 表记录
+     */
+    public DBRecord selectRecord(DBRecordPrimaryKey<?> primaryKey) {
+        DBRecordSelectParam<DBColumn, DBRecordPrimaryKey<?>> param =
+                new DBRecordSelectParam<>(this.dbName(), this.schema());
+        param.setPrimaryKey(primaryKey);
+        param.setTableName(this.tableName());
+        this.client().applyScope(param, this.dbName(), this.schema());
+        return this.client().selectRecord(param);
+    }
+
+    /**
+     * 更新表记录
+     *
+     * @param recordData 记录数据
+     * @param primaryKey 主键
+     * @return 受影响行数
+     */
+    public long updateRecord(DBRecordData recordData, DBRecordPrimaryKey<?> primaryKey) {
+        DBRecordUpdateParam<DBRecordPrimaryKey<?>> param =
+                new DBRecordUpdateParam<>(this.dbName(), this.schema());
+        param.setUpdateRecord(recordData);
+        param.setPrimaryKey(primaryKey);
+        param.setTableName(this.tableName());
+        this.client().applyScope(param, this.dbName(), this.schema());
+        return this.client().updateRecord(param);
+    }
+
+    /**
+     * 更新表记录
+     *
+     * @param recordData         记录数据
+     * @param originalRecordData 原始记录数据
+     * @return 受影响行数
+     */
+    public long updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
+        DBRecordUpdateParam<DBRecordPrimaryKey<?>> param =
+                new DBRecordUpdateParam<>(this.dbName(), this.schema());
+        param.setUpdateRecord(recordData);
+        param.setRecord(originalRecordData);
+        param.setTableName(this.tableName());
+        this.client().applyScope(param, this.dbName(), this.schema());
+        return this.client().updateRecord(param);
+    }
+
+    /**
+     * 泛型擦除转换
+     * <p>
+     * 记录页的字段、记录集合在各方言间只有具体类型不同，查询参数要求精确类型，
+     * 这里统一做一次受控转换，避免每个调用点重复写强制类型转换。
+     *
+     * @param list 原始集合
+     * @param <T>  目标元素类型
+     * @return 转换后的集合
+     */
+    @SuppressWarnings("unchecked")
+    private static <T> List<T> cast(List<?> list) {
+        return (List<T>) list;
+    }
+
 //    @Override
 //    public boolean itemVisible() {
 //        return this.isVisible();
 //    }
 
     /**
-     * 加载table信息
+     * 加载表信息
+     * <p>
+     * 注释、表空间、建表语句是各方言表模型的公共信息，默认实现已足够；
+     * 引擎、字符集、表类型等方言专属字段由对应方言覆写补充。
      *
      * @return 信息
      */
-    protected abstract ShellInfoTable loadTableInfo();
+    protected ShellInfoTable loadTableInfo() {
+        DBTableSelectParam param = new DBTableSelectParam(this.dbName(), this.schema());
+        param.setFull(true);
+        param.setTableName(this.tableName());
+        this.client().applyScope(param, this.dbName(), this.schema());
+        DBTable table = this.client().selectTable(param);
+        if (table == null) {
+            return null;
+        }
+        return ShellInfoTable.of(this.dialect(), table.getName())
+                .comment(table.getComment())
+                .tableSpace(table.getTableSpace())
+                .createDefinition(table.getCreateDefinition());
+    }
 
 }

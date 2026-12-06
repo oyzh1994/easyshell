@@ -7,7 +7,6 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
-import cn.oyzh.easyshell.trees.postgresql.query.ShellPostgresqlQueryTreeItem;
 import cn.oyzh.easyshell.postgresql.function.PostgresqlFunction;
 import cn.oyzh.easyshell.postgresql.procedure.PostgresqlProcedure;
 import cn.oyzh.easyshell.postgresql.view.PostgresqlView;
@@ -70,6 +69,7 @@ import cn.oyzh.easyshell.db.terminal.ShellTerminalTargets;
 import cn.oyzh.easyshell.tabs.db.terminal.ShellDBTerminalTab;
 import cn.oyzh.easyshell.tabs.postgresql.view.ShellPostgresqlViewDesignTab;
 
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.event.EventSubscribe;
 import cn.oyzh.easyshell.event.db.ShellDBObjectChangedEvent;
@@ -508,7 +508,8 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
     @EventSubscribe
     private void onQueryDeleted(ShellDBQueryDeletedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (!(event.data() instanceof ShellPostgresqlQueryTreeItem)) {
+        if (!(event.data() instanceof ShellDBQueryTreeItem<?> queryItem)
+                || queryItem.dialect() != DBDialect.POSTGRESQL) {
             return;
         }
         try {
@@ -553,7 +554,8 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
     @EventSubscribe
     private void onQueryRenamed(ShellDBQueryRenamedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (!(event.data() instanceof ShellPostgresqlQueryTreeItem)) {
+        if (!(event.data() instanceof ShellDBQueryTreeItem<?> queryItem)
+                || queryItem.dialect() != DBDialect.POSTGRESQL) {
             return;
         }
         try {

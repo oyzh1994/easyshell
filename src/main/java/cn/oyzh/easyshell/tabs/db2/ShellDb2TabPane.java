@@ -5,7 +5,6 @@ import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.common.thread.TaskManager;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
-import cn.oyzh.easyshell.trees.db2.query.ShellDb2QueryTreeItem;
 import cn.oyzh.easyshell.db2.function.Db2Function;
 import cn.oyzh.easyshell.db2.procedure.Db2Procedure;
 import cn.oyzh.easyshell.db2.view.Db2View;
@@ -70,6 +69,7 @@ import cn.oyzh.easyshell.db.terminal.ShellTerminalTargets;
 import cn.oyzh.easyshell.tabs.db.terminal.ShellDBTerminalTab;
 import cn.oyzh.easyshell.tabs.db2.view.ShellDb2ViewDesignTab;
 
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.event.EventSubscribe;
 import cn.oyzh.easyshell.event.db.ShellDBObjectChangedEvent;
@@ -542,7 +542,8 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onQueryDeleted(ShellDBQueryDeletedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (!(event.data() instanceof ShellDb2QueryTreeItem)) {
+        if (!(event.data() instanceof ShellDBQueryTreeItem<?> queryItem)
+                || queryItem.dialect() != DBDialect.DB2) {
             return;
         }
         try {
@@ -587,7 +588,8 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onQueryRenamed(ShellDBQueryRenamedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (!(event.data() instanceof ShellDb2QueryTreeItem)) {
+        if (!(event.data() instanceof ShellDBQueryTreeItem<?> queryItem)
+                || queryItem.dialect() != DBDialect.DB2) {
             return;
         }
         try {

@@ -37,7 +37,7 @@ public class ShellDBSequenceEventUtil {
      *
      * @param treeItem 树Item
      */
-    public static void dropSequence(ShellDBSequenceTreeItem<?, ?, ?, ?> treeItem) {
+    public static void dropSequence(ShellDBSequenceTreeItem<?> treeItem) {
         ShellDBSequenceDroppedEvent event = new ShellDBSequenceDroppedEvent();
         event.data(treeItem);
         EventUtil.postSync(event);
@@ -50,7 +50,7 @@ public class ShellDBSequenceEventUtil {
      * @param newSequenceName newSequence名称
      * @param dbItem          数据库Item
      */
-    public static void sequenceRenamed(String oldSequenceName, String newSequenceName, ShellDBSequenceTreeItem<?, ?, ?, ?> dbItem) {
+    public static void sequenceRenamed(String oldSequenceName, String newSequenceName, ShellDBSequenceTreeItem<?> dbItem) {
         ShellDBSequenceRenamedEvent event = new ShellDBSequenceRenamedEvent();
         event.setDbItem(dbItem);
         event.data(oldSequenceName);
