@@ -1,10 +1,10 @@
 package cn.oyzh.easyshell.trees.sqlite.function;
 
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.event.sqlite.ShellSqliteEventUtil;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlite.function.SQLiteFunction;
 import cn.oyzh.easyshell.sqlite.generator.function.SQLiteFunctionCreateSqlGenerator;
@@ -79,15 +79,19 @@ public class ShellSqliteFunctionTreeItem extends ShellDBFunctionTreeItem<ShellDB
         return items;
     }
 
-    @Override
-    public void open() {
-        this.design();
-    }
+    // 旧实现：已由父类 ShellDBFunctionTreeItem#open/#design 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    public void open() {
+    //        this.design();
+    //    }
 
-    @Override
-    public void design() {
-        ShellSqliteEventUtil.designFunction(this.client(), this.value());
-    }
+
+    // 旧实现：已由父类 ShellDBFunctionTreeItem#open/#design 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    public void design() {
+    //        ShellDBFunctionEventUtil.designFunction(this.value(), this.parent().parent());
+    //    }
+
 
     // 已由父类 ShellDBFunctionTreeItem 的统一实现取代，原文注释保留待清理。
 //    public void showInfo() {

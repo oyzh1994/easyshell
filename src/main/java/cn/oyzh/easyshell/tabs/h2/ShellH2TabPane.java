@@ -1,5 +1,27 @@
 package cn.oyzh.easyshell.tabs.h2;
 
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDesignEvent;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDroppedEvent;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionRenamedEvent;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaClosedEvent;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaDroppedEvent;
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceDesignEvent;
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceDroppedEvent;
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceRenamedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableAlertedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableClearedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableDesignEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableDroppedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableOpenEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableRenamedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableTruncatedEvent;
+import cn.oyzh.easyshell.event.db.terminal.ShellDBTerminalOpenEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewAlertedEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewDesignEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewDroppedEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewOpenEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewRenamedEvent;
+import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.common.thread.TaskManager;
 import cn.oyzh.common.util.StringUtil;
@@ -18,13 +40,6 @@ import cn.oyzh.easyshell.event.h2.query.ShellH2QueryChangedEvent;
 import cn.oyzh.easyshell.event.h2.query.ShellH2QueryDeletedEvent;
 import cn.oyzh.easyshell.event.h2.query.ShellH2QueryOpenEvent;
 import cn.oyzh.easyshell.event.h2.query.ShellH2QueryRenamedEvent;
-import cn.oyzh.easyshell.event.h2.table.ShellH2TableChangedEvent;
-import cn.oyzh.easyshell.event.h2.table.ShellH2TableDesignEvent;
-import cn.oyzh.easyshell.event.h2.table.ShellH2TableOpenEvent;
-import cn.oyzh.easyshell.event.h2.terminal.ShellH2TerminalOpenEvent;
-import cn.oyzh.easyshell.event.h2.view.ShellH2ViewChangedEvent;
-import cn.oyzh.easyshell.event.h2.view.ShellH2ViewDesignEvent;
-import cn.oyzh.easyshell.event.h2.view.ShellH2ViewOpenEvent;
 import cn.oyzh.easyshell.h2.table.H2Table;
 import cn.oyzh.easyshell.h2.view.H2View;
 import cn.oyzh.easyshell.h2.ShellH2Client;
@@ -602,10 +617,11 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onTableOpen(ShellH2TableOpenEvent event) {
-        if (event.client() == this.getClient()) {
-            this.openObject(event.getSchema(), event.tableName(), false);
+    private void onTableOpen(ShellDBTableOpenEvent event) {
+        if (!(event.getDbItem() instanceof ShellH2SchemaTreeItem dbItem)) {
+            return;
         }
+        this.openObject(dbItem.schema(), event.tableName(), false);
     }
 
     /**
@@ -614,10 +630,11 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onTableDesign(ShellH2TableDesignEvent event) {
-        if (event.client() == this.getClient()) {
-            this.openTableDesign(event.getSchema(), event.tableName());
+    private void onTableDesign(ShellDBTableDesignEvent event) {
+        if (!(event.getDbItem() instanceof ShellH2SchemaTreeItem dbItem)) {
+            return;
         }
+        this.openTableDesign(dbItem.schema(), event.tableName());
     }
 
     /**
@@ -626,41 +643,82 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onTableChanged(ShellH2TableChangedEvent event) {
-        if (event.client() != this.getClient()) {
+    private void onTableAlerted(ShellDBTableAlertedEvent event) {
+        if (!(event.getDbItem() instanceof ShellH2SchemaTreeItem dbItem)) {
             return;
         }
-        boolean created = StringUtil.isBlank(event.originalName()) && StringUtil.isNotBlank(event.tableName());
-        boolean deleted = StringUtil.isNotBlank(event.originalName()) && StringUtil.isBlank(event.tableName());
-        boolean renamed = StringUtil.isNotBlank(event.originalName())
-                && StringUtil.isNotBlank(event.tableName())
-                && !StringUtil.equalsIgnoreCase(event.originalName(), event.tableName());
-        if (deleted) {
-            this.closeTableRecordTabs(event.getSchema(), event.originalName());
-            this.closeTableDesignTabs(event.getSchema(), event.originalName());
-        } else if (renamed) {
-            boolean hadRecordTab = this.closeTableRecordTabs(
-                    event.getSchema(), event.originalName(), event.tableName());
-            this.closeTableDesignTabs(
-                    event.getSchema(), event.originalName(), event.tableName());
-            if (hadRecordTab) {
-                this.openTableRecord(event.getSchema(), event.tableName());
-            }
-        } else if (!created) {
-            ShellDBRecordTab tab = this.getRecordTab(
-                    event.getSchema(), event.originalName());
-            if (tab != null) {
-                tab.reload();
-            }
+        ShellDBRecordTab tab = this.getRecordTab(dbItem.schema(), event.tableName());
+        if (tab != null) {
+            tab.reload();
         }
-        if (created) {
-            if (this.tableAddedHandler != null) {
-                this.tableAddedHandler.accept(event.getSchema(), event.tableName());
-            }
-        } else if (deleted) {
-            if (this.tableCountChangedHandler != null) {
-                this.tableCountChangedHandler.accept(event.getSchema());
-            }
+        ShellH2QueryUtil.refreshTables(this.getClient());
+    }
+
+    /**
+     * 表清空事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onTableCleared(ShellDBTableClearedEvent event) {
+        if (!(event.getDbItem() instanceof ShellH2SchemaTreeItem dbItem)) {
+            return;
+        }
+        ShellDBRecordTab tab = this.getRecordTab(dbItem.schema(), event.tableName());
+        if (tab != null) {
+            tab.reload();
+        }
+    }
+
+    /**
+     * 表截断事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onTableTruncated(ShellDBTableTruncatedEvent event) {
+        if (!(event.getDbItem() instanceof ShellH2SchemaTreeItem dbItem)) {
+            return;
+        }
+        ShellDBRecordTab tab = this.getRecordTab(dbItem.schema(), event.tableName());
+        if (tab != null) {
+            tab.reload();
+        }
+    }
+
+    /**
+     * 表删除事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onTableDropped(ShellDBTableDroppedEvent event) {
+        if (!(event.getDbItem() instanceof ShellH2SchemaTreeItem dbItem)) {
+            return;
+        }
+        this.closeTableRecordTabs(dbItem.schema(), event.tableName());
+        this.closeTableDesignTabs(dbItem.schema(), event.tableName());
+        if (this.tableCountChangedHandler != null) {
+            this.tableCountChangedHandler.accept(dbItem.schema());
+        }
+        ShellH2QueryUtil.refreshTables(this.getClient());
+    }
+
+    /**
+     * 表重命名事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onTableRenamed(ShellDBTableRenamedEvent event) {
+        if (!(event.getDbItem() instanceof ShellH2SchemaTreeItem dbItem)) {
+            return;
+        }
+        boolean hadRecordTab = this.closeTableRecordTabs(
+                dbItem.schema(), event.tableName(), event.getNewTableName());
+        this.closeTableDesignTabs(dbItem.schema(), event.tableName(), event.getNewTableName());
+        if (hadRecordTab) {
+            this.openTableRecord(dbItem.schema(), event.getNewTableName());
         }
         ShellH2QueryUtil.refreshTables(this.getClient());
     }
@@ -671,10 +729,11 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onViewOpen(ShellH2ViewOpenEvent event) {
-        if (event.client() == this.getClient()) {
-            this.openObject(event.getSchema(), event.viewName(), true);
+    private void onViewOpen(ShellDBViewOpenEvent event) {
+        if (!(event.getDbItem() instanceof ShellH2SchemaTreeItem dbItem)) {
+            return;
         }
+        this.openObject(dbItem.schema(), event.viewName(), true);
     }
 
     /**
@@ -683,10 +742,104 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onViewDesign(ShellH2ViewDesignEvent event) {
-        if (event.client() == this.getClient()) {
-            this.openViewDesign(event.getSchema(), event.viewName());
+    private void onViewDesign(ShellDBViewDesignEvent event) {
+        if (!(event.getDbItem() instanceof ShellH2SchemaTreeItem dbItem)) {
+            return;
         }
+        this.openViewDesign(dbItem.schema(), event.viewName());
+    }
+
+    /**
+     * 执行函数/过程设计处理
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onFunctionDesign(ShellDBFunctionDesignEvent event) {
+        if (!(event.getDbItem() instanceof ShellH2SchemaTreeItem dbItem)) {
+            return;
+        }
+        H2Routine routine = event.data() instanceof H2Routine item ? item : null;
+        if (routine != null && routine.getName() == null) {
+            routine.setName(event.functionName());
+        }
+        ShellH2RoutinesTreeItem group = routine != null && routine.isProcedure()
+                ? dbItem.getProcedureTypeChild()
+                : dbItem.getFunctionTypeChild();
+        if (group == null) {
+            return;
+        }
+        this.openRoutineDesign(routine, group);
+    }
+
+    /**
+     * 函数/过程删除事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onFunctionDropped(ShellDBFunctionDroppedEvent event) {
+        if (!(event.getDbItem() instanceof ShellH2SchemaTreeItem dbItem)) {
+            return;
+        }
+        this.closeFunctionDesignTabs(dbItem.schema(), event.functionName());
+    }
+
+    /**
+     * 函数/过程重命名事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onFunctionRenamed(ShellDBFunctionRenamedEvent event) {
+        if (!(event.getDbItem() instanceof ShellH2SchemaTreeItem dbItem)) {
+            return;
+        }
+        this.closeFunctionDesignTabs(dbItem.schema(), event.functionName());
+    }
+
+    /**
+     * 执行序列设计处理
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onSequenceDesign(ShellDBSequenceDesignEvent event) {
+        if (!(event.getDbItem() instanceof ShellH2SchemaTreeItem dbItem)) {
+            return;
+        }
+        H2Sequence sequence = event.data() instanceof H2Sequence item ? item : null;
+        ShellH2SequencesTreeItem group = dbItem.getSequenceTypeChild();
+        if (group == null) {
+            return;
+        }
+        this.openSequenceDesign(sequence, group);
+    }
+
+    /**
+     * 序列删除事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onSequenceDropped(ShellDBSequenceDroppedEvent event) {
+        if (!(event.getDbItem() instanceof ShellH2SchemaTreeItem dbItem)) {
+            return;
+        }
+        this.closeSequenceDesignTabs(dbItem.schema(), event.sequenceName());
+    }
+
+    /**
+     * 序列重命名事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onSequenceRenamed(ShellDBSequenceRenamedEvent event) {
+        if (!(event.getDbItem() instanceof ShellH2SchemaTreeItem dbItem)) {
+            return;
+        }
+        this.closeSequenceDesignTabs(dbItem.schema(), event.sequenceName());
     }
 
     /**
@@ -695,40 +848,49 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onViewChanged(ShellH2ViewChangedEvent event) {
-        if (event.client() != this.getClient()) {
+    private void onViewAlerted(ShellDBViewAlertedEvent event) {
+        if (!(event.getDbItem() instanceof ShellH2SchemaTreeItem dbItem)) {
             return;
         }
-        boolean created = StringUtil.isBlank(event.originalName()) && StringUtil.isNotBlank(event.viewName());
-        boolean deleted = StringUtil.isNotBlank(event.originalName()) && StringUtil.isBlank(event.viewName());
-        boolean renamed = StringUtil.isNotBlank(event.originalName())
-                && StringUtil.isNotBlank(event.viewName())
-                && !StringUtil.equalsIgnoreCase(event.originalName(), event.viewName());
-        if (deleted) {
-            this.closeViewTabs(event.getSchema(), event.originalName());
-        } else if (renamed) {
-            boolean hadRecordTab = this.closeViewRecordTabs(
-                    event.getSchema(), event.originalName(), event.viewName());
-            this.closeViewDesignTabs(
-                    event.getSchema(), event.originalName(), event.viewName());
-            if (hadRecordTab) {
-                this.openViewRecord(event.getSchema(), event.viewName());
-            }
-        } else if (!created) {
-            ShellDBRecordTab tab = this.getRecordTab(
-                    event.getSchema(), event.originalName());
-            if (tab != null) {
-                tab.reload();
-            }
+        ShellDBRecordTab tab = this.getRecordTab(dbItem.schema(), event.viewName());
+        if (tab != null) {
+            tab.reload();
         }
-        if (created) {
-            if (this.viewAddedHandler != null) {
-                this.viewAddedHandler.accept(event.getSchema(), event.viewName());
-            }
-        } else if (deleted) {
-            if (this.viewCountChangedHandler != null) {
-                this.viewCountChangedHandler.accept(event.getSchema());
-            }
+        ShellH2QueryUtil.refreshViews(this.getClient());
+    }
+
+    /**
+     * 视图删除事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onViewDropped(ShellDBViewDroppedEvent event) {
+        if (!(event.getDbItem() instanceof ShellH2SchemaTreeItem dbItem)) {
+            return;
+        }
+        this.closeViewTabs(dbItem.schema(), event.viewName());
+        if (this.viewCountChangedHandler != null) {
+            this.viewCountChangedHandler.accept(dbItem.schema());
+        }
+        ShellH2QueryUtil.refreshViews(this.getClient());
+    }
+
+    /**
+     * 视图重命名事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onViewRenamed(ShellDBViewRenamedEvent event) {
+        if (!(event.getDbItem() instanceof ShellH2SchemaTreeItem dbItem)) {
+            return;
+        }
+        boolean hadRecordTab = this.closeViewRecordTabs(
+                dbItem.schema(), event.viewName(), event.getNewViewName());
+        this.closeViewDesignTabs(dbItem.schema(), event.viewName(), event.getNewViewName());
+        if (hadRecordTab) {
+            this.openViewRecord(dbItem.schema(), event.getNewViewName());
         }
         ShellH2QueryUtil.refreshViews(this.getClient());
     }
@@ -1015,10 +1177,38 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onTerminalOpen(ShellH2TerminalOpenEvent event) {
-        if (event.client() == this.getClient()) {
-            this.openTerminal(event.getSchema());
+    private void onTerminalOpen(ShellDBTerminalOpenEvent event) {
+        if (!(event.data() instanceof ShellH2SchemaTreeItem dbItem)) {
+            return;
         }
+        this.openTerminal(dbItem.schema());
+    }
+
+    /**
+     * 模式关闭事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onSchemaClosed(ShellDBSchemaClosedEvent event) {
+        if (!(event.data() instanceof ShellH2SchemaTreeItem dbItem)) {
+            return;
+        }
+        this.closeSchemaTabs(dbItem.schema());
+    }
+
+    /**
+     * 模式删除事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onSchemaDropped(ShellDBSchemaDroppedEvent event) {
+        if (!(event.data() instanceof ShellH2SchemaTreeItem dbItem)) {
+            return;
+        }
+        this.closeSchemaTabs(dbItem.schema());
+        ShellH2QueryUtil.refreshIndex(this.getClient());
     }
 
     /**

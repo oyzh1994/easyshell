@@ -6,7 +6,9 @@ import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
+import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTarget;
 import cn.oyzh.easyshell.util.db.ShellDB18nHelper;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -89,13 +91,42 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
 
     /**
      * 打开表数据
+     * <p>
+     * 方言差异只在事件目标节点，由 {@link #dbItem()} 提供。
      */
-    public abstract void open();
+    public void open() {
+        ShellDBTableEventUtil.tableOpen(this, this.dbItem());
+    }
 
     /**
      * 设计表
+     * <p>
+     * 多数方言在打开设计页前刷新字段节点，H2、SQLite 无需刷新，由 {@link #reloadBeforeDesign()} 控制。
      */
-    public abstract void design();
+    public void design() {
+        if (this.reloadBeforeDesign()) {
+            this.reloadChild();
+        }
+        ShellDBTableEventUtil.designTable(this.value(), this.dbItem());
+    }
+
+    /**
+     * 获取事件目标节点
+     *
+     * @return 所属作用域节点
+     */
+    protected ShellDBTreeItem<?, C> dbItem() {
+        return this.scopeItem();
+    }
+
+    /**
+     * 设计表前是否需要刷新字段节点
+     *
+     * @return 是否需要刷新
+     */
+    protected boolean reloadBeforeDesign() {
+        return true;
+    }
 
     /**
      * 清空表数据
@@ -150,12 +181,21 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
      *
      * @return 确认文案
      */
-    protected abstract String confirmDeleteMessage();
+    protected String confirmDeleteMessage() {
+        return ShellI18nHelper.confirmDeleteTable(this.objectName());
+    }
 
     /**
      * 执行删除
      */
-    protected abstract void dropObject();
+    protected void dropObject() {
+        ShellDBTreeItem<?, C> item = this.dbItem();
+        if (item instanceof ShellDBSchemaTarget target) {
+            target.dropTable(this.objectName());
+        } else {
+            this.client().dropTable(this.dbName(), this.schema(), this.objectName());
+        }
+    }
 
     /**
      * 删除后回调
@@ -170,7 +210,14 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
      * @param oldName 原名称
      * @param newName 新名称
      */
-    protected abstract void renameObject(String oldName, String newName);
+    protected void renameObject(String oldName, String newName) {
+        ShellDBTreeItem<?, C> item = this.dbItem();
+        if (item instanceof ShellDBSchemaTarget target) {
+            target.renameTable(oldName, newName);
+        } else {
+            this.client().renameTable(this.dbName(), this.schema(), oldName, newName);
+        }
+    }
 
     /**
      * 重命名后回调

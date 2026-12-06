@@ -9,34 +9,35 @@ import cn.oyzh.event.Event;
  *
  * @since 2026-11-03
  */
-public class ShellSqliteFunctionDesignEvent extends Event<SQLiteFunction> {
+// 已由 db 层统一事件体系取代，原文注释保留待清理。
+//public class ShellSqliteFunctionDesignEvent extends Event<SQLiteFunction> {
 
-    private ShellSqliteClient client;
+//    private ShellSqliteClient client;
 
-    /**
-     * 获取客户端
-     *
-     * @return 处理结果
-     */
-    public ShellSqliteClient client() {
-        return this.client;
-    }
+//    /**
+//     * 获取客户端
+//     *
+//     * @return 处理结果
+//     */
+//    public ShellSqliteClient client() {
+//        return this.client;
+//    }
 
-    /**
-     * 设置客户端
-     *
-     * @param client 客户端
-     */
-    public void setClient(ShellSqliteClient client) {
-        this.client = client;
-    }
+//    /**
+//     * 设置客户端
+//     *
+//     * @param client 客户端
+//     */
+//    public void setClient(ShellSqliteClient client) {
+//        this.client = client;
+//    }
 
-    /**
-     * 获取function名称
-     *
-     * @return 结果字符串
-     */
-    public String functionName() {
-        return this.data() == null ? null : this.data().getName();
-    }
-}
+//    /**
+//     * 获取function名称
+//     *
+//     * @return 结果字符串
+//     */
+//    public String functionName() {
+//        return this.data() == null ? null : this.data().getName();
+//    }
+//}

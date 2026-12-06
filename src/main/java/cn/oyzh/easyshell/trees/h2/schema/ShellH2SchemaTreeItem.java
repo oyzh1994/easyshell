@@ -111,13 +111,15 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
 
     @Override
     protected void onDropped() {
+        super.onDropped();
         this.closeDB();
     }
 
-    @Override
-    protected void onClosed() {
-        this.parent().tabPane().closeSchemaTabs(this.schema());
-    }
+    // 旧实现：直接调用 tabPane 关闭页签，已统一为父类 ShellDBSchemaTreeItem#onClosed 的 db 层模式关闭事件，原文注释保留待清理
+//    @Override
+//    protected void onClosed() {
+//        this.parent().tabPane().closeSchemaTabs(this.schema());
+//    }
 
     @Override
     public void editDB() {
@@ -152,43 +154,48 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
 
     // ===== 对象查询 =====
 
-    @Override
-    public List<String> selectPrimaryKeys(String tableName) {
-        return this.client().selectPrimaryKeys(this.dbName(), this.schema(), tableName);
-    }
+    // 旧实现：已由 ShellDBSchemaTarget/ShellDBSchemaTreeItem 的模板方法统一，原文注释保留待清理
+    //    @Override
+    //    public List<String> selectPrimaryKeys(String tableName) {
+    //        return this.client().selectPrimaryKeys(this.dbName(), this.schema(), tableName);
+    //    }
 
-    @Override
-    public H2Routine selectFunction(String functionName) {
-        return this.client().selectFunction(this.dbName(), this.schema(), functionName);
-    }
+    // 旧实现：已由 ShellDBSchemaTarget/ShellDBSchemaTreeItem 的模板方法统一，原文注释保留待清理
+    //    @Override
+    //    public H2Routine selectFunction(String functionName) {
+    //        return this.client().selectFunction(this.dbName(), this.schema(), functionName);
+    //    }
 
-    @Override
-    public H2Routine selectProcedure(String procedureName) {
-        return this.client().selectProcedure(this.dbName(), this.schema(), procedureName);
-    }
+    // 旧实现：已由 ShellDBSchemaTarget/ShellDBSchemaTreeItem 的模板方法统一，原文注释保留待清理
+    //    @Override
+    //    public H2Routine selectProcedure(String procedureName) {
+    //        return this.client().selectProcedure(this.dbName(), this.schema(), procedureName);
+    //    }
 
-    @Override
-    public H2View selectView(String viewName) {
-        return this.client().selectView(this.dbName(), this.schema(), viewName);
-    }
+    // 旧实现：已由 ShellDBSchemaTarget/ShellDBSchemaTreeItem 的模板方法统一，原文注释保留待清理
+    //    @Override
+    //    public H2View selectView(String viewName) {
+    //        return this.client().selectView(this.dbName(), this.schema(), viewName);
+    //    }
 
     @Override
     public H2Table selectTable(String tableName) {
         return this.client().selectTable(this.dbName(), this.schema(), tableName);
     }
 
-    @Override
-    public H2Sequence selectSequence(String sequenceName) {
-        return this.client().selectSequence(new DBSequenceSelectParam(this.dbName(), this.schema(), sequenceName));
-    }
+    // 旧实现：已由 ShellDBSchemaTarget/ShellDBSchemaTreeItem 的模板方法统一，原文注释保留待清理
+    //    @Override
+    //    public H2Sequence selectSequence(String sequenceName) {
+    //        return this.client().selectSequence(new DBSequenceSelectParam(this.dbName(), this.schema(), sequenceName));
+    //    }
 
     // ===== 分组节点 =====
-
     /**
      * 获取表分组节点
      *
      * @return 表分组节点
      */
+    @Override
     public ShellH2TablesTreeItem getTableTypeChild() {
         return this.child(ShellH2TablesTreeItem.class);
     }
@@ -198,6 +205,7 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
      *
      * @return 视图分组节点
      */
+    @Override
     public ShellH2ViewsTreeItem getViewTypeChild() {
         return this.child(ShellH2ViewsTreeItem.class);
     }
@@ -207,6 +215,7 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
      *
      * @return 函数分组节点
      */
+    @Override
     public ShellH2FunctionsTreeItem getFunctionTypeChild() {
         return this.child(ShellH2FunctionsTreeItem.class);
     }
@@ -216,6 +225,7 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
      *
      * @return 过程分组节点
      */
+    @Override
     public ShellH2ProceduresTreeItem getProcedureTypeChild() {
         return this.child(ShellH2ProceduresTreeItem.class);
     }
@@ -225,6 +235,7 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
      *
      * @return 序列分组节点
      */
+    @Override
     public ShellH2SequencesTreeItem getSequenceTypeChild() {
         return this.child(ShellH2SequencesTreeItem.class);
     }
@@ -234,29 +245,32 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
      *
      * @return 查询分组节点
      */
+    @Override
     public ShellH2QueriesTreeItem getQueryTypeChild() {
         return this.child(ShellH2QueriesTreeItem.class);
     }
 
     // ===== 表结构变更 =====
 
-    /**
-     * 创建表
-     *
-     * @param param 参数
-     */
-    public void createTable(DBTableCreateParam<?> param) {
-        this.client().createTable(param);
-    }
+    // 旧实现：已由 ShellDBSchemaTarget/ShellDBSchemaTreeItem 的模板方法统一，原文注释保留待清理
+    //    /**
+    //     * 创建表
+    //     *
+    //     * @param param 参数
+    //     */
+    //    public void createTable(DBTableCreateParam<?> param) {
+    //        this.client().createTable(param);
+    //    }
 
-    /**
-     * 修改表
-     *
-     * @param param 参数
-     */
-    public void alterTable(DBTableAlertParam<?> param) {
-        this.client().alertTable(param);
-    }
+    // 旧实现：已由 ShellDBSchemaTarget/ShellDBSchemaTreeItem 的模板方法统一，原文注释保留待清理
+    //    /**
+    //     * 修改表
+    //     *
+    //     * @param param 参数
+    //     */
+    //    public void alterTable(DBTableAlertParam<?> param) {
+    //        this.client().alertTable(param);
+    //    }
 
     /**
      * 是否需要新建表

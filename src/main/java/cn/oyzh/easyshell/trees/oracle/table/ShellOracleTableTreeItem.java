@@ -1,18 +1,8 @@
 package cn.oyzh.easyshell.trees.oracle.table;
 
-import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
-import cn.oyzh.fx.db.param.DBTriggerSelectParam;
-import cn.oyzh.fx.db.param.DBRecordDeleteParam;
-import cn.oyzh.fx.db.param.DBRecordInsertParam;
-import cn.oyzh.fx.db.param.DBRecordSelectParam;
-import cn.oyzh.fx.db.param.DBRecordUpdateParam;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
-import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
-import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.db.param.DBColumnSelectParam;
-import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.check.OracleCheck;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
@@ -29,6 +19,13 @@ import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.oracle.ShellOracleViewFactory;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBRecordDeleteParam;
+import cn.oyzh.fx.db.param.DBRecordInsertParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
+import cn.oyzh.fx.db.param.DBRecordUpdateParam;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.gui.svg.glyph.database.TableSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -61,7 +58,6 @@ public class ShellOracleTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
         this.setValue(new ShellDBObjectTreeItemValue(this, this::tableName, TableSVGGlyph::new));
     }
 
-
     /**
      * 获取表名称
      *
@@ -73,64 +69,66 @@ public class ShellOracleTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
 
     // 旧实现：把库名当模式名（分层方言错、Oracle/达梦直接 null），
     // 模式名已由 ShellDBSchemaTreeItem#schema() 沿父链提供，原文注释保留待清理
-//    /**
-//     * 获取模式名称
-//     *
-//     * @return 模式名称
-//     */
-//    public String schema() {
-//        return this.dbName();
-//    }
+    //    /**
+    //     * 获取模式名称
+    //     *
+    //     * @return 模式名称
+    //     */
+    //    public String schema() {
+    //        return this.dbName();
+    //    }
 
     // 旧实现：与 connect() 完全等价（仅别名），已统一为基类 connect()，原文注释保留待清理
-//    /**
-//     * 获取连接信息
-//     *
-//     * @return 连接信息
-//     */
-//    public ShellConnect info() {
-//        return this.parent().info();
-//    }
+    //    /**
+    //     * 获取连接信息
+    //     *
+    //     * @return 连接信息
+    //     */
+    //    public ShellConnect info() {
+    //        return this.parent().info();
+    //    }
 
     // 旧实现：与 connectName() 完全等价（仅别名），已统一为基类 connectName()，原文注释保留待清理
-//    /**
-//     * 获取连接名称
-//     *
-//     * @return 连接名称
-//     */
-//    public String infoName() {
-//        return this.parent().infoName();
-//    }
+    //    /**
+    //     * 获取连接名称
+    //     *
+    //     * @return 连接名称
+    //     */
+    //    public String infoName() {
+    //        return this.parent().infoName();
+    //    }
 
     /**
      * 获取所属模式节点
      *
      * @return 模式节点
      */
+    @Override
     public ShellOracleSchemaTreeItem dbItem() {
         return this.parent().parent();
     }
 
-    @Override
-    public void open() {
-        ShellDBTableEventUtil.tableOpen(this, this.dbItem());
-    }
-
-    @Override
-    public void design() {
-        this.reloadChild();
-        ShellDBTableEventUtil.designTable(this.value(), this.dbItem());
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem#open/#design 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    public void open() {
+    //        ShellDBTableEventUtil.tableOpen(this, this.dbItem());
+    //    }
+    //
+    //    @Override
+    //    public void design() {
+    //        this.reloadChild();
+    //        ShellDBTableEventUtil.designTable(this.value(), this.dbItem());
+    //    }
 
     @Override
     public void clear() {
-        try {
-            if (MessageBox.confirm(ShellI18nHelper.confirmClearTableData(this.tableName()), this.getWindow())) {
+        if (MessageBox.confirm(ShellI18nHelper.confirmClearTableData(this.tableName()), this.getWindow())) {
+            try {
                 this.dbItem().clearTable(this.tableName());
                 ShellDBTableEventUtil.tableCleared(this, this.dbItem());
+            } catch (Exception ex) {
+                MessageBox.exception(ex, this.getWindow());
             }
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
         }
     }
 
@@ -146,30 +144,33 @@ public class ShellOracleTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
         }
     }
 
-    @Override
-    protected String confirmDeleteMessage() {
-        return ShellI18nHelper.confirmDeleteTable(this.tableName());
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem#confirmDeleteMessage 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected String confirmDeleteMessage() {
+    //        return ShellI18nHelper.confirmDeleteTable(this.tableName());
+    //    }
 
-    @Override
-    protected void dropObject() {
-        this.dbItem().dropTable(this.tableName());
-    }
-
-    // 已由父类 ShellDBTableTreeItem 的统一实现取代（含统一事件发布），原文注释保留待清理。
-//    protected void onDropped() {
-//        ShellOracleEventUtil.tableDropped(this, this.dbItem());
-//    }
-
-    @Override
-    protected void renameObject(String oldName, String newName) {
-        this.dbItem().renameTable(oldName, newName);
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem#dropObject 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected void dropObject() {
+    //        this.dbItem().dropTable(this.tableName());
+    //    }
 
     // 已由父类 ShellDBTableTreeItem 的统一实现取代（含统一事件发布），原文注释保留待清理。
-//    protected void onRenamed(String oldName, String newName) {
-//        ShellOracleEventUtil.tableRenamed(oldName, newName, this.dbItem());
-//    }
+    //    protected void onDropped() {
+    //        ShellOracleEventUtil.tableDropped(this, this.dbItem());
+    //    }
+
+    // 旧实现：已由父类 ShellDBTableTreeItem#renameObject 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected void renameObject(String oldName, String newName) {
+    //        this.dbItem().renameTable(oldName, newName);
+    //    }
+
+    // 已由父类 ShellDBTableTreeItem 的统一实现取代（含统一事件发布），原文注释保留待清理。
+    //    protected void onRenamed(String oldName, String newName) {
+    //        ShellOracleEventUtil.tableRenamed(oldName, newName, this.dbItem());
+    //    }
 
     @Override
     public void dump() {
@@ -203,9 +204,9 @@ public class ShellOracleTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
     }
 
     // 已由父类 ShellDBTableTreeItem 的统一实现取代，原文注释保留待清理。
-//    public void showInfo() {
-//        ShellInfoViewFactory.tableInfo(this::loadTableInfo);
-//    }
+    //    public void showInfo() {
+    //        ShellInfoViewFactory.tableInfo(this::loadTableInfo);
+    //    }
 
     @Override
     protected ShellInfoTable loadTableInfo() {

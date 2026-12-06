@@ -53,15 +53,18 @@ public class ShellSqlServerProceduresTreeItem extends ShellDBProcedureGroupTreeI
         }
     }
 
-    @Override
-    protected MenuItem createAddMenuItem() {
-        return MenuItemHelper.addProcedure(this::addProcedure);
-    }
+    // 旧实现：已由父类 ShellDBProcedureGroupTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected MenuItem createAddMenuItem() {
+    //        return MenuItemHelper.addProcedure(this::addProcedure);
+    //    }
+
 
     /**
      * 新增过程
      */
-    private void addProcedure() {
+    @Override
+    protected void addProcedure() {
         SqlServerProcedure procedure = new SqlServerProcedure();
         procedure.setDbName(this.parent().dbName());
         procedure.setDbName(this.dbName());

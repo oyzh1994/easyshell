@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.h2.view;
 
+import cn.oyzh.easyshell.event.db.view.ShellDBViewEventUtil;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
@@ -10,7 +11,6 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.event.h2.ShellH2EventUtil;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.fx.db.column.DBColumns;
@@ -59,7 +59,6 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
         this.setValue(new ShellDBObjectTreeItemValue(this, this::viewName, ViewSVGGlyph::new));
     }
 
-
     /**
      * 获取视图名称
      *
@@ -78,14 +77,25 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
         return this.scopeItem();
     }
 
+    // 旧实现：返回 H2 根节点，但 db 层事件订阅端统一按模式节点过滤，故改为返回模式节点。原文注释保留待清理。
+//    /**
+//     * 获取数据库树节点
+//     *
+//     * @return 数据库树节点
+//     */
+//    public ShellH2RootTreeItem dbItem() {
+//        ShellH2SchemaTreeItem schemaItem = this.schemaItem();
+//        return schemaItem == null ? null : schemaItem.parent();
+//    }
+
     /**
      * 获取数据库树节点
      *
      * @return 数据库树节点
      */
-    public ShellH2RootTreeItem dbItem() {
-        ShellH2SchemaTreeItem schemaItem = this.schemaItem();
-        return schemaItem == null ? null : schemaItem.parent();
+    @Override
+    public ShellH2SchemaTreeItem dbItem() {
+        return this.schemaItem();
     }
 
     // 旧实现：与 connect() 完全等价（仅别名），已统一为基类 connect()，原文注释保留待清理
@@ -374,15 +384,17 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
         return result;
     }
 
-    @Override
-    public void open() {
-        ShellH2EventUtil.viewOpen(this.client(), this.schema(), this.viewName());
-    }
+    // 旧实现：已由父类 ShellDBViewTreeItem#open/#design 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    public void open() {
+    //        ShellDBViewEventUtil.viewOpen(this, this.dbItem());
+    //    }
 
-    @Override
-    public void design() {
-        ShellH2EventUtil.designView(this.client(), this.schema(), this.viewName());
-    }
+    // 旧实现：已由父类 ShellDBViewTreeItem#open/#design 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    public void design() {
+    //        ShellDBViewEventUtil.designView(this.value(), this.dbItem());
+    //    }
 
     @Override
     public void export() {
@@ -414,40 +426,41 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
             try {
                 String cloneName = this.viewName() + DBUtil.genCloneName();
                 this.client().cloneView(this.dbName(), this.schema(), this.viewName(), cloneName);
-                ShellH2EventUtil.viewChanged(this.client(), this.schema(), null, cloneName);
+                ShellDBViewEventUtil.viewAlerted(cloneName, this.dbItem());
             } catch (Exception ex) {
                 MessageBox.exception(ex, this.getWindow());
             }
         });
     }
 
-    @Override
-    protected String confirmDeleteMessage() {
-        return ShellI18nHelper.confirmDeleteView(this.viewName());
-    }
+    // 旧实现：已由父类 ShellDBViewTreeItem#confirmDeleteMessage 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected String confirmDeleteMessage() {
+    //        return ShellI18nHelper.confirmDeleteView(this.viewName());
+    //    }
 
-    @Override
-    protected void dropObject() {
-        this.client().dropView(this.value());
-    }
+    // 旧实现：已由父类 ShellDBViewTreeItem#dropObject 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected void dropObject() {
+    //        this.client().dropView(this.value());
+    //    }
 
     @Override
     protected void onDropped() {
         super.onDropped();
-        ShellH2EventUtil.viewChanged(this.client(), this.schema(), this.viewName(), null);
     }
 
-    @Override
-    protected void renameObject(String oldName, String newName) {
-        this.client().renameView(this.dbName(), this.schema(), oldName, newName);
-    }
+    // 旧实现：已由父类 ShellDBViewTreeItem#renameObject 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected void renameObject(String oldName, String newName) {
+    //        this.client().renameView(this.dbName(), this.schema(), oldName, newName);
+    //    }
 
     @Override
     protected void onRenamed(String oldName, String newName) {
         super.onRenamed(oldName, newName);
         this.value().setColumns(null);
         this.parent().doSort();
-        ShellH2EventUtil.viewChanged(this.client(), this.schema(), oldName, newName);
     }
 
     @Override

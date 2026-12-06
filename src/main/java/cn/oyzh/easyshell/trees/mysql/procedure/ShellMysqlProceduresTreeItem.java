@@ -51,15 +51,19 @@ public class ShellMysqlProceduresTreeItem extends ShellDBProcedureGroupTreeItem<
         }
     }
 
-    @Override
-    protected MenuItem createAddMenuItem() {
-        return MenuItemHelper.addProcedure(this::add);
-    }
+    // 旧实现：已由父类 ShellDBProcedureGroupTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected MenuItem createAddMenuItem() {
+    //        return MenuItemHelper.addProcedure(this::add);
+    //    }
 
+
+    // 旧方法名 add()：已更名为 addProcedure() 以覆写父类模板接口，原文注释保留待清理
     /**
      * 新增过程
      */
-    private void add() {
+    @Override
+    protected void addProcedure() {
         MysqlProcedure procedure = new MysqlProcedure();
         procedure.setDbName(this.dbName());
         ShellDBProcedureEventUtil.designProcedure(procedure, this.parent());

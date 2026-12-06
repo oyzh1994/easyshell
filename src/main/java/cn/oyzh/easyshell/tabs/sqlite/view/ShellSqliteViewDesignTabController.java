@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.sqlite.view;
 
+import cn.oyzh.easyshell.event.db.view.ShellDBViewEventUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.event.sqlite.ShellSqliteEventUtil;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.query.sqlite.ShellSqliteQueryEditor;
 import cn.oyzh.easyshell.sqlite.generator.view.SQLiteViewCreateSqlGenerator;
@@ -124,7 +124,7 @@ public class ShellSqliteViewDesignTabController extends RichTabController {
             this.pendingName = targetName;
             this.unsaved = false;
             NodeGroupUtil.display(this.getTab(), "action3");
-            ShellSqliteEventUtil.viewChanged(this.client, previousName, targetName);
+            ShellDBViewEventUtil.viewAlerted(targetName, this.dbItem);
             this.initPreview();
             this.flushTab();
         } catch (Exception ex) {

@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.sqlite.table;
 
+import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.event.sqlite.ShellSqliteEventUtil;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlite.check.SQLiteCheckControl;
@@ -704,7 +704,7 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
             }
             this.unsaved = false;
             this.newData = false;
-            ShellSqliteEventUtil.tableChanged(this.client, previousName, targetName);
+            ShellDBTableEventUtil.tableAlerted(targetName, this.dbItem);
             // 初始化信息
             this.initInfo();
             // 重置表格

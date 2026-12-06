@@ -4,6 +4,7 @@ import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 
 import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 import cn.oyzh.event.EventUtil;
+import cn.oyzh.fx.db.DBFunction;
 
 /**
  * 数据库function对象事件工具
@@ -50,8 +51,21 @@ public class ShellDBFunctionEventUtil {
      * @param function 函数对象
      * @param dbItem 数据库节点
      */
-    public static void designFunction(cn.oyzh.fx.db.DBName function, ShellDBTreeItem<?, ?> dbItem) {
+    public static void designFunction(DBFunction function, ShellDBTreeItem<?, ?> dbItem) {
         ShellDBFunctionDesignEvent event = new ShellDBFunctionDesignEvent();
+        event.data(function);
+        event.setDbItem(dbItem);
+        EventUtil.post(event);
+    }
+
+    /**
+     * 函数变更事件
+     *
+     * @param function 函数对象
+     * @param dbItem   数据库节点
+     */
+    public static void functionAlerted(cn.oyzh.fx.db.DBName function, ShellDBTreeItem<?, ?> dbItem) {
+        ShellDBFunctionAlertedEvent event = new ShellDBFunctionAlertedEvent();
         event.data(function);
         event.setDbItem(dbItem);
         EventUtil.post(event);

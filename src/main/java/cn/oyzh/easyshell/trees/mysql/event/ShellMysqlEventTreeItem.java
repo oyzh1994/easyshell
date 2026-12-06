@@ -36,7 +36,6 @@ public class ShellMysqlEventTreeItem extends ShellDBEventTreeItem<ShellDBObjectT
         this.setValue(new ShellDBObjectTreeItemValue(this, this::eventName, EventSVGGlyph::new));
     }
 
-
     /**
      * 获取事件名称
      *
@@ -51,24 +50,28 @@ public class ShellMysqlEventTreeItem extends ShellDBEventTreeItem<ShellDBObjectT
      *
      * @return 数据库节点
      */
+    @Override
     public ShellMysqlDatabaseTreeItem dbItem() {
         return this.parent().parent();
     }
 
-    @Override
-    public void open() {
-        this.design();
-    }
+    // 旧实现：已由父类 ShellDBEventTreeItem#open/#design 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    public void open() {
+    //        this.design();
+    //    }
 
-    @Override
-    public void design() {
-        ShellDBEventEventUtil.designEvent(this.value(), this.dbItem());
-    }
+    // 旧实现：已由父类 ShellDBEventTreeItem#open/#design 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    public void design() {
+    //        ShellDBEventEventUtil.designEvent(this.value(), this.dbItem());
+    //    }
 
-    @Override
-    protected String confirmDeleteMessage() {
-        return ShellI18nHelper.confirmDeleteEvent(this.eventName());
-    }
+    // 旧实现：已由父类 ShellDBEventTreeItem#confirmDeleteMessage 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected String confirmDeleteMessage() {
+    //        return ShellI18nHelper.confirmDeleteEvent(this.eventName());
+    //    }
 
     @Override
     protected void dropObject() {

@@ -8,34 +8,35 @@ import cn.oyzh.event.Event;
  *
  * @since 2026-11-03
  */
-public class ShellSqliteTableOpenEvent extends Event<String> {
+// 已由 db 层统一事件体系取代，原文注释保留待清理。
+//public class ShellSqliteTableOpenEvent extends Event<String> {
 
-    private ShellSqliteClient client;
+//    private ShellSqliteClient client;
 
-    /**
-     * 获取客户端
-     *
-     * @return 处理结果
-     */
-    public ShellSqliteClient client() {
-        return this.client;
-    }
+//    /**
+//     * 获取客户端
+//     *
+//     * @return 处理结果
+//     */
+//    public ShellSqliteClient client() {
+//        return this.client;
+//    }
 
-    /**
-     * 设置客户端
-     *
-     * @param client 客户端
-     */
-    public void setClient(ShellSqliteClient client) {
-        this.client = client;
-    }
+//    /**
+//     * 设置客户端
+//     *
+//     * @param client 客户端
+//     */
+//    public void setClient(ShellSqliteClient client) {
+//        this.client = client;
+//    }
 
-    /**
-     * 获取表名称
-     *
-     * @return 结果字符串
-     */
-    public String tableName() {
-        return this.data();
-    }
-}
+//    /**
+//     * 获取表名称
+//     *
+//     * @return 结果字符串
+//     */
+//    public String tableName() {
+//        return this.data();
+//    }
+//}

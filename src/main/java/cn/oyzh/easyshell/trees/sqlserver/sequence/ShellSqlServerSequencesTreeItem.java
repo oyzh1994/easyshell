@@ -53,15 +53,18 @@ public class ShellSqlServerSequencesTreeItem extends ShellDBSequenceGroupTreeIte
         }
     }
 
-    @Override
-    protected MenuItem createAddMenuItem() {
-        return MenuItemHelper.addSequence(this::addSequence);
-    }
+    // 旧实现：已由父类 ShellDBSequenceGroupTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected MenuItem createAddMenuItem() {
+    //        return MenuItemHelper.addSequence(this::addSequence);
+    //    }
+
 
     /**
      * 新增序列
      */
-    private void addSequence() {
+    @Override
+    protected void addSequence() {
         SqlServerSequence sequence = new SqlServerSequence();
         sequence.setDbName(this.parent().dbName());
         sequence.setDbName(this.dbName());

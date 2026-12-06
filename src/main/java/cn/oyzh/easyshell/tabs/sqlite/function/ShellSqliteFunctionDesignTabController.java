@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.sqlite.function;
 
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.event.sqlite.ShellSqliteEventUtil;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.fx.sqlite.SQLiteFunctionKindComboBox;
 import cn.oyzh.easyshell.fx.sqlite.SQLiteTableSelectTextField;
@@ -246,7 +246,7 @@ public class ShellSqliteFunctionDesignTabController extends RichTabController {
             this.originalName = targetName;
             this.functionName = targetName;
             this.unsaved = false;
-            ShellSqliteEventUtil.functionChanged(this.client, previousName, target);
+            ShellDBFunctionEventUtil.functionAlerted(target, this.dbItem);
             this.initPreview();
             this.flushTab();
         } catch (Exception ex) {

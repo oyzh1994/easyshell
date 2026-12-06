@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.trees.h2.table;
 
+import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.event.h2.ShellH2EventUtil;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.table.H2Table;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
@@ -52,20 +52,47 @@ public class ShellH2TablesTreeItem extends ShellDBTableGroupTreeItem<ShellDBObje
         }
     }
 
+    // 旧实现：已由父类 ShellDBTableGroupTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected MenuItem createAddMenuItem() {
+    //        return MenuItemHelper.addTable(() -> ShellDBTableEventUtil.designTable(null, this.parent()));
+    //    }
+
+    /**
+     * 新增表
+     */
     @Override
-    protected MenuItem createAddMenuItem() {
-        return MenuItemHelper.addTable(() -> ShellH2EventUtil.designTable(this.client(), this.schema(), null));
+    protected void addTable() {
+        ShellDBTableEventUtil.designTable(null, this.parent());
     }
 
+    // 旧实现：已由父类 ShellDBTableGroupTreeItem#createReloadMenuItem 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected MenuItem createReloadMenuItem() {
+    //        return MenuItemHelper.reloadData(this::reloadChild);
+    //    }
+
+    // 旧实现：已由父类 ShellDBTableGroupTreeItem#appendMenuItems 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected void appendMenuItems(List<MenuItem> items) {
+    //        items.add(MenuItemHelper.exportData(() -> ShellH2ViewFactory.exportData(this.client(), null)));
+    //        items.add(MenuItemHelper.importData(() -> ShellH2ViewFactory.importData(this.client());))));
+    //    }
+
+    /**
+     * 导入数据
+     */
     @Override
-    protected MenuItem createReloadMenuItem() {
-        return MenuItemHelper.reloadData(this::reloadChild);
+    protected void importData() {
+        ShellH2ViewFactory.importData(this.client());
     }
 
+    /**
+     * 导出数据
+     */
     @Override
-    protected void appendMenuItems(List<MenuItem> items) {
-        items.add(MenuItemHelper.exportData(() -> ShellH2ViewFactory.exportData(this.client(), null)));
-        items.add(MenuItemHelper.importData(() -> ShellH2ViewFactory.importData(this.client())));
+    protected void exportData() {
+        ShellH2ViewFactory.exportData(this.client(), null);
     }
 
     /**

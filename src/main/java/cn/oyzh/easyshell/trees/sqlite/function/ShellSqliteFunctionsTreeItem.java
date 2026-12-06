@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.trees.sqlite.function;
 
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.event.sqlite.ShellSqliteEventUtil;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlite.function.SQLiteFunction;
 import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
@@ -44,9 +44,18 @@ public class ShellSqliteFunctionsTreeItem extends ShellDBFunctionGroupTreeItem<S
         return new ShellSqliteFunctionTreeItem(item, this.getTreeView());
     }
 
+    // 旧实现：已由父类 ShellDBFunctionGroupTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected MenuItem createAddMenuItem() {
+    //        return MenuItemHelper.addFunction(() -> ShellDBFunctionEventUtil.designFunction(null, this.parent()));
+    //    }
+
+    /**
+     * 新增函数
+     */
     @Override
-    protected MenuItem createAddMenuItem() {
-        return MenuItemHelper.addFunction(() -> ShellSqliteEventUtil.designFunction(this.client(), null));
+    protected void addFunction() {
+        ShellDBFunctionEventUtil.designFunction(null, this.parent());
     }
 
     /**

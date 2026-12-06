@@ -51,15 +51,18 @@ public class ShellOracleProceduresTreeItem extends ShellDBProcedureGroupTreeItem
         }
     }
 
-    @Override
-    protected MenuItem createAddMenuItem() {
-        return MenuItemHelper.addProcedure(this::addProcedure);
-    }
+    // 旧实现：已由父类 ShellDBProcedureGroupTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected MenuItem createAddMenuItem() {
+    //        return MenuItemHelper.addProcedure(this::addProcedure);
+    //    }
+
 
     /**
      * 新增过程
      */
-    private void addProcedure() {
+    @Override
+    protected void addProcedure() {
         OracleProcedure procedure = new OracleProcedure();
         procedure.setDbName(this.dbName());
         procedure.setSchema(this.schema());

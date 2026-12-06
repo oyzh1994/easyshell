@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.h2.sequence;
 
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBSequenceTreeItem;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.h2.ShellH2Client;
@@ -62,19 +63,24 @@ public class ShellH2SequencesTreeItem extends ShellDBSequenceGroupTreeItem<Shell
         }
     }
 
-    @Override
-    protected MenuItem createAddMenuItem() {
-        return MenuItemHelper.addSequence(this::addSequence);
-    }
+    // 旧实现：已由父类 ShellDBSequenceGroupTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected MenuItem createAddMenuItem() {
+    //        return MenuItemHelper.addSequence(this::addSequence);
+    //    }
+
 
     /**
      * 新增序列
      */
-    private void addSequence() {
+    @Override
+    protected void addSequence() {
         H2Sequence sequence = new H2Sequence();
         sequence.setDbName(this.dbName());
         sequence.setSchema(this.schema());
-        this.parent().parent().tabPane().openSequenceDesign(sequence, this);
+        // 旧实现：直接调用 tabPane 打开设计页，已统一改为发布 db 层设计事件，原文注释保留待清理
+//        this.parent().parent().tabPane().openSequenceDesign(sequence, this);
+        ShellDBSequenceEventUtil.designSequence(sequence, this.parent());
     }
 
     /**

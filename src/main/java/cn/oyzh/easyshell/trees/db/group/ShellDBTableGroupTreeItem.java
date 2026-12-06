@@ -217,7 +217,14 @@ public abstract class ShellDBTableGroupTreeItem<V extends RichTreeItemValue, T e
      *
      * @return 新增菜单
      */
-    protected abstract MenuItem createAddMenuItem();
+    protected MenuItem createAddMenuItem() {
+        return MenuItemHelper.addTable(this::addTable);
+    }
+
+    /**
+     * 新增表
+     */
+    protected abstract void addTable();
 
     /**
      * 创建刷新菜单
@@ -225,7 +232,7 @@ public abstract class ShellDBTableGroupTreeItem<V extends RichTreeItemValue, T e
      * @return 刷新菜单
      */
     protected MenuItem createReloadMenuItem() {
-        return MenuItemHelper.refreshData(this::reloadChild);
+        return MenuItemHelper.reloadData(this::reloadChild);
     }
 
     /**
@@ -234,5 +241,17 @@ public abstract class ShellDBTableGroupTreeItem<V extends RichTreeItemValue, T e
      * @param items 菜单列表
      */
     protected void appendMenuItems(List<MenuItem> items) {
+        items.add(MenuItemHelper.exportData(this::exportData));
+        items.add(MenuItemHelper.importData(this::importData));
     }
+
+    /**
+     * 导出数据
+     */
+    protected abstract void exportData();
+
+    /**
+     * 导入数据
+     */
+    protected abstract void importData();
 }

@@ -1,5 +1,21 @@
 package cn.oyzh.easyshell.tabs.sqlite;
 
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDesignEvent;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionAlertedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableAlertedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableClearedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableDesignEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableDroppedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableOpenEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableRenamedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableTruncatedEvent;
+import cn.oyzh.easyshell.event.db.terminal.ShellDBTerminalOpenEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewAlertedEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewDesignEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewDroppedEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewOpenEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewRenamedEvent;
+import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.common.thread.TaskManager;
 import cn.oyzh.common.util.StringUtil;
@@ -13,19 +29,10 @@ import cn.oyzh.easyshell.event.db.trigger.ShellTriggerDesignEvent;
 import cn.oyzh.easyshell.event.db.trigger.ShellTriggerDroppedEvent;
 import cn.oyzh.easyshell.tabs.db.trigger.ShellTriggerDesignTab;
 import cn.oyzh.easyshell.event.db.index.ShellIndexDroppedEvent;
-import cn.oyzh.easyshell.event.sqlite.function.ShellSqliteFunctionChangedEvent;
-import cn.oyzh.easyshell.event.sqlite.function.ShellSqliteFunctionDesignEvent;
 import cn.oyzh.easyshell.event.sqlite.query.ShellSqliteQueryChangedEvent;
 import cn.oyzh.easyshell.event.sqlite.query.ShellSqliteQueryDeletedEvent;
 import cn.oyzh.easyshell.event.sqlite.query.ShellSqliteQueryOpenEvent;
 import cn.oyzh.easyshell.event.sqlite.query.ShellSqliteQueryRenamedEvent;
-import cn.oyzh.easyshell.event.sqlite.table.ShellSqliteTableChangedEvent;
-import cn.oyzh.easyshell.event.sqlite.table.ShellSqliteTableDesignEvent;
-import cn.oyzh.easyshell.event.sqlite.table.ShellSqliteTableOpenEvent;
-import cn.oyzh.easyshell.event.sqlite.terminal.ShellSqliteTerminalOpenEvent;
-import cn.oyzh.easyshell.event.sqlite.view.ShellSqliteViewChangedEvent;
-import cn.oyzh.easyshell.event.sqlite.view.ShellSqliteViewDesignEvent;
-import cn.oyzh.easyshell.event.sqlite.view.ShellSqliteViewOpenEvent;
 import cn.oyzh.easyshell.sqlite.function.SQLiteFunction;
 import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
 import cn.oyzh.easyshell.sqlite.view.SQLiteView;
@@ -415,10 +422,11 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onTableOpen(ShellSqliteTableOpenEvent event) {
-        if (event.client() == this.getClient()) {
-            this.openObject(event.tableName(), false);
+    private void onTableOpen(ShellDBTableOpenEvent event) {
+        if (!(event.getDbItem() instanceof ShellSqliteRootTreeItem)) {
+            return;
         }
+        this.openObject(event.tableName(), false);
     }
 
     /**
@@ -427,10 +435,11 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onTableDesign(ShellSqliteTableDesignEvent event) {
-        if (event.client() == this.getClient()) {
-            this.openTableDesign(event.tableName());
+    private void onTableDesign(ShellDBTableDesignEvent event) {
+        if (!(event.getDbItem() instanceof ShellSqliteRootTreeItem)) {
+            return;
         }
+        this.openTableDesign(event.tableName());
     }
 
     /**
@@ -439,31 +448,83 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onTableChanged(ShellSqliteTableChangedEvent event) {
-        if (event.client() != this.getClient()) {
+    private void onTableAlerted(ShellDBTableAlertedEvent event) {
+        if (!(event.getDbItem() instanceof ShellSqliteRootTreeItem)) {
             return;
         }
-        boolean created = StringUtil.isBlank(event.originalName()) && StringUtil.isNotBlank(event.tableName());
-        boolean deleted = StringUtil.isNotBlank(event.originalName()) && StringUtil.isBlank(event.tableName());
-        ShellDBRecordTab tab = this.getRecordTab(event.originalName());
+        ShellDBRecordTab tab = this.getRecordTab(event.tableName());
         if (tab != null) {
-            if (StringUtil.isBlank(event.tableName())) {
-                tab.closeTab();
-            } else if (StringUtil.equals(event.originalName(), event.tableName())) {
-                tab.reload();
-            } else {
-                tab.closeTab();
-                this.openTableRecord(event.tableName());
-            }
+            tab.reload();
         }
-        if (created) {
-            if (this.tableAddedHandler != null) {
-                this.tableAddedHandler.accept(event.tableName());
-            }
-        } else if (deleted) {
-            if (this.tableCountChangedHandler != null) {
-                this.tableCountChangedHandler.run();
-            }
+        ShellSqliteQueryUtil.refreshTables(this.getClient());
+    }
+
+    /**
+     * 表清空事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onTableCleared(ShellDBTableClearedEvent event) {
+        if (!(event.getDbItem() instanceof ShellSqliteRootTreeItem)) {
+            return;
+        }
+        ShellDBRecordTab tab = this.getRecordTab(event.tableName());
+        if (tab != null) {
+            tab.reload();
+        }
+    }
+
+    /**
+     * 表截断事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onTableTruncated(ShellDBTableTruncatedEvent event) {
+        if (!(event.getDbItem() instanceof ShellSqliteRootTreeItem)) {
+            return;
+        }
+        ShellDBRecordTab tab = this.getRecordTab(event.tableName());
+        if (tab != null) {
+            tab.reload();
+        }
+    }
+
+    /**
+     * 表删除事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onTableDropped(ShellDBTableDroppedEvent event) {
+        if (!(event.getDbItem() instanceof ShellSqliteRootTreeItem)) {
+            return;
+        }
+        ShellDBRecordTab tab = this.getRecordTab(event.tableName());
+        if (tab != null) {
+            tab.closeTab();
+        }
+        if (this.tableCountChangedHandler != null) {
+            this.tableCountChangedHandler.run();
+        }
+        ShellSqliteQueryUtil.refreshTables(this.getClient());
+    }
+
+    /**
+     * 表重命名事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onTableRenamed(ShellDBTableRenamedEvent event) {
+        if (!(event.getDbItem() instanceof ShellSqliteRootTreeItem)) {
+            return;
+        }
+        ShellDBRecordTab tab = this.getRecordTab(event.tableName());
+        if (tab != null) {
+            tab.closeTab();
+            this.openTableRecord(event.getNewTableName());
         }
         ShellSqliteQueryUtil.refreshTables(this.getClient());
     }
@@ -474,10 +535,11 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onViewOpen(ShellSqliteViewOpenEvent event) {
-        if (event.client() == this.getClient()) {
-            this.openObject(event.viewName(), true);
+    private void onViewOpen(ShellDBViewOpenEvent event) {
+        if (!(event.getDbItem() instanceof ShellSqliteRootTreeItem)) {
+            return;
         }
+        this.openObject(event.viewName(), true);
     }
 
     /**
@@ -486,10 +548,11 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onViewDesign(ShellSqliteViewDesignEvent event) {
-        if (event.client() == this.getClient()) {
-            this.openViewDesign(event.viewName());
+    private void onViewDesign(ShellDBViewDesignEvent event) {
+        if (!(event.getDbItem() instanceof ShellSqliteRootTreeItem)) {
+            return;
         }
+        this.openViewDesign(event.viewName());
     }
 
     /**
@@ -498,31 +561,51 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onViewChanged(ShellSqliteViewChangedEvent event) {
-        if (event.client() != this.getClient()) {
+    private void onViewAlerted(ShellDBViewAlertedEvent event) {
+        if (!(event.getDbItem() instanceof ShellSqliteRootTreeItem)) {
             return;
         }
-        boolean created = StringUtil.isBlank(event.originalName()) && StringUtil.isNotBlank(event.viewName());
-        boolean deleted = StringUtil.isNotBlank(event.originalName()) && StringUtil.isBlank(event.viewName());
-        ShellDBRecordTab tab = this.getRecordTab(event.originalName());
+        ShellDBRecordTab tab = this.getRecordTab(event.viewName());
         if (tab != null) {
-            if (StringUtil.isBlank(event.viewName())) {
-                tab.closeTab();
-            } else if (StringUtil.equals(event.originalName(), event.viewName())) {
-                tab.reload();
-            } else {
-                tab.closeTab();
-                this.openViewRecord(event.viewName());
-            }
+            tab.reload();
         }
-        if (created) {
-            if (this.viewAddedHandler != null) {
-                this.viewAddedHandler.accept(event.viewName());
-            }
-        } else if (deleted) {
-            if (this.viewCountChangedHandler != null) {
-                this.viewCountChangedHandler.run();
-            }
+        ShellSqliteQueryUtil.refreshViews(this.getClient());
+    }
+
+    /**
+     * 视图删除事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onViewDropped(ShellDBViewDroppedEvent event) {
+        if (!(event.getDbItem() instanceof ShellSqliteRootTreeItem)) {
+            return;
+        }
+        ShellDBRecordTab tab = this.getRecordTab(event.viewName());
+        if (tab != null) {
+            tab.closeTab();
+        }
+        if (this.viewCountChangedHandler != null) {
+            this.viewCountChangedHandler.run();
+        }
+        ShellSqliteQueryUtil.refreshViews(this.getClient());
+    }
+
+    /**
+     * 视图重命名事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onViewRenamed(ShellDBViewRenamedEvent event) {
+        if (!(event.getDbItem() instanceof ShellSqliteRootTreeItem)) {
+            return;
+        }
+        ShellDBRecordTab tab = this.getRecordTab(event.viewName());
+        if (tab != null) {
+            tab.closeTab();
+            this.openViewRecord(event.getNewViewName());
         }
         ShellSqliteQueryUtil.refreshViews(this.getClient());
     }
@@ -750,10 +833,11 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onFunctionDesign(ShellSqliteFunctionDesignEvent event) {
-        if (event.client() == this.getClient()) {
-            this.openFunctionDesign(event.functionName());
+    private void onFunctionDesign(ShellDBFunctionDesignEvent event) {
+        if (!(event.getDbItem() instanceof ShellSqliteRootTreeItem)) {
+            return;
         }
+        this.openFunctionDesign(event.functionName());
     }
 
     /**
@@ -762,16 +846,15 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onFunctionChanged(ShellSqliteFunctionChangedEvent event) {
-        if (event.client() != this.getClient() || event.data() == null) {
+    private void onFunctionAlerted(ShellDBFunctionAlertedEvent event) {
+        if (!(event.getDbItem() instanceof ShellSqliteRootTreeItem)) {
             return;
         }
-        SQLiteFunction function = event.data();
-        if (SQLiteFunction.KIND_TABLE_VIEW.equals(function.getKind())
-                && this.viewAddedHandler != null) {
-            this.viewAddedHandler.accept(function.getName());
-        }
-        if (SQLiteFunction.KIND_TABLE_VIEW.equals(function.getKind())) {
+        if (event.data() instanceof SQLiteFunction function
+                && SQLiteFunction.KIND_TABLE_VIEW.equals(function.getKind())) {
+            if (this.viewAddedHandler != null) {
+                this.viewAddedHandler.accept(function.getName());
+            }
             ShellSqliteQueryUtil.refreshViews(this.getClient());
         }
     }
@@ -853,10 +936,11 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onTerminalOpen(ShellSqliteTerminalOpenEvent event) {
-        if (event.client() == this.getClient()) {
-            this.openTerminal();
+    private void onTerminalOpen(ShellDBTerminalOpenEvent event) {
+        if (!(event.data() instanceof ShellSqliteRootTreeItem)) {
+            return;
         }
+        this.openTerminal();
     }
 
     /**

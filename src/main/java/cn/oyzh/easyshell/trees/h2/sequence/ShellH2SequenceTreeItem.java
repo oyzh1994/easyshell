@@ -33,7 +33,6 @@ public class ShellH2SequenceTreeItem extends ShellDBSequenceTreeItem<ShellDBObje
         this.setValue(new ShellDBObjectTreeItemValue(this, this::sequenceName, SequenceSVGGlyph::new));
     }
 
-
     @Override
     protected boolean infoSupported() {
         return false;
@@ -57,25 +56,29 @@ public class ShellH2SequenceTreeItem extends ShellDBSequenceTreeItem<ShellDBObje
         return this.scopeItem();
     }
 
-    @Override
-    public void open() {
-        this.design();
-    }
+    // 旧实现：已由父类 ShellDBSequenceTreeItem#open/#design 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    public void open() {
+    //        this.design();
+    //    }
 
-    @Override
-    public void design() {
-        this.schemaItem().parent().tabPane().openSequenceDesign(this.value(), this.parent());
-    }
+    // 旧实现：已由父类 ShellDBSequenceTreeItem#open/#design 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    public void design() {
+    //        this.schemaItem().parent().tabPane().openSequenceDesign(this.value(), this.parent());
+    //    }
 
-    @Override
-    protected String confirmDeleteMessage() {
-        return ShellI18nHelper.confirmDeleteSequence(this.sequenceName());
-    }
+    // 旧实现：已由父类 ShellDBSequenceTreeItem#confirmDeleteMessage 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected String confirmDeleteMessage() {
+    //        return ShellI18nHelper.confirmDeleteSequence(this.sequenceName());
+    //    }
 
-    @Override
-    protected void dropObject() throws Exception {
-        this.client().dropSequence(this.value());
-    }
+    // 旧实现：已由父类 ShellDBSequenceTreeItem#dropObject 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected void dropObject() throws Exception {
+    //        this.client().dropSequence(this.value());
+    //    }
 
     // 已由 ShellDBSequenceTreeItem 父类的统一实现取代，原文注释保留待清理。
 //    @Override
@@ -83,13 +86,14 @@ public class ShellH2SequenceTreeItem extends ShellDBSequenceTreeItem<ShellDBObje
 //        this.schemaItem().parent().tabPane().closeSequenceDesignTabs(this.schema(), this.sequenceName());
 //    }
 
-    @Override
-    protected void renameObject(String oldName, String newName) {
-        this.client().renameSequence(this.dbName(), this.schema(), oldName, newName);
-        H2Sequence sequence = this.value();
-        this.schemaItem().parent().tabPane().closeSequenceDesignTabs(this.schema(), oldName);
-        this.value().setName(sequence.getName());
-    }
+    // 旧实现：直接关闭设计页且包含无效的名称回写，已由父类 ShellDBSequenceTreeItem 的统一实现取代（关闭设计页改由重命名事件处理），原文注释保留待清理。
+//    @Override
+//    protected void renameObject(String oldName, String newName) {
+//        this.client().renameSequence(this.dbName(), this.schema(), oldName, newName);
+//        H2Sequence sequence = this.value();
+//        this.schemaItem().parent().tabPane().closeSequenceDesignTabs(this.schema(), oldName);
+//        this.value().setName(sequence.getName());
+//    }
 
     // 已由 ShellDBSequenceTreeItem 父类的统一实现取代，原文注释保留待清理。
 //    @Override

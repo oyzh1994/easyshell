@@ -51,15 +51,18 @@ public class ShellOracleViewsTreeItem extends ShellDBViewGroupTreeItem<ShellDBOb
         }
     }
 
-    @Override
-    protected MenuItem createAddMenuItem() {
-        return MenuItemHelper.addView(this::addView);
-    }
+    // 旧实现：已由父类 ShellDBViewGroupTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected MenuItem createAddMenuItem() {
+    //        return MenuItemHelper.addView(this::addView);
+    //    }
+
 
     /**
      * 新增视图
      */
-    private void addView() {
+    @Override
+    protected void addView() {
         OracleView view = new OracleView();
         view.setDbName(this.dbName());
         view.setSchema(this.schema());

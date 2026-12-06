@@ -9,8 +9,16 @@ import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaEventUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBProcedureGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBSequenceGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
+import cn.oyzh.easyshell.trees.index.ShellIndexTreeItem;
 import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
 import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
+import cn.oyzh.easyshell.trees.type.ShellTypesTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBFunction;
@@ -18,14 +26,17 @@ import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.DBProcedure;
 import cn.oyzh.fx.db.DBSequence;
+import cn.oyzh.fx.db.DBTypeDefinition;
 import cn.oyzh.fx.db.DBTable;
 import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.DBView;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
+import cn.oyzh.fx.db.param.DBTypeSelectParam;
 // 旧实现（dump 里拼「库.模式」）依赖以下 import，随实现一并注释保留待清理：
 // import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.gui.tree.view.RichTreeItem;
 import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
@@ -52,7 +63,7 @@ import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
  * @since 2026-12-02
  */
 public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T extends DBName, C extends ShellBaseClient & DBClient, R extends ShellDBTreeItem<?, C>>
-        extends ShellDBTreeItem<V, C> implements ShellDBScopeItem, ShellIndexTarget, ShellTriggerTarget {
+        extends ShellDBTreeItem<V, C> implements ShellDBScopeItem, ShellDBSchemaTarget<C>, ShellIndexTarget, ShellTriggerTarget {
 
     /**
      * 模式对象
@@ -279,6 +290,89 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
     }
 
     /**
+     * 获取用户名
+     *
+     * @return 用户名
+     */
+    public String userName() {
+        return this.connect().getUser();
+    }
+
+    // ===== 类型能力（ShellTypeTarget 的公共模板） =====
+
+    /**
+     * 获取类型所属范围
+     *
+     * @return 范围名称
+     */
+    public String typeScope() {
+        return this.scopeName();
+    }
+
+    /**
+     * 查询类型列表
+     *
+     * @return 类型列表
+     */
+    public List<? extends DBTypeDefinition> selectTypes() {
+        return this.client().selectTypes(new DBTypeSelectParam(this.dbName(), this.typeScope()));
+    }
+
+    /**
+     * 查询建类型语句
+     *
+     * @param typeName 类型名称
+     * @return 建类型语句
+     */
+    public String showCreateType(String typeName) {
+        return this.client().showCreateType(this.dbName(), this.typeScope(), typeName);
+    }
+
+    /**
+     * 执行类型相关 SQL
+     *
+     * @param sqlList SQL 列表
+     */
+    public void executeTypeSql(List<String> sqlList) {
+        this.client().executeTypeSql(this.dbName(), this.typeScope(), sqlList);
+    }
+
+    /**
+     * 判断类型是否存在
+     *
+     * @param typeName 类型名称
+     * @return 是否存在
+     */
+    public boolean existType(String typeName) {
+        return this.client().existType(this.dbName(), this.typeScope(), typeName);
+    }
+
+    /**
+     * 删除类型
+     *
+     * @param typeName   类型名称
+     * @param objectType 对象类型
+     */
+    public void dropType(String typeName, String objectType) {
+        this.client().dropType(this.dbName(), this.typeScope(), typeName, objectType);
+    }
+
+    /**
+     * 刷新类型节点
+     */
+    public void reloadTypes() {
+        ShellTypesTreeItem typeChild = this.getTypeListChild();
+        if (typeChild == null) {
+            return;
+        }
+        if (typeChild.isLoaded()) {
+            typeChild.reloadChild();
+        } else {
+            typeChild.refresh();
+        }
+    }
+
+    /**
      * 获取索引分组子节点
      *
      * @return 索引分组子节点
@@ -294,6 +388,135 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
      */
     public ShellTriggersTreeItem getTriggerTypeChild() {
         return this.child(ShellTriggersTreeItem.class);
+    }
+
+    /**
+     * 获取表分组子节点
+     *
+     * @return 表分组子节点
+     */
+    public RichTreeItem<?> getTableTypeChild() {
+        return this.child(ShellDBTableGroupTreeItem.class);
+    }
+
+    /**
+     * 获取视图分组子节点
+     *
+     * @return 视图分组子节点
+     */
+    public RichTreeItem<?> getViewTypeChild() {
+        return this.child(ShellDBViewGroupTreeItem.class);
+    }
+
+    /**
+     * 获取函数分组子节点
+     *
+     * @return 函数分组子节点
+     */
+    public RichTreeItem<?> getFunctionTypeChild() {
+        return this.child(ShellDBFunctionGroupTreeItem.class);
+    }
+
+    /**
+     * 获取过程分组子节点
+     *
+     * @return 过程分组子节点
+     */
+    public RichTreeItem<?> getProcedureTypeChild() {
+        return this.child(ShellDBProcedureGroupTreeItem.class);
+    }
+
+    /**
+     * 获取序列分组子节点
+     *
+     * @return 序列分组子节点
+     */
+    public RichTreeItem<?> getSequenceTypeChild() {
+        return this.child(ShellDBSequenceGroupTreeItem.class);
+    }
+
+    /**
+     * 获取查询分组子节点
+     *
+     * @return 查询分组子节点
+     */
+    public RichTreeItem<?> getQueryTypeChild() {
+        return this.child(ShellDBQueryGroupTreeItem.class);
+    }
+
+    /**
+     * 获取类型分组子节点
+     *
+     * @return 类型分组子节点
+     */
+    public ShellTypesTreeItem getTypeListChild() {
+        return this.child(ShellTypesTreeItem.class);
+    }
+
+    /**
+     * 从分组节点下收集指定类型的子节点
+     *
+     * @param group 分组节点
+     * @param type  子节点类型
+     * @param <T>   子节点类型
+     * @return 子节点列表
+     */
+    private <T> List<T> childItems(Object group, Class<T> type) {
+        List<T> list = new ArrayList<>();
+        if (group == null) {
+            return list;
+        }
+        for (var child : ((RichTreeItem<?>) group).richChildren()) {
+            if (type.isInstance(child)) {
+                list.add(type.cast(child));
+            }
+        }
+        return list;
+    }
+
+    /**
+     * 获取表节点列表
+     *
+     * @return 表节点列表
+     */
+    public List<?> getTableChild() {
+        return this.childItems(this.getTableTypeChild(), ShellDBTreeItem.class);
+    }
+
+    /**
+     * 获取视图节点列表
+     *
+     * @return 视图节点列表
+     */
+    public List<?> getViewChild() {
+        return this.childItems(this.getViewTypeChild(), ShellDBTreeItem.class);
+    }
+
+    /**
+     * 获取索引节点列表
+     *
+     * @return 索引节点列表
+     */
+    public List<ShellIndexTreeItem> getIndexChild() {
+        return this.childItems(this.getIndexTypeChild(), ShellIndexTreeItem.class);
+    }
+
+    /**
+     * 获取函数节点列表
+     *
+     * @return 函数节点列表
+     */
+    public List<?> getFunctionChild() {
+        return this.childItems(this.getFunctionTypeChild(), ShellDBTreeItem.class);
+    }
+
+    /**
+     * 获取过程节点列表
+     *
+     * @return 过程节点列表
+     */
+    public List<?> getProcedureChild() {
+        return this.childItems(this.getProcedureTypeChild(), ShellDBTreeItem.class);
     }
 
     // ===== 索引能力 =====
@@ -428,51 +651,53 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
         }
     }
 
-    /**
-     * 查询主键列
-     *
-     * @param tableName 表名称
-     * @return 主键列
-     */
-    public abstract List<String> selectPrimaryKeys(String tableName);
-
-    /**
-     * 查询函数
-     *
-     * @param functionName 函数名称
-     * @return 函数对象
-     */
-    public abstract DBFunction selectFunction(String functionName);
-
-    /**
-     * 查询过程
-     *
-     * @param procedureName 过程名称
-     * @return 过程对象
-     */
-    public abstract DBProcedure selectProcedure(String procedureName);
-
-    /**
-     * 查询视图
-     *
-     * @param viewName 视图名称
-     * @return 视图对象
-     */
-    public abstract DBView selectView(String viewName);
-
-    /**
-     * 查询表
-     *
-     * @param tableName 表名称
-     * @return 表对象
-     */
-    public abstract DBTable selectTable(String tableName);
-
-    /**
-     * 查询序列
-     *
-     * @param sequenceName 序列名称
-     * @return 序列对象
-     */
-    public abstract DBSequence selectSequence(String sequenceName);
+    // 旧实现：六个查询方法均为「作用域 + 名称」转发，已由 ShellDBSchemaTarget 的默认实现统一提供，
+    // 方言节点保留差异覆写即可，原文注释保留待清理
+//    /**
+//     * 查询主键列
+//     *
+//     * @param tableName 表名称
+//     * @return 主键列
+//     */
+//    public abstract List<String> selectPrimaryKeys(String tableName);
+//
+//    /**
+//     * 查询函数
+//     *
+//     * @param functionName 函数名称
+//     * @return 函数对象
+//     */
+//    public abstract DBFunction selectFunction(String functionName);
+//
+//    /**
+//     * 查询过程
+//     *
+//     * @param procedureName 过程名称
+//     * @return 过程对象
+//     */
+//    public abstract DBProcedure selectProcedure(String procedureName);
+//
+//    /**
+//     * 查询视图
+//     *
+//     * @param viewName 视图名称
+//     * @return 视图对象
+//     */
+//    public abstract DBView selectView(String viewName);
+//
+//    /**
+//     * 查询表
+//     *
+//     * @param tableName 表名称
+//     * @return 表对象
+//     */
+//    public abstract DBTable selectTable(String tableName);
+//
+//    /**
+//     * 查询序列
+//     *
+//     * @param sequenceName 序列名称
+//     * @return 序列对象
+//     */
+//    public abstract DBSequence selectSequence(String sequenceName);
 }

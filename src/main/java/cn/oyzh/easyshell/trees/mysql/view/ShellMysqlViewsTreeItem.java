@@ -51,15 +51,19 @@ public class ShellMysqlViewsTreeItem extends ShellDBViewGroupTreeItem<ShellDBObj
         }
     }
 
-    @Override
-    protected MenuItem createAddMenuItem() {
-        return MenuItemHelper.addView(this::add);
-    }
+    // 旧实现：已由父类 ShellDBViewGroupTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected MenuItem createAddMenuItem() {
+    //        return MenuItemHelper.addView(this::add);
+    //    }
 
+
+    // 旧方法名 add()：已更名为 addView() 以覆写父类模板接口，原文注释保留待清理
     /**
      * 新增视图
      */
-    private void add() {
+    @Override
+    protected void addView() {
         MysqlView view = new MysqlView();
         view.setDbName(this.dbName());
         ShellDBViewEventUtil.designView(view, this.parent());

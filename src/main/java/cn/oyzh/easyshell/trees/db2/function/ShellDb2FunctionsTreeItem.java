@@ -51,15 +51,18 @@ public class ShellDb2FunctionsTreeItem extends ShellDBFunctionGroupTreeItem<Shel
         }
     }
 
-    @Override
-    protected MenuItem createAddMenuItem() {
-        return MenuItemHelper.addFunction(this::addFunction);
-    }
+    // 旧实现：已由父类 ShellDBFunctionGroupTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected MenuItem createAddMenuItem() {
+    //        return MenuItemHelper.addFunction(this::addFunction);
+    //    }
+
 
     /**
      * 新增函数
      */
-    private void addFunction() {
+    @Override
+    protected void addFunction() {
         Db2Function function = new Db2Function();
         function.setDbName(this.dbName());
         function.setSchema(this.schema());

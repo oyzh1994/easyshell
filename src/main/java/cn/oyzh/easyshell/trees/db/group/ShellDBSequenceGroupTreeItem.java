@@ -217,7 +217,14 @@ public abstract class ShellDBSequenceGroupTreeItem<V extends RichTreeItemValue, 
      *
      * @return 新增菜单
      */
-    protected abstract MenuItem createAddMenuItem();
+    protected MenuItem createAddMenuItem() {
+        return MenuItemHelper.addSequence(this::addSequence);
+    }
+
+    /**
+     * 新增序列
+     */
+    protected abstract void addSequence();
 
     /**
      * 创建刷新菜单

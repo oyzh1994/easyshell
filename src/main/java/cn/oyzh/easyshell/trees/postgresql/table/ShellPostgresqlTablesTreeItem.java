@@ -55,40 +55,46 @@ public class ShellPostgresqlTablesTreeItem extends ShellDBTableGroupTreeItem<She
         }
     }
 
-    @Override
-    protected MenuItem createAddMenuItem() {
-        return MenuItemHelper.addTable(this::addTable);
-    }
+    // 旧实现：已由父类 ShellDBTableGroupTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected MenuItem createAddMenuItem() {
+    //        return MenuItemHelper.addTable(this::addTable);
+    //    }
 
-    @Override
-    protected MenuItem createReloadMenuItem() {
-        return MenuItemHelper.reloadData(this::reloadChild);
-    }
+    // 旧实现：已由父类 ShellDBTableGroupTreeItem#createReloadMenuItem 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected MenuItem createReloadMenuItem() {
+    //        return MenuItemHelper.reloadData(this::reloadChild);
+    //    }
 
-    @Override
-    protected void appendMenuItems(List<MenuItem> items) {
-        items.add(MenuItemHelper.exportData(this::exportData));
-        items.add(MenuItemHelper.importData(this::importData));
-    }
+    // 旧实现：已由父类 ShellDBTableGroupTreeItem#appendMenuItems 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected void appendMenuItems(List<MenuItem> items) {
+    //        items.add(MenuItemHelper.exportData(this::exportData));
+    //        items.add(MenuItemHelper.importData(this::importData));
+    //    }
 
     /**
      * 导出数据
      */
-    private void exportData() {
+    @Override
+    protected void exportData() {
         ShellPostgresqlViewFactory.exportData(this.client(), PostgresqlDataAdapter.scopeName(this.parent().dbName(), this.dbName()), null);
     }
 
     /**
      * 导入数据
      */
-    private void importData() {
+    @Override
+    protected void importData() {
         ShellPostgresqlViewFactory.importData(this.client(), PostgresqlDataAdapter.scopeName(this.parent().dbName(), this.dbName()));
     }
 
     /**
      * 新增表
      */
-    private void addTable() {
+    @Override
+    protected void addTable() {
         PostgresqlTable table = new PostgresqlTable();
         table.setDbName(this.dbName());
         table.setSchema(this.schema());

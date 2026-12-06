@@ -63,21 +63,22 @@ public class ShellH2RoutineTreeItem extends ShellDBFunctionTreeItem<ShellDBObjec
         return this.scopeItem();
     }
 
-
     @Override
     protected boolean infoSupported() {
         return false;
     }
 
-    @Override
-    public void open() {
-        this.design();
-    }
+    // 旧实现：已由父类 ShellDBFunctionTreeItem#open/#design 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    public void open() {
+    //        this.design();
+    //    }
 
-    @Override
-    public void design() {
-        this.schemaItem().parent().tabPane().openRoutineDesign(this.value(), this.parent());
-    }
+    // 旧实现：已由父类 ShellDBFunctionTreeItem#open/#design 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    public void design() {
+    //        this.schemaItem().parent().tabPane().openRoutineDesign(this.value(), this.parent());
+    //    }
 
     @Override
     protected String confirmDeleteMessage() {
@@ -86,23 +87,25 @@ public class ShellH2RoutineTreeItem extends ShellDBFunctionTreeItem<ShellDBObjec
                 : ShellI18nHelper.confirmDeleteFunction(this.routineName());
     }
 
-    @Override
-    protected void dropObject() throws Exception {
-        this.client().dropFunction(this.value());
-    }
+    // 旧实现：已由父类 ShellDBFunctionTreeItem#dropObject 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected void dropObject() throws Exception {
+    //        this.client().dropFunction(this.value());
+    //    }
 
     // 已由父类 ShellDBFunctionTreeItem 的统一实现取代（含统一事件发布），原文注释保留待清理。
 //    protected void onDropped() {
 //        this.schemaItem().parent().tabPane().closeFunctionDesignTabs(this.schema(), this.routineName());
 //    }
 
-    @Override
-    protected void renameObject(String oldName, String newName) {
-        this.client().renameFunction(this.dbName(), this.schema(), oldName, newName);
-        H2Routine routine = this.value();
-        this.schemaItem().parent().tabPane().closeFunctionDesignTabs(this.schema(), oldName);
-        this.value().setName(routine.getName());
-    }
+    // 旧实现：直接关闭设计页且包含无效的名称回写，已由父类 ShellDBFunctionTreeItem 的统一实现取代（关闭设计页改由重命名事件处理），原文注释保留待清理。
+//    @Override
+//    protected void renameObject(String oldName, String newName) {
+//        this.client().renameFunction(this.dbName(), this.schema(), oldName, newName);
+//        H2Routine routine = this.value();
+//        this.schemaItem().parent().tabPane().closeFunctionDesignTabs(this.schema(), oldName);
+//        this.value().setName(routine.getName());
+//    }
 
     // 已由父类 ShellDBFunctionTreeItem 的统一实现取代（含统一事件发布），原文注释保留待清理。
 //    protected void onRenamed(String oldName, String newName) {
@@ -132,6 +135,5 @@ public class ShellH2RoutineTreeItem extends ShellDBFunctionTreeItem<ShellDBObjec
     protected ShellInfoDefinition loadFunctionInfo() {
         return null;
     }
-
 
 }

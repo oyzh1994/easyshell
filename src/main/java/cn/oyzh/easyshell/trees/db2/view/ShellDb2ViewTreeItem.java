@@ -52,7 +52,6 @@ public class ShellDb2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeI
         this.setValue(new ShellDBObjectTreeItemValue(this, this::viewName, ViewSVGGlyph::new));
     }
 
-
     /**
      * 获取视图名称
      *
@@ -98,39 +97,45 @@ public class ShellDb2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeI
      *
      * @return 模式节点
      */
+    @Override
     public ShellDb2SchemaTreeItem dbItem() {
         return this.parent().parent();
     }
 
-    @Override
-    public void open() {
-        ShellDBViewEventUtil.viewOpen(this, this.dbItem());
-    }
+    // 旧实现：已由父类 ShellDBViewTreeItem#open/#design 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    public void open() {
+    //        ShellDBViewEventUtil.viewOpen(this, this.dbItem());
+    //    }
 
-    @Override
-    public void design() {
-        ShellDBViewEventUtil.designView(this.value(), this.dbItem());
-    }
+    // 旧实现：已由父类 ShellDBViewTreeItem#open/#design 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    public void design() {
+    //        ShellDBViewEventUtil.designView(this.value(), this.dbItem());
+    //    }
 
-    @Override
-    protected String confirmDeleteMessage() {
-        return ShellI18nHelper.confirmDeleteView(this.viewName());
-    }
+    // 旧实现：已由父类 ShellDBViewTreeItem#confirmDeleteMessage 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected String confirmDeleteMessage() {
+    //        return ShellI18nHelper.confirmDeleteView(this.viewName());
+    //    }
 
-    @Override
-    protected void dropObject() {
-        this.dbItem().dropView(this.value());
-    }
+    // 旧实现：已由父类 ShellDBViewTreeItem#dropObject 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected void dropObject() {
+    //        this.dbItem().dropView(this.value());
+    //    }
 
     // 已由父类 ShellDBViewTreeItem 的统一实现取代（含统一事件发布），原文注释保留待清理。
 //    protected void onDropped() {
 //        ShellDb2EventUtil.dropView(this);
 //    }
 
-    @Override
-    protected void renameObject(String oldName, String newName) {
-        this.dbItem().renameView(oldName, newName);
-    }
+    // 旧实现：已由父类 ShellDBViewTreeItem#renameObject 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected void renameObject(String oldName, String newName) {
+    //        this.dbItem().renameView(oldName, newName);
+    //    }
 
     // 已由父类 ShellDBViewTreeItem 的统一实现取代（含统一事件发布），原文注释保留待清理。
 //    protected void onRenamed(String oldName, String newName) {

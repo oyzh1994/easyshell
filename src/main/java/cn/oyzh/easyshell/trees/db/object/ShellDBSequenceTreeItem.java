@@ -6,7 +6,10 @@ import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceEventUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
+import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTarget;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.fx.db.DBSequence;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.object.DBNameObject;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
@@ -85,8 +88,21 @@ public abstract class ShellDBSequenceTreeItem<V extends RichTreeItemValue, T ext
 
     /**
      * 设计序列
+     * <p>
+     * 方言差异只在事件目标节点，由 {@link #dbItem()} 提供。
      */
-    public abstract void design();
+    public void design() {
+        ShellDBSequenceEventUtil.designSequence(this.value(), this.dbItem());
+    }
+
+    /**
+     * 获取事件目标节点
+     *
+     * @return 所属作用域节点
+     */
+    protected ShellDBTreeItem<?, C> dbItem() {
+        return this.scopeItem();
+    }
 
     /**
      * 克隆序列
@@ -115,12 +131,22 @@ public abstract class ShellDBSequenceTreeItem<V extends RichTreeItemValue, T ext
      *
      * @return 确认文案
      */
-    protected abstract String confirmDeleteMessage();
+    protected String confirmDeleteMessage() {
+        return ShellI18nHelper.confirmDeleteSequence(this.objectName());
+    }
 
     /**
      * 执行删除
      */
-    protected abstract void dropObject() throws Exception;
+    protected void dropObject() throws Exception {
+        DBSequence sequence = (DBSequence) this.value();
+        ShellDBTreeItem<?, C> item = this.dbItem();
+        if (item instanceof ShellDBSchemaTarget target) {
+            target.dropSequence(sequence);
+        } else {
+            this.client().dropSequence(sequence);
+        }
+    }
 
     /**
      * 删除后回调
@@ -135,7 +161,14 @@ public abstract class ShellDBSequenceTreeItem<V extends RichTreeItemValue, T ext
      * @param oldName 原名称
      * @param newName 新名称
      */
-    protected abstract void renameObject(String oldName, String newName);
+    protected void renameObject(String oldName, String newName) {
+        ShellDBTreeItem<?, C> item = this.dbItem();
+        if (item instanceof ShellDBSchemaTarget target) {
+            target.renameSequence(oldName, newName);
+        } else {
+            this.client().renameSequence(this.dbName(), this.schema(), oldName, newName);
+        }
+    }
 
     /**
      * 重命名后回调

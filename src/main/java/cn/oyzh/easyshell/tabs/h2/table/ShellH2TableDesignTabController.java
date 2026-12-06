@@ -1,11 +1,11 @@
 package cn.oyzh.easyshell.tabs.h2.table;
 
+import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.event.h2.ShellH2EventUtil;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.check.H2Check;
@@ -714,7 +714,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
             }
             this.unsaved = false;
             this.newData = false;
-            ShellH2EventUtil.tableChanged(this.client, previousName, targetName);
+            ShellDBTableEventUtil.tableAlerted(targetName, this.dbItem);
             // 初始化信息
             this.initInfo();
             // 重置表格

@@ -38,7 +38,6 @@ public class ShellDamengSequenceTreeItem extends ShellDBSequenceTreeItem<ShellDB
         this.setValue(new ShellDBObjectTreeItemValue(this, this::sequenceName, SequenceSVGGlyph::new));
     }
 
-
     /**
      * 获取序列名称
      *
@@ -84,29 +83,34 @@ public class ShellDamengSequenceTreeItem extends ShellDBSequenceTreeItem<ShellDB
      *
      * @return 模式节点
      */
+    @Override
     public ShellDamengSchemaTreeItem dbItem() {
         return this.parent().parent();
     }
 
-    @Override
-    public void open() {
-        this.design();
-    }
+    // 旧实现：已由父类 ShellDBSequenceTreeItem#open/#design 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    public void open() {
+    //        this.design();
+    //    }
 
-    @Override
-    public void design() {
-        ShellDBSequenceEventUtil.designSequence(this.value(), this.dbItem());
-    }
+    // 旧实现：已由父类 ShellDBSequenceTreeItem#open/#design 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    public void design() {
+    //        ShellDBSequenceEventUtil.designSequence(this.value(), this.dbItem());
+    //    }
 
-    @Override
-    protected String confirmDeleteMessage() {
-        return ShellI18nHelper.confirmDeleteSequence(this.sequenceName());
-    }
+    // 旧实现：已由父类 ShellDBSequenceTreeItem#confirmDeleteMessage 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected String confirmDeleteMessage() {
+    //        return ShellI18nHelper.confirmDeleteSequence(this.sequenceName());
+    //    }
 
-    @Override
-    protected void dropObject() throws SQLException {
-        this.dbItem().dropSequence(this.value());
-    }
+    // 旧实现：已由父类 ShellDBSequenceTreeItem#dropObject 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected void dropObject() throws SQLException {
+    //        this.dbItem().dropSequence(this.value());
+    //    }
 
     // 已由 ShellDBSequenceTreeItem 父类的统一实现取代（含统一事件发布），原文注释保留待清理。
 //    @Override
@@ -114,10 +118,11 @@ public class ShellDamengSequenceTreeItem extends ShellDBSequenceTreeItem<ShellDB
 //        ShellDamengEventUtil.dropSequence(this);
 //    }
 
-    @Override
-    protected void renameObject(String oldName, String newName) {
-        this.dbItem().renameSequence(oldName, newName);
-    }
+    // 旧实现：已由父类 ShellDBSequenceTreeItem#renameObject 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected void renameObject(String oldName, String newName) {
+    //        this.dbItem().renameSequence(oldName, newName);
+    //    }
 
     // 已由 ShellDBSequenceTreeItem 父类的统一实现取代（含统一事件发布），原文注释保留待清理。
 //    @Override

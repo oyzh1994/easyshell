@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.trees.sqlite.terminal;
 
-import cn.oyzh.easyshell.event.sqlite.ShellSqliteEventUtil;
+import cn.oyzh.easyshell.event.db.terminal.ShellDBTerminalEventUtil;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.sqlite.ShellSqliteTreeItem;
@@ -43,6 +43,6 @@ public class ShellSqliteTerminalTreeItem extends ShellSqliteTreeItem<ShellDBObje
 
     @Override
     public void onPrimaryDoubleClick() {
-        ShellSqliteEventUtil.terminalOpen(this.client());
+        ShellDBTerminalEventUtil.terminalOpen(this.parent());
     }
 }

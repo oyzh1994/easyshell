@@ -51,15 +51,19 @@ public class ShellMysqlEventsTreeItem extends ShellDBEventGroupTreeItem<ShellDBO
         }
     }
 
-    @Override
-    protected MenuItem createAddMenuItem() {
-        return MenuItemHelper.addEvent(this::add);
-    }
+    // 旧实现：已由父类 ShellDBEventGroupTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected MenuItem createAddMenuItem() {
+    //        return MenuItemHelper.addEvent(this::add);
+    //    }
 
+
+    // 旧方法名 add()：已更名为 addEvent() 以覆写父类模板接口，原文注释保留待清理
     /**
      * 新增事件
      */
-    private void add() {
+    @Override
+    protected void addEvent() {
         MysqlEvent event = new MysqlEvent();
         event.setDbName(this.dbName());
         ShellDBEventEventUtil.designEvent(event, this.parent());

@@ -1,19 +1,8 @@
 package cn.oyzh.easyshell.trees.mariadb.table;
 
-import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
-import cn.oyzh.fx.db.param.DBTriggerSelectParam;
-import cn.oyzh.fx.db.param.DBColumnSelectParam;
-import cn.oyzh.fx.db.param.DBRecordDeleteParam;
-import cn.oyzh.fx.db.param.DBRecordInsertParam;
-import cn.oyzh.fx.db.param.DBRecordSelectParam;
-import cn.oyzh.fx.db.param.DBRecordUpdateParam;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
-import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
-import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.db.param.DBTableSelectParam;
-import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.check.MariadbCheck;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
@@ -30,6 +19,14 @@ import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbViewFactory;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBRecordDeleteParam;
+import cn.oyzh.fx.db.param.DBRecordInsertParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
+import cn.oyzh.fx.db.param.DBRecordUpdateParam;
+import cn.oyzh.fx.db.param.DBTableSelectParam;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.svg.glyph.database.TableSVGGlyph;
@@ -63,7 +60,6 @@ public class ShellMariadbTableTreeItem extends ShellDBTableTreeItem<ShellDBObjec
         this.setValue(new ShellDBObjectTreeItemValue(this, this::tableName, TableSVGGlyph::new));
     }
 
-
     /**
      * 获取表名称
      *
@@ -78,40 +74,42 @@ public class ShellMariadbTableTreeItem extends ShellDBTableTreeItem<ShellDBObjec
      *
      * @return 数据库节点
      */
+    @Override
     public ShellMariadbDatabaseTreeItem dbItem() {
         return this.parent().parent();
     }
 
     // 旧实现：与 connect() 完全等价（仅别名），已统一为基类 connect()，原文注释保留待清理
-//    /**
-//     * 获取mariadb信息
-//     *
-//     * @return mariadb信息
-//     */
-//    public ShellConnect info() {
-//        return this.parent().info();
-//    }
+    //    /**
+    //     * 获取mariadb信息
+    //     *
+    //     * @return mariadb信息
+    //     */
+    //    public ShellConnect info() {
+    //        return this.parent().info();
+    //    }
 
-    @Override
-    public void open() {
-        ShellDBTableEventUtil.tableOpen(this, this.dbItem());
-    }
-
-    @Override
-    public void design() {
-        this.reloadChild();
-        ShellDBTableEventUtil.designTable(this.value(), this.dbItem());
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem#open/#design 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    public void open() {
+    //        ShellDBTableEventUtil.tableOpen(this, this.dbItem());
+    //    }
+    //
+    //    @Override
+    //    public void design() {
+    //        this.reloadChild();
+    //        ShellDBTableEventUtil.designTable(this.value(), this.dbItem());
+    //    }
 
     @Override
     public void clear() {
-        try {
-            if (MessageBox.confirm(ShellI18nHelper.confirmClearTable(this.tableName()), this.getWindow())) {
+        if (MessageBox.confirm(ShellI18nHelper.confirmClearTable(this.tableName()), this.getWindow())) {
+            try {
                 this.dbItem().clearTable(this.tableName());
                 ShellDBTableEventUtil.tableCleared(this, this.dbItem());
+            } catch (Exception ex) {
+                MessageBox.exception(ex, this.getWindow());
             }
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
         }
     }
 
@@ -127,10 +125,11 @@ public class ShellMariadbTableTreeItem extends ShellDBTableTreeItem<ShellDBObjec
         }
     }
 
-    @Override
-    protected String confirmDeleteMessage() {
-        return ShellI18nHelper.confirmDeleteTable(this.tableName());
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem#confirmDeleteMessage 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected String confirmDeleteMessage() {
+    //        return ShellI18nHelper.confirmDeleteTable(this.tableName());
+    //    }
 
     @Override
     protected void dropObject() {
@@ -138,9 +137,9 @@ public class ShellMariadbTableTreeItem extends ShellDBTableTreeItem<ShellDBObjec
     }
 
     // 已由父类 ShellDBTableTreeItem 的统一实现取代（含统一事件发布），原文注释保留待清理。
-//    protected void onDropped() {
-//        ShellMariadbEventUtil.tableDropped(this, this.dbItem());
-//    }
+    //    protected void onDropped() {
+    //        ShellMariadbEventUtil.tableDropped(this, this.dbItem());
+    //    }
 
     @Override
     protected void renameObject(String oldName, String newName) {
@@ -148,9 +147,9 @@ public class ShellMariadbTableTreeItem extends ShellDBTableTreeItem<ShellDBObjec
     }
 
     // 已由父类 ShellDBTableTreeItem 的统一实现取代（含统一事件发布），原文注释保留待清理。
-//    protected void onRenamed(String oldName, String newName) {
-//        ShellMariadbEventUtil.tableRenamed(oldName, newName, this.dbItem());
-//    }
+    //    protected void onRenamed(String oldName, String newName) {
+    //        ShellMariadbEventUtil.tableRenamed(oldName, newName, this.dbItem());
+    //    }
 
     @Override
     public void dump() {
@@ -184,9 +183,9 @@ public class ShellMariadbTableTreeItem extends ShellDBTableTreeItem<ShellDBObjec
     }
 
     // 已由父类 ShellDBTableTreeItem 的统一实现取代，原文注释保留待清理。
-//    public void showInfo() {
-//        ShellInfoViewFactory.tableInfo(this::loadTableInfo);
-//    }
+    //    public void showInfo() {
+    //        ShellInfoViewFactory.tableInfo(this::loadTableInfo);
+    //    }
 
     @Override
     protected ShellInfoTable loadTableInfo() {
@@ -250,14 +249,14 @@ public class ShellMariadbTableTreeItem extends ShellDBTableTreeItem<ShellDBObjec
     }
 
     // 旧实现：与 connectName() 完全等价（仅别名），已统一为基类 connectName()，原文注释保留待清理
-//    /**
-//     * 获取连接名称
-//     *
-//     * @return 连接名称
-//     */
-//    public String infoName() {
-//        return this.parent().infoName();
-//    }
+    //    /**
+    //     * 获取连接名称
+    //     *
+    //     * @return 连接名称
+    //     */
+    //    public String infoName() {
+    //        return this.parent().infoName();
+    //    }
 
     /**
      * 获取表列列表

@@ -217,7 +217,14 @@ public abstract class ShellDBViewGroupTreeItem<V extends RichTreeItemValue, T ex
      *
      * @return 新增菜单
      */
-    protected abstract MenuItem createAddMenuItem();
+    protected MenuItem createAddMenuItem() {
+        return MenuItemHelper.addView(this::addView);
+    }
+
+    /**
+     * 新增视图
+     */
+    protected abstract void addView();
 
     /**
      * 创建刷新菜单

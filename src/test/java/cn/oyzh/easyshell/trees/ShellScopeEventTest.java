@@ -2,11 +2,15 @@ package cn.oyzh.easyshell.trees;
 
 import cn.oyzh.easyshell.event.db.database.ShellDBDatabaseClosedEvent;
 import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaClosedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableDroppedEvent;
 import cn.oyzh.easyshell.mysql.database.MysqlDatabase;
+import cn.oyzh.easyshell.mysql.table.MysqlTable;
 import cn.oyzh.easyshell.postgresql.database.PostgresqlDatabase;
 import cn.oyzh.easyshell.postgresql.schema.PostgresqlSchema;
 import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
+import cn.oyzh.easyshell.trees.mysql.table.ShellMysqlTableTreeItem;
+import cn.oyzh.easyshell.trees.mysql.table.ShellMysqlTablesTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.ShellPostgresqlTreeView;
 import cn.oyzh.easyshell.trees.postgresql.database.ShellPostgresqlDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
@@ -105,6 +109,30 @@ public class ShellScopeEventTest {
         } finally {
             probe.unregister();
         }
+    }
+
+    /**
+     * 表删除事件与其它对象删除事件一致，从事件数据沿父链解析作用域节点
+     */
+    @Test
+    public void tableDroppedEventResolvesScopeItem() {
+        ShellMysqlTreeView treeView = new ShellMysqlTreeView();
+        MysqlDatabase database = new MysqlDatabase();
+        database.setName("scope_db");
+        ShellMysqlDatabaseTreeItem databaseItem = new ShellMysqlDatabaseTreeItem(database, treeView);
+        treeView.root().addChild(databaseItem);
+        ShellMysqlTablesTreeItem tablesItem = new ShellMysqlTablesTreeItem(treeView);
+        databaseItem.addChild(tablesItem);
+        MysqlTable table = new MysqlTable();
+        table.setName("scope_table");
+        ShellMysqlTableTreeItem tableItem = new ShellMysqlTableTreeItem(table, treeView);
+        tablesItem.addChild(tableItem);
+
+        ShellDBTableDroppedEvent event = new ShellDBTableDroppedEvent();
+        event.data(tableItem);
+
+        assertSame("表删除事件应解析到所属库节点", databaseItem, event.getDbItem());
+        assertTrue("表删除事件应携带表名", "scope_table".equals(event.tableName()));
     }
 
     /**

@@ -13,11 +13,6 @@ import cn.oyzh.event.Event;
 public class ShellDBTableDroppedEvent extends Event<ShellDBTableTreeItem<?, ?, ?, ?>> {
 
     /**
-     * 数据库节点
-     */
-    private ShellDBTreeItem<?, ?> dbItem;
-
-    /**
      * 获取表名称
      *
      * @return 表名称
@@ -28,19 +23,13 @@ public class ShellDBTableDroppedEvent extends Event<ShellDBTableTreeItem<?, ?, ?
 
     /**
      * 获取数据库节点
+     * <p>
+     * 与其它对象删除事件一致，从事件数据沿父链解析作用域节点。
      *
      * @return 数据库节点
      */
+    @SuppressWarnings("unchecked")
     public ShellDBTreeItem<?, ?> getDbItem() {
-        return dbItem;
-    }
-
-    /**
-     * 设置数据库Item
-     *
-     * @param dbItem 数据库Item
-     */
-    public void setDbItem(ShellDBTreeItem<?, ?> dbItem) {
-        this.dbItem = dbItem;
+        return this.data() == null ? null : ((ShellDBTreeItem) this.data()).scopeItem();
     }
 }

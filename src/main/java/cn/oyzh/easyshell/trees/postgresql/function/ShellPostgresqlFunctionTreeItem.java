@@ -47,7 +47,6 @@ public class ShellPostgresqlFunctionTreeItem extends ShellDBFunctionTreeItem<She
         this.setValue(new ShellDBObjectTreeItemValue(this, this::functionName, FunctionSVGGlyph::new));
     }
 
-
     /**
      * 获取函数名称
      *
@@ -93,39 +92,44 @@ public class ShellPostgresqlFunctionTreeItem extends ShellDBFunctionTreeItem<She
      *
      * @return 模式节点
      */
+    @Override
     public ShellPostgresqlSchemaTreeItem dbItem() {
         return this.parent().parent();
     }
 
-    @Override
-    public void open() {
-        this.design();
-    }
+    // 旧实现：已由父类 ShellDBFunctionTreeItem#open/#design 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    public void open() {
+    //        this.design();
+    //    }
 
-    @Override
-    public void design() {
-        ShellDBFunctionEventUtil.designFunction(this.value(), this.dbItem());
-    }
+    // 旧实现：已由父类 ShellDBFunctionTreeItem#open/#design 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    public void design() {
+    //        ShellDBFunctionEventUtil.designFunction(this.value(), this.dbItem());
+    //    }
 
     @Override
     protected String confirmDeleteMessage() {
         return ShellI18nHelper.confirmDeleteFunction(this.functionName());
     }
 
-    @Override
-    protected void dropObject() throws Exception {
-        this.dbItem().dropFunction(this.value());
-    }
+    // 旧实现：已由父类 ShellDBFunctionTreeItem#dropObject 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected void dropObject() throws Exception {
+    //        this.dbItem().dropFunction(this.value());
+    //    }
 
     // 已由父类 ShellDBFunctionTreeItem 的统一实现取代（含统一事件发布），原文注释保留待清理。
 //    protected void onDropped() {
 //        ShellPostgresqlEventUtil.dropFunction(this);
 //    }
 
-    @Override
-    protected void renameObject(String oldName, String newName) {
-        this.dbItem().renameFunction(oldName, newName);
-    }
+    // 旧实现：已由父类 ShellDBFunctionTreeItem#renameObject 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected void renameObject(String oldName, String newName) {
+    //        this.dbItem().renameFunction(oldName, newName);
+    //    }
 
     // 已由父类 ShellDBFunctionTreeItem 的统一实现取代（含统一事件发布），原文注释保留待清理。
 //    protected void onRenamed(String oldName, String newName) {

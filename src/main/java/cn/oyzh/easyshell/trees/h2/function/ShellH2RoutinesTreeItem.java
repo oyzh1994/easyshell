@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.h2.function;
 
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.routine.H2Routine;
@@ -92,21 +93,26 @@ public class ShellH2RoutinesTreeItem extends ShellDBFunctionGroupTreeItem<ShellD
     /**
      * 新增函数
      */
-    private void addFunction() {
+    @Override
+    protected void addFunction() {
         H2Routine function = new H2Routine();
         function.setSchema(this.schema());
         function.setType("FUNCTION");
-        this.parent().parent().tabPane().openRoutineDesign(function, this);
+        // 旧实现：直接调用 tabPane 打开设计页，已统一改为发布 db 层设计事件，原文注释保留待清理
+//        this.parent().parent().tabPane().openRoutineDesign(function, this);
+        ShellDBFunctionEventUtil.designFunction(function, this.parent());
     }
 
     /**
      * 新增过程
      */
-    private void addProcedure() {
+    protected void addProcedure() {
         H2Routine procedure = new H2Routine();
         procedure.setSchema(this.schema());
         procedure.setType("PROCEDURE");
-        this.parent().parent().tabPane().openRoutineDesign(procedure, this);
+        // 旧实现：直接调用 tabPane 打开设计页，已统一改为发布 db 层设计事件，原文注释保留待清理
+//        this.parent().parent().tabPane().openRoutineDesign(procedure, this);
+        ShellDBFunctionEventUtil.designFunction(procedure, this.parent());
     }
 
     /**

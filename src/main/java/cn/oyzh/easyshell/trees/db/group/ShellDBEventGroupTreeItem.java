@@ -217,7 +217,14 @@ public abstract class ShellDBEventGroupTreeItem<V extends RichTreeItemValue, T e
      *
      * @return 新增菜单
      */
-    protected abstract MenuItem createAddMenuItem();
+    protected MenuItem createAddMenuItem() {
+        return MenuItemHelper.addEvent(this::addEvent);
+    }
+
+    /**
+     * 新增事件
+     */
+    protected abstract void addEvent();
 
     /**
      * 创建刷新菜单

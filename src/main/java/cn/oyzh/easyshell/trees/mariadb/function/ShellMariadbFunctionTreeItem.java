@@ -36,7 +36,6 @@ public class ShellMariadbFunctionTreeItem extends ShellDBFunctionTreeItem<ShellD
         this.setValue(new ShellDBObjectTreeItemValue(this, this::functionName, FunctionSVGGlyph::new));
     }
 
-
     /**
      * 获取函数名称
      *
@@ -51,19 +50,22 @@ public class ShellMariadbFunctionTreeItem extends ShellDBFunctionTreeItem<ShellD
      *
      * @return 数据库节点
      */
+    @Override
     public ShellMariadbDatabaseTreeItem dbItem() {
         return this.parent().parent();
     }
 
-    @Override
-    public void open() {
-        this.design();
-    }
+    // 旧实现：已由父类 ShellDBFunctionTreeItem#open/#design 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    public void open() {
+    //        this.design();
+    //    }
 
-    @Override
-    public void design() {
-        ShellDBFunctionEventUtil.designFunction(this.value(), this.dbItem());
-    }
+    // 旧实现：已由父类 ShellDBFunctionTreeItem#open/#design 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    public void design() {
+    //        ShellDBFunctionEventUtil.designFunction(this.value(), this.dbItem());
+    //    }
 
     @Override
     protected String confirmDeleteMessage() {

@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.trees.sqlite.view;
 
+import cn.oyzh.easyshell.event.db.view.ShellDBViewEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.event.sqlite.ShellSqliteEventUtil;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlite.view.SQLiteView;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
@@ -51,9 +51,18 @@ public class ShellSqliteViewsTreeItem extends ShellDBViewGroupTreeItem<ShellDBOb
         }
     }
 
+    // 旧实现：已由父类 ShellDBViewGroupTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected MenuItem createAddMenuItem() {
+    //        return MenuItemHelper.addView(() -> ShellDBViewEventUtil.designView(null, this.parent()));
+    //    }
+
+    /**
+     * 新增视图
+     */
     @Override
-    protected MenuItem createAddMenuItem() {
-        return MenuItemHelper.addView(() -> ShellSqliteEventUtil.designView(this.client(), null));
+    protected void addView() {
+        ShellDBViewEventUtil.designView(null, this.parent());
     }
 
     /**

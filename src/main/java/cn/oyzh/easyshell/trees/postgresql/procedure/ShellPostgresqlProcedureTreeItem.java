@@ -37,7 +37,6 @@ public class ShellPostgresqlProcedureTreeItem extends ShellDBProcedureTreeItem<S
         this.setValue(new ShellDBObjectTreeItemValue(this, this::procedureName, ProcedureSVGGlyph::new));
     }
 
-
     /**
      * 获取过程名称
      *
@@ -83,39 +82,45 @@ public class ShellPostgresqlProcedureTreeItem extends ShellDBProcedureTreeItem<S
      *
      * @return 模式节点
      */
+    @Override
     public ShellPostgresqlSchemaTreeItem dbItem() {
         return this.parent().parent();
     }
 
-    @Override
-    public void open() {
-        this.design();
-    }
+    // 旧实现：已由父类 ShellDBProcedureTreeItem#open/#design 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    public void open() {
+    //        this.design();
+    //    }
 
-    @Override
-    public void design() {
-        ShellDBProcedureEventUtil.designProcedure(this.value(), this.dbItem());
-    }
+    // 旧实现：已由父类 ShellDBProcedureTreeItem#open/#design 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    public void design() {
+    //        ShellDBProcedureEventUtil.designProcedure(this.value(), this.dbItem());
+    //    }
 
-    @Override
-    protected String confirmDeleteMessage() {
-        return ShellI18nHelper.confirmDeleteProcedure(this.procedureName());
-    }
+    // 旧实现：已由父类 ShellDBProcedureTreeItem#confirmDeleteMessage 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected String confirmDeleteMessage() {
+    //        return ShellI18nHelper.confirmDeleteProcedure(this.procedureName());
+    //    }
 
-    @Override
-    protected void dropObject() throws Exception {
-        this.dbItem().dropProcedure(this.value());
-    }
+    // 旧实现：已由父类 ShellDBProcedureTreeItem#dropObject 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected void dropObject() throws Exception {
+    //        this.dbItem().dropProcedure(this.value());
+    //    }
 
     // 已由父类 ShellDBProcedureTreeItem 的统一实现取代（含统一事件发布），原文注释保留待清理。
 //    protected void onDropped() {
 //        ShellPostgresqlEventUtil.dropProcedure(this);
 //    }
 
-    @Override
-    protected void renameObject(String oldName, String newName) {
-        this.dbItem().renameProcedure(oldName, newName);
-    }
+    // 旧实现：已由父类 ShellDBProcedureTreeItem#renameObject 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected void renameObject(String oldName, String newName) {
+    //        this.dbItem().renameProcedure(oldName, newName);
+    //    }
 
     // 已由父类 ShellDBProcedureTreeItem 的统一实现取代（含统一事件发布），原文注释保留待清理。
 //    protected void onRenamed(String oldName, String newName) {

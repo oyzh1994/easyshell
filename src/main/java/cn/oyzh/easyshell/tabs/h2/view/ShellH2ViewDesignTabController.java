@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.h2.view;
 
+import cn.oyzh.easyshell.event.db.view.ShellDBViewEventUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.event.h2.ShellH2EventUtil;
 import cn.oyzh.easyshell.query.h2.ShellH2QueryEditor;
 import cn.oyzh.easyshell.h2.generator.view.H2ViewCreateSqlGenerator;
 import cn.oyzh.easyshell.h2.view.H2View;
@@ -137,7 +137,7 @@ public class ShellH2ViewDesignTabController extends RichTabController {
             this.pendingName = targetName;
             this.unsaved = false;
             NodeGroupUtil.display(this.getTab(), "action3");
-            ShellH2EventUtil.viewChanged(this.client, this.schema, previousName, targetName);
+            ShellDBViewEventUtil.viewAlerted(targetName, this.dbItem);
             this.initPreview();
             this.flushTab();
         } catch (Exception ex) {

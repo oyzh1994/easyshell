@@ -6,7 +6,10 @@ import cn.oyzh.easyshell.event.db.view.ShellDBViewEventUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
+import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTarget;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.fx.db.DBView;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.object.DBNameObject;
@@ -86,13 +89,28 @@ public abstract class ShellDBViewTreeItem<V extends RichTreeItemValue, T extends
 
     /**
      * 打开视图数据
+     * <p>
+     * 方言差异只在事件目标节点，由 {@link #dbItem()} 提供。
      */
-    public abstract void open();
+    public void open() {
+        ShellDBViewEventUtil.viewOpen(this, this.dbItem());
+    }
 
     /**
      * 设计视图
      */
-    public abstract void design();
+    public void design() {
+        ShellDBViewEventUtil.designView(this.value(), this.dbItem());
+    }
+
+    /**
+     * 获取事件目标节点
+     *
+     * @return 所属作用域节点
+     */
+    protected ShellDBTreeItem<?, C> dbItem() {
+        return this.scopeItem();
+    }
 
     /**
      * 导出视图
@@ -129,12 +147,22 @@ public abstract class ShellDBViewTreeItem<V extends RichTreeItemValue, T extends
      *
      * @return 确认文案
      */
-    protected abstract String confirmDeleteMessage();
+    protected String confirmDeleteMessage() {
+        return ShellI18nHelper.confirmDeleteView(this.objectName());
+    }
 
     /**
      * 执行删除
      */
-    protected abstract void dropObject();
+    protected void dropObject() {
+        DBView view = (DBView) this.value();
+        ShellDBTreeItem<?, C> item = this.dbItem();
+        if (item instanceof ShellDBSchemaTarget target) {
+            target.dropView(view);
+        } else {
+            this.client().dropView(view);
+        }
+    }
 
     /**
      * 删除后回调
@@ -149,7 +177,14 @@ public abstract class ShellDBViewTreeItem<V extends RichTreeItemValue, T extends
      * @param oldName 原名称
      * @param newName 新名称
      */
-    protected abstract void renameObject(String oldName, String newName);
+    protected void renameObject(String oldName, String newName) {
+        ShellDBTreeItem<?, C> item = this.dbItem();
+        if (item instanceof ShellDBSchemaTarget target) {
+            target.renameView(oldName, newName);
+        } else {
+            this.client().renameView(this.dbName(), this.schema(), oldName, newName);
+        }
+    }
 
     /**
      * 重命名后回调

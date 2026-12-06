@@ -8,14 +8,15 @@ import cn.oyzh.event.Event;
  *
  * @since 2026-11-03
  */
-public class ShellSqliteTerminalOpenEvent extends Event<ShellSqliteClient> {
+// 已由 db 层统一事件体系取代，原文注释保留待清理。
+//public class ShellSqliteTerminalOpenEvent extends Event<ShellSqliteClient> {
 
-    /**
-     * 获取客户端
-     *
-     * @return 处理结果
-     */
-    public ShellSqliteClient client() {
-        return this.data();
-    }
-}
+//    /**
+//     * 获取客户端
+//     *
+//     * @return 处理结果
+//     */
+//    public ShellSqliteClient client() {
+//        return this.data();
+//    }
+//}

@@ -6,6 +6,7 @@ import cn.oyzh.easyshell.event.db.event.ShellDBEventEventUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBEvent;
 import cn.oyzh.fx.db.object.DBNameObject;
@@ -85,8 +86,21 @@ public abstract class ShellDBEventTreeItem<V extends RichTreeItemValue, T extend
 
     /**
      * 设计事件
+     * <p>
+     * 方言差异只在事件目标节点，由 {@link #dbItem()} 提供。
      */
-    public abstract void design();
+    public void design() {
+        ShellDBEventEventUtil.designEvent(this.value(), this.dbItem());
+    }
+
+    /**
+     * 获取事件目标节点
+     *
+     * @return 所属作用域节点
+     */
+    protected ShellDBTreeItem<?, C> dbItem() {
+        return this.scopeItem();
+    }
 
     /**
      * 克隆事件
@@ -115,7 +129,9 @@ public abstract class ShellDBEventTreeItem<V extends RichTreeItemValue, T extend
      *
      * @return 确认文案
      */
-    protected abstract String confirmDeleteMessage();
+    protected String confirmDeleteMessage() {
+        return ShellI18nHelper.confirmDeleteEvent(this.objectName());
+    }
 
     /**
      * 执行删除

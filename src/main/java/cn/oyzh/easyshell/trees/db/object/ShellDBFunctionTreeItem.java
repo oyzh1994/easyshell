@@ -6,7 +6,9 @@ import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
+import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTarget;
 import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.fx.db.DBFunction;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.object.DBNameObject;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
@@ -33,7 +35,7 @@ import java.util.Objects;
  * @author oyzh
  * @since 2026-12-02
  */
-public abstract class ShellDBFunctionTreeItem<V extends RichTreeItemValue, T extends DBName, C extends ShellBaseClient & DBClient, P extends ShellDBTreeItem<?, C>>
+public abstract class ShellDBFunctionTreeItem<V extends RichTreeItemValue, T extends DBFunction, C extends ShellBaseClient & DBClient, P extends ShellDBTreeItem<?, C>>
         extends ShellDBTreeItem<V, C> {
 
     /**
@@ -86,7 +88,18 @@ public abstract class ShellDBFunctionTreeItem<V extends RichTreeItemValue, T ext
     /**
      * 设计函数
      */
-    public abstract void design();
+    public void design() {
+        ShellDBFunctionEventUtil.designFunction(this.value(), this.dbItem());
+    }
+
+    /**
+     * 获取事件目标节点
+     *
+     * @return 所属作用域节点
+     */
+    protected ShellDBTreeItem<?, C> dbItem() {
+        return this.scopeItem();
+    }
 
     /**
      * 克隆函数
@@ -120,7 +133,14 @@ public abstract class ShellDBFunctionTreeItem<V extends RichTreeItemValue, T ext
     /**
      * 执行删除
      */
-    protected abstract void dropObject() throws Exception;
+    protected void dropObject() throws Exception {
+        ShellDBTreeItem<?, C> item = this.dbItem();
+        if (item instanceof ShellDBSchemaTarget target) {
+            target.dropFunction(this.value());
+        } else {
+            this.client().dropFunction(this.value());
+        }
+    }
 
     /**
      * 删除后回调
@@ -135,7 +155,14 @@ public abstract class ShellDBFunctionTreeItem<V extends RichTreeItemValue, T ext
      * @param oldName 原名称
      * @param newName 新名称
      */
-    protected abstract void renameObject(String oldName, String newName);
+    protected void renameObject(String oldName, String newName) {
+        ShellDBTreeItem<?, C> item = this.dbItem();
+        if (item instanceof ShellDBSchemaTarget target) {
+            target.renameFunction(oldName, newName);
+        } else {
+            this.client().renameFunction(this.dbName(), this.schema(), oldName, newName);
+        }
+    }
 
     /**
      * 重命名后回调

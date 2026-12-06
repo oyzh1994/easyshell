@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.sqlite.view;
 
+import cn.oyzh.easyshell.event.db.view.ShellDBViewEventUtil;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
@@ -10,7 +11,6 @@ import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.event.sqlite.ShellSqliteEventUtil;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
@@ -55,12 +55,12 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
         this.setValue(new ShellDBObjectTreeItemValue(this, this::viewName, ViewSVGGlyph::new));
     }
 
-
     /**
      * 获取数据库树节点
      *
      * @return 数据库树节点
      */
+    @Override
     public ShellSqliteRootTreeItem dbItem() {
         return this.scopeItem();
     }
@@ -264,15 +264,17 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
         return this.client().updateRecord(param);
     }
 
-    @Override
-    public void open() {
-        ShellSqliteEventUtil.viewOpen(this.client(), this.viewName());
-    }
+    // 旧实现：已由父类 ShellDBViewTreeItem#open/#design 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    public void open() {
+    //        ShellDBViewEventUtil.viewOpen(this, this.dbItem());
+    //    }
 
-    @Override
-    public void design() {
-        ShellSqliteEventUtil.designView(this.client(), this.viewName());
-    }
+    // 旧实现：已由父类 ShellDBViewTreeItem#open/#design 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    public void design() {
+    //        ShellDBViewEventUtil.designView(this.value(), this.dbItem());
+    //    }
 
     @Override
     public void export() {
@@ -304,17 +306,18 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
             try {
                 String cloneName = this.viewName() + DBUtil.genCloneName();
                 this.client().cloneView(this.dbName(), null, this.viewName(), cloneName);
-                ShellSqliteEventUtil.viewChanged(this.client(), null, cloneName);
+                ShellDBViewEventUtil.viewAlerted(cloneName, this.dbItem());
             } catch (Exception ex) {
                 MessageBox.exception(ex, this.getWindow());
             }
         });
     }
 
-    @Override
-    protected String confirmDeleteMessage() {
-        return ShellI18nHelper.confirmDeleteView(this.viewName());
-    }
+    // 旧实现：已由父类 ShellDBViewTreeItem#confirmDeleteMessage 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected String confirmDeleteMessage() {
+    //        return ShellI18nHelper.confirmDeleteView(this.viewName());
+    //    }
 
     @Override
     protected void dropObject() {
@@ -327,7 +330,6 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
     @Override
     protected void onDropped() {
         super.onDropped();
-        ShellSqliteEventUtil.viewChanged(this.client(), this.viewName(), null);
     }
 
     @Override
@@ -340,7 +342,6 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
         super.onRenamed(oldName, newName);
         this.value().setColumns(null);
         this.parent().doSort();
-        ShellSqliteEventUtil.viewChanged(this.client(), oldName, newName);
     }
 
     @Override

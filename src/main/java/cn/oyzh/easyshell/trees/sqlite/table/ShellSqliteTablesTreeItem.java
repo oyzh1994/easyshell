@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.trees.sqlite.table;
 
+import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.event.sqlite.ShellSqliteEventUtil;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
@@ -52,20 +52,47 @@ public class ShellSqliteTablesTreeItem extends ShellDBTableGroupTreeItem<ShellDB
         }
     }
 
+    // 旧实现：已由父类 ShellDBTableGroupTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected MenuItem createAddMenuItem() {
+    //        return MenuItemHelper.addTable(() -> ShellDBTableEventUtil.designTable(null, this.parent()));
+    //    }
+
+    /**
+     * 新增表
+     */
     @Override
-    protected MenuItem createAddMenuItem() {
-        return MenuItemHelper.addTable(() -> ShellSqliteEventUtil.designTable(this.client(), null));
+    protected void addTable() {
+        ShellDBTableEventUtil.designTable(null, this.parent());
     }
 
+    // 旧实现：已由父类 ShellDBTableGroupTreeItem#createReloadMenuItem 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected MenuItem createReloadMenuItem() {
+    //        return MenuItemHelper.reloadData(this::reloadChild);
+    //    }
+
+    // 旧实现：已由父类 ShellDBTableGroupTreeItem#appendMenuItems 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected void appendMenuItems(List<MenuItem> items) {
+    //        items.add(MenuItemHelper.exportData(() -> ShellSqliteViewFactory.exportData(this.client(), null)));
+    //        items.add(MenuItemHelper.importData(() -> ShellSqliteViewFactory.importData(this.client());))));
+    //    }
+
+    /**
+     * 导入数据
+     */
     @Override
-    protected MenuItem createReloadMenuItem() {
-        return MenuItemHelper.reloadData(this::reloadChild);
+    protected void importData() {
+        ShellSqliteViewFactory.importData(this.client());
     }
 
+    /**
+     * 导出数据
+     */
     @Override
-    protected void appendMenuItems(List<MenuItem> items) {
-        items.add(MenuItemHelper.exportData(() -> ShellSqliteViewFactory.exportData(this.client(), null)));
-        items.add(MenuItemHelper.importData(() -> ShellSqliteViewFactory.importData(this.client())));
+    protected void exportData() {
+        ShellSqliteViewFactory.exportData(this.client(), null);
     }
 
     /**

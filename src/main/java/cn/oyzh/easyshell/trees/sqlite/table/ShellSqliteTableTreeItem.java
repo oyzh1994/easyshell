@@ -1,16 +1,8 @@
 package cn.oyzh.easyshell.trees.sqlite.table;
 
-import cn.oyzh.fx.db.param.DBColumnSelectParam;
-import cn.oyzh.fx.db.param.DBRecordDeleteParam;
-import cn.oyzh.fx.db.param.DBRecordSelectParam;
-import cn.oyzh.fx.db.param.DBRecordUpdateParam;
-import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
-import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
-import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.event.sqlite.ShellSqliteEventUtil;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
@@ -23,6 +15,12 @@ import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteViewFactory;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBRecordDeleteParam;
+import cn.oyzh.fx.db.param.DBRecordInsertParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
+import cn.oyzh.fx.db.param.DBRecordUpdateParam;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.svg.glyph.database.TableSVGGlyph;
@@ -57,12 +55,12 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
         this.setValue(new ShellDBObjectTreeItemValue(this, this::tableName, TableSVGGlyph::new));
     }
 
-
     /**
      * 获取数据库树节点
      *
      * @return 数据库树节点
      */
+    @Override
     public ShellSqliteRootTreeItem dbItem() {
         return this.scopeItem();
     }
@@ -77,24 +75,24 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
     }
 
     // 旧实现：与 connect() 完全等价（仅别名），已统一为基类 connect()，原文注释保留待清理
-//    /**
-//     * 获取连接信息
-//     *
-//     * @return 连接信息
-//     */
-//    public ShellConnect info() {
-//        return this.parent().info();
-//    }
+    //    /**
+    //     * 获取连接信息
+    //     *
+    //     * @return 连接信息
+    //     */
+    //    public ShellConnect info() {
+    //        return this.parent().info();
+    //    }
 
     // 旧实现：与 connectName() 完全等价（仅别名），已统一为基类 connectName()，原文注释保留待清理
-//    /**
-//     * 获取连接名称
-//     *
-//     * @return 连接名称
-//     */
-//    public String infoName() {
-//        return this.parent().infoName();
-//    }
+    //    /**
+    //     * 获取连接名称
+    //     *
+    //     * @return 连接名称
+    //     */
+    //    public String infoName() {
+    //        return this.parent().infoName();
+    //    }
 
     /**
      * 获取字段列表
@@ -251,46 +249,51 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
         return this.client().updateRecord(param);
     }
 
-    @Override
-    public void open() {
-        ShellSqliteEventUtil.tableOpen(this.client(), this.tableName());
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem#open/#design 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    public void open() {
+    //        ShellSqliteEventUtil.tableOpen(this.client(), this.tableName());
+    //    }
+    //
+    //    @Override
+    //    public void design() {
+    //        ShellSqliteEventUtil.designTable(this.client(), this.tableName());
+    //    }
 
     @Override
-    public void design() {
-        ShellSqliteEventUtil.designTable(this.client(), this.tableName());
+    protected boolean reloadBeforeDesign() {
+        return false;
     }
 
     @Override
     public void clear() {
-        if (!MessageBox.confirm(ShellI18nHelper.confirmClearTable(this.tableName()), this.getWindow())) {
-            return;
-        }
-        try {
-            this.client().clearTable(this.dbName(), null, this.tableName());
-            ShellSqliteEventUtil.tableChanged(this.client(), this.tableName(), this.tableName());
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
+        if (MessageBox.confirm(ShellI18nHelper.confirmClearTable(this.tableName()), this.getWindow())) {
+            try {
+                this.client().clearTable(this.dbName(), null, this.tableName());
+                ShellDBTableEventUtil.tableCleared(this, this.dbItem());
+            } catch (Exception ex) {
+                MessageBox.exception(ex, this.getWindow());
+            }
         }
     }
 
     @Override
     public void truncate() {
-        if (!MessageBox.confirm(ShellI18nHelper.confirmTruncateTable(this.tableName()), this.getWindow())) {
-            return;
-        }
-        try {
-            this.client().truncateTable(this.dbName(), null, this.tableName());
-            ShellSqliteEventUtil.tableChanged(this.client(), this.tableName(), this.tableName());
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
+        if (MessageBox.confirm(ShellI18nHelper.confirmTruncateTable(this.tableName()), this.getWindow())) {
+            try {
+                this.client().truncateTable(this.dbName(), null, this.tableName());
+                ShellDBTableEventUtil.tableTruncated(this, this.dbItem());
+            } catch (Exception ex) {
+                MessageBox.exception(ex, this.getWindow());
+            }
         }
     }
 
-    @Override
-    protected String confirmDeleteMessage() {
-        return ShellI18nHelper.confirmDeleteTable(this.tableName());
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem#confirmDeleteMessage 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected String confirmDeleteMessage() {
+    //        return ShellI18nHelper.confirmDeleteTable(this.tableName());
+    //    }
 
     @Override
     protected void dropObject() {
@@ -300,7 +303,6 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
     @Override
     protected void onDropped() {
         super.onDropped();
-        ShellSqliteEventUtil.tableChanged(this.client(), this.tableName(), null);
     }
 
     @Override
@@ -313,7 +315,6 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
         super.onRenamed(oldName, newName);
         this.clearColumns();
         this.parent().doSort();
-        ShellSqliteEventUtil.tableChanged(this.client(), oldName, newName);
     }
 
     @Override
@@ -332,7 +333,7 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
             try {
                 String cloneName = this.tableName() + DBUtil.genCloneName();
                 this.client().cloneTable(this.dbName(), null, this.tableName(), cloneName, includeRecords);
-                ShellSqliteEventUtil.tableChanged(this.client(), null, cloneName);
+                ShellDBTableEventUtil.tableAlerted(cloneName, this.dbItem());
             } catch (Exception ex) {
                 MessageBox.exception(ex, this.getWindow());
             }
@@ -340,11 +341,11 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
     }
 
     // 已由父类统一实现，原文注释保留待清理。
-//    @Override
-//    public void showInfo() {
-//        super.showInfo();
-//        ShellInfoViewFactory.tableInfo(this::loadTableInfo);
-//    }
+    //    @Override
+    //    public void showInfo() {
+    //        super.showInfo();
+    //        ShellInfoViewFactory.tableInfo(this::loadTableInfo);
+    //    }
 
     @Override
     protected ShellInfoTable loadTableInfo() {

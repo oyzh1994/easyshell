@@ -217,7 +217,14 @@ public abstract class ShellDBProcedureGroupTreeItem<V extends RichTreeItemValue,
      *
      * @return 新增菜单
      */
-    protected abstract MenuItem createAddMenuItem();
+    protected MenuItem createAddMenuItem() {
+        return MenuItemHelper.addProcedure(this::addProcedure);
+    }
+
+    /**
+     * 新增过程
+     */
+    protected abstract void addProcedure();
 
     /**
      * 创建刷新菜单
