@@ -4,7 +4,6 @@ import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.procedure.Db2Procedure;
-import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
@@ -140,22 +139,18 @@ public class ShellDb2ProcedureTreeItem extends ShellDBProcedureTreeItem<ShellDBO
         }
     }
 
-    @Override
-    public void showInfo() {
-        ShellInfoViewFactory.procedureInfo(this::loadProcedureInfo);
-    }
+//    @Override
+//    public void showInfo() {
+//        ShellInfoViewFactory.procedureInfo(this::loadProcedureInfo);
+//    }
 
-    /**
-     * 加载过程信息
-     *
-     * @return 过程信息
-     */
-    private ShellInfoDefinition loadProcedureInfo() {
+    @Override
+    protected ShellInfoDefinition loadProcedureInfo() {
         Db2Procedure procedure = this.dbItem().selectProcedure(this.procedureName());
         if (procedure == null) {
             return null;
         }
-        return ShellInfoDefinition.of(DBDialect.DB2, procedure.getName())
+        return ShellInfoDefinition.of(this.dialect(), procedure.getName())
                 .definition(procedure.getDefinition())
                 .createDefinition(procedure.getCreateDefinition());
     }

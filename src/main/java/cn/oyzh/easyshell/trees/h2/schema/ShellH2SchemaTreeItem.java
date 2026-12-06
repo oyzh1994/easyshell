@@ -4,7 +4,9 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.index.H2Index;
+import cn.oyzh.easyshell.h2.routine.H2Routine;
 import cn.oyzh.easyshell.h2.schema.H2Schema;
+import cn.oyzh.easyshell.h2.sequence.H2Sequence;
 import cn.oyzh.easyshell.h2.table.H2Table;
 import cn.oyzh.easyshell.h2.trigger.H2Trigger;
 import cn.oyzh.easyshell.h2.view.H2View;
@@ -25,6 +27,7 @@ import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 import cn.oyzh.fx.db.param.DBViewAlertParam;
 import cn.oyzh.fx.db.param.DBViewCreateParam;
 import cn.oyzh.fx.gui.svg.glyph.database.SchemaSVGGlyph;
@@ -145,6 +148,38 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
     @Override
     public DBTrigger newTrigger() {
         return new H2Trigger();
+    }
+
+    // ===== 对象查询 =====
+
+    @Override
+    public List<String> selectPrimaryKeys(String tableName) {
+        return this.client().selectPrimaryKeys(this.dbName(), this.schema(), tableName);
+    }
+
+    @Override
+    public H2Routine selectFunction(String functionName) {
+        return this.client().selectFunction(this.dbName(), this.schema(), functionName);
+    }
+
+    @Override
+    public H2Routine selectProcedure(String procedureName) {
+        return this.client().selectProcedure(this.dbName(), this.schema(), procedureName);
+    }
+
+    @Override
+    public H2View selectView(String viewName) {
+        return this.client().selectView(this.dbName(), this.schema(), viewName);
+    }
+
+    @Override
+    public H2Table selectTable(String tableName) {
+        return this.client().selectTable(this.dbName(), this.schema(), tableName);
+    }
+
+    @Override
+    public H2Sequence selectSequence(String sequenceName) {
+        return this.client().selectSequence(new DBSequenceSelectParam(this.dbName(), this.schema(), sequenceName));
     }
 
     // ===== 分组节点 =====

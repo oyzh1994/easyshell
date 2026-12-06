@@ -108,22 +108,18 @@ public class ShellMysqlProcedureTreeItem extends ShellDBProcedureTreeItem<ShellD
         }
     }
 
-    @Override
-    public void showInfo() {
-        ShellInfoViewFactory.procedureInfo(this::loadProcedureInfo);
-    }
+//    @Override
+//    public void showInfo() {
+//        ShellInfoViewFactory.procedureInfo(this::loadProcedureInfo);
+//    }
 
-    /**
-     * 加载过程信息
-     *
-     * @return 过程信息
-     */
-    private ShellInfoDefinition loadProcedureInfo() {
+    @Override
+    protected ShellInfoDefinition loadProcedureInfo() {
         MysqlProcedure procedure = this.dbItem().selectProcedure(this.procedureName());
         if (procedure == null) {
             return null;
         }
-        return ShellInfoDefinition.of(DBDialect.MYSQL, procedure.getName())
+        return ShellInfoDefinition.of(this.dialect(), procedure.getName())
                 .comment(procedure.getComment())
                 .definition(procedure.getDefinition())
                 .createDefinition(procedure.getCreateDefinition());

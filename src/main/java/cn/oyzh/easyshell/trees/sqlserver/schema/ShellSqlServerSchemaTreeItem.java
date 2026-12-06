@@ -428,12 +428,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
         return param;
     }
 
-    /**
-     * 查询主键列
-     *
-     * @param tableName 表名称
-     * @return 主键列
-     */
+    @Override
     public List<String> selectPrimaryKeys(String tableName) {
         return this.client().selectPrimaryKeys(this.dbName(), this.schema(), tableName);
     }
@@ -580,22 +575,12 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
         this.client().dropFunction(function);
     }
 
-    /**
-     * 查询函数
-     *
-     * @param functionName 函数名称
-     * @return 函数对象
-     */
+    @Override
     public SqlServerFunction selectFunction(String functionName) {
         return this.client().selectFunction(this.dbName(), this.schema(), functionName);
     }
 
-    /**
-     * 查询过程
-     *
-     * @param procedureName 过程名称
-     * @return 过程对象
-     */
+    @Override
     public SqlServerProcedure selectProcedure(String procedureName) {
         return this.client().selectProcedure(this.dbName(), this.schema(), procedureName);
     }
@@ -635,22 +620,12 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
         this.client().dropProcedure(procedure);
     }
 
-    /**
-     * 查询视图
-     *
-     * @param viewName 视图名称
-     * @return 视图对象
-     */
+    @Override
     public SqlServerView selectView(String viewName) {
         return this.client().selectView(this.dbName(), this.schema(), viewName);
     }
 
-    /**
-     * 查询表
-     *
-     * @param tableName 表名称
-     * @return 表对象
-     */
+    @Override
     public SqlServerTable selectTable(String tableName) {
         return this.client().selectTable(this.dbName(), this.schema(), tableName);
     }
@@ -834,12 +809,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
         this.client().cloneSequence(this.dbName(), this.schema(), sequenceName, newSequenceName);
     }
 
-    /**
-     * 查询序列
-     *
-     * @param sequenceName 序列名称
-     * @return 序列对象
-     */
+    @Override
     public SqlServerSequence selectSequence(String sequenceName) {
         return this.client().selectSequence(new DBSequenceSelectParam(this.dbName(), this.schema(), sequenceName));
     }

@@ -1,13 +1,7 @@
 package cn.oyzh.easyshell.trees.postgresql.schema;
-import cn.oyzh.fx.db.DBChecks;
-import cn.oyzh.fx.db.DBForeignKeys;
-import cn.oyzh.fx.db.DBIndexs;
-import cn.oyzh.fx.db.DBTriggers;
 
 import cn.oyzh.easyshell.db.data.adapter.PostgresqlDataAdapter;
-import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
-//import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.check.PostgresqlCheck;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
@@ -29,12 +23,12 @@ import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
 import cn.oyzh.easyshell.trees.index.ShellIndexTreeItem;
 import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
+import cn.oyzh.easyshell.trees.postgresql.database.ShellPostgresqlDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.function.ShellPostgresqlFunctionTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.function.ShellPostgresqlFunctionsTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.procedure.ShellPostgresqlProcedureTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.procedure.ShellPostgresqlProceduresTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.query.ShellPostgresqlQueriesTreeItem;
-import cn.oyzh.easyshell.trees.postgresql.database.ShellPostgresqlDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.sequence.ShellPostgresqlSequencesTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.table.ShellPostgresqlTableTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.table.ShellPostgresqlTablesTreeItem;
@@ -44,21 +38,28 @@ import cn.oyzh.easyshell.trees.postgresql.view.ShellPostgresqlViewsTreeItem;
 import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
 import cn.oyzh.easyshell.trees.type.ShellTypesTreeItem;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlViewFactory;
+import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.DBForeignKeys;
 import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.DBIndexs;
 import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.fx.db.DBTriggers;
 import cn.oyzh.fx.db.DBTypeDefinition;
-import cn.oyzh.fx.db.param.DBTriggerSelectParam;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
+import cn.oyzh.fx.db.param.DBProcedureAlertParam;
+import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBSequenceAlertParam;
-import cn.oyzh.fx.db.param.DBProcedureAlertParam;
-import cn.oyzh.fx.db.param.DBProcedureCreateParam;
-import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
+import cn.oyzh.fx.db.param.DBTypeSelectParam;
 import cn.oyzh.fx.db.param.DBViewAlertParam;
 import cn.oyzh.fx.db.param.DBViewCreateParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
@@ -66,12 +67,11 @@ import cn.oyzh.fx.gui.svg.glyph.database.SchemaSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import javafx.scene.control.TreeItem;
 
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-import java.sql.SQLException;
-import cn.oyzh.fx.db.param.DBSequenceSelectParam;
-import cn.oyzh.fx.db.param.DBTypeSelectParam;
+//import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 
 /**
  * Postgresql数据库树模式节点
@@ -110,37 +110,37 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
         return items;
     }
 
-//    @Override
-//    protected String confirmDeleteMessage() {
-//        return ShellI18nHelper.confirmDeleteSchema(this.schema());
-//    }
+    //    @Override
+    //    protected String confirmDeleteMessage() {
+    //        return ShellI18nHelper.confirmDeleteSchema(this.schema());
+    //    }
 
     // 旧实现：与基类默认实现完全一致（client().dropSchema(dbName, schema)），已由 ShellDBSchemaTreeItem#dropScope() 提供，原文注释保留待清理
-//    @Override
-//    protected boolean dropScope() {
-//        return this.client().dropSchema(this.dbName(), this.schema());
-//    }
+    //    @Override
+    //    protected boolean dropScope() {
+    //        return this.client().dropSchema(this.dbName(), this.schema());
+    //    }
 
     // 旧实现：与基类默认实现完全一致（只发模式事件），已由 ShellDBSchemaTreeItem#onClosed()/onDropped() 提供，原文注释保留待清理
-//    @Override
-//    protected void onDropped() {
-//        ShellPostgresqlEventUtil.schemaDropped(this);
-//    }
+    //    @Override
+    //    protected void onDropped() {
+    //        ShellPostgresqlEventUtil.schemaDropped(this);
+    //    }
 
-//    @Override
-//    protected void onClosed() {
-//        ShellPostgresqlEventUtil.schemaClosed(this);
-//    }
+    //    @Override
+    //    protected void onClosed() {
+    //        ShellPostgresqlEventUtil.schemaClosed(this);
+    //    }
 
     @Override
     public void editDB() {
         ShellPostgresqlViewFactory.updateSchema(this.value(), this.parent());
     }
 
-//    @Override
-//    protected void dump() {
-//        ShellPostgresqlViewFactory.dumpData(this.client(), PostgresqlDataAdapter.scopeName(this.dbName(), this.schema()), null, 1);
-//    }
+    //    @Override
+    //    protected void dump() {
+    //        ShellPostgresqlViewFactory.dumpData(this.client(), PostgresqlDataAdapter.scopeName(this.dbName(), this.schema()), null, 1);
+    //    }
 
     /**
      * 数据操作使用的作用域名称
@@ -155,25 +155,25 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
     }
 
     // 旧实现：与基类默认实现完全一致（只按作用域转发到数据页面），已由 ShellDBSchemaTreeItem#runSqlFile()/transportData() 提供，原文注释保留待清理
-//    @Override
-//    protected void runSqlFile() {
-//        ShellPostgresqlViewFactory.runSqlFile(this.client(), PostgresqlDataAdapter.scopeName(this.dbName(), this.schema()));
-//    }
+    //    @Override
+    //    protected void runSqlFile() {
+    //        ShellPostgresqlViewFactory.runSqlFile(this.client(), PostgresqlDataAdapter.scopeName(this.dbName(), this.schema()));
+    //    }
 
-//    @Override
-//    protected void transportData() {
-//        ShellPostgresqlViewFactory.transportData(this.connect(), PostgresqlDataAdapter.scopeName(this.dbName(), this.schema()));
-//    }
+    //    @Override
+    //    protected void transportData() {
+    //        ShellPostgresqlViewFactory.transportData(this.connect(), PostgresqlDataAdapter.scopeName(this.dbName(), this.schema()));
+    //    }
 
     // 旧实现：模式名改由 ShellDBSchemaTreeItem#schema() 统一自报，原文注释保留待清理
-//    /**
-//     * 获取模式名称
-//     *
-//     * @return 模式名称
-//     */
-//    public String schema() {
-//        return this.scopeName();
-//    }
+    //    /**
+    //     * 获取模式名称
+    //     *
+    //     * @return 模式名称
+    //     */
+    //    public String schema() {
+    //        return this.scopeName();
+    //    }
 
     /**
      * 获取用户名
@@ -422,12 +422,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
         return param;
     }
 
-    /**
-     * 查询主键列
-     *
-     * @param tableName 表名称
-     * @return 主键列
-     */
+    @Override
     public List<String> selectPrimaryKeys(String tableName) {
         return this.client().selectPrimaryKeys(this.dbName(), this.schema(), tableName);
     }
@@ -574,22 +569,12 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
         this.client().dropFunction(function);
     }
 
-    /**
-     * 查询函数
-     *
-     * @param functionName 函数名称
-     * @return 函数对象
-     */
+    @Override
     public PostgresqlFunction selectFunction(String functionName) {
         return this.client().selectFunction(this.dbName(), this.schema(), functionName);
     }
 
-    /**
-     * 查询过程
-     *
-     * @param procedureName 过程名称
-     * @return 过程对象
-     */
+    @Override
     public PostgresqlProcedure selectProcedure(String procedureName) {
         return this.client().selectProcedure(this.dbName(), this.schema(), procedureName);
     }
@@ -629,22 +614,12 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
         this.client().dropProcedure(procedure);
     }
 
-    /**
-     * 查询视图
-     *
-     * @param viewName 视图名称
-     * @return 视图对象
-     */
+    @Override
     public PostgresqlView selectView(String viewName) {
         return this.client().selectView(this.dbName(), this.schema(), viewName);
     }
 
-    /**
-     * 查询表
-     *
-     * @param tableName 表名称
-     * @return 表对象
-     */
+    @Override
     public PostgresqlTable selectTable(String tableName) {
         return this.client().selectTable(this.dbName(), this.schema(), tableName);
     }
@@ -828,12 +803,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
         this.client().cloneSequence(this.dbName(), this.schema(), sequenceName, newSequenceName);
     }
 
-    /**
-     * 查询序列
-     *
-     * @param sequenceName 序列名称
-     * @return 序列对象
-     */
+    @Override
     public PostgresqlSequence selectSequence(String sequenceName) {
         return this.client().selectSequence(new DBSequenceSelectParam(this.dbName(), this.schema(), sequenceName));
     }

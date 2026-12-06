@@ -1,6 +1,8 @@
 package cn.oyzh.easyshell.trees.db.object;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.fx.db.DBClient;
@@ -95,6 +97,7 @@ public abstract class ShellDBProcedureTreeItem<V extends RichTreeItemValue, T ex
      * 查看过程信息
      */
     public void showInfo() {
+        ShellInfoViewFactory.procedureInfo(this::loadProcedureInfo);
     }
 
     /**
@@ -226,8 +229,15 @@ public abstract class ShellDBProcedureTreeItem<V extends RichTreeItemValue, T ex
         this.loadChild();
     }
 
-    @Override
-    public boolean itemVisible() {
-        return this.isVisible();
-    }
+    //    @Override
+    //    public boolean itemVisible() {
+    //        return this.isVisible();
+    //    }
+
+    /**
+     * 加载过程信息
+     *
+     * @return 过程信息
+     */
+    protected abstract ShellInfoDefinition loadProcedureInfo();
 }

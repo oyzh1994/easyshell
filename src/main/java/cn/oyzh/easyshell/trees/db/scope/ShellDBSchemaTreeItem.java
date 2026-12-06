@@ -13,9 +13,14 @@ import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
 import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.fx.db.DBFunction;
 import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.db.DBName;
+import cn.oyzh.fx.db.DBProcedure;
+import cn.oyzh.fx.db.DBSequence;
+import cn.oyzh.fx.db.DBTable;
 import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.fx.db.DBView;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 // 旧实现（dump 里拼「库.模式」）依赖以下 import，随实现一并注释保留待清理：
@@ -422,4 +427,52 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
             typeChild.refresh();
         }
     }
+
+    /**
+     * 查询主键列
+     *
+     * @param tableName 表名称
+     * @return 主键列
+     */
+    public abstract List<String> selectPrimaryKeys(String tableName);
+
+    /**
+     * 查询函数
+     *
+     * @param functionName 函数名称
+     * @return 函数对象
+     */
+    public abstract DBFunction selectFunction(String functionName);
+
+    /**
+     * 查询过程
+     *
+     * @param procedureName 过程名称
+     * @return 过程对象
+     */
+    public abstract DBProcedure selectProcedure(String procedureName);
+
+    /**
+     * 查询视图
+     *
+     * @param viewName 视图名称
+     * @return 视图对象
+     */
+    public abstract DBView selectView(String viewName);
+
+    /**
+     * 查询表
+     *
+     * @param tableName 表名称
+     * @return 表对象
+     */
+    public abstract DBTable selectTable(String tableName);
+
+    /**
+     * 查询序列
+     *
+     * @param sequenceName 序列名称
+     * @return 序列对象
+     */
+    public abstract DBSequence selectSequence(String sequenceName);
 }
