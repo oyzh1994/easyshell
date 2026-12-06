@@ -33,7 +33,7 @@ public class ShellMariadbFunctionsTreeItem extends ShellDBFunctionGroupTreeItem<
 
     @Override
     protected List<MariadbFunction> selectItems() {
-        return this.client().selectFunctionsSimple(this.dbName(), null);
+        return this.client().selectFunctionsSimple(this.dbName(), this.schema());
     }
 
     @Override

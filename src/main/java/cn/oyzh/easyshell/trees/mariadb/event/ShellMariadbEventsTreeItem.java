@@ -35,7 +35,7 @@ public class ShellMariadbEventsTreeItem extends ShellDBEventGroupTreeItem<ShellD
 
     @Override
     protected List<MariadbEvent> selectItems() {
-        return this.client().selectEventsSimple(this.dbName(), null);
+        return this.client().selectEventsSimple(this.dbName(), this.schema());
     }
 
     @Override

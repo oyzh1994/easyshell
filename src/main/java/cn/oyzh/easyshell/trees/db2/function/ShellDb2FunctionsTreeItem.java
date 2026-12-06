@@ -33,7 +33,7 @@ public class ShellDb2FunctionsTreeItem extends ShellDBFunctionGroupTreeItem<Shel
 
     @Override
     protected List<Db2Function> selectItems() {
-        return this.client().selectFunctionsSimple(this.dbName(),this.scopeName());
+        return this.client().selectFunctionsSimple(this.dbName(), this.schema());
     }
 
     @Override

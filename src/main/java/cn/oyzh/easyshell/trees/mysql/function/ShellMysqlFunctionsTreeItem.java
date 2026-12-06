@@ -33,7 +33,7 @@ public class ShellMysqlFunctionsTreeItem extends ShellDBFunctionGroupTreeItem<Sh
 
     @Override
     protected List<MysqlFunction> selectItems() {
-        return this.client().selectFunctionsSimple(this.dbName(),this.schema());
+        return this.client().selectFunctionsSimple(this.dbName(), this.schema());
     }
 
     @Override

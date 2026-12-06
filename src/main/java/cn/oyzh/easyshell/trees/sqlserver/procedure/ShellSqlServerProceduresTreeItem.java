@@ -34,8 +34,7 @@ public class ShellSqlServerProceduresTreeItem extends ShellDBProcedureGroupTreeI
     @Override
     protected List<SqlServerProcedure> selectItems() {
         // 父节点为模式节点：dbName() 取所属库名，schema() 取模式名
-        ShellSqlServerSchemaTreeItem parent = this.parent();
-        return this.client().selectProceduresSimple(parent == null ? null : parent.dbName(), this.dbName());
+        return this.client().selectProceduresSimple(this.dbName(), this.schema());
     }
 
     @Override

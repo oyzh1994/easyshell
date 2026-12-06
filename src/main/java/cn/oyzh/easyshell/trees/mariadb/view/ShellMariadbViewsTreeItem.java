@@ -33,7 +33,7 @@ public class ShellMariadbViewsTreeItem extends ShellDBViewGroupTreeItem<ShellDBO
 
     @Override
     protected List<MariadbView> selectItems() {
-        return this.client().selectViewsSimple(this.dbName(), null);
+        return this.client().selectViewsSimple(this.dbName(), this.schema());
     }
 
     @Override

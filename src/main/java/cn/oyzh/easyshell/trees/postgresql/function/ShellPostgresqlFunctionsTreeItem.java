@@ -34,8 +34,7 @@ public class ShellPostgresqlFunctionsTreeItem extends ShellDBFunctionGroupTreeIt
     @Override
     protected List<PostgresqlFunction> selectItems() {
         // 父节点为模式节点：dbName() 取所属库名，schema() 取模式名
-        ShellPostgresqlSchemaTreeItem parent = this.parent();
-        return this.client().selectFunctionsSimple(parent == null ? null : parent.dbName(), this.dbName());
+        return this.client().selectFunctionsSimple(this.dbName(), this.schema());
     }
 
     @Override

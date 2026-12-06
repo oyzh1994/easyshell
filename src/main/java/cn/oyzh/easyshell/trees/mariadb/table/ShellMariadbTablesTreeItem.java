@@ -33,7 +33,7 @@ public class ShellMariadbTablesTreeItem extends ShellDBTableGroupTreeItem<ShellD
 
     @Override
     protected List<MariadbTable> selectItems() {
-        return this.client().selectTablesSimple(this.dbName(), null);
+        return this.client().selectTablesSimple(this.dbName(), this.schema());
     }
 
     @Override

@@ -1156,6 +1156,47 @@ public class ShellTreeArchitectureTest {
     }
 
     /**
+     * 分组节点必须用统一的作用域写法查询对象
+     * <p>
+     * 分组节点挂在模式节点下，作用域两个维度都沿父链解析：{@code this.dbName()} 取所属库名
+     * （单层方言没有库维度时为 {@code null}），{@code this.schema()} 取所属模式名。
+     * 统一写 {@code (this.dbName(), this.schema())} 后，交由 {@code DBClient#applyScope}
+     * 按方言折算：分层方言（PostgreSQL、SQL Server）两者都写入，单层方言取模式名，
+     * 库级方言（MySQL、MariaDB）取库名。
+     * <p>
+     * 曾经出现过的漂移写法包括把 {@code this.dbName()} 填进 schema 位、第二位写死
+     * {@code null}、改用 {@code scopeName()}、以及 {@code parent == null ? null : parent.dbName()}
+     * 这种与 {@code this.dbName()} 等价的写法，统一后一律不允许回流。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void groupNodesUseUnifiedScopeQuery() throws Exception {
+        Pattern unified = Pattern.compile("select\\w+Simple\\(this\\.dbName\\(\\), this\\.schema\\(\\)\\);\\s*$");
+        List<String> violations = new ArrayList<>();
+        int checked = 0;
+        for (String dialect : DIALECTS) {
+            for (String family : OBJECT_FAMILIES) {
+                Path dir = Path.of("src/main/java/cn/oyzh/easyshell/trees", dialect, family);
+                if (!Files.isDirectory(dir)) {
+                    continue;
+                }
+                for (Path file : this.list(dir, "sTreeItem.java")) {
+                    String source = stripComments(Files.readString(file));
+                    for (String line : source.split("\n")) {
+                        if (line.contains("Simple(") && !unified.matcher(line).find()) {
+                            violations.add(file + " -> " + line.trim());
+                        }
+                    }
+                    checked++;
+                }
+            }
+        }
+        assertTrue("未检查到分组节点", checked > 0);
+        assertTrue("分组节点未用统一作用域写法: " + violations, violations.isEmpty());
+    }
+
+    /**
      * 方言对象节点不得重复实现克隆遮罩模板
      * <p>
      * 遮罩由各对象父类的 cloneObject() 统一提供，方言只实现 doCloneXxx()。

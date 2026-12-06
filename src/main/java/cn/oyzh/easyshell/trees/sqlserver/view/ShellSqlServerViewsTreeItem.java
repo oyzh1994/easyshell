@@ -34,8 +34,7 @@ public class ShellSqlServerViewsTreeItem extends ShellDBViewGroupTreeItem<ShellD
     @Override
     protected List<SqlServerView> selectItems() {
         // 父节点为模式节点：dbName() 取所属库名，schema() 取模式名
-        ShellSqlServerSchemaTreeItem parent = this.parent();
-        return this.client().selectViewsSimple(parent == null ? null : parent.dbName(), this.dbName());
+        return this.client().selectViewsSimple(this.dbName(), this.schema());
     }
 
     @Override

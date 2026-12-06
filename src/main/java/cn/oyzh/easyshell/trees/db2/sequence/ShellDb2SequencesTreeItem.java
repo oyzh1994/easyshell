@@ -33,7 +33,7 @@ public class ShellDb2SequencesTreeItem extends ShellDBSequenceGroupTreeItem<Shel
 
     @Override
     protected List<Db2Sequence> selectItems() {
-        return this.client().selectSequencesSimple(this.dbName(),this.schema());
+        return this.client().selectSequencesSimple(this.dbName(), this.schema());
     }
 
     @Override

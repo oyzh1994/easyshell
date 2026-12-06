@@ -33,7 +33,7 @@ public class ShellMariadbProceduresTreeItem extends ShellDBProcedureGroupTreeIte
 
     @Override
     protected List<MariadbProcedure> selectItems() {
-        return this.client().selectProceduresSimple(this.dbName(), null);
+        return this.client().selectProceduresSimple(this.dbName(), this.schema());
     }
 
     @Override

@@ -33,7 +33,7 @@ public class ShellDamengViewsTreeItem extends ShellDBViewGroupTreeItem<ShellDBOb
 
     @Override
     protected List<DamengView> selectItems() {
-        return this.client().selectViewsSimple(null, this.dbName());
+        return this.client().selectViewsSimple(this.dbName(), this.schema());
     }
 
     @Override

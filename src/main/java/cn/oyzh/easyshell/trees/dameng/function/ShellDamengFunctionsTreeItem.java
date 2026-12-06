@@ -33,7 +33,7 @@ public class ShellDamengFunctionsTreeItem extends ShellDBFunctionGroupTreeItem<S
 
     @Override
     protected List<DamengFunction> selectItems() {
-        return this.client().selectFunctionsSimple(null, this.scopeName());
+        return this.client().selectFunctionsSimple(this.dbName(), this.schema());
     }
 
     @Override

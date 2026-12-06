@@ -35,7 +35,7 @@ public class ShellMysqlEventsTreeItem extends ShellDBEventGroupTreeItem<ShellDBO
 
     @Override
     protected List<MysqlEvent> selectItems() {
-        return this.client().selectEventsSimple(this.dbName(), null);
+        return this.client().selectEventsSimple(this.dbName(), this.schema());
     }
 
     @Override

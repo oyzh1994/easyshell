@@ -33,7 +33,7 @@ public class ShellDb2TablesTreeItem extends ShellDBTableGroupTreeItem<ShellDBObj
 
     @Override
     protected List<Db2Table> selectItems() {
-        return this.client().selectTablesSimple(null, this.dbName());
+        return this.client().selectTablesSimple(this.dbName(), this.schema());
     }
 
     @Override
