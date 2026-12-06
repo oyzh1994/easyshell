@@ -38,10 +38,14 @@ public class ShellSqlServerQueryTokenAnalyzerTest {
         column.setSchema(schemaName);
         column.setTableName(tableName);
 
-        List<SqlServerSchema> schemas = ShellSqlServerQueryUtil.getSchemas();
-        List<SqlServerTable> tables = ShellSqlServerQueryUtil.getTables();
-        List<SqlServerView> views = ShellSqlServerQueryUtil.getViews();
+        String connectId = "sqlserver-prompt-test";
+        String scope = "prompt_db.prompt_schema";
+        List<SqlServerSchema> schemas = ShellSqlServerQueryUtil.index(connectId).databases();
+        List<SqlServerTable> tables = ShellSqlServerQueryUtil.index(connectId).use(scope).tables();
+        List<SqlServerView> views = ShellSqlServerQueryUtil.index(connectId).use(scope).views();
         List<SqlServerColumn> columns = ShellSqlServerQueryUtil.getColumns();
+        ShellSqlServerQueryTokenAnalyzer analyzer = new ShellSqlServerQueryTokenAnalyzer();
+        analyzer.context(connectId, scope);
         schemas.add(schema);
         tables.add(table);
         views.add(view);
@@ -50,13 +54,13 @@ public class ShellSqlServerQueryTokenAnalyzerTest {
             assertTrue(DBQueryUtil.PROMPT_CODES.contains(KeyCode.OPEN_BRACKET));
 
             String sql = "SELECT * FROM [";
-            ShellSqlServerQueryToken token = ShellSqlServerQueryTokenAnalyzer.INSTANCE
+            ShellSqlServerQueryToken token = analyzer
                     .currentToken(sql, sql.length());
             assertEquals(Character.valueOf('['), token.getToken());
             assertTrue(token.isOpenBracketContext());
             assertTrue(token.isEmpty());
 
-            List<ShellSqlServerQueryPromptItem> prompts = ShellSqlServerQueryTokenAnalyzer.INSTANCE
+            List<ShellSqlServerQueryPromptItem> prompts = analyzer
                     .initPrompts(token, 0.5f);
             assertTrue(prompts.stream().anyMatch(item -> item.isSchemaType()
                     && schemaName.equals(item.getContent())));
@@ -80,7 +84,7 @@ public class ShellSqlServerQueryTokenAnalyzerTest {
     @Test
     public void openBracketKeepsTypedTextAsPromptInput() {
         String sql = "SELECT * FROM [prompt_";
-        ShellSqlServerQueryToken token = ShellSqlServerQueryTokenAnalyzer.INSTANCE
+        ShellSqlServerQueryToken token = new ShellSqlServerQueryTokenAnalyzer()
                 .currentToken(sql, sql.length());
 
         assertEquals(Character.valueOf('['), token.getToken());

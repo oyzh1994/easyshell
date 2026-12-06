@@ -2,7 +2,6 @@ package cn.oyzh.easyshell.trees.sqlserver.view;
 
 import cn.oyzh.easyshell.event.db.view.ShellDBViewEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
-import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.sqlserver.view.SqlServerView;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
@@ -88,5 +87,6 @@ public class ShellSqlServerViewsTreeItem extends ShellDBViewGroupTreeItem<ShellD
      */
     public void addView(SqlServerView view) {
         this.addItem(view);
+        ShellDBViewEventUtil.viewAdded(view, this.parent());
     }
 }

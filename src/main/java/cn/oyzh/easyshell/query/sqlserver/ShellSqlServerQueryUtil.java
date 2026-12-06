@@ -5,6 +5,7 @@ import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.data.adapter.SqlServerDataAdapter;
 import cn.oyzh.easyshell.db.query.ShellQueryIndex;
+import cn.oyzh.easyshell.db.query.ShellQueryIndexes;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
 import cn.oyzh.easyshell.sqlserver.function.SqlServerFunction;
@@ -38,21 +39,15 @@ public class ShellSqlServerQueryUtil {
     /**
      * 补全索引
      */
-    private static final ShellQueryIndex<SqlServerTable, SqlServerView, SqlServerFunction,
-            SqlServerProcedure, SqlServerSequence, Object> INDEX = new ShellQueryIndex<>();
-
-    /**
-     * 模式列表（当前数据库下）
-     */
-    private static final List<SqlServerSchema> DB_SCHEMAS = new CopyOnWriteArrayList<>();
+    private static final ShellQueryIndexes<SqlServerSchema, SqlServerTable, SqlServerView, SqlServerFunction, SqlServerProcedure, SqlServerSequence, Object> INDEXES = new ShellQueryIndexes<>();
 
     /**
      * 获取模式列表
      *
      * @return 模式列表
      */
-    public static List<SqlServerSchema> getSchemas() {
-        return DB_SCHEMAS;
+    public static List<SqlServerSchema> getSchemas(String connectId) {
+        return INDEXES.index(connectId).databases();
     }
 
     /**
@@ -60,8 +55,8 @@ public class ShellSqlServerQueryUtil {
      *
      * @return 表列表
      */
-    public static List<SqlServerTable> getTables() {
-        return INDEX.tables();
+    public static List<SqlServerTable> getTables(String connectId, String scope) {
+        return INDEXES.index(connectId).tables(scope);
     }
 
     /**
@@ -69,8 +64,8 @@ public class ShellSqlServerQueryUtil {
      *
      * @return 视图列表
      */
-    public static List<SqlServerView> getViews() {
-        return INDEX.views();
+    public static List<SqlServerView> getViews(String connectId, String scope) {
+        return INDEXES.index(connectId).views(scope);
     }
 
     /**
@@ -78,8 +73,8 @@ public class ShellSqlServerQueryUtil {
      *
      * @return 函数列表
      */
-    public static List<SqlServerFunction> getFunctions() {
-        return INDEX.functions();
+    public static List<SqlServerFunction> getFunctions(String connectId, String scope) {
+        return INDEXES.index(connectId).functions(scope);
     }
 
     /**
@@ -87,8 +82,8 @@ public class ShellSqlServerQueryUtil {
      *
      * @return 存储过程列表
      */
-    public static List<SqlServerProcedure> getProcedures() {
-        return INDEX.procedures();
+    public static List<SqlServerProcedure> getProcedures(String connectId, String scope) {
+        return INDEXES.index(connectId).procedures(scope);
     }
 
     /**
@@ -96,8 +91,8 @@ public class ShellSqlServerQueryUtil {
      *
      * @return 序列列表
      */
-    public static List<SqlServerSequence> getSequences() {
-        return INDEX.sequences();
+    public static List<SqlServerSequence> getSequences(String connectId, String scope) {
+        return INDEXES.index(connectId).sequences(scope);
     }
 
     /**
@@ -142,7 +137,7 @@ public class ShellSqlServerQueryUtil {
             return;
         }
         ShellQueryIndex.Scope<SqlServerTable, SqlServerView, SqlServerFunction,
-                SqlServerProcedure, SqlServerSequence, Object> index = INDEX.use(scope);
+                SqlServerProcedure, SqlServerSequence, Object> index = connectionIndex(client).use(scope);
         if (index.isLoaded()) {
             return;
         }
@@ -158,9 +153,9 @@ public class ShellSqlServerQueryUtil {
         if (!isAvailable(client)) {
             return;
         }
-        String scope = INDEX.currentScope();
+        String scope = connectionIndex(client).currentScope();
         ShellQueryIndex.Scope<SqlServerTable, SqlServerView, SqlServerFunction,
-                SqlServerProcedure, SqlServerSequence, Object> index = INDEX.use(scope);
+                SqlServerProcedure, SqlServerSequence, Object> index = connectionIndex(client).use(scope);
         ThreadUtil.start(() -> loadScope(client, scope, index));
     }
 
@@ -175,13 +170,14 @@ public class ShellSqlServerQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                String database = SqlServerDataAdapter.scopeDatabase(INDEX.currentScope());
+                String database = SqlServerDataAdapter.scopeDatabase(connectionIndex(client).currentScope());
                 List<SqlServerSchema> schemas = client.selectSchemas(database);
                 if (!isAvailable(client)) {
                     return;
                 }
-                DB_SCHEMAS.clear();
-                DB_SCHEMAS.addAll(schemas);
+                connectionIndex(client).databases().clear();
+                connectionIndex(client).databases().addAll(schemas);
+                connectionIndex(client).setDatabasesLoaded(true);
             } catch (Exception ex) {
                 logRefreshError("Refresh sqlserver schema query index failed", client, ex);
             }
@@ -199,8 +195,8 @@ public class ShellSqlServerQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                String database = SqlServerDataAdapter.scopeDatabase(INDEX.currentScope());
-                String schema = scopeSchema(client, INDEX.currentScope());
+                String database = SqlServerDataAdapter.scopeDatabase(connectionIndex(client).currentScope());
+                String schema = scopeSchema(client, connectionIndex(client).currentScope());
                 List<SqlServerTable> tables = new CopyOnWriteArrayList<>();
                 for (ShellSqlServerQueryObject object : client.selectQueryObjects(database, schema)) {
                     if ("U".equals(object.type())) {
@@ -210,8 +206,8 @@ public class ShellSqlServerQueryUtil {
                 if (!isAvailable(client)) {
                     return;
                 }
-                INDEX.tables().clear();
-                INDEX.tables().addAll(tables);
+                connectionIndex(client).tables().clear();
+                connectionIndex(client).tables().addAll(tables);
             } catch (Exception ex) {
                 logRefreshError("Refresh sqlserver table query index failed", client, ex);
             }
@@ -229,8 +225,8 @@ public class ShellSqlServerQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                String database = SqlServerDataAdapter.scopeDatabase(INDEX.currentScope());
-                String schema = scopeSchema(client, INDEX.currentScope());
+                String database = SqlServerDataAdapter.scopeDatabase(connectionIndex(client).currentScope());
+                String schema = scopeSchema(client, connectionIndex(client).currentScope());
                 List<SqlServerView> views = new CopyOnWriteArrayList<>();
                 for (ShellSqlServerQueryObject object : client.selectQueryObjects(database, schema)) {
                     if ("V".equals(object.type())) {
@@ -240,8 +236,8 @@ public class ShellSqlServerQueryUtil {
                 if (!isAvailable(client)) {
                     return;
                 }
-                INDEX.views().clear();
-                INDEX.views().addAll(views);
+                connectionIndex(client).views().clear();
+                connectionIndex(client).views().addAll(views);
             } catch (Exception ex) {
                 logRefreshError("Refresh sqlserver view query index failed", client, ex);
             }
@@ -259,8 +255,8 @@ public class ShellSqlServerQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                String database = SqlServerDataAdapter.scopeDatabase(INDEX.currentScope());
-                String schema = scopeSchema(client, INDEX.currentScope());
+                String database = SqlServerDataAdapter.scopeDatabase(connectionIndex(client).currentScope());
+                String schema = scopeSchema(client, connectionIndex(client).currentScope());
                 List<SqlServerFunction> functions = new CopyOnWriteArrayList<>();
                 for (ShellSqlServerQueryObject object : client.selectQueryObjects(database, schema)) {
                     switch (object.type()) {
@@ -272,8 +268,8 @@ public class ShellSqlServerQueryUtil {
                 if (!isAvailable(client)) {
                     return;
                 }
-                INDEX.functions().clear();
-                INDEX.functions().addAll(functions);
+                connectionIndex(client).functions().clear();
+                connectionIndex(client).functions().addAll(functions);
             } catch (Exception ex) {
                 logRefreshError("Refresh sqlserver function query index failed", client, ex);
             }
@@ -291,8 +287,8 @@ public class ShellSqlServerQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                String database = SqlServerDataAdapter.scopeDatabase(INDEX.currentScope());
-                String schema = scopeSchema(client, INDEX.currentScope());
+                String database = SqlServerDataAdapter.scopeDatabase(connectionIndex(client).currentScope());
+                String schema = scopeSchema(client, connectionIndex(client).currentScope());
                 List<SqlServerProcedure> procedures = new CopyOnWriteArrayList<>();
                 for (ShellSqlServerQueryObject object : client.selectQueryObjects(database, schema)) {
                     if ("P".equals(object.type())) {
@@ -302,8 +298,8 @@ public class ShellSqlServerQueryUtil {
                 if (!isAvailable(client)) {
                     return;
                 }
-                INDEX.procedures().clear();
-                INDEX.procedures().addAll(procedures);
+                connectionIndex(client).procedures().clear();
+                connectionIndex(client).procedures().addAll(procedures);
             } catch (Exception ex) {
                 logRefreshError("Refresh sqlserver procedure query index failed", client, ex);
             }
@@ -321,14 +317,14 @@ public class ShellSqlServerQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                String database = SqlServerDataAdapter.scopeDatabase(INDEX.currentScope());
-                String schema = scopeSchema(client, INDEX.currentScope());
+                String database = SqlServerDataAdapter.scopeDatabase(connectionIndex(client).currentScope());
+                String schema = scopeSchema(client, connectionIndex(client).currentScope());
                 List<SqlServerSequence> sequences = client.selectSequencesSimple(database, schema);
                 if (!isAvailable(client)) {
                     return;
                 }
-                INDEX.sequences().clear();
-                INDEX.sequences().addAll(sequences);
+                connectionIndex(client).sequences().clear();
+                connectionIndex(client).sequences().addAll(sequences);
             } catch (Exception ex) {
                 logRefreshError("Refresh sqlserver sequence query index failed", client, ex);
             }
@@ -375,8 +371,9 @@ public class ShellSqlServerQueryUtil {
             index.sequences().addAll(sequences);
             index.setLoaded(true);
             // 模式列表跟随当前库
-            DB_SCHEMAS.clear();
-            DB_SCHEMAS.addAll(schemas);
+            connectionIndex(client).databases().clear();
+            connectionIndex(client).databases().addAll(schemas);
+            connectionIndex(client).setDatabasesLoaded(true);
         } catch (Exception ex) {
             logRefreshError("Update sqlserver query index failed", client, ex);
         }
@@ -469,6 +466,26 @@ public class ShellSqlServerQueryUtil {
             JulLog.debug("Resolve sqlserver default schema failed");
         }
         return "dbo";
+    }
+
+    /**
+     * 获取连接索引
+     *
+     * @param connectId 连接标识
+     * @return 连接索引
+     */
+    public static ShellQueryIndex<SqlServerSchema, SqlServerTable, SqlServerView, SqlServerFunction, SqlServerProcedure, SqlServerSequence, Object> index(String connectId) {
+        return INDEXES.index(connectId);
+    }
+
+    /**
+     * 获取连接索引
+     *
+     * @param client 客户端
+     * @return 连接索引
+     */
+    private static ShellQueryIndex<SqlServerSchema, SqlServerTable, SqlServerView, SqlServerFunction, SqlServerProcedure, SqlServerSequence, Object> connectionIndex(ShellSqlServerClient client) {
+        return INDEXES.index(client.iid());
     }
 
     /**

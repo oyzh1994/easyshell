@@ -6,12 +6,12 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBTypeDefinition;
 
 /**
- * 类型已删除事件
+ * 类型设计事件
  *
  * @author oyzh
  * @since 2026-11-28
  */
-public class ShellTypeDroppedEvent extends Event<DBTypeDefinition> {
+public class ShellDBTypeDesignEvent extends Event<DBTypeDefinition> {
 
     /**
      * 类型设计目标
@@ -34,6 +34,15 @@ public class ShellTypeDroppedEvent extends Event<DBTypeDefinition> {
      */
     public String scope() {
         return this.target == null ? null : this.target.typeScope();
+    }
+
+    /**
+     * 获取连接名称
+     *
+     * @return 连接名称
+     */
+    public String connectName() {
+        return this.target == null ? null : this.target.connectName();
     }
 
     /**

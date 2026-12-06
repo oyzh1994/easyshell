@@ -1,9 +1,11 @@
 package cn.oyzh.easyshell.trees.db;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTreeItem;
 import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.fx.db.DBDatabase;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.tree.view.RichTreeItem;
@@ -337,6 +339,51 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             }
         }
         return null;
+    }
+
+    /**
+     * 数据库新增后的处理
+     * <p>
+     * 库维度新增只发生在连接根节点上，默认按其名称挂载库节点；
+     * 无库层级的方言（H2、SQLite 等）{@link #addDatabase(String)} 为空实现，因此天然无副作用。
+     *
+     * @param database 数据库对象
+     */
+    public void databaseAdded(DBDatabase database) {
+        if (database != null) {
+            this.addDatabase(database.getName());
+        }
+    }
+
+    /**
+     * 数据库更新后的处理
+     * <p>
+     * 库属性（字符集、排序规则、备注等）变更后，节点使用的值对象已同步更新，
+     * 此处只需刷新对应库节点的展示。
+     *
+     * @param database 数据库对象
+     */
+    public void databaseUpdated(DBDatabase database) {
+        if (database == null) {
+            return;
+        }
+        for (TreeItem<?> child : this.unfilteredChildren()) {
+            if (child instanceof ShellDBTreeItem<?, ?> item && item instanceof ShellDBScopeItem scope
+                    && StringUtil.equals(scope.scopeName(), database.getName())) {
+                item.refresh();
+                return;
+            }
+        }
+    }
+
+    /**
+     * 新增库节点
+     * <p>
+     * 方言钩子：有库层级的方言按名称挂载库节点，无库层级的方言保持空实现。
+     *
+     * @param databaseName 数据库名称
+     */
+    public void addDatabase(String databaseName) {
     }
 
     /**

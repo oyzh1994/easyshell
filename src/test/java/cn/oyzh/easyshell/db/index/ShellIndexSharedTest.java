@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.db.index;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
-import cn.oyzh.easyshell.event.db.index.ShellIndexRenamedEvent;
+import cn.oyzh.easyshell.event.db.index.ShellDBIndexRenamedEvent;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.tabs.db.index.ShellIndexDesignTabController;
 import cn.oyzh.easyshell.trees.index.ShellIndexTreeItem;
@@ -362,7 +362,7 @@ public class ShellIndexSharedTest {
                 cn.oyzh.easyshell.tabs.h2.ShellH2TabPane.class);
         for (Class<?> pane : panes) {
             assertNotNull(pane.getSimpleName(),
-                    pane.getDeclaredMethod("onIndexRenamed", ShellIndexRenamedEvent.class));
+                    pane.getDeclaredMethod("onIndexRenamed", ShellDBIndexRenamedEvent.class));
         }
     }
 
@@ -387,7 +387,7 @@ public class ShellIndexSharedTest {
      */
     @Test
     public void indexRenamedEventKeepsOldName() {
-        ShellIndexRenamedEvent event = new ShellIndexRenamedEvent();
+        ShellDBIndexRenamedEvent event = new ShellDBIndexRenamedEvent();
         TestIndex index = new TestIndex("IDX_OLD", "T_USER");
         event.data(index);
         event.setOldName(index.getName());

@@ -12,14 +12,14 @@ import cn.oyzh.easyshell.mariadb.procedure.MariadbProcedure;
 import cn.oyzh.easyshell.mariadb.view.MariadbView;
 import cn.oyzh.easyshell.mariadb.table.MariadbTable;
 import cn.oyzh.easyshell.mariadb.event.MariadbEvent;
-import cn.oyzh.easyshell.event.db.index.ShellIndexRenamedEvent;
-import cn.oyzh.easyshell.event.db.trigger.ShellTriggerRenamedEvent;
-import cn.oyzh.easyshell.event.db.index.ShellIndexDesignEvent;
+import cn.oyzh.easyshell.event.db.index.ShellDBIndexRenamedEvent;
+import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerRenamedEvent;
+import cn.oyzh.easyshell.event.db.index.ShellDBIndexDesignEvent;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
-import cn.oyzh.easyshell.event.db.trigger.ShellTriggerDesignEvent;
-import cn.oyzh.easyshell.event.db.trigger.ShellTriggerDroppedEvent;
+import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerDesignEvent;
+import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerDroppedEvent;
 import cn.oyzh.easyshell.tabs.db.trigger.ShellTriggerDesignTab;
-import cn.oyzh.easyshell.event.db.index.ShellIndexDroppedEvent;
+import cn.oyzh.easyshell.event.db.index.ShellDBIndexDroppedEvent;
 import cn.oyzh.easyshell.event.db.database.ShellDBDatabaseClosedEvent;
 import cn.oyzh.easyshell.event.db.database.ShellDBDatabaseDroppedEvent;
 import cn.oyzh.easyshell.event.db.event.ShellDBEventDesignEvent;
@@ -67,6 +67,7 @@ import cn.oyzh.easyshell.tabs.mariadb.view.ShellMariadbViewDesignTab;
 
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.event.EventSubscribe;
+import cn.oyzh.easyshell.event.db.ShellDBObjectChangedEvent;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.gui.tabs.RichTabPane;
 import cn.oyzh.fx.plus.event.FXEventListener;
@@ -350,7 +351,8 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener 
         } catch (Exception ex) {
             ex.printStackTrace();
         }
-        ShellMariadbQueryUtil.refreshTables(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellMariadbQueryUtil.refreshTables(this.getClient());
     }
 
     /**
@@ -418,7 +420,8 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener 
         } catch (Exception ex) {
             ex.printStackTrace();
         }
-        ShellMariadbQueryUtil.refreshTables(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellMariadbQueryUtil.refreshTables(this.getClient());
     }
 
     /**
@@ -441,7 +444,8 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener 
         } catch (Exception ex) {
             ex.printStackTrace();
         }
-        ShellMariadbQueryUtil.refreshTables(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellMariadbQueryUtil.refreshTables(this.getClient());
     }
 
     /**
@@ -575,7 +579,8 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener 
         } catch (Exception ex) {
             ex.printStackTrace();
         }
-        ShellMariadbQueryUtil.refreshEvents(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellMariadbQueryUtil.refreshEvents(this.getClient());
     }
 
     /**
@@ -597,7 +602,8 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener 
         } catch (Exception ex) {
             ex.printStackTrace();
         }
-        ShellMariadbQueryUtil.refreshFunctions(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellMariadbQueryUtil.refreshFunctions(this.getClient());
     }
 
     /**
@@ -619,7 +625,8 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener 
         } catch (Exception ex) {
             ex.printStackTrace();
         }
-        ShellMariadbQueryUtil.refreshProcedures(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellMariadbQueryUtil.refreshProcedures(this.getClient());
     }
 
     /**
@@ -652,7 +659,8 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener 
         this.removeTab(this.getBaseTabs(dbItem));
         this.removeTab(this.getIndexTabs(dbItem));
         this.removeTab(this.getTriggerTabs(dbItem));
-        ShellMariadbQueryUtil.refreshIndex(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellMariadbQueryUtil.refreshIndex(this.getClient());
     }
 
     /**
@@ -770,7 +778,7 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener 
      * @param event 事件
      */
     @EventSubscribe
-    private void onTriggerDesign(ShellTriggerDesignEvent event) {
+    private void onTriggerDesign(ShellDBTriggerDesignEvent event) {
         // 仅处理当前数据库类型的事件
         if (event.dialect() != DBDialect.MARIADB) {
             return;
@@ -818,7 +826,7 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener 
      * @param event 事件
      */
     @EventSubscribe
-    private void onTriggerRenamed(ShellTriggerRenamedEvent event) {
+    private void onTriggerRenamed(ShellDBTriggerRenamedEvent event) {
         // 仅处理当前数据库类型的事件
         if (event.dialect() != DBDialect.MARIADB) {
             return;
@@ -839,7 +847,7 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener 
      * @param event 事件
      */
     @EventSubscribe
-    private void onTriggerDropped(ShellTriggerDroppedEvent event) {
+    private void onTriggerDropped(ShellDBTriggerDroppedEvent event) {
         if (event.dialect() != DBDialect.MARIADB) {
             return;
         }
@@ -859,7 +867,7 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener 
      * @param event 事件
      */
     @EventSubscribe
-    private void onIndexDesign(ShellIndexDesignEvent event) {
+    private void onIndexDesign(ShellDBIndexDesignEvent event) {
         // 仅处理当前数据库类型的事件
         if (event.dialect() != DBDialect.MARIADB) {
             return;
@@ -907,7 +915,7 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener 
      * @param event 事件
      */
     @EventSubscribe
-    private void onIndexRenamed(ShellIndexRenamedEvent event) {
+    private void onIndexRenamed(ShellDBIndexRenamedEvent event) {
         // 仅处理当前数据库类型的事件
         if (event.dialect() != DBDialect.MARIADB) {
             return;
@@ -920,7 +928,8 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener 
         } catch (Exception ex) {
             ex.printStackTrace();
         }
-        ShellMariadbQueryUtil.refreshIndex(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellMariadbQueryUtil.refreshIndex(this.getClient());
     }
 
     /**
@@ -929,7 +938,7 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener 
      * @param event 事件
      */
     @EventSubscribe
-    private void onIndexDropped(ShellIndexDroppedEvent event) {
+    private void onIndexDropped(ShellDBIndexDroppedEvent event) {
         if (event.dialect() != DBDialect.MARIADB) {
             return;
         }
@@ -941,7 +950,8 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener 
         } catch (Exception ex) {
             ex.printStackTrace();
         }
-        ShellMariadbQueryUtil.refreshIndex(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellMariadbQueryUtil.refreshIndex(this.getClient());
     }
 
     /**
@@ -1038,7 +1048,8 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener 
         } catch (Exception ex) {
             ex.printStackTrace();
         }
-        ShellMariadbQueryUtil.refreshViews(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellMariadbQueryUtil.refreshViews(this.getClient());
     }
 
     /**
@@ -1064,7 +1075,8 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener 
         } catch (Exception ex) {
             ex.printStackTrace();
         }
-        ShellMariadbQueryUtil.refreshViews(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellMariadbQueryUtil.refreshViews(this.getClient());
     }
 
     /**
@@ -1086,7 +1098,8 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener 
         } catch (Exception ex) {
             ex.printStackTrace();
         }
-        ShellMariadbQueryUtil.refreshEvents(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellMariadbQueryUtil.refreshEvents(this.getClient());
     }
 
     /**
@@ -1108,7 +1121,8 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener 
         } catch (Exception ex) {
             ex.printStackTrace();
         }
-        ShellMariadbQueryUtil.refreshFunctions(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellMariadbQueryUtil.refreshFunctions(this.getClient());
     }
 
     /**
@@ -1130,7 +1144,8 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener 
         } catch (Exception ex) {
             ex.printStackTrace();
         }
-        ShellMariadbQueryUtil.refreshProcedures(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellMariadbQueryUtil.refreshProcedures(this.getClient());
     }
 
     /**
@@ -1186,5 +1201,37 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener 
                 }
             }
         });
+    }
+
+    /**
+     * 数据库对象变更事件（新增、结构变更、重命名、删除）
+     * <p>
+     * 四种动作对已打开页面而言都只需刷新对象列表缓存，
+     * 具体对象种类由事件自身声明，不再为每种对象、每种动作各写一份相同的处理模板。
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onObjectChanged(ShellDBObjectChangedEvent event) {
+        if (event.dialect() != DBDialect.MARIADB) {
+            return;
+        }
+        switch (event.objectKind()) {
+            case DATABASE -> {
+                // 库/模式列表与当前作用域缓存都可能失效
+                ShellMariadbQueryUtil.refreshDatabases(this.getClient());
+                ShellMariadbQueryUtil.refreshIndex(this.getClient());
+            }
+            case TABLE -> ShellMariadbQueryUtil.refreshTables(this.getClient());
+            case VIEW -> ShellMariadbQueryUtil.refreshViews(this.getClient());
+            case FUNCTION -> ShellMariadbQueryUtil.refreshFunctions(this.getClient());
+            case PROCEDURE -> ShellMariadbQueryUtil.refreshProcedures(this.getClient());
+            case EVENT -> ShellMariadbQueryUtil.refreshEvents(this.getClient());
+            case INDEX, TRIGGER, TYPE -> {
+                // 这些对象不参与查询补全缓存
+            }
+            default -> {
+            }
+        }
     }
 }

@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.query.mariadb;
 
 import cn.oyzh.fx.db.query.DBQueryEditor;
-import cn.oyzh.fx.db.query.DBQueryPromptPopup;
+import cn.oyzh.easyshell.query.ShellDBQueryPromptPopup;
 import cn.oyzh.fx.db.query.DBQueryTokenAnalyzer;
 import cn.oyzh.fx.db.query.ui.DBQueryPromptListView;
 
@@ -11,7 +11,7 @@ import cn.oyzh.fx.db.query.ui.DBQueryPromptListView;
  * @author oyzh
  * @since 2026-10-09
  */
-public class ShellMariadbQueryPromptPopup extends DBQueryPromptPopup<ShellMariadbQueryPromptItem, ShellMariadbQueryToken> {
+public class ShellMariadbQueryPromptPopup extends ShellDBQueryPromptPopup<ShellMariadbQueryPromptItem, ShellMariadbQueryToken> {
 
     @Override
     protected DBQueryPromptListView<ShellMariadbQueryPromptItem> initListView() {
@@ -19,8 +19,8 @@ public class ShellMariadbQueryPromptPopup extends DBQueryPromptPopup<ShellMariad
     }
 
     @Override
-    protected DBQueryTokenAnalyzer<ShellMariadbQueryPromptItem, ShellMariadbQueryToken> tokenAnalyzer() {
-        return ShellMariadbQueryTokenAnalyzer.INSTANCE;
+    protected DBQueryTokenAnalyzer<ShellMariadbQueryPromptItem, ShellMariadbQueryToken> createTokenAnalyzer() {
+        return new ShellMariadbQueryTokenAnalyzer();
     }
 
     @Override

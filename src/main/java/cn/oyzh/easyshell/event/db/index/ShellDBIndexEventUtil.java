@@ -10,11 +10,11 @@ import cn.oyzh.fx.db.DBIndex;
  * @author oyzh
  * @since 2026-11-28
  */
-public class ShellIndexEventUtil {
+public class ShellDBIndexEventUtil {
     /**
      * 私有构造，禁止实例化
      */
-    private ShellIndexEventUtil() {
+    private ShellDBIndexEventUtil() {
     }
 
     /**
@@ -24,7 +24,7 @@ public class ShellIndexEventUtil {
      * @param index  索引
      */
     public static void designIndex(ShellIndexTarget target, DBIndex index) {
-        ShellIndexDesignEvent event = new ShellIndexDesignEvent();
+        ShellDBIndexDesignEvent event = new ShellDBIndexDesignEvent();
         event.data(index);
         event.setTarget(target);
         EventUtil.post(event);
@@ -37,7 +37,7 @@ public class ShellIndexEventUtil {
      * @param index  索引
      */
     public static void dropIndex(ShellIndexTarget target, DBIndex index) {
-        ShellIndexDroppedEvent event = new ShellIndexDroppedEvent();
+        ShellDBIndexDroppedEvent event = new ShellDBIndexDroppedEvent();
         event.data(index);
         event.setTarget(target);
         EventUtil.postSync(event);
@@ -51,11 +51,37 @@ public class ShellIndexEventUtil {
      * @param newName 新索引名称
      */
     public static void renameIndex(ShellIndexTarget target, DBIndex index, String newName) {
-        ShellIndexRenamedEvent event = new ShellIndexRenamedEvent();
+        ShellDBIndexRenamedEvent event = new ShellDBIndexRenamedEvent();
         event.data(index);
         event.setTarget(target);
         event.setOldName(index == null ? null : index.getName());
         event.setNewName(newName);
+        EventUtil.post(event);
+    }
+
+    /**
+     * 索引已新增事件
+     *
+     * @param target 索引设计目标
+     * @param index  索引
+     */
+    public static void indexAdded(ShellIndexTarget target, DBIndex index) {
+        ShellDBIndexAddedEvent event = new ShellDBIndexAddedEvent();
+        event.data(index);
+        event.setTarget(target);
+        EventUtil.post(event);
+    }
+
+    /**
+     * 索引结构变更事件
+     *
+     * @param target 索引设计目标
+     * @param index  索引
+     */
+    public static void indexAlerted(ShellIndexTarget target, DBIndex index) {
+        ShellDBIndexAlertedEvent event = new ShellDBIndexAlertedEvent();
+        event.data(index);
+        event.setTarget(target);
         EventUtil.post(event);
     }
 }

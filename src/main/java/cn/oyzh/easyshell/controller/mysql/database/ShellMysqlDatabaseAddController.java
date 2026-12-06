@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.controller.mysql.database;
 
 import cn.oyzh.easyshell.event.db.database.ShellDBDatabaseEventUtil;
-import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
 import cn.oyzh.easyshell.fx.db.ShellDBCharsetComboBox;
 import cn.oyzh.easyshell.fx.mysql.ShellMysqlCollationComboBox;
 import cn.oyzh.easyshell.mysql.database.MysqlDatabase;
@@ -77,7 +76,6 @@ public class ShellMysqlDatabaseAddController extends StageController {
                 database.setCollation(this.collation.getSelectedItem());
             }
             this.connectItem.createDatabase(database);
-            this.setProp("databaseName", dbName);
             ShellDBDatabaseEventUtil.databaseAdded(this.connectItem, database);
             this.closeWindow();
         } catch (Exception ex) {

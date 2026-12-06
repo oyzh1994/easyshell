@@ -23,7 +23,7 @@ public class ShellQueryIndexTest {
      */
     @Test
     public void scopesAreIsolatedFromEachOther() {
-        ShellQueryIndex<String, String, String, String, String, String> index = new ShellQueryIndex<>();
+        ShellQueryIndex<String, String, String, String, String, String, String> index = new ShellQueryIndex<>();
         ShellQueryIndex.Scope<String, String, String, String, String, String> first = index.use("db1.schema1");
         ShellQueryIndex.Scope<String, String, String, String, String, String> second = index.use("db1.schema2");
 
@@ -45,7 +45,7 @@ public class ShellQueryIndexTest {
      */
     @Test
     public void defaultScopeIsUsedBeforeActivation() {
-        ShellQueryIndex<String, String, String, String, String, String> index = new ShellQueryIndex<>();
+        ShellQueryIndex<String, String, String, String, String, String, String> index = new ShellQueryIndex<>();
         assertTrue(index.tables().isEmpty());
         assertTrue(index.views().isEmpty());
         assertTrue(index.functions().isEmpty());
@@ -60,7 +60,7 @@ public class ShellQueryIndexTest {
      */
     @Test
     public void sameScopeReusesTheSameIndex() {
-        ShellQueryIndex<String, String, String, String, String, String> index = new ShellQueryIndex<>();
+        ShellQueryIndex<String, String, String, String, String, String, String> index = new ShellQueryIndex<>();
         ShellQueryIndex.Scope<String, String, String, String, String, String> first = index.use("db.schema");
         first.tables().add("t1");
         first.setLoaded(true);
@@ -76,7 +76,7 @@ public class ShellQueryIndexTest {
      */
     @Test
     public void clearResetsScopeData() {
-        ShellQueryIndex<String, String, String, String, String, String> index = new ShellQueryIndex<>();
+        ShellQueryIndex<String, String, String, String, String, String, String> index = new ShellQueryIndex<>();
         ShellQueryIndex.Scope<String, String, String, String, String, String> scope = index.use("db.schema");
         scope.tables().add("t1");
         scope.views().add("v1");

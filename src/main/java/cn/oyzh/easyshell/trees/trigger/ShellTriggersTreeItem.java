@@ -5,7 +5,7 @@ import cn.oyzh.common.thread.TaskBuilder;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
-import cn.oyzh.easyshell.event.db.trigger.ShellTriggerEventUtil;
+import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerEventUtil;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.AddSVGGlyph;
@@ -80,7 +80,7 @@ public class ShellTriggersTreeItem extends RichTreeItem<ShellTriggersTreeItemVal
      * 新增触发器
      */
     private void add() {
-        ShellTriggerEventUtil.designTrigger(this.target, this.target.newTrigger());
+        ShellDBTriggerEventUtil.designTrigger(this.target, this.target.newTrigger());
     }
 
     @Override

@@ -10,11 +10,11 @@ import cn.oyzh.fx.db.DBTypeDefinition;
  * @author oyzh
  * @since 2026-11-28
  */
-public class ShellTypeEventUtil {
+public class ShellDBTypeEventUtil {
     /**
      * 私有构造，禁止实例化
      */
-    private ShellTypeEventUtil() {
+    private ShellDBTypeEventUtil() {
     }
 
     /**
@@ -24,7 +24,7 @@ public class ShellTypeEventUtil {
      * @param type   类型
      */
     public static void designType(ShellTypeTarget target, DBTypeDefinition type) {
-        ShellTypeDesignEvent event = new ShellTypeDesignEvent();
+        ShellDBTypeDesignEvent event = new ShellDBTypeDesignEvent();
         event.data(type);
         event.setTarget(target);
         EventUtil.post(event);
@@ -37,7 +37,7 @@ public class ShellTypeEventUtil {
      * @param type   类型
      */
     public static void dropType(ShellTypeTarget target, DBTypeDefinition type) {
-        ShellTypeDroppedEvent event = new ShellTypeDroppedEvent();
+        ShellDBTypeDroppedEvent event = new ShellDBTypeDroppedEvent();
         event.data(type);
         event.setTarget(target);
         EventUtil.postSync(event);
@@ -51,11 +51,37 @@ public class ShellTypeEventUtil {
      * @param newName 新类型名称
      */
     public static void renameType(ShellTypeTarget target, DBTypeDefinition type, String newName) {
-        ShellTypeRenamedEvent event = new ShellTypeRenamedEvent();
+        ShellDBTypeRenamedEvent event = new ShellDBTypeRenamedEvent();
         event.data(type);
         event.setTarget(target);
         event.setOldName(type == null ? null : type.getName());
         event.setNewName(newName);
+        EventUtil.post(event);
+    }
+
+    /**
+     * 类型已新增事件
+     *
+     * @param target 类型设计目标
+     * @param type   类型对象
+     */
+    public static void typeAdded(ShellTypeTarget target, DBTypeDefinition type) {
+        ShellDBTypeAddedEvent event = new ShellDBTypeAddedEvent();
+        event.data(type);
+        event.setTarget(target);
+        EventUtil.post(event);
+    }
+
+    /**
+     * 类型结构变更事件
+     *
+     * @param target 类型设计目标
+     * @param type   类型对象
+     */
+    public static void typeAlerted(ShellTypeTarget target, DBTypeDefinition type) {
+        ShellDBTypeAlertedEvent event = new ShellDBTypeAlertedEvent();
+        event.data(type);
+        event.setTarget(target);
         EventUtil.post(event);
     }
 }

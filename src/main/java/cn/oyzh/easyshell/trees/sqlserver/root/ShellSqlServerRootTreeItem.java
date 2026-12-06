@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.trees.sqlserver.root;
 
-import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.sqlserver.database.SqlServerDatabase;
 import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
@@ -11,7 +10,6 @@ import cn.oyzh.easyshell.trees.sqlserver.database.ShellSqlServerDatabaseTreeItem
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerViewFactory;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.DatabaseSVGGlyph;
-import cn.oyzh.fx.plus.window.StageAdapter;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TreeItem;
@@ -67,13 +65,13 @@ public class ShellSqlServerRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeI
     }
 
     /**
-     * 获取show添加作用域
-     *
-     * @return 结果字符串
+     * 显示新增数据库页面
+     * <p>
+     * 节点挂载由数据库新增事件统一完成（{@code ShellDBTreeView} 订阅后回调 {@link #addDatabase(String)}），
+     * 这里只负责打开页面，不再通过页面属性回传名称。
      */
-    protected String showAddScope() {
-        StageAdapter adapter = ShellSqlServerViewFactory.addDatabase(this);
-        return adapter == null ? null : adapter.getProp("databaseName");
+    protected void showAddScope() {
+        ShellSqlServerViewFactory.addDatabase(this);
     }
 
     @Override
@@ -111,10 +109,7 @@ public class ShellSqlServerRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeI
      * 新增数据库
      */
     protected void addScope() {
-        String name = this.showAddScope();
-        if (StringUtil.isNotBlank(name)) {
-            this.addScopeNode(name);
-        }
+        this.showAddScope();
     }
 
     /**
@@ -193,6 +188,7 @@ public class ShellSqlServerRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeI
      *
      * @param databaseName 数据库名称
      */
+    @Override
     public void addDatabase(String databaseName) {
         this.addScopeNode(databaseName);
     }

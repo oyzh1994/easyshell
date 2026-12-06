@@ -1,9 +1,21 @@
 package cn.oyzh.easyshell.trees;
 
+import cn.oyzh.easyshell.event.db.ShellDBObjectChangedEvent;
+import cn.oyzh.easyshell.event.db.ShellDBObjectKind;
+import cn.oyzh.easyshell.event.db.database.ShellDBDatabaseAddedEvent;
 import cn.oyzh.easyshell.event.db.database.ShellDBDatabaseClosedEvent;
+import cn.oyzh.easyshell.event.db.database.ShellDBDatabaseEventUtil;
+import cn.oyzh.easyshell.event.db.database.ShellDBDatabaseUpdatedEvent;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaAddedEvent;
 import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaClosedEvent;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaUpdatedEvent;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableDroppedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
+import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.database.MysqlDatabase;
+import cn.oyzh.easyshell.mysql.function.MysqlFunction;
 import cn.oyzh.easyshell.mysql.table.MysqlTable;
 import cn.oyzh.easyshell.postgresql.database.PostgresqlDatabase;
 import cn.oyzh.easyshell.postgresql.schema.PostgresqlSchema;
@@ -16,6 +28,7 @@ import cn.oyzh.easyshell.trees.postgresql.database.ShellPostgresqlDatabaseTreeIt
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.event.EventListener;
 import cn.oyzh.event.EventSubscribe;
+import cn.oyzh.fx.db.DBDialect;
 import javafx.application.Platform;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -25,6 +38,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
@@ -112,6 +126,36 @@ public class ShellScopeEventTest {
     }
 
     /**
+     * 数据库新增/更新使用库专有事件，且不借用模式事件
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void databaseAddAndUpdateEmitDatabaseEventsOnly() throws Exception {
+        Probe probe = new Probe();
+        probe.register();
+        try {
+            ShellMysqlTreeView treeView = new ShellMysqlTreeView();
+            MysqlDatabase database = new MysqlDatabase();
+            database.setName("scope_db");
+
+            ShellDBDatabaseEventUtil.databaseAdded(treeView.root(), database);
+            ShellDBDatabaseEventUtil.databaseUpdated(treeView.root(), database);
+
+            assertTrue("未收到数据库新增事件", probe.databaseAddedLatch.await(5, TimeUnit.SECONDS));
+            assertSame("数据库新增事件的数据应为数据库对象", database, probe.databaseAddedData.get(0));
+            assertSame("数据库新增事件应携带连接节点", treeView.root(), probe.databaseAddedConnect.get(0));
+            assertTrue("未收到数据库更新事件", probe.databaseUpdatedLatch.await(5, TimeUnit.SECONDS));
+            assertSame("数据库更新事件的数据应为数据库对象", database, probe.databaseUpdatedData.get(0));
+            assertSame("数据库更新事件应携带连接节点", treeView.root(), probe.databaseUpdatedConnect.get(0));
+            assertTrue("库维度事件不应再借用模式新增事件", probe.schemaAddedData.isEmpty());
+            assertTrue("库维度事件不应再借用模式更新事件", probe.schemaUpdatedData.isEmpty());
+        } finally {
+            probe.unregister();
+        }
+    }
+
+    /**
      * 表删除事件与其它对象删除事件一致，从事件数据沿父链解析作用域节点
      */
     @Test
@@ -136,6 +180,44 @@ public class ShellScopeEventTest {
     }
 
     /**
+     * 对象新增事件按统一契约派发
+     * <p>
+     * 新增/结构变更事件以接口声明对象种类与方言，订阅端只写一份处理；
+     * 这里验证事件总线确实能按接口参数匹配订阅方法。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void objectAddedEventsDispatchByContract() throws Exception {
+        Probe probe = new Probe();
+        probe.register();
+        try {
+            ShellMysqlTreeView treeView = new ShellMysqlTreeView();
+            // 事件方言取自树视图客户端，测试环境需要显式设置
+            treeView.setClient(new ShellMysqlClient(new ShellConnect()));
+            MysqlDatabase database = new MysqlDatabase();
+            database.setName("scope_db");
+            ShellMysqlDatabaseTreeItem databaseItem = new ShellMysqlDatabaseTreeItem(database, treeView);
+            treeView.root().addChild(databaseItem);
+
+            MysqlTable table = new MysqlTable();
+            table.setName("scope_table");
+            MysqlFunction function = new MysqlFunction();
+            function.setName("scope_function");
+            ShellDBTableEventUtil.tableAdded(table, databaseItem);
+            ShellDBFunctionEventUtil.functionAdded(function, databaseItem);
+
+            assertTrue("未收到对象新增事件", probe.objectLatch.await(5, TimeUnit.SECONDS));
+            assertEquals("对象种类应按事件声明派发",
+                    List.of(ShellDBObjectKind.TABLE, ShellDBObjectKind.FUNCTION), probe.objectKinds);
+            assertEquals("对象新增事件应携带方言",
+                    List.of(DBDialect.MYSQL, DBDialect.MYSQL), probe.objectDialects);
+        } finally {
+            probe.unregister();
+        }
+    }
+
+    /**
      * 事件探针
      */
     private static class Probe implements EventListener {
@@ -151,6 +233,51 @@ public class ShellScopeEventTest {
         private final List<Object> schemaData = new CopyOnWriteArrayList<>();
 
         /**
+         * 数据库新增事件数据
+         */
+        private final List<Object> databaseAddedData = new CopyOnWriteArrayList<>();
+
+        /**
+         * 数据库新增事件连接节点
+         */
+        private final List<Object> databaseAddedConnect = new CopyOnWriteArrayList<>();
+
+        /**
+         * 数据库更新事件数据
+         */
+        private final List<Object> databaseUpdatedData = new CopyOnWriteArrayList<>();
+
+        /**
+         * 数据库更新事件连接节点
+         */
+        private final List<Object> databaseUpdatedConnect = new CopyOnWriteArrayList<>();
+
+        /**
+         * 模式新增事件数据
+         */
+        private final List<Object> schemaAddedData = new CopyOnWriteArrayList<>();
+
+        /**
+         * 模式更新事件数据
+         */
+        private final List<Object> schemaUpdatedData = new CopyOnWriteArrayList<>();
+
+        /**
+         * 对象新增/变更事件种类
+         */
+        private final List<ShellDBObjectKind> objectKinds = new CopyOnWriteArrayList<>();
+
+        /**
+         * 对象新增/变更事件方言
+         */
+        private final List<DBDialect> objectDialects = new CopyOnWriteArrayList<>();
+
+        /**
+         * 对象新增/变更事件等待闩
+         */
+        private final CountDownLatch objectLatch = new CountDownLatch(2);
+
+        /**
          * 数据库关闭事件等待闩
          */
         private final CountDownLatch databaseLatch = new CountDownLatch(1);
@@ -159,6 +286,23 @@ public class ShellScopeEventTest {
          * 模式关闭事件等待闩
          */
         private final CountDownLatch schemaLatch = new CountDownLatch(1);
+
+        /**
+         * 数据库新增事件等待闩
+         */
+        private final CountDownLatch databaseAddedLatch = new CountDownLatch(1);
+
+        /**
+         * 数据库更新事件等待闩
+         */
+        private final CountDownLatch databaseUpdatedLatch = new CountDownLatch(1);
+
+        @EventSubscribe
+        public void onObjectChanged(ShellDBObjectChangedEvent event) {
+            this.objectKinds.add(event.objectKind());
+            this.objectDialects.add(event.dialect());
+            this.objectLatch.countDown();
+        }
 
         @EventSubscribe
         public void onDatabaseClosed(ShellDBDatabaseClosedEvent event) {
@@ -170,6 +314,30 @@ public class ShellScopeEventTest {
         public void onSchemaClosed(ShellDBSchemaClosedEvent event) {
             this.schemaData.add(event.data());
             this.schemaLatch.countDown();
+        }
+
+        @EventSubscribe
+        public void onDatabaseAdded(ShellDBDatabaseAddedEvent event) {
+            this.databaseAddedData.add(event.data());
+            this.databaseAddedConnect.add(event.getConnectItem());
+            this.databaseAddedLatch.countDown();
+        }
+
+        @EventSubscribe
+        public void onDatabaseUpdated(ShellDBDatabaseUpdatedEvent event) {
+            this.databaseUpdatedData.add(event.data());
+            this.databaseUpdatedConnect.add(event.getConnectItem());
+            this.databaseUpdatedLatch.countDown();
+        }
+
+        @EventSubscribe
+        public void onSchemaAdded(ShellDBSchemaAddedEvent event) {
+            this.schemaAddedData.add(event.data());
+        }
+
+        @EventSubscribe
+        public void onSchemaUpdated(ShellDBSchemaUpdatedEvent event) {
+            this.schemaUpdatedData.add(event.data());
         }
     }
 }

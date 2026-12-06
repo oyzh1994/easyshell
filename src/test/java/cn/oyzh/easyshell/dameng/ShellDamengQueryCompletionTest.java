@@ -17,7 +17,22 @@ import static org.junit.Assert.assertTrue;
 
 public class ShellDamengQueryCompletionTest {
 
-    private final ShellDamengQueryTokenAnalyzer analyzer = ShellDamengQueryTokenAnalyzer.INSTANCE;
+    /**
+     * 测试连接标识
+     */
+    private static final String CONNECT_ID = "dameng-query-completion-test";
+
+    /**
+     * 测试作用域
+     */
+    private static final String SCOPE = "TEST_SCHEMA";
+
+    /**
+     * 解析器，绑定测试连接与作用域
+     */
+    private final ShellDamengQueryTokenAnalyzer analyzer = new ShellDamengQueryTokenAnalyzer() {{
+        this.context(CONNECT_ID, SCOPE);
+    }};
 
     /**
      * 执行parsesUppercaseIdentifierKeywords处理
@@ -96,7 +111,7 @@ public class ShellDamengQueryCompletionTest {
             added.add(this.table("C"));
             added.add(this.table("a2"));
             added.add(this.table("CD_TABLE"));
-            ShellDamengQueryUtil.getTables().addAll(added);
+            ShellDamengQueryUtil.index(CONNECT_ID).use(SCOPE).tables().addAll(added);
 
             ShellDamengQueryToken token = this.analyzer.currentToken("SELECT * FROM cd", 16);
             List<ShellDamengQueryPromptItem> prompts = this.analyzer.initPrompts(token, 0.5f);
@@ -106,7 +121,7 @@ public class ShellDamengQueryCompletionTest {
             assertFalse(contents.contains("C"));
             assertFalse(contents.contains("a2"));
         } finally {
-            ShellDamengQueryUtil.getTables().removeAll(added);
+            ShellDamengQueryUtil.index(CONNECT_ID).use(SCOPE).tables().removeAll(added);
         }
     }
 
@@ -119,7 +134,7 @@ public class ShellDamengQueryCompletionTest {
         try {
             added.add(this.table("CUSTOMER_ID"));
             added.add(this.table("a2"));
-            ShellDamengQueryUtil.getTables().addAll(added);
+            ShellDamengQueryUtil.index(CONNECT_ID).use(SCOPE).tables().addAll(added);
 
             ShellDamengQueryToken token = this.analyzer.currentToken("SELECT * FROM cusid", 19);
             List<ShellDamengQueryPromptItem> prompts = this.analyzer.initPrompts(token, 0.5f);
@@ -128,7 +143,7 @@ public class ShellDamengQueryCompletionTest {
             assertTrue(contents.contains("CUSTOMER_ID"));
             assertFalse(contents.contains("a2"));
         } finally {
-            ShellDamengQueryUtil.getTables().removeAll(added);
+            ShellDamengQueryUtil.index(CONNECT_ID).use(SCOPE).tables().removeAll(added);
         }
     }
 

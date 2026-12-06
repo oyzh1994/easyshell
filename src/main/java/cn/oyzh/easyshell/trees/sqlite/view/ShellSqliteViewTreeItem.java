@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.trees.sqlite.view;
 
-import cn.oyzh.easyshell.event.db.view.ShellDBViewEventUtil;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
@@ -306,7 +305,8 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
             try {
                 String cloneName = this.viewName() + DBUtil.genCloneName();
                 this.client().cloneView(this.dbName(), null, this.viewName(), cloneName);
-                ShellDBViewEventUtil.viewAlerted(cloneName, this.dbItem());
+                SQLiteView cloneView = this.client().selectView(this.dbName(), null, cloneName);
+                this.parent().addView(cloneView);
             } catch (Exception ex) {
                 MessageBox.exception(ex, this.getWindow());
             }

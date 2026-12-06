@@ -1,6 +1,8 @@
 package cn.oyzh.easyshell.tabs.h2.function;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureEventUtil;
 import cn.oyzh.easyshell.fx.ShellDataEditor;
 import cn.oyzh.easyshell.h2.generator.function.H2FunctionSqlGenerator;
 import cn.oyzh.easyshell.h2.routine.H2Routine;
@@ -178,14 +180,28 @@ public class ShellH2FunctionDesignTabController extends RichTabController {
             target.setDefinition(StringUtil.blankToDefault(definition, null));
             target.setExternalName(StringUtil.blankToDefault(externalName, null));
             target.setDeterministic(this.deterministic.isSelected());
-            H2Routine saved = this.newData
+            boolean newData = this.newData;
+            H2Routine saved = newData
                     ? this.group.client().createRoutine(target)
                     : this.group.client().alterRoutine(this.originalName, target);
             this.function = saved;
             this.originalName = targetName;
+            // 发布新增/结构变更事件，供已打开页面刷新例程缓存
+            if (newData) {
+                if (this.isProcedure()) {
+                    ShellDBProcedureEventUtil.procedureAdded(saved, this.group.parent());
+                } else {
+                    ShellDBFunctionEventUtil.functionAdded(saved, this.group.parent());
+                }
+            } else if (this.isProcedure()) {
+                ShellDBProcedureEventUtil.procedureAlerted(saved, this.group.parent());
+            } else {
+                ShellDBFunctionEventUtil.functionAlerted(saved, this.group.parent());
+            }
             this.newData = false;
             this.unsaved = false;
-            this.group.reloadChild();
+            // 旧实现：直接刷新例程分组，已改为由新增/结构变更事件驱动（ShellH2TabPane 统一订阅），原文注释保留待清理
+//            this.group.reloadChild();
             this.initInfo();
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());

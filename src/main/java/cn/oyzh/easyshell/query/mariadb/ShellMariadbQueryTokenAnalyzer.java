@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.query.mariadb;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.db.query.DBSqlQueryPromptCategory;
-import cn.oyzh.fx.db.query.DBSqlQueryTokenAnalyzer;
+import cn.oyzh.easyshell.query.ShellDBSqlQueryTokenAnalyzer;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -16,9 +16,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellMariadbQueryTokenAnalyzer extends DBSqlQueryTokenAnalyzer<ShellMariadbQueryPromptItem, ShellMariadbQueryToken> {
-
-    public static final ShellMariadbQueryTokenAnalyzer INSTANCE = new ShellMariadbQueryTokenAnalyzer();
+public class ShellMariadbQueryTokenAnalyzer extends ShellDBSqlQueryTokenAnalyzer<ShellMariadbQueryPromptItem, ShellMariadbQueryToken> {
 
     @Override
     protected ShellMariadbQueryToken createToken() {
@@ -44,32 +42,32 @@ public class ShellMariadbQueryTokenAnalyzer extends DBSqlQueryTokenAnalyzer<Shel
                             null, null, DBSqlQueryPromptCategory.KEYWORD)));
         }
         if (token.isPossibilityDatabase()) {
-            tasks.add(() -> ShellMariadbQueryUtil.getDatabases().forEach(database ->
+            tasks.add(() -> ShellMariadbQueryUtil.getDatabases(this.connectId()).forEach(database ->
                     this.addPrompt(items, token, text, minCorr, TYPE_DATABASE, database.getName(),
                             null, null, DBSqlQueryPromptCategory.DATABASE)));
         }
         if (token.isPossibilityTable()) {
-            tasks.add(() -> ShellMariadbQueryUtil.getTables().forEach(table ->
+            tasks.add(() -> ShellMariadbQueryUtil.getTables(this.connectId(), this.scope()).forEach(table ->
                     this.addPrompt(items, token, text, minCorr, TYPE_TABLE, table.getName(),
                             table.getDbName(), table.getDbName(), DBSqlQueryPromptCategory.TABLE)));
         }
         if (token.isPossibilityView()) {
-            tasks.add(() -> ShellMariadbQueryUtil.getViews().forEach(view ->
+            tasks.add(() -> ShellMariadbQueryUtil.getViews(this.connectId(), this.scope()).forEach(view ->
                     this.addPrompt(items, token, text, minCorr, TYPE_VIEW, view.getName(),
                             view.getDbName(), view.getDbName(), DBSqlQueryPromptCategory.VIEW)));
         }
         if (token.isPossibilityFunction()) {
-            tasks.add(() -> ShellMariadbQueryUtil.getFunctions().forEach(function ->
+            tasks.add(() -> ShellMariadbQueryUtil.getFunctions(this.connectId(), this.scope()).forEach(function ->
                     this.addPrompt(items, token, text, minCorr, TYPE_FUNCTION, function.getName(),
                             function.getDbName(), function.getDbName(), DBSqlQueryPromptCategory.FUNCTION)));
         }
         if (token.isPossibilityProcedure()) {
-            tasks.add(() -> ShellMariadbQueryUtil.getProcedures().forEach(procedure ->
+            tasks.add(() -> ShellMariadbQueryUtil.getProcedures(this.connectId(), this.scope()).forEach(procedure ->
                     this.addPrompt(items, token, text, minCorr, TYPE_PROCEDURE, procedure.getName(),
                             procedure.getDbName(), procedure.getDbName(), DBSqlQueryPromptCategory.PROCEDURE)));
         }
         if (token.isPossibilityEvent()) {
-            tasks.add(() -> ShellMariadbQueryUtil.getEvents().forEach(event ->
+            tasks.add(() -> ShellMariadbQueryUtil.getEvents(this.connectId(), this.scope()).forEach(event ->
                     this.addPrompt(items, token, text, minCorr, TYPE_EVENT, event.getName(),
                             event.getDbName(), event.getDbName(), DBSqlQueryPromptCategory.EVENT)));
         }

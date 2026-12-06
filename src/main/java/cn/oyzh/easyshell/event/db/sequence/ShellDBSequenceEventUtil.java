@@ -4,6 +4,7 @@ import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBSequenceTreeItem;
 import cn.oyzh.event.EventUtil;
 import cn.oyzh.fx.db.DBName;
+import cn.oyzh.fx.db.DBSequence;
 
 /**
  * 数据库查询事件工具
@@ -24,7 +25,7 @@ public class ShellDBSequenceEventUtil {
      * @param sequence 参数
      * @param dbItem   数据库Item
      */
-    public static void designSequence(DBName sequence, ShellDBTreeItem<?, ?> dbItem) {
+    public static void designSequence(DBSequence sequence, ShellDBTreeItem<?, ?> dbItem) {
         ShellDBSequenceDesignEvent event = new ShellDBSequenceDesignEvent();
         event.data(sequence);
         event.setDbItem(dbItem);
@@ -57,4 +58,30 @@ public class ShellDBSequenceEventUtil {
         EventUtil.post(event);
     }
 
+
+    /**
+     * 新增序列事件
+     *
+     * @param sequence 序列对象
+     * @param dbItem   数据库节点
+     */
+    public static void sequenceAdded(DBSequence sequence, ShellDBTreeItem<?, ?> dbItem) {
+        ShellDBSequenceAddedEvent event = new ShellDBSequenceAddedEvent();
+        event.data(sequence);
+        event.setDbItem(dbItem);
+        EventUtil.post(event);
+    }
+
+    /**
+     * 序列结构变更事件
+     *
+     * @param sequence 序列对象
+     * @param dbItem   数据库节点
+     */
+    public static void sequenceAlerted(DBSequence sequence, ShellDBTreeItem<?, ?> dbItem) {
+        ShellDBSequenceAlertedEvent event = new ShellDBSequenceAlertedEvent();
+        event.data(sequence);
+        event.setDbItem(dbItem);
+        EventUtil.post(event);
+    }
 }

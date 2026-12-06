@@ -4,14 +4,12 @@ import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBRootTreeItemValue;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
-import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.database.MariadbDatabase;
 import cn.oyzh.easyshell.trees.mariadb.ShellMariadbTreeView;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbViewFactory;
 import cn.oyzh.fx.gui.svg.glyph.database.DatabaseSVGGlyph;
-import cn.oyzh.fx.plus.window.StageAdapter;
 import cn.oyzh.i18n.I18nHelper;
 
 import java.util.ArrayList;
@@ -67,13 +65,13 @@ public class ShellMariadbRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeIte
     }
 
     /**
-     * 获取show添加作用域
-     *
-     * @return 结果字符串
+     * 显示新增数据库页面
+     * <p>
+     * 节点挂载由数据库新增事件统一完成（{@code ShellDBTreeView} 订阅后回调 {@link #addDatabase(String)}），
+     * 这里只负责打开页面，不再通过页面属性回传名称。
      */
-    protected String showAddScope() {
-        StageAdapter adapter = ShellMariadbViewFactory.addDatabase(this);
-        return adapter == null ? null : adapter.getProp("databaseName");
+    protected void showAddScope() {
+        ShellMariadbViewFactory.addDatabase(this);
     }
 
     @Override
@@ -111,10 +109,7 @@ public class ShellMariadbRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeIte
      * 新增数据库
      */
     protected void addScope() {
-        String name = this.showAddScope();
-        if (StringUtil.isNotBlank(name)) {
-            this.addScopeNode(name);
-        }
+        this.showAddScope();
     }
 
     /**
@@ -203,6 +198,7 @@ public class ShellMariadbRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeIte
      *
      * @param databaseName 数据库名称
      */
+    @Override
     public void addDatabase(String databaseName) {
         this.addScopeNode(databaseName);
     }

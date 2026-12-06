@@ -1,17 +1,20 @@
 package cn.oyzh.easyshell.event.db.type;
 
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
+import cn.oyzh.easyshell.event.db.ShellDBObjectAction;
+import cn.oyzh.easyshell.event.db.ShellDBObjectChangedEvent;
+import cn.oyzh.easyshell.event.db.ShellDBObjectKind;
 import cn.oyzh.event.Event;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBTypeDefinition;
 
 /**
- * 类型设计事件
+ * 类型结构已变更事件
  *
  * @author oyzh
- * @since 2026-11-28
+ * @since 2026-12-06
  */
-public class ShellTypeDesignEvent extends Event<DBTypeDefinition> {
+public class ShellDBTypeAlertedEvent extends Event<DBTypeDefinition> implements ShellDBObjectChangedEvent {
 
     /**
      * 类型设计目标
@@ -37,24 +40,6 @@ public class ShellTypeDesignEvent extends Event<DBTypeDefinition> {
     }
 
     /**
-     * 获取连接名称
-     *
-     * @return 连接名称
-     */
-    public String connectName() {
-        return this.target == null ? null : this.target.connectName();
-    }
-
-    /**
-     * 获取数据库方言
-     *
-     * @return 数据库方言
-     */
-    public DBDialect dialect() {
-        return this.target == null ? null : this.target.dialect();
-    }
-
-    /**
      * 获取类型设计目标
      *
      * @return 类型设计目标
@@ -70,5 +55,20 @@ public class ShellTypeDesignEvent extends Event<DBTypeDefinition> {
      */
     public void setTarget(ShellTypeTarget target) {
         this.target = target;
+    }
+
+    @Override
+    public DBDialect dialect() {
+        return this.target == null ? null : this.target.dialect();
+    }
+
+    @Override
+    public ShellDBObjectKind objectKind() {
+        return ShellDBObjectKind.TYPE;
+    }
+
+    @Override
+    public ShellDBObjectAction action() {
+        return ShellDBObjectAction.ALTERED;
     }
 }

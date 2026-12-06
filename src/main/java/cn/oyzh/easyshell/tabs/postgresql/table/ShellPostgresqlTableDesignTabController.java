@@ -20,7 +20,6 @@ import cn.oyzh.easyshell.postgresql.index.PostgresqlIndexControl;
 import cn.oyzh.easyshell.postgresql.table.PostgresqlTable;
 import cn.oyzh.easyshell.postgresql.trigger.PostgresqlTrigger;
 import cn.oyzh.easyshell.postgresql.trigger.PostgresqlTriggerControl;
-import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 import cn.oyzh.easyshell.fx.db.table.ShellDBTableSpaceComboBox;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.fx.db.DBChecks;

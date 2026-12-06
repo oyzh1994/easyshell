@@ -354,7 +354,8 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
             try {
                 String cloneName = this.tableName() + DBUtil.genCloneName();
                 this.client().cloneTable(this.dbName(), this.schema(), this.tableName(), cloneName, includeRecords);
-                ShellDBTableEventUtil.tableAlerted(cloneName, this.dbItem());
+                H2Table cloneTable = this.client().selectTable(this.dbName(), this.schema(), cloneName);
+                this.parent().addTable(cloneTable);
             } catch (Exception ex) {
                 MessageBox.exception(ex, this.getWindow());
             }

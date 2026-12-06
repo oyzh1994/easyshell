@@ -10,6 +10,7 @@ import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTarget;
 import cn.oyzh.easyshell.util.db.ShellDB18nHelper;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.fx.db.DBTable;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.object.DBNameObject;
@@ -39,7 +40,7 @@ import java.util.Objects;
  * @author oyzh
  * @since 2026-12-02
  */
-public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extends DBName, C extends ShellBaseClient & DBClient, P extends ShellDBTreeItem<?, C>>
+public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extends DBTable, C extends ShellBaseClient & DBClient, P extends ShellDBTreeItem<?, C>>
         extends ShellDBTreeItem<V, C> {
 
     /**

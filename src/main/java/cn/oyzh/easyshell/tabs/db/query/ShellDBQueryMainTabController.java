@@ -112,8 +112,8 @@ public class ShellDBQueryMainTabController extends RichTabController {
         this.target = target;
         // 绑定查询对象
         target.bindQuery(query);
-        // 激活补全索引作用域，仅加载当前库与模式下的对象
-        target.activateIndex();
+        // 补全索引改为延迟初始化：首次补全时由编辑器激活作用域，打开查询页不再预加载
+        // target.activateIndex();
         // 创建查询编辑器
         this.queryArea = target.newQueryEditor();
         this.queryArea.setDialect(target.dialect());

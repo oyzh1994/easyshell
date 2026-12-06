@@ -4,6 +4,7 @@ import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.event.EventUtil;
+import cn.oyzh.fx.db.DBView;
 
 /**
  * 数据库view对象事件工具
@@ -36,14 +37,14 @@ public class ShellDBViewEventUtil {
      * @param newName  新名称
      * @param treeItem 树节点
      */
-    @SuppressWarnings("unchecked")
     public static void viewRenamed(String oldName, String newName, ShellDBViewTreeItem<?, ?, ?, ?> treeItem) {
         ShellDBViewRenamedEvent event = new ShellDBViewRenamedEvent();
-        event.setDbItem((cn.oyzh.easyshell.trees.db.ShellDBTreeItem<?, ?>) ((cn.oyzh.easyshell.trees.db.ShellDBTreeItem) treeItem).scopeItem());
+        event.setDbItem(treeItem.scopeItem());
         event.data(oldName);
         event.setNewViewName(newName);
         EventUtil.post(event);
     }
+
     /**
      * 视图打开事件
      *
@@ -76,11 +77,24 @@ public class ShellDBViewEventUtil {
      * @param view   视图对象
      * @param dbItem 数据库节点
      */
-    public static void designView(cn.oyzh.fx.db.DBName view, ShellDBTreeItem<?, ?> dbItem) {
+    public static void designView(DBView view, ShellDBTreeItem<?, ?> dbItem) {
         ShellDBViewDesignEvent event = new ShellDBViewDesignEvent();
         event.data(view);
         event.setDbItem(dbItem);
         EventUtil.post(event);
     }
 
+
+    /**
+     * 新增视图事件
+     *
+     * @param view   视图对象
+     * @param dbItem 数据库节点
+     */
+    public static void viewAdded(DBView view, ShellDBTreeItem<?, ?> dbItem) {
+        ShellDBViewAddedEvent event = new ShellDBViewAddedEvent();
+        event.data(view);
+        event.setDbItem(dbItem);
+        EventUtil.post(event);
+    }
 }

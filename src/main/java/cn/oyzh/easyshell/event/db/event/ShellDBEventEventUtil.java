@@ -4,6 +4,7 @@ import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 
 import cn.oyzh.easyshell.trees.db.object.ShellDBEventTreeItem;
 import cn.oyzh.event.EventUtil;
+import cn.oyzh.fx.db.DBEvent;
 
 /**
  * 数据库event对象事件工具
@@ -36,10 +37,9 @@ public class ShellDBEventEventUtil {
      * @param newName  新名称
      * @param treeItem 树节点
      */
-    @SuppressWarnings("unchecked")
     public static void eventRenamed(String oldName, String newName, ShellDBEventTreeItem<?, ?, ?, ?> treeItem) {
         ShellDBEventRenamedEvent event = new ShellDBEventRenamedEvent();
-        event.setDbItem((cn.oyzh.easyshell.trees.db.ShellDBTreeItem<?, ?>) ((cn.oyzh.easyshell.trees.db.ShellDBTreeItem) treeItem).scopeItem());
+        event.setDbItem(treeItem.scopeItem());
         event.data(oldName);
         event.setNewEventName(newName);
         EventUtil.post(event);
@@ -47,14 +47,40 @@ public class ShellDBEventEventUtil {
     /**
      * 事件设计事件
      *
-     * @param event 事件对象
+     * @param dbEvent 事件对象
      * @param dbItem 数据库节点
      */
-    public static void designEvent(cn.oyzh.fx.db.DBName dbEvent, ShellDBTreeItem<?, ?> dbItem) {
+    public static void designEvent(DBEvent dbEvent, ShellDBTreeItem<?, ?> dbItem) {
         ShellDBEventDesignEvent event = new ShellDBEventDesignEvent();
         event.data(dbEvent);
         event.setDbItem(dbItem);
         EventUtil.post(event);
     }
 
+
+    /**
+     * 新增事件对象事件
+     *
+     * @param dbEvent 事件对象
+     * @param dbItem  数据库节点
+     */
+    public static void eventAdded(DBEvent dbEvent, ShellDBTreeItem<?, ?> dbItem) {
+        ShellDBEventAddedEvent event = new ShellDBEventAddedEvent();
+        event.data(dbEvent);
+        event.setDbItem(dbItem);
+        EventUtil.post(event);
+    }
+
+    /**
+     * 事件对象结构变更事件
+     *
+     * @param dbEvent 事件对象
+     * @param dbItem  数据库节点
+     */
+    public static void eventAlerted(DBEvent dbEvent, ShellDBTreeItem<?, ?> dbItem) {
+        ShellDBEventAlertedEvent event = new ShellDBEventAlertedEvent();
+        event.data(dbEvent);
+        event.setDbItem(dbItem);
+        EventUtil.post(event);
+    }
 }

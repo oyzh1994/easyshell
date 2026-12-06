@@ -1,8 +1,10 @@
 package cn.oyzh.easyshell.tabs.sqlite;
 
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionAddedEvent;
 import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDesignEvent;
 import cn.oyzh.easyshell.event.db.function.ShellDBFunctionAlertedEvent;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableAlertedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableAddedEvent;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableClearedEvent;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableDesignEvent;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableDroppedEvent;
@@ -11,28 +13,31 @@ import cn.oyzh.easyshell.event.db.table.ShellDBTableRenamedEvent;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableTruncatedEvent;
 import cn.oyzh.easyshell.event.db.terminal.ShellDBTerminalOpenEvent;
 import cn.oyzh.easyshell.event.db.view.ShellDBViewAlertedEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewAddedEvent;
 import cn.oyzh.easyshell.event.db.view.ShellDBViewDesignEvent;
 import cn.oyzh.easyshell.event.db.view.ShellDBViewDroppedEvent;
 import cn.oyzh.easyshell.event.db.view.ShellDBViewOpenEvent;
 import cn.oyzh.easyshell.event.db.view.ShellDBViewRenamedEvent;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
+import cn.oyzh.easyshell.trees.sqlite.function.ShellSqliteFunctionsTreeItem;
 import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.common.thread.TaskManager;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
-import cn.oyzh.easyshell.event.db.index.ShellIndexRenamedEvent;
-import cn.oyzh.easyshell.event.db.trigger.ShellTriggerRenamedEvent;
-import cn.oyzh.easyshell.event.db.index.ShellIndexDesignEvent;
+import cn.oyzh.easyshell.event.db.index.ShellDBIndexRenamedEvent;
+import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerRenamedEvent;
+import cn.oyzh.easyshell.event.db.index.ShellDBIndexDesignEvent;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
-import cn.oyzh.easyshell.event.db.trigger.ShellTriggerDesignEvent;
-import cn.oyzh.easyshell.event.db.trigger.ShellTriggerDroppedEvent;
+import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerDesignEvent;
+import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerDroppedEvent;
 import cn.oyzh.easyshell.tabs.db.trigger.ShellTriggerDesignTab;
-import cn.oyzh.easyshell.event.db.index.ShellIndexDroppedEvent;
-import cn.oyzh.easyshell.event.sqlite.query.ShellSqliteQueryChangedEvent;
-import cn.oyzh.easyshell.event.sqlite.query.ShellSqliteQueryDeletedEvent;
-import cn.oyzh.easyshell.event.sqlite.query.ShellSqliteQueryOpenEvent;
-import cn.oyzh.easyshell.event.sqlite.query.ShellSqliteQueryRenamedEvent;
+import cn.oyzh.easyshell.event.db.index.ShellDBIndexDroppedEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryDeletedEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryOpenEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryRenamedEvent;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
+import cn.oyzh.easyshell.trees.sqlite.query.ShellSqliteQueryTreeItem;
 import cn.oyzh.easyshell.sqlite.function.SQLiteFunction;
 import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
 import cn.oyzh.easyshell.sqlite.view.SQLiteView;
@@ -55,6 +60,7 @@ import cn.oyzh.easyshell.trees.sqlite.ShellSqliteTreeView;
 import cn.oyzh.easyshell.trees.sqlite.table.ShellSqliteTableTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.view.ShellSqliteViewTreeItem;
 import cn.oyzh.event.EventSubscribe;
+import cn.oyzh.easyshell.event.db.ShellDBObjectChangedEvent;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.gui.tabs.RichTabPane;
 import cn.oyzh.fx.plus.event.FXEventListener;
@@ -263,6 +269,16 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
      * @param query 查询对象
      */
     public void openQuery(ShellQuery query) {
+        this.openQuery(query, this.treeView.root());
+    }
+
+    /**
+     * 打开查询标签页
+     *
+     * @param query  查询对象
+     * @param dbItem 数据库节点
+     */
+    public void openQuery(ShellQuery query, ShellDBTreeItem<?, ?> dbItem) {
         if (query != null && StringUtil.isNotBlank(query.getUid())) {
             for (Tab item : this.getTabs()) {
                 if (item instanceof ShellDBQueryMainTab tab
@@ -277,7 +293,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
         if (query == null) {
             query = new ShellQuery();
         }
-        tab.init(query, ShellQueryTargets.of(this.treeView.root()));
+        tab.init(query, ShellQueryTargets.of(dbItem));
         this.select(tab);
     }
 
@@ -456,7 +472,8 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
         if (tab != null) {
             tab.reload();
         }
-        ShellSqliteQueryUtil.refreshTables(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellSqliteQueryUtil.refreshTables(this.getClient());
     }
 
     /**
@@ -492,6 +509,28 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
     }
 
     /**
+     * 表新增事件
+     * <p>
+     * 表节点的新增入口在树上，但其它页面（如SQL执行、数据导入）也可能建表，
+     * 因此这里统一回填树节点并刷新表数量。
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onTableAdded(ShellDBTableAddedEvent event) {
+        if (!(event.getDbItem() instanceof ShellSqliteRootTreeItem dbItem)
+                || dbItem.getTreeView() != this.treeView) {
+            return;
+        }
+        if (this.tableAddedHandler != null) {
+            this.tableAddedHandler.accept(event.tableName());
+        }
+        if (this.tableCountChangedHandler != null) {
+            this.tableCountChangedHandler.run();
+        }
+    }
+
+    /**
      * 表删除事件
      *
      * @param event 事件
@@ -508,7 +547,8 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
         if (this.tableCountChangedHandler != null) {
             this.tableCountChangedHandler.run();
         }
-        ShellSqliteQueryUtil.refreshTables(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellSqliteQueryUtil.refreshTables(this.getClient());
     }
 
     /**
@@ -526,7 +566,8 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
             tab.closeTab();
             this.openTableRecord(event.getNewTableName());
         }
-        ShellSqliteQueryUtil.refreshTables(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellSqliteQueryUtil.refreshTables(this.getClient());
     }
 
     /**
@@ -569,7 +610,29 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
         if (tab != null) {
             tab.reload();
         }
-        ShellSqliteQueryUtil.refreshViews(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellSqliteQueryUtil.refreshViews(this.getClient());
+    }
+
+    /**
+     * 视图新增事件
+     * <p>
+     * 与表一致，视图也可能在其它页面创建，这里统一回填树节点并刷新视图数量。
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onViewAdded(ShellDBViewAddedEvent event) {
+        if (!(event.getDbItem() instanceof ShellSqliteRootTreeItem dbItem)
+                || dbItem.getTreeView() != this.treeView) {
+            return;
+        }
+        if (this.viewAddedHandler != null) {
+            this.viewAddedHandler.accept(event.viewName());
+        }
+        if (this.viewCountChangedHandler != null) {
+            this.viewCountChangedHandler.run();
+        }
     }
 
     /**
@@ -589,7 +652,8 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
         if (this.viewCountChangedHandler != null) {
             this.viewCountChangedHandler.run();
         }
-        ShellSqliteQueryUtil.refreshViews(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellSqliteQueryUtil.refreshViews(this.getClient());
     }
 
     /**
@@ -607,7 +671,8 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
             tab.closeTab();
             this.openViewRecord(event.getNewViewName());
         }
-        ShellSqliteQueryUtil.refreshViews(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellSqliteQueryUtil.refreshViews(this.getClient());
     }
 
     /**
@@ -653,7 +718,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onTriggerDesign(ShellTriggerDesignEvent event) {
+    private void onTriggerDesign(ShellDBTriggerDesignEvent event) {
         // 仅处理当前数据库类型的事件
         if (event.dialect() != DBDialect.SQLITE) {
             return;
@@ -701,7 +766,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onTriggerRenamed(ShellTriggerRenamedEvent event) {
+    private void onTriggerRenamed(ShellDBTriggerRenamedEvent event) {
         // 仅处理当前数据库类型的事件
         if (event.dialect() != DBDialect.SQLITE) {
             return;
@@ -722,7 +787,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onTriggerDropped(ShellTriggerDroppedEvent event) {
+    private void onTriggerDropped(ShellDBTriggerDroppedEvent event) {
         if (event.dialect() != DBDialect.SQLITE) {
             return;
         }
@@ -742,7 +807,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onIndexDesign(ShellIndexDesignEvent event) {
+    private void onIndexDesign(ShellDBIndexDesignEvent event) {
         // 仅处理当前数据库类型的事件
         if (event.dialect() != DBDialect.SQLITE) {
             return;
@@ -790,7 +855,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onIndexRenamed(ShellIndexRenamedEvent event) {
+    private void onIndexRenamed(ShellDBIndexRenamedEvent event) {
         // 仅处理当前数据库类型的事件
         if (event.dialect() != DBDialect.SQLITE) {
             return;
@@ -803,7 +868,8 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
         } catch (Exception ex) {
             ex.printStackTrace();
         }
-        ShellSqliteQueryUtil.refreshIndex(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellSqliteQueryUtil.refreshIndex(this.getClient());
     }
 
     /**
@@ -812,7 +878,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onIndexDropped(ShellIndexDroppedEvent event) {
+    private void onIndexDropped(ShellDBIndexDroppedEvent event) {
         if (event.dialect() != DBDialect.SQLITE) {
             return;
         }
@@ -824,7 +890,8 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
         } catch (Exception ex) {
             ex.printStackTrace();
         }
-        ShellSqliteQueryUtil.refreshIndex(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellSqliteQueryUtil.refreshIndex(this.getClient());
     }
 
     /**
@@ -841,6 +908,34 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
     }
 
     /**
+     * 函数新增事件
+     * <p>
+     * SQLite 的函数没有查询补全缓存（视图型函数除外），新增后只需刷新树上的函数分组；
+     * 视图型函数同时按视图处理，回填视图节点并刷新视图缓存。
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onFunctionAdded(ShellDBFunctionAddedEvent event) {
+        if (!(event.getDbItem() instanceof ShellSqliteRootTreeItem rootItem)
+                || rootItem.getTreeView() != this.treeView) {
+            return;
+        }
+        ShellSqliteFunctionsTreeItem group = rootItem.getFunctionTypeChild();
+        if (group != null) {
+            // 未加载的分组不主动拉取数据，只更新显示内容
+            if (group.isLoaded()) {
+                group.reloadChild();
+            } else {
+                group.refresh();
+            }
+        }
+        if (event.data() instanceof SQLiteFunction function) {
+            this.applyViewFunction(function);
+        }
+    }
+
+    /**
      * 执行onFunctionChanged处理
      *
      * @param event 事件
@@ -850,83 +945,104 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
         if (!(event.getDbItem() instanceof ShellSqliteRootTreeItem)) {
             return;
         }
-        if (event.data() instanceof SQLiteFunction function
-                && SQLiteFunction.KIND_TABLE_VIEW.equals(function.getKind())) {
-            if (this.viewAddedHandler != null) {
-                this.viewAddedHandler.accept(function.getName());
-            }
-            ShellSqliteQueryUtil.refreshViews(this.getClient());
+        if (event.data() instanceof SQLiteFunction function) {
+            this.applyViewFunction(function);
         }
     }
 
     /**
-     * 执行on查询Open处理
+     * 视图型函数按视图处理
+     * <p>
+     * SQLite 的视图在内部以函数对象描述，新增/变更后需要回填视图节点并刷新视图缓存。
      *
-     * @param event 事件
+     * @param function 函数对象
      */
-    @EventSubscribe
-    private void onQueryOpen(ShellSqliteQueryOpenEvent event) {
-        if (event.client() == this.getClient()) {
-            this.openQuery(event.data());
-        }
-    }
-
-    /**
-     * 执行on查询Changed处理
-     *
-     * @param event 事件
-     */
-    @EventSubscribe
-    private void onQueryChanged(ShellSqliteQueryChangedEvent event) {
-        if (event.client() != this.getClient() || event.data() == null) {
+    private void applyViewFunction(SQLiteFunction function) {
+        if (!SQLiteFunction.KIND_TABLE_VIEW.equals(function.getKind())) {
             return;
         }
-        for (Tab item : this.getTabs()) {
-            if (item instanceof ShellDBQueryMainTab tab
-                    && StringUtil.equals(tab.query().getUid(), event.data().getUid())) {
-                tab.flush();
-                break;
-            }
+        if (this.viewAddedHandler != null) {
+            this.viewAddedHandler.accept(function.getName());
+        }
+        ShellSqliteQueryUtil.refreshViews(this.getClient());
+    }
+
+    /**
+     * 查询打开事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onQueryOpen(ShellDBQueryOpenEvent event) {
+        ShellDBTreeItem<?, ?> dbItem = event.getDbItem();
+        if (dbItem == null || dbItem.getTreeView() != this.treeView) {
+            return;
+        }
+        this.openQuery(event.data(), dbItem);
+    }
+
+//    /**
+//     * 执行on查询Changed处理
+//     * <p>
+//     * 查询保存不再单独发布方言事件，改为由 db 查询事件统一处理。
+//     *
+//     * @param event 事件
+//     */
+//    @EventSubscribe
+//    private void onQueryChanged(ShellSqliteQueryChangedEvent event) {
+//        if (event.client() != this.getClient() || event.data() == null) {
+//            return;
+//        }
+//        for (Tab item : this.getTabs()) {
+//            if (item instanceof ShellDBQueryMainTab tab
+//                    && StringUtil.equals(tab.query().getUid(), event.data().getUid())) {
+//                tab.flush();
+//                break;
+//            }
+//        }
+//        if (this.queryChangedHandler != null) {
+//            this.queryChangedHandler.accept(event.data());
+//        }
+//    }
+
+    /**
+     * 查询删除事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onQueryDeleted(ShellDBQueryDeletedEvent event) {
+        if (!(event.data() instanceof ShellSqliteQueryTreeItem queryItem)
+                || queryItem.getTreeView() != this.treeView) {
+            return;
+        }
+        ShellDBQueryMainTab tab = this.getQueryTab(event.queryId());
+        if (tab != null) {
+            this.removeTab(tab);
+        }
+        if (this.queryDeletedHandler != null) {
+            this.queryDeletedHandler.accept(queryItem.value());
+        }
+    }
+
+    /**
+     * 查询重命名事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onQueryRenamed(ShellDBQueryRenamedEvent event) {
+        if (!(event.data() instanceof ShellSqliteQueryTreeItem queryItem)
+                || queryItem.getTreeView() != this.treeView) {
+            return;
+        }
+        ShellDBQueryMainTab tab = this.getQueryTab(event.queryId());
+        if (tab != null) {
+            tab.query().setName(event.newQueryName());
+            tab.flush();
         }
         if (this.queryChangedHandler != null) {
-            this.queryChangedHandler.accept(event.data());
-        }
-    }
-
-    /**
-     * 执行on查询Deleted处理
-     *
-     * @param event 事件
-     */
-    @EventSubscribe
-    private void onQueryDeleted(ShellSqliteQueryDeletedEvent event) {
-        if (event.client() == this.getClient() && event.data() != null) {
-            ShellDBQueryMainTab tab = this.getQueryTab(event.queryId());
-            if (tab != null) {
-                this.removeTab(tab);
-            }
-            if (this.queryDeletedHandler != null) {
-                this.queryDeletedHandler.accept(event.data());
-            }
-        }
-    }
-
-    /**
-     * 执行on查询Renamed处理
-     *
-     * @param event 事件
-     */
-    @EventSubscribe
-    private void onQueryRenamed(ShellSqliteQueryRenamedEvent event) {
-        if (event.client() == this.getClient() && event.data() != null) {
-            ShellDBQueryMainTab tab = this.getQueryTab(event.queryId());
-            if (tab != null) {
-                tab.query().setName(event.queryName());
-                tab.flush();
-            }
-            if (this.queryChangedHandler != null) {
-                this.queryChangedHandler.accept(event.data());
-            }
+            this.queryChangedHandler.accept(queryItem.value());
         }
     }
 
@@ -974,5 +1090,34 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
             }
         }
         return null;
+    }
+
+    /**
+     * 数据库对象变更事件（新增、结构变更、重命名、删除）
+     * <p>
+     * 四种动作对已打开页面而言都只需刷新对象列表缓存，
+     * 具体对象种类由事件自身声明，不再为每种对象、每种动作各写一份相同的处理模板。
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onObjectChanged(ShellDBObjectChangedEvent event) {
+        if (event.dialect() != DBDialect.SQLITE) {
+            return;
+        }
+        switch (event.objectKind()) {
+            case DATABASE -> {
+                // 库/模式列表与当前作用域缓存都可能失效
+                ShellSqliteQueryUtil.refreshDatabases(this.getClient());
+                ShellSqliteQueryUtil.refreshIndex(this.getClient());
+            }
+            case TABLE -> ShellSqliteQueryUtil.refreshTables(this.getClient());
+            case VIEW -> ShellSqliteQueryUtil.refreshViews(this.getClient());
+            case INDEX, TRIGGER, TYPE -> {
+                // 这些对象不参与查询补全缓存
+            }
+            default -> {
+            }
+        }
     }
 }

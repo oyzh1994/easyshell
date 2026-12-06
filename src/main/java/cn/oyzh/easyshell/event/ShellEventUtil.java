@@ -11,7 +11,7 @@ import cn.oyzh.easyshell.event.connect.ShellConnectUpdatedEvent;
 import cn.oyzh.easyshell.event.connection.ShellConnectionClosedEvent;
 import cn.oyzh.easyshell.event.connection.ShellConnectionConnectedEvent;
 import cn.oyzh.easyshell.event.data.ShellDataImportedEvent;
-import cn.oyzh.easyshell.event.db.ShellPrintSqlEvent;
+import cn.oyzh.easyshell.event.db.ShellDBPrintSqlEvent;
 import cn.oyzh.easyshell.event.docker.ShellContainerCommitEvent;
 import cn.oyzh.easyshell.event.docker.ShellContainerRunEvent;
 import cn.oyzh.easyshell.event.docker.ShellImageTagEvent;
@@ -806,7 +806,7 @@ public class ShellEventUtil {
      * @param connect 连接
      */
     public static void printSql(String sql, ShellConnect connect) {
-        ShellPrintSqlEvent event = new ShellPrintSqlEvent();
+        ShellDBPrintSqlEvent event = new ShellDBPrintSqlEvent();
         event.data(sql);
         event.setConnect(connect);
         EventUtil.post(event);

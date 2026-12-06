@@ -11,6 +11,7 @@ import cn.oyzh.easyshell.dameng.sequence.DamengSequence;
 import cn.oyzh.easyshell.dameng.table.DamengTable;
 import cn.oyzh.easyshell.dameng.view.DamengView;
 import cn.oyzh.easyshell.db.query.ShellQueryIndex;
+import cn.oyzh.easyshell.db.query.ShellQueryIndexes;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -36,21 +37,15 @@ public class ShellDamengQueryUtil {
     /**
      * 补全索引
      */
-    private static final ShellQueryIndex<DamengTable, DamengView, DamengFunction,
-            DamengProcedure, DamengSequence, Object> INDEX = new ShellQueryIndex<>();
-
-    /**
-     * 模式列表
-     */
-    private static final List<DamengSchema> DB_SCHEMAS = new CopyOnWriteArrayList<>();
+    private static final ShellQueryIndexes<DamengSchema, DamengTable, DamengView, DamengFunction, DamengProcedure, DamengSequence, Object> INDEXES = new ShellQueryIndexes<>();
 
     /**
      * 获取模式列表
      *
      * @return 模式列表
      */
-    public static List<DamengSchema> getSchemas() {
-        return DB_SCHEMAS;
+    public static List<DamengSchema> getSchemas(String connectId) {
+        return INDEXES.index(connectId).databases();
     }
 
     /**
@@ -58,8 +53,8 @@ public class ShellDamengQueryUtil {
      *
      * @return 表列表
      */
-    public static List<DamengTable> getTables() {
-        return INDEX.tables();
+    public static List<DamengTable> getTables(String connectId, String scope) {
+        return INDEXES.index(connectId).tables(scope);
     }
 
     /**
@@ -67,8 +62,8 @@ public class ShellDamengQueryUtil {
      *
      * @return 视图列表
      */
-    public static List<DamengView> getViews() {
-        return INDEX.views();
+    public static List<DamengView> getViews(String connectId, String scope) {
+        return INDEXES.index(connectId).views(scope);
     }
 
     /**
@@ -76,8 +71,8 @@ public class ShellDamengQueryUtil {
      *
      * @return 函数列表
      */
-    public static List<DamengFunction> getFunctions() {
-        return INDEX.functions();
+    public static List<DamengFunction> getFunctions(String connectId, String scope) {
+        return INDEXES.index(connectId).functions(scope);
     }
 
     /**
@@ -85,8 +80,8 @@ public class ShellDamengQueryUtil {
      *
      * @return 存储过程列表
      */
-    public static List<DamengProcedure> getProcedures() {
-        return INDEX.procedures();
+    public static List<DamengProcedure> getProcedures(String connectId, String scope) {
+        return INDEXES.index(connectId).procedures(scope);
     }
 
     /**
@@ -94,8 +89,8 @@ public class ShellDamengQueryUtil {
      *
      * @return 序列列表
      */
-    public static List<DamengSequence> getSequences() {
-        return INDEX.sequences();
+    public static List<DamengSequence> getSequences(String connectId, String scope) {
+        return INDEXES.index(connectId).sequences(scope);
     }
 
     /**
@@ -133,12 +128,18 @@ public class ShellDamengQueryUtil {
         if (!isAvailable(client)) {
             return;
         }
+        ShellQueryIndex<DamengSchema, DamengTable, DamengView, DamengFunction,
+                DamengProcedure, DamengSequence, Object> index = connectionIndex(client);
+        // 模式列表属于连接级数据，首次激活作用域时惰性加载
+        if (!index.isDatabasesLoaded()) {
+            refreshSchemas(client);
+        }
         ShellQueryIndex.Scope<DamengTable, DamengView, DamengFunction,
-                DamengProcedure, DamengSequence, Object> index = INDEX.use(schema);
-        if (index.isLoaded()) {
+                DamengProcedure, DamengSequence, Object> scopeIndex = index.use(schema);
+        if (scopeIndex.isLoaded()) {
             return;
         }
-        ThreadUtil.start(() -> loadScope(client, schema, index));
+        ThreadUtil.start(() -> loadScope(client, schema, scopeIndex));
     }
 
     /**
@@ -150,9 +151,9 @@ public class ShellDamengQueryUtil {
         if (!isAvailable(client)) {
             return;
         }
-        String schema = INDEX.currentScope();
+        String schema = connectionIndex(client).currentScope();
         ShellQueryIndex.Scope<DamengTable, DamengView, DamengFunction,
-                DamengProcedure, DamengSequence, Object> index = INDEX.use(schema);
+                DamengProcedure, DamengSequence, Object> index = connectionIndex(client).use(schema);
         ThreadUtil.start(() -> loadScope(client, schema, index));
     }
 
@@ -171,8 +172,9 @@ public class ShellDamengQueryUtil {
                 if (!isAvailable(client)) {
                     return;
                 }
-                DB_SCHEMAS.clear();
-                DB_SCHEMAS.addAll(schemas);
+                connectionIndex(client).databases().clear();
+                connectionIndex(client).databases().addAll(schemas);
+                connectionIndex(client).setDatabasesLoaded(true);
             } catch (Exception ex) {
                 logRefreshError("Refresh dameng schema query index failed", client, ex);
             }
@@ -190,12 +192,12 @@ public class ShellDamengQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<DamengTable> tables = client.selectTablesSimple(INDEX.currentScope(), null);
+                List<DamengTable> tables = client.selectTablesSimple(connectionIndex(client).currentScope(), null);
                 if (!isAvailable(client)) {
                     return;
                 }
-                INDEX.tables().clear();
-                INDEX.tables().addAll(tables);
+                connectionIndex(client).tables().clear();
+                connectionIndex(client).tables().addAll(tables);
             } catch (Exception ex) {
                 logRefreshError("Refresh dameng table query index failed", client, ex);
             }
@@ -213,12 +215,12 @@ public class ShellDamengQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<DamengView> views = client.selectViewsSimple(INDEX.currentScope(), null);
+                List<DamengView> views = client.selectViewsSimple(connectionIndex(client).currentScope(), null);
                 if (!isAvailable(client)) {
                     return;
                 }
-                INDEX.views().clear();
-                INDEX.views().addAll(views);
+                connectionIndex(client).views().clear();
+                connectionIndex(client).views().addAll(views);
             } catch (Exception ex) {
                 logRefreshError("Refresh dameng view query index failed", client, ex);
             }
@@ -236,12 +238,12 @@ public class ShellDamengQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<DamengFunction> functions = client.selectFunctionsSimple(null, INDEX.currentScope());
+                List<DamengFunction> functions = client.selectFunctionsSimple(null, connectionIndex(client).currentScope());
                 if (!isAvailable(client)) {
                     return;
                 }
-                INDEX.functions().clear();
-                INDEX.functions().addAll(functions);
+                connectionIndex(client).functions().clear();
+                connectionIndex(client).functions().addAll(functions);
             } catch (Exception ex) {
                 logRefreshError("Refresh dameng function query index failed", client, ex);
             }
@@ -259,12 +261,12 @@ public class ShellDamengQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<DamengProcedure> procedures = client.selectProceduresSimple(null, INDEX.currentScope());
+                List<DamengProcedure> procedures = client.selectProceduresSimple(null, connectionIndex(client).currentScope());
                 if (!isAvailable(client)) {
                     return;
                 }
-                INDEX.procedures().clear();
-                INDEX.procedures().addAll(procedures);
+                connectionIndex(client).procedures().clear();
+                connectionIndex(client).procedures().addAll(procedures);
             } catch (Exception ex) {
                 logRefreshError("Refresh dameng procedure query index failed", client, ex);
             }
@@ -282,12 +284,12 @@ public class ShellDamengQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<DamengSequence> sequences = client.<DamengSequence>selectSequencesSimple(null, INDEX.currentScope());
+                List<DamengSequence> sequences = client.<DamengSequence>selectSequencesSimple(null, connectionIndex(client).currentScope());
                 if (!isAvailable(client)) {
                     return;
                 }
-                INDEX.sequences().clear();
-                INDEX.sequences().addAll(sequences);
+                connectionIndex(client).sequences().clear();
+                connectionIndex(client).sequences().addAll(sequences);
             } catch (Exception ex) {
                 logRefreshError("Refresh dameng sequence query index failed", client, ex);
             }
@@ -323,6 +325,26 @@ public class ShellDamengQueryUtil {
         } catch (Exception ex) {
             logRefreshError("Update dameng query index failed", client, ex);
         }
+    }
+
+    /**
+     * 获取连接索引
+     *
+     * @param connectId 连接标识
+     * @return 连接索引
+     */
+    public static ShellQueryIndex<DamengSchema, DamengTable, DamengView, DamengFunction, DamengProcedure, DamengSequence, Object> index(String connectId) {
+        return INDEXES.index(connectId);
+    }
+
+    /**
+     * 获取连接索引
+     *
+     * @param client 客户端
+     * @return 连接索引
+     */
+    private static ShellQueryIndex<DamengSchema, DamengTable, DamengView, DamengFunction, DamengProcedure, DamengSequence, Object> connectionIndex(ShellDamengClient client) {
+        return INDEXES.index(client.iid());
     }
 
     /**

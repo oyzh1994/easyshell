@@ -108,6 +108,7 @@ public class ShellH2SequencesTreeItem extends ShellDBSequenceGroupTreeItem<Shell
             }
         }
         this.addItem(sequence);
+        ShellDBSequenceEventUtil.sequenceAdded(sequence, this.parent());
         this.expend();
     }
 }

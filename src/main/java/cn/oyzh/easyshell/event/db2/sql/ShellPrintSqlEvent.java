@@ -8,7 +8,7 @@
 // * @author oyzh
 // * @since 2024/06/29
 // */
-//public class ShellPrintSqlEvent extends Event<String> implements EventFormatter {
+//public class ShellDBPrintSqlEvent extends Event<String> implements EventFormatter {
 //
 //    private ShellConnect connect;
 //

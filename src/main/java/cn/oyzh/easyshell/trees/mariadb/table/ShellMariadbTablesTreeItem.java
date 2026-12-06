@@ -3,7 +3,6 @@ package cn.oyzh.easyshell.trees.mariadb.table;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.table.MariadbTable;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
@@ -72,21 +71,17 @@ public class ShellMariadbTablesTreeItem extends ShellDBTableGroupTreeItem<ShellD
     //        items.add(MenuItemHelper.importData(this::importData));
     //    }
 
-    /**
-     * 导出数据
-     */
-    @Override
-    protected void exportData() {
-        ShellMariadbViewFactory.exportData(this.client(), this.dbName(), null);
-    }
+    // 旧实现：已由父类 ShellDBTableGroupTreeItem#exportData 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected void exportData() {
+    //        ShellMariadbViewFactory.exportData(this.client(), this.dbName(), null);
+    //    }
 
-    /**
-     * 导入数据
-     */
-    @Override
-    protected void importData() {
-        ShellMariadbViewFactory.importData(this.client(), this.dbName());
-    }
+    // 旧实现：已由父类 ShellDBTableGroupTreeItem#importData 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected void importData() {
+    //        ShellMariadbViewFactory.importData(this.client(), this.dbName());
+    //    }
 
     /**
      * 新增表
@@ -134,5 +129,6 @@ public class ShellMariadbTablesTreeItem extends ShellDBTableGroupTreeItem<ShellD
      */
     public void addTable(MariadbTable table) {
         this.addItem(table);
+        ShellDBTableEventUtil.tableAdded(table, this.parent());
     }
 }

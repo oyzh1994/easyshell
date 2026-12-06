@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.query.db2;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.easyshell.db.query.ShellQueryIndex;
+import cn.oyzh.easyshell.db.query.ShellQueryIndexes;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.easyshell.db2.function.Db2Function;
@@ -36,21 +37,15 @@ public class ShellDb2QueryUtil {
     /**
      * 补全索引
      */
-    private static final ShellQueryIndex<Db2Table, Db2View, Db2Function,
-            Db2Procedure, Db2Sequence, Object> INDEX = new ShellQueryIndex<>();
-
-    /**
-     * 模式列表
-     */
-    private static final List<Db2Schema> DB_SCHEMAS = new CopyOnWriteArrayList<>();
+    private static final ShellQueryIndexes<Db2Schema, Db2Table, Db2View, Db2Function, Db2Procedure, Db2Sequence, Object> INDEXES = new ShellQueryIndexes<>();
 
     /**
      * 获取模式列表
      *
      * @return 模式列表
      */
-    public static List<Db2Schema> getSchemas() {
-        return DB_SCHEMAS;
+    public static List<Db2Schema> getSchemas(String connectId) {
+        return INDEXES.index(connectId).databases();
     }
 
     /**
@@ -58,8 +53,8 @@ public class ShellDb2QueryUtil {
      *
      * @return 表列表
      */
-    public static List<Db2Table> getTables() {
-        return INDEX.tables();
+    public static List<Db2Table> getTables(String connectId, String scope) {
+        return INDEXES.index(connectId).tables(scope);
     }
 
     /**
@@ -67,8 +62,8 @@ public class ShellDb2QueryUtil {
      *
      * @return 视图列表
      */
-    public static List<Db2View> getViews() {
-        return INDEX.views();
+    public static List<Db2View> getViews(String connectId, String scope) {
+        return INDEXES.index(connectId).views(scope);
     }
 
     /**
@@ -76,8 +71,8 @@ public class ShellDb2QueryUtil {
      *
      * @return 函数列表
      */
-    public static List<Db2Function> getFunctions() {
-        return INDEX.functions();
+    public static List<Db2Function> getFunctions(String connectId, String scope) {
+        return INDEXES.index(connectId).functions(scope);
     }
 
     /**
@@ -85,8 +80,8 @@ public class ShellDb2QueryUtil {
      *
      * @return 存储过程列表
      */
-    public static List<Db2Procedure> getProcedures() {
-        return INDEX.procedures();
+    public static List<Db2Procedure> getProcedures(String connectId, String scope) {
+        return INDEXES.index(connectId).procedures(scope);
     }
 
     /**
@@ -94,8 +89,8 @@ public class ShellDb2QueryUtil {
      *
      * @return 序列列表
      */
-    public static List<Db2Sequence> getSequences() {
-        return INDEX.sequences();
+    public static List<Db2Sequence> getSequences(String connectId, String scope) {
+        return INDEXES.index(connectId).sequences(scope);
     }
 
     /**
@@ -133,12 +128,18 @@ public class ShellDb2QueryUtil {
         if (!isAvailable(client)) {
             return;
         }
+        ShellQueryIndex<Db2Schema, Db2Table, Db2View, Db2Function,
+                Db2Procedure, Db2Sequence, Object> index = connectionIndex(client);
+        // 模式列表属于连接级数据，首次激活作用域时惰性加载
+        if (!index.isDatabasesLoaded()) {
+            refreshSchemas(client);
+        }
         ShellQueryIndex.Scope<Db2Table, Db2View, Db2Function,
-                Db2Procedure, Db2Sequence, Object> index = INDEX.use(schema);
-        if (index.isLoaded()) {
+                Db2Procedure, Db2Sequence, Object> scopeIndex = index.use(schema);
+        if (scopeIndex.isLoaded()) {
             return;
         }
-        ThreadUtil.start(() -> loadScope(client, schema, index));
+        ThreadUtil.start(() -> loadScope(client, schema, scopeIndex));
     }
 
     /**
@@ -150,9 +151,9 @@ public class ShellDb2QueryUtil {
         if (!isAvailable(client)) {
             return;
         }
-        String schema = INDEX.currentScope();
+        String schema = connectionIndex(client).currentScope();
         ShellQueryIndex.Scope<Db2Table, Db2View, Db2Function,
-                Db2Procedure, Db2Sequence, Object> index = INDEX.use(schema);
+                Db2Procedure, Db2Sequence, Object> index = connectionIndex(client).use(schema);
         ThreadUtil.start(() -> loadScope(client, schema, index));
     }
 
@@ -171,8 +172,9 @@ public class ShellDb2QueryUtil {
                 if (!isAvailable(client)) {
                     return;
                 }
-                DB_SCHEMAS.clear();
-                DB_SCHEMAS.addAll(schemas);
+                connectionIndex(client).databases().clear();
+                connectionIndex(client).databases().addAll(schemas);
+                connectionIndex(client).setDatabasesLoaded(true);
             } catch (Exception ex) {
                 logRefreshError("Refresh db2 schema query index failed", client, ex);
             }
@@ -190,12 +192,12 @@ public class ShellDb2QueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<Db2Table> tables = client.selectTablesSimple(null, INDEX.currentScope());
+                List<Db2Table> tables = client.selectTablesSimple(null, connectionIndex(client).currentScope());
                 if (!isAvailable(client)) {
                     return;
                 }
-                INDEX.tables().clear();
-                INDEX.tables().addAll(tables);
+                connectionIndex(client).tables().clear();
+                connectionIndex(client).tables().addAll(tables);
             } catch (Exception ex) {
                 logRefreshError("Refresh db2 table query index failed", client, ex);
             }
@@ -213,12 +215,12 @@ public class ShellDb2QueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<Db2View> views = client.selectViewsSimple(null, INDEX.currentScope());
+                List<Db2View> views = client.selectViewsSimple(null, connectionIndex(client).currentScope());
                 if (!isAvailable(client)) {
                     return;
                 }
-                INDEX.views().clear();
-                INDEX.views().addAll(views);
+                connectionIndex(client).views().clear();
+                connectionIndex(client).views().addAll(views);
             } catch (Exception ex) {
                 logRefreshError("Refresh db2 view query index failed", client, ex);
             }
@@ -236,12 +238,12 @@ public class ShellDb2QueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<Db2Function> functions = client.selectFunctionsSimple(INDEX.currentScope(), INDEX.currentScope());
+                List<Db2Function> functions = client.selectFunctionsSimple(connectionIndex(client).currentScope(), connectionIndex(client).currentScope());
                 if (!isAvailable(client)) {
                     return;
                 }
-                INDEX.functions().clear();
-                INDEX.functions().addAll(functions);
+                connectionIndex(client).functions().clear();
+                connectionIndex(client).functions().addAll(functions);
             } catch (Exception ex) {
                 logRefreshError("Refresh db2 function query index failed", client, ex);
             }
@@ -259,12 +261,12 @@ public class ShellDb2QueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<Db2Procedure> procedures = client.selectProceduresSimple(null, INDEX.currentScope());
+                List<Db2Procedure> procedures = client.selectProceduresSimple(null, connectionIndex(client).currentScope());
                 if (!isAvailable(client)) {
                     return;
                 }
-                INDEX.procedures().clear();
-                INDEX.procedures().addAll(procedures);
+                connectionIndex(client).procedures().clear();
+                connectionIndex(client).procedures().addAll(procedures);
             } catch (Exception ex) {
                 logRefreshError("Refresh db2 procedure query index failed", client, ex);
             }
@@ -282,12 +284,12 @@ public class ShellDb2QueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<Db2Sequence> sequences = client.<Db2Sequence>selectSequencesSimple(INDEX.currentScope(), INDEX.currentScope());
+                List<Db2Sequence> sequences = client.<Db2Sequence>selectSequencesSimple(connectionIndex(client).currentScope(), connectionIndex(client).currentScope());
                 if (!isAvailable(client)) {
                     return;
                 }
-                INDEX.sequences().clear();
-                INDEX.sequences().addAll(sequences);
+                connectionIndex(client).sequences().clear();
+                connectionIndex(client).sequences().addAll(sequences);
             } catch (Exception ex) {
                 logRefreshError("Refresh db2 sequence query index failed", client, ex);
             }
@@ -323,6 +325,26 @@ public class ShellDb2QueryUtil {
         } catch (Exception ex) {
             logRefreshError("Update db2 query index failed", client, ex);
         }
+    }
+
+    /**
+     * 获取连接索引
+     *
+     * @param connectId 连接标识
+     * @return 连接索引
+     */
+    public static ShellQueryIndex<Db2Schema, Db2Table, Db2View, Db2Function, Db2Procedure, Db2Sequence, Object> index(String connectId) {
+        return INDEXES.index(connectId);
+    }
+
+    /**
+     * 获取连接索引
+     *
+     * @param client 客户端
+     * @return 连接索引
+     */
+    private static ShellQueryIndex<Db2Schema, Db2Table, Db2View, Db2Function, Db2Procedure, Db2Sequence, Object> connectionIndex(ShellDb2Client client) {
+        return INDEXES.index(client.iid());
     }
 
     /**

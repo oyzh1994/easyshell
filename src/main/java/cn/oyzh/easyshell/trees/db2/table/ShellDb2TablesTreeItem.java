@@ -2,7 +2,6 @@ package cn.oyzh.easyshell.trees.db2.table;
 
 import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
-import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.table.Db2Table;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
@@ -71,21 +70,17 @@ public class ShellDb2TablesTreeItem extends ShellDBTableGroupTreeItem<ShellDBObj
     //        items.add(MenuItemHelper.importData(this::importData));
     //    }
 
-    /**
-     * 导出数据
-     */
-    @Override
-    protected void exportData() {
-        ShellDb2ViewFactory.exportData(this.client(), this.dbName(), null);
-    }
+    // 旧实现：已由父类 ShellDBTableGroupTreeItem#exportData 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected void exportData() {
+    //        ShellDb2ViewFactory.exportData(this.client(), this.dbName(), null);
+    //    }
 
-    /**
-     * 导入数据
-     */
-    @Override
-    protected void importData() {
-        ShellDb2ViewFactory.importData(this.client(), this.dbName());
-    }
+    // 旧实现：已由父类 ShellDBTableGroupTreeItem#importData 统一为模板方法，原文注释保留待清理
+    //    @Override
+    //    protected void importData() {
+    //        ShellDb2ViewFactory.importData(this.client(), this.dbName());
+    //    }
 
     /**
      * 新增表
@@ -114,5 +109,6 @@ public class ShellDb2TablesTreeItem extends ShellDBTableGroupTreeItem<ShellDBObj
      */
     public void addTable(Db2Table table) {
         this.addItem(table);
+        ShellDBTableEventUtil.tableAdded(table, this.parent());
     }
 }

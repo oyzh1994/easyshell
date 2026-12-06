@@ -3,7 +3,6 @@ package cn.oyzh.easyshell.tabs.mariadb.view;
 import cn.oyzh.easyshell.event.db.view.ShellDBViewEventUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
 import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.fx.mariadb.view.ShellMariadbViewAlgorithmComboBox;
 import cn.oyzh.easyshell.fx.mariadb.view.ShellMariadbViewCheckOptionComboBox;

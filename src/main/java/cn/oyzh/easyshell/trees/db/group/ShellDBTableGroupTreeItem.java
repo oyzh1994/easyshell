@@ -3,11 +3,14 @@ package cn.oyzh.easyshell.trees.db.group;
 import cn.oyzh.common.thread.Task;
 import cn.oyzh.common.thread.TaskBuilder;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBGroupItem;
+import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.fx.db.DBTable;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
@@ -33,7 +36,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-12-02
  */
-public abstract class ShellDBTableGroupTreeItem<V extends RichTreeItemValue, T extends DBName, C extends ShellBaseClient & DBClient, P extends ShellDBTreeItem<?, C>>
+public abstract class ShellDBTableGroupTreeItem<V extends RichTreeItemValue, T extends DBTable, C extends ShellBaseClient & DBClient, P extends ShellDBTreeItem<?, C>>
         extends ShellDBTreeItem<V, C> implements ShellDBGroupItem {
 
     /**
@@ -247,11 +250,32 @@ public abstract class ShellDBTableGroupTreeItem<V extends RichTreeItemValue, T e
 
     /**
      * 导出数据
+     * <p>
+     * 表分组导出即「导出当前作用域下的表」，各方言只有作用域维度的取值不同，
+     * 统一由 {@link #dataScope()} 回答。
      */
-    protected abstract void exportData();
+    protected void exportData() {
+        ShellDataViewFactory.exportData(this.client(), this.dataScope(), null);
+    }
 
     /**
      * 导入数据
+     * <p>
+     * 与导出同源，目标作用域同样由 {@link #dataScope()} 决定。
      */
-    protected abstract void importData();
+    protected void importData() {
+        ShellDataViewFactory.importData(this.client(), this.dataScope());
+    }
+
+    /**
+     * 获取数据工作流作用域名称
+     * <p>
+     * 表分组本身不拥有作用域维度，直接沿用所属作用域节点（库节点、模式节点或根节点）的答案，
+     * 因此各方言的表分组不需要再各自拼装作用域名称。
+     *
+     * @return 作用域名称
+     */
+    protected String dataScope() {
+        return this.parent() instanceof ShellDBScopeItem scope ? scope.dataScope() : this.dbName();
+    }
 }

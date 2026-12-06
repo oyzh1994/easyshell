@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.query.oracle;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.easyshell.db.query.ShellQueryIndex;
+import cn.oyzh.easyshell.db.query.ShellQueryIndexes;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
 import cn.oyzh.easyshell.oracle.function.OracleFunction;
@@ -36,21 +37,15 @@ public class ShellOracleQueryUtil {
     /**
      * 补全索引
      */
-    private static final ShellQueryIndex<OracleTable, OracleView, OracleFunction,
-            OracleProcedure, OracleSequence, Object> INDEX = new ShellQueryIndex<>();
-
-    /**
-     * 模式列表
-     */
-    private static final List<OracleSchema> DB_SCHEMAS = new CopyOnWriteArrayList<>();
+    private static final ShellQueryIndexes<OracleSchema, OracleTable, OracleView, OracleFunction, OracleProcedure, OracleSequence, Object> INDEXES = new ShellQueryIndexes<>();
 
     /**
      * 获取模式列表
      *
      * @return 模式列表
      */
-    public static List<OracleSchema> getSchemas() {
-        return DB_SCHEMAS;
+    public static List<OracleSchema> getSchemas(String connectId) {
+        return INDEXES.index(connectId).databases();
     }
 
     /**
@@ -58,8 +53,8 @@ public class ShellOracleQueryUtil {
      *
      * @return 表列表
      */
-    public static List<OracleTable> getTables() {
-        return INDEX.tables();
+    public static List<OracleTable> getTables(String connectId, String scope) {
+        return INDEXES.index(connectId).tables(scope);
     }
 
     /**
@@ -67,8 +62,8 @@ public class ShellOracleQueryUtil {
      *
      * @return 视图列表
      */
-    public static List<OracleView> getViews() {
-        return INDEX.views();
+    public static List<OracleView> getViews(String connectId, String scope) {
+        return INDEXES.index(connectId).views(scope);
     }
 
     /**
@@ -76,8 +71,8 @@ public class ShellOracleQueryUtil {
      *
      * @return 函数列表
      */
-    public static List<OracleFunction> getFunctions() {
-        return INDEX.functions();
+    public static List<OracleFunction> getFunctions(String connectId, String scope) {
+        return INDEXES.index(connectId).functions(scope);
     }
 
     /**
@@ -85,8 +80,8 @@ public class ShellOracleQueryUtil {
      *
      * @return 存储过程列表
      */
-    public static List<OracleProcedure> getProcedures() {
-        return INDEX.procedures();
+    public static List<OracleProcedure> getProcedures(String connectId, String scope) {
+        return INDEXES.index(connectId).procedures(scope);
     }
 
     /**
@@ -94,8 +89,8 @@ public class ShellOracleQueryUtil {
      *
      * @return 序列列表
      */
-    public static List<OracleSequence> getSequences() {
-        return INDEX.sequences();
+    public static List<OracleSequence> getSequences(String connectId, String scope) {
+        return INDEXES.index(connectId).sequences(scope);
     }
 
     /**
@@ -133,12 +128,18 @@ public class ShellOracleQueryUtil {
         if (!isAvailable(client)) {
             return;
         }
+        ShellQueryIndex<OracleSchema, OracleTable, OracleView, OracleFunction,
+                OracleProcedure, OracleSequence, Object> index = connectionIndex(client);
+        // 模式列表属于连接级数据，首次激活作用域时惰性加载
+        if (!index.isDatabasesLoaded()) {
+            refreshSchemas(client);
+        }
         ShellQueryIndex.Scope<OracleTable, OracleView, OracleFunction,
-                OracleProcedure, OracleSequence, Object> index = INDEX.use(schema);
-        if (index.isLoaded()) {
+                OracleProcedure, OracleSequence, Object> scopeIndex = index.use(schema);
+        if (scopeIndex.isLoaded()) {
             return;
         }
-        ThreadUtil.start(() -> loadScope(client, schema, index));
+        ThreadUtil.start(() -> loadScope(client, schema, scopeIndex));
     }
 
     /**
@@ -150,9 +151,9 @@ public class ShellOracleQueryUtil {
         if (!isAvailable(client)) {
             return;
         }
-        String schema = INDEX.currentScope();
+        String schema = connectionIndex(client).currentScope();
         ShellQueryIndex.Scope<OracleTable, OracleView, OracleFunction,
-                OracleProcedure, OracleSequence, Object> index = INDEX.use(schema);
+                OracleProcedure, OracleSequence, Object> index = connectionIndex(client).use(schema);
         ThreadUtil.start(() -> loadScope(client, schema, index));
     }
 
@@ -171,8 +172,9 @@ public class ShellOracleQueryUtil {
                 if (!isAvailable(client)) {
                     return;
                 }
-                DB_SCHEMAS.clear();
-                DB_SCHEMAS.addAll(schemas);
+                connectionIndex(client).databases().clear();
+                connectionIndex(client).databases().addAll(schemas);
+                connectionIndex(client).setDatabasesLoaded(true);
             } catch (Exception ex) {
                 logRefreshError("Refresh oracle schema query index failed", client, ex);
             }
@@ -190,12 +192,12 @@ public class ShellOracleQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<OracleTable> tables = client.selectTablesSimple(INDEX.currentScope(), null);
+                List<OracleTable> tables = client.selectTablesSimple(connectionIndex(client).currentScope(), null);
                 if (!isAvailable(client)) {
                     return;
                 }
-                INDEX.tables().clear();
-                INDEX.tables().addAll(tables);
+                connectionIndex(client).tables().clear();
+                connectionIndex(client).tables().addAll(tables);
             } catch (Exception ex) {
                 logRefreshError("Refresh oracle table query index failed", client, ex);
             }
@@ -213,12 +215,12 @@ public class ShellOracleQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<OracleView> views = client.selectViewsSimple(INDEX.currentScope(), null);
+                List<OracleView> views = client.selectViewsSimple(connectionIndex(client).currentScope(), null);
                 if (!isAvailable(client)) {
                     return;
                 }
-                INDEX.views().clear();
-                INDEX.views().addAll(views);
+                connectionIndex(client).views().clear();
+                connectionIndex(client).views().addAll(views);
             } catch (Exception ex) {
                 logRefreshError("Refresh oracle view query index failed", client, ex);
             }
@@ -236,12 +238,12 @@ public class ShellOracleQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<OracleFunction> functions = client.selectFunctionsSimple(null, INDEX.currentScope());
+                List<OracleFunction> functions = client.selectFunctionsSimple(null, connectionIndex(client).currentScope());
                 if (!isAvailable(client)) {
                     return;
                 }
-                INDEX.functions().clear();
-                INDEX.functions().addAll(functions);
+                connectionIndex(client).functions().clear();
+                connectionIndex(client).functions().addAll(functions);
             } catch (Exception ex) {
                 logRefreshError("Refresh oracle function query index failed", client, ex);
             }
@@ -259,12 +261,12 @@ public class ShellOracleQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<OracleProcedure> procedures = client.selectProceduresSimple(null, INDEX.currentScope());
+                List<OracleProcedure> procedures = client.selectProceduresSimple(null, connectionIndex(client).currentScope());
                 if (!isAvailable(client)) {
                     return;
                 }
-                INDEX.procedures().clear();
-                INDEX.procedures().addAll(procedures);
+                connectionIndex(client).procedures().clear();
+                connectionIndex(client).procedures().addAll(procedures);
             } catch (Exception ex) {
                 logRefreshError("Refresh oracle procedure query index failed", client, ex);
             }
@@ -282,12 +284,12 @@ public class ShellOracleQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<OracleSequence> sequences = client.selectSequencesSimple(null, INDEX.currentScope());
+                List<OracleSequence> sequences = client.selectSequencesSimple(null, connectionIndex(client).currentScope());
                 if (!isAvailable(client)) {
                     return;
                 }
-                INDEX.sequences().clear();
-                INDEX.sequences().addAll(sequences);
+                connectionIndex(client).sequences().clear();
+                connectionIndex(client).sequences().addAll(sequences);
             } catch (Exception ex) {
                 logRefreshError("Refresh oracle sequence query index failed", client, ex);
             }
@@ -323,6 +325,26 @@ public class ShellOracleQueryUtil {
         } catch (Exception ex) {
             logRefreshError("Update oracle query index failed", client, ex);
         }
+    }
+
+    /**
+     * 获取连接索引
+     *
+     * @param connectId 连接标识
+     * @return 连接索引
+     */
+    public static ShellQueryIndex<OracleSchema, OracleTable, OracleView, OracleFunction, OracleProcedure, OracleSequence, Object> index(String connectId) {
+        return INDEXES.index(connectId);
+    }
+
+    /**
+     * 获取连接索引
+     *
+     * @param client 客户端
+     * @return 连接索引
+     */
+    private static ShellQueryIndex<OracleSchema, OracleTable, OracleView, OracleFunction, OracleProcedure, OracleSequence, Object> connectionIndex(ShellOracleClient client) {
+        return INDEXES.index(client.iid());
     }
 
     /**

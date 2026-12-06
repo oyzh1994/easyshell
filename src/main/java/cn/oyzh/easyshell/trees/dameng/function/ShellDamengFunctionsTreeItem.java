@@ -3,7 +3,6 @@ package cn.oyzh.easyshell.trees.dameng.function;
 import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.function.DamengFunction;
-import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
@@ -85,5 +84,6 @@ public class ShellDamengFunctionsTreeItem extends ShellDBFunctionGroupTreeItem<S
      */
     public void addFunction(DamengFunction function) {
         this.addItem(function);
+        ShellDBFunctionEventUtil.functionAdded(function, this.parent());
     }
 }

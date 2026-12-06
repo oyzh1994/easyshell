@@ -13,19 +13,19 @@ import cn.oyzh.easyshell.postgresql.procedure.PostgresqlProcedure;
 import cn.oyzh.easyshell.postgresql.view.PostgresqlView;
 import cn.oyzh.easyshell.postgresql.table.PostgresqlTable;
 import cn.oyzh.easyshell.postgresql.sequence.PostgresqlSequence;
-import cn.oyzh.easyshell.event.db.index.ShellIndexRenamedEvent;
-import cn.oyzh.easyshell.event.db.trigger.ShellTriggerRenamedEvent;
-import cn.oyzh.easyshell.event.db.type.ShellTypeRenamedEvent;
-import cn.oyzh.easyshell.event.db.index.ShellIndexDesignEvent;
+import cn.oyzh.easyshell.event.db.index.ShellDBIndexRenamedEvent;
+import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerRenamedEvent;
+import cn.oyzh.easyshell.event.db.type.ShellDBTypeRenamedEvent;
+import cn.oyzh.easyshell.event.db.index.ShellDBIndexDesignEvent;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
-import cn.oyzh.easyshell.event.db.trigger.ShellTriggerDesignEvent;
+import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerDesignEvent;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
-import cn.oyzh.easyshell.event.db.type.ShellTypeDesignEvent;
-import cn.oyzh.easyshell.event.db.type.ShellTypeDroppedEvent;
+import cn.oyzh.easyshell.event.db.type.ShellDBTypeDesignEvent;
+import cn.oyzh.easyshell.event.db.type.ShellDBTypeDroppedEvent;
 import cn.oyzh.easyshell.tabs.db.type.ShellTypeDesignTab;
-import cn.oyzh.easyshell.event.db.trigger.ShellTriggerDroppedEvent;
+import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerDroppedEvent;
 import cn.oyzh.easyshell.tabs.db.trigger.ShellTriggerDesignTab;
-import cn.oyzh.easyshell.event.db.index.ShellIndexDroppedEvent;
+import cn.oyzh.easyshell.event.db.index.ShellDBIndexDroppedEvent;
 import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDesignEvent;
 import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDroppedEvent;
 import cn.oyzh.easyshell.event.db.function.ShellDBFunctionRenamedEvent;
@@ -72,6 +72,7 @@ import cn.oyzh.easyshell.tabs.postgresql.view.ShellPostgresqlViewDesignTab;
 
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.event.EventSubscribe;
+import cn.oyzh.easyshell.event.db.ShellDBObjectChangedEvent;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.gui.tabs.RichTabPane;
 import cn.oyzh.fx.plus.event.FXEventListener;
@@ -356,7 +357,8 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
         } catch (Exception ex) {
             ex.printStackTrace();
         }
-        ShellPostgresqlQueryUtil.refreshTables(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellPostgresqlQueryUtil.refreshTables(this.getClient());
     }
 
     /**
@@ -424,7 +426,8 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
         } catch (Exception ex) {
             ex.printStackTrace();
         }
-        ShellPostgresqlQueryUtil.refreshTables(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellPostgresqlQueryUtil.refreshTables(this.getClient());
     }
 
     /**
@@ -447,7 +450,8 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
         } catch (Exception ex) {
             ex.printStackTrace();
         }
-        ShellPostgresqlQueryUtil.refreshTables(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellPostgresqlQueryUtil.refreshTables(this.getClient());
     }
 
     /**
@@ -581,7 +585,8 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
         } catch (Exception ex) {
             ex.printStackTrace();
         }
-        ShellPostgresqlQueryUtil.refreshFunctions(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellPostgresqlQueryUtil.refreshFunctions(this.getClient());
     }
 
     /**
@@ -603,7 +608,8 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
         } catch (Exception ex) {
             ex.printStackTrace();
         }
-        ShellPostgresqlQueryUtil.refreshProcedures(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellPostgresqlQueryUtil.refreshProcedures(this.getClient());
     }
 
     /**
@@ -638,7 +644,8 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
         this.removeTab(this.getIndexTabs(dbItem));
         this.removeTab(this.getTriggerTabs(dbItem));
         this.removeTab(this.getTypeTabs(dbItem));
-        ShellPostgresqlQueryUtil.refreshIndex(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellPostgresqlQueryUtil.refreshIndex(this.getClient());
     }
 
     /**
@@ -748,7 +755,7 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      * @param event 事件
      */
     @EventSubscribe
-    private void onTypeDesign(ShellTypeDesignEvent event) {
+    private void onTypeDesign(ShellDBTypeDesignEvent event) {
         // 仅处理当前数据库类型的事件
         if (event.dialect() != DBDialect.POSTGRESQL) {
             return;
@@ -796,7 +803,7 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      * @param event 事件
      */
     @EventSubscribe
-    private void onTypeRenamed(ShellTypeRenamedEvent event) {
+    private void onTypeRenamed(ShellDBTypeRenamedEvent event) {
         // 仅处理当前数据库类型的事件
         if (event.dialect() != DBDialect.POSTGRESQL) {
             return;
@@ -817,7 +824,7 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      * @param event 事件
      */
     @EventSubscribe
-    private void onTypeDropped(ShellTypeDroppedEvent event) {
+    private void onTypeDropped(ShellDBTypeDroppedEvent event) {
         if (event.dialect() != DBDialect.POSTGRESQL) {
             return;
         }
@@ -837,7 +844,7 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      * @param event 事件
      */
     @EventSubscribe
-    private void onTriggerDesign(ShellTriggerDesignEvent event) {
+    private void onTriggerDesign(ShellDBTriggerDesignEvent event) {
         // 仅处理当前数据库类型的事件
         if (event.dialect() != DBDialect.POSTGRESQL) {
             return;
@@ -885,7 +892,7 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      * @param event 事件
      */
     @EventSubscribe
-    private void onTriggerRenamed(ShellTriggerRenamedEvent event) {
+    private void onTriggerRenamed(ShellDBTriggerRenamedEvent event) {
         // 仅处理当前数据库类型的事件
         if (event.dialect() != DBDialect.POSTGRESQL) {
             return;
@@ -906,7 +913,7 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      * @param event 事件
      */
     @EventSubscribe
-    private void onTriggerDropped(ShellTriggerDroppedEvent event) {
+    private void onTriggerDropped(ShellDBTriggerDroppedEvent event) {
         if (event.dialect() != DBDialect.POSTGRESQL) {
             return;
         }
@@ -926,7 +933,7 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      * @param event 事件
      */
     @EventSubscribe
-    private void onIndexDesign(ShellIndexDesignEvent event) {
+    private void onIndexDesign(ShellDBIndexDesignEvent event) {
         // 仅处理当前数据库类型的事件
         if (event.dialect() != DBDialect.POSTGRESQL) {
             return;
@@ -974,7 +981,7 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      * @param event 事件
      */
     @EventSubscribe
-    private void onIndexRenamed(ShellIndexRenamedEvent event) {
+    private void onIndexRenamed(ShellDBIndexRenamedEvent event) {
         // 仅处理当前数据库类型的事件
         if (event.dialect() != DBDialect.POSTGRESQL) {
             return;
@@ -987,7 +994,8 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
         } catch (Exception ex) {
             ex.printStackTrace();
         }
-        ShellPostgresqlQueryUtil.refreshIndex(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellPostgresqlQueryUtil.refreshIndex(this.getClient());
     }
 
     /**
@@ -996,7 +1004,7 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      * @param event 事件
      */
     @EventSubscribe
-    private void onIndexDropped(ShellIndexDroppedEvent event) {
+    private void onIndexDropped(ShellDBIndexDroppedEvent event) {
         if (event.dialect() != DBDialect.POSTGRESQL) {
             return;
         }
@@ -1008,7 +1016,8 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
         } catch (Exception ex) {
             ex.printStackTrace();
         }
-        ShellPostgresqlQueryUtil.refreshIndex(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellPostgresqlQueryUtil.refreshIndex(this.getClient());
     }
 
     /**
@@ -1105,7 +1114,8 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
         } catch (Exception ex) {
             ex.printStackTrace();
         }
-        ShellPostgresqlQueryUtil.refreshViews(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellPostgresqlQueryUtil.refreshViews(this.getClient());
     }
 
     /**
@@ -1131,7 +1141,8 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
         } catch (Exception ex) {
             ex.printStackTrace();
         }
-        ShellPostgresqlQueryUtil.refreshViews(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellPostgresqlQueryUtil.refreshViews(this.getClient());
     }
 
     /**
@@ -1153,7 +1164,8 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
         } catch (Exception ex) {
             ex.printStackTrace();
         }
-        ShellPostgresqlQueryUtil.refreshFunctions(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellPostgresqlQueryUtil.refreshFunctions(this.getClient());
     }
 
     /**
@@ -1175,7 +1187,8 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
         } catch (Exception ex) {
             ex.printStackTrace();
         }
-        ShellPostgresqlQueryUtil.refreshProcedures(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellPostgresqlQueryUtil.refreshProcedures(this.getClient());
     }
 
     /**
@@ -1236,7 +1249,8 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
         } catch (Exception ex) {
             ex.printStackTrace();
         }
-        ShellPostgresqlQueryUtil.refreshSequences(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellPostgresqlQueryUtil.refreshSequences(this.getClient());
     }
 
     /**
@@ -1282,7 +1296,8 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
         } catch (Exception ex) {
             ex.printStackTrace();
         }
-        ShellPostgresqlQueryUtil.refreshSequences(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellPostgresqlQueryUtil.refreshSequences(this.getClient());
     }
 
     /**
@@ -1299,5 +1314,37 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
                 }
             }
         });
+    }
+
+    /**
+     * 数据库对象变更事件（新增、结构变更、重命名、删除）
+     * <p>
+     * 四种动作对已打开页面而言都只需刷新对象列表缓存，
+     * 具体对象种类由事件自身声明，不再为每种对象、每种动作各写一份相同的处理模板。
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onObjectChanged(ShellDBObjectChangedEvent event) {
+        if (event.dialect() != DBDialect.POSTGRESQL) {
+            return;
+        }
+        switch (event.objectKind()) {
+            case SCHEMA -> {
+                // 库/模式列表与当前作用域缓存都可能失效
+                ShellPostgresqlQueryUtil.refreshSchemas(this.getClient());
+                ShellPostgresqlQueryUtil.refreshIndex(this.getClient());
+            }
+            case TABLE -> ShellPostgresqlQueryUtil.refreshTables(this.getClient());
+            case VIEW -> ShellPostgresqlQueryUtil.refreshViews(this.getClient());
+            case FUNCTION -> ShellPostgresqlQueryUtil.refreshFunctions(this.getClient());
+            case PROCEDURE -> ShellPostgresqlQueryUtil.refreshProcedures(this.getClient());
+            case SEQUENCE -> ShellPostgresqlQueryUtil.refreshSequences(this.getClient());
+            case INDEX, TRIGGER, TYPE -> {
+                // 这些对象不参与查询补全缓存
+            }
+            default -> {
+            }
+        }
     }
 }

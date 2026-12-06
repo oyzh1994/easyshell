@@ -333,7 +333,8 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
             try {
                 String cloneName = this.tableName() + DBUtil.genCloneName();
                 this.client().cloneTable(this.dbName(), null, this.tableName(), cloneName, includeRecords);
-                ShellDBTableEventUtil.tableAlerted(cloneName, this.dbItem());
+                SQLiteTable cloneTable = this.client().selectTable(this.dbName(), null, cloneName);
+                this.parent().addTable(cloneTable);
             } catch (Exception ex) {
                 MessageBox.exception(ex, this.getWindow());
             }

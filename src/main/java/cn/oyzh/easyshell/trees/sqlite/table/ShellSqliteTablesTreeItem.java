@@ -79,21 +79,17 @@ public class ShellSqliteTablesTreeItem extends ShellDBTableGroupTreeItem<ShellDB
     //        items.add(MenuItemHelper.importData(() -> ShellSqliteViewFactory.importData(this.client());))));
     //    }
 
-    /**
-     * 导入数据
-     */
-    @Override
-    protected void importData() {
-        ShellSqliteViewFactory.importData(this.client());
-    }
-
-    /**
-     * 导出数据
-     */
-    @Override
-    protected void exportData() {
-        ShellSqliteViewFactory.exportData(this.client(), null);
-    }
+    // 旧实现：本地方言未区分作用域，直接以 null 交给页面兜底默认库；已对齐其它方言按库名传入，
+    // 由父类 ShellDBTableGroupTreeItem#exportData/importData 统一，原文注释保留待清理
+    //    @Override
+    //    protected void importData() {
+    //        ShellSqliteViewFactory.importData(this.client());
+    //    }
+    //
+    //    @Override
+    //    protected void exportData() {
+    //        ShellSqliteViewFactory.exportData(this.client(), null);
+    //    }
 
     /**
      * 获取表数量
@@ -121,6 +117,7 @@ public class ShellSqliteTablesTreeItem extends ShellDBTableGroupTreeItem<ShellDB
             }
         }
         this.addItem(table);
+        ShellDBTableEventUtil.tableAdded(table, this.parent());
         this.expend();
         this.refreshCount();
     }

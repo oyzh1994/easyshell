@@ -2,6 +2,9 @@ package cn.oyzh.easyshell.event.db.trigger;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
+import cn.oyzh.easyshell.event.db.ShellDBObjectAction;
+import cn.oyzh.easyshell.event.db.ShellDBObjectChangedEvent;
+import cn.oyzh.easyshell.event.db.ShellDBObjectKind;
 import cn.oyzh.event.Event;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBTrigger;
@@ -12,7 +15,7 @@ import cn.oyzh.fx.db.DBTrigger;
  * @author oyzh
  * @since 2026-11-29
  */
-public class ShellTriggerRenamedEvent extends Event<DBTrigger> {
+public class ShellDBTriggerRenamedEvent extends Event<DBTrigger> implements ShellDBObjectChangedEvent {
 
     /**
      * 触发器设计目标
@@ -64,6 +67,7 @@ public class ShellTriggerRenamedEvent extends Event<DBTrigger> {
      *
      * @return 数据库方言
      */
+    @Override
     public DBDialect dialect() {
         return this.target == null ? null : this.target.dialect();
     }
@@ -120,5 +124,15 @@ public class ShellTriggerRenamedEvent extends Event<DBTrigger> {
      */
     public void setNewName(String newName) {
         this.newName = newName;
+    }
+
+    @Override
+    public ShellDBObjectKind objectKind() {
+        return ShellDBObjectKind.TRIGGER;
+    }
+
+    @Override
+    public ShellDBObjectAction action() {
+        return ShellDBObjectAction.RENAMED;
     }
 }

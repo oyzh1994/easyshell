@@ -246,7 +246,12 @@ public class ShellSqliteFunctionDesignTabController extends RichTabController {
             this.originalName = targetName;
             this.functionName = targetName;
             this.unsaved = false;
-            ShellDBFunctionEventUtil.functionAlerted(target, this.dbItem);
+            // 与其它数据库一致：新建发布新增事件、修改发布结构变更事件，树分组与缓存均由事件订阅方刷新
+            if (StringUtil.isBlank(previousName)) {
+                ShellDBFunctionEventUtil.functionAdded(target, this.dbItem);
+            } else {
+                ShellDBFunctionEventUtil.functionAlerted(target, this.dbItem);
+            }
             this.initPreview();
             this.flushTab();
         } catch (Exception ex) {

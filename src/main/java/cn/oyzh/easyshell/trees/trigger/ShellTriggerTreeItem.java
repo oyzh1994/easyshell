@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.trees.trigger;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
-import cn.oyzh.easyshell.event.db.trigger.ShellTriggerEventUtil;
+import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerEventUtil;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -120,7 +120,7 @@ public class ShellTriggerTreeItem extends RichTreeItem<ShellTriggerTreeItemValue
      * 设计触发器
      */
     private void design() {
-        ShellTriggerEventUtil.designTrigger(this.target, this.value);
+        ShellDBTriggerEventUtil.designTrigger(this.target, this.value);
     }
 
     /**
@@ -146,7 +146,7 @@ public class ShellTriggerTreeItem extends RichTreeItem<ShellTriggerTreeItemValue
             String oldName = this.triggerName();
             this.target.renameTrigger(this.value, newName);
             // 先记录旧名称再更新节点值，避免异步事件读取到新名称
-            ShellTriggerEventUtil.renameTrigger(this.target, this.value, newName);
+            ShellDBTriggerEventUtil.renameTrigger(this.target, this.value, newName);
             this.value.setName(newName);
             this.refresh();
         } catch (Exception ex) {
@@ -181,7 +181,7 @@ public class ShellTriggerTreeItem extends RichTreeItem<ShellTriggerTreeItemValue
         }
         try {
             this.target.dropTrigger(this.value);
-            ShellTriggerEventUtil.dropTrigger(this.target, this.value);
+            ShellDBTriggerEventUtil.dropTrigger(this.target, this.value);
             super.remove();
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());

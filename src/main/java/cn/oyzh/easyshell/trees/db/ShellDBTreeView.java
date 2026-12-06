@@ -1,6 +1,18 @@
 package cn.oyzh.easyshell.trees.db;
 
+import cn.oyzh.easyshell.db.index.ShellIndexTarget;
+import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
+import cn.oyzh.easyshell.db.type.ShellTypeTarget;
+import cn.oyzh.easyshell.event.db.database.ShellDBDatabaseAddedEvent;
+import cn.oyzh.easyshell.event.db.database.ShellDBDatabaseUpdatedEvent;
+import cn.oyzh.easyshell.event.db.index.ShellDBIndexAddedEvent;
+import cn.oyzh.easyshell.event.db.index.ShellDBIndexAlertedEvent;
+import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerAddedEvent;
+import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerAlertedEvent;
+import cn.oyzh.easyshell.event.db.type.ShellDBTypeAddedEvent;
+import cn.oyzh.easyshell.event.db.type.ShellDBTypeAlertedEvent;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
+import cn.oyzh.event.EventSubscribe;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.gui.tree.view.RichTreeCell;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -86,5 +98,154 @@ public abstract class ShellDBTreeView<C extends ShellBaseClient & DBClient> exte
             this.itemFilter = this.createItemFilter();
         }
         return (ShellDBTreeItemFilter<C>) this.itemFilter;
+    }
+
+    /**
+     * 数据库新增事件
+     * <p>
+     * 只处理本棵树的新增（新增时事件携带的是连接根节点），挂载动作由根节点按方言完成。
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onDatabaseAdded(ShellDBDatabaseAddedEvent event) {
+        ShellDBTreeItem<?, C> root = this.root();
+        if (root == null || !this.owns(event.getConnectItem())) {
+            return;
+        }
+        root.databaseAdded(event.data());
+    }
+
+    /**
+     * 数据库更新事件
+     * <p>
+     * 库属性变更后刷新本树中对应的库节点。更新时事件携带的可能是库节点本身（在库节点上编辑），
+     * 因此按「是否属于本树」判定，而非直接比较根节点。
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onDatabaseUpdated(ShellDBDatabaseUpdatedEvent event) {
+        ShellDBTreeItem<?, C> root = this.root();
+        if (root == null || !this.owns(event.getConnectItem())) {
+            return;
+        }
+        root.databaseUpdated(event.data());
+    }
+
+    /**
+     * 触发器新增事件
+     * <p>
+     * 触发器的创建入口不只在树上（SQL编辑器可直接执行DDL），因此由树统一按事件刷新触发器分组，
+     * 各页面不再各写一份刷新逻辑。
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onTriggerAdded(ShellDBTriggerAddedEvent event) {
+        this.reloadTriggers(event.getTarget());
+    }
+
+    /**
+     * 触发器结构变更事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onTriggerAlerted(ShellDBTriggerAlertedEvent event) {
+        this.reloadTriggers(event.getTarget());
+    }
+
+    /**
+     * 索引新增事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onIndexAdded(ShellDBIndexAddedEvent event) {
+        this.reloadIndexes(event.getTarget());
+    }
+
+    /**
+     * 索引结构变更事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onIndexAlerted(ShellDBIndexAlertedEvent event) {
+        this.reloadIndexes(event.getTarget());
+    }
+
+    /**
+     * 类型新增事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onTypeAdded(ShellDBTypeAddedEvent event) {
+        this.reloadTypes(event.getTarget());
+    }
+
+    /**
+     * 类型结构变更事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onTypeAlerted(ShellDBTypeAlertedEvent event) {
+        this.reloadTypes(event.getTarget());
+    }
+
+    /**
+     * 刷新触发器分组
+     *
+     * @param target 触发器设计目标
+     */
+    private void reloadTriggers(ShellTriggerTarget target) {
+        if (this.ownsTarget(target)) {
+            target.reloadTriggers();
+        }
+    }
+
+    /**
+     * 刷新索引分组
+     *
+     * @param target 索引设计目标
+     */
+    private void reloadIndexes(ShellIndexTarget target) {
+        if (this.ownsTarget(target)) {
+            target.reloadIndexes();
+        }
+    }
+
+    /**
+     * 刷新类型分组
+     *
+     * @param target 类型设计目标
+     */
+    private void reloadTypes(ShellTypeTarget target) {
+        if (this.ownsTarget(target)) {
+            target.reloadTypes();
+        }
+    }
+
+    /**
+     * 设计目标是否属于本棵树
+     *
+     * @param target 设计目标（模式节点或数据库节点）
+     * @return 结果
+     */
+    private boolean ownsTarget(Object target) {
+        return target instanceof ShellDBTreeItem<?, ?> item && this.owns(item);
+    }
+
+    /**
+     * 事件来源是否属于本棵树
+     *
+     * @param item 事件携带的节点
+     * @return 结果
+     */
+    private boolean owns(ShellDBTreeItem<?, ?> item) {
+        return item != null && item.getTreeView() == this;
     }
 }

@@ -10,11 +10,11 @@ import cn.oyzh.event.EventUtil;
  * @author oyzh
  * @since 2026-11-28
  */
-public class ShellTriggerEventUtil {
+public class ShellDBTriggerEventUtil {
     /**
      * 私有构造，禁止实例化
      */
-    private ShellTriggerEventUtil() {
+    private ShellDBTriggerEventUtil() {
     }
 
     /**
@@ -24,7 +24,7 @@ public class ShellTriggerEventUtil {
      * @param trigger 触发器
      */
     public static void designTrigger(ShellTriggerTarget target, DBTrigger trigger) {
-        ShellTriggerDesignEvent event = new ShellTriggerDesignEvent();
+        ShellDBTriggerDesignEvent event = new ShellDBTriggerDesignEvent();
         event.data(trigger);
         event.setTarget(target);
         EventUtil.post(event);
@@ -37,7 +37,7 @@ public class ShellTriggerEventUtil {
      * @param trigger 触发器
      */
     public static void dropTrigger(ShellTriggerTarget target, DBTrigger trigger) {
-        ShellTriggerDroppedEvent event = new ShellTriggerDroppedEvent();
+        ShellDBTriggerDroppedEvent event = new ShellDBTriggerDroppedEvent();
         event.data(trigger);
         event.setTarget(target);
         EventUtil.postSync(event);
@@ -51,11 +51,37 @@ public class ShellTriggerEventUtil {
      * @param newName 新触发器名称
      */
     public static void renameTrigger(ShellTriggerTarget target, DBTrigger trigger, String newName) {
-        ShellTriggerRenamedEvent event = new ShellTriggerRenamedEvent();
+        ShellDBTriggerRenamedEvent event = new ShellDBTriggerRenamedEvent();
         event.data(trigger);
         event.setTarget(target);
         event.setOldName(trigger == null ? null : trigger.getName());
         event.setNewName(newName);
+        EventUtil.post(event);
+    }
+
+    /**
+     * 触发器已新增事件
+     *
+     * @param target  触发器设计目标
+     * @param trigger 触发器
+     */
+    public static void triggerAdded(ShellTriggerTarget target, DBTrigger trigger) {
+        ShellDBTriggerAddedEvent event = new ShellDBTriggerAddedEvent();
+        event.data(trigger);
+        event.setTarget(target);
+        EventUtil.post(event);
+    }
+
+    /**
+     * 触发器结构变更事件
+     *
+     * @param target  触发器设计目标
+     * @param trigger 触发器
+     */
+    public static void triggerAlerted(ShellTriggerTarget target, DBTrigger trigger) {
+        ShellDBTriggerAlertedEvent event = new ShellDBTriggerAlertedEvent();
+        event.data(trigger);
+        event.setTarget(target);
         EventUtil.post(event);
     }
 }

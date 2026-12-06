@@ -20,7 +20,6 @@ import cn.oyzh.easyshell.oracle.index.OracleIndexControl;
 import cn.oyzh.easyshell.oracle.table.OracleTable;
 import cn.oyzh.easyshell.oracle.trigger.OracleTrigger;
 import cn.oyzh.easyshell.oracle.trigger.OracleTriggerControl;
-import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
 import cn.oyzh.easyshell.fx.db.table.ShellDBTableSpaceComboBox;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.fx.db.DBChecks;

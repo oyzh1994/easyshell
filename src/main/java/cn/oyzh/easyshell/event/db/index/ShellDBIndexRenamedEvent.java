@@ -2,6 +2,9 @@ package cn.oyzh.easyshell.event.db.index;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
+import cn.oyzh.easyshell.event.db.ShellDBObjectAction;
+import cn.oyzh.easyshell.event.db.ShellDBObjectChangedEvent;
+import cn.oyzh.easyshell.event.db.ShellDBObjectKind;
 import cn.oyzh.event.Event;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBIndex;
@@ -12,7 +15,7 @@ import cn.oyzh.fx.db.DBIndex;
  * @author oyzh
  * @since 2026-11-29
  */
-public class ShellIndexRenamedEvent extends Event<DBIndex> {
+public class ShellDBIndexRenamedEvent extends Event<DBIndex> implements ShellDBObjectChangedEvent {
 
     /**
      * 索引设计目标
@@ -64,6 +67,7 @@ public class ShellIndexRenamedEvent extends Event<DBIndex> {
      *
      * @return 数据库方言
      */
+    @Override
     public DBDialect dialect() {
         return this.target == null ? null : this.target.dialect();
     }
@@ -120,5 +124,15 @@ public class ShellIndexRenamedEvent extends Event<DBIndex> {
      */
     public void setNewName(String newName) {
         this.newName = newName;
+    }
+
+    @Override
+    public ShellDBObjectKind objectKind() {
+        return ShellDBObjectKind.INDEX;
+    }
+
+    @Override
+    public ShellDBObjectAction action() {
+        return ShellDBObjectAction.RENAMED;
     }
 }

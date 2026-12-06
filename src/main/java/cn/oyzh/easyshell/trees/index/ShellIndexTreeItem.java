@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.trees.index;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
-import cn.oyzh.easyshell.event.db.index.ShellIndexEventUtil;
+import cn.oyzh.easyshell.event.db.index.ShellDBIndexEventUtil;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -120,7 +120,7 @@ public class ShellIndexTreeItem extends RichTreeItem<ShellIndexTreeItemValue> {
      * 设计索引
      */
     private void design() {
-        ShellIndexEventUtil.designIndex(this.target, this.value);
+        ShellDBIndexEventUtil.designIndex(this.target, this.value);
     }
 
     /**
@@ -146,7 +146,7 @@ public class ShellIndexTreeItem extends RichTreeItem<ShellIndexTreeItemValue> {
             String oldName = this.indexName();
             this.target.renameIndex(this.value, newName);
             // 先记录旧名称再更新节点值，避免异步事件读取到新名称
-            ShellIndexEventUtil.renameIndex(this.target, this.value, newName);
+            ShellDBIndexEventUtil.renameIndex(this.target, this.value, newName);
             this.value.setName(newName);
             this.refresh();
         } catch (Exception ex) {
@@ -181,7 +181,7 @@ public class ShellIndexTreeItem extends RichTreeItem<ShellIndexTreeItemValue> {
         }
         try {
             this.target.dropIndex(this.value);
-            ShellIndexEventUtil.dropIndex(this.target, this.value);
+            ShellDBIndexEventUtil.dropIndex(this.target, this.value);
             super.remove();
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());

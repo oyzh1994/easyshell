@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.query.sqlserver;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.db.query.DBSqlQueryPromptCategory;
-import cn.oyzh.fx.db.query.DBSqlQueryTokenAnalyzer;
+import cn.oyzh.easyshell.query.ShellDBSqlQueryTokenAnalyzer;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -16,9 +16,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellSqlServerQueryTokenAnalyzer extends DBSqlQueryTokenAnalyzer<ShellSqlServerQueryPromptItem, ShellSqlServerQueryToken> {
-
-    public static final ShellSqlServerQueryTokenAnalyzer INSTANCE = new ShellSqlServerQueryTokenAnalyzer();
+public class ShellSqlServerQueryTokenAnalyzer extends ShellDBSqlQueryTokenAnalyzer<ShellSqlServerQueryPromptItem, ShellSqlServerQueryToken> {
 
     @Override
     protected ShellSqlServerQueryToken createToken() {
@@ -44,32 +42,32 @@ public class ShellSqlServerQueryTokenAnalyzer extends DBSqlQueryTokenAnalyzer<Sh
                             null, null, DBSqlQueryPromptCategory.KEYWORD)));
         }
         if (token.isPossibilityDatabase()) {
-            tasks.add(() -> ShellSqlServerQueryUtil.getSchemas().forEach(schema ->
+            tasks.add(() -> ShellSqlServerQueryUtil.getSchemas(this.connectId()).forEach(schema ->
                     this.addPrompt(items, token, text, minCorr, TYPE_DATABASE, schema.getName(),
                             null, null, DBSqlQueryPromptCategory.DATABASE)));
         }
         if (token.isPossibilityTable()) {
-            tasks.add(() -> ShellSqlServerQueryUtil.getTables().forEach(table ->
+            tasks.add(() -> ShellSqlServerQueryUtil.getTables(this.connectId(), this.scope()).forEach(table ->
                     this.addPrompt(items, token, text, minCorr, TYPE_TABLE, table.getName(),
                             table.getSchema(), table.getSchema(), DBSqlQueryPromptCategory.TABLE)));
         }
         if (token.isPossibilityView()) {
-            tasks.add(() -> ShellSqlServerQueryUtil.getViews().forEach(view ->
+            tasks.add(() -> ShellSqlServerQueryUtil.getViews(this.connectId(), this.scope()).forEach(view ->
                     this.addPrompt(items, token, text, minCorr, TYPE_VIEW, view.getName(),
                             view.getSchema(), view.getSchema(), DBSqlQueryPromptCategory.VIEW)));
         }
         if (token.isPossibilityFunction()) {
-            tasks.add(() -> ShellSqlServerQueryUtil.getFunctions().forEach(function ->
+            tasks.add(() -> ShellSqlServerQueryUtil.getFunctions(this.connectId(), this.scope()).forEach(function ->
                     this.addPrompt(items, token, text, minCorr, TYPE_FUNCTION, function.getName(),
                             function.getSchema(), function.getSchema(), DBSqlQueryPromptCategory.FUNCTION)));
         }
         if (token.isPossibilityProcedure()) {
-            tasks.add(() -> ShellSqlServerQueryUtil.getProcedures().forEach(procedure ->
+            tasks.add(() -> ShellSqlServerQueryUtil.getProcedures(this.connectId(), this.scope()).forEach(procedure ->
                     this.addPrompt(items, token, text, minCorr, TYPE_PROCEDURE, procedure.getName(),
                             procedure.getSchema(), procedure.getSchema(), DBSqlQueryPromptCategory.PROCEDURE)));
         }
         if (token.isPossibilitySequence()) {
-            tasks.add(() -> ShellSqlServerQueryUtil.getSequences().forEach(sequence ->
+            tasks.add(() -> ShellSqlServerQueryUtil.getSequences(this.connectId(), this.scope()).forEach(sequence ->
                     this.addPrompt(items, token, text, minCorr, TYPE_SEQUENCE, sequence.getName(),
                             sequence.getSchema(), sequence.getSchema(), DBSqlQueryPromptCategory.SEQUENCE)));
         }

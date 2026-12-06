@@ -1,8 +1,9 @@
 package cn.oyzh.easyshell.event.db.event;
 
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
-import cn.oyzh.fx.db.DBName;
 import cn.oyzh.event.Event;
+import cn.oyzh.fx.db.DBEvent;
+import cn.oyzh.fx.db.DBName;
 
 /**
  * 数据库事件设计事件
@@ -10,7 +11,7 @@ import cn.oyzh.event.Event;
  * @author oyzh
  * @since 2026-12-03
  */
-public class ShellDBEventDesignEvent extends Event<DBName> {
+public class ShellDBEventDesignEvent extends Event<DBEvent> {
     /**
      * 数据库节点
      */

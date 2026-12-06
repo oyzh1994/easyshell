@@ -77,5 +77,6 @@ public class ShellSqliteFunctionsTreeItem extends ShellDBFunctionGroupTreeItem<S
             return;
         }
         this.addItem(function);
+        ShellDBFunctionEventUtil.functionAdded(function, this.parent());
     }
 }

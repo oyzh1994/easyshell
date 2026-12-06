@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.query.mysql;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.easyshell.db.query.ShellQueryIndex;
+import cn.oyzh.easyshell.db.query.ShellQueryIndexes;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 import cn.oyzh.easyshell.mysql.database.MysqlDatabase;
@@ -13,15 +14,15 @@ import cn.oyzh.easyshell.mysql.table.MysqlTable;
 import cn.oyzh.easyshell.mysql.view.MysqlView;
 
 import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
 
 import static cn.oyzh.easyshell.util.ShellClientUtil.isAvailable;
 
 /**
  * Mysql查询工具类
  * <p>
- * 补全索引以当前库为采集范围：仅加载当前库下的对象，不再加载其他库的数据。
- * 两层结构下展示库列表，不展示模式列表。
+ * 补全索引用「连接对象id」隔离：每个连接各自一份索引，不同连接之间不会混用对象。
+ * 索引以当前库为采集范围，仅加载当前库下的对象，不再加载其他库的数据；
+ * 索引按需创建，连接打开时不预加载，闲置一段时间后自动回收。
  *
  * @author oyzh
  * @since 2025-11-06
@@ -34,68 +35,74 @@ public class ShellMysqlQueryUtil {
     }
 
     /**
-     * 补全索引
+     * 各连接的补全索引，键为连接对象id，闲置后自动回收
      */
-    private static final ShellQueryIndex<MysqlTable, MysqlView, MysqlFunction,
-            MysqlProcedure, Object, MysqlEvent> INDEX = new ShellQueryIndex<>();
-
-    /**
-     * 数据库列表
-     */
-    private static final List<MysqlDatabase> DB_DATABASES = new CopyOnWriteArrayList<>();
+    private static final ShellQueryIndexes<MysqlDatabase, MysqlTable, MysqlView, MysqlFunction,
+            MysqlProcedure, Object, MysqlEvent> INDEXES = new ShellQueryIndexes<>();
 
     /**
      * 获取数据库列表
      *
+     * @param connectId 连接标识
      * @return 数据库列表
      */
-    public static List<MysqlDatabase> getDatabases() {
-        return DB_DATABASES;
+    public static List<MysqlDatabase> getDatabases(String connectId) {
+        return INDEXES.index(connectId).databases();
     }
 
     /**
      * 获取表列表
      *
+     * @param connectId 连接标识
+     * @param scope     作用域（数据库名称）
      * @return 表列表
      */
-    public static List<MysqlTable> getTables() {
-        return INDEX.tables();
+    public static List<MysqlTable> getTables(String connectId, String scope) {
+        return INDEXES.index(connectId).tables(scope);
     }
 
     /**
      * 获取视图列表
      *
+     * @param connectId 连接标识
+     * @param scope     作用域（数据库名称）
      * @return 视图列表
      */
-    public static List<MysqlView> getViews() {
-        return INDEX.views();
+    public static List<MysqlView> getViews(String connectId, String scope) {
+        return INDEXES.index(connectId).views(scope);
     }
 
     /**
      * 获取函数列表
      *
+     * @param connectId 连接标识
+     * @param scope     作用域（数据库名称）
      * @return 函数列表
      */
-    public static List<MysqlFunction> getFunctions() {
-        return INDEX.functions();
+    public static List<MysqlFunction> getFunctions(String connectId, String scope) {
+        return INDEXES.index(connectId).functions(scope);
     }
 
     /**
      * 获取存储过程列表
      *
+     * @param connectId 连接标识
+     * @param scope     作用域（数据库名称）
      * @return 存储过程列表
      */
-    public static List<MysqlProcedure> getProcedures() {
-        return INDEX.procedures();
+    public static List<MysqlProcedure> getProcedures(String connectId, String scope) {
+        return INDEXES.index(connectId).procedures(scope);
     }
 
     /**
      * 获取事件列表
      *
+     * @param connectId 连接标识
+     * @param scope     作用域（数据库名称）
      * @return 事件列表
      */
-    public static List<MysqlEvent> getEvents() {
-        return INDEX.events();
+    public static List<MysqlEvent> getEvents(String connectId, String scope) {
+        return INDEXES.index(connectId).events(scope);
     }
 
     /**
@@ -108,9 +115,20 @@ public class ShellMysqlQueryUtil {
     }
 
     /**
+     * 释放指定连接的索引
+     *
+     * @param client 客户端
+     */
+    public static void release(ShellMysqlClient client) {
+        if (client != null) {
+            INDEXES.release(client.iid());
+        }
+    }
+
+    /**
      * 更新索引
      * <p>
-     * 以连接配置的数据库作为索引作用域。
+     * 仅激活连接默认数据库的作用域，不加载其它对象；索引数据在真正补全时按需加载。
      *
      * @param client 客户端
      */
@@ -118,8 +136,7 @@ public class ShellMysqlQueryUtil {
         if (!isAvailable(client)) {
             return;
         }
-        String database = client.getShellConnect() == null ? null : client.getShellConnect().getDatabase();
-        useScope(client, database);
+        useScope(client, database(client));
     }
 
     /**
@@ -134,12 +151,15 @@ public class ShellMysqlQueryUtil {
         if (!isAvailable(client)) {
             return;
         }
+        ShellQueryIndex<MysqlDatabase, MysqlTable, MysqlView, MysqlFunction,
+                MysqlProcedure, Object, MysqlEvent> index = connectionIndex(client);
+        String scope = database == null ? index.currentScope() : database;
         ShellQueryIndex.Scope<MysqlTable, MysqlView, MysqlFunction,
-                MysqlProcedure, Object, MysqlEvent> index = INDEX.use(database);
-        if (index.isLoaded()) {
+                MysqlProcedure, Object, MysqlEvent> scopeIndex = index.use(scope);
+        if (scopeIndex.isLoaded()) {
             return;
         }
-        ThreadUtil.start(() -> loadScope(client, database, index));
+        ThreadUtil.start(() -> loadScope(client, index, scope, scopeIndex));
     }
 
     /**
@@ -151,10 +171,12 @@ public class ShellMysqlQueryUtil {
         if (!isAvailable(client)) {
             return;
         }
-        String database = INDEX.currentScope();
+        ShellQueryIndex<MysqlDatabase, MysqlTable, MysqlView, MysqlFunction,
+                MysqlProcedure, Object, MysqlEvent> index = connectionIndex(client);
+        String scope = currentScope(client, index);
         ShellQueryIndex.Scope<MysqlTable, MysqlView, MysqlFunction,
-                MysqlProcedure, Object, MysqlEvent> index = INDEX.use(database);
-        ThreadUtil.start(() -> loadScope(client, database, index));
+                MysqlProcedure, Object, MysqlEvent> scopeIndex = index.use(scope);
+        ThreadUtil.start(() -> loadScope(client, index, scope, scopeIndex));
     }
 
     /**
@@ -172,8 +194,11 @@ public class ShellMysqlQueryUtil {
                 if (!isAvailable(client)) {
                     return;
                 }
-                DB_DATABASES.clear();
-                DB_DATABASES.addAll(databases);
+                ShellQueryIndex<MysqlDatabase, MysqlTable, MysqlView, MysqlFunction,
+                        MysqlProcedure, Object, MysqlEvent> index = connectionIndex(client);
+                index.databases().clear();
+                index.databases().addAll(databases);
+                index.setDatabasesLoaded(true);
             } catch (Exception ex) {
                 logRefreshError("Refresh mysql database query index failed", client, ex);
             }
@@ -191,13 +216,15 @@ public class ShellMysqlQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                String database = INDEX.currentScope();
+                ShellQueryIndex<MysqlDatabase, MysqlTable, MysqlView, MysqlFunction,
+                        MysqlProcedure, Object, MysqlEvent> index = connectionIndex(client);
+                String database = currentScope(client, index);
                 List<MysqlTable> tables = client.selectTablesSimple(database, null);
                 if (!isAvailable(client)) {
                     return;
                 }
-                INDEX.tables().clear();
-                INDEX.tables().addAll(tables);
+                index.tables(database).clear();
+                index.tables(database).addAll(tables);
             } catch (Exception ex) {
                 logRefreshError("Refresh mysql table query index failed", client, ex);
             }
@@ -215,13 +242,15 @@ public class ShellMysqlQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                String database = INDEX.currentScope();
+                ShellQueryIndex<MysqlDatabase, MysqlTable, MysqlView, MysqlFunction,
+                        MysqlProcedure, Object, MysqlEvent> index = connectionIndex(client);
+                String database = currentScope(client, index);
                 List<MysqlView> views = client.selectViewsSimple(database, null);
                 if (!isAvailable(client)) {
                     return;
                 }
-                INDEX.views().clear();
-                INDEX.views().addAll(views);
+                index.views(database).clear();
+                index.views(database).addAll(views);
             } catch (Exception ex) {
                 logRefreshError("Refresh mysql view query index failed", client, ex);
             }
@@ -239,13 +268,15 @@ public class ShellMysqlQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                String database = INDEX.currentScope();
-                List<MysqlFunction> functions = client.selectFunctionsSimple(database,null);
+                ShellQueryIndex<MysqlDatabase, MysqlTable, MysqlView, MysqlFunction,
+                        MysqlProcedure, Object, MysqlEvent> index = connectionIndex(client);
+                String database = currentScope(client, index);
+                List<MysqlFunction> functions = client.selectFunctionsSimple(database, null);
                 if (!isAvailable(client)) {
                     return;
                 }
-                INDEX.functions().clear();
-                INDEX.functions().addAll(functions);
+                index.functions(database).clear();
+                index.functions(database).addAll(functions);
             } catch (Exception ex) {
                 logRefreshError("Refresh mysql function query index failed", client, ex);
             }
@@ -263,13 +294,15 @@ public class ShellMysqlQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                String database = INDEX.currentScope();
+                ShellQueryIndex<MysqlDatabase, MysqlTable, MysqlView, MysqlFunction,
+                        MysqlProcedure, Object, MysqlEvent> index = connectionIndex(client);
+                String database = currentScope(client, index);
                 List<MysqlProcedure> procedures = client.selectProceduresSimple(database, null);
                 if (!isAvailable(client)) {
                     return;
                 }
-                INDEX.procedures().clear();
-                INDEX.procedures().addAll(procedures);
+                index.procedures(database).clear();
+                index.procedures(database).addAll(procedures);
             } catch (Exception ex) {
                 logRefreshError("Refresh mysql procedure query index failed", client, ex);
             }
@@ -287,13 +320,15 @@ public class ShellMysqlQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                String database = INDEX.currentScope();
+                ShellQueryIndex<MysqlDatabase, MysqlTable, MysqlView, MysqlFunction,
+                        MysqlProcedure, Object, MysqlEvent> index = connectionIndex(client);
+                String database = currentScope(client, index);
                 List<MysqlEvent> events = client.selectEventsSimple(database, null);
                 if (!isAvailable(client)) {
                     return;
                 }
-                INDEX.events().clear();
-                INDEX.events().addAll(events);
+                index.events(database).clear();
+                index.events(database).addAll(events);
             } catch (Exception ex) {
                 logRefreshError("Refresh mysql event query index failed", client, ex);
             }
@@ -303,32 +338,88 @@ public class ShellMysqlQueryUtil {
     /**
      * 加载作用域下的索引数据
      *
-     * @param client   客户端
-     * @param database 数据库名称
-     * @param index    作用域索引
+     * @param client     客户端
+     * @param index      连接索引
+     * @param scope      作用域（数据库名称）
+     * @param scopeIndex 作用域索引
      */
-    private static void loadScope(ShellMysqlClient client, String database,
+    private static void loadScope(ShellMysqlClient client,
+                                  ShellQueryIndex<MysqlDatabase, MysqlTable, MysqlView, MysqlFunction,
+                                          MysqlProcedure, Object, MysqlEvent> index,
+                                  String scope,
                                   ShellQueryIndex.Scope<MysqlTable, MysqlView, MysqlFunction,
-                                          MysqlProcedure, Object, MysqlEvent> index) {
+                                          MysqlProcedure, Object, MysqlEvent> scopeIndex) {
         try {
-            List<MysqlTable> tables = client.selectTablesSimple(database, null);
-            List<MysqlView> views = client.selectViewsSimple(database, null);
-            List<MysqlFunction> functions = client.selectFunctionsSimple(database,null);
-            List<MysqlProcedure> procedures = client.selectProceduresSimple(database, null);
-            List<MysqlEvent> events = client.selectEventsSimple(database, null);
+            List<MysqlTable> tables = client.selectTablesSimple(scope, null);
+            List<MysqlView> views = client.selectViewsSimple(scope, null);
+            List<MysqlFunction> functions = client.selectFunctionsSimple(scope, null);
+            List<MysqlProcedure> procedures = client.selectProceduresSimple(scope, null);
+            List<MysqlEvent> events = client.selectEventsSimple(scope, null);
+            List<MysqlDatabase> databases = index.isDatabasesLoaded() ? null : client.selectDatabases();
             if (!isAvailable(client)) {
                 return;
             }
-            index.clear();
-            index.tables().addAll(tables);
-            index.views().addAll(views);
-            index.functions().addAll(functions);
-            index.procedures().addAll(procedures);
-            index.events().addAll(events);
-            index.setLoaded(true);
+            scopeIndex.clear();
+            scopeIndex.tables().addAll(tables);
+            scopeIndex.views().addAll(views);
+            scopeIndex.functions().addAll(functions);
+            scopeIndex.procedures().addAll(procedures);
+            scopeIndex.events().addAll(events);
+            scopeIndex.setLoaded(true);
+            // 库列表属于连接级数据，随作用域加载一次性补齐
+            if (databases != null) {
+                index.databases().clear();
+                index.databases().addAll(databases);
+                index.setDatabasesLoaded(true);
+            }
         } catch (Exception ex) {
             logRefreshError("Update mysql query index failed", client, ex);
         }
+    }
+
+    /**
+     * 获取连接索引
+     *
+     * @param connectId 连接标识
+     * @return 连接索引
+     */
+    public static ShellQueryIndex<MysqlDatabase, MysqlTable, MysqlView, MysqlFunction, MysqlProcedure, Object, MysqlEvent> index(String connectId) {
+        return INDEXES.index(connectId);
+    }
+
+    /**
+     * 获取连接索引
+     *
+     * @param client 客户端
+     * @return 连接索引
+     */
+    private static ShellQueryIndex<MysqlDatabase, MysqlTable, MysqlView, MysqlFunction,
+            MysqlProcedure, Object, MysqlEvent> connectionIndex(ShellMysqlClient client) {
+        return INDEXES.index(client.iid());
+    }
+
+    /**
+     * 获取当前作用域，未激活时取连接默认数据库
+     *
+     * @param client 客户端
+     * @param index  连接索引
+     * @return 作用域（数据库名称）
+     */
+    private static String currentScope(ShellMysqlClient client,
+                                       ShellQueryIndex<MysqlDatabase, MysqlTable, MysqlView, MysqlFunction,
+                                               MysqlProcedure, Object, MysqlEvent> index) {
+        String scope = index.currentScope();
+        return scope == null ? database(client) : scope;
+    }
+
+    /**
+     * 获取连接默认数据库
+     *
+     * @param client 客户端
+     * @return 数据库名称
+     */
+    private static String database(ShellMysqlClient client) {
+        return client.getShellConnect() == null ? null : client.getShellConnect().getDatabase();
     }
 
     /**

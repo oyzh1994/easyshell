@@ -4,6 +4,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
+import cn.oyzh.easyshell.event.db.index.ShellDBIndexEventUtil;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
@@ -174,6 +175,8 @@ public class ShellIndexDesignTabController extends RichTabController {
      */
     private void doSave() {
         try {
+            // 记录保存前是否为新建，保存后标志位会被重置
+            boolean newData = this.newData;
             String definition = this.definition.getTextTrim();
             // 解析为多条语句，注释内容不参与执行
             List<String> sqlList = DBSqlParser.getParser(definition, this.dialect()).parseSql()
@@ -197,8 +200,14 @@ public class ShellIndexDesignTabController extends RichTabController {
             if (StringUtil.isNotBlank(indexName)) {
                 this.refreshIndexInfo(indexName);
             }
-            // 刷新树节点
-            this.target.reloadIndexes();
+            // 旧实现：直接刷新树节点，已改为由新增/结构变更事件驱动（树视图统一订阅），原文注释保留待清理
+//            this.target.reloadIndexes();
+            // 发布新增/结构变更事件，树节点与对象缓存均由事件订阅方刷新
+            if (newData) {
+                ShellDBIndexEventUtil.indexAdded(this.target, this.index);
+            } else {
+                ShellDBIndexEventUtil.indexAlerted(this.target, this.index);
+            }
             // 重新读取索引定义
             FXUtil.runWait(this::initInfo);
         } catch (Exception ex) {

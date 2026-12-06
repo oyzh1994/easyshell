@@ -234,6 +234,7 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
      *
      * @return 作用域名称
      */
+    @Override
     public String dataScope() {
         return this.schema();
     }

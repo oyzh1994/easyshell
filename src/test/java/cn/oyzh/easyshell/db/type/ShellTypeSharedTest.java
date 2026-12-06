@@ -12,7 +12,7 @@ import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
-import cn.oyzh.easyshell.event.db.type.ShellTypeRenamedEvent;
+import cn.oyzh.easyshell.event.db.type.ShellDBTypeRenamedEvent;
 import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import javafx.scene.control.MenuItem;
@@ -396,10 +396,10 @@ public class ShellTypeSharedTest {
         for (Class<?> pane : panes) {
             assertNotNull(pane.getSimpleName(),
                     pane.getDeclaredMethod("onTypeDesign",
-                            cn.oyzh.easyshell.event.db.type.ShellTypeDesignEvent.class));
+                            cn.oyzh.easyshell.event.db.type.ShellDBTypeDesignEvent.class));
             assertNotNull(pane.getSimpleName(),
                     pane.getDeclaredMethod("onTypeDropped",
-                            cn.oyzh.easyshell.event.db.type.ShellTypeDroppedEvent.class));
+                            cn.oyzh.easyshell.event.db.type.ShellDBTypeDroppedEvent.class));
         }
     }
 
@@ -471,7 +471,7 @@ public class ShellTypeSharedTest {
                 cn.oyzh.easyshell.tabs.dameng.ShellDamengTabPane.class);
         for (Class<?> pane : panes) {
             assertNotNull(pane.getSimpleName(),
-                    pane.getDeclaredMethod("onTypeRenamed", ShellTypeRenamedEvent.class));
+                    pane.getDeclaredMethod("onTypeRenamed", ShellDBTypeRenamedEvent.class));
         }
     }
 
@@ -494,7 +494,7 @@ public class ShellTypeSharedTest {
      */
     @Test
     public void typeRenamedEventKeepsOldName() {
-        ShellTypeRenamedEvent event = new ShellTypeRenamedEvent();
+        ShellDBTypeRenamedEvent event = new ShellDBTypeRenamedEvent();
         TestType type = new TestType("T_OLD", "OBJECT");
         event.data(type);
         event.setOldName(type.getName());

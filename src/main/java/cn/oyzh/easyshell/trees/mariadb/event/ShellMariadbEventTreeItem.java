@@ -3,7 +3,6 @@ package cn.oyzh.easyshell.trees.mariadb.event;
 import cn.oyzh.easyshell.event.db.event.ShellDBEventEventUtil;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
-import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.event.MariadbEvent;
 import cn.oyzh.easyshell.trees.db.object.ShellDBEventTreeItem;

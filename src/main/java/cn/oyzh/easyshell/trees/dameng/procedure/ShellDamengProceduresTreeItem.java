@@ -2,7 +2,6 @@ package cn.oyzh.easyshell.trees.dameng.procedure;
 
 import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
-import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.procedure.DamengProcedure;
 import cn.oyzh.easyshell.trees.db.group.ShellDBProcedureGroupTreeItem;
@@ -85,5 +84,6 @@ public class ShellDamengProceduresTreeItem extends ShellDBProcedureGroupTreeItem
      */
     public void addProcedure(DamengProcedure procedure) {
         this.addItem(procedure);
+        ShellDBProcedureEventUtil.procedureAdded(procedure, this.parent());
     }
 }

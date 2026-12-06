@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.query.sqlite;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.db.query.DBSqlQueryPromptCategory;
-import cn.oyzh.fx.db.query.DBSqlQueryTokenAnalyzer;
+import cn.oyzh.easyshell.query.ShellDBSqlQueryTokenAnalyzer;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -16,9 +16,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * @author oyzh
  * @since 2026-11-03
  */
-public class ShellSqliteQueryTokenAnalyzer extends DBSqlQueryTokenAnalyzer<ShellSqliteQueryPromptItem, ShellSqliteQueryToken> {
-
-    public static final ShellSqliteQueryTokenAnalyzer INSTANCE = new ShellSqliteQueryTokenAnalyzer();
+public class ShellSqliteQueryTokenAnalyzer extends ShellDBSqlQueryTokenAnalyzer<ShellSqliteQueryPromptItem, ShellSqliteQueryToken> {
 
     @Override
     protected ShellSqliteQueryToken createToken() {
@@ -44,17 +42,17 @@ public class ShellSqliteQueryTokenAnalyzer extends DBSqlQueryTokenAnalyzer<Shell
                             null, null, DBSqlQueryPromptCategory.KEYWORD)));
         }
         if (token.isPossibilityDatabase()) {
-            tasks.add(() -> ShellSqliteQueryUtil.getDatabases().forEach(database ->
+            tasks.add(() -> ShellSqliteQueryUtil.getDatabases(this.connectId()).forEach(database ->
                     this.addPrompt(items, token, text, minCorr, TYPE_DATABASE, database,
                             null, null, DBSqlQueryPromptCategory.DATABASE)));
         }
         if (token.isPossibilityTable()) {
-            tasks.add(() -> ShellSqliteQueryUtil.getTables().forEach(table ->
+            tasks.add(() -> ShellSqliteQueryUtil.getTables(this.connectId()).forEach(table ->
                     this.addPrompt(items, token, text, minCorr, TYPE_TABLE, table,
                             "main", "main", DBSqlQueryPromptCategory.TABLE)));
         }
         if (token.isPossibilityView()) {
-            tasks.add(() -> ShellSqliteQueryUtil.getViews().forEach(view ->
+            tasks.add(() -> ShellSqliteQueryUtil.getViews(this.connectId()).forEach(view ->
                     this.addPrompt(items, token, text, minCorr, TYPE_VIEW, view,
                             "main", "main", DBSqlQueryPromptCategory.VIEW)));
         }

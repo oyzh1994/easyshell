@@ -2,7 +2,6 @@ package cn.oyzh.easyshell.trees.db2.view;
 
 import cn.oyzh.easyshell.event.db.view.ShellDBViewEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
-import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.view.Db2View;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
@@ -85,5 +84,6 @@ public class ShellDb2ViewsTreeItem extends ShellDBViewGroupTreeItem<ShellDBObjec
      */
     public void addView(Db2View view) {
         this.addItem(view);
+        ShellDBViewEventUtil.viewAdded(view, this.parent());
     }
 }

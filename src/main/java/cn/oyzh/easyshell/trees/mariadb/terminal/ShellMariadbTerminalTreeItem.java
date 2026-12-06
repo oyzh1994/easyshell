@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.trees.mariadb.terminal;
 
 import cn.oyzh.easyshell.event.db.terminal.ShellDBTerminalEventUtil;
-import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;

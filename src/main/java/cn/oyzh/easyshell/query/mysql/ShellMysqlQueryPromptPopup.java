@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.query.mysql;
 
 import cn.oyzh.fx.db.query.DBQueryEditor;
-import cn.oyzh.fx.db.query.DBQueryPromptPopup;
+import cn.oyzh.easyshell.query.ShellDBQueryPromptPopup;
 import cn.oyzh.fx.db.query.DBQueryTokenAnalyzer;
 import cn.oyzh.fx.db.query.ui.DBQueryPromptListView;
 
@@ -11,7 +11,7 @@ import cn.oyzh.fx.db.query.ui.DBQueryPromptListView;
  * @author oyzh
  * @since 2025-09-01
  */
-public class ShellMysqlQueryPromptPopup extends DBQueryPromptPopup<ShellMysqlQueryPromptItem, ShellMysqlQueryToken> {
+public class ShellMysqlQueryPromptPopup extends ShellDBQueryPromptPopup<ShellMysqlQueryPromptItem, ShellMysqlQueryToken> {
 
     @Override
     protected DBQueryPromptListView<ShellMysqlQueryPromptItem> initListView() {
@@ -19,8 +19,8 @@ public class ShellMysqlQueryPromptPopup extends DBQueryPromptPopup<ShellMysqlQue
     }
 
     @Override
-    protected DBQueryTokenAnalyzer<ShellMysqlQueryPromptItem, ShellMysqlQueryToken> tokenAnalyzer() {
-        return ShellMysqlQueryTokenAnalyzer.INSTANCE;
+    protected DBQueryTokenAnalyzer<ShellMysqlQueryPromptItem, ShellMysqlQueryToken> createTokenAnalyzer() {
+        return new ShellMysqlQueryTokenAnalyzer();
     }
 
     @Override

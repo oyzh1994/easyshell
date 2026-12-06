@@ -127,13 +127,13 @@ public class SQLiteDesignAndDataTest {
             client.executeSqlSimple("ALTER TABLE T_COLLECT RENAME TO renamed_collect");
 
             ShellSqliteQueryUtil.refreshIndex(client);
-            this.awaitQueryIndex(() -> ShellSqliteQueryUtil.getTables().contains("index_item")
-                    && ShellSqliteQueryUtil.getTables().contains("renamed_collect")
-                    && ShellSqliteQueryUtil.getViews().contains("broken_view"));
+            this.awaitQueryIndex(() -> ShellSqliteQueryUtil.getTables(client.iid()).contains("index_item")
+                    && ShellSqliteQueryUtil.getTables(client.iid()).contains("renamed_collect")
+                    && ShellSqliteQueryUtil.getViews(client.iid()).contains("broken_view"));
 
-            assertTrue(ShellSqliteQueryUtil.getTables().contains("index_item"));
-            assertTrue(ShellSqliteQueryUtil.getTables().contains("renamed_collect"));
-            assertTrue(ShellSqliteQueryUtil.getViews().contains("broken_view"));
+            assertTrue(ShellSqliteQueryUtil.getTables(client.iid()).contains("index_item"));
+            assertTrue(ShellSqliteQueryUtil.getTables(client.iid()).contains("renamed_collect"));
+            assertTrue(ShellSqliteQueryUtil.getViews(client.iid()).contains("broken_view"));
         } finally {
             client.close();
         }
@@ -155,20 +155,20 @@ public class SQLiteDesignAndDataTest {
             client.executeSqlSimple("CREATE VIEW prompt_view AS SELECT id, name FROM prompt_item");
 
             ShellSqliteQueryUtil.refreshIndex(client);
-            this.awaitQueryIndex(() -> ShellSqliteQueryUtil.getDatabases().contains("main")
-                    && ShellSqliteQueryUtil.getTables().contains("prompt_item")
-                    && ShellSqliteQueryUtil.getViews().contains("prompt_view"));
+            this.awaitQueryIndex(() -> ShellSqliteQueryUtil.getDatabases(client.iid()).contains("main")
+                    && ShellSqliteQueryUtil.getTables(client.iid()).contains("prompt_item")
+                    && ShellSqliteQueryUtil.getViews(client.iid()).contains("prompt_view"));
 
-            assertTrue(ShellSqliteQueryUtil.getDatabases().contains("main"));
+            assertTrue(ShellSqliteQueryUtil.getDatabases(client.iid()).contains("main"));
 
             String sql = "SELECT * FROM prompt_";
-            ShellSqliteQueryToken token = ShellSqliteQueryTokenAnalyzer.INSTANCE
+            ShellSqliteQueryToken token = this.analyzer(client)
                     .currentToken(sql, sql.length());
             assertNotNull(token);
             assertEquals(Character.valueOf(' '), token.getToken());
             assertEquals("prompt_", token.getContent());
 
-            List<ShellSqliteQueryPromptItem> prompts = ShellSqliteQueryTokenAnalyzer.INSTANCE
+            List<ShellSqliteQueryPromptItem> prompts = this.analyzer(client)
                     .initPrompts(token, 0.5f);
             ShellSqliteQueryPromptItem tablePrompt = prompts.stream()
                     .filter(item -> item.isTableType() && "prompt_item".equals(item.getContent()))
@@ -182,24 +182,24 @@ public class SQLiteDesignAndDataTest {
             assertEquals("main", viewPrompt.getExtContent());
 
             String databaseSql = "SELECT * FROM ma";
-            ShellSqliteQueryToken databaseToken = ShellSqliteQueryTokenAnalyzer.INSTANCE
+            ShellSqliteQueryToken databaseToken = this.analyzer(client)
                     .currentToken(databaseSql, databaseSql.length());
-            List<ShellSqliteQueryPromptItem> databasePrompts = ShellSqliteQueryTokenAnalyzer.INSTANCE
+            List<ShellSqliteQueryPromptItem> databasePrompts = this.analyzer(client)
                     .initPrompts(databaseToken, 0.5f);
             assertTrue(databasePrompts.stream()
                     .anyMatch(item -> item.isDatabaseType() && "main".equals(item.getContent())));
 
             String columnSql = "name";
-            ShellSqliteQueryToken columnToken = ShellSqliteQueryTokenAnalyzer.INSTANCE
+            ShellSqliteQueryToken columnToken = this.analyzer(client)
                     .currentToken(columnSql, columnSql.length());
-            List<ShellSqliteQueryPromptItem> columnPrompts = ShellSqliteQueryTokenAnalyzer.INSTANCE
+            List<ShellSqliteQueryPromptItem> columnPrompts = this.analyzer(client)
                     .initPrompts(columnToken, 0.5f);
             assertTrue(columnPrompts.stream().noneMatch(item -> "name".equals(item.getContent())));
 
             String keywordSql = "SEL";
-            ShellSqliteQueryToken keywordToken = ShellSqliteQueryTokenAnalyzer.INSTANCE
+            ShellSqliteQueryToken keywordToken = this.analyzer(client)
                     .currentToken(keywordSql, keywordSql.length());
-            List<ShellSqliteQueryPromptItem> keywordPrompts = ShellSqliteQueryTokenAnalyzer.INSTANCE
+            List<ShellSqliteQueryPromptItem> keywordPrompts = this.analyzer(client)
                     .initPrompts(keywordToken, 0.5f);
             assertTrue(keywordPrompts.stream()
                     .anyMatch(item -> item.isKeywordType() && "SELECT".equals(item.getContent())));
@@ -1004,5 +1004,17 @@ public class SQLiteDesignAndDataTest {
             index += token.length();
         }
         return count;
+    }
+
+    /**
+     * 创建绑定到当前连接的补全解析器
+     *
+     * @param client 客户端
+     * @return 解析器
+     */
+    private ShellSqliteQueryTokenAnalyzer analyzer(ShellSqliteClient client) {
+        ShellSqliteQueryTokenAnalyzer analyzer = new ShellSqliteQueryTokenAnalyzer();
+        analyzer.context(client.iid(), null);
+        return analyzer;
     }
 }

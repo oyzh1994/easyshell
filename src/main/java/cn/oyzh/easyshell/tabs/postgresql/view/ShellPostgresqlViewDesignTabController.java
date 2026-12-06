@@ -6,7 +6,6 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.generator.view.PostgresqlViewAlertSqlGenerator;
 import cn.oyzh.easyshell.postgresql.generator.view.PostgresqlViewCreateSqlGenerator;
 import cn.oyzh.easyshell.postgresql.view.PostgresqlView;
-import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;

@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.event.db.procedure;
 
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
-import cn.oyzh.fx.db.DBName;
 import cn.oyzh.event.Event;
+import cn.oyzh.fx.db.DBName;
 
 /**
  * 数据库存储过程设计事件

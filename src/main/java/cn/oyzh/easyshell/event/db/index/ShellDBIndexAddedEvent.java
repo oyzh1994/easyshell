@@ -1,17 +1,20 @@
 package cn.oyzh.easyshell.event.db.index;
 
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
+import cn.oyzh.easyshell.event.db.ShellDBObjectAction;
+import cn.oyzh.easyshell.event.db.ShellDBObjectChangedEvent;
+import cn.oyzh.easyshell.event.db.ShellDBObjectKind;
 import cn.oyzh.event.Event;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBIndex;
 
 /**
- * 索引已删除事件
+ * 索引已新增事件
  *
  * @author oyzh
- * @since 2026-11-28
+ * @since 2026-12-06
  */
-public class ShellIndexDroppedEvent extends Event<DBIndex> {
+public class ShellDBIndexAddedEvent extends Event<DBIndex> implements ShellDBObjectChangedEvent {
 
     /**
      * 索引设计目标
@@ -37,15 +40,6 @@ public class ShellIndexDroppedEvent extends Event<DBIndex> {
     }
 
     /**
-     * 获取数据库方言
-     *
-     * @return 数据库方言
-     */
-    public DBDialect dialect() {
-        return this.target == null ? null : this.target.dialect();
-    }
-
-    /**
      * 获取索引设计目标
      *
      * @return 索引设计目标
@@ -61,5 +55,20 @@ public class ShellIndexDroppedEvent extends Event<DBIndex> {
      */
     public void setTarget(ShellIndexTarget target) {
         this.target = target;
+    }
+
+    @Override
+    public DBDialect dialect() {
+        return this.target == null ? null : this.target.dialect();
+    }
+
+    @Override
+    public ShellDBObjectKind objectKind() {
+        return ShellDBObjectKind.INDEX;
+    }
+
+    @Override
+    public ShellDBObjectAction action() {
+        return ShellDBObjectAction.ADDED;
     }
 }

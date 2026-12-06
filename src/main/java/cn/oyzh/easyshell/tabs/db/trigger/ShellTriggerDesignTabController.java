@@ -6,6 +6,7 @@ import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
+import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerEventUtil;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.sql.DBSqlParser;
@@ -179,6 +180,8 @@ public class ShellTriggerDesignTabController extends RichTabController {
      */
     private void doSave() {
         try {
+            // 记录保存前是否为新建，保存后标志位会被重置
+            boolean newData = this.newData;
             String definition = this.definition.getTextTrim();
             // 解析为多条语句，注释内容不参与执行
             List<String> sqlList = DBSqlParser.getParser(definition, this.dialect()).parseSql()
@@ -202,8 +205,14 @@ public class ShellTriggerDesignTabController extends RichTabController {
             if (StringUtil.isNotBlank(triggerName)) {
                 this.refreshTriggerInfo(triggerName);
             }
-            // 刷新树节点
-            this.target.reloadTriggers();
+            // 旧实现：直接刷新树节点，已改为由新增/结构变更事件驱动（树视图统一订阅），原文注释保留待清理
+//            this.target.reloadTriggers();
+            // 发布新增/结构变更事件，树节点由事件订阅方刷新
+            if (newData) {
+                ShellDBTriggerEventUtil.triggerAdded(this.target, this.trigger);
+            } else {
+                ShellDBTriggerEventUtil.triggerAlerted(this.target, this.trigger);
+            }
             // 重新读取触发器定义
             FXUtil.runWait(this::initInfo);
         } catch (Exception ex) {

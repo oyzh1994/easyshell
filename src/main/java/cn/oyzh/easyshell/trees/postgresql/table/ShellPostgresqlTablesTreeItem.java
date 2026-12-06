@@ -3,7 +3,6 @@ package cn.oyzh.easyshell.trees.postgresql.table;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.easyshell.db.data.adapter.PostgresqlDataAdapter;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
-import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.table.PostgresqlTable;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
@@ -74,21 +73,18 @@ public class ShellPostgresqlTablesTreeItem extends ShellDBTableGroupTreeItem<She
     //        items.add(MenuItemHelper.importData(this::importData));
     //    }
 
-    /**
-     * 导出数据
-     */
-    @Override
-    protected void exportData() {
-        ShellPostgresqlViewFactory.exportData(this.client(), PostgresqlDataAdapter.scopeName(this.parent().dbName(), this.dbName()), null);
-    }
-
-    /**
-     * 导入数据
-     */
-    @Override
-    protected void importData() {
-        ShellPostgresqlViewFactory.importData(this.client(), PostgresqlDataAdapter.scopeName(this.parent().dbName(), this.dbName()));
-    }
+    // 旧实现：作用域由「库名 + 模式名」组合，但取参沿用了父链的库名（两个参数都是库名）；
+    // 已由父类 ShellDBTableGroupTreeItem 取所属模式节点的 dataScope()（其实现即「库.模式」），
+    // 原文注释保留待清理
+    //    @Override
+    //    protected void exportData() {
+    //        ShellPostgresqlViewFactory.exportData(this.client(), PostgresqlDataAdapter.scopeName(this.parent().dbName(), this.dbName()), null);
+    //    }
+    //
+    //    @Override
+    //    protected void importData() {
+    //        ShellPostgresqlViewFactory.importData(this.client(), PostgresqlDataAdapter.scopeName(this.parent().dbName(), this.dbName()));
+    //    }
 
     /**
      * 新增表
@@ -117,5 +113,6 @@ public class ShellPostgresqlTablesTreeItem extends ShellDBTableGroupTreeItem<She
      */
     public void addTable(PostgresqlTable table) {
         this.addItem(table);
+        ShellDBTableEventUtil.tableAdded(table, this.parent());
     }
 }

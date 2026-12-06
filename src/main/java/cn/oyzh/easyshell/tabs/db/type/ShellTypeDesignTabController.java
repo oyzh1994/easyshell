@@ -4,6 +4,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.type.ShellTypeHelper;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
+import cn.oyzh.easyshell.event.db.type.ShellDBTypeEventUtil;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
@@ -175,6 +176,8 @@ public class ShellTypeDesignTabController extends RichTabController {
      */
     private void doSave() {
         try {
+            // 记录保存前是否为新建，保存后标志位会被重置
+            boolean newData = this.newData;
             String definition = this.definition.getTextTrim();
             // 解析为多条语句，注释内容不参与执行
             List<String> sqlList = DBSqlParser.getParser(definition, this.dialect()).parseSql()
@@ -198,8 +201,14 @@ public class ShellTypeDesignTabController extends RichTabController {
             if (StringUtil.isNotBlank(typeName)) {
                 this.refreshTypeInfo(typeName);
             }
-            // 刷新树节点
-            this.target.reloadTypes();
+            // 旧实现：直接刷新树节点，已改为由新增/结构变更事件驱动（树视图统一订阅），原文注释保留待清理
+//            this.target.reloadTypes();
+            // 发布新增/结构变更事件，树节点由事件订阅方刷新
+            if (newData) {
+                ShellDBTypeEventUtil.typeAdded(this.target, this.type);
+            } else {
+                ShellDBTypeEventUtil.typeAlerted(this.target, this.type);
+            }
             // 重新读取类型定义
             FXUtil.runWait(this::initInfo);
         } catch (Exception ex) {

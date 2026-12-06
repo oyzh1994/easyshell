@@ -11,7 +11,7 @@ import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
-import cn.oyzh.easyshell.event.db.trigger.ShellTriggerRenamedEvent;
+import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerRenamedEvent;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.SeparatorMenuItem;
@@ -414,10 +414,10 @@ public class ShellTriggerSharedTest {
         for (Class<?> pane : panes) {
             assertNotNull(pane.getSimpleName(),
                     pane.getDeclaredMethod("onTriggerDesign",
-                            cn.oyzh.easyshell.event.db.trigger.ShellTriggerDesignEvent.class));
+                            cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerDesignEvent.class));
             assertNotNull(pane.getSimpleName(),
                     pane.getDeclaredMethod("onTriggerDropped",
-                            cn.oyzh.easyshell.event.db.trigger.ShellTriggerDroppedEvent.class));
+                            cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerDroppedEvent.class));
         }
     }
 
@@ -504,7 +504,7 @@ public class ShellTriggerSharedTest {
                 cn.oyzh.easyshell.tabs.h2.ShellH2TabPane.class);
         for (Class<?> pane : panes) {
             assertNotNull(pane.getSimpleName(),
-                    pane.getDeclaredMethod("onTriggerRenamed", ShellTriggerRenamedEvent.class));
+                    pane.getDeclaredMethod("onTriggerRenamed", ShellDBTriggerRenamedEvent.class));
         }
     }
 
@@ -526,7 +526,7 @@ public class ShellTriggerSharedTest {
      */
     @Test
     public void triggerRenamedEventKeepsOldName() {
-        ShellTriggerRenamedEvent event = new ShellTriggerRenamedEvent();
+        ShellDBTriggerRenamedEvent event = new ShellDBTriggerRenamedEvent();
         TestTrigger trigger = new TestTrigger("TRG_OLD", "T_USER");
         event.data(trigger);
         event.setOldName(trigger.getName());

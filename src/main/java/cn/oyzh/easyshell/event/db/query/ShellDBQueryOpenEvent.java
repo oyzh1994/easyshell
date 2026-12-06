@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.event.db.query;
 
-import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.domain.ShellQuery;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.event.Event;
 
 /**

@@ -1,5 +1,9 @@
 package cn.oyzh.easyshell.trees.mysql.database;
 
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureEventUtil;
+import cn.oyzh.easyshell.event.db.event.ShellDBEventEventUtil;
+
 //import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.check.MysqlCheck;
@@ -529,6 +533,8 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
         param.setFunction(function);
         param.setDbName(this.dbName());
         this.client().alertFunction(param);
+        // 结构变更后统一发布变更事件，供已打开页面刷新函数缓存
+        ShellDBFunctionEventUtil.functionAlerted(function, this);
     }
 
     /**
@@ -582,6 +588,8 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
         param.setDbName(this.dbName());
         param.setProcedure(procedure);
         this.client().alertProcedure(param);
+        // 结构变更后统一发布变更事件，供已打开页面刷新过程缓存
+        ShellDBProcedureEventUtil.procedureAlerted(procedure, this);
     }
 
     /**
@@ -675,6 +683,8 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
         DBEventAlertParam<MysqlEvent> param = new DBEventAlertParam<>(this.dbName(), null);
         param.setEvent(event);
         this.client().alertEvent(param);
+        // 结构变更后统一发布变更事件，供已打开页面刷新事件缓存
+        ShellDBEventEventUtil.eventAlerted(event, this);
     }
 
     /**

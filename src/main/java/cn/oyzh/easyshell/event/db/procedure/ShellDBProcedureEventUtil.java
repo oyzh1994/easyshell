@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.event.db.procedure;
 
+import cn.oyzh.fx.db.DBProcedure;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 
 import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
@@ -36,10 +37,9 @@ public class ShellDBProcedureEventUtil {
      * @param newName  新名称
      * @param treeItem 树节点
      */
-    @SuppressWarnings("unchecked")
     public static void procedureRenamed(String oldName, String newName, ShellDBProcedureTreeItem<?, ?, ?, ?> treeItem) {
         ShellDBProcedureRenamedEvent event = new ShellDBProcedureRenamedEvent();
-        event.setDbItem((cn.oyzh.easyshell.trees.db.ShellDBTreeItem<?, ?>) ((cn.oyzh.easyshell.trees.db.ShellDBTreeItem) treeItem).scopeItem());
+        event.setDbItem(treeItem.scopeItem());
         event.data(oldName);
         event.setNewProcedureName(newName);
         EventUtil.post(event);
@@ -57,4 +57,30 @@ public class ShellDBProcedureEventUtil {
         EventUtil.post(event);
     }
 
+
+    /**
+     * 新增存储过程事件
+     *
+     * @param procedure 存储过程对象
+     * @param dbItem    数据库节点
+     */
+    public static void procedureAdded(DBProcedure procedure, ShellDBTreeItem<?, ?> dbItem) {
+        ShellDBProcedureAddedEvent event = new ShellDBProcedureAddedEvent();
+        event.data(procedure);
+        event.setDbItem(dbItem);
+        EventUtil.post(event);
+    }
+
+    /**
+     * 存储过程结构变更事件
+     *
+     * @param procedure 存储过程对象
+     * @param dbItem    数据库节点
+     */
+    public static void procedureAlerted(DBProcedure procedure, ShellDBTreeItem<?, ?> dbItem) {
+        ShellDBProcedureAlertedEvent event = new ShellDBProcedureAlertedEvent();
+        event.data(procedure);
+        event.setDbItem(dbItem);
+        EventUtil.post(event);
+    }
 }

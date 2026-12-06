@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.query.sqlite;
 
 import cn.oyzh.fx.db.query.DBQueryEditor;
-import cn.oyzh.fx.db.query.DBQueryPromptPopup;
+import cn.oyzh.easyshell.query.ShellDBQueryPromptPopup;
 import cn.oyzh.fx.db.query.DBQueryTokenAnalyzer;
 import cn.oyzh.fx.db.query.ui.DBQueryPromptListView;
 
@@ -11,7 +11,7 @@ import cn.oyzh.fx.db.query.ui.DBQueryPromptListView;
  * @author oyzh
  * @since 2026-11-03
  */
-public class ShellSqliteQueryPromptPopup extends DBQueryPromptPopup<ShellSqliteQueryPromptItem, ShellSqliteQueryToken> {
+public class ShellSqliteQueryPromptPopup extends ShellDBQueryPromptPopup<ShellSqliteQueryPromptItem, ShellSqliteQueryToken> {
 
     @Override
     protected DBQueryPromptListView<ShellSqliteQueryPromptItem> initListView() {
@@ -19,8 +19,8 @@ public class ShellSqliteQueryPromptPopup extends DBQueryPromptPopup<ShellSqliteQ
     }
 
     @Override
-    protected DBQueryTokenAnalyzer<ShellSqliteQueryPromptItem, ShellSqliteQueryToken> tokenAnalyzer() {
-        return ShellSqliteQueryTokenAnalyzer.INSTANCE;
+    protected DBQueryTokenAnalyzer<ShellSqliteQueryPromptItem, ShellSqliteQueryToken> createTokenAnalyzer() {
+        return new ShellSqliteQueryTokenAnalyzer();
     }
 
     @Override

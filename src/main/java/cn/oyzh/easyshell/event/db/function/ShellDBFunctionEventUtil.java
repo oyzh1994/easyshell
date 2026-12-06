@@ -37,14 +37,14 @@ public class ShellDBFunctionEventUtil {
      * @param newName  新名称
      * @param treeItem 树节点
      */
-    @SuppressWarnings("unchecked")
     public static void functionRenamed(String oldName, String newName, ShellDBFunctionTreeItem<?, ?, ?, ?> treeItem) {
         ShellDBFunctionRenamedEvent event = new ShellDBFunctionRenamedEvent();
-        event.setDbItem((cn.oyzh.easyshell.trees.db.ShellDBTreeItem<?, ?>) ((cn.oyzh.easyshell.trees.db.ShellDBTreeItem) treeItem).scopeItem());
+        event.setDbItem(treeItem.scopeItem());
         event.data(oldName);
         event.setNewFunctionName(newName);
         EventUtil.post(event);
     }
+
     /**
      * 函数设计事件
      *
@@ -64,11 +64,24 @@ public class ShellDBFunctionEventUtil {
      * @param function 函数对象
      * @param dbItem   数据库节点
      */
-    public static void functionAlerted(cn.oyzh.fx.db.DBName function, ShellDBTreeItem<?, ?> dbItem) {
+    public static void functionAlerted(DBFunction function, ShellDBTreeItem<?, ?> dbItem) {
         ShellDBFunctionAlertedEvent event = new ShellDBFunctionAlertedEvent();
         event.data(function);
         event.setDbItem(dbItem);
         EventUtil.post(event);
     }
 
+
+    /**
+     * 新增函数事件
+     *
+     * @param function 函数对象
+     * @param dbItem   数据库节点
+     */
+    public static void functionAdded(DBFunction function, ShellDBTreeItem<?, ?> dbItem) {
+        ShellDBFunctionAddedEvent event = new ShellDBFunctionAddedEvent();
+        event.data(function);
+        event.setDbItem(dbItem);
+        EventUtil.post(event);
+    }
 }

@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.query.oracle;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.db.query.DBSqlQueryPromptCategory;
-import cn.oyzh.fx.db.query.DBSqlQueryTokenAnalyzer;
+import cn.oyzh.easyshell.query.ShellDBSqlQueryTokenAnalyzer;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -16,9 +16,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellOracleQueryTokenAnalyzer extends DBSqlQueryTokenAnalyzer<ShellOracleQueryPromptItem, ShellOracleQueryToken> {
-
-    public static final ShellOracleQueryTokenAnalyzer INSTANCE = new ShellOracleQueryTokenAnalyzer();
+public class ShellOracleQueryTokenAnalyzer extends ShellDBSqlQueryTokenAnalyzer<ShellOracleQueryPromptItem, ShellOracleQueryToken> {
 
     @Override
     protected ShellOracleQueryToken createToken() {
@@ -44,32 +42,32 @@ public class ShellOracleQueryTokenAnalyzer extends DBSqlQueryTokenAnalyzer<Shell
                             null, null, DBSqlQueryPromptCategory.KEYWORD)));
         }
         if (token.isPossibilityDatabase()) {
-            tasks.add(() -> ShellOracleQueryUtil.getSchemas().forEach(schema ->
+            tasks.add(() -> ShellOracleQueryUtil.getSchemas(this.connectId()).forEach(schema ->
                     this.addPrompt(items, token, text, minCorr, TYPE_DATABASE, schema.getName(),
                             null, null, DBSqlQueryPromptCategory.DATABASE)));
         }
         if (token.isPossibilityTable()) {
-            tasks.add(() -> ShellOracleQueryUtil.getTables().forEach(table ->
+            tasks.add(() -> ShellOracleQueryUtil.getTables(this.connectId(), this.scope()).forEach(table ->
                     this.addPrompt(items, token, text, minCorr, TYPE_TABLE, table.getName(),
                             table.getSchema(), table.getSchema(), DBSqlQueryPromptCategory.TABLE)));
         }
         if (token.isPossibilityView()) {
-            tasks.add(() -> ShellOracleQueryUtil.getViews().forEach(view ->
+            tasks.add(() -> ShellOracleQueryUtil.getViews(this.connectId(), this.scope()).forEach(view ->
                     this.addPrompt(items, token, text, minCorr, TYPE_VIEW, view.getName(),
                             view.getSchema(), view.getSchema(), DBSqlQueryPromptCategory.VIEW)));
         }
         if (token.isPossibilityFunction()) {
-            tasks.add(() -> ShellOracleQueryUtil.getFunctions().forEach(function ->
+            tasks.add(() -> ShellOracleQueryUtil.getFunctions(this.connectId(), this.scope()).forEach(function ->
                     this.addPrompt(items, token, text, minCorr, TYPE_FUNCTION, function.getName(),
                             function.getSchema(), function.getSchema(), DBSqlQueryPromptCategory.FUNCTION)));
         }
         if (token.isPossibilityProcedure()) {
-            tasks.add(() -> ShellOracleQueryUtil.getProcedures().forEach(procedure ->
+            tasks.add(() -> ShellOracleQueryUtil.getProcedures(this.connectId(), this.scope()).forEach(procedure ->
                     this.addPrompt(items, token, text, minCorr, TYPE_PROCEDURE, procedure.getName(),
                             procedure.getSchema(), procedure.getSchema(), DBSqlQueryPromptCategory.PROCEDURE)));
         }
         if (token.isPossibilitySequence()) {
-            tasks.add(() -> ShellOracleQueryUtil.getSequences().forEach(sequence ->
+            tasks.add(() -> ShellOracleQueryUtil.getSequences(this.connectId(), this.scope()).forEach(sequence ->
                     this.addPrompt(items, token, text, minCorr, TYPE_SEQUENCE, sequence.getName(),
                             sequence.getSchema(), sequence.getSchema(), DBSqlQueryPromptCategory.SEQUENCE)));
         }

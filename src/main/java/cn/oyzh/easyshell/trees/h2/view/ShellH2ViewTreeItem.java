@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.trees.h2.view;
 
-import cn.oyzh.easyshell.event.db.view.ShellDBViewEventUtil;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
@@ -426,7 +425,8 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
             try {
                 String cloneName = this.viewName() + DBUtil.genCloneName();
                 this.client().cloneView(this.dbName(), this.schema(), this.viewName(), cloneName);
-                ShellDBViewEventUtil.viewAlerted(cloneName, this.dbItem());
+                H2View cloneView = this.client().selectView(this.dbName(), this.schema(), cloneName);
+                this.parent().addView(cloneView);
             } catch (Exception ex) {
                 MessageBox.exception(ex, this.getWindow());
             }

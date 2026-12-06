@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.query.postgresql;
 
 import cn.oyzh.fx.db.query.DBQueryEditor;
-import cn.oyzh.fx.db.query.DBQueryPromptPopup;
+import cn.oyzh.easyshell.query.ShellDBQueryPromptPopup;
 import cn.oyzh.fx.db.query.DBQueryTokenAnalyzer;
 import cn.oyzh.fx.db.query.ui.DBQueryPromptListView;
 
@@ -11,7 +11,7 @@ import cn.oyzh.fx.db.query.ui.DBQueryPromptListView;
  * @author oyzh
  * @since 2026-11-06
  */
-public class ShellPostgresqlQueryPromptPopup extends DBQueryPromptPopup<ShellPostgresqlQueryPromptItem, ShellPostgresqlQueryToken> {
+public class ShellPostgresqlQueryPromptPopup extends ShellDBQueryPromptPopup<ShellPostgresqlQueryPromptItem, ShellPostgresqlQueryToken> {
 
     @Override
     protected DBQueryPromptListView<ShellPostgresqlQueryPromptItem> initListView() {
@@ -19,8 +19,8 @@ public class ShellPostgresqlQueryPromptPopup extends DBQueryPromptPopup<ShellPos
     }
 
     @Override
-    protected DBQueryTokenAnalyzer<ShellPostgresqlQueryPromptItem, ShellPostgresqlQueryToken> tokenAnalyzer() {
-        return ShellPostgresqlQueryTokenAnalyzer.INSTANCE;
+    protected DBQueryTokenAnalyzer<ShellPostgresqlQueryPromptItem, ShellPostgresqlQueryToken> createTokenAnalyzer() {
+        return new ShellPostgresqlQueryTokenAnalyzer();
     }
 
     @Override

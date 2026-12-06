@@ -1,6 +1,10 @@
 package cn.oyzh.easyshell.trees.db.scope;
 
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureEventUtil;
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceEventUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.fx.db.DBCheck;
 import cn.oyzh.fx.db.DBChecks;
 import cn.oyzh.fx.db.DBClient;
@@ -382,6 +386,8 @@ public interface ShellDBSchemaTarget<C extends ShellBaseClient & DBClient> {
         param.setFunction(function);
         this.applyScope(param);
         this.client().alertFunction(param);
+        // 结构变更后统一发布变更事件，供已打开页面刷新函数缓存
+        ShellDBFunctionEventUtil.functionAlerted(function, (ShellDBTreeItem<?, ?>) this);
     }
 
     /**
@@ -448,6 +454,8 @@ public interface ShellDBSchemaTarget<C extends ShellBaseClient & DBClient> {
         param.setProcedure(procedure);
         this.applyScope(param);
         this.client().alertProcedure(param);
+        // 结构变更后统一发布变更事件，供已打开页面刷新过程缓存
+        ShellDBProcedureEventUtil.procedureAlerted(procedure, (ShellDBTreeItem<?, ?>) this);
     }
 
     /**
@@ -518,6 +526,8 @@ public interface ShellDBSchemaTarget<C extends ShellBaseClient & DBClient> {
         param.setSequence(sequence);
         this.applyScope(param);
         this.client().alertSequence(param);
+        // 结构变更后统一发布变更事件，供已打开页面刷新序列缓存
+        ShellDBSequenceEventUtil.sequenceAlerted(sequence, (ShellDBTreeItem<?, ?>) this);
     }
 
     /**

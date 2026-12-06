@@ -36,7 +36,7 @@ import java.util.Objects;
  * @author oyzh
  * @since 2026-12-02
  */
-public abstract class ShellDBSequenceTreeItem<V extends RichTreeItemValue, T extends DBName, C extends ShellBaseClient & DBClient, P extends ShellDBTreeItem<?, C>>
+public abstract class ShellDBSequenceTreeItem<V extends RichTreeItemValue, T extends DBSequence, C extends ShellBaseClient & DBClient, P extends ShellDBTreeItem<?, C>>
         extends ShellDBTreeItem<V, C> {
 
     /**

@@ -1,7 +1,11 @@
 package cn.oyzh.easyshell.event.db.event;
 
+import cn.oyzh.easyshell.event.db.ShellDBObjectAction;
+import cn.oyzh.easyshell.event.db.ShellDBObjectChangedEvent;
+import cn.oyzh.easyshell.event.db.ShellDBObjectKind;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.event.Event;
+import cn.oyzh.fx.db.DBDialect;
 
 /**
  * 数据库事件已重命名事件
@@ -9,7 +13,7 @@ import cn.oyzh.event.Event;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellDBEventRenamedEvent extends Event<String> {
+public class ShellDBEventRenamedEvent extends Event<String> implements ShellDBObjectChangedEvent {
     /**
      * 数据库节点
      */
@@ -63,5 +67,20 @@ public class ShellDBEventRenamedEvent extends Event<String> {
      */
     public void setDbItem(ShellDBTreeItem<?, ?> dbItem) {
         this.dbItem = dbItem;
+    }
+
+    @Override
+    public DBDialect dialect() {
+        return this.getDbItem() == null ? null : this.getDbItem().dialect();
+    }
+
+    @Override
+    public ShellDBObjectKind objectKind() {
+        return ShellDBObjectKind.EVENT;
+    }
+
+    @Override
+    public ShellDBObjectAction action() {
+        return ShellDBObjectAction.RENAMED;
     }
 }

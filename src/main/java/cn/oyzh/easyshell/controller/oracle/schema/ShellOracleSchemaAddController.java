@@ -2,7 +2,6 @@ package cn.oyzh.easyshell.controller.oracle.schema;
 
 import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaEventUtil;
 import cn.oyzh.easyshell.oracle.schema.OracleSchema;
-import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
 import cn.oyzh.easyshell.trees.oracle.root.ShellOracleRootTreeItem;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.gui.text.field.PasswordTextField;

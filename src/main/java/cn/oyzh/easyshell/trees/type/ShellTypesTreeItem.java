@@ -4,7 +4,7 @@ import cn.oyzh.common.thread.Task;
 import cn.oyzh.common.thread.TaskBuilder;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
-import cn.oyzh.easyshell.event.db.type.ShellTypeEventUtil;
+import cn.oyzh.easyshell.event.db.type.ShellDBTypeEventUtil;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBTypeDefinition;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
@@ -80,7 +80,7 @@ public class ShellTypesTreeItem extends RichTreeItem<ShellTypesTreeItemValue> {
      * 新增类型
      */
     private void add() {
-        ShellTypeEventUtil.designType(this.target, this.target.newType());
+        ShellDBTypeEventUtil.designType(this.target, this.target.newType());
     }
 
     @Override

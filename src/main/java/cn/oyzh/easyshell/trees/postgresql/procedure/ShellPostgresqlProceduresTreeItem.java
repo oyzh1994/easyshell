@@ -2,7 +2,6 @@ package cn.oyzh.easyshell.trees.postgresql.procedure;
 
 import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
-import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.procedure.PostgresqlProcedure;
 import cn.oyzh.easyshell.trees.db.group.ShellDBProcedureGroupTreeItem;
@@ -87,5 +86,6 @@ public class ShellPostgresqlProceduresTreeItem extends ShellDBProcedureGroupTree
      */
     public void addProcedure(PostgresqlProcedure procedure) {
         this.addItem(procedure);
+        ShellDBProcedureEventUtil.procedureAdded(procedure, this.parent());
     }
 }

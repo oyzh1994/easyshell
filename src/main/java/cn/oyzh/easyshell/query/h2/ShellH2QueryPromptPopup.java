@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.query.h2;
 
 import cn.oyzh.fx.db.query.DBQueryEditor;
-import cn.oyzh.fx.db.query.DBQueryPromptPopup;
+import cn.oyzh.easyshell.query.ShellDBQueryPromptPopup;
 import cn.oyzh.fx.db.query.DBQueryTokenAnalyzer;
 import cn.oyzh.fx.db.query.ui.DBQueryPromptListView;
 
@@ -11,7 +11,7 @@ import cn.oyzh.fx.db.query.ui.DBQueryPromptListView;
  * @author oyzh
  * @since 2026-11-29
  */
-public class ShellH2QueryPromptPopup extends DBQueryPromptPopup<ShellH2QueryPromptItem, ShellH2QueryToken> {
+public class ShellH2QueryPromptPopup extends ShellDBQueryPromptPopup<ShellH2QueryPromptItem, ShellH2QueryToken> {
 
     @Override
     protected DBQueryPromptListView<ShellH2QueryPromptItem> initListView() {
@@ -19,8 +19,8 @@ public class ShellH2QueryPromptPopup extends DBQueryPromptPopup<ShellH2QueryProm
     }
 
     @Override
-    protected DBQueryTokenAnalyzer<ShellH2QueryPromptItem, ShellH2QueryToken> tokenAnalyzer() {
-        return ShellH2QueryTokenAnalyzer.INSTANCE;
+    protected DBQueryTokenAnalyzer<ShellH2QueryPromptItem, ShellH2QueryToken> createTokenAnalyzer() {
+        return new ShellH2QueryTokenAnalyzer();
     }
 
     @Override

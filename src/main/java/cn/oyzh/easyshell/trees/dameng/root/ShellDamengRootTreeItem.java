@@ -190,10 +190,12 @@ public class ShellDamengRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
 
     /**
      * 添加模式节点
+     * <p>
+     * 本方言没有库层级，名为 addDatabase 会与库层级的方言钩子混淆，按实际含义改为新增模式。
      *
      * @param schema 模式名称
      */
-    public void addDatabase(String schema) {
+    public void addSchema(String schema) {
         this.addScopeNode(schema);
     }
 }

@@ -3,6 +3,8 @@ package cn.oyzh.easyshell.event.db.schema;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.event.EventUtil;
+import cn.oyzh.fx.db.DBSchema;
+import cn.oyzh.fx.db.DBTable;
 
 /**
  * 数据库查询事件工具
@@ -34,7 +36,7 @@ public class ShellDBSchemaEventUtil {
      * @param connectItem 连接节点
      * @param schema      模式
      */
-    public static void schemaAdded(ShellDBTreeItem<?, ?> connectItem, DBName schema) {
+    public static void schemaAdded(ShellDBTreeItem<?, ?> connectItem, DBSchema schema) {
         ShellDBSchemaAddedEvent event = new ShellDBSchemaAddedEvent();
         event.data(schema);
         event.setConnectItem(connectItem);
@@ -47,7 +49,7 @@ public class ShellDBSchemaEventUtil {
      * @param connectItem 连接节点
      * @param schema      模式
      */
-    public static void schemaUpdated(ShellDBTreeItem<?, ?> connectItem, DBName schema) {
+    public static void schemaUpdated(ShellDBTreeItem<?, ?> connectItem, DBSchema schema) {
         ShellDBSchemaUpdatedEvent event = new ShellDBSchemaUpdatedEvent();
         event.data(schema);
         event.setConnectItem(connectItem);

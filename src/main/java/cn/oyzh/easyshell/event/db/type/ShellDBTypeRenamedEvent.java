@@ -2,6 +2,9 @@ package cn.oyzh.easyshell.event.db.type;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
+import cn.oyzh.easyshell.event.db.ShellDBObjectAction;
+import cn.oyzh.easyshell.event.db.ShellDBObjectChangedEvent;
+import cn.oyzh.easyshell.event.db.ShellDBObjectKind;
 import cn.oyzh.event.Event;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBTypeDefinition;
@@ -12,7 +15,7 @@ import cn.oyzh.fx.db.DBTypeDefinition;
  * @author oyzh
  * @since 2026-11-29
  */
-public class ShellTypeRenamedEvent extends Event<DBTypeDefinition> {
+public class ShellDBTypeRenamedEvent extends Event<DBTypeDefinition> implements ShellDBObjectChangedEvent {
 
     /**
      * 类型设计目标
@@ -64,6 +67,7 @@ public class ShellTypeRenamedEvent extends Event<DBTypeDefinition> {
      *
      * @return 数据库方言
      */
+    @Override
     public DBDialect dialect() {
         return this.target == null ? null : this.target.dialect();
     }
@@ -120,5 +124,15 @@ public class ShellTypeRenamedEvent extends Event<DBTypeDefinition> {
      */
     public void setNewName(String newName) {
         this.newName = newName;
+    }
+
+    @Override
+    public ShellDBObjectKind objectKind() {
+        return ShellDBObjectKind.TYPE;
+    }
+
+    @Override
+    public ShellDBObjectAction action() {
+        return ShellDBObjectAction.RENAMED;
     }
 }

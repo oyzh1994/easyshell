@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.query.oracle;
 
 import cn.oyzh.fx.db.query.DBQueryEditor;
-import cn.oyzh.fx.db.query.DBQueryPromptPopup;
+import cn.oyzh.easyshell.query.ShellDBQueryPromptPopup;
 import cn.oyzh.fx.db.query.DBQueryTokenAnalyzer;
 import cn.oyzh.fx.db.query.ui.DBQueryPromptListView;
 
@@ -11,7 +11,7 @@ import cn.oyzh.fx.db.query.ui.DBQueryPromptListView;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellOracleQueryPromptPopup extends DBQueryPromptPopup<ShellOracleQueryPromptItem, ShellOracleQueryToken> {
+public class ShellOracleQueryPromptPopup extends ShellDBQueryPromptPopup<ShellOracleQueryPromptItem, ShellOracleQueryToken> {
 
     @Override
     protected DBQueryPromptListView<ShellOracleQueryPromptItem> initListView() {
@@ -19,8 +19,8 @@ public class ShellOracleQueryPromptPopup extends DBQueryPromptPopup<ShellOracleQ
     }
 
     @Override
-    protected DBQueryTokenAnalyzer<ShellOracleQueryPromptItem, ShellOracleQueryToken> tokenAnalyzer() {
-        return ShellOracleQueryTokenAnalyzer.INSTANCE;
+    protected DBQueryTokenAnalyzer<ShellOracleQueryPromptItem, ShellOracleQueryToken> createTokenAnalyzer() {
+        return new ShellOracleQueryTokenAnalyzer();
     }
 
     @Override

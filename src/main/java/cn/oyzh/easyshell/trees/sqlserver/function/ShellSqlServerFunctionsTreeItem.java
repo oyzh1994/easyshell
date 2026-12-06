@@ -2,7 +2,6 @@ package cn.oyzh.easyshell.trees.sqlserver.function;
 
 import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
-import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.sqlserver.function.SqlServerFunction;
 import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
@@ -87,5 +86,6 @@ public class ShellSqlServerFunctionsTreeItem extends ShellDBFunctionGroupTreeIte
      */
     public void addFunction(SqlServerFunction function) {
         this.addItem(function);
+        ShellDBFunctionEventUtil.functionAdded(function, this.parent());
     }
 }

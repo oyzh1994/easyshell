@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.event.db.trigger;
 
-import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
 import cn.oyzh.event.Event;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.DBTrigger;
 
 /**
  * 触发器设计事件
@@ -11,7 +11,7 @@ import cn.oyzh.fx.db.DBDialect;
  * @author oyzh
  * @since 2026-11-28
  */
-public class ShellTriggerDesignEvent extends Event<DBTrigger> {
+public class ShellDBTriggerDesignEvent extends Event<DBTrigger> {
 
     /**
      * 触发器设计目标

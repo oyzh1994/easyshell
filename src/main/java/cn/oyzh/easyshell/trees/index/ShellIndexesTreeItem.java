@@ -4,7 +4,7 @@ import cn.oyzh.common.thread.Task;
 import cn.oyzh.common.thread.TaskBuilder;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
-import cn.oyzh.easyshell.event.db.index.ShellIndexEventUtil;
+import cn.oyzh.easyshell.event.db.index.ShellDBIndexEventUtil;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
@@ -80,7 +80,7 @@ public class ShellIndexesTreeItem extends RichTreeItem<ShellIndexesTreeItemValue
      * 新增索引
      */
     private void add() {
-        ShellIndexEventUtil.designIndex(this.target, this.target.newIndex());
+        ShellDBIndexEventUtil.designIndex(this.target, this.target.newIndex());
     }
 
     @Override

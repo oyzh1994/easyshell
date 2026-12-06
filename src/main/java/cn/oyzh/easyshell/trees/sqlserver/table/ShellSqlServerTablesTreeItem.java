@@ -3,7 +3,6 @@ package cn.oyzh.easyshell.trees.sqlserver.table;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.easyshell.db.data.adapter.SqlServerDataAdapter;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
-import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.sqlserver.table.SqlServerTable;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
@@ -74,21 +73,18 @@ public class ShellSqlServerTablesTreeItem extends ShellDBTableGroupTreeItem<Shel
     //        items.add(MenuItemHelper.importData(this::importData));
     //    }
 
-    /**
-     * 导出数据
-     */
-    @Override
-    protected void exportData() {
-        ShellSqlServerViewFactory.exportData(this.client(), SqlServerDataAdapter.scopeName(this.parent().dbName(), this.dbName()), null);
-    }
-
-    /**
-     * 导入数据
-     */
-    @Override
-    protected void importData() {
-        ShellSqlServerViewFactory.importData(this.client(), SqlServerDataAdapter.scopeName(this.parent().dbName(), this.dbName()));
-    }
+    // 旧实现：作用域由「库名 + 模式名」组合，但取参沿用了父链的库名（两个参数都是库名）；
+    // 已由父类 ShellDBTableGroupTreeItem 取所属模式节点的 dataScope()（其实现即「库.模式」），
+    // 原文注释保留待清理
+    //    @Override
+    //    protected void exportData() {
+    //        ShellSqlServerViewFactory.exportData(this.client(), SqlServerDataAdapter.scopeName(this.parent().dbName(), this.dbName()), null);
+    //    }
+    //
+    //    @Override
+    //    protected void importData() {
+    //        ShellSqlServerViewFactory.importData(this.client(), SqlServerDataAdapter.scopeName(this.parent().dbName(), this.dbName()));
+    //    }
 
     /**
      * 新增表
@@ -96,7 +92,8 @@ public class ShellSqlServerTablesTreeItem extends ShellDBTableGroupTreeItem<Shel
     @Override
     protected void addTable() {
         SqlServerTable table = new SqlServerTable();
-        table.setDbName(this.parent().dbName());
+        // 旧实现重复设置库名（父链库名与自身解析结果一致），与 Postgresql 对齐只保留一次，原文注释待清理
+        // table.setDbName(this.parent().dbName());
         table.setDbName(this.dbName());
         table.setSchema(this.schema());
         ShellDBTableEventUtil.designTable(table, this.parent());
@@ -118,5 +115,6 @@ public class ShellSqlServerTablesTreeItem extends ShellDBTableGroupTreeItem<Shel
      */
     public void addTable(SqlServerTable table) {
         this.addItem(table);
+        ShellDBTableEventUtil.tableAdded(table, this.parent());
     }
 }

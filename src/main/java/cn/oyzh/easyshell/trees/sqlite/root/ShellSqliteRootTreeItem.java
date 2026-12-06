@@ -79,6 +79,15 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
         return DEFAULT_DB_NAME;
     }
 
+    /**
+     * 获取函数分组节点
+     *
+     * @return 函数分组节点
+     */
+    public ShellSqliteFunctionsTreeItem getFunctionTypeChild() {
+        return this.child(ShellSqliteFunctionsTreeItem.class);
+    }
+
     // 旧实现：库名经 ShellDBDatabaseScopeItem#databaseName() 回答，与 dbName() 重复，原文注释保留待清理
 //    @Override
 //    public String databaseName() {

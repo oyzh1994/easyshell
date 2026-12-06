@@ -1,23 +1,24 @@
-package cn.oyzh.easyshell.event.sqlite;
-
-import cn.oyzh.easyshell.sqlite.function.SQLiteFunction;
-import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
-import cn.oyzh.event.EventUtil;
-
-/**
- * SQLite 事件工具。
- *
- * @since 2026-11-03
- */
+// 已由 cn.oyzh.easyshell.event.db 统一事件体系取代，原文注释保留待清理。
+//package cn.oyzh.easyshell.event.sqlite;
+//
+//import cn.oyzh.easyshell.sqlite.function.SQLiteFunction;
+//import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
+//import cn.oyzh.event.EventUtil;
+//
+///**
+// * SQLite 事件工具。
+// *
+// * @since 2026-11-03
+// */
 // 已由 db 层统一事件体系取代，原文注释保留待清理。
 //public final class ShellSqliteEventUtil {
-
+//
 //    /**
 //     * 构造ShellSqliteEventUtil实例
 //     */
 //    private ShellSqliteEventUtil() {
 //    }
-
+//
 //    /**
 //     * 执行表Open处理
 //     *
@@ -30,7 +31,7 @@ import cn.oyzh.event.EventUtil;
 //        event.data(tableName);
 //        EventUtil.post(event);
 //    }
-
+//
 //    /**
 //     * 执行design表处理
 //     *
@@ -43,7 +44,7 @@ import cn.oyzh.event.EventUtil;
 //        event.data(tableName);
 //        EventUtil.post(event);
 //    }
-
+//
 //    /**
 //     * 执行表Changed处理
 //     *
@@ -58,7 +59,7 @@ import cn.oyzh.event.EventUtil;
 //        event.data(tableName);
 //        EventUtil.post(event);
 //    }
-
+//
 //    /**
 //     * 执行视图Open处理
 //     *
@@ -71,7 +72,7 @@ import cn.oyzh.event.EventUtil;
 //        event.data(viewName);
 //        EventUtil.post(event);
 //    }
-
+//
 //    /**
 //     * 执行design视图处理
 //     *
@@ -84,7 +85,7 @@ import cn.oyzh.event.EventUtil;
 //        event.data(viewName);
 //        EventUtil.post(event);
 //    }
-
+//
 //    /**
 //     * 执行视图Changed处理
 //     *
@@ -99,7 +100,7 @@ import cn.oyzh.event.EventUtil;
 //        event.data(viewName);
 //        EventUtil.post(event);
 //    }
-
+//
 //    /**
 //     * 执行designFunction处理
 //     *
@@ -112,7 +113,7 @@ import cn.oyzh.event.EventUtil;
 //        event.data(function);
 //        EventUtil.post(event);
 //    }
-
+//
 //    /**
 //     * 执行functionChanged处理
 //     *
@@ -127,7 +128,7 @@ import cn.oyzh.event.EventUtil;
 //        event.data(function);
 //        EventUtil.post(event);
 //    }
-
+//
 ////    public static void queryOpen(ShellSqliteClient client, ShellQuery query) {
 ////        ShellSqliteQueryOpenEvent event = new ShellSqliteQueryOpenEvent();
 ////        event.setClient(client);
@@ -156,7 +157,7 @@ import cn.oyzh.event.EventUtil;
 ////        event.data(query);
 ////        EventUtil.post(event);
 ////    }
-
+//
 //    /**
 //     * 执行终端Open处理
 //     *
@@ -168,3 +169,4 @@ import cn.oyzh.event.EventUtil;
 //        EventUtil.post(event);
 //    }
 //}
+//

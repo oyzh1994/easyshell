@@ -22,18 +22,18 @@ public class SqlQueryCompletionParityTest {
     @Test
     public void uppercaseKeywordsAreSuggested() {
         String sql = "SEL";
-        this.assertContains(ShellMysqlQueryTokenAnalyzer.INSTANCE.initPrompts(
-                ShellMysqlQueryTokenAnalyzer.INSTANCE.currentToken(sql, sql.length()), 0.5f), "SELECT");
-        this.assertContains(ShellMariadbQueryTokenAnalyzer.INSTANCE.initPrompts(
-                ShellMariadbQueryTokenAnalyzer.INSTANCE.currentToken(sql, sql.length()), 0.5f), "SELECT");
-        this.assertContains(ShellPostgresqlQueryTokenAnalyzer.INSTANCE.initPrompts(
-                ShellPostgresqlQueryTokenAnalyzer.INSTANCE.currentToken(sql, sql.length()), 0.5f), "SELECT");
-        this.assertContains(ShellOracleQueryTokenAnalyzer.INSTANCE.initPrompts(
-                ShellOracleQueryTokenAnalyzer.INSTANCE.currentToken(sql, sql.length()), 0.5f), "SELECT");
-        this.assertContains(ShellSqlServerQueryTokenAnalyzer.INSTANCE.initPrompts(
-                ShellSqlServerQueryTokenAnalyzer.INSTANCE.currentToken(sql, sql.length()), 0.5f), "SELECT");
-        this.assertContains(ShellSqliteQueryTokenAnalyzer.INSTANCE.initPrompts(
-                ShellSqliteQueryTokenAnalyzer.INSTANCE.currentToken(sql, sql.length()), 0.5f), "SELECT");
+        this.assertContains(new ShellMysqlQueryTokenAnalyzer().initPrompts(
+                new ShellMysqlQueryTokenAnalyzer().currentToken(sql, sql.length()), 0.5f), "SELECT");
+        this.assertContains(new ShellMariadbQueryTokenAnalyzer().initPrompts(
+                new ShellMariadbQueryTokenAnalyzer().currentToken(sql, sql.length()), 0.5f), "SELECT");
+        this.assertContains(new ShellPostgresqlQueryTokenAnalyzer().initPrompts(
+                new ShellPostgresqlQueryTokenAnalyzer().currentToken(sql, sql.length()), 0.5f), "SELECT");
+        this.assertContains(new ShellOracleQueryTokenAnalyzer().initPrompts(
+                new ShellOracleQueryTokenAnalyzer().currentToken(sql, sql.length()), 0.5f), "SELECT");
+        this.assertContains(new ShellSqlServerQueryTokenAnalyzer().initPrompts(
+                new ShellSqlServerQueryTokenAnalyzer().currentToken(sql, sql.length()), 0.5f), "SELECT");
+        this.assertContains(new ShellSqliteQueryTokenAnalyzer().initPrompts(
+                new ShellSqliteQueryTokenAnalyzer().currentToken(sql, sql.length()), 0.5f), "SELECT");
     }
 
     /**
@@ -42,18 +42,18 @@ public class SqlQueryCompletionParityTest {
     @Test
     public void promptsAreAvailableAfterWhitespace() {
         String sql = "SELECT * FROM ";
-        this.assertNotEmpty(ShellMysqlQueryTokenAnalyzer.INSTANCE.initPrompts(
-                ShellMysqlQueryTokenAnalyzer.INSTANCE.currentToken(sql, sql.length()), 0.5f));
-        this.assertNotEmpty(ShellMariadbQueryTokenAnalyzer.INSTANCE.initPrompts(
-                ShellMariadbQueryTokenAnalyzer.INSTANCE.currentToken(sql, sql.length()), 0.5f));
-        this.assertNotEmpty(ShellPostgresqlQueryTokenAnalyzer.INSTANCE.initPrompts(
-                ShellPostgresqlQueryTokenAnalyzer.INSTANCE.currentToken(sql, sql.length()), 0.5f));
-        this.assertNotEmpty(ShellOracleQueryTokenAnalyzer.INSTANCE.initPrompts(
-                ShellOracleQueryTokenAnalyzer.INSTANCE.currentToken(sql, sql.length()), 0.5f));
-        this.assertNotEmpty(ShellSqlServerQueryTokenAnalyzer.INSTANCE.initPrompts(
-                ShellSqlServerQueryTokenAnalyzer.INSTANCE.currentToken(sql, sql.length()), 0.5f));
-        this.assertNotEmpty(ShellSqliteQueryTokenAnalyzer.INSTANCE.initPrompts(
-                ShellSqliteQueryTokenAnalyzer.INSTANCE.currentToken(sql, sql.length()), 0.5f));
+        this.assertNotEmpty(new ShellMysqlQueryTokenAnalyzer().initPrompts(
+                new ShellMysqlQueryTokenAnalyzer().currentToken(sql, sql.length()), 0.5f));
+        this.assertNotEmpty(new ShellMariadbQueryTokenAnalyzer().initPrompts(
+                new ShellMariadbQueryTokenAnalyzer().currentToken(sql, sql.length()), 0.5f));
+        this.assertNotEmpty(new ShellPostgresqlQueryTokenAnalyzer().initPrompts(
+                new ShellPostgresqlQueryTokenAnalyzer().currentToken(sql, sql.length()), 0.5f));
+        this.assertNotEmpty(new ShellOracleQueryTokenAnalyzer().initPrompts(
+                new ShellOracleQueryTokenAnalyzer().currentToken(sql, sql.length()), 0.5f));
+        this.assertNotEmpty(new ShellSqlServerQueryTokenAnalyzer().initPrompts(
+                new ShellSqlServerQueryTokenAnalyzer().currentToken(sql, sql.length()), 0.5f));
+        this.assertNotEmpty(new ShellSqliteQueryTokenAnalyzer().initPrompts(
+                new ShellSqliteQueryTokenAnalyzer().currentToken(sql, sql.length()), 0.5f));
     }
 
     /**

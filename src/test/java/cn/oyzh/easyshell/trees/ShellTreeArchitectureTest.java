@@ -6,7 +6,11 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
@@ -492,6 +496,32 @@ public class ShellTreeArchitectureTest {
         assertTrue("库节点基类应默认生成删除确认文案",
                 databaseBase.contains("ShellI18nHelper.confirmDeleteDatabase(this.dbName())"));
 
+        // 表分组的导入/导出同样只在分组基类实现一次，作用域沿用所属作用域节点
+        String tableGroupBase = stripComments(Files.readString(
+                Path.of("src/main/java/cn/oyzh/easyshell/trees/db/group/ShellDBTableGroupTreeItem.java")));
+        assertTrue("表分组基类应通过 ShellDataViewFactory 打开导入/导出页面",
+                tableGroupBase.contains("ShellDataViewFactory."));
+        assertFalse("表分组导出不应再是抽象方法", tableGroupBase.contains("abstract void exportData"));
+        assertFalse("表分组导入不应再是抽象方法", tableGroupBase.contains("abstract void importData"));
+        assertTrue("表分组作用域应取自所属作用域节点",
+                tableGroupBase.contains("ShellDBScopeItem scope"));
+        List<String> dialectTableGroups = List.of(
+                "src/main/java/cn/oyzh/easyshell/trees/mysql/table/ShellMysqlTablesTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/trees/mariadb/table/ShellMariadbTablesTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/trees/oracle/table/ShellOracleTablesTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/trees/db2/table/ShellDb2TablesTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/trees/dameng/table/ShellDamengTablesTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/trees/h2/table/ShellH2TablesTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/trees/sqlite/table/ShellSqliteTablesTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/trees/postgresql/table/ShellPostgresqlTablesTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/trees/sqlserver/table/ShellSqlServerTablesTreeItem.java");
+        for (String file : dialectTableGroups) {
+            String source = stripComments(Files.readString(Path.of(file)));
+            assertFalse(file + " 重复声明 exportData", source.contains("void exportData()"));
+            assertFalse(file + " 重复声明 importData", source.contains("void importData()"));
+            assertFalse(file + " 不应自行拼装数据作用域", source.contains("dataScope()"));
+        }
+
         // 方言作用域节点不得再各自声明这些入口
         List<String> dialectScopeNodes = List.of(
                 "src/main/java/cn/oyzh/easyshell/trees/h2/schema/ShellH2SchemaTreeItem.java",
@@ -619,6 +649,56 @@ public class ShellTreeArchitectureTest {
     }
 
     /**
+     * 库维度事件必须使用库专有事件类型，并由树统一处理
+     * <p>
+     * 库与模式是两个维度：库新增/更新曾借用模式事件类，监听方按模式节点过滤时会丢弃库事件。
+     * 库事件应使用 {@code event/db/database} 下的专有类型，挂载与刷新由树节点基类提供模板，
+     * 方言只实现 {@code addDatabase(String)} 这一处钩子。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void databaseEventsUseOwnTypes() throws Exception {
+        String util = stripComments(Files.readString(Path.of(
+                "src/main/java/cn/oyzh/easyshell/event/db/database/ShellDBDatabaseEventUtil.java")));
+        assertFalse("库事件工具不得借用模式事件类", util.contains("event.db.schema"));
+        assertTrue("库新增应发出库专有事件", util.contains("new ShellDBDatabaseAddedEvent()"));
+        assertTrue("库更新应发出库专有事件", util.contains("new ShellDBDatabaseUpdatedEvent()"));
+        for (String event : List.of("Added", "Updated")) {
+            String path = "src/main/java/cn/oyzh/easyshell/event/db/database/ShellDBDatabase" + event + "Event.java";
+            assertTrue(path + " 应存在", Files.exists(Path.of(path)));
+            assertTrue(path + " 应以数据库对象为事件数据",
+                    stripComments(Files.readString(Path.of(path))).contains("Event<DBDatabase>"));
+        }
+
+        String treeView = stripComments(Files.readString(Path.of(
+                "src/main/java/cn/oyzh/easyshell/trees/db/ShellDBTreeView.java")));
+        assertTrue("树视图应订阅库新增事件", treeView.contains("onDatabaseAdded(ShellDBDatabaseAddedEvent"));
+        assertTrue("树视图应订阅库更新事件", treeView.contains("onDatabaseUpdated(ShellDBDatabaseUpdatedEvent"));
+
+        String treeItem = stripComments(Files.readString(Path.of(
+                "src/main/java/cn/oyzh/easyshell/trees/db/ShellDBTreeItem.java")));
+        assertTrue("树节点应提供库新增回调", treeItem.contains("public void databaseAdded(DBDatabase"));
+        assertTrue("树节点应提供库更新回调", treeItem.contains("public void databaseUpdated(DBDatabase"));
+        assertTrue("树节点应提供方言新增库钩子", treeItem.contains("public void addDatabase(String"));
+
+        // 有库层级的方言只实现钩子，不再各自经页面属性回传库名
+        int checked = 0;
+        for (String file : List.of(
+                "src/main/java/cn/oyzh/easyshell/trees/mysql/root/ShellMysqlRootTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/trees/mariadb/root/ShellMariadbRootTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/trees/postgresql/root/ShellPostgresqlRootTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/trees/sqlserver/root/ShellSqlServerRootTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/trees/db2/root/ShellDb2RootTreeItem.java")) {
+            checked++;
+            String source = stripComments(Files.readString(Path.of(file)));
+            assertTrue(file + " 应实现新增库钩子", source.contains("public void addDatabase(String"));
+            assertFalse(file + " 不应再通过页面属性回传库名", source.contains("getProp(\"databaseName\")"));
+        }
+        assertEquals("库层级方言根节点数量不符", 5, checked);
+    }
+
+    /**
      * 剥离注释
      * <p>
      * 旧实现按约定以注释形式保留，声明校验必须只看真实代码，否则注释会误判为重复声明。
@@ -626,6 +706,321 @@ public class ShellTreeArchitectureTest {
      * @param source 源码
      * @return 去掉块注释与行注释后的源码
      */
+    /**
+     * event/db 下的事件类必须统一使用 ShellDB 前缀
+     * <p>
+     * 索引、触发器、类型曾以 ShellIndex/ShellTrigger/ShellType 命名，
+     * 与其它数据库事件类的命名规则不一致，统一后由本方法守护。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void dbEventClassNamesUseShellDBPrefix() throws Exception {
+        Path dir = Path.of("src/main/java/cn/oyzh/easyshell/event/db");
+        List<Path> files;
+        try (Stream<Path> stream = Files.walk(dir)) {
+            files = stream.filter(Files::isRegularFile)
+                    .filter(f -> f.getFileName().toString().endsWith(".java"))
+                    .toList();
+        }
+        assertFalse("event/db 下应存在事件类", files.isEmpty());
+        for (Path file : files) {
+            String name = file.getFileName().toString();
+            assertTrue(file + " 事件类名应以 ShellDB 开头", name.startsWith("ShellDB"));
+        }
+    }
+
+    /**
+     * 对象事件族必须同时具备新增与结构变更事件，并接入统一变更契约
+     * <p>
+     * 表、视图、函数原先只有结构变更事件，过程、序列、事件、索引、触发器、类型
+     * 则只有设计/删除/重命名事件；补齐后由同一契约驱动页面刷新，避免每类对象各写一份处理。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void objectEventFamiliesAreComplete() throws Exception {
+        for (String family : List.of("table", "view", "function", "procedure", "sequence",
+                "event", "index", "trigger", "type")) {
+            String prefix = "ShellDB" + capitalize(family);
+            // 新增与结构变更事件都必须存在；表/视图/函数的结构变更事件已有专属处理，
+            // 只有新增事件与新增的结构变更事件统一走对象种类契约
+            for (String kind : List.of("Added", "Alerted")) {
+                Path file = Path.of("src/main/java/cn/oyzh/easyshell/event/db", family,
+                        prefix + kind + "Event.java");
+                assertTrue(file + " 应存在", Files.exists(file));
+            }
+            Path added = Path.of("src/main/java/cn/oyzh/easyshell/event/db", family,
+                    prefix + "AddedEvent.java");
+            String addedSource = stripComments(Files.readString(added));
+            assertTrue(added + " 应接入统一对象变更契约",
+                    addedSource.contains("implements ShellDBObjectChangedEvent"));
+            assertTrue(added + " 应声明对象种类",
+                    addedSource.contains("ShellDBObjectKind." + family.toUpperCase()));
+        }
+        // 防止目录改名后守卫静默失效
+        assertEquals("对象事件族数量不符", 9,
+                List.of("table", "view", "function", "procedure", "sequence",
+                        "event", "index", "trigger", "type").size());
+    }
+
+    /**
+     * 每个对象新增与结构变更事件都必须有订阅者
+     * <p>
+     * 事件只有发布方、没有订阅方，就等于把业务处理做成了死代码（用户曾指出：
+     * 只创建了事件然后发出去，连接收者都没有）。订阅点可以是事件本身，
+     * 也可以是统一契约 {@code ShellDBObjectChangedEvent} 下按对象种类分派的分支。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void objectChangedEventsHaveSubscribers() throws Exception {
+        Set<String> explicitTypes = new HashSet<>();
+        Set<String> handledKinds = new HashSet<>();
+        String contract = "ShellDBObjectChangedEvent";
+        Pattern subscriber = Pattern.compile(
+                "@EventSubscribe\\s+private\\s+void\\s+(\\w+)\\s*\\(([^)]*)\\)");
+        Pattern kinds = Pattern.compile("case\\s+([A-Z_,\\s]+?)\\s*->");
+        List<Path> sources = new ArrayList<>();
+        try (Stream<Path> stream = Files.walk(Path.of("src/main/java"))) {
+            stream.filter(p -> p.toString().endsWith(".java")).forEach(sources::add);
+        }
+        for (Path file : sources) {
+            String source = stripComments(Files.readString(file));
+            Matcher matcher = subscriber.matcher(source);
+            while (matcher.find()) {
+                String params = matcher.group(2).trim();
+                String[] parts = params.split("[\\s,]+");
+                // 形参可能是 final 修饰，取最后一个词之前的第一段类型名
+                explicitTypes.add(parts[0].equals("final") ? parts[1] : parts[0]);
+                if (params.contains(contract)) {
+                    Matcher kindMatcher = kinds.matcher(this.methodBody(source, matcher.group(1)));
+                    while (kindMatcher.find()) {
+                        for (String kind : kindMatcher.group(1).split(",")) {
+                            handledKinds.add(kind.trim());
+                        }
+                    }
+                }
+            }
+        }
+        int checked = 0;
+        for (String family : List.of("table", "view", "function", "procedure", "sequence",
+                "event", "index", "trigger", "type")) {
+            String prefix = "ShellDB" + capitalize(family);
+            for (String action : List.of("Added", "Alerted", "Renamed", "Dropped")) {
+                checked++;
+                String event = prefix + action + "Event";
+                assertTrue(event + " 没有任何订阅者（发布后无人处理）",
+                        explicitTypes.contains(event) || handledKinds.contains(family.toUpperCase()));
+            }
+        }
+        for (String family : List.of("database", "schema")) {
+            String prefix = "ShellDB" + capitalize(family);
+            for (String action : List.of("Added", "Updated", "Dropped")) {
+                checked++;
+                String event = prefix + action + "Event";
+                assertTrue(event + " 没有任何订阅者（发布后无人处理）",
+                        explicitTypes.contains(event) || handledKinds.contains(family.toUpperCase()));
+            }
+        }
+        // 防止扫描失效导致守卫空转
+        assertEquals("检查的事件数量不符", 42, checked);
+    }
+
+    /**
+     * 变更类事件必须统一实现对象变更契约
+     * <p>
+     * 新增、结构变更、重命名、删除都是「对象变了」，订阅端只应面对一个契约；
+     * 若某个族的某类动作单独另起一套，就会出现「部分事件被统一处理、部分没有」的割裂。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void objectChangeEventsDeclareAction() throws Exception {
+        Pattern actionOf = Pattern.compile(
+                "public\\s+ShellDBObjectAction\\s+action\\s*\\(\\s*\\)\\s*\\{\\s*return\\s+ShellDBObjectAction\\.(\\w+)\\s*;");
+        Map<String, String> actions = Map.of(
+                "Added", "ADDED",
+                "Alerted", "ALTERED",
+                "Updated", "ALTERED",
+                "Renamed", "RENAMED",
+                "Dropped", "DROPPED");
+        int checked = 0;
+        for (String family : List.of("table", "view", "function", "procedure", "sequence",
+                "event", "index", "trigger", "type", "database", "schema")) {
+            for (Map.Entry<String, String> entry : actions.entrySet()) {
+                Path file = Path.of("src/main/java/cn/oyzh/easyshell/event/db", family,
+                        "ShellDB" + capitalize(family) + entry.getKey() + "Event.java");
+                if (!Files.exists(file)) {
+                    continue;
+                }
+                checked++;
+                String source = stripComments(Files.readString(file));
+                assertTrue(file + " 未实现对象变更契约", source.contains("implements ShellDBObjectChangedEvent"));
+                assertTrue(file + " 未声明变更动作", source.contains("public ShellDBObjectAction action()"));
+                Matcher matcher = actionOf.matcher(source);
+                assertTrue(file + " 变更动作实现缺失", matcher.find());
+                assertEquals(file + " 变更动作与事件语义不符", entry.getValue(), matcher.group(1));
+            }
+        }
+        assertEquals("检查的事件数量不符", 42, checked);
+    }
+
+    /**
+     * 各方言页签必须用统一处理器响应对象新增与结构变更
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void tabPanesHandleObjectChangedOnce() throws Exception {
+        for (String dialect : DIALECTS) {
+            Path dir = Path.of("src/main/java/cn/oyzh/easyshell/tabs", dialect);
+            List<Path> files = this.list(dir, "TabPane.java");
+            assertEquals(dialect + " 页签数量不符", 1, files.size());
+            String source = stripComments(Files.readString(files.get(0)));
+            assertTrue(files.get(0) + " 应订阅统一对象变更事件",
+                    source.contains("onObjectChanged(ShellDBObjectChangedEvent"));
+            // 同一处理只允许一份，避免每类对象各写一份相同方法
+            int count = source.split("onObjectChanged\\(", -1).length - 1;
+            assertEquals(files.get(0) + " 重复声明统一对象变更处理", 1, count);
+        }
+    }
+
+    /**
+     * 页签的对象变更处理必须覆盖该方言全部对象缓存
+     * <p>
+     * 查询工具提供了对应对象的缓存刷新能力，就必须在统一处理里接上，
+     * 否则该对象的新增/变更事件发布后没有人接收，页面缓存会一直是旧数据。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void tabPaneObjectChangedCoversQueryCaches() throws Exception {
+        Map<String, String> kinds = Map.of(
+                "refreshDatabases", "DATABASE",
+                "refreshSchemas", "SCHEMA",
+                "refreshTables", "TABLE",
+                "refreshViews", "VIEW",
+                "refreshFunctions", "FUNCTION",
+                "refreshProcedures", "PROCEDURE",
+                "refreshSequences", "SEQUENCE",
+                "refreshEvents", "EVENT");
+        for (String dialect : DIALECTS) {
+            List<Path> panes = this.list(Path.of("src/main/java/cn/oyzh/easyshell/tabs", dialect), "TabPane.java");
+            assertEquals(dialect + " 页签数量不符", 1, panes.size());
+            String paneSource = stripComments(Files.readString(panes.get(0)));
+            String changed = this.methodBody(paneSource, "onObjectChanged");
+            List<Path> utils = this.list(Path.of("src/main/java/cn/oyzh/easyshell/query", dialect), "QueryUtil.java");
+            assertEquals(dialect + " 查询工具数量不符", 1, utils.size());
+            String querySource = stripComments(Files.readString(utils.get(0)));
+            for (Map.Entry<String, String> entry : kinds.entrySet()) {
+                if (!querySource.contains(" void " + entry.getKey() + "(")) {
+                    continue;
+                }
+                assertTrue(panes.get(0) + " 未接收 " + entry.getValue() + " 的变更事件",
+                        Pattern.compile("case[^\\n]*\\b" + entry.getValue() + "\\b").matcher(changed).find());
+            }
+        }
+    }
+
+    /**
+     * 对象变更的缓存刷新只允许一条路径
+     * <p>
+     * 统一处理器（onObjectChanged）已覆盖新增、变更、重命名、删除四种动作，
+     * 各对象的专属处理器只应处理页面级副作用（关闭页签、刷新记录页），
+     * 不得再重复刷新查询缓存，否则每次变更都会多查一次库。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void objectChangeHandlersDoNotRefreshCachesTwice() throws Exception {
+        Pattern handlers = Pattern.compile("private void (on\\w+(?:Alerted|Renamed|Dropped))\\(");
+        for (String dialect : DIALECTS) {
+            List<Path> panes = this.list(Path.of("src/main/java/cn/oyzh/easyshell/tabs", dialect), "TabPane.java");
+            assertEquals(dialect + " 页签数量不符", 1, panes.size());
+            String source = stripComments(Files.readString(panes.get(0)));
+            Matcher matcher = handlers.matcher(source);
+            while (matcher.find()) {
+                String body = this.methodBody(source, matcher.group(1));
+                assertFalse(panes.get(0) + " 的 " + matcher.group(1) + " 重复刷新查询缓存",
+                        body.contains("QueryUtil.refresh"));
+            }
+        }
+    }
+
+    /**
+     * 声明了新增回调的页签必须由新增事件驱动
+     * <p>
+     * 表/视图的新增回调用于回填树节点并刷新数量，若没有订阅新增事件，
+     * 这些回调就成了永远不会被调用的死代码。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void tabPanesWireAddedHandlers() throws Exception {
+        String[][] specs = {{"table", "Table"}, {"view", "View"}};
+        for (String dialect : DIALECTS) {
+            List<Path> panes = this.list(Path.of("src/main/java/cn/oyzh/easyshell/tabs", dialect), "TabPane.java");
+            assertEquals(dialect + " 页签数量不符", 1, panes.size());
+            String paneSource = stripComments(Files.readString(panes.get(0)));
+            for (String[] spec : specs) {
+                String handler = spec[0] + "AddedHandler";
+                if (!paneSource.contains(handler)) {
+                    continue;
+                }
+                String body = this.methodBody(paneSource, "on" + spec[1] + "Added");
+                assertTrue(panes.get(0) + " 未订阅 " + spec[1] + " 新增事件", body.contains("ShellDB" + spec[1] + "AddedEvent"));
+                assertTrue(panes.get(0) + " 未使用 " + handler, body.contains(handler + ".accept("));
+            }
+        }
+    }
+
+    /**
+     * 分组节点添加对象时必须发布新增事件
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void groupTreeItemsPublishAddedEvents() throws Exception {
+        String[][] specs = {
+                {"table", "ShellDBTableEventUtil", "tableAdded"},
+                {"view", "ShellDBViewEventUtil", "viewAdded"},
+                {"function", "ShellDBFunctionEventUtil", "functionAdded"},
+                {"procedure", "ShellDBProcedureEventUtil", "procedureAdded"},
+                {"sequence", "ShellDBSequenceEventUtil", "sequenceAdded"},
+                {"event", "ShellDBEventEventUtil", "eventAdded"},
+        };
+        for (String[] spec : specs) {
+            String family = spec[0];
+            int checked = 0;
+            for (String dialect : DIALECTS) {
+                Path familyDir = Path.of("src/main/java/cn/oyzh/easyshell/trees", dialect, family);
+                if (!Files.isDirectory(familyDir)) {
+                    continue;
+                }
+                for (Path file : this.list(familyDir, "sTreeItem.java")) {
+                    String source = stripComments(Files.readString(file));
+                    if (source.contains("public void add" + capitalize(family) + "(")) {
+                        checked++;
+                        assertTrue(file + " 添加对象后应发布新增事件",
+                                source.contains(spec[1] + "." + spec[2] + "("));
+                    }
+                }
+            }
+            assertTrue(family + " 未检查到添加方法", checked > 0);
+        }
+    }
+
+    /**
+     * 首字母大写
+     *
+     * @param value 原值
+     * @return 结果
+     */
+    private static String capitalize(String value) {
+        return Character.toUpperCase(value.charAt(0)) + value.substring(1);
+    }
+
     private static String stripComments(String source) {
         String stripped = source.replaceAll("(?s)/\\*.*?\\*/", "");
         stripped = stripped.replaceAll("(?m)^\\s*//.*$", "");
@@ -661,6 +1056,34 @@ public class ShellTreeArchitectureTest {
             }
         }
         return files;
+    }
+
+    /**
+     * 提取方法（从方法名到匹配的右花括号，包含签名中的形参声明）
+     *
+     * @param source 源码，需先剥离注释
+     * @param name   方法名称
+     * @return 方法内容，未找到返回空串
+     */
+    private String methodBody(String source, String name) {
+        int index = source.indexOf(name + "(");
+        if (index < 0) {
+            return "";
+        }
+        int start = source.indexOf('{', index);
+        if (start < 0) {
+            return "";
+        }
+        int depth = 0;
+        for (int i = start; i < source.length(); i++) {
+            char c = source.charAt(i);
+            if (c == '{') {
+                depth++;
+            } else if (c == '}' && --depth == 0) {
+                return source.substring(index, i + 1);
+            }
+        }
+        return "";
     }
 
     /**

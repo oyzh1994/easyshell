@@ -8,10 +8,14 @@ import java.util.concurrent.CopyOnWriteArrayList;
 /**
  * 查询补全索引
  * <p>
- * 索引按作用域保存，作用域为「库+模式」组合（{@code 库.模式}）或单层的库名/模式名。
- * 补全时仅使用当前作用域的对象，其他库与模式的数据不再加载，
- * 库列表与模式列表仍可单独展示。
+ * 每个索引实例只描述一个连接（连接对象）的数据，连接之间的索引互不共享，
+ * 由 {@link ShellQueryIndexes} 按连接标识管理并负责闲置回收。
+ * <p>
+ * 索引内部按作用域保存，作用域为「库+模式」组合（{@code 库.模式}）或单层的库名/模式名；
+ * 补全时仅使用当前作用域的对象，其他库与模式的数据不加载。库列表（模式列表）与作用域无关，
+ * 属于连接级数据。
  *
+ * @param <D> 库（模式）对象类型
  * @param <T> 表对象类型
  * @param <V> 视图对象类型
  * @param <F> 函数对象类型
@@ -21,7 +25,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * @author oyzh
  * @since 2026-12-03
  */
-public class ShellQueryIndex<T, V, F, P, S, E> {
+public class ShellQueryIndex<D, T, V, F, P, S, E> {
 
     /**
      * 作用域索引集合
@@ -29,14 +33,24 @@ public class ShellQueryIndex<T, V, F, P, S, E> {
     private final Map<String, Scope<T, V, F, P, S, E>> scopes = new ConcurrentHashMap<>();
 
     /**
-     * 最大作用域缓存数量，超出后清理历史作用域，避免内存持续增长
+     * 最大作用域缓存数量，超出后清理历史作用域，避免单个连接的索引持续膨胀
      */
-    private static final int MAX_SCOPE_SIZE = 50;
+    private static final int MAX_SCOPE_SIZE = 20;
 
     /**
-     * 默认作用域索引，未激活任何作用域时使用
+     * 库（模式）列表，属于连接级数据
      */
-    private final Scope<T, V, F, P, S, E> defaultScope = new Scope<>();
+    private final List<D> databases = new CopyOnWriteArrayList<>();
+
+    /**
+     * 库（模式）列表是否已加载
+     */
+    private volatile boolean databasesLoaded;
+
+    /**
+     * 空作用域，未激活任何作用域时使用
+     */
+    private final Scope<T, V, F, P, S, E> empty = new Scope<>();
 
     /**
      * 当前作用域名称
@@ -69,6 +83,17 @@ public class ShellQueryIndex<T, V, F, P, S, E> {
     }
 
     /**
+     * 获取指定作用域的索引（不改变当前作用域）
+     *
+     * @param scope 作用域名称
+     * @return 作用域索引
+     */
+    public Scope<T, V, F, P, S, E> scopeOf(String scope) {
+        String key = scope == null ? "" : scope;
+        return this.scopes.computeIfAbsent(key, item -> new Scope<>());
+    }
+
+    /**
      * 获取当前作用域名称
      *
      * @return 作用域名称，未激活时返回 null
@@ -84,7 +109,34 @@ public class ShellQueryIndex<T, V, F, P, S, E> {
      */
     public Scope<T, V, F, P, S, E> current() {
         Scope<T, V, F, P, S, E> scope = this.current;
-        return scope == null ? this.defaultScope : scope;
+        return scope == null ? this.empty : scope;
+    }
+
+    /**
+     * 获取库（模式）列表
+     *
+     * @return 库（模式）列表
+     */
+    public List<D> databases() {
+        return this.databases;
+    }
+
+    /**
+     * 库（模式）列表是否已加载
+     *
+     * @return 结果
+     */
+    public boolean isDatabasesLoaded() {
+        return this.databasesLoaded;
+    }
+
+    /**
+     * 设置库（模式）列表是否已加载
+     *
+     * @param loaded 是否已加载
+     */
+    public void setDatabasesLoaded(boolean loaded) {
+        this.databasesLoaded = loaded;
     }
 
     /**
@@ -97,12 +149,32 @@ public class ShellQueryIndex<T, V, F, P, S, E> {
     }
 
     /**
+     * 获取指定作用域的表列表
+     *
+     * @param scope 作用域名称
+     * @return 表列表
+     */
+    public List<T> tables(String scope) {
+        return this.scopeOf(scope).tables();
+    }
+
+    /**
      * 获取视图列表
      *
      * @return 视图列表
      */
     public List<V> views() {
         return this.current().views();
+    }
+
+    /**
+     * 获取指定作用域的视图列表
+     *
+     * @param scope 作用域名称
+     * @return 视图列表
+     */
+    public List<V> views(String scope) {
+        return this.scopeOf(scope).views();
     }
 
     /**
@@ -115,12 +187,32 @@ public class ShellQueryIndex<T, V, F, P, S, E> {
     }
 
     /**
+     * 获取指定作用域的函数列表
+     *
+     * @param scope 作用域名称
+     * @return 函数列表
+     */
+    public List<F> functions(String scope) {
+        return this.scopeOf(scope).functions();
+    }
+
+    /**
      * 获取存储过程列表
      *
      * @return 存储过程列表
      */
     public List<P> procedures() {
         return this.current().procedures();
+    }
+
+    /**
+     * 获取指定作用域的存储过程列表
+     *
+     * @param scope 作用域名称
+     * @return 存储过程列表
+     */
+    public List<P> procedures(String scope) {
+        return this.scopeOf(scope).procedures();
     }
 
     /**
@@ -133,12 +225,32 @@ public class ShellQueryIndex<T, V, F, P, S, E> {
     }
 
     /**
+     * 获取指定作用域的序列列表
+     *
+     * @param scope 作用域名称
+     * @return 序列列表
+     */
+    public List<S> sequences(String scope) {
+        return this.scopeOf(scope).sequences();
+    }
+
+    /**
      * 获取事件列表
      *
      * @return 事件列表
      */
     public List<E> events() {
         return this.current().events();
+    }
+
+    /**
+     * 获取指定作用域的事件列表
+     *
+     * @param scope 作用域名称
+     * @return 事件列表
+     */
+    public List<E> events(String scope) {
+        return this.scopeOf(scope).events();
     }
 
     /**

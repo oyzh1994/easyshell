@@ -1252,7 +1252,16 @@ public final class ShellQueryTargets {
 
         @Override
         public ShellQueryEditor newQueryEditor() {
-            return this.editorSupplier == null ? null : this.editorSupplier.get();
+            if (this.editorSupplier == null) {
+                return null;
+            }
+            ShellQueryEditor editor = this.editorSupplier.get();
+            // 补全索引按连接隔离，编辑器只保存连接标识与作用域，不引用客户端
+            Object infoId = this.infoId();
+            editor.setConnectId(infoId == null ? null : infoId.toString());
+            editor.setScopeName(this.scope);
+            editor.setTarget(this);
+            return editor;
         }
 
         @Override

@@ -1,9 +1,12 @@
 package cn.oyzh.easyshell.event.db.trigger;
 
-import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
+import cn.oyzh.easyshell.event.db.ShellDBObjectAction;
+import cn.oyzh.easyshell.event.db.ShellDBObjectChangedEvent;
+import cn.oyzh.easyshell.event.db.ShellDBObjectKind;
 import cn.oyzh.event.Event;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.DBTrigger;
 
 /**
  * 触发器已删除事件
@@ -11,7 +14,7 @@ import cn.oyzh.fx.db.DBDialect;
  * @author oyzh
  * @since 2026-11-28
  */
-public class ShellTriggerDroppedEvent extends Event<DBTrigger> {
+public class ShellDBTriggerDroppedEvent extends Event<DBTrigger> implements ShellDBObjectChangedEvent {
 
     /**
      * 触发器设计目标
@@ -41,6 +44,7 @@ public class ShellTriggerDroppedEvent extends Event<DBTrigger> {
      *
      * @return 数据库方言
      */
+    @Override
     public DBDialect dialect() {
         return this.target == null ? null : this.target.dialect();
     }
@@ -61,5 +65,15 @@ public class ShellTriggerDroppedEvent extends Event<DBTrigger> {
      */
     public void setTarget(ShellTriggerTarget target) {
         this.target = target;
+    }
+
+    @Override
+    public ShellDBObjectKind objectKind() {
+        return ShellDBObjectKind.TRIGGER;
+    }
+
+    @Override
+    public ShellDBObjectAction action() {
+        return ShellDBObjectAction.DROPPED;
     }
 }

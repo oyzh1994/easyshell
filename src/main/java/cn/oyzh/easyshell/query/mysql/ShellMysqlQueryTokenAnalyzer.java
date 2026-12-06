@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.query.mysql;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.db.query.DBSqlQueryPromptCategory;
-import cn.oyzh.fx.db.query.DBSqlQueryTokenAnalyzer;
+import cn.oyzh.easyshell.query.ShellDBSqlQueryTokenAnalyzer;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -16,9 +16,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellMysqlQueryTokenAnalyzer extends DBSqlQueryTokenAnalyzer<ShellMysqlQueryPromptItem, ShellMysqlQueryToken> {
-
-    public static final ShellMysqlQueryTokenAnalyzer INSTANCE = new ShellMysqlQueryTokenAnalyzer();
+public class ShellMysqlQueryTokenAnalyzer extends ShellDBSqlQueryTokenAnalyzer<ShellMysqlQueryPromptItem, ShellMysqlQueryToken> {
 
     @Override
     protected ShellMysqlQueryToken createToken() {
@@ -44,32 +42,32 @@ public class ShellMysqlQueryTokenAnalyzer extends DBSqlQueryTokenAnalyzer<ShellM
                             null, null, DBSqlQueryPromptCategory.KEYWORD)));
         }
         if (token.isPossibilityDatabase()) {
-            tasks.add(() -> ShellMysqlQueryUtil.getDatabases().forEach(database ->
+            tasks.add(() -> ShellMysqlQueryUtil.getDatabases(this.connectId()).forEach(database ->
                     this.addPrompt(items, token, text, minCorr, TYPE_DATABASE, database.getName(),
                             null, null, DBSqlQueryPromptCategory.DATABASE)));
         }
         if (token.isPossibilityTable()) {
-            tasks.add(() -> ShellMysqlQueryUtil.getTables().forEach(table ->
+            tasks.add(() -> ShellMysqlQueryUtil.getTables(this.connectId(), this.scope()).forEach(table ->
                     this.addPrompt(items, token, text, minCorr, TYPE_TABLE, table.getName(),
                             table.getDbName(), table.getDbName(), DBSqlQueryPromptCategory.TABLE)));
         }
         if (token.isPossibilityView()) {
-            tasks.add(() -> ShellMysqlQueryUtil.getViews().forEach(view ->
+            tasks.add(() -> ShellMysqlQueryUtil.getViews(this.connectId(), this.scope()).forEach(view ->
                     this.addPrompt(items, token, text, minCorr, TYPE_VIEW, view.getName(),
                             view.getDbName(), view.getDbName(), DBSqlQueryPromptCategory.VIEW)));
         }
         if (token.isPossibilityFunction()) {
-            tasks.add(() -> ShellMysqlQueryUtil.getFunctions().forEach(function ->
+            tasks.add(() -> ShellMysqlQueryUtil.getFunctions(this.connectId(), this.scope()).forEach(function ->
                     this.addPrompt(items, token, text, minCorr, TYPE_FUNCTION, function.getName(),
                             function.getDbName(), function.getDbName(), DBSqlQueryPromptCategory.FUNCTION)));
         }
         if (token.isPossibilityProcedure()) {
-            tasks.add(() -> ShellMysqlQueryUtil.getProcedures().forEach(procedure ->
+            tasks.add(() -> ShellMysqlQueryUtil.getProcedures(this.connectId(), this.scope()).forEach(procedure ->
                     this.addPrompt(items, token, text, minCorr, TYPE_PROCEDURE, procedure.getName(),
                             procedure.getDbName(), procedure.getDbName(), DBSqlQueryPromptCategory.PROCEDURE)));
         }
         if (token.isPossibilityEvent()) {
-            tasks.add(() -> ShellMysqlQueryUtil.getEvents().forEach(event ->
+            tasks.add(() -> ShellMysqlQueryUtil.getEvents(this.connectId(), this.scope()).forEach(event ->
                     this.addPrompt(items, token, text, minCorr, TYPE_EVENT, event.getName(),
                             event.getDbName(), event.getDbName(), DBSqlQueryPromptCategory.EVENT)));
         }

@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.query.h2;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.db.query.DBSqlQueryPromptCategory;
-import cn.oyzh.fx.db.query.DBSqlQueryTokenAnalyzer;
+import cn.oyzh.easyshell.query.ShellDBSqlQueryTokenAnalyzer;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -16,9 +16,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * @author oyzh
  * @since 2026-11-03
  */
-public class ShellH2QueryTokenAnalyzer extends DBSqlQueryTokenAnalyzer<ShellH2QueryPromptItem, ShellH2QueryToken> {
-
-    public static final ShellH2QueryTokenAnalyzer INSTANCE = new ShellH2QueryTokenAnalyzer();
+public class ShellH2QueryTokenAnalyzer extends ShellDBSqlQueryTokenAnalyzer<ShellH2QueryPromptItem, ShellH2QueryToken> {
 
     @Override
     protected ShellH2QueryToken createToken() {
@@ -44,17 +42,17 @@ public class ShellH2QueryTokenAnalyzer extends DBSqlQueryTokenAnalyzer<ShellH2Qu
                             null, null, DBSqlQueryPromptCategory.KEYWORD)));
         }
         if (token.isPossibilityDatabase()) {
-            tasks.add(() -> ShellH2QueryUtil.getDatabases().forEach(database ->
+            tasks.add(() -> ShellH2QueryUtil.getDatabases(this.connectId()).forEach(database ->
                     this.addPrompt(items, token, text, minCorr, TYPE_DATABASE, database,
                             null, null, DBSqlQueryPromptCategory.DATABASE)));
         }
         if (token.isPossibilityTable()) {
-            tasks.add(() -> ShellH2QueryUtil.getTables().forEach(table ->
+            tasks.add(() -> ShellH2QueryUtil.getTables(this.connectId()).forEach(table ->
                     this.addPrompt(items, token, text, minCorr, TYPE_TABLE, table,
                             "main", "main", DBSqlQueryPromptCategory.TABLE)));
         }
         if (token.isPossibilityView()) {
-            tasks.add(() -> ShellH2QueryUtil.getViews().forEach(view ->
+            tasks.add(() -> ShellH2QueryUtil.getViews(this.connectId()).forEach(view ->
                     this.addPrompt(items, token, text, minCorr, TYPE_VIEW, view,
                             "main", "main", DBSqlQueryPromptCategory.VIEW)));
         }

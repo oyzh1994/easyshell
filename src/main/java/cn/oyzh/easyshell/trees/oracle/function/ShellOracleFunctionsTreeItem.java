@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.trees.oracle.function;
 
 import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
-import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.function.OracleFunction;
 import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
@@ -85,5 +84,6 @@ public class ShellOracleFunctionsTreeItem extends ShellDBFunctionGroupTreeItem<S
      */
     public void addFunction(OracleFunction function) {
         this.addItem(function);
+        ShellDBFunctionEventUtil.functionAdded(function, this.parent());
     }
 }

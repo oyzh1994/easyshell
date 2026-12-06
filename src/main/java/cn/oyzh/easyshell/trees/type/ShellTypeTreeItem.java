@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.trees.type;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
-import cn.oyzh.easyshell.event.db.type.ShellTypeEventUtil;
+import cn.oyzh.easyshell.event.db.type.ShellDBTypeEventUtil;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBTypeDefinition;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -120,7 +120,7 @@ public class ShellTypeTreeItem extends RichTreeItem<ShellTypeTreeItemValue> {
      * 设计类型
      */
     private void design() {
-        ShellTypeEventUtil.designType(this.target, this.value);
+        ShellDBTypeEventUtil.designType(this.target, this.value);
     }
 
     /**
@@ -146,7 +146,7 @@ public class ShellTypeTreeItem extends RichTreeItem<ShellTypeTreeItemValue> {
             String oldName = this.typeName();
             this.target.renameType(oldName, newName, this.objectType());
             // 先记录旧名称再更新节点值，避免异步事件读取到新名称
-            ShellTypeEventUtil.renameType(this.target, this.value, newName);
+            ShellDBTypeEventUtil.renameType(this.target, this.value, newName);
             this.value.setName(newName);
             this.refresh();
         } catch (Exception ex) {
@@ -181,7 +181,7 @@ public class ShellTypeTreeItem extends RichTreeItem<ShellTypeTreeItemValue> {
         }
         try {
             this.target.dropType(this.typeName(), this.objectType());
-            ShellTypeEventUtil.dropType(this.target, this.value);
+            ShellDBTypeEventUtil.dropType(this.target, this.value);
             super.remove();
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());

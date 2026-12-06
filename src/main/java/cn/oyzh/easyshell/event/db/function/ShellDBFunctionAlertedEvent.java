@@ -1,8 +1,14 @@
 package cn.oyzh.easyshell.event.db.function;
 
+import cn.oyzh.easyshell.event.db.ShellDBObjectAction;
+import cn.oyzh.easyshell.event.db.ShellDBObjectChangedEvent;
+import cn.oyzh.easyshell.event.db.ShellDBObjectKind;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.event.Event;
+import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.DBFunction;
 import cn.oyzh.fx.db.DBName;
+import cn.oyzh.fx.db.DBSchema;
 
 /**
  * 数据库函数变更事件
@@ -10,7 +16,7 @@ import cn.oyzh.fx.db.DBName;
  * @author oyzh
  * @since 2026-12-06
  */
-public class ShellDBFunctionAlertedEvent extends Event<DBName> {
+public class ShellDBFunctionAlertedEvent extends Event<DBFunction> implements ShellDBObjectChangedEvent {
     /**
      * 数据库节点
      */
@@ -41,5 +47,20 @@ public class ShellDBFunctionAlertedEvent extends Event<DBName> {
      */
     public void setDbItem(ShellDBTreeItem<?, ?> dbItem) {
         this.dbItem = dbItem;
+    }
+
+    @Override
+    public DBDialect dialect() {
+        return this.dbItem == null ? null : this.dbItem.dialect();
+    }
+
+    @Override
+    public ShellDBObjectKind objectKind() {
+        return ShellDBObjectKind.FUNCTION;
+    }
+
+    @Override
+    public ShellDBObjectAction action() {
+        return ShellDBObjectAction.ALTERED;
     }
 }

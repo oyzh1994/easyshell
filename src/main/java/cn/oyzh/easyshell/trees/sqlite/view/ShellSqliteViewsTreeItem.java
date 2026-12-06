@@ -91,6 +91,7 @@ public class ShellSqliteViewsTreeItem extends ShellDBViewGroupTreeItem<ShellDBOb
             }
         }
         this.addItem(view);
+        ShellDBViewEventUtil.viewAdded(view, this.parent());
         this.expend();
         this.refreshCount();
     }

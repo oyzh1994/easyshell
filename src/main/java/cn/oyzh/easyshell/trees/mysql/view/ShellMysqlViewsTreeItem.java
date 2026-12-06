@@ -2,7 +2,6 @@ package cn.oyzh.easyshell.trees.mysql.view;
 
 import cn.oyzh.easyshell.event.db.view.ShellDBViewEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
-import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.view.MysqlView;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
@@ -85,5 +84,6 @@ public class ShellMysqlViewsTreeItem extends ShellDBViewGroupTreeItem<ShellDBObj
      */
     public void addView(MysqlView view) {
         this.addItem(view);
+        ShellDBViewEventUtil.viewAdded(view, this.parent());
     }
 }

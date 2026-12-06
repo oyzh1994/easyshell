@@ -104,7 +104,8 @@ public class ShellDamengTabController extends ShellBaseTabController {
                         this.treeView.root().loadChild();
                         this.treeView.root().expend();
                         // 更新数据索引
-                        ShellDamengQueryUtil.updateIndex(this.client);
+                        // 补全索引改为按需加载（首次补全时激活作用域），连接打开时不再预加载
+                        // ShellDamengQueryUtil.updateIndex(this.client);
                         this.hideLeft();
                     } catch (Throwable ex) {
                         if (ShellDriverExceptionUtil.isMissingDriver(ex)) {

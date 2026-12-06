@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.query.sqlserver;
 
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.query.DBQueryEditor;
-import cn.oyzh.fx.db.query.DBQueryPromptPopup;
+import cn.oyzh.easyshell.query.ShellDBQueryPromptPopup;
 import cn.oyzh.fx.db.query.DBQueryTokenAnalyzer;
 import cn.oyzh.fx.db.query.ui.DBQueryPromptListView;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -13,7 +13,7 @@ import cn.oyzh.fx.db.util.DBUtil;
  * @author oyzh
  * @since 2026-11-22
  */
-public class ShellSqlServerQueryPromptPopup extends DBQueryPromptPopup<ShellSqlServerQueryPromptItem, ShellSqlServerQueryToken> {
+public class ShellSqlServerQueryPromptPopup extends ShellDBQueryPromptPopup<ShellSqlServerQueryPromptItem, ShellSqlServerQueryToken> {
 
     @Override
     protected DBQueryPromptListView<ShellSqlServerQueryPromptItem> initListView() {
@@ -21,8 +21,8 @@ public class ShellSqlServerQueryPromptPopup extends DBQueryPromptPopup<ShellSqlS
     }
 
     @Override
-    protected DBQueryTokenAnalyzer<ShellSqlServerQueryPromptItem, ShellSqlServerQueryToken> tokenAnalyzer() {
-        return ShellSqlServerQueryTokenAnalyzer.INSTANCE;
+    protected DBQueryTokenAnalyzer<ShellSqlServerQueryPromptItem, ShellSqlServerQueryToken> createTokenAnalyzer() {
+        return new ShellSqlServerQueryTokenAnalyzer();
     }
 
     @Override

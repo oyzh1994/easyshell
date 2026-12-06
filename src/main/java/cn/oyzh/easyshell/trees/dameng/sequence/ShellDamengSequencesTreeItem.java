@@ -2,7 +2,6 @@ package cn.oyzh.easyshell.trees.dameng.sequence;
 
 import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBSequenceTreeItem;
-import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.sequence.DamengSequence;
 import cn.oyzh.easyshell.trees.db.group.ShellDBSequenceGroupTreeItem;
@@ -85,5 +84,6 @@ public class ShellDamengSequencesTreeItem extends ShellDBSequenceGroupTreeItem<S
      */
     public void addSequence(DamengSequence sequence) {
         this.addItem(sequence);
+        ShellDBSequenceEventUtil.sequenceAdded(sequence, this.parent());
     }
 }

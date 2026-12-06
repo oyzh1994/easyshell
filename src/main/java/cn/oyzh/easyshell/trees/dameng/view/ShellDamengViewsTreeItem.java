@@ -2,7 +2,6 @@ package cn.oyzh.easyshell.trees.dameng.view;
 
 import cn.oyzh.easyshell.event.db.view.ShellDBViewEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
-import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.view.DamengView;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
@@ -85,5 +84,6 @@ public class ShellDamengViewsTreeItem extends ShellDBViewGroupTreeItem<ShellDBOb
      */
     public void addView(DamengView view) {
         this.addItem(view);
+        ShellDBViewEventUtil.viewAdded(view, this.parent());
     }
 }

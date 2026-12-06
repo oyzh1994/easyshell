@@ -1,8 +1,12 @@
 package cn.oyzh.easyshell.event.db.procedure;
 
+import cn.oyzh.easyshell.event.db.ShellDBObjectAction;
+import cn.oyzh.easyshell.event.db.ShellDBObjectChangedEvent;
+import cn.oyzh.easyshell.event.db.ShellDBObjectKind;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
 import cn.oyzh.event.Event;
+import cn.oyzh.fx.db.DBDialect;
 
 /**
  * 数据库存储过程已删除事件
@@ -10,7 +14,7 @@ import cn.oyzh.event.Event;
  * @author oyzh
  * @since 2026-12-03
  */
-public class ShellDBProcedureDroppedEvent extends Event<ShellDBProcedureTreeItem<?, ?, ?, ?>> {
+public class ShellDBProcedureDroppedEvent extends Event<ShellDBProcedureTreeItem<?, ?, ?, ?>> implements ShellDBObjectChangedEvent {
     /**
      * 获取存储过程名称
      *
@@ -28,5 +32,20 @@ public class ShellDBProcedureDroppedEvent extends Event<ShellDBProcedureTreeItem
     @SuppressWarnings("unchecked")
     public ShellDBTreeItem<?, ?> getDbItem() {
         return this.data() == null ? null : ((ShellDBTreeItem) this.data()).scopeItem();
+    }
+
+    @Override
+    public DBDialect dialect() {
+        return this.getDbItem() == null ? null : this.getDbItem().dialect();
+    }
+
+    @Override
+    public ShellDBObjectKind objectKind() {
+        return ShellDBObjectKind.PROCEDURE;
+    }
+
+    @Override
+    public ShellDBObjectAction action() {
+        return ShellDBObjectAction.DROPPED;
     }
 }

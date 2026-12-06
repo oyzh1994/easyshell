@@ -10,7 +10,7 @@ import cn.oyzh.event.EventFormatter;
  * @author oyzh
  * @since 2025-11-11
  */
-public class ShellPrintSqlEvent extends Event<String> implements EventFormatter {
+public class ShellDBPrintSqlEvent extends Event<String> implements EventFormatter {
 
     /**
      * 连接

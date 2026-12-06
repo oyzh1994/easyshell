@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.trees.h2.function;
 
 import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.routine.H2Routine;
@@ -132,6 +133,7 @@ public class ShellH2RoutinesTreeItem extends ShellDBFunctionGroupTreeItem<ShellD
     public void addFunction(H2Routine function) {
         if (this.kind == H2RoutineKind.FUNCTION) {
             this.addItem(function);
+            ShellDBFunctionEventUtil.functionAdded(function, this.parent());
         }
     }
 
@@ -143,6 +145,7 @@ public class ShellH2RoutinesTreeItem extends ShellDBFunctionGroupTreeItem<ShellD
     public void addProcedure(H2Routine procedure) {
         if (this.kind == H2RoutineKind.PROCEDURE) {
             this.addItem(procedure);
+            ShellDBProcedureEventUtil.procedureAdded(procedure, this.parent());
         }
     }
 }

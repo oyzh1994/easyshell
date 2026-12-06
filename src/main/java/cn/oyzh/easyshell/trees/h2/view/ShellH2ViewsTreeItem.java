@@ -91,6 +91,7 @@ public class ShellH2ViewsTreeItem extends ShellDBViewGroupTreeItem<ShellDBObject
             }
         }
         this.addItem(view);
+        ShellDBViewEventUtil.viewAdded(view, this.parent());
         this.expend();
         this.refreshCount();
     }

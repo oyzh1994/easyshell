@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.trees.postgresql.terminal;
 
 import cn.oyzh.easyshell.event.db.terminal.ShellDBTerminalEventUtil;
-import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;

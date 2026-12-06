@@ -79,21 +79,17 @@ public class ShellH2TablesTreeItem extends ShellDBTableGroupTreeItem<ShellDBObje
     //        items.add(MenuItemHelper.importData(() -> ShellH2ViewFactory.importData(this.client());))));
     //    }
 
-    /**
-     * 导入数据
-     */
-    @Override
-    protected void importData() {
-        ShellH2ViewFactory.importData(this.client());
-    }
-
-    /**
-     * 导出数据
-     */
-    @Override
-    protected void exportData() {
-        ShellH2ViewFactory.exportData(this.client(), null);
-    }
+    // 旧实现：本方言的数据页面作用域是模式名，原先直接以 null 交给页面兜底当前模式；
+    // 已对齐其它方言，由父类 ShellDBTableGroupTreeItem 取所属模式节点的 dataScope()，原文注释保留待清理
+    //    @Override
+    //    protected void importData() {
+    //        ShellH2ViewFactory.importData(this.client());
+    //    }
+    //
+    //    @Override
+    //    protected void exportData() {
+    //        ShellH2ViewFactory.exportData(this.client(), null);
+    //    }
 
     /**
      * 获取表数量
@@ -121,6 +117,7 @@ public class ShellH2TablesTreeItem extends ShellDBTableGroupTreeItem<ShellDBObje
             }
         }
         this.addItem(table);
+        ShellDBTableEventUtil.tableAdded(table, this.parent());
         this.expend();
         this.refreshCount();
     }

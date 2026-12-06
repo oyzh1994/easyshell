@@ -4,6 +4,7 @@ import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.event.EventUtil;
+import cn.oyzh.fx.db.DBTable;
 
 /**
  * 数据库table对象事件工具
@@ -36,10 +37,9 @@ public class ShellDBTableEventUtil {
      * @param newName  新名称
      * @param treeItem 树节点
      */
-    @SuppressWarnings("unchecked")
     public static void tableRenamed(String oldName, String newName, ShellDBTableTreeItem<?, ?, ?, ?> treeItem) {
         ShellDBTableRenamedEvent event = new ShellDBTableRenamedEvent();
-        event.setDbItem((cn.oyzh.easyshell.trees.db.ShellDBTreeItem<?, ?>) ((cn.oyzh.easyshell.trees.db.ShellDBTreeItem) treeItem).scopeItem());
+        event.setDbItem(treeItem.scopeItem());
         event.data(oldName);
         event.setNewTableName(newName);
         EventUtil.post(event);
@@ -102,11 +102,24 @@ public class ShellDBTableEventUtil {
      * @param table  表对象
      * @param dbItem 数据库节点
      */
-    public static void designTable(cn.oyzh.fx.db.DBName table, ShellDBTreeItem<?, ?> dbItem) {
+    public static void designTable(DBTable table, ShellDBTreeItem<?, ?> dbItem) {
         ShellDBTableDesignEvent event = new ShellDBTableDesignEvent();
         event.data(table);
         event.setDbItem(dbItem);
         EventUtil.post(event);
     }
 
+
+    /**
+     * 新增表事件
+     *
+     * @param table  表对象
+     * @param dbItem 数据库节点
+     */
+    public static void tableAdded(DBTable table, ShellDBTreeItem<?, ?> dbItem) {
+        ShellDBTableAddedEvent event = new ShellDBTableAddedEvent();
+        event.data(table);
+        event.setDbItem(dbItem);
+        EventUtil.post(event);
+    }
 }

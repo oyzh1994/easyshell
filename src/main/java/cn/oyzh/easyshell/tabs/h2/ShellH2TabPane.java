@@ -1,14 +1,21 @@
 package cn.oyzh.easyshell.tabs.h2;
 
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionAddedEvent;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionAlertedEvent;
 import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDesignEvent;
 import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDroppedEvent;
 import cn.oyzh.easyshell.event.db.function.ShellDBFunctionRenamedEvent;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureAddedEvent;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureAlertedEvent;
 import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaClosedEvent;
 import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaDroppedEvent;
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceAddedEvent;
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceAlertedEvent;
 import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceDesignEvent;
 import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceDroppedEvent;
 import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceRenamedEvent;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableAlertedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableAddedEvent;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableClearedEvent;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableDesignEvent;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableDroppedEvent;
@@ -17,29 +24,31 @@ import cn.oyzh.easyshell.event.db.table.ShellDBTableRenamedEvent;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableTruncatedEvent;
 import cn.oyzh.easyshell.event.db.terminal.ShellDBTerminalOpenEvent;
 import cn.oyzh.easyshell.event.db.view.ShellDBViewAlertedEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewAddedEvent;
 import cn.oyzh.easyshell.event.db.view.ShellDBViewDesignEvent;
 import cn.oyzh.easyshell.event.db.view.ShellDBViewDroppedEvent;
 import cn.oyzh.easyshell.event.db.view.ShellDBViewOpenEvent;
 import cn.oyzh.easyshell.event.db.view.ShellDBViewRenamedEvent;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
+import cn.oyzh.easyshell.trees.h2.query.ShellH2QueryTreeItem;
 import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.common.thread.TaskManager;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
-import cn.oyzh.easyshell.event.db.index.ShellIndexRenamedEvent;
-import cn.oyzh.easyshell.event.db.trigger.ShellTriggerRenamedEvent;
-import cn.oyzh.easyshell.event.db.index.ShellIndexDesignEvent;
+import cn.oyzh.easyshell.event.db.index.ShellDBIndexRenamedEvent;
+import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerRenamedEvent;
+import cn.oyzh.easyshell.event.db.index.ShellDBIndexDesignEvent;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
 import cn.oyzh.easyshell.exception.ShellException;
-import cn.oyzh.easyshell.event.db.trigger.ShellTriggerDesignEvent;
-import cn.oyzh.easyshell.event.db.trigger.ShellTriggerDroppedEvent;
+import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerDesignEvent;
+import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerDroppedEvent;
 import cn.oyzh.easyshell.tabs.db.trigger.ShellTriggerDesignTab;
-import cn.oyzh.easyshell.event.db.index.ShellIndexDroppedEvent;
-import cn.oyzh.easyshell.event.h2.query.ShellH2QueryChangedEvent;
-import cn.oyzh.easyshell.event.h2.query.ShellH2QueryDeletedEvent;
-import cn.oyzh.easyshell.event.h2.query.ShellH2QueryOpenEvent;
-import cn.oyzh.easyshell.event.h2.query.ShellH2QueryRenamedEvent;
+import cn.oyzh.easyshell.event.db.index.ShellDBIndexDroppedEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryDeletedEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryOpenEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryRenamedEvent;
 import cn.oyzh.easyshell.h2.table.H2Table;
 import cn.oyzh.easyshell.h2.view.H2View;
 import cn.oyzh.easyshell.h2.ShellH2Client;
@@ -70,8 +79,10 @@ import cn.oyzh.easyshell.trees.h2.sequence.ShellH2SequencesTreeItem;
 import cn.oyzh.easyshell.trees.h2.table.ShellH2TableTreeItem;
 import cn.oyzh.easyshell.trees.h2.view.ShellH2ViewTreeItem;
 import cn.oyzh.event.EventSubscribe;
+import cn.oyzh.easyshell.event.db.ShellDBObjectChangedEvent;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.gui.tabs.RichTabPane;
+import cn.oyzh.fx.gui.tree.view.RichTreeItem;
 import cn.oyzh.fx.plus.event.FXEventListener;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.ListChangeListener;
@@ -343,6 +354,16 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
      * @param query 查询对象
      */
     public void openQuery(ShellQuery query) {
+        this.openQuery(query, this.treeView.root());
+    }
+
+    /**
+     * 打开查询标签页
+     *
+     * @param query  查询对象
+     * @param dbItem 数据库节点
+     */
+    public void openQuery(ShellQuery query, ShellDBTreeItem<?, ?> dbItem) {
         if (query != null && StringUtil.isNotBlank(query.getUid())) {
             for (Tab item : this.getTabs()) {
                 if (item instanceof ShellDBQueryMainTab tab
@@ -357,7 +378,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         if (query == null) {
             query = new ShellQuery();
         }
-        tab.init(query, ShellQueryTargets.of(this.treeView.root()));
+        tab.init(query, ShellQueryTargets.of(dbItem));
         this.select(tab);
     }
 
@@ -612,6 +633,117 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
     }
 
     /**
+     * 函数新增事件
+     * <p>
+     * H2 的例程没有查询补全缓存，新增/变更后只需刷新树上的例程分组，
+     * 由事件统一驱动，避免各设计页各写一份刷新逻辑。
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onFunctionAdded(ShellDBFunctionAddedEvent event) {
+        this.reloadRoutines(event.getDbItem(), false);
+    }
+
+    /**
+     * 函数结构变更事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onFunctionAlerted(ShellDBFunctionAlertedEvent event) {
+        this.reloadRoutines(event.getDbItem(), false);
+    }
+
+    /**
+     * 过程新增事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onProcedureAdded(ShellDBProcedureAddedEvent event) {
+        this.reloadRoutines(event.getDbItem(), true);
+    }
+
+    /**
+     * 过程结构变更事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onProcedureAlerted(ShellDBProcedureAlertedEvent event) {
+        this.reloadRoutines(event.getDbItem(), true);
+    }
+
+    /**
+     * 序列新增事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onSequenceAdded(ShellDBSequenceAddedEvent event) {
+        this.reloadSequences(event.getDbItem());
+    }
+
+    /**
+     * 序列结构变更事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onSequenceAlerted(ShellDBSequenceAlertedEvent event) {
+        this.reloadSequences(event.getDbItem());
+    }
+
+    /**
+     * 刷新例程分组
+     *
+     * @param dbItem    数据库节点
+     * @param procedure 是否过程
+     */
+    private void reloadRoutines(ShellDBTreeItem<?, ?> dbItem, boolean procedure) {
+        if (!(dbItem instanceof ShellH2SchemaTreeItem schemaItem)
+                || schemaItem.getTreeView() != this.treeView) {
+            return;
+        }
+        ShellH2RoutinesTreeItem group = procedure
+                ? schemaItem.getProcedureTypeChild()
+                : schemaItem.getFunctionTypeChild();
+        this.reloadGroup(group);
+    }
+
+    /**
+     * 刷新序列分组
+     *
+     * @param dbItem 数据库节点
+     */
+    private void reloadSequences(ShellDBTreeItem<?, ?> dbItem) {
+        if (!(dbItem instanceof ShellH2SchemaTreeItem schemaItem)
+                || schemaItem.getTreeView() != this.treeView) {
+            return;
+        }
+        this.reloadGroup(schemaItem.getSequenceTypeChild());
+    }
+
+    /**
+     * 刷新分组节点
+     * <p>
+     * 未加载的分组不主动拉取数据，只更新显示内容，避免事件引起额外的数据库查询。
+     *
+     * @param group 分组节点
+     */
+    private void reloadGroup(RichTreeItem<?> group) {
+        if (group == null) {
+            return;
+        }
+        if (group.isLoaded()) {
+            group.reloadChild();
+        } else {
+            group.refresh();
+        }
+    }
+
+    /**
      * 执行on表Open处理
      *
      * @param event 事件
@@ -651,7 +783,8 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         if (tab != null) {
             tab.reload();
         }
-        ShellH2QueryUtil.refreshTables(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellH2QueryUtil.refreshTables(this.getClient());
     }
 
     /**
@@ -687,6 +820,28 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
     }
 
     /**
+     * 表新增事件
+     * <p>
+     * 表节点的新增入口在树上，但其它页面（如SQL执行、数据导入）也可能建表，
+     * 因此这里统一回填树节点并刷新表数量。
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onTableAdded(ShellDBTableAddedEvent event) {
+        if (!(event.getDbItem() instanceof ShellH2SchemaTreeItem dbItem)
+                || dbItem.getTreeView() != this.treeView) {
+            return;
+        }
+        if (this.tableAddedHandler != null) {
+            this.tableAddedHandler.accept(dbItem.schema(), event.tableName());
+        }
+        if (this.tableCountChangedHandler != null) {
+            this.tableCountChangedHandler.accept(dbItem.schema());
+        }
+    }
+
+    /**
      * 表删除事件
      *
      * @param event 事件
@@ -701,7 +856,8 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         if (this.tableCountChangedHandler != null) {
             this.tableCountChangedHandler.accept(dbItem.schema());
         }
-        ShellH2QueryUtil.refreshTables(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellH2QueryUtil.refreshTables(this.getClient());
     }
 
     /**
@@ -720,7 +876,8 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         if (hadRecordTab) {
             this.openTableRecord(dbItem.schema(), event.getNewTableName());
         }
-        ShellH2QueryUtil.refreshTables(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellH2QueryUtil.refreshTables(this.getClient());
     }
 
     /**
@@ -856,7 +1013,29 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         if (tab != null) {
             tab.reload();
         }
-        ShellH2QueryUtil.refreshViews(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellH2QueryUtil.refreshViews(this.getClient());
+    }
+
+    /**
+     * 视图新增事件
+     * <p>
+     * 与表一致，视图也可能在其它页面创建，这里统一回填树节点并刷新视图数量。
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onViewAdded(ShellDBViewAddedEvent event) {
+        if (!(event.getDbItem() instanceof ShellH2SchemaTreeItem dbItem)
+                || dbItem.getTreeView() != this.treeView) {
+            return;
+        }
+        if (this.viewAddedHandler != null) {
+            this.viewAddedHandler.accept(dbItem.schema(), event.viewName());
+        }
+        if (this.viewCountChangedHandler != null) {
+            this.viewCountChangedHandler.accept(dbItem.schema());
+        }
     }
 
     /**
@@ -873,7 +1052,8 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         if (this.viewCountChangedHandler != null) {
             this.viewCountChangedHandler.accept(dbItem.schema());
         }
-        ShellH2QueryUtil.refreshViews(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellH2QueryUtil.refreshViews(this.getClient());
     }
 
     /**
@@ -892,7 +1072,8 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         if (hadRecordTab) {
             this.openViewRecord(dbItem.schema(), event.getNewViewName());
         }
-        ShellH2QueryUtil.refreshViews(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellH2QueryUtil.refreshViews(this.getClient());
     }
 
     /**
@@ -938,7 +1119,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onTriggerDesign(ShellTriggerDesignEvent event) {
+    private void onTriggerDesign(ShellDBTriggerDesignEvent event) {
         // 仅处理当前数据库类型的事件
         if (event.dialect() != DBDialect.H2) {
             return;
@@ -981,7 +1162,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onTriggerRenamed(ShellTriggerRenamedEvent event) {
+    private void onTriggerRenamed(ShellDBTriggerRenamedEvent event) {
         if (event.dialect() != DBDialect.H2) {
             return;
         }
@@ -1001,7 +1182,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onIndexRenamed(ShellIndexRenamedEvent event) {
+    private void onIndexRenamed(ShellDBIndexRenamedEvent event) {
         if (event.dialect() != DBDialect.H2) {
             return;
         }
@@ -1013,7 +1194,8 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         } catch (Exception ex) {
             ex.printStackTrace();
         }
-        ShellH2QueryUtil.refreshIndex(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellH2QueryUtil.refreshIndex(this.getClient());
     }
 
     /**
@@ -1022,7 +1204,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onTriggerDropped(ShellTriggerDroppedEvent event) {
+    private void onTriggerDropped(ShellDBTriggerDroppedEvent event) {
         if (event.dialect() != DBDialect.H2) {
             return;
         }
@@ -1042,7 +1224,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onIndexDesign(ShellIndexDesignEvent event) {
+    private void onIndexDesign(ShellDBIndexDesignEvent event) {
         // 仅处理当前数据库类型的事件
         if (event.dialect() != DBDialect.H2) {
             return;
@@ -1085,7 +1267,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onIndexDropped(ShellIndexDroppedEvent event) {
+    private void onIndexDropped(ShellDBIndexDroppedEvent event) {
         if (event.dialect() != DBDialect.H2) {
             return;
         }
@@ -1097,77 +1279,86 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         } catch (Exception ex) {
             ex.printStackTrace();
         }
-        ShellH2QueryUtil.refreshIndex(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellH2QueryUtil.refreshIndex(this.getClient());
     }
 
     /**
-     * 执行on查询Open处理
+     * 查询打开事件
      *
      * @param event 事件
      */
     @EventSubscribe
-    private void onQueryOpen(ShellH2QueryOpenEvent event) {
-        if (event.client() == this.getClient()) {
-            this.openQuery(event.data());
-        }
-    }
-
-    /**
-     * 执行on查询Changed处理
-     *
-     * @param event 事件
-     */
-    @EventSubscribe
-    private void onQueryChanged(ShellH2QueryChangedEvent event) {
-        if (event.client() != this.getClient() || event.data() == null) {
+    private void onQueryOpen(ShellDBQueryOpenEvent event) {
+        ShellDBTreeItem<?, ?> dbItem = event.getDbItem();
+        if (dbItem == null || dbItem.getTreeView() != this.treeView) {
             return;
         }
-        for (Tab item : this.getTabs()) {
-            if (item instanceof ShellDBQueryMainTab tab
-                    && StringUtil.equals(tab.query().getUid(), event.data().getUid())) {
-                tab.flush();
-                break;
-            }
+        this.openQuery(event.data(), dbItem);
+    }
+
+//    /**
+//     * 执行on查询Changed处理
+//     * <p>
+//     * 查询保存不再单独发布方言事件，改为由 db 查询事件统一处理。
+//     *
+//     * @param event 事件
+//     */
+//    @EventSubscribe
+//    private void onQueryChanged(ShellH2QueryChangedEvent event) {
+//        if (event.client() != this.getClient() || event.data() == null) {
+//            return;
+//        }
+//        for (Tab item : this.getTabs()) {
+//            if (item instanceof ShellDBQueryMainTab tab
+//                    && StringUtil.equals(tab.query().getUid(), event.data().getUid())) {
+//                tab.flush();
+//                break;
+//            }
+//        }
+//        if (this.queryChangedHandler != null) {
+//            this.queryChangedHandler.accept(event.data());
+//        }
+//    }
+
+    /**
+     * 查询删除事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onQueryDeleted(ShellDBQueryDeletedEvent event) {
+        if (!(event.data() instanceof ShellH2QueryTreeItem queryItem)
+                || queryItem.getTreeView() != this.treeView) {
+            return;
+        }
+        ShellDBQueryMainTab tab = this.getQueryTab(event.queryId());
+        if (tab != null) {
+            this.removeTab(tab);
+        }
+        if (this.queryDeletedHandler != null) {
+            this.queryDeletedHandler.accept(queryItem.value());
+        }
+    }
+
+    /**
+     * 查询重命名事件
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onQueryRenamed(ShellDBQueryRenamedEvent event) {
+        if (!(event.data() instanceof ShellH2QueryTreeItem queryItem)
+                || queryItem.getTreeView() != this.treeView) {
+            return;
+        }
+        ShellDBQueryMainTab tab = this.getQueryTab(event.queryId());
+        if (tab != null) {
+            tab.query().setName(event.newQueryName());
+            tab.flush();
         }
         if (this.queryChangedHandler != null) {
-            this.queryChangedHandler.accept(event.data());
-        }
-    }
-
-    /**
-     * 执行on查询Deleted处理
-     *
-     * @param event 事件
-     */
-    @EventSubscribe
-    private void onQueryDeleted(ShellH2QueryDeletedEvent event) {
-        if (event.client() == this.getClient() && event.data() != null) {
-            ShellDBQueryMainTab tab = this.getQueryTab(event.queryId());
-            if (tab != null) {
-                this.removeTab(tab);
-            }
-            if (this.queryDeletedHandler != null) {
-                this.queryDeletedHandler.accept(event.data());
-            }
-        }
-    }
-
-    /**
-     * 执行on查询Renamed处理
-     *
-     * @param event 事件
-     */
-    @EventSubscribe
-    private void onQueryRenamed(ShellH2QueryRenamedEvent event) {
-        if (event.client() == this.getClient() && event.data() != null) {
-            ShellDBQueryMainTab tab = this.getQueryTab(event.queryId());
-            if (tab != null) {
-                tab.query().setName(event.queryName());
-                tab.flush();
-            }
-            if (this.queryChangedHandler != null) {
-                this.queryChangedHandler.accept(event.data());
-            }
+            this.queryChangedHandler.accept(queryItem.value());
         }
     }
 
@@ -1208,7 +1399,8 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
             return;
         }
         this.closeSchemaTabs(dbItem.schema());
-        ShellH2QueryUtil.refreshIndex(this.getClient());
+        // 缓存刷新统一由对象变更事件（onObjectChanged）处理
+        // ShellH2QueryUtil.refreshIndex(this.getClient());
     }
 
     /**
@@ -1434,5 +1626,35 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
             }
         }
         return null;
+    }
+
+    /**
+     * 数据库对象变更事件（新增、结构变更、重命名、删除）
+     * <p>
+     * 四种动作对已打开页面而言都只需刷新对象列表缓存，
+     * 具体对象种类由事件自身声明，不再为每种对象、每种动作各写一份相同的处理模板。
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onObjectChanged(ShellDBObjectChangedEvent event) {
+        if (event.dialect() != DBDialect.H2) {
+            return;
+        }
+        switch (event.objectKind()) {
+            case DATABASE -> {
+                // 库/模式列表与当前作用域缓存都可能失效
+                ShellH2QueryUtil.refreshDatabases(this.getClient());
+                ShellH2QueryUtil.refreshIndex(this.getClient());
+            }
+            case TABLE -> ShellH2QueryUtil.refreshTables(this.getClient());
+            case VIEW -> ShellH2QueryUtil.refreshViews(this.getClient());
+            case SCHEMA -> ShellH2QueryUtil.refreshIndex(this.getClient());
+            case INDEX, TRIGGER, TYPE -> {
+                // 这些对象不参与查询补全缓存
+            }
+            default -> {
+            }
+        }
     }
 }

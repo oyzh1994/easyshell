@@ -5,6 +5,7 @@ import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.data.adapter.PostgresqlDataAdapter;
 import cn.oyzh.easyshell.db.query.ShellQueryIndex;
+import cn.oyzh.easyshell.db.query.ShellQueryIndexes;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.easyshell.postgresql.function.PostgresqlFunction;
@@ -38,21 +39,15 @@ public class ShellPostgresqlQueryUtil {
     /**
      * 补全索引
      */
-    private static final ShellQueryIndex<PostgresqlTable, PostgresqlView, PostgresqlFunction,
-            PostgresqlProcedure, PostgresqlSequence, Object> INDEX = new ShellQueryIndex<>();
-
-    /**
-     * 模式列表（当前数据库下）
-     */
-    private static final List<PostgresqlSchema> DB_SCHEMAS = new CopyOnWriteArrayList<>();
+    private static final ShellQueryIndexes<PostgresqlSchema, PostgresqlTable, PostgresqlView, PostgresqlFunction, PostgresqlProcedure, PostgresqlSequence, Object> INDEXES = new ShellQueryIndexes<>();
 
     /**
      * 获取模式列表
      *
      * @return 模式列表
      */
-    public static List<PostgresqlSchema> getSchemas() {
-        return DB_SCHEMAS;
+    public static List<PostgresqlSchema> getSchemas(String connectId) {
+        return INDEXES.index(connectId).databases();
     }
 
     /**
@@ -60,8 +55,8 @@ public class ShellPostgresqlQueryUtil {
      *
      * @return 表列表
      */
-    public static List<PostgresqlTable> getTables() {
-        return INDEX.tables();
+    public static List<PostgresqlTable> getTables(String connectId, String scope) {
+        return INDEXES.index(connectId).tables(scope);
     }
 
     /**
@@ -69,8 +64,8 @@ public class ShellPostgresqlQueryUtil {
      *
      * @return 视图列表
      */
-    public static List<PostgresqlView> getViews() {
-        return INDEX.views();
+    public static List<PostgresqlView> getViews(String connectId, String scope) {
+        return INDEXES.index(connectId).views(scope);
     }
 
     /**
@@ -78,8 +73,8 @@ public class ShellPostgresqlQueryUtil {
      *
      * @return 函数列表
      */
-    public static List<PostgresqlFunction> getFunctions() {
-        return INDEX.functions();
+    public static List<PostgresqlFunction> getFunctions(String connectId, String scope) {
+        return INDEXES.index(connectId).functions(scope);
     }
 
     /**
@@ -87,8 +82,8 @@ public class ShellPostgresqlQueryUtil {
      *
      * @return 存储过程列表
      */
-    public static List<PostgresqlProcedure> getProcedures() {
-        return INDEX.procedures();
+    public static List<PostgresqlProcedure> getProcedures(String connectId, String scope) {
+        return INDEXES.index(connectId).procedures(scope);
     }
 
     /**
@@ -96,8 +91,8 @@ public class ShellPostgresqlQueryUtil {
      *
      * @return 序列列表
      */
-    public static List<PostgresqlSequence> getSequences() {
-        return INDEX.sequences();
+    public static List<PostgresqlSequence> getSequences(String connectId, String scope) {
+        return INDEXES.index(connectId).sequences(scope);
     }
 
     /**
@@ -142,7 +137,7 @@ public class ShellPostgresqlQueryUtil {
             return;
         }
         ShellQueryIndex.Scope<PostgresqlTable, PostgresqlView, PostgresqlFunction,
-                PostgresqlProcedure, PostgresqlSequence, Object> index = INDEX.use(scope);
+                PostgresqlProcedure, PostgresqlSequence, Object> index = connectionIndex(client).use(scope);
         if (index.isLoaded()) {
             return;
         }
@@ -158,9 +153,9 @@ public class ShellPostgresqlQueryUtil {
         if (!isAvailable(client)) {
             return;
         }
-        String scope = INDEX.currentScope();
+        String scope = connectionIndex(client).currentScope();
         ShellQueryIndex.Scope<PostgresqlTable, PostgresqlView, PostgresqlFunction,
-                PostgresqlProcedure, PostgresqlSequence, Object> index = INDEX.use(scope);
+                PostgresqlProcedure, PostgresqlSequence, Object> index = connectionIndex(client).use(scope);
         ThreadUtil.start(() -> loadScope(client, scope, index));
     }
 
@@ -175,12 +170,13 @@ public class ShellPostgresqlQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<PostgresqlSchema> schemas = client.selectSchemas(PostgresqlDataAdapter.scopeDatabase(INDEX.currentScope()));
+                List<PostgresqlSchema> schemas = client.selectSchemas(PostgresqlDataAdapter.scopeDatabase(connectionIndex(client).currentScope()));
                 if (!isAvailable(client)) {
                     return;
                 }
-                DB_SCHEMAS.clear();
-                DB_SCHEMAS.addAll(schemas);
+                connectionIndex(client).databases().clear();
+                connectionIndex(client).databases().addAll(schemas);
+                connectionIndex(client).setDatabasesLoaded(true);
             } catch (Exception ex) {
                 logRefreshError("Refresh postgresql schema query index failed", client, ex);
             }
@@ -198,14 +194,14 @@ public class ShellPostgresqlQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                String scope = INDEX.currentScope();
+                String scope = connectionIndex(client).currentScope();
                 List<PostgresqlTable> tables = client.selectTablesSimple(
                         PostgresqlDataAdapter.scopeDatabase(scope), scopeSchema(client, scope));
                 if (!isAvailable(client)) {
                     return;
                 }
-                INDEX.tables().clear();
-                INDEX.tables().addAll(tables);
+                connectionIndex(client).tables().clear();
+                connectionIndex(client).tables().addAll(tables);
             } catch (Exception ex) {
                 logRefreshError("Refresh postgresql table query index failed", client, ex);
             }
@@ -223,14 +219,14 @@ public class ShellPostgresqlQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                String scope = INDEX.currentScope();
+                String scope = connectionIndex(client).currentScope();
                 List<PostgresqlView> views = client.selectViewsSimple(
                         PostgresqlDataAdapter.scopeDatabase(scope), scopeSchema(client, scope));
                 if (!isAvailable(client)) {
                     return;
                 }
-                INDEX.views().clear();
-                INDEX.views().addAll(views);
+                connectionIndex(client).views().clear();
+                connectionIndex(client).views().addAll(views);
             } catch (Exception ex) {
                 logRefreshError("Refresh postgresql view query index failed", client, ex);
             }
@@ -248,14 +244,14 @@ public class ShellPostgresqlQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                String scope = INDEX.currentScope();
+                String scope = connectionIndex(client).currentScope();
                 List<PostgresqlFunction> functions = client.selectFunctionsSimple(
                         PostgresqlDataAdapter.scopeDatabase(scope), scopeSchema(client, scope));
                 if (!isAvailable(client)) {
                     return;
                 }
-                INDEX.functions().clear();
-                INDEX.functions().addAll(functions);
+                connectionIndex(client).functions().clear();
+                connectionIndex(client).functions().addAll(functions);
             } catch (Exception ex) {
                 logRefreshError("Refresh postgresql function query index failed", client, ex);
             }
@@ -273,14 +269,14 @@ public class ShellPostgresqlQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                String scope = INDEX.currentScope();
+                String scope = connectionIndex(client).currentScope();
                 List<PostgresqlProcedure> procedures = client.selectProceduresSimple(
                         PostgresqlDataAdapter.scopeDatabase(scope), scopeSchema(client, scope));
                 if (!isAvailable(client)) {
                     return;
                 }
-                INDEX.procedures().clear();
-                INDEX.procedures().addAll(procedures);
+                connectionIndex(client).procedures().clear();
+                connectionIndex(client).procedures().addAll(procedures);
             } catch (Exception ex) {
                 logRefreshError("Refresh postgresql procedure query index failed", client, ex);
             }
@@ -298,14 +294,14 @@ public class ShellPostgresqlQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                String scope = INDEX.currentScope();
+                String scope = connectionIndex(client).currentScope();
                 List<PostgresqlSequence> sequences = client.selectSequencesSimple(
                         PostgresqlDataAdapter.scopeDatabase(scope), scopeSchema(client, scope));
                 if (!isAvailable(client)) {
                     return;
                 }
-                INDEX.sequences().clear();
-                INDEX.sequences().addAll(sequences);
+                connectionIndex(client).sequences().clear();
+                connectionIndex(client).sequences().addAll(sequences);
             } catch (Exception ex) {
                 logRefreshError("Refresh postgresql sequence query index failed", client, ex);
             }
@@ -342,8 +338,9 @@ public class ShellPostgresqlQueryUtil {
             index.sequences().addAll(sequences);
             index.setLoaded(true);
             // 模式列表跟随当前库
-            DB_SCHEMAS.clear();
-            DB_SCHEMAS.addAll(schemas);
+            connectionIndex(client).databases().clear();
+            connectionIndex(client).databases().addAll(schemas);
+            connectionIndex(client).setDatabasesLoaded(true);
         } catch (Exception ex) {
             logRefreshError("Update postgresql query index failed", client, ex);
         }
@@ -388,6 +385,26 @@ public class ShellPostgresqlQueryUtil {
             JulLog.debug("Resolve postgresql default schema failed");
         }
         return "public";
+    }
+
+    /**
+     * 获取连接索引
+     *
+     * @param connectId 连接标识
+     * @return 连接索引
+     */
+    public static ShellQueryIndex<PostgresqlSchema, PostgresqlTable, PostgresqlView, PostgresqlFunction, PostgresqlProcedure, PostgresqlSequence, Object> index(String connectId) {
+        return INDEXES.index(connectId);
+    }
+
+    /**
+     * 获取连接索引
+     *
+     * @param client 客户端
+     * @return 连接索引
+     */
+    private static ShellQueryIndex<PostgresqlSchema, PostgresqlTable, PostgresqlView, PostgresqlFunction, PostgresqlProcedure, PostgresqlSequence, Object> connectionIndex(ShellPostgresqlClient client) {
+        return INDEXES.index(client.iid());
     }
 
     /**

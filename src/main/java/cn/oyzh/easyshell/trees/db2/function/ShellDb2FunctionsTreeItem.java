@@ -2,7 +2,6 @@ package cn.oyzh.easyshell.trees.db2.function;
 
 import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
-import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.function.Db2Function;
 import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
@@ -85,5 +84,6 @@ public class ShellDb2FunctionsTreeItem extends ShellDBFunctionGroupTreeItem<Shel
      */
     public void addFunction(Db2Function function) {
         this.addItem(function);
+        ShellDBFunctionEventUtil.functionAdded(function, this.parent());
     }
 }

@@ -46,4 +46,18 @@ public interface ShellDBScopeItem {
         return null;
     }
 
+    /**
+     * 获取数据工作流作用域名称
+     * <p>
+     * 数据导入、导出、转储等页面按「作用域」定位对象：库级方言取库名，模式级方言取模式名，
+     * 库与模式分层的方言（PostgreSQL、SQL Server）取「库.模式」。
+     * 默认取本节点拥有的模式维度，没有模式维度时取库维度；分层方言在模式节点覆写。
+     *
+     * @return 作用域名称，本层无法确定时返回null
+     */
+    default String dataScope() {
+        String schema = this.schema();
+        return schema == null ? this.dbName() : schema;
+    }
+
 }
