@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -486,6 +487,195 @@ public class DBClientScopeArchitectureTest {
         }
         assertTrue("业务层仍在手写结构变更 SQL（请改用 DBClient 的对象方法）：\n" + String.join("\n", violations),
                 violations.isEmpty());
+    }
+
+    /**
+     * 连接入口统一走 {@link DBClient#connection()} 系列重载。
+     * <p>
+     * 子类直接访问连接管理器会绕开方言的 connectionScope 分派：
+     * 库/模式两级参数在 PostgreSQL、SQL Server、DB2 上被错误折叠，
+     * 因此主源码中不得再出现 {@code getConnManager().connection(...)}。
+     * 注释掉的旧实现不算违规，校验前先剥离注释。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void testClientsUseInheritedConnection() throws Exception {
+        Path root = Paths.get("src/main/java/cn/oyzh/easyshell");
+        assertTrue("主源码目录不存在: " + root.toAbsolutePath(), Files.isDirectory(root));
+        int files = 0;
+        List<String> violations = new ArrayList<>();
+        try (Stream<Path> paths = Files.walk(root)) {
+            for (Path path : paths.filter(Files::isRegularFile)
+                    .filter(p -> p.getFileName().toString().endsWith(".java")).toList()) {
+                files++;
+                String source = this.stripComments(Files.readString(path));
+                if (source.contains("getConnManager().connection(")) {
+                    violations.add(path.toString());
+                }
+            }
+        }
+        assertTrue("源码文件数量异常，守卫可能已失效: " + files, files > 400);
+        assertTrue("仍在直连连接管理器，请改用父类 this.connection(...)：\n"
+                + String.join("\n", violations), violations.isEmpty());
+        // 九个方言客户端必须都在扫描范围内，避免改名后守卫静默失效
+        for (Class<?> client : CLIENTS) {
+            Path file = root.resolve(this.dialectOf(client) + "/" + client.getSimpleName() + ".java");
+            assertTrue("客户端源码不在守卫范围内: " + file, Files.isRegularFile(file));
+        }
+    }
+
+    /**
+     * 标识符转义统一使用当前客户端的方言，不再硬编码 {@code DBDialect.XXX}。
+     * <p>
+     * 静态辅助方法也不能例外：方言由实例入口以入参形式传入，
+     * 这样新增方言或复制客户端时不会因为漏改常量而生成错误引号。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void testClientsUseInheritedDialectForWrap() throws Exception {
+        Path root = Paths.get("src/main/java/cn/oyzh/easyshell");
+        int wrapCalls = 0;
+        List<String> violations = new ArrayList<>();
+        for (Class<?> client : CLIENTS) {
+            Path file = root.resolve(this.dialectOf(client) + "/" + client.getSimpleName() + ".java");
+            assertTrue("客户端源码不存在: " + file, Files.isRegularFile(file));
+            String source = this.stripComments(Files.readString(file));
+            assertTrue(client.getSimpleName() + " 未使用父类方言访问器", source.contains("this.dialect()"));
+            wrapCalls += this.wrapCalls(source);
+            List<String> calls = this.wrapCallsWithDialectConstant(source);
+            if (!calls.isEmpty()) {
+                violations.add(client.getSimpleName() + " -> " + String.join(" | ", calls));
+            }
+        }
+        assertTrue("守卫未扫描到任何 wrap 调用，可能已失效", wrapCalls > 100);
+        assertTrue("wrap 调用仍在硬编码方言：\n" + String.join("\n", violations), violations.isEmpty());
+    }
+
+    /**
+     * 字段/条件对象的方言一律取自身的 getDialect()，不得硬编码 {@code DBDialect.XXX}。
+     * <p>
+     * 这些类都覆写了 getDialect() 返回自身方言，任何 DBUtil.wrapData 或
+     * DBColumnFieldManager 调用仍写死常量，复制/new 方言时就会漏改而生成错误 SQL。
+     * 注释掉的旧实现不算违规，校验前先剥离注释。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void testColumnsUseInheritedDialect() throws Exception {
+        Path root = Paths.get("src/main/java/cn/oyzh/easyshell");
+        List<String> violations = new ArrayList<>();
+        List<String> columns = new ArrayList<>();
+        try (Stream<Path> paths = Files.walk(root)) {
+            for (Path path : paths.filter(Files::isRegularFile)
+                    .filter(p -> p.getFileName().toString().endsWith("Column.java"))
+                    .filter(p -> p.toString().contains("/column/"))
+                    .toList()) {
+                String source = this.stripComments(Files.readString(path));
+                assertTrue(path + " 未覆写 getDialect()", source.contains("getDialect()"));
+                columns.add(path.getFileName().toString());
+                for (String marker : List.of("DBUtil.wrapData(", "DBColumnFieldManager.suggestSize(",
+                        "DBColumnFieldManager.fieldNames(")) {
+                    violations.addAll(this.callsWithDialectConstant(source, marker,
+                            path.getFileName().toString()));
+                }
+            }
+        }
+        assertTrue("守卫未扫描到任何 Column 类，可能已失效: " + columns, columns.size() >= 9);
+        assertTrue("Column 仍在硬编码方言：\n" + String.join("\n", violations), violations.isEmpty());
+    }
+
+    /**
+     * 客户端对应的方言目录名
+     *
+     * @param client 客户端类型
+     * @return 方言目录名
+     */
+    private String dialectOf(Class<?> client) {
+        String name = client.getSimpleName().replace("Shell", "").replace("Client", "");
+        return name.toLowerCase();
+    }
+
+    /**
+     * 统计剥离注释后的 wrap 调用数
+     *
+     * @param source 源码
+     * @return 调用数
+     */
+    private int wrapCalls(String source) {
+        int count = 0;
+        for (String marker : List.of("DBUtil.wrap(", "DBUtil.wrapString(", "DBUtil.wrapData(")) {
+            int from = 0;
+            while ((from = source.indexOf(marker, from)) >= 0) {
+                count++;
+                from += marker.length();
+            }
+        }
+        return count;
+    }
+
+    /**
+     * 找出参数中仍硬编码 DBDialect 常量的 wrap 调用
+     *
+     * @param source 源码
+     * @return 违规片段
+     */
+    private List<String> wrapCallsWithDialectConstant(String source) {
+        List<String> violations = new ArrayList<>();
+        for (String marker : List.of("DBUtil.wrap(", "DBUtil.wrapString(", "DBUtil.wrapData(")) {
+            violations.addAll(this.callsWithDialectConstant(source, marker, ""));
+        }
+        return violations;
+    }
+
+    /**
+     * 找出指定方法调用中仍硬编码 DBDialect 常量的片段
+     *
+     * @param source 源码
+     * @param marker 调用标记（含左括号）
+     * @param prefix 违规片段前缀（类名等）
+     * @return 违规片段
+     */
+    private List<String> callsWithDialectConstant(String source, String marker, String prefix) {
+        List<String> violations = new ArrayList<>();
+        int from = 0;
+        while (true) {
+            int start = source.indexOf(marker, from);
+            if (start < 0) {
+                break;
+            }
+            int open = start + marker.length() - 1;
+            int depth = 0;
+            int end = open;
+            for (; end < source.length(); end++) {
+                if (source.charAt(end) == '(') {
+                    depth++;
+                } else if (source.charAt(end) == ')' && --depth == 0) {
+                    break;
+                }
+            }
+            String args = source.substring(open + 1, Math.min(end + 1, source.length()));
+            if (args.contains("DBDialect.")) {
+                violations.add(prefix + " line "
+                        + (source.substring(0, start).chars().filter(c -> c == '\n').count() + 1)
+                        + " " + args.replaceAll("\\s+", " ").substring(0, Math.min(120, args.length())));
+            }
+            from = end + 1;
+        }
+        return violations;
+    }
+
+    /**
+     * 剥离块注释与行注释，避免已注释的旧实现被误判为违规
+     *
+     * @param source 源码
+     * @return 去掉注释后的源码
+     */
+    private String stripComments(String source) {
+        String stripped = source.replaceAll("(?s)/\\*.*?\\*/", "");
+        stripped = stripped.replaceAll("(?m)^\\s*//.*$", "");
+        return stripped.replaceAll("\\s//.*$", "");
     }
 
     /**
