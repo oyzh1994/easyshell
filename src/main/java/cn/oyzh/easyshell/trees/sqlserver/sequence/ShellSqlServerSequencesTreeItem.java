@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.sqlserver.sequence;
 
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBSequenceTreeItem;
 import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
@@ -65,7 +66,7 @@ public class ShellSqlServerSequencesTreeItem extends ShellDBSequenceGroupTreeIte
         sequence.setDbName(this.parent().dbName());
         sequence.setDbName(this.dbName());
         sequence.setSchema(this.schema());
-        ShellSqlServerEventUtil.designSequence(sequence, this.parent());
+        ShellDBSequenceEventUtil.designSequence(sequence, this.parent());
     }
 
     /**

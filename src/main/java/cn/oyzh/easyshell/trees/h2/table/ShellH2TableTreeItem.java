@@ -310,6 +310,7 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
 
     @Override
     protected void onDropped() {
+        super.onDropped();
         ShellH2EventUtil.tableChanged(this.client(), this.schema(), this.tableName(), null);
     }
 
@@ -320,6 +321,7 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
 
     @Override
     protected void onRenamed(String oldName, String newName) {
+        super.onRenamed(oldName, newName);
         this.clearColumns();
         this.parent().doSort();
         ShellH2EventUtil.tableChanged(this.client(), this.schema(), oldName, newName);
@@ -348,17 +350,15 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
         });
     }
 
-    @Override
-    public void showInfo() {
-        ShellInfoViewFactory.tableInfo(this::loadTableInfo);
-    }
+    // 已由父类统一实现，原文注释保留待清理。
+//    @Override
+//    public void showInfo() {
+//        super.showInfo();
+//        ShellInfoViewFactory.tableInfo(this::loadTableInfo);
+//    }
 
-    /**
-     * 加载表信息
-     *
-     * @return 表信息
-     */
-    private ShellInfoTable loadTableInfo() {
+    @Override
+    protected ShellInfoTable loadTableInfo() {
         H2Table table = this.client().selectTable(this.dbName(), this.schema(), this.tableName());
         if (table == null) {
             return null;

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.dameng.terminal;
 
+import cn.oyzh.easyshell.event.db.terminal.ShellDBTerminalEventUtil;
 import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
@@ -38,6 +39,6 @@ public class ShellDamengTerminalTreeItem extends ShellDBTreeItem<ShellDBObjectTr
 
     @Override
     public void onPrimaryDoubleClick() {
-        ShellDamengEventUtil.terminalOpen(this.parent());
+        ShellDBTerminalEventUtil.terminalOpen(this.parent());
     }
 }

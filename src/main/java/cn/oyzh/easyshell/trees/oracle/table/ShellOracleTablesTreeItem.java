@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.oracle.table;
 
+import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
@@ -88,7 +89,7 @@ public class ShellOracleTablesTreeItem extends ShellDBTableGroupTreeItem<ShellDB
         OracleTable table = new OracleTable();
         table.setDbName(this.dbName());
         table.setSchema(this.schema());
-        ShellOracleEventUtil.designTable(table, this.parent());
+        ShellDBTableEventUtil.designTable(table, this.parent());
     }
 
     /**

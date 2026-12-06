@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.mysql.table;
 
+import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.common.util.CollectionUtil;
@@ -432,7 +433,7 @@ public class ShellMysqlTableDesignTabController extends ParentTabController {
             } else {// 修改表
                 DBTableAlertParam<?> param = this.initAlertParam();
                 this.dbItem.alterTable(param);
-                ShellMysqlEventUtil.tableAlerted(this.tableName, this.dbItem);
+                ShellDBTableEventUtil.tableAlerted(this.tableName, this.dbItem);
             }
             // 重置保存标志位
             this.unsaved = false;

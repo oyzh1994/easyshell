@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.db2.database;
 
+import cn.oyzh.easyshell.event.db.database.ShellDBDatabaseEventUtil;
 import cn.oyzh.easyshell.db2.database.Db2Database;
 import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
 import cn.oyzh.easyshell.trees.db2.root.ShellDb2RootTreeItem;
@@ -67,7 +68,7 @@ public class ShellDb2DatabaseAddController extends StageController {
             database.setComment(this.comment.getText());
             this.connectItem.createDatabase(database);
             this.setProp("databaseName", dbName);
-            ShellDb2EventUtil.databaseAdded(this.connectItem, database);
+            ShellDBDatabaseEventUtil.databaseAdded(this.connectItem, database);
             this.closeWindow();
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());

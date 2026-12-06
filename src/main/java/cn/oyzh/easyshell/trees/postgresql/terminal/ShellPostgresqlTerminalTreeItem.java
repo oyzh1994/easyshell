@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.postgresql.terminal;
 
+import cn.oyzh.easyshell.event.db.terminal.ShellDBTerminalEventUtil;
 import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
@@ -38,6 +39,6 @@ public class ShellPostgresqlTerminalTreeItem extends ShellDBTreeItem<ShellDBObje
 
     @Override
     public void onPrimaryDoubleClick() {
-        ShellPostgresqlEventUtil.terminalOpen(this.parent());
+        ShellDBTerminalEventUtil.terminalOpen(this.parent());
     }
 }

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.oracle.sequence;
 
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBSequenceTreeItem;
 import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
@@ -62,7 +63,7 @@ public class ShellOracleSequencesTreeItem extends ShellDBSequenceGroupTreeItem<S
         OracleSequence sequence = new OracleSequence();
         sequence.setDbName(this.dbName());
         sequence.setSchema(this.schema());
-        ShellOracleEventUtil.designSequence(sequence, this.parent());
+        ShellDBSequenceEventUtil.designSequence(sequence, this.parent());
     }
 
     /**

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.postgresql.database;
 
+import cn.oyzh.easyshell.event.db.database.ShellDBDatabaseEventUtil;
 import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 import cn.oyzh.easyshell.postgresql.database.PostgresqlDatabase;
 import cn.oyzh.easyshell.trees.postgresql.root.ShellPostgresqlRootTreeItem;
@@ -79,7 +80,7 @@ public class ShellPostgresqlDatabaseAddController extends StageController {
             database.setComment(this.comment.getText());
             this.connectItem.createDatabase(database);
             this.setProp("databaseName", dbName);
-            ShellPostgresqlEventUtil.databaseAdded(this.connectItem, database);
+            ShellDBDatabaseEventUtil.databaseAdded(this.connectItem, database);
             this.closeWindow();
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());

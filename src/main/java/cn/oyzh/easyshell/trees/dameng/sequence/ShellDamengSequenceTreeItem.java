@@ -1,10 +1,10 @@
 package cn.oyzh.easyshell.trees.dameng.sequence;
 
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceEventUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.sequence.DamengSequence;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.db.info.ShellInfoSequence;
-import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBSequenceTreeItem;
@@ -95,7 +95,7 @@ public class ShellDamengSequenceTreeItem extends ShellDBSequenceTreeItem<ShellDB
 
     @Override
     public void design() {
-        ShellDamengEventUtil.designSequence(this.value(), this.dbItem());
+        ShellDBSequenceEventUtil.designSequence(this.value(), this.dbItem());
     }
 
     @Override
@@ -108,20 +108,22 @@ public class ShellDamengSequenceTreeItem extends ShellDBSequenceTreeItem<ShellDB
         this.dbItem().dropSequence(this.value());
     }
 
-    @Override
-    protected void onDropped() {
-        ShellDamengEventUtil.dropSequence(this);
-    }
+    // 已由 ShellDBSequenceTreeItem 父类的统一实现取代（含统一事件发布），原文注释保留待清理。
+//    @Override
+//    protected void onDropped() {
+//        ShellDamengEventUtil.dropSequence(this);
+//    }
 
     @Override
     protected void renameObject(String oldName, String newName) {
         this.dbItem().renameSequence(oldName, newName);
     }
 
-    @Override
-    protected void onRenamed(String oldName, String newName) {
-        ShellDamengEventUtil.sequenceRenamed(oldName, newName, this.dbItem());
-    }
+    // 已由 ShellDBSequenceTreeItem 父类的统一实现取代（含统一事件发布），原文注释保留待清理。
+//    @Override
+//    protected void onRenamed(String oldName, String newName) {
+//        ShellDamengEventUtil.sequenceRenamed(oldName, newName, this.dbItem());
+//    }
 
     @Override
     public void cloneObject() {
@@ -142,17 +144,14 @@ public class ShellDamengSequenceTreeItem extends ShellDBSequenceTreeItem<ShellDB
         }
     }
 
-    @Override
-    public void showInfo() {
-        ShellInfoViewFactory.sequenceInfo(this::loadSequenceInfo);
-    }
+    // 已由 ShellDBSequenceTreeItem 父类的统一实现取代（含统一事件发布），原文注释保留待清理。
+//    @Override
+//    public void showInfo() {
+//        ShellInfoViewFactory.sequenceInfo(this::loadSequenceInfo);
+//    }
 
-    /**
-     * 加载序列信息
-     *
-     * @return 序列信息
-     */
-    private ShellInfoSequence loadSequenceInfo() {
+    @Override
+    protected ShellInfoSequence loadSequenceInfo() {
         DamengSequence sequence = this.dbItem().selectSequence(this.sequenceName());
         if (sequence == null) {
             return null;

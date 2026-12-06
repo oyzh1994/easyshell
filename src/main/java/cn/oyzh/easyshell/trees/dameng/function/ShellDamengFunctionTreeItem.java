@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.dameng.function;
 
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.function.DamengFunction;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
@@ -93,7 +94,7 @@ public class ShellDamengFunctionTreeItem extends ShellDBFunctionTreeItem<ShellDB
 
     @Override
     public void design() {
-        ShellDamengEventUtil.designFunction(this.value(), this.dbItem());
+        ShellDBFunctionEventUtil.designFunction(this.value(), this.dbItem());
     }
 
     @Override
@@ -106,20 +107,20 @@ public class ShellDamengFunctionTreeItem extends ShellDBFunctionTreeItem<ShellDB
         this.dbItem().dropFunction(this.value());
     }
 
-    @Override
-    protected void onDropped() {
-        ShellDamengEventUtil.dropFunction(this);
-    }
+    // 已由父类 ShellDBFunctionTreeItem 的统一实现取代（含统一事件发布），原文注释保留待清理。
+//    protected void onDropped() {
+//        ShellDamengEventUtil.dropFunction(this);
+//    }
 
     @Override
     protected void renameObject(String oldName, String newName) {
         this.dbItem().renameFunction(oldName, newName);
     }
 
-    @Override
-    protected void onRenamed(String oldName, String newName) {
-        ShellDamengEventUtil.functionRenamed(oldName, newName, this.dbItem());
-    }
+    // 已由父类 ShellDBFunctionTreeItem 的统一实现取代（含统一事件发布），原文注释保留待清理。
+//    protected void onRenamed(String oldName, String newName) {
+//        ShellDamengEventUtil.functionRenamed(oldName, newName, this.dbItem());
+//    }
 
     @Override
     public void cloneObject() {
@@ -140,17 +141,13 @@ public class ShellDamengFunctionTreeItem extends ShellDBFunctionTreeItem<ShellDB
         }
     }
 
-    @Override
-    public void showInfo() {
-        ShellInfoViewFactory.functionInfo(this::loadFunctionInfo);
-    }
+    // 已由父类 ShellDBFunctionTreeItem 的统一实现取代，原文注释保留待清理。
+//    public void showInfo() {
+//        ShellInfoViewFactory.functionInfo(this::loadFunctionInfo);
+//    }
 
-    /**
-     * 加载函数信息
-     *
-     * @return 函数信息
-     */
-    private ShellInfoDefinition loadFunctionInfo() {
+    @Override
+    protected ShellInfoDefinition loadFunctionInfo() {
         DamengFunction function = this.dbItem().selectFunction(this.functionName());
         if (function == null) {
             return null;

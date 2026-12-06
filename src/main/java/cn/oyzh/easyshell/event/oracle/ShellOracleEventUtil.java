@@ -1,47 +1,7 @@
 package cn.oyzh.easyshell.event.oracle;
 
-import cn.oyzh.easyshell.oracle.function.OracleFunction;
-import cn.oyzh.easyshell.oracle.procedure.OracleProcedure;
-import cn.oyzh.easyshell.oracle.schema.OracleSchema;
-import cn.oyzh.easyshell.oracle.sequence.OracleSequence;
-import cn.oyzh.easyshell.oracle.table.OracleTable;
-import cn.oyzh.easyshell.oracle.view.OracleView;
-import cn.oyzh.easyshell.trees.oracle.function.ShellOracleFunctionTreeItem;
-import cn.oyzh.easyshell.trees.oracle.procedure.ShellOracleProcedureTreeItem;
-import cn.oyzh.easyshell.trees.oracle.query.ShellOracleQueryTreeItem;
-import cn.oyzh.easyshell.trees.oracle.root.ShellOracleRootTreeItem;
-import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
-import cn.oyzh.easyshell.trees.oracle.sequence.ShellOracleSequenceTreeItem;
-import cn.oyzh.easyshell.trees.oracle.table.ShellOracleTableTreeItem;
-import cn.oyzh.easyshell.trees.oracle.view.ShellOracleViewTreeItem;
-import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDesignEvent;
-import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDroppedEvent;
-import cn.oyzh.easyshell.event.db.function.ShellDBFunctionRenamedEvent;
-import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDesignEvent;
-import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDroppedEvent;
-import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureRenamedEvent;
-import cn.oyzh.easyshell.event.db.query.ShellDBQueryRenamedEvent;
-import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaAddedEvent;
 //import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaClosedEvent;
 //import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaDroppedEvent;
-import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaUpdatedEvent;
-import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceDesignEvent;
-import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceDroppedEvent;
-import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceRenamedEvent;
-import cn.oyzh.easyshell.event.db.table.ShellDBTableAlertedEvent;
-import cn.oyzh.easyshell.event.db.table.ShellDBTableClearedEvent;
-import cn.oyzh.easyshell.event.db.table.ShellDBTableDesignEvent;
-import cn.oyzh.easyshell.event.db.table.ShellDBTableDroppedEvent;
-import cn.oyzh.easyshell.event.db.table.ShellDBTableOpenEvent;
-import cn.oyzh.easyshell.event.db.table.ShellDBTableRenamedEvent;
-import cn.oyzh.easyshell.event.db.table.ShellDBTableTruncatedEvent;
-import cn.oyzh.easyshell.event.db.terminal.ShellDBTerminalOpenEvent;
-import cn.oyzh.easyshell.event.db.view.ShellDBViewAlertedEvent;
-import cn.oyzh.easyshell.event.db.view.ShellDBViewDesignEvent;
-import cn.oyzh.easyshell.event.db.view.ShellDBViewDroppedEvent;
-import cn.oyzh.easyshell.event.db.view.ShellDBViewOpenEvent;
-import cn.oyzh.easyshell.event.db.view.ShellDBViewRenamedEvent;
-import cn.oyzh.event.EventUtil;
 
 /**
  * Oracle数据库事件工具类，用于发布Oracle相关事件
@@ -62,12 +22,19 @@ public class ShellOracleEventUtil {
      * @param item   表节点
      * @param dbItem 数据库节点
      */
-    public static void tableOpen(ShellOracleTableTreeItem item, ShellOracleSchemaTreeItem dbItem) {
-        ShellDBTableOpenEvent event = new ShellDBTableOpenEvent();
-        event.data(item);
-        event.setDbItem(dbItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 表打开事件
+//     *
+//     * @param item   表节点
+//     * @param dbItem 数据库节点
+//     */
+//    public static void tableOpen(ShellOracleTableTreeItem item, ShellOracleSchemaTreeItem dbItem) {
+//        ShellDBTableOpenEvent event = new ShellDBTableOpenEvent();
+//        event.data(item);
+//        event.setDbItem(dbItem);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 表结构变更事件
@@ -75,12 +42,19 @@ public class ShellOracleEventUtil {
      * @param tableName 表名称
      * @param dbItem    数据库节点
      */
-    public static void tableAlerted(String tableName, ShellOracleSchemaTreeItem dbItem) {
-        ShellDBTableAlertedEvent event = new ShellDBTableAlertedEvent();
-        event.data(tableName);
-        event.setDbItem(dbItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 表结构变更事件
+//     *
+//     * @param tableName 表名称
+//     * @param dbItem    数据库节点
+//     */
+//    public static void tableAlerted(String tableName, ShellOracleSchemaTreeItem dbItem) {
+//        ShellDBTableAlertedEvent event = new ShellDBTableAlertedEvent();
+//        event.data(tableName);
+//        event.setDbItem(dbItem);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 表重命名事件
@@ -89,13 +63,21 @@ public class ShellOracleEventUtil {
      * @param newTableName 新表名称
      * @param dbItem       数据库节点
      */
-    public static void tableRenamed(String tableName, String newTableName, ShellOracleSchemaTreeItem dbItem) {
-        ShellDBTableRenamedEvent event = new ShellDBTableRenamedEvent();
-        event.setDbItem(dbItem);
-        event.data(tableName);
-        event.setNewTableName(newTableName);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类统一调用），原文注释保留待清理。
+//    /**
+//     * 表重命名事件
+//     *
+//     * @param tableName    表名称
+//     * @param newTableName 新表名称
+//     * @param dbItem       数据库节点
+//     */
+//    public static void tableRenamed(String tableName, String newTableName, ShellOracleSchemaTreeItem dbItem) {
+//        ShellDBTableRenamedEvent event = new ShellDBTableRenamedEvent();
+//        event.setDbItem(dbItem);
+//        event.data(tableName);
+//        event.setNewTableName(newTableName);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 视图重命名事件
@@ -104,13 +86,21 @@ public class ShellOracleEventUtil {
      * @param newViewName 新视图名称
      * @param dbItem      数据库节点
      */
-    public static void viewRenamed(String viewName, String newViewName, ShellOracleSchemaTreeItem dbItem) {
-        ShellDBViewRenamedEvent event = new ShellDBViewRenamedEvent();
-        event.setDbItem(dbItem);
-        event.data(viewName);
-        event.setNewViewName(newViewName);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类统一调用），原文注释保留待清理。
+//    /**
+//     * 视图重命名事件
+//     *
+//     * @param viewName    视图名称
+//     * @param newViewName 新视图名称
+//     * @param dbItem      数据库节点
+//     */
+//    public static void viewRenamed(String viewName, String newViewName, ShellOracleSchemaTreeItem dbItem) {
+//        ShellDBViewRenamedEvent event = new ShellDBViewRenamedEvent();
+//        event.setDbItem(dbItem);
+//        event.data(viewName);
+//        event.setNewViewName(newViewName);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 函数重命名事件
@@ -119,13 +109,21 @@ public class ShellOracleEventUtil {
      * @param newFunctionName 新函数名称
      * @param dbItem          数据库节点
      */
-    public static void functionRenamed(String functionName, String newFunctionName, ShellOracleSchemaTreeItem dbItem) {
-        ShellDBFunctionRenamedEvent event = new ShellDBFunctionRenamedEvent();
-        event.setDbItem(dbItem);
-        event.data(functionName);
-        event.setNewFunctionName(newFunctionName);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类统一调用），原文注释保留待清理。
+//    /**
+//     * 函数重命名事件
+//     *
+//     * @param functionName    函数名称
+//     * @param newFunctionName 新函数名称
+//     * @param dbItem          数据库节点
+//     */
+//    public static void functionRenamed(String functionName, String newFunctionName, ShellOracleSchemaTreeItem dbItem) {
+//        ShellDBFunctionRenamedEvent event = new ShellDBFunctionRenamedEvent();
+//        event.setDbItem(dbItem);
+//        event.data(functionName);
+//        event.setNewFunctionName(newFunctionName);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 存储过程重命名事件
@@ -134,13 +132,21 @@ public class ShellOracleEventUtil {
      * @param newProcedureName 新存储过程名称
      * @param dbItem           数据库节点
      */
-    public static void procedureRenamed(String procedureName, String newProcedureName, ShellOracleSchemaTreeItem dbItem) {
-        ShellDBProcedureRenamedEvent event = new ShellDBProcedureRenamedEvent();
-        event.setDbItem(dbItem);
-        event.data(procedureName);
-        event.setNewProcedureName(newProcedureName);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类统一调用），原文注释保留待清理。
+//    /**
+//     * 存储过程重命名事件
+//     *
+//     * @param procedureName    存储过程名称
+//     * @param newProcedureName 新存储过程名称
+//     * @param dbItem           数据库节点
+//     */
+//    public static void procedureRenamed(String procedureName, String newProcedureName, ShellOracleSchemaTreeItem dbItem) {
+//        ShellDBProcedureRenamedEvent event = new ShellDBProcedureRenamedEvent();
+//        event.setDbItem(dbItem);
+//        event.data(procedureName);
+//        event.setNewProcedureName(newProcedureName);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 表清空事件
@@ -148,12 +154,19 @@ public class ShellOracleEventUtil {
      * @param tableItem 表节点
      * @param dbItem    数据库节点
      */
-    public static void tableCleared(ShellOracleTableTreeItem tableItem, ShellOracleSchemaTreeItem dbItem) {
-        ShellDBTableClearedEvent event = new ShellDBTableClearedEvent();
-        event.setDbItem(dbItem);
-        event.data(tableItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 表清空事件
+//     *
+//     * @param tableItem 表节点
+//     * @param dbItem    数据库节点
+//     */
+//    public static void tableCleared(ShellOracleTableTreeItem tableItem, ShellOracleSchemaTreeItem dbItem) {
+//        ShellDBTableClearedEvent event = new ShellDBTableClearedEvent();
+//        event.setDbItem(dbItem);
+//        event.data(tableItem);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 表截断事件
@@ -161,12 +174,19 @@ public class ShellOracleEventUtil {
      * @param tableItem 表节点
      * @param dbItem    数据库节点
      */
-    public static void tableTruncated(ShellOracleTableTreeItem tableItem, ShellOracleSchemaTreeItem dbItem) {
-        ShellDBTableTruncatedEvent event = new ShellDBTableTruncatedEvent();
-        event.setDbItem(dbItem);
-        event.data(tableItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 表截断事件
+//     *
+//     * @param tableItem 表节点
+//     * @param dbItem    数据库节点
+//     */
+//    public static void tableTruncated(ShellOracleTableTreeItem tableItem, ShellOracleSchemaTreeItem dbItem) {
+//        ShellDBTableTruncatedEvent event = new ShellDBTableTruncatedEvent();
+//        event.setDbItem(dbItem);
+//        event.data(tableItem);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 表删除事件
@@ -174,12 +194,19 @@ public class ShellOracleEventUtil {
      * @param tableItem 表节点
      * @param dbItem    数据库节点
      */
-    public static void tableDropped(ShellOracleTableTreeItem tableItem, ShellOracleSchemaTreeItem dbItem) {
-        ShellDBTableDroppedEvent event = new ShellDBTableDroppedEvent();
-        event.setDbItem(dbItem);
-        event.data(tableItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类统一调用），原文注释保留待清理。
+//    /**
+//     * 表删除事件
+//     *
+//     * @param tableItem 表节点
+//     * @param dbItem    数据库节点
+//     */
+//    public static void tableDropped(ShellOracleTableTreeItem tableItem, ShellOracleSchemaTreeItem dbItem) {
+//        ShellDBTableDroppedEvent event = new ShellDBTableDroppedEvent();
+//        event.setDbItem(dbItem);
+//        event.data(tableItem);
+//        EventUtil.post(event);
+//    }
 
     // 旧实现：与 ShellDBSchemaEventUtil/ShellDBDatabaseEventUtil 的通用实现完全一致，已统一到 trees/db/scope 两个基类的默认回调，原文注释保留待清理
 //    /**
@@ -199,12 +226,19 @@ public class ShellOracleEventUtil {
      * @param connectItem 连接节点
      * @param schema      模式
      */
-    public static void schemaAdded(ShellOracleRootTreeItem connectItem, OracleSchema schema) {
-        ShellDBSchemaAddedEvent event = new ShellDBSchemaAddedEvent();
-        event.data(schema);
-        event.setConnectItem(connectItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 模式新增事件
+//     *
+//     * @param connectItem 连接节点
+//     * @param schema      模式
+//     */
+//    public static void schemaAdded(ShellOracleRootTreeItem connectItem, OracleSchema schema) {
+//        ShellDBSchemaAddedEvent event = new ShellDBSchemaAddedEvent();
+//        event.data(schema);
+//        event.setConnectItem(connectItem);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 模式更新事件
@@ -212,12 +246,19 @@ public class ShellOracleEventUtil {
      * @param connectItem 连接节点
      * @param schema      模式
      */
-    public static void schemaUpdated(ShellOracleRootTreeItem connectItem, OracleSchema schema) {
-        ShellDBSchemaUpdatedEvent event = new ShellDBSchemaUpdatedEvent();
-        event.data(schema);
-        event.setConnectItem(connectItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 模式更新事件
+//     *
+//     * @param connectItem 连接节点
+//     * @param schema      模式
+//     */
+//    public static void schemaUpdated(ShellOracleRootTreeItem connectItem, OracleSchema schema) {
+//        ShellDBSchemaUpdatedEvent event = new ShellDBSchemaUpdatedEvent();
+//        event.data(schema);
+//        event.setConnectItem(connectItem);
+//        EventUtil.post(event);
+//    }
 
     // 旧实现：与 ShellDBSchemaEventUtil/ShellDBDatabaseEventUtil 的通用实现完全一致，已统一到 trees/db/scope 两个基类的默认回调，原文注释保留待清理
 //    /**
@@ -272,12 +313,19 @@ public class ShellOracleEventUtil {
      * @param item    查询阶段
      * @param queryName 查询名称
      */
-    public static void queryRenamed(ShellOracleQueryTreeItem item, String queryName) {
-        ShellDBQueryRenamedEvent event = new ShellDBQueryRenamedEvent();
-        event.data(item);
-        event.setQueryName(queryName);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 查询重命名事件
+//     *
+//     * @param item    查询阶段
+//     * @param queryName 查询名称
+//     */
+//    public static void queryRenamed(ShellOracleQueryTreeItem item, String queryName) {
+//        ShellDBQueryRenamedEvent event = new ShellDBQueryRenamedEvent();
+//        event.data(item);
+//        event.setQueryName(queryName);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 视图打开事件
@@ -285,12 +333,19 @@ public class ShellOracleEventUtil {
      * @param item   视图节点
      * @param dbItem 数据库节点
      */
-    public static void viewOpen(ShellOracleViewTreeItem item, ShellOracleSchemaTreeItem dbItem) {
-        ShellDBViewOpenEvent event = new ShellDBViewOpenEvent();
-        event.data(item);
-        event.setDbItem(dbItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 视图打开事件
+//     *
+//     * @param item   视图节点
+//     * @param dbItem 数据库节点
+//     */
+//    public static void viewOpen(ShellOracleViewTreeItem item, ShellOracleSchemaTreeItem dbItem) {
+//        ShellDBViewOpenEvent event = new ShellDBViewOpenEvent();
+//        event.data(item);
+//        event.setDbItem(dbItem);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 函数设计事件
@@ -298,12 +353,19 @@ public class ShellOracleEventUtil {
      * @param function 函数
      * @param dbItem   数据库节点
      */
-    public static void designFunction(OracleFunction function, ShellOracleSchemaTreeItem dbItem) {
-        ShellDBFunctionDesignEvent event = new ShellDBFunctionDesignEvent();
-        event.data(function);
-        event.setDbItem(dbItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 函数设计事件
+//     *
+//     * @param function 函数
+//     * @param dbItem   数据库节点
+//     */
+//    public static void designFunction(OracleFunction function, ShellOracleSchemaTreeItem dbItem) {
+//        ShellDBFunctionDesignEvent event = new ShellDBFunctionDesignEvent();
+//        event.data(function);
+//        event.setDbItem(dbItem);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 存储过程设计事件
@@ -311,12 +373,19 @@ public class ShellOracleEventUtil {
      * @param procedure 存储过程
      * @param dbItem    数据库节点
      */
-    public static void designProcedure(OracleProcedure procedure, ShellOracleSchemaTreeItem dbItem) {
-        ShellDBProcedureDesignEvent event = new ShellDBProcedureDesignEvent();
-        event.data(procedure);
-        event.setDbItem(dbItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 存储过程设计事件
+//     *
+//     * @param procedure 存储过程
+//     * @param dbItem    数据库节点
+//     */
+//    public static void designProcedure(OracleProcedure procedure, ShellOracleSchemaTreeItem dbItem) {
+//        ShellDBProcedureDesignEvent event = new ShellDBProcedureDesignEvent();
+//        event.data(procedure);
+//        event.setDbItem(dbItem);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 视图变更事件
@@ -324,12 +393,19 @@ public class ShellOracleEventUtil {
      * @param viewName 视图名称
      * @param dbItem   数据库节点
      */
-    public static void viewAlerted(String viewName, ShellOracleSchemaTreeItem dbItem) {
-        ShellDBViewAlertedEvent event = new ShellDBViewAlertedEvent();
-        event.data(viewName);
-        event.setDbItem(dbItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 视图变更事件
+//     *
+//     * @param viewName 视图名称
+//     * @param dbItem   数据库节点
+//     */
+//    public static void viewAlerted(String viewName, ShellOracleSchemaTreeItem dbItem) {
+//        ShellDBViewAlertedEvent event = new ShellDBViewAlertedEvent();
+//        event.data(viewName);
+//        event.setDbItem(dbItem);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 视图设计事件
@@ -337,45 +413,70 @@ public class ShellOracleEventUtil {
      * @param dbView 视图
      * @param dbItem 数据库节点
      */
-    public static void designView(OracleView dbView, ShellOracleSchemaTreeItem dbItem) {
-        ShellDBViewDesignEvent event = new ShellDBViewDesignEvent();
-        event.data(dbView);
-        event.setDbItem(dbItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 视图设计事件
+//     *
+//     * @param dbView 视图
+//     * @param dbItem 数据库节点
+//     */
+//    public static void designView(OracleView dbView, ShellOracleSchemaTreeItem dbItem) {
+//        ShellDBViewDesignEvent event = new ShellDBViewDesignEvent();
+//        event.data(dbView);
+//        event.setDbItem(dbItem);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 视图删除事件
      *
      * @param treeItem 视图节点
      */
-    public static void dropView(ShellOracleViewTreeItem treeItem) {
-        ShellDBViewDroppedEvent event = new ShellDBViewDroppedEvent();
-        event.data(treeItem);
-        EventUtil.postSync(event);
-    }
+    // 已由 db 层统一事件工具取代（父类统一调用），原文注释保留待清理。
+//    /**
+//     * 视图删除事件
+//     *
+//     * @param treeItem 视图节点
+//     */
+//    public static void dropView(ShellOracleViewTreeItem treeItem) {
+//        ShellDBViewDroppedEvent event = new ShellDBViewDroppedEvent();
+//        event.data(treeItem);
+//        EventUtil.postSync(event);
+//    }
 
     /**
      * 函数删除事件
      *
      * @param treeItem 函数节点
      */
-    public static void dropFunction(ShellOracleFunctionTreeItem treeItem) {
-        ShellDBFunctionDroppedEvent event = new ShellDBFunctionDroppedEvent();
-        event.data(treeItem);
-        EventUtil.postSync(event);
-    }
+    // 已由 db 层统一事件工具取代（父类统一调用），原文注释保留待清理。
+//    /**
+//     * 函数删除事件
+//     *
+//     * @param treeItem 函数节点
+//     */
+//    public static void dropFunction(ShellOracleFunctionTreeItem treeItem) {
+//        ShellDBFunctionDroppedEvent event = new ShellDBFunctionDroppedEvent();
+//        event.data(treeItem);
+//        EventUtil.postSync(event);
+//    }
 
     /**
      * 存储过程删除事件
      *
      * @param treeItem 存储过程节点
      */
-    public static void dropProcedure(ShellOracleProcedureTreeItem treeItem) {
-        ShellDBProcedureDroppedEvent event = new ShellDBProcedureDroppedEvent();
-        event.data(treeItem);
-        EventUtil.postSync(event);
-    }
+    // 已由 db 层统一事件工具取代（父类统一调用），原文注释保留待清理。
+//    /**
+//     * 存储过程删除事件
+//     *
+//     * @param treeItem 存储过程节点
+//     */
+//    public static void dropProcedure(ShellOracleProcedureTreeItem treeItem) {
+//        ShellDBProcedureDroppedEvent event = new ShellDBProcedureDroppedEvent();
+//        event.data(treeItem);
+//        EventUtil.postSync(event);
+//    }
 
     /**
      * 表设计事件
@@ -383,23 +484,36 @@ public class ShellOracleEventUtil {
      * @param table  表
      * @param dbItem 数据库节点
      */
-    public static void designTable(OracleTable table, ShellOracleSchemaTreeItem dbItem) {
-        ShellDBTableDesignEvent event = new ShellDBTableDesignEvent();
-        event.data(table);
-        event.setDbItem(dbItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 表设计事件
+//     *
+//     * @param table  表
+//     * @param dbItem 数据库节点
+//     */
+//    public static void designTable(OracleTable table, ShellOracleSchemaTreeItem dbItem) {
+//        ShellDBTableDesignEvent event = new ShellDBTableDesignEvent();
+//        event.data(table);
+//        event.setDbItem(dbItem);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 终端打开事件
      *
      * @param dbItem 数据库节点
      */
-    public static void terminalOpen(ShellOracleSchemaTreeItem dbItem) {
-        ShellDBTerminalOpenEvent event = new ShellDBTerminalOpenEvent();
-        event.data(dbItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 终端打开事件
+//     *
+//     * @param dbItem 数据库节点
+//     */
+//    public static void terminalOpen(ShellOracleSchemaTreeItem dbItem) {
+//        ShellDBTerminalOpenEvent event = new ShellDBTerminalOpenEvent();
+//        event.data(dbItem);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 执行designSequence处理
@@ -407,23 +521,36 @@ public class ShellOracleEventUtil {
      * @param sequence 参数
      * @param dbItem 数据库Item
      */
-    public static void designSequence(OracleSequence sequence, ShellOracleSchemaTreeItem dbItem) {
-        ShellDBSequenceDesignEvent event = new ShellDBSequenceDesignEvent();
-        event.data(sequence);
-        event.setDbItem(dbItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 执行designSequence处理
+//     *
+//     * @param sequence 参数
+//     * @param dbItem 数据库Item
+//     */
+//    public static void designSequence(OracleSequence sequence, ShellOracleSchemaTreeItem dbItem) {
+//        ShellDBSequenceDesignEvent event = new ShellDBSequenceDesignEvent();
+//        event.data(sequence);
+//        event.setDbItem(dbItem);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 执行dropSequence处理
      *
      * @param treeItem 树Item
      */
-    public static void dropSequence(ShellOracleSequenceTreeItem treeItem) {
-        ShellDBSequenceDroppedEvent event = new ShellDBSequenceDroppedEvent();
-        event.data(treeItem);
-        EventUtil.postSync(event);
-    }
+    // 已由 ShellDBSequenceEventUtil（父类统一调用）取代，原文注释保留待清理。
+//    /**
+//     * 执行dropSequence处理
+//     *
+//     * @param treeItem 树Item
+//     */
+//    public static void dropSequence(ShellOracleSequenceTreeItem treeItem) {
+//        ShellDBSequenceDroppedEvent event = new ShellDBSequenceDroppedEvent();
+//        event.data(treeItem);
+//        EventUtil.postSync(event);
+//    }
 
     /**
      * 执行sequenceRenamed处理
@@ -432,11 +559,19 @@ public class ShellOracleEventUtil {
      * @param newSequenceName newSequence名称
      * @param dbItem 数据库Item
      */
-    public static void sequenceRenamed(String oldSequenceName, String newSequenceName, ShellOracleSchemaTreeItem dbItem) {
-        ShellDBSequenceRenamedEvent event = new ShellDBSequenceRenamedEvent();
-        event.setDbItem(dbItem);
-        event.data(oldSequenceName);
-        event.setNewSequenceName(newSequenceName);
-        EventUtil.post(event);
-    }
+    // 已由 ShellDBSequenceEventUtil（父类统一调用）取代，原文注释保留待清理。
+//    /**
+//     * 执行sequenceRenamed处理
+//     *
+//     * @param oldSequenceName 旧Sequence名称
+//     * @param newSequenceName newSequence名称
+//     * @param dbItem 数据库Item
+//     */
+//    public static void sequenceRenamed(String oldSequenceName, String newSequenceName, ShellOracleSchemaTreeItem dbItem) {
+//        ShellDBSequenceRenamedEvent event = new ShellDBSequenceRenamedEvent();
+//        event.setDbItem(dbItem);
+//        event.data(oldSequenceName);
+//        event.setNewSequenceName(newSequenceName);
+//        EventUtil.post(event);
+//    }
 }

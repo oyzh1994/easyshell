@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.oracle.terminal;
 
+import cn.oyzh.easyshell.event.db.terminal.ShellDBTerminalEventUtil;
 import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
@@ -38,6 +39,6 @@ public class ShellOracleTerminalTreeItem extends ShellDBTreeItem<ShellDBObjectTr
 
     @Override
     public void onPrimaryDoubleClick() {
-        ShellOracleEventUtil.terminalOpen(this.parent());
+        ShellDBTerminalEventUtil.terminalOpen(this.parent());
     }
 }

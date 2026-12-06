@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.mysql.terminal;
 
+import cn.oyzh.easyshell.event.db.terminal.ShellDBTerminalEventUtil;
 import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
@@ -38,6 +39,6 @@ public class ShellMysqlTerminalTreeItem extends ShellDBTreeItem<ShellDBObjectTre
 
     @Override
     public void onPrimaryDoubleClick() {
-        ShellMysqlEventUtil.terminalOpen(this.parent());
+        ShellDBTerminalEventUtil.terminalOpen(this.parent());
     }
 }

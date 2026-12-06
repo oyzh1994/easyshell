@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.dameng.schema;
 
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaEventUtil;
 import cn.oyzh.easyshell.dameng.schema.DamengSchema;
 import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
 import cn.oyzh.easyshell.trees.dameng.root.ShellDamengRootTreeItem;
@@ -59,7 +60,7 @@ public class ShellDamengSchemaAddController extends StageController {
             database.setName(dbName);
             this.connectItem.createSchema(database);
             this.setProp("databaseName", dbName);
-            ShellDamengEventUtil.schemaAdded(this.connectItem, database);
+            ShellDBSchemaEventUtil.schemaAdded(this.connectItem, database);
             this.closeWindow();
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());

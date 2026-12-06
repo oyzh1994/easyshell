@@ -89,19 +89,13 @@ public class ShellSqliteFunctionTreeItem extends ShellDBFunctionTreeItem<ShellDB
         ShellSqliteEventUtil.designFunction(this.client(), this.value());
     }
 
-    @Override
-    public void showInfo() {
-        ShellInfoViewFactory.functionInfo(this::loadFunctionInfo);
-    }
+    // 已由父类 ShellDBFunctionTreeItem 的统一实现取代，原文注释保留待清理。
+//    public void showInfo() {
+//        ShellInfoViewFactory.functionInfo(this::loadFunctionInfo);
+//    }
 
-    /**
-     * 加载函数信息
-     * <p>
-     * SQLite 函数与其它方言函数共用信息页，无法兼容的函数属性不再展示。
-     *
-     * @return 函数信息
-     */
-    private ShellInfoDefinition loadFunctionInfo() {
+    @Override
+    protected ShellInfoDefinition loadFunctionInfo() {
         SQLiteFunction function = this.client().<SQLiteFunction>selectFunction(null, null, this.functionName());
         if (function == null) {
             return null;

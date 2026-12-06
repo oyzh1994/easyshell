@@ -1,15 +1,7 @@
 package cn.oyzh.easyshell.event.db.schema;
 
-import cn.oyzh.easyshell.dameng.schema.DamengSchema;
-import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.event.db.query.ShellDBQueryAddEvent;
-import cn.oyzh.easyshell.event.db.query.ShellDBQueryDeletedEvent;
-import cn.oyzh.easyshell.event.db.query.ShellDBQueryOpenEvent;
-import cn.oyzh.easyshell.event.db.query.ShellDBQueryRenamedEvent;
-import cn.oyzh.easyshell.trees.dameng.root.ShellDamengRootTreeItem;
-import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
+import cn.oyzh.fx.db.DBName;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
-import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
 import cn.oyzh.event.EventUtil;
 
 /**
@@ -42,7 +34,7 @@ public class ShellDBSchemaEventUtil {
      * @param connectItem 连接节点
      * @param schema      模式
      */
-    public static void schemaAdded(ShellDBTreeItem<?,?> connectItem, DamengSchema schema) {
+    public static void schemaAdded(ShellDBTreeItem<?, ?> connectItem, DBName schema) {
         ShellDBSchemaAddedEvent event = new ShellDBSchemaAddedEvent();
         event.data(schema);
         event.setConnectItem(connectItem);
@@ -55,7 +47,7 @@ public class ShellDBSchemaEventUtil {
      * @param connectItem 连接节点
      * @param schema      模式
      */
-    public static void schemaUpdated(ShellDBTreeItem<?,?> connectItem, DamengSchema schema) {
+    public static void schemaUpdated(ShellDBTreeItem<?, ?> connectItem, DBName schema) {
         ShellDBSchemaUpdatedEvent event = new ShellDBSchemaUpdatedEvent();
         event.data(schema);
         event.setConnectItem(connectItem);

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.mysql.procedure;
 
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
 import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
@@ -61,7 +62,7 @@ public class ShellMysqlProceduresTreeItem extends ShellDBProcedureGroupTreeItem<
     private void add() {
         MysqlProcedure procedure = new MysqlProcedure();
         procedure.setDbName(this.dbName());
-        ShellMysqlEventUtil.designProcedure(procedure, this.parent());
+        ShellDBProcedureEventUtil.designProcedure(procedure, this.parent());
     }
 
     /**

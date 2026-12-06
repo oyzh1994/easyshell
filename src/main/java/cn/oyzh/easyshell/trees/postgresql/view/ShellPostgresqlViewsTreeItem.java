@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.postgresql.view;
 
+import cn.oyzh.easyshell.event.db.view.ShellDBViewEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
@@ -64,7 +65,7 @@ public class ShellPostgresqlViewsTreeItem extends ShellDBViewGroupTreeItem<Shell
         PostgresqlView view = new PostgresqlView();
         view.setDbName(this.dbName());
         view.setSchema(this.schema());
-        ShellPostgresqlEventUtil.designView(view, this.parent());
+        ShellDBViewEventUtil.designView(view, this.parent());
     }
 
     /**

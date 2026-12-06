@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.dameng.schema;
 
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaEventUtil;
 import cn.oyzh.easyshell.dameng.schema.DamengSchema;
 import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
 import cn.oyzh.easyshell.trees.dameng.root.ShellDamengRootTreeItem;
@@ -53,7 +54,7 @@ public class ShellDamengSchemaUpdateController extends StageController {
             schema.setName(this.name.getText());
             // 修改数据库
             if (this.connectItem.alterSchema(schema)) {
-                ShellDamengEventUtil.schemaUpdated(this.connectItem, schema);
+                ShellDBSchemaEventUtil.schemaUpdated(this.connectItem, schema);
                 this.closeWindow();
             } else {
                 MessageBox.warn(I18nHelper.operationFail(), this.getWindow());

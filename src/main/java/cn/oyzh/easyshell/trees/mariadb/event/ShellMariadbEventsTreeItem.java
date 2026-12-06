@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.mariadb.event;
 
+import cn.oyzh.easyshell.event.db.event.ShellDBEventEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBEventTreeItem;
 import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
@@ -61,7 +62,7 @@ public class ShellMariadbEventsTreeItem extends ShellDBEventGroupTreeItem<ShellD
     private void add() {
         MariadbEvent event = new MariadbEvent();
         event.setDbName(this.dbName());
-        ShellMariadbEventUtil.designEvent(event, this.parent());
+        ShellDBEventEventUtil.designEvent(event, this.parent());
     }
 
     /**

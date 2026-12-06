@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.mariadb.procedure;
 
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
 import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
@@ -61,7 +62,7 @@ public class ShellMariadbProceduresTreeItem extends ShellDBProcedureGroupTreeIte
     private void add() {
         MariadbProcedure procedure = new MariadbProcedure();
         procedure.setDbName(this.dbName());
-        ShellMariadbEventUtil.designProcedure(procedure, this.parent());
+        ShellDBProcedureEventUtil.designProcedure(procedure, this.parent());
     }
 
     /**

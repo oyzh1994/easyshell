@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.mariadb.view;
 
+import cn.oyzh.easyshell.event.db.view.ShellDBViewEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
@@ -61,7 +62,7 @@ public class ShellMariadbViewsTreeItem extends ShellDBViewGroupTreeItem<ShellDBO
     private void add() {
         MariadbView view = new MariadbView();
         view.setDbName(this.dbName());
-        ShellMariadbEventUtil.designView(view, this.parent());
+        ShellDBViewEventUtil.designView(view, this.parent());
     }
 
     /**

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.sqlserver.view;
 
+import cn.oyzh.easyshell.event.db.view.ShellDBViewEventUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.generator.view.SqlServerViewAlertSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.generator.view.SqlServerViewCreateSqlGenerator;
@@ -230,7 +231,7 @@ public class ShellSqlServerViewDesignTabController extends RichTabController {
                 this.initDBListener();
             } else {// 修改视图
                 this.dbItem.alertView(tempView);
-                ShellSqlServerEventUtil.viewAlerted(viewName, this.dbItem);
+                ShellDBViewEventUtil.viewAlerted(viewName, this.dbItem);
             }
             // 重置保存标志位
             this.unsaved = false;

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.postgresql.sequence;
 
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBSequenceTreeItem;
 import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
@@ -64,7 +65,7 @@ public class ShellPostgresqlSequencesTreeItem extends ShellDBSequenceGroupTreeIt
         PostgresqlSequence sequence = new PostgresqlSequence();
         sequence.setDbName(this.dbName());
         sequence.setSchema(this.schema());
-        ShellPostgresqlEventUtil.designSequence(sequence, this.parent());
+        ShellDBSequenceEventUtil.designSequence(sequence, this.parent());
     }
 
     /**

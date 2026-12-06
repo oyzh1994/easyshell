@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.mysql.table;
 
+import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
@@ -93,13 +94,13 @@ public class ShellMysqlTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectT
 
     @Override
     public void open() {
-        ShellMysqlEventUtil.tableOpen(this, this.dbItem());
+        ShellDBTableEventUtil.tableOpen(this, this.dbItem());
     }
 
     @Override
     public void design() {
         this.reloadChild();
-        ShellMysqlEventUtil.designTable(this.value(), this.dbItem());
+        ShellDBTableEventUtil.designTable(this.value(), this.dbItem());
     }
 
     @Override
@@ -107,7 +108,7 @@ public class ShellMysqlTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectT
         try {
             if (MessageBox.confirm(ShellI18nHelper.confirmClearTable(this.tableName()), this.getWindow())) {
                 this.dbItem().clearTable(this.tableName());
-                ShellMysqlEventUtil.tableCleared(this, this.dbItem());
+                ShellDBTableEventUtil.tableCleared(this, this.dbItem());
             }
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
@@ -119,7 +120,7 @@ public class ShellMysqlTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectT
         if (MessageBox.confirm(ShellI18nHelper.confirmTruncateTable(this.tableName()), this.getWindow())) {
             try {
                 this.dbItem().truncateTable(this.tableName());
-                ShellMysqlEventUtil.tableTruncated(this, this.dbItem());
+                ShellDBTableEventUtil.tableTruncated(this, this.dbItem());
             } catch (Exception ex) {
                 MessageBox.exception(ex, this.getWindow());
             }
@@ -136,20 +137,20 @@ public class ShellMysqlTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectT
         this.dbItem().dropTable(this.tableName());
     }
 
-    @Override
-    protected void onDropped() {
-        ShellMysqlEventUtil.tableDropped(this, this.dbItem());
-    }
+    // 已由父类 ShellDBTableTreeItem 的统一实现取代（含统一事件发布），原文注释保留待清理。
+//    protected void onDropped() {
+//        ShellMysqlEventUtil.tableDropped(this, this.dbItem());
+//    }
 
     @Override
     protected void renameObject(String oldName, String newName) {
         this.dbItem().renameTable(oldName, newName);
     }
 
-    @Override
-    protected void onRenamed(String oldName, String newName) {
-        ShellMysqlEventUtil.tableRenamed(oldName, newName, this.dbItem());
-    }
+    // 已由父类 ShellDBTableTreeItem 的统一实现取代（含统一事件发布），原文注释保留待清理。
+//    protected void onRenamed(String oldName, String newName) {
+//        ShellMysqlEventUtil.tableRenamed(oldName, newName, this.dbItem());
+//    }
 
     @Override
     public void dump() {
@@ -182,17 +183,13 @@ public class ShellMysqlTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectT
         }
     }
 
-    @Override
-    public void showInfo() {
-        ShellInfoViewFactory.tableInfo(this::loadTableInfo);
-    }
+    // 已由父类 ShellDBTableTreeItem 的统一实现取代，原文注释保留待清理。
+//    public void showInfo() {
+//        ShellInfoViewFactory.tableInfo(this::loadTableInfo);
+//    }
 
-    /**
-     * 加载表信息
-     *
-     * @return 表信息
-     */
-    private ShellInfoTable loadTableInfo() {
+    @Override
+    protected ShellInfoTable loadTableInfo() {
         MysqlTable table = this.dbItem().selectTable(this.tableName());
         if (table == null) {
             return null;

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.sqlserver.view;
 
+import cn.oyzh.easyshell.event.db.view.ShellDBViewEventUtil;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
@@ -103,12 +104,12 @@ public class ShellSqlServerViewTreeItem extends ShellDBViewTreeItem<ShellDBObjec
 
     @Override
     public void open() {
-        ShellSqlServerEventUtil.viewOpen(this, this.dbItem());
+        ShellDBViewEventUtil.viewOpen(this, this.dbItem());
     }
 
     @Override
     public void design() {
-        ShellSqlServerEventUtil.designView(this.value(), this.dbItem());
+        ShellDBViewEventUtil.designView(this.value(), this.dbItem());
     }
 
     @Override
@@ -121,20 +122,20 @@ public class ShellSqlServerViewTreeItem extends ShellDBViewTreeItem<ShellDBObjec
         this.dbItem().dropView(this.value());
     }
 
-    @Override
-    protected void onDropped() {
-        ShellSqlServerEventUtil.dropView(this);
-    }
+    // 已由父类 ShellDBViewTreeItem 的统一实现取代（含统一事件发布），原文注释保留待清理。
+//    protected void onDropped() {
+//        ShellSqlServerEventUtil.dropView(this);
+//    }
 
     @Override
     protected void renameObject(String oldName, String newName) {
         this.dbItem().renameView(oldName, newName);
     }
 
-    @Override
-    protected void onRenamed(String oldName, String newName) {
-        ShellSqlServerEventUtil.viewRenamed(oldName, newName, this.dbItem());
-    }
+    // 已由父类 ShellDBViewTreeItem 的统一实现取代（含统一事件发布），原文注释保留待清理。
+//    protected void onRenamed(String oldName, String newName) {
+//        ShellSqlServerEventUtil.viewRenamed(oldName, newName, this.dbItem());
+//    }
 
     @Override
     public void cloneObject() {
@@ -155,17 +156,13 @@ public class ShellSqlServerViewTreeItem extends ShellDBViewTreeItem<ShellDBObjec
         }
     }
 
-    @Override
-    public void showInfo() {
-        ShellInfoViewFactory.viewInfo(this::loadViewInfo);
-    }
+    // 已由父类 ShellDBViewTreeItem 的统一实现取代，原文注释保留待清理。
+//    public void showInfo() {
+//        ShellInfoViewFactory.viewInfo(this::loadViewInfo);
+//    }
 
-    /**
-     * 加载视图信息
-     *
-     * @return 视图信息
-     */
-    private ShellInfoDefinition loadViewInfo() {
+    @Override
+    protected ShellInfoDefinition loadViewInfo() {
         SqlServerView view = this.dbItem().selectView(this.viewName());
         if (view == null) {
             return null;

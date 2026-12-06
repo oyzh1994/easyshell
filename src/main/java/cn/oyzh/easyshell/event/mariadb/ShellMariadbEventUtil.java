@@ -1,47 +1,7 @@
 package cn.oyzh.easyshell.event.mariadb;
 
-import cn.oyzh.easyshell.mariadb.database.MariadbDatabase;
-import cn.oyzh.easyshell.mariadb.event.MariadbEvent;
-import cn.oyzh.easyshell.mariadb.function.MariadbFunction;
-import cn.oyzh.easyshell.mariadb.procedure.MariadbProcedure;
-import cn.oyzh.easyshell.mariadb.table.MariadbTable;
-import cn.oyzh.easyshell.mariadb.view.MariadbView;
-import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
-import cn.oyzh.easyshell.trees.mariadb.event.ShellMariadbEventTreeItem;
-import cn.oyzh.easyshell.trees.mariadb.function.ShellMariadbFunctionTreeItem;
-import cn.oyzh.easyshell.trees.mariadb.procedure.ShellMariadbProcedureTreeItem;
-import cn.oyzh.easyshell.trees.mariadb.query.ShellMariadbQueryTreeItem;
-import cn.oyzh.easyshell.trees.mariadb.root.ShellMariadbRootTreeItem;
-import cn.oyzh.easyshell.trees.mariadb.table.ShellMariadbTableTreeItem;
-import cn.oyzh.easyshell.trees.mariadb.view.ShellMariadbViewTreeItem;
-import cn.oyzh.easyshell.event.db.event.ShellDBEventDesignEvent;
-import cn.oyzh.easyshell.event.db.event.ShellDBEventDroppedEvent;
-import cn.oyzh.easyshell.event.db.event.ShellDBEventRenamedEvent;
-import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDesignEvent;
-import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDroppedEvent;
-import cn.oyzh.easyshell.event.db.function.ShellDBFunctionRenamedEvent;
-import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDesignEvent;
-import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDroppedEvent;
-import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureRenamedEvent;
-import cn.oyzh.easyshell.event.db.query.ShellDBQueryRenamedEvent;
-import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaAddedEvent;
 //import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaClosedEvent;
 //import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaDroppedEvent;
-import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaUpdatedEvent;
-import cn.oyzh.easyshell.event.db.table.ShellDBTableAlertedEvent;
-import cn.oyzh.easyshell.event.db.table.ShellDBTableClearedEvent;
-import cn.oyzh.easyshell.event.db.table.ShellDBTableDesignEvent;
-import cn.oyzh.easyshell.event.db.table.ShellDBTableDroppedEvent;
-import cn.oyzh.easyshell.event.db.table.ShellDBTableOpenEvent;
-import cn.oyzh.easyshell.event.db.table.ShellDBTableRenamedEvent;
-import cn.oyzh.easyshell.event.db.table.ShellDBTableTruncatedEvent;
-import cn.oyzh.easyshell.event.db.terminal.ShellDBTerminalOpenEvent;
-import cn.oyzh.easyshell.event.db.view.ShellDBViewAlertedEvent;
-import cn.oyzh.easyshell.event.db.view.ShellDBViewDesignEvent;
-import cn.oyzh.easyshell.event.db.view.ShellDBViewDroppedEvent;
-import cn.oyzh.easyshell.event.db.view.ShellDBViewOpenEvent;
-import cn.oyzh.easyshell.event.db.view.ShellDBViewRenamedEvent;
-import cn.oyzh.event.EventUtil;
 
 /**
  * MariaDB事件工具
@@ -62,12 +22,19 @@ public class ShellMariadbEventUtil {
      * @param item   表节点
      * @param dbItem 数据库节点
      */
-    public static void tableOpen(ShellMariadbTableTreeItem item, ShellMariadbDatabaseTreeItem dbItem) {
-        ShellDBTableOpenEvent event = new ShellDBTableOpenEvent();
-        event.data(item);
-        event.setDbItem(dbItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 表打开事件
+//     *
+//     * @param item   表节点
+//     * @param dbItem 数据库节点
+//     */
+//    public static void tableOpen(ShellMariadbTableTreeItem item, ShellMariadbDatabaseTreeItem dbItem) {
+//        ShellDBTableOpenEvent event = new ShellDBTableOpenEvent();
+//        event.data(item);
+//        event.setDbItem(dbItem);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 表结构变更事件
@@ -75,12 +42,19 @@ public class ShellMariadbEventUtil {
      * @param tableName 表名称
      * @param dbItem    数据库节点
      */
-    public static void tableAlerted(String tableName, ShellMariadbDatabaseTreeItem dbItem) {
-        ShellDBTableAlertedEvent event = new ShellDBTableAlertedEvent();
-        event.data(tableName);
-        event.setDbItem(dbItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 表结构变更事件
+//     *
+//     * @param tableName 表名称
+//     * @param dbItem    数据库节点
+//     */
+//    public static void tableAlerted(String tableName, ShellMariadbDatabaseTreeItem dbItem) {
+//        ShellDBTableAlertedEvent event = new ShellDBTableAlertedEvent();
+//        event.data(tableName);
+//        event.setDbItem(dbItem);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 表重命名事件
@@ -89,13 +63,21 @@ public class ShellMariadbEventUtil {
      * @param newTableName 新表名称
      * @param dbItem       数据库节点
      */
-    public static void tableRenamed(String tableName, String newTableName, ShellMariadbDatabaseTreeItem dbItem) {
-        ShellDBTableRenamedEvent event = new ShellDBTableRenamedEvent();
-        event.setDbItem(dbItem);
-        event.data(tableName);
-        event.setNewTableName(newTableName);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类统一调用），原文注释保留待清理。
+//    /**
+//     * 表重命名事件
+//     *
+//     * @param tableName    表名称
+//     * @param newTableName 新表名称
+//     * @param dbItem       数据库节点
+//     */
+//    public static void tableRenamed(String tableName, String newTableName, ShellMariadbDatabaseTreeItem dbItem) {
+//        ShellDBTableRenamedEvent event = new ShellDBTableRenamedEvent();
+//        event.setDbItem(dbItem);
+//        event.data(tableName);
+//        event.setNewTableName(newTableName);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 视图重命名事件
@@ -104,13 +86,21 @@ public class ShellMariadbEventUtil {
      * @param newViewName 新视图名称
      * @param dbItem      数据库节点
      */
-    public static void viewRenamed(String viewName, String newViewName, ShellMariadbDatabaseTreeItem dbItem) {
-        ShellDBViewRenamedEvent event = new ShellDBViewRenamedEvent();
-        event.setDbItem(dbItem);
-        event.data(viewName);
-        event.setNewViewName(newViewName);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类统一调用），原文注释保留待清理。
+//    /**
+//     * 视图重命名事件
+//     *
+//     * @param viewName    视图名称
+//     * @param newViewName 新视图名称
+//     * @param dbItem      数据库节点
+//     */
+//    public static void viewRenamed(String viewName, String newViewName, ShellMariadbDatabaseTreeItem dbItem) {
+//        ShellDBViewRenamedEvent event = new ShellDBViewRenamedEvent();
+//        event.setDbItem(dbItem);
+//        event.data(viewName);
+//        event.setNewViewName(newViewName);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 事件重命名事件
@@ -119,13 +109,21 @@ public class ShellMariadbEventUtil {
      * @param newEventName 新事件名称
      * @param dbItem       数据库节点
      */
-    public static void eventRenamed(String eventName, String newEventName, ShellMariadbDatabaseTreeItem dbItem) {
-        ShellDBEventRenamedEvent event = new ShellDBEventRenamedEvent();
-        event.setDbItem(dbItem);
-        event.data(eventName);
-        event.setNewEventName(newEventName);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类统一调用），原文注释保留待清理。
+//    /**
+//     * 事件重命名事件
+//     *
+//     * @param eventName    事件名称
+//     * @param newEventName 新事件名称
+//     * @param dbItem       数据库节点
+//     */
+//    public static void eventRenamed(String eventName, String newEventName, ShellMariadbDatabaseTreeItem dbItem) {
+//        ShellDBEventRenamedEvent event = new ShellDBEventRenamedEvent();
+//        event.setDbItem(dbItem);
+//        event.data(eventName);
+//        event.setNewEventName(newEventName);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 函数重命名事件
@@ -134,13 +132,21 @@ public class ShellMariadbEventUtil {
      * @param newFunctionName 新函数名称
      * @param dbItem          数据库节点
      */
-    public static void functionRenamed(String functionName, String newFunctionName, ShellMariadbDatabaseTreeItem dbItem) {
-        ShellDBFunctionRenamedEvent event = new ShellDBFunctionRenamedEvent();
-        event.setDbItem(dbItem);
-        event.data(functionName);
-        event.setNewFunctionName(newFunctionName);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类统一调用），原文注释保留待清理。
+//    /**
+//     * 函数重命名事件
+//     *
+//     * @param functionName    函数名称
+//     * @param newFunctionName 新函数名称
+//     * @param dbItem          数据库节点
+//     */
+//    public static void functionRenamed(String functionName, String newFunctionName, ShellMariadbDatabaseTreeItem dbItem) {
+//        ShellDBFunctionRenamedEvent event = new ShellDBFunctionRenamedEvent();
+//        event.setDbItem(dbItem);
+//        event.data(functionName);
+//        event.setNewFunctionName(newFunctionName);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 存储过程重命名事件
@@ -149,13 +155,21 @@ public class ShellMariadbEventUtil {
      * @param newProcedureName 新存储过程名称
      * @param dbItem           数据库节点
      */
-    public static void procedureRenamed(String procedureName, String newProcedureName, ShellMariadbDatabaseTreeItem dbItem) {
-        ShellDBProcedureRenamedEvent event = new ShellDBProcedureRenamedEvent();
-        event.setDbItem(dbItem);
-        event.data(procedureName);
-        event.setNewProcedureName(newProcedureName);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类统一调用），原文注释保留待清理。
+//    /**
+//     * 存储过程重命名事件
+//     *
+//     * @param procedureName    存储过程名称
+//     * @param newProcedureName 新存储过程名称
+//     * @param dbItem           数据库节点
+//     */
+//    public static void procedureRenamed(String procedureName, String newProcedureName, ShellMariadbDatabaseTreeItem dbItem) {
+//        ShellDBProcedureRenamedEvent event = new ShellDBProcedureRenamedEvent();
+//        event.setDbItem(dbItem);
+//        event.data(procedureName);
+//        event.setNewProcedureName(newProcedureName);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 表清空事件
@@ -163,12 +177,19 @@ public class ShellMariadbEventUtil {
      * @param tableItem 表节点
      * @param dbItem    数据库节点
      */
-    public static void tableCleared(ShellMariadbTableTreeItem tableItem, ShellMariadbDatabaseTreeItem dbItem) {
-        ShellDBTableClearedEvent event = new ShellDBTableClearedEvent();
-        event.setDbItem(dbItem);
-        event.data(tableItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 表清空事件
+//     *
+//     * @param tableItem 表节点
+//     * @param dbItem    数据库节点
+//     */
+//    public static void tableCleared(ShellMariadbTableTreeItem tableItem, ShellMariadbDatabaseTreeItem dbItem) {
+//        ShellDBTableClearedEvent event = new ShellDBTableClearedEvent();
+//        event.setDbItem(dbItem);
+//        event.data(tableItem);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 表截断事件
@@ -176,12 +197,19 @@ public class ShellMariadbEventUtil {
      * @param tableItem 表节点
      * @param dbItem    数据库节点
      */
-    public static void tableTruncated(ShellMariadbTableTreeItem tableItem, ShellMariadbDatabaseTreeItem dbItem) {
-        ShellDBTableTruncatedEvent event = new ShellDBTableTruncatedEvent();
-        event.setDbItem(dbItem);
-        event.data(tableItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 表截断事件
+//     *
+//     * @param tableItem 表节点
+//     * @param dbItem    数据库节点
+//     */
+//    public static void tableTruncated(ShellMariadbTableTreeItem tableItem, ShellMariadbDatabaseTreeItem dbItem) {
+//        ShellDBTableTruncatedEvent event = new ShellDBTableTruncatedEvent();
+//        event.setDbItem(dbItem);
+//        event.data(tableItem);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 表删除事件
@@ -189,12 +217,19 @@ public class ShellMariadbEventUtil {
      * @param tableItem 表节点
      * @param dbItem    数据库节点
      */
-    public static void tableDropped(ShellMariadbTableTreeItem tableItem, ShellMariadbDatabaseTreeItem dbItem) {
-        ShellDBTableDroppedEvent event = new ShellDBTableDroppedEvent();
-        event.setDbItem(dbItem);
-        event.data(tableItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类统一调用），原文注释保留待清理。
+//    /**
+//     * 表删除事件
+//     *
+//     * @param tableItem 表节点
+//     * @param dbItem    数据库节点
+//     */
+//    public static void tableDropped(ShellMariadbTableTreeItem tableItem, ShellMariadbDatabaseTreeItem dbItem) {
+//        ShellDBTableDroppedEvent event = new ShellDBTableDroppedEvent();
+//        event.setDbItem(dbItem);
+//        event.data(tableItem);
+//        EventUtil.post(event);
+//    }
 
     // 旧实现：与 ShellDBSchemaEventUtil/ShellDBDatabaseEventUtil 的通用实现完全一致，已统一到 trees/db/scope 两个基类的默认回调，原文注释保留待清理
 //    /**
@@ -214,12 +249,19 @@ public class ShellMariadbEventUtil {
      * @param connectItem 连接节点
      * @param database    数据库
      */
-    public static void databaseAdded(ShellMariadbRootTreeItem connectItem, MariadbDatabase database) {
-        ShellDBSchemaAddedEvent event = new ShellDBSchemaAddedEvent();
-        event.data(database);
-        event.setConnectItem(connectItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 数据库新增事件
+//     *
+//     * @param connectItem 连接节点
+//     * @param database    数据库
+//     */
+//    public static void databaseAdded(ShellMariadbRootTreeItem connectItem, MariadbDatabase database) {
+//        ShellDBSchemaAddedEvent event = new ShellDBSchemaAddedEvent();
+//        event.data(database);
+//        event.setConnectItem(connectItem);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 数据库更新事件
@@ -227,12 +269,19 @@ public class ShellMariadbEventUtil {
      * @param connectItem 连接节点
      * @param database    数据库
      */
-    public static void databaseUpdated(ShellMariadbRootTreeItem connectItem, MariadbDatabase database) {
-        ShellDBSchemaUpdatedEvent event = new ShellDBSchemaUpdatedEvent();
-        event.data(database);
-        event.setConnectItem(connectItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 数据库更新事件
+//     *
+//     * @param connectItem 连接节点
+//     * @param database    数据库
+//     */
+//    public static void databaseUpdated(ShellMariadbRootTreeItem connectItem, MariadbDatabase database) {
+//        ShellDBSchemaUpdatedEvent event = new ShellDBSchemaUpdatedEvent();
+//        event.data(database);
+//        event.setConnectItem(connectItem);
+//        EventUtil.post(event);
+//    }
 
     // 旧实现：与 ShellDBSchemaEventUtil/ShellDBDatabaseEventUtil 的通用实现完全一致，已统一到 trees/db/scope 两个基类的默认回调，原文注释保留待清理
 //    /**
@@ -287,12 +336,19 @@ public class ShellMariadbEventUtil {
      * @param item      查询节点
      * @param queryName 查询名称
      */
-    public static void queryRenamed(ShellMariadbQueryTreeItem item, String queryName) {
-        ShellDBQueryRenamedEvent event = new ShellDBQueryRenamedEvent();
-        event.data(item);
-        event.setQueryName(queryName);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 查询重命名事件
+//     *
+//     * @param item      查询节点
+//     * @param queryName 查询名称
+//     */
+//    public static void queryRenamed(ShellMariadbQueryTreeItem item, String queryName) {
+//        ShellDBQueryRenamedEvent event = new ShellDBQueryRenamedEvent();
+//        event.data(item);
+//        event.setQueryName(queryName);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 视图打开事件
@@ -300,12 +356,19 @@ public class ShellMariadbEventUtil {
      * @param item   视图节点
      * @param dbItem 数据库节点
      */
-    public static void viewOpen(ShellMariadbViewTreeItem item, ShellMariadbDatabaseTreeItem dbItem) {
-        ShellDBViewOpenEvent event = new ShellDBViewOpenEvent();
-        event.data(item);
-        event.setDbItem(dbItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 视图打开事件
+//     *
+//     * @param item   视图节点
+//     * @param dbItem 数据库节点
+//     */
+//    public static void viewOpen(ShellMariadbViewTreeItem item, ShellMariadbDatabaseTreeItem dbItem) {
+//        ShellDBViewOpenEvent event = new ShellDBViewOpenEvent();
+//        event.data(item);
+//        event.setDbItem(dbItem);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 函数设计事件
@@ -313,12 +376,19 @@ public class ShellMariadbEventUtil {
      * @param function 函数
      * @param dbItem   数据库节点
      */
-    public static void designFunction(MariadbFunction function, ShellMariadbDatabaseTreeItem dbItem) {
-        ShellDBFunctionDesignEvent event = new ShellDBFunctionDesignEvent();
-        event.data(function);
-        event.setDbItem(dbItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 函数设计事件
+//     *
+//     * @param function 函数
+//     * @param dbItem   数据库节点
+//     */
+//    public static void designFunction(MariadbFunction function, ShellMariadbDatabaseTreeItem dbItem) {
+//        ShellDBFunctionDesignEvent event = new ShellDBFunctionDesignEvent();
+//        event.data(function);
+//        event.setDbItem(dbItem);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 存储过程设计事件
@@ -326,12 +396,19 @@ public class ShellMariadbEventUtil {
      * @param procedure 存储过程
      * @param dbItem    数据库节点
      */
-    public static void designProcedure(MariadbProcedure procedure, ShellMariadbDatabaseTreeItem dbItem) {
-        ShellDBProcedureDesignEvent event = new ShellDBProcedureDesignEvent();
-        event.data(procedure);
-        event.setDbItem(dbItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 存储过程设计事件
+//     *
+//     * @param procedure 存储过程
+//     * @param dbItem    数据库节点
+//     */
+//    public static void designProcedure(MariadbProcedure procedure, ShellMariadbDatabaseTreeItem dbItem) {
+//        ShellDBProcedureDesignEvent event = new ShellDBProcedureDesignEvent();
+//        event.data(procedure);
+//        event.setDbItem(dbItem);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 事件设计事件
@@ -339,12 +416,19 @@ public class ShellMariadbEventUtil {
      * @param event  事件
      * @param dbItem 数据库节点
      */
-    public static void designEvent(MariadbEvent event, ShellMariadbDatabaseTreeItem dbItem) {
-        ShellDBEventDesignEvent event1 = new ShellDBEventDesignEvent();
-        event1.data(event);
-        event1.setDbItem(dbItem);
-        EventUtil.post(event1);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 事件设计事件
+//     *
+//     * @param event  事件
+//     * @param dbItem 数据库节点
+//     */
+//    public static void designEvent(MariadbEvent event, ShellMariadbDatabaseTreeItem dbItem) {
+//        ShellDBEventDesignEvent event1 = new ShellDBEventDesignEvent();
+//        event1.data(event);
+//        event1.setDbItem(dbItem);
+//        EventUtil.post(event1);
+//    }
 
     /**
      * 视图变更事件
@@ -352,12 +436,19 @@ public class ShellMariadbEventUtil {
      * @param viewName 视图名称
      * @param dbItem   数据库节点
      */
-    public static void viewAlerted(String viewName, ShellMariadbDatabaseTreeItem dbItem) {
-        ShellDBViewAlertedEvent event = new ShellDBViewAlertedEvent();
-        event.data(viewName);
-        event.setDbItem(dbItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 视图变更事件
+//     *
+//     * @param viewName 视图名称
+//     * @param dbItem   数据库节点
+//     */
+//    public static void viewAlerted(String viewName, ShellMariadbDatabaseTreeItem dbItem) {
+//        ShellDBViewAlertedEvent event = new ShellDBViewAlertedEvent();
+//        event.data(viewName);
+//        event.setDbItem(dbItem);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 视图设计事件
@@ -365,56 +456,87 @@ public class ShellMariadbEventUtil {
      * @param dbView 视图
      * @param dbItem 数据库节点
      */
-    public static void designView(MariadbView dbView, ShellMariadbDatabaseTreeItem dbItem) {
-        ShellDBViewDesignEvent event = new ShellDBViewDesignEvent();
-        event.data(dbView);
-        event.setDbItem(dbItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 视图设计事件
+//     *
+//     * @param dbView 视图
+//     * @param dbItem 数据库节点
+//     */
+//    public static void designView(MariadbView dbView, ShellMariadbDatabaseTreeItem dbItem) {
+//        ShellDBViewDesignEvent event = new ShellDBViewDesignEvent();
+//        event.data(dbView);
+//        event.setDbItem(dbItem);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 视图删除事件
      *
      * @param treeItem 视图节点
      */
-    public static void dropView(ShellMariadbViewTreeItem treeItem) {
-        ShellDBViewDroppedEvent event = new ShellDBViewDroppedEvent();
-        event.data(treeItem);
-        EventUtil.postSync(event);
-    }
+    // 已由 db 层统一事件工具取代（父类统一调用），原文注释保留待清理。
+//    /**
+//     * 视图删除事件
+//     *
+//     * @param treeItem 视图节点
+//     */
+//    public static void dropView(ShellMariadbViewTreeItem treeItem) {
+//        ShellDBViewDroppedEvent event = new ShellDBViewDroppedEvent();
+//        event.data(treeItem);
+//        EventUtil.postSync(event);
+//    }
 
     /**
      * 函数删除事件
      *
      * @param treeItem 函数节点
      */
-    public static void dropFunction(ShellMariadbFunctionTreeItem treeItem) {
-        ShellDBFunctionDroppedEvent event = new ShellDBFunctionDroppedEvent();
-        event.data(treeItem);
-        EventUtil.postSync(event);
-    }
+    // 已由 db 层统一事件工具取代（父类统一调用），原文注释保留待清理。
+//    /**
+//     * 函数删除事件
+//     *
+//     * @param treeItem 函数节点
+//     */
+//    public static void dropFunction(ShellMariadbFunctionTreeItem treeItem) {
+//        ShellDBFunctionDroppedEvent event = new ShellDBFunctionDroppedEvent();
+//        event.data(treeItem);
+//        EventUtil.postSync(event);
+//    }
 
     /**
      * 存储过程删除事件
      *
      * @param treeItem 存储过程节点
      */
-    public static void dropProcedure(ShellMariadbProcedureTreeItem treeItem) {
-        ShellDBProcedureDroppedEvent event = new ShellDBProcedureDroppedEvent();
-        event.data(treeItem);
-        EventUtil.postSync(event);
-    }
+    // 已由 db 层统一事件工具取代（父类统一调用），原文注释保留待清理。
+//    /**
+//     * 存储过程删除事件
+//     *
+//     * @param treeItem 存储过程节点
+//     */
+//    public static void dropProcedure(ShellMariadbProcedureTreeItem treeItem) {
+//        ShellDBProcedureDroppedEvent event = new ShellDBProcedureDroppedEvent();
+//        event.data(treeItem);
+//        EventUtil.postSync(event);
+//    }
 
     /**
      * 事件删除事件
      *
      * @param treeItem 事件节点
      */
-    public static void dropEvent(ShellMariadbEventTreeItem treeItem) {
-        ShellDBEventDroppedEvent event = new ShellDBEventDroppedEvent();
-        event.data(treeItem);
-        EventUtil.postSync(event);
-    }
+    // 已由 db 层统一事件工具取代（父类统一调用），原文注释保留待清理。
+//    /**
+//     * 事件删除事件
+//     *
+//     * @param treeItem 事件节点
+//     */
+//    public static void dropEvent(ShellMariadbEventTreeItem treeItem) {
+//        ShellDBEventDroppedEvent event = new ShellDBEventDroppedEvent();
+//        event.data(treeItem);
+//        EventUtil.postSync(event);
+//    }
 
     /**
      * 表设计事件
@@ -422,12 +544,19 @@ public class ShellMariadbEventUtil {
      * @param table  表
      * @param dbItem 数据库节点
      */
-    public static void designTable(MariadbTable table, ShellMariadbDatabaseTreeItem dbItem) {
-        ShellDBTableDesignEvent event = new ShellDBTableDesignEvent();
-        event.data(table);
-        event.setDbItem(dbItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 表设计事件
+//     *
+//     * @param table  表
+//     * @param dbItem 数据库节点
+//     */
+//    public static void designTable(MariadbTable table, ShellMariadbDatabaseTreeItem dbItem) {
+//        ShellDBTableDesignEvent event = new ShellDBTableDesignEvent();
+//        event.data(table);
+//        event.setDbItem(dbItem);
+//        EventUtil.post(event);
+//    }
 
     //    public static void printSql(String sql, ShellConnect connect) {
     //        ShellPrintSqlEvent event = new ShellPrintSqlEvent();
@@ -441,10 +570,16 @@ public class ShellMariadbEventUtil {
      *
      * @param dbItem 数据库节点
      */
-    public static void terminalOpen(ShellMariadbDatabaseTreeItem dbItem) {
-        ShellDBTerminalOpenEvent event = new ShellDBTerminalOpenEvent();
-        event.data(dbItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 终端打开事件
+//     *
+//     * @param dbItem 数据库节点
+//     */
+//    public static void terminalOpen(ShellMariadbDatabaseTreeItem dbItem) {
+//        ShellDBTerminalOpenEvent event = new ShellDBTerminalOpenEvent();
+//        event.data(dbItem);
+//        EventUtil.post(event);
+//    }
 
 }

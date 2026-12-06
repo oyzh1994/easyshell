@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.mariadb.table;
 
+import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
@@ -88,7 +89,7 @@ public class ShellMariadbTablesTreeItem extends ShellDBTableGroupTreeItem<ShellD
     private void addTable() {
         MariadbTable table = new MariadbTable();
         table.setDbName(this.dbName());
-        ShellMariadbEventUtil.designTable(table, this.parent());
+        ShellDBTableEventUtil.designTable(table, this.parent());
     }
 
     /**

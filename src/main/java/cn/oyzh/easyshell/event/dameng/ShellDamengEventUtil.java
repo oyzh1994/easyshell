@@ -1,45 +1,7 @@
 package cn.oyzh.easyshell.event.dameng;
 
-import cn.oyzh.easyshell.dameng.function.DamengFunction;
-import cn.oyzh.easyshell.dameng.procedure.DamengProcedure;
-import cn.oyzh.easyshell.dameng.schema.DamengSchema;
-import cn.oyzh.easyshell.dameng.sequence.DamengSequence;
-import cn.oyzh.easyshell.dameng.table.DamengTable;
-import cn.oyzh.easyshell.dameng.view.DamengView;
-import cn.oyzh.easyshell.trees.dameng.function.ShellDamengFunctionTreeItem;
-import cn.oyzh.easyshell.trees.dameng.procedure.ShellDamengProcedureTreeItem;
-import cn.oyzh.easyshell.trees.dameng.root.ShellDamengRootTreeItem;
-import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
-import cn.oyzh.easyshell.trees.dameng.sequence.ShellDamengSequenceTreeItem;
-import cn.oyzh.easyshell.trees.dameng.table.ShellDamengTableTreeItem;
-import cn.oyzh.easyshell.trees.dameng.view.ShellDamengViewTreeItem;
-import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDesignEvent;
-import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDroppedEvent;
-import cn.oyzh.easyshell.event.db.function.ShellDBFunctionRenamedEvent;
-import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDesignEvent;
-import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDroppedEvent;
-import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureRenamedEvent;
-import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaAddedEvent;
 //import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaClosedEvent;
 //import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaDroppedEvent;
-import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaUpdatedEvent;
-import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceDesignEvent;
-import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceDroppedEvent;
-import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceRenamedEvent;
-import cn.oyzh.easyshell.event.db.table.ShellDBTableAlertedEvent;
-import cn.oyzh.easyshell.event.db.table.ShellDBTableClearedEvent;
-import cn.oyzh.easyshell.event.db.table.ShellDBTableDesignEvent;
-import cn.oyzh.easyshell.event.db.table.ShellDBTableDroppedEvent;
-import cn.oyzh.easyshell.event.db.table.ShellDBTableOpenEvent;
-import cn.oyzh.easyshell.event.db.table.ShellDBTableRenamedEvent;
-import cn.oyzh.easyshell.event.db.table.ShellDBTableTruncatedEvent;
-import cn.oyzh.easyshell.event.db.terminal.ShellDBTerminalOpenEvent;
-import cn.oyzh.easyshell.event.db.view.ShellDBViewAlertedEvent;
-import cn.oyzh.easyshell.event.db.view.ShellDBViewDesignEvent;
-import cn.oyzh.easyshell.event.db.view.ShellDBViewDroppedEvent;
-import cn.oyzh.easyshell.event.db.view.ShellDBViewOpenEvent;
-import cn.oyzh.easyshell.event.db.view.ShellDBViewRenamedEvent;
-import cn.oyzh.event.EventUtil;
 
 /**
  * 达梦数据库事件工具类，用于发布达梦相关事件
@@ -60,12 +22,19 @@ public class ShellDamengEventUtil {
      * @param item   表节点
      * @param dbItem 数据库节点
      */
-    public static void tableOpen(ShellDamengTableTreeItem item, ShellDamengSchemaTreeItem dbItem) {
-        ShellDBTableOpenEvent event = new ShellDBTableOpenEvent();
-        event.data(item);
-        event.setDbItem(dbItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 表打开事件
+//     *
+//     * @param item   表节点
+//     * @param dbItem 数据库节点
+//     */
+//    public static void tableOpen(ShellDamengTableTreeItem item, ShellDamengSchemaTreeItem dbItem) {
+//        ShellDBTableOpenEvent event = new ShellDBTableOpenEvent();
+//        event.data(item);
+//        event.setDbItem(dbItem);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 表结构变更事件
@@ -73,12 +42,19 @@ public class ShellDamengEventUtil {
      * @param tableName 表名称
      * @param dbItem    数据库节点
      */
-    public static void tableAlerted(String tableName, ShellDamengSchemaTreeItem dbItem) {
-        ShellDBTableAlertedEvent event = new ShellDBTableAlertedEvent();
-        event.data(tableName);
-        event.setDbItem(dbItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 表结构变更事件
+//     *
+//     * @param tableName 表名称
+//     * @param dbItem    数据库节点
+//     */
+//    public static void tableAlerted(String tableName, ShellDamengSchemaTreeItem dbItem) {
+//        ShellDBTableAlertedEvent event = new ShellDBTableAlertedEvent();
+//        event.data(tableName);
+//        event.setDbItem(dbItem);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 表重命名事件
@@ -87,13 +63,21 @@ public class ShellDamengEventUtil {
      * @param newTableName 新表名称
      * @param dbItem       数据库节点
      */
-    public static void tableRenamed(String tableName, String newTableName, ShellDamengSchemaTreeItem dbItem) {
-        ShellDBTableRenamedEvent event = new ShellDBTableRenamedEvent();
-        event.setDbItem(dbItem);
-        event.data(tableName);
-        event.setNewTableName(newTableName);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类统一调用），原文注释保留待清理。
+//    /**
+//     * 表重命名事件
+//     *
+//     * @param tableName    表名称
+//     * @param newTableName 新表名称
+//     * @param dbItem       数据库节点
+//     */
+//    public static void tableRenamed(String tableName, String newTableName, ShellDamengSchemaTreeItem dbItem) {
+//        ShellDBTableRenamedEvent event = new ShellDBTableRenamedEvent();
+//        event.setDbItem(dbItem);
+//        event.data(tableName);
+//        event.setNewTableName(newTableName);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 视图重命名事件
@@ -102,13 +86,21 @@ public class ShellDamengEventUtil {
      * @param newViewName 新视图名称
      * @param dbItem      数据库节点
      */
-    public static void viewRenamed(String viewName, String newViewName, ShellDamengSchemaTreeItem dbItem) {
-        ShellDBViewRenamedEvent event = new ShellDBViewRenamedEvent();
-        event.setDbItem(dbItem);
-        event.data(viewName);
-        event.setNewViewName(newViewName);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类统一调用），原文注释保留待清理。
+//    /**
+//     * 视图重命名事件
+//     *
+//     * @param viewName    视图名称
+//     * @param newViewName 新视图名称
+//     * @param dbItem      数据库节点
+//     */
+//    public static void viewRenamed(String viewName, String newViewName, ShellDamengSchemaTreeItem dbItem) {
+//        ShellDBViewRenamedEvent event = new ShellDBViewRenamedEvent();
+//        event.setDbItem(dbItem);
+//        event.data(viewName);
+//        event.setNewViewName(newViewName);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 函数重命名事件
@@ -117,13 +109,21 @@ public class ShellDamengEventUtil {
      * @param newFunctionName 新函数名称
      * @param dbItem          数据库节点
      */
-    public static void functionRenamed(String functionName, String newFunctionName, ShellDamengSchemaTreeItem dbItem) {
-        ShellDBFunctionRenamedEvent event = new ShellDBFunctionRenamedEvent();
-        event.setDbItem(dbItem);
-        event.data(functionName);
-        event.setNewFunctionName(newFunctionName);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类统一调用），原文注释保留待清理。
+//    /**
+//     * 函数重命名事件
+//     *
+//     * @param functionName    函数名称
+//     * @param newFunctionName 新函数名称
+//     * @param dbItem          数据库节点
+//     */
+//    public static void functionRenamed(String functionName, String newFunctionName, ShellDamengSchemaTreeItem dbItem) {
+//        ShellDBFunctionRenamedEvent event = new ShellDBFunctionRenamedEvent();
+//        event.setDbItem(dbItem);
+//        event.data(functionName);
+//        event.setNewFunctionName(newFunctionName);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 存储过程重命名事件
@@ -132,13 +132,21 @@ public class ShellDamengEventUtil {
      * @param newProcedureName 新存储过程名称
      * @param dbItem           数据库节点
      */
-    public static void procedureRenamed(String procedureName, String newProcedureName, ShellDamengSchemaTreeItem dbItem) {
-        ShellDBProcedureRenamedEvent event = new ShellDBProcedureRenamedEvent();
-        event.setDbItem(dbItem);
-        event.data(procedureName);
-        event.setNewProcedureName(newProcedureName);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类统一调用），原文注释保留待清理。
+//    /**
+//     * 存储过程重命名事件
+//     *
+//     * @param procedureName    存储过程名称
+//     * @param newProcedureName 新存储过程名称
+//     * @param dbItem           数据库节点
+//     */
+//    public static void procedureRenamed(String procedureName, String newProcedureName, ShellDamengSchemaTreeItem dbItem) {
+//        ShellDBProcedureRenamedEvent event = new ShellDBProcedureRenamedEvent();
+//        event.setDbItem(dbItem);
+//        event.data(procedureName);
+//        event.setNewProcedureName(newProcedureName);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 表清空事件
@@ -146,12 +154,19 @@ public class ShellDamengEventUtil {
      * @param tableItem 表节点
      * @param dbItem    数据库节点
      */
-    public static void tableCleared(ShellDamengTableTreeItem tableItem, ShellDamengSchemaTreeItem dbItem) {
-        ShellDBTableClearedEvent event = new ShellDBTableClearedEvent();
-        event.setDbItem(dbItem);
-        event.data(tableItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 表清空事件
+//     *
+//     * @param tableItem 表节点
+//     * @param dbItem    数据库节点
+//     */
+//    public static void tableCleared(ShellDamengTableTreeItem tableItem, ShellDamengSchemaTreeItem dbItem) {
+//        ShellDBTableClearedEvent event = new ShellDBTableClearedEvent();
+//        event.setDbItem(dbItem);
+//        event.data(tableItem);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 表截断事件
@@ -159,12 +174,19 @@ public class ShellDamengEventUtil {
      * @param tableItem 表节点
      * @param dbItem    数据库节点
      */
-    public static void tableTruncated(ShellDamengTableTreeItem tableItem, ShellDamengSchemaTreeItem dbItem) {
-        ShellDBTableTruncatedEvent event = new ShellDBTableTruncatedEvent();
-        event.setDbItem(dbItem);
-        event.data(tableItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 表截断事件
+//     *
+//     * @param tableItem 表节点
+//     * @param dbItem    数据库节点
+//     */
+//    public static void tableTruncated(ShellDamengTableTreeItem tableItem, ShellDamengSchemaTreeItem dbItem) {
+//        ShellDBTableTruncatedEvent event = new ShellDBTableTruncatedEvent();
+//        event.setDbItem(dbItem);
+//        event.data(tableItem);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 表删除事件
@@ -172,12 +194,19 @@ public class ShellDamengEventUtil {
      * @param tableItem 表节点
      * @param dbItem    数据库节点
      */
-    public static void tableDropped(ShellDamengTableTreeItem tableItem, ShellDamengSchemaTreeItem dbItem) {
-        ShellDBTableDroppedEvent event = new ShellDBTableDroppedEvent();
-        event.setDbItem(dbItem);
-        event.data(tableItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类统一调用），原文注释保留待清理。
+//    /**
+//     * 表删除事件
+//     *
+//     * @param tableItem 表节点
+//     * @param dbItem    数据库节点
+//     */
+//    public static void tableDropped(ShellDamengTableTreeItem tableItem, ShellDamengSchemaTreeItem dbItem) {
+//        ShellDBTableDroppedEvent event = new ShellDBTableDroppedEvent();
+//        event.setDbItem(dbItem);
+//        event.data(tableItem);
+//        EventUtil.post(event);
+//    }
 
     // 旧实现：与 ShellDBSchemaEventUtil/ShellDBDatabaseEventUtil 的通用实现完全一致，已统一到 trees/db/scope 两个基类的默认回调，原文注释保留待清理
 //    /**
@@ -197,12 +226,19 @@ public class ShellDamengEventUtil {
      * @param connectItem 连接节点
      * @param schema      模式
      */
-    public static void schemaAdded(ShellDamengRootTreeItem connectItem, DamengSchema schema) {
-        ShellDBSchemaAddedEvent event = new ShellDBSchemaAddedEvent();
-        event.data(schema);
-        event.setConnectItem(connectItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 模式新增事件
+//     *
+//     * @param connectItem 连接节点
+//     * @param schema      模式
+//     */
+//    public static void schemaAdded(ShellDamengRootTreeItem connectItem, DamengSchema schema) {
+//        ShellDBSchemaAddedEvent event = new ShellDBSchemaAddedEvent();
+//        event.data(schema);
+//        event.setConnectItem(connectItem);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 模式更新事件
@@ -210,12 +246,19 @@ public class ShellDamengEventUtil {
      * @param connectItem 连接节点
      * @param schema      模式
      */
-    public static void schemaUpdated(ShellDamengRootTreeItem connectItem, DamengSchema schema) {
-        ShellDBSchemaUpdatedEvent event = new ShellDBSchemaUpdatedEvent();
-        event.data(schema);
-        event.setConnectItem(connectItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 模式更新事件
+//     *
+//     * @param connectItem 连接节点
+//     * @param schema      模式
+//     */
+//    public static void schemaUpdated(ShellDamengRootTreeItem connectItem, DamengSchema schema) {
+//        ShellDBSchemaUpdatedEvent event = new ShellDBSchemaUpdatedEvent();
+//        event.data(schema);
+//        event.setConnectItem(connectItem);
+//        EventUtil.post(event);
+//    }
 
     // 旧实现：与 ShellDBSchemaEventUtil/ShellDBDatabaseEventUtil 的通用实现完全一致，已统一到 trees/db/scope 两个基类的默认回调，原文注释保留待清理
 //    /**
@@ -283,12 +326,19 @@ public class ShellDamengEventUtil {
      * @param item   视图节点
      * @param dbItem 数据库节点
      */
-    public static void viewOpen(ShellDamengViewTreeItem item, ShellDamengSchemaTreeItem dbItem) {
-        ShellDBViewOpenEvent event = new ShellDBViewOpenEvent();
-        event.data(item);
-        event.setDbItem(dbItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 视图打开事件
+//     *
+//     * @param item   视图节点
+//     * @param dbItem 数据库节点
+//     */
+//    public static void viewOpen(ShellDamengViewTreeItem item, ShellDamengSchemaTreeItem dbItem) {
+//        ShellDBViewOpenEvent event = new ShellDBViewOpenEvent();
+//        event.data(item);
+//        event.setDbItem(dbItem);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 函数设计事件
@@ -296,12 +346,19 @@ public class ShellDamengEventUtil {
      * @param function 函数
      * @param dbItem   数据库节点
      */
-    public static void designFunction(DamengFunction function, ShellDamengSchemaTreeItem dbItem) {
-        ShellDBFunctionDesignEvent event = new ShellDBFunctionDesignEvent();
-        event.data(function);
-        event.setDbItem(dbItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 函数设计事件
+//     *
+//     * @param function 函数
+//     * @param dbItem   数据库节点
+//     */
+//    public static void designFunction(DamengFunction function, ShellDamengSchemaTreeItem dbItem) {
+//        ShellDBFunctionDesignEvent event = new ShellDBFunctionDesignEvent();
+//        event.data(function);
+//        event.setDbItem(dbItem);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 存储过程设计事件
@@ -309,12 +366,19 @@ public class ShellDamengEventUtil {
      * @param procedure 存储过程
      * @param dbItem    数据库节点
      */
-    public static void designProcedure(DamengProcedure procedure, ShellDamengSchemaTreeItem dbItem) {
-        ShellDBProcedureDesignEvent event = new ShellDBProcedureDesignEvent();
-        event.data(procedure);
-        event.setDbItem(dbItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 存储过程设计事件
+//     *
+//     * @param procedure 存储过程
+//     * @param dbItem    数据库节点
+//     */
+//    public static void designProcedure(DamengProcedure procedure, ShellDamengSchemaTreeItem dbItem) {
+//        ShellDBProcedureDesignEvent event = new ShellDBProcedureDesignEvent();
+//        event.data(procedure);
+//        event.setDbItem(dbItem);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 视图变更事件
@@ -322,12 +386,19 @@ public class ShellDamengEventUtil {
      * @param viewName 视图名称
      * @param dbItem   数据库节点
      */
-    public static void viewAlerted(String viewName, ShellDamengSchemaTreeItem dbItem) {
-        ShellDBViewAlertedEvent event = new ShellDBViewAlertedEvent();
-        event.data(viewName);
-        event.setDbItem(dbItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 视图变更事件
+//     *
+//     * @param viewName 视图名称
+//     * @param dbItem   数据库节点
+//     */
+//    public static void viewAlerted(String viewName, ShellDamengSchemaTreeItem dbItem) {
+//        ShellDBViewAlertedEvent event = new ShellDBViewAlertedEvent();
+//        event.data(viewName);
+//        event.setDbItem(dbItem);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 视图设计事件
@@ -335,45 +406,70 @@ public class ShellDamengEventUtil {
      * @param dbView 视图
      * @param dbItem 数据库节点
      */
-    public static void designView(DamengView dbView, ShellDamengSchemaTreeItem dbItem) {
-        ShellDBViewDesignEvent event = new ShellDBViewDesignEvent();
-        event.data(dbView);
-        event.setDbItem(dbItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 视图设计事件
+//     *
+//     * @param dbView 视图
+//     * @param dbItem 数据库节点
+//     */
+//    public static void designView(DamengView dbView, ShellDamengSchemaTreeItem dbItem) {
+//        ShellDBViewDesignEvent event = new ShellDBViewDesignEvent();
+//        event.data(dbView);
+//        event.setDbItem(dbItem);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 视图删除事件
      *
      * @param treeItem 视图节点
      */
-    public static void dropView(ShellDamengViewTreeItem treeItem) {
-        ShellDBViewDroppedEvent event = new ShellDBViewDroppedEvent();
-        event.data(treeItem);
-        EventUtil.postSync(event);
-    }
+    // 已由 db 层统一事件工具取代（父类统一调用），原文注释保留待清理。
+//    /**
+//     * 视图删除事件
+//     *
+//     * @param treeItem 视图节点
+//     */
+//    public static void dropView(ShellDamengViewTreeItem treeItem) {
+//        ShellDBViewDroppedEvent event = new ShellDBViewDroppedEvent();
+//        event.data(treeItem);
+//        EventUtil.postSync(event);
+//    }
 
     /**
      * 函数删除事件
      *
      * @param treeItem 函数节点
      */
-    public static void dropFunction(ShellDamengFunctionTreeItem treeItem) {
-        ShellDBFunctionDroppedEvent event = new ShellDBFunctionDroppedEvent();
-        event.data(treeItem);
-        EventUtil.postSync(event);
-    }
+    // 已由 db 层统一事件工具取代（父类统一调用），原文注释保留待清理。
+//    /**
+//     * 函数删除事件
+//     *
+//     * @param treeItem 函数节点
+//     */
+//    public static void dropFunction(ShellDamengFunctionTreeItem treeItem) {
+//        ShellDBFunctionDroppedEvent event = new ShellDBFunctionDroppedEvent();
+//        event.data(treeItem);
+//        EventUtil.postSync(event);
+//    }
 
     /**
      * 存储过程删除事件
      *
      * @param treeItem 存储过程节点
      */
-    public static void dropProcedure(ShellDamengProcedureTreeItem treeItem) {
-        ShellDBProcedureDroppedEvent event = new ShellDBProcedureDroppedEvent();
-        event.data(treeItem);
-        EventUtil.postSync(event);
-    }
+    // 已由 db 层统一事件工具取代（父类统一调用），原文注释保留待清理。
+//    /**
+//     * 存储过程删除事件
+//     *
+//     * @param treeItem 存储过程节点
+//     */
+//    public static void dropProcedure(ShellDamengProcedureTreeItem treeItem) {
+//        ShellDBProcedureDroppedEvent event = new ShellDBProcedureDroppedEvent();
+//        event.data(treeItem);
+//        EventUtil.postSync(event);
+//    }
 
     /**
      * 表设计事件
@@ -381,23 +477,36 @@ public class ShellDamengEventUtil {
      * @param table  表
      * @param dbItem 数据库节点
      */
-    public static void designTable(DamengTable table, ShellDamengSchemaTreeItem dbItem) {
-        ShellDBTableDesignEvent event = new ShellDBTableDesignEvent();
-        event.data(table);
-        event.setDbItem(dbItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 表设计事件
+//     *
+//     * @param table  表
+//     * @param dbItem 数据库节点
+//     */
+//    public static void designTable(DamengTable table, ShellDamengSchemaTreeItem dbItem) {
+//        ShellDBTableDesignEvent event = new ShellDBTableDesignEvent();
+//        event.data(table);
+//        event.setDbItem(dbItem);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 终端打开事件
      *
      * @param dbItem 数据库节点
      */
-    public static void terminalOpen(ShellDamengSchemaTreeItem dbItem) {
-        ShellDBTerminalOpenEvent event = new ShellDBTerminalOpenEvent();
-        event.data(dbItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 终端打开事件
+//     *
+//     * @param dbItem 数据库节点
+//     */
+//    public static void terminalOpen(ShellDamengSchemaTreeItem dbItem) {
+//        ShellDBTerminalOpenEvent event = new ShellDBTerminalOpenEvent();
+//        event.data(dbItem);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 执行designSequence处理
@@ -405,23 +514,36 @@ public class ShellDamengEventUtil {
      * @param sequence 参数
      * @param dbItem 数据库Item
      */
-    public static void designSequence(DamengSequence sequence, ShellDamengSchemaTreeItem dbItem) {
-        ShellDBSequenceDesignEvent event = new ShellDBSequenceDesignEvent();
-        event.data(sequence);
-        event.setDbItem(dbItem);
-        EventUtil.post(event);
-    }
+    // 已由 db 层统一事件工具取代（父类/调用方统一调用），原文注释保留待清理。
+//    /**
+//     * 执行designSequence处理
+//     *
+//     * @param sequence 参数
+//     * @param dbItem 数据库Item
+//     */
+//    public static void designSequence(DamengSequence sequence, ShellDamengSchemaTreeItem dbItem) {
+//        ShellDBSequenceDesignEvent event = new ShellDBSequenceDesignEvent();
+//        event.data(sequence);
+//        event.setDbItem(dbItem);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 执行dropSequence处理
      *
      * @param treeItem 树Item
      */
-    public static void dropSequence(ShellDamengSequenceTreeItem treeItem) {
-        ShellDBSequenceDroppedEvent event = new ShellDBSequenceDroppedEvent();
-        event.data(treeItem);
-        EventUtil.postSync(event);
-    }
+    // 已由 ShellDBSequenceEventUtil（父类统一调用）取代，原文注释保留待清理。
+//    /**
+//     * 执行dropSequence处理
+//     *
+//     * @param treeItem 树Item
+//     */
+//    public static void dropSequence(ShellDamengSequenceTreeItem treeItem) {
+//        ShellDBSequenceDroppedEvent event = new ShellDBSequenceDroppedEvent();
+//        event.data(treeItem);
+//        EventUtil.postSync(event);
+//    }
 
     /**
      * 执行sequenceRenamed处理
@@ -430,11 +552,19 @@ public class ShellDamengEventUtil {
      * @param newSequenceName newSequence名称
      * @param dbItem 数据库Item
      */
-    public static void sequenceRenamed(String oldSequenceName, String newSequenceName, ShellDamengSchemaTreeItem dbItem) {
-        ShellDBSequenceRenamedEvent event = new ShellDBSequenceRenamedEvent();
-        event.setDbItem(dbItem);
-        event.data(oldSequenceName);
-        event.setNewSequenceName(newSequenceName);
-        EventUtil.post(event);
-    }
+    // 已由 ShellDBSequenceEventUtil（父类统一调用）取代，原文注释保留待清理。
+//    /**
+//     * 执行sequenceRenamed处理
+//     *
+//     * @param oldSequenceName 旧Sequence名称
+//     * @param newSequenceName newSequence名称
+//     * @param dbItem 数据库Item
+//     */
+//    public static void sequenceRenamed(String oldSequenceName, String newSequenceName, ShellDamengSchemaTreeItem dbItem) {
+//        ShellDBSequenceRenamedEvent event = new ShellDBSequenceRenamedEvent();
+//        event.setDbItem(dbItem);
+//        event.data(oldSequenceName);
+//        event.setNewSequenceName(newSequenceName);
+//        EventUtil.post(event);
+//    }
 }

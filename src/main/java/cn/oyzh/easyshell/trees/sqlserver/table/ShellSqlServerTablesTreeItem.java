@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.sqlserver.table;
 
+import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.easyshell.db.data.adapter.SqlServerDataAdapter;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
@@ -92,7 +93,7 @@ public class ShellSqlServerTablesTreeItem extends ShellDBTableGroupTreeItem<Shel
         table.setDbName(this.parent().dbName());
         table.setDbName(this.dbName());
         table.setSchema(this.schema());
-        ShellSqlServerEventUtil.designTable(table, this.parent());
+        ShellDBTableEventUtil.designTable(table, this.parent());
     }
 
     /**

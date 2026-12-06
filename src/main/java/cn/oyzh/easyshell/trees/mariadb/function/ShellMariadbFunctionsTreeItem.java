@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.mariadb.function;
 
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
 import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.function.MariadbFunction;
@@ -61,7 +62,7 @@ public class ShellMariadbFunctionsTreeItem extends ShellDBFunctionGroupTreeItem<
     private void add() {
         MariadbFunction function = new MariadbFunction();
         function.setDbName(this.dbName());
-        ShellMariadbEventUtil.designFunction(function, this.parent());
+        ShellDBFunctionEventUtil.designFunction(function, this.parent());
     }
 
     /**

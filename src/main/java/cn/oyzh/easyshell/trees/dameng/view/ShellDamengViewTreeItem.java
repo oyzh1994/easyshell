@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.dameng.view;
 
+import cn.oyzh.easyshell.event.db.view.ShellDBViewEventUtil;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
@@ -103,12 +104,12 @@ public class ShellDamengViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
 
     @Override
     public void open() {
-        ShellDamengEventUtil.viewOpen(this, this.dbItem());
+        ShellDBViewEventUtil.viewOpen(this, this.dbItem());
     }
 
     @Override
     public void design() {
-        ShellDamengEventUtil.designView(this.value(), this.dbItem());
+        ShellDBViewEventUtil.designView(this.value(), this.dbItem());
     }
 
     @Override
@@ -121,20 +122,20 @@ public class ShellDamengViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
         this.dbItem().dropView(this.value());
     }
 
-    @Override
-    protected void onDropped() {
-        ShellDamengEventUtil.dropView(this);
-    }
+    // 已由父类 ShellDBViewTreeItem 的统一实现取代（含统一事件发布），原文注释保留待清理。
+//    protected void onDropped() {
+//        ShellDamengEventUtil.dropView(this);
+//    }
 
     @Override
     protected void renameObject(String oldName, String newName) {
         this.dbItem().renameView(oldName, newName);
     }
 
-    @Override
-    protected void onRenamed(String oldName, String newName) {
-        ShellDamengEventUtil.viewRenamed(oldName, newName, this.dbItem());
-    }
+    // 已由父类 ShellDBViewTreeItem 的统一实现取代（含统一事件发布），原文注释保留待清理。
+//    protected void onRenamed(String oldName, String newName) {
+//        ShellDamengEventUtil.viewRenamed(oldName, newName, this.dbItem());
+//    }
 
     @Override
     public void cloneObject() {
@@ -155,17 +156,13 @@ public class ShellDamengViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
         }
     }
 
-    @Override
-    public void showInfo() {
-        ShellInfoViewFactory.viewInfo(this::loadViewInfo);
-    }
+    // 已由父类 ShellDBViewTreeItem 的统一实现取代，原文注释保留待清理。
+//    public void showInfo() {
+//        ShellInfoViewFactory.viewInfo(this::loadViewInfo);
+//    }
 
-    /**
-     * 加载视图信息
-     *
-     * @return 视图信息
-     */
-    private ShellInfoDefinition loadViewInfo() {
+    @Override
+    protected ShellInfoDefinition loadViewInfo() {
         DamengView view = this.dbItem().selectView(this.viewName());
         if (view == null) {
             return null;

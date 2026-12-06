@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.mariadb.event;
 
+import cn.oyzh.easyshell.event.db.event.ShellDBEventEventUtil;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
@@ -61,7 +62,7 @@ public class ShellMariadbEventTreeItem extends ShellDBEventTreeItem<ShellDBObjec
 
     @Override
     public void design() {
-        ShellMariadbEventUtil.designEvent(this.value(), this.dbItem());
+        ShellDBEventEventUtil.designEvent(this.value(), this.dbItem());
     }
 
     @Override
@@ -74,10 +75,10 @@ public class ShellMariadbEventTreeItem extends ShellDBEventTreeItem<ShellDBObjec
         this.dbItem().dropEvent(this.value());
     }
 
-    @Override
-    protected void onDropped() {
-        ShellMariadbEventUtil.dropEvent(this);
-    }
+    // 已由父类 ShellDBEventTreeItem 的统一实现取代（含统一事件发布），原文注释保留待清理。
+//    protected void onDropped() {
+//        ShellMariadbEventUtil.dropEvent(this);
+//    }
 
     @Override
     protected void renameObject(String oldName, String newName) {
@@ -89,10 +90,10 @@ public class ShellMariadbEventTreeItem extends ShellDBEventTreeItem<ShellDBObjec
         this.value().setName(name);
     }
 
-    @Override
-    protected void onRenamed(String oldName, String newName) {
-        ShellMariadbEventUtil.eventRenamed(oldName, newName, this.dbItem());
-    }
+    // 已由父类 ShellDBEventTreeItem 的统一实现取代（含统一事件发布），原文注释保留待清理。
+//    protected void onRenamed(String oldName, String newName) {
+//        ShellMariadbEventUtil.eventRenamed(oldName, newName, this.dbItem());
+//    }
 
     @Override
     public void cloneObject() {
@@ -113,17 +114,13 @@ public class ShellMariadbEventTreeItem extends ShellDBEventTreeItem<ShellDBObjec
         }
     }
 
-    @Override
-    public void showInfo() {
-        ShellInfoViewFactory.eventInfo(this::loadEventInfo);
-    }
+    // 已由父类 ShellDBEventTreeItem 的统一实现取代，原文注释保留待清理。
+//    public void showInfo() {
+//        ShellInfoViewFactory.eventInfo(this::loadEventInfo);
+//    }
 
-    /**
-     * 加载事件信息
-     *
-     * @return 事件信息
-     */
-    private ShellInfoDefinition loadEventInfo() {
+    @Override
+    protected ShellInfoDefinition loadEventInfo() {
         MariadbEvent event = this.dbItem().selectEvent(this.eventName());
         if (event == null) {
             return null;

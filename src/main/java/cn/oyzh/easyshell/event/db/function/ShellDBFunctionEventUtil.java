@@ -1,0 +1,60 @@
+package cn.oyzh.easyshell.event.db.function;
+
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
+
+import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
+import cn.oyzh.event.EventUtil;
+
+/**
+ * 数据库function对象事件工具
+ *
+ * @author oyzh
+ * @since 2026-12-06
+ */
+public class ShellDBFunctionEventUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ShellDBFunctionEventUtil() {
+    }
+
+    /**
+     * 删除function事件
+     *
+     * @param treeItem 树节点
+     */
+    public static void dropFunction(ShellDBFunctionTreeItem<?, ?, ?, ?> treeItem) {
+        ShellDBFunctionDroppedEvent event = new ShellDBFunctionDroppedEvent();
+        event.data(treeItem);
+        EventUtil.postSync(event);
+    }
+
+    /**
+     * 重命名function事件
+     *
+     * @param oldName  原名称
+     * @param newName  新名称
+     * @param treeItem 树节点
+     */
+    @SuppressWarnings("unchecked")
+    public static void functionRenamed(String oldName, String newName, ShellDBFunctionTreeItem<?, ?, ?, ?> treeItem) {
+        ShellDBFunctionRenamedEvent event = new ShellDBFunctionRenamedEvent();
+        event.setDbItem((cn.oyzh.easyshell.trees.db.ShellDBTreeItem<?, ?>) ((cn.oyzh.easyshell.trees.db.ShellDBTreeItem) treeItem).scopeItem());
+        event.data(oldName);
+        event.setNewFunctionName(newName);
+        EventUtil.post(event);
+    }
+    /**
+     * 函数设计事件
+     *
+     * @param function 函数对象
+     * @param dbItem 数据库节点
+     */
+    public static void designFunction(cn.oyzh.fx.db.DBName function, ShellDBTreeItem<?, ?> dbItem) {
+        ShellDBFunctionDesignEvent event = new ShellDBFunctionDesignEvent();
+        event.data(function);
+        event.setDbItem(dbItem);
+        EventUtil.post(event);
+    }
+
+}

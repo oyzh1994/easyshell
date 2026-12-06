@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.oracle.schema;
 
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaEventUtil;
 import cn.oyzh.easyshell.oracle.schema.OracleSchema;
 import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
 import cn.oyzh.easyshell.trees.oracle.root.ShellOracleRootTreeItem;
@@ -59,7 +60,7 @@ public class ShellOracleSchemaUpdateController extends StageController {
             schema.setPassword(this.password.getPassword());
             // 修改数据库
             if (this.connectItem.alterSchema(schema)) {
-                ShellOracleEventUtil.schemaUpdated(this.connectItem, schema);
+                ShellDBSchemaEventUtil.schemaUpdated(this.connectItem, schema);
                 this.closeWindow();
             } else {
                 MessageBox.warn(I18nHelper.operationFail(), this.getWindow());

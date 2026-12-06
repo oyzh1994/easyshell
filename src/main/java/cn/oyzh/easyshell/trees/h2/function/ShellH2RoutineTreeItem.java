@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.trees.h2.function;
 
 import cn.oyzh.easyshell.h2.ShellH2Client;
+import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.h2.routine.H2Routine;
 import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
@@ -90,10 +91,10 @@ public class ShellH2RoutineTreeItem extends ShellDBFunctionTreeItem<ShellDBObjec
         this.client().dropFunction(this.value());
     }
 
-    @Override
-    protected void onDropped() {
-        this.schemaItem().parent().tabPane().closeFunctionDesignTabs(this.schema(), this.routineName());
-    }
+    // 已由父类 ShellDBFunctionTreeItem 的统一实现取代（含统一事件发布），原文注释保留待清理。
+//    protected void onDropped() {
+//        this.schemaItem().parent().tabPane().closeFunctionDesignTabs(this.schema(), this.routineName());
+//    }
 
     @Override
     protected void renameObject(String oldName, String newName) {
@@ -103,10 +104,10 @@ public class ShellH2RoutineTreeItem extends ShellDBFunctionTreeItem<ShellDBObjec
         this.value().setName(routine.getName());
     }
 
-    @Override
-    protected void onRenamed(String oldName, String newName) {
-        this.parent().reloadChild();
-    }
+    // 已由父类 ShellDBFunctionTreeItem 的统一实现取代（含统一事件发布），原文注释保留待清理。
+//    protected void onRenamed(String oldName, String newName) {
+//        this.parent().reloadChild();
+//    }
 
     @Override
     public void cloneObject() {
@@ -120,4 +121,17 @@ public class ShellH2RoutineTreeItem extends ShellDBFunctionTreeItem<ShellDBObjec
             }
         });
     }
+    /**
+     * 加载函数信息
+     * <p>
+     * H2 例程节点不支持信息页（{@link #infoSupported()} 返回 false），故返回 null。
+     *
+     * @return 函数信息
+     */
+    @Override
+    protected ShellInfoDefinition loadFunctionInfo() {
+        return null;
+    }
+
+
 }

@@ -1,5 +1,8 @@
 package cn.oyzh.easyshell.trees.db.object;
 
+import cn.oyzh.easyshell.db.info.ShellInfoTable;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
@@ -130,6 +133,7 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
      * 查看表信息
      */
     public void showInfo() {
+        ShellInfoViewFactory.tableInfo(this::loadTableInfo);
     }
 
     /**
@@ -157,6 +161,7 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
      * 删除后回调
      */
     protected void onDropped() {
+        ShellDBTableEventUtil.tableDropped(this);
     }
 
     /**
@@ -174,6 +179,7 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
      * @param newName 新名称
      */
     protected void onRenamed(String oldName, String newName) {
+        ShellDBTableEventUtil.tableRenamed(oldName, newName, this);
     }
 
     /**
@@ -289,8 +295,16 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
         this.loadChild();
     }
 
-    @Override
-    public boolean itemVisible() {
-        return this.isVisible();
-    }
+//    @Override
+//    public boolean itemVisible() {
+//        return this.isVisible();
+//    }
+
+    /**
+     * 加载table信息
+     *
+     * @return 信息
+     */
+    protected abstract ShellInfoTable loadTableInfo();
+
 }

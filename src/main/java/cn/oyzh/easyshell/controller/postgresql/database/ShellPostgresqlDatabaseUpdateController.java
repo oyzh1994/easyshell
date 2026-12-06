@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.postgresql.database;
 
+import cn.oyzh.easyshell.event.db.database.ShellDBDatabaseEventUtil;
 import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 import cn.oyzh.easyshell.postgresql.database.PostgresqlDatabase;
 import cn.oyzh.easyshell.trees.postgresql.database.ShellPostgresqlDatabaseTreeItem;
@@ -81,7 +82,7 @@ public class ShellPostgresqlDatabaseUpdateController extends StageController {
                 this.database.setOwner(database.getOwner());
                 this.database.setComment(database.getComment());
                 this.database.commitCurrentData();
-                ShellPostgresqlEventUtil.databaseUpdated(this.dbItem, this.database);
+                ShellDBDatabaseEventUtil.databaseUpdated(this.dbItem, this.database);
                 this.closeWindow();
             } else {
                 MessageBox.warn(I18nHelper.operationFail(), this.getWindow());

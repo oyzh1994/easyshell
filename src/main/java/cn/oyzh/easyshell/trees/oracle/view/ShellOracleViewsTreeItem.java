@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.oracle.view;
 
+import cn.oyzh.easyshell.event.db.view.ShellDBViewEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
@@ -62,7 +63,7 @@ public class ShellOracleViewsTreeItem extends ShellDBViewGroupTreeItem<ShellDBOb
         OracleView view = new OracleView();
         view.setDbName(this.dbName());
         view.setSchema(this.schema());
-        ShellOracleEventUtil.designView(view, this.parent());
+        ShellDBViewEventUtil.designView(view, this.parent());
     }
 
     /**

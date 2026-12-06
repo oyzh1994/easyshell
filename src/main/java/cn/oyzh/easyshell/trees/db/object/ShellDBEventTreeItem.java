@@ -1,5 +1,8 @@
 package cn.oyzh.easyshell.trees.db.object;
 
+import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.easyshell.event.db.event.ShellDBEventEventUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
@@ -95,6 +98,7 @@ public abstract class ShellDBEventTreeItem<V extends RichTreeItemValue, T extend
      * 查看事件信息
      */
     public void showInfo() {
+        ShellInfoViewFactory.eventInfo(this::loadEventInfo);
     }
 
     /**
@@ -122,6 +126,7 @@ public abstract class ShellDBEventTreeItem<V extends RichTreeItemValue, T extend
      * 删除后回调
      */
     protected void onDropped() {
+        ShellDBEventEventUtil.dropEvent(this);
     }
 
     /**
@@ -139,6 +144,7 @@ public abstract class ShellDBEventTreeItem<V extends RichTreeItemValue, T extend
      * @param newName 新名称
      */
     protected void onRenamed(String oldName, String newName) {
+        ShellDBEventEventUtil.eventRenamed(oldName, newName, this);
     }
 
     @Override
@@ -230,4 +236,11 @@ public abstract class ShellDBEventTreeItem<V extends RichTreeItemValue, T extend
     public boolean itemVisible() {
         return this.isVisible();
     }
+    /**
+     * 加载event信息
+     *
+     * @return 信息
+     */
+    protected abstract ShellInfoDefinition loadEventInfo();
+
 }

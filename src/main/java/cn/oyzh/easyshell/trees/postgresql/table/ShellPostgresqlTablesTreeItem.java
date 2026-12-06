@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.postgresql.table;
 
+import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.easyshell.db.data.adapter.PostgresqlDataAdapter;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
@@ -91,7 +92,7 @@ public class ShellPostgresqlTablesTreeItem extends ShellDBTableGroupTreeItem<She
         PostgresqlTable table = new PostgresqlTable();
         table.setDbName(this.dbName());
         table.setSchema(this.schema());
-        ShellPostgresqlEventUtil.designTable(table, this.parent());
+        ShellDBTableEventUtil.designTable(table, this.parent());
     }
 
     /**

@@ -389,17 +389,15 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
         ShellH2ViewFactory.exportData(this.client(), this.viewName());
     }
 
-    @Override
-    public void showInfo() {
-        ShellInfoViewFactory.viewInfo(this::loadViewInfo);
-    }
+    // 已由父类统一实现，原文注释保留待清理。
+//    @Override
+//    public void showInfo() {
+//        super.showInfo();
+//        ShellInfoViewFactory.viewInfo(this::loadViewInfo);
+//    }
 
-    /**
-     * 加载视图信息
-     *
-     * @return 视图信息
-     */
-    private ShellInfoDefinition loadViewInfo() {
+    @Override
+    protected ShellInfoDefinition loadViewInfo() {
         H2View view = this.client().selectView(null, null, this.viewName());
         if (view == null) {
             return null;
@@ -435,6 +433,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
 
     @Override
     protected void onDropped() {
+        super.onDropped();
         ShellH2EventUtil.viewChanged(this.client(), this.schema(), this.viewName(), null);
     }
 
@@ -445,6 +444,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
 
     @Override
     protected void onRenamed(String oldName, String newName) {
+        super.onRenamed(oldName, newName);
         this.value().setColumns(null);
         this.parent().doSort();
         ShellH2EventUtil.viewChanged(this.client(), this.schema(), oldName, newName);

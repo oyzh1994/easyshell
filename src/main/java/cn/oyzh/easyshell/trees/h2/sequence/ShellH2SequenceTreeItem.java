@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.trees.h2.sequence;
 
 import cn.oyzh.easyshell.h2.ShellH2Client;
+import cn.oyzh.easyshell.db.info.ShellInfoSequence;
 import cn.oyzh.easyshell.h2.sequence.H2Sequence;
 import cn.oyzh.easyshell.trees.db.object.ShellDBSequenceTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
@@ -76,10 +77,11 @@ public class ShellH2SequenceTreeItem extends ShellDBSequenceTreeItem<ShellDBObje
         this.client().dropSequence(this.value());
     }
 
-    @Override
-    protected void onDropped() {
-        this.schemaItem().parent().tabPane().closeSequenceDesignTabs(this.schema(), this.sequenceName());
-    }
+    // 已由 ShellDBSequenceTreeItem 父类的统一实现取代，原文注释保留待清理。
+//    @Override
+//    protected void onDropped() {
+//        this.schemaItem().parent().tabPane().closeSequenceDesignTabs(this.schema(), this.sequenceName());
+//    }
 
     @Override
     protected void renameObject(String oldName, String newName) {
@@ -89,9 +91,22 @@ public class ShellH2SequenceTreeItem extends ShellDBSequenceTreeItem<ShellDBObje
         this.value().setName(sequence.getName());
     }
 
+    // 已由 ShellDBSequenceTreeItem 父类的统一实现取代，原文注释保留待清理。
+//    @Override
+//    protected void onRenamed(String oldName, String newName) {
+//        this.parent().reloadChild();
+//    }
+
+    /**
+     * 加载序列信息
+     * <p>
+     * H2 序列节点不支持信息页（{@link #infoSupported()} 返回 false），故返回 null。
+     *
+     * @return 序列信息
+     */
     @Override
-    protected void onRenamed(String oldName, String newName) {
-        this.parent().reloadChild();
+    protected ShellInfoSequence loadSequenceInfo() {
+        return null;
     }
 
     @Override

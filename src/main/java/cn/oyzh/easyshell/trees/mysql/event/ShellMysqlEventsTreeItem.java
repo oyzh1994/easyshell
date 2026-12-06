@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.mysql.event;
 
+import cn.oyzh.easyshell.event.db.event.ShellDBEventEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBEventTreeItem;
 import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
@@ -61,7 +62,7 @@ public class ShellMysqlEventsTreeItem extends ShellDBEventGroupTreeItem<ShellDBO
     private void add() {
         MysqlEvent event = new MysqlEvent();
         event.setDbName(this.dbName());
-        ShellMysqlEventUtil.designEvent(event, this.parent());
+        ShellDBEventEventUtil.designEvent(event, this.parent());
     }
 
     /**

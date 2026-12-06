@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.db.object;
 
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureEventUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
@@ -125,6 +126,7 @@ public abstract class ShellDBProcedureTreeItem<V extends RichTreeItemValue, T ex
      * 删除后回调
      */
     protected void onDropped() {
+        ShellDBProcedureEventUtil.dropProcedure(this);
     }
 
     /**
@@ -142,6 +144,7 @@ public abstract class ShellDBProcedureTreeItem<V extends RichTreeItemValue, T ex
      * @param newName 新名称
      */
     protected void onRenamed(String oldName, String newName) {
+        ShellDBProcedureEventUtil.procedureRenamed(oldName, newName, this);
     }
 
     @Override

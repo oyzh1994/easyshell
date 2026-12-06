@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.db2.table;
 
+import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
@@ -113,13 +114,13 @@ public class ShellDb2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTre
 
     @Override
     public void open() {
-        ShellDb2EventUtil.tableOpen(this, this.dbItem());
+        ShellDBTableEventUtil.tableOpen(this, this.dbItem());
     }
 
     @Override
     public void design() {
         this.reloadChild();
-        ShellDb2EventUtil.designTable(this.value(), this.dbItem());
+        ShellDBTableEventUtil.designTable(this.value(), this.dbItem());
     }
 
     @Override
@@ -127,7 +128,7 @@ public class ShellDb2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTre
         try {
             if (MessageBox.confirm(ShellI18nHelper.confirmClearTableData(this.tableName()), this.getWindow())) {
                 this.dbItem().clearTable(this.tableName());
-                ShellDb2EventUtil.tableCleared(this, this.dbItem());
+                ShellDBTableEventUtil.tableCleared(this, this.dbItem());
             }
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
@@ -139,7 +140,7 @@ public class ShellDb2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTre
         if (MessageBox.confirm(ShellI18nHelper.confirmTruncateTable(this.tableName()), this.getWindow())) {
             try {
                 this.dbItem().truncateTable(this.tableName());
-                ShellDb2EventUtil.tableTruncated(this, this.dbItem());
+                ShellDBTableEventUtil.tableTruncated(this, this.dbItem());
             } catch (Exception ex) {
                 MessageBox.exception(ex, this.getWindow());
             }
@@ -156,20 +157,20 @@ public class ShellDb2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTre
         this.dbItem().dropTable(this.tableName());
     }
 
-    @Override
-    protected void onDropped() {
-        ShellDb2EventUtil.tableDropped(this, this.dbItem());
-    }
+    // 已由父类 ShellDBTableTreeItem 的统一实现取代（含统一事件发布），原文注释保留待清理。
+//    protected void onDropped() {
+//        ShellDb2EventUtil.tableDropped(this, this.dbItem());
+//    }
 
     @Override
     protected void renameObject(String oldName, String newName) {
         this.dbItem().renameTable(oldName, newName);
     }
 
-    @Override
-    protected void onRenamed(String oldName, String newName) {
-        ShellDb2EventUtil.tableRenamed(oldName, newName, this.dbItem());
-    }
+    // 已由父类 ShellDBTableTreeItem 的统一实现取代（含统一事件发布），原文注释保留待清理。
+//    protected void onRenamed(String oldName, String newName) {
+//        ShellDb2EventUtil.tableRenamed(oldName, newName, this.dbItem());
+//    }
 
     @Override
     public void dump() {
@@ -202,17 +203,13 @@ public class ShellDb2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTre
         }
     }
 
-    @Override
-    public void showInfo() {
-        ShellInfoViewFactory.tableInfo(this::loadTableInfo);
-    }
+    // 已由父类 ShellDBTableTreeItem 的统一实现取代，原文注释保留待清理。
+//    public void showInfo() {
+//        ShellInfoViewFactory.tableInfo(this::loadTableInfo);
+//    }
 
-    /**
-     * 加载表信息
-     *
-     * @return 表信息
-     */
-    private ShellInfoTable loadTableInfo() {
+    @Override
+    protected ShellInfoTable loadTableInfo() {
         Db2Table table = this.dbItem().selectTable(this.tableName());
         if (table == null) {
             return null;

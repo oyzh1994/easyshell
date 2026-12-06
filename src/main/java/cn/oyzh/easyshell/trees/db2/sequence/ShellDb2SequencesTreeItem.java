@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.db2.sequence;
 
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBSequenceTreeItem;
 import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
@@ -62,7 +63,7 @@ public class ShellDb2SequencesTreeItem extends ShellDBSequenceGroupTreeItem<Shel
         Db2Sequence sequence = new Db2Sequence();
         sequence.setDbName(this.dbName());
         sequence.setSchema(this.schema());
-        ShellDb2EventUtil.designSequence(sequence, this.parent());
+        ShellDBSequenceEventUtil.designSequence(sequence, this.parent());
     }
 
     /**

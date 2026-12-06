@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.mysql.table;
 
+import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
@@ -88,7 +89,7 @@ public class ShellMysqlTablesTreeItem extends ShellDBTableGroupTreeItem<ShellDBO
     private void addTable() {
         MysqlTable table = new MysqlTable();
         table.setDbName(this.dbName());
-        ShellMysqlEventUtil.designTable(table, this.parent());
+        ShellDBTableEventUtil.designTable(table, this.parent());
     }
 
     /**

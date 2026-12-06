@@ -299,6 +299,7 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
 
     @Override
     protected void onDropped() {
+        super.onDropped();
         ShellSqliteEventUtil.tableChanged(this.client(), this.tableName(), null);
     }
 
@@ -309,6 +310,7 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
 
     @Override
     protected void onRenamed(String oldName, String newName) {
+        super.onRenamed(oldName, newName);
         this.clearColumns();
         this.parent().doSort();
         ShellSqliteEventUtil.tableChanged(this.client(), oldName, newName);
@@ -337,17 +339,15 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
         });
     }
 
-    @Override
-    public void showInfo() {
-        ShellInfoViewFactory.tableInfo(this::loadTableInfo);
-    }
+    // 已由父类统一实现，原文注释保留待清理。
+//    @Override
+//    public void showInfo() {
+//        super.showInfo();
+//        ShellInfoViewFactory.tableInfo(this::loadTableInfo);
+//    }
 
-    /**
-     * 加载表信息
-     *
-     * @return 表信息
-     */
-    private ShellInfoTable loadTableInfo() {
+    @Override
+    protected ShellInfoTable loadTableInfo() {
         SQLiteTable table = this.client().<SQLiteTable>selectTable(this.dbName(), null, this.tableName());
         if (table == null) {
             return null;

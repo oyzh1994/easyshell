@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.mariadb.database;
 
+import cn.oyzh.easyshell.event.db.database.ShellDBDatabaseEventUtil;
 import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
 import cn.oyzh.easyshell.fx.db.ShellDBCharsetComboBox;
 import cn.oyzh.easyshell.fx.mariadb.ShellMariadbCollationComboBox;
@@ -77,7 +78,7 @@ public class ShellMariadbDatabaseAddController extends StageController {
             }
             this.connectItem.createDatabase(database);
             this.setProp("databaseName", dbName);
-            ShellMariadbEventUtil.databaseAdded(this.connectItem, database);
+            ShellDBDatabaseEventUtil.databaseAdded(this.connectItem, database);
             this.closeWindow();
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.db2.terminal;
 
+import cn.oyzh.easyshell.event.db.terminal.ShellDBTerminalEventUtil;
 import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
@@ -38,6 +39,6 @@ public class ShellDb2TerminalTreeItem extends ShellDBTreeItem<ShellDBObjectTreeI
 
     @Override
     public void onPrimaryDoubleClick() {
-        ShellDb2EventUtil.terminalOpen(this.parent());
+        ShellDBTerminalEventUtil.terminalOpen(this.parent());
     }
 }

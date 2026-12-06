@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.event.db.sequence;
 
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBSequenceTreeItem;
 import cn.oyzh.event.Event;
 
 /**
@@ -13,7 +14,7 @@ public class ShellDBSequenceRenamedEvent extends Event<String> {
     /**
      * 数据库节点
      */
-    private ShellDBTreeItem<?, ?> dbItem;
+    private ShellDBSequenceTreeItem<?, ?,?, ?> dbItem;
 
     /**
      * 新序列名称
@@ -52,8 +53,9 @@ public class ShellDBSequenceRenamedEvent extends Event<String> {
      *
      * @return 数据库节点
      */
+    @SuppressWarnings("unchecked")
     public ShellDBTreeItem<?, ?> getDbItem() {
-        return dbItem;
+        return this.dbItem == null ? null : ((ShellDBTreeItem) this.dbItem).scopeItem();
     }
 
     /**
@@ -61,7 +63,7 @@ public class ShellDBSequenceRenamedEvent extends Event<String> {
      *
      * @param dbItem 数据库Item
      */
-    public void setDbItem(ShellDBTreeItem<?, ?> dbItem) {
+    public void setDbItem(ShellDBSequenceTreeItem<?, ?, ?, ?> dbItem) {
         this.dbItem = dbItem;
     }
 }

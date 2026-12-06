@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.db2.function;
 
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
@@ -62,7 +63,7 @@ public class ShellDb2FunctionsTreeItem extends ShellDBFunctionGroupTreeItem<Shel
         Db2Function function = new Db2Function();
         function.setDbName(this.dbName());
         function.setSchema(this.schema());
-        ShellDb2EventUtil.designFunction(function, this.parent());
+        ShellDBFunctionEventUtil.designFunction(function, this.parent());
     }
 
     /**

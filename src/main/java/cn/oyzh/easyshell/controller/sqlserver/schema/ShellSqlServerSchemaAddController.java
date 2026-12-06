@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.sqlserver.schema;
 
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaEventUtil;
 import cn.oyzh.easyshell.sqlserver.schema.SqlServerSchema;
 import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
 import cn.oyzh.easyshell.trees.sqlserver.database.ShellSqlServerDatabaseTreeItem;
@@ -59,7 +60,7 @@ public class ShellSqlServerSchemaAddController extends StageController {
             schema.setName(dbName);
             this.dbItem.createSchema(schema);
             this.setProp("schemaName", dbName);
-            ShellSqlServerEventUtil.schemaAdded(this.dbItem, schema);
+            ShellDBSchemaEventUtil.schemaAdded(this.dbItem, schema);
             this.closeWindow();
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());

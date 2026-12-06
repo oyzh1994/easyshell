@@ -1,6 +1,9 @@
 package cn.oyzh.easyshell.trees.db.object;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.info.ShellInfoSequence;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceEventUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.fx.db.DBClient;
@@ -95,6 +98,7 @@ public abstract class ShellDBSequenceTreeItem<V extends RichTreeItemValue, T ext
      * 查看序列信息
      */
     public void showInfo() {
+        ShellInfoViewFactory.sequenceInfo(this::loadSequenceInfo);
     }
 
     /**
@@ -122,6 +126,7 @@ public abstract class ShellDBSequenceTreeItem<V extends RichTreeItemValue, T ext
      * 删除后回调
      */
     protected void onDropped() {
+        ShellDBSequenceEventUtil.dropSequence(this);
     }
 
     /**
@@ -139,6 +144,7 @@ public abstract class ShellDBSequenceTreeItem<V extends RichTreeItemValue, T ext
      * @param newName 新名称
      */
     protected void onRenamed(String oldName, String newName) {
+        ShellDBSequenceEventUtil.sequenceRenamed(oldName, newName, this);
     }
 
     @Override
@@ -226,8 +232,15 @@ public abstract class ShellDBSequenceTreeItem<V extends RichTreeItemValue, T ext
         this.loadChild();
     }
 
-    @Override
-    public boolean itemVisible() {
-        return this.isVisible();
-    }
+//    @Override
+//    public boolean itemVisible() {
+//        return this.isVisible();
+//    }
+
+    /**
+     * 加载序列信息
+     *
+     * @return 序列信息
+     */
+    protected abstract ShellInfoSequence loadSequenceInfo();
 }

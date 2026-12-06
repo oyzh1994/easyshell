@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.db2.table;
 
+import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
@@ -88,7 +89,7 @@ public class ShellDb2TablesTreeItem extends ShellDBTableGroupTreeItem<ShellDBObj
         Db2Table table = new Db2Table();
         table.setDbName(this.dbName());
         table.setSchema(this.schema());
-        ShellDb2EventUtil.designTable(table, this.parent());
+        ShellDBTableEventUtil.designTable(table, this.parent());
     }
 
     /**

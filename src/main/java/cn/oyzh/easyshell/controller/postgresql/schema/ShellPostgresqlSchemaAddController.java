@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.postgresql.schema;
 
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaEventUtil;
 import cn.oyzh.easyshell.postgresql.schema.PostgresqlSchema;
 import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 import cn.oyzh.easyshell.trees.postgresql.database.ShellPostgresqlDatabaseTreeItem;
@@ -60,7 +61,7 @@ public class ShellPostgresqlSchemaAddController extends StageController {
             schema.setDbName(this.dbItem.dbName());
             this.dbItem.createSchema(schema);
             this.setProp("schemaName", schemaName);
-            ShellPostgresqlEventUtil.schemaAdded(this.dbItem, schema);
+            ShellDBSchemaEventUtil.schemaAdded(this.dbItem, schema);
             this.closeWindow();
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());

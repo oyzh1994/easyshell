@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.event.db.database;
 
+import cn.oyzh.fx.db.DBName;
+
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.event.EventUtil;
 
@@ -40,4 +42,30 @@ public class ShellDBDatabaseEventUtil {
         event.data(dbItem);
         EventUtil.post(event);
     }
+    /**
+     * 数据库新增事件
+     *
+     * @param connectItem 连接节点
+     * @param database    数据库对象
+     */
+    public static void databaseAdded(ShellDBTreeItem<?, ?> connectItem, cn.oyzh.fx.db.DBName database) {
+        cn.oyzh.easyshell.event.db.schema.ShellDBSchemaAddedEvent event = new cn.oyzh.easyshell.event.db.schema.ShellDBSchemaAddedEvent();
+        event.data(database);
+        event.setConnectItem(connectItem);
+        EventUtil.post(event);
+    }
+
+    /**
+     * 数据库更新事件
+     *
+     * @param connectItem 连接节点
+     * @param database    数据库对象
+     */
+    public static void databaseUpdated(ShellDBTreeItem<?, ?> connectItem, cn.oyzh.fx.db.DBName database) {
+        cn.oyzh.easyshell.event.db.schema.ShellDBSchemaUpdatedEvent event = new cn.oyzh.easyshell.event.db.schema.ShellDBSchemaUpdatedEvent();
+        event.data(database);
+        event.setConnectItem(connectItem);
+        EventUtil.post(event);
+    }
+
 }

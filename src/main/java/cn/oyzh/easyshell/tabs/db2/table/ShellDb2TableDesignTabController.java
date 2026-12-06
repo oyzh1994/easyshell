@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.db2.table;
 
+import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.check.Db2Check;
@@ -362,7 +363,7 @@ public class ShellDb2TableDesignTabController extends ParentTabController {
             } else {// 修改表
                 DBTableAlertParam<?> param = this.initAlertParam();
                 this.dbItem.alterTable(param);
-                ShellDb2EventUtil.tableAlerted(this.tableName, this.dbItem);
+                ShellDBTableEventUtil.tableAlerted(this.tableName, this.dbItem);
             }
             // 重置保存标志位
             this.unsaved = false;

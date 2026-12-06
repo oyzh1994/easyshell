@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.mysql.function;
 
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
@@ -61,7 +62,7 @@ public class ShellMysqlFunctionsTreeItem extends ShellDBFunctionGroupTreeItem<Sh
     private void add() {
         MysqlFunction function = new MysqlFunction();
         function.setDbName(this.dbName());
-        ShellMysqlEventUtil.designFunction(function, this.parent());
+        ShellDBFunctionEventUtil.designFunction(function, this.parent());
     }
 
     /**

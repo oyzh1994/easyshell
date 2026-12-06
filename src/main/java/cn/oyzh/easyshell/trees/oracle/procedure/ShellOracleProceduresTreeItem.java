@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.oracle.procedure;
 
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
 import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
@@ -62,7 +63,7 @@ public class ShellOracleProceduresTreeItem extends ShellDBProcedureGroupTreeItem
         OracleProcedure procedure = new OracleProcedure();
         procedure.setDbName(this.dbName());
         procedure.setSchema(this.schema());
-        ShellOracleEventUtil.designProcedure(procedure, this.parent());
+        ShellDBProcedureEventUtil.designProcedure(procedure, this.parent());
     }
 
     /**

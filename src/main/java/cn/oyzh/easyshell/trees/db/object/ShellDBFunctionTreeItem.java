@@ -1,5 +1,8 @@
 package cn.oyzh.easyshell.trees.db.object;
 
+import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
@@ -95,6 +98,7 @@ public abstract class ShellDBFunctionTreeItem<V extends RichTreeItemValue, T ext
      * 查看函数信息
      */
     public void showInfo() {
+        ShellInfoViewFactory.functionInfo(this::loadFunctionInfo);
     }
 
     /**
@@ -122,6 +126,7 @@ public abstract class ShellDBFunctionTreeItem<V extends RichTreeItemValue, T ext
      * 删除后回调
      */
     protected void onDropped() {
+        ShellDBFunctionEventUtil.dropFunction(this);
     }
 
     /**
@@ -139,6 +144,7 @@ public abstract class ShellDBFunctionTreeItem<V extends RichTreeItemValue, T ext
      * @param newName 新名称
      */
     protected void onRenamed(String oldName, String newName) {
+        ShellDBFunctionEventUtil.functionRenamed(oldName, newName, this);
     }
 
     @Override
@@ -230,4 +236,11 @@ public abstract class ShellDBFunctionTreeItem<V extends RichTreeItemValue, T ext
     public boolean itemVisible() {
         return this.isVisible();
     }
+    /**
+     * 加载function信息
+     *
+     * @return 信息
+     */
+    protected abstract ShellInfoDefinition loadFunctionInfo();
+
 }

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.db2.database;
 
+import cn.oyzh.easyshell.event.db.database.ShellDBDatabaseEventUtil;
 import cn.oyzh.easyshell.db2.database.Db2Database;
 import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
 import cn.oyzh.easyshell.trees.db2.database.ShellDb2DatabaseTreeItem;
@@ -68,7 +69,7 @@ public class ShellDb2DatabaseUpdateController extends StageController {
             if (this.dbItem.alterDatabase(database)) {
                 // 回写最新数据
                 this.database.commitCurrentData();
-                ShellDb2EventUtil.databaseUpdated(this.dbItem, this.database);
+                ShellDBDatabaseEventUtil.databaseUpdated(this.dbItem, this.database);
                 this.closeWindow();
             } else {
                 MessageBox.warn(I18nHelper.operationFail(), this.getWindow());

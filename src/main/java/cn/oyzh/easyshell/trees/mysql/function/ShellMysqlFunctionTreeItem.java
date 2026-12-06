@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.mysql.function;
 
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
@@ -61,7 +62,7 @@ public class ShellMysqlFunctionTreeItem extends ShellDBFunctionTreeItem<ShellDBO
 
     @Override
     public void design() {
-        ShellMysqlEventUtil.designFunction(this.value(), this.dbItem());
+        ShellDBFunctionEventUtil.designFunction(this.value(), this.dbItem());
     }
 
     @Override
@@ -74,20 +75,20 @@ public class ShellMysqlFunctionTreeItem extends ShellDBFunctionTreeItem<ShellDBO
         this.dbItem().dropFunction(this.value());
     }
 
-    @Override
-    protected void onDropped() {
-        ShellMysqlEventUtil.dropFunction(this);
-    }
+    // 已由父类 ShellDBFunctionTreeItem 的统一实现取代（含统一事件发布），原文注释保留待清理。
+//    protected void onDropped() {
+//        ShellMysqlEventUtil.dropFunction(this);
+//    }
 
     @Override
     protected void renameObject(String oldName, String newName) {
         this.dbItem().renameFunction(oldName, newName);
     }
 
-    @Override
-    protected void onRenamed(String oldName, String newName) {
-        ShellMysqlEventUtil.functionRenamed(oldName, newName, this.dbItem());
-    }
+    // 已由父类 ShellDBFunctionTreeItem 的统一实现取代（含统一事件发布），原文注释保留待清理。
+//    protected void onRenamed(String oldName, String newName) {
+//        ShellMysqlEventUtil.functionRenamed(oldName, newName, this.dbItem());
+//    }
 
     @Override
     public void cloneObject() {
@@ -108,17 +109,13 @@ public class ShellMysqlFunctionTreeItem extends ShellDBFunctionTreeItem<ShellDBO
         }
     }
 
-    @Override
-    public void showInfo() {
-        ShellInfoViewFactory.functionInfo(this::loadFunctionInfo);
-    }
+    // 已由父类 ShellDBFunctionTreeItem 的统一实现取代，原文注释保留待清理。
+//    public void showInfo() {
+//        ShellInfoViewFactory.functionInfo(this::loadFunctionInfo);
+//    }
 
-    /**
-     * 加载函数信息
-     *
-     * @return 函数信息
-     */
-    private ShellInfoDefinition loadFunctionInfo() {
+    @Override
+    protected ShellInfoDefinition loadFunctionInfo() {
         MysqlFunction function = this.dbItem().selectFunction(this.functionName());
         if (function == null) {
             return null;

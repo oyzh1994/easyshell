@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.dameng.table;
 
+import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
@@ -113,13 +114,13 @@ public class ShellDamengTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
 
     @Override
     public void open() {
-        ShellDamengEventUtil.tableOpen(this, this.dbItem());
+        ShellDBTableEventUtil.tableOpen(this, this.dbItem());
     }
 
     @Override
     public void design() {
         this.reloadChild();
-        ShellDamengEventUtil.designTable(this.value(), this.dbItem());
+        ShellDBTableEventUtil.designTable(this.value(), this.dbItem());
     }
 
     @Override
@@ -127,7 +128,7 @@ public class ShellDamengTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
         try {
             if (MessageBox.confirm(ShellI18nHelper.confirmClearTableData(this.tableName()), this.getWindow())) {
                 this.dbItem().clearTable(this.tableName());
-                ShellDamengEventUtil.tableCleared(this, this.dbItem());
+                ShellDBTableEventUtil.tableCleared(this, this.dbItem());
             }
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
@@ -139,7 +140,7 @@ public class ShellDamengTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
         if (MessageBox.confirm(ShellI18nHelper.confirmTruncateTable(this.tableName()), this.getWindow())) {
             try {
                 this.dbItem().truncateTable(this.tableName());
-                ShellDamengEventUtil.tableTruncated(this, this.dbItem());
+                ShellDBTableEventUtil.tableTruncated(this, this.dbItem());
             } catch (Exception ex) {
                 MessageBox.exception(ex, this.getWindow());
             }
@@ -156,20 +157,20 @@ public class ShellDamengTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
         this.dbItem().dropTable(this.tableName());
     }
 
-    @Override
-    protected void onDropped() {
-        ShellDamengEventUtil.tableDropped(this, this.dbItem());
-    }
+    // 已由父类 ShellDBTableTreeItem 的统一实现取代（含统一事件发布），原文注释保留待清理。
+//    protected void onDropped() {
+//        ShellDamengEventUtil.tableDropped(this, this.dbItem());
+//    }
 
     @Override
     protected void renameObject(String oldName, String newName) {
         this.dbItem().renameTable(oldName, newName);
     }
 
-    @Override
-    protected void onRenamed(String oldName, String newName) {
-        ShellDamengEventUtil.tableRenamed(oldName, newName, this.dbItem());
-    }
+    // 已由父类 ShellDBTableTreeItem 的统一实现取代（含统一事件发布），原文注释保留待清理。
+//    protected void onRenamed(String oldName, String newName) {
+//        ShellDamengEventUtil.tableRenamed(oldName, newName, this.dbItem());
+//    }
 
     @Override
     public void dump() {
@@ -202,17 +203,13 @@ public class ShellDamengTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
         }
     }
 
-    @Override
-    public void showInfo() {
-        ShellInfoViewFactory.tableInfo(this::loadTableInfo);
-    }
+    // 已由父类 ShellDBTableTreeItem 的统一实现取代，原文注释保留待清理。
+//    public void showInfo() {
+//        ShellInfoViewFactory.tableInfo(this::loadTableInfo);
+//    }
 
-    /**
-     * 加载表信息
-     *
-     * @return 表信息
-     */
-    private ShellInfoTable loadTableInfo() {
+    @Override
+    protected ShellInfoTable loadTableInfo() {
         DamengTable table = this.dbItem().selectTable(this.tableName());
         if (table == null) {
             return null;

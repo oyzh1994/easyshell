@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.dameng.function;
 
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.function.DamengFunction;
 import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
@@ -62,7 +63,7 @@ public class ShellDamengFunctionsTreeItem extends ShellDBFunctionGroupTreeItem<S
         DamengFunction function = new DamengFunction();
         function.setDbName(this.dbName());
         function.setSchema(this.schema());
-        ShellDamengEventUtil.designFunction(function, this.parent());
+        ShellDBFunctionEventUtil.designFunction(function, this.parent());
     }
 
     /**

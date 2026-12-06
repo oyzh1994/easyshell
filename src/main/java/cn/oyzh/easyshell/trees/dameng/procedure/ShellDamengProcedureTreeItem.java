@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.dameng.procedure;
 
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureEventUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.procedure.DamengProcedure;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
@@ -93,7 +94,7 @@ public class ShellDamengProcedureTreeItem extends ShellDBProcedureTreeItem<Shell
 
     @Override
     public void design() {
-        ShellDamengEventUtil.designProcedure(this.value(), this.dbItem());
+        ShellDBProcedureEventUtil.designProcedure(this.value(), this.dbItem());
     }
 
     @Override
@@ -106,20 +107,20 @@ public class ShellDamengProcedureTreeItem extends ShellDBProcedureTreeItem<Shell
         this.dbItem().dropProcedure(this.value());
     }
 
-    @Override
-    protected void onDropped() {
-        ShellDamengEventUtil.dropProcedure(this);
-    }
+    // 已由父类 ShellDBProcedureTreeItem 的统一实现取代（含统一事件发布），原文注释保留待清理。
+//    protected void onDropped() {
+//        ShellDamengEventUtil.dropProcedure(this);
+//    }
 
     @Override
     protected void renameObject(String oldName, String newName) {
         this.dbItem().renameProcedure(oldName, newName);
     }
 
-    @Override
-    protected void onRenamed(String oldName, String newName) {
-        ShellDamengEventUtil.procedureRenamed(oldName, newName, this.dbItem());
-    }
+    // 已由父类 ShellDBProcedureTreeItem 的统一实现取代（含统一事件发布），原文注释保留待清理。
+//    protected void onRenamed(String oldName, String newName) {
+//        ShellDamengEventUtil.procedureRenamed(oldName, newName, this.dbItem());
+//    }
 
     @Override
     public void cloneObject() {
@@ -141,6 +142,7 @@ public class ShellDamengProcedureTreeItem extends ShellDBProcedureTreeItem<Shell
     }
 
 //    @Override
+    // 已由父类 ShellDBProcedureTreeItem 的统一实现取代，原文注释保留待清理。
 //    public void showInfo() {
 //        ShellInfoViewFactory.procedureInfo(this::loadProcedureInfo);
 //    }

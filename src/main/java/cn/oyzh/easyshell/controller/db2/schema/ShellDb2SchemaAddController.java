@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.db2.schema;
 
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaEventUtil;
 import cn.oyzh.easyshell.db2.schema.Db2Schema;
 import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
 import cn.oyzh.easyshell.trees.db2.database.ShellDb2DatabaseTreeItem;
@@ -65,7 +66,7 @@ public class ShellDb2SchemaAddController extends StageController {
             schema.setPassword(this.password.getPassword());
             this.dbItem.createSchema(schema);
             this.setProp("schemaName", schemaName);
-            ShellDb2EventUtil.schemaAdded(this.dbItem, schema);
+            ShellDBSchemaEventUtil.schemaAdded(this.dbItem, schema);
             this.closeWindow();
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());

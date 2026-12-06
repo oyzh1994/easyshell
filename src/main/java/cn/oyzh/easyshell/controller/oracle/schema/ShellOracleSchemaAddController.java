@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.oracle.schema;
 
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaEventUtil;
 import cn.oyzh.easyshell.oracle.schema.OracleSchema;
 import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
 import cn.oyzh.easyshell.trees.oracle.root.ShellOracleRootTreeItem;
@@ -65,7 +66,7 @@ public class ShellOracleSchemaAddController extends StageController {
             database.setPassword(this.password.getPassword());
             this.connectItem.createSchema(database);
             this.setProp("databaseName", dbName);
-            ShellOracleEventUtil.schemaAdded(this.connectItem, database);
+            ShellDBSchemaEventUtil.schemaAdded(this.connectItem, database);
             this.closeWindow();
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());

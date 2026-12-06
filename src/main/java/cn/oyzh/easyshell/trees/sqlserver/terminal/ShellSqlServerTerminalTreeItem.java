@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.sqlserver.terminal;
 
+import cn.oyzh.easyshell.event.db.terminal.ShellDBTerminalEventUtil;
 import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
@@ -38,6 +39,6 @@ public class ShellSqlServerTerminalTreeItem extends ShellDBTreeItem<ShellDBObjec
 
     @Override
     public void onPrimaryDoubleClick() {
-        ShellSqlServerEventUtil.terminalOpen(this.parent());
+        ShellDBTerminalEventUtil.terminalOpen(this.parent());
     }
 }

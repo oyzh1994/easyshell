@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.postgresql.table;
 
+import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
@@ -124,13 +125,13 @@ public class ShellPostgresqlTableTreeItem extends ShellDBTableTreeItem<ShellDBOb
 
     @Override
     public void open() {
-        ShellPostgresqlEventUtil.tableOpen(this, this.dbItem());
+        ShellDBTableEventUtil.tableOpen(this, this.dbItem());
     }
 
     @Override
     public void design() {
         this.reloadChild();
-        ShellPostgresqlEventUtil.designTable(this.value(), this.dbItem());
+        ShellDBTableEventUtil.designTable(this.value(), this.dbItem());
     }
 
     @Override
@@ -138,7 +139,7 @@ public class ShellPostgresqlTableTreeItem extends ShellDBTableTreeItem<ShellDBOb
         try {
             if (MessageBox.confirm(ShellI18nHelper.confirmClearTableData(this.tableName()), this.getWindow())) {
                 this.dbItem().clearTable(this.tableName());
-                ShellPostgresqlEventUtil.tableCleared(this, this.dbItem());
+                ShellDBTableEventUtil.tableCleared(this, this.dbItem());
             }
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
@@ -150,7 +151,7 @@ public class ShellPostgresqlTableTreeItem extends ShellDBTableTreeItem<ShellDBOb
         if (MessageBox.confirm(ShellI18nHelper.confirmTruncateTable(this.tableName()), this.getWindow())) {
             try {
                 this.dbItem().truncateTable(this.tableName());
-                ShellPostgresqlEventUtil.tableTruncated(this, this.dbItem());
+                ShellDBTableEventUtil.tableTruncated(this, this.dbItem());
             } catch (Exception ex) {
                 MessageBox.exception(ex, this.getWindow());
             }
@@ -167,20 +168,20 @@ public class ShellPostgresqlTableTreeItem extends ShellDBTableTreeItem<ShellDBOb
         this.dbItem().dropTable(this.tableName());
     }
 
-    @Override
-    protected void onDropped() {
-        ShellPostgresqlEventUtil.tableDropped(this, this.dbItem());
-    }
+    // 已由父类 ShellDBTableTreeItem 的统一实现取代（含统一事件发布），原文注释保留待清理。
+//    protected void onDropped() {
+//        ShellPostgresqlEventUtil.tableDropped(this, this.dbItem());
+//    }
 
     @Override
     protected void renameObject(String oldName, String newName) {
         this.dbItem().renameTable(oldName, newName);
     }
 
-    @Override
-    protected void onRenamed(String oldName, String newName) {
-        ShellPostgresqlEventUtil.tableRenamed(oldName, newName, this.dbItem());
-    }
+    // 已由父类 ShellDBTableTreeItem 的统一实现取代（含统一事件发布），原文注释保留待清理。
+//    protected void onRenamed(String oldName, String newName) {
+//        ShellPostgresqlEventUtil.tableRenamed(oldName, newName, this.dbItem());
+//    }
 
     @Override
     public void dump() {
@@ -213,17 +214,13 @@ public class ShellPostgresqlTableTreeItem extends ShellDBTableTreeItem<ShellDBOb
         }
     }
 
-    @Override
-    public void showInfo() {
-        ShellInfoViewFactory.tableInfo(this::loadTableInfo);
-    }
+    // 已由父类 ShellDBTableTreeItem 的统一实现取代，原文注释保留待清理。
+//    public void showInfo() {
+//        ShellInfoViewFactory.tableInfo(this::loadTableInfo);
+//    }
 
-    /**
-     * 加载表信息
-     *
-     * @return 表信息
-     */
-    private ShellInfoTable loadTableInfo() {
+    @Override
+    protected ShellInfoTable loadTableInfo() {
         PostgresqlTable table = this.dbItem().selectTable(this.tableName());
         if (table == null) {
             return null;

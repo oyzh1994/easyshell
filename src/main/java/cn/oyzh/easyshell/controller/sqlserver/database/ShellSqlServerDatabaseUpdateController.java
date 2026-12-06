@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.sqlserver.database;
 
+import cn.oyzh.easyshell.event.db.database.ShellDBDatabaseEventUtil;
 import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
 import cn.oyzh.easyshell.sqlserver.database.SqlServerDatabase;
 import cn.oyzh.easyshell.trees.sqlserver.database.ShellSqlServerDatabaseTreeItem;
@@ -73,7 +74,7 @@ public class ShellSqlServerDatabaseUpdateController extends StageController {
                 // 回写最新数据
                 this.database.setOwner(database.getOwner());
                 this.database.commitCurrentData();
-                ShellSqlServerEventUtil.databaseUpdated(this.dbItem, this.database);
+                ShellDBDatabaseEventUtil.databaseUpdated(this.dbItem, this.database);
                 this.closeWindow();
             } else {
                 MessageBox.warn(I18nHelper.operationFail(), this.getWindow());

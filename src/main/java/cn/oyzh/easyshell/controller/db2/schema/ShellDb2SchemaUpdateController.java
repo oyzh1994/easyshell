@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.db2.schema;
 
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaEventUtil;
 import cn.oyzh.easyshell.db2.schema.Db2Schema;
 import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
 import cn.oyzh.easyshell.trees.db2.database.ShellDb2DatabaseTreeItem;
@@ -59,7 +60,7 @@ public class ShellDb2SchemaUpdateController extends StageController {
             schema.setPassword(this.password.getPassword());
             // 修改数据库
             if (this.dbItem.alterSchema(schema)) {
-                ShellDb2EventUtil.schemaUpdated(this.dbItem, schema);
+                ShellDBSchemaEventUtil.schemaUpdated(this.dbItem, schema);
                 this.closeWindow();
             } else {
                 MessageBox.warn(I18nHelper.operationFail(), this.getWindow());

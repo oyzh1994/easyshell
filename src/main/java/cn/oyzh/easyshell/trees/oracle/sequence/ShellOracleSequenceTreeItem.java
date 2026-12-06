@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.oracle.sequence;
 
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceEventUtil;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.db.info.ShellInfoSequence;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -93,7 +94,7 @@ public class ShellOracleSequenceTreeItem extends ShellDBSequenceTreeItem<ShellDB
 
     @Override
     public void design() {
-        ShellOracleEventUtil.designSequence(this.value(), this.dbItem());
+        ShellDBSequenceEventUtil.designSequence(this.value(), this.dbItem());
     }
 
     @Override
@@ -106,20 +107,22 @@ public class ShellOracleSequenceTreeItem extends ShellDBSequenceTreeItem<ShellDB
         this.dbItem().dropSequence(this.value());
     }
 
-    @Override
-    protected void onDropped() {
-        ShellOracleEventUtil.dropSequence(this);
-    }
+    // 已由 ShellDBSequenceTreeItem 父类的统一实现取代（含统一事件发布），原文注释保留待清理。
+//    @Override
+//    protected void onDropped() {
+//        ShellOracleEventUtil.dropSequence(this);
+//    }
 
     @Override
     protected void renameObject(String oldName, String newName) {
         this.dbItem().renameSequence(oldName, newName);
     }
 
-    @Override
-    protected void onRenamed(String oldName, String newName) {
-        ShellOracleEventUtil.sequenceRenamed(oldName, newName, this.dbItem());
-    }
+    // 已由 ShellDBSequenceTreeItem 父类的统一实现取代（含统一事件发布），原文注释保留待清理。
+//    @Override
+//    protected void onRenamed(String oldName, String newName) {
+//        ShellOracleEventUtil.sequenceRenamed(oldName, newName, this.dbItem());
+//    }
 
     @Override
     public void cloneObject() {
@@ -140,17 +143,19 @@ public class ShellOracleSequenceTreeItem extends ShellDBSequenceTreeItem<ShellDB
         }
     }
 
-    @Override
-    public void showInfo() {
-        ShellInfoViewFactory.sequenceInfo(this::loadSequenceInfo);
-    }
+    // 已由 ShellDBSequenceTreeItem 父类的统一实现取代（含统一事件发布），原文注释保留待清理。
+//    @Override
+//    public void showInfo() {
+//        ShellInfoViewFactory.sequenceInfo(this::loadSequenceInfo);
+//    }
 
     /**
      * 加载序列信息
      *
      * @return 序列信息
      */
-    private ShellInfoSequence loadSequenceInfo() {
+    @Override
+    protected ShellInfoSequence loadSequenceInfo() {
         OracleSequence sequence = this.dbItem().selectSequence(this.sequenceName());
         if (sequence == null) {
             return null;

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.postgresql.function;
 
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
@@ -64,7 +65,7 @@ public class ShellPostgresqlFunctionsTreeItem extends ShellDBFunctionGroupTreeIt
         PostgresqlFunction function = new PostgresqlFunction();
         function.setDbName(this.dbName());
         function.setSchema(this.schema());
-        ShellPostgresqlEventUtil.designFunction(function, this.parent());
+        ShellDBFunctionEventUtil.designFunction(function, this.parent());
     }
 
     /**

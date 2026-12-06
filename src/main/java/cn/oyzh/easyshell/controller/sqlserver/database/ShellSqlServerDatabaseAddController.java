@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.sqlserver.database;
 
+import cn.oyzh.easyshell.event.db.database.ShellDBDatabaseEventUtil;
 import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
 import cn.oyzh.easyshell.sqlserver.database.SqlServerDatabase;
 import cn.oyzh.easyshell.trees.sqlserver.root.ShellSqlServerRootTreeItem;
@@ -65,7 +66,7 @@ public class ShellSqlServerDatabaseAddController extends StageController {
             database.setCollation(this.collation.getText());
             this.connectItem.createDatabase(database);
             this.setProp("databaseName", dbName);
-            ShellSqlServerEventUtil.databaseAdded(this.connectItem, database);
+            ShellDBDatabaseEventUtil.databaseAdded(this.connectItem, database);
             this.closeWindow();
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());

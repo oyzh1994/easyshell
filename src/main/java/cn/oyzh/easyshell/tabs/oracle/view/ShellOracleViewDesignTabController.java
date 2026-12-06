@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.oracle.view;
 
+import cn.oyzh.easyshell.event.db.view.ShellDBViewEventUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.oracle.generator.view.OracleViewAlertSqlGenerator;
@@ -255,7 +256,7 @@ public class ShellOracleViewDesignTabController extends RichTabController {
                 this.initDBListener();
             } else {// 修改视图
                 this.dbItem.alertView(tempView);
-                ShellOracleEventUtil.viewAlerted(viewName, this.dbItem);
+                ShellDBViewEventUtil.viewAlerted(viewName, this.dbItem);
             }
             // 重置保存标志位
             this.unsaved = false;

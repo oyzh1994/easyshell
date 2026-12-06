@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.db2.procedure;
 
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
 import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
@@ -62,7 +63,7 @@ public class ShellDb2ProceduresTreeItem extends ShellDBProcedureGroupTreeItem<Sh
         Db2Procedure procedure = new Db2Procedure();
         procedure.setDbName(this.dbName());
         procedure.setSchema(this.schema());
-        ShellDb2EventUtil.designProcedure(procedure, this.parent());
+        ShellDBProcedureEventUtil.designProcedure(procedure, this.parent());
     }
 
     /**

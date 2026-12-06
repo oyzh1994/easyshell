@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.sqlserver.procedure;
 
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
 import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
@@ -65,7 +66,7 @@ public class ShellSqlServerProceduresTreeItem extends ShellDBProcedureGroupTreeI
         procedure.setDbName(this.parent().dbName());
         procedure.setDbName(this.dbName());
         procedure.setSchema(this.schema());
-        ShellSqlServerEventUtil.designProcedure(procedure, this.parent());
+        ShellDBProcedureEventUtil.designProcedure(procedure, this.parent());
     }
 
     /**

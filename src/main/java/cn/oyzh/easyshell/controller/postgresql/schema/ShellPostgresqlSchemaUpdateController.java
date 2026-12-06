@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.postgresql.schema;
 
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaEventUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.schema.PostgresqlSchema;
 import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
@@ -80,7 +81,7 @@ public class ShellPostgresqlSchemaUpdateController extends StageController {
                 this.dbItem.refreshSchema(newName);
                 this.setProp("schemaName", newName);
                 this.setProp("oldSchemaName", oldName);
-                ShellPostgresqlEventUtil.schemaUpdated(this.dbItem, schema);
+                ShellDBSchemaEventUtil.schemaUpdated(this.dbItem, schema);
                 this.closeWindow();
             } else {
                 MessageBox.warn(I18nHelper.operationFail(), this.getWindow());

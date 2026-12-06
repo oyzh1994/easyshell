@@ -279,17 +279,15 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
         ShellSqliteViewFactory.exportData(this.client(), this.viewName());
     }
 
-    @Override
-    public void showInfo() {
-        ShellInfoViewFactory.viewInfo(this::loadViewInfo);
-    }
+    // 已由父类统一实现，原文注释保留待清理。
+//    @Override
+//    public void showInfo() {
+//        super.showInfo();
+//        ShellInfoViewFactory.viewInfo(this::loadViewInfo);
+//    }
 
-    /**
-     * 加载视图信息
-     *
-     * @return 视图信息
-     */
-    private ShellInfoDefinition loadViewInfo() {
+    @Override
+    protected ShellInfoDefinition loadViewInfo() {
         SQLiteView view = this.client().<SQLiteView>selectView(this.dbName(), null, this.viewName());
         if (view == null) {
             return null;
@@ -328,6 +326,7 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
 
     @Override
     protected void onDropped() {
+        super.onDropped();
         ShellSqliteEventUtil.viewChanged(this.client(), this.viewName(), null);
     }
 
@@ -338,6 +337,7 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
 
     @Override
     protected void onRenamed(String oldName, String newName) {
+        super.onRenamed(oldName, newName);
         this.value().setColumns(null);
         this.parent().doSort();
         ShellSqliteEventUtil.viewChanged(this.client(), oldName, newName);
