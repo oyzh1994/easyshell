@@ -2,7 +2,6 @@ package cn.oyzh.easyshell.trees.sqlite.table;
 
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
-import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
@@ -12,21 +11,17 @@ import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteViewFactory;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
 import cn.oyzh.fx.db.record.DBRecordData;
-import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.svg.glyph.database.TableSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.fx.plus.window.StageManager;
 import cn.oyzh.i18n.I18nHelper;
 
 import java.util.List;
@@ -39,10 +34,11 @@ import java.util.List;
  */
 public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTreeItemValue, SQLiteTable, ShellSqliteClient, ShellSqliteTablesTreeItem> {
 
-    /**
-     * 最近一次加载的字段列表
-     */
-    private DBColumns<SQLiteColumn> columns;
+    // 旧实现：字段缓存与清空入口已由父类 ShellDBTableTreeItem 统一提供，原文注释保留待清理。
+    //    /**
+    //     * 最近一次加载的字段列表
+    //     */
+    //    private DBColumns<SQLiteColumn> columns;
 
     /**
      * 构造表节点
@@ -65,14 +61,15 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
         return this.scopeItem();
     }
 
-    /**
-     * 获取表名称
-     *
-     * @return 表名称
-     */
-    public String tableName() {
-        return this.objectName();
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 获取表名称
+    //     *
+    //     * @return 表名称
+    //     */
+    //    public String tableName() {
+    //        return this.objectName();
+    //    }
 
     // 旧实现：与 connect() 完全等价（仅别名），已统一为基类 connect()，原文注释保留待清理
     //    /**
@@ -94,34 +91,49 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
     //        return this.parent().infoName();
     //    }
 
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 获取字段列表
+    //     *
+    //     * @return 字段列表
+    //     */
+    //    public DBColumns<SQLiteColumn> columns() {
+    //        // 表结构可能被设计器、终端或 SQL 修改，字段列表必须实时读取，避免记录页继续显示旧字段
+    //        this.columns = new DBColumns<>(this.client().selectColumns(
+    //                new DBColumnSelectParam(this.dbName(), this.dbName(), this.tableName())));
+    //        return this.columns;
+    //    }
+
     /**
      * 获取字段列表
+     * <p>
+     * 记录页与主键判断需要具体列类型，这里把父类的统一查询结果做类型化封装。
      *
      * @return 字段列表
      */
+    @Override
     public DBColumns<SQLiteColumn> columns() {
-        // 表结构可能被设计器、终端或 SQL 修改，字段列表必须实时读取，避免记录页继续显示旧字段
-        this.columns = new DBColumns<>(this.client().selectColumns(
-                new DBColumnSelectParam(this.dbName(), this.dbName(), this.tableName())));
-        return this.columns;
+        return DBColumns.of(super.columns());
     }
 
-    /**
-     * 清空字段缓存
-     */
-    public void clearColumns() {
-        this.columns = null;
-    }
+    // 旧实现：字段缓存与清空入口已由父类 ShellDBTableTreeItem 统一提供，原文注释保留待清理。
+    //    /**
+    //     * 清空字段缓存
+    //     */
+    //    public void clearColumns() {
+    //        this.columns = null;
+    //    }
 
-    /**
-     * 获取主键列，优先返回自动递增列
-     *
-     * @return 主键列
-     */
-    public SQLiteColumn getPrimaryKey() {
-        List<SQLiteColumn> primaryKeys = this.columns().primaryKeys();
-        return primaryKeys.isEmpty() ? null : primaryKeys.getFirst();
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 获取主键列，优先返回自动递增列
+    //     *
+    //     * @return 主键列
+    //     */
+    //    public SQLiteColumn getPrimaryKey() {
+    //        List<SQLiteColumn> primaryKeys = this.columns().primaryKeys();
+    //        return primaryKeys.isEmpty() ? null : primaryKeys.getFirst();
+    //    }
 
     /**
      * 分页查询表记录
@@ -265,29 +277,31 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
         return false;
     }
 
-    @Override
-    public void clear() {
-        if (MessageBox.confirm(ShellI18nHelper.confirmClearTable(this.tableName()), this.getWindow())) {
-            try {
-                this.client().clearTable(this.dbName(), null, this.tableName());
-                ShellDBTableEventUtil.tableCleared(this, this.dbItem());
-            } catch (Exception ex) {
-                MessageBox.exception(ex, this.getWindow());
-            }
-        }
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    @Override
+    //    public void clear() {
+    //        if (MessageBox.confirm(ShellI18nHelper.confirmClearTable(this.tableName()), this.getWindow())) {
+    //            try {
+    //                this.client().clearTable(this.dbName(), null, this.tableName());
+    //                ShellDBTableEventUtil.tableCleared(this, this.dbItem());
+    //            } catch (Exception ex) {
+    //                MessageBox.exception(ex, this.getWindow());
+    //            }
+    //        }
+    //    }
 
-    @Override
-    public void truncate() {
-        if (MessageBox.confirm(ShellI18nHelper.confirmTruncateTable(this.tableName()), this.getWindow())) {
-            try {
-                this.client().truncateTable(this.dbName(), null, this.tableName());
-                ShellDBTableEventUtil.tableTruncated(this, this.dbItem());
-            } catch (Exception ex) {
-                MessageBox.exception(ex, this.getWindow());
-            }
-        }
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    @Override
+    //    public void truncate() {
+    //        if (MessageBox.confirm(ShellI18nHelper.confirmTruncateTable(this.tableName()), this.getWindow())) {
+    //            try {
+    //                this.client().truncateTable(this.dbName(), null, this.tableName());
+    //                ShellDBTableEventUtil.tableTruncated(this, this.dbItem());
+    //            } catch (Exception ex) {
+    //                MessageBox.exception(ex, this.getWindow());
+    //            }
+    //        }
+    //    }
 
     // 旧实现：已由父类 ShellDBTableTreeItem#confirmDeleteMessage 统一为模板方法，原文注释保留待清理
     //    @Override
@@ -313,7 +327,8 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
     @Override
     protected void onRenamed(String oldName, String newName) {
         super.onRenamed(oldName, newName);
-        this.clearColumns();
+        // 字段缓存已由父类统一维护
+        this.clearColumnsCache();
         this.parent().doSort();
     }
 
@@ -327,18 +342,36 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
         ShellSqliteViewFactory.exportData(this.client(), this.tableName());
     }
 
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    @Override
+    //    public void cloneObject(boolean includeRecords) {
+    //        StageManager.showMask(this.getWindow(), () -> {
+    //            try {
+    //                String cloneName = this.tableName() + DBUtil.genCloneName();
+    //                this.client().cloneTable(this.dbName(), null, this.tableName(), cloneName, includeRecords);
+    //                SQLiteTable cloneTable = this.client().selectTable(this.dbName(), null, cloneName);
+    //                this.parent().addTable(cloneTable);
+    //            } catch (Exception ex) {
+    //                MessageBox.exception(ex, this.getWindow());
+    //            }
+    //        });
+    //    }
+
+    /**
+     * 克隆表实际业务
+     *
+     * @param includeRecord 是否包含数据
+     */
     @Override
-    public void cloneObject(boolean includeRecords) {
-        StageManager.showMask(this.getWindow(), () -> {
-            try {
-                String cloneName = this.tableName() + DBUtil.genCloneName();
-                this.client().cloneTable(this.dbName(), null, this.tableName(), cloneName, includeRecords);
-                SQLiteTable cloneTable = this.client().selectTable(this.dbName(), null, cloneName);
-                this.parent().addTable(cloneTable);
-            } catch (Exception ex) {
-                MessageBox.exception(ex, this.getWindow());
-            }
-        });
+    protected void doCloneTable(boolean includeRecord) {
+        try {
+            String cloneName = this.cloneName();
+            this.client().cloneTable(this.dbName(), null, this.tableName(), cloneName, includeRecord);
+            SQLiteTable cloneTable = this.client().selectTable(this.dbName(), null, cloneName);
+            this.parent().addTable(cloneTable);
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
     }
 
     // 已由父类统一实现，原文注释保留待清理。

@@ -14,7 +14,6 @@ import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.svg.glyph.database.EventSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.fx.plus.window.StageManager;
 
 /**
  * mariadb事件节点
@@ -97,15 +96,17 @@ public class ShellMariadbEventTreeItem extends ShellDBEventTreeItem<ShellDBObjec
 //        ShellMariadbEventUtil.eventRenamed(oldName, newName, this.dbItem());
 //    }
 
-    @Override
-    public void cloneObject() {
-        StageManager.showMask(this.getWindow(), this::doCloneEvent);
-    }
+    // 旧实现：遮罩已由父类 ShellDBEventTreeItem#cloneObject 统一提供，原文注释保留待清理。
+//    @Override
+//    public void cloneObject() {
+//        StageManager.showMask(this.getWindow(), this::doCloneEvent);
+//    }
 
     /**
      * 执行克隆事件
      */
-    private void doCloneEvent() {
+    @Override
+    protected void doCloneEvent() {
         try {
             String cloneName = this.eventName() + DBUtil.genCloneName();
             this.dbItem().cloneEvent(this.eventName(), cloneName);

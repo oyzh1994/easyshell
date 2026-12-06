@@ -9,7 +9,6 @@ import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBSequenceTreeItem;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBSequence;
-import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -20,6 +19,7 @@ import javafx.scene.control.TreeItem;
 
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceEventUtil;
 
 /**
  * 数据库序列分组节点
@@ -226,6 +226,22 @@ public abstract class ShellDBSequenceGroupTreeItem<V extends RichTreeItemValue, 
      * 新增序列
      */
     protected abstract void addSequence();
+
+    /**
+     * 新增序列节点并发布新增事件
+     * <p>
+     * 新增入口不只在树上（SQL 编辑器可直接执行 DDL），事件统一在这里发布，
+     * 各方言子类不再各写一份「挂载节点 + 发事件」的模板。
+     *
+     * @param sequence 序列对象
+     */
+    public void addSequence(T sequence) {
+        if (sequence == null) {
+            return;
+        }
+        this.addItem(sequence);
+        ShellDBSequenceEventUtil.sequenceAdded(sequence, this.parent());
+    }
 
     /**
      * 创建刷新菜单

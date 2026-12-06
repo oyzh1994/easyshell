@@ -10,13 +10,17 @@ import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTarget;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBView;
-import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.object.DBNameObject;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.util.DBColumnUtil;
+import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
+import cn.oyzh.fx.plus.window.StageManager;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.control.MenuItem;
 
@@ -66,11 +70,62 @@ public abstract class ShellDBViewTreeItem<V extends RichTreeItemValue, T extends
     }
 
     /**
+     * 获取视图名称
+     *
+     * @return 视图名称
+     */
+    public String viewName() {
+        return this.objectName();
+    }
+
+    /**
      * 获取字段列表
+     * <p>
+     * 作用域（库/模式）由 {@link DBClient#applyScope} 统一折算，方言不再各自拼参数。
      *
      * @return 字段列表
      */
-    public abstract List<? extends DBColumn> columns();
+    public List<? extends DBColumn> columns() {
+        DBColumnSelectParam param = new DBColumnSelectParam(this.dbName(), this.schema(), this.viewName());
+        param.setTableName(this.viewName());
+        this.client().applyScope(param, this.dbName(), this.schema());
+        return this.client().viewColumns(param);
+    }
+
+    /**
+     * 加载字段列表并写入视图对象
+     * <p>
+     * 视图的字段保存在视图对象上，记录页与主键判断都从这里取，方言无需各写一份回填逻辑。
+     *
+     * @return 字段列表
+     */
+    public DBColumns<? extends DBColumn> viewColumns() {
+        this.value().setColumns(DBColumns.of(this.columns()));
+        return this.value().getColumns();
+    }
+
+    /**
+     * 获取主键列，优先返回自增列
+     *
+     * @param <K> 字段类型
+     * @return 主键列
+     */
+    @SuppressWarnings("unchecked")
+    public <K extends DBColumn> K getPrimaryKey() {
+        if (this.value().getColumns() == null) {
+            this.viewColumns();
+        }
+        return (K) DBColumnUtil.getPrimaryKey(this.value().columns());
+    }
+
+    /**
+     * 视图是否可更新
+     *
+     * @return 是否可更新
+     */
+    public boolean isUpdatable() {
+        return this.value().isUpdatable();
+    }
 
     @SuppressWarnings("unchecked")
     @Override
@@ -122,8 +177,28 @@ public abstract class ShellDBViewTreeItem<V extends RichTreeItemValue, T extends
 
     /**
      * 克隆视图
+     * <p>
+     * 「遮罩 → 执行」是各对象族的固定模板，方言只需提供执行细节。
      */
     public void cloneObject() {
+        StageManager.showMask(this.getWindow(), this::doCloneView);
+    }
+
+    /**
+     * 克隆视图实际业务
+     * <p>
+     * 克隆后的挂载位置各方言不同（部分挂在视图分组、部分挂在模式节点），由子类实现。
+     */
+    protected void doCloneView() {
+    }
+
+    /**
+     * 生成克隆视图名称
+     *
+     * @return 克隆视图名称
+     */
+    protected String cloneName() {
+        return this.viewName() + DBUtil.genCloneName();
     }
 
     /**

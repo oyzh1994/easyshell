@@ -1,21 +1,16 @@
 package cn.oyzh.easyshell.trees.db2.sequence;
 
-import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceEventUtil;
-import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.db.info.ShellInfoSequence;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.sequence.Db2Sequence;
-import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.trees.db.object.ShellDBSequenceTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.svg.glyph.database.SequenceSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.fx.plus.window.StageManager;
 
 /**
  * Db2数据库树序列节点
@@ -36,14 +31,15 @@ public class ShellDb2SequenceTreeItem extends ShellDBSequenceTreeItem<ShellDBObj
         this.setValue(new ShellDBObjectTreeItemValue(this, this::sequenceName, SequenceSVGGlyph::new));
     }
 
-    /**
-     * 获取序列名称
-     *
-     * @return 序列名称
-     */
-    public String sequenceName() {
-        return this.objectName();
-    }
+    // 旧实现：已由父类 ShellDBSequenceTreeItem 统一实现，原文注释保留待清理。
+    //    /**
+    //     * 获取序列名称
+    //     *
+    //     * @return 序列名称
+    //     */
+    //    public String sequenceName() {
+    //        return this.objectName();
+    //    }
 
     // 旧实现：把库名当模式名（分层方言错、Oracle/达梦直接 null），
     // 模式名已由 ShellDBSchemaTreeItem#schema() 沿父链提供，原文注释保留待清理
@@ -128,15 +124,17 @@ public class ShellDb2SequenceTreeItem extends ShellDBSequenceTreeItem<ShellDBObj
 //        ShellDb2EventUtil.sequenceRenamed(oldName, newName, this.dbItem());
 //    }
 
-    @Override
-    public void cloneObject() {
-        StageManager.showMask(this.getWindow(), this::doCloneSequence);
-    }
+    // 旧实现：已由父类 ShellDBSequenceTreeItem 统一实现，原文注释保留待清理。
+    //    @Override
+    //    public void cloneObject() {
+    //        StageManager.showMask(this.getWindow(), this::doCloneSequence);
+    //    }
 
     /**
      * 执行克隆序列
      */
-    private void doCloneSequence() {
+    @Override
+    protected void doCloneSequence() {
         try {
             String cloneSequence = this.sequenceName() + DBUtil.genCloneName();
             this.dbItem().cloneSequence(this.sequenceName(), cloneSequence);

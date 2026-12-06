@@ -6,12 +6,10 @@ import cn.oyzh.easyshell.h2.sequence.H2Sequence;
 import cn.oyzh.easyshell.trees.db.object.ShellDBSequenceTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.svg.glyph.database.SequenceSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.fx.plus.window.StageManager;
 
 /**
  * H2 序列节点。
@@ -39,13 +37,28 @@ public class ShellH2SequenceTreeItem extends ShellDBSequenceTreeItem<ShellDBObje
     }
 
     /**
-     * 获取序列名称
-     *
-     * @return 序列名称
+     * 克隆序列实际业务
      */
-    public String sequenceName() {
-        return this.objectName();
+    @Override
+    protected void doCloneSequence() {
+        try {
+            String cloneName = this.sequenceName() + DBUtil.genCloneName();
+            this.client().cloneSequence(this.dbName(), this.schema(), this.sequenceName(), cloneName);
+            this.parent().reloadChild();
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
     }
+
+    // 旧实现：已由父类 ShellDBSequenceTreeItem 统一实现，原文注释保留待清理。
+    //    /**
+    //     * 获取序列名称
+    //     *
+    //     * @return 序列名称
+    //     */
+    //    public String sequenceName() {
+    //        return this.objectName();
+    //    }
 
     /**
      * 获取所属模式节点
@@ -113,16 +126,17 @@ public class ShellH2SequenceTreeItem extends ShellDBSequenceTreeItem<ShellDBObje
         return null;
     }
 
-    @Override
-    public void cloneObject() {
-        StageManager.showMask(this.getWindow(), () -> {
-            try {
-                String cloneName = this.sequenceName() + DBUtil.genCloneName();
-                this.client().cloneSequence(this.dbName(), this.schema(), this.sequenceName(), cloneName);
-                this.parent().reloadChild();
-            } catch (Exception ex) {
-                MessageBox.exception(ex, this.getWindow());
-            }
-        });
-    }
+    // 旧实现：已由父类 ShellDBSequenceTreeItem 统一实现，原文注释保留待清理。
+    //    @Override
+    //    public void cloneObject() {
+    //        StageManager.showMask(this.getWindow(), () -> {
+    //            try {
+    //                String cloneName = this.sequenceName() + DBUtil.genCloneName();
+    //                this.client().cloneSequence(this.dbName(), this.schema(), this.sequenceName(), cloneName);
+    //                this.parent().reloadChild();
+    //            } catch (Exception ex) {
+    //                MessageBox.exception(ex, this.getWindow());
+    //            }
+    //        });
+    //    }
 }

@@ -8,11 +8,9 @@ import cn.oyzh.easyshell.sqlite.function.SQLiteFunction;
 import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.i18n.I18nHelper;
-import javafx.scene.control.MenuItem;
 
 import java.util.List;
 
@@ -67,6 +65,7 @@ public class ShellSqliteFunctionsTreeItem extends ShellDBFunctionGroupTreeItem<S
         return this.getObjectSize();
     }
 
+    @Override
     /**
      * 新增函数并刷新排序
      *

@@ -1,10 +1,7 @@
 package cn.oyzh.easyshell.trees.sqlite.function;
 
-import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
-import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
-import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlite.function.SQLiteFunction;
 import cn.oyzh.easyshell.sqlite.generator.function.SQLiteFunctionCreateSqlGenerator;
@@ -62,14 +59,20 @@ public class ShellSqliteFunctionTreeItem extends ShellDBFunctionTreeItem<ShellDB
 //        return this.parent().infoName();
 //    }
 
-    /**
-     * 获取函数名称
-     *
-     * @return 函数名称
-     */
-    public String functionName() {
-        return this.objectName();
+    @Override
+    protected void doCloneFunction() {
+        // SQLite 不支持持久化函数，无克隆入口
     }
+
+    // 旧实现：已由父类 ShellDBFunctionTreeItem 统一实现，原文注释保留待清理。
+    //    /**
+    //     * 获取函数名称
+    //     *
+    //     * @return 函数名称
+    //     */
+    //    public String functionName() {
+    //        return this.objectName();
+    //    }
 
     @Override
     public List<MenuItem> getMenuItems() {
@@ -112,10 +115,11 @@ public class ShellSqliteFunctionTreeItem extends ShellDBFunctionTreeItem<ShellDB
         return data;
     }
 
-    @Override
-    public void cloneObject() {
-        // SQLite 不支持持久化函数，无克隆入口
-    }
+    // 旧实现：已由父类 ShellDBFunctionTreeItem 统一实现，原文注释保留待清理。
+    //    @Override
+    //    public void cloneObject() {
+    //        // SQLite 不支持持久化函数，无克隆入口
+    //    }
 
     @Override
     protected String confirmDeleteMessage() {

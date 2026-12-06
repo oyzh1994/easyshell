@@ -8,12 +8,9 @@ import cn.oyzh.easyshell.h2.table.H2Table;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
-import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.TableSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.i18n.I18nHelper;
-import javafx.scene.control.MenuItem;
 
 import java.util.List;
 
@@ -100,6 +97,7 @@ public class ShellH2TablesTreeItem extends ShellDBTableGroupTreeItem<ShellDBObje
         return this.getObjectSize();
     }
 
+    @Override
     /**
      * 新增表并刷新排序
      *

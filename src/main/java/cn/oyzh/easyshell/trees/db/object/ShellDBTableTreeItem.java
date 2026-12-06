@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.db.object;
 
+import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
@@ -10,15 +11,22 @@ import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTarget;
 import cn.oyzh.easyshell.util.db.ShellDB18nHelper;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.fx.db.DBCheck;
+import cn.oyzh.fx.db.DBForeignKey;
+import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.db.DBTable;
-import cn.oyzh.fx.db.DBName;
+import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.object.DBNameObject;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.CopySVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
+import cn.oyzh.fx.plus.window.StageManager;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuItem;
@@ -49,6 +57,14 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
     private final T value;
 
     /**
+     * 表字段缓存
+     * <p>
+     * 方言列类型由 {@link #columns()} 提供，这里只保存最近一次读取的结果，
+     * 主键判断复用同一份数据，方言不必再各写一份缓存字段与判空逻辑。
+     */
+    private DBColumns<? extends DBColumn> columns;
+
+    /**
      * 构造表节点
      *
      * @param treeView 树视图
@@ -68,13 +84,6 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
         return this.value;
     }
 
-    /**
-     * 获取字段列表
-     *
-     * @return 字段列表
-     */
-    public abstract List<? extends DBColumn> columns();
-
     @SuppressWarnings("unchecked")
     @Override
     public P parent() {
@@ -88,6 +97,109 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
      */
     public String objectName() {
         return this.value == null ? null : this.value.getName();
+    }
+
+    /**
+     * 获取表名称
+     *
+     * @return 表名称
+     */
+    public String tableName() {
+        return this.objectName();
+    }
+
+    /**
+     * 获取字段列表
+     * <p>
+     * 作用域（库/模式）由 {@link DBClient#applyScope} 统一折算，方言不再各自拼参数。
+     *
+     * @return 字段列表
+     */
+    public List<? extends DBColumn> columns() {
+        DBColumnSelectParam param = new DBColumnSelectParam(this.dbName(), this.schema(), this.tableName());
+        param.setTableName(this.tableName());
+        this.client().applyScope(param, this.dbName(), this.schema());
+        return this.client().selectColumns(param);
+    }
+
+    /**
+     * 获取索引列表
+     *
+     * @return 索引列表
+     */
+    public List<? extends DBIndex> indexes() {
+        return this.client().selectIndexes(this.dbName(), this.schema(), this.tableName());
+    }
+
+    /**
+     * 获取检查约束列表
+     *
+     * @return 检查约束列表
+     */
+    public List<? extends DBCheck> checks() {
+        return this.client().selectChecks(this.dbName(), this.schema(), this.tableName());
+    }
+
+    /**
+     * 获取外键列表
+     *
+     * @return 外键列表
+     */
+    public List<? extends DBForeignKey> foreignKeys() {
+        return this.client().selectForeignKeys(this.dbName(), this.schema(), this.tableName());
+    }
+
+    /**
+     * 获取触发器列表
+     *
+     * @return 触发器列表
+     */
+    public List<? extends DBTrigger> triggers() {
+        DBTriggerSelectParam param = DBTriggerSelectParam.of(this.dbName(), this.schema(), this.tableName());
+        this.client().applyScope(param, this.dbName(), this.schema());
+        return this.client().selectTriggers(param);
+    }
+
+    /**
+     * 获取字段缓存，首次访问时按需加载
+     *
+     * @return 字段缓存
+     */
+    @SuppressWarnings("unchecked")
+    protected DBColumns<DBColumn> columnsCache() {
+        if (this.columns == null) {
+            this.columns = new DBColumns<>((List<DBColumn>) this.columns());
+        }
+        return (DBColumns<DBColumn>) this.columns;
+    }
+
+    /**
+     * 清空字段缓存
+     */
+    protected void clearColumnsCache() {
+        this.columns = null;
+    }
+
+    /**
+     * 获取主键列，优先返回自增列
+     * <p>
+     * 返回值用泛型方法交付，调用点仍能推断出方言具体列类型，方言无需再各写一份。
+     *
+     * @return 主键列
+     */
+    @SuppressWarnings("unchecked")
+    public <K extends DBColumn> K getPrimaryKey() {
+        List<K> primaryKeys = (List<K>) this.columnsCache().primaryKeys();
+        return primaryKeys.isEmpty() ? null : primaryKeys.getFirst();
+    }
+
+    /**
+     * 判断是否存在主键
+     *
+     * @return 是否存在
+     */
+    public boolean hasPrimaryKey() {
+        return !this.columnsCache().primaryKeys().isEmpty();
     }
 
     /**
@@ -131,14 +243,55 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
 
     /**
      * 清空表数据
+     * <p>
+     * 「确认 → 执行 → 发布事件」是各对象族的固定模板，方言只需提供执行细节。
      */
     public void clear() {
+        if (MessageBox.confirm(this.confirmClearMessage(), this.getWindow())) {
+            try {
+                this.clearTable();
+                ShellDBTableEventUtil.tableCleared(this, this.dbItem());
+            } catch (Exception ex) {
+                MessageBox.exception(ex, this.getWindow());
+            }
+        }
+    }
+
+    /**
+     * 清空确认文案
+     *
+     * @return 确认文案
+     */
+    protected String confirmClearMessage() {
+        return ShellI18nHelper.confirmClearTableData(this.tableName());
+    }
+
+    /**
+     * 执行清空
+     */
+    protected void clearTable() {
+        this.client().clearTable(this.dbName(), this.schema(), this.tableName());
     }
 
     /**
      * 清空表数据并重置自增
      */
     public void truncate() {
+        if (MessageBox.confirm(ShellI18nHelper.confirmTruncateTable(this.tableName()), this.getWindow())) {
+            try {
+                this.truncateTable();
+                ShellDBTableEventUtil.tableTruncated(this, this.dbItem());
+            } catch (Exception ex) {
+                MessageBox.exception(ex, this.getWindow());
+            }
+        }
+    }
+
+    /**
+     * 执行截断
+     */
+    protected void truncateTable() {
+        this.client().truncateTable(this.dbName(), this.schema(), this.tableName());
     }
 
     /**
@@ -159,6 +312,26 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
      * @param includeRecord 是否包含数据
      */
     public void cloneObject(boolean includeRecord) {
+        StageManager.showMask(this.getWindow(), () -> this.doCloneTable(includeRecord));
+    }
+
+    /**
+     * 克隆表实际业务
+     * <p>
+     * 克隆后的挂载位置各方言不同（部分挂在表分组、部分挂在模式节点），由子类实现。
+     *
+     * @param includeRecord 是否包含数据
+     */
+    protected void doCloneTable(boolean includeRecord) {
+    }
+
+    /**
+     * 生成克隆表名称
+     *
+     * @return 克隆表名称
+     */
+    protected String cloneName() {
+        return this.tableName() + DBUtil.genCloneName();
     }
 
     /**
@@ -338,6 +511,8 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
 
     @Override
     public void reloadChild() {
+        // 重新加载意味着表结构可能已变更，字段缓存随之失效
+        this.clearColumnsCache();
         this.clearChild();
         this.setLoaded(false);
         this.loadChild();

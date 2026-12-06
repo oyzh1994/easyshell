@@ -14,6 +14,7 @@ import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
+import cn.oyzh.fx.plus.window.StageManager;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.control.MenuItem;
 
@@ -104,8 +105,19 @@ public abstract class ShellDBEventTreeItem<V extends RichTreeItemValue, T extend
 
     /**
      * 克隆事件
+     * <p>
+     * 「遮罩 → 执行」是各对象族的固定模板，方言只需提供执行细节。
      */
     public void cloneObject() {
+        StageManager.showMask(this.getWindow(), this::doCloneEvent);
+    }
+
+    /**
+     * 克隆事件实际业务
+     * <p>
+     * 克隆后的挂载与刷新方式各方言不同，由子类实现。
+     */
+    protected void doCloneEvent() {
     }
 
     /**

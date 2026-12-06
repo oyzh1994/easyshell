@@ -19,6 +19,8 @@ import javafx.scene.control.TreeItem;
 
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureEventUtil;
+import cn.oyzh.fx.db.DBProcedure;
 
 /**
  * 数据库过程分组节点
@@ -225,6 +227,23 @@ public abstract class ShellDBProcedureGroupTreeItem<V extends RichTreeItemValue,
      * 新增过程
      */
     protected abstract void addProcedure();
+
+    /**
+     * 新增过程节点并发布新增事件
+     * <p>
+     * 新增入口不只在树上（SQL 编辑器可直接执行 DDL），事件统一在这里发布，
+     * 各方言子类不再各写一份「挂载节点 + 发事件」的模板。
+     *
+     * @param procedure 过程对象
+     */
+    public void addProcedure(T procedure) {
+        if (procedure == null) {
+            return;
+        }
+        this.addItem(procedure);
+        // 分组的对象类型约束为名称对象，实际元素均为存储过程
+        ShellDBProcedureEventUtil.procedureAdded((DBProcedure) procedure, this.parent());
+    }
 
     /**
      * 创建刷新菜单

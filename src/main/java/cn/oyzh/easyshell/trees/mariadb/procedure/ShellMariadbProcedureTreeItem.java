@@ -1,20 +1,15 @@
 package cn.oyzh.easyshell.trees.mariadb.procedure;
 
-import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureEventUtil;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
-import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.procedure.MariadbProcedure;
 import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.fx.plus.window.StageManager;
 
 /**
  * mariadb过程节点
@@ -35,14 +30,15 @@ public class ShellMariadbProcedureTreeItem extends ShellDBProcedureTreeItem<Shel
         this.setValue(new ShellDBObjectTreeItemValue(this, this::procedureName, ProcedureSVGGlyph::new));
     }
 
-    /**
-     * 获取过程名称
-     *
-     * @return 过程名称
-     */
-    public String procedureName() {
-        return this.objectName();
-    }
+    // 旧实现：已由父类 ShellDBProcedureTreeItem 统一实现，原文注释保留待清理。
+    //    /**
+    //     * 获取过程名称
+    //     *
+    //     * @return 过程名称
+    //     */
+    //    public String procedureName() {
+    //        return this.objectName();
+    //    }
 
     /**
      * 获取所属数据库节点
@@ -92,15 +88,17 @@ public class ShellMariadbProcedureTreeItem extends ShellDBProcedureTreeItem<Shel
 //        ShellMariadbEventUtil.procedureRenamed(oldName, newName, this.dbItem());
 //    }
 
-    @Override
-    public void cloneObject() {
-        StageManager.showMask(this.getWindow(), this::doCloneProcedure);
-    }
+    // 旧实现：已由父类 ShellDBProcedureTreeItem 统一实现，原文注释保留待清理。
+    //    @Override
+    //    public void cloneObject() {
+    //        StageManager.showMask(this.getWindow(), this::doCloneProcedure);
+    //    }
 
     /**
      * 执行克隆过程
      */
-    private void doCloneProcedure() {
+    @Override
+    protected void doCloneProcedure() {
         try {
             String cloneName = this.procedureName() + DBUtil.genCloneName();
             this.dbItem().cloneProcedure(this.procedureName(), cloneName);

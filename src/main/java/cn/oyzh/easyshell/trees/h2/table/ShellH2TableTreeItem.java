@@ -2,7 +2,6 @@ package cn.oyzh.easyshell.trees.h2.table;
 
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
-import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.record.H2Record;
@@ -11,23 +10,18 @@ import cn.oyzh.easyshell.h2.record.H2RecordPrimaryKey;
 import cn.oyzh.easyshell.h2.table.H2Table;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
-import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
 import cn.oyzh.fx.db.record.DBRecordData;
-import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.svg.glyph.database.TableSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.fx.plus.window.StageManager;
 import cn.oyzh.i18n.I18nHelper;
 
 import java.util.List;
@@ -40,10 +34,11 @@ import java.util.List;
  */
 public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTreeItemValue, H2Table, ShellH2Client, ShellH2TablesTreeItem> {
 
-    /**
-     * 最近一次加载的字段列表
-     */
-    private DBColumns<H2Column> columns;
+    // 旧实现：字段缓存与清空入口已由父类 ShellDBTableTreeItem 统一提供，原文注释保留待清理。
+    //    /**
+    //     * 最近一次加载的字段列表
+    //     */
+    //    private DBColumns<H2Column> columns;
 
     /**
      * 构造表节点
@@ -56,14 +51,15 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
         this.setValue(new ShellDBObjectTreeItemValue(this, this::tableName, TableSVGGlyph::new));
     }
 
-    /**
-     * 获取表名称
-     *
-     * @return 表名称
-     */
-    public String tableName() {
-        return this.objectName();
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 获取表名称
+    //     *
+    //     * @return 表名称
+    //     */
+    //    public String tableName() {
+    //        return this.objectName();
+    //    }
 
     // 旧实现：返回 H2 根节点，但 db 层事件订阅端统一按模式节点过滤，故改为返回模式节点。原文注释保留待清理。
 //    /**
@@ -106,34 +102,49 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
     //        return this.parent().infoName();
     //    }
 
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 获取字段列表
+    //     *
+    //     * @return 字段列表
+    //     */
+    //    public DBColumns<H2Column> columns() {
+    //        // 表结构可能被设计器、终端或 SQL 修改，字段列表必须实时读取，避免记录页继续显示旧字段
+    //        this.columns = new DBColumns<>(this.client().selectColumns(
+    //                new DBColumnSelectParam(this.dbName(), this.schema(), this.tableName())));
+    //        return this.columns;
+    //    }
+
     /**
      * 获取字段列表
+     * <p>
+     * 记录页与主键判断需要具体列类型，这里把父类的统一查询结果做类型化封装。
      *
      * @return 字段列表
      */
+    @Override
     public DBColumns<H2Column> columns() {
-        // 表结构可能被设计器、终端或 SQL 修改，字段列表必须实时读取，避免记录页继续显示旧字段
-        this.columns = new DBColumns<>(this.client().selectColumns(
-                new DBColumnSelectParam(this.dbName(), this.schema(), this.tableName())));
-        return this.columns;
+        return DBColumns.of(super.columns());
     }
 
-    /**
-     * 清空字段缓存
-     */
-    public void clearColumns() {
-        this.columns = null;
-    }
+    // 旧实现：字段缓存与清空入口已由父类 ShellDBTableTreeItem 统一提供，原文注释保留待清理。
+    //    /**
+    //     * 清空字段缓存
+    //     */
+    //    public void clearColumns() {
+    //        this.columns = null;
+    //    }
 
-    /**
-     * 获取主键列，优先返回自动递增列
-     *
-     * @return 主键列
-     */
-    public H2Column getPrimaryKey() {
-        List<H2Column> primaryKeys = this.columns().primaryKeys();
-        return primaryKeys.isEmpty() ? null : primaryKeys.getFirst();
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 获取主键列，优先返回自动递增列
+    //     *
+    //     * @return 主键列
+    //     */
+    //    public H2Column getPrimaryKey() {
+    //        List<H2Column> primaryKeys = this.columns().primaryKeys();
+    //        return primaryKeys.isEmpty() ? null : primaryKeys.getFirst();
+    //    }
 
     /**
      * 分页查询表记录
@@ -284,29 +295,31 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
         return false;
     }
 
-    @Override
-    public void clear() {
-        if (MessageBox.confirm(ShellI18nHelper.confirmClearTable(this.tableName()), this.getWindow())) {
-            try {
-                this.client().clearTable(this.dbName(), this.schema(), this.tableName());
-                ShellDBTableEventUtil.tableCleared(this, this.dbItem());
-            } catch (Exception ex) {
-                MessageBox.exception(ex, this.getWindow());
-            }
-        }
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    @Override
+    //    public void clear() {
+    //        if (MessageBox.confirm(ShellI18nHelper.confirmClearTable(this.tableName()), this.getWindow())) {
+    //            try {
+    //                this.client().clearTable(this.dbName(), this.schema(), this.tableName());
+    //                ShellDBTableEventUtil.tableCleared(this, this.dbItem());
+    //            } catch (Exception ex) {
+    //                MessageBox.exception(ex, this.getWindow());
+    //            }
+    //        }
+    //    }
 
-    @Override
-    public void truncate() {
-        if (MessageBox.confirm(ShellI18nHelper.confirmTruncateTable(this.tableName()), this.getWindow())) {
-            try {
-                this.client().truncateTable(this.dbName(), this.schema(), this.tableName());
-                ShellDBTableEventUtil.tableTruncated(this, this.dbItem());
-            } catch (Exception ex) {
-                MessageBox.exception(ex, this.getWindow());
-            }
-        }
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    @Override
+    //    public void truncate() {
+    //        if (MessageBox.confirm(ShellI18nHelper.confirmTruncateTable(this.tableName()), this.getWindow())) {
+    //            try {
+    //                this.client().truncateTable(this.dbName(), this.schema(), this.tableName());
+    //                ShellDBTableEventUtil.tableTruncated(this, this.dbItem());
+    //            } catch (Exception ex) {
+    //                MessageBox.exception(ex, this.getWindow());
+    //            }
+    //        }
+    //    }
 
     // 旧实现：已由父类 ShellDBTableTreeItem#confirmDeleteMessage 统一为模板方法，原文注释保留待清理
     //    @Override
@@ -334,7 +347,8 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
     @Override
     protected void onRenamed(String oldName, String newName) {
         super.onRenamed(oldName, newName);
-        this.clearColumns();
+        // 字段缓存已由父类统一维护
+        this.clearColumnsCache();
         this.parent().doSort();
     }
 
@@ -348,18 +362,36 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
         ShellH2ViewFactory.exportData(this.client(), this.tableName());
     }
 
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    @Override
+    //    public void cloneObject(boolean includeRecords) {
+    //        StageManager.showMask(this.getWindow(), () -> {
+    //            try {
+    //                String cloneName = this.tableName() + DBUtil.genCloneName();
+    //                this.client().cloneTable(this.dbName(), this.schema(), this.tableName(), cloneName, includeRecords);
+    //                H2Table cloneTable = this.client().selectTable(this.dbName(), this.schema(), cloneName);
+    //                this.parent().addTable(cloneTable);
+    //            } catch (Exception ex) {
+    //                MessageBox.exception(ex, this.getWindow());
+    //            }
+    //        });
+    //    }
+
+    /**
+     * 克隆表实际业务
+     *
+     * @param includeRecord 是否包含数据
+     */
     @Override
-    public void cloneObject(boolean includeRecords) {
-        StageManager.showMask(this.getWindow(), () -> {
-            try {
-                String cloneName = this.tableName() + DBUtil.genCloneName();
-                this.client().cloneTable(this.dbName(), this.schema(), this.tableName(), cloneName, includeRecords);
-                H2Table cloneTable = this.client().selectTable(this.dbName(), this.schema(), cloneName);
-                this.parent().addTable(cloneTable);
-            } catch (Exception ex) {
-                MessageBox.exception(ex, this.getWindow());
-            }
-        });
+    protected void doCloneTable(boolean includeRecord) {
+        try {
+            String cloneName = this.cloneName();
+            this.client().cloneTable(this.dbName(), this.schema(), this.tableName(), cloneName, includeRecord);
+            H2Table cloneTable = this.client().selectTable(this.dbName(), this.schema(), cloneName);
+            this.parent().addTable(cloneTable);
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
     }
 
     // 已由父类统一实现，原文注释保留待清理。

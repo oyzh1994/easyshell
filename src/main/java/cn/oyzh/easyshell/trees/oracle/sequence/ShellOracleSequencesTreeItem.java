@@ -7,11 +7,9 @@ import cn.oyzh.easyshell.oracle.sequence.OracleSequence;
 import cn.oyzh.easyshell.trees.db.group.ShellDBSequenceGroupTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.SequenceSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.i18n.I18nHelper;
-import javafx.scene.control.MenuItem;
 
 import java.util.List;
 
@@ -77,13 +75,14 @@ public class ShellOracleSequencesTreeItem extends ShellDBSequenceGroupTreeItem<S
         return this.getObjectSize();
     }
 
-    /**
-     * 新增序列并刷新排序
-     *
-     * @param sequence 序列对象
-     */
-    public void addSequence(OracleSequence sequence) {
-        this.addItem(sequence);
-        ShellDBSequenceEventUtil.sequenceAdded(sequence, this.parent());
-    }
+    // 旧实现：挂载节点与新增事件已由分组父类统一实现，原文注释保留待清理。
+    //    /**
+    //     * 新增序列并刷新排序
+    //     *
+    //     * @param sequence 序列对象
+    //     */
+    //    public void addSequence(OracleSequence sequence) {
+    //        this.addItem(sequence);
+    //        ShellDBSequenceEventUtil.sequenceAdded(sequence, this.parent());
+    //    }
 }

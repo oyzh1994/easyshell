@@ -7,11 +7,9 @@ import cn.oyzh.easyshell.sqlserver.procedure.SqlServerProcedure;
 import cn.oyzh.easyshell.trees.db.group.ShellDBProcedureGroupTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.i18n.I18nHelper;
-import javafx.scene.control.MenuItem;
 
 import java.util.List;
 
@@ -80,13 +78,14 @@ public class ShellSqlServerProceduresTreeItem extends ShellDBProcedureGroupTreeI
         return this.getObjectSize();
     }
 
-    /**
-     * 新增过程并刷新排序
-     *
-     * @param procedure 过程对象
-     */
-    public void addProcedure(SqlServerProcedure procedure) {
-        this.addItem(procedure);
-        ShellDBProcedureEventUtil.procedureAdded(procedure, this.parent());
-    }
+    // 旧实现：挂载节点与新增事件已由分组父类统一实现，原文注释保留待清理。
+    //    /**
+    //     * 新增过程并刷新排序
+    //     *
+    //     * @param procedure 过程对象
+    //     */
+    //    public void addProcedure(SqlServerProcedure procedure) {
+    //        this.addItem(procedure);
+    //        ShellDBProcedureEventUtil.procedureAdded(procedure, this.parent());
+    //    }
 }

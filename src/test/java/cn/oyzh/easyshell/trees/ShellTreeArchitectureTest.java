@@ -1002,12 +1002,23 @@ public class ShellTreeArchitectureTest {
                     String source = stripComments(Files.readString(file));
                     if (source.contains("public void add" + capitalize(family) + "(")) {
                         checked++;
+                        // 允许委托父类模板（如 H2 例程按分组类型过滤后调用 super.addFunction），事件仍由父类发布
                         assertTrue(file + " 添加对象后应发布新增事件",
-                                source.contains(spec[1] + "." + spec[2] + "("));
+                                source.contains(spec[1] + "." + spec[2] + "(")
+                                        || source.contains("super.add" + capitalize(family) + "("));
                     }
                 }
             }
-            assertTrue(family + " 未检查到添加方法", checked > 0);
+            // 子类不再各自实现时，必须由分组父类统一「挂载节点 + 发布事件」
+            if (checked == 0) {
+                Path parent = Path.of("src/main/java/cn/oyzh/easyshell/trees/db/group",
+                        "ShellDB" + capitalize(family) + "GroupTreeItem.java");
+                assertTrue(family + " 缺少分组父类的统一新增实现", Files.exists(parent));
+                String parentSource = stripComments(Files.readString(parent));
+                assertTrue(family + " 分组父类应统一挂载节点并发布新增事件",
+                        parentSource.contains("public void add" + capitalize(family) + "(")
+                                && parentSource.contains(spec[1] + "." + spec[2] + "("));
+            }
         }
     }
 
@@ -1084,6 +1095,85 @@ public class ShellTreeArchitectureTest {
             }
         }
         return "";
+    }
+
+    /**
+     * 表、视图节点不得重新实现已统一到父类的模板方法
+     * <p>
+     * 父类 {@code ShellDBTableTreeItem}/{@code ShellDBViewTreeItem} 已统一「名称、字段、主键、
+     * 清空、截断、克隆」等模板，方言只需保留真正的差异实现；这里防止实现被复制回子类。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void tableAndViewItemsUseUnifiedTemplates() throws Exception {
+        Map<String, List<String>> forbidden = Map.of(
+                "table", List.of("public String tableName()", "public boolean hasPrimaryKey()",
+                        "public void clear()", "public void truncate()", "public void cloneObject(boolean"),
+                "view", List.of("public String viewName()", "public void cloneObject()"));
+        Pattern primaryKey = Pattern.compile("public\\s+\\w+\\s+getPrimaryKey\\s*\\(");
+        Map<String, String> hooks = Map.of("table", "doCloneTable(boolean", "view", "doCloneView()");
+        for (String dialect : DIALECTS) {
+            for (Map.Entry<String, List<String>> entry : forbidden.entrySet()) {
+                String family = entry.getKey();
+                Path dir = Path.of("src/main/java/cn/oyzh/easyshell/trees", dialect, family);
+                if (!Files.isDirectory(dir)) {
+                    continue;
+                }
+                String suffix = "table".equals(family) ? "TableTreeItem.java" : "ViewTreeItem.java";
+                List<Path> items = this.list(dir, suffix);
+                assertEquals(family + " 节点数量不符: " + dialect, 1, items.size());
+                String source = stripComments(Files.readString(items.get(0)));
+                for (String declaration : entry.getValue()) {
+                    assertFalse(items.get(0) + " 重复实现了已统一的方法: " + declaration,
+                            source.contains(declaration));
+                }
+                assertFalse(items.get(0) + " 重复实现了已统一的主键方法", primaryKey.matcher(source).find());
+                assertTrue(items.get(0) + " 未提供克隆差异实现: " + hooks.get(family),
+                        source.contains(hooks.get(family)));
+            }
+        }
+    }
+
+    /**
+     * 方言对象节点不得重复实现克隆遮罩模板
+     * <p>
+     * 遮罩由各对象父类的 cloneObject() 统一提供，方言只实现 doCloneXxx()。
+     * 之前 H2 例程节点独自把「遮罩 + 执行」整段写在子类里，故单独守卫。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void objectNodesUseUnifiedCloneTemplate() throws Exception {
+        String[] families = {"table", "view", "function", "procedure", "sequence", "event"};
+        List<String> violations = new ArrayList<>();
+        int checked = 0;
+        for (String dialect : DIALECTS) {
+            for (String family : families) {
+                Path dir = Path.of("src/main/java/cn/oyzh/easyshell/trees", dialect, family);
+                if (!Files.isDirectory(dir)) {
+                    continue;
+                }
+                for (Path file : this.list(dir, "TreeItem.java")) {
+                    // 分组节点以 sTreeItem 结尾（TablesTreeItem/ViewsTreeItem…），不属对象节点
+                    if (file.getFileName().toString().endsWith("sTreeItem.java")) {
+                        continue;
+                    }
+                    checked++;
+                    String source = stripComments(Files.readString(file));
+                    if (source.contains("public void cloneObject(")) {
+                        violations.add(file.toString());
+                    }
+                    // 父类钩子默认空实现，方言若连钩子都不写，克隆会静默失效
+                    if (!source.contains("doClone")) {
+                        violations.add(file + "(缺少 doCloneXxx 实现)");
+                    }
+                }
+            }
+        }
+        assertTrue("未扫描到对象节点，路径配置可能有误", checked > 0);
+        assertTrue("方言对象节点重复实现了克隆遮罩模板，应只实现 doCloneXxx(): " + violations,
+                violations.isEmpty());
     }
 
     /**

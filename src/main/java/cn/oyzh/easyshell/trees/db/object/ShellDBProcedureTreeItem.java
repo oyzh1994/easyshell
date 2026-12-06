@@ -22,6 +22,7 @@ import javafx.scene.control.MenuItem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import cn.oyzh.fx.plus.window.StageManager;
 
 /**
  * 数据库过程节点
@@ -80,6 +81,15 @@ public abstract class ShellDBProcedureTreeItem<V extends RichTreeItemValue, T ex
     }
 
     /**
+     * 获取过程名称
+     *
+     * @return 名称
+     */
+    public String procedureName() {
+        return this.objectName();
+    }
+
+    /**
      * 打开过程，默认进入设计
      */
     public void open() {
@@ -106,8 +116,19 @@ public abstract class ShellDBProcedureTreeItem<V extends RichTreeItemValue, T ex
 
     /**
      * 克隆过程
+     * <p>
+     * 「遮罩 → 执行」是各对象族的固定模板，方言只需提供执行细节。
      */
     public void cloneObject() {
+        StageManager.showMask(this.getWindow(), this::doCloneProcedure);
+    }
+
+    /**
+     * 克隆过程实际业务
+     * <p>
+     * 克隆后的挂载与刷新方式各方言不同，由子类实现。
+     */
+    protected void doCloneProcedure() {
     }
 
     /**

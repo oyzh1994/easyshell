@@ -77,13 +77,14 @@ public class ShellMariadbEventsTreeItem extends ShellDBEventGroupTreeItem<ShellD
         return this.getObjectSize();
     }
 
-    /**
-     * 新增事件
-     *
-     * @param event 事件对象
-     */
-    public void addEvent(MariadbEvent event) {
-        this.addItem(event);
-        ShellDBEventEventUtil.eventAdded(event, this.parent());
-    }
+    // 旧实现：已由父类 ShellDBEventGroupTreeItem#addEvent 统一实现（挂载节点 + 发布新增事件），原文注释保留待清理。
+    //    /**
+    //     * 新增事件
+    //     *
+    //     * @param event 事件对象
+    //     */
+    //    public void addEvent(MariadbEvent event) {
+    //        this.addItem(event);
+    //        ShellDBEventEventUtil.eventAdded(event, this.parent());
+    //    }
 }

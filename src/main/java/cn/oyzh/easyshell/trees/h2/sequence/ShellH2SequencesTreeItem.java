@@ -8,11 +8,9 @@ import cn.oyzh.easyshell.h2.sequence.H2Sequence;
 import cn.oyzh.easyshell.trees.db.group.ShellDBSequenceGroupTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.SequenceSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.i18n.I18nHelper;
-import javafx.scene.control.MenuItem;
 
 import java.util.List;
 import cn.oyzh.fx.db.param.DBSequenceSelectParam;
@@ -92,6 +90,7 @@ public class ShellH2SequencesTreeItem extends ShellDBSequenceGroupTreeItem<Shell
         return this.getObjectSize();
     }
 
+    @Override
     /**
      * 新增序列并刷新排序
      *

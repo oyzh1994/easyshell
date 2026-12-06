@@ -2,35 +2,25 @@ package cn.oyzh.easyshell.trees.oracle.table;
 
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
-import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
-import cn.oyzh.easyshell.oracle.check.OracleCheck;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.oracle.foreignKey.OracleForeignKey;
-import cn.oyzh.easyshell.oracle.index.OracleIndex;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
 import cn.oyzh.easyshell.oracle.record.OracleRecordFilter;
 import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
 import cn.oyzh.easyshell.oracle.table.OracleTable;
-import cn.oyzh.easyshell.oracle.trigger.OracleTrigger;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.oracle.ShellOracleViewFactory;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
-import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.gui.svg.glyph.database.TableSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.fx.plus.window.StageManager;
 
 import java.util.List;
 
@@ -42,10 +32,11 @@ import java.util.List;
  */
 public class ShellOracleTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTreeItemValue, OracleTable, ShellOracleClient, ShellOracleTablesTreeItem> {
 
-    /**
-     * 表列信息缓存
-     */
-    private DBColumns<OracleColumn> columns;
+    // 旧实现：字段缓存与清空入口已由父类 ShellDBTableTreeItem 统一提供，原文注释保留待清理。
+    //    /**
+    //     * 表列信息缓存
+    //     */
+    //    private DBColumns<OracleColumn> columns;
 
     /**
      * 构造Oracle数据库树表节点
@@ -58,14 +49,15 @@ public class ShellOracleTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
         this.setValue(new ShellDBObjectTreeItemValue(this, this::tableName, TableSVGGlyph::new));
     }
 
-    /**
-     * 获取表名称
-     *
-     * @return 表名称
-     */
-    public String tableName() {
-        return this.objectName();
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 获取表名称
+    //     *
+    //     * @return 表名称
+    //     */
+    //    public String tableName() {
+    //        return this.objectName();
+    //    }
 
     // 旧实现：把库名当模式名（分层方言错、Oracle/达梦直接 null），
     // 模式名已由 ShellDBSchemaTreeItem#schema() 沿父链提供，原文注释保留待清理
@@ -120,29 +112,31 @@ public class ShellOracleTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
     //        ShellDBTableEventUtil.designTable(this.value(), this.dbItem());
     //    }
 
-    @Override
-    public void clear() {
-        if (MessageBox.confirm(ShellI18nHelper.confirmClearTableData(this.tableName()), this.getWindow())) {
-            try {
-                this.dbItem().clearTable(this.tableName());
-                ShellDBTableEventUtil.tableCleared(this, this.dbItem());
-            } catch (Exception ex) {
-                MessageBox.exception(ex, this.getWindow());
-            }
-        }
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    @Override
+    //    public void clear() {
+    //        if (MessageBox.confirm(ShellI18nHelper.confirmClearTableData(this.tableName()), this.getWindow())) {
+    //            try {
+    //                this.dbItem().clearTable(this.tableName());
+    //                ShellDBTableEventUtil.tableCleared(this, this.dbItem());
+    //            } catch (Exception ex) {
+    //                MessageBox.exception(ex, this.getWindow());
+    //            }
+    //        }
+    //    }
 
-    @Override
-    public void truncate() {
-        if (MessageBox.confirm(ShellI18nHelper.confirmTruncateTable(this.tableName()), this.getWindow())) {
-            try {
-                this.dbItem().truncateTable(this.tableName());
-                ShellDBTableEventUtil.tableTruncated(this, this.dbItem());
-            } catch (Exception ex) {
-                MessageBox.exception(ex, this.getWindow());
-            }
-        }
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    @Override
+    //    public void truncate() {
+    //        if (MessageBox.confirm(ShellI18nHelper.confirmTruncateTable(this.tableName()), this.getWindow())) {
+    //            try {
+    //                this.dbItem().truncateTable(this.tableName());
+    //                ShellDBTableEventUtil.tableTruncated(this, this.dbItem());
+    //            } catch (Exception ex) {
+    //                MessageBox.exception(ex, this.getWindow());
+    //            }
+    //        }
+    //    }
 
     // 旧实现：已由父类 ShellDBTableTreeItem#confirmDeleteMessage 统一为模板方法，原文注释保留待清理
     //    @Override
@@ -182,19 +176,33 @@ public class ShellOracleTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
         ShellOracleViewFactory.exportData(this.client(), this.dbName(), this.tableName());
     }
 
-    @Override
-    public void cloneObject(boolean includeRecord) {
-        StageManager.showMask(this.getWindow(), () -> this.doCloneTable(includeRecord));
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    @Override
+    //    public void cloneObject(boolean includeRecord) {
+    //        StageManager.showMask(this.getWindow(), () -> this.doCloneTable(includeRecord));
+    //    }
 
     /**
      * 执行克隆表
      *
      * @param includeRecord 是否包含记录
      */
-    private void doCloneTable(boolean includeRecord) {
+    /**
+     * 生成克隆表名称
+     * <p>
+     * Oracle 表名有长度限制，沿用客户端提供的命名规则。
+     *
+     * @return 克隆表名称
+     */
+    @Override
+    protected String cloneName() {
+        return this.client().cloneTableName(this.tableName());
+    }
+
+    @Override
+    protected void doCloneTable(boolean includeRecord) {
         try {
-            String cloneTable = this.client().cloneTableName(this.tableName());
+            String cloneTable = this.cloneName();
             this.dbItem().cloneTable(this.tableName(), cloneTable, includeRecord);
             OracleTable table = this.dbItem().selectTable(cloneTable);
             this.parent().addTable(table);
@@ -257,86 +265,93 @@ public class ShellOracleTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
         return paging;
     }
 
-    /**
-     * 查询列
-     *
-     * @return 列列表
-     */
-    public List<OracleColumn> columns() {
-        return this.client().selectColumns(new DBColumnSelectParam(this.dbName(), this.dbName(), this.tableName()));
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 查询列
+    //     *
+    //     * @return 列列表
+    //     */
+    //    public List<OracleColumn> columns() {
+    //        return this.client().selectColumns(new DBColumnSelectParam(this.dbName(), this.dbName(), this.tableName()));
+    //    }
 
-    /**
-     * 查询索引
-     *
-     * @return 索引列表
-     */
-    public List<OracleIndex> indexes() {
-        return this.client().indexes(null, this.dbName(), this.tableName());
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 查询索引
+    //     *
+    //     * @return 索引列表
+    //     */
+    //    public List<OracleIndex> indexes() {
+    //        return this.client().indexes(null, this.dbName(), this.tableName());
+    //    }
 
-    /**
-     * 查询检查约束
-     *
-     * @return 检查约束列表
-     */
-    public List<OracleCheck> checks() {
-        return this.client().selectChecks(null, this.dbName(), this.tableName());
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 查询检查约束
+    //     *
+    //     * @return 检查约束列表
+    //     */
+    //    public List<OracleCheck> checks() {
+    //        return this.client().selectChecks(null, this.dbName(), this.tableName());
+    //    }
 
-    /**
-     * 查询外键
-     *
-     * @return 外键列表
-     */
-    public List<OracleForeignKey> foreignKeys() {
-        return this.client().selectForeignKeys(null, this.dbName(), this.tableName());
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 查询外键
+    //     *
+    //     * @return 外键列表
+    //     */
+    //    public List<OracleForeignKey> foreignKeys() {
+    //        return this.client().selectForeignKeys(null, this.dbName(), this.tableName());
+    //    }
 
-    /**
-     * 查询触发器
-     *
-     * @return 触发器列表
-     */
-    public List<OracleTrigger> triggers() {
-        return this.client().selectTriggers(DBTriggerSelectParam.of(null, this.dbName(), this.tableName()));
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 查询触发器
+    //     *
+    //     * @return 触发器列表
+    //     */
+    //    public List<OracleTrigger> triggers() {
+    //        return this.client().selectTriggers(DBTriggerSelectParam.of(null, this.dbName(), this.tableName()));
+    //    }
 
-    /**
-     * 获取主键列，优先返回自动递增列
-     *
-     * @return 主键列
-     */
-    public OracleColumn getPrimaryKey() {
-        if (this.columns == null) {
-            this.columns = new DBColumns<>(this.columns());
-        }
-        OracleColumn dbColumn = null;
-        for (OracleColumn column : this.columns.primaryKeys()) {
-            if (column.isAutoIncrement()) {
-                dbColumn = column;
-                break;
-            }
-        }
-        if (dbColumn == null) {
-            for (OracleColumn column : this.columns.primaryKeys()) {
-                return column;
-            }
-        }
-        return dbColumn;
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 获取主键列，优先返回自动递增列
+    //     *
+    //     * @return 主键列
+    //     */
+    //    public OracleColumn getPrimaryKey() {
+    //        if (this.columns == null) {
+    //            this.columns = new DBColumns<>(this.columns());
+    //        }
+    //        OracleColumn dbColumn = null;
+    //        for (OracleColumn column : this.columns.primaryKeys()) {
+    //            if (column.isAutoIncrement()) {
+    //                dbColumn = column;
+    //                break;
+    //            }
+    //        }
+    //        if (dbColumn == null) {
+    //            for (OracleColumn column : this.columns.primaryKeys()) {
+    //                return column;
+    //            }
+    //        }
+    //        return dbColumn;
+    //    }
 
-    /**
-     * 判断是否存在主键
-     *
-     * @return 是否存在
-     */
-    public boolean hasPrimaryKey() {
-        if (this.columns == null) {
-            this.columns = new DBColumns<>(this.columns());
-        }
-        return !this.columns.primaryKeys().isEmpty();
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 判断是否存在主键
+    //     *
+    //     * @return 是否存在
+    //     */
+    //    public boolean hasPrimaryKey() {
+    //        if (this.columns == null) {
+    //            this.columns = new DBColumns<>(this.columns());
+    //        }
+    //        return !this.columns.primaryKeys().isEmpty();
+    //    }
 
     /**
      * 新增记录

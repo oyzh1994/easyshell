@@ -2,18 +2,14 @@ package cn.oyzh.easyshell.trees.mysql.table;
 
 import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
-import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.table.MysqlTable;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
-import cn.oyzh.easyshell.util.mysql.ShellMysqlViewFactory;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.TableSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.i18n.I18nHelper;
-import javafx.scene.control.MenuItem;
 
 import java.util.List;
 
@@ -122,13 +118,14 @@ public class ShellMysqlTablesTreeItem extends ShellDBTableGroupTreeItem<ShellDBO
 //        return this.parent().infoName();
 //    }
 
-    /**
-     * 新增表并刷新排序
-     *
-     * @param table 表对象
-     */
-    public void addTable(MysqlTable table) {
-        this.addItem(table);
-        ShellDBTableEventUtil.tableAdded(table, this.parent());
-    }
+    // 旧实现：挂载节点与新增事件已由分组父类统一实现，原文注释保留待清理。
+    //    /**
+    //     * 新增表并刷新排序
+    //     *
+    //     * @param table 表对象
+    //     */
+    //    public void addTable(MysqlTable table) {
+    //        this.addItem(table);
+    //        ShellDBTableEventUtil.tableAdded(table, this.parent());
+    //    }
 }

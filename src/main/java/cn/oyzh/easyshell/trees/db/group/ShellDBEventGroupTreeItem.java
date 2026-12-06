@@ -4,6 +4,7 @@ import cn.oyzh.common.thread.Task;
 import cn.oyzh.common.thread.TaskBuilder;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
+import cn.oyzh.easyshell.event.db.event.ShellDBEventEventUtil;
 import cn.oyzh.easyshell.trees.db.ShellDBGroupItem;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBEventTreeItem;
@@ -186,6 +187,22 @@ public abstract class ShellDBEventGroupTreeItem<V extends RichTreeItemValue, T e
     public void addItem(T item) {
         this.addChild(this.createItemNode(item));
         this.sortChild(this.isSortAsc());
+    }
+
+    /**
+     * 新增事件节点并发布新增事件
+     * <p>
+     * 新增入口不只在树上（SQL 编辑器可直接执行 DDL），事件统一在这里发布，
+     * 各方言子类不再各写一份「挂载节点 + 发事件」的模板。
+     *
+     * @param event 事件对象
+     */
+    public void addEvent(T event) {
+        if (event == null) {
+            return;
+        }
+        this.addItem(event);
+        ShellDBEventEventUtil.eventAdded(event, this.parent());
     }
 
     @Override

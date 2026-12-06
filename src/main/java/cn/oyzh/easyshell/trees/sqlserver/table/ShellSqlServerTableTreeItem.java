@@ -3,36 +3,25 @@ package cn.oyzh.easyshell.trees.sqlserver.table;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.data.adapter.SqlServerDataAdapter;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
-import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
-import cn.oyzh.easyshell.sqlserver.check.SqlServerCheck;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-import cn.oyzh.easyshell.sqlserver.foreignKey.SqlServerForeignKey;
-import cn.oyzh.easyshell.sqlserver.index.SqlServerIndex;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordFilter;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordPrimaryKey;
 import cn.oyzh.easyshell.sqlserver.table.SqlServerTable;
-import cn.oyzh.easyshell.sqlserver.trigger.SqlServerTrigger;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerViewFactory;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
-import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.record.DBRecordData;
-import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.svg.glyph.database.TableSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.fx.plus.window.StageManager;
 
 import java.util.List;
 
@@ -44,10 +33,11 @@ import java.util.List;
  */
 public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTreeItemValue, SqlServerTable, ShellSqlServerClient, ShellSqlServerTablesTreeItem> {
 
-    /**
-     * 表列信息缓存
-     */
-    private DBColumns<SqlServerColumn> columns;
+    // 旧实现：字段缓存与清空入口已由父类 ShellDBTableTreeItem 统一提供，原文注释保留待清理。
+    //    /**
+    //     * 表列信息缓存
+    //     */
+    //    private DBColumns<SqlServerColumn> columns;
 
     /**
      * 构造SqlServer数据库树表节点
@@ -60,14 +50,15 @@ public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBObj
         this.setValue(new ShellDBObjectTreeItemValue(this, this::tableName, TableSVGGlyph::new));
     }
 
-    /**
-     * 获取表名称
-     *
-     * @return 表名称
-     */
-    public String tableName() {
-        return this.objectName();
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 获取表名称
+    //     *
+    //     * @return 表名称
+    //     */
+    //    public String tableName() {
+    //        return this.objectName();
+    //    }
 
     // 旧实现：把库名当模式名（分层方言错、Oracle/达梦直接 null），
     // 模式名已由 ShellDBSchemaTreeItem#schema() 沿父链提供，原文注释保留待清理
@@ -122,29 +113,31 @@ public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBObj
     //        ShellDBTableEventUtil.designTable(this.value(), this.dbItem());
     //    }
 
-    @Override
-    public void clear() {
-        if (MessageBox.confirm(ShellI18nHelper.confirmClearTableData(this.tableName()), this.getWindow())) {
-            try {
-                this.dbItem().clearTable(this.tableName());
-                ShellDBTableEventUtil.tableCleared(this, this.dbItem());
-            } catch (Exception ex) {
-                MessageBox.exception(ex, this.getWindow());
-            }
-        }
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    @Override
+    //    public void clear() {
+    //        if (MessageBox.confirm(ShellI18nHelper.confirmClearTableData(this.tableName()), this.getWindow())) {
+    //            try {
+    //                this.dbItem().clearTable(this.tableName());
+    //                ShellDBTableEventUtil.tableCleared(this, this.dbItem());
+    //            } catch (Exception ex) {
+    //                MessageBox.exception(ex, this.getWindow());
+    //            }
+    //        }
+    //    }
 
-    @Override
-    public void truncate() {
-        if (MessageBox.confirm(ShellI18nHelper.confirmTruncateTable(this.tableName()), this.getWindow())) {
-            try {
-                this.dbItem().truncateTable(this.tableName());
-                ShellDBTableEventUtil.tableTruncated(this, this.dbItem());
-            } catch (Exception ex) {
-                MessageBox.exception(ex, this.getWindow());
-            }
-        }
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    @Override
+    //    public void truncate() {
+    //        if (MessageBox.confirm(ShellI18nHelper.confirmTruncateTable(this.tableName()), this.getWindow())) {
+    //            try {
+    //                this.dbItem().truncateTable(this.tableName());
+    //                ShellDBTableEventUtil.tableTruncated(this, this.dbItem());
+    //            } catch (Exception ex) {
+    //                MessageBox.exception(ex, this.getWindow());
+    //            }
+    //        }
+    //    }
 
     // 旧实现：已由父类 ShellDBTableTreeItem#confirmDeleteMessage 统一为模板方法，原文注释保留待清理
     //    @Override
@@ -184,19 +177,21 @@ public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBObj
         ShellSqlServerViewFactory.exportData(this.client(), SqlServerDataAdapter.scopeName(this.dbName(), this.dbName()), this.tableName());
     }
 
-    @Override
-    public void cloneObject(boolean includeRecord) {
-        StageManager.showMask(this.getWindow(), () -> this.doCloneTable(includeRecord));
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    @Override
+    //    public void cloneObject(boolean includeRecord) {
+    //        StageManager.showMask(this.getWindow(), () -> this.doCloneTable(includeRecord));
+    //    }
 
     /**
      * 执行克隆表
      *
      * @param includeRecord 是否包含记录
      */
-    private void doCloneTable(boolean includeRecord) {
+    @Override
+    protected void doCloneTable(boolean includeRecord) {
         try {
-            String cloneTable = this.tableName() + DBUtil.genCloneName();
+            String cloneTable = this.cloneName();
             this.dbItem().cloneTable(this.tableName(), cloneTable, includeRecord);
             SqlServerTable table = this.dbItem().selectTable(cloneTable);
             this.parent().addTable(table);
@@ -260,86 +255,93 @@ public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBObj
         return paging;
     }
 
-    /**
-     * 查询列
-     *
-     * @return 列列表
-     */
-    public List<SqlServerColumn> columns() {
-        return this.client().selectColumns(new DBColumnSelectParam(this.dbName(), this.dbName(), this.tableName()));
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 查询列
+    //     *
+    //     * @return 列列表
+    //     */
+    //    public List<SqlServerColumn> columns() {
+    //        return this.client().selectColumns(new DBColumnSelectParam(this.dbName(), this.dbName(), this.tableName()));
+    //    }
 
-    /**
-     * 查询索引
-     *
-     * @return 索引列表
-     */
-    public List<SqlServerIndex> indexes() {
-        return this.client().selectIndexes(this.dbName(), this.dbName(), this.tableName());
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 查询索引
+    //     *
+    //     * @return 索引列表
+    //     */
+    //    public List<SqlServerIndex> indexes() {
+    //        return this.client().selectIndexes(this.dbName(), this.dbName(), this.tableName());
+    //    }
 
-    /**
-     * 查询检查约束
-     *
-     * @return 检查约束列表
-     */
-    public List<SqlServerCheck> checks() {
-        return this.client().selectChecks(this.dbName(), this.dbName(), this.tableName());
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 查询检查约束
+    //     *
+    //     * @return 检查约束列表
+    //     */
+    //    public List<SqlServerCheck> checks() {
+    //        return this.client().selectChecks(this.dbName(), this.dbName(), this.tableName());
+    //    }
 
-    /**
-     * 查询外键
-     *
-     * @return 外键列表
-     */
-    public List<SqlServerForeignKey> foreignKeys() {
-        return this.client().selectForeignKeys(this.dbName(), this.dbName(), this.tableName());
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 查询外键
+    //     *
+    //     * @return 外键列表
+    //     */
+    //    public List<SqlServerForeignKey> foreignKeys() {
+    //        return this.client().selectForeignKeys(this.dbName(), this.dbName(), this.tableName());
+    //    }
 
-    /**
-     * 查询触发器
-     *
-     * @return 触发器列表
-     */
-    public List<SqlServerTrigger> triggers() {
-        return this.client().selectTriggers(DBTriggerSelectParam.of(this.dbName(), this.dbName(), this.tableName()));
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 查询触发器
+    //     *
+    //     * @return 触发器列表
+    //     */
+    //    public List<SqlServerTrigger> triggers() {
+    //        return this.client().selectTriggers(DBTriggerSelectParam.of(this.dbName(), this.dbName(), this.tableName()));
+    //    }
 
-    /**
-     * 获取主键列，优先返回自动递增列
-     *
-     * @return 主键列
-     */
-    public SqlServerColumn getPrimaryKey() {
-        if (this.columns == null) {
-            this.columns = new DBColumns<>(this.columns());
-        }
-        SqlServerColumn dbColumn = null;
-        for (SqlServerColumn column : this.columns.primaryKeys()) {
-            if (column.isAutoIncrement()) {
-                dbColumn = column;
-                break;
-            }
-        }
-        if (dbColumn == null) {
-            for (SqlServerColumn column : this.columns.primaryKeys()) {
-                return column;
-            }
-        }
-        return dbColumn;
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 获取主键列，优先返回自动递增列
+    //     *
+    //     * @return 主键列
+    //     */
+    //    public SqlServerColumn getPrimaryKey() {
+    //        if (this.columns == null) {
+    //            this.columns = new DBColumns<>(this.columns());
+    //        }
+    //        SqlServerColumn dbColumn = null;
+    //        for (SqlServerColumn column : this.columns.primaryKeys()) {
+    //            if (column.isAutoIncrement()) {
+    //                dbColumn = column;
+    //                break;
+    //            }
+    //        }
+    //        if (dbColumn == null) {
+    //            for (SqlServerColumn column : this.columns.primaryKeys()) {
+    //                return column;
+    //            }
+    //        }
+    //        return dbColumn;
+    //    }
 
-    /**
-     * 判断是否存在主键
-     *
-     * @return 是否存在
-     */
-    public boolean hasPrimaryKey() {
-        if (this.columns == null) {
-            this.columns = new DBColumns<>(this.columns());
-        }
-        return !this.columns.primaryKeys().isEmpty();
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 判断是否存在主键
+    //     *
+    //     * @return 是否存在
+    //     */
+    //    public boolean hasPrimaryKey() {
+    //        if (this.columns == null) {
+    //            this.columns = new DBColumns<>(this.columns());
+    //        }
+    //        return !this.columns.primaryKeys().isEmpty();
+    //    }
 
     /**
      * 新增记录

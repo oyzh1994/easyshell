@@ -1,21 +1,15 @@
 package cn.oyzh.easyshell.trees.oracle.procedure;
 
-import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureEventUtil;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
-import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
-import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.procedure.OracleProcedure;
 import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.fx.plus.window.StageManager;
 
 /**
  * Oracle数据库树过程节点
@@ -36,14 +30,15 @@ public class ShellOracleProcedureTreeItem extends ShellDBProcedureTreeItem<Shell
         this.setValue(new ShellDBObjectTreeItemValue(this, this::procedureName, ProcedureSVGGlyph::new));
     }
 
-    /**
-     * 获取过程名称
-     *
-     * @return 过程名称
-     */
-    public String procedureName() {
-        return this.objectName();
-    }
+    // 旧实现：已由父类 ShellDBProcedureTreeItem 统一实现，原文注释保留待清理。
+    //    /**
+    //     * 获取过程名称
+    //     *
+    //     * @return 过程名称
+    //     */
+    //    public String procedureName() {
+    //        return this.objectName();
+    //    }
 
     // 旧实现：把库名当模式名（分层方言错、Oracle/达梦直接 null），
     // 模式名已由 ShellDBSchemaTreeItem#schema() 沿父链提供，原文注释保留待清理
@@ -126,15 +121,17 @@ public class ShellOracleProcedureTreeItem extends ShellDBProcedureTreeItem<Shell
 //        ShellOracleEventUtil.procedureRenamed(oldName, newName, this.dbItem());
 //    }
 
-    @Override
-    public void cloneObject() {
-        StageManager.showMask(this.getWindow(), this::doCloneProcedure);
-    }
+    // 旧实现：已由父类 ShellDBProcedureTreeItem 统一实现，原文注释保留待清理。
+    //    @Override
+    //    public void cloneObject() {
+    //        StageManager.showMask(this.getWindow(), this::doCloneProcedure);
+    //    }
 
     /**
      * 执行克隆过程
      */
-    private void doCloneProcedure() {
+    @Override
+    protected void doCloneProcedure() {
         try {
             String cloneProcedure = this.procedureName() + DBUtil.genCloneName();
             this.dbItem().cloneProcedure(this.procedureName(), cloneProcedure);

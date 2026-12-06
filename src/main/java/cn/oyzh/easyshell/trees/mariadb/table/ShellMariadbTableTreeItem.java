@@ -2,37 +2,26 @@ package cn.oyzh.easyshell.trees.mariadb.table;
 
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
-import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
-import cn.oyzh.easyshell.mariadb.check.MariadbCheck;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-import cn.oyzh.easyshell.mariadb.foreignKey.MariadbForeignKey;
-import cn.oyzh.easyshell.mariadb.index.MariadbIndex;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecordFilter;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecordPrimaryKey;
 import cn.oyzh.easyshell.mariadb.table.MariadbTable;
-import cn.oyzh.easyshell.mariadb.trigger.MariadbTrigger;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbViewFactory;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
 import cn.oyzh.fx.db.param.DBTableSelectParam;
-import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.record.DBRecordData;
-import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.svg.glyph.database.TableSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.fx.plus.window.StageManager;
 
 import java.util.List;
 
@@ -44,10 +33,11 @@ import java.util.List;
  */
 public class ShellMariadbTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTreeItemValue, MariadbTable, ShellMariadbClient, ShellMariadbTablesTreeItem> {
 
-    /**
-     * 表列信息缓存
-     */
-    private DBColumns<MariadbColumn> columns;
+    // 旧实现：字段缓存与清空入口已由父类 ShellDBTableTreeItem 统一提供，原文注释保留待清理。
+    //    /**
+    //     * 表列信息缓存
+    //     */
+    //    private DBColumns<MariadbColumn> columns;
 
     /**
      * 构造表节点
@@ -60,14 +50,15 @@ public class ShellMariadbTableTreeItem extends ShellDBTableTreeItem<ShellDBObjec
         this.setValue(new ShellDBObjectTreeItemValue(this, this::tableName, TableSVGGlyph::new));
     }
 
-    /**
-     * 获取表名称
-     *
-     * @return 表名称
-     */
-    public String tableName() {
-        return this.objectName();
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 获取表名称
+    //     *
+    //     * @return 表名称
+    //     */
+    //    public String tableName() {
+    //        return this.objectName();
+    //    }
 
     /**
      * 获取所属数据库节点
@@ -101,29 +92,31 @@ public class ShellMariadbTableTreeItem extends ShellDBTableTreeItem<ShellDBObjec
     //        ShellDBTableEventUtil.designTable(this.value(), this.dbItem());
     //    }
 
-    @Override
-    public void clear() {
-        if (MessageBox.confirm(ShellI18nHelper.confirmClearTable(this.tableName()), this.getWindow())) {
-            try {
-                this.dbItem().clearTable(this.tableName());
-                ShellDBTableEventUtil.tableCleared(this, this.dbItem());
-            } catch (Exception ex) {
-                MessageBox.exception(ex, this.getWindow());
-            }
-        }
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    @Override
+    //    public void clear() {
+    //        if (MessageBox.confirm(ShellI18nHelper.confirmClearTable(this.tableName()), this.getWindow())) {
+    //            try {
+    //                this.dbItem().clearTable(this.tableName());
+    //                ShellDBTableEventUtil.tableCleared(this, this.dbItem());
+    //            } catch (Exception ex) {
+    //                MessageBox.exception(ex, this.getWindow());
+    //            }
+    //        }
+    //    }
 
-    @Override
-    public void truncate() {
-        if (MessageBox.confirm(ShellI18nHelper.confirmTruncateTable(this.tableName()), this.getWindow())) {
-            try {
-                this.dbItem().truncateTable(this.tableName());
-                ShellDBTableEventUtil.tableTruncated(this, this.dbItem());
-            } catch (Exception ex) {
-                MessageBox.exception(ex, this.getWindow());
-            }
-        }
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    @Override
+    //    public void truncate() {
+    //        if (MessageBox.confirm(ShellI18nHelper.confirmTruncateTable(this.tableName()), this.getWindow())) {
+    //            try {
+    //                this.dbItem().truncateTable(this.tableName());
+    //                ShellDBTableEventUtil.tableTruncated(this, this.dbItem());
+    //            } catch (Exception ex) {
+    //                MessageBox.exception(ex, this.getWindow());
+    //            }
+    //        }
+    //    }
 
     // 旧实现：已由父类 ShellDBTableTreeItem#confirmDeleteMessage 统一为模板方法，原文注释保留待清理
     //    @Override
@@ -161,19 +154,21 @@ public class ShellMariadbTableTreeItem extends ShellDBTableTreeItem<ShellDBObjec
         ShellMariadbViewFactory.exportData(this.client(), this.dbName(), this.tableName());
     }
 
-    @Override
-    public void cloneObject(boolean includeRecord) {
-        StageManager.showMask(this.getWindow(), () -> this.doCloneTable(includeRecord));
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    @Override
+    //    public void cloneObject(boolean includeRecord) {
+    //        StageManager.showMask(this.getWindow(), () -> this.doCloneTable(includeRecord));
+    //    }
 
     /**
      * 执行克隆表
      *
      * @param includeRecord 是否包含记录
      */
-    private void doCloneTable(boolean includeRecord) {
+    @Override
+    protected void doCloneTable(boolean includeRecord) {
         try {
-            String cloneTable = this.tableName() + DBUtil.genCloneName();
+            String cloneTable = this.cloneName();
             this.dbItem().cloneTable(this.tableName(), cloneTable, includeRecord);
             MariadbTable mariadbTable = this.dbItem().selectTable(cloneTable);
             this.dbItem().getTableTypeChild().addTable(mariadbTable);
@@ -258,86 +253,93 @@ public class ShellMariadbTableTreeItem extends ShellDBTableTreeItem<ShellDBObjec
     //        return this.parent().infoName();
     //    }
 
-    /**
-     * 获取表列列表
-     *
-     * @return 表列列表
-     */
-    public List<MariadbColumn> columns() {
-        return this.client().selectColumns(new DBColumnSelectParam(this.dbName(), this.dbName(), this.tableName()));
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 获取表列列表
+    //     *
+    //     * @return 表列列表
+    //     */
+    //    public List<MariadbColumn> columns() {
+    //        return this.client().selectColumns(new DBColumnSelectParam(this.dbName(), this.dbName(), this.tableName()));
+    //    }
 
-    /**
-     * 获取表索引列表
-     *
-     * @return 表索引列表
-     */
-    public List<MariadbIndex> indexes() {
-        return this.client().selectIndexes(this.dbName(), null, this.tableName());
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 获取表索引列表
+    //     *
+    //     * @return 表索引列表
+    //     */
+    //    public List<MariadbIndex> indexes() {
+    //        return this.client().selectIndexes(this.dbName(), null, this.tableName());
+    //    }
 
-    /**
-     * 获取表检查约束列表
-     *
-     * @return 表检查约束列表
-     */
-    public List<MariadbCheck> checks() {
-        return this.client().selectChecks(this.dbName(), null, this.tableName());
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 获取表检查约束列表
+    //     *
+    //     * @return 表检查约束列表
+    //     */
+    //    public List<MariadbCheck> checks() {
+    //        return this.client().selectChecks(this.dbName(), null, this.tableName());
+    //    }
 
-    /**
-     * 获取表外键列表
-     *
-     * @return 表外键列表
-     */
-    public List<MariadbForeignKey> foreignKeys() {
-        return this.client().selectForeignKeys(this.dbName(), null, this.tableName());
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 获取表外键列表
+    //     *
+    //     * @return 表外键列表
+    //     */
+    //    public List<MariadbForeignKey> foreignKeys() {
+    //        return this.client().selectForeignKeys(this.dbName(), null, this.tableName());
+    //    }
 
-    /**
-     * 获取表触发器列表
-     *
-     * @return 表触发器列表
-     */
-    public List<MariadbTrigger> triggers() {
-        return this.client().selectTriggers(DBTriggerSelectParam.of(this.dbName(), null, this.tableName()));
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 获取表触发器列表
+    //     *
+    //     * @return 表触发器列表
+    //     */
+    //    public List<MariadbTrigger> triggers() {
+    //        return this.client().selectTriggers(DBTriggerSelectParam.of(this.dbName(), null, this.tableName()));
+    //    }
 
-    /**
-     * 获取主键列，优先返回自动递增列
-     *
-     * @return 主键列
-     */
-    public MariadbColumn getPrimaryKey() {
-        if (this.columns == null) {
-            this.columns = new DBColumns<>(this.columns());
-        }
-        MariadbColumn dbColumn = null;
-        for (MariadbColumn column : this.columns.primaryKeys()) {
-            if (column.isAutoIncrement()) {
-                dbColumn = column;
-                break;
-            }
-        }
-        if (dbColumn == null) {
-            for (MariadbColumn column : this.columns.primaryKeys()) {
-                return column;
-            }
-        }
-        return dbColumn;
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 获取主键列，优先返回自动递增列
+    //     *
+    //     * @return 主键列
+    //     */
+    //    public MariadbColumn getPrimaryKey() {
+    //        if (this.columns == null) {
+    //            this.columns = new DBColumns<>(this.columns());
+    //        }
+    //        MariadbColumn dbColumn = null;
+    //        for (MariadbColumn column : this.columns.primaryKeys()) {
+    //            if (column.isAutoIncrement()) {
+    //                dbColumn = column;
+    //                break;
+    //            }
+    //        }
+    //        if (dbColumn == null) {
+    //            for (MariadbColumn column : this.columns.primaryKeys()) {
+    //                return column;
+    //            }
+    //        }
+    //        return dbColumn;
+    //    }
 
-    /**
-     * 是否没有主键
-     *
-     * @return 结果
-     */
-    public boolean hasPrimaryKey() {
-        if (this.columns == null) {
-            this.columns = new DBColumns<>(this.columns());
-        }
-        return !this.columns.primaryKeys().isEmpty();
-    }
+    // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 是否没有主键
+    //     *
+    //     * @return 结果
+    //     */
+    //    public boolean hasPrimaryKey() {
+    //        if (this.columns == null) {
+    //            this.columns = new DBColumns<>(this.columns());
+    //        }
+    //        return !this.columns.primaryKeys().isEmpty();
+    //    }
 
     /**
      * 新增表记录

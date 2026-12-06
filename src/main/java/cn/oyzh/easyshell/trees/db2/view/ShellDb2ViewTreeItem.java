@@ -1,11 +1,7 @@
 package cn.oyzh.easyshell.trees.db2.view;
 
-import cn.oyzh.easyshell.event.db.view.ShellDBViewEventUtil;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
-import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
-import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
@@ -16,19 +12,14 @@ import cn.oyzh.easyshell.db2.record.Db2Record;
 import cn.oyzh.easyshell.db2.record.Db2RecordFilter;
 import cn.oyzh.easyshell.db2.record.Db2RecordPrimaryKey;
 import cn.oyzh.easyshell.db2.view.Db2View;
-import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.record.DBRecordData;
-import cn.oyzh.fx.db.util.DBColumnUtil;
-import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.svg.glyph.database.ViewSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.fx.plus.window.StageManager;
 
 import java.util.List;
 
@@ -51,14 +42,15 @@ public class ShellDb2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeI
         this.setValue(new ShellDBObjectTreeItemValue(this, this::viewName, ViewSVGGlyph::new));
     }
 
-    /**
-     * 获取视图名称
-     *
-     * @return 视图名称
-     */
-    public String viewName() {
-        return this.objectName();
-    }
+    // 旧实现：已由父类 ShellDBViewTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 获取视图名称
+    //     *
+    //     * @return 视图名称
+    //     */
+    //    public String viewName() {
+    //        return this.objectName();
+    //    }
 
     // 旧实现：把库名当模式名（分层方言错、Oracle/达梦直接 null），
     // 模式名已由 ShellDBSchemaTreeItem#schema() 沿父链提供，原文注释保留待清理
@@ -141,17 +133,19 @@ public class ShellDb2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeI
 //        ShellDb2EventUtil.viewRenamed(oldName, newName, this.dbItem());
 //    }
 
-    @Override
-    public void cloneObject() {
-        StageManager.showMask(this.getWindow(), this::doCloneView);
-    }
+    // 旧实现：已由父类 ShellDBViewTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    @Override
+    //    public void cloneObject() {
+    //        StageManager.showMask(this.getWindow(), this::doCloneView);
+    //    }
 
     /**
      * 执行克隆视图
      */
-    private void doCloneView() {
+    @Override
+    protected void doCloneView() {
         try {
-            String cloneView = this.viewName() + DBUtil.genCloneName();
+            String cloneView = this.cloneName();
             this.dbItem().cloneView(this.viewName(), cloneView);
             Db2View view = this.dbItem().selectView(cloneView);
             this.parent().addView(view);
@@ -177,45 +171,49 @@ public class ShellDb2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeI
                 .createDefinition(view.getCreateDefinition());
     }
 
-    /**
-     * 获取视图列
-     *
-     * @return 视图列
-     */
-    public DBColumns<Db2Column> viewColumns() {
-        this.value().setColumns(new DBColumns<>(this.columns()));
-        return (DBColumns<Db2Column>) this.value().getColumns();
-    }
+    // 旧实现：已由父类 ShellDBViewTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 获取视图列
+    //     *
+    //     * @return 视图列
+    //     */
+    //    public DBColumns<Db2Column> viewColumns() {
+    //        this.value().setColumns(new DBColumns<>(this.columns()));
+    //        return (DBColumns<Db2Column>) this.value().getColumns();
+    //    }
 
-    /**
-     * 查询列
-     *
-     * @return 列
-     */
-    public DBColumns<Db2Column> columns() {
-        return DBColumns.of(this.client().viewColumns(new DBColumnSelectParam(this.dbName(), this.schema(), this.viewName())));
-    }
+    // 旧实现：已由父类 ShellDBViewTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 查询列
+    //     *
+    //     * @return 列
+    //     */
+    //    public DBColumns<Db2Column> columns() {
+    //        return DBColumns.of(this.client().viewColumns(new DBColumnSelectParam(this.dbName(), this.schema(), this.viewName())));
+    //    }
 
-    /**
-     * 获取主键列，优先返回自动递增列
-     *
-     * @return 主键列
-     */
-    public Db2Column getPrimaryKey() {
-        if (this.value().getColumns() == null) {
-            this.viewColumns();
-        }
-        return (Db2Column) DBColumnUtil.getPrimaryKey(this.value().columns());
-    }
+    // 旧实现：已由父类 ShellDBViewTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 获取主键列，优先返回自动递增列
+    //     *
+    //     * @return 主键列
+    //     */
+    //    public Db2Column getPrimaryKey() {
+    //        if (this.value().getColumns() == null) {
+    //            this.viewColumns();
+    //        }
+    //        return (Db2Column) DBColumnUtil.getPrimaryKey(this.value().columns());
+    //    }
 
-    /**
-     * 判断视图是否可更新
-     *
-     * @return 是否可更新
-     */
-    public boolean isUpdatable() {
-        return this.value().isUpdatable();
-    }
+    // 旧实现：已由父类 ShellDBViewTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 判断视图是否可更新
+    //     *
+    //     * @return 是否可更新
+    //     */
+    //    public boolean isUpdatable() {
+    //        return this.value().isUpdatable();
+    //    }
 
     /**
      * 分页查询记录

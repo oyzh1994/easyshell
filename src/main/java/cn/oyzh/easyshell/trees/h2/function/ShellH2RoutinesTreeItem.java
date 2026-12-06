@@ -127,13 +127,16 @@ public class ShellH2RoutinesTreeItem extends ShellDBFunctionGroupTreeItem<ShellD
 
     /**
      * 添加函数节点
+     * <p>
+     * H2 函数与过程共用同一分组模型，故需按分组类型过滤，
+     * 这是与其它方言分组节点唯一的差异。
      *
      * @param function 函数
      */
+    @Override
     public void addFunction(H2Routine function) {
         if (this.kind == H2RoutineKind.FUNCTION) {
-            this.addItem(function);
-            ShellDBFunctionEventUtil.functionAdded(function, this.parent());
+            super.addFunction(function);
         }
     }
 

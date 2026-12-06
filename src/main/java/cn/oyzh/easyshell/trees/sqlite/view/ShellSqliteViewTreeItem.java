@@ -1,15 +1,12 @@
 package cn.oyzh.easyshell.trees.sqlite.view;
 
-import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
-import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
@@ -19,17 +16,13 @@ import cn.oyzh.easyshell.sqlite.view.SQLiteView;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteViewFactory;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.record.DBRecordData;
-import cn.oyzh.fx.db.util.DBColumnUtil;
-import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.ViewSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.fx.plus.window.StageManager;
 import javafx.scene.control.MenuItem;
 
 import java.util.List;
@@ -65,13 +58,29 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
     }
 
     /**
-     * 获取视图名称
-     *
-     * @return 视图名称
+     * 克隆视图实际业务
      */
-    public String viewName() {
-        return this.objectName();
+    @Override
+    protected void doCloneView() {
+        try {
+            String cloneName = this.cloneName();
+            this.client().cloneView(this.dbName(), null, this.viewName(), cloneName);
+            SQLiteView cloneView = this.client().selectView(this.dbName(), null, cloneName);
+            this.parent().addView(cloneView);
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
     }
+
+    // 旧实现：已由父类 ShellDBViewTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 获取视图名称
+    //     *
+    //     * @return 视图名称
+    //     */
+    //    public String viewName() {
+    //        return this.objectName();
+    //    }
 
     // 旧实现：与 connect() 完全等价（仅别名），已统一为基类 connect()，原文注释保留待清理
 //    /**
@@ -93,47 +102,63 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
 //        return this.parent().infoName();
 //    }
 
-    /**
-     * 获取视图列信息
-     *
-     * @return 视图列信息
-     */
-    public DBColumns<SQLiteColumn> viewColumns() {
-        this.value().setColumns(new DBColumns<>(
-        this.client().viewColumns(new DBColumnSelectParam(this.dbName(), null, this.viewName()))));
-        return (DBColumns<SQLiteColumn>) this.value().getColumns();
-    }
+    // 旧实现：已由父类 ShellDBViewTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 获取视图列信息
+    //     *
+    //     * @return 视图列信息
+    //     */
+    //    public DBColumns<SQLiteColumn> viewColumns() {
+    //        this.value().setColumns(new DBColumns<>(
+    //        this.client().viewColumns(new DBColumnSelectParam(this.dbName(), null, this.viewName()))));
+    //        return (DBColumns<SQLiteColumn>) this.value().getColumns();
+    //    }
 
     /**
      * 获取视图列列表
+     * <p>
+     * 记录页参数需要具体列类型，这里把父类的统一查询结果做类型化封装。
      *
      * @return 视图列列表
      */
+    @Override
     public DBColumns<SQLiteColumn> columns() {
-        // 视图定义可能被设计器、终端或 SQL 修改，字段列表必须实时读取
-        return this.viewColumns();
+        return DBColumns.of(super.columns());
     }
 
-    /**
-     * 获取主键列，优先返回自动递增列
-     *
-     * @return 主键列
-     */
-    public SQLiteColumn getPrimaryKey() {
-        if (this.value().getColumns() == null) {
-            this.viewColumns();
-        }
-        return (SQLiteColumn) DBColumnUtil.getPrimaryKey(this.value().columns());
-    }
+    // 旧实现：已由父类 ShellDBViewTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 获取视图列列表
+    //     *
+    //     * @return 视图列列表
+    //     */
+    //    public DBColumns<SQLiteColumn> columns() {
+    //        // 视图定义可能被设计器、终端或 SQL 修改，字段列表必须实时读取
+    //        return this.viewColumns();
+    //    }
 
-    /**
-     * 视图是否可更新
-     *
-     * @return 是否可更新
-     */
-    public boolean isUpdatable() {
-        return this.value().isUpdatable();
-    }
+    // 旧实现：已由父类 ShellDBViewTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 获取主键列，优先返回自动递增列
+    //     *
+    //     * @return 主键列
+    //     */
+    //    public SQLiteColumn getPrimaryKey() {
+    //        if (this.value().getColumns() == null) {
+    //            this.viewColumns();
+    //        }
+    //        return (SQLiteColumn) DBColumnUtil.getPrimaryKey(this.value().columns());
+    //    }
+
+    // 旧实现：已由父类 ShellDBViewTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 视图是否可更新
+    //     *
+    //     * @return 是否可更新
+    //     */
+    //    public boolean isUpdatable() {
+    //        return this.value().isUpdatable();
+    //    }
 
     /**
      * 分页查询视图记录
@@ -299,19 +324,20 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
                 .createDefinition(this.client().showCreate(this.dbName(), view.getName()));
     }
 
-    @Override
-    public void cloneObject() {
-        StageManager.showMask(this.getWindow(), () -> {
-            try {
-                String cloneName = this.viewName() + DBUtil.genCloneName();
-                this.client().cloneView(this.dbName(), null, this.viewName(), cloneName);
-                SQLiteView cloneView = this.client().selectView(this.dbName(), null, cloneName);
-                this.parent().addView(cloneView);
-            } catch (Exception ex) {
-                MessageBox.exception(ex, this.getWindow());
-            }
-        });
-    }
+    // 旧实现：已由父类 ShellDBViewTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    @Override
+    //    public void cloneObject() {
+    //        StageManager.showMask(this.getWindow(), () -> {
+    //            try {
+    //                String cloneName = this.viewName() + DBUtil.genCloneName();
+    //                this.client().cloneView(this.dbName(), null, this.viewName(), cloneName);
+    //                SQLiteView cloneView = this.client().selectView(this.dbName(), null, cloneName);
+    //                this.parent().addView(cloneView);
+    //            } catch (Exception ex) {
+    //                MessageBox.exception(ex, this.getWindow());
+    //            }
+    //        });
+    //    }
 
     // 旧实现：已由父类 ShellDBViewTreeItem#confirmDeleteMessage 统一为模板方法，原文注释保留待清理
     //    @Override

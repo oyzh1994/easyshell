@@ -8,8 +8,6 @@ import cn.oyzh.fx.db.param.DBRecordUpdateParam;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
-import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
-import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.fx.db.column.DBColumns;
@@ -20,20 +18,15 @@ import cn.oyzh.easyshell.h2.view.H2View;
 import cn.oyzh.easyshell.h2.view.H2ViewUpdateMapping;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
-import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.record.DBRecordData;
-import cn.oyzh.fx.db.util.DBColumnUtil;
-import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.ViewSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.fx.plus.window.StageManager;
 import javafx.scene.control.MenuItem;
 
 import java.util.List;
@@ -59,13 +52,29 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
     }
 
     /**
-     * 获取视图名称
-     *
-     * @return 视图名称
+     * 克隆视图实际业务
      */
-    public String viewName() {
-        return this.objectName();
+    @Override
+    protected void doCloneView() {
+        try {
+            String cloneName = this.cloneName();
+            this.client().cloneView(this.dbName(), this.schema(), this.viewName(), cloneName);
+            H2View cloneView = this.client().selectView(this.dbName(), this.schema(), cloneName);
+            this.parent().addView(cloneView);
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
     }
+
+    // 旧实现：已由父类 ShellDBViewTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 获取视图名称
+    //     *
+    //     * @return 视图名称
+    //     */
+    //    public String viewName() {
+    //        return this.objectName();
+    //    }
 
     /**
      * 获取所属模式节点
@@ -118,13 +127,27 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
 //    }
 
     /**
+     * 获取视图列列表
+     * <p>
+     * H2 的列需要先应用可更新映射，记录页参数依赖具体列类型。
+     *
+     * @return 视图列列表
+     */
+    @Override
+    public DBColumns<H2Column> columns() {
+        return this.viewColumns();
+    }
+
+    /**
      * 获取视图列信息
+     * <p>
+     * H2 需要把可更新映射应用到列上，属本方言的差异实现，其余部分沿用父类。
      *
      * @return 视图列信息
      */
+    @Override
     public DBColumns<H2Column> viewColumns() {
-        DBColumns<H2Column> columns = new DBColumns<>(
-                this.client().viewColumns(new DBColumnSelectParam(this.dbName(), this.schema(), this.viewName())));
+        DBColumns<H2Column> columns = DBColumns.of(super.columns());
         this.value().setColumns(columns);
         H2ViewUpdateMapping mapping = this.client().viewUpdateMapping(
                 this.dbName(), this.schema(), this.viewName(), columns);
@@ -132,42 +155,79 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
         if (mapping != null) {
             mapping.applyTo(columns);
         }
-        return (DBColumns<H2Column>) this.value().getColumns();
-    }
-
-    /**
-     * 获取视图列列表
-     *
-     * @return 视图列列表
-     */
-    public DBColumns<H2Column> columns() {
-        // 视图定义可能被设计器、终端或 SQL 修改，字段列表必须实时读取
-        return this.viewColumns();
-    }
-
-    /**
-     * 获取主键列，优先返回自动递增列
-     *
-     * @return 主键列
-     */
-    public H2Column getPrimaryKey() {
-        if (this.value().getColumns() == null) {
-            this.viewColumns();
-        }
-        return (H2Column) DBColumnUtil.getPrimaryKey(this.value().columns());
+        return columns;
     }
 
     /**
      * 视图是否可更新
+     * <p>
+     * H2 需要先加载可更新映射才能判断，其余逻辑沿用父类。
      *
      * @return 是否可更新
      */
+    @Override
     public boolean isUpdatable() {
         if (this.value().getUpdateMapping() == null) {
-            this.columns();
+            this.viewColumns();
         }
-        return this.value().isUpdatable();
+        return super.isUpdatable();
     }
+
+    // 旧实现：已由父类 ShellDBViewTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 获取视图列信息
+    //     *
+    //     * @return 视图列信息
+    //     */
+    //    public DBColumns<H2Column> viewColumns() {
+    //        DBColumns<H2Column> columns = new DBColumns<>(
+    //                this.client().viewColumns(new DBColumnSelectParam(this.dbName(), this.schema(), this.viewName())));
+    //        this.value().setColumns(columns);
+    //        H2ViewUpdateMapping mapping = this.client().viewUpdateMapping(
+    //                this.dbName(), this.schema(), this.viewName(), columns);
+    //        this.value().setUpdateMapping(mapping);
+    //        if (mapping != null) {
+    //            mapping.applyTo(columns);
+    //        }
+    //        return (DBColumns<H2Column>) this.value().getColumns();
+    //    }
+
+    // 旧实现：已由父类 ShellDBViewTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 获取视图列列表
+    //     *
+    //     * @return 视图列列表
+    //     */
+    //    public DBColumns<H2Column> columns() {
+    //        // 视图定义可能被设计器、终端或 SQL 修改，字段列表必须实时读取
+    //        return this.viewColumns();
+    //    }
+
+    // 旧实现：已由父类 ShellDBViewTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 获取主键列，优先返回自动递增列
+    //     *
+    //     * @return 主键列
+    //     */
+    //    public H2Column getPrimaryKey() {
+    //        if (this.value().getColumns() == null) {
+    //            this.viewColumns();
+    //        }
+    //        return (H2Column) DBColumnUtil.getPrimaryKey(this.value().columns());
+    //    }
+
+    // 旧实现：已由父类 ShellDBViewTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    /**
+    //     * 视图是否可更新
+    //     *
+    //     * @return 是否可更新
+    //     */
+    //    public boolean isUpdatable() {
+    //        if (this.value().getUpdateMapping() == null) {
+    //            this.columns();
+    //        }
+    //        return this.value().isUpdatable();
+    //    }
 
     /**
      * 分页查询视图记录
@@ -419,19 +479,20 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
                 .createDefinition(this.client().showCreate(view.getName()));
     }
 
-    @Override
-    public void cloneObject() {
-        StageManager.showMask(this.getWindow(), () -> {
-            try {
-                String cloneName = this.viewName() + DBUtil.genCloneName();
-                this.client().cloneView(this.dbName(), this.schema(), this.viewName(), cloneName);
-                H2View cloneView = this.client().selectView(this.dbName(), this.schema(), cloneName);
-                this.parent().addView(cloneView);
-            } catch (Exception ex) {
-                MessageBox.exception(ex, this.getWindow());
-            }
-        });
-    }
+    // 旧实现：已由父类 ShellDBViewTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
+    //    @Override
+    //    public void cloneObject() {
+    //        StageManager.showMask(this.getWindow(), () -> {
+    //            try {
+    //                String cloneName = this.viewName() + DBUtil.genCloneName();
+    //                this.client().cloneView(this.dbName(), this.schema(), this.viewName(), cloneName);
+    //                H2View cloneView = this.client().selectView(this.dbName(), this.schema(), cloneName);
+    //                this.parent().addView(cloneView);
+    //            } catch (Exception ex) {
+    //                MessageBox.exception(ex, this.getWindow());
+    //            }
+    //        });
+    //    }
 
     // 旧实现：已由父类 ShellDBViewTreeItem#confirmDeleteMessage 统一为模板方法，原文注释保留待清理
     //    @Override

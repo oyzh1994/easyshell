@@ -11,7 +11,6 @@ import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBTable;
-import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -22,6 +21,7 @@ import javafx.scene.control.TreeItem;
 
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 
 /**
  * 数据库表分组节点
@@ -228,6 +228,22 @@ public abstract class ShellDBTableGroupTreeItem<V extends RichTreeItemValue, T e
      * 新增表
      */
     protected abstract void addTable();
+
+    /**
+     * 新增表节点并发布新增事件
+     * <p>
+     * 新增入口不只在树上（SQL 编辑器可直接执行 DDL），事件统一在这里发布，
+     * 各方言子类不再各写一份「挂载节点 + 发事件」的模板。
+     *
+     * @param table 表对象
+     */
+    public void addTable(T table) {
+        if (table == null) {
+            return;
+        }
+        this.addItem(table);
+        ShellDBTableEventUtil.tableAdded(table, this.parent());
+    }
 
     /**
      * 创建刷新菜单

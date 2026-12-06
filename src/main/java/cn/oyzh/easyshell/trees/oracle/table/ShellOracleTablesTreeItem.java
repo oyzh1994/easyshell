@@ -7,12 +7,9 @@ import cn.oyzh.easyshell.oracle.table.OracleTable;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
-import cn.oyzh.easyshell.util.oracle.ShellOracleViewFactory;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.TableSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.i18n.I18nHelper;
-import javafx.scene.control.MenuItem;
 
 import java.util.List;
 
@@ -102,13 +99,14 @@ public class ShellOracleTablesTreeItem extends ShellDBTableGroupTreeItem<ShellDB
         return this.getObjectSize();
     }
 
-    /**
-     * 新增表并刷新排序
-     *
-     * @param table 表对象
-     */
-    public void addTable(OracleTable table) {
-        this.addItem(table);
-        ShellDBTableEventUtil.tableAdded(table, this.parent());
-    }
+    // 旧实现：挂载节点与新增事件已由分组父类统一实现，原文注释保留待清理。
+    //    /**
+    //     * 新增表并刷新排序
+    //     *
+    //     * @param table 表对象
+    //     */
+    //    public void addTable(OracleTable table) {
+    //        this.addItem(table);
+    //        ShellDBTableEventUtil.tableAdded(table, this.parent());
+    //    }
 }

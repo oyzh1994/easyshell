@@ -10,7 +10,6 @@ import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTarget;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBSequence;
-import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.object.DBNameObject;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
@@ -22,6 +21,7 @@ import javafx.scene.control.MenuItem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import cn.oyzh.fx.plus.window.StageManager;
 
 /**
  * 数据库序列节点
@@ -80,6 +80,15 @@ public abstract class ShellDBSequenceTreeItem<V extends RichTreeItemValue, T ext
     }
 
     /**
+     * 获取序列名称
+     *
+     * @return 名称
+     */
+    public String sequenceName() {
+        return this.objectName();
+    }
+
+    /**
      * 打开序列，默认进入设计
      */
     public void open() {
@@ -106,8 +115,19 @@ public abstract class ShellDBSequenceTreeItem<V extends RichTreeItemValue, T ext
 
     /**
      * 克隆序列
+     * <p>
+     * 「遮罩 → 执行」是各对象族的固定模板，方言只需提供执行细节。
      */
     public void cloneObject() {
+        StageManager.showMask(this.getWindow(), this::doCloneSequence);
+    }
+
+    /**
+     * 克隆序列实际业务
+     * <p>
+     * 克隆后的挂载与刷新方式各方言不同，由子类实现。
+     */
+    protected void doCloneSequence() {
     }
 
     /**

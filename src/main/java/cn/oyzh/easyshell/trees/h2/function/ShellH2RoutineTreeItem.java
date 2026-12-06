@@ -12,7 +12,6 @@ import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.fx.plus.window.StageManager;
 
 /**
  * H2 函数/过程节点。
@@ -112,18 +111,38 @@ public class ShellH2RoutineTreeItem extends ShellDBFunctionTreeItem<ShellDBObjec
 //        this.parent().reloadChild();
 //    }
 
+    // 旧实现：「遮罩 → 执行」整段写在子类里（其余方言只实现 doCloneFunction），
+    // 遮罩已由父类 ShellDBFunctionTreeItem#cloneObject 统一提供，原文注释保留待清理。
+//    @Override
+//    public void cloneObject() {
+//        StageManager.showMask(this.getWindow(), () -> {
+//            try {
+//                String cloneName = this.routineName() + DBUtil.genCloneName();
+//                this.client().cloneFunction(this.dbName(), this.schema(), this.routineName(), cloneName);
+//                this.parent().reloadChild();
+//            } catch (Exception ex) {
+//                MessageBox.exception(ex, this.getWindow());
+//            }
+//        });
+//    }
+
+    /**
+     * 执行克隆例程
+     * <p>
+     * H2 例程与函数/过程共用同一模型，克隆后由分组整体重载，
+     * 不像其它方言那样单独查询新对象再回插节点。
+     */
     @Override
-    public void cloneObject() {
-        StageManager.showMask(this.getWindow(), () -> {
-            try {
-                String cloneName = this.routineName() + DBUtil.genCloneName();
-                this.client().cloneFunction(this.dbName(), this.schema(), this.routineName(), cloneName);
-                this.parent().reloadChild();
-            } catch (Exception ex) {
-                MessageBox.exception(ex, this.getWindow());
-            }
-        });
+    protected void doCloneFunction() {
+        try {
+            String cloneName = this.routineName() + DBUtil.genCloneName();
+            this.client().cloneFunction(this.dbName(), this.schema(), this.routineName(), cloneName);
+            this.parent().reloadChild();
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
     }
+
     /**
      * 加载函数信息
      * <p>

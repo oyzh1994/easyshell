@@ -7,11 +7,9 @@ import cn.oyzh.easyshell.mysql.function.MysqlFunction;
 import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.i18n.I18nHelper;
-import javafx.scene.control.MenuItem;
 
 import java.util.List;
 
@@ -77,13 +75,14 @@ public class ShellMysqlFunctionsTreeItem extends ShellDBFunctionGroupTreeItem<Sh
         return this.getObjectSize();
     }
 
-    /**
-     * 新增函数
-     *
-     * @param function 函数对象
-     */
-    public void addFunction(MysqlFunction function) {
-        this.addItem(function);
-        ShellDBFunctionEventUtil.functionAdded(function, this.parent());
-    }
+    // 旧实现：挂载节点与新增事件已由分组父类统一实现，原文注释保留待清理。
+    //    /**
+    //     * 新增函数
+    //     *
+    //     * @param function 函数对象
+    //     */
+    //    public void addFunction(MysqlFunction function) {
+    //        this.addItem(function);
+    //        ShellDBFunctionEventUtil.functionAdded(function, this.parent());
+    //    }
 }

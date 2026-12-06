@@ -1,11 +1,8 @@
 package cn.oyzh.easyshell.trees.dameng.function;
 
-import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.function.DamengFunction;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
-import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
-import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
@@ -15,7 +12,6 @@ import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.fx.plus.window.StageManager;
 
 /**
  * Dameng数据库树函数节点
@@ -36,14 +32,15 @@ public class ShellDamengFunctionTreeItem extends ShellDBFunctionTreeItem<ShellDB
         this.setValue(new ShellDBObjectTreeItemValue(this, this::functionName, FunctionSVGGlyph::new));
     }
 
-    /**
-     * 获取函数名称
-     *
-     * @return 函数名称
-     */
-    public String functionName() {
-        return this.objectName();
-    }
+    // 旧实现：已由父类 ShellDBFunctionTreeItem 统一实现，原文注释保留待清理。
+    //    /**
+    //     * 获取函数名称
+    //     *
+    //     * @return 函数名称
+    //     */
+    //    public String functionName() {
+    //        return this.objectName();
+    //    }
 
     // 旧实现：把库名当模式名（分层方言错、Oracle/达梦直接 null），
     // 模式名已由 ShellDBSchemaTreeItem#schema() 沿父链提供，原文注释保留待清理
@@ -125,15 +122,17 @@ public class ShellDamengFunctionTreeItem extends ShellDBFunctionTreeItem<ShellDB
 //        ShellDamengEventUtil.functionRenamed(oldName, newName, this.dbItem());
 //    }
 
-    @Override
-    public void cloneObject() {
-        StageManager.showMask(this.getWindow(), this::doCloneFunction);
-    }
+    // 旧实现：已由父类 ShellDBFunctionTreeItem 统一实现，原文注释保留待清理。
+    //    @Override
+    //    public void cloneObject() {
+    //        StageManager.showMask(this.getWindow(), this::doCloneFunction);
+    //    }
 
     /**
      * 执行克隆函数
      */
-    private void doCloneFunction() {
+    @Override
+    protected void doCloneFunction() {
         try {
             String cloneFunction = this.functionName() + DBUtil.genCloneName();
             this.dbItem().cloneFunction(this.functionName(), cloneFunction);
