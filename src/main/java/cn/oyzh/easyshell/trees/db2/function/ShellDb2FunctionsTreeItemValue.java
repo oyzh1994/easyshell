@@ -1,4 +1,4 @@
-// 已停用：本节点值已由公共 ShellDBObjectTreeItemValue / ShellDBObjectGroupTreeItemValue / ShellDBRootTreeItemValue / ShellDBScopeTreeItemValue 统一承载，
+// 已停用：本节点值已由公共 ShellDBFunctionTreeItemValue / ShellDBObjectGroupTreeItemValue / ShellDBRootTreeItemValue / ShellDBScopeTreeItemValue 统一承载，
 // 原实现整体保留为注释，仅作历史参考，不再参与编译。
 //package cn.oyzh.easyshell.trees.db2.function;
 //
@@ -14,20 +14,20 @@
 // * @author oyzh
 // * @since 2025-11-06
 // */
-//public class ShellDBFunctionGroupTreeItem<ShellDb2Client>Value extends RichTreeItemValue {
+//public class ShellDBFunctionsTreeItem<ShellDb2Client>Value extends RichTreeItemValue {
 //
 //    /**
 //     * 构造Db2数据库树函数类型节点值
 //     *
 //     * @param item 函数类型节点
 //     */
-//    public ShellDBFunctionGroupTreeItem<ShellDb2Client>Value(ShellDBFunctionGroupTreeItem<ShellDb2Client> item) {
+//    public ShellDBFunctionsTreeItem<ShellDb2Client>Value(ShellDBFunctionsTreeItem<ShellDb2Client> item) {
 //        super(item);
 //    }
 //
 //    @Override
-//    public ShellDBFunctionGroupTreeItem<ShellDb2Client> item() {
-//        return (ShellDBFunctionGroupTreeItem<ShellDb2Client>) super.item();
+//    public ShellDBFunctionsTreeItem<ShellDb2Client> item() {
+//        return (ShellDBFunctionsTreeItem<ShellDb2Client>) super.item();
 //    }
 //
 //    @Override

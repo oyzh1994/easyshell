@@ -1,10 +1,10 @@
 package cn.oyzh.easyshell.fx.h2;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.h2.object.H2Column;
 import cn.oyzh.fx.plus.controls.table.FXTableView;
 import cn.oyzh.fx.plus.controls.table.FXTableColumn;
 import cn.oyzh.i18n.I18nHelper;
-import cn.oyzh.i18n.I18nResourceBundle;
 import javafx.beans.property.SimpleObjectProperty;
 
 /**
@@ -20,12 +20,12 @@ public class H2ColumnTableView extends FXTableView<H2Column> {
         this.getColumns().clear();
         this.getColumns().add(this.column(I18nHelper.name(), column -> column.getName()));
         this.getColumns().add(this.column(I18nHelper.type(), column -> column.getType()));
-        this.getColumns().add(this.column(I18nResourceBundle.i18nString("shell.h2.notNull"),
+        this.getColumns().add(this.column(ShellI18nHelper.shellH2NotNull(),
                 column -> !column.isNullable()));
         this.getColumns().add(this.column(I18nHelper.primaryKey(), column -> column.isPrimaryKey()));
         this.getColumns().add(this.column(I18nHelper.autoIncrement(), column -> column.isAutoIncrement()));
         this.getColumns().add(this.column(I18nHelper.defaultValue(), column -> column.getDefaultValue()));
-        this.getColumns().add(this.column(I18nResourceBundle.i18nString("base.hidden"), column -> column.isHidden()));
+        this.getColumns().add(this.column(I18nHelper.hidden(), column -> column.isHidden()));
         super.initNode();
     }
 

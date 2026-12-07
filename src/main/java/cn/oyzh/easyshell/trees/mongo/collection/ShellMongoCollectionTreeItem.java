@@ -25,7 +25,6 @@ import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.menu.FXMenuItem;
 import cn.oyzh.fx.plus.window.StageManager;
 import cn.oyzh.i18n.I18nHelper;
-import cn.oyzh.i18n.I18nResourceBundle;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuItem;
 import org.bson.BsonValue;
@@ -120,7 +119,7 @@ public class ShellMongoCollectionTreeItem extends ShellMongoTreeItem<ShellMongoC
         FXMenuItem exportTable = MenuItemHelper.exportData( this::export);
         items.add(exportTable);
         Menu cloneCollection = MenuItemHelper.menu(
-                I18nResourceBundle.i18nString("shell.mongo.cloneCollection"), new CopySVGGlyph());
+                ShellI18nHelper.shellMongoCloneCollection(), new CopySVGGlyph());
         cloneCollection.getItems().addAll(
                 MenuItemHelper.menuItem(I18nHelper.dataAndStructure(), () -> this.cloneCollection(true)),
                 MenuItemHelper.menuItem(I18nHelper.structure(), () -> this.cloneCollection(false)));

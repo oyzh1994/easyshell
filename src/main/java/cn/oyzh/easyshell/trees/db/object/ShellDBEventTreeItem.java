@@ -6,8 +6,8 @@ import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.event.db.event.ShellDBEventEventUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBEventGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.group.ShellDBEventsTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBEventTreeItemValue;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.event.DBEvent;
@@ -37,7 +37,7 @@ import cn.oyzh.fx.db.param.DBRenameParam;
  * @since 2026-12-02
  */
 public class ShellDBEventTreeItem<C extends ShellBaseClient & DBClient>
-        extends ShellDBTreeItem<ShellDBObjectTreeItemValue, C> {
+        extends ShellDBTreeItem<ShellDBEventTreeItemValue, C> {
 
     /**
      * 事件对象
@@ -53,7 +53,7 @@ public class ShellDBEventTreeItem<C extends ShellBaseClient & DBClient>
     public ShellDBEventTreeItem(DBEvent value, RichTreeView treeView) {
         super(treeView);
         this.value = value;
-        this.setValue(new ShellDBObjectTreeItemValue(this, this::eventName, EventSVGGlyph::new));
+        this.setValue(new ShellDBEventTreeItemValue(this));
     }
 
     /**
@@ -67,8 +67,8 @@ public class ShellDBEventTreeItem<C extends ShellBaseClient & DBClient>
 
     @SuppressWarnings("unchecked")
     @Override
-    public ShellDBEventGroupTreeItem<C> parent() {
-        return (ShellDBEventGroupTreeItem<C>) (Object) this.getParent();
+    public ShellDBEventsTreeItem<C> parent() {
+        return (ShellDBEventsTreeItem<C>) (Object) this.getParent();
     }
 
     /**

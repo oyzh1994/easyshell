@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.llm;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.domain.ShellSetting;
 import cn.oyzh.easyshell.fx.llm.LLMPromptTableView;
 import cn.oyzh.easyshell.llm.prompt.LLMPrompt;
@@ -15,7 +16,6 @@ import cn.oyzh.fx.plus.window.FXStageStyle;
 import cn.oyzh.fx.plus.window.StageAdapter;
 import cn.oyzh.fx.plus.window.StageAttribute;
 import cn.oyzh.i18n.I18nHelper;
-import cn.oyzh.i18n.I18nResourceBundle;
 import javafx.fxml.FXML;
 import javafx.stage.Modality;
 import javafx.stage.WindowEvent;
@@ -91,7 +91,7 @@ public class ShellLLMPromptListController extends StageController {
             return;
         }
         String message = String.format(Locale.ROOT,
-                I18nResourceBundle.i18nString("shell.llm.prompt.deleteConfirm"),
+                ShellI18nHelper.shellLlmPromptDeleteConfirm(),
                 prompt.getName());
         if (!MessageBox.confirm(message, this.getWindow())) {
             return;
@@ -142,6 +142,6 @@ public class ShellLLMPromptListController extends StageController {
 
     @Override
     public String getViewTitle() {
-        return I18nResourceBundle.i18nString("shell.llm.prompts");
+        return ShellI18nHelper.shellLlmPrompts();
     }
 }

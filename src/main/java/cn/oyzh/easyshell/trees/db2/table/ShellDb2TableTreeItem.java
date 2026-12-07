@@ -1,7 +1,8 @@
 package cn.oyzh.easyshell.trees.db2.table;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.object.Db2Column;
@@ -10,7 +11,7 @@ import cn.oyzh.easyshell.db2.object.Db2RecordFilter;
 import cn.oyzh.easyshell.db2.object.Db2RecordPrimaryKey;
 import cn.oyzh.easyshell.db2.object.Db2Table;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
-import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.value.ShellDBTableTreeItemValue;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.easyshell.util.db2.ShellDb2ViewFactory;
 import cn.oyzh.fx.db.DBDialect;
@@ -33,7 +34,7 @@ import cn.oyzh.fx.db.param.DBColumnSelectParam;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellDb2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTreeItemValue, Db2Table, ShellDb2Client, ShellDBTableGroupTreeItem<ShellDb2Client>> {
+public class ShellDb2TableTreeItem extends ShellDBTableTreeItem<ShellDBTableTreeItemValue, Db2Table, ShellDb2Client, ShellDBTablesTreeItem<ShellDb2Client>> {
 
     /**
      * 表列信息缓存
@@ -48,7 +49,7 @@ public class ShellDb2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTre
      */
     public ShellDb2TableTreeItem(Db2Table table, RichTreeView treeView) {
         super(treeView, table);
-        this.setValue(new ShellDBObjectTreeItemValue(this, this::tableName, TableSVGGlyph::new));
+        this.setValue(new ShellDBTableTreeItemValue(this));
     }
 
     // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。

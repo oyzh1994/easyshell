@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.terminal.oracle;
 
+import cn.oyzh.i18n.I18nHelper;
 import cn.oyzh.easyshell.oracle.object.OracleColumn;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.fx.db.column.DBColumns;

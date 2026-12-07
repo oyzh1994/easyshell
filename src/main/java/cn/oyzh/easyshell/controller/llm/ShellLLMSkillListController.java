@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.llm;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.thread.ThreadUtil;
@@ -22,7 +23,6 @@ import cn.oyzh.fx.plus.window.FXStageStyle;
 import cn.oyzh.fx.plus.window.StageAdapter;
 import cn.oyzh.fx.plus.window.StageAttribute;
 import cn.oyzh.i18n.I18nHelper;
-import cn.oyzh.i18n.I18nResourceBundle;
 import javafx.fxml.FXML;
 import javafx.stage.Modality;
 import javafx.stage.WindowEvent;
@@ -97,7 +97,7 @@ public class ShellLLMSkillListController extends StageController {
             return;
         }
         String message = String.format(Locale.ROOT,
-                I18nResourceBundle.i18nString("shell.llm.skill.deleteConfirm"), skill.getName());
+                ShellI18nHelper.shellLlmSkillDeleteConfirm(), skill.getName());
         if (!MessageBox.confirm(message, this.getWindow())) {
             return;
         }
@@ -121,7 +121,7 @@ public class ShellLLMSkillListController extends StageController {
             return;
         }
         File target = FXChooserHelper.save(
-                I18nResourceBundle.i18nString("shell.llm.skill.export"),
+                ShellI18nHelper.shellLlmSkillExport(),
                 skill.getName() + ".zip",
                 new FileExtensionFilter("ZIP", "*.zip"),
                 this.getWindow());
@@ -130,11 +130,11 @@ public class ShellLLMSkillListController extends StageController {
         }
         try {
             LLMSkillManager.INSTANCE.export(skill, target.toPath());
-            MessageBox.okToast(I18nResourceBundle.i18nString("shell.llm.skill.exportSuccess"),
+            MessageBox.okToast(ShellI18nHelper.shellLlmSkillExportSuccess(),
                     this.getWindow());
         } catch (Exception ex) {
             MessageBox.warn(StringUtil.isBlank(ex.getMessage())
-                    ? I18nResourceBundle.i18nString("shell.llm.skill.exportFailed")
+                    ? ShellI18nHelper.shellLlmSkillExportFailed()
                     : ex.getMessage(), this.getWindow());
         }
     }
@@ -219,6 +219,6 @@ public class ShellLLMSkillListController extends StageController {
 
     @Override
     public String getViewTitle() {
-        return I18nResourceBundle.i18nString("shell.llm.skills");
+        return ShellI18nHelper.shellLlmSkills();
     }
 }

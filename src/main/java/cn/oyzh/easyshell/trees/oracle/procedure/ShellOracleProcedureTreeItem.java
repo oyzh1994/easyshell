@@ -6,7 +6,7 @@
 // import cn.oyzh.easyshell.oracle.ShellOracleClient;
 // import cn.oyzh.easyshell.oracle.object.OracleProcedure;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
-// import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+// import cn.oyzh.easyshell.trees.db.value.ShellDBProcedureTreeItemValue;
 // import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 // import cn.oyzh.fx.db.util.DBUtil;
 // import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
@@ -19,7 +19,7 @@
 //  * @author oyzh
 //  * @since 2026-09-02
 //  */
-// public class ShellDBProcedureTreeItem<ShellOracleClient> extends ShellDBProcedureTreeItem<ShellDBObjectTreeItemValue, OracleProcedure, ShellOracleClient, ShellDBProcedureGroupTreeItem<ShellOracleClient>> {
+// public class ShellDBProcedureTreeItem<ShellOracleClient> extends ShellDBProcedureTreeItem<ShellDBProcedureTreeItemValue, OracleProcedure, ShellOracleClient, ShellDBProceduresTreeItem<ShellOracleClient>> {
 //
 //     /**
 //      * 构造Oracle数据库树过程节点
@@ -29,7 +29,7 @@
 //      */
 //     public ShellDBProcedureTreeItem<ShellOracleClient>(OracleProcedure procedure, RichTreeView treeView) {
 //         super(treeView, procedure);
-//         this.setValue(new ShellDBObjectTreeItemValue(this, this::procedureName, ProcedureSVGGlyph::new));
+//         this.setValue(new ShellDBProcedureTreeItemValue(this));
 //     }
 //
 //     // 旧实现：已由父类 ShellDBProcedureTreeItem 统一实现，原文注释保留待清理。

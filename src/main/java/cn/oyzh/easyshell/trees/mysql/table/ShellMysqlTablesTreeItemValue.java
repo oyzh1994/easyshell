@@ -1,4 +1,4 @@
-// 已停用：本节点值已由公共 ShellDBObjectTreeItemValue / ShellDBObjectGroupTreeItemValue / ShellDBRootTreeItemValue / ShellDBScopeTreeItemValue 统一承载，
+// 已停用：本节点值已由公共 ShellDBTableTreeItemValue / ShellDBObjectGroupTreeItemValue / ShellDBRootTreeItemValue / ShellDBScopeTreeItemValue 统一承载，
 // 原实现整体保留为注释，仅作历史参考，不再参与编译。
 //package cn.oyzh.easyshell.trees.mysql.table;
 //
@@ -14,20 +14,20 @@
 // * @author oyzh
 // * @since 2025-11-06
 // */
-//public class ShellDBTableGroupTreeItem<ShellMysqlClient>Value extends RichTreeItemValue {
+//public class ShellDBTablesTreeItem<ShellMysqlClient>Value extends RichTreeItemValue {
 //
 //    /**
 //     * 构造表类型节点值
 //     *
 //     * @param item 表类型节点
 //     */
-//    public ShellDBTableGroupTreeItem<ShellMysqlClient>Value(ShellDBTableGroupTreeItem<ShellMysqlClient> item) {
+//    public ShellDBTablesTreeItem<ShellMysqlClient>Value(ShellDBTablesTreeItem<ShellMysqlClient> item) {
 //        super(item);
 //    }
 //
 //    @Override
-//    public ShellDBTableGroupTreeItem<ShellMysqlClient> item() {
-//        return (ShellDBTableGroupTreeItem<ShellMysqlClient>) super.item();
+//    public ShellDBTablesTreeItem<ShellMysqlClient> item() {
+//        return (ShellDBTablesTreeItem<ShellMysqlClient>) super.item();
 //    }
 //
 //    @Override

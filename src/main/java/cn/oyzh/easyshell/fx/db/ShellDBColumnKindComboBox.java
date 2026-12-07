@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.fx.db;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
-import cn.oyzh.i18n.I18nResourceBundle;
 import javafx.util.StringConverter;
 
 /**
@@ -27,8 +27,8 @@ public class ShellDBColumnKindComboBox extends FXComboBox<String> {
                     return "";
                 }
                 return switch (value) {
-                    case DBColumn.KIND_NORMAL -> I18nResourceBundle.i18nString("shell.sqlite.column.kind.normal");
-                    case DBColumn.KIND_GENERATED -> I18nResourceBundle.i18nString("shell.sqlite.column.kind.generated");
+                    case DBColumn.KIND_NORMAL -> ShellI18nHelper.shellSqliteColumnKindNormal();
+                    case DBColumn.KIND_GENERATED -> ShellI18nHelper.shellSqliteColumnKindGenerated();
                     default -> value;
                 };
             }

@@ -1,4 +1,4 @@
-// 已停用：本节点值已由公共 ShellDBObjectTreeItemValue / ShellDBObjectGroupTreeItemValue / ShellDBRootTreeItemValue / ShellDBScopeTreeItemValue 统一承载，
+// 已停用：本节点值已由公共 ShellDBProcedureTreeItemValue / ShellDBObjectGroupTreeItemValue / ShellDBRootTreeItemValue / ShellDBScopeTreeItemValue 统一承载，
 // 原实现整体保留为注释，仅作历史参考，不再参与编译。
 //package cn.oyzh.easyshell.trees.oracle.procedure;
 //
@@ -14,20 +14,20 @@
 // * @author oyzh
 // * @since 2025-11-06
 // */
-//public class ShellDBProcedureGroupTreeItem<ShellOracleClient>Value extends RichTreeItemValue {
+//public class ShellDBProceduresTreeItem<ShellOracleClient>Value extends RichTreeItemValue {
 //
 //    /**
 //     * 构造Oracle数据库树过程类型节点值
 //     *
 //     * @param item 过程类型节点
 //     */
-//    public ShellDBProcedureGroupTreeItem<ShellOracleClient>Value(ShellDBProcedureGroupTreeItem<ShellOracleClient> item) {
+//    public ShellDBProceduresTreeItem<ShellOracleClient>Value(ShellDBProceduresTreeItem<ShellOracleClient> item) {
 //        super(item);
 //    }
 //
 //    @Override
-//    public ShellDBProcedureGroupTreeItem<ShellOracleClient> item() {
-//        return (ShellDBProcedureGroupTreeItem<ShellOracleClient>) super.item();
+//    public ShellDBProceduresTreeItem<ShellOracleClient> item() {
+//        return (ShellDBProceduresTreeItem<ShellOracleClient>) super.item();
 //    }
 //
 //    @Override

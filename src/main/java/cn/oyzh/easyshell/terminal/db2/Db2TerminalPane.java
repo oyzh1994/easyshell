@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.terminal.db2;
 
+import cn.oyzh.i18n.I18nHelper;
 import cn.oyzh.easyshell.db2.object.Db2Column;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.fx.db.column.DBColumns;

@@ -1,10 +1,10 @@
 package cn.oyzh.easyshell.llm.agent;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.llm.LLMExecutionMode;
 import cn.oyzh.easyshell.llm.session.LLMSessionContext;
 import cn.oyzh.easyshell.llm.tool.LLMToolScope;
 import cn.oyzh.easyshell.llm.tool.LLMTools;
-import cn.oyzh.i18n.I18nResourceBundle;
 import dev.langchain4j.agent.tool.P;
 import dev.langchain4j.agent.tool.Tool;
 import dev.langchain4j.agent.tool.ToolExecutionRequest;
@@ -1048,7 +1048,7 @@ public class LLMAgentRuntimeTest {
         String formatted = LLMAgentTraceFormatter.format(List.of(tool));
 
         assertTrue(formatted.contains("### "
-                + I18nResourceBundle.i18nString("shell.llm.agent.trace.command")));
+                + ShellI18nHelper.shellLlmAgentTraceCommand()));
         assertTrue(formatted.contains("mvn -q -DskipTests compile"));
         assertFalse(formatted.contains("🟢"));
         assertTrue(formatted.contains("✓ $ mvn -q -DskipTests compile"));
@@ -1076,7 +1076,7 @@ public class LLMAgentRuntimeTest {
         String formatted = LLMAgentTraceFormatter.format(List.of(first, second));
 
         assertTrue(formatted.contains("### "
-                + I18nResourceBundle.i18nString("shell.llm.agent.trace.command.group")
+                + ShellI18nHelper.shellLlmAgentTraceCommandGroup()
                 + " (2)"));
         assertTrue(formatted.contains("✓ $ mvn -q -DskipTests compile"));
         assertTrue(formatted.contains("✓ $ git diff --check"));

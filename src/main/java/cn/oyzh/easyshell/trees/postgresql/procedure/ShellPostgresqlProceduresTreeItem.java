@@ -6,7 +6,7 @@
 // import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
 // import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 // import cn.oyzh.easyshell.postgresql.object.PostgresqlProcedure;
-// import cn.oyzh.easyshell.trees.db.group.ShellDBProcedureGroupTreeItem;
+// import cn.oyzh.easyshell.trees.db.group.ShellDBProceduresTreeItem;
 // import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 // import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 // import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
@@ -21,14 +21,14 @@
 //  * @author oyzh
 //  * @since 2025-11-06
 //  */
-// public class ShellDBProcedureGroupTreeItem<ShellPostgresqlClient> extends ShellDBProcedureGroupTreeItem<ShellDBObjectGroupTreeItemValue, PostgresqlProcedure, ShellPostgresqlClient, ShellPostgresqlSchemaTreeItem> {
+// public class ShellDBProceduresTreeItem<ShellPostgresqlClient> extends ShellDBProceduresTreeItem<ShellDBObjectGroupTreeItemValue, PostgresqlProcedure, ShellPostgresqlClient, ShellPostgresqlSchemaTreeItem> {
 //
 //     /**
 //      * 构造Postgresql数据库树过程类型节点
 //      *
 //      * @param treeView 树视图
 //      */
-//     public ShellDBProcedureGroupTreeItem<ShellPostgresqlClient>(RichTreeView treeView) {
+//     public ShellDBProceduresTreeItem<ShellPostgresqlClient>(RichTreeView treeView) {
 //         super(treeView);
 //         this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::procedure, ProcedureSVGGlyph::new, this::getObjectSize));
 //     }
@@ -51,7 +51,7 @@
 //         }
 //     }
 //
-//     // 旧实现：已由父类 ShellDBProcedureGroupTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
+//     // 旧实现：已由父类 ShellDBProceduresTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
 //     //    @Override
 //     //    protected MenuItem createAddMenuItem() {
 //     //        return MenuItemHelper.addProcedure(this::addProcedure);

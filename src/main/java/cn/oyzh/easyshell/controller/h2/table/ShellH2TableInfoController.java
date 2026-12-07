@@ -67,7 +67,7 @@
 //    private void initInfo() {
 //        H2Table table = this.treeItem.client().selectTable(this.treeItem.tableName());
 //        if (table == null) {
-//            MessageBox.warn(I18nResourceBundle.i18nString(I18nHelper.NOT_FOUND), this.getWindow());
+//            MessageBox.warn(I18nHelper.notFound(), this.getWindow());
 //            this.stage.close();
 //            return;
 //        }

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.terminal.postgresql;
 
+import cn.oyzh.i18n.I18nHelper;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.log.JulLog;

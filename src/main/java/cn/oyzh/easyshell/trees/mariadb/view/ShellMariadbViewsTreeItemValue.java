@@ -1,4 +1,4 @@
-// 已停用：本节点值已由公共 ShellDBObjectTreeItemValue / ShellDBObjectGroupTreeItemValue / ShellDBRootTreeItemValue / ShellDBScopeTreeItemValue 统一承载，
+// 已停用：本节点值已由公共 ShellDBViewTreeItemValue / ShellDBObjectGroupTreeItemValue / ShellDBRootTreeItemValue / ShellDBScopeTreeItemValue 统一承载，
 // 原实现整体保留为注释，仅作历史参考，不再参与编译。
 //package cn.oyzh.easyshell.trees.mariadb.view;
 //
@@ -14,14 +14,14 @@
 // * @author oyzh
 // * @since 2026-10-09
 // */
-//public class ShellDBViewGroupTreeItem<ShellMariadbClient>Value extends RichTreeItemValue {
+//public class ShellDBViewsTreeItem<ShellMariadbClient>Value extends RichTreeItemValue {
 //
 //    /**
 //     * 构造视图类型节点值
 //     *
 //     * @param item 视图类型节点
 //     */
-//    public ShellDBViewGroupTreeItem<ShellMariadbClient>Value(ShellDBViewGroupTreeItem<ShellMariadbClient> item) {
+//    public ShellDBViewsTreeItem<ShellMariadbClient>Value(ShellDBViewsTreeItem<ShellMariadbClient> item) {
 //        super(item);
 //    }
 //
@@ -31,8 +31,8 @@
 //    }
 //
 //    @Override
-//    public ShellDBViewGroupTreeItem<ShellMariadbClient> item() {
-//        return (ShellDBViewGroupTreeItem<ShellMariadbClient>) super.item();
+//    public ShellDBViewsTreeItem<ShellMariadbClient> item() {
+//        return (ShellDBViewsTreeItem<ShellMariadbClient>) super.item();
 //    }
 //
 //    @Override

@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBScopeTarget;
 import cn.oyzh.easyshell.util.db.ShellDB18nHelper;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
@@ -346,7 +346,7 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
             this.client().cloneTable(new DBCloneParam(this.dbName(), this.schema(), this.tableName(), cloneName, includeRecord));
             DBTable table = this.client().selectTable(this.client().tableParam(this.dbName(), this.schema(), cloneName));
             // 挂载到表分组：分组基类已统一 addTable(DBTable)，这里只按基类判断，不依赖方言泛型
-            if (table != null && this.getParent() instanceof ShellDBTableGroupTreeItem<?> group) {
+            if (table != null && this.getParent() instanceof ShellDBTablesTreeItem<?> group) {
                 group.addTable(table);
             }
         } catch (Exception ex) {

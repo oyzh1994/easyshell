@@ -5,7 +5,6 @@ import cn.oyzh.easyshell.llm.agent.LLMAgentOrchestrationMode;
 import cn.oyzh.easyshell.llm.agent.LLMAgentTrace;
 import cn.oyzh.easyshell.llm.agent.LLMAgentTraceFormatter;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.i18n.I18nResourceBundle;
 import javafx.application.Platform;
 import javafx.event.Event;
 import javafx.scene.Node;
@@ -230,7 +229,7 @@ public class LLMListViewAgentTraceInlineTest {
                     runFx(() -> content.lookup(".editor-fold-header") != null));
             assertTrue(runFx(() -> content.lookupAll(".editor-block-heading").stream()
                     .anyMatch(node -> node instanceof Label label
-                            && I18nResourceBundle.i18nString("shell.llm.agent.trace.result")
+                            && ShellI18nHelper.shellLlmAgentTraceResult()
                             .equals(label.getText()))));
         } finally {
             TestContext context = contextRef.get();
@@ -282,7 +281,7 @@ public class LLMListViewAgentTraceInlineTest {
             assertFalse(content.getFolds().isEmpty());
             assertTrue(content.getFolds().getFirst().collapsed());
             assertTrue(content.getFolds().getFirst().title()
-                    .contains(I18nResourceBundle.i18nString("shell.llm.agent.trace.command")));
+                    .contains(ShellI18nHelper.shellLlmAgentTraceCommand()));
             assertTrue(runFx(() -> content.lookup(".editor-fold-header") != null));
             Circle indicator = runFx(() -> (Circle) content.lookup(".editor-fold-indicator"));
             assertNotNull("command status indicator was not rendered", indicator);

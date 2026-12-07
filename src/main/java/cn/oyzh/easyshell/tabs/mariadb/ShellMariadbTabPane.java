@@ -17,7 +17,7 @@ import cn.oyzh.easyshell.event.db.index.ShellDBIndexDesignEvent;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
 import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerDesignEvent;
 import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerDroppedEvent;
-import cn.oyzh.easyshell.tabs.db.trigger.ShellTriggerDesignTab;
+import cn.oyzh.easyshell.tabs.db.ShellDBTriggerDesignTab;
 import cn.oyzh.easyshell.event.db.index.ShellDBIndexDroppedEvent;
 import cn.oyzh.easyshell.event.db.database.ShellDBDatabaseClosedEvent;
 import cn.oyzh.easyshell.event.db.database.ShellDBDatabaseDroppedEvent;
@@ -53,7 +53,7 @@ import cn.oyzh.easyshell.db.record.ShellRecordTargets;
 import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTab;
 import cn.oyzh.easyshell.tabs.mariadb.event.ShellMariadbEventDesignTab;
 import cn.oyzh.easyshell.tabs.mariadb.function.ShellMariadbFunctionDesignTab;
-import cn.oyzh.easyshell.tabs.db.index.ShellIndexDesignTab;
+import cn.oyzh.easyshell.tabs.db.ShellDBIndexDesignTab;
 import cn.oyzh.easyshell.tabs.mariadb.home.ShellMariadbHomeTab;
 import cn.oyzh.easyshell.tabs.mariadb.procedure.ShellMariadbProcedureDesignTab;
 import cn.oyzh.easyshell.db.query.ShellQueryTargets;
@@ -754,10 +754,10 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener,
      * @param target 索引设计目标
      * @return tab列表
      */
-    private List<ShellIndexDesignTab> getIndexTabs(ShellIndexTarget target) {
-        List<ShellIndexDesignTab> list = new ArrayList<>();
+    private List<ShellDBIndexDesignTab> getIndexTabs(ShellIndexTarget target) {
+        List<ShellDBIndexDesignTab> list = new ArrayList<>();
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellIndexDesignTab tab1 && tab1.target() == target) {
+            if (tab instanceof ShellDBIndexDesignTab tab1 && tab1.target() == target) {
                 list.add(tab1);
             }
         }
@@ -770,10 +770,10 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener,
      * @param target 触发器设计目标
      * @return tab列表
      */
-    private List<ShellTriggerDesignTab> getTriggerTabs(ShellTriggerTarget target) {
-        List<ShellTriggerDesignTab> list = new ArrayList<>();
+    private List<ShellDBTriggerDesignTab> getTriggerTabs(ShellTriggerTarget target) {
+        List<ShellDBTriggerDesignTab> list = new ArrayList<>();
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellTriggerDesignTab tab1 && tab1.target() == target) {
+            if (tab instanceof ShellDBTriggerDesignTab tab1 && tab1.target() == target) {
                 list.add(tab1);
             }
         }
@@ -792,9 +792,9 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener,
             return;
         }
         try {
-            ShellTriggerDesignTab tab = this.getTriggerDesignTab(event.getTarget(), event.triggerName());
+            ShellDBTriggerDesignTab tab = this.getTriggerDesignTab(event.getTarget(), event.triggerName());
             if (tab == null) {
-                tab = new ShellTriggerDesignTab();
+                tab = new ShellDBTriggerDesignTab();
                 tab.init(event.data(), event.getTarget());
                 this.addTab(tab);
             }
@@ -811,9 +811,9 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener,
      * @param triggerName 触发器名称
      * @return 结果
      */
-    private ShellTriggerDesignTab getTriggerDesignTab(ShellTriggerTarget target, String triggerName) {
+    private ShellDBTriggerDesignTab getTriggerDesignTab(ShellTriggerTarget target, String triggerName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellTriggerDesignTab tab1 && tab1.target() == target) {
+            if (tab instanceof ShellDBTriggerDesignTab tab1 && tab1.target() == target) {
                 // 新建触发器的名称为空，单独识别新建中的tab
                 if (StringUtil.isBlank(triggerName) ? tab1.isNew() : StringUtil.equals(triggerName, tab1.triggerName())) {
                     return tab1;
@@ -840,7 +840,7 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener,
             return;
         }
         try {
-            ShellTriggerDesignTab tab = this.getTriggerDesignTab(event.getTarget(), event.triggerName());
+            ShellDBTriggerDesignTab tab = this.getTriggerDesignTab(event.getTarget(), event.triggerName());
             if (tab != null) {
                 tab.closeTab();
             }
@@ -860,7 +860,7 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener,
             return;
         }
         try {
-            ShellTriggerDesignTab tab = this.getTriggerDesignTab(event.getTarget(), event.triggerName());
+            ShellDBTriggerDesignTab tab = this.getTriggerDesignTab(event.getTarget(), event.triggerName());
             if (tab != null) {
                 tab.closeTab();
             }
@@ -881,9 +881,9 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener,
             return;
         }
         try {
-            ShellIndexDesignTab tab = this.getIndexDesignTab(event.getTarget(), event.indexName());
+            ShellDBIndexDesignTab tab = this.getIndexDesignTab(event.getTarget(), event.indexName());
             if (tab == null) {
-                tab = new ShellIndexDesignTab();
+                tab = new ShellDBIndexDesignTab();
                 tab.init(event.data(), event.getTarget());
                 this.addTab(tab);
             }
@@ -900,9 +900,9 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener,
      * @param indexName 索引名称
      * @return 结果
      */
-    private ShellIndexDesignTab getIndexDesignTab(ShellIndexTarget target, String indexName) {
+    private ShellDBIndexDesignTab getIndexDesignTab(ShellIndexTarget target, String indexName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellIndexDesignTab tab1 && tab1.target() == target) {
+            if (tab instanceof ShellDBIndexDesignTab tab1 && tab1.target() == target) {
                 // 新建索引的名称为空，单独识别新建中的tab
                 if (StringUtil.isBlank(indexName) ? tab1.isNew() : StringUtil.equals(indexName, tab1.indexName())) {
                     return tab1;
@@ -929,7 +929,7 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener,
             return;
         }
         try {
-            ShellIndexDesignTab tab = this.getIndexDesignTab(event.getTarget(), event.indexName());
+            ShellDBIndexDesignTab tab = this.getIndexDesignTab(event.getTarget(), event.indexName());
             if (tab != null) {
                 tab.closeTab();
             }
@@ -951,7 +951,7 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener,
             return;
         }
         try {
-            ShellIndexDesignTab tab = this.getIndexDesignTab(event.getTarget(), event.indexName());
+            ShellDBIndexDesignTab tab = this.getIndexDesignTab(event.getTarget(), event.indexName());
             if (tab != null) {
                 tab.closeTab();
             }

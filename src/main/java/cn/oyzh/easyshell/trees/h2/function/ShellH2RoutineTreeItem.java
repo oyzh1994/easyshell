@@ -2,9 +2,8 @@ package cn.oyzh.easyshell.trees.h2.function;
 
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
-import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
-import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.routine.DBFunction;
@@ -32,8 +31,7 @@ public class ShellH2RoutineTreeItem extends ShellDBFunctionTreeItem<ShellH2Clien
     public ShellH2RoutineTreeItem(DBFunction value, RichTreeView treeView) {
         super(value, treeView);
         super.setFilterable(true);
-        this.setValue(new ShellDBObjectTreeItemValue(this, this::routineName,
-                () -> this.isProcedure() ? new ProcedureSVGGlyph() : new FunctionSVGGlyph()));
+        this.setValue(new ShellH2RoutineTreeItemValue(this));
     }
 
     /**
@@ -50,8 +48,8 @@ public class ShellH2RoutineTreeItem extends ShellDBFunctionTreeItem<ShellH2Clien
      *
      * @return 结果
      */
-    private boolean isProcedure() {
-        ShellDBFunctionGroupTreeItem<?> group = this.parent();
+    public boolean isProcedure() {
+        ShellDBFunctionsTreeItem<?> group = this.parent();
         return group instanceof ShellH2RoutinesTreeItem routineGroup
                 && routineGroup.kind() == H2RoutineKind.PROCEDURE;
     }

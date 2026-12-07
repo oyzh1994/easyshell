@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.postgresql.schema;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.db.data.adapter.PostgresqlDataAdapter;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
@@ -15,24 +16,24 @@ import cn.oyzh.easyshell.postgresql.object.PostgresqlTable;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlTrigger;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlTypeDefinition;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlView;
-import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
-import cn.oyzh.easyshell.trees.index.ShellIndexTreeItem;
-import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBIndexTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.database.ShellPostgresqlDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBProcedureGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBSequenceGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBProceduresTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBSequencesTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.table.ShellPostgresqlTableTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.terminal.ShellPostgresqlTerminalTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.view.ShellPostgresqlViewTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
-import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
-import cn.oyzh.easyshell.trees.type.ShellTypesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTriggersTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTypesTreeItem;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlViewFactory;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
@@ -81,15 +82,15 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
     @Override
     protected List<TreeItem<?>> createGroupNodes() {
         List<TreeItem<?>> items = new ArrayList<>();
-        items.add(new ShellDBTableGroupTreeItem<ShellPostgresqlClient>(this.getTreeView()));
-        items.add(new ShellDBViewGroupTreeItem<ShellPostgresqlClient>(this.getTreeView()));
-        items.add(new ShellIndexesTreeItem(this.getTreeView(), this));
-        items.add(new ShellTriggersTreeItem(this.getTreeView(), this));
-        items.add(new ShellTypesTreeItem(this.getTreeView(), this));
-        items.add(new ShellDBFunctionGroupTreeItem<ShellPostgresqlClient>(this.getTreeView()));
-        items.add(new ShellDBProcedureGroupTreeItem<ShellPostgresqlClient>(this.getTreeView()));
-        items.add(new ShellDBSequenceGroupTreeItem<ShellPostgresqlClient>(this.getTreeView()));
-        items.add(new ShellDBQueryGroupTreeItem<ShellPostgresqlClient>(this.getTreeView()));
+        items.add(new ShellDBTablesTreeItem<ShellPostgresqlClient>(this.getTreeView()));
+        items.add(new ShellDBViewsTreeItem<ShellPostgresqlClient>(this.getTreeView()));
+        items.add(new ShellDBIndexesTreeItem(this.getTreeView(), this));
+        items.add(new ShellDBTriggersTreeItem(this.getTreeView(), this));
+        items.add(new ShellDBTypesTreeItem(this.getTreeView(), this));
+        items.add(new ShellDBFunctionsTreeItem<ShellPostgresqlClient>(this.getTreeView()));
+        items.add(new ShellDBProceduresTreeItem<ShellPostgresqlClient>(this.getTreeView()));
+        items.add(new ShellDBSequencesTreeItem<ShellPostgresqlClient>(this.getTreeView()));
+        items.add(new ShellDBQueriesTreeItem<ShellPostgresqlClient>(this.getTreeView()));
         items.add(new ShellPostgresqlTerminalTreeItem(this.getTreeView()));
         return items;
     }
@@ -175,8 +176,8 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @return 表类型子节点
      */
     @Override
-    public ShellDBTableGroupTreeItem<ShellPostgresqlClient> getTableTypeChild() {
-        return this.child(ShellDBTableGroupTreeItem.class);
+    public ShellDBTablesTreeItem<ShellPostgresqlClient> getTableTypeChild() {
+        return this.child(ShellDBTablesTreeItem.class);
     }
 
     /**
@@ -187,7 +188,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
     @Override
     public List<ShellPostgresqlTableTreeItem> getTableChild() {
         List<ShellPostgresqlTableTreeItem> list = new ArrayList<>();
-        ShellDBTableGroupTreeItem<ShellPostgresqlClient> typeChild = this.getTableTypeChild();
+        ShellDBTablesTreeItem<ShellPostgresqlClient> typeChild = this.getTableTypeChild();
         if (typeChild != null) {
             for (var child : typeChild.richChildren()) {
                 if (child instanceof ShellPostgresqlTableTreeItem treeItem) {
@@ -204,8 +205,8 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @return 视图类型子节点
      */
     @Override
-    public ShellDBViewGroupTreeItem<ShellPostgresqlClient> getViewTypeChild() {
-        return this.child(ShellDBViewGroupTreeItem.class);
+    public ShellDBViewsTreeItem<ShellPostgresqlClient> getViewTypeChild() {
+        return this.child(ShellDBViewsTreeItem.class);
     }
 
     /**
@@ -216,7 +217,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
     @Override
     public List<ShellPostgresqlViewTreeItem> getViewChild() {
         List<ShellPostgresqlViewTreeItem> list = new ArrayList<>();
-        ShellDBViewGroupTreeItem<ShellPostgresqlClient> typeChild = this.getViewTypeChild();
+        ShellDBViewsTreeItem<ShellPostgresqlClient> typeChild = this.getViewTypeChild();
         if (typeChild != null) {
             for (var child : typeChild.richChildren()) {
                 if (child instanceof ShellPostgresqlViewTreeItem treeItem) {
@@ -233,12 +234,12 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @return 索引节点列表
      */
     @Override
-    public List<ShellIndexTreeItem> getIndexChild() {
-        List<ShellIndexTreeItem> list = new ArrayList<>();
-        ShellIndexesTreeItem typeChild = this.getIndexTypeChild();
+    public List<ShellDBIndexTreeItem> getIndexChild() {
+        List<ShellDBIndexTreeItem> list = new ArrayList<>();
+        ShellDBIndexesTreeItem typeChild = this.getIndexTypeChild();
         if (typeChild != null) {
             for (var child : typeChild.richChildren()) {
-                if (child instanceof ShellIndexTreeItem treeItem) {
+                if (child instanceof ShellDBIndexTreeItem treeItem) {
                     list.add(treeItem);
                 }
             }
@@ -252,8 +253,8 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @return 函数类型子节点
      */
     @Override
-    public ShellDBFunctionGroupTreeItem<ShellPostgresqlClient> getFunctionTypeChild() {
-        return this.child(ShellDBFunctionGroupTreeItem.class);
+    public ShellDBFunctionsTreeItem<ShellPostgresqlClient> getFunctionTypeChild() {
+        return this.child(ShellDBFunctionsTreeItem.class);
     }
 
     /**
@@ -264,7 +265,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
     @Override
     public List<ShellDBFunctionTreeItem<?>> getFunctionChild() {
         List<ShellDBFunctionTreeItem<?>> list = new ArrayList<>();
-        ShellDBFunctionGroupTreeItem<ShellPostgresqlClient> typeChild = this.getFunctionTypeChild();
+        ShellDBFunctionsTreeItem<ShellPostgresqlClient> typeChild = this.getFunctionTypeChild();
         if (typeChild != null) {
             for (var child : typeChild.richChildren()) {
                 if (child instanceof ShellDBFunctionTreeItem<?> treeItem) {
@@ -281,8 +282,8 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @return 过程类型子节点
      */
     @Override
-    public ShellDBProcedureGroupTreeItem<ShellPostgresqlClient> getProcedureTypeChild() {
-        return this.child(ShellDBProcedureGroupTreeItem.class);
+    public ShellDBProceduresTreeItem<ShellPostgresqlClient> getProcedureTypeChild() {
+        return this.child(ShellDBProceduresTreeItem.class);
     }
 
     /**
@@ -293,7 +294,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
     @Override
     public List<ShellDBProcedureTreeItem<?>> getProcedureChild() {
         List<ShellDBProcedureTreeItem<?>> list = new ArrayList<>();
-        ShellDBProcedureGroupTreeItem<ShellPostgresqlClient> typeChild = this.child(ShellDBProcedureGroupTreeItem.class);
+        ShellDBProceduresTreeItem<ShellPostgresqlClient> typeChild = this.child(ShellDBProceduresTreeItem.class);
         if (typeChild != null) {
             for (var child : typeChild.richChildren()) {
                 if (child instanceof ShellDBProcedureTreeItem<?> treeItem) {
@@ -1020,7 +1021,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
     // 旧实现：已由 ShellDBSchemaTarget/ShellDBSchemaTreeItem 的模板方法统一，原文注释保留待清理
     //    @Override
     //    public void reloadTypes() {
-    //        ShellTypesTreeItem typeChild = this.getTypeListChild();
+    //        ShellDBTypesTreeItem typeChild = this.getTypeListChild();
     //        if (typeChild == null) {
     //            return;
     //        }
@@ -1037,8 +1038,8 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
     //     *
     //     * @return 类型子节点
     //     */
-    //    public ShellTypesTreeItem getTypeListChild() {
-    //        return this.child(ShellTypesTreeItem.class);
+    //    public ShellDBTypesTreeItem getTypeListChild() {
+    //        return this.child(ShellDBTypesTreeItem.class);
     //    }
 
 }

@@ -1,4 +1,4 @@
-// 已停用：事件节点与事件分组已由 trees/db/object/ShellDBEventTreeItem 与 trees/db/group/ShellDBEventGroupTreeItem 统一实现，
+// 已停用：事件节点与事件分组已由 trees/db/object/ShellDBEventTreeItem 与 trees/db/group/ShellDBEventsTreeItem 统一实现，
 // 方言直接使用公共实现，本文件整体保留为注释，仅作历史参考，不再参与编译。
 // package cn.oyzh.easyshell.trees.mysql.event;
 //
@@ -8,7 +8,7 @@
 // import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 // import cn.oyzh.easyshell.mysql.event.MysqlEvent;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBEventTreeItem;
-// import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+// import cn.oyzh.easyshell.trees.db.value.ShellDBEventTreeItemValue;
 // import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 // import cn.oyzh.easyshell.util.ShellI18nHelper;
 // import cn.oyzh.fx.db.DBDialect;
@@ -23,7 +23,7 @@
 //  * @author oyzh
 //  * @since 2025-11-06
 //  */
-// public class ShellMysqlEventTreeItem extends ShellDBEventTreeItem<ShellDBObjectTreeItemValue, MysqlEvent, ShellMysqlClient, ShellMysqlEventsTreeItem> {
+// public class ShellMysqlEventTreeItem extends ShellDBEventTreeItem<ShellDBEventTreeItemValue, MysqlEvent, ShellMysqlClient, ShellMysqlEventsTreeItem> {
 //
 //     /**
 //      * 构造事件节点
@@ -33,7 +33,7 @@
 //      */
 //     public ShellMysqlEventTreeItem(MysqlEvent event, RichTreeView treeView) {
 //         super(treeView, event);
-//         this.setValue(new ShellDBObjectTreeItemValue(this, this::eventName, EventSVGGlyph::new));
+//         this.setValue(new ShellDBEventTreeItemValue(this));
 //     }
 //
 //     /**

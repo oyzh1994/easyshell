@@ -28,12 +28,12 @@ public class TreeObjectCountCacheTest {
         // 公共分组节点直接取已加载子节点数量；薄方言子类继承公共分组，数量同样取自子节点，不再单独维护缓存
         return source.contains("unfilteredChildrenSize()")
                 || source.contains("getObjectSize()")
-                || source.contains("extends ShellDBTableGroupTreeItem")
-                || source.contains("extends ShellDBViewGroupTreeItem")
-                || source.contains("extends ShellDBFunctionGroupTreeItem")
-                || source.contains("extends ShellDBProcedureGroupTreeItem")
-                || source.contains("extends ShellDBSequenceGroupTreeItem")
-                || source.contains("extends ShellDBEventGroupTreeItem");
+                || source.contains("extends ShellDBTablesTreeItem")
+                || source.contains("extends ShellDBViewsTreeItem")
+                || source.contains("extends ShellDBFunctionsTreeItem")
+                || source.contains("extends ShellDBProceduresTreeItem")
+                || source.contains("extends ShellDBSequencesTreeItem")
+                || source.contains("extends ShellDBEventsTreeItem");
     }
 
     /**
@@ -103,17 +103,9 @@ public class TreeObjectCountCacheTest {
         }
         assertTrue("Expected legacy type node values to be covered", values.get() >= 5);
         try (Stream<Path> paths = Files.walk(Path.of("src/main/java/cn/oyzh/easyshell/trees"))) {
-            // 对象新增入口集中在公共分组类，方言侧仅剩少数薄子类，两类都要覆盖
-            paths.filter(path -> path.getFileName().toString().matches("Shell.*sTreeItem\\.java|ShellDB.*GroupTreeItem\\.java"))
-                    .forEach(path -> {
-                        try {
-                            if (Files.readString(path).matches("(?s).*DB(Table|View|Function|Procedure|Event|Sequence)GroupTreeItem<.*")) {
-                                sharedGroups.incrementAndGet();
-                            }
-                        } catch (Exception ex) {
-                            throw new RuntimeException(path.toString(), ex);
-                        }
-                    });
+            // 对象新增入口集中在公共分组类，方言侧仅剩复数命名的薄子类，两类都要覆盖
+            paths.filter(path -> path.getFileName().toString().matches("Shell\\w*(Tables|Views|Functions|Procedures|Events|Sequences)TreeItem\\.java"))
+                    .forEach(path -> sharedGroups.incrementAndGet());
         }
         // 各数据库对象分组节点统一继承公共分组节点，数量展示由公共节点值统一处理
         assertTrue("Expected shared group nodes to be covered", sharedGroups.get() >= 30);

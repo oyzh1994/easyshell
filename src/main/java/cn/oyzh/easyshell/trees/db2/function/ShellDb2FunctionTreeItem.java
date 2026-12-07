@@ -6,7 +6,7 @@
 // import cn.oyzh.easyshell.db2.ShellDb2Client;
 // import cn.oyzh.easyshell.db2.object.Db2Function;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
-// import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+// import cn.oyzh.easyshell.trees.db.value.ShellDBFunctionTreeItemValue;
 // import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 // import cn.oyzh.easyshell.util.ShellI18nHelper;
 // import cn.oyzh.fx.db.DBDialect;
@@ -21,7 +21,7 @@
 //  * @author oyzh
 //  * @since 2026-09-02
 //  */
-// public class ShellDBFunctionTreeItem<ShellDb2Client> extends ShellDBFunctionTreeItem<ShellDBObjectTreeItemValue, Db2Function, ShellDb2Client, ShellDBFunctionGroupTreeItem<ShellDb2Client>> {
+// public class ShellDBFunctionTreeItem<ShellDb2Client> extends ShellDBFunctionTreeItem<ShellDBFunctionTreeItemValue, Db2Function, ShellDb2Client, ShellDBFunctionsTreeItem<ShellDb2Client>> {
 //
 //     /**
 //      * 构造Db2数据库树函数节点
@@ -31,7 +31,7 @@
 //      */
 //     public ShellDBFunctionTreeItem<ShellDb2Client>(Db2Function function, RichTreeView treeView) {
 //         super(treeView, function);
-//         this.setValue(new ShellDBObjectTreeItemValue(this, this::functionName, FunctionSVGGlyph::new));
+//         this.setValue(new ShellDBFunctionTreeItemValue(this));
 //     }
 //
 //     // 旧实现：已由父类 ShellDBFunctionTreeItem 统一实现，原文注释保留待清理。

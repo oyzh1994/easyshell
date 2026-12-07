@@ -1,10 +1,11 @@
 package cn.oyzh.easyshell.trees.mysql.view;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
@@ -14,7 +15,7 @@ import cn.oyzh.easyshell.mysql.object.MysqlRecordFilter;
 import cn.oyzh.easyshell.mysql.object.MysqlRecordPrimaryKey;
 import cn.oyzh.easyshell.mysql.object.MysqlView;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
-import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.value.ShellDBViewTreeItemValue;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.record.DBRecordData;
@@ -31,7 +32,7 @@ import cn.oyzh.fx.db.param.DBColumnSelectParam;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellMysqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeItemValue, MysqlView, ShellMysqlClient, ShellDBViewGroupTreeItem<ShellMysqlClient>> {
+public class ShellMysqlViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTreeItemValue, MysqlView, ShellMysqlClient, ShellDBViewsTreeItem<ShellMysqlClient>> {
 
     /**
      * 构造视图节点
@@ -41,7 +42,7 @@ public class ShellMysqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTre
      */
     public ShellMysqlViewTreeItem(MysqlView view, RichTreeView treeView) {
         super(treeView, view);
-        this.setValue(new ShellDBObjectTreeItemValue(this, this::viewName, ViewSVGGlyph::new));
+        this.setValue(new ShellDBViewTreeItemValue(this));
     }
 
     // 旧实现：已由父类 ShellDBViewTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。

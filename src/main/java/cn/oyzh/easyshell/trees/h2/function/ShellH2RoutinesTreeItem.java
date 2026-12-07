@@ -4,9 +4,9 @@ import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
 import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureEventUtil;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.object.H2Routine;
-import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
-import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
+import cn.oyzh.easyshell.trees.db.value.ShellDBFunctionsTreeItemValue;
 import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;
@@ -27,7 +27,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-11-29
  */
-public class ShellH2RoutinesTreeItem extends ShellDBFunctionGroupTreeItem<ShellH2Client> {
+public class ShellH2RoutinesTreeItem extends ShellDBFunctionsTreeItem<ShellH2Client> {
 
     /**
      * 例程分组类型
@@ -43,9 +43,7 @@ public class ShellH2RoutinesTreeItem extends ShellDBFunctionGroupTreeItem<ShellH
     protected ShellH2RoutinesTreeItem(RichTreeView treeView, H2RoutineKind kind) {
         super(treeView);
         this.kind = kind;
-        this.setValue(this.kind == H2RoutineKind.FUNCTION
-                ? new ShellDBObjectGroupTreeItemValue(this, I18nHelper::function, FunctionSVGGlyph::new, this::getObjectSize)
-                : new ShellDBObjectGroupTreeItemValue(this, I18nHelper::procedure, ProcedureSVGGlyph::new, this::getObjectSize));
+        this.setValue(new ShellH2RoutinesTreeItemValue(this));
     }
 
     /**

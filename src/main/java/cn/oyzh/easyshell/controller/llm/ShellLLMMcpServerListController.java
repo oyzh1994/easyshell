@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.llm;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.common.exception.ExceptionUtil;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadUtil;
@@ -24,7 +25,6 @@ import cn.oyzh.fx.plus.window.FXStageStyle;
 import cn.oyzh.fx.plus.window.StageAdapter;
 import cn.oyzh.fx.plus.window.StageAttribute;
 import cn.oyzh.i18n.I18nHelper;
-import cn.oyzh.i18n.I18nResourceBundle;
 import dev.langchain4j.mcp.client.McpClient;
 import javafx.fxml.FXML;
 import javafx.stage.Modality;
@@ -139,7 +139,7 @@ public class ShellLLMMcpServerListController extends StageController {
             return;
         }
         String message = String.format(Locale.ROOT,
-                I18nResourceBundle.i18nString("shell.llm.mcp.deleteConfirm"), server.getName());
+                ShellI18nHelper.shellLlmMcpDeleteConfirm(), server.getName());
         if (MessageBox.confirm(message, this.getWindow())) {
             if (this.serverStore.delete(server)) {
                 this.allItems.remove(server);
@@ -171,7 +171,7 @@ public class ShellLLMMcpServerListController extends StageController {
         server.setConnectionState(LLMMcpConnectionState.CHECKING);
         this.serverTableView.refreshRow(server);
         LLMMcpUiUtil.showStatus(this.testResult,
-                I18nResourceBundle.i18nString("shell.llm.mcp.testing"),
+                ShellI18nHelper.shellLlmMcpTesting(),
                 null);
         ThreadUtil.startVirtual(() -> {
             try (McpClient client = LLMMcpClientFactory.createClient(server)) {
@@ -180,7 +180,7 @@ public class ShellLLMMcpServerListController extends StageController {
                     server.setConnectionState(LLMMcpConnectionState.CONNECTED, toolCount, null);
                     this.serverTableView.refreshRow(server);
                     LLMMcpUiUtil.showStatus(this.testResult,
-                            String.format(Locale.ROOT, I18nResourceBundle.i18nString("shell.llm.mcp.testSuccess"), toolCount),
+                            String.format(Locale.ROOT, ShellI18nHelper.shellLlmMcpTestSuccess(), toolCount),
                             null);
                 });
             } catch (Exception ex) {
@@ -189,7 +189,7 @@ public class ShellLLMMcpServerListController extends StageController {
                     server.setConnectionState(LLMMcpConnectionState.FAILED, 0, detail);
                     this.serverTableView.refreshRow(server);
                     LLMMcpUiUtil.showStatus(this.testResult,
-                            String.format(Locale.ROOT, I18nResourceBundle.i18nString("shell.llm.mcp.testFail"), detail),
+                            String.format(Locale.ROOT, ShellI18nHelper.shellLlmMcpTestFail(), detail),
                             detail);
                 });
             } finally {
@@ -230,7 +230,7 @@ public class ShellLLMMcpServerListController extends StageController {
             this.serverTableView.refreshRow(server);
         }
         LLMMcpUiUtil.showStatus(this.testResult,
-                String.format(Locale.ROOT, I18nResourceBundle.i18nString("shell.llm.mcp.progress.start"),
+                String.format(Locale.ROOT, ShellI18nHelper.shellLlmMcpProgressStart(),
                         servers.size()),
                 null);
         ThreadUtil.startVirtual(() -> this.refreshAllAsync(servers));
@@ -264,7 +264,7 @@ public class ShellLLMMcpServerListController extends StageController {
                             result.toolCount(), result.error());
                     this.serverTableView.refreshRow(result.server());
                     LLMMcpUiUtil.showStatus(this.testResult,
-                            String.format(Locale.ROOT, I18nResourceBundle.i18nString("shell.llm.mcp.refreshSummary"),
+                            String.format(Locale.ROOT, ShellI18nHelper.shellLlmMcpRefreshSummary(),
                                     currentConnected, servers.size()),
                             null);
                 });
@@ -341,7 +341,7 @@ public class ShellLLMMcpServerListController extends StageController {
         server.setConnectionState(LLMMcpConnectionState.CHECKING);
         this.serverTableView.refreshRow(server);
         LLMMcpUiUtil.showStatus(this.testResult,
-                I18nResourceBundle.i18nString("shell.llm.mcp.testing"), null);
+                ShellI18nHelper.shellLlmMcpTesting(), null);
         ThreadUtil.startVirtual(() -> {
             try (McpClient client = LLMMcpClientFactory.createClient(server)) {
                 int toolCount = client.listTools().size();
@@ -350,7 +350,7 @@ public class ShellLLMMcpServerListController extends StageController {
                     server.setEnabled(true);
                     server.setConnectionState(LLMMcpConnectionState.CONNECTED, toolCount, null);
                     LLMMcpUiUtil.showStatus(this.testResult,
-                            String.format(Locale.ROOT, I18nResourceBundle.i18nString("shell.llm.mcp.testSuccess"), toolCount),
+                            String.format(Locale.ROOT, ShellI18nHelper.shellLlmMcpTestSuccess(), toolCount),
                             null);
                     this.serverTableView.refreshRow(server);
                 });
@@ -362,7 +362,7 @@ public class ShellLLMMcpServerListController extends StageController {
                     server.setConnectionState(LLMMcpConnectionState.FAILED, 0, detail);
                     this.serverTableView.refreshRow(server);
                     LLMMcpUiUtil.showStatus(this.testResult,
-                            String.format(Locale.ROOT, I18nResourceBundle.i18nString("shell.llm.mcp.testFail"), detail),
+                            String.format(Locale.ROOT, ShellI18nHelper.shellLlmMcpTestFail(), detail),
                             detail);
                 });
             }
@@ -407,7 +407,7 @@ public class ShellLLMMcpServerListController extends StageController {
 
     @Override
     public String getViewTitle() {
-        return I18nResourceBundle.i18nString("shell.llm.mcp.servers");
+        return ShellI18nHelper.shellLlmMcpServers();
     }
 
     private record ServerCheckResult(LLMMcpServer server,

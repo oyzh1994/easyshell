@@ -7,7 +7,7 @@
 // import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 // import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
-// import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+// import cn.oyzh.easyshell.trees.db.value.ShellDBFunctionTreeItemValue;
 // import cn.oyzh.easyshell.util.ShellI18nHelper;
 // import cn.oyzh.fx.db.DBDialect;
 // import cn.oyzh.fx.db.util.DBUtil;
@@ -21,7 +21,7 @@
 //  * @author oyzh
 //  * @since 2026-09-02
 //  */
-// public class ShellDBFunctionTreeItem<ShellDamengClient> extends ShellDBFunctionTreeItem<ShellDBObjectTreeItemValue, DamengFunction, ShellDamengClient, ShellDBFunctionGroupTreeItem<ShellDamengClient>> {
+// public class ShellDBFunctionTreeItem<ShellDamengClient> extends ShellDBFunctionTreeItem<ShellDBFunctionTreeItemValue, DamengFunction, ShellDamengClient, ShellDBFunctionsTreeItem<ShellDamengClient>> {
 //
 //     /**
 //      * 构造Dameng数据库树函数节点
@@ -31,7 +31,7 @@
 //      */
 //     public ShellDBFunctionTreeItem<ShellDamengClient>(DamengFunction function, RichTreeView treeView) {
 //         super(treeView, function);
-//         this.setValue(new ShellDBObjectTreeItemValue(this, this::functionName, FunctionSVGGlyph::new));
+//         this.setValue(new ShellDBFunctionTreeItemValue(this));
 //     }
 //
 //     // 旧实现：已由父类 ShellDBFunctionTreeItem 统一实现，原文注释保留待清理。

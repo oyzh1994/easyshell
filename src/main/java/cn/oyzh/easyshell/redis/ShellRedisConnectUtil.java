@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.redis;
 
+import cn.oyzh.i18n.I18nHelper;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.dto.redis.ShellRedisConnectInfo;
 

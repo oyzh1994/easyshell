@@ -1,7 +1,8 @@
 package cn.oyzh.easyshell.trees.postgresql.table;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.db.data.adapter.PostgresqlDataAdapter;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
@@ -11,7 +12,7 @@ import cn.oyzh.easyshell.postgresql.object.PostgresqlRecordFilter;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlRecordPrimaryKey;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlTable;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
-import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.value.ShellDBTableTreeItemValue;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlViewFactory;
 import cn.oyzh.fx.db.DBDialect;
@@ -33,7 +34,7 @@ import cn.oyzh.fx.db.param.DBColumnSelectParam;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellPostgresqlTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTreeItemValue, PostgresqlTable, ShellPostgresqlClient, ShellDBTableGroupTreeItem<ShellPostgresqlClient>> {
+public class ShellPostgresqlTableTreeItem extends ShellDBTableTreeItem<ShellDBTableTreeItemValue, PostgresqlTable, ShellPostgresqlClient, ShellDBTablesTreeItem<ShellPostgresqlClient>> {
 
     /**
      * 获取所属库名称
@@ -59,7 +60,7 @@ public class ShellPostgresqlTableTreeItem extends ShellDBTableTreeItem<ShellDBOb
      */
     public ShellPostgresqlTableTreeItem(PostgresqlTable table, RichTreeView treeView) {
         super(treeView, table);
-        this.setValue(new ShellDBObjectTreeItemValue(this, this::tableName, TableSVGGlyph::new));
+        this.setValue(new ShellDBTableTreeItemValue(this));
     }
 
     // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。

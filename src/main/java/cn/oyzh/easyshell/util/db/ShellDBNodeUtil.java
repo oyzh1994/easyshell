@@ -6,7 +6,6 @@ import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.i18n.I18nHelper;
-import cn.oyzh.i18n.I18nResourceBundle;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -82,7 +81,7 @@ public class ShellDBNodeUtil {
             unique = c.isUnique();
         }
         if (unique) {
-            FXLabel label = new FXLabel(I18nResourceBundle.i18nString("shell.sqlite.unique"));
+            FXLabel label = new FXLabel(ShellI18nHelper.shellSqliteUnique());
             label.addClass("tag_primaryKey");
             labels.add(label);
         }

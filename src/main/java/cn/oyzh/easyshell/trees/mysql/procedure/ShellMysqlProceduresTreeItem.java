@@ -6,7 +6,7 @@
 // import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
 // import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 // import cn.oyzh.easyshell.mysql.object.MysqlProcedure;
-// import cn.oyzh.easyshell.trees.db.group.ShellDBProcedureGroupTreeItem;
+// import cn.oyzh.easyshell.trees.db.group.ShellDBProceduresTreeItem;
 // import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 // import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 // import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
@@ -21,14 +21,14 @@
 //  * @author oyzh
 //  * @since 2025-11-06
 //  */
-// public class ShellDBProcedureGroupTreeItem<ShellMysqlClient> extends ShellDBProcedureGroupTreeItem<ShellDBObjectGroupTreeItemValue, MysqlProcedure, ShellMysqlClient, ShellMysqlDatabaseTreeItem> {
+// public class ShellDBProceduresTreeItem<ShellMysqlClient> extends ShellDBProceduresTreeItem<ShellDBObjectGroupTreeItemValue, MysqlProcedure, ShellMysqlClient, ShellMysqlDatabaseTreeItem> {
 //
 //     /**
 //      * 构造过程类型节点
 //      *
 //      * @param treeView 树视图
 //      */
-//     public ShellDBProcedureGroupTreeItem<ShellMysqlClient>(RichTreeView treeView) {
+//     public ShellDBProceduresTreeItem<ShellMysqlClient>(RichTreeView treeView) {
 //         super(treeView);
 //         this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::procedure, ProcedureSVGGlyph::new, this::getObjectSize));
 //     }
@@ -50,7 +50,7 @@
 //         }
 //     }
 //
-//     // 旧实现：已由父类 ShellDBProcedureGroupTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
+//     // 旧实现：已由父类 ShellDBProceduresTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
 //     //    @Override
 //     //    protected MenuItem createAddMenuItem() {
 //     //        return MenuItemHelper.addProcedure(this::add);

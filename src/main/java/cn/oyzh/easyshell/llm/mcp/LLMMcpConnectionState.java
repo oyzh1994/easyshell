@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.llm.mcp;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import java.util.Locale;
 
-import cn.oyzh.i18n.I18nResourceBundle;
 
 /**
  * MCP Server 连接检查状态。
@@ -27,11 +27,11 @@ public enum LLMMcpConnectionState {
      */
     public String getDisplayText(int toolCount) {
         return switch (this) {
-            case UNKNOWN -> I18nResourceBundle.i18nString("shell.llm.mcp.connection.unknown");
-            case CHECKING -> I18nResourceBundle.i18nString("shell.llm.mcp.connection.checking");
+            case UNKNOWN -> ShellI18nHelper.shellLlmMcpConnectionUnknown();
+            case CHECKING -> ShellI18nHelper.shellLlmMcpConnectionChecking();
             case CONNECTED -> String.format(Locale.ROOT,
-                    I18nResourceBundle.i18nString("shell.llm.mcp.connection.connected"), toolCount);
-            case FAILED -> I18nResourceBundle.i18nString("shell.llm.mcp.connection.failed");
+                    ShellI18nHelper.shellLlmMcpConnectionConnected(), toolCount);
+            case FAILED -> ShellI18nHelper.shellLlmMcpConnectionFailed();
         };
     }
 }

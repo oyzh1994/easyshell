@@ -13,10 +13,10 @@ import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
 import cn.oyzh.easyshell.tabs.h2.ShellH2TabPane;
 import cn.oyzh.easyshell.trees.db.value.ShellDBRootTreeItemValue;
 import cn.oyzh.easyshell.trees.h2.ShellH2TreeView;
-import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.gui.svg.glyph.database.SchemaSVGGlyph;
@@ -287,7 +287,7 @@ public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValu
      * @param query 查询对象
      */
     public void upsertQuery(ShellQuery query) {
-        ShellDBQueryGroupTreeItem<ShellH2Client> queryGroup = this.queryGroup(query.getDbName());
+        ShellDBQueriesTreeItem<ShellH2Client> queryGroup = this.queryGroup(query.getDbName());
         if (queryGroup != null) {
             queryGroup.upsertQuery(query);
         }
@@ -299,7 +299,7 @@ public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValu
      * @param query 查询对象
      */
     public void removeQuery(ShellQuery query) {
-        ShellDBQueryGroupTreeItem<ShellH2Client> queryGroup = this.queryGroup(query.getDbName());
+        ShellDBQueriesTreeItem<ShellH2Client> queryGroup = this.queryGroup(query.getDbName());
         if (queryGroup != null) {
             queryGroup.removeQuery(query);
         }
@@ -311,7 +311,7 @@ public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValu
      * @param schema 模式名称
      * @return 查询分组节点
      */
-    private ShellDBQueryGroupTreeItem<ShellH2Client> queryGroup(String schema) {
+    private ShellDBQueriesTreeItem<ShellH2Client> queryGroup(String schema) {
         ShellH2SchemaTreeItem schemaItem = this.schemaGroup(
                 StringUtil.blankToDefault(schema, this.client().schema()));
         if (schemaItem == null) {
@@ -320,7 +320,7 @@ public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValu
         if (!schemaItem.isLoaded()) {
             schemaItem.loadChild();
         }
-        return schemaItem.child(ShellDBQueryGroupTreeItem.class);
+        return schemaItem.child(ShellDBQueriesTreeItem.class);
     }
 
     /**
@@ -374,7 +374,7 @@ public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValu
     public void addView(H2View view) {
         String schema = view == null ? this.client().schema()
                 : StringUtil.blankToDefault(view.getSchema(), this.client().schema());
-        ShellDBViewGroupTreeItem<ShellH2Client> viewGroup = this.viewGroup(schema);
+        ShellDBViewsTreeItem<ShellH2Client> viewGroup = this.viewGroup(schema);
         if (viewGroup != null && view != null) {
             viewGroup.addView(view);
         }
@@ -407,7 +407,7 @@ public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValu
     public void addTable(H2Table table) {
         String schema = table == null ? this.client().schema()
                 : StringUtil.blankToDefault(table.getSchema(), this.client().schema());
-        ShellDBTableGroupTreeItem<ShellH2Client> tableGroup = this.tableGroup(schema);
+        ShellDBTablesTreeItem<ShellH2Client> tableGroup = this.tableGroup(schema);
         if (tableGroup != null && table != null) {
             tableGroup.addTable(table);
         }
@@ -445,7 +445,7 @@ public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValu
      * @param schema 模式名称
      */
     public void refreshViewCount(String schema) {
-        ShellDBViewGroupTreeItem<ShellH2Client> viewGroup = this.viewGroup(schema);
+        ShellDBViewsTreeItem<ShellH2Client> viewGroup = this.viewGroup(schema);
         if (viewGroup != null) {
             viewGroup.refreshCount();
         }
@@ -464,7 +464,7 @@ public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValu
      * @param schema 模式名称
      */
     public void refreshTableCount(String schema) {
-        ShellDBTableGroupTreeItem<ShellH2Client> tableGroup = this.tableGroup(schema);
+        ShellDBTablesTreeItem<ShellH2Client> tableGroup = this.tableGroup(schema);
         if (tableGroup != null) {
             tableGroup.refreshCount();
         }
@@ -476,9 +476,9 @@ public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValu
      * @param schema 模式名称
      * @return 表分组节点
      */
-    private ShellDBTableGroupTreeItem<ShellH2Client> tableGroup(String schema) {
+    private ShellDBTablesTreeItem<ShellH2Client> tableGroup(String schema) {
         ShellH2SchemaTreeItem schemaItem = this.schemaGroup(schema);
-        return schemaItem == null ? null : schemaItem.child(ShellDBTableGroupTreeItem.class);
+        return schemaItem == null ? null : schemaItem.child(ShellDBTablesTreeItem.class);
     }
 
     /**
@@ -487,9 +487,9 @@ public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValu
      * @param schema 模式名称
      * @return 视图分组节点
      */
-    private ShellDBViewGroupTreeItem<ShellH2Client> viewGroup(String schema) {
+    private ShellDBViewsTreeItem<ShellH2Client> viewGroup(String schema) {
         ShellH2SchemaTreeItem schemaItem = this.schemaGroup(schema);
-        return schemaItem == null ? null : schemaItem.child(ShellDBViewGroupTreeItem.class);
+        return schemaItem == null ? null : schemaItem.child(ShellDBViewsTreeItem.class);
     }
 
     /**

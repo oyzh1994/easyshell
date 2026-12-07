@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.llm.agent;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.log.JulLog;
@@ -17,7 +18,6 @@ import cn.oyzh.easyshell.llm.tool.LLMToolRegistry;
 import cn.oyzh.easyshell.llm.tool.LLMToolRuntimePolicy;
 import cn.oyzh.easyshell.llm.tool.LLMToolScope;
 import cn.oyzh.easyshell.llm.tool.LLMTools;
-import cn.oyzh.i18n.I18nResourceBundle;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
@@ -991,14 +991,14 @@ public final class LLMAgentRuntime {
             String thinking = LLMResponseUtil.finalThinking(response);
             if (StringUtil.isBlank(text)) {
                 return this.dynamicFallback(task, results, thinking,
-                        I18nResourceBundle.i18nString("shell.llm.agent.trace.fallback"));
+                        ShellI18nHelper.shellLlmAgentTraceFallback());
             }
             String json = text.trim();
             int start = json.indexOf('{');
             int end = json.lastIndexOf('}');
             if (start < 0 || end <= start) {
                 return this.dynamicFallback(task, results, thinking,
-                        I18nResourceBundle.i18nString("shell.llm.agent.trace.fallback"));
+                        ShellI18nHelper.shellLlmAgentTraceFallback());
             }
             JSONObject root = JSON.parseObject(json.substring(start, end + 1));
             String objective = value(root.getString("objective"));
@@ -1014,7 +1014,7 @@ public final class LLMAgentRuntime {
             }
             if (stepObjective.isBlank()) {
                 return this.dynamicFallback(task, results, thinking,
-                        I18nResourceBundle.i18nString("shell.llm.agent.trace.fallback"));
+                        ShellI18nHelper.shellLlmAgentTraceFallback());
             }
             LLMAgentType type = this.normalizeAgentType(
                     LLMAgentType.from(root.getString("agent")));
@@ -1102,7 +1102,7 @@ public final class LLMAgentRuntime {
             trace.set(trace.get().withThinking(LLMResponseUtil.mergeThinking(
                     trace.get().thinking(), LLMResponseUtil.finalThinking(response))));
             if (StringUtil.isBlank(output)) {
-                String error = I18nResourceBundle.i18nString("shell.llm.agent.trace.emptyResult");
+                String error = ShellI18nHelper.shellLlmAgentTraceEmptyResult();
                 trace.set(trace.get().fail(error));
                 notifyTrace(listener, trace.get());
                 throw new IllegalStateException(error);
@@ -1230,7 +1230,7 @@ public final class LLMAgentRuntime {
                 return new PlanDecision(normalized, thinking, "");
             }
             return new PlanDecision(fallbackPlan(task), thinking,
-                    I18nResourceBundle.i18nString("shell.llm.agent.trace.fallback"));
+                    ShellI18nHelper.shellLlmAgentTraceFallback());
         } catch (Exception ex) {
             if (ex instanceof InterruptedException) {
                 Thread.currentThread().interrupt();
@@ -1345,7 +1345,7 @@ public final class LLMAgentRuntime {
             trace.set(trace.get().withThinking(LLMResponseUtil.mergeThinking(
                     trace.get().thinking(), LLMResponseUtil.finalThinking(response))));
             if (StringUtil.isBlank(output)) {
-                String error = I18nResourceBundle.i18nString("shell.llm.agent.trace.emptyResult");
+                String error = ShellI18nHelper.shellLlmAgentTraceEmptyResult();
                 trace.set(trace.get().fail(error));
                 notifyTrace(listener, trace.get());
                 return new LLMAgentStepResult(step, "", error, response);

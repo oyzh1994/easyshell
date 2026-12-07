@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.trees.postgresql.terminal;
 import cn.oyzh.easyshell.event.db.terminal.ShellDBTerminalEventUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
-import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.value.ShellDBTerminalTreeItemValue;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.fx.gui.svg.glyph.TerminalSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -15,7 +15,7 @@ import cn.oyzh.i18n.I18nHelper;
  * @author oyzh
  * @since 2026-11-06
  */
-public class ShellPostgresqlTerminalTreeItem extends ShellDBTreeItem<ShellDBObjectTreeItemValue, ShellPostgresqlClient> {
+public class ShellPostgresqlTerminalTreeItem extends ShellDBTreeItem<ShellDBTerminalTreeItemValue, ShellPostgresqlClient> {
 
     /**
      * 构造Postgresql数据库树终端节点
@@ -24,7 +24,7 @@ public class ShellPostgresqlTerminalTreeItem extends ShellDBTreeItem<ShellDBObje
      */
     public ShellPostgresqlTerminalTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new ShellDBObjectTreeItemValue(this, I18nHelper::terminal, TerminalSVGGlyph::new));
+        this.setValue(new ShellDBTerminalTreeItemValue(this));
     }
 
     /**

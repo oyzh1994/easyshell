@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.valkey.row;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.common.json.JSONUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.valkey.ShellValkeyClient;
@@ -8,7 +9,6 @@ import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controller.StageController;
 import cn.oyzh.fx.plus.controls.toggle.FXToggleGroup;
-import cn.oyzh.i18n.I18nResourceBundle;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.window.FXStageStyle;
 import cn.oyzh.fx.plus.window.StageAttribute;
@@ -130,7 +130,7 @@ public class ShellValkeyListElementAddController extends StageController {
 
     @Override
     public String getViewTitle() {
-        return I18nResourceBundle.i18nString("shell.valkey.title.listRowAdd");
+        return ShellI18nHelper.shellValkeyTitleListRowAdd();
     }
 
     @Override

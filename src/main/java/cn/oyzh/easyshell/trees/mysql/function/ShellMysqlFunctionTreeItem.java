@@ -6,7 +6,7 @@
 // import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 // import cn.oyzh.easyshell.mysql.object.MysqlFunction;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
-// import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+// import cn.oyzh.easyshell.trees.db.value.ShellDBFunctionTreeItemValue;
 // import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 // import cn.oyzh.easyshell.util.ShellI18nHelper;
 // import cn.oyzh.fx.db.DBDialect;
@@ -21,7 +21,7 @@
 //  * @author oyzh
 //  * @since 2025-11-06
 //  */
-// public class ShellDBFunctionTreeItem<ShellMysqlClient> extends ShellDBFunctionTreeItem<ShellDBObjectTreeItemValue, MysqlFunction, ShellMysqlClient, ShellDBFunctionGroupTreeItem<ShellMysqlClient>> {
+// public class ShellDBFunctionTreeItem<ShellMysqlClient> extends ShellDBFunctionTreeItem<ShellDBFunctionTreeItemValue, MysqlFunction, ShellMysqlClient, ShellDBFunctionsTreeItem<ShellMysqlClient>> {
 //
 //     /**
 //      * 构造函数节点
@@ -31,7 +31,7 @@
 //      */
 //     public ShellDBFunctionTreeItem<ShellMysqlClient>(MysqlFunction function, RichTreeView treeView) {
 //         super(treeView, function);
-//         this.setValue(new ShellDBObjectTreeItemValue(this, this::functionName, FunctionSVGGlyph::new));
+//         this.setValue(new ShellDBFunctionTreeItemValue(this));
 //     }
 //
 //     // 旧实现：已由父类 ShellDBFunctionTreeItem 统一实现，原文注释保留待清理。

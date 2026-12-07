@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.h2.schema;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.h2.ShellH2Client;
@@ -9,18 +10,18 @@ import cn.oyzh.easyshell.h2.object.H2Sequence;
 import cn.oyzh.easyshell.h2.object.H2Table;
 import cn.oyzh.easyshell.h2.object.H2Trigger;
 import cn.oyzh.easyshell.h2.object.H2View;
-import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
 import cn.oyzh.easyshell.trees.h2.function.ShellH2FunctionsTreeItem;
 import cn.oyzh.easyshell.trees.h2.procedure.ShellH2ProceduresTreeItem;
 import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBSequenceGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBSequencesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.trees.h2.terminal.ShellH2TerminalTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
-import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
-import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTriggersTreeItem;
 import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
@@ -88,14 +89,14 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
     @Override
     protected List<TreeItem<?>> createGroupNodes() {
         List<TreeItem<?>> items = new ArrayList<>();
-        items.add(new ShellDBTableGroupTreeItem<ShellH2Client>(this.getTreeView()));
-        items.add(new ShellDBViewGroupTreeItem<ShellH2Client>(this.getTreeView()));
-        items.add(new ShellIndexesTreeItem(this.getTreeView(), this));
-        items.add(new ShellTriggersTreeItem(this.getTreeView(), this));
+        items.add(new ShellDBTablesTreeItem<ShellH2Client>(this.getTreeView()));
+        items.add(new ShellDBViewsTreeItem<ShellH2Client>(this.getTreeView()));
+        items.add(new ShellDBIndexesTreeItem(this.getTreeView(), this));
+        items.add(new ShellDBTriggersTreeItem(this.getTreeView(), this));
         items.add(new ShellH2FunctionsTreeItem(this.getTreeView()));
         items.add(new ShellH2ProceduresTreeItem(this.getTreeView()));
-        items.add(new ShellDBSequenceGroupTreeItem<ShellH2Client>(this.getTreeView()));
-        items.add(new ShellDBQueryGroupTreeItem<ShellH2Client>(this.getTreeView()));
+        items.add(new ShellDBSequencesTreeItem<ShellH2Client>(this.getTreeView()));
+        items.add(new ShellDBQueriesTreeItem<ShellH2Client>(this.getTreeView()));
         items.add(new ShellH2TerminalTreeItem(this.getTreeView()));
         return items;
     }
@@ -234,8 +235,8 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
      * @return 表分组节点
      */
     @Override
-    public ShellDBTableGroupTreeItem<ShellH2Client> getTableTypeChild() {
-        return this.child(ShellDBTableGroupTreeItem.class);
+    public ShellDBTablesTreeItem<ShellH2Client> getTableTypeChild() {
+        return this.child(ShellDBTablesTreeItem.class);
     }
 
     /**
@@ -244,8 +245,8 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
      * @return 视图分组节点
      */
     @Override
-    public ShellDBViewGroupTreeItem<ShellH2Client> getViewTypeChild() {
-        return this.child(ShellDBViewGroupTreeItem.class);
+    public ShellDBViewsTreeItem<ShellH2Client> getViewTypeChild() {
+        return this.child(ShellDBViewsTreeItem.class);
     }
 
     /**
@@ -348,7 +349,7 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
      * @param table 表对象
      */
     public void addTable(H2Table table) {
-        ShellDBTableGroupTreeItem<ShellH2Client> group = this.getTableTypeChild();
+        ShellDBTablesTreeItem<ShellH2Client> group = this.getTableTypeChild();
         if (group != null) {
             group.addTable(table);
         }
@@ -360,7 +361,7 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
      * @param view 视图对象
      */
     public void addView(H2View view) {
-        ShellDBViewGroupTreeItem<ShellH2Client> group = this.getViewTypeChild();
+        ShellDBViewsTreeItem<ShellH2Client> group = this.getViewTypeChild();
         if (group != null) {
             group.addView(view);
         }
@@ -370,7 +371,7 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
      * 刷新表数量
      */
     public void refreshTableCount() {
-        ShellDBTableGroupTreeItem<ShellH2Client> group = this.getTableTypeChild();
+        ShellDBTablesTreeItem<ShellH2Client> group = this.getTableTypeChild();
         if (group != null) {
             group.refreshCount();
         }
@@ -380,7 +381,7 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
      * 刷新视图数量
      */
     public void refreshViewCount() {
-        ShellDBViewGroupTreeItem<ShellH2Client> group = this.getViewTypeChild();
+        ShellDBViewsTreeItem<ShellH2Client> group = this.getViewTypeChild();
         if (group != null) {
             group.refreshCount();
         }
@@ -392,7 +393,7 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
      * @param query 查询对象
      */
     public void upsertQuery(ShellQuery query) {
-        ShellDBQueryGroupTreeItem<ShellH2Client> group = this.getQueryTypeChild();
+        ShellDBQueriesTreeItem<ShellH2Client> group = this.getQueryTypeChild();
         if (group != null) {
             group.upsertQuery(query);
         }
@@ -404,7 +405,7 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
      * @param query 查询对象
      */
     public void removeQuery(ShellQuery query) {
-        ShellDBQueryGroupTreeItem<ShellH2Client> group = this.getQueryTypeChild();
+        ShellDBQueriesTreeItem<ShellH2Client> group = this.getQueryTypeChild();
         if (group != null) {
             group.removeQuery(query);
         }

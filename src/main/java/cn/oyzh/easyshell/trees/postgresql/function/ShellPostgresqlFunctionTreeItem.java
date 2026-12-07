@@ -6,7 +6,7 @@
 // import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 // import cn.oyzh.easyshell.postgresql.object.PostgresqlFunction;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
-// import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+// import cn.oyzh.easyshell.trees.db.value.ShellDBFunctionTreeItemValue;
 // import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 // import cn.oyzh.easyshell.util.ShellI18nHelper;
 // import cn.oyzh.fx.db.DBDialect;
@@ -21,7 +21,7 @@
 //  * @author oyzh
 //  * @since 2026-09-02
 //  */
-// public class ShellDBFunctionTreeItem<ShellPostgresqlClient> extends ShellDBFunctionTreeItem<ShellDBObjectTreeItemValue, PostgresqlFunction, ShellPostgresqlClient, ShellDBFunctionGroupTreeItem<ShellPostgresqlClient>> {
+// public class ShellDBFunctionTreeItem<ShellPostgresqlClient> extends ShellDBFunctionTreeItem<ShellDBFunctionTreeItemValue, PostgresqlFunction, ShellPostgresqlClient, ShellDBFunctionsTreeItem<ShellPostgresqlClient>> {
 //
 //     /**
 //      * 获取所属库名称
@@ -41,7 +41,7 @@
 //      */
 //     public ShellDBFunctionTreeItem<ShellPostgresqlClient>(PostgresqlFunction function, RichTreeView treeView) {
 //         super(treeView, function);
-//         this.setValue(new ShellDBObjectTreeItemValue(this, this::functionName, FunctionSVGGlyph::new));
+//         this.setValue(new ShellDBFunctionTreeItemValue(this));
 //     }
 //
 //     // 旧实现：已由父类 ShellDBFunctionTreeItem 统一实现，原文注释保留待清理。

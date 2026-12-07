@@ -1,7 +1,8 @@
 package cn.oyzh.easyshell.trees.mysql.table;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.object.MysqlColumn;
@@ -10,7 +11,7 @@ import cn.oyzh.easyshell.mysql.object.MysqlRecordFilter;
 import cn.oyzh.easyshell.mysql.object.MysqlRecordPrimaryKey;
 import cn.oyzh.easyshell.mysql.object.MysqlTable;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
-import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.value.ShellDBTableTreeItemValue;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlViewFactory;
 import cn.oyzh.fx.db.DBDialect;
@@ -33,7 +34,7 @@ import cn.oyzh.fx.db.param.DBColumnSelectParam;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellMysqlTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTreeItemValue, MysqlTable, ShellMysqlClient, ShellDBTableGroupTreeItem<ShellMysqlClient>> {
+public class ShellMysqlTableTreeItem extends ShellDBTableTreeItem<ShellDBTableTreeItemValue, MysqlTable, ShellMysqlClient, ShellDBTablesTreeItem<ShellMysqlClient>> {
 
     // 旧实现：字段缓存与清空入口已由父类 ShellDBTableTreeItem 统一提供，原文注释保留待清理。
     //    /**
@@ -49,7 +50,7 @@ public class ShellMysqlTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectT
      */
     public ShellMysqlTableTreeItem(MysqlTable table, RichTreeView treeView) {
         super(treeView, table);
-        this.setValue(new ShellDBObjectTreeItemValue(this, this::tableName, TableSVGGlyph::new));
+        this.setValue(new ShellDBTableTreeItemValue(this));
     }
 
     // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。

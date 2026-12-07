@@ -1,7 +1,8 @@
 package cn.oyzh.easyshell.trees.sqlite.table;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
@@ -10,7 +11,7 @@ import cn.oyzh.easyshell.sqlite.object.SQLiteRecordFilter;
 import cn.oyzh.easyshell.sqlite.object.SQLiteRecordPrimaryKey;
 import cn.oyzh.easyshell.sqlite.object.SQLiteTable;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
-import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.value.ShellDBTableTreeItemValue;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteViewFactory;
 import cn.oyzh.fx.db.DBDialect;
@@ -35,7 +36,7 @@ import cn.oyzh.fx.db.param.DBColumnSelectParam;
  * @author oyzh
  * @since 2026-11-03
  */
-public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTreeItemValue, SQLiteTable, ShellSqliteClient, ShellDBTableGroupTreeItem<ShellSqliteClient>> {
+public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBTableTreeItemValue, SQLiteTable, ShellSqliteClient, ShellDBTablesTreeItem<ShellSqliteClient>> {
 
     // 旧实现：字段缓存与清空入口已由父类 ShellDBTableTreeItem 统一提供，原文注释保留待清理。
     //    /**
@@ -51,7 +52,7 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      */
     public ShellSqliteTableTreeItem(SQLiteTable table, RichTreeView treeView) {
         super(treeView, table);
-        this.setValue(new ShellDBObjectTreeItemValue(this, this::tableName, TableSVGGlyph::new));
+        this.setValue(new ShellDBTableTreeItemValue(this));
     }
 
     /**

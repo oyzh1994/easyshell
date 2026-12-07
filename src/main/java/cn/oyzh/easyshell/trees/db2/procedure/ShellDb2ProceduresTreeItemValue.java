@@ -1,4 +1,4 @@
-// 已停用：本节点值已由公共 ShellDBObjectTreeItemValue / ShellDBObjectGroupTreeItemValue / ShellDBRootTreeItemValue / ShellDBScopeTreeItemValue 统一承载，
+// 已停用：本节点值已由公共 ShellDBProcedureTreeItemValue / ShellDBObjectGroupTreeItemValue / ShellDBRootTreeItemValue / ShellDBScopeTreeItemValue 统一承载，
 // 原实现整体保留为注释，仅作历史参考，不再参与编译。
 //package cn.oyzh.easyshell.trees.db2.procedure;
 //
@@ -14,20 +14,20 @@
 // * @author oyzh
 // * @since 2025-11-06
 // */
-//public class ShellDBProcedureGroupTreeItem<ShellDb2Client>Value extends RichTreeItemValue {
+//public class ShellDBProceduresTreeItem<ShellDb2Client>Value extends RichTreeItemValue {
 //
 //    /**
 //     * 构造Db2数据库树过程类型节点值
 //     *
 //     * @param item 过程类型节点
 //     */
-//    public ShellDBProcedureGroupTreeItem<ShellDb2Client>Value(ShellDBProcedureGroupTreeItem<ShellDb2Client> item) {
+//    public ShellDBProceduresTreeItem<ShellDb2Client>Value(ShellDBProceduresTreeItem<ShellDb2Client> item) {
 //        super(item);
 //    }
 //
 //    @Override
-//    public ShellDBProcedureGroupTreeItem<ShellDb2Client> item() {
-//        return (ShellDBProcedureGroupTreeItem<ShellDb2Client>) super.item();
+//    public ShellDBProceduresTreeItem<ShellDb2Client> item() {
+//        return (ShellDBProceduresTreeItem<ShellDb2Client>) super.item();
 //    }
 //
 //    @Override

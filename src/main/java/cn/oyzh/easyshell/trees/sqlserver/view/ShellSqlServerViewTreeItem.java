@@ -1,11 +1,12 @@
 package cn.oyzh.easyshell.trees.sqlserver.view;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
@@ -14,7 +15,7 @@ import cn.oyzh.easyshell.sqlserver.object.SqlServerRecordFilter;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerRecordPrimaryKey;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerView;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
-import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.value.ShellDBViewTreeItemValue;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.record.DBRecordData;
@@ -31,7 +32,7 @@ import cn.oyzh.fx.db.param.DBColumnSelectParam;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellSqlServerViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeItemValue, SqlServerView, ShellSqlServerClient, ShellDBViewGroupTreeItem<ShellSqlServerClient>> {
+public class ShellSqlServerViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTreeItemValue, SqlServerView, ShellSqlServerClient, ShellDBViewsTreeItem<ShellSqlServerClient>> {
 
     /**
      * 构造SqlServer数据库树视图节点
@@ -41,7 +42,7 @@ public class ShellSqlServerViewTreeItem extends ShellDBViewTreeItem<ShellDBObjec
      */
     public ShellSqlServerViewTreeItem(SqlServerView view, RichTreeView treeView) {
         super(treeView, view);
-        this.setValue(new ShellDBObjectTreeItemValue(this, this::viewName, ViewSVGGlyph::new));
+        this.setValue(new ShellDBViewTreeItemValue(this));
     }
 
     // 旧实现：已由父类 ShellDBViewTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。

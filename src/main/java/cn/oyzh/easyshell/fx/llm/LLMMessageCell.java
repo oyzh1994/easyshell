@@ -9,7 +9,6 @@ import cn.oyzh.fx.editor.incubator.EditorFold;
 import cn.oyzh.fx.plus.theme.ThemeManager;
 import cn.oyzh.fx.plus.theme.ThemeStyle;
 import cn.oyzh.fx.plus.util.FXUtil;
-import cn.oyzh.i18n.I18nResourceBundle;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.value.ChangeListener;
@@ -219,7 +218,7 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
         this.attachment.setManaged(hasFile);
         this.attachment.getStyleClass().removeAll("llm-bubble-attachment-user", "llm-bubble-attachment-assistant");
         if (hasFile) {
-            this.attachment.setText(String.format(Locale.ROOT, I18nResourceBundle.i18nString("shell.llm.attachment"), file.getName()));
+            this.attachment.setText(String.format(Locale.ROOT, ShellI18nHelper.shellLlmAttachment(), file.getName()));
             this.attachment.getStyleClass().add(user ? "llm-bubble-attachment-user" : "llm-bubble-attachment-assistant");
         }
 

@@ -6,7 +6,7 @@
 // import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
 // import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 // import cn.oyzh.easyshell.sqlserver.object.SqlServerProcedure;
-// import cn.oyzh.easyshell.trees.db.group.ShellDBProcedureGroupTreeItem;
+// import cn.oyzh.easyshell.trees.db.group.ShellDBProceduresTreeItem;
 // import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 // import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 // import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
@@ -21,14 +21,14 @@
 //  * @author oyzh
 //  * @since 2025-11-06
 //  */
-// public class ShellDBProcedureGroupTreeItem<ShellSqlServerClient> extends ShellDBProcedureGroupTreeItem<ShellDBObjectGroupTreeItemValue, SqlServerProcedure, ShellSqlServerClient, ShellSqlServerSchemaTreeItem> {
+// public class ShellDBProceduresTreeItem<ShellSqlServerClient> extends ShellDBProceduresTreeItem<ShellDBObjectGroupTreeItemValue, SqlServerProcedure, ShellSqlServerClient, ShellSqlServerSchemaTreeItem> {
 //
 //     /**
 //      * 构造SqlServer数据库树过程类型节点
 //      *
 //      * @param treeView 树视图
 //      */
-//     public ShellDBProcedureGroupTreeItem<ShellSqlServerClient>(RichTreeView treeView) {
+//     public ShellDBProceduresTreeItem<ShellSqlServerClient>(RichTreeView treeView) {
 //         super(treeView);
 //         this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::procedure, ProcedureSVGGlyph::new, this::getObjectSize));
 //     }
@@ -51,7 +51,7 @@
 //         }
 //     }
 //
-//     // 旧实现：已由父类 ShellDBProcedureGroupTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
+//     // 旧实现：已由父类 ShellDBProceduresTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
 //     //    @Override
 //     //    protected MenuItem createAddMenuItem() {
 //     //        return MenuItemHelper.addProcedure(this::addProcedure);

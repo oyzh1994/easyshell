@@ -1,7 +1,8 @@
 package cn.oyzh.easyshell.trees.dameng.view;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.object.DamengColumn;
 import cn.oyzh.easyshell.dameng.object.DamengRecord;
@@ -11,7 +12,7 @@ import cn.oyzh.easyshell.dameng.object.DamengView;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
-import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.value.ShellDBViewTreeItemValue;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
@@ -31,7 +32,7 @@ import cn.oyzh.fx.db.param.DBColumnSelectParam;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellDamengViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeItemValue, DamengView, ShellDamengClient, ShellDBViewGroupTreeItem<ShellDamengClient>> {
+public class ShellDamengViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTreeItemValue, DamengView, ShellDamengClient, ShellDBViewsTreeItem<ShellDamengClient>> {
 
     /**
      * 构造Dameng数据库树视图节点
@@ -41,7 +42,7 @@ public class ShellDamengViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      */
     public ShellDamengViewTreeItem(DamengView view, RichTreeView treeView) {
         super(treeView, view);
-        this.setValue(new ShellDBObjectTreeItemValue(this, this::viewName, ViewSVGGlyph::new));
+        this.setValue(new ShellDBViewTreeItemValue(this));
     }
 
     // 旧实现：已由父类 ShellDBViewTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。

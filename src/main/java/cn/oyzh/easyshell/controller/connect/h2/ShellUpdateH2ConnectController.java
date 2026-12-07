@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.connect.h2;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.fx.driver.ShellDriverProviderPane;
@@ -23,7 +24,6 @@ import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.window.FXStageStyle;
 import cn.oyzh.fx.plus.window.StageAttribute;
 import cn.oyzh.i18n.I18nHelper;
-import cn.oyzh.i18n.I18nResourceBundle;
 import javafx.fxml.FXML;
 import javafx.scene.control.ToggleGroup;
 import javafx.stage.Modality;
@@ -217,37 +217,37 @@ public class ShellUpdateH2ConnectController extends StageController {
             if ("tcp".equals(mode)) {
                 String hostText = this.host.getTextTrim();
                 if (StringUtil.isBlank(hostText)) {
-                    MessageBox.warn(I18nResourceBundle.i18nString("base.host"), this.getWindow());
+                    MessageBox.warn(I18nHelper.host(), this.getWindow());
                     return null;
                 }
                 String databaseText = this.database.getTextTrim();
                 if (StringUtil.isBlank(databaseText)) {
-                    MessageBox.warn(I18nResourceBundle.i18nString("shell.h2.dbName"), this.getWindow());
+                    MessageBox.warn(ShellI18nHelper.shellH2DbName(), this.getWindow());
                     return null;
                 }
                 hostValue = hostText;
             } else {
                 String filePathText = this.filePath.getTextTrim();
                 if (StringUtil.isBlank(filePathText)) {
-                    MessageBox.warn(I18nResourceBundle.i18nString("shell.h2.selectFile"), this.getWindow());
+                    MessageBox.warn(ShellI18nHelper.shellH2SelectFile(), this.getWindow());
                     return null;
                 }
                 Path file = Path.of(filePathText).toAbsolutePath().normalize();
                 boolean databaseFile = ShellH2Helper.isDatabaseFile(filePathText);
                 if (Files.isRegularFile(file) && !databaseFile) {
-                    MessageBox.warn(I18nResourceBundle.i18nString("shell.h2.invalidFileSuffix")
+                    MessageBox.warn(ShellI18nHelper.shellH2InvalidFileSuffix()
                             + " " + file, this.getWindow());
                     return null;
                 }
                 if (Files.exists(file) && !Files.isRegularFile(file)) {
-                    MessageBox.warn(I18nResourceBundle.i18nString("shell.h2.pathNotFile")
+                    MessageBox.warn(ShellI18nHelper.shellH2PathNotFile()
                             + " " + file, this.getWindow());
                     return null;
                 }
                 Path actualFile = databaseFile ? file : ShellH2Helper.actualFile(file);
                 if (!Boolean.TRUE.equals(this.createIfMissing.isSelected())
                         && !Files.isRegularFile(actualFile)) {
-                    MessageBox.warn(I18nResourceBundle.i18nString("shell.h2.fileNotExist")
+                    MessageBox.warn(ShellI18nHelper.shellH2FileNotExist()
                             + " " + actualFile, this.getWindow());
                     return null;
                 }

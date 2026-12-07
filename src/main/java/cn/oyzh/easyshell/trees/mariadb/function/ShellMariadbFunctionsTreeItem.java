@@ -5,7 +5,7 @@
 // import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
 // import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 // import cn.oyzh.easyshell.mariadb.object.MariadbFunction;
-// import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
+// import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 // import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 // import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
@@ -21,14 +21,14 @@
 //  * @author oyzh
 //  * @since 2025-11-06
 //  */
-// public class ShellDBFunctionGroupTreeItem<ShellMariadbClient> extends ShellDBFunctionGroupTreeItem<ShellDBObjectGroupTreeItemValue, MariadbFunction, ShellMariadbClient, ShellMariadbDatabaseTreeItem> {
+// public class ShellDBFunctionsTreeItem<ShellMariadbClient> extends ShellDBFunctionsTreeItem<ShellDBObjectGroupTreeItemValue, MariadbFunction, ShellMariadbClient, ShellMariadbDatabaseTreeItem> {
 //
 //     /**
 //      * 构造函数类型节点
 //      *
 //      * @param treeView 树视图
 //      */
-//     public ShellDBFunctionGroupTreeItem<ShellMariadbClient>(RichTreeView treeView) {
+//     public ShellDBFunctionsTreeItem<ShellMariadbClient>(RichTreeView treeView) {
 //         super(treeView);
 //         this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::function, FunctionSVGGlyph::new, this::getObjectSize));
 //     }
@@ -50,7 +50,7 @@
 //         }
 //     }
 //
-//     // 旧实现：已由父类 ShellDBFunctionGroupTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
+//     // 旧实现：已由父类 ShellDBFunctionsTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
 //     //    @Override
 //     //    protected MenuItem createAddMenuItem() {
 //     //        return MenuItemHelper.addFunction(this::add);

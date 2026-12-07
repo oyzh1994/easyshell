@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.split;
 
+import cn.oyzh.i18n.I18nHelper;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.fx.connect.ShellConnectTextField;

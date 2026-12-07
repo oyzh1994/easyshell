@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.connect.sqlite;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.fx.driver.ShellDriverProviderPane;
@@ -21,7 +22,6 @@ import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.window.FXStageStyle;
 import cn.oyzh.fx.plus.window.StageAttribute;
 import cn.oyzh.i18n.I18nHelper;
-import cn.oyzh.i18n.I18nResourceBundle;
 import javafx.fxml.FXML;
 import javafx.stage.Modality;
 import javafx.stage.WindowEvent;
@@ -129,18 +129,18 @@ public class ShellAddSqliteConnectController extends StageController {
         try {
             String filePathText = this.filePath.getTextTrim();
             if (StringUtil.isBlank(filePathText)) {
-                MessageBox.warn(I18nResourceBundle.i18nString("shell.sqlite.selectFile"),
+                MessageBox.warn(ShellI18nHelper.shellSqliteSelectFile(),
                         this.getWindow());
                 return null;
             }
             Path file = Path.of(filePathText).toAbsolutePath().normalize();
             if (!Boolean.TRUE.equals(this.createIfMissing.isSelected()) && !Files.isRegularFile(file)) {
-                MessageBox.warn(I18nResourceBundle.i18nString("shell.sqlite.fileNotExist")
+                MessageBox.warn(ShellI18nHelper.shellSqliteFileNotExist()
                         + " " + file, this.getWindow());
                 return null;
             }
             if (Files.exists(file) && !Files.isRegularFile(file)) {
-                MessageBox.warn(I18nResourceBundle.i18nString("shell.sqlite.pathNotFile")
+                MessageBox.warn(ShellI18nHelper.shellSqlitePathNotFile()
                         + " " + file, this.getWindow());
                 return null;
             }

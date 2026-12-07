@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.event.db.query.ShellDBQueryEventUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.store.ShellQueryStore;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
-import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.value.ShellDBQueryTreeItemValue;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.ShellQueryUtil;
 import cn.oyzh.fx.db.DBClient;
@@ -34,7 +34,7 @@ import java.util.Objects;
  * @since 2025-11-06
  */
 public class ShellDBQueryTreeItem<C extends ShellBaseClient & DBClient>
-        extends ShellDBTreeItem<ShellDBObjectTreeItemValue, C> {
+        extends ShellDBTreeItem<ShellDBQueryTreeItemValue, C> {
 
     /**
      * 查询对象
@@ -50,7 +50,7 @@ public class ShellDBQueryTreeItem<C extends ShellBaseClient & DBClient>
     public ShellDBQueryTreeItem(ShellQuery value, RichTreeView treeView) {
         super(treeView);
         this.value = value;
-        this.setValue(new ShellDBObjectTreeItemValue(this, this::queryName, QuerySVGGlyph::new));
+        this.setValue(new ShellDBQueryTreeItemValue(this));
     }
 
     /**
@@ -64,8 +64,8 @@ public class ShellDBQueryTreeItem<C extends ShellBaseClient & DBClient>
 
     @SuppressWarnings("unchecked")
     @Override
-    public ShellDBQueryGroupTreeItem<C> parent() {
-        return (ShellDBQueryGroupTreeItem<C>) (Object) this.getParent();
+    public ShellDBQueriesTreeItem<C> parent() {
+        return (ShellDBQueriesTreeItem<C>) (Object) this.getParent();
     }
 
     /**

@@ -1,12 +1,12 @@
 package cn.oyzh.easyshell.util.llm;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.llm.prompt.LLMPromptUtil;
 import cn.oyzh.easyshell.store.llm.LLMPromptStore;
 import cn.oyzh.fx.editor.incubator.control.MarkdownEditor;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.i18n.I18nResourceBundle;
 import javafx.stage.Window;
 
 /**
@@ -54,20 +54,20 @@ public final class ShellLLMPromptControllerUtil {
         }
         String normalizedName = LLMPromptUtil.normalizeName(name.getTextTrim());
         if (LLMPromptUtil.exceedsNameLimit(normalizedName)) {
-            MessageBox.warn(I18nResourceBundle.i18nString("shell.llm.prompt.nameTooLong"), owner);
+            MessageBox.warn(ShellI18nHelper.shellLlmPromptNameTooLong(), owner);
             return false;
         }
         if (store.nameExists(normalizedName, excludeUid)) {
-            MessageBox.warn(I18nResourceBundle.i18nString("shell.llm.prompt.nameDuplicate"), owner);
+            MessageBox.warn(ShellI18nHelper.shellLlmPromptNameDuplicate(), owner);
             return false;
         }
         String normalizedContent = LLMPromptUtil.normalizeContent(content.getTextTrim());
         if (StringUtil.isBlank(normalizedContent)) {
-            MessageBox.warn(I18nResourceBundle.i18nString("shell.llm.prompt.contentRequired"), owner);
+            MessageBox.warn(ShellI18nHelper.shellLlmPromptContentRequired(), owner);
             return false;
         }
         if (LLMPromptUtil.exceedsContentLimit(normalizedContent)) {
-            MessageBox.warn(I18nResourceBundle.i18nString("shell.llm.prompt.contentTooLong"), owner);
+            MessageBox.warn(ShellI18nHelper.shellLlmPromptContentTooLong(), owner);
             return false;
         }
         return true;

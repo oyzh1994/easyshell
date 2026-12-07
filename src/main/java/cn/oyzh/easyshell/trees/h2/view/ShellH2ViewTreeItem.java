@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.h2.view;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
@@ -7,7 +8,7 @@ import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.object.H2Column;
@@ -18,7 +19,7 @@ import cn.oyzh.easyshell.h2.object.H2RecordPrimaryKey;
 import cn.oyzh.easyshell.h2.object.H2View;
 import cn.oyzh.easyshell.h2.object.H2ViewUpdateMapping;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
-import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.value.ShellDBViewTreeItemValue;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
 import cn.oyzh.fx.db.DBDialect;
@@ -39,7 +40,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeItemValue, H2View, ShellH2Client, ShellDBViewGroupTreeItem<ShellH2Client>> {
+public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTreeItemValue, H2View, ShellH2Client, ShellDBViewsTreeItem<ShellH2Client>> {
 
     /**
      * 构造视图节点
@@ -50,7 +51,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
     public ShellH2ViewTreeItem(H2View view, RichTreeView treeView) {
         super(treeView, view);
         super.setFilterable(true);
-        this.setValue(new ShellDBObjectTreeItemValue(this, this::viewName, ViewSVGGlyph::new));
+        this.setValue(new ShellDBViewTreeItemValue(this));
     }
 
     // 已上移到基类：克隆流程（复制 → 重新查询 → 挂载到分组）由 ShellDBTableTreeItem / ShellDBViewTreeItem 统一实现，原文注释保留待清理。

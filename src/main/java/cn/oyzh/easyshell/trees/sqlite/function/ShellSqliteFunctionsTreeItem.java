@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.trees.sqlite.function;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
-import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -17,7 +17,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-11-03
  */
-public class ShellSqliteFunctionsTreeItem extends ShellDBFunctionGroupTreeItem<ShellSqliteClient> {
+public class ShellSqliteFunctionsTreeItem extends ShellDBFunctionsTreeItem<ShellSqliteClient> {
 
     /**
      * 构造函数类型节点

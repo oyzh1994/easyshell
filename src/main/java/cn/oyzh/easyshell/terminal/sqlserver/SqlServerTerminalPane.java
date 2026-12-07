@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.terminal.sqlserver;
 
+import cn.oyzh.i18n.I18nHelper;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellSetting;

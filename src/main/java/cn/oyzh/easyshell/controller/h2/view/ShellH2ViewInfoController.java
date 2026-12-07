@@ -67,7 +67,7 @@
 //    private void initInfo() {
 //        H2View view = this.treeItem.client().selectView(this.treeItem.viewName());
 //        if (view == null) {
-//            MessageBox.warn(I18nResourceBundle.i18nString(I18nHelper.NOT_FOUND), this.getWindow());
+//            MessageBox.warn(I18nHelper.notFound(), this.getWindow());
 //            this.stage.close();
 //            return;
 //        }

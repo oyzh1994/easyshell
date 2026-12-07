@@ -9,9 +9,9 @@ import cn.oyzh.easyshell.event.db.database.ShellDBDatabaseEventUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBProcedureGroupTreeItem;
-import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
-import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBProceduresTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTriggersTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.DBClient;
@@ -271,8 +271,8 @@ public abstract class ShellDBDatabaseTreeItem<V extends RichTreeItemValue, T ext
      */
     @SuppressWarnings("unchecked")
     @Override
-    public ShellDBProcedureGroupTreeItem<C> getProcedureTypeChild() {
-        return this.child(ShellDBProcedureGroupTreeItem.class);
+    public ShellDBProceduresTreeItem<C> getProcedureTypeChild() {
+        return this.child(ShellDBProceduresTreeItem.class);
     }
 
     // 旧实现：索引/触发器/查询分组查找已上移到 ShellDBTreeItem（库节点与模式节点共用），原文注释保留待清理
@@ -281,8 +281,8 @@ public abstract class ShellDBDatabaseTreeItem<V extends RichTreeItemValue, T ext
 //     *
 //     * @return 索引分组子节点
 //     */
-//    public ShellIndexesTreeItem getIndexTypeChild() {
-//        return this.child(ShellIndexesTreeItem.class);
+//    public ShellDBIndexesTreeItem getIndexTypeChild() {
+//        return this.child(ShellDBIndexesTreeItem.class);
 //    }
 //
 //    /**
@@ -290,20 +290,20 @@ public abstract class ShellDBDatabaseTreeItem<V extends RichTreeItemValue, T ext
 //     *
 //     * @return 触发器分组子节点
 //     */
-//    public ShellTriggersTreeItem getTriggerTypeChild() {
-//        return this.child(ShellTriggersTreeItem.class);
+//    public ShellDBTriggersTreeItem getTriggerTypeChild() {
+//        return this.child(ShellDBTriggersTreeItem.class);
 //    }
 //
 //    /**
 //     * 获取查询分组子节点
 //     * <p>
-//     * 查询分组已由 {@link ShellDBQueryGroupTreeItem} 统一实现，方言不再各写一份子类。
+//     * 查询分组已由 {@link ShellDBQueriesTreeItem} 统一实现，方言不再各写一份子类。
 //     *
 //     * @return 查询分组子节点
 //     */
 //    @SuppressWarnings("unchecked")
-//    public ShellDBQueryGroupTreeItem<C> getQueryTypeChild() {
-//        return this.child(ShellDBQueryGroupTreeItem.class);
+//    public ShellDBQueriesTreeItem<C> getQueryTypeChild() {
+//        return this.child(ShellDBQueriesTreeItem.class);
 //    }
 
     // ===== 索引能力 =====
@@ -340,7 +340,7 @@ public abstract class ShellDBDatabaseTreeItem<V extends RichTreeItemValue, T ext
 
     @Override
     public void reloadIndexes() {
-        ShellIndexesTreeItem typeChild = this.getIndexTypeChild();
+        ShellDBIndexesTreeItem typeChild = this.getIndexTypeChild();
         if (typeChild == null) {
             return;
         }
@@ -385,7 +385,7 @@ public abstract class ShellDBDatabaseTreeItem<V extends RichTreeItemValue, T ext
 
     @Override
     public void reloadTriggers() {
-        ShellTriggersTreeItem typeChild = this.getTriggerTypeChild();
+        ShellDBTriggersTreeItem typeChild = this.getTriggerTypeChild();
         if (typeChild == null) {
             return;
         }

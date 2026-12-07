@@ -1,4 +1,4 @@
-// 已停用：事件节点与事件分组已由 trees/db/object/ShellDBEventTreeItem 与 trees/db/group/ShellDBEventGroupTreeItem 统一实现，
+// 已停用：事件节点与事件分组已由 trees/db/object/ShellDBEventTreeItem 与 trees/db/group/ShellDBEventsTreeItem 统一实现，
 // 方言直接使用公共实现，本文件整体保留为注释，仅作历史参考，不再参与编译。
 // package cn.oyzh.easyshell.trees.mariadb.event;
 //
@@ -6,7 +6,7 @@
 // import cn.oyzh.easyshell.trees.db.object.ShellDBEventTreeItem;
 // import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 // import cn.oyzh.easyshell.mariadb.event.MariadbEvent;
-// import cn.oyzh.easyshell.trees.db.group.ShellDBEventGroupTreeItem;
+// import cn.oyzh.easyshell.trees.db.group.ShellDBEventsTreeItem;
 // import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 // import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 // import cn.oyzh.fx.gui.menu.MenuItemHelper;
@@ -23,7 +23,7 @@
 //  * @author oyzh
 //  * @since 2025-11-06
 //  */
-// public class ShellMariadbEventsTreeItem extends ShellDBEventGroupTreeItem<ShellDBObjectGroupTreeItemValue, MariadbEvent, ShellMariadbClient, ShellMariadbDatabaseTreeItem> {
+// public class ShellMariadbEventsTreeItem extends ShellDBEventsTreeItem<ShellDBObjectGroupTreeItemValue, MariadbEvent, ShellMariadbClient, ShellMariadbDatabaseTreeItem> {
 //
 //     /**
 //      * 构造事件类型节点
@@ -52,7 +52,7 @@
 //         }
 //     }
 //
-//     // 旧实现：已由父类 ShellDBEventGroupTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
+//     // 旧实现：已由父类 ShellDBEventsTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
 //     //    @Override
 //     //    protected MenuItem createAddMenuItem() {
 //     //        return MenuItemHelper.addEvent(this::add);
@@ -79,7 +79,7 @@
 //         return this.getObjectSize();
 //     }
 //
-//     // 旧实现：已由父类 ShellDBEventGroupTreeItem#addEvent 统一实现（挂载节点 + 发布新增事件），原文注释保留待清理。
+//     // 旧实现：已由父类 ShellDBEventsTreeItem#addEvent 统一实现（挂载节点 + 发布新增事件），原文注释保留待清理。
 //     //    /**
 //     //     * 新增事件
 //     //     *

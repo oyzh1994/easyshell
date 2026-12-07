@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.event.db.view.ShellDBViewEventUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBScopeTarget;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBClient;
@@ -208,7 +208,7 @@ public abstract class ShellDBViewTreeItem<V extends RichTreeItemValue, T extends
             this.client().cloneView(new DBCloneParam(this.dbName(), this.schema(), this.viewName(), cloneName, false));
             DBView view = this.client().selectView(this.client().viewParam(this.dbName(), this.schema(), cloneName));
             // 挂载到视图分组：分组基类已统一 addView(DBView)，这里只按基类判断，不依赖方言泛型
-            if (view != null && this.getParent() instanceof ShellDBViewGroupTreeItem<?> group) {
+            if (view != null && this.getParent() instanceof ShellDBViewsTreeItem<?> group) {
                 group.addView(view);
             }
         } catch (Exception ex) {

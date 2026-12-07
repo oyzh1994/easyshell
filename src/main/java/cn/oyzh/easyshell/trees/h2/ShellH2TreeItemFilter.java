@@ -7,13 +7,13 @@
 //import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
 //import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 //import cn.oyzh.easyshell.trees.h2.function.ShellH2RoutinesTreeItem;
-//import cn.oyzh.easyshell.trees.db.group.ShellDBSequenceGroupTreeItem;
-//import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
-//import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
-//import cn.oyzh.easyshell.trees.index.ShellIndexTreeItem;
-//import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
-//import cn.oyzh.easyshell.trees.trigger.ShellTriggerTreeItem;
-//import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBSequencesTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
+//import cn.oyzh.easyshell.trees.db.object.ShellDBIndexTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
+//import cn.oyzh.easyshell.trees.db.object.ShellDBTriggerTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBTriggersTreeItem;
 //import cn.oyzh.fx.gui.tree.view.RichTreeItem;
 //import cn.oyzh.fx.gui.tree.view.RichTreeItemFilter;
 //import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
@@ -29,19 +29,19 @@
 //    @Override
 //    public boolean test(RichTreeItem<?> item) {
 //        // 公共触发器节点
-//        if (item instanceof ShellTriggersTreeItem) {
+//        if (item instanceof ShellDBTriggersTreeItem) {
 //            return true;
 //        }
-//        if (item instanceof ShellTriggerTreeItem triggerItem) {
+//        if (item instanceof ShellDBTriggerTreeItem triggerItem) {
 //            String name = triggerItem.getValue().name();
 //            TextUtil.MatchText matchText = TextUtil.findText(name, this.getKw(), null, this.isMatchCase(), this.isWholeWord(), false);
 //            return matchText != TextUtil.MatchText.NOT_FOUND;
 //        }
 //        // 公共索引节点
-//        if (item instanceof ShellIndexesTreeItem) {
+//        if (item instanceof ShellDBIndexesTreeItem) {
 //            return true;
 //        }
-//        if (item instanceof ShellIndexTreeItem indexItem) {
+//        if (item instanceof ShellDBIndexTreeItem indexItem) {
 //            String name = indexItem.getValue().name();
 //            TextUtil.MatchText matchText = TextUtil.findText(name, this.getKw(), null, this.isMatchCase(), this.isWholeWord(), false);
 //            return matchText != TextUtil.MatchText.NOT_FOUND;
@@ -49,10 +49,10 @@
 //        // 部分节点不参与过滤
 //        if (item instanceof ShellH2RootTreeItem
 //                || item instanceof ShellH2SchemaTreeItem
-//                || item instanceof ShellDBTableGroupTreeItem<ShellH2Client>
-//                || item instanceof ShellDBViewGroupTreeItem<ShellH2Client>
+//                || item instanceof ShellDBTablesTreeItem<ShellH2Client>
+//                || item instanceof ShellDBViewsTreeItem<ShellH2Client>
 //                || item instanceof ShellH2RoutinesTreeItem
-//                || item instanceof ShellDBSequenceGroupTreeItem<ShellH2Client>
+//                || item instanceof ShellDBSequencesTreeItem<ShellH2Client>
 //                || item instanceof ShellH2QueriesTreeItem) {
 //            return true;
 //        }

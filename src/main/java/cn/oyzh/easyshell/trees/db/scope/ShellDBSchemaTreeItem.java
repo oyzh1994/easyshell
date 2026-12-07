@@ -9,9 +9,9 @@ import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaEventUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
-import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
-import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
-import cn.oyzh.easyshell.trees.type.ShellTypesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTriggersTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTypesTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.index.DBIndex;
@@ -353,7 +353,7 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
      * 刷新类型节点
      */
     public void reloadTypes() {
-        ShellTypesTreeItem typeChild = this.getTypeListChild();
+        ShellDBTypesTreeItem typeChild = this.getTypeListChild();
         if (typeChild == null) {
             return;
         }
@@ -370,8 +370,8 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
 //     *
 //     * @return 索引分组子节点
 //     */
-//    public ShellIndexesTreeItem getIndexTypeChild() {
-//        return this.child(ShellIndexesTreeItem.class);
+//    public ShellDBIndexesTreeItem getIndexTypeChild() {
+//        return this.child(ShellDBIndexesTreeItem.class);
 //    }
 //
 //    /**
@@ -379,8 +379,8 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
 //     *
 //     * @return 触发器分组子节点
 //     */
-//    public ShellTriggersTreeItem getTriggerTypeChild() {
-//        return this.child(ShellTriggersTreeItem.class);
+//    public ShellDBTriggersTreeItem getTriggerTypeChild() {
+//        return this.child(ShellDBTriggersTreeItem.class);
 //    }
 //
 //    /**
@@ -389,7 +389,7 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
 //     * @return 表分组子节点
 //     */
 //    public RichTreeItem<?> getTableTypeChild() {
-//        return this.child(ShellDBTableGroupTreeItem.class);
+//        return this.child(ShellDBTablesTreeItem.class);
 //    }
 //
 //    /**
@@ -398,7 +398,7 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
 //     * @return 视图分组子节点
 //     */
 //    public RichTreeItem<?> getViewTypeChild() {
-//        return this.child(ShellDBViewGroupTreeItem.class);
+//        return this.child(ShellDBViewsTreeItem.class);
 //    }
 //
 //    /**
@@ -407,8 +407,8 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
 //     * @return 函数分组子节点
 //     */
 //    @SuppressWarnings("unchecked")
-//    public ShellDBFunctionGroupTreeItem<C> getFunctionTypeChild() {
-//        return this.child(ShellDBFunctionGroupTreeItem.class);
+//    public ShellDBFunctionsTreeItem<C> getFunctionTypeChild() {
+//        return this.child(ShellDBFunctionsTreeItem.class);
 //    }
 //
 //    /**
@@ -417,7 +417,7 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
 //     * @return 过程分组子节点
 //     */
 //    public RichTreeItem<?> getProcedureTypeChild() {
-//        return this.child(ShellDBProcedureGroupTreeItem.class);
+//        return this.child(ShellDBProceduresTreeItem.class);
 //    }
 //
 //    /**
@@ -426,21 +426,21 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
 //     * @return 序列分组子节点
 //     */
 //    @SuppressWarnings("unchecked")
-//    public ShellDBSequenceGroupTreeItem<C> getSequenceTypeChild() {
-//        return this.child(ShellDBSequenceGroupTreeItem.class);
+//    public ShellDBSequencesTreeItem<C> getSequenceTypeChild() {
+//        return this.child(ShellDBSequencesTreeItem.class);
 //    }
 //
 //    /**
 //     * 获取查询分组子节点
 //     * <p>
-//     * 查询分组已由 {@link ShellDBQueryGroupTreeItem} 统一实现，方言不再各写一份子类，
+//     * 查询分组已由 {@link ShellDBQueriesTreeItem} 统一实现，方言不再各写一份子类，
 //     * 因此这里可以直接返回带客户端泛型的节点，调用方无需再强转。
 //     *
 //     * @return 查询分组子节点
 //     */
 //    @SuppressWarnings("unchecked")
-//    public ShellDBQueryGroupTreeItem<C> getQueryTypeChild() {
-//        return this.child(ShellDBQueryGroupTreeItem.class);
+//    public ShellDBQueriesTreeItem<C> getQueryTypeChild() {
+//        return this.child(ShellDBQueriesTreeItem.class);
 //    }
 //
 //    /**
@@ -448,8 +448,8 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
 //     *
 //     * @return 类型分组子节点
 //     */
-//    public ShellTypesTreeItem getTypeListChild() {
-//        return this.child(ShellTypesTreeItem.class);
+//    public ShellDBTypesTreeItem getTypeListChild() {
+//        return this.child(ShellDBTypesTreeItem.class);
 //    }
 //
 //    /**
@@ -496,8 +496,8 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
 //     *
 //     * @return 索引节点列表
 //     */
-//    public List<ShellIndexTreeItem> getIndexChild() {
-//        return this.childItems(this.getIndexTypeChild(), ShellIndexTreeItem.class);
+//    public List<ShellDBIndexTreeItem> getIndexChild() {
+//        return this.childItems(this.getIndexTypeChild(), ShellDBIndexTreeItem.class);
 //    }
 //
 //    /**
@@ -573,7 +573,7 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
 
     @Override
     public void reloadIndexes() {
-        ShellIndexesTreeItem typeChild = this.getIndexTypeChild();
+        ShellDBIndexesTreeItem typeChild = this.getIndexTypeChild();
         if (typeChild == null) {
             return;
         }
@@ -639,7 +639,7 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
 
     @Override
     public void reloadTriggers() {
-        ShellTriggersTreeItem typeChild = this.getTriggerTypeChild();
+        ShellDBTriggersTreeItem typeChild = this.getTriggerTypeChild();
         if (typeChild == null) {
             return;
         }

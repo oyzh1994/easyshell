@@ -1,4 +1,4 @@
-// 已停用：本节点值已由公共 ShellDBObjectTreeItemValue / ShellDBObjectGroupTreeItemValue / ShellDBRootTreeItemValue / ShellDBScopeTreeItemValue 统一承载，
+// 已停用：本节点值已由公共 ShellDBSequenceTreeItemValue / ShellDBObjectGroupTreeItemValue / ShellDBRootTreeItemValue / ShellDBScopeTreeItemValue 统一承载，
 // 原实现整体保留为注释，仅作历史参考，不再参与编译。
 //package cn.oyzh.easyshell.trees.postgresql.sequence;
 //
@@ -14,20 +14,20 @@
 // * @author oyzh
 // * @since 2025-11-06
 // */
-//public class ShellDBSequenceGroupTreeItem<ShellPostgresqlClient>Value extends RichTreeItemValue {
+//public class ShellDBSequencesTreeItem<ShellPostgresqlClient>Value extends RichTreeItemValue {
 //
 //    /**
 //     * 构造PostgreSQL数据库树序列类型节点值
 //     *
 //     * @param item 序列类型节点
 //     */
-//    public ShellDBSequenceGroupTreeItem<ShellPostgresqlClient>Value(ShellDBSequenceGroupTreeItem<ShellPostgresqlClient> item) {
+//    public ShellDBSequencesTreeItem<ShellPostgresqlClient>Value(ShellDBSequencesTreeItem<ShellPostgresqlClient> item) {
 //        super(item);
 //    }
 //
 //    @Override
-//    public ShellDBSequenceGroupTreeItem<ShellPostgresqlClient> item() {
-//        return (ShellDBSequenceGroupTreeItem<ShellPostgresqlClient>) super.item();
+//    public ShellDBSequencesTreeItem<ShellPostgresqlClient> item() {
+//        return (ShellDBSequencesTreeItem<ShellPostgresqlClient>) super.item();
 //    }
 //
 //    @Override

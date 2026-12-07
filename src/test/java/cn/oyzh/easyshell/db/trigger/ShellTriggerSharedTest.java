@@ -2,10 +2,10 @@ package cn.oyzh.easyshell.db.trigger;
 
 import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerRenamedEvent;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
-import cn.oyzh.easyshell.tabs.db.trigger.ShellTriggerDesignTabController;
+import cn.oyzh.easyshell.tabs.db.ShellDBTriggerDesignTabController;
 import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
-import cn.oyzh.easyshell.trees.trigger.ShellTriggerTreeItem;
-import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBTriggerTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTriggersTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.trigger.DBTrigger;
@@ -167,13 +167,13 @@ public class ShellTriggerSharedTest {
             RichTreeView view = new ShellMysqlTreeView();
             ShellTriggerTarget target = new TestTarget();
             // 有表名时展示“表名.触发器名”
-            ShellTriggerTreeItem item = new ShellTriggerTreeItem(new TestTrigger("TRG_NAME", "T_USER"), view, target);
+            ShellDBTriggerTreeItem item = new ShellDBTriggerTreeItem(new TestTrigger("TRG_NAME", "T_USER"), view, target);
             assertEquals("T_USER.TRG_NAME", item.getValue().name());
             // 无表名时只展示触发器名称
-            ShellTriggerTreeItem item1 = new ShellTriggerTreeItem(new TestTrigger("TRG_NAME", null), view, target);
+            ShellDBTriggerTreeItem item1 = new ShellDBTriggerTreeItem(new TestTrigger("TRG_NAME", null), view, target);
             assertEquals("TRG_NAME", item1.getValue().name());
             // 空表名同样只展示触发器名称
-            ShellTriggerTreeItem item2 = new ShellTriggerTreeItem(new TestTrigger("TRG_NAME", ""), view, target);
+            ShellDBTriggerTreeItem item2 = new ShellDBTriggerTreeItem(new TestTrigger("TRG_NAME", ""), view, target);
             assertEquals("TRG_NAME", item2.getValue().name());
         });
     }
@@ -187,7 +187,7 @@ public class ShellTriggerSharedTest {
     public void typeNodeKeepsLazyCount() throws Throwable {
         runOnFx(() -> {
             RichTreeView view = new ShellMysqlTreeView();
-            ShellTriggersTreeItem item = new ShellTriggersTreeItem(view, new TestTarget());
+            ShellDBTriggersTreeItem item = new ShellDBTriggersTreeItem(view, new TestTarget());
             // 未加载时不展示数量，也不访问数据库
             assertNull(item.getTriggerSize());
             assertEquals("demo", item.scope());
@@ -205,13 +205,13 @@ public class ShellTriggerSharedTest {
         CountDownLatch done = new CountDownLatch(1);
         Platform.runLater(() -> {
             try {
-                FXMLResult result = FXMLLoaderExt.loadFromUrl("/tabs/db/trigger/shellTriggerDesignTab.fxml");
+                FXMLResult result = FXMLLoaderExt.loadFromUrl("/tabs/db/trigger/shellDBTriggerDesignTab.fxml");
                 assertNotNull(result.getNode());
-                ShellTriggerDesignTabController controller =
-                        (ShellTriggerDesignTabController) result.getController();
+                ShellDBTriggerDesignTabController controller =
+                        (ShellDBTriggerDesignTabController) result.getController();
                 assertNotNull(controller);
                 // 只提供一个定义编辑器
-                Field field = ShellTriggerDesignTabController.class.getDeclaredField("definition");
+                Field field = ShellDBTriggerDesignTabController.class.getDeclaredField("definition");
                 field.setAccessible(true);
                 assertTrue(field.get(controller) instanceof ShellDBEditor);
             } catch (Throwable ex) {
@@ -451,7 +451,7 @@ public class ShellTriggerSharedTest {
     public void triggerMenuOrderMatchesFunctionAndView() throws Throwable {
         runOnFx(() -> {
             RichTreeView view = new ShellMysqlTreeView();
-            ShellTriggerTreeItem item = new ShellTriggerTreeItem(
+            ShellDBTriggerTreeItem item = new ShellDBTriggerTreeItem(
                     new TestTrigger("TRG_OLD", "T_USER"), view, new TestTarget());
             List<MenuItem> items = item.getMenuItems();
             assertEquals(6, items.size());

@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.fx.sqlite;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.sqlite.object.SQLiteFunction;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
-import cn.oyzh.i18n.I18nResourceBundle;
 import javafx.util.StringConverter;
 
 /**
@@ -28,11 +28,11 @@ public class SQLiteFunctionKindComboBox extends FXComboBox<String> {
                 }
                 return switch (value) {
                     case SQLiteFunction.KIND_SQL_EXPRESSION ->
-                            I18nResourceBundle.i18nString("shell.sqlite.function.kind.expression");
+                            ShellI18nHelper.shellSqliteFunctionKindExpression();
                     case SQLiteFunction.KIND_TABLE_VIEW ->
-                            I18nResourceBundle.i18nString("shell.sqlite.function.kind.tableView");
+                            ShellI18nHelper.shellSqliteFunctionKindTableView();
                     case SQLiteFunction.KIND_GENERATED_COLUMN ->
-                            I18nResourceBundle.i18nString("shell.sqlite.function.kind.generatedColumn");
+                            ShellI18nHelper.shellSqliteFunctionKindGeneratedColumn();
                     default -> value;
                 };
             }
