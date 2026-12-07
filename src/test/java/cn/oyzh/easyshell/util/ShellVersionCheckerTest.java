@@ -9,13 +9,13 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-class ShellVersionCheckerTest {
+public class ShellVersionCheckerTest {
 
     /**
      * 执行acceptsOnlyStableThreePartVersions处理
      */
     @Test
-    void acceptsOnlyStableThreePartVersions() {
+    public void acceptsOnlyStableThreePartVersions() {
         assertTrue(ShellVersionChecker.isStableVersion("v1.2.4"));
         assertTrue(ShellVersionChecker.isStableVersion("1.2.4"));
         assertTrue(ShellVersionChecker.isStableVersion("V10.0.12"));
@@ -31,7 +31,7 @@ class ShellVersionCheckerTest {
      * 执行comparesVersionsNumerically处理
      */
     @Test
-    void comparesVersionsNumerically() {
+    public void comparesVersionsNumerically() {
         assertEquals(0, ShellVersionChecker.compareVersions("v1.2.4", "1.2.4"));
         assertTrue(ShellVersionChecker.compareVersions("v1.2.5", "1.2.4") > 0);
         assertTrue(ShellVersionChecker.compareVersions("v1.10.0", "1.9.9") > 0);
@@ -43,7 +43,7 @@ class ShellVersionCheckerTest {
      * 执行loadsReleaseURLFromProjectProperties处理
      */
     @Test
-    void loadsReleaseUrlFromProjectProperties() {
+    public void loadsReleaseUrlFromProjectProperties() {
         assertEquals("https://github.com/oyzh1994/easyshell/releases",
                 cn.oyzh.common.dto.Project.load().getReleaseUrl());
     }
@@ -52,7 +52,7 @@ class ShellVersionCheckerTest {
      * 执行appliesReminderFrequency处理
      */
     @Test
-    void appliesReminderFrequency() {
+    public void appliesReminderFrequency() {
         ShellSetting setting = new ShellSetting();
         long now = System.currentTimeMillis();
         assertEquals("off", setting.getVersionCheckReminder());
@@ -97,7 +97,7 @@ class ShellVersionCheckerTest {
      * 执行checksOnStartupOnlyWhenReminderEnabled处理
      */
     @Test
-    void checksOnStartupOnlyWhenReminderEnabled() {
+    public void checksOnStartupOnlyWhenReminderEnabled() {
         ShellSetting setting = new ShellSetting();
         assertFalse(ShellVersionChecker.isReminderEnabled(setting));
 
@@ -123,11 +123,30 @@ class ShellVersionCheckerTest {
      * 执行derivesGitHubReleasesApiURL处理
      */
     @Test
-    void derivesGitHubReleasesApiUrl() {
+    public void derivesGitHubReleasesApiUrl() {
         assertEquals("https://api.github.com/repos/oyzh1994/easyshell/releases?per_page=100",
                 ShellVersionChecker.releasesApiUrl("https://github.com/oyzh1994/easyshell/releases"));
         assertEquals("https://api.github.com/repos/oyzh1994/easyshell/releases?per_page=100",
                 ShellVersionChecker.releasesApiUrl("https://github.com/oyzh1994/easyshell/releases/"));
         assertEquals("1.2.4", ShellVersionChecker.normalizeVersion("v1.2.4"));
+    }
+
+    /**
+     * 版本检测在启动路径上，不能依赖第三方 HTTP 客户端：
+     * 发行包已把协议类库与 apache httpclient 移出，缺类会把启动链路带崩。
+     */
+    @Test
+    public void startupVersionCheckAvoidsThirdPartyHttpClient() throws Exception {
+        String source = java.nio.file.Files.readString(
+                java.nio.file.Path.of("src/main/java/cn/oyzh/easyshell/util/ShellVersionChecker.java"),
+                java.nio.charset.StandardCharsets.UTF_8);
+        assertFalse("version checker must not use apache httpclient",
+                source.contains("org.apache.http"));
+        assertFalse("version checker must not use okhttp",
+                source.contains("okhttp3"));
+        assertFalse("version checker must not use sardine/minio",
+                source.contains("com.github.lookfirst"));
+        assertTrue("version checker should rely on JDK HttpClient",
+                source.contains("java.net.http.HttpClient"));
     }
 }

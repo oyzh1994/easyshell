@@ -1,34 +1,30 @@
 package cn.oyzh.easyshell.controller.driver;
 
+import cn.oyzh.common.driver.DriverPackage;
 import cn.oyzh.common.log.JulLog;
-import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.driver.ShellDriverVersionItem;
+import cn.oyzh.easyshell.driver.ShellDriverItem;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
-import cn.oyzh.easyshell.fx.driver.ShellDriverInstalledActionTableColumn;
-import cn.oyzh.easyshell.fx.driver.ShellDriverInstalledTableView;
+import cn.oyzh.easyshell.driver.ShellProtocolDriverRegistry;
+import cn.oyzh.easyshell.fx.driver.ShellDriverActionTableColumn;
+import cn.oyzh.easyshell.fx.driver.ShellDriverUnifiedTableView;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.driver.JdbcDriver;
 import cn.oyzh.fx.db.driver.JdbcDriverManager;
-import cn.oyzh.fx.db.driver.JdbcDriverVersion;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controls.button.FXButton;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.controller.StageController;
 import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.fx.plus.util.FXUtil;
 import cn.oyzh.fx.plus.window.FXStageStyle;
 import cn.oyzh.fx.plus.window.StageAdapter;
 import cn.oyzh.fx.plus.window.StageAttribute;
 import cn.oyzh.fx.plus.window.StageManager;
-import cn.oyzh.i18n.I18nHelper;
 import javafx.fxml.FXML;
 import javafx.stage.Modality;
 import javafx.stage.WindowEvent;
 
-import java.awt.Desktop;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -36,7 +32,11 @@ import java.util.Locale;
 import java.util.function.Consumer;
 
 /**
- * JDBC 已安装驱动管理页。
+ * 驱动管理页：JDBC 驱动与各协议驱动在同一张列表里管理。
+ *
+ * <p>列表列出清单里的全部驱动（不是只列已安装的），每行给出已安装的全部版本
+ * 与清单要求的版本，状态直接落在已安装 / 未安装 / 需升级三档上。行内两个动作：
+ * 安装或升级（装清单声明的那个版本）、列表（看已安装版本，在那里打开 / 验证 / 移除）。</p>
  *
  * @author oyzh
  * @since 2026-11-29
@@ -49,18 +49,8 @@ import java.util.function.Consumer;
 )
 public class ShellDriverController extends StageController {
 
-//    /**
-//     * 打开页面时需要提示的缺失驱动名称。
-//     */
-//    public static final String PROP_MISSING_DRIVER = "missingDriver";
-//
-//    /**
-//     * 打开页面时缺失驱动的数据库类型。
-//     */
-//    public static final String PROP_MISSING_DRIVER_TYPE = "missingDriverType";
-
     @FXML
-    private ShellDriverInstalledTableView driverTable;
+    private ShellDriverUnifiedTableView driverTable;
 
     @FXML
     private ClearableTextField searchField;
@@ -73,12 +63,7 @@ public class ShellDriverController extends StageController {
 
     private final JdbcDriverManager driverManager = ShellJdbcDriverContext.MANAGER;
 
-    private List<ShellDriverVersionItem> allItems = new ArrayList<>();
-
-//    /**
-//     * 当前缺失驱动类型，仅用于下一次安装页预选。
-//     */
-//    private String missingDriverType;
+    private List<ShellDriverItem> allItems = new ArrayList<>();
 
     /**
      * 打开驱动导入页面。
@@ -87,10 +72,7 @@ public class ShellDriverController extends StageController {
     private void importJar() {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellDriverImportController.class, this.getWindow());
-            adapter.setProp("onImported", (Consumer<JdbcDriver>) driver -> {
-                this.refresh();
-                this.select(driver);
-            });
+            adapter.setProp("onImported", (Consumer<Object>) value -> this.refresh());
             adapter.display();
         } catch (Exception ex) {
             JulLog.debug("open driver import page failed", ex);
@@ -99,18 +81,29 @@ public class ShellDriverController extends StageController {
     }
 
     /**
-     * 打开驱动类型与版本选择页面。
+     * 打开驱动类型与版本选择页面（工具栏「安装」）。
      */
     @FXML
     private void install() {
+        this.openInstall(this.driverTable.getSelectedItem());
+    }
+
+    /**
+     * 打开安装页，并预选指定的驱动。
+     *
+     * <p>行内「安装 / 升级」与工具栏「安装」都走这里：安装页默认选中当前这一行的驱动，
+     * 版本默认取清单声明的版本（JDBC 可再挑仓库里的其它版本，协议只列声明的版本）。</p>
+     *
+     * @param item 预选驱动行，可为空
+     */
+    private void openInstall(ShellDriverItem item) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellDriverInstallController.class, this.getWindow());
+            if (item != null) {
+                adapter.setProp(ShellDriverInstallController.PROP_DRIVER_ID, item.getId());
+                adapter.setProp(ShellDriverInstallController.PROP_DRIVER_TYPE, item.getType());
+            }
             adapter.setProp("onInstalled", (Consumer<Object>) value -> this.refresh());
-//            if (StringUtil.isNotBlank(this.missingDriverType)) {
-//                adapter.setProp(
-//                        ShellDriverInstallController.PROP_DRIVER_TYPE,
-//                        this.missingDriverType);
-//            }
             adapter.display();
         } catch (Exception ex) {
             JulLog.debug("open driver install page failed", ex);
@@ -119,45 +112,32 @@ public class ShellDriverController extends StageController {
     }
 
     /**
-     * 打开版本
-     *
-     * @param item 参数
-     */
-    private void openVersion(ShellDriverVersionItem item) {
-        Path versionDir = item == null ? null
-                : ShellJdbcDriverContext.REGISTRY.versionDir(item.getDriver(), item.getVersion());
-        if (versionDir == null) {
-            return;
-        }
-        try {
-            Desktop.getDesktop().open(versionDir.toFile());
-        } catch (Exception ex) {
-            JulLog.debug("open driver directory failed", ex);
-            MessageBox.error(ShellI18nHelper.driverOpenDirFail(this.message(ex)), this.getWindow());
-        }
-    }
-
-    /**
-     * 刷新已安装驱动列表。
+     * 刷新驱动列表：清单里的全部 JDBC 驱动与协议驱动各占一行。
      */
     @FXML
     private void refresh() {
-        List<ShellDriverVersionItem> items = new ArrayList<>();
+        List<ShellDriverItem> items = new ArrayList<>();
         for (JdbcDriver driver : this.driverManager.list()) {
-            for (JdbcDriverVersion version : driver.getVersions()) {
-                if (version.isInstalled()) {
-                    items.add(new ShellDriverVersionItem(driver, version));
-                }
-            }
+            items.add(ShellDriverItem.of(driver));
         }
-        items.sort(Comparator.comparing(ShellDriverVersionItem::getType,
-                        Comparator.nullsLast(String::compareTo))
-                .thenComparing(ShellDriverVersionItem::getName, Comparator.nullsLast(String::compareTo))
-                .thenComparing(ShellDriverVersionItem::getVersionText,
-                        Comparator.nullsLast(String::compareTo)));
+        ShellProtocolDriverRegistry registry = ShellProtocolDriverRegistry.INSTANCE;
+        for (DriverPackage driverPackage : registry.drivers()) {
+            List<ShellProtocolDriverRegistry.ExternalVersion> versions =
+                    registry.installedVersions(driverPackage);
+            List<String> values = new ArrayList<>();
+            for (ShellProtocolDriverRegistry.ExternalVersion version : versions) {
+                values.add(version.version());
+            }
+            String source = versions.isEmpty() ? null
+                    : ShellProtocolDriverRegistry.sourceOf(versions.getFirst());
+            items.add(ShellDriverItem.of(driverPackage, registry.check(driverPackage),
+                    values, source));
+        }
+        // 数据库驱动在前、协议驱动在后，同组内按类型与名称排序
+        items.sort(Comparator.comparing(ShellDriverItem::getSortKey,
+                Comparator.nullsLast(String::compareTo)));
         this.allItems = items;
         this.applyFilter();
-        this.updateOverview();
     }
 
     @Override
@@ -169,27 +149,21 @@ public class ShellDriverController extends StageController {
     @Override
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
-//        this.missingDriverType = this.getProp(PROP_MISSING_DRIVER_TYPE);
-        ShellDriverInstalledActionTableColumn.setRemoveAction(this::removeVersion);
-        ShellDriverInstalledActionTableColumn.setVerifyAction(this::verifyVersion);
-        ShellDriverInstalledActionTableColumn.setOpenAction(this::openVersion);
+        ShellDriverActionTableColumn.setInstallAction(this::installItem);
+        ShellDriverActionTableColumn.setListAction(this::openVersionList);
         this.installButton.setDisable(false);
+        this.driverTable.setOnMouseClicked(mouseEvent -> {
+            if (mouseEvent.getClickCount() == 2) {
+                ShellDriverItem item = this.driverTable.getSelectedItem();
+                if (item != null) {
+                    this.openVersionList(item);
+                }
+            }
+        });
         this.refresh();
-//        FXUtil.runLater(this::showPendingDriverTip);
         this.stage.switchOnTab();
         this.stage.hideOnEscape();
     }
-
-//    /**
-//     * 消费打开页面时附带的缺失驱动属性。
-//     */
-//    public void showPendingDriverTip() {
-//        this.missingDriverType = this.removeProp(PROP_MISSING_DRIVER_TYPE);
-//        String missingDriver = this.removeProp(PROP_MISSING_DRIVER);
-//        if (StringUtil.isNotBlank(missingDriver)) {
-//            MessageBox.warn(ShellI18nHelper.driverNotInstalled(missingDriver), this.getWindow());
-//        }
-//    }
 
     @Override
     public String getViewTitle() {
@@ -197,11 +171,12 @@ public class ShellDriverController extends StageController {
     }
 
     /**
-     * 更新Overview
+     * 更新Overview：只统计已安装且版本一致的驱动。
      */
     private void updateOverview() {
         if (this.installedCountLabel != null) {
-            this.installedCountLabel.text(String.valueOf(this.allItems.size()));
+            long installed = this.allItems.stream().filter(ShellDriverItem::isInstalled).count();
+            this.installedCountLabel.text(String.valueOf(installed));
         }
     }
 
@@ -211,19 +186,22 @@ public class ShellDriverController extends StageController {
     private void applyFilter() {
         String keyword = this.searchField == null ? "" : this.searchField.getText();
         String lower = keyword == null ? "" : keyword.trim().toLowerCase(Locale.ROOT);
-        ShellDriverVersionItem selected = this.driverTable == null ? null : this.driverTable.getSelectedItem();
-        List<ShellDriverVersionItem> filtered;
+        ShellDriverItem selected = this.driverTable == null ? null : this.driverTable.getSelectedItem();
+        List<ShellDriverItem> filtered;
         if (lower.isEmpty()) {
             filtered = new ArrayList<>(this.allItems);
         } else {
             filtered = this.allItems.stream().filter(item ->
                     contains(item.getType(), lower)
                             || contains(item.getName(), lower)
-                            || contains(item.getVersionText(), lower)
+                            || contains(item.getInstalledText(), lower)
+                            || contains(item.getRequiredText(), lower)
                             || contains(item.getDriverClass(), lower)
-                            || contains(item.getDriver().getMaven(), lower)
-                            || item.getDriver().getAliases().stream()
-                            .anyMatch(alias -> contains(alias, lower))).toList();
+                            || contains(item.getMaven(), lower)
+                            || item.getTags().stream().anyMatch(tag -> contains(tag, lower))
+                            || item.getVendors().stream().anyMatch(vendor -> contains(vendor, lower))
+                            || (!item.isProtocol() && item.getDriver().getAliases().stream()
+                            .anyMatch(alias -> contains(alias, lower)))).toList();
         }
         this.driverTable.setItem(filtered);
         if (selected != null && filtered.contains(selected)) {
@@ -244,77 +222,108 @@ public class ShellDriverController extends StageController {
     }
 
     /**
-     * 查询
+     * 行内「安装 / 升级」：打开安装页并预选该驱动。
      *
-     * @param driver 参数
-     */
-    private void select(JdbcDriver driver) {
-        if (driver == null) {
-            return;
-        }
-        for (ShellDriverVersionItem item : this.allItems) {
-            if (driver.getId().equals(item.getDriver().getId())) {
-                this.driverTable.getSelectionModel().select(item);
-                return;
-            }
-        }
-    }
-
-    /**
-     * 删除版本
+     * <p>安装动作不在这里就地做——安装页会把默认版本落在清单声明的版本上，
+     * 用户能看到坐标与版本再确认一次。</p>
      *
-     * @param item 参数
+     * @param item 驱动行
      */
-    private void removeVersion(ShellDriverVersionItem item) {
+    private void installItem(ShellDriverItem item) {
         if (item == null) {
             return;
         }
-        String label = item.getName() + " " + item.getVersionText();
-        int activeConnections = this.driverManager.activeConnectionCount(
-                item.getDriver().getId(), item.getVersion().getSource(),
-                item.getVersion().getVersion());
-        if (activeConnections > 0) {
-            MessageBox.warn(ShellI18nHelper.driverInUse(activeConnections), this.getWindow());
-            return;
-        }
-        if (!MessageBox.confirm(ShellI18nHelper.driverConfirmRemove(label), this.getWindow())) {
-            return;
-        }
-        if (this.driverManager.removeVersion(item.getDriver(), item.getVersion().getVersion(),
-                item.getVersion().getSource())) {
-            this.refresh();
-        } else {
-            MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
-        }
+        this.openInstall(item);
     }
 
+    // 已由「打开安装页」取代：行内安装不再就地下载，统一走安装页确认版本，待清理
+    //
+    // /**
+    //  * 安装或升级 JDBC 驱动。
+    //  *
+    //  * @param item 驱动行
+    //  */
+    // private void installJdbc(ShellDriverItem item) {
+    //     String version = item.getRequired();
+    //     if (StringUtil.isBlank(version) || item.getDriver() == null) {
+    //         return;
+    //     }
+    //     this.driverTable.setDisable(true);
+    //     ThreadUtil.start(() -> {
+    //         try {
+    //             this.driverManager.install(item.getDriver(), version, null);
+    //             FXUtil.runLater(() -> {
+    //                 this.refresh();
+    //                 this.driverTable.setDisable(false);
+    //                 MessageBox.okToast(ShellI18nHelper.driverInstallSuccess(), this.getWindow());
+    //             });
+    //         } catch (Exception ex) {
+    //             JulLog.warn("install jdbc driver failed: " + item.getId(), ex);
+    //             FXUtil.runLater(() -> {
+    //                 this.driverTable.setDisable(false);
+    //                 MessageBox.error(ShellI18nHelper.driverInstallFail(this.message(ex)),
+    //                         this.getWindow());
+    //             });
+    //         }
+    //     });
+    // }
+    //
+    // /**
+    //  * 安装或升级协议驱动。
+    //  *
+    //  * @param item 驱动行
+    //  */
+    // private void installProtocol(ShellDriverItem item) {
+    //     DriverPackage driverPackage = item.getDriverPackage();
+    //     String version = item.getRequired();
+    //     if (driverPackage == null || StringUtil.isBlank(version)) {
+    //         return;
+    //     }
+    //     this.driverTable.setDisable(true);
+    //     ThreadUtil.start(() -> {
+    //         try {
+    //             DriverPackageInstaller.Installed installed =
+    //                     ShellProtocolDriverRegistry.INSTANCE.install(driverPackage, version, null);
+    //             // 装完驱动要让连接前的校验重新判定，否则本次会话仍用旧结论
+    //             for (String protocol : driverPackage.getProtocols()) {
+    //                 ShellProtocolDriverGuard.forget(protocol);
+    //             }
+    //             FXUtil.runLater(() -> {
+    //                 this.refresh();
+    //                 this.driverTable.setDisable(false);
+    //                 MessageBox.okToast(ShellI18nHelper.driverProtocolInstallDone(
+    //                         driverPackage.displayName(), installed.version()), this.getWindow());
+    //             });
+    //         } catch (Exception ex) {
+    //             JulLog.warn("install protocol driver failed: " + driverPackage.getId(), ex);
+    //             FXUtil.runLater(() -> {
+    //                 this.driverTable.setDisable(false);
+    //                 MessageBox.error(ShellI18nHelper.driverInstallFail(this.message(ex)),
+    //                         this.getWindow());
+    //             });
+    //         }
+    //     });
+    // }
+
     /**
-     * 验证版本
+     * 打开该驱动的已安装版本列表。
      *
-     * @param item 参数
+     * @param item 驱动行
      */
-    private void verifyVersion(ShellDriverVersionItem item) {
+    private void openVersionList(ShellDriverItem item) {
         if (item == null) {
             return;
         }
-        ThreadUtil.start(() -> {
-            try {
-                JdbcDriverManager.VerifyResult result = this.driverManager.verify(
-                        item.getDriver(), item.getVersion().getVersion(),
-                        item.getVersion().getSource());
-                FXUtil.runLater(() -> {
-                    if (result.success()) {
-                        MessageBox.info(ShellI18nHelper.driverVerifySuccess(result.message()), this.getWindow());
-                    } else {
-                        MessageBox.error(ShellI18nHelper.driverVerifyFail(result.message()), this.getWindow());
-                    }
-                });
-            } catch (Exception ex) {
-                JulLog.debug("verify driver version failed", ex);
-                FXUtil.runLater(() -> MessageBox.error(
-                        ShellI18nHelper.driverVerifyFail(message(ex)), this.getWindow()));
-            }
-        });
+        try {
+            StageAdapter adapter = StageManager.parseStage(
+                    ShellDriverVersionController.class, this.getWindow());
+            adapter.setProp(ShellDriverVersionController.PROP_DRIVER_ITEM, item);
+            adapter.setProp("onChanged", (Consumer<Object>) value -> this.refresh());
+            adapter.display();
+        } catch (Exception ex) {
+            JulLog.debug("open driver version page failed", ex);
+            MessageBox.error(this.message(ex), this.getWindow());
+        }
     }
 
     /**

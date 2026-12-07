@@ -1,23 +1,22 @@
 package cn.oyzh.easyshell.driver;
 
-import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.JSONObject;
-
+import cn.oyzh.common.driver.DriverArtifactResolver;
+import cn.oyzh.common.driver.DriverClassLoader;
+import cn.oyzh.common.driver.DriverCoordinate;
+import cn.oyzh.common.driver.DriverMirror;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.fx.db.DBDriverNotFoundException;
 import cn.oyzh.fx.db.conn.DBConnConfig;
 import cn.oyzh.fx.db.conn.DBConnManager;
-import cn.oyzh.fx.db.DBDriverNotFoundException;
 import cn.oyzh.fx.db.driver.JdbcDriver;
-import cn.oyzh.fx.db.driver.JdbcDriverArtifactResolver;
-import cn.oyzh.fx.db.driver.JdbcDriverClassLoader;
 import cn.oyzh.fx.db.driver.JdbcDriverConnection;
-import cn.oyzh.fx.db.driver.JdbcDriverCoordinate;
 import cn.oyzh.fx.db.driver.JdbcDriverManager;
-import cn.oyzh.fx.db.driver.JdbcDriverMirror;
 import cn.oyzh.fx.db.driver.JdbcDriverRegistry;
 import cn.oyzh.fx.db.driver.JdbcDriverUtil;
 import cn.oyzh.fx.db.driver.JdbcDriverVersion;
+import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONObject;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
@@ -42,8 +41,8 @@ import java.util.zip.ZipOutputStream;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
@@ -62,21 +61,21 @@ public class ShellJdbcDriverCoreTest {
      */
     @Test
     public void mavenCoordinateParsing() {
-        JdbcDriverCoordinate.Parsed parsed = JdbcDriverCoordinate.parse("com.mysql:mysql-connector-j:9.7.0");
+        DriverCoordinate.Parsed parsed = DriverCoordinate.parse("com.mysql:mysql-connector-j:9.7.0");
         assertNotNull(parsed);
         assertEquals("com.mysql", parsed.groupId());
         assertEquals("mysql-connector-j-9.7.0.jar", parsed.jarFileName());
         assertEquals("https://repo1.maven.org/maven2/com/mysql/mysql-connector-j/9.7.0/mysql-connector-j-9.7.0.jar",
-                JdbcDriverCoordinate.downloadUrl(null, "com.mysql:mysql-connector-j:9.7.0"));
+                DriverCoordinate.downloadUrl(null, "com.mysql:mysql-connector-j:9.7.0"));
         assertEquals("com.h2database:h2:2.5.252",
-                JdbcDriverCoordinate.withVersion("com.h2database:h2:2.4.240", "2.5.252"));
+                DriverCoordinate.withVersion("com.h2database:h2:2.4.240", "2.5.252"));
 
         assertEquals("clickhouse-jdbc-0.9.8-all.jar",
-                JdbcDriverCoordinate.jarFileName("com.clickhouse:clickhouse-jdbc:0.9.8@all"));
-        assertNull(JdbcDriverCoordinate.parse("../evil:artifact:1.0"));
-        assertNull(JdbcDriverCoordinate.downloadUrl("http://repo1.maven.org/maven2", "g:a:1"));
-        assertEquals("DM", JdbcDriverCoordinate.inferType("DmJdbcDriver8.jar", "dm.jdbc.driver.DmDriver"));
-        assertEquals("MYSQL", JdbcDriverCoordinate.inferType("mysql-connector-j-9.7.0.jar", "com.mysql.cj.jdbc.Driver"));
+                DriverCoordinate.jarFileName("com.clickhouse:clickhouse-jdbc:0.9.8@all"));
+        assertNull(DriverCoordinate.parse("../evil:artifact:1.0"));
+        assertNull(DriverCoordinate.downloadUrl("http://repo1.maven.org/maven2", "g:a:1"));
+        assertEquals("DM", JdbcDriverUtil.inferType("DmJdbcDriver8.jar", "dm.jdbc.driver.DmDriver"));
+        assertEquals("MYSQL", JdbcDriverUtil.inferType("mysql-connector-j-9.7.0.jar", "com.mysql.cj.jdbc.Driver"));
     }
 
     /**
@@ -93,7 +92,7 @@ public class ShellJdbcDriverCoreTest {
         Set<String> types = new java.util.HashSet<>();
         for (JdbcDriver driver : drivers) {
             types.add(driver.getType());
-            assertEquals(JdbcDriver.PROTOCOL_JDBC, driver.getProtocol());
+            assertEquals(List.of(JdbcDriver.PROTOCOL_JDBC), driver.getProtocols());
             assertFalse("seed drivers should not be installed by default", driver.isInstalled());
             assertNull("seed drivers should not declare notes", driver.getNotes());
         }
@@ -308,13 +307,13 @@ public class ShellJdbcDriverCoreTest {
                 """, JdbcDriver.class);
         assertNotNull(driver);
         assertEquals("declared", driver.getDependencyMode());
-        List<JdbcDriverArtifactResolver.ResolvedArtifact> artifacts =
-                JdbcDriverArtifactResolver.resolve(null, driver, "1.2.3",
+        List<DriverArtifactResolver.ResolvedArtifact> artifacts =
+                DriverArtifactResolver.resolve(null, driver, "1.2.3",
                         "com.example:driver:1.2.3", "driver-1.2.3.jar", List.of());
         assertEquals(List.of(
-                new JdbcDriverArtifactResolver.ResolvedArtifact(
+                new DriverArtifactResolver.ResolvedArtifact(
                         "com.example:extra:1.2.3@all", true),
-                new JdbcDriverArtifactResolver.ResolvedArtifact(
+                new DriverArtifactResolver.ResolvedArtifact(
                         "com.example:optional:1.2.3", false)
         ), artifacts);
     }
@@ -338,7 +337,7 @@ public class ShellJdbcDriverCoreTest {
         JdbcDriver driver = manager.importCustom("My Driver", source, "example.MyDriver", "MYSQL");
 
         assertTrue(driver.isCustom());
-        assertEquals(JdbcDriver.PROTOCOL_JDBC, driver.getProtocol());
+        assertEquals(List.of(JdbcDriver.PROTOCOL_JDBC), driver.getProtocols());
         assertNull(driver.getJdkTarget());
         assertEquals("example.MyDriver", driver.getDriverClass());
         assertEquals("1.2.3", driver.getCurrentVersion());
@@ -349,8 +348,8 @@ public class ShellJdbcDriverCoreTest {
         assertEquals("MYSQL-local-1.2.3", versionDir.getFileName().toString());
         assertTrue(Files.isRegularFile(versionDir.resolve("my-driver-1.2.3.jar")));
         assertTrue(Files.isRegularFile(versionDir.resolve(JdbcDriverRegistry.METADATA_FILE)));
-        assertEquals(JdbcDriver.PROTOCOL_JDBC, JSON.parseObject(Files.readString(
-                versionDir.resolve(JdbcDriverRegistry.METADATA_FILE))).getString("protocol"));
+        assertEquals(List.of(JdbcDriver.PROTOCOL_JDBC), JSON.parseObject(Files.readString(
+                versionDir.resolve(JdbcDriverRegistry.METADATA_FILE))).getList("protocols", String.class));
         assertNotNull(JdbcDriverRegistry.findById(manager.list(), driver.getId()));
     }
 
@@ -393,11 +392,11 @@ public class ShellJdbcDriverCoreTest {
      */
     @Test
     public void classLoaderKeepsJdkInterfacesInParent() throws Exception {
-        JdbcDriverClassLoader loader = new JdbcDriverClassLoader(new java.net.URL[0]);
-        assertEquals(JdbcDriverClassLoader.class.getClassLoader().loadClass("java.sql.Driver"),
+        DriverClassLoader loader = new DriverClassLoader(new java.net.URL[0]);
+        assertEquals(DriverClassLoader.class.getClassLoader().loadClass("java.sql.Driver"),
                 Class.forName("java.sql.Driver", false, loader));
         assertFalse(java.sql.Driver.class.getClassLoader() == loader);
-        assertEquals(JdbcDriverClassLoader.class.getClassLoader().loadClass("com.mysql.cj.jdbc.Driver"),
+        assertEquals(DriverClassLoader.class.getClassLoader().loadClass("com.mysql.cj.jdbc.Driver"),
                 Class.forName("com.mysql.cj.jdbc.Driver", false, loader));
         try {
             Class.forName("com.example.NotExistsDriver", false, loader);
@@ -417,15 +416,15 @@ public class ShellJdbcDriverCoreTest {
     public void mirrorsLoadFromDriverManifest() throws Exception {
         Path dir = temporaryFolder.newFolder("drivers-mirrors").toPath();
         JdbcDriverRegistry registry = new JdbcDriverRegistry(dir, ShellJdbcDriverContext.SEED_RESOURCE);
-        List<JdbcDriverMirror> mirrors = registry.mirrors();
+        List<DriverMirror> mirrors = registry.mirrors();
         assertEquals(11, mirrors.size());
-        assertEquals(6, mirrors.stream().filter(JdbcDriverMirror::domestic).count());
+        assertEquals(6, mirrors.stream().filter(DriverMirror::domestic).count());
         assertTrue(mirrors.stream().anyMatch(mirror ->
                 "aliyun-public".equals(mirror.name())));
         assertTrue(mirrors.stream().anyMatch(mirror ->
                 "google-central-asia".equals(mirror.name())));
         assertTrue(mirrors.stream().anyMatch(mirror ->
-                JdbcDriverCoordinate.DEFAULT_REGISTRY_BASE.equals(mirror.baseUrl())));
+                DriverCoordinate.DEFAULT_REGISTRY_BASE.equals(mirror.baseUrl())));
     }
 
     /**
@@ -760,7 +759,7 @@ public class ShellJdbcDriverCoreTest {
 
         JdbcDriverVersion metadata = new JdbcDriverVersion();
         metadata.setVersion(version);
-        metadata.setCoordinate(JdbcDriverCoordinate.withVersion(seed.getMaven(), version));
+        metadata.setCoordinate(DriverCoordinate.withVersion(seed.getMaven(), version));
         metadata.setDriverClass(ContextAwareDriver.class.getName());
         metadata.setSource(JdbcDriverVersion.SOURCE_REMOTE);
         metadata.setJarFile(jarName);
@@ -774,13 +773,13 @@ public class ShellJdbcDriverCoreTest {
 
         ContextAwareDriver.CONSTRUCTOR_CONTEXT.set(null);
         assertTrue(manager.verify(driver, version, JdbcDriverVersion.SOURCE_REMOTE).success());
-        assertTrue(ContextAwareDriver.CONSTRUCTOR_CONTEXT.get() instanceof JdbcDriverClassLoader);
+        assertTrue(ContextAwareDriver.CONSTRUCTOR_CONTEXT.get() instanceof DriverClassLoader);
         assertSame(original, thread.getContextClassLoader());
 
         ContextAwareDriver.CONNECT_CONTEXT.set(null);
         assertNull(manager.connect(driver, version, JdbcDriverVersion.SOURCE_REMOTE,
                 "jdbc:context-aware:test", new Properties()));
-        assertTrue(ContextAwareDriver.CONNECT_CONTEXT.get() instanceof JdbcDriverClassLoader);
+        assertTrue(ContextAwareDriver.CONNECT_CONTEXT.get() instanceof DriverClassLoader);
         assertSame(original, thread.getContextClassLoader());
 
         try {
@@ -920,7 +919,7 @@ public class ShellJdbcDriverCoreTest {
         JdbcDriverVersion metadata = new JdbcDriverVersion();
         metadata.setVersion(version);
         metadata.setCoordinate(driver.getMaven() == null ? null
-                : JdbcDriverCoordinate.withVersion(driver.getMaven(), version));
+                : DriverCoordinate.withVersion(driver.getMaven(), version));
         metadata.setDriverClass(driver.getDriverClass());
         metadata.setSource(JdbcDriverVersion.SOURCE_REMOTE);
         metadata.setJarFile(jars.get(0));

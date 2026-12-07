@@ -1,0 +1,556 @@
+package cn.oyzh.easyshell.driver;
+
+import cn.oyzh.common.driver.DriverArtifactResolver;
+import cn.oyzh.common.driver.DriverJars;
+import cn.oyzh.common.driver.DriverLayout;
+import cn.oyzh.common.driver.DriverLibrary;
+import cn.oyzh.common.driver.DriverPackage;
+import cn.oyzh.common.driver.DriverPackageInstaller;
+import cn.oyzh.common.driver.DriverPackages;
+import cn.oyzh.common.driver.DriverVersionCheck;
+import cn.oyzh.common.driver.DriverVersionEntry;
+import cn.oyzh.common.driver.DriverVersionStatus;
+import cn.oyzh.common.driver.DriverVersions;
+import cn.oyzh.common.log.JulLog;
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.ShellConst;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
+import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONArray;
+import com.alibaba.fastjson2.JSONObject;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
+
+/**
+ * 非 JDBC 协议驱动的清单与版本一致性检查。
+ *
+ * <p>清单与 JDBC 驱动共用 {@code /driver/drivers.json}，其中 {@code protocols}
+ * 段按协议逐条声明绑定版本与所需类库。协议驱动不随应用发布（应用只在编译期
+ * 引用 provider，打包时移除），所以「已安装版本」只认驱动目录里的元数据：
+ * 目录不存在即未安装。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-07
+ */
+public final class ShellProtocolDriverRegistry {
+
+    /**
+     * 单例。
+     */
+    public static final ShellProtocolDriverRegistry INSTANCE = new ShellProtocolDriverRegistry();
+
+    /**
+     * 驱动目录。
+     */
+    private final Path driversDir;
+
+    /**
+     * 已解析的协议驱动清单。
+     */
+    private volatile List<DriverPackage> drivers;
+
+    /**
+     * 构造ShellProtocolDriverRegistry实例
+     */
+    private ShellProtocolDriverRegistry() {
+        this(Path.of(ShellConst.getDriverPath()));
+    }
+
+    /**
+     * 指定驱动目录构造实例，供测试替换为临时目录。
+     *
+     * @param driversDir 驱动根目录
+     */
+    ShellProtocolDriverRegistry(Path driversDir) {
+        this.driversDir = driversDir;
+    }
+
+    /**
+     * 获取全部协议驱动，一个协议一条声明。
+     *
+     * @return 协议驱动列表
+     */
+    public List<DriverPackage> drivers() {
+        if (this.drivers == null) {
+            synchronized (this) {
+                if (this.drivers == null) {
+                    this.drivers = List.copyOf(this.readDrivers());
+                }
+            }
+        }
+        return this.drivers;
+    }
+
+    /**
+     * 按协议查找协议驱动。
+     *
+     * @param protocol 协议标识
+     * @return 协议驱动，未配置返回 null
+     */
+    public DriverPackage findByProtocol(String protocol) {
+        return DriverPackages.findByProtocol(this.drivers(), protocol);
+    }
+
+    /**
+     * 按协议驱动标识查找。
+     *
+     * @param id 协议驱动标识
+     * @return 协议驱动，未配置返回 null
+     */
+    public DriverPackage findById(String id) {
+        if (StringUtil.isBlank(id)) {
+            return null;
+        }
+        for (DriverPackage driverPackage : this.drivers()) {
+            if (id.equalsIgnoreCase(driverPackage.getId())) {
+                return driverPackage;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 全部协议驱动的版本一致性结论。
+     *
+     * @return 结论列表
+     */
+    public List<DriverVersionCheck> checks() {
+        List<DriverVersionCheck> checks = new ArrayList<>();
+        for (DriverPackage driverPackage : this.drivers()) {
+            checks.add(this.check(driverPackage));
+        }
+        return checks;
+    }
+
+    /**
+     * 单个协议驱动的版本一致性结论。
+     *
+     * <p>同一协议可以并存多个版本，判定取代表版本：与应用期望一致的优先，
+     * 没有就取最高的（见 {@link DriverPackages#chooseInstalled}）。</p>
+     *
+     * @param driverPackage 协议驱动
+     * @return 结论
+     */
+    public DriverVersionCheck check(DriverPackage driverPackage) {
+        if (driverPackage == null) {
+            return null;
+        }
+        List<String> versions = new ArrayList<>();
+        for (ExternalVersion external : this.installedVersions(driverPackage)) {
+            versions.add(external.version());
+        }
+        String installed = DriverPackages.chooseInstalled(driverPackage.getVersion(),
+                driverPackage.versionPolicy(), versions);
+        // 只认驱动目录：协议类库不随应用发布，没装就是未安装
+        return DriverPackages.check(driverPackage, installed);
+    }
+
+    /**
+     * 已为协议驱动装好的全部外部版本目录，按版本从高到低。
+     *
+     * @param driverPackage 协议驱动
+     * @return 版本目录信息，未安装返回空列表
+     */
+    public List<ExternalVersion> installedVersions(DriverPackage driverPackage) {
+        if (driverPackage == null || !Files.isDirectory(this.driversDir)) {
+            return List.of();
+        }
+        List<Match> exact = new ArrayList<>();
+        List<Match> loose = new ArrayList<>();
+        try (Stream<Path> stream = Files.list(this.driversDir)) {
+            for (Path dir : stream.filter(Files::isDirectory).toList()) {
+                Match match = this.readExternalVersion(driverPackage, dir);
+                if (match == null) {
+                    continue;
+                }
+                (match.exact() ? exact : loose).add(match);
+            }
+        } catch (IOException ex) {
+            JulLog.debug("scan protocol driver directories failed", ex);
+            return List.of();
+        }
+        // 标识精确命中时忽略「单协议目录」：同一个 jar 可能被别的协议目录误认成自己的版本
+        List<Match> candidates = exact.isEmpty() ? loose : exact;
+        List<ExternalVersion> versions = new ArrayList<>();
+        for (Match match : candidates) {
+            versions.add(match.version());
+        }
+        versions.sort((left, right) -> {
+            int compare = DriverVersions.compare(right.version(), left.version());
+            return compare != 0 ? compare : Long.compare(right.installedAt(), left.installedAt());
+        });
+        return versions;
+    }
+
+    /**
+     * 已为协议驱动装好的代表版本目录。
+     *
+     * @param driverPackage 协议驱动
+     * @return 版本目录信息，未安装返回 null
+     */
+    public ExternalVersion installedVersion(DriverPackage driverPackage) {
+        List<ExternalVersion> versions = this.installedVersions(driverPackage);
+        return versions.isEmpty() ? null : versions.getFirst();
+    }
+
+    /**
+     * 下载并安装协议驱动，使用清单推荐版本。
+     *
+     * <p>仓库地址与镜像沿用 JDBC 驱动页的配置，保证两种驱动的下载来源一致。</p>
+     *
+     * @param driverPackage 协议驱动
+     * @param progress      进度回调，可为 null
+     * @return 安装结果
+     * @throws Exception 坐标非法、依赖解析或下载失败
+     */
+    public DriverPackageInstaller.Installed install(DriverPackage driverPackage,
+                                                     Consumer<String> progress) throws Exception {
+        return this.install(driverPackage,
+                driverPackage == null ? null : driverPackage.getVersion(), progress);
+    }
+
+    /**
+     * 下载并安装协议驱动的指定版本。
+     *
+     * @param driverPackage 协议驱动
+     * @param version       安装版本，必须在清单声明的版本内
+     * @param progress      进度回调，可为 null
+     * @return 安装结果
+     * @throws Exception 版本未声明、坐标非法、依赖解析或下载失败
+     */
+    public DriverPackageInstaller.Installed install(DriverPackage driverPackage, String version,
+                                                     Consumer<String> progress) throws Exception {
+        if (driverPackage == null) {
+            throw new IllegalArgumentException("driver package is required");
+        }
+        return DriverPackageInstaller.install(this.driversDir,
+                ShellJdbcDriverContext.REGISTRY.registryBase(),
+                ShellJdbcDriverContext.REGISTRY.mirrors(),
+                driverPackage, version, progress);
+    }
+
+    /**
+     * 查询协议的版本一致性结论。
+     *
+     * @param protocol 协议标识
+     * @return 结论，未配置该协议时返回 null
+     */
+    public DriverVersionCheck checkByProtocol(String protocol) {
+        // 连接类型先归一到协议，MinIO/COS/OSS/OBS 都落到 s3 上
+        return this.check(this.findByProtocol(protocolOf(protocol)));
+    }
+
+    /**
+     * 把连接类型归一到协议标识。
+     *
+     * <p>对象存储整族都是 {@code s3} 协议，MinIO、COS、OSS、OBS、RustFS 只是
+     * 不同后端；连接类型是用户看到的入口，协议才是决定依赖闭包的单位。</p>
+     *
+     * @param connectType 连接类型
+     * @return 协议标识
+     */
+    public static String protocolOf(String connectType) {
+        if (StringUtil.isBlank(connectType)) {
+            return "";
+        }
+        String type = connectType.trim().toLowerCase(Locale.ROOT);
+        return switch (type) {
+            case "s3", "minio", "cos", "oss", "obs", "rustfs" -> "s3";
+            default -> type;
+        };
+    }
+
+    /**
+     * 协议驱动的安装来源。
+     *
+     * @param driverPackage 协议驱动
+     * @return remote、local；未安装返回 null
+     */
+    public String sourceOf(DriverPackage driverPackage) {
+        ExternalVersion external = this.installedVersion(driverPackage);
+        return external == null ? null : sourceOf(external);
+    }
+
+    /**
+     * 版本目录的安装来源。
+     *
+     * @param external 版本目录信息
+     * @return remote、local
+     */
+    public static String sourceOf(ExternalVersion external) {
+        if (external == null || external.dir() == null) {
+            return null;
+        }
+        String name = external.dir().getFileName().toString();
+        return name.contains("-" + DriverVersionEntry.SOURCE_LOCAL + "-") ? "local" : "remote";
+    }
+
+    /**
+     * 移除协议驱动：删掉代表版本的目录。
+     *
+     * <p>只删驱动目录（{@code meta.json} 所在的版本目录），共享类库池里的 jar 保留：
+     * 同一个 jar 可能还被其他协议引用，删掉会让它们一起失效。</p>
+     *
+     * @param driverPackage 协议驱动
+     * @return 删除成功返回 true，未安装返回 false
+     * @throws IOException 删除失败
+     */
+    public boolean remove(DriverPackage driverPackage) throws IOException {
+        ExternalVersion external = this.installedVersion(driverPackage);
+        return external != null && this.remove(driverPackage, external.version());
+    }
+
+    /**
+     * 移除协议驱动的指定版本。
+     *
+     * @param driverPackage 协议驱动
+     * @param version       版本号
+     * @return 删除成功返回 true，该版本未安装返回 false
+     * @throws IOException 删除失败
+     */
+    public boolean remove(DriverPackage driverPackage, String version) throws IOException {
+        if (driverPackage == null || StringUtil.isBlank(version)) {
+            return false;
+        }
+        ExternalVersion target = null;
+        for (ExternalVersion external : this.installedVersions(driverPackage)) {
+            if (version.trim().equals(external.version())) {
+                target = external;
+                break;
+            }
+        }
+        if (target == null || target.dir() == null) {
+            return false;
+        }
+        Path dir = target.dir().toAbsolutePath().normalize();
+        Path root = this.driversDir.toAbsolutePath().normalize();
+        // 只允许删除驱动根目录内的版本目录，避免误删别处
+        if (!dir.startsWith(root) || dir.equals(root)) {
+            throw new IOException("refuse to remove directory outside drivers root: " + dir);
+        }
+        DriverPackageInstaller.deleteDirectory(dir);
+        JulLog.info("removed protocol driver: " + driverPackage.getId() + ", " + version
+                + ", " + dir.getFileName());
+        return true;
+    }
+
+    /**
+     * 导入本地的协议驱动。
+     *
+     * <p>协议类库与应用编译期版本强绑定，因此本地导入只接受清单声明的版本：
+     * 版本不一致直接拒绝，避免导入一份用不了的 jar。jar 会放进共享类库池，
+     * 包目录只写元数据。</p>
+     *
+     * @param driverPackage 协议驱动
+     * @param source        本地 jar 或包含 jar 的目录
+     * @param driverClass   驱动类，可为空
+     * @return 导入结果
+     * @throws Exception 文件缺失、版本不一致或写入失败
+     */
+    public DriverPackageInstaller.Installed importLocal(DriverPackage driverPackage, Path source,
+                                                        String driverClass) throws Exception {
+        if (driverPackage == null || StringUtil.isBlank(driverPackage.getId())) {
+            throw new IllegalArgumentException("invalid driver package");
+        }
+        if (source == null || !Files.exists(source)) {
+            throw new IllegalArgumentException("driver file not found: " + source);
+        }
+        String version = this.detectVersion(driverPackage, source);
+        Path jar = version == null ? null : this.mainJar(source, version);
+        if (jar == null) {
+            throw new IllegalStateException(ShellI18nHelper.driverImportVersionOnly(
+                    String.join("/", driverPackage.declaredVersions())));
+        }
+        String coordinate = DriverPackageInstaller.coordinate(driverPackage, version);
+        Path target = DriverLibrary.path(this.driversDir, coordinate);
+        if (target == null) {
+            throw new IllegalStateException("invalid driver package coordinate: " + coordinate);
+        }
+        Files.createDirectories(target.getParent());
+        Files.copy(jar, target, StandardCopyOption.REPLACE_EXISTING);
+        Path versionDir = DriverLayout.versionDir(this.driversDir, driverPackage.getId(),
+                DriverVersionEntry.SOURCE_LOCAL, version, driverPackage.getJdkTarget());
+        Files.createDirectories(versionDir);
+        JSONObject metadata = DriverPackageInstaller.metadata(driverPackage, version, coordinate,
+                target.getFileName().toString(),
+                List.of(new DriverArtifactResolver.ResolvedArtifact(coordinate, true)),
+                this.driversDir, DriverVersionEntry.SOURCE_LOCAL);
+        DriverPackageInstaller.writeMetadata(versionDir, metadata);
+        JulLog.info("imported protocol driver: " + driverPackage.getId() + ", " + version);
+        return new DriverPackageInstaller.Installed(versionDir, version, coordinate,
+                target.getFileName().toString(),
+                List.of(target.getFileName().toString()), 0, 1);
+    }
+
+    /**
+     * 从本地文件中挑出与清单声明版本一致的主制品版本。
+     *
+     * @param driverPackage 协议驱动
+     * @param source        本地文件或目录
+     * @return 命中的声明版本，未命中返回 null
+     * @throws IOException 读取目录失败
+     */
+    private String detectVersion(DriverPackage driverPackage, Path source) throws IOException {
+        List<Path> jars = this.listJars(source);
+        for (String declared : driverPackage.declaredVersions()) {
+            for (Path jar : jars) {
+                String actual = DriverJars.readVersion(jar);
+                if (StringUtil.isNotBlank(actual)
+                        && DriverVersions.compare(actual, declared) == 0) {
+                    return declared;
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 列出本地文件或目录中的 jar。
+     *
+     * @param source 本地文件或目录
+     * @return jar 列表
+     * @throws IOException 读取目录失败
+     */
+    private List<Path> listJars(Path source) throws IOException {
+        List<Path> jars = new ArrayList<>();
+        if (Files.isDirectory(source)) {
+            try (Stream<Path> stream = Files.list(source)) {
+                stream.filter(Files::isRegularFile)
+                        .filter(path -> path.getFileName().toString()
+                                .toLowerCase(Locale.ROOT).endsWith(".jar"))
+                        .forEach(jars::add);
+            }
+        } else {
+            jars.add(source);
+        }
+        return jars;
+    }
+
+    /**
+     * 从本地文件或目录中挑出与指定版本一致的主制品。
+     *
+     * @param source   本地文件或目录
+     * @param expected 绑定版本
+     * @return 主制品 jar，未找到返回 null
+     * @throws IOException 读取目录失败
+     */
+    private Path mainJar(Path source, String expected) throws IOException {
+        for (Path jar : this.listJars(source)) {
+            String actual = DriverJars.readVersion(jar);
+            if (StringUtil.isNotBlank(actual)
+                    && DriverVersions.compare(actual, expected) == 0) {
+                return jar;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 读取单个目录的版本，目录与协议驱动不匹配时返回 null。
+     *
+     * @param driverPackage 协议驱动
+     * @param dir           版本目录
+     * @return 匹配结果，不匹配返回 null
+     */
+    private Match readExternalVersion(DriverPackage driverPackage, Path dir) {
+        JSONObject root = DriverPackageInstaller.readMetadata(dir);
+        if (root == null) {
+            return null;
+        }
+        String version = root.getString("version");
+        if (StringUtil.isBlank(version)) {
+            return null;
+        }
+        String id = root.getString("id");
+        boolean exact = driverPackage.getId().equalsIgnoreCase(id);
+        // 共享目录不能充当其中某一个协议的已安装版本
+        if (!exact && !isSingleProtocol(root, driverPackage)) {
+            return null;
+        }
+        ExternalVersion external = new ExternalVersion(version.trim(), dir,
+                root.getLongValue("installedAt"));
+        return new Match(external, exact);
+    }
+
+    /**
+     * 目录是否只服务这一个协议。
+     *
+     * <p>早期把 s3 与 http 写在同一个包里，目录里的 {@code protocols} 会是
+     * {@code ["s3","http"]}。这种共享目录只要命中协议就当作已安装，会让一个协议的
+     * 版本号被算到另一个协议头上（http 显示成 minio 的版本），所以标识对不上时
+     * 只接受单协议目录。</p>
+     *
+     * @param root          目录元数据
+     * @param driverPackage 协议驱动
+     * @return 单协议且命中返回 true
+     */
+    private static boolean isSingleProtocol(JSONObject root, DriverPackage driverPackage) {
+        JSONArray protocols = root.getJSONArray("protocols");
+        return protocols != null && protocols.size() == 1
+                && driverPackage.binds(protocols.getString(0));
+    }
+
+    /**
+     * 目录匹配结果。
+     *
+     * @param version 外部版本
+     * @param exact   是否按标识精确命中
+     */
+    private record Match(ExternalVersion version, boolean exact) {
+    }
+
+    /**
+     * 外部协议驱动的版本信息。
+     *
+     * @param version     版本号
+     * @param dir         版本目录
+     * @param installedAt 安装时间
+     */
+    public record ExternalVersion(String version, Path dir, long installedAt) {
+    }
+
+    /**
+     * 读取清单中的 protocols 段。
+     *
+     * @return 协议驱动列表
+     */
+    private List<DriverPackage> readDrivers() {
+        try (InputStream stream = this.getClass().getResourceAsStream(ShellJdbcDriverContext.SEED_RESOURCE)) {
+            if (stream == null) {
+                JulLog.warn("missing driver seed resource: " + ShellJdbcDriverContext.SEED_RESOURCE);
+                return List.of();
+            }
+            JSONObject root = JSON.parseObject(new String(stream.readAllBytes(), StandardCharsets.UTF_8));
+            JSONArray array = root.getJSONArray("protocols");
+            if (array == null || array.isEmpty()) {
+                return List.of();
+            }
+            List<DriverPackage> result = new ArrayList<>();
+            for (int i = 0; i < array.size(); i++) {
+                DriverPackage driverPackage = array.getObject(i, DriverPackage.class);
+                if (driverPackage == null || StringUtil.isBlank(driverPackage.getId())) {
+                    continue;
+                }
+                // 一个协议一条声明，id 即协议标识
+                if (driverPackage.getProtocols().isEmpty()) {
+                    driverPackage.setProtocols(List.of(driverPackage.getId()));
+                }
+                result.add(driverPackage);
+            }
+            return result;
+        } catch (IOException ex) {
+            JulLog.warn("read protocol drivers failed", ex);
+            return List.of();
+        }
+    }
+}

@@ -6,7 +6,9 @@ import cn.oyzh.easyshell.controller.driver.ShellDriverImportController;
 import cn.oyzh.easyshell.controller.driver.ShellDriverInstallController;
 import cn.oyzh.easyshell.fx.driver.ShellDriverSVGLabel;
 import cn.oyzh.easyshell.fx.driver.ShellDriverStatusTableColumn;
-import cn.oyzh.easyshell.fx.driver.ShellDriverInstalledTableView;
+import cn.oyzh.easyshell.fx.driver.ShellDriverActionTableColumn;
+import cn.oyzh.easyshell.fx.driver.ShellDriverUnifiedTableView;
+import cn.oyzh.easyshell.fx.driver.ShellDriverTagTableColumn;
 import cn.oyzh.easyshell.fx.driver.ShellDriverTypeComboBox;
 import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
@@ -23,6 +25,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
@@ -63,7 +66,21 @@ public class ShellDriverFxmlTest {
                 assertTrue(result.getController() instanceof ShellDriverController);
                 Field tableField = ShellDriverController.class.getDeclaredField("driverTable");
                 tableField.setAccessible(true);
-                assertTrue(tableField.get(result.getController()) instanceof ShellDriverInstalledTableView);
+                Object tableViewValue = tableField.get(result.getController());
+                assertTrue(tableViewValue instanceof ShellDriverUnifiedTableView);
+                // JDBC 与协议驱动共用一张表，不再拆成两张
+                javafx.scene.control.TableView<?> tableView = (javafx.scene.control.TableView<?>) tableViewValue;
+                assertEquals(8, tableView.getColumns().size());
+                // 协议列只显示协议标签，厂商只是后端、不再单独占标签
+                assertTrue(tableView.getColumns().get(1) instanceof ShellDriverTagTableColumn);
+                // 第 3、4 列是已安装版本与要求版本，都是普通文本列
+                assertTrue(tableView.getColumns().get(2) instanceof javafx.scene.control.TableColumn);
+                assertTrue(tableView.getColumns().get(3) instanceof javafx.scene.control.TableColumn);
+                // 状态列按已安装 / 未安装 / 需升级上色
+                assertTrue(tableView.getColumns().get(6)
+                        instanceof cn.oyzh.easyshell.fx.driver.ShellDriverUnifiedStatusTableColumn);
+                // 操作列两个动作：安装或升级、已安装版本列表
+                assertTrue(tableView.getColumns().get(7) instanceof ShellDriverActionTableColumn);
                 Field searchField = ShellDriverController.class.getDeclaredField("searchField");
                 searchField.setAccessible(true);
                 assertNotNull(searchField.get(result.getController()));
@@ -85,10 +102,10 @@ public class ShellDriverFxmlTest {
                 ShellDriverTypeComboBox inferredType = (ShellDriverTypeComboBox) typeCombo.get(importPage.getController());
                 ((cn.oyzh.easyshell.fx.driver.ShellDriverPathField) pathField.get(importPage.getController()))
                         .setText("/tmp/h2-1.4.200.jar");
-                assertEquals("H2", inferredType.value());
+                assertEquals("H2", inferredType.value().value());
                 ((cn.oyzh.easyshell.fx.driver.ShellDriverPathField) pathField.get(importPage.getController()))
                         .setText("/tmp/ojdbc11-23.26.4.0.0.jar");
-                assertEquals("ORACLE", inferredType.value());
+                assertEquals("ORACLE", inferredType.value().value());
 
                 FXMLResult installPage = FXMLLoaderExt.loadFromUrl("/fxml/driver/shellDriverInstall.fxml");
                 assertTrue(installPage.getController() instanceof ShellDriverInstallController);
@@ -99,8 +116,13 @@ public class ShellDriverFxmlTest {
                 progressLabel.setAccessible(true);
                 cn.oyzh.fx.plus.controls.label.FXLabel progress =
                         (cn.oyzh.fx.plus.controls.label.FXLabel) progressLabel.get(installPage.getController());
-                assertEquals(Region.USE_PREF_SIZE, progress.getMinWidth(), 0);
-                assertTrue(progress.isWrapText());
+                // 进度文案要能压缩，避免长文本把安装页撑宽
+                assertEquals(0, progress.getMinWidth(), 0);
+                assertFalse(progress.isWrapText());
+
+                FXMLResult versionPage = FXMLLoaderExt.loadFromUrl("/fxml/driver/shellDriverVersion.fxml");
+                assertTrue(versionPage.getController()
+                        instanceof cn.oyzh.easyshell.controller.driver.ShellDriverVersionController);
 
                 FXMLResult header = FXMLLoaderExt.loadFromUrl("/fxml/header.fxml");
                 assertTrue(header.getController() instanceof HeaderController);

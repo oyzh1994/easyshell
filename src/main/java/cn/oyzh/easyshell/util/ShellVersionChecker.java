@@ -10,15 +10,13 @@ import cn.oyzh.fx.plus.util.FXUtil;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import org.apache.http.client.config.RequestConfig;
-import org.apache.http.client.methods.CloseableHttpResponse;
-import org.apache.http.client.methods.HttpGet;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClients;
-import org.apache.http.util.EntityUtils;
 
 import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
@@ -31,6 +29,10 @@ import java.util.regex.Pattern;
  * beta、rc、preview 等版本会被忽略。</p>
  *
  * <p>检测本身不弹窗，结果缓存后由设置页的“检查更新”页面展示。</p>
+ *
+ * <p>HTTP 请求用 JDK 自带的 {@link HttpClient}，不引入任何第三方客户端：
+ * 版本检测在启动路径上，发行包已把协议驱动类库（okhttp 等）与 apache httpclient
+ * 移出，用了第三方客户端就会在缺类时把整条启动链路带崩。</p>
  *
  * @author oyzh
  * @since 2026-11-11
@@ -46,6 +48,24 @@ public final class ShellVersionChecker {
      * 启动后延迟检测时间，避免和主界面初始化争抢资源。
      */
     private static final long STARTUP_DELAY_MS = 2500;
+
+    /**
+     * 连接超时，5 秒足够 GitHub API 建链。
+     */
+    private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
+
+    /**
+     * 单次请求超时。
+     */
+    private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(10);
+
+    /**
+     * 版本检测专用 HTTP 客户端（JDK 实现，不依赖第三方库）。
+     */
+    private static final HttpClient CLIENT = HttpClient.newBuilder()
+            .connectTimeout(CONNECT_TIMEOUT)
+            .followRedirects(HttpClient.Redirect.NORMAL)
+            .build();
 
     /**
      * 自动启动检测每次进程只执行一次。
@@ -207,47 +227,42 @@ public final class ShellVersionChecker {
         if (StringUtil.isBlank(apiUrl)) {
             return null;
         }
-        RequestConfig config = RequestConfig.custom()
-                .setConnectTimeout(5000)
-                .setConnectionRequestTimeout(5000)
-                .setSocketTimeout(5000)
+        HttpRequest request = HttpRequest.newBuilder(URI.create(apiUrl))
+                .timeout(REQUEST_TIMEOUT)
+                .header("Accept", "application/vnd.github+json")
+                .header("User-Agent", "EasyShell-Version-Checker")
+                .GET()
                 .build();
-        HttpGet request = new HttpGet(apiUrl);
-        request.setConfig(config);
-        request.setHeader("Accept", "application/vnd.github+json");
-        request.setHeader("User-Agent", "EasyShell-Version-Checker");
-        try (CloseableHttpClient client = HttpClients.createDefault();
-             CloseableHttpResponse response = client.execute(request)) {
-            if (response.getStatusLine().getStatusCode() != 200 || response.getEntity() == null) {
-                return null;
-            }
-            String body = EntityUtils.toString(response.getEntity(), StandardCharsets.UTF_8);
-            JSONArray releases = JSON.parseArray(body);
-            if (releases == null) {
-                return null;
-            }
-            Release latest = null;
-            for (int i = 0; i < releases.size(); i++) {
-                JSONObject item = releases.getJSONObject(i);
-                if (item == null || item.getBooleanValue("draft") || item.getBooleanValue("prerelease")) {
-                    continue;
-                }
-                String tag = item.getString("tag_name");
-                if (!isStableVersion(tag)) {
-                    continue;
-                }
-                String version = normalizeVersion(tag);
-                String url = item.getString("html_url");
-                if (StringUtil.isBlank(url)) {
-                    url = releaseUrl;
-                }
-                Release candidate = new Release(version, tag, url);
-                if (latest == null || compareVersions(candidate.version(), latest.version()) > 0) {
-                    latest = candidate;
-                }
-            }
-            return latest;
+        HttpResponse<String> response = CLIENT.send(request,
+                HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        if (response.statusCode() != 200 || StringUtil.isBlank(response.body())) {
+            return null;
         }
+        JSONArray releases = JSON.parseArray(response.body());
+        if (releases == null) {
+            return null;
+        }
+        Release latest = null;
+        for (int i = 0; i < releases.size(); i++) {
+            JSONObject item = releases.getJSONObject(i);
+            if (item == null || item.getBooleanValue("draft") || item.getBooleanValue("prerelease")) {
+                continue;
+            }
+            String tag = item.getString("tag_name");
+            if (!isStableVersion(tag)) {
+                continue;
+            }
+            String version = normalizeVersion(tag);
+            String url = item.getString("html_url");
+            if (StringUtil.isBlank(url)) {
+                url = releaseUrl;
+            }
+            Release candidate = new Release(version, tag, url);
+            if (latest == null || compareVersions(candidate.version(), latest.version()) > 0) {
+                latest = candidate;
+            }
+        }
+        return latest;
     }
 
     /**

@@ -204,6 +204,13 @@
             <groupId>io.github.oyzh1994</groupId>
             <artifactId>base-mongodb</artifactId>
         </dependency>
+        <!-- https://mvnrepository.com/artifact/org.mongodb/mongodb-driver-sync -->
+        <dependency>
+            <groupId>org.mongodb</groupId>
+            <artifactId>mongodb-driver-sync</artifactId>
+            <version>${mongodb.version}</version>
+            <scope>provided</scope>
+        </dependency>
         <!-- Nashorn JS 引擎 (MongoDB Shell 脚本执行) -->
         <!-- https://mvnrepository.com/artifact/org.openjdk.nashorn/nashorn-core -->
         <dependency>
@@ -227,28 +234,32 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- Brotli 响应解压 -->
+        <!-- Brotli 响应解压（http 协议扩展驱动） -->
         <!-- https://mvnrepository.com/artifact/org.brotli/dec -->
+        <!-- 仅编译期使用，运行期由协议驱动 Provider 下载或导入，不进入发行包 -->
         <dependency>
             <groupId>org.brotli</groupId>
             <artifactId>dec</artifactId>
             <version>${brotli.version}</version>
+            <scope>provided</scope>
         </dependency>
 
-        <!-- 串口通信 -->
+        <!-- 串口通信（serial 协议驱动） -->
         <!-- https://mvnrepository.com/artifact/com.fazecast/jSerialComm -->
         <dependency>
             <groupId>com.fazecast</groupId>
             <artifactId>jSerialComm</artifactId>
             <version>${jSerialComm.version}</version>
+            <scope>provided</scope>
         </dependency>
 
-        <!-- smb客户端开始 -->
+        <!-- smb客户端开始（smb 协议驱动） -->
         <!-- https://mvnrepository.com/artifact/com.hierynomus/smbj -->
         <dependency>
             <groupId>com.hierynomus</groupId>
             <artifactId>smbj</artifactId>
             <version>${smbj.version}</version>
+            <scope>provided</scope>
             <exclusions>
                 <exclusion>
                     <groupId>org.bouncycastle</groupId>
@@ -321,11 +332,12 @@
         <!-- </dependency> -->
         <!-- &lt;!&ndash; s3协议结束 &ndash;&gt; -->
 
-        <!-- s3 v2协议开始（minio sdk） -->
+        <!-- s3 v2协议开始（minio sdk，s3 协议驱动） -->
         <dependency>
             <groupId>io.minio</groupId>
             <artifactId>minio</artifactId>
             <version>${minio.version}</version>
+            <scope>provided</scope>
             <exclusions>
                 <exclusion>
                     <groupId>com.squareup.okhttp3</groupId>
@@ -333,11 +345,12 @@
                 </exclusion>
             </exclusions>
         </dependency>
-        <!-- MinIO 9.x 的 Maven 元数据默认引用 okhttp 兼容层，显式引入 JVM 实现 -->
+        <!-- MinIO 9.x 的 Maven 元数据默认引用 okhttp 兼容层，显式引入 JVM 实现（s3/http 协议驱动） -->
         <dependency>
             <groupId>com.squareup.okhttp3</groupId>
             <artifactId>okhttp-jvm</artifactId>
             <version>${okhttp.version}</version>
+            <scope>provided</scope>
         </dependency>
         <!-- s3 v2协议结束 -->
 
@@ -469,26 +482,30 @@
         <!-- ssh协议结束 -->
 
         <!-- https://mvnrepository.com/artifact/commons-net/commons-net -->
+        <!-- telnet/rsh/rlogin/ftp 协议驱动：仅编译期使用，运行期由 Provider 下载 -->
         <dependency>
             <groupId>commons-net</groupId>
             <artifactId>commons-net</artifactId>
             <version>${commons-net.version}</version>
+            <scope>provided</scope>
         </dependency>
 
-        <!-- redis客户端 -->
+        <!-- redis客户端（redis 协议驱动） -->
         <!-- https://mvnrepository.com/artifact/redis.clients/jedis -->
         <dependency>
             <groupId>redis.clients</groupId>
             <artifactId>jedis</artifactId>
             <version>${jedis.version}</version>
+            <scope>provided</scope>
         </dependency>
 
-        <!-- valkey客户端 -->
+        <!-- valkey客户端（valkey 协议驱动） -->
         <!-- https://mvnrepository.com/artifact/io.valkey/valkey-java -->
         <dependency>
             <groupId>io.valkey</groupId>
             <artifactId>valkey-java</artifactId>
             <version>${valkey.version}</version>
+            <scope>provided</scope>
         </dependency>
 
         <!-- javax.annotation-api：生产代码和发布包无引用；仅测试链路 base-pkg -> maven-core -> sisu.inject 使用 -->
@@ -589,12 +606,13 @@
         </dependency>
         <!-- zookeeper协议结束 -->
 
-        <!-- webdav开始 -->
+        <!-- webdav开始（webdav 协议驱动） -->
         <!-- https://mvnrepository.com/artifact/com.github.lookfirst/sardine -->
         <dependency>
             <groupId>com.github.lookfirst</groupId>
             <artifactId>sardine</artifactId>
             <version>${sardine.version}</version>
+            <scope>provided</scope>
         </dependency>
         <!-- webdav结束 -->
 
@@ -835,6 +853,43 @@
                         <exclude>
                             <groupId>com.ibm.db2</groupId>
                             <artifactId>jcc</artifactId>
+                        </exclude>
+                        <!-- 协议驱动由 Provider 在运行期下载或导入，不进入发行包 -->
+                        <exclude>
+                            <groupId>org.brotli</groupId>
+                            <artifactId>dec</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>com.squareup.okhttp3</groupId>
+                            <artifactId>okhttp-jvm</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>io.minio</groupId>
+                            <artifactId>minio</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>com.hierynomus</groupId>
+                            <artifactId>smbj</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>redis.clients</groupId>
+                            <artifactId>jedis</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>io.valkey</groupId>
+                            <artifactId>valkey-java</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>com.fazecast</groupId>
+                            <artifactId>jSerialComm</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>com.github.lookfirst</groupId>
+                            <artifactId>sardine</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>commons-net</groupId>
+                            <artifactId>commons-net</artifactId>
                         </exclude>
                     </excludes>
                 </configuration>

@@ -1,10 +1,14 @@
 package cn.oyzh.easyshell.controller.driver;
 
+import cn.oyzh.common.driver.DriverPackage;
+import cn.oyzh.common.driver.DriverPackageInstaller;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
+import cn.oyzh.easyshell.driver.ShellProtocolDriverRegistry;
 import cn.oyzh.easyshell.fx.driver.ShellDriverPathField;
+import cn.oyzh.easyshell.fx.driver.ShellDriverTypeChoice;
 import cn.oyzh.easyshell.fx.driver.ShellDriverTypeComboBox;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.driver.JdbcDriver;
@@ -55,7 +59,7 @@ public class ShellDriverImportController extends StageController {
     @FXML
     private FXLabel detectLabel;
 
-    private Consumer<JdbcDriver> onImported;
+    private Consumer<Object> onImported;
 
     private final JdbcDriverManager driverManager = ShellJdbcDriverContext.MANAGER;
 
@@ -101,15 +105,26 @@ public class ShellDriverImportController extends StageController {
 
     /**
      * 导入本地驱动。
+     *
+     * <p>数据库驱动允许任意版本；协议驱动只能使用清单声明的版本，导入时
+     * 会比对 jar 清单里的版本，不一致直接拒绝。</p>
      */
     @FXML
     private void save() {
         String name = this.nameField.getTextTrim();
         String path = this.pathField.getTextTrim();
         String driverClass = this.classField.getTextTrim();
-        String type = this.typeCombo.value();
+        ShellDriverTypeChoice choice = this.typeCombo.value();
         if (StringUtil.isBlank(path)) {
             MessageBox.warn(ShellI18nHelper.driverPathRequired(), this.getWindow());
+            return;
+        }
+        if (choice == null) {
+            MessageBox.warn(ShellI18nHelper.driverTypeRequired(), this.getWindow());
+            return;
+        }
+        if (choice.isProtocol()) {
+            this.saveProtocol(choice, Paths.get(path), driverClass);
             return;
         }
         if (StringUtil.isBlank(driverClass)) {
@@ -117,11 +132,38 @@ public class ShellDriverImportController extends StageController {
             return;
         }
         this.async(() -> {
-            JdbcDriver driver = this.driverManager.importCustom(name, Paths.get(path), driverClass, type, name);
+            JdbcDriver driver = this.driverManager.importCustom(name, Paths.get(path), driverClass,
+                    choice.value(), name);
             FXUtil.runLater(() -> {
                 if (this.onImported != null) {
                     this.onImported.accept(driver);
                 }
+                this.closeWindow();
+            });
+        }, ex -> MessageBox.error(ShellI18nHelper.driverImportFail(this.message(ex)), this.getWindow()));
+    }
+
+    /**
+     * 导入协议驱动：只接受清单声明的版本。
+     *
+     * @param choice      目标协议驱动
+     * @param path        本地 jar 或目录
+     * @param driverClass 驱动类，可为空
+     */
+    private void saveProtocol(ShellDriverTypeChoice choice, Path path, String driverClass) {
+        DriverPackage driverPackage = ShellProtocolDriverRegistry.INSTANCE.findById(choice.value());
+        if (driverPackage == null) {
+            MessageBox.warn(ShellI18nHelper.driverTypeRequired(), this.getWindow());
+            return;
+        }
+        this.async(() -> {
+            DriverPackageInstaller.Installed installed = ShellProtocolDriverRegistry.INSTANCE
+                    .importLocal(driverPackage, path, driverClass);
+            FXUtil.runLater(() -> {
+                if (this.onImported != null) {
+                    this.onImported.accept(installed);
+                }
+                MessageBox.okToast(ShellI18nHelper.driverImportSuccess(), this.getWindow());
                 this.closeWindow();
             });
         }, ex -> MessageBox.error(ShellI18nHelper.driverImportFail(this.message(ex)), this.getWindow()));
@@ -212,13 +254,13 @@ public class ShellDriverImportController extends StageController {
         for (String driverClass : driverClasses) {
             String inferred = this.driverManager.inferType(fileName, driverClass);
             if (ShellJdbcDriverContext.SUPPORTED_TYPES.contains(inferred)) {
-                this.typeCombo.value(inferred);
+                this.typeCombo.selectJdbc(inferred);
                 return;
             }
         }
         String inferred = this.driverManager.inferType(fileName, "");
         if (ShellJdbcDriverContext.SUPPORTED_TYPES.contains(inferred)) {
-            this.typeCombo.value(inferred);
+            this.typeCombo.selectJdbc(inferred);
         }
     }
 

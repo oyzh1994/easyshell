@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.db2;
 
+import cn.oyzh.common.driver.DriverCoordinate;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.driver.JdbcDriver;
-import cn.oyzh.fx.db.driver.JdbcDriverCoordinate;
 import cn.oyzh.fx.db.driver.JdbcDriverRegistry;
 import cn.oyzh.fx.db.driver.JdbcDriverUtil;
 import org.junit.Rule;
@@ -41,7 +41,7 @@ public class Db2DriverManifestTest {
 
         assertNotNull("drivers.json 应包含 db2-jcc 驱动", db2);
         assertEquals("DB2", db2.getType());
-        assertEquals("jdbc", db2.getProtocol());
+        assertEquals(java.util.List.of("jdbc"), db2.getProtocols());
         assertEquals("com.ibm.db2.jcc.DB2Driver", db2.getDriverClass());
         assertEquals("com.ibm.db2:jcc:12.1.5.0", db2.getMaven());
         assertEquals("jcc-12.1.5.0.jar", db2.getJarFile());
@@ -77,9 +77,9 @@ public class Db2DriverManifestTest {
      */
     @Test
     public void testCoordinateInferType() {
-        assertEquals("DB2", JdbcDriverCoordinate.inferType("com.ibm.db2", "jcc"));
-        assertEquals("DB2", JdbcDriverCoordinate.inferType("", "db2jcc"));
-        assertEquals("DB2", JdbcDriverCoordinate.inferType("com.ibm.db2", "db2jcc4"));
+        assertEquals("DB2", JdbcDriverUtil.inferType("com.ibm.db2", "jcc"));
+        assertEquals("DB2", JdbcDriverUtil.inferType("", "db2jcc"));
+        assertEquals("DB2", JdbcDriverUtil.inferType("com.ibm.db2", "db2jcc4"));
     }
 
     /**

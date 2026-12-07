@@ -1,18 +1,18 @@
 package cn.oyzh.easyshell.fx.driver;
 
-import cn.oyzh.easyshell.driver.ShellDriverVersionItem;
+import cn.oyzh.easyshell.driver.ShellDriverItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.plus.controls.table.FXTableCell;
 import cn.oyzh.fx.plus.controls.table.FXTableColumn;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 
 /**
- * 已安装驱动来源列。
+ * 驱动列表来源列：区分远程安装、本地导入与随应用内置。
  *
  * @author oyzh
  * @since 2026-11-29
  */
-public class ShellDriverSourceTableColumn extends FXTableColumn<ShellDriverVersionItem, String> {
+public class ShellDriverSourceTableColumn extends FXTableColumn<ShellDriverItem, String> {
 
     /**
      * 构造ShellDriverSourceTableColumn实例

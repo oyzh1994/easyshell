@@ -57,6 +57,10 @@ public class ShellDriverProviderPane extends FXVBox {
                 if (selection == null) {
                     return "";
                 }
+                if (selection.isAuto()) {
+                    return ShellI18nHelper.driverAuto() + "  ·  "
+                            + ShellI18nHelper.driverVersion() + " " + autoVersion();
+                }
                 String source = selection.version().isLocal() ? "local" : "remote";
                 return selection.driver().displayName() + "  ·  "
                         + selection.version().displayVersion() + "  ·  "
@@ -127,10 +131,15 @@ public class ShellDriverProviderPane extends FXVBox {
      * @param source 来源
      */
     public void select(String driverId, String version, String source) {
+        // 没选过、或选过的版本后来被移除，都回到自动选择
         if (StringUtil.isBlank(driverId)) {
+            this.selectAuto();
             return;
         }
         for (ProviderSelection selection : this.combo.getItems()) {
+            if (selection.isAuto()) {
+                continue;
+            }
             if (driverId.equals(selection.driver().getId())
                     && (StringUtil.isBlank(version)
                     || version.equals(selection.version().getVersion()))
@@ -140,6 +149,34 @@ public class ShellDriverProviderPane extends FXVBox {
                 return;
             }
         }
+        this.selectAuto();
+    }
+
+    /**
+     * 选中自动选择。
+     */
+    private void selectAuto() {
+        for (ProviderSelection selection : this.combo.getItems()) {
+            if (selection.isAuto()) {
+                this.combo.value(selection);
+                return;
+            }
+        }
+    }
+
+    /**
+     * 自动选择使用的版本：当前类型默认驱动线在清单里声明的版本。
+     *
+     * @return 版本号
+     */
+    private String autoVersion() {
+        for (JdbcDriver driver : ShellJdbcDriverContext.MANAGER.list()) {
+            if (this.type != null && this.type.equalsIgnoreCase(driver.getType())
+                    && driver.isDefault()) {
+                return driver.version();
+            }
+        }
+        return "--";
     }
 
     /**
@@ -148,8 +185,14 @@ public class ShellDriverProviderPane extends FXVBox {
      * @param connect 参数
      */
     public void applyTo(ShellConnect connect) {
+        if (connect == null) {
+            return;
+        }
         ProviderSelection selection = this.combo.value();
-        if (connect == null || selection == null) {
+        if (selection == null || selection.isAuto()) {
+            // 自动选择不写死版本：运行期按 type 取清单要求的版本，
+            // 这样驱动升级后不用回头改每一条连接
+            ShellDBProviderConfig.select(connect, null, null, null);
             return;
         }
         ShellDBProviderConfig.select(connect, selection.driver().getId(),
@@ -162,6 +205,7 @@ public class ShellDriverProviderPane extends FXVBox {
     public void reload() {
         ProviderSelection selected = this.combo.value();
         List<ProviderSelection> items = new ArrayList<>();
+        items.add(ProviderSelection.AUTO);
         if (StringUtil.isNotBlank(this.type)) {
             for (JdbcDriver driver : ShellJdbcDriverContext.MANAGER.list()) {
                 if (!this.type.equalsIgnoreCase(driver.getType())) {
@@ -174,27 +218,55 @@ public class ShellDriverProviderPane extends FXVBox {
                 }
             }
         }
-        items.sort(Comparator.comparing((ProviderSelection selection) ->
-                        selection.driver().displayName(), String.CASE_INSENSITIVE_ORDER)
-                .thenComparing(selection -> selection.version().getVersion(),
-                        Comparator.nullsLast(String::compareTo))
-                .thenComparing(selection -> selection.version().getSource(),
-                        Comparator.nullsLast(String::compareTo)));
+        items.sort(Comparator.comparing((ProviderSelection selection) -> selection.isAuto() ? 0 : 1)
+                .thenComparing(selection -> selection.isAuto() ? ""
+                        : selection.driver().displayName(), String.CASE_INSENSITIVE_ORDER)
+                .thenComparing(selection -> selection.isAuto() ? ""
+                        : selection.version().getVersion(), Comparator.nullsLast(String::compareTo))
+                .thenComparing(selection -> selection.isAuto() ? ""
+                        : selection.version().getSource(), Comparator.nullsLast(String::compareTo)));
         this.combo.getItems().setAll(items);
-        this.combo.setDisable(items.isEmpty());
-        this.emptyLabel.setVisible(items.isEmpty());
-        this.emptyLabel.setManaged(items.isEmpty());
-        this.emptyLabel.setText(items.isEmpty()
+        this.combo.setDisable(false);
+        boolean empty = items.size() <= 1;
+        this.emptyLabel.setVisible(empty);
+        this.emptyLabel.setManaged(empty);
+        this.emptyLabel.setText(empty
                 ? ShellI18nHelper.driverNotInstalled(this.type) : "");
         if (selected != null) {
-            this.select(selected.driver().getId(),
-                    selected.version().getVersion(), selected.version().getSource());
+            if (selected.isAuto()) {
+                this.selectAuto();
+            } else {
+                this.select(selected.driver().getId(),
+                        selected.version().getVersion(), selected.version().getSource());
+            }
         }
-        if (this.combo.value() == null && !items.isEmpty()) {
-            this.combo.value(items.get(0));
+        if (this.combo.value() == null) {
+            this.selectAuto();
         }
     }
 
+    /**
+     * Provider 选择结果。
+     *
+     * <p>{@link #AUTO} 表示跟随清单声明的版本，不写死具体驱动与版本。</p>
+     *
+     * @param driver  驱动，自动选择为 null
+     * @param version 版本，自动选择为 null
+     */
     public record ProviderSelection(JdbcDriver driver, JdbcDriverVersion version) {
+
+        /**
+         * 自动选择。
+         */
+        public static final ProviderSelection AUTO = new ProviderSelection(null, null);
+
+        /**
+         * 是否自动选择。
+         *
+         * @return 自动选择返回 true
+         */
+        public boolean isAuto() {
+            return this.driver == null || this.version == null;
+        }
     }
 }

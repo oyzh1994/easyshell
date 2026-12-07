@@ -13,6 +13,7 @@ import cn.oyzh.common.system.SystemUtil;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.easyshell.domain.ShellSetting;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
+import cn.oyzh.easyshell.driver.ShellProtocolDriverGuard;
 import cn.oyzh.easyshell.exception.ShellExceptionParser;
 import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.store.ShellSettingStore;
@@ -202,6 +203,8 @@ public class EasyShellApp extends FXApplication implements EventListener {
             OpacityManager.apply(setting.opacityConfig());
             // 初始化动态 JDBC Provider
             ShellJdbcDriverContext.initialize();
+            // 校验协议驱动版本与应用绑定版本是否一致（结论写日志，启动时不弹窗）
+            ShellProtocolDriverGuard.verifyAtStartup();
             // 注册异常处理器
             MessageBox.registerExceptionParser(ShellExceptionParser.INSTANCE);
             // 注册事件处理
@@ -308,6 +311,8 @@ public class EasyShellApp extends FXApplication implements EventListener {
         ShellViewFactory.shellMain();
         // 开启更新提醒时才在启动后异步检测正式版本
         ShellVersionChecker.checkOnStartup();
+        // 协议驱动版本不一致时汇总一次（当前只写日志，提示方式待定）
+        FXUtil.runLater(ShellProtocolDriverGuard::reportStartupProblems);
         // 绑定全屏按钮
         if (!OSUtil.isMacOS()) {
             Stage stage = StageManager.getPrimaryStage();
