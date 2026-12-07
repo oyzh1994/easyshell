@@ -2,7 +2,8 @@ package cn.oyzh.easyshell.db2.trigger;
 
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.fx.db.DBTrigger;
-import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.easyshell.db.base.ShellDBTriggerBase;
+import cn.oyzh.fx.db.DBDialect;
 
 /**
  * Db2 触发器。
@@ -12,12 +13,13 @@ import cn.oyzh.fx.db.object.DBObject;
  * @author oyzh
  * @since 2026-09-02
  */
-public class Db2Trigger extends DBObject implements DBTrigger, ObjectCopier<Db2Trigger> {
+public class Db2Trigger extends ShellDBTriggerBase implements DBTrigger, ObjectCopier<Db2Trigger> {
 
     /**
      * 构造触发器
      */
     public Db2Trigger() {
+        super(DBDialect.DB2);
     }
 
     /**
@@ -26,6 +28,7 @@ public class Db2Trigger extends DBObject implements DBTrigger, ObjectCopier<Db2T
      * @param name 名称
      */
     public Db2Trigger(String name) {
+        this();
         this.setName(name);
     }
 

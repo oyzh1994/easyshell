@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.mariadb.view;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
@@ -18,6 +19,11 @@ import cn.oyzh.fx.db.object.DBObject;
  * @since 2025-11-06
  */
 public class MariadbView extends DBObject implements DBView, ObjectCopier<MariadbView>, ObjectComparator<MariadbView> {
+
+    @Override
+    public DBDialect getDialect() {
+        return DBDialect.MARIADB;
+    }
 
     /**
      * 获取定义者

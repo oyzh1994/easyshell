@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.postgresql.table;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
@@ -16,6 +17,11 @@ import cn.oyzh.fx.db.object.DBObject;
  * @since 2026-09-02
  */
 public class PostgresqlTable extends DBObject implements DBTable, ObjectCopier<PostgresqlTable>, ObjectComparator<PostgresqlTable> {
+
+    @Override
+    public DBDialect getDialect() {
+        return DBDialect.POSTGRESQL;
+    }
 
     @Override
     public void copy(PostgresqlTable table) {

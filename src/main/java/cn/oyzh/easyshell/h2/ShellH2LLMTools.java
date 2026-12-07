@@ -189,7 +189,7 @@ public class ShellH2LLMTools implements LLMTools {
         }
         String dbName = database == null || database.isBlank() ? this.client.defaultDatabaseName() : database.trim();
         try {
-            DBTable target = new DBTableBase();
+            DBTable target = new DBTableBase(this.client.dialect());
             target.setDbName(dbName);
             target.setSchema(dbName);
             target.setName(table);
@@ -219,7 +219,7 @@ public class ShellH2LLMTools implements LLMTools {
         }
         String dbName = database == null || database.isBlank() ? this.client.defaultDatabaseName() : database.trim();
         try {
-            DBView target = new DBViewBase();
+            DBView target = new DBViewBase(this.client.dialect());
             target.setDbName(dbName);
             target.setSchema(dbName);
             target.setName(view);

@@ -3,7 +3,8 @@ package cn.oyzh.easyshell.mariadb.index;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBIndex;
-import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.easyshell.db.base.ShellDBIndexBase;
+import cn.oyzh.fx.db.DBDialect;
 
 /**
  * MariaDB索引
@@ -14,12 +15,13 @@ import cn.oyzh.fx.db.object.DBObject;
  * @author oyzh
  * @since 2025-11-06
  */
-public class MariadbIndex extends DBObject implements DBIndex, ObjectCopier<MariadbIndex> {
+public class MariadbIndex extends ShellDBIndexBase implements DBIndex, ObjectCopier<MariadbIndex> {
 
     /**
      * 构造MariadbIndex实例
      */
     public MariadbIndex() {
+        super(DBDialect.MARIADB);
     }
 
     /**

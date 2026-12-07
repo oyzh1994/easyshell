@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.mongo.function;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBRoutineSchema;
 import cn.oyzh.fx.db.object.DBObject;
 
@@ -37,6 +38,11 @@ public class MongoFunction extends DBObject implements DBRoutineSchema, ObjectCo
     @Override
     public boolean isNew() {
         return StringUtil.isBlank(this.getName()) || StringUtil.isBlank(this.getCode());
+    }
+
+    @Override
+    public DBDialect getDialect() {
+        return DBDialect.MONGODB;
     }
 
     @Override

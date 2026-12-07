@@ -6,7 +6,7 @@ import cn.oyzh.common.util.RegexUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
-import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.easyshell.db.base.ShellDBColumnBase;
 import cn.oyzh.fx.db.util.DBUtil;
 
 /**
@@ -15,7 +15,7 @@ import cn.oyzh.fx.db.util.DBUtil;
  * @author oyzh
  * @since 2025-11-06
  */
-public class OracleColumn extends DBObject implements DBColumn, ObjectCopier<OracleColumn> {
+public class OracleColumn extends ShellDBColumnBase implements DBColumn, ObjectCopier<OracleColumn> {
 
 //    /**
 //     * 字段类型所属模式，用户自定义对象/集合类型会有值
@@ -47,6 +47,7 @@ public class OracleColumn extends DBObject implements DBColumn, ObjectCopier<Ora
      * 构造Oracle数据库字段
      */
     public OracleColumn() {
+        super(DBDialect.ORACLE);
 
     }
 
@@ -56,6 +57,7 @@ public class OracleColumn extends DBObject implements DBColumn, ObjectCopier<Ora
      * @param name 字段名称
      */
     public OracleColumn(String name) {
+        this();
         this.setName(name);
     }
 
@@ -147,11 +149,6 @@ public class OracleColumn extends DBObject implements DBColumn, ObjectCopier<Ora
 //    }
 
     @Override
-    public DBDialect getDialect() {
-        return DBDialect.ORACLE;
-    }
-
-    @Override
     public void copy(OracleColumn column) {
         if (column != null) {
             this.copyColumn(column);
@@ -169,7 +166,7 @@ public class OracleColumn extends DBObject implements DBColumn, ObjectCopier<Ora
         if (!generated) {
             this.setGeneratedExpression(null);
         }
-        DBColumn.super.setGenerated(generated);
+        super.setGenerated(generated);
     }
 
     /**

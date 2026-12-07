@@ -1,25 +1,21 @@
 package cn.oyzh.easyshell.tabs.dameng.table;
 
+import cn.oyzh.easyshell.db.ShellDBModelUtil;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.check.DamengCheck;
-import cn.oyzh.easyshell.dameng.check.DamengCheckControl;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.easyshell.dameng.column.DamengColumnControl;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.dameng.foreignKey.DamengForeignKey;
-import cn.oyzh.easyshell.dameng.foreignKey.DamengForeignKeyControl;
 import cn.oyzh.easyshell.dameng.generator.table.DamengTableAlertSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.table.DamengTableCreateSqlGenerator;
 import cn.oyzh.easyshell.dameng.index.DamengIndex;
-import cn.oyzh.easyshell.dameng.index.DamengIndexControl;
 import cn.oyzh.easyshell.dameng.table.DamengTable;
 import cn.oyzh.easyshell.dameng.trigger.DamengTrigger;
-import cn.oyzh.easyshell.dameng.trigger.DamengTriggerControl;
 import cn.oyzh.easyshell.fx.db.table.ShellDBTableSpaceComboBox;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.fx.db.DBChecks;
@@ -84,19 +80,19 @@ public class ShellDamengTableDesignTabController extends ParentTabController {
      * 表字段组件
      */
     @FXML
-    private DBStatusTableView<DamengColumnControl> columnTable;
+    private DBStatusTableView<DamengColumn> columnTable;
 
     /**
      * 表索引组件
      */
     @FXML
-    private DBStatusTableView<DamengIndexControl> indexTable;
+    private DBStatusTableView<DamengIndex> indexTable;
 
     /**
      * 表外键组件
      */
     @FXML
-    private DBStatusTableView<DamengForeignKeyControl> foreignKeyTable;
+    private DBStatusTableView<DamengForeignKey> foreignKeyTable;
 
     /**
      * db表
@@ -107,13 +103,13 @@ public class ShellDamengTableDesignTabController extends ParentTabController {
      * 触发器组件
      */
     @FXML
-    private DBStatusTableView<DamengTriggerControl> triggerTable;
+    private DBStatusTableView<DamengTrigger> triggerTable;
 
     /**
      * 检查器组件
      */
     @FXML
-    private DBStatusTableView<DamengCheckControl> checkTable;
+    private DBStatusTableView<DamengCheck> checkTable;
 
     /**
      * db库节点
@@ -443,23 +439,23 @@ public class ShellDamengTableDesignTabController extends ParentTabController {
 
         // 检查器
         if (this.dbItem.isSupportCheckFeature()) {
-            this.checkTable.setItem(DamengCheckControl.of(this.dbItem.checks(this.tableName())));
+            this.checkTable.setItem(ShellDBModelUtil.<DamengCheck>copyOf(this.dbItem.checks(this.tableName())));
         }
         // 索引
-        this.indexTable.setItem(DamengIndexControl.of(this.dbItem.indexes(this.tableName())));
+        this.indexTable.setItem(ShellDBModelUtil.<DamengIndex>copyOf(this.dbItem.indexes(this.tableName())));
         // 字段
-        this.columnTable.setItem(DamengColumnControl.of(this.dbItem.columns(this.tableName())));
+        this.columnTable.setItem(ShellDBModelUtil.<DamengColumn>copyOf(this.dbItem.columns(this.tableName())));
         // 触发器
-        this.triggerTable.setItem(DamengTriggerControl.of(this.dbItem.triggers(this.tableName())));
+        this.triggerTable.setItem(ShellDBModelUtil.<DamengTrigger>copyOf(this.dbItem.triggers(this.tableName())));
         // 外键
-        this.foreignKeyTable.setItem(DamengForeignKeyControl.of(this.dbItem.foreignKeys(this.tableName())));
+        this.foreignKeyTable.setItem(ShellDBModelUtil.<DamengForeignKey>copyOf(this.dbItem.foreignKeys(this.tableName())));
     }
 
     /**
      * 新增字段
      */
     private void addColumn() {
-        DamengColumnControl column = new DamengColumnControl();
+        DamengColumn column = new DamengColumn();
         column.setCreated(true);
         column.setNullable(true);
         this.columnTable.addItem(column);
@@ -491,7 +487,7 @@ public class ShellDamengTableDesignTabController extends ParentTabController {
      * 新增索引
      */
     private void addIndex() {
-        DamengIndexControl index = new DamengIndexControl();
+        DamengIndex index = new DamengIndex();
         index.setCreated(true);
         this.indexTable.addItem(index);
         this.indexTable.selectLast();
@@ -522,7 +518,7 @@ public class ShellDamengTableDesignTabController extends ParentTabController {
      * 新增外键
      */
     private void addForeignKey() {
-        DamengForeignKeyControl foreignKey = new DamengForeignKeyControl();
+        DamengForeignKey foreignKey = new DamengForeignKey();
         foreignKey.setCreated(true);
         this.foreignKeyTable.addItem(foreignKey);
         this.foreignKeyTable.selectLast();
@@ -553,7 +549,7 @@ public class ShellDamengTableDesignTabController extends ParentTabController {
      * 新增触发器
      */
     private void addTrigger() {
-        DamengTriggerControl trigger = new DamengTriggerControl();
+        DamengTrigger trigger = new DamengTrigger();
         trigger.setCreated(true);
         this.triggerTable.addItem(trigger);
         this.triggerTable.selectLast();
@@ -584,7 +580,7 @@ public class ShellDamengTableDesignTabController extends ParentTabController {
      * 新增检查
      */
     private void addCheck() {
-        DamengCheckControl check = new DamengCheckControl();
+        DamengCheck check = new DamengCheck();
         check.setCreated(true);
         this.checkTable.addItem(check);
         this.checkTable.selectLast();
@@ -683,7 +679,7 @@ public class ShellDamengTableDesignTabController extends ParentTabController {
      */
     private void initIndexTable() {
         List list = this.columnTable.getItems();
-        for (DamengIndexControl index : this.indexTable.itemList()) {
+        for (DamengIndex index : this.indexTable.itemList()) {
             index.setColumnList(list);
         }
     }
@@ -693,7 +689,7 @@ public class ShellDamengTableDesignTabController extends ParentTabController {
      */
     private void initForeignKeyTable() {
         List list = this.columnTable.getItems();
-        for (DamengForeignKeyControl foreignKey : this.foreignKeyTable.itemList()) {
+        for (DamengForeignKey foreignKey : this.foreignKeyTable.itemList()) {
             foreignKey.setColumnList(list);
             foreignKey.setSchema(this.dbItem.schema());
             foreignKey.setDbClient(this.dbItem.client());

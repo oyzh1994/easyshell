@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.dameng.view;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
@@ -18,6 +19,11 @@ import cn.oyzh.fx.db.object.DBObject;
  * @since 2025-11-06
  */
 public class DamengView extends DBObject implements DBView, ObjectCopier<DamengView>, ObjectComparator<DamengView> {
+
+    @Override
+    public DBDialect getDialect() {
+        return DBDialect.DAMENG;
+    }
 
     @Override
     public DBColumns<DamengColumn> newColumns() {

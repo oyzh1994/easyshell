@@ -274,7 +274,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
             this.dropTargetObject("TABLE", tableName, "Table");
 
             // 创建表
-            DBTable tableTarget = new DBTableBase();
+            DBTable tableTarget = new DBTableBase(this.sourceClient.dialect());
             tableTarget.setDbName(null);
             tableTarget.setSchema(this.sourceSchema);
             tableTarget.setName(tableName);
@@ -369,7 +369,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
             this.dropTargetObject("VIEW", viewName, "View");
 
             // 创建视图
-            DBView viewTarget = new DBViewBase();
+            DBView viewTarget = new DBViewBase(this.sourceClient.dialect());
             viewTarget.setDbName(null);
             viewTarget.setSchema(this.sourceSchema);
             viewTarget.setName(viewName);
@@ -404,7 +404,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
             this.dropTargetObject("FUNCTION", functionName, "Function");
 
             // 创建函数
-            DBFunction functionTarget = new DBFunctionBase();
+            DBFunction functionTarget = new DBFunctionBase(this.sourceClient.dialect());
             functionTarget.setDbName(null);
             functionTarget.setSchema(this.sourceSchema);
             functionTarget.setName(functionName);
@@ -439,7 +439,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
             this.dropTargetObject("PROCEDURE", procedureName, "Procedure");
 
             // 创建过程
-            DBProcedure procedureTarget = new DBProcedureBase();
+            DBProcedure procedureTarget = new DBProcedureBase(this.sourceClient.dialect());
             procedureTarget.setDbName(null);
             procedureTarget.setSchema(this.sourceSchema);
             procedureTarget.setName(procedureName);
@@ -474,7 +474,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
             this.dropTargetObject("TRIGGER", triggerName, "Trigger");
 
             // 创建触发器
-            DBTrigger triggerTarget = new DBTriggerBase();
+            DBTrigger triggerTarget = new DBTriggerBase(this.sourceClient.dialect());
             triggerTarget.setDbName(null);
             triggerTarget.setSchema(this.sourceSchema);
             triggerTarget.setName(triggerName);
@@ -509,7 +509,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
             this.dropTargetObject("SEQUENCE", sequenceName, "Sequence");
 
             // 创建触发器
-            DBSequence sequenceTarget = new DBSequenceBase();
+            DBSequence sequenceTarget = new DBSequenceBase(this.sourceClient.dialect());
             sequenceTarget.setDbName(null);
             sequenceTarget.setSchema(this.sourceSchema);
             sequenceTarget.setName(sequenceName);

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.dameng.table;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
@@ -16,6 +17,11 @@ import cn.oyzh.fx.db.object.DBObject;
  * @since 2026-09-02
  */
 public class DamengTable extends DBObject implements DBTable, ObjectCopier<DamengTable>, ObjectComparator<DamengTable> {
+
+    @Override
+    public DBDialect getDialect() {
+        return DBDialect.DAMENG;
+    }
 
     @Override
     public void copy(DamengTable table) {

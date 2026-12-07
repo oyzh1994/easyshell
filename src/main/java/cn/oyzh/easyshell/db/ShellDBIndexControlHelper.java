@@ -2,7 +2,9 @@ package cn.oyzh.easyshell.db;
 
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.fx.db.table.ShellDBIndexFieldTextFiled;
 import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.editor.incubator.EditorFormatType;
 import cn.oyzh.fx.editor.incubator.control.EditorEnlargeTextFiled;
@@ -45,6 +47,23 @@ public class ShellDBIndexControlHelper {
         textField.setText(index.getName());
         textField.setPromptText(I18nHelper.pleaseInputName());
         textField.addTextChangeListener((observable, oldValue, newValue) -> index.setName(newValue));
+        TableViewUtil.rowOnCtrlS(textField);
+        TableViewUtil.selectRowOnMouseClicked(textField);
+        return textField;
+    }
+
+    /**
+     * 构造字段选择控件。
+     *
+     * @param index      索引
+     * @param columnList 候选字段列表
+     * @return 字段选择控件
+     */
+    public static ShellDBIndexFieldTextFiled columnControl(DBIndex index, List<? extends DBColumn> columnList) {
+        List<? extends DBColumn> columns = columnList == null ? new ArrayList<>() : columnList;
+        ShellDBIndexFieldTextFiled textField = new ShellDBIndexFieldTextFiled(index, columns, index.getColumns());
+        textField.setFlexWidth("100% - 12");
+        textField.addTextChangeListener((observable, oldValue, newValue) -> index.setColumns(textField.getColumns()));
         TableViewUtil.rowOnCtrlS(textField);
         TableViewUtil.selectRowOnMouseClicked(textField);
         return textField;

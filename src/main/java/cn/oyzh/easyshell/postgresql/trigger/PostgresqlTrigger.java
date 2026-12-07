@@ -2,7 +2,8 @@ package cn.oyzh.easyshell.postgresql.trigger;
 
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.fx.db.DBTrigger;
-import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.easyshell.db.base.ShellDBTriggerBase;
+import cn.oyzh.fx.db.DBDialect;
 
 /**
  * PostgreSQL 触发器。
@@ -13,12 +14,13 @@ import cn.oyzh.fx.db.object.DBObject;
  * @author oyzh
  * @since 2026-09-02
  */
-public class PostgresqlTrigger extends DBObject implements DBTrigger, ObjectCopier<PostgresqlTrigger> {
+public class PostgresqlTrigger extends ShellDBTriggerBase implements DBTrigger, ObjectCopier<PostgresqlTrigger> {
 
     /**
      * 构造触发器
      */
     public PostgresqlTrigger() {
+        super(DBDialect.POSTGRESQL);
     }
 
     /**
@@ -27,6 +29,7 @@ public class PostgresqlTrigger extends DBObject implements DBTrigger, ObjectCopi
      * @param name 名称
      */
     public PostgresqlTrigger(String name) {
+        this();
         this.setName(name);
     }
 

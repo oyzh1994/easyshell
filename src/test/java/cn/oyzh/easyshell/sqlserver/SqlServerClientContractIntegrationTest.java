@@ -190,11 +190,11 @@ public class SqlServerClientContractIntegrationTest {
         String triggerDdl = client.showCreateTrigger(DATABASE, SCHEMA, "trg_contract");
         assertTrue(triggerDdl, triggerDdl.toUpperCase().contains("TRIGGER"));
 
-        { DBTrigger t = new DBTriggerBase(); t.setDbName(DATABASE); t.setSchema(SCHEMA); t.setName("trg_contract"); t.setTableName(tableName); client.dropTrigger(t); }
+        { DBTrigger t = new DBTriggerBase(client.dialect()); t.setDbName(DATABASE); t.setSchema(SCHEMA); t.setName("trg_contract"); t.setTableName(tableName); client.dropTrigger(t); }
         assertFalse(client.existTrigger(DATABASE, SCHEMA, "trg_contract"));
 
         // SQL Server 与 MySQL 同属「索引名不带模式前缀 + ON 表名」语法
-        { DBIndex t = new DBIndexBase(); t.setDbName(DATABASE); t.setSchema(SCHEMA); t.setName("idx_contract_name"); t.setTableName(tableName); client.dropIndex(t); }
+        { DBIndex t = new DBIndexBase(client.dialect()); t.setDbName(DATABASE); t.setSchema(SCHEMA); t.setName("idx_contract_name"); t.setTableName(tableName); client.dropIndex(t); }
         assertFalse(client.existIndex(DATABASE, SCHEMA, "idx_contract_name"));
 
         client.dropTable(DATABASE, SCHEMA, tableName);
@@ -437,7 +437,7 @@ public class SqlServerClientContractIntegrationTest {
         assertEquals(byTable.get(0).getName(), byParam.get(0).getName());
         assertEquals(tableName, byTable.get(0).getTableName());
 
-        { DBIndex t = new DBIndexBase(); t.setDbName(DATABASE); t.setSchema(SCHEMA); t.setName("idx_contract_two_level"); t.setTableName(tableName); client.dropIndex(t); }
+        { DBIndex t = new DBIndexBase(client.dialect()); t.setDbName(DATABASE); t.setSchema(SCHEMA); t.setName("idx_contract_two_level"); t.setTableName(tableName); client.dropIndex(t); }
         client.dropTable(DATABASE, SCHEMA, tableName);
     }
 

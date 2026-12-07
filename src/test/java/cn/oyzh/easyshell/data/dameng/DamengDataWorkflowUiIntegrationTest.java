@@ -526,7 +526,7 @@ public class DamengDataWorkflowUiIntegrationTest {
         // 夹具触发器 TRG_ORDER 与克隆触发器各写一条
         assertEquals("2", client.queryString(null, SCHEMA, "SELECT COUNT(*) FROM " + qualified(AUDIT)));
 
-        DBTrigger dropTrigger = new DBTriggerBase();
+        DBTrigger dropTrigger = new DBTriggerBase(client.dialect());
         dropTrigger.setSchema(SCHEMA);
         dropTrigger.setName("TRG_LIFE_CLONE");
         dropTrigger.setTableName(TABLE);
@@ -552,7 +552,7 @@ public class DamengDataWorkflowUiIntegrationTest {
             rejected = true;
         }
         assertTrue("unique index must reject duplicate name", rejected);
-        DBIndex cloneIndex = new DBIndexBase();
+        DBIndex cloneIndex = new DBIndexBase(client.dialect());
         cloneIndex.setSchema(SCHEMA);
         cloneIndex.setName("IDX_LIFE_NAME_AMOUNT");
         cloneIndex.setTableName(TABLE);
@@ -593,7 +593,7 @@ public class DamengDataWorkflowUiIntegrationTest {
         client.executeSqlSimple(null, SCHEMA, "DROP VIEW IF EXISTS " + qualified("V_LIFE_CLONE"));
         client.executeSqlSimple(null, SCHEMA, "DROP VIEW IF EXISTS " + qualified("V_LIFE_RENAMED"));
         client.executeSqlSimple(null, SCHEMA, "DELETE FROM " + qualified(AUDIT));
-        DBIndex index = new DBIndexBase();
+        DBIndex index = new DBIndexBase(client.dialect());
         index.setSchema(SCHEMA);
         index.setName("IDX_LIFE_NAME");
         index.setTableName(TABLE);

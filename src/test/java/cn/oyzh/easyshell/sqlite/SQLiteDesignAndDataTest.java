@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.sqlite;
 
+import cn.oyzh.easyshell.sqlite.trigger.SQLiteTrigger;
+import cn.oyzh.easyshell.sqlite.index.SQLiteIndex;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
@@ -25,10 +27,8 @@ import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
 import cn.oyzh.easyshell.sqlite.generator.function.SQLiteFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.sqlite.generator.table.SQLiteTableCreateSqlGenerator;
 import cn.oyzh.easyshell.sqlite.generator.view.SQLiteViewCreateSqlGenerator;
-import cn.oyzh.easyshell.sqlite.index.SQLiteIndexControl;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecordFilter;
 import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
-import cn.oyzh.easyshell.sqlite.trigger.SQLiteTriggerControl;
 import cn.oyzh.easyshell.sqlite.view.SQLiteView;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteColumnUtil;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
@@ -525,14 +525,14 @@ public class SQLiteDesignAndDataTest {
      */
     @Test
     public void testDefinitionControlNormalization() {
-        SQLiteIndexControl index = new SQLiteIndexControl();
+        SQLiteIndex index = new SQLiteIndex();
         index.setName("new_index");
         index.setTableName("old_table");
         index.setDefinition("CREATE INDEX old_index ON old_table(name)");
         String indexSql = index.normalizedDefinition("old_table", "new_table");
         assertTrue(indexSql.contains("CREATE INDEX \"new_index\" ON new_table(name)"));
 
-        SQLiteTriggerControl trigger = new SQLiteTriggerControl();
+        SQLiteTrigger trigger = new SQLiteTrigger();
         trigger.setName("new_trigger");
         trigger.setTableName("old_table");
         trigger.setDefinition("CREATE TRIGGER old_trigger AFTER INSERT ON old_table BEGIN SELECT 1; END");

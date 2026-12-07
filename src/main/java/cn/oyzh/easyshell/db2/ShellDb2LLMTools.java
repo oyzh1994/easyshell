@@ -247,7 +247,7 @@ public class ShellDb2LLMTools implements LLMTools {
             return "Schema and table are required.";
         }
         try {
-            DBTable target = new DBTableBase();
+            DBTable target = new DBTableBase(this.client.dialect());
             target.setDbName(null);
             target.setSchema(schema);
             target.setName(table);
@@ -276,7 +276,7 @@ public class ShellDb2LLMTools implements LLMTools {
             return "Schema and view are required.";
         }
         try {
-            DBView target = new DBViewBase();
+            DBView target = new DBViewBase(this.client.dialect());
             target.setDbName(null);
             target.setSchema(schema);
             target.setName(view);

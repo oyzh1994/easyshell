@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.sqlite.table;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
@@ -21,6 +22,11 @@ import java.util.Objects;
  * @since 2026-11-03
  */
 public class SQLiteTable extends DBObject implements DBTable, ObjectCopier<SQLiteTable>, ObjectComparator<SQLiteTable> {
+
+    @Override
+    public DBDialect getDialect() {
+        return DBDialect.SQLITE;
+    }
 
     /**
      * 构造SQLiteTable实例

@@ -2,7 +2,8 @@ package cn.oyzh.easyshell.oracle.trigger;
 
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.fx.db.DBTrigger;
-import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.easyshell.db.base.ShellDBTriggerBase;
+import cn.oyzh.fx.db.DBDialect;
 
 /**
  * Oracle 触发器。
@@ -12,12 +13,13 @@ import cn.oyzh.fx.db.object.DBObject;
  * @author oyzh
  * @since 2026-09-02
  */
-public class OracleTrigger extends DBObject implements DBTrigger, ObjectCopier<OracleTrigger> {
+public class OracleTrigger extends ShellDBTriggerBase implements DBTrigger, ObjectCopier<OracleTrigger> {
 
     /**
      * 构造触发器
      */
     public OracleTrigger() {
+        super(DBDialect.ORACLE);
     }
 
     /**
@@ -26,6 +28,7 @@ public class OracleTrigger extends DBObject implements DBTrigger, ObjectCopier<O
      * @param name 名称
      */
     public OracleTrigger(String name) {
+        this();
         this.setName(name);
     }
 

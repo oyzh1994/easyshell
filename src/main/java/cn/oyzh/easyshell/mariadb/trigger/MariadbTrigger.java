@@ -2,7 +2,8 @@ package cn.oyzh.easyshell.mariadb.trigger;
 
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.fx.db.DBTrigger;
-import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.easyshell.db.base.ShellDBTriggerBase;
+import cn.oyzh.fx.db.DBDialect;
 
 /**
  * MariaDB 触发器。
@@ -12,12 +13,13 @@ import cn.oyzh.fx.db.object.DBObject;
  * @author oyzh
  * @since 2025-11-06
  */
-public class MariadbTrigger extends DBObject implements DBTrigger, ObjectCopier<MariadbTrigger> {
+public class MariadbTrigger extends ShellDBTriggerBase implements DBTrigger, ObjectCopier<MariadbTrigger> {
 
     /**
      * 构造触发器
      */
     public MariadbTrigger() {
+        super(DBDialect.MARIADB);
     }
 
     /**
@@ -26,6 +28,7 @@ public class MariadbTrigger extends DBObject implements DBTrigger, ObjectCopier<
      * @param name 名称
      */
     public MariadbTrigger(String name) {
+        this();
         this.setName(name);
     }
 

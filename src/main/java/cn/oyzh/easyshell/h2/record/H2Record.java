@@ -21,7 +21,7 @@ import java.util.Map;
  */
 public class H2Record extends DBObject implements DBRecord, ObjectCopier<H2Record> {
 
-    public static final String NULL_PROMPT = "(Null)";
+    //public static final String NULL_PROMPT = "(Null)";
 
     /**
      * 是否只读

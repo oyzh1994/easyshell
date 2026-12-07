@@ -2457,17 +2457,17 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         this.executeTriggerSql(database, schema, List.of(sql));
     }
 
-    /**
-     * 判断索引是否存在
-     * <p>
-     * 由 {@link DBClient#existIndex(String, String, String)} 模版统一实现：
-     * 模版负责把库/模式写入参数，客户端只提供 {@link #selectIndexes(DBIndexSelectParam)}。
-     *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param indexName 索引名称
-     * @return 是否存在
-     */
+    ///**
+    // * 判断索引是否存在
+    // * <p>
+    // * 由 {@link DBClient#existIndex(String, String, String)} 模版统一实现：
+    // * 模版负责把库/模式写入参数，客户端只提供 {@link #selectIndexes(DBIndexSelectParam)}。
+    // *
+    // * @param database  库名称
+    // * @param schema    模式名称
+    // * @param indexName 索引名称
+    // * @return 是否存在
+    // */
     //    @Override
     //    public boolean existIndex(String database, String schema, String indexName) {
     //        return this.selectIndexes(new DBIndexSelectParam(database, schema, indexName)).stream()
@@ -2913,7 +2913,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param function     新函数
      * @return 修改后的函数
      */
-    public H2Routine alterFunction(String originalName, H2Routine function) {
+    private H2Routine alterFunction(String originalName, H2Routine function) {
         this.dropFunctionInternal(function.getSchema(), originalName);
         return this.doCreateFunction(function);
     }

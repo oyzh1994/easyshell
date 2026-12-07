@@ -89,6 +89,11 @@ public class ShellIndexSharedTest {
         }
 
         @Override
+        public DBDialect getDialect() {
+            return DBDialect.MYSQL;
+        }
+
+        @Override
         public String getName() {
             return name;
         }

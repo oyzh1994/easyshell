@@ -2,7 +2,8 @@ package cn.oyzh.easyshell.dameng.foreignKey;
 
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.fx.db.DBForeignKey;
-import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.easyshell.db.base.ShellDBForeignKeyBase;
+import cn.oyzh.fx.db.DBDialect;
 
 /**
  * 达梦外键。
@@ -12,12 +13,13 @@ import cn.oyzh.fx.db.object.DBObject;
  * @author oyzh
  * @since 2025-11-06
  */
-public class DamengForeignKey extends DBObject implements DBForeignKey, ObjectCopier<DamengForeignKey> {
+public class DamengForeignKey extends ShellDBForeignKeyBase implements DBForeignKey, ObjectCopier<DamengForeignKey> {
 
     /**
      * 构造外键
      */
     public DamengForeignKey() {
+        super(DBDialect.DAMENG);
     }
 
     /**
@@ -26,6 +28,7 @@ public class DamengForeignKey extends DBObject implements DBForeignKey, ObjectCo
      * @param name 名称
      */
     public DamengForeignKey(String name) {
+        this();
         this.setName(name);
     }
 

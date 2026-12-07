@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.mysql.routine;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBRoutineSchema;
@@ -14,6 +15,11 @@ import java.util.List;
  * @since 2025-11-06
  */
 public class MysqlRoutineSchema extends DBObject implements DBRoutineSchema, ObjectComparator<MysqlRoutineSchema> {
+
+    @Override
+    public DBDialect getDialect() {
+        return DBDialect.MYSQL;
+    }
 
     /**
      * 参数列表

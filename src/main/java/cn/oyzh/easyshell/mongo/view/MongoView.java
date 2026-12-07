@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.mongo.view;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
@@ -16,6 +17,10 @@ import java.util.Map;
  * @since 2026-11-26
  */
 public class MongoView implements ObjectComparator<MongoView>, ObjectCopier<MongoView> {
+
+    public DBDialect getDialect() {
+        return DBDialect.MONGODB;
+    }
 
     /**
      * 视图名称

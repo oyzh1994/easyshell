@@ -1,21 +1,19 @@
 package cn.oyzh.easyshell.tabs.sqlite.table;
 
+import cn.oyzh.easyshell.sqlite.foreignKey.SQLiteForeignKey;
+import cn.oyzh.easyshell.sqlite.check.SQLiteCheck;
+import cn.oyzh.easyshell.db.ShellDBModelUtil;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
-import cn.oyzh.easyshell.sqlite.check.SQLiteCheckControl;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
-import cn.oyzh.easyshell.sqlite.column.SQLiteColumnControl;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumnDefinitionParser;
-import cn.oyzh.easyshell.sqlite.foreignKey.SQLiteForeignKeyControl;
 import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
 import cn.oyzh.easyshell.sqlite.generator.table.SQLiteTableCreateSqlGenerator;
 import cn.oyzh.easyshell.sqlite.index.SQLiteIndex;
-import cn.oyzh.easyshell.sqlite.index.SQLiteIndexControl;
 import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
 import cn.oyzh.easyshell.sqlite.trigger.SQLiteTrigger;
-import cn.oyzh.easyshell.sqlite.trigger.SQLiteTriggerControl;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBIndex;
@@ -65,31 +63,31 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
      * 表字段组件
      */
     @FXML
-    private DBStatusTableView<SQLiteColumnControl> columnTable;
+    private DBStatusTableView<SQLiteColumn> columnTable;
 
     /**
      * 表索引组件
      */
     @FXML
-    private DBStatusTableView<SQLiteIndexControl> indexTable;
+    private DBStatusTableView<SQLiteIndex> indexTable;
 
     /**
      * 表触发器组件
      */
     @FXML
-    private DBStatusTableView<SQLiteTriggerControl> triggerTable;
+    private DBStatusTableView<SQLiteTrigger> triggerTable;
 
     /**
      * 表外键组件
      */
     @FXML
-    private DBStatusTableView<SQLiteForeignKeyControl> foreignKeyTable;
+    private DBStatusTableView<SQLiteForeignKey> foreignKeyTable;
 
     /**
      * 表检查器组件
      */
     @FXML
-    private DBStatusTableView<SQLiteCheckControl> checkTable;
+    private DBStatusTableView<SQLiteCheck> checkTable;
 
     /**
      * 无行ID
@@ -247,16 +245,16 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
                 SQLiteColumnDefinitionParser.baseTableConstraints(createSql), ""));
 
         // 检查器
-        this.checkTable.setItem(SQLiteCheckControl.of(
+        this.checkTable.setItem(ShellDBModelUtil.<SQLiteCheck>copyOf(
                 SQLiteColumnDefinitionParser.checks(createSql)));
         // 索引
         this.indexTable.setItem(this.loadIndexes());
         // 字段
-        this.columnTable.setItem(SQLiteColumnControl.of(this.table.getColumns()));
+        this.columnTable.setItem(ShellDBModelUtil.<SQLiteColumn>copyOf(this.table.getColumns()));
         // 触发器
         this.triggerTable.setItem(this.loadTriggers());
         // 外键
-        this.foreignKeyTable.setItem(SQLiteForeignKeyControl.of(
+        this.foreignKeyTable.setItem(ShellDBModelUtil.<SQLiteForeignKey>copyOf(
                 SQLiteColumnDefinitionParser.foreignKeys(createSql)));
 
         this.initIndexTable();
@@ -273,8 +271,8 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
      *
      * @return 结果集合
      */
-    private List<SQLiteIndexControl> loadIndexes() {
-        return SQLiteIndexControl.of(this.client
+    private List<SQLiteIndex> loadIndexes() {
+        return ShellDBModelUtil.<SQLiteIndex>copyOf(this.client
                 .<SQLiteIndex>selectIndexes(this.dbItem.dbName(), null, this.originalName).stream()
                 .filter(item -> StringUtil.isNotBlank(item.getDefinition()))
                 .toList());
@@ -285,8 +283,8 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
      *
      * @return 结果集合
      */
-    private List<SQLiteTriggerControl> loadTriggers() {
-        return SQLiteTriggerControl.of(new ArrayList<>(this.client
+    private List<SQLiteTrigger> loadTriggers() {
+        return ShellDBModelUtil.<SQLiteTrigger>copyOf(new ArrayList<>(this.client
                 .<SQLiteTrigger>selectTriggers(DBTriggerSelectParam.of(this.dbItem.dbName(), null, this.originalName))).stream()
                 .filter(item -> StringUtil.isNotBlank(item.getDefinition()))
                 .toList());
@@ -328,14 +326,14 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
                 this.tableColumnExtraController.init(this.columnTable.getSelectedItem(), this.client));
 
         // 初始化索引列表
-        this.indexTable.itemList().addListener((ListChangeListener<SQLiteIndexControl>) c -> {
+        this.indexTable.itemList().addListener((ListChangeListener<SQLiteIndex>) c -> {
             while (c.next() && (c.wasAdded() || c.wasReplaced())) {
                 this.initIndexTable();
             }
         });
         this.initIndexTable();
         // 初始化外键列表
-        this.foreignKeyTable.itemList().addListener((ListChangeListener<SQLiteForeignKeyControl>) c -> {
+        this.foreignKeyTable.itemList().addListener((ListChangeListener<SQLiteForeignKey>) c -> {
             while (c.next() && (c.wasAdded() || c.wasReplaced())) {
                 this.initForeignKeyTable();
             }
@@ -365,7 +363,7 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
         NodeUtil.nodeOnCtrlS(this.preview, this::save);
 
         // 更新字段列表
-        this.columnTable.itemList().addListener((ListChangeListener<SQLiteColumnControl>) change -> {
+        this.columnTable.itemList().addListener((ListChangeListener<SQLiteColumn>) change -> {
             this.initIndexTable();
             this.initForeignKeyTable();
         });
@@ -375,7 +373,7 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
      * 初始化索引表格
      */
     private void initIndexTable() {
-        for (SQLiteIndexControl index : this.indexTable.getItems()) {
+        for (SQLiteIndex index : this.indexTable.getItems()) {
             index.setColumnList(this.columnTable.getItems());
         }
     }
@@ -384,7 +382,7 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
      * 初始化外键表格
      */
     private void initForeignKeyTable() {
-        for (SQLiteForeignKeyControl foreignKey : this.foreignKeyTable.getItems()) {
+        for (SQLiteForeignKey foreignKey : this.foreignKeyTable.getItems()) {
             foreignKey.setColumnList(this.columnTable.getItems());
             foreignKey.setDbClient(this.client);
         }
@@ -463,7 +461,7 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
      * 添加列
      */
     private void addColumn() {
-        SQLiteColumnControl column = new SQLiteColumnControl();
+        SQLiteColumn column = new SQLiteColumn();
         column.setCreated(true);
         column.setType("TEXT");
         column.setNullable(true);
@@ -485,7 +483,7 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
                 return;
             }
             // 从table移除数据
-            this.columnTable.removeItem((SQLiteColumnControl) column);
+            this.columnTable.removeItem((SQLiteColumn) column);
             column.setDeleted(true);
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
@@ -496,7 +494,7 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
      * 添加索引
      */
     private void addIndex() {
-        SQLiteIndexControl index = new SQLiteIndexControl();
+        SQLiteIndex index = new SQLiteIndex();
         index.setTableName(this.designTableName());
         index.setCreated(true);
         this.indexTable.addItem(index);
@@ -508,7 +506,7 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
      * 添加Trigger
      */
     private void addTrigger() {
-        SQLiteTriggerControl trigger = new SQLiteTriggerControl();
+        SQLiteTrigger trigger = new SQLiteTrigger();
         trigger.setTableName(this.designTableName());
         trigger.setCreated(true);
         this.triggerTable.addItem(trigger);
@@ -519,7 +517,7 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
      * 添加Foreign键
      */
     private void addForeignKey() {
-        SQLiteForeignKeyControl foreignKey = new SQLiteForeignKeyControl();
+        SQLiteForeignKey foreignKey = new SQLiteForeignKey();
         foreignKey.setName(DBUtil.genForeignKeyName());
         foreignKey.setCreated(true);
         this.foreignKeyTable.addItem(foreignKey);
@@ -531,7 +529,7 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
      * 添加Check
      */
     private void addCheck() {
-        SQLiteCheckControl check = new SQLiteCheckControl();
+        SQLiteCheck check = new SQLiteCheck();
         check.setName(DBUtil.genCheckName());
         check.setCreated(true);
         this.checkTable.addItem(check);
@@ -543,7 +541,7 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
      */
     private void deleteForeignKey() {
         try {
-            SQLiteForeignKeyControl foreignKey = this.foreignKeyTable.getSelectedItem();
+            SQLiteForeignKey foreignKey = this.foreignKeyTable.getSelectedItem();
             if (foreignKey == null) {
                 return;
             }
@@ -565,7 +563,7 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
      */
     private void deleteCheck() {
         try {
-            SQLiteCheckControl check = this.checkTable.getSelectedItem();
+            SQLiteCheck check = this.checkTable.getSelectedItem();
             if (check == null) {
                 return;
             }
@@ -596,7 +594,7 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
                 return;
             }
             // 从table移除数据
-            this.indexTable.removeItem((SQLiteIndexControl) index);
+            this.indexTable.removeItem((SQLiteIndex) index);
             index.setDeleted(true);
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
@@ -617,7 +615,7 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
                 return;
             }
             // 从table移除数据
-            this.triggerTable.removeItem((SQLiteTriggerControl) trigger);
+            this.triggerTable.removeItem((SQLiteTrigger) trigger);
             trigger.setDeleted(true);
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
@@ -638,35 +636,35 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
     private void doSave() {
         String previousName = this.originalName;
         try {
-            for (SQLiteColumnControl column : this.columnTable.getItems()) {
+            for (SQLiteColumn column : this.columnTable.getItems()) {
                 if (column.isInvalid()) {
                     this.tabPane.selectTab("columnTab");
                     MessageBox.warn(I18nHelper.invalidColumn(), this.getWindow());
                     return;
                 }
             }
-            for (SQLiteIndexControl index : this.indexTable.getItems()) {
+            for (SQLiteIndex index : this.indexTable.getItems()) {
                 if (!index.isDeleted() && index.isInvalid()) {
                     this.tabPane.selectTab("indexTab");
                     MessageBox.warn(I18nHelper.invalidIndex(), this.getWindow());
                     return;
                 }
             }
-            for (SQLiteTriggerControl trigger : this.triggerTable.getItems()) {
+            for (SQLiteTrigger trigger : this.triggerTable.getItems()) {
                 if (!trigger.isDeleted() && trigger.isInvalid()) {
                     this.tabPane.selectTab("triggerTab");
                     MessageBox.warn(I18nHelper.invalidTrigger(), this.getWindow());
                     return;
                 }
             }
-            for (SQLiteForeignKeyControl foreignKey : this.foreignKeyTable.getItems()) {
+            for (SQLiteForeignKey foreignKey : this.foreignKeyTable.getItems()) {
                 if (!foreignKey.isDeleted() && foreignKey.isInvalid()) {
                     this.tabPane.selectTab("foreignKeyTab");
                     MessageBox.warn(I18nHelper.invalidForeignKey(), this.getWindow());
                     return;
                 }
             }
-            for (SQLiteCheckControl check : this.checkTable.getItems()) {
+            for (SQLiteCheck check : this.checkTable.getItems()) {
                 if (!check.isDeleted() && check.isInvalid()) {
                     this.tabPane.selectTab("checkTab");
                     MessageBox.warn(I18nHelper.invalidCheck(), this.getWindow());
@@ -741,7 +739,7 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
         SQLiteTable result = new SQLiteTable();
         result.setName(name);
         List<SQLiteColumn> columns = new ArrayList<>();
-        for (SQLiteColumnControl column : this.columnTable.getItems()) {
+        for (SQLiteColumn column : this.columnTable.getItems()) {
             if (!column.isInvalid()) {
                 columns.add(column);
             }
@@ -764,12 +762,12 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
         if (StringUtil.isNotBlank(base)) {
             definitions.add(base);
         }
-        for (SQLiteForeignKeyControl foreignKey : this.foreignKeyTable.getItems()) {
+        for (SQLiteForeignKey foreignKey : this.foreignKeyTable.getItems()) {
             if (!foreignKey.isDeleted() && !foreignKey.isInvalid()) {
                 definitions.add(foreignKey.toConstraintSql());
             }
         }
-        for (SQLiteCheckControl check : this.checkTable.getItems()) {
+        for (SQLiteCheck check : this.checkTable.getItems()) {
             if (!check.isDeleted() && !check.isInvalid()) {
                 definitions.add(check.toConstraintSql());
             }
@@ -782,11 +780,11 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
      */
     private void dropChangedIndexes() {
         if (this.indexTable.getDeleteItems() != null) {
-            for (SQLiteIndexControl index : this.indexTable.getDeleteItems()) {
+            for (SQLiteIndex index : this.indexTable.getDeleteItems()) {
                 this.dropIndex(index);
             }
         }
-        for (SQLiteIndexControl index : this.indexTable.getItems()) {
+        for (SQLiteIndex index : this.indexTable.getItems()) {
             if (!index.isCreated() && index.isChangedDefinition()) {
                 this.dropIndex(index);
             }
@@ -798,11 +796,11 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
      */
     private void dropChangedTriggers() {
         if (this.triggerTable.getDeleteItems() != null) {
-            for (SQLiteTriggerControl trigger : this.triggerTable.getDeleteItems()) {
+            for (SQLiteTrigger trigger : this.triggerTable.getDeleteItems()) {
                 this.dropTrigger(trigger);
             }
         }
-        for (SQLiteTriggerControl trigger : this.triggerTable.getItems()) {
+        for (SQLiteTrigger trigger : this.triggerTable.getItems()) {
             if (!trigger.isCreated() && trigger.isChangedDefinition()) {
                 this.dropTrigger(trigger);
             }
@@ -817,7 +815,7 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
     private void dropIndex(SQLiteIndex index) {
         String name = StringUtil.blankToDefault(index.originalName(), index.getName());
         if (StringUtil.isNotBlank(name)) {
-            DBIndex target = new DBIndexBase();
+            DBIndex target = new DBIndexBase(this.client.dialect());
             target.setName(name);
             target.setDbName(this.dbItem.dbName());
             this.client.dropIndex(target);
@@ -832,7 +830,7 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
     private void dropTrigger(SQLiteTrigger trigger) {
         String name = StringUtil.blankToDefault(trigger.originalName(), trigger.getName());
         if (StringUtil.isNotBlank(name)) {
-            DBTrigger target = new DBTriggerBase();
+            DBTrigger target = new DBTriggerBase(this.client.dialect());
             target.setName(name);
             target.setDbName(this.dbItem.dbName());
             target.setTableName(trigger.getTableName());
@@ -847,7 +845,7 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
      * @param targetName 目标名称
      */
     private void createChangedIndexes(String previousName, String targetName) {
-        for (SQLiteIndexControl index : this.indexTable.getItems()) {
+        for (SQLiteIndex index : this.indexTable.getItems()) {
             if (index.isDeleted() || StringUtil.isBlank(index.getDefinition())) {
                 continue;
             }
@@ -865,7 +863,7 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
      * @param targetName 目标名称
      */
     private void createChangedTriggers(String previousName, String targetName) {
-        for (SQLiteTriggerControl trigger : this.triggerTable.getItems()) {
+        for (SQLiteTrigger trigger : this.triggerTable.getItems()) {
             if (trigger.isDeleted() || StringUtil.isBlank(trigger.getDefinition())) {
                 continue;
             }
@@ -948,12 +946,12 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
             SQLiteTable target = this.buildTable(name);
             StringBuilder sql = new StringBuilder(SQLiteTableCreateSqlGenerator.createTable(name, target.getColumns(),
                     target.getConstraints(), target.isWithoutRowid(), target.isStrict()));
-            for (SQLiteIndexControl index : this.indexTable.getItems()) {
+            for (SQLiteIndex index : this.indexTable.getItems()) {
                 if (!index.isDeleted() && StringUtil.isNotBlank(index.getDefinition())) {
                     sql.append('\n').append(index.normalizedDefinition(this.originalName, name));
                 }
             }
-            for (SQLiteTriggerControl trigger : this.triggerTable.getItems()) {
+            for (SQLiteTrigger trigger : this.triggerTable.getItems()) {
                 if (!trigger.isDeleted() && StringUtil.isNotBlank(trigger.getDefinition())) {
                     sql.append('\n').append(trigger.normalizedDefinition(this.originalName, name));
                 }

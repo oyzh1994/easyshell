@@ -159,11 +159,11 @@ public class SqliteClientContractIntegrationTest {
         assertFalse(client.selectTriggers(DBTriggerSelectParam.of(DATABASE, null, tableName)).isEmpty());
         String triggerDdl = client.showCreateTrigger(DATABASE, null, "trg_contract");
         assertTrue(triggerDdl, triggerDdl.toUpperCase().contains("TRIGGER"));
-        { DBTrigger t = new DBTriggerBase(); t.setDbName(DATABASE); t.setSchema(null); t.setName("trg_contract"); t.setTableName(tableName); client.dropTrigger(t); }
+        { DBTrigger t = new DBTriggerBase(client.dialect()); t.setDbName(DATABASE); t.setSchema(null); t.setName("trg_contract"); t.setTableName(tableName); client.dropTrigger(t); }
         assertFalse(client.existTrigger(DATABASE, null, "trg_contract"));
 
         // SQLite 的 DROP INDEX 只接受库限定的索引名，不能带 ON 表名
-        { DBIndex t = new DBIndexBase(); t.setDbName(DATABASE); t.setSchema(null); t.setName("idx_contract_name"); t.setTableName(tableName); client.dropIndex(t); }
+        { DBIndex t = new DBIndexBase(client.dialect()); t.setDbName(DATABASE); t.setSchema(null); t.setName("idx_contract_name"); t.setTableName(tableName); client.dropIndex(t); }
         assertFalse(client.existIndex(DATABASE, null, "idx_contract_name"));
         client.dropTable(DATABASE, null, tableName);
     }

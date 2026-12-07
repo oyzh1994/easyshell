@@ -1,23 +1,19 @@
 package cn.oyzh.easyshell.tabs.sqlserver.table;
 
+import cn.oyzh.easyshell.db.ShellDBModelUtil;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.check.SqlServerCheck;
-import cn.oyzh.easyshell.sqlserver.check.SqlServerCheckControl;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumnControl;
 import cn.oyzh.easyshell.sqlserver.foreignKey.SqlServerForeignKey;
-import cn.oyzh.easyshell.sqlserver.foreignKey.SqlServerForeignKeyControl;
 import cn.oyzh.easyshell.sqlserver.generator.table.SqlServerTableAlertSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.generator.table.SqlServerTableCreateSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.index.SqlServerIndex;
-import cn.oyzh.easyshell.sqlserver.index.SqlServerIndexControl;
 import cn.oyzh.easyshell.sqlserver.table.SqlServerTable;
 import cn.oyzh.easyshell.sqlserver.trigger.SqlServerTrigger;
-import cn.oyzh.easyshell.sqlserver.trigger.SqlServerTriggerControl;
 import cn.oyzh.easyshell.fx.db.table.ShellDBTableSpaceComboBox;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -84,19 +80,19 @@ public class ShellSqlServerTableDesignTabController extends ParentTabController 
      * 表字段组件
      */
     @FXML
-    private DBStatusTableView<SqlServerColumnControl> columnTable;
+    private DBStatusTableView<SqlServerColumn> columnTable;
 
     /**
      * 表索引组件
      */
     @FXML
-    private DBStatusTableView<SqlServerIndexControl> indexTable;
+    private DBStatusTableView<SqlServerIndex> indexTable;
 
     /**
      * 表外键组件
      */
     @FXML
-    private DBStatusTableView<SqlServerForeignKeyControl> foreignKeyTable;
+    private DBStatusTableView<SqlServerForeignKey> foreignKeyTable;
 
     /**
      * db表
@@ -107,13 +103,13 @@ public class ShellSqlServerTableDesignTabController extends ParentTabController 
      * 触发器组件
      */
     @FXML
-    private DBStatusTableView<SqlServerTriggerControl> triggerTable;
+    private DBStatusTableView<SqlServerTrigger> triggerTable;
 
     /**
      * 检查器组件
      */
     @FXML
-    private DBStatusTableView<SqlServerCheckControl> checkTable;
+    private DBStatusTableView<SqlServerCheck> checkTable;
 
     /**
      * db库节点
@@ -457,16 +453,16 @@ public class ShellSqlServerTableDesignTabController extends ParentTabController 
 
         // 检查器
         if (snapshot.checks() != null) {
-            this.checkTable.setItem(SqlServerCheckControl.of(snapshot.checks()));
+            this.checkTable.setItem(ShellDBModelUtil.<SqlServerCheck>copyOf(snapshot.checks()));
         }
         // 索引
-        this.indexTable.setItem(SqlServerIndexControl.of(snapshot.indexes()));
+        this.indexTable.setItem(ShellDBModelUtil.<SqlServerIndex>copyOf(snapshot.indexes()));
         // 字段
-        this.columnTable.setItem(SqlServerColumnControl.of(snapshot.columns()));
+        this.columnTable.setItem(ShellDBModelUtil.<SqlServerColumn>copyOf(snapshot.columns()));
         // 触发器
-        this.triggerTable.setItem(SqlServerTriggerControl.of(snapshot.triggers()));
+        this.triggerTable.setItem(ShellDBModelUtil.<SqlServerTrigger>copyOf(snapshot.triggers()));
         // 外键
-        this.foreignKeyTable.setItem(SqlServerForeignKeyControl.of(snapshot.foreignKeys()));
+        this.foreignKeyTable.setItem(ShellDBModelUtil.<SqlServerForeignKey>copyOf(snapshot.foreignKeys()));
     }
 
     /**
@@ -504,7 +500,7 @@ public class ShellSqlServerTableDesignTabController extends ParentTabController 
      * 新增字段
      */
     private void addColumn() {
-        SqlServerColumnControl column = new SqlServerColumnControl();
+        SqlServerColumn column = new SqlServerColumn();
         column.setCreated(true);
         column.setNullable(true);
         this.columnTable.addItem(column);
@@ -536,7 +532,7 @@ public class ShellSqlServerTableDesignTabController extends ParentTabController 
      * 新增索引
      */
     private void addIndex() {
-        SqlServerIndexControl index = new SqlServerIndexControl();
+        SqlServerIndex index = new SqlServerIndex();
         index.setCreated(true);
         this.indexTable.addItem(index);
         this.indexTable.selectLast();
@@ -567,7 +563,7 @@ public class ShellSqlServerTableDesignTabController extends ParentTabController 
      * 新增外键
      */
     private void addForeignKey() {
-        SqlServerForeignKeyControl foreignKey = new SqlServerForeignKeyControl();
+        SqlServerForeignKey foreignKey = new SqlServerForeignKey();
         foreignKey.setCreated(true);
         this.foreignKeyTable.addItem(foreignKey);
         this.foreignKeyTable.selectLast();
@@ -598,7 +594,7 @@ public class ShellSqlServerTableDesignTabController extends ParentTabController 
      * 新增触发器
      */
     private void addTrigger() {
-        SqlServerTriggerControl trigger = new SqlServerTriggerControl();
+        SqlServerTrigger trigger = new SqlServerTrigger();
         trigger.setCreated(true);
         this.triggerTable.addItem(trigger);
         this.triggerTable.selectLast();
@@ -629,7 +625,7 @@ public class ShellSqlServerTableDesignTabController extends ParentTabController 
      * 新增检查
      */
     private void addCheck() {
-        SqlServerCheckControl check = new SqlServerCheckControl();
+        SqlServerCheck check = new SqlServerCheck();
         check.setCreated(true);
         this.checkTable.addItem(check);
         this.checkTable.selectLast();
@@ -728,7 +724,7 @@ public class ShellSqlServerTableDesignTabController extends ParentTabController 
      */
     private void initIndexTable() {
         List list = this.columnTable.getItems();
-        for (SqlServerIndexControl index : this.indexTable.itemList()) {
+        for (SqlServerIndex index : this.indexTable.itemList()) {
             index.setColumnList(list);
         }
     }
@@ -738,7 +734,7 @@ public class ShellSqlServerTableDesignTabController extends ParentTabController 
      */
     private void initForeignKeyTable() {
         List list = this.columnTable.getItems();
-        for (SqlServerForeignKeyControl foreignKey : this.foreignKeyTable.itemList()) {
+        for (SqlServerForeignKey foreignKey : this.foreignKeyTable.itemList()) {
             foreignKey.setColumnList(list);
             foreignKey.setSchema(this.dbItem.schema());
             foreignKey.setDbClient(this.dbItem.client());

@@ -1,6 +1,12 @@
 package cn.oyzh.easyshell.db;
 
 import cn.oyzh.common.object.ObjectCopier;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBFieldTextFiled;
+import cn.oyzh.easyshell.fx.db.ShellDBSchemaComboBox;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBForeignKey;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -79,6 +85,88 @@ public class ShellDBForeignKeyControlHelper {
                 foreignKey.setChanged(true);
             }
         });
+        TableViewUtil.rowOnCtrlS(textField);
+        TableViewUtil.selectRowOnMouseClicked(textField);
+        return textField;
+    }
+
+    /**
+     * 构造字段选择控件。
+     *
+     * @param foreignKey 外键
+     * @param columnList 候选字段列表
+     * @return 字段选择控件
+     */
+    public static ShellDBFieldTextFiled columnControl(DBForeignKey foreignKey, List<? extends DBColumn> columnList) {
+        List<? extends DBColumn> columns = columnList == null ? new ArrayList<>() : columnList;
+        ShellDBFieldTextFiled textField = new ShellDBFieldTextFiled(columns, foreignKey.getColumns());
+        textField.setFlexWidth("100% - 12");
+        textField.addTextChangeListener((observable, oldValue, newValue) ->
+                foreignKey.setColumns(textField.getSelectedColumns()));
+        TableViewUtil.rowOnCtrlS(textField);
+        TableViewUtil.selectRowOnMouseClicked(textField);
+        return textField;
+    }
+
+    /**
+     * 构造引用模式选择控件。
+     *
+     * @param foreignKey 外键
+     * @param client     数据库客户端
+     * @return 引用模式选择控件
+     */
+    public static ShellDBSchemaComboBox referencedDatabaseControl(DBForeignKey foreignKey, DBClient client) {
+        ShellDBSchemaComboBox comboBox = new ShellDBSchemaComboBox();
+        comboBox.init(client);
+        comboBox.selectedItemChanged((observable, oldValue, newValue) -> foreignKey.setReferencedDatabase(newValue));
+        comboBox.selectFirstIfNull(foreignKey.getReferencedDatabase());
+        TableViewUtil.rowOnCtrlS(comboBox);
+        TableViewUtil.selectRowOnMouseClicked(comboBox);
+        return comboBox;
+    }
+
+    /**
+     * 构造引用表选择控件。
+     *
+     * @param foreignKey 外键
+     * @param client     数据库客户端
+     * @return 引用表选择控件
+     */
+    public static ShellDBTableComboBox referencedTableControl(DBForeignKey foreignKey, DBClient client) {
+        ShellDBTableComboBox comboBox = new ShellDBTableComboBox();
+        comboBox.init(foreignKey.getReferencedDatabase(), client);
+        comboBox.selectedItemChanged((observable, oldValue, newValue) -> foreignKey.setReferencedTable(newValue));
+        comboBox.selectFirstIfNull(foreignKey.getReferencedTable());
+        foreignKey.referencedDatabaseProperty().addListener((observable, oldValue, newValue) -> {
+            comboBox.init(foreignKey.getReferencedDatabase(), client);
+            comboBox.selectFirst();
+        });
+        TableViewUtil.rowOnCtrlS(comboBox);
+        TableViewUtil.selectRowOnMouseClicked(comboBox);
+        return comboBox;
+    }
+
+    /**
+     * 构造引用字段选择控件。
+     *
+     * @param foreignKey 外键
+     * @param client     数据库客户端
+     * @param schema     引用表的模式名称
+     * @return 引用字段选择控件
+     */
+    public static ShellDBFieldTextFiled referencedColumnControl(DBForeignKey foreignKey, DBClient client, String schema) {
+        ShellDBFieldTextFiled textField = new ShellDBFieldTextFiled();
+        textField.setFlexWidth("100% - 12");
+        textField.addTextChangeListener((observable, oldValue, newValue) ->
+                foreignKey.setReferencedColumns(textField.getSelectedColumns()));
+        Runnable func = () -> {
+            textField.clear();
+            String tableName = foreignKey.getReferencedTable();
+            textField.setColumns(client.selectColumns(new DBColumnSelectParam(foreignKey.getReferencedDatabase(), schema, tableName)));
+            textField.setSelectedColumns(foreignKey.getReferencedColumns());
+        };
+        foreignKey.referencedTableProperty().addListener((observable, oldValue, newValue) -> func.run());
+        func.run();
         TableViewUtil.rowOnCtrlS(textField);
         TableViewUtil.selectRowOnMouseClicked(textField);
         return textField;

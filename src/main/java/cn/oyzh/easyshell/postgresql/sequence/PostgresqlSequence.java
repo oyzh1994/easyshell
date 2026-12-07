@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.postgresql.sequence;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
@@ -19,6 +20,11 @@ import java.math.BigInteger;
  */
 public class PostgresqlSequence extends DBObject
         implements DBSequence, ObjectCopier<PostgresqlSequence>, ObjectComparator<PostgresqlSequence> {
+
+    @Override
+    public DBDialect getDialect() {
+        return DBDialect.POSTGRESQL;
+    }
 
     /**
      * 构造序列对象

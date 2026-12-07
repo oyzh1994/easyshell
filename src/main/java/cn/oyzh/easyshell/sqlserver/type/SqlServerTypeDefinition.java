@@ -1,7 +1,8 @@
 package cn.oyzh.easyshell.sqlserver.type;
 
+import cn.oyzh.fx.db.DBTypeDefinitionBase;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBTypeDefinition;
-import cn.oyzh.fx.db.object.DBObject;
 
 /**
  * SqlServer用户自定义类型定义
@@ -12,7 +13,14 @@ import cn.oyzh.fx.db.object.DBObject;
  * @author oyzh
  * @since 2026-11-20
  */
-public class SqlServerTypeDefinition extends DBObject implements DBTypeDefinition {
+public class SqlServerTypeDefinition extends DBTypeDefinitionBase implements DBTypeDefinition {
+
+    /**
+     * 构造类型定义实例
+     */
+    public SqlServerTypeDefinition() {
+        super(DBDialect.SQLSERVER);
+    }
 
     public static final String OBJECT_TYPE_ALIAS = "ALIAS";
 

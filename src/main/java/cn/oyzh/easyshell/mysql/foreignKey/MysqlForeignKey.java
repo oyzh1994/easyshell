@@ -2,7 +2,8 @@ package cn.oyzh.easyshell.mysql.foreignKey;
 
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.fx.db.DBForeignKey;
-import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.easyshell.db.base.ShellDBForeignKeyBase;
+import cn.oyzh.fx.db.DBDialect;
 
 /**
  * MySQL 外键。
@@ -12,12 +13,13 @@ import cn.oyzh.fx.db.object.DBObject;
  * @author oyzh
  * @since 2025-11-06
  */
-public class MysqlForeignKey extends DBObject implements DBForeignKey, ObjectCopier<MysqlForeignKey> {
+public class MysqlForeignKey extends ShellDBForeignKeyBase implements DBForeignKey, ObjectCopier<MysqlForeignKey> {
 
     /**
      * 构造外键
      */
     public MysqlForeignKey() {
+        super(DBDialect.MYSQL);
     }
 
     /**
@@ -26,6 +28,7 @@ public class MysqlForeignKey extends DBObject implements DBForeignKey, ObjectCop
      * @param name 名称
      */
     public MysqlForeignKey(String name) {
+        this();
         this.setName(name);
     }
 

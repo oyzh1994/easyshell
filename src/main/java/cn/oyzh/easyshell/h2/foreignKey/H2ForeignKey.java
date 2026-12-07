@@ -5,7 +5,11 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.fx.db.DBForeignKey;
-import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.easyshell.db.ShellDBForeignKeyControlHelper;
+import cn.oyzh.easyshell.db.base.ShellDBForeignKeyBase;
+import cn.oyzh.easyshell.h2.ShellH2Client;
+import javafx.scene.control.ComboBox;
+import cn.oyzh.fx.db.DBDialect;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -18,12 +22,13 @@ import java.util.stream.Collectors;
  *
  * @since 2026-11-03
  */
-public class H2ForeignKey extends DBObject implements DBForeignKey, ObjectCopier<H2ForeignKey> {
+public class H2ForeignKey extends ShellDBForeignKeyBase implements DBForeignKey, ObjectCopier<H2ForeignKey> {
 
     /**
      * 构造H2ForeignKey实例
      */
     public H2ForeignKey() {
+        super(DBDialect.H2);
     }
 
     /**
@@ -32,6 +37,7 @@ public class H2ForeignKey extends DBObject implements DBForeignKey, ObjectCopier
      * @param name 名称
      */
     public H2ForeignKey(String name) {
+        this();
         this.setName(name);
     }
 
@@ -86,5 +92,20 @@ public class H2ForeignKey extends DBObject implements DBForeignKey, ObjectCopier
     @Override
     public void copy(H2ForeignKey foreignKey) {
         this.copyForeignKey(foreignKey);
+    }
+
+    @Override
+    protected String referencedSchema() {
+        return this.dbClient instanceof ShellH2Client client ? client.schema() : null;
+    }
+
+    @Override
+    public ComboBox<String> getDeletePolicyControl() {
+        return ShellDBForeignKeyControlHelper.deletePolicyControl(this);
+    }
+
+    @Override
+    public ComboBox<String> getUpdatePolicyControl() {
+        return ShellDBForeignKeyControlHelper.updatePolicyControl(this);
     }
 }

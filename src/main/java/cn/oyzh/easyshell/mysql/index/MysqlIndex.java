@@ -3,7 +3,8 @@ package cn.oyzh.easyshell.mysql.index;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBIndex;
-import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.easyshell.db.base.ShellDBIndexBase;
+import cn.oyzh.fx.db.DBDialect;
 
 /**
  * MySQL索引
@@ -14,12 +15,13 @@ import cn.oyzh.fx.db.object.DBObject;
  * @author oyzh
  * @since 2025-11-06
  */
-public class MysqlIndex extends DBObject implements DBIndex, ObjectCopier<MysqlIndex> {
+public class MysqlIndex extends ShellDBIndexBase implements DBIndex, ObjectCopier<MysqlIndex> {
 
     /**
      * 构造MysqlIndex实例
      */
     public MysqlIndex() {
+        super(DBDialect.MYSQL);
     }
 
     /**

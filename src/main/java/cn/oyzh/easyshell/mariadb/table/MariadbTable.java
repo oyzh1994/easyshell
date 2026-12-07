@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.mariadb.table;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
@@ -16,6 +17,11 @@ import cn.oyzh.fx.db.object.DBObject;
  * @since 2025-11-06
  */
 public class MariadbTable extends DBObject implements DBTable, ObjectCopier<MariadbTable>, ObjectComparator<MariadbTable> {
+
+    @Override
+    public DBDialect getDialect() {
+        return DBDialect.MARIADB;
+    }
 
     /*
      * 引擎

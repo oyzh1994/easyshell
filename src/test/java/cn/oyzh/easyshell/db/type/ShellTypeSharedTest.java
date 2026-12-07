@@ -13,7 +13,7 @@ import cn.oyzh.easyshell.trees.type.ShellTypeTreeItem;
 import cn.oyzh.easyshell.trees.type.ShellTypesTreeItem;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBTypeDefinition;
-import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.fx.db.DBTypeDefinitionBase;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
@@ -66,7 +66,7 @@ public class ShellTypeSharedTest {
     /**
      * 测试用类型
      */
-    private static class TestType extends DBObject implements DBTypeDefinition {
+    private static class TestType extends DBTypeDefinitionBase implements DBTypeDefinition {
 
         private String name;
 
@@ -81,6 +81,7 @@ public class ShellTypeSharedTest {
          * @param objectType 对象类型
          */
         TestType(String name, String objectType) {
+            super(DBDialect.MYSQL);
             this.name = name;
             this.objectType = objectType;
         }

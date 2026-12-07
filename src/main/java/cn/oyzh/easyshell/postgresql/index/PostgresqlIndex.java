@@ -3,7 +3,8 @@ package cn.oyzh.easyshell.postgresql.index;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBIndex;
-import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.easyshell.db.base.ShellDBIndexBase;
+import cn.oyzh.fx.db.DBDialect;
 
 /**
  * PostgreSQL索引
@@ -14,12 +15,13 @@ import cn.oyzh.fx.db.object.DBObject;
  * @author oyzh
  * @since 2025-11-06
  */
-public class PostgresqlIndex extends DBObject implements DBIndex, ObjectCopier<PostgresqlIndex> {
+public class PostgresqlIndex extends ShellDBIndexBase implements DBIndex, ObjectCopier<PostgresqlIndex> {
 
     /**
      * 构造PostgresqlIndex实例
      */
     public PostgresqlIndex() {
+        super(DBDialect.POSTGRESQL);
     }
 
     /**

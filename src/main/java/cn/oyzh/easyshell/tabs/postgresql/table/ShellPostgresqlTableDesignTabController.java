@@ -1,25 +1,21 @@
 package cn.oyzh.easyshell.tabs.postgresql.table;
 
+import cn.oyzh.easyshell.db.ShellDBModelUtil;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.check.PostgresqlCheck;
-import cn.oyzh.easyshell.postgresql.check.PostgresqlCheckControl;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumnControl;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.postgresql.foreignKey.PostgresqlForeignKey;
-import cn.oyzh.easyshell.postgresql.foreignKey.PostgresqlForeignKeyControl;
 import cn.oyzh.easyshell.postgresql.generator.table.PostgresqlTableAlertSqlGenerator;
 import cn.oyzh.easyshell.postgresql.generator.table.PostgresqlTableCreateSqlGenerator;
 import cn.oyzh.easyshell.postgresql.index.PostgresqlIndex;
-import cn.oyzh.easyshell.postgresql.index.PostgresqlIndexControl;
 import cn.oyzh.easyshell.postgresql.table.PostgresqlTable;
 import cn.oyzh.easyshell.postgresql.trigger.PostgresqlTrigger;
-import cn.oyzh.easyshell.postgresql.trigger.PostgresqlTriggerControl;
 import cn.oyzh.easyshell.fx.db.table.ShellDBTableSpaceComboBox;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.fx.db.DBChecks;
@@ -84,19 +80,19 @@ public class ShellPostgresqlTableDesignTabController extends ParentTabController
      * 表字段组件
      */
     @FXML
-    private DBStatusTableView<PostgresqlColumnControl> columnTable;
+    private DBStatusTableView<PostgresqlColumn> columnTable;
 
     /**
      * 表索引组件
      */
     @FXML
-    private DBStatusTableView<PostgresqlIndexControl> indexTable;
+    private DBStatusTableView<PostgresqlIndex> indexTable;
 
     /**
      * 表外键组件
      */
     @FXML
-    private DBStatusTableView<PostgresqlForeignKeyControl> foreignKeyTable;
+    private DBStatusTableView<PostgresqlForeignKey> foreignKeyTable;
 
     /**
      * db表
@@ -107,13 +103,13 @@ public class ShellPostgresqlTableDesignTabController extends ParentTabController
      * 触发器组件
      */
     @FXML
-    private DBStatusTableView<PostgresqlTriggerControl> triggerTable;
+    private DBStatusTableView<PostgresqlTrigger> triggerTable;
 
     /**
      * 检查器组件
      */
     @FXML
-    private DBStatusTableView<PostgresqlCheckControl> checkTable;
+    private DBStatusTableView<PostgresqlCheck> checkTable;
 
     /**
      * db库节点
@@ -443,23 +439,23 @@ public class ShellPostgresqlTableDesignTabController extends ParentTabController
 
         // 检查器
         if (this.dbItem.isSupportCheckFeature()) {
-            this.checkTable.setItem(PostgresqlCheckControl.of(this.dbItem.checks(this.tableName())));
+            this.checkTable.setItem(ShellDBModelUtil.<PostgresqlCheck>copyOf(this.dbItem.checks(this.tableName())));
         }
         // 索引
-        this.indexTable.setItem(PostgresqlIndexControl.of(this.dbItem.indexes(this.tableName())));
+        this.indexTable.setItem(ShellDBModelUtil.<PostgresqlIndex>copyOf(this.dbItem.indexes(this.tableName())));
         // 字段
-        this.columnTable.setItem(PostgresqlColumnControl.of(this.dbItem.columns(this.tableName())));
+        this.columnTable.setItem(ShellDBModelUtil.<PostgresqlColumn>copyOf(this.dbItem.columns(this.tableName())));
         // 触发器
-        this.triggerTable.setItem(PostgresqlTriggerControl.of(this.dbItem.triggers(this.tableName())));
+        this.triggerTable.setItem(ShellDBModelUtil.<PostgresqlTrigger>copyOf(this.dbItem.triggers(this.tableName())));
         // 外键
-        this.foreignKeyTable.setItem(PostgresqlForeignKeyControl.of(this.dbItem.foreignKeys(this.tableName())));
+        this.foreignKeyTable.setItem(ShellDBModelUtil.<PostgresqlForeignKey>copyOf(this.dbItem.foreignKeys(this.tableName())));
     }
 
     /**
      * 新增字段
      */
     private void addColumn() {
-        PostgresqlColumnControl column = new PostgresqlColumnControl();
+        PostgresqlColumn column = new PostgresqlColumn();
         column.setCreated(true);
         column.setNullable(true);
         this.columnTable.addItem(column);
@@ -491,7 +487,7 @@ public class ShellPostgresqlTableDesignTabController extends ParentTabController
      * 新增索引
      */
     private void addIndex() {
-        PostgresqlIndexControl index = new PostgresqlIndexControl();
+        PostgresqlIndex index = new PostgresqlIndex();
         index.setCreated(true);
         this.indexTable.addItem(index);
         this.indexTable.selectLast();
@@ -522,7 +518,7 @@ public class ShellPostgresqlTableDesignTabController extends ParentTabController
      * 新增外键
      */
     private void addForeignKey() {
-        PostgresqlForeignKeyControl foreignKey = new PostgresqlForeignKeyControl();
+        PostgresqlForeignKey foreignKey = new PostgresqlForeignKey();
         foreignKey.setCreated(true);
         this.foreignKeyTable.addItem(foreignKey);
         this.foreignKeyTable.selectLast();
@@ -553,7 +549,7 @@ public class ShellPostgresqlTableDesignTabController extends ParentTabController
      * 新增触发器
      */
     private void addTrigger() {
-        PostgresqlTriggerControl trigger = new PostgresqlTriggerControl();
+        PostgresqlTrigger trigger = new PostgresqlTrigger();
         trigger.setCreated(true);
         this.triggerTable.addItem(trigger);
         this.triggerTable.selectLast();
@@ -584,7 +580,7 @@ public class ShellPostgresqlTableDesignTabController extends ParentTabController
      * 新增检查
      */
     private void addCheck() {
-        PostgresqlCheckControl check = new PostgresqlCheckControl();
+        PostgresqlCheck check = new PostgresqlCheck();
         check.setCreated(true);
         this.checkTable.addItem(check);
         this.checkTable.selectLast();
@@ -683,7 +679,7 @@ public class ShellPostgresqlTableDesignTabController extends ParentTabController
      */
     private void initIndexTable() {
         List list = this.columnTable.getItems();
-        for (PostgresqlIndexControl index : this.indexTable.itemList()) {
+        for (PostgresqlIndex index : this.indexTable.itemList()) {
             index.setColumnList(list);
         }
     }
@@ -693,7 +689,7 @@ public class ShellPostgresqlTableDesignTabController extends ParentTabController
      */
     private void initForeignKeyTable() {
         List list = this.columnTable.getItems();
-        for (PostgresqlForeignKeyControl foreignKey : this.foreignKeyTable.itemList()) {
+        for (PostgresqlForeignKey foreignKey : this.foreignKeyTable.itemList()) {
             foreignKey.setColumnList(list);
             foreignKey.setSchema(this.dbItem.schema());
             foreignKey.setDbClient(this.dbItem.client());

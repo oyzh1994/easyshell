@@ -5,7 +5,8 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.easyshell.h2.generator.trigger.H2TriggerCreateSqlGenerator;
 import cn.oyzh.fx.db.DBTrigger;
-import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.easyshell.db.base.ShellDBTriggerBase;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.ArrayList;
@@ -23,7 +24,7 @@ import java.util.regex.Pattern;
  * @author oyzh
  * @since 2026-11-03
  */
-public class H2Trigger extends DBObject implements DBTrigger, ObjectCopier<H2Trigger> {
+public class H2Trigger extends ShellDBTriggerBase implements DBTrigger, ObjectCopier<H2Trigger> {
 
     private static final Pattern POLICY = Pattern.compile(
             "(?is)^\\s*CREATE\\s+(?:FORCE\\s+)?(?:TEMP(?:ORARY)?\\s+)?TRIGGER\\s+"
@@ -45,6 +46,7 @@ public class H2Trigger extends DBObject implements DBTrigger, ObjectCopier<H2Tri
      * 构造触发器
      */
     public H2Trigger() {
+        super(DBDialect.H2);
     }
 
     /**
@@ -53,6 +55,7 @@ public class H2Trigger extends DBObject implements DBTrigger, ObjectCopier<H2Tri
      * @param name 名称
      */
     public H2Trigger(String name) {
+        this();
         this.setName(name);
     }
 

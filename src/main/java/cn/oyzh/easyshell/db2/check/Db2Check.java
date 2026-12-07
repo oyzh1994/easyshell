@@ -1,8 +1,9 @@
 package cn.oyzh.easyshell.db2.check;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.fx.db.DBCheck;
-import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.easyshell.db.base.ShellDBCheckBase;
 
 /**
  * Db2 检查约束。
@@ -12,12 +13,13 @@ import cn.oyzh.fx.db.object.DBObject;
  * @author oyzh
  * @since 2025-11-06
  */
-public class Db2Check extends DBObject implements DBCheck, ObjectCopier<Db2Check> {
+public class Db2Check extends ShellDBCheckBase implements DBCheck, ObjectCopier<Db2Check> {
 
     /**
      * 构造检查约束
      */
     public Db2Check() {
+        super(DBDialect.DB2);
 
     }
 
@@ -27,6 +29,7 @@ public class Db2Check extends DBObject implements DBCheck, ObjectCopier<Db2Check
      * @param name 名称
      */
     public Db2Check(String name) {
+        this();
         this.setName(name);
     }
 

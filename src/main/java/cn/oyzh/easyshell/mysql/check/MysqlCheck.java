@@ -1,8 +1,9 @@
 package cn.oyzh.easyshell.mysql.check;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.fx.db.DBCheck;
-import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.easyshell.db.base.ShellDBCheckBase;
 
 /**
  * MySQL 检查约束。
@@ -12,12 +13,13 @@ import cn.oyzh.fx.db.object.DBObject;
  * @author oyzh
  * @since 2025-11-06
  */
-public class MysqlCheck extends DBObject implements DBCheck, ObjectCopier<MysqlCheck> {
+public class MysqlCheck extends ShellDBCheckBase implements DBCheck, ObjectCopier<MysqlCheck> {
 
     /**
      * 构造检查约束
      */
     public MysqlCheck() {
+        super(DBDialect.MYSQL);
 
     }
 
@@ -27,6 +29,7 @@ public class MysqlCheck extends DBObject implements DBCheck, ObjectCopier<MysqlC
      * @param name 名称
      */
     public MysqlCheck(String name) {
+        this();
         this.setName(name);
     }
 

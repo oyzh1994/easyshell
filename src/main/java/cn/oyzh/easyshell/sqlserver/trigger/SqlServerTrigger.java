@@ -2,7 +2,8 @@ package cn.oyzh.easyshell.sqlserver.trigger;
 
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.fx.db.DBTrigger;
-import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.easyshell.db.base.ShellDBTriggerBase;
+import cn.oyzh.fx.db.DBDialect;
 
 /**
  * SqlServer 触发器。
@@ -13,12 +14,13 @@ import cn.oyzh.fx.db.object.DBObject;
  * @author oyzh
  * @since 2026-09-02
  */
-public class SqlServerTrigger extends DBObject implements DBTrigger, ObjectCopier<SqlServerTrigger> {
+public class SqlServerTrigger extends ShellDBTriggerBase implements DBTrigger, ObjectCopier<SqlServerTrigger> {
 
     /**
      * 构造触发器
      */
     public SqlServerTrigger() {
+        super(DBDialect.SQLSERVER);
     }
 
     /**
@@ -27,6 +29,7 @@ public class SqlServerTrigger extends DBObject implements DBTrigger, ObjectCopie
      * @param name 名称
      */
     public SqlServerTrigger(String name) {
+        this();
         this.setName(name);
     }
 

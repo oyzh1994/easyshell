@@ -1,12 +1,11 @@
 package cn.oyzh.easyshell.tabs.db2.table;
 
+import cn.oyzh.easyshell.db.ShellDBModelUtil;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.check.Db2Check;
-import cn.oyzh.easyshell.db2.check.Db2CheckControl;
 import cn.oyzh.easyshell.db2.column.Db2Column;
-import cn.oyzh.easyshell.db2.column.Db2ColumnControl;
 import cn.oyzh.fx.db.DBChecks;
 import cn.oyzh.fx.db.DBForeignKeys;
 import cn.oyzh.fx.db.DBIndexs;
@@ -14,14 +13,11 @@ import cn.oyzh.fx.db.DBTriggers;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.db2.foreignKey.Db2ForeignKey;
-import cn.oyzh.easyshell.db2.foreignKey.Db2ForeignKeyControl;
 import cn.oyzh.easyshell.db2.generator.table.Db2TableAlertSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.table.Db2TableCreateSqlGenerator;
 import cn.oyzh.easyshell.db2.index.Db2Index;
-import cn.oyzh.easyshell.db2.index.Db2IndexControl;
 import cn.oyzh.easyshell.db2.table.Db2Table;
 import cn.oyzh.easyshell.db2.trigger.Db2Trigger;
-import cn.oyzh.easyshell.db2.trigger.Db2TriggerControl;
 import cn.oyzh.easyshell.fx.db.table.ShellDBTableSpaceComboBox;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
@@ -84,19 +80,19 @@ public class ShellDb2TableDesignTabController extends ParentTabController {
      * 表字段组件
      */
     @FXML
-    private DBStatusTableView<Db2ColumnControl> columnTable;
+    private DBStatusTableView<Db2Column> columnTable;
 
     /**
      * 表索引组件
      */
     @FXML
-    private DBStatusTableView<Db2IndexControl> indexTable;
+    private DBStatusTableView<Db2Index> indexTable;
 
     /**
      * 表外键组件
      */
     @FXML
-    private DBStatusTableView<Db2ForeignKeyControl> foreignKeyTable;
+    private DBStatusTableView<Db2ForeignKey> foreignKeyTable;
 
     /**
      * db表
@@ -107,13 +103,13 @@ public class ShellDb2TableDesignTabController extends ParentTabController {
      * 触发器组件
      */
     @FXML
-    private DBStatusTableView<Db2TriggerControl> triggerTable;
+    private DBStatusTableView<Db2Trigger> triggerTable;
 
     /**
      * 检查器组件
      */
     @FXML
-    private DBStatusTableView<Db2CheckControl> checkTable;
+    private DBStatusTableView<Db2Check> checkTable;
 
     /**
      * db库节点
@@ -443,23 +439,23 @@ public class ShellDb2TableDesignTabController extends ParentTabController {
 
         // 检查器
         if (this.dbItem.isSupportCheckFeature()) {
-            this.checkTable.setItem(Db2CheckControl.of(this.dbItem.checks(this.tableName())));
+            this.checkTable.setItem(ShellDBModelUtil.<Db2Check>copyOf(this.dbItem.checks(this.tableName())));
         }
         // 索引
-        this.indexTable.setItem(Db2IndexControl.of(this.dbItem.indexes(this.tableName())));
+        this.indexTable.setItem(ShellDBModelUtil.<Db2Index>copyOf(this.dbItem.indexes(this.tableName())));
         // 字段
-        this.columnTable.setItem(Db2ColumnControl.of(this.dbItem.columns(this.tableName())));
+        this.columnTable.setItem(ShellDBModelUtil.<Db2Column>copyOf(this.dbItem.columns(this.tableName())));
         // 触发器
-        this.triggerTable.setItem(Db2TriggerControl.of(this.dbItem.triggers(this.tableName())));
+        this.triggerTable.setItem(ShellDBModelUtil.<Db2Trigger>copyOf(this.dbItem.triggers(this.tableName())));
         // 外键
-        this.foreignKeyTable.setItem(Db2ForeignKeyControl.of(this.dbItem.foreignKeys(this.tableName())));
+        this.foreignKeyTable.setItem(ShellDBModelUtil.<Db2ForeignKey>copyOf(this.dbItem.foreignKeys(this.tableName())));
     }
 
     /**
      * 新增字段
      */
     private void addColumn() {
-        Db2ColumnControl column = new Db2ColumnControl();
+        Db2Column column = new Db2Column();
         column.setCreated(true);
         column.setNullable(true);
         this.columnTable.addItem(column);
@@ -491,7 +487,7 @@ public class ShellDb2TableDesignTabController extends ParentTabController {
      * 新增索引
      */
     private void addIndex() {
-        Db2IndexControl index = new Db2IndexControl();
+        Db2Index index = new Db2Index();
         index.setCreated(true);
         this.indexTable.addItem(index);
         this.indexTable.selectLast();
@@ -522,7 +518,7 @@ public class ShellDb2TableDesignTabController extends ParentTabController {
      * 新增外键
      */
     private void addForeignKey() {
-        Db2ForeignKeyControl foreignKey = new Db2ForeignKeyControl();
+        Db2ForeignKey foreignKey = new Db2ForeignKey();
         foreignKey.setCreated(true);
         this.foreignKeyTable.addItem(foreignKey);
         this.foreignKeyTable.selectLast();
@@ -553,7 +549,7 @@ public class ShellDb2TableDesignTabController extends ParentTabController {
      * 新增触发器
      */
     private void addTrigger() {
-        Db2TriggerControl trigger = new Db2TriggerControl();
+        Db2Trigger trigger = new Db2Trigger();
         trigger.setCreated(true);
         this.triggerTable.addItem(trigger);
         this.triggerTable.selectLast();
@@ -584,7 +580,7 @@ public class ShellDb2TableDesignTabController extends ParentTabController {
      * 新增检查
      */
     private void addCheck() {
-        Db2CheckControl check = new Db2CheckControl();
+        Db2Check check = new Db2Check();
         check.setCreated(true);
         this.checkTable.addItem(check);
         this.checkTable.selectLast();
@@ -683,7 +679,7 @@ public class ShellDb2TableDesignTabController extends ParentTabController {
      */
     private void initIndexTable() {
         List list = this.columnTable.getItems();
-        for (Db2IndexControl index : this.indexTable.itemList()) {
+        for (Db2Index index : this.indexTable.itemList()) {
             index.setColumnList(list);
         }
     }
@@ -693,7 +689,7 @@ public class ShellDb2TableDesignTabController extends ParentTabController {
      */
     private void initForeignKeyTable() {
         List list = this.columnTable.getItems();
-        for (Db2ForeignKeyControl foreignKey : this.foreignKeyTable.itemList()) {
+        for (Db2ForeignKey foreignKey : this.foreignKeyTable.itemList()) {
             foreignKey.setColumnList(list);
             foreignKey.setSchema(this.dbItem.schema());
             foreignKey.setDbClient(this.dbItem.client());

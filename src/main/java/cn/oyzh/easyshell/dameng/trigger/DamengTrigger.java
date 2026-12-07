@@ -2,7 +2,8 @@ package cn.oyzh.easyshell.dameng.trigger;
 
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.fx.db.DBTrigger;
-import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.easyshell.db.base.ShellDBTriggerBase;
+import cn.oyzh.fx.db.DBDialect;
 
 /**
  * 达梦触发器。
@@ -12,12 +13,13 @@ import cn.oyzh.fx.db.object.DBObject;
  * @author oyzh
  * @since 2026-09-02
  */
-public class DamengTrigger extends DBObject implements DBTrigger, ObjectCopier<DamengTrigger> {
+public class DamengTrigger extends ShellDBTriggerBase implements DBTrigger, ObjectCopier<DamengTrigger> {
 
     /**
      * 构造触发器
      */
     public DamengTrigger() {
+        super(DBDialect.DAMENG);
     }
 
     /**
@@ -26,6 +28,7 @@ public class DamengTrigger extends DBObject implements DBTrigger, ObjectCopier<D
      * @param name 名称
      */
     public DamengTrigger(String name) {
+        this();
         this.setName(name);
     }
 

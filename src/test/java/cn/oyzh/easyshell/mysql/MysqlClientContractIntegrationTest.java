@@ -195,10 +195,10 @@ public class MysqlClientContractIntegrationTest {
         assertFalse(client.selectTriggers(DBTriggerSelectParam.of(DATABASE, null, null)).isEmpty());
         String triggerDdl = client.showCreateTrigger(DATABASE, null, "trg_contract");
         assertTrue(triggerDdl, triggerDdl.toUpperCase().contains("TRIGGER"));
-        { DBTrigger t = new DBTriggerBase(); t.setDbName(DATABASE); t.setSchema(null); t.setName("trg_contract"); t.setTableName(tableName); client.dropTrigger(t); }
+        { DBTrigger t = new DBTriggerBase(client.dialect()); t.setDbName(DATABASE); t.setSchema(null); t.setName("trg_contract"); t.setTableName(tableName); client.dropTrigger(t); }
         assertFalse(client.existTrigger(DATABASE, null, "trg_contract"));
 
-        { DBIndex t = new DBIndexBase(); t.setDbName(DATABASE); t.setSchema(null); t.setName("idx_contract_name"); t.setTableName(tableName); client.dropIndex(t); }
+        { DBIndex t = new DBIndexBase(client.dialect()); t.setDbName(DATABASE); t.setSchema(null); t.setName("idx_contract_name"); t.setTableName(tableName); client.dropIndex(t); }
         assertFalse(client.existIndex(DATABASE, null, "idx_contract_name"));
         client.dropTable(DATABASE, null, tableName);
     }

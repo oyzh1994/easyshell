@@ -1,10 +1,11 @@
 package cn.oyzh.easyshell.h2.check;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.fx.db.DBCheck;
-import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.easyshell.db.base.ShellDBCheckBase;
 
 /**
  * H2 表检查约束。
@@ -13,12 +14,18 @@ import cn.oyzh.fx.db.object.DBObject;
  *
  * @since 2026-11-03
  */
-public class H2Check extends DBObject implements DBCheck, ObjectCopier<H2Check> {
+public class H2Check extends ShellDBCheckBase implements DBCheck, ObjectCopier<H2Check> {
+
+    @Override
+    protected boolean designMarkChanged() {
+        return true;
+    }
 
     /**
      * 构造检查约束
      */
     public H2Check() {
+        super(DBDialect.H2);
     }
 
     /**
@@ -27,6 +34,7 @@ public class H2Check extends DBObject implements DBCheck, ObjectCopier<H2Check> 
      * @param name 名称
      */
     public H2Check(String name) {
+        this();
         this.setName(name);
     }
 

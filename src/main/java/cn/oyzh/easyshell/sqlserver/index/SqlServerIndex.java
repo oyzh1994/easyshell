@@ -3,7 +3,8 @@ package cn.oyzh.easyshell.sqlserver.index;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBIndex;
-import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.easyshell.db.base.ShellDBIndexBase;
+import cn.oyzh.fx.db.DBDialect;
 
 /**
  * SqlServer索引
@@ -14,12 +15,13 @@ import cn.oyzh.fx.db.object.DBObject;
  * @author oyzh
  * @since 2025-11-06
  */
-public class SqlServerIndex extends DBObject implements DBIndex, ObjectCopier<SqlServerIndex> {
+public class SqlServerIndex extends ShellDBIndexBase implements DBIndex, ObjectCopier<SqlServerIndex> {
 
     /**
      * 构造SqlServerIndex实例
      */
     public SqlServerIndex() {
+        super(DBDialect.SQLSERVER);
     }
 
     /**

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.db2.sequence;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
@@ -17,6 +18,11 @@ import cn.oyzh.fx.db.object.DBObject;
  */
 public class Db2Sequence extends DBObject
         implements DBSequence, ObjectCopier<Db2Sequence>, ObjectComparator<Db2Sequence> {
+
+    @Override
+    public DBDialect getDialect() {
+        return DBDialect.DB2;
+    }
 
     /**
      * 构造序列对象

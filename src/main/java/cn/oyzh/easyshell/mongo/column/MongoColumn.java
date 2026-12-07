@@ -5,7 +5,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.util.mongo.ShellMongoUtil;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.easyshell.db.base.ShellDBColumnBase;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import org.bson.Document;
@@ -21,7 +21,7 @@ import java.util.Date;
  * @author oyzh
  * @since 2026-06-29
  */
-public class MongoColumn extends DBObject implements DBColumn, ObjectCopier<MongoColumn> {
+public class MongoColumn extends ShellDBColumnBase implements DBColumn, ObjectCopier<MongoColumn> {
 
     /**
      * 别名，优先name显示
@@ -32,6 +32,7 @@ public class MongoColumn extends DBObject implements DBColumn, ObjectCopier<Mong
      * 构造MongoColumn实例
      */
     public MongoColumn() {
+        super(DBDialect.MONGODB);
 
     }
 
@@ -41,6 +42,7 @@ public class MongoColumn extends DBObject implements DBColumn, ObjectCopier<Mong
      * @param name 名称
      */
     public MongoColumn(String name) {
+        this();
         this.setName(name);
     }
 
@@ -51,6 +53,7 @@ public class MongoColumn extends DBObject implements DBColumn, ObjectCopier<Mong
      * @param aliasName alias名称
      */
     public MongoColumn(String name, String aliasName) {
+        this();
         this.setName(name);
         this.aliasName = aliasName;
     }
@@ -72,7 +75,6 @@ public class MongoColumn extends DBObject implements DBColumn, ObjectCopier<Mong
     public boolean supportCode() {
         return StringUtil.equalsIgnoreCase(this.getType(), "code");
     }
-
 
     @Override
     public void copy(MongoColumn column) {
@@ -125,11 +127,6 @@ public class MongoColumn extends DBObject implements DBColumn, ObjectCopier<Mong
     @Override
     public boolean isPrimaryKey() {
         return this.is_id();
-    }
-
-    @Override
-    public DBDialect getDialect() {
-        return DBDialect.MONGODB;
     }
 
     @Override

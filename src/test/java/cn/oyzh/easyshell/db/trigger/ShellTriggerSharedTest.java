@@ -86,6 +86,11 @@ public class ShellTriggerSharedTest {
         }
 
         @Override
+        public DBDialect getDialect() {
+            return DBDialect.MYSQL;
+        }
+
+        @Override
         public String getName() {
             return name;
         }

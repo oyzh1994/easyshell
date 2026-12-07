@@ -243,7 +243,7 @@ public class ShellMysqlLLMTools implements LLMTools {
             return "Database and table are required.";
         }
         try {
-            DBTable target = new DBTableBase();
+            DBTable target = new DBTableBase(this.client.dialect());
             target.setDbName(database);
             target.setSchema(null);
             target.setName(table);
@@ -272,7 +272,7 @@ public class ShellMysqlLLMTools implements LLMTools {
             return "Database and view are required.";
         }
         try {
-            DBView target = new DBViewBase();
+            DBView target = new DBViewBase(this.client.dialect());
             target.setDbName(database);
             target.setSchema(null);
             target.setName(view);

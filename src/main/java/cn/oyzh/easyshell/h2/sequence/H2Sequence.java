@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.h2.sequence;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.fx.db.DBSequence;
 import cn.oyzh.fx.db.object.DBObject;
@@ -14,6 +15,11 @@ import cn.oyzh.fx.db.object.DBObject;
  * @since 2026-11-29
  */
 public class H2Sequence extends DBObject implements DBSequence, ObjectCopier<H2Sequence> {
+
+    @Override
+    public DBDialect getDialect() {
+        return DBDialect.H2;
+    }
 
     /**
      * 构造序列对象

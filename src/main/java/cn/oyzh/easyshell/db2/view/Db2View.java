@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.db2.view;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
@@ -18,6 +19,11 @@ import cn.oyzh.fx.db.object.DBObject;
  * @since 2025-11-06
  */
 public class Db2View extends DBObject implements DBView, ObjectCopier<Db2View>, ObjectComparator<Db2View> {
+
+    @Override
+    public DBDialect getDialect() {
+        return DBDialect.DB2;
+    }
 
     @Override
     public DBColumns<Db2Column> newColumns() {

@@ -1,8 +1,9 @@
 package cn.oyzh.easyshell.dameng.check;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.fx.db.DBCheck;
-import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.easyshell.db.base.ShellDBCheckBase;
 
 /**
  * 达梦数据库检查约束。
@@ -12,12 +13,13 @@ import cn.oyzh.fx.db.object.DBObject;
  * @author oyzh
  * @since 2025-11-06
  */
-public class DamengCheck extends DBObject implements DBCheck, ObjectCopier<DamengCheck> {
+public class DamengCheck extends ShellDBCheckBase implements DBCheck, ObjectCopier<DamengCheck> {
 
     /**
      * 构造达梦数据库检查约束
      */
     public DamengCheck() {
+        super(DBDialect.DAMENG);
 
     }
 
@@ -27,6 +29,7 @@ public class DamengCheck extends DBObject implements DBCheck, ObjectCopier<Damen
      * @param name 名称
      */
     public DamengCheck(String name) {
+        this();
         this.setName(name);
     }
 

@@ -196,10 +196,10 @@ public class DamengClientContractIntegrationTest {
         String triggerDdl = client.showCreateTrigger(null, SCHEMA, "CONTRACT_TRIGGER");
         assertTrue(triggerDdl, triggerDdl.toUpperCase().contains("TRIGGER"));
 
-        { DBTrigger t = new DBTriggerBase(); t.setDbName(null); t.setSchema(SCHEMA); t.setName("CONTRACT_TRIGGER"); t.setTableName(tableName); client.dropTrigger(t); }
+        { DBTrigger t = new DBTriggerBase(client.dialect()); t.setDbName(null); t.setSchema(SCHEMA); t.setName("CONTRACT_TRIGGER"); t.setTableName(tableName); client.dropTrigger(t); }
         assertFalse(client.existTrigger(null, SCHEMA, "CONTRACT_TRIGGER"));
 
-        { DBIndex t = new DBIndexBase(); t.setDbName(null); t.setSchema(SCHEMA); t.setName("IDX_CONTRACT_NAME"); t.setTableName(tableName); client.dropIndex(t); }
+        { DBIndex t = new DBIndexBase(client.dialect()); t.setDbName(null); t.setSchema(SCHEMA); t.setName("IDX_CONTRACT_NAME"); t.setTableName(tableName); client.dropIndex(t); }
         assertFalse(client.existIndex(null, SCHEMA, "IDX_CONTRACT_NAME"));
 
         client.dropTable(null, SCHEMA, logTable);

@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.sqlite;
 
+import cn.oyzh.easyshell.db.ShellDBModelUtil;
 import cn.oyzh.easyshell.sqlite.generator.trigger.SQLiteTriggerCreateSqlGenerator;
 import cn.oyzh.easyshell.sqlite.trigger.SQLiteTrigger;
-import cn.oyzh.easyshell.sqlite.trigger.SQLiteTriggerControl;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import javafx.application.Platform;
 import org.junit.Test;
@@ -104,7 +104,7 @@ public class SQLiteTriggerControlTest {
                 trigger.setTableName("item");
                 trigger.setPolicy("AFTER INSERT");
                 trigger.setDefinition("UPDATE audit SET value = NEW.name;");
-                SQLiteTriggerControl control = SQLiteTriggerControl.of(trigger);
+                SQLiteTrigger control = ShellDBModelUtil.copyOf(trigger);
 
                 ClearableTextField nameControl = control.getNameControl();
                 control.getPolicyControl();

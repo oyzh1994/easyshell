@@ -541,7 +541,7 @@ public class PostgresqlDataWorkflowUiIntegrationTest {
         // 夹具触发器 trg_order 与克隆触发器各写一条
         assertEquals("2", client.queryString(DATABASE, SCHEMA, "SELECT COUNT(*) FROM " + qualified(AUDIT)));
 
-        DBTrigger dropTrigger = new DBTriggerBase();
+        DBTrigger dropTrigger = new DBTriggerBase(client.dialect());
         dropTrigger.setDbName(DATABASE);
         dropTrigger.setSchema(SCHEMA);
         dropTrigger.setName("trg_life_clone");
@@ -568,7 +568,7 @@ public class PostgresqlDataWorkflowUiIntegrationTest {
             rejected = true;
         }
         assertTrue("unique index must reject duplicate name", rejected);
-        DBIndex cloneIndex = new DBIndexBase();
+        DBIndex cloneIndex = new DBIndexBase(client.dialect());
         cloneIndex.setDbName(DATABASE);
         cloneIndex.setSchema(SCHEMA);
         cloneIndex.setName("idx_life_name_clone");
@@ -611,7 +611,7 @@ public class PostgresqlDataWorkflowUiIntegrationTest {
         client.executeSqlSimple(DATABASE, SCHEMA, "DROP VIEW IF EXISTS " + qualified("v_life_clone"));
         client.executeSqlSimple(DATABASE, SCHEMA, "DROP VIEW IF EXISTS " + qualified("v_life_renamed"));
         client.executeSqlSimple(DATABASE, SCHEMA, "DELETE FROM " + qualified(AUDIT));
-        DBIndex index = new DBIndexBase();
+        DBIndex index = new DBIndexBase(client.dialect());
         index.setDbName(DATABASE);
         index.setSchema(SCHEMA);
         index.setName("idx_life_name");

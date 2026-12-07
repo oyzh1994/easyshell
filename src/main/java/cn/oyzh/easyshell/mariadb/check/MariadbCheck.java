@@ -1,8 +1,9 @@
 package cn.oyzh.easyshell.mariadb.check;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.fx.db.DBCheck;
-import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.easyshell.db.base.ShellDBCheckBase;
 
 /**
  * MariaDB 检查约束。
@@ -12,12 +13,13 @@ import cn.oyzh.fx.db.object.DBObject;
  * @author oyzh
  * @since 2025-11-06
  */
-public class MariadbCheck extends DBObject implements DBCheck, ObjectCopier<MariadbCheck> {
+public class MariadbCheck extends ShellDBCheckBase implements DBCheck, ObjectCopier<MariadbCheck> {
 
     /**
      * 构造检查约束
      */
     public MariadbCheck() {
+        super(DBDialect.MARIADB);
 
     }
 
@@ -27,6 +29,7 @@ public class MariadbCheck extends DBObject implements DBCheck, ObjectCopier<Mari
      * @param name 名称
      */
     public MariadbCheck(String name) {
+        this();
         this.setName(name);
     }
 

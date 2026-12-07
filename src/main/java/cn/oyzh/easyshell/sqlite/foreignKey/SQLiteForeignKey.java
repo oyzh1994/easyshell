@@ -5,7 +5,10 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
 import cn.oyzh.fx.db.DBForeignKey;
-import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.easyshell.db.ShellDBForeignKeyControlHelper;
+import cn.oyzh.easyshell.db.base.ShellDBForeignKeyBase;
+import javafx.scene.control.ComboBox;
+import cn.oyzh.fx.db.DBDialect;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -18,12 +21,13 @@ import java.util.stream.Collectors;
  *
  * @since 2026-11-03
  */
-public class SQLiteForeignKey extends DBObject implements DBForeignKey, ObjectCopier<SQLiteForeignKey> {
+public class SQLiteForeignKey extends ShellDBForeignKeyBase implements DBForeignKey, ObjectCopier<SQLiteForeignKey> {
 
     /**
      * 构造SQLiteForeignKey实例
      */
     public SQLiteForeignKey() {
+        super(DBDialect.SQLITE);
     }
 
     /**
@@ -32,6 +36,7 @@ public class SQLiteForeignKey extends DBObject implements DBForeignKey, ObjectCo
      * @param name 名称
      */
     public SQLiteForeignKey(String name) {
+        this();
         this.setName(name);
     }
 
@@ -86,5 +91,21 @@ public class SQLiteForeignKey extends DBObject implements DBForeignKey, ObjectCo
     @Override
     public void copy(SQLiteForeignKey foreignKey) {
         this.copyForeignKey(foreignKey);
+    }
+
+    @Override
+    protected String referencedSchema() {
+        // SQLite 无模式概念
+        return null;
+    }
+
+    @Override
+    public ComboBox<String> getDeletePolicyControl() {
+        return ShellDBForeignKeyControlHelper.deletePolicyControl(this);
+    }
+
+    @Override
+    public ComboBox<String> getUpdatePolicyControl() {
+        return ShellDBForeignKeyControlHelper.updatePolicyControl(this);
     }
 }

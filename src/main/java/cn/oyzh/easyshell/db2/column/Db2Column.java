@@ -6,7 +6,7 @@ import cn.oyzh.common.util.RegexUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
-import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.easyshell.db.base.ShellDBColumnBase;
 import cn.oyzh.fx.db.util.DBUtil;
 
 /**
@@ -15,7 +15,7 @@ import cn.oyzh.fx.db.util.DBUtil;
  * @author oyzh
  * @since 2025-11-06
  */
-public class Db2Column extends DBObject implements DBColumn, ObjectCopier<Db2Column> {
+public class Db2Column extends ShellDBColumnBase implements DBColumn, ObjectCopier<Db2Column> {
 
     /**
      * JDBC 类型编码
@@ -52,6 +52,7 @@ public class Db2Column extends DBObject implements DBColumn, ObjectCopier<Db2Col
      * 构造Db2数据库字段
      */
     public Db2Column() {
+        super(DBDialect.DB2);
 
     }
 
@@ -61,6 +62,7 @@ public class Db2Column extends DBObject implements DBColumn, ObjectCopier<Db2Col
      * @param name 字段名称
      */
     public Db2Column(String name) {
+        this();
         this.setName(name);
     }
 
@@ -152,11 +154,6 @@ public class Db2Column extends DBObject implements DBColumn, ObjectCopier<Db2Col
 //    }
 
     @Override
-    public DBDialect getDialect() {
-        return DBDialect.DB2;
-    }
-
-    @Override
     public void copy(Db2Column column) {
         if (column != null) {
             this.copyColumn(column);
@@ -193,7 +190,7 @@ public class Db2Column extends DBObject implements DBColumn, ObjectCopier<Db2Col
         if (!generated) {
             this.setGeneratedExpression(null);
         }
-        DBColumn.super.setGenerated(generated);
+        super.setGenerated(generated);
     }
 
     @Override

@@ -1,4 +1,6 @@
 package cn.oyzh.easyshell.db.index;
+import cn.oyzh.easyshell.sqlite.index.SQLiteIndex;
+import cn.oyzh.easyshell.db.ShellDBModelUtil;
 import cn.oyzh.fx.db.DBChecks;
 import cn.oyzh.fx.db.DBForeignKeys;
 import cn.oyzh.fx.db.DBIndexs;
@@ -13,11 +15,9 @@ import cn.oyzh.easyshell.mariadb.index.MariadbIndex;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 import cn.oyzh.easyshell.mysql.generator.table.MysqlTableCreateSqlGenerator;
 import cn.oyzh.easyshell.mysql.index.MysqlIndex;
-import cn.oyzh.easyshell.mysql.index.MysqlIndexControl;
 import cn.oyzh.easyshell.mysql.table.MysqlTable;
 import cn.oyzh.easyshell.oracle.index.OracleIndex;
 import cn.oyzh.easyshell.postgresql.index.PostgresqlIndex;
-import cn.oyzh.easyshell.sqlite.index.SQLiteIndexControl;
 import cn.oyzh.easyshell.sqlserver.index.SqlServerIndex;
 import org.junit.Test;
 
@@ -174,7 +174,7 @@ public class DBIndexUniquePropertyTest {
         source.setMethod("BTREE");
         source.addColumn("id", 0);
 
-        MysqlIndexControl control = MysqlIndexControl.of(source);
+        MysqlIndex control = ShellDBModelUtil.copyOf(source);
         assertTrue(control.isUnique());
         assertEquals("NORMAL", control.getType());
         assertEquals("BTREE", control.getMethod());
@@ -186,7 +186,7 @@ public class DBIndexUniquePropertyTest {
      */
     @Test
     public void testSqliteUniqueToggleRebuildsDefinition() {
-        SQLiteIndexControl index = new SQLiteIndexControl();
+        SQLiteIndex index = new SQLiteIndex();
         index.setName("idx_item");
         index.setTableName("item");
         index.setDefinition("CREATE UNIQUE INDEX idx_item ON item (id);");

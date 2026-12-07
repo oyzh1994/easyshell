@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.sqlite.view;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
@@ -19,6 +20,11 @@ import java.util.Objects;
  * @since 2026-11-03
  */
 public class SQLiteView extends DBObject implements DBView, ObjectCopier<SQLiteView>, ObjectComparator<SQLiteView> {
+
+    @Override
+    public DBDialect getDialect() {
+        return DBDialect.SQLITE;
+    }
 
     /**
      * 构造SQLiteView实例

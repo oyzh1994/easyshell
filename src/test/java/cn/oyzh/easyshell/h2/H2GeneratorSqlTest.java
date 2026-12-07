@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.h2;
 
+import cn.oyzh.easyshell.h2.index.H2Index;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.column.H2ColumnDefinitionParser;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
@@ -7,7 +8,6 @@ import cn.oyzh.easyshell.h2.generator.record.H2RecordSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.sequence.H2SequenceSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.table.H2TableCreateSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.view.H2ViewCreateSqlGenerator;
-import cn.oyzh.easyshell.h2.index.H2IndexControl;
 import cn.oyzh.easyshell.h2.sequence.H2Sequence;
 import cn.oyzh.easyshell.data.h2.util.H2SqlSchemaRewriter;
 import org.junit.Test;
@@ -222,7 +222,7 @@ public class H2GeneratorSqlTest {
      */
     @Test
     public void testIndexUniqueCheckboxRebuildsDefinition() {
-        H2IndexControl index = new H2IndexControl();
+        H2Index index = new H2Index();
         index.setName("idx_name");
         index.setTableName("T1");
         index.setDefinition("CREATE INDEX \"idx_name\" ON \"T1\" (\"NAME\");");

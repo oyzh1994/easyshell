@@ -2,7 +2,8 @@ package cn.oyzh.easyshell.mysql.trigger;
 
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.fx.db.DBTrigger;
-import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.easyshell.db.base.ShellDBTriggerBase;
+import cn.oyzh.fx.db.DBDialect;
 
 /**
  * MySQL 触发器。
@@ -12,12 +13,13 @@ import cn.oyzh.fx.db.object.DBObject;
  * @author oyzh
  * @since 2025-11-06
  */
-public class MysqlTrigger extends DBObject implements DBTrigger, ObjectCopier<MysqlTrigger> {
+public class MysqlTrigger extends ShellDBTriggerBase implements DBTrigger, ObjectCopier<MysqlTrigger> {
 
     /**
      * 构造触发器
      */
     public MysqlTrigger() {
+        super(DBDialect.MYSQL);
     }
 
     /**
@@ -26,6 +28,7 @@ public class MysqlTrigger extends DBObject implements DBTrigger, ObjectCopier<My
      * @param name 名称
      */
     public MysqlTrigger(String name) {
+        this();
         this.setName(name);
     }
 

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.sqlite;
 
+import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.controller.connect.sqlite.ShellAddSqliteConnectController;
 import cn.oyzh.easyshell.controller.connect.sqlite.ShellUpdateSqliteConnectController;
@@ -11,7 +12,6 @@ import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.fx.sqlite.SQLiteTableSelectTextField;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.llm.LLMTabCapability;
-import cn.oyzh.easyshell.sqlite.column.SQLiteColumnControl;
 import cn.oyzh.easyshell.sqlite.function.SQLiteFunction;
 import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
 import cn.oyzh.easyshell.sqlite.view.SQLiteView;
@@ -690,7 +690,7 @@ public class ShellSqliteArchitectureTest {
         CountDownLatch loaded = new CountDownLatch(1);
         Platform.runLater(() -> {
             try {
-                SQLiteColumnControl column = new SQLiteColumnControl();
+                SQLiteColumn column = new SQLiteColumn();
                 column.setName("id");
                 column.setType("INTEGER");
                 column.setPrimaryKey(true);

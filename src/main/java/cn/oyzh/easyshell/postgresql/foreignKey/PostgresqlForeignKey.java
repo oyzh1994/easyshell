@@ -2,7 +2,8 @@ package cn.oyzh.easyshell.postgresql.foreignKey;
 
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.fx.db.DBForeignKey;
-import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.easyshell.db.base.ShellDBForeignKeyBase;
+import cn.oyzh.fx.db.DBDialect;
 
 /**
  * PostgreSQL 外键。
@@ -12,12 +13,13 @@ import cn.oyzh.fx.db.object.DBObject;
  * @author oyzh
  * @since 2025-11-06
  */
-public class PostgresqlForeignKey extends DBObject implements DBForeignKey, ObjectCopier<PostgresqlForeignKey> {
+public class PostgresqlForeignKey extends ShellDBForeignKeyBase implements DBForeignKey, ObjectCopier<PostgresqlForeignKey> {
 
     /**
      * 构造外键
      */
     public PostgresqlForeignKey() {
+        super(DBDialect.POSTGRESQL);
     }
 
     /**
@@ -26,6 +28,7 @@ public class PostgresqlForeignKey extends DBObject implements DBForeignKey, Obje
      * @param name 名称
      */
     public PostgresqlForeignKey(String name) {
+        this();
         this.setName(name);
     }
 

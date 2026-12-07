@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.db2.table;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
@@ -16,6 +17,11 @@ import cn.oyzh.fx.db.object.DBObject;
  * @since 2026-09-02
  */
 public class Db2Table extends DBObject implements DBTable, ObjectCopier<Db2Table>, ObjectComparator<Db2Table> {
+
+    @Override
+    public DBDialect getDialect() {
+        return DBDialect.DB2;
+    }
 
     @Override
     public void copy(Db2Table table) {

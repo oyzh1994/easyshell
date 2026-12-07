@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.mysql.view;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
@@ -18,6 +19,11 @@ import cn.oyzh.fx.db.object.DBObject;
  * @since 2025-11-06
  */
 public class MysqlView extends DBObject implements DBView, ObjectCopier<MysqlView>, ObjectComparator<MysqlView> {
+
+    @Override
+    public DBDialect getDialect() {
+        return DBDialect.MYSQL;
+    }
 
     /**
      * 获取定义者

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.mariadb.event;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
@@ -13,6 +14,11 @@ import cn.oyzh.fx.db.object.DBObject;
  * @since 2025-11-06
  */
 public class MariadbEvent extends DBObject implements DBEvent, ObjectCopier<MariadbEvent>, ObjectComparator<MariadbEvent> {
+
+    @Override
+    public DBDialect getDialect() {
+        return DBDialect.MARIADB;
+    }
 
     @Override
     public void copy(MariadbEvent obj) {

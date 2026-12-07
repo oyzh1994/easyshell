@@ -1,7 +1,8 @@
 package cn.oyzh.easyshell.db2.type;
 
+import cn.oyzh.fx.db.DBTypeDefinitionBase;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBTypeDefinition;
-import cn.oyzh.fx.db.object.DBObject;
 
 /**
  * Db2用户自定义类型定义
@@ -12,6 +13,13 @@ import cn.oyzh.fx.db.object.DBObject;
  * @author oyzh
  * @since 2026-11-20
  */
-public class Db2TypeDefinition extends DBObject implements DBTypeDefinition {
+public class Db2TypeDefinition extends DBTypeDefinitionBase implements DBTypeDefinition {
+
+    /**
+     * 构造类型定义实例
+     */
+    public Db2TypeDefinition() {
+        super(DBDialect.DB2);
+    }
 
 }

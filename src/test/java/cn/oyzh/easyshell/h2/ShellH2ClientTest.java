@@ -1,4 +1,5 @@
 package cn.oyzh.easyshell.h2;
+import cn.oyzh.easyshell.db.ShellDBModelUtil;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.fx.db.DBChecks;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
@@ -17,7 +18,6 @@ import cn.oyzh.easyshell.h2.column.H2ColumnDefinitionParser;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.h2.database.H2Database;
 import cn.oyzh.easyshell.h2.index.H2Index;
-import cn.oyzh.easyshell.h2.index.H2IndexControl;
 import cn.oyzh.easyshell.h2.record.H2Record;
 import cn.oyzh.easyshell.h2.schema.H2Schema;
 import cn.oyzh.easyshell.h2.record.H2RecordPrimaryKey;
@@ -359,7 +359,7 @@ public class ShellH2ClientTest {
                 .filter(item -> "IDX_HASH".equalsIgnoreCase(item.getName()))
                 .findFirst().orElseThrow();
         Assert.assertTrue(index.isUnique());
-        H2IndexControl control = H2IndexControl.of(index);
+        H2Index control = ShellDBModelUtil.copyOf(index);
         Assert.assertEquals("HASH", control.getIndexType());
         Assert.assertTrue(control.isUnique());
         client.close();

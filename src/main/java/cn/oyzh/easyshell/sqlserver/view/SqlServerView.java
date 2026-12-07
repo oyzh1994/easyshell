@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.sqlserver.view;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.common.object.ObjectComparator;
@@ -18,6 +19,11 @@ import cn.oyzh.fx.db.object.DBObject;
  * @since 2025-11-06
  */
 public class SqlServerView extends DBObject implements DBView, ObjectCopier<SqlServerView>, ObjectComparator<SqlServerView> {
+
+    @Override
+    public DBDialect getDialect() {
+        return DBDialect.SQLSERVER;
+    }
 
     /**
      * 可更新状态是否已初始化

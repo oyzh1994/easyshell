@@ -5,7 +5,8 @@ import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBIndex;
-import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.easyshell.db.base.ShellDBIndexBase;
+import cn.oyzh.fx.db.DBDialect;
 
 /**
  * Db2索引
@@ -16,12 +17,13 @@ import cn.oyzh.fx.db.object.DBObject;
  * @author oyzh
  * @since 2025-11-06
  */
-public class Db2Index extends DBObject implements DBIndex, ObjectCopier<Db2Index>, ObjectComparator<Db2Index> {
+public class Db2Index extends ShellDBIndexBase implements DBIndex, ObjectCopier<Db2Index>, ObjectComparator<Db2Index> {
 
     /**
      * 构造Db2Index实例
      */
     public Db2Index() {
+        super(DBDialect.DB2);
     }
 
     /**

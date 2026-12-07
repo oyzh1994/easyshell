@@ -4,7 +4,9 @@ import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.easyshell.util.h2.ShellH2ColumnUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
-import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.easyshell.db.ShellDBColumnControlHelper;
+import cn.oyzh.easyshell.db.base.ShellDBColumnBase;
+import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 
 /**
  * H2 字段。
@@ -12,10 +14,34 @@ import cn.oyzh.fx.db.object.DBObject;
  * @author oyzh
  * @since 2026-11-03
  */
-public class H2Column extends DBObject implements DBColumn, ObjectCopier<H2Column> {
+public class H2Column extends ShellDBColumnBase implements DBColumn, ObjectCopier<H2Column> {
 
     static {
         ShellH2ColumnUtil.init();
+    }
+
+    /**
+     * 创建唯一选择控件
+     *
+     * @return 唯一选择控件
+     */
+    public FXCheckBox getUniqueControl() {
+        return ShellDBColumnControlHelper.uniqueControl(this, this::isUnique, this::setUnique, true);
+    }
+
+    @Override
+    protected boolean designMarkChanged() {
+        return true;
+    }
+
+    @Override
+    protected String defaultColumnType() {
+        return "CHARACTER VARYING";
+    }
+
+    @Override
+    protected boolean autoSuggestSize() {
+        return false;
     }
 
     /**
@@ -42,6 +68,7 @@ public class H2Column extends DBObject implements DBColumn, ObjectCopier<H2Colum
      * 构造 H2 字段。
      */
     public H2Column() {
+        super(DBDialect.H2);
     }
 
     /**
@@ -50,6 +77,7 @@ public class H2Column extends DBObject implements DBColumn, ObjectCopier<H2Colum
      * @param name 字段名称
      */
     public H2Column(String name) {
+        this();
         this.setName(name);
     }
 
@@ -162,11 +190,6 @@ public class H2Column extends DBObject implements DBColumn, ObjectCopier<H2Colum
             this.setSize(column.getSize() == null ? ShellH2ColumnUtil.parseSize(column.getType()) : column.getSize());
             this.setDigits(column.getDigits() == null ? ShellH2ColumnUtil.parseDigits(column.getType()) : column.getDigits());
         }
-    }
-
-    @Override
-    public DBDialect getDialect() {
-        return DBDialect.H2;
     }
 
 }

@@ -7,7 +7,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.easyshell.db.base.ShellDBColumnBase;
 
 /**
  * MariaDB字段
@@ -15,12 +15,13 @@ import cn.oyzh.fx.db.object.DBObject;
  * @author oyzh
  * @since 2025-11-06
  */
-public class MariadbColumn extends DBObject implements DBColumn, ObjectCopier<MariadbColumn> {
+public class MariadbColumn extends ShellDBColumnBase implements DBColumn, ObjectCopier<MariadbColumn> {
 
     /**
      * 构造字段
      */
     public MariadbColumn() {
+        super(DBDialect.MARIADB);
 
     }
 
@@ -30,6 +31,7 @@ public class MariadbColumn extends DBObject implements DBColumn, ObjectCopier<Ma
      * @param name 名称
      */
     public MariadbColumn(String name) {
+        this();
         this.setName(name);
     }
 
@@ -107,11 +109,6 @@ public class MariadbColumn extends DBObject implements DBColumn, ObjectCopier<Ma
             this.setGeneratedExpression(null);
             this.setGeneratedStorage(null);
         }
-    }
-
-    @Override
-    public DBDialect getDialect() {
-        return DBDialect.MARIADB;
     }
 
 //    /**
@@ -260,6 +257,6 @@ public class MariadbColumn extends DBObject implements DBColumn, ObjectCopier<Ma
         if (type != null) {
             type = this.parseType(type);
         }
-        DBColumn.super.setType(type);
+        super.setType(type);
     }
 }

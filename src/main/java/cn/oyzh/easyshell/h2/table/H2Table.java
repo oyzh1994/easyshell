@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.h2.table;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.fx.db.DBTable;
@@ -17,6 +18,11 @@ import java.util.Objects;
  * @since 2026-11-03
  */
 public class H2Table extends DBObject implements DBTable, ObjectCopier<H2Table>, ObjectComparator<H2Table> {
+
+    @Override
+    public DBDialect getDialect() {
+        return DBDialect.H2;
+    }
 
     /**
      * 构造H2Table实例

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.dameng.sequence;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
@@ -19,6 +20,11 @@ import java.math.BigInteger;
  */
 public class DamengSequence extends DBObject
         implements DBSequence, ObjectCopier<DamengSequence>, ObjectComparator<DamengSequence> {
+
+    @Override
+    public DBDialect getDialect() {
+        return DBDialect.DAMENG;
+    }
 
     /**
      * 构造序列对象

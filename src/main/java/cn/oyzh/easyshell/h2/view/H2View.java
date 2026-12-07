@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.h2.view;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
@@ -20,6 +21,11 @@ import java.util.Objects;
  * @since 2026-11-03
  */
 public class H2View extends DBObject implements DBView, ObjectCopier<H2View>, ObjectComparator<H2View> {
+
+    @Override
+    public DBDialect getDialect() {
+        return DBDialect.H2;
+    }
 
     /**
      * 构造H2View实例

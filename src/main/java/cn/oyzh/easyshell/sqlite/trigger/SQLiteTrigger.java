@@ -5,7 +5,8 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
 import cn.oyzh.easyshell.sqlite.generator.trigger.SQLiteTriggerCreateSqlGenerator;
 import cn.oyzh.fx.db.DBTrigger;
-import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.easyshell.db.base.ShellDBTriggerBase;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.Locale;
@@ -21,7 +22,7 @@ import java.util.regex.Pattern;
  * @author oyzh
  * @since 2026-11-03
  */
-public class SQLiteTrigger extends DBObject implements DBTrigger, ObjectCopier<SQLiteTrigger> {
+public class SQLiteTrigger extends ShellDBTriggerBase implements DBTrigger, ObjectCopier<SQLiteTrigger> {
 
     private static final Pattern POLICY = Pattern.compile(
             "(?is)^\\s*CREATE\\s+(?:TEMP(?:ORARY)?\\s+)?TRIGGER\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?"
@@ -33,6 +34,7 @@ public class SQLiteTrigger extends DBObject implements DBTrigger, ObjectCopier<S
      * 构造触发器
      */
     public SQLiteTrigger() {
+        super(DBDialect.SQLITE);
     }
 
     /**
@@ -41,6 +43,7 @@ public class SQLiteTrigger extends DBObject implements DBTrigger, ObjectCopier<S
      * @param name 名称
      */
     public SQLiteTrigger(String name) {
+        this();
         this.setName(name);
     }
 

@@ -1,9 +1,11 @@
 package cn.oyzh.easyshell.h2.routine;
 
+import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.fx.db.DBFunction;
 import cn.oyzh.fx.db.DBProcedure;
-import cn.oyzh.common.object.ObjectCopier;
-import cn.oyzh.fx.db.DBName;
+import cn.oyzh.fx.db.object.DBNameObject;
+import cn.oyzh.fx.db.object.DBObject;
 
 /**
  * H2 例程（函数或过程）。
@@ -11,11 +13,12 @@ import cn.oyzh.fx.db.DBName;
  * @author oyzh
  * @since 2026-11-29
  */
-public class H2Routine implements DBFunction, DBProcedure, DBName, ObjectCopier<H2Routine> {
+public class H2Routine extends DBObject implements DBFunction, DBProcedure, DBNameObject, ObjectCopier<H2Routine> {
 
-    private String schema;
-
-    private String name;
+    @Override
+    public DBDialect getDialect() {
+        return DBDialect.H2;
+    }
 
     private String type;
 
@@ -28,42 +31,6 @@ public class H2Routine implements DBFunction, DBProcedure, DBName, ObjectCopier<
     private String externalName;
 
     private boolean deterministic;
-
-    /**
-     * 获取Schema
-     *
-     * @return 获取到的Schema
-     */
-    public String getSchema() {
-        return this.schema;
-    }
-
-    /**
-     * 设置Schema
-     *
-     * @param schema 参数
-     */
-    public void setSchema(String schema) {
-        this.schema = schema;
-    }
-
-    /**
-     * 获取名称
-     *
-     * @return 获取到的名称
-     */
-    public String getName() {
-        return this.name;
-    }
-
-    /**
-     * 设置名称
-     *
-     * @param name 名称
-     */
-    public void setName(String name) {
-        this.name = name;
-    }
 
     /**
      * 获取类型
@@ -193,8 +160,8 @@ public class H2Routine implements DBFunction, DBProcedure, DBName, ObjectCopier<
 
     @Override
     public void copy(H2Routine routine) {
-        this.schema = routine.schema;
-        this.name = routine.name;
+        this.setSchema(routine.getSchema());
+        this.setName(routine.getName());
         this.type = routine.type;
         this.dataType = routine.dataType;
         this.body = routine.body;
@@ -203,21 +170,19 @@ public class H2Routine implements DBFunction, DBProcedure, DBName, ObjectCopier<
         this.deterministic = routine.deterministic;
     }
 
-    /**
-     * 复制
-     *
-     * @return 处理结果
-     */
-    public H2Routine copy() {
-        H2Routine routine = new H2Routine();
-        routine.setSchema(this.schema);
-        routine.setName(this.name);
-        routine.setType(this.type);
-        routine.setDataType(this.dataType);
-        routine.setBody(this.body);
-        routine.setDefinition(this.definition);
-        routine.setExternalName(this.externalName);
-        routine.setDeterministic(this.deterministic);
-        return routine;
-    }
+    ///**
+    // * 复制
+    // *
+    // * @return 处理结果
+    // */
+    //public H2Routine copy() {
+    //    H2Routine routine = new H2Routine();
+    //    routine.setType(this.type);
+    //    routine.setBody(this.body);
+    //    routine.setDataType(this.dataType);
+    //    routine.setDefinition(this.definition);
+    //    routine.setExternalName(this.externalName);
+    //    routine.setDeterministic(this.deterministic);
+    //    return routine;
+    //}
 }

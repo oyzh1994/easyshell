@@ -7,7 +7,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
-import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.easyshell.db.base.ShellDBColumnBase;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.regex.Matcher;
@@ -19,7 +19,7 @@ import java.util.regex.Pattern;
  * @author oyzh
  * @since 2025-11-06
  */
-public class SqlServerColumn extends DBObject implements DBColumn, ObjectCopier<SqlServerColumn> {
+public class SqlServerColumn extends ShellDBColumnBase implements DBColumn, ObjectCopier<SqlServerColumn> {
 
     private static final Pattern SEQUENCE_DEFAULT_PATTERN = Pattern.compile(
             "(?is)\\bNEXT\\s+VALUE\\s+FOR\\s+"
@@ -30,6 +30,7 @@ public class SqlServerColumn extends DBObject implements DBColumn, ObjectCopier<
      * 构造SqlServer数据库字段
      */
     public SqlServerColumn() {
+        super(DBDialect.SQLSERVER);
 
     }
 
@@ -39,6 +40,7 @@ public class SqlServerColumn extends DBObject implements DBColumn, ObjectCopier<
      * @param name 字段名称
      */
     public SqlServerColumn(String name) {
+        this();
         this.setName(name);
     }
 
@@ -139,11 +141,6 @@ public class SqlServerColumn extends DBObject implements DBColumn, ObjectCopier<
 //    public Integer suggestSize() {
 //        return DBColumnFieldManager.suggestSize(this.getDialect(), this.getType());
 //    }
-
-    @Override
-    public DBDialect getDialect() {
-        return DBDialect.SQLSERVER;
-    }
 
     @Override
     public void copy(SqlServerColumn column) {

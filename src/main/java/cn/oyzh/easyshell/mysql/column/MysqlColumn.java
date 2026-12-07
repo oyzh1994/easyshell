@@ -7,7 +7,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.easyshell.db.base.ShellDBColumnBase;
 
 /**
  * MySQL字段
@@ -15,12 +15,13 @@ import cn.oyzh.fx.db.object.DBObject;
  * @author oyzh
  * @since 2025-11-06
  */
-public class MysqlColumn extends DBObject implements DBColumn, ObjectCopier<MysqlColumn> {
+public class MysqlColumn extends ShellDBColumnBase implements DBColumn, ObjectCopier<MysqlColumn> {
 
     /**
      * 构造字段
      */
     public MysqlColumn() {
+        super(DBDialect.MYSQL);
 
     }
 
@@ -30,6 +31,7 @@ public class MysqlColumn extends DBObject implements DBColumn, ObjectCopier<Mysq
      * @param name 名称
      */
     public MysqlColumn(String name) {
+        this();
         this.setName(name);
     }
 
@@ -107,11 +109,6 @@ public class MysqlColumn extends DBObject implements DBColumn, ObjectCopier<Mysq
             this.setGeneratedExpression(null);
             this.setGeneratedStorage(null);
         }
-    }
-
-    @Override
-    public DBDialect getDialect() {
-        return DBDialect.MYSQL;
     }
 
 //    /**
@@ -260,6 +257,6 @@ public class MysqlColumn extends DBObject implements DBColumn, ObjectCopier<Mysq
         if (type != null) {
             type = this.parseType(type);
         }
-        DBColumn.super.setType(type);
+        super.setType(type);
     }
 }

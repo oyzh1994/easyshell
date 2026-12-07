@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.mariadb.table;
 
+import cn.oyzh.easyshell.db.ShellDBModelUtil;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
@@ -10,20 +11,15 @@ import cn.oyzh.easyshell.fx.mariadb.ShellMariadbCollationComboBox;
 import cn.oyzh.easyshell.fx.mariadb.table.ShellMariadbEngineComboBox;
 import cn.oyzh.easyshell.fx.mariadb.table.ShellMariadbRowFormatComboBox;
 import cn.oyzh.easyshell.mariadb.check.MariadbCheck;
-import cn.oyzh.easyshell.mariadb.check.MariadbCheckControl;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-import cn.oyzh.easyshell.mariadb.column.MariadbColumnControl;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.mariadb.foreignKey.MariadbForeignKey;
-import cn.oyzh.easyshell.mariadb.foreignKey.MariadbForeignKeyControl;
 import cn.oyzh.easyshell.mariadb.generator.table.MariadbTableAlertSqlGenerator;
 import cn.oyzh.easyshell.mariadb.generator.table.MariadbTableCreateSqlGenerator;
 import cn.oyzh.easyshell.mariadb.index.MariadbIndex;
-import cn.oyzh.easyshell.mariadb.index.MariadbIndexControl;
 import cn.oyzh.easyshell.mariadb.table.MariadbTable;
 import cn.oyzh.easyshell.mariadb.trigger.MariadbTrigger;
-import cn.oyzh.easyshell.mariadb.trigger.MariadbTriggerControl;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.fx.db.DBChecks;
 import cn.oyzh.fx.db.DBForeignKeys;
@@ -126,19 +122,19 @@ public class ShellMariadbTableDesignTabController extends ParentTabController {
      * 表字段组件
      */
     @FXML
-    private DBStatusTableView<MariadbColumnControl> columnTable;
+    private DBStatusTableView<MariadbColumn> columnTable;
 
     /**
      * 表索引组件
      */
     @FXML
-    private DBStatusTableView<MariadbIndexControl> indexTable;
+    private DBStatusTableView<MariadbIndex> indexTable;
 
     /**
      * 表外键组件
      */
     @FXML
-    private DBStatusTableView<MariadbForeignKeyControl> foreignKeyTable;
+    private DBStatusTableView<MariadbForeignKey> foreignKeyTable;
 
     /**
      * 数据库表
@@ -149,13 +145,13 @@ public class ShellMariadbTableDesignTabController extends ParentTabController {
      * 触发器组件
      */
     @FXML
-    private DBStatusTableView<MariadbTriggerControl> triggerTable;
+    private DBStatusTableView<MariadbTrigger> triggerTable;
 
     /**
      * 检查器组件
      */
     @FXML
-    private DBStatusTableView<MariadbCheckControl> checkTable;
+    private DBStatusTableView<MariadbCheck> checkTable;
 
     /**
      * 数据库树节点
@@ -527,16 +523,16 @@ public class ShellMariadbTableDesignTabController extends ParentTabController {
 
         // 检查器
         if (this.dbItem.isSupportCheckFeature()) {
-            this.checkTable.setItem(MariadbCheckControl.of(this.dbItem.checks(this.tableName())));
+            this.checkTable.setItem(ShellDBModelUtil.<MariadbCheck>copyOf(this.dbItem.checks(this.tableName())));
         }
         // 索引
-        this.indexTable.setItem(MariadbIndexControl.of(this.dbItem.indexes(this.tableName())));
+        this.indexTable.setItem(ShellDBModelUtil.<MariadbIndex>copyOf(this.dbItem.indexes(this.tableName())));
         // 字段
-        this.columnTable.setItem(MariadbColumnControl.of(this.dbItem.columns(this.tableName())));
+        this.columnTable.setItem(ShellDBModelUtil.<MariadbColumn>copyOf(this.dbItem.columns(this.tableName())));
         // 触发器
-        this.triggerTable.setItem(MariadbTriggerControl.of(this.dbItem.triggers(this.tableName())));
+        this.triggerTable.setItem(ShellDBModelUtil.<MariadbTrigger>copyOf(this.dbItem.triggers(this.tableName())));
         // 外键
-        this.foreignKeyTable.setItem(MariadbForeignKeyControl.of(this.dbItem.foreignKeys(this.tableName())));
+        this.foreignKeyTable.setItem(ShellDBModelUtil.<MariadbForeignKey>copyOf(this.dbItem.foreignKeys(this.tableName())));
 
         // 行格式
         if (this.table.isInnoDB()) {
@@ -555,7 +551,7 @@ public class ShellMariadbTableDesignTabController extends ParentTabController {
      * 新增字段
      */
     private void addColumn() {
-        MariadbColumnControl column = new MariadbColumnControl();
+        MariadbColumn column = new MariadbColumn();
         column.setCreated(true);
         column.setNullable(true);
         this.columnTable.addItem(column);
@@ -587,7 +583,7 @@ public class ShellMariadbTableDesignTabController extends ParentTabController {
      * 新增索引
      */
     private void addIndex() {
-        MariadbIndexControl index = new MariadbIndexControl();
+        MariadbIndex index = new MariadbIndex();
         index.setCreated(true);
         this.indexTable.addItem(index);
         this.indexTable.selectLast();
@@ -618,7 +614,7 @@ public class ShellMariadbTableDesignTabController extends ParentTabController {
      * 新增外键
      */
     private void addForeignKey() {
-        MariadbForeignKeyControl foreignKey = new MariadbForeignKeyControl();
+        MariadbForeignKey foreignKey = new MariadbForeignKey();
         foreignKey.setCreated(true);
         this.foreignKeyTable.addItem(foreignKey);
         this.foreignKeyTable.selectLast();
@@ -649,7 +645,7 @@ public class ShellMariadbTableDesignTabController extends ParentTabController {
      * 新增触发器
      */
     private void addTrigger() {
-        MariadbTriggerControl trigger = new MariadbTriggerControl();
+        MariadbTrigger trigger = new MariadbTrigger();
         trigger.setCreated(true);
         this.triggerTable.addItem(trigger);
         this.triggerTable.selectLast();
@@ -680,7 +676,7 @@ public class ShellMariadbTableDesignTabController extends ParentTabController {
      * 新增检查
      */
     private void addCheck() {
-        MariadbCheckControl check = new MariadbCheckControl();
+        MariadbCheck check = new MariadbCheck();
         check.setCreated(true);
         this.checkTable.addItem(check);
         this.checkTable.selectLast();
@@ -797,7 +793,7 @@ public class ShellMariadbTableDesignTabController extends ParentTabController {
      */
     private void initIndexTable() {
         List list = this.columnTable.getItems();
-        for (MariadbIndexControl index : this.indexTable.itemList()) {
+        for (MariadbIndex index : this.indexTable.itemList()) {
             index.setColumnList(list);
         }
     }
@@ -807,7 +803,7 @@ public class ShellMariadbTableDesignTabController extends ParentTabController {
      */
     private void initForeignKeyTable() {
         List list = this.columnTable.getItems();
-        for (MariadbForeignKeyControl foreignKey : this.foreignKeyTable.itemList()) {
+        for (MariadbForeignKey foreignKey : this.foreignKeyTable.itemList()) {
             foreignKey.setColumnList(list);
             foreignKey.setDbName(this.dbItem.dbName());
             foreignKey.setDbClient(this.dbItem.client());

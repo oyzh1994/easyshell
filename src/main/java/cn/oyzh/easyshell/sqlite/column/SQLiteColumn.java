@@ -5,7 +5,9 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteColumnUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
-import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.easyshell.db.ShellDBColumnControlHelper;
+import cn.oyzh.easyshell.db.base.ShellDBColumnBase;
+import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 
 /**
  * SQLite 字段。
@@ -13,7 +15,31 @@ import cn.oyzh.fx.db.object.DBObject;
  * @author oyzh
  * @since 2026-11-03
  */
-public class SQLiteColumn extends DBObject implements DBColumn, ObjectCopier<SQLiteColumn> {
+public class SQLiteColumn extends ShellDBColumnBase implements DBColumn, ObjectCopier<SQLiteColumn> {
+
+    /**
+     * 创建唯一选择控件
+     *
+     * @return 唯一选择控件
+     */
+    public FXCheckBox getUniqueControl() {
+        return ShellDBColumnControlHelper.uniqueControl(this, this::isUnique, this::setUnique, true);
+    }
+
+    @Override
+    protected boolean designMarkChanged() {
+        return true;
+    }
+
+    @Override
+    protected String defaultColumnType() {
+        return "TEXT";
+    }
+
+    @Override
+    protected boolean autoSuggestSize() {
+        return false;
+    }
 
     /**
      * 是否隐藏字段。
@@ -39,6 +65,7 @@ public class SQLiteColumn extends DBObject implements DBColumn, ObjectCopier<SQL
      * 构造 SQLite 字段。
      */
     public SQLiteColumn() {
+        super(DBDialect.SQLITE);
     }
 
     /**
@@ -47,6 +74,7 @@ public class SQLiteColumn extends DBObject implements DBColumn, ObjectCopier<SQL
      * @param name 字段名称
      */
     public SQLiteColumn(String name) {
+        this();
         this.setName(name);
     }
 
@@ -55,7 +83,7 @@ public class SQLiteColumn extends DBObject implements DBColumn, ObjectCopier<SQL
         if (this.isPrimaryKey()) {
             return ShellSqliteColumnUtil.isTextType(this.getType());
         }
-        return !DBColumn.super.supportBinary();
+        return !super.supportBinary();
     }
 
     @Override
@@ -63,7 +91,7 @@ public class SQLiteColumn extends DBObject implements DBColumn, ObjectCopier<SQL
         if (this.isPrimaryKey()) {
             return ShellSqliteColumnUtil.isTextType(this.getType());
         }
-        return !DBColumn.super.supportBinary();
+        return !super.supportBinary();
     }
 
     /**
@@ -144,9 +172,9 @@ public class SQLiteColumn extends DBObject implements DBColumn, ObjectCopier<SQL
 
     @Override
     public void setGeneratedExpression(String generatedExpression) {
-        DBColumn.super.setGeneratedExpression(generatedExpression);
+        super.setGeneratedExpression(generatedExpression);
         if (StringUtil.isNotBlank(generatedExpression)) {
-            DBColumn.super.setGenerated(true);
+            super.setGenerated(true);
         }
     }
 
@@ -174,11 +202,6 @@ public class SQLiteColumn extends DBObject implements DBColumn, ObjectCopier<SQL
             this.setType(ShellSqliteColumnUtil.normalizeType(column.getType()));
             this.setSize(column.getSize() == null ? ShellSqliteColumnUtil.parseSize(column.getType()) : column.getSize());
         }
-    }
-
-    @Override
-    public DBDialect getDialect() {
-        return DBDialect.SQLITE;
     }
 
 }

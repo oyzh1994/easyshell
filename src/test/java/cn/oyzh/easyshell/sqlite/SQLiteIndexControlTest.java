@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.sqlite;
 
-import cn.oyzh.easyshell.sqlite.index.SQLiteIndexControl;
+import cn.oyzh.easyshell.sqlite.index.SQLiteIndex;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
@@ -18,7 +18,7 @@ public class SQLiteIndexControlTest {
      */
     @Test
     public void testIndexPartsAreParsedFromDefinition() {
-        SQLiteIndexControl control = new SQLiteIndexControl();
+        SQLiteIndex control = new SQLiteIndex();
         control.setName("idx_item");
         control.setTableName("item");
         control.setDefinition("CREATE UNIQUE INDEX \"idx(item)\" ON item "
@@ -36,7 +36,7 @@ public class SQLiteIndexControlTest {
      */
     @Test
     public void testNormalIndexTypeIsDefault() {
-        SQLiteIndexControl control = new SQLiteIndexControl();
+        SQLiteIndex control = new SQLiteIndex();
         control.setDefinition("CREATE INDEX IF NOT EXISTS main.idx_item ON item (id);");
 
         assertEquals("id", control.getColumnDefinition());
@@ -49,7 +49,7 @@ public class SQLiteIndexControlTest {
      */
     @Test
     public void testColumnOrderIsPreserved() {
-        SQLiteIndexControl control = new SQLiteIndexControl();
+        SQLiteIndex control = new SQLiteIndex();
         control.setDefinition("CREATE INDEX idx_item ON item (z, a, m, b, y);");
 
         assertEquals(java.util.List.of("z", "a", "m", "b", "y"), control.getColumnNames());
@@ -60,7 +60,7 @@ public class SQLiteIndexControlTest {
      */
     @Test
     public void testParenthesesInQuotedTableNameAreIgnored() {
-        SQLiteIndexControl control = new SQLiteIndexControl();
+        SQLiteIndex control = new SQLiteIndex();
         control.setDefinition("CREATE INDEX idx_item ON \"item(log)\" (id) WHERE id > 0;");
 
         assertEquals("id", control.getColumnDefinition());
@@ -75,7 +75,7 @@ public class SQLiteIndexControlTest {
     @Test
     public void testColumnControlUsesSqliteFieldSelector() throws Exception {
         String source = java.nio.file.Files.readString(java.nio.file.Path.of(
-                "src/main/java/cn/oyzh/easyshell/sqlite/index/SQLiteIndexControl.java"));
+                "src/main/java/cn/oyzh/easyshell/sqlite/index/SQLiteIndex.java"));
         String controller = java.nio.file.Files.readString(java.nio.file.Path.of(
                 "src/main/java/cn/oyzh/easyshell/tabs/sqlite/table/ShellSqliteTableDesignTabController.java"));
 

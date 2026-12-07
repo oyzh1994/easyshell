@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.sqlserver.sequence;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
@@ -19,6 +20,11 @@ import java.math.BigInteger;
  */
 public class SqlServerSequence extends DBObject
         implements DBSequence, ObjectCopier<SqlServerSequence>, ObjectComparator<SqlServerSequence> {
+
+    @Override
+    public DBDialect getDialect() {
+        return DBDialect.SQLSERVER;
+    }
 
     /**
      * 构造序列对象

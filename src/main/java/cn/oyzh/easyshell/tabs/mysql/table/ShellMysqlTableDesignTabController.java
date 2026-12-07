@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.mysql.table;
 
+import cn.oyzh.easyshell.db.ShellDBModelUtil;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
@@ -10,20 +11,15 @@ import cn.oyzh.easyshell.fx.mysql.ShellMysqlCollationComboBox;
 import cn.oyzh.easyshell.fx.mysql.table.ShellMysqlEngineComboBox;
 import cn.oyzh.easyshell.fx.mysql.table.ShellMysqlRowFormatComboBox;
 import cn.oyzh.easyshell.mysql.check.MysqlCheck;
-import cn.oyzh.easyshell.mysql.check.MysqlCheckControl;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-import cn.oyzh.easyshell.mysql.column.MysqlColumnControl;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.mysql.foreignKey.MysqlForeignKey;
-import cn.oyzh.easyshell.mysql.foreignKey.MysqlForeignKeyControl;
 import cn.oyzh.easyshell.mysql.generator.table.MysqlTableAlertSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.table.MysqlTableCreateSqlGenerator;
 import cn.oyzh.easyshell.mysql.index.MysqlIndex;
-import cn.oyzh.easyshell.mysql.index.MysqlIndexControl;
 import cn.oyzh.easyshell.mysql.table.MysqlTable;
 import cn.oyzh.easyshell.mysql.trigger.MysqlTrigger;
-import cn.oyzh.easyshell.mysql.trigger.MysqlTriggerControl;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.fx.db.DBChecks;
 import cn.oyzh.fx.db.DBForeignKeys;
@@ -126,19 +122,19 @@ public class ShellMysqlTableDesignTabController extends ParentTabController {
      * 表字段组件
      */
     @FXML
-    private DBStatusTableView<MysqlColumnControl> columnTable;
+    private DBStatusTableView<MysqlColumn> columnTable;
 
     /**
      * 表索引组件
      */
     @FXML
-    private DBStatusTableView<MysqlIndexControl> indexTable;
+    private DBStatusTableView<MysqlIndex> indexTable;
 
     /**
      * 表外键组件
      */
     @FXML
-    private DBStatusTableView<MysqlForeignKeyControl> foreignKeyTable;
+    private DBStatusTableView<MysqlForeignKey> foreignKeyTable;
 
     /**
      * 数据库表
@@ -149,13 +145,13 @@ public class ShellMysqlTableDesignTabController extends ParentTabController {
      * 触发器组件
      */
     @FXML
-    private DBStatusTableView<MysqlTriggerControl> triggerTable;
+    private DBStatusTableView<MysqlTrigger> triggerTable;
 
     /**
      * 检查器组件
      */
     @FXML
-    private DBStatusTableView<MysqlCheckControl> checkTable;
+    private DBStatusTableView<MysqlCheck> checkTable;
 
     /**
      * 数据库树节点
@@ -527,16 +523,16 @@ public class ShellMysqlTableDesignTabController extends ParentTabController {
 
         // 检查器
         if (this.dbItem.isSupportCheckFeature()) {
-            this.checkTable.setItem(MysqlCheckControl.of(this.dbItem.checks(this.tableName())));
+            this.checkTable.setItem(ShellDBModelUtil.<MysqlCheck>copyOf(this.dbItem.checks(this.tableName())));
         }
         // 索引
-        this.indexTable.setItem(MysqlIndexControl.of(this.dbItem.indexes(this.tableName())));
+        this.indexTable.setItem(ShellDBModelUtil.<MysqlIndex>copyOf(this.dbItem.indexes(this.tableName())));
         // 字段
-        this.columnTable.setItem(MysqlColumnControl.of(this.dbItem.columns(this.tableName())));
+        this.columnTable.setItem(ShellDBModelUtil.<MysqlColumn>copyOf(this.dbItem.columns(this.tableName())));
         // 触发器
-        this.triggerTable.setItem(MysqlTriggerControl.of(this.dbItem.triggers(this.tableName())));
+        this.triggerTable.setItem(ShellDBModelUtil.<MysqlTrigger>copyOf(this.dbItem.triggers(this.tableName())));
         // 外键
-        this.foreignKeyTable.setItem(MysqlForeignKeyControl.of(this.dbItem.foreignKeys(this.tableName())));
+        this.foreignKeyTable.setItem(ShellDBModelUtil.<MysqlForeignKey>copyOf(this.dbItem.foreignKeys(this.tableName())));
 
         // 行格式
         if (this.table.isInnoDB()) {
@@ -555,7 +551,7 @@ public class ShellMysqlTableDesignTabController extends ParentTabController {
      * 新增字段
      */
     private void addColumn() {
-        MysqlColumnControl column = new MysqlColumnControl();
+        MysqlColumn column = new MysqlColumn();
         column.setCreated(true);
         column.setNullable(true);
         this.columnTable.addItem(column);
@@ -587,7 +583,7 @@ public class ShellMysqlTableDesignTabController extends ParentTabController {
      * 新增索引
      */
     private void addIndex() {
-        MysqlIndexControl index = new MysqlIndexControl();
+        MysqlIndex index = new MysqlIndex();
         index.setCreated(true);
         this.indexTable.addItem(index);
         this.indexTable.selectLast();
@@ -618,7 +614,7 @@ public class ShellMysqlTableDesignTabController extends ParentTabController {
      * 新增外键
      */
     private void addForeignKey() {
-        MysqlForeignKeyControl foreignKey = new MysqlForeignKeyControl();
+        MysqlForeignKey foreignKey = new MysqlForeignKey();
         foreignKey.setCreated(true);
         this.foreignKeyTable.addItem(foreignKey);
         this.foreignKeyTable.selectLast();
@@ -649,7 +645,7 @@ public class ShellMysqlTableDesignTabController extends ParentTabController {
      * 新增触发器
      */
     private void addTrigger() {
-        MysqlTriggerControl trigger = new MysqlTriggerControl();
+        MysqlTrigger trigger = new MysqlTrigger();
         trigger.setCreated(true);
         this.triggerTable.addItem(trigger);
         this.triggerTable.selectLast();
@@ -680,7 +676,7 @@ public class ShellMysqlTableDesignTabController extends ParentTabController {
      * 新增检查
      */
     private void addCheck() {
-        MysqlCheckControl check = new MysqlCheckControl();
+        MysqlCheck check = new MysqlCheck();
         check.setCreated(true);
         this.checkTable.addItem(check);
         this.checkTable.selectLast();
@@ -797,7 +793,7 @@ public class ShellMysqlTableDesignTabController extends ParentTabController {
      */
     private void initIndexTable() {
         List list = this.columnTable.getItems();
-        for (MysqlIndexControl index : this.indexTable.itemList()) {
+        for (MysqlIndex index : this.indexTable.itemList()) {
             index.setColumnList(list);
         }
     }
@@ -807,7 +803,7 @@ public class ShellMysqlTableDesignTabController extends ParentTabController {
      */
     private void initForeignKeyTable() {
         List list = this.columnTable.getItems();
-        for (MysqlForeignKeyControl foreignKey : this.foreignKeyTable.itemList()) {
+        for (MysqlForeignKey foreignKey : this.foreignKeyTable.itemList()) {
             foreignKey.setColumnList(list);
             foreignKey.setDbName(this.dbItem.dbName());
             foreignKey.setDbClient(this.dbItem.client());

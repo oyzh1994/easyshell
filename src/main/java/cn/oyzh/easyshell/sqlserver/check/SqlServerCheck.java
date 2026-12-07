@@ -1,8 +1,9 @@
 package cn.oyzh.easyshell.sqlserver.check;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.fx.db.DBCheck;
-import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.easyshell.db.base.ShellDBCheckBase;
 
 /**
  * SqlServer 检查约束。
@@ -12,12 +13,13 @@ import cn.oyzh.fx.db.object.DBObject;
  * @author oyzh
  * @since 2025-11-06
  */
-public class SqlServerCheck extends DBObject implements DBCheck, ObjectCopier<SqlServerCheck> {
+public class SqlServerCheck extends ShellDBCheckBase implements DBCheck, ObjectCopier<SqlServerCheck> {
 
     /**
      * 构造检查约束
      */
     public SqlServerCheck() {
+        super(DBDialect.SQLSERVER);
 
     }
 
@@ -27,6 +29,7 @@ public class SqlServerCheck extends DBObject implements DBCheck, ObjectCopier<Sq
      * @param name 名称
      */
     public SqlServerCheck(String name) {
+        this();
         this.setName(name);
     }
 

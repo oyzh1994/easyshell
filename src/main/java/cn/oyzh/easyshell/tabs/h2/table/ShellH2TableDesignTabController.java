@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.h2.table;
 
+import cn.oyzh.easyshell.db.ShellDBModelUtil;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
@@ -9,19 +10,14 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.check.H2Check;
-import cn.oyzh.easyshell.h2.check.H2CheckControl;
 import cn.oyzh.easyshell.h2.column.H2Column;
-import cn.oyzh.easyshell.h2.column.H2ColumnControl;
 import cn.oyzh.easyshell.h2.column.H2ColumnDefinitionParser;
 import cn.oyzh.easyshell.h2.foreignKey.H2ForeignKey;
-import cn.oyzh.easyshell.h2.foreignKey.H2ForeignKeyControl;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.easyshell.h2.generator.table.H2TableCreateSqlGenerator;
 import cn.oyzh.easyshell.h2.index.H2Index;
-import cn.oyzh.easyshell.h2.index.H2IndexControl;
 import cn.oyzh.easyshell.h2.table.H2Table;
 import cn.oyzh.easyshell.h2.trigger.H2Trigger;
-import cn.oyzh.easyshell.h2.trigger.H2TriggerControl;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.column.DBColumns;
@@ -71,31 +67,31 @@ public class ShellH2TableDesignTabController extends ParentTabController {
      * 表字段组件
      */
     @FXML
-    private DBStatusTableView<H2ColumnControl> columnTable;
+    private DBStatusTableView<H2Column> columnTable;
 
     /**
      * 表索引组件
      */
     @FXML
-    private DBStatusTableView<H2IndexControl> indexTable;
+    private DBStatusTableView<H2Index> indexTable;
 
     /**
      * 表触发器组件
      */
     @FXML
-    private DBStatusTableView<H2TriggerControl> triggerTable;
+    private DBStatusTableView<H2Trigger> triggerTable;
 
     /**
      * 表外键组件
      */
     @FXML
-    private DBStatusTableView<H2ForeignKeyControl> foreignKeyTable;
+    private DBStatusTableView<H2ForeignKey> foreignKeyTable;
 
     /**
      * 表检查器组件
      */
     @FXML
-    private DBStatusTableView<H2CheckControl> checkTable;
+    private DBStatusTableView<H2Check> checkTable;
 
     /**
      * 表约束
@@ -256,17 +252,17 @@ public class ShellH2TableDesignTabController extends ParentTabController {
                 null, StringUtil.blankToDefault(table.getSchema(), this.client.schema()),
                 table.getName()));
         // 检查器
-        this.checkTable.setItem(H2CheckControl.of(
+        this.checkTable.setItem(ShellDBModelUtil.<H2Check>copyOf(
                 H2ColumnDefinitionParser.checksExcludingColumns(
                         createSql, columns)));
         // 索引
         this.indexTable.setItem(this.loadIndexes());
         // 字段
-        this.columnTable.setItem(H2ColumnControl.of(columns));
+        this.columnTable.setItem(ShellDBModelUtil.<H2Column>copyOf(columns));
         // 触发器
         this.triggerTable.setItem(this.loadTriggers());
         // 外键
-        this.foreignKeyTable.setItem(H2ForeignKeyControl.of(
+        this.foreignKeyTable.setItem(ShellDBModelUtil.<H2ForeignKey>copyOf(
                 H2ColumnDefinitionParser.foreignKeys(createSql)));
 
         this.initIndexTable();
@@ -283,8 +279,8 @@ public class ShellH2TableDesignTabController extends ParentTabController {
      *
      * @return 结果集合
      */
-    private List<H2IndexControl> loadIndexes() {
-        return H2IndexControl.of(this.client.<H2Index>selectIndexes(null, this.table.getSchema(), this.originalName).stream()
+    private List<H2Index> loadIndexes() {
+        return ShellDBModelUtil.<H2Index>copyOf(this.client.<H2Index>selectIndexes(null, this.table.getSchema(), this.originalName).stream()
                 .filter(item -> StringUtil.isNotBlank(item.getDefinition()))
                 .toList());
     }
@@ -294,8 +290,8 @@ public class ShellH2TableDesignTabController extends ParentTabController {
      *
      * @return 结果集合
      */
-    private List<H2TriggerControl> loadTriggers() {
-        return H2TriggerControl.of(new ArrayList<>(this.client.<H2Trigger>selectTriggers(DBTriggerSelectParam.of(null, this.table.getSchema(), this.originalName))).stream()
+    private List<H2Trigger> loadTriggers() {
+        return ShellDBModelUtil.<H2Trigger>copyOf(new ArrayList<>(this.client.<H2Trigger>selectTriggers(DBTriggerSelectParam.of(null, this.table.getSchema(), this.originalName))).stream()
                 .filter(item -> StringUtil.isNotBlank(item.getDefinition()))
                 .toList());
     }
@@ -335,14 +331,14 @@ public class ShellH2TableDesignTabController extends ParentTabController {
                 this.tableColumnExtraController.init(this.columnTable.getSelectedItem(), this.client));
 
         // 初始化索引列表
-        this.indexTable.itemList().addListener((ListChangeListener<H2IndexControl>) c -> {
+        this.indexTable.itemList().addListener((ListChangeListener<H2Index>) c -> {
             while (c.next() && (c.wasAdded() || c.wasReplaced())) {
                 this.initIndexTable();
             }
         });
         this.initIndexTable();
         // 初始化外键列表
-        this.foreignKeyTable.itemList().addListener((ListChangeListener<H2ForeignKeyControl>) c -> {
+        this.foreignKeyTable.itemList().addListener((ListChangeListener<H2ForeignKey>) c -> {
             while (c.next() && (c.wasAdded() || c.wasReplaced())) {
                 this.initForeignKeyTable();
             }
@@ -373,7 +369,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
         NodeUtil.nodeOnCtrlS(this.preview, this::save);
 
         // 更新字段列表
-        this.columnTable.itemList().addListener((ListChangeListener<H2ColumnControl>) change -> {
+        this.columnTable.itemList().addListener((ListChangeListener<H2Column>) change -> {
             this.initIndexTable();
             this.initForeignKeyTable();
         });
@@ -383,7 +379,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
      * 初始化索引表格
      */
     private void initIndexTable() {
-        for (H2IndexControl index : this.indexTable.getItems()) {
+        for (H2Index index : this.indexTable.getItems()) {
             index.setColumnList(this.columnTable.getItems());
         }
     }
@@ -392,7 +388,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
      * 初始化外键表格
      */
     private void initForeignKeyTable() {
-        for (H2ForeignKeyControl foreignKey : this.foreignKeyTable.getItems()) {
+        for (H2ForeignKey foreignKey : this.foreignKeyTable.getItems()) {
             foreignKey.setColumnList(this.columnTable.getItems());
             foreignKey.setDbClient(this.client);
         }
@@ -471,7 +467,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
      * 添加列
      */
     private void addColumn() {
-        H2ColumnControl column = new H2ColumnControl();
+        H2Column column = new H2Column();
         column.setCreated(true);
         column.setType("TEXT");
         column.setNullable(true);
@@ -493,7 +489,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
                 return;
             }
             // 从table移除数据
-            this.columnTable.removeItem((H2ColumnControl) column);
+            this.columnTable.removeItem((H2Column) column);
             column.setDeleted(true);
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
@@ -504,7 +500,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
      * 添加索引
      */
     private void addIndex() {
-        H2IndexControl index = new H2IndexControl();
+        H2Index index = new H2Index();
         index.setTableName(this.designTableName());
         index.setCreated(true);
         this.indexTable.addItem(index);
@@ -516,7 +512,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
      * 添加Trigger
      */
     private void addTrigger() {
-        H2TriggerControl trigger = new H2TriggerControl();
+        H2Trigger trigger = new H2Trigger();
         trigger.setTableName(this.designTableName());
         trigger.setCreated(true);
         this.triggerTable.addItem(trigger);
@@ -527,7 +523,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
      * 添加Foreign键
      */
     private void addForeignKey() {
-        H2ForeignKeyControl foreignKey = new H2ForeignKeyControl();
+        H2ForeignKey foreignKey = new H2ForeignKey();
         foreignKey.setName(DBUtil.genForeignKeyName());
         foreignKey.setCreated(true);
         this.foreignKeyTable.addItem(foreignKey);
@@ -539,7 +535,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
      * 添加Check
      */
     private void addCheck() {
-        H2CheckControl check = new H2CheckControl();
+        H2Check check = new H2Check();
         check.setName(DBUtil.genCheckName());
         check.setCreated(true);
         this.checkTable.addItem(check);
@@ -551,7 +547,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
      */
     private void deleteForeignKey() {
         try {
-            H2ForeignKeyControl foreignKey = this.foreignKeyTable.getSelectedItem();
+            H2ForeignKey foreignKey = this.foreignKeyTable.getSelectedItem();
             if (foreignKey == null) {
                 return;
             }
@@ -573,7 +569,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
      */
     private void deleteCheck() {
         try {
-            H2CheckControl check = this.checkTable.getSelectedItem();
+            H2Check check = this.checkTable.getSelectedItem();
             if (check == null) {
                 return;
             }
@@ -604,7 +600,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
                 return;
             }
             // 从table移除数据
-            this.indexTable.removeItem((H2IndexControl) index);
+            this.indexTable.removeItem((H2Index) index);
             index.setDeleted(true);
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
@@ -625,7 +621,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
                 return;
             }
             // 从table移除数据
-            this.triggerTable.removeItem((H2TriggerControl) trigger);
+            this.triggerTable.removeItem((H2Trigger) trigger);
             trigger.setDeleted(true);
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
@@ -646,35 +642,35 @@ public class ShellH2TableDesignTabController extends ParentTabController {
     private void doSave() {
         String previousName = this.originalName;
         try {
-            for (H2ColumnControl column : this.columnTable.getItems()) {
+            for (H2Column column : this.columnTable.getItems()) {
                 if (column.isInvalid()) {
                     this.tabPane.selectTab("columnTab");
                     MessageBox.warn(I18nHelper.invalidColumn(), this.getWindow());
                     return;
                 }
             }
-            for (H2IndexControl index : this.indexTable.getItems()) {
+            for (H2Index index : this.indexTable.getItems()) {
                 if (!index.isDeleted() && index.isInvalid()) {
                     this.tabPane.selectTab("indexTab");
                     MessageBox.warn(I18nHelper.invalidIndex(), this.getWindow());
                     return;
                 }
             }
-            for (H2TriggerControl trigger : this.triggerTable.getItems()) {
+            for (H2Trigger trigger : this.triggerTable.getItems()) {
                 if (!trigger.isDeleted() && trigger.isInvalid()) {
                     this.tabPane.selectTab("triggerTab");
                     MessageBox.warn(I18nHelper.invalidTrigger(), this.getWindow());
                     return;
                 }
             }
-            for (H2ForeignKeyControl foreignKey : this.foreignKeyTable.getItems()) {
+            for (H2ForeignKey foreignKey : this.foreignKeyTable.getItems()) {
                 if (!foreignKey.isDeleted() && foreignKey.isInvalid()) {
                     this.tabPane.selectTab("foreignKeyTab");
                     MessageBox.warn(I18nHelper.invalidForeignKey(), this.getWindow());
                     return;
                 }
             }
-            for (H2CheckControl check : this.checkTable.getItems()) {
+            for (H2Check check : this.checkTable.getItems()) {
                 if (!check.isDeleted() && check.isInvalid()) {
                     this.tabPane.selectTab("checkTab");
                     MessageBox.warn(I18nHelper.invalidCheck(), this.getWindow());
@@ -796,7 +792,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
      */
     private DBColumns<H2Column> buildColumns() {
         List<H2Column> columns = new ArrayList<>();
-        for (H2ColumnControl column : this.columnTable.getItems()) {
+        for (H2Column column : this.columnTable.getItems()) {
             if (!column.isInvalid()) {
                 columns.add(column);
             }
@@ -851,11 +847,11 @@ public class ShellH2TableDesignTabController extends ParentTabController {
      */
     private void dropChangedIndexes() {
         if (this.indexTable.getDeleteItems() != null) {
-            for (H2IndexControl index : this.indexTable.getDeleteItems()) {
+            for (H2Index index : this.indexTable.getDeleteItems()) {
                 this.dropIndex(index);
             }
         }
-        for (H2IndexControl index : this.indexTable.getItems()) {
+        for (H2Index index : this.indexTable.getItems()) {
             if (!index.isCreated() && index.isChangedDefinition()) {
                 this.dropIndex(index);
             }
@@ -867,11 +863,11 @@ public class ShellH2TableDesignTabController extends ParentTabController {
      */
     private void dropChangedTriggers() {
         if (this.triggerTable.getDeleteItems() != null) {
-            for (H2TriggerControl trigger : this.triggerTable.getDeleteItems()) {
+            for (H2Trigger trigger : this.triggerTable.getDeleteItems()) {
                 this.dropTrigger(trigger);
             }
         }
-        for (H2TriggerControl trigger : this.triggerTable.getItems()) {
+        for (H2Trigger trigger : this.triggerTable.getItems()) {
             if (!trigger.isCreated() && trigger.isChangedDefinition()) {
                 this.dropTrigger(trigger);
             }
@@ -886,7 +882,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
     private void dropIndex(H2Index index) {
         String name = StringUtil.blankToDefault(index.originalName(), index.getName());
         if (StringUtil.isNotBlank(name)) {
-            DBIndex target = new DBIndexBase();
+            DBIndex target = new DBIndexBase(this.client.dialect());
             target.setName(name);
             target.setDbName(this.dbItem.dbName());
             target.setSchema(this.dbItem.schema());
@@ -902,7 +898,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
     private void dropTrigger(H2Trigger trigger) {
         String name = StringUtil.blankToDefault(trigger.originalName(), trigger.getName());
         if (StringUtil.isNotBlank(name)) {
-            DBTrigger target = new DBTriggerBase();
+            DBTrigger target = new DBTriggerBase(this.client.dialect());
             target.setName(name);
             target.setDbName(this.dbItem.dbName());
             target.setSchema(this.dbItem.schema());
@@ -918,7 +914,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
      * @param targetName 目标名称
      */
     private void createChangedIndexes(String previousName, String targetName) {
-        for (H2IndexControl index : this.indexTable.getItems()) {
+        for (H2Index index : this.indexTable.getItems()) {
             if (index.isDeleted() || StringUtil.isBlank(index.getDefinition())) {
                 continue;
             }
@@ -936,7 +932,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
      * @param targetName 目标名称
      */
     private void createChangedTriggers(String previousName, String targetName) {
-        for (H2TriggerControl trigger : this.triggerTable.getItems()) {
+        for (H2Trigger trigger : this.triggerTable.getItems()) {
             if (trigger.isDeleted() || StringUtil.isBlank(trigger.getDefinition())) {
                 continue;
             }
@@ -1024,12 +1020,12 @@ public class ShellH2TableDesignTabController extends ParentTabController {
                     param.getTable().getComment(), param.getColumns())) {
                 sql.append('\n').append(commentSql).append(';');
             }
-            for (H2IndexControl index : this.indexTable.getItems()) {
+            for (H2Index index : this.indexTable.getItems()) {
                 if (!index.isDeleted() && StringUtil.isNotBlank(index.getDefinition())) {
                     sql.append('\n').append(index.normalizedDefinition(this.originalName, name));
                 }
             }
-            for (H2TriggerControl trigger : this.triggerTable.getItems()) {
+            for (H2Trigger trigger : this.triggerTable.getItems()) {
                 if (!trigger.isDeleted() && StringUtil.isNotBlank(trigger.getDefinition())) {
                     sql.append('\n').append(trigger.normalizedDefinition(this.originalName, name));
                 }

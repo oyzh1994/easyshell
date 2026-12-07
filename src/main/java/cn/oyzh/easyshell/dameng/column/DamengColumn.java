@@ -7,7 +7,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
-import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.easyshell.db.base.ShellDBColumnBase;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.Objects;
@@ -18,12 +18,13 @@ import java.util.Objects;
  * @author oyzh
  * @since 2025-11-06
  */
-public class DamengColumn extends DBObject implements DBColumn, ObjectCopier<DamengColumn> {
+public class DamengColumn extends ShellDBColumnBase implements DBColumn, ObjectCopier<DamengColumn> {
 
     /**
      * 构造达梦数据库字段
      */
     public DamengColumn() {
+        super(DBDialect.DAMENG);
 
     }
 
@@ -33,6 +34,7 @@ public class DamengColumn extends DBObject implements DBColumn, ObjectCopier<Dam
      * @param name 字段名称
      */
     public DamengColumn(String name) {
+        this();
         this.setName(name);
     }
 
@@ -107,11 +109,6 @@ public class DamengColumn extends DBObject implements DBColumn, ObjectCopier<Dam
 //    public Integer suggestSize() {
 //        return DBColumnFieldManager.suggestSize(this.getDialect(), this.getType());
 //    }
-
-    @Override
-    public DBDialect getDialect() {
-        return DBDialect.DAMENG;
-    }
 
     /**
      * 清理普通列和生成列互斥属性。

@@ -1,10 +1,11 @@
 package cn.oyzh.easyshell.sqlite.check;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
 import cn.oyzh.fx.db.DBCheck;
-import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.easyshell.db.base.ShellDBCheckBase;
 
 /**
  * SQLite 表检查约束。
@@ -13,12 +14,18 @@ import cn.oyzh.fx.db.object.DBObject;
  *
  * @since 2026-11-03
  */
-public class SQLiteCheck extends DBObject implements DBCheck, ObjectCopier<SQLiteCheck> {
+public class SQLiteCheck extends ShellDBCheckBase implements DBCheck, ObjectCopier<SQLiteCheck> {
+
+    @Override
+    protected boolean designMarkChanged() {
+        return true;
+    }
 
     /**
      * 构造检查约束
      */
     public SQLiteCheck() {
+        super(DBDialect.SQLITE);
     }
 
     /**
@@ -27,6 +34,7 @@ public class SQLiteCheck extends DBObject implements DBCheck, ObjectCopier<SQLit
      * @param name 名称
      */
     public SQLiteCheck(String name) {
+        this();
         this.setName(name);
     }
 

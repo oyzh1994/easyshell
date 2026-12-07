@@ -1,7 +1,8 @@
 package cn.oyzh.easyshell.dameng.type;
 
+import cn.oyzh.fx.db.DBTypeDefinitionBase;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBTypeDefinition;
-import cn.oyzh.fx.db.object.DBObject;
 
 /**
  * 达梦用户自定义类型定义
@@ -11,5 +12,12 @@ import cn.oyzh.fx.db.object.DBObject;
  * @author oyzh
  * @since 2026-11-20
  */
-public class DamengTypeDefinition extends DBObject implements DBTypeDefinition {
+public class DamengTypeDefinition extends DBTypeDefinitionBase implements DBTypeDefinition {
+
+    /**
+     * 构造类型定义实例
+     */
+    public DamengTypeDefinition() {
+        super(DBDialect.DAMENG);
+    }
 }

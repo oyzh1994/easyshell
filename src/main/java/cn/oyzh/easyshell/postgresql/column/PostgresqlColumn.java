@@ -9,7 +9,7 @@ import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.easyshell.db.base.ShellDBColumnBase;
 import cn.oyzh.fx.db.util.DBUtil;
 
 /**
@@ -18,12 +18,13 @@ import cn.oyzh.fx.db.util.DBUtil;
  * @author oyzh
  * @since 2025-11-06
  */
-public class PostgresqlColumn extends DBObject implements DBColumn, ObjectCopier<PostgresqlColumn> {
+public class PostgresqlColumn extends ShellDBColumnBase implements DBColumn, ObjectCopier<PostgresqlColumn> {
 
     /**
      * 构造PostgreSQL数据库字段
      */
     public PostgresqlColumn() {
+        super(DBDialect.POSTGRESQL);
 
     }
 
@@ -33,6 +34,7 @@ public class PostgresqlColumn extends DBObject implements DBColumn, ObjectCopier
      * @param name 字段名称
      */
     public PostgresqlColumn(String name) {
+        this();
         this.setName(name);
     }
 
@@ -206,11 +208,6 @@ public class PostgresqlColumn extends DBObject implements DBColumn, ObjectCopier
 //    public Integer suggestSize() {
 //        return DBColumnFieldManager.suggestSize(this.getDialect(), this.getType());
 //    }
-
-    @Override
-    public DBDialect getDialect() {
-        return DBDialect.POSTGRESQL;
-    }
 
     @Override
     public void copy(PostgresqlColumn column) {

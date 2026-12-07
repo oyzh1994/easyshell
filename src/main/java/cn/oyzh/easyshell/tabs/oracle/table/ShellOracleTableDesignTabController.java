@@ -1,25 +1,21 @@
 package cn.oyzh.easyshell.tabs.oracle.table;
 
+import cn.oyzh.easyshell.db.ShellDBModelUtil;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.oracle.check.OracleCheck;
-import cn.oyzh.easyshell.oracle.check.OracleCheckControl;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.oracle.column.OracleColumnControl;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.oracle.foreignKey.OracleForeignKey;
-import cn.oyzh.easyshell.oracle.foreignKey.OracleForeignKeyControl;
 import cn.oyzh.easyshell.oracle.generator.table.OracleTableAlertSqlGenerator;
 import cn.oyzh.easyshell.oracle.generator.table.OracleTableCreateSqlGenerator;
 import cn.oyzh.easyshell.oracle.index.OracleIndex;
-import cn.oyzh.easyshell.oracle.index.OracleIndexControl;
 import cn.oyzh.easyshell.oracle.table.OracleTable;
 import cn.oyzh.easyshell.oracle.trigger.OracleTrigger;
-import cn.oyzh.easyshell.oracle.trigger.OracleTriggerControl;
 import cn.oyzh.easyshell.fx.db.table.ShellDBTableSpaceComboBox;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.fx.db.DBChecks;
@@ -84,19 +80,19 @@ public class ShellOracleTableDesignTabController extends ParentTabController {
      * 表字段组件
      */
     @FXML
-    private DBStatusTableView<OracleColumnControl> columnTable;
+    private DBStatusTableView<OracleColumn> columnTable;
 
     /**
      * 表索引组件
      */
     @FXML
-    private DBStatusTableView<OracleIndexControl> indexTable;
+    private DBStatusTableView<OracleIndex> indexTable;
 
     /**
      * 表外键组件
      */
     @FXML
-    private DBStatusTableView<OracleForeignKeyControl> foreignKeyTable;
+    private DBStatusTableView<OracleForeignKey> foreignKeyTable;
 
     /**
      * db表
@@ -107,13 +103,13 @@ public class ShellOracleTableDesignTabController extends ParentTabController {
      * 触发器组件
      */
     @FXML
-    private DBStatusTableView<OracleTriggerControl> triggerTable;
+    private DBStatusTableView<OracleTrigger> triggerTable;
 
     /**
      * 检查器组件
      */
     @FXML
-    private DBStatusTableView<OracleCheckControl> checkTable;
+    private DBStatusTableView<OracleCheck> checkTable;
 
     /**
      * db库节点
@@ -443,23 +439,23 @@ public class ShellOracleTableDesignTabController extends ParentTabController {
 
         // 检查器
         if (this.dbItem.isSupportCheckFeature()) {
-            this.checkTable.setItem(OracleCheckControl.of(this.dbItem.checks(this.tableName())));
+            this.checkTable.setItem(ShellDBModelUtil.<OracleCheck>copyOf(this.dbItem.checks(this.tableName())));
         }
         // 索引
-        this.indexTable.setItem(OracleIndexControl.of(this.dbItem.indexes(this.tableName())));
+        this.indexTable.setItem(ShellDBModelUtil.<OracleIndex>copyOf(this.dbItem.indexes(this.tableName())));
         // 字段
-        this.columnTable.setItem(OracleColumnControl.of(this.dbItem.columns(this.tableName())));
+        this.columnTable.setItem(ShellDBModelUtil.<OracleColumn>copyOf(this.dbItem.columns(this.tableName())));
         // 触发器
-        this.triggerTable.setItem(OracleTriggerControl.of(this.dbItem.triggers(this.tableName())));
+        this.triggerTable.setItem(ShellDBModelUtil.<OracleTrigger>copyOf(this.dbItem.triggers(this.tableName())));
         // 外键
-        this.foreignKeyTable.setItem(OracleForeignKeyControl.of(this.dbItem.foreignKeys(this.tableName())));
+        this.foreignKeyTable.setItem(ShellDBModelUtil.<OracleForeignKey>copyOf(this.dbItem.foreignKeys(this.tableName())));
     }
 
     /**
      * 新增字段
      */
     private void addColumn() {
-        OracleColumnControl column = new OracleColumnControl();
+        OracleColumn column = new OracleColumn();
         column.setCreated(true);
         column.setNullable(true);
         this.columnTable.addItem(column);
@@ -491,7 +487,7 @@ public class ShellOracleTableDesignTabController extends ParentTabController {
      * 新增索引
      */
     private void addIndex() {
-        OracleIndexControl index = new OracleIndexControl();
+        OracleIndex index = new OracleIndex();
         index.setCreated(true);
         this.indexTable.addItem(index);
         this.indexTable.selectLast();
@@ -522,7 +518,7 @@ public class ShellOracleTableDesignTabController extends ParentTabController {
      * 新增外键
      */
     private void addForeignKey() {
-        OracleForeignKeyControl foreignKey = new OracleForeignKeyControl();
+        OracleForeignKey foreignKey = new OracleForeignKey();
         foreignKey.setCreated(true);
         this.foreignKeyTable.addItem(foreignKey);
         this.foreignKeyTable.selectLast();
@@ -553,7 +549,7 @@ public class ShellOracleTableDesignTabController extends ParentTabController {
      * 新增触发器
      */
     private void addTrigger() {
-        OracleTriggerControl trigger = new OracleTriggerControl();
+        OracleTrigger trigger = new OracleTrigger();
         trigger.setCreated(true);
         this.triggerTable.addItem(trigger);
         this.triggerTable.selectLast();
@@ -584,7 +580,7 @@ public class ShellOracleTableDesignTabController extends ParentTabController {
      * 新增检查
      */
     private void addCheck() {
-        OracleCheckControl check = new OracleCheckControl();
+        OracleCheck check = new OracleCheck();
         check.setCreated(true);
         this.checkTable.addItem(check);
         this.checkTable.selectLast();
@@ -683,7 +679,7 @@ public class ShellOracleTableDesignTabController extends ParentTabController {
      */
     private void initIndexTable() {
         List list = this.columnTable.getItems();
-        for (OracleIndexControl index : this.indexTable.itemList()) {
+        for (OracleIndex index : this.indexTable.itemList()) {
             index.setColumnList(list);
         }
     }
@@ -693,7 +689,7 @@ public class ShellOracleTableDesignTabController extends ParentTabController {
      */
     private void initForeignKeyTable() {
         List list = this.columnTable.getItems();
-        for (OracleForeignKeyControl foreignKey : this.foreignKeyTable.itemList()) {
+        for (OracleForeignKey foreignKey : this.foreignKeyTable.itemList()) {
             foreignKey.setColumnList(list);
             foreignKey.setSchema(this.dbItem.schema());
             foreignKey.setDbClient(this.dbItem.client());
