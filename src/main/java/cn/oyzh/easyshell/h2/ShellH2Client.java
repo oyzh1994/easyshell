@@ -489,7 +489,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
 
     @Override
     public boolean dropDatabase(String database) {
-        throw new ShellException("H2不支持通过数据库连接删除数据库");
+        throw new ShellException("H2 does not support dropping databases via a database connection");
     }
 
     private final ShellConnect shellConnect;
@@ -4044,7 +4044,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      */
     @Override
     public void createProcedure(DBProcedureCreateParam<?> param) {
-        throw new ShellException("H2 不支持存储过程，请使用别名函数");
+        throw new ShellException("H2 does not support stored procedures; use alias functions instead");
     }
 
     /**
@@ -4054,7 +4054,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      */
     @Override
     public void alertProcedure(DBProcedureAlertParam<?> param) {
-        throw new ShellException("H2 不支持存储过程，请使用别名函数");
+        throw new ShellException("H2 does not support stored procedures; use alias functions instead");
     }
 
     /**
@@ -4064,7 +4064,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      */
     @Override
     public void renameProcedure(DBRenameParam entry) {
-        throw new ShellException("H2 不支持存储过程，请使用别名函数");
+        throw new ShellException("H2 does not support stored procedures; use alias functions instead");
     }
 
     @Override

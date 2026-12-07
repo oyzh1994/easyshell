@@ -448,7 +448,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
 
     @Override
     public boolean dropDatabase(String database) {
-        throw new ShellException("Oracle不支持通过数据库连接删除数据库");
+        throw new ShellException("Oracle does not support dropping databases via a database connection");
     }
 
     private static final Pattern SEQUENCE_NEXTVAL = Pattern.compile(

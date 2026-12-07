@@ -63,7 +63,7 @@ public class MoshAutoConnector {
         sshSession.disconnect();
 
         if (key == null || moshPort == -1) {
-            throw new RuntimeException("无法解析 mosh-server 返回的端口和密钥");
+            throw new RuntimeException("Failed to parse the port and key returned by mosh-server");
         }
 
         // 4. 创建 Mosh 会话

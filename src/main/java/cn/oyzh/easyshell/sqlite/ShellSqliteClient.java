@@ -295,7 +295,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
 
     @Override
     public boolean dropDatabase(String database) {
-        throw new ShellException("SQLite不支持通过数据库连接删除数据库");
+        throw new ShellException("SQLite does not support dropping databases via a database connection");
     }
 
     private final ShellConnect shellConnect;
@@ -1759,7 +1759,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
             return;
         }
         if (!(function instanceof SQLiteFunction value)) {
-            throw new UnsupportedOperationException("SQLite 需要具体的函数对象才能判断删除目标");
+            throw new UnsupportedOperationException("SQLite requires a concrete function object to determine the drop target");
         }
         String kind = Objects.toString(value.getKind(), "");
         String functionName = value.getName();
@@ -1774,7 +1774,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         if (SQLiteFunction.KIND_GENERATED_COLUMN.equals(kind)) {
             String tableName = value.getTargetTable();
             if (StringUtil.isBlank(tableName)) {
-                throw new IllegalArgumentException("SQLite 生成列缺少所属表: " + functionName);
+                throw new IllegalArgumentException("SQLite generated column is missing its owning table: " + functionName);
             }
             this.executeSqlSimple(dbName, null,
                     "ALTER TABLE " + SQLiteGeneratorUtil.qualified(dbName, tableName)
@@ -1782,7 +1782,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
             return;
         }
         throw new UnsupportedOperationException(
-                "SQLite 内置函数或表达式模板不支持删除: " + functionName);
+                "SQLite built-in functions or expression templates cannot be dropped: " + functionName);
     }
 
     @Override
@@ -2795,7 +2795,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      */
     @Override
     public void createProcedure(DBProcedureCreateParam<?> param) {
-        throw new ShellException("SQLite 不支持存储过程");
+        throw new ShellException("SQLite does not support stored procedures");
     }
 
     /**
@@ -2805,7 +2805,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      */
     @Override
     public void alertProcedure(DBProcedureAlertParam<?> param) {
-        throw new ShellException("SQLite 不支持存储过程");
+        throw new ShellException("SQLite does not support stored procedures");
     }
 
     /**
@@ -2815,7 +2815,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      */
     @Override
     public void renameProcedure(DBRenameParam entry) {
-        throw new ShellException("SQLite 不支持存储过程");
+        throw new ShellException("SQLite does not support stored procedures");
     }
 
     @Override

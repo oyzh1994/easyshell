@@ -337,7 +337,7 @@ public class ShellRedisDataImportHandler extends DataImportHandler {
     private void createKey(String key, int dbIndex, ShellRedisKeyType type, String value, Long ttl) throws Exception {
         ShellRedisKey redisKey = ShellRedisKeyUtil.deserializeNode(type, value);
         if (redisKey == null) {
-            throw new IllegalStateException("无法反序列化 key[" + key + "] 的值");
+            throw new IllegalStateException("Failed to deserialize the value of key[" + key + "]");
         }
         if (redisKey.isStringKey()) {
             Object val = redisKey.asStringValue().getValue();
@@ -346,7 +346,7 @@ public class ShellRedisDataImportHandler extends DataImportHandler {
             } else if (val instanceof byte[] bytes) {
                 this.client.set(dbIndex, key.getBytes(StandardCharsets.UTF_8), bytes);
             } else {
-                throw new IllegalStateException("key[" + key + "] 的值类型不支持: " + val);
+                throw new IllegalStateException("Unsupported value type for key[" + key + "]: " + val);
             }
         } else if (redisKey.isJsonKey()) {
             this.client.jsonSet(dbIndex, key, redisKey.asJsonValue().getValue());
@@ -403,7 +403,7 @@ public class ShellRedisDataImportHandler extends DataImportHandler {
                 }
             }
         } else {
-            throw new IllegalStateException("不支持的键类型: " + type);
+            throw new IllegalStateException("Unsupported key type: " + type);
         }
         // 处理ttl。-1 表示持久化，正数才设置过期；-2/-0 不处理，避免误删键。
         if (ttl != null && this.retainTTL) {

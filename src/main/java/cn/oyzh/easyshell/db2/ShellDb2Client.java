@@ -513,7 +513,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 
     @Override
     public void createDatabase(DBDatabase database) {
-        throw new ShellException("DB2不支持通过数据库连接创建数据库，请在服务器上使用 CREATE DATABASE 命令操作");
+        throw new ShellException("DB2 does not support creating databases via a database connection; use the CREATE DATABASE command on the server");
     }
 
     @Override
@@ -542,7 +542,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 
     @Override
     public boolean alterDatabase(DBDatabase database) {
-        throw new ShellException("DB2不支持通过数据库连接修改数据库属性，请在服务器上使用命令行操作");
+        throw new ShellException("DB2 does not support altering database properties via a database connection; use the command line on the server");
     }
 
     @Override
@@ -559,7 +559,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 
     @Override
     public boolean dropDatabase(String database) {
-        throw new ShellException("DB2不支持通过数据库连接删除数据库，请在服务器上使用 DROP DATABASE 命令操作");
+        throw new ShellException("DB2 does not support dropping databases via a database connection; use the DROP DATABASE command on the server");
     }
 
     /**

@@ -78,7 +78,7 @@ public class ShellRedisRetestFixture {
         this.client = new ShellRedisClient(connect);
         this.client.startDatabase(DB);
         if (!this.client.isConnected()) {
-            throw new IllegalStateException("Redis 连接失败: " + HOST);
+            throw new IllegalStateException("Failed to connect to Redis: " + HOST);
         }
 
         this.outputDir = new File(System.getProperty("user.dir"), "retest-data").toPath();

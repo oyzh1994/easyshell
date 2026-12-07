@@ -440,12 +440,12 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     @Override
     public boolean alterSchema(DBSchema schema) {
         // 达梦不支持 ALTER SCHEMA ... RENAME 语法，改名需重建模式，这里明确拒绝而不是假装成功
-        throw new ShellException("达梦不支持修改模式，请删除后重建");
+        throw new ShellException("Dameng does not support altering schemas; drop and recreate the object instead");
     }
 
     @Override
     public boolean dropDatabase(String database) {
-        throw new ShellException("达梦不支持通过数据库连接删除数据库");
+        throw new ShellException("Dameng does not support dropping databases via a database connection");
     }
 
     /**

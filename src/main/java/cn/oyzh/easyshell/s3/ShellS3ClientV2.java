@@ -797,7 +797,7 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
             Iterable<Result<DeleteResult.Error>> errors = client.removeObjects(RemoveObjectsArgs.builder().bucket(bucketName).bypassGovernanceMode(true).objects(objects).build());
             for (Result<DeleteResult.Error> error : errors) {
                 DeleteResult.Error deleteError = error.get();
-                throw new IOException("删除对象失败: " + deleteError.objectName() + " - " + deleteError.message());
+                throw new IOException("Failed to delete object: " + deleteError.objectName() + " - " + deleteError.message());
             }
             return null;
         });
@@ -1366,7 +1366,7 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
      */
     public void setBucketRetentionByDays(String bucketName, int days, ShellS3RetentionMode mode) {
         if (days < 1 || days > 36500) {
-            throw new IllegalArgumentException("保留天数必须在 1-36500 之间");
+            throw new IllegalArgumentException("Retention days must be between 1 and 36500");
         }
         this.setBucketRetention(bucketName, mode, new RetentionDurationDays(days), RetentionDurationUnit.DAYS);
     }
@@ -1380,7 +1380,7 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
      */
     public void setBucketRetentionByYears(String bucketName, int years, ShellS3RetentionMode mode) {
         if (years < 1 || years > 100) {
-            throw new IllegalArgumentException("保留年数必须在 1-100 之间");
+            throw new IllegalArgumentException("Retention years must be between 1 and 100");
         }
         this.setBucketRetention(bucketName, mode, new RetentionDurationYears(years), RetentionDurationUnit.YEARS);
     }
@@ -1467,7 +1467,7 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
                 if ("GET".equalsIgnoreCase(method) && response.code() == 404) {
                     return null;
                 }
-                throw new IOException("阿里云 ObjectWorm 请求失败: HTTP " + response.code() + " " + responseText);
+                throw new IOException("Alibaba Cloud ObjectWorm request failed: HTTP " + response.code() + " " + responseText);
             }
             return responseText;
         }
@@ -1491,7 +1491,7 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
                 if (response.code() == 404) {
                     return null;
                 }
-                throw new IOException("华为云 OBS 获取桶区域失败: HTTP " + response.code() + " " + responseText);
+                throw new IOException("Huawei Cloud OBS failed to get the bucket region: HTTP " + response.code() + " " + responseText);
             }
             return this.parseHuaweiBucketLocation(responseText);
         }

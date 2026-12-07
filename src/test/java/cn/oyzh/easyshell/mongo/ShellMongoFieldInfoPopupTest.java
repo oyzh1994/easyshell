@@ -117,7 +117,7 @@ public class ShellMongoFieldInfoPopupTest {
         });
         assertTrue("Mongo 字段信息弹窗测试超时", done.await(20, TimeUnit.SECONDS));
         if (error.get() != null) {
-            throw new AssertionError("Mongo 字段信息弹窗测试失败", error.get());
+            throw new AssertionError("Mongo field info popup test failed", error.get());
         }
     }
 
@@ -158,7 +158,7 @@ public class ShellMongoFieldInfoPopupTest {
         });
         assertTrue("Mongo 字段标签测试超时", done.await(20, TimeUnit.SECONDS));
         if (error.get() != null) {
-            throw new AssertionError("Mongo 字段标签测试失败", error.get());
+            throw new AssertionError("Mongo field label test failed", error.get());
         }
     }
 
@@ -187,7 +187,7 @@ public class ShellMongoFieldInfoPopupTest {
         });
         assertTrue("Mongo 字段信息菜单测试超时", done.await(20, TimeUnit.SECONDS));
         if (error.get() != null) {
-            throw new AssertionError("Mongo 字段信息菜单测试失败", error.get());
+            throw new AssertionError("Mongo field info menu test failed", error.get());
         }
     }
 

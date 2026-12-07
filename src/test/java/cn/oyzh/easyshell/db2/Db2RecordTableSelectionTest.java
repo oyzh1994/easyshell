@@ -51,7 +51,7 @@ public class Db2RecordTableSelectionTest {
                 }
             }
         }
-        throw new AssertionError("监听器代码块未闭合");
+        throw new AssertionError("Listener block is not closed");
     }
 
     /**

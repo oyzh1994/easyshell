@@ -515,7 +515,7 @@ public class ShellZKDataLiveTest {
                 Thread.sleep(50);
             }
             if (this.zooKeeper.getState() != ZooKeeper.States.CONNECTED) {
-                throw new IllegalStateException("无法连接目标 chroot: " + connectString);
+                throw new IllegalStateException("Failed to connect to the target chroot: " + connectString);
             }
         }
 

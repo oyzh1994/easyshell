@@ -199,7 +199,7 @@ public class TreeLazyCountAllDatabaseTest {
                 assertNull(label + " 加载中不应显示数量", method.invoke(item));
                 item.setLoading(false);
             } catch (Exception ex) {
-                throw new IllegalStateException(label + " 数量懒加载校验失败", ex);
+                throw new IllegalStateException(label + " count lazy-load verification failed", ex);
             }
         }));
     }

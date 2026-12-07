@@ -354,7 +354,7 @@ public class ShellFileUtil {
      */
     public static String octalToRwx(String octalPermissions) {
         if (octalPermissions == null || octalPermissions.length() != 3) {
-            throw new IllegalArgumentException("八进制权限必须是3位数字: " + octalPermissions);
+            throw new IllegalArgumentException("Octal permissions must contain 3 digits: " + octalPermissions);
         }
 
         StringBuilder result = new StringBuilder(9);
@@ -364,7 +364,7 @@ public class ShellFileUtil {
         for (char c : octalChars) {
             int digit = Character.getNumericValue(c);
             if (digit < 0 || digit > 7) {
-                throw new IllegalArgumentException("八进制数字必须在0-7之间: " + c);
+                throw new IllegalArgumentException("Octal digits must be between 0 and 7: " + c);
             }
 
             // 转换为 rwx 表示

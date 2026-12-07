@@ -207,7 +207,7 @@ public class ShellDBInfoArchitectureTest {
         // SQLite 函数与其它函数共用入口，不再保留专用入口
         try {
             ShellInfoViewFactory.class.getDeclaredMethod("sqliteFunctionInfo", ShellInfoProvider.class);
-            throw new AssertionError("SQLite 函数不应保留专用信息入口");
+            throw new AssertionError("SQLite functions should not keep a dedicated info entry");
         } catch (NoSuchMethodException ignored) {
             // 符合预期
         }

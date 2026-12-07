@@ -40,7 +40,7 @@ public class ShellDBModelUtil {
             copy.copy(source);
             return copy;
         } catch (Exception ex) {
-            throw new IllegalStateException("无法复制模型对象: " + source.getClass().getName(), ex);
+            throw new IllegalStateException("Failed to copy model object: " + source.getClass().getName(), ex);
         }
     }
 

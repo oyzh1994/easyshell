@@ -129,7 +129,7 @@ public class JedisPEMKeyPairExample {
                 return converter.getKeyPair((PEMKeyPair) obj); // 直接适配PEMKeyPair参数
             }
 
-            throw new IllegalArgumentException("不支持的私钥格式: " + obj.getClass().getName());
+            throw new IllegalArgumentException("Unsupported private key format: " + obj.getClass().getName());
         }
     }
 
