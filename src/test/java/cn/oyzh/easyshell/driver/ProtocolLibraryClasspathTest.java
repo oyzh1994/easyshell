@@ -49,44 +49,61 @@ public class ProtocolLibraryClasspathTest {
     private static final Path DRIVERS = Path.of("src/main/resources/driver/drivers.json");
 
     /**
-     * 仍随 base-mongodb 打包的坐标。
-     *
-     * <p>{@code mongodb-driver-sync} 经 base-mongodb 传递进发行包，外置尚未完成
-     * （{@code ShellLLMTools} 直接引用 Mongo 类型），先不参与本守卫。</p>
-     */
-    private static final Set<String> BUNDLED = Set.of("org.mongodb:mongodb-driver-sync");
-
-    /**
-     * 清单里声明的协议类库都必须留在构建类路径，且被发行包排除。
+     * 清单里的主制品必须留在构建类路径（IDE 直跑要用），且被发行包排除。
      */
     @Test
-    public void protocolLibrariesStayOnBuildClasspathAndOutOfPackage() throws Exception {
+    public void protocolArtifactsStayOnBuildClasspathAndOutOfPackage() throws Exception {
         Map<String, String> scopes = this.dependencyScopes();
         Set<String> excludes = this.packageExcludes();
-        Set<String> libraries = this.protocolLibraries();
+        Set<String> artifacts = this.protocolArtifacts();
 
-        // 至少覆盖到当前这些协议，避免清单解析失真导致测试空转
-        Assert.assertTrue("清单里应解析出协议类库坐标", libraries.size() >= 8);
-        for (String coordinate : libraries) {
+        Assert.assertTrue("清单里应解析出协议主制品坐标", artifacts.size() >= 9);
+        for (String coordinate : artifacts) {
             String scope = scopes.get(coordinate);
-            Assert.assertNotNull("pom 里缺少协议类库依赖: " + coordinate, scope);
+            Assert.assertNotNull("pom 里缺少协议主制品依赖: " + coordinate, scope);
             Assert.assertNotEquals("协议类库不能是 provided，否则开发态类路径没有它（IDE 直跑会"
                     + " NoClassDefFoundError）: " + coordinate, "provided", scope);
+            Assert.assertTrue("发行包 excludes 缺少协议主制品: " + coordinate,
+                    excludes.contains(coordinate));
+        }
+    }
+
+    /**
+     * 清单里的全部类库（含传递依赖）都必须被发行包排除，由驱动包提供。
+     */
+    @Test
+    public void allProtocolLibrariesAreExcludedFromPackage() throws Exception {
+        Set<String> excludes = this.packageExcludes();
+        Set<String> libraries = this.protocolLibraries();
+        Assert.assertTrue("清单里应解析出协议类库坐标", libraries.size() >= 16);
+        for (String coordinate : libraries) {
             Assert.assertTrue("发行包 excludes 缺少协议类库，会导致它被打进发行包: "
                     + coordinate, excludes.contains(coordinate));
         }
     }
 
     /**
-     * 清单里的协议类库坐标，去掉版本与占位符。
+     * 清单里的协议主制品坐标，去掉版本与占位符。
+     *
+     * @return {@code groupId:artifactId} 集合
+     */
+    private Set<String> protocolArtifacts() throws Exception {
+        Set<String> artifacts = new LinkedHashSet<>();
+        JSONArray protocols = this.protocols();
+        for (int i = 0; i < protocols.size(); i++) {
+            this.collect(artifacts, protocols.getJSONObject(i).getString("maven"));
+        }
+        return artifacts;
+    }
+
+    /**
+     * 清单里的全部协议类库坐标（主制品 + libraries），去掉版本与占位符。
      *
      * @return {@code groupId:artifactId} 集合
      */
     private Set<String> protocolLibraries() throws Exception {
-        JSONObject root = JSON.parseObject(Files.readString(DRIVERS, StandardCharsets.UTF_8));
-        JSONArray protocols = root.getJSONArray("protocols");
-        Assert.assertNotNull("drivers.json 缺少 protocols 段", protocols);
         Set<String> libraries = new LinkedHashSet<>();
+        JSONArray protocols = this.protocols();
         for (int i = 0; i < protocols.size(); i++) {
             JSONObject protocol = protocols.getJSONObject(i);
             this.collect(libraries, protocol.getString("maven"));
@@ -97,8 +114,19 @@ public class ProtocolLibraryClasspathTest {
                 }
             }
         }
-        libraries.removeAll(BUNDLED);
         return libraries;
+    }
+
+    /**
+     * 读取驱动清单的 protocols 段。
+     *
+     * @return 协议数组
+     */
+    private JSONArray protocols() throws Exception {
+        JSONObject root = JSON.parseObject(Files.readString(DRIVERS, StandardCharsets.UTF_8));
+        JSONArray protocols = root.getJSONArray("protocols");
+        Assert.assertNotNull("drivers.json 缺少 protocols 段", protocols);
+        return protocols;
     }
 
     /**

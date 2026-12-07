@@ -425,6 +425,13 @@
 			"maven": "org.mongodb:mongodb-driver-sync:{version}",
 			"driverClass": "com.mongodb.client.MongoClient",
 			"dependencyMode": "pom",
+			"libraries": [
+				"org.mongodb:mongodb-driver-sync:{version}",
+				"org.mongodb:mongodb-driver-core:{version}",
+				"org.mongodb:bson:{version}",
+				"org.mongodb:bson-record-codec:{version}",
+				"org.xerial.snappy:snappy-java:1.1.10.8"
+			],
 			"policy": "exact",
 			"strict": false,
 			"notes": "mongodb-driver-sync, pinned to the version the MongoDB pages are compiled against"
@@ -522,7 +529,10 @@
 			"dependencyMode": "declared",
 			"libraries": [
 				"io.minio:minio:9.0.3",
-				"com.squareup.okhttp3:okhttp-jvm:5.3.2"
+				"com.squareup.okhttp3:okhttp-jvm:5.3.2",
+				"com.squareup.okio:okio-jvm:3.16.4",
+				"com.carrotsearch.thirdparty:simple-xml-safe:2.7.1",
+				"org.xerial.snappy:snappy-java:1.1.10.8"
 			],
 			"exclusions": [
 				"com.squareup.okhttp3:okhttp"
@@ -553,6 +563,7 @@
 			"dependencyMode": "declared",
 			"libraries": [
 				"com.squareup.okhttp3:okhttp-jvm:5.3.2",
+				"com.squareup.okio:okio-jvm:3.16.4",
 				"org.brotli:dec:0.1.2"
 			],
 			"policy": "exact",

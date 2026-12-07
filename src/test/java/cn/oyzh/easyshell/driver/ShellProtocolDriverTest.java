@@ -99,7 +99,8 @@ public class ShellProtocolDriverTest {
         Assert.assertTrue(s3.getLibraries().contains(okhttp));
         Assert.assertTrue(http.getLibraries().contains(okhttp));
         Assert.assertTrue(http.getLibraries().contains("org.brotli:dec:0.1.2"));
-        Assert.assertEquals(List.of(okhttp, "org.brotli:dec:0.1.2"), http.getLibraries());
+        Assert.assertEquals(List.of(okhttp, "com.squareup.okio:okio-jvm:3.16.4",
+                "org.brotli:dec:0.1.2"), http.getLibraries());
         // 连接类型都要归一到 s3 协议
         for (String connectType : List.of("S3", "Minio", "COS", "OSS", "OBS")) {
             Assert.assertEquals(connectType, "s3",
@@ -233,5 +234,22 @@ public class ShellProtocolDriverTest {
         // 默认（非严格）下，构建类路径上有类库就算可用
         Assert.assertFalse(ShellProtocolDriverGuard.strict());
         Assert.assertTrue(ShellProtocolDriverGuard.devFallback("redis"));
+    }
+
+    /**
+     * MongoDB 的 sync/core/bson 全部由驱动包提供，清单里显式声明，开发态仍在构建类路径上。
+     */
+    @Test
+    public void mongodbLibrariesAreDeclaredInManifest() {
+        DriverPackage mongodb = ShellProtocolDriverRegistry.INSTANCE.findByProtocol("mongodb");
+        Assert.assertNotNull(mongodb);
+        Assert.assertTrue(mongodb.getLibraries()
+                .contains("org.mongodb:mongodb-driver-sync:{version}"));
+        Assert.assertTrue(mongodb.getLibraries()
+                .contains("org.mongodb:mongodb-driver-core:{version}"));
+        Assert.assertTrue(mongodb.getLibraries().contains("org.mongodb:bson:{version}"));
+        Assert.assertTrue(mongodb.getLibraries()
+                .contains("org.mongodb:bson-record-codec:{version}"));
+        Assert.assertTrue(ShellProtocolDriverGuard.classpathAvailable("mongodb"));
     }
 }
