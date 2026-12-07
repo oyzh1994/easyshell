@@ -1,10 +1,6 @@
 package cn.oyzh.easyshell.trees.oracle.schema;
 
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
-import cn.oyzh.fx.db.param.DBColumnSelectParam;
-import cn.oyzh.fx.db.param.DBSequenceSelectParam;
-import cn.oyzh.fx.db.param.DBTypeSelectParam;
 //import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.object.OracleColumn;
@@ -19,7 +15,7 @@ import cn.oyzh.easyshell.oracle.object.OracleTable;
 import cn.oyzh.easyshell.oracle.object.OracleTrigger;
 import cn.oyzh.easyshell.oracle.object.OracleTypeDefinition;
 import cn.oyzh.easyshell.oracle.object.OracleView;
-import cn.oyzh.easyshell.trees.db.query.ShellDBQueriesTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
 import cn.oyzh.easyshell.trees.db.object.ShellDBIndexTreeItem;

@@ -4,8 +4,8 @@
 //
 //import cn.oyzh.easyshell.domain.ShellQuery;
 //import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
-//import cn.oyzh.easyshell.trees.db.query.ShellDBQueriesTreeItem;
-//import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
+//import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
+//import cn.oyzh.easyshell.trees.db.object.ShellDBQueryTreeItem;
 //import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 //import cn.oyzh.fx.gui.tree.view.RichTreeView;
 //

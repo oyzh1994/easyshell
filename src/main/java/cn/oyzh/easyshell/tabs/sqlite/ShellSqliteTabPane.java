@@ -36,7 +36,7 @@ import cn.oyzh.easyshell.event.db.index.ShellDBIndexDroppedEvent;
 import cn.oyzh.easyshell.event.db.query.ShellDBQueryDeletedEvent;
 import cn.oyzh.easyshell.event.db.query.ShellDBQueryOpenEvent;
 import cn.oyzh.easyshell.event.db.query.ShellDBQueryRenamedEvent;
-import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.sqlite.object.SQLiteFunction;
 import cn.oyzh.easyshell.sqlite.object.SQLiteTable;

@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.trees.postgresql.schema;
 
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.db.data.adapter.PostgresqlDataAdapter;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
@@ -16,7 +15,7 @@ import cn.oyzh.easyshell.postgresql.object.PostgresqlTable;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlTrigger;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlTypeDefinition;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlView;
-import cn.oyzh.easyshell.trees.db.query.ShellDBQueriesTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
 import cn.oyzh.easyshell.trees.db.object.ShellDBIndexTreeItem;
@@ -52,9 +51,6 @@ import javafx.scene.control.TreeItem;
 
 import java.util.ArrayList;
 import java.util.List;
-import cn.oyzh.fx.db.param.DBColumnSelectParam;
-import cn.oyzh.fx.db.param.DBSequenceSelectParam;
-import cn.oyzh.fx.db.param.DBTypeSelectParam;
 
 //import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 

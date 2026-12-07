@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.trees.h2.schema;
 
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.h2.ShellH2Client;
@@ -10,7 +9,7 @@ import cn.oyzh.easyshell.h2.object.H2Sequence;
 import cn.oyzh.easyshell.h2.object.H2Table;
 import cn.oyzh.easyshell.h2.object.H2Trigger;
 import cn.oyzh.easyshell.h2.object.H2View;
-import cn.oyzh.easyshell.trees.db.query.ShellDBQueriesTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
 import cn.oyzh.easyshell.trees.h2.function.ShellH2FunctionsTreeItem;
@@ -40,7 +39,6 @@ import javafx.scene.control.TreeItem;
 
 import java.util.ArrayList;
 import java.util.List;
-import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 
 /**
  * H2 模式节点。

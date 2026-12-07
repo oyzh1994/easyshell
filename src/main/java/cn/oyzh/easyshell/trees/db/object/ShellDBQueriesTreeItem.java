@@ -1,4 +1,4 @@
-package cn.oyzh.easyshell.trees.db.query;
+package cn.oyzh.easyshell.trees.db.object;
 
 import cn.oyzh.easyshell.trees.db.value.ShellDBQueriesTreeItemValue;
 import cn.oyzh.common.thread.Task;
@@ -12,10 +12,8 @@ import cn.oyzh.easyshell.trees.db.ShellDBGroupItem;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
-import cn.oyzh.fx.gui.svg.glyph.QuerySVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TreeItem;
 

@@ -69,7 +69,7 @@ import cn.oyzh.easyshell.db.terminal.ShellTerminalTargets;
 import cn.oyzh.easyshell.tabs.db.terminal.ShellDBTerminalTab;
 import cn.oyzh.easyshell.tabs.sqlserver.view.ShellSqlServerViewDesignTab;
 
-import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 import cn.oyzh.event.EventSubscribe;
 import cn.oyzh.easyshell.event.db.ShellDBObjectChangedEvent;

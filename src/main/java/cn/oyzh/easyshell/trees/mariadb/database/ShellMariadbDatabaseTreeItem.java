@@ -15,7 +15,7 @@ import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
-import cn.oyzh.easyshell.trees.db.query.ShellDBQueriesTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
 import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
@@ -37,7 +37,6 @@ import javafx.scene.control.TreeItem;
 
 import java.util.ArrayList;
 import java.util.List;
-import cn.oyzh.fx.db.param.DBColumnSelectParam;
 
 /**
  * mariadb数据库节点

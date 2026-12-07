@@ -4,7 +4,7 @@
 //
 //import cn.oyzh.easyshell.domain.ShellQuery;
 //import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
-//import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
+//import cn.oyzh.easyshell.trees.db.object.ShellDBQueryTreeItem;
 //import cn.oyzh.easyshell.trees.db.value.ShellDBQueryTreeItemValue;
 //import cn.oyzh.fx.gui.svg.glyph.QuerySVGGlyph;
 //import cn.oyzh.fx.gui.tree.view.RichTreeView;

@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.trees.dameng.schema;
 
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.object.DamengColumn;
 import cn.oyzh.easyshell.dameng.object.DamengFunction;
@@ -15,9 +14,6 @@ import cn.oyzh.easyshell.dameng.object.DamengTrigger;
 import cn.oyzh.easyshell.dameng.object.DamengTypeDefinition;
 import cn.oyzh.easyshell.dameng.object.DamengView;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
-import cn.oyzh.fx.db.param.DBColumnSelectParam;
-import cn.oyzh.fx.db.param.DBSequenceSelectParam;
-import cn.oyzh.fx.db.param.DBTypeSelectParam;
 //import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
@@ -30,7 +26,7 @@ import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.trees.dameng.terminal.ShellDamengTerminalTreeItem;
 import cn.oyzh.easyshell.trees.dameng.view.ShellDamengViewTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
-import cn.oyzh.easyshell.trees.db.query.ShellDBQueriesTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
 import cn.oyzh.easyshell.trees.db.object.ShellDBIndexTreeItem;

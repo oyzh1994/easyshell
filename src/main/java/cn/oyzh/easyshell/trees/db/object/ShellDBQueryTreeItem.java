@@ -1,4 +1,4 @@
-package cn.oyzh.easyshell.trees.db.query;
+package cn.oyzh.easyshell.trees.db.object;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellQuery;
@@ -12,7 +12,6 @@ import cn.oyzh.easyshell.util.ShellQueryUtil;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.CopySVGGlyph;
-import cn.oyzh.fx.gui.svg.glyph.QuerySVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.menu.FXMenuItem;

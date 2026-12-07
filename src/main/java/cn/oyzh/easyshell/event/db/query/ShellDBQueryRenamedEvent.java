@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.event.db.query;
 
-import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.event.Event;
 import cn.oyzh.event.EventFormatter;

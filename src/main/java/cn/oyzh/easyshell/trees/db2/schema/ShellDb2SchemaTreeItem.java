@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.trees.db2.schema;
 
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.object.Db2Column;
@@ -15,11 +14,8 @@ import cn.oyzh.easyshell.db2.object.Db2Table;
 import cn.oyzh.easyshell.db2.object.Db2Trigger;
 import cn.oyzh.easyshell.db2.object.Db2TypeDefinition;
 import cn.oyzh.easyshell.db2.object.Db2View;
-import cn.oyzh.fx.db.param.DBColumnSelectParam;
-import cn.oyzh.fx.db.param.DBSequenceSelectParam;
-import cn.oyzh.fx.db.param.DBTypeSelectParam;
 //import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
-import cn.oyzh.easyshell.trees.db.query.ShellDBQueriesTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
 import cn.oyzh.easyshell.trees.db2.database.ShellDb2DatabaseTreeItem;
