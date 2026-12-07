@@ -13,7 +13,7 @@ import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.fx.db.DBClient;
-import cn.oyzh.fx.db.DBTable;
+import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.TableSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;

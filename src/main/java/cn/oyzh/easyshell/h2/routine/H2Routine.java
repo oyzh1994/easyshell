@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.h2.routine;
 
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.object.ObjectCopier;
-import cn.oyzh.fx.db.DBFunction;
-import cn.oyzh.fx.db.DBProcedure;
+import cn.oyzh.fx.db.routine.DBFunction;
+import cn.oyzh.fx.db.routine.DBProcedure;
 import cn.oyzh.fx.db.object.DBNameObject;
 import cn.oyzh.fx.db.object.DBObject;
 

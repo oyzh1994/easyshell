@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.mariadb;
 
-import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellPrototype;
@@ -16,11 +15,11 @@ import cn.oyzh.easyshell.mariadb.table.MariadbTable;
 import cn.oyzh.easyshell.mariadb.trigger.MariadbTrigger;
 import cn.oyzh.easyshell.mariadb.view.MariadbView;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbColumnUtil;
-import cn.oyzh.fx.db.DBEvent;
-import cn.oyzh.fx.db.DBIndexBase;
-import cn.oyzh.fx.db.DBIndex;
-import cn.oyzh.fx.db.DBTrigger;
-import cn.oyzh.fx.db.DBTriggerBase;
+import cn.oyzh.fx.db.event.DBEvent;
+import cn.oyzh.fx.db.index.DBIndexBase;
+import cn.oyzh.fx.db.index.DBIndex;
+import cn.oyzh.fx.db.trigger.DBTrigger;
+import cn.oyzh.fx.db.trigger.DBTriggerBase;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.DBCheckSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;

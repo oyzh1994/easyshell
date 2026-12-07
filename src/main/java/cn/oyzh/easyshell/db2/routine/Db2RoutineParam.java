@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.fx.db.routine.ShellDBParamModeComboBox;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.object.DBObject;
-import cn.oyzh.fx.db.DBRoutineParam;
+import cn.oyzh.fx.db.routine.DBRoutineParam;
 import cn.oyzh.fx.db.ui.DBFiledTypeComboBox;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;

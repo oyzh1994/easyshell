@@ -2,8 +2,7 @@ package cn.oyzh.easyshell.event.db.view;
 
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.event.Event;
-import cn.oyzh.fx.db.DBName;
-import cn.oyzh.fx.db.DBView;
+import cn.oyzh.fx.db.view.DBView;
 
 /**
  * 数据库视图设计事件

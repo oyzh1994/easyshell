@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.db.type;
 
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBTypeDefinition;
+import cn.oyzh.fx.db.type.DBTypeDefinition;
 import org.junit.Test;
 
 import java.util.ArrayList;

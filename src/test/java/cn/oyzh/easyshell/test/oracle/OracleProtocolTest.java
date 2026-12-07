@@ -1,5 +1,5 @@
 package cn.oyzh.easyshell.test.oracle;
-import cn.oyzh.fx.db.DBTriggers;
+import cn.oyzh.fx.db.trigger.DBTriggers;
 
 import cn.oyzh.easyshell.data.db.file.ShellDBXmlTypeFileWriter;
 import cn.oyzh.easyshell.data.oracle.file.ShellOracleDataFormatter;

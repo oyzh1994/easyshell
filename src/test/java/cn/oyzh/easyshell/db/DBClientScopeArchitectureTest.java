@@ -1,18 +1,9 @@
 package cn.oyzh.easyshell.db;
 
-import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
-import cn.oyzh.easyshell.h2.ShellH2Client;
-import cn.oyzh.easyshell.dameng.ShellDamengClient;
-import cn.oyzh.easyshell.db2.ShellDb2Client;
-import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
-import cn.oyzh.easyshell.oracle.ShellOracleClient;
-import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
-import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
-import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBConnectionScope;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBEvent;
+import cn.oyzh.fx.db.event.DBEvent;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBEventAlertParam;
 import cn.oyzh.fx.db.param.DBEventCreateParam;
@@ -24,6 +15,7 @@ import cn.oyzh.fx.db.param.DBSequenceAlertParam;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 import cn.oyzh.fx.db.param.DBViewAlertParam;
 import cn.oyzh.fx.db.param.DBViewCreateParam;
+import cn.oyzh.fx.db.table.DBTable;
 import org.junit.Test;
 
 import java.lang.reflect.Method;
@@ -269,7 +261,7 @@ public class DBClientScopeArchitectureTest {
             assertNotNull(client.getSimpleName() + " 缺少 selectTable(database, schema, tableName)",
                     this.findMethodRecursive(client, "selectTable", String.class, String.class, String.class));
             assertNotNull(client.getSimpleName() + " 缺少 showCreateTable(DBTable)",
-                    this.findMethod(client, "showCreateTable", cn.oyzh.fx.db.DBTable.class));
+                    this.findMethod(client, "showCreateTable", DBTable.class));
             assertNull(client.getSimpleName() + " 不应再声明 showCreateTable(database, schema, tableName)",
                     this.findMethod(client, "showCreateTable", String.class, String.class, String.class));
             assertNotNull(client.getSimpleName() + " 缺少 renameTable(database, schema, old, new)",

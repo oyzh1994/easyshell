@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.mariadb.function;
 
-import cn.oyzh.fx.db.DBFunction;
+import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.mariadb.routine.MariadbRoutineParam;

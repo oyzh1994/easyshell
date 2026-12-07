@@ -1,10 +1,10 @@
 package cn.oyzh.easyshell.oracle;
 
 import cn.oyzh.fx.db.DBRawQueryResults;
-import cn.oyzh.fx.db.DBTable;
-import cn.oyzh.fx.db.DBView;
-import cn.oyzh.fx.db.DBViewBase;
-import cn.oyzh.fx.db.DBTableBase;
+import cn.oyzh.fx.db.table.DBTable;
+import cn.oyzh.fx.db.view.DBView;
+import cn.oyzh.fx.db.view.DBViewBase;
+import cn.oyzh.fx.db.table.DBTableBase;
 import cn.oyzh.easyshell.llm.LLMDBToolsUtil;
 import cn.oyzh.easyshell.llm.LLMExecutionMode;
 import cn.oyzh.easyshell.llm.tool.LLMTools;

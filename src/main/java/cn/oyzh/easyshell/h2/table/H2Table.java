@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.h2.table;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
-import cn.oyzh.fx.db.DBTable;
+import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.db.object.DBObject;
 
 import java.util.Objects;

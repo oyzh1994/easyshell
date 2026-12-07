@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.sqlite;
 
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
-import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.controller.connect.sqlite.ShellAddSqliteConnectController;
 import cn.oyzh.easyshell.controller.connect.sqlite.ShellUpdateSqliteConnectController;
 import cn.oyzh.easyshell.controller.db.info.ShellDBTableInfoController;
@@ -12,13 +11,12 @@ import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.fx.sqlite.SQLiteTableSelectTextField;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.llm.LLMTabCapability;
-import cn.oyzh.easyshell.sqlite.function.SQLiteFunction;
 import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
 import cn.oyzh.easyshell.sqlite.view.SQLiteView;
 import cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTab;
 import cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTabPane;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
-import cn.oyzh.fx.db.DBFunction;
+import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
 import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
@@ -30,7 +28,6 @@ import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.ShellSqliteTreeView;
 import cn.oyzh.easyshell.trees.sqlite.function.ShellSqliteFunctionTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.function.ShellSqliteFunctionsTreeItem;
-import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
 import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.table.ShellSqliteTableTreeItem;
@@ -40,7 +37,9 @@ import cn.oyzh.easyshell.trees.sqlite.view.ShellSqliteViewTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
 import cn.oyzh.easyshell.util.ShellClientUtil;
 import cn.oyzh.event.EventSubscribe;
+import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.db.ui.DBFiledTypeComboBox;
+import cn.oyzh.fx.db.view.DBView;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import cn.oyzh.fx.plus.controller.StageController;
@@ -395,8 +394,8 @@ public class ShellSqliteArchitectureTest {
         assertNotNull(ShellDBQueryTreeItem.class
                 .getConstructor(ShellQuery.class, RichTreeView.class));
 
-        assertNotNull(ShellDBTableGroupTreeItem.class.getMethod("addTable", cn.oyzh.fx.db.DBTable.class));
-        assertNotNull(ShellDBViewGroupTreeItem.class.getMethod("addView", cn.oyzh.fx.db.DBView.class));
+        assertNotNull(ShellDBTableGroupTreeItem.class.getMethod("addTable", DBTable.class));
+        assertNotNull(ShellDBViewGroupTreeItem.class.getMethod("addView", DBView.class));
         assertNotNull(ShellSqliteFunctionsTreeItem.class.getMethod("addFunction", DBFunction.class));
         assertNotNull(ShellDBQueryGroupTreeItem.class.getMethod("addQuery", ShellQuery.class));
     }

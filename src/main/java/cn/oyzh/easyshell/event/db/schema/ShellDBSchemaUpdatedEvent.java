@@ -6,9 +6,7 @@ import cn.oyzh.easyshell.event.db.ShellDBObjectKind;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.event.Event;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.DBSchema;
-import cn.oyzh.fx.db.DBSequence;
 
 /**
  * 数据库模式已更新事件

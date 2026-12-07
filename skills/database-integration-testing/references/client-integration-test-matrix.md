@@ -311,8 +311,8 @@ fail inside fx-db rather than in the dialect client. Check these first.
   `ImmutableCollections$MapN.put`: the test path built a `DBIndex`, `DBTypeDefinition`
   or similar interface with an anonymous subclass (`new DBIndex() {}`). Interface
   defaults return `Map.of()` for `currentData()`/`originalData()`, so the first setter
-  throws. Use the mutable bases `cn.oyzh.fx.db.DBIndexBase` /
-  `cn.oyzh.fx.db.DBTypeDefinitionBase` (they extend `DBObject`) whenever fx-db needs
+  throws. Use the mutable bases `cn.oyzh.fx.db.index.DBIndexBase` /
+  `cn.oyzh.fx.db.type.DBTypeDefinitionBase` (they extend `DBObject`) whenever fx-db needs
   a temporary object for a by-name operation such as `dropIndex`.
 - `DROP INDEX` syntax error near the qualified index name: MySQL/MariaDB/SQL Server
   accept `DROP INDEX idx ON db.table` and reject a qualified index name, while

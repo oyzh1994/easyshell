@@ -4,7 +4,7 @@ import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 
 import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 import cn.oyzh.event.EventUtil;
-import cn.oyzh.fx.db.DBFunction;
+import cn.oyzh.fx.db.routine.DBFunction;
 
 /**
  * 数据库function对象事件工具

@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.trees.trigger;
 import cn.oyzh.common.thread.Task;
 import cn.oyzh.common.thread.TaskBuilder;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
 import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerEventUtil;
 import cn.oyzh.easyshell.util.ShellI18nHelper;

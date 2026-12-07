@@ -6,7 +6,7 @@
 //import cn.oyzh.easyshell.fx.db.table.ShellDBIndexTypeComboBox;
 //import cn.oyzh.common.util.CollectionUtil;
 //import cn.oyzh.common.util.StringUtil;
-//import cn.oyzh.fx.db.DBIndexColumn;
+//import cn.oyzh.fx.db.index.DBIndexColumn;
 //import cn.oyzh.easyshell.db.ShellDBIndexControlHelper;
 //import cn.oyzh.easyshell.fx.db.table.ShellDBIndexFieldTextFiled;
 ////import cn.oyzh.easyshell.fx.sqlite.table.ShellSqliteIndexMethodComboBox;

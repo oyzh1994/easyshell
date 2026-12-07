@@ -4,7 +4,7 @@ import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.event.EventUtil;
-import cn.oyzh.fx.db.DBView;
+import cn.oyzh.fx.db.view.DBView;
 
 /**
  * 数据库view对象事件工具

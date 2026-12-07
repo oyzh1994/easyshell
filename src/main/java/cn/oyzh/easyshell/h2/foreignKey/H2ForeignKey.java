@@ -4,7 +4,7 @@ import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
-import cn.oyzh.fx.db.DBForeignKey;
+import cn.oyzh.fx.db.foreignKey.DBForeignKey;
 import cn.oyzh.easyshell.db.ShellDBForeignKeyControlHelper;
 import cn.oyzh.easyshell.db.base.ShellDBForeignKeyBase;
 import cn.oyzh.easyshell.h2.ShellH2Client;

@@ -10,7 +10,7 @@ import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBSequenceTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.fx.db.DBClient;
-import cn.oyzh.fx.db.DBSequence;
+import cn.oyzh.fx.db.sequence.DBSequence;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.SequenceSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;

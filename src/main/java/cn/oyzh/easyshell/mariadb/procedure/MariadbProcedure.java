@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.mariadb.procedure;
 
-import cn.oyzh.fx.db.DBProcedure;
+import cn.oyzh.fx.db.routine.DBProcedure;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.easyshell.mariadb.routine.MariadbRoutineSchema;
 

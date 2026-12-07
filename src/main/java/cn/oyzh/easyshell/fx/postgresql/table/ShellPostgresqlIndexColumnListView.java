@@ -5,7 +5,7 @@
 //import cn.oyzh.common.util.StringUtil;
 //import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 //import cn.oyzh.easyshell.postgresql.index.PostgresqlIndex;
-//import cn.oyzh.fx.db.DBIndexColumn;
+//import cn.oyzh.fx.db.index.DBIndexColumn;
 //import cn.oyzh.fx.plus.controls.box.FXHBox;
 //import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 //import cn.oyzh.fx.plus.controls.list.FXListView;

@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.fx.db.table.ShellDBForeignKeyPolicyComboBox;
 import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBForeignKeyBase;
+import cn.oyzh.fx.db.foreignKey.DBForeignKeyBase;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import javafx.scene.control.ComboBox;

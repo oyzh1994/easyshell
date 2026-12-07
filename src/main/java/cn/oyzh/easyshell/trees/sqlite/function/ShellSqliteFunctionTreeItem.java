@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlite.function.SQLiteFunction;
 import cn.oyzh.easyshell.sqlite.generator.function.SQLiteFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
-import cn.oyzh.fx.db.DBFunction;
+import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import javafx.scene.control.MenuItem;

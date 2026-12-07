@@ -25,12 +25,12 @@ import cn.oyzh.easyshell.trees.mariadb.terminal.ShellMariadbTerminalTreeItem;
 import cn.oyzh.easyshell.trees.mariadb.view.ShellMariadbViewTreeItem;
 import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbViewFactory;
-import cn.oyzh.fx.db.DBFunction;
-import cn.oyzh.fx.db.DBIndex;
-import cn.oyzh.fx.db.DBProcedure;
-import cn.oyzh.fx.db.DBTable;
-import cn.oyzh.fx.db.DBTrigger;
-import cn.oyzh.fx.db.DBView;
+import cn.oyzh.fx.db.routine.DBFunction;
+import cn.oyzh.fx.db.index.DBIndex;
+import cn.oyzh.fx.db.routine.DBProcedure;
+import cn.oyzh.fx.db.table.DBTable;
+import cn.oyzh.fx.db.trigger.DBTrigger;
+import cn.oyzh.fx.db.view.DBView;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.gui.svg.glyph.database.DatabaseSVGGlyph;
 import javafx.scene.control.TreeItem;
@@ -151,10 +151,10 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
 //import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
 //import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureEventUtil;
 //import cn.oyzh.easyshell.event.db.event.ShellDBEventEventUtil;
-//import cn.oyzh.fx.db.DBChecks;
-//import cn.oyzh.fx.db.DBForeignKeys;
-//import cn.oyzh.fx.db.DBIndexs;
-//import cn.oyzh.fx.db.DBTriggers;
+//import cn.oyzh.fx.db.check.DBChecks;
+//import cn.oyzh.fx.db.foreignKey.DBForeignKeys;
+//import cn.oyzh.fx.db.index.DBIndexs;
+//import cn.oyzh.fx.db.trigger.DBTriggers;
 //
 //import cn.oyzh.fx.db.column.DBColumns;
 ////import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
@@ -194,8 +194,8 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
 //// 旧实现（confirmDeleteMessage）依赖以下 import，随实现一并注释保留待清理：
 ////import cn.oyzh.easyshell.util.ShellI18nHelper;
 //import cn.oyzh.easyshell.util.mariadb.ShellMariadbViewFactory;
-//import cn.oyzh.fx.db.DBIndex;
-//import cn.oyzh.fx.db.DBTrigger;
+//import cn.oyzh.fx.db.index.DBIndex;
+//import cn.oyzh.fx.db.trigger.DBTrigger;
 //import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 //import cn.oyzh.fx.db.param.DBColumnSelectParam;
 //import cn.oyzh.fx.db.param.DBEventAlertParam;

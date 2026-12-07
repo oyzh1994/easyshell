@@ -8,7 +8,7 @@ import cn.oyzh.easyshell.event.db.index.ShellDBIndexEventUtil;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.sql.DBSqlParser;
 import cn.oyzh.fx.gui.tabs.RichTabController;
 import cn.oyzh.fx.plus.information.MessageBox;

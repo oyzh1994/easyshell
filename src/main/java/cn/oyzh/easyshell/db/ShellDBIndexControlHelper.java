@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.db;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.fx.db.table.ShellDBIndexFieldTextFiled;
-import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.editor.incubator.EditorFormatType;

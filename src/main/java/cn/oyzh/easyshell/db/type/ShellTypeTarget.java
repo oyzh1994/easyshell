@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.db.type;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
 import cn.oyzh.easyshell.exception.ShellException;
-import cn.oyzh.fx.db.DBTypeDefinition;
+import cn.oyzh.fx.db.type.DBTypeDefinition;
 import cn.oyzh.fx.db.object.DBDialectObject;
 
 import java.util.List;

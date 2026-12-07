@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.event.db.ShellDBObjectChangedEvent;
 import cn.oyzh.easyshell.event.db.ShellDBObjectKind;
 import cn.oyzh.event.Event;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.fx.db.trigger.DBTrigger;
 
 /**
  * 触发器已删除事件

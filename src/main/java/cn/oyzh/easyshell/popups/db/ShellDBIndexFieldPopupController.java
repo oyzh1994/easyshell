@@ -1,12 +1,11 @@
 package cn.oyzh.easyshell.popups.db;
 
 import cn.oyzh.easyshell.fx.db.ShellDBIndexColumnListView;
-import cn.oyzh.fx.db.DBIndex;
-import cn.oyzh.fx.db.DBIndexColumn;
+import cn.oyzh.fx.db.index.DBIndex;
+import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controller.PopupController;
-import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.flex.FlexUtil;
 import cn.oyzh.fx.plus.information.MessageBox;

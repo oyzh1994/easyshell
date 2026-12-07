@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.dameng.check;
 
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.object.ObjectCopier;
-import cn.oyzh.fx.db.DBCheck;
+import cn.oyzh.fx.db.check.DBCheck;
 import cn.oyzh.easyshell.db.base.ShellDBCheckBase;
 
 /**

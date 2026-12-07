@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.h2;
 
-import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.controller.connect.h2.ShellAddH2ConnectController;
 import cn.oyzh.easyshell.controller.connect.h2.ShellUpdateH2ConnectController;
 import cn.oyzh.easyshell.controller.db.info.ShellDBTableInfoController;
@@ -8,6 +7,7 @@ import cn.oyzh.easyshell.controller.db.info.ShellDBViewInfoController;
 import cn.oyzh.easyshell.controller.h2.schema.ShellH2SchemaAddController;
 import cn.oyzh.easyshell.controller.h2.schema.ShellH2SchemaUpdateController;
 import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.h2.column.H2Column;
@@ -22,7 +22,6 @@ import cn.oyzh.easyshell.h2.view.H2View;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.llm.LLMTabCapability;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
-import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
@@ -31,7 +30,6 @@ import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
 import cn.oyzh.easyshell.trees.h2.ShellH2TreeView;
 import cn.oyzh.easyshell.trees.h2.function.ShellH2FunctionsTreeItem;
 import cn.oyzh.easyshell.trees.h2.function.ShellH2RoutinesTreeItem;
-import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
 import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
@@ -42,6 +40,9 @@ import cn.oyzh.easyshell.trees.h2.terminal.ShellH2TerminalTreeItem;
 import cn.oyzh.easyshell.trees.h2.view.ShellH2ViewTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
 import cn.oyzh.easyshell.util.ShellClientUtil;
+import cn.oyzh.fx.db.sequence.DBSequence;
+import cn.oyzh.fx.db.table.DBTable;
+import cn.oyzh.fx.db.view.DBView;
 import cn.oyzh.fx.plus.controller.StageController;
 import cn.oyzh.fx.plus.event.FXEventListener;
 import cn.oyzh.fx.plus.window.FXStageStyle;
@@ -535,7 +536,7 @@ public class ShellH2ArchitectureTest {
         assertNotNull(ShellDBViewGroupTreeItem.class.getMethod("onPrimaryDoubleClick"));
         assertNotNull(ShellDBQueryGroupTreeItem.class.getMethod("onPrimaryDoubleClick"));
         assertNotNull(ShellH2FunctionsTreeItem.class.getMethod(
-                "addFunction", cn.oyzh.fx.db.DBFunction.class));
+                "addFunction", DBFunction.class));
         assertNotNull(ShellH2RoutinesTreeItem.class.getMethod(
                 "addProcedure", H2Routine.class));
         assertNotNull(cn.oyzh.easyshell.tabs.h2.ShellH2TabPane.class.getMethod(
@@ -543,7 +544,7 @@ public class ShellH2ArchitectureTest {
         assertNotNull(cn.oyzh.easyshell.tabs.h2.ShellH2TabPane.class.getMethod(
                 "openRoutineDesign", H2Routine.class, ShellH2RoutinesTreeItem.class));
         assertNotNull(ShellDBSequenceGroupTreeItem.class.getMethod(
-                "addSequence", cn.oyzh.fx.db.DBSequence.class));
+                "addSequence", DBSequence.class));
         assertNotNull(cn.oyzh.easyshell.tabs.h2.ShellH2TabPane.class.getMethod(
                 "openSequenceDesign", H2Sequence.class, ShellDBSequenceGroupTreeItem.class));
         assertNotNull(cn.oyzh.easyshell.util.h2.ShellH2ViewFactory.class.getMethod(
@@ -701,8 +702,8 @@ public class ShellH2ArchitectureTest {
                 .getConstructor(cn.oyzh.easyshell.domain.ShellQuery.class,
                         cn.oyzh.fx.gui.tree.view.RichTreeView.class));
 
-        assertNotNull(ShellDBTableGroupTreeItem.class.getMethod("addTable", cn.oyzh.fx.db.DBTable.class));
-        assertNotNull(ShellDBViewGroupTreeItem.class.getMethod("addView", cn.oyzh.fx.db.DBView.class));
+        assertNotNull(ShellDBTableGroupTreeItem.class.getMethod("addTable", DBTable.class));
+        assertNotNull(ShellDBViewGroupTreeItem.class.getMethod("addView", DBView.class));
         assertNotNull(ShellDBQueryGroupTreeItem.class.getMethod("addQuery",
                 cn.oyzh.easyshell.domain.ShellQuery.class));
     }

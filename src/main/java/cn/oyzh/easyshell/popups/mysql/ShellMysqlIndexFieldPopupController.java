@@ -4,7 +4,7 @@
 //import cn.oyzh.easyshell.fx.mysql.table.ShellMysqlIndexColumnListView;
 //import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 //import cn.oyzh.easyshell.mysql.index.MysqlIndex;
-//import cn.oyzh.fx.db.DBIndexColumn;
+//import cn.oyzh.fx.db.index.DBIndexColumn;
 //import cn.oyzh.fx.plus.FXConst;
 //import cn.oyzh.fx.plus.controller.PopupController;
 //import cn.oyzh.fx.plus.information.MessageBox;

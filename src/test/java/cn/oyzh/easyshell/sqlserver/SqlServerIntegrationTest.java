@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.sqlserver;
 
-import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.data.sqlserver.handler.ShellSqlServerDataDumpHandler;
 import cn.oyzh.easyshell.data.sqlserver.handler.ShellSqlServerDataExportHandler;
@@ -27,10 +26,10 @@ import cn.oyzh.easyshell.sqlserver.type.SqlServerTypeDefinition;
 import cn.oyzh.easyshell.sqlserver.view.SqlServerView;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerColumnUtil;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerDataUtil;
-import cn.oyzh.fx.db.DBChecks;
-import cn.oyzh.fx.db.DBForeignKeys;
-import cn.oyzh.fx.db.DBIndexs;
-import cn.oyzh.fx.db.DBTriggers;
+import cn.oyzh.fx.db.check.DBChecks;
+import cn.oyzh.fx.db.foreignKey.DBForeignKeys;
+import cn.oyzh.fx.db.index.DBIndexs;
+import cn.oyzh.fx.db.trigger.DBTriggers;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;

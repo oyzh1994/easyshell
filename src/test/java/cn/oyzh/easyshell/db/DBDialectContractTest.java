@@ -1,15 +1,15 @@
 package cn.oyzh.easyshell.db;
 
-import cn.oyzh.fx.db.DBCheck;
-import cn.oyzh.fx.db.DBEvent;
-import cn.oyzh.fx.db.DBForeignKey;
-import cn.oyzh.fx.db.DBFunction;
-import cn.oyzh.fx.db.DBIndex;
-import cn.oyzh.fx.db.DBProcedure;
-import cn.oyzh.fx.db.DBSequence;
-import cn.oyzh.fx.db.DBTable;
-import cn.oyzh.fx.db.DBTrigger;
-import cn.oyzh.fx.db.DBView;
+import cn.oyzh.fx.db.check.DBCheck;
+import cn.oyzh.fx.db.event.DBEvent;
+import cn.oyzh.fx.db.foreignKey.DBForeignKey;
+import cn.oyzh.fx.db.routine.DBFunction;
+import cn.oyzh.fx.db.index.DBIndex;
+import cn.oyzh.fx.db.routine.DBProcedure;
+import cn.oyzh.fx.db.sequence.DBSequence;
+import cn.oyzh.fx.db.table.DBTable;
+import cn.oyzh.fx.db.trigger.DBTrigger;
+import cn.oyzh.fx.db.view.DBView;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.object.DBDialectObject;
 import org.junit.Test;

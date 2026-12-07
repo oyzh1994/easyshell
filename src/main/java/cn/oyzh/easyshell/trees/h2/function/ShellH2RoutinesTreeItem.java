@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.h2.routine.H2Routine;
 import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
-import cn.oyzh.fx.db.DBFunction;
+import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;

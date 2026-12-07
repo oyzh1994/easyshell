@@ -8,7 +8,7 @@ import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
 import cn.oyzh.easyshell.fx.db.table.ShellDBFieldTextFiled;
 import cn.oyzh.easyshell.fx.db.ShellDBSchemaComboBox;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.fx.db.DBForeignKey;
+import cn.oyzh.fx.db.foreignKey.DBForeignKey;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;

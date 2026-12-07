@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.event.db.trigger;
 
-import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
 import cn.oyzh.event.EventUtil;
 

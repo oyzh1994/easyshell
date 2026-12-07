@@ -4,7 +4,7 @@
 //import cn.oyzh.easyshell.db2.column.Db2Column;
 //import cn.oyzh.easyshell.db2.index.Db2Index;
 //import cn.oyzh.easyshell.fx.db2.table.ShellDb2IndexColumnListView;
-//import cn.oyzh.fx.db.DBIndexColumn;
+//import cn.oyzh.fx.db.index.DBIndexColumn;
 //import cn.oyzh.fx.plus.FXConst;
 //import cn.oyzh.fx.plus.controller.PopupController;
 //import cn.oyzh.fx.plus.information.MessageBox;

@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.oracle.trigger;
 
 import cn.oyzh.common.object.ObjectCopier;
-import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.easyshell.db.base.ShellDBTriggerBase;
 import cn.oyzh.fx.db.DBDialect;
 

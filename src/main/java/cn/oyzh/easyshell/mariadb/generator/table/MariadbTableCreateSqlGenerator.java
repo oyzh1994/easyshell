@@ -1,18 +1,18 @@
 package cn.oyzh.easyshell.mariadb.generator.table;
 
 import cn.oyzh.fx.db.param.DBTableCreateParam;
-import cn.oyzh.fx.db.DBCheck;
-import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.check.DBCheck;
+import cn.oyzh.fx.db.check.DBChecks;
 import cn.oyzh.fx.db.column.DBColumn;
-import cn.oyzh.fx.db.DBForeignKey;
-import cn.oyzh.fx.db.DBForeignKeys;
-import cn.oyzh.fx.db.DBIndex;
-import cn.oyzh.fx.db.DBIndexs;
-import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.fx.db.foreignKey.DBForeignKey;
+import cn.oyzh.fx.db.foreignKey.DBForeignKeys;
+import cn.oyzh.fx.db.index.DBIndex;
+import cn.oyzh.fx.db.index.DBIndexs;
+import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.mariadb.table.MariadbTable;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBIndexColumn;
+import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.util.DBUtil;
 

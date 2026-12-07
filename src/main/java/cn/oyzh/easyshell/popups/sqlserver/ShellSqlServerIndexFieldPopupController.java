@@ -4,7 +4,7 @@
 //import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
 //import cn.oyzh.easyshell.sqlserver.index.SqlServerIndex;
 //import cn.oyzh.easyshell.fx.sqlserver.table.ShellSqlServerIndexColumnListView;
-//import cn.oyzh.fx.db.DBIndexColumn;
+//import cn.oyzh.fx.db.index.DBIndexColumn;
 //import cn.oyzh.fx.plus.FXConst;
 //import cn.oyzh.fx.plus.controller.PopupController;
 //import cn.oyzh.fx.plus.information.MessageBox;

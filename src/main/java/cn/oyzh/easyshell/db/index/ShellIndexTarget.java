@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.db.index;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.exception.ShellException;
-import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.object.DBDialectObject;
 
 import java.util.List;

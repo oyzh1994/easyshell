@@ -3,8 +3,7 @@ package cn.oyzh.easyshell.db.trigger;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
 import cn.oyzh.easyshell.exception.ShellException;
-import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.object.DBDialectObject;
 
 import java.util.List;

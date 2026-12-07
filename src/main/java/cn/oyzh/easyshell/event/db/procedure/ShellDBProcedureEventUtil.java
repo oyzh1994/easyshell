@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.event.db.procedure;
 
-import cn.oyzh.fx.db.DBProcedure;
+import cn.oyzh.fx.db.routine.DBProcedure;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 
 import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;

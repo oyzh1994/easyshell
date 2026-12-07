@@ -9,7 +9,7 @@ import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -338,9 +338,9 @@ public class ShellIndexSharedTest {
                 cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem.class);
         for (Class<?> node : nodes) {
             assertNotNull(node.getSimpleName(),
-                    node.getMethod("renameIndex", cn.oyzh.fx.db.DBIndex.class, String.class));
+                    node.getMethod("renameIndex", cn.oyzh.fx.db.index.DBIndex.class, String.class));
             assertNotNull(node.getSimpleName(),
-                    node.getMethod("cloneIndex", cn.oyzh.fx.db.DBIndex.class, String.class));
+                    node.getMethod("cloneIndex", cn.oyzh.fx.db.index.DBIndex.class, String.class));
             assertThrows(node.getSimpleName() + " 不应再声明 renameIndex(name, newName, table)",
                     NoSuchMethodException.class, () -> node.getMethod(
                             "renameIndex", String.class, String.class, String.class));

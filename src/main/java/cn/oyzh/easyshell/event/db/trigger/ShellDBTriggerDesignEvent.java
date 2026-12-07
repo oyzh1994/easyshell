@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.event.db.trigger;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
 import cn.oyzh.event.Event;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.fx.db.trigger.DBTrigger;
 
 /**
  * 触发器设计事件

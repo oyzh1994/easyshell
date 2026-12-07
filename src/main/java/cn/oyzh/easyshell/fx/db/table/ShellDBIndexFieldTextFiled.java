@@ -1,12 +1,10 @@
 package cn.oyzh.easyshell.fx.db.table;
 
 import cn.oyzh.common.util.CollectionUtil;
-import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.easyshell.dameng.index.DamengIndex;
 import cn.oyzh.easyshell.fx.db.ShellDBIndexColumnListView;
 import cn.oyzh.easyshell.popups.db.ShellDBIndexFieldPopupController;
-import cn.oyzh.fx.db.DBIndex;
-import cn.oyzh.fx.db.DBIndexColumn;
+import cn.oyzh.fx.db.index.DBIndex;
+import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.gui.text.field.ChooseTextField;
 import cn.oyzh.fx.plus.window.PopupAdapter;

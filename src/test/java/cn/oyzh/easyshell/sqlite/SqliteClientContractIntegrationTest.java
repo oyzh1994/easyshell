@@ -1,19 +1,17 @@
 package cn.oyzh.easyshell.sqlite;
 
-import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.function.SQLiteFunction;
 import cn.oyzh.easyshell.sqlite.index.SQLiteIndex;
 import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
-import cn.oyzh.easyshell.sqlite.trigger.SQLiteTrigger;
 import cn.oyzh.easyshell.sqlite.view.SQLiteView;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.db.DBIndexBase;
-import cn.oyzh.fx.db.DBIndex;
-import cn.oyzh.fx.db.DBTrigger;
-import cn.oyzh.fx.db.DBTriggerBase;
+import cn.oyzh.fx.db.index.DBIndexBase;
+import cn.oyzh.fx.db.index.DBIndex;
+import cn.oyzh.fx.db.trigger.DBTrigger;
+import cn.oyzh.fx.db.trigger.DBTriggerBase;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;

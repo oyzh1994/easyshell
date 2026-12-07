@@ -4,7 +4,7 @@
 //import cn.oyzh.easyshell.fx.mariadb.table.ShellMariadbIndexColumnListView;
 //import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
 //import cn.oyzh.easyshell.mariadb.index.MariadbIndex;
-//import cn.oyzh.fx.db.DBIndexColumn;
+//import cn.oyzh.fx.db.index.DBIndexColumn;
 //import cn.oyzh.fx.plus.FXConst;
 //import cn.oyzh.fx.plus.controller.PopupController;
 //import cn.oyzh.fx.plus.information.MessageBox;

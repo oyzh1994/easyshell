@@ -1,10 +1,8 @@
 package cn.oyzh.easyshell.event.db.schema;
 
-import cn.oyzh.fx.db.DBName;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.event.EventUtil;
 import cn.oyzh.fx.db.DBSchema;
-import cn.oyzh.fx.db.DBTable;
 
 /**
  * 数据库查询事件工具

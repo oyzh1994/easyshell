@@ -6,7 +6,7 @@ import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.fx.db.DBView;
+import cn.oyzh.fx.db.view.DBView;
 import cn.oyzh.fx.db.object.DBObject;
 
 /**

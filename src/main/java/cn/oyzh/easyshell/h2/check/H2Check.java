@@ -4,7 +4,7 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
-import cn.oyzh.fx.db.DBCheck;
+import cn.oyzh.fx.db.check.DBCheck;
 import cn.oyzh.easyshell.db.base.ShellDBCheckBase;
 
 /**

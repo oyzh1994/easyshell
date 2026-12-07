@@ -5,7 +5,7 @@ import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.db.DBTable;
+import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.db.object.DBObject;
 
 import java.util.ArrayList;

@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.db.base;
 import cn.oyzh.easyshell.db.ShellDBTriggerControlHelper;
 import cn.oyzh.easyshell.fx.db.table.ShellDBTriggerPolicyComboBox;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBTriggerBase;
+import cn.oyzh.fx.db.trigger.DBTriggerBase;
 import cn.oyzh.fx.editor.incubator.control.EditorEnlargeTextFiled;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 

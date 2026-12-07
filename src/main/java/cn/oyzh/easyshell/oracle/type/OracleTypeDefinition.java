@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.oracle.type;
 
-import cn.oyzh.fx.db.DBTypeDefinitionBase;
+import cn.oyzh.fx.db.type.DBTypeDefinitionBase;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBTypeDefinition;
+import cn.oyzh.fx.db.type.DBTypeDefinition;
 
 /**
  * Oracle用户自定义类型定义

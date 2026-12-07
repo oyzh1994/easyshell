@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.oracle.index;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.easyshell.db.base.ShellDBIndexBase;
 import cn.oyzh.fx.db.DBDialect;
 

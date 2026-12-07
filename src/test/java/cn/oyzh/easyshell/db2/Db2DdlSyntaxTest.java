@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.db2;
-import cn.oyzh.easyshell.db2.ShellDb2Client;
-import cn.oyzh.fx.db.DBIndexs;
+import cn.oyzh.fx.db.index.DBIndexs;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.check.Db2Check;
@@ -17,7 +16,7 @@ import cn.oyzh.easyshell.db2.table.Db2Table;
 import cn.oyzh.easyshell.db2.view.Db2View;
 import cn.oyzh.easyshell.db2.sequence.Db2Sequence;
 import cn.oyzh.easyshell.util.db2.ShellDb2Util;
-import cn.oyzh.fx.db.DBIndexColumn;
+import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;

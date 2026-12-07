@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.oracle;
-import cn.oyzh.easyshell.oracle.ShellOracleClient;
-import cn.oyzh.fx.db.DBTriggers;
+import cn.oyzh.fx.db.trigger.DBTriggers;
 
 import cn.oyzh.common.json.JSONUtil;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;

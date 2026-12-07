@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.event.db.ShellDBObjectChangedEvent;
 import cn.oyzh.easyshell.event.db.ShellDBObjectKind;
 import cn.oyzh.event.Event;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBTypeDefinition;
+import cn.oyzh.fx.db.type.DBTypeDefinition;
 
 /**
  * 类型已重命名事件

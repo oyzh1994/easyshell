@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.event.db.index;
 
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
 import cn.oyzh.event.EventUtil;
-import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.index.DBIndex;
 
 /**
  * 索引事件工具类

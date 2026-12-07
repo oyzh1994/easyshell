@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.event.db.type;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
 import cn.oyzh.event.Event;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBTypeDefinition;
+import cn.oyzh.fx.db.type.DBTypeDefinition;
 
 /**
  * 类型设计事件

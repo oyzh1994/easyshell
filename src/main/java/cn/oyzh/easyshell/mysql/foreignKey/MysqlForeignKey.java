@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.mysql.foreignKey;
 
 import cn.oyzh.common.object.ObjectCopier;
-import cn.oyzh.fx.db.DBForeignKey;
+import cn.oyzh.fx.db.foreignKey.DBForeignKey;
 import cn.oyzh.easyshell.db.base.ShellDBForeignKeyBase;
 import cn.oyzh.fx.db.DBDialect;
 

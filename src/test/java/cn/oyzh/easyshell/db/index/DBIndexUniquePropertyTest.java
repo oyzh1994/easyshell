@@ -1,10 +1,10 @@
 package cn.oyzh.easyshell.db.index;
 import cn.oyzh.easyshell.sqlite.index.SQLiteIndex;
 import cn.oyzh.easyshell.db.ShellDBModelUtil;
-import cn.oyzh.fx.db.DBChecks;
-import cn.oyzh.fx.db.DBForeignKeys;
-import cn.oyzh.fx.db.DBIndexs;
-import cn.oyzh.fx.db.DBTriggers;
+import cn.oyzh.fx.db.check.DBChecks;
+import cn.oyzh.fx.db.foreignKey.DBForeignKeys;
+import cn.oyzh.fx.db.index.DBIndexs;
+import cn.oyzh.fx.db.trigger.DBTriggers;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.fx.db.column.DBColumns;

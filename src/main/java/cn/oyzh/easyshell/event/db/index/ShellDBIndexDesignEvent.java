@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.event.db.index;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
 import cn.oyzh.event.Event;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.index.DBIndex;
 
 /**
  * 索引设计事件

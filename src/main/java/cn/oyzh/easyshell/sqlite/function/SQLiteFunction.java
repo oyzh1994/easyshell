@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.sqlite.function;
 
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBFunction;
+import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.fx.db.DBName;

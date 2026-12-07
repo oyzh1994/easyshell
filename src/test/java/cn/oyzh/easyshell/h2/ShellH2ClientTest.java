@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.h2;
 import cn.oyzh.easyshell.db.ShellDBModelUtil;
-import cn.oyzh.easyshell.h2.ShellH2Client;
-import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.check.DBChecks;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;

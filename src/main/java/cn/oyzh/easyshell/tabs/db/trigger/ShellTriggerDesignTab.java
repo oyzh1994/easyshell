@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.db.trigger;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
 import cn.oyzh.fx.gui.svg.glyph.database.TriggerSVGGlyph;
 import cn.oyzh.fx.gui.tabs.RichTab;

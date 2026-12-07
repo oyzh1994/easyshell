@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.fx.db.table;
 
 import cn.oyzh.fx.db.DBClient;
-import cn.oyzh.fx.db.DBTable;
+import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 
 import java.util.List;

@@ -5,7 +5,7 @@ import cn.oyzh.easyshell.fx.db.table.ShellDBIndexFieldTextFiled;
 import cn.oyzh.easyshell.fx.db.table.ShellDBIndexMethodComboBox;
 import cn.oyzh.easyshell.fx.db.table.ShellDBIndexTypeComboBox;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBIndexBase;
+import cn.oyzh.fx.db.index.DBIndexBase;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.editor.incubator.control.EditorEnlargeTextFiled;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;

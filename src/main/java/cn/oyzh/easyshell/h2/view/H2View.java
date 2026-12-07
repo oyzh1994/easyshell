@@ -5,7 +5,7 @@ import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.db.DBView;
+import cn.oyzh.fx.db.view.DBView;
 import cn.oyzh.fx.db.object.DBObject;
 
 import java.util.ArrayList;

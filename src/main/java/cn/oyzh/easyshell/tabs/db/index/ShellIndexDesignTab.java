@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.tabs.db.index;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
-import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.gui.svg.glyph.database.IndexSVGGlyph;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.gui.tabs.RichTab;

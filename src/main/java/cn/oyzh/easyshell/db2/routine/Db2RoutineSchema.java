@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.db2.routine;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.fx.db.DBRoutineSchema;
+import cn.oyzh.fx.db.routine.DBRoutineSchema;
 import cn.oyzh.fx.db.object.DBObject;
 
 import java.util.List;
