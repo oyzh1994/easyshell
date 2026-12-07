@@ -31,6 +31,7 @@ import cn.oyzh.fx.plus.window.StageManager;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.beans.value.ObservableValue;
+import cn.oyzh.easyshell.mysql.generator.event.MysqlEventSqlGenerator;
 import javafx.fxml.FXML;
 
 
@@ -700,11 +701,11 @@ public class ShellMysqlEventDesignTabController extends RichTabController {
             }
             DBEventCreateParam<MysqlEvent> param = new DBEventCreateParam<>(this.dbItem.dbName(), null);
             param.setEvent(tempEvent);
-            sql = this.dbItem.client().eventCreateSql(param);
+            sql = MysqlEventSqlGenerator.generateCreateSql(param);
         } else {
             DBEventAlertParam<MysqlEvent> param = new DBEventAlertParam<>(this.dbItem.dbName(), null);
             param.setEvent(tempEvent);
-            sql = this.dbItem.client().eventAlertSql(param);
+            sql = MysqlEventSqlGenerator.generateAlertSql(param);
         }
         this.preview.text(sql);
     }

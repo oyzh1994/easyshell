@@ -56,6 +56,7 @@ import static org.junit.Assert.assertTrue;
 import cn.oyzh.fx.db.param.DBCloneParam;
 import cn.oyzh.fx.db.param.DBObjectParam;
 import cn.oyzh.fx.db.param.DBRenameParam;
+import cn.oyzh.easyshell.mariadb.generator.event.MariadbEventSqlGenerator;
 import cn.oyzh.fx.db.param.DBRoutineParamSelectParam;
 
 /**
@@ -313,7 +314,7 @@ public class MariadbClientContractIntegrationTest {
         DBEvent selected = client.selectEvent(client.eventParam(DATABASE, null, eventName));
         assertNotNull(selected);
         assertTrue(client.eventSize(DATABASE, null) >= 1);
-        assertTrue(client.eventCreateSql(createParam).toUpperCase().contains("CREATE"));
+        assertTrue(MariadbEventSqlGenerator.generateCreateSql(createParam).toUpperCase().contains("CREATE"));
         assertTrue(client.showCreateEvent(client.event(DATABASE, null, eventName)).toUpperCase().contains("EVENT"));
 
         selected.setDefinition("UPDATE `" + tableName + "` SET `name` = 'changed'");

@@ -115,6 +115,11 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import cn.oyzh.fx.db.event.DBEvent;
 import cn.oyzh.fx.db.index.DBIndex;
+import cn.oyzh.fx.db.DBException;
+import cn.oyzh.fx.db.param.DBEventAlertParam;
+import cn.oyzh.fx.db.param.DBEventCreateParam;
+import cn.oyzh.easyshell.mariadb.generator.event.MariadbEventSqlGenerator;
+import cn.oyzh.fx.db.param.DBEventSelectParam;
 
 /**
  * MariaDB数据库客户端封装，提供数据库连接、表/视图/函数/过程/事件/触发器等对象的CRUD操作，
@@ -3915,6 +3920,277 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             ex.printStackTrace();
         }
         return false;
+    }
+
+
+    // ===== 事件（MySQL/MariaDB 专属实现） =====
+    @Override
+    public <T extends DBEvent> T selectEvent(DBEventSelectParam param) {
+        try {
+            String dbName = param.getDbName();
+            String eventName = param.getEventName();
+            String sql = """
+                    SELECT
+                        *
+                    FROM
+                        `INFORMATION_SCHEMA`.`EVENTS`
+                    WHERE
+                        `EVENT_SCHEMA` = ?
+                    AND
+                        `EVENT_NAME` = ?
+                    """;
+            this.printSql(sql);
+            PreparedStatement statement = this.connection(param.getDbName(), param.getSchema()).prepareStatement(sql);
+            statement.setString(1, dbName);
+            statement.setString(2, eventName);
+            ResultSet resultSet = statement.executeQuery();
+            DBUtil.printMetaData(resultSet);
+            // 未命中时必须返回 null：预建空对象会让改名/克隆/删除流程误判「事件仍存在」
+            if (!resultSet.next()) {
+                IOUtil.close(resultSet);
+                IOUtil.close(statement);
+                return null;
+            }
+            T event = this.newEventInstance();
+            event.setDbName(dbName);
+            event.setName(eventName);
+            {
+                event.setType(resultSet.getString("EVENT_TYPE"));
+                event.setStarts(resultSet.getDate("STARTS"));
+                event.setEnds(resultSet.getDate("ENDS"));
+                event.setExecuteAt(resultSet.getDate("EXECUTE_AT"));
+                event.setIntervalValue(resultSet.getInt("INTERVAL_VALUE"));
+                event.setIntervalField(resultSet.getString("INTERVAL_FIELD"));
+                event.setEventStatus(resultSet.getString("STATUS"));
+                event.setOnCompletion(resultSet.getString("ON_COMPLETION"));
+                event.setComment(resultSet.getString("EVENT_COMMENT"));
+                event.setDefinition(resultSet.getString("EVENT_DEFINITION"));
+                if (param.isFull()) {
+                    event.setCreateDefinition(this.showCreateEvent(event));
+                }
+            }
+            IOUtil.close(resultSet);
+            IOUtil.close(statement);
+            return event;
+        } catch (Exception ex) {
+            throw new DBException(ex);
+        }
+    }
+
+    @Override
+    public <T extends DBEvent> List<T> selectEvents(DBEventSelectParam param) {
+        List<T> list = new ArrayList<>();
+        try {
+            String dbName = param.getDbName();
+            String sql = """
+                    SELECT
+                        *
+                    FROM
+                        `INFORMATION_SCHEMA`.`EVENTS`
+                    WHERE
+                        `EVENT_SCHEMA` = ?
+                    """;
+            this.printSql(sql);
+            PreparedStatement statement = this.connection(param.getDbName(), param.getSchema()).prepareStatement(sql);
+            statement.setString(1, dbName);
+            ResultSet resultSet = statement.executeQuery();
+            DBUtil.printMetaData(resultSet);
+            while (resultSet.next()) {
+                T event = this.newEventInstance();
+                event.setDbName(dbName);
+                event.setName(resultSet.getString("EVENT_NAME"));
+                event.setType(resultSet.getString("EVENT_TYPE"));
+                event.setStarts(resultSet.getDate("STARTS"));
+                event.setEnds(resultSet.getDate("ENDS"));
+                event.setExecuteAt(resultSet.getDate("EXECUTE_AT"));
+                event.setIntervalValue(resultSet.getInt("INTERVAL_VALUE"));
+                event.setIntervalField(resultSet.getString("INTERVAL_FIELD"));
+                event.setEventStatus(resultSet.getString("STATUS"));
+                event.setOnCompletion(resultSet.getString("ON_COMPLETION"));
+                event.setComment(resultSet.getString("EVENT_COMMENT"));
+                event.setDefinition(resultSet.getString("EVENT_DEFINITION"));
+                if (param.isFull()) {
+                    event.setCreateDefinition(this.showCreateEvent(event));
+                }
+                list.add(event);
+            }
+            IOUtil.close(resultSet);
+            IOUtil.close(statement);
+            DBName.sortItems(list);
+            return list;
+        } catch (Exception ex) {
+            throw new DBException(ex);
+        }
+    }
+
+    @Override
+    public String showCreateEvent(DBEvent event) {
+        if (event == null) {
+            return null;
+        }
+        try {
+            String sql = "SHOW CREATE EVENT " + DBUtil.wrap(event.getName(), this.getDialect());
+            this.printSql(sql);
+            try (Statement statement = this.connection(event.getDbName(), event.getSchema()).createStatement();
+                 ResultSet resultSet = statement.executeQuery(sql)) {
+                if (resultSet.next()) {
+                    return resultSet.getString("Create Event");
+                }
+                return StringUtil.blankToDefault(event.getCreateDefinition(), event.getDefinition());
+            }
+        } catch (Exception ex) {
+            throw new DBException(ex);
+        }
+    }
+
+    @Override
+    public int eventSize(String database, String schema) {
+        try {
+            String dbName = this.scopeOf(database, schema);
+            String sql = """
+                    SELECT
+                        COUNT(*)
+                    FROM
+                        `INFORMATION_SCHEMA`.`EVENTS`
+                    WHERE
+                        `EVENT_SCHEMA` = ?
+                    """;
+            this.printSql(sql);
+            try (PreparedStatement statement = this.connection(database, schema).prepareStatement(sql)) {
+                statement.setString(1, dbName);
+                try (ResultSet resultSet = statement.executeQuery()) {
+                    DBUtil.printMetaData(resultSet);
+                    return resultSet.next() ? resultSet.getInt(1) : 0;
+                }
+            }
+        } catch (Exception ex) {
+            throw new DBException(ex);
+        }
+    }
+
+// SQL 生成已移至 MariadbEventSqlGenerator；原文按项目约定保留待清理。
+//    @Override
+//    public String eventDefinitionSql(String action, DBEventCreateParam<?> param) {
+//        DBDialect dialect = this.getDialect();
+//        DBEvent event = param.event();
+//        String dbName = param.getDbName() == null ? event.getDbName() : param.getDbName();
+//        StringBuilder sql = new StringBuilder(action);
+//        if (StringUtil.isNotBlank(event.getDefiner())) {
+//            sql.append(" DEFINER = ").append(event.getDefiner());
+//        }
+//        sql.append(" EVENT ").append(DBUtil.wrap(dbName, event.getName(), dialect));
+//        sql.append("\nON SCHEDULE ");
+//        if (event.isOnTimeType()) {
+//            sql.append("AT ").append(event.executeAt(dialect));
+//            sql.append(this.eventIntervalClause(event.getIntervalValue(), event.getIntervalField()));
+//        } else {
+//            sql.append("\nEVERY '").append(event.getIntervalValue()).append("' ").append(event.getIntervalField());
+//            if (event.getStarts() != null) {
+//                sql.append(" STARTS ").append(event.starts(dialect));
+//                sql.append(this.eventIntervalClause(event.getStartIntervalValue(), event.getStartIntervalField()));
+//            }
+//            if (event.getEnds() != null) {
+//                sql.append(" ENDS ").append(event.ends(dialect));
+//                sql.append(this.eventIntervalClause(event.getEndIntervalValue(), event.getEndIntervalField()));
+//            }
+//        }
+//        if (event.getOnCompletion() != null) {
+//            sql.append(" \nON COMPLETION ").append(event.getOnCompletion());
+//        }
+//        String status = this.eventStatusClause(event);
+//        if (status != null) {
+//            sql.append(" \n").append(status);
+//        }
+//        if (event.getComment() != null) {
+//            sql.append(" \nCOMMENT ").append(DBUtil.wrapData(event.getComment(), dialect));
+//        }
+//        if (event.getDefinition() != null) {
+//            sql.append(" \nDO ").append(event.getDefinition());
+//        }
+//        return sql.toString();
+//    }
+
+// SQL 生成已移至 MariadbEventSqlGenerator；原文按项目约定保留待清理。
+//    @Override
+//    public String eventIntervalClause(Integer value, String field) {
+//        if (value == null || value <= 0 || StringUtil.isBlank(field)) {
+//            return "";
+//        }
+//        return " + INTERVAL '" + value + "' " + field;
+//    }
+
+// SQL 生成已移至 MariadbEventSqlGenerator；原文按项目约定保留待清理。
+//    @Override
+//    public String eventStatusClause(DBEvent event) {
+//        String status = event.getEventStatus();
+//        if (StringUtil.isBlank(status)) {
+//            return null;
+//        }
+//        if (StringUtil.equalsIgnoreCase(status, "ENABLED")) {
+//            return "ENABLE";
+//        }
+//        if (StringUtil.equalsIgnoreCase(status, "DISABLED")) {
+//            return "DISABLE";
+//        }
+//        if (StringUtil.containsIgnoreCase(status, "SLAVE")) {
+//            return "DISABLE ON SLAVE";
+//        }
+//        return status.toUpperCase();
+//    }
+
+// SQL 生成已移至 MariadbEventSqlGenerator；原文按项目约定保留待清理。
+//    @Override
+//    public String eventCreateSql(DBEventCreateParam<?> param) {
+//        return this.eventDefinitionSql("CREATE", param);
+//    }
+
+// SQL 生成已移至 MariadbEventSqlGenerator；原文按项目约定保留待清理。
+//    @Override
+//    public String eventAlertSql(DBEventAlertParam<?> param) {
+//        return this.eventDefinitionSql("ALTER", param);
+//    }
+
+    @Override
+    public void createEvent(DBEventCreateParam<?> param) {
+        this.executeSqlSimple(param.getDbName(), param.getSchema(), MariadbEventSqlGenerator.generateCreateSql(param));
+    }
+
+    @Override
+    public void alertEvent(DBEventAlertParam<?> param) {
+        this.executeSqlSimple(param.getDbName(), param.getSchema(), MariadbEventSqlGenerator.generateAlertSql(param));
+    }
+
+    @Override
+    public void renameEvent(DBRenameParam param) {
+        String database = param.getDbName();
+        String schema = param.getSchema();
+        String oldEventName = param.getName();
+        String newEventName = param.getNewName();
+        String dbName = this.scopeOf(database, schema);
+        String sql = MariadbEventSqlGenerator.generateRenameSql(dbName, oldEventName, newEventName);
+        this.executeSqlSimple(database, schema, sql);
+    }
+
+    @Override
+    public void cloneEvent(DBCloneParam param) {
+        String database = param.getDbName();
+        String schema = param.getSchema();
+        String eventName = param.getName();
+        String newEventName = param.getNewName();
+        DBEvent sourceEvent = this.newEventInstance();
+        sourceEvent.setDbName(database);
+        sourceEvent.setSchema(schema);
+        sourceEvent.setName(eventName);
+        String createSql = this.showCreateEvent(sourceEvent);
+        String dbName = this.scopeOf(database, schema);
+        String sql = MariadbEventSqlGenerator.generateCloneSql(createSql, dbName, eventName, newEventName);
+        this.executeSqlSimple(database, schema, sql);
+    }
+
+    @Override
+    public void dropEvent(DBEvent event) {
+        String sql = MariadbEventSqlGenerator.generateDropSql(event);
+        this.executeSqlSimple(event.getDbName(), event.getSchema(), sql);
     }
 
 }

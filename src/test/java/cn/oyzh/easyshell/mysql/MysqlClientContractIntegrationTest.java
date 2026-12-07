@@ -55,6 +55,7 @@ import static org.junit.Assert.assertTrue;
 import cn.oyzh.fx.db.param.DBCloneParam;
 import cn.oyzh.fx.db.param.DBObjectParam;
 import cn.oyzh.fx.db.param.DBRenameParam;
+import cn.oyzh.easyshell.mysql.generator.event.MysqlEventSqlGenerator;
 import cn.oyzh.fx.db.param.DBRoutineParamSelectParam;
 
 /**
@@ -312,7 +313,7 @@ public class MysqlClientContractIntegrationTest {
         DBEvent selected = client.selectEvent(client.eventParam(DATABASE, null, eventName));
         assertNotNull(selected);
         assertTrue(client.eventSize(DATABASE, null) >= 1);
-        assertTrue(client.eventCreateSql(createParam).toUpperCase().contains("CREATE"));
+        assertTrue(MysqlEventSqlGenerator.generateCreateSql(createParam).toUpperCase().contains("CREATE"));
         assertTrue(client.showCreateEvent(client.event(DATABASE, null, eventName)).toUpperCase().contains("EVENT"));
 
         selected.setDefinition("UPDATE `" + tableName + "` SET `name` = 'changed'");
@@ -321,7 +322,7 @@ public class MysqlClientContractIntegrationTest {
         System.out.println("DEBUG-EV type=" + selected.getType() + " at=" + selected.getExecuteAt()
                 + " status=" + selected.getEventStatus() + " oncompl=" + selected.getOnCompletion()
                 + " iv=" + selected.getIntervalValue() + " if=" + selected.getIntervalField());
-        System.out.println("DEBUG-ALERT=" + client.eventAlertSql(alertParam).replace("\n", " | "));
+        System.out.println("DEBUG-ALERT=" + MysqlEventSqlGenerator.generateAlertSql(alertParam).replace("\n", " | "));
         client.alertEvent(alertParam);
         assertNotNull(client.selectEvent(new DBEventSelectParam(DATABASE, null, eventName)));
 

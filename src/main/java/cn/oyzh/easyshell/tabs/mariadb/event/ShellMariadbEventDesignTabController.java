@@ -31,6 +31,7 @@ import cn.oyzh.fx.plus.window.StageManager;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.beans.value.ObservableValue;
+import cn.oyzh.easyshell.mariadb.generator.event.MariadbEventSqlGenerator;
 import javafx.fxml.FXML;
 
 
@@ -700,11 +701,11 @@ public class ShellMariadbEventDesignTabController extends RichTabController {
             }
             DBEventCreateParam<MariadbEvent> param = new DBEventCreateParam<>(this.dbItem.dbName(), null);
             param.setEvent(tempEvent);
-            sql = this.dbItem.client().eventCreateSql(param);
+            sql = MariadbEventSqlGenerator.generateCreateSql(param);
         } else {
             DBEventAlertParam<MariadbEvent> param = new DBEventAlertParam<>(this.dbItem.dbName(), null);
             param.setEvent(tempEvent);
-            sql = this.dbItem.client().eventAlertSql(param);
+            sql = MariadbEventSqlGenerator.generateAlertSql(param);
         }
         this.preview.text(sql);
     }

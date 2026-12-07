@@ -435,6 +435,59 @@ public class DBClientScopeArchitectureTest {
     }
 
     /**
+     * 事件 DDL 与 MySQL 数据字典查询只由 MySQL/MariaDB 客户端实现，其他方言继承 DBClient 的不支持兜底
+     */
+    @Test
+    public void testMysqlSpecificEventMethodsOnlyInMysqlClients() {
+        List<String> methods = List.of("selectEvent", "selectEvents", "showCreateEvent", "eventSize",
+                "createEvent", "alertEvent", "renameEvent", "cloneEvent", "dropEvent");
+        List<String> sqlMethods = List.of("eventDefinitionSql", "eventIntervalClause", "eventStatusClause",
+                "eventCreateSql", "eventAlertSql");
+        for (Class<?> client : List.of(cn.oyzh.easyshell.mysql.ShellMysqlClient.class,
+                cn.oyzh.easyshell.mariadb.ShellMariadbClient.class)) {
+            List<String> declared = Stream.of(client.getDeclaredMethods()).map(Method::getName).toList();
+            for (String name : methods) {
+                assertTrue(client.getSimpleName() + " 缺少事件实现 " + name, declared.contains(name));
+            }
+            for (String name : sqlMethods) {
+                assertFalse(client.getSimpleName() + " 不应持有事件 SQL 生成方法 " + name,
+                        declared.contains(name));
+            }
+        }
+        for (Class<?> client : CLIENTS.subList(2, CLIENTS.size())) {
+            List<String> declared = Stream.of(client.getDeclaredMethods()).map(Method::getName).toList();
+            for (String name : methods) {
+                assertFalse(client.getSimpleName() + " 不应实现 MySQL 专属事件方法 " + name,
+                        declared.contains(name));
+            }
+        }
+        List<String> dbClientMethods = Stream.of(DBClient.class.getDeclaredMethods())
+                .map(Method::getName).toList();
+        for (String name : sqlMethods) {
+            assertFalse("DBClient 不应声明事件 SQL 生成方法 " + name, dbClientMethods.contains(name));
+        }
+    }
+
+    /**
+     * 事件 SQL 生成必须由 DBSqlGenerator 子类提供，客户端只调用生成结果执行
+     */
+    @Test
+    public void testEventSqlGenerationLivesInGenerators() throws Exception {
+        for (String className : List.of(
+                "cn.oyzh.easyshell.mysql.generator.event.MysqlEventSqlGenerator",
+                "cn.oyzh.easyshell.mariadb.generator.event.MariadbEventSqlGenerator")) {
+            Class<?> generator = Class.forName(className);
+            assertTrue(className + " 应继承 DBSqlGenerator",
+                    cn.oyzh.fx.db.DBSqlGenerator.class.isAssignableFrom(generator));
+            List<String> declared = Stream.of(generator.getDeclaredMethods()).map(Method::getName).toList();
+            for (String name : List.of("generateCreateSql", "generateAlertSql",
+                    "generateRenameSql", "generateCloneSql", "generateDropSql")) {
+                assertTrue(className + " 缺少 " + name, declared.contains(name));
+            }
+        }
+    }
+
+    /**
      * 「不存在则跳过」删除入口：必须全部由 {@link DBClient} 提供，方言按需覆写。
      */
     @Test
