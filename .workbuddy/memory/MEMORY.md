@@ -26,6 +26,12 @@
 - **终端 `use` 必须只写一个维度**：`DBUseTerminalCommandHandler` 曾把同一名称同时写进 `setSchema` 与 `setDbName`，模式级方言（SQL Server/PG）随后会拿模式名当库名，`show tables` 直接报 `Cannot open database`（旧 `scopeKey` 同键碰撞掩盖了它，去歧义后暴露）。现由 `DBTerminalUtil#resolveScope` 按真实对象判定：命中库列表→库、命中模式列表→模式、两表皆空才退回方言 `scopeLevel()`；切库时用 `DBClient#defaultSchema(db)`（SQL Server 用连接的 `getSchema()`，即 `SELECT SCHEMA_NAME()`）恢复会话默认模式，切模式时不动库。
 - **终端作用域必须取节点自身维度**：`ShellTerminalTargets#scope()` 不能直接取 `item.dbName()`——模式节点没有库维度，沿父链会拿到所属库名，把库名写进 `schema` 字段（提示符看起来「没有模式」，`qualifySchema` 也按库名补模式）。正确做法是 `item.schema()` 优先、否则 `item.dbName()`；库与模式分层的方言（SQL Server/PG）另由 `ShellTerminalTarget#database()` 提供库维度，SQL Server 终端 `init(client, database, schema)` 两者都记。造树节点做单测时子节点要加到 `unfilteredChildren()`（`getChildren()` 是 filtered 只读视图）。
 - `DBConnManager#scopeKey` 已修：分隔符改为始终保留（`blankToDefault(db,"") + SEP + blankToDefault(schema,"")`）。旧实现单边为空时直接用该名称做键，导致 `(db, null)` 与 `(null, db)` 同键——把模式名误填进库名位置时会静默复用另一侧连接（SQL Server 降级为按库划分后这层巧合失效，才暴露出多处 `Param(schema, schema, obj)` 写法）。现在只剩 PostgreSQL 走 `scopeConnections`，键已无歧义。
+- **生成列（虚拟列）必须三层一起对齐，缺一层就会出现「保存被拦 / DDL 写坏」**：①元数据读取要把表达式写进 `generatedExpression`（`DBColumn#isInvalid()` 要求生成列必须有表达式，否则表设计页保存被拦，提示为「列「X」配置不完整」）；②设计页额外面板要有「字段类型(普通列/生成列)+表达式+存储方式」控件，并把默认值/自增/时间戳按互斥隐藏；③建表/改表生成器要输出 `GENERATED ALWAYS AS (...) STORED|VIRTUAL` 且**不能**把表达式当 `DEFAULT`。PostgreSQL 的读取口：`pg_attribute.attgenerated`（`s`=STORED、`v`=VIRTUAL，18 起才有 v）+ `pg_attrdef` 表达式（`pg_get_expr`）；`INFORMATION_SCHEMA.COLUMNS.GENERATION_EXPRESSION` 用于查询结果补元数据。PG 的 ALTER 限制：`SET EXPRESSION AS (...)` 只能改**已是生成列**的表达式（17 起，可保留索引与注释），普通列↔生成列互转和 STORED↔VIRTUAL 只能 `DROP COLUMN ..., ADD COLUMN ...`（重建后要补 `COMMENT ON COLUMN`）。
+
+## easyshell 界面文案约定
+
+- **表设计页校验提示必须带具体对象名称**：九种方言的表设计页共用 `ShellDBInvalidUtil`（`invalidColumn/Index/ForeignKey/Trigger/Check`，参数为对象 + 设计页列表），由它拼名称、名称缺失时退回行号；文案在 `ShellI18nHelper.invalidColumn(String)` 等 5 个带参方法 + `unnamedRow(int)`。不要退回无参数的 `I18nHelper.invalidXxx()`（守卫测试 `TableDesignInvalidMessageArchitectureTest` 会失败）。
+- easyshell 侧带参文案用 `%1$s` + `ShellI18nHelper.text(key, args)`（`String.format`），资源在 `src/main/resources/i18n_*.properties`：**latin-1 + `\uXXXX`、8 种语言键集合必须一致、占位符必须一致**（`I18nResourceIntegrityTest` 会校验）。措辞要覆盖方言差异，例如索引不能写「类型」（DB2 只要求名称+字段，H2/SQLite 要求名称+创建定义）。
 
 ## base-i18n 文案约定（跨仓库，base 仓库）
 

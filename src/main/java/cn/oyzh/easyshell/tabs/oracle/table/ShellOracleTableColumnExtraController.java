@@ -14,6 +14,7 @@ import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import cn.oyzh.fx.plus.information.MessageBox;
+import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.fxml.FXML;
 
@@ -189,6 +190,14 @@ public class ShellOracleTableColumnExtraController extends SubTabController {
      */
     private boolean ignoreChanged = false;
 
+    /**
+     * 字段类型监听器
+     * <p>
+     * 必须持有同一个监听器实例：方法引用每次求值都是新对象，取不到旧监听器也就移除不掉，
+     * 会在切换字段时不断累积。
+     */
+    private final ChangeListener<String> typeListener = this::listenColumnTypeChanged;
+
     @Override
     protected void bindListeners() {
         super.bindListeners();
@@ -222,17 +231,25 @@ public class ShellOracleTableColumnExtraController extends SubTabController {
     public void init(OracleColumn column, ShellOracleClient dbClient) {
         // 移除旧的监听器
         if (this.column != null) {
-            this.column.typeProperty().removeListener(this::listenColumnTypeChanged);
+            this.column.typeProperty().removeListener(this.typeListener);
         }
         if (column == null) {
             return;
         }
         this.column = column;
         this.dbClient = dbClient;
-        // 初始化自动递增类型下拉选项
-        this.autoIncrementType.init(DBDialect.ORACLE);
-        this.doInit();
-        column.typeProperty().addListener(this::listenColumnTypeChanged);
+        // 重置下拉选项会触发值变化事件，此处必须屏蔽变更回调，
+        // 否则会拿上一个字段的控件状态（默认值、自增、键长度等）回写进新字段：
+        // 表现为「点一下该行就变成已变更」，同时字段属性被悄悄改掉
+        this.ignoreChanged = true;
+        try {
+            // 初始化自动递增类型下拉选项
+            this.autoIncrementType.init(DBDialect.ORACLE);
+            this.doInit();
+        } finally {
+            this.ignoreChanged = false;
+        }
+        column.typeProperty().addListener(this.typeListener);
     }
 
     /**

@@ -5802,4 +5802,68 @@ public class ShellI18nHelper {
         return text("shell.driver.protocol.installDone", name, version);
     }
 
+    /*
+     * 表设计页无效项提示：只报「有无效项」用户不知道该改哪一行，必须带上具体对象名称
+     */
+
+    /**
+     * 获取无效列提示
+     *
+     * @param name 列名称，名称缺失时由调用方传入行号提示
+     * @return 结果字符串
+     */
+    public static String invalidColumn(String name) {
+        return text("shell.db.invalidColumn", name);
+    }
+
+    /**
+     * 获取无效索引提示
+     *
+     * @param name 索引名称，名称缺失时由调用方传入行号提示
+     * @return 结果字符串
+     */
+    public static String invalidIndex(String name) {
+        return text("shell.db.invalidIndex", name);
+    }
+
+    /**
+     * 获取无效外键提示
+     *
+     * @param name 外键名称，名称缺失时由调用方传入行号提示
+     * @return 结果字符串
+     */
+    public static String invalidForeignKey(String name) {
+        return text("shell.db.invalidForeignKey", name);
+    }
+
+    /**
+     * 获取无效触发器提示
+     *
+     * @param name 触发器名称，名称缺失时由调用方传入行号提示
+     * @return 结果字符串
+     */
+    public static String invalidTrigger(String name) {
+        return text("shell.db.invalidTrigger", name);
+    }
+
+    /**
+     * 获取无效检查约束提示
+     *
+     * @param name 检查约束名称，名称缺失时由调用方传入行号提示
+     * @return 结果字符串
+     */
+    public static String invalidCheck(String name) {
+        return text("shell.db.invalidCheck", name);
+    }
+
+    /**
+     * 获取未命名对象的行号提示
+     *
+     * @param row 行号，从 1 开始
+     * @return 结果字符串
+     */
+    public static String unnamedRow(int row) {
+        return text("shell.db.unnamedRow", row);
+    }
+
 }

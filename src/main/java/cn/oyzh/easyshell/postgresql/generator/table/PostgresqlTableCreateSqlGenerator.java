@@ -174,10 +174,18 @@ public class PostgresqlTableCreateSqlGenerator extends DBSqlGenerator {
             // PostgreSQL自增列使用 IDENTITY（SERIAL 系列类型本身即自增，不能再叠加 IDENTITY）
             boolean isIdentity = column.supportAutoIncrement() && column.isAutoIncrement()
                     && serialType == null;
+            // 生成列：表达式与普通列默认值互斥，必须输出 GENERATED ALWAYS AS (...) STORED/VIRTUAL
+            boolean generated = column.isGenerated() && StringUtil.isNotBlank(column.getGeneratedExpression());
 
-            // 默认值（PostgreSQL自增列不能有DEFAULT约束）
-            if (!isIdentity && serialType == null && column.getDefaultValueFix() != null) {
+            // 默认值（PostgreSQL自增列与生成列都不能有DEFAULT约束）
+            if (!generated && !isIdentity && serialType == null && column.getDefaultValueFix() != null) {
                 builder.append(" DEFAULT ").append(column.getDefaultValueFix());
+            }
+
+            // 生成列定义
+            if (generated) {
+                builder.append(" GENERATED ALWAYS AS (").append(column.getGeneratedExpression()).append(") ")
+                        .append(StringUtil.blankToDefault(column.getGeneratedStorage(), PostgresqlColumn.STORAGE_STORED));
             }
 
             // 可为null
@@ -188,7 +196,7 @@ public class PostgresqlTableCreateSqlGenerator extends DBSqlGenerator {
             }
 
             // SERIAL系列已在类型定义中体现，其余自增列使用GENERATED ... AS IDENTITY
-            if (isIdentity) {
+            if (isIdentity && !generated) {
                 builder.append(" ").append(this.identityClause(column));
             }
 

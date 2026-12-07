@@ -151,9 +151,16 @@ public class ShellDamengTableColumnExtraController extends SubTabController {
         }
         this.column = column;
         this.dbClient = dbClient;
-        // 初始化自动递增类型下拉选项
-        this.autoIncrementType.init(DBDialect.DAMENG);
-        this.doInit();
+        // 重置下拉选项会触发值变化事件，此处必须屏蔽变更回调，
+        // 否则会拿上一个字段的控件状态（默认值、自增、键长度等）回写进新字段，并直接标记为已变更
+        this.ignoreChanged = true;
+        try {
+            // 初始化自动递增类型下拉选项
+            this.autoIncrementType.init(DBDialect.DAMENG);
+            this.doInit();
+        } finally {
+            this.ignoreChanged = false;
+        }
         if (column != null) {
             column.typeProperty().addListener(this.typeListener);
         }

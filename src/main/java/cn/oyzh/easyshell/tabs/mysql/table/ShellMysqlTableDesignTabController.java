@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.mysql.table;
 
+import cn.oyzh.easyshell.db.ShellDBInvalidUtil;
 import cn.oyzh.easyshell.db.ShellDBModelUtil;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
@@ -360,7 +361,7 @@ public class ShellMysqlTableDesignTabController extends ParentTabController {
             for (MysqlColumn column : this.columnTable.getItems()) {
                 if (column.isInvalid()) {
                     this.tabPane.selectTab("columnTab");
-                    MessageBox.warn(I18nHelper.invalidColumn(), this.getWindow());
+                    MessageBox.warn(ShellDBInvalidUtil.invalidColumn(column, this.columnTable.getItems()), this.getWindow());
                     return;
                 }
             }
@@ -369,7 +370,7 @@ public class ShellMysqlTableDesignTabController extends ParentTabController {
             for (MysqlIndex index : this.indexTable.getItems()) {
                 if (index.isInvalid()) {
                     this.tabPane.selectTab("indexTab");
-                    MessageBox.warn(I18nHelper.invalidIndex(), this.getWindow());
+                    MessageBox.warn(ShellDBInvalidUtil.invalidIndex(index, this.indexTable.getItems()), this.getWindow());
                     return;
                 }
             }
@@ -378,7 +379,7 @@ public class ShellMysqlTableDesignTabController extends ParentTabController {
             for (MysqlForeignKey foreignKey : this.foreignKeyTable.getItems()) {
                 if (foreignKey.isInvalid()) {
                     this.tabPane.selectTab("foreignKeyTab");
-                    MessageBox.warn(I18nHelper.invalidForeignKey(), this.getWindow());
+                    MessageBox.warn(ShellDBInvalidUtil.invalidForeignKey(foreignKey, this.foreignKeyTable.getItems()), this.getWindow());
                     return;
                 }
             }
@@ -387,7 +388,7 @@ public class ShellMysqlTableDesignTabController extends ParentTabController {
             for (MysqlTrigger trigger : this.triggerTable.getItems()) {
                 if (trigger.isInvalid()) {
                     this.tabPane.selectTab("triggerTab");
-                    MessageBox.warn(I18nHelper.invalidTrigger(), this.getWindow());
+                    MessageBox.warn(ShellDBInvalidUtil.invalidTrigger(trigger, this.triggerTable.getItems()), this.getWindow());
                     return;
                 }
             }
@@ -397,7 +398,7 @@ public class ShellMysqlTableDesignTabController extends ParentTabController {
                 for (MysqlCheck check : this.checkTable.getItems()) {
                     if (check.isInvalid()) {
                         this.tabPane.selectTab("checkTab");
-                        MessageBox.warn(I18nHelper.invalidCheck(), this.getWindow());
+                        MessageBox.warn(ShellDBInvalidUtil.invalidCheck(check, this.checkTable.getItems()), this.getWindow());
                         return;
                     }
                 }

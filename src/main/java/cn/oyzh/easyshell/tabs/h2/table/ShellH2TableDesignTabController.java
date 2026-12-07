@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.h2.table;
 
+import cn.oyzh.easyshell.db.ShellDBInvalidUtil;
 import cn.oyzh.easyshell.db.ShellDBModelUtil;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
@@ -644,35 +645,35 @@ public class ShellH2TableDesignTabController extends ParentTabController {
             for (H2Column column : this.columnTable.getItems()) {
                 if (column.isInvalid()) {
                     this.tabPane.selectTab("columnTab");
-                    MessageBox.warn(I18nHelper.invalidColumn(), this.getWindow());
+                    MessageBox.warn(ShellDBInvalidUtil.invalidColumn(column, this.columnTable.getItems()), this.getWindow());
                     return;
                 }
             }
             for (H2Index index : this.indexTable.getItems()) {
                 if (!index.isDeleted() && index.isInvalid()) {
                     this.tabPane.selectTab("indexTab");
-                    MessageBox.warn(I18nHelper.invalidIndex(), this.getWindow());
+                    MessageBox.warn(ShellDBInvalidUtil.invalidIndex(index, this.indexTable.getItems()), this.getWindow());
                     return;
                 }
             }
             for (H2Trigger trigger : this.triggerTable.getItems()) {
                 if (!trigger.isDeleted() && trigger.isInvalid()) {
                     this.tabPane.selectTab("triggerTab");
-                    MessageBox.warn(I18nHelper.invalidTrigger(), this.getWindow());
+                    MessageBox.warn(ShellDBInvalidUtil.invalidTrigger(trigger, this.triggerTable.getItems()), this.getWindow());
                     return;
                 }
             }
             for (H2ForeignKey foreignKey : this.foreignKeyTable.getItems()) {
                 if (!foreignKey.isDeleted() && foreignKey.isInvalid()) {
                     this.tabPane.selectTab("foreignKeyTab");
-                    MessageBox.warn(I18nHelper.invalidForeignKey(), this.getWindow());
+                    MessageBox.warn(ShellDBInvalidUtil.invalidForeignKey(foreignKey, this.foreignKeyTable.getItems()), this.getWindow());
                     return;
                 }
             }
             for (H2Check check : this.checkTable.getItems()) {
                 if (!check.isDeleted() && check.isInvalid()) {
                     this.tabPane.selectTab("checkTab");
-                    MessageBox.warn(I18nHelper.invalidCheck(), this.getWindow());
+                    MessageBox.warn(ShellDBInvalidUtil.invalidCheck(check, this.checkTable.getItems()), this.getWindow());
                     return;
                 }
             }

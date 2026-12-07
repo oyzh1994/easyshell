@@ -1369,7 +1369,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                         .append(" ").append(serial ? serialType : type);
                 if (generatedColumn) {
                     builder.append(" GENERATED ALWAYS AS (").append(defaultValue).append(") ")
-                            .append(StringUtil.equalsIgnoreCase(generated, "v") ? "VIRTUAL" : "STORED");
+                            .append(this.generatedStorage(generated));
                 } else if (StringUtil.isNotBlank(defaultValue) && !serial) {
                     builder.append(" DEFAULT ").append(defaultValue);
                 }
@@ -2469,8 +2469,11 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 String identity = resultSet.getString("IDENTITY");
                 String generated = resultSet.getString("GENERATED");
                 String serialSequence = resultSet.getString("SERIAL_SEQUENCE");
+                // 生成列：pg_attribute.attgenerated 为 s（STORED）或 v（VIRTUAL），表达式存在 pg_attrdef 中
+                boolean generatedColumn = StringUtil.isNotBlank(generated);
+                String generatedExpression = generatedColumn && def != null ? def.toString() : null;
                 // 自动递增
-                boolean nextValDefault = this.isNextValDefault(def == null ? null : def.toString());
+                boolean nextValDefault = !generatedColumn && this.isNextValDefault(def == null ? null : def.toString());
                 boolean autoIncrement = StringUtil.isNotBlank(identity) || nextValDefault;
                 String serialType = StringUtil.isBlank(identity) && nextValDefault
                         && StringUtil.isNotBlank(serialSequence)
@@ -2484,12 +2487,19 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 column.setSchema(schema);
                 column.setDbName(database);
                 column.setComment(comment);
-                column.setDefaultValue(def);
+                // 生成列的默认值槽位存放的是生成表达式，不能当作 DEFAULT 输出
+                column.setDefaultValue(generatedColumn ? null : def);
                 column.setPosition(position);
                 column.setTableName(tableName);
                 column.setNullable(!notNull);
                 column.setAutoIncrement(autoIncrement);
-                column.setGenerated(StringUtil.isNotBlank(generated));
+                column.setGenerated(generatedColumn);
+                if (generatedColumn) {
+                    column.setGeneratedExpression(generatedExpression);
+                    column.setGeneratedStorage(this.generatedStorage(generated));
+                    // 补齐虚拟列标记并清理与生成列互斥的属性
+                    column.normalizeGeneratedAttributes();
+                }
                 if (StringUtil.equalsIgnoreCase(identity, "a")) {
                     column.setAutoIncrementType("GENERATED ALWAYS");
                 } else if (serialType != null) {
@@ -2559,6 +2569,20 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      */
     private boolean isNextValDefault(String defaultValue) {
         return StringUtil.startWithIgnoreCase(defaultValue == null ? null : defaultValue.trim(), "nextval(");
+    }
+
+    /**
+     * 解析生成列的存储方式。
+     * <p>
+     * {@code pg_attribute.attgenerated} 的取值：{@code s} 表示 STORED，{@code v} 表示 VIRTUAL（PostgreSQL 18 起）。
+     *
+     * @param generated 元数据中的生成列标记
+     * @return 存储方式
+     */
+    private String generatedStorage(String generated) {
+        return StringUtil.equalsIgnoreCase(generated, "v")
+                ? PostgresqlColumn.STORAGE_VIRTUAL
+                : PostgresqlColumn.STORAGE_STORED;
     }
 
     /**

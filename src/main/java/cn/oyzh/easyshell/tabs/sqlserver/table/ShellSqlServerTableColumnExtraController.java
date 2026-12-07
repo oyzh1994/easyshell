@@ -13,6 +13,7 @@ import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import cn.oyzh.fx.plus.information.MessageBox;
+import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.fxml.FXML;
 
@@ -200,6 +201,14 @@ public class ShellSqlServerTableColumnExtraController extends SubTabController {
      */
     private boolean ignoreChanged = false;
 
+    /**
+     * 字段类型监听器
+     * <p>
+     * 必须持有同一个监听器实例：方法引用每次求值都是新对象，取不到旧监听器也就移除不掉，
+     * 会在切换字段时不断累积。
+     */
+    private final ChangeListener<String> typeListener = this::listenColumnTypeChanged;
+
     @Override
     protected void bindListeners() {
         super.bindListeners();
@@ -232,7 +241,7 @@ public class ShellSqlServerTableColumnExtraController extends SubTabController {
     public void init(SqlServerColumn column, ShellSqlServerClient dbClient) {
         // 移除旧的监听器
         if (this.column != null) {
-            this.column.typeProperty().removeListener(this::listenColumnTypeChanged);
+            this.column.typeProperty().removeListener(this.typeListener);
         }
         if (column == null) {
             return;
@@ -240,7 +249,7 @@ public class ShellSqlServerTableColumnExtraController extends SubTabController {
         this.column = column;
         this.dbClient = dbClient;
         this.doInit();
-        column.typeProperty().addListener(this::listenColumnTypeChanged);
+        column.typeProperty().addListener(this.typeListener);
     }
 
     /**

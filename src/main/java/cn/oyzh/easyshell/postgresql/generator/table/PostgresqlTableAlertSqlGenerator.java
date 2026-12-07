@@ -211,6 +211,33 @@ public class PostgresqlTableAlertSqlGenerator extends DBSqlGenerator {
         // 修改字段
         for (DBColumn column : param.getColumns()) {
             if (DBObjectList.isChanged(column)) {
+                PostgresqlColumn pgColumn = (PostgresqlColumn) column;
+                // 普通列与生成列互转、生成列存储方式变更都无法原地完成，只能删除后按新定义重建
+                if (pgColumn.requiresGeneratedColumnRebuild()) {
+                    builder = new StringBuilder();
+                    builder.append("ALTER TABLE ")
+                            .append(fullName)
+                            .append(" DROP COLUMN ")
+                            .append(DBUtil.wrap(column.getName(), this.getDialect()))
+                            .append(", ADD COLUMN ")
+                            .append(DBUtil.wrap(column.getName(), this.getDialect()));
+                    this.appendColumnType(builder, column, true);
+                    builder.append(";");
+                    this.sqlList.add(builder.toString());
+                    continue;
+                }
+                // 生成列表达式变更：SET EXPRESSION 原位修改，可保留索引与注释（PostgreSQL 17 起支持）
+                if (column.isGenerated() && column.isGeneratedExpressionChanged()) {
+                    builder = new StringBuilder();
+                    builder.append("ALTER TABLE ")
+                            .append(fullName)
+                            .append(" ALTER COLUMN ")
+                            .append(DBUtil.wrap(column.getName(), this.getDialect()))
+                            .append(" SET EXPRESSION AS (")
+                            .append(column.getGeneratedExpression())
+                            .append(");");
+                    this.sqlList.add(builder.toString());
+                }
                 String targetSerialType = ((PostgresqlColumn) column).getSerialType();
                 boolean isSerial = targetSerialType != null;
                 boolean isIdentity = column.isAutoIncrement() && !isSerial;
@@ -247,10 +274,10 @@ public class PostgresqlTableAlertSqlGenerator extends DBSqlGenerator {
                     builder.append(";");
                     this.sqlList.add(builder.toString());
                 }
-                // 切换自增模式时清理旧的IDENTITY或序列默认值
-                boolean dropDefault = column.isDefaultValueChanged()
+                // 切换自增模式时清理旧的IDENTITY或序列默认值（生成列没有默认值）
+                boolean dropDefault = !column.isGenerated() && (column.isDefaultValueChanged()
                         || (((PostgresqlColumn) column).wasAutoIncrement() && !(isSerial && ((PostgresqlColumn) column).wasSerialAutoIncrement()))
-                        || (isIdentity && column.getDefaultValue() != null);
+                        || (isIdentity && column.getDefaultValue() != null));
                 if (dropDefault) {
                     builder = new StringBuilder();
                     builder.append("ALTER TABLE ")
@@ -297,10 +324,11 @@ public class PostgresqlTableAlertSqlGenerator extends DBSqlGenerator {
             }
         }
 
-        // 注释
+        // 注释（重建的生成列会丢掉原注释，需一并重建）
         for (DBColumn column : param.getColumns()) {
+            boolean rebuilt = column instanceof PostgresqlColumn pg && pg.requiresGeneratedColumnRebuild();
             if (DBObjectList.isChanged(column) || DBObjectList.isCreated(column)) {
-                if (column.hasComment() && (column.isCommentChanged() || DBObjectList.isCreated(column))) {
+                if (column.hasComment() && (column.isCommentChanged() || DBObjectList.isCreated(column) || rebuilt)) {
                     StringBuilder commentBuilder = new StringBuilder();
                     commentBuilder.append("COMMENT ON COLUMN ")
                             .append(DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect()))
@@ -519,7 +547,12 @@ public class PostgresqlTableAlertSqlGenerator extends DBSqlGenerator {
         boolean isSerial = serialType != null;
         boolean isIdentity = column.supportAutoIncrement() && column.isAutoIncrement()
                 && !isSerial;
-        if (!isIdentity && !isSerial && column.getDefaultValueFix() != null) {
+        // 生成列：表达式替代默认值输出
+        boolean generated = column.isGenerated() && StringUtil.isNotBlank(column.getGeneratedExpression());
+        if (generated) {
+            builder.append(" GENERATED ALWAYS AS (").append(column.getGeneratedExpression()).append(") ")
+                    .append(StringUtil.blankToDefault(column.getGeneratedStorage(), PostgresqlColumn.STORAGE_STORED));
+        } else if (!isIdentity && !isSerial && column.getDefaultValueFix() != null) {
             builder.append(" DEFAULT ").append(column.getDefaultValueFix());
         }
         if (column.isNullable()) {
@@ -527,7 +560,7 @@ public class PostgresqlTableAlertSqlGenerator extends DBSqlGenerator {
         } else {
             builder.append(" NOT NULL");
         }
-        if (isIdentity && created) {
+        if (isIdentity && created && !generated) {
             builder.append(" ").append(this.identityClause(column));
         }
     }

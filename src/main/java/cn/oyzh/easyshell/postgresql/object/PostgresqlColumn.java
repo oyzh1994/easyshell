@@ -21,6 +21,16 @@ import cn.oyzh.fx.db.util.DBUtil;
 public class PostgresqlColumn extends ShellDBColumnBase implements DBColumn, ObjectCopier<PostgresqlColumn> {
 
     /**
+     * 生成列存储方式：落盘存储
+     */
+    public static final String STORAGE_STORED = "STORED";
+
+    /**
+     * 生成列存储方式：读取时计算（PostgreSQL 18 起支持）
+     */
+    public static final String STORAGE_VIRTUAL = "VIRTUAL";
+
+    /**
      * 构造PostgreSQL数据库字段
      */
     public PostgresqlColumn() {
@@ -165,6 +175,55 @@ public class PostgresqlColumn extends ShellDBColumnBase implements DBColumn, Obj
         return this.isAutoIncrement()
                 && !this.isSerialAutoIncrement()
                 && StringUtil.containsIgnoreCase(StringUtil.blankToDefault(this.getAutoIncrementType(), ""), "ALWAYS");
+    }
+
+    /**
+     * PostgreSQL 12 起支持生成列（{@code GENERATED ALWAYS AS (...) STORED}），
+     * 18 起支持虚生成列，因此设计页需要提供生成列相关属性。
+     *
+     * @return 支持返回 {@code true}
+     */
+    @Override
+    public boolean supportGenerated() {
+        return true;
+    }
+
+    /**
+     * 是否需要删除并重建生成列。
+     * <p>
+     * PostgreSQL 的 {@code SET EXPRESSION} 只能作用于已经是生成列的字段，普通列无法原地转成生成列；
+     * STORED/VIRTUAL 存储方式也不能通过 ALTER 修改。因此这两类变更只能删除后重建。
+     *
+     * @return 结果
+     */
+    public boolean requiresGeneratedColumnRebuild() {
+        if (this.isCreated() || this.isDeleted()) {
+            return false;
+        }
+        return this.isGeneratedChanged()
+                || (this.isGenerated() && this.isGeneratedStorageChanged());
+    }
+
+    /**
+     * 清理普通列与生成列互斥的属性。
+     * <p>
+     * 生成列不允许默认值、自增与「按当前时间戳更新」，存储方式缺省为 STORED；
+     * 普通列则必须清掉生成列表达式与存储方式，否则建表/改表时会带上残留的生成子句。
+     */
+    public void normalizeGeneratedAttributes() {
+        if (this.isGenerated()) {
+            this.setAutoIncrement(false);
+            this.setDefaultValue(null);
+            this.setUpdateOnCurrentTimestamp(false);
+            if (StringUtil.isBlank(this.getGeneratedStorage())) {
+                this.setGeneratedStorage(STORAGE_STORED);
+            }
+            this.setVirtual(StringUtil.equalsIgnoreCase(this.getGeneratedStorage(), STORAGE_VIRTUAL));
+        } else {
+            this.setGeneratedExpression(null);
+            this.setGeneratedStorage(null);
+            this.setVirtual(false);
+        }
     }
 
     @Override

@@ -469,7 +469,7 @@ public class ShellPostgresqlHelper {
         }
         String sql = """
                 SELECT COLUMN_NAME, COLUMN_DEFAULT, IS_NULLABLE, IS_IDENTITY,
-                       IDENTITY_GENERATION, IS_GENERATED
+                       IDENTITY_GENERATION, IS_GENERATED, GENERATION_EXPRESSION
                 FROM INFORMATION_SCHEMA.COLUMNS
                 WHERE TABLE_SCHEMA = ?
                   AND TABLE_NAME = ?
@@ -488,10 +488,18 @@ public class ShellPostgresqlHelper {
                             && StringUtil.containsIgnoreCase(sequence.toString(), "nextval(");
                     boolean identity = "YES".equalsIgnoreCase(resultSet.getString("IS_IDENTITY"));
                     boolean generated = "ALWAYS".equalsIgnoreCase(resultSet.getString("IS_GENERATED"));
+                    String generationExpression = resultSet.getString("GENERATION_EXPRESSION");
                     column.setNullable(!"NO".equalsIgnoreCase(resultSet.getString("IS_NULLABLE")));
-                    column.setDefaultValue(defaultValue);
+                    column.setDefaultValue(generated ? null : defaultValue);
                     column.setAutoIncrement(serial || identity);
                     column.setGenerated(generated);
+                    if (generated) {
+                        column.setGeneratedExpression(generationExpression);
+                        if (StringUtil.isBlank(column.getGeneratedStorage())) {
+                            column.setGeneratedStorage(PostgresqlColumn.STORAGE_STORED);
+                        }
+                        column.normalizeGeneratedAttributes();
+                    }
                     if (identity) {
                         String generation = resultSet.getString("IDENTITY_GENERATION");
                         column.setAutoIncrementType("ALWAYS".equalsIgnoreCase(generation)

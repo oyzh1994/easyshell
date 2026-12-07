@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.tabs.sqlite.table;
 
 import cn.oyzh.easyshell.sqlite.object.SQLiteForeignKey;
 import cn.oyzh.easyshell.sqlite.object.SQLiteCheck;
+import cn.oyzh.easyshell.db.ShellDBInvalidUtil;
 import cn.oyzh.easyshell.db.ShellDBModelUtil;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -639,35 +640,35 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
             for (SQLiteColumn column : this.columnTable.getItems()) {
                 if (column.isInvalid()) {
                     this.tabPane.selectTab("columnTab");
-                    MessageBox.warn(I18nHelper.invalidColumn(), this.getWindow());
+                    MessageBox.warn(ShellDBInvalidUtil.invalidColumn(column, this.columnTable.getItems()), this.getWindow());
                     return;
                 }
             }
             for (SQLiteIndex index : this.indexTable.getItems()) {
                 if (!index.isDeleted() && index.isInvalid()) {
                     this.tabPane.selectTab("indexTab");
-                    MessageBox.warn(I18nHelper.invalidIndex(), this.getWindow());
+                    MessageBox.warn(ShellDBInvalidUtil.invalidIndex(index, this.indexTable.getItems()), this.getWindow());
                     return;
                 }
             }
             for (SQLiteTrigger trigger : this.triggerTable.getItems()) {
                 if (!trigger.isDeleted() && trigger.isInvalid()) {
                     this.tabPane.selectTab("triggerTab");
-                    MessageBox.warn(I18nHelper.invalidTrigger(), this.getWindow());
+                    MessageBox.warn(ShellDBInvalidUtil.invalidTrigger(trigger, this.triggerTable.getItems()), this.getWindow());
                     return;
                 }
             }
             for (SQLiteForeignKey foreignKey : this.foreignKeyTable.getItems()) {
                 if (!foreignKey.isDeleted() && foreignKey.isInvalid()) {
                     this.tabPane.selectTab("foreignKeyTab");
-                    MessageBox.warn(I18nHelper.invalidForeignKey(), this.getWindow());
+                    MessageBox.warn(ShellDBInvalidUtil.invalidForeignKey(foreignKey, this.foreignKeyTable.getItems()), this.getWindow());
                     return;
                 }
             }
             for (SQLiteCheck check : this.checkTable.getItems()) {
                 if (!check.isDeleted() && check.isInvalid()) {
                     this.tabPane.selectTab("checkTab");
-                    MessageBox.warn(I18nHelper.invalidCheck(), this.getWindow());
+                    MessageBox.warn(ShellDBInvalidUtil.invalidCheck(check, this.checkTable.getItems()), this.getWindow());
                     return;
                 }
             }

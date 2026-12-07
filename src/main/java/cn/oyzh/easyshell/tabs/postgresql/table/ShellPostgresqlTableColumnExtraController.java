@@ -5,18 +5,23 @@ import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
 import cn.oyzh.easyshell.fx.db.record.ShellDBAoutoIncrementTypeComboBox;
+import cn.oyzh.easyshell.fx.db.ShellDBColumnKindComboBox;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.fx.db.table.ShellDBDefaultValueTextFiled;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.fx.gui.tabs.SubTabController;
+import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.gui.text.field.NumberTextField;
 import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
+import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import cn.oyzh.fx.plus.information.MessageBox;
+import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.fxml.FXML;
 
 import java.net.URL;
+import java.util.List;
 import java.util.ResourceBundle;
 
 /**
@@ -106,6 +111,42 @@ public class ShellPostgresqlTableColumnExtraController extends SubTabController 
     private FXCheckBox currentTimestamp;
 
     /**
+     * 字段类型组件
+     */
+    @FXML
+    private FXHBox columnKindBox;
+
+    /**
+     * 字段类型（普通列/生成列）
+     */
+    @FXML
+    private ShellDBColumnKindComboBox columnKind;
+
+    /**
+     * 生成列表达式组件
+     */
+    @FXML
+    private FXHBox generatedExpressionBox;
+
+    /**
+     * 生成列表达式
+     */
+    @FXML
+    private ClearableTextField generatedExpression;
+
+    /**
+     * 生成列存储方式组件
+     */
+    @FXML
+    private FXHBox generatedStorageBox;
+
+    /**
+     * 生成列存储方式
+     */
+    @FXML
+    private FXComboBox<String> generatedStorage;
+
+    /**
      * db字段
      */
     private PostgresqlColumn column;
@@ -130,6 +171,16 @@ public class ShellPostgresqlTableColumnExtraController extends SubTabController 
             // 无符号处理
             if (this.unsignedBox.isVisible()) {
                 this.column.setUnsigned(this.unsigned.isSelected());
+            }
+            // 生成列处理
+            if (this.columnKindBox.isVisible()) {
+                boolean generated = this.generatedKindSelected();
+                this.column.setGenerated(generated);
+                if (generated) {
+                    this.column.setGeneratedExpression(this.generatedExpression.getTextTrim());
+                    this.column.setGeneratedStorage(this.generatedStorage.getValue());
+                }
+                this.column.normalizeGeneratedAttributes();
             }
             // 默认值处理
             if (this.defaultValueBox.isVisible()) {
@@ -158,6 +209,14 @@ public class ShellPostgresqlTableColumnExtraController extends SubTabController 
      */
     private boolean ignoreChanged = false;
 
+    /**
+     * 字段类型监听器
+     * <p>
+     * 必须持有同一个监听器实例：方法引用每次求值都是新对象，取不到旧监听器也就移除不掉，
+     * 会在切换字段时不断累积。
+     */
+    private final ChangeListener<String> typeListener = this::listenColumnTypeChanged;
+
     @Override
     protected void bindListeners() {
         super.bindListeners();
@@ -173,6 +232,12 @@ public class ShellPostgresqlTableColumnExtraController extends SubTabController 
         this.currentTimestamp.selectedChanged((observable, oldValue, newValue) -> this.apply());
         // 默认值变化事件
         this.defaultValue.addTextChangeListener((observable, oldValue, newValue) -> this.apply());
+        // 字段类型变化事件
+        this.columnKind.selectedItemChanged((observable, oldValue, newValue) -> this.onColumnKindChanged());
+        // 生成列表达式变化事件
+        this.generatedExpression.addTextChangeListener((observable, oldValue, newValue) -> this.apply());
+        // 生成列存储方式变化事件
+        this.generatedStorage.valueProperty().addListener((observable, oldValue, newValue) -> this.apply());
         // 键长度变化事件
         this.primaryKeySize.addTextChangeListener((observable, oldValue, newValue) -> this.apply());
     }
@@ -186,17 +251,25 @@ public class ShellPostgresqlTableColumnExtraController extends SubTabController 
     public void init(PostgresqlColumn column, ShellPostgresqlClient dbClient) {
         // 移除旧的监听器
         if (this.column != null) {
-            this.column.typeProperty().removeListener(this::listenColumnTypeChanged);
+            this.column.typeProperty().removeListener(this.typeListener);
         }
         if (column == null) {
             return;
         }
         this.column = column;
         this.dbClient = dbClient;
-        // 初始化自动递增类型下拉选项
-        this.autoIncrementType.init(DBDialect.POSTGRESQL);
-        this.doInit();
-        column.typeProperty().addListener(this::listenColumnTypeChanged);
+        // 重置下拉选项会触发值变化事件，此处必须屏蔽变更回调，
+        // 否则会拿上一个字段的控件状态（默认值、自增、键长度等）回写进新字段：
+        // 表现为「点一下该行就变成已变更」，同时字段属性被悄悄改掉
+        this.ignoreChanged = true;
+        try {
+            // 初始化自动递增类型下拉选项
+            this.autoIncrementType.init(DBDialect.POSTGRESQL);
+            this.doInit();
+        } finally {
+            this.ignoreChanged = false;
+        }
+        column.typeProperty().addListener(this.typeListener);
     }
 
     /**
@@ -276,7 +349,86 @@ public class ShellPostgresqlTableColumnExtraController extends SubTabController 
         } else {
             this.currentTimestampBox.disappear();
         }
+
+        // 生成列（放在最后，保证与生成列互斥的普通列属性被正确隐藏）
+        if (this.column.supportGenerated()) {
+            this.columnKind.select(this.column.isGenerated()
+                    ? PostgresqlColumn.KIND_GENERATED : PostgresqlColumn.KIND_NORMAL);
+            this.columnKindBox.display();
+            this.generatedExpression.text(StringUtil.blankToDefault(this.column.getGeneratedExpression(), ""));
+            this.generatedStorage.setItem(List.of(
+                    PostgresqlColumn.STORAGE_STORED, PostgresqlColumn.STORAGE_VIRTUAL));
+            this.generatedStorage.setValue(StringUtil.blankToDefault(
+                    this.column.getGeneratedStorage(), PostgresqlColumn.STORAGE_STORED));
+            this.updateKindLayout(this.column.isGenerated());
+        } else {
+            this.columnKind.clearSelection();
+            this.columnKindBox.disappear();
+            this.generatedExpressionBox.disappear();
+            this.generatedStorageBox.disappear();
+        }
         this.ignoreChanged = false;
+    }
+
+    /**
+     * 是否选择了生成列
+     *
+     * @return 结果
+     */
+    private boolean generatedKindSelected() {
+        return PostgresqlColumn.KIND_GENERATED.equals(this.columnKind.getValue());
+    }
+
+    /**
+     * 处理生成列状态变化，隐藏与生成列互斥的普通列属性
+     */
+    private void onColumnKindChanged() {
+        if (this.ignoreChanged || this.column == null) {
+            return;
+        }
+        boolean generated = this.generatedKindSelected();
+        this.ignoreChanged = true;
+        try {
+            if (generated) {
+                this.defaultValue.clear();
+                this.autoIncrement.setSelected(false);
+                this.currentTimestamp.setSelected(false);
+            } else {
+                this.generatedExpression.clear();
+                this.generatedStorage.setValue(PostgresqlColumn.STORAGE_STORED);
+            }
+            this.updateKindLayout(generated);
+        } finally {
+            this.ignoreChanged = false;
+        }
+        this.apply();
+    }
+
+    /**
+     * 更新字段类型对应布局
+     *
+     * @param generated 是否生成列
+     */
+    private void updateKindLayout(boolean generated) {
+        if (generated) {
+            this.generatedExpressionBox.display();
+            this.generatedStorageBox.display();
+            this.defaultValueBox.disappear();
+            this.autoIncrementBox.disappear();
+            this.currentTimestampBox.disappear();
+        } else {
+            this.generatedExpressionBox.disappear();
+            this.generatedStorageBox.disappear();
+            if (this.column != null && this.column.supportDefaultValue()) {
+                this.defaultValueBox.display();
+            }
+            if (this.column != null && this.column.supportAutoIncrement()) {
+                this.autoIncrementBox.display();
+            }
+            if (this.column != null && this.column.supportTimestamp()) {
+                this.currentTimestampBox.display();
+            }
+        }
     }
 
     @Override
@@ -284,6 +436,9 @@ public class ShellPostgresqlTableColumnExtraController extends SubTabController 
         this.valueBox.managedBindVisible();
         this.unsignedBox.managedBindVisible();
         this.defaultValueBox.managedBindVisible();
+        this.columnKindBox.managedBindVisible();
+        this.generatedExpressionBox.managedBindVisible();
+        this.generatedStorageBox.managedBindVisible();
         this.autoIncrementBox.managedBindVisible();
         this.primaryKeySizeBox.managedBindVisible();
         this.currentTimestampBox.managedBindVisible();
