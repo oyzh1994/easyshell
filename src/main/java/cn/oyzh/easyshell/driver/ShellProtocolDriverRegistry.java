@@ -76,6 +76,15 @@ public final class ShellProtocolDriverRegistry {
     }
 
     /**
+     * 驱动根目录。
+     *
+     * @return 驱动根目录
+     */
+    public Path driversDir() {
+        return this.driversDir;
+    }
+
+    /**
      * 获取全部协议驱动，一个协议一条声明。
      *
      * @return 协议驱动列表
@@ -345,9 +354,9 @@ public final class ShellProtocolDriverRegistry {
     }
 
     /**
-     * 导入本地的协议驱动。
+     * 导入本地的协议驱动（只接受清单声明的版本）。
      *
-     * <p>协议类库与应用编译期版本强绑定，因此本地导入只接受清单声明的版本：
+     * <p>协议类库与应用编译期版本强绑定，因此这一入口只接受清单声明的版本：
      * 版本不一致直接拒绝，避免导入一份用不了的 jar。jar 会放进共享类库池，
      * 包目录只写元数据。</p>
      *
@@ -359,6 +368,25 @@ public final class ShellProtocolDriverRegistry {
      */
     public DriverPackageInstaller.Installed importLocal(DriverPackage driverPackage, Path source,
                                                         String driverClass) throws Exception {
+        return this.importLocal(driverPackage, source, driverClass, false);
+    }
+
+    /**
+     * 导入本地的协议驱动。
+     *
+     * <p>{@code allowUndeclared} 为 true 时不再卡清单声明的版本：jar 里读到什么版本
+     * 就按什么版本落盘，是否兼容由调用方在提交前提醒用户自行决定。</p>
+     *
+     * @param driverPackage   协议驱动
+     * @param source          本地 jar 或包含 jar 的目录
+     * @param driverClass     驱动类，可为空
+     * @param allowUndeclared 是否允许清单未声明的版本
+     * @return 导入结果
+     * @throws Exception 文件缺失、读不到版本或写入失败
+     */
+    public DriverPackageInstaller.Installed importLocal(DriverPackage driverPackage, Path source,
+                                                        String driverClass,
+                                                        boolean allowUndeclared) throws Exception {
         if (driverPackage == null || StringUtil.isBlank(driverPackage.getId())) {
             throw new IllegalArgumentException("invalid driver package");
         }
@@ -366,9 +394,14 @@ public final class ShellProtocolDriverRegistry {
             throw new IllegalArgumentException("driver file not found: " + source);
         }
         String version = this.detectVersion(driverPackage, source);
+        if (version == null && allowUndeclared) {
+            version = this.detectAnyVersion(source);
+        }
         Path jar = version == null ? null : this.mainJar(source, version);
         if (jar == null) {
-            throw new IllegalStateException(ShellI18nHelper.driverImportVersionOnly(
+            throw new IllegalStateException(allowUndeclared
+                    ? ShellI18nHelper.driverImportVersionUnknown()
+                    : ShellI18nHelper.driverImportVersionOnly(
                     String.join("/", driverPackage.declaredVersions())));
         }
         String coordinate = DriverPackageInstaller.coordinate(driverPackage, version);
@@ -390,6 +423,42 @@ public final class ShellProtocolDriverRegistry {
         return new DriverPackageInstaller.Installed(versionDir, version, coordinate,
                 target.getFileName().toString(),
                 List.of(target.getFileName().toString()), 0, 1);
+    }
+
+    /**
+     * 探测本地 jar 的版本，供导入页在提交前判断是否需要提醒。
+     *
+     * <p>先按清单声明的版本匹配；没命中时回退到 jar 自报的版本，
+     * 这样「清单没声明过的版本」也能被识别出来并提示用户。</p>
+     *
+     * @param driverPackage 协议驱动
+     * @param source        本地文件或目录
+     * @return 版本号，读不到返回 null
+     * @throws IOException 读取目录失败
+     */
+    public String probeLocalVersion(DriverPackage driverPackage, Path source) throws IOException {
+        if (driverPackage == null || source == null) {
+            return null;
+        }
+        String declared = this.detectVersion(driverPackage, source);
+        return declared != null ? declared : this.detectAnyVersion(source);
+    }
+
+    /**
+     * 取目录里第一个能读出自身版本的 jar 的版本。
+     *
+     * @param source 本地文件或目录
+     * @return 版本号，读不到返回 null
+     * @throws IOException 读取目录失败
+     */
+    private String detectAnyVersion(Path source) throws IOException {
+        for (Path jar : this.listJars(source)) {
+            String actual = DriverJars.readVersion(jar);
+            if (StringUtil.isNotBlank(actual)) {
+                return actual.trim();
+            }
+        }
+        return null;
     }
 
     /**

@@ -221,6 +221,35 @@ public class ShellProtocolDriverRegistryTest {
     }
 
     @Test
+    public void undeclaredVersionCanBeImportedAfterConfirm() throws Exception {
+        Path drivers = Files.createTempDirectory("easyshell-drivers-");
+        DriverPackage driverPackage = this.telnet("3.13.0");
+        Path source = Files.createTempDirectory("easyshell-import-");
+        // 文件名带版本：JarFile 打不开时会回落到文件名推断，够用来验证探测与导入
+        Path jar = source.resolve("commons-net-3.12.0.jar");
+        Files.writeString(jar, "fake jar", StandardCharsets.UTF_8);
+
+        ShellProtocolDriverRegistry registry = new ShellProtocolDriverRegistry(drivers);
+        // 导入页靠这个探测值决定是否提醒「不符合当前要求」
+        Assert.assertEquals("3.12.0", registry.probeLocalVersion(driverPackage, source));
+        Assert.assertFalse("未声明的版本应当被判定为不符合要求",
+                driverPackage.supportsVersion("3.12.0"));
+
+        // 严格入口（仓库安装/默认导入）仍然拒绝清单未声明的版本
+        try {
+            registry.importLocal(driverPackage, jar, null);
+            Assert.fail("严格导入应当拒绝清单未声明的版本");
+        } catch (IllegalStateException ex) {
+            Assert.assertTrue(ex.getMessage(), ex.getMessage().contains("3.13.0"));
+        }
+
+        // 宽松入口（用户确认后）按 jar 自报的版本落盘
+        DriverPackageInstaller.Installed installed = registry.importLocal(driverPackage, jar, null, true);
+        Assert.assertEquals("3.12.0", installed.version());
+        Assert.assertEquals("3.12.0", registry.installedVersion(driverPackage).version());
+    }
+
+    @Test
     public void removeKeepsSharedLibrary() throws Exception {
         Path drivers = Files.createTempDirectory("easyshell-drivers-");
         DriverPackage driverPackage = this.telnet("3.13.0");

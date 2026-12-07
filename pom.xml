@@ -23,6 +23,7 @@
         <!-- <s3.version>2.47.5</s3.version> -->
         <minio.version>9.0.3</minio.version>
         <okhttp.version>5.3.2</okhttp.version>
+        <mongodb.version>4.7.2</mongodb.version>
         <!-- <jna.version>5.18.1</jna.version> -->
         <smbj.version>0.14.0</smbj.version>
         <!-- 锁定 -->
@@ -204,21 +205,31 @@
             <groupId>io.github.oyzh1994</groupId>
             <artifactId>base-mongodb</artifactId>
         </dependency>
-        <!-- https://mvnrepository.com/artifact/org.mongodb/mongodb-driver-sync -->
+        <!-- MongoDB 客户端类库由协议驱动提供，发行包排除；这里保留编译与开发态可见性 -->
         <dependency>
             <groupId>org.mongodb</groupId>
             <artifactId>mongodb-driver-sync</artifactId>
             <version>${mongodb.version}</version>
-            <scope>provided</scope>
         </dependency>
-        <!-- Nashorn JS 引擎 (MongoDB Shell 脚本执行) -->
+        <dependency>
+            <groupId>org.mongodb</groupId>
+            <artifactId>mongodb-driver-core</artifactId>
+            <version>${mongodb.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.mongodb</groupId>
+            <artifactId>bson</artifactId>
+            <version>${mongodb.version}</version>
+        </dependency>
+        <!-- mongodb结束 -->
+
+        <!-- Nashorn JS 引擎 (各种终端脚本执行) -->
         <!-- https://mvnrepository.com/artifact/org.openjdk.nashorn/nashorn-core -->
         <dependency>
             <groupId>org.openjdk.nashorn</groupId>
             <artifactId>nashorn-core</artifactId>
             <version>${nashorn.version}</version>
         </dependency>
-        <!-- mongodb结束 -->
 
         <!-- HTTP/2 集成测试服务 -->
         <dependency>
@@ -236,12 +247,13 @@
 
         <!-- Brotli 响应解压（http 协议扩展驱动） -->
         <!-- https://mvnrepository.com/artifact/org.brotli/dec -->
-        <!-- 仅编译期使用，运行期由协议驱动 Provider 下载或导入，不进入发行包 -->
+        <!-- 协议类库必须留在开发态类路径（业务类编译期就 import 了它们，IDE 直跑时
+             provided 不进运行类路径会直接 NoClassDefFoundError）；发行包由
+             spring-boot-maven-plugin 的 excludes 剪掉，参见 <excludes> 段 -->
         <dependency>
             <groupId>org.brotli</groupId>
             <artifactId>dec</artifactId>
             <version>${brotli.version}</version>
-            <scope>provided</scope>
         </dependency>
 
         <!-- 串口通信（serial 协议驱动） -->
@@ -250,7 +262,6 @@
             <groupId>com.fazecast</groupId>
             <artifactId>jSerialComm</artifactId>
             <version>${jSerialComm.version}</version>
-            <scope>provided</scope>
         </dependency>
 
         <!-- smb客户端开始（smb 协议驱动） -->
@@ -259,7 +270,6 @@
             <groupId>com.hierynomus</groupId>
             <artifactId>smbj</artifactId>
             <version>${smbj.version}</version>
-            <scope>provided</scope>
             <exclusions>
                 <exclusion>
                     <groupId>org.bouncycastle</groupId>
@@ -337,7 +347,6 @@
             <groupId>io.minio</groupId>
             <artifactId>minio</artifactId>
             <version>${minio.version}</version>
-            <scope>provided</scope>
             <exclusions>
                 <exclusion>
                     <groupId>com.squareup.okhttp3</groupId>
@@ -350,7 +359,6 @@
             <groupId>com.squareup.okhttp3</groupId>
             <artifactId>okhttp-jvm</artifactId>
             <version>${okhttp.version}</version>
-            <scope>provided</scope>
         </dependency>
         <!-- s3 v2协议结束 -->
 
@@ -482,12 +490,11 @@
         <!-- ssh协议结束 -->
 
         <!-- https://mvnrepository.com/artifact/commons-net/commons-net -->
-        <!-- telnet/rsh/rlogin/ftp 协议驱动：仅编译期使用，运行期由 Provider 下载 -->
+        <!-- telnet/rsh/rlogin/ftp 协议驱动：运行期由 Provider 下载或导入，发行包不携带 -->
         <dependency>
             <groupId>commons-net</groupId>
             <artifactId>commons-net</artifactId>
             <version>${commons-net.version}</version>
-            <scope>provided</scope>
         </dependency>
 
         <!-- redis客户端（redis 协议驱动） -->
@@ -496,7 +503,6 @@
             <groupId>redis.clients</groupId>
             <artifactId>jedis</artifactId>
             <version>${jedis.version}</version>
-            <scope>provided</scope>
         </dependency>
 
         <!-- valkey客户端（valkey 协议驱动） -->
@@ -505,7 +511,6 @@
             <groupId>io.valkey</groupId>
             <artifactId>valkey-java</artifactId>
             <version>${valkey.version}</version>
-            <scope>provided</scope>
         </dependency>
 
         <!-- javax.annotation-api：生产代码和发布包无引用；仅测试链路 base-pkg -> maven-core -> sisu.inject 使用 -->
@@ -612,7 +617,6 @@
             <groupId>com.github.lookfirst</groupId>
             <artifactId>sardine</artifactId>
             <version>${sardine.version}</version>
-            <scope>provided</scope>
         </dependency>
         <!-- webdav结束 -->
 
@@ -822,10 +826,10 @@
                             <groupId>org.mariadb.jdbc</groupId>
                             <artifactId>mariadb-java-client</artifactId>
                         </exclude>
-                        <exclude>
-                            <groupId>com.dameng</groupId>
-                            <artifactId>DmJdbcDriver8</artifactId>
-                        </exclude>
+                        <!-- <exclude> -->
+                        <!--     <groupId>com.dameng</groupId> -->
+                        <!--     <artifactId>DmJdbcDriver8</artifactId> -->
+                        <!-- </exclude> -->
                         <exclude>
                             <groupId>com.dameng</groupId>
                             <artifactId>DmJdbcDriver11</artifactId>
@@ -854,7 +858,13 @@
                             <groupId>com.ibm.db2</groupId>
                             <artifactId>jcc</artifactId>
                         </exclude>
+                        <!-- provided JDBC 驱动的传递注解库，运行期用不到 -->
+                        <exclude>
+                            <groupId>org.checkerframework</groupId>
+                            <artifactId>checker-qual</artifactId>
+                        </exclude>
                         <!-- 协议驱动由 Provider 在运行期下载或导入，不进入发行包 -->
+                        <!-- http -->
                         <exclude>
                             <groupId>org.brotli</groupId>
                             <artifactId>dec</artifactId>
@@ -863,6 +873,7 @@
                             <groupId>com.squareup.okhttp3</groupId>
                             <artifactId>okhttp-jvm</artifactId>
                         </exclude>
+                        <!-- minio -->
                         <exclude>
                             <groupId>io.minio</groupId>
                             <artifactId>minio</artifactId>
@@ -871,9 +882,22 @@
                             <groupId>com.hierynomus</groupId>
                             <artifactId>smbj</artifactId>
                         </exclude>
+                        <!-- redis / valkey：这些传递依赖也都由驱动包提供 -->
                         <exclude>
                             <groupId>redis.clients</groupId>
                             <artifactId>jedis</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>redis.clients.authentication</groupId>
+                            <artifactId>redis-authx-core</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>org.apache.commons</groupId>
+                            <artifactId>commons-pool2</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>org.json</groupId>
+                            <artifactId>json</artifactId>
                         </exclude>
                         <exclude>
                             <groupId>io.valkey</groupId>
@@ -883,13 +907,81 @@
                             <groupId>com.fazecast</groupId>
                             <artifactId>jSerialComm</artifactId>
                         </exclude>
+                        <!-- http / s3：okhttp 的 okio、minio 的 XML/压缩库只服务于协议驱动 -->
+                        <exclude>
+                            <groupId>com.squareup.okio</groupId>
+                            <artifactId>okio-jvm</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>com.carrotsearch.thirdparty</groupId>
+                            <artifactId>simple-xml-safe</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>org.xerial.snappy</groupId>
+                            <artifactId>snappy-java</artifactId>
+                        </exclude>
+                        <!-- smb -->
+                        <exclude>
+                            <groupId>com.hierynomus</groupId>
+                            <artifactId>asn-one</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>net.engio</groupId>
+                            <artifactId>mbassador</artifactId>
+                        </exclude>
+                        <!-- webdav：jaxb 整条链只有 sardine 用，随驱动包安装 -->
                         <exclude>
                             <groupId>com.github.lookfirst</groupId>
                             <artifactId>sardine</artifactId>
                         </exclude>
                         <exclude>
+                            <groupId>jakarta.xml.bind</groupId>
+                            <artifactId>jakarta.xml.bind-api</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>jakarta.activation</groupId>
+                            <artifactId>jakarta.activation-api</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>org.glassfish.jaxb</groupId>
+                            <artifactId>jaxb-runtime</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>org.glassfish.jaxb</groupId>
+                            <artifactId>jaxb-core</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>org.eclipse.angus</groupId>
+                            <artifactId>angus-activation</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>org.glassfish.jaxb</groupId>
+                            <artifactId>txw2</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>com.sun.istack</groupId>
+                            <artifactId>istack-commons-runtime</artifactId>
+                        </exclude>
+                        <exclude>
                             <groupId>commons-net</groupId>
                             <artifactId>commons-net</artifactId>
+                        </exclude>
+                        <!-- mongodb：sync/core/bson 全部由驱动包提供 -->
+                        <exclude>
+                            <groupId>org.mongodb</groupId>
+                            <artifactId>mongodb-driver-sync</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>org.mongodb</groupId>
+                            <artifactId>mongodb-driver-core</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>org.mongodb</groupId>
+                            <artifactId>bson</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>org.mongodb</groupId>
+                            <artifactId>bson-record-codec</artifactId>
                         </exclude>
                     </excludes>
                 </configuration>

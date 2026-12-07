@@ -28,10 +28,9 @@ public class ShellDriverTypeComboBox extends FXComboBox<ShellDriverTypeChoice> {
             items.add(new ShellDriverTypeChoice(ShellDriverTypeChoice.Kind.JDBC, type, type));
         }
         for (DriverPackage driverPackage : ShellProtocolDriverRegistry.INSTANCE.drivers()) {
-            String protocols = String.join("/", driverPackage.getProtocols());
+            // 与数据库类型一致，下拉里只显示名称，不再拼「名称 · 协议」后缀
             items.add(new ShellDriverTypeChoice(ShellDriverTypeChoice.Kind.PROTOCOL,
-                    driverPackage.getId(),
-                    driverPackage.displayName() + "  ·  " + protocols));
+                    driverPackage.getId(), driverPackage.displayName()));
         }
         if (!items.isEmpty()) {
             this.addItems(items.toArray(ShellDriverTypeChoice[]::new));

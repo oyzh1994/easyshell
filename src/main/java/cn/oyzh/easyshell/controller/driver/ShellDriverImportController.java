@@ -5,6 +5,7 @@ import cn.oyzh.common.driver.DriverPackageInstaller;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.driver.ShellDriverClassLoaders;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.driver.ShellProtocolDriverRegistry;
 import cn.oyzh.easyshell.fx.driver.ShellDriverPathField;
@@ -144,7 +145,10 @@ public class ShellDriverImportController extends StageController {
     }
 
     /**
-     * 导入协议驱动：只接受清单声明的版本。
+     * 导入协议驱动。
+     *
+     * <p>本地 jar 的版本不再限制在清单声明范围内：读到什么版本就按什么版本导入，
+     * 只在提交前提醒一次「与当前要求不一致，可能不兼容」，是否继续由用户决定。</p>
      *
      * @param choice      目标协议驱动
      * @param path        本地 jar 或目录
@@ -156,9 +160,25 @@ public class ShellDriverImportController extends StageController {
             MessageBox.warn(ShellI18nHelper.driverTypeRequired(), this.getWindow());
             return;
         }
+        // 版本探测只读 jar 清单里的元数据（毫秒级），放在当前 FX 线程做，
+        // 后面的确认框才能弹在正确的线程上（async 是后台线程，弹窗会抛 Not on FX thread）
+        String version = null;
+        try {
+            version = ShellProtocolDriverRegistry.INSTANCE.probeLocalVersion(driverPackage, path);
+        } catch (Exception ex) {
+            JulLog.warn("probe protocol driver version failed: " + path, ex);
+        }
+        // 清单没声明过的版本照旧可导入，只在提交时提醒一次
+        if (StringUtil.isNotBlank(version) && !driverPackage.supportsVersion(version)
+                && !MessageBox.confirm(ShellI18nHelper.driverImportVersionMismatch(
+                version, driverPackage.getVersion()), this.getWindow())) {
+            return;
+        }
         this.async(() -> {
             DriverPackageInstaller.Installed installed = ShellProtocolDriverRegistry.INSTANCE
-                    .importLocal(driverPackage, path, driverClass);
+                    .importLocal(driverPackage, path, driverClass, true);
+            // 导入的 jar 也要接进应用类路径，业务代码编译期就引用了这些类库
+            ShellDriverClassLoaders.append(driverPackage);
             FXUtil.runLater(() -> {
                 if (this.onImported != null) {
                     this.onImported.accept(installed);

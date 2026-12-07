@@ -5,7 +5,8 @@
 > 并为 MongoDB、Redis/Valkey、串口、SMB、对象存储族（S3/MinIO/COS/OSS/OBS）、HTTP、WebDAV、
 > Telnet/RSH/RLogin/FTP 建立协议驱动清单与版本一致性校验。
 > 状态：框架、清单、版本校验、驱动页标记、启动汇总提示、连接前拦截、驱动包安装/升级已完成；
-> 类库已从发行包移出（pom `provided` + 打包排除），运行期加载驱动目录 jar 的机制待接入。
+> 类库已从发行包移出（打包排除，pom 保持 `compile` 作用域让开发态类路径自足），运行期由启动器的
+> `LauncherClassLoader` 把驱动目录 jar 接进应用类路径（见 §6）。
 
 ## 1. 为什么分两类驱动
 
@@ -170,7 +171,7 @@ sardine 5.12、commons-net 3.11.1（Telnet/RSH/RLogin/FTP 共用）。s3 与 htt
 1. **启动汇总**：`EasyShellApp#init` 调 `ShellProtocolDriverGuard.verifyAtStartup()`，
    逐条写 `WARN` 日志；`reportStartupProblems()` 目前只写日志，不再在主界面弹汇总窗。
    **只汇总「装了但版本对不上」**（`OUTDATED` / `NEWER` / `UNKNOWN_VERSION`）：用户可能根本不使用
-   某个协议，把一堆「未安装」弹出来只会造成噪音，未安装留到连接时提示。
+   某个协议，把一堆「未安装」弹出来只会造成噪音，未安装留到连接时引导安装。
 2. **驱动页标记与修复**：驱动管理页只有一张表，**列清单里的全部驱动**（JDBC 版本线 + 协议声明，
    未安装也占一行），列出 名称 / 协议标签 / 已安装版本 / 要求版本 / 驱动类 / 来源 / 状态 / 操作。
    「已安装版本」是扫描到的全部版本号（逗号分隔），「要求版本」是清单声明的版本；两者一比得到
@@ -189,12 +190,13 @@ sardine 5.12、commons-net 3.11.1（Telnet/RSH/RLogin/FTP 共用）。s3 与 htt
    全部经过这一个入口，因此不需要在各协议里逐个插桩。非 strict 只提示一次并放行，
    strict 返回 false 直接拦下。结论按协议在会话内缓存，装完驱动后 `forget(protocol)` 失效。
    **非 strict 的「建议升级」弹窗暂时关掉**（只写日志），提示方式待定；strict 仍然阻断。
-   **未安装（`MISSING`）单独处理**：类库已从发行包移出，此时连接必然缺类，所以先弹窗
-   「协议驱动 X 未安装（要求版本 Y）」并打开安装页（`openInstall`，默认选中该协议、版本落在
-   清单声明值上），返回 false 不发起连接。提示每会话一次，安装页每次都会前置/重开，
-   用户关掉安装页后再点连接还能回到安装页。若协议入口类**仍能从应用类路径加载**
-   （`classpathAvailable`：开发态 IDE 把 provided 依赖放进运行类路径，或临时仍打包类库的构建），
-   则直接放行，避免把本来能跑的连接挡在门外。
+   **未安装（`MISSING`）不弹窗、直接打开安装页**（与 JDBC 缺失驱动的处理一致）：发行包里类库
+   不随包，此时连接必然缺类，所以直接 `openInstall`（默认选中该协议、版本落在
+   清单声明值上）并返回 false 不发起连接。安装页每次都会前置/重开，用户关掉后再点连接
+   还能回到安装页。若协议入口类**仍能从应用类路径加载**（`classpathAvailable`：开发态协议类库
+   本来就是 `compile` 作用域、写在构建类路径上），则直接放行，避免把本来能跑的连接挡在门外；
+   启动参数加 `-Deasyshell.driver.strict=true` 可以关掉这条兜底（`devFallback`），
+   **在开发环境按发行包的判定走一遍「缺驱动 → 引导安装 → 装完生效」**。
 
 ## 5.1 安装与升级
 
@@ -275,37 +277,78 @@ JDBC 连接的新增/编辑页有「驱动」tab（`ShellDriverProviderPane`）�
 扩展协议驱动目前由全局驱动目录统一提供，连接页还没有按连接选版本的入口（类库外置到
 连接级 ClassLoader 之后再加）。
 
-## 6. 类库外置（pom 与打包已切换）
+## 6. 类库外置（打包已切换，源码保留 compile 作用域）
 
-`pom.xml` 里下面这些依赖已改成 `provided`（编译期可见、运行期不随包发布），并在
-`spring-boot-maven-plugin` 的 `<excludes>` 里显式排除（`provided` 本来就不会被 repackage 收进
-`BOOT-INF/lib`，显式写一遍是防止以后有人把 scope 改回去）：
+`pom.xml` 里下面这些依赖**保持 `compile` 作用域**，同时逐个写进
+`spring-boot-maven-plugin` 的 `<excludes>`，由 repackage 阶段把它们从 `BOOT-INF/lib` 剪掉：
 
 | 依赖 | 服务的协议 |
 | --- | --- |
 | `org.brotli:dec` | http（Brotli 响应解压） |
-| `com.squareup.okhttp3:okhttp-jvm` | http、s3 |
-| `io.minio:minio` | s3 |
-| `com.hierynomus:smbj` | smb |
-| `redis.clients:jedis` | redis |
+| `com.squareup.okhttp3:okhttp-jvm`、`com.squareup.okio:okio-jvm` | http、s3 |
+| `io.minio:minio`、`com.carrotsearch.thirdparty:simple-xml-safe`、`org.xerial.snappy:snappy-java` | s3 |
+| `com.hierynomus:smbj`、`com.hierynomus:asn-one`、`net.engio:mbassador` | smb |
+| `redis.clients:jedis`、`redis.clients.authentication:redis-authx-core`、`org.apache.commons:commons-pool2`、`org.json:json` | redis、valkey |
 | `io.valkey:valkey-java` | valkey |
 | `com.fazecast:jSerialComm` | serial |
-| `com.github.lookfirst:sardine` | webdav |
+| `com.github.lookfirst:sardine` + jaxb 链（`jakarta.xml.bind-api`、`jakarta.activation-api`、`jaxb-runtime`、`jaxb-core`、`txw2`、`angus-activation`、`istack-commons-runtime`） | webdav |
 | `commons-net:commons-net` | telnet / rsh / rlogin / ftp |
+| `org.mongodb:mongodb-driver-sync`、`mongodb-driver-core`、`bson`、`bson-record-codec` | mongodb |
 
-`mvn package` 后 `BOOT-INF/lib` 里已经没有这些 jar（打包实测 128 个依赖，上述 9 个全部消失）。
-**`mongodb-driver-sync` 仍随包**：它是经 `base-mongodb` 传递进来的，`base-mongodb` 本身是打包的
-共享库，且 `ShellLLMTools` 也引用 Mongo 类型，外置要连 `base-mongodb` 一起处理，单独一轮做。
+传递依赖只会排除「发行包里没有其他使用者」的那些：gson（tm4java）、kotlin-stdlib（fx-tty/pty4j）、
+jackson（langchain4j/curator）、error_prone_annotations、httpclient/httpcore/commons-logging
+（Gist 同步）仍随包。另外把 PostgreSQL 驱动的传递注解库 checker-qual 一并剪掉（provided，运行期用不到）。
 
-还差的一步是「装好的 jar 怎么进入类加载器」：应用代码仍然静态引用这些类库，发行包里没有它们时，
-连接前校验会拦住并引导安装（见 §5 第 3 条），但**安装完成后同一进程内还加载不到**。可选路径：
+`mvn package` 后 `BOOT-INF/lib` 从 125 个降到 **108 个**，上表类库全部消失。
+MongoDB 也纳入驱动体系：`drivers.json` 的 mongodb 条目显式声明 sync/core/bson/record-codec/snappy，
+共享池按坐标去重；`base-mongodb` 的补丁类仍在包内（只是覆盖 core 中同名的内部实现），
+运行期从驱动目录追加 core 后即可解析。
 
-1. 启动器/引导层把驱动目录里「代表版本」的 jar 加到启动类路径（重启后生效，最省改动的做法）；
-2. 各协议接入代码改成「从驱动目录取 `DriverClassLoader` → 反射/接口桥接」（可以做到会话内生效，
-   但要逐协议改写）。
+### 6.1 为什么不是 `provided`
 
-在此之前，开发态（IDE 把 provided 依赖放进运行类路径）功能不受影响，`ShellProtocolDriverTest`
-的 `providedLibrariesStayOnTestClasspath` 把这条逃生通道钉住了。
+`provided` 只保证「编译期可见」，**不会进开发态的运行类路径**（IDE 直跑、`mvn exec:java`
+不勾 provided 时都看不到）。而协议业务类在编译期就 `import` 了 jedis / minio / smbj，运行期
+一解析就 `NoClassDefFoundError`；更麻烦的是 JDK 9+ 的应用类加载器是
+`jdk.internal.loader.ClassLoaders$AppClassLoader`（不是 `URLClassLoader`），运行期无法追加
+jar，JDK 21 起动态加载 agent 默认也被禁，所以「开发态先缺类、再靠追加补救」这条路本身不通。
+结论：**开发态必须让构建类路径自带这些库**，`compile`（缺省作用域）就是这个意思。
+
+发行包仍然不带它们，靠的是 `<excludes>` 而不是 scope——所以两条路各自成立：
+开发态「库来自构建类路径」，发行包「库来自驱动目录 + 追加」。把 9 个协议库从 `provided`
+改回 `compile` 时 `BOOT-INF/lib` 清单没有变化；随后把纯协议传递依赖也写进 `<excludes>`，
+包体从 125 个 jar 降到 108 个（gson、kotlin-stdlib、jackson 等被打包模块复用的库保留）。
+
+`ProtocolLibraryClasspathTest` 把这两条锁住：清单（`drivers.json`）里的协议主制品在 pom 里
+不能是 `provided`，且主制品与全部 `libraries` 都必须出现在 `excludes` 里。
+
+### 6.2 jar 怎么进入类加载器
+
+「装好的 jar 怎么进入类加载器」已经落地（`ShellDriverClassLoaders` + `LauncherClassLoader`）：
+
+- **为什么不能另起子加载器**：JDBC 驱动可以「用哪个加载器由自己指定」
+  （`Class.forName(name, true, loader)`），换加载器即可；协议驱动不行——业务代码编译期就
+  `import` 了 jedis / minio / smbj，运行期解析这些依赖的是「定义业务类的那个加载器」。
+  另起子加载器加载客户端类，会让同一个类出现两份（业务侧一强转就 `ClassCastException`），
+  所以只能把 jar 接进应用类路径本身。
+- **启动器**：`base-pkg` 的 `LauncherClassLoader`（标准 `URLClassLoader` 的子类，只多一个
+  `append`/`appendAll`）替换了原来的 `new URLClassLoader(...)`，并随启动器一起注入发行包
+  （`CompactJarBuilder(V2)#addRuntimeClasses` 的注入清单里加了一项）。
+- **业务侧**：`ShellDriverClassLoaders.append(pkg)` 取「代表版本」目录的 jar
+  （清单声明版本优先，否则取最高的已装版本，多版本并存也只接一套），
+  `DriverLibrary#installedJars` 按 `meta.json` 的 `files` 引用清单解析，老格式目录回落成
+  「目录里的 jar 全要」。调用点：启动时（`EasyShellApp#init`）、装完驱动、导入本地 jar、
+  以及连接前校验发现类还没接上时补一次。
+- **两条路径的差异只在「库从哪来」**：发行包是可追加的 `LauncherClassLoader`，装完即生效；
+  开发态是 `AppClassLoader`，不可追加，但类库本来就在构建类路径上，所以**同样装完即用、
+  不需要重启、不需要任何 IDE 配置**。`appenderAvailable()` 记录「当前加载器能不能追加」，
+  不能追加时只写 debug 日志（不再提示用户去勾 provided）。
+- **开发环境怎么验证「库真的来自驱动目录」**：`selfCheck(pkg)` 只把驱动目录里的 jar 接进一个
+  父加载器为 platform 的临时 `URLClassLoader`，应用类路径一概不可见；能加载出入口类，就说明
+  这套 jar 自己完整（不靠构建类路径兜底），等价于发行包「首次追加」要达到的效果。启动时
+  `selfCheckInstalled()` 跑一遍并写日志，装完驱动也自检一次，缺件的驱动当场暴露。
+  再加 `-Deasyshell.driver.strict=true` 就能把「缺驱动 → 引导安装」这条链路在开发环境走通。
+- **仍不覆盖**：子进程启动路径（`launchChild` 用 `-cp classpath.jar`）没有追加驱动 jar 的入口，
+  当前打包 `-Xshare:off`、未启用 AOT/CDS，所以走的是 in-process 分支；将来启用要补这一步。
 
 S3 与 commons-net 这两组「一个依赖多协议」的情况，现在靠共享池解决：各协议各自声明、
 jar 只存一份。外置时逐个协议切换即可，但同一个 jar 的版本必须由同一份清单统一管理
@@ -320,10 +363,23 @@ jar 只存一份。外置时逐个协议切换即可，但同一个 jar 的版�
 - 真实下载验证：`commons-net:commons-net:3.13.0` 落到
   `lib/commons-net/commons-net/3.13.0/commons-net-3.13.0.jar`，包目录只有 `meta.json`；
   二次安装 `reused=1, downloaded=0`。
-- `easyshell`：`ShellProtocolDriverTest`（10 项）覆盖「每个外部协议都有声明」「共用 jar 的协议各自声明」
+- `easyshell`：`ShellProtocolDriverTest`（12 项）覆盖「每个外部协议都有声明」「共用 jar 的协议各自声明」
   「S3 与 HTTP 各用自己声明的 okhttp」「HTTP 带 Brotli 解压库」「声明版本必须等于运行期链接版本」
-  「每个协议都能出结论」「与 JDBC 共用目录布局」「provided 依赖仍在测试类路径上」；
+  「每个协议都能出结论」「与 JDBC 共用目录布局」「协议类库留在构建类路径上」
+  「严格模式忽略构建类路径」「MongoDB 的 sync/core/bson 由清单声明」；
+  `ProtocolLibraryClasspathTest`（2 项）是 pom/清单的一致性守卫：协议主制品不得写 `provided`，
+  且主制品与全部 `libraries` 都必须出现在 `excludes` 里；
   `ShellProtocolDriverRegistryTest`（9 项）覆盖安装识别、版本偏低、元数据只认 `protocols`、JDBC 目录不误认、
   多版本并存与按版本移除、拒绝未声明版本、移除只删目录并保留共享 jar；
   `ShellJdbcDriverCoreTest`（24 项）、`Db2DriverManifestTest`（5 项）、`ShellDriverInstallControllerTest`（3 项）、
-  `ShellDriverFxmlTest`（2 项）通过。
+  `ShellDriverFxmlTest`（2 项）、`ShellDriverClassLoadersTest`（7 项：清单声明版本优先于更高版本、
+  缺声明版本回落最高、按 `files` 解析 jar、老格式目录回落、未安装无 jar、自检能识别假 jar）通过。
+- 开发态实测（不带任何 IDE 配置，`mvn dependency:build-classpath -Dmdep.includeScope=runtime`
+  拼出的运行类路径）：jedis / minio / smbj / okhttp / brotli / jSerialComm / sardine / commons-net /
+  valkey 十个入口类全部可由 `AppClassLoader` 加载，`appendInstalled()` 返回 0（开发态不追加），
+  `selfCheckInstalled()` 对真实 `redis-remote-7.1.0` 给出 `self-contained, jars=7`。
+- 发行包实测：`BOOT-INF/lib` 最终 108 个（较裁剪前 125 个少 17 个），协议类库与纯协议传递依赖均不在包内。
+- 驱动安装实测：用本地 Maven 仓库做 fetcher 逐个安装 12 个协议，入口类都能从「只含驱动 jar 的隔离类加载器」加载；
+  mongodb 解析出 5 个 jar（sync/core/bson/record-codec/snappy），webdav 解析出 12 个（sardine + jaxb 链）。
+- `base/base-pkg`：`LauncherClassLoaderTest`（2 项）现场编译一个探针 jar，证明追加前加载不到、
+  追加后能从加载器里加载到，重复追加去重，父加载器的类不受影响。
