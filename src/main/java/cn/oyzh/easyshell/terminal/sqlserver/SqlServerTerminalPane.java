@@ -70,7 +70,12 @@ public class SqlServerTerminalPane extends DBTerminalPane {
 
     @Override
     public void flushPrompt() {
-        String str = this.getSchema();
+        // 库与模式分层，提示符格式与 PostgreSQL 一致：库.模式
+        String str = this.getSchema() == null ? "" : this.getSchema();
+        String database = this.getDbName();
+        if (database != null) {
+            str = str.isEmpty() ? database : database + "." + str;
+        }
         str += "@" + this.shellConnect().getName();
         if (this.isConnecting()) {
             str += ShellI18nHelper.terminalConnectingPrompt();
@@ -127,7 +132,22 @@ public class SqlServerTerminalPane extends DBTerminalPane {
      * @param schema 模式名称
      */
     public void init(ShellSqlServerClient client, String schema) {
+        this.init(client, null, schema);
+    }
+
+    /**
+     * 初始化
+     * <p>
+     * SQL Server 一个连接只对应一个库，会话模式由登录主体决定、连接上切不了，
+     * 因此库与模式必须分开记录：库决定取哪条连接，模式决定语句里的对象限定。
+     *
+     * @param client   客户端
+     * @param database 数据库名称
+     * @param schema   模式名称
+     */
+    public void init(ShellSqlServerClient client, String database, String schema) {
         this.client = client;
+        this.setDbName(database);
         this.setSchema(schema);
         FXUtil.runPulse(() -> {
             this.disableInput();

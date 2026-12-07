@@ -70,7 +70,8 @@ public class DamengTerminalPane extends DBTerminalPane {
 
     @Override
     public void flushPrompt() {
-        String str = this.getSchema();
+        // 作用域为空时只显示连接名称，避免提示符出现 "null"
+        String str = this.getSchema() == null ? "" : this.getSchema();
         str += "@" + this.shellConnect().getName();
         if (this.isConnecting()) {
             str += ShellI18nHelper.terminalConnectingPrompt();

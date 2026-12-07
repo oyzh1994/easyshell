@@ -298,6 +298,27 @@ public class SqlServerClientContractIntegrationTest {
     }
 
     /**
+     * 只带模式上下文（库名为空）时，连接使用连接自身的库
+     * <p>
+     * 终端 {@code use <模式>} 曾把模式名同时写进库名，随后的 {@code show tables}
+     * 会去打开一个以模式命名的数据库并报 «Cannot open database»。库名为空是终端的正常状态，
+     * 必须落到配置库而不是报错。
+     */
+    @Test
+    public void selectTablesWithSchemaOnlyUsesOwnDatabase() {
+        String tableName = "contract_schema_only";
+        client.executeSql(DATABASE, SCHEMA, "CREATE TABLE " + tableName + " ([id] int)");
+        try {
+            assertNotNull("库名为空时未落到连接自身的库",
+                    client.selectTable(client.tableParam(null, SCHEMA, tableName)));
+            assertTrue(client.selectTablesSimple(null, SCHEMA).stream()
+                    .anyMatch(table -> tableName.equalsIgnoreCase(table.getName())));
+        } finally {
+            client.executeSql(DATABASE, SCHEMA, "DROP TABLE IF EXISTS " + tableName);
+        }
+    }
+
+    /**
      * 查询页提交未限定的 CREATE TYPE 时，类型必须落到目标模式而不是登录默认模式。
      */
     @Test

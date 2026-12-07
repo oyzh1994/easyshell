@@ -46,6 +46,9 @@ public interface ShellTerminalTarget {
 
     /**
      * 获取作用域名称（数据库名称或模式名称）。
+     * <p>
+     * 取节点自身那一层维度：模式节点报模式名，库节点与根节点报库名。
+     * 不能沿父链取库名，否则模式节点的模式名会丢成所属库名。
      *
      * @return 作用域名称
      */
@@ -54,8 +57,8 @@ public interface ShellTerminalTarget {
     /**
      * 获取所属数据库名称。
      * <p>
-     * 库与模式分层的数据库（如 PostgreSQL）在模式终端下需要额外的库上下文，
-     * 其余数据库无库维度，返回 {@code null}。
+     * 库与模式分层的数据库（如 PostgreSQL、SQL Server）在模式终端下需要额外的库上下文：
+     * 模式只用于语句限定，库决定取哪条连接。其余数据库无库维度，返回 {@code null}。
      *
      * @return 数据库名称
      */

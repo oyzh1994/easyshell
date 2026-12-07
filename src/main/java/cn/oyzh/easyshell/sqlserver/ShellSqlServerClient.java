@@ -178,6 +178,32 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     /**
+     * 获取指定库上的会话默认模式
+     * <p>
+     * SQL Server 的模式由登录主体在该库的 {@code DEFAULT_SCHEMA} 决定，连接上无法切换，
+     * 只能问服务端：驱动 {@code getSchema()} 执行的是 {@code SELECT SCHEMA_NAME()}，
+     * 返回该连接当前库的会话默认模式（通常 dbo）。终端切库后据此恢复模式上下文，
+     * 否则提示符与未限定语句都没有模式可依。
+     *
+     * @param database 库名称，可为空，空时取配置库
+     * @return 会话默认模式，取不到时返回 {@code null}
+     */
+    @Override
+    public String defaultSchema(String database) {
+        try {
+            Connection connection = this.connection(database, null);
+            if (connection == null || connection.isClosed()) {
+                return null;
+            }
+            return connection.getSchema();
+        } catch (Exception ex) {
+            // 取不到默认模式不影响已完成的切库，交由调用方按「无模式」处理
+            JulLog.warn("get default schema of {} failed: {}", database, ex.getMessage());
+            return null;
+        }
+    }
+
+    /**
      * 属性列表
      */
     private Map<String, Object> properties;

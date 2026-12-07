@@ -98,7 +98,14 @@ public final class ShellTerminalTargets {
 
             @Override
             public String scope() {
-                return scope != null ? scope : item.dbName();
+                if (scope != null) {
+                    return scope;
+                }
+                // 作用域节点自报本层维度：模式节点报模式名，库节点与根节点报库名。
+                // 不能直接取 dbName()：模式节点没有库维度，沿父链拿到的是所属库名，
+                // 终端会把库名当成模式名（提示符显示库、语句限定也按库名补模式）。
+                String schema = item.schema();
+                return schema != null ? schema : item.dbName();
             }
 
             @Override
@@ -158,7 +165,8 @@ public final class ShellTerminalTargets {
                 // SQLServer：模式终端
                 if (item.getDialect() == DBDialect.SQLSERVER) {
                     SqlServerTerminalPane pane = new SqlServerTerminalPane();
-                    pane.init((ShellSqlServerClient) client, scope);
+                    // 库与模式分层，且连接按库划分：库用于取连接，模式用于语句限定
+                    pane.init((ShellSqlServerClient) client, this.database(), scope);
                     return finish(pane);
                 }
                 // H2：数据库终端
