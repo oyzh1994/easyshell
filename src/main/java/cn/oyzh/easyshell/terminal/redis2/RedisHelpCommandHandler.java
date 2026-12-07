@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.terminal.redis2;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.terminal.command.TerminalCommand;
 import cn.oyzh.fx.terminal.execute.TerminalExecuteResult;
 
@@ -42,7 +43,7 @@ public class RedisHelpCommandHandler extends RedisTerminalCommandHandler<Termina
             return "Unknown command: " + String.join(" ", words);
         }
         StringBuilder builder = new StringBuilder(command.usage());
-        if (command.summary() != null && !command.summary().isBlank()) {
+        if (StringUtil.isNotBlank(command.summary())) {
             builder.append(lineEnding).append(command.summary());
         }
         if (!command.flags().isEmpty()) {

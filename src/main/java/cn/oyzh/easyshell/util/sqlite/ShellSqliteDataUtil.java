@@ -177,7 +177,7 @@ public final class ShellSqliteDataUtil {
      */
     public static List<String> toInsertSql(String tableName, List<SQLiteColumn> columns,
                                            List<Map<String, Object>> records) {
-        if (columns == null || columns.isEmpty()) {
+        if (CollectionUtil.isEmpty(columns)) {
             throw new IllegalArgumentException("SQLite insert columns are empty");
         }
         if (records == null) {
@@ -207,13 +207,13 @@ public final class ShellSqliteDataUtil {
      */
     public static String toUpdateSql(String tableName, List<SQLiteColumn> columns,
                                      Map<String, Object> record, Map<String, Object> primaryKey) {
-        if (columns == null || columns.isEmpty()) {
+        if (CollectionUtil.isEmpty(columns)) {
             throw new IllegalArgumentException("SQLite update columns are empty");
         }
         if (record == null) {
             throw new IllegalArgumentException("SQLite update record is null");
         }
-        if (primaryKey == null || primaryKey.isEmpty()) {
+        if (CollectionUtil.isEmpty(primaryKey)) {
             throw new IllegalArgumentException("SQLite update primary key is empty");
         }
         List<String> assignments = new ArrayList<>();
@@ -292,7 +292,7 @@ public final class ShellSqliteDataUtil {
     private static String whereSql(List<SQLiteColumn> columns, Map<String, Object> original,
                                    List<String> keyColumns) {
         List<String> conditions = new ArrayList<>();
-        boolean useKeys = keyColumns != null && !keyColumns.isEmpty();
+        boolean useKeys = CollectionUtil.isNotEmpty(keyColumns);
         for (SQLiteColumn column : columns) {
             if (column.isGenerated()) {
                 continue;

@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.llm.agent;
 
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.i18n.I18nResourceBundle;
 
 import java.util.ArrayList;
@@ -35,7 +37,7 @@ public final class LLMAgentTraceFormatter {
      * @return 结果字符串
      */
     public static String format(Collection<LLMAgentTrace> traces) {
-        if (traces == null || traces.isEmpty()) {
+        if (CollectionUtil.isEmpty(traces)) {
             return "";
         }
         List<LLMAgentTrace> ordered = traces.stream()
@@ -166,7 +168,7 @@ public final class LLMAgentTraceFormatter {
      * @return trace without thinking sections
      */
     public static String hideThinking(String trace) {
-        if (trace == null || trace.isBlank()) {
+        if (StringUtil.isBlank(trace)) {
             return "";
         }
         String result = removeThinkingSections(trace);

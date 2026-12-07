@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.smb;
 
+import cn.oyzh.common.util.ArrayUtil;
 import javax.crypto.Cipher;
 import javax.crypto.spec.SecretKeySpec;
 import java.security.GeneralSecurityException;
@@ -52,8 +53,8 @@ public class ShellSMBUtil {
         byte[] k2 = generateSubKey(k1);
 
         // 计算块数
-        int n = (message.length == 0) ? 1 : (int) Math.ceil(message.length / 16.0);
-        boolean lastBlockComplete = (message.length % 16 == 0) && (message.length > 0);
+        int n = (ArrayUtil.isEmpty(message)) ? 1 : (int) Math.ceil(message.length / 16.0);
+        boolean lastBlockComplete = (message.length % 16 == 0) && (ArrayUtil.isNotEmpty(message));
 
         byte[] x = new byte[16];
         byte[] y;

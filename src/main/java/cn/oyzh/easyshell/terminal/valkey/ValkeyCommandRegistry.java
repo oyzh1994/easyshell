@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.terminal.valkey;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.valkey.ShellValkeyClient;
 import io.valkey.resps.CommandDocument;
 import io.valkey.resps.CommandInfo;
@@ -165,7 +166,7 @@ public final class ValkeyCommandRegistry {
      * @return 最接近输入的命令元数据，未找到时返回 {@code null}
      */
     public ValkeyCommandDescriptor find(List<String> tokens) {
-        if (tokens == null || tokens.isEmpty()) {
+        if (CollectionUtil.isEmpty(tokens)) {
             return null;
         }
         ValkeyCommandDescriptor current = this.commands.get(normalize(tokens.getFirst()));

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.h2;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.IOUtil;
@@ -2059,7 +2060,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      */
     private H2ViewUpdateMapping resolveViewUpdateMapping(Connection connection, String dbName, String schema,
                                                          String viewName, DBColumns<?> viewColumns) {
-        if (viewColumns == null || viewColumns.isEmpty()) {
+        if (CollectionUtil.isEmpty(viewColumns)) {
             return null;
         }
         String definition = this.viewDefinition(schema, viewName);
@@ -2422,7 +2423,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
 
     @Override
     public void executeIndexSql(String database, String schema, List<String> sqlList) {
-        if (sqlList == null || sqlList.isEmpty()) {
+        if (CollectionUtil.isEmpty(sqlList)) {
             return;
         }
         this.executeSqlSimple(database, schema, String.join(";\n", sqlList));
@@ -3140,7 +3141,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                 (DBRecordSelectParam<H2Column, H2RecordPrimaryKey>) p;
         String schema = this.schemaName(param.getDbName(), param.getSchema());
         List<H2Column> columns = param.getColumns();
-        if (columns == null || columns.isEmpty()) {
+        if (CollectionUtil.isEmpty(columns)) {
             columns = this.selectColumns(new DBColumnSelectParam(param.getDbName(), schema, param.getTableName()));
             param.setColumns(columns);
         }
@@ -3271,7 +3272,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     public List<Map<String, Object>> selectRecords(String database, String schema, String objectName,
                                                    List<H2Column> columns, long offset, int limit,
                                                    String filter) {
-        if (columns == null || columns.isEmpty()) {
+        if (CollectionUtil.isEmpty(columns)) {
             return List.of();
         }
         schema = this.schemaName(database, schema);
@@ -3312,7 +3313,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         String schema = this.schemaName(param.getDbName(), param.getSchema());
         param.setTableName(this.canonicalObjectName(schema, param.getTableName()));
         List<H2Column> columns = param.getColumns();
-        if (columns == null || columns.isEmpty()) {
+        if (CollectionUtil.isEmpty(columns)) {
             columns = this.selectColumns(new DBColumnSelectParam(param.getDbName(), schema, param.getTableName()));
             param.setColumns(columns);
         }
@@ -3357,7 +3358,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     public long insertRecord(DBRecordInsertParam<?> p) {
         @SuppressWarnings("unchecked")
         DBRecordInsertParam<?> param = (DBRecordInsertParam<?>) p;
-        if (param == null || param.getRecord() == null || param.getRecord().isEmpty()) {
+        if (param == null || CollectionUtil.isEmpty(param.getRecord())) {
             return 0;
         }
         String schema = this.schemaName(param.getDbName(), param.getSchema());
@@ -3404,7 +3405,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     public long updateRecord(DBRecordUpdateParam<?> p) {
         @SuppressWarnings("unchecked")
         DBRecordUpdateParam<?> param = (DBRecordUpdateParam<?>) p;
-        if (param == null || param.getUpdateRecord() == null || param.getUpdateRecord().isEmpty()) {
+        if (param == null || CollectionUtil.isEmpty(param.getUpdateRecord())) {
             return 0;
         }
         String schema = this.schemaName(param.getDbName(), param.getSchema());
@@ -3586,7 +3587,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
 
     @Override
     public int insertBatch(String database, String schema, List<String> sqlList, boolean newConnection) {
-        if (sqlList == null || sqlList.isEmpty()) {
+        if (CollectionUtil.isEmpty(sqlList)) {
             return 0;
         }
         Connection connection = null;
@@ -3683,7 +3684,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         if (!results.isSuccess()) {
             throw new ShellException(results.getErrMsg());
         }
-        if (results.getResults() == null || results.getResults().isEmpty()) {
+        if (CollectionUtil.isEmpty(results.getResults())) {
             return null;
         }
         for (ShellH2ExecuteResult result : results.getResults()) {

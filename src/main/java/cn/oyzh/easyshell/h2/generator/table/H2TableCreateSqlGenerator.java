@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.h2.generator.table;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.h2.index.H2Index;
 import cn.oyzh.easyshell.h2.trigger.H2Trigger;
 import cn.oyzh.easyshell.h2.table.H2Table;
@@ -153,7 +154,7 @@ public class H2TableCreateSqlGenerator extends DBSqlGenerator {
     public static String createTable(String schema, String name, Collection<? extends DBColumn> columns,
                                      String constraints) {
         H2GeneratorUtil.requireName(name);
-        if (columns == null || columns.isEmpty()) {
+        if (CollectionUtil.isEmpty(columns)) {
             throw new IllegalArgumentException("H2 table requires at least one column");
         }
         List<String> definitions = new ArrayList<>();

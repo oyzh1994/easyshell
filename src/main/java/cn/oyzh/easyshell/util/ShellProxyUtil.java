@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.util;
 
+import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.network.ProxyUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellProxyConfig;
@@ -218,7 +219,7 @@ public class ShellProxyUtil {
         while (true) {
             int current = input.read();
             if (current < 0) {
-                if (output.size() == 0) {
+                if (IOUtil.isEmpty(output)) {
                     return null;
                 }
                 break;

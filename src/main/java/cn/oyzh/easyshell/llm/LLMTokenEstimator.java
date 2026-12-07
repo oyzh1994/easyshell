@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.llm;
 
+import cn.oyzh.common.util.StringUtil;
 import dev.langchain4j.agent.tool.ToolExecutionRequest;
 import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.message.AudioContent;
@@ -91,7 +92,7 @@ public final class LLMTokenEstimator {
      * @return 处理结果
      */
     public static long estimateText(String text) {
-        if (text == null || text.isEmpty()) {
+        if (StringUtil.isEmpty(text)) {
             return 0;
         }
         long codePoints = text.codePointCount(0, text.length());

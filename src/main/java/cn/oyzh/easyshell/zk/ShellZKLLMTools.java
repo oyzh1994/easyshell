@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.zk;
 
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.llm.LLMDBToolsUtil;
 import cn.oyzh.easyshell.llm.LLMExecutionMode;
@@ -47,11 +49,11 @@ public class ShellZKLLMTools implements LLMTools {
         }
         try {
             String result = this.client.srvr();
-            return result == null || result.isBlank()
+            return StringUtil.isBlank(result)
                     ? "Server version information is unavailable."
                     : result;
         } catch (Exception ex) {
-            return "Execution failed: " + (ex.getMessage() == null || ex.getMessage().isBlank()
+            return "Execution failed: " + (StringUtil.isBlank(ex.getMessage())
                     ? ex.getClass().getSimpleName() : ex.getMessage());
         }
     }
@@ -68,7 +70,7 @@ public class ShellZKLLMTools implements LLMTools {
         if (this.client == null) {
             return "ZooKeeper client is unavailable.";
         }
-        if (command == null || command.isBlank()) {
+        if (StringUtil.isBlank(command)) {
             return "Command is required.";
         }
         try {
@@ -97,10 +99,10 @@ public class ShellZKLLMTools implements LLMTools {
             String host = connect == null ? "" : connect.hostIp();
             int port = connect == null ? 0 : connect.hostPort();
             String result = this.commandExecutor.execute(descriptor, args, zooKeeper, host, port);
-            return result == null || result.isBlank() ? "OK" : result;
+            return StringUtil.isBlank(result) ? "OK" : result;
         } catch (Exception ex) {
             String message = ex.getMessage();
-            return "Execution failed: " + (message == null || message.isBlank()
+            return "Execution failed: " + (StringUtil.isBlank(message)
                     ? ex.getClass().getSimpleName() : message);
         }
     }
@@ -117,14 +119,14 @@ public class ShellZKLLMTools implements LLMTools {
         if (this.client == null) {
             return "ZooKeeper client is unavailable.";
         }
-        if (path == null || path.isBlank()) {
+        if (StringUtil.isBlank(path)) {
             return "Node path is required.";
         }
         try {
             String data = this.client.getDataString(path.trim());
             return data == null ? "" : data;
         } catch (Exception ex) {
-            return "Execution failed: " + (ex.getMessage() == null || ex.getMessage().isBlank()
+            return "Execution failed: " + (StringUtil.isBlank(ex.getMessage())
                     ? ex.getClass().getSimpleName() : ex.getMessage());
         }
     }
@@ -145,13 +147,13 @@ public class ShellZKLLMTools implements LLMTools {
         if (this.client == null) {
             return "ZooKeeper client is unavailable.";
         }
-        if (path == null || path.isBlank()) {
+        if (StringUtil.isBlank(path)) {
             return "Node path is required.";
         }
         try {
             return LLMDBToolsUtil.formatList("child", this.client.getChildren(path.trim()), filter, maxResults);
         } catch (Exception ex) {
-            return "Execution failed: " + (ex.getMessage() == null || ex.getMessage().isBlank()
+            return "Execution failed: " + (StringUtil.isBlank(ex.getMessage())
                     ? ex.getClass().getSimpleName() : ex.getMessage());
         }
     }
@@ -168,13 +170,13 @@ public class ShellZKLLMTools implements LLMTools {
         if (this.client == null) {
             return "ZooKeeper client is unavailable.";
         }
-        if (path == null || path.isBlank()) {
+        if (StringUtil.isBlank(path)) {
             return "Node path is required.";
         }
         try {
             return "path: " + path.trim() + "\nexists: " + this.client.exists(path.trim());
         } catch (Exception ex) {
-            return "Execution failed: " + (ex.getMessage() == null || ex.getMessage().isBlank()
+            return "Execution failed: " + (StringUtil.isBlank(ex.getMessage())
                     ? ex.getClass().getSimpleName() : ex.getMessage());
         }
     }
@@ -191,7 +193,7 @@ public class ShellZKLLMTools implements LLMTools {
         if (this.client == null) {
             return "ZooKeeper client is unavailable.";
         }
-        if (path == null || path.isBlank()) {
+        if (StringUtil.isBlank(path)) {
             return "Node path is required.";
         }
         try {
@@ -212,7 +214,7 @@ public class ShellZKLLMTools implements LLMTools {
                     + "\ndataLength: " + stat.getDataLength()
                     + "\nnumChildren: " + stat.getNumChildren();
         } catch (Exception ex) {
-            return "Execution failed: " + (ex.getMessage() == null || ex.getMessage().isBlank()
+            return "Execution failed: " + (StringUtil.isBlank(ex.getMessage())
                     ? ex.getClass().getSimpleName() : ex.getMessage());
         }
     }
@@ -229,12 +231,12 @@ public class ShellZKLLMTools implements LLMTools {
         if (this.client == null) {
             return "ZooKeeper client is unavailable.";
         }
-        if (path == null || path.isBlank()) {
+        if (StringUtil.isBlank(path)) {
             return "Node path is required.";
         }
         try {
             List<ACL> aclList = this.client.getACL(path.trim());
-            if (aclList == null || aclList.isEmpty()) {
+            if (CollectionUtil.isEmpty(aclList)) {
                 return "No ACL entries.";
             }
             StringBuilder result = new StringBuilder("path: ").append(path.trim()).append('\n');
@@ -246,7 +248,7 @@ public class ShellZKLLMTools implements LLMTools {
             }
             return result.toString();
         } catch (Exception ex) {
-            return "Execution failed: " + (ex.getMessage() == null || ex.getMessage().isBlank()
+            return "Execution failed: " + (StringUtil.isBlank(ex.getMessage())
                     ? ex.getClass().getSimpleName() : ex.getMessage());
         }
     }
@@ -263,13 +265,13 @@ public class ShellZKLLMTools implements LLMTools {
         if (this.client == null) {
             return "ZooKeeper client is unavailable.";
         }
-        if (path == null || path.isBlank()) {
+        if (StringUtil.isBlank(path)) {
             return "Node path is required.";
         }
         try {
             return "path: " + path.trim() + "\ndescendantCount: " + this.client.getAllChildrenNumber(path.trim());
         } catch (Exception ex) {
-            return "Execution failed: " + (ex.getMessage() == null || ex.getMessage().isBlank()
+            return "Execution failed: " + (StringUtil.isBlank(ex.getMessage())
                     ? ex.getClass().getSimpleName() : ex.getMessage());
         }
     }

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.query.h2;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.h2.ShellH2Helper;
 import cn.oyzh.easyshell.h2.column.H2Column;
@@ -98,8 +99,8 @@ public abstract class ShellH2QueryResult
      * @param tableColumns 表字段列表
      */
     public void enrichColumns(List<H2Column> tableColumns) {
-        if (this.columns == null || this.columns.isEmpty()
-                || tableColumns == null || tableColumns.isEmpty()) {
+        if (CollectionUtil.isEmpty(this.columns)
+                || CollectionUtil.isEmpty(tableColumns)) {
             return;
         }
         Map<String, H2Column> columnMap = new HashMap<>();

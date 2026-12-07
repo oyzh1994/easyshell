@@ -401,7 +401,7 @@ private ShellMysqlUtil() {
      * @return 主键
      */
     public static MysqlRecordPrimaryKey initPrimaryKey(DBColumns<MysqlColumn> columns, MysqlRecord record) {
-        if (columns == null || columns.isEmpty()) {
+        if (CollectionUtil.isEmpty(columns)) {
             return null;
         }
         MysqlColumn column = CollectionUtil.getFirst(columns.primaryKeys());

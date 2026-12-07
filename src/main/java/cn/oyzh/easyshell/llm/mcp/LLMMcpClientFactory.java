@@ -95,7 +95,7 @@ public final class LLMMcpClientFactory {
                 if (LLMMcpConfigParser.parseCommandLine(server.getCommandText()).isEmpty()) {
                     throw new IllegalArgumentException("MCP stdio command cannot be empty");
                 }
-                if (server.getWorkingDirectory() != null && !server.getWorkingDirectory().isBlank()) {
+                if (StringUtil.isNotBlank(server.getWorkingDirectory())) {
                     Path.of(server.getWorkingDirectory().trim());
                 }
                 LLMMcpConfigParser.parseEnvironment(server.getEnvironmentText());
@@ -134,7 +134,7 @@ public final class LLMMcpClientFactory {
                     expanded.put(key, LLMMcpConfigParser.expandVariables(value, environment)));
             builder.environment(expanded);
         }
-        if (server.getWorkingDirectory() != null && !server.getWorkingDirectory().isBlank()) {
+        if (StringUtil.isNotBlank(server.getWorkingDirectory())) {
             builder.workingDirectory(Path.of(
                     LLMMcpConfigParser.expandVariables(server.getWorkingDirectory().trim(), environment)));
         }
@@ -206,7 +206,7 @@ public final class LLMMcpClientFactory {
      * @return 处理结果
      */
     private static URI requireUri(String value, String... schemes) {
-        if (value == null || value.isBlank()) {
+        if (StringUtil.isBlank(value)) {
             throw new IllegalArgumentException("MCP server URL cannot be empty");
         }
         URI uri;
@@ -249,7 +249,7 @@ public final class LLMMcpClientFactory {
      */
     private static String clientVersion() {
         String version = LLMMcpClientFactory.class.getPackage().getImplementationVersion();
-        return version == null || version.isBlank() ? "dev" : version;
+        return StringUtil.isBlank(version) ? "dev" : version;
     }
 
     /**

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.fx.llm;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import javafx.scene.control.Tooltip;
 
@@ -29,7 +30,7 @@ public final class LLMMcpUiUtil {
             return;
         }
         label.setText(text);
-        label.setTooltip(tooltipText == null || tooltipText.isBlank()
+        label.setTooltip(StringUtil.isBlank(tooltipText)
                 ? null : new Tooltip(tooltipText));
         label.setManaged(true);
         label.setVisible(true);

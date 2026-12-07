@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.mongo.index;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.object.DBObject;
@@ -169,7 +170,7 @@ public class MongoIndex extends DBObject implements ObjectCopier<MongoIndex> {
      * @return 结果
      */
     public static boolean isEmptyKeys(Document keys) {
-        return keys == null || keys.isEmpty();
+        return CollectionUtil.isEmpty(keys);
     }
 
     /**
@@ -213,12 +214,12 @@ public class MongoIndex extends DBObject implements ObjectCopier<MongoIndex> {
      * @return 索引字段文本
      */
     public String keyText() {
-        if (this.getKeys() == null || this.getKeys().isEmpty()) {
+        if (CollectionUtil.isEmpty(this.getKeys())) {
             return "";
         }
         StringBuilder builder = new StringBuilder();
         for (Map.Entry<String, Object> entry : this.getKeys().entrySet()) {
-            if (builder.length() > 0) {
+            if (StringUtil.isNotEmpty(builder)) {
                 builder.append(", ");
             }
             builder.append(entry.getKey()).append(": ").append(formatKeyValue(entry.getValue()));

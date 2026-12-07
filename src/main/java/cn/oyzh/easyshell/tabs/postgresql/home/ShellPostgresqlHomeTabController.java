@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.postgresql.home;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.tabs.postgresql.ShellPostgresqlTabPane;
 import cn.oyzh.fx.gui.tabs.RichTabController;
@@ -66,7 +67,7 @@ public class ShellPostgresqlHomeTabController extends RichTabController implemen
             }
             this.type.text(client.selectProduct());
             String database = client.getShellConnect().getDatabase();
-            this.database.text(database == null || database.isBlank() ? "postgres" : database);
+            this.database.text(StringUtil.isBlank(database) ? "postgres" : database);
             this.version.text(client.selectVersion());
         } catch (Exception ex) {
             ex.printStackTrace();

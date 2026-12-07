@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.llm.model;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.llm.LLMModelContextWindowUtil;
 import cn.oyzh.easyshell.llm.capability.LLMModelCapability;
 import cn.oyzh.i18n.I18nResourceBundle;
@@ -277,7 +278,7 @@ public class LLMCustomModel implements Serializable {
      * @return 显示名称
      */
     public String getDisplayName() {
-        if (this.name != null && !this.name.isBlank()) {
+        if (StringUtil.isNotBlank(this.name)) {
             return this.name.trim();
         }
         return this.modelId == null ? "" : this.modelId.trim();

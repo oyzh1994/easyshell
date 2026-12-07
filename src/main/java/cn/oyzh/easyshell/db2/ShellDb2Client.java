@@ -1361,7 +1361,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      */
     static List<Db2Check> filterCloneChecksReferencingGeneratedColumns(
             String schema, String tableName, List<Db2Check> checks, DBColumns<Db2Column> columns) {
-        if (CollectionUtil.isEmpty(checks) || columns == null || columns.isEmpty()) {
+        if (CollectionUtil.isEmpty(checks) || CollectionUtil.isEmpty(columns)) {
             return checks;
         }
         List<String> generatedColumns = columns.stream()
@@ -1669,7 +1669,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         if (prefixLength <= 0) {
             return suffixPart;
         }
-        if (name == null || name.isEmpty()) {
+        if (StringUtil.isEmpty(name)) {
             return suffixPart;
         }
         if (name.length() <= prefixLength) {
@@ -1696,7 +1696,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      */
     private static <T extends DBName> List<T> filterConstraintsAlreadyInTableSql(
             List<T> constraints, String tableSql) {
-        if (constraints == null || constraints.isEmpty()) {
+        if (CollectionUtil.isEmpty(constraints)) {
             return List.of();
         }
         List<T> result = new ArrayList<>();
@@ -2176,7 +2176,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     private void initViewDerivedMetadata(Connection connection, String schema,
                                          String viewName, DBColumns<Db2Column> columns) throws SQLException {
         if (connection == null || StringUtil.isBlank(schema) || StringUtil.isBlank(viewName)
-                || columns == null || columns.isEmpty()) {
+                || CollectionUtil.isEmpty(columns)) {
             return;
         }
         String sql = """
@@ -2268,7 +2268,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             // Db2的LONG字段依赖结果集流。可更新性检查会执行另一条语句，
             // 必须放在主查询之前，否则同一连接上的结果集流会被关闭。
             boolean updatable = ShellDb2Helper.isViewUpdatable(connection, schema, viewName);
-            DBColumns<Db2Column> recordColumns = columns == null || columns.isEmpty()
+            DBColumns<Db2Column> recordColumns = CollectionUtil.isEmpty(columns)
                     ? DBColumns.of(this.viewColumns(new DBColumnSelectParam(param.getDbName(), schema, viewName)))
                     : DBColumns.of(columns);
             for (Db2Column column : recordColumns) {

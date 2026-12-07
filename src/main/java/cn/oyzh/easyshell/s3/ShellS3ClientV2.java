@@ -750,10 +750,10 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
         List<Item> removeItems = this.listItems(bucketName, prefix, recursive, includeVersions);
         for (Item item : removeItems) {
             String key = item.objectName();
-            if (recursive && prefix != null && !prefix.isEmpty() && !key.startsWith(prefix)) {
+            if (recursive && StringUtil.isNotEmpty(prefix) && !key.startsWith(prefix)) {
                 continue;
             }
-            if (!recursive && prefix != null && !prefix.isEmpty() && !key.equals(prefix)) {
+            if (!recursive && StringUtil.isNotEmpty(prefix) && !key.equals(prefix)) {
                 continue;
             }
             if (recursive && key.equals(prefix)) {

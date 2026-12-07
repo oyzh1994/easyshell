@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.util.mongo;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.mongo.view.MongoView;
 import org.bson.Document;
@@ -45,7 +46,7 @@ public class ShellMongoViewDesignUtil {
      * @return JSON 文本
      */
     public static String pipelineText(List<Document> pipeline) {
-        if (pipeline == null || pipeline.isEmpty()) {
+        if (CollectionUtil.isEmpty(pipeline)) {
             return "[]";
         }
         String json = new Document("pipeline", pipeline).toJson(JSON_SETTINGS);

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.oracle.file;
 
+import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.common.date.DateUtil;
 import cn.oyzh.common.json.JSONUtil;
 import cn.oyzh.common.util.HexUtil;
@@ -82,7 +83,7 @@ public class ShellOracleDataFormatter extends ShellDBDataFormatter {
         }
         if (column.supportBinary()) {
             byte[] bytes = (byte[]) value;
-            if (bytes.length == 0) {
+            if (ArrayUtil.isEmpty(bytes)) {
                 return "";
             }
             return "0x" + HexUtil.encodeHexStr(bytes, false);
@@ -94,7 +95,7 @@ public class ShellOracleDataFormatter extends ShellDBDataFormatter {
         }
         if (column.supportBit()) {
             byte[] bytes = (byte[]) value;
-            if (bytes.length == 0) {
+            if (ArrayUtil.isEmpty(bytes)) {
                 return "";
             }
             return "b'" + TextUtil.byteToBitStr(bytes) + "'";

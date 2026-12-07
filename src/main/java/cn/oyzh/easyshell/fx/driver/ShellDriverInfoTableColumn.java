@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.fx.driver;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.driver.JdbcDriver;
 import cn.oyzh.fx.db.driver.JdbcDriverUtil;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
@@ -78,8 +79,8 @@ public class ShellDriverInfoTableColumn extends FXTableColumn<JdbcDriver, JdbcDr
             String type = item.getType() == null
                     ? "" : item.getType().toUpperCase(Locale.ROOT);
             String remark = item.remark();
-            String meta = remark == null || remark.isBlank() ? type : type + "  ·  " + remark;
-            if (item.getJdkTarget() != null && !item.getJdkTarget().isBlank()) {
+            String meta = StringUtil.isBlank(remark) ? type : type + "  ·  " + remark;
+            if (StringUtil.isNotBlank(item.getJdkTarget())) {
                 meta += "  ·  JDK " + item.getJdkTarget();
             }
             if (!JdbcDriverUtil.isJdkCompatible(item)) {

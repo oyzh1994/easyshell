@@ -1244,7 +1244,7 @@ public class ShellHttpLLMTools implements LLMTools {
             output.append("]\n");
         } else {
             String body = response.getBody();
-            if (body == null || body.isEmpty()) {
+            if (StringUtil.isEmpty(body)) {
                 output.append("body: (empty)\n");
             } else {
                 String display = body.length() <= MAX_RESPONSE_CHARS

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.sqlserver;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
@@ -548,7 +549,7 @@ public class ShellSqlServerHelper {
     public static void enrichColumnMetadata(Connection connection, String schema, String tableName,
                                             DBColumns<SqlServerColumn> columns) throws SQLException {
         if (connection == null || StringUtil.isBlank(schema)
-                || StringUtil.isBlank(tableName) || columns == null || columns.isEmpty()) {
+                || StringUtil.isBlank(tableName) || CollectionUtil.isEmpty(columns)) {
             return;
         }
         String sql = """

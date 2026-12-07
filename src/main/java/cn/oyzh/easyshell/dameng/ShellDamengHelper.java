@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.dameng;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
@@ -567,7 +568,7 @@ public class ShellDamengHelper {
     public static void enrichColumnMetadata(Connection connection, String schema, String tableName,
                                             DBColumns<DamengColumn> columns) throws SQLException {
         if (connection == null || StringUtil.isBlank(schema) || StringUtil.isBlank(tableName)
-                || columns == null || columns.isEmpty()) {
+                || CollectionUtil.isEmpty(columns)) {
             return;
         }
         String sql = """

@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.util.mongo;
 
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.Base64Util;
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.mongo.column.MongoColumn;
@@ -267,7 +269,7 @@ public class ShellMongoDataUtil {
             }
             StringBuilder sb = new StringBuilder();
             List<?> list = (List<?>) value;
-            if (list != null && !list.isEmpty()) {
+            if (CollectionUtil.isNotEmpty(list)) {
                 for (Object val1 : list) {
                     Object val = buildRecordValue(val1, deep + 1);
                     sb.append(",\n").repeat("\t", deep + 1).append(val);
@@ -283,7 +285,7 @@ public class ShellMongoDataUtil {
             }
             StringBuilder sb = new StringBuilder();
             Map<String, Object> document = (Map<String, Object>) value;
-            if (document != null && !document.isEmpty()) {
+            if (CollectionUtil.isNotEmpty(document)) {
                 for (Map.Entry<String, Object> entry : document.entrySet()) {
                     buildRecordData(entry.getKey(), entry.getValue(), sb, deep + 1);
                 }
@@ -382,7 +384,7 @@ public class ShellMongoDataUtil {
      * @return 是否满足条件
      */
     private static boolean valueIsBlank(String value) {
-        return value == null || value.isBlank();
+        return StringUtil.isBlank(value);
     }
 
     /**

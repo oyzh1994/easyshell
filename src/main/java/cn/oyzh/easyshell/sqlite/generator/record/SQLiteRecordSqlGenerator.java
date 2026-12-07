@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.sqlite.generator.record;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
 
 import java.util.ArrayList;
@@ -31,7 +32,7 @@ public final class SQLiteRecordSqlGenerator {
      */
     public static String insert(String tableName, Collection<String> columns, Map<String, Object> values) {
         SQLiteGeneratorUtil.requireName(tableName);
-        if (columns == null || columns.isEmpty()) {
+        if (CollectionUtil.isEmpty(columns)) {
             throw new IllegalArgumentException("Insert columns are empty");
         }
         List<String> names = new ArrayList<>();

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.fx.sqlite;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.gui.text.field.SelectTextFiled;
 
@@ -34,7 +35,7 @@ public class SQLiteTableSelectTextField extends SelectTextFiled<String> {
      * @return 结果字符串
      */
     public static List<String> filterTables(Collection<String> tables, String keyword) {
-        if (tables == null || tables.isEmpty()) {
+        if (CollectionUtil.isEmpty(tables)) {
             return List.of();
         }
         String search = StringUtil.blankToDefault(keyword, "").trim().toLowerCase(Locale.ROOT);

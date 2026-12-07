@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.mongo.condition;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.mongo.column.MongoColumn;
 import cn.oyzh.easyshell.mongo.record.MongoRecordFilter;
 import cn.oyzh.easyshell.util.mongo.ShellMongoNodeUtil;
@@ -74,7 +75,7 @@ public class MongoConditionUtil {
      */
     public static Bson buildCondition(List<MongoRecordFilter> filters) throws Exception {
         Bson bson = new Document();
-        if (filters == null || filters.isEmpty()) {
+        if (CollectionUtil.isEmpty(filters)) {
             return bson;
         }
         boolean first = true;
@@ -172,7 +173,7 @@ public class MongoConditionUtil {
      * @return 值
      */
     public static Object getNodeVal(List<Node> controls) {
-        if (controls == null || controls.isEmpty()) {
+        if (CollectionUtil.isEmpty(controls)) {
             return null;
         }
         if (controls.size() == 1) {

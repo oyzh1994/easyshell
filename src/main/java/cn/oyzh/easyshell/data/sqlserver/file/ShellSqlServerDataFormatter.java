@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.data.sqlserver.file;
 
+import cn.oyzh.common.util.ArrayUtil;
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.date.DateUtil;
 import cn.oyzh.common.util.HexUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -56,7 +58,7 @@ public class ShellSqlServerDataFormatter extends ShellDBDataFormatter {
         if (column.supportBinary()) {
             // SQL Server binary使用0x十六进制文本格式
             if (value instanceof byte[] bytes) {
-                if (bytes.length == 0) {
+                if (ArrayUtil.isEmpty(bytes)) {
                     return "0x";
                 }
                 return "0x" + HexUtil.encodeHexStr(bytes, false);
@@ -102,7 +104,7 @@ public class ShellSqlServerDataFormatter extends ShellDBDataFormatter {
         if (column.supportBinary()) {
             // SQL Server binary十六进制字面量
             if (value instanceof byte[] bytes) {
-                if (bytes.length == 0) {
+                if (ArrayUtil.isEmpty(bytes)) {
                     return "0x";
                 }
                 return "0x" + HexUtil.encodeHexStr(bytes, false);
@@ -142,7 +144,7 @@ public class ShellSqlServerDataFormatter extends ShellDBDataFormatter {
     public List<String> tailLines(DBColumns<? extends DBColumn> columns, String table) {
         // SqlServer序列值重置，保证后续插入不会与已导入的自增值冲突
         List<String> lines = new ArrayList<>();
-        if (columns != null && !columns.isEmpty()) {
+        if (CollectionUtil.isNotEmpty(columns)) {
             lines.addAll(ShellSqlServerDataImportHelper.buildSequenceResetSql((DBColumns<SqlServerColumn>) columns, columns.schema()));
         }
         return lines;

@@ -1113,7 +1113,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             this.printSql(sql);
             List<DamengRecord> records = new ArrayList<>();
             boolean updatable = ShellDamengHelper.isViewUpdatable(connection, schema, viewName);
-            DBColumns<DamengColumn> recordColumns = columns == null || columns.isEmpty()
+            DBColumns<DamengColumn> recordColumns = CollectionUtil.isEmpty(columns)
                     ? new DBColumns<>(this.viewColumns(new DBColumnSelectParam(param.getDbName(), schema, viewName)))
                     : DBColumns.of(columns);
             for (DamengColumn column : recordColumns) {
@@ -1288,7 +1288,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     private void initViewGeneratedColumns(Connection connection, String schema, String viewName,
                                           DBColumns<DamengColumn> columns) {
         if (connection == null || StringUtil.isBlank(schema) || StringUtil.isBlank(viewName)
-                || columns == null || columns.isEmpty()) {
+                || CollectionUtil.isEmpty(columns)) {
             return;
         }
         Set<String> baseTables = new LinkedHashSet<>();

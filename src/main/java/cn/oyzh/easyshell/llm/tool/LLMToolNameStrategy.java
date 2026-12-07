@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.llm.tool;
 
+import cn.oyzh.common.util.StringUtil;
 import dev.langchain4j.agent.tool.ToolExecutionRequest;
 import dev.langchain4j.agent.tool.ToolSpecification;
 import dev.langchain4j.agent.tool.ToolSpecifications;
@@ -83,7 +84,7 @@ public final class LLMToolNameStrategy {
         }
         if (additionalNames != null) {
             for (String name : additionalNames) {
-                if (name != null && !name.isBlank()) {
+                if (StringUtil.isNotBlank(name)) {
                     sources.computeIfAbsent(name,
                             ignored -> new ArrayList<>()).add("provider");
                 }

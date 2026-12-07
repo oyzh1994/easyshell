@@ -1435,7 +1435,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             this.printSql(sql);
             List<MariadbRecord> records = new ArrayList<>();
             boolean updatable = ShellMariadbHelper.isViewUpdatable(connection, dbName, viewName);
-            DBColumns<MariadbColumn> recordColumns = columns == null || columns.isEmpty()
+            DBColumns<MariadbColumn> recordColumns = CollectionUtil.isEmpty(columns)
                     ? new DBColumns<>(this.viewColumns(new DBColumnSelectParam(dbName, null, viewName)))
                     : DBColumns.of(columns);
             List<Object[]> rows = new ArrayList<>();

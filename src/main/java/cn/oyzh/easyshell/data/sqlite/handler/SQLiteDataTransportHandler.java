@@ -100,7 +100,7 @@ public class SQLiteDataTransportHandler extends DBDataTransportHandler<String> {
         List<SQLiteColumn> columns = this.sourceClient.selectColumns(new DBColumnSelectParam(null, null, tableName));
         source.setColumns(columns);
         this.targetClient.dropTableIfExists(this.targetClient.table(null, null, tableName));
-        if (source.getDefinition() == null || source.getDefinition().isBlank()) {
+        if (StringUtil.isBlank(source.getDefinition())) {
             throw new IllegalArgumentException("Source SQLite table definition is empty: " + tableName);
         }
         this.targetClient.executeSqlSimple(null, null, source.getDefinition());

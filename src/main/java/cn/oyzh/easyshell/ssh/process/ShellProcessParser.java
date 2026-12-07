@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.ssh.process;
 
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.NumberUtil;
 import cn.oyzh.common.util.RegexUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -465,7 +466,7 @@ public class ShellProcessParser {
      * @param portsByPid pid -> 端口列表
      */
     public static void parsePorts(List<ShellProcessInfo> infos, Map<Integer, List<Integer>> portsByPid) {
-        if (infos == null || infos.isEmpty() || portsByPid == null || portsByPid.isEmpty()) {
+        if (CollectionUtil.isEmpty(infos) || CollectionUtil.isEmpty(portsByPid)) {
             return;
         }
         Map<Integer, ShellProcessInfo> processByPid = new HashMap<>(infos.size() * 2);
@@ -479,7 +480,7 @@ public class ShellProcessParser {
             }
             StringBuilder value = new StringBuilder();
             for (Integer port : entry.getValue()) {
-                if (value.length() > 0) {
+                if (StringUtil.isNotEmpty(value)) {
                     value.append(',');
                 }
                 value.append(port);

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.file;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.llm.LLMExecutionMode;
 import cn.oyzh.easyshell.llm.tool.LLMTools;
@@ -171,7 +172,7 @@ public class ShellFileLLMTools<E extends ShellFile> implements LLMTools {
             result.append("host: ").append(this.value(connect == null ? null : connect.getHost())).append('\n');
             String version = this.client.serverVersion();
             result.append("serverVersion: ")
-                    .append(version == null || version.isBlank()
+                    .append(StringUtil.isBlank(version)
                             ? "not exposed by this file protocol"
                             : version);
             return result.toString();
@@ -269,7 +270,7 @@ public class ShellFileLLMTools<E extends ShellFile> implements LLMTools {
             @P(name = "path", value = "Absolute current remote path") String path,
             @P(name = "newName", value = "New name without path separators") String newName) {
         try {
-            if (newName == null || newName.isBlank()) {
+            if (StringUtil.isBlank(newName)) {
                 return "New name is required.";
             }
             String name = newName.trim();
@@ -550,11 +551,11 @@ public class ShellFileLLMTools<E extends ShellFile> implements LLMTools {
      * @throws Exception 异常
      */
     private String normalizePath(String path) throws Exception {
-        if (path == null || path.isBlank()) {
+        if (StringUtil.isBlank(path)) {
             return "/";
         }
         String resolved = this.client.resolvePath(path.trim());
-        return resolved == null || resolved.isBlank() ? "/" : resolved;
+        return StringUtil.isBlank(resolved) ? "/" : resolved;
     }
 
     /**
@@ -575,7 +576,7 @@ public class ShellFileLLMTools<E extends ShellFile> implements LLMTools {
      * @return 处理结果
      */
     private Path localFile(String localPath) {
-        if (localPath == null || localPath.isBlank()) {
+        if (StringUtil.isBlank(localPath)) {
             throw new IllegalArgumentException("Local path is required.");
         }
         return Path.of(localPath.trim()).toAbsolutePath().normalize();
@@ -649,7 +650,7 @@ public class ShellFileLLMTools<E extends ShellFile> implements LLMTools {
      * @return 处理结果
      */
     private int parsePermissions(String permissions) {
-        if (permissions == null || permissions.isBlank()) {
+        if (StringUtil.isBlank(permissions)) {
             throw new IllegalArgumentException("Permissions are required.");
         }
         String value = permissions.trim();
@@ -748,7 +749,7 @@ public class ShellFileLLMTools<E extends ShellFile> implements LLMTools {
     private String failure(String action, String path, Exception ex) {
         String message = ex.getMessage();
         return action + " failed for " + this.value(path) + ": "
-                + (message == null || message.isBlank() ? ex.getClass().getSimpleName() : message);
+                + (StringUtil.isBlank(message) ? ex.getClass().getSimpleName() : message);
     }
 
     /**
@@ -758,7 +759,7 @@ public class ShellFileLLMTools<E extends ShellFile> implements LLMTools {
      * @return 结果字符串
      */
     private String value(String value) {
-        return value == null || value.isBlank() ? "-" : value;
+        return StringUtil.isBlank(value) ? "-" : value;
     }
 
     private record ReadResult(byte[] bytes, boolean truncated) {

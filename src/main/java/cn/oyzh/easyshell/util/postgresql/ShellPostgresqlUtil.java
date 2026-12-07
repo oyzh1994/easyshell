@@ -304,7 +304,7 @@ private ShellPostgresqlUtil() {
      * @return 主键
      */
     public static PostgresqlRecordPrimaryKey initPrimaryKey(DBColumns<PostgresqlColumn> columns, PostgresqlRecord record) {
-        if (columns == null || columns.isEmpty()) {
+        if (CollectionUtil.isEmpty(columns)) {
             return null;
         }
         PostgresqlColumn column = CollectionUtil.getFirst(columns.primaryKeys());
@@ -325,7 +325,7 @@ private ShellPostgresqlUtil() {
      * @throws InterruptedException 中断异常
      */
     public static void sortTablesInHandler(List<PostgresqlTable> tables, ShellPostgresqlClient dbClient, DataHandler handler) throws InterruptedException {
-        if (tables == null || tables.isEmpty()) {
+        if (CollectionUtil.isEmpty(tables)) {
             return;
         }
         // 表名 -> 表对象映射
@@ -585,7 +585,7 @@ private ShellPostgresqlUtil() {
      * @return 处理后的 SQL
      */
     public static String removeSchema(String sql, String schema) {
-        if (sql == null || sql.isEmpty() || schema == null || schema.isEmpty()) {
+        if (StringUtil.isEmpty(sql) || StringUtil.isEmpty(schema)) {
             return sql;
         }
 

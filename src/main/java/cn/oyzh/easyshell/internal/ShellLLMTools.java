@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.internal;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.dto.Project;
 import cn.oyzh.common.log.JulUtil;
 import cn.oyzh.easyshell.ShellConst;
@@ -925,7 +926,7 @@ public class ShellLLMTools implements LLMTools {
             }
             String resolvedGroupId = this.requireExistingGroupId(groupId);
             String resolvedKeyId = null;
-            if (keyId != null && !keyId.isBlank()) {
+            if (StringUtil.isNotBlank(keyId)) {
                 resolvedKeyId = keyId.trim();
                 if (!ShellKeyStore.INSTANCE.exist(resolvedKeyId)) {
                     return "Key not found: " + resolvedKeyId;
@@ -935,27 +936,27 @@ public class ShellLLMTools implements LLMTools {
             connection.setType(connectionType);
             connection.setName(connectionName);
             connection.setHost(this.buildConnectionHost(rawHost, port, connectionType));
-            if (user != null && !user.isBlank()) {
+            if (StringUtil.isNotBlank(user)) {
                 connection.setUser(user.trim());
             }
-            if (password != null && !password.isEmpty()) {
+            if (StringUtil.isNotEmpty(password)) {
                 connection.setPassword(password);
             }
             connection.setGroupId(resolvedGroupId);
-            if (remark != null && !remark.isBlank()) {
+            if (StringUtil.isNotBlank(remark)) {
                 connection.setRemark(remark.trim());
             }
-            if (charset != null && !charset.isBlank()) {
+            if (StringUtil.isNotBlank(charset)) {
                 connection.setCharset(charset.trim());
             }
             if (resolvedKeyId != null) {
                 connection.setKeyId(resolvedKeyId);
             }
-            if (authMethod != null && !authMethod.isBlank()) {
+            if (StringUtil.isNotBlank(authMethod)) {
                 connection.setAuthMethod(authMethod.trim());
             } else if (resolvedKeyId != null) {
                 connection.setAuthMethod("manager");
-            } else if (password != null && !password.isEmpty()
+            } else if (StringUtil.isNotEmpty(password)
                     && (connectionType.equals("ssh") || connectionType.equals("mosh"))) {
                 connection.setAuthMethod("password");
             }
@@ -1050,7 +1051,7 @@ public class ShellLLMTools implements LLMTools {
             if (connection == null) {
                 return "Connection not found: " + this.value(connectionId);
             }
-            connection.setRemark(remark == null || remark.isBlank() ? null : remark.trim());
+            connection.setRemark(StringUtil.isBlank(remark) ? null : remark.trim());
             if (!ShellConnectStore.INSTANCE.update(connection)) {
                 return "Connection remark update failed.";
             }
@@ -1152,7 +1153,7 @@ public class ShellLLMTools implements LLMTools {
             if (snippetName.isBlank()) {
                 return "Snippet name is required.";
             }
-            if (content == null || content.isBlank()) {
+            if (StringUtil.isBlank(content)) {
                 return "Snippet content is required.";
             }
             ShellSnippet snippet = new ShellSnippet();
@@ -1195,14 +1196,14 @@ public class ShellLLMTools implements LLMTools {
             if (queryName.isBlank()) {
                 return "Query name is required.";
             }
-            if (content == null || content.isBlank()) {
+            if (StringUtil.isBlank(content)) {
                 return "Query content is required.";
             }
             ShellQuery query = new ShellQuery();
             query.setIid(connection.getId());
             query.setName(queryName);
             query.setContent(content);
-            if (database != null && !database.isBlank()) {
+            if (StringUtil.isNotBlank(database)) {
                 query.setDbName(database.trim());
             }
             query.setDbIndex(dbIndex == null || dbIndex < 0 ? 0 : dbIndex);
@@ -1388,7 +1389,7 @@ public class ShellLLMTools implements LLMTools {
     public String setTheme(
             @P(name = "themeName", value = "Exact theme name returned by listThemes") String themeName) {
         try {
-            if (themeName == null || themeName.isBlank()) {
+            if (StringUtil.isBlank(themeName)) {
                 return "Theme name is required.";
             }
             ThemeStyle theme = Themes.getTheme(themeName.trim());
@@ -1492,7 +1493,7 @@ public class ShellLLMTools implements LLMTools {
             @P(name = "fontSize", value = "Font size from 8 to 72") int fontSize,
             @P(name = "fontWeight", value = "Font weight from 100 to 900 in steps of 100") int fontWeight) {
         try {
-            if (fontFamily == null || fontFamily.isBlank()) {
+            if (StringUtil.isBlank(fontFamily)) {
                 return "Font family is required.";
             }
             String matchedFamily = Font.getFamilies().stream()
@@ -1743,7 +1744,7 @@ public class ShellLLMTools implements LLMTools {
      */
     private String error(Exception exception) {
         String message = exception.getMessage();
-        return message == null || message.isBlank() ? exception.getClass().getSimpleName() : message;
+        return StringUtil.isBlank(message) ? exception.getClass().getSimpleName() : message;
     }
 
     /**
@@ -1793,7 +1794,7 @@ public class ShellLLMTools implements LLMTools {
      * @return 处理结果
      */
     private ShellSnippet findSnippet(String snippetId) {
-        if (snippetId == null || snippetId.isBlank()) {
+        if (StringUtil.isBlank(snippetId)) {
             return null;
         }
         String id = snippetId.trim();
@@ -1810,7 +1811,7 @@ public class ShellLLMTools implements LLMTools {
      * @return 处理结果
      */
     private ShellQuery findQuery(String queryId) {
-        if (queryId == null || queryId.isBlank()) {
+        if (StringUtil.isBlank(queryId)) {
             return null;
         }
         String id = queryId.trim();
@@ -1841,7 +1842,7 @@ public class ShellLLMTools implements LLMTools {
      * @return 处理结果
      */
     private ShellConnect findConnection(String connectionId) {
-        if (connectionId == null || connectionId.isBlank()) {
+        if (StringUtil.isBlank(connectionId)) {
             return null;
         }
         return ShellConnectStore.INSTANCE.selectOne(connectionId.trim());
@@ -1854,7 +1855,7 @@ public class ShellLLMTools implements LLMTools {
      * @return 处理结果
      */
     private ShellConnect findFullConnection(String connectionId) {
-        if (connectionId == null || connectionId.isBlank()) {
+        if (StringUtil.isBlank(connectionId)) {
             return null;
         }
         String id = connectionId.trim();
@@ -1871,7 +1872,7 @@ public class ShellLLMTools implements LLMTools {
      * @return 处理结果
      */
     private ShellGroup findGroup(String groupId) {
-        if (groupId == null || groupId.isBlank()) {
+        if (StringUtil.isBlank(groupId)) {
             return null;
         }
         String id = groupId.trim();
@@ -1892,7 +1893,7 @@ public class ShellLLMTools implements LLMTools {
      * @return 结果字符串
      */
     private String requireExistingGroupId(String groupId) {
-        if (groupId == null || groupId.isBlank()) {
+        if (StringUtil.isBlank(groupId)) {
             return null;
         }
         String id = groupId.trim();
@@ -1912,7 +1913,7 @@ public class ShellLLMTools implements LLMTools {
      */
     private void applyTypeOptions(ShellConnect connection, String type, String rawHost, String typeOptions) {
         JSONObject options = null;
-        if (typeOptions != null && !typeOptions.isBlank()) {
+        if (StringUtil.isNotBlank(typeOptions)) {
             try {
                 options = JSON.parseObject(typeOptions);
             } catch (Exception exception) {
@@ -1991,14 +1992,14 @@ public class ShellLLMTools implements LLMTools {
         if (type.equals("smb")) {
             String shareName = this.firstNonBlank(this.optionString(options, "smbShareName"),
                     connection.getSmbShareName());
-            if (shareName == null || shareName.isBlank()) {
+            if (StringUtil.isBlank(shareName)) {
                 throw new IllegalArgumentException("smbShareName is required for an SMB connection.");
             }
             connection.setSmbShareName(shareName);
         }
         if (type.equals("serial")) {
             String portName = this.firstNonBlank(this.optionString(options, "serialPortName"), rawHost);
-            if (portName == null || portName.isBlank()) {
+            if (StringUtil.isBlank(portName)) {
                 throw new IllegalArgumentException("serialPortName is required for a serial connection.");
             }
             int baudRate = options.containsKey("serialBaudRate") ? options.getIntValue("serialBaudRate") : 9600;
@@ -2019,8 +2020,8 @@ public class ShellLLMTools implements LLMTools {
             connection.setSerialFlowControl(this.resolveSerialFlowControl(
                     this.firstNonBlank(this.optionString(options, "serialFlowControl"), "none")));
         }
-        if (type.equals("mongodb") && (connection.getMongoAuthDatabase() == null || connection.getMongoAuthDatabase().isBlank())
-                && connection.getUser() != null && !connection.getUser().isBlank()) {
+        if (type.equals("mongodb") && (StringUtil.isBlank(connection.getMongoAuthDatabase()))
+                && StringUtil.isNotBlank(connection.getUser())) {
             connection.setMongoAuthDatabase("admin");
         }
     }
@@ -2034,7 +2035,7 @@ public class ShellLLMTools implements LLMTools {
      */
     private void applyStringOption(JSONObject options, String key, java.util.function.Consumer<String> setter) {
         String value = this.optionString(options, key);
-        if (value != null && !value.isBlank()) {
+        if (StringUtil.isNotBlank(value)) {
             setter.accept(value);
         }
     }
@@ -2075,7 +2076,7 @@ public class ShellLLMTools implements LLMTools {
      * @return 结果字符串
      */
     private String firstNonBlank(String first, String second) {
-        return first != null && !first.isBlank() ? first : second;
+        return StringUtil.isNotBlank(first) ? first : second;
     }
 
     /**
@@ -2151,7 +2152,7 @@ public class ShellLLMTools implements LLMTools {
      * @return 结果字符串
      */
     private String normalizeConnectionType(String type) {
-        if (type == null || type.isBlank()) {
+        if (StringUtil.isBlank(type)) {
             throw new IllegalArgumentException("Connection type is required.");
         }
         return switch (type.trim().toLowerCase(Locale.ROOT)) {
@@ -2208,7 +2209,7 @@ public class ShellLLMTools implements LLMTools {
      * @return 是否满足条件
      */
     private boolean hasExplicitPort(String host) {
-        if (host == null || host.isBlank()) {
+        if (StringUtil.isBlank(host)) {
             return false;
         }
         if (host.startsWith("[")) {
@@ -2282,7 +2283,7 @@ public class ShellLLMTools implements LLMTools {
      * @return 是否满足条件
      */
     private boolean matchesConnection(ShellConnect connection, String filter) {
-        if (filter == null || filter.isBlank()) {
+        if (StringUtil.isBlank(filter)) {
             return true;
         }
         String query = filter.trim().toLowerCase(Locale.ROOT);
@@ -2300,7 +2301,7 @@ public class ShellLLMTools implements LLMTools {
      * @return 是否满足条件
      */
     private boolean matchesOpenConnection(OpenConnectionSnapshot connection, String filter) {
-        if (filter == null || filter.isBlank()) {
+        if (StringUtil.isBlank(filter)) {
             return true;
         }
         String query = filter.trim().toLowerCase(Locale.ROOT);
@@ -2453,7 +2454,7 @@ public class ShellLLMTools implements LLMTools {
                 return "-";
             }
             String implementationVersion = javaPackage.getImplementationVersion();
-            if (implementationVersion != null && !implementationVersion.isBlank()) {
+            if (StringUtil.isNotBlank(implementationVersion)) {
                 return implementationVersion;
             }
             URL location = type.getProtectionDomain().getCodeSource().getLocation();

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.shortcut;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.i18n.I18nHelper;
 
@@ -157,7 +158,7 @@ public final class ShellShortcutAction {
      * @return 结果字符串
      */
     private static List<String> copyBindings(List<String> bindings) {
-        if (bindings == null || bindings.isEmpty()) {
+        if (CollectionUtil.isEmpty(bindings)) {
             return List.of();
         }
         return Collections.unmodifiableList(new ArrayList<>(bindings));

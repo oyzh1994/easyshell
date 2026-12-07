@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.mysql.file;
 
+import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.common.date.DateUtil;
 import cn.oyzh.common.util.HexUtil;
 import cn.oyzh.common.util.TextUtil;
@@ -52,7 +53,7 @@ public class ShellMysqlDataFormatter extends ShellDBDataFormatter {
         }
         if (column.supportBinary()) {
             byte[] bytes = (byte[]) value;
-            if (bytes.length == 0) {
+            if (ArrayUtil.isEmpty(bytes)) {
                 return "";
             }
             return "0x" + HexUtil.encodeHexStr(bytes, false);
@@ -62,7 +63,7 @@ public class ShellMysqlDataFormatter extends ShellDBDataFormatter {
                 return bool ? "b'1'" : "b'0'";
             }
             byte[] bytes = (byte[]) value;
-            if (bytes.length == 0) {
+            if (ArrayUtil.isEmpty(bytes)) {
                 return "";
             }
             String bits = TextUtil.byteToBitStr(bytes);
@@ -112,7 +113,7 @@ public class ShellMysqlDataFormatter extends ShellDBDataFormatter {
         //        }
         if (column.supportBinary()) {
             byte[] bytes = (byte[]) value;
-            if (bytes.length == 0) {
+            if (ArrayUtil.isEmpty(bytes)) {
                 return "NULL";
             }
             return "0x" + HexUtil.encodeHexStr(bytes, false);
@@ -122,7 +123,7 @@ public class ShellMysqlDataFormatter extends ShellDBDataFormatter {
                 return bool ? "b'1'" : "b'0'";
             }
             byte[] bytes = (byte[]) value;
-            if (bytes.length == 0) {
+            if (ArrayUtil.isEmpty(bytes)) {
                 return "NULL";
             }
             String bits = TextUtil.byteToBitStr(bytes);

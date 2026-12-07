@@ -17,7 +17,7 @@ public class ShellTemShellComboBox extends FXComboBox<String> {
 
     @Override
     public void select(String obj) {
-        if (obj == null || obj.isEmpty()) {
+        if (StringUtil.isEmpty(obj)) {
             this.selectFirst();
         } else {
             super.select(obj);

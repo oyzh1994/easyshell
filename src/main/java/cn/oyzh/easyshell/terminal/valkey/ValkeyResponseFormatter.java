@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.terminal.valkey;
 
+import cn.oyzh.common.util.StringUtil;
 import io.valkey.util.SafeEncoder;
 
 import java.util.Collection;
@@ -27,7 +28,7 @@ public final class ValkeyResponseFormatter {
      * @return 格式化文本
      */
     public static String format(Object value, String lineEnding) {
-        String ending = lineEnding == null || lineEnding.isEmpty() ? "\n" : lineEnding;
+        String ending = StringUtil.isEmpty(lineEnding) ? "\n" : lineEnding;
         return formatValue(value, ending, 0, true);
     }
 

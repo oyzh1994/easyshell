@@ -104,7 +104,7 @@ public class ShellS3FileTableView extends ShellFileTableView<ShellS3ClientV2, Sh
      */
     protected boolean isRootLocation() {
         String location = this.getLocation();
-        if (location == null || location.isEmpty()) {
+        if (StringUtil.isEmpty(location)) {
             return true;
         }
         return StringUtil.equals(location, "/");

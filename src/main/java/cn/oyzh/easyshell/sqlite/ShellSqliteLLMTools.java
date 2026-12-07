@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.sqlite;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.llm.LLMDBToolsUtil;
 import cn.oyzh.easyshell.llm.LLMExecutionMode;
 import cn.oyzh.easyshell.llm.tool.LLMTools;
@@ -63,7 +64,7 @@ public class ShellSqliteLLMTools implements LLMTools {
         if (this.client == null) {
             return "Database client is unavailable.";
         }
-        if (sql == null || sql.isBlank()) {
+        if (StringUtil.isBlank(sql)) {
             return "SQL is required.";
         }
         try {
@@ -84,7 +85,7 @@ public class ShellSqliteLLMTools implements LLMTools {
         if (this.client == null) {
             return "Database client is unavailable.";
         }
-        if (sql == null || sql.isBlank()) {
+        if (StringUtil.isBlank(sql)) {
             return "SQL is required.";
         }
         try (DBRawQueryResults results = this.client.executeSqlRaw(sql)) {
@@ -131,7 +132,7 @@ public class ShellSqliteLLMTools implements LLMTools {
         if (this.client == null) {
             return "Database client is unavailable.";
         }
-        String dbName = database == null || database.isBlank() ? "main" : database.trim();
+        String dbName = StringUtil.isBlank(database) ? "main" : database.trim();
         try {
             List<String> names = new ArrayList<>();
             for (var table : this.client.selectTablesSimple(dbName, null)) {
@@ -159,7 +160,7 @@ public class ShellSqliteLLMTools implements LLMTools {
         if (this.client == null) {
             return "Database client is unavailable.";
         }
-        String dbName = database == null || database.isBlank() ? "main" : database.trim();
+        String dbName = StringUtil.isBlank(database) ? "main" : database.trim();
         try {
             List<String> names = new ArrayList<>();
             for (var view : this.client.selectViewsSimple(dbName, null)) {
@@ -185,17 +186,17 @@ public class ShellSqliteLLMTools implements LLMTools {
         if (this.client == null) {
             return "Database client is unavailable.";
         }
-        if (table == null || table.isBlank()) {
+        if (StringUtil.isBlank(table)) {
             return "Table is required.";
         }
-        String dbName = database == null || database.isBlank() ? "main" : database.trim();
+        String dbName = StringUtil.isBlank(database) ? "main" : database.trim();
         try {
             DBTable target = new DBTableBase(this.client.getDialect());
             target.setDbName(dbName);
             target.setSchema(null);
             target.setName(table);
             String result = this.client.showCreateTable(target);
-            return result == null || result.isBlank() ? "Not found: " + table : result;
+            return StringUtil.isBlank(result) ? "Not found: " + table : result;
         } catch (Exception ex) {
             return "Execution failed: " + ex.getMessage();
         }
@@ -215,17 +216,17 @@ public class ShellSqliteLLMTools implements LLMTools {
         if (this.client == null) {
             return "Database client is unavailable.";
         }
-        if (view == null || view.isBlank()) {
+        if (StringUtil.isBlank(view)) {
             return "View is required.";
         }
-        String dbName = database == null || database.isBlank() ? "main" : database.trim();
+        String dbName = StringUtil.isBlank(database) ? "main" : database.trim();
         try {
             DBView target = new DBViewBase(this.client.getDialect());
             target.setDbName(dbName);
             target.setSchema(null);
             target.setName(view);
             String result = this.client.showCreateView(target);
-            return result == null || result.isBlank() ? "Not found: " + view : result;
+            return StringUtil.isBlank(result) ? "Not found: " + view : result;
         } catch (Exception ex) {
             return "Execution failed: " + ex.getMessage();
         }
@@ -245,10 +246,10 @@ public class ShellSqliteLLMTools implements LLMTools {
         if (this.client == null) {
             return "Database client is unavailable.";
         }
-        if (table == null || table.isBlank()) {
+        if (StringUtil.isBlank(table)) {
             return "Table is required.";
         }
-        String dbName = database == null || database.isBlank() ? "main" : database.trim();
+        String dbName = StringUtil.isBlank(database) ? "main" : database.trim();
         try {
             List<String> indexes = new ArrayList<>();
             for (var index : this.client.selectIndexes(this.client.indexesParam(dbName, null, table))) {
@@ -272,7 +273,7 @@ public class ShellSqliteLLMTools implements LLMTools {
         if (this.client == null) {
             return "Database client is unavailable.";
         }
-        if (sql == null || sql.isBlank()) {
+        if (StringUtil.isBlank(sql)) {
             return "SQL is required.";
         }
         try {

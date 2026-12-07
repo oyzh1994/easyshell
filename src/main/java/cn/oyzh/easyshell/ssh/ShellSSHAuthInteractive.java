@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.ssh;
 
+import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.exception.ShellException;
@@ -100,7 +101,7 @@ public class ShellSSHAuthInteractive implements UIKeyboardInteractive, UserInfo 
 
     @Override
     public String[] promptKeyboardInteractive(String destination, String name, String instruction, String[] prompt, boolean[] echo) {
-        if (prompt == null || prompt.length == 0) {
+        if (prompt == null || ArrayUtil.isEmpty(prompt)) {
             return null;
         }
         if (this.verificationCodeRequested) {

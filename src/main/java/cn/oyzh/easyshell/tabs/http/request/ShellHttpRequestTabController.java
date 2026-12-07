@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.http.request;
 
+import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.common.file.FileUtil;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -1272,7 +1273,7 @@ public class ShellHttpRequestTabController extends RichTabController {
         }
         this.base64Loaded = true;
         byte[] data = this.responseData();
-        if (data.length == 0) {
+        if (ArrayUtil.isEmpty(data)) {
             this.responseBase64.text("");
             return;
         }

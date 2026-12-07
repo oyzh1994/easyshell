@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.terminal.redis2;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.TaskManager;
 import cn.oyzh.common.util.StringUtil;
@@ -374,7 +375,7 @@ public class RedisTerminalPane extends TerminalPane {
      */
     public TerminalExecuteResult executeCommand(List<String> args) {
         TerminalExecuteResult result = TerminalExecuteResult.ok();
-        if (args == null || args.isEmpty() || StringUtil.isBlank(args.getFirst())) {
+        if (CollectionUtil.isEmpty(args) || StringUtil.isBlank(args.getFirst())) {
             result.setErrMsg("No command entered");
             return result;
         }

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.rsh;
 
+import cn.oyzh.common.util.StringUtil;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -70,7 +71,7 @@ final class RshPtySupport {
      * @return shell 命令
      */
     static String buildCommand(String termType, int rows, int cols) {
-        String term = termType == null || termType.isBlank() ? "xterm" : termType;
+        String term = StringUtil.isBlank(termType) ? "xterm" : termType;
         if (rows <= 0) {
             rows = DEFAULT_ROWS;
         }

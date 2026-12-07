@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.llm;
 
+import cn.oyzh.common.util.StringUtil;
 import java.util.Locale;
 
 import cn.oyzh.common.util.UUIDUtil;
@@ -312,7 +313,7 @@ public class LLMMessage {
      * @param thinking 参数
      */
     public void appendThinking(String thinking) {
-        if (thinking != null && !thinking.isEmpty()) {
+        if (StringUtil.isNotEmpty(thinking)) {
             FXUtil.runWait(() -> this.thinking.set(this.thinking.get() + thinking));
         }
     }
@@ -359,7 +360,7 @@ public class LLMMessage {
      * @param message 消息
      */
     public void appendMessage(String message) {
-        if (message != null && !message.isEmpty()) {
+        if (StringUtil.isNotEmpty(message)) {
             FXUtil.runWait(() -> this.message.set(this.message.get() + message));
         }
     }

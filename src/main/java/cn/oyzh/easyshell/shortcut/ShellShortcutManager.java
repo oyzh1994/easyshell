@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.shortcut;
 
+import cn.oyzh.common.util.ArrayUtil;
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.json.JSONUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.UUIDUtil;
@@ -337,7 +339,7 @@ public final class ShellShortcutManager {
      * @param modifiers 参数
      */
     public static String tabSwitchBinding(Set<String> modifiers) {
-        if (modifiers == null || modifiers.isEmpty()) {
+        if (CollectionUtil.isEmpty(modifiers)) {
             return null;
         }
         List<String> parts = new ArrayList<>();
@@ -640,7 +642,7 @@ public final class ShellShortcutManager {
         }
         String[] firstTokens = normalizedFirst.split("\\+");
         String[] secondTokens = normalizedSecond.split("\\+");
-        if (firstTokens.length != secondTokens.length || firstTokens.length == 0) {
+        if (firstTokens.length != secondTokens.length || ArrayUtil.isEmpty(firstTokens)) {
             return false;
         }
         String firstKey = firstTokens[firstTokens.length - 1];

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.llm;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.log.JulLog;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONValidator;
@@ -142,7 +143,7 @@ public final class LLMSafeChatMemory implements ChatMemory {
      */
     private static String sanitizeArguments(ToolExecutionRequest request) {
         String arguments = request.arguments();
-        if (arguments == null || arguments.isBlank()) {
+        if (StringUtil.isBlank(arguments)) {
             return "{}";
         }
         if (!containsControlCharacter(arguments) && JSONValidator.from(arguments).validate()) {

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.sqlite.column;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.sqlite.check.SQLiteCheck;
 import cn.oyzh.easyshell.sqlite.foreignKey.SQLiteForeignKey;
 import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
@@ -72,7 +73,7 @@ public final class SQLiteColumnDefinitionParser {
      * @param createSql 创建SQL
      */
     public static void enrich(List<SQLiteColumn> columns, String createSql) {
-        if (columns == null || columns.isEmpty() || StringUtil.isBlank(createSql)) {
+        if (CollectionUtil.isEmpty(columns) || StringUtil.isBlank(createSql)) {
             return;
         }
         for (String definition : splitDefinitions(body(createSql))) {

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.mongo.script.function;
 
+import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.easyshell.util.mongo.ShellMongoUtil;
 import org.openjdk.nashorn.api.scripting.AbstractJSObject;
 import org.openjdk.nashorn.internal.runtime.Undefined;
@@ -21,7 +22,7 @@ public class MongoScriptISODateFunction extends AbstractJSObject {
     @Override
     public Object call(Object obj, Object... args) {
         if (args == null
-                || args.length == 0
+                || ArrayUtil.isEmpty(args)
                 || args[0] == null
                 || args[0] instanceof Undefined) {
             return new Date();

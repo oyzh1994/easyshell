@@ -1540,7 +1540,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             List<PostgresqlIndex> indexes = this.selectIndexes(this.indexesParam(database, schema, tableName));
             if (indexes != null) {
                 for (PostgresqlIndex index : indexes) {
-                    if (index == null || index.getColumns() == null || index.getColumns().isEmpty()) {
+                    if (index == null || CollectionUtil.isEmpty(index.getColumns())) {
                         continue;
                     }
                     builder.append("\n\nCREATE ");
@@ -1990,7 +1990,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             this.printSql(sql);
             List<PostgresqlRecord> records = new ArrayList<>();
             boolean updatable = ShellPostgresqlHelper.isViewUpdatable(connection, schema, viewName);
-            DBColumns<PostgresqlColumn> recordColumns = columns == null || columns.isEmpty()
+            DBColumns<PostgresqlColumn> recordColumns = CollectionUtil.isEmpty(columns)
                     ? new DBColumns<>(this.viewColumns(new DBColumnSelectParam(database, schema, viewName)))
                     : DBColumns.of(columns);
             for (PostgresqlColumn column : recordColumns) {

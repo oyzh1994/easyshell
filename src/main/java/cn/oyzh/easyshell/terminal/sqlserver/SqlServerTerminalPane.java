@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.terminal.sqlserver;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellSetting;
 import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerExecuteResult;
@@ -449,7 +450,7 @@ public class SqlServerTerminalPane extends DBTerminalPane {
             StringBuilder builder = new StringBuilder();
             for (ShellSqlServerExecuteResult executeResult : results.getResults()) {
                 if (executeResult.isSuccess()) {
-                    if (executeResult.getRecords() != null && !executeResult.getRecords().isEmpty()) {
+                    if (CollectionUtil.isNotEmpty(executeResult.getRecords())) {
                         if (!builder.isEmpty()) {
                             builder.append(this.lineEndingText());
                         }

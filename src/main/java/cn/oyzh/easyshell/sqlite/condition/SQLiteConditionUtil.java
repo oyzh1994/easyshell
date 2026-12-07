@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.sqlite.condition;
 
+import cn.oyzh.common.util.CollectionUtil;
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteNodeUtil;
 import cn.oyzh.fx.db.DBDialect;
@@ -152,7 +154,7 @@ public class SQLiteConditionUtil {
      * @throws Exception 异常
      */
     public static Object getNodeVal(List<Node> controls) throws Exception {
-        if (controls == null || controls.isEmpty()) {
+        if (CollectionUtil.isEmpty(controls)) {
             return null;
         }
         if (controls.size() == 1) {

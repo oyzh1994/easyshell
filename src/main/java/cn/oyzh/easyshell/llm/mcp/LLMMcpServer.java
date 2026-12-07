@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.llm.mcp;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.BooleanUtil;
 import cn.oyzh.store.jdbc.Column;
 import cn.oyzh.store.jdbc.PrimaryKey;
@@ -427,7 +428,7 @@ public class LLMMcpServer implements Serializable {
         String value = this.getTransport() == LLMMcpTransport.STDIO
                 ? this.commandText
                 : this.url;
-        if (value == null || value.isBlank()) {
+        if (StringUtil.isBlank(value)) {
             return "";
         }
         return value.trim();
@@ -439,7 +440,7 @@ public class LLMMcpServer implements Serializable {
      * @return 是否满足条件
      */
     public boolean hasToolFilter() {
-        return this.toolNamesText != null && !this.toolNamesText.isBlank();
+        return StringUtil.isNotBlank(this.toolNamesText);
     }
 
     /**

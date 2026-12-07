@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.shortcut;
 
+import cn.oyzh.common.util.CollectionUtil;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -131,7 +132,7 @@ public class ShellShortcutKeyMap {
      * @param values 值列表
      */
     public void bindings(String actionId, List<String> values) {
-        if (values == null || values.isEmpty()) {
+        if (CollectionUtil.isEmpty(values)) {
             this.bindings.remove(actionId);
         } else {
             this.bindings.put(actionId, new ArrayList<>(values));

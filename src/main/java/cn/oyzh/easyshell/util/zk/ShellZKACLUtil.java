@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.util.zk;
 
+import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.common.dto.FriendlyInfo;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.NumberUtil;
@@ -166,7 +167,7 @@ public class ShellZKACLUtil {
      * @return 权限列表
      */
     public static List<ACL> parseAcl(String acl) {
-        if (acl == null || acl.isEmpty()) {
+        if (StringUtil.isEmpty(acl)) {
             return ZooDefs.Ids.OPEN_ACL_UNSAFE;
         }
         List<ACL> aclList = new ArrayList<>(12);
@@ -177,7 +178,7 @@ public class ShellZKACLUtil {
             String[] strings = str.split(":");
             Id id = new Id();
             ACL a = new ACL();
-            if (strings.length > 0) {
+            if (ArrayUtil.isNotEmpty(strings)) {
                 id.setScheme(strings[0]);
             }
             if (id.getScheme().equalsIgnoreCase("digest")) {

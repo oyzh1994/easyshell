@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.fx.driver;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.driver.JdbcDriver;
 import cn.oyzh.fx.plus.controls.box.FXVBox;
@@ -73,7 +74,7 @@ public class ShellDriverStatusTableColumn extends FXTableColumn<JdbcDriver, Stri
             super.updateItem(item, empty);
             super.setText(null);
             JdbcDriver driver = this.getTableItem();
-            if (empty || item == null || item.isBlank() || driver == null) {
+            if (empty || StringUtil.isBlank(item) || driver == null) {
                 super.setGraphic(null);
                 return;
             }

@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.terminal.postgresql;
 
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.HexUtil;
 import cn.oyzh.common.util.IOUtil;
@@ -239,7 +241,7 @@ public class PostgresqlTerminalPane extends DBTerminalPane {
      * 应用当前模式（及所属库）的 search_path，确保终端中未限定模式的 SQL 使用提示符中的模式
      */
     private void applySearchPath() {
-        if (this.getSchema() == null || this.getSchema().isBlank() || this.client == null || !this.client.isConnected()) {
+        if (StringUtil.isBlank(this.getSchema()) || this.client == null || !this.client.isConnected()) {
             return;
         }
         Statement statement = null;
@@ -441,7 +443,7 @@ public class PostgresqlTerminalPane extends DBTerminalPane {
             return "public";
         }
         List<PostgresqlSchema> schemas = this.client.selectSchemas(database);
-        if (schemas != null && !schemas.isEmpty()) {
+        if (CollectionUtil.isNotEmpty(schemas)) {
             // 优先非系统模式
             for (PostgresqlSchema schema : schemas) {
                 String name = schema.getName();
@@ -579,7 +581,7 @@ public class PostgresqlTerminalPane extends DBTerminalPane {
             StringBuilder builder = new StringBuilder();
             for (ShellPostgresqlExecuteResult executeResult : results.getResults()) {
                 if (executeResult.isSuccess()) {
-                    if (executeResult.getRecords() != null && !executeResult.getRecords().isEmpty()) {
+                    if (CollectionUtil.isNotEmpty(executeResult.getRecords())) {
                         if (!builder.isEmpty()) {
                             builder.append(this.lineEndingText());
                         }

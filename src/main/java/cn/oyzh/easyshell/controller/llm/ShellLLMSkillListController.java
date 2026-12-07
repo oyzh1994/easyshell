@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.llm;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.easyshell.fx.llm.LLMSkillTableView;
@@ -154,7 +155,7 @@ public class ShellLLMSkillListController extends StageController {
             return;
         }
         List<LLMSkill> skills = this.allItems;
-        if (skills == null || skills.isEmpty()) {
+        if (CollectionUtil.isEmpty(skills)) {
             return;
         }
         this.checking = true;

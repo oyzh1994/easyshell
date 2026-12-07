@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.redis.server;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dto.redis.ShellRedisInfoProp;
 import cn.oyzh.easyshell.dto.redis.ShellRedisInfoPropItem;
@@ -64,7 +65,7 @@ public class ShellRedisServerInfoTabController extends SubTabController {
      */
     private void initPropTab(ShellRedisInfoProp prop, String group) {
         JSONObject object = prop.getProps(group);
-        if (object == null || object.isEmpty()) {
+        if (CollectionUtil.isEmpty(object)) {
             return;
         }
         Optional<Tab> tabOptional = this.tabPane.getTabs().stream().filter(t -> StringUtil.equals(t.getId(), "prop-" + group)).findFirst();

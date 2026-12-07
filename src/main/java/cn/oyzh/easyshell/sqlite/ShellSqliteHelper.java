@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.sqlite;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteColumnUtil;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
@@ -47,7 +48,7 @@ public final class ShellSqliteHelper {
     public static void enrichColumnMetadata(Connection connection, String dbName, String tableName,
                                             List<SQLiteColumn> columns) throws SQLException {
         if (connection == null || StringUtil.isBlank(dbName) || StringUtil.isBlank(tableName)
-                || columns == null || columns.isEmpty()) {
+                || CollectionUtil.isEmpty(columns)) {
             return;
         }
         String pragma = "PRAGMA " + dbName + ".table_xinfo(" + quote(tableName) + ")";
@@ -440,7 +441,7 @@ public final class ShellSqliteHelper {
         StringBuilder builder = new StringBuilder();
         List<ShellSQLiteExecuteResult> resultItems = results.getResults() == null ? List.of() : results.getResults();
         for (ShellSQLiteExecuteResult result : resultItems) {
-            if (builder.length() > 0) {
+            if (StringUtil.isNotEmpty(builder)) {
                 builder.append(System.lineSeparator());
             }
             if (!result.isSuccess()) {

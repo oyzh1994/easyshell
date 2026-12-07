@@ -4899,7 +4899,7 @@ public class ShellValkeyClient implements ShellBaseClient {
         Jedis jedis = this.getResource();
         try {
             // valkey-java 5.x 对无参数的 COMMAND INFO 返回值解析异常，这里先取命令列表再分批查询
-            if (commands == null || commands.length == 0) {
+            if (commands == null || ArrayUtil.isEmpty(commands)) {
                 List<String> commandList = jedis.commandList();
                 Map<String, CommandInfo> result = new LinkedHashMap<>();
                 this.loadCommandInfo(jedis, commandList, 0, commandList.size(), result);
@@ -5093,7 +5093,7 @@ public class ShellValkeyClient implements ShellBaseClient {
         long start = System.currentTimeMillis();
         try {
             List<String> command = param.getParams();
-            if (command == null || command.isEmpty()) {
+            if (CollectionUtil.isEmpty(command)) {
                 throw new IllegalArgumentException("No command entered");
             }
             List<String> keys;

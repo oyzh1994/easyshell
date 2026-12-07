@@ -1,4 +1,5 @@
 package cn.oyzh.easyshell.controller.llm;
+import cn.oyzh.common.util.StringUtil;
 import java.util.Locale;
 
 import cn.oyzh.common.exception.ExceptionUtil;
@@ -160,7 +161,7 @@ public class ShellLLMAddMcpServerController extends StageController {
             return null;
         }
         if (selectedTransport == LLMMcpTransport.STDIO) {
-            if (this.command.getText() == null || this.command.getText().isBlank()) {
+            if (StringUtil.isBlank(this.command.getText())) {
                 this.command.validate();
                 return null;
             }

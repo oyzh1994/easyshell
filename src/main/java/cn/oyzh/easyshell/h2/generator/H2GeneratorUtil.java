@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.h2.generator;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -147,7 +148,7 @@ public final class H2GeneratorUtil {
      * @return 替换后的SQL
      */
     public static String replaceColumnReferences(String sql, Map<String, String> replacements) {
-        if (StringUtil.isBlank(sql) || replacements == null || replacements.isEmpty()) {
+        if (StringUtil.isBlank(sql) || CollectionUtil.isEmpty(replacements)) {
             return sql;
         }
         StringBuilder result = new StringBuilder(sql.length());

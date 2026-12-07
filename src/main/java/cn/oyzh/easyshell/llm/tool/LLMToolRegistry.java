@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.llm.tool;
 
+import cn.oyzh.common.util.CollectionUtil;
 import dev.langchain4j.agent.tool.ReturnBehavior;
 import dev.langchain4j.agent.tool.Tool;
 import dev.langchain4j.agent.tool.ToolExecutionRequest;
@@ -56,7 +57,7 @@ public final class LLMToolRegistry {
                                      Collection<ToolProvider> dynamicProviders,
                                      LLMToolRuntimePolicy policy) {
         List<ToolProvider> providers = new ArrayList<>();
-        if (tools != null && !tools.isEmpty()) {
+        if (CollectionUtil.isNotEmpty(tools)) {
             providers.add(staticProvider(tools, policy));
         }
         if (dynamicProviders != null) {

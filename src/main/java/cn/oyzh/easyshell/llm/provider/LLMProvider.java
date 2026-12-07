@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.llm.provider;
 
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.llm.LLMApiType;
 import cn.oyzh.store.jdbc.Column;
 import cn.oyzh.store.jdbc.PrimaryKey;
@@ -154,7 +156,7 @@ public class LLMProvider implements Serializable {
      * @return 默认模型
      */
     public String getDefaultModel() {
-        if (this.defaultModel != null && !this.defaultModel.isBlank()) {
+        if (StringUtil.isNotBlank(this.defaultModel)) {
             return this.defaultModel.trim();
         }
         List<String> models = this.getModels();
@@ -167,7 +169,7 @@ public class LLMProvider implements Serializable {
      * @param defaultModel 默认模型
      */
     public void setDefaultModel(String defaultModel) {
-        this.defaultModel = defaultModel == null || defaultModel.isBlank()
+        this.defaultModel = StringUtil.isBlank(defaultModel)
                 ? null
                 : defaultModel.trim();
     }
@@ -198,7 +200,7 @@ public class LLMProvider implements Serializable {
      * @param model 模型
      */
     public void addModel(String model) {
-        if (model == null || model.isBlank()) {
+        if (StringUtil.isBlank(model)) {
             return;
         }
         List<String> models = new ArrayList<>(this.getModels());
@@ -252,7 +254,7 @@ public class LLMProvider implements Serializable {
      * @return 模型列表
      */
     public static List<String> parseModels(String text) {
-        if (text == null || text.isBlank()) {
+        if (StringUtil.isBlank(text)) {
             return Collections.emptyList();
         }
         String normalized = text.replace((char) 44, '\n')
@@ -276,12 +278,12 @@ public class LLMProvider implements Serializable {
      * @return 结果字符串
      */
     private static String joinModels(List<String> models) {
-        if (models == null || models.isEmpty()) {
+        if (CollectionUtil.isEmpty(models)) {
             return null;
         }
         StringBuilder builder = new StringBuilder();
         for (String model : models) {
-            if (model == null || model.isBlank()) {
+            if (StringUtil.isBlank(model)) {
                 continue;
             }
             if (!builder.isEmpty()) {

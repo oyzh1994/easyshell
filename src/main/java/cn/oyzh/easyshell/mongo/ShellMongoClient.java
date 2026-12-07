@@ -1034,7 +1034,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
      * @return 索引名称
      */
     public String createIndex(String dbName, String collectionName, MongoIndex index) {
-        if (index == null || index.getKeys() == null || index.getKeys().isEmpty()) {
+        if (index == null || CollectionUtil.isEmpty(index.getKeys())) {
             throw new IllegalArgumentException("index keys can not be empty");
         }
         IndexOptions indexOptions = new IndexOptions();

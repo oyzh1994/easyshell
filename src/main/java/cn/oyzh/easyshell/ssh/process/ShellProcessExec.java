@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.ssh.process;
 
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.common.thread.DownLatch;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
@@ -401,7 +403,7 @@ public class ShellProcessExec implements AutoCloseable {
         try {
             String cmd = "sh -c 'for f in /proc/[0-9]*/net/dev; do pid=\"${f#/proc/}\"; pid=\"${pid%/net/dev}\"; awk -v pid=\"$pid\" \"NR>2 && !/^lo:/{rx+=\\$2; tx+=\\$10} END{if(rx+tx>0) print pid, rx, tx}\" \"$f\"; done'";
             String output = currentClient.exec(cmd);
-            if (output == null || output.isBlank()) {
+            if (StringUtil.isBlank(output)) {
                 return result;
             }
             String[] lines = output.split("\n");
@@ -498,7 +500,7 @@ public class ShellProcessExec implements AutoCloseable {
                     continue;
                 }
                 String[] cols = line.split("\\s+");
-                if (cols.length == 0) {
+                if (ArrayUtil.isEmpty(cols)) {
                     break;
                 }
                 String col = cols[1];

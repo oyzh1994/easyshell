@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.h2;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -46,7 +47,7 @@ public final class ShellH2Helper {
     public static void enrichColumnMetadata(Connection connection, String schema, String tableName,
                                             List<H2Column> columns) throws SQLException {
         if (connection == null || StringUtil.isBlank(schema) || StringUtil.isBlank(tableName)
-                || columns == null || columns.isEmpty()) {
+                || CollectionUtil.isEmpty(columns)) {
             return;
         }
         String sql = """
@@ -506,7 +507,7 @@ public final class ShellH2Helper {
         StringBuilder builder = new StringBuilder();
         List<ShellH2ExecuteResult> resultItems = results.getResults() == null ? List.of() : results.getResults();
         for (ShellH2ExecuteResult result : resultItems) {
-            if (builder.length() > 0) {
+            if (StringUtil.isNotEmpty(builder)) {
                 builder.append(System.lineSeparator());
             }
             if (!result.isSuccess()) {

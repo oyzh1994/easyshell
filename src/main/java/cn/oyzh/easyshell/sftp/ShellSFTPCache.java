@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.sftp;
 
+import cn.oyzh.common.util.StringUtil;
 import com.jcraft.jsch.SftpATTRS;
 import com.jcraft.jsch.SftpException;
 
@@ -106,7 +107,7 @@ public class ShellSFTPCache implements AutoCloseable {
         String owner = this.ownerCache.get(uid);
         if (owner == null) {
             owner = client.exec_id_un(uid);
-            if (owner != null && !owner.isBlank()) {
+            if (StringUtil.isNotBlank(owner)) {
                 this.ownerCache.put(uid, owner);
             }
         }
@@ -124,7 +125,7 @@ public class ShellSFTPCache implements AutoCloseable {
         String group = this.groupCache.get(gid);
         if (group == null) {
             group = client.exec_id_gn(gid);
-            if (group != null && !group.isBlank()) {
+            if (StringUtil.isNotBlank(group)) {
                 this.groupCache.put(gid, group);
             }
         }

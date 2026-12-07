@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.postgresql;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellProxyConfig;
 import cn.oyzh.easyshell.util.ShellProxyUtil;
 
@@ -44,7 +45,7 @@ public class ShellPostgresqlProxySocketFactory extends SocketFactory {
     public ShellPostgresqlProxySocketFactory(String arg) {
         ShellProxyConfig config = new ShellProxyConfig();
         int timeout = 5000;
-        if (arg != null && !arg.isBlank()) {
+        if (StringUtil.isNotBlank(arg)) {
             String[] arr = arg.split("\\|", -1);
             if (arr.length >= 5) {
                 config.setProtocol(this.decode(arr[0]));
@@ -83,7 +84,7 @@ public class ShellPostgresqlProxySocketFactory extends SocketFactory {
      * @return 结果
      */
     private String decode(String val) {
-        if (val == null || val.isEmpty()) {
+        if (StringUtil.isEmpty(val)) {
             return val;
         }
         try {

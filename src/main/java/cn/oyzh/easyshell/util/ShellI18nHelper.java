@@ -1,4 +1,5 @@
 package cn.oyzh.easyshell.util;
+import cn.oyzh.common.util.ArrayUtil;
 import java.util.Locale;
 
 import cn.oyzh.common.util.StringUtil;
@@ -1566,7 +1567,7 @@ public class ShellI18nHelper {
      */
     private static String text(String key, Object... args) {
         String text = I18nResourceBundle.i18nString(key);
-        return args.length == 0 ? text : String.format(Locale.ROOT, text, args);
+        return ArrayUtil.isEmpty(args) ? text : String.format(Locale.ROOT, text, args);
     }
 
     /**

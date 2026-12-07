@@ -207,7 +207,7 @@ public class H2DataDumpHandler extends DBDataDumpHandler {
         }
         // selectTable 不加载建表语句，统一使用 showCreate 生成 DDL
         String definition = this.client.showCreate(this.schema, tableName);
-        if (definition == null || definition.isBlank()) {
+        if (StringUtil.isBlank(definition)) {
             throw new IllegalArgumentException("H2 table definition is empty: " + tableName);
         }
         String resolvedTableName = tableName;

@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.sqlite;
 
+import cn.oyzh.common.util.ArrayUtil;
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -1178,7 +1180,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
 
     @Override
     public void executeIndexSql(String database, String schema, List<String> sqlList) {
-        if (sqlList == null || sqlList.isEmpty()) {
+        if (CollectionUtil.isEmpty(sqlList)) {
             return;
         }
         this.executeSqlSimple(null, null, String.join(";\n", sqlList));
@@ -1391,7 +1393,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      */
     private List<String> objectNames(String dbName, String... types) {
         List<String> names = new ArrayList<>();
-        if (types == null || types.length == 0) {
+        if (types == null || ArrayUtil.isEmpty(types)) {
             return names;
         }
         String placeholders = String.join(",", java.util.Collections.nCopies(types.length, "?"));
@@ -1803,7 +1805,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     public SQLiteRecord selectRecord(DBRecordSelectParam<?, ?> param) {
         String dbName = this.databaseName(param.getDbName(), param.getSchema());
         List<SQLiteColumn> columns = param.columns();
-        if (columns == null || columns.isEmpty()) {
+        if (CollectionUtil.isEmpty(columns)) {
             columns = this.selectColumns(new DBColumnSelectParam(dbName, null, param.getTableName()));
             param.columns(columns);
         }
@@ -1912,7 +1914,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     public List<Map<String, Object>> selectRecords(String database, String schema, String objectName,
                                                    List<SQLiteColumn> columns, long offset, int limit,
                                                    String filter) {
-        if (columns == null || columns.isEmpty()) {
+        if (CollectionUtil.isEmpty(columns)) {
             return List.of();
         }
         String dbName = this.databaseName(database, schema);
@@ -1949,7 +1951,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     public List<SQLiteRecord> selectRecords(DBRecordSelectParam<?, ?> param) {
         String dbName = this.databaseName(param.getDbName(), param.getSchema());
         List<SQLiteColumn> columns = param.columns();
-        if (columns == null || columns.isEmpty()) {
+        if (CollectionUtil.isEmpty(columns)) {
             columns = this.selectColumns(new DBColumnSelectParam(dbName, null, param.getTableName()));
             param.columns(columns);
         }
@@ -1992,7 +1994,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
 
     @Override
     public long insertRecord(DBRecordInsertParam<?> param) {
-        if (param == null || param.getRecord() == null || param.getRecord().isEmpty()) {
+        if (param == null || CollectionUtil.isEmpty(param.getRecord())) {
             return 0;
         }
         StringBuilder builder = new StringBuilder("INSERT INTO ")
@@ -2032,7 +2034,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
 
     @Override
     public long updateRecord(DBRecordUpdateParam<?> param) {
-        if (param == null || param.getUpdateRecord() == null || param.getUpdateRecord().isEmpty()) {
+        if (param == null || CollectionUtil.isEmpty(param.getUpdateRecord())) {
             return 0;
         }
         List<DBColumnValue> values = this.recordValues(param.getUpdateRecord());
@@ -2144,7 +2146,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
 
     @Override
     public int insertBatch(String database, String schema, List<String> sqlList, boolean newConnection) {
-        if (sqlList == null || sqlList.isEmpty()) {
+        if (CollectionUtil.isEmpty(sqlList)) {
             return 0;
         }
         Connection connection = null;
@@ -2182,7 +2184,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         if (!results.isSuccess()) {
             throw new ShellException(results.getErrMsg());
         }
-        if (results.getResults() == null || results.getResults().isEmpty()) {
+        if (CollectionUtil.isEmpty(results.getResults())) {
             return null;
         }
         for (ShellSQLiteExecuteResult result : results.getResults()) {
@@ -2686,7 +2688,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      */
     private Map<String, String> viewTriggers(String dbName, Collection<String> viewNames) {
         Map<String, String> triggers = new LinkedHashMap<>();
-        if (viewNames == null || viewNames.isEmpty()) {
+        if (CollectionUtil.isEmpty(viewNames)) {
             return triggers;
         }
         Set<String> names = new LinkedHashSet<>(viewNames);

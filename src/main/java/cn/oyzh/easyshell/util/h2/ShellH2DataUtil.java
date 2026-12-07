@@ -203,7 +203,7 @@ public final class ShellH2DataUtil {
      */
     public static List<String> toInsertSql(String tableName, List<H2Column> columns,
                                            List<Map<String, Object>> records) {
-        if (columns == null || columns.isEmpty()) {
+        if (CollectionUtil.isEmpty(columns)) {
             throw new IllegalArgumentException("H2 insert columns are empty");
         }
         if (records == null) {
@@ -236,13 +236,13 @@ public final class ShellH2DataUtil {
      */
     public static String toUpdateSql(String tableName, List<H2Column> columns,
                                      Map<String, Object> record, Map<String, Object> primaryKey) {
-        if (columns == null || columns.isEmpty()) {
+        if (CollectionUtil.isEmpty(columns)) {
             throw new IllegalArgumentException("H2 update columns are empty");
         }
         if (record == null) {
             throw new IllegalArgumentException("H2 update record is null");
         }
-        if (primaryKey == null || primaryKey.isEmpty()) {
+        if (CollectionUtil.isEmpty(primaryKey)) {
             throw new IllegalArgumentException("H2 update primary key is empty");
         }
         List<String> assignments = new ArrayList<>();
@@ -321,7 +321,7 @@ public final class ShellH2DataUtil {
     private static String whereSql(List<H2Column> columns, Map<String, Object> original,
                                    List<String> keyColumns) {
         List<String> conditions = new ArrayList<>();
-        boolean useKeys = keyColumns != null && !keyColumns.isEmpty();
+        boolean useKeys = CollectionUtil.isNotEmpty(keyColumns);
         for (H2Column column : columns) {
             if (column.isGenerated()) {
                 continue;

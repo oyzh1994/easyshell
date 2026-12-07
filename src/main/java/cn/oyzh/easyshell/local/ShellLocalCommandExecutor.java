@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.local;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.system.OSUtil;
 
 import java.io.IOException;
@@ -91,7 +92,7 @@ public class ShellLocalCommandExecutor implements AutoCloseable {
             return CommandResult.failure(command, this.defaultWorkingDirectory,
                     "Local command executor is closed.");
         }
-        if (command == null || command.isBlank()) {
+        if (StringUtil.isBlank(command)) {
             return CommandResult.failure(command, this.defaultWorkingDirectory, "Command is required.");
         }
         Path resolvedWorkingDirectory;
@@ -177,7 +178,7 @@ public class ShellLocalCommandExecutor implements AutoCloseable {
      * @return 处理结果
      */
     private Path resolveWorkingDirectory(String workingDirectory) {
-        if (workingDirectory == null || workingDirectory.isBlank()) {
+        if (StringUtil.isBlank(workingDirectory)) {
             return this.defaultWorkingDirectory;
         }
         Path path = Path.of(workingDirectory);
@@ -229,10 +230,10 @@ public class ShellLocalCommandExecutor implements AutoCloseable {
     private String resolveShell() {
         if (OSUtil.isWindows()) {
             String comspec = System.getenv("ComSpec");
-            return comspec == null || comspec.isBlank() ? "cmd.exe" : comspec;
+            return StringUtil.isBlank(comspec) ? "cmd.exe" : comspec;
         }
         String shell = System.getenv("SHELL");
-        if (shell != null && !shell.isBlank()) {
+        if (StringUtil.isNotBlank(shell)) {
             try {
                 if (Files.isExecutable(Path.of(shell))) {
                     return shell;
@@ -409,7 +410,7 @@ public class ShellLocalCommandExecutor implements AutoCloseable {
          */
         private static void appendSection(StringBuilder result, String name, String content) {
             result.append(name).append(":\n");
-            if (content == null || content.isEmpty()) {
+            if (StringUtil.isEmpty(content)) {
                 result.append("(empty)\n");
             } else {
                 result.append(content);

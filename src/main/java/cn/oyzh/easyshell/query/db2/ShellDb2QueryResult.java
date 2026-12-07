@@ -76,8 +76,8 @@ public abstract class ShellDb2QueryResult
     protected void enrichColumnMetadata(Connection connection, String schema,
                                         String tableName) throws SQLException {
         if (connection == null || this.columns == null
-                || schema == null || schema.isBlank()
-                || tableName == null || tableName.isBlank()) {
+                || StringUtil.isBlank(schema)
+                || StringUtil.isBlank(tableName)) {
             return;
         }
         String sql = """

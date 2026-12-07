@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.fx.ssh;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.ResourceUtil;
 import cn.oyzh.easyshell.ssh.server.ShellServerMonitor;
 import cn.oyzh.fx.plus.controls.FXProgressBar;
@@ -324,7 +325,7 @@ public final class ShellServerMonitorPane extends FXGridPane {
          * @param text 文本
          */
         void setTooltip(String text) {
-            if (text == null || text.isBlank()) {
+            if (StringUtil.isBlank(text)) {
                 this.valueLabel.setTooltip(null);
             } else {
                 Tooltip tooltip = this.valueLabel.getTooltip();

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.fx.llm;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.llm.mcp.LLMMcpConnectionState;
 import cn.oyzh.easyshell.llm.mcp.LLMMcpServer;
 import cn.oyzh.fx.plus.controls.table.FXTableCell;
@@ -51,7 +52,7 @@ public class LLMMcpConnectionStatusTableColumn extends FXTableColumn<LLMMcpServe
                 case FAILED -> "-fx-text-fill: -color-danger-fg;";
             });
             String message = item.getConnectionMessage();
-            this.setTooltip(message == null || message.isBlank() ? null : new Tooltip(message));
+            this.setTooltip(StringUtil.isBlank(message) ? null : new Tooltip(message));
         }
     }
 }

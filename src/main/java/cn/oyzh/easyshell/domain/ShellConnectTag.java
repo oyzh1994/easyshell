@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.domain;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import javafx.scene.paint.Color;
@@ -102,7 +103,7 @@ public enum ShellConnectTag {
      * @param tags 参数
      */
     public static String serialize(Collection<ShellConnectTag> tags) {
-        if (tags == null || tags.isEmpty()) {
+        if (CollectionUtil.isEmpty(tags)) {
             return null;
         }
         List<String> values = new ArrayList<>();

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.redis;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.exception.ShellReadonlyOperationException;
 import cn.oyzh.easyshell.llm.LLMDBToolsUtil;
 import cn.oyzh.easyshell.llm.LLMExecutionMode;
@@ -67,7 +68,7 @@ public class ShellRedisLLMTools implements LLMTools {
         if (this.client == null) {
             return "Redis client is unavailable.";
         }
-        if (command == null || command.isBlank()) {
+        if (StringUtil.isBlank(command)) {
             return "Command is required.";
         }
         if (dbIndex < 0) {
@@ -113,8 +114,8 @@ public class ShellRedisLLMTools implements LLMTools {
             return "Redis client is unavailable.";
         }
         try {
-            String info = this.client.info(section == null || section.isBlank() ? null : section.trim());
-            return info == null || info.isBlank() ? "OK" : this.truncate(info);
+            String info = this.client.info(StringUtil.isBlank(section) ? null : section.trim());
+            return StringUtil.isBlank(info) ? "OK" : this.truncate(info);
         } catch (Exception ex) {
             return "Execution failed: " + ex.getMessage();
         }
@@ -198,7 +199,7 @@ public class ShellRedisLLMTools implements LLMTools {
         if (dbIndex < 0) {
             return "Database index must be non-negative.";
         }
-        if (key == null || key.isBlank()) {
+        if (StringUtil.isBlank(key)) {
             return "Key is required.";
         }
         try {

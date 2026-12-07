@@ -175,7 +175,7 @@ public class ShellDriverImportController extends StageController {
             return "";
         }
         String message = ex.getMessage();
-        return message == null || message.isBlank() ? ex.getClass().getSimpleName() : message;
+        return StringUtil.isBlank(message) ? ex.getClass().getSimpleName() : message;
     }
 
     /**

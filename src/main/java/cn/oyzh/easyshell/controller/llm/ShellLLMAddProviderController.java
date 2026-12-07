@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.llm;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.exception.ExceptionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.fx.llm.LLMApiTypeComboBox;
@@ -90,7 +91,7 @@ public class ShellLLMAddProviderController extends StageController {
      * @param models 参数
      */
     private void applyFetchedModels(List<String> models) {
-        if (models == null || models.isEmpty()) {
+        if (CollectionUtil.isEmpty(models)) {
             MessageBox.warn(I18nResourceBundle.i18nStringWithDefault("shell.llm.fetchModelsEmpty", "No models found"), this.getWindow());
             return;
         }

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.h2.column;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.h2.check.H2Check;
 import cn.oyzh.easyshell.h2.foreignKey.H2ForeignKey;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
@@ -79,7 +80,7 @@ public final class H2ColumnDefinitionParser {
      * @param createSql 创建SQL
      */
     public static void enrich(List<H2Column> columns, String createSql) {
-        if (columns == null || columns.isEmpty() || StringUtil.isBlank(createSql)) {
+        if (CollectionUtil.isEmpty(columns) || StringUtil.isBlank(createSql)) {
             return;
         }
         for (String definition : splitDefinitions(body(createSql))) {
@@ -116,7 +117,7 @@ public final class H2ColumnDefinitionParser {
      * @param checks  检查约束列表，通常来自 INFORMATION_SCHEMA
      */
     public static void enrichColumnChecks(List<H2Column> columns, Collection<H2Check> checks) {
-        if (columns == null || columns.isEmpty() || checks == null || checks.isEmpty()) {
+        if (CollectionUtil.isEmpty(columns) || CollectionUtil.isEmpty(checks)) {
             return;
         }
         for (H2Check check : checks) {

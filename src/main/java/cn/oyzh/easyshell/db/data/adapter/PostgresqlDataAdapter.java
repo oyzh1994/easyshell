@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.db.data.adapter;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.data.postgresql.handler.ShellPostgresqlDataDumpHandler;
 import cn.oyzh.easyshell.data.postgresql.handler.ShellPostgresqlDataExportHandler;
@@ -60,7 +61,7 @@ public class PostgresqlDataAdapter implements ShellDataAdapter {
      * @return 作用域名称
      */
     public static String scopeName(String database, String schema) {
-        return database == null || database.isBlank() ? schema : database + SCOPE_SEPARATOR + schema;
+        return StringUtil.isBlank(database) ? schema : database + SCOPE_SEPARATOR + schema;
     }
 
     /**

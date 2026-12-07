@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.mariadb;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBRawQueryResults;
 import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.db.view.DBView;
@@ -64,10 +65,10 @@ public class ShellMariadbLLMTools implements LLMTools {
         if (this.client == null) {
             return "Database client is unavailable.";
         }
-        if (database == null || database.isBlank()) {
+        if (StringUtil.isBlank(database)) {
             return "Database is required.";
         }
-        if (sql == null || sql.isBlank()) {
+        if (StringUtil.isBlank(sql)) {
             return "SQL is required.";
         }
         try {
@@ -89,7 +90,7 @@ public class ShellMariadbLLMTools implements LLMTools {
         if (this.client == null) {
             return "Database client is unavailable.";
         }
-        if (sql == null || sql.isBlank()) {
+        if (StringUtil.isBlank(sql)) {
             return "SQL is required.";
         }
         try {
@@ -113,7 +114,7 @@ public class ShellMariadbLLMTools implements LLMTools {
         if (this.client == null) {
             return "Database client is unavailable.";
         }
-        if (database == null || database.isBlank() || sql == null || sql.isBlank()) {
+        if (StringUtil.isBlank(database) || StringUtil.isBlank(sql)) {
             return "Database and SQL are required.";
         }
         try (DBRawQueryResults results = this.client.executeSqlRaw(database, sql)) {
@@ -135,7 +136,7 @@ public class ShellMariadbLLMTools implements LLMTools {
         if (this.client == null) {
             return "Database client is unavailable.";
         }
-        if (sql == null || sql.isBlank()) {
+        if (StringUtil.isBlank(sql)) {
             return "SQL is required.";
         }
         try (DBRawQueryResults results = this.client.executeSqlRaw(sql)) {
@@ -182,7 +183,7 @@ public class ShellMariadbLLMTools implements LLMTools {
         if (this.client == null) {
             return "Database client is unavailable.";
         }
-        if (database == null || database.isBlank()) {
+        if (StringUtil.isBlank(database)) {
             return "Database is required.";
         }
         try {
@@ -212,7 +213,7 @@ public class ShellMariadbLLMTools implements LLMTools {
         if (this.client == null) {
             return "Database client is unavailable.";
         }
-        if (database == null || database.isBlank()) {
+        if (StringUtil.isBlank(database)) {
             return "Database is required.";
         }
         try {
@@ -240,7 +241,7 @@ public class ShellMariadbLLMTools implements LLMTools {
         if (this.client == null) {
             return "Database client is unavailable.";
         }
-        if (database == null || database.isBlank() || table == null || table.isBlank()) {
+        if (StringUtil.isBlank(database) || StringUtil.isBlank(table)) {
             return "Database and table are required.";
         }
         try {
@@ -249,7 +250,7 @@ public class ShellMariadbLLMTools implements LLMTools {
             target.setSchema(null);
             target.setName(table);
             String result = this.client.showCreateTable(target);
-            return result == null || result.isBlank() ? "Not found: " + database + "." + table : result;
+            return StringUtil.isBlank(result) ? "Not found: " + database + "." + table : result;
         } catch (Exception ex) {
             return "Execution failed: " + ex.getMessage();
         }
@@ -269,7 +270,7 @@ public class ShellMariadbLLMTools implements LLMTools {
         if (this.client == null) {
             return "Database client is unavailable.";
         }
-        if (database == null || database.isBlank() || view == null || view.isBlank()) {
+        if (StringUtil.isBlank(database) || StringUtil.isBlank(view)) {
             return "Database and view are required.";
         }
         try {
@@ -278,7 +279,7 @@ public class ShellMariadbLLMTools implements LLMTools {
             target.setSchema(null);
             target.setName(view);
             String result = this.client.showCreateView(target);
-            return result == null || result.isBlank() ? "Not found: " + database + "." + view : result;
+            return StringUtil.isBlank(result) ? "Not found: " + database + "." + view : result;
         } catch (Exception ex) {
             return "Execution failed: " + ex.getMessage();
         }
@@ -298,7 +299,7 @@ public class ShellMariadbLLMTools implements LLMTools {
         if (this.client == null) {
             return "Database client is unavailable.";
         }
-        if (database == null || database.isBlank() || table == null || table.isBlank()) {
+        if (StringUtil.isBlank(database) || StringUtil.isBlank(table)) {
             return "Database and table are required.";
         }
         try {
@@ -334,7 +335,7 @@ public class ShellMariadbLLMTools implements LLMTools {
         if (this.client == null) {
             return "Database client is unavailable.";
         }
-        if (database == null || database.isBlank() || sql == null || sql.isBlank()) {
+        if (StringUtil.isBlank(database) || StringUtil.isBlank(sql)) {
             return "Database and SQL are required.";
         }
         try {

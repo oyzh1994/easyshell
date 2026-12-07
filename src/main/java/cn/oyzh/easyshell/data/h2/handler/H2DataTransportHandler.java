@@ -169,7 +169,7 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
         List<H2Column> columns = this.sourceClient.selectColumns(new DBColumnSelectParam(this.sourceDatabase, sourceSchema, sourceTableName));
         this.targetClient.dropTableIfExists(this.targetClient.table(null, targetSchema, targetTableName));
         String definition = this.sourceClient.showCreate(sourceSchema, sourceTableName);
-        if (definition == null || definition.isBlank()) {
+        if (StringUtil.isBlank(definition)) {
             throw new IllegalArgumentException("Source H2 table definition is empty: " + sourceTableName);
         }
         String targetDefinition = H2ColumnDefinitionParser.requalifyTable(

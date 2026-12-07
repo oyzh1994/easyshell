@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.mariadb;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
@@ -423,7 +424,7 @@ public class ShellMariadbHelper {
     public static void enrichColumnMetadata(Connection connection, String dbName, String tableName,
                                             DBColumns<MariadbColumn> columns) throws SQLException {
         if (connection == null || StringUtil.isBlank(dbName)
-                || StringUtil.isBlank(tableName) || columns == null || columns.isEmpty()) {
+                || StringUtil.isBlank(tableName) || CollectionUtil.isEmpty(columns)) {
             return;
         }
         String sql = """

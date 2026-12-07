@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.sqlite.generator.table;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
 import cn.oyzh.easyshell.sqlite.index.SQLiteIndex;
 import cn.oyzh.easyshell.sqlite.trigger.SQLiteTrigger;
@@ -109,7 +110,7 @@ public class SQLiteTableCreateSqlGenerator extends DBSqlGenerator {
     public static String createTable(String name, Collection<? extends DBColumn> columns,
                                      String constraints, boolean withoutRowid, boolean strict) {
         SQLiteGeneratorUtil.requireName(name);
-        if (columns == null || columns.isEmpty()) {
+        if (CollectionUtil.isEmpty(columns)) {
             throw new IllegalArgumentException("SQLite table requires at least one column");
         }
         List<String> definitions = new ArrayList<>();

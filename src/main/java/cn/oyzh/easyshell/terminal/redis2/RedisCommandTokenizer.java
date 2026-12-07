@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.terminal.redis2;
 
+import cn.oyzh.common.util.StringUtil;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -25,7 +26,7 @@ public final class RedisCommandTokenizer {
      */
     public static List<String> tokenize(String input) {
         List<String> tokens = new ArrayList<>();
-        if (input == null || input.isBlank()) {
+        if (StringUtil.isBlank(input)) {
             return tokens;
         }
         StringBuilder token = new StringBuilder();

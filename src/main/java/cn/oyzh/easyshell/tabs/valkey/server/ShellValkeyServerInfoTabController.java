@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.valkey.server;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dto.valkey.ShellValkeyInfoProp;
 import cn.oyzh.easyshell.dto.valkey.ShellValkeyInfoPropItem;
@@ -64,7 +65,7 @@ public class ShellValkeyServerInfoTabController extends SubTabController {
      */
     private void initPropTab(ShellValkeyInfoProp prop, String group) {
         JSONObject object = prop.getProps(group);
-        if (object == null || object.isEmpty()) {
+        if (CollectionUtil.isEmpty(object)) {
             return;
         }
         Optional<Tab> tabOptional = this.tabPane.getTabs().stream().filter(t -> StringUtil.equals(t.getId(), "prop-" + group)).findFirst();

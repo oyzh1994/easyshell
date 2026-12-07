@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.fx.llm;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.llm.LLMMessage;
 import cn.oyzh.easyshell.llm.agent.LLMAgentTraceFormatter;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
@@ -229,7 +230,7 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
         } else if (error) {
             prefix = ShellI18nHelper.errorPrefix();
         } else {
-            prefix = (model == null || model.isBlank() ? "AI" : model) + " · ";
+            prefix = (StringUtil.isBlank(model) ? "AI" : model) + " · ";
         }
         this.meta.setText(prefix + item.getTimeText());
         this.meta.setAlignment(user ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
@@ -267,7 +268,7 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
      * @param displayText display文本
      */
     private void updateTextVisibility(String displayText) {
-        boolean visible = displayText != null && !displayText.isBlank();
+        boolean visible = StringUtil.isNotBlank(displayText);
         this.text.setManaged(visible);
         this.text.setVisible(visible);
     }
@@ -283,14 +284,14 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
         String message = item.getMessage();
         String agentTrace = item.getAgentTrace();
         String result = "";
-        if (!item.isUser() && agentTrace != null && !agentTrace.isBlank()) {
+        if (!item.isUser() && StringUtil.isNotBlank(agentTrace)) {
             result = this.thinkingVisible.get()
                     ? agentTrace.strip()
                     : LLMAgentTraceFormatter.hideThinking(agentTrace);
-        } else if (this.thinkingVisible.get() && thinking != null && !thinking.isBlank()) {
+        } else if (this.thinkingVisible.get() && StringUtil.isNotBlank(thinking)) {
             result = "**" + ShellI18nHelper.thinkingLabel() + "**\n\n" + thinking.strip();
         }
-        if (message == null || message.isBlank()) {
+        if (StringUtil.isBlank(message)) {
             return result;
         }
         if (result.isBlank()) {

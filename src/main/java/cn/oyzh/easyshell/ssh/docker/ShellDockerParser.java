@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.ssh.docker;
 
+import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.util.ShellUtil;
@@ -135,7 +136,7 @@ public class ShellDockerParser {
         }
         ShellDockerResource dockerResource = new ShellDockerResource();
         String[] cols = output.replace("\n", "").split("\t");
-        if (cols.length > 0) {
+        if (ArrayUtil.isNotEmpty(cols)) {
             dockerResource.setMemory(parseLong(cols[0]));
         }
         if (cols.length > 1) {

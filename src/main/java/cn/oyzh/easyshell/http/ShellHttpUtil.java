@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.http;
 
+import cn.oyzh.common.util.ArrayUtil;
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.json.JSONUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.http.ShellHttpEnvironment;
@@ -81,7 +83,7 @@ public final class ShellHttpUtil {
      * @return 替换结果
      */
     public static String resolveVariables(String text, ShellHttpEnvironment environment) {
-        if (text == null || text.isEmpty() || environment == null) {
+        if (StringUtil.isEmpty(text) || environment == null) {
             return text;
         }
         Map<String, String> values = new LinkedHashMap<>();
@@ -222,7 +224,7 @@ public final class ShellHttpUtil {
      * @return 查询字符串
      */
     public static String encodeRowsForDisplay(List<ShellHttpKeyValue> rows) {
-        if (rows == null || rows.isEmpty()) {
+        if (CollectionUtil.isEmpty(rows)) {
             return "";
         }
         StringBuilder builder = new StringBuilder();
@@ -247,7 +249,7 @@ public final class ShellHttpUtil {
      * @return 编码结果
      */
     private static String encodePreservingVariables(String value) {
-        if (value == null || value.isEmpty()) {
+        if (StringUtil.isEmpty(value)) {
             return "";
         }
         Matcher matcher = VARIABLE_PATTERN.matcher(value);
@@ -284,7 +286,7 @@ public final class ShellHttpUtil {
      * @return 查询字符串
      */
     public static String encodeRows(List<ShellHttpKeyValue> rows, ShellHttpEnvironment environment) {
-        if (rows == null || rows.isEmpty()) {
+        if (CollectionUtil.isEmpty(rows)) {
             return "";
         }
         StringBuilder builder = new StringBuilder();
@@ -605,7 +607,7 @@ public final class ShellHttpUtil {
      * @throws IOException 解压异常或超过限制
      */
     public static byte[] decompress(byte[] body, String encoding, long maxBytes) throws IOException {
-        if (body == null || body.length == 0) {
+        if (body == null || ArrayUtil.isEmpty(body)) {
             return body;
         }
         if (StringUtil.isBlank(encoding)) {
@@ -746,7 +748,7 @@ public final class ShellHttpUtil {
      * @return 处理后的文本
      */
     public static String stripZeroWidth(String text) {
-        if (text == null || text.isEmpty()) {
+        if (StringUtil.isEmpty(text)) {
             return text;
         }
         return text.replace("\u200B", "")

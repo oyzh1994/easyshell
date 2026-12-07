@@ -1,5 +1,8 @@
 package cn.oyzh.easyshell.llm;
 
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.common.util.ArrayUtil;
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.file.FileUtil;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.ResourceUtil;
@@ -266,10 +269,10 @@ public final class LLMUtil {
      */
     public static String resolveModel(LLMProvider provider, String modelName) {
         validateProvider(provider);
-        String model = modelName == null || modelName.isBlank()
+        String model = StringUtil.isBlank(modelName)
                 ? provider.getDefaultModel()
                 : modelName.trim();
-        if (model == null || model.isBlank()) {
+        if (StringUtil.isBlank(model)) {
             throw new IllegalArgumentException("LLM model name is required.");
         }
         return model;
@@ -288,7 +291,7 @@ public final class LLMUtil {
                                      String current,
                                      String preferred,
                                      String providerDefault) {
-        if (available == null || available.isEmpty()) {
+        if (CollectionUtil.isEmpty(available)) {
             return null;
         }
         if (current != null && available.contains(current)) {
@@ -332,12 +335,12 @@ public final class LLMUtil {
      * @return joined prompt
      */
     public static String joinSystemMessages(String... messages) {
-        if (messages == null || messages.length == 0) {
+        if (messages == null || ArrayUtil.isEmpty(messages)) {
             return "";
         }
         Set<String> paragraphs = new LinkedHashSet<>();
         for (String message : messages) {
-            if (message == null || message.isBlank()) {
+            if (StringUtil.isBlank(message)) {
                 continue;
             }
             for (String paragraph : message.strip().split("\\R\\s*\\R")) {
@@ -585,7 +588,7 @@ public final class LLMUtil {
      * @return 文本内容
      */
     public static String readLlmText(String fileName) {
-        if (fileName == null || fileName.isBlank()) {
+        if (StringUtil.isBlank(fileName)) {
             return "";
         }
         return LLM_TEXT_CACHE.computeIfAbsent(fileName, LLMUtil::loadLlmText);

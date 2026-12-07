@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.llm.agent;
 
+import cn.oyzh.common.util.StringUtil;
 import java.util.List;
 
 /**
@@ -16,7 +17,7 @@ public record LLMAgentStep(int index,
                            List<String> dependsOn) {
 
     public LLMAgentStep {
-        id = id == null || id.isBlank() ? "step-" + (index + 1) : id.trim();
+        id = StringUtil.isBlank(id) ? "step-" + (index + 1) : id.trim();
         dependsOn = dependsOn == null ? List.of() : List.copyOf(dependsOn);
     }
 

@@ -401,7 +401,7 @@ private ShellMariadbUtil() {
      * @return 主键
      */
     public static MariadbRecordPrimaryKey initPrimaryKey(DBColumns<MariadbColumn> columns, MariadbRecord record) {
-        if (columns == null || columns.isEmpty()) {
+        if (CollectionUtil.isEmpty(columns)) {
             return null;
         }
         MariadbColumn column = CollectionUtil.getFirst(columns.primaryKeys());

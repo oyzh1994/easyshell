@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.llm.agent;
 
+import cn.oyzh.common.util.StringUtil;
 import dev.langchain4j.model.chat.response.ChatResponse;
 
 /**
@@ -19,6 +20,6 @@ public record LLMAgentStepResult(LLMAgentStep step,
      * @return 是否满足条件
      */
     public boolean failed() {
-        return this.error != null || this.output == null || this.output.isBlank();
+        return this.error != null || StringUtil.isBlank(this.output);
     }
 }

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.terminal.zk2;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.ClassUtil;
 import org.apache.zookeeper.ZooKeeperMain;
@@ -186,7 +187,7 @@ public final class ZKCommandRegistry {
      */
     public static Optional<ZKCommandDescriptor> find(String command) {
         List<ZKCommandDescriptor> descriptors = COMMANDS.get(normalize(command));
-        if (descriptors == null || descriptors.isEmpty()) {
+        if (CollectionUtil.isEmpty(descriptors)) {
             return Optional.empty();
         }
         return descriptors.stream()
@@ -202,11 +203,11 @@ public final class ZKCommandRegistry {
      * @return 命令元数据
      */
     public static Optional<ZKCommandDescriptor> find(List<String> args) {
-        if (args == null || args.isEmpty()) {
+        if (CollectionUtil.isEmpty(args)) {
             return Optional.empty();
         }
         List<ZKCommandDescriptor> descriptors = COMMANDS.get(normalize(args.getFirst()));
-        if (descriptors == null || descriptors.isEmpty()) {
+        if (CollectionUtil.isEmpty(descriptors)) {
             return Optional.empty();
         }
         if (descriptors.size() == 1) {

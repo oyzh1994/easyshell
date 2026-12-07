@@ -147,7 +147,7 @@ public final class ShellH2Util {
      * @return 主键
      */
     public static H2RecordPrimaryKey initPrimaryKey(DBColumns<H2Column> columns, H2Record record) {
-        if (columns == null || columns.isEmpty()) {
+        if (CollectionUtil.isEmpty(columns)) {
             return null;
         }
         H2Column column = CollectionUtil.getFirst(columns.primaryKeys());

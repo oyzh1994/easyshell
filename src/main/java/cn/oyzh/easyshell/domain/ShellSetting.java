@@ -760,7 +760,7 @@ public class ShellSetting extends AppSetting {
      * @param llmPromptUid 提示词id
      */
     public void setLlmPromptUid(String llmPromptUid) {
-        this.llmPromptUid = llmPromptUid == null || llmPromptUid.isBlank()
+        this.llmPromptUid = StringUtil.isBlank(llmPromptUid)
                 ? null
                 : llmPromptUid.trim();
     }

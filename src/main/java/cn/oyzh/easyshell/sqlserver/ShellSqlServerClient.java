@@ -1479,7 +1479,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             }
             comments.forEach(comment -> result.append("\n").append(comment));
             for (SqlServerIndex index : this.selectIndexes(this.indexesParam(database, schema, tableName))) {
-                if (index.getColumns() == null || index.getColumns().isEmpty()) {
+                if (CollectionUtil.isEmpty(index.getColumns())) {
                     continue;
                 }
                 result.append("\nCREATE ");
@@ -1925,7 +1925,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             this.printSql(sql);
             List<SqlServerRecord> records = new ArrayList<>();
             boolean updatable = ShellSqlServerHelper.isViewUpdatable(connection, schema, viewName);
-            DBColumns<SqlServerColumn> recordColumns = columns == null || columns.isEmpty()
+            DBColumns<SqlServerColumn> recordColumns = CollectionUtil.isEmpty(columns)
                     ?  DBColumns.of(this.viewColumns(new DBColumnSelectParam(database, schema, viewName)))
                     : new DBColumns<>(columns);
             for (DBColumn column : recordColumns) {
@@ -2714,7 +2714,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             }
             IOUtil.close(resultSet);
             IOUtil.close(statement);
-            if (StringUtil.isBlank(tableName) || columns.length() == 0) {
+            if (StringUtil.isBlank(tableName) || StringUtil.isEmpty(columns)) {
                 return null;
             }
             StringBuilder builder = new StringBuilder("CREATE ");
@@ -2733,7 +2733,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                     .append(" (");
             StringUtil.deleteLast(columns, ",");
             builder.append(columns).append(")");
-            if (includes.length() > 0) {
+            if (StringUtil.isNotEmpty(includes)) {
                 StringUtil.deleteLast(includes, ",");
                 builder.append(" INCLUDE (").append(includes).append(")");
             }

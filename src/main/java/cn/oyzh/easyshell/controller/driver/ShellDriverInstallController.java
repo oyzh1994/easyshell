@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.driver;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -148,7 +149,7 @@ public class ShellDriverInstallController extends StageController {
      * @return 初始驱动
      */
     static JdbcDriver initialDriver(List<JdbcDriver> drivers, String driverType) {
-        if (drivers == null || drivers.isEmpty()) {
+        if (CollectionUtil.isEmpty(drivers)) {
             return null;
         }
         if (StringUtil.isBlank(driverType)) {
@@ -257,7 +258,7 @@ public class ShellDriverInstallController extends StageController {
      * @param versions 参数
      */
     private void applyVersions(JdbcDriver target, List<String> versions) {
-        if (target != this.driver || versions == null || versions.isEmpty()) {
+        if (target != this.driver || CollectionUtil.isEmpty(versions)) {
             return;
         }
         String selected = this.versionCombo.value();
@@ -366,7 +367,7 @@ public class ShellDriverInstallController extends StageController {
             return "";
         }
         String message = ex.getMessage();
-        return message == null || message.isBlank() ? ex.getClass().getSimpleName() : message;
+        return StringUtil.isBlank(message) ? ex.getClass().getSimpleName() : message;
     }
 
     /**

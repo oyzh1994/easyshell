@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.llm.skill;
 
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.system.OSUtil;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
@@ -142,9 +144,9 @@ final class LLMSafeSkillScriptTool {
          */
         private String run(String argumentJson) throws Exception {
             JSONObject arguments = JSON.parseObject(
-                    argumentJson == null || argumentJson.isBlank() ? "{}" : argumentJson);
+                    StringUtil.isBlank(argumentJson) ? "{}" : argumentJson);
             String relative = arguments.getString("script_path");
-            if (relative == null || relative.isBlank()) {
+            if (StringUtil.isBlank(relative)) {
                 throw new IllegalArgumentException("script_path is required");
             }
             Path skillRoot = this.skill.basePath().toRealPath();
@@ -283,7 +285,7 @@ final class LLMSafeSkillScriptTool {
          */
         private List<String> arguments(JSONObject root) {
             JSONArray array = root.getJSONArray("arguments");
-            if (array == null || array.isEmpty()) {
+            if (CollectionUtil.isEmpty(array)) {
                 return List.of();
             }
             if (array.size() > MAX_ARGUMENTS) {

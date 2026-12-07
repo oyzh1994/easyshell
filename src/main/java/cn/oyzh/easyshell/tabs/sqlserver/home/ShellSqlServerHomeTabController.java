@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.sqlserver.home;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.tabs.sqlserver.ShellSqlServerTabPane;
 import cn.oyzh.fx.gui.tabs.RichTabController;
@@ -66,7 +67,7 @@ public class ShellSqlServerHomeTabController extends RichTabController implement
             }
             this.type.text(client.selectProduct());
             String database = client.getShellConnect().getDatabase();
-            this.database.text(database == null || database.isBlank() ? "master" : database);
+            this.database.text(StringUtil.isBlank(database) ? "master" : database);
             this.version.text(client.selectVersion());
         } catch (Exception ex) {
             ex.printStackTrace();

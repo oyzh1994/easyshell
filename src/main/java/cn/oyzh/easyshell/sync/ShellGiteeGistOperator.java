@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.sync;
 
+import cn.oyzh.common.util.CollectionUtil;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
@@ -95,7 +96,7 @@ public class ShellGiteeGistOperator extends ShellGistOperator {
         if (description != null) {
             requestBody.put("description", description);
         }
-        if (files != null && !files.isEmpty()) {
+        if (CollectionUtil.isNotEmpty(files)) {
             JSONObject filesNode = new JSONObject();
             for (Map.Entry<String, String> file : files.entrySet()) {
                 JSONObject fileNode = new JSONObject();

@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.terminal.redis2;
 
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.redis.ShellRedisClient;
 import redis.clients.jedis.resps.CommandDocument;
 import redis.clients.jedis.resps.CommandInfo;
@@ -100,7 +102,7 @@ public final class RedisCommandRegistry {
      * @return 最接近输入的命令元数据，未找到时返回 {@code null}
      */
     public RedisCommandDescriptor find(List<String> tokens) {
-        if (tokens == null || tokens.isEmpty()) {
+        if (CollectionUtil.isEmpty(tokens)) {
             return null;
         }
         RedisCommandDescriptor current = this.commands.get(normalize(tokens.getFirst()));
@@ -187,7 +189,7 @@ public final class RedisCommandRegistry {
      * @return 命令名称
      */
     private static String name(String key, CommandInfo info) {
-        return info.getName() == null || info.getName().isBlank() ? key : info.getName();
+        return StringUtil.isBlank(info.getName()) ? key : info.getName();
     }
 
     /**

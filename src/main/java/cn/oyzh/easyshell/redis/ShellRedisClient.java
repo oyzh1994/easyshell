@@ -5059,7 +5059,7 @@ public class ShellRedisClient implements ShellBaseClient {
         long start = System.currentTimeMillis();
         try {
             List<String> command = param.getParams();
-            if (command == null || command.isEmpty()) {
+            if (CollectionUtil.isEmpty(command)) {
                 throw new IllegalArgumentException("No command entered");
             }
             List<String> keys;

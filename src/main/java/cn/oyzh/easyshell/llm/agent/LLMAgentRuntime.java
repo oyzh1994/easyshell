@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.llm.agent;
 
+import cn.oyzh.common.util.CollectionUtil;
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.llm.LLMNetworkRetry;
 import cn.oyzh.easyshell.llm.LLMResponseUtil;
@@ -847,7 +849,7 @@ public final class LLMAgentRuntime {
      * @return 处理结果
      */
     private IllegalStateException stepFailure(LLMAgentStepResult result) {
-        String error = result.error() == null || result.error().isBlank()
+        String error = StringUtil.isBlank(result.error())
                 ? "Agent step failed."
                 : result.error();
         return new IllegalStateException(error);
@@ -987,7 +989,7 @@ public final class LLMAgentRuntime {
                     () -> planner.plan(prompt));
             String text = LLMResponseUtil.finalText(response);
             String thinking = LLMResponseUtil.finalThinking(response);
-            if (text == null || text.isBlank()) {
+            if (StringUtil.isBlank(text)) {
                 return this.dynamicFallback(task, results, thinking,
                         I18nResourceBundle.i18nString("shell.llm.agent.trace.fallback"));
             }
@@ -1099,7 +1101,7 @@ public final class LLMAgentRuntime {
             String output = LLMResponseUtil.finalText(response);
             trace.set(trace.get().withThinking(LLMResponseUtil.mergeThinking(
                     trace.get().thinking(), LLMResponseUtil.finalThinking(response))));
-            if (output == null || output.isBlank()) {
+            if (StringUtil.isBlank(output)) {
                 String error = I18nResourceBundle.i18nString("shell.llm.agent.trace.emptyResult");
                 trace.set(trace.get().fail(error));
                 notifyTrace(listener, trace.get());
@@ -1342,7 +1344,7 @@ public final class LLMAgentRuntime {
             String output = LLMResponseUtil.finalText(response);
             trace.set(trace.get().withThinking(LLMResponseUtil.mergeThinking(
                     trace.get().thinking(), LLMResponseUtil.finalThinking(response))));
-            if (output == null || output.isBlank()) {
+            if (StringUtil.isBlank(output)) {
                 String error = I18nResourceBundle.i18nString("shell.llm.agent.trace.emptyResult");
                 trace.set(trace.get().fail(error));
                 notifyTrace(listener, trace.get());
@@ -1514,7 +1516,7 @@ public final class LLMAgentRuntime {
     private static void appendTraceThinking(AtomicReference<LLMAgentTrace> trace,
                                             LLMAgentListener listener,
                                             String text) {
-        if (text == null || text.isEmpty()) {
+        if (StringUtil.isEmpty(text)) {
             return;
         }
         LLMAgentTrace updated = trace.updateAndGet(value ->
@@ -1532,7 +1534,7 @@ public final class LLMAgentRuntime {
     private static void appendTraceConclusion(AtomicReference<LLMAgentTrace> trace,
                                               LLMAgentListener listener,
                                               String text) {
-        if (text == null || text.isEmpty()) {
+        if (StringUtil.isEmpty(text)) {
             return;
         }
         LLMAgentTrace updated = trace.updateAndGet(value ->
@@ -1973,7 +1975,7 @@ public final class LLMAgentRuntime {
     private static String joinSystemMessages(String... messages) {
         StringBuilder result = new StringBuilder();
         for (String message : messages) {
-            if (message == null || message.isBlank()) {
+            if (StringUtil.isBlank(message)) {
                 continue;
             }
             if (!result.isEmpty()) {
@@ -2009,7 +2011,7 @@ public final class LLMAgentRuntime {
      * @return 处理结果
      */
     private static LLMAgentPlan parsePlan(String text, String task, int maxSteps) {
-        if (text == null || text.isBlank()) {
+        if (StringUtil.isBlank(text)) {
             return null;
         }
         String json = text.trim();
@@ -2022,14 +2024,14 @@ public final class LLMAgentRuntime {
         try {
             JSONObject root = JSON.parseObject(json);
             JSONArray array = root.getJSONArray("steps");
-            if (array == null || array.isEmpty()) {
+            if (CollectionUtil.isEmpty(array)) {
                 return null;
             }
             List<LLMAgentStep> steps = new ArrayList<>();
             for (int index = 0; index < array.size() && index < maxSteps; index++) {
                 JSONObject value = array.getJSONObject(index);
                 String objective = value.getString("objective");
-                if (objective == null || objective.isBlank()) {
+                if (StringUtil.isBlank(objective)) {
                     continue;
                 }
                 LLMAgentType type = LLMAgentType.from(value.getString("agent"));
@@ -2041,7 +2043,7 @@ public final class LLMAgentRuntime {
                         String dependencyId = dependency == null
                                 ? null
                                 : String.valueOf(dependency).trim();
-                        if (dependencyId != null && !dependencyId.isBlank()) {
+                        if (StringUtil.isNotBlank(dependencyId)) {
                             dependsOn.add(dependencyId);
                         }
                     }
@@ -2054,7 +2056,7 @@ public final class LLMAgentRuntime {
             }
             String objective = root.getString("objective");
             return new LLMAgentPlan(
-                    objective == null || objective.isBlank() ? task : objective.trim(),
+                    StringUtil.isBlank(objective) ? task : objective.trim(),
                     reindex(steps));
         } catch (Exception ex) {
             JulLog.warn("parse llm agent plan failed", ex);
@@ -2116,7 +2118,7 @@ public final class LLMAgentRuntime {
      * @return 结果字符串
      */
     private static String formatHistory(List<ChatMessage> history) {
-        if (history == null || history.isEmpty()) {
+        if (CollectionUtil.isEmpty(history)) {
             return "(none)";
         }
         int start = Math.max(0, history.size() - 8);
@@ -2124,7 +2126,7 @@ public final class LLMAgentRuntime {
         for (int index = start; index < history.size(); index++) {
             ChatMessage message = history.get(index);
             String text = message.toString();
-            if (text == null || text.isBlank()) {
+            if (StringUtil.isBlank(text)) {
                 continue;
             }
             result.append("- ").append(limit(text, 800)).append('\n');
@@ -2139,7 +2141,7 @@ public final class LLMAgentRuntime {
      * @return 结果字符串
      */
     private static String formatResults(List<LLMAgentStepResult> results) {
-        if (results == null || results.isEmpty()) {
+        if (CollectionUtil.isEmpty(results)) {
             return "(none)";
         }
         StringBuilder result = new StringBuilder();
@@ -2222,7 +2224,7 @@ public final class LLMAgentRuntime {
      * @param text 文本
      */
     private static void notifyThinking(LLMAgentListener listener, String text) {
-        if (listener != null && text != null && !text.isBlank()) {
+        if (listener != null && StringUtil.isNotBlank(text)) {
             try {
                 listener.onPartialThinking(text);
             } catch (Exception ex) {
@@ -2238,7 +2240,7 @@ public final class LLMAgentRuntime {
      * @param text 文本
      */
     private static void notifyResponse(LLMAgentListener listener, String text) {
-        if (listener != null && text != null && !text.isEmpty()) {
+        if (listener != null && StringUtil.isNotEmpty(text)) {
             try {
                 listener.onPartialResponse(text);
             } catch (Exception ex) {
@@ -2270,7 +2272,7 @@ public final class LLMAgentRuntime {
         while (current.getCause() != null && current.getCause() != current) {
             current = current.getCause();
         }
-        return current.getMessage() == null || current.getMessage().isBlank()
+        return StringUtil.isBlank(current.getMessage())
                 ? current.getClass().getSimpleName()
                 : current.getMessage();
     }

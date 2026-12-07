@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.terminal.zk2;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.TaskManager;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -330,7 +331,7 @@ public class ZKTerminalPane extends TerminalPane {
      */
     public TerminalExecuteResult executeCommand(List<String> args) {
         TerminalExecuteResult terminalResult = TerminalExecuteResult.ok();
-        if (args == null || args.isEmpty()) {
+        if (CollectionUtil.isEmpty(args)) {
             terminalResult.setErrMsg("No command entered");
             return terminalResult;
         }

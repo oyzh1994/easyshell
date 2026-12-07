@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.terminal.redis2;
 
+import cn.oyzh.common.util.StringUtil;
 import redis.clients.jedis.util.SafeEncoder;
 
 import java.util.Collection;
@@ -27,7 +28,7 @@ public final class RedisResponseFormatter {
      * @return 格式化文本
      */
     public static String format(Object value, String lineEnding) {
-        String ending = lineEnding == null || lineEnding.isEmpty() ? "\n" : lineEnding;
+        String ending = StringUtil.isEmpty(lineEnding) ? "\n" : lineEnding;
         return formatValue(value, ending, 0, true);
     }
 

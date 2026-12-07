@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.llm.mcp;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.store.llm.LLMMcpServerStore;
 
 import java.util.LinkedHashMap;
@@ -28,7 +29,7 @@ public final class LLMMcpServerUtil {
      * @return 导入结果
      */
     public static synchronized ImportResult importServers(List<LLMMcpServer> servers) {
-        if (servers == null || servers.isEmpty()) {
+        if (CollectionUtil.isEmpty(servers)) {
             return new ImportResult(0, 0, 0);
         }
         LLMMcpServerStore store = LLMMcpServerStore.INSTANCE;

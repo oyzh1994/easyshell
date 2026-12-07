@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.dameng.condition;
 
+import cn.oyzh.common.util.CollectionUtil;
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.easyshell.util.dameng.ShellDamengNodeUtil;
 import cn.oyzh.fx.db.DBDialect;
@@ -183,7 +185,7 @@ public class DamengConditionUtil {
      * @throws Exception 异常
      */
     public static Object getNodeVal(List<Node> controls) throws Exception {
-        if (controls == null || controls.isEmpty()) {
+        if (CollectionUtil.isEmpty(controls)) {
             return null;
         }
         if (controls.size() == 1) {

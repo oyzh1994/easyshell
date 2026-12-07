@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.util.postgresql;
 
+import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.common.date.DateUtil;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.HexUtil;
@@ -232,7 +233,7 @@ public class ShellPostgresqlDataUtil {
         }
         value = valueStandardization(value);
         // PostgreSQL中空字符串不能转换为数值、布尔、日期等类型
-        if (value instanceof CharSequence sequence && sequence.length() == 0
+        if (value instanceof CharSequence sequence && StringUtil.isEmpty(sequence)
                 && !column.supportString() && !column.supportText() && !column.supportJson()) {
             return "NULL";
         }
@@ -248,7 +249,7 @@ public class ShellPostgresqlDataUtil {
             } else {
                 bytes = value.toString().getBytes(StandardCharsets.UTF_8);
             }
-            if (bytes.length == 0) {
+            if (ArrayUtil.isEmpty(bytes)) {
                 return "NULL";
             }
             return "E'\\\\x" + HexUtil.encodeHexStr(bytes, false) + "'";

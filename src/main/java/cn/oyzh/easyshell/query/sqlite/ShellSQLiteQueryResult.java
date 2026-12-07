@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.query.sqlite;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.fx.db.column.DBColumns;
@@ -94,8 +95,8 @@ public abstract class ShellSQLiteQueryResult
      * @param tableColumns 表字段列表
      */
     public void enrichColumns(List<SQLiteColumn> tableColumns) {
-        if (this.columns == null || this.columns.isEmpty()
-                || tableColumns == null || tableColumns.isEmpty()) {
+        if (CollectionUtil.isEmpty(this.columns)
+                || CollectionUtil.isEmpty(tableColumns)) {
             return;
         }
         Map<String, SQLiteColumn> columnMap = new HashMap<>();

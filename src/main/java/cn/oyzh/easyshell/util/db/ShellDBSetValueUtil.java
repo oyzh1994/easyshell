@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.util.db;
 
+import cn.oyzh.common.util.CollectionUtil;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -50,7 +51,7 @@ public class ShellDBSetValueUtil {
      * @return 逗号分隔的 SET 值
      */
     public static String joinValues(List<String> values) {
-        if (values == null || values.isEmpty()) {
+        if (CollectionUtil.isEmpty(values)) {
             return "";
         }
         return String.join(",", values);

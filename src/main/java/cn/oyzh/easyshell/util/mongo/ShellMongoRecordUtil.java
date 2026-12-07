@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.util.mongo;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.mongo.column.MongoColumn;
@@ -445,7 +446,7 @@ public class ShellMongoRecordUtil {
      * @param records 记录集合
      */
     public static void fixRecordColType(MongoRecord record, List<MongoRecord> records) {
-        if (record == null || records == null || records.isEmpty()) {
+        if (record == null || CollectionUtil.isEmpty(records)) {
             return;
         }
         for (String col : record.columns()) {

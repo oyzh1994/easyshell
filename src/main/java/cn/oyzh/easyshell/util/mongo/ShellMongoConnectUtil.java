@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.util.mongo;
 
 
+import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.dto.mongo.ShellMongoConnectInfo;
 
@@ -44,7 +45,7 @@ public class ShellMongoConnectUtil {
                     }
                     if (type == 0) {
                         String[] strings = words[i + 1].trim().split(":");
-                        if (strings.length > 0) {
+                        if (ArrayUtil.isNotEmpty(strings)) {
                             connect.setHost(strings[0]);
                         }
                         if (strings.length > 1) {

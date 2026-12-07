@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.llm.mcp;
 
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.common.util.CollectionUtil;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
@@ -35,7 +37,7 @@ public final class LLMMcpJsonConfigParser {
      * @return Server 配置
      */
     public static List<LLMMcpServer> parse(String json) {
-        if (json == null || json.isBlank()) {
+        if (StringUtil.isBlank(json)) {
             throw new IllegalArgumentException("MCP JSON configuration cannot be empty");
         }
         JSONObject root;
@@ -50,7 +52,7 @@ public final class LLMMcpJsonConfigParser {
         Object container = root.get("mcpServers");
         if (container == null) {
             String name = value(root.get("name"));
-            return List.of(parseServer(name == null || name.isBlank() ? "MCP Server" : name, root));
+            return List.of(parseServer(StringUtil.isBlank(name) ? "MCP Server" : name, root));
         }
         JSONObject servers = asObject(container, "mcpServers");
         if (servers.isEmpty()) {
@@ -70,7 +72,7 @@ public final class LLMMcpJsonConfigParser {
      * @param arguments 参数
      */
     public static String toCommandText(String command, Collection<?> arguments) {
-        if (command == null || command.isBlank()) {
+        if (StringUtil.isBlank(command)) {
             throw new IllegalArgumentException("command cannot be empty");
         }
         List<String> values = new ArrayList<>();
@@ -93,7 +95,7 @@ public final class LLMMcpJsonConfigParser {
      * @return 处理结果
      */
     private static LLMMcpServer parseServer(String name, JSONObject object) {
-        if (name == null || name.isBlank()) {
+        if (StringUtil.isBlank(name)) {
             throw new IllegalArgumentException("MCP server name cannot be empty");
         }
         LLMMcpServer server = new LLMMcpServer();
@@ -103,14 +105,14 @@ public final class LLMMcpJsonConfigParser {
 
         String command = value(object.get("command"));
         String url = value(object.get("url"));
-        if (command != null && !command.isBlank()) {
+        if (StringUtil.isNotBlank(command)) {
             server.setTransport(LLMMcpTransport.STDIO);
             JSONArray args = asArray(object.get("args"), "args");
             server.setCommandText(toCommandText(command, args));
             server.setEnvironmentText(formatEnvironment(asObject(object.get("env"), "env")));
             String cwd = firstNonBlank(value(object.get("cwd")), value(object.get("workingDirectory")));
             server.setWorkingDirectory(cwd);
-        } else if (url != null && !url.isBlank()) {
+        } else if (StringUtil.isNotBlank(url)) {
             LLMMcpTransport transport = parseTransport(object, url);
             server.setTransport(transport);
             server.setUrl(url.trim());
@@ -138,7 +140,7 @@ public final class LLMMcpJsonConfigParser {
      */
     private static LLMMcpTransport parseTransport(JSONObject object, String url) {
         String type = firstNonBlank(value(object.get("type")), value(object.get("transport")));
-        if (type == null || type.isBlank()) {
+        if (StringUtil.isBlank(type)) {
             return url.startsWith("ws://") || url.startsWith("wss://")
                     ? LLMMcpTransport.WEBSOCKET
                     : LLMMcpTransport.STREAMABLE_HTTP;
@@ -198,7 +200,7 @@ public final class LLMMcpJsonConfigParser {
      * @return 结果字符串
      */
     private static String formatEnvironment(JSONObject environment) {
-        if (environment == null || environment.isEmpty()) {
+        if (CollectionUtil.isEmpty(environment)) {
             return null;
         }
         List<String> lines = new ArrayList<>();
@@ -214,7 +216,7 @@ public final class LLMMcpJsonConfigParser {
      * @return 结果字符串
      */
     private static String formatHeaders(JSONObject headers) {
-        if (headers == null || headers.isEmpty()) {
+        if (CollectionUtil.isEmpty(headers)) {
             return null;
         }
         List<String> lines = new ArrayList<>();
@@ -237,7 +239,7 @@ public final class LLMMcpJsonConfigParser {
         if (value instanceof Collection<?> collection) {
             for (Object item : collection) {
                 String text = value(item);
-                if (text != null && !text.isBlank()) {
+                if (StringUtil.isNotBlank(text)) {
                     result.add(text.trim());
                 }
             }
@@ -330,7 +332,7 @@ public final class LLMMcpJsonConfigParser {
      * @return 结果字符串
      */
     private static String firstNonBlank(String first, String second) {
-        return first != null && !first.isBlank() ? first.trim() : second;
+        return StringUtil.isNotBlank(first) ? first.trim() : second;
     }
 
     /**

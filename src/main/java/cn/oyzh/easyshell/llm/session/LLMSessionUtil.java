@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.llm.session;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.UUIDUtil;
@@ -136,7 +137,7 @@ public final class LLMSessionUtil {
      * @return JSON
      */
     public static String toJson(List<LLMMessage> messages) {
-        if (messages == null || messages.isEmpty()) {
+        if (CollectionUtil.isEmpty(messages)) {
             return "[]";
         }
         List<LLMSessionMessage> items = new ArrayList<>(messages.size());
@@ -175,7 +176,7 @@ public final class LLMSessionUtil {
         }
         try {
             List<LLMSessionMessage> items = JSON.parseArray(json, LLMSessionMessage.class);
-            if (items == null || items.isEmpty()) {
+            if (CollectionUtil.isEmpty(items)) {
                 return List.of();
             }
             List<LLMMessage> messages = new ArrayList<>(items.size());

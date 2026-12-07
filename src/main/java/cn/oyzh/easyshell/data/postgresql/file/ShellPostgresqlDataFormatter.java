@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.data.postgresql.file;
 
+import cn.oyzh.common.util.ArrayUtil;
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.date.DateUtil;
 import cn.oyzh.common.util.HexUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -57,7 +59,7 @@ public class ShellPostgresqlDataFormatter extends ShellDBDataFormatter {
         if (column.supportBinary()) {
             // PostgreSQL bytea的十六进制文本格式
             if (value instanceof byte[] bytes) {
-                if (bytes.length == 0) {
+                if (ArrayUtil.isEmpty(bytes)) {
                     return "";
                 }
                 return "\\x" + HexUtil.encodeHexStr(bytes, false);
@@ -110,7 +112,7 @@ public class ShellPostgresqlDataFormatter extends ShellDBDataFormatter {
         if (column.supportBinary()) {
             // PostgreSQL bytea十六进制字面量
             if (value instanceof byte[] bytes) {
-                if (bytes.length == 0) {
+                if (ArrayUtil.isEmpty(bytes)) {
                     return "NULL";
                 }
                 return "'\\x" + HexUtil.encodeHexStr(bytes, false) + "'::bytea";
@@ -147,7 +149,7 @@ public class ShellPostgresqlDataFormatter extends ShellDBDataFormatter {
     public List<String> tailLines(DBColumns<? extends DBColumn> columns, String table) {
         // PostgreSQL序列值重置，保证后续插入不会与已导入的自增值冲突
         List<String> lines = new ArrayList<>();
-        if (columns != null && !columns.isEmpty()) {
+        if (CollectionUtil.isNotEmpty(columns)) {
             lines.addAll(ShellPostgresqlDataImportHelper.buildSequenceResetSql((DBColumns<PostgresqlColumn>) columns, columns.schema()));
         }
         return lines;

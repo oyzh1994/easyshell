@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.sqlserver.condition;
 
+import cn.oyzh.common.util.CollectionUtil;
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerNodeUtil;
 import cn.oyzh.fx.db.DBDialect;
@@ -161,7 +163,7 @@ public class SqlServerConditionUtil {
      * @throws Exception 异常
      */
     public static Object getNodeVal(List<Node> controls) throws Exception {
-        if (controls == null || controls.isEmpty()) {
+        if (CollectionUtil.isEmpty(controls)) {
             return null;
         }
         if (controls.size() == 1) {

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.llm;
 
+import cn.oyzh.common.util.StringUtil;
 import dev.langchain4j.model.chat.response.ChatResponse;
 import dev.langchain4j.model.output.FinishReason;
 
@@ -29,7 +30,7 @@ public final class LLMResponseUtil {
             return null;
         }
         String text = response.aiMessage().text();
-        return text == null || text.isBlank() ? null : text;
+        return StringUtil.isBlank(text) ? null : text;
     }
 
     /**
@@ -43,7 +44,7 @@ public final class LLMResponseUtil {
             return null;
         }
         String thinking = response.aiMessage().thinking();
-        return thinking == null || thinking.isBlank() ? null : thinking;
+        return StringUtil.isBlank(thinking) ? null : thinking;
     }
 
     /**
@@ -54,10 +55,10 @@ public final class LLMResponseUtil {
      * @return merged thinking text
      */
     public static String mergeThinking(String streamed, String finalThinking) {
-        if (finalThinking == null || finalThinking.isBlank()) {
+        if (StringUtil.isBlank(finalThinking)) {
             return streamed == null ? "" : streamed;
         }
-        if (streamed == null || streamed.isBlank()) {
+        if (StringUtil.isBlank(streamed)) {
             return finalThinking;
         }
         return streamed.endsWith(finalThinking) ? streamed : streamed + "\n\n" + finalThinking;

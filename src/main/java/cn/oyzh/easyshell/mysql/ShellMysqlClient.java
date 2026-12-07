@@ -1460,7 +1460,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             this.printSql(sql);
             List<MysqlRecord> records = new ArrayList<>();
             boolean updatable = ShellMysqlHelper.isViewUpdatable(connection, dbName, viewName);
-            DBColumns<MysqlColumn> recordColumns = columns == null || columns.isEmpty()
+            DBColumns<MysqlColumn> recordColumns = CollectionUtil.isEmpty(columns)
                     ? new DBColumns<>(this.viewColumns(new DBColumnSelectParam(dbName, null, viewName)))
                     : DBColumns.of(columns);
             List<Object[]> rows = new ArrayList<>();

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.llm.tool;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.json.JSONUtil;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.log.JulUtil;
@@ -368,7 +369,7 @@ public final class LLMToolAudit {
      * @return 处理结果
      */
     private Arguments redactArguments(String text) {
-        if (text == null || text.isBlank()) {
+        if (StringUtil.isBlank(text)) {
             return new Arguments(text, false);
         }
         try {
@@ -584,7 +585,7 @@ public final class LLMToolAudit {
      * @return 结果字符串
      */
     private static String firstNonBlank(String first, String second) {
-        return first != null && !first.isBlank() ? first : second;
+        return StringUtil.isNotBlank(first) ? first : second;
     }
 
     /**

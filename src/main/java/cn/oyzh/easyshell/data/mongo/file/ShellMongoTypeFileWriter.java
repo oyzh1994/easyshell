@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.mongo.file;
 
+import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.common.date.DateUtil;
 import cn.oyzh.common.json.JSONUtil;
 import cn.oyzh.common.util.HexUtil;
@@ -59,7 +60,7 @@ public abstract class ShellMongoTypeFileWriter extends DBDataTypeFileWriter {
         }
         if (column.supportBinary()) {
             byte[] bytes = (byte[]) value;
-            if (bytes.length == 0) {
+            if (ArrayUtil.isEmpty(bytes)) {
                 return "";
             }
             return "0x" + HexUtil.encodeHexStr(bytes, false);

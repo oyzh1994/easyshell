@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.llm.mcp;
 
+import cn.oyzh.common.util.StringUtil;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -28,7 +29,7 @@ public final class LLMMcpConfigParser {
      * @return 参数列表
      */
     public static List<String> parseCommandLine(String text) {
-        if (text == null || text.isBlank()) {
+        if (StringUtil.isBlank(text)) {
             return List.of();
         }
         List<String> result = new ArrayList<>();
@@ -136,7 +137,7 @@ public final class LLMMcpConfigParser {
      */
     public static Set<String> parseToolNames(String text) {
         Set<String> result = new LinkedHashSet<>();
-        if (text == null || text.isBlank()) {
+        if (StringUtil.isBlank(text)) {
             return result;
         }
         for (String value : text.split("[\\r\\n,]+")) {

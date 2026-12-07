@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.store.llm;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.llm.skill.LLMSkill;
 import cn.oyzh.store.jdbc.JdbcStandardStore;
 
@@ -71,7 +72,7 @@ public class LLMSkillStore extends JdbcStandardStore<LLMSkill> {
      * @return 是否满足条件
      */
     public boolean nameExists(String name, String excludeUid) {
-        if (name == null || name.isBlank()) {
+        if (StringUtil.isBlank(name)) {
             return false;
         }
         List<LLMSkill> skills = super.selectList();

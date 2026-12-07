@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.h2.condition;
 
+import cn.oyzh.common.util.CollectionUtil;
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.util.h2.ShellH2NodeUtil;
 import cn.oyzh.fx.db.DBDialect;
@@ -152,7 +154,7 @@ public class H2ConditionUtil {
      * @throws Exception 异常
      */
     public static Object getNodeVal(List<Node> controls) throws Exception {
-        if (controls == null || controls.isEmpty()) {
+        if (CollectionUtil.isEmpty(controls)) {
             return null;
         }
         if (controls.size() == 1) {

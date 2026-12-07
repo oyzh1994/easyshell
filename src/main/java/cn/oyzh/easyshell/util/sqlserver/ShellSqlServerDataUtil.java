@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.util.sqlserver;
 
+import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.common.date.DateUtil;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.HexUtil;
@@ -210,7 +211,7 @@ public class ShellSqlServerDataUtil {
         }
         value = valueStandardization(value);
         // SqlServer中空字符串不能转换为数值、布尔、日期等类型
-        if (value instanceof CharSequence sequence && sequence.length() == 0
+        if (value instanceof CharSequence sequence && StringUtil.isEmpty(sequence)
                 && !column.supportString() && !column.supportText() && !column.supportJson()) {
             return "NULL";
         }
@@ -226,7 +227,7 @@ public class ShellSqlServerDataUtil {
             } else {
                 bytes = value.toString().getBytes(StandardCharsets.UTF_8);
             }
-            if (bytes.length == 0) {
+            if (ArrayUtil.isEmpty(bytes)) {
                 return "0x";
             }
             return "0x" + HexUtil.encodeHexStr(bytes, false);

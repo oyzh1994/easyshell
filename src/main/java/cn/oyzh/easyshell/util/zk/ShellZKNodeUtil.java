@@ -260,7 +260,7 @@ public class ShellZKNodeUtil {
      * @return 名称
      */
     public static String getName(String path) {
-        if (path == null || path.isEmpty()) {
+        if (StringUtil.isEmpty(path)) {
             return "";
         }
         return "/".equals(path) ? "/" : ArrayUtil.last(path.split("/"));

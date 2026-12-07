@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.db2.condition;
 
+import cn.oyzh.common.util.CollectionUtil;
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.easyshell.util.db2.ShellDb2NodeUtil;
 import cn.oyzh.fx.db.DBDialect;
@@ -161,7 +163,7 @@ public class Db2ConditionUtil {
      * @throws Exception 异常
      */
     public static Object getNodeVal(List<Node> controls) throws Exception {
-        if (controls == null || controls.isEmpty()) {
+        if (CollectionUtil.isEmpty(controls)) {
             return null;
         }
         if (controls.size() == 1) {

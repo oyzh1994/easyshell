@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.file.FileUtil;
 import cn.oyzh.common.system.OSUtil;
 import cn.oyzh.common.thread.ThreadLocalUtil;
@@ -223,7 +224,7 @@ public class ShellTabPane extends RichTabPane implements FXEventListener {
                 baseTitle = tab.getText();
                 this.tabBaseTitles.put(tab, baseTitle);
             }
-            if (baseTitle == null || baseTitle.isEmpty()) {
+            if (StringUtil.isEmpty(baseTitle)) {
                 continue;
             }
             if (tab instanceof ShellHomeTab) {

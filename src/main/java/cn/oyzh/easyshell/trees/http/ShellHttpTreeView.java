@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.http;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.http.ShellHttpClient;
 import cn.oyzh.easyshell.http.ShellHttpWorkspace;
 import cn.oyzh.easyshell.tabs.http.ShellHttpTabPane;
@@ -93,7 +94,7 @@ public class ShellHttpTreeView extends RichTreeView {
         this.saveExpansionState(state);
         this.loadItems();
         this.restoreExpansionState(state);
-        if (this.getItemFilter().getKw() != null && !this.getItemFilter().getKw().isBlank()) {
+        if (StringUtil.isNotBlank(this.getItemFilter().getKw())) {
             this.root().doFilter();
         }
         if (selected != null) {

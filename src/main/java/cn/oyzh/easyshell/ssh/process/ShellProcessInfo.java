@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.ssh.process;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.object.ObjectCopier;
 
 /**
@@ -319,7 +320,7 @@ public class ShellProcessInfo implements ObjectCopier<ShellProcessInfo> {
      * @return 监听端口
      */
     public String getPortsData() {
-        return this.ports == null || this.ports.isBlank() ? "-" : this.ports;
+        return StringUtil.isBlank(this.ports) ? "-" : this.ports;
     }
 
     /**

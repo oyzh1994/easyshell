@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.mongo;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.llm.LLMDBToolsUtil;
 import cn.oyzh.easyshell.llm.LLMExecutionMode;
 import cn.oyzh.easyshell.llm.tool.LLMTools;
@@ -46,10 +47,10 @@ public class ShellMongoLLMTools implements LLMTools {
         if (this.client == null) {
             return "Database client is unavailable.";
         }
-        if (database == null || database.isBlank()) {
+        if (StringUtil.isBlank(database)) {
             return "Database is required.";
         }
-        if (command == null || command.isBlank()) {
+        if (StringUtil.isBlank(command)) {
             return "Command is required.";
         }
         try {
@@ -65,7 +66,7 @@ public class ShellMongoLLMTools implements LLMTools {
             return json;
         } catch (Exception ex) {
             String message = ex.getMessage();
-            return "Execution failed: " + (message == null || message.isBlank()
+            return "Execution failed: " + (StringUtil.isBlank(message)
                     ? ex.getClass().getSimpleName() : message);
         }
     }
@@ -84,17 +85,17 @@ public class ShellMongoLLMTools implements LLMTools {
         if (this.client == null) {
             return "Database client is unavailable.";
         }
-        if (database == null || database.isBlank()) {
+        if (StringUtil.isBlank(database)) {
             return "Database is required.";
         }
-        if (script == null || script.isBlank()) {
+        if (StringUtil.isBlank(script)) {
             return "Script is required.";
         }
         try {
             return LLMDBToolsUtil.format(this.client.executeScript(database, script));
         } catch (Exception ex) {
             String message = ex.getMessage();
-            return "Execution failed: " + (message == null || message.isBlank()
+            return "Execution failed: " + (StringUtil.isBlank(message)
                     ? ex.getClass().getSimpleName() : message);
         }
     }
@@ -146,7 +147,7 @@ public class ShellMongoLLMTools implements LLMTools {
         if (this.client == null) {
             return "Database client is unavailable.";
         }
-        if (database == null || database.isBlank()) {
+        if (StringUtil.isBlank(database)) {
             return "Database is required.";
         }
         try {
@@ -176,7 +177,7 @@ public class ShellMongoLLMTools implements LLMTools {
         if (this.client == null) {
             return "Database client is unavailable.";
         }
-        if (database == null || database.isBlank()) {
+        if (StringUtil.isBlank(database)) {
             return "Database is required.";
         }
         try {
@@ -206,7 +207,7 @@ public class ShellMongoLLMTools implements LLMTools {
         if (this.client == null) {
             return "Database client is unavailable.";
         }
-        if (database == null || database.isBlank()) {
+        if (StringUtil.isBlank(database)) {
             return "Database is required.";
         }
         try {
@@ -234,7 +235,7 @@ public class ShellMongoLLMTools implements LLMTools {
         if (this.client == null) {
             return "Database client is unavailable.";
         }
-        if (database == null || database.isBlank()) {
+        if (StringUtil.isBlank(database)) {
             return "Database is required.";
         }
         try {
@@ -286,7 +287,7 @@ public class ShellMongoLLMTools implements LLMTools {
         if (this.client == null) {
             return "Database client is unavailable.";
         }
-        if (database == null || database.isBlank()) {
+        if (StringUtil.isBlank(database)) {
             return "Database is required.";
         }
         try {
@@ -310,7 +311,7 @@ public class ShellMongoLLMTools implements LLMTools {
         if (this.client == null) {
             return "Database client is unavailable.";
         }
-        if (database == null || database.isBlank() || collection == null || collection.isBlank()) {
+        if (StringUtil.isBlank(database) || StringUtil.isBlank(collection)) {
             return "Database and collection are required.";
         }
         try {

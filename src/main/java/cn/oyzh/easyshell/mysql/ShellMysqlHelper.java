@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.mysql;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
@@ -345,7 +346,7 @@ public class ShellMysqlHelper {
     public static void enrichColumnMetadata(Connection connection, String dbName, String tableName,
                                             DBColumns<MysqlColumn> columns) throws SQLException {
         if (connection == null || StringUtil.isBlank(dbName)
-                || StringUtil.isBlank(tableName) || columns == null || columns.isEmpty()) {
+                || StringUtil.isBlank(tableName) || CollectionUtil.isEmpty(columns)) {
             return;
         }
         String sql = """

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.h2.generator.record;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.easyshell.util.h2.ShellH2ColumnUtil;
@@ -33,7 +34,7 @@ public final class H2RecordSqlGenerator {
      */
     public static String insert(String tableName, Collection<String> columns, Map<String, Object> values) {
         H2GeneratorUtil.requireName(tableName);
-        if (columns == null || columns.isEmpty()) {
+        if (CollectionUtil.isEmpty(columns)) {
             throw new IllegalArgumentException("Insert columns are empty");
         }
         List<String> names = new ArrayList<>();
@@ -69,7 +70,7 @@ public final class H2RecordSqlGenerator {
     public static String insertWithTypes(String schema, String tableName,
                                          List<H2Column> columns, Map<String, Object> values) {
         H2GeneratorUtil.requireName(tableName);
-        if (columns == null || columns.isEmpty()) {
+        if (CollectionUtil.isEmpty(columns)) {
             throw new IllegalArgumentException("Insert columns are empty");
         }
         List<String> names = new ArrayList<>();

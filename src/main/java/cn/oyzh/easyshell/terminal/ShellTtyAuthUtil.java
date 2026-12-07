@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.terminal;
 
+import cn.oyzh.common.util.StringUtil;
 import java.io.IOException;
 import java.io.Writer;
 import java.util.regex.Matcher;
@@ -226,7 +227,7 @@ public final class ShellTtyAuthUtil {
      * @return 是否满足条件
      */
     private static boolean isBlank(String value) {
-        return value == null || value.isBlank();
+        return StringUtil.isBlank(value);
     }
 
     private enum AuthPrompt {

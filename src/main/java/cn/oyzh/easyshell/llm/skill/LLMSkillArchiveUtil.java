@@ -346,7 +346,7 @@ public final class LLMSkillArchiveUtil {
      * @throws IOException 异常
      */
     private static String normalizeEntryName(String value) throws IOException {
-        if (value == null || value.isBlank()) {
+        if (StringUtil.isBlank(value)) {
             return null;
         }
         String name = value.replace('\\', '/');

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.oracle;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBRawQueryResults;
 import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.db.view.DBView;
@@ -63,10 +64,10 @@ public class ShellOracleLLMTools implements LLMTools {
         if (this.client == null) {
             return "Database client is unavailable.";
         }
-        if (schema == null || schema.isBlank()) {
+        if (StringUtil.isBlank(schema)) {
             return "Schema is required.";
         }
-        if (sql == null || sql.isBlank()) {
+        if (StringUtil.isBlank(sql)) {
             return "SQL is required.";
         }
         try {
@@ -88,7 +89,7 @@ public class ShellOracleLLMTools implements LLMTools {
         if (this.client == null) {
             return "Database client is unavailable.";
         }
-        if (sql == null || sql.isBlank()) {
+        if (StringUtil.isBlank(sql)) {
             return "SQL is required.";
         }
         try {
@@ -112,7 +113,7 @@ public class ShellOracleLLMTools implements LLMTools {
         if (this.client == null) {
             return "Database client is unavailable.";
         }
-        if (schema == null || schema.isBlank() || sql == null || sql.isBlank()) {
+        if (StringUtil.isBlank(schema) || StringUtil.isBlank(sql)) {
             return "Schema and SQL are required.";
         }
         try (DBRawQueryResults results = this.client.executeSqlRaw(schema, sql)) {
@@ -134,7 +135,7 @@ public class ShellOracleLLMTools implements LLMTools {
         if (this.client == null) {
             return "Database client is unavailable.";
         }
-        if (sql == null || sql.isBlank()) {
+        if (StringUtil.isBlank(sql)) {
             return "SQL is required.";
         }
         try (DBRawQueryResults results = this.client.executeSqlRaw(sql)) {
@@ -185,7 +186,7 @@ public class ShellOracleLLMTools implements LLMTools {
         if (this.client == null) {
             return "Database client is unavailable.";
         }
-        if (schema == null || schema.isBlank()) {
+        if (StringUtil.isBlank(schema)) {
             return "Schema is required.";
         }
         try {
@@ -215,7 +216,7 @@ public class ShellOracleLLMTools implements LLMTools {
         if (this.client == null) {
             return "Database client is unavailable.";
         }
-        if (schema == null || schema.isBlank()) {
+        if (StringUtil.isBlank(schema)) {
             return "Schema is required.";
         }
         try {
@@ -243,7 +244,7 @@ public class ShellOracleLLMTools implements LLMTools {
         if (this.client == null) {
             return "Database client is unavailable.";
         }
-        if (schema == null || schema.isBlank() || table == null || table.isBlank()) {
+        if (StringUtil.isBlank(schema) || StringUtil.isBlank(table)) {
             return "Schema and table are required.";
         }
         try {
@@ -252,7 +253,7 @@ public class ShellOracleLLMTools implements LLMTools {
             target.setSchema(schema);
             target.setName(table);
             String result = this.client.showCreateTable(target);
-            return result == null || result.isBlank() ? "Not found: " + schema + "." + table : result;
+            return StringUtil.isBlank(result) ? "Not found: " + schema + "." + table : result;
         } catch (Exception ex) {
             return "Execution failed: " + ex.getMessage();
         }
@@ -272,7 +273,7 @@ public class ShellOracleLLMTools implements LLMTools {
         if (this.client == null) {
             return "Database client is unavailable.";
         }
-        if (schema == null || schema.isBlank() || view == null || view.isBlank()) {
+        if (StringUtil.isBlank(schema) || StringUtil.isBlank(view)) {
             return "Schema and view are required.";
         }
         try {
@@ -281,7 +282,7 @@ public class ShellOracleLLMTools implements LLMTools {
             target.setSchema(schema);
             target.setName(view);
             String result = this.client.showCreateView(target);
-            return result == null || result.isBlank() ? "Not found: " + schema + "." + view : result;
+            return StringUtil.isBlank(result) ? "Not found: " + schema + "." + view : result;
         } catch (Exception ex) {
             return "Execution failed: " + ex.getMessage();
         }
@@ -301,7 +302,7 @@ public class ShellOracleLLMTools implements LLMTools {
         if (this.client == null) {
             return "Database client is unavailable.";
         }
-        if (schema == null || schema.isBlank() || table == null || table.isBlank()) {
+        if (StringUtil.isBlank(schema) || StringUtil.isBlank(table)) {
             return "Schema and table are required.";
         }
         try {
@@ -337,7 +338,7 @@ public class ShellOracleLLMTools implements LLMTools {
         if (this.client == null) {
             return "Database client is unavailable.";
         }
-        if (schema == null || schema.isBlank() || sql == null || sql.isBlank()) {
+        if (StringUtil.isBlank(schema) || StringUtil.isBlank(sql)) {
             return "Schema and SQL are required.";
         }
         try {

@@ -1064,7 +1064,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         if (prefixLength <= 0) {
             return suffixPart;
         }
-        if (name == null || name.isEmpty()) {
+        if (StringUtil.isEmpty(name)) {
             return suffixPart;
         }
         if (name.length() <= prefixLength) {
@@ -1091,7 +1091,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      */
     private static <T extends DBName> List<T> filterConstraintsAlreadyInTableSql(
             List<T> constraints, String tableSql) {
-        if (constraints == null || constraints.isEmpty()) {
+        if (CollectionUtil.isEmpty(constraints)) {
             return List.of();
         }
         List<T> result = new ArrayList<>();
@@ -1623,7 +1623,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             // Oracle的LONG字段依赖结果集流。可更新性检查会执行另一条语句，
             // 必须放在主查询之前，否则同一连接上的结果集流会被关闭。
             boolean updatable = ShellOracleHelper.isViewUpdatable(connection, schema, viewName);
-            DBColumns<OracleColumn> recordColumns = columns == null || columns.isEmpty()
+            DBColumns<OracleColumn> recordColumns = CollectionUtil.isEmpty(columns)
                     ? new DBColumns<>(this.viewColumns(new DBColumnSelectParam(param.getDbName(), schema, viewName)))
                     : DBColumns.of(columns);
             for (OracleColumn column : recordColumns) {
@@ -2058,7 +2058,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     private void initViewPrimaryKeys(Connection connection, String schema, String viewName,
                                      DBColumns<OracleColumn> columns) throws SQLException {
         if (connection == null || StringUtil.isBlank(schema) || StringUtil.isBlank(viewName)
-                || columns == null || columns.isEmpty()) {
+                || CollectionUtil.isEmpty(columns)) {
             return;
         }
         Set<String> primaryKeys = new HashSet<>();

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.util.llm;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 
 import java.util.ArrayList;
@@ -34,7 +35,7 @@ public final class ShellLLMListSearchUtil {
     public static <T> List<T> filter(Collection<T> items,
                                      String keyword,
                                      Function<T, String>... extractors) {
-        if (items == null || items.isEmpty()) {
+        if (CollectionUtil.isEmpty(items)) {
             return List.of();
         }
         if (StringUtil.isBlank(keyword)) {

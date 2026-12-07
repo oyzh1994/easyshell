@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.fx.driver;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
@@ -126,14 +127,14 @@ public class ShellDriverProviderPane extends FXVBox {
      * @param source 来源
      */
     public void select(String driverId, String version, String source) {
-        if (driverId == null || driverId.isBlank()) {
+        if (StringUtil.isBlank(driverId)) {
             return;
         }
         for (ProviderSelection selection : this.combo.getItems()) {
             if (driverId.equals(selection.driver().getId())
-                    && (version == null || version.isBlank()
+                    && (StringUtil.isBlank(version)
                     || version.equals(selection.version().getVersion()))
-                    && (source == null || source.isBlank()
+                    && (StringUtil.isBlank(source)
                     || source.equals(selection.version().getSource()))) {
                 this.combo.value(selection);
                 return;
@@ -161,7 +162,7 @@ public class ShellDriverProviderPane extends FXVBox {
     public void reload() {
         ProviderSelection selected = this.combo.value();
         List<ProviderSelection> items = new ArrayList<>();
-        if (this.type != null && !this.type.isBlank()) {
+        if (StringUtil.isNotBlank(this.type)) {
             for (JdbcDriver driver : ShellJdbcDriverContext.MANAGER.list()) {
                 if (!this.type.equalsIgnoreCase(driver.getType())) {
                     continue;

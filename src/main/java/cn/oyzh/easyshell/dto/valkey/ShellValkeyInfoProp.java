@@ -378,6 +378,6 @@ public class ShellValkeyInfoProp {
      * @return 结果
      */
     public boolean isEmpty() {
-        return this.props == null || this.props.isEmpty();
+        return CollectionUtil.isEmpty(this.props);
     }
 }

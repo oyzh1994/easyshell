@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.http;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.trees.http.environment.ShellHttpEnvironmentTreeItem;
 import cn.oyzh.easyshell.trees.http.request.ShellHttpRequestTreeItem;
@@ -17,7 +18,7 @@ public class ShellHttpTreeItemFilter extends RichTreeItemFilter {
     @Override
     public boolean test(RichTreeItem<?> item) {
         String keyword = this.getKw();
-        if (keyword == null || keyword.isBlank()) {
+        if (StringUtil.isBlank(keyword)) {
             return true;
         }
         // 分类节点始终显示，只过滤请求和环境

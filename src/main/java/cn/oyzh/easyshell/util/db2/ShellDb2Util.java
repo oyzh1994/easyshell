@@ -463,7 +463,7 @@ private ShellDb2Util() {
      * @return 主键
      */
     public static Db2RecordPrimaryKey initPrimaryKey(DBColumns<Db2Column> columns, Db2Record record) {
-        if (columns == null || columns.isEmpty()) {
+        if (CollectionUtil.isEmpty(columns)) {
             return null;
         }
         Db2Column column = CollectionUtil.getFirst(columns.primaryKeys());
@@ -550,7 +550,7 @@ private ShellDb2Util() {
      * @throws InterruptedException 中断异常
      */
     public static void sortTablesInHandler(List<Db2Table> tables, ShellDb2Client dbClient, DataHandler handler) throws InterruptedException {
-        if (tables == null || tables.isEmpty()) {
+        if (CollectionUtil.isEmpty(tables)) {
             return;
         }
         // 表名 -> 表对象映射
@@ -710,7 +710,7 @@ private ShellDb2Util() {
      * @return 处理后的 SQL
      */
     public static String removeSchema(String sql, String schema) {
-        if (sql == null || sql.isEmpty() || schema == null || schema.isEmpty()) {
+        if (StringUtil.isEmpty(sql) || StringUtil.isEmpty(schema)) {
             return sql;
         }
         String normalized = schema.strip();

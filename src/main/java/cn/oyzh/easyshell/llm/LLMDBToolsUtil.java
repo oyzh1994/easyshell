@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.llm;
 
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.json.JSONUtil;
 import cn.oyzh.common.util.HexUtil;
 import cn.oyzh.easyshell.query.dameng.ShellDamengQueryResult;
@@ -98,7 +100,7 @@ public final class LLMDBToolsUtil {
         output.append("count: ").append(matched.size()).append('\n');
         output.append("shown: ").append(shown).append('\n');
         for (int index = 0; index < shown; index++) {
-            if (label != null && !label.isBlank()) {
+            if (StringUtil.isNotBlank(label)) {
                 output.append(label).append(": ");
             }
             output.append(matched.get(index)).append('\n');
@@ -143,7 +145,7 @@ public final class LLMDBToolsUtil {
             return "No execution result.";
         }
         List<ResultSet> resultSets = results.getResultSets();
-        if (resultSets == null || resultSets.isEmpty()) {
+        if (CollectionUtil.isEmpty(resultSets)) {
             return "OK";
         }
 
@@ -188,7 +190,7 @@ public final class LLMDBToolsUtil {
             List<String> columnTypes = new ArrayList<>(columnCount);
             for (int columnIndex = 1; columnIndex <= columnCount; columnIndex++) {
                 String label = metadata.getColumnLabel(columnIndex);
-                columns.add(label == null || label.isBlank() ? "column" + columnIndex : label);
+                columns.add(StringUtil.isBlank(label) ? "column" + columnIndex : label);
                 columnTypes.add(metadata.getColumnTypeName(columnIndex));
             }
 
@@ -466,7 +468,7 @@ public final class LLMDBToolsUtil {
             List<? extends DBColumn> columns,
             List<? extends DBRecord> records,
             DBQueryResult result) {
-        if (columns == null || columns.isEmpty() || records == null || records.isEmpty()) {
+        if (CollectionUtil.isEmpty(columns) || CollectionUtil.isEmpty(records)) {
             return "OK";
         }
         StringBuilder output = new StringBuilder();

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.local;
 
+import cn.oyzh.common.util.StringUtil;
 import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.ProxySelector;
@@ -130,7 +131,7 @@ final class LocalPublicIpResolver {
      * @return 结果字符串
      */
     static String extractPublicIp(String text) {
-        if (text == null || text.isBlank()) {
+        if (StringUtil.isBlank(text)) {
             return null;
         }
         var ipv4 = IPV4.matcher(text);
@@ -157,7 +158,7 @@ final class LocalPublicIpResolver {
      * @return 是否满足条件
      */
     static boolean isPublicIp(String value) {
-        if (value == null || value.isBlank()) {
+        if (StringUtil.isBlank(value)) {
             return false;
         }
         String candidate = trimAddress(value);
@@ -269,7 +270,7 @@ final class LocalPublicIpResolver {
      */
     private static String errorMessage(Exception ex) {
         String message = ex.getMessage();
-        return message == null || message.isBlank()
+        return StringUtil.isBlank(message)
                 ? ex.getClass().getSimpleName()
                 : message;
     }

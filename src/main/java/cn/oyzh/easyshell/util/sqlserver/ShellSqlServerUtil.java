@@ -176,7 +176,7 @@ private ShellSqlServerUtil() {
      * @return 主键
      */
     public static SqlServerRecordPrimaryKey initPrimaryKey(DBColumns<SqlServerColumn> columns, SqlServerRecord record) {
-        if (columns == null || columns.isEmpty()) {
+        if (CollectionUtil.isEmpty(columns)) {
             return null;
         }
         SqlServerColumn column = CollectionUtil.getFirst(columns.primaryKeys());
@@ -210,7 +210,7 @@ private ShellSqlServerUtil() {
      * @throws InterruptedException 中断异常
      */
     public static void sortTablesInHandler(List<SqlServerTable> tables, String database, ShellSqlServerClient dbClient, DataHandler handler) throws InterruptedException {
-        if (tables == null || tables.isEmpty()) {
+        if (CollectionUtil.isEmpty(tables)) {
             return;
         }
         // 表名 -> 表对象映射
@@ -501,7 +501,7 @@ private ShellSqlServerUtil() {
      * @return 处理后的 SQL
      */
     public static String removeSchema(String sql, String schema) {
-        if (sql == null || sql.isEmpty() || schema == null || schema.isEmpty()) {
+        if (StringUtil.isEmpty(sql) || StringUtil.isEmpty(schema)) {
             return sql;
         }
 

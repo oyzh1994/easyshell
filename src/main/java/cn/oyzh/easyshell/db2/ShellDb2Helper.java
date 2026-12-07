@@ -1396,7 +1396,7 @@ public class ShellDb2Helper {
         }
         StringBuilder builder = new StringBuilder();
         for (cn.oyzh.easyshell.db2.routine.Db2RoutineParam routineParam : params) {
-            if (builder.length() > 0) {
+            if (StringUtil.isNotEmpty(builder)) {
                 builder.append(",\n");
             }
             builder.append(routineParam.getDefinition());
@@ -1888,7 +1888,7 @@ public class ShellDb2Helper {
      * @return 是否引用生成列
      */
     private static boolean referencesGeneratedColumn(String expression, List<String> generatedColumns) {
-        if (generatedColumns == null || generatedColumns.isEmpty()) {
+        if (CollectionUtil.isEmpty(generatedColumns)) {
             return false;
         }
         for (String column : generatedColumns) {

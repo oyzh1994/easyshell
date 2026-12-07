@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.ssh;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.llm.LLMExecutionMode;
 import cn.oyzh.easyshell.llm.tool.LLMTools;
 import cn.oyzh.easyshell.llm.LLMUtil;
@@ -227,7 +228,7 @@ public class ShellSSHLLMTools implements LLMTools {
         try {
             var docker = this.client.dockerExec();
             String result = includeStopped ? docker.docker_ps_a() : docker.docker_ps();
-            return result == null || result.isBlank() ? "No containers." : result;
+            return StringUtil.isBlank(result) ? "No containers." : result;
         } catch (Exception ex) {
             return this.failure("List Docker containers", ex);
         }
@@ -245,7 +246,7 @@ public class ShellSSHLLMTools implements LLMTools {
         }
         try {
             String result = this.client.dockerExec().docker_images();
-            return result == null || result.isBlank() ? "No images." : result;
+            return StringUtil.isBlank(result) ? "No images." : result;
         } catch (Exception ex) {
             return this.failure("List Docker images", ex);
         }
@@ -312,7 +313,7 @@ public class ShellSSHLLMTools implements LLMTools {
      */
     private String failure(String action, Exception ex) {
         String message = ex.getMessage();
-        return action + " failed: " + (message == null || message.isBlank()
+        return action + " failed: " + (StringUtil.isBlank(message)
                 ? ex.getClass().getSimpleName() : message);
     }
 

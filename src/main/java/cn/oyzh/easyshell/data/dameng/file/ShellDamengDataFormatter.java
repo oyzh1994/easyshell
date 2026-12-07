@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.dameng.file;
 
+import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.common.date.DateUtil;
 import cn.oyzh.common.util.HexUtil;
 import cn.oyzh.common.util.TextUtil;
@@ -54,7 +55,7 @@ public class ShellDamengDataFormatter extends ShellDBDataFormatter {
         }
         if (column.supportBinary()) {
             byte[] bytes = (byte[]) value;
-            if (bytes.length == 0) {
+            if (ArrayUtil.isEmpty(bytes)) {
                 return "";
             }
             return "0x" + HexUtil.encodeHexStr(bytes, false);
@@ -66,7 +67,7 @@ public class ShellDamengDataFormatter extends ShellDBDataFormatter {
         }
         if (column.supportBit()) {
             byte[] bytes = (byte[]) value;
-            if (bytes.length == 0) {
+            if (ArrayUtil.isEmpty(bytes)) {
                 return "";
             }
             return "b'" + TextUtil.byteToBitStr(bytes) + "'";
@@ -110,7 +111,7 @@ public class ShellDamengDataFormatter extends ShellDBDataFormatter {
         //        }
         if (column.supportBinary()) {
             byte[] bytes = (byte[]) value;
-            if (bytes.length == 0) {
+            if (ArrayUtil.isEmpty(bytes)) {
                 return "NULL";
             }
             return "0x" + HexUtil.encodeHexStr(bytes, false);
@@ -122,7 +123,7 @@ public class ShellDamengDataFormatter extends ShellDBDataFormatter {
         }
         if (column.supportBit()) {
             byte[] bytes = (byte[]) value;
-            if (bytes.length == 0) {
+            if (ArrayUtil.isEmpty(bytes)) {
                 return "NULL";
             }
             return "b'" + TextUtil.byteToBitStr(bytes) + "'";

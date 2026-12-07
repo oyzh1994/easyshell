@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.fx.serial;
 
+import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.fx.gui.text.field.SelectTextFiled;
 import com.fazecast.jSerialComm.SerialPort;
 
@@ -16,7 +17,7 @@ public class ShellSerialPortNameTextFiled extends SelectTextFiled<String> {
         for (SerialPort port : ports) {
             this.addItem(port.getSystemPortName());
         }
-        if (ports.length > 0) {
+        if (ArrayUtil.isNotEmpty(ports)) {
             this.setText(ports[0].getSystemPortName());
         }
     }

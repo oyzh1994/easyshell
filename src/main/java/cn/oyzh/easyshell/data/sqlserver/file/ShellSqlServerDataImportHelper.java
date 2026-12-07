@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.sqlserver.file;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.date.DateUtil;
 import cn.oyzh.fx.db.column.DBColumns;
 import com.alibaba.fastjson2.JSON;
@@ -96,7 +97,7 @@ public class ShellSqlServerDataImportHelper {
      * @return 合法 JSON 文本
      */
     private static String normalizeJson(String text) {
-        if (text == null || text.isEmpty()) {
+        if (StringUtil.isEmpty(text)) {
             return text;
         }
         if (isValidJson(text)) {
@@ -493,7 +494,7 @@ public class ShellSqlServerDataImportHelper {
      */
     public static List<String> buildSequenceResetSql(DBColumns<SqlServerColumn> columns, String schema) {
         List<String> sqlList = new ArrayList<>();
-        if (columns == null || columns.isEmpty()) {
+        if (CollectionUtil.isEmpty(columns)) {
             return sqlList;
         }
         String tableName = columns.tableName();

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.sqlserver.generator.table;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
 import cn.oyzh.fx.db.check.DBCheck;
@@ -338,7 +339,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      */
     private boolean hasExistPrimaryKey(DBTableAlertParam<?> param) {
         return param.isExistPrimaryKey()
-                || (param.getPrimaryKeys() != null && !param.getPrimaryKeys().isEmpty());
+                || (CollectionUtil.isNotEmpty(param.getPrimaryKeys()));
     }
 
     /**

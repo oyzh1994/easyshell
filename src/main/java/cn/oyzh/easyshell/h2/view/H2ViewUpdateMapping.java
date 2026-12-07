@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.h2.view;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
@@ -123,7 +124,7 @@ public final class H2ViewUpdateMapping {
      * @param columns 视图字段
      */
     public void applyTo(DBColumns<?> columns) {
-        if (columns == null || columns.isEmpty()) {
+        if (CollectionUtil.isEmpty(columns)) {
             return;
         }
         for (DBColumn column : columns) {

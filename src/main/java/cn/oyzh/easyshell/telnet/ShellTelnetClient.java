@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.telnet;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.system.SystemUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -69,7 +70,7 @@ public class ShellTelnetClient implements ShellBaseClient {
         this.client = new TelnetClient();
         this.client.setCharset(ShellBaseClient.super.getCharset());
         String termType = this.shellConnect.getTermType();
-        if (termType != null && !termType.isBlank()) {
+        if (StringUtil.isNotBlank(termType)) {
             try {
                 this.client.addOptionHandler(new TerminalTypeOptionHandler(termType, true, false, true, false));
             } catch (InvalidTelnetOptionException | IOException ex) {

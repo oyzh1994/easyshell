@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.http.script;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.json.JSONUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.http.ShellHttpEnvironment;
@@ -1529,7 +1530,7 @@ public class ShellHttpScriptApi {
                         .filter(entry -> StringUtil.equals(entry.getKey(), key))
                         .findFirst().map(Map.Entry::getValue).orElse(null);
             }
-            return values == null || values.isEmpty() ? null : values.getFirst();
+            return CollectionUtil.isEmpty(values) ? null : values.getFirst();
         }
 
         /**
@@ -1551,7 +1552,7 @@ public class ShellHttpScriptApi {
             Map<String, String> values = new java.util.LinkedHashMap<>();
             if (this.response != null && this.response.getHeaders() != null) {
                 this.response.getHeaders().forEach((key, headerValues) -> {
-                    if (headerValues != null && !headerValues.isEmpty()) {
+                    if (CollectionUtil.isNotEmpty(headerValues)) {
                         values.put(key, headerValues.getFirst());
                     }
                 });

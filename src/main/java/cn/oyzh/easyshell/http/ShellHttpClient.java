@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.http;
 
+import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.common.json.JSONUtil;
 import cn.oyzh.common.network.ProxyUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -293,7 +294,7 @@ public class ShellHttpClient implements ShellBaseClient {
                 response.setBody(body);
             } else {
                 response.setBinary(true);
-                if (bytes.length > 0) {
+                if (ArrayUtil.isNotEmpty(bytes)) {
                     try {
                         String extension = ShellHttpUtil.extensionForContentType(contentType);
                         Path file = Path.of(ShellFileUtil.getTempFile(extension));

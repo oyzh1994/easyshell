@@ -384,7 +384,7 @@ public final class LLMMcpToolSession implements AutoCloseable {
             }
             try {
                 String instructions = server.client().instructions();
-                if (instructions != null && !instructions.isBlank()) {
+                if (StringUtil.isNotBlank(instructions)) {
                     message.append("  Server instructions:\n")
                             .append(indent(limit(instructions.trim(), MAX_INSTRUCTIONS_LENGTH)))
                             .append('\n');
@@ -661,7 +661,7 @@ public final class LLMMcpToolSession implements AutoCloseable {
             current = current.getCause();
         }
         String message = current.getMessage();
-        return message == null || message.isBlank()
+        return StringUtil.isBlank(message)
                 ? current.getClass().getSimpleName()
                 : message;
     }

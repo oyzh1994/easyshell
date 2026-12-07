@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.terminal.valkey;
 
+import cn.oyzh.common.util.CollectionUtil;
 import io.valkey.BuilderFactory;
 import io.valkey.CommandArguments;
 import io.valkey.CommandObject;
@@ -33,7 +34,7 @@ public final class ValkeyCommandBuilder {
      * @return Jedis 命令对象
      */
     public static CommandObject<Object> build(List<String> args, ValkeyCommandDescriptor descriptor, List<String> keys) {
-        if (args == null || args.isEmpty() || args.getFirst().isBlank()) {
+        if (CollectionUtil.isEmpty(args) || args.getFirst().isBlank()) {
             throw new IllegalArgumentException("No command entered");
         }
         CommandArguments arguments = new CommandArguments(command(args.getFirst()));
@@ -72,7 +73,7 @@ public final class ValkeyCommandBuilder {
      */
     private static Set<Integer> keyPositions(List<String> args, List<String> keys, ValkeyCommandDescriptor descriptor) {
         Set<Integer> positions = new HashSet<>();
-        if (keys != null && !keys.isEmpty()) {
+        if (CollectionUtil.isNotEmpty(keys)) {
             int searchFrom = 1;
             for (String key : keys) {
                 int found = -1;

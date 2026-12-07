@@ -147,7 +147,7 @@ public final class ShellSqliteUtil {
      * @return 主键
      */
     public static SQLiteRecordPrimaryKey initPrimaryKey(DBColumns<SQLiteColumn> columns, SQLiteRecord record) {
-        if (columns == null || columns.isEmpty()) {
+        if (CollectionUtil.isEmpty(columns)) {
             return null;
         }
         SQLiteColumn column = CollectionUtil.getFirst(columns.primaryKeys());

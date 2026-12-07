@@ -266,7 +266,7 @@ public final class LLMMessageView extends LLMEditor {
         String commandGroupHeader = "### " + I18nResourceBundle.i18nString(
                 "shell.llm.agent.trace.command.group");
         // 流式思考期间不扫描全文；只有命令轨迹出现时才提前建立折叠块。
-        if (text == null || text.isBlank()
+        if (StringUtil.isBlank(text)
                 || (!collapsed && !text.contains(commandHeader)
                 && !text.contains(commandGroupHeader))) {
             this.updateBlocks(List.of(), List.of(), notifyFoldChanges);

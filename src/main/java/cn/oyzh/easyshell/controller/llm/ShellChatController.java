@@ -598,7 +598,7 @@ public class ShellChatController extends SubStageController {
                 continue;
             }
             String text = item.getMessage();
-            if (text == null || text.isBlank()) {
+            if (StringUtil.isBlank(text)) {
                 continue;
             }
             history.add(item.isUser() ? UserMessage.from(text) : AiMessage.from(text));
@@ -1007,7 +1007,7 @@ public class ShellChatController extends SubStageController {
 
                         @Override
                         public void onPartialResponse(String text) {
-                            if (!isRequestActive(request) || text == null || text.isEmpty()) {
+                            if (!isRequestActive(request) || StringUtil.isEmpty(text)) {
                                 return;
                             }
                             if (firstResponse.getAndSet(false)) {
@@ -1150,7 +1150,7 @@ public class ShellChatController extends SubStageController {
      * @return 是否满足条件
      */
     private static boolean commandFailed(String result) {
-        if (result == null || result.isBlank()) {
+        if (StringUtil.isBlank(result)) {
             return false;
         }
         java.util.regex.Matcher matcher = java.util.regex.Pattern
@@ -1231,7 +1231,7 @@ public class ShellChatController extends SubStageController {
                 this.view.replaceMessage(placeholder, finalText);
             } else {
                 String partialText = placeholder.getMessage();
-                if (partialText == null || partialText.isBlank()
+                if (StringUtil.isBlank(partialText)
                         || Objects.equals(partialText, ShellI18nHelper.thinkingPlaceholder())) {
                     this.view.replaceMessage(placeholder, "");
                     this.view.addErrorMessage(ShellI18nHelper.emptyResponse(), placeholder.getSessionTabId());
@@ -1284,7 +1284,7 @@ public class ShellChatController extends SubStageController {
         message.finishThinking();
         this.view.flushMessageUpdates();
         String text = message.getMessage();
-        if (text == null || text.isBlank() || Objects.equals(text, ShellI18nHelper.thinkingPlaceholder())) {
+        if (StringUtil.isBlank(text) || Objects.equals(text, ShellI18nHelper.thinkingPlaceholder())) {
             this.view.replaceMessage(message, I18nHelper.stopped());
         }
     }

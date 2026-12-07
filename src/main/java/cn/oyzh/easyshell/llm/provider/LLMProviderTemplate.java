@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.llm.provider;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.llm.LLMApiType;
 
 import java.util.Objects;
@@ -29,13 +30,13 @@ public final class LLMProviderTemplate {
      * @param apiType api类型
      */
     public LLMProviderTemplate(String id, String name, String baseUrl, LLMApiType apiType) {
-        if (id == null || id.isBlank()) {
+        if (StringUtil.isBlank(id)) {
             throw new IllegalArgumentException("Template id cannot be empty");
         }
-        if (name == null || name.isBlank()) {
+        if (StringUtil.isBlank(name)) {
             throw new IllegalArgumentException("Template name cannot be empty");
         }
-        if (baseUrl == null || baseUrl.isBlank()) {
+        if (StringUtil.isBlank(baseUrl)) {
             throw new IllegalArgumentException("Template base url cannot be empty");
         }
         this.id = id;

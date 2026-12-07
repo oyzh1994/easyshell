@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.data.postgresql.file;
 
+import cn.oyzh.common.util.ArrayUtil;
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.date.DateUtil;
 import com.alibaba.fastjson2.JSON;
 import cn.oyzh.common.util.HexUtil;
@@ -88,7 +90,7 @@ public class ShellPostgresqlDataImportHelper {
      * @return 合法 JSON 文本
      */
     private static String normalizeJson(String text) {
-        if (text == null || text.isEmpty()) {
+        if (StringUtil.isEmpty(text)) {
             return text;
         }
         if (isValidJson(text)) {
@@ -249,7 +251,7 @@ public class ShellPostgresqlDataImportHelper {
         if (column.supportBinary()) {
             // PostgreSQL bytea十六进制格式
             if (value instanceof byte[] bytes) {
-                if (bytes.length == 0) {
+                if (ArrayUtil.isEmpty(bytes)) {
                     return "NULL";
                 }
                 return "'\\x" + HexUtil.encodeHexStr(bytes, false) + "'::bytea";
@@ -487,7 +489,7 @@ public class ShellPostgresqlDataImportHelper {
      */
     public static List<String> buildSequenceResetSql(DBColumns<PostgresqlColumn> columns, String schema) {
         List<String> sqlList = new ArrayList<>();
-        if (columns == null || columns.isEmpty()) {
+        if (CollectionUtil.isEmpty(columns)) {
             return sqlList;
         }
         String tableName = columns.tableName();

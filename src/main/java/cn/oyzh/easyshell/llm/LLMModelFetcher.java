@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.llm;
 
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.common.util.CollectionUtil;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
@@ -304,7 +306,7 @@ public final class LLMModelFetcher {
                 array = object.getJSONArray("models");
             }
         }
-        if (array == null || array.isEmpty()) {
+        if (CollectionUtil.isEmpty(array)) {
             return Collections.emptyList();
         }
         Set<String> result = new LinkedHashSet<>();
@@ -479,6 +481,6 @@ public final class LLMModelFetcher {
      * @return 是否满足条件
      */
     private static boolean hasText(String value) {
-        return value != null && !value.isBlank();
+        return StringUtil.isNotBlank(value);
     }
 }
