@@ -551,7 +551,7 @@ public class DBClientScopeArchitectureTest {
             Path file = root.resolve(this.dialectOf(client) + "/" + client.getSimpleName() + ".java");
             assertTrue("客户端源码不存在: " + file, Files.isRegularFile(file));
             String source = this.stripComments(Files.readString(file));
-            assertTrue(client.getSimpleName() + " 未使用父类方言访问器", source.contains("this.dialect()"));
+            assertTrue(client.getSimpleName() + " 未使用父类方言访问器", source.contains("this.getDialect()"));
             wrapCalls += this.wrapCalls(source);
             List<String> calls = this.wrapCallsWithDialectConstant(source);
             if (!calls.isEmpty()) {

@@ -105,7 +105,7 @@
 //        this.showNode(0);
 //        this.queryArea.text(query.getContent());
 //        this.queryArea.forgetHistory();
-//        this.queryArea.setDialect(this.dbItem.dialect());
+//        this.queryArea.setDialect(this.dbItem.getDialect());
 //        this.queryArea.addTextChangeListener((observable, oldValue, newValue) -> {
 //            this.unsaved = true;
 //            this.flushTab();

@@ -77,7 +77,7 @@
 | `boolean existView(String,String)` / `boolean existPrimaryKey(String,String)` | 存在性判断 | 查询元数据 |
 | `boolean isSupportFeature(DBFeature)` / `isSupportCheckFeature/isSupportEventFeature()` | 特性支持 | EVENT 恒 true；CHECK 依赖版本：mariadb 或 MySQL>=8.0.16 |
 | `Long getGeneratedKeys(Statement)` | 自增键 | 优先 `getGeneratedKeys()`，为空则 `SELECT LAST_INSERT_ID()` |
-| `DBDialect dialect()` | 方言 | 返回 `DBDialect.MYSQL` |
+| `DBDialect getDialect()` | 方言 | 返回 `DBDialect.MYSQL` |
 | `String selectVersion/selectProduct/selectClientCharacter()` | 版本/产品/字符集 | `SELECT VERSION()` 等 |
 | `void printSql(String)` | 打印 SQL | `DBUtil.printSql` + `ShellEventUtil.printSql(压缩后SQL, shellConnect)` |
 

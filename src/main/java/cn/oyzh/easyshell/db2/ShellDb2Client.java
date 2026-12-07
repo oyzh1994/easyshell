@@ -5,7 +5,6 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
-import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 import cn.oyzh.easyshell.db.type.ShellTypeHelper;
 import cn.oyzh.easyshell.db2.check.Db2Check;
 import cn.oyzh.easyshell.db2.column.Db2Column;
@@ -49,15 +48,19 @@ import cn.oyzh.easyshell.util.db2.ShellDb2ComplexValueUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2DataUtil;
 import cn.oyzh.easyshell.util.driver.ShellDriverReflectionUtil;
 import cn.oyzh.fx.db.DBChecks;
-import cn.oyzh.fx.db.DBTable;
-import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDatabase;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFeature;
 import cn.oyzh.fx.db.DBForeignKeys;
+import cn.oyzh.fx.db.DBFunction;
 import cn.oyzh.fx.db.DBIndexs;
 import cn.oyzh.fx.db.DBName;
+import cn.oyzh.fx.db.DBProcedure;
+import cn.oyzh.fx.db.DBSchema;
+import cn.oyzh.fx.db.DBSequence;
+import cn.oyzh.fx.db.DBTable;
+import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.DBTriggers;
 import cn.oyzh.fx.db.DBTypeDefinition;
 import cn.oyzh.fx.db.DBView;
@@ -72,25 +75,25 @@ import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.param.DBFunctionSelectParam;
-import cn.oyzh.fx.db.param.DBProcedureCreateParam;
-import cn.oyzh.fx.db.param.DBProcedureSelectParam;
-import cn.oyzh.fx.db.param.DBRecordInsertParam;
-import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
 import cn.oyzh.fx.db.param.DBProcedureAlertParam;
-import cn.oyzh.fx.db.param.DBRecordUpdateParam;
-import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.fx.db.param.DBProcedureCreateParam;
+import cn.oyzh.fx.db.param.DBProcedureSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
+import cn.oyzh.fx.db.param.DBRecordInsertParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
+import cn.oyzh.fx.db.param.DBRecordUpdateParam;
+import cn.oyzh.fx.db.param.DBSequenceAlertParam;
+import cn.oyzh.fx.db.param.DBSequenceCreateParam;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.fx.db.param.DBTableSelectParam;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBTypeSelectParam;
 import cn.oyzh.fx.db.param.DBViewAlertParam;
-import cn.oyzh.fx.db.param.DBViewSelectParam;
-import cn.oyzh.fx.db.param.DBSequenceAlertParam;
-import cn.oyzh.fx.db.param.DBSequenceCreateParam;
-import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 import cn.oyzh.fx.db.param.DBViewCreateParam;
+import cn.oyzh.fx.db.param.DBViewSelectParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.record.DBRecordFilter;
@@ -134,10 +137,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Pattern;
-import cn.oyzh.fx.db.DBSchema;
-import cn.oyzh.fx.db.DBProcedure;
-import cn.oyzh.fx.db.DBSequence;
-import cn.oyzh.fx.db.DBFunction;
 
 /**
  * Db2数据库客户端封装，提供数据库连接、表/视图/函数/过程/触发器等对象的CRUD操作，
@@ -193,7 +192,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public DBDialect dialect() {
+    public DBDialect getDialect() {
         return DBDialect.DB2;
     }
 
@@ -519,7 +518,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         boolean autoCommit = true;
         try {
             // DB2的Schema与数据库用户解耦，密码字段不参与建Schema；认证由连接用户完成
-            String sql = "CREATE SCHEMA " + DBUtil.wrap(schema.getName(), this.dialect());
+            String sql = "CREATE SCHEMA " + DBUtil.wrap(schema.getName(), this.getDialect());
             this.printSql(sql);
             connection = this.connection();
             autoCommit = connection.getAutoCommit();
@@ -578,7 +577,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         boolean autoCommit = true;
         try {
             // RESTRICT避免误删Schema内对象；需先清空Schema
-            String sql = "DROP SCHEMA " + DBUtil.wrap(schema, this.dialect()) + " RESTRICT";
+            String sql = "DROP SCHEMA " + DBUtil.wrap(schema, this.getDialect()) + " RESTRICT";
             this.printSql(sql);
             connection = this.connection();
             autoCommit = connection.getAutoCommit();
@@ -667,7 +666,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         Timestamp latest = null;
         for (String candidate : candidates) {
             String querySql = "SELECT MAX(EXPLAIN_TIME) AS T FROM "
-                    + DBUtil.wrap(candidate, this.dialect()) + ".EXPLAIN_INSTANCE";
+                    + DBUtil.wrap(candidate, this.getDialect()) + ".EXPLAIN_INSTANCE";
             try (ResultSet resultSet = statement.executeQuery(querySql)) {
                 if (!resultSet.next()) {
                     continue;
@@ -858,8 +857,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         schema = this.scopeOf(database, schema);
         Connection connection = null;
         try {
-            String sql = "RENAME TABLE " + DBUtil.wrap(schema, oldTableName, this.dialect())
-                    + " TO " + DBUtil.wrap(newTableName, this.dialect());
+            String sql = "RENAME TABLE " + DBUtil.wrap(schema, oldTableName, this.getDialect())
+                    + " TO " + DBUtil.wrap(newTableName, this.getDialect());
             connection = this.connection(database, schema);
             Statement statement = connection.createStatement();
             this.printSql(sql);
@@ -903,11 +902,11 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             try (Statement statement = connection.createStatement()) {
                 for (Db2Trigger trigger : dependentTriggers) {
                     this.executeRenameDdl(statement, "DROP TRIGGER "
-                            + DBUtil.wrap(schema, trigger.getName(), this.dialect()));
+                            + DBUtil.wrap(schema, trigger.getName(), this.getDialect()));
                 }
                 for (int i = dependentViews.size() - 1; i >= 0; i--) {
                     this.executeRenameDdl(statement, "DROP VIEW "
-                            + DBUtil.wrap(schema, dependentViews.get(i).getName(), this.dialect()));
+                            + DBUtil.wrap(schema, dependentViews.get(i).getName(), this.getDialect()));
                 }
                 Set<String> droppedForeignKeys = new HashSet<>();
                 for (Db2OwnedForeignKey owned : this.combineForeignKeys(
@@ -916,29 +915,29 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                             + "." + owned.foreignKey().getName().toUpperCase(java.util.Locale.ROOT);
                     if (droppedForeignKeys.add(key)) {
                         this.executeRenameDdl(statement, "ALTER TABLE "
-                                + DBUtil.wrap(schema, owned.tableName(), this.dialect())
+                                + DBUtil.wrap(schema, owned.tableName(), this.getDialect())
                                 + " DROP CONSTRAINT "
-                                + DBUtil.wrap(owned.foreignKey().getName(), this.dialect()));
+                                + DBUtil.wrap(owned.foreignKey().getName(), this.getDialect()));
                     }
                 }
                 if (checks != null) {
                     for (Db2Check check : checks) {
                         this.executeRenameDdl(statement, "ALTER TABLE "
-                                + DBUtil.wrap(schema, oldTableName, this.dialect())
+                                + DBUtil.wrap(schema, oldTableName, this.getDialect())
                                 + " DROP CONSTRAINT "
-                                + DBUtil.wrap(check.getName(), this.dialect()));
+                                + DBUtil.wrap(check.getName(), this.getDialect()));
                     }
                 }
 
                 this.executeRenameDdl(statement, "RENAME TABLE "
-                        + DBUtil.wrap(schema, oldTableName, this.dialect())
-                        + " TO " + DBUtil.wrap(newTableName, this.dialect()));
+                        + DBUtil.wrap(schema, oldTableName, this.getDialect())
+                        + " TO " + DBUtil.wrap(newTableName, this.getDialect()));
 
                 if (checks != null) {
                     for (Db2Check check : checks) {
                         this.executeRenameDdl(statement, "ALTER TABLE "
-                                + DBUtil.wrap(schema, newTableName, this.dialect())
-                                + " ADD CONSTRAINT " + DBUtil.wrap(check.getName(), this.dialect())
+                                + DBUtil.wrap(schema, newTableName, this.getDialect())
+                                + " ADD CONSTRAINT " + DBUtil.wrap(check.getName(), this.getDialect())
                                 + " CHECK (" + check.getClause() + ")");
                     }
                 }
@@ -957,8 +956,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                     this.executeRenameDdl(statement, definition);
                     if (StringUtil.isNotBlank(view.getComment())) {
                         this.executeRenameDdl(statement, "COMMENT ON TABLE "
-                                + DBUtil.wrap(schema, view.getName(), this.dialect())
-                                + " IS " + DBUtil.wrapData(view.getComment(), this.dialect()));
+                                + DBUtil.wrap(schema, view.getName(), this.getDialect())
+                                + " IS " + DBUtil.wrapData(view.getComment(), this.getDialect()));
                     }
                 }
                 for (Db2Trigger trigger : dependentTriggers) {
@@ -1074,7 +1073,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         if (StringUtil.isBlank(definition)) {
             return false;
         }
-        String qualified = DBUtil.wrap(schema, objectName, this.dialect());
+        String qualified = DBUtil.wrap(schema, objectName, this.getDialect());
         if (definition.contains(qualified)) {
             return true;
         }
@@ -1103,8 +1102,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             throw new ShellException("Dependent object definition is empty");
         }
         return definition.replace(
-                DBUtil.wrap(schema, oldTableName, this.dialect()),
-                DBUtil.wrap(schema, newTableName, this.dialect()));
+                DBUtil.wrap(schema, oldTableName, this.getDialect()),
+                DBUtil.wrap(schema, newTableName, this.getDialect()));
     }
 
     /**
@@ -1175,19 +1174,19 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                                             Db2ForeignKey foreignKey,
                                             String referencedTable) {
         StringBuilder builder = new StringBuilder("ALTER TABLE ")
-                .append(DBUtil.wrap(schema, ownerTable, this.dialect()))
+                .append(DBUtil.wrap(schema, ownerTable, this.getDialect()))
                 .append(" ADD CONSTRAINT ")
-                .append(DBUtil.wrap(foreignKey.getName(), this.dialect()))
+                .append(DBUtil.wrap(foreignKey.getName(), this.getDialect()))
                 .append(" FOREIGN KEY (");
         for (String column : foreignKey.getColumns()) {
-            builder.append(DBUtil.wrap(column, this.dialect())).append(",");
+            builder.append(DBUtil.wrap(column, this.getDialect())).append(",");
         }
         StringUtil.deleteLast(builder, ",");
         builder.append(") REFERENCES ")
-                .append(DBUtil.wrap(schema, referencedTable, this.dialect()))
+                .append(DBUtil.wrap(schema, referencedTable, this.getDialect()))
                 .append(" (");
         for (String column : foreignKey.getReferencedColumns()) {
-            builder.append(DBUtil.wrap(column, this.dialect())).append(",");
+            builder.append(DBUtil.wrap(column, this.getDialect())).append(",");
         }
         StringUtil.deleteLast(builder, ",");
         builder.append(")");
@@ -1282,9 +1281,9 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             connection = this.connection(null, schema);
             // 克隆基本的表结构
             String sql = this.showCreateTable(null, schema, tableName);
-            sql = sql.replace(DBUtil.wrap(schema, tableName, this.dialect()), DBUtil.wrap(schema, newTableName, this.dialect()));
-            sql = renameNestedTableStores(sql, cloneSuffix, this.dialect());
-            sql = renameTableConstraints(sql, cloneSuffix, this.dialect());
+            sql = sql.replace(DBUtil.wrap(schema, tableName, this.getDialect()), DBUtil.wrap(schema, newTableName, this.getDialect()));
+            sql = renameNestedTableStores(sql, cloneSuffix, this.getDialect());
+            sql = renameTableConstraints(sql, cloneSuffix, this.getDialect());
             this.printSql(sql);
             PreparedStatement stmt = connection.prepareStatement(sql);
             stmt.execute();
@@ -1413,8 +1412,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         try (Statement statement = connection.createStatement()) {
             if (sourceTable != null && StringUtil.isNotBlank(sourceTable.getComment())) {
                 String tableComment = "COMMENT ON TABLE "
-                        + DBUtil.wrap(schema, tableName, this.dialect())
-                        + " IS " + DBUtil.wrapData(sourceTable.getComment(), this.dialect());
+                        + DBUtil.wrap(schema, tableName, this.getDialect())
+                        + " IS " + DBUtil.wrapData(sourceTable.getComment(), this.getDialect());
                 this.printSql(tableComment);
                 statement.executeUpdate(tableComment);
             }
@@ -1423,9 +1422,9 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                     continue;
                 }
                 String columnComment = "COMMENT ON COLUMN "
-                        + DBUtil.wrap(schema, tableName, this.dialect())
-                        + "." + DBUtil.wrap(column.getName(), this.dialect())
-                        + " IS " + DBUtil.wrapData(column.getComment(), this.dialect());
+                        + DBUtil.wrap(schema, tableName, this.getDialect())
+                        + "." + DBUtil.wrap(column.getName(), this.getDialect())
+                        + " IS " + DBUtil.wrapData(column.getComment(), this.getDialect());
                 this.printSql(columnComment);
                 statement.executeUpdate(columnComment);
             }
@@ -1456,13 +1455,13 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             throws SQLException {
         StringBuilder builder = new StringBuilder();
         for (Db2Column column : copyColumns) {
-            builder.append(DBUtil.wrap(column.getName(), this.dialect())).append(" ,");
+            builder.append(DBUtil.wrap(column.getName(), this.getDialect())).append(" ,");
         }
         StringUtil.deleteLast(builder, ",");
 
-        String sql = "INSERT INTO " + DBUtil.wrap(schema, newTableName, this.dialect())
+        String sql = "INSERT INTO " + DBUtil.wrap(schema, newTableName, this.getDialect())
                 + "(" + builder + ")"
-                + " SELECT " + builder + " FROM " + DBUtil.wrap(schema, tableName, this.dialect());
+                + " SELECT " + builder + " FROM " + DBUtil.wrap(schema, tableName, this.getDialect());
         boolean autoCommit = connection.getAutoCommit();
         try {
             connection.setAutoCommit(false);
@@ -1568,7 +1567,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         if (connection == null) {
             return;
         }
-        String sql = "DROP TABLE " + DBUtil.wrap(schema, tableName, this.dialect());
+        String sql = "DROP TABLE " + DBUtil.wrap(schema, tableName, this.getDialect());
         try (Statement statement = connection.createStatement()) {
             this.printSql(sql);
             statement.executeUpdate(sql);
@@ -1710,7 +1709,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         schema = this.scopeOf(database, schema);
         try {
             Statement statement = this.connection(database, schema).createStatement();
-            String sql = "DELETE FROM " + DBUtil.wrap(schema, tableName, this.dialect());
+            String sql = "DELETE FROM " + DBUtil.wrap(schema, tableName, this.getDialect());
             this.printSql(sql);
             statement.executeUpdate(sql);
             IOUtil.close(statement);
@@ -1725,7 +1724,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         schema = this.scopeOf(database, schema);
         try {
             Statement statement = this.connection(database, schema).createStatement();
-            String sql = "TRUNCATE TABLE " + DBUtil.wrap(schema, tableName, this.dialect())
+            String sql = "TRUNCATE TABLE " + DBUtil.wrap(schema, tableName, this.getDialect())
                     + " IMMEDIATE";
             this.printSql(sql);
             statement.executeUpdate(sql);
@@ -1741,7 +1740,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         schema = this.scopeOf(database, schema);
         try {
             Statement statement = this.connection(database, schema).createStatement();
-            String sql = "DROP TABLE " + DBUtil.wrap(schema, tableName, this.dialect());
+            String sql = "DROP TABLE " + DBUtil.wrap(schema, tableName, this.getDialect());
             this.printSql(sql);
             statement.executeUpdate(sql);
             IOUtil.close(statement);
@@ -2232,7 +2231,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             List<? extends DBRecordFilter> filters = param.getFilters();
             Connection connection = this.connection(null, schema);
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
-            builder.append(DBUtil.wrap(schema, viewName, this.dialect()));
+            builder.append(DBUtil.wrap(schema, viewName, this.getDialect()));
             String filterCondition = DBUtil.buildCondition(filters);
             if (StringUtil.isNotBlank(filterCondition)) {
                 builder.append(" WHERE ").append(filterCondition);
@@ -2536,7 +2535,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     @Override
     public void dropView(DBView view) {
         try {
-            String sql = "DROP VIEW " + DBUtil.wrap(view.getSchema(), view.getName(), this.dialect());
+            String sql = "DROP VIEW " + DBUtil.wrap(view.getSchema(), view.getName(), this.getDialect());
             Statement statement = this.connection(view.getDbName(), view.getSchema()).createStatement();
             this.printSql(sql);
             statement.executeUpdate(sql);
@@ -3358,7 +3357,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         String triggerName = trigger.getName();
         String tableName = trigger.getTableName();
         String scope = this.scopeOf(database, schema);
-        String sql = "DROP TRIGGER " + DBUtil.wrap(scope, triggerName, this.dialect());
+        String sql = "DROP TRIGGER " + DBUtil.wrap(scope, triggerName, this.getDialect());
         this.executeTriggerSql(null, scope, List.of(sql));
     }
 
@@ -3443,7 +3442,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         // DB2 的类型只有「模式.名称」两段名，拼三段名会得到 DROP TYPE null."SCHEMA"
         String scope = this.scopeOf(definition.getDbName(), definition.getSchema());
         this.executeTypeSql(definition.getDbName(), scope, List.of(
-                "DROP TYPE " + DBUtil.wrap(scope, definition.getName(), this.dialect()),
+                "DROP TYPE " + DBUtil.wrap(scope, definition.getName(), this.getDialect()),
                 definition.getCreateDefinition()));
     }
 
@@ -3456,7 +3455,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         String newDefinition = ShellTypeHelper.renameDefinition(definition, newName);
         try {
             this.executeTypeSql(dbName, schema, List.of(
-                    "DROP TYPE " + DBUtil.wrap(this.scopeOf(dbName, schema), oldName, this.dialect()),
+                    "DROP TYPE " + DBUtil.wrap(this.scopeOf(dbName, schema), oldName, this.getDialect()),
                     newDefinition));
         } catch (Exception ex) {
             // DROP 与 CREATE 不在同一事务，创建失败时尽量恢复旧类型
@@ -3485,7 +3484,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     @Override
     public void dropType(DBTypeDefinition definition) {
         String scope = this.scopeOf(definition.getDbName(), definition.getSchema());
-        String sql = "DROP TYPE " + DBUtil.wrap(scope, definition.getName(), this.dialect());
+        String sql = "DROP TYPE " + DBUtil.wrap(scope, definition.getName(), this.getDialect());
         this.executeTypeSql(null, scope, List.of(sql));
     }
 
@@ -3641,7 +3640,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         try {
             Connection connection = this.connection(null, schema);
             boolean exist = false;
-            String sql = "SELECT * FROM " + DBUtil.wrap(schema, tableName, this.dialect()) + " WHERE 1=0";
+            String sql = "SELECT * FROM " + DBUtil.wrap(schema, tableName, this.getDialect()) + " WHERE 1=0";
             this.printSql(sql);
             Statement stmt = connection.createStatement();
             ResultSet resultSet = stmt.executeQuery(sql);
@@ -3739,8 +3738,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     public void cloneSequence(String database, String schema, String sequenceName, String newSequenceName) {
         String sql = this.showCreateSequence(null, schema, sequenceName);
         try {
-            sql = sql.replace("SEQUENCE " + DBUtil.wrap(sequenceName, this.dialect()), "SEQUENCE " + DBUtil.wrap(newSequenceName, this.dialect()));
-            sql = sql.replace("SEQUENCE " + DBUtil.wrap(schema, sequenceName, this.dialect()), "SEQUENCE " + DBUtil.wrap(schema, newSequenceName, this.dialect()));
+            sql = sql.replace("SEQUENCE " + DBUtil.wrap(sequenceName, this.getDialect()), "SEQUENCE " + DBUtil.wrap(newSequenceName, this.getDialect()));
+            sql = sql.replace("SEQUENCE " + DBUtil.wrap(schema, sequenceName, this.getDialect()), "SEQUENCE " + DBUtil.wrap(schema, newSequenceName, this.getDialect()));
             this.printSql(sql);
             Connection connection = this.connection(database, schema);
             PreparedStatement stmt = connection.prepareStatement(sql);
@@ -3755,7 +3754,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     @Override
     public void dropSequence(DBSequence sequence) throws SQLException {
         try {
-            String sql = "DROP SEQUENCE " + DBUtil.wrap(sequence.getSchema(), sequence.getName(), this.dialect());
+            String sql = "DROP SEQUENCE " + DBUtil.wrap(sequence.getSchema(), sequence.getName(), this.getDialect());
             this.printSql(sql);
             Statement statement = this.getConnManager().getConnection(sequence.getSchema()).createStatement();
             statement.executeUpdate(sql);
@@ -4534,7 +4533,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     @Override
     public void dropFunction(DBFunction function) throws Exception {
         try {
-            String sql = "DROP FUNCTION " + DBUtil.wrap(function.getSchema(), function.getName(), this.dialect());
+            String sql = "DROP FUNCTION " + DBUtil.wrap(function.getSchema(), function.getName(), this.getDialect());
             this.printSql(sql);
             Statement statement = this.connection(null, function.getSchema()).createStatement();
             statement.executeUpdate(sql);
@@ -4548,7 +4547,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     @Override
     public void dropProcedure(DBProcedure routine) throws Exception {
         try {
-            String sql = "DROP PROCEDURE " + DBUtil.wrap(routine.getSchema(), routine.getName(), this.dialect());
+            String sql = "DROP PROCEDURE " + DBUtil.wrap(routine.getSchema(), routine.getName(), this.getDialect());
             this.printSql(sql);
             Statement statement = this.connection(null, routine.getSchema()).createStatement();
             statement.executeUpdate(sql);
@@ -4631,9 +4630,9 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             Connection connection = this.connection(null, schema);
             Db2RecordPrimaryKey primaryKey = param.primaryKey();
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
-            builder.append(DBUtil.wrap(schema, tableName, this.dialect()))
+            builder.append(DBUtil.wrap(schema, tableName, this.getDialect()))
                     .append(" WHERE ")
-                    .append(DBUtil.wrap(primaryKey.getColumnName(), this.dialect()))
+                    .append(DBUtil.wrap(primaryKey.getColumnName(), this.getDialect()))
                     .append(" = ?");
             String sql = builder.toString();
             this.printSql(sql);
@@ -4669,7 +4668,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         try {
             Connection connection = this.connection(null, param.getSchema());
             StringBuilder builder = new StringBuilder("SELECT COUNT(*) FROM ");
-            builder.append(DBUtil.wrap(param.getSchema(), param.getTableName(), this.dialect()));
+            builder.append(DBUtil.wrap(param.getSchema(), param.getTableName(), this.getDialect()));
             String filterCondition = DBUtil.buildCondition(param.getFilters());
             if (StringUtil.isNotBlank(filterCondition)) {
                 builder.append(" WHERE ").append(filterCondition);
@@ -4695,7 +4694,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         try {
             Connection connection = this.connection(null, param.getSchema());
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
-            builder.append(DBUtil.wrap(param.getSchema(), param.getTableName(), this.dialect()));
+            builder.append(DBUtil.wrap(param.getSchema(), param.getTableName(), this.getDialect()));
             String filterCondition = DBUtil.buildCondition(param.getFilters());
             if (StringUtil.isNotBlank(filterCondition)) {
                 builder.append(" WHERE ").append(filterCondition);
@@ -4767,10 +4766,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                     .toList();
             StringBuilder builder = new StringBuilder();
             builder.append("INSERT INTO ")
-                    .append(DBUtil.wrap(param.getSchema(), param.getTableName(), this.dialect()))
+                    .append(DBUtil.wrap(param.getSchema(), param.getTableName(), this.getDialect()))
                     .append("(");
             for (DBColumn column : insertColumns) {
-                builder.append(DBUtil.wrap(column.getName(), this.dialect())).append(",");
+                builder.append(DBUtil.wrap(column.getName(), this.getDialect())).append(",");
             }
             StringUtil.deleteLast(builder);
             builder.append(")");
@@ -4897,10 +4896,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 .toList();
         boolean returnGeneratedKey = this.shouldReturnGeneratedKey(primaryKey);
         StringBuilder builder = new StringBuilder("BEGIN INSERT INTO ")
-                .append(DBUtil.wrap(schema, tableName, this.dialect()))
+                .append(DBUtil.wrap(schema, tableName, this.getDialect()))
                 .append("(");
         for (DBColumn column : baseColumns) {
-            builder.append(DBUtil.wrap(column.getName(), this.dialect())).append(",");
+            builder.append(DBUtil.wrap(column.getName(), this.getDialect())).append(",");
         }
         StringUtil.deleteLast(builder);
         builder.append(") VALUES(");
@@ -4911,7 +4910,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         StringUtil.deleteLast(builder);
         builder.append(") RETURNING ROWID");
         if (returnGeneratedKey) {
-            builder.append(", ").append(DBUtil.wrap(primaryKey.getColumnName(), this.dialect()));
+            builder.append(", ").append(DBUtil.wrap(primaryKey.getColumnName(), this.getDialect()));
         }
         builder.append(" INTO ?");
         if (returnGeneratedKey) {
@@ -4953,9 +4952,9 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
         for (DBColumn column : deferredColumns) {
             StringBuilder update = new StringBuilder("UPDATE ")
-                    .append(DBUtil.wrap(schema, tableName, this.dialect()))
+                    .append(DBUtil.wrap(schema, tableName, this.getDialect()))
                     .append(" SET ")
-                    .append(DBUtil.wrap(column.getName(), this.dialect()))
+                    .append(DBUtil.wrap(column.getName(), this.getDialect()))
                     .append("=")
                     .append(this.valuePlaceholder(
                             column, recordData.value(column.getName())))
@@ -5557,10 +5556,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             List<Map.Entry<DBColumn, Object>> setEntries = new ArrayList<>(recordData.entries());
             StringBuilder builder = new StringBuilder();
             builder.append("UPDATE ")
-                    .append(DBUtil.wrap(schema, tableName, this.dialect()))
+                    .append(DBUtil.wrap(schema, tableName, this.getDialect()))
                     .append(" SET ");
             for (Map.Entry<DBColumn, Object> entry : setEntries) {
-                builder.append(DBUtil.wrap(entry.getKey().getName(), this.dialect()))
+                builder.append(DBUtil.wrap(entry.getKey().getName(), this.getDialect()))
                         .append(" = ").append(this.valuePlaceholder(
                                 entry.getKey(), entry.getValue())).append(",");
             }
@@ -5584,9 +5583,9 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                     String column = entry.getKey().getName();
                     Object value = entry.getValue();
                     if (value == null) {
-                        builder.append(DBUtil.wrap(column, this.dialect())).append(" IS NULL");
+                        builder.append(DBUtil.wrap(column, this.getDialect())).append(" IS NULL");
                     } else {
-                        builder.append(DBUtil.wrap(column, this.dialect())).append(" = ?");
+                        builder.append(DBUtil.wrap(column, this.getDialect())).append(" = ?");
                     }
                 }
                 int index = 1;
@@ -5609,7 +5608,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 }
             } else {
                 Db2RecordPrimaryKey primaryKey = (Db2RecordPrimaryKey) param.getPrimaryKey();
-                builder.append(DBUtil.wrap(primaryKey.getColumnName(), this.dialect())).append(" = ?");
+                builder.append(DBUtil.wrap(primaryKey.getColumnName(), this.getDialect())).append(" = ?");
                 String sql = builder.toString();
                 DBUtil.printInfo(sql, recordData);
                 try (PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -5702,7 +5701,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             Connection connection = this.connection(null, schema);
             StringBuilder builder = new StringBuilder();
             builder.append("DELETE FROM ")
-                    .append(DBUtil.wrap(schema, tableName, this.dialect()))
+                    .append(DBUtil.wrap(schema, tableName, this.getDialect()))
                     .append(" WHERE ");
             if (param.getPrimaryKey() == null) {
                 DBRecordData recordData = param.getRecord();
@@ -5714,10 +5713,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                         builder.append(" AND ");
                     }
                     if (recordData.hasValue(colName)) {
-                        builder.append(DBUtil.wrap(colName, this.dialect()))
+                        builder.append(DBUtil.wrap(colName, this.getDialect()))
                                 .append(" = ?");
                     } else {
-                        builder.append(DBUtil.wrap(colName, this.dialect()))
+                        builder.append(DBUtil.wrap(colName, this.getDialect()))
                                 .append(" IS NULL");
                     }
                 }
@@ -5732,7 +5731,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 updateCount = DBUtil.executeUpdate(statement);
             } else {
                 Db2RecordPrimaryKey primaryKey = (Db2RecordPrimaryKey) param.getPrimaryKey();
-                builder.append(DBUtil.wrap(primaryKey.getColumnName(), this.dialect()))
+                builder.append(DBUtil.wrap(primaryKey.getColumnName(), this.getDialect()))
                         .append(" = ?");
                 String sql = builder.toString();
                 this.printSql(sql);
@@ -5909,8 +5908,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                             WHERE EXPLAIN_TIME = (SELECT MAX(EXPLAIN_TIME) FROM %s.EXPLAIN_INSTANCE)
                             ORDER BY OPERATOR_ID
                             """.formatted(
-                            DBUtil.wrap(explainSchema, this.dialect()),
-                            DBUtil.wrap(explainSchema, this.dialect()));
+                            DBUtil.wrap(explainSchema, this.getDialect()),
+                            DBUtil.wrap(explainSchema, this.getDialect()));
                     try (ResultSet resultSet = statement.executeQuery(planSql)) {
                         result.parseResult(resultSet, connection);
                     }
@@ -5985,7 +5984,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     @Override
     public void printSql(String sql) {
         DBUtil.printSql(sql);
-        String compressedSql = DBSqlParser.compressSql(sql, this.dialect());
+        String compressedSql = DBSqlParser.compressSql(sql, this.getDialect());
         ShellEventUtil.printSql(compressedSql, this.shellConnect);
     }
 

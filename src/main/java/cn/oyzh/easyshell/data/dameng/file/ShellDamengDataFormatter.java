@@ -27,7 +27,7 @@ import java.util.List;
 public class ShellDamengDataFormatter extends ShellDBDataFormatter {
 
     @Override
-    public DBDialect dialect() {
+    public DBDialect getDialect() {
         return DBDialect.DAMENG;
     }
 

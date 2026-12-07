@@ -34,7 +34,7 @@ import java.util.Map;
 public class ShellOracleDataFormatter extends ShellDBDataFormatter {
 
     @Override
-    public DBDialect dialect() {
+    public DBDialect getDialect() {
         return DBDialect.ORACLE;
     }
 

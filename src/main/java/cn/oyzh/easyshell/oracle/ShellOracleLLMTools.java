@@ -247,7 +247,7 @@ public class ShellOracleLLMTools implements LLMTools {
             return "Schema and table are required.";
         }
         try {
-            DBTable target = new DBTableBase(this.client.dialect());
+            DBTable target = new DBTableBase(this.client.getDialect());
             target.setDbName(null);
             target.setSchema(schema);
             target.setName(table);
@@ -276,7 +276,7 @@ public class ShellOracleLLMTools implements LLMTools {
             return "Schema and view are required.";
         }
         try {
-            DBView target = new DBViewBase(this.client.dialect());
+            DBView target = new DBViewBase(this.client.getDialect());
             target.setDbName(null);
             target.setSchema(schema);
             target.setName(view);

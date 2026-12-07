@@ -465,7 +465,7 @@ interface DatabaseAdapter {
     String type();
     List<String> aliases();
     DBClient newClient(ShellConnect connect);
-    DBDialect dialect();
+    DBDialect getDialect();
     String iconName();
 }
 ```

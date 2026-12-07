@@ -138,7 +138,7 @@
   | `selectFunction/selectView/selectTable(String)` | 查询函数/视图/表 | 委托 `client()` |
   | `createView/alertView/dropView/existView` | 视图增改删与存在性 | 组装 `MysqlCreateViewParam`/`MysqlAlertViewParam` |
   | `selectEvent/alertEvent/createEvent/dropEvent` | 事件查询与增改删 | 委托 `client()` |
-  | `itemVisible()` / `isSupportCheckFeature()` / `dialect()` | 可见性/检查约束特性/方言 | `client()` 对应方法 |
+  | `itemVisible()` / `isSupportCheckFeature()` / `getDialect()` | 可见性/检查约束特性/方言 | `client()` 对应方法 |
   | `deleteRecord(MysqlDeleteRecordParam)` / `selectRecord(MysqlSelectRecordParam)` | 删除/查询记录 | 委托 `client()` |
   | `checks/triggers/columns/indexes/foreignKeys(String)` | 查询约束/触发器/列/索引/外键 | 大多委托 `client()`；`columns` 组装 `MysqlSelectColumnParam` |
   | `cloneTable/cloneView/cloneFunction/cloneProcedure/cloneEvent` | 克隆 | 委托 `client()` 对应方法 |

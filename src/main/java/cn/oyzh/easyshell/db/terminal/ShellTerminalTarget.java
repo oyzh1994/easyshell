@@ -28,7 +28,7 @@ public interface ShellTerminalTarget {
      *
      * @return 方言
      */
-    DBDialect dialect();
+    DBDialect getDialect();
 
     /**
      * 获取数据库客户端。

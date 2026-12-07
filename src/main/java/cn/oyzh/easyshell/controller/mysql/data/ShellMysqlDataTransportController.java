@@ -307,7 +307,7 @@
 //        this.transportMsg.clear();
 //        this.transportStatus.clear();
 //        // 生成传输处理器
-//        if (this.transportHandler == null || this.transportHandler.getDialect() != this.sourceClient.dialect()) {
+//        if (this.transportHandler == null || this.transportHandler.getDialect() != this.sourceClient.getDialect()) {
 //            this.transportHandler = new ShellMysqlDataTransportHandler();
 //            this.transportHandler.setMessageHandler(str -> this.transportMsg.appendLine(str))
 //                    .setProcessedHandler(count -> {

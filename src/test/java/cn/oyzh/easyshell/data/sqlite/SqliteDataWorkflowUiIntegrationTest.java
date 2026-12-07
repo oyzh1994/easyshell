@@ -352,7 +352,7 @@ public class SqliteDataWorkflowUiIntegrationTest {
         }
         assertTrue("unique index must reject duplicate name", rejected);
 
-        DBIndex clone = new DBIndexBase(client.dialect());
+        DBIndex clone = new DBIndexBase(client.getDialect());
         clone.setDbName(SCOPE);
         clone.setName("idx_life_name_clone");
         clone.setTableName(TABLE);
@@ -374,7 +374,7 @@ public class SqliteDataWorkflowUiIntegrationTest {
         assertEquals("clone", client.queryString(SCOPE, null,
                 "SELECT action FROM ui_audit WHERE id = 50 AND action = 'clone'"));
 
-        DBTrigger trigger = new DBTriggerBase(client.dialect());
+        DBTrigger trigger = new DBTriggerBase(client.getDialect());
         trigger.setDbName(SCOPE);
         trigger.setName("trg_life_clone");
         trigger.setTableName(TABLE);
@@ -391,7 +391,7 @@ public class SqliteDataWorkflowUiIntegrationTest {
         client.executeSqlSimple(SCOPE, null, "DELETE FROM ui_audit");
         client.executeSqlSimple(SCOPE, null, "DROP VIEW IF EXISTS v_life_clone");
         client.executeSqlSimple(SCOPE, null, "DROP VIEW IF EXISTS v_life_renamed");
-        DBIndex index = new DBIndexBase(client.dialect());
+        DBIndex index = new DBIndexBase(client.getDialect());
         index.setDbName(SCOPE);
         index.setName("idx_life_name");
         index.setTableName(TABLE);

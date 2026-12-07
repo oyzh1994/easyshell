@@ -141,7 +141,7 @@ public class ShellMariadbDataTransportHandler extends DBDataTransportHandler<Str
             this.processedIncr();
 
             // 创建表
-            DBTable tableTarget = new DBTableBase(this.sourceClient.dialect());
+            DBTable tableTarget = new DBTableBase(this.sourceClient.getDialect());
             tableTarget.setDbName(this.sourceDatabase);
             tableTarget.setSchema(null);
             tableTarget.setName(tableName);
@@ -213,7 +213,7 @@ public class ShellMariadbDataTransportHandler extends DBDataTransportHandler<Str
             this.processedIncr();
 
             // 创建视图
-            DBView viewTarget = new DBViewBase(this.sourceClient.dialect());
+            DBView viewTarget = new DBViewBase(this.sourceClient.getDialect());
             viewTarget.setDbName(this.sourceDatabase);
             viewTarget.setSchema(null);
             viewTarget.setName(viewName);
@@ -247,7 +247,7 @@ public class ShellMariadbDataTransportHandler extends DBDataTransportHandler<Str
             this.processedIncr();
 
             // 创建函数
-            DBFunction functionTarget = new DBFunctionBase(this.sourceClient.dialect());
+            DBFunction functionTarget = new DBFunctionBase(this.sourceClient.getDialect());
             functionTarget.setDbName(this.sourceDatabase);
             functionTarget.setSchema(null);
             functionTarget.setName(functionName);
@@ -281,7 +281,7 @@ public class ShellMariadbDataTransportHandler extends DBDataTransportHandler<Str
             this.processedIncr();
 
             // 创建过程
-            DBProcedure procedureTarget = new DBProcedureBase(this.sourceClient.dialect());
+            DBProcedure procedureTarget = new DBProcedureBase(this.sourceClient.getDialect());
             procedureTarget.setDbName(this.sourceDatabase);
             procedureTarget.setSchema(null);
             procedureTarget.setName(procedureName);
@@ -315,7 +315,7 @@ public class ShellMariadbDataTransportHandler extends DBDataTransportHandler<Str
             this.processedIncr();
 
             // 创建触发器
-            DBTrigger triggerTarget = new DBTriggerBase(this.sourceClient.dialect());
+            DBTrigger triggerTarget = new DBTriggerBase(this.sourceClient.getDialect());
             triggerTarget.setDbName(this.sourceDatabase);
             triggerTarget.setSchema(null);
             triggerTarget.setName(triggerName);
@@ -349,7 +349,7 @@ public class ShellMariadbDataTransportHandler extends DBDataTransportHandler<Str
             this.processedIncr();
 
             // 创建事件
-            DBEvent eventTarget = new DBEventBase(this.sourceClient.dialect());
+            DBEvent eventTarget = new DBEventBase(this.sourceClient.getDialect());
             eventTarget.setDbName(this.sourceDatabase);
             eventTarget.setSchema(null);
             eventTarget.setName(eventName);

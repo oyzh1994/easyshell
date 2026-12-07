@@ -159,7 +159,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public DBDialect dialect() {
+    public DBDialect getDialect() {
         return DBDialect.POSTGRESQL;
     }
 
@@ -584,12 +584,12 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         Statement statement = null;
         try {
             StringBuilder sql = new StringBuilder("CREATE DATABASE ")
-                    .append(DBUtil.wrap(db.getName(), this.dialect()));
+                    .append(DBUtil.wrap(db.getName(), this.getDialect()));
             if (StringUtil.isNotBlank(db.getOwner())) {
-                sql.append(" OWNER ").append(DBUtil.wrap(db.getOwner(), this.dialect()));
+                sql.append(" OWNER ").append(DBUtil.wrap(db.getOwner(), this.getDialect()));
             }
             if (StringUtil.isNotBlank(db.getEncoding())) {
-                sql.append(" ENCODING ").append(DBUtil.wrapString(db.getEncoding(), this.dialect()));
+                sql.append(" ENCODING ").append(DBUtil.wrapString(db.getEncoding(), this.getDialect()));
             }
             this.printSql(sql.toString());
             connection = this.connection();
@@ -597,8 +597,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             statement = connection.createStatement();
             statement.executeUpdate(sql.toString());
             if (StringUtil.isNotBlank(db.getComment())) {
-                String commentSql = "COMMENT ON DATABASE " + DBUtil.wrap(db.getName(), this.dialect())
-                        + " IS " + DBUtil.wrapString(db.getComment(), this.dialect());
+                String commentSql = "COMMENT ON DATABASE " + DBUtil.wrap(db.getName(), this.getDialect())
+                        + " IS " + DBUtil.wrapString(db.getComment(), this.getDialect());
                 this.printSql(commentSql);
                 statement.executeUpdate(commentSql);
             }
@@ -614,7 +614,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public void createSchema(DBSchema schema) {
         try {
             StringBuilder builder = new StringBuilder("CREATE SCHEMA ");
-            builder.append(DBUtil.wrap(schema.getName(), this.dialect()));
+            builder.append(DBUtil.wrap(schema.getName(), this.getDialect()));
             String sql = builder.toString();
             this.printSql(sql);
             // 作用域直接取自模式对象，不再保留 (database, schema) 的重载入口
@@ -637,7 +637,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
 //    public void createSchema(String database, DBSchema schema) {
 //        try {
 //            StringBuilder builder = new StringBuilder("CREATE SCHEMA ");
-//            builder.append(DBUtil.wrap(schema.getName(), this.dialect()));
+//            builder.append(DBUtil.wrap(schema.getName(), this.getDialect()));
 //            String sql = builder.toString();
 //            this.printSql(sql);
 //            Statement statement = this.connection(database, null).createStatement();
@@ -667,23 +667,23 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             // 重命名
             String originalName = db.originalName();
             if (StringUtil.isNotBlank(originalName) && !StringUtil.equals(originalName, db.getName())) {
-                String sql = "ALTER DATABASE " + DBUtil.wrap(originalName, this.dialect())
-                        + " RENAME TO " + DBUtil.wrap(db.getName(), this.dialect());
+                String sql = "ALTER DATABASE " + DBUtil.wrap(originalName, this.getDialect())
+                        + " RENAME TO " + DBUtil.wrap(db.getName(), this.getDialect());
                 this.printSql(sql);
                 statement.executeUpdate(sql);
             }
             // 所有者
             if (StringUtil.isNotBlank(db.getOwner())) {
-                String sql = "ALTER DATABASE " + DBUtil.wrap(db.getName(), this.dialect())
-                        + " OWNER TO " + DBUtil.wrap(db.getOwner(), this.dialect());
+                String sql = "ALTER DATABASE " + DBUtil.wrap(db.getName(), this.getDialect())
+                        + " OWNER TO " + DBUtil.wrap(db.getOwner(), this.getDialect());
                 this.printSql(sql);
                 statement.executeUpdate(sql);
             }
             // 注释
             if (db.hasOriginalData("comment")) {
-                String sql = "COMMENT ON DATABASE " + DBUtil.wrap(db.getName(), this.dialect())
+                String sql = "COMMENT ON DATABASE " + DBUtil.wrap(db.getName(), this.getDialect())
                         + " IS " + (StringUtil.isBlank(db.getComment())
-                        ? "NULL" : DBUtil.wrapString(db.getComment(), this.dialect()));
+                        ? "NULL" : DBUtil.wrapString(db.getComment(), this.getDialect()));
                 this.printSql(sql);
                 statement.executeUpdate(sql);
             }
@@ -704,8 +704,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             String newName = schema.getName();
             // 名称变更时生成重命名语句
             if (StringUtil.isNotBlank(oldName) && StringUtil.isNotBlank(newName) && !oldName.equals(newName)) {
-                String sql = "ALTER SCHEMA " + DBUtil.wrap(oldName, this.dialect())
-                        + " RENAME TO " + DBUtil.wrap(newName, this.dialect());
+                String sql = "ALTER SCHEMA " + DBUtil.wrap(oldName, this.getDialect())
+                        + " RENAME TO " + DBUtil.wrap(newName, this.getDialect());
                 this.printSql(sql);
                 // 作用域直接取自模式对象，不再保留 (database, schema) 的重载入口
                 Statement statement = this.connection(schema.getDbName(), null).createStatement();
@@ -735,8 +735,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
 //            String newName = schema.getName();
 //            // 名称变更时生成重命名语句
 //            if (StringUtil.isNotBlank(oldName) && StringUtil.isNotBlank(newName) && !oldName.equals(newName)) {
-//                String sql = "ALTER SCHEMA " + DBUtil.wrap(oldName, this.dialect())
-//                        + " RENAME TO " + DBUtil.wrap(newName, this.dialect());
+//                String sql = "ALTER SCHEMA " + DBUtil.wrap(oldName, this.getDialect())
+//                        + " RENAME TO " + DBUtil.wrap(newName, this.getDialect());
 //                this.printSql(sql);
 //                Statement statement = this.connection(database, null).createStatement();
 //                try {
@@ -757,7 +757,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         try {
             // 先释放该库的所有连接，避免库仍被连接占用
             this.closeDatabase(name);
-            String sql = "DROP DATABASE " + DBUtil.wrap(name, this.dialect());
+            String sql = "DROP DATABASE " + DBUtil.wrap(name, this.getDialect());
             this.printSql(sql);
             statement = this.connection().createStatement();
             statement.executeUpdate(sql);
@@ -784,7 +784,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     @Override
     public boolean dropSchema(String database, String schema) {
         try {
-            String sql = "DROP SCHEMA " + DBUtil.wrap(schema, this.dialect()) + " CASCADE";
+            String sql = "DROP SCHEMA " + DBUtil.wrap(schema, this.getDialect()) + " CASCADE";
             this.printSql(sql);
             Statement statement = this.connection(database, null).createStatement();
             statement.executeUpdate(sql);
@@ -1066,8 +1066,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     @Override
     public void renameTable(String database, String schema, String oldTableName, String newTableName) {
         try {
-            String sql = "ALTER TABLE " + DBUtil.wrap(schema, oldTableName, this.dialect())
-                    + " RENAME TO " + DBUtil.wrap(newTableName, this.dialect());
+            String sql = "ALTER TABLE " + DBUtil.wrap(schema, oldTableName, this.getDialect())
+                    + " RENAME TO " + DBUtil.wrap(newTableName, this.getDialect());
             Connection connection = this.connection(database, null);
             Statement statement = connection.createStatement();
             this.printSql(sql);
@@ -1083,8 +1083,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public String cloneTable(String database, String schema, String tableName, String newTableName, boolean includeRecord) {
         try {
             Connection connection = this.connection(database, null);
-            String sourceTable = DBUtil.wrap(schema, tableName, this.dialect());
-            String newTable = DBUtil.wrap(schema, newTableName, this.dialect());
+            String sourceTable = DBUtil.wrap(schema, tableName, this.getDialect());
+            String newTable = DBUtil.wrap(schema, newTableName, this.getDialect());
             // 克隆表结构（包含默认值、约束、索引、注释、IDENTITY、SERIAL默认表达式等）
             String sql = "CREATE TABLE " + newTable + " (LIKE " + sourceTable + " INCLUDING ALL)";
             this.printSql(sql);
@@ -1131,8 +1131,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             if (serialType == null) {
                 continue;
             }
-            String targetColumn = DBUtil.wrap(column.getName(), this.dialect());
-            String targetFullName = DBUtil.wrap(schema, targetTable, this.dialect());
+            String targetColumn = DBUtil.wrap(column.getName(), this.getDialect());
+            String targetFullName = DBUtil.wrap(schema, targetTable, this.getDialect());
             String dropDefault = "ALTER TABLE " + targetFullName
                     + " ALTER COLUMN " + targetColumn + " DROP DEFAULT;";
             this.printSql(dropDefault);
@@ -1199,7 +1199,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public void clearTable(String database, String schema, String tableName) {
         try {
             Statement statement = this.connection(database, null).createStatement();
-            String sql = "DELETE FROM " + DBUtil.wrap(schema, tableName, this.dialect());
+            String sql = "DELETE FROM " + DBUtil.wrap(schema, tableName, this.getDialect());
             this.printSql(sql);
             statement.executeUpdate(sql);
             IOUtil.close(statement);
@@ -1213,7 +1213,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public void truncateTable(String database, String schema, String tableName) {
         try {
             Statement statement = this.connection(database, null).createStatement();
-            String sql = "TRUNCATE TABLE " + DBUtil.wrap(schema, tableName, this.dialect()) + " RESTART IDENTITY";
+            String sql = "TRUNCATE TABLE " + DBUtil.wrap(schema, tableName, this.getDialect()) + " RESTART IDENTITY";
             this.printSql(sql);
             statement.executeUpdate(sql);
             IOUtil.close(statement);
@@ -1227,7 +1227,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public void dropTable(String database, String schema, String tableName) {
         try {
             Statement statement = this.connection(database, null).createStatement();
-            String sql = "DROP TABLE IF EXISTS " + DBUtil.wrap(schema, tableName, this.dialect()) + " CASCADE";
+            String sql = "DROP TABLE IF EXISTS " + DBUtil.wrap(schema, tableName, this.getDialect()) + " CASCADE";
             this.printSql(sql);
             statement.executeUpdate(sql);
             IOUtil.close(statement);
@@ -1282,7 +1282,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         String tableName = table.getName();
         try {
             Connection connection = this.connection(database, null);
-            String fullName = DBUtil.wrap(schema, tableName, this.dialect());
+            String fullName = DBUtil.wrap(schema, tableName, this.getDialect());
             List<String> definitions = new ArrayList<>();
             List<String> comments = new ArrayList<>();
             // 字段定义
@@ -1341,7 +1341,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                         : null;
                 boolean serial = serialType != null;
                 StringBuilder builder = new StringBuilder("  ");
-                builder.append(DBUtil.wrap(field, this.dialect()))
+                builder.append(DBUtil.wrap(field, this.getDialect()))
                         .append(" ").append(serial ? serialType : type);
                 if (generatedColumn) {
                     builder.append(" GENERATED ALWAYS AS (").append(defaultValue).append(") ")
@@ -1360,7 +1360,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 definitions.add(builder.toString());
                 if (StringUtil.isNotBlank(comment)) {
                     comments.add("COMMENT ON COLUMN " + fullName + "."
-                            + DBUtil.wrap(field, this.dialect()) + " IS " + this.quoteLiteral(comment) + ";");
+                            + DBUtil.wrap(field, this.getDialect()) + " IS " + this.quoteLiteral(comment) + ";");
                 }
             }
             IOUtil.close(resultSet);
@@ -1402,9 +1402,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             if (!primaryKeys.isEmpty()) {
                 StringBuilder builder = new StringBuilder("  CONSTRAINT ");
-                builder.append(DBUtil.wrap(primaryKeyName, this.dialect())).append(" PRIMARY KEY (");
+                builder.append(DBUtil.wrap(primaryKeyName, this.getDialect())).append(" PRIMARY KEY (");
                 for (String primaryKey : primaryKeys) {
-                    builder.append(DBUtil.wrap(primaryKey, this.dialect())).append(",");
+                    builder.append(DBUtil.wrap(primaryKey, this.getDialect())).append(",");
                 }
                 StringUtil.deleteLast(builder, ",");
                 builder.append(")");
@@ -1447,9 +1447,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             for (Map.Entry<String, List<String>> entry : uniqueConstraints.entrySet()) {
                 StringBuilder builder = new StringBuilder("  CONSTRAINT ");
-                builder.append(DBUtil.wrap(entry.getKey(), this.dialect())).append(" UNIQUE (");
+                builder.append(DBUtil.wrap(entry.getKey(), this.getDialect())).append(" UNIQUE (");
                 for (String column : entry.getValue()) {
-                    builder.append(DBUtil.wrap(column, this.dialect())).append(",");
+                    builder.append(DBUtil.wrap(column, this.getDialect())).append(",");
                 }
                 StringUtil.deleteLast(builder, ",");
                 builder.append(")");
@@ -1460,16 +1460,16 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             if (foreignKeys != null) {
                 for (PostgresqlForeignKey foreignKey : foreignKeys) {
                     StringBuilder builder = new StringBuilder("  CONSTRAINT ");
-                    builder.append(DBUtil.wrap(foreignKey.getName(), this.dialect())).append(" FOREIGN KEY (");
+                    builder.append(DBUtil.wrap(foreignKey.getName(), this.getDialect())).append(" FOREIGN KEY (");
                     for (String column : foreignKey.getColumns()) {
-                        builder.append(DBUtil.wrap(column, this.dialect())).append(",");
+                        builder.append(DBUtil.wrap(column, this.getDialect())).append(",");
                     }
                     StringUtil.deleteLast(builder, ",");
                     builder.append(") REFERENCES ")
-                            .append(DBUtil.wrap(foreignKey.getReferencedDatabase(), foreignKey.getReferencedTable(), this.dialect()))
+                            .append(DBUtil.wrap(foreignKey.getReferencedDatabase(), foreignKey.getReferencedTable(), this.getDialect()))
                             .append(" (");
                     for (String column : foreignKey.getReferencedColumns()) {
-                        builder.append(DBUtil.wrap(column, this.dialect())).append(",");
+                        builder.append(DBUtil.wrap(column, this.getDialect())).append(",");
                     }
                     StringUtil.deleteLast(builder, ",");
                     builder.append(")");
@@ -1489,7 +1489,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                     if (StringUtil.isBlank(check.getClause())) {
                         continue;
                     }
-                    definitions.add("  CONSTRAINT " + DBUtil.wrap(check.getName(), this.dialect())
+                    definitions.add("  CONSTRAINT " + DBUtil.wrap(check.getName(), this.getDialect())
                             + " CHECK (" + check.getClause() + ")");
                 }
             }
@@ -1523,14 +1523,14 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                     if (index.isUnique()) {
                         builder.append("UNIQUE ");
                     }
-                    builder.append("INDEX ").append(DBUtil.wrap(index.getName(), this.dialect()))
+                    builder.append("INDEX ").append(DBUtil.wrap(index.getName(), this.getDialect()))
                             .append(" ON ").append(fullName);
                     if (StringUtil.isNotBlank(index.getMethod())) {
                         builder.append(" USING ").append(index.getMethod());
                     }
                     builder.append(" (");
                     for (DBIndexColumn column : index.getColumns()) {
-                        builder.append(DBUtil.wrap(column.getColumnName(), this.dialect())).append(",");
+                        builder.append(DBUtil.wrap(column.getColumnName(), this.getDialect())).append(",");
                     }
                     StringUtil.deleteLast(builder, ",");
                     builder.append(");");
@@ -1954,7 +1954,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             List<? extends DBColumn> columns = param.getColumns();
             Connection connection = this.connection(database, null);
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
-            builder.append(DBUtil.wrap(schema, viewName, this.dialect()));
+            builder.append(DBUtil.wrap(schema, viewName, this.getDialect()));
             String filterCondition = DBUtil.buildCondition(filters);
             if (StringUtil.isNotBlank(filterCondition)) {
                 builder.append(" WHERE ").append(filterCondition);
@@ -2105,8 +2105,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     @Override
     public void renameView(String database, String schema, String oldViewName, String newViewName) {
         try {
-            String sql = "ALTER VIEW " + DBUtil.wrap(schema, oldViewName, this.dialect())
-                    + " RENAME TO " + DBUtil.wrap(newViewName, this.dialect());
+            String sql = "ALTER VIEW " + DBUtil.wrap(schema, oldViewName, this.getDialect())
+                    + " RENAME TO " + DBUtil.wrap(newViewName, this.getDialect());
             Connection connection = this.connection(database, null);
             Statement statement = connection.createStatement();
             this.printSql(sql);
@@ -2122,8 +2122,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public void cloneView(String database, String schema, String viewName, String newViewName) {
         String sql = this.showCreateView(database, schema, viewName);
         try {
-            sql = sql.replace("VIEW " + DBUtil.wrap(viewName, this.dialect()), "VIEW " + DBUtil.wrap(newViewName, this.dialect()));
-            sql = sql.replace("VIEW " + DBUtil.wrap(schema, viewName, this.dialect()), "VIEW " + DBUtil.wrap(schema, newViewName, this.dialect()));
+            sql = sql.replace("VIEW " + DBUtil.wrap(viewName, this.getDialect()), "VIEW " + DBUtil.wrap(newViewName, this.getDialect()));
+            sql = sql.replace("VIEW " + DBUtil.wrap(schema, viewName, this.getDialect()), "VIEW " + DBUtil.wrap(schema, newViewName, this.getDialect()));
             this.printSql(sql);
             Connection connection = this.connection(database, null);
             PreparedStatement stmt = connection.prepareStatement(sql);
@@ -2143,7 +2143,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         }
         String database = view.getDbName();
         try {
-            String sql = "DROP VIEW IF EXISTS " + DBUtil.wrap(view.getSchema(), view.getName(), this.dialect()) + " CASCADE";
+            String sql = "DROP VIEW IF EXISTS " + DBUtil.wrap(view.getSchema(), view.getName(), this.getDialect()) + " CASCADE";
             Statement statement = this.connection(database, null).createStatement();
             this.printSql(sql);
             statement.executeUpdate(sql);
@@ -2198,7 +2198,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 return "";
             }
             StringBuilder builder = new StringBuilder("CREATE OR REPLACE VIEW ")
-                    .append(DBUtil.wrap(schema, viewName, this.dialect()));
+                    .append(DBUtil.wrap(schema, viewName, this.getDialect()));
             if (StringUtil.isNotBlank(securityInvoker)) {
                 builder.append(" WITH (security_invoker = ").append(securityInvoker).append(")");
             }
@@ -3378,7 +3378,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     //     * @param tableName 表名称
     //     */
     //    public void dropIndex(String database, String schema, String indexName, String tableName) {
-    //        String sql = "DROP INDEX " + DBUtil.wrap(schema, indexName, this.dialect());
+    //        String sql = "DROP INDEX " + DBUtil.wrap(schema, indexName, this.getDialect());
     //        this.executeIndexSql(database, schema, List.of(sql));
     //    }
 
@@ -3396,8 +3396,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 break;
             }
         }
-        String sql = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(triggerName, this.dialect())
-                + " ON " + DBUtil.wrap(scope, tableName, this.dialect());
+        String sql = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(triggerName, this.getDialect())
+                + " ON " + DBUtil.wrap(scope, tableName, this.getDialect());
         this.executeTriggerSql(database, scope, List.of(sql));
     }
 
@@ -3501,7 +3501,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
 
             List<PostgresqlTypeDefinition> typeDefinitions = new ArrayList<>();
             for (PostgresqlTypeInfo type : types) {
-                String fullName = DBUtil.wrap(param.getScope(), type.name(), this.dialect());
+                String fullName = DBUtil.wrap(param.getScope(), type.name(), this.getDialect());
                 StringBuilder builder = new StringBuilder("CREATE ");
                 String objectType;
                 if (StringUtil.equalsIgnoreCase(type.type(), "e")) {
@@ -3525,7 +3525,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                     List<PostgresqlTypeConstraint> constraints = this.selectDomainConstraints(connection, type.typeId());
                     for (PostgresqlTypeConstraint constraint : constraints) {
                         builder.append(" CONSTRAINT ")
-                                .append(DBUtil.wrap(constraint.name(), this.dialect()))
+                                .append(DBUtil.wrap(constraint.name(), this.getDialect()))
                                 .append(" ").append(constraint.definition());
                     }
                 } else if (StringUtil.equalsIgnoreCase(type.type(), "r")) {
@@ -3535,19 +3535,19 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                             .append(range.subtype());
                     if (StringUtil.isNotBlank(range.opclassName())) {
                         builder.append(", SUBTYPE_OPCLASS = ")
-                                .append(DBUtil.wrap(range.opclassSchema(), range.opclassName(), this.dialect()));
+                                .append(DBUtil.wrap(range.opclassSchema(), range.opclassName(), this.getDialect()));
                     }
                     if (StringUtil.isNotBlank(range.collationName())) {
                         builder.append(", COLLATION = ")
-                                .append(DBUtil.wrap(range.collationSchema(), range.collationName(), this.dialect()));
+                                .append(DBUtil.wrap(range.collationSchema(), range.collationName(), this.getDialect()));
                     }
                     if (StringUtil.isNotBlank(range.canonicalName())) {
                         builder.append(", CANONICAL = ")
-                                .append(DBUtil.wrap(range.canonicalSchema(), range.canonicalName(), this.dialect()));
+                                .append(DBUtil.wrap(range.canonicalSchema(), range.canonicalName(), this.getDialect()));
                     }
                     if (StringUtil.isNotBlank(range.subtypeDiffName())) {
                         builder.append(", SUBTYPE_DIFF = ")
-                                .append(DBUtil.wrap(range.subtypeDiffSchema(), range.subtypeDiffName(), this.dialect()));
+                                .append(DBUtil.wrap(range.subtypeDiffSchema(), range.subtypeDiffName(), this.getDialect()));
                     }
                     builder.append(")");
                 } else {
@@ -3555,7 +3555,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                     builder.append("TYPE ").append(fullName).append(" AS (");
                     List<PostgresqlTypeAttribute> attributes = this.selectCompositeAttributes(connection, type.relId());
                     for (PostgresqlTypeAttribute attribute : attributes) {
-                        builder.append(DBUtil.wrap(attribute.name(), this.dialect()))
+                        builder.append(DBUtil.wrap(attribute.name(), this.getDialect()))
                                 .append(" ").append(attribute.type());
                         if (attribute.notNull()) {
                             builder.append(" NOT NULL");
@@ -3598,7 +3598,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     @Override
     public void dropType(DBTypeDefinition definition) {
         String keyword = StringUtil.equalsIgnoreCase(definition.getObjectType(), PostgresqlTypeDefinition.OBJECT_TYPE_DOMAIN) ? "DOMAIN" : "TYPE";
-        String sql = "DROP " + keyword + " " + DBUtil.wrap(definition.getSchema(), definition.getName(), this.dialect());
+        String sql = "DROP " + keyword + " " + DBUtil.wrap(definition.getSchema(), definition.getName(), this.getDialect());
         this.executeTypeSql(definition.getDbName(), definition.getSchema(), List.of(sql));
     }
 
@@ -3616,7 +3616,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         }
         String keyword = StringUtil.equalsIgnoreCase(objectType, PostgresqlTypeDefinition.OBJECT_TYPE_DOMAIN) ? "DOMAIN" : "TYPE";
         String sql = "DROP " + keyword + " IF EXISTS "
-                + DBUtil.wrap(schema, typeName, this.dialect()) + " CASCADE";
+                + DBUtil.wrap(schema, typeName, this.getDialect()) + " CASCADE";
         this.executeTypeSql(database, schema, List.of(sql));
     }
 
@@ -3632,7 +3632,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             return;
         }
         String sql = "DROP " + type + " IF EXISTS "
-                + DBUtil.wrap(schema, objectName, this.dialect()) + " CASCADE";
+                + DBUtil.wrap(schema, objectName, this.getDialect()) + " CASCADE";
         this.executeSqlSimple(database, schema, sql);
     }
 
@@ -3641,8 +3641,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         if (StringUtil.isBlank(sequenceName) || nextValue == null) {
             return;
         }
-        String sequence = DBUtil.wrap(schema, sequenceName, this.dialect());
-        String sequenceLiteral = DBUtil.wrapData(sequence, this.dialect()).toString();
+        String sequence = DBUtil.wrap(schema, sequenceName, this.getDialect());
+        String sequenceLiteral = DBUtil.wrapData(sequence, this.getDialect()).toString();
         // is_called=false 表示该值由下一次 nextval 返回
         this.executeSqlSimple(database, schema,
                 "SELECT setval(" + sequenceLiteral + "::regclass, " + nextValue + ", false);");
@@ -3963,8 +3963,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     @Override
     public void renameSequence(String database, String schema, String oldSequenceName, String newSequenceName) {
         try {
-            String sql = "ALTER SEQUENCE " + DBUtil.wrap(schema, oldSequenceName, this.dialect())
-                    + " RENAME TO " + DBUtil.wrap(newSequenceName, this.dialect());
+            String sql = "ALTER SEQUENCE " + DBUtil.wrap(schema, oldSequenceName, this.getDialect())
+                    + " RENAME TO " + DBUtil.wrap(newSequenceName, this.getDialect());
             this.printSql(sql);
             Statement statement = this.connection(database, null).createStatement();
             statement.execute(sql);
@@ -3988,8 +3988,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public void cloneSequence(String database, String schema, String sequenceName, String newSequenceName) {
         String sql = this.showCreateSequence(database, schema, sequenceName);
         try {
-            sql = sql.replace("SEQUENCE " + DBUtil.wrap(sequenceName, this.dialect()), "SEQUENCE " + DBUtil.wrap(newSequenceName, this.dialect()));
-            sql = sql.replace("SEQUENCE " + DBUtil.wrap(schema, sequenceName, this.dialect()), "SEQUENCE " + DBUtil.wrap(schema, newSequenceName, this.dialect()));
+            sql = sql.replace("SEQUENCE " + DBUtil.wrap(sequenceName, this.getDialect()), "SEQUENCE " + DBUtil.wrap(newSequenceName, this.getDialect()));
+            sql = sql.replace("SEQUENCE " + DBUtil.wrap(schema, sequenceName, this.getDialect()), "SEQUENCE " + DBUtil.wrap(schema, newSequenceName, this.getDialect()));
             this.printSql(sql);
             Connection connection = this.connection(database, null);
             PreparedStatement stmt = connection.prepareStatement(sql);
@@ -4008,7 +4008,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         }
         String database = sequence.getDbName();
         try {
-            String sql = "DROP SEQUENCE IF EXISTS " + DBUtil.wrap(sequence.getSchema(), sequence.getName(), this.dialect());
+            String sql = "DROP SEQUENCE IF EXISTS " + DBUtil.wrap(sequence.getSchema(), sequence.getName(), this.getDialect());
             this.printSql(sql);
             Statement statement = this.connection(database, null).createStatement();
             statement.executeUpdate(sql);
@@ -4055,7 +4055,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 BigInteger cacheSize = ShellSequenceUtil.getBigInteger(resultSet, "CACHE_SIZE");
                 boolean cycle = resultSet.getBoolean("CYCLE");
                 builder.append("CREATE SEQUENCE ")
-                        .append(DBUtil.wrap(schema, sequenceName, this.dialect()));
+                        .append(DBUtil.wrap(schema, sequenceName, this.getDialect()));
                 if (incrementBy != null) {
                     builder.append("\n    INCREMENT BY ").append(incrementBy);
                 }
@@ -4793,11 +4793,11 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public void renameFunction(String database, String schema, String oldFunctionName, String newFunctionName) {
         try {
             String arguments = this.functionIdentityArguments(database, schema, oldFunctionName, "f");
-            String sql = "ALTER FUNCTION " + DBUtil.wrap(schema, oldFunctionName, this.dialect());
+            String sql = "ALTER FUNCTION " + DBUtil.wrap(schema, oldFunctionName, this.getDialect());
             if (arguments != null) {
                 sql += "(" + arguments + ")";
             }
-            sql += " RENAME TO " + DBUtil.wrap(newFunctionName, this.dialect());
+            sql += " RENAME TO " + DBUtil.wrap(newFunctionName, this.getDialect());
             Connection connection = this.connection(database, null);
             Statement statement = connection.createStatement();
             this.printSql(sql);
@@ -4869,11 +4869,11 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public void renameProcedure(String database, String schema, String oldProcedureName, String newProcedureName) {
         try {
             String arguments = this.functionIdentityArguments(database, schema, oldProcedureName, "p");
-            String sql = "ALTER PROCEDURE " + DBUtil.wrap(schema, oldProcedureName, this.dialect());
+            String sql = "ALTER PROCEDURE " + DBUtil.wrap(schema, oldProcedureName, this.getDialect());
             if (arguments != null) {
                 sql += "(" + arguments + ")";
             }
-            sql += " RENAME TO " + DBUtil.wrap(newProcedureName, this.dialect());
+            sql += " RENAME TO " + DBUtil.wrap(newProcedureName, this.getDialect());
             Connection connection = this.connection(database, null);
             Statement statement = connection.createStatement();
             this.printSql(sql);
@@ -4939,7 +4939,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         if (end < 0) {
             return definition;
         }
-        String replacement = DBUtil.wrap(schema, newName, this.dialect());
+        String replacement = DBUtil.wrap(schema, newName, this.getDialect());
         return definition.substring(0, start) + replacement + definition.substring(end);
     }
 
@@ -4950,7 +4950,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         }
         String database = function.getDbName();
         try {
-            String sql = "DROP FUNCTION IF EXISTS " + DBUtil.wrap(function.getSchema(), function.getName(), this.dialect());
+            String sql = "DROP FUNCTION IF EXISTS " + DBUtil.wrap(function.getSchema(), function.getName(), this.getDialect());
             this.printSql(sql);
             Statement statement = this.connection(database, null).createStatement();
             statement.executeUpdate(sql);
@@ -4968,7 +4968,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         }
         String database = routine.getDbName();
         try {
-            String sql = "DROP PROCEDURE IF EXISTS " + DBUtil.wrap(routine.getSchema(), routine.getName(), this.dialect());
+            String sql = "DROP PROCEDURE IF EXISTS " + DBUtil.wrap(routine.getSchema(), routine.getName(), this.getDialect());
             this.printSql(sql);
             Statement statement = this.connection(database, null).createStatement();
             statement.executeUpdate(sql);
@@ -5154,9 +5154,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             Connection connection = this.connection(database, null);
             PostgresqlRecordPrimaryKey primaryKey = (PostgresqlRecordPrimaryKey) param.getPrimaryKey();
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
-            builder.append(DBUtil.wrap(schema, tableName, this.dialect()))
+            builder.append(DBUtil.wrap(schema, tableName, this.getDialect()))
                     .append(" WHERE ")
-                    .append(DBUtil.wrap(primaryKey.getColumnName(), this.dialect()))
+                    .append(DBUtil.wrap(primaryKey.getColumnName(), this.getDialect()))
                     .append(" = ?");
             String sql = builder.toString();
             this.printSql(sql);
@@ -5190,7 +5190,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         try {
             Connection connection = this.connection(database, null);
             StringBuilder builder = new StringBuilder("SELECT COUNT(*) FROM ");
-            builder.append(DBUtil.wrap(param.getSchema(), param.getTableName(), this.dialect()));
+            builder.append(DBUtil.wrap(param.getSchema(), param.getTableName(), this.getDialect()));
             String filterCondition = DBUtil.buildCondition(param.getFilters());
             if (StringUtil.isNotBlank(filterCondition)) {
                 builder.append(" WHERE ").append(filterCondition);
@@ -5219,7 +5219,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         try {
             Connection connection = this.connection(database, null);
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
-            builder.append(DBUtil.wrap(param.getSchema(), param.getTableName(), this.dialect()));
+            builder.append(DBUtil.wrap(param.getSchema(), param.getTableName(), this.getDialect()));
             String filterCondition = DBUtil.buildCondition(param.getFilters());
             if (StringUtil.isNotBlank(filterCondition)) {
                 builder.append(" WHERE ").append(filterCondition);
@@ -5269,7 +5269,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         String database = param.getDbName();
         try {
             DBRecordData recordData = param.getRecord();
-            String tableName = DBUtil.wrap(param.getSchema(), param.getTableName(), this.dialect());
+            String tableName = DBUtil.wrap(param.getSchema(), param.getTableName(), this.getDialect());
             // 需要插入的字段
             List<String> insertColumns = new ArrayList<>();
             for (String column : recordData.columns()) {
@@ -5284,7 +5284,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             } else {
                 builder.append("(");
                 for (String column : insertColumns) {
-                    builder.append(DBUtil.wrap(column, this.dialect())).append(",");
+                    builder.append(DBUtil.wrap(column, this.getDialect())).append(",");
                 }
                 StringUtil.deleteLast(builder);
                 builder.append(")");
@@ -5305,7 +5305,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             boolean returning = primaryKey != null && primaryKey.shouldReturnData()
                     && StringUtil.isNotBlank(primaryKey.getColumnName());
             if (returning) {
-                builder.append(" RETURNING ").append(DBUtil.wrap(primaryKey.getColumnName(), this.dialect()));
+                builder.append(" RETURNING ").append(DBUtil.wrap(primaryKey.getColumnName(), this.getDialect()));
             }
             String sql = builder.toString();
             this.printSql(sql);
@@ -5407,11 +5407,11 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             }
             StringBuilder builder = new StringBuilder();
             builder.append("UPDATE ")
-                    .append(DBUtil.wrap(schema, tableName, this.dialect()))
+                    .append(DBUtil.wrap(schema, tableName, this.getDialect()))
                     .append(" SET ");
             for (String column : updateColumns) {
                 DBColumn dbColumn = recordData.column(column);
-                builder.append(DBUtil.wrap(column, this.dialect()))
+                builder.append(DBUtil.wrap(column, this.getDialect()))
                         .append(" = ").append(ShellPostgresqlClient.valuePlaceholder(dbColumn)).append(",");
             }
             builder.deleteCharAt(builder.length() - 1);
@@ -5429,10 +5429,10 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                     }
                     Object value = originalRecordData.value(column);
                     if (value == null) {
-                        builder.append(DBUtil.wrap(column, this.dialect())).append(" IS NULL");
+                        builder.append(DBUtil.wrap(column, this.getDialect())).append(" IS NULL");
                     } else {
                         DBColumn dbColumn = originalRecordData.column(column);
-                        builder.append(DBUtil.wrap(column, this.dialect()))
+                        builder.append(DBUtil.wrap(column, this.getDialect()))
                                 .append(" = ").append(ShellPostgresqlClient.valuePlaceholder(dbColumn));
                     }
                 }
@@ -5457,7 +5457,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 IOUtil.close(statement);
             } else {
                 PostgresqlRecordPrimaryKey primaryKey = (PostgresqlRecordPrimaryKey) param.getPrimaryKey();
-                builder.append(DBUtil.wrap(primaryKey.getColumnName(), this.dialect())).append(" = ?");
+                builder.append(DBUtil.wrap(primaryKey.getColumnName(), this.getDialect())).append(" = ?");
                 String sql = builder.toString();
                 DBUtil.printInfo(sql, recordData);
                 PreparedStatement statement = connection.prepareStatement(sql);
@@ -5823,7 +5823,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             Connection connection = this.connection(database, null);
             StringBuilder builder = new StringBuilder();
             builder.append("DELETE FROM ")
-                    .append(DBUtil.wrap(schema, tableName, this.dialect()))
+                    .append(DBUtil.wrap(schema, tableName, this.getDialect()))
                     .append(" WHERE ");
             if (param.getPrimaryKey() == null) {
                 DBRecordData recordData = param.getRecord();
@@ -5835,10 +5835,10 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                         builder.append(" AND ");
                     }
                     if (recordData.hasValue(colName)) {
-                        builder.append(DBUtil.wrap(colName, this.dialect()))
+                        builder.append(DBUtil.wrap(colName, this.getDialect()))
                                 .append(" = ?");
                     } else {
-                        builder.append(DBUtil.wrap(colName, this.dialect()))
+                        builder.append(DBUtil.wrap(colName, this.getDialect()))
                                 .append(" IS NULL");
                     }
                 }
@@ -5854,7 +5854,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 updateCount = DBUtil.executeUpdate(statement);
             } else {
                 PostgresqlRecordPrimaryKey primaryKey = (PostgresqlRecordPrimaryKey) param.getPrimaryKey();
-                builder.append(DBUtil.wrap(primaryKey.getColumnName(), this.dialect()))
+                builder.append(DBUtil.wrap(primaryKey.getColumnName(), this.getDialect()))
                         .append(" = ?");
                 String sql = builder.toString();
                 this.printSql(sql);
@@ -6064,7 +6064,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         Connection connection;
         try {
             this.printSql(sql);
-            List<String> sqlList = DBSqlParser.getParser(sql, this.dialect()).parseSql();
+            List<String> sqlList = DBSqlParser.getParser(sql, this.getDialect()).parseSql();
             // PostgreSQL一个连接对应一个数据库，name仅作为schema提示，SQL中已限定schema
             connection = this.connection();
             // 原始结果集需要保持可读，且执行 DML 时不能被关闭连接回滚，因此使用自动提交
@@ -6248,9 +6248,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         name = name.replace("\"", "");
         String sql;
         if (StringUtil.isBlank(schema)) {
-            sql = "SELECT last_value FROM " + DBUtil.wrap(name, this.dialect());
+            sql = "SELECT last_value FROM " + DBUtil.wrap(name, this.getDialect());
         } else {
-            sql = "SELECT last_value FROM " + DBUtil.wrap(schema, name, this.dialect());
+            sql = "SELECT last_value FROM " + DBUtil.wrap(schema, name, this.getDialect());
         }
         this.printSql(sql);
         Connection connection = statement.getConnection();
@@ -6269,7 +6269,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     @Override
     public void printSql(String sql) {
         DBUtil.printSql(sql);
-        String compressedSql = DBSqlParser.compressSql(sql, this.dialect());
+        String compressedSql = DBSqlParser.compressSql(sql, this.getDialect());
         ShellEventUtil.printSql(compressedSql, this.shellConnect);
     }
 
@@ -6336,7 +6336,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
 
     //public void dropEvent(String schema, PostgresqlEvent event) {
     //    try {
-    //        String sql = "DROP EVENT " + DBUtil.wrap(event.getschema(), event.getName(), this.dialect());
+    //        String sql = "DROP EVENT " + DBUtil.wrap(event.getschema(), event.getName(), this.getDialect());
     //        this.printSql(sql);
     //        Statement statement = this.connection(null, schema).createStatement();
     //        statement.executeUpdate(sql);

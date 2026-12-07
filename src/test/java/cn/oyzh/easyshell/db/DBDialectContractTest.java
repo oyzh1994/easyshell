@@ -162,8 +162,8 @@ public class DBDialectContractTest {
             assertTrue(file + " 未声明方言构造器",
                     content.contains("public " + name + "(DBDialect dialect)"));
             assertTrue(file + " 未把方言交给父类", content.contains("super(dialect)"));
-            assertTrue(file + " 仍保留方言钩子 dialect()", !content.contains("DBDialect dialect()"));
-            assertTrue(file + " 内部仍调用 dialect()", !content.contains("this.dialect()"));
+            assertTrue(file + " 仍保留方言钩子 getDialect()", !content.contains("DBDialect getDialect()"));
+            assertTrue(file + " 内部仍调用 getDialect()", !content.contains("this.getDialect()"));
         }
     }
 

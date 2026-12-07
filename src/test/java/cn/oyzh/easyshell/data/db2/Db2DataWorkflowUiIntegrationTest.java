@@ -574,7 +574,7 @@ public class Db2DataWorkflowUiIntegrationTest {
                 + " (\"ID\",\"NAME\",\"AMOUNT\",\"MEMO\",\"FLAG\") VALUES (60, 'zeta', 1, 'm', 1)");
         // 夹具触发器 TRG_ORDER 与新触发器各写一条
         assertEquals("2", query("SELECT COUNT(*) FROM " + q(AUDIT)));
-        DBTrigger dropTrigger = new DBTriggerBase(client.dialect());
+        DBTrigger dropTrigger = new DBTriggerBase(client.getDialect());
         dropTrigger.setDbName(null);
         dropTrigger.setSchema(SCHEMA);
         dropTrigger.setName("TRG_LIFE");
@@ -598,7 +598,7 @@ public class Db2DataWorkflowUiIntegrationTest {
             rejected = true;
         }
         assertTrue("unique index must reject duplicate name", rejected);
-        DBIndex cloneIndex = new DBIndexBase(client.dialect());
+        DBIndex cloneIndex = new DBIndexBase(client.getDialect());
         cloneIndex.setDbName(null);
         cloneIndex.setSchema(SCHEMA);
         cloneIndex.setName("UX_LIFE_NAME2");
@@ -634,7 +634,7 @@ public class Db2DataWorkflowUiIntegrationTest {
         execute("DELETE FROM " + q(AUDIT));
         executeQuietly("DROP VIEW " + q("V_LIFE_CLONE"));
         executeQuietly("DROP VIEW " + q("V_LIFE_RENAMED"));
-        DBIndex index = new DBIndexBase(client.dialect());
+        DBIndex index = new DBIndexBase(client.getDialect());
         index.setDbName(null);
         index.setSchema(SCHEMA);
         index.setName("UX_LIFE_NAME");
@@ -881,7 +881,7 @@ public class Db2DataWorkflowUiIntegrationTest {
         for (Db2Trigger trigger : client.<Db2Trigger>selectTriggers(
                 DBTriggerSelectParam.of(null, schema, null))) {
             quiet(() -> {
-                DBTrigger object = new DBTriggerBase(client.dialect());
+                DBTrigger object = new DBTriggerBase(client.getDialect());
                 object.setDbName(null);
                 object.setSchema(schema);
                 object.setName(trigger.getName());

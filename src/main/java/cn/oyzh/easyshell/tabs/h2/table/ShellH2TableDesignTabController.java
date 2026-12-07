@@ -882,7 +882,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
     private void dropIndex(H2Index index) {
         String name = StringUtil.blankToDefault(index.originalName(), index.getName());
         if (StringUtil.isNotBlank(name)) {
-            DBIndex target = new DBIndexBase(this.client.dialect());
+            DBIndex target = new DBIndexBase(this.client.getDialect());
             target.setName(name);
             target.setDbName(this.dbItem.dbName());
             target.setSchema(this.dbItem.schema());
@@ -898,7 +898,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
     private void dropTrigger(H2Trigger trigger) {
         String name = StringUtil.blankToDefault(trigger.originalName(), trigger.getName());
         if (StringUtil.isNotBlank(name)) {
-            DBTrigger target = new DBTriggerBase(this.client.dialect());
+            DBTrigger target = new DBTriggerBase(this.client.getDialect());
             target.setName(name);
             target.setDbName(this.dbItem.dbName());
             target.setSchema(this.dbItem.schema());

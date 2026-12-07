@@ -189,7 +189,7 @@ public class ShellSqliteLLMTools implements LLMTools {
         }
         String dbName = database == null || database.isBlank() ? "main" : database.trim();
         try {
-            DBTable target = new DBTableBase(this.client.dialect());
+            DBTable target = new DBTableBase(this.client.getDialect());
             target.setDbName(dbName);
             target.setSchema(null);
             target.setName(table);
@@ -219,7 +219,7 @@ public class ShellSqliteLLMTools implements LLMTools {
         }
         String dbName = database == null || database.isBlank() ? "main" : database.trim();
         try {
-            DBView target = new DBViewBase(this.client.dialect());
+            DBView target = new DBViewBase(this.client.getDialect());
             target.setDbName(dbName);
             target.setSchema(null);
             target.setName(view);

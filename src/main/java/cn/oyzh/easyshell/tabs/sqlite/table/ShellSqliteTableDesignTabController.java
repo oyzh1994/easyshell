@@ -815,7 +815,7 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
     private void dropIndex(SQLiteIndex index) {
         String name = StringUtil.blankToDefault(index.originalName(), index.getName());
         if (StringUtil.isNotBlank(name)) {
-            DBIndex target = new DBIndexBase(this.client.dialect());
+            DBIndex target = new DBIndexBase(this.client.getDialect());
             target.setName(name);
             target.setDbName(this.dbItem.dbName());
             this.client.dropIndex(target);
@@ -830,7 +830,7 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
     private void dropTrigger(SQLiteTrigger trigger) {
         String name = StringUtil.blankToDefault(trigger.originalName(), trigger.getName());
         if (StringUtil.isNotBlank(name)) {
-            DBTrigger target = new DBTriggerBase(this.client.dialect());
+            DBTrigger target = new DBTriggerBase(this.client.getDialect());
             target.setName(name);
             target.setDbName(this.dbItem.dbName());
             target.setTableName(trigger.getTableName());

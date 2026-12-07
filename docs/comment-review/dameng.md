@@ -74,7 +74,7 @@
 | `List<String> selectePrimaryKeys(String,String)` | 主键约束名 | ALL_CONSTRAINTS 中 CONSTRAINT_TYPE='P' |
 | `boolean isSupportFeature(DBFeature)` / `isSupportCheckFeature()` | 特性支持 | EVENT/CHECK 恒 true |
 | `Long getGeneratedKeys(Statement)` | 自增键 | 优先 `getGeneratedKeys()`，否则 `SELECT @@IDENTITY FROM DUAL` |
-| `DBDialect dialect()` | 方言 | `DBDialect.DAMENG` |
+| `DBDialect getDialect()` | 方言 | `DBDialect.DAMENG` |
 | `String selectVersion/selectProduct/selectClientCharacter()` | 版本/产品/字符集 | 系统查询 |
 | `void printSql(String)` | 打印 SQL | `DBUtil.printSql` + `ShellEventUtil.printSql` |
 

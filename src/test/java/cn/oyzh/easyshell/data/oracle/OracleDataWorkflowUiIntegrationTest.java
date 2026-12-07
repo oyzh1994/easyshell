@@ -596,7 +596,7 @@ public class OracleDataWorkflowUiIntegrationTest {
         // 夹具触发器 TRG_ORDER 与克隆触发器各写一条
         assertEquals("2", this.client.queryString(null, this.schema, "SELECT COUNT(*) FROM " + qualified(AUDIT)));
 
-        DBTrigger dropTrigger = new DBTriggerBase(client.dialect());
+        DBTrigger dropTrigger = new DBTriggerBase(client.getDialect());
         dropTrigger.setSchema(this.schema);
         dropTrigger.setName("TRG_LIFE_CL");
         dropTrigger.setTableName(TABLE);
@@ -623,7 +623,7 @@ public class OracleDataWorkflowUiIntegrationTest {
             rejected = true;
         }
         assertTrue("unique index must reject duplicate memo", rejected);
-        DBIndex cloneIndex = new DBIndexBase(client.dialect());
+        DBIndex cloneIndex = new DBIndexBase(client.getDialect());
         cloneIndex.setSchema(this.schema);
         cloneIndex.setName("IDX_LIFE_NAME2");
         cloneIndex.setTableName(TABLE);
@@ -665,7 +665,7 @@ public class OracleDataWorkflowUiIntegrationTest {
         this.client.executeSqlSimple(null, this.schema, "DROP VIEW " + quoted("V_LIFE_CL"));
         this.client.executeSqlSimple(null, this.schema, "DROP VIEW " + quoted("V_LIFE_RN"));
         this.client.executeSqlSimple(null, this.schema, "DELETE FROM " + qualified(AUDIT));
-        DBIndex index = new DBIndexBase(client.dialect());
+        DBIndex index = new DBIndexBase(client.getDialect());
         index.setSchema(this.schema);
         index.setName("IDX_LIFE_MEMO");
         index.setTableName(TABLE);

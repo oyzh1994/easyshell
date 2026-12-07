@@ -118,7 +118,7 @@ public class Db2TableDesignClientIntegrationTest {
                         }
                     }
                     for (Db2Trigger trigger : client.<Db2Trigger>selectTriggers(DBTriggerSelectParam.of(null, SCHEMA, null))) {
-                        { DBTrigger t = new DBTriggerBase(client.dialect()); t.setDbName(null); t.setSchema(SCHEMA); t.setName(trigger.getName()); t.setTableName(trigger.getTableName()); client.dropTrigger(t); }
+                        { DBTrigger t = new DBTriggerBase(client.getDialect()); t.setDbName(null); t.setSchema(SCHEMA); t.setName(trigger.getName()); t.setTableName(trigger.getTableName()); client.dropTrigger(t); }
                     }
                     client.dropSchema(null, SCHEMA);
                 } catch (Exception ignored) {

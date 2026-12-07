@@ -154,7 +154,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public DBDialect dialect() {
+    public DBDialect getDialect() {
         return DBDialect.ORACLE;
     }
 
@@ -406,7 +406,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     public void createSchema(DBSchema schema) {
         try {
             OracleSchema oracleSchema = (OracleSchema) schema;
-            String user = DBUtil.wrap(schema.getName(), this.dialect());
+            String user = DBUtil.wrap(schema.getName(), this.getDialect());
             String password = oraclePassword(oracleSchema.getPassword());
             String[] sqlList = {
                     "CREATE USER " + user + " IDENTIFIED BY " + password,
@@ -430,7 +430,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         try {
             OracleSchema oracleSchema = (OracleSchema) schema;
             if (StringUtil.isNotBlank(oracleSchema.getPassword())) {
-                String sql = "ALTER USER " + DBUtil.wrap(schema.getName(), this.dialect())
+                String sql = "ALTER USER " + DBUtil.wrap(schema.getName(), this.getDialect())
                         + " IDENTIFIED BY " + oraclePassword(oracleSchema.getPassword());
                 this.printSql(sql);
                 try (Statement statement = this.connection().createStatement()) {
@@ -473,7 +473,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     @Override
     public boolean dropSchema(String dbName, String schema) {
         try {
-            String sql = "DROP USER " + DBUtil.wrap(schema, this.dialect()) + " CASCADE";
+            String sql = "DROP USER " + DBUtil.wrap(schema, this.getDialect()) + " CASCADE";
             this.printSql(sql);
             Statement statement = this.connection().createStatement();
             statement.executeUpdate(sql);
@@ -705,8 +705,8 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     public void renameTable(String database, String schema, String oldTableName, String newTableName) {
         schema = this.scopeOf(database, schema);
         try {
-            String sql = "ALTER TABLE " + DBUtil.wrap(schema, oldTableName, this.dialect())
-                    + " RENAME TO " + DBUtil.wrap(newTableName, this.dialect());
+            String sql = "ALTER TABLE " + DBUtil.wrap(schema, oldTableName, this.getDialect())
+                    + " RENAME TO " + DBUtil.wrap(newTableName, this.getDialect());
             Connection connection = this.connection(database, schema);
             Statement statement = connection.createStatement();
             this.printSql(sql);
@@ -767,17 +767,17 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         try {
             connection = this.connection(null, schema);
             // 克隆基本的表结构
-            //            String sql = "CREATE TABLE " + DBUtil.wrap(schema, newTableName, this.dialect());
+            //            String sql = "CREATE TABLE " + DBUtil.wrap(schema, newTableName, this.getDialect());
             //            if (!includeRecord) {
-            //                sql = sql + " AS SELECT * FROM " + DBUtil.wrap(schema, tableName, this.dialect());
+            //                sql = sql + " AS SELECT * FROM " + DBUtil.wrap(schema, tableName, this.getDialect());
             //                sql = sql + " WHERE 1 = 0";
             //            } else {
-            //                sql = sql + " LIKE " + DBUtil.wrap(schema, tableName, this.dialect());
+            //                sql = sql + " LIKE " + DBUtil.wrap(schema, tableName, this.getDialect());
             //            }
             String sql = this.showCreateTable(null, schema, tableName);
-            sql = sql.replace(DBUtil.wrap(schema, tableName, this.dialect()), DBUtil.wrap(schema, newTableName, this.dialect()));
-            sql = renameNestedTableStores(sql, cloneSuffix, this.dialect());
-            sql = renameTableConstraints(sql, cloneSuffix, this.dialect());
+            sql = sql.replace(DBUtil.wrap(schema, tableName, this.getDialect()), DBUtil.wrap(schema, newTableName, this.getDialect()));
+            sql = renameNestedTableStores(sql, cloneSuffix, this.getDialect());
+            sql = renameTableConstraints(sql, cloneSuffix, this.getDialect());
             this.printSql(sql);
             PreparedStatement stmt = connection.prepareStatement(sql);
             stmt.execute();
@@ -853,13 +853,13 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             throws SQLException {
         StringBuilder builder = new StringBuilder();
         for (OracleColumn column : copyColumns) {
-            builder.append(DBUtil.wrap(column.getName(), this.dialect())).append(" ,");
+            builder.append(DBUtil.wrap(column.getName(), this.getDialect())).append(" ,");
         }
         StringUtil.deleteLast(builder, ",");
 
-        String sql = "INSERT INTO " + DBUtil.wrap(schema, newTableName, this.dialect())
+        String sql = "INSERT INTO " + DBUtil.wrap(schema, newTableName, this.getDialect())
                 + "(" + builder + ")"
-                + " SELECT " + builder + " FROM " + DBUtil.wrap(schema, tableName, this.dialect());
+                + " SELECT " + builder + " FROM " + DBUtil.wrap(schema, tableName, this.getDialect());
         boolean autoCommit = connection.getAutoCommit();
         try {
             connection.setAutoCommit(false);
@@ -965,7 +965,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         if (connection == null) {
             return;
         }
-        String sql = "DROP TABLE " + DBUtil.wrap(schema, tableName, this.dialect())
+        String sql = "DROP TABLE " + DBUtil.wrap(schema, tableName, this.getDialect())
                 + " CASCADE CONSTRAINTS PURGE";
         try (Statement statement = connection.createStatement()) {
             this.printSql(sql);
@@ -1105,7 +1105,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         schema = this.scopeOf(database, schema);
         try {
             Statement statement = this.connection(database, schema).createStatement();
-            String sql = "DELETE FROM " + DBUtil.wrap(schema, tableName, this.dialect());
+            String sql = "DELETE FROM " + DBUtil.wrap(schema, tableName, this.getDialect());
             this.printSql(sql);
             statement.executeUpdate(sql);
             IOUtil.close(statement);
@@ -1120,7 +1120,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         schema = this.scopeOf(database, schema);
         try {
             Statement statement = this.connection(database, schema).createStatement();
-            String sql = "TRUNCATE TABLE " + DBUtil.wrap(schema, tableName, this.dialect());
+            String sql = "TRUNCATE TABLE " + DBUtil.wrap(schema, tableName, this.getDialect());
             this.printSql(sql);
             statement.executeUpdate(sql);
             IOUtil.close(statement);
@@ -1135,7 +1135,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         schema = this.scopeOf(database, schema);
         try {
             Statement statement = this.connection(database, schema).createStatement();
-            String sql = "DROP TABLE " + DBUtil.wrap(schema, tableName, this.dialect());
+            String sql = "DROP TABLE " + DBUtil.wrap(schema, tableName, this.getDialect());
             this.printSql(sql);
             statement.executeUpdate(sql);
             IOUtil.close(statement);
@@ -1588,7 +1588,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             List<? extends DBColumn> columns = param.getColumns();
             Connection connection = this.connection(null, schema);
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
-            builder.append(DBUtil.wrap(schema, viewName, this.dialect()));
+            builder.append(DBUtil.wrap(schema, viewName, this.getDialect()));
             String filterCondition = DBUtil.buildCondition(filters);
             if (StringUtil.isNotBlank(filterCondition)) {
                 builder.append(" WHERE ").append(filterCondition);
@@ -1914,8 +1914,8 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             throw new ShellException(ex);
         }
         //try {
-        //String sql = "ALTER VIEW " + DBUtil.wrap(schema, oldViewName, this.dialect())
-        //        + " RENAME TO " + DBUtil.wrap(schema, newViewName, this.dialect());
+        //String sql = "ALTER VIEW " + DBUtil.wrap(schema, oldViewName, this.getDialect())
+        //        + " RENAME TO " + DBUtil.wrap(schema, newViewName, this.getDialect());
         //Connection connection = this.connection(database, schema);
         //Statement statement = connection.createStatement();
         //this.printSql(sql);
@@ -1948,7 +1948,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     public void dropView(DBView p) {
         OracleView view = (OracleView) p;
         try {
-            String sql = "DROP VIEW " + DBUtil.wrap(view.getSchema(), view.getName(), this.dialect());
+            String sql = "DROP VIEW " + DBUtil.wrap(view.getSchema(), view.getName(), this.getDialect());
             Statement statement = this.connection(null, view.getSchema()).createStatement();
             this.printSql(sql);
             statement.executeUpdate(sql);
@@ -2837,7 +2837,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         String triggerName = trigger.getName();
         String tableName = trigger.getTableName();
         String scope = this.scopeOf(database, schema);
-        String sql = "DROP TRIGGER " + DBUtil.wrap(scope, triggerName, this.dialect());
+        String sql = "DROP TRIGGER " + DBUtil.wrap(scope, triggerName, this.getDialect());
         this.executeTriggerSql(null, scope, List.of(sql));
     }
 
@@ -3025,7 +3025,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     @Override
     public void dropType(DBTypeDefinition definition) {
         String scope = this.scopeOf(definition.getDbName(), definition.getSchema());
-        String sql = "DROP TYPE " + DBUtil.wrap(scope, definition.getName(), this.dialect()) + " FORCE";
+        String sql = "DROP TYPE " + DBUtil.wrap(scope, definition.getName(), this.getDialect()) + " FORCE";
         this.executeTypeSql(null, scope, List.of(sql));
     }
 
@@ -3208,7 +3208,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             //                IOUtil.close(resultSet);
             //                IOUtil.close(stmt);
             //            } else {
-            String sql = "SELECT * FROM " + DBUtil.wrap(schema, tableName, this.dialect()) + " WHERE 1=0";
+            String sql = "SELECT * FROM " + DBUtil.wrap(schema, tableName, this.getDialect()) + " WHERE 1=0";
             this.printSql(sql);
             Statement stmt = connection.createStatement();
             ResultSet resultSet = stmt.executeQuery(sql);
@@ -3342,7 +3342,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     @Override
     public void dropSequence(DBSequence sequence) throws SQLException {
         try {
-            String sql = "DROP SEQUENCE " + DBUtil.wrap(sequence.getSchema(), sequence.getName(), this.dialect());
+            String sql = "DROP SEQUENCE " + DBUtil.wrap(sequence.getSchema(), sequence.getName(), this.getDialect());
             this.printSql(sql);
             Statement statement = this.getConnManager().getConnection(sequence.getSchema()).createStatement();
             statement.executeUpdate(sql);
@@ -4124,7 +4124,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     @Override
     public void dropFunction(DBFunction function) throws Exception {
         try {
-            String sql = "DROP FUNCTION " + DBUtil.wrap(function.getSchema(), function.getName(), this.dialect());
+            String sql = "DROP FUNCTION " + DBUtil.wrap(function.getSchema(), function.getName(), this.getDialect());
             this.printSql(sql);
             Statement statement = this.connection(null, function.getSchema()).createStatement();
             statement.executeUpdate(sql);
@@ -4138,7 +4138,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     @Override
     public void dropProcedure(DBProcedure routine) throws Exception {
         try {
-            String sql = "DROP PROCEDURE " + DBUtil.wrap(routine.getSchema(), routine.getName(), this.dialect());
+            String sql = "DROP PROCEDURE " + DBUtil.wrap(routine.getSchema(), routine.getName(), this.getDialect());
             this.printSql(sql);
             Statement statement = this.connection(null, routine.getSchema()).createStatement();
             statement.executeUpdate(sql);
@@ -4248,9 +4248,9 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             Connection connection = this.connection(null, schema);
             OracleRecordPrimaryKey primaryKey = (OracleRecordPrimaryKey) param.getPrimaryKey();
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
-            builder.append(DBUtil.wrap(schema, tableName, this.dialect()))
+            builder.append(DBUtil.wrap(schema, tableName, this.getDialect()))
                     .append(" WHERE ")
-                    .append(DBUtil.wrap(primaryKey.getColumnName(), this.dialect()))
+                    .append(DBUtil.wrap(primaryKey.getColumnName(), this.getDialect()))
                     .append(" = ?");
             String sql = builder.toString();
             this.printSql(sql);
@@ -4285,7 +4285,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         try {
             Connection connection = this.connection(null, param.getSchema());
             StringBuilder builder = new StringBuilder("SELECT COUNT(*) FROM ");
-            builder.append(DBUtil.wrap(param.getSchema(), param.getTableName(), this.dialect()));
+            builder.append(DBUtil.wrap(param.getSchema(), param.getTableName(), this.getDialect()));
             String filterCondition = DBUtil.buildCondition(param.getFilters());
             if (StringUtil.isNotBlank(filterCondition)) {
                 builder.append(" WHERE ").append(filterCondition);
@@ -4311,7 +4311,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         try {
             Connection connection = this.connection(null, param.getSchema());
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
-            builder.append(DBUtil.wrap(param.getSchema(), param.getTableName(), this.dialect()));
+            builder.append(DBUtil.wrap(param.getSchema(), param.getTableName(), this.getDialect()));
             String filterCondition = DBUtil.buildCondition(param.getFilters());
             if (StringUtil.isNotBlank(filterCondition)) {
                 builder.append(" WHERE ").append(filterCondition);
@@ -4381,10 +4381,10 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                     .anyMatch(column -> this.isLobColumn(column) || this.isComplexType(column));
             StringBuilder builder = new StringBuilder();
             builder.append("INSERT INTO ")
-                    .append(DBUtil.wrap(param.getSchema(), param.getTableName(), this.dialect()))
+                    .append(DBUtil.wrap(param.getSchema(), param.getTableName(), this.getDialect()))
                     .append("(");
             for (DBColumn column : insertColumns) {
-                builder.append(DBUtil.wrap(column.getName(), this.dialect())).append(",");
+                builder.append(DBUtil.wrap(column.getName(), this.getDialect())).append(",");
             }
             StringUtil.deleteLast(builder);
             builder.append(")");
@@ -4404,7 +4404,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             String sql = insertSql;
             if (returnGeneratedKey) {
                 sql = "BEGIN " + sql + " RETURNING "
-                        + DBUtil.wrap(primaryKey.getColumnName(), this.dialect())
+                        + DBUtil.wrap(primaryKey.getColumnName(), this.getDialect())
                         + " INTO ?; END;";
             }
             this.printSql(sql);
@@ -4539,10 +4539,10 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                 .toList();
         boolean returnGeneratedKey = this.shouldReturnGeneratedKey(primaryKey);
         StringBuilder builder = new StringBuilder("BEGIN INSERT INTO ")
-                .append(DBUtil.wrap(schema, tableName, this.dialect()))
+                .append(DBUtil.wrap(schema, tableName, this.getDialect()))
                 .append("(");
         for (DBColumn column : baseColumns) {
-            builder.append(DBUtil.wrap(column.getName(), this.dialect())).append(",");
+            builder.append(DBUtil.wrap(column.getName(), this.getDialect())).append(",");
         }
         StringUtil.deleteLast(builder);
         builder.append(") VALUES(");
@@ -4553,7 +4553,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         StringUtil.deleteLast(builder);
         builder.append(") RETURNING ROWID");
         if (returnGeneratedKey) {
-            builder.append(", ").append(DBUtil.wrap(primaryKey.getColumnName(), this.dialect()));
+            builder.append(", ").append(DBUtil.wrap(primaryKey.getColumnName(), this.getDialect()));
         }
         builder.append(" INTO ?");
         if (returnGeneratedKey) {
@@ -4595,9 +4595,9 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         }
         for (DBColumn column : deferredColumns) {
             StringBuilder update = new StringBuilder("UPDATE ")
-                    .append(DBUtil.wrap(schema, tableName, this.dialect()))
+                    .append(DBUtil.wrap(schema, tableName, this.getDialect()))
                     .append(" SET ")
-                    .append(DBUtil.wrap(column.getName(), this.dialect()))
+                    .append(DBUtil.wrap(column.getName(), this.getDialect()))
                     .append("=")
                     .append(this.valuePlaceholder(
                             column, recordData.value(column.getName())))
@@ -5059,10 +5059,10 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             List<Map.Entry<DBColumn, Object>> setEntries = new ArrayList<>(recordData.entries());
             StringBuilder builder = new StringBuilder();
             builder.append("UPDATE ")
-                    .append(DBUtil.wrap(schema, tableName, this.dialect()))
+                    .append(DBUtil.wrap(schema, tableName, this.getDialect()))
                     .append(" SET ");
             for (Map.Entry<DBColumn, Object> entry : setEntries) {
-                builder.append(DBUtil.wrap(entry.getKey().getName(), this.dialect()))
+                builder.append(DBUtil.wrap(entry.getKey().getName(), this.getDialect()))
                         .append(" = ").append(this.valuePlaceholder(
                                 entry.getKey(), entry.getValue())).append(",");
             }
@@ -5086,9 +5086,9 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                     String column = entry.getKey().getName();
                     Object value = entry.getValue();
                     if (value == null) {
-                        builder.append(DBUtil.wrap(column, this.dialect())).append(" IS NULL");
+                        builder.append(DBUtil.wrap(column, this.getDialect())).append(" IS NULL");
                     } else {
-                        builder.append(DBUtil.wrap(column, this.dialect())).append(" = ?");
+                        builder.append(DBUtil.wrap(column, this.getDialect())).append(" = ?");
                     }
                 }
                 int index = 1;
@@ -5111,7 +5111,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                 }
             } else {
                 OracleRecordPrimaryKey primaryKey = (OracleRecordPrimaryKey) param.getPrimaryKey();
-                builder.append(DBUtil.wrap(primaryKey.getColumnName(), this.dialect())).append(" = ?");
+                builder.append(DBUtil.wrap(primaryKey.getColumnName(), this.getDialect())).append(" = ?");
                 String sql = builder.toString();
                 DBUtil.printInfo(sql, recordData);
                 try (PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -5211,7 +5211,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             Connection connection = this.connection(null, schema);
             StringBuilder builder = new StringBuilder();
             builder.append("DELETE FROM ")
-                    .append(DBUtil.wrap(schema, tableName, this.dialect()))
+                    .append(DBUtil.wrap(schema, tableName, this.getDialect()))
                     .append(" WHERE ");
             if (param.getPrimaryKey() == null) {
                 DBRecordData recordData = param.getRecord();
@@ -5223,10 +5223,10 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                         builder.append(" AND ");
                     }
                     if (recordData.hasValue(colName)) {
-                        builder.append(DBUtil.wrap(colName, this.dialect()))
+                        builder.append(DBUtil.wrap(colName, this.getDialect()))
                                 .append(" = ?");
                     } else {
-                        builder.append(DBUtil.wrap(colName, this.dialect()))
+                        builder.append(DBUtil.wrap(colName, this.getDialect()))
                                 .append(" IS NULL");
                     }
                 }
@@ -5241,7 +5241,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                 updateCount = DBUtil.executeUpdate(statement);
             } else {
                 OracleRecordPrimaryKey primaryKey = (OracleRecordPrimaryKey) param.getPrimaryKey();
-                builder.append(DBUtil.wrap(primaryKey.getColumnName(), this.dialect()))
+                builder.append(DBUtil.wrap(primaryKey.getColumnName(), this.getDialect()))
                         .append(" = ?");
                 String sql = builder.toString();
                 this.printSql(sql);
@@ -5517,7 +5517,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     @Override
     public void printSql(String sql) {
         DBUtil.printSql(sql);
-        String compressedSql = DBSqlParser.compressSql(sql, this.dialect());
+        String compressedSql = DBSqlParser.compressSql(sql, this.getDialect());
         ShellEventUtil.printSql(compressedSql, this.shellConnect);
     }
 

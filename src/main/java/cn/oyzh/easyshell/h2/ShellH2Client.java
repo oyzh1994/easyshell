@@ -133,7 +133,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public DBDialect dialect() {
+    public DBDialect getDialect() {
         return DBDialect.H2;
     }
 
@@ -2476,7 +2476,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
 
     //    @Override
     //    public void dropIndex(String database, String schema, String indexName) {
-    //        String sql = "DROP INDEX " + DBUtil.wrap(database, schema, indexName, this.dialect());
+    //        String sql = "DROP INDEX " + DBUtil.wrap(database, schema, indexName, this.getDialect());
     //        this.executeIndexSql(database, schema, List.of(sql));
     //    }
 
@@ -3676,7 +3676,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         String failedSql = null;
         try {
             this.printSql(sql);
-            List<String> sqlList = DBSqlParser.parseSql(sql, this.dialect());
+            List<String> sqlList = DBSqlParser.parseSql(sql, this.getDialect());
             schema = this.schemaName(dbName, schema);
             connection = this.connection(dbName, schema);
             oldSchema = connection.getSchema();
@@ -3767,7 +3767,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param schema 参数
      */
     private void enrichExecuteResult(ShellH2ExecuteResult result, String sql, String schema) {
-        result.setFullColumn(new DBBaseSqlParser(sql, this.dialect()).isFullColumn(sql));
+        result.setFullColumn(new DBBaseSqlParser(sql, this.getDialect()).isFullColumn(sql));
         String tableName = result.tableName();
         if (StringUtil.isBlank(tableName)) {
             return;
@@ -3799,7 +3799,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         boolean failed = false;
         try {
             this.printSql(sql);
-            List<String> sqlList = DBSqlParser.parseSql(sql, this.dialect());
+            List<String> sqlList = DBSqlParser.parseSql(sql, this.getDialect());
             connection = this.connection();
             oldAutoCommit = connection.getAutoCommit();
             transactional = oldAutoCommit
@@ -3877,7 +3877,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     public DBQueryResults<ShellH2ExecuteResult> explainSql(String database, String schema, String sql) {
         String scope = this.schemaName(database, schema);
         DBQueryResults<ShellH2ExecuteResult> results = new DBQueryResults<>();
-        List<String> sqlList = DBSqlParser.parseSql(sql, this.dialect());
+        List<String> sqlList = DBSqlParser.parseSql(sql, this.getDialect());
         for (String statement : sqlList) {
             if (StringUtil.isBlank(statement)) {
                 continue;
@@ -3954,7 +3954,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     @Override
     public void printSql(String sql) {
         DBUtil.printSql(sql);
-        String compressedSql = DBSqlParser.compressSql(sql, this.dialect());
+        String compressedSql = DBSqlParser.compressSql(sql, this.getDialect());
         ShellEventUtil.printSql(compressedSql, this.shellConnect);
     }
 

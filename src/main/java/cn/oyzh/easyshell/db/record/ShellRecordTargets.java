@@ -549,7 +549,7 @@ public final class ShellRecordTargets {
         }
 
         @Override
-        public DBDialect dialect() {
+        public DBDialect getDialect() {
             return this.dialect;
         }
 

@@ -117,7 +117,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public DBDialect dialect() {
+    public DBDialect getDialect() {
         return DBDialect.SQLITE;
     }
 
@@ -1220,7 +1220,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     //     */
     //    public void dropIndex(String database, String schema, String indexName, String tableName) {
     //        String dbName = this.databaseName(database, schema);
-    //        String sql = "DROP INDEX " + DBUtil.wrap(indexName, this.dialect());
+    //        String sql = "DROP INDEX " + DBUtil.wrap(indexName, this.getDialect());
     //        this.executeIndexSql(dbName, null, List.of(sql));
     //    }
     //
@@ -1235,7 +1235,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     //    @Override
     //    public void dropIndex(String database, String schema, String indexName) {
     //        String dbName = this.databaseName(database, schema);
-    //        String sql = "DROP INDEX " + DBUtil.wrap(indexName, this.dialect());
+    //        String sql = "DROP INDEX " + DBUtil.wrap(indexName, this.getDialect());
     //        this.executeIndexSql(dbName, null, List.of(sql));
     //    }
 
@@ -1256,14 +1256,14 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     // 已停用：零散参数不可控，删除触发器统一使用 dropTrigger(DBTrigger)
     //    public void dropTrigger(String database, String schema, String triggerName, String tableName) {
     //        String scope = this.databaseName(database, schema);
-    //        String sql = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(triggerName, this.dialect());
+    //        String sql = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(triggerName, this.getDialect());
     //        this.executeTriggerSql(scope, null, List.of(sql));
     //    }
 
     @Override
     public void dropTrigger(DBTrigger trigger) {
         String scope = this.databaseName(trigger.getDbName(), trigger.getSchema());
-        String sql = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(trigger.getName(), this.dialect());
+        String sql = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(trigger.getName(), this.getDialect());
         this.executeTriggerSql(scope, null, List.of(sql));
     }
 
@@ -2165,7 +2165,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         String failedSql = null;
         try {
             this.printSql(sql);
-            List<String> sqlList = DBSqlParser.parseSql(sql, this.dialect());
+            List<String> sqlList = DBSqlParser.parseSql(sql, this.getDialect());
             connection = this.connection(database, schema);
             oldAutoCommit = connection.getAutoCommit();
             transactional = oldAutoCommit
@@ -2252,7 +2252,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     //        String failedSql = null;
     //        try {
     //            this.printSql(sql);
-    //            List<String> sqlList = DBSqlParser.parseSql(sql, this.dialect());
+    //            List<String> sqlList = DBSqlParser.parseSql(sql, this.getDialect());
     //            connection = this.connection();
     //            oldAutoCommit = connection.getAutoCommit();
     //            transactional = oldAutoCommit
@@ -2332,7 +2332,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param sql    SQL
      */
     private void enrichExecuteResult(ShellSQLiteExecuteResult result, String sql) {
-        result.setFullColumn(new DBBaseSqlParser(sql, this.dialect()).isFullColumn(sql));
+        result.setFullColumn(new DBBaseSqlParser(sql, this.getDialect()).isFullColumn(sql));
         String tableName = result.tableName();
         if (StringUtil.isBlank(tableName)) {
             return;
@@ -2364,7 +2364,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         boolean failed = false;
         try {
             this.printSql(sql);
-            List<String> sqlList = DBSqlParser.parseSql(sql, this.dialect());
+            List<String> sqlList = DBSqlParser.parseSql(sql, this.getDialect());
             connection = this.connection();
             oldAutoCommit = connection.getAutoCommit();
             transactional = oldAutoCommit
@@ -2446,7 +2446,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      */
     public DBQueryResults<ShellSQLiteExecuteResult> explainSql(String sql) {
         DBQueryResults<ShellSQLiteExecuteResult> results = new DBQueryResults<>();
-        List<String> sqlList = DBSqlParser.parseSql(sql, this.dialect());
+        List<String> sqlList = DBSqlParser.parseSql(sql, this.getDialect());
         for (String statement : sqlList) {
             if (StringUtil.isBlank(statement)) {
                 continue;
@@ -2689,7 +2689,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     @Override
     public void printSql(String sql) {
         DBUtil.printSql(sql);
-        String compressedSql = DBSqlParser.compressSql(sql, this.dialect());
+        String compressedSql = DBSqlParser.compressSql(sql, this.getDialect());
         ShellEventUtil.printSql(compressedSql, this.shellConnect);
     }
 

@@ -563,7 +563,7 @@ public class SqlServerDataWorkflowUiIntegrationTest {
                 + " ([id],[name],[amount],[memo],[flag]) VALUES (60, N'zeta', 1, N'm', 1)");
         // 夹具触发器 trg_order 与新触发器各写一条
         assertEquals("2", query("SELECT COUNT(*) FROM " + qualified(AUDIT)));
-        DBTrigger dropTrigger = new DBTriggerBase(client.dialect());
+        DBTrigger dropTrigger = new DBTriggerBase(client.getDialect());
         dropTrigger.setDbName(DATABASE);
         dropTrigger.setSchema(SCHEMA);
         dropTrigger.setName("trg_life");
@@ -587,7 +587,7 @@ public class SqlServerDataWorkflowUiIntegrationTest {
             rejected = true;
         }
         assertTrue("unique index must reject duplicate name", rejected);
-        DBIndex cloneIndex = new DBIndexBase(client.dialect());
+        DBIndex cloneIndex = new DBIndexBase(client.getDialect());
         cloneIndex.setDbName(DATABASE);
         cloneIndex.setSchema(SCHEMA);
         cloneIndex.setName("ux_life_name_clone");
@@ -624,7 +624,7 @@ public class SqlServerDataWorkflowUiIntegrationTest {
         execute("DELETE FROM " + qualified(AUDIT));
         execute("DROP VIEW IF EXISTS " + qualified("v_life_clone"));
         execute("DROP VIEW IF EXISTS " + qualified("v_life_renamed"));
-        DBIndex index = new DBIndexBase(client.dialect());
+        DBIndex index = new DBIndexBase(client.getDialect());
         index.setDbName(DATABASE);
         index.setSchema(SCHEMA);
         index.setName("ux_life_name");

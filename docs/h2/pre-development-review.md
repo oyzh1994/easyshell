@@ -36,7 +36,7 @@
 | 连接树传输入口 | `trees/connect/ShellConnectTreeItem.java:179/400` | 新增 `isH2Type()` 分支 |
 | 主标签页分派 | `tabs/ShellTabPane.java:376-377` | 新增 `ShellH2Tab.of(connect)` 分支 |
 | LLM 类型提示 | `internal/ShellLLMTools.java:724/726/1254/1694/1704` | 新增 `h2` 类型提示、版本探测（`org.h2.Driver` 包内版本）与 host 必填豁免 |
-| 方言事件过滤 | 各订阅点 `event.dialect() != DBDialect.SQLITE` 判断 | 无需改动（H2 事件为独立类型） |
+| 方言事件过滤 | 各订阅点 `event.getDialect() != DBDialect.SQLITE` 判断 | 无需改动（H2 事件为独立类型） |
 | sync/store | 无需改动 | 无需改动（按连接通用处理） |
 | changes/README | `changes/v1.2.8.md`、README 协议清单 | 完成后补充条目 |
 

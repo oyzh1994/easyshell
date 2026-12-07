@@ -116,7 +116,7 @@ public class ShellDBQueryMainTabController extends RichTabController {
         // target.activateIndex();
         // 创建查询编辑器
         this.queryArea = target.newQueryEditor();
-        this.queryArea.setDialect(target.dialect());
+        this.queryArea.setDialect(target.getDialect());
         FlexUtil.flexWidth(this.queryArea, "100%");
         this.splitPane.getItems().add(0, this.queryArea);
         this.queryArea.setOnKeyPressed(this::queryKeyPressed);
@@ -195,7 +195,7 @@ public class ShellDBQueryMainTabController extends RichTabController {
             DBQueryResults<? extends DBQueryResult> results = this.target.executeSql(sql);
             this.clearTabs();
             int showType = 1;
-            this.infoTab.init(results, this.target.dialect());
+            this.infoTab.init(results, this.target.getDialect());
             if (!results.isEmpty()) {
                 int index = 1;
                 for (DBQueryResult result : results.getResults()) {
@@ -232,7 +232,7 @@ public class ShellDBQueryMainTabController extends RichTabController {
             DBQueryResults<? extends DBQueryResult> results = this.target.explainSql(sql);
             this.clearTabs();
             int showType = 1;
-            this.infoTab.init(results, this.target.dialect());
+            this.infoTab.init(results, this.target.getDialect());
             if (!results.isEmpty()) {
                 int index = 1;
                 for (DBQueryResult result : results.getResults()) {

@@ -532,7 +532,7 @@ public class MysqlDataWorkflowUiIntegrationTest {
         }
         assertTrue("unique index must reject duplicate name", rejected);
 
-        DBIndex cloneIndex = new DBIndexBase(client.dialect());
+        DBIndex cloneIndex = new DBIndexBase(client.getDialect());
         cloneIndex.setDbName(DATABASE);
         cloneIndex.setName("idx_life_name_clone");
         cloneIndex.setTableName(TABLE);
@@ -591,7 +591,7 @@ public class MysqlDataWorkflowUiIntegrationTest {
                 "DELETE FROM `" + TABLE + "` WHERE `id` IN (91, 92, 93, 95)");
         client.executeSqlSimple(DATABASE, null, "DROP VIEW IF EXISTS `v_life_clone`");
         client.executeSqlSimple(DATABASE, null, "DROP VIEW IF EXISTS `v_life_renamed`");
-        DBIndex index = new DBIndexBase(client.dialect());
+        DBIndex index = new DBIndexBase(client.getDialect());
         index.setDbName(DATABASE);
         index.setName("idx_life_name");
         index.setTableName(TABLE);

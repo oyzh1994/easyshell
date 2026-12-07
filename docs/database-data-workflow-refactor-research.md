@@ -521,7 +521,7 @@ UI 使用：
 
 ViewFactory 内部：
 
-1. 从客户端读取 `dialect()`。
+1. 从客户端读取 `getDialect()`。
 2. 从 Registry 解析 capability。
 3. 构造 `ShellDataSourceContext`。
 4. 把上下文作为 Stage 属性传给通用 Controller。
@@ -668,7 +668,7 @@ ZK：
 - 页面：先建立 5 个通用核心 FXML，Redis/Valkey 与 ZK 允许在 `fxml/db/data` 下拥有少量变体。
 - Controller：关系型与 Mongo 共用，KeyValue 共用，ZK 使用节点型通用 Controller。
 - 能力注册：放在 `cn.oyzh.easyshell.db.data`。
-- 方言：使用实际客户端 `dialect()`，封装为源/目标数据上下文。
+- 方言：使用实际客户端 `getDialect()`，封装为源/目标数据上下文。
 - Transport：第一阶段只支持同方言，并明确报错。
 - Handler：先统一 UI 与工作流，再逐步抽表格级公共逻辑，保留对象级策略。
 

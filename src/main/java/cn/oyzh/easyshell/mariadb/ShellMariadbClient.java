@@ -154,7 +154,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public DBDialect dialect() {
+    public DBDialect getDialect() {
         return DBDialect.MARIADB;
     }
 
@@ -448,12 +448,12 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         MariadbDatabase db = (MariadbDatabase) database;
         try {
             StringBuilder builder = new StringBuilder("CREATE DATABASE ");
-            builder.append(DBUtil.wrap(db.getName(), this.dialect()));
+            builder.append(DBUtil.wrap(db.getName(), this.getDialect()));
             if (StringUtil.isNotBlank(db.getCharset())) {
-                builder.append(" CHARACTER SET ").append(DBUtil.wrapData(db.getCharset(), this.dialect()));
+                builder.append(" CHARACTER SET ").append(DBUtil.wrapData(db.getCharset(), this.getDialect()));
             }
             if (StringUtil.isNotBlank(db.getCollation())) {
-                builder.append(" COLLATE ").append(DBUtil.wrapData(db.getCollation(), this.dialect()));
+                builder.append(" COLLATE ").append(DBUtil.wrapData(db.getCollation(), this.getDialect()));
             }
             String sql = builder.toString();
             this.printSql(sql);
@@ -480,12 +480,12 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             if (db.getCharset() == null && db.getCollation() == null) {
                 return true;
             }
-            StringBuilder builder = new StringBuilder("ALTER DATABASE ").append(DBUtil.wrap(db.getName(), this.dialect()));
+            StringBuilder builder = new StringBuilder("ALTER DATABASE ").append(DBUtil.wrap(db.getName(), this.getDialect()));
             if (db.getCharset() != null) {
-                builder.append(" CHARACTER SET ").append(DBUtil.wrapData(db.getCharset(), this.dialect()));
+                builder.append(" CHARACTER SET ").append(DBUtil.wrapData(db.getCharset(), this.getDialect()));
             }
             if (db.getCollation() != null) {
-                builder.append(" COLLATE ").append(DBUtil.wrapData(db.getCollation(), this.dialect()));
+                builder.append(" COLLATE ").append(DBUtil.wrapData(db.getCollation(), this.getDialect()));
             }
             String sql = builder.toString();
             this.printSql(sql);
@@ -501,7 +501,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     @Override
     public boolean dropDatabase(String dbName) {
         try {
-            String sql = "DROP DATABASE IF EXISTS " + DBUtil.wrap(dbName, this.dialect());
+            String sql = "DROP DATABASE IF EXISTS " + DBUtil.wrap(dbName, this.getDialect());
             this.printSql(sql);
             Statement statement = this.connection().createStatement();
             statement.executeUpdate(sql);
@@ -784,9 +784,9 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         String dbName = this.scopeOf(database, schema);
         try {
             StringBuilder builder = new StringBuilder("RENAME TABLE ");
-            builder.append(DBUtil.wrap(dbName, oldTableName, this.dialect()))
+            builder.append(DBUtil.wrap(dbName, oldTableName, this.getDialect()))
                     .append(" TO ")
-                    .append(DBUtil.wrap(dbName, newTableName, this.dialect()));
+                    .append(DBUtil.wrap(dbName, newTableName, this.getDialect()));
             String sql = builder.toString();
             Connection connection = this.connection(database, schema);
             Statement statement = connection.createStatement();
@@ -858,8 +858,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             Connection connection = this.connection(database, schema);
 
             // 克隆基本的表结构
-            String sql = "CREATE TABLE " + DBUtil.wrap(dbName, newTableName, this.dialect())
-                    + " LIKE " + DBUtil.wrap(dbName, tableName, this.dialect());
+            String sql = "CREATE TABLE " + DBUtil.wrap(dbName, newTableName, this.getDialect())
+                    + " LIKE " + DBUtil.wrap(dbName, tableName, this.getDialect());
             this.printSql(sql);
             PreparedStatement stmt = connection.prepareStatement(sql);
             stmt.execute();
@@ -880,8 +880,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
 
             // 克隆数据
             if (includeRecord) {
-                sql = "INSERT INTO " + DBUtil.wrap(dbName, newTableName, this.dialect())
-                        + " SELECT * FROM " + DBUtil.wrap(dbName, tableName, this.dialect());
+                sql = "INSERT INTO " + DBUtil.wrap(dbName, newTableName, this.getDialect())
+                        + " SELECT * FROM " + DBUtil.wrap(dbName, tableName, this.getDialect());
                 this.printSql(sql);
                 stmt = connection.prepareStatement(sql);
                 stmt.execute();
@@ -899,7 +899,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         String dbName = this.scopeOf(database, schema);
         try {
             Statement statement = this.connection(database, schema).createStatement();
-            String sql = "DELETE FROM " + DBUtil.wrap(dbName, tableName, this.dialect());
+            String sql = "DELETE FROM " + DBUtil.wrap(dbName, tableName, this.getDialect());
             this.printSql(sql);
             statement.executeUpdate(sql);
             IOUtil.close(statement);
@@ -914,7 +914,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         String dbName = this.scopeOf(database, schema);
         try {
             Statement statement = this.connection(database, schema).createStatement();
-            String sql = "TRUNCATE TABLE " + DBUtil.wrap(dbName, tableName, this.dialect());
+            String sql = "TRUNCATE TABLE " + DBUtil.wrap(dbName, tableName, this.getDialect());
             this.printSql(sql);
             statement.executeUpdate(sql);
             IOUtil.close(statement);
@@ -929,7 +929,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         String dbName = this.scopeOf(database, schema);
         try {
             Statement statement = this.connection(database, schema).createStatement();
-            String sql = "DROP TABLE " + DBUtil.wrap(dbName, tableName, this.dialect());
+            String sql = "DROP TABLE " + DBUtil.wrap(dbName, tableName, this.getDialect());
             this.printSql(sql);
             statement.executeUpdate(sql);
             IOUtil.close(statement);
@@ -947,7 +947,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         String dbName = this.scopeOf(database, schema);
         try {
             Connection connection = this.connection(database, schema);
-            String sql = "SHOW CREATE TABLE " + DBUtil.wrap(tableName, this.dialect());
+            String sql = "SHOW CREATE TABLE " + DBUtil.wrap(tableName, this.getDialect());
             this.printSql(sql);
             Statement stmt = connection.createStatement();
             ResultSet resultSet = stmt.executeQuery(sql);
@@ -1357,7 +1357,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         //            IOUtil.close(resultSet);
         //            IOUtil.close(statement);
         //
-        //            sql = "SELECT * FROM " + DBUtil.wrap(dbName, viewName, this.dialect()) + " LIMIT 1";
+        //            sql = "SELECT * FROM " + DBUtil.wrap(dbName, viewName, this.getDialect()) + " LIMIT 1";
         //            this.printSql(sql);
         //            PreparedStatement statement1 = this.connection(database, schema).prepareStatement(sql);
         //            ResultSet resultSet1 = statement1.executeQuery();
@@ -1398,7 +1398,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             List<? extends DBColumn> columns = param.getColumns();
             Connection connection = this.connection(dbName, null);
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
-            builder.append(DBUtil.wrap(dbName, viewName, this.dialect()));
+            builder.append(DBUtil.wrap(dbName, viewName, this.getDialect()));
             String filterCondition = DBUtil.buildCondition(filters);
             if (StringUtil.isNotBlank(filterCondition)) {
                 builder.append(" WHERE ").append(filterCondition);
@@ -1498,8 +1498,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         String dbName = this.scopeOf(database, schema);
         String sql = this.showCreateView(dbName, null, viewName);
         try {
-            sql = sql.replace("VIEW " + DBUtil.wrap(viewName, this.dialect()), "VIEW " + DBUtil.wrap(newViewName, this.dialect()));
-            sql = sql.replace("VIEW " + DBUtil.wrap(dbName, viewName, this.dialect()), "VIEW " + DBUtil.wrap(dbName, newViewName, this.dialect()));
+            sql = sql.replace("VIEW " + DBUtil.wrap(viewName, this.getDialect()), "VIEW " + DBUtil.wrap(newViewName, this.getDialect()));
+            sql = sql.replace("VIEW " + DBUtil.wrap(dbName, viewName, this.getDialect()), "VIEW " + DBUtil.wrap(dbName, newViewName, this.getDialect()));
             this.printSql(sql);
             Connection connection = this.connection(database, schema);
             PreparedStatement stmt = connection.prepareStatement(sql);
@@ -1519,7 +1519,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     @Override
     public void dropView(DBView view) {
         String dbName = this.scopeOf(view.getDbName(), view.getSchema());
-        String sql = "DROP VIEW IF EXISTS " + DBUtil.wrap(dbName, view.getName(), this.dialect());
+        String sql = "DROP VIEW IF EXISTS " + DBUtil.wrap(dbName, view.getName(), this.getDialect());
         this.executeSqlSimple(dbName, null, sql);
     }
 
@@ -1531,7 +1531,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         String dbName = this.scopeOf(database, schema);
         try {
             Connection connection = this.connection(database, schema);
-            String sql = "SHOW CREATE VIEW " + DBUtil.wrap(viewName, this.dialect());
+            String sql = "SHOW CREATE VIEW " + DBUtil.wrap(viewName, this.getDialect());
             this.printSql(sql);
             Statement statement = connection.createStatement();
             ResultSet resultSet = statement.executeQuery(sql);
@@ -1690,7 +1690,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             String tableName = param.getTableName();
             DBColumns<MariadbColumn> columns = new DBColumns<>();
             Connection connection = this.connection(dbName, null);
-            String sql = "SHOW FULL COLUMNS FROM " + DBUtil.wrap(dbName, tableName, this.dialect());
+            String sql = "SHOW FULL COLUMNS FROM " + DBUtil.wrap(dbName, tableName, this.getDialect());
             PreparedStatement statement = connection.prepareStatement(sql);
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
@@ -1938,7 +1938,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         try {
             Connection connection = this.connection(dbName, schema);
             String sql = "SHOW INDEX FROM "
-                    + DBUtil.wrap(dbName, tableName, this.dialect())
+                    + DBUtil.wrap(dbName, tableName, this.getDialect())
                     + " WHERE Key_name = 'PRIMARY'";
             PreparedStatement stmt = connection.prepareStatement(sql);
             ResultSet resultSet = stmt.executeQuery();
@@ -1968,7 +1968,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     //        try {
     //            Connection connection = this.connection(database, schema);
     //            Statement statement = connection.createStatement();
-    //            String sql = "SHOW INDEX FROM " + DBUtil.wrap(dbName, tableName, this.dialect());
+    //            String sql = "SHOW INDEX FROM " + DBUtil.wrap(dbName, tableName, this.getDialect());
     //            this.printSql(sql);
     //            ResultSet resultSet = statement.executeQuery(sql);
     //            // 打印元数据
@@ -2110,12 +2110,12 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                 builder.append(typeName).append(" ");
             }
             builder.append("INDEX ")
-                    .append(DBUtil.wrap(index.getName(), this.dialect()))
+                    .append(DBUtil.wrap(index.getName(), this.getDialect()))
                     .append(" ON ")
-                    .append(DBUtil.wrap(dbName, index.getTableName(), this.dialect()))
+                    .append(DBUtil.wrap(dbName, index.getTableName(), this.getDialect()))
                     .append(" (");
             for (DBIndexColumn column : index.getColumns()) {
-                builder.append(DBUtil.wrap(column.getColumnName(), this.dialect()));
+                builder.append(DBUtil.wrap(column.getColumnName(), this.getDialect()));
                 if (column.getSubPart() != null && column.getSubPart() > 0) {
                     builder.append("(").append(column.getSubPart()).append(")");
                 }
@@ -2129,7 +2129,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             }
             // 索引注释
             if (StringUtil.isNotBlank(index.getComment())) {
-                builder.append(" COMMENT ").append(DBUtil.wrapData(index.getComment(), this.dialect()));
+                builder.append(" COMMENT ").append(DBUtil.wrapData(index.getComment(), this.getDialect()));
             }
             return builder.toString();
         } catch (Exception ex) {
@@ -2339,7 +2339,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         String triggerName = trigger.getName();
         String tableName = trigger.getTableName();
         String scope = this.scopeOf(database, schema);
-        String sql = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(scope, triggerName, this.dialect());
+        String sql = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(scope, triggerName, this.getDialect());
         this.executeTriggerSql(scope, null, List.of(sql));
     }
 
@@ -2351,7 +2351,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         String dbName = this.scopeOf(database, schema);
         try {
             Connection connection = this.connection(database, schema);
-            String sql = "SHOW CREATE TRIGGER " + DBUtil.wrap(triggerName, this.dialect());
+            String sql = "SHOW CREATE TRIGGER " + DBUtil.wrap(triggerName, this.getDialect());
             this.printSql(sql);
             Statement statement = connection.createStatement();
             // 执行SQL查询并获取结果集
@@ -2832,8 +2832,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         String dbName = this.scopeOf(database, schema);
         String sql = this.showCreateFunction(dbName, null, functionName);
         try {
-            sql = sql.replace("FUNCTION " + DBUtil.wrap(functionName, this.dialect()), "FUNCTION " + DBUtil.wrap(newFunctionName, this.dialect()));
-            sql = sql.replace("FUNCTION " + DBUtil.wrap(dbName, functionName, this.dialect()), "FUNCTION " + DBUtil.wrap(dbName, newFunctionName, this.dialect()));
+            sql = sql.replace("FUNCTION " + DBUtil.wrap(functionName, this.getDialect()), "FUNCTION " + DBUtil.wrap(newFunctionName, this.getDialect()));
+            sql = sql.replace("FUNCTION " + DBUtil.wrap(dbName, functionName, this.getDialect()), "FUNCTION " + DBUtil.wrap(dbName, newFunctionName, this.getDialect()));
             this.printSql(sql);
             Connection connection = this.connection(database, schema);
             PreparedStatement stmt = connection.prepareStatement(sql);
@@ -2850,8 +2850,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         String dbName = this.scopeOf(database, schema);
         String sql = this.showCreateProcedure(dbName, null, procedureName);
         try {
-            sql = sql.replace("PROCEDURE " + DBUtil.wrap(procedureName, this.dialect()), "PROCEDURE " + DBUtil.wrap(newProcedureName, this.dialect()));
-            sql = sql.replace("PROCEDURE " + DBUtil.wrap(dbName, procedureName, this.dialect()), "PROCEDURE " + DBUtil.wrap(dbName, newProcedureName, this.dialect()));
+            sql = sql.replace("PROCEDURE " + DBUtil.wrap(procedureName, this.getDialect()), "PROCEDURE " + DBUtil.wrap(newProcedureName, this.getDialect()));
+            sql = sql.replace("PROCEDURE " + DBUtil.wrap(dbName, procedureName, this.getDialect()), "PROCEDURE " + DBUtil.wrap(dbName, newProcedureName, this.getDialect()));
             this.printSql(sql);
             Connection connection = this.connection(database, schema);
             PreparedStatement stmt = connection.prepareStatement(sql);
@@ -2867,7 +2867,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     public void dropFunction(DBFunction function) throws Exception {
         String dbName = this.scopeOf(function.getDbName(), function.getSchema());
         try {
-            String sql = "DROP FUNCTION IF EXISTS " + DBUtil.wrap(dbName, function.getName(), this.dialect());
+            String sql = "DROP FUNCTION IF EXISTS " + DBUtil.wrap(dbName, function.getName(), this.getDialect());
             this.printSql(sql);
             Statement statement = this.connection(dbName, null).createStatement();
             statement.executeUpdate(sql);
@@ -2882,7 +2882,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     public void dropProcedure(DBProcedure procedure) throws Exception {
         String dbName = this.scopeOf(procedure.getDbName(), procedure.getSchema());
         try {
-            String sql = "DROP PROCEDURE IF EXISTS " + DBUtil.wrap(dbName, procedure.getName(), this.dialect());
+            String sql = "DROP PROCEDURE IF EXISTS " + DBUtil.wrap(dbName, procedure.getName(), this.getDialect());
             this.printSql(sql);
             Statement statement = this.connection(dbName, null).createStatement();
             statement.executeUpdate(sql);
@@ -2901,7 +2901,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         String dbName = this.scopeOf(database, schema);
         try {
             Connection connection = this.connection(database, schema);
-            String sql = "SHOW CREATE FUNCTION " + DBUtil.wrap(functionName, this.dialect());
+            String sql = "SHOW CREATE FUNCTION " + DBUtil.wrap(functionName, this.getDialect());
             this.printSql(sql);
             Statement statement = connection.createStatement();
             ResultSet resultSet = statement.executeQuery(sql);
@@ -2926,7 +2926,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         String dbName = this.scopeOf(database, schema);
         try {
             Connection connection = this.connection(database, schema);
-            String sql = "SHOW CREATE PROCEDURE " + DBUtil.wrap(procedureName, this.dialect());
+            String sql = "SHOW CREATE PROCEDURE " + DBUtil.wrap(procedureName, this.getDialect());
             this.printSql(sql);
             Statement statement = connection.createStatement();
             ResultSet resultSet = statement.executeQuery(sql);
@@ -3077,9 +3077,9 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             Connection connection = this.connection(dbName, null);
             MariadbRecordPrimaryKey primaryKey = (MariadbRecordPrimaryKey) param.getPrimaryKey();
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
-            builder.append(DBUtil.wrap(dbName, tableName, this.dialect()))
+            builder.append(DBUtil.wrap(dbName, tableName, this.getDialect()))
                     .append(" WHERE ")
-                    .append(DBUtil.wrap(primaryKey.getColumnName(), this.dialect()))
+                    .append(DBUtil.wrap(primaryKey.getColumnName(), this.getDialect()))
                     .append(" = ?");
             String sql = builder.toString();
             this.printSql(sql);
@@ -3116,7 +3116,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         try {
             Connection connection = this.connection(param.getDbName(), null);
             StringBuilder builder = new StringBuilder("SELECT COUNT(*) FROM ");
-            builder.append(DBUtil.wrap(param.getDbName(), param.getTableName(), this.dialect()));
+            builder.append(DBUtil.wrap(param.getDbName(), param.getTableName(), this.getDialect()));
             String filterCondition = DBUtil.buildCondition(param.getFilters());
             if (StringUtil.isNotBlank(filterCondition)) {
                 builder.append(" WHERE ").append(filterCondition);
@@ -3144,7 +3144,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         try {
             Connection connection = this.connection(param.getDbName(), null);
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
-            builder.append(DBUtil.wrap(param.getDbName(), param.getTableName(), this.dialect()));
+            builder.append(DBUtil.wrap(param.getDbName(), param.getTableName(), this.getDialect()));
             String filterCondition = DBUtil.buildCondition(param.getFilters());
             if (StringUtil.isNotBlank(filterCondition)) {
                 builder.append(" WHERE ").append(filterCondition);
@@ -3198,11 +3198,11 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         try {
             StringBuilder builder = new StringBuilder();
             builder.append("INSERT INTO ")
-                    .append(DBUtil.wrap(param.getDbName(), param.getTableName(), this.dialect()))
+                    .append(DBUtil.wrap(param.getDbName(), param.getTableName(), this.getDialect()))
                     .append("(");
             List<String> columnNames = new ArrayList<>(param.getRecord().columns());
             for (String column : columnNames) {
-                builder.append(DBUtil.wrap(column, this.dialect())).append(",");
+                builder.append(DBUtil.wrap(column, this.getDialect())).append(",");
             }
             StringUtil.deleteLast(builder);
             builder.append(")");
@@ -3251,13 +3251,13 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             List<String> updateColumns = new ArrayList<>(recordData.columns());
             StringBuilder builder = new StringBuilder();
             builder.append("UPDATE ")
-                    .append(DBUtil.wrap(dbName, tableName, this.dialect()))
+                    .append(DBUtil.wrap(dbName, tableName, this.getDialect()))
                     .append(" SET ");
             for (String column : updateColumns) {
                 if (recordData.isTypeGeometry(column)) {
-                    builder.append(DBUtil.wrap(column, this.dialect())).append(" = ST_GeomFromText(?),");
+                    builder.append(DBUtil.wrap(column, this.getDialect())).append(" = ST_GeomFromText(?),");
                 } else {
-                    builder.append(DBUtil.wrap(column, this.dialect())).append(" = ?,");
+                    builder.append(DBUtil.wrap(column, this.getDialect())).append(" = ?,");
                 }
             }
             builder.deleteCharAt(builder.length() - 1);
@@ -3274,7 +3274,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                     } else {
                         builder.append(" AND ");
                     }
-                    builder.append(DBUtil.wrap(column, this.dialect())).append(" = ?");
+                    builder.append(DBUtil.wrap(column, this.getDialect())).append(" = ?");
                 }
                 builder.append(" LIMIT 1");
                 int index = 1;
@@ -3293,7 +3293,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                 IOUtil.close(statement);
             } else {
                 MariadbRecordPrimaryKey primaryKey = (MariadbRecordPrimaryKey) param.getPrimaryKey();
-                builder.append(DBUtil.wrap(primaryKey.getColumnName(), this.dialect())).append(" = ?");
+                builder.append(DBUtil.wrap(primaryKey.getColumnName(), this.getDialect())).append(" = ?");
                 builder.append(" LIMIT 1");
                 String sql = builder.toString();
                 this.printSql(sql);
@@ -3327,7 +3327,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             Connection connection = this.connection(dbName, null);
             StringBuilder builder = new StringBuilder();
             builder.append("DELETE FROM ")
-                    .append(DBUtil.wrap(dbName, tableName, this.dialect()))
+                    .append(DBUtil.wrap(dbName, tableName, this.getDialect()))
                     .append(" WHERE ");
             if (param.getPrimaryKey() == null) {
                 DBRecordData recordData = param.getRecord();
@@ -3338,7 +3338,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                     } else {
                         builder.append(" AND ");
                     }
-                    builder.append(DBUtil.wrap(colName, this.dialect()))
+                    builder.append(DBUtil.wrap(colName, this.getDialect()))
                             .append(" = ?");
                 }
                 builder.append(" LIMIT 1");
@@ -3353,7 +3353,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                 updateCount = DBUtil.executeUpdate(statement);
             } else {
                 MariadbRecordPrimaryKey primaryKey = (MariadbRecordPrimaryKey) param.getPrimaryKey();
-                builder.append(DBUtil.wrap(primaryKey.getColumnName(), this.dialect()))
+                builder.append(DBUtil.wrap(primaryKey.getColumnName(), this.getDialect()))
                         .append(" = ?");
                 String sql = builder.toString();
                 this.printSql(sql);
@@ -3422,7 +3422,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         result.setContent(sql);
         try {
             this.printSql(sql);
-            DBSqlParser parser = DBSqlParser.getParser(sql, this.dialect());
+            DBSqlParser parser = DBSqlParser.getParser(sql, this.getDialect());
             String execSql = parser.parseSingleSql();
             connection = this.connection(dbName, null);
             Statement statement = connection.createStatement();
@@ -3463,7 +3463,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         Connection connection = null;
         try {
             this.printSql(sql);
-            DBSqlParser parser = DBSqlParser.getParser(sql, this.dialect());
+            DBSqlParser parser = DBSqlParser.getParser(sql, this.getDialect());
             List<String> list = parser.parseSql();
             connection = this.connection(database, schema);
             connection.setAutoCommit(false);
@@ -3508,7 +3508,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         Connection connection = null;
         try {
             this.printSql(sql);
-            DBSqlParser parser = DBSqlParser.getParser(sql, this.dialect());
+            DBSqlParser parser = DBSqlParser.getParser(sql, this.getDialect());
             List<String> list = parser.parseSql();
             connection = this.connection(dbName, null);
             connection.setAutoCommit(false);
@@ -3601,7 +3601,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     @Override
     public void printSql(String sql) {
         DBUtil.printSql(sql);
-        String compressedSql = DBSqlParser.compressSql(sql, this.dialect());
+        String compressedSql = DBSqlParser.compressSql(sql, this.getDialect());
         ShellEventUtil.printSql(compressedSql, this.shellConnect);
     }
 

@@ -36,7 +36,7 @@
 2. **param 入口**：对象查询/设计统一 `xxx(XxxParam ...)`；能由 param 推导的便捷重载放在 `DBClient` 默认方法里。
 3. **模板方法**：`tableSize/viewSize/procedureSize/functionSize/sequenceSize/existView/existType/existTrigger/
    selectParentTables/selectForeignKeyTables/insertBatch(database, schema, sqlList)` 等均有默认实现。
-4. **工厂与方言声明**：`dialect()`、`newEvent()`、`isSupportFeature()` 由客户端声明。
+4. **工厂与方言声明**：`getDialect()`、`newEvent()`、`isSupportFeature()` 由客户端声明。
 
 ## 3. 客户端现状
 

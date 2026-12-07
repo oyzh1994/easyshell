@@ -145,7 +145,7 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
         header += "\n\n";
         header += " Source Server : " + this.dbClient.getShellConnect().getName();
         header += "\n";
-        header += " Source Server Type : " + this.dbClient.dialect().name();
+        header += " Source Server Type : " + this.dbClient.getDialect().name();
         header += "\n";
         header += " Source Server Version : " + version;
         header += "\n";
@@ -153,7 +153,7 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
         header += "\n";
         header += " Source Schema : " + this.schema;
         header += "\n\n";
-        header += " Target Server Type : " + this.dbClient.dialect().name();
+        header += " Target Server Type : " + this.dbClient.getDialect().name();
         header += "\n";
         header += " Target Server Version : " + version;
         header += "\n";

@@ -249,7 +249,7 @@ public class ShellPostgresqlDataTransportHandler extends DBDataTransportHandler<
             this.processedIncr();
 
             // 创建表
-            DBTable tableTarget = new DBTableBase(this.sourceClient.dialect());
+            DBTable tableTarget = new DBTableBase(this.sourceClient.getDialect());
             tableTarget.setDbName(this.sourceDbName);
             tableTarget.setSchema(this.sourceSchema);
             tableTarget.setName(tableName);
@@ -329,7 +329,7 @@ public class ShellPostgresqlDataTransportHandler extends DBDataTransportHandler<
             this.processedIncr();
 
             // 创建视图
-            DBView viewTarget = new DBViewBase(this.sourceClient.dialect());
+            DBView viewTarget = new DBViewBase(this.sourceClient.getDialect());
             viewTarget.setDbName(this.sourceDbName);
             viewTarget.setSchema(this.sourceSchema);
             viewTarget.setName(viewName);
@@ -372,7 +372,7 @@ public class ShellPostgresqlDataTransportHandler extends DBDataTransportHandler<
             this.processedIncr();
 
             // 创建函数
-            DBFunction functionTarget = new DBFunctionBase(this.sourceClient.dialect());
+            DBFunction functionTarget = new DBFunctionBase(this.sourceClient.getDialect());
             functionTarget.setDbName(this.sourceDbName);
             functionTarget.setSchema(this.sourceSchema);
             functionTarget.setName(functionName);
@@ -415,7 +415,7 @@ public class ShellPostgresqlDataTransportHandler extends DBDataTransportHandler<
             this.processedIncr();
 
             // 创建过程
-            DBProcedure procedureTarget = new DBProcedureBase(this.sourceClient.dialect());
+            DBProcedure procedureTarget = new DBProcedureBase(this.sourceClient.getDialect());
             procedureTarget.setDbName(this.sourceDbName);
             procedureTarget.setSchema(this.sourceSchema);
             procedureTarget.setName(procedureName);
@@ -447,7 +447,7 @@ public class ShellPostgresqlDataTransportHandler extends DBDataTransportHandler<
         try {
             this.checkInterrupt();
             // 创建触发器定义
-            DBTrigger triggerTarget = new DBTriggerBase(this.sourceClient.dialect());
+            DBTrigger triggerTarget = new DBTriggerBase(this.sourceClient.getDialect());
             triggerTarget.setDbName(this.sourceDbName);
             triggerTarget.setSchema(this.sourceSchema);
             triggerTarget.setName(triggerName);
@@ -502,7 +502,7 @@ public class ShellPostgresqlDataTransportHandler extends DBDataTransportHandler<
             this.processedIncr();
 
             // 创建触发器
-            DBSequence sequenceTarget = new DBSequenceBase(this.sourceClient.dialect());
+            DBSequence sequenceTarget = new DBSequenceBase(this.sourceClient.getDialect());
             sequenceTarget.setDbName(this.sourceDbName);
             sequenceTarget.setSchema(this.sourceSchema);
             sequenceTarget.setName(sequenceName);

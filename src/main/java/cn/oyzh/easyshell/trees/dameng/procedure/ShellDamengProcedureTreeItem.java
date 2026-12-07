@@ -156,7 +156,7 @@
 //         if (procedure == null) {
 //             return null;
 //         }
-//         return ShellInfoDefinition.of(this.dialect(), procedure.getName())
+//         return ShellInfoDefinition.of(this.getDialect(), procedure.getName())
 //                 .definition(procedure.getDefinition())
 //                 .createDefinition(procedure.getCreateDefinition());
 //     }

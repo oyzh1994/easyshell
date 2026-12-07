@@ -1229,7 +1229,7 @@ public final class ShellQueryTargets {
         }
 
         @Override
-        public DBDialect dialect() {
+        public DBDialect getDialect() {
             return this.dialect;
         }
 

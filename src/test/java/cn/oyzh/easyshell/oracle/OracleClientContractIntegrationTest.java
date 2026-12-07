@@ -242,10 +242,10 @@ public class OracleClientContractIntegrationTest {
         String triggerDdl = this.client.showCreateTrigger(null, this.schema, triggerName);
         assertTrue(triggerDdl, triggerDdl.toUpperCase().contains("TRIGGER"));
 
-        { DBTrigger t = new DBTriggerBase(client.dialect()); t.setDbName(null); t.setSchema(this.schema); t.setName(triggerName); t.setTableName(tableName); this.client.dropTrigger(t); }
+        { DBTrigger t = new DBTriggerBase(client.getDialect()); t.setDbName(null); t.setSchema(this.schema); t.setName(triggerName); t.setTableName(tableName); this.client.dropTrigger(t); }
         assertFalse(this.client.existTrigger(null, this.schema, triggerName));
 
-        { DBIndex t = new DBIndexBase(client.dialect()); t.setDbName(null); t.setSchema(this.schema); t.setName(indexName); this.client.dropIndex(t); }
+        { DBIndex t = new DBIndexBase(client.getDialect()); t.setDbName(null); t.setSchema(this.schema); t.setName(indexName); this.client.dropIndex(t); }
         assertFalse(this.client.existIndex(null, this.schema, indexName));
 
         this.client.dropTable(null, this.schema, tableName);

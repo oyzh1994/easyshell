@@ -82,7 +82,7 @@ public final class ShellTerminalTargets {
             }
 
             @Override
-            public DBDialect dialect() {
+            public DBDialect getDialect() {
                 return item.getDialect();
             }
 

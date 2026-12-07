@@ -26,7 +26,7 @@ public abstract class ShellDBDataFormatter {
      *
      * @return 方言
      */
-    public abstract DBDialect dialect();
+    public abstract DBDialect getDialect();
 
     /**
      * 参数化（值模式，用于 Csv/Txt/Excel/Json/Xml/Html 等文本值输出）
@@ -67,7 +67,7 @@ public abstract class ShellDBDataFormatter {
      * @return 表引用
      */
     public String tableReference(DBColumns<? extends DBColumn> columns) {
-        return DBUtil.wrap(columns.tableName(), this.dialect());
+        return DBUtil.wrap(columns.tableName(), this.getDialect());
     }
 
     /**

@@ -153,7 +153,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     //    }
 
     @Override
-    public DBDialect dialect() {
+    public DBDialect getDialect() {
         return DBDialect.DAMENG;
     }
 
@@ -198,7 +198,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         if (StringUtil.isBlank(table)) {
             return;
         }
-        String sql = "SET IDENTITY_INSERT " + DBUtil.wrap(schema, table, this.dialect())
+        String sql = "SET IDENTITY_INSERT " + DBUtil.wrap(schema, table, this.getDialect())
                 + (enabled ? " ON;" : " OFF;");
         this.executeSqlSimple(database, schema, sql);
     }
@@ -416,7 +416,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     public void createSchema(DBSchema schema) {
         try {
             StringBuilder builder = new StringBuilder("CREATE SCHEMA ");
-            builder.append(DBUtil.wrap(schema.getName(), this.dialect()));
+            builder.append(DBUtil.wrap(schema.getName(), this.getDialect()));
             String sql = builder.toString();
             this.printSql(sql);
             Statement statement = this.connection().createStatement();
@@ -458,7 +458,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     public boolean dropSchema(String dbName, String schema) {
         try {
             String scope = this.scopeOf(dbName, schema);
-            String sql = "DROP SCHEMA " + DBUtil.wrap(scope, this.dialect()) + " CASCADE";
+            String sql = "DROP SCHEMA " + DBUtil.wrap(scope, this.getDialect()) + " CASCADE";
             this.printSql(sql);
             Statement statement = this.connection().createStatement();
             statement.executeUpdate(sql);
@@ -633,8 +633,8 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     public void renameTable(String database, String schema, String oldTableName, String newTableName) {
         schema = this.scopeOf(database, schema);
         try {
-            String sql = "ALTER TABLE " + DBUtil.wrap(schema, oldTableName, this.dialect())
-                    + " RENAME TO " + DBUtil.wrap(newTableName, this.dialect());
+            String sql = "ALTER TABLE " + DBUtil.wrap(schema, oldTableName, this.getDialect())
+                    + " RENAME TO " + DBUtil.wrap(newTableName, this.getDialect());
             Connection connection = this.connection(database, schema);
             Statement statement = connection.createStatement();
             this.printSql(sql);
@@ -715,7 +715,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 DBColumns<DamengColumn> columns = new DBColumns<>(this.selectColumns(param));
                 StringBuilder builder = new StringBuilder();
                 for (DamengColumn column : columns) {
-                    builder.append(DBUtil.wrap(column.getName(), this.dialect()))
+                    builder.append(DBUtil.wrap(column.getName(), this.getDialect()))
                             .append(" ,");
                 }
                 StringUtil.deleteLast(builder, ",");
@@ -723,11 +723,11 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 // 处理数据：只有自增列存在时才需要开关 IDENTITY_INSERT，
                 // 普通表执行该语句会直接报语法错误
                 boolean identity = columns.stream().anyMatch(DBColumn::isAutoIncrement);
-                String qualifiedName = DBUtil.wrap(schema, newTableName, this.dialect());
+                String qualifiedName = DBUtil.wrap(schema, newTableName, this.getDialect());
                 String sql1 = "SET IDENTITY_INSERT " + qualifiedName + " ON;";
                 String sql2 = "INSERT INTO " + qualifiedName
                         + "(" + builder + ")"
-                        + " SELECT " + builder + " FROM " + DBUtil.wrap(schema, tableName, this.dialect());
+                        + " SELECT " + builder + " FROM " + DBUtil.wrap(schema, tableName, this.getDialect());
                 String sql3 = "SET IDENTITY_INSERT " + qualifiedName + " OFF;";
                 connection.setAutoCommit(false);
                 Statement statement = connection.createStatement();
@@ -756,7 +756,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         schema = this.scopeOf(database, schema);
         try {
             Statement statement = this.connection(database, schema).createStatement();
-            String sql = "DELETE FROM " + DBUtil.wrap(schema, tableName, this.dialect());
+            String sql = "DELETE FROM " + DBUtil.wrap(schema, tableName, this.getDialect());
             this.printSql(sql);
             statement.executeUpdate(sql);
             IOUtil.close(statement);
@@ -771,7 +771,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         schema = this.scopeOf(database, schema);
         try {
             Statement statement = this.connection(database, schema).createStatement();
-            String sql = "TRUNCATE TABLE " + DBUtil.wrap(schema, tableName, this.dialect());
+            String sql = "TRUNCATE TABLE " + DBUtil.wrap(schema, tableName, this.getDialect());
             this.printSql(sql);
             statement.executeUpdate(sql);
             IOUtil.close(statement);
@@ -786,7 +786,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         schema = this.scopeOf(database, schema);
         try {
             Statement statement = this.connection(database, schema).createStatement();
-            String sql = "DROP TABLE " + DBUtil.wrap(schema, tableName, this.dialect());
+            String sql = "DROP TABLE " + DBUtil.wrap(schema, tableName, this.getDialect());
             this.printSql(sql);
             statement.executeUpdate(sql);
             IOUtil.close(statement);
@@ -1073,7 +1073,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             List<? extends DBRecordFilter> filters = param.getFilters();
             Connection connection = this.connection(null, schema);
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
-            builder.append(DBUtil.wrap(schema, viewName, this.dialect()));
+            builder.append(DBUtil.wrap(schema, viewName, this.getDialect()));
             String filterCondition = DBUtil.buildCondition(filters);
             if (StringUtil.isNotBlank(filterCondition)) {
                 builder.append(" WHERE ").append(filterCondition);
@@ -1219,7 +1219,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     @Override
     public void dropView(DBView view) {
         try {
-            String sql = "DROP VIEW IF EXISTS " + DBUtil.wrap(view.getSchema(), view.getName(), this.dialect());
+            String sql = "DROP VIEW IF EXISTS " + DBUtil.wrap(view.getSchema(), view.getName(), this.getDialect());
             Statement statement = this.connection(null, view.getSchema()).createStatement();
             this.printSql(sql);
             statement.executeUpdate(sql);
@@ -1907,12 +1907,12 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             builder.append(index.methodPrefix()).append(" ");
         }
         builder.append("INDEX ")
-                .append(DBUtil.wrap(index.getName(), this.dialect()))
+                .append(DBUtil.wrap(index.getName(), this.getDialect()))
                 .append(" ON ")
-                .append(DBUtil.wrap(schema, index.getTableName(), this.dialect()))
+                .append(DBUtil.wrap(schema, index.getTableName(), this.getDialect()))
                 .append(" (");
         for (DBIndexColumn column : index.getColumns()) {
-            builder.append(DBUtil.wrap(column.getColumnName(), this.dialect())).append(",");
+            builder.append(DBUtil.wrap(column.getColumnName(), this.getDialect())).append(",");
         }
         StringUtil.deleteLast(builder, ",");
         builder.append(")");
@@ -2001,7 +2001,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         String triggerName = trigger.getName();
         String tableName = trigger.getTableName();
         String scope = this.scopeOf(database, schema);
-        String sql = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(scope, triggerName, this.dialect());
+        String sql = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(scope, triggerName, this.getDialect());
         this.executeTriggerSql(database, scope, List.of(sql));
     }
 
@@ -2163,7 +2163,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         String scope = this.scopeOf(definition.getDbName(), definition.getSchema());
         // 达梦的类（CLASS）与对象类型（TYPE）使用不同的删除关键字
         String keyword = StringUtil.equalsIgnoreCase(definition.getObjectType(), "CLASS") ? "CLASS" : "TYPE";
-        String sql = "DROP " + keyword + " " + DBUtil.wrap(scope, definition.getName(), this.dialect());
+        String sql = "DROP " + keyword + " " + DBUtil.wrap(scope, definition.getName(), this.getDialect());
         this.executeTypeSql(null, scope, List.of(sql));
     }
 
@@ -2306,7 +2306,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         try {
             Connection connection = this.connection(dbName, schema);
             boolean exist = false;
-            String sql = "SELECT * FROM " + DBUtil.wrap(schema, tableName, this.dialect()) + " WHERE 1=0";
+            String sql = "SELECT * FROM " + DBUtil.wrap(schema, tableName, this.getDialect()) + " WHERE 1=0";
             this.printSql(sql);
             Statement stmt = connection.createStatement();
             ResultSet resultSet = stmt.executeQuery(sql);
@@ -2996,9 +2996,9 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             Connection connection = this.connection(null, schema);
             DamengRecordPrimaryKey primaryKey = (DamengRecordPrimaryKey) param.getPrimaryKey();
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
-            builder.append(DBUtil.wrap(schema, tableName, this.dialect()))
+            builder.append(DBUtil.wrap(schema, tableName, this.getDialect()))
                     .append(" WHERE ")
-                    .append(DBUtil.wrap(primaryKey.getColumnName(), this.dialect()))
+                    .append(DBUtil.wrap(primaryKey.getColumnName(), this.getDialect()))
                     .append(" = ?");
             String sql = builder.toString();
             this.printSql(sql);
@@ -3031,7 +3031,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         try {
             Connection connection = this.connection(null, param.getSchema());
             StringBuilder builder = new StringBuilder("SELECT COUNT(*) FROM ");
-            builder.append(DBUtil.wrap(param.getSchema(), param.getTableName(), this.dialect()));
+            builder.append(DBUtil.wrap(param.getSchema(), param.getTableName(), this.getDialect()));
             String filterCondition = DBUtil.buildCondition(param.getFilters());
             if (StringUtil.isNotBlank(filterCondition)) {
                 builder.append(" WHERE ").append(filterCondition);
@@ -3059,7 +3059,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         try {
             Connection connection = this.connection(null, param.getSchema());
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
-            builder.append(DBUtil.wrap(param.getSchema(), param.getTableName(), this.dialect()));
+            builder.append(DBUtil.wrap(param.getSchema(), param.getTableName(), this.getDialect()));
             String filterCondition = DBUtil.buildCondition(param.getFilters());
             if (StringUtil.isNotBlank(filterCondition)) {
                 builder.append(" WHERE ").append(filterCondition);
@@ -3110,7 +3110,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         try {
             StringBuilder builder = new StringBuilder();
             builder.append("INSERT INTO ")
-                    .append(DBUtil.wrap(param.getSchema(), param.getTableName(), this.dialect()))
+                    .append(DBUtil.wrap(param.getSchema(), param.getTableName(), this.getDialect()))
                     .append("(");
             List<String> columnNames = new ArrayList<>(param.getRecord().columns());
             for (String column : columnNames) {
@@ -3118,7 +3118,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 if (param.getRecord().isDefaultValueSequence(column)) {
                     continue;
                 }
-                builder.append(DBUtil.wrap(column, this.dialect())).append(",");
+                builder.append(DBUtil.wrap(column, this.getDialect())).append(",");
             }
             StringUtil.deleteLast(builder);
             builder.append(")");
@@ -3184,10 +3184,10 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             List<String> updateColumns = new ArrayList<>(recordData.columns());
             StringBuilder builder = new StringBuilder();
             builder.append("UPDATE ")
-                    .append(DBUtil.wrap(schema, tableName, this.dialect()))
+                    .append(DBUtil.wrap(schema, tableName, this.getDialect()))
                     .append(" SET ");
             for (String column : updateColumns) {
-                builder.append(DBUtil.wrap(column, this.dialect())).append(" = ");
+                builder.append(DBUtil.wrap(column, this.getDialect())).append(" = ");
                 String complexLiteral = complexLiteral(recordData, column);
                 if (complexLiteral != null) {
                     builder.append(complexLiteral).append(",");
@@ -3212,12 +3212,12 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                     Object value = originalRecordData.value(column);
                     String complexLiteral = complexLiteral(originalRecordData, column);
                     if (complexLiteral != null) {
-                        builder.append(DBUtil.wrap(column, this.dialect()))
+                        builder.append(DBUtil.wrap(column, this.getDialect()))
                                 .append(" = ").append(complexLiteral);
                     } else if (value == null) {
-                        builder.append(DBUtil.wrap(column, this.dialect())).append(" IS NULL");
+                        builder.append(DBUtil.wrap(column, this.getDialect())).append(" IS NULL");
                     } else {
-                        builder.append(DBUtil.wrap(column, this.dialect())).append(" = ?");
+                        builder.append(DBUtil.wrap(column, this.getDialect())).append(" = ?");
                     }
                 }
                 builder.append(" LIMIT 1");
@@ -3242,7 +3242,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 IOUtil.close(statement);
             } else {
                 DamengRecordPrimaryKey primaryKey = (DamengRecordPrimaryKey) param.getPrimaryKey();
-                builder.append(DBUtil.wrap(primaryKey.getColumnName(), this.dialect())).append(" = ?");
+                builder.append(DBUtil.wrap(primaryKey.getColumnName(), this.getDialect())).append(" = ?");
                 builder.append(" LIMIT 1");
                 String sql = builder.toString();
                 DBUtil.printInfo(sql, recordData);
@@ -3317,7 +3317,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             Connection connection = this.connection(null, schema);
             StringBuilder builder = new StringBuilder();
             builder.append("DELETE FROM ")
-                    .append(DBUtil.wrap(schema, tableName, this.dialect()))
+                    .append(DBUtil.wrap(schema, tableName, this.getDialect()))
                     .append(" WHERE ");
             if (param.getPrimaryKey() == null) {
                 DBRecordData recordData = param.getRecord();
@@ -3329,10 +3329,10 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                         builder.append(" AND ");
                     }
                     if (recordData.hasValue(colName)) {
-                        builder.append(DBUtil.wrap(colName, this.dialect()))
+                        builder.append(DBUtil.wrap(colName, this.getDialect()))
                                 .append(" = ?");
                     } else {
-                        builder.append(DBUtil.wrap(colName, this.dialect()))
+                        builder.append(DBUtil.wrap(colName, this.getDialect()))
                                 .append(" IS NULL");
                     }
                 }
@@ -3347,7 +3347,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 updateCount = DBUtil.executeUpdate(statement);
             } else {
                 DamengRecordPrimaryKey primaryKey = (DamengRecordPrimaryKey) param.getPrimaryKey();
-                builder.append(DBUtil.wrap(primaryKey.getColumnName(), this.dialect()))
+                builder.append(DBUtil.wrap(primaryKey.getColumnName(), this.getDialect()))
                         .append(" = ?");
                 String sql = builder.toString();
                 this.printSql(sql);
@@ -3565,7 +3565,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     @Override
     public void printSql(String sql) {
         DBUtil.printSql(sql);
-        String compressedSql = DBSqlParser.compressSql(sql, this.dialect());
+        String compressedSql = DBSqlParser.compressSql(sql, this.getDialect());
         ShellEventUtil.printSql(compressedSql, this.shellConnect);
     }
 

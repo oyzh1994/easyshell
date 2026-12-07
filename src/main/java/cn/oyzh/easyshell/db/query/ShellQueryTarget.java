@@ -34,7 +34,7 @@ public interface ShellQueryTarget {
      *
      * @return 方言
      */
-    DBDialect dialect();
+    DBDialect getDialect();
 
     /**
      * 获取连接名称。

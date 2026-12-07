@@ -90,7 +90,7 @@ public final class ShellDataCapabilities {
      *
      * @return 方言
      */
-    public DBDialect dialect() {
+    public DBDialect getDialect() {
         return dialect;
     }
 

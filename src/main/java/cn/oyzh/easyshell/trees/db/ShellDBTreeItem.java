@@ -125,7 +125,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
     @Override
     public DBDialect getDialect() {
         C client = this.client();
-        return client == null ? null : client.dialect();
+        return client == null ? null : client.getDialect();
     }
 
     @Override

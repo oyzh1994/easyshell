@@ -161,7 +161,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public DBDialect dialect() {
+    public DBDialect getDialect() {
         return DBDialect.SQLSERVER;
     }
 
@@ -583,7 +583,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         Statement statement = null;
         try {
             StringBuilder sql = new StringBuilder("CREATE DATABASE ")
-                    .append(DBUtil.wrap(db.getName(), this.dialect()));
+                    .append(DBUtil.wrap(db.getName(), this.getDialect()));
             if (StringUtil.isNotBlank(db.getCollation())) {
                 sql.append(" COLLATE ").append(db.getCollation());
             }
@@ -602,7 +602,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     public void createSchema(DBSchema schema) {
         try {
             StringBuilder builder = new StringBuilder("CREATE SCHEMA ");
-            builder.append(DBUtil.wrap(schema.getName(), this.dialect()));
+            builder.append(DBUtil.wrap(schema.getName(), this.getDialect()));
             String sql = builder.toString();
             this.printSql(sql);
             Statement statement = this.connection(schema.getDbName(), null).createStatement();
@@ -624,7 +624,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
 //    public void createSchema(String database, DBSchema schema) {
 //        try {
 //            StringBuilder builder = new StringBuilder("CREATE SCHEMA ");
-//            builder.append(DBUtil.wrap(schema.getName(), this.dialect()));
+//            builder.append(DBUtil.wrap(schema.getName(), this.getDialect()));
 //            String sql = builder.toString();
 //            this.printSql(sql);
 //            Statement statement = this.connection(database, null).createStatement();
@@ -651,15 +651,15 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             // 重命名
             String originalName = db.originalName();
             if (StringUtil.isNotBlank(originalName) && !StringUtil.equals(originalName, db.getName())) {
-                String sql = "ALTER DATABASE " + DBUtil.wrap(originalName, this.dialect())
-                        + " MODIFY NAME = " + DBUtil.wrap(db.getName(), this.dialect());
+                String sql = "ALTER DATABASE " + DBUtil.wrap(originalName, this.getDialect())
+                        + " MODIFY NAME = " + DBUtil.wrap(db.getName(), this.getDialect());
                 this.printSql(sql);
                 statement.executeUpdate(sql);
             }
             // 所有者
             if (StringUtil.isNotBlank(db.getOwner())) {
-                String sql = "ALTER AUTHORIZATION ON DATABASE::" + DBUtil.wrap(db.getName(), this.dialect())
-                        + " TO " + DBUtil.wrap(db.getOwner(), this.dialect());
+                String sql = "ALTER AUTHORIZATION ON DATABASE::" + DBUtil.wrap(db.getName(), this.getDialect())
+                        + " TO " + DBUtil.wrap(db.getOwner(), this.getDialect());
                 this.printSql(sql);
                 statement.executeUpdate(sql);
             }
@@ -706,13 +706,13 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         try {
             // 先释放该库的所有连接，避免库仍被连接占用
             this.closeDatabase(name);
-            String sql = "ALTER DATABASE " + DBUtil.wrap(name, this.dialect())
+            String sql = "ALTER DATABASE " + DBUtil.wrap(name, this.getDialect())
                     + " SET SINGLE_USER WITH ROLLBACK IMMEDIATE";
             this.printSql(sql);
             statement = this.connection().createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
-            String dropSql = "DROP DATABASE " + DBUtil.wrap(name, this.dialect());
+            String dropSql = "DROP DATABASE " + DBUtil.wrap(name, this.getDialect());
             this.printSql(dropSql);
             statement = this.connection().createStatement();
             statement.executeUpdate(dropSql);
@@ -761,7 +761,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     @Override
     public boolean dropSchema(String database, String schema) {
         try {
-            String sql = "DROP SCHEMA " + DBUtil.wrap(schema, this.dialect());
+            String sql = "DROP SCHEMA " + DBUtil.wrap(schema, this.getDialect());
             this.printSql(sql);
             Statement statement = this.connection(database, null).createStatement();
             statement.executeUpdate(sql);
@@ -961,7 +961,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     //        try {
     //            Connection connection = this.connection(database, null);
     //            StringBuilder builder = new StringBuilder("SELECT * FROM ");
-    //            builder.append(DBUtil.wrap(schema, viewName, this.dialect()));
+    //            builder.append(DBUtil.wrap(schema, viewName, this.getDialect()));
     //            String filterCondition = DBUtil.buildCondition(filters);
     //            if (StringUtil.isNotBlank(filterCondition)) {
     //                builder.append(" WHERE ").append(filterCondition);
@@ -1108,8 +1108,8 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         boolean autoCommit = true;
         try {
             connection = this.connection(database, null);
-            String sourceTable = DBUtil.wrap(schema, tableName, this.dialect());
-            String newTable = DBUtil.wrap(schema, newTableName, this.dialect());
+            String sourceTable = DBUtil.wrap(schema, tableName, this.getDialect());
+            String newTable = DBUtil.wrap(schema, newTableName, this.getDialect());
             String definition = this.showCreateTable(database, schema, tableName)
                     .replace(sourceTable, newTable)
                     // 约束名在SQL Server的同一Schema内必须唯一，克隆时交给数据库重新生成
@@ -1127,7 +1127,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                             .filter(column -> !column.isGenerated())
                             .toList();
                     String names = insertColumns.stream()
-                            .map(column -> DBUtil.wrap(column.getName(), this.dialect()))
+                            .map(column -> DBUtil.wrap(column.getName(), this.getDialect()))
                             .collect(java.util.stream.Collectors.joining(","));
                     boolean identity = insertColumns.stream().anyMatch(DBColumn::isAutoIncrement);
                     StringBuilder insert = new StringBuilder();
@@ -1196,7 +1196,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     public void clearTable(String database, String schema, String tableName) {
         try {
             Statement statement = this.connection(database, null).createStatement();
-            String sql = "DELETE FROM " + DBUtil.wrap(schema, tableName, this.dialect());
+            String sql = "DELETE FROM " + DBUtil.wrap(schema, tableName, this.getDialect());
             this.printSql(sql);
             statement.executeUpdate(sql);
             IOUtil.close(statement);
@@ -1210,11 +1210,11 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     public void truncateTable(String database, String schema, String tableName) {
         try {
             Statement statement = this.connection(database, null).createStatement();
-            String sql = "TRUNCATE TABLE " + DBUtil.wrap(schema, tableName, this.dialect());
+            String sql = "TRUNCATE TABLE " + DBUtil.wrap(schema, tableName, this.getDialect());
             this.printSql(sql);
             statement.executeUpdate(sql);
             String checkIdent = "DBCC CHECKIDENT ("
-                    + DBUtil.wrapString(DBUtil.wrap(schema, tableName, this.dialect()), this.dialect())
+                    + DBUtil.wrapString(DBUtil.wrap(schema, tableName, this.getDialect()), this.getDialect())
                     + ", RESEED, 0) WITH NO_INFOMSGS";
             this.printSql(checkIdent);
             statement.execute(checkIdent);
@@ -1229,7 +1229,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     public void dropTable(String database, String schema, String tableName) {
         try {
             Statement statement = this.connection(database, null).createStatement();
-            String sql = "DROP TABLE IF EXISTS " + DBUtil.wrap(schema, tableName, this.dialect());
+            String sql = "DROP TABLE IF EXISTS " + DBUtil.wrap(schema, tableName, this.getDialect());
             this.printSql(sql);
             statement.executeUpdate(sql);
             IOUtil.close(statement);
@@ -1247,10 +1247,10 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @param newName 新名称
      */
     private void renameObject(String schema, String oldName, String newName) throws Exception {
-        String objectName = DBUtil.wrap(schema, oldName, this.dialect());
+        String objectName = DBUtil.wrap(schema, oldName, this.getDialect());
         String sql = "EXEC sp_rename "
-                + DBUtil.wrapString(objectName, this.dialect())
-                + ", " + DBUtil.wrapString(newName, this.dialect())
+                + DBUtil.wrapString(objectName, this.getDialect())
+                + ", " + DBUtil.wrapString(newName, this.getDialect())
                 + ", N'OBJECT'";
         try (Statement statement = this.connection().createStatement()) {
             this.printSql(sql);
@@ -1298,7 +1298,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         String tableName = table.getName();
         try {
             Connection connection = this.connection(database, null);
-            String fullName = DBUtil.wrap(schema, tableName, this.dialect());
+            String fullName = DBUtil.wrap(schema, tableName, this.getDialect());
             List<String> definitions = new ArrayList<>();
             List<String> comments = new ArrayList<>();
             String columnSql = """
@@ -1355,7 +1355,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                     while (resultSet.next()) {
                         String field = resultSet.getString("FIELD");
                         StringBuilder builder = new StringBuilder("  ")
-                                .append(DBUtil.wrap(field, this.dialect()));
+                                .append(DBUtil.wrap(field, this.getDialect()));
                         if (resultSet.getBoolean("GENERATED_COLUMN")) {
                             builder.append(" AS (").append(resultSet.getString("GENERATED_EXPRESSION")).append(")");
                             if (resultSet.getBoolean("GENERATED_PERSISTED")) {
@@ -1365,7 +1365,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                             String typeName = resultSet.getString("TYPE_NAME");
                             if (resultSet.getBoolean("USER_DEFINED_TYPE")) {
                                 typeName = DBUtil.wrap(resultSet.getString("TYPE_SCHEMA"),
-                                        typeName, this.dialect());
+                                        typeName, this.getDialect());
                             }
                             builder.append(" ").append(typeName);
                             if (resultSet.getBoolean("IDENTITY_COLUMN")) {
@@ -1418,25 +1418,25 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             }
             for (Map.Entry<String, List<String>> entry : keyColumns.entrySet()) {
                 String type = keyTypes.get(entry.getKey());
-                definitions.add("  CONSTRAINT " + DBUtil.wrap(entry.getKey(), this.dialect())
+                definitions.add("  CONSTRAINT " + DBUtil.wrap(entry.getKey(), this.getDialect())
                         + ("PK".equals(type) ? " PRIMARY KEY (" : " UNIQUE (")
                         + entry.getValue().stream().map(column ->
-                        DBUtil.wrap(column, this.dialect())).collect(java.util.stream.Collectors.joining(","))
+                        DBUtil.wrap(column, this.getDialect())).collect(java.util.stream.Collectors.joining(","))
                         + ")");
             }
             for (SqlServerForeignKey foreignKey : this.<SqlServerForeignKey>selectForeignKeys(database, schema, tableName)) {
                 StringBuilder builder = new StringBuilder("  CONSTRAINT ")
-                        .append(DBUtil.wrap(foreignKey.getName(), this.dialect()))
+                        .append(DBUtil.wrap(foreignKey.getName(), this.getDialect()))
                         .append(" FOREIGN KEY (")
                         .append(foreignKey.getColumns().stream().map(column ->
-                                        DBUtil.wrap(column, this.dialect()))
+                                        DBUtil.wrap(column, this.getDialect()))
                                 .collect(java.util.stream.Collectors.joining(",")))
                         .append(") REFERENCES ")
                         .append(DBUtil.wrap(foreignKey.getReferencedDatabase(),
-                                foreignKey.getReferencedTable(), this.dialect()))
+                                foreignKey.getReferencedTable(), this.getDialect()))
                         .append(" (")
                         .append(foreignKey.getReferencedColumns().stream().map(column ->
-                                        DBUtil.wrap(column, this.dialect()))
+                                        DBUtil.wrap(column, this.getDialect()))
                                 .collect(java.util.stream.Collectors.joining(",")))
                         .append(")");
                 if (StringUtil.isNotBlank(foreignKey.getDeletePolicy())) {
@@ -1446,7 +1446,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             }
             for (SqlServerCheck check : this.<SqlServerCheck>selectChecks(database, schema, tableName)) {
                 if (StringUtil.isNotBlank(check.getClause())) {
-                    definitions.add("  CONSTRAINT " + DBUtil.wrap(check.getName(), this.dialect())
+                    definitions.add("  CONSTRAINT " + DBUtil.wrap(check.getName(), this.getDialect())
                             + " CHECK (" + check.getClause() + ")");
                 }
             }
@@ -1468,10 +1468,10 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                 if (StringUtil.isNotBlank(index.getMethod())) {
                     result.append(index.getMethod()).append(" ");
                 }
-                result.append("INDEX ").append(DBUtil.wrap(index.getName(), this.dialect()))
+                result.append("INDEX ").append(DBUtil.wrap(index.getName(), this.getDialect()))
                         .append(" ON ").append(fullName).append(" (")
                         .append(index.getColumns().stream().map(column ->
-                                        DBUtil.wrap(column.getColumnName(), this.dialect()))
+                                        DBUtil.wrap(column.getColumnName(), this.getDialect()))
                                 .collect(java.util.stream.Collectors.joining(",")))
                         .append(");");
             }
@@ -1534,14 +1534,14 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      */
     private String extendedPropertySql(String schema, String tableName, String columnName, Object value) {
         String sql = "EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value="
-                + "N" + DBUtil.wrapString(String.valueOf(value), this.dialect())
+                + "N" + DBUtil.wrapString(String.valueOf(value), this.getDialect())
                 + ", @level0type=N'SCHEMA', @level0name="
-                + "N" + DBUtil.wrapString(schema, this.dialect())
+                + "N" + DBUtil.wrapString(schema, this.getDialect())
                 + ", @level1type=N'TABLE', @level1name="
-                + "N" + DBUtil.wrapString(tableName, this.dialect());
+                + "N" + DBUtil.wrapString(tableName, this.getDialect());
         if (StringUtil.isNotBlank(columnName)) {
             sql += ", @level2type=N'COLUMN', @level2name="
-                    + "N" + DBUtil.wrapString(columnName, this.dialect());
+                    + "N" + DBUtil.wrapString(columnName, this.getDialect());
         }
         return sql + ";";
     }
@@ -1890,7 +1890,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
 
             Connection connection = this.connection(param);
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
-            builder.append(DBUtil.wrap(schema, viewName, this.dialect()));
+            builder.append(DBUtil.wrap(schema, viewName, this.getDialect()));
             String filterCondition = DBUtil.buildCondition(filters);
             if (StringUtil.isNotBlank(filterCondition)) {
                 builder.append(" WHERE ").append(filterCondition);
@@ -2064,7 +2064,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
         // 模式缺省时按两段名删除，由连接默认模式解析，避免静默跳过
         String sql = "DROP VIEW IF EXISTS "
-                + DBUtil.wrap(view.getDbName(), view.getSchema(), view.getName(), this.dialect());
+                + DBUtil.wrap(view.getDbName(), view.getSchema(), view.getName(), this.getDialect());
         this.executeSqlSimple(view.getDbName(), view.getSchema(), sql);
     }
 
@@ -2670,9 +2670,9 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                 boolean included = resultSet.getInt("Is_included") == 1;
                 boolean descending = resultSet.getInt("Is_descending") == 1;
                 if (included) {
-                    includes.append(DBUtil.wrap(columnName, this.dialect())).append(",");
+                    includes.append(DBUtil.wrap(columnName, this.getDialect())).append(",");
                 } else {
-                    columns.append(DBUtil.wrap(columnName, this.dialect()))
+                    columns.append(DBUtil.wrap(columnName, this.getDialect()))
                             .append(descending ? " DESC" : " ASC").append(",");
                 }
             }
@@ -2691,9 +2691,9 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                 builder.append(indexType.toUpperCase()).append(" ");
             }
             builder.append("INDEX ")
-                    .append(DBUtil.wrap(indexName, this.dialect()))
+                    .append(DBUtil.wrap(indexName, this.getDialect()))
                     .append(" ON ")
-                    .append(DBUtil.wrap(schema, tableName, this.dialect()))
+                    .append(DBUtil.wrap(schema, tableName, this.getDialect()))
                     .append(" (");
             StringUtil.deleteLast(columns, ",");
             builder.append(columns).append(")");
@@ -3001,8 +3001,8 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     //    }
 
     //    public void dropIndex(String database, String schema, String indexName, String tableName) {
-    //        String sql = "DROP INDEX " + DBUtil.wrap(indexName, this.dialect())
-    //                + " ON " + DBUtil.wrap(schema, tableName, this.dialect());
+    //        String sql = "DROP INDEX " + DBUtil.wrap(indexName, this.getDialect())
+    //                + " ON " + DBUtil.wrap(schema, tableName, this.getDialect());
     //        this.executeIndexSql(database, schema, List.of(sql));
     //    }
 
@@ -3012,7 +3012,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         String scope = trigger.getSchema();
         String triggerName = trigger.getName();
         String tableName = trigger.getTableName();
-        String sql = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(scope, triggerName, this.dialect());
+        String sql = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(scope, triggerName, this.getDialect());
         this.executeTriggerSql(database, scope, List.of(sql));
     }
 
@@ -3114,7 +3114,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                         type.setSchema(schema);
                         type.setObjectType(SqlServerTypeDefinition.OBJECT_TYPE_ALIAS);
                         type.setCreateDefinition("CREATE TYPE "
-                                + DBUtil.wrap(schema, typeName, this.dialect())
+                                + DBUtil.wrap(schema, typeName, this.getDialect())
                                 + " FROM " + baseType + nullable);
                         types.add(type);
                     }
@@ -3196,7 +3196,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                     String columnType = resultSet.getString("COLUMN_TYPE");
                     if (resultSet.getBoolean("USER_DEFINED_TYPE")) {
                         columnType = DBUtil.wrap(resultSet.getString("COLUMN_TYPE_SCHEMA"),
-                                columnType, this.dialect());
+                                columnType, this.getDialect());
                     } else {
                         columnType = formatSqlServerType(
                                 columnType,
@@ -3275,7 +3275,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         List<SqlServerTypeDefinition> definitions = new ArrayList<>();
         for (Map.Entry<String, List<SqlServerTableTypeColumn>> entry : columnsByType.entrySet()) {
             String typeName = entry.getKey();
-            String wrappedType = DBUtil.wrap(schema, typeName, this.dialect());
+            String wrappedType = DBUtil.wrap(schema, typeName, this.getDialect());
             Set<String> primaryKeyColumns = new HashSet<>();
             for (SqlServerTableTypeKey key : keysByType.getOrDefault(typeName, List.of())) {
                 if ("PK".equalsIgnoreCase(key.type())) {
@@ -3284,7 +3284,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             }
             List<String> parts = new ArrayList<>();
             for (SqlServerTableTypeColumn column : entry.getValue()) {
-                StringBuilder builder = new StringBuilder(DBUtil.wrap(column.name(), this.dialect()));
+                StringBuilder builder = new StringBuilder(DBUtil.wrap(column.name(), this.getDialect()));
                 if (column.computed()) {
                     builder.append(" AS (").append(column.computedDefinition()).append(")");
                     if (column.computedPersisted()) {
@@ -3308,7 +3308,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             for (SqlServerTableTypeKey key : keysByType.getOrDefault(typeName, List.of())) {
                 String keyword = "PK".equalsIgnoreCase(key.type()) ? "PRIMARY KEY" : "UNIQUE";
                 parts.add(keyword + " (" + key.columns().stream()
-                        .map(column -> DBUtil.wrap(column, this.dialect()))
+                        .map(column -> DBUtil.wrap(column, this.getDialect()))
                         .collect(java.util.stream.Collectors.joining(",")) + ")");
             }
             SqlServerTypeDefinition definition = new SqlServerTypeDefinition();
@@ -3330,7 +3330,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
 
     @Override
     public void dropType(DBTypeDefinition definition) {
-        String sql = "DROP TYPE " + DBUtil.wrap(definition.getSchema(), definition.getName(), this.dialect());
+        String sql = "DROP TYPE " + DBUtil.wrap(definition.getSchema(), definition.getName(), this.getDialect());
         this.executeTypeSql(definition.getDbName(), definition.getSchema(), List.of(sql));
     }
 
@@ -3612,10 +3612,10 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     @Override
     public void renameSequence(String database, String schema, String oldSequenceName, String newSequenceName) {
         try {
-            String objectName = DBUtil.wrap(schema, oldSequenceName, this.dialect());
+            String objectName = DBUtil.wrap(schema, oldSequenceName, this.getDialect());
             String sql = "EXEC sp_rename "
-                    + DBUtil.wrapString(objectName, this.dialect())
-                    + ", " + DBUtil.wrapString(newSequenceName, this.dialect())
+                    + DBUtil.wrapString(objectName, this.getDialect())
+                    + ", " + DBUtil.wrapString(newSequenceName, this.getDialect())
                     + ", N'OBJECT';";
             this.printSql(sql);
             Statement statement = this.connection(database, null).createStatement();
@@ -3640,8 +3640,8 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     public void cloneSequence(String database, String schema, String sequenceName, String newSequenceName) {
         String sql = this.showCreateSequence(database, schema, sequenceName);
         try {
-            sql = sql.replace("SEQUENCE " + DBUtil.wrap(sequenceName, this.dialect()), "SEQUENCE " + DBUtil.wrap(newSequenceName, this.dialect()));
-            sql = sql.replace("SEQUENCE " + DBUtil.wrap(schema, sequenceName, this.dialect()), "SEQUENCE " + DBUtil.wrap(schema, newSequenceName, this.dialect()));
+            sql = sql.replace("SEQUENCE " + DBUtil.wrap(sequenceName, this.getDialect()), "SEQUENCE " + DBUtil.wrap(newSequenceName, this.getDialect()));
+            sql = sql.replace("SEQUENCE " + DBUtil.wrap(schema, sequenceName, this.getDialect()), "SEQUENCE " + DBUtil.wrap(schema, newSequenceName, this.getDialect()));
             this.printSql(sql);
             Connection connection = this.connection(database, null);
             PreparedStatement stmt = connection.prepareStatement(sql);
@@ -3659,7 +3659,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             return;
         }
         try {
-            String sql = "DROP SEQUENCE IF EXISTS " + DBUtil.wrap(sequence.getSchema(), sequence.getName(), this.dialect());
+            String sql = "DROP SEQUENCE IF EXISTS " + DBUtil.wrap(sequence.getSchema(), sequence.getName(), this.getDialect());
             this.printSql(sql);
             Statement statement = this.connection(sequence.getDbName(), null).createStatement();
             statement.executeUpdate(sql);
@@ -3675,7 +3675,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         if (StringUtil.isBlank(sequenceName) || nextValue == null) {
             return;
         }
-        String sql = "ALTER SEQUENCE " + DBUtil.wrap(schema, sequenceName, this.dialect())
+        String sql = "ALTER SEQUENCE " + DBUtil.wrap(schema, sequenceName, this.getDialect())
                 + " RESTART WITH " + nextValue + ";";
         this.executeSqlSimple(database, schema, sql);
     }
@@ -3713,7 +3713,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                 BigInteger cacheSize = ShellSequenceUtil.getBigInteger(resultSet, "CACHE_SIZE");
                 boolean cycle = resultSet.getBoolean("CYCLE");
                 builder.append("CREATE SEQUENCE ")
-                        .append(DBUtil.wrap(schema, sequenceName, this.dialect()));
+                        .append(DBUtil.wrap(schema, sequenceName, this.getDialect()));
                 if (incrementBy != null) {
                     builder.append("\n    INCREMENT BY ").append(incrementBy);
                 }
@@ -4461,7 +4461,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         if (nameEnd == nameStart) {
             return definition;
         }
-        String replacement = DBUtil.wrap(schema, newName, this.dialect());
+        String replacement = DBUtil.wrap(schema, newName, this.getDialect());
         return definition.substring(0, nameStart) + replacement + definition.substring(nameEnd);
     }
 
@@ -4471,7 +4471,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             return;
         }
         try {
-            String sql = "DROP FUNCTION IF EXISTS " + DBUtil.wrap(function.getSchema(), function.getName(), this.dialect());
+            String sql = "DROP FUNCTION IF EXISTS " + DBUtil.wrap(function.getSchema(), function.getName(), this.getDialect());
             this.printSql(sql);
             Statement statement = this.connection(function.getDbName(), null).createStatement();
             statement.executeUpdate(sql);
@@ -4488,7 +4488,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             return;
         }
         try {
-            String sql = "DROP PROCEDURE IF EXISTS " + DBUtil.wrap(routine.getSchema(), routine.getName(), this.dialect());
+            String sql = "DROP PROCEDURE IF EXISTS " + DBUtil.wrap(routine.getSchema(), routine.getName(), this.getDialect());
             this.printSql(sql);
             Statement statement = this.connection(routine.getDbName(), null).createStatement();
             statement.executeUpdate(sql);
@@ -4584,9 +4584,9 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             Connection connection = this.connection(param.getDbName(), null);
             SqlServerRecordPrimaryKey primaryKey = (SqlServerRecordPrimaryKey) param.getPrimaryKey();
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
-            builder.append(DBUtil.wrap(schema, tableName, this.dialect()))
+            builder.append(DBUtil.wrap(schema, tableName, this.getDialect()))
                     .append(" WHERE ")
-                    .append(DBUtil.wrap(primaryKey.getColumnName(), this.dialect()))
+                    .append(DBUtil.wrap(primaryKey.getColumnName(), this.getDialect()))
                     .append(" = ?");
             String sql = builder.toString();
             this.printSql(sql);
@@ -4619,7 +4619,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         try {
             Connection connection = this.connection(param.getDbName(), null);
             StringBuilder builder = new StringBuilder("SELECT COUNT(*) FROM ");
-            builder.append(DBUtil.wrap(param.getSchema(), param.getTableName(), this.dialect()));
+            builder.append(DBUtil.wrap(param.getSchema(), param.getTableName(), this.getDialect()));
             String filterCondition = DBUtil.buildCondition(param.getFilters());
             if (StringUtil.isNotBlank(filterCondition)) {
                 builder.append(" WHERE ").append(filterCondition);
@@ -4647,7 +4647,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         try {
             Connection connection = this.connection(param.getDbName(), null);
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
-            builder.append(DBUtil.wrap(param.getSchema(), param.getTableName(), this.dialect()));
+            builder.append(DBUtil.wrap(param.getSchema(), param.getTableName(), this.getDialect()));
             String filterCondition = DBUtil.buildCondition(param.getFilters());
             if (StringUtil.isNotBlank(filterCondition)) {
                 builder.append(" WHERE ").append(filterCondition);
@@ -4695,7 +4695,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
         try {
             DBRecordData recordData = param.getRecord();
-            String tableName = DBUtil.wrap(param.getSchema(), param.getTableName(), this.dialect());
+            String tableName = DBUtil.wrap(param.getSchema(), param.getTableName(), this.getDialect());
             // 需要插入的字段
             List<Map.Entry<DBColumn, Object>> insertValues = new ArrayList<>();
             for (Map.Entry<DBColumn, Object> entry : recordData.entries()) {
@@ -4711,7 +4711,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             } else {
                 builder.append("(");
                 for (Map.Entry<DBColumn, Object> entry : insertValues) {
-                    builder.append(DBUtil.wrap(entry.getKey().getName(), this.dialect())).append(",");
+                    builder.append(DBUtil.wrap(entry.getKey().getName(), this.getDialect())).append(",");
                 }
                 StringUtil.deleteLast(builder);
                 builder.append(")");
@@ -4805,11 +4805,11 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             }
             StringBuilder builder = new StringBuilder();
             builder.append("UPDATE ")
-                    .append(DBUtil.wrap(schema, tableName, this.dialect()))
+                    .append(DBUtil.wrap(schema, tableName, this.getDialect()))
                     .append(" SET ");
             for (String column : updateColumns) {
                 DBColumn dbColumn = recordData.column(column);
-                builder.append(DBUtil.wrap(column, this.dialect()))
+                builder.append(DBUtil.wrap(column, this.getDialect()))
                         .append(" = ").append(ShellSqlServerClient.valuePlaceholder(dbColumn)).append(",");
             }
             builder.deleteCharAt(builder.length() - 1);
@@ -4827,10 +4827,10 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                     }
                     Object value = originalRecordData.value(column);
                     if (value == null) {
-                        builder.append(DBUtil.wrap(column, this.dialect())).append(" IS NULL");
+                        builder.append(DBUtil.wrap(column, this.getDialect())).append(" IS NULL");
                     } else {
                         DBColumn dbColumn = originalRecordData.column(column);
-                        builder.append(DBUtil.wrap(column, this.dialect()))
+                        builder.append(DBUtil.wrap(column, this.getDialect()))
                                 .append(" = ").append(ShellSqlServerClient.valuePlaceholder(dbColumn));
                     }
                 }
@@ -4855,7 +4855,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                 IOUtil.close(statement);
             } else {
                 SqlServerRecordPrimaryKey primaryKey = param.primaryKey();
-                builder.append(DBUtil.wrap(primaryKey.getColumnName(), this.dialect())).append(" = ?");
+                builder.append(DBUtil.wrap(primaryKey.getColumnName(), this.getDialect())).append(" = ?");
                 String sql = builder.toString();
                 DBUtil.printInfo(sql, recordData);
                 PreparedStatement statement = connection.prepareStatement(sql);
@@ -5012,7 +5012,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     //                try (ResultSet resultSet = statement.executeQuery()) {
     //                    while (resultSet.next()) {
     //                        String typeName = DBUtil.wrap(schema,
-    //                                resultSet.getString("TYPE_NAME"), this.dialect());
+    //                                resultSet.getString("TYPE_NAME"), this.getDialect());
     //                        String baseType = formatSqlServerType(
     //                                resultSet.getString("BASE_TYPE"),
     //                                resultSet.getInt("MAX_LENGTH"),
@@ -5087,7 +5087,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     //                    String columnType = resultSet.getString("COLUMN_TYPE");
     //                    if (resultSet.getBoolean("USER_DEFINED_TYPE")) {
     //                        columnType = DBUtil.wrap(resultSet.getString("COLUMN_TYPE_SCHEMA"),
-    //                                columnType, this.dialect());
+    //                                columnType, this.getDialect());
     //                    } else {
     //                        columnType = formatSqlServerType(
     //                                columnType,
@@ -5166,7 +5166,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     //        List<SqlServerTypeDefinition> definitions = new ArrayList<>();
     //        for (Map.Entry<String, List<SqlServerTableTypeColumn>> entry : columnsByType.entrySet()) {
     //            String typeName = entry.getKey();
-    //            String wrappedType = DBUtil.wrap(schema, typeName, this.dialect());
+    //            String wrappedType = DBUtil.wrap(schema, typeName, this.getDialect());
     //            Set<String> primaryKeyColumns = new HashSet<>();
     //            for (SqlServerTableTypeKey key : keysByType.getOrDefault(typeName, List.of())) {
     //                if ("PK".equalsIgnoreCase(key.type())) {
@@ -5175,7 +5175,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     //            }
     //            List<String> parts = new ArrayList<>();
     //            for (SqlServerTableTypeColumn column : entry.getValue()) {
-    //                StringBuilder builder = new StringBuilder(DBUtil.wrap(column.name(), this.dialect()));
+    //                StringBuilder builder = new StringBuilder(DBUtil.wrap(column.name(), this.getDialect()));
     //                if (column.computed()) {
     //                    builder.append(" AS (").append(column.computedDefinition()).append(")");
     //                    if (column.computedPersisted()) {
@@ -5199,7 +5199,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     //            for (SqlServerTableTypeKey key : keysByType.getOrDefault(typeName, List.of())) {
     //                String keyword = "PK".equalsIgnoreCase(key.type()) ? "PRIMARY KEY" : "UNIQUE";
     //                parts.add(keyword + " (" + key.columns().stream()
-    //                        .map(column -> DBUtil.wrap(column, this.dialect()))
+    //                        .map(column -> DBUtil.wrap(column, this.getDialect()))
     //                        .collect(java.util.stream.Collectors.joining(",")) + ")");
     //            }
     //            SqlServerTypeDefinition definition = new SqlServerTypeDefinition();
@@ -5277,7 +5277,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             Connection connection = this.connection(param.getDbName(), null);
             StringBuilder builder = new StringBuilder();
             builder.append("DELETE FROM ")
-                    .append(DBUtil.wrap(schema, tableName, this.dialect()))
+                    .append(DBUtil.wrap(schema, tableName, this.getDialect()))
                     .append(" WHERE ");
             if (param.getPrimaryKey() == null) {
                 DBRecordData recordData = param.getRecord();
@@ -5289,10 +5289,10 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                         builder.append(" AND ");
                     }
                     if (recordData.hasValue(colName)) {
-                        builder.append(DBUtil.wrap(colName, this.dialect()))
+                        builder.append(DBUtil.wrap(colName, this.getDialect()))
                                 .append(" = ?");
                     } else {
-                        builder.append(DBUtil.wrap(colName, this.dialect()))
+                        builder.append(DBUtil.wrap(colName, this.getDialect()))
                                 .append(" IS NULL");
                     }
                 }
@@ -5308,7 +5308,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                 updateCount = DBUtil.executeUpdate(statement);
             } else {
                 SqlServerRecordPrimaryKey primaryKey = param.primaryKey();
-                builder.append(DBUtil.wrap(primaryKey.getColumnName(), this.dialect()))
+                builder.append(DBUtil.wrap(primaryKey.getColumnName(), this.getDialect()))
                         .append(" = ?");
                 String sql = builder.toString();
                 this.printSql(sql);
@@ -5354,7 +5354,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                         identityCache.put(cacheKey, identity);
                     }
                     if (identity && this.insertContainsIdentityColumn(sql, targetSchema, target[1])) {
-                        wrappedTable = DBUtil.wrap(targetSchema, target[1], this.dialect());
+                        wrappedTable = DBUtil.wrap(targetSchema, target[1], this.getDialect());
                         if (!StringUtil.equalsIgnoreCase(identityInsertTable, wrappedTable)) {
                             if (identityInsertTable != null) {
                                 statement.execute("SET IDENTITY_INSERT " + identityInsertTable + " OFF;");
@@ -5743,10 +5743,10 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             schema = schema.replace("[", "").replace("]", "").replace("\"", "");
         }
         String objectName = StringUtil.isBlank(schema)
-                ? DBUtil.wrap(name, this.dialect())
-                : DBUtil.wrap(schema, name, this.dialect());
+                ? DBUtil.wrap(name, this.getDialect())
+                : DBUtil.wrap(schema, name, this.getDialect());
         String sql = "SELECT CAST(CURRENT_VALUE AS BIGINT) FROM SYS.SEQUENCES WHERE OBJECT_ID = OBJECT_ID("
-                + DBUtil.wrapString(objectName, this.dialect()) + ")";
+                + DBUtil.wrapString(objectName, this.getDialect()) + ")";
         this.printSql(sql);
         Connection connection = statement.getConnection();
         IOUtil.close(statement);
@@ -5764,7 +5764,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     @Override
     public void printSql(String sql) {
         DBUtil.printSql(sql);
-        String compressedSql = DBSqlParser.compressSql(sql, this.dialect());
+        String compressedSql = DBSqlParser.compressSql(sql, this.getDialect());
         ShellEventUtil.printSql(compressedSql, this.shellConnect);
     }
 

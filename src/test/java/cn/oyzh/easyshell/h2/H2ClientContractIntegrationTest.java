@@ -180,11 +180,11 @@ public class H2ClientContractIntegrationTest {
         assertFalse(client.selectTriggers(DBTriggerSelectParam.of(null, SCHEMA, tableName)).isEmpty());
         String triggerDdl = client.showCreateTrigger(null, SCHEMA, "TRG_CONTRACT");
         assertTrue(triggerDdl, triggerDdl.toUpperCase().contains("TRIGGER"));
-        { DBTrigger t = new DBTriggerBase(client.dialect()); t.setDbName(null); t.setSchema(SCHEMA); t.setName("TRG_CONTRACT"); t.setTableName(tableName); client.dropTrigger(t); }
+        { DBTrigger t = new DBTriggerBase(client.getDialect()); t.setDbName(null); t.setSchema(SCHEMA); t.setName("TRG_CONTRACT"); t.setTableName(tableName); client.dropTrigger(t); }
         assertFalse(client.existTrigger(null, SCHEMA, "TRG_CONTRACT"));
 
         // H2 的 DROP INDEX 只接受模式限定的索引名，不能带 ON 表名
-        { DBIndex t = new DBIndexBase(client.dialect()); t.setDbName(null); t.setSchema(SCHEMA); t.setName("IDX_CONTRACT_NAME"); t.setTableName(tableName); client.dropIndex(t); }
+        { DBIndex t = new DBIndexBase(client.getDialect()); t.setDbName(null); t.setSchema(SCHEMA); t.setName("IDX_CONTRACT_NAME"); t.setTableName(tableName); client.dropIndex(t); }
         assertFalse(client.existIndex(null, SCHEMA, "IDX_CONTRACT_NAME"));
         client.dropTable(null, SCHEMA, tableName);
     }

@@ -25,7 +25,7 @@ import java.util.Date;
 public class ShellMariadbDataFormatter extends ShellDBDataFormatter {
 
     @Override
-    public DBDialect dialect() {
+    public DBDialect getDialect() {
         return DBDialect.MARIADB;
     }
 

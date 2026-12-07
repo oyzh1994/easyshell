@@ -90,7 +90,7 @@ public class ShellDBSqlTypeFileWriter extends ShellDBTypeFileWriter {
      * @return INSERT 语句
      */
     private String buildInsertSql(Map<String, Object> object) {
-        DBDialect dialect = this.formatter.dialect();
+        DBDialect dialect = this.formatter.getDialect();
         List<? extends DBColumn> columnList = this.columns.sortOfPosition();
         List<? extends DBColumn> writableColumns = columnList.stream()
                 .filter(column -> !column.isGenerated())
