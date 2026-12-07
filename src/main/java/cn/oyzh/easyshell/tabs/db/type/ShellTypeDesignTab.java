@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.tabs.db.type;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
-import cn.oyzh.fx.db.type.DBTypeDefinition;
+import cn.oyzh.fx.db.type.DBType;
 import cn.oyzh.fx.gui.svg.glyph.database.TypeSVGGlyph;
 import cn.oyzh.fx.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.FXConst;
@@ -56,7 +56,7 @@ public class ShellTypeDesignTab extends RichTab {
      * @return 类型名称
      */
     public String typeName() {
-        DBTypeDefinition type = this.type();
+        DBType type = this.type();
         return type == null ? null : type.getName();
     }
 
@@ -65,7 +65,7 @@ public class ShellTypeDesignTab extends RichTab {
      *
      * @return 类型对象
      */
-    public DBTypeDefinition type() {
+    public DBType type() {
         return this.controller().getType();
     }
 
@@ -104,7 +104,7 @@ public class ShellTypeDesignTab extends RichTab {
      * @param type   类型对象
      * @param target 类型设计目标
      */
-    public void init(DBTypeDefinition type, ShellTypeTarget target) {
+    public void init(DBType type, ShellTypeTarget target) {
         this.controller().init(type, target);
         // 刷新tab
         this.flush();

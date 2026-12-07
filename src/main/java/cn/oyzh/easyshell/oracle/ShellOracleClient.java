@@ -59,7 +59,7 @@ import cn.oyzh.fx.db.routine.DBProcedure;
 import cn.oyzh.fx.db.DBSchema;
 import cn.oyzh.fx.db.sequence.DBSequence;
 import cn.oyzh.fx.db.trigger.DBTriggers;
-import cn.oyzh.fx.db.type.DBTypeDefinition;
+import cn.oyzh.fx.db.type.DBType;
 import cn.oyzh.fx.db.view.DBView;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
@@ -3022,7 +3022,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void dropType(DBTypeDefinition definition) {
+    public void dropType(DBType definition) {
         String scope = this.scopeOf(definition.getDbName(), definition.getSchema());
         String sql = "DROP TYPE " + DBUtil.wrap(scope, definition.getName(), this.getDialect()) + " FORCE";
         this.executeTypeSql(null, scope, List.of(sql));

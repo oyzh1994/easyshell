@@ -52,7 +52,7 @@ import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.db.routine.DBProcedure;
 import cn.oyzh.fx.db.sequence.DBSequence;
 import cn.oyzh.fx.db.trigger.DBTrigger;
-import cn.oyzh.fx.db.type.DBTypeDefinition;
+import cn.oyzh.fx.db.type.DBType;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
@@ -982,7 +982,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
     }
 
     @Override
-    public DBTypeDefinition newType() {
+    public DBType newType() {
         return new SqlServerTypeDefinition();
     }
 

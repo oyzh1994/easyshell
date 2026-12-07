@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.event.db.ShellDBObjectChangedEvent;
 import cn.oyzh.easyshell.event.db.ShellDBObjectKind;
 import cn.oyzh.event.Event;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.type.DBTypeDefinition;
+import cn.oyzh.fx.db.type.DBType;
 
 /**
  * 类型已删除事件
@@ -14,7 +14,7 @@ import cn.oyzh.fx.db.type.DBTypeDefinition;
  * @author oyzh
  * @since 2026-11-28
  */
-public class ShellDBTypeDroppedEvent extends Event<DBTypeDefinition> implements ShellDBObjectChangedEvent {
+public class ShellDBTypeDroppedEvent extends Event<DBType> implements ShellDBObjectChangedEvent {
 
     /**
      * 类型设计目标

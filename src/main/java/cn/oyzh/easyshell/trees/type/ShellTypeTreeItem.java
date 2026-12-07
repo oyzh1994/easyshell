@@ -4,7 +4,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
 import cn.oyzh.easyshell.event.db.type.ShellDBTypeEventUtil;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.fx.db.type.DBTypeDefinition;
+import cn.oyzh.fx.db.type.DBType;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.CopySVGGlyph;
@@ -36,7 +36,7 @@ public class ShellTypeTreeItem extends RichTreeItem<ShellTypeTreeItemValue> {
     /**
      * 当前值
      */
-    private final DBTypeDefinition value;
+    private final DBType value;
 
     /**
      * 类型设计目标
@@ -48,7 +48,7 @@ public class ShellTypeTreeItem extends RichTreeItem<ShellTypeTreeItemValue> {
      *
      * @return 类型值
      */
-    public DBTypeDefinition value() {
+    public DBType value() {
         return value;
     }
 
@@ -59,7 +59,7 @@ public class ShellTypeTreeItem extends RichTreeItem<ShellTypeTreeItemValue> {
      * @param treeView 树视图
      * @param target   类型设计目标
      */
-    public ShellTypeTreeItem(DBTypeDefinition type, RichTreeView treeView, ShellTypeTarget target) {
+    public ShellTypeTreeItem(DBType type, RichTreeView treeView, ShellTypeTarget target) {
         super(treeView);
         super.setFilterable(true);
         this.value = type;

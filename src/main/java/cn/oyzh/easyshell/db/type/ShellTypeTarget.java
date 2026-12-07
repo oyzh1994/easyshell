@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.db.type;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
 import cn.oyzh.easyshell.exception.ShellException;
-import cn.oyzh.fx.db.type.DBTypeDefinition;
+import cn.oyzh.fx.db.type.DBType;
 import cn.oyzh.fx.db.object.DBDialectObject;
 
 import java.util.List;
@@ -37,7 +37,7 @@ public interface ShellTypeTarget extends DBDialectObject {
      *
      * @return 类型列表
      */
-    List<? extends DBTypeDefinition> selectTypes();
+    List<? extends DBType> selectTypes();
 
     /**
      * 查询建类型语句（已去除语句终止符，便于编辑器展示与改写）
@@ -75,7 +75,7 @@ public interface ShellTypeTarget extends DBDialectObject {
      *
      * @return 类型对象
      */
-    DBTypeDefinition newType();
+    DBType newType();
 
     /**
      * 刷新类型树节点

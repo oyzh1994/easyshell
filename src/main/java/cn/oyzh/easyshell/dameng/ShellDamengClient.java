@@ -59,7 +59,7 @@ import cn.oyzh.fx.db.index.DBIndexs;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.DBSchema;
 import cn.oyzh.fx.db.trigger.DBTriggers;
-import cn.oyzh.fx.db.type.DBTypeDefinition;
+import cn.oyzh.fx.db.type.DBType;
 import cn.oyzh.fx.db.view.DBView;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
@@ -2158,7 +2158,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void dropType(DBTypeDefinition definition) {
+    public void dropType(DBType definition) {
         String scope = this.scopeOf(definition.getDbName(), definition.getSchema());
         // 达梦的类（CLASS）与对象类型（TYPE）使用不同的删除关键字
         String keyword = StringUtil.equalsIgnoreCase(definition.getObjectType(), "CLASS") ? "CLASS" : "TYPE";

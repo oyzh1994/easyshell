@@ -9,8 +9,8 @@ import cn.oyzh.easyshell.trees.type.ShellTypeTreeItem;
 import cn.oyzh.easyshell.trees.type.ShellTypesTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.type.DBTypeDefinition;
-import cn.oyzh.fx.db.type.DBTypeDefinitionBase;
+import cn.oyzh.fx.db.type.DBType;
+import cn.oyzh.fx.db.type.DBTypeBase;
 import cn.oyzh.fx.db.param.DBTypeSelectParam;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
@@ -61,7 +61,7 @@ public class ShellTypeSharedTest {
     /**
      * 测试用类型
      */
-    private static class TestType extends DBTypeDefinitionBase implements DBTypeDefinition {
+    private static class TestType extends DBTypeBase implements DBType {
 
         private String name;
 
@@ -133,7 +133,7 @@ public class ShellTypeSharedTest {
         }
 
         @Override
-        public List<? extends DBTypeDefinition> selectTypes() {
+        public List<? extends DBType> selectTypes() {
             return List.of(new TestType("T_ADDRESS", "OBJECT"));
         }
 
@@ -156,7 +156,7 @@ public class ShellTypeSharedTest {
         }
 
         @Override
-        public DBTypeDefinition newType() {
+        public DBType newType() {
             return new TestType(null, null);
         }
 
@@ -315,13 +315,13 @@ public class ShellTypeSharedTest {
      */
     @Test
     public void allTypeModelsImplementDBTypeDefinition() {
-        List<DBTypeDefinition> types = List.of(
+        List<DBType> types = List.of(
                 new cn.oyzh.easyshell.oracle.type.OracleTypeDefinition(),
                 new cn.oyzh.easyshell.postgresql.type.PostgresqlTypeDefinition(),
                 new cn.oyzh.easyshell.sqlserver.type.SqlServerTypeDefinition(),
                 new cn.oyzh.easyshell.dameng.type.DamengTypeDefinition()
         );
-        for (DBTypeDefinition type : types) {
+        for (DBType type : types) {
             type.setName("T_ADDRESS");
             type.setObjectType("OBJECT");
             type.setCreateDefinition("CREATE TYPE T_ADDRESS AS OBJECT (N NUMBER)");

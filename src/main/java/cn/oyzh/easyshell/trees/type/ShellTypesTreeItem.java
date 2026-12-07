@@ -6,7 +6,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
 import cn.oyzh.easyshell.event.db.type.ShellDBTypeEventUtil;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.fx.db.type.DBTypeDefinition;
+import cn.oyzh.fx.db.type.DBType;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.AddSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeItem;
@@ -95,11 +95,11 @@ public class ShellTypesTreeItem extends RichTreeItem<ShellTypesTreeItemValue> {
             this.setLoading(true);
             Task task = TaskBuilder.newBuilder()
                     .onStart(() -> {
-                        List<? extends DBTypeDefinition> types = this.target.selectTypes();
+                        List<? extends DBType> types = this.target.selectTypes();
                         // 无数据直接更新列表
                         if (this.isChildEmpty()) {
                             List<TreeItem<?>> list = new ArrayList<>();
-                            for (DBTypeDefinition type : types) {
+                            for (DBType type : types) {
                                 list.add(new ShellTypeTreeItem(type, this.getTreeView(), this.target));
                             }
                             this.setChild(list);
@@ -115,7 +115,7 @@ public class ShellTypesTreeItem extends RichTreeItem<ShellTypesTreeItemValue> {
                                 }
                             }
                             // 新增
-                            for (DBTypeDefinition type : types) {
+                            for (DBType type : types) {
                                 if (list.parallelStream().noneMatch(item -> this.isSame(type, item.value()))) {
                                     addList.add(new ShellTypeTreeItem(type, this.getTreeView(), this.target));
                                 }
@@ -147,7 +147,7 @@ public class ShellTypesTreeItem extends RichTreeItem<ShellTypesTreeItemValue> {
      * @param type2 类型2
      * @return 是否为同一个类型
      */
-    private boolean isSame(DBTypeDefinition type1, DBTypeDefinition type2) {
+    private boolean isSame(DBType type1, DBType type2) {
         if (type1 == null || type2 == null) {
             return false;
         }

@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.db.type;
 
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.type.DBTypeDefinition;
+import cn.oyzh.fx.db.type.DBType;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -41,7 +41,7 @@ public class ShellTypeRenameSafetyTest {
             }
 
             @Override
-            public List<? extends DBTypeDefinition> selectTypes() {
+            public List<? extends DBType> selectTypes() {
                 return List.of();
             }
 
@@ -68,7 +68,7 @@ public class ShellTypeRenameSafetyTest {
             }
 
             @Override
-            public DBTypeDefinition newType() {
+            public DBType newType() {
                 return null;
             }
 

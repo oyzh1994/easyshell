@@ -16,7 +16,7 @@ import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.DBName;
-import cn.oyzh.fx.db.type.DBTypeDefinition;
+import cn.oyzh.fx.db.type.DBType;
 import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
@@ -304,7 +304,7 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
      *
      * @return 类型列表
      */
-    public List<? extends DBTypeDefinition> selectTypes() {
+    public List<? extends DBType> selectTypes() {
         return this.client().selectTypes(new DBTypeSelectParam(this.dbName(), this.typeScope()));
     }
 

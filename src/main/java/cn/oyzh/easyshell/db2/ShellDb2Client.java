@@ -62,7 +62,7 @@ import cn.oyzh.fx.db.sequence.DBSequence;
 import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.trigger.DBTriggers;
-import cn.oyzh.fx.db.type.DBTypeDefinition;
+import cn.oyzh.fx.db.type.DBType;
 import cn.oyzh.fx.db.view.DBView;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
@@ -3430,20 +3430,20 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void createType(DBTypeDefinition type) {
+    public void createType(DBType type) {
         this.executeTypeSql(type.getDbName(), type.getSchema(), List.of(type.getCreateDefinition()));
     }
 
     @Override
-    public void alertType(DBTypeDefinition definition) {
-        if (definition == null || StringUtil.isBlank(definition.getCreateDefinition())) {
+    public void alertType(DBType type) {
+        if (type == null || StringUtil.isBlank(type.getCreateDefinition())) {
             throw new ShellException("Type definition is empty");
         }
         // DB2 的类型只有「模式.名称」两段名，拼三段名会得到 DROP TYPE null."SCHEMA"
-        String scope = this.scopeOf(definition.getDbName(), definition.getSchema());
-        this.executeTypeSql(definition.getDbName(), scope, List.of(
-                "DROP TYPE " + DBUtil.wrap(scope, definition.getName(), this.getDialect()),
-                definition.getCreateDefinition()));
+        String scope = this.scopeOf(type.getDbName(), type.getSchema());
+        this.executeTypeSql(type.getDbName(), scope, List.of(
+                "DROP TYPE " + DBUtil.wrap(scope, type.getName(), this.getDialect()),
+                type.getCreateDefinition()));
     }
 
     @Override
@@ -3482,7 +3482,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void dropType(DBTypeDefinition definition) {
+    public void dropType(DBType definition) {
         String scope = this.scopeOf(definition.getDbName(), definition.getSchema());
         String sql = "DROP TYPE " + DBUtil.wrap(scope, definition.getName(), this.getDialect());
         this.executeTypeSql(null, scope, List.of(sql));

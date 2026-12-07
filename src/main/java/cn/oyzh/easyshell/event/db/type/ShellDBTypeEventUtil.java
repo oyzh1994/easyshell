@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.event.db.type;
 
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
 import cn.oyzh.event.EventUtil;
-import cn.oyzh.fx.db.type.DBTypeDefinition;
+import cn.oyzh.fx.db.type.DBType;
 
 /**
  * 类型事件工具类
@@ -23,7 +23,7 @@ public class ShellDBTypeEventUtil {
      * @param target 类型设计目标
      * @param type   类型
      */
-    public static void designType(ShellTypeTarget target, DBTypeDefinition type) {
+    public static void designType(ShellTypeTarget target, DBType type) {
         ShellDBTypeDesignEvent event = new ShellDBTypeDesignEvent();
         event.data(type);
         event.setTarget(target);
@@ -36,7 +36,7 @@ public class ShellDBTypeEventUtil {
      * @param target 类型设计目标
      * @param type   类型
      */
-    public static void dropType(ShellTypeTarget target, DBTypeDefinition type) {
+    public static void dropType(ShellTypeTarget target, DBType type) {
         ShellDBTypeDroppedEvent event = new ShellDBTypeDroppedEvent();
         event.data(type);
         event.setTarget(target);
@@ -50,7 +50,7 @@ public class ShellDBTypeEventUtil {
      * @param type    类型
      * @param newName 新类型名称
      */
-    public static void renameType(ShellTypeTarget target, DBTypeDefinition type, String newName) {
+    public static void renameType(ShellTypeTarget target, DBType type, String newName) {
         ShellDBTypeRenamedEvent event = new ShellDBTypeRenamedEvent();
         event.data(type);
         event.setTarget(target);
@@ -65,7 +65,7 @@ public class ShellDBTypeEventUtil {
      * @param target 类型设计目标
      * @param type   类型对象
      */
-    public static void typeAdded(ShellTypeTarget target, DBTypeDefinition type) {
+    public static void typeAdded(ShellTypeTarget target, DBType type) {
         ShellDBTypeAddedEvent event = new ShellDBTypeAddedEvent();
         event.data(type);
         event.setTarget(target);
@@ -78,7 +78,7 @@ public class ShellDBTypeEventUtil {
      * @param target 类型设计目标
      * @param type   类型对象
      */
-    public static void typeAlerted(ShellTypeTarget target, DBTypeDefinition type) {
+    public static void typeAlerted(ShellTypeTarget target, DBType type) {
         ShellDBTypeAlertedEvent event = new ShellDBTypeAlertedEvent();
         event.data(type);
         event.setTarget(target);

@@ -148,7 +148,7 @@
 
 改动摘要：
 
-- 共享层：新增 `DBIndexBase` / `DBTypeDefinitionBase`，替换 `DBClient` 中三处匿名
+- 共享层：新增 `DBIndexBase` / `DBTypeBase`，替换 `DBClient` 中三处匿名
   `new DBIndex() {}` / `new DBTypeDefinition() {}`（不可变 `Map.of()`，第一个 setter 即抛
   `UnsupportedOperationException`），修复 `dropIndex` / `dropType` 便捷重载。
 - 共享层：`existTrigger(database, schema, name)` 改为先 `applyScope` 再查询，方言不再需要

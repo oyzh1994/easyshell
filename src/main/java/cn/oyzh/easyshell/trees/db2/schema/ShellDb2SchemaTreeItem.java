@@ -43,7 +43,7 @@ import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.db.routine.DBProcedure;
 import cn.oyzh.fx.db.sequence.DBSequence;
 import cn.oyzh.fx.db.trigger.DBTrigger;
-import cn.oyzh.fx.db.type.DBTypeDefinition;
+import cn.oyzh.fx.db.type.DBType;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.gui.svg.glyph.database.SchemaSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -959,7 +959,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
     }
 
     @Override
-    public DBTypeDefinition newType() {
+    public DBType newType() {
         return new Db2TypeDefinition();
     }
 

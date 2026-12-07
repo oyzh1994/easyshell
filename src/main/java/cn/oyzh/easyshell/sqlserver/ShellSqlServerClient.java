@@ -57,7 +57,7 @@ import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.fx.db.DBFeature;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.DBRawQueryResults;
-import cn.oyzh.fx.db.type.DBTypeDefinition;
+import cn.oyzh.fx.db.type.DBType;
 import cn.oyzh.fx.db.view.DBView;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
@@ -3327,7 +3327,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void dropType(DBTypeDefinition definition) {
+    public void dropType(DBType definition) {
         String sql = "DROP TYPE " + DBUtil.wrap(definition.getSchema(), definition.getName(), this.getDialect());
         this.executeTypeSql(definition.getDbName(), definition.getSchema(), List.of(sql));
     }

@@ -8,7 +8,7 @@ import cn.oyzh.easyshell.event.db.type.ShellDBTypeEventUtil;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.type.DBTypeDefinition;
+import cn.oyzh.fx.db.type.DBType;
 import cn.oyzh.fx.db.sql.DBSqlParser;
 import cn.oyzh.fx.gui.tabs.RichTabController;
 import cn.oyzh.fx.plus.information.MessageBox;
@@ -34,7 +34,7 @@ public class ShellTypeDesignTabController extends RichTabController {
     /**
      * 类型对象
      */
-    private DBTypeDefinition type;
+    private DBType type;
 
     /**
      * 类型设计目标
@@ -73,7 +73,7 @@ public class ShellTypeDesignTabController extends RichTabController {
      * @param type   类型对象
      * @param target 类型设计目标
      */
-    public void init(DBTypeDefinition type, ShellTypeTarget target) {
+    public void init(DBType type, ShellTypeTarget target) {
         this.target = target;
         this.type = type;
         // 更新新数据标志位（名称为空视为新建类型）
@@ -226,7 +226,7 @@ public class ShellTypeDesignTabController extends RichTabController {
     private void refreshTypeInfo(String typeName) {
         this.type.setName(typeName);
         try {
-            for (DBTypeDefinition type : this.target.selectTypes()) {
+            for (DBType type : this.target.selectTypes()) {
                 if (StringUtil.equalsIgnoreCase(type.getName(), typeName)) {
                     this.type.setObjectType(type.getObjectType());
                     break;
@@ -295,7 +295,7 @@ public class ShellTypeDesignTabController extends RichTabController {
      *
      * @return 类型对象
      */
-    public DBTypeDefinition getType() {
+    public DBType getType() {
         return type;
     }
 
