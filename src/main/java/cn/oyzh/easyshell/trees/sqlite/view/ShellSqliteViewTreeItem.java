@@ -342,7 +342,7 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
         if (view == null) {
             return null;
         }
-        return ShellInfoDefinition.of(DBDialect.SQLITE, view.getName())
+        return ShellInfoDefinition.of(this.getDialect(), view.getName())
                 .comment(view.getComment())
                 .definition(view.getDefinition())
                 .createDefinition(this.client().showCreate(this.dbName(), view.getName()));

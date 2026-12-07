@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.postgresql.generator.routine;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.postgresql.generator.procedure.PostgresqlProcedureCreateSqlGenerator;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlProcedure;
 import cn.oyzh.fx.db.DBSqlGenerator;
@@ -12,6 +13,10 @@ import cn.oyzh.fx.db.param.DBProcedureCreateParam;
  * @since 2024/08/09
  */
 public class PostgresqlProcedureSqlGenerator extends DBSqlGenerator {
+    public PostgresqlProcedureSqlGenerator( ) {
+        super(DBDialect.POSTGRESQL);
+    }
+
 
     /**
      * 生成SQL片段

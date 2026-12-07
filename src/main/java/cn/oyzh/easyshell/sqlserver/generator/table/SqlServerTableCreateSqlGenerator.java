@@ -30,6 +30,10 @@ import java.util.Locale;
  * @since 2026-11-06
  */
 public class SqlServerTableCreateSqlGenerator extends DBSqlGenerator {
+    public SqlServerTableCreateSqlGenerator( ) {
+        super(DBDialect.SQLSERVER);
+    }
+
 
     /**
      * 变更标志位
@@ -45,7 +49,7 @@ public class SqlServerTableCreateSqlGenerator extends DBSqlGenerator {
         String schema = param.schema();
         SqlServerTable table = (SqlServerTable) param.getTable();
         String tableName = param.tableName();
-        String fullName = DBUtil.wrap(schema, tableName, DBDialect.SQLSERVER);
+        String fullName = DBUtil.wrap(schema, tableName, this.getDialect());
         this.sqlBuilder.append("CREATE TABLE ")
                 .append(fullName)
                 .append(" ( \n");
@@ -78,7 +82,7 @@ public class SqlServerTableCreateSqlGenerator extends DBSqlGenerator {
         // SQL Server 文件组，位于建表语句末尾
         if (table.hasTableSpace()) {
             this.sqlBuilder.append(" ON ")
-                    .append(DBUtil.wrap(table.getTableSpace(), DBDialect.SQLSERVER));
+                    .append(DBUtil.wrap(table.getTableSpace(), this.getDialect()));
         }
         this.sqlBuilder.append(";");
         // 表触发器
@@ -99,7 +103,7 @@ public class SqlServerTableCreateSqlGenerator extends DBSqlGenerator {
     protected void triggerHandle(DBTableCreateParam<?> param) {
         DBTriggers<? extends DBTrigger> triggers = param.getTriggers();
         String schema = param.schema();
-        String tableFullName = DBUtil.wrap(schema, param.tableName(), DBDialect.SQLSERVER);
+        String tableFullName = DBUtil.wrap(schema, param.tableName(), this.getDialect());
         for (DBTrigger trigger : triggers) {
             // SQL Server 触发器直接包含动作语句
             if (StringUtil.isBlank(trigger.getName()) || StringUtil.isBlank(trigger.getDefinition())) {
@@ -112,7 +116,7 @@ public class SqlServerTableCreateSqlGenerator extends DBSqlGenerator {
             StringBuilder builder = new StringBuilder();
             String[] policy = this.parseTriggerPolicy(trigger.getPolicy());
             builder.append("CREATE OR ALTER TRIGGER ")
-                    .append(DBUtil.wrap(trigger.getName(), DBDialect.SQLSERVER))
+                    .append(DBUtil.wrap(trigger.getName(), this.getDialect()))
                     .append(" ON ")
                     .append(tableFullName)
                     .append(" ")
@@ -133,7 +137,7 @@ public class SqlServerTableCreateSqlGenerator extends DBSqlGenerator {
      */
     protected void columnHandle(StringBuilder builder, DBTableCreateParam<?> param) {
         for (DBColumn column : param.getColumns()) {
-            builder.append(DBUtil.wrap(column.getName(), DBDialect.SQLSERVER));
+            builder.append(DBUtil.wrap(column.getName(), this.getDialect()));
             if (column.isGenerated()) {
                 builder.append(" AS (")
                         .append(column.getGeneratedExpression())
@@ -202,7 +206,7 @@ public class SqlServerTableCreateSqlGenerator extends DBSqlGenerator {
     protected void primaryKeyHandle(StringBuilder builder, DBTableCreateParam<?> param) {
         builder.append(" PRIMARY KEY (");
         for (DBColumn column : param.primaryKeys()) {
-            builder.append(DBUtil.wrap(column.getName(), DBDialect.SQLSERVER))
+            builder.append(DBUtil.wrap(column.getName(), this.getDialect()))
                     .append(",");
         }
         StringUtil.deleteLast(builder, ",");
@@ -217,7 +221,7 @@ public class SqlServerTableCreateSqlGenerator extends DBSqlGenerator {
      */
     protected void indexHandle(DBTableCreateParam<?> param) {
         DBIndexs<? extends DBIndex> indexes = param.getIndexes();
-        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.SQLSERVER);
+        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
 
         // 新增、编辑索引
         for (DBIndex index : indexes) {
@@ -231,11 +235,11 @@ public class SqlServerTableCreateSqlGenerator extends DBSqlGenerator {
                     builder.append(index.getMethod()).append(" ");
                 }
                 builder.append("INDEX ")
-                        .append(DBUtil.wrap(index.getName(), DBDialect.SQLSERVER))
+                        .append(DBUtil.wrap(index.getName(), this.getDialect()))
                         .append(" ON ").append(tableFullName);
                 builder.append(" (");
                 for (DBIndexColumn column : index.getColumns()) {
-                    builder.append(DBUtil.wrap(column.getColumnName(), DBDialect.SQLSERVER));
+                    builder.append(DBUtil.wrap(column.getColumnName(), this.getDialect()));
                     builder.append(",");
                 }
                 StringUtil.deleteLast(builder, ",");
@@ -255,18 +259,18 @@ public class SqlServerTableCreateSqlGenerator extends DBSqlGenerator {
         DBForeignKeys<? extends DBForeignKey> foreignKeys = param.getForeignKeys();
         for (DBForeignKey foreignKey : foreignKeys) {
             builder.append(" CONSTRAINT ")
-                    .append(DBUtil.wrap(foreignKey.getName(), DBDialect.SQLSERVER))
+                    .append(DBUtil.wrap(foreignKey.getName(), this.getDialect()))
                     .append(" FOREIGN KEY (");
             for (String column : foreignKey.getColumns()) {
-                builder.append(DBUtil.wrap(column, DBDialect.SQLSERVER)).append(",");
+                builder.append(DBUtil.wrap(column, this.getDialect())).append(",");
             }
             StringUtil.deleteLast(builder, ",");
             builder.append(")")
                     .append(" REFERENCES ")
-                    .append(DBUtil.wrap(foreignKey.getReferencedDatabase(), foreignKey.getReferencedTable(), DBDialect.SQLSERVER))
+                    .append(DBUtil.wrap(foreignKey.getReferencedDatabase(), foreignKey.getReferencedTable(), this.getDialect()))
                     .append(" (");
             for (String column : foreignKey.getReferencedColumns()) {
-                builder.append(DBUtil.wrap(column, DBDialect.SQLSERVER)).append(",");
+                builder.append(DBUtil.wrap(column, this.getDialect())).append(",");
             }
             StringUtil.deleteLast(builder, ",");
             builder.append(")");
@@ -293,7 +297,7 @@ public class SqlServerTableCreateSqlGenerator extends DBSqlGenerator {
         DBChecks<? extends DBCheck> checks = table.getChecks();
         for (DBCheck check : checks) {
             builder.append(" CONSTRAINT ")
-                    .append(DBUtil.wrap(check.getName(), DBDialect.SQLSERVER))
+                    .append(DBUtil.wrap(check.getName(), this.getDialect()))
                     .append(" CHECK (")
                     .append(check.getClause())
                     .append(")");
@@ -324,17 +328,17 @@ public class SqlServerTableCreateSqlGenerator extends DBSqlGenerator {
      */
     private String commentSql(String schema, String tableName, String columnName, Object comment) {
         String objectName = columnName == null
-                ? DBUtil.wrap(schema, tableName, DBDialect.SQLSERVER)
-                : DBUtil.wrap(schema, tableName, DBDialect.SQLSERVER)
-                + "." + DBUtil.wrap(columnName, DBDialect.SQLSERVER);
+                ? DBUtil.wrap(schema, tableName, this.getDialect())
+                : DBUtil.wrap(schema, tableName, this.getDialect())
+                + "." + DBUtil.wrap(columnName, this.getDialect());
         return "EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value="
-                + "N" + DBUtil.wrapString(String.valueOf(comment), DBDialect.SQLSERVER)
+                + "N" + DBUtil.wrapString(String.valueOf(comment), this.getDialect())
                 + ", @level0type=N'SCHEMA', @level0name="
-                + "N" + DBUtil.wrapString(schema, DBDialect.SQLSERVER)
+                + "N" + DBUtil.wrapString(schema, this.getDialect())
                 + ", @level1type=N'TABLE', @level1name="
-                + "N" + DBUtil.wrapString(tableName, DBDialect.SQLSERVER)
+                + "N" + DBUtil.wrapString(tableName, this.getDialect())
                 + (columnName == null ? "" : ", @level2type=N'COLUMN', @level2name="
-                + "N" + DBUtil.wrapString(columnName, DBDialect.SQLSERVER))
+                + "N" + DBUtil.wrapString(columnName, this.getDialect()))
                 + ";";
     }
 

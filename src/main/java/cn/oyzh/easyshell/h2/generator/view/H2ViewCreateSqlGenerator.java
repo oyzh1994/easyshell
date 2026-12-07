@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.h2.generator.view;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.easyshell.h2.object.H2View;
@@ -15,6 +16,10 @@ import java.util.List;
  * @since 2026-11-03
  */
 public class H2ViewCreateSqlGenerator extends DBSqlGenerator {
+    public H2ViewCreateSqlGenerator( ) {
+        super(DBDialect.H2);
+    }
+
 
     /**
      * 生成SQL片段

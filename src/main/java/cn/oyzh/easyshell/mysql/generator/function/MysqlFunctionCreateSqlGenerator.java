@@ -19,6 +19,10 @@ import java.util.List;
  */
 public class MysqlFunctionCreateSqlGenerator extends DBSqlGenerator {
 
+    public MysqlFunctionCreateSqlGenerator( ) {
+        super(DBDialect.MYSQL);
+    }
+
     /**
      * 生成SQL片段
      *
@@ -34,7 +38,7 @@ public class MysqlFunctionCreateSqlGenerator extends DBSqlGenerator {
                     .append(function.getDefiner());
         }
         this.sqlBuilder.append(" FUNCTION ")
-                .append(DBUtil.wrap(dbName, function.getName(), DBDialect.MYSQL));
+                .append(DBUtil.wrap(dbName, function.getName(), this.getDialect()));
         // 参数
         this.sqlBuilder.append(" (");
         List<MysqlRoutineParam> params = function.getParams();
@@ -56,7 +60,7 @@ public class MysqlFunctionCreateSqlGenerator extends DBSqlGenerator {
         // 注释
         if (StringUtil.isNotBlank(function.getComment())) {
             this.sqlBuilder.append(" \nCOMMENT ")
-                    .append(DBUtil.wrapData(function.getComment(), DBDialect.MYSQL));
+                    .append(DBUtil.wrapData(function.getComment(), this.getDialect()));
         }
         // 安全性
         if (StringUtil.isNotBlank(function.getSecurityType())) {

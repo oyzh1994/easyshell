@@ -19,6 +19,10 @@ import java.util.List;
  */
 public class MysqlProcedureCreateSqlGenerator extends DBSqlGenerator {
 
+    public MysqlProcedureCreateSqlGenerator( ) {
+        super(DBDialect.MYSQL);
+    }
+
     /**
      * 生成SQL片段
      *
@@ -34,7 +38,7 @@ public class MysqlProcedureCreateSqlGenerator extends DBSqlGenerator {
                     .append(procedure.getDefiner());
         }
         this.sqlBuilder.append(" PROCEDURE ")
-                .append(DBUtil.wrap(dbName, procedure.getName(), DBDialect.MYSQL));
+                .append(DBUtil.wrap(dbName, procedure.getName(), this.getDialect()));
         // 参数
         this.sqlBuilder.append(" (");
         List<MysqlRoutineParam> params = procedure.getParams();
@@ -50,7 +54,7 @@ public class MysqlProcedureCreateSqlGenerator extends DBSqlGenerator {
         // 注释
         if (StringUtil.isNotBlank(procedure.getComment())) {
             this.sqlBuilder.append(" \nCOMMENT ")
-                    .append(DBUtil.wrapData(procedure.getComment(), DBDialect.MYSQL));
+                    .append(DBUtil.wrapData(procedure.getComment(), this.getDialect()));
         }
         // 安全性
         if (StringUtil.isNotBlank(procedure.getSecurityType())) {

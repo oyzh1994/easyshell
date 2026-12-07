@@ -20,7 +20,7 @@ package cn.oyzh.easyshell.dameng.generator.routine;//package cn.oyzh.easyshell.d
 //
 //    private void _generate(DamengFunction function) {
 //        this.sqlBuilder.append("CREATE OR REPLACE FUNCTION ");
-//        this.sqlBuilder.append(DBUtil.wrap(function.getDbName(), function.getName(), DBDialect.DAMENG));
+//        this.sqlBuilder.append(DBUtil.wrap(function.getDbName(), function.getName(), this.getDialect()));
 //        // 参数
 //        this.sqlBuilder.append(" (");
 //        List<DamengRoutineParam> params = function.getParams();

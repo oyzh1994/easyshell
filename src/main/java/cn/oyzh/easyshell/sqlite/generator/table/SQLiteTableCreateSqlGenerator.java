@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.sqlite.generator.table;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.sqlite.object.SQLiteTable;
 import cn.oyzh.easyshell.sqlite.object.SQLiteIndex;
@@ -28,6 +29,10 @@ import java.util.regex.Pattern;
  * @since 2026-11-03
  */
 public class SQLiteTableCreateSqlGenerator extends DBSqlGenerator {
+    public SQLiteTableCreateSqlGenerator( ) {
+        super(DBDialect.SQLITE);
+    }
+
 
     /**
      * 生成SQL片段

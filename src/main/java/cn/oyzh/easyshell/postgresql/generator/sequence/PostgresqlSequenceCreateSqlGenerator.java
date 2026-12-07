@@ -13,6 +13,10 @@ import cn.oyzh.fx.db.util.DBUtil;
  * @since 2026-11-06
  */
 public class PostgresqlSequenceCreateSqlGenerator extends DBSqlGenerator {
+    public PostgresqlSequenceCreateSqlGenerator( ) {
+        super(DBDialect.POSTGRESQL);
+    }
+
 
     /**
      * 生成SQL片段
@@ -22,7 +26,7 @@ public class PostgresqlSequenceCreateSqlGenerator extends DBSqlGenerator {
     private void _generate(DBSequenceCreateParam<?> param) {
         PostgresqlSequence sequence = (PostgresqlSequence) param.getSequence();
         this.sqlBuilder.append("CREATE SEQUENCE ");
-        this.sqlBuilder.append(DBUtil.wrap(sequence.getSchema(), sequence.getName(), DBDialect.POSTGRESQL));
+        this.sqlBuilder.append(DBUtil.wrap(sequence.getSchema(), sequence.getName(), this.getDialect()));
         // 参数
         if (sequence.getIncrementBy() != null) {
             this.sqlBuilder.append(" INCREMENT BY ").append(sequence.getIncrementBy());

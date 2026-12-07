@@ -20,7 +20,7 @@ package cn.oyzh.easyshell.oracle.generator.routine;//package cn.oyzh.easyshell.o
 //
 //    private void _generate(OracleFunction function) {
 //        this.sqlBuilder.append("CREATE OR REPLACE FUNCTION ");
-//        this.sqlBuilder.append(DBUtil.wrap(function.getDbName(), function.getName(), DBDialect.ORACLE));
+//        this.sqlBuilder.append(DBUtil.wrap(function.getDbName(), function.getName(), this.getDialect()));
 //        // 参数
 //        this.sqlBuilder.append(" (");
 //        List<OracleRoutineParam> params = function.getParams();

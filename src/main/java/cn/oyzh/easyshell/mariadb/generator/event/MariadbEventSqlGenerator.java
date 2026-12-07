@@ -17,6 +17,10 @@ import cn.oyzh.fx.db.util.DBUtil;
  * @since 2026-12-07
  */
 public class MariadbEventSqlGenerator extends DBSqlGenerator {
+    public MariadbEventSqlGenerator( ) {
+        super(DBDialect.MARIADB);
+    }
+
 
     /**
      * 追加事件定义语句
@@ -25,7 +29,7 @@ public class MariadbEventSqlGenerator extends DBSqlGenerator {
      * @param param  事件参数
      */
     private void appendDefinition(String action, DBEventCreateParam<?> param) {
-        DBDialect dialect = DBDialect.MARIADB;
+        DBDialect dialect = this.getDialect();
         DBEvent event = param.event();
         String dbName = param.getDbName() == null ? event.getDbName() : param.getDbName();
         StringBuilder sql = this.sqlBuilder;

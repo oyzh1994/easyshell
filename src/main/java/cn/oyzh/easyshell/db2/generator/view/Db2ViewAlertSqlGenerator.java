@@ -17,6 +17,10 @@ import java.util.List;
  * @since 2026-09-02
  */
 public class Db2ViewAlertSqlGenerator extends DBSqlGenerator {
+    public Db2ViewAlertSqlGenerator( ) {
+        super(DBDialect.DB2);
+    }
+
 
     /**
      * 生成SQL片段
@@ -27,7 +31,7 @@ public class Db2ViewAlertSqlGenerator extends DBSqlGenerator {
         Db2View view = param.view();
         String schema = param.getSchema();
         String viewName = param.getViewName();
-        String viewFullName = DBUtil.wrap(schema, viewName, DBDialect.DB2);
+        String viewFullName = DBUtil.wrap(schema, viewName, this.getDialect());
 
         this.sqlBuilder.append("CREATE OR REPLACE ");
         this.sqlBuilder.append(" VIEW ")
@@ -44,7 +48,7 @@ public class Db2ViewAlertSqlGenerator extends DBSqlGenerator {
             builder.append("COMMENT ON TABLE ")
                     .append(viewFullName)
                     .append(" IS ")
-                    .append(DBUtil.wrapData(view.getComment(), DBDialect.DB2)).append(";");
+                    .append(DBUtil.wrapData(view.getComment(), this.getDialect())).append(";");
             this.sqlList.add(builder.toString());
         }
     }

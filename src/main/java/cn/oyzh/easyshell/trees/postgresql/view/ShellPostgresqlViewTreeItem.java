@@ -178,7 +178,7 @@ public class ShellPostgresqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObje
         if (view == null) {
             return null;
         }
-        return ShellInfoDefinition.of(DBDialect.POSTGRESQL, view.getName())
+        return ShellInfoDefinition.of(this.getDialect(), view.getName())
                 .comment(view.getComment())
                 .definition(view.getDefinition())
                 .createDefinition(view.getCreateDefinition());

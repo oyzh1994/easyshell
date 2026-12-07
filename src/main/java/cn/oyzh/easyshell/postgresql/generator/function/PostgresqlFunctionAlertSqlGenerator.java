@@ -21,6 +21,10 @@ import java.util.Locale;
  * @since 2026-11-06
  */
 public class PostgresqlFunctionAlertSqlGenerator extends DBSqlGenerator {
+    public PostgresqlFunctionAlertSqlGenerator( ) {
+        super(DBDialect.POSTGRESQL);
+    }
+
 
     /**
      * 生成SQL片段
@@ -42,7 +46,7 @@ public class PostgresqlFunctionAlertSqlGenerator extends DBSqlGenerator {
             this.sqlBuilder.append(this.dropFunctionSql(schema, function)).append("\n");
         }
         this.sqlBuilder.append("CREATE OR REPLACE FUNCTION ");
-        this.sqlBuilder.append(DBUtil.wrap(schema, function.getName(), DBDialect.POSTGRESQL));
+        this.sqlBuilder.append(DBUtil.wrap(schema, function.getName(), this.getDialect()));
         // 参数
         this.sqlBuilder.append(" (");
         List<PostgresqlRoutineParam> params = function.getParams();
@@ -295,7 +299,7 @@ public class PostgresqlFunctionAlertSqlGenerator extends DBSqlGenerator {
             }
         }
         return "DROP FUNCTION IF EXISTS "
-                + DBUtil.wrap(schema, function.getName(), DBDialect.POSTGRESQL)
+                + DBUtil.wrap(schema, function.getName(), this.getDialect())
                 + "(" + String.join(", ", args) + ");";
     }
 
@@ -358,7 +362,7 @@ public class PostgresqlFunctionAlertSqlGenerator extends DBSqlGenerator {
             }
         }
         if (StringUtil.isNotBlank(param.getName())) {
-            builder.append(DBUtil.wrap(param.getName(), DBDialect.POSTGRESQL)).append(" ");
+            builder.append(DBUtil.wrap(param.getName(), this.getDialect())).append(" ");
         }
         builder.append(this.typeDefinition(param));
         return builder.toString().trim();
@@ -376,13 +380,13 @@ public class PostgresqlFunctionAlertSqlGenerator extends DBSqlGenerator {
             return "";
         }
         StringBuilder builder = new StringBuilder(type);
-        if (DBColumnFieldManager.supportSize(DBDialect.POSTGRESQL, type) && param.getSize() != null) {
+        if (DBColumnFieldManager.supportSize(this.getDialect(), type) && param.getSize() != null) {
             builder.append("(").append(param.getSize());
-            if (DBColumnFieldManager.supportDigits(DBDialect.POSTGRESQL, type) && param.getDigits() != null) {
+            if (DBColumnFieldManager.supportDigits(this.getDialect(), type) && param.getDigits() != null) {
                 builder.append(",").append(param.getDigits());
             }
             builder.append(")");
-        } else if (DBColumnFieldManager.supportValue(DBDialect.POSTGRESQL, type) && param.getValue() != null) {
+        } else if (DBColumnFieldManager.supportValue(this.getDialect(), type) && param.getValue() != null) {
             builder.append("(").append(param.getValue()).append(")");
         }
         return builder.toString();

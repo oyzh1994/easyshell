@@ -18,6 +18,10 @@ import java.util.List;
  * @since 2026-09-02
  */
 public class OracleProcedureAlertSqlGenerator extends DBSqlGenerator {
+    public OracleProcedureAlertSqlGenerator( ) {
+        super(DBDialect.ORACLE);
+    }
+
 
     /**
      * 生成SQL片段
@@ -27,7 +31,7 @@ public class OracleProcedureAlertSqlGenerator extends DBSqlGenerator {
     private void _generate(DBProcedureAlertParam<?> param) {
         OracleProcedure procedure = (OracleProcedure) param.getProcedure();
         this.sqlBuilder.append("CREATE OR REPLACE PROCEDURE ");
-        this.sqlBuilder.append(DBUtil.wrap(procedure.getSchema(), procedure.getName(), DBDialect.ORACLE));
+        this.sqlBuilder.append(DBUtil.wrap(procedure.getSchema(), procedure.getName(), this.getDialect()));
         // 参数
         List<OracleRoutineParam> params = procedure.getParams();
         if (CollectionUtil.isNotEmpty(params)) {

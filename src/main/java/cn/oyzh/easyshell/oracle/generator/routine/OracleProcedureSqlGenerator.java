@@ -21,7 +21,7 @@ package cn.oyzh.easyshell.oracle.generator.routine;//package cn.oyzh.easyshell.o
 //
 //    private void _generate(OracleProcedure procedure) {
 //        this.sqlBuilder.append("CREATE OR REPLACE PROCEDURE ");
-//        this.sqlBuilder.append(DBUtil.wrap(procedure.getName(), DBDialect.ORACLE));
+//        this.sqlBuilder.append(DBUtil.wrap(procedure.getName(), this.getDialect()));
 //        // 参数
 //        this.sqlBuilder.append(" (");
 //        List<OracleRoutineParam> params = procedure.getParams();

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.db2.generator.procedure;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.db2.ShellDb2Helper;
 import cn.oyzh.easyshell.db2.object.Db2Procedure;
 import cn.oyzh.fx.db.DBSqlGenerator;
@@ -12,6 +13,10 @@ import cn.oyzh.fx.db.param.DBProcedureCreateParam;
  * @since 2026-11-29
  */
 public class Db2ProcedureCreateSqlGenerator extends DBSqlGenerator {
+    public Db2ProcedureCreateSqlGenerator( ) {
+        super(DBDialect.DB2);
+    }
+
 
     /**
      * 生成SQL片段

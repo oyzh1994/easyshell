@@ -21,6 +21,10 @@ import java.util.Locale;
  * @since 2026-11-22
  */
 public class SqlServerProcedureCreateSqlGenerator extends DBSqlGenerator {
+    public SqlServerProcedureCreateSqlGenerator( ) {
+        super(DBDialect.SQLSERVER);
+    }
+
 
     /**
      * 生成SQL片段
@@ -32,7 +36,7 @@ public class SqlServerProcedureCreateSqlGenerator extends DBSqlGenerator {
         String definition = ShellSqlServerHelper.normalizeProcedureDefinition(procedure.getDefinition());
         String schema = StringUtil.isNotBlank(procedure.getSchema()) ? procedure.getSchema() : param.getSchema();
         this.sqlBuilder.append("CREATE OR ALTER PROCEDURE ");
-        this.sqlBuilder.append(DBUtil.wrap(schema, procedure.getName(), DBDialect.SQLSERVER));
+        this.sqlBuilder.append(DBUtil.wrap(schema, procedure.getName(), this.getDialect()));
         List<SqlServerRoutineParam> params = procedure.getParams();
         if (CollectionUtil.isNotEmpty(params)) {
             this.sqlBuilder.append("\n ");
@@ -94,13 +98,13 @@ public class SqlServerProcedureCreateSqlGenerator extends DBSqlGenerator {
             return "";
         }
         StringBuilder builder = new StringBuilder(type);
-        if (DBColumnFieldManager.supportSize(DBDialect.SQLSERVER, type) && param.getSize() != null) {
+        if (DBColumnFieldManager.supportSize(this.getDialect(), type) && param.getSize() != null) {
             builder.append("(").append(param.getSize());
-            if (DBColumnFieldManager.supportDigits(DBDialect.SQLSERVER, type) && param.getDigits() != null) {
+            if (DBColumnFieldManager.supportDigits(this.getDialect(), type) && param.getDigits() != null) {
                 builder.append(",").append(param.getDigits());
             }
             builder.append(")");
-        } else if (DBColumnFieldManager.supportValue(DBDialect.SQLSERVER, type) && param.getValue() != null) {
+        } else if (DBColumnFieldManager.supportValue(this.getDialect(), type) && param.getValue() != null) {
             builder.append("(").append(param.getValue()).append(")");
         }
         return builder.toString();

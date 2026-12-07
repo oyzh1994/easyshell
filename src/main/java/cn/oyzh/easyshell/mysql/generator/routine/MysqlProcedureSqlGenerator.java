@@ -25,7 +25,7 @@
 //        if (StringUtil.isNotBlank(procedure.getDefiner())) {
 //            sql += " DEFINER = " + procedure.getDefiner();
 //        }
-//        sql += " PROCEDURE " + DBUtil.wrap(procedure.getName(), DBDialect.MYSQL);
+//        sql += " PROCEDURE " + DBUtil.wrap(procedure.getName(), this.getDialect());
 //        // 参数
 //        sql += " (";
 //        List<MysqlRoutineParam> params = procedure.getParams();

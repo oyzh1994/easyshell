@@ -25,7 +25,7 @@
 //        if (StringUtil.isNotBlank(function.getDefiner())) {
 //            sql += " DEFINER = " + function.getDefiner();
 //        }
-//        sql += " FUNCTION " + DBUtil.wrap(function.getName(), DBDialect.MYSQL);
+//        sql += " FUNCTION " + DBUtil.wrap(function.getName(), this.getDialect());
 //        // 参数
 //        sql += " (";
 //        List<MysqlRoutineParam> params = function.getParams();

@@ -18,6 +18,10 @@ import java.util.List;
  * @since 2026-09-02
  */
 public class DamengFunctionCreateSqlGenerator extends DBSqlGenerator {
+    public DamengFunctionCreateSqlGenerator( ) {
+        super(DBDialect.DAMENG);
+    }
+
 
     /**
      * 生成SQL片段
@@ -27,7 +31,7 @@ public class DamengFunctionCreateSqlGenerator extends DBSqlGenerator {
     private void _generate(DBFunctionCreateParam<?> param) {
         DamengFunction function = (DamengFunction) param.getFunction();
         this.sqlBuilder.append("CREATE FUNCTION ");
-        this.sqlBuilder.append(DBUtil.wrap(function.getSchema(), function.getName(), DBDialect.DAMENG));
+        this.sqlBuilder.append(DBUtil.wrap(function.getSchema(), function.getName(), this.getDialect()));
         // 参数
         this.sqlBuilder.append(" (");
         List<DamengRoutineParam> params = function.getParams();

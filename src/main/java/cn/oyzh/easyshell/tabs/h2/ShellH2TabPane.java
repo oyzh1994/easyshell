@@ -81,6 +81,7 @@ import cn.oyzh.easyshell.trees.h2.view.ShellH2ViewTreeItem;
 import cn.oyzh.event.EventSubscribe;
 import cn.oyzh.easyshell.event.db.ShellDBObjectChangedEvent;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.object.DBDialectObject;
 import cn.oyzh.fx.gui.tabs.RichTabPane;
 import cn.oyzh.fx.gui.tree.view.RichTreeItem;
 import cn.oyzh.fx.plus.event.FXEventListener;
@@ -97,7 +98,7 @@ import java.util.function.Consumer;
  *
  * @since 2026-11-29
  */
-public class ShellH2TabPane extends RichTabPane implements FXEventListener {
+public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDialectObject {
 
     private SimpleObjectProperty<ShellH2Client> clientProperty;
 
@@ -134,6 +135,11 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
      */
     public ShellH2Client getClient() {
         return this.clientProperty == null ? null : this.clientProperty.get();
+    }
+
+    @Override
+    public DBDialect getDialect() {
+        return this.getClient().getDialect();
     }
 
     /**
@@ -1121,7 +1127,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTriggerDesign(ShellDBTriggerDesignEvent event) {
         // 仅处理当前数据库类型的事件
-        if (event.getDialect() != DBDialect.H2) {
+        if (event.getDialect() != this.getDialect()) {
             return;
         }
         try {
@@ -1163,7 +1169,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
      */
     @EventSubscribe
     private void onTriggerRenamed(ShellDBTriggerRenamedEvent event) {
-        if (event.getDialect() != DBDialect.H2) {
+        if (event.getDialect() != this.getDialect()) {
             return;
         }
         try {
@@ -1183,7 +1189,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
      */
     @EventSubscribe
     private void onIndexRenamed(ShellDBIndexRenamedEvent event) {
-        if (event.getDialect() != DBDialect.H2) {
+        if (event.getDialect() != this.getDialect()) {
             return;
         }
         try {
@@ -1205,7 +1211,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
      */
     @EventSubscribe
     private void onTriggerDropped(ShellDBTriggerDroppedEvent event) {
-        if (event.getDialect() != DBDialect.H2) {
+        if (event.getDialect() != this.getDialect()) {
             return;
         }
         try {
@@ -1226,7 +1232,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onIndexDesign(ShellDBIndexDesignEvent event) {
         // 仅处理当前数据库类型的事件
-        if (event.getDialect() != DBDialect.H2) {
+        if (event.getDialect() != this.getDialect()) {
             return;
         }
         try {
@@ -1268,7 +1274,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
      */
     @EventSubscribe
     private void onIndexDropped(ShellDBIndexDroppedEvent event) {
-        if (event.getDialect() != DBDialect.H2) {
+        if (event.getDialect() != this.getDialect()) {
             return;
         }
         try {
@@ -1638,7 +1644,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
      */
     @EventSubscribe
     private void onObjectChanged(ShellDBObjectChangedEvent event) {
-        if (event.getDialect() != DBDialect.H2) {
+        if (event.getDialect() != this.getDialect()) {
             return;
         }
         switch (event.objectKind()) {

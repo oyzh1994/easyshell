@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.sqlite.generator.table;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.sqlite.object.SQLiteTable;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.easyshell.sqlite.object.SQLiteIndex;
@@ -24,6 +25,10 @@ import java.util.UUID;
  * @since 2026-11-03
  */
 public class SQLiteTableAlertSqlGenerator extends DBSqlGenerator {
+    public SQLiteTableAlertSqlGenerator( ) {
+        super(DBDialect.SQLITE);
+    }
+
 
     /**
      * 生成SQL片段

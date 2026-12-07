@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.h2.generator.table;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.easyshell.h2.object.H2Column;
 import cn.oyzh.easyshell.h2.object.H2ForeignKey;
@@ -28,6 +29,10 @@ import java.util.Map;
  * @since 2026-11-29
  */
 public class H2TableAlertSqlGenerator extends DBSqlGenerator {
+    public H2TableAlertSqlGenerator( ) {
+        super(DBDialect.H2);
+    }
+
 
     /**
      * 生成SQL片段

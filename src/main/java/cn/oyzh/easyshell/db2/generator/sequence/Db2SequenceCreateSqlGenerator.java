@@ -13,6 +13,10 @@ import cn.oyzh.fx.db.util.DBUtil;
  * @since 2026-10-21
  */
 public class Db2SequenceCreateSqlGenerator extends DBSqlGenerator {
+    public Db2SequenceCreateSqlGenerator( ) {
+        super(DBDialect.DB2);
+    }
+
 
     /**
      * 生成SQL片段
@@ -22,7 +26,7 @@ public class Db2SequenceCreateSqlGenerator extends DBSqlGenerator {
     private void _generate(DBSequenceCreateParam<?> param) {
         Db2Sequence sequence = (Db2Sequence) param.getSequence();
         this.sqlBuilder.append("CREATE SEQUENCE ");
-        this.sqlBuilder.append(DBUtil.wrap(sequence.getSchema(), sequence.getName(), DBDialect.DB2));
+        this.sqlBuilder.append(DBUtil.wrap(sequence.getSchema(), sequence.getName(), this.getDialect()));
         // 参数
         if (sequence.getIncrementBy() != null) {
             this.sqlBuilder.append(" INCREMENT BY ").append(sequence.getIncrementBy());

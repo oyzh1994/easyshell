@@ -14,6 +14,10 @@ import cn.oyzh.fx.db.util.DBUtil;
  * @since 2026-08-28
  */
 public class MariadbViewAlertSqlGenerator extends DBSqlGenerator {
+    public MariadbViewAlertSqlGenerator( ) {
+        super(DBDialect.MARIADB);
+    }
+
 
     /**
      * 生成SQL片段
@@ -37,7 +41,7 @@ public class MariadbViewAlertSqlGenerator extends DBSqlGenerator {
                     .append(view.getSecurityType());
         }
         this.sqlBuilder.append(" VIEW ")
-                .append(DBUtil.wrap(dbName, view.getName(), DBDialect.MARIADB))
+                .append(DBUtil.wrap(dbName, view.getName(), this.getDialect()))
                 .append(" AS \n")
                 .append(view.getDefinition())
                 .append("\n");

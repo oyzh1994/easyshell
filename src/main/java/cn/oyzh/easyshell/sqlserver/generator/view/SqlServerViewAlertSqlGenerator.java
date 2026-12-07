@@ -17,6 +17,10 @@ import java.util.List;
  * @since 2026-11-22
  */
 public class SqlServerViewAlertSqlGenerator extends DBSqlGenerator {
+    public SqlServerViewAlertSqlGenerator( ) {
+        super(DBDialect.SQLSERVER);
+    }
+
 
     /**
      * 生成SQL片段
@@ -27,7 +31,7 @@ public class SqlServerViewAlertSqlGenerator extends DBSqlGenerator {
         SqlServerView view = (SqlServerView) param.getView();
         String schema = param.getSchema();
         String viewName = param.getViewName();
-        String viewFullName = DBUtil.wrap(schema, viewName, DBDialect.SQLSERVER);
+        String viewFullName = DBUtil.wrap(schema, viewName, this.getDialect());
 
         this.sqlBuilder.append("CREATE OR ALTER VIEW ");
         this.sqlBuilder.append(viewFullName);
@@ -48,20 +52,20 @@ public class SqlServerViewAlertSqlGenerator extends DBSqlGenerator {
      * @return 结果字符串
      */
     private String commentSql(String schema, String viewName, Object comment) {
-        String fullName = DBUtil.wrap(schema, viewName, DBDialect.SQLSERVER);
+        String fullName = DBUtil.wrap(schema, viewName, this.getDialect());
         String levels = ", @level0type=N'SCHEMA', @level0name=N"
-                + DBUtil.wrapString(schema, DBDialect.SQLSERVER)
+                + DBUtil.wrapString(schema, this.getDialect())
                 + ", @level1type=N'VIEW', @level1name=N"
-                + DBUtil.wrapString(viewName, DBDialect.SQLSERVER);
+                + DBUtil.wrapString(viewName, this.getDialect());
         return "IF EXISTS (SELECT 1 FROM SYS.EXTENDED_PROPERTIES"
                 + " WHERE CLASS=1 AND MAJOR_ID=OBJECT_ID(N'"
                 + fullName.replace("'", "''") + "') AND MINOR_ID=0"
                 + " AND NAME=N'MS_Description')"
                 + " EXEC sys.sp_updateextendedproperty @name=N'MS_Description', @value=N"
-                + DBUtil.wrapString(String.valueOf(comment), DBDialect.SQLSERVER)
+                + DBUtil.wrapString(String.valueOf(comment), this.getDialect())
                 + levels
                 + "; ELSE EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N"
-                + DBUtil.wrapString(String.valueOf(comment), DBDialect.SQLSERVER)
+                + DBUtil.wrapString(String.valueOf(comment), this.getDialect())
                 + levels + ";";
     }
 

@@ -34,6 +34,10 @@ import java.util.Set;
  * @since 2026-09-02
  */
 public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
+    public OracleTableAlertSqlGenerator( ) {
+        super(DBDialect.ORACLE);
+    }
+
 
     /**
      * 当前数据库是否支持IDENTITY；11g自动降级为序列触发器。
@@ -47,7 +51,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
      */
     private void _generate(DBTableAlertParam<?> param) {
         OracleTable table = (OracleTable) param.getTable();
-        String fullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.ORACLE);
+        String fullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
         // 修改字段
         if (param.columnChanged()) {
             this.columnHandle(param);
@@ -87,7 +91,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
             builder.append("COMMENT ON TABLE ")
                     .append(fullName)
                     .append(" IS ")
-                    .append(DBUtil.wrapData(table.getComment(), DBDialect.ORACLE)).append(";");
+                    .append(DBUtil.wrapData(table.getComment(), this.getDialect())).append(";");
             this.sqlList.add(builder.toString());
         }
     }
@@ -104,7 +108,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
             if (DBObjectList.isDeleted(trigger) || DBObjectList.isChanged(trigger)) {
                 StringBuilder builder = new StringBuilder();
                 builder.append("DROP TRIGGER ")
-                        .append(DBUtil.wrap(trigger.originalName(), DBDialect.ORACLE))
+                        .append(DBUtil.wrap(trigger.originalName(), this.getDialect()))
                         .append(";");
                 this.sqlList.add(builder.toString());
             }
@@ -112,11 +116,11 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
                 StringBuilder builder = new StringBuilder();
                 String body = ShellOracleHelper.normalizeTriggerBody(trigger.getDefinition());
                 builder.append("CREATE OR REPLACE TRIGGER ")
-                        .append(DBUtil.wrap(param.getSchema(), trigger.getName(), DBDialect.ORACLE))
+                        .append(DBUtil.wrap(param.getSchema(), trigger.getName(), this.getDialect()))
                         .append(" ")
                         .append(trigger.getPolicy())
                         .append(" ON ")
-                        .append(DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.ORACLE))
+                        .append(DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect()))
                         .append(" FOR EACH ROW ")
                         .append(body);
                 this.sqlList.add(builder.toString());
@@ -132,14 +136,14 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
     protected void columnHandle(DBTableAlertParam<?> param) {
         int len;
         StringBuilder builder = new StringBuilder();
-        String fullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.ORACLE);
+        String fullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
 
         // 字段重命名
         for (DBColumn column : param.getColumns()) {
             if (DBObjectList.isChanged(column) && column.isNameChanged()) {
                 String renameSql = "ALTER TABLE " + fullName + " RENAME COLUMN "
-                        + DBUtil.wrap(column.originalName(), DBDialect.ORACLE) + " TO "
-                        + DBUtil.wrap(column.getName(), DBDialect.ORACLE) + ";";
+                        + DBUtil.wrap(column.originalName(), this.getDialect()) + " TO "
+                        + DBUtil.wrap(column.getName(), this.getDialect()) + ";";
                 this.sqlList.add(renameSql);
             }
         }
@@ -148,7 +152,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
         for (DBColumn column : param.getColumns()) {
             if (DBObjectList.isDeleted(column)) {
                 this.sqlList.add("ALTER TABLE " + fullName + " DROP COLUMN "
-                        + DBUtil.wrap(column.getName(), DBDialect.ORACLE) + ";");
+                        + DBUtil.wrap(column.getName(), this.getDialect()) + ";");
             }
         }
 
@@ -162,7 +166,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
         for (DBColumn column : param.getColumns()) {
             if (DBObjectList.isCreated(column)) {
                 builder.append("\t");
-                builder.append(DBUtil.wrap(column.getName(), DBDialect.ORACLE));
+                builder.append(DBUtil.wrap(column.getName(), this.getDialect()));
                 this.appendColumnType(builder, column, true);
                 builder.append(",\n");
             }
@@ -179,7 +183,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
         for (int i = dependentVirtualColumns.size() - 1; i >= 0; i--) {
             DBColumn column = dependentVirtualColumns.get(i);
             this.sqlList.add("ALTER TABLE " + fullName + " DROP COLUMN "
-                    + DBUtil.wrap(column.getName(), DBDialect.ORACLE) + ";");
+                    + DBUtil.wrap(column.getName(), this.getDialect()) + ";");
         }
 
         // 修改字段
@@ -205,7 +209,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
                 builder.append("ALTER TABLE ")
                         .append(fullName)
                         .append(" MODIFY (")
-                        .append(DBUtil.wrap(column.getName(), DBDialect.ORACLE));
+                        .append(DBUtil.wrap(column.getName(), this.getDialect()));
                 this.appendColumnType(builder, column, false);
                 builder.append(");");
                 this.sqlList.add(builder.toString());
@@ -223,7 +227,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
         for (DBColumn column : dependentVirtualColumns) {
             StringUtil.clear(builder);
             builder.append("ALTER TABLE ").append(fullName).append(" ADD (")
-                    .append(DBUtil.wrap(column.getName(), DBDialect.ORACLE));
+                    .append(DBUtil.wrap(column.getName(), this.getDialect()));
             this.appendColumnType(builder, column, true);
             builder.append(");");
             this.sqlList.add(builder.toString());
@@ -234,9 +238,9 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
             if (DBObjectList.isChanged(column) || DBObjectList.isCreated(column)) {
                 if (column.hasComment() && column.isCommentChanged()) {
                     String commentSql = "COMMENT ON COLUMN "
-                            + DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.ORACLE)
-                            + "." + DBUtil.wrap(column.getName(), DBDialect.ORACLE) + " IS "
-                            + DBUtil.wrapData(column.getComment(), DBDialect.ORACLE) + ";";
+                            + DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect())
+                            + "." + DBUtil.wrap(column.getName(), this.getDialect()) + " IS "
+                            + DBUtil.wrapData(column.getComment(), this.getDialect()) + ";";
                     this.sqlList.add(commentSql);
                 }
             }
@@ -313,8 +317,8 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
         String temporary = "TMP_" + Integer.toUnsignedString(
                 (param.tableName() + "." + column.getName()).hashCode(), 16)
                 .toUpperCase(java.util.Locale.ROOT);
-        String original = DBUtil.wrap(column.getName(), DBDialect.ORACLE);
-        String temporaryName = DBUtil.wrap(temporary, DBDialect.ORACLE);
+        String original = DBUtil.wrap(column.getName(), this.getDialect());
+        String temporaryName = DBUtil.wrap(temporary, this.getDialect());
         StringBuilder builder = new StringBuilder("ALTER TABLE ")
                 .append(tableFullName).append(" ADD (").append(temporaryName);
         this.appendColumnDataType(builder, column);
@@ -335,7 +339,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
         }
         if (StringUtil.isNotBlank(column.getComment())) {
             this.sqlList.add("COMMENT ON COLUMN " + tableFullName + "." + original + " IS "
-                    + DBUtil.wrapData(column.getComment(), DBDialect.ORACLE) + ";");
+                    + DBUtil.wrapData(column.getComment(), this.getDialect()) + ";");
         }
     }
 
@@ -426,8 +430,8 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
         String temporary = "TMP_" + Integer.toUnsignedString(
                 (param.tableName() + "." + column.getName()).hashCode(), 16)
                 .toUpperCase(java.util.Locale.ROOT);
-        String original = DBUtil.wrap(column.getName(), DBDialect.ORACLE);
-        String temporaryName = DBUtil.wrap(temporary, DBDialect.ORACLE);
+        String original = DBUtil.wrap(column.getName(), this.getDialect());
+        String temporaryName = DBUtil.wrap(temporary, this.getDialect());
         StringBuilder builder = new StringBuilder("ALTER TABLE ")
                 .append(tableFullName).append(" ADD (").append(temporaryName);
         this.appendColumnType(builder, column, true);
@@ -440,7 +444,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
                 + temporaryName + " TO " + original + ";");
         if (StringUtil.isNotBlank(column.getComment())) {
             this.sqlList.add("COMMENT ON COLUMN " + tableFullName + "." + original + " IS "
-                    + DBUtil.wrapData(column.getComment(), DBDialect.ORACLE) + ";");
+                    + DBUtil.wrapData(column.getComment(), this.getDialect()) + ";");
         }
     }
 
@@ -476,8 +480,8 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
         String temporary = "TMP_" + Integer.toUnsignedString(
                 (param.tableName() + "." + column.getName()).hashCode(), 16)
                 .toUpperCase(java.util.Locale.ROOT);
-        String original = DBUtil.wrap(column.getName(), DBDialect.ORACLE);
-        String temporaryName = DBUtil.wrap(temporary, DBDialect.ORACLE);
+        String original = DBUtil.wrap(column.getName(), this.getDialect());
+        String temporaryName = DBUtil.wrap(temporary, this.getDialect());
         StringBuilder builder = new StringBuilder("ALTER TABLE ")
                 .append(tableFullName).append(" ADD (").append(temporaryName);
         this.appendColumnType(builder, column, true);
@@ -488,7 +492,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
                 + temporaryName + " TO " + original + ";");
         if (StringUtil.isNotBlank(column.getComment())) {
             this.sqlList.add("COMMENT ON COLUMN " + tableFullName + "." + original + " IS "
-                    + DBUtil.wrapData(column.getComment(), DBDialect.ORACLE) + ";");
+                    + DBUtil.wrapData(column.getComment(), this.getDialect()) + ";");
         }
     }
 
@@ -542,8 +546,8 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
                 && !StringUtil.equalsIgnoreCase(((OracleColumn) column).getAutoIncrementTriggerName(), generatedTriggerName);
         String targetSequenceName = customSequence ? oldSequenceName : newSequenceName;
         String targetTriggerName = customTrigger ? oldTriggerName : newTriggerName;
-        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.ORACLE);
-        String targetColumnName = DBUtil.wrap(column.getName(), DBDialect.ORACLE);
+        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
+        String targetColumnName = DBUtil.wrap(column.getName(), this.getDialect());
         if (targetIdentity && !originalIdentity) {
             if (!DBObjectList.isCreated(column)) {
                 if (column.isAutoIncrementOriginal()) {
@@ -589,10 +593,10 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
             this.createAutoIncrementSequence(param, targetSequenceName, column.getName(),
                     DBObjectList.isCreated(column));
         }
-        this.sqlList.add("CREATE OR REPLACE TRIGGER " + DBUtil.wrap(param.getSchema(), targetTriggerName, DBDialect.ORACLE)
+        this.sqlList.add("CREATE OR REPLACE TRIGGER " + DBUtil.wrap(param.getSchema(), targetTriggerName, this.getDialect())
                 + " BEFORE INSERT ON " + tableFullName
                 + " FOR EACH ROW WHEN (NEW." + targetColumnName + " IS NULL) BEGIN SELECT "
-                + DBUtil.wrap(param.getSchema(), targetSequenceName, DBDialect.ORACLE)
+                + DBUtil.wrap(param.getSchema(), targetSequenceName, this.getDialect())
                 + ".NEXTVAL INTO :NEW." + targetColumnName + " FROM DUAL; END;");
     }
 
@@ -606,14 +610,14 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
      */
     private void createAutoIncrementSequence(DBTableAlertParam<?> param, String sequenceName,
                                              String columnName, boolean created) {
-        String sequenceFullName = DBUtil.wrap(param.getSchema(), sequenceName, DBDialect.ORACLE);
+        String sequenceFullName = DBUtil.wrap(param.getSchema(), sequenceName, this.getDialect());
         if (created) {
             this.sqlList.add("CREATE SEQUENCE " + sequenceFullName
                     + " START WITH 1 INCREMENT BY 1 NOCACHE;");
             return;
         }
-        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.ORACLE);
-        String columnFullName = DBUtil.wrap(columnName, DBDialect.ORACLE);
+        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
+        String columnFullName = DBUtil.wrap(columnName, this.getDialect());
         String sequenceLiteral = sequenceFullName.replace("'", "''");
         this.sqlList.add("DECLARE\n"
                 + "    V_START NUMBER;\n"
@@ -632,7 +636,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
      * @param triggerName trigger名称
      */
     private void dropAutoIncrementTrigger(DBTableAlertParam<?> param, String triggerName) {
-        this.sqlList.add("DROP TRIGGER " + DBUtil.wrap(param.getSchema(), triggerName, DBDialect.ORACLE) + ";");
+        this.sqlList.add("DROP TRIGGER " + DBUtil.wrap(param.getSchema(), triggerName, this.getDialect()) + ";");
     }
 
     /**
@@ -642,7 +646,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
      * @param sequenceName sequence名称
      */
     private void dropAutoIncrementSequence(DBTableAlertParam<?> param, String sequenceName) {
-        this.sqlList.add("DROP SEQUENCE " + DBUtil.wrap(param.getSchema(), sequenceName, DBDialect.ORACLE) + ";");
+        this.sqlList.add("DROP SEQUENCE " + DBUtil.wrap(param.getSchema(), sequenceName, this.getDialect()) + ";");
     }
 
     /**
@@ -667,14 +671,14 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
     protected void primaryKeyHandle(DBTableAlertParam<?> param) {
         int len;
         StringBuilder builder = new StringBuilder();
-        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.ORACLE);
+        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
 
         // 删除主键
         if (param.isExistPrimaryKey()) {
             for (String primaryKey : param.getPrimaryKeys()) {
                 builder.append("ALTER TABLE ").append(tableFullName).append(" ");
                 builder.append(" DROP CONSTRAINT ");
-                builder.append(DBUtil.wrap(primaryKey, DBDialect.ORACLE));
+                builder.append(DBUtil.wrap(primaryKey, this.getDialect()));
                 builder.append(" CASCADE;");
                 this.sqlList.add(builder.toString());
             }
@@ -686,7 +690,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
         builder.append(" ADD PRIMARY KEY (");
         len = builder.length();
         for (DBColumn column : param.primaryKeys()) {
-            builder.append(DBUtil.wrap(column.getName(), DBDialect.ORACLE));
+            builder.append(DBUtil.wrap(column.getName(), this.getDialect()));
             builder.append(",");
         }
         StringUtil.deleteLast(builder, ",");
@@ -703,14 +707,14 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
      */
     protected void indexHandle(DBTableAlertParam<?> param) {
         DBIndexs<? extends DBIndex> indexes = param.getIndexes();
-        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.ORACLE);
+        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
 
         // 删除索引
         for (DBIndex index : indexes) {
             // 索引删除用独立DROP INDEX语句（Oracle不支持 ALTER TABLE DROP INDEX）
             if (DBObjectList.isDeleted(index) || DBObjectList.isChanged(index)) {
                 StringBuilder builder = new StringBuilder("DROP INDEX ");
-                builder.append(DBUtil.wrap(index.originalName(), DBDialect.ORACLE))
+                builder.append(DBUtil.wrap(index.originalName(), this.getDialect()))
                         .append(";");
                 this.sqlList.add(builder.toString());
             }
@@ -723,11 +727,11 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
                 StringBuilder builder = new StringBuilder("CREATE ");
                 builder.append(OracleTableCreateSqlGenerator.indexTypePrefix(index));
                 builder.append("INDEX ")
-                        .append(DBUtil.wrap(index.getName(), DBDialect.ORACLE))
+                        .append(DBUtil.wrap(index.getName(), this.getDialect()))
                         .append(" ON ").append(tableFullName)
                         .append(" (");
                 for (DBIndexColumn column : index.getColumns()) {
-                    builder.append(DBUtil.wrap(column.getColumnName(), DBDialect.ORACLE));
+                    builder.append(DBUtil.wrap(column.getColumnName(), this.getDialect()));
                     builder.append(",");
                 }
                 StringUtil.deleteLast(builder, ",");
@@ -745,7 +749,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
     protected void foreignKeyHandle(DBTableAlertParam<?> param) {
         DBForeignKeys<? extends DBForeignKey> foreignKeys = param.getForeignKeys();
         StringBuilder builder = new StringBuilder();
-        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.ORACLE);
+        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
 
         // 删除外键
         for (DBForeignKey foreignKey : foreignKeys) {
@@ -756,7 +760,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
                     StringUtil.clear(builder);
                     builder.append("ALTER TABLE ").append(tableFullName).append(" ");
                     builder.append(" DROP CONSTRAINT ")
-                            .append(DBUtil.wrap(foreignKey.originalName(), DBDialect.ORACLE))
+                            .append(DBUtil.wrap(foreignKey.originalName(), this.getDialect()))
                             .append(";");
                     this.sqlList.add(builder.toString());
                 }
@@ -769,18 +773,18 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
                 StringUtil.clear(builder);
                 builder.append("ALTER TABLE ").append(tableFullName).append(" ");
                 builder.append(" ADD CONSTRAINT ")
-                        .append(DBUtil.wrap(foreignKey.getName(), DBDialect.ORACLE))
+                        .append(DBUtil.wrap(foreignKey.getName(), this.getDialect()))
                         .append(" FOREIGN KEY (");
                 for (String column : foreignKey.getColumns()) {
-                    builder.append(DBUtil.wrap(column, DBDialect.ORACLE)).append(",");
+                    builder.append(DBUtil.wrap(column, this.getDialect())).append(",");
                 }
                 StringUtil.deleteLast(builder, ",");
                 builder.append(")")
                         .append(" REFERENCES ")
-                        .append(DBUtil.wrap(foreignKey.getReferencedDatabase(), foreignKey.getReferencedTable(), DBDialect.ORACLE))
+                        .append(DBUtil.wrap(foreignKey.getReferencedDatabase(), foreignKey.getReferencedTable(), this.getDialect()))
                         .append(" (");
                 for (String column : foreignKey.getReferencedColumns()) {
-                    builder.append(DBUtil.wrap(column, DBDialect.ORACLE)).append(",");
+                    builder.append(DBUtil.wrap(column, this.getDialect())).append(",");
                 }
                 StringUtil.deleteLast(builder, ",");
                 builder.append(")")
@@ -799,7 +803,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
      */
     protected void checkHandle(DBTableAlertParam<?> param) {
         StringBuilder builder = new StringBuilder();
-        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.ORACLE);
+        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
         DBChecks<? extends DBCheck> checks = param.getChecks();
 
         // 删除检查
@@ -808,7 +812,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
                 StringUtil.clear(builder);
                 builder.append("ALTER TABLE ").append(tableFullName).append(" ");
                 builder.append("DROP CONSTRAINT ")
-                        .append(DBUtil.wrap(check.originalName(), DBDialect.ORACLE))
+                        .append(DBUtil.wrap(check.originalName(), this.getDialect()))
                         .append(";");
                 this.sqlList.add(builder.toString());
             }
@@ -820,7 +824,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
                 StringUtil.clear(builder);
                 builder.append("ALTER TABLE ").append(tableFullName).append(" ");
                 builder.append(" ADD CONSTRAINT ")
-                        .append(DBUtil.wrap(check.getName(), DBDialect.ORACLE))
+                        .append(DBUtil.wrap(check.getName(), this.getDialect()))
                         .append(" CHECK (")
                         .append(check.getClause())
                         .append(")");

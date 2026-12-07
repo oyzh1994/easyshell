@@ -19,13 +19,17 @@ import java.util.List;
  */
 public class MysqlFunctionAlertSqlGenerator extends DBSqlGenerator {
 
+    public MysqlFunctionAlertSqlGenerator( ) {
+        super(DBDialect.MYSQL);
+    }
+
     /**
      * 生成SQL片段
      *
      * @param param 修改函数参数
      */
     private void _generate(DBFunctionAlertParam<?> param) {
-        String fullName = DBUtil.wrap(param.getDbName(), param.getFunctionName(), DBDialect.MYSQL);
+        String fullName = DBUtil.wrap(param.getDbName(), param.getFunctionName(), this.getDialect());
         MysqlFunction function = (MysqlFunction) param.getFunction();
 
         // 删除
@@ -64,7 +68,7 @@ public class MysqlFunctionAlertSqlGenerator extends DBSqlGenerator {
         // 注释
         if (StringUtil.isNotBlank(function.getComment())) {
             builder.append(" \nCOMMENT ")
-                    .append(DBUtil.wrapData(function.getComment(), DBDialect.MYSQL));
+                    .append(DBUtil.wrapData(function.getComment(), this.getDialect()));
         }
         // 安全性
         if (StringUtil.isNotBlank(function.getSecurityType())) {

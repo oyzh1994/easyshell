@@ -30,6 +30,10 @@ import java.util.List;
  * @since 2026-09-02
  */
 public class Db2TableCreateSqlGenerator extends DBSqlGenerator {
+    public Db2TableCreateSqlGenerator( ) {
+        super(DBDialect.DB2);
+    }
+
 
     /**
      * 变更标志位
@@ -50,9 +54,9 @@ public class Db2TableCreateSqlGenerator extends DBSqlGenerator {
         String schema = param.schema();
         Db2Table table = (Db2Table) param.getTable();
         String tableName = param.tableName();
-        String fullName = DBUtil.wrap(schema, tableName, DBDialect.DB2);
+        String fullName = DBUtil.wrap(schema, tableName, this.getDialect());
         this.sqlBuilder.append("CREATE TABLE ")
-                .append(DBUtil.wrap(schema, tableName, DBDialect.DB2))
+                .append(DBUtil.wrap(schema, tableName, this.getDialect()))
                 .append(" ( \n");
         // 字段
         if (param.hasColumns()) {
@@ -83,7 +87,7 @@ public class Db2TableCreateSqlGenerator extends DBSqlGenerator {
         // Db2表空间
         if (table.hasTableSpace()) {
             this.sqlBuilder.append(" IN ")
-                    .append(DBUtil.wrap(table.getTableSpace(), DBDialect.DB2));
+                    .append(DBUtil.wrap(table.getTableSpace(), this.getDialect()));
         }
         this.sqlBuilder.append(";");
         this.autoIncrementHandle(param);
@@ -95,9 +99,9 @@ public class Db2TableCreateSqlGenerator extends DBSqlGenerator {
         if (StringUtil.isNotBlank(table.getComment())) {
             StringBuilder builder = new StringBuilder();
             builder.append("COMMENT ON TABLE ")
-                    .append(DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.DB2))
+                    .append(DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect()))
                     .append(" IS ")
-                    .append(DBUtil.wrapData(table.getComment(), DBDialect.DB2)).append(";");
+                    .append(DBUtil.wrapData(table.getComment(), this.getDialect())).append(";");
             this.sqlList.add(builder.toString());
         }
     }
@@ -127,7 +131,7 @@ public class Db2TableCreateSqlGenerator extends DBSqlGenerator {
      */
     protected void columnHandle(StringBuilder builder, DBTableCreateParam<?> param) {
         for (DBColumn column : param.getColumns()) {
-            builder.append(DBUtil.wrap(column.getName(), DBDialect.DB2));
+            builder.append(DBUtil.wrap(column.getName(), this.getDialect()));
             builder.append(" ").append(column.getType());
 
             // 字段长度
@@ -187,9 +191,9 @@ public class Db2TableCreateSqlGenerator extends DBSqlGenerator {
             // Db2列注释使用独立COMMENT ON COLUMN语句，ALTER TABLE中跳过
             if (StringUtil.isNotBlank(column.getComment())) {
                 String commentSql = "COMMENT ON COLUMN "
-                        + DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.DB2)
-                        + "." + DBUtil.wrap(column.getName(), DBDialect.DB2)
-                        + " IS " + DBUtil.wrapData(column.getComment(), DBDialect.DB2) + ";";
+                        + DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect())
+                        + "." + DBUtil.wrap(column.getName(), this.getDialect())
+                        + " IS " + DBUtil.wrapData(column.getComment(), this.getDialect()) + ";";
                 this.sqlList.add(commentSql);
             }
             builder.append(",\n");
@@ -240,7 +244,7 @@ public class Db2TableCreateSqlGenerator extends DBSqlGenerator {
                 String word = expression.substring(start, index);
                 DBColumn column = param.getColumns().column(word);
                 result.append(column == null ? word
-                        : DBUtil.wrap(column.getName(), DBDialect.DB2));
+                        : DBUtil.wrap(column.getName(), this.getDialect()));
                 continue;
             }
             result.append(current);
@@ -290,7 +294,7 @@ public class Db2TableCreateSqlGenerator extends DBSqlGenerator {
     protected void primaryKeyHandle(StringBuilder builder, DBTableCreateParam<?> param) {
         builder.append(" PRIMARY KEY (");
         for (DBColumn column : param.primaryKeys()) {
-            builder.append(DBUtil.wrap(column.getName(), DBDialect.DB2))
+            builder.append(DBUtil.wrap(column.getName(), this.getDialect()))
                     .append(",");
         }
         StringUtil.deleteLast(builder, ",");
@@ -305,7 +309,7 @@ public class Db2TableCreateSqlGenerator extends DBSqlGenerator {
      */
     protected void indexHandle(DBTableCreateParam<?> param) {
         DBIndexs<? extends DBIndex> indexes = param.getIndexes();
-        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.DB2);
+        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
 
         // 新增、编辑索引
         for (DBIndex index : indexes) {
@@ -314,11 +318,11 @@ public class Db2TableCreateSqlGenerator extends DBSqlGenerator {
                 StringBuilder builder = new StringBuilder("CREATE ");
                 builder.append(indexTypePrefix(index));
                 builder.append("INDEX ")
-                        .append(DBUtil.wrap(param.getSchema(), index.getName(), DBDialect.DB2))
+                        .append(DBUtil.wrap(param.getSchema(), index.getName(), this.getDialect()))
                         .append(" ON ").append(tableFullName)
                         .append(" (");
                 for (DBIndexColumn column : index.getColumns()) {
-                    builder.append(DBUtil.wrap(column.getColumnName(), DBDialect.DB2));
+                    builder.append(DBUtil.wrap(column.getColumnName(), this.getDialect()));
                     builder.append(",");
                 }
                 StringUtil.deleteLast(builder, ",");
@@ -338,18 +342,18 @@ public class Db2TableCreateSqlGenerator extends DBSqlGenerator {
         DBForeignKeys<? extends DBForeignKey > foreignKeys = param.getForeignKeys();
         for (DBForeignKey foreignKey : foreignKeys) {
             builder.append(" CONSTRAINT ")
-                    .append(DBUtil.wrap(foreignKey.getName(), DBDialect.DB2))
+                    .append(DBUtil.wrap(foreignKey.getName(), this.getDialect()))
                     .append(" FOREIGN KEY (");
             for (String column : foreignKey.getColumns()) {
-                builder.append(DBUtil.wrap(column, DBDialect.DB2)).append(",");
+                builder.append(DBUtil.wrap(column, this.getDialect())).append(",");
             }
             StringUtil.deleteLast(builder, ",");
             builder.append(")")
                     .append(" REFERENCES ")
-                    .append(DBUtil.wrap(foreignKey.getReferencedDatabase(), foreignKey.getReferencedTable(), DBDialect.DB2))
+                    .append(DBUtil.wrap(foreignKey.getReferencedDatabase(), foreignKey.getReferencedTable(), this.getDialect()))
                     .append(" (");
             for (String column : foreignKey.getReferencedColumns()) {
-                builder.append(DBUtil.wrap(column, DBDialect.DB2)).append(",");
+                builder.append(DBUtil.wrap(column, this.getDialect())).append(",");
             }
             StringUtil.deleteLast(builder, ",");
             builder.append(")")
@@ -370,7 +374,7 @@ public class Db2TableCreateSqlGenerator extends DBSqlGenerator {
         DBChecks<? extends DBCheck> checks = table.getChecks();
         for (DBCheck check : checks) {
             builder.append(" CONSTRAINT ")
-                    .append(DBUtil.wrap(check.getName(), DBDialect.DB2))
+                    .append(DBUtil.wrap(check.getName(), this.getDialect()))
                     .append(" CHECK (")
                     .append(check.getClause())
                     .append(")");

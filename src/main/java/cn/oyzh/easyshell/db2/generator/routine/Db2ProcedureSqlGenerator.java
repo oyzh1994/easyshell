@@ -21,7 +21,7 @@ package cn.oyzh.easyshell.db2.generator.routine;//package cn.oyzh.easyshell.db2.
 //
 //    private void _generate(Db2Procedure procedure) {
 //        this.sqlBuilder.append("CREATE OR REPLACE PROCEDURE ");
-//        this.sqlBuilder.append(DBUtil.wrap(procedure.getName(), DBDialect.DB2));
+//        this.sqlBuilder.append(DBUtil.wrap(procedure.getName(), this.getDialect()));
 //        // 参数
 //        this.sqlBuilder.append(" (");
 //        List<Db2RoutineParam> params = procedure.getParams();

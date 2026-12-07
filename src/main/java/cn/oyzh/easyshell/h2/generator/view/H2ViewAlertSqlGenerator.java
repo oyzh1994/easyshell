@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.h2.generator.view;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.easyshell.h2.object.H2View;
@@ -17,6 +18,10 @@ import java.util.List;
  * @since 2026-11-29
  */
 public class H2ViewAlertSqlGenerator extends DBSqlGenerator {
+    public H2ViewAlertSqlGenerator( ) {
+        super(DBDialect.H2);
+    }
+
 
     /**
      * 生成SQL片段

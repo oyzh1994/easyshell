@@ -15,6 +15,10 @@ import cn.oyzh.fx.db.util.DBUtil;
  */
 public class MysqlViewCreateSqlGenerator extends DBSqlGenerator {
 
+    public MysqlViewCreateSqlGenerator( ) {
+        super(DBDialect.MYSQL);
+    }
+
     /**
      * 生成SQL片段
      *
@@ -37,7 +41,7 @@ public class MysqlViewCreateSqlGenerator extends DBSqlGenerator {
                     .append(view.getSecurityType());
         }
         this.sqlBuilder.append(" VIEW ")
-                .append(DBUtil.wrap(dbName, view.getName(), DBDialect.MYSQL))
+                .append(DBUtil.wrap(dbName, view.getName(), this.getDialect()))
                 .append(" AS \n")
                 .append(view.getDefinition())
                 .append("\n");

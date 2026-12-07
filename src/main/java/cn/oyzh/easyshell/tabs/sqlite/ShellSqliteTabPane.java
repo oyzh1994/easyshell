@@ -62,6 +62,7 @@ import cn.oyzh.easyshell.trees.sqlite.view.ShellSqliteViewTreeItem;
 import cn.oyzh.event.EventSubscribe;
 import cn.oyzh.easyshell.event.db.ShellDBObjectChangedEvent;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.object.DBDialectObject;
 import cn.oyzh.fx.gui.tabs.RichTabPane;
 import cn.oyzh.fx.plus.event.FXEventListener;
 import javafx.beans.property.SimpleObjectProperty;
@@ -77,7 +78,7 @@ import java.util.function.Consumer;
  *
  * @since 2026-11-03
  */
-public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
+public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, DBDialectObject {
 
     private SimpleObjectProperty<ShellSqliteClient> clientProperty;
 
@@ -114,6 +115,11 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
      */
     public ShellSqliteClient getClient() {
         return this.clientProperty == null ? null : this.clientProperty.get();
+    }
+
+    @Override
+    public DBDialect getDialect() {
+        return this.getClient().getDialect();
     }
 
     /**
@@ -720,7 +726,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTriggerDesign(ShellDBTriggerDesignEvent event) {
         // 仅处理当前数据库类型的事件
-        if (event.getDialect() != DBDialect.SQLITE) {
+        if (event.getDialect() != this.getDialect()) {
             return;
         }
         try {
@@ -768,7 +774,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTriggerRenamed(ShellDBTriggerRenamedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (event.getDialect() != DBDialect.SQLITE) {
+        if (event.getDialect() != this.getDialect()) {
             return;
         }
         try {
@@ -788,7 +794,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
      */
     @EventSubscribe
     private void onTriggerDropped(ShellDBTriggerDroppedEvent event) {
-        if (event.getDialect() != DBDialect.SQLITE) {
+        if (event.getDialect() != this.getDialect()) {
             return;
         }
         try {
@@ -809,7 +815,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onIndexDesign(ShellDBIndexDesignEvent event) {
         // 仅处理当前数据库类型的事件
-        if (event.getDialect() != DBDialect.SQLITE) {
+        if (event.getDialect() != this.getDialect()) {
             return;
         }
         try {
@@ -857,7 +863,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onIndexRenamed(ShellDBIndexRenamedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (event.getDialect() != DBDialect.SQLITE) {
+        if (event.getDialect() != this.getDialect()) {
             return;
         }
         try {
@@ -879,7 +885,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
      */
     @EventSubscribe
     private void onIndexDropped(ShellDBIndexDroppedEvent event) {
-        if (event.getDialect() != DBDialect.SQLITE) {
+        if (event.getDialect() != this.getDialect()) {
             return;
         }
         try {
@@ -1102,7 +1108,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
      */
     @EventSubscribe
     private void onObjectChanged(ShellDBObjectChangedEvent event) {
-        if (event.getDialect() != DBDialect.SQLITE) {
+        if (event.getDialect() != this.getDialect()) {
             return;
         }
         switch (event.objectKind()) {

@@ -20,7 +20,7 @@ package cn.oyzh.easyshell.db2.generator.routine;//package cn.oyzh.easyshell.db2.
 //
 //    private void _generate(Db2Function function) {
 //        this.sqlBuilder.append("CREATE OR REPLACE FUNCTION ");
-//        this.sqlBuilder.append(DBUtil.wrap(function.getDbName(), function.getName(), DBDialect.DB2));
+//        this.sqlBuilder.append(DBUtil.wrap(function.getDbName(), function.getName(), this.getDialect()));
 //        // 参数
 //        this.sqlBuilder.append(" (");
 //        List<Db2RoutineParam> params = function.getParams();

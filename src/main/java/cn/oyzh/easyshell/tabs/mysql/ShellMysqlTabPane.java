@@ -1,24 +1,15 @@
 package cn.oyzh.easyshell.tabs.mysql;
 
-import cn.oyzh.easyshell.db.query.ShellQueryTarget;
-import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.common.thread.TaskManager;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
-import cn.oyzh.easyshell.mysql.object.MysqlFunction;
-import cn.oyzh.easyshell.mysql.object.MysqlProcedure;
-import cn.oyzh.easyshell.mysql.object.MysqlView;
-import cn.oyzh.easyshell.mysql.object.MysqlTable;
-import cn.oyzh.easyshell.mysql.event.MysqlEvent;
-import cn.oyzh.easyshell.event.db.index.ShellDBIndexRenamedEvent;
-import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerRenamedEvent;
-import cn.oyzh.easyshell.event.db.index.ShellDBIndexDesignEvent;
+import cn.oyzh.easyshell.db.query.ShellQueryTarget;
+import cn.oyzh.easyshell.db.query.ShellQueryTargets;
+import cn.oyzh.easyshell.db.record.ShellRecordTargets;
+import cn.oyzh.easyshell.db.terminal.ShellTerminalTargets;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
-import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerDesignEvent;
-import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerDroppedEvent;
-import cn.oyzh.easyshell.tabs.db.trigger.ShellTriggerDesignTab;
-import cn.oyzh.easyshell.event.db.index.ShellDBIndexDroppedEvent;
+import cn.oyzh.easyshell.domain.ShellQuery;
+import cn.oyzh.easyshell.event.db.ShellDBObjectChangedEvent;
 import cn.oyzh.easyshell.event.db.database.ShellDBDatabaseClosedEvent;
 import cn.oyzh.easyshell.event.db.database.ShellDBDatabaseDroppedEvent;
 import cn.oyzh.easyshell.event.db.event.ShellDBEventDesignEvent;
@@ -27,6 +18,9 @@ import cn.oyzh.easyshell.event.db.event.ShellDBEventRenamedEvent;
 import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDesignEvent;
 import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDroppedEvent;
 import cn.oyzh.easyshell.event.db.function.ShellDBFunctionRenamedEvent;
+import cn.oyzh.easyshell.event.db.index.ShellDBIndexDesignEvent;
+import cn.oyzh.easyshell.event.db.index.ShellDBIndexDroppedEvent;
+import cn.oyzh.easyshell.event.db.index.ShellDBIndexRenamedEvent;
 import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDesignEvent;
 import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDroppedEvent;
 import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureRenamedEvent;
@@ -42,33 +36,38 @@ import cn.oyzh.easyshell.event.db.table.ShellDBTableOpenEvent;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableRenamedEvent;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableTruncatedEvent;
 import cn.oyzh.easyshell.event.db.terminal.ShellDBTerminalOpenEvent;
+import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerDesignEvent;
+import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerDroppedEvent;
+import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerRenamedEvent;
 import cn.oyzh.easyshell.event.db.view.ShellDBViewAlertedEvent;
 import cn.oyzh.easyshell.event.db.view.ShellDBViewDesignEvent;
 import cn.oyzh.easyshell.event.db.view.ShellDBViewDroppedEvent;
 import cn.oyzh.easyshell.event.db.view.ShellDBViewOpenEvent;
 import cn.oyzh.easyshell.event.db.view.ShellDBViewRenamedEvent;
+import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
+import cn.oyzh.easyshell.mysql.event.MysqlEvent;
+import cn.oyzh.easyshell.mysql.object.MysqlFunction;
+import cn.oyzh.easyshell.mysql.object.MysqlProcedure;
+import cn.oyzh.easyshell.mysql.object.MysqlTable;
+import cn.oyzh.easyshell.mysql.object.MysqlView;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryUtil;
-import cn.oyzh.easyshell.db.record.ShellRecordTargets;
+import cn.oyzh.easyshell.tabs.db.index.ShellIndexDesignTab;
+import cn.oyzh.easyshell.tabs.db.query.ShellDBQueryMainTab;
 import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTab;
+import cn.oyzh.easyshell.tabs.db.terminal.ShellDBTerminalTab;
+import cn.oyzh.easyshell.tabs.db.trigger.ShellTriggerDesignTab;
 import cn.oyzh.easyshell.tabs.mysql.event.ShellMysqlEventDesignTab;
 import cn.oyzh.easyshell.tabs.mysql.function.ShellMysqlFunctionDesignTab;
-import cn.oyzh.easyshell.tabs.db.index.ShellIndexDesignTab;
 import cn.oyzh.easyshell.tabs.mysql.home.ShellMysqlHomeTab;
 import cn.oyzh.easyshell.tabs.mysql.procedure.ShellMysqlProcedureDesignTab;
-import cn.oyzh.easyshell.db.query.ShellQueryTargets;
-import cn.oyzh.easyshell.tabs.db.query.ShellDBQueryMainTab;
 import cn.oyzh.easyshell.tabs.mysql.table.ShellMysqlTableDesignTab;
-
-import cn.oyzh.easyshell.db.terminal.ShellTerminalTargets;
-import cn.oyzh.easyshell.tabs.db.terminal.ShellDBTerminalTab;
 import cn.oyzh.easyshell.tabs.mysql.view.ShellMysqlViewDesignTab;
-
 import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.event.EventSubscribe;
-import cn.oyzh.easyshell.event.db.ShellDBObjectChangedEvent;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.object.DBDialectObject;
 import cn.oyzh.fx.gui.tabs.RichTabPane;
 import cn.oyzh.fx.plus.event.FXEventListener;
 import cn.oyzh.fx.plus.information.MessageBox;
@@ -85,7 +84,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-10
  */
-public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
+public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, DBDialectObject {
 
     /**
      * 客户端属性
@@ -108,6 +107,11 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      */
     public ShellMysqlClient getClient() {
         return this.clientProperty == null ? null : this.clientProperty.get();
+    }
+
+    @Override
+    public DBDialect getDialect() {
+        return this.getClient().getDialect();
     }
 
     /**
@@ -503,7 +507,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
     private void onQueryDeleted(ShellDBQueryDeletedEvent event) {
         // 仅处理当前数据库类型的事件
         if (!(event.data() instanceof ShellDBQueryTreeItem<?> queryItem)
-                || queryItem.getDialect() != DBDialect.MYSQL) {
+                || queryItem.getDialect() != this.getDialect()) {
             return;
         }
         try {
@@ -549,7 +553,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
     private void onQueryRenamed(ShellDBQueryRenamedEvent event) {
         // 仅处理当前数据库类型的事件
         if (!(event.data() instanceof ShellDBQueryTreeItem<?> queryItem)
-                || queryItem.getDialect() != DBDialect.MYSQL) {
+                || queryItem.getDialect() != this.getDialect()) {
             return;
         }
         try {
@@ -782,7 +786,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTriggerDesign(ShellDBTriggerDesignEvent event) {
         // 仅处理当前数据库类型的事件
-        if (event.getDialect() != DBDialect.MYSQL) {
+        if (event.getDialect() != this.getDialect()) {
             return;
         }
         try {
@@ -830,7 +834,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTriggerRenamed(ShellDBTriggerRenamedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (event.getDialect() != DBDialect.MYSQL) {
+        if (event.getDialect() != this.getDialect()) {
             return;
         }
         try {
@@ -850,7 +854,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      */
     @EventSubscribe
     private void onTriggerDropped(ShellDBTriggerDroppedEvent event) {
-        if (event.getDialect() != DBDialect.MYSQL) {
+        if (event.getDialect() != this.getDialect()) {
             return;
         }
         try {
@@ -871,7 +875,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onIndexDesign(ShellDBIndexDesignEvent event) {
         // 仅处理当前数据库类型的事件
-        if (event.getDialect() != DBDialect.MYSQL) {
+        if (event.getDialect() != this.getDialect()) {
             return;
         }
         try {
@@ -919,7 +923,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onIndexRenamed(ShellDBIndexRenamedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (event.getDialect() != DBDialect.MYSQL) {
+        if (event.getDialect() != this.getDialect()) {
             return;
         }
         try {
@@ -941,7 +945,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      */
     @EventSubscribe
     private void onIndexDropped(ShellDBIndexDroppedEvent event) {
-        if (event.getDialect() != DBDialect.MYSQL) {
+        if (event.getDialect() != this.getDialect()) {
             return;
         }
         try {
@@ -1215,7 +1219,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      */
     @EventSubscribe
     private void onObjectChanged(ShellDBObjectChangedEvent event) {
-        if (event.getDialect() != DBDialect.MYSQL) {
+        if (event.getDialect() != this.getDialect()) {
             return;
         }
         switch (event.objectKind()) {

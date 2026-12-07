@@ -34,6 +34,10 @@ import java.util.Set;
  * @since 2026-09-02
  */
 public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
+    public Db2TableAlertSqlGenerator( ) {
+        super(DBDialect.DB2);
+    }
+
 
     /**
      * 当前数据库是否支持IDENTITY；11g自动降级为序列触发器。
@@ -48,7 +52,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
     private void _generate(DBTableAlertParam<?> param) {
         this.identitySupported = param.isIdentitySupported();
         Db2Table table = (Db2Table) param.getTable();
-        String fullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.DB2);
+        String fullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
         // DB2 不允许直接修改被索引引用的列。先临时删除受影响索引，
         // 完成所有列变更后再重建未删除、未改定义的索引。
         Set<String> preDroppedIndexes = this.dropIndexesForColumnChanges(param);
@@ -94,7 +98,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
             builder.append("COMMENT ON TABLE ")
                     .append(fullName)
                     .append(" IS ")
-                    .append(DBUtil.wrapData(table.getComment(), DBDialect.DB2)).append(";");
+                    .append(DBUtil.wrapData(table.getComment(), this.getDialect())).append(";");
             this.sqlList.add(builder.toString());
         }
     }
@@ -111,7 +115,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
             if (DBObjectList.isDeleted(trigger) || DBObjectList.isChanged(trigger)) {
                 StringBuilder builder = new StringBuilder();
                 builder.append("DROP TRIGGER ")
-                        .append(DBUtil.wrap(param.getSchema(), trigger.originalName(), DBDialect.DB2))
+                        .append(DBUtil.wrap(param.getSchema(), trigger.originalName(), this.getDialect()))
                         .append(";");
                 this.sqlList.add(builder.toString());
             }
@@ -129,14 +133,14 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 表修改参数
      */
     protected void columnHandle(DBTableAlertParam<?> param) {
-        String fullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.DB2);
+        String fullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
 
         // 字段重命名
         for (DBColumn column : param.getColumns()) {
             if (DBObjectList.isChanged(column) && column.isNameChanged()) {
                 String renameSql = "ALTER TABLE " + fullName + " RENAME COLUMN "
-                        + DBUtil.wrap(column.originalName(), DBDialect.DB2) + " TO "
-                        + DBUtil.wrap(column.getName(), DBDialect.DB2) + ";";
+                        + DBUtil.wrap(column.originalName(), this.getDialect()) + " TO "
+                        + DBUtil.wrap(column.getName(), this.getDialect()) + ";";
                 this.sqlList.add(renameSql);
             }
         }
@@ -145,7 +149,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
         for (DBColumn column : param.getColumns()) {
             if (DBObjectList.isDeleted(column)) {
                 this.sqlList.add("ALTER TABLE " + fullName + " DROP COLUMN "
-                        + DBUtil.wrap(column.getName(), DBDialect.DB2) + ";");
+                        + DBUtil.wrap(column.getName(), this.getDialect()) + ";");
             }
         }
 
@@ -162,7 +166,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
         for (int i = dependentVirtualColumns.size() - 1; i >= 0; i--) {
             DBColumn column = dependentVirtualColumns.get(i);
             this.sqlList.add("ALTER TABLE " + fullName + " DROP COLUMN "
-                    + DBUtil.wrap(column.getName(), DBDialect.DB2) + ";");
+                    + DBUtil.wrap(column.getName(), this.getDialect()) + ";");
         }
 
         // 修改字段
@@ -206,16 +210,16 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
                 if (column.hasComment()
                         && (DBObjectList.isCreated(column) || column.isCommentChanged())) {
                     String commentSql = "COMMENT ON COLUMN "
-                            + DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.DB2)
-                            + "." + DBUtil.wrap(column.getName(), DBDialect.DB2) + " IS "
-                            + DBUtil.wrapData(column.getComment(), DBDialect.DB2) + ";";
+                            + DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect())
+                            + "." + DBUtil.wrap(column.getName(), this.getDialect()) + " IS "
+                            + DBUtil.wrapData(column.getComment(), this.getDialect()) + ";";
                     this.sqlList.add(commentSql);
                 }
             }
         }
         if (this.requiresReorg(param)) {
             this.sqlList.add("CALL SYSPROC.ADMIN_CMD("
-                    + DBUtil.wrapData("REORG TABLE " + fullName, DBDialect.DB2) + ");");
+                    + DBUtil.wrapData("REORG TABLE " + fullName, this.getDialect()) + ");");
         }
     }
 
@@ -309,8 +313,8 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
         String temporary = "TMP_" + Integer.toUnsignedString(
                         (param.tableName() + "." + column.getName()).hashCode(), 16)
                 .toUpperCase(java.util.Locale.ROOT);
-        String original = DBUtil.wrap(column.getName(), DBDialect.DB2);
-        String temporaryName = DBUtil.wrap(temporary, DBDialect.DB2);
+        String original = DBUtil.wrap(column.getName(), this.getDialect());
+        String temporaryName = DBUtil.wrap(temporary, this.getDialect());
         StringBuilder builder = new StringBuilder("ALTER TABLE ")
                 .append(tableFullName).append(" ADD COLUMN ").append(temporaryName);
         this.appendColumnDataType(builder, column);
@@ -331,7 +335,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
         }
         if (StringUtil.isNotBlank(column.getComment())) {
             this.sqlList.add("COMMENT ON COLUMN " + tableFullName + "." + original + " IS "
-                    + DBUtil.wrapData(column.getComment(), DBDialect.DB2) + ";");
+                    + DBUtil.wrapData(column.getComment(), this.getDialect()) + ";");
         }
     }
 
@@ -422,8 +426,8 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
         String temporary = "TMP_" + Integer.toUnsignedString(
                         (param.tableName() + "." + column.getName()).hashCode(), 16)
                 .toUpperCase(java.util.Locale.ROOT);
-        String original = DBUtil.wrap(column.getName(), DBDialect.DB2);
-        String temporaryName = DBUtil.wrap(temporary, DBDialect.DB2);
+        String original = DBUtil.wrap(column.getName(), this.getDialect());
+        String temporaryName = DBUtil.wrap(temporary, this.getDialect());
         StringBuilder builder = new StringBuilder("ALTER TABLE ")
                 .append(tableFullName).append(" ADD COLUMN ").append(temporaryName);
         this.appendColumnType(builder, column, true);
@@ -436,7 +440,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
                 + temporaryName + " TO " + original + ";");
         if (StringUtil.isNotBlank(column.getComment())) {
             this.sqlList.add("COMMENT ON COLUMN " + tableFullName + "." + original + " IS "
-                    + DBUtil.wrapData(column.getComment(), DBDialect.DB2) + ";");
+                    + DBUtil.wrapData(column.getComment(), this.getDialect()) + ";");
         }
     }
 
@@ -472,8 +476,8 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
         String temporary = "TMP_" + Integer.toUnsignedString(
                         (param.tableName() + "." + column.getName()).hashCode(), 16)
                 .toUpperCase(java.util.Locale.ROOT);
-        String original = DBUtil.wrap(column.getName(), DBDialect.DB2);
-        String temporaryName = DBUtil.wrap(temporary, DBDialect.DB2);
+        String original = DBUtil.wrap(column.getName(), this.getDialect());
+        String temporaryName = DBUtil.wrap(temporary, this.getDialect());
         StringBuilder builder = new StringBuilder("ALTER TABLE ")
                 .append(tableFullName).append(" ADD COLUMN ").append(temporaryName);
         this.appendColumnType(builder, column, true);
@@ -484,7 +488,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
                 + temporaryName + " TO " + original + ";");
         if (StringUtil.isNotBlank(column.getComment())) {
             this.sqlList.add("COMMENT ON COLUMN " + tableFullName + "." + original + " IS "
-                    + DBUtil.wrapData(column.getComment(), DBDialect.DB2) + ";");
+                    + DBUtil.wrapData(column.getComment(), this.getDialect()) + ";");
         }
     }
 
@@ -530,8 +534,8 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
         if (targetIdentity == originalIdentity) {
             return;
         }
-        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.DB2);
-        String targetColumnName = DBUtil.wrap(column.getName(), DBDialect.DB2);
+        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
+        String targetColumnName = DBUtil.wrap(column.getName(), this.getDialect());
         if (targetIdentity) {
             // DB2 LUW：把已有数值列转换为 IDENTITY 列
             this.sqlList.add("ALTER TABLE " + tableFullName + " ALTER COLUMN " + targetColumnName
@@ -561,7 +565,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
      */
     private void createAutoIncrementSequence(DBTableAlertParam<?> param, String sequenceName,
                                              String columnName, boolean created) {
-        String sequenceFullName = DBUtil.wrap(param.getSchema(), sequenceName, DBDialect.DB2);
+        String sequenceFullName = DBUtil.wrap(param.getSchema(), sequenceName, this.getDialect());
         // DB2 序列语法为 NO CACHE（Oracle 为 NOCACHE）
         if (created) {
             this.sqlList.add("CREATE SEQUENCE " + sequenceFullName
@@ -581,7 +585,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
      * @param triggerName trigger名称
      */
     private void dropAutoIncrementTrigger(DBTableAlertParam<?> param, String triggerName) {
-        this.sqlList.add("DROP TRIGGER " + DBUtil.wrap(param.getSchema(), triggerName, DBDialect.DB2) + ";");
+        this.sqlList.add("DROP TRIGGER " + DBUtil.wrap(param.getSchema(), triggerName, this.getDialect()) + ";");
     }
 
     /**
@@ -591,7 +595,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
      * @param sequenceName sequence名称
      */
     private void dropAutoIncrementSequence(DBTableAlertParam<?> param, String sequenceName) {
-        this.sqlList.add("DROP SEQUENCE " + DBUtil.wrap(param.getSchema(), sequenceName, DBDialect.DB2) + ";");
+        this.sqlList.add("DROP SEQUENCE " + DBUtil.wrap(param.getSchema(), sequenceName, this.getDialect()) + ";");
     }
 
     /**
@@ -616,7 +620,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
     protected void primaryKeyHandle(DBTableAlertParam<?> param) {
         int len;
         StringBuilder builder = new StringBuilder();
-        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.DB2);
+        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
 
         // 删除主键
         // 原主键是否存在的判断不能只看 existPrimaryKey：DB2 树节点只回填了原主键约束名，
@@ -626,7 +630,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
             for (String primaryKey : param.getPrimaryKeys()) {
                 builder.append("ALTER TABLE ").append(tableFullName).append(" ");
                 builder.append(" DROP CONSTRAINT ");
-                builder.append(DBUtil.wrap(primaryKey, DBDialect.DB2));
+                builder.append(DBUtil.wrap(primaryKey, this.getDialect()));
                 // DB2 LUW 的 DROP CONSTRAINT 不支持 CASCADE 选项
                 builder.append(";");
                 this.sqlList.add(builder.toString());
@@ -641,7 +645,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
         builder.append(" ADD CONSTRAINT ").append(this.primaryKeyName(param)).append(" PRIMARY KEY (");
         len = builder.length();
         for (DBColumn column : param.primaryKeys()) {
-            builder.append(DBUtil.wrap(column.getName(), DBDialect.DB2));
+            builder.append(DBUtil.wrap(column.getName(), this.getDialect()));
             builder.append(",");
         }
         StringUtil.deleteLast(builder, ",");
@@ -673,7 +677,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
      */
     protected void indexHandle(DBTableAlertParam<?> param, Set<String> preDroppedIndexes) {
         DBIndexs<? extends DBIndex> indexes = param.getIndexes();
-        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.DB2);
+        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
 
         // 删除索引
         for (DBIndex index : indexes) {
@@ -758,7 +762,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
             return;
         }
         this.sqlList.add("DROP INDEX "
-                + DBUtil.wrap(param.getSchema(), indexName, DBDialect.DB2) + ";");
+                + DBUtil.wrap(param.getSchema(), indexName, this.getDialect()) + ";");
     }
 
     /**
@@ -773,12 +777,12 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
         StringBuilder builder = new StringBuilder("CREATE ");
         builder.append(Db2TableCreateSqlGenerator.indexTypePrefix(index));
         builder.append("INDEX ")
-                .append(DBUtil.wrap(param.getSchema(), index.getName(), DBDialect.DB2))
+                .append(DBUtil.wrap(param.getSchema(), index.getName(), this.getDialect()))
                 .append(" ON ").append(tableFullName)
                 .append(" (");
         for (DBIndexColumn column : index.getColumns()) {
             builder.append(DBUtil.wrap(this.currentColumnName(param, column.getColumnName()),
-                    DBDialect.DB2));
+                    this.getDialect()));
             builder.append(",");
         }
         StringUtil.deleteLast(builder, ",");
@@ -822,7 +826,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
     protected void foreignKeyHandle(DBTableAlertParam<?> param) {
         DBForeignKeys<? extends DBForeignKey> foreignKeys = param.getForeignKeys();
         StringBuilder builder = new StringBuilder();
-        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.DB2);
+        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
 
         // 删除外键
         for (DBForeignKey foreignKey : foreignKeys) {
@@ -833,7 +837,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
                     StringUtil.clear(builder);
                     builder.append("ALTER TABLE ").append(tableFullName).append(" ");
                     builder.append(" DROP CONSTRAINT ")
-                            .append(DBUtil.wrap(foreignKey.originalName(), DBDialect.DB2))
+                            .append(DBUtil.wrap(foreignKey.originalName(), this.getDialect()))
                             .append(";");
                     this.sqlList.add(builder.toString());
                 }
@@ -846,18 +850,18 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
                 StringUtil.clear(builder);
                 builder.append("ALTER TABLE ").append(tableFullName).append(" ");
                 builder.append(" ADD CONSTRAINT ")
-                        .append(DBUtil.wrap(foreignKey.getName(), DBDialect.DB2))
+                        .append(DBUtil.wrap(foreignKey.getName(), this.getDialect()))
                         .append(" FOREIGN KEY (");
                 for (String column : foreignKey.getColumns()) {
-                    builder.append(DBUtil.wrap(column, DBDialect.DB2)).append(",");
+                    builder.append(DBUtil.wrap(column, this.getDialect())).append(",");
                 }
                 StringUtil.deleteLast(builder, ",");
                 builder.append(")")
                         .append(" REFERENCES ")
-                        .append(DBUtil.wrap(foreignKey.getReferencedDatabase(), foreignKey.getReferencedTable(), DBDialect.DB2))
+                        .append(DBUtil.wrap(foreignKey.getReferencedDatabase(), foreignKey.getReferencedTable(), this.getDialect()))
                         .append(" (");
                 for (String column : foreignKey.getReferencedColumns()) {
-                    builder.append(DBUtil.wrap(column, DBDialect.DB2)).append(",");
+                    builder.append(DBUtil.wrap(column, this.getDialect())).append(",");
                 }
                 StringUtil.deleteLast(builder, ",");
                 builder.append(")")
@@ -876,7 +880,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
      */
     protected void checkHandle(DBTableAlertParam<?> param) {
         StringBuilder builder = new StringBuilder();
-        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.DB2);
+        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
         DBChecks<? extends DBCheck> checks = param.getChecks();
 
         // 删除检查
@@ -885,7 +889,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
                 StringUtil.clear(builder);
                 builder.append("ALTER TABLE ").append(tableFullName).append(" ");
                 builder.append("DROP CONSTRAINT ")
-                        .append(DBUtil.wrap(check.originalName(), DBDialect.DB2))
+                        .append(DBUtil.wrap(check.originalName(), this.getDialect()))
                         .append(";");
                 this.sqlList.add(builder.toString());
             }
@@ -897,7 +901,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
                 StringUtil.clear(builder);
                 builder.append("ALTER TABLE ").append(tableFullName).append(" ");
                 builder.append(" ADD CONSTRAINT ")
-                        .append(DBUtil.wrap(check.getName(), DBDialect.DB2))
+                        .append(DBUtil.wrap(check.getName(), this.getDialect()))
                         .append(" CHECK (")
                         .append(check.getClause())
                         .append(")");
@@ -965,7 +969,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
     private String buildAddColumnSql(String tableFullName, DBColumn column) {
         StringBuilder builder = new StringBuilder("ALTER TABLE ")
                 .append(tableFullName).append(" ADD COLUMN ")
-                .append(DBUtil.wrap(column.getName(), DBDialect.DB2));
+                .append(DBUtil.wrap(column.getName(), this.getDialect()));
         this.appendColumnType(builder, column, true);
         builder.append(";");
         return builder.toString();
@@ -981,7 +985,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
      * @param column        列
      */
     private void alterColumnHandle(String tableFullName, DBColumn column) {
-        String columnName = DBUtil.wrap(column.getName(), DBDialect.DB2);
+        String columnName = DBUtil.wrap(column.getName(), this.getDialect());
         // 数据类型（含长度、精度、标度）
         if (column.isTypeChanged() || column.isSizeChanged() || column.isDigitsChanged()) {
             StringBuilder builder = new StringBuilder("ALTER TABLE ")

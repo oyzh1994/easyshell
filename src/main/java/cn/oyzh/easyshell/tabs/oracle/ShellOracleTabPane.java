@@ -74,6 +74,7 @@ import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.event.EventSubscribe;
 import cn.oyzh.easyshell.event.db.ShellDBObjectChangedEvent;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.object.DBDialectObject;
 import cn.oyzh.fx.gui.tabs.RichTabPane;
 import cn.oyzh.fx.plus.event.FXEventListener;
 import cn.oyzh.fx.plus.information.MessageBox;
@@ -90,7 +91,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-10
  */
-public class ShellOracleTabPane extends RichTabPane implements FXEventListener {
+public class ShellOracleTabPane extends RichTabPane implements FXEventListener, DBDialectObject {
 
     /**
      * 客户端属性
@@ -113,6 +114,11 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener {
      */
     public ShellOracleClient getClient() {
         return this.clientProperty == null ? null : this.clientProperty.get();
+    }
+
+    @Override
+    public DBDialect getDialect() {
+        return this.getClient().getDialect();
     }
 
     /**
@@ -543,7 +549,7 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener {
     private void onQueryDeleted(ShellDBQueryDeletedEvent event) {
         // 仅处理当前数据库类型的事件
         if (!(event.data() instanceof ShellDBQueryTreeItem<?> queryItem)
-                || queryItem.getDialect() != DBDialect.ORACLE) {
+                || queryItem.getDialect() != this.getDialect()) {
             return;
         }
         try {
@@ -589,7 +595,7 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener {
     private void onQueryRenamed(ShellDBQueryRenamedEvent event) {
         // 仅处理当前数据库类型的事件
         if (!(event.data() instanceof ShellDBQueryTreeItem<?> queryItem)
-                || queryItem.getDialect() != DBDialect.ORACLE) {
+                || queryItem.getDialect() != this.getDialect()) {
             return;
         }
         try {
@@ -875,7 +881,7 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTypeDesign(ShellDBTypeDesignEvent event) {
         // 仅处理当前数据库类型的事件
-        if (event.getDialect() != DBDialect.ORACLE) {
+        if (event.getDialect() != this.getDialect()) {
             return;
         }
         try {
@@ -923,7 +929,7 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTypeRenamed(ShellDBTypeRenamedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (event.getDialect() != DBDialect.ORACLE) {
+        if (event.getDialect() != this.getDialect()) {
             return;
         }
         try {
@@ -943,7 +949,7 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener {
      */
     @EventSubscribe
     private void onTypeDropped(ShellDBTypeDroppedEvent event) {
-        if (event.getDialect() != DBDialect.ORACLE) {
+        if (event.getDialect() != this.getDialect()) {
             return;
         }
         try {
@@ -964,7 +970,7 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTriggerDesign(ShellDBTriggerDesignEvent event) {
         // 仅处理当前数据库类型的事件
-        if (event.getDialect() != DBDialect.ORACLE) {
+        if (event.getDialect() != this.getDialect()) {
             return;
         }
         try {
@@ -1012,7 +1018,7 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTriggerRenamed(ShellDBTriggerRenamedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (event.getDialect() != DBDialect.ORACLE) {
+        if (event.getDialect() != this.getDialect()) {
             return;
         }
         try {
@@ -1032,7 +1038,7 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener {
      */
     @EventSubscribe
     private void onTriggerDropped(ShellDBTriggerDroppedEvent event) {
-        if (event.getDialect() != DBDialect.ORACLE) {
+        if (event.getDialect() != this.getDialect()) {
             return;
         }
         try {
@@ -1053,7 +1059,7 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onIndexDesign(ShellDBIndexDesignEvent event) {
         // 仅处理当前数据库类型的事件
-        if (event.getDialect() != DBDialect.ORACLE) {
+        if (event.getDialect() != this.getDialect()) {
             return;
         }
         try {
@@ -1082,7 +1088,7 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onIndexRenamed(ShellDBIndexRenamedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (event.getDialect() != DBDialect.ORACLE) {
+        if (event.getDialect() != this.getDialect()) {
             return;
         }
         try {
@@ -1105,7 +1111,7 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onIndexDropped(ShellDBIndexDroppedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (event.getDialect() != DBDialect.ORACLE) {
+        if (event.getDialect() != this.getDialect()) {
             return;
         }
         try {
@@ -1328,7 +1334,7 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener {
      */
     @EventSubscribe
     private void onObjectChanged(ShellDBObjectChangedEvent event) {
-        if (event.getDialect() != DBDialect.ORACLE) {
+        if (event.getDialect() != this.getDialect()) {
             return;
         }
         switch (event.objectKind()) {

@@ -16,6 +16,10 @@ import java.util.List;
  * @since 2026-11-06
  */
 public class PostgresqlViewCreateSqlGenerator extends DBSqlGenerator {
+    public PostgresqlViewCreateSqlGenerator( ) {
+        super(DBDialect.POSTGRESQL);
+    }
+
 
     /**
      * 生成SQL片段
@@ -26,7 +30,7 @@ public class PostgresqlViewCreateSqlGenerator extends DBSqlGenerator {
         PostgresqlView view = (PostgresqlView) param.getView();
         String schema = param.getSchema();
         String viewName = param.getViewName();
-        String viewFullName = DBUtil.wrap(schema, viewName, DBDialect.POSTGRESQL);
+        String viewFullName = DBUtil.wrap(schema, viewName, this.getDialect());
 
         this.sqlBuilder.append("CREATE OR REPLACE VIEW ");
         this.sqlBuilder.append(viewFullName);
@@ -48,7 +52,7 @@ public class PostgresqlViewCreateSqlGenerator extends DBSqlGenerator {
             builder.append("COMMENT ON VIEW ")
                     .append(viewFullName)
                     .append(" IS ")
-                    .append(DBUtil.wrapData(view.getComment(), DBDialect.POSTGRESQL))
+                    .append(DBUtil.wrapData(view.getComment(), this.getDialect()))
                     .append(";");
             this.sqlList.add(builder.toString());
         }

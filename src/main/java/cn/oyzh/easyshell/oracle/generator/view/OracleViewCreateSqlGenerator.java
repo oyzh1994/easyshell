@@ -17,6 +17,10 @@ import java.util.List;
  * @since 2026-09-02
  */
 public class OracleViewCreateSqlGenerator extends DBSqlGenerator {
+    public OracleViewCreateSqlGenerator( ) {
+        super(DBDialect.ORACLE);
+    }
+
 
     /**
      * 生成SQL片段
@@ -28,7 +32,7 @@ public class OracleViewCreateSqlGenerator extends DBSqlGenerator {
         OracleView view = (OracleView) param.getView();
         String schema = param.getSchema();
         String viewName = param.getViewName();
-        String viewFullName = DBUtil.wrap(schema, viewName, DBDialect.ORACLE);
+        String viewFullName = DBUtil.wrap(schema, viewName, this.getDialect());
 
         this.sqlBuilder.append("CREATE VIEW ");
         this.sqlBuilder.append(viewFullName);
@@ -51,7 +55,7 @@ public class OracleViewCreateSqlGenerator extends DBSqlGenerator {
             builder.append("COMMENT ON TABLE ")
                     .append(viewFullName)
                     .append(" IS ")
-                    .append(DBUtil.wrapData(view.getComment(), DBDialect.ORACLE))
+                    .append(DBUtil.wrapData(view.getComment(), this.getDialect()))
                     .append(";");
             this.sqlList.add(builder.toString());
         }

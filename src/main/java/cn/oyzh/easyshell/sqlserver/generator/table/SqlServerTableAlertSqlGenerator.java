@@ -31,6 +31,10 @@ import java.util.Locale;
  * @since 2026-11-22
  */
 public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
+    public SqlServerTableAlertSqlGenerator( ) {
+        super(DBDialect.SQLSERVER);
+    }
+
 
     /**
      * 执行SQL生成，依次处理主键、字段、索引、外键、检查、触发器、表空间和表注释的变更
@@ -39,7 +43,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      */
     private void _generate(DBTableAlertParam<?> param) {
         SqlServerTable table = (SqlServerTable) param.getTable();
-        String fullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.SQLSERVER);
+        String fullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
         // SQL Server不允许直接修改被主键引用的列，必须先移除主键，改列后再恢复
         boolean updatePrimaryKey = param.primaryKeyChanged()
                 || this.primaryKeyColumnNeedsAlter(param);
@@ -83,14 +87,14 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
     protected void triggerHandle(DBTableAlertParam<?> param) {
         DBTriggers<? extends DBTrigger> triggers = param.getTriggers();
         String schema = param.getSchema();
-        String tableFullName = DBUtil.wrap(schema, param.tableName(), DBDialect.SQLSERVER);
+        String tableFullName = DBUtil.wrap(schema, param.tableName(), this.getDialect());
         // 删除、变更的语句先执行，否则可能异常
         for (DBTrigger trigger : triggers) {
             if (DBObjectList.isDeleted(trigger) || DBObjectList.isChanged(trigger)) {
                 String triggerName = StringUtil.isBlank(trigger.originalName()) ? trigger.getName() : trigger.originalName();
                 if (StringUtil.isNotBlank(triggerName)) {
                     this.sqlList.add("DROP TRIGGER IF EXISTS "
-                            + DBUtil.wrap(schema, triggerName, DBDialect.SQLSERVER) + ";");
+                            + DBUtil.wrap(schema, triggerName, this.getDialect()) + ";");
                 }
             }
             if (DBObjectList.isChanged(trigger) || DBObjectList.isCreated(trigger)) {
@@ -105,7 +109,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
                 StringBuilder builder = new StringBuilder();
                 String[] policy = this.parseTriggerPolicy(trigger.getPolicy());
                 builder.append("CREATE OR ALTER TRIGGER ")
-                        .append(DBUtil.wrap(schema, trigger.getName(), DBDialect.SQLSERVER))
+                        .append(DBUtil.wrap(schema, trigger.getName(), this.getDialect()))
                         .append(" ON ").append(tableFullName)
                         .append(" ").append(policy[0]).append(" ").append(policy[1])
                         .append(" AS\n").append(body);
@@ -121,7 +125,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      */
     protected void columnHandle(DBTableAlertParam<?> param) {
         StringBuilder builder;
-        String fullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.SQLSERVER);
+        String fullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
 
         // 字段重命名，SqlServer每列一条语句
         for (DBColumn column : param.getColumns()) {
@@ -129,9 +133,9 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
                 builder = new StringBuilder();
                 builder.append("EXEC sp_rename ")
                         .append(DBUtil.wrapString(fullName + "." + DBUtil.wrap(
-                                column.originalName(), DBDialect.SQLSERVER), DBDialect.SQLSERVER))
+                                column.originalName(), this.getDialect()), this.getDialect()))
                         .append(", ")
-                        .append(DBUtil.wrapString(column.getName(), DBDialect.SQLSERVER))
+                        .append(DBUtil.wrapString(column.getName(), this.getDialect()))
                         .append(", N'COLUMN';");
                 this.sqlList.add(builder.toString());
             }
@@ -144,7 +148,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
                 builder.append("ALTER TABLE ")
                         .append(fullName)
                         .append(" DROP COLUMN ")
-                        .append(DBUtil.wrap(column.getName(), DBDialect.SQLSERVER))
+                        .append(DBUtil.wrap(column.getName(), this.getDialect()))
                         .append(";");
                 this.sqlList.add(builder.toString());
             }
@@ -157,10 +161,10 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
                     String originalColumn = StringUtil.blankToDefault(
                             column.originalName(), column.getName());
                     this.sqlList.add("ALTER TABLE " + fullName + " DROP COLUMN "
-                            + DBUtil.wrap(originalColumn, DBDialect.SQLSERVER) + ";");
+                            + DBUtil.wrap(originalColumn, this.getDialect()) + ";");
                     builder = new StringBuilder("ALTER TABLE ")
                             .append(fullName).append(" ADD ")
-                            .append(DBUtil.wrap(column.getName(), DBDialect.SQLSERVER));
+                            .append(DBUtil.wrap(column.getName(), this.getDialect()));
                     this.appendColumnType(builder, column, true);
                     builder.append(";");
                     this.sqlList.add(builder.toString());
@@ -176,7 +180,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
                     builder.append("ALTER TABLE ")
                             .append(fullName)
                             .append(" ALTER COLUMN ")
-                            .append(DBUtil.wrap(column.getName(), DBDialect.SQLSERVER))
+                            .append(DBUtil.wrap(column.getName(), this.getDialect()))
                             .append(" ");
                     this.appendColumnTypeOnly(builder, column);
                     builder.append(column.isNullable() ? " NULL" : " NOT NULL");
@@ -196,7 +200,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
                     Object defaultValue = column.getDefaultValueFix();
                     if (!isIdentity && defaultValue != null) {
                         this.sqlList.add("ALTER TABLE " + fullName + " ADD DEFAULT " + defaultValue
-                                + " FOR " + DBUtil.wrap(column.getName(), DBDialect.SQLSERVER) + ";");
+                                + " FOR " + DBUtil.wrap(column.getName(), this.getDialect()) + ";");
                     }
                 }
                 // 修改非空约束：仅在可空属性真正变化时生成语句
@@ -205,7 +209,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
                     builder.append("ALTER TABLE ")
                             .append(fullName)
                             .append(" ALTER COLUMN ")
-                            .append(DBUtil.wrap(column.getName(), DBDialect.SQLSERVER))
+                            .append(DBUtil.wrap(column.getName(), this.getDialect()))
                             .append(" ");
                     this.appendColumnTypeOnly(builder, column);
                     builder.append(column.isNullable() ? " NULL;" : " NOT NULL;");
@@ -223,7 +227,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
                 builder.append("ALTER TABLE ")
                         .append(fullName)
                         .append(" ADD ")
-                        .append(DBUtil.wrap(column.getName(), DBDialect.SQLSERVER));
+                        .append(DBUtil.wrap(column.getName(), this.getDialect()));
                 this.appendColumnType(builder, column, true);
                 builder.append(";");
                 this.sqlList.add(builder.toString());
@@ -257,7 +261,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 表修改参数
      */
     private void dropPrimaryKey(DBTableAlertParam<?> param) {
-        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.SQLSERVER);
+        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
         // 删除主键，使用原主键名称
         if (this.hasExistPrimaryKey(param)) {
             for (String primaryKey : param.getPrimaryKeys()) {
@@ -265,7 +269,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
                     continue;
                 }
                 this.sqlList.add("ALTER TABLE " + tableFullName + " DROP CONSTRAINT "
-                        + DBUtil.wrap(primaryKey, DBDialect.SQLSERVER) + ";");
+                        + DBUtil.wrap(primaryKey, this.getDialect()) + ";");
             }
         }
     }
@@ -278,7 +282,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
     private void addPrimaryKey(DBTableAlertParam<?> param) {
         int len;
         StringBuilder builder = new StringBuilder();
-        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.SQLSERVER);
+        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
         String primaryKeyName = this.hasExistPrimaryKey(param)
                 ? param.getPrimaryKeys().stream()
                         .filter(StringUtil::isNotBlank)
@@ -290,13 +294,13 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
         builder.append(" ADD ");
         if (StringUtil.isNotBlank(primaryKeyName)) {
             builder.append("CONSTRAINT ")
-                    .append(DBUtil.wrap(primaryKeyName, DBDialect.SQLSERVER))
+                    .append(DBUtil.wrap(primaryKeyName, this.getDialect()))
                     .append(" ");
         }
         builder.append("PRIMARY KEY (");
         len = builder.length();
         for (DBColumn column : param.primaryKeys()) {
-            builder.append(DBUtil.wrap(column.getName(), DBDialect.SQLSERVER));
+            builder.append(DBUtil.wrap(column.getName(), this.getDialect()));
             builder.append(",");
         }
         StringUtil.deleteLast(builder, ",");
@@ -349,7 +353,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      */
     protected void indexHandle(DBTableAlertParam<?> param) {
         DBIndexs<? extends DBIndex> indexes = param.getIndexes();
-        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.SQLSERVER);
+        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
 
         // 删除索引
         for (DBIndex index : indexes) {
@@ -358,7 +362,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
                 String indexName = StringUtil.isBlank(index.originalName()) ? index.getName() : index.originalName();
                 if (StringUtil.isNotBlank(indexName)) {
                     StringBuilder builder = new StringBuilder("DROP INDEX ");
-                    builder.append(DBUtil.wrap(indexName, DBDialect.SQLSERVER))
+                    builder.append(DBUtil.wrap(indexName, this.getDialect()))
                             .append(" ON ").append(tableFullName)
                             .append(";");
                     this.sqlList.add(builder.toString());
@@ -378,11 +382,11 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
                     builder.append(index.getMethod()).append(" ");
                 }
                 builder.append("INDEX ")
-                        .append(DBUtil.wrap(index.getName(), DBDialect.SQLSERVER))
+                        .append(DBUtil.wrap(index.getName(), this.getDialect()))
                         .append(" ON ").append(tableFullName);
                 builder.append(" (");
                 for (DBIndexColumn column : index.getColumns()) {
-                    builder.append(DBUtil.wrap(column.getColumnName(), DBDialect.SQLSERVER));
+                    builder.append(DBUtil.wrap(column.getColumnName(), this.getDialect()));
                     builder.append(",");
                 }
                 StringUtil.deleteLast(builder, ",");
@@ -400,7 +404,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
     protected void foreignKeyHandle(DBTableAlertParam<?> param) {
         DBForeignKeys<? extends DBForeignKey> foreignKeys = param.getForeignKeys();
         StringBuilder builder = new StringBuilder();
-        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.SQLSERVER);
+        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
 
         // 删除外键
         for (DBForeignKey foreignKey : foreignKeys) {
@@ -411,7 +415,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
                     StringUtil.clear(builder);
                     builder.append("ALTER TABLE ").append(tableFullName).append(" ");
                     builder.append(" DROP CONSTRAINT ")
-                            .append(DBUtil.wrap(foreignKey.originalName(), DBDialect.SQLSERVER))
+                            .append(DBUtil.wrap(foreignKey.originalName(), this.getDialect()))
                             .append(";");
                     this.sqlList.add(builder.toString());
                 }
@@ -424,18 +428,18 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
                 StringUtil.clear(builder);
                 builder.append("ALTER TABLE ").append(tableFullName).append(" ");
                 builder.append(" ADD CONSTRAINT ")
-                        .append(DBUtil.wrap(foreignKey.getName(), DBDialect.SQLSERVER))
+                        .append(DBUtil.wrap(foreignKey.getName(), this.getDialect()))
                         .append(" FOREIGN KEY (");
                 for (String column : foreignKey.getColumns()) {
-                    builder.append(DBUtil.wrap(column, DBDialect.SQLSERVER)).append(",");
+                    builder.append(DBUtil.wrap(column, this.getDialect())).append(",");
                 }
                 StringUtil.deleteLast(builder, ",");
                 builder.append(")")
                         .append(" REFERENCES ")
-                        .append(DBUtil.wrap(foreignKey.getReferencedDatabase(), foreignKey.getReferencedTable(), DBDialect.SQLSERVER))
+                        .append(DBUtil.wrap(foreignKey.getReferencedDatabase(), foreignKey.getReferencedTable(), this.getDialect()))
                         .append(" (");
                 for (String column : foreignKey.getReferencedColumns()) {
-                    builder.append(DBUtil.wrap(column, DBDialect.SQLSERVER)).append(",");
+                    builder.append(DBUtil.wrap(column, this.getDialect())).append(",");
                 }
                 StringUtil.deleteLast(builder, ",");
                 builder.append(")");
@@ -460,7 +464,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      */
     protected void checkHandle(DBTableAlertParam<?> param) {
         StringBuilder builder = new StringBuilder();
-        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.SQLSERVER);
+        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
         DBChecks<? extends DBCheck> checks = param.getChecks();
 
         // 删除检查
@@ -469,7 +473,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
                 StringUtil.clear(builder);
                 builder.append("ALTER TABLE ").append(tableFullName).append(" ");
                 builder.append("DROP CONSTRAINT ")
-                        .append(DBUtil.wrap(check.originalName(), DBDialect.SQLSERVER))
+                        .append(DBUtil.wrap(check.originalName(), this.getDialect()))
                         .append(";");
                 this.sqlList.add(builder.toString());
             }
@@ -481,7 +485,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
                 StringUtil.clear(builder);
                 builder.append("ALTER TABLE ").append(tableFullName).append(" ");
                 builder.append(" ADD CONSTRAINT ")
-                        .append(DBUtil.wrap(check.getName(), DBDialect.SQLSERVER))
+                        .append(DBUtil.wrap(check.getName(), this.getDialect()))
                         .append(" CHECK (")
                         .append(check.getClause())
                         .append(")");
@@ -563,30 +567,30 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      */
     private String commentSql(String schema, String tableName, String columnName, Object comment) {
         String sql = "IF EXISTS (SELECT 1 FROM SYS.EXTENDED_PROPERTIES WHERE NAME=N'MS_Description' "
-                + "AND MAJOR_ID=OBJECT_ID(N'" + DBUtil.wrap(schema, tableName, DBDialect.SQLSERVER)
+                + "AND MAJOR_ID=OBJECT_ID(N'" + DBUtil.wrap(schema, tableName, this.getDialect())
                 .replace("'", "''") + "')"
                 + (columnName == null ? " AND MINOR_ID=0"
                 : " AND MINOR_ID=COLUMNPROPERTY(OBJECT_ID(N'"
-                + DBUtil.wrap(schema, tableName, DBDialect.SQLSERVER).replace("'", "''")
+                + DBUtil.wrap(schema, tableName, this.getDialect()).replace("'", "''")
                 + "'),N'" + columnName.replace("'", "''") + "','ColumnId')")
                 + ") EXEC sys.sp_updateextendedproperty "
                 + "@name=N'MS_Description', @value="
-                + "N" + DBUtil.wrapString(String.valueOf(comment), DBDialect.SQLSERVER)
+                + "N" + DBUtil.wrapString(String.valueOf(comment), this.getDialect())
                 + ", @level0type=N'SCHEMA', @level0name="
-                + "N" + DBUtil.wrapString(schema, DBDialect.SQLSERVER)
+                + "N" + DBUtil.wrapString(schema, this.getDialect())
                 + ", @level1type=N'TABLE', @level1name="
-                + "N" + DBUtil.wrapString(tableName, DBDialect.SQLSERVER)
+                + "N" + DBUtil.wrapString(tableName, this.getDialect())
                 + (columnName == null ? "" : ", @level2type=N'COLUMN', @level2name="
-                + "N" + DBUtil.wrapString(columnName, DBDialect.SQLSERVER))
+                + "N" + DBUtil.wrapString(columnName, this.getDialect()))
                 + "; ELSE EXEC sys.sp_addextendedproperty "
                 + "@name=N'MS_Description', @value="
-                + "N" + DBUtil.wrapString(String.valueOf(comment), DBDialect.SQLSERVER)
+                + "N" + DBUtil.wrapString(String.valueOf(comment), this.getDialect())
                 + ", @level0type=N'SCHEMA', @level0name="
-                + "N" + DBUtil.wrapString(schema, DBDialect.SQLSERVER)
+                + "N" + DBUtil.wrapString(schema, this.getDialect())
                 + ", @level1type=N'TABLE', @level1name="
-                + "N" + DBUtil.wrapString(tableName, DBDialect.SQLSERVER)
+                + "N" + DBUtil.wrapString(tableName, this.getDialect())
                 + (columnName == null ? "" : ", @level2type=N'COLUMN', @level2name="
-                + "N" + DBUtil.wrapString(columnName, DBDialect.SQLSERVER))
+                + "N" + DBUtil.wrapString(columnName, this.getDialect()))
                 + ";";
         return sql;
     }

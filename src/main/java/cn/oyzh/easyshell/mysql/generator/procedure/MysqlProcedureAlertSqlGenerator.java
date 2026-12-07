@@ -19,13 +19,17 @@ import java.util.List;
  */
 public class MysqlProcedureAlertSqlGenerator extends DBSqlGenerator {
 
+    public MysqlProcedureAlertSqlGenerator( ) {
+        super(DBDialect.MYSQL);
+    }
+
     /**
      * 生成SQL片段
      *
      * @param param 修改存储过程参数
      */
     private void _generate(DBProcedureAlertParam<?> param) {
-        String fullName = DBUtil.wrap(param.getDbName(), param.getProcedureName(), DBDialect.MYSQL);
+        String fullName = DBUtil.wrap(param.getDbName(), param.getProcedureName(), this.getDialect());
         MysqlProcedure procedure = (MysqlProcedure) param.getProcedure();
         // 删除
         StringBuilder builder = new StringBuilder("DROP PROCEDURE IF EXISTS ");
@@ -57,7 +61,7 @@ public class MysqlProcedureAlertSqlGenerator extends DBSqlGenerator {
         // 注释
         if (StringUtil.isNotBlank(procedure.getComment())) {
             builder.append(" \nCOMMENT ")
-                    .append(DBUtil.wrapData(procedure.getComment(), DBDialect.MYSQL));
+                    .append(DBUtil.wrapData(procedure.getComment(), this.getDialect()));
         }
         // 安全性
         if (StringUtil.isNotBlank(procedure.getSecurityType())) {

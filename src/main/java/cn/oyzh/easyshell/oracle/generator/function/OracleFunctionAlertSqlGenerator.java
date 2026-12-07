@@ -18,6 +18,10 @@ import java.util.List;
  * @since 2026-09-02
  */
 public class OracleFunctionAlertSqlGenerator extends DBSqlGenerator {
+    public OracleFunctionAlertSqlGenerator( ) {
+        super(DBDialect.ORACLE);
+    }
+
 
     /**
      * 生成SQL片段
@@ -27,7 +31,7 @@ public class OracleFunctionAlertSqlGenerator extends DBSqlGenerator {
     private void _generate(DBFunctionAlertParam<?> param) {
         OracleFunction function = (OracleFunction) param.getFunction();
         this.sqlBuilder.append("CREATE OR REPLACE FUNCTION ");
-        this.sqlBuilder.append(DBUtil.wrap(function.getSchema(), function.getName(), DBDialect.ORACLE));
+        this.sqlBuilder.append(DBUtil.wrap(function.getSchema(), function.getName(), this.getDialect()));
         // 参数
         List<OracleRoutineParam> params = function.getParams();
         if (CollectionUtil.isNotEmpty(params)) {

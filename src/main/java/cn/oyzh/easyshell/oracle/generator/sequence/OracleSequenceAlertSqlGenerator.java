@@ -17,6 +17,10 @@ import java.util.Objects;
  * @since 2026-10-21
  */
 public class OracleSequenceAlertSqlGenerator extends DBSqlGenerator {
+    public OracleSequenceAlertSqlGenerator( ) {
+        super(DBDialect.ORACLE);
+    }
+
 
     /**
      * 生成SQL片段
@@ -27,7 +31,7 @@ public class OracleSequenceAlertSqlGenerator extends DBSqlGenerator {
         OracleSequence sequence = param.sequence();
         OracleSequence originalSequence = param.originalSequence();
         this.sqlBuilder.append("ALTER SEQUENCE ");
-        this.sqlBuilder.append(DBUtil.wrap(sequence.getSchema(), sequence.getName(), DBDialect.ORACLE));
+        this.sqlBuilder.append(DBUtil.wrap(sequence.getSchema(), sequence.getName(), this.getDialect()));
         int len = this.sqlBuilder.length();
         // 参数
         if (changed(sequence.getIncrementBy(), originalSequence == null ? null : originalSequence.getIncrementBy())) {
@@ -78,7 +82,7 @@ public class OracleSequenceAlertSqlGenerator extends DBSqlGenerator {
         OracleSequence sequence = param.sequence();
         OracleSequence originalSequence = param.originalSequence();
         String sequenceName = DBUtil.wrap(
-                sequence.getSchema(), sequence.getName(), DBDialect.ORACLE);
+                sequence.getSchema(), sequence.getName(), this.getDialect());
         String sequenceLiteral = sequenceName.replace("'", "''");
         Object increment = sequence.getIncrementBy() != null
                 ? sequence.getIncrementBy()

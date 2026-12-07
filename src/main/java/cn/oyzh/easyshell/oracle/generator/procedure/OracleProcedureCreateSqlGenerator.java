@@ -18,6 +18,10 @@ import java.util.List;
  * @since 2026-09-02
  */
 public class OracleProcedureCreateSqlGenerator extends DBSqlGenerator {
+    public OracleProcedureCreateSqlGenerator( ) {
+        super(DBDialect.ORACLE);
+    }
+
 
     /**
      * 生成SQL片段
@@ -27,7 +31,7 @@ public class OracleProcedureCreateSqlGenerator extends DBSqlGenerator {
     private void _generate(DBProcedureCreateParam<?> param) {
         OracleProcedure procedure = (OracleProcedure) param.getProcedure();
         this.sqlBuilder.append("CREATE PROCEDURE ");
-        this.sqlBuilder.append(DBUtil.wrap(procedure.getSchema(), procedure.getName(), DBDialect.ORACLE));
+        this.sqlBuilder.append(DBUtil.wrap(procedure.getSchema(), procedure.getName(), this.getDialect()));
         // 参数
         List<OracleRoutineParam> params = procedure.getParams();
         if (CollectionUtil.isNotEmpty(params)) {

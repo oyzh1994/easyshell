@@ -21,7 +21,7 @@ package cn.oyzh.easyshell.dameng.generator.routine;//package cn.oyzh.easyshell.d
 //
 //    private void _generate(DamengProcedure procedure) {
 //        this.sqlBuilder.append("CREATE OR REPLACE PROCEDURE ");
-//        this.sqlBuilder.append(DBUtil.wrap(procedure.getName(), DBDialect.DAMENG));
+//        this.sqlBuilder.append(DBUtil.wrap(procedure.getName(), this.getDialect()));
 //        // 参数
 //        this.sqlBuilder.append(" (");
 //        List<DamengRoutineParam> params = procedure.getParams();

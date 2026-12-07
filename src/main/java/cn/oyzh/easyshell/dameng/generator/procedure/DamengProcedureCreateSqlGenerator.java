@@ -18,6 +18,10 @@ import java.util.List;
  * @since 2026-09-02
  */
 public class DamengProcedureCreateSqlGenerator extends DBSqlGenerator {
+    public DamengProcedureCreateSqlGenerator( ) {
+        super(DBDialect.DAMENG);
+    }
+
 
     /**
      * 生成SQL片段
@@ -27,7 +31,7 @@ public class DamengProcedureCreateSqlGenerator extends DBSqlGenerator {
     private void _generate(DBProcedureCreateParam<?> param) {
         DamengProcedure procedure = (DamengProcedure) param.getProcedure();
         this.sqlBuilder.append("CREATE PROCEDURE ");
-        this.sqlBuilder.append(DBUtil.wrap(procedure.getName(), DBDialect.DAMENG));
+        this.sqlBuilder.append(DBUtil.wrap(procedure.getName(), this.getDialect()));
         // 参数
         this.sqlBuilder.append(" (");
         List<DamengRoutineParam> params = procedure.getParams();

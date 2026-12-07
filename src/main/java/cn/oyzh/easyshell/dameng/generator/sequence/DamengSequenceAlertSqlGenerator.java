@@ -16,6 +16,10 @@ import java.util.List;
  * @since 2026-10-21
  */
 public class DamengSequenceAlertSqlGenerator extends DBSqlGenerator {
+    public DamengSequenceAlertSqlGenerator( ) {
+        super(DBDialect.DAMENG);
+    }
+
 
     /**
      * 生成SQL片段
@@ -25,7 +29,7 @@ public class DamengSequenceAlertSqlGenerator extends DBSqlGenerator {
     private void _generate(DBSequenceAlertParam<?> param) {
         DamengSequence sequence = (DamengSequence) param.getSequence();
         this.sqlBuilder.append("ALTER SEQUENCE ");
-        this.sqlBuilder.append(DBUtil.wrap(sequence.getSchema(), sequence.getName(), DBDialect.DAMENG));
+        this.sqlBuilder.append(DBUtil.wrap(sequence.getSchema(), sequence.getName(), this.getDialect()));
         int len = this.sqlBuilder.length();
         // 参数
         if (sequence.getIncrementBy() != null) {

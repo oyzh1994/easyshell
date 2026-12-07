@@ -528,7 +528,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
         if (view == null) {
             return null;
         }
-        return ShellInfoDefinition.of(DBDialect.H2, view.getName())
+        return ShellInfoDefinition.of(this.getDialect(), view.getName())
                 .comment(view.getComment())
                 .definition(view.getDefinition())
                 .createDefinition(this.client().showCreate(view.getName()));

@@ -29,6 +29,10 @@ import java.util.List;
  * @since 2025-11-06
  */
 public class MariadbTableAlertSqlGenerator extends DBSqlGenerator {
+    public MariadbTableAlertSqlGenerator( ) {
+        super(DBDialect.MARIADB);
+    }
+
 
     /**
      * 变更标志位
@@ -50,7 +54,7 @@ public class MariadbTableAlertSqlGenerator extends DBSqlGenerator {
             this.foreignKeyHandle2(param);
         }
         this.sqlBuilder.append("ALTER TABLE ")
-                .append(DBUtil.wrap(dbName, tableName, DBDialect.MARIADB))
+                .append(DBUtil.wrap(dbName, tableName, this.getDialect()))
                 .append("\n");
         // 字段
         if (param.columnChanged()) {
@@ -94,7 +98,7 @@ public class MariadbTableAlertSqlGenerator extends DBSqlGenerator {
         }
         // 表注释
         if (table.hasComment()) {
-            this.sqlBuilder.append(" COMMENT = ").append(DBUtil.wrapData(table.getComment(), DBDialect.MARIADB)).append(",");
+            this.sqlBuilder.append(" COMMENT = ").append(DBUtil.wrapData(table.getComment(), this.getDialect())).append(",");
             this.changeFlag = true;
         }
         // 行格式
@@ -153,7 +157,7 @@ public class MariadbTableAlertSqlGenerator extends DBSqlGenerator {
             if (DBObjectList.isDeleted(trigger) || DBObjectList.isChanged(trigger)) {
                 StringBuilder builder = new StringBuilder();
                 builder.append("DROP TRIGGER ")
-                        .append(DBUtil.wrap(trigger.originalName(), DBDialect.MARIADB))
+                        .append(DBUtil.wrap(trigger.originalName(), this.getDialect()))
                         .append(";\n");
                 this.sqlList.add(builder.toString());
             }
@@ -162,11 +166,11 @@ public class MariadbTableAlertSqlGenerator extends DBSqlGenerator {
             if (DBObjectList.isChanged(trigger) || DBObjectList.isCreated(trigger)) {
                 StringBuilder builder = new StringBuilder();
                 builder.append("CREATE TRIGGER ")
-                        .append(DBUtil.wrap(trigger.getName(), DBDialect.MARIADB))
+                        .append(DBUtil.wrap(trigger.getName(), this.getDialect()))
                         .append(" ")
                         .append(trigger.getPolicy())
                         .append(" ON ")
-                        .append(DBUtil.wrap(param.tableName(), DBDialect.MARIADB))
+                        .append(DBUtil.wrap(param.tableName(), this.getDialect()))
                         .append(" FOR EACH ROW ")
                         .append(trigger.getDefinition())
                         .append(";\n");
@@ -187,7 +191,7 @@ public class MariadbTableAlertSqlGenerator extends DBSqlGenerator {
             // 删除字段
             if (DBObjectList.isDeleted(column)) {
                 builder.append(" DROP COLUMN ")
-                        .append(DBUtil.wrap(column.getName(), DBDialect.MARIADB))
+                        .append(DBUtil.wrap(column.getName(), this.getDialect()))
                         .append(",\n");
                 this.changeFlag = true;
             }
@@ -198,20 +202,20 @@ public class MariadbTableAlertSqlGenerator extends DBSqlGenerator {
                 if (((MariadbColumn) column).requiresGeneratedColumnRebuild()) {
                     builder.append(" DROP COLUMN ")
                             .append(DBUtil.wrap(StringUtil.blankToDefault(
-                                    column.originalName(), column.getName()), DBDialect.MARIADB))
+                                    column.originalName(), column.getName()), this.getDialect()))
                             .append(",\n ADD COLUMN ")
-                            .append(DBUtil.wrap(column.getName(), DBDialect.MARIADB));
+                            .append(DBUtil.wrap(column.getName(), this.getDialect()));
                 } else if (column.isCreated()) {
                     builder.append(" ADD COLUMN ")
-                            .append(DBUtil.wrap(column.getName(), DBDialect.MARIADB));
+                            .append(DBUtil.wrap(column.getName(), this.getDialect()));
                 } else if (column.isNameChanged()) {
                     builder.append(" CHANGE COLUMN ")
-                            .append(DBUtil.wrap(column.originalName(), DBDialect.MARIADB))
+                            .append(DBUtil.wrap(column.originalName(), this.getDialect()))
                             .append(" ")
-                            .append(DBUtil.wrap(column.getName(), DBDialect.MARIADB));
+                            .append(DBUtil.wrap(column.getName(), this.getDialect()));
                 } else {
                     builder.append(" MODIFY COLUMN ")
-                            .append(DBUtil.wrap(column.getName(), DBDialect.MARIADB));
+                            .append(DBUtil.wrap(column.getName(), this.getDialect()));
                 }
                 // 字段类型
                 builder.append(" ").append(column.getType());
@@ -283,7 +287,7 @@ public class MariadbTableAlertSqlGenerator extends DBSqlGenerator {
 
                 // 注释
                 if (column.hasComment()) {
-                    builder.append(" COMMENT ").append(DBUtil.wrapData(column.getComment(), DBDialect.MARIADB));
+                    builder.append(" COMMENT ").append(DBUtil.wrapData(column.getComment(), this.getDialect()));
                 }
                 this.columnPositionHandle(builder, param, column);
                 builder.append(",\n");
@@ -322,7 +326,7 @@ public class MariadbTableAlertSqlGenerator extends DBSqlGenerator {
             }
         }
         if (previous != null) {
-            builder.append(" AFTER ").append(DBUtil.wrap(previous.getName(), DBDialect.MARIADB));
+            builder.append(" AFTER ").append(DBUtil.wrap(previous.getName(), this.getDialect()));
         }
     }
 
@@ -344,7 +348,7 @@ public class MariadbTableAlertSqlGenerator extends DBSqlGenerator {
         if (!keyList.isEmpty()) {
             builder.append(" ADD PRIMARY KEY (");
             for (DBColumn column : keyList) {
-                builder.append(DBUtil.wrap(column.getName(), DBDialect.MARIADB));
+                builder.append(DBUtil.wrap(column.getName(), this.getDialect()));
                 if (column.supportKeySize()) {
                     if (column.getPrimaryKeySize() != null) {
                         builder.append("(").append(column.getPrimaryKeySize()).append(")");
@@ -381,7 +385,7 @@ public class MariadbTableAlertSqlGenerator extends DBSqlGenerator {
             // 索引删除、变更
             if (DBObjectList.isDeleted(index) || DBObjectList.isChanged(index)) {
                 builder.append("DROP INDEX ")
-                        .append(DBUtil.wrap(index.originalName(), DBDialect.MARIADB))
+                        .append(DBUtil.wrap(index.originalName(), this.getDialect()))
                         .append(",\n");
                 this.changeFlag = true;
             }
@@ -399,10 +403,10 @@ public class MariadbTableAlertSqlGenerator extends DBSqlGenerator {
                     builder.append(" ").append(index.typeName());
                 }
                 builder.append(" INDEX ")
-                        .append(DBUtil.wrap(index.getName(), DBDialect.MARIADB))
+                        .append(DBUtil.wrap(index.getName(), this.getDialect()))
                         .append(" (");
                 for (DBIndexColumn column : index.getColumns()) {
-                    builder.append(DBUtil.wrap(column.getColumnName(), DBDialect.MARIADB));
+                    builder.append(DBUtil.wrap(column.getColumnName(), this.getDialect()));
                     if (column.getSubPart() != null && column.getSubPart() > 0) {
                         builder.append("(").append(column.getSubPart()).append(")");
                     }
@@ -416,7 +420,7 @@ public class MariadbTableAlertSqlGenerator extends DBSqlGenerator {
                     builder.append(" USING ").append(index.methodName());
                 }
                 if (index.getComment() != null) {
-                    builder.append(" COMMENT ").append(DBUtil.wrapData(index.getComment(), DBDialect.MARIADB));
+                    builder.append(" COMMENT ").append(DBUtil.wrapData(index.getComment(), this.getDialect()));
                 }
                 // 拼接,
                 builder.append(",\n");
@@ -446,18 +450,18 @@ public class MariadbTableAlertSqlGenerator extends DBSqlGenerator {
         for (DBForeignKey foreignKey : foreignKeys.filterList(DBObjectList.TYPE_CHANGED, DBObjectList.TYPE_CREATED)) {
             // 新增外键
             builder.append(" ADD CONSTRAINT ")
-                    .append(DBUtil.wrap(foreignKey.getName(), DBDialect.MARIADB))
+                    .append(DBUtil.wrap(foreignKey.getName(), this.getDialect()))
                     .append(" FOREIGN KEY (");
             for (String column : foreignKey.getColumns()) {
-                builder.append(DBUtil.wrap(column, DBDialect.MARIADB)).append(",");
+                builder.append(DBUtil.wrap(column, this.getDialect())).append(",");
             }
             StringUtil.deleteLast(builder, ",");
             builder.append(")")
                     .append(" REFERENCES ")
-                    .append(DBUtil.wrap(foreignKey.getReferencedDatabase(), foreignKey.getReferencedTable(), DBDialect.MARIADB))
+                    .append(DBUtil.wrap(foreignKey.getReferencedDatabase(), foreignKey.getReferencedTable(), this.getDialect()))
                     .append(" (");
             for (String column : foreignKey.getReferencedColumns()) {
-                builder.append(DBUtil.wrap(column, DBDialect.MARIADB)).append(",");
+                builder.append(DBUtil.wrap(column, this.getDialect())).append(",");
             }
             StringUtil.deleteLast(builder, ",");
             builder.append(")")
@@ -482,14 +486,14 @@ public class MariadbTableAlertSqlGenerator extends DBSqlGenerator {
         }
         StringBuilder builder = new StringBuilder();
         builder.append("ALTER TABLE ")
-                .append(DBUtil.wrap(param.dbName(), param.tableName(), DBDialect.MARIADB));
+                .append(DBUtil.wrap(param.dbName(), param.tableName(), this.getDialect()));
         builder.append("\n");
         for (DBForeignKey foreignKey : foreignKeys.filterList(DBObjectList.TYPE_DELETED, DBObjectList.TYPE_CHANGED)) {
             String fkName = foreignKey.originalName();
             // 名称为null是临时数据
             if (StringUtil.isNotBlank(fkName)) {
                 builder.append(" DROP FOREIGN KEY ")
-                        .append(DBUtil.wrap(foreignKey.originalName(), DBDialect.MARIADB))
+                        .append(DBUtil.wrap(foreignKey.originalName(), this.getDialect()))
                         .append(",\n");
             }
         }
@@ -514,7 +518,7 @@ public class MariadbTableAlertSqlGenerator extends DBSqlGenerator {
             // 检查删除、变更
             if (DBObjectList.isDeleted(check) || DBObjectList.isChanged(check)) {
                 builder.append("DROP CONSTRAINT ")
-                        .append(DBUtil.wrap(check.originalName(), DBDialect.MARIADB))
+                        .append(DBUtil.wrap(check.originalName(), this.getDialect()))
                         .append(",\n");
                 this.changeFlag = true;
             }
@@ -523,7 +527,7 @@ public class MariadbTableAlertSqlGenerator extends DBSqlGenerator {
             // 检查新增、变更
             if (DBObjectList.isCreated(check) || DBObjectList.isChanged(check)) {
                 builder.append(" ADD CONSTRAINT ")
-                        .append(DBUtil.wrap(check.getName(), DBDialect.MARIADB))
+                        .append(DBUtil.wrap(check.getName(), this.getDialect()))
                         .append(" CHECK (")
                         .append(check.getClause())
                         .append(")");
