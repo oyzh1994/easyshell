@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.easyshell.fx.driver.ShellDriverInstalledActionTableColumn?>
+<?import cn.oyzh.easyshell.fx.driver.ShellDriverInstalledTableView?>
+<?import cn.oyzh.fx.gui.button.CancelButton?>
+<?import cn.oyzh.fx.gui.svg.glyph.database.DriverSVGGlyph?>
+<?import cn.oyzh.fx.plus.controls.FXHeaderBar?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.label.FXLabel?>
+<?import cn.oyzh.fx.plus.controls.pane.FXPane?>
+<?import cn.oyzh.fx.plus.controls.pane.FXStackPane?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableColumn?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<FXVBox styleClass="driver-dialog-root" xmlns:fx="http://javafx.com/fxml/1"
+        fx:controller="cn.oyzh.easyshell.controller.driver.ShellDriverVersionController"
+        realWidth="780" realHeight="480">
+    <FXHeaderBar/>
+    <FXVBox styleClass="driver-dialog-body" flexWidth="100%" flexHeight="100% - 30" spacing="14">
+        <FXHBox styleClass="driver-dialog-hero" alignment="CENTER_LEFT" spacing="13">
+            <FXStackPane styleClass="driver-dialog-icon">
+                <DriverSVGGlyph/>
+            </FXStackPane>
+            <FXVBox spacing="2" HBox.hgrow="ALWAYS">
+                <FXLabel fx:id="driverLabel" styleClass="driver-dialog-title"/>
+                <FXLabel fx:id="driverMetaLabel" styleClass="driver-dialog-subtitle"/>
+            </FXVBox>
+        </FXHBox>
+        <ShellDriverInstalledTableView fx:id="versionTable" VBox.vgrow="ALWAYS" minHeight="220">
+            <columns>
+                <FXTableColumn prefWidth="130" valueName="versionText" text="%shell.driver.version"/>
+                <FXTableColumn prefWidth="80" valueName="sourceText" text="%shell.driver.source"/>
+                <FXTableColumn prefWidth="190" valueName="driverClass" text="%shell.driver.driverClass"/>
+                <FXTableColumn prefWidth="90" valueName="statusText" text="%shell.driver.protocol.status"/>
+                <ShellDriverInstalledActionTableColumn prefWidth="240" minWidth="230" text="%shell.driver.operation"/>
+            </columns>
+        </ShellDriverInstalledTableView>
+        <FXHBox styleClass="driver-dialog-actions" alignment="CENTER_RIGHT" spacing="9">
+            <FXPane HBox.hgrow="ALWAYS"/>
+            <CancelButton onAction="#close" styleClass="driver-button,driver-button-quiet"/>
+        </FXHBox>
+    </FXVBox>
+</FXVBox>

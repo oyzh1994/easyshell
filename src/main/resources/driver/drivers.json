@@ -1,321 +1,665 @@
 {
-  "schemaVersion": 10,
-  "snapshotDate": "2026-11-29",
-  "mirrors": [
-    {
-      "name": "aliyun-public",
-      "baseUrl": "https://maven.aliyun.com/repository/public",
-      "domestic": true
-    },
-    {
-      "name": "aliyun-central",
-      "baseUrl": "https://maven.aliyun.com/repository/central",
-      "domestic": true
-    },
-    {
-      "name": "huawei",
-      "baseUrl": "https://repo.huaweicloud.com/repository/maven",
-      "domestic": true
-    },
-    {
-      "name": "tencent",
-      "baseUrl": "https://mirrors.cloud.tencent.com/nexus/repository/maven-public",
-      "domestic": true
-    },
-    {
-      "name": "tencent-alt",
-      "baseUrl": "https://mirrors.tencent.com/nexus/repository/maven-public",
-      "domestic": true
-    },
-    {
-      "name": "aliyun-legacy",
-      "baseUrl": "https://maven.aliyun.com/nexus/content/groups/public",
-      "domestic": true
-    },
-    {
-      "name": "maven-central",
-      "baseUrl": "https://repo1.maven.org/maven2",
-      "domestic": false
-    },
-    {
-      "name": "apache-central",
-      "baseUrl": "https://repo.maven.apache.org/maven2",
-      "domestic": false
-    },
-    {
-      "name": "google-central",
-      "baseUrl": "https://maven-central.storage-download.googleapis.com/maven2",
-      "domestic": false
-    },
-    {
-      "name": "google-central-asia",
-      "baseUrl": "https://maven-central-asia.storage-download.googleapis.com/maven2",
-      "domestic": false
-    },
-    {
-      "name": "google-central-eu",
-      "baseUrl": "https://maven-central-eu.storage-download.googleapis.com/maven2",
-      "domestic": false
-    }
-  ],
-  "drivers": [
-    {
-      "id": "mysql-6-or-later",
-      "name": "MySQL 6 or later",
-      "type": "MYSQL",
-      "protocol": "jdbc",
-      "aliases": ["mysql"],
-      "default": true,
-      "maven": "com.mysql:mysql-connector-j:26.10.0",
-      "latestVersion": "26.10.0",
-      "minVersion": "6.0.0",
-      "jarFile": "mysql-connector-j-26.10.0.jar",
-      "driverClass": "com.mysql.cj.jdbc.Driver",
-      "urlPatterns": ["jdbc:mysql://{host}:{port}/{database}"],
-      "defaultPort": 3306,
-      "license": "GPL-2.0",
-      "autoDownload": true,
-      "versionVerified": true
-    },
-    {
-      "id": "mysql-5.x",
-      "name": "MySQL 5.x",
-      "type": "MYSQL",
-      "protocol": "jdbc",
-      "aliases": ["mysql"],
-      "default": false,
-      "maven": "mysql:mysql-connector-java:5.1.49",
-      "latestVersion": "5.1.49",
-      "versionPrefix": "5.1.",
-      "jarFile": "mysql-connector-java-5.1.49.jar",
-      "driverClass": "com.mysql.jdbc.Driver",
-      "urlPatterns": ["jdbc:mysql://{host}:{port}/{database}"],
-      "defaultPort": 3306,
-      "license": "GPL-2.0",
-      "autoDownload": true,
-      "versionVerified": true
-    },
-    {
-      "id": "mariadb-latest",
-      "name": "MariaDB",
-      "type": "MARIADB",
-      "protocol": "jdbc",
-      "aliases": ["mariadb"],
-      "default": true,
-      "maven": "org.mariadb.jdbc:mariadb-java-client:4.0.0",
-      "latestVersion": "4.0.0",
-      "minVersion": "4.0.0",
-      "jarFile": "mariadb-java-client-4.0.0.jar",
-      "driverClass": "org.mariadb.jdbc.Driver",
-      "urlPatterns": ["jdbc:mariadb://{host}:{port}/{database}"],
-      "defaultPort": 3306,
-      "license": "LGPL-2.1",
-      "autoDownload": true,
-      "versionVerified": true
-    },
-    {
-      "id": "mariadb-3.x",
-      "name": "MariaDB 3.x",
-      "type": "MARIADB",
-      "protocol": "jdbc",
-      "aliases": ["mariadb"],
-      "default": false,
-      "maven": "org.mariadb.jdbc:mariadb-java-client:3.5.11",
-      "latestVersion": "3.5.11",
-      "versionPrefix": "3.",
-      "jarFile": "mariadb-java-client-3.5.11.jar",
-      "driverClass": "org.mariadb.jdbc.Driver",
-      "urlPatterns": ["jdbc:mariadb://{host}:{port}/{database}"],
-      "defaultPort": 3306,
-      "license": "LGPL-2.1",
-      "autoDownload": true,
-      "versionVerified": true
-    },
-    {
-      "id": "postgresql-42",
-      "name": "PostgreSQL",
-      "type": "POSTGRESQL",
-      "protocol": "jdbc",
-      "aliases": ["postgresql", "postgres", "pgsql"],
-      "default": true,
-      "maven": "org.postgresql:postgresql:42.7.15",
-      "latestVersion": "42.7.15",
-      "versionPrefix": "42.",
-      "jarFile": "postgresql-42.7.15.jar",
-      "driverClass": "org.postgresql.Driver",
-      "urlPatterns": ["jdbc:postgresql://{host}:{port}/{database}"],
-      "defaultPort": 5432,
-      "license": "BSD-2-Clause",
-      "autoDownload": true,
-      "versionVerified": true
-    },
-    {
-      "id": "h2-2-to-2.4",
-      "name": "H2 2.0 to 2.4",
-      "type": "H2",
-      "protocol": "jdbc",
-      "aliases": ["h2"],
-      "default": false,
-      "maven": "com.h2database:h2:2.4.240",
-      "latestVersion": "2.4.240",
-      "minVersion": "2.0.0",
-      "maxVersionExclusive": "2.5.0",
-      "jarFile": "h2-2.4.240.jar",
-      "driverClass": "org.h2.Driver",
-      "urlPatterns": ["jdbc:h2:{path}"],
-      "defaultPort": null,
-      "license": "MPL-2.0",
-      "autoDownload": true,
-      "versionVerified": true
-    },
-    {
-      "id": "h2-2.5-or-later",
-      "name": "H2 2.5 or later",
-      "type": "H2",
-      "protocol": "jdbc",
-      "aliases": ["h2"],
-      "default": true,
-      "maven": "com.h2database:h2:2.5.252",
-      "latestVersion": "2.5.252",
-      "minVersion": "2.5.0",
-      "jarFile": "h2-2.5.252.jar",
-      "driverClass": "org.h2.Driver",
-      "urlPatterns": ["jdbc:h2:{path}"],
-      "defaultPort": null,
-      "license": "MPL-2.0",
-      "autoDownload": true,
-      "versionVerified": true
-    },
-    {
-      "id": "h2-1.x",
-      "name": "H2 1.x",
-      "type": "H2",
-      "protocol": "jdbc",
-      "aliases": ["h2"],
-      "default": false,
-      "maven": "com.h2database:h2:1.4.200",
-      "latestVersion": "1.4.200",
-      "versionPrefix": "1.4.",
-      "jarFile": "h2-1.4.200.jar",
-      "driverClass": "org.h2.Driver",
-      "urlPatterns": ["jdbc:h2:{path}"],
-      "defaultPort": null,
-      "license": "MPL-2.0",
-      "autoDownload": true,
-      "versionVerified": true
-    },
-    {
-      "id": "sqlite-3",
-      "name": "SQLite",
-      "type": "SQLITE",
-      "protocol": "jdbc",
-      "aliases": ["sqlite"],
-      "default": true,
-      "maven": "org.xerial:sqlite-jdbc:3.54.1.0",
-      "latestVersion": "3.54.1.0",
-      "versionPrefix": "3.",
-      "jarFile": "sqlite-jdbc-3.54.1.0.jar",
-      "driverClass": "org.sqlite.JDBC",
-      "urlPatterns": ["jdbc:sqlite:{path}"],
-      "defaultPort": null,
-      "license": "Apache-2.0",
-      "autoDownload": true,
-      "versionVerified": true
-    },
-    {
-      "id": "oracle-23",
-      "name": "Oracle",
-      "type": "ORACLE",
-      "protocol": "jdbc",
-      "aliases": ["oracle", "ojdbc"],
-      "default": true,
-      "maven": "com.oracle.database.jdbc:ojdbc11:23.26.4.0.0",
-      "dependencyPom": "com.oracle.database.jdbc:ojdbc11-production:{version}",
-      "latestVersion": "23.26.4.0.0",
-      "versionPrefix": "23.",
-      "jarFile": "ojdbc11-23.26.4.0.0.jar",
-      "driverClass": "oracle.jdbc.OracleDriver",
-      "urlPatterns": ["jdbc:oracle:thin:@"],
-      "defaultPort": 1521,
-      "license": "FUTC",
-      "autoDownload": true,
-      "versionVerified": true
-    },
-    {
-      "id": "sqlserver-13",
-      "name": "SQL Server",
-      "type": "SQLSERVER",
-      "protocol": "jdbc",
-      "aliases": ["sqlserver", "mssql"],
-      "default": true,
-      "maven": "com.microsoft.sqlserver:mssql-jdbc:13.6.3.jre11",
-      "latestVersion": "13.6.3.jre11",
-      "versionPrefix": "13.",
-      "jarFile": "mssql-jdbc-13.6.3.jre11.jar",
-      "driverClass": "com.microsoft.sqlserver.jdbc.SQLServerDriver",
-      "urlPatterns": ["jdbc:sqlserver://{host}:{port};databaseName={database};encrypt=true;trustServerCertificate=true"],
-      "defaultPort": 1433,
-      "license": "MIT",
-      "autoDownload": true,
-      "versionVerified": true
-    },
-    {
-      "id": "db2-jcc",
-      "name": "IBM Db2 (JCC)",
-      "type": "DB2",
-      "protocol": "jdbc",
-      "aliases": ["db2", "db2luw", "jcc"],
-      "default": true,
-      "jdkTarget": "8",
-      "maven": "com.ibm.db2:jcc:12.1.5.0",
-      "latestVersion": "12.1.5.0",
-      "versionPrefix": "12.1.",
-      "dependencyMode": "pom",
-      "jarFile": "jcc-12.1.5.0.jar",
-      "driverClass": "com.ibm.db2.jcc.DB2Driver",
-      "urlPatterns": ["jdbc:db2://{host}:{port}/{database}"],
-      "defaultPort": 50000,
-      "license": "IPLA",
-      "autoDownload": true,
-      "versionVerified": true
-    },
-    {
-      "id": "dm-8",
-      "name": "dm-8-jre8",
-      "type": "DM",
-      "protocol": "jdbc",
-      "aliases": ["dm", "dameng"],
-      "default": false,
-      "jdkTarget": "8",
-      "maven": "com.dameng:DmJdbcDriver8:8.1.5.45",
-      "latestVersion": "8.1.5.45",
-      "versionPrefix": "8.",
-      "jarFile": "DmJdbcDriver8-8.1.5.45.jar",
-      "driverClass": "dm.jdbc.driver.DmDriver",
-      "urlPatterns": ["jdbc:dm://{host}:{port}/{database}"],
-      "defaultPort": 5236,
-      "license": "proprietary",
-      "autoDownload": true,
-      "versionVerified": true
-    },
-    {
-      "id": "dm-8-jre11",
-      "name": "dm-8-jre11",
-      "type": "DM",
-      "protocol": "jdbc",
-      "aliases": ["dm", "dameng"],
-      "default": true,
-      "jdkTarget": "11",
-      "maven": "com.dameng:DmJdbcDriver11:8.1.5.45",
-      "latestVersion": "8.1.5.45",
-      "versionPrefix": "8.",
-      "jarFile": "DmJdbcDriver11-8.1.5.45.jar",
-      "driverClass": "dm.jdbc.driver.DmDriver",
-      "urlPatterns": ["jdbc:dm://{host}:{port}/{database}"],
-      "defaultPort": 5236,
-      "license": "proprietary",
-      "autoDownload": true,
-      "versionVerified": true
-    }
-  ]
+	"schemaVersion": 15,
+	"snapshotDate": "2026-12-08",
+	"mirrors": [
+		{
+			"name": "aliyun-public",
+			"baseUrl": "https://maven.aliyun.com/repository/public",
+			"domestic": true
+		},
+		{
+			"name": "aliyun-central",
+			"baseUrl": "https://maven.aliyun.com/repository/central",
+			"domestic": true
+		},
+		{
+			"name": "huawei",
+			"baseUrl": "https://repo.huaweicloud.com/repository/maven",
+			"domestic": true
+		},
+		{
+			"name": "tencent",
+			"baseUrl": "https://mirrors.cloud.tencent.com/nexus/repository/maven-public",
+			"domestic": true
+		},
+		{
+			"name": "tencent-alt",
+			"baseUrl": "https://mirrors.tencent.com/nexus/repository/maven-public",
+			"domestic": true
+		},
+		{
+			"name": "aliyun-legacy",
+			"baseUrl": "https://maven.aliyun.com/nexus/content/groups/public",
+			"domestic": true
+		},
+		{
+			"name": "maven-central",
+			"baseUrl": "https://repo1.maven.org/maven2",
+			"domestic": false
+		},
+		{
+			"name": "apache-central",
+			"baseUrl": "https://repo.maven.apache.org/maven2",
+			"domestic": false
+		},
+		{
+			"name": "google-central",
+			"baseUrl": "https://maven-central.storage-download.googleapis.com/maven2",
+			"domestic": false
+		},
+		{
+			"name": "google-central-asia",
+			"baseUrl": "https://maven-central-asia.storage-download.googleapis.com/maven2",
+			"domestic": false
+		},
+		{
+			"name": "google-central-eu",
+			"baseUrl": "https://maven-central-eu.storage-download.googleapis.com/maven2",
+			"domestic": false
+		}
+	],
+	"drivers": [
+		{
+			"id": "mysql-6-or-later",
+			"name": "MySQL 6 or later",
+			"type": "MYSQL",
+			"protocols": [
+				"jdbc"
+			],
+			"aliases": [
+				"mysql"
+			],
+			"default": true,
+			"maven": "com.mysql:mysql-connector-j:26.10.0",
+			"latestVersion": "26.10.0",
+			"minVersion": "6.0.0",
+			"jarFile": "mysql-connector-j-26.10.0.jar",
+			"driverClass": "com.mysql.cj.jdbc.Driver",
+			"urlPatterns": [
+				"jdbc:mysql://{host}:{port}/{database}"
+			],
+			"defaultPort": 3306,
+			"license": "GPL-2.0",
+			"autoDownload": true,
+			"versionVerified": true
+		},
+		{
+			"id": "mysql-5.x",
+			"name": "MySQL 5.x",
+			"type": "MYSQL",
+			"protocols": [
+				"jdbc"
+			],
+			"aliases": [
+				"mysql"
+			],
+			"default": false,
+			"maven": "mysql:mysql-connector-java:5.1.49",
+			"latestVersion": "5.1.49",
+			"versionPrefix": "5.1.",
+			"jarFile": "mysql-connector-java-5.1.49.jar",
+			"driverClass": "com.mysql.jdbc.Driver",
+			"urlPatterns": [
+				"jdbc:mysql://{host}:{port}/{database}"
+			],
+			"defaultPort": 3306,
+			"license": "GPL-2.0",
+			"autoDownload": true,
+			"versionVerified": true
+		},
+		{
+			"id": "mariadb-latest",
+			"name": "MariaDB",
+			"type": "MARIADB",
+			"protocols": [
+				"jdbc"
+			],
+			"aliases": [
+				"mariadb"
+			],
+			"default": true,
+			"maven": "org.mariadb.jdbc:mariadb-java-client:4.0.0",
+			"latestVersion": "4.0.0",
+			"minVersion": "4.0.0",
+			"jarFile": "mariadb-java-client-4.0.0.jar",
+			"driverClass": "org.mariadb.jdbc.Driver",
+			"urlPatterns": [
+				"jdbc:mariadb://{host}:{port}/{database}"
+			],
+			"defaultPort": 3306,
+			"license": "LGPL-2.1",
+			"autoDownload": true,
+			"versionVerified": true
+		},
+		{
+			"id": "mariadb-3.x",
+			"name": "MariaDB 3.x",
+			"type": "MARIADB",
+			"protocols": [
+				"jdbc"
+			],
+			"aliases": [
+				"mariadb"
+			],
+			"default": false,
+			"maven": "org.mariadb.jdbc:mariadb-java-client:3.5.11",
+			"latestVersion": "3.5.11",
+			"versionPrefix": "3.",
+			"jarFile": "mariadb-java-client-3.5.11.jar",
+			"driverClass": "org.mariadb.jdbc.Driver",
+			"urlPatterns": [
+				"jdbc:mariadb://{host}:{port}/{database}"
+			],
+			"defaultPort": 3306,
+			"license": "LGPL-2.1",
+			"autoDownload": true,
+			"versionVerified": true
+		},
+		{
+			"id": "postgresql-42",
+			"name": "PostgreSQL",
+			"type": "POSTGRESQL",
+			"protocols": [
+				"jdbc"
+			],
+			"aliases": [
+				"postgresql",
+				"postgres",
+				"pgsql"
+			],
+			"default": true,
+			"maven": "org.postgresql:postgresql:42.7.15",
+			"latestVersion": "42.7.15",
+			"versionPrefix": "42.",
+			"jarFile": "postgresql-42.7.15.jar",
+			"driverClass": "org.postgresql.Driver",
+			"urlPatterns": [
+				"jdbc:postgresql://{host}:{port}/{database}"
+			],
+			"defaultPort": 5432,
+			"license": "BSD-2-Clause",
+			"autoDownload": true,
+			"versionVerified": true
+		},
+		{
+			"id": "h2-2-to-2.4",
+			"name": "H2 2.0 to 2.4",
+			"type": "H2",
+			"protocols": [
+				"jdbc"
+			],
+			"aliases": [
+				"h2"
+			],
+			"default": false,
+			"maven": "com.h2database:h2:2.4.240",
+			"latestVersion": "2.4.240",
+			"minVersion": "2.0.0",
+			"maxVersionExclusive": "2.5.0",
+			"jarFile": "h2-2.4.240.jar",
+			"driverClass": "org.h2.Driver",
+			"urlPatterns": [
+				"jdbc:h2:{path}"
+			],
+			"defaultPort": null,
+			"license": "MPL-2.0",
+			"autoDownload": true,
+			"versionVerified": true
+		},
+		{
+			"id": "h2-2.5-or-later",
+			"name": "H2 2.5 or later",
+			"type": "H2",
+			"protocols": [
+				"jdbc"
+			],
+			"aliases": [
+				"h2"
+			],
+			"default": true,
+			"maven": "com.h2database:h2:2.5.252",
+			"latestVersion": "2.5.252",
+			"minVersion": "2.5.0",
+			"jarFile": "h2-2.5.252.jar",
+			"driverClass": "org.h2.Driver",
+			"urlPatterns": [
+				"jdbc:h2:{path}"
+			],
+			"defaultPort": null,
+			"license": "MPL-2.0",
+			"autoDownload": true,
+			"versionVerified": true
+		},
+		{
+			"id": "h2-1.x",
+			"name": "H2 1.x",
+			"type": "H2",
+			"protocols": [
+				"jdbc"
+			],
+			"aliases": [
+				"h2"
+			],
+			"default": false,
+			"maven": "com.h2database:h2:1.4.200",
+			"latestVersion": "1.4.200",
+			"versionPrefix": "1.4.",
+			"jarFile": "h2-1.4.200.jar",
+			"driverClass": "org.h2.Driver",
+			"urlPatterns": [
+				"jdbc:h2:{path}"
+			],
+			"defaultPort": null,
+			"license": "MPL-2.0",
+			"autoDownload": true,
+			"versionVerified": true
+		},
+		{
+			"id": "sqlite-3",
+			"name": "SQLite",
+			"type": "SQLITE",
+			"protocols": [
+				"jdbc"
+			],
+			"aliases": [
+				"sqlite"
+			],
+			"default": true,
+			"maven": "org.xerial:sqlite-jdbc:3.54.1.0",
+			"latestVersion": "3.54.1.0",
+			"versionPrefix": "3.",
+			"jarFile": "sqlite-jdbc-3.54.1.0.jar",
+			"driverClass": "org.sqlite.JDBC",
+			"urlPatterns": [
+				"jdbc:sqlite:{path}"
+			],
+			"defaultPort": null,
+			"license": "Apache-2.0",
+			"autoDownload": true,
+			"versionVerified": true
+		},
+		{
+			"id": "oracle-23",
+			"name": "Oracle",
+			"type": "ORACLE",
+			"protocols": [
+				"jdbc"
+			],
+			"aliases": [
+				"oracle",
+				"ojdbc"
+			],
+			"default": true,
+			"maven": "com.oracle.database.jdbc:ojdbc11:23.26.4.0.0",
+			"dependencyPom": "com.oracle.database.jdbc:ojdbc11-production:{version}",
+			"latestVersion": "23.26.4.0.0",
+			"versionPrefix": "23.",
+			"jarFile": "ojdbc11-23.26.4.0.0.jar",
+			"driverClass": "oracle.jdbc.OracleDriver",
+			"urlPatterns": [
+				"jdbc:oracle:thin:@"
+			],
+			"defaultPort": 1521,
+			"license": "FUTC",
+			"autoDownload": true,
+			"versionVerified": true
+		},
+		{
+			"id": "sqlserver-13",
+			"name": "SQL Server",
+			"type": "SQLSERVER",
+			"protocols": [
+				"jdbc"
+			],
+			"aliases": [
+				"sqlserver",
+				"mssql"
+			],
+			"default": true,
+			"maven": "com.microsoft.sqlserver:mssql-jdbc:13.6.3.jre11",
+			"latestVersion": "13.6.3.jre11",
+			"versionPrefix": "13.",
+			"jarFile": "mssql-jdbc-13.6.3.jre11.jar",
+			"driverClass": "com.microsoft.sqlserver.jdbc.SQLServerDriver",
+			"urlPatterns": [
+				"jdbc:sqlserver://{host}:{port};databaseName={database};encrypt=true;trustServerCertificate=true"
+			],
+			"defaultPort": 1433,
+			"license": "MIT",
+			"autoDownload": true,
+			"versionVerified": true
+		},
+		{
+			"id": "db2-jcc",
+			"name": "IBM Db2 (JCC)",
+			"type": "DB2",
+			"protocols": [
+				"jdbc"
+			],
+			"aliases": [
+				"db2",
+				"db2luw",
+				"jcc"
+			],
+			"default": true,
+			"jdkTarget": "8",
+			"maven": "com.ibm.db2:jcc:12.1.5.0",
+			"latestVersion": "12.1.5.0",
+			"versionPrefix": "12.1.",
+			"dependencyMode": "pom",
+			"jarFile": "jcc-12.1.5.0.jar",
+			"driverClass": "com.ibm.db2.jcc.DB2Driver",
+			"urlPatterns": [
+				"jdbc:db2://{host}:{port}/{database}"
+			],
+			"defaultPort": 50000,
+			"license": "IPLA",
+			"autoDownload": true,
+			"versionVerified": true
+		},
+		{
+			"id": "dm-8",
+			"name": "dm-8-jre8",
+			"type": "DM",
+			"protocols": [
+				"jdbc"
+			],
+			"aliases": [
+				"dm",
+				"dameng"
+			],
+			"default": false,
+			"jdkTarget": "8",
+			"maven": "com.dameng:DmJdbcDriver8:8.1.5.45",
+			"latestVersion": "8.1.5.45",
+			"versionPrefix": "8.",
+			"jarFile": "DmJdbcDriver8-8.1.5.45.jar",
+			"driverClass": "dm.jdbc.driver.DmDriver",
+			"urlPatterns": [
+				"jdbc:dm://{host}:{port}/{database}"
+			],
+			"defaultPort": 5236,
+			"license": "proprietary",
+			"autoDownload": true,
+			"versionVerified": true
+		},
+		{
+			"id": "dm-8-jre11",
+			"name": "dm-8-jre11",
+			"type": "DM",
+			"protocols": [
+				"jdbc"
+			],
+			"aliases": [
+				"dm",
+				"dameng"
+			],
+			"default": true,
+			"jdkTarget": "11",
+			"maven": "com.dameng:DmJdbcDriver11:8.1.5.45",
+			"latestVersion": "8.1.5.45",
+			"versionPrefix": "8.",
+			"jarFile": "DmJdbcDriver11-8.1.5.45.jar",
+			"driverClass": "dm.jdbc.driver.DmDriver",
+			"urlPatterns": [
+				"jdbc:dm://{host}:{port}/{database}"
+			],
+			"defaultPort": 5236,
+			"license": "proprietary",
+			"autoDownload": true,
+			"versionVerified": true
+		}
+	],
+	"protocols": [
+		{
+			"id": "mongodb",
+			"name": "MongoDB",
+			"protocols": [
+				"mongodb"
+			],
+			"version": "4.7.2",
+			"versions": [
+				"4.7.2",
+				"4.6.1"
+			],
+			"maven": "org.mongodb:mongodb-driver-sync:{version}",
+			"driverClass": "com.mongodb.client.MongoClient",
+			"dependencyMode": "pom",
+			"policy": "exact",
+			"strict": false,
+			"notes": "mongodb-driver-sync, pinned to the version the MongoDB pages are compiled against"
+		},
+		{
+			"id": "redis",
+			"name": "Redis",
+			"protocols": [
+				"redis"
+			],
+			"version": "7.1.0",
+			"versions": [
+				"7.1.0",
+				"5.2.0"
+			],
+			"maven": "redis.clients:jedis:{version}",
+			"driverClass": "redis.clients.jedis.Jedis",
+			"dependencyMode": "pom",
+			"policy": "exact",
+			"strict": false,
+			"notes": "Jedis is locked: the Redis pages use APIs that change between minor versions"
+		},
+		{
+			"id": "valkey",
+			"name": "Valkey",
+			"protocols": [
+				"valkey"
+			],
+			"version": "5.5.0",
+			"versions": [
+				"5.5.0"
+			],
+			"maven": "io.valkey:valkey-java:{version}",
+			"driverClass": "io.valkey.Jedis",
+			"dependencyMode": "pom",
+			"policy": "exact",
+			"strict": false,
+			"notes": "valkey-java is locked together with Jedis"
+		},
+		{
+			"id": "serial",
+			"name": "Serial port",
+			"protocols": [
+				"serial"
+			],
+			"version": "2.11.4",
+			"versions": [
+				"2.11.4",
+				"2.11.0"
+			],
+			"maven": "com.fazecast:jSerialComm:{version}",
+			"driverClass": "com.fazecast.jSerialComm.SerialPort",
+			"dependencyMode": "declared",
+			"libraries": [
+				"com.fazecast:jSerialComm:{version}"
+			],
+			"policy": "exact",
+			"strict": false,
+			"notes": "jSerialComm contains native code and must match the shipped build"
+		},
+		{
+			"id": "smb",
+			"name": "SMB",
+			"protocols": [
+				"smb"
+			],
+			"version": "0.14.0",
+			"versions": [
+				"0.14.0",
+				"0.13.0"
+			],
+			"maven": "com.hierynomus:smbj:{version}",
+			"driverClass": "com.hierynomus.smbj.SMBClient",
+			"dependencyMode": "pom",
+			"exclusions": [
+				"org.bouncycastle:bcprov-jdk18on",
+				"org.bouncycastle:bcpkix-jdk18on"
+			],
+			"policy": "exact",
+			"strict": false,
+			"notes": "smbj; BouncyCastle is provided by the application"
+		},
+		{
+			"id": "s3",
+			"name": "S3",
+			"protocols": [
+				"s3"
+			],
+			"version": "9.0.3",
+			"versions": [
+				"9.0.3"
+			],
+			"maven": "io.minio:minio:{version}",
+			"driverClass": "io.minio.MinioClient",
+			"dependencyMode": "declared",
+			"libraries": [
+				"io.minio:minio:9.0.3",
+				"com.squareup.okhttp3:okhttp-jvm:5.3.2"
+			],
+			"exclusions": [
+				"com.squareup.okhttp3:okhttp"
+			],
+			"policy": "exact",
+			"strict": false,
+			"vendors": [
+				"minio",
+				"cos",
+				"oss",
+				"obs",
+				"rustfs"
+			],
+			"notes": "The S3 protocol, with MinIO/COS/OSS/OBS/RustFS backends, needs minio plus the okhttp-jvm implementation"
+		},
+		{
+			"id": "http",
+			"name": "HTTP",
+			"protocols": [
+				"http"
+			],
+			"version": "5.3.2",
+			"versions": [
+				"5.3.2"
+			],
+			"maven": "com.squareup.okhttp3:okhttp-jvm:{version}",
+			"driverClass": "okhttp3.OkHttpClient",
+			"dependencyMode": "declared",
+			"libraries": [
+				"com.squareup.okhttp3:okhttp-jvm:5.3.2",
+				"org.brotli:dec:0.1.2"
+			],
+			"policy": "exact",
+			"strict": false,
+			"notes": "HTTP reuses the okhttp-jvm implementation shared with S3 and needs org.brotli:dec for Brotli response decompression; the JDK HttpClient migration is tracked separately"
+		},
+		{
+			"id": "webdav",
+			"name": "WebDAV",
+			"protocols": [
+				"webdav"
+			],
+			"version": "5.13",
+			"versions": [
+				"5.13",
+				"5.12"
+			],
+			"maven": "com.github.lookfirst:sardine:{version}",
+			"driverClass": "com.github.sardine.impl.SardineImpl",
+			"dependencyMode": "pom",
+			"policy": "exact",
+			"strict": false,
+			"notes": "Sardine WebDAV client"
+		},
+		{
+			"id": "telnet",
+			"name": "Telnet",
+			"protocols": [
+				"telnet"
+			],
+			"version": "3.13.0",
+			"versions": [
+				"3.13.0",
+				"3.11.1"
+			],
+			"maven": "commons-net:commons-net:{version}",
+			"driverClass": "org.apache.commons.net.telnet.TelnetClient",
+			"dependencyMode": "declared",
+			"libraries": [
+				"commons-net:commons-net:{version}"
+			],
+			"policy": "exact",
+			"strict": false,
+			"notes": "Telnet uses commons-net; the jar is shared with RSH, RLogin and FTP through the library pool"
+		},
+		{
+			"id": "rsh",
+			"name": "RSH",
+			"protocols": [
+				"rsh"
+			],
+			"version": "3.13.0",
+			"versions": [
+				"3.13.0",
+				"3.11.1"
+			],
+			"maven": "commons-net:commons-net:{version}",
+			"driverClass": "org.apache.commons.net.bsd.RCommandClient",
+			"dependencyMode": "declared",
+			"libraries": [
+				"commons-net:commons-net:{version}"
+			],
+			"policy": "exact",
+			"strict": false,
+			"notes": "RSH uses commons-net; the jar is shared with Telnet, RLogin and FTP through the library pool"
+		},
+		{
+			"id": "rlogin",
+			"name": "RLogin",
+			"protocols": [
+				"rlogin"
+			],
+			"version": "3.13.0",
+			"versions": [
+				"3.13.0",
+				"3.11.1"
+			],
+			"maven": "commons-net:commons-net:{version}",
+			"driverClass": "org.apache.commons.net.bsd.RLoginClient",
+			"dependencyMode": "declared",
+			"libraries": [
+				"commons-net:commons-net:{version}"
+			],
+			"policy": "exact",
+			"strict": false,
+			"notes": "RLogin uses commons-net; the jar is shared with Telnet, RSH and FTP through the library pool"
+		},
+		{
+			"id": "ftp",
+			"name": "FTP",
+			"protocols": [
+				"ftp"
+			],
+			"version": "3.13.0",
+			"versions": [
+				"3.13.0",
+				"3.11.1"
+			],
+			"maven": "commons-net:commons-net:{version}",
+			"driverClass": "org.apache.commons.net.ftp.FTPClient",
+			"dependencyMode": "declared",
+			"libraries": [
+				"commons-net:commons-net:{version}"
+			],
+			"policy": "exact",
+			"strict": false,
+			"notes": "FTP uses commons-net; the jar is shared with Telnet, RSH and RLogin through the library pool"
+		}
+	]
 }

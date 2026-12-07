@@ -3995,8 +3995,54 @@ public class ShellI18nHelper {
         return switch (status) {
             case "installed" -> text("shell.driver.status.installed");
             case "missing" -> text("shell.driver.status.missing");
+            case "upgrade" -> text("shell.driver.status.upgrade");
             default -> status;
         };
+    }
+
+    /**
+     * 获取已安装版本列名
+     *
+     * @return 结果字符串
+     */
+    public static String driverInstalledVersion() {
+        return text("shell.driver.installedVersion");
+    }
+
+    /**
+     * 获取要求版本列名
+     *
+     * @return 结果字符串
+     */
+    public static String driverRequiredVersion() {
+        return text("shell.driver.requiredVersion");
+    }
+
+    /**
+     * 获取驱动版本列表按钮文案
+     *
+     * @return 结果字符串
+     */
+    public static String driverVersionList() {
+        return text("shell.driver.versionList");
+    }
+
+    /**
+     * 获取驱动版本列表标题
+     *
+     * @return 结果字符串
+     */
+    public static String driverVersionListTitle() {
+        return text("shell.driver.versionListTitle");
+    }
+
+    /**
+     * 获取自动选择文案
+     *
+     * @return 结果字符串
+     */
+    public static String driverAuto() {
+        return text("shell.driver.auto");
     }
 
     /**
@@ -4221,6 +4267,216 @@ public class ShellI18nHelper {
      */
     public static String driverInUse(Object count) {
         return text("shell.driver.inUse", count);
+    }
+
+
+    /**
+     * 获取协议驱动标题
+     *
+     * @return 结果字符串
+     */
+    public static String driverTypeRequired() {
+        return text("shell.driver.typeRequired");
+    }
+
+    /**
+     * 获取协议驱动导入的版本限制提示
+     *
+     * @param version 绑定版本
+     * @return 结果字符串
+     */
+    public static String driverImportVersionOnly(Object version) {
+        return text("shell.driver.importVersionOnly", version);
+    }
+
+    /**
+     * 获取driver协议标题
+     *
+     * @return 结果字符串
+     */
+    public static String driverProtocolTitle() {
+        return text("shell.driver.protocol.title");
+    }
+
+    /**
+     * 获取协议驱动名称列名
+     *
+     * @return 结果字符串
+     */
+    public static String driverProtocolName() {
+        return text("shell.driver.protocol.name");
+    }
+
+    /**
+     * 获取协议驱动协议列名
+     *
+     * @return 结果字符串
+     */
+    public static String driverProtocolProtocols() {
+        return text("shell.driver.protocol.protocols");
+    }
+
+    /**
+     * 获取协议驱动绑定版本列名
+     *
+     * @return 结果字符串
+     */
+    public static String driverProtocolExpected() {
+        return text("shell.driver.protocol.expected");
+    }
+
+    /**
+     * 获取协议驱动实际版本列名
+     *
+     * @return 结果字符串
+     */
+    public static String driverProtocolInstalled() {
+        return text("shell.driver.protocol.installed");
+    }
+
+    /**
+     * 获取协议驱动状态列名
+     *
+     * @return 结果字符串
+     */
+    public static String driverProtocolStatus() {
+        return text("shell.driver.protocol.status");
+    }
+
+    /**
+     * 获取协议驱动说明列名
+     *
+     * @return 结果字符串
+     */
+    public static String driverProtocolNotes() {
+        return text("shell.driver.protocol.notes");
+    }
+
+    /**
+     * 获取协议驱动状态文案：一致
+     *
+     * @return 结果字符串
+     */
+    public static String driverProtocolStatusMatch() {
+        return text("shell.driver.protocol.status.match");
+    }
+
+    /**
+     * 获取协议驱动状态文案：需要升级
+     *
+     * @return 结果字符串
+     */
+    public static String driverProtocolStatusOutdated() {
+        return text("shell.driver.protocol.status.outdated");
+    }
+
+    /**
+     * 获取协议驱动状态文案：版本偏高
+     *
+     * @return 结果字符串
+     */
+    public static String driverProtocolStatusNewer() {
+        return text("shell.driver.protocol.status.newer");
+    }
+
+    /**
+     * 获取协议驱动状态文案：未安装
+     *
+     * @return 结果字符串
+     */
+    public static String driverProtocolStatusMissing() {
+        return text("shell.driver.protocol.status.missing");
+    }
+
+    /**
+     * 获取协议驱动状态文案：版本未知
+     *
+     * @return 结果字符串
+     */
+    public static String driverProtocolStatusUnknown() {
+        return text("shell.driver.protocol.status.unknown");
+    }
+
+    /**
+     * 获取协议驱动状态文案：不校验
+     *
+     * @return 结果字符串
+     */
+    public static String driverProtocolStatusUnchecked() {
+        return text("shell.driver.protocol.status.unchecked");
+    }
+
+    /**
+     * 获取协议驱动版本不一致提示
+     *
+     * @param name      协议驱动名称
+     * @param expected  绑定版本
+     * @param installed 实际版本
+     * @return 结果字符串
+     */
+    public static String driverProtocolMismatch(Object name, Object expected, Object installed) {
+        return text("shell.driver.protocol.mismatch", name, expected, installed);
+    }
+
+    /**
+     * 获取协议驱动启动汇总提示
+     *
+     * @param count 数量
+     * @return 结果字符串
+     */
+    public static String driverProtocolStartupTip(Object count) {
+        return text("shell.driver.protocol.startupTip", count);
+    }
+
+
+    /**
+     * 获取协议驱动操作文案：更新
+     *
+     * @return 结果字符串
+     */
+    public static String driverProtocolUpdate() {
+        return text("shell.driver.protocol.update");
+    }
+
+    /**
+     * 获取协议驱动操作文案：重新安装
+     *
+     * @return 结果字符串
+     */
+    public static String driverProtocolReinstall() {
+        return text("shell.driver.protocol.reinstall");
+    }
+
+    /**
+     * 获取协议驱动安装中提示
+     *
+     * @param name 协议驱动名称
+     * @return 结果字符串
+     */
+    public static String driverProtocolInstalling(Object name) {
+        return text("shell.driver.protocol.installing", name);
+    }
+
+    /**
+     * 获取协议驱动未安装提示
+     *
+     * @param name     协议驱动名称
+     * @param expected 绑定版本
+     * @return 结果字符串
+     */
+    public static String driverProtocolMissing(Object name, Object expected) {
+        return text("shell.driver.protocol.missing", name, expected);
+    }
+
+    /**
+     * 获取协议驱动安装完成提示
+     *
+     * @param name    协议驱动名称
+     * @param version 绑定版本
+     * @return 结果字符串
+     */
+    public static String driverProtocolInstallDone(Object name, Object version) {
+        return text("shell.driver.protocol.installDone", name, version);
     }
 
 }

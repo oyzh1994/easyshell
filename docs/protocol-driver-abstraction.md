@@ -1,0 +1,329 @@
+# 协议驱动抽象与版本一致性
+
+> 创建日期：2026-12-07
+> 范围：把 JDBC 驱动体系（坐标、镜像、依赖解析、隔离加载、版本目录、租约）抽到 `base-common`，
+> 并为 MongoDB、Redis/Valkey、串口、SMB、对象存储族（S3/MinIO/COS/OSS/OBS）、HTTP、WebDAV、
+> Telnet/RSH/RLogin/FTP 建立协议驱动清单与版本一致性校验。
+> 状态：框架、清单、版本校验、驱动页标记、启动汇总提示、连接前拦截、驱动包安装/升级已完成；
+> 类库已从发行包移出（pom `provided` + 打包排除），运行期加载驱动目录 jar 的机制待接入。
+
+## 1. 为什么分两类驱动
+
+| 维度 | JDBC 驱动 | 其他协议类库 |
+| --- | --- | --- |
+| 版本选择 | 用户可选仓库中任意版本，多版本并存 | 必须与接入代码编译时的版本一致 |
+| 入口发现 | `META-INF/services/java.sql.Driver` + `acceptsURL` | 固定类名，由协议适配器硬编码引用 |
+| 升级风险 | 低（同版本线基本兼容） | 高（API 在补丁版本间也可能变） |
+| 清单形态 | `drivers` 段：一个数据库类型一个版本线 | `protocols` 段：一个协议一条声明 |
+| 版本字段 | `latestVersion`（版本线的最新版） | `version`（唯一允许的绑定版本） |
+| 字段约定 | 两者都用 `protocols` 列表（JDBC 为 `["jdbc"]`）、都用 `driverClass` 声明入口类 |
+
+因此 `drivers.json` 保留 `drivers` 段给 JDBC，新增 `protocols` 段按协议逐条描述协议驱动。两者共用同一套
+驱动目录、`meta.json`、共享类库池、镜像列表和下载链路，也都**不随应用发布**、都从安装页安装。
+
+**声明以协议为维度，不以「包」为维度。** Telnet、RSH、RLogin、FTP 共用 `commons-net` 这一个制品，
+但它们是四个独立协议，各自声明一条；S3 也只对应 `s3` 一个协议。同名 jar 落到共享池后只有一份，
+所以「多声明几条」不会重复下载，也不会把协议关系搅混。
+
+## 2. 分层
+
+```
+base-common  cn.oyzh.common.driver          （协议无关）
+  DriverProtocol        协议枚举：是否内置、默认版本策略
+  DriverDefinition      驱动定义接口（id / maven / 依赖模式 / 制品 / 排除 / JDK 目标）
+  DriverVersionEntry    已安装版本接口（version / source / jarDir / entryClass / depFiles / installed）
+  DriverPackage         协议驱动清单模型（协议 + 绑定版本 + 类库 + 入口类 + 策略），一个协议一份
+  DriverCoordinate      坐标解析与仓库直链
+  DriverArtifact        显式声明的附加制品
+  DriverMirror          镜像
+  DriverDownloader      多镜像下载、探测、版本枚举
+  DriverDependencyResolver  POM 依赖解析
+  DriverArtifactResolver    安装期制品清单
+  DriverClassLoader     隔离加载器（child-first / shared-with-parent）
+  DriverLayout          版本目录命名与解析（所有协议共用）
+  DriverJars            jar 版本读取、目录内 jar 列举
+  DriverLeaseTracker    活动连接租约（卸载前必须为 0）
+  DriverVersionPolicy   版本策略：exact / prefix / min / none
+  DriverVersionStatus   结论：match / outdated / newer / missing / unknown / unchecked
+  DriverVersionCheck    单个包的结论（含 strict 是否阻断）
+  DriverPackages        锚点类版本探测 + 结论构造
+  DriverPackageInstaller 协议驱动安装（下载 → 共享池 → 目录 → meta.json）
+  DriverVersions        版本号自然比较
+
+fx-db  cn.oyzh.fx.db.driver                 （JDBC 专有）
+  JdbcDriver implements DriverDefinition     + type / urlPatterns / driverClass / 服务端版本区间
+  JdbcDriverVersion implements DriverVersionEntry
+  JdbcDriverRegistry                         只接管 protocol=jdbc 的版本目录
+  JdbcDriverManager                          java.sql.Driver、acceptsURL、DatabaseMetaData 诊断
+  JdbcDriverUtil                             services 探测、数据库类型推断、JDK 兼容
+
+easyshell  cn.oyzh.easyshell.driver
+  ShellJdbcDriverContext      JDBC 上下文（驱动目录、种子清单、缺失驱动引导）
+  ShellProtocolDriverRegistry protocols 段加载 + 已安装版本解析 + 结论 + 安装/移除入口
+  ShellProtocolDriverGuard    启动校验、连接前校验、文案组装
+  ShellDriverItem             驱动页统一行模型（JDBC 与协议同一张表）
+```
+
+关键约束：
+
+- `DriverLayout` 是所有协议唯一的目录命名规则，`驱动标识-来源-版本号[-jdkX]`，元数据固定 `meta.json`。
+- `JdbcDriverRegistry` 扫描驱动目录时**跳过 `protocols` 不含 `jdbc`** 的目录，避免把 smb/s3 的版本目录当成 JDBC 驱动。
+- `DriverLeaseTracker` 统一租约计数，JDBC 与后续外置的协议共用同一套卸载前置条件。
+
+## 3. 清单格式
+
+`src/main/resources/driver/drivers.json`（schemaVersion 15）：
+
+```json
+{
+  "schemaVersion": 15,
+  "mirrors": [ ... ],
+  "drivers": [ ... JDBC ... ],
+  "protocols": [
+    {
+      "id": "telnet",
+      "name": "Telnet",
+      "protocols": ["telnet"],
+      "version": "3.13.0",
+      "versions": ["3.13.0", "3.11.1"],
+      "maven": "commons-net:commons-net:{version}",
+      "driverClass": "org.apache.commons.net.telnet.TelnetClient",
+      "dependencyMode": "declared",
+      "libraries": ["commons-net:commons-net:{version}"],
+      "policy": "exact",
+      "strict": false,
+      "notes": "Telnet uses commons-net; the jar is shared with RSH, RLogin and FTP through the library pool"
+    }
+  ]
+}
+```
+
+字段说明：
+
+| 字段 | 说明 |
+| --- | --- |
+| `id` | 协议标识，与连接类型归一后的协议一致（`s3`、`telnet`…） |
+| `protocols` | 该驱动服务的协议；协议驱动只服务自己，`drivers` 段里 JDBC 固定为 `["jdbc"]`。**全清单只有这一种写法**，没有单数 `protocol` |
+| `version` | 应用推荐的版本，也是版本一致性校验的期望版本 |
+| `versions` | 允许安装的其他版本（推荐版本不必重复写，会自动补齐）。声明多个版本即多版本并存，与 JDBC 一致；只声明一个版本时安装新版本会替换旧目录 |
+| `maven` | 主制品坐标，`{version}` 会替换为所选版本 |
+| `driverClass` | 驱动入口类，与 JDBC 清单同名字段；写进元数据时字段名为 `anchorClass` |
+| `dependencyMode` | `pom` 按真实 POM 解析依赖；`declared` 只用 `libraries` / `artifacts` |
+| `libraries` | 显式声明该协议需要的类库坐标；非空时直接使用，不再解析依赖树。主制品与驱动同版本时**必须写 `{version}` 占位**，否则换版本仍会下载旧 jar；共享池按坐标去重，多个协议声明同一个 jar 也只有一份 |
+| `artifacts` | `declared` 模式下的附加制品，可写死版本 |
+| `exclusions` | 解析时排除的传递依赖（smbj 排除 BouncyCastle、minio 排除 okhttp） |
+| `vendors` | 后端/厂商标签，只参与搜索，不显示成标签（MinIO、COS、OSS、OBS 都是 `s3` 协议的后端） |
+| `policy` | `exact` / `prefix` / `min` / `none` |
+| `strict` | 版本不一致时是否阻断该协议的使用，默认只提示 |
+| `jdkTarget` | 可选，声明最低 JDK 版本 |
+
+当前清单推荐版本：mongodb-driver-sync 4.7.2、jedis 7.1.0、valkey-java 5.5.0、jSerialComm 2.11.4、
+smbj 0.14.0、minio 9.0.3（含 okhttp-jvm 5.3.2）、sardine 5.13、commons-net 3.13.0。
+允许并存的第二版本（`versions`）：mongodb 4.6.1、jedis 5.2.0、jSerialComm 2.11.0、smbj 0.13.0、
+sardine 5.12、commons-net 3.11.1（Telnet/RSH/RLogin/FTP 共用）。s3 与 http 目前只声明一个版本。
+
+对象存储整族是**一个** `s3` 协议：`s3` 那条声明的 `protocols` 为 `["s3"]`，
+`vendors` 为 `["minio", "cos", "oss", "obs", "rustfs"]`。MinIO、COS、OSS、OBS 不是协议，
+而是同一套接入代码（`ShellS3ClientV2` 里的厂商分支）支持的后端，所以它们不出现在
+`protocols` 里——否则驱动页会把后端误读成协议。
+
+连接类型到协议的归一在 `ShellProtocolDriverRegistry.protocolOf`：`S3/Minio/COS/OSS/OBS` 都落到
+`s3`，因此连接前校验、驱动页状态、安装动作都指向同一条声明。
+
+`http` 是独立协议、独立声明，依赖 `okhttp-jvm` 与 `org.brotli:dec`（Brotli 响应解压，
+`ShellHttpUtil` 直接用 `BrotliInputStream`）。`brotli` 的版本与驱动版本无关，所以这一条写死
+`0.1.2`，不用 `{version}` 占位。当前 HTTP 客户端仍是 okhttp 实现，改 JDK `HttpClient` 是另一件事，
+届时只改 http 这条声明的 `maven` / `libraries`。
+
+驱动页的协议列**只显示协议标签**：`s3` 那一行就一个 `s3` 标签。厂商是同一协议的后端，
+不是协议，所以 `minio`/`cos`/`oss`/`obs`/`rustfs` 不进标签（只在搜索里能命中）。
+
+随应用实现的协议（ssh/sftp/mosh/vnc/rdp/zookeeper/x11）在 `DriverProtocol` 里标记 `bundled`，
+不进 `protocols` 段，也不参与驱动安装与校验。
+
+## 4. 「已安装版本」怎么来
+
+`ShellProtocolDriverRegistry#check` 只认驱动目录：
+
+1. 扫描驱动目录，先按 `meta.json` 的 `id` 命中协议标识取 `version`；`id` 对不上时只接受
+   **单协议目录**（`protocols` 只有一个且命中）。共享目录（早期把 `s3` 与 `http` 写在同一个包里的
+   `s3-minio-*`）不能算任何一个协议的已安装版本——否则协议之间会串版本，`http` 会显示成 minio 的版本号；
+2. 找不到目录：结论 `MISSING`（未安装）。协议驱动不随应用发布（应用只在编译期引用 provider，
+   打包时移除），所以「未安装」是默认状态，需要用户从驱动页安装。
+
+`DriverPackages.classpathVersion(anchorClass)` 只用于诊断：读锚点类所在 jar 的清单版本，
+帮助排查「驱动目录里的 jar 与清单声明不一致」，不参与判定，因此开发态也不会误报。
+
+## 5. 结论与提醒
+
+| 状态 | 含义 | needsUpgrade | strict 时阻断 |
+| --- | --- | --- | --- |
+| `MATCH` | 与绑定版本一致 | 否 | 否 |
+| `OUTDATED` | 已装版本低于绑定版本 | 是 | 是 |
+| `NEWER` | 已装版本高于绑定版本（该升级应用了） | 否 | 是 |
+| `MISSING` | 未安装 | 是 | 是 |
+| `UNKNOWN_VERSION` | 版本无法识别 | 是 | 是 |
+| `UNCHECKED` | 策略为 `none` | 否 | 否 |
+
+提醒分三层：
+
+1. **启动汇总**：`EasyShellApp#init` 调 `ShellProtocolDriverGuard.verifyAtStartup()`，
+   逐条写 `WARN` 日志；`reportStartupProblems()` 目前只写日志，不再在主界面弹汇总窗。
+   **只汇总「装了但版本对不上」**（`OUTDATED` / `NEWER` / `UNKNOWN_VERSION`）：用户可能根本不使用
+   某个协议，把一堆「未安装」弹出来只会造成噪音，未安装留到连接时提示。
+2. **驱动页标记与修复**：驱动管理页只有一张表，**列清单里的全部驱动**（JDBC 版本线 + 协议声明，
+   未安装也占一行），列出 名称 / 协议标签 / 已安装版本 / 要求版本 / 驱动类 / 来源 / 状态 / 操作。
+   「已安装版本」是扫描到的全部版本号（逗号分隔），「要求版本」是清单声明的版本；两者一比得到
+   已安装 / 未安装 / 需升级（`ShellDriverUnifiedStatusTableColumn` 分色）。
+   操作列两个按钮：**安装 / 升级**（未安装是安装，版本与清单不一致是升级）与**列表**
+   （`ShellDriverVersionController`：该驱动已安装的每个版本一行，在那里打开 / 验证 / 移除）。
+   两个按钮都不按状态置灰：装过也能再点安装（重装、换版本由用户自己把控），一个版本都没装
+   也能打开列表（空表 + 占位提示，本身就是结论）；只有不能再从仓库下载的驱动（本地导入的
+   自定义驱动）才禁用安装。
+   **行内「安装 / 升级」不是就地下载**，而是打开安装页（`openInstall`）：安装页默认选中这一行的
+   驱动，版本默认落在清单声明的版本上；工具栏「安装」走同一个入口，没选中行时用默认驱动。
+   按钮都按首选宽度占位（`minWidth = USE_PREF_SIZE`），列宽不够也不会把「安装 / 列表」
+   压成省略号，列表按钮用列表图标（`ListSVGGlyph`）而不是验证图标。
+   升级不再弹「建议升级」之类的确认或提示条，动作本身就是用户点的，失败才报错。
+3. **连接前校验**：挂在 `ShellEventUtil#connectionOpened`——双击、展开节点、复制会话、派生 SFTP
+   全部经过这一个入口，因此不需要在各协议里逐个插桩。非 strict 只提示一次并放行，
+   strict 返回 false 直接拦下。结论按协议在会话内缓存，装完驱动后 `forget(protocol)` 失效。
+   **非 strict 的「建议升级」弹窗暂时关掉**（只写日志），提示方式待定；strict 仍然阻断。
+   **未安装（`MISSING`）单独处理**：类库已从发行包移出，此时连接必然缺类，所以先弹窗
+   「协议驱动 X 未安装（要求版本 Y）」并打开安装页（`openInstall`，默认选中该协议、版本落在
+   清单声明值上），返回 false 不发起连接。提示每会话一次，安装页每次都会前置/重开，
+   用户关掉安装页后再点连接还能回到安装页。若协议入口类**仍能从应用类路径加载**
+   （`classpathAvailable`：开发态 IDE 把 provided 依赖放进运行类路径，或临时仍打包类库的构建），
+   则直接放行，避免把本来能跑的连接挡在门外。
+
+## 5.1 安装与升级
+
+### 5.1.1 共享类库池
+
+所有协议驱动需要的 jar 统一放在驱动根目录的 `lib/` 下，按 Maven 仓库习惯组织：
+
+```
+drivers/
+  lib/com.squareup.okhttp3/okhttp-jvm/5.3.2/okhttp-jvm-5.3.2.jar
+  lib/io.minio/minio/9.0.3/minio-9.0.3.jar
+  commons-net-remote-3.13.0/meta.json     # 包目录只放元数据
+```
+
+- 同一坐标同一版本在池中只有一份，多个协议引用同一个 jar 时不重复下载、不重复占盘；
+- 按坐标定位、只增不覆盖，所以两个包可以同时引用同一 artifact 的不同版本；
+- `DriverLibrary.path/resolve/relative/ready` 负责路径换算与就绪校验，路径始终限制在驱动根目录内。
+
+驱动目录不再存 jar：它只有 `meta.json`，用 `files` 声明需要哪些类库：
+
+```json
+"files": [
+  { "coordinate": "commons-net:commons-net:3.13.0",
+    "path": "lib/commons-net/commons-net/3.13.0/commons-net-3.13.0.jar",
+    "size": 337311 }
+]
+```
+
+`files` 是**类加载器的成员清单**：类加载器按它组装，而不是把驱动目录里有什么就加载什么。
+这也把「用户手动丢进目录的 jar 会被一起加载」这个隐式行为消掉了。
+
+### 5.1.2 安装流程
+
+`DriverPackageInstaller.install(driversDir, base, mirrors, package, version, progress)`：
+
+1. 解析制品：清单有 `libraries` 就按声明取，否则 `pom` 解析真实依赖、`declared` 用 `artifacts`；按坐标去重；
+   `pom` 路径先把自己声明里的 `{version}` 占位替换成绑定版本再解析（否则 `redis.clients:jedis:{version}`
+   会被判成非法坐标），子模块 POM 缺 `<version>` 时 `project.version` 回落到 POM 自身坐标版本，
+   这样 `dependencyManagement` 里用 `${project.version}` 管的版本（如 `jaxb-core` 的 `txw2`）才取得到；
+2. 逐个比对共享池：已存在且大小正常 → 计入 `reused`，跳过下载；
+3. 缺的下到 `lib/...` 的 `.tmp` 再原子 `move`，成功后计入 `downloaded`；
+4. **类库全部就绪后**才写 `meta.json`；只声明一个版本时才删除同 `id` 的旧版本目录
+   （`removeOtherVersions`），避免下载失败把原有安装毁掉；声明了多个版本则与 JDBC 一样并存；
+5. `Installed` 返回 `dir / version / coordinate / jarFile / files / reused / downloaded`，
+   驱动页可据此提示「复用 N 个、下载 M 个」。
+
+版本必须是清单 `declaredVersions()` 里的一个，否则直接拒绝（协议类库与接入代码强绑定，
+随手装一个版本只会一连就炸）。安装目录按版本分开，`s3-remote-9.0.3` 与 `s3-remote-8.5.17`
+可以并存；判定一致性时取代表版本——与清单一致的那个优先，没有就取最高的
+（`DriverPackages.chooseInstalled`）。
+
+移除按版本进行（驱动页「列表」里逐个移除），只删该版本目录，**不动共享池里的 jar**：
+同一个 jar 可能还被 Telnet / RSH / RLogin / FTP 里的其他协议引用，删掉会让它们一起失效。
+
+### 5.1.3 本地导入
+
+导入页与安装页的目标下拉同时包含数据库类型与清单里的协议：
+
+- 选数据库类型：沿用原来的 JDBC 导入/安装，版本自由；
+- 选协议：`ShellProtocolDriverRegistry.importLocal` 读 jar 清单版本，必须命中清单
+  `declaredVersions()` 中的一个，否则拒绝并提示声明的版本集合。通过后 jar 复制进共享池，
+  驱动目录写 `meta.json`（`source=local`）。
+- 安装页选协议时**不查询仓库可用版本**，版本一栏就是清单声明的版本列表（声明了几个版本
+  才能装几个版本，仓库里还有别的版本也不列）；选协议后默认选中推荐版本。
+- 安装页选数据库类型时照旧从仓库拉全部可用版本，但**默认选中清单声明的版本**并排在第一位
+  （`applyVersions` 先插入 `driver.version()`），避免默认装到与驱动页「要求版本」不一致的版本。
+
+### 5.1.4 连接页里的驱动选择
+
+JDBC 连接的新增/编辑页有「驱动」tab（`ShellDriverProviderPane`），下拉第一项是
+**自动选择**，后面是当前类型已安装的版本：
+
+- 自动选择 = 不写死驱动与版本，运行期按连接类型取驱动，并**优先使用清单声明的版本**
+  （`DBConnManager#resolveProvider` 的排序键），所以升级清单/驱动后不用回头改每条连接；
+- 选了具体版本：写进连接的 extra（`jdbc.driver.id/version/source`）；
+- 已选版本后来被移除：`select()` 找不到就回落到自动选择，不会留下指向不存在版本的配置。
+
+扩展协议驱动目前由全局驱动目录统一提供，连接页还没有按连接选版本的入口（类库外置到
+连接级 ClassLoader 之后再加）。
+
+## 6. 类库外置（pom 与打包已切换）
+
+`pom.xml` 里下面这些依赖已改成 `provided`（编译期可见、运行期不随包发布），并在
+`spring-boot-maven-plugin` 的 `<excludes>` 里显式排除（`provided` 本来就不会被 repackage 收进
+`BOOT-INF/lib`，显式写一遍是防止以后有人把 scope 改回去）：
+
+| 依赖 | 服务的协议 |
+| --- | --- |
+| `org.brotli:dec` | http（Brotli 响应解压） |
+| `com.squareup.okhttp3:okhttp-jvm` | http、s3 |
+| `io.minio:minio` | s3 |
+| `com.hierynomus:smbj` | smb |
+| `redis.clients:jedis` | redis |
+| `io.valkey:valkey-java` | valkey |
+| `com.fazecast:jSerialComm` | serial |
+| `com.github.lookfirst:sardine` | webdav |
+| `commons-net:commons-net` | telnet / rsh / rlogin / ftp |
+
+`mvn package` 后 `BOOT-INF/lib` 里已经没有这些 jar（打包实测 128 个依赖，上述 9 个全部消失）。
+**`mongodb-driver-sync` 仍随包**：它是经 `base-mongodb` 传递进来的，`base-mongodb` 本身是打包的
+共享库，且 `ShellLLMTools` 也引用 Mongo 类型，外置要连 `base-mongodb` 一起处理，单独一轮做。
+
+还差的一步是「装好的 jar 怎么进入类加载器」：应用代码仍然静态引用这些类库，发行包里没有它们时，
+连接前校验会拦住并引导安装（见 §5 第 3 条），但**安装完成后同一进程内还加载不到**。可选路径：
+
+1. 启动器/引导层把驱动目录里「代表版本」的 jar 加到启动类路径（重启后生效，最省改动的做法）；
+2. 各协议接入代码改成「从驱动目录取 `DriverClassLoader` → 反射/接口桥接」（可以做到会话内生效，
+   但要逐协议改写）。
+
+在此之前，开发态（IDE 把 provided 依赖放进运行类路径）功能不受影响，`ShellProtocolDriverTest`
+的 `providedLibrariesStayOnTestClasspath` 把这条逃生通道钉住了。
+
+S3 与 commons-net 这两组「一个依赖多协议」的情况，现在靠共享池解决：各协议各自声明、
+jar 只存一份。外置时逐个协议切换即可，但同一个 jar 的版本必须由同一份清单统一管理
+（改版本要一起改，否则共享池里会同时出现两个版本，各自加载一份）。
+
+## 7. 验证
+
+- `base/base-common`：`DriverVersionCheckTest`（11 项）覆盖策略、结论、未安装、版本比较、协议绑定。
+- `fx-base/fx-db`：`JdbcDriverDependencyResolverTest`、`JdbcDriverMirrorOrderTest` 迁移后通过（合计 53 项，2 项预存在失败与本次改动无关）。
+- `base/base-common`：`DriverPackageInstallerTest`（6 项）用本地 fetcher 覆盖共享池落盘、元数据 `files`、
+  重装替换旧目录、同版本清残留 jar、多制品一起下载、跨包复用同一 jar、写死坐标。
+- 真实下载验证：`commons-net:commons-net:3.13.0` 落到
+  `lib/commons-net/commons-net/3.13.0/commons-net-3.13.0.jar`，包目录只有 `meta.json`；
+  二次安装 `reused=1, downloaded=0`。
+- `easyshell`：`ShellProtocolDriverTest`（10 项）覆盖「每个外部协议都有声明」「共用 jar 的协议各自声明」
+  「S3 与 HTTP 各用自己声明的 okhttp」「HTTP 带 Brotli 解压库」「声明版本必须等于运行期链接版本」
+  「每个协议都能出结论」「与 JDBC 共用目录布局」「provided 依赖仍在测试类路径上」；
+  `ShellProtocolDriverRegistryTest`（9 项）覆盖安装识别、版本偏低、元数据只认 `protocols`、JDBC 目录不误认、
+  多版本并存与按版本移除、拒绝未声明版本、移除只删目录并保留共享 jar；
+  `ShellJdbcDriverCoreTest`（24 项）、`Db2DriverManifestTest`（5 项）、`ShellDriverInstallControllerTest`（3 项）、
+  `ShellDriverFxmlTest`（2 项）通过。

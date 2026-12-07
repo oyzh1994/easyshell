@@ -413,3 +413,56 @@
 .driver-dialog-actions {
     -fx-padding: 2 0 0 0;
 }
+
+/*
+ * 协议标签
+ * 一个驱动包可以服务多个协议（对象存储族、commons-net 族），
+ * 用标签逐个展示，避免一条逗号文本糊在一起。
+ */
+.driver-protocol-tags {
+    -fx-alignment: CENTER_LEFT;
+    -fx-spacing: 3;
+}
+
+/*
+ * 统一驱动列表的状态色：已安装（绿）、未安装（灰）、需升级（橙）
+ * 只改文字色，不加背景，避免整格变成色块。
+ */
+.driver-state-installed {
+    -fx-text-fill: -color-success-fg;
+}
+
+.driver-state-missing {
+    -fx-text-fill: -color-fg-subtle;
+}
+
+.driver-state-upgrade {
+    -fx-text-fill: -color-warning-fg;
+    -fx-font-weight: bold;
+}
+
+.driver-protocol-tag {
+    -fx-font-size: 11px;
+    -fx-padding: 1 6 1 6;
+    -fx-background-color: -color-accent-subtle;
+    -fx-background-radius: 6;
+    -fx-border-color: -color-accent-muted;
+    -fx-border-radius: 6;
+    -fx-border-width: 1;
+    -fx-text-fill: -color-accent-fg;
+}
+
+/*
+ * 厂商标签样式已停用（列表只显示协议标签），保留待清理
+ *
+.driver-vendor-tag {
+    -fx-font-size: 11px;
+    -fx-padding: 1 7 1 7;
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-radius: 6;
+    -fx-border-color: -color-border-muted;
+    -fx-border-radius: 6;
+    -fx-border-width: 1;
+    -fx-text-fill: -color-fg-muted;
+}
+ */

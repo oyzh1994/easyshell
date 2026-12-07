@@ -10,6 +10,7 @@ import cn.oyzh.fx.plus.controls.button.FXButton;
 import cn.oyzh.fx.plus.controls.table.FXTableCell;
 import cn.oyzh.fx.plus.controls.table.FXTableColumn;
 import javafx.beans.property.ReadOnlyObjectWrapper;
+import javafx.scene.layout.Region;
 
 import java.util.function.Consumer;
 
@@ -72,11 +73,14 @@ public class ShellDriverInstalledActionTableColumn extends FXTableColumn<ShellDr
         private ActionCell() {
             this.content.setSpacing(6);
             this.content.addClass("driver-installed-actions");
+            this.content.setMinWidth(Region.USE_PREF_SIZE);
             FXButton openButton = new FXButton();
             openButton.setText(ShellI18nHelper.driverOpen());
             openButton.setGraphic(new OpenSVGGlyph());
             openButton.addClass(
                     "driver-button", "driver-button-quiet", "driver-button-compact");
+            openButton.setMinWidth(Region.USE_PREF_SIZE);
+            openButton.setMaxWidth(Region.USE_PREF_SIZE);
             openButton.setOnAction(event -> {
                 ShellDriverVersionItem item = this.getTableItem();
                 if (openAction != null && item != null) {
@@ -87,6 +91,8 @@ public class ShellDriverInstalledActionTableColumn extends FXTableColumn<ShellDr
             verifyButton.setText(ShellI18nHelper.driverTest());
             verifyButton.setGraphic(new VerifySVGGlyph());
             verifyButton.addClass("driver-button", "driver-button-compact");
+            verifyButton.setMinWidth(Region.USE_PREF_SIZE);
+            verifyButton.setMaxWidth(Region.USE_PREF_SIZE);
             verifyButton.setOnAction(event -> {
                 ShellDriverVersionItem item = this.getTableItem();
                 if (verifyAction != null && item != null) {
@@ -98,6 +104,8 @@ public class ShellDriverInstalledActionTableColumn extends FXTableColumn<ShellDr
             removeButton.setGraphic(new DeleteSVGGlyph());
             removeButton.addClass(
                     "driver-button", "driver-button-danger", "driver-button-compact");
+            removeButton.setMinWidth(Region.USE_PREF_SIZE);
+            removeButton.setMaxWidth(Region.USE_PREF_SIZE);
             removeButton.setOnAction(event -> {
                 ShellDriverVersionItem item = this.getTableItem();
                 if (removeAction != null && item != null) {
@@ -105,7 +113,7 @@ public class ShellDriverInstalledActionTableColumn extends FXTableColumn<ShellDr
                 }
             });
             this.content.addChild(openButton, verifyButton, removeButton);
-            this.setLineHeight(48);
+            this.setLineHeight(44);
         }
 
         @Override

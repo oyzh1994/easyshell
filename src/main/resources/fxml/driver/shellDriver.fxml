@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import cn.oyzh.easyshell.fx.driver.ShellDriverInstalledActionTableColumn?>
-<?import cn.oyzh.easyshell.fx.driver.ShellDriverInstalledTableView?>
+<?import cn.oyzh.easyshell.fx.driver.ShellDriverActionTableColumn?>
 <?import cn.oyzh.easyshell.fx.driver.ShellDriverSourceTableColumn?>
+<?import cn.oyzh.easyshell.fx.driver.ShellDriverUnifiedStatusTableColumn?>
+<?import cn.oyzh.easyshell.fx.driver.ShellDriverUnifiedTableView?>
+<?import cn.oyzh.easyshell.fx.driver.ShellDriverTagTableColumn?>
 <?import cn.oyzh.fx.gui.svg.glyph.AddSVGGlyph?>
 <?import cn.oyzh.fx.gui.svg.glyph.RefreshSVGGlyph?>
 <?import cn.oyzh.fx.gui.svg.glyph.database.DriverSVGGlyph?>
@@ -60,15 +62,17 @@
                 </graphic>
             </FXButton>
         </FXHBox>
-        <ShellDriverInstalledTableView fx:id="driverTable" VBox.vgrow="ALWAYS" minHeight="220">
+        <ShellDriverUnifiedTableView fx:id="driverTable" VBox.vgrow="ALWAYS" minHeight="320">
             <columns>
-                <FXTableColumn prefWidth="90" valueName="type" text="%shell.driver.type"/>
-                <FXTableColumn prefWidth="140" valueName="name" text="%shell.driver.name"/>
-                <FXTableColumn prefWidth="110" valueName="versionText" text="%shell.driver.version"/>
-                <FXTableColumn prefWidth="320" valueName="driverClass" text="%shell.driver.driverClass"/>
-                <ShellDriverSourceTableColumn text="%shell.driver.source"/>
-                <ShellDriverInstalledActionTableColumn prefWidth="250" text="%shell.driver.operation"/>
+                <FXTableColumn prefWidth="150" valueName="name" text="%shell.driver.name"/>
+                <ShellDriverTagTableColumn prefWidth="96" text="%shell.driver.protocol.protocols"/>
+                <FXTableColumn prefWidth="150" valueName="installedText" text="%shell.driver.installedVersion"/>
+                <FXTableColumn prefWidth="96" valueName="requiredText" text="%shell.driver.requiredVersion"/>
+                <FXTableColumn prefWidth="150" valueName="driverClass" text="%shell.driver.driverClass"/>
+                <ShellDriverSourceTableColumn prefWidth="66" text="%shell.driver.source"/>
+                <ShellDriverUnifiedStatusTableColumn prefWidth="84" text="%shell.driver.protocol.status"/>
+                <ShellDriverActionTableColumn prefWidth="200" minWidth="190" text="%shell.driver.operation"/>
             </columns>
-        </ShellDriverInstalledTableView>
+        </ShellDriverUnifiedTableView>
     </FXVBox>
 </FXVBox>

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.event;
 
+import cn.oyzh.easyshell.driver.ShellProtocolDriverGuard;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellKey;
 import cn.oyzh.easyshell.event.client.ShellClientActionEvent;
@@ -36,6 +37,8 @@ import cn.oyzh.event.EventUtil;
 import cn.oyzh.fx.gui.event.Layout1Event;
 import cn.oyzh.fx.gui.event.Layout2Event;
 import cn.oyzh.fx.plus.changelog.ChangelogEvent;
+import cn.oyzh.fx.plus.util.FXUtil;
+import cn.oyzh.fx.plus.window.StageManager;
 import javafx.scene.control.TreeItem;
 
 import java.io.File;
@@ -58,9 +61,17 @@ public class ShellEventUtil {
     /**
      * 连接打开事件
      *
+     * <p>所有协议打开连接（双击、展开节点、复制会话、派生 SFTP）都经过这里，
+     * 因此协议驱动版本校验挂在这一层：版本不一致时按清单策略提示或阻断，
+     * 避免用错版本的类库连出难以解释的错误。</p>
+     *
      * @param connect 连接
      */
     public static void connectionOpened(ShellConnect connect) {
+        if (connect != null && !ShellProtocolDriverGuard.verifyBeforeConnect(
+                connect.getType(), StageManager.getPrimaryStage())) {
+            return;
+        }
         ShellConnectOpenedEvent event = new ShellConnectOpenedEvent();
         event.data(connect);
         EventUtil.postSync(event);

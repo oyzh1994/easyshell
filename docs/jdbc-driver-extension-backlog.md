@@ -565,3 +565,31 @@ interface DatabaseAdapter {
 - 不把所有数据库连接表单完全动态化。
 - 不在当前阶段重写 `DBClient` 为非 SQL 通用接口。
 - 不将 Mongo、Redis、Valkey 等现有客户端迁入 `JdbcDriverManager`。
+
+## 8. 迁移说明（2026-12-07：通用驱动核心上提 base-common）
+
+JDBC 专用的「坐标、镜像、依赖解析、下载、隔离加载、版本目录、租约」已迁到
+`base-common` 的 `cn.oyzh.common.driver`，供 MongoDB/Redis/Valkey/串口/SMB/S3/WebDAV/Telnet/RSH/RLogin/FTP 复用：
+
+| 原类（fx-db） | 现类（base-common） |
+| --- | --- |
+| `JdbcDriverCoordinate` | `DriverCoordinate` |
+| `JdbcDriverArtifact` | `DriverArtifact` |
+| `JdbcDriverMirror` | `DriverMirror` |
+| `JdbcDriverClassLoader` | `DriverClassLoader` |
+| `JdbcDriverDownloader` | `DriverDownloader` |
+| `JdbcDriverDependencyResolver` | `DriverDependencyResolver` |
+| `JdbcDriverArtifactResolver` | `DriverArtifactResolver` |
+
+`JdbcDriver` / `JdbcDriverVersion` / `JdbcDriverRegistry` / `JdbcDriverManager` / `JdbcDriverUtil` 保留在 fx-db，
+分别实现 `DriverDefinition` / `DriverVersionEntry`、复用 `DriverLayout`、`DriverLeaseTracker`、`DriverClassLoader`。
+数据库类型推断（`inferType`）属于 JDBC 语义，已移入 `JdbcDriverUtil`。
+
+多协议清单、内置/外置分类、版本一致性策略与提醒方式见 `docs/protocol-driver-abstraction.md`。
+
+字段约定（2026-12-08 调整）：清单只有 `drivers`（JDBC）与 `protocols`（其他协议）两段，都使用
+`protocols` 列表与 `driverClass` 字段，不再有单数 `protocol`，也**不再按「包」声明**。
+`protocols` 段以协议为维度：一个协议一条，`id` 即协议标识，`version` 是唯一允许的绑定版本。
+Telnet/RSH/RLogin/FTP 虽然共用 `commons-net`、S3 与 HTTP 虽然共用 okhttp，但都是各自的协议声明，
+同名 jar 由共享类库池（`drivers/lib/<group>/<artifact>/<version>/`）去重。
+所有协议驱动与 JDBC 驱动一样不随应用发布，都从驱动页的「安装」入口安装；移除只删驱动目录，不动共享 jar。
