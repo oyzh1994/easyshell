@@ -7,7 +7,7 @@
 //import cn.oyzh.easyshell.fx.db.table.ShellDBFieldTextFiled;
 //import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
 //import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
-//import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
 //
 //import cn.oyzh.common.util.StringUtil;
 //import cn.oyzh.fx.gui.text.field.ClearableTextField;

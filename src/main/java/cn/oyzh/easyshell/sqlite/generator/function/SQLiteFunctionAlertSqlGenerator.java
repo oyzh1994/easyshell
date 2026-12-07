@@ -1,7 +1,8 @@
 package cn.oyzh.easyshell.sqlite.generator.function;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
-import cn.oyzh.easyshell.sqlite.function.SQLiteFunction;
+import cn.oyzh.easyshell.sqlite.object.SQLiteFunction;
 import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
 import cn.oyzh.fx.db.DBSqlGenerator;
 
@@ -15,6 +16,10 @@ import java.util.Objects;
  * @since 2026-11-03
  */
 public class SQLiteFunctionAlertSqlGenerator extends DBSqlGenerator {
+    public SQLiteFunctionAlertSqlGenerator( ) {
+        super(DBDialect.SQLITE);
+    }
+
 
     /**
      * 生成SQL片段

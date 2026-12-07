@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.fx.mysql.record;
 //
-//import cn.oyzh.easyshell.mysql.record.MysqlRecord;
+//import cn.oyzh.easyshell.mysql.object.MysqlRecord;
 //import cn.oyzh.fx.plus.controls.table.FXTableRow;
 //
 ///**

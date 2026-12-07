@@ -1,12 +1,12 @@
-// 已停用：序列节点与序列分组已由 trees/db/object/ShellDBSequenceTreeItem 与 trees/db/group/ShellDBSequenceGroupTreeItem 统一实现，
+// 已停用：序列节点与序列分组已由 trees/db/object/ShellDBSequenceTreeItem 与 trees/db/group/ShellDBSequencesTreeItem 统一实现，
 // 方言直接使用公共实现，本文件整体保留为注释，仅作历史参考，不再参与编译。
 // package cn.oyzh.easyshell.trees.oracle.sequence;
 //
 // import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceEventUtil;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBSequenceTreeItem;
 // import cn.oyzh.easyshell.oracle.ShellOracleClient;
-// import cn.oyzh.easyshell.oracle.sequence.OracleSequence;
-// import cn.oyzh.easyshell.trees.db.group.ShellDBSequenceGroupTreeItem;
+// import cn.oyzh.easyshell.oracle.object.OracleSequence;
+// import cn.oyzh.easyshell.trees.db.group.ShellDBSequencesTreeItem;
 // import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 // import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 // import cn.oyzh.fx.gui.svg.glyph.database.SequenceSVGGlyph;
@@ -21,14 +21,14 @@
 //  * @author oyzh
 //  * @since 2025-11-06
 //  */
-// public class ShellDBSequenceGroupTreeItem<ShellOracleClient> extends ShellDBSequenceGroupTreeItem<ShellDBObjectGroupTreeItemValue, OracleSequence, ShellOracleClient, ShellOracleSchemaTreeItem> {
+// public class ShellDBSequencesTreeItem<ShellOracleClient> extends ShellDBSequencesTreeItem<ShellDBObjectGroupTreeItemValue, OracleSequence, ShellOracleClient, ShellOracleSchemaTreeItem> {
 //
 //     /**
 //      * 构造Oracle数据库树序列类型节点
 //      *
 //      * @param treeView 树视图
 //      */
-//     public ShellDBSequenceGroupTreeItem<ShellOracleClient>(RichTreeView treeView) {
+//     public ShellDBSequencesTreeItem<ShellOracleClient>(RichTreeView treeView) {
 //         super(treeView);
 //         this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::sequence, SequenceSVGGlyph::new, this::getObjectSize));
 //     }
@@ -50,7 +50,7 @@
 //         }
 //     }
 //
-//     // 旧实现：已由父类 ShellDBSequenceGroupTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
+//     // 旧实现：已由父类 ShellDBSequencesTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
 //     //    @Override
 //     //    protected MenuItem createAddMenuItem() {
 //     //        return MenuItemHelper.addSequence(this::addSequence);

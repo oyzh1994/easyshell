@@ -4,7 +4,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.fx.db.ShellDBColumnKindComboBox;
 import cn.oyzh.easyshell.fx.db.table.ShellDBDefaultValueTextFiled;
 import cn.oyzh.easyshell.h2.ShellH2Client;
-import cn.oyzh.easyshell.h2.column.H2Column;
+import cn.oyzh.easyshell.h2.object.H2Column;
 import cn.oyzh.fx.gui.tabs.SubTabController;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.controls.box.FXHBox;

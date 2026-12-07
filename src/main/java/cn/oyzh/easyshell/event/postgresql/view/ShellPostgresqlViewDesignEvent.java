@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.event.postgresql.view;
 //
-//import cn.oyzh.easyshell.postgresql.view.PostgresqlView;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlView;
 //import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 //import cn.oyzh.event.Event;
 //

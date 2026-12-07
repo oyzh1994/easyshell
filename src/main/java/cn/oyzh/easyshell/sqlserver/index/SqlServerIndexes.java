@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.sqlserver.index;
 //
-//import cn.oyzh.easyshell.sqlserver.index.SqlServerIndex;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerIndex;
 //import cn.oyzh.fx.db.object.DBObjectList;
 //
 //import java.util.Collection;

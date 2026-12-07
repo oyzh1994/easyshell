@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.mariadb.generator.procedure;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.mariadb.procedure.MariadbProcedure;
-import cn.oyzh.easyshell.mariadb.routine.MariadbRoutineParam;
+import cn.oyzh.easyshell.mariadb.object.MariadbProcedure;
+import cn.oyzh.easyshell.mariadb.object.MariadbRoutineParam;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBProcedureAlertParam;
@@ -18,6 +18,10 @@ import java.util.List;
  * @since 2026-08-28
  */
 public class MariadbProcedureAlertSqlGenerator extends DBSqlGenerator {
+    public MariadbProcedureAlertSqlGenerator( ) {
+        super(DBDialect.MARIADB);
+    }
+
 
     /**
      * 生成SQL片段
@@ -25,7 +29,7 @@ public class MariadbProcedureAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改存储过程参数
      */
     private void _generate(DBProcedureAlertParam<?> param) {
-        String fullName = DBUtil.wrap(param.getDbName(), param.getProcedureName(), DBDialect.MARIADB);
+        String fullName = DBUtil.wrap(param.getDbName(), param.getProcedureName(), this.getDialect());
         MariadbProcedure procedure = (MariadbProcedure) param.getProcedure();
         // 删除
         StringBuilder builder = new StringBuilder("DROP PROCEDURE IF EXISTS ");
@@ -57,7 +61,7 @@ public class MariadbProcedureAlertSqlGenerator extends DBSqlGenerator {
         // 注释
         if (StringUtil.isNotBlank(procedure.getComment())) {
             builder.append(" \nCOMMENT ")
-                    .append(DBUtil.wrapData(procedure.getComment(), DBDialect.MARIADB));
+                    .append(DBUtil.wrapData(procedure.getComment(), this.getDialect()));
         }
         // 安全性
         if (StringUtil.isNotBlank(procedure.getSecurityType())) {

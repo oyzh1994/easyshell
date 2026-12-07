@@ -8,7 +8,7 @@ import cn.oyzh.easyshell.fx.mysql.view.ShellMysqlViewAlgorithmComboBox;
 import cn.oyzh.easyshell.fx.mysql.view.ShellMysqlViewCheckOptionComboBox;
 import cn.oyzh.easyshell.mysql.generator.view.MysqlViewAlertSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.view.MysqlViewCreateSqlGenerator;
-import cn.oyzh.easyshell.mysql.view.MysqlView;
+import cn.oyzh.easyshell.mysql.object.MysqlView;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryEditor;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;

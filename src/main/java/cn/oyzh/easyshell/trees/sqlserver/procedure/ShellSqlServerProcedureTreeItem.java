@@ -4,9 +4,9 @@
 //
 // import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 // import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
-// import cn.oyzh.easyshell.sqlserver.procedure.SqlServerProcedure;
+// import cn.oyzh.easyshell.sqlserver.object.SqlServerProcedure;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
-// import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+// import cn.oyzh.easyshell.trees.db.value.ShellDBProcedureTreeItemValue;
 // import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 // import cn.oyzh.fx.db.util.DBUtil;
 // import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
@@ -19,7 +19,7 @@
 //  * @author oyzh
 //  * @since 2026-09-02
 //  */
-// public class ShellDBProcedureTreeItem<ShellSqlServerClient> extends ShellDBProcedureTreeItem<ShellDBObjectTreeItemValue, SqlServerProcedure, ShellSqlServerClient, ShellDBProcedureGroupTreeItem<ShellSqlServerClient>> {
+// public class ShellDBProcedureTreeItem<ShellSqlServerClient> extends ShellDBProcedureTreeItem<ShellDBProcedureTreeItemValue, SqlServerProcedure, ShellSqlServerClient, ShellDBProceduresTreeItem<ShellSqlServerClient>> {
 //
 //     /**
 //      * 构造SqlServer数据库树过程节点
@@ -29,7 +29,7 @@
 //      */
 //     public ShellDBProcedureTreeItem<ShellSqlServerClient>(SqlServerProcedure procedure, RichTreeView treeView) {
 //         super(treeView, procedure);
-//         this.setValue(new ShellDBObjectTreeItemValue(this, this::procedureName, ProcedureSVGGlyph::new));
+//         this.setValue(new ShellDBProcedureTreeItemValue(this));
 //     }
 //
 //     // 旧实现：已由父类 ShellDBProcedureTreeItem 统一实现，原文注释保留待清理。

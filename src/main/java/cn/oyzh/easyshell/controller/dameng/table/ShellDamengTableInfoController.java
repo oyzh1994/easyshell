@@ -2,7 +2,7 @@
 // 原实现整体保留为注释，仅作历史参考，不再参与编译。
 //package cn.oyzh.easyshell.controller.dameng.table;
 //
-//import cn.oyzh.easyshell.dameng.table.DamengTable;
+//import cn.oyzh.easyshell.dameng.object.DamengTable;
 //import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 //import cn.oyzh.easyshell.trees.dameng.table.ShellDamengTableTreeItem;
 //import cn.oyzh.fx.editor.incubator.Editor;

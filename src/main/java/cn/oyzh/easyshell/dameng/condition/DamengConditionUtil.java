@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.dameng.condition;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.dameng.column.DamengColumn;
+import cn.oyzh.easyshell.dameng.object.DamengColumn;
 import cn.oyzh.easyshell.util.dameng.ShellDamengNodeUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.condition.DBBetweenCondition;

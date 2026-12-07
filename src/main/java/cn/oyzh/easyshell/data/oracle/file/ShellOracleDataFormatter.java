@@ -6,7 +6,7 @@ import cn.oyzh.common.json.JSONUtil;
 import cn.oyzh.common.util.HexUtil;
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.data.db.file.ShellDBDataFormatter;
-import cn.oyzh.easyshell.oracle.column.OracleColumn;
+import cn.oyzh.easyshell.oracle.object.OracleColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.util.oracle.ShellOracleComplexValueUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleDataUtil;

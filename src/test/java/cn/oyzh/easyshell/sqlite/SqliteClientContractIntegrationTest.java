@@ -2,11 +2,11 @@ package cn.oyzh.easyshell.sqlite;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
-import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
-import cn.oyzh.easyshell.sqlite.function.SQLiteFunction;
-import cn.oyzh.easyshell.sqlite.index.SQLiteIndex;
-import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
-import cn.oyzh.easyshell.sqlite.view.SQLiteView;
+import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
+import cn.oyzh.easyshell.sqlite.object.SQLiteFunction;
+import cn.oyzh.easyshell.sqlite.object.SQLiteIndex;
+import cn.oyzh.easyshell.sqlite.object.SQLiteTable;
+import cn.oyzh.easyshell.sqlite.object.SQLiteView;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.index.DBIndexBase;
 import cn.oyzh.fx.db.index.DBIndex;

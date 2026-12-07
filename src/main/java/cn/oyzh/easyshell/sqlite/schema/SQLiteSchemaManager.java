@@ -6,14 +6,14 @@
 //
 //import cn.oyzh.easyshell.exception.ShellException;
 //import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
-//import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
-//import cn.oyzh.easyshell.sqlite.function.SQLiteFunction;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteFunction;
 //import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
 //import cn.oyzh.easyshell.sqlite.generator.function.SQLiteFunctionCreateSqlGenerator;
 //import cn.oyzh.easyshell.sqlite.generator.table.SQLiteTableCreateSqlGenerator;
 //import cn.oyzh.easyshell.sqlite.generator.view.SQLiteViewCreateSqlGenerator;
-//import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
-//import cn.oyzh.easyshell.sqlite.view.SQLiteView;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteTable;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteView;
 //
 //import cn.oyzh.common.util.StringUtil;
 //import cn.oyzh.fx.db.util.DBUtil;

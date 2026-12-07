@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.sqlite;
 
-import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
+import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.generator.table.SQLiteTableCreateSqlGenerator;
 import org.junit.Test;
 

@@ -1,4 +1,4 @@
-// 已停用：本节点值已由公共 ShellDBObjectTreeItemValue / ShellDBObjectGroupTreeItemValue / ShellDBRootTreeItemValue / ShellDBScopeTreeItemValue 统一承载，
+// 已停用：本节点值已由公共 ShellDBViewTreeItemValue / ShellDBObjectGroupTreeItemValue / ShellDBRootTreeItemValue / ShellDBScopeTreeItemValue 统一承载，
 // 原实现整体保留为注释，仅作历史参考，不再参与编译。
 //package cn.oyzh.easyshell.trees.h2.view;
 //
@@ -14,20 +14,20 @@
 // * @author oyzh
 // * @since 2026-11-02
 // */
-//public class ShellDBViewGroupTreeItem<ShellH2Client>Value extends RichTreeItemValue {
+//public class ShellDBViewsTreeItem<ShellH2Client>Value extends RichTreeItemValue {
 //
 //    /**
 //     * 构造视图类型节点值
 //     *
 //     * @param item 视图类型节点
 //     */
-//    public ShellDBViewGroupTreeItem<ShellH2Client>Value(ShellDBViewGroupTreeItem<ShellH2Client> item) {
+//    public ShellDBViewsTreeItem<ShellH2Client>Value(ShellDBViewsTreeItem<ShellH2Client> item) {
 //        super(item);
 //    }
 //
 //    @Override
-//    public ShellDBViewGroupTreeItem<ShellH2Client> item() {
-//        return (ShellDBViewGroupTreeItem<ShellH2Client>) super.item();
+//    public ShellDBViewsTreeItem<ShellH2Client> item() {
+//        return (ShellDBViewsTreeItem<ShellH2Client>) super.item();
 //    }
 //
 //    @Override

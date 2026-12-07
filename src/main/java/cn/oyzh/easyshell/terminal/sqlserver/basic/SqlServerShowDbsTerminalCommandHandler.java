@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.terminal.sqlserver.basic;
 //
-//import cn.oyzh.easyshell.sqlserver.schema.SqlServerSchema;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerSchema;
 //import cn.oyzh.easyshell.terminal.sqlserver.SqlServerTerminalPane;
 //import cn.oyzh.fx.terminal.command.TerminalCommand;
 //import cn.oyzh.fx.terminal.execute.TerminalExecuteResult;

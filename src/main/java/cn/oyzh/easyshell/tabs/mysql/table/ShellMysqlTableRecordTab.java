@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.tabs.mysql.table;
 //
 //import cn.oyzh.easyshell.mysql.ShellMysqlClient;
-//import cn.oyzh.easyshell.mysql.record.MysqlRecordFilter;
+//import cn.oyzh.easyshell.mysql.object.MysqlRecordFilter;
 //import cn.oyzh.easyshell.tabs.mysql.ShellMysqlBaseTab;
 //import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 //import cn.oyzh.easyshell.trees.mysql.table.ShellMysqlTableTreeItem;

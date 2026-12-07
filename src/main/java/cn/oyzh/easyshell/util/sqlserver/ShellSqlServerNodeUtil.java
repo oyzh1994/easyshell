@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.util.sqlserver;
 
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
 import cn.oyzh.fx.db.util.DBNodeUtil;
 import cn.oyzh.fx.gui.text.field.BitTextField;
 import cn.oyzh.fx.gui.text.field.ChooseFileTextField;

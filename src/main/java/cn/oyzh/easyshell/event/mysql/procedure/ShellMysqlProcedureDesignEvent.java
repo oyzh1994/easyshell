@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.event.mysql.procedure;
 //
-//import cn.oyzh.easyshell.mysql.procedure.MysqlProcedure;
+//import cn.oyzh.easyshell.mysql.object.MysqlProcedure;
 //import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 //import cn.oyzh.event.Event;
 //

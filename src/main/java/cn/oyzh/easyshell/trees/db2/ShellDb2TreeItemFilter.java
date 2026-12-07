@@ -3,19 +3,19 @@
 //package cn.oyzh.easyshell.trees.db2;
 //
 //import cn.oyzh.common.util.TextUtil;
-//import cn.oyzh.easyshell.trees.index.ShellIndexTreeItem;
-//import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
-//import cn.oyzh.easyshell.trees.trigger.ShellTriggerTreeItem;
-//import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
-//import cn.oyzh.easyshell.trees.type.ShellTypeTreeItem;
-//import cn.oyzh.easyshell.trees.type.ShellTypesTreeItem;
-//import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
-//import cn.oyzh.easyshell.trees.db.group.ShellDBProcedureGroupTreeItem;
+//import cn.oyzh.easyshell.trees.db.object.ShellDBIndexTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
+//import cn.oyzh.easyshell.trees.db.object.ShellDBTriggerTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBTriggersTreeItem;
+//import cn.oyzh.easyshell.trees.db.object.ShellDBTypeTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBTypesTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBProceduresTreeItem;
 //import cn.oyzh.easyshell.trees.db2.query.ShellDb2QueriesTreeItem;
 //import cn.oyzh.easyshell.trees.db2.root.ShellDb2RootTreeItem;
 //import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
-//import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
-//import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 //import cn.oyzh.fx.gui.tree.view.RichTreeItem;
 //import cn.oyzh.fx.gui.tree.view.RichTreeItemFilter;
 //import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
@@ -31,40 +31,40 @@
 //    @Override
 //    public boolean test(RichTreeItem<?> item) {
 //        // 公共自定义类型节点
-//        if (item instanceof ShellTypesTreeItem) {
+//        if (item instanceof ShellDBTypesTreeItem) {
 //            return true;
 //        }
-//        if (item instanceof ShellTypeTreeItem typeItem) {
+//        if (item instanceof ShellDBTypeTreeItem typeItem) {
 //            String name = typeItem.getValue().name();
 //            TextUtil.MatchText matchText = TextUtil.findText(name, this.getKw(), null, this.isMatchCase(), this.isWholeWord(), false);
 //            return matchText != TextUtil.MatchText.NOT_FOUND;
 //        }
 //        // 公共触发器节点
-//        if (item instanceof ShellTriggersTreeItem) {
+//        if (item instanceof ShellDBTriggersTreeItem) {
 //            return true;
 //        }
-//        if (item instanceof ShellTriggerTreeItem triggerItem) {
+//        if (item instanceof ShellDBTriggerTreeItem triggerItem) {
 //            String name = triggerItem.getValue().name();
 //            TextUtil.MatchText matchText = TextUtil.findText(name, this.getKw(), null, this.isMatchCase(), this.isWholeWord(), false);
 //            return matchText != TextUtil.MatchText.NOT_FOUND;
 //        }
 //        // 公共索引节点
-//        if (item instanceof ShellIndexesTreeItem) {
+//        if (item instanceof ShellDBIndexesTreeItem) {
 //            return true;
 //        }
-//        if (item instanceof ShellIndexTreeItem indexItem) {
+//        if (item instanceof ShellDBIndexTreeItem indexItem) {
 //            String name = indexItem.getValue().name();
 //            TextUtil.MatchText matchText = TextUtil.findText(name, this.getKw(), null, this.isMatchCase(), this.isWholeWord(), false);
 //            return matchText != TextUtil.MatchText.NOT_FOUND;
 //        }
 //        // 部分节点不参与过滤
 //        if (item instanceof ShellDb2RootTreeItem
-//                || item instanceof ShellDBViewGroupTreeItem<ShellDb2Client>
-//                || item instanceof ShellDBTableGroupTreeItem<ShellDb2Client>
+//                || item instanceof ShellDBViewsTreeItem<ShellDb2Client>
+//                || item instanceof ShellDBTablesTreeItem<ShellDb2Client>
 //                || item instanceof ShellDb2QueriesTreeItem
 //                || item instanceof ShellDb2SchemaTreeItem
-//                || item instanceof ShellDBFunctionGroupTreeItem<ShellDb2Client>
-//                || item instanceof ShellDBProcedureGroupTreeItem<ShellDb2Client>) {
+//                || item instanceof ShellDBFunctionsTreeItem<ShellDb2Client>
+//                || item instanceof ShellDBProceduresTreeItem<ShellDb2Client>) {
 //            return true;
 //        }
 //        // 键节点

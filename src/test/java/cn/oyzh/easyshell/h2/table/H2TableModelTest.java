@@ -2,9 +2,10 @@ package cn.oyzh.easyshell.h2.table;
 import cn.oyzh.fx.db.check.DBChecks;
 import cn.oyzh.fx.db.foreignKey.DBForeignKeys;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
-import cn.oyzh.easyshell.h2.check.H2Check;
-import cn.oyzh.easyshell.h2.column.H2Column;
-import cn.oyzh.easyshell.h2.foreignKey.H2ForeignKey;
+import cn.oyzh.easyshell.h2.object.H2Check;
+import cn.oyzh.easyshell.h2.object.H2Column;
+import cn.oyzh.easyshell.h2.object.H2ForeignKey;
+import cn.oyzh.easyshell.h2.object.H2Table;
 import cn.oyzh.fx.db.column.DBColumns;
 import org.junit.Test;
 

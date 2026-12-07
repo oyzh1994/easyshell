@@ -6,7 +6,6 @@ import cn.oyzh.fx.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.i18n.I18nHelper;
-import cn.oyzh.i18n.I18nResourceBundle;
 import javafx.scene.Cursor;
 
 /**
@@ -24,7 +23,7 @@ public class ShellRedisSubscribeTab extends RichTab {
 
     @Override
     public String getTabTitle() {
-        return I18nHelper.subscribe() + "&" + I18nResourceBundle.i18nString("base.publish");
+        return I18nHelper.subscribePublish();
     }
 
     @Override

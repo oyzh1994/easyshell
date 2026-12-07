@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.fx.mariadb.ShellMariadbCollationComboBox;
 import cn.oyzh.easyshell.fx.db.table.ShellDBDefaultValueTextFiled;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
-import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
+import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
 import cn.oyzh.fx.gui.tabs.SubTabController;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.gui.text.field.NumberTextField;

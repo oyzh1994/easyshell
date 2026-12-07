@@ -6,7 +6,7 @@ import cn.oyzh.common.date.DateUtil;
 import cn.oyzh.common.util.HexUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.data.db.file.ShellDBDataFormatter;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerDataUtil;
 import cn.oyzh.fx.db.DBDialect;

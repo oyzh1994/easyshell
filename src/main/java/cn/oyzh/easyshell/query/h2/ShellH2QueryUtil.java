@@ -5,8 +5,8 @@ import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.easyshell.db.query.ShellQueryIndex;
 import cn.oyzh.easyshell.db.query.ShellQueryIndexes;
 import cn.oyzh.easyshell.h2.ShellH2Client;
-import cn.oyzh.easyshell.h2.table.H2Table;
-import cn.oyzh.easyshell.h2.view.H2View;
+import cn.oyzh.easyshell.h2.object.H2Table;
+import cn.oyzh.easyshell.h2.object.H2View;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;

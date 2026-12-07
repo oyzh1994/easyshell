@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.data.postgresql.handler;
 
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.log.JulLog;
@@ -10,7 +10,7 @@ import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlDataImportHelper;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
-import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlRecord;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
 import cn.oyzh.fx.db.data.file.DBDataCsvTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataExcelTypeFileReader;

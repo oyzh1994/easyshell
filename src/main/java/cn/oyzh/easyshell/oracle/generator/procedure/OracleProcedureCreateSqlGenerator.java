@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.oracle.generator.procedure;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.oracle.procedure.OracleProcedure;
-import cn.oyzh.easyshell.oracle.routine.OracleRoutineParam;
+import cn.oyzh.easyshell.oracle.object.OracleProcedure;
+import cn.oyzh.easyshell.oracle.object.OracleRoutineParam;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBProcedureCreateParam;
@@ -18,6 +18,10 @@ import java.util.List;
  * @since 2026-09-02
  */
 public class OracleProcedureCreateSqlGenerator extends DBSqlGenerator {
+    public OracleProcedureCreateSqlGenerator( ) {
+        super(DBDialect.ORACLE);
+    }
+
 
     /**
      * 生成SQL片段
@@ -27,7 +31,7 @@ public class OracleProcedureCreateSqlGenerator extends DBSqlGenerator {
     private void _generate(DBProcedureCreateParam<?> param) {
         OracleProcedure procedure = (OracleProcedure) param.getProcedure();
         this.sqlBuilder.append("CREATE PROCEDURE ");
-        this.sqlBuilder.append(DBUtil.wrap(procedure.getSchema(), procedure.getName(), DBDialect.ORACLE));
+        this.sqlBuilder.append(DBUtil.wrap(procedure.getSchema(), procedure.getName(), this.getDialect()));
         // 参数
         List<OracleRoutineParam> params = procedure.getParams();
         if (CollectionUtil.isNotEmpty(params)) {

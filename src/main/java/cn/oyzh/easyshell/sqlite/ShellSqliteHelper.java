@@ -6,9 +6,9 @@ import cn.oyzh.easyshell.util.sqlite.ShellSqliteColumnUtil;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.query.sqlite.ShellSQLiteExecuteResult;
-import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
-import cn.oyzh.easyshell.sqlite.column.SQLiteColumnDefinitionParser;
-import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
+import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
+import cn.oyzh.easyshell.sqlite.object.SQLiteColumnDefinitionParser;
+import cn.oyzh.easyshell.sqlite.object.SQLiteRecord;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.util.DBUtil;
 

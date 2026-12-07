@@ -8,7 +8,7 @@
 //import cn.oyzh.common.util.StringUtil;
 //import cn.oyzh.easyshell.oracle.ShellOracleClient;
 //import cn.oyzh.easyshell.oracle.column.OracleSelectColumnParam;
-//import cn.oyzh.easyshell.oracle.table.OracleTable;
+//import cn.oyzh.easyshell.oracle.object.OracleTable;
 //import cn.oyzh.easyshell.data.oracle.dto.ShellOracleDataExportTable;
 //import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataExportHandler;
 //import cn.oyzh.easyshell.data.oracle.ui.ShellOracleDataExportColumnListView;

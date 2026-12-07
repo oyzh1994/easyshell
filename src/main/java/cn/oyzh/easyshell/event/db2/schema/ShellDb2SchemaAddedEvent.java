@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.event.db2.schema;
 //
-//import cn.oyzh.easyshell.db2.schema.Db2Schema;
+//import cn.oyzh.easyshell.db2.object.Db2Schema;
 //import cn.oyzh.easyshell.trees.db2.root.ShellDb2RootTreeItem;
 //import cn.oyzh.event.Event;
 //

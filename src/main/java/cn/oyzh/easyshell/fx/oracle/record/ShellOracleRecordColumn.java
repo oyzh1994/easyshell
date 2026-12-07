@@ -1,8 +1,8 @@
 //package cn.oyzh.easyshell.fx.oracle.record;
 //
 //import cn.oyzh.easyshell.fx.record.ShellRecordColumn;
-//import cn.oyzh.easyshell.oracle.column.OracleColumn;
-//import cn.oyzh.easyshell.oracle.record.OracleRecord;
+//import cn.oyzh.easyshell.oracle.object.OracleColumn;
+//import cn.oyzh.easyshell.oracle.object.OracleRecord;
 //import cn.oyzh.easyshell.popups.db.ShellDBFieldInfoPopupController;
 //import cn.oyzh.easyshell.util.oracle.ShellOracleNodeUtil;
 //import cn.oyzh.fx.plus.mouse.MouseUtil;

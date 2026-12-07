@@ -3,11 +3,11 @@ import cn.oyzh.fx.db.column.DBColumns;
 //
 //import cn.oyzh.common.dto.Paging;
 //import cn.oyzh.common.util.CollectionUtil;
-//import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 //import DBColumns<PostgresqlColumn>;
-//import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
-//import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordFilter;
-//import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordPrimaryKey;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlRecord;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlRecordFilter;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlRecordPrimaryKey;
 //import cn.oyzh.easyshell.domain.ShellSetting;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;

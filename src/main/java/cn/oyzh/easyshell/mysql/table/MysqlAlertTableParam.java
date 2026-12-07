@@ -2,11 +2,11 @@
 //
 //import cn.oyzh.fx.db.column.DBColumns;
 //import cn.oyzh.fx.db.param.DBTableAlertParam;
-//import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-//import cn.oyzh.easyshell.mysql.check.MysqlCheck;
-//import cn.oyzh.easyshell.mysql.index.MysqlIndex;
-//import cn.oyzh.easyshell.mysql.trigger.MysqlTrigger;
-//import cn.oyzh.easyshell.mysql.foreignKey.MysqlForeignKey;
+//import cn.oyzh.easyshell.mysql.object.MysqlColumn;
+//import cn.oyzh.easyshell.mysql.object.MysqlCheck;
+//import cn.oyzh.easyshell.mysql.object.MysqlIndex;
+//import cn.oyzh.easyshell.mysql.object.MysqlTrigger;
+//import cn.oyzh.easyshell.mysql.object.MysqlForeignKey;
 //import cn.oyzh.fx.db.object.DBObjects;
 //
 ///**

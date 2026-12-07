@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.postgresql;
 
 import cn.oyzh.easyshell.data.db.file.ShellDBJsonTypeFileWriter;
 import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlDataFormatter;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
 import cn.oyzh.fx.db.DBDialect;

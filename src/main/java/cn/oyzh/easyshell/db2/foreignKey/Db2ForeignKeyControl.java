@@ -7,7 +7,7 @@
 //import cn.oyzh.easyshell.db.ShellDBForeignKeyControlHelper;
 //import cn.oyzh.fx.db.param.DBColumnSelectParam;
 //import cn.oyzh.easyshell.db2.ShellDb2Client;
-//import cn.oyzh.easyshell.db2.column.Db2Column;
+//import cn.oyzh.easyshell.db2.object.Db2Column;
 //import cn.oyzh.easyshell.fx.db.ShellDBSchemaComboBox;
 //import cn.oyzh.easyshell.fx.db.table.ShellDBFieldTextFiled;
 //import cn.oyzh.easyshell.fx.db.table.ShellDBForeignKeyPolicyComboBox;

@@ -2,7 +2,7 @@
 //
 //import cn.oyzh.common.util.CollectionUtil;
 //import cn.oyzh.common.util.StringUtil;
-//import cn.oyzh.easyshell.h2.schema.H2Schema;
+//import cn.oyzh.easyshell.h2.object.H2Schema;
 //import cn.oyzh.easyshell.h2.ShellH2Client;
 //import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 //

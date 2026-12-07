@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.data.h2.file;
 import com.alibaba.fastjson2.JSON;
 import cn.oyzh.common.date.DateUtil;
 import cn.oyzh.common.file.LineFileWriter;
-import cn.oyzh.easyshell.h2.column.H2Column;
+import cn.oyzh.easyshell.h2.object.H2Column;
 import cn.oyzh.easyshell.h2.generator.record.H2RecordSqlGenerator;
 import cn.oyzh.easyshell.util.h2.ShellH2ColumnUtil;
 import cn.oyzh.easyshell.util.h2.ShellH2DataUtil;

@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.trees.h2.terminal;
 import cn.oyzh.easyshell.event.db.terminal.ShellDBTerminalEventUtil;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
-import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.value.ShellDBTerminalTreeItemValue;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.fx.gui.svg.glyph.TerminalSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -15,7 +15,7 @@ import cn.oyzh.i18n.I18nHelper;
  * @author oyzh
  * @since 2026-11-29
  */
-public class ShellH2TerminalTreeItem extends ShellDBTreeItem<ShellDBObjectTreeItemValue, ShellH2Client> {
+public class ShellH2TerminalTreeItem extends ShellDBTreeItem<ShellDBTerminalTreeItemValue, ShellH2Client> {
 
     /**
      * 构造终端节点
@@ -24,7 +24,7 @@ public class ShellH2TerminalTreeItem extends ShellDBTreeItem<ShellDBObjectTreeIt
      */
     public ShellH2TerminalTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new ShellDBObjectTreeItemValue(this, I18nHelper::terminal, TerminalSVGGlyph::new));
+        this.setValue(new ShellDBTerminalTreeItemValue(this));
     }
 
     @Override

@@ -2,9 +2,9 @@ package cn.oyzh.easyshell.db.index;
 
 import cn.oyzh.easyshell.event.db.index.ShellDBIndexRenamedEvent;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
-import cn.oyzh.easyshell.tabs.db.index.ShellIndexDesignTabController;
-import cn.oyzh.easyshell.trees.index.ShellIndexTreeItem;
-import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
+import cn.oyzh.easyshell.tabs.db.ShellDBIndexDesignTabController;
+import cn.oyzh.easyshell.trees.db.object.ShellDBIndexTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
 import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
@@ -180,13 +180,13 @@ public class ShellIndexSharedTest {
             RichTreeView view = new ShellMysqlTreeView();
             ShellIndexTarget target = new TestTarget();
             // 有表名时展示“表名.索引名”
-            ShellIndexTreeItem item = new ShellIndexTreeItem(new TestIndex("IDX_NAME", "T_USER"), view, target);
+            ShellDBIndexTreeItem item = new ShellDBIndexTreeItem(new TestIndex("IDX_NAME", "T_USER"), view, target);
             assertEquals("T_USER.IDX_NAME", item.getValue().name());
             // 无表名时只展示索引名称
-            ShellIndexTreeItem item1 = new ShellIndexTreeItem(new TestIndex("IDX_NAME", null), view, target);
+            ShellDBIndexTreeItem item1 = new ShellDBIndexTreeItem(new TestIndex("IDX_NAME", null), view, target);
             assertEquals("IDX_NAME", item1.getValue().name());
             // 空表名同样只展示索引名称
-            ShellIndexTreeItem item2 = new ShellIndexTreeItem(new TestIndex("IDX_NAME", ""), view, target);
+            ShellDBIndexTreeItem item2 = new ShellDBIndexTreeItem(new TestIndex("IDX_NAME", ""), view, target);
             assertEquals("IDX_NAME", item2.getValue().name());
         });
     }
@@ -200,7 +200,7 @@ public class ShellIndexSharedTest {
     public void typeNodeKeepsLazyCount() throws Throwable {
         runOnFx(() -> {
             RichTreeView view = new ShellMysqlTreeView();
-            ShellIndexesTreeItem item = new ShellIndexesTreeItem(view, new TestTarget());
+            ShellDBIndexesTreeItem item = new ShellDBIndexesTreeItem(view, new TestTarget());
             // 未加载时不展示数量，也不访问数据库
             assertNull(item.getIndexSize());
             assertEquals("demo", item.scope());
@@ -218,13 +218,13 @@ public class ShellIndexSharedTest {
         CountDownLatch done = new CountDownLatch(1);
         Platform.runLater(() -> {
             try {
-                FXMLResult result = FXMLLoaderExt.loadFromUrl("/tabs/db/index/shellIndexDesignTab.fxml");
+                FXMLResult result = FXMLLoaderExt.loadFromUrl("/tabs/db/index/shellDBIndexDesignTab.fxml");
                 assertNotNull(result.getNode());
-                ShellIndexDesignTabController controller =
-                        (ShellIndexDesignTabController) result.getController();
+                ShellDBIndexDesignTabController controller =
+                        (ShellDBIndexDesignTabController) result.getController();
                 assertNotNull(controller);
                 // 只提供一个定义编辑器
-                Field field = ShellIndexDesignTabController.class.getDeclaredField("definition");
+                Field field = ShellDBIndexDesignTabController.class.getDeclaredField("definition");
                 field.setAccessible(true);
                 assertTrue(field.get(controller) instanceof ShellDBEditor);
             } catch (Throwable ex) {
@@ -310,7 +310,7 @@ public class ShellIndexSharedTest {
     public void indexMenuOrderMatchesFunctionAndView() throws Throwable {
         runOnFx(() -> {
             RichTreeView view = new ShellMysqlTreeView();
-            ShellIndexTreeItem item = new ShellIndexTreeItem(new TestIndex("IDX_NAME", "T_USER"), view, new TestTarget());
+            ShellDBIndexTreeItem item = new ShellDBIndexTreeItem(new TestIndex("IDX_NAME", "T_USER"), view, new TestTarget());
             List<MenuItem> items = item.getMenuItems();
             assertEquals(6, items.size());
             assertEquals(ShellI18nHelper.designIndex(), items.get(0).getText());
@@ -498,13 +498,13 @@ public class ShellIndexSharedTest {
     @Test
     public void allIndexModelsImplementShellIndex() {
         List<DBIndex> indexes = List.of(
-                new cn.oyzh.easyshell.oracle.index.OracleIndex(),
-                new cn.oyzh.easyshell.mysql.index.MysqlIndex(),
-                new cn.oyzh.easyshell.mariadb.index.MariadbIndex(),
-                new cn.oyzh.easyshell.postgresql.index.PostgresqlIndex(),
-                new cn.oyzh.easyshell.sqlserver.index.SqlServerIndex(),
-                new cn.oyzh.easyshell.dameng.index.DamengIndex(),
-                new cn.oyzh.easyshell.sqlite.index.SQLiteIndex()
+                new cn.oyzh.easyshell.oracle.object.OracleIndex(),
+                new cn.oyzh.easyshell.mysql.object.MysqlIndex(),
+                new cn.oyzh.easyshell.mariadb.object.MariadbIndex(),
+                new cn.oyzh.easyshell.postgresql.object.PostgresqlIndex(),
+                new cn.oyzh.easyshell.sqlserver.object.SqlServerIndex(),
+                new cn.oyzh.easyshell.dameng.object.DamengIndex(),
+                new cn.oyzh.easyshell.sqlite.object.SQLiteIndex()
         );
         for (DBIndex index : indexes) {
             index.setName("IDX_NAME");

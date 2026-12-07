@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.postgresql.function;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.postgresql.function.PostgresqlFunction;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlFunction;
 import cn.oyzh.easyshell.tabs.postgresql.ShellPostgresqlBaseTab;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;

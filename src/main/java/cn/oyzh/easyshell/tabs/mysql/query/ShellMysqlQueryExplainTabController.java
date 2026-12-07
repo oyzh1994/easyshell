@@ -3,8 +3,8 @@
 //import cn.oyzh.common.util.TextUtil;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
-//import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-//import cn.oyzh.easyshell.mysql.record.MysqlRecord;
+//import cn.oyzh.easyshell.mysql.object.MysqlColumn;
+//import cn.oyzh.easyshell.mysql.object.MysqlRecord;
 //import cn.oyzh.easyshell.query.mysql.ShellMysqlExplainResult;
 //import cn.oyzh.fx.db.ui.DBStatusColumn;
 //import cn.oyzh.fx.db.util.DBUtil;

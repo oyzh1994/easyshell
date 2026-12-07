@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.mariadb;
 
 import cn.oyzh.easyshell.data.mariadb.ShellMariadbDataImportHelper;
-import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
+import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
+import cn.oyzh.easyshell.mariadb.object.MariadbRecord;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbColumnUtil;
 import cn.oyzh.easyshell.util.db.ShellDBSetValueUtil;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;

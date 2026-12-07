@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.mariadb.generator.procedure;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.mariadb.procedure.MariadbProcedure;
-import cn.oyzh.easyshell.mariadb.routine.MariadbRoutineParam;
+import cn.oyzh.easyshell.mariadb.object.MariadbProcedure;
+import cn.oyzh.easyshell.mariadb.object.MariadbRoutineParam;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBProcedureCreateParam;
@@ -18,6 +18,10 @@ import java.util.List;
  * @since 2026-08-28
  */
 public class MariadbProcedureCreateSqlGenerator extends DBSqlGenerator {
+    public MariadbProcedureCreateSqlGenerator( ) {
+        super(DBDialect.MARIADB);
+    }
+
 
     /**
      * 生成SQL片段
@@ -34,7 +38,7 @@ public class MariadbProcedureCreateSqlGenerator extends DBSqlGenerator {
                     .append(procedure.getDefiner());
         }
         this.sqlBuilder.append(" PROCEDURE ")
-                .append(DBUtil.wrap(dbName, procedure.getName(), DBDialect.MARIADB));
+                .append(DBUtil.wrap(dbName, procedure.getName(), this.getDialect()));
         // 参数
         this.sqlBuilder.append(" (");
         List<MariadbRoutineParam> params = procedure.getParams();
@@ -50,7 +54,7 @@ public class MariadbProcedureCreateSqlGenerator extends DBSqlGenerator {
         // 注释
         if (StringUtil.isNotBlank(procedure.getComment())) {
             this.sqlBuilder.append(" \nCOMMENT ")
-                    .append(DBUtil.wrapData(procedure.getComment(), DBDialect.MARIADB));
+                    .append(DBUtil.wrapData(procedure.getComment(), this.getDialect()));
         }
         // 安全性
         if (StringUtil.isNotBlank(procedure.getSecurityType())) {

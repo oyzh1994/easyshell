@@ -5,7 +5,7 @@ import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
-import cn.oyzh.easyshell.oracle.schema.OracleSchema;
+import cn.oyzh.easyshell.oracle.object.OracleSchema;
 import cn.oyzh.easyshell.trees.db.value.ShellDBRootTreeItemValue;
 import cn.oyzh.easyshell.trees.oracle.ShellOracleTreeView;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;

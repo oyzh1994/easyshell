@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.fx.oracle.table;
 //
 //import cn.oyzh.common.util.CollectionUtil;
-//import cn.oyzh.easyshell.oracle.column.OracleColumn;
+//import cn.oyzh.easyshell.oracle.object.OracleColumn;
 //import cn.oyzh.easyshell.fx.db.ShellDBColumnListView;
 //import cn.oyzh.easyshell.popups.db.ShellDBColumnFieldPopupController;
 //import cn.oyzh.fx.gui.text.field.ChooseTextField;

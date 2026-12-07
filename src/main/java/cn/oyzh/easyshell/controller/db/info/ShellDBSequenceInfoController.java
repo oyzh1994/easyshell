@@ -12,7 +12,6 @@ import cn.oyzh.fx.plus.window.FXStageStyle;
 import cn.oyzh.fx.plus.window.StageAttribute;
 import cn.oyzh.fx.plus.window.StageManager;
 import cn.oyzh.i18n.I18nHelper;
-import cn.oyzh.i18n.I18nResourceBundle;
 import javafx.fxml.FXML;
 import javafx.stage.Modality;
 import javafx.stage.WindowEvent;
@@ -95,7 +94,7 @@ public class ShellDBSequenceInfoController extends StageController {
     private void initInfo(ShellInfoProvider<ShellInfoSequence> provider) {
         ShellInfoSequence data = provider.loadInfoData();
         if (data == null) {
-            MessageBox.warn(I18nResourceBundle.i18nString(I18nHelper.NOT_FOUND), this.getWindow());
+            MessageBox.warn(I18nHelper.notFound(), this.getWindow());
             this.stage.close();
             return;
         }

@@ -1,4 +1,4 @@
-// 已停用：表/视图分组已由 trees/db/group/ShellDBTableGroupTreeItem 与 ShellDBViewGroupTreeItem 统一实现，
+// 已停用：表/视图分组已由 trees/db/group/ShellDBTablesTreeItem 与 ShellDBViewsTreeItem 统一实现，
 // 全方言共用同一份代码，具体表/视图节点类与模型类由所属作用域节点的工厂方法回答。
 // 本文件整体保留为注释，仅作历史参考，不再参与编译。
 // package cn.oyzh.easyshell.trees.h2.table;
@@ -7,8 +7,8 @@
 // import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 // import cn.oyzh.common.util.StringUtil;
 // import cn.oyzh.easyshell.h2.ShellH2Client;
-// import cn.oyzh.easyshell.h2.table.H2Table;
-// import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
+// import cn.oyzh.easyshell.h2.object.H2Table;
+// import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 // import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 // import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 // import cn.oyzh.fx.gui.svg.glyph.database.TableSVGGlyph;
@@ -23,14 +23,14 @@
 //  * @author oyzh
 //  * @since 2026-11-03
 //  */
-// public class ShellDBTableGroupTreeItem<ShellH2Client> extends ShellDBTableGroupTreeItem<ShellDBObjectGroupTreeItemValue, H2Table, ShellH2Client, ShellH2SchemaTreeItem> {
+// public class ShellDBTablesTreeItem<ShellH2Client> extends ShellDBTablesTreeItem<ShellDBObjectGroupTreeItemValue, H2Table, ShellH2Client, ShellH2SchemaTreeItem> {
 //
 //     /**
 //      * 构造表类型节点
 //      *
 //      * @param treeView 树视图
 //      */
-//     public ShellDBTableGroupTreeItem<ShellH2Client>(RichTreeView treeView) {
+//     public ShellDBTablesTreeItem<ShellH2Client>(RichTreeView treeView) {
 //         super(treeView);
 //         this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::table, TableSVGGlyph::new, this::getObjectSize));
 //     }
@@ -52,7 +52,7 @@
 //         }
 //     }
 //
-//     // 旧实现：已由父类 ShellDBTableGroupTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
+//     // 旧实现：已由父类 ShellDBTablesTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
 //     //    @Override
 //     //    protected MenuItem createAddMenuItem() {
 //     //        return MenuItemHelper.addTable(() -> ShellDBTableEventUtil.designTable(null, this.parent()));
@@ -66,13 +66,13 @@
 //         ShellDBTableEventUtil.designTable(null, this.parent());
 //     }
 //
-//     // 旧实现：已由父类 ShellDBTableGroupTreeItem#createReloadMenuItem 统一为模板方法，原文注释保留待清理
+//     // 旧实现：已由父类 ShellDBTablesTreeItem#createReloadMenuItem 统一为模板方法，原文注释保留待清理
 //     //    @Override
 //     //    protected MenuItem createReloadMenuItem() {
 //     //        return MenuItemHelper.reloadData(this::reloadChild);
 //     //    }
 //
-//     // 旧实现：已由父类 ShellDBTableGroupTreeItem#appendMenuItems 统一为模板方法，原文注释保留待清理
+//     // 旧实现：已由父类 ShellDBTablesTreeItem#appendMenuItems 统一为模板方法，原文注释保留待清理
 //     //    @Override
 //     //    protected void appendMenuItems(List<MenuItem> items) {
 //     //        items.add(MenuItemHelper.exportData(() -> ShellH2ViewFactory.exportData(this.client(), null)));
@@ -80,7 +80,7 @@
 //     //    }
 //
 //     // 旧实现：本方言的数据页面作用域是模式名，原先直接以 null 交给页面兜底当前模式；
-//     // 已对齐其它方言，由父类 ShellDBTableGroupTreeItem 取所属模式节点的 dataScope()，原文注释保留待清理
+//     // 已对齐其它方言，由父类 ShellDBTablesTreeItem 取所属模式节点的 dataScope()，原文注释保留待清理
 //     //    @Override
 //     //    protected void importData() {
 //     //        ShellH2ViewFactory.importData(this.client());

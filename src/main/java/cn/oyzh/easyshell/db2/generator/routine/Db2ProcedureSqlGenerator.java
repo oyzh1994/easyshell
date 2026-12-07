@@ -2,9 +2,9 @@ package cn.oyzh.easyshell.db2.generator.routine;//package cn.oyzh.easyshell.db2.
 //
 //import cn.oyzh.common.util.CollectionUtil;
 //import cn.oyzh.common.util.StringUtil;
-//import cn.oyzh.easyshell.db2.function.Db2Function;
-//import cn.oyzh.easyshell.db2.procedure.Db2Procedure;
-//import cn.oyzh.easyshell.db2.routine.Db2RoutineParam;
+//import cn.oyzh.easyshell.db2.object.Db2Function;
+//import cn.oyzh.easyshell.db2.object.Db2Procedure;
+//import cn.oyzh.easyshell.db2.object.Db2RoutineParam;
 //import cn.oyzh.fx.db.DBDialect;
 //import cn.oyzh.fx.db.DBSqlGenerator;
 //import cn.oyzh.easyshell.util.db2.DBUtil;
@@ -21,7 +21,7 @@ package cn.oyzh.easyshell.db2.generator.routine;//package cn.oyzh.easyshell.db2.
 //
 //    private void _generate(Db2Procedure procedure) {
 //        this.sqlBuilder.append("CREATE OR REPLACE PROCEDURE ");
-//        this.sqlBuilder.append(DBUtil.wrap(procedure.getName(), DBDialect.DB2));
+//        this.sqlBuilder.append(DBUtil.wrap(procedure.getName(), this.getDialect()));
 //        // 参数
 //        this.sqlBuilder.append(" (");
 //        List<Db2RoutineParam> params = procedure.getParams();

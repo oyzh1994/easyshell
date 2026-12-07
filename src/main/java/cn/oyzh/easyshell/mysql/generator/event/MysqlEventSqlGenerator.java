@@ -18,6 +18,10 @@ import cn.oyzh.fx.db.util.DBUtil;
  */
 public class MysqlEventSqlGenerator extends DBSqlGenerator {
 
+    public MysqlEventSqlGenerator( ) {
+        super(DBDialect.MYSQL);
+    }
+
     /**
      * 追加事件定义语句
      *
@@ -25,7 +29,6 @@ public class MysqlEventSqlGenerator extends DBSqlGenerator {
      * @param param  事件参数
      */
     private void appendDefinition(String action, DBEventCreateParam<?> param) {
-        DBDialect dialect = DBDialect.MYSQL;
         DBEvent event = param.event();
         String dbName = param.getDbName() == null ? event.getDbName() : param.getDbName();
         StringBuilder sql = this.sqlBuilder;
@@ -33,19 +36,19 @@ public class MysqlEventSqlGenerator extends DBSqlGenerator {
         if (StringUtil.isNotBlank(event.getDefiner())) {
             sql.append(" DEFINER = ").append(event.getDefiner());
         }
-        sql.append(" EVENT ").append(DBUtil.wrap(dbName, event.getName(), dialect));
+        sql.append(" EVENT ").append(DBUtil.wrap(dbName, event.getName(), this.getDialect()));
         sql.append("\nON SCHEDULE ");
         if (event.isOnTimeType()) {
-            sql.append("AT ").append(event.executeAt(dialect));
+            sql.append("AT ").append(event.executeAt(this.getDialect()));
             sql.append(intervalClause(event.getIntervalValue(), event.getIntervalField()));
         } else {
             sql.append("\nEVERY '").append(event.getIntervalValue()).append("' ").append(event.getIntervalField());
             if (event.getStarts() != null) {
-                sql.append(" STARTS ").append(event.starts(dialect));
+                sql.append(" STARTS ").append(event.starts(this.getDialect()));
                 sql.append(intervalClause(event.getStartIntervalValue(), event.getStartIntervalField()));
             }
             if (event.getEnds() != null) {
-                sql.append(" ENDS ").append(event.ends(dialect));
+                sql.append(" ENDS ").append(event.ends(this.getDialect()));
                 sql.append(intervalClause(event.getEndIntervalValue(), event.getEndIntervalField()));
             }
         }
@@ -57,7 +60,7 @@ public class MysqlEventSqlGenerator extends DBSqlGenerator {
             sql.append(" \n").append(status);
         }
         if (event.getComment() != null) {
-            sql.append(" \nCOMMENT ").append(DBUtil.wrapData(event.getComment(), dialect));
+            sql.append(" \nCOMMENT ").append(DBUtil.wrapData(event.getComment(), this.getDialect()));
         }
         if (event.getDefinition() != null) {
             sql.append(" \nDO ").append(event.getDefinition());

@@ -4,9 +4,9 @@
 //
 // import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 // import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
-// import cn.oyzh.easyshell.mariadb.function.MariadbFunction;
+// import cn.oyzh.easyshell.mariadb.object.MariadbFunction;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
-// import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+// import cn.oyzh.easyshell.trees.db.value.ShellDBFunctionTreeItemValue;
 // import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 // import cn.oyzh.easyshell.util.ShellI18nHelper;
 // import cn.oyzh.fx.db.DBDialect;
@@ -21,7 +21,7 @@
 //  * @author oyzh
 //  * @since 2025-11-06
 //  */
-// public class ShellDBFunctionTreeItem<ShellMariadbClient> extends ShellDBFunctionTreeItem<ShellDBObjectTreeItemValue, MariadbFunction, ShellMariadbClient, ShellDBFunctionGroupTreeItem<ShellMariadbClient>> {
+// public class ShellDBFunctionTreeItem<ShellMariadbClient> extends ShellDBFunctionTreeItem<ShellDBFunctionTreeItemValue, MariadbFunction, ShellMariadbClient, ShellDBFunctionsTreeItem<ShellMariadbClient>> {
 //
 //     /**
 //      * 构造函数节点
@@ -31,7 +31,7 @@
 //      */
 //     public ShellDBFunctionTreeItem<ShellMariadbClient>(MariadbFunction function, RichTreeView treeView) {
 //         super(treeView, function);
-//         this.setValue(new ShellDBObjectTreeItemValue(this, this::functionName, FunctionSVGGlyph::new));
+//         this.setValue(new ShellDBFunctionTreeItemValue(this));
 //     }
 //
 //     // 旧实现：已由父类 ShellDBFunctionTreeItem 统一实现，原文注释保留待清理。

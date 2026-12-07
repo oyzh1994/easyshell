@@ -1,12 +1,13 @@
 package cn.oyzh.easyshell.terminal.sqlserver;
 
+import cn.oyzh.i18n.I18nHelper;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellSetting;
 import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerExecuteResult;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerRecord;
 import cn.oyzh.easyshell.store.ShellSettingStore;
 import cn.oyzh.easyshell.terminal.ShellTerminalHistoryHandler;
 import cn.oyzh.easyshell.util.ShellI18nHelper;

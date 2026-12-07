@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.event.mariadb.function;
 //
-//import cn.oyzh.easyshell.mariadb.function.MariadbFunction;
+//import cn.oyzh.easyshell.mariadb.object.MariadbFunction;
 //import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 //import cn.oyzh.event.Event;
 //

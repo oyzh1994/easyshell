@@ -3,7 +3,7 @@
 //
 //import cn.oyzh.common.util.CollectionUtil;
 //import cn.oyzh.common.util.StringUtil;
-//import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
 //import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 //import cn.oyzh.fx.plus.controls.list.FXListView;
 //import cn.oyzh.fx.plus.util.ListViewUtil;

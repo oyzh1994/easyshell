@@ -1,4 +1,4 @@
-// 已停用：本节点值已由公共 ShellDBObjectTreeItemValue / ShellDBObjectGroupTreeItemValue / ShellDBRootTreeItemValue / ShellDBScopeTreeItemValue 统一承载，
+// 已停用：本节点值已由公共 ShellDBProcedureTreeItemValue / ShellDBObjectGroupTreeItemValue / ShellDBRootTreeItemValue / ShellDBScopeTreeItemValue 统一承载，
 // 原实现整体保留为注释，仅作历史参考，不再参与编译。
 //package cn.oyzh.easyshell.trees.mysql.procedure;
 //
@@ -14,20 +14,20 @@
 // * @author oyzh
 // * @since 2025-11-06
 // */
-//public class ShellDBProcedureGroupTreeItem<ShellMysqlClient>Value extends RichTreeItemValue {
+//public class ShellDBProceduresTreeItem<ShellMysqlClient>Value extends RichTreeItemValue {
 //
 //    /**
 //     * 构造过程类型节点值
 //     *
 //     * @param item 过程类型节点
 //     */
-//    public ShellDBProcedureGroupTreeItem<ShellMysqlClient>Value(ShellDBProcedureGroupTreeItem<ShellMysqlClient> item) {
+//    public ShellDBProceduresTreeItem<ShellMysqlClient>Value(ShellDBProceduresTreeItem<ShellMysqlClient> item) {
 //        super(item);
 //    }
 //
 //    @Override
-//    public ShellDBProcedureGroupTreeItem<ShellMysqlClient> item() {
-//        return (ShellDBProcedureGroupTreeItem<ShellMysqlClient>) super.item();
+//    public ShellDBProceduresTreeItem<ShellMysqlClient> item() {
+//        return (ShellDBProceduresTreeItem<ShellMysqlClient>) super.item();
 //    }
 //
 //    @Override

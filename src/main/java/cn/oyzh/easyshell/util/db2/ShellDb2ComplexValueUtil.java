@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.util.db2;
 
 import cn.oyzh.common.json.JSONUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.db2.column.Db2Column;
-import cn.oyzh.easyshell.db2.column.Db2TypeMeta;
+import cn.oyzh.easyshell.db2.object.Db2Column;
+import cn.oyzh.easyshell.db2.object.Db2TypeMeta;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
 

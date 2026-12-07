@@ -8,7 +8,7 @@
 //import cn.oyzh.common.util.StringUtil;
 //import cn.oyzh.easyshell.db2.ShellDb2Client;
 //import cn.oyzh.easyshell.db2.column.Db2SelectColumnParam;
-//import cn.oyzh.easyshell.db2.table.Db2Table;
+//import cn.oyzh.easyshell.db2.object.Db2Table;
 //import cn.oyzh.easyshell.data.db2.dto.ShellDb2DataExportTable;
 //import cn.oyzh.easyshell.data.db2.handler.ShellDb2DataExportHandler;
 //import cn.oyzh.easyshell.data.db2.ui.ShellDb2DataExportColumnListView;

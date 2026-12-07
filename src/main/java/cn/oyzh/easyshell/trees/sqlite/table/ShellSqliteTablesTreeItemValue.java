@@ -1,4 +1,4 @@
-// 已停用：本节点值已由公共 ShellDBObjectTreeItemValue / ShellDBObjectGroupTreeItemValue / ShellDBRootTreeItemValue / ShellDBScopeTreeItemValue 统一承载，
+// 已停用：本节点值已由公共 ShellDBTableTreeItemValue / ShellDBObjectGroupTreeItemValue / ShellDBRootTreeItemValue / ShellDBScopeTreeItemValue 统一承载，
 // 原实现整体保留为注释，仅作历史参考，不再参与编译。
 //package cn.oyzh.easyshell.trees.sqlite.table;
 //
@@ -14,20 +14,20 @@
 // * @author oyzh
 // * @since 2026-11-02
 // */
-//public class ShellDBTableGroupTreeItem<ShellSqliteClient>Value extends RichTreeItemValue {
+//public class ShellDBTablesTreeItem<ShellSqliteClient>Value extends RichTreeItemValue {
 //
 //    /**
 //     * 构造表类型节点值
 //     *
 //     * @param item 表类型节点
 //     */
-//    public ShellDBTableGroupTreeItem<ShellSqliteClient>Value(ShellDBTableGroupTreeItem<ShellSqliteClient> item) {
+//    public ShellDBTablesTreeItem<ShellSqliteClient>Value(ShellDBTablesTreeItem<ShellSqliteClient> item) {
 //        super(item);
 //    }
 //
 //    @Override
-//    public ShellDBTableGroupTreeItem<ShellSqliteClient> item() {
-//        return (ShellDBTableGroupTreeItem<ShellSqliteClient>) super.item();
+//    public ShellDBTablesTreeItem<ShellSqliteClient> item() {
+//        return (ShellDBTablesTreeItem<ShellSqliteClient>) super.item();
 //    }
 //
 //    @Override

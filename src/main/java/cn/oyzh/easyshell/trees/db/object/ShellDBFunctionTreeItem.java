@@ -6,9 +6,9 @@ import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBScopeTarget;
-import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.value.ShellDBFunctionTreeItemValue;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.routine.DBFunction;
@@ -39,7 +39,7 @@ import cn.oyzh.fx.db.param.DBRenameParam;
  * @since 2026-12-02
  */
 public class ShellDBFunctionTreeItem<C extends ShellBaseClient & DBClient>
-        extends ShellDBTreeItem<ShellDBObjectTreeItemValue, C> {
+        extends ShellDBTreeItem<ShellDBFunctionTreeItemValue, C> {
 
     /**
      * 函数对象
@@ -55,7 +55,7 @@ public class ShellDBFunctionTreeItem<C extends ShellBaseClient & DBClient>
     public ShellDBFunctionTreeItem(DBFunction value, RichTreeView treeView) {
         super(treeView);
         this.value = value;
-        this.setValue(new ShellDBObjectTreeItemValue(this, this::functionName, FunctionSVGGlyph::new));
+        this.setValue(new ShellDBFunctionTreeItemValue(this));
     }
 
     /**
@@ -69,8 +69,8 @@ public class ShellDBFunctionTreeItem<C extends ShellBaseClient & DBClient>
 
     @SuppressWarnings("unchecked")
     @Override
-    public ShellDBFunctionGroupTreeItem<C> parent() {
-        return (ShellDBFunctionGroupTreeItem<C>) (Object) this.getParent();
+    public ShellDBFunctionsTreeItem<C> parent() {
+        return (ShellDBFunctionsTreeItem<C>) (Object) this.getParent();
     }
 
     /**

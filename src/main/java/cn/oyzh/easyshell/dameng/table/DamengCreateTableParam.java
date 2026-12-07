@@ -2,11 +2,11 @@
 //
 //import cn.oyzh.fx.db.column.DBColumns;
 //import cn.oyzh.fx.db.param.DBTableCreateParam;
-//import cn.oyzh.easyshell.dameng.column.DamengColumn;
-//import cn.oyzh.easyshell.dameng.check.DamengCheck;
-//import cn.oyzh.easyshell.dameng.index.DamengIndex;
-//import cn.oyzh.easyshell.dameng.trigger.DamengTrigger;
-//import cn.oyzh.easyshell.dameng.foreignKey.DamengForeignKey;
+//import cn.oyzh.easyshell.dameng.object.DamengColumn;
+//import cn.oyzh.easyshell.dameng.object.DamengCheck;
+//import cn.oyzh.easyshell.dameng.object.DamengIndex;
+//import cn.oyzh.easyshell.dameng.object.DamengTrigger;
+//import cn.oyzh.easyshell.dameng.object.DamengForeignKey;
 //import cn.oyzh.fx.db.object.DBObjects;
 //
 ///**

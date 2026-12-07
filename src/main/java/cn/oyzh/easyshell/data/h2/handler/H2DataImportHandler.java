@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.data.h2.handler;
 
 import cn.oyzh.easyshell.data.h2.H2DataImportHelper;
 import cn.oyzh.easyshell.data.h2.dto.H2DataImportFile;
-import cn.oyzh.easyshell.h2.column.H2Column;
+import cn.oyzh.easyshell.h2.object.H2Column;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
 import cn.oyzh.fx.db.data.file.DBDataCsvTypeFileReader;

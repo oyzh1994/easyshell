@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
@@ -57,12 +58,12 @@ public class ShellTreeArchitectureTest {
      * 对象类别与对应基类后缀
      */
     private static final List<String[]> KINDS = List.of(
-            new String[]{"table", "Table"},
-            new String[]{"view", "View"},
-            new String[]{"function", "Function"},
-            new String[]{"procedure", "Procedure"},
-            new String[]{"event", "Event"},
-            new String[]{"sequence", "Sequence"});
+            new String[]{"table", "Table", "Tables"},
+            new String[]{"view", "View", "Views"},
+            new String[]{"function", "Function", "Functions"},
+            new String[]{"procedure", "Procedure", "Procedures"},
+            new String[]{"event", "Event", "Events"},
+            new String[]{"sequence", "Sequence", "Sequences"});
 
     /**
      * 已移除的统一对象抽象
@@ -118,7 +119,7 @@ public class ShellTreeArchitectureTest {
     public void groupBasesAreIndependent() throws Exception {
         for (String[] kind : KINDS) {
             Path file = Path.of("src/main/java/cn/oyzh/easyshell/trees/db/group",
-                    "ShellDB" + kind[1] + "GroupTreeItem.java");
+                    "ShellDB" + kind[2] + "TreeItem.java");
             String content = Files.readString(file);
             assertTrue(file.toString(), content.contains("extends ShellDBTreeItem<"));
             assertTrue(file.toString(), content.contains("implements ShellDBGroupItem"));
@@ -127,7 +128,7 @@ public class ShellTreeArchitectureTest {
                     continue;
                 }
                 assertFalse(file + " 不应继承 " + other[1],
-                        content.contains("extends ShellDB" + other[1] + "GroupTreeItem<"));
+                        content.contains("extends ShellDB" + other[2] + "TreeItem<"));
             }
         }
     }
@@ -179,11 +180,11 @@ public class ShellTreeArchitectureTest {
                             continue;
                         }
                         String content = Files.readString(file);
-                        // 同类薄子类不计入（如 H2 函数/过程共用例程分组），只校验真正持有实现的节点
-                        if (content.matches("(?s).*extends Shell\\w+sTreeItem\\b.*")) {
+                        // H2 函数/过程共用同一例程实现，是薄子类，不计入 typical 分组
+                        if (content.contains("extends ShellH2RoutinesTreeItem")) {
                             continue;
                         }
-                        assertTrue(file.toString(), content.contains("extends ShellDB" + kind[1] + "GroupTreeItem<"));
+                        assertTrue(file.toString(), content.contains("extends ShellDB" + kind[2] + "TreeItem<"));
                         count++;
                     }
                 }
@@ -263,7 +264,7 @@ public class ShellTreeArchitectureTest {
         for (Path file : this.commentedFiles()) {
             count++;
         }
-        assertTrue("恢复的注释文件数量异常：" + count, count >= 138);
+        assertTrue("恢复的注释文件数量异常：" + count, count >= 136);
     }
 
     /**
@@ -508,7 +509,7 @@ public class ShellTreeArchitectureTest {
 
         // 表分组的导入/导出同样只在分组基类实现一次，作用域沿用所属作用域节点
         String tableGroupBase = stripComments(Files.readString(
-                Path.of("src/main/java/cn/oyzh/easyshell/trees/db/group/ShellDBTableGroupTreeItem.java")));
+                Path.of("src/main/java/cn/oyzh/easyshell/trees/db/group/ShellDBTablesTreeItem.java")));
         assertTrue("表分组基类应通过 ShellDataViewFactory 打开导入/导出页面",
                 tableGroupBase.contains("ShellDataViewFactory."));
         assertFalse("表分组导出不应再是抽象方法", tableGroupBase.contains("abstract void exportData"));
@@ -1042,7 +1043,7 @@ public class ShellTreeArchitectureTest {
             // 子类不再各自实现时，必须由分组父类统一「挂载节点 + 发布事件」
             if (checked == 0) {
                 Path parent = Path.of("src/main/java/cn/oyzh/easyshell/trees/db/group",
-                        "ShellDB" + capitalize(family) + "GroupTreeItem.java");
+                        "ShellDB" + plural(capitalize(family)) + "TreeItem.java");
                 assertTrue(family + " 缺少分组父类的统一新增实现", Files.exists(parent));
                 String parentSource = stripComments(Files.readString(parent));
                 assertTrue(family + " 分组父类应统一挂载节点并发布新增事件",
@@ -1060,6 +1061,19 @@ public class ShellTreeArchitectureTest {
      */
     private static String capitalize(String value) {
         return Character.toUpperCase(value.charAt(0)) + value.substring(1);
+    }
+
+    /**
+     * 对象类别的复数形式，与分组节点命名保持一致。
+     *
+     * @param value 单数形式
+     * @return 复数形式
+     */
+    private static String plural(String value) {
+        if (value.endsWith("y")) {
+            return value.substring(0, value.length() - 1) + "ies";
+        }
+        return value + "s";
     }
 
     private static String stripComments(String source) {
@@ -1085,6 +1099,14 @@ public class ShellTreeArchitectureTest {
                     continue;
                 }
                 String name = file.getFileName().toString();
+                // H2 函数与过程共用同一例程模型，需要两个专属的具体节点值类承载差异，
+                // 它们是有意保留的实现，不属于应被停用的重复节点值。
+                boolean h2RoutineValue = relative.contains("/trees/h2/function/")
+                        && (name.equals("ShellH2RoutineTreeItemValue.java")
+                        || name.equals("ShellH2RoutinesTreeItemValue.java"));
+                if (h2RoutineValue) {
+                    continue;
+                }
                 if (!name.endsWith("TreeItemValue.java")
                         && !name.endsWith("TreeItemFilter.java")
                         && !name.matches("Shell(Mysql|Mariadb|H2)TreeItem\\.java")) {

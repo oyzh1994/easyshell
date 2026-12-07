@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.popups.db2;
 //
-//import cn.oyzh.easyshell.db2.column.Db2Column;
-//import cn.oyzh.easyshell.db2.record.Db2RecordFilter;
+//import cn.oyzh.easyshell.db2.object.Db2Column;
+//import cn.oyzh.easyshell.db2.object.Db2RecordFilter;
 //import cn.oyzh.easyshell.trees.db2.table.ShellDb2TableTreeItem;
 //import cn.oyzh.fx.plus.FXConst;
 //import cn.oyzh.fx.plus.controller.PopupController;

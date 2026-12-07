@@ -4,9 +4,9 @@
 //
 // import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 // import cn.oyzh.easyshell.db2.ShellDb2Client;
-// import cn.oyzh.easyshell.db2.procedure.Db2Procedure;
+// import cn.oyzh.easyshell.db2.object.Db2Procedure;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
-// import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+// import cn.oyzh.easyshell.trees.db.value.ShellDBProcedureTreeItemValue;
 // import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 // import cn.oyzh.fx.db.util.DBUtil;
 // import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
@@ -19,7 +19,7 @@
 //  * @author oyzh
 //  * @since 2026-09-02
 //  */
-// public class ShellDBProcedureTreeItem<ShellDb2Client> extends ShellDBProcedureTreeItem<ShellDBObjectTreeItemValue, Db2Procedure, ShellDb2Client, ShellDBProcedureGroupTreeItem<ShellDb2Client>> {
+// public class ShellDBProcedureTreeItem<ShellDb2Client> extends ShellDBProcedureTreeItem<ShellDBProcedureTreeItemValue, Db2Procedure, ShellDb2Client, ShellDBProceduresTreeItem<ShellDb2Client>> {
 //
 //     /**
 //      * 构造Db2数据库树过程节点
@@ -29,7 +29,7 @@
 //      */
 //     public ShellDBProcedureTreeItem<ShellDb2Client>(Db2Procedure procedure, RichTreeView treeView) {
 //         super(treeView, procedure);
-//         this.setValue(new ShellDBObjectTreeItemValue(this, this::procedureName, ProcedureSVGGlyph::new));
+//         this.setValue(new ShellDBProcedureTreeItemValue(this));
 //     }
 //
 //     // 旧实现：已由父类 ShellDBProcedureTreeItem 统一实现，原文注释保留待清理。

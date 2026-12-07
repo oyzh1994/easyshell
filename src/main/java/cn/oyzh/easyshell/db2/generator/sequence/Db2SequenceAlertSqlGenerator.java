@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.db2.generator.sequence;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.db2.sequence.Db2Sequence;
+import cn.oyzh.easyshell.db2.object.Db2Sequence;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBSequenceAlertParam;
@@ -17,6 +17,10 @@ import java.util.Objects;
  * @since 2026-10-21
  */
 public class Db2SequenceAlertSqlGenerator extends DBSqlGenerator {
+    public Db2SequenceAlertSqlGenerator( ) {
+        super(DBDialect.DB2);
+    }
+
 
     /**
      * 生成SQL片段
@@ -27,7 +31,7 @@ public class Db2SequenceAlertSqlGenerator extends DBSqlGenerator {
         Db2Sequence sequence = param.sequence();
         Db2Sequence originalSequence = param.originalSequence();
         this.sqlBuilder.append("ALTER SEQUENCE ");
-        this.sqlBuilder.append(DBUtil.wrap(sequence.getSchema(), sequence.getName(), DBDialect.DB2));
+        this.sqlBuilder.append(DBUtil.wrap(sequence.getSchema(), sequence.getName(), this.getDialect()));
         int len = this.sqlBuilder.length();
         // 参数
         if (changed(sequence.getIncrementBy(), originalSequence == null ? null : originalSequence.getIncrementBy())) {
@@ -87,7 +91,7 @@ public class Db2SequenceAlertSqlGenerator extends DBSqlGenerator {
     private void addCurrentValueFallback(DBSequenceAlertParam<?> param) {
         Db2Sequence sequence = param.sequence();
         String sequenceName = DBUtil.wrap(
-                sequence.getSchema(), sequence.getName(), DBDialect.DB2);
+                sequence.getSchema(), sequence.getName(), this.getDialect());
         this.sqlList.add("ALTER SEQUENCE " + sequenceName
                 + " RESTART WITH " + sequence.getCurrentVal() + ";");
 

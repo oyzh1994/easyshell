@@ -7,11 +7,11 @@
 //import cn.oyzh.easyshell.domain.ShellQuery;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
-//import cn.oyzh.easyshell.oracle.column.OracleColumn;
+//import cn.oyzh.easyshell.oracle.object.OracleColumn;
 //import cn.oyzh.easyshell.oracle.record.DBRecordDeleteParam<?>;
 //import cn.oyzh.easyshell.oracle.record.DBRecordInsertParam<?>;
-//import cn.oyzh.easyshell.oracle.record.OracleRecord;
-//import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
+//import cn.oyzh.easyshell.oracle.object.OracleRecord;
+//import cn.oyzh.easyshell.oracle.object.OracleRecordPrimaryKey;
 //import cn.oyzh.easyshell.oracle.record.DBRecordUpdateParam<?>;
 //import cn.oyzh.easyshell.query.oracle.ShellOracleExecuteResult;
 //import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;

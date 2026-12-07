@@ -5,8 +5,8 @@
 // import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureEventUtil;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
 // import cn.oyzh.easyshell.oracle.ShellOracleClient;
-// import cn.oyzh.easyshell.oracle.procedure.OracleProcedure;
-// import cn.oyzh.easyshell.trees.db.group.ShellDBProcedureGroupTreeItem;
+// import cn.oyzh.easyshell.oracle.object.OracleProcedure;
+// import cn.oyzh.easyshell.trees.db.group.ShellDBProceduresTreeItem;
 // import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 // import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 // import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
@@ -21,14 +21,14 @@
 //  * @author oyzh
 //  * @since 2025-11-06
 //  */
-// public class ShellDBProcedureGroupTreeItem<ShellOracleClient> extends ShellDBProcedureGroupTreeItem<ShellDBObjectGroupTreeItemValue, OracleProcedure, ShellOracleClient, ShellOracleSchemaTreeItem> {
+// public class ShellDBProceduresTreeItem<ShellOracleClient> extends ShellDBProceduresTreeItem<ShellDBObjectGroupTreeItemValue, OracleProcedure, ShellOracleClient, ShellOracleSchemaTreeItem> {
 //
 //     /**
 //      * 构造Oracle数据库树过程类型节点
 //      *
 //      * @param treeView 树视图
 //      */
-//     public ShellDBProcedureGroupTreeItem<ShellOracleClient>(RichTreeView treeView) {
+//     public ShellDBProceduresTreeItem<ShellOracleClient>(RichTreeView treeView) {
 //         super(treeView);
 //         this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::procedure, ProcedureSVGGlyph::new, this::getObjectSize));
 //     }
@@ -50,7 +50,7 @@
 //         }
 //     }
 //
-//     // 旧实现：已由父类 ShellDBProcedureGroupTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
+//     // 旧实现：已由父类 ShellDBProceduresTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
 //     //    @Override
 //     //    protected MenuItem createAddMenuItem() {
 //     //        return MenuItemHelper.addProcedure(this::addProcedure);

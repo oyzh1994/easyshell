@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.fx.mysql.table;
 //
 //import cn.oyzh.easyshell.mysql.ShellMysqlClient;
-//import cn.oyzh.easyshell.mysql.table.MysqlTable;
+//import cn.oyzh.easyshell.mysql.object.MysqlTable;
 //import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 //
 //import java.util.List;

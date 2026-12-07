@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.terminal.mysql.basic;
 //
-//import cn.oyzh.easyshell.mysql.database.MysqlDatabase;
+//import cn.oyzh.easyshell.mysql.object.MysqlDatabase;
 //import cn.oyzh.easyshell.terminal.mysql.MysqlTerminalCommandHandler;
 //import cn.oyzh.easyshell.terminal.mysql.MysqlTerminalPane;
 //import cn.oyzh.fx.db.util.DBTerminalUtil;

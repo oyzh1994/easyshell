@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.h2.generator.trigger;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
-import cn.oyzh.easyshell.h2.trigger.H2Trigger;
+import cn.oyzh.easyshell.h2.object.H2Trigger;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.sql.DBSqlParser;
@@ -18,6 +18,10 @@ import java.util.regex.Pattern;
  * @since 2026-11-29
  */
 public class H2TriggerCreateSqlGenerator extends DBSqlGenerator {
+    public H2TriggerCreateSqlGenerator( ) {
+        super(DBDialect.H2);
+    }
+
 
     private static final Pattern CLASS_NAME = Pattern.compile(
             "[A-Za-z_$][\\w$]*(?:\\.[A-Za-z_$][\\w$]*)+");

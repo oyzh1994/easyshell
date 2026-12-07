@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.data.mysql.handler;
 
-import cn.oyzh.easyshell.mysql.column.MysqlColumn;
+import cn.oyzh.easyshell.mysql.object.MysqlColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.log.JulLog;
@@ -10,7 +10,7 @@ import cn.oyzh.easyshell.data.mysql.ShellMysqlDataImportHelper;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
-import cn.oyzh.easyshell.mysql.record.MysqlRecord;
+import cn.oyzh.easyshell.mysql.object.MysqlRecord;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
 import cn.oyzh.fx.db.data.file.DBDataCsvTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataExcelTypeFileReader;

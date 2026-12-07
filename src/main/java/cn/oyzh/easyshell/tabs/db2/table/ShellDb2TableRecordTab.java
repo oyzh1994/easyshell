@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.tabs.db2.table;
 //
 //import cn.oyzh.easyshell.db2.ShellDb2Client;
-//import cn.oyzh.easyshell.db2.record.Db2RecordFilter;
+//import cn.oyzh.easyshell.db2.object.Db2RecordFilter;
 //import cn.oyzh.easyshell.tabs.db2.ShellDb2BaseTab;
 //import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 //import cn.oyzh.easyshell.trees.db2.table.ShellDb2TableTreeItem;

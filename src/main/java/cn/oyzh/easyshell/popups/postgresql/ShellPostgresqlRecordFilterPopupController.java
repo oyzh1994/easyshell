@@ -1,8 +1,8 @@
 // 已停用：对应弹窗已统一到 cn.oyzh.easyshell.popups.db 下的 ShellDB 弹窗控制器，原实现整体保留为注释，仅作历史参考，不再参与编译。
 //package cn.oyzh.easyshell.popups.postgresql;
 //
-//import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-//import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordFilter;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlRecordFilter;
 //import cn.oyzh.easyshell.tabs.postgresql.ShellPostgresqlTab;
 //import cn.oyzh.easyshell.trees.postgresql.ShellPostgresqlTreeItem;
 //import cn.oyzh.easyshell.trees.postgresql.table.ShellPostgresqlTableTreeItem;

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.llm;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.llm.skill.LLMSkill;
 import cn.oyzh.easyshell.llm.skill.LLMSkillManager;
 import cn.oyzh.easyshell.store.llm.LLMSkillStore;
@@ -11,7 +12,6 @@ import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.window.FXStageStyle;
 import cn.oyzh.fx.plus.window.StageAttribute;
 import cn.oyzh.i18n.I18nHelper;
-import cn.oyzh.i18n.I18nResourceBundle;
 import javafx.fxml.FXML;
 import javafx.stage.Modality;
 import javafx.stage.WindowEvent;
@@ -109,6 +109,6 @@ public class ShellLLMUpdateSkillController extends StageController {
 
     @Override
     public String getViewTitle() {
-        return I18nResourceBundle.i18nString("shell.llm.skill.edit");
+        return ShellI18nHelper.shellLlmSkillEdit();
     }
 }

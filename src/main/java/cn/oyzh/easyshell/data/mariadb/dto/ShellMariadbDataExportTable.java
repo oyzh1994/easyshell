@@ -1,8 +1,8 @@
 //package cn.oyzh.easyshell.data.mariadb.dto;
 
 //import cn.oyzh.common.util.CollectionUtil;
-//import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-//import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
+//import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
+//import cn.oyzh.easyshell.mariadb.object.MariadbRecord;
 //import cn.oyzh.fx.db.DBName;
 //import cn.oyzh.fx.gui.text.field.SaveFileTextField;
 //import cn.oyzh.fx.plus.chooser.FXChooserHelper;

@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.sqlserver.procedure;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.sqlserver.procedure.SqlServerProcedure;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerProcedure;
 import cn.oyzh.easyshell.tabs.sqlserver.ShellSqlServerBaseTab;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;

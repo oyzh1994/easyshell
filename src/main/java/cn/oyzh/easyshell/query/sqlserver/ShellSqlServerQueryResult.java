@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.query.sqlserver;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerHelper;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerRecord;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerDataUtil;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.query.DBExecuteResult;

@@ -1,8 +1,8 @@
 //package cn.oyzh.easyshell.fx.h2.table;
 //
 //import cn.oyzh.common.util.CollectionUtil;
-//import cn.oyzh.easyshell.h2.column.H2Column;
-//import cn.oyzh.easyshell.h2.index.H2Index;
+//import cn.oyzh.easyshell.h2.object.H2Column;
+//import cn.oyzh.easyshell.h2.object.H2Index;
 //import cn.oyzh.easyshell.fx.db.ShellDBIndexColumnListView;
 //import cn.oyzh.easyshell.popups.db.ShellDBIndexFieldPopupController;
 //import cn.oyzh.fx.db.index.DBIndexColumn;

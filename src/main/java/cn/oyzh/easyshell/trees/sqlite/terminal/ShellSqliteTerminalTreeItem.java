@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.trees.sqlite.terminal;
 
 import cn.oyzh.easyshell.event.db.terminal.ShellDBTerminalEventUtil;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
-import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.value.ShellDBTerminalTreeItemValue;
 import cn.oyzh.easyshell.trees.sqlite.ShellSqliteTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 import cn.oyzh.fx.gui.svg.glyph.TerminalSVGGlyph;
@@ -15,7 +15,7 @@ import cn.oyzh.i18n.I18nHelper;
  * @author oyzh
  * @since 2026-11-03
  */
-public class ShellSqliteTerminalTreeItem extends ShellSqliteTreeItem<ShellDBObjectTreeItemValue> {
+public class ShellSqliteTerminalTreeItem extends ShellSqliteTreeItem<ShellDBTerminalTreeItemValue> {
 
     /**
      * 构造终端节点
@@ -24,7 +24,7 @@ public class ShellSqliteTerminalTreeItem extends ShellSqliteTreeItem<ShellDBObje
      */
     public ShellSqliteTerminalTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new ShellDBObjectTreeItemValue(this, I18nHelper::terminal, TerminalSVGGlyph::new));
+        this.setValue(new ShellDBTerminalTreeItemValue(this));
     }
 
     @Override

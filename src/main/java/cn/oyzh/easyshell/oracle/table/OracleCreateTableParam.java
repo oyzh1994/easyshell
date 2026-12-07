@@ -2,11 +2,11 @@
 //
 //import cn.oyzh.fx.db.column.DBColumns;
 //import cn.oyzh.fx.db.param.DBTableCreateParam;
-//import cn.oyzh.easyshell.oracle.column.OracleColumn;
-//import cn.oyzh.easyshell.oracle.check.OracleCheck;
-//import cn.oyzh.easyshell.oracle.index.OracleIndex;
-//import cn.oyzh.easyshell.oracle.trigger.OracleTrigger;
-//import cn.oyzh.easyshell.oracle.foreignKey.OracleForeignKey;
+//import cn.oyzh.easyshell.oracle.object.OracleColumn;
+//import cn.oyzh.easyshell.oracle.object.OracleCheck;
+//import cn.oyzh.easyshell.oracle.object.OracleIndex;
+//import cn.oyzh.easyshell.oracle.object.OracleTrigger;
+//import cn.oyzh.easyshell.oracle.object.OracleForeignKey;
 //import cn.oyzh.fx.db.object.DBObjects;
 //
 ///**

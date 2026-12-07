@@ -2,7 +2,7 @@
 //
 //import cn.oyzh.common.util.CollectionUtil;
 //import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
-//import cn.oyzh.easyshell.sqlserver.schema.SqlServerSchema;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerSchema;
 //import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 //
 //import java.util.List;

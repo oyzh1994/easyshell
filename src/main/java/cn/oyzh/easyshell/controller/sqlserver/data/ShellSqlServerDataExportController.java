@@ -8,7 +8,7 @@
 //import cn.oyzh.common.util.StringUtil;
 //import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 //import cn.oyzh.easyshell.sqlserver.column.SqlServerSelectColumnParam;
-//import cn.oyzh.easyshell.sqlserver.table.SqlServerTable;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerTable;
 //import cn.oyzh.easyshell.data.sqlserver.dto.ShellSqlServerDataExportTable;
 //import cn.oyzh.easyshell.data.sqlserver.handler.ShellSqlServerDataExportHandler;
 //import cn.oyzh.easyshell.data.sqlserver.ui.ShellSqlServerDataExportColumnListView;

@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.data.sqlite;
 
-import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
+import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteDataUtil;
 
 import java.util.List;

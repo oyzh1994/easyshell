@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.trees.sqlserver.root;
 
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
-import cn.oyzh.easyshell.sqlserver.database.SqlServerDatabase;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerDatabase;
 import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBRootTreeItemValue;

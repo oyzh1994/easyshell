@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.terminal.oracle.basic;
 //
-//import cn.oyzh.easyshell.oracle.schema.OracleSchema;
+//import cn.oyzh.easyshell.oracle.object.OracleSchema;
 //import cn.oyzh.easyshell.terminal.oracle.OracleTerminalCommandHandler;
 //import cn.oyzh.easyshell.terminal.oracle.OracleTerminalPane;
 //import cn.oyzh.fx.db.util.DBTerminalUtil;

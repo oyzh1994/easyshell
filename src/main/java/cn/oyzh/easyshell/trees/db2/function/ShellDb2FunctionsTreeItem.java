@@ -5,8 +5,8 @@
 // import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 // import cn.oyzh.easyshell.db2.ShellDb2Client;
-// import cn.oyzh.easyshell.db2.function.Db2Function;
-// import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
+// import cn.oyzh.easyshell.db2.object.Db2Function;
+// import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
 // import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 // import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 // import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;
@@ -21,14 +21,14 @@
 //  * @author oyzh
 //  * @since 2025-11-06
 //  */
-// public class ShellDBFunctionGroupTreeItem<ShellDb2Client> extends ShellDBFunctionGroupTreeItem<ShellDBObjectGroupTreeItemValue, Db2Function, ShellDb2Client, ShellDb2SchemaTreeItem> {
+// public class ShellDBFunctionsTreeItem<ShellDb2Client> extends ShellDBFunctionsTreeItem<ShellDBObjectGroupTreeItemValue, Db2Function, ShellDb2Client, ShellDb2SchemaTreeItem> {
 //
 //     /**
 //      * 构造Db2数据库树函数类型节点
 //      *
 //      * @param treeView 树视图
 //      */
-//     public ShellDBFunctionGroupTreeItem<ShellDb2Client>(RichTreeView treeView) {
+//     public ShellDBFunctionsTreeItem<ShellDb2Client>(RichTreeView treeView) {
 //         super(treeView);
 //         this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::function, FunctionSVGGlyph::new, this::getObjectSize));
 //     }
@@ -50,7 +50,7 @@
 //         }
 //     }
 //
-//     // 旧实现：已由父类 ShellDBFunctionGroupTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
+//     // 旧实现：已由父类 ShellDBFunctionsTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
 //     //    @Override
 //     //    protected MenuItem createAddMenuItem() {
 //     //        return MenuItemHelper.addFunction(this::addFunction);

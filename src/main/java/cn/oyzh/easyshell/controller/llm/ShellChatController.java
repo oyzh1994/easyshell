@@ -408,7 +408,7 @@ public class ShellChatController extends SubStageController {
             JulLog.warn("llm skill unavailable: " + skillError);
         }
         if (!request.mcpSession.getErrors().isEmpty()) {
-            String error = String.format(Locale.ROOT, I18nResourceBundle.i18nString("shell.llm.mcp.testFail"),
+            String error = String.format(Locale.ROOT, ShellI18nHelper.shellLlmMcpTestFail(),
                     String.join("; ", request.mcpSession.getErrors()));
             this.view.addErrorMessage(error, request.sessionTabId);
         }
@@ -657,7 +657,7 @@ public class ShellChatController extends SubStageController {
             request.mcpServers = this.loadEnabledMcpServers();
             if (!request.mcpServers.isEmpty()) {
                 request.placeholder = this.view.addAssistantMessage(String.format(Locale.ROOT,
-                        I18nResourceBundle.i18nString("shell.llm.mcp.progress.start"),
+                        ShellI18nHelper.shellLlmMcpProgressStart(),
                         request.mcpServers.size()), request.sessionTabId);
             }
             // 异步执行
@@ -705,13 +705,13 @@ public class ShellChatController extends SubStageController {
         }
         String text;
         if (progress.completed() == 0) {
-            text = String.format(Locale.ROOT, I18nResourceBundle.i18nString("shell.llm.mcp.progress.start"),
+            text = String.format(Locale.ROOT, ShellI18nHelper.shellLlmMcpProgressStart(),
                     progress.total());
         } else if (progress.error() != null) {
-            text = String.format(Locale.ROOT, I18nResourceBundle.i18nString("shell.llm.mcp.progress.failed"),
+            text = String.format(Locale.ROOT, ShellI18nHelper.shellLlmMcpProgressFailed(),
                     progress.serverName(), progress.error());
         } else {
-            text = String.format(Locale.ROOT, I18nResourceBundle.i18nString("shell.llm.mcp.progress.connected"),
+            text = String.format(Locale.ROOT, ShellI18nHelper.shellLlmMcpProgressConnected(),
                     progress.completed(), progress.total(), progress.totalTools());
         }
         this.view.replaceMessage(request.placeholder, text);
@@ -1194,14 +1194,14 @@ public class ShellChatController extends SubStageController {
      */
     private String agentEventText(LLMAgentEvent event) {
         return switch (event.type()) {
-            case PLANNING -> I18nResourceBundle.i18nString("shell.llm.agent.planning");
+            case PLANNING -> ShellI18nHelper.shellLlmAgentPlanning();
             case STEP_STARTED -> String.format(Locale.ROOT,
-                    I18nResourceBundle.i18nString("shell.llm.agent.step"),
+                    ShellI18nHelper.shellLlmAgentStep(),
                     event.stepIndex() + 1, event.totalSteps(), event.objective());
             case STEP_COMPLETED -> String.format(Locale.ROOT,
-                    I18nResourceBundle.i18nString("shell.llm.agent.stepCompleted"),
+                    ShellI18nHelper.shellLlmAgentStepCompleted(),
                     event.stepIndex() + 1, event.totalSteps());
-            case SYNTHESIZING -> I18nResourceBundle.i18nString("shell.llm.agent.synthesizing");
+            case SYNTHESIZING -> ShellI18nHelper.shellLlmAgentSynthesizing();
             case COMPLETED -> ShellI18nHelper.thinkingPlaceholder();
         };
     }
@@ -1632,7 +1632,7 @@ public class ShellChatController extends SubStageController {
         if (this.activeRequest == null) {
             return false;
         }
-        MessageBox.warn(I18nResourceBundle.i18nString("shell.llm.requestInProgress"),
+        MessageBox.warn(ShellI18nHelper.shellLlmRequestInProgress(),
                 this.getWindow());
         return true;
     }

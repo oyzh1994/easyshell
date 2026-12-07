@@ -1,12 +1,12 @@
 package cn.oyzh.easyshell.terminal.h2;
 
-import cn.oyzh.easyshell.h2.column.H2Column;
+import cn.oyzh.easyshell.h2.object.H2Column;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellSetting;
 import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.easyshell.h2.record.H2Record;
+import cn.oyzh.easyshell.h2.object.H2Record;
 import cn.oyzh.easyshell.store.ShellSettingStore;
 import cn.oyzh.easyshell.terminal.ShellTerminalHistoryHandler;
 import cn.oyzh.easyshell.util.ShellI18nHelper;

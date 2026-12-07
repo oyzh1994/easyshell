@@ -1,10 +1,11 @@
 package cn.oyzh.easyshell.terminal.oracle;
 
-import cn.oyzh.easyshell.oracle.column.OracleColumn;
+import cn.oyzh.i18n.I18nHelper;
+import cn.oyzh.easyshell.oracle.object.OracleColumn;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.query.oracle.ShellOracleExecuteResult;
-import cn.oyzh.easyshell.oracle.record.OracleRecord;
+import cn.oyzh.easyshell.oracle.object.OracleRecord;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellSetting;
 import cn.oyzh.easyshell.store.ShellSettingStore;

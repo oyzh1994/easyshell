@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.mariadb.condition;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
+import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbNodeUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.condition.*;

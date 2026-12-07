@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.dameng.generator.function;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.dameng.function.DamengFunction;
-import cn.oyzh.easyshell.dameng.routine.DamengRoutineParam;
+import cn.oyzh.easyshell.dameng.object.DamengFunction;
+import cn.oyzh.easyshell.dameng.object.DamengRoutineParam;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
@@ -18,6 +18,10 @@ import java.util.List;
  * @since 2026-09-02
  */
 public class DamengFunctionCreateSqlGenerator extends DBSqlGenerator {
+    public DamengFunctionCreateSqlGenerator( ) {
+        super(DBDialect.DAMENG);
+    }
+
 
     /**
      * 生成SQL片段
@@ -27,7 +31,7 @@ public class DamengFunctionCreateSqlGenerator extends DBSqlGenerator {
     private void _generate(DBFunctionCreateParam<?> param) {
         DamengFunction function = (DamengFunction) param.getFunction();
         this.sqlBuilder.append("CREATE FUNCTION ");
-        this.sqlBuilder.append(DBUtil.wrap(function.getSchema(), function.getName(), DBDialect.DAMENG));
+        this.sqlBuilder.append(DBUtil.wrap(function.getSchema(), function.getName(), this.getDialect()));
         // 参数
         this.sqlBuilder.append(" (");
         List<DamengRoutineParam> params = function.getParams();

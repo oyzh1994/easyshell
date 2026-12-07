@@ -2,10 +2,10 @@ package cn.oyzh.easyshell.tabs.dameng.function;
 
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.dameng.function.DamengFunction;
+import cn.oyzh.easyshell.dameng.object.DamengFunction;
 import cn.oyzh.easyshell.dameng.generator.function.DamengFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.function.DamengFunctionCreateSqlGenerator;
-import cn.oyzh.easyshell.dameng.routine.DamengRoutineParam;
+import cn.oyzh.easyshell.dameng.object.DamengRoutineParam;
 import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;

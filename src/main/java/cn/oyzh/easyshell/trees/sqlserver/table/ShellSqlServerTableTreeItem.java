@@ -1,17 +1,18 @@
 package cn.oyzh.easyshell.trees.sqlserver.table;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.db.data.adapter.SqlServerDataAdapter;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
-import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordFilter;
-import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordPrimaryKey;
-import cn.oyzh.easyshell.sqlserver.table.SqlServerTable;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerRecord;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerRecordFilter;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerRecordPrimaryKey;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerTable;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
-import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.value.ShellDBTableTreeItemValue;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerViewFactory;
 import cn.oyzh.fx.db.DBDialect;
@@ -33,7 +34,7 @@ import cn.oyzh.fx.db.param.DBColumnSelectParam;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTreeItemValue, SqlServerTable, ShellSqlServerClient, ShellDBTableGroupTreeItem<ShellSqlServerClient>> {
+public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBTableTreeItemValue, SqlServerTable, ShellSqlServerClient, ShellDBTablesTreeItem<ShellSqlServerClient>> {
 
     // 旧实现：字段缓存与清空入口已由父类 ShellDBTableTreeItem 统一提供，原文注释保留待清理。
     //    /**
@@ -49,7 +50,7 @@ public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBObj
      */
     public ShellSqlServerTableTreeItem(SqlServerTable table, RichTreeView treeView) {
         super(treeView, table);
-        this.setValue(new ShellDBObjectTreeItemValue(this, this::tableName, TableSVGGlyph::new));
+        this.setValue(new ShellDBTableTreeItemValue(this));
     }
 
     // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。

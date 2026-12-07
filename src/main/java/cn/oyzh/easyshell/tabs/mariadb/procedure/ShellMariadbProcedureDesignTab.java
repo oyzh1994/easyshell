@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.mariadb.procedure;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.mariadb.procedure.MariadbProcedure;
+import cn.oyzh.easyshell.mariadb.object.MariadbProcedure;
 import cn.oyzh.easyshell.tabs.mariadb.ShellMariadbBaseTab;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;

@@ -1,10 +1,11 @@
 package cn.oyzh.easyshell.terminal.dameng;
 
-import cn.oyzh.easyshell.dameng.column.DamengColumn;
+import cn.oyzh.i18n.I18nHelper;
+import cn.oyzh.easyshell.dameng.object.DamengColumn;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.query.dameng.ShellDamengExecuteResult;
-import cn.oyzh.easyshell.dameng.record.DamengRecord;
+import cn.oyzh.easyshell.dameng.object.DamengRecord;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellSetting;
 import cn.oyzh.easyshell.store.ShellSettingStore;

@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.oracle.generator.routine;//package cn.oyzh.easyshell.o
 //
 //import cn.oyzh.common.util.CollectionUtil;
 //import cn.oyzh.common.util.StringUtil;
-//import cn.oyzh.easyshell.oracle.function.OracleFunction;
-//import cn.oyzh.easyshell.oracle.routine.OracleRoutineParam;
+//import cn.oyzh.easyshell.oracle.object.OracleFunction;
+//import cn.oyzh.easyshell.oracle.object.OracleRoutineParam;
 //import cn.oyzh.fx.db.DBDialect;
 //import cn.oyzh.fx.db.DBSqlGenerator;
 //import cn.oyzh.easyshell.util.oracle.DBUtil;
@@ -20,7 +20,7 @@ package cn.oyzh.easyshell.oracle.generator.routine;//package cn.oyzh.easyshell.o
 //
 //    private void _generate(OracleFunction function) {
 //        this.sqlBuilder.append("CREATE OR REPLACE FUNCTION ");
-//        this.sqlBuilder.append(DBUtil.wrap(function.getDbName(), function.getName(), DBDialect.ORACLE));
+//        this.sqlBuilder.append(DBUtil.wrap(function.getDbName(), function.getName(), this.getDialect()));
 //        // 参数
 //        this.sqlBuilder.append(" (");
 //        List<OracleRoutineParam> params = function.getParams();

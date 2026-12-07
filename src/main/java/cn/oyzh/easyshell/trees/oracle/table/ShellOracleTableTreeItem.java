@@ -1,16 +1,17 @@
 package cn.oyzh.easyshell.trees.oracle.table;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
-import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.oracle.record.OracleRecord;
-import cn.oyzh.easyshell.oracle.record.OracleRecordFilter;
-import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
-import cn.oyzh.easyshell.oracle.table.OracleTable;
+import cn.oyzh.easyshell.oracle.object.OracleColumn;
+import cn.oyzh.easyshell.oracle.object.OracleRecord;
+import cn.oyzh.easyshell.oracle.object.OracleRecordFilter;
+import cn.oyzh.easyshell.oracle.object.OracleRecordPrimaryKey;
+import cn.oyzh.easyshell.oracle.object.OracleTable;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
-import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.value.ShellDBTableTreeItemValue;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.easyshell.util.oracle.ShellOracleViewFactory;
 import cn.oyzh.fx.db.DBDialect;
@@ -32,7 +33,7 @@ import cn.oyzh.fx.db.param.DBColumnSelectParam;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellOracleTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTreeItemValue, OracleTable, ShellOracleClient, ShellDBTableGroupTreeItem<ShellOracleClient>> {
+public class ShellOracleTableTreeItem extends ShellDBTableTreeItem<ShellDBTableTreeItemValue, OracleTable, ShellOracleClient, ShellDBTablesTreeItem<ShellOracleClient>> {
 
     // 旧实现：字段缓存与清空入口已由父类 ShellDBTableTreeItem 统一提供，原文注释保留待清理。
     //    /**
@@ -48,7 +49,7 @@ public class ShellOracleTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      */
     public ShellOracleTableTreeItem(OracleTable table, RichTreeView treeView) {
         super(treeView, table);
-        this.setValue(new ShellDBObjectTreeItemValue(this, this::tableName, TableSVGGlyph::new));
+        this.setValue(new ShellDBTableTreeItemValue(this));
     }
 
     // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。

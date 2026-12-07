@@ -3,8 +3,8 @@
 //import cn.oyzh.common.util.CollectionUtil;
 //import cn.oyzh.easyshell.fx.db.ShellDBIndexColumnListView;
 //import cn.oyzh.easyshell.popups.db.ShellDBIndexFieldPopupController;
-//import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
-//import cn.oyzh.easyshell.sqlite.index.SQLiteIndex;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteIndex;
 //import cn.oyzh.fx.db.index.DBIndexColumn;
 //import cn.oyzh.fx.gui.text.field.ChooseTextField;
 //import cn.oyzh.fx.plus.window.PopupAdapter;

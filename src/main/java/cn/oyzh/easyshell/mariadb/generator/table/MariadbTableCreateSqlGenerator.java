@@ -10,7 +10,7 @@ import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.index.DBIndexs;
 import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.mariadb.table.MariadbTable;
+import cn.oyzh.easyshell.mariadb.object.MariadbTable;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.DBSqlGenerator;
@@ -26,6 +26,10 @@ import java.util.List;
  * @since 2025-11-06
  */
 public class MariadbTableCreateSqlGenerator extends DBSqlGenerator {
+    public MariadbTableCreateSqlGenerator( ) {
+        super(DBDialect.MARIADB);
+    }
+
 
     /**
      * 变更标志位
@@ -44,7 +48,7 @@ public class MariadbTableCreateSqlGenerator extends DBSqlGenerator {
         MariadbTable table = (MariadbTable) param.getTable();
         String tableName = param.tableName();
         this.sqlBuilder.append("CREATE TABLE ")
-                .append(DBUtil.wrap(dbName, tableName, DBDialect.MARIADB))
+                .append(DBUtil.wrap(dbName, tableName, this.getDialect()))
                 .append(" ( \n");
         // 字段
         if (param.hasColumns()) {
@@ -87,7 +91,7 @@ public class MariadbTableCreateSqlGenerator extends DBSqlGenerator {
         }
         // 表注释
         if (table.hasComment()) {
-            this.sqlBuilder.append(" COMMENT = ").append(DBUtil.wrapData(table.getComment(), DBDialect.MARIADB)).append(",");
+            this.sqlBuilder.append(" COMMENT = ").append(DBUtil.wrapData(table.getComment(), this.getDialect())).append(",");
             this.changeFlag = true;
         }
         // 行格式
@@ -143,11 +147,11 @@ public class MariadbTableCreateSqlGenerator extends DBSqlGenerator {
         for (DBTrigger trigger : param.getTriggers()) {
             StringBuilder builder = new StringBuilder();
             builder.append("CREATE TRIGGER ")
-                    .append(DBUtil.wrap(trigger.getName(), DBDialect.MARIADB))
+                    .append(DBUtil.wrap(trigger.getName(), this.getDialect()))
                     .append(" ")
                     .append(trigger.getPolicy())
                     .append(" ON ")
-                    .append(DBUtil.wrap(param.tableName(), DBDialect.MARIADB))
+                    .append(DBUtil.wrap(param.tableName(), this.getDialect()))
                     .append(" FOR EACH ROW ")
                     .append(trigger.getDefinition())
                     .append(";");
@@ -163,7 +167,7 @@ public class MariadbTableCreateSqlGenerator extends DBSqlGenerator {
      */
     protected void columnHandle(StringBuilder builder, DBTableCreateParam<?> param) {
         for (DBColumn column : param.getColumns()) {
-            builder.append(DBUtil.wrap(column.getName(), DBDialect.MARIADB));
+            builder.append(DBUtil.wrap(column.getName(), this.getDialect()));
             // 字段类型
             builder.append(" ").append(column.getType());
 
@@ -239,7 +243,7 @@ public class MariadbTableCreateSqlGenerator extends DBSqlGenerator {
 
             // 注释
             if (column.hasComment()) {
-                builder.append(" COMMENT ").append(DBUtil.wrapData(column.getComment(), DBDialect.MARIADB));
+                builder.append(" COMMENT ").append(DBUtil.wrapData(column.getComment(), this.getDialect()));
             }
             builder.append(",\n");
             this.changeFlag = true;
@@ -257,7 +261,7 @@ public class MariadbTableCreateSqlGenerator extends DBSqlGenerator {
         if (!keyList.isEmpty()) {
             builder.append(" PRIMARY KEY (");
             for (DBColumn column : keyList) {
-                builder.append(DBUtil.wrap(column.getName(), DBDialect.MARIADB))
+                builder.append(DBUtil.wrap(column.getName(), this.getDialect()))
                         .append(",");
             }
             StringUtil.deleteLast(builder, ",");
@@ -283,10 +287,10 @@ public class MariadbTableCreateSqlGenerator extends DBSqlGenerator {
                 builder.append(" ").append(index.typeName());
             }
             builder.append(" INDEX ")
-                    .append(DBUtil.wrap(index.getName(), DBDialect.MARIADB))
+                    .append(DBUtil.wrap(index.getName(), this.getDialect()))
                     .append(" (");
             for (DBIndexColumn column : index.getColumns()) {
-                builder.append(DBUtil.wrap(column.getColumnName(), DBDialect.MARIADB));
+                builder.append(DBUtil.wrap(column.getColumnName(), this.getDialect()));
                 if (column.getSubPart() != null && column.getSubPart() > 0) {
                     builder.append("(").append(column.getSubPart()).append(")");
                 }
@@ -300,7 +304,7 @@ public class MariadbTableCreateSqlGenerator extends DBSqlGenerator {
                 builder.append(" USING ").append(index.methodName());
             }
             if (index.getComment() != null) {
-                builder.append(" COMMENT ").append(DBUtil.wrapData(index.getComment(), DBDialect.MARIADB));
+                builder.append(" COMMENT ").append(DBUtil.wrapData(index.getComment(), this.getDialect()));
             }
             // 拼接,
             builder.append(",\n");
@@ -319,18 +323,18 @@ public class MariadbTableCreateSqlGenerator extends DBSqlGenerator {
         for (DBForeignKey foreignKey : foreignKeys) {
             // 新增外键
             builder.append(" CONSTRAINT ")
-                    .append(DBUtil.wrap(foreignKey.getName(), DBDialect.MARIADB))
+                    .append(DBUtil.wrap(foreignKey.getName(), this.getDialect()))
                     .append(" FOREIGN KEY (");
             for (String column : foreignKey.getColumns()) {
-                builder.append(DBUtil.wrap(column, DBDialect.MARIADB)).append(",");
+                builder.append(DBUtil.wrap(column, this.getDialect())).append(",");
             }
             StringUtil.deleteLast(builder, ",");
             builder.append(")")
                     .append(" REFERENCES ")
-                    .append(DBUtil.wrap(foreignKey.getReferencedDatabase(), foreignKey.getReferencedTable(), DBDialect.MARIADB))
+                    .append(DBUtil.wrap(foreignKey.getReferencedDatabase(), foreignKey.getReferencedTable(), this.getDialect()))
                     .append(" (");
             for (String column : foreignKey.getReferencedColumns()) {
-                builder.append(DBUtil.wrap(column, DBDialect.MARIADB)).append(",");
+                builder.append(DBUtil.wrap(column, this.getDialect())).append(",");
             }
             StringUtil.deleteLast(builder, ",");
             builder.append(")")
@@ -352,7 +356,7 @@ public class MariadbTableCreateSqlGenerator extends DBSqlGenerator {
         DBChecks<? extends DBCheck> checks = table.getChecks();
         for (DBCheck check : checks) {
             builder.append(" CONSTRAINT ")
-                    .append(DBUtil.wrap(check.getName(), DBDialect.MARIADB))
+                    .append(DBUtil.wrap(check.getName(), this.getDialect()))
                     .append(" CHECK (")
                     .append(check.getClause())
                     .append(")");

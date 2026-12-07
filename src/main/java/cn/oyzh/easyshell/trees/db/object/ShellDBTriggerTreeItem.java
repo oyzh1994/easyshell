@@ -1,0 +1,188 @@
+package cn.oyzh.easyshell.trees.db.object;
+
+import cn.oyzh.easyshell.trees.db.group.ShellDBTriggersTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBTriggerTreeItemValue;
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
+import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerEventUtil;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.fx.db.trigger.DBTrigger;
+import cn.oyzh.fx.db.util.DBUtil;
+import cn.oyzh.fx.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.gui.tree.view.RichTreeItem;
+import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.fx.plus.information.MessageBox;
+import cn.oyzh.fx.plus.menu.FXMenuItem;
+import cn.oyzh.fx.plus.window.StageManager;
+import cn.oyzh.i18n.I18nHelper;
+import javafx.scene.control.MenuItem;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * 数据库树触发器节点
+ * <p>
+ * 各数据库共用此节点，触发器数据与操作由 {@link ShellTriggerTarget} 提供。
+ *
+ * @author oyzh
+ * @since 2026-11-28
+ */
+public class ShellDBTriggerTreeItem extends RichTreeItem<ShellDBTriggerTreeItemValue> {
+
+    /**
+     * 当前值
+     */
+    private final DBTrigger value;
+
+    /**
+     * 触发器设计目标
+     */
+    private final ShellTriggerTarget target;
+
+    /**
+     * 获取触发器值
+     *
+     * @return 触发器值
+     */
+    public DBTrigger value() {
+        return value;
+    }
+
+    /**
+     * 构造数据库树触发器节点
+     *
+     * @param trigger  触发器
+     * @param treeView 树视图
+     * @param target   触发器设计目标
+     */
+    public ShellDBTriggerTreeItem(DBTrigger trigger, RichTreeView treeView, ShellTriggerTarget target) {
+        super(treeView);
+        super.setFilterable(true);
+        this.value = trigger;
+        this.target = target;
+        this.setValue(new ShellDBTriggerTreeItemValue(this));
+    }
+
+    @Override
+    public ShellDBTriggersTreeItem parent() {
+        return (ShellDBTriggersTreeItem) super.parent();
+    }
+
+    /**
+     * 获取触发器设计目标
+     *
+     * @return 触发器设计目标
+     */
+    public ShellTriggerTarget target() {
+        return target;
+    }
+
+    /**
+     * 获取触发器名称
+     *
+     * @return 触发器名称
+     */
+    public String triggerName() {
+        return this.value.getName();
+    }
+
+    /**
+     * 获取所属表名称
+     *
+     * @return 表名称
+     */
+    public String tableName() {
+        return this.value.getTableName();
+    }
+
+    @Override
+    public List<MenuItem> getMenuItems() {
+        List<MenuItem> items = new ArrayList<>();
+        items.add(MenuItemHelper.designTrigger(this::design));
+        items.add(MenuItemHelper.renameTrigger(this::rename));
+        items.add(MenuItemHelper.deleteTrigger(this::delete));
+        items.add(MenuItemHelper.separator());
+        items.add(MenuItemHelper.cloneTrigger(this::cloneTrigger));
+        items.add(MenuItemHelper.refreshData(this::refreshTrigger));
+        return items;
+    }
+
+    /**
+     * 设计触发器
+     */
+    private void design() {
+        ShellDBTriggerEventUtil.designTrigger(this.target, this.value);
+    }
+
+    /**
+     * 刷新触发器
+     */
+    private void refreshTrigger() {
+        this.target.reloadTriggers();
+    }
+
+    @Override
+    public void rename() {
+        try {
+            String newName = MessageBox.prompt(I18nHelper.pleaseInputName(), this.triggerName(), this.getWindow());
+            // 名称为null或者跟当前名称相同，则忽略
+            if (newName == null || Objects.equals(newName, this.triggerName())) {
+                return;
+            }
+            // 检查名称
+            if (StringUtil.isBlank(newName)) {
+                MessageBox.warn(I18nHelper.pleaseInputContent(), this.getWindow());
+                return;
+            }
+            String oldName = this.triggerName();
+            this.target.renameTrigger(this.value, newName);
+            // 先记录旧名称再更新节点值，避免异步事件读取到新名称
+            ShellDBTriggerEventUtil.renameTrigger(this.target, this.value, newName);
+            this.value.setName(newName);
+            this.refresh();
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
+    }
+
+    /**
+     * 克隆触发器
+     */
+    private void cloneTrigger() {
+        StageManager.showMask(this.getWindow(), this::doCloneTrigger);
+    }
+
+    /**
+     * 执行克隆触发器
+     */
+    private void doCloneTrigger() {
+        try {
+            String newName = this.triggerName() + DBUtil.genCloneName();
+            this.target.cloneTrigger(this.value, newName);
+            this.target.reloadTriggers();
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
+    }
+
+    @Override
+    public void delete() {
+        if (!MessageBox.confirm(ShellI18nHelper.confirmDeleteTrigger(this.triggerName()), this.getWindow())) {
+            return;
+        }
+        try {
+            this.target.dropTrigger(this.value);
+            ShellDBTriggerEventUtil.dropTrigger(this.target, this.value);
+            super.remove();
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
+    }
+
+    @Override
+    public void onPrimaryDoubleClick() {
+        this.design();
+    }
+}

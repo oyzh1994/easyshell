@@ -1,13 +1,13 @@
-// 已停用：序列节点与序列分组已由 trees/db/object/ShellDBSequenceTreeItem 与 trees/db/group/ShellDBSequenceGroupTreeItem 统一实现，
+// 已停用：序列节点与序列分组已由 trees/db/object/ShellDBSequenceTreeItem 与 trees/db/group/ShellDBSequencesTreeItem 统一实现，
 // 方言直接使用公共实现，本文件整体保留为注释，仅作历史参考，不再参与编译。
 // package cn.oyzh.easyshell.trees.dameng.sequence;
 //
 // import cn.oyzh.easyshell.dameng.ShellDamengClient;
-// import cn.oyzh.easyshell.dameng.sequence.DamengSequence;
+// import cn.oyzh.easyshell.dameng.object.DamengSequence;
 // import cn.oyzh.easyshell.db.info.ShellInfoSequence;
 // import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBSequenceTreeItem;
-// import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+// import cn.oyzh.easyshell.trees.db.value.ShellDBSequenceTreeItemValue;
 // import cn.oyzh.fx.db.DBDialect;
 // import cn.oyzh.fx.db.util.DBUtil;
 // import cn.oyzh.fx.gui.svg.glyph.database.SequenceSVGGlyph;
@@ -21,7 +21,7 @@
 //  * @author oyzh
 //  * @since 2026-09-02
 //  */
-// public class ShellDBSequenceTreeItem<ShellDamengClient> extends ShellDBSequenceTreeItem<ShellDBObjectTreeItemValue, DamengSequence, ShellDamengClient, ShellDBSequenceGroupTreeItem<ShellDamengClient>> {
+// public class ShellDBSequenceTreeItem<ShellDamengClient> extends ShellDBSequenceTreeItem<ShellDBSequenceTreeItemValue, DamengSequence, ShellDamengClient, ShellDBSequencesTreeItem<ShellDamengClient>> {
 //
 //     /**
 //      * 构造Dameng数据库树序列节点
@@ -31,7 +31,7 @@
 //      */
 //     public ShellDBSequenceTreeItem<ShellDamengClient>(DamengSequence sequence, RichTreeView treeView) {
 //         super(treeView, sequence);
-//         this.setValue(new ShellDBObjectTreeItemValue(this, this::sequenceName, SequenceSVGGlyph::new));
+//         this.setValue(new ShellDBSequenceTreeItemValue(this));
 //     }
 //
 //     // 旧实现：已由父类 ShellDBSequenceTreeItem 统一实现，原文注释保留待清理。

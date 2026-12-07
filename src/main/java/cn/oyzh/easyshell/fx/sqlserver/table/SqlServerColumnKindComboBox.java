@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.fx.sqlserver.table;
 //
-//import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
 //import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 //import cn.oyzh.i18n.I18nResourceBundle;
 //import javafx.util.StringConverter;

@@ -3,8 +3,8 @@
 //import cn.oyzh.common.util.CollectionUtil;
 //import cn.oyzh.common.util.StringUtil;
 //import cn.oyzh.fx.db.DBDialect;
-//import cn.oyzh.easyshell.mysql.procedure.MysqlProcedure;
-//import cn.oyzh.easyshell.mysql.routine.MysqlRoutineParam;
+//import cn.oyzh.easyshell.mysql.object.MysqlProcedure;
+//import cn.oyzh.easyshell.mysql.object.MysqlRoutineParam;
 //import cn.oyzh.easyshell.util.mysql.ShellMysqlUtil;
 //
 //import java.util.List;
@@ -25,7 +25,7 @@
 //        if (StringUtil.isNotBlank(procedure.getDefiner())) {
 //            sql += " DEFINER = " + procedure.getDefiner();
 //        }
-//        sql += " PROCEDURE " + DBUtil.wrap(procedure.getName(), DBDialect.MYSQL);
+//        sql += " PROCEDURE " + DBUtil.wrap(procedure.getName(), this.getDialect());
 //        // 参数
 //        sql += " (";
 //        List<MysqlRoutineParam> params = procedure.getParams();

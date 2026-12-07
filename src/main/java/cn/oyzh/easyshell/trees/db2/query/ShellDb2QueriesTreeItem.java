@@ -1,11 +1,11 @@
-// 已停用：查询分组与查询节点已由 trees/db/query 下的 ShellDBQueryGroupTreeItem / ShellDBQueryTreeItem 统一实现，方言直接使用公共实现
+// 已停用：查询分组与查询节点已由 trees/db/query 下的 ShellDBQueriesTreeItem / ShellDBQueryTreeItem 统一实现，方言直接使用公共实现
 // 原实现整体保留为注释，仅作历史参考，不再参与编译。
 //package cn.oyzh.easyshell.trees.db2.query;
 //
 //import cn.oyzh.easyshell.domain.ShellQuery;
 //import cn.oyzh.easyshell.db2.ShellDb2Client;
-//import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
-//import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
+//import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
+//import cn.oyzh.easyshell.trees.db.object.ShellDBQueryTreeItem;
 //import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 //import cn.oyzh.fx.gui.tree.view.RichTreeView;
 //
@@ -15,7 +15,7 @@
 // * @author oyzh
 // * @since 2025-11-06
 // */
-//public class ShellDb2QueriesTreeItem extends ShellDBQueryGroupTreeItem<ShellDb2Client, ShellDb2SchemaTreeItem> {
+//public class ShellDb2QueriesTreeItem extends ShellDBQueriesTreeItem<ShellDb2Client, ShellDb2SchemaTreeItem> {
 //
 //    /**
 //     * 构造Db2数据库树查询类型节点

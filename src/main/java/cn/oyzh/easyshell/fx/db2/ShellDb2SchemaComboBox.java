@@ -2,7 +2,7 @@
 //
 //import cn.oyzh.common.util.CollectionUtil;
 //import cn.oyzh.easyshell.db2.ShellDb2Client;
-//import cn.oyzh.easyshell.db2.schema.Db2Schema;
+//import cn.oyzh.easyshell.db2.object.Db2Schema;
 //import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 //
 //import java.util.List;

@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.postgresql.generator.procedure;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.postgresql.procedure.PostgresqlProcedure;
-import cn.oyzh.easyshell.postgresql.routine.PostgresqlRoutineParam;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlProcedure;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlRoutineParam;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
@@ -20,6 +20,10 @@ import java.util.Locale;
  * @since 2026-11-06
  */
 public class PostgresqlProcedureAlertSqlGenerator extends DBSqlGenerator {
+    public PostgresqlProcedureAlertSqlGenerator( ) {
+        super(DBDialect.POSTGRESQL);
+    }
+
 
     /**
      * 生成SQL片段
@@ -29,7 +33,7 @@ public class PostgresqlProcedureAlertSqlGenerator extends DBSqlGenerator {
     private void _generate(DBProcedureAlertParam<?> param) {
         PostgresqlProcedure procedure = (PostgresqlProcedure) param.getProcedure();
         String schema = StringUtil.isNotBlank(procedure.getSchema()) ? procedure.getSchema() : param.getSchema();
-        String fullName = DBUtil.wrap(schema, procedure.getName(), DBDialect.POSTGRESQL);
+        String fullName = DBUtil.wrap(schema, procedure.getName(), this.getDialect());
         String definition = procedure.getDefinition();
 
         // PostgreSQL删除后重建，兼容不支持CREATE OR REPLACE PROCEDURE的版本
@@ -95,7 +99,7 @@ public class PostgresqlProcedureAlertSqlGenerator extends DBSqlGenerator {
             }
         }
         if (StringUtil.isNotBlank(param.getName())) {
-            builder.append(DBUtil.wrap(param.getName(), DBDialect.POSTGRESQL)).append(" ");
+            builder.append(DBUtil.wrap(param.getName(), this.getDialect())).append(" ");
         }
         builder.append(this.typeDefinition(param));
         return builder.toString().trim();
@@ -113,13 +117,13 @@ public class PostgresqlProcedureAlertSqlGenerator extends DBSqlGenerator {
             return "";
         }
         StringBuilder builder = new StringBuilder(type);
-        if (DBColumnFieldManager.supportSize(DBDialect.POSTGRESQL, type) && param.getSize() != null) {
+        if (DBColumnFieldManager.supportSize(this.getDialect(), type) && param.getSize() != null) {
             builder.append("(").append(param.getSize());
-            if (DBColumnFieldManager.supportDigits(DBDialect.POSTGRESQL, type) && param.getDigits() != null) {
+            if (DBColumnFieldManager.supportDigits(this.getDialect(), type) && param.getDigits() != null) {
                 builder.append(",").append(param.getDigits());
             }
             builder.append(")");
-        } else if (DBColumnFieldManager.supportValue(DBDialect.POSTGRESQL, type) && param.getValue() != null) {
+        } else if (DBColumnFieldManager.supportValue(this.getDialect(), type) && param.getValue() != null) {
             builder.append("(").append(param.getValue()).append(")");
         }
         return builder.toString();

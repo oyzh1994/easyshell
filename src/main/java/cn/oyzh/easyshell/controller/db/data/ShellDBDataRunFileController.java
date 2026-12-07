@@ -23,7 +23,6 @@ import cn.oyzh.fx.plus.util.Counter;
 import cn.oyzh.fx.plus.window.FXStageStyle;
 import cn.oyzh.fx.plus.window.StageAttribute;
 import cn.oyzh.i18n.I18nHelper;
-import cn.oyzh.i18n.I18nResourceBundle;
 import javafx.fxml.FXML;
 import javafx.stage.WindowEvent;
 
@@ -260,6 +259,6 @@ public class ShellDBDataRunFileController extends AbstractShellDBDataController 
 
     @Override
     public String getViewTitle() {
-        return I18nResourceBundle.i18nString("shell.db.runFile");
+        return ShellI18nHelper.shellDbRunFile();
     }
 }

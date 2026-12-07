@@ -1,4 +1,4 @@
-// 已停用：本节点值已由公共 ShellDBObjectTreeItemValue / ShellDBObjectGroupTreeItemValue / ShellDBRootTreeItemValue / ShellDBScopeTreeItemValue 统一承载，
+// 已停用：本节点值已由公共 ShellDBTableTreeItemValue / ShellDBObjectGroupTreeItemValue / ShellDBRootTreeItemValue / ShellDBScopeTreeItemValue 统一承载，
 // 原实现整体保留为注释，仅作历史参考，不再参与编译。
 //package cn.oyzh.easyshell.trees.dameng.table;
 //
@@ -14,20 +14,20 @@
 // * @author oyzh
 // * @since 2025-11-06
 // */
-//public class ShellDBTableGroupTreeItem<ShellDamengClient>Value extends RichTreeItemValue {
+//public class ShellDBTablesTreeItem<ShellDamengClient>Value extends RichTreeItemValue {
 //
 //    /**
 //     * 构造达梦数据库树表类型节点值
 //     *
 //     * @param item 表类型节点
 //     */
-//    public ShellDBTableGroupTreeItem<ShellDamengClient>Value(ShellDBTableGroupTreeItem<ShellDamengClient> item) {
+//    public ShellDBTablesTreeItem<ShellDamengClient>Value(ShellDBTablesTreeItem<ShellDamengClient> item) {
 //        super(item);
 //    }
 //
 //    @Override
-//    public ShellDBTableGroupTreeItem<ShellDamengClient> item() {
-//        return (ShellDBTableGroupTreeItem<ShellDamengClient>) super.item();
+//    public ShellDBTablesTreeItem<ShellDamengClient> item() {
+//        return (ShellDBTablesTreeItem<ShellDamengClient>) super.item();
 //    }
 //
 //    @Override

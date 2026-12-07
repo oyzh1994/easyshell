@@ -2,11 +2,11 @@
 //
 //import cn.oyzh.fx.db.column.DBColumns;
 //import cn.oyzh.fx.db.param.DBTableCreateParam;
-//import cn.oyzh.easyshell.db2.column.Db2Column;
-//import cn.oyzh.easyshell.db2.check.Db2Check;
-//import cn.oyzh.easyshell.db2.index.Db2Index;
-//import cn.oyzh.easyshell.db2.trigger.Db2Trigger;
-//import cn.oyzh.easyshell.db2.foreignKey.Db2ForeignKey;
+//import cn.oyzh.easyshell.db2.object.Db2Column;
+//import cn.oyzh.easyshell.db2.object.Db2Check;
+//import cn.oyzh.easyshell.db2.object.Db2Index;
+//import cn.oyzh.easyshell.db2.object.Db2Trigger;
+//import cn.oyzh.easyshell.db2.object.Db2ForeignKey;
 //import cn.oyzh.fx.db.object.DBObjects;
 //
 ///**

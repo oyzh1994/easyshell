@@ -4,7 +4,6 @@ import cn.oyzh.easyshell.fx.svg.glyph.SubscribeSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.i18n.I18nHelper;
-import cn.oyzh.i18n.I18nResourceBundle;
 
 /**
  * redis订阅节点值
@@ -31,7 +30,7 @@ public class ShellValkeySubscribeTreeItemValue extends RichTreeItemValue {
 
     @Override
     public String name() {
-        return I18nHelper.subscribe() + "/" + I18nResourceBundle.i18nString("base.publish");
+        return I18nHelper.subscribePublishSlash();
     }
 
     @Override

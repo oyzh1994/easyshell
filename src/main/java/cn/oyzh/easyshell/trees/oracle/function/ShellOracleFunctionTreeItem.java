@@ -4,9 +4,9 @@
 //
 // import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 // import cn.oyzh.easyshell.oracle.ShellOracleClient;
-// import cn.oyzh.easyshell.oracle.function.OracleFunction;
+// import cn.oyzh.easyshell.oracle.object.OracleFunction;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
-// import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+// import cn.oyzh.easyshell.trees.db.value.ShellDBFunctionTreeItemValue;
 // import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 // import cn.oyzh.easyshell.util.ShellI18nHelper;
 // import cn.oyzh.fx.db.DBDialect;
@@ -21,7 +21,7 @@
 //  * @author oyzh
 //  * @since 2026-09-02
 //  */
-// public class ShellDBFunctionTreeItem<ShellOracleClient> extends ShellDBFunctionTreeItem<ShellDBObjectTreeItemValue, OracleFunction, ShellOracleClient, ShellDBFunctionGroupTreeItem<ShellOracleClient>> {
+// public class ShellDBFunctionTreeItem<ShellOracleClient> extends ShellDBFunctionTreeItem<ShellDBFunctionTreeItemValue, OracleFunction, ShellOracleClient, ShellDBFunctionsTreeItem<ShellOracleClient>> {
 //
 //     /**
 //      * 构造Oracle数据库树函数节点
@@ -31,7 +31,7 @@
 //      */
 //     public ShellDBFunctionTreeItem<ShellOracleClient>(OracleFunction function, RichTreeView treeView) {
 //         super(treeView, function);
-//         this.setValue(new ShellDBObjectTreeItemValue(this, this::functionName, FunctionSVGGlyph::new));
+//         this.setValue(new ShellDBFunctionTreeItemValue(this));
 //     }
 //
 //     // 旧实现：已由父类 ShellDBFunctionTreeItem 统一实现，原文注释保留待清理。

@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.fx.sqlite;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.gui.text.field.ChooseTextField;
 import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import cn.oyzh.fx.plus.window.StageManager;
-import cn.oyzh.i18n.I18nResourceBundle;
 
 import java.io.File;
 
@@ -26,7 +26,7 @@ public class SQLiteDatabaseFileField extends ChooseTextField {
      * 选择数据库文件。SQLite 文件可以使用任意扩展名或不使用扩展名。
      */
     public void selectDatabaseFile() {
-        File file = FXChooserHelper.choose(I18nResourceBundle.i18nString("shell.sqlite.openFileTitle"), this.getWindow());
+        File file = FXChooserHelper.choose(ShellI18nHelper.shellSqliteOpenFileTitle(), this.getWindow());
         if (file != null) {
             this.setText(file.getAbsolutePath());
             this.setTipText(file.getAbsolutePath());

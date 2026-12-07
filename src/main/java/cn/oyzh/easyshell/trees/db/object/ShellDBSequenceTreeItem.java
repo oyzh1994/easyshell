@@ -6,9 +6,9 @@ import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceEventUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBSequenceGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBSequencesTreeItem;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBScopeTarget;
-import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.value.ShellDBSequenceTreeItemValue;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
@@ -40,7 +40,7 @@ import cn.oyzh.fx.db.param.DBRenameParam;
  * @since 2026-12-02
  */
 public class ShellDBSequenceTreeItem<C extends ShellBaseClient & DBClient>
-        extends ShellDBTreeItem<ShellDBObjectTreeItemValue, C> {
+        extends ShellDBTreeItem<ShellDBSequenceTreeItemValue, C> {
 
     /**
      * 序列对象
@@ -56,7 +56,7 @@ public class ShellDBSequenceTreeItem<C extends ShellBaseClient & DBClient>
     public ShellDBSequenceTreeItem(DBSequence value, RichTreeView treeView) {
         super(treeView);
         this.value = value;
-        this.setValue(new ShellDBObjectTreeItemValue(this, this::sequenceName, SequenceSVGGlyph::new));
+        this.setValue(new ShellDBSequenceTreeItemValue(this));
     }
 
     /**
@@ -70,8 +70,8 @@ public class ShellDBSequenceTreeItem<C extends ShellBaseClient & DBClient>
 
     @SuppressWarnings("unchecked")
     @Override
-    public ShellDBSequenceGroupTreeItem<C> parent() {
-        return (ShellDBSequenceGroupTreeItem<C>) (Object) this.getParent();
+    public ShellDBSequencesTreeItem<C> parent() {
+        return (ShellDBSequencesTreeItem<C>) (Object) this.getParent();
     }
 
     /**

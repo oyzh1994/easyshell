@@ -13,7 +13,7 @@
 //import cn.oyzh.easyshell.fx.db.ShellDBDatabaseComboBox;
 //import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 //import cn.oyzh.easyshell.mysql.column.MysqlSelectColumnParam;
-//import cn.oyzh.easyshell.mysql.table.MysqlTable;
+//import cn.oyzh.easyshell.mysql.object.MysqlTable;
 //import cn.oyzh.fx.db.data.ui.DBDataDateTextFiled;
 //import cn.oyzh.fx.db.data.ui.DBDataFieldSeparatorComboBox;
 //import cn.oyzh.fx.db.data.ui.DBDataRecordSeparatorComboBox;

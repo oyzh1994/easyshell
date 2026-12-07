@@ -6,11 +6,11 @@
 //import cn.oyzh.easyshell.domain.ShellQuery;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
-//import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 //import cn.oyzh.easyshell.postgresql.record.DBRecordDeleteParam<?>;
 //import cn.oyzh.easyshell.postgresql.record.DBRecordInsertParam<?>;
-//import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
-//import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordPrimaryKey;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlRecord;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlRecordPrimaryKey;
 //import cn.oyzh.easyshell.postgresql.record.DBRecordUpdateParam<?>;
 //import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlExecuteResult;
 //import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;

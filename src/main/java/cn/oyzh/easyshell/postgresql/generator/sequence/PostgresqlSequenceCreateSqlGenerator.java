@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.postgresql.generator.sequence;
 
-import cn.oyzh.easyshell.postgresql.sequence.PostgresqlSequence;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlSequence;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;
@@ -13,6 +13,10 @@ import cn.oyzh.fx.db.util.DBUtil;
  * @since 2026-11-06
  */
 public class PostgresqlSequenceCreateSqlGenerator extends DBSqlGenerator {
+    public PostgresqlSequenceCreateSqlGenerator( ) {
+        super(DBDialect.POSTGRESQL);
+    }
+
 
     /**
      * 生成SQL片段
@@ -22,7 +26,7 @@ public class PostgresqlSequenceCreateSqlGenerator extends DBSqlGenerator {
     private void _generate(DBSequenceCreateParam<?> param) {
         PostgresqlSequence sequence = (PostgresqlSequence) param.getSequence();
         this.sqlBuilder.append("CREATE SEQUENCE ");
-        this.sqlBuilder.append(DBUtil.wrap(sequence.getSchema(), sequence.getName(), DBDialect.POSTGRESQL));
+        this.sqlBuilder.append(DBUtil.wrap(sequence.getSchema(), sequence.getName(), this.getDialect()));
         // 参数
         if (sequence.getIncrementBy() != null) {
             this.sqlBuilder.append(" INCREMENT BY ").append(sequence.getIncrementBy());

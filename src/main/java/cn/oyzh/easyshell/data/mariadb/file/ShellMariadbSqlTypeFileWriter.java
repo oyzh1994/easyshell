@@ -5,7 +5,7 @@ import cn.oyzh.fx.db.column.DBColumns;
 //import cn.oyzh.common.file.LineFileWriter;
 //import cn.oyzh.common.util.HexUtil;
 //import cn.oyzh.common.util.TextUtil;
-//import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
+//import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
 //import cn.oyzh.easyshell.util.mariadb.ShellMariadbDataUtil;
 //import DBColumns<MariadbColumn>;
 //import cn.oyzh.fx.db.DBDialect;

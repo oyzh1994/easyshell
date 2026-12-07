@@ -3,10 +3,10 @@ import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.fx.db.column.DBColumns;
 
-import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
+import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
 import cn.oyzh.easyshell.mariadb.generator.table.MariadbTableAlertSqlGenerator;
 import cn.oyzh.easyshell.mariadb.generator.table.MariadbTableCreateSqlGenerator;
-import cn.oyzh.easyshell.mariadb.table.MariadbTable;
+import cn.oyzh.easyshell.mariadb.object.MariadbTable;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbColumnUtil;
 import org.junit.Before;
 import org.junit.Test;

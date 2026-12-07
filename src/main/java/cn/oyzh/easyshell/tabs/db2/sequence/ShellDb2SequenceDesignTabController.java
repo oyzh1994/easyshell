@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.tabs.db2.sequence;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.generator.sequence.Db2SequenceAlertSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.sequence.Db2SequenceCreateSqlGenerator;
-import cn.oyzh.easyshell.db2.sequence.Db2Sequence;
+import cn.oyzh.easyshell.db2.object.Db2Sequence;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;

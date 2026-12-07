@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.postgresql.generator.routine;
 
-import cn.oyzh.easyshell.postgresql.function.PostgresqlFunction;
+import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlFunction;
 import cn.oyzh.easyshell.postgresql.generator.function.PostgresqlFunctionCreateSqlGenerator;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
@@ -12,6 +13,10 @@ import cn.oyzh.fx.db.param.DBFunctionCreateParam;
  * @since 2024/08/09
  */
 public class PostgresqlFunctionSqlGenerator extends DBSqlGenerator {
+    public PostgresqlFunctionSqlGenerator( ) {
+        super(DBDialect.POSTGRESQL);
+    }
+
 
     /**
      * 生成SQL片段

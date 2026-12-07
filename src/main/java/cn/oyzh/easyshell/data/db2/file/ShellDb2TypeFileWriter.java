@@ -5,7 +5,7 @@
 //import cn.oyzh.common.util.CollectionUtil;
 //import cn.oyzh.common.util.HexUtil;
 //import cn.oyzh.common.util.TextUtil;
-//import cn.oyzh.easyshell.db2.column.Db2Column;
+//import cn.oyzh.easyshell.db2.object.Db2Column;
 //import cn.oyzh.easyshell.util.db2.ShellDb2DataUtil;
 //import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 //import cn.oyzh.fx.db.data.file.DBDataTypeFileWriter;

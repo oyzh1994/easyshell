@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.fx.h2.table;
 //
 //import cn.oyzh.common.util.CollectionUtil;
-//import cn.oyzh.easyshell.h2.column.H2Column;
+//import cn.oyzh.easyshell.h2.object.H2Column;
 //import cn.oyzh.fx.gui.text.field.SelectTextFiled;
 //
 //import java.util.Objects;

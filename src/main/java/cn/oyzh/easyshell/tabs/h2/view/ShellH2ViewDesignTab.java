@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.h2.view;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.h2.view.H2View;
+import cn.oyzh.easyshell.h2.object.H2View;
 import cn.oyzh.easyshell.tabs.h2.ShellH2BaseTab;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.fx.gui.svg.glyph.database.ViewSVGGlyph;

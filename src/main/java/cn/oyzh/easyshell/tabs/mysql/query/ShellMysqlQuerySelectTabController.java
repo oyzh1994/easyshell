@@ -6,11 +6,11 @@
 //import cn.oyzh.easyshell.domain.ShellQuery;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
-//import cn.oyzh.easyshell.mysql.column.MysqlColumn;
+//import cn.oyzh.easyshell.mysql.object.MysqlColumn;
 //import cn.oyzh.easyshell.mysql.record.DBRecordDeleteParam<?>;
 //import cn.oyzh.easyshell.mysql.record.DBRecordInsertParam<?>;
-//import cn.oyzh.easyshell.mysql.record.MysqlRecord;
-//import cn.oyzh.easyshell.mysql.record.MysqlRecordPrimaryKey;
+//import cn.oyzh.easyshell.mysql.object.MysqlRecord;
+//import cn.oyzh.easyshell.mysql.object.MysqlRecordPrimaryKey;
 //import cn.oyzh.easyshell.mysql.record.DBRecordUpdateParam<?>;
 //import cn.oyzh.easyshell.query.mysql.ShellMysqlExecuteResult;
 //import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;

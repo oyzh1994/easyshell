@@ -3,8 +3,8 @@
 //
 //import cn.oyzh.common.util.CollectionUtil;
 //import cn.oyzh.common.util.StringUtil;
-//import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-//import cn.oyzh.easyshell.mariadb.index.MariadbIndex;
+//import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
+//import cn.oyzh.easyshell.mariadb.object.MariadbIndex;
 //import cn.oyzh.fx.db.index.DBIndexColumn;
 //import cn.oyzh.fx.gui.text.field.NumberTextField;
 //import cn.oyzh.fx.plus.controls.box.FXHBox;

@@ -2,9 +2,9 @@ package cn.oyzh.easyshell.query.dameng;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengHelper;
-import cn.oyzh.easyshell.dameng.column.DamengColumn;
+import cn.oyzh.easyshell.dameng.object.DamengColumn;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.easyshell.dameng.record.DamengRecord;
+import cn.oyzh.easyshell.dameng.object.DamengRecord;
 import cn.oyzh.easyshell.util.dameng.ShellDamengDataUtil;
 import cn.oyzh.fx.db.query.DBExecuteResult;
 

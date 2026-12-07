@@ -4,9 +4,9 @@
 //
 // import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 // import cn.oyzh.easyshell.mysql.ShellMysqlClient;
-// import cn.oyzh.easyshell.mysql.procedure.MysqlProcedure;
+// import cn.oyzh.easyshell.mysql.object.MysqlProcedure;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
-// import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+// import cn.oyzh.easyshell.trees.db.value.ShellDBProcedureTreeItemValue;
 // import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 // import cn.oyzh.fx.db.util.DBUtil;
 // import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
@@ -19,7 +19,7 @@
 //  * @author oyzh
 //  * @since 2025-11-06
 //  */
-// public class ShellDBProcedureTreeItem<ShellMysqlClient> extends ShellDBProcedureTreeItem<ShellDBObjectTreeItemValue, MysqlProcedure, ShellMysqlClient, ShellDBProcedureGroupTreeItem<ShellMysqlClient>> {
+// public class ShellDBProcedureTreeItem<ShellMysqlClient> extends ShellDBProcedureTreeItem<ShellDBProcedureTreeItemValue, MysqlProcedure, ShellMysqlClient, ShellDBProceduresTreeItem<ShellMysqlClient>> {
 //
 //     /**
 //      * 构造过程节点
@@ -29,7 +29,7 @@
 //      */
 //     public ShellDBProcedureTreeItem<ShellMysqlClient>(MysqlProcedure procedure, RichTreeView treeView) {
 //         super(treeView, procedure);
-//         this.setValue(new ShellDBObjectTreeItemValue(this, this::procedureName, ProcedureSVGGlyph::new));
+//         this.setValue(new ShellDBProcedureTreeItemValue(this));
 //     }
 //
 //     // 旧实现：已由父类 ShellDBProcedureTreeItem 统一实现，原文注释保留待清理。

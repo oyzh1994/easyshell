@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.oracle.generator.view;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleHelper;
-import cn.oyzh.easyshell.oracle.view.OracleView;
+import cn.oyzh.easyshell.oracle.object.OracleView;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBViewAlertParam;
@@ -17,6 +17,10 @@ import java.util.List;
  * @since 2026-09-02
  */
 public class OracleViewAlertSqlGenerator extends DBSqlGenerator {
+    public OracleViewAlertSqlGenerator( ) {
+        super(DBDialect.ORACLE);
+    }
+
 
     /**
      * 生成SQL片段
@@ -28,7 +32,7 @@ public class OracleViewAlertSqlGenerator extends DBSqlGenerator {
         OracleView view = (OracleView) param.getView();
         String schema = param.getSchema();
         String viewName = param.getViewName();
-        String viewFullName = DBUtil.wrap(schema, viewName, DBDialect.ORACLE);
+        String viewFullName = DBUtil.wrap(schema, viewName, this.getDialect());
 
         this.sqlBuilder.append("CREATE OR REPLACE ");
         this.sqlBuilder.append(" VIEW ")
@@ -52,7 +56,7 @@ public class OracleViewAlertSqlGenerator extends DBSqlGenerator {
             builder.append("COMMENT ON TABLE ")
                     .append(viewFullName)
                     .append(" IS ")
-                    .append(DBUtil.wrapData(view.getComment(), DBDialect.ORACLE)).append(";");
+                    .append(DBUtil.wrapData(view.getComment(), this.getDialect())).append(";");
             this.sqlList.add(builder.toString());
         }
     }

@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.mysql.generator.view;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.mysql.view.MysqlView;
+import cn.oyzh.easyshell.mysql.object.MysqlView;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBViewAlertParam;
@@ -14,6 +14,10 @@ import cn.oyzh.fx.db.util.DBUtil;
  * @since 2026-08-28
  */
 public class MysqlViewAlertSqlGenerator extends DBSqlGenerator {
+
+    public MysqlViewAlertSqlGenerator( ) {
+        super(DBDialect.MYSQL);
+    }
 
     /**
      * 生成SQL片段
@@ -37,7 +41,7 @@ public class MysqlViewAlertSqlGenerator extends DBSqlGenerator {
                     .append(view.getSecurityType());
         }
         this.sqlBuilder.append(" VIEW ")
-                .append(DBUtil.wrap(dbName, view.getName(), DBDialect.MYSQL))
+                .append(DBUtil.wrap(dbName, view.getName(), this.getDialect()))
                 .append(" AS \n")
                 .append(view.getDefinition())
                 .append("\n");

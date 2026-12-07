@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.query.db2;
 
-import cn.oyzh.easyshell.db2.column.Db2Column;
+import cn.oyzh.easyshell.db2.object.Db2Column;
 import cn.oyzh.easyshell.util.db2.ShellDb2DataUtil;
 
 import java.sql.Connection;

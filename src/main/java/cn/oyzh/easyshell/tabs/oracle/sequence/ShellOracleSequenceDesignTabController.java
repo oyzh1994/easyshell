@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.tabs.oracle.sequence;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.oracle.generator.sequence.OracleSequenceAlertSqlGenerator;
 import cn.oyzh.easyshell.oracle.generator.sequence.OracleSequenceCreateSqlGenerator;
-import cn.oyzh.easyshell.oracle.sequence.OracleSequence;
+import cn.oyzh.easyshell.oracle.object.OracleSequence;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;

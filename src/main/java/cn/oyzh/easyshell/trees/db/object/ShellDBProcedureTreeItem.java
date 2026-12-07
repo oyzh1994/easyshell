@@ -6,9 +6,9 @@ import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureEventUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBProcedureGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBProceduresTreeItem;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBScopeTarget;
-import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.value.ShellDBProcedureTreeItemValue;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.routine.DBProcedure;
@@ -39,7 +39,7 @@ import cn.oyzh.fx.db.param.DBRenameParam;
  * @since 2026-12-02
  */
 public class ShellDBProcedureTreeItem<C extends ShellBaseClient & DBClient>
-        extends ShellDBTreeItem<ShellDBObjectTreeItemValue, C> {
+        extends ShellDBTreeItem<ShellDBProcedureTreeItemValue, C> {
 
     /**
      * 过程对象
@@ -55,7 +55,7 @@ public class ShellDBProcedureTreeItem<C extends ShellBaseClient & DBClient>
     public ShellDBProcedureTreeItem(DBProcedure value, RichTreeView treeView) {
         super(treeView);
         this.value = value;
-        this.setValue(new ShellDBObjectTreeItemValue(this, this::procedureName, ProcedureSVGGlyph::new));
+        this.setValue(new ShellDBProcedureTreeItemValue(this));
     }
 
     /**
@@ -69,8 +69,8 @@ public class ShellDBProcedureTreeItem<C extends ShellBaseClient & DBClient>
 
     @SuppressWarnings("unchecked")
     @Override
-    public ShellDBProcedureGroupTreeItem<C> parent() {
-        return (ShellDBProcedureGroupTreeItem<C>) (Object) this.getParent();
+    public ShellDBProceduresTreeItem<C> parent() {
+        return (ShellDBProceduresTreeItem<C>) (Object) this.getParent();
     }
 
     /**

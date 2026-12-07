@@ -3,7 +3,7 @@
 ////package cn.oyzh.easyshell.data.sqlserver.ui;
 ////
 ////import cn.oyzh.common.util.CollectionUtil;
-////import cn.oyzh.easyshell.sqlserver.procedure.SqlServerProcedure;
+////import cn.oyzh.easyshell.sqlserver.object.SqlServerProcedure;
 ////import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 ////import cn.oyzh.fx.db.data.ui.DBDataTransportObjectListView;
 ////

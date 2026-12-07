@@ -3,8 +3,8 @@
 //
 //import cn.oyzh.common.util.CollectionUtil;
 //import cn.oyzh.common.util.StringUtil;
-//import cn.oyzh.easyshell.db2.column.Db2Column;
-//import cn.oyzh.easyshell.db2.index.Db2Index;
+//import cn.oyzh.easyshell.db2.object.Db2Column;
+//import cn.oyzh.easyshell.db2.object.Db2Index;
 //import cn.oyzh.fx.db.index.DBIndexColumn;
 //import cn.oyzh.fx.plus.controls.box.FXHBox;
 //import cn.oyzh.fx.plus.controls.combo.FXComboBox;

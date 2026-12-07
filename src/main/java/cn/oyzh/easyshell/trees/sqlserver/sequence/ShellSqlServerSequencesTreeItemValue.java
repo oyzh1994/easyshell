@@ -1,4 +1,4 @@
-// 已停用：本节点值已由公共 ShellDBObjectTreeItemValue / ShellDBObjectGroupTreeItemValue / ShellDBRootTreeItemValue / ShellDBScopeTreeItemValue 统一承载，
+// 已停用：本节点值已由公共 ShellDBSequenceTreeItemValue / ShellDBObjectGroupTreeItemValue / ShellDBRootTreeItemValue / ShellDBScopeTreeItemValue 统一承载，
 // 原实现整体保留为注释，仅作历史参考，不再参与编译。
 //package cn.oyzh.easyshell.trees.sqlserver.sequence;
 //
@@ -14,20 +14,20 @@
 // * @author oyzh
 // * @since 2025-11-06
 // */
-//public class ShellDBSequenceGroupTreeItem<ShellSqlServerClient>Value extends RichTreeItemValue {
+//public class ShellDBSequencesTreeItem<ShellSqlServerClient>Value extends RichTreeItemValue {
 //
 //    /**
 //     * 构造SqlServer数据库树序列类型节点值
 //     *
 //     * @param item 序列类型节点
 //     */
-//    public ShellDBSequenceGroupTreeItem<ShellSqlServerClient>Value(ShellDBSequenceGroupTreeItem<ShellSqlServerClient> item) {
+//    public ShellDBSequencesTreeItem<ShellSqlServerClient>Value(ShellDBSequencesTreeItem<ShellSqlServerClient> item) {
 //        super(item);
 //    }
 //
 //    @Override
-//    public ShellDBSequenceGroupTreeItem<ShellSqlServerClient> item() {
-//        return (ShellDBSequenceGroupTreeItem<ShellSqlServerClient>) super.item();
+//    public ShellDBSequencesTreeItem<ShellSqlServerClient> item() {
+//        return (ShellDBSequencesTreeItem<ShellSqlServerClient>) super.item();
 //    }
 //
 //    @Override

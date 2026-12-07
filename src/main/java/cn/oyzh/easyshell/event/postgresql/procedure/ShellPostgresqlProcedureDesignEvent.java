@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.event.postgresql.procedure;
 //
-//import cn.oyzh.easyshell.postgresql.procedure.PostgresqlProcedure;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlProcedure;
 //import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 //import cn.oyzh.event.Event;
 //

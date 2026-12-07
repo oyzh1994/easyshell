@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.postgresql.generator.sequence;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.postgresql.sequence.PostgresqlSequence;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlSequence;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBSequenceAlertParam;
@@ -16,6 +16,10 @@ import java.util.List;
  * @since 2026-10-21
  */
 public class PostgresqlSequenceAlertSqlGenerator extends DBSqlGenerator {
+    public PostgresqlSequenceAlertSqlGenerator( ) {
+        super(DBDialect.POSTGRESQL);
+    }
+
 
     /**
      * 生成SQL片段
@@ -25,7 +29,7 @@ public class PostgresqlSequenceAlertSqlGenerator extends DBSqlGenerator {
     private void _generate(DBSequenceAlertParam<?> param) {
         PostgresqlSequence sequence = (PostgresqlSequence) param.getSequence();
         this.sqlBuilder.append("ALTER SEQUENCE ");
-        this.sqlBuilder.append(DBUtil.wrap(sequence.getSchema(), sequence.getName(), DBDialect.POSTGRESQL));
+        this.sqlBuilder.append(DBUtil.wrap(sequence.getSchema(), sequence.getName(), this.getDialect()));
         int len = this.sqlBuilder.length();
         // 参数
         if (sequence.getIncrementBy() != null) {

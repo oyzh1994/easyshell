@@ -2,11 +2,11 @@ package cn.oyzh.easyshell.db.type;
 
 import cn.oyzh.easyshell.event.db.type.ShellDBTypeRenamedEvent;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
-import cn.oyzh.easyshell.tabs.db.type.ShellTypeDesignTabController;
+import cn.oyzh.easyshell.tabs.db.ShellDBTypeDesignTabController;
 import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
 import cn.oyzh.easyshell.trees.oracle.ShellOracleTreeView;
-import cn.oyzh.easyshell.trees.type.ShellTypeTreeItem;
-import cn.oyzh.easyshell.trees.type.ShellTypesTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBTypeTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTypesTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.type.DBType;
@@ -175,14 +175,14 @@ public class ShellTypeSharedTest {
         runOnFx(() -> {
             RichTreeView view = new ShellOracleTreeView();
             ShellTypeTarget target = new TestTarget();
-            ShellTypeTreeItem item = new ShellTypeTreeItem(new TestType("T_ADDRESS", "OBJECT"), view, target);
+            ShellDBTypeTreeItem item = new ShellDBTypeTreeItem(new TestType("T_ADDRESS", "OBJECT"), view, target);
             // 类型不隶属于表，直接展示名称
             assertEquals("T_ADDRESS", item.getValue().name());
             assertEquals(" (OBJECT)", item.getValue().extra());
             assertEquals("T_ADDRESS", item.typeName());
             assertEquals("OBJECT", item.objectType());
             // 无对象类型时不展示附加信息
-            ShellTypeTreeItem item1 = new ShellTypeTreeItem(new TestType("T_ADDRESS", null), view, target);
+            ShellDBTypeTreeItem item1 = new ShellDBTypeTreeItem(new TestType("T_ADDRESS", null), view, target);
             assertNull(item1.getValue().extra());
         });
     }
@@ -196,7 +196,7 @@ public class ShellTypeSharedTest {
     public void typeListNodeKeepsLazyCount() throws Throwable {
         runOnFx(() -> {
             RichTreeView view = new ShellOracleTreeView();
-            ShellTypesTreeItem item = new ShellTypesTreeItem(view, new TestTarget());
+            ShellDBTypesTreeItem item = new ShellDBTypesTreeItem(view, new TestTarget());
             // 未加载时不展示数量，也不访问数据库
             assertNull(item.getTypeSize());
             assertNull(item.getValue().extra());
@@ -215,13 +215,13 @@ public class ShellTypeSharedTest {
         CountDownLatch done = new CountDownLatch(1);
         Platform.runLater(() -> {
             try {
-                FXMLResult result = FXMLLoaderExt.loadFromUrl("/tabs/db/type/shellTypeDesignTab.fxml");
+                FXMLResult result = FXMLLoaderExt.loadFromUrl("/tabs/db/type/shellDBTypeDesignTab.fxml");
                 assertNotNull(result.getNode());
-                ShellTypeDesignTabController controller =
-                        (ShellTypeDesignTabController) result.getController();
+                ShellDBTypeDesignTabController controller =
+                        (ShellDBTypeDesignTabController) result.getController();
                 assertNotNull(controller);
                 // 只提供一个定义编辑器
-                Field field = ShellTypeDesignTabController.class.getDeclaredField("definition");
+                Field field = ShellDBTypeDesignTabController.class.getDeclaredField("definition");
                 field.setAccessible(true);
                 assertTrue(field.get(controller) instanceof ShellDBEditor);
             } catch (Throwable ex) {
@@ -316,10 +316,10 @@ public class ShellTypeSharedTest {
     @Test
     public void allTypeModelsImplementDBTypeDefinition() {
         List<DBType> types = List.of(
-                new cn.oyzh.easyshell.oracle.type.OracleTypeDefinition(),
-                new cn.oyzh.easyshell.postgresql.type.PostgresqlTypeDefinition(),
-                new cn.oyzh.easyshell.sqlserver.type.SqlServerTypeDefinition(),
-                new cn.oyzh.easyshell.dameng.type.DamengTypeDefinition()
+                new cn.oyzh.easyshell.oracle.object.OracleTypeDefinition(),
+                new cn.oyzh.easyshell.postgresql.object.PostgresqlTypeDefinition(),
+                new cn.oyzh.easyshell.sqlserver.object.SqlServerTypeDefinition(),
+                new cn.oyzh.easyshell.dameng.object.DamengTypeDefinition()
         );
         for (DBType type : types) {
             type.setName("T_ADDRESS");
@@ -435,7 +435,7 @@ public class ShellTypeSharedTest {
     public void typeMenuOrderMatchesFunctionAndView() throws Throwable {
         runOnFx(() -> {
             RichTreeView view = new ShellMysqlTreeView();
-            ShellTypeTreeItem item = new ShellTypeTreeItem(new TestType("T_OLD", "OBJECT"), view, new TestTarget());
+            ShellDBTypeTreeItem item = new ShellDBTypeTreeItem(new TestType("T_OLD", "OBJECT"), view, new TestTarget());
             List<MenuItem> items = item.getMenuItems();
             assertEquals(6, items.size());
             assertEquals(ShellI18nHelper.designType(), items.get(0).getText());

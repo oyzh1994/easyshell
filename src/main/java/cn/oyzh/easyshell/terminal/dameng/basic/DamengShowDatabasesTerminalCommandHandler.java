@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.terminal.dameng.basic;
 //
-//import cn.oyzh.easyshell.dameng.schema.DamengSchema;
+//import cn.oyzh.easyshell.dameng.object.DamengSchema;
 //import cn.oyzh.easyshell.terminal.dameng.DamengTerminalCommandHandler;
 //import cn.oyzh.easyshell.terminal.dameng.DamengTerminalPane;
 //import cn.oyzh.fx.terminal.command.TerminalCommand;

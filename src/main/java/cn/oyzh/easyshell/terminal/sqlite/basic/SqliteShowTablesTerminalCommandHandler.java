@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.terminal.sqlite.basic;
 //
-//import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteTable;
 //import cn.oyzh.easyshell.terminal.sqlite.ShellSqliteTerminalCommandHandler;
 //import cn.oyzh.easyshell.terminal.sqlite.ShellSqliteTerminalPane;
 //import cn.oyzh.fx.terminal.command.TerminalCommand;

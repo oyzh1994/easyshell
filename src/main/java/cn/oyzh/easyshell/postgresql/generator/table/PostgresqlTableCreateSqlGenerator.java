@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.postgresql.generator.table;
 
 import cn.oyzh.fx.db.param.DBTableCreateParam;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 import cn.oyzh.fx.db.check.DBCheck;
 import cn.oyzh.fx.db.check.DBChecks;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -14,7 +14,7 @@ import cn.oyzh.fx.db.trigger.DBTriggers;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlHelper;
-import cn.oyzh.easyshell.postgresql.table.PostgresqlTable;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlTable;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.object.DBObjectList;
@@ -31,6 +31,10 @@ import java.util.Locale;
  * @since 2026-11-06
  */
 public class PostgresqlTableCreateSqlGenerator extends DBSqlGenerator {
+    public PostgresqlTableCreateSqlGenerator( ) {
+        super(DBDialect.POSTGRESQL);
+    }
+
 
     /**
      * 变更标志位
@@ -46,7 +50,7 @@ public class PostgresqlTableCreateSqlGenerator extends DBSqlGenerator {
         String schema = param.schema();
         PostgresqlTable table = (PostgresqlTable) param.getTable();
         String tableName = param.tableName();
-        String fullName = DBUtil.wrap(schema, tableName, DBDialect.POSTGRESQL);
+        String fullName = DBUtil.wrap(schema, tableName, this.getDialect());
         this.sqlBuilder.append("CREATE TABLE ")
                 .append(fullName)
                 .append(" ( \n");
@@ -79,7 +83,7 @@ public class PostgresqlTableCreateSqlGenerator extends DBSqlGenerator {
         // PostgreSQL表空间，位于建表语句末尾
         if (table.hasTableSpace()) {
             this.sqlBuilder.append(" TABLESPACE ")
-                    .append(DBUtil.wrap(table.getTableSpace(), DBDialect.POSTGRESQL));
+                    .append(DBUtil.wrap(table.getTableSpace(), this.getDialect()));
         }
         this.sqlBuilder.append(";");
         // 表触发器
@@ -92,7 +96,7 @@ public class PostgresqlTableCreateSqlGenerator extends DBSqlGenerator {
             builder.append("COMMENT ON TABLE ")
                     .append(fullName)
                     .append(" IS ")
-                    .append(DBUtil.wrapData(table.getComment(), DBDialect.POSTGRESQL)).append(";");
+                    .append(DBUtil.wrapData(table.getComment(), this.getDialect())).append(";");
             this.sqlList.add(builder.toString());
         }
     }
@@ -105,14 +109,14 @@ public class PostgresqlTableCreateSqlGenerator extends DBSqlGenerator {
     protected void triggerHandle(DBTableCreateParam<?> param) {
         DBTriggers<? extends DBTrigger> triggers = param.getTriggers();
         String schema = param.schema();
-        String tableFullName = DBUtil.wrap(schema, param.tableName(), DBDialect.POSTGRESQL);
+        String tableFullName = DBUtil.wrap(schema, param.tableName(), this.getDialect());
         for (DBTrigger trigger : triggers) {
             // PostgreSQL触发器必须有名称和触发器函数体
             if (StringUtil.isBlank(trigger.getName()) || StringUtil.isBlank(trigger.getDefinition())) {
                 continue;
             }
             String functionName = param.tableName() + "_" + trigger.getName() + "_fn";
-            String functionFullName = DBUtil.wrap(schema, functionName, DBDialect.POSTGRESQL);
+            String functionFullName = DBUtil.wrap(schema, functionName, this.getDialect());
             String body = ShellPostgresqlHelper.normalizeTriggerBody(trigger.getDefinition(), trigger.getPolicy());
             if (body == null) {
                 continue;
@@ -129,7 +133,7 @@ public class PostgresqlTableCreateSqlGenerator extends DBSqlGenerator {
             String[] policy = this.parseTriggerPolicy(trigger.getPolicy());
             builder = new StringBuilder();
             builder.append("CREATE TRIGGER ")
-                    .append(DBUtil.wrap(trigger.getName(), DBDialect.POSTGRESQL))
+                    .append(DBUtil.wrap(trigger.getName(), this.getDialect()))
                     .append(" ")
                     .append(policy[0])
                     .append(" ")
@@ -152,7 +156,7 @@ public class PostgresqlTableCreateSqlGenerator extends DBSqlGenerator {
     protected void columnHandle(StringBuilder builder, DBTableCreateParam<?> param) {
         for (DBColumn column : param.getColumns()) {
             String serialType = ((PostgresqlColumn) column).getSerialType();
-            builder.append(DBUtil.wrap(column.getName(), DBDialect.POSTGRESQL));
+            builder.append(DBUtil.wrap(column.getName(), this.getDialect()));
             builder.append(" ").append(serialType == null ? column.getType() : serialType);
 
             // 字段长度
@@ -192,11 +196,11 @@ public class PostgresqlTableCreateSqlGenerator extends DBSqlGenerator {
             if (StringUtil.isNotBlank(column.getComment())) {
                 StringBuilder commentBuilder = new StringBuilder();
                 commentBuilder.append("COMMENT ON COLUMN ")
-                        .append(DBUtil.wrap(param.schema(), param.tableName(), DBDialect.POSTGRESQL))
+                        .append(DBUtil.wrap(param.schema(), param.tableName(), this.getDialect()))
                         .append(".")
-                        .append(DBUtil.wrap(column.getName(), DBDialect.POSTGRESQL))
+                        .append(DBUtil.wrap(column.getName(), this.getDialect()))
                         .append(" IS ")
-                        .append(DBUtil.wrapData(column.getComment(), DBDialect.POSTGRESQL))
+                        .append(DBUtil.wrapData(column.getComment(), this.getDialect()))
                         .append(";");
                 this.sqlList.add(commentBuilder.toString());
             }
@@ -214,7 +218,7 @@ public class PostgresqlTableCreateSqlGenerator extends DBSqlGenerator {
     protected void primaryKeyHandle(StringBuilder builder, DBTableCreateParam<?> param) {
         builder.append(" PRIMARY KEY (");
         for (DBColumn column : param.primaryKeys()) {
-            builder.append(DBUtil.wrap(column.getName(), DBDialect.POSTGRESQL))
+            builder.append(DBUtil.wrap(column.getName(), this.getDialect()))
                     .append(",");
         }
         StringUtil.deleteLast(builder, ",");
@@ -229,7 +233,7 @@ public class PostgresqlTableCreateSqlGenerator extends DBSqlGenerator {
      */
     protected void indexHandle(DBTableCreateParam<?> param) {
         DBIndexs<? extends DBIndex> indexes = param.getIndexes();
-        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.POSTGRESQL);
+        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
 
         // 新增、编辑索引
         for (DBIndex index : indexes) {
@@ -241,7 +245,7 @@ public class PostgresqlTableCreateSqlGenerator extends DBSqlGenerator {
                     builder.append("UNIQUE ");
                 }
                 builder.append("INDEX ")
-                        .append(DBUtil.wrap(index.getName(), DBDialect.POSTGRESQL))
+                        .append(DBUtil.wrap(index.getName(), this.getDialect()))
                         .append(" ON ").append(tableFullName);
                 // PostgreSQL索引方法（BTREE/HASH/GIN/GIST/BRIN/SPGIST）
                 if (StringUtil.isNotBlank(index.methodName())) {
@@ -249,7 +253,7 @@ public class PostgresqlTableCreateSqlGenerator extends DBSqlGenerator {
                 }
                 builder.append(" (");
                 for (DBIndexColumn column : index.getColumns()) {
-                    builder.append(DBUtil.wrap(column.getColumnName(), DBDialect.POSTGRESQL));
+                    builder.append(DBUtil.wrap(column.getColumnName(), this.getDialect()));
                     builder.append(",");
                 }
                 StringUtil.deleteLast(builder, ",");
@@ -269,18 +273,18 @@ public class PostgresqlTableCreateSqlGenerator extends DBSqlGenerator {
         DBForeignKeys<? extends DBForeignKey> foreignKeys = param.getForeignKeys();
         for (DBForeignKey foreignKey : foreignKeys) {
             builder.append(" CONSTRAINT ")
-                    .append(DBUtil.wrap(foreignKey.getName(), DBDialect.POSTGRESQL))
+                    .append(DBUtil.wrap(foreignKey.getName(), this.getDialect()))
                     .append(" FOREIGN KEY (");
             for (String column : foreignKey.getColumns()) {
-                builder.append(DBUtil.wrap(column, DBDialect.POSTGRESQL)).append(",");
+                builder.append(DBUtil.wrap(column, this.getDialect())).append(",");
             }
             StringUtil.deleteLast(builder, ",");
             builder.append(")")
                     .append(" REFERENCES ")
-                    .append(DBUtil.wrap(foreignKey.getReferencedDatabase(), foreignKey.getReferencedTable(), DBDialect.POSTGRESQL))
+                    .append(DBUtil.wrap(foreignKey.getReferencedDatabase(), foreignKey.getReferencedTable(), this.getDialect()))
                     .append(" (");
             for (String column : foreignKey.getReferencedColumns()) {
-                builder.append(DBUtil.wrap(column, DBDialect.POSTGRESQL)).append(",");
+                builder.append(DBUtil.wrap(column, this.getDialect())).append(",");
             }
             StringUtil.deleteLast(builder, ",");
             builder.append(")");
@@ -307,7 +311,7 @@ public class PostgresqlTableCreateSqlGenerator extends DBSqlGenerator {
         DBChecks<? extends DBCheck> checks = table.getChecks();
         for (DBCheck check : checks) {
             builder.append(" CONSTRAINT ")
-                    .append(DBUtil.wrap(check.getName(), DBDialect.POSTGRESQL))
+                    .append(DBUtil.wrap(check.getName(), this.getDialect()))
                     .append(" CHECK (")
                     .append(check.getClause())
                     .append(")");

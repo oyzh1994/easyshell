@@ -3,9 +3,9 @@ package cn.oyzh.easyshell.query.postgresql;
 import cn.oyzh.common.util.HexUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlHelper;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlRecord;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlDataUtil;
 import cn.oyzh.fx.db.query.DBExecuteResult;
 

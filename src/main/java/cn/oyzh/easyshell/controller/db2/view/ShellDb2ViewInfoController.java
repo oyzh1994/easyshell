@@ -2,7 +2,7 @@
 // 原实现整体保留为注释，仅作历史参考，不再参与编译。
 //package cn.oyzh.easyshell.controller.db2.view;
 //
-//import cn.oyzh.easyshell.db2.view.Db2View;
+//import cn.oyzh.easyshell.db2.object.Db2View;
 //import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 //import cn.oyzh.easyshell.trees.db2.view.ShellDb2ViewTreeItem;
 //import cn.oyzh.fx.editor.incubator.Editor;

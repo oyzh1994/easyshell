@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.oracle;
 
-import cn.oyzh.easyshell.oracle.index.OracleIndex;
-import cn.oyzh.easyshell.trees.index.ShellIndexTreeItem;
-import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
+import cn.oyzh.easyshell.oracle.object.OracleIndex;
+import cn.oyzh.easyshell.trees.db.object.ShellDBIndexTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
 import cn.oyzh.easyshell.trees.oracle.ShellOracleTreeView;
 import javafx.application.Platform;
 import org.junit.BeforeClass;
@@ -65,13 +65,13 @@ public class OracleIndexTreeDisplayTest {
         runOnFx(() -> {
             ShellOracleTreeView view = new ShellOracleTreeView();
             // 有表名时展示“表名.索引名”
-            ShellIndexTreeItem item = new ShellIndexTreeItem(this.index("IDX_NAME", "T_USER"), view, null);
+            ShellDBIndexTreeItem item = new ShellDBIndexTreeItem(this.index("IDX_NAME", "T_USER"), view, null);
             assertEquals("T_USER.IDX_NAME", item.getValue().name());
             // 无表名（如部分数据库的集合索引）只展示索引名称
-            ShellIndexTreeItem item1 = new ShellIndexTreeItem(this.index("IDX_NAME", null), view, null);
+            ShellDBIndexTreeItem item1 = new ShellDBIndexTreeItem(this.index("IDX_NAME", null), view, null);
             assertEquals("IDX_NAME", item1.getValue().name());
             // 空表名同样只展示索引名称
-            ShellIndexTreeItem item2 = new ShellIndexTreeItem(this.index("IDX_NAME", ""), view, null);
+            ShellDBIndexTreeItem item2 = new ShellDBIndexTreeItem(this.index("IDX_NAME", ""), view, null);
             assertEquals("IDX_NAME", item2.getValue().name());
         });
     }
@@ -85,7 +85,7 @@ public class OracleIndexTreeDisplayTest {
     public void typeNodeKeepsLazyCount() throws Throwable {
         runOnFx(() -> {
             ShellOracleTreeView view = new ShellOracleTreeView();
-            ShellIndexesTreeItem item = new ShellIndexesTreeItem(view, null);
+            ShellDBIndexesTreeItem item = new ShellDBIndexesTreeItem(view, null);
             // 未加载时不展示数量，也不访问数据库
             assertEquals(null, item.getIndexSize());
         });

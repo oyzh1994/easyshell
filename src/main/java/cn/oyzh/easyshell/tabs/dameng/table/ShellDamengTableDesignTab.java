@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.dameng.table;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.dameng.table.DamengTable;
+import cn.oyzh.easyshell.dameng.object.DamengTable;
 import cn.oyzh.easyshell.tabs.dameng.ShellDamengBaseTab;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.fx.gui.svg.glyph.database.TableSVGGlyph;

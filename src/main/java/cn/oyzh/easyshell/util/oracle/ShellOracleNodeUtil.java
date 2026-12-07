@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.util.oracle;
 
-import cn.oyzh.easyshell.oracle.column.OracleColumn;
+import cn.oyzh.easyshell.oracle.object.OracleColumn;
 import cn.oyzh.fx.db.util.DBNodeUtil;
 import cn.oyzh.fx.gui.text.field.ChooseFileTextField;
 import cn.oyzh.fx.gui.text.field.DecimalTextField;

@@ -2,7 +2,7 @@
 //
 //import cn.oyzh.common.util.CollectionUtil;
 //import cn.oyzh.common.util.StringUtil;
-//import cn.oyzh.easyshell.dameng.column.DamengColumn;
+//import cn.oyzh.easyshell.dameng.object.DamengColumn;
 //
 //import java.util.Collection;
 //import java.util.Collections;

@@ -1,11 +1,11 @@
-// 已停用：查询分组与查询节点已由 trees/db/query 下的 ShellDBQueryGroupTreeItem / ShellDBQueryTreeItem 统一实现，方言直接使用公共实现
+// 已停用：查询分组与查询节点已由 trees/db/query 下的 ShellDBQueriesTreeItem / ShellDBQueryTreeItem 统一实现，方言直接使用公共实现
 // 原实现整体保留为注释，仅作历史参考，不再参与编译。
 //package cn.oyzh.easyshell.trees.oracle.query;
 //
 //import cn.oyzh.easyshell.domain.ShellQuery;
 //import cn.oyzh.easyshell.oracle.ShellOracleClient;
-//import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
-//import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+//import cn.oyzh.easyshell.trees.db.object.ShellDBQueryTreeItem;
+//import cn.oyzh.easyshell.trees.db.value.ShellDBQueryTreeItemValue;
 //import cn.oyzh.fx.gui.svg.glyph.QuerySVGGlyph;
 //import cn.oyzh.fx.gui.tree.view.RichTreeView;
 //
@@ -15,7 +15,7 @@
 // * @author oyzh
 // * @since 2025-11-06
 // */
-//public class ShellOracleQueryTreeItem extends ShellDBQueryTreeItem<ShellDBObjectTreeItemValue, ShellOracleClient, ShellOracleQueriesTreeItem> {
+//public class ShellOracleQueryTreeItem extends ShellDBQueryTreeItem<ShellDBQueryTreeItemValue, ShellOracleClient, ShellOracleQueriesTreeItem> {
 //
 //    /**
 //     * 构造Oracle数据库树查询节点
@@ -25,7 +25,7 @@
 //     */
 //    public ShellOracleQueryTreeItem(ShellQuery query, RichTreeView treeView) {
 //        super(treeView, query);
-//        this.setValue(new ShellDBObjectTreeItemValue(this, this::queryName, QuerySVGGlyph::new));
+//        this.setValue(new ShellDBQueryTreeItemValue(this));
 //    }
 //
 //    /**

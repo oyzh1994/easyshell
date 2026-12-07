@@ -1,9 +1,9 @@
 //package cn.oyzh.easyshell.tabs.db2.query;
 //
 //import cn.oyzh.common.util.TextUtil;
-//import cn.oyzh.easyshell.db2.column.Db2Column;
+//import cn.oyzh.easyshell.db2.object.Db2Column;
 //import cn.oyzh.easyshell.query.db2.ShellDb2ExplainResult;
-//import cn.oyzh.easyshell.db2.record.Db2Record;
+//import cn.oyzh.easyshell.db2.object.Db2Record;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 //import cn.oyzh.fx.db.ui.DBStatusColumn;

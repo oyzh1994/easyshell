@@ -2,15 +2,15 @@
 //
 //import cn.oyzh.fx.db.column.DBColumns;
 //import cn.oyzh.fx.db.param.DBTableCreateParam;
-//import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
-//import cn.oyzh.easyshell.sqlite.check.SQLiteCheck;
-//import cn.oyzh.easyshell.sqlite.index.SQLiteIndex;
-//import cn.oyzh.easyshell.sqlite.trigger.SQLiteTrigger;
-//import cn.oyzh.easyshell.sqlite.foreignKey.SQLiteForeignKey;
-//import cn.oyzh.easyshell.sqlite.check.SQLiteChecks;
-//import cn.oyzh.easyshell.sqlite.index.SQLiteIndexes;
-//import cn.oyzh.easyshell.sqlite.trigger.SQLiteTriggers;
-//import cn.oyzh.easyshell.sqlite.foreignKey.SQLiteForeignKeys;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteCheck;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteIndex;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteTrigger;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteForeignKey;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteChecks;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteIndexes;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteTriggers;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteForeignKeys;
 //
 ///**
 // * SQLite 创建表参数。

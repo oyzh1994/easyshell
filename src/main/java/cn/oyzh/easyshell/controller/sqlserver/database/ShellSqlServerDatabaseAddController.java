@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.controller.sqlserver.database;
 
 import cn.oyzh.easyshell.event.db.database.ShellDBDatabaseEventUtil;
-import cn.oyzh.easyshell.sqlserver.database.SqlServerDatabase;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerDatabase;
 import cn.oyzh.easyshell.trees.sqlserver.root.ShellSqlServerRootTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;

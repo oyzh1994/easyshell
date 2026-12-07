@@ -5,7 +5,7 @@
 //
 //import cn.oyzh.fx.db.DBDialect;
 //import cn.oyzh.easyshell.dameng.ShellDamengClient;
-//import cn.oyzh.easyshell.dameng.column.DamengColumn;
+//import cn.oyzh.easyshell.dameng.object.DamengColumn;
 //import cn.oyzh.easyshell.db.ShellDBForeignKeyControlHelper;
 //import cn.oyzh.fx.db.param.DBColumnSelectParam;
 //import cn.oyzh.easyshell.fx.db.ShellDBSchemaComboBox;

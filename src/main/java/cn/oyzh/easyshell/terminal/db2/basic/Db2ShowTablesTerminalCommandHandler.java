@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.terminal.db2.basic;
 //
-//import cn.oyzh.easyshell.db2.table.Db2Table;
+//import cn.oyzh.easyshell.db2.object.Db2Table;
 //import cn.oyzh.easyshell.terminal.db2.Db2TerminalCommandHandler;
 //import cn.oyzh.easyshell.terminal.db2.Db2TerminalPane;
 //import cn.oyzh.fx.terminal.command.TerminalCommand;

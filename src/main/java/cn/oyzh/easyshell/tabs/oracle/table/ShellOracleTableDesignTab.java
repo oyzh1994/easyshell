@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.oracle.table;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.oracle.table.OracleTable;
+import cn.oyzh.easyshell.oracle.object.OracleTable;
 import cn.oyzh.easyshell.tabs.oracle.ShellOracleBaseTab;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.fx.gui.svg.glyph.database.TableSVGGlyph;

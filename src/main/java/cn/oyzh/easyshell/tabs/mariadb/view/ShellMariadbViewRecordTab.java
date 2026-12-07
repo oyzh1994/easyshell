@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.tabs.mariadb.view;
 //
 //import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
-//import cn.oyzh.easyshell.mariadb.record.MariadbRecordFilter;
+//import cn.oyzh.easyshell.mariadb.object.MariadbRecordFilter;
 //import cn.oyzh.easyshell.tabs.mariadb.ShellMariadbBaseTab;
 //import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 //import cn.oyzh.easyshell.trees.mariadb.view.ShellMariadbViewTreeItem;

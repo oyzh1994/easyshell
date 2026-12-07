@@ -1,16 +1,17 @@
 package cn.oyzh.easyshell.trees.mariadb.table;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
-import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
-import cn.oyzh.easyshell.mariadb.record.MariadbRecordFilter;
-import cn.oyzh.easyshell.mariadb.record.MariadbRecordPrimaryKey;
-import cn.oyzh.easyshell.mariadb.table.MariadbTable;
+import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
+import cn.oyzh.easyshell.mariadb.object.MariadbRecord;
+import cn.oyzh.easyshell.mariadb.object.MariadbRecordFilter;
+import cn.oyzh.easyshell.mariadb.object.MariadbRecordPrimaryKey;
+import cn.oyzh.easyshell.mariadb.object.MariadbTable;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
-import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.value.ShellDBTableTreeItemValue;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbViewFactory;
 import cn.oyzh.fx.db.DBDialect;
@@ -33,7 +34,7 @@ import cn.oyzh.fx.db.param.DBColumnSelectParam;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellMariadbTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTreeItemValue, MariadbTable, ShellMariadbClient, ShellDBTableGroupTreeItem<ShellMariadbClient>> {
+public class ShellMariadbTableTreeItem extends ShellDBTableTreeItem<ShellDBTableTreeItemValue, MariadbTable, ShellMariadbClient, ShellDBTablesTreeItem<ShellMariadbClient>> {
 
     // 旧实现：字段缓存与清空入口已由父类 ShellDBTableTreeItem 统一提供，原文注释保留待清理。
     //    /**
@@ -49,7 +50,7 @@ public class ShellMariadbTableTreeItem extends ShellDBTableTreeItem<ShellDBObjec
      */
     public ShellMariadbTableTreeItem(MariadbTable table, RichTreeView treeView) {
         super(treeView, table);
-        this.setValue(new ShellDBObjectTreeItemValue(this, this::tableName, TableSVGGlyph::new));
+        this.setValue(new ShellDBTableTreeItemValue(this));
     }
 
     // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。

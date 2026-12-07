@@ -3,7 +3,7 @@
 ////package cn.oyzh.easyshell.data.db2.ui;
 ////
 ////import cn.oyzh.common.util.CollectionUtil;
-////import cn.oyzh.easyshell.db2.trigger.Db2Trigger;
+////import cn.oyzh.easyshell.db2.object.Db2Trigger;
 ////import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 ////import cn.oyzh.fx.db.data.ui.DBDataTransportObjectListView;
 ////

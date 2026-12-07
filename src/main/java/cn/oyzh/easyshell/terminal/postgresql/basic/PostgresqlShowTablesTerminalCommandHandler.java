@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.terminal.postgresql.basic;
 //
-//import cn.oyzh.easyshell.postgresql.table.PostgresqlTable;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlTable;
 //import cn.oyzh.easyshell.terminal.postgresql.PostgresqlTerminalCommandHandler;
 //import cn.oyzh.easyshell.terminal.postgresql.PostgresqlTerminalPane;
 //import cn.oyzh.fx.terminal.command.TerminalCommand;

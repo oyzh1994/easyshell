@@ -92,7 +92,7 @@ public class ShellEventArchitectureTest {
      */
     @Test
     public void queryTreeItemsPublishDBEvents() throws Exception {
-        for (String file : List.of("ShellDBQueryGroupTreeItem.java", "ShellDBQueryTreeItem.java")) {
+        for (String file : List.of("ShellDBQueriesTreeItem.java", "ShellDBQueryTreeItem.java")) {
             Path path = Path.of("src/main/java/cn/oyzh/easyshell/trees/db/query", file);
             assertTrue(path + " 不存在", Files.exists(path));
             String source = stripComments(Files.readString(path));

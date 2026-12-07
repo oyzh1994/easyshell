@@ -2,12 +2,12 @@ package cn.oyzh.easyshell.trees.db;
 
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
-import cn.oyzh.easyshell.trees.index.ShellIndexTreeItem;
-import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
-import cn.oyzh.easyshell.trees.trigger.ShellTriggerTreeItem;
-import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
-import cn.oyzh.easyshell.trees.type.ShellTypeTreeItem;
-import cn.oyzh.easyshell.trees.type.ShellTypesTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBIndexTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBTriggerTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTriggersTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBTypeTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTypesTreeItem;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.gui.tree.view.RichTreeItem;
 import cn.oyzh.fx.gui.tree.view.RichTreeItemFilter;
@@ -26,24 +26,24 @@ public class ShellDBTreeItemFilter<C extends ShellBaseClient & DBClient> extends
     @Override
     public boolean test(RichTreeItem<?> item) {
         // 公共类型节点
-        if (item instanceof ShellTypesTreeItem) {
+        if (item instanceof ShellDBTypesTreeItem) {
             return true;
         }
-        if (item instanceof ShellTypeTreeItem typeItem) {
+        if (item instanceof ShellDBTypeTreeItem typeItem) {
             return this.matches(typeItem.getValue().name());
         }
         // 公共触发器节点
-        if (item instanceof ShellTriggersTreeItem) {
+        if (item instanceof ShellDBTriggersTreeItem) {
             return true;
         }
-        if (item instanceof ShellTriggerTreeItem triggerItem) {
+        if (item instanceof ShellDBTriggerTreeItem triggerItem) {
             return this.matches(triggerItem.getValue().name());
         }
         // 公共索引节点
-        if (item instanceof ShellIndexesTreeItem) {
+        if (item instanceof ShellDBIndexesTreeItem) {
             return true;
         }
-        if (item instanceof ShellIndexTreeItem indexItem) {
+        if (item instanceof ShellDBIndexTreeItem indexItem) {
             return this.matches(indexItem.getValue().name());
         }
         // 骨架节点不参与过滤

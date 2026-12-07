@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.data.mysql.dto;
 
-//import cn.oyzh.easyshell.mysql.column.MysqlColumn;
+//import cn.oyzh.easyshell.mysql.object.MysqlColumn;
 
 ///**
 // * Mysql数据导出字段

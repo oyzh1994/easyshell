@@ -1,7 +1,8 @@
 package cn.oyzh.easyshell.db2.generator.function;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.db2.ShellDb2Helper;
-import cn.oyzh.easyshell.db2.function.Db2Function;
+import cn.oyzh.easyshell.db2.object.Db2Function;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 
@@ -12,6 +13,10 @@ import cn.oyzh.fx.db.param.DBFunctionAlertParam;
  * @since 2026-11-29
  */
 public class Db2FunctionAlertSqlGenerator extends DBSqlGenerator {
+    public Db2FunctionAlertSqlGenerator( ) {
+        super(DBDialect.DB2);
+    }
+
 
     /**
      * 生成SQL片段

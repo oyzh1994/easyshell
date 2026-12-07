@@ -1,41 +1,38 @@
 package cn.oyzh.easyshell.trees.oracle.schema;
 
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
-import cn.oyzh.fx.db.param.DBColumnSelectParam;
-import cn.oyzh.fx.db.param.DBSequenceSelectParam;
-import cn.oyzh.fx.db.param.DBTypeSelectParam;
 //import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
-import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.oracle.function.OracleFunction;
-import cn.oyzh.easyshell.oracle.index.OracleIndex;
-import cn.oyzh.easyshell.oracle.procedure.OracleProcedure;
-import cn.oyzh.easyshell.oracle.record.OracleRecord;
-import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
-import cn.oyzh.easyshell.oracle.schema.OracleSchema;
-import cn.oyzh.easyshell.oracle.sequence.OracleSequence;
-import cn.oyzh.easyshell.oracle.table.OracleTable;
-import cn.oyzh.easyshell.oracle.trigger.OracleTrigger;
-import cn.oyzh.easyshell.oracle.type.OracleTypeDefinition;
-import cn.oyzh.easyshell.oracle.view.OracleView;
-import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
+import cn.oyzh.easyshell.oracle.object.OracleColumn;
+import cn.oyzh.easyshell.oracle.object.OracleFunction;
+import cn.oyzh.easyshell.oracle.object.OracleIndex;
+import cn.oyzh.easyshell.oracle.object.OracleProcedure;
+import cn.oyzh.easyshell.oracle.object.OracleRecord;
+import cn.oyzh.easyshell.oracle.object.OracleRecordPrimaryKey;
+import cn.oyzh.easyshell.oracle.object.OracleSchema;
+import cn.oyzh.easyshell.oracle.object.OracleSequence;
+import cn.oyzh.easyshell.oracle.object.OracleTable;
+import cn.oyzh.easyshell.oracle.object.OracleTrigger;
+import cn.oyzh.easyshell.oracle.object.OracleTypeDefinition;
+import cn.oyzh.easyshell.oracle.object.OracleView;
+import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
-import cn.oyzh.easyshell.trees.index.ShellIndexTreeItem;
-import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBIndexTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBProcedureGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBProceduresTreeItem;
 import cn.oyzh.easyshell.trees.oracle.root.ShellOracleRootTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBSequenceGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBSequencesTreeItem;
 import cn.oyzh.easyshell.trees.oracle.table.ShellOracleTableTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.trees.oracle.terminal.ShellOracleTerminalTreeItem;
 import cn.oyzh.easyshell.trees.oracle.view.ShellOracleViewTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
-import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
-import cn.oyzh.easyshell.trees.type.ShellTypesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTriggersTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTypesTreeItem;
 import cn.oyzh.easyshell.util.oracle.ShellOracleViewFactory;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
@@ -79,15 +76,15 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
     @Override
     protected List<TreeItem<?>> createGroupNodes() {
         List<TreeItem<?>> items = new ArrayList<>();
-        items.add(new ShellDBTableGroupTreeItem<ShellOracleClient>(this.getTreeView()));
-        items.add(new ShellDBViewGroupTreeItem<ShellOracleClient>(this.getTreeView()));
-        items.add(new ShellIndexesTreeItem(this.getTreeView(), this));
-        items.add(new ShellTriggersTreeItem(this.getTreeView(), this));
-        items.add(new ShellTypesTreeItem(this.getTreeView(), this));
-        items.add(new ShellDBFunctionGroupTreeItem<ShellOracleClient>(this.getTreeView()));
-        items.add(new ShellDBProcedureGroupTreeItem<ShellOracleClient>(this.getTreeView()));
-        items.add(new ShellDBSequenceGroupTreeItem<ShellOracleClient>(this.getTreeView()));
-        items.add(new ShellDBQueryGroupTreeItem<ShellOracleClient>(this.getTreeView()));
+        items.add(new ShellDBTablesTreeItem<ShellOracleClient>(this.getTreeView()));
+        items.add(new ShellDBViewsTreeItem<ShellOracleClient>(this.getTreeView()));
+        items.add(new ShellDBIndexesTreeItem(this.getTreeView(), this));
+        items.add(new ShellDBTriggersTreeItem(this.getTreeView(), this));
+        items.add(new ShellDBTypesTreeItem(this.getTreeView(), this));
+        items.add(new ShellDBFunctionsTreeItem<ShellOracleClient>(this.getTreeView()));
+        items.add(new ShellDBProceduresTreeItem<ShellOracleClient>(this.getTreeView()));
+        items.add(new ShellDBSequencesTreeItem<ShellOracleClient>(this.getTreeView()));
+        items.add(new ShellDBQueriesTreeItem<ShellOracleClient>(this.getTreeView()));
         items.add(new ShellOracleTerminalTreeItem(this.getTreeView()));
         return items;
     }
@@ -162,8 +159,8 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 表类型子节点
      */
     @Override
-    public ShellDBTableGroupTreeItem<ShellOracleClient> getTableTypeChild() {
-        return this.child(ShellDBTableGroupTreeItem.class);
+    public ShellDBTablesTreeItem<ShellOracleClient> getTableTypeChild() {
+        return this.child(ShellDBTablesTreeItem.class);
     }
 
     /**
@@ -174,7 +171,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
     @Override
     public List<ShellOracleTableTreeItem> getTableChild() {
         List<ShellOracleTableTreeItem> list = new ArrayList<>();
-        ShellDBTableGroupTreeItem<ShellOracleClient> typeChild = this.getTableTypeChild();
+        ShellDBTablesTreeItem<ShellOracleClient> typeChild = this.getTableTypeChild();
         if (typeChild != null) {
             for (var child : typeChild.richChildren()) {
                 if (child instanceof ShellOracleTableTreeItem treeItem) {
@@ -191,8 +188,8 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 视图类型子节点
      */
     @Override
-    public ShellDBViewGroupTreeItem<ShellOracleClient> getViewTypeChild() {
-        return this.child(ShellDBViewGroupTreeItem.class);
+    public ShellDBViewsTreeItem<ShellOracleClient> getViewTypeChild() {
+        return this.child(ShellDBViewsTreeItem.class);
     }
 
     /**
@@ -203,7 +200,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
     @Override
     public List<ShellOracleViewTreeItem> getViewChild() {
         List<ShellOracleViewTreeItem> list = new ArrayList<>();
-        ShellDBViewGroupTreeItem<ShellOracleClient> typeChild = this.getViewTypeChild();
+        ShellDBViewsTreeItem<ShellOracleClient> typeChild = this.getViewTypeChild();
         if (typeChild != null) {
             for (var child : typeChild.richChildren()) {
                 if (child instanceof ShellOracleViewTreeItem treeItem) {
@@ -220,12 +217,12 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 索引节点列表
      */
     @Override
-    public List<ShellIndexTreeItem> getIndexChild() {
-        List<ShellIndexTreeItem> list = new ArrayList<>();
-        ShellIndexesTreeItem typeChild = this.getIndexTypeChild();
+    public List<ShellDBIndexTreeItem> getIndexChild() {
+        List<ShellDBIndexTreeItem> list = new ArrayList<>();
+        ShellDBIndexesTreeItem typeChild = this.getIndexTypeChild();
         if (typeChild != null) {
             for (var child : typeChild.richChildren()) {
-                if (child instanceof ShellIndexTreeItem treeItem) {
+                if (child instanceof ShellDBIndexTreeItem treeItem) {
                     list.add(treeItem);
                 }
             }
@@ -239,8 +236,8 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 函数类型子节点
      */
     @Override
-    public ShellDBFunctionGroupTreeItem<ShellOracleClient> getFunctionTypeChild() {
-        return this.child(ShellDBFunctionGroupTreeItem.class);
+    public ShellDBFunctionsTreeItem<ShellOracleClient> getFunctionTypeChild() {
+        return this.child(ShellDBFunctionsTreeItem.class);
     }
 
     /**
@@ -251,7 +248,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
     @Override
     public List<ShellDBFunctionTreeItem<?>> getFunctionChild() {
         List<ShellDBFunctionTreeItem<?>> list = new ArrayList<>();
-        ShellDBFunctionGroupTreeItem<ShellOracleClient> typeChild = this.getFunctionTypeChild();
+        ShellDBFunctionsTreeItem<ShellOracleClient> typeChild = this.getFunctionTypeChild();
         if (typeChild != null) {
             for (var child : typeChild.richChildren()) {
                 if (child instanceof ShellDBFunctionTreeItem<?> treeItem) {
@@ -268,8 +265,8 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 过程类型子节点
      */
     @Override
-    public ShellDBProcedureGroupTreeItem<ShellOracleClient> getProcedureTypeChild() {
-        return this.child(ShellDBProcedureGroupTreeItem.class);
+    public ShellDBProceduresTreeItem<ShellOracleClient> getProcedureTypeChild() {
+        return this.child(ShellDBProceduresTreeItem.class);
     }
 
     /**
@@ -280,7 +277,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
     @Override
     public List<ShellDBProcedureTreeItem<?>> getProcedureChild() {
         List<ShellDBProcedureTreeItem<?>> list = new ArrayList<>();
-        ShellDBProcedureGroupTreeItem<ShellOracleClient> typeChild = this.child(ShellDBProcedureGroupTreeItem.class);
+        ShellDBProceduresTreeItem<ShellOracleClient> typeChild = this.child(ShellDBProceduresTreeItem.class);
         if (typeChild != null) {
             for (var child : typeChild.richChildren()) {
                 if (child instanceof ShellDBProcedureTreeItem<?> treeItem) {
@@ -1010,7 +1007,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
     // 旧实现：已由 ShellDBSchemaTarget/ShellDBSchemaTreeItem 的模板方法统一，原文注释保留待清理
     //    @Override
     //    public void reloadTypes() {
-    //        ShellTypesTreeItem typeChild = this.getTypeListChild();
+    //        ShellDBTypesTreeItem typeChild = this.getTypeListChild();
     //        if (typeChild == null) {
     //            return;
     //        }
@@ -1027,8 +1024,8 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
     //     *
     //     * @return 类型子节点
     //     */
-    //    public ShellTypesTreeItem getTypeListChild() {
-    //        return this.child(ShellTypesTreeItem.class);
+    //    public ShellDBTypesTreeItem getTypeListChild() {
+    //        return this.child(ShellDBTypesTreeItem.class);
     //    }
 
 }

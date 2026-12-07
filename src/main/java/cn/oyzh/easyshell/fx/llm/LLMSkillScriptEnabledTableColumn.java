@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.fx.llm;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.llm.skill.LLMSkill;
 import cn.oyzh.easyshell.llm.skill.LLMSkillScriptMode;
 import cn.oyzh.easyshell.store.ShellSettingStore;
@@ -9,7 +10,6 @@ import cn.oyzh.fx.plus.controls.table.FXTableColumn;
 import cn.oyzh.fx.plus.controls.toggle.FXToggleSwitch;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.util.FXUtil;
-import cn.oyzh.i18n.I18nResourceBundle;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.geometry.Pos;
 import javafx.scene.control.TableCell;
@@ -108,6 +108,6 @@ public class LLMSkillScriptEnabledTableColumn extends FXTableColumn<LLMSkill, LL
      * @return 结果字符串
      */
     private static String disabledTip() {
-        return I18nResourceBundle.i18nString("shell.llm.skill.scriptMode.noneTip");
+        return ShellI18nHelper.shellLlmSkillScriptModeNoneTip();
     }
 }

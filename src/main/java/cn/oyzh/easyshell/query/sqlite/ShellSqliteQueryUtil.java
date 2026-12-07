@@ -5,8 +5,8 @@ import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.easyshell.db.query.ShellQueryIndex;
 import cn.oyzh.easyshell.db.query.ShellQueryIndexes;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
-import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
-import cn.oyzh.easyshell.sqlite.view.SQLiteView;
+import cn.oyzh.easyshell.sqlite.object.SQLiteTable;
+import cn.oyzh.easyshell.sqlite.object.SQLiteView;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;

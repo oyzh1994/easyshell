@@ -1,17 +1,18 @@
 package cn.oyzh.easyshell.trees.dameng.table;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
-import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.easyshell.dameng.record.DamengRecord;
-import cn.oyzh.easyshell.dameng.record.DamengRecordFilter;
-import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
-import cn.oyzh.easyshell.dameng.table.DamengTable;
+import cn.oyzh.easyshell.dameng.object.DamengColumn;
+import cn.oyzh.easyshell.dameng.object.DamengRecord;
+import cn.oyzh.easyshell.dameng.object.DamengRecordFilter;
+import cn.oyzh.easyshell.dameng.object.DamengRecordPrimaryKey;
+import cn.oyzh.easyshell.dameng.object.DamengTable;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
-import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.value.ShellDBTableTreeItemValue;
 import cn.oyzh.easyshell.util.dameng.ShellDamengViewFactory;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
@@ -32,7 +33,7 @@ import cn.oyzh.fx.db.param.DBColumnSelectParam;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellDamengTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTreeItemValue, DamengTable, ShellDamengClient, ShellDBTableGroupTreeItem<ShellDamengClient>> {
+public class ShellDamengTableTreeItem extends ShellDBTableTreeItem<ShellDBTableTreeItemValue, DamengTable, ShellDamengClient, ShellDBTablesTreeItem<ShellDamengClient>> {
 
     // 旧实现：字段缓存与清空入口已由父类 ShellDBTableTreeItem 统一提供，原文注释保留待清理。
     //    /**
@@ -48,7 +49,7 @@ public class ShellDamengTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      */
     public ShellDamengTableTreeItem(DamengTable table, RichTreeView treeView) {
         super(treeView, table);
-        this.setValue(new ShellDBObjectTreeItemValue(this, this::tableName, TableSVGGlyph::new));
+        this.setValue(new ShellDBTableTreeItemValue(this));
     }
 
     // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。

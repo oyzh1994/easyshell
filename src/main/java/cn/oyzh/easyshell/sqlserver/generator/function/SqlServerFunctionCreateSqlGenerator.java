@@ -3,8 +3,8 @@ package cn.oyzh.easyshell.sqlserver.generator.function;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerHelper;
-import cn.oyzh.easyshell.sqlserver.function.SqlServerFunction;
-import cn.oyzh.easyshell.sqlserver.routine.SqlServerRoutineParam;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerFunction;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerRoutineParam;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
@@ -21,6 +21,10 @@ import java.util.Locale;
  * @since 2026-11-22
  */
 public class SqlServerFunctionCreateSqlGenerator extends DBSqlGenerator {
+    public SqlServerFunctionCreateSqlGenerator( ) {
+        super(DBDialect.SQLSERVER);
+    }
+
 
     /**
      * 生成SQL片段
@@ -32,7 +36,7 @@ public class SqlServerFunctionCreateSqlGenerator extends DBSqlGenerator {
         String definition = ShellSqlServerHelper.normalizeFunctionDefinition(function.getDefinition());
         String schema = StringUtil.isNotBlank(function.getSchema()) ? function.getSchema() : param.getSchema();
         this.sqlBuilder.append("CREATE OR ALTER FUNCTION ");
-        this.sqlBuilder.append(DBUtil.wrap(schema, function.getName(), DBDialect.SQLSERVER));
+        this.sqlBuilder.append(DBUtil.wrap(schema, function.getName(), this.getDialect()));
         this.sqlBuilder.append(" (");
         List<SqlServerRoutineParam> params = function.getParams();
         if (CollectionUtil.isNotEmpty(params)) {
@@ -106,13 +110,13 @@ public class SqlServerFunctionCreateSqlGenerator extends DBSqlGenerator {
             return "";
         }
         StringBuilder builder = new StringBuilder(type);
-        if (DBColumnFieldManager.supportSize(DBDialect.SQLSERVER, type) && param.getSize() != null) {
+        if (DBColumnFieldManager.supportSize(this.getDialect(), type) && param.getSize() != null) {
             builder.append("(").append(param.getSize());
-            if (DBColumnFieldManager.supportDigits(DBDialect.SQLSERVER, type) && param.getDigits() != null) {
+            if (DBColumnFieldManager.supportDigits(this.getDialect(), type) && param.getDigits() != null) {
                 builder.append(",").append(param.getDigits());
             }
             builder.append(")");
-        } else if (DBColumnFieldManager.supportValue(DBDialect.SQLSERVER, type) && param.getValue() != null) {
+        } else if (DBColumnFieldManager.supportValue(this.getDialect(), type) && param.getValue() != null) {
             builder.append("(").append(param.getValue()).append(")");
         }
         return builder.toString();

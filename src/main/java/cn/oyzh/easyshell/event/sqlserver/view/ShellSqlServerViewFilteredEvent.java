@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.event.sqlserver.view;
 //
-//import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordFilter;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerRecordFilter;
 //import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 //import cn.oyzh.easyshell.trees.sqlserver.view.ShellSqlServerViewTreeItem;
 //import cn.oyzh.event.Event;

@@ -1,7 +1,7 @@
 import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.data.mariadb.file;
 
-//import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
+//import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
 //import DBColumns<MariadbColumn>;
 //import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 //import cn.oyzh.store.file.CsvFileWriter;

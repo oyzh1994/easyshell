@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.query.sqlserver;
 
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
 
 import java.sql.Connection;
 

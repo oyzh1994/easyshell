@@ -4,9 +4,9 @@
 //
 // import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 // import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
-// import cn.oyzh.easyshell.sqlserver.function.SqlServerFunction;
+// import cn.oyzh.easyshell.sqlserver.object.SqlServerFunction;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
-// import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+// import cn.oyzh.easyshell.trees.db.value.ShellDBFunctionTreeItemValue;
 // import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 // import cn.oyzh.easyshell.util.ShellI18nHelper;
 // import cn.oyzh.fx.db.DBDialect;
@@ -21,7 +21,7 @@
 //  * @author oyzh
 //  * @since 2026-09-02
 //  */
-// public class ShellDBFunctionTreeItem<ShellSqlServerClient> extends ShellDBFunctionTreeItem<ShellDBObjectTreeItemValue, SqlServerFunction, ShellSqlServerClient, ShellDBFunctionGroupTreeItem<ShellSqlServerClient>> {
+// public class ShellDBFunctionTreeItem<ShellSqlServerClient> extends ShellDBFunctionTreeItem<ShellDBFunctionTreeItemValue, SqlServerFunction, ShellSqlServerClient, ShellDBFunctionsTreeItem<ShellSqlServerClient>> {
 //
 //     /**
 //      * 构造SqlServer数据库树函数节点
@@ -31,7 +31,7 @@
 //      */
 //     public ShellDBFunctionTreeItem<ShellSqlServerClient>(SqlServerFunction function, RichTreeView treeView) {
 //         super(treeView, function);
-//         this.setValue(new ShellDBObjectTreeItemValue(this, this::functionName, FunctionSVGGlyph::new));
+//         this.setValue(new ShellDBFunctionTreeItemValue(this));
 //     }
 //
 //     // 旧实现：已由父类 ShellDBFunctionTreeItem 统一实现，原文注释保留待清理。

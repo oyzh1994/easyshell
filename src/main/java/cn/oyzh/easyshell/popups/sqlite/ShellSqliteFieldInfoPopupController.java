@@ -2,7 +2,7 @@
 //package cn.oyzh.easyshell.popups.sqlite;
 //
 //import cn.oyzh.common.util.CollectionUtil;
-//import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
 //import cn.oyzh.easyshell.util.sqlite.ShellSqliteNodeUtil;
 //import cn.oyzh.fx.gui.text.field.NumberTextField;
 //import cn.oyzh.fx.plus.FXConst;

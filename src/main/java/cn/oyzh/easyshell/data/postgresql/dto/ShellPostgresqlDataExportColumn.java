@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.data.postgresql.dto;
 
 
-//import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 
 ///**
 // * Postgresql数据导出字段

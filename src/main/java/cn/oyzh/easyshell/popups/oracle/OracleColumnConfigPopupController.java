@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.popups.oracle;
 //
 //import cn.oyzh.easyshell.oracle.ShellOracleClient;
-//import cn.oyzh.easyshell.oracle.column.OracleColumn;
+//import cn.oyzh.easyshell.oracle.object.OracleColumn;
 //import cn.oyzh.easyshell.fx.oracle.table.DBEnumTextFiled;
 //import cn.oyzh.easyshell.fx.oracle.table.OracleDefaultValueTextFiled;
 //import cn.oyzh.fx.gui.text.field.NumberTextField;

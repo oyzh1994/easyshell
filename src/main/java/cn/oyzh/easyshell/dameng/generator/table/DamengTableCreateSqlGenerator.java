@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.dameng.generator.table;
 
 import cn.oyzh.fx.db.param.DBTableCreateParam;
-import cn.oyzh.easyshell.dameng.index.DamengIndex;
+import cn.oyzh.easyshell.dameng.object.DamengIndex;
 import cn.oyzh.fx.db.check.DBCheck;
 import cn.oyzh.fx.db.check.DBChecks;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -13,7 +13,7 @@ import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.trigger.DBTriggers;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.dameng.table.DamengTable;
+import cn.oyzh.easyshell.dameng.object.DamengTable;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.object.DBObjectList;
@@ -29,6 +29,10 @@ import java.util.List;
  * @since 2026-09-02
  */
 public class DamengTableCreateSqlGenerator extends DBSqlGenerator {
+    public DamengTableCreateSqlGenerator( ) {
+        super(DBDialect.DAMENG);
+    }
+
 
     /**
      * 变更标志位
@@ -44,9 +48,9 @@ public class DamengTableCreateSqlGenerator extends DBSqlGenerator {
         String schema = param.schema();
         DamengTable table = (DamengTable) param.getTable();
         String tableName = param.tableName();
-        String fullName = DBUtil.wrap(schema, tableName, DBDialect.DAMENG);
+        String fullName = DBUtil.wrap(schema, tableName, this.getDialect());
         this.sqlBuilder.append("CREATE TABLE ")
-                .append(DBUtil.wrap(schema, tableName, DBDialect.DAMENG))
+                .append(DBUtil.wrap(schema, tableName, this.getDialect()))
                 .append(" ( \n");
         // 字段
         if (param.hasColumns()) {
@@ -95,7 +99,7 @@ public class DamengTableCreateSqlGenerator extends DBSqlGenerator {
             builder.append("COMMENT ON TABLE ")
                     .append(fullName)
                     .append(" IS ")
-                    .append(DBUtil.wrapData(table.getComment(), DBDialect.DAMENG)).append(";");
+                    .append(DBUtil.wrapData(table.getComment(), this.getDialect())).append(";");
             this.sqlList.add(builder.toString());
         }
     }
@@ -117,11 +121,11 @@ public class DamengTableCreateSqlGenerator extends DBSqlGenerator {
                 body = body + ";";
             }
             builder.append("CREATE OR REPLACE TRIGGER ")
-                    .append(DBUtil.wrap(trigger.getName(), DBDialect.DAMENG))
+                    .append(DBUtil.wrap(trigger.getName(), this.getDialect()))
                     .append(" ")
                     .append(trigger.getPolicy())
                     .append(" ON ")
-                    .append(DBUtil.wrap(param.tableName(), DBDialect.DAMENG))
+                    .append(DBUtil.wrap(param.tableName(), this.getDialect()))
                     .append(" FOR EACH ROW BEGIN ")
                     .append(body).append(" END;");
             this.sqlList.add(builder.toString());
@@ -136,7 +140,7 @@ public class DamengTableCreateSqlGenerator extends DBSqlGenerator {
      */
     protected void columnHandle(StringBuilder builder, DBTableCreateParam<?> param) {
         for (DBColumn column : param.getColumns()) {
-            builder.append(DBUtil.wrap(column.getName(), DBDialect.DAMENG));
+            builder.append(DBUtil.wrap(column.getName(), this.getDialect()));
             builder.append(" ").append(column.getType());
 
             // 字段长度
@@ -190,7 +194,7 @@ public class DamengTableCreateSqlGenerator extends DBSqlGenerator {
                 commentSql = commentSql.replace("$1", column.getSchema());
                 commentSql = commentSql.replace("$2", column.getTableName());
                 commentSql = commentSql.replace("$3", column.getName());
-                commentSql = commentSql.replace("$4", DBUtil.wrapData(column.getComment(), DBDialect.DAMENG).toString());
+                commentSql = commentSql.replace("$4", DBUtil.wrapData(column.getComment(), this.getDialect()).toString());
                 this.sqlList.add(commentSql);
             }
             builder.append(",\n");
@@ -207,7 +211,7 @@ public class DamengTableCreateSqlGenerator extends DBSqlGenerator {
     protected void primaryKeyHandle(StringBuilder builder, DBTableCreateParam<?> param) {
         builder.append(" PRIMARY KEY (");
         for (DBColumn column : param.primaryKeys()) {
-            builder.append(DBUtil.wrap(column.getName(), DBDialect.DAMENG))
+            builder.append(DBUtil.wrap(column.getName(), this.getDialect()))
                     .append(",");
         }
         StringUtil.deleteLast(builder, ",");
@@ -222,7 +226,7 @@ public class DamengTableCreateSqlGenerator extends DBSqlGenerator {
      */
     protected void indexHandle(DBTableCreateParam<?> param) {
         DBIndexs<? extends DBIndex> indexes = param.getIndexes();
-        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.DAMENG);
+        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
 
         // 新增、编辑索引
         for (DBIndex index : indexes) {
@@ -236,11 +240,11 @@ public class DamengTableCreateSqlGenerator extends DBSqlGenerator {
                     builder.append(((DamengIndex) index).methodPrefix()).append(" ");
                 }
                 builder.append("INDEX ")
-                        .append(DBUtil.wrap(index.getName(), DBDialect.DAMENG))
+                        .append(DBUtil.wrap(index.getName(), this.getDialect()))
                         .append(" ON ").append(tableFullName)
                         .append(" (");
                 for (DBIndexColumn column : index.getColumns()) {
-                    builder.append(DBUtil.wrap(column.getColumnName(), DBDialect.DAMENG));
+                    builder.append(DBUtil.wrap(column.getColumnName(), this.getDialect()));
                     builder.append(",");
                 }
                 StringUtil.deleteLast(builder, ",");
@@ -260,18 +264,18 @@ public class DamengTableCreateSqlGenerator extends DBSqlGenerator {
         DBForeignKeys<? extends DBForeignKey> foreignKeys = param.getForeignKeys();
         for (DBForeignKey foreignKey : foreignKeys) {
             builder.append(" CONSTRAINT ")
-                    .append(DBUtil.wrap(foreignKey.getName(), DBDialect.DAMENG))
+                    .append(DBUtil.wrap(foreignKey.getName(), this.getDialect()))
                     .append(" FOREIGN KEY (");
             for (String column : foreignKey.getColumns()) {
-                builder.append(DBUtil.wrap(column, DBDialect.DAMENG)).append(",");
+                builder.append(DBUtil.wrap(column, this.getDialect())).append(",");
             }
             StringUtil.deleteLast(builder, ",");
             builder.append(")")
                     .append(" REFERENCES ")
-                    .append(DBUtil.wrap(foreignKey.getReferencedDatabase(), foreignKey.getReferencedTable(), DBDialect.DAMENG))
+                    .append(DBUtil.wrap(foreignKey.getReferencedDatabase(), foreignKey.getReferencedTable(), this.getDialect()))
                     .append(" (");
             for (String column : foreignKey.getReferencedColumns()) {
-                builder.append(DBUtil.wrap(column, DBDialect.DAMENG)).append(",");
+                builder.append(DBUtil.wrap(column, this.getDialect())).append(",");
             }
             StringUtil.deleteLast(builder, ",");
             builder.append(")")
@@ -293,7 +297,7 @@ public class DamengTableCreateSqlGenerator extends DBSqlGenerator {
         DBChecks<? extends DBCheck> checks = table.getChecks();
         for (DBCheck check : checks) {
             builder.append(" CONSTRAINT ")
-                    .append(DBUtil.wrap(check.getName(), DBDialect.DAMENG))
+                    .append(DBUtil.wrap(check.getName(), this.getDialect()))
                     .append(" CHECK (")
                     .append(check.getClause())
                     .append(")");

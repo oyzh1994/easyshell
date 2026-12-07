@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.oracle.index;
 //
-//import cn.oyzh.easyshell.oracle.index.OracleIndex;
+//import cn.oyzh.easyshell.oracle.object.OracleIndex;
 //import cn.oyzh.fx.db.object.DBObjectList;
 //
 //import java.util.Collection;

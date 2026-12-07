@@ -4,9 +4,9 @@ import cn.oyzh.fx.db.column.DBColumns;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
-import cn.oyzh.easyshell.mariadb.record.MariadbRecordPrimaryKey;
+import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
+import cn.oyzh.easyshell.mariadb.object.MariadbRecord;
+import cn.oyzh.easyshell.mariadb.object.MariadbRecordPrimaryKey;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;

@@ -11,7 +11,7 @@
 //import cn.oyzh.easyshell.fx.db.table.ShellDBIndexFieldTextFiled;
 ////import cn.oyzh.easyshell.fx.sqlite.table.ShellSqliteIndexMethodComboBox;
 ////
-//import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
 //import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
 //import cn.oyzh.fx.editor.incubator.control.EditorEnlargeTextFiled;
 //import cn.oyzh.fx.gui.text.field.ClearableTextField;

@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.sqlserver.generator.view;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerHelper;
-import cn.oyzh.easyshell.sqlserver.view.SqlServerView;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerView;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBViewCreateParam;
@@ -17,6 +17,10 @@ import java.util.List;
  * @since 2026-11-22
  */
 public class SqlServerViewCreateSqlGenerator extends DBSqlGenerator {
+    public SqlServerViewCreateSqlGenerator( ) {
+        super(DBDialect.SQLSERVER);
+    }
+
 
     /**
      * 生成SQL片段
@@ -27,7 +31,7 @@ public class SqlServerViewCreateSqlGenerator extends DBSqlGenerator {
         SqlServerView view = (SqlServerView) param.getView();
         String schema = param.getSchema();
         String viewName = param.getViewName();
-        String viewFullName = DBUtil.wrap(schema, viewName, DBDialect.SQLSERVER);
+        String viewFullName = DBUtil.wrap(schema, viewName, this.getDialect());
 
         this.sqlBuilder.append("CREATE OR ALTER VIEW ");
         this.sqlBuilder.append(viewFullName);
@@ -49,11 +53,11 @@ public class SqlServerViewCreateSqlGenerator extends DBSqlGenerator {
      */
     private String commentSql(String schema, String viewName, Object comment) {
         return "EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value="
-                + "N" + DBUtil.wrapString(String.valueOf(comment), DBDialect.SQLSERVER)
+                + "N" + DBUtil.wrapString(String.valueOf(comment), this.getDialect())
                 + ", @level0type=N'SCHEMA', @level0name="
-                + "N" + DBUtil.wrapString(schema, DBDialect.SQLSERVER)
+                + "N" + DBUtil.wrapString(schema, this.getDialect())
                 + ", @level1type=N'VIEW', @level1name="
-                + "N" + DBUtil.wrapString(viewName, DBDialect.SQLSERVER) + ";";
+                + "N" + DBUtil.wrapString(viewName, this.getDialect()) + ";";
     }
 
     /**

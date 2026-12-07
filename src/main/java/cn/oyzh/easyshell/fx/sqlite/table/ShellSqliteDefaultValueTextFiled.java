@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.fx.sqlite.table;
 //
 //import cn.oyzh.common.util.CollectionUtil;
-//import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
 //import cn.oyzh.fx.gui.text.field.SelectTextFiled;
 //
 //import java.util.Objects;

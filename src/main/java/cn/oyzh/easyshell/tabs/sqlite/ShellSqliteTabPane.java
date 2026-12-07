@@ -31,22 +31,22 @@ import cn.oyzh.easyshell.event.db.index.ShellDBIndexDesignEvent;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
 import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerDesignEvent;
 import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerDroppedEvent;
-import cn.oyzh.easyshell.tabs.db.trigger.ShellTriggerDesignTab;
+import cn.oyzh.easyshell.tabs.db.ShellDBTriggerDesignTab;
 import cn.oyzh.easyshell.event.db.index.ShellDBIndexDroppedEvent;
 import cn.oyzh.easyshell.event.db.query.ShellDBQueryDeletedEvent;
 import cn.oyzh.easyshell.event.db.query.ShellDBQueryOpenEvent;
 import cn.oyzh.easyshell.event.db.query.ShellDBQueryRenamedEvent;
-import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
-import cn.oyzh.easyshell.sqlite.function.SQLiteFunction;
-import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
-import cn.oyzh.easyshell.sqlite.view.SQLiteView;
+import cn.oyzh.easyshell.sqlite.object.SQLiteFunction;
+import cn.oyzh.easyshell.sqlite.object.SQLiteTable;
+import cn.oyzh.easyshell.sqlite.object.SQLiteView;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.query.sqlite.ShellSqliteQueryUtil;
 import cn.oyzh.easyshell.db.record.ShellRecordTargets;
 import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTab;
 import cn.oyzh.easyshell.tabs.sqlite.function.ShellSqliteFunctionDesignTab;
-import cn.oyzh.easyshell.tabs.db.index.ShellIndexDesignTab;
+import cn.oyzh.easyshell.tabs.db.ShellDBIndexDesignTab;
 import cn.oyzh.easyshell.tabs.sqlite.home.ShellSqliteHomeTab;
 import cn.oyzh.easyshell.db.query.ShellQueryTargets;
 import cn.oyzh.easyshell.tabs.db.query.ShellDBQueryMainTab;
@@ -62,6 +62,7 @@ import cn.oyzh.easyshell.trees.sqlite.view.ShellSqliteViewTreeItem;
 import cn.oyzh.event.EventSubscribe;
 import cn.oyzh.easyshell.event.db.ShellDBObjectChangedEvent;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.object.DBDialectObject;
 import cn.oyzh.fx.gui.tabs.RichTabPane;
 import cn.oyzh.fx.plus.event.FXEventListener;
 import javafx.beans.property.SimpleObjectProperty;
@@ -77,7 +78,7 @@ import java.util.function.Consumer;
  *
  * @since 2026-11-03
  */
-public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
+public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, DBDialectObject {
 
     private SimpleObjectProperty<ShellSqliteClient> clientProperty;
 
@@ -114,6 +115,11 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
      */
     public ShellSqliteClient getClient() {
         return this.clientProperty == null ? null : this.clientProperty.get();
+    }
+
+    @Override
+    public DBDialect getDialect() {
+        return this.getClient().getDialect();
     }
 
     /**
@@ -686,10 +692,10 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
      * @param target 索引设计目标
      * @return tab列表
      */
-    private List<ShellIndexDesignTab> getIndexTabs(ShellIndexTarget target) {
-        List<ShellIndexDesignTab> list = new ArrayList<>();
+    private List<ShellDBIndexDesignTab> getIndexTabs(ShellIndexTarget target) {
+        List<ShellDBIndexDesignTab> list = new ArrayList<>();
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellIndexDesignTab tab1 && tab1.target() == target) {
+            if (tab instanceof ShellDBIndexDesignTab tab1 && tab1.target() == target) {
                 list.add(tab1);
             }
         }
@@ -702,10 +708,10 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
      * @param target 触发器设计目标
      * @return tab列表
      */
-    private List<ShellTriggerDesignTab> getTriggerTabs(ShellTriggerTarget target) {
-        List<ShellTriggerDesignTab> list = new ArrayList<>();
+    private List<ShellDBTriggerDesignTab> getTriggerTabs(ShellTriggerTarget target) {
+        List<ShellDBTriggerDesignTab> list = new ArrayList<>();
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellTriggerDesignTab tab1 && tab1.target() == target) {
+            if (tab instanceof ShellDBTriggerDesignTab tab1 && tab1.target() == target) {
                 list.add(tab1);
             }
         }
@@ -720,13 +726,13 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTriggerDesign(ShellDBTriggerDesignEvent event) {
         // 仅处理当前数据库类型的事件
-        if (event.getDialect() != DBDialect.SQLITE) {
+        if (event.getDialect() != this.getDialect()) {
             return;
         }
         try {
-            ShellTriggerDesignTab tab = this.getTriggerDesignTab(event.getTarget(), event.triggerName());
+            ShellDBTriggerDesignTab tab = this.getTriggerDesignTab(event.getTarget(), event.triggerName());
             if (tab == null) {
-                tab = new ShellTriggerDesignTab();
+                tab = new ShellDBTriggerDesignTab();
                 tab.init(event.data(), event.getTarget());
                 this.addTab(tab);
             }
@@ -743,9 +749,9 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
      * @param triggerName 触发器名称
      * @return 结果
      */
-    private ShellTriggerDesignTab getTriggerDesignTab(ShellTriggerTarget target, String triggerName) {
+    private ShellDBTriggerDesignTab getTriggerDesignTab(ShellTriggerTarget target, String triggerName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellTriggerDesignTab tab1 && tab1.target() == target) {
+            if (tab instanceof ShellDBTriggerDesignTab tab1 && tab1.target() == target) {
                 // 新建触发器的名称为空，单独识别新建中的tab
                 if (StringUtil.isBlank(triggerName) ? tab1.isNew() : StringUtil.equals(triggerName, tab1.triggerName())) {
                     return tab1;
@@ -768,11 +774,11 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTriggerRenamed(ShellDBTriggerRenamedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (event.getDialect() != DBDialect.SQLITE) {
+        if (event.getDialect() != this.getDialect()) {
             return;
         }
         try {
-            ShellTriggerDesignTab tab = this.getTriggerDesignTab(event.getTarget(), event.triggerName());
+            ShellDBTriggerDesignTab tab = this.getTriggerDesignTab(event.getTarget(), event.triggerName());
             if (tab != null) {
                 tab.closeTab();
             }
@@ -788,11 +794,11 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
      */
     @EventSubscribe
     private void onTriggerDropped(ShellDBTriggerDroppedEvent event) {
-        if (event.getDialect() != DBDialect.SQLITE) {
+        if (event.getDialect() != this.getDialect()) {
             return;
         }
         try {
-            ShellTriggerDesignTab tab = this.getTriggerDesignTab(event.getTarget(), event.triggerName());
+            ShellDBTriggerDesignTab tab = this.getTriggerDesignTab(event.getTarget(), event.triggerName());
             if (tab != null) {
                 tab.closeTab();
             }
@@ -809,13 +815,13 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onIndexDesign(ShellDBIndexDesignEvent event) {
         // 仅处理当前数据库类型的事件
-        if (event.getDialect() != DBDialect.SQLITE) {
+        if (event.getDialect() != this.getDialect()) {
             return;
         }
         try {
-            ShellIndexDesignTab tab = this.getIndexDesignTab(event.getTarget(), event.indexName());
+            ShellDBIndexDesignTab tab = this.getIndexDesignTab(event.getTarget(), event.indexName());
             if (tab == null) {
-                tab = new ShellIndexDesignTab();
+                tab = new ShellDBIndexDesignTab();
                 tab.init(event.data(), event.getTarget());
                 this.addTab(tab);
             }
@@ -832,9 +838,9 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
      * @param indexName 索引名称
      * @return 结果
      */
-    private ShellIndexDesignTab getIndexDesignTab(ShellIndexTarget target, String indexName) {
+    private ShellDBIndexDesignTab getIndexDesignTab(ShellIndexTarget target, String indexName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellIndexDesignTab tab1 && tab1.target() == target) {
+            if (tab instanceof ShellDBIndexDesignTab tab1 && tab1.target() == target) {
                 // 新建索引的名称为空，单独识别新建中的tab
                 if (StringUtil.isBlank(indexName) ? tab1.isNew() : StringUtil.equals(indexName, tab1.indexName())) {
                     return tab1;
@@ -857,11 +863,11 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onIndexRenamed(ShellDBIndexRenamedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (event.getDialect() != DBDialect.SQLITE) {
+        if (event.getDialect() != this.getDialect()) {
             return;
         }
         try {
-            ShellIndexDesignTab tab = this.getIndexDesignTab(event.getTarget(), event.indexName());
+            ShellDBIndexDesignTab tab = this.getIndexDesignTab(event.getTarget(), event.indexName());
             if (tab != null) {
                 tab.closeTab();
             }
@@ -879,11 +885,11 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
      */
     @EventSubscribe
     private void onIndexDropped(ShellDBIndexDroppedEvent event) {
-        if (event.getDialect() != DBDialect.SQLITE) {
+        if (event.getDialect() != this.getDialect()) {
             return;
         }
         try {
-            ShellIndexDesignTab tab = this.getIndexDesignTab(event.getTarget(), event.indexName());
+            ShellDBIndexDesignTab tab = this.getIndexDesignTab(event.getTarget(), event.indexName());
             if (tab != null) {
                 tab.closeTab();
             }
@@ -1102,7 +1108,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
      */
     @EventSubscribe
     private void onObjectChanged(ShellDBObjectChangedEvent event) {
-        if (event.getDialect() != DBDialect.SQLITE) {
+        if (event.getDialect() != this.getDialect()) {
             return;
         }
         switch (event.objectKind()) {

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.llm;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.fx.llm.LLMProviderTableView;
 import cn.oyzh.easyshell.llm.capability.LLMModelCapabilityStore;
 import cn.oyzh.easyshell.llm.provider.LLMProvider;
@@ -8,7 +9,6 @@ import cn.oyzh.easyshell.util.ShellViewFactory;
 import cn.oyzh.easyshell.util.llm.ShellLLMListSearchUtil;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controller.StageController;
-import cn.oyzh.i18n.I18nResourceBundle;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.window.FXStageStyle;
 import cn.oyzh.fx.plus.window.StageAdapter;
@@ -90,7 +90,7 @@ public class ShellLLMProviderListController extends StageController {
         if (provider == null) {
             return;
         }
-        String message = String.format(Locale.ROOT, I18nResourceBundle.i18nString("shell.llm.deleteProviderConfirm"), provider.getName());
+        String message = String.format(Locale.ROOT, ShellI18nHelper.shellLlmDeleteProviderConfirm(), provider.getName());
         if (MessageBox.confirm(message, this.getWindow())) {
             if (this.providerStore.delete(provider)) {
                 LLMModelCapabilityStore.INSTANCE.deleteByProvider(provider.getUid());

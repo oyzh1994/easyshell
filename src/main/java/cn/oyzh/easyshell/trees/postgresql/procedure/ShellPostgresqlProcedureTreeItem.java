@@ -4,9 +4,9 @@
 //
 // import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 // import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
-// import cn.oyzh.easyshell.postgresql.procedure.PostgresqlProcedure;
+// import cn.oyzh.easyshell.postgresql.object.PostgresqlProcedure;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
-// import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+// import cn.oyzh.easyshell.trees.db.value.ShellDBProcedureTreeItemValue;
 // import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 // import cn.oyzh.fx.db.util.DBUtil;
 // import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
@@ -19,7 +19,7 @@
 //  * @author oyzh
 //  * @since 2026-09-02
 //  */
-// public class ShellDBProcedureTreeItem<ShellPostgresqlClient> extends ShellDBProcedureTreeItem<ShellDBObjectTreeItemValue, PostgresqlProcedure, ShellPostgresqlClient, ShellDBProcedureGroupTreeItem<ShellPostgresqlClient>> {
+// public class ShellDBProcedureTreeItem<ShellPostgresqlClient> extends ShellDBProcedureTreeItem<ShellDBProcedureTreeItemValue, PostgresqlProcedure, ShellPostgresqlClient, ShellDBProceduresTreeItem<ShellPostgresqlClient>> {
 //
 //     /**
 //      * 构造Postgresql数据库树过程节点
@@ -29,7 +29,7 @@
 //      */
 //     public ShellDBProcedureTreeItem<ShellPostgresqlClient>(PostgresqlProcedure procedure, RichTreeView treeView) {
 //         super(treeView, procedure);
-//         this.setValue(new ShellDBObjectTreeItemValue(this, this::procedureName, ProcedureSVGGlyph::new));
+//         this.setValue(new ShellDBProcedureTreeItemValue(this));
 //     }
 //
 //     // 旧实现：已由父类 ShellDBProcedureTreeItem 统一实现，原文注释保留待清理。

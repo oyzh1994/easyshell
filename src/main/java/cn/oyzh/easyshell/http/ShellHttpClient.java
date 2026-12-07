@@ -14,7 +14,6 @@ import cn.oyzh.easyshell.file.ShellFileUtil;
 import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.i18n.I18nHelper;
-import cn.oyzh.i18n.I18nResourceBundle;
 import com.alibaba.fastjson2.JSONObject;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
@@ -983,7 +982,7 @@ public class ShellHttpClient implements ShellBaseClient {
      */
     public static String headersText(ShellHttpResponse response) {
         StringBuilder builder = new StringBuilder();
-        String urlLabel = I18nResourceBundle.i18nString("base.url");
+        String urlLabel = I18nHelper.url();
         String statusLabel = I18nHelper.status();
         if (response.getUri() != null) {
             builder.append(urlLabel).append(": ").append(response.getUri()).append('\n');

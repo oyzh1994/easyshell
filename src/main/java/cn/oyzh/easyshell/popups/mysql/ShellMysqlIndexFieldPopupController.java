@@ -2,8 +2,8 @@
 //package cn.oyzh.easyshell.popups.mysql;
 //
 //import cn.oyzh.easyshell.fx.mysql.table.ShellMysqlIndexColumnListView;
-//import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-//import cn.oyzh.easyshell.mysql.index.MysqlIndex;
+//import cn.oyzh.easyshell.mysql.object.MysqlColumn;
+//import cn.oyzh.easyshell.mysql.object.MysqlIndex;
 //import cn.oyzh.fx.db.index.DBIndexColumn;
 //import cn.oyzh.fx.plus.FXConst;
 //import cn.oyzh.fx.plus.controller.PopupController;

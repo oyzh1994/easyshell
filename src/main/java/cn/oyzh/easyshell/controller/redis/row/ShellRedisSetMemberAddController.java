@@ -7,7 +7,6 @@ import cn.oyzh.easyshell.trees.redis.key.ShellRedisSetKeyTreeItem;
 import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controller.StageController;
-import cn.oyzh.i18n.I18nResourceBundle;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.window.FXStageStyle;
 import cn.oyzh.fx.plus.window.StageAttribute;
@@ -124,7 +123,7 @@ public class ShellRedisSetMemberAddController extends StageController {
 
     @Override
     public String getViewTitle() {
-        return I18nResourceBundle.i18nString("shell.redis.title.setMemberAdd");
+        return ShellI18nHelper.shellRedisTitleSetMemberAdd();
     }
 
     @Override

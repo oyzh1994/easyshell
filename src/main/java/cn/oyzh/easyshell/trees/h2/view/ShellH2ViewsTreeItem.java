@@ -1,4 +1,4 @@
-// 已停用：表/视图分组已由 trees/db/group/ShellDBTableGroupTreeItem 与 ShellDBViewGroupTreeItem 统一实现，
+// 已停用：表/视图分组已由 trees/db/group/ShellDBTablesTreeItem 与 ShellDBViewsTreeItem 统一实现，
 // 全方言共用同一份代码，具体表/视图节点类与模型类由所属作用域节点的工厂方法回答。
 // 本文件整体保留为注释，仅作历史参考，不再参与编译。
 // package cn.oyzh.easyshell.trees.h2.view;
@@ -7,8 +7,8 @@
 // import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 // import cn.oyzh.common.util.StringUtil;
 // import cn.oyzh.easyshell.h2.ShellH2Client;
-// import cn.oyzh.easyshell.h2.view.H2View;
-// import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
+// import cn.oyzh.easyshell.h2.object.H2View;
+// import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 // import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 // import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 // import cn.oyzh.fx.gui.svg.glyph.database.ViewSVGGlyph;
@@ -23,14 +23,14 @@
 //  * @author oyzh
 //  * @since 2026-11-03
 //  */
-// public class ShellDBViewGroupTreeItem<ShellH2Client> extends ShellDBViewGroupTreeItem<ShellDBObjectGroupTreeItemValue, H2View, ShellH2Client, ShellH2SchemaTreeItem> {
+// public class ShellDBViewsTreeItem<ShellH2Client> extends ShellDBViewsTreeItem<ShellDBObjectGroupTreeItemValue, H2View, ShellH2Client, ShellH2SchemaTreeItem> {
 //
 //     /**
 //      * 构造视图类型节点
 //      *
 //      * @param treeView 树视图
 //      */
-//     public ShellDBViewGroupTreeItem<ShellH2Client>(RichTreeView treeView) {
+//     public ShellDBViewsTreeItem<ShellH2Client>(RichTreeView treeView) {
 //         super(treeView);
 //         this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::view, ViewSVGGlyph::new, this::getObjectSize));
 //     }
@@ -52,7 +52,7 @@
 //         }
 //     }
 //
-//     // 旧实现：已由父类 ShellDBViewGroupTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
+//     // 旧实现：已由父类 ShellDBViewsTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
 //     //    @Override
 //     //    protected MenuItem createAddMenuItem() {
 //     //        return MenuItemHelper.addView(() -> ShellDBViewEventUtil.designView(null, this.parent()));

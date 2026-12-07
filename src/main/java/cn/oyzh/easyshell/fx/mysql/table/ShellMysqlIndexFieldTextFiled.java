@@ -1,8 +1,8 @@
 //package cn.oyzh.easyshell.fx.mysql.table;
 //
 //import cn.oyzh.common.util.CollectionUtil;
-//import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-//import cn.oyzh.easyshell.mysql.index.MysqlIndex;
+//import cn.oyzh.easyshell.mysql.object.MysqlColumn;
+//import cn.oyzh.easyshell.mysql.object.MysqlIndex;
 //import cn.oyzh.easyshell.fx.db.ShellDBIndexColumnListView;
 //import cn.oyzh.easyshell.popups.db.ShellDBIndexFieldPopupController;
 //import cn.oyzh.fx.db.index.DBIndexColumn;

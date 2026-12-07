@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.util.db2;
 
-import cn.oyzh.easyshell.db2.column.Db2Column;
+import cn.oyzh.easyshell.db2.object.Db2Column;
 import cn.oyzh.fx.db.util.DBNodeUtil;
 import cn.oyzh.fx.gui.text.field.ChooseFileTextField;
 import cn.oyzh.fx.gui.text.field.DecimalTextField;

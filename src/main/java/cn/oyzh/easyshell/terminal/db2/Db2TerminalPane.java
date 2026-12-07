@@ -1,10 +1,11 @@
 package cn.oyzh.easyshell.terminal.db2;
 
-import cn.oyzh.easyshell.db2.column.Db2Column;
+import cn.oyzh.i18n.I18nHelper;
+import cn.oyzh.easyshell.db2.object.Db2Column;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.query.db2.ShellDb2ExecuteResult;
-import cn.oyzh.easyshell.db2.record.Db2Record;
+import cn.oyzh.easyshell.db2.object.Db2Record;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellSetting;
 import cn.oyzh.easyshell.store.ShellSettingStore;

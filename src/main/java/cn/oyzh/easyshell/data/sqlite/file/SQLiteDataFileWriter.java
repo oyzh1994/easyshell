@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.data.sqlite.file;
 
 import cn.oyzh.common.date.DateUtil;
 import cn.oyzh.common.file.LineFileWriter;
-import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
+import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.generator.record.SQLiteRecordSqlGenerator;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteDataUtil;
 import cn.oyzh.fx.db.data.dto.DBDataExportConfig;

@@ -2,7 +2,7 @@
 //
 //import cn.oyzh.common.util.CollectionUtil;
 //import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
-//import cn.oyzh.easyshell.postgresql.schema.PostgresqlSchema;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlSchema;
 //import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 //
 //import java.util.List;

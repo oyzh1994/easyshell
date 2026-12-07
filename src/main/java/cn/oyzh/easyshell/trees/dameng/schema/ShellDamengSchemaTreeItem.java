@@ -1,41 +1,38 @@
 package cn.oyzh.easyshell.trees.dameng.schema;
 
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
-import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.easyshell.dameng.function.DamengFunction;
-import cn.oyzh.easyshell.dameng.index.DamengIndex;
-import cn.oyzh.easyshell.dameng.procedure.DamengProcedure;
-import cn.oyzh.easyshell.dameng.record.DamengRecord;
-import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
-import cn.oyzh.easyshell.dameng.schema.DamengSchema;
-import cn.oyzh.easyshell.dameng.sequence.DamengSequence;
-import cn.oyzh.easyshell.dameng.table.DamengTable;
-import cn.oyzh.easyshell.dameng.trigger.DamengTrigger;
-import cn.oyzh.easyshell.dameng.type.DamengTypeDefinition;
-import cn.oyzh.easyshell.dameng.view.DamengView;
+import cn.oyzh.easyshell.dameng.object.DamengColumn;
+import cn.oyzh.easyshell.dameng.object.DamengFunction;
+import cn.oyzh.easyshell.dameng.object.DamengIndex;
+import cn.oyzh.easyshell.dameng.object.DamengProcedure;
+import cn.oyzh.easyshell.dameng.object.DamengRecord;
+import cn.oyzh.easyshell.dameng.object.DamengRecordPrimaryKey;
+import cn.oyzh.easyshell.dameng.object.DamengSchema;
+import cn.oyzh.easyshell.dameng.object.DamengSequence;
+import cn.oyzh.easyshell.dameng.object.DamengTable;
+import cn.oyzh.easyshell.dameng.object.DamengTrigger;
+import cn.oyzh.easyshell.dameng.object.DamengTypeDefinition;
+import cn.oyzh.easyshell.dameng.object.DamengView;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
-import cn.oyzh.fx.db.param.DBColumnSelectParam;
-import cn.oyzh.fx.db.param.DBSequenceSelectParam;
-import cn.oyzh.fx.db.param.DBTypeSelectParam;
 //import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBProcedureGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBProceduresTreeItem;
 import cn.oyzh.easyshell.trees.dameng.root.ShellDamengRootTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBSequenceGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBSequencesTreeItem;
 import cn.oyzh.easyshell.trees.dameng.table.ShellDamengTableTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.trees.dameng.terminal.ShellDamengTerminalTreeItem;
 import cn.oyzh.easyshell.trees.dameng.view.ShellDamengViewTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
-import cn.oyzh.easyshell.trees.index.ShellIndexTreeItem;
-import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
-import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
-import cn.oyzh.easyshell.trees.type.ShellTypesTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBIndexTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTriggersTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTypesTreeItem;
 import cn.oyzh.easyshell.util.dameng.ShellDamengViewFactory;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
@@ -79,15 +76,15 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
     @Override
     protected List<TreeItem<?>> createGroupNodes() {
         List<TreeItem<?>> items = new ArrayList<>();
-        items.add(new ShellDBTableGroupTreeItem<ShellDamengClient>(this.getTreeView()));
-        items.add(new ShellDBViewGroupTreeItem<ShellDamengClient>(this.getTreeView()));
-        items.add(new ShellIndexesTreeItem(this.getTreeView(), this));
-        items.add(new ShellTriggersTreeItem(this.getTreeView(), this));
-        items.add(new ShellTypesTreeItem(this.getTreeView(), this));
-        items.add(new ShellDBFunctionGroupTreeItem<ShellDamengClient>(this.getTreeView()));
-        items.add(new ShellDBProcedureGroupTreeItem<ShellDamengClient>(this.getTreeView()));
-        items.add(new ShellDBSequenceGroupTreeItem<ShellDamengClient>(this.getTreeView()));
-        items.add(new ShellDBQueryGroupTreeItem<ShellDamengClient>(this.getTreeView()));
+        items.add(new ShellDBTablesTreeItem<ShellDamengClient>(this.getTreeView()));
+        items.add(new ShellDBViewsTreeItem<ShellDamengClient>(this.getTreeView()));
+        items.add(new ShellDBIndexesTreeItem(this.getTreeView(), this));
+        items.add(new ShellDBTriggersTreeItem(this.getTreeView(), this));
+        items.add(new ShellDBTypesTreeItem(this.getTreeView(), this));
+        items.add(new ShellDBFunctionsTreeItem<ShellDamengClient>(this.getTreeView()));
+        items.add(new ShellDBProceduresTreeItem<ShellDamengClient>(this.getTreeView()));
+        items.add(new ShellDBSequencesTreeItem<ShellDamengClient>(this.getTreeView()));
+        items.add(new ShellDBQueriesTreeItem<ShellDamengClient>(this.getTreeView()));
         items.add(new ShellDamengTerminalTreeItem(this.getTreeView()));
         return items;
     }
@@ -162,8 +159,8 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 表类型子节点
      */
     @Override
-    public ShellDBTableGroupTreeItem<ShellDamengClient> getTableTypeChild() {
-        return this.child(ShellDBTableGroupTreeItem.class);
+    public ShellDBTablesTreeItem<ShellDamengClient> getTableTypeChild() {
+        return this.child(ShellDBTablesTreeItem.class);
     }
 
     /**
@@ -174,7 +171,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
     @Override
     public List<ShellDamengTableTreeItem> getTableChild() {
         List<ShellDamengTableTreeItem> list = new ArrayList<>();
-        ShellDBTableGroupTreeItem<ShellDamengClient> typeChild = this.getTableTypeChild();
+        ShellDBTablesTreeItem<ShellDamengClient> typeChild = this.getTableTypeChild();
         if (typeChild != null) {
             for (var child : typeChild.richChildren()) {
                 if (child instanceof ShellDamengTableTreeItem treeItem) {
@@ -191,8 +188,8 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 视图类型子节点
      */
     @Override
-    public ShellDBViewGroupTreeItem<ShellDamengClient> getViewTypeChild() {
-        return this.child(ShellDBViewGroupTreeItem.class);
+    public ShellDBViewsTreeItem<ShellDamengClient> getViewTypeChild() {
+        return this.child(ShellDBViewsTreeItem.class);
     }
 
     /**
@@ -203,7 +200,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
     @Override
     public List<ShellDamengViewTreeItem> getViewChild() {
         List<ShellDamengViewTreeItem> list = new ArrayList<>();
-        ShellDBViewGroupTreeItem<ShellDamengClient> typeChild = this.getViewTypeChild();
+        ShellDBViewsTreeItem<ShellDamengClient> typeChild = this.getViewTypeChild();
         if (typeChild != null) {
             for (var child : typeChild.richChildren()) {
                 if (child instanceof ShellDamengViewTreeItem treeItem) {
@@ -220,12 +217,12 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 索引节点列表
      */
     @Override
-    public List<ShellIndexTreeItem> getIndexChild() {
-        List<ShellIndexTreeItem> list = new ArrayList<>();
-        ShellIndexesTreeItem typeChild = this.getIndexTypeChild();
+    public List<ShellDBIndexTreeItem> getIndexChild() {
+        List<ShellDBIndexTreeItem> list = new ArrayList<>();
+        ShellDBIndexesTreeItem typeChild = this.getIndexTypeChild();
         if (typeChild != null) {
             for (var child : typeChild.richChildren()) {
-                if (child instanceof ShellIndexTreeItem treeItem) {
+                if (child instanceof ShellDBIndexTreeItem treeItem) {
                     list.add(treeItem);
                 }
             }
@@ -239,8 +236,8 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 函数类型子节点
      */
     @Override
-    public ShellDBFunctionGroupTreeItem<ShellDamengClient> getFunctionTypeChild() {
-        return this.child(ShellDBFunctionGroupTreeItem.class);
+    public ShellDBFunctionsTreeItem<ShellDamengClient> getFunctionTypeChild() {
+        return this.child(ShellDBFunctionsTreeItem.class);
     }
 
     /**
@@ -251,7 +248,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
     @Override
     public List<ShellDBFunctionTreeItem<?>> getFunctionChild() {
         List<ShellDBFunctionTreeItem<?>> list = new ArrayList<>();
-        ShellDBFunctionGroupTreeItem<ShellDamengClient> typeChild = this.getFunctionTypeChild();
+        ShellDBFunctionsTreeItem<ShellDamengClient> typeChild = this.getFunctionTypeChild();
         if (typeChild != null) {
             for (var child : typeChild.richChildren()) {
                 if (child instanceof ShellDBFunctionTreeItem<?> treeItem) {
@@ -268,8 +265,8 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 过程类型子节点
      */
     @Override
-    public ShellDBProcedureGroupTreeItem<ShellDamengClient> getProcedureTypeChild() {
-        return this.child(ShellDBProcedureGroupTreeItem.class);
+    public ShellDBProceduresTreeItem<ShellDamengClient> getProcedureTypeChild() {
+        return this.child(ShellDBProceduresTreeItem.class);
     }
 
     /**
@@ -280,7 +277,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
     @Override
     public List<ShellDBProcedureTreeItem<?>> getProcedureChild() {
         List<ShellDBProcedureTreeItem<?>> list = new ArrayList<>();
-        ShellDBProcedureGroupTreeItem<ShellDamengClient> typeChild = this.child(ShellDBProcedureGroupTreeItem.class);
+        ShellDBProceduresTreeItem<ShellDamengClient> typeChild = this.child(ShellDBProceduresTreeItem.class);
         if (typeChild != null) {
             for (var child : typeChild.richChildren()) {
                 if (child instanceof ShellDBProcedureTreeItem<?> treeItem) {
@@ -992,7 +989,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
     // 旧实现：已由 ShellDBSchemaTarget/ShellDBSchemaTreeItem 的模板方法统一，原文注释保留待清理
     //    @Override
     //    public void reloadTypes() {
-    //        ShellTypesTreeItem typeChild = this.getTypeListChild();
+    //        ShellDBTypesTreeItem typeChild = this.getTypeListChild();
     //        if (typeChild == null) {
     //            return;
     //        }
@@ -1009,8 +1006,8 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
     //     *
     //     * @return 类型子节点
     //     */
-    //    public ShellTypesTreeItem getTypeListChild() {
-    //        return this.child(ShellTypesTreeItem.class);
+    //    public ShellDBTypesTreeItem getTypeListChild() {
+    //        return this.child(ShellDBTypesTreeItem.class);
     //    }
 
 }

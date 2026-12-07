@@ -4,7 +4,7 @@
 //
 //import cn.oyzh.easyshell.fx.db.table.ShellDBIndexTypeComboBox;
 //import cn.oyzh.easyshell.db.ShellDBIndexControlHelper;
-//import cn.oyzh.easyshell.oracle.column.OracleColumn;
+//import cn.oyzh.easyshell.oracle.object.OracleColumn;
 //import cn.oyzh.easyshell.fx.db.table.ShellDBIndexFieldTextFiled;
 //import cn.oyzh.easyshell.fx.db.table.ShellDBIndexMethodComboBox;
 //import cn.oyzh.fx.db.DBDialect;

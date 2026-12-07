@@ -9,7 +9,6 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dto.zk.ShellZKACL;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.i18n.I18nResourceBundle;
 import cn.oyzh.i18n.I18nHelper;
 import cn.oyzh.i18n.I18nManager;
 import org.apache.zookeeper.ZooDefs;
@@ -291,10 +290,10 @@ public class ShellZKACLUtil {
     public static void checkIP( String ip) {
         String[] segments = ip.split("/");
         if (!RegexUtil.isIPV4(segments[0])) {
-            throw new ShellException(segments[0] + I18nResourceBundle.i18nString("shell.zk.aclTip2"));
+            throw new ShellException(segments[0] + ShellI18nHelper.shellZkAclTip2());
         }
         if (segments.length == 2 && !segments[0].endsWith("0")) {
-            throw new ShellException(segments[0] + I18nResourceBundle.i18nString("shell.zk.aclTip3"));
+            throw new ShellException(segments[0] + ShellI18nHelper.shellZkAclTip3());
         }
     }
 

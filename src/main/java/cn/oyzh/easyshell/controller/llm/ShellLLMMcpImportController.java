@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.llm;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.common.exception.ExceptionUtil;
 import cn.oyzh.easyshell.llm.mcp.LLMMcpJsonConfigParser;
 import cn.oyzh.easyshell.llm.mcp.LLMMcpServer;
@@ -10,7 +11,6 @@ import cn.oyzh.fx.plus.controller.StageController;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.window.FXStageStyle;
 import cn.oyzh.fx.plus.window.StageAttribute;
-import cn.oyzh.i18n.I18nResourceBundle;
 import javafx.fxml.FXML;
 import javafx.stage.Modality;
 import javafx.stage.WindowEvent;
@@ -50,11 +50,11 @@ public class ShellLLMMcpImportController extends StageController {
             LLMMcpServerUtil.ImportResult result = LLMMcpServerUtil.importServers(servers);
             if (result.failed() > 0) {
                 MessageBox.warn(String.format(Locale.ROOT,
-                        I18nResourceBundle.i18nString("shell.llm.mcp.importPartial"),
+                        ShellI18nHelper.shellLlmMcpImportPartial(),
                         result.total(), result.failed()), this.getWindow());
             } else {
                 MessageBox.okToast(String.format(Locale.ROOT,
-                        I18nResourceBundle.i18nString("shell.llm.mcp.importSuccess"),
+                        ShellI18nHelper.shellLlmMcpImportSuccess(),
                         result.total(), result.inserted(), result.updated()), this.getWindow());
             }
             this.setProp("imported", result.total() > 0);
@@ -62,7 +62,7 @@ public class ShellLLMMcpImportController extends StageController {
             this.closeWindow();
         } catch (Exception ex) {
             MessageBox.warn(String.format(Locale.ROOT,
-                    I18nResourceBundle.i18nString("shell.llm.mcp.importInvalid"),
+                    ShellI18nHelper.shellLlmMcpImportInvalid(),
                     ExceptionUtil.getMessage(ex)), this.getWindow());
         }
     }
@@ -76,6 +76,6 @@ public class ShellLLMMcpImportController extends StageController {
 
     @Override
     public String getViewTitle() {
-        return I18nResourceBundle.i18nString("shell.llm.mcp.importTitle");
+        return ShellI18nHelper.shellLlmMcpImportTitle();
     }
 }

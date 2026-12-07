@@ -3,8 +3,8 @@ package cn.oyzh.easyshell.oracle.generator.function;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.oracle.function.OracleFunction;
-import cn.oyzh.easyshell.oracle.routine.OracleRoutineParam;
+import cn.oyzh.easyshell.oracle.object.OracleFunction;
+import cn.oyzh.easyshell.oracle.object.OracleRoutineParam;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -18,6 +18,10 @@ import java.util.List;
  * @since 2026-09-02
  */
 public class OracleFunctionAlertSqlGenerator extends DBSqlGenerator {
+    public OracleFunctionAlertSqlGenerator( ) {
+        super(DBDialect.ORACLE);
+    }
+
 
     /**
      * 生成SQL片段
@@ -27,7 +31,7 @@ public class OracleFunctionAlertSqlGenerator extends DBSqlGenerator {
     private void _generate(DBFunctionAlertParam<?> param) {
         OracleFunction function = (OracleFunction) param.getFunction();
         this.sqlBuilder.append("CREATE OR REPLACE FUNCTION ");
-        this.sqlBuilder.append(DBUtil.wrap(function.getSchema(), function.getName(), DBDialect.ORACLE));
+        this.sqlBuilder.append(DBUtil.wrap(function.getSchema(), function.getName(), this.getDialect()));
         // 参数
         List<OracleRoutineParam> params = function.getParams();
         if (CollectionUtil.isNotEmpty(params)) {

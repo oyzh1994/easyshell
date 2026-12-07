@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.terminal.mariadb.basic;
 //
-//import cn.oyzh.easyshell.mariadb.database.MariadbDatabase;
+//import cn.oyzh.easyshell.mariadb.object.MariadbDatabase;
 //import cn.oyzh.easyshell.terminal.mariadb.MariadbTerminalCommandHandler;
 //import cn.oyzh.easyshell.terminal.mariadb.MariadbTerminalPane;
 //import cn.oyzh.fx.db.util.DBTerminalUtil;

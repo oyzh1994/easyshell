@@ -2,7 +2,7 @@
 // 原实现整体保留为注释，仅作历史参考，不再参与编译。
 //package cn.oyzh.easyshell.controller.sqlite.table;
 //
-//import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteTable;
 //import cn.oyzh.easyshell.trees.sqlite.table.ShellSqliteTableTreeItem;
 //import cn.oyzh.fx.editor.incubator.Editor;
 //import cn.oyzh.fx.gui.text.area.ReadOnlyTextArea;
@@ -79,7 +79,7 @@
 //    private void initInfo() {
 //        SQLiteTable table = this.treeItem.client().selectTable(this.treeItem.tableName());
 //        if (table == null) {
-//            MessageBox.warn(I18nResourceBundle.i18nString(I18nHelper.NOT_FOUND), this.getWindow());
+//            MessageBox.warn(I18nHelper.notFound(), this.getWindow());
 //            this.stage.close();
 //            return;
 //        }

@@ -4,11 +4,11 @@
 //import cn.oyzh.common.util.TextUtil;
 //import cn.oyzh.easyshell.data.db2.dto.ShellDb2DataExportTable;
 //import cn.oyzh.easyshell.db.param.DBRecordSelectParam;
-//import cn.oyzh.easyshell.db2.column.Db2Column;
+//import cn.oyzh.easyshell.db2.object.Db2Column;
 //import cn.oyzh.easyshell.db2.record.DBRecordDeleteParam<?>;
 //import cn.oyzh.easyshell.db2.record.DBRecordInsertParam<?>;
-//import cn.oyzh.easyshell.db2.record.Db2Record;
-//import cn.oyzh.easyshell.db2.record.Db2RecordPrimaryKey;
+//import cn.oyzh.easyshell.db2.object.Db2Record;
+//import cn.oyzh.easyshell.db2.object.Db2RecordPrimaryKey;
 //import cn.oyzh.easyshell.db2.record.DBRecordUpdateParam<?>;
 //import cn.oyzh.easyshell.domain.ShellQuery;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;

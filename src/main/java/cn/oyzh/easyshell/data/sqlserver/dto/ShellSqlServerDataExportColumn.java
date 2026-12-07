@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.data.sqlserver.dto;
 
 
-//import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
 
 ///**
 // * SqlServer数据导出字段

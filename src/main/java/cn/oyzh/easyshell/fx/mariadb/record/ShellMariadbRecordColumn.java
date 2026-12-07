@@ -1,8 +1,8 @@
 //package cn.oyzh.easyshell.fx.mariadb.record;
 //
 //import cn.oyzh.easyshell.fx.record.ShellRecordColumn;
-//import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-//import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
+//import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
+//import cn.oyzh.easyshell.mariadb.object.MariadbRecord;
 //import cn.oyzh.easyshell.popups.db.ShellDBFieldInfoPopupController;
 //import cn.oyzh.easyshell.util.mariadb.ShellMariadbNodeUtil;
 //import cn.oyzh.fx.plus.mouse.MouseUtil;

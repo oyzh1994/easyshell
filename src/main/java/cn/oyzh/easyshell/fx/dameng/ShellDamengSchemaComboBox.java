@@ -2,7 +2,7 @@
 //
 //import cn.oyzh.common.util.CollectionUtil;
 //import cn.oyzh.easyshell.dameng.ShellDamengClient;
-//import cn.oyzh.easyshell.dameng.schema.DamengSchema;
+//import cn.oyzh.easyshell.dameng.object.DamengSchema;
 //import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 //
 //import java.util.List;

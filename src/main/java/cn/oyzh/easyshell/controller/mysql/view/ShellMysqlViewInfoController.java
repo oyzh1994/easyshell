@@ -2,7 +2,7 @@
 // 原实现整体保留为注释，仅作历史参考，不再参与编译。
 //package cn.oyzh.easyshell.controller.mysql.view;
 //
-//import cn.oyzh.easyshell.mysql.view.MysqlView;
+//import cn.oyzh.easyshell.mysql.object.MysqlView;
 //import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 //import cn.oyzh.easyshell.trees.mysql.view.ShellMysqlViewTreeItem;
 //import cn.oyzh.fx.editor.incubator.Editor;

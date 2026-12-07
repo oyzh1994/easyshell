@@ -1,14 +1,14 @@
 package cn.oyzh.easyshell.db.column;
 
-import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.easyshell.db2.column.Db2Column;
-import cn.oyzh.easyshell.h2.column.H2Column;
-import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
+import cn.oyzh.easyshell.dameng.object.DamengColumn;
+import cn.oyzh.easyshell.db2.object.Db2Column;
+import cn.oyzh.easyshell.h2.object.H2Column;
+import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
+import cn.oyzh.easyshell.mysql.object.MysqlColumn;
+import cn.oyzh.easyshell.oracle.object.OracleColumn;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
+import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
 import cn.oyzh.fx.db.column.DBColumn;
 import org.junit.Test;
 

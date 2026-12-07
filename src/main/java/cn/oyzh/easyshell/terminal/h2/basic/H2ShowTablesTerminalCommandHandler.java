@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.terminal.h2.basic;
 //
-//import cn.oyzh.easyshell.h2.table.H2Table;
+//import cn.oyzh.easyshell.h2.object.H2Table;
 //import cn.oyzh.easyshell.terminal.h2.ShellH2TerminalCommandHandler;
 //import cn.oyzh.easyshell.terminal.h2.ShellH2TerminalPane;
 //import cn.oyzh.fx.terminal.command.TerminalCommand;

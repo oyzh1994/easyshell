@@ -1,16 +1,17 @@
 package cn.oyzh.easyshell.trees.h2.table;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
 import cn.oyzh.easyshell.h2.ShellH2Client;
-import cn.oyzh.easyshell.h2.column.H2Column;
-import cn.oyzh.easyshell.h2.record.H2Record;
-import cn.oyzh.easyshell.h2.record.H2RecordFilter;
-import cn.oyzh.easyshell.h2.record.H2RecordPrimaryKey;
-import cn.oyzh.easyshell.h2.table.H2Table;
+import cn.oyzh.easyshell.h2.object.H2Column;
+import cn.oyzh.easyshell.h2.object.H2Record;
+import cn.oyzh.easyshell.h2.object.H2RecordFilter;
+import cn.oyzh.easyshell.h2.object.H2RecordPrimaryKey;
+import cn.oyzh.easyshell.h2.object.H2Table;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
-import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.value.ShellDBTableTreeItemValue;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
 import cn.oyzh.fx.db.DBDialect;
@@ -34,7 +35,7 @@ import cn.oyzh.fx.db.param.DBColumnSelectParam;
  * @author oyzh
  * @since 2026-11-03
  */
-public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTreeItemValue, H2Table, ShellH2Client, ShellDBTableGroupTreeItem<ShellH2Client>> {
+public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBTableTreeItemValue, H2Table, ShellH2Client, ShellDBTablesTreeItem<ShellH2Client>> {
 
     // 旧实现：字段缓存与清空入口已由父类 ShellDBTableTreeItem 统一提供，原文注释保留待清理。
     //    /**
@@ -50,7 +51,7 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
      */
     public ShellH2TableTreeItem(H2Table table, RichTreeView treeView) {
         super(treeView, table);
-        this.setValue(new ShellDBObjectTreeItemValue(this, this::tableName, TableSVGGlyph::new));
+        this.setValue(new ShellDBTableTreeItemValue(this));
     }
 
     // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。

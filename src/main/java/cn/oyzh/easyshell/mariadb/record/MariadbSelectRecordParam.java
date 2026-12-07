@@ -2,7 +2,7 @@
 // 原实现整体保留为注释，仅作历史参考，不再参与编译。
 // package cn.oyzh.easyshell.mariadb.record;
 //
-// import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
+// import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
 //
 // import java.util.List;
 //

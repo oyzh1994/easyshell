@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.controller.sqlserver.schema;
 
 import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaEventUtil;
-import cn.oyzh.easyshell.sqlserver.schema.SqlServerSchema;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerSchema;
 import cn.oyzh.easyshell.trees.sqlserver.database.ShellSqlServerDatabaseTreeItem;
 import cn.oyzh.fx.gui.text.field.ReadOnlyTextField;
 import cn.oyzh.fx.plus.FXConst;

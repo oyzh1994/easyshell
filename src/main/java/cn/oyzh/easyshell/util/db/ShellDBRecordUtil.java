@@ -2,8 +2,8 @@
 //
 //import cn.oyzh.common.util.StringUtil;
 //import cn.oyzh.easyshell.fx.mysql.record.ShellMysqlRecordColumn;
-//import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-//import cn.oyzh.easyshell.mysql.record.MysqlRecordProperty;
+//import cn.oyzh.easyshell.mysql.object.MysqlColumn;
+//import cn.oyzh.easyshell.mysql.object.MysqlRecordProperty;
 //import cn.oyzh.fx.editor.incubator.control.JsonTextFiled;
 //import cn.oyzh.fx.gui.menu.MenuItemHelper;
 //import cn.oyzh.fx.gui.text.field.BinaryTextFiled;

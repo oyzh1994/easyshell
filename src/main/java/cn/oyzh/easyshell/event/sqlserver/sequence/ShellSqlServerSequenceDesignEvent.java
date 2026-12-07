@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.event.sqlserver.sequence;
 //
-//import cn.oyzh.easyshell.sqlserver.sequence.SqlServerSequence;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerSequence;
 //import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 //import cn.oyzh.event.Event;
 //

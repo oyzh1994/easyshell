@@ -3,7 +3,7 @@
 ////package cn.oyzh.easyshell.data.postgresql.ui;
 ////
 ////import cn.oyzh.common.util.CollectionUtil;
-////import cn.oyzh.easyshell.postgresql.table.PostgresqlTable;
+////import cn.oyzh.easyshell.postgresql.object.PostgresqlTable;
 ////import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 ////import cn.oyzh.fx.db.data.ui.DBDataTransportObjectListView;
 ////

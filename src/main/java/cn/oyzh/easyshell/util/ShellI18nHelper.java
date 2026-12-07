@@ -4269,6 +4269,1329 @@ public class ShellI18nHelper {
         return text("shell.driver.inUse", count);
     }
 
+    /**
+     * 获取国际化文本：shell.db.runFile
+     *
+     * @return 文本
+     */
+    public static String shellDbRunFile() {
+        return I18nResourceBundle.i18nString("shell.db.runFile");
+    }
+
+    /**
+     * 获取国际化文本：shell.db.table.tip2
+     *
+     * @return 文本
+     */
+    public static String shellDbTableTip2() {
+        return I18nResourceBundle.i18nString("shell.db.table.tip2");
+    }
+
+    /**
+     * 获取国际化文本：shell.db.table.tip3
+     *
+     * @return 文本
+     */
+    public static String shellDbTableTip3() {
+        return I18nResourceBundle.i18nString("shell.db.table.tip3");
+    }
+
+    /**
+     * 获取国际化文本：shell.db.table.tip4
+     *
+     * @return 文本
+     */
+    public static String shellDbTableTip4() {
+        return I18nResourceBundle.i18nString("shell.db.table.tip4");
+    }
+
+    /**
+     * 获取国际化文本：shell.h2.dbName
+     *
+     * @return 文本
+     */
+    public static String shellH2DbName() {
+        return I18nResourceBundle.i18nString("shell.h2.dbName");
+    }
+
+    /**
+     * 获取国际化文本：shell.h2.fileNotExist
+     *
+     * @return 文本
+     */
+    public static String shellH2FileNotExist() {
+        return I18nResourceBundle.i18nString("shell.h2.fileNotExist");
+    }
+
+    /**
+     * 获取国际化文本：shell.h2.invalidFileSuffix
+     *
+     * @return 文本
+     */
+    public static String shellH2InvalidFileSuffix() {
+        return I18nResourceBundle.i18nString("shell.h2.invalidFileSuffix");
+    }
+
+    /**
+     * 获取国际化文本：shell.h2.notNull
+     *
+     * @return 文本
+     */
+    public static String shellH2NotNull() {
+        return I18nResourceBundle.i18nString("shell.h2.notNull");
+    }
+
+    /**
+     * 获取国际化文本：shell.h2.openFileTitle
+     *
+     * @return 文本
+     */
+    public static String shellH2OpenFileTitle() {
+        return I18nResourceBundle.i18nString("shell.h2.openFileTitle");
+    }
+
+    /**
+     * 获取国际化文本：shell.h2.pathNotFile
+     *
+     * @return 文本
+     */
+    public static String shellH2PathNotFile() {
+        return I18nResourceBundle.i18nString("shell.h2.pathNotFile");
+    }
+
+    /**
+     * 获取国际化文本：shell.h2.selectFile
+     *
+     * @return 文本
+     */
+    public static String shellH2SelectFile() {
+        return I18nResourceBundle.i18nString("shell.h2.selectFile");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.agent.failurePolicy
+     *
+     * @return 文本
+     */
+    public static String shellLlmAgentFailurePolicy() {
+        return I18nResourceBundle.i18nString("shell.llm.agent.failurePolicy");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.agent.failurePolicy.continue
+     *
+     * @return 文本
+     */
+    public static String shellLlmAgentFailurePolicyContinue() {
+        return I18nResourceBundle.i18nString("shell.llm.agent.failurePolicy.continue");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.agent.failurePolicy.failFast
+     *
+     * @return 文本
+     */
+    public static String shellLlmAgentFailurePolicyFailFast() {
+        return I18nResourceBundle.i18nString("shell.llm.agent.failurePolicy.failFast");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.agent.failurePolicy.retry
+     *
+     * @return 文本
+     */
+    public static String shellLlmAgentFailurePolicyRetry() {
+        return I18nResourceBundle.i18nString("shell.llm.agent.failurePolicy.retry");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.agent.maxConcurrency
+     *
+     * @return 文本
+     */
+    public static String shellLlmAgentMaxConcurrency() {
+        return I18nResourceBundle.i18nString("shell.llm.agent.maxConcurrency");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.agent.maxConcurrency.physical
+     *
+     * @return 文本
+     */
+    public static String shellLlmAgentMaxConcurrencyPhysical() {
+        return I18nResourceBundle.i18nString("shell.llm.agent.maxConcurrency.physical");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.agent.maxConcurrency.unlimited
+     *
+     * @return 文本
+     */
+    public static String shellLlmAgentMaxConcurrencyUnlimited() {
+        return I18nResourceBundle.i18nString("shell.llm.agent.maxConcurrency.unlimited");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.agent.maxSteps
+     *
+     * @return 文本
+     */
+    public static String shellLlmAgentMaxSteps() {
+        return I18nResourceBundle.i18nString("shell.llm.agent.maxSteps");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.agent.orchestration
+     *
+     * @return 文本
+     */
+    public static String shellLlmAgentOrchestration() {
+        return I18nResourceBundle.i18nString("shell.llm.agent.orchestration");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.agent.planning
+     *
+     * @return 文本
+     */
+    public static String shellLlmAgentPlanning() {
+        return I18nResourceBundle.i18nString("shell.llm.agent.planning");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.agent.step
+     *
+     * @return 文本
+     */
+    public static String shellLlmAgentStep() {
+        return I18nResourceBundle.i18nString("shell.llm.agent.step");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.agent.stepCompleted
+     *
+     * @return 文本
+     */
+    public static String shellLlmAgentStepCompleted() {
+        return I18nResourceBundle.i18nString("shell.llm.agent.stepCompleted");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.agent.synthesizing
+     *
+     * @return 文本
+     */
+    public static String shellLlmAgentSynthesizing() {
+        return I18nResourceBundle.i18nString("shell.llm.agent.synthesizing");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.agent.trace.command
+     *
+     * @return 文本
+     */
+    public static String shellLlmAgentTraceCommand() {
+        return I18nResourceBundle.i18nString("shell.llm.agent.trace.command");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.agent.trace.command.group
+     *
+     * @return 文本
+     */
+    public static String shellLlmAgentTraceCommandGroup() {
+        return I18nResourceBundle.i18nString("shell.llm.agent.trace.command.group");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.agent.trace.emptyResult
+     *
+     * @return 文本
+     */
+    public static String shellLlmAgentTraceEmptyResult() {
+        return I18nResourceBundle.i18nString("shell.llm.agent.trace.emptyResult");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.agent.trace.fallback
+     *
+     * @return 文本
+     */
+    public static String shellLlmAgentTraceFallback() {
+        return I18nResourceBundle.i18nString("shell.llm.agent.trace.fallback");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.agent.trace.result
+     *
+     * @return 文本
+     */
+    public static String shellLlmAgentTraceResult() {
+        return I18nResourceBundle.i18nString("shell.llm.agent.trace.result");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.agentMode
+     *
+     * @return 文本
+     */
+    public static String shellLlmAgentMode() {
+        return I18nResourceBundle.i18nString("shell.llm.agentMode");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.agentMode.multi
+     *
+     * @return 文本
+     */
+    public static String shellLlmAgentModeMulti() {
+        return I18nResourceBundle.i18nString("shell.llm.agentMode.multi");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.agentMode.single
+     *
+     * @return 文本
+     */
+    public static String shellLlmAgentModeSingle() {
+        return I18nResourceBundle.i18nString("shell.llm.agentMode.single");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.attachment
+     *
+     * @return 文本
+     */
+    public static String shellLlmAttachment() {
+        return I18nResourceBundle.i18nString("shell.llm.attachment");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.chatPlaceholder
+     *
+     * @return 文本
+     */
+    public static String shellLlmChatPlaceholder() {
+        return I18nResourceBundle.i18nString("shell.llm.chatPlaceholder");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.deleteProviderConfirm
+     *
+     * @return 文本
+     */
+    public static String shellLlmDeleteProviderConfirm() {
+        return I18nResourceBundle.i18nString("shell.llm.deleteProviderConfirm");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.executionMode
+     *
+     * @return 文本
+     */
+    public static String shellLlmExecutionMode() {
+        return I18nResourceBundle.i18nString("shell.llm.executionMode");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.executionMode.approve
+     *
+     * @return 文本
+     */
+    public static String shellLlmExecutionModeApprove() {
+        return I18nResourceBundle.i18nString("shell.llm.executionMode.approve");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.executionMode.approve.desc
+     *
+     * @return 文本
+     */
+    public static String shellLlmExecutionModeApproveDesc() {
+        return I18nResourceBundle.i18nString("shell.llm.executionMode.approve.desc");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.executionMode.suggest
+     *
+     * @return 文本
+     */
+    public static String shellLlmExecutionModeSuggest() {
+        return I18nResourceBundle.i18nString("shell.llm.executionMode.suggest");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.executionMode.suggest.desc
+     *
+     * @return 文本
+     */
+    public static String shellLlmExecutionModeSuggestDesc() {
+        return I18nResourceBundle.i18nString("shell.llm.executionMode.suggest.desc");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.executionMode.unrestricted
+     *
+     * @return 文本
+     */
+    public static String shellLlmExecutionModeUnrestricted() {
+        return I18nResourceBundle.i18nString("shell.llm.executionMode.unrestricted");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.executionMode.unrestricted.desc
+     *
+     * @return 文本
+     */
+    public static String shellLlmExecutionModeUnrestrictedDesc() {
+        return I18nResourceBundle.i18nString("shell.llm.executionMode.unrestricted.desc");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.inputPlaceholder
+     *
+     * @return 文本
+     */
+    public static String shellLlmInputPlaceholder() {
+        return I18nResourceBundle.i18nString("shell.llm.inputPlaceholder");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.maxOutputTokens
+     *
+     * @return 文本
+     */
+    public static String shellLlmMaxOutputTokens() {
+        return I18nResourceBundle.i18nString("shell.llm.maxOutputTokens");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.mcp.add
+     *
+     * @return 文本
+     */
+    public static String shellLlmMcpAdd() {
+        return I18nResourceBundle.i18nString("shell.llm.mcp.add");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.mcp.connection.checking
+     *
+     * @return 文本
+     */
+    public static String shellLlmMcpConnectionChecking() {
+        return I18nResourceBundle.i18nString("shell.llm.mcp.connection.checking");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.mcp.connection.connected
+     *
+     * @return 文本
+     */
+    public static String shellLlmMcpConnectionConnected() {
+        return I18nResourceBundle.i18nString("shell.llm.mcp.connection.connected");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.mcp.connection.failed
+     *
+     * @return 文本
+     */
+    public static String shellLlmMcpConnectionFailed() {
+        return I18nResourceBundle.i18nString("shell.llm.mcp.connection.failed");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.mcp.connection.unknown
+     *
+     * @return 文本
+     */
+    public static String shellLlmMcpConnectionUnknown() {
+        return I18nResourceBundle.i18nString("shell.llm.mcp.connection.unknown");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.mcp.deleteConfirm
+     *
+     * @return 文本
+     */
+    public static String shellLlmMcpDeleteConfirm() {
+        return I18nResourceBundle.i18nString("shell.llm.mcp.deleteConfirm");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.mcp.edit
+     *
+     * @return 文本
+     */
+    public static String shellLlmMcpEdit() {
+        return I18nResourceBundle.i18nString("shell.llm.mcp.edit");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.mcp.importInvalid
+     *
+     * @return 文本
+     */
+    public static String shellLlmMcpImportInvalid() {
+        return I18nResourceBundle.i18nString("shell.llm.mcp.importInvalid");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.mcp.importPartial
+     *
+     * @return 文本
+     */
+    public static String shellLlmMcpImportPartial() {
+        return I18nResourceBundle.i18nString("shell.llm.mcp.importPartial");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.mcp.importSuccess
+     *
+     * @return 文本
+     */
+    public static String shellLlmMcpImportSuccess() {
+        return I18nResourceBundle.i18nString("shell.llm.mcp.importSuccess");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.mcp.importTitle
+     *
+     * @return 文本
+     */
+    public static String shellLlmMcpImportTitle() {
+        return I18nResourceBundle.i18nString("shell.llm.mcp.importTitle");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.mcp.progress.connected
+     *
+     * @return 文本
+     */
+    public static String shellLlmMcpProgressConnected() {
+        return I18nResourceBundle.i18nString("shell.llm.mcp.progress.connected");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.mcp.progress.failed
+     *
+     * @return 文本
+     */
+    public static String shellLlmMcpProgressFailed() {
+        return I18nResourceBundle.i18nString("shell.llm.mcp.progress.failed");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.mcp.progress.start
+     *
+     * @return 文本
+     */
+    public static String shellLlmMcpProgressStart() {
+        return I18nResourceBundle.i18nString("shell.llm.mcp.progress.start");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.mcp.refreshSummary
+     *
+     * @return 文本
+     */
+    public static String shellLlmMcpRefreshSummary() {
+        return I18nResourceBundle.i18nString("shell.llm.mcp.refreshSummary");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.mcp.servers
+     *
+     * @return 文本
+     */
+    public static String shellLlmMcpServers() {
+        return I18nResourceBundle.i18nString("shell.llm.mcp.servers");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.mcp.testFail
+     *
+     * @return 文本
+     */
+    public static String shellLlmMcpTestFail() {
+        return I18nResourceBundle.i18nString("shell.llm.mcp.testFail");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.mcp.testSuccess
+     *
+     * @return 文本
+     */
+    public static String shellLlmMcpTestSuccess() {
+        return I18nResourceBundle.i18nString("shell.llm.mcp.testSuccess");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.mcp.testing
+     *
+     * @return 文本
+     */
+    public static String shellLlmMcpTesting() {
+        return I18nResourceBundle.i18nString("shell.llm.mcp.testing");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.mcp.timeoutInvalid
+     *
+     * @return 文本
+     */
+    public static String shellLlmMcpTimeoutInvalid() {
+        return I18nResourceBundle.i18nString("shell.llm.mcp.timeoutInvalid");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.messageLimit
+     *
+     * @return 文本
+     */
+    public static String shellLlmMessageLimit() {
+        return I18nResourceBundle.i18nString("shell.llm.messageLimit");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.modelCapability
+     *
+     * @return 文本
+     */
+    public static String shellLlmModelCapability() {
+        return I18nResourceBundle.i18nString("shell.llm.modelCapability");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.modelCapability.unavailable
+     *
+     * @return 文本
+     */
+    public static String shellLlmModelCapabilityUnavailable() {
+        return I18nResourceBundle.i18nString("shell.llm.modelCapability.unavailable");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.prompt
+     *
+     * @return 文本
+     */
+    public static String shellLlmPrompt() {
+        return I18nResourceBundle.i18nString("shell.llm.prompt");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.prompt.add
+     *
+     * @return 文本
+     */
+    public static String shellLlmPromptAdd() {
+        return I18nResourceBundle.i18nString("shell.llm.prompt.add");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.prompt.contentRequired
+     *
+     * @return 文本
+     */
+    public static String shellLlmPromptContentRequired() {
+        return I18nResourceBundle.i18nString("shell.llm.prompt.contentRequired");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.prompt.contentTooLong
+     *
+     * @return 文本
+     */
+    public static String shellLlmPromptContentTooLong() {
+        return I18nResourceBundle.i18nString("shell.llm.prompt.contentTooLong");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.prompt.deleteConfirm
+     *
+     * @return 文本
+     */
+    public static String shellLlmPromptDeleteConfirm() {
+        return I18nResourceBundle.i18nString("shell.llm.prompt.deleteConfirm");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.prompt.edit
+     *
+     * @return 文本
+     */
+    public static String shellLlmPromptEdit() {
+        return I18nResourceBundle.i18nString("shell.llm.prompt.edit");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.prompt.nameDuplicate
+     *
+     * @return 文本
+     */
+    public static String shellLlmPromptNameDuplicate() {
+        return I18nResourceBundle.i18nString("shell.llm.prompt.nameDuplicate");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.prompt.nameTooLong
+     *
+     * @return 文本
+     */
+    public static String shellLlmPromptNameTooLong() {
+        return I18nResourceBundle.i18nString("shell.llm.prompt.nameTooLong");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.prompts
+     *
+     * @return 文本
+     */
+    public static String shellLlmPrompts() {
+        return I18nResourceBundle.i18nString("shell.llm.prompts");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.requestInProgress
+     *
+     * @return 文本
+     */
+    public static String shellLlmRequestInProgress() {
+        return I18nResourceBundle.i18nString("shell.llm.requestInProgress");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.skill.add
+     *
+     * @return 文本
+     */
+    public static String shellLlmSkillAdd() {
+        return I18nResourceBundle.i18nString("shell.llm.skill.add");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.skill.deleteConfirm
+     *
+     * @return 文本
+     */
+    public static String shellLlmSkillDeleteConfirm() {
+        return I18nResourceBundle.i18nString("shell.llm.skill.deleteConfirm");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.skill.edit
+     *
+     * @return 文本
+     */
+    public static String shellLlmSkillEdit() {
+        return I18nResourceBundle.i18nString("shell.llm.skill.edit");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.skill.export
+     *
+     * @return 文本
+     */
+    public static String shellLlmSkillExport() {
+        return I18nResourceBundle.i18nString("shell.llm.skill.export");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.skill.exportFailed
+     *
+     * @return 文本
+     */
+    public static String shellLlmSkillExportFailed() {
+        return I18nResourceBundle.i18nString("shell.llm.skill.exportFailed");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.skill.exportSuccess
+     *
+     * @return 文本
+     */
+    public static String shellLlmSkillExportSuccess() {
+        return I18nResourceBundle.i18nString("shell.llm.skill.exportSuccess");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.skill.fileFilter
+     *
+     * @return 文本
+     */
+    public static String shellLlmSkillFileFilter() {
+        return I18nResourceBundle.i18nString("shell.llm.skill.fileFilter");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.skill.fileRequired
+     *
+     * @return 文本
+     */
+    public static String shellLlmSkillFileRequired() {
+        return I18nResourceBundle.i18nString("shell.llm.skill.fileRequired");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.skill.fileTooLarge
+     *
+     * @return 文本
+     */
+    public static String shellLlmSkillFileTooLarge() {
+        return I18nResourceBundle.i18nString("shell.llm.skill.fileTooLarge");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.skill.fileTypeInvalid
+     *
+     * @return 文本
+     */
+    public static String shellLlmSkillFileTypeInvalid() {
+        return I18nResourceBundle.i18nString("shell.llm.skill.fileTypeInvalid");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.skill.nameDuplicate
+     *
+     * @return 文本
+     */
+    public static String shellLlmSkillNameDuplicate() {
+        return I18nResourceBundle.i18nString("shell.llm.skill.nameDuplicate");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.skill.nameRequired
+     *
+     * @return 文本
+     */
+    public static String shellLlmSkillNameRequired() {
+        return I18nResourceBundle.i18nString("shell.llm.skill.nameRequired");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.skill.scriptMode.none
+     *
+     * @return 文本
+     */
+    public static String shellLlmSkillScriptModeNone() {
+        return I18nResourceBundle.i18nString("shell.llm.skill.scriptMode.none");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.skill.scriptMode.noneTip
+     *
+     * @return 文本
+     */
+    public static String shellLlmSkillScriptModeNoneTip() {
+        return I18nResourceBundle.i18nString("shell.llm.skill.scriptMode.noneTip");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.skill.scriptMode.safe
+     *
+     * @return 文本
+     */
+    public static String shellLlmSkillScriptModeSafe() {
+        return I18nResourceBundle.i18nString("shell.llm.skill.scriptMode.safe");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.skill.scriptMode.unsafe
+     *
+     * @return 文本
+     */
+    public static String shellLlmSkillScriptModeUnsafe() {
+        return I18nResourceBundle.i18nString("shell.llm.skill.scriptMode.unsafe");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.skill.selectFile
+     *
+     * @return 文本
+     */
+    public static String shellLlmSkillSelectFile() {
+        return I18nResourceBundle.i18nString("shell.llm.skill.selectFile");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.skill.selectFolder
+     *
+     * @return 文本
+     */
+    public static String shellLlmSkillSelectFolder() {
+        return I18nResourceBundle.i18nString("shell.llm.skill.selectFolder");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.skills
+     *
+     * @return 文本
+     */
+    public static String shellLlmSkills() {
+        return I18nResourceBundle.i18nString("shell.llm.skills");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.thinkingProcess
+     *
+     * @return 文本
+     */
+    public static String shellLlmThinkingProcess() {
+        return I18nResourceBundle.i18nString("shell.llm.thinkingProcess");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.thinkingProcess.hide
+     *
+     * @return 文本
+     */
+    public static String shellLlmThinkingProcessHide() {
+        return I18nResourceBundle.i18nString("shell.llm.thinkingProcess.hide");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.thinkingProcess.show
+     *
+     * @return 文本
+     */
+    public static String shellLlmThinkingProcessShow() {
+        return I18nResourceBundle.i18nString("shell.llm.thinkingProcess.show");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.timeout
+     *
+     * @return 文本
+     */
+    public static String shellLlmTimeout() {
+        return I18nResourceBundle.i18nString("shell.llm.timeout");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.timeout.minutes
+     *
+     * @return 文本
+     */
+    public static String shellLlmTimeoutMinutes() {
+        return I18nResourceBundle.i18nString("shell.llm.timeout.minutes");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.timeout.unlimited
+     *
+     * @return 文本
+     */
+    public static String shellLlmTimeoutUnlimited() {
+        return I18nResourceBundle.i18nString("shell.llm.timeout.unlimited");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.toolAccessMode
+     *
+     * @return 文本
+     */
+    public static String shellLlmToolAccessMode() {
+        return I18nResourceBundle.i18nString("shell.llm.toolAccessMode");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.toolAccessMode.complete
+     *
+     * @return 文本
+     */
+    public static String shellLlmToolAccessModeComplete() {
+        return I18nResourceBundle.i18nString("shell.llm.toolAccessMode.complete");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.toolAccessMode.complete.desc
+     *
+     * @return 文本
+     */
+    public static String shellLlmToolAccessModeCompleteDesc() {
+        return I18nResourceBundle.i18nString("shell.llm.toolAccessMode.complete.desc");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.toolAccessMode.sessionLocal
+     *
+     * @return 文本
+     */
+    public static String shellLlmToolAccessModeSessionLocal() {
+        return I18nResourceBundle.i18nString("shell.llm.toolAccessMode.sessionLocal");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.toolAccessMode.sessionLocal.desc
+     *
+     * @return 文本
+     */
+    public static String shellLlmToolAccessModeSessionLocalDesc() {
+        return I18nResourceBundle.i18nString("shell.llm.toolAccessMode.sessionLocal.desc");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.toolAccessMode.sessionOnly
+     *
+     * @return 文本
+     */
+    public static String shellLlmToolAccessModeSessionOnly() {
+        return I18nResourceBundle.i18nString("shell.llm.toolAccessMode.sessionOnly");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.toolAccessMode.sessionOnly.desc
+     *
+     * @return 文本
+     */
+    public static String shellLlmToolAccessModeSessionOnlyDesc() {
+        return I18nResourceBundle.i18nString("shell.llm.toolAccessMode.sessionOnly.desc");
+    }
+
+    /**
+     * 获取国际化文本：shell.llm.unboundTab
+     *
+     * @return 文本
+     */
+    public static String shellLlmUnboundTab() {
+        return I18nResourceBundle.i18nString("shell.llm.unboundTab");
+    }
+
+    /**
+     * 获取国际化文本：shell.mongo.cloneCollection
+     *
+     * @return 文本
+     */
+    public static String shellMongoCloneCollection() {
+        return I18nResourceBundle.i18nString("shell.mongo.cloneCollection");
+    }
+
+    /**
+     * 获取国际化文本：shell.redis.title.hashFieldAdd
+     *
+     * @return 文本
+     */
+    public static String shellRedisTitleHashFieldAdd() {
+        return I18nResourceBundle.i18nString("shell.redis.title.hashFieldAdd");
+    }
+
+    /**
+     * 获取国际化文本：shell.redis.title.hyLogElementsAdd
+     *
+     * @return 文本
+     */
+    public static String shellRedisTitleHyLogElementsAdd() {
+        return I18nResourceBundle.i18nString("shell.redis.title.hyLogElementsAdd");
+    }
+
+    /**
+     * 获取国际化文本：shell.redis.title.key.add
+     *
+     * @return 文本
+     */
+    public static String shellRedisTitleKeyAdd() {
+        return I18nResourceBundle.i18nString("shell.redis.title.key.add");
+    }
+
+    /**
+     * 获取国际化文本：shell.redis.title.key.batchOperation
+     *
+     * @return 文本
+     */
+    public static String shellRedisTitleKeyBatchOperation() {
+        return I18nResourceBundle.i18nString("shell.redis.title.key.batchOperation");
+    }
+
+    /**
+     * 获取国际化文本：shell.redis.title.key.ttlUpdate
+     *
+     * @return 文本
+     */
+    public static String shellRedisTitleKeyTtlUpdate() {
+        return I18nResourceBundle.i18nString("shell.redis.title.key.ttlUpdate");
+    }
+
+    /**
+     * 获取国际化文本：shell.redis.title.listRowAdd
+     *
+     * @return 文本
+     */
+    public static String shellRedisTitleListRowAdd() {
+        return I18nResourceBundle.i18nString("shell.redis.title.listRowAdd");
+    }
+
+    /**
+     * 获取国际化文本：shell.redis.title.setMemberAdd
+     *
+     * @return 文本
+     */
+    public static String shellRedisTitleSetMemberAdd() {
+        return I18nResourceBundle.i18nString("shell.redis.title.setMemberAdd");
+    }
+
+    /**
+     * 获取国际化文本：shell.redis.title.streamMessageAdd
+     *
+     * @return 文本
+     */
+    public static String shellRedisTitleStreamMessageAdd() {
+        return I18nResourceBundle.i18nString("shell.redis.title.streamMessageAdd");
+    }
+
+    /**
+     * 获取国际化文本：shell.redis.title.zSetCoordinateAdd
+     *
+     * @return 文本
+     */
+    public static String shellRedisTitleZSetCoordinateAdd() {
+        return I18nResourceBundle.i18nString("shell.redis.title.zSetCoordinateAdd");
+    }
+
+    /**
+     * 获取国际化文本：shell.redis.title.zSetMemberAdd
+     *
+     * @return 文本
+     */
+    public static String shellRedisTitleZSetMemberAdd() {
+        return I18nResourceBundle.i18nString("shell.redis.title.zSetMemberAdd");
+    }
+
+    /**
+     * 获取国际化文本：shell.sqlite.column.kind.generated
+     *
+     * @return 文本
+     */
+    public static String shellSqliteColumnKindGenerated() {
+        return I18nResourceBundle.i18nString("shell.sqlite.column.kind.generated");
+    }
+
+    /**
+     * 获取国际化文本：shell.sqlite.column.kind.normal
+     *
+     * @return 文本
+     */
+    public static String shellSqliteColumnKindNormal() {
+        return I18nResourceBundle.i18nString("shell.sqlite.column.kind.normal");
+    }
+
+    /**
+     * 获取国际化文本：shell.sqlite.defaultCollation
+     *
+     * @return 文本
+     */
+    public static String shellSqliteDefaultCollation() {
+        return I18nResourceBundle.i18nString("shell.sqlite.defaultCollation");
+    }
+
+    /**
+     * 获取国际化文本：shell.sqlite.fileNotExist
+     *
+     * @return 文本
+     */
+    public static String shellSqliteFileNotExist() {
+        return I18nResourceBundle.i18nString("shell.sqlite.fileNotExist");
+    }
+
+    /**
+     * 获取国际化文本：shell.sqlite.function.kind.expression
+     *
+     * @return 文本
+     */
+    public static String shellSqliteFunctionKindExpression() {
+        return I18nResourceBundle.i18nString("shell.sqlite.function.kind.expression");
+    }
+
+    /**
+     * 获取国际化文本：shell.sqlite.function.kind.generatedColumn
+     *
+     * @return 文本
+     */
+    public static String shellSqliteFunctionKindGeneratedColumn() {
+        return I18nResourceBundle.i18nString("shell.sqlite.function.kind.generatedColumn");
+    }
+
+    /**
+     * 获取国际化文本：shell.sqlite.function.kind.tableView
+     *
+     * @return 文本
+     */
+    public static String shellSqliteFunctionKindTableView() {
+        return I18nResourceBundle.i18nString("shell.sqlite.function.kind.tableView");
+    }
+
+    /**
+     * 获取国际化文本：shell.sqlite.notNull
+     *
+     * @return 文本
+     */
+    public static String shellSqliteNotNull() {
+        return I18nResourceBundle.i18nString("shell.sqlite.notNull");
+    }
+
+    /**
+     * 获取国际化文本：shell.sqlite.openFileTitle
+     *
+     * @return 文本
+     */
+    public static String shellSqliteOpenFileTitle() {
+        return I18nResourceBundle.i18nString("shell.sqlite.openFileTitle");
+    }
+
+    /**
+     * 获取国际化文本：shell.sqlite.pathNotFile
+     *
+     * @return 文本
+     */
+    public static String shellSqlitePathNotFile() {
+        return I18nResourceBundle.i18nString("shell.sqlite.pathNotFile");
+    }
+
+    /**
+     * 获取国际化文本：shell.sqlite.selectFile
+     *
+     * @return 文本
+     */
+    public static String shellSqliteSelectFile() {
+        return I18nResourceBundle.i18nString("shell.sqlite.selectFile");
+    }
+
+    /**
+     * 获取国际化文本：shell.sqlite.unique
+     *
+     * @return 文本
+     */
+    public static String shellSqliteUnique() {
+        return I18nResourceBundle.i18nString("shell.sqlite.unique");
+    }
+
+    /**
+     * 获取国际化文本：shell.title.main
+     *
+     * @return 文本
+     */
+    public static String shellTitleMain() {
+        return I18nResourceBundle.i18nString("shell.title.main");
+    }
+
+    /**
+     * 获取国际化文本：shell.valkey.title.hashFieldAdd
+     *
+     * @return 文本
+     */
+    public static String shellValkeyTitleHashFieldAdd() {
+        return I18nResourceBundle.i18nString("shell.valkey.title.hashFieldAdd");
+    }
+
+    /**
+     * 获取国际化文本：shell.valkey.title.hyLogElementsAdd
+     *
+     * @return 文本
+     */
+    public static String shellValkeyTitleHyLogElementsAdd() {
+        return I18nResourceBundle.i18nString("shell.valkey.title.hyLogElementsAdd");
+    }
+
+    /**
+     * 获取国际化文本：shell.valkey.title.key.add
+     *
+     * @return 文本
+     */
+    public static String shellValkeyTitleKeyAdd() {
+        return I18nResourceBundle.i18nString("shell.valkey.title.key.add");
+    }
+
+    /**
+     * 获取国际化文本：shell.valkey.title.key.batchOperation
+     *
+     * @return 文本
+     */
+    public static String shellValkeyTitleKeyBatchOperation() {
+        return I18nResourceBundle.i18nString("shell.valkey.title.key.batchOperation");
+    }
+
+    /**
+     * 获取国际化文本：shell.valkey.title.key.ttlUpdate
+     *
+     * @return 文本
+     */
+    public static String shellValkeyTitleKeyTtlUpdate() {
+        return I18nResourceBundle.i18nString("shell.valkey.title.key.ttlUpdate");
+    }
+
+    /**
+     * 获取国际化文本：shell.valkey.title.listRowAdd
+     *
+     * @return 文本
+     */
+    public static String shellValkeyTitleListRowAdd() {
+        return I18nResourceBundle.i18nString("shell.valkey.title.listRowAdd");
+    }
+
+    /**
+     * 获取国际化文本：shell.valkey.title.setMemberAdd
+     *
+     * @return 文本
+     */
+    public static String shellValkeyTitleSetMemberAdd() {
+        return I18nResourceBundle.i18nString("shell.valkey.title.setMemberAdd");
+    }
+
+    /**
+     * 获取国际化文本：shell.valkey.title.streamMessageAdd
+     *
+     * @return 文本
+     */
+    public static String shellValkeyTitleStreamMessageAdd() {
+        return I18nResourceBundle.i18nString("shell.valkey.title.streamMessageAdd");
+    }
+
+    /**
+     * 获取国际化文本：shell.valkey.title.zSetCoordinateAdd
+     *
+     * @return 文本
+     */
+    public static String shellValkeyTitleZSetCoordinateAdd() {
+        return I18nResourceBundle.i18nString("shell.valkey.title.zSetCoordinateAdd");
+    }
+
+    /**
+     * 获取国际化文本：shell.valkey.title.zSetMemberAdd
+     *
+     * @return 文本
+     */
+    public static String shellValkeyTitleZSetMemberAdd() {
+        return I18nResourceBundle.i18nString("shell.valkey.title.zSetMemberAdd");
+    }
+
+    /**
+     * 获取国际化文本：shell.zk.aclTip1
+     *
+     * @return 文本
+     */
+    public static String shellZkAclTip1() {
+        return I18nResourceBundle.i18nString("shell.zk.aclTip1");
+    }
+
+    /**
+     * 获取国际化文本：shell.zk.aclTip2
+     *
+     * @return 文本
+     */
+    public static String shellZkAclTip2() {
+        return I18nResourceBundle.i18nString("shell.zk.aclTip2");
+    }
+
+    /**
+     * 获取国际化文本：shell.zk.aclTip3
+     *
+     * @return 文本
+     */
+    public static String shellZkAclTip3() {
+        return I18nResourceBundle.i18nString("shell.zk.aclTip3");
+    }
+
 
     /**
      * 获取协议驱动标题

@@ -1,5 +1,5 @@
 import cn.oyzh.fx.db.param.DBSequenceSelectParam;
-// 已停用：序列节点与序列分组已由 trees/db/object/ShellDBSequenceTreeItem 与 trees/db/group/ShellDBSequenceGroupTreeItem 统一实现，
+// 已停用：序列节点与序列分组已由 trees/db/object/ShellDBSequenceTreeItem 与 trees/db/group/ShellDBSequencesTreeItem 统一实现，
 // 方言直接使用公共实现，本文件整体保留为注释，仅作历史参考，不再参与编译。
 // package cn.oyzh.easyshell.trees.h2.sequence;
 //
@@ -7,8 +7,8 @@ import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBSequenceTreeItem;
 // import cn.oyzh.common.util.StringUtil;
 // import cn.oyzh.easyshell.h2.ShellH2Client;
-// import cn.oyzh.easyshell.h2.sequence.H2Sequence;
-// import cn.oyzh.easyshell.trees.db.group.ShellDBSequenceGroupTreeItem;
+// import cn.oyzh.easyshell.h2.object.H2Sequence;
+// import cn.oyzh.easyshell.trees.db.group.ShellDBSequencesTreeItem;
 // import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 // import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 // import cn.oyzh.fx.gui.svg.glyph.database.SequenceSVGGlyph;
@@ -24,14 +24,14 @@ import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 //  * @author oyzh
 //  * @since 2026-11-29
 //  */
-// public class ShellDBSequenceGroupTreeItem<ShellH2Client> extends ShellDBSequenceGroupTreeItem<ShellDBObjectGroupTreeItemValue, H2Sequence, ShellH2Client, ShellH2SchemaTreeItem> {
+// public class ShellDBSequencesTreeItem<ShellH2Client> extends ShellDBSequencesTreeItem<ShellDBObjectGroupTreeItemValue, H2Sequence, ShellH2Client, ShellH2SchemaTreeItem> {
 //
 //     /**
 //      * 构造序列分组节点
 //      *
 //      * @param treeView 树视图
 //      */
-//     public ShellDBSequenceGroupTreeItem<ShellH2Client>(RichTreeView treeView) {
+//     public ShellDBSequencesTreeItem<ShellH2Client>(RichTreeView treeView) {
 //         super(treeView);
 //         this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::sequence, SequenceSVGGlyph::new, this::getObjectSize));
 //     }
@@ -64,7 +64,7 @@ import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 //         }
 //     }
 //
-//     // 旧实现：已由父类 ShellDBSequenceGroupTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
+//     // 旧实现：已由父类 ShellDBSequencesTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
 //     //    @Override
 //     //    protected MenuItem createAddMenuItem() {
 //     //        return MenuItemHelper.addSequence(this::addSequence);

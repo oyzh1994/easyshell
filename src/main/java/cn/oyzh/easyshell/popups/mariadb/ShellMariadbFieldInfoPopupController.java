@@ -2,7 +2,7 @@
 //package cn.oyzh.easyshell.popups.mariadb;
 //
 //import cn.oyzh.common.util.CollectionUtil;
-//import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
+//import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
 //import cn.oyzh.easyshell.util.mariadb.ShellMariadbNodeUtil;
 //import cn.oyzh.fx.gui.text.field.NumberTextField;
 //import cn.oyzh.fx.plus.FXConst;

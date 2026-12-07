@@ -1,8 +1,8 @@
 //package cn.oyzh.easyshell.fx.postgresql.table;
 //
 //import cn.oyzh.common.util.CollectionUtil;
-//import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-//import cn.oyzh.easyshell.postgresql.index.PostgresqlIndex;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlIndex;
 //import cn.oyzh.easyshell.fx.db.ShellDBIndexColumnListView;
 //import cn.oyzh.easyshell.popups.db.ShellDBIndexFieldPopupController;
 //import cn.oyzh.fx.db.index.DBIndexColumn;

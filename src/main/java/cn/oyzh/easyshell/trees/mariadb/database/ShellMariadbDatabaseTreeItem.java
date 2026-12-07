@@ -1,29 +1,29 @@
 package cn.oyzh.easyshell.trees.mariadb.database;
 
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
-import cn.oyzh.easyshell.mariadb.database.MariadbDatabase;
-import cn.oyzh.easyshell.mariadb.function.MariadbFunction;
-import cn.oyzh.easyshell.mariadb.index.MariadbIndex;
-import cn.oyzh.easyshell.mariadb.procedure.MariadbProcedure;
-import cn.oyzh.easyshell.mariadb.table.MariadbTable;
-import cn.oyzh.easyshell.mariadb.trigger.MariadbTrigger;
-import cn.oyzh.easyshell.mariadb.view.MariadbView;
-import cn.oyzh.easyshell.trees.db.group.ShellDBEventGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBProcedureGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
+import cn.oyzh.easyshell.mariadb.object.MariadbDatabase;
+import cn.oyzh.easyshell.mariadb.object.MariadbFunction;
+import cn.oyzh.easyshell.mariadb.object.MariadbIndex;
+import cn.oyzh.easyshell.mariadb.object.MariadbProcedure;
+import cn.oyzh.easyshell.mariadb.object.MariadbTable;
+import cn.oyzh.easyshell.mariadb.object.MariadbTrigger;
+import cn.oyzh.easyshell.mariadb.object.MariadbView;
+import cn.oyzh.easyshell.trees.db.group.ShellDBEventsTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBProceduresTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
-import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
-import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
 import cn.oyzh.easyshell.trees.mariadb.root.ShellMariadbRootTreeItem;
 import cn.oyzh.easyshell.trees.mariadb.table.ShellMariadbTableTreeItem;
 import cn.oyzh.easyshell.trees.mariadb.terminal.ShellMariadbTerminalTreeItem;
 import cn.oyzh.easyshell.trees.mariadb.view.ShellMariadbViewTreeItem;
-import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTriggersTreeItem;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbViewFactory;
 import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.fx.db.index.DBIndex;
@@ -37,7 +37,6 @@ import javafx.scene.control.TreeItem;
 
 import java.util.ArrayList;
 import java.util.List;
-import cn.oyzh.fx.db.param.DBColumnSelectParam;
 
 /**
  * mariadb数据库节点
@@ -67,14 +66,14 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
     @Override
     protected List<TreeItem<?>> createGroupNodes() {
         List<TreeItem<?>> items = new ArrayList<>();
-        items.add(new ShellDBTableGroupTreeItem<ShellMariadbClient>(this.getTreeView()));
-        items.add(new ShellDBViewGroupTreeItem<ShellMariadbClient>(this.getTreeView()));
-        items.add(new ShellIndexesTreeItem(this.getTreeView(), this));
-        items.add(new ShellTriggersTreeItem(this.getTreeView(), this));
-        items.add(new ShellDBFunctionGroupTreeItem<ShellMariadbClient>(this.getTreeView()));
-        items.add(new ShellDBProcedureGroupTreeItem<ShellMariadbClient>(this.getTreeView()));
-        items.add(new ShellDBEventGroupTreeItem<ShellMariadbClient>(this.getTreeView()));
-        items.add(new ShellDBQueryGroupTreeItem<ShellMariadbClient>(this.getTreeView()));
+        items.add(new ShellDBTablesTreeItem<ShellMariadbClient>(this.getTreeView()));
+        items.add(new ShellDBViewsTreeItem<ShellMariadbClient>(this.getTreeView()));
+        items.add(new ShellDBIndexesTreeItem(this.getTreeView(), this));
+        items.add(new ShellDBTriggersTreeItem(this.getTreeView(), this));
+        items.add(new ShellDBFunctionsTreeItem<ShellMariadbClient>(this.getTreeView()));
+        items.add(new ShellDBProceduresTreeItem<ShellMariadbClient>(this.getTreeView()));
+        items.add(new ShellDBEventsTreeItem<ShellMariadbClient>(this.getTreeView()));
+        items.add(new ShellDBQueriesTreeItem<ShellMariadbClient>(this.getTreeView()));
         items.add(new ShellMariadbTerminalTreeItem(this.getTreeView()));
         return items;
     }
@@ -160,24 +159,24 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
 //import cn.oyzh.fx.db.column.DBColumns;
 ////import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
 //import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
-//import cn.oyzh.easyshell.mariadb.check.MariadbCheck;
-//import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-//import cn.oyzh.easyshell.mariadb.database.MariadbDatabase;
+//import cn.oyzh.easyshell.mariadb.object.MariadbCheck;
+//import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
+//import cn.oyzh.easyshell.mariadb.object.MariadbDatabase;
 //import cn.oyzh.easyshell.mariadb.event.MariadbEvent;
-//import cn.oyzh.easyshell.mariadb.foreignKey.MariadbForeignKey;
-//import cn.oyzh.easyshell.mariadb.function.MariadbFunction;
-//import cn.oyzh.easyshell.mariadb.index.MariadbIndex;
-//import cn.oyzh.easyshell.mariadb.procedure.MariadbProcedure;
-//import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
-//import cn.oyzh.easyshell.mariadb.record.MariadbRecordPrimaryKey;
-//import cn.oyzh.easyshell.mariadb.table.MariadbTable;
-//import cn.oyzh.easyshell.mariadb.trigger.MariadbTrigger;
-//import cn.oyzh.easyshell.mariadb.view.MariadbView;
+//import cn.oyzh.easyshell.mariadb.object.MariadbForeignKey;
+//import cn.oyzh.easyshell.mariadb.object.MariadbFunction;
+//import cn.oyzh.easyshell.mariadb.object.MariadbIndex;
+//import cn.oyzh.easyshell.mariadb.object.MariadbProcedure;
+//import cn.oyzh.easyshell.mariadb.object.MariadbRecord;
+//import cn.oyzh.easyshell.mariadb.object.MariadbRecordPrimaryKey;
+//import cn.oyzh.easyshell.mariadb.object.MariadbTable;
+//import cn.oyzh.easyshell.mariadb.object.MariadbTrigger;
+//import cn.oyzh.easyshell.mariadb.object.MariadbView;
 //import cn.oyzh.easyshell.query.mariadb.ShellMariadbExecuteResult;
 //import cn.oyzh.easyshell.query.mariadb.ShellMariadbExplainResult;
 //import cn.oyzh.easyshell.trees.db.scope.ShellDBDatabaseTreeItem;
 //import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
-//import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
 //import cn.oyzh.easyshell.trees.mariadb.event.ShellMariadbEventTreeItem;
 //import cn.oyzh.easyshell.trees.mariadb.event.ShellMariadbEventsTreeItem;
 //import cn.oyzh.easyshell.trees.mariadb.function.ShellMariadbFunctionTreeItem;
@@ -191,7 +190,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
 //import cn.oyzh.easyshell.trees.mariadb.terminal.ShellMariadbTerminalTreeItem;
 //import cn.oyzh.easyshell.trees.mariadb.view.ShellMariadbViewTreeItem;
 //import cn.oyzh.easyshell.trees.mariadb.view.ShellMariadbViewsTreeItem;
-//import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBTriggersTreeItem;
 //// 旧实现（confirmDeleteMessage）依赖以下 import，随实现一并注释保留待清理：
 ////import cn.oyzh.easyshell.util.ShellI18nHelper;
 //import cn.oyzh.easyshell.util.mariadb.ShellMariadbViewFactory;
@@ -245,8 +244,8 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
 //        List<TreeItem<?>> items = new ArrayList<>();
 //        items.add(new ShellMariadbTablesTreeItem(this.getTreeView()));
 //        items.add(new ShellMariadbViewsTreeItem(this.getTreeView()));
-//        items.add(new ShellIndexesTreeItem(this.getTreeView(), this));
-//        items.add(new ShellTriggersTreeItem(this.getTreeView(), this));
+//        items.add(new ShellDBIndexesTreeItem(this.getTreeView(), this));
+//        items.add(new ShellDBTriggersTreeItem(this.getTreeView(), this));
 //        items.add(new ShellMariadbFunctionsTreeItem(this.getTreeView()));
 //        items.add(new ShellMariadbProceduresTreeItem(this.getTreeView()));
 //        items.add(new ShellMariadbEventsTreeItem(this.getTreeView()));

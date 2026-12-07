@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.db2.generator.view;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Helper;
-import cn.oyzh.easyshell.db2.view.Db2View;
+import cn.oyzh.easyshell.db2.object.Db2View;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBViewCreateParam;
@@ -17,6 +17,10 @@ import java.util.List;
  * @since 2026-09-02
  */
 public class Db2ViewCreateSqlGenerator extends DBSqlGenerator {
+    public Db2ViewCreateSqlGenerator( ) {
+        super(DBDialect.DB2);
+    }
+
 
     /**
      * 生成SQL片段
@@ -27,7 +31,7 @@ public class Db2ViewCreateSqlGenerator extends DBSqlGenerator {
         Db2View view = param.view();
         String schema = param.getSchema();
         String viewName = param.getViewName();
-        String viewFullName = DBUtil.wrap(schema, viewName, DBDialect.DB2);
+        String viewFullName = DBUtil.wrap(schema, viewName, this.getDialect());
 
         this.sqlBuilder.append("CREATE VIEW ");
         this.sqlBuilder.append(viewFullName);
@@ -43,7 +47,7 @@ public class Db2ViewCreateSqlGenerator extends DBSqlGenerator {
             builder.append("COMMENT ON TABLE ")
                     .append(viewFullName)
                     .append(" IS ")
-                    .append(DBUtil.wrapData(view.getComment(), DBDialect.DB2))
+                    .append(DBUtil.wrapData(view.getComment(), this.getDialect()))
                     .append(";");
             this.sqlList.add(builder.toString());
         }

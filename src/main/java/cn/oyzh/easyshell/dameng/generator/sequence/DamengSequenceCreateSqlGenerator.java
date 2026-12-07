@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.dameng.generator.sequence;
 
-import cn.oyzh.easyshell.dameng.sequence.DamengSequence;
+import cn.oyzh.easyshell.dameng.object.DamengSequence;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;
@@ -13,6 +13,10 @@ import cn.oyzh.fx.db.util.DBUtil;
  * @since 2026-10-21
  */
 public class DamengSequenceCreateSqlGenerator extends DBSqlGenerator {
+    public DamengSequenceCreateSqlGenerator( ) {
+        super(DBDialect.DAMENG);
+    }
+
 
     /**
      * 生成SQL片段
@@ -22,7 +26,7 @@ public class DamengSequenceCreateSqlGenerator extends DBSqlGenerator {
     private void _generate(DBSequenceCreateParam<?> param) {
         DamengSequence sequence = (DamengSequence) param.getSequence();
         this.sqlBuilder.append("CREATE SEQUENCE ");
-        this.sqlBuilder.append(DBUtil.wrap(sequence.getSchema(), sequence.getName(), DBDialect.DAMENG));
+        this.sqlBuilder.append(DBUtil.wrap(sequence.getSchema(), sequence.getName(), this.getDialect()));
         // 参数
         if (sequence.getIncrementBy() != null) {
             this.sqlBuilder.append(" INCREMENT BY ").append(sequence.getIncrementBy());

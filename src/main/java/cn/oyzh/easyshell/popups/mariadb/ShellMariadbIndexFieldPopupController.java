@@ -2,8 +2,8 @@
 //package cn.oyzh.easyshell.popups.mariadb;
 //
 //import cn.oyzh.easyshell.fx.mariadb.table.ShellMariadbIndexColumnListView;
-//import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-//import cn.oyzh.easyshell.mariadb.index.MariadbIndex;
+//import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
+//import cn.oyzh.easyshell.mariadb.object.MariadbIndex;
 //import cn.oyzh.fx.db.index.DBIndexColumn;
 //import cn.oyzh.fx.plus.FXConst;
 //import cn.oyzh.fx.plus.controller.PopupController;

@@ -2,7 +2,7 @@
 // 原实现整体保留为注释，仅作历史参考，不再参与编译。
 //package cn.oyzh.easyshell.controller.sqlserver.function;
 //
-//import cn.oyzh.easyshell.sqlserver.function.SqlServerFunction;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerFunction;
 //import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 //import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 //import cn.oyzh.fx.editor.incubator.Editor;

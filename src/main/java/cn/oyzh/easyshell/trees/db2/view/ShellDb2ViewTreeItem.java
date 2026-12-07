@@ -1,20 +1,21 @@
 package cn.oyzh.easyshell.trees.db2.view;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
-import cn.oyzh.easyshell.db2.column.Db2Column;
-import cn.oyzh.easyshell.db2.record.Db2Record;
-import cn.oyzh.easyshell.db2.record.Db2RecordFilter;
-import cn.oyzh.easyshell.db2.record.Db2RecordPrimaryKey;
-import cn.oyzh.easyshell.db2.view.Db2View;
+import cn.oyzh.easyshell.db2.object.Db2Column;
+import cn.oyzh.easyshell.db2.object.Db2Record;
+import cn.oyzh.easyshell.db2.object.Db2RecordFilter;
+import cn.oyzh.easyshell.db2.object.Db2RecordPrimaryKey;
+import cn.oyzh.easyshell.db2.object.Db2View;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
-import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.value.ShellDBViewTreeItemValue;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.record.DBRecordData;
@@ -31,7 +32,7 @@ import cn.oyzh.fx.db.param.DBColumnSelectParam;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellDb2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeItemValue, Db2View, ShellDb2Client, ShellDBViewGroupTreeItem<ShellDb2Client>> {
+public class ShellDb2ViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTreeItemValue, Db2View, ShellDb2Client, ShellDBViewsTreeItem<ShellDb2Client>> {
 
     /**
      * 构造Db2数据库树视图节点
@@ -41,7 +42,7 @@ public class ShellDb2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeI
      */
     public ShellDb2ViewTreeItem(Db2View view, RichTreeView treeView) {
         super(treeView, view);
-        this.setValue(new ShellDBObjectTreeItemValue(this, this::viewName, ViewSVGGlyph::new));
+        this.setValue(new ShellDBViewTreeItemValue(this));
     }
 
     // 旧实现：已由父类 ShellDBViewTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
@@ -168,7 +169,7 @@ public class ShellDb2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeI
         if (view == null) {
             return null;
         }
-        return ShellInfoDefinition.of(DBDialect.DB2, view.getName())
+        return ShellInfoDefinition.of(this.getDialect(), view.getName())
                 .comment(view.getComment())
                 .definition(view.getDefinition())
                 .createDefinition(view.getCreateDefinition());

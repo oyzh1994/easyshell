@@ -9,7 +9,6 @@ import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controller.StageController;
-import cn.oyzh.i18n.I18nResourceBundle;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.window.FXStageStyle;
 import cn.oyzh.fx.plus.window.StageAttribute;
@@ -150,7 +149,7 @@ public class ShellValkeyStreamMessageAddController extends StageController {
 
     @Override
     public String getViewTitle() {
-        return I18nResourceBundle.i18nString("shell.valkey.title.streamMessageAdd");
+        return ShellI18nHelper.shellValkeyTitleStreamMessageAdd();
     }
 
     @Override

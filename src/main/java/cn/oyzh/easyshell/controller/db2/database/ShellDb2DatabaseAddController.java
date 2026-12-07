@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.controller.db2.database;
 
 import cn.oyzh.easyshell.event.db.database.ShellDBDatabaseEventUtil;
-import cn.oyzh.easyshell.db2.database.Db2Database;
+import cn.oyzh.easyshell.db2.object.Db2Database;
 import cn.oyzh.easyshell.trees.db2.root.ShellDb2RootTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;

@@ -1,11 +1,12 @@
 package cn.oyzh.easyshell.trees.mariadb.view;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
-import cn.oyzh.easyshell.mariadb.view.MariadbView;
-import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
+import cn.oyzh.easyshell.mariadb.object.MariadbView;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
-import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.value.ShellDBViewTreeItemValue;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.fx.gui.svg.glyph.database.ViewSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -17,7 +18,7 @@ import cn.oyzh.fx.db.param.DBColumnSelectParam;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellMariadbViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeItemValue, MariadbView, ShellMariadbClient, ShellDBViewGroupTreeItem<ShellMariadbClient>> {
+public class ShellMariadbViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTreeItemValue, MariadbView, ShellMariadbClient, ShellDBViewsTreeItem<ShellMariadbClient>> {
 
     /**
      * 构造视图节点
@@ -27,7 +28,7 @@ public class ShellMariadbViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectT
      */
     public ShellMariadbViewTreeItem(MariadbView view, RichTreeView treeView) {
         super(treeView, view);
-        this.setValue(new ShellDBObjectTreeItemValue(this, this::viewName, ViewSVGGlyph::new));
+        this.setValue(new ShellDBViewTreeItemValue(this));
     }
 
     // 旧实现：已由父类 ShellDBViewTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。

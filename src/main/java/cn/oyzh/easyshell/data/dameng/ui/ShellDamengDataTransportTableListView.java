@@ -3,7 +3,7 @@
 ////package cn.oyzh.easyshell.data.dameng.ui;
 ////
 ////import cn.oyzh.common.util.CollectionUtil;
-////import cn.oyzh.easyshell.dameng.table.DamengTable;
+////import cn.oyzh.easyshell.dameng.object.DamengTable;
 ////import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 ////import cn.oyzh.fx.db.data.ui.DBDataTransportObjectListView;
 ////

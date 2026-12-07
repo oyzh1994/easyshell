@@ -1,8 +1,9 @@
 package cn.oyzh.easyshell.sqlite.generator.view;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
-import cn.oyzh.easyshell.sqlite.view.SQLiteView;
+import cn.oyzh.easyshell.sqlite.object.SQLiteView;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBViewCreateParam;
 
@@ -15,6 +16,10 @@ import java.util.List;
  * @since 2026-11-03
  */
 public class SQLiteViewCreateSqlGenerator extends DBSqlGenerator {
+    public SQLiteViewCreateSqlGenerator( ) {
+        super(DBDialect.SQLITE);
+    }
+
 
     /**
      * 生成SQL片段

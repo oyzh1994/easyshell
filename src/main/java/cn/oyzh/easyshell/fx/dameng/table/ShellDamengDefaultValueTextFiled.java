@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.fx.dameng.table;
 //
 //import cn.oyzh.common.util.CollectionUtil;
-//import cn.oyzh.easyshell.dameng.column.DamengColumn;
+//import cn.oyzh.easyshell.dameng.object.DamengColumn;
 //import cn.oyzh.fx.gui.text.field.SelectTextFiled;
 //
 //import java.util.Objects;

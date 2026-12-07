@@ -5,8 +5,8 @@
 // import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureEventUtil;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
 // import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
-// import cn.oyzh.easyshell.mariadb.procedure.MariadbProcedure;
-// import cn.oyzh.easyshell.trees.db.group.ShellDBProcedureGroupTreeItem;
+// import cn.oyzh.easyshell.mariadb.object.MariadbProcedure;
+// import cn.oyzh.easyshell.trees.db.group.ShellDBProceduresTreeItem;
 // import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 // import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 // import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
@@ -21,14 +21,14 @@
 //  * @author oyzh
 //  * @since 2025-11-06
 //  */
-// public class ShellDBProcedureGroupTreeItem<ShellMariadbClient> extends ShellDBProcedureGroupTreeItem<ShellDBObjectGroupTreeItemValue, MariadbProcedure, ShellMariadbClient, ShellMariadbDatabaseTreeItem> {
+// public class ShellDBProceduresTreeItem<ShellMariadbClient> extends ShellDBProceduresTreeItem<ShellDBObjectGroupTreeItemValue, MariadbProcedure, ShellMariadbClient, ShellMariadbDatabaseTreeItem> {
 //
 //     /**
 //      * 构造过程类型节点
 //      *
 //      * @param treeView 树视图
 //      */
-//     public ShellDBProcedureGroupTreeItem<ShellMariadbClient>(RichTreeView treeView) {
+//     public ShellDBProceduresTreeItem<ShellMariadbClient>(RichTreeView treeView) {
 //         super(treeView);
 //         this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::procedure, ProcedureSVGGlyph::new, this::getObjectSize));
 //     }
@@ -50,7 +50,7 @@
 //         }
 //     }
 //
-//     // 旧实现：已由父类 ShellDBProcedureGroupTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
+//     // 旧实现：已由父类 ShellDBProceduresTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
 //     //    @Override
 //     //    protected MenuItem createAddMenuItem() {
 //     //        return MenuItemHelper.addProcedure(this::add);

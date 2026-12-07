@@ -11,7 +11,7 @@
 //import cn.oyzh.easyshell.fx.db.table.ShellDBForeignKeyPolicyComboBox;
 //import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
 //import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
-//import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 //import cn.oyzh.fx.plus.controls.text.field.FXTextField;
 //import cn.oyzh.fx.plus.tableview.TableViewUtil;
 //

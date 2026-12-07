@@ -7,9 +7,9 @@ import cn.oyzh.easyshell.trees.db.ShellDBTreeView;
 import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.easyshell.trees.h2.table.ShellH2TableTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.trees.h2.view.ShellH2ViewTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import javafx.scene.control.TreeItem;
 
 /**
@@ -103,7 +103,7 @@ public class ShellH2TreeView extends ShellDBTreeView<ShellH2Client> {
         if (parent instanceof ShellH2SchemaTreeItem schemaItem && !schemaItem.isLoaded()) {
             schemaItem.loadChild();
         }
-        if (parent instanceof ShellDBTableGroupTreeItem<?> group && !group.isLoaded()) {
+        if (parent instanceof ShellDBTablesTreeItem<?> group && !group.isLoaded()) {
             group.loadChildSync();
         }
         for (TreeItem<?> child : parent.getChildren()) {
@@ -157,7 +157,7 @@ public class ShellH2TreeView extends ShellDBTreeView<ShellH2Client> {
         if (parent instanceof ShellH2SchemaTreeItem schemaItem && !schemaItem.isLoaded()) {
             schemaItem.loadChild();
         }
-        if (parent instanceof ShellDBViewGroupTreeItem<?> group && !group.isLoaded()) {
+        if (parent instanceof ShellDBViewsTreeItem<?> group && !group.isLoaded()) {
             group.loadChildSync();
         }
         for (TreeItem<?> child : parent.getChildren()) {

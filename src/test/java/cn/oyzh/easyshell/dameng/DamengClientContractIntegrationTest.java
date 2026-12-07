@@ -1,14 +1,14 @@
 package cn.oyzh.easyshell.dameng;
 
-import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.easyshell.dameng.function.DamengFunction;
-import cn.oyzh.easyshell.dameng.procedure.DamengProcedure;
-import cn.oyzh.easyshell.dameng.routine.DamengRoutineParam;
-import cn.oyzh.easyshell.dameng.schema.DamengSchema;
-import cn.oyzh.easyshell.dameng.sequence.DamengSequence;
-import cn.oyzh.easyshell.dameng.table.DamengTable;
-import cn.oyzh.easyshell.dameng.type.DamengTypeDefinition;
-import cn.oyzh.easyshell.dameng.view.DamengView;
+import cn.oyzh.easyshell.dameng.object.DamengColumn;
+import cn.oyzh.easyshell.dameng.object.DamengFunction;
+import cn.oyzh.easyshell.dameng.object.DamengProcedure;
+import cn.oyzh.easyshell.dameng.object.DamengRoutineParam;
+import cn.oyzh.easyshell.dameng.object.DamengSchema;
+import cn.oyzh.easyshell.dameng.object.DamengSequence;
+import cn.oyzh.easyshell.dameng.object.DamengTable;
+import cn.oyzh.easyshell.dameng.object.DamengTypeDefinition;
+import cn.oyzh.easyshell.dameng.object.DamengView;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellPrototype;

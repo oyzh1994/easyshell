@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.mongo.bucket;
 
+import cn.oyzh.i18n.I18nHelper;
 import cn.oyzh.easyshell.mongo.column.MongoColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 

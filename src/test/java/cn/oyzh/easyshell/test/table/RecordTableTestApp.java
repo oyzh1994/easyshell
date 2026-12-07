@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.test.table;
 
 import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
-import cn.oyzh.easyshell.mysql.record.MysqlRecord;
+import cn.oyzh.easyshell.mysql.object.MysqlRecord;
 import cn.oyzh.fx.plus.controls.tab.FXTab;
 import cn.oyzh.fx.plus.controls.tab.FXTabPane;
 import cn.oyzh.fx.plus.controls.table.FXTableColumn;

@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.data.oracle.dto;
 
 
-//import cn.oyzh.easyshell.oracle.column.OracleColumn;
+//import cn.oyzh.easyshell.oracle.object.OracleColumn;
 
 ///**
 // * Oracle数据导出字段

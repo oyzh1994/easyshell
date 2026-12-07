@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.mariadb.view;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.mariadb.view.MariadbView;
+import cn.oyzh.easyshell.mariadb.object.MariadbView;
 import cn.oyzh.easyshell.tabs.mariadb.ShellMariadbBaseTab;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.fx.gui.svg.glyph.EditSVGGlyph;

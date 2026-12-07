@@ -1,12 +1,12 @@
-// 已停用：序列节点与序列分组已由 trees/db/object/ShellDBSequenceTreeItem 与 trees/db/group/ShellDBSequenceGroupTreeItem 统一实现，
+// 已停用：序列节点与序列分组已由 trees/db/object/ShellDBSequenceTreeItem 与 trees/db/group/ShellDBSequencesTreeItem 统一实现，
 // 方言直接使用公共实现，本文件整体保留为注释，仅作历史参考，不再参与编译。
 // package cn.oyzh.easyshell.trees.h2.sequence;
 //
 // import cn.oyzh.easyshell.h2.ShellH2Client;
 // import cn.oyzh.easyshell.db.info.ShellInfoSequence;
-// import cn.oyzh.easyshell.h2.sequence.H2Sequence;
+// import cn.oyzh.easyshell.h2.object.H2Sequence;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBSequenceTreeItem;
-// import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+// import cn.oyzh.easyshell.trees.db.value.ShellDBSequenceTreeItemValue;
 // import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 // import cn.oyzh.fx.db.util.DBUtil;
 // import cn.oyzh.fx.gui.svg.glyph.database.SequenceSVGGlyph;
@@ -19,7 +19,7 @@
 //  * @author oyzh
 //  * @since 2026-12-02
 //  */
-// public class ShellDBSequenceTreeItem<ShellH2Client> extends ShellDBSequenceTreeItem<ShellDBObjectTreeItemValue, H2Sequence, ShellH2Client, ShellDBSequenceGroupTreeItem<ShellH2Client>> {
+// public class ShellDBSequenceTreeItem<ShellH2Client> extends ShellDBSequenceTreeItem<ShellDBSequenceTreeItemValue, H2Sequence, ShellH2Client, ShellDBSequencesTreeItem<ShellH2Client>> {
 //
 //     /**
 //      * 构造序列节点
@@ -30,7 +30,7 @@
 //     public ShellDBSequenceTreeItem<ShellH2Client>(H2Sequence sequence, RichTreeView treeView) {
 //         super(treeView, sequence);
 //         super.setFilterable(true);
-//         this.setValue(new ShellDBObjectTreeItemValue(this, this::sequenceName, SequenceSVGGlyph::new));
+//         this.setValue(new ShellDBSequenceTreeItemValue(this));
 //     }
 //
 //     @Override

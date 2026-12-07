@@ -1,4 +1,4 @@
-// 已停用：本节点值已由公共 ShellDBObjectTreeItemValue / ShellDBObjectGroupTreeItemValue / ShellDBRootTreeItemValue / ShellDBScopeTreeItemValue 统一承载，
+// 已停用：本节点值已由公共 ShellDBViewTreeItemValue / ShellDBObjectGroupTreeItemValue / ShellDBRootTreeItemValue / ShellDBScopeTreeItemValue 统一承载，
 // 原实现整体保留为注释，仅作历史参考，不再参与编译。
 //package cn.oyzh.easyshell.trees.oracle.view;
 //
@@ -14,14 +14,14 @@
 // * @author oyzh
 // * @since 2025-11-06
 // */
-//public class ShellDBViewGroupTreeItem<ShellOracleClient>Value extends RichTreeItemValue {
+//public class ShellDBViewsTreeItem<ShellOracleClient>Value extends RichTreeItemValue {
 //
 //    /**
 //     * 构造Oracle数据库树视图类型节点值
 //     *
 //     * @param item 视图类型节点
 //     */
-//    public ShellDBViewGroupTreeItem<ShellOracleClient>Value(ShellDBViewGroupTreeItem<ShellOracleClient> item) {
+//    public ShellDBViewsTreeItem<ShellOracleClient>Value(ShellDBViewsTreeItem<ShellOracleClient> item) {
 //        super(item);
 //    }
 //
@@ -31,8 +31,8 @@
 //    }
 //
 //    @Override
-//    public ShellDBViewGroupTreeItem<ShellOracleClient> item() {
-//        return (ShellDBViewGroupTreeItem<ShellOracleClient>) super.item();
+//    public ShellDBViewsTreeItem<ShellOracleClient> item() {
+//        return (ShellDBViewsTreeItem<ShellOracleClient>) super.item();
 //    }
 //
 //    @Override

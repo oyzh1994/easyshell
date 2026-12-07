@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.util.llm;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.llm.skill.LLMSkillArchiveUtil;
 import cn.oyzh.easyshell.store.llm.LLMSkillStore;
@@ -7,7 +8,6 @@ import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import cn.oyzh.fx.plus.chooser.FileExtensionFilter;
 import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.i18n.I18nResourceBundle;
 import javafx.stage.Window;
 
 import java.io.File;
@@ -35,10 +35,10 @@ public final class ShellLLMSkillUiUtil {
      */
     public  static File chooseFile(Window owner) {
         FileExtensionFilter filter = new FileExtensionFilter(
-                I18nResourceBundle.i18nString("shell.llm.skill.fileFilter"),
+                ShellI18nHelper.shellLlmSkillFileFilter(),
                 "*.zip", "*.md");
         return FXChooserHelper.choose(
-                I18nResourceBundle.i18nString("shell.llm.skill.selectFile"), filter, owner);
+                ShellI18nHelper.shellLlmSkillSelectFile(), filter, owner);
     }
 
     /**
@@ -48,7 +48,7 @@ public final class ShellLLMSkillUiUtil {
      * @return 处理结果
      */
     public static File chooseFolder(Window owner) {
-        return FXChooserHelper.chooseFolder(I18nResourceBundle.i18nString("shell.llm.skill.selectFolder"), owner);
+        return FXChooserHelper.chooseFolder(ShellI18nHelper.shellLlmSkillSelectFolder(), owner);
     }
 
     /**
@@ -60,17 +60,17 @@ public final class ShellLLMSkillUiUtil {
      */
     public static boolean validateSource(File source, Window owner) {
         if (source == null || !source.exists()) {
-            MessageBox.warn(I18nResourceBundle.i18nString("shell.llm.skill.fileRequired"), owner);
+            MessageBox.warn(ShellI18nHelper.shellLlmSkillFileRequired(), owner);
             return false;
         }
         if (source.isFile()) {
             String fileName = source.getName().toLowerCase(Locale.ROOT);
             if (!fileName.endsWith(".zip") && !fileName.endsWith(".md")) {
-                MessageBox.warn(I18nResourceBundle.i18nString("shell.llm.skill.fileTypeInvalid"), owner);
+                MessageBox.warn(ShellI18nHelper.shellLlmSkillFileTypeInvalid(), owner);
                 return false;
             }
             if (source.length() > LLMSkillArchiveUtil.MAX_FILE_BYTES) {
-                MessageBox.warn(I18nResourceBundle.i18nString("shell.llm.skill.fileTooLarge"), owner);
+                MessageBox.warn(ShellI18nHelper.shellLlmSkillFileTooLarge(), owner);
                 return false;
             }
         }
@@ -88,11 +88,11 @@ public final class ShellLLMSkillUiUtil {
      */
     public static boolean validateName(String name, String excludeUid, LLMSkillStore store, Window owner) {
         if (StringUtil.isBlank(name)) {
-            MessageBox.warn(I18nResourceBundle.i18nString("shell.llm.skill.nameRequired"), owner);
+            MessageBox.warn(ShellI18nHelper.shellLlmSkillNameRequired(), owner);
             return false;
         }
         if (store.nameExists(name, excludeUid)) {
-            MessageBox.warn(I18nResourceBundle.i18nString("shell.llm.skill.nameDuplicate"), owner);
+            MessageBox.warn(ShellI18nHelper.shellLlmSkillNameDuplicate(), owner);
             return false;
         }
         return true;

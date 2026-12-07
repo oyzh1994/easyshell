@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.fx.sqlite;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
-import cn.oyzh.i18n.I18nResourceBundle;
 import javafx.util.StringConverter;
 
 import java.util.List;
@@ -22,7 +22,7 @@ public class SQLiteCollationComboBox extends FXComboBox<String> {
             @Override
             public String toString(String value) {
                 return StringUtil.isBlank(value)
-                        ? I18nResourceBundle.i18nString("shell.sqlite.defaultCollation") : value;
+                        ? ShellI18nHelper.shellSqliteDefaultCollation() : value;
             }
 
             @Override

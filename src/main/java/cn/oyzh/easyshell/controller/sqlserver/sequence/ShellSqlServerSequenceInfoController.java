@@ -2,7 +2,7 @@
 // 原实现整体保留为注释，仅作历史参考，不再参与编译。
 //package cn.oyzh.easyshell.controller.sqlserver.sequence;
 //
-//import cn.oyzh.easyshell.sqlserver.sequence.SqlServerSequence;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerSequence;
 //import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 //import cn.oyzh.easyshell.trees.sqlserver.sequence.ShellSqlServerSequenceTreeItem;
 //import cn.oyzh.fx.editor.incubator.Editor;

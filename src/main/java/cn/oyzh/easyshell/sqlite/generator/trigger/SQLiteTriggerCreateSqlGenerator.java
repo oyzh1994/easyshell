@@ -1,8 +1,9 @@
 package cn.oyzh.easyshell.sqlite.generator.trigger;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
-import cn.oyzh.easyshell.sqlite.trigger.SQLiteTrigger;
+import cn.oyzh.easyshell.sqlite.object.SQLiteTrigger;
 import cn.oyzh.fx.db.DBSqlGenerator;
 
 import java.util.Locale;
@@ -14,6 +15,10 @@ import java.util.Locale;
  * @since 2026-11-03
  */
 public class SQLiteTriggerCreateSqlGenerator extends DBSqlGenerator {
+    public SQLiteTriggerCreateSqlGenerator( ) {
+        super(DBDialect.SQLITE);
+    }
+
 
     /**
      * 生成SQL片段。

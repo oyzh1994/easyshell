@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.util.postgresql;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordProperty;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlRecordProperty;
 import cn.oyzh.fx.db.util.DBNodeUtil;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.editor.incubator.control.JsonTextFiled;

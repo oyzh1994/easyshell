@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.util.oracle;
 
 import cn.oyzh.common.util.HexUtil;
-import cn.oyzh.easyshell.oracle.column.OracleColumn;
+import cn.oyzh.easyshell.oracle.object.OracleColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;

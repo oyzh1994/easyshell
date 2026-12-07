@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.popups.sqlserver;
 //
 //import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
-//import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
 //import cn.oyzh.easyshell.fx.sqlserver.table.DBEnumTextFiled;
 //import cn.oyzh.easyshell.fx.sqlserver.table.SqlServerDefaultValueTextFiled;
 //import cn.oyzh.fx.gui.text.field.NumberTextField;

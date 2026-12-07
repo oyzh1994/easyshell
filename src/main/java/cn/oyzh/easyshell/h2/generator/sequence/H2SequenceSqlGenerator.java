@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.h2.generator.sequence;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
-import cn.oyzh.easyshell.h2.sequence.H2Sequence;
+import cn.oyzh.easyshell.h2.object.H2Sequence;
 
 import java.math.BigInteger;
 import java.util.ArrayList;

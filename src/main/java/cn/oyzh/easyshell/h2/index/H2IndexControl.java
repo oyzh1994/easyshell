@@ -10,7 +10,7 @@
 //import cn.oyzh.easyshell.db.ShellDBIndexControlHelper;
 //import cn.oyzh.easyshell.fx.db.table.ShellDBIndexFieldTextFiled;
 //
-//import cn.oyzh.easyshell.h2.column.H2Column;
+//import cn.oyzh.easyshell.h2.object.H2Column;
 //import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 //import cn.oyzh.fx.editor.incubator.control.EditorEnlargeTextFiled;
 //import cn.oyzh.fx.gui.text.field.ClearableTextField;

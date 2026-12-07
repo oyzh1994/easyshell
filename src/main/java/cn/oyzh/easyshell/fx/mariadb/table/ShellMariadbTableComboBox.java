@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.fx.mariadb.table;
 //
 //import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
-//import cn.oyzh.easyshell.mariadb.table.MariadbTable;
+//import cn.oyzh.easyshell.mariadb.object.MariadbTable;
 //import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 //
 //import java.util.List;

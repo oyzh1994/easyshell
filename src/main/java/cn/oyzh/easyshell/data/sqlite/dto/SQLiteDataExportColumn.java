@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.data.sqlite.dto;
 
-import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
+import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
 
 /**
  * SQLite 数据导出字段。

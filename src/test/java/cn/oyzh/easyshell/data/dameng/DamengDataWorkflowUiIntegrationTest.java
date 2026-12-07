@@ -1,12 +1,12 @@
 package cn.oyzh.easyshell.data.dameng;
 
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
-import cn.oyzh.easyshell.dameng.function.DamengFunction;
-import cn.oyzh.easyshell.dameng.procedure.DamengProcedure;
-import cn.oyzh.easyshell.dameng.routine.DamengRoutineParam;
-import cn.oyzh.easyshell.dameng.schema.DamengSchema;
-import cn.oyzh.easyshell.dameng.sequence.DamengSequence;
-import cn.oyzh.easyshell.dameng.type.DamengTypeDefinition;
+import cn.oyzh.easyshell.dameng.object.DamengFunction;
+import cn.oyzh.easyshell.dameng.object.DamengProcedure;
+import cn.oyzh.easyshell.dameng.object.DamengRoutineParam;
+import cn.oyzh.easyshell.dameng.object.DamengSchema;
+import cn.oyzh.easyshell.dameng.object.DamengSequence;
+import cn.oyzh.easyshell.dameng.object.DamengTypeDefinition;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilities;
 import cn.oyzh.easyshell.db.data.ShellDataObjectType;

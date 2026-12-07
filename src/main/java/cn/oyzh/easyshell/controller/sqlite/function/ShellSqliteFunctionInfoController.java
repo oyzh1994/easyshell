@@ -3,7 +3,7 @@
 //package cn.oyzh.easyshell.controller.sqlite.function;
 //
 //import cn.oyzh.common.util.StringUtil;
-//import cn.oyzh.easyshell.sqlite.function.SQLiteFunction;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteFunction;
 //import cn.oyzh.easyshell.sqlite.generator.function.SQLiteFunctionCreateSqlGenerator;
 //import cn.oyzh.easyshell.trees.sqlite.function.ShellSqliteFunctionTreeItem;
 //import cn.oyzh.fx.editor.incubator.Editor;
@@ -115,7 +115,7 @@
 //    private void initInfo() {
 //        SQLiteFunction function = this.treeItem.client().selectFunction(this.treeItem.functionName());
 //        if (function == null) {
-//            MessageBox.warn(I18nResourceBundle.i18nString(I18nHelper.NOT_FOUND), this.getWindow());
+//            MessageBox.warn(I18nHelper.notFound(), this.getWindow());
 //            this.stage.close();
 //            return;
 //        }

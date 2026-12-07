@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.tabs.postgresql.view;
 //
 //import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
-//import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordFilter;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlRecordFilter;
 //import cn.oyzh.easyshell.tabs.postgresql.ShellPostgresqlBaseTab;
 //import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 //import cn.oyzh.easyshell.trees.postgresql.view.ShellPostgresqlViewTreeItem;

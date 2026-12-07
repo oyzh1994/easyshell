@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.sqlite.generator.index;
 //
-//import cn.oyzh.easyshell.sqlite.index.SQLiteIndex;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteIndex;
 //import cn.oyzh.fx.db.DBSqlGenerator;
 //
 ///**

@@ -1,8 +1,8 @@
 //package cn.oyzh.easyshell.data.db2.dto;
 
 //import cn.oyzh.common.util.CollectionUtil;
-//import cn.oyzh.easyshell.db2.column.Db2Column;
-//import cn.oyzh.easyshell.db2.record.Db2Record;
+//import cn.oyzh.easyshell.db2.object.Db2Column;
+//import cn.oyzh.easyshell.db2.object.Db2Record;
 //import cn.oyzh.fx.db.DBName;
 //import cn.oyzh.fx.gui.text.field.SaveFileTextField;
 //import cn.oyzh.fx.plus.chooser.FXChooserHelper;

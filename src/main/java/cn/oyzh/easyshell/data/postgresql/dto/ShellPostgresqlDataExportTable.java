@@ -1,8 +1,8 @@
 //package cn.oyzh.easyshell.data.postgresql.dto;
 
 //import cn.oyzh.common.util.CollectionUtil;
-//import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-//import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlRecord;
 //import cn.oyzh.fx.db.DBName;
 //import cn.oyzh.fx.gui.text.field.SaveFileTextField;
 //import cn.oyzh.fx.plus.chooser.FXChooserHelper;

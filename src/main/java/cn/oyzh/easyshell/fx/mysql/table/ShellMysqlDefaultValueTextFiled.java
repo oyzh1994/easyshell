@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.fx.mysql.table;
 //
 //import cn.oyzh.common.util.CollectionUtil;
-//import cn.oyzh.easyshell.mysql.column.MysqlColumn;
+//import cn.oyzh.easyshell.mysql.object.MysqlColumn;
 //import cn.oyzh.fx.gui.text.field.SelectTextFiled;
 //
 //import java.util.List;

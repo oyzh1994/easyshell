@@ -3,11 +3,11 @@ import cn.oyzh.fx.db.column.DBColumns;
 //
 //import cn.oyzh.common.dto.Paging;
 //import cn.oyzh.common.util.CollectionUtil;
-//import cn.oyzh.easyshell.dameng.column.DamengColumn;
+//import cn.oyzh.easyshell.dameng.object.DamengColumn;
 //import DBColumns<DamengColumn>;
-//import cn.oyzh.easyshell.dameng.record.DamengRecord;
-//import cn.oyzh.easyshell.dameng.record.DamengRecordFilter;
-//import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
+//import cn.oyzh.easyshell.dameng.object.DamengRecord;
+//import cn.oyzh.easyshell.dameng.object.DamengRecordFilter;
+//import cn.oyzh.easyshell.dameng.object.DamengRecordPrimaryKey;
 //import cn.oyzh.easyshell.domain.ShellSetting;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;

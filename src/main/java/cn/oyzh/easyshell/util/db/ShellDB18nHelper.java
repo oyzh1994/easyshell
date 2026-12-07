@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.util.db;
 
-import cn.oyzh.i18n.I18nResourceBundle;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
+
 
 /**
  * @author oyzh
@@ -19,7 +20,7 @@ public class ShellDB18nHelper {
      * @return 结果字符串
      */
     public static String tableTip2() {
-        return I18nResourceBundle.i18nString("shell.db.table.tip2");
+        return ShellI18nHelper.shellDbTableTip2();
     }
 
     /**
@@ -28,7 +29,7 @@ public class ShellDB18nHelper {
      * @return 结果字符串
      */
     public static String tableTip3() {
-        return I18nResourceBundle.i18nString("shell.db.table.tip3");
+        return ShellI18nHelper.shellDbTableTip3();
     }
 
     /**
@@ -37,7 +38,7 @@ public class ShellDB18nHelper {
      * @return 结果字符串
      */
     public static String tableTip4() {
-        return I18nResourceBundle.i18nString("shell.db.table.tip4");
+        return ShellI18nHelper.shellDbTableTip4();
     }
 
 }

@@ -4,11 +4,11 @@ import cn.oyzh.common.function.ExceptionConsumer;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
-import cn.oyzh.easyshell.oracle.column.OracleColumn;
+import cn.oyzh.easyshell.oracle.object.OracleColumn;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.easyshell.oracle.record.OracleRecord;
-import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
-import cn.oyzh.easyshell.oracle.table.OracleTable;
+import cn.oyzh.easyshell.oracle.object.OracleRecord;
+import cn.oyzh.easyshell.oracle.object.OracleRecordPrimaryKey;
+import cn.oyzh.easyshell.oracle.object.OracleTable;
 import cn.oyzh.fx.db.data.handler.DataHandler;
 
 import java.util.ArrayList;

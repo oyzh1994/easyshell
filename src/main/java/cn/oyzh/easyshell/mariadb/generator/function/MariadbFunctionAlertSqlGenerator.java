@@ -3,8 +3,8 @@ package cn.oyzh.easyshell.mariadb.generator.function;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.mariadb.function.MariadbFunction;
-import cn.oyzh.easyshell.mariadb.routine.MariadbRoutineParam;
+import cn.oyzh.easyshell.mariadb.object.MariadbFunction;
+import cn.oyzh.easyshell.mariadb.object.MariadbRoutineParam;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -18,6 +18,10 @@ import java.util.List;
  * @since 2026-08-28
  */
 public class MariadbFunctionAlertSqlGenerator extends DBSqlGenerator {
+    public MariadbFunctionAlertSqlGenerator( ) {
+        super(DBDialect.MARIADB);
+    }
+
 
     /**
      * 生成SQL片段
@@ -25,7 +29,7 @@ public class MariadbFunctionAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改函数参数
      */
     private void _generate(DBFunctionAlertParam<?> param) {
-        String fullName = DBUtil.wrap(param.getDbName(), param.getFunctionName(), DBDialect.MARIADB);
+        String fullName = DBUtil.wrap(param.getDbName(), param.getFunctionName(), this.getDialect());
         MariadbFunction function = (MariadbFunction) param.getFunction();
 
         // 删除
@@ -64,7 +68,7 @@ public class MariadbFunctionAlertSqlGenerator extends DBSqlGenerator {
         // 注释
         if (StringUtil.isNotBlank(function.getComment())) {
             builder.append(" \nCOMMENT ")
-                    .append(DBUtil.wrapData(function.getComment(), DBDialect.MARIADB));
+                    .append(DBUtil.wrapData(function.getComment(), this.getDialect()));
         }
         // 安全性
         if (StringUtil.isNotBlank(function.getSecurityType())) {

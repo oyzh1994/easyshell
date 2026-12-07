@@ -1,16 +1,17 @@
 package cn.oyzh.easyshell.terminal.postgresql;
 
+import cn.oyzh.i18n.I18nHelper;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.HexUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlExecuteResult;
-import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
-import cn.oyzh.easyshell.postgresql.schema.PostgresqlSchema;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlRecord;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlSchema;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellSetting;
 import cn.oyzh.easyshell.store.ShellSettingStore;

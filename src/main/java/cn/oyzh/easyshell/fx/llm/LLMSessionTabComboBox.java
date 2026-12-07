@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.fx.llm;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.llm.session.LLMSessionTab;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
-import cn.oyzh.i18n.I18nResourceBundle;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.Tooltip;
 
@@ -20,7 +20,7 @@ public class LLMSessionTabComboBox extends FXComboBox<LLMSessionTab> {
     /**
      * 未绑定会话选项，选中后取消当前会话绑定
      */
-    private final LLMSessionTab unboundItem = new LLMSessionTab(null, I18nResourceBundle.i18nString("shell.llm.unboundTab"));
+    private final LLMSessionTab unboundItem = new LLMSessionTab(null, ShellI18nHelper.shellLlmUnboundTab());
 
     /**
      * 构造LLMSessionTabComboBox实例
@@ -28,7 +28,7 @@ public class LLMSessionTabComboBox extends FXComboBox<LLMSessionTab> {
     public LLMSessionTabComboBox() {
         this.addItem(this.unboundItem);
         this.setCellFactory(list -> new LLMSessionTabCell(null));
-        this.setButtonCell(new LLMSessionTabCell(I18nResourceBundle.i18nString("shell.llm.unboundTab")));
+        this.setButtonCell(new LLMSessionTabCell(ShellI18nHelper.shellLlmUnboundTab()));
     }
 
     /**

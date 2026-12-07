@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.fx.llm;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -252,7 +253,7 @@ public class LLMView extends FXSplitPane {
         Region attachmentSpacer = new Region();
         FXHBox.setHgrow(attachmentSpacer, Priority.ALWAYS);
         this.attachmentBar.addChild(
-                this.labeledCombo(I18nResourceBundle.i18nString(I18nHelper.SESSION), this.sessionTabComboBox),
+                this.labeledCombo(I18nHelper.session(), this.sessionTabComboBox),
                 this.buildAttachButton(),
                 this.attachmentLabel,
                 this.attachmentRemoveButton,
@@ -288,7 +289,7 @@ public class LLMView extends FXSplitPane {
             event.consume();
         });
         // 占位提示，编辑器本身不支持提示文本，这里用浮层实现
-        this.inputPrompt.setText(I18nResourceBundle.i18nString("shell.llm.inputPlaceholder"));
+        this.inputPrompt.setText(ShellI18nHelper.shellLlmInputPlaceholder());
         this.inputPrompt.getStyleClass().add("llm-input-prompt");
         this.inputPrompt.setMouseTransparent(true);
         this.inputPrompt.setWrapText(true);
@@ -473,7 +474,7 @@ public class LLMView extends FXSplitPane {
                 "shell.llm.modelCapability.context"));
         if (choice == null || (!choice.isCustom() && this.getSelectedProvider() == null)) {
             MenuItem unavailable = new MenuItem(
-                    I18nResourceBundle.i18nString("shell.llm.modelCapability.unavailable"));
+                    ShellI18nHelper.shellLlmModelCapabilityUnavailable());
             unavailable.setDisable(true);
             menu.getItems().add(unavailable);
             return menu;
@@ -500,10 +501,10 @@ public class LLMView extends FXSplitPane {
      */
     private Menu buildModelCapabilityMenu() {
         LLMModelChoice choice = this.modelComboBox.getValue();
-        Menu menu = new Menu(I18nResourceBundle.i18nString("shell.llm.modelCapability"));
+        Menu menu = new Menu(ShellI18nHelper.shellLlmModelCapability());
         if (choice == null || (!choice.isCustom() && this.getSelectedProvider() == null)) {
             MenuItem unavailable = new MenuItem(
-                    I18nResourceBundle.i18nString("shell.llm.modelCapability.unavailable"));
+                    ShellI18nHelper.shellLlmModelCapabilityUnavailable());
             unavailable.setDisable(true);
             menu.getItems().add(unavailable);
             return menu;
@@ -601,7 +602,7 @@ public class LLMView extends FXSplitPane {
      * @return 处理结果
      */
     private Menu buildPromptMenu() {
-        Menu menu = new Menu(I18nResourceBundle.i18nString("shell.llm.prompt"));
+        Menu menu = new Menu(ShellI18nHelper.shellLlmPrompt());
         ToggleGroup group = new ToggleGroup();
         String selectedUid = this.setting.getLlmPromptUid();
         List<LLMPrompt> prompts;
@@ -668,9 +669,9 @@ public class LLMView extends FXSplitPane {
      */
     private String getSkillScriptModeName(LLMSkillScriptMode mode) {
         return switch (mode) {
-            case NONE -> I18nResourceBundle.i18nString("shell.llm.skill.scriptMode.none");
-            case SAFE -> I18nResourceBundle.i18nString("shell.llm.skill.scriptMode.safe");
-            case UNSAFE -> I18nResourceBundle.i18nString("shell.llm.skill.scriptMode.unsafe");
+            case NONE -> ShellI18nHelper.shellLlmSkillScriptModeNone();
+            case SAFE -> ShellI18nHelper.shellLlmSkillScriptModeSafe();
+            case UNSAFE -> ShellI18nHelper.shellLlmSkillScriptModeUnsafe();
         };
     }
 
@@ -700,15 +701,15 @@ public class LLMView extends FXSplitPane {
      */
     private Menu buildThinkingProcessMenu() {
         boolean visible = this.setting.isLlmShowThinking();
-        Menu menu = new Menu(I18nResourceBundle.i18nString("shell.llm.thinkingProcess"));
+        Menu menu = new Menu(ShellI18nHelper.shellLlmThinkingProcess());
         ToggleGroup group = new ToggleGroup();
         RadioMenuItem showItem = new RadioMenuItem(
-                I18nResourceBundle.i18nString("shell.llm.thinkingProcess.show"));
+                ShellI18nHelper.shellLlmThinkingProcessShow());
         showItem.setToggleGroup(group);
         showItem.setSelected(visible);
         showItem.setOnAction(event -> this.setShowThinking(true));
         RadioMenuItem hideItem = new RadioMenuItem(
-                I18nResourceBundle.i18nString("shell.llm.thinkingProcess.hide"));
+                ShellI18nHelper.shellLlmThinkingProcessHide());
         hideItem.setToggleGroup(group);
         hideItem.setSelected(!visible);
         hideItem.setOnAction(event -> this.setShowThinking(false));
@@ -723,7 +724,7 @@ public class LLMView extends FXSplitPane {
      */
     private Menu buildAgentModeMenu() {
         LLMAgentMode selected = this.getSelectedAgentMode();
-        Menu menu = new Menu(I18nResourceBundle.i18nString("shell.llm.agentMode"));
+        Menu menu = new Menu(ShellI18nHelper.shellLlmAgentMode());
         ToggleGroup group = new ToggleGroup();
         for (LLMAgentMode mode : LLMAgentMode.values()) {
             RadioMenuItem item = new RadioMenuItem(this.getAgentModeName(mode));
@@ -743,8 +744,8 @@ public class LLMView extends FXSplitPane {
      */
     private String getAgentModeName(LLMAgentMode mode) {
         return switch (mode) {
-            case MULTI -> I18nResourceBundle.i18nString("shell.llm.agentMode.multi");
-            case SINGLE -> I18nResourceBundle.i18nString("shell.llm.agentMode.single");
+            case MULTI -> ShellI18nHelper.shellLlmAgentModeMulti();
+            case SINGLE -> ShellI18nHelper.shellLlmAgentModeSingle();
         };
     }
 
@@ -755,7 +756,7 @@ public class LLMView extends FXSplitPane {
      */
     private Menu buildAgentOrchestrationMenu() {
         LLMAgentOrchestrationMode selected = this.getSelectedOrchestrationMode();
-        Menu menu = new Menu(I18nResourceBundle.i18nString("shell.llm.agent.orchestration"));
+        Menu menu = new Menu(ShellI18nHelper.shellLlmAgentOrchestration());
         menu.setDisable(!this.isMultiAgentConfigurationEnabled());
         ToggleGroup group = new ToggleGroup();
         for (LLMAgentOrchestrationMode mode : LLMAgentOrchestrationMode.values()) {
@@ -785,7 +786,7 @@ public class LLMView extends FXSplitPane {
      */
     private Menu buildAgentConcurrencyMenu() {
         int selected = this.setting.getLlmAgentMaxConcurrency();
-        Menu menu = new Menu(I18nResourceBundle.i18nString("shell.llm.agent.maxConcurrency"));
+        Menu menu = new Menu(ShellI18nHelper.shellLlmAgentMaxConcurrency());
         menu.setDisable(!this.isMultiAgentConfigurationEnabled());
         ToggleGroup group = new ToggleGroup();
         for (Integer value : LLMAgentConcurrency.FIXED_OPTIONS) {
@@ -796,12 +797,12 @@ public class LLMView extends FXSplitPane {
             menu.getItems().add(item);
         }
         RadioMenuItem physical = new RadioMenuItem(
-                I18nResourceBundle.i18nString("shell.llm.agent.maxConcurrency.physical"));
+                ShellI18nHelper.shellLlmAgentMaxConcurrencyPhysical());
         physical.setToggleGroup(group);
         physical.setSelected(selected == LLMAgentConcurrency.PHYSICAL_CORES);
         physical.setOnAction(event -> this.setAgentMaxConcurrency(LLMAgentConcurrency.PHYSICAL_CORES));
         RadioMenuItem unlimited = new RadioMenuItem(
-                I18nResourceBundle.i18nString("shell.llm.agent.maxConcurrency.unlimited"));
+                ShellI18nHelper.shellLlmAgentMaxConcurrencyUnlimited());
         unlimited.setToggleGroup(group);
         unlimited.setSelected(selected == LLMAgentConcurrency.UNLIMITED);
         unlimited.setOnAction(event -> this.setAgentMaxConcurrency(LLMAgentConcurrency.UNLIMITED));
@@ -816,7 +817,7 @@ public class LLMView extends FXSplitPane {
      */
     private Menu buildAgentFailurePolicyMenu() {
         LLMAgentFailurePolicy selected = this.getSelectedAgentFailurePolicy();
-        Menu menu = new Menu(I18nResourceBundle.i18nString("shell.llm.agent.failurePolicy"));
+        Menu menu = new Menu(ShellI18nHelper.shellLlmAgentFailurePolicy());
         menu.setDisable(!this.isMultiAgentConfigurationEnabled());
         ToggleGroup group = new ToggleGroup();
         for (LLMAgentFailurePolicy policy : LLMAgentFailurePolicy.values()) {
@@ -836,7 +837,7 @@ public class LLMView extends FXSplitPane {
      */
     private Menu buildAgentMaxStepsMenu() {
         int selected = this.setting.getLlmAgentMaxSteps();
-        Menu menu = new Menu(I18nResourceBundle.i18nString("shell.llm.agent.maxSteps"));
+        Menu menu = new Menu(ShellI18nHelper.shellLlmAgentMaxSteps());
         menu.setDisable(!this.isMultiAgentConfigurationEnabled());
         ToggleGroup group = new ToggleGroup();
         for (Integer value : LLMAgentStepLimit.OPTIONS) {
@@ -857,9 +858,9 @@ public class LLMView extends FXSplitPane {
      */
     private String getFailurePolicyName(LLMAgentFailurePolicy policy) {
         return switch (policy) {
-            case CONTINUE -> I18nResourceBundle.i18nString("shell.llm.agent.failurePolicy.continue");
-            case FAIL_FAST -> I18nResourceBundle.i18nString("shell.llm.agent.failurePolicy.failFast");
-            case RETRY -> I18nResourceBundle.i18nString("shell.llm.agent.failurePolicy.retry");
+            case CONTINUE -> ShellI18nHelper.shellLlmAgentFailurePolicyContinue();
+            case FAIL_FAST -> ShellI18nHelper.shellLlmAgentFailurePolicyFailFast();
+            case RETRY -> ShellI18nHelper.shellLlmAgentFailurePolicyRetry();
         };
     }
 
@@ -879,7 +880,7 @@ public class LLMView extends FXSplitPane {
      */
     private Menu buildExecutionModeMenu() {
         LLMExecutionMode selected = this.getSelectedExecutionMode();
-        Menu menu = new Menu(I18nResourceBundle.i18nString("shell.llm.executionMode"));
+        Menu menu = new Menu(ShellI18nHelper.shellLlmExecutionMode());
         ToggleGroup group = new ToggleGroup();
         for (LLMExecutionMode mode : LLMExecutionMode.values()) {
             RadioMenuItem item = new RadioMenuItem(this.getExecutionModeName(mode));
@@ -904,7 +905,7 @@ public class LLMView extends FXSplitPane {
      */
     private Menu buildToolAccessModeMenu() {
         LLMToolAccessMode selected = this.getSelectedToolAccessMode();
-        Menu menu = new Menu(I18nResourceBundle.i18nString("shell.llm.toolAccessMode"));
+        Menu menu = new Menu(ShellI18nHelper.shellLlmToolAccessMode());
         ToggleGroup group = new ToggleGroup();
         for (LLMToolAccessMode mode : LLMToolAccessMode.values()) {
             RadioMenuItem item = new RadioMenuItem(this.getToolAccessModeName(mode));
@@ -975,9 +976,9 @@ public class LLMView extends FXSplitPane {
      */
     private String getExecutionModeName(LLMExecutionMode mode) {
         return switch (mode) {
-            case SUGGEST -> I18nResourceBundle.i18nString("shell.llm.executionMode.suggest");
-            case APPROVE -> I18nResourceBundle.i18nString("shell.llm.executionMode.approve");
-            case UNRESTRICTED -> I18nResourceBundle.i18nString("shell.llm.executionMode.unrestricted");
+            case SUGGEST -> ShellI18nHelper.shellLlmExecutionModeSuggest();
+            case APPROVE -> ShellI18nHelper.shellLlmExecutionModeApprove();
+            case UNRESTRICTED -> ShellI18nHelper.shellLlmExecutionModeUnrestricted();
         };
     }
 
@@ -989,9 +990,9 @@ public class LLMView extends FXSplitPane {
      */
     private String getExecutionModeDescription(LLMExecutionMode mode) {
         return switch (mode) {
-            case SUGGEST -> I18nResourceBundle.i18nString("shell.llm.executionMode.suggest.desc");
-            case APPROVE -> I18nResourceBundle.i18nString("shell.llm.executionMode.approve.desc");
-            case UNRESTRICTED -> I18nResourceBundle.i18nString("shell.llm.executionMode.unrestricted.desc");
+            case SUGGEST -> ShellI18nHelper.shellLlmExecutionModeSuggestDesc();
+            case APPROVE -> ShellI18nHelper.shellLlmExecutionModeApproveDesc();
+            case UNRESTRICTED -> ShellI18nHelper.shellLlmExecutionModeUnrestrictedDesc();
         };
     }
 
@@ -1004,11 +1005,11 @@ public class LLMView extends FXSplitPane {
     private String getToolAccessModeName(LLMToolAccessMode mode) {
         return switch (mode) {
             case SESSION_WITH_LOCAL ->
-                    I18nResourceBundle.i18nString("shell.llm.toolAccessMode.sessionLocal");
+                    ShellI18nHelper.shellLlmToolAccessModeSessionLocal();
             case SESSION_ONLY ->
-                    I18nResourceBundle.i18nString("shell.llm.toolAccessMode.sessionOnly");
+                    ShellI18nHelper.shellLlmToolAccessModeSessionOnly();
             case COMPLETE ->
-                    I18nResourceBundle.i18nString("shell.llm.toolAccessMode.complete");
+                    ShellI18nHelper.shellLlmToolAccessModeComplete();
         };
     }
 
@@ -1021,11 +1022,11 @@ public class LLMView extends FXSplitPane {
     private String getToolAccessModeDescription(LLMToolAccessMode mode) {
         return switch (mode) {
             case SESSION_WITH_LOCAL ->
-                    I18nResourceBundle.i18nString("shell.llm.toolAccessMode.sessionLocal.desc");
+                    ShellI18nHelper.shellLlmToolAccessModeSessionLocalDesc();
             case SESSION_ONLY ->
-                    I18nResourceBundle.i18nString("shell.llm.toolAccessMode.sessionOnly.desc");
+                    ShellI18nHelper.shellLlmToolAccessModeSessionOnlyDesc();
             case COMPLETE ->
-                    I18nResourceBundle.i18nString("shell.llm.toolAccessMode.complete.desc");
+                    ShellI18nHelper.shellLlmToolAccessModeCompleteDesc();
         };
     }
 
@@ -1036,7 +1037,7 @@ public class LLMView extends FXSplitPane {
      */
     private Menu buildStreamingMenu() {
         boolean streaming = this.isStreamingEnabled();
-        Menu menu = new Menu(I18nResourceBundle.i18nString("base.streaming"));
+        Menu menu = new Menu(I18nHelper.streaming());
         ToggleGroup group = new ToggleGroup();
         RadioMenuItem enabledItem = new RadioMenuItem(I18nHelper.enable());
         enabledItem.setToggleGroup(group);
@@ -1057,7 +1058,7 @@ public class LLMView extends FXSplitPane {
      */
     private Menu buildTimeoutMenu() {
         LLMRequestTimeout selected = LLMRequestTimeout.fromMinutes(this.setting.getLlmTimeoutMinutes());
-        Menu menu = new Menu(I18nResourceBundle.i18nString("shell.llm.timeout"));
+        Menu menu = new Menu(ShellI18nHelper.shellLlmTimeout());
         ToggleGroup group = new ToggleGroup();
         for (LLMRequestTimeout timeout : LLMRequestTimeout.values()) {
             RadioMenuItem item = new RadioMenuItem(this.getTimeoutName(timeout));
@@ -1077,9 +1078,9 @@ public class LLMView extends FXSplitPane {
      */
     private String getTimeoutName(LLMRequestTimeout timeout) {
         if (timeout == LLMRequestTimeout.UNLIMITED) {
-            return I18nResourceBundle.i18nString("shell.llm.timeout.unlimited");
+            return ShellI18nHelper.shellLlmTimeoutUnlimited();
         }
-        return String.format(Locale.ROOT, I18nResourceBundle.i18nString("shell.llm.timeout.minutes"), timeout.getMinutes());
+        return String.format(Locale.ROOT, ShellI18nHelper.shellLlmTimeoutMinutes(), timeout.getMinutes());
     }
 
     /**
@@ -1094,7 +1095,7 @@ public class LLMView extends FXSplitPane {
      */
     private Menu buildMessageLimitMenu() {
         int selected = this.setting.getLlmMaxMessages();
-        Menu menu = new Menu(I18nResourceBundle.i18nString("shell.llm.messageLimit"));
+        Menu menu = new Menu(ShellI18nHelper.shellLlmMessageLimit());
         ToggleGroup group = new ToggleGroup();
         for (Integer limit : LLM_MAX_MESSAGE_OPTIONS) {
             RadioMenuItem item = new RadioMenuItem(String.valueOf(limit));
@@ -1119,7 +1120,7 @@ public class LLMView extends FXSplitPane {
      */
     private Menu buildMaxOutputTokensMenu() {
         int selected = this.setting.getLlmMaxOutputTokens();
-        Menu menu = new Menu(I18nResourceBundle.i18nString("shell.llm.maxOutputTokens"));
+        Menu menu = new Menu(ShellI18nHelper.shellLlmMaxOutputTokens());
         ToggleGroup group = new ToggleGroup();
         for (Integer limit : LLM_MAX_OUTPUT_TOKEN_OPTIONS) {
             RadioMenuItem item = new RadioMenuItem(String.valueOf(limit));
@@ -2255,7 +2256,7 @@ public class LLMView extends FXSplitPane {
         this.attachmentRemoveButton.setVisible(hasFile);
         this.attachmentRemoveButton.setManaged(hasFile);
         if (hasFile) {
-            this.attachmentLabel.setText(String.format(Locale.ROOT, I18nResourceBundle.i18nString("shell.llm.attachment"), file.getName()));
+            this.attachmentLabel.setText(String.format(Locale.ROOT, ShellI18nHelper.shellLlmAttachment(), file.getName()));
             this.attachmentLabel.setTooltip(new Tooltip(file.getAbsolutePath()));
         } else {
             this.attachmentLabel.setText("");

@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.mysql.generator.function;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.mysql.function.MysqlFunction;
-import cn.oyzh.easyshell.mysql.routine.MysqlRoutineParam;
+import cn.oyzh.easyshell.mysql.object.MysqlFunction;
+import cn.oyzh.easyshell.mysql.object.MysqlRoutineParam;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
@@ -18,6 +18,10 @@ import java.util.List;
  * @since 2026-08-28
  */
 public class MysqlFunctionCreateSqlGenerator extends DBSqlGenerator {
+
+    public MysqlFunctionCreateSqlGenerator( ) {
+        super(DBDialect.MYSQL);
+    }
 
     /**
      * 生成SQL片段
@@ -34,7 +38,7 @@ public class MysqlFunctionCreateSqlGenerator extends DBSqlGenerator {
                     .append(function.getDefiner());
         }
         this.sqlBuilder.append(" FUNCTION ")
-                .append(DBUtil.wrap(dbName, function.getName(), DBDialect.MYSQL));
+                .append(DBUtil.wrap(dbName, function.getName(), this.getDialect()));
         // 参数
         this.sqlBuilder.append(" (");
         List<MysqlRoutineParam> params = function.getParams();
@@ -56,7 +60,7 @@ public class MysqlFunctionCreateSqlGenerator extends DBSqlGenerator {
         // 注释
         if (StringUtil.isNotBlank(function.getComment())) {
             this.sqlBuilder.append(" \nCOMMENT ")
-                    .append(DBUtil.wrapData(function.getComment(), DBDialect.MYSQL));
+                    .append(DBUtil.wrapData(function.getComment(), this.getDialect()));
         }
         // 安全性
         if (StringUtil.isNotBlank(function.getSecurityType())) {

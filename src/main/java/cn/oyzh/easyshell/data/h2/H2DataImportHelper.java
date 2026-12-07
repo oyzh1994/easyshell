@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.data.h2;
 
-import cn.oyzh.easyshell.h2.column.H2Column;
+import cn.oyzh.easyshell.h2.object.H2Column;
 import cn.oyzh.easyshell.util.h2.ShellH2DataUtil;
 
 import java.util.List;

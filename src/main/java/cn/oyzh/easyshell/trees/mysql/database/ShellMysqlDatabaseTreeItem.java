@@ -1,29 +1,29 @@
 package cn.oyzh.easyshell.trees.mysql.database;
 
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
-import cn.oyzh.easyshell.mysql.database.MysqlDatabase;
-import cn.oyzh.easyshell.mysql.function.MysqlFunction;
-import cn.oyzh.easyshell.mysql.index.MysqlIndex;
-import cn.oyzh.easyshell.mysql.procedure.MysqlProcedure;
-import cn.oyzh.easyshell.mysql.table.MysqlTable;
-import cn.oyzh.easyshell.mysql.trigger.MysqlTrigger;
-import cn.oyzh.easyshell.mysql.view.MysqlView;
-import cn.oyzh.easyshell.trees.db.group.ShellDBEventGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBProcedureGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
+import cn.oyzh.easyshell.mysql.object.MysqlDatabase;
+import cn.oyzh.easyshell.mysql.object.MysqlFunction;
+import cn.oyzh.easyshell.mysql.object.MysqlIndex;
+import cn.oyzh.easyshell.mysql.object.MysqlProcedure;
+import cn.oyzh.easyshell.mysql.object.MysqlTable;
+import cn.oyzh.easyshell.mysql.object.MysqlTrigger;
+import cn.oyzh.easyshell.mysql.object.MysqlView;
+import cn.oyzh.easyshell.trees.db.group.ShellDBEventsTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBProceduresTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
-import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
-import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
 import cn.oyzh.easyshell.trees.mysql.root.ShellMysqlRootTreeItem;
 import cn.oyzh.easyshell.trees.mysql.table.ShellMysqlTableTreeItem;
 import cn.oyzh.easyshell.trees.mysql.terminal.ShellMysqlTerminalTreeItem;
 import cn.oyzh.easyshell.trees.mysql.view.ShellMysqlViewTreeItem;
-import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTriggersTreeItem;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlViewFactory;
 import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.fx.db.index.DBIndex;
@@ -37,7 +37,6 @@ import javafx.scene.control.TreeItem;
 
 import java.util.ArrayList;
 import java.util.List;
-import cn.oyzh.fx.db.param.DBColumnSelectParam;
 
 /**
  * mysql数据库节点
@@ -67,14 +66,14 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
     @Override
     protected List<TreeItem<?>> createGroupNodes() {
         List<TreeItem<?>> items = new ArrayList<>();
-        items.add(new ShellDBTableGroupTreeItem<ShellMysqlClient>(this.getTreeView()));
-        items.add(new ShellDBViewGroupTreeItem<ShellMysqlClient>(this.getTreeView()));
-        items.add(new ShellIndexesTreeItem(this.getTreeView(), this));
-        items.add(new ShellTriggersTreeItem(this.getTreeView(), this));
-        items.add(new ShellDBFunctionGroupTreeItem<ShellMysqlClient>(this.getTreeView()));
-        items.add(new ShellDBProcedureGroupTreeItem<ShellMysqlClient>(this.getTreeView()));
-        items.add(new ShellDBEventGroupTreeItem<ShellMysqlClient>(this.getTreeView()));
-        items.add(new ShellDBQueryGroupTreeItem<ShellMysqlClient>(this.getTreeView()));
+        items.add(new ShellDBTablesTreeItem<ShellMysqlClient>(this.getTreeView()));
+        items.add(new ShellDBViewsTreeItem<ShellMysqlClient>(this.getTreeView()));
+        items.add(new ShellDBIndexesTreeItem(this.getTreeView(), this));
+        items.add(new ShellDBTriggersTreeItem(this.getTreeView(), this));
+        items.add(new ShellDBFunctionsTreeItem<ShellMysqlClient>(this.getTreeView()));
+        items.add(new ShellDBProceduresTreeItem<ShellMysqlClient>(this.getTreeView()));
+        items.add(new ShellDBEventsTreeItem<ShellMysqlClient>(this.getTreeView()));
+        items.add(new ShellDBQueriesTreeItem<ShellMysqlClient>(this.getTreeView()));
         items.add(new ShellMysqlTerminalTreeItem(this.getTreeView()));
         return items;
     }
@@ -155,24 +154,24 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
 //
 ////import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
 //import cn.oyzh.easyshell.mysql.ShellMysqlClient;
-//import cn.oyzh.easyshell.mysql.check.MysqlCheck;
-//import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-//import cn.oyzh.easyshell.mysql.database.MysqlDatabase;
+//import cn.oyzh.easyshell.mysql.object.MysqlCheck;
+//import cn.oyzh.easyshell.mysql.object.MysqlColumn;
+//import cn.oyzh.easyshell.mysql.object.MysqlDatabase;
 //import cn.oyzh.easyshell.mysql.event.MysqlEvent;
-//import cn.oyzh.easyshell.mysql.foreignKey.MysqlForeignKey;
-//import cn.oyzh.easyshell.mysql.function.MysqlFunction;
-//import cn.oyzh.easyshell.mysql.index.MysqlIndex;
-//import cn.oyzh.easyshell.mysql.procedure.MysqlProcedure;
-//import cn.oyzh.easyshell.mysql.record.MysqlRecord;
-//import cn.oyzh.easyshell.mysql.record.MysqlRecordPrimaryKey;
-//import cn.oyzh.easyshell.mysql.table.MysqlTable;
-//import cn.oyzh.easyshell.mysql.trigger.MysqlTrigger;
-//import cn.oyzh.easyshell.mysql.view.MysqlView;
+//import cn.oyzh.easyshell.mysql.object.MysqlForeignKey;
+//import cn.oyzh.easyshell.mysql.object.MysqlFunction;
+//import cn.oyzh.easyshell.mysql.object.MysqlIndex;
+//import cn.oyzh.easyshell.mysql.object.MysqlProcedure;
+//import cn.oyzh.easyshell.mysql.object.MysqlRecord;
+//import cn.oyzh.easyshell.mysql.object.MysqlRecordPrimaryKey;
+//import cn.oyzh.easyshell.mysql.object.MysqlTable;
+//import cn.oyzh.easyshell.mysql.object.MysqlTrigger;
+//import cn.oyzh.easyshell.mysql.object.MysqlView;
 //import cn.oyzh.easyshell.query.mysql.ShellMysqlExecuteResult;
 //import cn.oyzh.easyshell.query.mysql.ShellMysqlExplainResult;
 //import cn.oyzh.easyshell.trees.db.scope.ShellDBDatabaseTreeItem;
 //import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
-//import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
 //import cn.oyzh.easyshell.trees.mysql.event.ShellMysqlEventTreeItem;
 //import cn.oyzh.easyshell.trees.mysql.event.ShellMysqlEventsTreeItem;
 //import cn.oyzh.easyshell.trees.mysql.function.ShellMysqlFunctionTreeItem;
@@ -186,7 +185,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
 //import cn.oyzh.easyshell.trees.mysql.terminal.ShellMysqlTerminalTreeItem;
 //import cn.oyzh.easyshell.trees.mysql.view.ShellMysqlViewTreeItem;
 //import cn.oyzh.easyshell.trees.mysql.view.ShellMysqlViewsTreeItem;
-//import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
+//import cn.oyzh.easyshell.trees.db.group.ShellDBTriggersTreeItem;
 //// 旧实现（confirmDeleteMessage）依赖以下 import，随实现一并注释保留待清理：
 ////import cn.oyzh.easyshell.util.ShellI18nHelper;
 //import cn.oyzh.easyshell.util.mysql.ShellMysqlViewFactory;
@@ -245,8 +244,8 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
 //        List<TreeItem<?>> items = new ArrayList<>();
 //        items.add(new ShellMysqlTablesTreeItem(this.getTreeView()));
 //        items.add(new ShellMysqlViewsTreeItem(this.getTreeView()));
-//        items.add(new ShellIndexesTreeItem(this.getTreeView(), this));
-//        items.add(new ShellTriggersTreeItem(this.getTreeView(), this));
+//        items.add(new ShellDBIndexesTreeItem(this.getTreeView(), this));
+//        items.add(new ShellDBTriggersTreeItem(this.getTreeView(), this));
 //        items.add(new ShellMysqlFunctionsTreeItem(this.getTreeView()));
 //        items.add(new ShellMysqlProceduresTreeItem(this.getTreeView()));
 //        items.add(new ShellMysqlEventsTreeItem(this.getTreeView()));

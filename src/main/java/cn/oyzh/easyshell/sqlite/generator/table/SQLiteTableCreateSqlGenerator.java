@@ -1,11 +1,12 @@
 package cn.oyzh.easyshell.sqlite.generator.table;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.CollectionUtil;
-import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
-import cn.oyzh.easyshell.sqlite.index.SQLiteIndex;
-import cn.oyzh.easyshell.sqlite.trigger.SQLiteTrigger;
+import cn.oyzh.easyshell.sqlite.object.SQLiteTable;
+import cn.oyzh.easyshell.sqlite.object.SQLiteIndex;
+import cn.oyzh.easyshell.sqlite.object.SQLiteTrigger;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
-import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
+import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.trigger.DBTrigger;
@@ -28,6 +29,10 @@ import java.util.regex.Pattern;
  * @since 2026-11-03
  */
 public class SQLiteTableCreateSqlGenerator extends DBSqlGenerator {
+    public SQLiteTableCreateSqlGenerator( ) {
+        super(DBDialect.SQLITE);
+    }
+
 
     /**
      * 生成SQL片段

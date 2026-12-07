@@ -1,9 +1,9 @@
 //package cn.oyzh.easyshell.tabs.sqlserver.query;
 //
 //import cn.oyzh.common.util.TextUtil;
-//import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
 //import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerExplainResult;
-//import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerRecord;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 //import cn.oyzh.fx.db.ui.DBStatusColumn;

@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.event.dameng.procedure;
 //
-//import cn.oyzh.easyshell.dameng.procedure.DamengProcedure;
+//import cn.oyzh.easyshell.dameng.object.DamengProcedure;
 //import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 //import cn.oyzh.event.Event;
 //

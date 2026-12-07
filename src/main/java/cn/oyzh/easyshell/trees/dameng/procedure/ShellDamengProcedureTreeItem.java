@@ -3,11 +3,11 @@
 // package cn.oyzh.easyshell.trees.dameng.procedure;
 //
 // import cn.oyzh.easyshell.dameng.ShellDamengClient;
-// import cn.oyzh.easyshell.dameng.procedure.DamengProcedure;
+// import cn.oyzh.easyshell.dameng.object.DamengProcedure;
 // import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 // import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
-// import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+// import cn.oyzh.easyshell.trees.db.value.ShellDBProcedureTreeItemValue;
 // import cn.oyzh.fx.db.util.DBUtil;
 // import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
 // import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -19,7 +19,7 @@
 //  * @author oyzh
 //  * @since 2026-09-02
 //  */
-// public class ShellDBProcedureTreeItem<ShellDamengClient> extends ShellDBProcedureTreeItem<ShellDBObjectTreeItemValue, DamengProcedure, ShellDamengClient, ShellDBProcedureGroupTreeItem<ShellDamengClient>> {
+// public class ShellDBProcedureTreeItem<ShellDamengClient> extends ShellDBProcedureTreeItem<ShellDBProcedureTreeItemValue, DamengProcedure, ShellDamengClient, ShellDBProceduresTreeItem<ShellDamengClient>> {
 //
 //     /**
 //      * 构造Dameng数据库树过程节点
@@ -29,7 +29,7 @@
 //      */
 //     public ShellDBProcedureTreeItem<ShellDamengClient>(DamengProcedure procedure, RichTreeView treeView) {
 //         super(treeView, procedure);
-//         this.setValue(new ShellDBObjectTreeItemValue(this, this::procedureName, ProcedureSVGGlyph::new));
+//         this.setValue(new ShellDBProcedureTreeItemValue(this));
 //     }
 //
 //     // 旧实现：已由父类 ShellDBProcedureTreeItem 统一实现，原文注释保留待清理。

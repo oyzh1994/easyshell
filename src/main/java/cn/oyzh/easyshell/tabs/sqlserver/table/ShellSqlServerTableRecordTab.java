@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.tabs.sqlserver.table;
 //
 //import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
-//import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordFilter;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerRecordFilter;
 //import cn.oyzh.easyshell.tabs.sqlserver.ShellSqlServerBaseTab;
 //import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 //import cn.oyzh.easyshell.trees.sqlserver.table.ShellSqlServerTableTreeItem;

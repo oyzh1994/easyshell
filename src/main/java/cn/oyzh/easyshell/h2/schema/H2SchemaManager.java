@@ -6,16 +6,16 @@
 //import cn.oyzh.common.util.StringUtil;
 //import cn.oyzh.easyshell.exception.ShellException;
 //import cn.oyzh.easyshell.h2.ShellH2Client;
-//import cn.oyzh.easyshell.h2.column.H2Column;
-//import cn.oyzh.easyshell.h2.column.H2ColumnDefinitionParser;
+//import cn.oyzh.easyshell.h2.object.H2Column;
+//import cn.oyzh.easyshell.h2.object.H2ColumnDefinitionParser;
 //import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 //import cn.oyzh.easyshell.h2.generator.table.H2TableAlertSqlGenerator;
 //import cn.oyzh.easyshell.h2.generator.table.H2TableCreateSqlGenerator;
 //import cn.oyzh.easyshell.h2.generator.view.H2ViewCreateSqlGenerator;
 //import cn.oyzh.easyshell.h2.table.DBTableAlertParam<?>;
 //import cn.oyzh.easyshell.h2.table.DBTableCreateParam<?>;
-//import cn.oyzh.easyshell.h2.table.H2Table;
-//import cn.oyzh.easyshell.h2.view.H2View;
+//import cn.oyzh.easyshell.h2.object.H2Table;
+//import cn.oyzh.easyshell.h2.object.H2View;
 //import cn.oyzh.fx.db.object.DBObjects;
 //import cn.oyzh.fx.db.util.DBUtil;
 //
@@ -281,10 +281,10 @@
 //        }
 //        String createSql = this.client.showCreate(originalName);
 //        source.setConstraints(H2ColumnDefinitionParser.baseTableConstraints(createSql));
-//        List<cn.oyzh.easyshell.h2.column.H2Column> tableColumns = this.client.selectColumns(originalName);
-//        List<cn.oyzh.easyshell.h2.foreignKey.H2ForeignKey> foreignKeys =
+//        List<cn.oyzh.easyshell.h2.object.H2Column> tableColumns = this.client.selectColumns(originalName);
+//        List<cn.oyzh.easyshell.h2.object.H2ForeignKey> foreignKeys =
 //                H2ColumnDefinitionParser.foreignKeys(createSql);
-//        List<cn.oyzh.easyshell.h2.check.H2Check> checks = H2ColumnDefinitionParser.checks(createSql);
+//        List<cn.oyzh.easyshell.h2.object.H2Check> checks = H2ColumnDefinitionParser.checks(createSql);
 //        List<String> constraints = new ArrayList<>();
 //        if (StringUtil.isNotBlank(source.getConstraints())) {
 //            constraints.add(H2ColumnDefinitionParser.withoutConstraintNames(source.getConstraints()));

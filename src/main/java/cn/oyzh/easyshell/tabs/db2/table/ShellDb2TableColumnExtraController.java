@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.tabs.db2.table;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
-import cn.oyzh.easyshell.db2.column.Db2Column;
+import cn.oyzh.easyshell.db2.object.Db2Column;
 import cn.oyzh.easyshell.fx.db.ShellDBColumnKindComboBox;
 import cn.oyzh.easyshell.fx.db.record.ShellDBAoutoIncrementTypeComboBox;
 import cn.oyzh.fx.db.DBDialect;

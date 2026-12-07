@@ -1,21 +1,22 @@
 package cn.oyzh.easyshell.trees.sqlite.view;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
-import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
-import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
-import cn.oyzh.easyshell.sqlite.record.SQLiteRecordFilter;
-import cn.oyzh.easyshell.sqlite.record.SQLiteRecordPrimaryKey;
-import cn.oyzh.easyshell.sqlite.view.SQLiteView;
+import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
+import cn.oyzh.easyshell.sqlite.object.SQLiteRecord;
+import cn.oyzh.easyshell.sqlite.object.SQLiteRecordFilter;
+import cn.oyzh.easyshell.sqlite.object.SQLiteRecordPrimaryKey;
+import cn.oyzh.easyshell.sqlite.object.SQLiteView;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
-import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.value.ShellDBViewTreeItemValue;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteViewFactory;
 import cn.oyzh.fx.db.DBDialect;
@@ -36,7 +37,7 @@ import cn.oyzh.fx.db.param.DBColumnSelectParam;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeItemValue, SQLiteView, ShellSqliteClient, ShellDBViewGroupTreeItem<ShellSqliteClient>> {
+public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTreeItemValue, SQLiteView, ShellSqliteClient, ShellDBViewsTreeItem<ShellSqliteClient>> {
 
     /**
      * 构造视图节点
@@ -47,7 +48,7 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
     public ShellSqliteViewTreeItem(SQLiteView view, RichTreeView treeView) {
         super(treeView, view);
         super.setFilterable(true);
-        this.setValue(new ShellDBObjectTreeItemValue(this, this::viewName, ViewSVGGlyph::new));
+        this.setValue(new ShellDBViewTreeItemValue(this));
     }
 
     /**
@@ -342,7 +343,7 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
         if (view == null) {
             return null;
         }
-        return ShellInfoDefinition.of(DBDialect.SQLITE, view.getName())
+        return ShellInfoDefinition.of(this.getDialect(), view.getName())
                 .comment(view.getComment())
                 .definition(view.getDefinition())
                 .createDefinition(this.client().showCreate(this.dbName(), view.getName()));

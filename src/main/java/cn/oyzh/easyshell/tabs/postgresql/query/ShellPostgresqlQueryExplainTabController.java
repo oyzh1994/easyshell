@@ -1,9 +1,9 @@
 //package cn.oyzh.easyshell.tabs.postgresql.query;
 //
 //import cn.oyzh.common.util.TextUtil;
-//import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 //import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlExplainResult;
-//import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlRecord;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 //import cn.oyzh.fx.db.ui.DBStatusColumn;

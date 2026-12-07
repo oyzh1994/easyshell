@@ -3,8 +3,8 @@
 //import cn.oyzh.common.util.TextUtil;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
-//import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-//import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
+//import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
+//import cn.oyzh.easyshell.mariadb.object.MariadbRecord;
 //import cn.oyzh.easyshell.query.mariadb.ShellMariadbExplainResult;
 //import cn.oyzh.fx.db.ui.DBStatusColumn;
 //import cn.oyzh.fx.db.util.DBUtil;

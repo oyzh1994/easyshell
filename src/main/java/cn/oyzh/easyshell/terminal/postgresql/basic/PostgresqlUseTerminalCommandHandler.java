@@ -2,7 +2,7 @@
 //
 //import cn.oyzh.common.util.IOUtil;
 //import cn.oyzh.common.util.StringUtil;
-//import cn.oyzh.easyshell.postgresql.schema.PostgresqlSchema;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlSchema;
 //import cn.oyzh.easyshell.terminal.postgresql.PostgresqlTerminalCommandHandler;
 //import cn.oyzh.easyshell.terminal.postgresql.PostgresqlTerminalPane;
 //import cn.oyzh.fx.db.DBDialect;

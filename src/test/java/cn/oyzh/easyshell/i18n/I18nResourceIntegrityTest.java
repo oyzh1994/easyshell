@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.i18n;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.i18n.I18nResourceBundle;
 import org.junit.Test;
 
@@ -163,8 +164,8 @@ public class I18nResourceIntegrityTest {
     @Test
     public void sourceHasNoCompositeI18nHelperCalls() throws IOException {
         Pattern composite = Pattern.compile(
-                "I18nHelper\\.\\w+\\(\\)\\s*\\+\\s*(?:[^;]{0,160}?\\+\\s*)?I18nHelper\\.\\w+\\(\\)");
-        Pattern formatted = Pattern.compile("String\\.format\\([^;]*I18nHelper\\.");
+                "\\bI18nHelper\\.\\w+\\(\\)\\s*\\+\\s*(?:[^;]{0,160}?\\+\\s*)?\\bI18nHelper\\.\\w+\\(\\)");
+        Pattern formatted = Pattern.compile("String\\.format\\([^;]*\\bI18nHelper\\.");
         Path sourceRoot = projectDir().resolve("src/main/java");
         try (Stream<Path> files = Files.walk(sourceRoot)) {
             for (Path file : files.filter(path -> path.toString().endsWith(".java")).toList()) {

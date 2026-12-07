@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.tabs.mongo.home;
 
+import cn.oyzh.i18n.I18nHelper;
 import cn.oyzh.fx.gui.svg.glyph.HomeSVGGlyph;
 import cn.oyzh.fx.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
-import cn.oyzh.i18n.I18nResourceBundle;
 import javafx.scene.Cursor;
 
 /**
@@ -39,7 +39,7 @@ public class ShellMongoHomeTab extends RichTab {
 
     @Override
     protected String getTabTitle() {
-        return I18nResourceBundle.i18nString("base.title.home");
+        return I18nHelper.titleHome();
     }
 
     @Override

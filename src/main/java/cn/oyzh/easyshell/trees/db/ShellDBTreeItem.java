@@ -3,20 +3,20 @@ package cn.oyzh.easyshell.trees.db;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
-import cn.oyzh.easyshell.trees.db.group.ShellDBEventGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBProcedureGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBSequenceGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBEventsTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBProceduresTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBSequencesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
-import cn.oyzh.easyshell.trees.index.ShellIndexTreeItem;
-import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
-import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
-import cn.oyzh.easyshell.trees.type.ShellTypesTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBIndexTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTriggersTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTypesTreeItem;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.routine.DBProcedure;
 import cn.oyzh.fx.db.routine.DBFunction;
@@ -509,8 +509,8 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
      * @return 表分组子节点
      */
     @SuppressWarnings("unchecked")
-    public ShellDBTableGroupTreeItem<C> getTableTypeChild() {
-        return this.child(ShellDBTableGroupTreeItem.class);
+    public ShellDBTablesTreeItem<C> getTableTypeChild() {
+        return this.child(ShellDBTablesTreeItem.class);
     }
 
     /**
@@ -519,8 +519,8 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
      * @return 视图分组子节点
      */
     @SuppressWarnings("unchecked")
-    public ShellDBViewGroupTreeItem<C> getViewTypeChild() {
-        return this.child(ShellDBViewGroupTreeItem.class);
+    public ShellDBViewsTreeItem<C> getViewTypeChild() {
+        return this.child(ShellDBViewsTreeItem.class);
     }
 
     /**
@@ -529,8 +529,8 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
      * @return 函数分组子节点
      */
     @SuppressWarnings("unchecked")
-    public ShellDBFunctionGroupTreeItem<C> getFunctionTypeChild() {
-        return this.child(ShellDBFunctionGroupTreeItem.class);
+    public ShellDBFunctionsTreeItem<C> getFunctionTypeChild() {
+        return this.child(ShellDBFunctionsTreeItem.class);
     }
 
     /**
@@ -541,7 +541,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
      * @return 过程分组子节点
      */
     public RichTreeItem<?> getProcedureTypeChild() {
-        return this.child(ShellDBProcedureGroupTreeItem.class);
+        return this.child(ShellDBProceduresTreeItem.class);
     }
 
     /**
@@ -550,8 +550,8 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
      * @return 序列分组子节点
      */
     @SuppressWarnings("unchecked")
-    public ShellDBSequenceGroupTreeItem<C> getSequenceTypeChild() {
-        return this.child(ShellDBSequenceGroupTreeItem.class);
+    public ShellDBSequencesTreeItem<C> getSequenceTypeChild() {
+        return this.child(ShellDBSequencesTreeItem.class);
     }
 
     /**
@@ -560,8 +560,8 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
      * @return 事件分组子节点
      */
     @SuppressWarnings("unchecked")
-    public ShellDBEventGroupTreeItem<C> getEventTypeChild() {
-        return this.child(ShellDBEventGroupTreeItem.class);
+    public ShellDBEventsTreeItem<C> getEventTypeChild() {
+        return this.child(ShellDBEventsTreeItem.class);
     }
 
     /**
@@ -570,8 +570,8 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
      * @return 查询分组子节点
      */
     @SuppressWarnings("unchecked")
-    public ShellDBQueryGroupTreeItem<C> getQueryTypeChild() {
-        return this.child(ShellDBQueryGroupTreeItem.class);
+    public ShellDBQueriesTreeItem<C> getQueryTypeChild() {
+        return this.child(ShellDBQueriesTreeItem.class);
     }
 
     /**
@@ -579,8 +579,8 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
      *
      * @return 索引分组子节点
      */
-    public ShellIndexesTreeItem getIndexTypeChild() {
-        return this.child(ShellIndexesTreeItem.class);
+    public ShellDBIndexesTreeItem getIndexTypeChild() {
+        return this.child(ShellDBIndexesTreeItem.class);
     }
 
     /**
@@ -588,8 +588,8 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
      *
      * @return 触发器分组子节点
      */
-    public ShellTriggersTreeItem getTriggerTypeChild() {
-        return this.child(ShellTriggersTreeItem.class);
+    public ShellDBTriggersTreeItem getTriggerTypeChild() {
+        return this.child(ShellDBTriggersTreeItem.class);
     }
 
     /**
@@ -597,8 +597,8 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
      *
      * @return 类型分组子节点
      */
-    public ShellTypesTreeItem getTypeListChild() {
-        return this.child(ShellTypesTreeItem.class);
+    public ShellDBTypesTreeItem getTypeListChild() {
+        return this.child(ShellDBTypesTreeItem.class);
     }
 
     /**
@@ -672,8 +672,8 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
      *
      * @return 索引节点列表
      */
-    public List<ShellIndexTreeItem> getIndexChild() {
-        return this.childItems(this.getIndexTypeChild(), ShellIndexTreeItem.class);
+    public List<ShellDBIndexTreeItem> getIndexChild() {
+        return this.childItems(this.getIndexTypeChild(), ShellDBIndexTreeItem.class);
     }
 
     /**

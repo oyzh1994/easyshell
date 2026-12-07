@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.trees.oracle.terminal;
 import cn.oyzh.easyshell.event.db.terminal.ShellDBTerminalEventUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
-import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.value.ShellDBTerminalTreeItemValue;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.fx.gui.svg.glyph.TerminalSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -15,7 +15,7 @@ import cn.oyzh.i18n.I18nHelper;
  * @author oyzh
  * @since 2026-11-18
  */
-public class ShellOracleTerminalTreeItem extends ShellDBTreeItem<ShellDBObjectTreeItemValue, ShellOracleClient> {
+public class ShellOracleTerminalTreeItem extends ShellDBTreeItem<ShellDBTerminalTreeItemValue, ShellOracleClient> {
 
     /**
      * 构造Oracle数据库树终端节点
@@ -24,7 +24,7 @@ public class ShellOracleTerminalTreeItem extends ShellDBTreeItem<ShellDBObjectTr
      */
     public ShellOracleTerminalTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new ShellDBObjectTreeItemValue(this, I18nHelper::terminal, TerminalSVGGlyph::new));
+        this.setValue(new ShellDBTerminalTreeItemValue(this));
     }
 
     /**

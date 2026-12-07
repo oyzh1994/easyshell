@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.data.mariadb.dto;
 
-//import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
+//import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
 
 ///**
 // * Mariadb数据导出字段

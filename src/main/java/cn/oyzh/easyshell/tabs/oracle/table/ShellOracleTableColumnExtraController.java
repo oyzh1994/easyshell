@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.tabs.oracle.table;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
-import cn.oyzh.easyshell.oracle.column.OracleColumn;
+import cn.oyzh.easyshell.oracle.object.OracleColumn;
 import cn.oyzh.easyshell.fx.db.ShellDBColumnKindComboBox;
 import cn.oyzh.easyshell.fx.db.record.ShellDBAoutoIncrementTypeComboBox;
 import cn.oyzh.fx.db.DBDialect;

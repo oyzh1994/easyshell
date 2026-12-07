@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.sqlite;
 
-import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
+import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
 import cn.oyzh.easyshell.controller.connect.sqlite.ShellAddSqliteConnectController;
 import cn.oyzh.easyshell.controller.connect.sqlite.ShellUpdateSqliteConnectController;
 import cn.oyzh.easyshell.controller.db.info.ShellDBTableInfoController;
@@ -11,30 +11,35 @@ import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.fx.sqlite.SQLiteTableSelectTextField;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.llm.LLMTabCapability;
-import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
-import cn.oyzh.easyshell.sqlite.view.SQLiteView;
+import cn.oyzh.easyshell.sqlite.object.SQLiteTable;
+import cn.oyzh.easyshell.sqlite.object.SQLiteView;
 import cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTab;
 import cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTabPane;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
-import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBQueryTreeItemValue;
+import cn.oyzh.easyshell.trees.db.value.ShellDBTablesTreeItemValue;
+import cn.oyzh.easyshell.trees.db.value.ShellDBTableTreeItemValue;
+import cn.oyzh.easyshell.trees.db.value.ShellDBViewsTreeItemValue;
+import cn.oyzh.easyshell.trees.db.value.ShellDBViewTreeItemValue;
+import cn.oyzh.easyshell.trees.db.value.ShellDBQueriesTreeItemValue;
+import cn.oyzh.easyshell.trees.db.value.ShellDBTerminalTreeItemValue;
 import cn.oyzh.easyshell.trees.db.value.ShellDBRootTreeItemValue;
-import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
-import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTriggersTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.ShellSqliteTreeView;
 import cn.oyzh.easyshell.trees.sqlite.function.ShellSqliteFunctionTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.function.ShellSqliteFunctionsTreeItem;
-import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.table.ShellSqliteTableTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.terminal.ShellSqliteTerminalTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.view.ShellSqliteViewTreeItem;
-import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.util.ShellClientUtil;
 import cn.oyzh.event.EventSubscribe;
 import cn.oyzh.fx.db.table.DBTable;
@@ -236,23 +241,23 @@ public class ShellSqliteArchitectureTest {
                 assertEquals(7, root.getChildren().size());
                 assertNotNull(treeView.getItemFilter());
                 treeView.getItemFilter().setKw("item");
-                assertTrue(root.getChildren().get(0) instanceof ShellDBTableGroupTreeItem<?>);
-                assertTrue(root.getChildren().get(1) instanceof ShellDBViewGroupTreeItem<?>);
-                assertTrue(root.getChildren().get(2) instanceof ShellIndexesTreeItem);
-                assertTrue(root.getChildren().get(3) instanceof ShellTriggersTreeItem);
+                assertTrue(root.getChildren().get(0) instanceof ShellDBTablesTreeItem<?>);
+                assertTrue(root.getChildren().get(1) instanceof ShellDBViewsTreeItem<?>);
+                assertTrue(root.getChildren().get(2) instanceof ShellDBIndexesTreeItem);
+                assertTrue(root.getChildren().get(3) instanceof ShellDBTriggersTreeItem);
                 assertTrue(root.getChildren().get(4) instanceof ShellSqliteFunctionsTreeItem);
-                assertTrue(root.getChildren().get(5) instanceof ShellDBQueryGroupTreeItem);
+                assertTrue(root.getChildren().get(5) instanceof ShellDBQueriesTreeItem);
                 assertTrue(root.getChildren().get(6) instanceof ShellSqliteTerminalTreeItem);
-                ShellDBTableGroupTreeItem<ShellSqliteClient> tableGroup =
-                        (ShellDBTableGroupTreeItem<ShellSqliteClient>) root.getChildren().get(0);
+                ShellDBTablesTreeItem<ShellSqliteClient> tableGroup =
+                        (ShellDBTablesTreeItem<ShellSqliteClient>) root.getChildren().get(0);
                 tableGroup.addChild(new ShellSqliteTerminalTreeItem(treeView));
                 assertEquals(Color.GREEN, tableGroup.getValue().graphicColor());
                 ShellSqliteFunctionsTreeItem functionGroup =
                         (ShellSqliteFunctionsTreeItem) root.getChildren().get(4);
                 functionGroup.addChild(new ShellSqliteTerminalTreeItem(treeView));
                 assertEquals(Color.GREEN, functionGroup.getValue().graphicColor());
-                ShellDBQueryGroupTreeItem<?> queryGroup =
-                        (ShellDBQueryGroupTreeItem<?>) root.getChildren().get(5);
+                ShellDBQueriesTreeItem<?> queryGroup =
+                        (ShellDBQueriesTreeItem<?>) root.getChildren().get(5);
                 assertTrue(queryGroup.getValue().isRichMode());
                 queryGroup.addChild(new ShellSqliteTerminalTreeItem(treeView));
                 assertEquals(Color.GREEN, queryGroup.getValue().graphicColor());
@@ -275,13 +280,13 @@ public class ShellSqliteArchitectureTest {
      */
     @Test
     public void testGroupNodesLoadOnDoubleClick() throws Exception {
-        assertNotNull(ShellDBTableGroupTreeItem.class
+        assertNotNull(ShellDBTablesTreeItem.class
                 .getMethod("onPrimaryDoubleClick"));
-        assertNotNull(ShellDBViewGroupTreeItem.class
+        assertNotNull(ShellDBViewsTreeItem.class
                 .getMethod("onPrimaryDoubleClick"));
         assertNotNull(ShellSqliteFunctionsTreeItem.class
                 .getMethod("onPrimaryDoubleClick"));
-        assertNotNull(ShellDBQueryGroupTreeItem.class
+        assertNotNull(ShellDBQueriesTreeItem.class
                 .getMethod("onPrimaryDoubleClick"));
     }
 
@@ -294,11 +299,11 @@ public class ShellSqliteArchitectureTest {
                 ShellSqliteRootTreeItem.class.getPackageName());
         // 表/视图分组已统一到公共实现，不再有方言专属分组包
         assertEquals("cn.oyzh.easyshell.trees.db.group",
-                ShellDBTableGroupTreeItem.class.getPackageName());
+                ShellDBTablesTreeItem.class.getPackageName());
         assertEquals("cn.oyzh.easyshell.trees.sqlite.table",
                 ShellSqliteTableTreeItem.class.getPackageName());
         assertEquals("cn.oyzh.easyshell.trees.db.group",
-                ShellDBViewGroupTreeItem.class.getPackageName());
+                ShellDBViewsTreeItem.class.getPackageName());
         assertEquals("cn.oyzh.easyshell.trees.sqlite.view",
                 ShellSqliteViewTreeItem.class.getPackageName());
         // 函数节点仍保留 SQLite 专属实现（不支持持久化函数）
@@ -308,7 +313,7 @@ public class ShellSqliteArchitectureTest {
                 ShellSqliteFunctionTreeItem.class.getPackageName());
         // 查询分组与查询节点已统一到公共实现，不再有方言专属查询包
         assertEquals("cn.oyzh.easyshell.trees.db.query",
-                ShellDBQueryGroupTreeItem.class.getPackageName());
+                ShellDBQueriesTreeItem.class.getPackageName());
         assertEquals("cn.oyzh.easyshell.trees.db.query",
                 ShellDBQueryTreeItem.class.getPackageName());
         assertEquals("cn.oyzh.easyshell.trees.sqlite.terminal",
@@ -318,28 +323,28 @@ public class ShellSqliteArchitectureTest {
         // 节点值已统一到公共层，SQLite 不再维护重复的 XxxTreeItemValue
         assertEquals(ShellDBRootTreeItemValue.class,
                 this.superTypeArg(ShellSqliteRootTreeItem.class, 0));
-        assertEquals(ShellDBObjectGroupTreeItemValue.class,
-                this.superTypeArg(ShellDBTableGroupTreeItem.class, 0));
-        assertEquals(ShellDBObjectTreeItemValue.class,
+        assertEquals(ShellDBTablesTreeItemValue.class,
+                this.superTypeArg(ShellDBTablesTreeItem.class, 0));
+        assertEquals(ShellDBTableTreeItemValue.class,
                 this.superTypeArg(ShellSqliteTableTreeItem.class, 0));
-        assertEquals(ShellDBObjectGroupTreeItemValue.class,
-                this.superTypeArg(ShellDBViewGroupTreeItem.class, 0));
-        assertEquals(ShellDBObjectTreeItemValue.class,
+        assertEquals(ShellDBViewsTreeItemValue.class,
+                this.superTypeArg(ShellDBViewsTreeItem.class, 0));
+        assertEquals(ShellDBViewTreeItemValue.class,
                 this.superTypeArg(ShellSqliteViewTreeItem.class, 0));
         // 函数分组直接继承公共分组，节点值类型固定在公共分组内部
-        assertEquals(ShellDBFunctionGroupTreeItem.class,
+        assertEquals(ShellDBFunctionsTreeItem.class,
                 ShellSqliteFunctionsTreeItem.class.getSuperclass());
         // 函数节点直接继承公共节点基类，节点值类型固定在公共基类内部
         assertEquals(ShellDBFunctionTreeItem.class,
                 ShellSqliteFunctionTreeItem.class.getSuperclass());
-        // 查询分组继承公共查询分组，值类型固定为 ShellDBObjectGroupTreeItemValue
-        assertEquals(ShellDBObjectGroupTreeItemValue.class,
+        // 查询分组继承公共查询分组，值类型固定为 ShellDBQueriesTreeItemValue
+        assertEquals(ShellDBQueriesTreeItemValue.class,
                 (Class<?>) ((java.lang.reflect.ParameterizedType)
-                        ShellDBQueryGroupTreeItem.class.getGenericSuperclass())
+                        ShellDBQueriesTreeItem.class.getGenericSuperclass())
                         .getActualTypeArguments()[0]);
-        assertEquals(ShellDBObjectTreeItemValue.class,
+        assertEquals(ShellDBQueryTreeItemValue.class,
                 this.superTypeArg(ShellDBQueryTreeItem.class, 0));
-        assertEquals(ShellDBObjectTreeItemValue.class,
+        assertEquals(ShellDBTerminalTreeItemValue.class,
                 this.superTypeArg(ShellSqliteTerminalTreeItem.class, 0));
     }
 
@@ -353,7 +358,7 @@ public class ShellSqliteArchitectureTest {
     private Class<?> superTypeArg(Class<?> clazz, int index) {
         java.lang.reflect.Type superType = clazz.getGenericSuperclass();
         java.lang.reflect.Type arg = ((java.lang.reflect.ParameterizedType) superType).getActualTypeArguments()[index];
-        // 泛型实参本身也可能是参数化类型（例如父节点泛型写成 ShellDBTableGroupTreeItem<XxxClient>）
+        // 泛型实参本身也可能是参数化类型（例如父节点泛型写成 ShellDBTablesTreeItem<XxxClient>）
         if (arg instanceof java.lang.reflect.ParameterizedType parameterized) {
             return (Class<?>) parameterized.getRawType();
         }
@@ -368,19 +373,19 @@ public class ShellSqliteArchitectureTest {
     @Test
     public void testTreeNodesAreStructuredLikeMysqlAndDameng() throws Exception {
         // 父节点类型由公共泛型声明表达（parent() 因泛型擦除返回公共基类）
-        assertEquals(ShellDBTableGroupTreeItem.class, this.superTypeArg(ShellSqliteTableTreeItem.class, 3));
-        assertEquals(ShellDBViewGroupTreeItem.class, this.superTypeArg(ShellSqliteViewTreeItem.class, 3));
+        assertEquals(ShellDBTablesTreeItem.class, this.superTypeArg(ShellSqliteTableTreeItem.class, 3));
+        assertEquals(ShellDBViewsTreeItem.class, this.superTypeArg(ShellSqliteViewTreeItem.class, 3));
         // 函数节点直接继承公共基类，父节点类型由 parent() 收窄表达
         assertEquals(ShellDBFunctionTreeItem.class, ShellSqliteFunctionTreeItem.class.getSuperclass());
         // 查询节点已统一到公共实现，直接继承公共节点基类
         assertEquals(ShellDBTreeItem.class, ShellDBQueryTreeItem.class.getSuperclass());
         // 表/视图分组已是单泛型公共实现，父节点类型由 parent() 统一收窄
-        assertEquals(ShellDBTreeItem.class, ShellDBTableGroupTreeItem.class.getSuperclass());
-        assertEquals(ShellDBTreeItem.class, ShellDBViewGroupTreeItem.class.getSuperclass());
+        assertEquals(ShellDBTreeItem.class, ShellDBTablesTreeItem.class.getSuperclass());
+        assertEquals(ShellDBTreeItem.class, ShellDBViewsTreeItem.class.getSuperclass());
         // 函数分组直接继承公共分组基类
-        assertEquals(ShellDBFunctionGroupTreeItem.class, ShellSqliteFunctionsTreeItem.class.getSuperclass());
+        assertEquals(ShellDBFunctionsTreeItem.class, ShellSqliteFunctionsTreeItem.class.getSuperclass());
         // 查询分组已统一到公共实现，直接继承公共节点基类
-        assertEquals(ShellDBTreeItem.class, ShellDBQueryGroupTreeItem.class.getSuperclass());
+        assertEquals(ShellDBTreeItem.class, ShellDBQueriesTreeItem.class.getSuperclass());
         // 终端节点直接继承公共节点基类
         assertEquals(ShellDBTreeItem.class,
                 ShellSqliteTerminalTreeItem.class.getSuperclass().getSuperclass());
@@ -394,10 +399,10 @@ public class ShellSqliteArchitectureTest {
         assertNotNull(ShellDBQueryTreeItem.class
                 .getConstructor(ShellQuery.class, RichTreeView.class));
 
-        assertNotNull(ShellDBTableGroupTreeItem.class.getMethod("addTable", DBTable.class));
-        assertNotNull(ShellDBViewGroupTreeItem.class.getMethod("addView", DBView.class));
+        assertNotNull(ShellDBTablesTreeItem.class.getMethod("addTable", DBTable.class));
+        assertNotNull(ShellDBViewsTreeItem.class.getMethod("addView", DBView.class));
         assertNotNull(ShellSqliteFunctionsTreeItem.class.getMethod("addFunction", DBFunction.class));
-        assertNotNull(ShellDBQueryGroupTreeItem.class.getMethod("addQuery", ShellQuery.class));
+        assertNotNull(ShellDBQueriesTreeItem.class.getMethod("addQuery", ShellQuery.class));
     }
 
     /**
@@ -430,18 +435,18 @@ public class ShellSqliteArchitectureTest {
             }
             assertTrue(startup.await(10, TimeUnit.SECONDS));
             AtomicReference<Throwable> error = new AtomicReference<>();
-            AtomicReference<ShellDBTableGroupTreeItem<ShellSqliteClient>> tableGroups = new AtomicReference<>();
-            AtomicReference<ShellDBViewGroupTreeItem<ShellSqliteClient>> viewGroups = new AtomicReference<>();
+            AtomicReference<ShellDBTablesTreeItem<ShellSqliteClient>> tableGroups = new AtomicReference<>();
+            AtomicReference<ShellDBViewsTreeItem<ShellSqliteClient>> viewGroups = new AtomicReference<>();
             CountDownLatch created = new CountDownLatch(1);
             Platform.runLater(() -> {
                 try {
                     ShellSqliteTreeView treeView = new ShellSqliteTreeView();
                     treeView.setClient(client);
                     treeView.root().loadChild();
-                    ShellDBTableGroupTreeItem<ShellSqliteClient> tableGroup =
-                            (ShellDBTableGroupTreeItem<ShellSqliteClient>) treeView.root().getChildren().get(0);
-                    ShellDBViewGroupTreeItem<ShellSqliteClient> viewGroup =
-                            (ShellDBViewGroupTreeItem<ShellSqliteClient>) treeView.root().getChildren().get(1);
+                    ShellDBTablesTreeItem<ShellSqliteClient> tableGroup =
+                            (ShellDBTablesTreeItem<ShellSqliteClient>) treeView.root().getChildren().get(0);
+                    ShellDBViewsTreeItem<ShellSqliteClient> viewGroup =
+                            (ShellDBViewsTreeItem<ShellSqliteClient>) treeView.root().getChildren().get(1);
                     // 懒数量：未加载时不显示数量，也不访问数据库
                     assertNull(tableGroup.getValue().extra());
                     assertNull(viewGroup.getValue().extra());
@@ -515,8 +520,8 @@ public class ShellSqliteArchitectureTest {
             assertTrue(startup.await(10, TimeUnit.SECONDS));
             AtomicReference<Throwable> error = new AtomicReference<>();
             AtomicReference<ShellSqliteRootTreeItem> roots = new AtomicReference<>();
-            AtomicReference<ShellDBTableGroupTreeItem<ShellSqliteClient>> tableGroups = new AtomicReference<>();
-            AtomicReference<ShellDBViewGroupTreeItem<ShellSqliteClient>> viewGroups = new AtomicReference<>();
+            AtomicReference<ShellDBTablesTreeItem<ShellSqliteClient>> tableGroups = new AtomicReference<>();
+            AtomicReference<ShellDBViewsTreeItem<ShellSqliteClient>> viewGroups = new AtomicReference<>();
             CountDownLatch created = new CountDownLatch(1);
             Platform.runLater(() -> {
                 try {
@@ -524,10 +529,10 @@ public class ShellSqliteArchitectureTest {
                     treeView.setClient(client);
                     ShellSqliteRootTreeItem root = treeView.root();
                     root.loadChild();
-                    ShellDBTableGroupTreeItem<ShellSqliteClient> tableGroup =
-                            (ShellDBTableGroupTreeItem<ShellSqliteClient>) root.unfilteredChildren().get(0);
-                    ShellDBViewGroupTreeItem<ShellSqliteClient> viewGroup =
-                            (ShellDBViewGroupTreeItem<ShellSqliteClient>) root.unfilteredChildren().get(1);
+                    ShellDBTablesTreeItem<ShellSqliteClient> tableGroup =
+                            (ShellDBTablesTreeItem<ShellSqliteClient>) root.unfilteredChildren().get(0);
+                    ShellDBViewsTreeItem<ShellSqliteClient> viewGroup =
+                            (ShellDBViewsTreeItem<ShellSqliteClient>) root.unfilteredChildren().get(1);
                     roots.set(root);
                     tableGroups.set(tableGroup);
                     viewGroups.set(viewGroup);
@@ -550,8 +555,8 @@ public class ShellSqliteArchitectureTest {
             Platform.runLater(() -> {
                 try {
                     ShellSqliteRootTreeItem root = roots.get();
-                    ShellDBTableGroupTreeItem<ShellSqliteClient> tableGroup = tableGroups.get();
-                    ShellDBViewGroupTreeItem<ShellSqliteClient> viewGroup = viewGroups.get();
+                    ShellDBTablesTreeItem<ShellSqliteClient> tableGroup = tableGroups.get();
+                    ShellDBViewsTreeItem<ShellSqliteClient> viewGroup = viewGroups.get();
                     assertEquals(1, tableGroup.unfilteredChildrenSize());
                     assertEquals(1, viewGroup.unfilteredChildrenSize());
 
@@ -631,8 +636,8 @@ public class ShellSqliteArchitectureTest {
                 ShellSqliteTreeView treeView = new ShellSqliteTreeView();
                 ShellSqliteRootTreeItem root = treeView.root();
                 root.loadChild();
-                Object tableGroup = root.child(ShellDBTableGroupTreeItem.class);
-                ShellDBQueryGroupTreeItem queryGroup = root.child(ShellDBQueryGroupTreeItem.class);
+                Object tableGroup = root.child(ShellDBTablesTreeItem.class);
+                ShellDBQueriesTreeItem queryGroup = root.child(ShellDBQueriesTreeItem.class);
                 assertNotNull(tableGroup);
                 assertNotNull(queryGroup);
 
@@ -641,8 +646,8 @@ public class ShellSqliteArchitectureTest {
                 query.setName("first");
                 root.upsertQuery(query);
 
-                assertSame(tableGroup, root.child(ShellDBTableGroupTreeItem.class));
-                assertSame(queryGroup, root.child(ShellDBQueryGroupTreeItem.class));
+                assertSame(tableGroup, root.child(ShellDBTablesTreeItem.class));
+                assertSame(queryGroup, root.child(ShellDBQueriesTreeItem.class));
                 assertEquals(1, queryGroup.unfilteredChildrenSize());
                 ShellDBQueryTreeItem item =
                         (ShellDBQueryTreeItem) queryGroup.unfilteredChildren().getFirst();

@@ -1,7 +1,7 @@
 import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.data.oracle.file;
 
-//import cn.oyzh.easyshell.oracle.column.OracleColumn;
+//import cn.oyzh.easyshell.oracle.object.OracleColumn;
 //import DBColumns<OracleColumn>;
 //import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 //import cn.oyzh.store.file.CsvFileWriter;

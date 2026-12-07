@@ -1,4 +1,4 @@
-// 已停用：本节点值已由公共 ShellDBObjectTreeItemValue / ShellDBObjectGroupTreeItemValue / ShellDBRootTreeItemValue / ShellDBScopeTreeItemValue 统一承载，
+// 已停用：本节点值已由公共 ShellDBProcedureTreeItemValue / ShellDBObjectGroupTreeItemValue / ShellDBRootTreeItemValue / ShellDBScopeTreeItemValue 统一承载，
 // 原实现整体保留为注释，仅作历史参考，不再参与编译。
 //package cn.oyzh.easyshell.trees.dameng.procedure;
 //
@@ -14,20 +14,20 @@
 // * @author oyzh
 // * @since 2025-11-06
 // */
-//public class ShellDBProcedureGroupTreeItem<ShellDamengClient>Value extends RichTreeItemValue {
+//public class ShellDBProceduresTreeItem<ShellDamengClient>Value extends RichTreeItemValue {
 //
 //    /**
 //     * 构造达梦数据库树过程类型节点值
 //     *
 //     * @param item 过程类型节点
 //     */
-//    public ShellDBProcedureGroupTreeItem<ShellDamengClient>Value(ShellDBProcedureGroupTreeItem<ShellDamengClient> item) {
+//    public ShellDBProceduresTreeItem<ShellDamengClient>Value(ShellDBProceduresTreeItem<ShellDamengClient> item) {
 //        super(item);
 //    }
 //
 //    @Override
-//    public ShellDBProcedureGroupTreeItem<ShellDamengClient> item() {
-//        return (ShellDBProcedureGroupTreeItem<ShellDamengClient>) super.item();
+//    public ShellDBProceduresTreeItem<ShellDamengClient> item() {
+//        return (ShellDBProceduresTreeItem<ShellDamengClient>) super.item();
 //    }
 //
 //    @Override

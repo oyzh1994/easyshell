@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.sqlite;
 
-import cn.oyzh.easyshell.sqlite.foreignKey.SQLiteForeignKey;
+import cn.oyzh.easyshell.sqlite.object.SQLiteForeignKey;
 import org.junit.Test;
 
 import java.nio.file.Files;

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.fx.llm;
 
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.llm.LLMMessage;
@@ -7,7 +8,6 @@ import cn.oyzh.easyshell.store.ShellSettingStore;
 import cn.oyzh.fx.plus.controls.list.FXListView;
 import cn.oyzh.fx.plus.theme.ThemeStyle;
 import cn.oyzh.fx.plus.util.FXUtil;
-import cn.oyzh.i18n.I18nResourceBundle;
 import javafx.application.Platform;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
@@ -45,7 +45,7 @@ public class LLMListView extends FXListView<LLMMessage> {
         this.setPadding(Insets.EMPTY);
         this.setCellFactory(list -> new LLMMessageCell(this.thinkingVisible));
         this.setSkin(new LLMListViewSkin(this));
-        Label placeholder = new Label(I18nResourceBundle.i18nString("shell.llm.chatPlaceholder"));
+        Label placeholder = new Label(ShellI18nHelper.shellLlmChatPlaceholder());
         placeholder.getStyleClass().add("llm-placeholder");
         this.setPlaceholder(placeholder);
         this.addEventFilter(ScrollEvent.SCROLL, this::onUserScroll);

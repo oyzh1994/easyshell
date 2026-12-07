@@ -2,13 +2,13 @@ package cn.oyzh.easyshell.test.db;
 
 import cn.oyzh.easyshell.dameng.generator.sequence.DamengSequenceAlertSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.sequence.DamengSequenceCreateSqlGenerator;
-import cn.oyzh.easyshell.dameng.sequence.DamengSequence;
+import cn.oyzh.easyshell.dameng.object.DamengSequence;
 import cn.oyzh.easyshell.oracle.generator.sequence.OracleSequenceAlertSqlGenerator;
 import cn.oyzh.easyshell.oracle.generator.sequence.OracleSequenceCreateSqlGenerator;
-import cn.oyzh.easyshell.oracle.sequence.OracleSequence;
+import cn.oyzh.easyshell.oracle.object.OracleSequence;
 import cn.oyzh.easyshell.postgresql.generator.sequence.PostgresqlSequenceAlertSqlGenerator;
 import cn.oyzh.easyshell.postgresql.generator.sequence.PostgresqlSequenceCreateSqlGenerator;
-import cn.oyzh.easyshell.postgresql.sequence.PostgresqlSequence;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlSequence;
 import cn.oyzh.easyshell.util.db.ShellSequenceUtil;
 import cn.oyzh.fx.db.param.DBSequenceAlertParam;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;

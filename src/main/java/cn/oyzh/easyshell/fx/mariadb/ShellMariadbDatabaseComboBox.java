@@ -3,7 +3,7 @@
 //import cn.oyzh.common.util.CollectionUtil;
 //import cn.oyzh.common.util.StringUtil;
 //import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
-//import cn.oyzh.easyshell.mariadb.database.MariadbDatabase;
+//import cn.oyzh.easyshell.mariadb.object.MariadbDatabase;
 //import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 //
 //import java.util.List;

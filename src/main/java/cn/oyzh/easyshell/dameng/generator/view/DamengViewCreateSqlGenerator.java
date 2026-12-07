@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.dameng.generator.view;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.dameng.view.DamengView;
+import cn.oyzh.easyshell.dameng.object.DamengView;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBViewCreateParam;
@@ -16,6 +16,10 @@ import java.util.List;
  * @since 2026-09-02
  */
 public class DamengViewCreateSqlGenerator extends DBSqlGenerator {
+    public DamengViewCreateSqlGenerator( ) {
+        super(DBDialect.DAMENG);
+    }
+
 
     /**
      * 生成SQL片段
@@ -26,7 +30,7 @@ public class DamengViewCreateSqlGenerator extends DBSqlGenerator {
         DamengView view = param.view();
         String schema = param.getSchema();
         String viewName = param.getViewName();
-        String viewFullName = DBUtil.wrap(schema, viewName, DBDialect.DAMENG);
+        String viewFullName = DBUtil.wrap(schema, viewName, this.getDialect());
 
         this.sqlBuilder.append("CREATE VIEW ");
         this.sqlBuilder.append(viewFullName)
@@ -49,7 +53,7 @@ public class DamengViewCreateSqlGenerator extends DBSqlGenerator {
             builder.append("COMMENT ON VIEW ")
                     .append(viewFullName)
                     .append(" IS ")
-                    .append(DBUtil.wrapData(view.getComment(), DBDialect.DAMENG))
+                    .append(DBUtil.wrapData(view.getComment(), this.getDialect()))
                     .append(";");
             this.sqlList.add(builder.toString());
         }

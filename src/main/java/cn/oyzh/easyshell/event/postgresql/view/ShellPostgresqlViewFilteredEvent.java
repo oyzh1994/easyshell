@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.event.postgresql.view;
 //
-//import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordFilter;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlRecordFilter;
 //import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 //import cn.oyzh.easyshell.trees.postgresql.view.ShellPostgresqlViewTreeItem;
 //import cn.oyzh.event.Event;

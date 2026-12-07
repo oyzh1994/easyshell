@@ -1,4 +1,5 @@
 package cn.oyzh.easyshell.controller.llm;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.common.util.StringUtil;
 import java.util.Locale;
 
@@ -22,7 +23,6 @@ import cn.oyzh.fx.plus.util.FXUtil;
 import cn.oyzh.fx.plus.window.FXStageStyle;
 import cn.oyzh.fx.plus.window.StageAttribute;
 import cn.oyzh.i18n.I18nHelper;
-import cn.oyzh.i18n.I18nResourceBundle;
 import dev.langchain4j.mcp.client.McpClient;
 import javafx.fxml.FXML;
 import javafx.stage.Modality;
@@ -124,18 +124,18 @@ public class ShellLLMUpdateMcpServerController extends StageController {
         this.testGlyph.setDisable(true);
         this.testGlyph.startWaiting();
         LLMMcpUiUtil.showStatus(this.testResult,
-                I18nResourceBundle.i18nString("shell.llm.mcp.testing"),
+                ShellI18nHelper.shellLlmMcpTesting(),
                 null);
         ThreadUtil.startVirtual(() -> {
             try (McpClient client = LLMMcpClientFactory.createClient(server)) {
                 int toolCount = client.listTools().size();
                 FXUtil.runLater(() -> LLMMcpUiUtil.showStatus(this.testResult,
-                        String.format(Locale.ROOT, I18nResourceBundle.i18nString("shell.llm.mcp.testSuccess"), toolCount),
+                        String.format(Locale.ROOT, ShellI18nHelper.shellLlmMcpTestSuccess(), toolCount),
                         null));
             } catch (Exception ex) {
                 String detail = ExceptionUtil.getMessage(ex);
                 FXUtil.runLater(() -> LLMMcpUiUtil.showStatus(this.testResult,
-                        String.format(Locale.ROOT, I18nResourceBundle.i18nString("shell.llm.mcp.testFail"), detail),
+                        String.format(Locale.ROOT, ShellI18nHelper.shellLlmMcpTestFail(), detail),
                         detail));
             } finally {
                 FXUtil.runLater(() -> {
@@ -174,11 +174,11 @@ public class ShellLLMUpdateMcpServerController extends StageController {
         try {
             timeoutSeconds = Integer.parseInt(this.timeout.getTextTrim());
         } catch (Exception ex) {
-            MessageBox.warn(I18nResourceBundle.i18nString("shell.llm.mcp.timeoutInvalid"), this.getWindow());
+            MessageBox.warn(ShellI18nHelper.shellLlmMcpTimeoutInvalid(), this.getWindow());
             return null;
         }
         if (timeoutSeconds < 1 || timeoutSeconds > 3600) {
-            MessageBox.warn(I18nResourceBundle.i18nString("shell.llm.mcp.timeoutInvalid"), this.getWindow());
+            MessageBox.warn(ShellI18nHelper.shellLlmMcpTimeoutInvalid(), this.getWindow());
             return null;
         }
         server.setName(this.name.getTextTrim());
@@ -238,6 +238,6 @@ public class ShellLLMUpdateMcpServerController extends StageController {
 
     @Override
     public String getViewTitle() {
-        return I18nResourceBundle.i18nString("shell.llm.mcp.edit");
+        return ShellI18nHelper.shellLlmMcpEdit();
     }
 }

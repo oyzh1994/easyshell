@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.data.db2.dto;
 
 
-//import cn.oyzh.easyshell.db2.column.Db2Column;
+//import cn.oyzh.easyshell.db2.object.Db2Column;
 
 ///**
 // * Db2数据导出字段

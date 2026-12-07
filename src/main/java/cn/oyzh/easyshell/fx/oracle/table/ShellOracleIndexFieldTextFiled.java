@@ -1,8 +1,8 @@
 //package cn.oyzh.easyshell.fx.oracle.table;
 //
 //import cn.oyzh.common.util.CollectionUtil;
-//import cn.oyzh.easyshell.oracle.column.OracleColumn;
-//import cn.oyzh.easyshell.oracle.index.OracleIndex;
+//import cn.oyzh.easyshell.oracle.object.OracleColumn;
+//import cn.oyzh.easyshell.oracle.object.OracleIndex;
 //import cn.oyzh.easyshell.fx.db.ShellDBIndexColumnListView;
 //import cn.oyzh.easyshell.popups.db.ShellDBIndexFieldPopupController;
 //import cn.oyzh.fx.db.index.DBIndexColumn;

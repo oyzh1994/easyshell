@@ -2,7 +2,7 @@
 // 原实现整体保留为注释，仅作历史参考，不再参与编译。
 //package cn.oyzh.easyshell.controller.postgresql.procedure;
 //
-//import cn.oyzh.easyshell.postgresql.procedure.PostgresqlProcedure;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlProcedure;
 //import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
 //import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 //import cn.oyzh.fx.editor.incubator.Editor;

@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.postgresql;
 
 import cn.oyzh.fx.db.column.DBColumns;
 
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlExecuteResult;
 import org.junit.Test;
 

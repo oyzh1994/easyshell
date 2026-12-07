@@ -4,7 +4,7 @@
 //
 //import cn.oyzh.easyshell.fx.db.table.ShellDBIndexTypeComboBox;
 //import cn.oyzh.easyshell.db.ShellDBIndexControlHelper;
-//import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
 //import cn.oyzh.easyshell.fx.db.table.ShellDBIndexFieldTextFiled;
 //import cn.oyzh.easyshell.fx.db.table.ShellDBIndexMethodComboBox;
 //import cn.oyzh.fx.db.DBDialect;

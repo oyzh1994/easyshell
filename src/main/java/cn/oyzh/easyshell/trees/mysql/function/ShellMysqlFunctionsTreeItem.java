@@ -5,8 +5,8 @@
 // import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 // import cn.oyzh.easyshell.mysql.ShellMysqlClient;
-// import cn.oyzh.easyshell.mysql.function.MysqlFunction;
-// import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
+// import cn.oyzh.easyshell.mysql.object.MysqlFunction;
+// import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
 // import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 // import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 // import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;
@@ -21,14 +21,14 @@
 //  * @author oyzh
 //  * @since 2025-11-06
 //  */
-// public class ShellDBFunctionGroupTreeItem<ShellMysqlClient> extends ShellDBFunctionGroupTreeItem<ShellDBObjectGroupTreeItemValue, MysqlFunction, ShellMysqlClient, ShellMysqlDatabaseTreeItem> {
+// public class ShellDBFunctionsTreeItem<ShellMysqlClient> extends ShellDBFunctionsTreeItem<ShellDBObjectGroupTreeItemValue, MysqlFunction, ShellMysqlClient, ShellMysqlDatabaseTreeItem> {
 //
 //     /**
 //      * 构造函数类型节点
 //      *
 //      * @param treeView 树视图
 //      */
-//     public ShellDBFunctionGroupTreeItem<ShellMysqlClient>(RichTreeView treeView) {
+//     public ShellDBFunctionsTreeItem<ShellMysqlClient>(RichTreeView treeView) {
 //         super(treeView);
 //         this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::function, FunctionSVGGlyph::new, this::getObjectSize));
 //     }
@@ -50,7 +50,7 @@
 //         }
 //     }
 //
-//     // 旧实现：已由父类 ShellDBFunctionGroupTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
+//     // 旧实现：已由父类 ShellDBFunctionsTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
 //     //    @Override
 //     //    protected MenuItem createAddMenuItem() {
 //     //        return MenuItemHelper.addFunction(this::add);

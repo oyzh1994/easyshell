@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.mariadb.generator.function;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.mariadb.function.MariadbFunction;
-import cn.oyzh.easyshell.mariadb.routine.MariadbRoutineParam;
+import cn.oyzh.easyshell.mariadb.object.MariadbFunction;
+import cn.oyzh.easyshell.mariadb.object.MariadbRoutineParam;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
@@ -18,6 +18,10 @@ import java.util.List;
  * @since 2026-08-28
  */
 public class MariadbFunctionCreateSqlGenerator extends DBSqlGenerator {
+    public MariadbFunctionCreateSqlGenerator( ) {
+        super(DBDialect.MARIADB);
+    }
+
 
     /**
      * 生成SQL片段
@@ -34,7 +38,7 @@ public class MariadbFunctionCreateSqlGenerator extends DBSqlGenerator {
                     .append(function.getDefiner());
         }
         this.sqlBuilder.append(" FUNCTION ")
-                .append(DBUtil.wrap(dbName, function.getName(), DBDialect.MARIADB));
+                .append(DBUtil.wrap(dbName, function.getName(), this.getDialect()));
         // 参数
         this.sqlBuilder.append(" (");
         List<MariadbRoutineParam> params = function.getParams();
@@ -56,7 +60,7 @@ public class MariadbFunctionCreateSqlGenerator extends DBSqlGenerator {
         // 注释
         if (StringUtil.isNotBlank(function.getComment())) {
             this.sqlBuilder.append(" \nCOMMENT ")
-                    .append(DBUtil.wrapData(function.getComment(), DBDialect.MARIADB));
+                    .append(DBUtil.wrapData(function.getComment(), this.getDialect()));
         }
         // 安全性
         if (StringUtil.isNotBlank(function.getSecurityType())) {

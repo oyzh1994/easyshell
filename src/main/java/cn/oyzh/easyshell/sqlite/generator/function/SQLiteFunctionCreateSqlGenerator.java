@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.sqlite.generator.function;
 
-import cn.oyzh.easyshell.sqlite.function.SQLiteFunction;
+import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.easyshell.sqlite.object.SQLiteFunction;
 import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
@@ -14,6 +15,10 @@ import java.util.Objects;
  * @since 2026-11-03
  */
 public class SQLiteFunctionCreateSqlGenerator extends DBSqlGenerator {
+    public SQLiteFunctionCreateSqlGenerator( ) {
+        super(DBDialect.SQLITE);
+    }
+
 
     /**
      * 生成SQL片段

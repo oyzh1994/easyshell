@@ -3,7 +3,7 @@
 ////package cn.oyzh.easyshell.data.mysql.ui;
 ////
 ////import cn.oyzh.common.util.CollectionUtil;
-////import cn.oyzh.easyshell.mysql.view.MysqlView;
+////import cn.oyzh.easyshell.mysql.object.MysqlView;
 ////import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 ////import cn.oyzh.fx.db.data.ui.DBDataTransportObjectListView;
 ////

@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.popups.dameng;
 //
-//import cn.oyzh.easyshell.dameng.column.DamengColumn;
-//import cn.oyzh.easyshell.dameng.record.DamengRecordFilter;
+//import cn.oyzh.easyshell.dameng.object.DamengColumn;
+//import cn.oyzh.easyshell.dameng.object.DamengRecordFilter;
 //import cn.oyzh.easyshell.trees.dameng.table.ShellDamengTableTreeItem;
 //import cn.oyzh.fx.plus.FXConst;
 //import cn.oyzh.fx.plus.controller.PopupController;

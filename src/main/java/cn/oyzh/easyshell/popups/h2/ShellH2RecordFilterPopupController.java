@@ -1,8 +1,8 @@
 // 已停用：对应弹窗已统一到 cn.oyzh.easyshell.popups.db 下的 ShellDB 弹窗控制器，原实现整体保留为注释，仅作历史参考，不再参与编译。
 //package cn.oyzh.easyshell.popups.h2;
 //
-//import cn.oyzh.easyshell.h2.column.H2Column;
-//import cn.oyzh.easyshell.h2.record.H2RecordFilter;
+//import cn.oyzh.easyshell.h2.object.H2Column;
+//import cn.oyzh.easyshell.h2.object.H2RecordFilter;
 //import cn.oyzh.easyshell.trees.h2.table.ShellH2TableTreeItem;
 //import cn.oyzh.easyshell.trees.h2.view.ShellH2ViewTreeItem;
 //import cn.oyzh.fx.plus.FXConst;

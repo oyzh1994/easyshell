@@ -3,7 +3,7 @@ import cn.oyzh.fx.db.column.DBColumns;
 
 //import cn.oyzh.common.file.LineFileWriter;
 //import cn.oyzh.common.util.IOUtil;
-//import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
+//import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
 //import DBColumns<MariadbColumn>;
 //import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 

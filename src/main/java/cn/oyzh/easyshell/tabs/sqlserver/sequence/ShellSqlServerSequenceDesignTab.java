@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.sqlserver.sequence;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.sqlserver.sequence.SqlServerSequence;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerSequence;
 import cn.oyzh.easyshell.tabs.sqlserver.ShellSqlServerBaseTab;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 import cn.oyzh.fx.gui.svg.glyph.database.SequenceSVGGlyph;

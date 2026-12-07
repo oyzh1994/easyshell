@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.sqlserver.generator.routine;
 
-import cn.oyzh.easyshell.sqlserver.function.SqlServerFunction;
+import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerFunction;
 import cn.oyzh.easyshell.sqlserver.generator.function.SqlServerFunctionCreateSqlGenerator;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
@@ -12,6 +13,10 @@ import cn.oyzh.fx.db.param.DBFunctionCreateParam;
  * @since 2024/08/09
  */
 public class SqlServerFunctionSqlGenerator extends DBSqlGenerator {
+    public SqlServerFunctionSqlGenerator( ) {
+        super(DBDialect.SQLSERVER);
+    }
+
 
     /**
      * 生成SQL片段

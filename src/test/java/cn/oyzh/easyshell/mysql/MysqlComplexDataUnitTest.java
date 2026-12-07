@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.mysql;
 
 import cn.oyzh.easyshell.data.mysql.ShellMysqlDataImportHelper;
-import cn.oyzh.easyshell.mysql.column.MysqlColumn;
+import cn.oyzh.easyshell.mysql.object.MysqlColumn;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.easyshell.mysql.record.MysqlRecord;
+import cn.oyzh.easyshell.mysql.object.MysqlRecord;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlColumnUtil;
 import cn.oyzh.easyshell.util.db.ShellDBSetValueUtil;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;

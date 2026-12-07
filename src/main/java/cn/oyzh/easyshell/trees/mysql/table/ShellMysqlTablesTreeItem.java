@@ -1,4 +1,4 @@
-// 已停用：表/视图分组已由 trees/db/group/ShellDBTableGroupTreeItem 与 ShellDBViewGroupTreeItem 统一实现，
+// 已停用：表/视图分组已由 trees/db/group/ShellDBTablesTreeItem 与 ShellDBViewsTreeItem 统一实现，
 // 全方言共用同一份代码，具体表/视图节点类与模型类由所属作用域节点的工厂方法回答。
 // 本文件整体保留为注释，仅作历史参考，不再参与编译。
 // package cn.oyzh.easyshell.trees.mysql.table;
@@ -6,8 +6,8 @@
 // import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 // import cn.oyzh.easyshell.mysql.ShellMysqlClient;
-// import cn.oyzh.easyshell.mysql.table.MysqlTable;
-// import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
+// import cn.oyzh.easyshell.mysql.object.MysqlTable;
+// import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 // import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 // import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 // import cn.oyzh.fx.gui.svg.glyph.database.TableSVGGlyph;
@@ -22,14 +22,14 @@
 //  * @author oyzh
 //  * @since 2025-11-06
 //  */
-// public class ShellDBTableGroupTreeItem<ShellMysqlClient> extends ShellDBTableGroupTreeItem<ShellDBObjectGroupTreeItemValue, MysqlTable, ShellMysqlClient, ShellMysqlDatabaseTreeItem> {
+// public class ShellDBTablesTreeItem<ShellMysqlClient> extends ShellDBTablesTreeItem<ShellDBObjectGroupTreeItemValue, MysqlTable, ShellMysqlClient, ShellMysqlDatabaseTreeItem> {
 //
 //     /**
 //      * 构造表类型节点
 //      *
 //      * @param treeView 树视图
 //      */
-//     public ShellDBTableGroupTreeItem<ShellMysqlClient>(RichTreeView treeView) {
+//     public ShellDBTablesTreeItem<ShellMysqlClient>(RichTreeView treeView) {
 //         super(treeView);
 //         this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::table, TableSVGGlyph::new, this::getObjectSize));
 //     }
@@ -51,32 +51,32 @@
 //         }
 //     }
 //
-//     // 旧实现：已由父类 ShellDBTableGroupTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
+//     // 旧实现：已由父类 ShellDBTablesTreeItem#createAddMenuItem 统一为模板方法，原文注释保留待清理
 //     //    @Override
 //     //    protected MenuItem createAddMenuItem() {
 //     //        return MenuItemHelper.addTable(this::addTable);
 //     //    }
 //
-//     // 旧实现：已由父类 ShellDBTableGroupTreeItem#createReloadMenuItem 统一为模板方法，原文注释保留待清理
+//     // 旧实现：已由父类 ShellDBTablesTreeItem#createReloadMenuItem 统一为模板方法，原文注释保留待清理
 //     //    @Override
 //     //    protected MenuItem createReloadMenuItem() {
 //     //        return MenuItemHelper.reloadData(this::reloadChild);
 //     //    }
 //
-//     // 旧实现：已由父类 ShellDBTableGroupTreeItem#appendMenuItems 统一为模板方法，原文注释保留待清理
+//     // 旧实现：已由父类 ShellDBTablesTreeItem#appendMenuItems 统一为模板方法，原文注释保留待清理
 //     //    @Override
 //     //    protected void appendMenuItems(List<MenuItem> items) {
 //     //        items.add(MenuItemHelper.exportData(this::exportData));
 //     //        items.add(MenuItemHelper.importData(this::importData));
 //     //    }
 //
-//     // 旧实现：已由父类 ShellDBTableGroupTreeItem#exportData 统一为模板方法，原文注释保留待清理
+//     // 旧实现：已由父类 ShellDBTablesTreeItem#exportData 统一为模板方法，原文注释保留待清理
 //     //    @Override
 //     //    protected void exportData() {
 //     //        ShellMysqlViewFactory.exportData(this.client(), this.dbName(), null);
 //     //    }
 //
-//     // 旧实现：已由父类 ShellDBTableGroupTreeItem#importData 统一为模板方法，原文注释保留待清理
+//     // 旧实现：已由父类 ShellDBTablesTreeItem#importData 统一为模板方法，原文注释保留待清理
 //     //    @Override
 //     //    protected void importData() {
 //     //        ShellMysqlViewFactory.importData(this.client(), this.dbName());

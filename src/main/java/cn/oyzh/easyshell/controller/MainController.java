@@ -11,7 +11,6 @@ import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controller.ParentStageController;
 import cn.oyzh.fx.plus.controller.StageController;
 import cn.oyzh.fx.plus.controls.pane.FXPane;
-import cn.oyzh.i18n.I18nResourceBundle;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.window.FXStageStyle;
 import cn.oyzh.fx.plus.window.StageAdapter;
@@ -173,7 +172,7 @@ public class MainController extends ParentStageController {
 
     @Override
     public String getViewTitle() {
-        return I18nResourceBundle.i18nString("shell.title.main");
+        return ShellI18nHelper.shellTitleMain();
     }
 
     /**

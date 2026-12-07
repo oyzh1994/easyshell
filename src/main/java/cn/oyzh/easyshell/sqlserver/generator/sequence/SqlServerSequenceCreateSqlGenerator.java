@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.sqlserver.generator.sequence;
 
-import cn.oyzh.easyshell.sqlserver.sequence.SqlServerSequence;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerSequence;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;
@@ -15,6 +15,10 @@ import java.math.BigInteger;
  * @since 2026-11-06
  */
 public class SqlServerSequenceCreateSqlGenerator extends DBSqlGenerator {
+    public SqlServerSequenceCreateSqlGenerator( ) {
+        super(DBDialect.SQLSERVER);
+    }
+
 
     /**
      * 生成SQL片段
@@ -24,7 +28,7 @@ public class SqlServerSequenceCreateSqlGenerator extends DBSqlGenerator {
     private void _generate(DBSequenceCreateParam<?> param) {
         SqlServerSequence sequence = (SqlServerSequence) param.getSequence();
         this.sqlBuilder.append("CREATE SEQUENCE ");
-        this.sqlBuilder.append(DBUtil.wrap(sequence.getSchema(), sequence.getName(), DBDialect.SQLSERVER));
+        this.sqlBuilder.append(DBUtil.wrap(sequence.getSchema(), sequence.getName(), this.getDialect()));
         BigInteger increment = sequence.getIncrementBy() == null
                 ? BigInteger.ONE : sequence.getIncrementBy();
         // 参数

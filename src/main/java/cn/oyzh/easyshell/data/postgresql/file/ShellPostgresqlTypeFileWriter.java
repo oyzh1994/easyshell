@@ -5,7 +5,7 @@
 //import cn.oyzh.common.util.HexUtil;
 //import cn.oyzh.common.util.StringUtil;
 //import cn.oyzh.common.util.TextUtil;
-//import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 //import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlDataUtil;
 //import cn.oyzh.fx.db.DBDialect;
 //import cn.oyzh.fx.db.data.dto.DBDataExportConfig;

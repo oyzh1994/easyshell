@@ -3,7 +3,7 @@
 //
 //import cn.oyzh.common.util.CollectionUtil;
 //import cn.oyzh.common.util.StringUtil;
-//import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
 //import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 //import cn.oyzh.fx.plus.controls.list.FXListView;
 //import cn.oyzh.fx.plus.util.ListViewUtil;
