@@ -80,6 +80,22 @@ public final class ShellSqliteQueryUtil {
     }
 
     /**
+     * 首次补全时激活索引，已加载的作用域不重复拉取。
+     *
+     * @param client SQLite客户端
+     */
+    public static void activateIndex(ShellSqliteClient client) {
+        if (!isAvailable(client)) {
+            return;
+        }
+        ShellQueryIndex<String, String, String, Object, Object, Object, Object> index = connectionIndex(client);
+        if (index.isDatabasesLoaded() && index.scopeOf(null).isLoaded()) {
+            return;
+        }
+        updateIndex(client);
+    }
+
+    /**
      * 后台更新对象索引。
      *
      * @param client SQLite客户端

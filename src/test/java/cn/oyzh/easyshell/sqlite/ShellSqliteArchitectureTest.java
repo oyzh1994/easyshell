@@ -258,7 +258,8 @@ public class ShellSqliteArchitectureTest {
                 assertEquals(Color.GREEN, functionGroup.getValue().graphicColor());
                 ShellDBQueriesTreeItem<?> queryGroup =
                         (ShellDBQueriesTreeItem<?>) root.getChildren().get(5);
-                assertTrue(queryGroup.getValue().isRichMode());
+                assertFalse("查询分组应与其余对象分组一致使用标准渲染",
+                        queryGroup.getValue().isRichMode());
                 queryGroup.addChild(new ShellSqliteTerminalTreeItem(treeView));
                 assertEquals(Color.GREEN, queryGroup.getValue().graphicColor());
             } catch (Throwable ex) {
@@ -312,9 +313,9 @@ public class ShellSqliteArchitectureTest {
         assertEquals("cn.oyzh.easyshell.trees.sqlite.function",
                 ShellSqliteFunctionTreeItem.class.getPackageName());
         // 查询分组与查询节点已统一到公共实现，不再有方言专属查询包
-        assertEquals("cn.oyzh.easyshell.trees.db.query",
+        assertEquals("cn.oyzh.easyshell.trees.db.object",
                 ShellDBQueriesTreeItem.class.getPackageName());
-        assertEquals("cn.oyzh.easyshell.trees.db.query",
+        assertEquals("cn.oyzh.easyshell.trees.db.object",
                 ShellDBQueryTreeItem.class.getPackageName());
         assertEquals("cn.oyzh.easyshell.trees.sqlite.terminal",
                 ShellSqliteTerminalTreeItem.class.getPackageName());

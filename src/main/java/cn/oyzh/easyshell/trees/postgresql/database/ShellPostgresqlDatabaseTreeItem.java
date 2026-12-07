@@ -316,12 +316,12 @@ public class ShellPostgresqlDatabaseTreeItem extends ShellDBTreeItem<ShellDBScop
     @Override
     public List<MenuItem> getMenuItems() {
         List<MenuItem> items = new ArrayList<>();
-        items.add(MenuItemHelper.addSchema(this::addSchema));
-        items.add(MenuItemHelper.reloadDatabase(this::reloadSchema));
-        items.add(MenuItemManager.getSeparatorMenuItem());
         if (!this.isChildEmpty()) {
             items.add(MenuItemHelper.closeDatabase(this::closeDB));
         }
+        items.add(MenuItemHelper.addSchema(this::addSchema));
+        items.add(MenuItemHelper.reloadDatabase(this::reloadSchema));
+        items.add(MenuItemManager.getSeparatorMenuItem());
         items.add(MenuItemHelper.editDatabase(this::editDB));
         items.add(MenuItemHelper.deleteDatabase(this::delete));
         items.add(MenuItemManager.getSeparatorMenuItem());

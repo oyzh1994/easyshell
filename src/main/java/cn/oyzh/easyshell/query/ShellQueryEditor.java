@@ -98,6 +98,15 @@ public abstract class ShellQueryEditor extends DBQueryEditor {
     }
 
     /**
+     * 补全索引是否已加载完成
+     *
+     * @return 索引是否就绪
+     */
+    public boolean isIndexReady() {
+        return this.target == null || this.target.isIndexReady();
+    }
+
+    /**
      * 运行回调
      */
     private Runnable runCallback;

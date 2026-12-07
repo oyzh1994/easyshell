@@ -83,6 +83,17 @@ public interface ShellQueryTarget {
     }
 
     /**
+     * 补全索引是否已加载完成
+     * <p>
+     * 索引在后台加载，未加载完成前补全应等待，避免首次输入时提示为空。
+     *
+     * @return 索引是否就绪
+     */
+    default boolean isIndexReady() {
+        return true;
+    }
+
+    /**
      * 获取会话模式（H2 等方言使用），无则返回 null。
      *
      * @return 会话模式

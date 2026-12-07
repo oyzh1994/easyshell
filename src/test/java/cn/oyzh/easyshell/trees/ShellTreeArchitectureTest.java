@@ -134,6 +134,67 @@ public class ShellTreeArchitectureTest {
     }
 
     /**
+     * 分组节点双击时加载子节点，查询分组与其余对象分组行为一致
+     */
+    @Test
+    public void groupNodesLoadChildrenOnPrimaryDoubleClick() throws Exception {
+        List<Path> files = new ArrayList<>();
+        for (String[] kind : KINDS) {
+            files.add(Path.of("src/main/java/cn/oyzh/easyshell/trees/db/group",
+                    "ShellDB" + kind[2] + "TreeItem.java"));
+        }
+        files.add(Path.of("src/main/java/cn/oyzh/easyshell/trees/db/object/ShellDBQueriesTreeItem.java"));
+        for (Path file : files) {
+            String content = Files.readString(file);
+            assertTrue(file + " 缺少双击加载入口", content.contains("public void onPrimaryDoubleClick()"));
+            assertTrue(file + " 双击未调用 loadChild", content.contains("this.loadChild()"));
+        }
+    }
+
+    /**
+     * 分组节点数量与查询分组一致：未加载不显示，加载后取子节点数
+     */
+    @Test
+    public void groupNodeSizesAreLazy() throws Exception {
+        List<Path> files = new ArrayList<>();
+        for (String[] kind : KINDS) {
+            files.add(Path.of("src/main/java/cn/oyzh/easyshell/trees/db/group",
+                    "ShellDB" + kind[2] + "TreeItem.java"));
+        }
+        files.add(Path.of("src/main/java/cn/oyzh/easyshell/trees/db/object/ShellDBQueriesTreeItem.java"));
+        for (Path file : files) {
+            String content = Files.readString(file);
+            assertTrue(file + " 数量未在加载前隐藏",
+                    content.contains("!this.isLoaded() || this.isLoading()"));
+            assertTrue(file + " 数量未取自已加载子节点",
+                    content.contains("this.unfilteredChildrenSize()"));
+        }
+        String queries = Files.readString(
+                Path.of("src/main/java/cn/oyzh/easyshell/trees/db/object/ShellDBQueriesTreeItem.java"));
+        assertFalse("查询数量不得直接访问本地存储", queries.contains("this.querySize = queries == null"));
+    }
+
+    /**
+     * 所有数据库对象分组统一使用标准文本渲染，数量样式与间距保持一致
+     */
+    @Test
+    public void groupNodesShareStandardRendering() throws Exception {
+        List<Path> files = new ArrayList<>();
+        for (String[] kind : KINDS) {
+            files.add(Path.of("src/main/java/cn/oyzh/easyshell/trees/db/group",
+                    "ShellDB" + kind[2] + "TreeItem.java"));
+            files.add(Path.of("src/main/java/cn/oyzh/easyshell/trees/db/value",
+                    "ShellDB" + kind[2] + "TreeItemValue.java"));
+        }
+        files.add(Path.of("src/main/java/cn/oyzh/easyshell/trees/db/object/ShellDBQueriesTreeItem.java"));
+        files.add(Path.of("src/main/java/cn/oyzh/easyshell/trees/db/value/ShellDBQueriesTreeItemValue.java"));
+        for (Path file : files) {
+            assertFalse(file + " 不应启用富文本模式",
+                    Files.readString(file).contains("setRichMode(true)"));
+        }
+    }
+
+    /**
      * 各方言叶子节点继承对应类型基类
      */
     @Test
@@ -252,6 +313,32 @@ public class ShellTreeArchitectureTest {
                     assertFalse(file.toString(), content.contains("extends ShellDBDatabaseTreeItem<"));
                 }
             }
+        }
+    }
+
+    /**
+     * 数据库与模式节点的关闭菜单项统一排在最前
+     */
+    @Test
+    public void scopeNodesCloseMenuComesFirst() throws Exception {
+        String base = "src/main/java/cn/oyzh/easyshell/trees/";
+        String[] files = {
+                base + "db/scope/ShellDBDatabaseTreeItem.java",
+                base + "db/scope/ShellDBSchemaTreeItem.java",
+                base + "postgresql/database/ShellPostgresqlDatabaseTreeItem.java",
+                base + "sqlserver/database/ShellSqlServerDatabaseTreeItem.java",
+                base + "db2/database/ShellDb2DatabaseTreeItem.java"
+        };
+        for (String file : files) {
+            String source = stripComments(Files.readString(Path.of(file)));
+            Matcher method = Pattern.compile("public List<MenuItem> getMenuItems\\(\\) \\{(.*?)\\n    \\}", Pattern.DOTALL)
+                    .matcher(source);
+            assertTrue(file, method.find());
+            Matcher first = Pattern.compile("items\\.add\\(([^;]*)\\);").matcher(method.group(1));
+            assertTrue(file + " 缺少菜单项", first.find());
+            String item = first.group(1);
+            assertTrue(file + " 关闭菜单项必须排在最前: " + item,
+                    item.contains("closeDatabase(") || item.contains("closeSchema("));
         }
     }
 

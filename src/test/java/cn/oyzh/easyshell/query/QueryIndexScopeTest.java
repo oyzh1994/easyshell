@@ -13,6 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -36,6 +37,23 @@ public class QueryIndexScopeTest {
      */
     private String source(String path) throws Exception {
         return Files.readString(Path.of(path), StandardCharsets.UTF_8);
+    }
+
+    /**
+     * 统计片段出现次数
+     *
+     * @param text  源文本
+     * @param token 片段
+     * @return 出现次数
+     */
+    private int count(String text, String token) {
+        int count = 0;
+        int index = 0;
+        while ((index = text.indexOf(token, index)) >= 0) {
+            count++;
+            index += token.length();
+        }
+        return count;
     }
 
     /**
@@ -94,28 +112,42 @@ public class QueryIndexScopeTest {
     public void promptShowsSchemaOrDatabaseListOnly() throws Exception {
         // 三级结构仅展示模式列表
         String pgAnalyzer = this.source(QUERY_DIR.resolve("postgresql/ShellPostgresqlQueryTokenAnalyzer.java").toString());
-        assertTrue("PostgreSQL提示应展示模式列表", pgAnalyzer.contains("ShellPostgresqlQueryUtil.getSchemas()"));
-        assertFalse("PostgreSQL提示不应展示库列表", pgAnalyzer.contains("getDatabases()"));
+        assertTrue("PostgreSQL提示应展示模式列表",
+                pgAnalyzer.contains("ShellPostgresqlQueryUtil.getSchemas(this.connectId())"));
+        assertFalse("PostgreSQL提示不应展示库列表", pgAnalyzer.contains("getDatabases("));
         String sqlServerAnalyzer = this.source(QUERY_DIR.resolve("sqlserver/ShellSqlServerQueryTokenAnalyzer.java").toString());
-        assertTrue("SqlServer提示应展示模式列表", sqlServerAnalyzer.contains("ShellSqlServerQueryUtil.getSchemas()"));
-        assertFalse("SqlServer提示不应展示库列表", sqlServerAnalyzer.contains("getDatabases()"));
+        assertTrue("SqlServer提示应展示模式列表",
+                sqlServerAnalyzer.contains("ShellSqlServerQueryUtil.getSchemas(this.connectId())"));
+        assertFalse("SqlServer提示不应展示库列表", sqlServerAnalyzer.contains("getDatabases("));
         // 两层结构仅展示库列表
         String mysqlAnalyzer = this.source(QUERY_DIR.resolve("mysql/ShellMysqlQueryTokenAnalyzer.java").toString());
-        assertTrue("MySQL提示应展示库列表", mysqlAnalyzer.contains("ShellMysqlQueryUtil.getDatabases()"));
-        assertFalse("MySQL提示不应展示模式列表", mysqlAnalyzer.contains("getSchemas()"));
+        assertTrue("MySQL提示应展示库列表",
+                mysqlAnalyzer.contains("ShellMysqlQueryUtil.getDatabases(this.connectId())"));
+        assertFalse("MySQL提示不应展示模式列表", mysqlAnalyzer.contains("getSchemas("));
     }
 
     /**
-     * 查询PageActivates索引作用域
+     * 查询页延迟激活索引，且编辑器的补全作用域与索引加载作用域一致
      *
      * @throws Exception 异常
      */
     @Test
     public void queryPageActivatesIndexScope() throws Exception {
-        String controller = this.source("src/main/java/cn/oyzh/easyshell/tabs/db/query/ShellDBQueryMainTabController.java");
-        assertTrue("查询页未激活索引作用域", controller.contains("target.activateIndex();"));
+        String controller = this.source("src/main/java/cn/oyzh/easyshell/tabs/db/query/ShellDBQueryMainTabController.java")
+                .replaceAll("(?m)^\\s*//.*$", "");
+        assertFalse("查询页不得预加载索引", controller.contains("target.activateIndex();"));
+        String editor = this.source("src/main/java/cn/oyzh/easyshell/query/ShellQueryEditor.java");
+        assertTrue("编辑器未在补全时激活索引", editor.contains("this.target.activateIndex();"));
         String targets = this.source("src/main/java/cn/oyzh/easyshell/db/query/ShellQueryTargets.java");
         assertTrue("查询目标缺少索引作用域设置", targets.contains(".index(() -> ShellPostgresqlQueryUtil.useScope("));
         assertTrue("查询目标缺少索引作用域设置", targets.contains(".index(() -> ShellSqlServerQueryUtil.useScope("));
+        assertTrue("编辑器补全作用域未使用补全索引作用域", targets.contains("editor.setScopeName(this.indexScope);"));
+        assertTrue("PostgreSQL 补全作用域与索引作用域不一致",
+                targets.contains(".indexScope(PostgresqlDataAdapter.scopeName(item.dbName(), item.schema()))"));
+        assertTrue("SqlServer 补全作用域与索引作用域不一致",
+                targets.contains(".indexScope(SqlServerDataAdapter.scopeName(item.dbName(), item.schema()))"));
+        assertTrue("H2 查询目标缺少索引激活", targets.contains(".index(() -> ShellH2QueryUtil.activateIndex(item.client()))"));
+        assertTrue("SQLite 查询目标缺少索引激活", targets.contains(".index(() -> ShellSqliteQueryUtil.activateIndex(item.client()))"));
+        assertEquals("9 个方言都应等待索引就绪", 9, this.count(targets, ".indexReady(indexReady("));
     }
 }

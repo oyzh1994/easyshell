@@ -35,7 +35,7 @@ public class QueryObjectScopeTest {
     /**
      * 查询分组节点定义文件
      */
-    private static final Path GROUP = Path.of("src/main/java/cn/oyzh/easyshell/trees/db/query/ShellDBQueriesTreeItem.java");
+    private static final Path GROUP = Path.of("src/main/java/cn/oyzh/easyshell/trees/db/object/ShellDBQueriesTreeItem.java");
 
     /**
      * 读取源码

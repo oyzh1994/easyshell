@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.query;
 
+import cn.oyzh.common.thread.TaskManager;
 import cn.oyzh.fx.db.query.DBQueryEditor;
 import cn.oyzh.fx.db.query.DBQueryPromptItem;
 import cn.oyzh.fx.db.query.DBQueryPromptPopup;
@@ -53,5 +54,33 @@ public abstract class ShellDBQueryPromptPopup<E extends DBQueryPromptItem, T ext
             shellEditor.activateIndex();
         }
         super.prompt(editor, event);
+    }
+
+    @Override
+    protected boolean handlToken(DBQueryEditor editor) {
+        return this.handleToken(editor, 0);
+    }
+
+    /**
+     * 索引在后台加载，就绪前延迟提示，避免首次输入时列表为空
+     *
+     * @param editor  编辑器
+     * @param attempt 已等待次数
+     * @return 是否继续提示
+     */
+    private boolean handleToken(DBQueryEditor editor, int attempt) {
+        if (editor instanceof ShellQueryEditor shellEditor && !shellEditor.isIndexReady()) {
+            shellEditor.activateIndex();
+            T current = this.token;
+            if (attempt < 20) {
+                TaskManager.startDelay(() -> {
+                    if (this.token == current && shellEditor.isIndexReady()) {
+                        this.handleToken(editor, attempt + 1);
+                    }
+                }, 100);
+            }
+            return true;
+        }
+        return super.handlToken(editor);
     }
 }

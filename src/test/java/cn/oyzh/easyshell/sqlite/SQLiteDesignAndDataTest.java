@@ -145,6 +145,29 @@ public class SQLiteDesignAndDataTest {
     }
 
     /**
+     * 首次补全激活索引时表应进入补全索引
+     *
+     * @throws Throwable 异常
+     */
+    @Test
+    public void testQueryIndexActivatesOnFirstPrompt() throws Throwable {
+        Path file = Files.createTempFile("easyshell-sqlite-activate-index-", ".db");
+        Files.delete(file);
+        ShellSqliteClient client = this.client(file);
+        client.start();
+        try {
+            client.executeSqlSimple(null, null, "CREATE TABLE activation_item (id INTEGER PRIMARY KEY, name TEXT)");
+
+            ShellSqliteQueryUtil.activateIndex(client);
+            this.awaitQueryIndex(() -> ShellSqliteQueryUtil.getTables(client.iid()).contains("activation_item"));
+
+            assertTrue(ShellSqliteQueryUtil.getTables(client.iid()).contains("activation_item"));
+        } finally {
+            client.close();
+        }
+    }
+
+    /**
      * 测试Sqlite查询PromptAnalysis
      *
      * @throws Throwable 异常

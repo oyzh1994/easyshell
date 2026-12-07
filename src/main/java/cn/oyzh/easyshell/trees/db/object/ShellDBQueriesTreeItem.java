@@ -47,10 +47,9 @@ public class ShellDBQueriesTreeItem<C extends ShellBaseClient & DBClient>
     public ShellDBQueriesTreeItem(RichTreeView treeView) {
         super(treeView);
         super.setFilterable(true);
-        ShellDBQueriesTreeItemValue value =
-                new ShellDBQueriesTreeItemValue(this);
-        value.setRichMode(true);
-        this.setValue(value);
+        // 与其他数据库对象分组一致：数量走标准文本渲染，不启用富文本模式。
+        // 富文本模式会在名称与数量之间插入额外间距并单独着色，导致查询节点样式不一致。
+        this.setValue(new ShellDBQueriesTreeItemValue(this));
     }
 
     @SuppressWarnings("unchecked")
@@ -150,6 +149,15 @@ public class ShellDBQueriesTreeItem<C extends ShellBaseClient & DBClient>
     }
 
     @Override
+    public void onPrimaryDoubleClick() {
+        if (!this.isLoaded()) {
+            this.loadChild();
+        } else {
+            super.onPrimaryDoubleClick();
+        }
+    }
+
+    @Override
     public List<MenuItem> getMenuItems() {
         List<MenuItem> items = new ArrayList<>();
         items.add(MenuItemHelper.addQuery(this::onAddQuery));
@@ -159,17 +167,17 @@ public class ShellDBQueriesTreeItem<C extends ShellBaseClient & DBClient>
 
     /**
      * 获取查询数量
+     * <p>
+     * 与其他数据库对象分组一致：未加载时不显示数量，加载完成后只统计已加载的子节点。
      *
-     * @return 查询数量
+     * @return 查询数量，未加载时返回null
      */
     public Integer getQuerySize() {
+        if (!this.isLoaded() || this.isLoading()) {
+            return null;
+        }
         if (this.querySize == null) {
-            try {
-                List<ShellQuery> queries = this.loadQueries();
-                this.querySize = queries == null ? 0 : queries.size();
-            } catch (Exception ex) {
-                this.querySize = 0;
-            }
+            this.querySize = this.unfilteredChildrenSize();
         }
         return this.querySize;
     }

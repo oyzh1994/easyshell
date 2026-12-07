@@ -40,6 +40,7 @@ import cn.oyzh.easyshell.query.dameng.ShellDamengQueryUtil;
 import cn.oyzh.easyshell.query.db2.ShellDb2QueryEditor;
 import cn.oyzh.easyshell.query.db2.ShellDb2QueryUtil;
 import cn.oyzh.easyshell.query.h2.ShellH2QueryEditor;
+import cn.oyzh.easyshell.query.h2.ShellH2QueryUtil;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryEditor;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryUtil;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryEditor;
@@ -49,6 +50,7 @@ import cn.oyzh.easyshell.query.oracle.ShellOracleQueryUtil;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryEditor;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryUtil;
 import cn.oyzh.easyshell.query.sqlite.ShellSqliteQueryEditor;
+import cn.oyzh.easyshell.query.sqlite.ShellSqliteQueryUtil;
 import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryEditor;
 import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryUtil;
 import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
@@ -124,6 +126,7 @@ public final class ShellQueryTargets {
                     .explainer(item::explainSql)
                     .singleExecutor(item::executeSingleSql)
                     .infoId(() -> item.connect().getId())
+                    .indexReady(indexReady(() -> ShellDamengQueryUtil.index(item.connect().getId()), item.schema()))
                     .index(() -> ShellDamengQueryUtil.useScope(item.client(), item.schema()))
                     .save(query -> {
                         query.setDbName(item.schema());
@@ -217,6 +220,7 @@ public final class ShellQueryTargets {
                     .explainer(item::explainSql)
                     .singleExecutor(item::executeSingleSql)
                     .infoId(() -> item.connect().getId())
+                    .indexReady(indexReady(() -> ShellDb2QueryUtil.index(item.connect().getId()), item.schema()))
                     .index(() -> ShellDb2QueryUtil.useScope(item.client(), item.schema()))
                     .save(query -> {
                         query.setDbName(item.schema());
@@ -306,6 +310,7 @@ public final class ShellQueryTargets {
                     .explainer(item::explainSql)
                     .singleExecutor(item::executeSingleSql)
                     .infoId(() -> item.connect().getId())
+                    .indexReady(indexReady(() -> ShellOracleQueryUtil.index(item.connect().getId()), item.schema()))
                     .index(() -> ShellOracleQueryUtil.useScope(item.client(), item.schema()))
                     .save(query -> {
                         query.setDbName(item.schema());
@@ -395,6 +400,10 @@ public final class ShellQueryTargets {
                     .explainer(item::explainSql)
                     .singleExecutor(item::executeSingleSql)
                     .infoId(() -> item.connect().getId())
+                    // 补全索引按「库+模式」加载，编辑器的补全作用域必须与之相同
+                    .indexScope(PostgresqlDataAdapter.scopeName(item.dbName(), item.schema()))
+                    .indexReady(indexReady(() -> ShellPostgresqlQueryUtil.index(item.connect().getId()),
+                            PostgresqlDataAdapter.scopeName(item.dbName(), item.schema())))
                     .index(() -> ShellPostgresqlQueryUtil.useScope(item.client(),
                             PostgresqlDataAdapter.scopeName(item.dbName(), item.schema())))
                     .save(query -> {
@@ -487,6 +496,10 @@ public final class ShellQueryTargets {
                     .explainer(item::explainSql)
                     .singleExecutor(item::executeSingleSql)
                     .infoId(() -> item.connect().getId())
+                    // 补全索引按「库+模式」加载，编辑器的补全作用域必须与之相同
+                    .indexScope(SqlServerDataAdapter.scopeName(item.dbName(), item.schema()))
+                    .indexReady(indexReady(() -> ShellSqlServerQueryUtil.index(item.connect().getId()),
+                            SqlServerDataAdapter.scopeName(item.dbName(), item.schema())))
                     .index(() -> ShellSqlServerQueryUtil.useScope(item.client(),
                             SqlServerDataAdapter.scopeName(item.dbName(), item.schema())))
                     .save(query -> {
@@ -579,6 +592,7 @@ public final class ShellQueryTargets {
                     .explainer(item::explainSql)
                     .singleExecutor(item::executeSingleSql)
                     .infoId(() -> item.connect().getId())
+                    .indexReady(indexReady(() -> ShellMysqlQueryUtil.index(item.connect().getId()), item.dbName()))
                     .index(() -> ShellMysqlQueryUtil.useScope(item.client(), item.dbName()))
                     .save(query -> {
                         query.setDbName(item.dbName());
@@ -666,6 +680,7 @@ public final class ShellQueryTargets {
                     .explainer(item::explainSql)
                     .singleExecutor(item::executeSingleSql)
                     .infoId(() -> item.connect().getId())
+                    .indexReady(indexReady(() -> ShellMariadbQueryUtil.index(item.connect().getId()), item.dbName()))
                     .index(() -> ShellMariadbQueryUtil.useScope(item.client(), item.dbName()))
                     .save(query -> {
                         query.setDbName(item.dbName());
@@ -753,6 +768,8 @@ public final class ShellQueryTargets {
                     .explainer(sql -> item.explainSql(item.client().schemaName(target.schema()), sql))
                     .singleExecutor(sql -> item.executeSingleSql(item.client().schemaName(target.schema()), sql))
                     .infoId(() -> item.connect().getId())
+                    .indexReady(indexReady(() -> ShellH2QueryUtil.index(item.connect().getId()), null))
+                    .index(() -> ShellH2QueryUtil.activateIndex(item.client()))
                     .save(query -> {
                         query.setDbName(item.dbName());
                         query.setSchema(null);
@@ -848,6 +865,8 @@ public final class ShellQueryTargets {
                     .explainer(item::explainSql)
                     .singleExecutor(item::executeSingleSql)
                     .infoId(() -> item.connect().getId())
+                    .indexReady(indexReady(() -> ShellSqliteQueryUtil.index(item.connect().getId()), null))
+                    .index(() -> ShellSqliteQueryUtil.activateIndex(item.client()))
                     .save(query -> {
                         query.setDbName(item.dbName());
                         query.setSchema(null);
@@ -936,6 +955,21 @@ public final class ShellQueryTargets {
                     });
         }
         return null;
+    }
+
+    /**
+     * 构造补全索引就绪判断，库/模式列表与当前作用域都加载完成后才提示
+     *
+     * @param indexSupplier 连接索引
+     * @param scope         补全作用域
+     * @return 就绪判断
+     */
+    private static Supplier<Boolean> indexReady(
+            Supplier<ShellQueryIndex<?, ?, ?, ?, ?, ?, ?>> indexSupplier, String scope) {
+        return () -> {
+            ShellQueryIndex<?, ?, ?, ?, ?, ?, ?> index = indexSupplier.get();
+            return index.isDatabasesLoaded() && index.scopeOf(scope).isLoaded();
+        };
     }
 
     /**
@@ -1061,6 +1095,10 @@ public final class ShellQueryTargets {
         private final DBDialect dialect;
         private final String connectName;
         private final String scope;
+        /**
+         * 补全索引作用域，分层方言为「库+模式」，默认与查询页作用域相同
+         */
+        private String indexScope;
         private Supplier<ShellQueryEditor> editorSupplier;
         private Function<String, DBQueryResults<?>> executor;
         private Function<String, DBQueryResults<?>> explainer;
@@ -1068,6 +1106,7 @@ public final class ShellQueryTargets {
         private Supplier<Object> infoIdSupplier;
         private Function<ShellQuery, Boolean> saveOp;
         private Runnable indexOp;
+        private Supplier<Boolean> indexReadyOp;
         private Function<List<? extends DBColumn>, DBRecord> recordOp;
         private BiConsumer<DBRecord, DBQueryResult> insertOp;
         private BiConsumer<DBRecord, DBQueryResult> updateOp;
@@ -1091,6 +1130,7 @@ public final class ShellQueryTargets {
             this.dialect = dialect;
             this.connectName = connectName;
             this.scope = scope;
+            this.indexScope = scope;
         }
 
         /**
@@ -1160,6 +1200,17 @@ public final class ShellQueryTargets {
         }
 
         /**
+         * 设置补全索引作用域（与查询页作用域不同时使用）
+         *
+         * @param indexScope 补全索引作用域
+         * @return 处理结果
+         */
+        private TargetBuilder indexScope(String indexScope) {
+            this.indexScope = indexScope;
+            return this;
+        }
+
+        /**
          * 获取索引
          *
          * @param indexOp 索引操作
@@ -1167,6 +1218,17 @@ public final class ShellQueryTargets {
          */
         private TargetBuilder index(Runnable indexOp) {
             this.indexOp = indexOp;
+            return this;
+        }
+
+        /**
+         * 设置补全索引就绪判断
+         *
+         * @param indexReadyOp 就绪判断
+         * @return 处理结果
+         */
+        private TargetBuilder indexReady(Supplier<Boolean> indexReadyOp) {
+            this.indexReadyOp = indexReadyOp;
             return this;
         }
 
@@ -1259,7 +1321,7 @@ public final class ShellQueryTargets {
             // 补全索引按连接隔离，编辑器只保存连接标识与作用域，不引用客户端
             Object infoId = this.infoId();
             editor.setConnectId(infoId == null ? null : infoId.toString());
-            editor.setScopeName(this.scope);
+            editor.setScopeName(this.indexScope);
             editor.setTarget(this);
             return editor;
         }
@@ -1269,6 +1331,11 @@ public final class ShellQueryTargets {
             if (this.indexOp != null) {
                 this.indexOp.run();
             }
+        }
+
+        @Override
+        public boolean isIndexReady() {
+            return this.indexReadyOp == null || Boolean.TRUE.equals(this.indexReadyOp.get());
         }
 
         @Override

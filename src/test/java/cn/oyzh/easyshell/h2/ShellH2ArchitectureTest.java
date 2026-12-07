@@ -618,9 +618,9 @@ public class ShellH2ArchitectureTest {
         assertEquals("cn.oyzh.easyshell.trees.h2.view",
                 ShellH2ViewTreeItem.class.getPackageName());
         // 查询分组与查询节点已统一到公共实现，不再有方言专属查询包
-        assertEquals("cn.oyzh.easyshell.trees.db.query",
+        assertEquals("cn.oyzh.easyshell.trees.db.object",
                 ShellDBQueriesTreeItem.class.getPackageName());
-        assertEquals("cn.oyzh.easyshell.trees.db.query",
+        assertEquals("cn.oyzh.easyshell.trees.db.object",
                 ShellDBQueryTreeItem.class.getPackageName());
         assertEquals("cn.oyzh.easyshell.trees.h2.terminal",
                 ShellH2TerminalTreeItem.class.getPackageName());

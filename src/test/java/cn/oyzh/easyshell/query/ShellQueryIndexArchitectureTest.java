@@ -115,7 +115,27 @@ public class ShellQueryIndexArchitectureTest {
         String editor = stripComments(Files.readString(
                 Path.of("src/main/java/cn/oyzh/easyshell/query/ShellQueryEditor.java")));
         assertTrue("编辑器应支持延迟激活补全索引", editor.contains("public void activateIndex()"));
+        assertTrue("编辑器应判断索引是否就绪", editor.contains("public boolean isIndexReady()"));
         assertTrue("编辑器应保存连接标识", editor.contains("setConnectId("));
+        String popup = stripComments(Files.readString(
+                Path.of("src/main/java/cn/oyzh/easyshell/query/ShellDBQueryPromptPopup.java")));
+        assertTrue("索引未就绪时应延迟提示", popup.contains("!shellEditor.isIndexReady()"));
+    }
+
+    /**
+     * H2/SQLite 补全索引在首次补全时激活，且不会重复加载
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void singleScopeDialectsActivateIndexOnFirstPrompt() throws Exception {
+        for (String dialect : List.of("h2", "sqlite")) {
+            Path file = Path.of("src/main/java/cn/oyzh/easyshell/query", dialect,
+                    dialect.equals("h2") ? "ShellH2QueryUtil.java" : "ShellSqliteQueryUtil.java");
+            String source = stripComments(Files.readString(file));
+            assertTrue(file + " 缺少首次补全索引激活入口", source.contains("public static void activateIndex("));
+            assertTrue(file + " 索引激活未做已加载判断", source.contains("index.scopeOf(null).isLoaded()"));
+        }
     }
 
     /**
