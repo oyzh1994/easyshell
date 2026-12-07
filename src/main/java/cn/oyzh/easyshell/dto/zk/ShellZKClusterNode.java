@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.dto.zk;
+import java.util.Locale;
 
 import cn.oyzh.i18n.I18nManager;
 import org.apache.zookeeper.server.quorum.QuorumPeer;
 
-import java.util.Locale;
 
 /**
  * zk集群节点
@@ -76,11 +76,11 @@ public class ShellZKClusterNode {
         this.id = Long.parseLong(serverTxt.substring(7, serverTxt.indexOf("=")));
         this.clientAddr = serverTxt.substring(serverTxt.indexOf(";") + 1);
         if (I18nManager.currentLocale() == Locale.SIMPLIFIED_CHINESE) {
-            this.type = serverTxt.toLowerCase().contains("participant") ? "选举节点" : "观察节点";
+            this.type = serverTxt.toLowerCase(Locale.ROOT).contains("participant") ? "选举节点" : "观察节点";
         } else if (I18nManager.currentLocale() == Locale.TRADITIONAL_CHINESE) {
-            this.type = serverTxt.toLowerCase().contains("participant") ? "選舉節點" : "觀察節點";
+            this.type = serverTxt.toLowerCase(Locale.ROOT).contains("participant") ? "選舉節點" : "觀察節點";
         } else {
-            this.type = serverTxt.toLowerCase().contains("participant") ? "Participant" : "Observer";
+            this.type = serverTxt.toLowerCase(Locale.ROOT).contains("participant") ? "Participant" : "Observer";
         }
     }
 

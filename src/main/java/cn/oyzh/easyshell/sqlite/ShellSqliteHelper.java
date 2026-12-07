@@ -370,7 +370,7 @@ public final class ShellSqliteHelper {
         if (value instanceof byte[] bytes) {
             StringBuilder builder = new StringBuilder("X'");
             for (byte item : bytes) {
-                builder.append(String.format("%02X", item));
+                builder.append(String.format(Locale.ROOT, "%02X", item));
             }
             return builder.append("'").toString();
         }
@@ -466,7 +466,7 @@ public final class ShellSqliteHelper {
      */
     private static void appendRow(StringBuilder builder, List<String> values, int[] widths) {
         for (int index = 0; index < values.size(); index++) {
-            builder.append(String.format("%-" + (widths[index] + 2) + "s", values.get(index)));
+            builder.append(String.format(Locale.ROOT, "%-" + (widths[index] + 2) + "s", values.get(index)));
         }
         builder.append(System.lineSeparator());
     }

@@ -17,6 +17,7 @@ import cn.oyzh.i18n.I18nHelper;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 
 /**
@@ -322,7 +323,7 @@ public class SqlServerRoutineParam extends DBObject implements DBRoutineParam {
                 this.setSize(Integer.parseInt(sub1));
             }
         }
-        this.setType(type.toUpperCase());
+        this.setType(type.toUpperCase(Locale.ROOT));
     }
 
     // public boolean supportDigits() {

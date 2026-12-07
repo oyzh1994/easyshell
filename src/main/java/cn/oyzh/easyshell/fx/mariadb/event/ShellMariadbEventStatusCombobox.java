@@ -1,4 +1,5 @@
 package cn.oyzh.easyshell.fx.mariadb.event;
+import java.util.Locale;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
@@ -31,7 +32,7 @@ public class ShellMariadbEventStatusCombobox extends FXComboBox<String> {
             } else if (StringUtil.equalsIgnoreCase(val, "REPLICA_SIDE_DISABLED")) {
                 this.select(2);
             } else {
-                super.select(val.toUpperCase());
+                super.select(val.toUpperCase(Locale.ROOT));
             }
         } else {
             super.clearSelection();

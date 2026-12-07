@@ -36,6 +36,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -111,8 +112,8 @@ public class MariadbClientIntegrationTest {
      */
     @Test
     public void endToEndMariaDbLifecycle() {
-        assertTrue(client.selectVersion().toLowerCase().contains("mariadb"));
-        assertTrue(client.selectProduct().toLowerCase().contains("mariadb"));
+        assertTrue(client.selectVersion().toLowerCase(Locale.ROOT).contains("mariadb"));
+        assertTrue(client.selectProduct().toLowerCase(Locale.ROOT).contains("mariadb"));
 
         MariadbDatabase database = new MariadbDatabase();
         database.setName(DB_NAME);

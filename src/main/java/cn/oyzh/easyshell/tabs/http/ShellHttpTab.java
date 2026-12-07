@@ -12,6 +12,7 @@ import cn.oyzh.fx.plus.util.FXUtil;
 import javafx.scene.Cursor;
 
 import java.util.function.Supplier;
+import java.util.Locale;
 
 /**
  * HTTP 工作区标签页。
@@ -25,7 +26,7 @@ public class ShellHttpTab extends ShellConnectTab implements LLMTabCapability {
 
     @Override
     protected String getTabTitle() {
-        return this.shellConnect().getName() + "(" + this.shellConnect().getType().toUpperCase() + ")";
+        return this.shellConnect().getName() + "(" + this.shellConnect().getType().toUpperCase(Locale.ROOT) + ")";
     }
 
     /**

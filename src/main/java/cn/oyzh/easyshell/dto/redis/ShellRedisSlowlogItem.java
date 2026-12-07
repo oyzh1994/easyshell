@@ -161,7 +161,7 @@ public class ShellRedisSlowlogItem {
         item.setExecutionTime(slowlog.getExecutionTime());
         item.setClientHost(slowlog.getClientIpPort());
         item.setCommand(StringUtil.join(" ", slowlog.getArgs()));
-        item.setTimeStamp(Const.DATE_FORMAT.format(slowlog.getTimeStamp() * 1000));
+        item.setTimeStamp(Const.DATE_TIME_FORMAT.format(slowlog.getTimeStamp() * 1000));
         return item;
     }
 }

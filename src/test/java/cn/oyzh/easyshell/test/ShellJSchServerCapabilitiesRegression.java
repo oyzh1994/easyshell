@@ -13,6 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 /**
@@ -123,7 +124,7 @@ public final class ShellJSchServerCapabilitiesRegression {
         String gpu = client.sshExec().gpu_info();
         requireInfoText("gpu", gpu);
         String display = client.exec("pcidump -v 2>/dev/null | grep 'Class: 03 Display'");
-        boolean hasDisplay = display != null && !display.isBlank() && !display.toLowerCase().contains("not found");
+        boolean hasDisplay = display != null && !display.isBlank() && !display.toLowerCase(Locale.ROOT).contains("not found");
         require(!hasDisplay || !gpu.equals("N/A"), "OpenBSD display device was found but gpu information is unavailable");
 
         List<ShellSSHDiskInfo> disks = client.sshExec().disk_info();
@@ -160,8 +161,8 @@ public final class ShellJSchServerCapabilitiesRegression {
      */
     private static void requireInfoText(String name, String output) {
         require(output != null && !output.isBlank(), name + " information is blank");
-        require(!output.toLowerCase().contains("not found"), name + " command is unavailable: " + output);
-        require(!output.toLowerCase().contains("invalid"), name + " command failed: " + output);
+        require(!output.toLowerCase(Locale.ROOT).contains("not found"), name + " command is unavailable: " + output);
+        require(!output.toLowerCase(Locale.ROOT).contains("invalid"), name + " command failed: " + output);
     }
 
     /**

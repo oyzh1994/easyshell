@@ -14,6 +14,7 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketException;
 import java.util.Collections;
+import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -211,7 +212,7 @@ public final class ShellRDPProxyTunnel implements AutoCloseable {
             }
         }
         if (code != 0xd0) {
-            throw new IOException(String.format("Unexpected X.224 response code: 0x%02x", code));
+            throw new IOException(String.format(Locale.ROOT, "Unexpected X.224 response code: 0x%02x", code));
         }
     }
 

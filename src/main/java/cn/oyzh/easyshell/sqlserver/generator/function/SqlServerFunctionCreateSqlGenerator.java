@@ -12,6 +12,7 @@ import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
  * SqlServer创建函数SQL生成器
@@ -44,7 +45,7 @@ public class SqlServerFunctionCreateSqlGenerator extends DBSqlGenerator {
         StringUtil.deleteLast(this.sqlBuilder, ",");
         this.sqlBuilder.append("\n)\nRETURNS ").append(this.returnType(function));
         if (StringUtil.isNotBlank(function.getSecurityType())) {
-            String securityType = function.getSecurityType().trim().toUpperCase();
+            String securityType = function.getSecurityType().trim().toUpperCase(Locale.ROOT);
             if (securityType.contains("OWNER") || securityType.contains("DEFINER")) {
                 this.sqlBuilder.append("\nWITH EXECUTE AS OWNER");
             } else if (securityType.contains("SELF")) {

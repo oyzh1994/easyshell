@@ -54,6 +54,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
@@ -228,7 +229,7 @@ public class PostgresqlDataWorkflowUiIntegrationTest {
                 String content = Files.readString(file);
                 if ("sql".equals(format)) {
                     assertTrue(format + " export misses table name: " + content,
-                            content.toLowerCase().contains(TABLE));
+                            content.toLowerCase(Locale.ROOT).contains(TABLE));
                 }
                 assertTrue(format + " export misses fixture value: " + content, content.contains("alpha-value"));
             }

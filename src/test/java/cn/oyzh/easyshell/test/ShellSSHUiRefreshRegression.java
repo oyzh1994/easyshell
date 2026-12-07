@@ -13,6 +13,7 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
@@ -190,7 +191,7 @@ public class ShellSSHUiRefreshRegression extends Application {
      * @return 是否满足条件
      */
     private static boolean containsBanner(String output) {
-        String value = output.toLowerCase();
+        String value = output.toLowerCase(Locale.ROOT);
         return value.contains("welcome to") || value.contains("system information")
                 || value.contains("last login") || value.contains("ubuntu")
                 || value.contains("uos") || value.contains("documentation")

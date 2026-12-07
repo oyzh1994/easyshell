@@ -11,6 +11,7 @@ import cn.oyzh.easyshell.db.base.ShellDBColumnBase;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.Objects;
+import java.util.Locale;
 
 /**
  * 达梦数据库字段信息
@@ -97,8 +98,8 @@ public class DamengColumn extends ShellDBColumnBase implements DBColumn, ObjectC
             return false;
         }
         return DBColumnFieldManager.fieldNames(this.getDialect()).stream()
-                .noneMatch(type -> Objects.equals(type.trim().toUpperCase(),
-                        this.getType().trim().toUpperCase()));
+                .noneMatch(type -> Objects.equals(type.trim().toUpperCase(Locale.ROOT),
+                        this.getType().trim().toUpperCase(Locale.ROOT)));
     }
 
 //    /**

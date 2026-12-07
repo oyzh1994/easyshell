@@ -14,6 +14,7 @@ import org.apache.zookeeper.data.Stat;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 
 
@@ -368,7 +369,7 @@ public class ShellZKNode implements Comparable<ShellZKNode> {
      */
     public List<ShellZKACL> getACLByType(String type) {
         if (!this.aclEmpty()) {
-            type = type.toLowerCase();
+            type = type.toLowerCase(Locale.ROOT);
             List<ShellZKACL> aclList = new ArrayList<>(12);
             for (ShellZKACL acl : this.acl()) {
                 if (acl.schemeVal().equals(type)) {

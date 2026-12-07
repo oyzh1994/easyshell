@@ -37,6 +37,7 @@ import java.io.FilterOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.Locale;
 import java.util.Vector;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Semaphore;
@@ -378,7 +379,7 @@ public class ShellSFTPClient extends ShellBaseSSHClient implements ShellFileClie
         while (current != null) {
             String message = current.getMessage();
             if (message != null) {
-                String value = message.toLowerCase();
+                String value = message.toLowerCase(Locale.ROOT);
                 if (value.contains("session is down")
                         || value.contains("session is not connected")
                         || value.contains("session is disconnected")

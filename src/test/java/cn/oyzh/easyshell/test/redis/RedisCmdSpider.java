@@ -19,6 +19,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 /**
@@ -66,7 +67,7 @@ public class RedisCmdSpider {
                 for (Element article : articles) {
                     // System.out.println(article);
                     String attr = article.attr("data-name");
-                    if (cmdName.toUpperCase().equalsIgnoreCase(attr)) {
+                    if (cmdName.toUpperCase(Locale.ROOT).equalsIgnoreCase(attr)) {
                         Elements p = article.getElementsByTag("p");
                         String text = p.text();
                         command.setDesc(text);

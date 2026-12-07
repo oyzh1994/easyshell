@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.mariadb.generator.event;
 
+import java.util.Locale;
+
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
@@ -96,7 +98,7 @@ public class MariadbEventSqlGenerator extends DBSqlGenerator {
         if (StringUtil.containsIgnoreCase(status, "SLAVE")) {
             return "DISABLE ON SLAVE";
         }
-        return status.toUpperCase();
+        return status.toUpperCase(Locale.ROOT);
     }
 
     /**

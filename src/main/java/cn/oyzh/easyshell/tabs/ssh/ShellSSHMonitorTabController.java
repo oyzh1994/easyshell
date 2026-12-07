@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.tabs.ssh;
 
+import java.util.Locale;
+
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ExecutorUtil;
 import cn.oyzh.common.thread.TaskManager;
@@ -91,7 +93,7 @@ public class ShellSSHMonitorTabController extends SubTabController {
     /**
      * 日期格式化
      */
-    private final SimpleDateFormat dateFormat = new SimpleDateFormat("HH:mm:ss");
+    private final SimpleDateFormat dateFormat = new SimpleDateFormat("HH:mm:ss", Locale.ROOT);
 
     /**
      * 执行初始化

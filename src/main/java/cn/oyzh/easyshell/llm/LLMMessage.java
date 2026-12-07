@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.llm;
 
+import java.util.Locale;
+
 import cn.oyzh.common.util.UUIDUtil;
 import cn.oyzh.fx.plus.util.FXUtil;
 import javafx.beans.property.BooleanProperty;
@@ -18,7 +20,7 @@ import java.util.Map;
 
 public class LLMMessage {
 
-    private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+    private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss", Locale.ROOT);
 
     private final LLMMessageType type;
 

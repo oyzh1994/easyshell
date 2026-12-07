@@ -24,6 +24,7 @@ import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Db2数据导入助手
@@ -165,7 +166,7 @@ public class ShellDb2DataImportHelper {
                 return "FALSE";
             }
         }
-        String type = column.getType() == null ? "" : column.getType().toUpperCase();
+        String type = column.getType() == null ? "" : column.getType().toUpperCase(Locale.ROOT);
         if (isIntervalYm(type)) {
             return "INTERVAL " + DBUtil.wrapString(value.toString(), DBDialect.DB2) + " YEAR TO MONTH";
         }
@@ -244,7 +245,7 @@ public class ShellDb2DataImportHelper {
      * @return 结果字符串
      */
     private static String timestampLiteral(LocalDateTime value) {
-        return "TO_TIMESTAMP('" + value.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS"))
+        return "TO_TIMESTAMP('" + value.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS", Locale.ROOT))
                 + "','YYYY-MM-DD HH24:MI:SS.FF6')";
     }
 
@@ -255,7 +256,7 @@ public class ShellDb2DataImportHelper {
      * @return 结果字符串
      */
     private static String timestampTzLiteral(OffsetDateTime value) {
-        return "TO_TIMESTAMP_TZ('" + value.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSSXXX"))
+        return "TO_TIMESTAMP_TZ('" + value.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSSXXX", Locale.ROOT))
                 + "','YYYY-MM-DD HH24:MI:SS.FF6TZH:TZM')";
     }
 
@@ -267,7 +268,7 @@ public class ShellDb2DataImportHelper {
      */
     private static boolean isTimestampTz(Db2Column column) {
         String type = column.getType();
-        return type != null && type.toUpperCase().contains("WITH TIME ZONE");
+        return type != null && type.toUpperCase(Locale.ROOT).contains("WITH TIME ZONE");
     }
 
     /**
@@ -330,15 +331,15 @@ public class ShellDb2DataImportHelper {
     private static OffsetDateTime parseOffsetDateTime(String value, String dateFormat) {
         List<DateTimeFormatter> formatters = new ArrayList<>();
         formatters.add(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
-        formatters.add(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS XXX"));
-        formatters.add(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS XXX"));
-        formatters.add(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss XXX"));
-        formatters.add(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSSXXX"));
-        formatters.add(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSXXX"));
-        formatters.add(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ssXXX"));
+        formatters.add(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS XXX", Locale.ROOT));
+        formatters.add(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS XXX", Locale.ROOT));
+        formatters.add(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss XXX", Locale.ROOT));
+        formatters.add(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSSXXX", Locale.ROOT));
+        formatters.add(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSXXX", Locale.ROOT));
+        formatters.add(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ssXXX", Locale.ROOT));
         if (StringUtil.isNotBlank(dateFormat)
                 && !dateFormat.contains("X") && !dateFormat.contains("Z")) {
-            formatters.add(DateTimeFormatter.ofPattern(dateFormat + " XXX"));
+            formatters.add(DateTimeFormatter.ofPattern(dateFormat + " XXX", Locale.ROOT));
         }
         for (DateTimeFormatter formatter : formatters) {
             try {
@@ -360,9 +361,9 @@ public class ShellDb2DataImportHelper {
     private static LocalDateTime parseLocalDateTime(String value, String dateFormat) throws ParseException {
         List<DateTimeFormatter> formatters = new ArrayList<>();
         formatters.add(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
-        formatters.add(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS"));
-        formatters.add(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS"));
-        formatters.add(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        formatters.add(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS", Locale.ROOT));
+        formatters.add(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS", Locale.ROOT));
+        formatters.add(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss", Locale.ROOT));
         for (DateTimeFormatter formatter : formatters) {
             try {
                 return LocalDateTime.parse(value, formatter);

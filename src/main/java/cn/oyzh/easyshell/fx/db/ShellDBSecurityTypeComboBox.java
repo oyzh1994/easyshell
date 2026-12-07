@@ -5,6 +5,7 @@ import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * 数据库安全类型下拉框
@@ -105,7 +106,7 @@ public class ShellDBSecurityTypeComboBox extends FXComboBox<String> {
     @Override
     public void select(String obj) {
         if (obj != null) {
-            String value = obj.toUpperCase();
+            String value = obj.toUpperCase(Locale.ROOT);
             // SQLServer：INVOKER 映射为 CALLER，DEFINER 映射为 OWNER
             if (this.dialect == DBDialect.SQLSERVER) {
                 if ("INVOKER".equals(value)) {

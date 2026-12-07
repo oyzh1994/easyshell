@@ -1,4 +1,5 @@
 package cn.oyzh.easyshell.llm.session;
+import java.util.Locale;
 
 import org.junit.Test;
 
@@ -29,7 +30,7 @@ public class LLMSessionContextTest {
         assertTrue(prompt.contains("user: root"));
         assertTrue(prompt.contains("defaultTarget: the currently bound ssh session"));
         assertTrue(prompt.contains("Do not infer the target from timezone"));
-        assertFalse(prompt.toLowerCase().contains("password"));
+        assertFalse(prompt.toLowerCase(Locale.ROOT).contains("password"));
     }
 
     /**

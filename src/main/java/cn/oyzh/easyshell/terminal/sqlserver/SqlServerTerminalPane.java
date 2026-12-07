@@ -22,6 +22,7 @@ import cn.oyzh.fx.terminal.util.TerminalUtil;
 import javafx.scene.text.Font;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
  * SqlServer终端文本域
@@ -598,7 +599,7 @@ public class SqlServerTerminalPane extends DBTerminalPane {
 
         // header
         for (int i = 0; i < colCount; i++) {
-            sb.append(String.format("%-" + (colWidths[i] + 2) + "s", columns.get(i).getName()));
+            sb.append(String.format(Locale.ROOT, "%-" + (colWidths[i] + 2) + "s", columns.get(i).getName()));
         }
         sb.append(this.lineEndingText());
 
@@ -614,7 +615,7 @@ public class SqlServerTerminalPane extends DBTerminalPane {
             for (int i = 0; i < colCount; i++) {
                 Object val = record.getValue(columns.get(i).getName());
                 String str = val == null ? "NULL" : val.toString();
-                sb.append(String.format("%-" + (colWidths[i] + 2) + "s", str));
+                sb.append(String.format(Locale.ROOT, "%-" + (colWidths[i] + 2) + "s", str));
             }
             sb.append(this.lineEndingText());
         }
@@ -663,7 +664,7 @@ public class SqlServerTerminalPane extends DBTerminalPane {
                 String name = columns.get(j).getName();
                 Object val = record.getValue(name);
                 String str = val == null ? "NULL" : val.toString();
-                sb.append(String.format("%-" + nameWidth + "s | %s", name, str));
+                sb.append(String.format(Locale.ROOT, "%-" + nameWidth + "s | %s", name, str));
                 sb.append(this.lineEndingText());
             }
         }

@@ -173,7 +173,7 @@ public class ShellRedisKeyTTLController extends StageController {
             if (ttl <= -1) {
                 this.expirePreview.setText(I18nHelper.neverExpire());
             } else {
-                this.expirePreview.setText(Const.DATE_FORMAT.format(new Date(this.showTime + ttl * 1000)));
+                this.expirePreview.setText(Const.DATE_TIME_FORMAT.format(new Date(this.showTime + ttl * 1000)));
             }
         });
         super.bindListeners();
@@ -193,7 +193,7 @@ public class ShellRedisKeyTTLController extends StageController {
             this.expirePreview.setText(I18nHelper.neverExpire());
         } else {
             this.ttl.setValue(ttl);
-            this.expirePreview.setText(Const.DATE_FORMAT.format(new Date(System.currentTimeMillis() + ttl * 1000)));
+            this.expirePreview.setText(Const.DATE_TIME_FORMAT.format(new Date(System.currentTimeMillis() + ttl * 1000)));
         }
     }
 

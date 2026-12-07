@@ -30,6 +30,7 @@ import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -240,7 +241,7 @@ public class ShellOracleDataImportHandler extends DBDataImportHandler<String> {
      */
     private boolean requiresBindingImport(DBColumns<OracleColumn> columns) {
         for (OracleColumn column : columns) {
-            String type = column.getType() == null ? "" : column.getType().toUpperCase();
+            String type = column.getType() == null ? "" : column.getType().toUpperCase(Locale.ROOT);
             if (column.supportText() || column.supportBinary() || column.isComplexType()
                     || column.supportJson() || "VECTOR".equals(type)
                     || type.contains("INTERVAL") || column.supportTimestamp()
@@ -266,7 +267,7 @@ public class ShellOracleDataImportHandler extends DBDataImportHandler<String> {
         if (text.isEmpty()) {
             return null;
         }
-        String type = column.getType() == null ? "" : column.getType().toUpperCase();
+        String type = column.getType() == null ? "" : column.getType().toUpperCase(Locale.ROOT);
         if (column.supportBinary()) {
             return value instanceof byte[] bytes ? bytes
                     : HexUtil.decodeHexStr(text.replaceFirst("^(?i)0x", ""));

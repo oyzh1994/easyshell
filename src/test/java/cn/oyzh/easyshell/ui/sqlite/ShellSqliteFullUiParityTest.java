@@ -29,6 +29,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -737,7 +738,7 @@ public class ShellSqliteFullUiParityTest {
      */
     private String key(String resource) {
         String value = resource.substring(1).replace('/', '-').replace(".fxml", "");
-        return value.replace("sqlite-", "").replace("shellSqlite", "").toLowerCase();
+        return value.replace("sqlite-", "").replace("shellSqlite", "").toLowerCase(Locale.ROOT);
     }
 
     private record LoadedPage(Parent root, int width, int height) {

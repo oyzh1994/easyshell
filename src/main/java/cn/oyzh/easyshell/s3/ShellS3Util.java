@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.s3;
 
+import java.util.Locale;
+
 import cn.oyzh.common.security.SHA256Util;
 import cn.oyzh.common.util.HexUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -446,7 +448,7 @@ public class ShellS3Util {
         String version = "2019-01-16";
         Instant now = Instant.now();
         String timestamp = String.valueOf(now.getEpochSecond());
-        String date = DateTimeFormatter.ofPattern("yyyy-MM-dd").withZone(ZoneOffset.UTC).format(now);
+        String date = DateTimeFormatter.ofPattern("yyyy-MM-dd", Locale.ROOT).withZone(ZoneOffset.UTC).format(now);
         String payload = "{}";
 
         String canonicalHeaders = "content-type:application/json; charset=utf-8\nhost:" + endpoint + "\n";

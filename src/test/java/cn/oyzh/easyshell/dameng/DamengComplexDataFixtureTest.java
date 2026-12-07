@@ -21,6 +21,7 @@ import java.net.Socket;
 import java.time.OffsetDateTime;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
@@ -220,14 +221,14 @@ public class DamengComplexDataFixtureTest {
         values.put("C_BLOB", new byte[]{(byte) index, 0x20, 0x30, 0x40});
         values.put("C_IMAGE", ("IMAGE-" + index).getBytes());
         values.put("C_LONGVARBINARY", ("LONGVARBINARY-" + index).getBytes());
-        values.put("C_DATE", java.sql.Date.valueOf("2026-11-" + String.format("%02d", index)));
-        values.put("C_TIME", java.sql.Time.valueOf(String.format("%02d:%02d:%02d",
+        values.put("C_DATE", java.sql.Date.valueOf("2026-11-" + String.format(Locale.ROOT, "%02d", index)));
+        values.put("C_TIME", java.sql.Time.valueOf(String.format(Locale.ROOT, "%02d:%02d:%02d",
                 8 + index, index * 2, index)));
-        values.put("C_DATETIME", java.sql.Timestamp.valueOf(String.format(
+        values.put("C_DATETIME", java.sql.Timestamp.valueOf(String.format(Locale.ROOT,
                 "2026-11-%02d 10:%02d:%02d", index, index, index)));
-        values.put("C_TIMESTAMP", java.sql.Timestamp.valueOf(String.format(
+        values.put("C_TIMESTAMP", java.sql.Timestamp.valueOf(String.format(Locale.ROOT,
                 "2026-12-%02d 11:%02d:%02d", index, index, index)));
-        values.put("C_TIMESTAMP_TZ", OffsetDateTime.parse(String.format(
+        values.put("C_TIMESTAMP_TZ", OffsetDateTime.parse(String.format(Locale.ROOT,
                 "2026-12-%02dT11:%02d:%02d+08:00", index, index, index)));
         values.put("C_INTERVAL_YM", "INTERVAL '" + index + "-" + index + "' YEAR TO MONTH");
         values.put("C_INTERVAL_DS", "INTERVAL '" + index

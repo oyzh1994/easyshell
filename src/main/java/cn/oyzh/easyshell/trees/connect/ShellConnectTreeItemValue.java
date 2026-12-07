@@ -11,6 +11,7 @@ import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import javafx.scene.paint.Color;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
  * shell连接节点值
@@ -59,7 +60,7 @@ public class ShellConnectTreeItemValue extends RichTreeItemValue {
             }
         }
         if (this.setting.isConnectShowType()) {
-            sb.append("@").append(type.toUpperCase());
+            sb.append("@").append(type.toUpperCase(Locale.ROOT));
         }
         if (sb.toString().startsWith("@")) {
             return sb.substring(1);

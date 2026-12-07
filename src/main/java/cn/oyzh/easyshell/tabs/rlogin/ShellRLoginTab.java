@@ -1,4 +1,5 @@
 package cn.oyzh.easyshell.tabs.rlogin;
+import java.util.Locale;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.fx.ShellOsTypeComboBox;
@@ -53,7 +54,7 @@ public class ShellRLoginTab extends ShellTermTab {
 
     @Override
     protected String getTabTitle() {
-        return this.controller().shellConnect().getName() + "(" + this.shellConnect().getType().toUpperCase() + ")";
+        return this.controller().shellConnect().getName() + "(" + this.shellConnect().getType().toUpperCase(Locale.ROOT) + ")";
     }
 
     @Override

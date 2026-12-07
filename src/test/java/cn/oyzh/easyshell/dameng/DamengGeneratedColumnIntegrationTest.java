@@ -24,6 +24,7 @@ import org.junit.Test;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.util.List;
+import java.util.Locale;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -101,7 +102,7 @@ public class DamengGeneratedColumnIntegrationTest {
         assertTrue(selected.isGenerated());
         assertTrue(selected.isVirtual());
         assertTrue(selected.getGeneratedExpression(),
-                selected.getGeneratedExpression().toUpperCase().contains("CONCAT"));
+                selected.getGeneratedExpression().toUpperCase(Locale.ROOT).contains("CONCAT"));
 
         DamengRecord record = new DamengRecord(selectColumns(tableName));
         record.putValue("ID", 1L);
@@ -121,7 +122,7 @@ public class DamengGeneratedColumnIntegrationTest {
         selected.setChanged(true);
         alterColumn(tableName, selected);
         selected = selectedColumn(tableName, "GENERATED_VALUE");
-        assertTrue(selected.getGeneratedExpression().toUpperCase().contains("UPPER"));
+        assertTrue(selected.getGeneratedExpression().toUpperCase(Locale.ROOT).contains("UPPER"));
         assertEquals("ALPHA", selectRecords(tableName).getFirst()
                 .getValue("GENERATED_VALUE").toString());
     }

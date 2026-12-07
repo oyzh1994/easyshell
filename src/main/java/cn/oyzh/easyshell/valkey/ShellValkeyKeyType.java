@@ -1,4 +1,5 @@
 package cn.oyzh.easyshell.valkey;
+import java.util.Locale;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.i18n.I18nHelper;
@@ -90,7 +91,7 @@ public enum ShellValkeyKeyType {
      */
     public static ShellValkeyKeyType valueOfType(String type) {
         if (StringUtil.isNotBlank(type)) {
-            return switch (type.toLowerCase()) {
+            return switch (type.toLowerCase(Locale.ROOT)) {
                 case "string", "bitmap", "hyperloglog", "hylog" -> STRING;
                 case "set" -> SET;
                 case "zset", "geo" -> ZSET;

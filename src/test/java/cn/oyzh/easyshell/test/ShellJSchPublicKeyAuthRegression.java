@@ -23,6 +23,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 
@@ -254,7 +255,7 @@ public final class ShellJSchPublicKeyAuthRegression {
         Set<String> algorithms = new LinkedHashSet<>();
         for (String line : output.replace(',', '\n').split("\\R")) {
             String value = line.trim();
-            if (!value.isEmpty() && !value.toLowerCase().contains("pubkeyacceptedalgorithms")) {
+            if (!value.isEmpty() && !value.toLowerCase(Locale.ROOT).contains("pubkeyacceptedalgorithms")) {
                 algorithms.add(value);
             }
         }

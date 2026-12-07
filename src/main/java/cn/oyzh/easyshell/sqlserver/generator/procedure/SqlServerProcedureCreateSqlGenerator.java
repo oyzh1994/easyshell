@@ -12,6 +12,7 @@ import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
  * SqlServer创建存储过程SQL生成器
@@ -41,7 +42,7 @@ public class SqlServerProcedureCreateSqlGenerator extends DBSqlGenerator {
             StringUtil.deleteLast(this.sqlBuilder, ",");
         }
         if (StringUtil.isNotBlank(procedure.getSecurityType())) {
-            String securityType = procedure.getSecurityType().trim().toUpperCase();
+            String securityType = procedure.getSecurityType().trim().toUpperCase(Locale.ROOT);
             if (securityType.contains("OWNER") || securityType.contains("DEFINER")) {
                 this.sqlBuilder.append("\nWITH EXECUTE AS OWNER");
             } else if (securityType.contains("SELF")) {

@@ -64,6 +64,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
 import java.util.concurrent.CountDownLatch;
@@ -171,7 +172,7 @@ public class OracleComplexDataIntegrationTest {
                 selectedMode == null || selectedMode.isBlank()
                         || List.of(selectedMode.split(",")).contains(this.mode));
         ShellOracleColumnUtil.init();
-        String suffix = Long.toUnsignedString(System.nanoTime(), 36).toUpperCase();
+        String suffix = Long.toUnsignedString(System.nanoTime(), 36).toUpperCase(Locale.ROOT);
         String prefix = "11g".equals(this.mode) ? "E11" : "E23";
         this.sourceSchema = prefix + "S" + suffix;
         this.targetSchema = prefix + "T" + suffix;

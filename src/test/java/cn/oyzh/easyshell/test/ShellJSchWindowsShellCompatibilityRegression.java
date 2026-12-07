@@ -14,6 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 
@@ -375,7 +376,7 @@ public final class ShellJSchWindowsShellCompatibilityRegression {
      * @return 是否满足条件
      */
     private static boolean isCommandMissing(String output) {
-        String value = output.toLowerCase();
+        String value = output.toLowerCase(Locale.ROOT);
         return value.contains("not recognized") || value.contains("not found")
                 || value.contains("不是内部或外部命令") || value.contains("无法找到文件")
                 || value.contains("找不到文件") || value.contains("commandnotfoundexception");
@@ -391,7 +392,7 @@ public final class ShellJSchWindowsShellCompatibilityRegression {
         if (output == null) {
             return false;
         }
-        String value = output.toLowerCase();
+        String value = output.toLowerCase(Locale.ROOT);
         return value.contains("failed to connect to the docker api")
                 || value.contains("is the docker daemon running")
                 || value.contains("cannot connect to the docker daemon")

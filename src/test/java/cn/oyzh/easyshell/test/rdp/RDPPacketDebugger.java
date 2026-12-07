@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.test.rdp;
 
 import java.io.*;
+import java.util.Locale;
 
 /**
  * RDP 包调试工具 - 用于分析发送/接收的数据
@@ -35,12 +36,12 @@ public class RDPPacketDebugger {
         
         for (int i = 0; i < length; i += BYTES_PER_LINE) {
             // 偏移量
-            sb.append(String.format("%04X: ", offset + i));
+            sb.append(String.format(Locale.ROOT, "%04X: ", offset + i));
             
             // Hex 值
             for (int j = 0; j < BYTES_PER_LINE; j++) {
                 if (i + j < length) {
-                    sb.append(String.format("%02X ", data[offset + i + j] & 0xFF));
+                    sb.append(String.format(Locale.ROOT, "%02X ", data[offset + i + j] & 0xFF));
                 } else {
                     sb.append("   ");
                 }

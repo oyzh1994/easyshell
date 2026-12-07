@@ -25,6 +25,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -289,7 +290,7 @@ public class ShellRedisDataLiveTest {
                     c == 9 || c == 10 || c == 13 || c >= 0x20);
         }
         String text = new String(xml, UTF8);
-        assertTrue("二进制值应编码为 0x'hex'", text.toLowerCase().contains("0x'000102ff800a0d0900'"));
+        assertTrue("二进制值应编码为 0x'hex'", text.toLowerCase(Locale.ROOT).contains("0x'000102ff800a0d0900'"));
 
         this.client.del(SRC_DB, key);
         ShellRedisDataImportHandler handler = new ShellRedisDataImportHandler();

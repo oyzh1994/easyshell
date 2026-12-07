@@ -12,6 +12,7 @@ import java.io.ByteArrayOutputStream;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Locale;
 import java.util.zip.GZIPOutputStream;
 import java.util.Map;
 import java.util.concurrent.Executors;
@@ -165,7 +166,7 @@ public class ShellHttpMockServer implements AutoCloseable {
      */
     private void uploadForm(HttpExchange exchange) throws IOException {
         String contentType = first(exchange.getRequestHeaders(), "Content-Type");
-        if (contentType == null || !contentType.toLowerCase().contains("multipart/form-data")) {
+        if (contentType == null || !contentType.toLowerCase(Locale.ROOT).contains("multipart/form-data")) {
             this.json(exchange, 400, Map.of("message", "multipart/form-data required"));
             return;
         }
@@ -215,7 +216,7 @@ public class ShellHttpMockServer implements AutoCloseable {
                 file.put("size", content.getBytes(StandardCharsets.ISO_8859_1).length);
                 String fileType = null;
                 for (String line : headers.split("\r\n")) {
-                    if (line.toLowerCase().startsWith("content-type:")) {
+                    if (line.toLowerCase(Locale.ROOT).startsWith("content-type:")) {
                         fileType = line.substring("content-type:".length()).trim();
                     }
                 }
@@ -512,7 +513,7 @@ public class ShellHttpMockServer implements AutoCloseable {
                     .digest(value.getBytes(StandardCharsets.UTF_8));
             StringBuilder builder = new StringBuilder();
             for (byte b : bytes) {
-                builder.append(String.format(java.util.Locale.ROOT, "%02x", b & 0xff));
+                builder.append(String.format(Locale.ROOT, "%02x", b & 0xff));
             }
             return builder.toString();
         } catch (Exception ex) {

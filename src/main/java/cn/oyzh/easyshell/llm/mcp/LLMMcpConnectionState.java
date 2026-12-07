@@ -1,4 +1,5 @@
 package cn.oyzh.easyshell.llm.mcp;
+import java.util.Locale;
 
 import cn.oyzh.i18n.I18nResourceBundle;
 
@@ -28,7 +29,7 @@ public enum LLMMcpConnectionState {
         return switch (this) {
             case UNKNOWN -> I18nResourceBundle.i18nString("shell.llm.mcp.connection.unknown");
             case CHECKING -> I18nResourceBundle.i18nString("shell.llm.mcp.connection.checking");
-            case CONNECTED -> String.format(
+            case CONNECTED -> String.format(Locale.ROOT,
                     I18nResourceBundle.i18nString("shell.llm.mcp.connection.connected"), toolCount);
             case FAILED -> I18nResourceBundle.i18nString("shell.llm.mcp.connection.failed");
         };

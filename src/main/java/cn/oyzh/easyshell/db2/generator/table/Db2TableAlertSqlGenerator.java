@@ -24,6 +24,7 @@ import cn.oyzh.fx.db.util.DBUtil;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -602,7 +603,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
      */
     protected static String autoIncrementObjectName(String tableName, String columnName, String suffix) {
         String raw = tableName + "_" + columnName;
-        String normalized = raw.toUpperCase().replaceAll("[^A-Z0-9_$#]", "_");
+        String normalized = raw.toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9_$#]", "_");
         int maxBaseLength = 128 - suffix.length() - 1;
         return normalized.substring(0, Math.min(normalized.length(), maxBaseLength)) + "_" + suffix;
     }

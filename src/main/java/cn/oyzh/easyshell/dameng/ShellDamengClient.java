@@ -120,6 +120,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
@@ -1532,16 +1533,16 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             if (column != null && StringUtil.startWithIgnoreCase(column.getType(), "CLASS")
                     && StringUtil.isNotBlank(typeName)) {
                 // ALL_TAB_COLUMNS对用户自定义类型只返回内部CLASS编号。
-                column.typeProperty().set(typeName.toUpperCase());
+                column.typeProperty().set(typeName.toUpperCase(Locale.ROOT));
             }
             if (column != null && isIdentity) {
                 column.setAutoIncrement(isIdentity);
                 if (!isView) {
                     try {
                         String ddl = this.showCreateTable(this.table(null, schema, name));
-                        if (ddl.toUpperCase().contains("IDENTITY")) {
+                        if (ddl.toUpperCase(Locale.ROOT).contains("IDENTITY")) {
                             column.setAutoIncrementType("IDENTITY");
-                        } else if (ddl.toUpperCase().contains("AUTO_INCREMENT")) {
+                        } else if (ddl.toUpperCase(Locale.ROOT).contains("AUTO_INCREMENT")) {
                             column.setAutoIncrementType("AUTO_INCREMENT");
                         }
                     } catch (Exception ex) {
@@ -1741,8 +1742,8 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                     foreignKey = new DamengForeignKey();
                     foreignKey.setName(fkName);
                     foreignKey.setTableName(fkTableName);
-                    foreignKey.setUpdatePolicy(updateRule == null ? null : updateRule.toUpperCase());
-                    foreignKey.setDeletePolicy(deleteRule == null ? null : deleteRule.toUpperCase());
+                    foreignKey.setUpdatePolicy(updateRule == null ? null : updateRule.toUpperCase(Locale.ROOT));
+                    foreignKey.setDeletePolicy(deleteRule == null ? null : deleteRule.toUpperCase(Locale.ROOT));
                     foreignKey.setReferencedTable(pkTableName);
                     foreignKey.setReferencedDatabase(pkTableCat);
                     foreignKeyMap.put(mapKey, foreignKey);
@@ -2077,7 +2078,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 try (ResultSet resultSet = statement.executeQuery()) {
                     while (resultSet.next()) {
                         String name = resultSet.getString("OBJECT_NAME");
-                        if (StringUtil.isBlank(name) || !names.add(name.toUpperCase())) {
+                        if (StringUtil.isBlank(name) || !names.add(name.toUpperCase(Locale.ROOT))) {
                             continue;
                         }
                         DamengTypeDefinition type = new DamengTypeDefinition();
@@ -2099,7 +2100,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             // DBMS_METADATA 兜底，缺失定义会导致类型转储、传输与克隆静默跳过
             Map<String, String> definitions = this.selectTypeSource(connection, scope);
             for (DamengTypeDefinition type : types) {
-                String definition = definitions.get(type.getName().toUpperCase());
+                String definition = definitions.get(type.getName().toUpperCase(Locale.ROOT));
                 if (StringUtil.isBlank(definition)) {
                     definition = this.selectTypeMetadata(connection, scope, type.getName());
                 }
@@ -2138,7 +2139,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                     if (StringUtil.isBlank(name) || StringUtil.isBlank(text)) {
                         continue;
                     }
-                    definitions.merge(name.toUpperCase(), text, (oldText, newText) -> oldText + "\n" + newText);
+                    definitions.merge(name.toUpperCase(Locale.ROOT), text, (oldText, newText) -> oldText + "\n" + newText);
                 }
             }
         } catch (Exception ex) {
@@ -2186,7 +2187,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 if (type == dependency) {
                     continue;
                 }
-                String dependencyName = dependency.getName().toUpperCase();
+                String dependencyName = dependency.getName().toUpperCase(Locale.ROOT);
                 if (containsTypeReference(definition, dependency.getName())
                         && !type.getDependencies().contains(dependencyName)) {
                     type.getDependencies().add(dependencyName);
@@ -3600,7 +3601,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     private static List<DamengTypeDefinition> sortTypes(List<DamengTypeDefinition> types) {
         Map<String, DamengTypeDefinition> typeMap = new LinkedHashMap<>();
         for (DamengTypeDefinition type : types) {
-            typeMap.put(type.getName().toUpperCase(), type);
+            typeMap.put(type.getName().toUpperCase(Locale.ROOT), type);
         }
         List<DamengTypeDefinition> result = new ArrayList<>(types.size());
         Set<String> visited = new HashSet<>();
@@ -3622,7 +3623,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      */
     private static void sortType(DamengTypeDefinition type, Map<String, DamengTypeDefinition> typeMap,
                                  Set<String> visited, Set<String> visiting, List<DamengTypeDefinition> result) {
-        String name = type.getName().toUpperCase();
+        String name = type.getName().toUpperCase(Locale.ROOT);
         if (visited.contains(name) || visiting.contains(name)) {
             return;
         }

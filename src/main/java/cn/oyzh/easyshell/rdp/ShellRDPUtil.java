@@ -14,6 +14,7 @@ import com.sun.jna.platform.win32.Crypt32Util;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Locale;
 
 /**
  * rdp工具类
@@ -132,7 +133,7 @@ public class ShellRDPUtil {
         }
         // 分辨率
         if (StringUtil.isNotBlank(resolution)) {
-            String[] resolutions = resolution.toLowerCase().split("x");
+            String[] resolutions = resolution.toLowerCase(Locale.ROOT).split("x");
             if (resolutions.length == 2) {
                 list.add("use multimon:i:0");
                 list.add("screen mode id:i:1");

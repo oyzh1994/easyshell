@@ -60,6 +60,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 
 import static org.junit.Assert.assertEquals;
@@ -169,12 +170,12 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             assertEquals(0, rowCount(structure));
             assertEquals(2, rowCount(data));
             assertTrue(client.selectIndexes(client.indexesParam(null, SCHEMA, structure)).stream()
-                    .anyMatch(item -> item.getName().toUpperCase().startsWith("OBJ_TABLE_INDEX")));
+                    .anyMatch(item -> item.getName().toUpperCase(Locale.ROOT).startsWith("OBJ_TABLE_INDEX")));
                     assertTrue(client.selectTriggers(DBTriggerSelectParam.of(null, SCHEMA, structure)).stream()
-                    .anyMatch(item -> item.getName().toUpperCase().startsWith("OBJ_TRIGGER")));
+                    .anyMatch(item -> item.getName().toUpperCase(Locale.ROOT).startsWith("OBJ_TRIGGER")));
                     assertEquals("cloned table", client.selectTable(client.tableParam(null, SCHEMA, structure)).getComment());
                     assertTrue(client.selectChecks(new DBCheckSelectParam(null, SCHEMA, structure)).stream()
-                    .anyMatch(item -> item.getName().toUpperCase().startsWith("OBJ_CHECK")));
+                    .anyMatch(item -> item.getName().toUpperCase(Locale.ROOT).startsWith("OBJ_CHECK")));
 
                     client.renameTable(new DBRenameParam(null, SCHEMA, structure, renamed));
             assertTrue(client.existObject(SCHEMA, renamed, "TABLE"));
@@ -397,7 +398,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             execute("CREATE INDEX " + quoted(index) + " ON " + quoted(table) + "(\"name\")");
             assertTrue(client.existIndex(client.index(null, SCHEMA, index)));
             String definition = client.selectIndexDefinition(client.index(null, SCHEMA, index));
-            assertTrue(definition.toUpperCase().contains("CREATE"));
+            assertTrue(definition.toUpperCase(Locale.ROOT).contains("CREATE"));
 
             String cloneDefinition = ShellIndexHelper.renameDefinition(definition, clone);
             try {
@@ -751,11 +752,11 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         try {
             client.createType(typeInSchema(SCHEMA, type(type, "INTEGER")));
             assertTrue(client.existType(client.type(null, SCHEMA, type)));
-            assertTrue(client.showCreateType(client.type(null, SCHEMA, type)).toUpperCase()
+            assertTrue(client.showCreateType(client.type(null, SCHEMA, type)).toUpperCase(Locale.ROOT)
                     .contains("INTEGER"));
 
             client.alertType(typeInSchema(SCHEMA, type(type, "BIGINT")));
-            assertTrue(client.showCreateType(client.type(null, SCHEMA, type)).toUpperCase()
+            assertTrue(client.showCreateType(client.type(null, SCHEMA, type)).toUpperCase(Locale.ROOT)
                     .contains("BIGINT"));
             client.cloneType(new DBCloneParam(null, SCHEMA, type, clone, false));
             assertTrue(client.existType(client.type(null, SCHEMA, clone)));

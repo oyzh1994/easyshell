@@ -1,4 +1,5 @@
 package cn.oyzh.easyshell.fx.llm;
+import java.util.Locale;
 
 import cn.oyzh.easyshell.llm.LLMDurationUtil;
 import cn.oyzh.easyshell.llm.LLMModelContextWindowUtil;
@@ -128,7 +129,7 @@ public final class LLMContextUsageIndicator extends StackPane {
         long used = this.stats.contextTokens();
         StringBuilder text = new StringBuilder();
         if (used >= 0 && this.contextWindow.known()) {
-            text.append(String.format(i18n("shell.llm.contextUsage.usage"),
+            text.append(String.format(Locale.ROOT, i18n("shell.llm.contextUsage.usage"),
                     Math.round(this.ratio() * 100),
                     LLMModelContextWindowUtil.formatTokens(used),
                     LLMModelContextWindowUtil.formatTokens(this.contextWindow.tokens())));
@@ -136,14 +137,14 @@ public final class LLMContextUsageIndicator extends StackPane {
                 text.append(" · ").append(i18n("shell.llm.contextUsage.estimated"));
             }
         } else if (used >= 0) {
-            text.append(String.format(i18n("shell.llm.contextUsage.used"),
+            text.append(String.format(Locale.ROOT, i18n("shell.llm.contextUsage.used"),
                     LLMModelContextWindowUtil.formatTokens(used)));
             text.append('\n').append(i18n("shell.llm.contextUsage.capacityUnknown"));
         } else {
             text.append(i18n("shell.llm.contextUsage.unknown"));
         }
         if (this.stats.hasLastUsage()) {
-            text.append('\n').append(String.format(
+            text.append('\n').append(String.format(Locale.ROOT,
                     i18n("shell.llm.contextUsage.lastRequest"),
                     LLMModelContextWindowUtil.formatTokens(this.stats.lastInputTokens()),
                     LLMModelContextWindowUtil.formatTokens(this.stats.lastOutputTokens()),
@@ -153,12 +154,12 @@ public final class LLMContextUsageIndicator extends StackPane {
             String key = this.stats.cumulativeUsageComplete()
                     ? "shell.llm.contextUsage.sessionTotal"
                     : "shell.llm.contextUsage.sessionTotalPartial";
-            text.append('\n').append(String.format(i18n(key),
+            text.append('\n').append(String.format(Locale.ROOT, i18n(key),
                     LLMModelContextWindowUtil.formatTokens(
                             this.stats.sessionTotalTokens())));
         }
         if (this.stats.lastDurationMillis() >= 0) {
-            text.append('\n').append(String.format(
+            text.append('\n').append(String.format(Locale.ROOT,
                     i18n("shell.llm.contextUsage.duration"),
                     LLMDurationUtil.format(this.stats.lastDurationMillis())));
         }

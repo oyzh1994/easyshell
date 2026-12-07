@@ -15,6 +15,7 @@ import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.regex.Pattern;
@@ -355,7 +356,7 @@ public class ShellHttpScriptApi {
             if (this.actual == null) {
                 return "null".equalsIgnoreCase(String.valueOf(type));
             }
-            String expected = String.valueOf(type).toLowerCase();
+            String expected = String.valueOf(type).toLowerCase(Locale.ROOT);
             return switch (expected) {
                 case "string" -> this.actual instanceof CharSequence;
                 case "number" -> this.actual instanceof Number;

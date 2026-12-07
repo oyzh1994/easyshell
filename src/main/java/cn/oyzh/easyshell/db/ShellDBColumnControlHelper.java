@@ -13,6 +13,7 @@ import cn.oyzh.i18n.I18nHelper;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -238,7 +239,7 @@ public class ShellDBColumnControlHelper {
             column.setType(newValue);
             markChanged(column, markChanged);
         });
-        String type = StringUtil.blankToDefault(column.getType(), defaultType).toUpperCase();
+        String type = StringUtil.blankToDefault(column.getType(), defaultType).toUpperCase(Locale.ROOT);
         comboBox.setIgnoreChanged(true);
         try {
             if (StringUtil.isBlank(column.getType())) {

@@ -22,6 +22,7 @@ import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Oracle建表SQL生成器
@@ -232,7 +233,7 @@ public class OracleTableCreateSqlGenerator extends DBSqlGenerator {
      */
     public static String autoIncrementObjectName(String tableName, String columnName, String suffix) {
         String raw = tableName + "_" + columnName;
-        String normalized = raw.toUpperCase().replaceAll("[^A-Z0-9_$#]", "_");
+        String normalized = raw.toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9_$#]", "_");
         int maxBaseLength = 30 - suffix.length() - 1;
         return normalized.substring(0, Math.min(normalized.length(), maxBaseLength)) + "_" + suffix;
     }

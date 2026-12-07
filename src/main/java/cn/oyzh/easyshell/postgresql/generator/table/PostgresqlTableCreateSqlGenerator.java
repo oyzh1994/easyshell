@@ -22,6 +22,7 @@ import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
  * PostgreSQL建表SQL生成器
@@ -339,7 +340,7 @@ public class PostgresqlTableCreateSqlGenerator extends DBSqlGenerator {
     private String[] parseTriggerPolicy(String policy) {
         String timing = "BEFORE";
         String events = StringUtil.isBlank(policy) ? "INSERT" : policy.trim();
-        String upper = events.toUpperCase();
+        String upper = events.toUpperCase(Locale.ROOT);
         if (upper.startsWith("INSTEAD OF ")) {
             timing = "INSTEAD OF";
             events = events.substring("INSTEAD OF ".length()).trim();

@@ -12,6 +12,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -247,7 +248,7 @@ public final class ShellJSchExecStressRegression {
                                String operation, String command, long elapsed) {
         failures.incrementAndGet();
         boolean connected = client.getSession() != null && client.getSession().isConnected();
-        String message = String.format("operation=%s elapsed=%dms sessionConnected=%s channels=%d [%s] command=%s",
+        String message = String.format(Locale.ROOT, "operation=%s elapsed=%dms sessionConnected=%s channels=%d [%s] command=%s",
                 operation, elapsed, connected, channelCount(client.getSession()),
                 channelSummary(client.getSession()), command);
         messages.add(message);

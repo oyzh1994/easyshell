@@ -1,4 +1,5 @@
 package cn.oyzh.easyshell.db2.column;
+import java.util.Locale;
 
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.NumberUtil;
@@ -102,7 +103,7 @@ public class Db2Column extends ShellDBColumnBase implements DBColumn, ObjectCopi
                     "CURRENT_TIMESTAMP", "CURRENT TIMESTAMP",
                     "CURRENT_DATE", "CURRENT DATE",
                     "CURRENT_TIME", "CURRENT TIME")) {
-                return valStr.toUpperCase();
+                return valStr.toUpperCase(Locale.ROOT);
             }
         }
         return DBUtil.wrapData(defaultValue, this.getDialect());

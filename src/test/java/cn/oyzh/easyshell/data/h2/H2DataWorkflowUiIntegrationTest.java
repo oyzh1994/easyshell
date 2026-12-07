@@ -46,6 +46,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
@@ -197,7 +198,7 @@ public class H2DataWorkflowUiIntegrationTest {
                     exportOptions(exportFormat));
             exportHandler.doAction();
 
-            String target = "T_IMPORT_" + format.toUpperCase();
+            String target = "T_IMPORT_" + format.toUpperCase(Locale.ROOT);
             client.dropTableIfExists(client.table(null, SCHEMA, target));
             client.executeSqlSimple(null, SCHEMA, "CREATE TABLE " + qualified(target)
                     + " (\"ID\" INT PRIMARY KEY, \"NAME\" VARCHAR(64), \"AMOUNT\" DECIMAL(18,4),"

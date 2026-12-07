@@ -1,4 +1,5 @@
 package cn.oyzh.easyshell.fx.db;
+import java.util.Locale;
 
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
@@ -22,14 +23,14 @@ public class ShellDBCharsetComboBox extends FXComboBox<String> {
         this.addItem("");
         // 正常数据
         for (String charset : client.charsets()) {
-            this.addItem(charset.toUpperCase());
+            this.addItem(charset.toUpperCase(Locale.ROOT));
         }
     }
 
     @Override
     public void select(String obj) {
         if (obj != null) {
-            super.select(obj.toUpperCase());
+            super.select(obj.toUpperCase(Locale.ROOT));
         } else {
             super.clearSelection();
         }

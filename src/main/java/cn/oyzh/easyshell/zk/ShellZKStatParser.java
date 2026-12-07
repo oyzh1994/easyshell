@@ -80,7 +80,7 @@ public class ShellZKStatParser implements Function<Stat, List<FriendlyInfo<Stat>
         if (ctime.value().equals(0L)) {
             ctime.friendlyValue("");
         } else {
-            ctime.friendlyValue(Const.DATE_FORMAT.format(ctime.value()));
+            ctime.friendlyValue(Const.DATE_TIME_FORMAT.format(ctime.value()));
         }
 
         // 最后修改时间
@@ -97,7 +97,7 @@ public class ShellZKStatParser implements Function<Stat, List<FriendlyInfo<Stat>
         if (mtime.value().equals(0L)) {
             mtime.friendlyValue("");
         } else {
-            mtime.friendlyValue(Const.DATE_FORMAT.format(mtime.value()));
+            mtime.friendlyValue(Const.DATE_TIME_FORMAT.format(mtime.value()));
         }
 
         // 数据版本号

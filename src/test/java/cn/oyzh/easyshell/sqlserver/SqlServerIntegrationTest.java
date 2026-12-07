@@ -60,6 +60,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.Statement;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -480,7 +481,7 @@ public class SqlServerIntegrationTest {
         assertNotNull(client.selectProcedure(client.procedureParam(null, SOURCE_SCHEMA, procedureName)));
 
         SqlServerView selectedView = client.selectView(client.viewParam(null, SOURCE_SCHEMA, viewName));
-        assertFalse(selectedView.getDefinition().stripLeading().toUpperCase()
+        assertFalse(selectedView.getDefinition().stripLeading().toUpperCase(Locale.ROOT)
                 .startsWith("CREATE"));
         selectedView.setDefinition("SELECT [ID],[NAME] FROM [EASYSHELL_SRC].[" + table + "] WHERE [ID] > 0");
         selectedView.setComment("新视图注释");
@@ -492,7 +493,7 @@ public class SqlServerIntegrationTest {
         assertEquals("新视图注释", client.selectView(client.viewParam(null, SOURCE_SCHEMA, viewName)).getComment());
 
         SqlServerFunction selectedFunction = client.selectFunction(client.functionParam(null, SOURCE_SCHEMA, functionName));
-        assertFalse(selectedFunction.getDefinition().stripLeading().toUpperCase()
+        assertFalse(selectedFunction.getDefinition().stripLeading().toUpperCase(Locale.ROOT)
                 .startsWith("CREATE"));
         selectedFunction.setDefinition("RETURN 43;");
         DBFunctionAlertParam<SqlServerFunction> alertFunctionParam = new DBFunctionAlertParam<>(null, SOURCE_SCHEMA);
@@ -505,7 +506,7 @@ public class SqlServerIntegrationTest {
                 .getRecords().getFirst().getValue("answer")).intValue());
 
         SqlServerProcedure selectedProcedure = client.selectProcedure(client.procedureParam(null, SOURCE_SCHEMA, procedureName));
-        assertFalse(selectedProcedure.getDefinition().stripLeading().toUpperCase()
+        assertFalse(selectedProcedure.getDefinition().stripLeading().toUpperCase(Locale.ROOT)
                 .startsWith("CREATE"));
         assertEquals("CALLER", selectedProcedure.getSecurityType());
         selectedProcedure.setDefinition("SELECT 43 AS answer;");
@@ -1519,9 +1520,9 @@ public class SqlServerIntegrationTest {
         dumpHandler.setContinueWithErrors(false);
         dumpHandler.doAction();
         String dump = Files.readString(dumpFile, StandardCharsets.UTF_8);
-        String upperDump = dump.toUpperCase();
+        String upperDump = dump.toUpperCase(Locale.ROOT);
         assertTrue(dump, upperDump.contains(("CREATE TYPE [" + sourceSchema + "].["
-                + typeName + "] FROM NVARCHAR(20) NOT NULL").toUpperCase()));
+                + typeName + "] FROM NVARCHAR(20) NOT NULL").toUpperCase(Locale.ROOT)));
         assertTrue(dump, dump.contains("[PHONE] [" + sourceSchema + "].["
                 + typeName + "] NOT NULL"));
         assertTrue(dump, dump.contains("CREATE TYPE [" + sourceSchema + "].["

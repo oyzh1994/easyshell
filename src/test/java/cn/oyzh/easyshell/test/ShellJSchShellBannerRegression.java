@@ -8,6 +8,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 import java.util.UUID;
 
 /**
@@ -183,7 +184,7 @@ public final class ShellJSchShellBannerRegression {
      * @return 是否满足条件
      */
     private static boolean containsBanner(String output) {
-        String value = output.toLowerCase();
+        String value = output.toLowerCase(Locale.ROOT);
         return value.contains("welcome to") || value.contains("system information")
                 || value.contains("last login") || value.contains("ubuntu")
                 || value.contains("uos") || value.contains("documentation")

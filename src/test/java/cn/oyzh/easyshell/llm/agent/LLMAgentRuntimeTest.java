@@ -24,6 +24,7 @@ import java.net.SocketException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -439,8 +440,8 @@ public class LLMAgentRuntimeTest {
         assertTrue(workerRequest.contains("host: 10.0.0.12"));
         assertTrue(workerRequest.contains("user: root"));
         assertTrue(workerRequest.contains("defaultTarget: the currently bound ssh session"));
-        assertFalse(plannerRequest.toLowerCase().contains("password"));
-        assertFalse(workerRequest.toLowerCase().contains("password"));
+        assertFalse(plannerRequest.toLowerCase(Locale.ROOT).contains("password"));
+        assertFalse(workerRequest.toLowerCase(Locale.ROOT).contains("password"));
     }
 
     /**

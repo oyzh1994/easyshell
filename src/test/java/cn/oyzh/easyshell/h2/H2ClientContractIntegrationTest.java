@@ -44,6 +44,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -120,7 +121,7 @@ public class H2ClientContractIntegrationTest {
         assertFalse(client.selectColumns(new DBColumnSelectParam(null, SCHEMA, tableName)).isEmpty());
 
         String ddl = client.showCreateTable(client.table(null, SCHEMA, tableName));
-        assertTrue(ddl, ddl.toUpperCase().contains("CREATE TABLE"));
+        assertTrue(ddl, ddl.toUpperCase(Locale.ROOT).contains("CREATE TABLE"));
 
         client.renameTable(new DBRenameParam(null, SCHEMA, tableName, "CONTRACT_TABLE_RENAMED"));
         assertNotNull(client.selectTable(client.tableParam(SCHEMA, null, "CONTRACT_TABLE_RENAMED")));
@@ -153,7 +154,7 @@ public class H2ClientContractIntegrationTest {
         assertFalse(client.viewColumns(new DBColumnSelectParam(null, SCHEMA, "CONTRACT_VIEW")).isEmpty());
         assertTrue(client.viewSize(null, SCHEMA) >= 1);
         String ddl = client.showCreateView(client.view(null, SCHEMA, "CONTRACT_VIEW"));
-        assertTrue(ddl, ddl.toUpperCase().contains("VIEW"));
+        assertTrue(ddl, ddl.toUpperCase(Locale.ROOT).contains("VIEW"));
 
         client.dropView(client.selectView(new DBViewSelectParam(null, SCHEMA, "CONTRACT_VIEW")));
         assertFalse(client.existView(client.view(null, SCHEMA, "CONTRACT_VIEW")));
@@ -182,7 +183,7 @@ public class H2ClientContractIntegrationTest {
         assertTrue(client.existTrigger(client.trigger(null, SCHEMA, "TRG_CONTRACT")));
         assertFalse(client.selectTriggers(DBTriggerSelectParam.of(null, SCHEMA, tableName)).isEmpty());
         String triggerDdl = client.showCreateTrigger(client.trigger(null, SCHEMA, "TRG_CONTRACT"));
-        assertTrue(triggerDdl, triggerDdl.toUpperCase().contains("TRIGGER"));
+        assertTrue(triggerDdl, triggerDdl.toUpperCase(Locale.ROOT).contains("TRIGGER"));
         { DBTrigger t = new DBTriggerBase(client.getDialect()); t.setDbName(null); t.setSchema(SCHEMA); t.setName("TRG_CONTRACT"); t.setTableName(tableName); client.dropTrigger(t); }
         assertFalse(client.existTrigger(client.trigger(null, SCHEMA, "TRG_CONTRACT")));
 
@@ -288,7 +289,7 @@ public class H2ClientContractIntegrationTest {
         // H2 无原始 DDL，按 INFORMATION_SCHEMA.ROUTINES 重建 CREATE ALIAS
         String definition = client.showCreateFunction(created);
         assertNotNull(definition);
-        assertTrue(definition, definition.toUpperCase().contains("CREATE ALIAS"));
+        assertTrue(definition, definition.toUpperCase(Locale.ROOT).contains("CREATE ALIAS"));
         assertTrue(definition, definition.contains("FN_CONTRACT"));
         assertTrue(definition, definition.contains("return x + 1"));
 

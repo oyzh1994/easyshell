@@ -22,6 +22,7 @@ import javafx.stage.WindowEvent;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 
 /**
@@ -89,7 +90,7 @@ public class ShellLLMPromptListController extends StageController {
         if (prompt == null) {
             return;
         }
-        String message = String.format(
+        String message = String.format(Locale.ROOT,
                 I18nResourceBundle.i18nString("shell.llm.prompt.deleteConfirm"),
                 prompt.getName());
         if (!MessageBox.confirm(message, this.getWindow())) {

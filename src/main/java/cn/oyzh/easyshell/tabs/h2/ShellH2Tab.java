@@ -11,6 +11,7 @@ import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import javafx.scene.Cursor;
 
 import java.util.function.Supplier;
+import java.util.Locale;
 
 /**
  * H2 连接标签页。
@@ -23,7 +24,7 @@ public class ShellH2Tab extends ShellConnectTab implements LLMTabCapability {
 
     @Override
     public String getTabTitle() {
-        return this.shellConnect().getName() + "(" + this.shellConnect().getType().toUpperCase() + ")";
+        return this.shellConnect().getName() + "(" + this.shellConnect().getType().toUpperCase(Locale.ROOT) + ")";
     }
 
     @Override

@@ -1,4 +1,5 @@
 package cn.oyzh.easyshell.fx;
+import java.util.Locale;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.fx.svg.glyph.os.AppleSVGGlyph;
@@ -205,7 +206,7 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
         if (StringUtil.isBlank(name)) {
             return new LinuxSVGGlyph();
         }
-        return switch (name.toLowerCase()) {
+        return switch (name.toLowerCase(Locale.ROOT)) {
             case "macos" -> new AppleSVGGlyph();
             case "ubuntu" -> new UbuntuSVGGlyph();
             case "centos" -> new CentosSVGGlyph();

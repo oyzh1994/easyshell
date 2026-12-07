@@ -331,7 +331,7 @@ public class ShellOracleDataUtil {
                 return "TO_DATE('" + DateUtil.format(date, "yyyy-MM-dd HH:mm:ss") + "','YYYY-MM-DD HH24:MI:SS')";
             }
             if (value instanceof LocalDateTime date) {
-                return "TO_DATE('" + date.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+                return "TO_DATE('" + date.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss", Locale.ROOT))
                         + "','YYYY-MM-DD HH24:MI:SS')";
             }
             if (value instanceof CharSequence) {
@@ -500,7 +500,7 @@ public class ShellOracleDataUtil {
      * @return 结果字符串
      */
     private static String timestampTzLiteral(OffsetDateTime value) {
-        return "TO_TIMESTAMP_TZ('" + value.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSSXXX"))
+        return "TO_TIMESTAMP_TZ('" + value.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSSXXX", Locale.ROOT))
                 + "','YYYY-MM-DD HH24:MI:SS.FF6TZH:TZM')";
     }
 
@@ -526,7 +526,7 @@ public class ShellOracleDataUtil {
      * @return 结果字符串
      */
     private static String timestampLiteral(LocalDateTime value) {
-        return "TO_TIMESTAMP('" + value.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS"))
+        return "TO_TIMESTAMP('" + value.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS", Locale.ROOT))
                 + "','YYYY-MM-DD HH24:MI:SS.FF6')";
     }
 

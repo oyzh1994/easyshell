@@ -41,6 +41,7 @@ import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -114,7 +115,7 @@ public class DamengClientContractIntegrationTest {
                 .anyMatch(item -> tableName.equalsIgnoreCase(item.getName())));
         assertFalse(client.selectColumns(new DBColumnSelectParam(null, SCHEMA, tableName)).isEmpty());
         String ddl = client.showCreateTable(client.table(null, SCHEMA, tableName));
-        assertTrue(ddl, ddl.toUpperCase().contains("CREATE TABLE"));
+        assertTrue(ddl, ddl.toUpperCase(Locale.ROOT).contains("CREATE TABLE"));
         assertTrue(client.tableSize(null, SCHEMA) >= 1);
 
         client.renameTable(new DBRenameParam(null, SCHEMA, tableName, "CONTRACT_TABLE_RENAMED"));
@@ -152,7 +153,7 @@ public class DamengClientContractIntegrationTest {
         assertFalse(client.viewColumns(new DBColumnSelectParam(null, SCHEMA, "CONTRACT_VIEW")).isEmpty());
         assertTrue(client.viewSize(null, SCHEMA) >= 1);
         String ddl = client.showCreateView(client.view(null, SCHEMA, "CONTRACT_VIEW"));
-        assertTrue(ddl, ddl.toUpperCase().contains("VIEW"));
+        assertTrue(ddl, ddl.toUpperCase(Locale.ROOT).contains("VIEW"));
 
         client.renameView(new DBRenameParam(null, SCHEMA, "CONTRACT_VIEW", "CONTRACT_VIEW_RENAMED"));
         assertNotNull(client.selectView(new DBViewSelectParam(null, SCHEMA, "CONTRACT_VIEW_RENAMED")));
@@ -161,7 +162,7 @@ public class DamengClientContractIntegrationTest {
         DamengView clone = client.selectView(new DBViewSelectParam(null, SCHEMA, "CONTRACT_VIEW_CLONE"));
         assertNotNull(clone);
         assertTrue(clone.getCreateDefinition(), clone.getCreateDefinition()
-                .toUpperCase().contains("CONTRACT_VIEW_CLONE"));
+                .toUpperCase(Locale.ROOT).contains("CONTRACT_VIEW_CLONE"));
 
         client.dropView(clone);
         client.dropView(client.selectView(new DBViewSelectParam(null, SCHEMA, "CONTRACT_VIEW_RENAMED")));
@@ -196,7 +197,7 @@ public class DamengClientContractIntegrationTest {
         assertTrue(client.existTrigger(client.trigger(null, SCHEMA, "CONTRACT_TRIGGER")));
         assertFalse(client.selectTriggers(DBTriggerSelectParam.of(null, SCHEMA, tableName)).isEmpty());
         String triggerDdl = client.showCreateTrigger(client.trigger(null, SCHEMA, "CONTRACT_TRIGGER"));
-        assertTrue(triggerDdl, triggerDdl.toUpperCase().contains("TRIGGER"));
+        assertTrue(triggerDdl, triggerDdl.toUpperCase(Locale.ROOT).contains("TRIGGER"));
 
         { DBTrigger t = new DBTriggerBase(client.getDialect()); t.setDbName(null); t.setSchema(SCHEMA); t.setName("CONTRACT_TRIGGER"); t.setTableName(tableName); client.dropTrigger(t); }
         assertFalse(client.existTrigger(client.trigger(null, SCHEMA, "CONTRACT_TRIGGER")));
@@ -263,11 +264,11 @@ public class DamengClientContractIntegrationTest {
                 .orElseThrow();
         assertEquals(SCHEMA, address.getSchema());
         assertNotNull(address.getCreateDefinition());
-        assertTrue(address.getCreateDefinition(), address.getCreateDefinition().toUpperCase()
+        assertTrue(address.getCreateDefinition(), address.getCreateDefinition().toUpperCase(Locale.ROOT)
                 .contains("CONTRACT_ADDRESS"));
         assertTrue(client.existType(client.type(null, SCHEMA, "CONTRACT_ADDRESS")));
         String typeDdl = client.showCreateType(client.type(null, SCHEMA, "CONTRACT_ADDRESS"));
-        assertTrue(typeDdl, typeDdl.toUpperCase().contains("CONTRACT_ADDRESS"));
+        assertTrue(typeDdl, typeDdl.toUpperCase(Locale.ROOT).contains("CONTRACT_ADDRESS"));
 
         client.dropType(address);
         assertFalse(client.existType(client.type(null, SCHEMA, "CONTRACT_ADDRESS")));
@@ -293,7 +294,7 @@ public class DamengClientContractIntegrationTest {
         assertFalse(client.selectFunctions(null, SCHEMA).isEmpty());
         assertTrue(client.functionSize(null, SCHEMA) >= 1);
         String ddl = client.showCreateFunction(client.function(null, SCHEMA, "CONTRACT_FUNCTION"));
-        assertTrue(ddl, ddl.toUpperCase().contains("FUNCTION"));
+        assertTrue(ddl, ddl.toUpperCase(Locale.ROOT).contains("FUNCTION"));
         List<DamengRoutineParam> params =
                 client.listRoutineParam(new DBRoutineParamSelectParam(null, SCHEMA, "CONTRACT_FUNCTION", "FUNCTION"));
         assertNotNull(params);

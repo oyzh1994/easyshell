@@ -1,4 +1,5 @@
 package cn.oyzh.easyshell.mysql.index;
+import java.util.Locale;
 
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
@@ -32,10 +33,10 @@ public class MysqlIndex extends ShellDBIndexBase implements DBIndex, ObjectCopie
      */
     public void type(String type, int noneUnique) {
         String resolvedType = StringUtil.equalsAnyIgnoreCase(type, "FULLTEXT", "SPATIAL")
-                ? type.toUpperCase() : "NORMAL";
+                ? type.toUpperCase(Locale.ROOT) : "NORMAL";
         String resolvedMethod;
         if (StringUtil.equalsAnyIgnoreCase(type, "HASH", "BTREE")) {
-            resolvedMethod = type.toUpperCase();
+            resolvedMethod = type.toUpperCase(Locale.ROOT);
         } else if (StringUtil.equalsAnyIgnoreCase(type, "FULLTEXT", "SPATIAL")) {
             resolvedMethod = "";
         } else {

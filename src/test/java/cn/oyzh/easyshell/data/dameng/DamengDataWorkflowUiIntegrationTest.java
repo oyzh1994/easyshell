@@ -55,6 +55,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
@@ -246,7 +247,7 @@ public class DamengDataWorkflowUiIntegrationTest {
                     exportOptions(exportFormat));
             exportHandler.doAction();
 
-            String target = "T_IMPORT_" + format.toUpperCase();
+            String target = "T_IMPORT_" + format.toUpperCase(Locale.ROOT);
             client.executeSqlSimple(null, SCHEMA, "DROP TABLE IF EXISTS " + qualified(target));
             client.executeSqlSimple(null, SCHEMA, "CREATE TABLE " + qualified(target) + " ("
                     + quoted("ID") + " BIGINT PRIMARY KEY,"

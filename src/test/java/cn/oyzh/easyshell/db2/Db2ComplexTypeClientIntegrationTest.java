@@ -57,6 +57,7 @@ import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
@@ -459,7 +460,7 @@ public class Db2ComplexTypeClientIntegrationTest {
                     new DBColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, tableName)));
             assertTrue(createdColumns.column("ab").isGenerated());
             assertTrue(createdColumns.column("ab").getGeneratedExpression()
-                    .toLowerCase().contains("concat"));
+                    .toLowerCase(Locale.ROOT).contains("concat"));
 
             Db2Record generatedRecord = new Db2Record(createdColumns);
             generatedRecord.putValue("a", "left");

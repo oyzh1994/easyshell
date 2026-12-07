@@ -48,6 +48,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -125,7 +126,7 @@ public class MariadbClientContractIntegrationTest {
         assertFalse(client.selectColumns(new DBColumnSelectParam(DATABASE, null, tableName)).isEmpty());
 
         String ddl = client.showCreateTable(client.table(DATABASE, null, tableName));
-        assertTrue(ddl, ddl.toUpperCase().contains("CREATE TABLE"));
+        assertTrue(ddl, ddl.toUpperCase(Locale.ROOT).contains("CREATE TABLE"));
 
         client.renameTable(new DBRenameParam(DATABASE, null, tableName, "contract_table_renamed"));
         assertNotNull(client.selectTable(client.tableParam(DATABASE, null, "contract_table_renamed")));
@@ -161,7 +162,7 @@ public class MariadbClientContractIntegrationTest {
         assertTrue(client.viewSize(DATABASE, null) >= 1);
 
         String ddl = client.showCreateView(client.view(DATABASE, null, "contract_view"));
-        assertTrue(ddl, ddl.toUpperCase().contains("VIEW"));
+        assertTrue(ddl, ddl.toUpperCase(Locale.ROOT).contains("VIEW"));
 
         client.renameView(new DBRenameParam(DATABASE, null, "contract_view", "contract_view_renamed"));
         assertNotNull(client.selectView(client.viewParam(DATABASE, null, "contract_view_renamed")));
@@ -190,7 +191,7 @@ public class MariadbClientContractIntegrationTest {
         assertFalse(client.selectIndexes(tableIndexParam).isEmpty());
         String indexDdl = client.selectIndexDefinition(client.index(DATABASE, null, "idx_contract_name"));
         assertNotNull(indexDdl);
-        assertTrue(indexDdl.toUpperCase().contains("CREATE"));
+        assertTrue(indexDdl.toUpperCase(Locale.ROOT).contains("CREATE"));
 
         client.executeSqlSimple(DATABASE, null,
                 "CREATE TRIGGER `trg_contract` BEFORE INSERT ON `" + tableName
@@ -198,7 +199,7 @@ public class MariadbClientContractIntegrationTest {
         assertTrue(client.existTrigger(client.trigger(DATABASE, null, "trg_contract")));
         assertFalse(client.selectTriggers(DBTriggerSelectParam.of(DATABASE, null, null)).isEmpty());
         String triggerDdl = client.showCreateTrigger(client.trigger(DATABASE, null, "trg_contract"));
-        assertTrue(triggerDdl, triggerDdl.toUpperCase().contains("TRIGGER"));
+        assertTrue(triggerDdl, triggerDdl.toUpperCase(Locale.ROOT).contains("TRIGGER"));
         { DBTrigger t = new DBTriggerBase(client.getDialect()); t.setDbName(DATABASE); t.setSchema(null); t.setName("trg_contract"); t.setTableName(tableName); client.dropTrigger(t); }
         assertFalse(client.existTrigger(client.trigger(DATABASE, null, "trg_contract")));
 
@@ -253,7 +254,7 @@ public class MariadbClientContractIntegrationTest {
         assertFalse(client.selectFunctions(DATABASE, null).isEmpty());
         assertTrue(client.functionSize(DATABASE, null) >= 1);
         String ddl = client.showCreateFunction(client.function(DATABASE, null, "contract_function"));
-        assertTrue(ddl, ddl.toUpperCase().contains("FUNCTION"));
+        assertTrue(ddl, ddl.toUpperCase(Locale.ROOT).contains("FUNCTION"));
         assertNotNull(client.listFunctionParam(new DBRoutineParamSelectParam(DATABASE, null, "contract_function", "FUNCTION")));
 
         MariadbProcedure procedure = new MariadbProcedure();
@@ -314,8 +315,8 @@ public class MariadbClientContractIntegrationTest {
         DBEvent selected = client.selectEvent(client.eventParam(DATABASE, null, eventName));
         assertNotNull(selected);
         assertTrue(client.eventSize(DATABASE, null) >= 1);
-        assertTrue(MariadbEventSqlGenerator.generateCreateSql(createParam).toUpperCase().contains("CREATE"));
-        assertTrue(client.showCreateEvent(client.event(DATABASE, null, eventName)).toUpperCase().contains("EVENT"));
+        assertTrue(MariadbEventSqlGenerator.generateCreateSql(createParam).toUpperCase(Locale.ROOT).contains("CREATE"));
+        assertTrue(client.showCreateEvent(client.event(DATABASE, null, eventName)).toUpperCase(Locale.ROOT).contains("EVENT"));
 
         selected.setDefinition("UPDATE `" + tableName + "` SET `name` = 'changed'");
         DBEventAlertParam<DBEvent> alertParam = new DBEventAlertParam<>(DATABASE, null);

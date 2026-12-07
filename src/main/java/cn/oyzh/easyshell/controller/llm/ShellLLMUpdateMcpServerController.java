@@ -1,4 +1,5 @@
 package cn.oyzh.easyshell.controller.llm;
+import java.util.Locale;
 
 import cn.oyzh.common.exception.ExceptionUtil;
 import cn.oyzh.common.thread.ThreadUtil;
@@ -128,12 +129,12 @@ public class ShellLLMUpdateMcpServerController extends StageController {
             try (McpClient client = LLMMcpClientFactory.createClient(server)) {
                 int toolCount = client.listTools().size();
                 FXUtil.runLater(() -> LLMMcpUiUtil.showStatus(this.testResult,
-                        String.format(I18nResourceBundle.i18nString("shell.llm.mcp.testSuccess"), toolCount),
+                        String.format(Locale.ROOT, I18nResourceBundle.i18nString("shell.llm.mcp.testSuccess"), toolCount),
                         null));
             } catch (Exception ex) {
                 String detail = ExceptionUtil.getMessage(ex);
                 FXUtil.runLater(() -> LLMMcpUiUtil.showStatus(this.testResult,
-                        String.format(I18nResourceBundle.i18nString("shell.llm.mcp.testFail"), detail),
+                        String.format(Locale.ROOT, I18nResourceBundle.i18nString("shell.llm.mcp.testFail"), detail),
                         detail));
             } finally {
                 FXUtil.runLater(() -> {

@@ -1,4 +1,5 @@
 package cn.oyzh.easyshell.fx.postgresql.view;
+import java.util.Locale;
 
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 
@@ -21,7 +22,7 @@ public class PostgresqlViewCheckOptionComboBox extends FXComboBox<String> {
     @Override
     public void select(String obj) {
         if (obj != null) {
-            super.select(obj.toUpperCase());
+            super.select(obj.toUpperCase(Locale.ROOT));
         } else {
             super.clearSelection();
         }

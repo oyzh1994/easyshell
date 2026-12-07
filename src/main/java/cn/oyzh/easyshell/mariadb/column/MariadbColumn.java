@@ -1,4 +1,5 @@
 package cn.oyzh.easyshell.mariadb.column;
+import java.util.Locale;
 
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.NumberUtil;
@@ -130,7 +131,7 @@ public class MariadbColumn extends ShellDBColumnBase implements DBColumn, Object
         if (!type.contains("(") && !type.contains(" ")) {
             return type;
         }
-        type = type.toLowerCase();
+        type = type.toLowerCase(Locale.ROOT);
         if (type.contains("unsigned")) {
             this.setUnsigned(true);
             type = type.replace("unsigned", "").trim();
@@ -205,12 +206,12 @@ public class MariadbColumn extends ShellDBColumnBase implements DBColumn, Object
      */
     public void initColumn(String columnType, String columnExtra) {
         if (!columnType.contains("(") && !columnType.contains(" ")) {
-            this.setType(columnType.toUpperCase());
+            this.setType(columnType.toUpperCase(Locale.ROOT));
         } else if (!columnType.contains("(")) {
-            this.setType(columnType.toUpperCase());
+            this.setType(columnType.toUpperCase(Locale.ROOT));
         } else {
             String type = columnType.substring(0, columnType.indexOf("("));
-            this.setType(type.toUpperCase());
+            this.setType(type.toUpperCase(Locale.ROOT));
             String sub1 = columnType.substring(columnType.indexOf("(") + 1, columnType.lastIndexOf(")"));
             if (this.supportEnum()) {
                 this.setValue(sub1);

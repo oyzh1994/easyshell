@@ -1,4 +1,5 @@
 package cn.oyzh.easyshell.fx.mysql;
+import java.util.Locale;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
@@ -27,7 +28,7 @@ public class ShellMysqlCollationComboBox extends FXComboBox<String> {
             this.setProp("charset", charset);
             this.clearItems();
             for (String collation : client.collation(charset)) {
-                this.addItem(collation.toUpperCase());
+                this.addItem(collation.toUpperCase(Locale.ROOT));
             }
         }
     }
@@ -35,7 +36,7 @@ public class ShellMysqlCollationComboBox extends FXComboBox<String> {
     @Override
     public void select(String obj) {
         if (obj != null) {
-            super.select(obj.toUpperCase());
+            super.select(obj.toUpperCase(Locale.ROOT));
         } else {
             super.clearSelection();
         }

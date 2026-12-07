@@ -39,6 +39,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBCloneParam;
@@ -508,7 +509,7 @@ public class H2ComplexTableIntegrationTest {
             Assert.assertNotNull(targetFunction);
             String definition = target.showCreateFunction(targetFunction);
             Assert.assertNotNull(definition);
-            Assert.assertTrue(definition.toUpperCase().contains("CREATE ALIAS"));
+            Assert.assertTrue(definition.toUpperCase(Locale.ROOT).contains("CREATE ALIAS"));
 
             H2Sequence targetSequence = target.selectSequence(
                     new DBSequenceSelectParam(null, "PUBLIC", "DEMO_SEQ_POS"));

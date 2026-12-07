@@ -13,6 +13,7 @@ import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * SqlServer修改函数SQL生成器
@@ -51,7 +52,7 @@ public class SqlServerFunctionAlertSqlGenerator extends DBSqlGenerator {
         StringUtil.deleteLast(this.sqlBuilder, ",");
         this.sqlBuilder.append("\n)\nRETURNS ").append(this.returnType(function));
         if (StringUtil.isNotBlank(function.getSecurityType())) {
-            String securityType = function.getSecurityType().trim().toUpperCase();
+            String securityType = function.getSecurityType().trim().toUpperCase(Locale.ROOT);
             if (securityType.contains("OWNER") || securityType.contains("DEFINER")) {
                 this.sqlBuilder.append("\nWITH EXECUTE AS OWNER");
             } else if (securityType.contains("SELF")) {
@@ -158,7 +159,7 @@ public class SqlServerFunctionAlertSqlGenerator extends DBSqlGenerator {
         if (StringUtil.isBlank(mode)) {
             return "IN";
         }
-        return mode.trim().toUpperCase().replace("IN OUT", "INOUT");
+        return mode.trim().toUpperCase(Locale.ROOT).replace("IN OUT", "INOUT");
     }
 
     /**
@@ -171,7 +172,7 @@ public class SqlServerFunctionAlertSqlGenerator extends DBSqlGenerator {
         if (StringUtil.isBlank(mode)) {
             return "IN";
         }
-        String upper = mode.trim().toUpperCase();
+        String upper = mode.trim().toUpperCase(Locale.ROOT);
         if (upper.contains("TABLE")) {
             return null;
         }
@@ -194,7 +195,7 @@ public class SqlServerFunctionAlertSqlGenerator extends DBSqlGenerator {
      * @return 类型名
      */
     private String signatureType(String type) {
-        String upper = type.trim().toUpperCase();
+        String upper = type.trim().toUpperCase(Locale.ROOT);
         int index = upper.indexOf('(');
         if (index > 0) {
             upper = upper.substring(0, index).trim();

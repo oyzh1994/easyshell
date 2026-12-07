@@ -11,6 +11,7 @@ import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
  * PostgreSQL创建存储过程SQL生成器
@@ -52,7 +53,7 @@ public class PostgresqlProcedureCreateSqlGenerator extends DBSqlGenerator {
         this.sqlBuilder.append("\nLANGUAGE plpgsql");
         // 安全类型
         if (StringUtil.isNotBlank(procedure.getSecurityType())) {
-            String securityType = procedure.getSecurityType().trim().toUpperCase();
+            String securityType = procedure.getSecurityType().trim().toUpperCase(Locale.ROOT);
             if (securityType.contains("DEFINER")) {
                 this.sqlBuilder.append("\nSECURITY DEFINER");
             } else if (securityType.contains("INVOKER") || securityType.contains("CURRENT_USER")) {
@@ -75,7 +76,7 @@ public class PostgresqlProcedureCreateSqlGenerator extends DBSqlGenerator {
         StringBuilder builder = new StringBuilder();
         String mode = param.getMode();
         if (StringUtil.isNotBlank(mode)) {
-            String upper = mode.trim().toUpperCase();
+            String upper = mode.trim().toUpperCase(Locale.ROOT);
             if (upper.contains("IN") && upper.contains("OUT")) {
                 builder.append("INOUT ");
             } else if (upper.contains("OUT")) {

@@ -100,7 +100,7 @@ public class ShellZKACLUtil {
         scheme.name("scheme");
         scheme.value(schemeStr);
         scheme.friendlyName(I18nHelper.schema());
-        switch (schemeStr.toUpperCase()) {
+        switch (schemeStr.toUpperCase(Locale.ROOT)) {
             case "IP" -> scheme.friendlyValue("IP");
             case "WORLD" -> {
                 if (I18nManager.currentLocale() == Locale.SIMPLIFIED_CHINESE) {
@@ -208,7 +208,7 @@ public class ShellZKACLUtil {
      * @return int值
      */
     public static int toPermInt( String perms) {
-        perms = perms.trim().toLowerCase();
+        perms = perms.trim().toLowerCase(Locale.ROOT);
         if (perms.isEmpty() || perms.length() > 5) {
             throw new ShellException(I18nHelper.invalidPerms());
         }

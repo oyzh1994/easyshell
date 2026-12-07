@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
 
@@ -81,7 +82,7 @@ public class ShellZKQueryTokenAnalyzer extends DBQueryTokenAnalyzer<ShellZKQuery
             return Collections.emptyList();
         }
         // 当前提示词
-        String text = token.getContent().toUpperCase();
+        String text = token.getContent().toUpperCase(Locale.ROOT);
         // 提示词列表
         final List<ShellZKQueryPromptItem> items = new CopyOnWriteArrayList<>();
         // 任务列表

@@ -12,6 +12,7 @@ import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import javafx.scene.Cursor;
 
 import java.util.function.Supplier;
+import java.util.Locale;
 
 /**
  * smb标签页
@@ -55,7 +56,7 @@ public class ShellSMBTab extends ShellConnectTab implements LLMTabCapability {
 
     @Override
     protected String getTabTitle() {
-        return this.shellConnect().getName() + "(" + this.shellConnect().getType().toUpperCase() + ")";
+        return this.shellConnect().getName() + "(" + this.shellConnect().getType().toUpperCase(Locale.ROOT) + ")";
     }
 
     @Override

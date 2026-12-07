@@ -137,6 +137,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
@@ -2353,7 +2354,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         boolean result;
         try {
             // DB2没有ALL_OBJECTS，按对象类别查询对应目录视图
-            String type = StringUtil.blankToDefault(objectType, "").toUpperCase();
+            String type = StringUtil.blankToDefault(objectType, "").toUpperCase(Locale.ROOT);
             String sql;
             switch (type) {
                 case "SEQUENCE" -> sql = "SELECT COUNT(*) FROM SYSCAT.SEQUENCES WHERE SEQSCHEMA = ? AND SEQNAME = ?";
@@ -2821,12 +2822,12 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         if (StringUtil.isBlank(triggerBody) || StringUtil.isBlank(columnName)) {
             return null;
         }
-        String normalizedColumn = Pattern.quote(columnName.toUpperCase());
+        String normalizedColumn = Pattern.quote(columnName.toUpperCase(Locale.ROOT));
         // DB2 触发器使用 REFERENCING NEW AS N，Oracle 使用 :NEW.
         Pattern target = Pattern.compile("(?::NEW\\s*\\.|(?<![A-Z0-9_$#])N\\s*\\.)\\s*\"?"
                 + normalizedColumn + "\"?", Pattern.CASE_INSENSITIVE);
         for (String statement : triggerBody.split(";")) {
-            String upper = statement.toUpperCase();
+            String upper = statement.toUpperCase(Locale.ROOT);
             if ((upper.contains("NEXTVAL") || upper.contains("NEXT VALUE FOR"))
                     && target.matcher(statement).find()) {
                 return statement;
@@ -3044,8 +3045,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                     foreignKey = new Db2ForeignKey();
                     foreignKey.setName(fkName);
                     foreignKey.setTableName(fkTableName);
-                    foreignKey.setUpdatePolicy(updateRule == null ? null : updateRule.toUpperCase());
-                    foreignKey.setDeletePolicy(deleteRule == null ? null : deleteRule.toUpperCase());
+                    foreignKey.setUpdatePolicy(updateRule == null ? null : updateRule.toUpperCase(Locale.ROOT));
+                    foreignKey.setDeletePolicy(deleteRule == null ? null : deleteRule.toUpperCase(Locale.ROOT));
                     foreignKey.setReferencedTable(pkTableName);
                     foreignKey.setReferencedDatabase(pkTableCat);
                     foreignKeyMap.put(mapKey, foreignKey);
@@ -4239,7 +4240,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         schema = this.scopeOf(database, schema);
         try {
             Connection connection = this.connection(null, schema);
-            boolean function = routineType != null && routineType.toUpperCase().startsWith("F");
+            boolean function = routineType != null && routineType.toUpperCase(Locale.ROOT).startsWith("F");
             // SYSCAT.ROUTINEPARMS 没有 Oracle 的 MODE、ROUTINETYPE 列：
             // 例程类型通过关联 SYSCAT.ROUTINES 的 ROUTINETYPE 过滤，
             // 参数方向（IN/OUT/IN OUT）改由驱动元数据提供。
@@ -4355,7 +4356,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         if (StringUtil.isBlank(createDefinition)) {
             return "";
         }
-        String upper = createDefinition.toUpperCase();
+        String upper = createDefinition.toUpperCase(Locale.ROOT);
         int start = -1;
         int markerLength = 0;
         for (String marker : new String[]{"\nAS\n", " AS\n", "\nAS ", " AS "}) {
@@ -5305,7 +5306,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      */
     private boolean isIntervalYmColumn(DBColumn column) {
         String type = column.getType();
-        return type != null && type.toUpperCase().contains("INTERVAL YEAR");
+        return type != null && type.toUpperCase(Locale.ROOT).contains("INTERVAL YEAR");
     }
 
     /**
@@ -5316,7 +5317,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      */
     private boolean isIntervalDsColumn(DBColumn column) {
         String type = column.getType();
-        return type != null && type.toUpperCase().contains("INTERVAL DAY");
+        return type != null && type.toUpperCase(Locale.ROOT).contains("INTERVAL DAY");
     }
 
     /**
@@ -5330,7 +5331,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         if (type == null) {
             return false;
         }
-        String upper = type.toUpperCase();
+        String upper = type.toUpperCase(Locale.ROOT);
         return (upper.contains("TIMESTAMP") && upper.contains("WITH TIME ZONE")
                 && !upper.contains("LOCAL TIME ZONE"))
                 || "TIMESTAMPTZ".equals(upper);

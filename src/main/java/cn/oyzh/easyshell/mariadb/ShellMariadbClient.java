@@ -109,6 +109,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Matcher;
@@ -1951,8 +1952,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                     String deleteRule = resultSet.getString("DELETE_RULE");
                     foreignKey = new MariadbForeignKey();
                     foreignKey.setName(fkName);
-                    foreignKey.setUpdatePolicy(updateRule == null ? null : updateRule.toUpperCase());
-                    foreignKey.setDeletePolicy(deleteRule == null ? null : deleteRule.toUpperCase());
+                    foreignKey.setUpdatePolicy(updateRule == null ? null : updateRule.toUpperCase(Locale.ROOT));
+                    foreignKey.setDeletePolicy(deleteRule == null ? null : deleteRule.toUpperCase(Locale.ROOT));
                     foreignKey.setReferencedTable(pkTableName);
                     foreignKey.setReferencedDatabase(pkTableCat);
                     foreignKeyMap.put(fkName, foreignKey);
@@ -3782,9 +3783,9 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                 collations = new HashMap<>();
                 this.putProperty("collation", collations);
             }
-            charset = charset.toUpperCase();
+            charset = charset.toUpperCase(Locale.ROOT);
             if (collations.containsKey(charset)) {
-                return collations.get(charset.toUpperCase());
+                return collations.get(charset.toUpperCase(Locale.ROOT));
             }
             String sql = """
                     SELECT

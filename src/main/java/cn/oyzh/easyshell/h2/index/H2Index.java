@@ -20,6 +20,7 @@ import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Locale;
 import java.util.regex.Pattern;
 
 /**
@@ -73,7 +74,7 @@ public class H2Index extends ShellDBIndexBase implements DBIndex, ObjectCopier<H
         }
         if (unique) {
             if (!this.isUnique()) {
-                int index = sql.toUpperCase().indexOf("INDEX");
+                int index = sql.toUpperCase(Locale.ROOT).indexOf("INDEX");
                 if (index >= 0) {
                     sql = sql.substring(0, index) + "UNIQUE " + sql.substring(index);
                 }
@@ -404,7 +405,7 @@ public class H2Index extends ShellDBIndexBase implements DBIndex, ObjectCopier<H
      * @param type 索引类型
      */
     public void setIndexType(String type) {
-        String normalized = StringUtil.blankToDefault(type, "NORMAL").toUpperCase();
+        String normalized = StringUtil.blankToDefault(type, "NORMAL").toUpperCase(Locale.ROOT);
         this.setDefinition(this.buildDefinition(
                 this.getName(), this.getColumnDefinition(), normalized, this.isUnique()));
     }

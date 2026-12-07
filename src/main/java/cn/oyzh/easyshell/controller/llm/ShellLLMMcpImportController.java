@@ -16,6 +16,7 @@ import javafx.stage.Modality;
 import javafx.stage.WindowEvent;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
  * 通过标准 MCP JSON 导入 Server。
@@ -48,11 +49,11 @@ public class ShellLLMMcpImportController extends StageController {
             }
             LLMMcpServerUtil.ImportResult result = LLMMcpServerUtil.importServers(servers);
             if (result.failed() > 0) {
-                MessageBox.warn(String.format(
+                MessageBox.warn(String.format(Locale.ROOT,
                         I18nResourceBundle.i18nString("shell.llm.mcp.importPartial"),
                         result.total(), result.failed()), this.getWindow());
             } else {
-                MessageBox.okToast(String.format(
+                MessageBox.okToast(String.format(Locale.ROOT,
                         I18nResourceBundle.i18nString("shell.llm.mcp.importSuccess"),
                         result.total(), result.inserted(), result.updated()), this.getWindow());
             }
@@ -60,7 +61,7 @@ public class ShellLLMMcpImportController extends StageController {
             this.setProp("result", result);
             this.closeWindow();
         } catch (Exception ex) {
-            MessageBox.warn(String.format(
+            MessageBox.warn(String.format(Locale.ROOT,
                     I18nResourceBundle.i18nString("shell.llm.mcp.importInvalid"),
                     ExceptionUtil.getMessage(ex)), this.getWindow());
         }

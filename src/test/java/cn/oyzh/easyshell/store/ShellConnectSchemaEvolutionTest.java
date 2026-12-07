@@ -672,7 +672,7 @@ public class ShellConnectSchemaEvolutionTest {
         MessageDigest digest = MessageDigest.getInstance("SHA-256");
         StringBuilder result = new StringBuilder();
         for (byte data : digest.digest(Files.readAllBytes(file))) {
-            result.append(String.format("%02x", data));
+            result.append(String.format(Locale.ROOT, "%02x", data));
         }
         return result.toString();
     }

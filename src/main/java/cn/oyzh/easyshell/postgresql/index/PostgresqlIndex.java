@@ -1,4 +1,5 @@
 package cn.oyzh.easyshell.postgresql.index;
+import java.util.Locale;
 
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
@@ -34,7 +35,7 @@ public class PostgresqlIndex extends ShellDBIndexBase implements DBIndex, Object
         this.setUnique(noneUnique == 0);
         this.setType("NORMAL");
         this.setMethod(StringUtil.equalsAnyIgnoreCase(type, "HASH", "BTREE")
-                ? type.toUpperCase() : "BTREE");
+                ? type.toUpperCase(Locale.ROOT) : "BTREE");
     }
 
     @Override

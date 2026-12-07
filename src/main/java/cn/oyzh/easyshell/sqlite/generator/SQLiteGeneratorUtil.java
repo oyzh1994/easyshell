@@ -5,6 +5,7 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.Map;
+import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -72,7 +73,7 @@ public final class SQLiteGeneratorUtil {
         if (value instanceof byte[] bytes) {
             StringBuilder builder = new StringBuilder("X'");
             for (byte item : bytes) {
-                builder.append(String.format("%02X", item));
+                builder.append(String.format(Locale.ROOT, "%02X", item));
             }
             return builder.append("'").toString();
         }

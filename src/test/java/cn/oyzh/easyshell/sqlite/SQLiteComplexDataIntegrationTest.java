@@ -32,6 +32,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Stream;
 
@@ -508,8 +509,8 @@ public class SQLiteComplexDataIntegrationTest {
         assertTrue(column.isGenerated());
         assertEquals(storage, column.getGeneratedStorage());
         assertTrue(column.getGeneratedExpression(), column.getGeneratedExpression()
-                .replace(" ", "").toLowerCase()
-                .contains(expression.replace(" ", "").toLowerCase()));
+                .replace(" ", "").toLowerCase(Locale.ROOT)
+                .contains(expression.replace(" ", "").toLowerCase(Locale.ROOT)));
     }
 
     /**

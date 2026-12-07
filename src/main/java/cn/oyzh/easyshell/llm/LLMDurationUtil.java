@@ -1,4 +1,5 @@
 package cn.oyzh.easyshell.llm;
+import java.util.Locale;
 
 /**
  * Formats task durations for the LLM toolbar.
@@ -26,7 +27,7 @@ public final class LLMDurationUtil {
         long minutes = totalSeconds % 3600 / 60;
         long seconds = totalSeconds % 60;
         return hours > 0
-                ? String.format("%02d:%02d:%02d", hours, minutes, seconds)
-                : String.format("%02d:%02d", minutes, seconds);
+                ? String.format(Locale.ROOT, "%02d:%02d:%02d", hours, minutes, seconds)
+                : String.format(Locale.ROOT, "%02d:%02d", minutes, seconds);
     }
 }

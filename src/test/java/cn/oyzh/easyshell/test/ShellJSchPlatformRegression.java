@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.test;
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
 
 import java.util.Arrays;
+import java.util.Locale;
 
 /**
  * 对主机矩阵执行只读平台、压缩协商和 Docker CLI 可用性探测。
@@ -100,7 +101,7 @@ public final class ShellJSchPlatformRegression {
         if (output == null || output.isBlank()) {
             return true;
         }
-        String value = output.toLowerCase();
+        String value = output.toLowerCase(Locale.ROOT);
         return value.contains("not recognized") || value.contains("not found")
                 || value.contains("command not found") || value.contains("不是内部或外部命令")
                 || value.contains("无法找到文件") || value.contains("找不到文件");

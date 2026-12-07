@@ -11,6 +11,7 @@ import cn.oyzh.fx.db.sql.DBSqlParser;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.List;
+import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -115,7 +116,7 @@ public class H2DataRunSqlFileHandler extends DBDataRunFileHandler<String> {
      * @return 是否满足条件
      */
     private boolean isSchemaStatement(String sql) {
-        String value = sql.stripLeading().toUpperCase();
+        String value = sql.stripLeading().toUpperCase(Locale.ROOT);
         return value.startsWith("CREATE SCHEMA ")
                 || value.startsWith("ALTER SCHEMA ")
                 || value.startsWith("DROP SCHEMA ")

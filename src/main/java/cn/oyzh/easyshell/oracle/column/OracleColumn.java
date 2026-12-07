@@ -1,4 +1,5 @@
 package cn.oyzh.easyshell.oracle.column;
+import java.util.Locale;
 
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.NumberUtil;
@@ -93,7 +94,7 @@ public class OracleColumn extends ShellDBColumnBase implements DBColumn, ObjectC
                 return null;
             }
             if (StringUtil.equalsAnyIgnoreCase(valStr, "CURRENT_TIMESTAMP", "SYSDATE", "SYSTIMESTAMP")) {
-                return valStr.toUpperCase();
+                return valStr.toUpperCase(Locale.ROOT);
             }
         }
         return DBUtil.wrapData(defaultValue, this.getDialect());

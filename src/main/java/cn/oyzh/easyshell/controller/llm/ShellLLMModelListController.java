@@ -20,6 +20,7 @@ import javafx.stage.WindowEvent;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * 自定义 LLM 模型列表。
@@ -80,7 +81,7 @@ public class ShellLLMModelListController extends StageController {
         if (model == null) {
             return;
         }
-        String message = String.format(
+        String message = String.format(Locale.ROOT,
                 I18nResourceBundle.i18nStringWithDefault(
                         "shell.llm.model.deleteConfirm", "Delete model %s ?"),
                 model.getDisplayName());

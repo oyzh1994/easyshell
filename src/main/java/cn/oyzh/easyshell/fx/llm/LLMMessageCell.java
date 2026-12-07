@@ -22,6 +22,7 @@ import javafx.scene.layout.VBox;
 
 import java.io.File;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 public final class LLMMessageCell extends ListCell<LLMMessage> {
@@ -217,7 +218,7 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
         this.attachment.setManaged(hasFile);
         this.attachment.getStyleClass().removeAll("llm-bubble-attachment-user", "llm-bubble-attachment-assistant");
         if (hasFile) {
-            this.attachment.setText(String.format(I18nResourceBundle.i18nString("shell.llm.attachment"), file.getName()));
+            this.attachment.setText(String.format(Locale.ROOT, I18nResourceBundle.i18nString("shell.llm.attachment"), file.getName()));
             this.attachment.getStyleClass().add(user ? "llm-bubble-attachment-user" : "llm-bubble-attachment-assistant");
         }
 

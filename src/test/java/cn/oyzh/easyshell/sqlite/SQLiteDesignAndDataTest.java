@@ -52,6 +52,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
 
@@ -893,10 +894,10 @@ public class SQLiteDesignAndDataTest {
             handler.setDataType(0);
             handler.doAction();
             assertEquals(1, target.selectRowCount("item"));
-            assertFalse(target.showCreate("item").toUpperCase().contains("AUTOINCREMENT"));
+            assertFalse(target.showCreate("item").toUpperCase(Locale.ROOT).contains("AUTOINCREMENT"));
             assertTrue(target.showCreate("item").contains("CONSTRAINT name_not_empty"));
             assertNotNull(target.showCreate("idx_item_name"));
-            assertTrue(target.showCreate("auto_item").toUpperCase().contains("AUTOINCREMENT"));
+            assertTrue(target.showCreate("auto_item").toUpperCase(Locale.ROOT).contains("AUTOINCREMENT"));
             assertNotNull(target.showCreate("item_view_insert"));
             assertNotNull(target.showCreate("item_audit"));
             assertEquals(0, target.selectRowCount("audit"));

@@ -1,4 +1,5 @@
 package cn.oyzh.easyshell.fx.mysql.event;
+import java.util.Locale;
 
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 
@@ -18,7 +19,7 @@ public class ShellMysqlEventOnCompletionCombobox extends FXComboBox<String> {
     @Override
     public void select(String val) {
         if (val != null) {
-            super.select(val.toUpperCase());
+            super.select(val.toUpperCase(Locale.ROOT));
         } else {
             super.clearSelection();
         }

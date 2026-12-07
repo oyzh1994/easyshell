@@ -685,7 +685,7 @@ public class ShellDb2DataUtil {
      */
     private static String timestampTzLiteral(OffsetDateTime value) {
         return "TIMESTAMP " + quote(value.format(
-                DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSSXXX")));
+                DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSSXXX", Locale.ROOT)));
     }
 
     /**
@@ -710,7 +710,7 @@ public class ShellDb2DataUtil {
      */
     private static String timestampLiteral(LocalDateTime value) {
         return "TIMESTAMP " + quote(value.format(
-                DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS")));
+                DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS", Locale.ROOT)));
     }
 
     /**

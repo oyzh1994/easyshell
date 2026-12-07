@@ -29,6 +29,7 @@ import javafx.stage.WindowEvent;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Agent Skill 列表。
@@ -94,7 +95,7 @@ public class ShellLLMSkillListController extends StageController {
         if (skill == null) {
             return;
         }
-        String message = String.format(
+        String message = String.format(Locale.ROOT,
                 I18nResourceBundle.i18nString("shell.llm.skill.deleteConfirm"), skill.getName());
         if (!MessageBox.confirm(message, this.getWindow())) {
             return;

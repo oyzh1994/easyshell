@@ -121,6 +121,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
@@ -2239,7 +2240,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             builder.append(" AS\n").append(definition);
             // CHECK OPTION
             if (StringUtil.isNotBlank(checkOption) && !StringUtil.equalsIgnoreCase(checkOption, "NONE")) {
-                builder.append("\n WITH ").append(checkOption.toUpperCase()).append(" CHECK OPTION");
+                builder.append("\n WITH ").append(checkOption.toUpperCase(Locale.ROOT)).append(" CHECK OPTION");
             }
             return builder.toString();
         } catch (Exception ex) {
@@ -2915,13 +2916,13 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         if (code == null) {
             return null;
         }
-        return switch (code.toLowerCase()) {
+        return switch (code.toLowerCase(Locale.ROOT)) {
             case "a" -> "NO ACTION";
             case "r" -> "RESTRICT";
             case "c" -> "CASCADE";
             case "n" -> "SET NULL";
             case "d" -> "SET DEFAULT";
-            default -> code.toUpperCase();
+            default -> code.toUpperCase(Locale.ROOT);
         };
     }
 
@@ -3048,7 +3049,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                     index.setTableName(tableName);
                     index.setSeqIndex(seqInIndex);
                     index.setType(noneUnique == 0 ? "UNIQUE" : "NORMAL");
-                    index.setMethod(indexType == null ? null : indexType.toUpperCase());
+                    index.setMethod(indexType == null ? null : indexType.toUpperCase(Locale.ROOT));
                     indexMap.put(mapKey, index);
                 }
                 if (StringUtil.isNotBlank(columnName)) {
@@ -3679,7 +3680,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             DBClient.super.dropObjectIfExists(new DBObjectParam(database, schema, objectName, objectType, cascade));
             return;
         }
-        String type = objectType.toUpperCase();
+        String type = objectType.toUpperCase(Locale.ROOT);
         if (!"TABLE".equals(type) && !"VIEW".equals(type) && !"SEQUENCE".equals(type)) {
             DBClient.super.dropObjectIfExists(new DBObjectParam(database, schema, objectName, objectType, cascade));
             return;
@@ -4757,7 +4758,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         if (mode == null) {
             return "IN";
         }
-        return switch (mode.toLowerCase()) {
+        return switch (mode.toLowerCase(Locale.ROOT)) {
             case "o" -> "OUT";
             case "b" -> "INOUT";
             case "v" -> "VARIADIC";
@@ -5021,7 +5022,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         if (StringUtil.isBlank(definition)) {
             return definition;
         }
-        int keywordIndex = definition.toUpperCase().indexOf(keyword + " ");
+        int keywordIndex = definition.toUpperCase(Locale.ROOT).indexOf(keyword + " ");
         if (keywordIndex < 0) {
             return definition;
         }
@@ -5625,7 +5626,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 if (type == dependency) {
                     continue;
                 }
-                String dependencyName = dependency.getName().toUpperCase();
+                String dependencyName = dependency.getName().toUpperCase(Locale.ROOT);
                 if (containsTypeReference(type.getCreateDefinition(), dependency.getName())
                         && !type.getDependencies().contains(dependencyName)) {
                     type.getDependencies().add(dependencyName);
@@ -5662,7 +5663,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     private static List<PostgresqlTypeDefinition> sortTypes(List<PostgresqlTypeDefinition> types) {
         Map<String, PostgresqlTypeDefinition> typeMap = new LinkedHashMap<>();
         for (PostgresqlTypeDefinition type : types) {
-            typeMap.put(type.getName().toUpperCase(), type);
+            typeMap.put(type.getName().toUpperCase(Locale.ROOT), type);
         }
         List<PostgresqlTypeDefinition> result = new ArrayList<>(types.size());
         Set<String> visited = new HashSet<>();
@@ -5684,7 +5685,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      */
     private static void sortType(PostgresqlTypeDefinition type, Map<String, PostgresqlTypeDefinition> typeMap,
                                  Set<String> visited, Set<String> visiting, List<PostgresqlTypeDefinition> result) {
-        String name = type.getName().toUpperCase();
+        String name = type.getName().toUpperCase(Locale.ROOT);
         if (visited.contains(name) || visiting.contains(name)) {
             return;
         }

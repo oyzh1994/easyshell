@@ -15,6 +15,7 @@ import cn.oyzh.fx.plus.window.StageManager;
 import javafx.scene.Cursor;
 
 import java.util.function.Supplier;
+import java.util.Locale;
 
 /**
  * s3标签页
@@ -58,7 +59,7 @@ public class ShellS3Tab extends ShellConnectTab implements NodeLifeCycle, LLMTab
 
     @Override
     protected String getTabTitle() {
-        return this.shellConnect().getName() + "(" + this.shellConnect().getType().toUpperCase() + ")";
+        return this.shellConnect().getName() + "(" + this.shellConnect().getType().toUpperCase(Locale.ROOT) + ")";
     }
 
     @Override

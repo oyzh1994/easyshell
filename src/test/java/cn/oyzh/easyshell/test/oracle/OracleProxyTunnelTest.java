@@ -16,6 +16,7 @@ import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Collections;
+import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -297,7 +298,7 @@ public class OracleProxyTunnelTest {
                 String authorization = null;
                 String header;
                 while ((header = readLine(client.getInputStream())) != null && !header.isEmpty()) {
-                    if (header.toLowerCase().startsWith("proxy-authorization:")) {
+                    if (header.toLowerCase(Locale.ROOT).startsWith("proxy-authorization:")) {
                         authorization = header.substring(header.indexOf(':') + 1).trim();
                     }
                 }

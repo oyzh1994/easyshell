@@ -1,4 +1,5 @@
 package cn.oyzh.easyshell.sqlserver.index;
+import java.util.Locale;
 
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
@@ -34,7 +35,7 @@ public class SqlServerIndex extends ShellDBIndexBase implements DBIndex, ObjectC
         this.setUnique(noneUnique == 0);
         this.setType("NORMAL");
         this.setMethod(StringUtil.equalsAnyIgnoreCase(type, "HASH", "BTREE")
-                ? type.toUpperCase() : null);
+                ? type.toUpperCase(Locale.ROOT) : null);
     }
 
     @Override

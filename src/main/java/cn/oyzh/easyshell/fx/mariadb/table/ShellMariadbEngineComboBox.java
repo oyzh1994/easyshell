@@ -1,4 +1,5 @@
 package cn.oyzh.easyshell.fx.mariadb.table;
+import java.util.Locale;
 
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
@@ -19,14 +20,14 @@ public class ShellMariadbEngineComboBox extends FXComboBox<String> {
     public void init(ShellMariadbClient client) {
         this.clearItems();
         for (String engine : client.engines()) {
-            this.addItem(engine.toUpperCase());
+            this.addItem(engine.toUpperCase(Locale.ROOT));
         }
     }
 
     @Override
     public void select(String engine) {
         if (engine != null) {
-            super.select(engine.toUpperCase());
+            super.select(engine.toUpperCase(Locale.ROOT));
         } else {
             super.clearSelection();
         }

@@ -54,6 +54,7 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
@@ -242,7 +243,7 @@ public class SqlServerDataWorkflowUiIntegrationTest {
                 assertTrue(format + " export misses fixture value: " + content, content.contains("alpha-value"));
                 if ("sql".equals(format)) {
                     assertTrue(format + " export misses table name: " + content,
-                            content.toLowerCase().contains(TABLE));
+                            content.toLowerCase(Locale.ROOT).contains(TABLE));
                 }
             }
         }
@@ -942,7 +943,7 @@ public class SqlServerDataWorkflowUiIntegrationTest {
     private static List<String> lowerCase(List<String> values) {
         List<String> result = new ArrayList<>();
         for (String value : values) {
-            result.add(value == null ? null : value.toLowerCase());
+            result.add(value == null ? null : value.toLowerCase(Locale.ROOT));
         }
         return result;
     }

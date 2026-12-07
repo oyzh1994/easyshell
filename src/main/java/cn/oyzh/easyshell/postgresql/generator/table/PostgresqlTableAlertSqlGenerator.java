@@ -23,6 +23,7 @@ import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
  * PostgreSQL表结构修改SQL生成器，根据表变更参数生成对应的 ALTER TABLE 等语句
@@ -590,7 +591,7 @@ public class PostgresqlTableAlertSqlGenerator extends DBSqlGenerator {
     private String[] parseTriggerPolicy(String policy) {
         String timing = "BEFORE";
         String events = StringUtil.isBlank(policy) ? "INSERT" : policy.trim();
-        String upper = events.toUpperCase();
+        String upper = events.toUpperCase(Locale.ROOT);
         if (upper.startsWith("INSTEAD OF ")) {
             timing = "INSTEAD OF";
             events = events.substring("INSTEAD OF ".length()).trim();

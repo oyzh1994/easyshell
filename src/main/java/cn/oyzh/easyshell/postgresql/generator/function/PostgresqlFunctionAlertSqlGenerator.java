@@ -12,6 +12,7 @@ import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * PostgreSQL修改函数SQL生成器
@@ -61,7 +62,7 @@ public class PostgresqlFunctionAlertSqlGenerator extends DBSqlGenerator {
         // 函数特性
         String characteristic = function.getCharacteristic();
         if (StringUtil.isNotBlank(characteristic)) {
-            String upper = characteristic.toUpperCase();
+            String upper = characteristic.toUpperCase(Locale.ROOT);
             if (upper.contains("DETERMINISTIC") || upper.contains("IMMUTABLE")) {
                 this.sqlBuilder.append("\nIMMUTABLE");
             } else if (upper.contains("STABLE")) {
@@ -75,7 +76,7 @@ public class PostgresqlFunctionAlertSqlGenerator extends DBSqlGenerator {
         }
         // 安全类型
         if (StringUtil.isNotBlank(function.getSecurityType())) {
-            String securityType = function.getSecurityType().trim().toUpperCase();
+            String securityType = function.getSecurityType().trim().toUpperCase(Locale.ROOT);
             if (securityType.contains("DEFINER")) {
                 this.sqlBuilder.append("\nSECURITY DEFINER");
             } else if (securityType.contains("INVOKER") || securityType.contains("CURRENT_USER")) {
@@ -89,7 +90,7 @@ public class PostgresqlFunctionAlertSqlGenerator extends DBSqlGenerator {
         // COST/ROWS 原样保留
         if (StringUtil.isNotBlank(characteristic)) {
             for (String item : characteristic.split(",")) {
-                String token = item.trim().toUpperCase();
+                String token = item.trim().toUpperCase(Locale.ROOT);
                 if (token.startsWith("COST ") || token.startsWith("ROWS ")) {
                     this.sqlBuilder.append("\n").append(token);
                 }
@@ -209,7 +210,7 @@ public class PostgresqlFunctionAlertSqlGenerator extends DBSqlGenerator {
         if (StringUtil.isBlank(mode)) {
             return "IN";
         }
-        return mode.trim().toUpperCase().replace("IN OUT", "INOUT");
+        return mode.trim().toUpperCase(Locale.ROOT).replace("IN OUT", "INOUT");
     }
 
     /**
@@ -222,7 +223,7 @@ public class PostgresqlFunctionAlertSqlGenerator extends DBSqlGenerator {
         if (StringUtil.isBlank(mode)) {
             return "IN";
         }
-        String upper = mode.trim().toUpperCase();
+        String upper = mode.trim().toUpperCase(Locale.ROOT);
         if (upper.contains("TABLE")) {
             return null;
         }
@@ -245,7 +246,7 @@ public class PostgresqlFunctionAlertSqlGenerator extends DBSqlGenerator {
      * @return 类型名
      */
     private String signatureType(String type) {
-        String upper = type.trim().toUpperCase();
+        String upper = type.trim().toUpperCase(Locale.ROOT);
         int index = upper.indexOf('(');
         if (index > 0) {
             upper = upper.substring(0, index).trim();
@@ -347,7 +348,7 @@ public class PostgresqlFunctionAlertSqlGenerator extends DBSqlGenerator {
         StringBuilder builder = new StringBuilder();
         String mode = param.getMode();
         if (StringUtil.isNotBlank(mode)) {
-            String upper = mode.trim().toUpperCase();
+            String upper = mode.trim().toUpperCase(Locale.ROOT);
             if (upper.contains("IN") && upper.contains("OUT")) {
                 builder.append("INOUT ");
             } else if (upper.contains("OUT")) {

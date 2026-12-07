@@ -25,6 +25,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.PriorityQueue;
 import java.util.Queue;
@@ -93,7 +94,7 @@ private ShellPostgresqlUtil() {
             return sql;
         }
         String prefix = sql.substring(0, valuesIndex).stripTrailing();
-        if (prefix.toUpperCase().endsWith("DEFAULT")) {
+        if (prefix.toUpperCase(Locale.ROOT).endsWith("DEFAULT")) {
             return sql;
         }
         return sql.substring(0, valuesIndex) + "OVERRIDING SYSTEM VALUE " + sql.substring(valuesIndex);

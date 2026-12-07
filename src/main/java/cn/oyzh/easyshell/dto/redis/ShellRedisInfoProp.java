@@ -5,6 +5,7 @@ import cn.oyzh.common.util.StringUtil;
 import com.alibaba.fastjson2.JSONObject;
 
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
@@ -42,7 +43,7 @@ public class ShellRedisInfoProp {
             AtomicReference<String> currGroup = new AtomicReference<>();
             lines.forEach(l -> {
                 if (l.startsWith("#")) {
-                    String group = l.replace("# ", "").toLowerCase();
+                    String group = l.replace("# ", "").toLowerCase(Locale.ROOT);
                     props.computeIfAbsent(group, k -> new JSONObject());
                     currGroup.set(group);
                 } else if (l.contains(":")) {
@@ -63,7 +64,7 @@ public class ShellRedisInfoProp {
      */
     public JSONObject getProps(String group) {
         if (group != null && this.props != null) {
-            return this.props.get(group.toLowerCase());
+            return this.props.get(group.toLowerCase(Locale.ROOT));
         }
         return null;
     }
@@ -76,7 +77,7 @@ public class ShellRedisInfoProp {
      */
     public boolean hasProps(String group) {
         if (group != null && this.props != null) {
-            return this.props.containsKey(group.toLowerCase());
+            return this.props.containsKey(group.toLowerCase(Locale.ROOT));
         }
         return false;
     }

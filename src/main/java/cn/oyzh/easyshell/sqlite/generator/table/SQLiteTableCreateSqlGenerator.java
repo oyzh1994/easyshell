@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
 
@@ -234,7 +235,7 @@ public class SQLiteTableCreateSqlGenerator extends DBSqlGenerator {
             String storage = StringUtil.blankToDefault(column.getGeneratedStorage(), "VIRTUAL");
             sql.append(" GENERATED ALWAYS AS (").append(SQLiteGeneratorUtil.replaceColumnReferences(
                             StringUtil.blankToDefault(column.getGeneratedExpression(), "").trim(), renamedColumns))
-                    .append(") ").append(storage.toUpperCase());
+                    .append(") ").append(storage.toUpperCase(Locale.ROOT));
         }
         return sql.toString();
     }

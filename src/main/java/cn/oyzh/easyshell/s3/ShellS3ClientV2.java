@@ -275,7 +275,7 @@ public class ShellS3ClientV2 implements ShellFileClient<ShellS3File> {
     private String endpointForRegion(String region) {
         HttpUrl endpoint = HttpUrl.get(this.endpoint());
         String host = endpoint.host();
-        String lowerHost = host.toLowerCase();
+        String lowerHost = host.toLowerCase(Locale.ROOT);
         String suffix = ".aliyuncs.com";
         if (lowerHost.endsWith(suffix)) {
             int marker = lowerHost.indexOf(".oss-");

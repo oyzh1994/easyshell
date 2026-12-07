@@ -212,7 +212,7 @@ public class H2DataFileWriter implements AutoCloseable {
         if (value instanceof byte[] bytes) {
             StringBuilder builder = new StringBuilder("X'");
             for (byte item : bytes) {
-                builder.append(String.format("%02X", item));
+                builder.append(String.format(Locale.ROOT, "%02X", item));
             }
             return builder.append("'").toString();
         }
@@ -227,11 +227,11 @@ public class H2DataFileWriter implements AutoCloseable {
             return DateUtil.format(date, config.getDateFormat());
         }
         if (value instanceof OffsetDateTime date && config.getDateFormat() != null) {
-            return DateTimeFormatter.ofPattern(config.getDateFormat() + "XXX")
+            return DateTimeFormatter.ofPattern(config.getDateFormat() + "XXX", Locale.ROOT)
                     .format(date);
         }
         if (value instanceof Temporal temporal && config.getDateFormat() != null) {
-            return DateTimeFormatter.ofPattern(config.getDateFormat()).format(temporal);
+            return DateTimeFormatter.ofPattern(config.getDateFormat(), Locale.ROOT).format(temporal);
         }
         return value;
     }

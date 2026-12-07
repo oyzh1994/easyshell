@@ -59,6 +59,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
 
@@ -179,7 +180,7 @@ public class OracleDataWorkflowUiIntegrationTest {
                 selectedMode == null || selectedMode.isBlank()
                         || List.of(selectedMode.split(",")).contains(this.mode));
         assumeReachable(this.port);
-        String suffix = Long.toUnsignedString(System.nanoTime(), 36).toUpperCase();
+        String suffix = Long.toUnsignedString(System.nanoTime(), 36).toUpperCase(Locale.ROOT);
         String prefix = "11g".equals(this.mode) ? "EU11" : "EU23";
         this.schema = prefix + "S" + suffix;
         this.targetSchema = prefix + "T" + suffix;
@@ -309,7 +310,7 @@ public class OracleDataWorkflowUiIntegrationTest {
                     exportOptions(exportFormat));
             exportHandler.doAction();
 
-            String target = "T_IMPORT_" + format.toUpperCase();
+            String target = "T_IMPORT_" + format.toUpperCase(Locale.ROOT);
             this.client.dropTableIfExists(this.client.table(null, this.schema, target));
             this.client.executeSqlSimple(null, this.schema, "CREATE TABLE " + quoted(target) + " ("
                     + quoted("ID") + " NUMBER(18) PRIMARY KEY,"

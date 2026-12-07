@@ -1700,7 +1700,7 @@ public class ShellOracleHelper {
      * @return 结果字符串
      */
     private static String columnType(String dataType, int dataLength, int precision, int scale) {
-        String normalized = dataType.toUpperCase();
+        String normalized = dataType.toUpperCase(Locale.ROOT);
         if (normalized.equals("NUMBER") && precision > 0) {
             return scale > 0 ? "NUMBER(" + precision + "," + scale + ")" : "NUMBER(" + precision + ")";
         }

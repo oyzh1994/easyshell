@@ -67,8 +67,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Set;
 import java.util.Locale;
+import java.util.Set;
 import java.util.function.Function;
 
 /**
@@ -1407,7 +1407,7 @@ public class ShellHttpRequestTabController extends RichTabController {
             return "Markdown";
         }
         if (response.getContentType() != null
-                && response.getContentType().toLowerCase().contains("xml")) {
+                && response.getContentType().toLowerCase(Locale.ROOT).contains("xml")) {
             return "XML";
         }
         return "Text";

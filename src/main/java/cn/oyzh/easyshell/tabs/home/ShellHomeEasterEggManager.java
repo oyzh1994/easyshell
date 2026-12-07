@@ -26,6 +26,7 @@ import javafx.util.Duration;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Random;
 
 /**
@@ -580,7 +581,7 @@ public final class ShellHomeEasterEggManager {
      */
     private String toWebColor(Color color) {
         Color value = color == null ? Color.web("#4D96FF") : color;
-        return String.format("#%02X%02X%02X",
+        return String.format(Locale.ROOT, "#%02X%02X%02X",
                 Math.round(value.getRed() * 255),
                 Math.round(value.getGreen() * 255),
                 Math.round(value.getBlue() * 255));

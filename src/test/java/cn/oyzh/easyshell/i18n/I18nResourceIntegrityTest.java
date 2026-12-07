@@ -10,6 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Properties;
 import java.util.Set;
 import java.util.TreeSet;
@@ -232,11 +233,11 @@ public class I18nResourceIntegrityTest {
      * @throws IOException 异常
      */
     private void assertLocaleFiles(String pattern, String directory) throws IOException {
-        Properties reference = loadProperties(String.format(pattern, LOCALES.getFirst()));
+        Properties reference = loadProperties(String.format(Locale.ROOT, pattern, LOCALES.getFirst()));
         Set<String> expectedKeys = new TreeSet<>(reference.stringPropertyNames());
         assertFalse(expectedKeys.isEmpty());
         for (String locale : LOCALES) {
-            Properties properties = loadProperties(String.format(pattern, locale));
+            Properties properties = loadProperties(String.format(Locale.ROOT, pattern, locale));
             Set<String> keys = new TreeSet<>(properties.stringPropertyNames());
             assertEquals(locale + " key set differs", expectedKeys, keys);
             Set<String> empty = properties.stringPropertyNames().stream()
@@ -257,9 +258,9 @@ public class I18nResourceIntegrityTest {
      * @throws IOException 异常
      */
     private void assertPlaceholders(String pattern) throws IOException {
-        Properties reference = loadProperties(String.format(pattern, LOCALES.getFirst()));
+        Properties reference = loadProperties(String.format(Locale.ROOT, pattern, LOCALES.getFirst()));
         for (String locale : LOCALES) {
-            Properties properties = loadProperties(String.format(pattern, locale));
+            Properties properties = loadProperties(String.format(Locale.ROOT, pattern, locale));
             for (String key : reference.stringPropertyNames()) {
                 assertEquals(locale + " placeholder mismatch at " + key,
                         placeholders(reference.getProperty(key)),

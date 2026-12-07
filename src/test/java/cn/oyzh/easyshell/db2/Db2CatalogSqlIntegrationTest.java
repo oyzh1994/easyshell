@@ -13,6 +13,7 @@ import java.sql.PreparedStatement;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -139,7 +140,7 @@ public class Db2CatalogSqlIntegrationTest {
      * @return 是否满足条件
      */
     private boolean isPreparable(String sql) {
-        String text = sql.strip().toUpperCase();
+        String text = sql.strip().toUpperCase(Locale.ROOT);
         if (!text.contains("SYSCAT.") && !text.contains("SYSIBM.")) {
             return false;
         }

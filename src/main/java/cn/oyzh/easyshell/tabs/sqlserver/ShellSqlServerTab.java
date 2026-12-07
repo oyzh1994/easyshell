@@ -11,6 +11,7 @@ import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import javafx.scene.Cursor;
 
 import java.util.function.Supplier;
+import java.util.Locale;
 
 /**
  * SqlServer数据库连接标签页，负责承载SqlServer数据库的主界面与客户端
@@ -28,7 +29,7 @@ public class ShellSqlServerTab extends ShellConnectTab implements LLMTabCapabili
 
     @Override
     public String getTabTitle() {
-        return this.shellConnect().getName() + "(" + this.shellConnect().getType().toUpperCase() + ")";
+        return this.shellConnect().getName() + "(" + this.shellConnect().getType().toUpperCase(Locale.ROOT) + ")";
     }
 
     @Override

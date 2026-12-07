@@ -71,6 +71,7 @@ import java.nio.file.Path;
 import java.sql.Types;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
@@ -258,9 +259,9 @@ public class SqlServerDesignUiTest {
         param.setSchema("demo2");
         param.setView(view);
         String sql = SqlServerViewAlertSqlGenerator.generateSqlSingle(param);
-        assertEquals(1, sql.toUpperCase().split("CREATE OR ALTER VIEW", -1).length - 1);
-        assertFalse(sql.substring(sql.toUpperCase().indexOf(" AS ") + 4)
-                .stripLeading().toUpperCase().startsWith("CREATE"));
+        assertEquals(1, sql.toUpperCase(Locale.ROOT).split("CREATE OR ALTER VIEW", -1).length - 1);
+        assertFalse(sql.substring(sql.toUpperCase(Locale.ROOT).indexOf(" AS ") + 4)
+                .stripLeading().toUpperCase(Locale.ROOT).startsWith("CREATE"));
     }
 
     /**
@@ -297,9 +298,9 @@ public class SqlServerDesignUiTest {
         param.setSchema("dbo");
         param.setFunction(function);
         String sql = SqlServerFunctionCreateSqlGenerator.generateSqlSingle(param);
-        assertFalse(sql.toUpperCase().contains(" OUTPUT"));
+        assertFalse(sql.toUpperCase(Locale.ROOT).contains(" OUTPUT"));
         assertTrue(sql.contains("RETURNS INT"));
-        assertFalse(sql.toUpperCase().contains("RETURNS RECORD"));
+        assertFalse(sql.toUpperCase(Locale.ROOT).contains("RETURNS RECORD"));
 
         function.setDefinition("""
                 CREATE FUNCTION [dbo].[func1] (@first INT, @second INT, @third INT)
@@ -314,9 +315,9 @@ public class SqlServerDesignUiTest {
         alertParam.setSchema("dbo");
         alertParam.setFunction(function);
         String alertSql = SqlServerFunctionAlertSqlGenerator.generateSqlSingle(alertParam);
-        assertEquals(1, alertSql.toUpperCase().split("CREATE OR ALTER FUNCTION", -1).length - 1);
-        assertFalse(alertSql.toUpperCase().contains("CREATE   FUNCTION"));
-        assertFalse(alertSql.toUpperCase().contains("AS\nBEGIN\nBEGIN"));
+        assertEquals(1, alertSql.toUpperCase(Locale.ROOT).split("CREATE OR ALTER FUNCTION", -1).length - 1);
+        assertFalse(alertSql.toUpperCase(Locale.ROOT).contains("CREATE   FUNCTION"));
+        assertFalse(alertSql.toUpperCase(Locale.ROOT).contains("AS\nBEGIN\nBEGIN"));
 
         ShellDBParamModeComboBox functionModes = new ShellDBParamModeComboBox(DBDialect.SQLSERVER, true);
         assertTrue(functionModes.getItems().contains("IN"));
@@ -365,12 +366,12 @@ public class SqlServerDesignUiTest {
         param.setSchema("demo2");
         param.setProcedure(procedure);
         String sql = SqlServerProcedureAlertSqlGenerator.generateSqlSingle(param);
-        assertEquals(1, sql.toUpperCase().split("CREATE OR ALTER PROCEDURE", -1).length - 1);
-        assertFalse(sql.toUpperCase().contains("CREATE   PROCEDURE"));
-        assertTrue(sql.toUpperCase().contains("WITH EXECUTE AS SELF"));
-        assertEquals(2, sql.toUpperCase().split(" OUTPUT", -1).length - 1);
-        assertEquals(1, sql.toUpperCase().split("\\bBEGIN\\b", -1).length - 1);
-        assertEquals(1, sql.toUpperCase().split("\\bEND\\b", -1).length - 1);
+        assertEquals(1, sql.toUpperCase(Locale.ROOT).split("CREATE OR ALTER PROCEDURE", -1).length - 1);
+        assertFalse(sql.toUpperCase(Locale.ROOT).contains("CREATE   PROCEDURE"));
+        assertTrue(sql.toUpperCase(Locale.ROOT).contains("WITH EXECUTE AS SELF"));
+        assertEquals(2, sql.toUpperCase(Locale.ROOT).split(" OUTPUT", -1).length - 1);
+        assertEquals(1, sql.toUpperCase(Locale.ROOT).split("\\bBEGIN\\b", -1).length - 1);
+        assertEquals(1, sql.toUpperCase(Locale.ROOT).split("\\bEND\\b", -1).length - 1);
     }
 
     /**

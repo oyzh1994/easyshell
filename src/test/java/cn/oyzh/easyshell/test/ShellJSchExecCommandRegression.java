@@ -1,4 +1,5 @@
 package cn.oyzh.easyshell.test;
+import java.util.Locale;
 
 import cn.oyzh.easyshell.ssh.ShellSSHClient;
 import cn.oyzh.easyshell.ssh.ShellSSHUtil;
@@ -71,7 +72,7 @@ public final class ShellJSchExecCommandRegression {
         requireEquals("it's ok", client.exec("printf '%s' \"it's ok\""), "single quote in command");
 
         String csh = client.exec("command -v csh");
-        if (csh != null && !csh.isBlank() && !csh.toLowerCase().contains("not found")) {
+        if (csh != null && !csh.isBlank() && !csh.toLowerCase(Locale.ROOT).contains("not found")) {
             String cshPath = "/tmp/easyshell-csh'quote";
             String wrapper = "setenv PATH " + ShellSSHUtil.quoteCommand(cshPath)
                     + ":\"$PATH\"; printf '%s' \"$PATH\"";

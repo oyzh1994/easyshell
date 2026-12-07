@@ -1,4 +1,5 @@
 package cn.oyzh.easyshell.fx.key;
+import java.util.Locale;
 
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 
@@ -20,7 +21,7 @@ public class ShellKeyLengthComboBox extends FXComboBox<Integer> {
         if (keyType == null) {
             return;
         }
-        switch (keyType.toUpperCase()) {
+        switch (keyType.toUpperCase(Locale.ROOT)) {
             case "RSA":
                 this.addItem(1024);
                 this.addItem(2048);

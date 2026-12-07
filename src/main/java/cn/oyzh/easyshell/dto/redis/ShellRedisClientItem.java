@@ -1,4 +1,6 @@
 package cn.oyzh.easyshell.dto.redis;
+import java.util.Locale;
+
 
 
 /**
@@ -145,15 +147,15 @@ public class ShellRedisClientItem {
         String[] arr = l.split(" ");
         ShellRedisClientItem item = new ShellRedisClientItem();
         for (String s : arr) {
-            if (s.toLowerCase().startsWith("age")) {
+            if (s.toLowerCase(Locale.ROOT).startsWith("age")) {
                 item.age = s.split("=")[1];
-            } else if (s.toLowerCase().startsWith("addr")) {
+            } else if (s.toLowerCase(Locale.ROOT).startsWith("addr")) {
                 item.addr = s.split("=")[1];
-            } else if (s.toLowerCase().startsWith("db")) {
+            } else if (s.toLowerCase(Locale.ROOT).startsWith("db")) {
                 item.db = s.split("=")[1];
-            } else if (s.toLowerCase().startsWith("flags")) {
+            } else if (s.toLowerCase(Locale.ROOT).startsWith("flags")) {
                 item.flags = s.split("=")[1];
-            } else if (s.toLowerCase().startsWith("idle")) {
+            } else if (s.toLowerCase(Locale.ROOT).startsWith("idle")) {
                 item.idle = s.split("=")[1];
             }
         }

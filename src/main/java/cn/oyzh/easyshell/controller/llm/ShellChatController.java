@@ -92,6 +92,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -407,7 +408,7 @@ public class ShellChatController extends SubStageController {
             JulLog.warn("llm skill unavailable: " + skillError);
         }
         if (!request.mcpSession.getErrors().isEmpty()) {
-            String error = String.format(I18nResourceBundle.i18nString("shell.llm.mcp.testFail"),
+            String error = String.format(Locale.ROOT, I18nResourceBundle.i18nString("shell.llm.mcp.testFail"),
                     String.join("; ", request.mcpSession.getErrors()));
             this.view.addErrorMessage(error, request.sessionTabId);
         }
@@ -655,7 +656,7 @@ public class ShellChatController extends SubStageController {
             this.view.setBusy(true);
             request.mcpServers = this.loadEnabledMcpServers();
             if (!request.mcpServers.isEmpty()) {
-                request.placeholder = this.view.addAssistantMessage(String.format(
+                request.placeholder = this.view.addAssistantMessage(String.format(Locale.ROOT,
                         I18nResourceBundle.i18nString("shell.llm.mcp.progress.start"),
                         request.mcpServers.size()), request.sessionTabId);
             }
@@ -704,13 +705,13 @@ public class ShellChatController extends SubStageController {
         }
         String text;
         if (progress.completed() == 0) {
-            text = String.format(I18nResourceBundle.i18nString("shell.llm.mcp.progress.start"),
+            text = String.format(Locale.ROOT, I18nResourceBundle.i18nString("shell.llm.mcp.progress.start"),
                     progress.total());
         } else if (progress.error() != null) {
-            text = String.format(I18nResourceBundle.i18nString("shell.llm.mcp.progress.failed"),
+            text = String.format(Locale.ROOT, I18nResourceBundle.i18nString("shell.llm.mcp.progress.failed"),
                     progress.serverName(), progress.error());
         } else {
-            text = String.format(I18nResourceBundle.i18nString("shell.llm.mcp.progress.connected"),
+            text = String.format(Locale.ROOT, I18nResourceBundle.i18nString("shell.llm.mcp.progress.connected"),
                     progress.completed(), progress.total(), progress.totalTools());
         }
         this.view.replaceMessage(request.placeholder, text);
@@ -1194,10 +1195,10 @@ public class ShellChatController extends SubStageController {
     private String agentEventText(LLMAgentEvent event) {
         return switch (event.type()) {
             case PLANNING -> I18nResourceBundle.i18nString("shell.llm.agent.planning");
-            case STEP_STARTED -> String.format(
+            case STEP_STARTED -> String.format(Locale.ROOT,
                     I18nResourceBundle.i18nString("shell.llm.agent.step"),
                     event.stepIndex() + 1, event.totalSteps(), event.objective());
-            case STEP_COMPLETED -> String.format(
+            case STEP_COMPLETED -> String.format(Locale.ROOT,
                     I18nResourceBundle.i18nString("shell.llm.agent.stepCompleted"),
                     event.stepIndex() + 1, event.totalSteps());
             case SYNTHESIZING -> I18nResourceBundle.i18nString("shell.llm.agent.synthesizing");
@@ -1697,7 +1698,7 @@ public class ShellChatController extends SubStageController {
         if (file != null) {
             LLMFileContentType type = LLMFileContentUtil.contentType(file);
             if (!capability.supports(type)) {
-                MessageBox.warn(String.format(
+                MessageBox.warn(String.format(Locale.ROOT,
                         I18nResourceBundle.i18nString(
                                 "shell.llm.modelCapability.unsupportedAttachment"),
                         model, type.name()), this.getWindow());
@@ -1714,7 +1715,7 @@ public class ShellChatController extends SubStageController {
                 this.view.getLlmMaxOutputTokens(),
                 capability);
         if (!budget.allowed()) {
-            MessageBox.warn(String.format(
+            MessageBox.warn(String.format(Locale.ROOT,
                     I18nResourceBundle.i18nString(
                             "shell.llm.modelCapability.contextExceeded"),
                     LLMTokenUsageStats.formatTokens(budget.estimatedTokens()),

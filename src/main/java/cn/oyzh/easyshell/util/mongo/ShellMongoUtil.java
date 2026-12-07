@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.util.mongo;
 
+import java.util.Locale;
+
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.UUIDUtil;
 import org.bson.BsonDecimal128;
@@ -38,7 +40,7 @@ public class ShellMongoUtil {
 
     public static final String SYSTEM_JS = "system.js";
 
-    public static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'");
+    public static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.ROOT);
 
     /**
      * 获取值类型

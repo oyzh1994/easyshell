@@ -221,7 +221,7 @@ public final class LLMAgentTraceFormatter {
         return switch (trace.type()) {
             case SINGLE -> text("shell.llm.agent.trace.single");
             case PLANNER -> text("shell.llm.agent.trace.planner");
-            case WORKER -> String.format(text("shell.llm.agent.trace.worker"),
+            case WORKER -> String.format(Locale.ROOT, text("shell.llm.agent.trace.worker"),
                     trace.stepIndex() + 1);
             case VERIFIER -> text("shell.llm.agent.trace.verifier");
             case TOOL -> text("shell.llm.agent.trace.command");

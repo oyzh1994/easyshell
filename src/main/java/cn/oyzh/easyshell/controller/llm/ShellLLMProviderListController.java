@@ -21,6 +21,7 @@ import javafx.stage.WindowEvent;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * LLM provider list.
@@ -89,7 +90,7 @@ public class ShellLLMProviderListController extends StageController {
         if (provider == null) {
             return;
         }
-        String message = String.format(I18nResourceBundle.i18nString("shell.llm.deleteProviderConfirm"), provider.getName());
+        String message = String.format(Locale.ROOT, I18nResourceBundle.i18nString("shell.llm.deleteProviderConfirm"), provider.getName());
         if (MessageBox.confirm(message, this.getWindow())) {
             if (this.providerStore.delete(provider)) {
                 LLMModelCapabilityStore.INSTANCE.deleteByProvider(provider.getUid());

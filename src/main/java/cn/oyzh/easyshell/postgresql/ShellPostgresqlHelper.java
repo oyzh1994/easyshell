@@ -15,6 +15,7 @@ import java.sql.SQLException;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
 
@@ -519,7 +520,7 @@ public class ShellPostgresqlHelper {
         if (typeName == null) {
             return null;
         }
-        return switch (typeName.toLowerCase()) {
+        return switch (typeName.toLowerCase(Locale.ROOT)) {
             case "int2" -> "SMALLINT";
             case "int4" -> "INTEGER";
             case "int8" -> "BIGINT";
@@ -537,7 +538,7 @@ public class ShellPostgresqlHelper {
             case "time" -> "TIME";
             case "numeric" -> "NUMERIC";
             case "decimal" -> "DECIMAL";
-            default -> typeName.toUpperCase();
+            default -> typeName.toUpperCase(Locale.ROOT);
         };
     }
 
@@ -590,7 +591,7 @@ public class ShellPostgresqlHelper {
         if (StringUtil.isBlank(body)) {
             return null;
         }
-        String upper = body.toUpperCase();
+        String upper = body.toUpperCase(Locale.ROOT);
         if (!upper.startsWith("BEGIN") && !upper.startsWith("DECLARE")) {
             if (!body.endsWith(";")) {
                 body = body + ";";
@@ -603,7 +604,7 @@ public class ShellPostgresqlHelper {
         body = Pattern.compile("(?i)(^|[\\s;])BEGIN(?=\\S)")
                 .matcher(body)
                 .replaceAll("$1BEGIN ");
-        int endIndex = body.toUpperCase().lastIndexOf("END");
+        int endIndex = body.toUpperCase(Locale.ROOT).lastIndexOf("END");
         if (endIndex < 0) {
             return body;
         }

@@ -129,6 +129,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
@@ -2327,10 +2328,10 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         if (StringUtil.isBlank(triggerBody) || StringUtil.isBlank(columnName)) {
             return null;
         }
-        String normalizedColumn = Pattern.quote(columnName.toUpperCase());
+        String normalizedColumn = Pattern.quote(columnName.toUpperCase(Locale.ROOT));
         Pattern target = Pattern.compile(":NEW\\s*\\.\\s*\"?" + normalizedColumn + "\"?", Pattern.CASE_INSENSITIVE);
         for (String statement : triggerBody.split(";")) {
-            if (statement.toUpperCase().contains("NEXTVAL") && target.matcher(statement).find()) {
+            if (statement.toUpperCase(Locale.ROOT).contains("NEXTVAL") && target.matcher(statement).find()) {
                 return statement;
             }
         }
@@ -2570,8 +2571,8 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                     foreignKey = new OracleForeignKey();
                     foreignKey.setName(fkName);
                     foreignKey.setTableName(fkTableName);
-                    foreignKey.setUpdatePolicy(updateRule == null ? null : updateRule.toUpperCase());
-                    foreignKey.setDeletePolicy(deleteRule == null ? null : deleteRule.toUpperCase());
+                    foreignKey.setUpdatePolicy(updateRule == null ? null : updateRule.toUpperCase(Locale.ROOT));
+                    foreignKey.setDeletePolicy(deleteRule == null ? null : deleteRule.toUpperCase(Locale.ROOT));
                     foreignKey.setReferencedTable(pkTableName);
                     foreignKey.setReferencedDatabase(pkTableCat);
                     foreignKeyMap.put(mapKey, foreignKey);
@@ -2934,7 +2935,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             // 必须在此补齐；依赖关系用于决定建类型的先后顺序（被依赖的类型在前）。
             Map<String, OracleTypeDefinition> typeMap = new LinkedHashMap<>();
             for (OracleTypeDefinition type : types) {
-                typeMap.put(type.getName().toUpperCase(), type);
+                typeMap.put(type.getName().toUpperCase(Locale.ROOT), type);
             }
             this.collectTypeDependencies(connection, scope, typeMap, """
                     SELECT TYPE_NAME, ATTR_TYPE_NAME AS REFERENCED_NAME
@@ -2957,13 +2958,13 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                 statement.setString(1, scope);
                 try (ResultSet resultSet = statement.executeQuery()) {
                     while (resultSet.next()) {
-                        typeBodies.add(resultSet.getString(1).toUpperCase());
+                        typeBodies.add(resultSet.getString(1).toUpperCase(Locale.ROOT));
                     }
                 }
             }
             for (OracleTypeDefinition type : matched) {
                 type.setCreateDefinition(ShellOracleHelper.getTypeDefinition(connection, scope, type.getName()));
-                if (typeBodies.contains(type.getName().toUpperCase())) {
+                if (typeBodies.contains(type.getName().toUpperCase(Locale.ROOT))) {
                     type.setBodyDefinition(ShellOracleHelper.getTypeBodyDefinition(connection, scope, type.getName()));
                 }
             }
@@ -2989,12 +2990,12 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             statement.setString(2, schema);
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
-                    OracleTypeDefinition type = typeMap.get(resultSet.getString(1).toUpperCase());
+                    OracleTypeDefinition type = typeMap.get(resultSet.getString(1).toUpperCase(Locale.ROOT));
                     String referenced = resultSet.getString(2);
                     if (type == null || StringUtil.isBlank(referenced)) {
                         continue;
                     }
-                    String dependency = referenced.toUpperCase();
+                    String dependency = referenced.toUpperCase(Locale.ROOT);
                     if (typeMap.containsKey(dependency) && !type.getDependencies().contains(dependency)) {
                         type.getDependencies().add(dependency);
                     }
@@ -3012,7 +3013,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     private static List<OracleTypeDefinition> sortTypes(List<OracleTypeDefinition> types) {
         Map<String, OracleTypeDefinition> typeMap = new LinkedHashMap<>();
         for (OracleTypeDefinition type : types) {
-            typeMap.put(type.getName().toUpperCase(), type);
+            typeMap.put(type.getName().toUpperCase(Locale.ROOT), type);
         }
         List<OracleTypeDefinition> result = new ArrayList<>(types.size());
         Set<String> visited = new HashSet<>();
@@ -3034,7 +3035,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      */
     private static void sortType(OracleTypeDefinition type, Map<String, OracleTypeDefinition> typeMap,
                                  Set<String> visited, Set<String> visiting, List<OracleTypeDefinition> result) {
-        String name = type.getName().toUpperCase();
+        String name = type.getName().toUpperCase(Locale.ROOT);
         if (visited.contains(name) || visiting.contains(name)) {
             return;
         }
@@ -3901,7 +3902,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, routineName);
-            statement.setString(3, routineType.toUpperCase());
+            statement.setString(3, routineType.toUpperCase(Locale.ROOT));
             // 执行SQL查询并获取结果集
             ResultSet resultSet = statement.executeQuery();
             while (resultSet.next()) {
@@ -3936,7 +3937,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         if (StringUtil.isBlank(createDefinition)) {
             return "";
         }
-        String upper = createDefinition.toUpperCase();
+        String upper = createDefinition.toUpperCase(Locale.ROOT);
         int start = -1;
         int markerLength = 0;
         for (String marker : new String[]{"\nAS\n", " AS\n", "\nAS ", " AS "}) {
@@ -4841,7 +4842,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      */
     private boolean isIntervalYmColumn(DBColumn column) {
         String type = column.getType();
-        return type != null && type.toUpperCase().contains("INTERVAL YEAR");
+        return type != null && type.toUpperCase(Locale.ROOT).contains("INTERVAL YEAR");
     }
 
     /**
@@ -4852,7 +4853,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      */
     private boolean isIntervalDsColumn(DBColumn column) {
         String type = column.getType();
-        return type != null && type.toUpperCase().contains("INTERVAL DAY");
+        return type != null && type.toUpperCase(Locale.ROOT).contains("INTERVAL DAY");
     }
 
     /**
@@ -4866,7 +4867,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         if (type == null) {
             return false;
         }
-        String upper = type.toUpperCase();
+        String upper = type.toUpperCase(Locale.ROOT);
         return (upper.contains("TIMESTAMP") && upper.contains("WITH TIME ZONE")
                 && !upper.contains("LOCAL TIME ZONE"))
                 || "TIMESTAMPTZ".equals(upper);

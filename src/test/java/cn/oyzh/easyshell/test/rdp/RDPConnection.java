@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.test.rdp;
 import java.io.*;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 
 /**
  * 最终修复版 RDP 连接
@@ -263,7 +264,7 @@ public class RDPConnection {
                 if (DEBUG && data.length > 0) {
                     // 显示前几字节以识别包类型
                     System.out.println("[RDP]   Packet data: " + 
-                        String.format("%02X %02X %02X %02X", 
+                        String.format(Locale.ROOT, "%02X %02X %02X %02X",
                             data[0] & 0xFF, 
                             data.length > 1 ? data[1] & 0xFF : 0,
                             data.length > 2 ? data[2] & 0xFF : 0,

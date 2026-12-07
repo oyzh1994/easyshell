@@ -39,6 +39,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -235,7 +236,7 @@ public class SqliteDataWorkflowUiIntegrationTest {
         String content = Files.readString(dump);
         assertTrue(content, content.contains("CREATE TABLE"));
         assertTrue(content, content.contains(TABLE));
-        assertTrue(content, content.toLowerCase().contains("insert into"));
+        assertTrue(content, content.toLowerCase(Locale.ROOT).contains("insert into"));
 
         ShellSqliteClient restored = openClient(workDirectory.resolve("restored.db"));
         try {
@@ -271,7 +272,7 @@ public class SqliteDataWorkflowUiIntegrationTest {
         dumpHandler.setDumpType((byte) 1);
         dumpHandler.setDataType((byte) 1);
         dumpHandler.doAction();
-        String content = Files.readString(dump).toLowerCase();
+        String content = Files.readString(dump).toLowerCase(Locale.ROOT);
         assertTrue(content, content.contains("create table"));
         // 触发器正文里也有 INSERT INTO，这里以夹具数据值判定记录是否被写出
         assertFalse("structure-only dump must not contain fixture records", content.contains("alpha-value"));

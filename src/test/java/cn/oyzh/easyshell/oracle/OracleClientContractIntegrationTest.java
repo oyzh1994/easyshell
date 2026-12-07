@@ -47,6 +47,7 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.Properties;
 
 import static org.junit.Assert.assertEquals;
@@ -133,7 +134,7 @@ public class OracleClientContractIntegrationTest {
         Assume.assumeTrue("Oracle test mode filtered out: " + this.mode,
                 selectedMode == null || selectedMode.isBlank()
                         || List.of(selectedMode.split(",")).contains(this.mode));
-        String suffix = Long.toUnsignedString(System.nanoTime(), 36).toUpperCase();
+        String suffix = Long.toUnsignedString(System.nanoTime(), 36).toUpperCase(Locale.ROOT);
         this.schema = ("11g".equals(this.mode) ? "E11C" : "E23C") + suffix;
         this.createSchema(this.schema);
         this.client = this.openClient(this.schema);
@@ -167,7 +168,7 @@ public class OracleClientContractIntegrationTest {
         assertFalse(this.client.selectColumns(new DBColumnSelectParam(null, this.schema, tableName)).isEmpty());
 
         String ddl = this.client.showCreateTable(this.client.table(null, this.schema, tableName));
-        assertTrue(ddl, ddl.toUpperCase().contains("CREATE TABLE"));
+        assertTrue(ddl, ddl.toUpperCase(Locale.ROOT).contains("CREATE TABLE"));
 
         this.client.renameTable(new DBRenameParam(null, this.schema, tableName, "CONTRACT_TABLE_RENAMED"));
         assertNotNull(this.client.selectTable(this.client.tableParam(null, this.schema, "CONTRACT_TABLE_RENAMED")));
@@ -200,7 +201,7 @@ public class OracleClientContractIntegrationTest {
         assertFalse(this.client.viewColumns(new DBColumnSelectParam(null, this.schema, "CONTRACT_VIEW")).isEmpty());
         assertTrue(this.client.viewSize(null, this.schema) >= 1);
         String ddl = this.client.showCreateView(this.client.view(null, this.schema, "CONTRACT_VIEW"));
-        assertTrue(ddl, ddl.toUpperCase().contains("VIEW"));
+        assertTrue(ddl, ddl.toUpperCase(Locale.ROOT).contains("VIEW"));
 
         this.client.renameView(new DBRenameParam(null, this.schema, "CONTRACT_VIEW", "CONTRACT_VIEW_RENAMED"));
         assertNotNull(this.client.selectView(new DBViewSelectParam(null, this.schema, "CONTRACT_VIEW_RENAMED")));
@@ -241,7 +242,7 @@ public class OracleClientContractIntegrationTest {
         assertTrue(this.client.existTrigger(this.client.trigger(null, this.schema, triggerName)));
         assertFalse(this.client.selectTriggers(DBTriggerSelectParam.of(null, this.schema, tableName)).isEmpty());
         String triggerDdl = this.client.showCreateTrigger(this.client.trigger(null, this.schema, triggerName));
-        assertTrue(triggerDdl, triggerDdl.toUpperCase().contains("TRIGGER"));
+        assertTrue(triggerDdl, triggerDdl.toUpperCase(Locale.ROOT).contains("TRIGGER"));
 
         { DBTrigger t = new DBTriggerBase(client.getDialect()); t.setDbName(null); t.setSchema(this.schema); t.setName(triggerName); t.setTableName(tableName); this.client.dropTrigger(t); }
         assertFalse(this.client.existTrigger(this.client.trigger(null, this.schema, triggerName)));
@@ -312,11 +313,11 @@ public class OracleClientContractIntegrationTest {
         assertEquals("OBJECT", type.getObjectType());
         assertEquals(this.schema, type.getSchema());
         assertNotNull("createDefinition must be filled by selectTypes", type.getCreateDefinition());
-        assertTrue(type.getCreateDefinition(), type.getCreateDefinition().toUpperCase().contains("AS OBJECT"));
+        assertTrue(type.getCreateDefinition(), type.getCreateDefinition().toUpperCase(Locale.ROOT).contains("AS OBJECT"));
         assertTrue(this.client.existType(this.client.type(null, this.schema, "T_CONTRACT_ADDR")));
 
         String typeDdl = this.client.showCreateType(this.client.type(null, this.schema, "T_CONTRACT_ADDR"));
-        assertTrue(String.valueOf(typeDdl), typeDdl.toUpperCase().contains("TYPE"));
+        assertTrue(String.valueOf(typeDdl), typeDdl.toUpperCase(Locale.ROOT).contains("TYPE"));
 
         this.client.dropType(type);
         assertFalse(this.client.existType(this.client.type(null, this.schema, "T_CONTRACT_ADDR")));
@@ -343,7 +344,7 @@ public class OracleClientContractIntegrationTest {
         assertFalse(this.client.selectFunctions(new DBFunctionSelectParam(null, this.schema, null)).isEmpty());
         assertTrue(this.client.functionSize(null, this.schema) >= 1);
         String functionDdl = this.client.showCreateFunction(this.client.function(null, this.schema, "CONTRACT_FUNCTION"));
-        assertTrue(functionDdl, functionDdl.toUpperCase().contains("FUNCTION"));
+        assertTrue(functionDdl, functionDdl.toUpperCase(Locale.ROOT).contains("FUNCTION"));
         assertNotNull(this.client.listFunctionParam(new DBRoutineParamSelectParam(null, this.schema, "CONTRACT_FUNCTION", "FUNCTION")));
 
         OracleProcedure procedure = new OracleProcedure();

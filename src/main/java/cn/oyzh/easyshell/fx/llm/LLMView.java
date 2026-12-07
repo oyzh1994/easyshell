@@ -83,6 +83,7 @@ import java.io.File;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -1078,7 +1079,7 @@ public class LLMView extends FXSplitPane {
         if (timeout == LLMRequestTimeout.UNLIMITED) {
             return I18nResourceBundle.i18nString("shell.llm.timeout.unlimited");
         }
-        return String.format(I18nResourceBundle.i18nString("shell.llm.timeout.minutes"), timeout.getMinutes());
+        return String.format(Locale.ROOT, I18nResourceBundle.i18nString("shell.llm.timeout.minutes"), timeout.getMinutes());
     }
 
     /**
@@ -1607,7 +1608,7 @@ public class LLMView extends FXSplitPane {
                         "shell.llm.modelCapability.thinkingDisabled")));
         String supported = LLMModelCapabilityResolver.attachmentSummary(
                 this.modelCapability);
-        this.attachButton.setTooltip(new Tooltip(String.format(
+        this.attachButton.setTooltip(new Tooltip(String.format(Locale.ROOT,
                 I18nResourceBundle.i18nString(
                         "shell.llm.modelCapability.attachmentHint"), supported)));
     }
@@ -2241,7 +2242,7 @@ public class LLMView extends FXSplitPane {
         if (file != null
                 && !this.modelCapability.supports(LLMFileContentUtil.contentType(file))) {
             String type = LLMFileContentUtil.contentType(file).name();
-            MessageBox.warn(String.format(
+            MessageBox.warn(String.format(Locale.ROOT,
                     I18nResourceBundle.i18nString(
                             "shell.llm.modelCapability.unsupportedAttachment"),
                     this.getSelectedModelName(), type), this.getWindow());
@@ -2254,7 +2255,7 @@ public class LLMView extends FXSplitPane {
         this.attachmentRemoveButton.setVisible(hasFile);
         this.attachmentRemoveButton.setManaged(hasFile);
         if (hasFile) {
-            this.attachmentLabel.setText(String.format(I18nResourceBundle.i18nString("shell.llm.attachment"), file.getName()));
+            this.attachmentLabel.setText(String.format(Locale.ROOT, I18nResourceBundle.i18nString("shell.llm.attachment"), file.getName()));
             this.attachmentLabel.setTooltip(new Tooltip(file.getAbsolutePath()));
         } else {
             this.attachmentLabel.setText("");

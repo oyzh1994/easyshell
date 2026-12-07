@@ -117,6 +117,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
@@ -2535,13 +2536,13 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         if (code == null) {
             return null;
         }
-        return switch (code.toUpperCase().replace('_', ' ')) {
+        return switch (code.toUpperCase(Locale.ROOT).replace('_', ' ')) {
             case "A", "NO ACTION" -> "NO ACTION";
             case "R", "RESTRICT" -> "RESTRICT";
             case "C", "CASCADE" -> "CASCADE";
             case "N", "SET NULL" -> "SET NULL";
             case "D", "SET DEFAULT" -> "SET DEFAULT";
-            default -> code.toUpperCase().replace('_', ' ');
+            default -> code.toUpperCase(Locale.ROOT).replace('_', ' ');
         };
     }
 
@@ -2639,7 +2640,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                     index.setTableName(tableName);
                     index.setSeqIndex(seqInIndex);
                     index.setType(noneUnique == 0 ? "UNIQUE" : "NORMAL");
-                    index.setMethod(indexType == null ? null : indexType.toUpperCase());
+                    index.setMethod(indexType == null ? null : indexType.toUpperCase(Locale.ROOT));
                     indexMap.put(mapKey, index);
                 }
                 if (StringUtil.isNotBlank(columnName)) {
@@ -2723,7 +2724,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             // 索引类型（CLUSTERED/NONCLUSTERED），列存储等类型不加前缀
             if (StringUtil.equalsIgnoreCase(indexType, "CLUSTERED")
                     || StringUtil.equalsIgnoreCase(indexType, "NONCLUSTERED")) {
-                builder.append(indexType.toUpperCase()).append(" ");
+                builder.append(indexType.toUpperCase(Locale.ROOT)).append(" ");
             }
             builder.append("INDEX ")
                     .append(DBUtil.wrap(indexName, this.getDialect()))
@@ -4282,7 +4283,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         if (mode == null) {
             return "IN";
         }
-        return switch (mode.toLowerCase()) {
+        return switch (mode.toLowerCase(Locale.ROOT)) {
             case "o" -> "OUT";
             case "b" -> "INOUT";
             case "v" -> "VARIADIC";
@@ -5293,7 +5294,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @return SQL
      */
     private static String formatSqlServerType(String baseType, int maxLength, int precision, int scale) {
-        String type = baseType.toUpperCase();
+        String type = baseType.toUpperCase(Locale.ROOT);
         return switch (type) {
             case "VARCHAR", "CHAR", "VARBINARY", "BINARY" ->
                     baseType + "(" + (maxLength == -1 ? "MAX" : maxLength) + ")";

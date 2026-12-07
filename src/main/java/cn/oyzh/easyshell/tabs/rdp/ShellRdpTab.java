@@ -1,4 +1,5 @@
 package cn.oyzh.easyshell.tabs.rdp;
+import java.util.Locale;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.fx.ShellOsTypeComboBox;
@@ -44,7 +45,7 @@ public class ShellRdpTab extends ShellConnectTab {
 
     @Override
     protected String getTabTitle() {
-        return this.shellConnect().getName() + "(" + this.shellConnect().getType().toUpperCase() + ")";
+        return this.shellConnect().getName() + "(" + this.shellConnect().getType().toUpperCase(Locale.ROOT) + ")";
     }
 
     @Override

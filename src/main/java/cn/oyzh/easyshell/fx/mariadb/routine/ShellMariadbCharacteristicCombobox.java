@@ -1,4 +1,5 @@
 package cn.oyzh.easyshell.fx.mariadb.routine;
+import java.util.Locale;
 
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 
@@ -24,7 +25,7 @@ public class ShellMariadbCharacteristicCombobox extends FXComboBox<String> {
     @Override
     public void select(String obj) {
         if (obj != null) {
-            super.select(obj.toUpperCase());
+            super.select(obj.toUpperCase(Locale.ROOT));
         } else {
             super.clearSelection();
         }

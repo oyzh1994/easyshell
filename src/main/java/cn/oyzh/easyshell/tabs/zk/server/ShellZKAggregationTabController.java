@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.tabs.zk.server;
 
+import java.util.Locale;
+
 import cn.oyzh.easyshell.dto.zk.ShellZKServerInfo;
 import cn.oyzh.fx.gui.tabs.SubTabController;
 import cn.oyzh.fx.plus.controls.chart.ChartHelper;
@@ -46,7 +48,7 @@ public class ShellZKAggregationTabController extends SubTabController {
     /**
      * 日期格式化
      */
-    private final SimpleDateFormat dateFormat = new SimpleDateFormat("HH:mm:ss");
+    private final SimpleDateFormat dateFormat = new SimpleDateFormat("HH:mm:ss", Locale.ROOT);
 
     /**
      * 执行初始化

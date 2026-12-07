@@ -45,6 +45,7 @@ import java.sql.Connection;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 
@@ -207,14 +208,14 @@ public class Db2TableDesignClientIntegrationTest {
 
                     Db2Check loadedCheck = findCheck(client.selectChecks(new DBCheckSelectParam(null, SCHEMA, tableName)), "check_design_age");
             assertNotNull(loadedCheck);
-            assertTrue(loadedCheck.getClause().toUpperCase().contains("AGE"));
+            assertTrue(loadedCheck.getClause().toUpperCase(Locale.ROOT).contains("AGE"));
 
             Db2ForeignKey loadedForeignKey = findForeignKey(
             client.selectForeignKeys(new DBForeignKeySelectParam(null, SCHEMA, tableName)), "fk_design_parent");
             assertNotNull(loadedForeignKey);
             assertEquals(List.of("parent_id"), loadedForeignKey.getColumns());
             assertEquals(parentName, loadedForeignKey.getReferencedTable());
-            assertEquals("CASCADE", loadedForeignKey.getDeletePolicy().toUpperCase());
+            assertEquals("CASCADE", loadedForeignKey.getDeletePolicy().toUpperCase(Locale.ROOT));
 
             Db2Trigger loadedTrigger = findTrigger(
             client.selectTriggers(DBTriggerSelectParam.of(null, SCHEMA, tableName)), "trg_design_after_insert");
@@ -511,7 +512,7 @@ public class Db2TableDesignClientIntegrationTest {
             assertNull(findForeignKey(loaded, "fk_design_parent_2"));
             Db2ForeignKey cascade = findForeignKey(loaded, "fk_design_parent_3");
             assertNotNull(cascade);
-            assertEquals("CASCADE", cascade.getDeletePolicy().toUpperCase());
+            assertEquals("CASCADE", cascade.getDeletePolicy().toUpperCase(Locale.ROOT));
 
             execute("INSERT INTO " + quoted(child)
                     + "(\"parent_1_id\",\"parent_3_id\") VALUES ("
@@ -573,7 +574,7 @@ public class Db2TableDesignClientIntegrationTest {
                             "AFTER UPDATE", "BEFORE DELETE", "AFTER DELETE"),
                     new HashSet<>(initial.stream()
                             .filter(item -> expectedTriggerNames.contains(
-                                    item.getName().toLowerCase()))
+                                    item.getName().toLowerCase(Locale.ROOT)))
                             .map(Db2Trigger::getPolicy).toList()));
 
             execute("INSERT INTO " + quoted(source) + "(\"value\") VALUES (1)");

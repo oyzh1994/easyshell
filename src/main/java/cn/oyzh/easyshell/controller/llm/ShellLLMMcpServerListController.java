@@ -32,6 +32,7 @@ import javafx.stage.WindowEvent;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.CompletionService;
 import java.util.concurrent.ExecutorCompletionService;
 import java.util.concurrent.ExecutorService;
@@ -137,7 +138,7 @@ public class ShellLLMMcpServerListController extends StageController {
         if (server == null) {
             return;
         }
-        String message = String.format(
+        String message = String.format(Locale.ROOT,
                 I18nResourceBundle.i18nString("shell.llm.mcp.deleteConfirm"), server.getName());
         if (MessageBox.confirm(message, this.getWindow())) {
             if (this.serverStore.delete(server)) {
@@ -179,7 +180,7 @@ public class ShellLLMMcpServerListController extends StageController {
                     server.setConnectionState(LLMMcpConnectionState.CONNECTED, toolCount, null);
                     this.serverTableView.refreshRow(server);
                     LLMMcpUiUtil.showStatus(this.testResult,
-                            String.format(I18nResourceBundle.i18nString("shell.llm.mcp.testSuccess"), toolCount),
+                            String.format(Locale.ROOT, I18nResourceBundle.i18nString("shell.llm.mcp.testSuccess"), toolCount),
                             null);
                 });
             } catch (Exception ex) {
@@ -188,7 +189,7 @@ public class ShellLLMMcpServerListController extends StageController {
                     server.setConnectionState(LLMMcpConnectionState.FAILED, 0, detail);
                     this.serverTableView.refreshRow(server);
                     LLMMcpUiUtil.showStatus(this.testResult,
-                            String.format(I18nResourceBundle.i18nString("shell.llm.mcp.testFail"), detail),
+                            String.format(Locale.ROOT, I18nResourceBundle.i18nString("shell.llm.mcp.testFail"), detail),
                             detail);
                 });
             } finally {
@@ -229,7 +230,7 @@ public class ShellLLMMcpServerListController extends StageController {
             this.serverTableView.refreshRow(server);
         }
         LLMMcpUiUtil.showStatus(this.testResult,
-                String.format(I18nResourceBundle.i18nString("shell.llm.mcp.progress.start"),
+                String.format(Locale.ROOT, I18nResourceBundle.i18nString("shell.llm.mcp.progress.start"),
                         servers.size()),
                 null);
         ThreadUtil.startVirtual(() -> this.refreshAllAsync(servers));
@@ -263,7 +264,7 @@ public class ShellLLMMcpServerListController extends StageController {
                             result.toolCount(), result.error());
                     this.serverTableView.refreshRow(result.server());
                     LLMMcpUiUtil.showStatus(this.testResult,
-                            String.format(I18nResourceBundle.i18nString("shell.llm.mcp.refreshSummary"),
+                            String.format(Locale.ROOT, I18nResourceBundle.i18nString("shell.llm.mcp.refreshSummary"),
                                     currentConnected, servers.size()),
                             null);
                 });
@@ -349,7 +350,7 @@ public class ShellLLMMcpServerListController extends StageController {
                     server.setEnabled(true);
                     server.setConnectionState(LLMMcpConnectionState.CONNECTED, toolCount, null);
                     LLMMcpUiUtil.showStatus(this.testResult,
-                            String.format(I18nResourceBundle.i18nString("shell.llm.mcp.testSuccess"), toolCount),
+                            String.format(Locale.ROOT, I18nResourceBundle.i18nString("shell.llm.mcp.testSuccess"), toolCount),
                             null);
                     this.serverTableView.refreshRow(server);
                 });
@@ -361,7 +362,7 @@ public class ShellLLMMcpServerListController extends StageController {
                     server.setConnectionState(LLMMcpConnectionState.FAILED, 0, detail);
                     this.serverTableView.refreshRow(server);
                     LLMMcpUiUtil.showStatus(this.testResult,
-                            String.format(I18nResourceBundle.i18nString("shell.llm.mcp.testFail"), detail),
+                            String.format(Locale.ROOT, I18nResourceBundle.i18nString("shell.llm.mcp.testFail"), detail),
                             detail);
                 });
             }

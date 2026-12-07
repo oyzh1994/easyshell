@@ -11,6 +11,7 @@ import java.sql.Clob;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -101,7 +102,7 @@ public final class ShellOracleInsertSqlBuilder {
             }
             String variable = "v" + (++variableIndex);
             variables.put(column, variable);
-            String type = column.getType() == null ? "" : column.getType().toUpperCase();
+            String type = column.getType() == null ? "" : column.getType().toUpperCase(Locale.ROOT);
             if (type.contains("LONG") && type.contains("RAW")) {
                 declarations.add("    " + variable + " LONG RAW;");
                 assignments.add("    " + variable + " := " + rawBinaryChunks((byte[]) value) + ";");
@@ -179,7 +180,7 @@ public final class ShellOracleInsertSqlBuilder {
         if (value == null) {
             return false;
         }
-        String type = column.getType() == null ? "" : column.getType().toUpperCase();
+        String type = column.getType() == null ? "" : column.getType().toUpperCase(Locale.ROOT);
         if (type.contains("LONG") && !type.contains("RAW")) {
             return true;
         }

@@ -22,6 +22,7 @@ import java.sql.SQLXML;
 import java.sql.Struct;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * @author oyzh
@@ -779,8 +780,8 @@ public class ShellDamengDataUtil {
             return null;
         }
         String text = sequence.toString().trim();
-        String type = column.getType() == null ? "" : column.getType().toUpperCase();
-        String upper = text.toUpperCase();
+        String type = column.getType() == null ? "" : column.getType().toUpperCase(Locale.ROOT);
+        String upper = text.toUpperCase(Locale.ROOT);
         if (type.isEmpty() || !text.endsWith(")")
                 || (!upper.startsWith(type + "(") && !upper.contains("." + type + "("))) {
             return null;

@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.tabs.redis.server;
 
+import java.util.Locale;
+
 import cn.oyzh.easyshell.dto.redis.ShellRedisInfoProp;
 import cn.oyzh.fx.gui.tabs.SubTabController;
 import cn.oyzh.fx.plus.controls.chart.ChartHelper;
@@ -45,7 +47,7 @@ public class ShellRedisAggregationTabController extends SubTabController {
     /**
      * 日期格式化
      */
-    private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("HH:mm:ss");
+    private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("HH:mm:ss", Locale.ROOT);
 
     /**
      * 执行初始化

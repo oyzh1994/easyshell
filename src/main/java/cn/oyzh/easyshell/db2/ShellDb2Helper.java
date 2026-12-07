@@ -1273,7 +1273,7 @@ public class ShellDb2Helper {
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, schema);
             statement.setString(2, routineName);
-            statement.setString(3, routineType != null && routineType.toUpperCase().startsWith("F") ? "F" : "P");
+            statement.setString(3, routineType != null && routineType.toUpperCase(Locale.ROOT).startsWith("F") ? "F" : "P");
             try (ResultSet resultSet = statement.executeQuery()) {
                 if (!resultSet.next()) {
                     return "";
@@ -2030,7 +2030,7 @@ public class ShellDb2Helper {
      * @return 结果字符串
      */
     private static String columnType(String dataType, int dataLength, int precision, int scale) {
-        String normalized = dataType.toUpperCase();
+        String normalized = dataType.toUpperCase(Locale.ROOT);
         if (normalized.equals("DECIMAL") || normalized.equals("NUMERIC")
                 || normalized.equals("NUMBER")) {
             if (precision > 0) {

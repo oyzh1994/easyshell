@@ -40,6 +40,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.Callable;
@@ -1246,7 +1247,7 @@ public final class ShellJSchConcurrentRegression {
             result = args[index];
         }
         if (result == null) {
-            String name = property.substring("test.".length()).toUpperCase().replace('.', '_');
+            String name = property.substring("test.".length()).toUpperCase(Locale.ROOT).replace('.', '_');
             result = System.getenv("EASYSHELL_TEST_" + name);
         }
         if (result == null || result.isBlank()) {

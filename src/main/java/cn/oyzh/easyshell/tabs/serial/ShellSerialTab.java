@@ -1,4 +1,5 @@
 package cn.oyzh.easyshell.tabs.serial;
+import java.util.Locale;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.fx.ShellOsTypeComboBox;
@@ -49,7 +50,7 @@ public class ShellSerialTab extends ShellTermTab {
 
     @Override
     protected String getTabTitle() {
-        return this.shellConnect().getName() + "(" + this.shellConnect().getType().toUpperCase() + ")";
+        return this.shellConnect().getName() + "(" + this.shellConnect().getType().toUpperCase(Locale.ROOT) + ")";
     }
 
     @Override

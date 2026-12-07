@@ -46,6 +46,7 @@ import java.sql.DriverManager;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -122,7 +123,7 @@ public class SqlServerClientContractIntegrationTest {
         assertFalse(client.selectColumns(new DBColumnSelectParam(DATABASE, SCHEMA, tableName)).isEmpty());
 
         String ddl = client.showCreateTable(client.table(DATABASE, SCHEMA, tableName));
-        assertTrue(ddl, ddl.toUpperCase().contains("CREATE TABLE"));
+        assertTrue(ddl, ddl.toUpperCase(Locale.ROOT).contains("CREATE TABLE"));
 
         client.renameTable(new DBRenameParam(DATABASE, SCHEMA, tableName, "contract_table_renamed"));
         assertNotNull(client.selectTable(client.tableParam(DATABASE, SCHEMA, "contract_table_renamed")));
@@ -158,7 +159,7 @@ public class SqlServerClientContractIntegrationTest {
         assertTrue(client.isViewUpdatable(DATABASE, SCHEMA, "contract_view"));
         assertTrue(client.viewSize(DATABASE, SCHEMA) >= 1);
         String ddl = client.showCreateView(client.view(DATABASE, SCHEMA, "contract_view"));
-        assertTrue(ddl, ddl.toUpperCase().contains("VIEW"));
+        assertTrue(ddl, ddl.toUpperCase(Locale.ROOT).contains("VIEW"));
 
         client.renameView(new DBRenameParam(DATABASE, SCHEMA, "contract_view", "contract_view_renamed"));
         assertNotNull(client.selectView(new DBViewSelectParam(DATABASE, SCHEMA, "contract_view_renamed")));
@@ -191,7 +192,7 @@ public class SqlServerClientContractIntegrationTest {
         assertTrue(client.existTrigger(client.trigger(DATABASE, SCHEMA, "trg_contract")));
         assertFalse(client.selectTriggers(DBTriggerSelectParam.of(DATABASE, SCHEMA, tableName)).isEmpty());
         String triggerDdl = client.showCreateTrigger(client.trigger(DATABASE, SCHEMA, "trg_contract"));
-        assertTrue(triggerDdl, triggerDdl.toUpperCase().contains("TRIGGER"));
+        assertTrue(triggerDdl, triggerDdl.toUpperCase(Locale.ROOT).contains("TRIGGER"));
 
         { DBTrigger t = new DBTriggerBase(client.getDialect()); t.setDbName(DATABASE); t.setSchema(SCHEMA); t.setName("trg_contract"); t.setTableName(tableName); client.dropTrigger(t); }
         assertFalse(client.existTrigger(client.trigger(DATABASE, SCHEMA, "trg_contract")));
@@ -258,8 +259,8 @@ public class SqlServerClientContractIntegrationTest {
                 .orElseThrow();
         assertEquals(SCHEMA, phone.getSchema());
         // 基类型名沿用 sys.types 的大小写，比较时统一转大写
-        assertTrue(phone.getCreateDefinition(), phone.getCreateDefinition().toUpperCase()
-                .contains(("CREATE TYPE [" + SCHEMA + "].[phone] FROM NVARCHAR(20) NOT NULL").toUpperCase()));
+        assertTrue(phone.getCreateDefinition(), phone.getCreateDefinition().toUpperCase(Locale.ROOT)
+                .contains(("CREATE TYPE [" + SCHEMA + "].[phone] FROM NVARCHAR(20) NOT NULL").toUpperCase(Locale.ROOT)));
         assertTrue(client.existType(client.type(DATABASE, SCHEMA, "phone")));
         String typeDdl = client.showCreateType(client.type(DATABASE, SCHEMA, "phone"));
         assertTrue(typeDdl, typeDdl.contains("CREATE TYPE"));
@@ -289,7 +290,7 @@ public class SqlServerClientContractIntegrationTest {
         assertFalse(client.selectFunctions(DATABASE, SCHEMA).isEmpty());
         assertTrue(client.functionSize(DATABASE, SCHEMA) >= 1);
         String ddl = client.showCreateFunction(client.function(DATABASE, SCHEMA, "contract_function"));
-        assertTrue(ddl, ddl.toUpperCase().contains("FUNCTION"));
+        assertTrue(ddl, ddl.toUpperCase(Locale.ROOT).contains("FUNCTION"));
         assertNotNull(client.listFunctionParam(new DBRoutineParamSelectParam(DATABASE, SCHEMA, "contract_function", "FUNCTION")));
 
         SqlServerProcedure procedure = new SqlServerProcedure();

@@ -17,6 +17,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -765,7 +766,7 @@ public class ShellTreeArchitectureTest {
             assertTrue(added + " 应接入统一对象变更契约",
                     addedSource.contains("implements ShellDBObjectChangedEvent"));
             assertTrue(added + " 应声明对象种类",
-                    addedSource.contains("ShellDBObjectKind." + family.toUpperCase()));
+                    addedSource.contains("ShellDBObjectKind." + family.toUpperCase(Locale.ROOT)));
         }
         // 防止目录改名后守卫静默失效
         assertEquals("对象事件族数量不符", 9,
@@ -820,7 +821,7 @@ public class ShellTreeArchitectureTest {
                 checked++;
                 String event = prefix + action + "Event";
                 assertTrue(event + " 没有任何订阅者（发布后无人处理）",
-                        explicitTypes.contains(event) || handledKinds.contains(family.toUpperCase()));
+                        explicitTypes.contains(event) || handledKinds.contains(family.toUpperCase(Locale.ROOT)));
             }
         }
         for (String family : List.of("database", "schema")) {
@@ -829,7 +830,7 @@ public class ShellTreeArchitectureTest {
                 checked++;
                 String event = prefix + action + "Event";
                 assertTrue(event + " 没有任何订阅者（发布后无人处理）",
-                        explicitTypes.contains(event) || handledKinds.contains(family.toUpperCase()));
+                        explicitTypes.contains(event) || handledKinds.contains(family.toUpperCase(Locale.ROOT)));
             }
         }
         // 防止扫描失效导致守卫空转

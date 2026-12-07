@@ -37,6 +37,7 @@ import java.nio.file.Path;
 import java.time.OffsetDateTime;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
@@ -221,7 +222,7 @@ public class DamengComplexDataIntegrationTest {
             }
 
             String targetTable = "SQL".equalsIgnoreCase(format)
-                    ? TABLE : "IMPORT_" + format.toUpperCase();
+                    ? TABLE : "IMPORT_" + format.toUpperCase(Locale.ROOT);
             createTargetTable(targetTable);
             if ("sql".equalsIgnoreCase(format)) {
                 targetClient.executeSqlSimple(null, TARGET_SCHEMA, Files.readString(file));
@@ -263,7 +264,7 @@ public class DamengComplexDataIntegrationTest {
             Path file = workDirectory.resolve("udt_types." + format);
             export(UDT_TABLE, format, file);
             String targetTable = "SQL".equalsIgnoreCase(format)
-                    ? UDT_TABLE : "UDT_IMPORT_" + format.toUpperCase();
+                    ? UDT_TABLE : "UDT_IMPORT_" + format.toUpperCase(Locale.ROOT);
             createTargetUdtTable(targetTable);
             if ("sql".equalsIgnoreCase(format)) {
                 targetClient.executeSqlSimple(null, TARGET_SCHEMA, Files.readString(file));

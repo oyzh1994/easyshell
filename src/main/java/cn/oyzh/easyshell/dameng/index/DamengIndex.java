@@ -1,4 +1,5 @@
 package cn.oyzh.easyshell.dameng.index;
+import java.util.Locale;
 
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
@@ -46,7 +47,7 @@ public class DamengIndex extends ShellDBIndexBase implements DBIndex, ObjectCopi
         } else if (StringUtil.containsIgnoreCase(type, "SPATIAL")) {
             method = "SPATIAL";
         } else if (StringUtil.equalsAnyIgnoreCase(type, "HASH", "BTREE")) {
-            method = type.toUpperCase();
+            method = type.toUpperCase(Locale.ROOT);
         } else {
             method = "BTREE";
         }
@@ -63,7 +64,7 @@ public class DamengIndex extends ShellDBIndexBase implements DBIndex, ObjectCopi
         String method = this.getMethod();
         if (StringUtil.equalsAnyIgnoreCase(method,
                 "HASH", "BITMAP", "CLUSTER", "FULLTEXT", "SPATIAL")) {
-            return method.toUpperCase();
+            return method.toUpperCase(Locale.ROOT);
         }
         return "";
     }

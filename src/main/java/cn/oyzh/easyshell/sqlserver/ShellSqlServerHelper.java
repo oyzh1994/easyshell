@@ -17,6 +17,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -525,13 +526,13 @@ public class ShellSqlServerHelper {
         if (typeName == null) {
             return null;
         }
-        return switch (typeName.toLowerCase()) {
+        return switch (typeName.toLowerCase(Locale.ROOT)) {
             case "varchar" -> "VARCHAR";
             case "timestamp" -> "TIMESTAMP";
             case "time" -> "TIME";
             case "numeric" -> "NUMERIC";
             case "decimal" -> "DECIMAL";
-            default -> typeName.toUpperCase();
+            default -> typeName.toUpperCase(Locale.ROOT);
         };
     }
 
@@ -646,7 +647,7 @@ public class ShellSqlServerHelper {
         }
         // 触发器的结束分号由本方法统一维护，避免历史定义或上层生成器重复追加
         body = body.replaceFirst(";+$", "");
-        String upper = body.toUpperCase();
+        String upper = body.toUpperCase(Locale.ROOT);
         if (!upper.startsWith("BEGIN") && !upper.startsWith("DECLARE")) {
             body = body + ";";
             body = "BEGIN " + body + " END;";

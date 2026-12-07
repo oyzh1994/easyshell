@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.ssh.server;
 
+import java.util.Locale;
+
 import cn.oyzh.common.date.DateHelper;
 import cn.oyzh.common.file.FileNameUtil;
 import cn.oyzh.common.log.JulLog;
@@ -947,7 +949,7 @@ public class ShellServerExec implements AutoCloseable {
                     }
                 }
                 if (StringUtil.isNotBlank(output)) {
-                    Date date = new SimpleDateFormat("yyyyMMddHHmmss").parse(output.trim());
+                    Date date = new SimpleDateFormat("yyyyMMddHHmmss", Locale.ROOT).parse(output.trim());
                     return "up at " + DateHelper.formatDateTimeSimple(date);
                 }
             } else {

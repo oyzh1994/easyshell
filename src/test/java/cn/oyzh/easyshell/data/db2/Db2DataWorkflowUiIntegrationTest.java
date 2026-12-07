@@ -59,6 +59,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
@@ -254,7 +255,7 @@ public class Db2DataWorkflowUiIntegrationTest {
                 assertTrue(format + " export misses fixture value: " + content, content.contains("alpha-value"));
                 if ("sql".equals(format)) {
                     assertTrue(format + " export misses table name: " + content,
-                            content.toUpperCase().contains(TABLE));
+                            content.toUpperCase(Locale.ROOT).contains(TABLE));
                 }
             }
         }
@@ -275,7 +276,7 @@ public class Db2DataWorkflowUiIntegrationTest {
                     exportOptions(exportFormat));
             exportHandler.doAction();
 
-            String target = "T_IMPORT_" + format.toUpperCase();
+            String target = "T_IMPORT_" + format.toUpperCase(Locale.ROOT);
             executeQuietly("DROP TABLE " + q(target));
             execute("CREATE TABLE " + q(target) + " ("
                     + "\"ID\" INTEGER NOT NULL PRIMARY KEY,"
@@ -975,7 +976,7 @@ public class Db2DataWorkflowUiIntegrationTest {
     private static List<String> lowerCase(List<String> values) {
         List<String> result = new ArrayList<>();
         for (String value : values) {
-            result.add(value == null ? null : value.toLowerCase());
+            result.add(value == null ? null : value.toLowerCase(Locale.ROOT));
         }
         return result;
     }

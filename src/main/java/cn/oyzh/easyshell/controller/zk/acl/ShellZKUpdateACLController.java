@@ -22,6 +22,7 @@ import org.apache.zookeeper.data.ACL;
 import org.apache.zookeeper.data.Stat;
 
 import java.util.List;
+import java.util.Locale;
 
 
 /**
@@ -156,7 +157,7 @@ public class ShellZKUpdateACLController extends StageController {
             this.digest.setText(this.acl.idVal());
         }
         this.aclType.setText(this.acl.schemeFriend().friendlyValue().toString()
-                + "(" + this.acl.schemeFriend().value().toString().toUpperCase() + ")");
+                + "(" + this.acl.schemeFriend().value().toString().toUpperCase(Locale.ROOT) + ")");
         this.nodePath.setText(this.zkItem.decodeNodePath());
         this.stage.hideOnEscape();
     }

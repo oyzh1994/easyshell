@@ -30,6 +30,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -104,7 +105,7 @@ public class SqliteClientContractIntegrationTest {
         assertFalse(client.selectColumns(new DBColumnSelectParam(DATABASE, null, tableName)).isEmpty());
 
         String ddl = client.showCreateTable(client.table(DATABASE, null, tableName));
-        assertTrue(ddl, ddl.toUpperCase().contains("CREATE TABLE"));
+        assertTrue(ddl, ddl.toUpperCase(Locale.ROOT).contains("CREATE TABLE"));
 
         client.renameTable(new DBRenameParam(DATABASE, null, tableName, "contract_table_renamed"));
         assertNotNull(client.selectTable(client.tableParam(DATABASE, null, "contract_table_renamed")));
@@ -158,7 +159,7 @@ public class SqliteClientContractIntegrationTest {
         assertTrue(client.existTrigger(client.trigger(DATABASE, null, "trg_contract")));
         assertFalse(client.selectTriggers(DBTriggerSelectParam.of(DATABASE, null, tableName)).isEmpty());
         String triggerDdl = client.showCreateTrigger(client.trigger(DATABASE, null, "trg_contract"));
-        assertTrue(triggerDdl, triggerDdl.toUpperCase().contains("TRIGGER"));
+        assertTrue(triggerDdl, triggerDdl.toUpperCase(Locale.ROOT).contains("TRIGGER"));
         { DBTrigger t = new DBTriggerBase(client.getDialect()); t.setDbName(DATABASE); t.setSchema(null); t.setName("trg_contract"); t.setTableName(tableName); client.dropTrigger(t); }
         assertFalse(client.existTrigger(client.trigger(DATABASE, null, "trg_contract")));
 
@@ -228,7 +229,7 @@ public class SqliteClientContractIntegrationTest {
         assertTrue(count, "2".equals(count));
         assertTrue("index should be cloned on the new table",
                 client.selectIndexes(client.indexesParam(DATABASE, null, cloneName)).stream()
-                        .anyMatch(item -> item.getName().toLowerCase().startsWith("idx_contract_clone")));
+                        .anyMatch(item -> item.getName().toLowerCase(Locale.ROOT).startsWith("idx_contract_clone")));
 
         client.dropTable(client.table(DATABASE, null, cloneName));
         client.dropTable(client.table(DATABASE, null, tableName));

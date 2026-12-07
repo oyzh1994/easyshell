@@ -21,6 +21,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -140,7 +141,7 @@ public class ShellOracleDataFormatter extends ShellDBDataFormatter {
     private static boolean isTimestampTz(OracleColumn column) {
         String type = column.getType();
         return type != null
-                && type.toUpperCase().contains("WITH TIME ZONE")
-                && !type.toUpperCase().contains("LOCAL");
+                && type.toUpperCase(Locale.ROOT).contains("WITH TIME ZONE")
+                && !type.toUpperCase(Locale.ROOT).contains("LOCAL");
     }
 }
