@@ -119,7 +119,7 @@ public class SqliteDataWorkflowUiIntegrationTest {
      */
     @Test
     public void adapterMetadataReflectsLiveDatabase() {
-        assertEquals(DBDialect.SQLITE, adapter.dialect());
+        assertEquals(DBDialect.SQLITE, adapter.getDialect());
         ShellDataCapabilities capabilities = adapter.capabilities();
         assertNotNull(capabilities);
         assertTrue(capabilities.exportFormats().contains("sql"));

@@ -83,7 +83,7 @@ public final class ShellTerminalTargets {
 
             @Override
             public DBDialect dialect() {
-                return item.dialect();
+                return item.getDialect();
             }
 
             @Override
@@ -120,49 +120,49 @@ public final class ShellTerminalTargets {
                 Object client = item.client();
                 String scope = this.scope();
                 // 达梦：模式终端
-                if (item.dialect() == DBDialect.DAMENG) {
+                if (item.getDialect() == DBDialect.DAMENG) {
                     DamengTerminalPane pane = new DamengTerminalPane();
                     pane.init((ShellDamengClient) client, scope);
                     return finish(pane);
                 }
                 // DB2：模式终端
-                if (item.dialect() == DBDialect.DB2) {
+                if (item.getDialect() == DBDialect.DB2) {
                     Db2TerminalPane pane = new Db2TerminalPane();
                     pane.init((ShellDb2Client) client, scope);
                     return finish(pane);
                 }
                 // MariaDB：数据库终端
-                if (item.dialect() == DBDialect.MARIADB) {
+                if (item.getDialect() == DBDialect.MARIADB) {
                     MariadbTerminalPane pane = new MariadbTerminalPane();
                     pane.init((ShellMariadbClient) client, scope);
                     return finish(pane);
                 }
                 // MySQL：数据库终端
-                if (item.dialect() == DBDialect.MYSQL) {
+                if (item.getDialect() == DBDialect.MYSQL) {
                     MysqlTerminalPane pane = new MysqlTerminalPane();
                     pane.init((ShellMysqlClient) client, scope);
                     return finish(pane);
                 }
                 // Oracle：模式终端
-                if (item.dialect() == DBDialect.ORACLE) {
+                if (item.getDialect() == DBDialect.ORACLE) {
                     OracleTerminalPane pane = new OracleTerminalPane();
                     pane.init((ShellOracleClient) client, scope);
                     return finish(pane);
                 }
                 // PostgreSQL：模式终端
-                if (item.dialect() == DBDialect.POSTGRESQL) {
+                if (item.getDialect() == DBDialect.POSTGRESQL) {
                     PostgresqlTerminalPane pane = new PostgresqlTerminalPane();
                     pane.init((ShellPostgresqlClient) client, this.database(), scope);
                     return finish(pane);
                 }
                 // SQLServer：模式终端
-                if (item.dialect() == DBDialect.SQLSERVER) {
+                if (item.getDialect() == DBDialect.SQLSERVER) {
                     SqlServerTerminalPane pane = new SqlServerTerminalPane();
                     pane.init((ShellSqlServerClient) client, scope);
                     return finish(pane);
                 }
                 // H2：数据库终端
-                if (item.dialect() == DBDialect.H2) {
+                if (item.getDialect() == DBDialect.H2) {
                     ShellH2TerminalPane pane = new ShellH2TerminalPane();
                     pane.init((ShellH2Client) client, scope);
                     return finish(pane);

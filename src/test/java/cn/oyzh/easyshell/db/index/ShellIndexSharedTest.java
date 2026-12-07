@@ -1,14 +1,5 @@
 package cn.oyzh.easyshell.db.index;
-import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
-import cn.oyzh.easyshell.h2.ShellH2Client;
-import cn.oyzh.easyshell.dameng.ShellDamengClient;
-import cn.oyzh.easyshell.db2.ShellDb2Client;
-import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
-import cn.oyzh.easyshell.oracle.ShellOracleClient;
-import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
-import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
-import cn.oyzh.easyshell.mysql.ShellMysqlClient;
-import cn.oyzh.fx.db.param.DBIndexSelectParam;
+
 import cn.oyzh.easyshell.event.db.index.ShellDBIndexRenamedEvent;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.tabs.db.index.ShellIndexDesignTabController;
@@ -20,6 +11,7 @@ import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.fx.db.param.DBIndexSelectParam;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
 import cn.oyzh.fx.plus.ext.FXMLResult;
@@ -130,7 +122,7 @@ public class ShellIndexSharedTest {
     private static class TestTarget implements ShellIndexTarget {
 
         @Override
-        public DBDialect dialect() {
+        public DBDialect getDialect() {
             return DBDialect.MYSQL;
         }
 

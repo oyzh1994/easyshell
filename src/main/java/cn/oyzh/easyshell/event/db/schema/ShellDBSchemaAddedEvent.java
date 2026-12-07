@@ -40,8 +40,8 @@ public class ShellDBSchemaAddedEvent extends Event<DBSchema> implements ShellDBO
     }
 
     @Override
-    public DBDialect dialect() {
-        return this.connectItem == null ? null : this.connectItem.dialect();
+    public DBDialect getDialect() {
+        return this.connectItem == null ? null : this.connectItem.getDialect();
     }
 
     @Override

@@ -42,13 +42,13 @@ import java.util.Map;
 public class MysqlDataAdapter implements ShellDataAdapter {
 
     @Override
-    public DBDialect dialect() {
+    public DBDialect getDialect() {
         return DBDialect.MYSQL;
     }
 
     @Override
     public ShellDataCapabilities capabilities() {
-        return ShellDataCapabilitiesRegistry.of(this.dialect());
+        return ShellDataCapabilitiesRegistry.of(this.getDialect());
     }
 
     @Override

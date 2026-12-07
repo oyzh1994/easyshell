@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.data.h2;
 
-import cn.oyzh.easyshell.h2.schema.H2Schema;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilities;
 import cn.oyzh.easyshell.db.data.ShellDataObjectType;
@@ -13,13 +12,14 @@ import cn.oyzh.easyshell.db.data.dto.ShellDataImportOptions;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.routine.H2Routine;
+import cn.oyzh.easyshell.h2.schema.H2Schema;
 import cn.oyzh.easyshell.h2.sequence.H2Sequence;
 import cn.oyzh.easyshell.h2.trigger.H2Trigger;
 import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.db.DBIndexBase;
 import cn.oyzh.fx.db.DBName;
-import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.DBTriggerBase;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -28,7 +28,6 @@ import cn.oyzh.fx.db.data.handler.DBDataRunFileHandler;
 import cn.oyzh.fx.db.data.handler.DataExportHandler;
 import cn.oyzh.fx.db.data.handler.DataImportHandler;
 import cn.oyzh.fx.db.data.handler.DataTransportHandler;
-import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.param.DBFunctionSelectParam;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;
@@ -131,7 +130,7 @@ public class H2DataWorkflowUiIntegrationTest {
      */
     @Test
     public void adapterMetadataReflectsLiveSchema() {
-        assertEquals(DBDialect.H2, adapter.dialect());
+        assertEquals(DBDialect.H2, adapter.getDialect());
         ShellDataCapabilities capabilities = adapter.capabilities();
         assertTrue(capabilities.exportFormats().contains("sql"));
         assertTrue(capabilities.transportObjects().contains(ShellDataObjectType.SEQUENCE));

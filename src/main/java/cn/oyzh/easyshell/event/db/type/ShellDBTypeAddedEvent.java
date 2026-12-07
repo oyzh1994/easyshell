@@ -58,8 +58,8 @@ public class ShellDBTypeAddedEvent extends Event<DBTypeDefinition> implements Sh
     }
 
     @Override
-    public DBDialect dialect() {
-        return this.target == null ? null : this.target.dialect();
+    public DBDialect getDialect() {
+        return this.target == null ? null : this.target.getDialect();
     }
 
     @Override

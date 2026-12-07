@@ -739,7 +739,7 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
         if (table == null) {
             return null;
         }
-        return ShellInfoTable.of(this.dialect(), table.getName())
+        return ShellInfoTable.of(this.getDialect(), table.getName())
                 .comment(table.getComment())
                 .tableSpace(table.getTableSpace())
                 .createDefinition(table.getCreateDefinition());

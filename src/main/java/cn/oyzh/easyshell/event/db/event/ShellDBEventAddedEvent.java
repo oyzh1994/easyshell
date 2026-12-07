@@ -49,8 +49,8 @@ public class ShellDBEventAddedEvent extends Event<DBEvent> implements ShellDBObj
     }
 
     @Override
-    public DBDialect dialect() {
-        return this.dbItem == null ? null : this.dbItem.dialect();
+    public DBDialect getDialect() {
+        return this.dbItem == null ? null : this.dbItem.getDialect();
     }
 
     @Override

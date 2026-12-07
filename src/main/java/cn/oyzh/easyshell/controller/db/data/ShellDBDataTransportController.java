@@ -553,7 +553,7 @@ public class ShellDBDataTransportController extends AbstractShellDBDataControlle
      * 初始化连接过滤器，仅允许选择同种数据库的连接
      */
     private void initConnectFilters() {
-        String prototype = ShellDataAdapters.prototypeOf(this.adapter.dialect());
+        String prototype = ShellDataAdapters.prototypeOf(this.adapter.getDialect());
         if (prototype != null) {
             this.sourceInfo.setFilterMode(prototype);
             this.targetInfo.setFilterMode(prototype);

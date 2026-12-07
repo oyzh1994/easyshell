@@ -300,7 +300,7 @@ public class ShellScopeEventTest {
         @EventSubscribe
         public void onObjectChanged(ShellDBObjectChangedEvent event) {
             this.objectKinds.add(event.objectKind());
-            this.objectDialects.add(event.dialect());
+            this.objectDialects.add(event.getDialect());
             this.objectLatch.countDown();
         }
 

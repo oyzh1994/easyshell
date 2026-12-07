@@ -6,7 +6,6 @@ import cn.oyzh.easyshell.db.data.dto.ShellDataExportOptions;
 import cn.oyzh.easyshell.db.data.dto.ShellDataExportTable;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportOptions;
-import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
@@ -15,6 +14,7 @@ import cn.oyzh.fx.db.data.handler.DataExportHandler;
 import cn.oyzh.fx.db.data.handler.DataImportHandler;
 import cn.oyzh.fx.db.data.handler.DataRunFileHandler;
 import cn.oyzh.fx.db.data.handler.DataTransportHandler;
+import cn.oyzh.fx.db.object.DBDialectObject;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 
 import java.util.List;
@@ -31,14 +31,7 @@ import java.util.Map;
  * @author oyzh
  * @since 2026-12-01
  */
-public interface ShellDataAdapter {
-
-    /**
-     * 获取方言
-     *
-     * @return 方言
-     */
-    DBDialect dialect();
+public interface ShellDataAdapter extends DBDialectObject {
 
     /**
      * 获取能力

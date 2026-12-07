@@ -26,7 +26,7 @@ public class ShellTypeRenameSafetyTest {
         int[] callCount = {0};
         ShellTypeTarget target = new ShellTypeTarget() {
             @Override
-            public DBDialect dialect() {
+            public DBDialect getDialect() {
                 return DBDialect.ORACLE;
             }
 

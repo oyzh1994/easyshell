@@ -1,28 +1,14 @@
 package cn.oyzh.easyshell.trees.mariadb.view;
 
-import cn.oyzh.fx.db.param.DBRecordDeleteParam;
-import cn.oyzh.fx.db.param.DBRecordInsertParam;
-import cn.oyzh.fx.db.param.DBRecordSelectParam;
-import cn.oyzh.fx.db.param.DBRecordUpdateParam;
-import cn.oyzh.common.dto.Paging;
-import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
-import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
-import cn.oyzh.easyshell.mariadb.record.MariadbRecordFilter;
-import cn.oyzh.easyshell.mariadb.record.MariadbRecordPrimaryKey;
 import cn.oyzh.easyshell.mariadb.view.MariadbView;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
-import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.gui.svg.glyph.database.ViewSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
-import cn.oyzh.fx.plus.information.MessageBox;
-
-import java.util.List;
 
 /**
  * mariadb视图节点
@@ -134,7 +120,7 @@ public class ShellMariadbViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectT
         if (view == null) {
             return null;
         }
-        return ShellInfoDefinition.of(DBDialect.MARIADB, view.getName())
+        return ShellInfoDefinition.of(this.getDialect(), view.getName())
                 .comment(view.getComment())
                 .definition(view.getDefinition())
                 .createDefinition(view.getCreateDefinition());

@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.db.index;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.exception.ShellException;
-import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.object.DBDialectObject;
 
 import java.util.List;
 
@@ -15,14 +15,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-11-28
  */
-public interface ShellIndexTarget {
-
-    /**
-     * 获取数据库方言
-     *
-     * @return 数据库方言
-     */
-    DBDialect dialect();
+public interface ShellIndexTarget extends DBDialectObject {
 
     /**
      * 获取连接名称
@@ -102,7 +95,7 @@ public interface ShellIndexTarget {
         }
         String newDefinition = ShellIndexHelper.renameDefinition(definition, newName);
         this.dropIndex(index);
-        this.executeIndexSql(ShellIndexHelper.parseSqlList(newDefinition, this.dialect()));
+        this.executeIndexSql(ShellIndexHelper.parseSqlList(newDefinition, this.getDialect()));
     }
 
     /**
@@ -117,6 +110,6 @@ public interface ShellIndexTarget {
             throw new ShellException("Index definition not found: " + index.getName());
         }
         String newDefinition = ShellIndexHelper.renameDefinition(definition, newName);
-        this.executeIndexSql(ShellIndexHelper.parseSqlList(newDefinition, this.dialect()));
+        this.executeIndexSql(ShellIndexHelper.parseSqlList(newDefinition, this.getDialect()));
     }
 }

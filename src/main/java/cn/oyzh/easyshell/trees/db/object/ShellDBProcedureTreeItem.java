@@ -308,7 +308,7 @@ public class ShellDBProcedureTreeItem<C extends ShellBaseClient & DBClient>
         if (procedure == null) {
             return null;
         }
-        ShellInfoDefinition data = ShellInfoDefinition.of(this.dialect(), procedure.getName());
+        ShellInfoDefinition data = ShellInfoDefinition.of(this.getDialect(), procedure.getName());
         // 定义与注释由例程公共模型提供，未实现该模型的方言只展示名称
         if (procedure instanceof DBRoutineSchema routine) {
             data.definition(routine.getDefinition())

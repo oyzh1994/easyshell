@@ -129,7 +129,7 @@ public class ShellTypeDesignTabController extends RichTabController {
             this.definition.forgetHistory();
             NodeGroupUtil.display(this.getTab(), "action3");
         }
-        this.definition.setDialect(this.dialect());
+        this.definition.setDialect(this.getDialect());
         // 标记为结束
         FXUtil.runPulse(() -> this.initiating = false);
     }
@@ -180,7 +180,7 @@ public class ShellTypeDesignTabController extends RichTabController {
             boolean newData = this.newData;
             String definition = this.definition.getTextTrim();
             // 解析为多条语句，注释内容不参与执行
-            List<String> sqlList = DBSqlParser.getParser(definition, this.dialect()).parseSql()
+            List<String> sqlList = DBSqlParser.getParser(definition, this.getDialect()).parseSql()
                     .stream().filter(StringUtil::isNotBlank).toList();
             if (CollectionUtil.isEmpty(sqlList)) {
                 MessageBox.warn(I18nHelper.pleaseInputContent(), this.getWindow());
@@ -277,8 +277,8 @@ public class ShellTypeDesignTabController extends RichTabController {
      *
      * @return 数据库方言
      */
-    private DBDialect dialect() {
-        return this.target.dialect();
+    private DBDialect getDialect() {
+        return this.target.getDialect();
     }
 
     /**

@@ -43,13 +43,13 @@ import java.util.Map;
 public class MongoDataAdapter implements ShellDataAdapter {
 
     @Override
-    public DBDialect dialect() {
+    public DBDialect getDialect() {
         return DBDialect.MONGODB;
     }
 
     @Override
     public ShellDataCapabilities capabilities() {
-        return ShellDataCapabilitiesRegistry.of(this.dialect());
+        return ShellDataCapabilitiesRegistry.of(this.getDialect());
     }
 
     @Override

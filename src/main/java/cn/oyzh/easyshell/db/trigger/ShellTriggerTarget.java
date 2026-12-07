@@ -5,6 +5,7 @@ import cn.oyzh.easyshell.db.index.ShellIndexHelper;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.fx.db.object.DBDialectObject;
 
 import java.util.List;
 
@@ -16,14 +17,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-11-28
  */
-public interface ShellTriggerTarget {
-
-    /**
-     * 获取数据库方言
-     *
-     * @return 数据库方言
-     */
-    DBDialect dialect();
+public interface ShellTriggerTarget extends DBDialectObject {
 
     /**
      * 获取连接名称
@@ -101,7 +95,7 @@ public interface ShellTriggerTarget {
         }
         String newDefinition = ShellTriggerHelper.renameDefinition(definition, newName);
         this.dropTrigger(trigger);
-        this.executeTriggerSql(ShellIndexHelper.parseSqlList(newDefinition, this.dialect()));
+        this.executeTriggerSql(ShellIndexHelper.parseSqlList(newDefinition, this.getDialect()));
     }
 
     /**
@@ -116,6 +110,6 @@ public interface ShellTriggerTarget {
             throw new ShellException("Trigger definition not found: " + trigger.getName());
         }
         String newDefinition = ShellTriggerHelper.renameDefinition(definition, newName);
-        this.executeTriggerSql(ShellIndexHelper.parseSqlList(newDefinition, this.dialect()));
+        this.executeTriggerSql(ShellIndexHelper.parseSqlList(newDefinition, this.getDialect()));
     }
 }

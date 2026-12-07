@@ -292,7 +292,7 @@ public class ShellDBEventTreeItem<C extends ShellBaseClient & DBClient>
         if (event == null) {
             return null;
         }
-        return ShellInfoDefinition.of(this.dialect(), event.getName())
+        return ShellInfoDefinition.of(this.getDialect(), event.getName())
                 .comment(event.getComment())
                 .definition(event.getDefinition())
                 .createDefinition(event.getCreateDefinition());

@@ -235,7 +235,7 @@ public class OracleDataWorkflowUiIntegrationTest {
      */
     @Test
     public void adapterMetadataReflectsLiveSchema() {
-        assertEquals(DBDialect.ORACLE, this.adapter.dialect());
+        assertEquals(DBDialect.ORACLE, this.adapter.getDialect());
         ShellDataCapabilities capabilities = this.adapter.capabilities();
         assertTrue(capabilities.exportFormats().contains("sql"));
         assertTrue(capabilities.transportObjects().contains(ShellDataObjectType.SEQUENCE));

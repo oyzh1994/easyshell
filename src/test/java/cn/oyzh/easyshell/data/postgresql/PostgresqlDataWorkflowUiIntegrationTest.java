@@ -174,7 +174,7 @@ public class PostgresqlDataWorkflowUiIntegrationTest {
      */
     @Test
     public void adapterMetadataReflectsLiveSchema() {
-        assertEquals(DBDialect.POSTGRESQL, adapter.dialect());
+        assertEquals(DBDialect.POSTGRESQL, adapter.getDialect());
         ShellDataCapabilities capabilities = adapter.capabilities();
         assertTrue(capabilities.exportFormats().contains("sql"));
         assertTrue(capabilities.transportObjects().contains(ShellDataObjectType.SEQUENCE));

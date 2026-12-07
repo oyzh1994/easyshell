@@ -3,8 +3,8 @@ package cn.oyzh.easyshell.db.type;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
 import cn.oyzh.easyshell.exception.ShellException;
-import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBTypeDefinition;
+import cn.oyzh.fx.db.object.DBDialectObject;
 
 import java.util.List;
 
@@ -16,14 +16,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-11-28
  */
-public interface ShellTypeTarget {
-
-    /**
-     * 获取数据库方言
-     *
-     * @return 数据库方言
-     */
-    DBDialect dialect();
+public interface ShellTypeTarget extends DBDialectObject {
 
     /**
      * 获取连接名称
@@ -102,7 +95,7 @@ public interface ShellTypeTarget {
             throw new ShellException("Type definition not found: " + oldName);
         }
         String newDefinition = ShellTypeHelper.renameDefinition(definition, newName);
-        List<String> newSqlList = ShellIndexHelper.parseSqlList(newDefinition, this.dialect());
+        List<String> newSqlList = ShellIndexHelper.parseSqlList(newDefinition, this.getDialect());
         if (newSqlList.isEmpty()) {
             throw new ShellException("Invalid type definition: " + oldName);
         }
@@ -115,7 +108,7 @@ public interface ShellTypeTarget {
                     "Rename type failed: " + oldName + " -> " + newName + ": " + ex.getMessage());
             error.initCause(ex);
             try {
-                this.executeTypeSql(ShellIndexHelper.parseSqlList(definition, this.dialect()));
+                this.executeTypeSql(ShellIndexHelper.parseSqlList(definition, this.getDialect()));
             } catch (Exception restoreEx) {
                 error.addSuppressed(restoreEx);
             }
@@ -136,6 +129,6 @@ public interface ShellTypeTarget {
             throw new ShellException("Type definition not found: " + oldName);
         }
         String newDefinition = ShellTypeHelper.renameDefinition(definition, newName);
-        this.executeTypeSql(ShellIndexHelper.parseSqlList(newDefinition, this.dialect()));
+        this.executeTypeSql(ShellIndexHelper.parseSqlList(newDefinition, this.getDialect()));
     }
 }

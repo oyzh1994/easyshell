@@ -68,8 +68,8 @@ public class ShellDBTriggerRenamedEvent extends Event<DBTrigger> implements Shel
      * @return 数据库方言
      */
     @Override
-    public DBDialect dialect() {
-        return this.target == null ? null : this.target.dialect();
+    public DBDialect getDialect() {
+        return this.target == null ? null : this.target.getDialect();
     }
 
     /**

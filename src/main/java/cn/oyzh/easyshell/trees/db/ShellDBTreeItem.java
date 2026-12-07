@@ -25,6 +25,7 @@ import cn.oyzh.fx.db.DBView;
 import cn.oyzh.fx.db.DBTable;
 import cn.oyzh.fx.db.DBDatabase;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.object.DBDialectObject;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.tree.view.RichTreeItem;
 import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
@@ -54,7 +55,7 @@ import java.util.function.Function;
  * @author oyzh
  * @since 2026-12-02
  */
-public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends ShellBaseClient & DBClient> extends RichTreeItem<V> {
+public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends ShellBaseClient & DBClient> extends RichTreeItem<V> implements DBDialectObject {
 
     /**
      * 构造数据库树节点
@@ -121,12 +122,8 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
 //        return this.connectName();
 //    }
 
-    /**
-     * 获取数据库方言
-     *
-     * @return 数据库方言
-     */
-    public DBDialect dialect() {
+    @Override
+    public DBDialect getDialect() {
         C client = this.client();
         return client == null ? null : client.dialect();
     }
@@ -215,7 +212,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
      * @return 结果
      */
     protected boolean supportWholeDatabase() {
-        DBDialect dialect = this.dialect();
+        DBDialect dialect = this.getDialect();
         return dialect != null && !dialect.supportSchema();
     }
 

@@ -43,8 +43,8 @@ public class ShellDBDatabaseUpdatedEvent extends Event<DBDatabase> implements Sh
     }
 
     @Override
-    public DBDialect dialect() {
-        return this.connectItem == null ? null : this.connectItem.dialect();
+    public DBDialect getDialect() {
+        return this.connectItem == null ? null : this.connectItem.getDialect();
     }
 
     @Override

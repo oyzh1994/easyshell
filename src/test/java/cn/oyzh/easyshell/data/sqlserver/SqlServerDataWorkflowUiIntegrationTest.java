@@ -187,7 +187,7 @@ public class SqlServerDataWorkflowUiIntegrationTest {
      */
     @Test
     public void adapterMetadataReflectsLiveSchema() {
-        assertEquals(DBDialect.SQLSERVER, adapter.dialect());
+        assertEquals(DBDialect.SQLSERVER, adapter.getDialect());
         ShellDataCapabilities capabilities = adapter.capabilities();
         assertTrue(capabilities.exportFormats().contains("sql"));
         assertTrue(capabilities.transportObjects().contains(ShellDataObjectType.SEQUENCE));

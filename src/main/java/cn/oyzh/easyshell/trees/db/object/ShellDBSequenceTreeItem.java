@@ -156,7 +156,7 @@ public class ShellDBSequenceTreeItem<C extends ShellBaseClient & DBClient>
      * @return 结果
      */
     protected boolean infoSupported() {
-        return this.dialect() != DBDialect.H2;
+        return this.getDialect() != DBDialect.H2;
     }
 
     /**
@@ -305,7 +305,7 @@ public class ShellDBSequenceTreeItem<C extends ShellBaseClient & DBClient>
         if (sequence == null) {
             return null;
         }
-        ShellInfoSequence data = ShellInfoSequence.of(this.dialect(), sequence.getName())
+        ShellInfoSequence data = ShellInfoSequence.of(this.getDialect(), sequence.getName())
                 .createDefinition(sequence.getCreateDefinition());
         if (sequence.getMinVal() != null) {
             data.minVal(sequence.getMinVal() + "");

@@ -68,8 +68,8 @@ public class ShellDBIndexRenamedEvent extends Event<DBIndex> implements ShellDBO
      * @return 数据库方言
      */
     @Override
-    public DBDialect dialect() {
-        return this.target == null ? null : this.target.dialect();
+    public DBDialect getDialect() {
+        return this.target == null ? null : this.target.getDialect();
     }
 
     /**

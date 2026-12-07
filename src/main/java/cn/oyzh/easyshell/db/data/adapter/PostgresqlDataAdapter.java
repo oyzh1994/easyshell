@@ -1,11 +1,11 @@
 package cn.oyzh.easyshell.db.data.adapter;
 
+import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.data.postgresql.handler.ShellPostgresqlDataDumpHandler;
 import cn.oyzh.easyshell.data.postgresql.handler.ShellPostgresqlDataExportHandler;
 import cn.oyzh.easyshell.data.postgresql.handler.ShellPostgresqlDataImportHandler;
 import cn.oyzh.easyshell.data.postgresql.handler.ShellPostgresqlDataRunSqlFileHandler;
 import cn.oyzh.easyshell.data.postgresql.handler.ShellPostgresqlDataTransportHandler;
-import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilities;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilitiesRegistry;
 import cn.oyzh.easyshell.db.data.ShellDataObjectType;
@@ -13,9 +13,6 @@ import cn.oyzh.easyshell.db.data.dto.ShellDataExportOptions;
 import cn.oyzh.easyshell.db.data.dto.ShellDataExportTable;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportOptions;
-import cn.oyzh.fx.db.param.DBSequenceSelectParam;
-import cn.oyzh.fx.db.param.DBTriggerSelectParam;
-import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.database.PostgresqlDatabase;
@@ -29,11 +26,15 @@ import cn.oyzh.fx.db.data.handler.DataExportHandler;
 import cn.oyzh.fx.db.data.handler.DataImportHandler;
 import cn.oyzh.fx.db.data.handler.DataRunFileHandler;
 import cn.oyzh.fx.db.data.handler.DataTransportHandler;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
+import cn.oyzh.fx.db.param.DBTypeSelectParam;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import cn.oyzh.fx.db.param.DBTypeSelectParam;
 
 /**
  * PostgreSQL数据工作流适配器
@@ -85,13 +86,13 @@ public class PostgresqlDataAdapter implements ShellDataAdapter {
     }
 
     @Override
-    public DBDialect dialect() {
+    public DBDialect getDialect() {
         return DBDialect.POSTGRESQL;
     }
 
     @Override
     public ShellDataCapabilities capabilities() {
-        return ShellDataCapabilitiesRegistry.of(this.dialect());
+        return ShellDataCapabilitiesRegistry.of(this.getDialect());
     }
 
     @Override

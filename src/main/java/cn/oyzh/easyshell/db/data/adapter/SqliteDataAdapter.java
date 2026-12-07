@@ -1,12 +1,7 @@
 package cn.oyzh.easyshell.db.data.adapter;
 
-import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
-import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
-import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
-import cn.oyzh.easyshell.sqlite.view.SQLiteView;
-import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
-import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataExportTable;
 import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataExportColumn;
+import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataExportTable;
 import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataImportFile;
 import cn.oyzh.easyshell.data.sqlite.handler.SQLiteDataDumpHandler;
 import cn.oyzh.easyshell.data.sqlite.handler.SQLiteDataExportHandler;
@@ -20,6 +15,11 @@ import cn.oyzh.easyshell.db.data.dto.ShellDataExportOptions;
 import cn.oyzh.easyshell.db.data.dto.ShellDataExportTable;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportOptions;
+import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
+import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
+import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
+import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
+import cn.oyzh.easyshell.sqlite.view.SQLiteView;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -29,11 +29,12 @@ import cn.oyzh.fx.db.data.handler.DataExportHandler;
 import cn.oyzh.fx.db.data.handler.DataImportHandler;
 import cn.oyzh.fx.db.data.handler.DataRunFileHandler;
 import cn.oyzh.fx.db.data.handler.DataTransportHandler;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import cn.oyzh.fx.db.param.DBColumnSelectParam;
 
 /**
  * SQLite数据工作流适配器
@@ -44,13 +45,13 @@ import cn.oyzh.fx.db.param.DBColumnSelectParam;
 public class SqliteDataAdapter implements ShellDataAdapter {
 
     @Override
-    public DBDialect dialect() {
+    public DBDialect getDialect() {
         return DBDialect.SQLITE;
     }
 
     @Override
     public ShellDataCapabilities capabilities() {
-        return ShellDataCapabilitiesRegistry.of(this.dialect());
+        return ShellDataCapabilitiesRegistry.of(this.getDialect());
     }
 
     @Override

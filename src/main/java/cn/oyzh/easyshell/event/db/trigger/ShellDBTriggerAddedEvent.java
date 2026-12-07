@@ -58,8 +58,8 @@ public class ShellDBTriggerAddedEvent extends Event<DBTrigger> implements ShellD
     }
 
     @Override
-    public DBDialect dialect() {
-        return this.target == null ? null : this.target.dialect();
+    public DBDialect getDialect() {
+        return this.target == null ? null : this.target.getDialect();
     }
 
     @Override

@@ -503,7 +503,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
     private void onQueryDeleted(ShellDBQueryDeletedEvent event) {
         // 仅处理当前数据库类型的事件
         if (!(event.data() instanceof ShellDBQueryTreeItem<?> queryItem)
-                || queryItem.dialect() != DBDialect.MYSQL) {
+                || queryItem.getDialect() != DBDialect.MYSQL) {
             return;
         }
         try {
@@ -549,7 +549,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
     private void onQueryRenamed(ShellDBQueryRenamedEvent event) {
         // 仅处理当前数据库类型的事件
         if (!(event.data() instanceof ShellDBQueryTreeItem<?> queryItem)
-                || queryItem.dialect() != DBDialect.MYSQL) {
+                || queryItem.getDialect() != DBDialect.MYSQL) {
             return;
         }
         try {
@@ -782,7 +782,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTriggerDesign(ShellDBTriggerDesignEvent event) {
         // 仅处理当前数据库类型的事件
-        if (event.dialect() != DBDialect.MYSQL) {
+        if (event.getDialect() != DBDialect.MYSQL) {
             return;
         }
         try {
@@ -830,7 +830,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTriggerRenamed(ShellDBTriggerRenamedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (event.dialect() != DBDialect.MYSQL) {
+        if (event.getDialect() != DBDialect.MYSQL) {
             return;
         }
         try {
@@ -850,7 +850,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      */
     @EventSubscribe
     private void onTriggerDropped(ShellDBTriggerDroppedEvent event) {
-        if (event.dialect() != DBDialect.MYSQL) {
+        if (event.getDialect() != DBDialect.MYSQL) {
             return;
         }
         try {
@@ -871,7 +871,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onIndexDesign(ShellDBIndexDesignEvent event) {
         // 仅处理当前数据库类型的事件
-        if (event.dialect() != DBDialect.MYSQL) {
+        if (event.getDialect() != DBDialect.MYSQL) {
             return;
         }
         try {
@@ -919,7 +919,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onIndexRenamed(ShellDBIndexRenamedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (event.dialect() != DBDialect.MYSQL) {
+        if (event.getDialect() != DBDialect.MYSQL) {
             return;
         }
         try {
@@ -941,7 +941,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      */
     @EventSubscribe
     private void onIndexDropped(ShellDBIndexDroppedEvent event) {
-        if (event.dialect() != DBDialect.MYSQL) {
+        if (event.getDialect() != DBDialect.MYSQL) {
             return;
         }
         try {
@@ -1215,7 +1215,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      */
     @EventSubscribe
     private void onObjectChanged(ShellDBObjectChangedEvent event) {
-        if (event.dialect() != DBDialect.MYSQL) {
+        if (event.getDialect() != DBDialect.MYSQL) {
             return;
         }
         switch (event.objectKind()) {

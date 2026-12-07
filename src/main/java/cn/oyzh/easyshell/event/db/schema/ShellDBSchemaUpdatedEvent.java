@@ -41,8 +41,8 @@ public class ShellDBSchemaUpdatedEvent extends Event<DBSchema> implements ShellD
     }
 
     @Override
-    public DBDialect dialect() {
-        return this.connectItem == null ? null : this.connectItem.dialect();
+    public DBDialect getDialect() {
+        return this.connectItem == null ? null : this.connectItem.getDialect();
     }
 
     @Override

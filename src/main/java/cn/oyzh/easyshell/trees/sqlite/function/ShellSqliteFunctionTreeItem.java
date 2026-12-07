@@ -53,7 +53,7 @@ public class ShellSqliteFunctionTreeItem extends ShellDBFunctionTreeItem<ShellSq
         if (function == null) {
             return null;
         }
-        ShellInfoDefinition data = ShellInfoDefinition.of(this.dialect(), function.getName())
+        ShellInfoDefinition data = ShellInfoDefinition.of(this.getDialect(), function.getName())
                 .definition(StringUtil.blankToDefault(function.getExpression(), function.getDefinition()));
         if (!SQLiteFunction.KIND_BUILTIN.equals(function.getKind())) {
             data.createDefinition(SQLiteFunctionCreateSqlGenerator.createFunction(function));

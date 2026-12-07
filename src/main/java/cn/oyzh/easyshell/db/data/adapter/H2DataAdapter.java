@@ -23,21 +23,21 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.DBScope;
 import cn.oyzh.fx.db.column.DBColumn;
-import cn.oyzh.fx.db.param.DBFunctionSelectParam;
-import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 import cn.oyzh.fx.db.data.handler.DataDumpHandler;
 import cn.oyzh.fx.db.data.handler.DataExportHandler;
 import cn.oyzh.fx.db.data.handler.DataImportHandler;
 import cn.oyzh.fx.db.data.handler.DataRunFileHandler;
 import cn.oyzh.fx.db.data.handler.DataTransportHandler;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBFunctionSelectParam;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import cn.oyzh.fx.db.param.DBColumnSelectParam;
 
 /**
  * H2数据工作流适配器
@@ -48,13 +48,13 @@ import cn.oyzh.fx.db.param.DBColumnSelectParam;
 public class H2DataAdapter implements ShellDataAdapter {
 
     @Override
-    public DBDialect dialect() {
+    public DBDialect getDialect() {
         return DBDialect.H2;
     }
 
     @Override
     public ShellDataCapabilities capabilities() {
-        return ShellDataCapabilitiesRegistry.of(this.dialect());
+        return ShellDataCapabilitiesRegistry.of(this.getDialect());
     }
 
     @Override

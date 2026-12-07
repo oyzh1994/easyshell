@@ -70,8 +70,8 @@ public class ShellDBEventRenamedEvent extends Event<String> implements ShellDBOb
     }
 
     @Override
-    public DBDialect dialect() {
-        return this.getDbItem() == null ? null : this.getDbItem().dialect();
+    public DBDialect getDialect() {
+        return this.getDbItem() == null ? null : this.getDbItem().getDialect();
     }
 
     @Override

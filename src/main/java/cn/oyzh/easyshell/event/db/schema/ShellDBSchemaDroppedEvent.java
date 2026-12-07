@@ -16,8 +16,8 @@ import cn.oyzh.fx.db.DBDialect;
 public class ShellDBSchemaDroppedEvent extends Event<ShellDBTreeItem<?, ?>> implements ShellDBObjectChangedEvent {
 
     @Override
-    public DBDialect dialect() {
-        return this.data() == null ? null : this.data().dialect();
+    public DBDialect getDialect() {
+        return this.data() == null ? null : this.data().getDialect();
     }
 
     @Override

@@ -172,7 +172,7 @@ public class DamengDataWorkflowUiIntegrationTest {
      */
     @Test
     public void adapterMetadataReflectsLiveSchema() {
-        assertEquals(DBDialect.DAMENG, adapter.dialect());
+        assertEquals(DBDialect.DAMENG, adapter.getDialect());
         ShellDataCapabilities capabilities = adapter.capabilities();
         assertTrue(capabilities.exportFormats().contains("sql"));
         assertTrue(capabilities.transportObjects().contains(ShellDataObjectType.SEQUENCE));

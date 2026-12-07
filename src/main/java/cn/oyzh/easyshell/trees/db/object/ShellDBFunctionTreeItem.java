@@ -308,7 +308,7 @@ public class ShellDBFunctionTreeItem<C extends ShellBaseClient & DBClient>
         if (function == null) {
             return null;
         }
-        ShellInfoDefinition data = ShellInfoDefinition.of(this.dialect(), function.getName());
+        ShellInfoDefinition data = ShellInfoDefinition.of(this.getDialect(), function.getName());
         // 定义与注释由例程公共模型提供，未实现该模型的方言只展示名称
         if (function instanceof DBRoutineSchema routine) {
             data.definition(routine.getDefinition())

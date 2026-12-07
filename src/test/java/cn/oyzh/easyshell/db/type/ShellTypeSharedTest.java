@@ -1,28 +1,23 @@
 package cn.oyzh.easyshell.db.type;
 
-import cn.oyzh.easyshell.dameng.ShellDamengClient;
-import cn.oyzh.easyshell.db2.ShellDb2Client;
-import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
-import cn.oyzh.easyshell.oracle.ShellOracleClient;
-import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
-import cn.oyzh.fx.db.param.DBTypeSelectParam;
+import cn.oyzh.easyshell.event.db.type.ShellDBTypeRenamedEvent;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.tabs.db.type.ShellTypeDesignTabController;
+import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
 import cn.oyzh.easyshell.trees.oracle.ShellOracleTreeView;
 import cn.oyzh.easyshell.trees.type.ShellTypeTreeItem;
 import cn.oyzh.easyshell.trees.type.ShellTypesTreeItem;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBTypeDefinition;
 import cn.oyzh.fx.db.DBTypeDefinitionBase;
+import cn.oyzh.fx.db.param.DBTypeSelectParam;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
-import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
-import cn.oyzh.easyshell.event.db.type.ShellDBTypeRenamedEvent;
-import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.fx.plus.ext.FXMLResult;
+import javafx.application.Platform;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.SeparatorMenuItem;
-import javafx.application.Platform;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
@@ -34,8 +29,8 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -123,7 +118,7 @@ public class ShellTypeSharedTest {
     private static class TestTarget implements ShellTypeTarget {
 
         @Override
-        public DBDialect dialect() {
+        public DBDialect getDialect() {
             return DBDialect.ORACLE;
         }
 

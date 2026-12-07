@@ -509,7 +509,7 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
     private void onQueryDeleted(ShellDBQueryDeletedEvent event) {
         // 仅处理当前数据库类型的事件
         if (!(event.data() instanceof ShellDBQueryTreeItem<?> queryItem)
-                || queryItem.dialect() != DBDialect.SQLSERVER) {
+                || queryItem.getDialect() != DBDialect.SQLSERVER) {
             return;
         }
         try {
@@ -555,7 +555,7 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
     private void onQueryRenamed(ShellDBQueryRenamedEvent event) {
         // 仅处理当前数据库类型的事件
         if (!(event.data() instanceof ShellDBQueryTreeItem<?> queryItem)
-                || queryItem.dialect() != DBDialect.SQLSERVER) {
+                || queryItem.getDialect() != DBDialect.SQLSERVER) {
             return;
         }
         try {
@@ -759,7 +759,7 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
     @EventSubscribe
     private void onTypeDesign(ShellDBTypeDesignEvent event) {
         // 仅处理当前数据库类型的事件
-        if (event.dialect() != DBDialect.SQLSERVER) {
+        if (event.getDialect() != DBDialect.SQLSERVER) {
             return;
         }
         try {
@@ -807,7 +807,7 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
     @EventSubscribe
     private void onTypeRenamed(ShellDBTypeRenamedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (event.dialect() != DBDialect.SQLSERVER) {
+        if (event.getDialect() != DBDialect.SQLSERVER) {
             return;
         }
         try {
@@ -827,7 +827,7 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
      */
     @EventSubscribe
     private void onTypeDropped(ShellDBTypeDroppedEvent event) {
-        if (event.dialect() != DBDialect.SQLSERVER) {
+        if (event.getDialect() != DBDialect.SQLSERVER) {
             return;
         }
         try {
@@ -848,7 +848,7 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
     @EventSubscribe
     private void onTriggerDesign(ShellDBTriggerDesignEvent event) {
         // 仅处理当前数据库类型的事件
-        if (event.dialect() != DBDialect.SQLSERVER) {
+        if (event.getDialect() != DBDialect.SQLSERVER) {
             return;
         }
         try {
@@ -896,7 +896,7 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
     @EventSubscribe
     private void onTriggerRenamed(ShellDBTriggerRenamedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (event.dialect() != DBDialect.SQLSERVER) {
+        if (event.getDialect() != DBDialect.SQLSERVER) {
             return;
         }
         try {
@@ -916,7 +916,7 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
      */
     @EventSubscribe
     private void onTriggerDropped(ShellDBTriggerDroppedEvent event) {
-        if (event.dialect() != DBDialect.SQLSERVER) {
+        if (event.getDialect() != DBDialect.SQLSERVER) {
             return;
         }
         try {
@@ -937,7 +937,7 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
     @EventSubscribe
     private void onIndexDesign(ShellDBIndexDesignEvent event) {
         // 仅处理当前数据库类型的事件
-        if (event.dialect() != DBDialect.SQLSERVER) {
+        if (event.getDialect() != DBDialect.SQLSERVER) {
             return;
         }
         try {
@@ -985,7 +985,7 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
     @EventSubscribe
     private void onIndexRenamed(ShellDBIndexRenamedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (event.dialect() != DBDialect.SQLSERVER) {
+        if (event.getDialect() != DBDialect.SQLSERVER) {
             return;
         }
         try {
@@ -1007,7 +1007,7 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
      */
     @EventSubscribe
     private void onIndexDropped(ShellDBIndexDroppedEvent event) {
-        if (event.dialect() != DBDialect.SQLSERVER) {
+        if (event.getDialect() != DBDialect.SQLSERVER) {
             return;
         }
         try {
@@ -1328,7 +1328,7 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
      */
     @EventSubscribe
     private void onObjectChanged(ShellDBObjectChangedEvent event) {
-        if (event.dialect() != DBDialect.SQLSERVER) {
+        if (event.getDialect() != DBDialect.SQLSERVER) {
             return;
         }
         switch (event.objectKind()) {

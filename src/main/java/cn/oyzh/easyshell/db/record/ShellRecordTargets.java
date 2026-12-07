@@ -91,7 +91,7 @@ public final class ShellRecordTargets {
         // 表与视图的节点基类已统一承载记录操作（作用域、主键、分页、增删改全部模板化），
         // 这里只按基类分流，不再按 9 个方言 × 表/视图逐一枚举。
         if (source instanceof ShellDBTableTreeItem<?, ?, ?, ?> item) {
-            return builder(item, item.dialect(), item.connectName(), item.scopeName(), item.objectName(), false, true, item.client())
+            return builder(item, item.getDialect(), item.connectName(), item.scopeName(), item.objectName(), false, true, item.client())
                     .columns(item::columns)
                     .primaryKey(item::getPrimaryKey)
                     .page(item::recordPage)
@@ -102,7 +102,7 @@ public final class ShellRecordTargets {
                     .delete((data, key) -> key == null ? item.deleteRecord(data) : item.deleteRecord((DBRecordPrimaryKey<?>) key));
         }
         if (source instanceof ShellDBViewTreeItem<?, ?, ?, ?> item) {
-            return builder(item, item.dialect(), item.connectName(), item.scopeName(), item.objectName(), true, item.isUpdatable(), item.client())
+            return builder(item, item.getDialect(), item.connectName(), item.scopeName(), item.objectName(), true, item.isUpdatable(), item.client())
                     .columns(item::columns)
                     .primaryKey(item::getPrimaryKey)
                     .page(item::recordPage)
