@@ -20,6 +20,9 @@ public class ShellDamengConnManager extends DBConnManager {
 
     @Override
     public Connection initConnection(String dbName, String user, String password) throws Exception {
+        // 达梦没有库名路径段，URL 里的路径被驱动当作「默认模式」解析：
+        // jdbc:dm://host:port/SYS 连上后 CURRENT_SCHID 即为 SYS（已实测），因此这里传入的
+        // dbName 实际是模式名；等价写法是连接属性 ?schema=XXX
         String host = this.getConnectionString();
         if (dbName != null) {
             host += dbName;

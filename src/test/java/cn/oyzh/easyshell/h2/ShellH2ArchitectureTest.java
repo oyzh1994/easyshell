@@ -1091,6 +1091,24 @@ public class ShellH2ArchitectureTest {
     }
 
     /**
+     * 触发器回退定义必须带模式
+     * <p>
+     * H2 是单连接方言（{@code DBConnectionScope.SINGLE}），会话模式不会随对象切换；
+     * 回退生成的 {@code CREATE TRIGGER} 若不带模式，重建时会落到会话默认模式。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void testTriggerDefinitionIsSchemaQualified() throws Exception {
+        String source = Files.readString(
+                Path.of("src/main/java/cn/oyzh/easyshell/h2/ShellH2Client.java"));
+        String body = source.substring(source.indexOf("private String buildTriggerDefinition("));
+        body = body.substring(0, body.indexOf("return builder.append(';')"));
+        assertTrue("触发器名称未带模式", body.contains("H2GeneratorUtil.qualified(schema, triggerName)"));
+        assertTrue("触发器所属表未带模式", body.contains("H2GeneratorUtil.qualified(schema, tableName)"));
+    }
+
+    /**
      * 测试FxmlResources加载Controllers
      *
      * @throws Exception 异常

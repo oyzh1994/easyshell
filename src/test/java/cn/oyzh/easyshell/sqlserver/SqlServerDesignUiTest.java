@@ -795,7 +795,7 @@ public class SqlServerDesignUiTest {
                         )
                         """);
                 DBColumns<SqlServerColumn> columns = new DBColumns<>(client.selectColumns(
-                        new DBColumnSelectParam("EASYSHELL_SRC", "EASYSHELL_SRC", table)));
+                        new DBColumnSelectParam(null, "EASYSHELL_SRC", table)));
                 SqlServerRecord record = new SqlServerRecord(columns);
                 for (SqlServerColumn column : columns) {
                     record.putValue(column, null);

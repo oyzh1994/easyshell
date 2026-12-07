@@ -2776,6 +2776,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             String execSql = ShellIndexHelper.stripTerminator(sql);
             list.add(execSql);
         }
+        // 索引语句的归属由 ON 的表决定（表名已带模式），无需按模式分连接，故模式传 null
         DBClient.super.executeIndexSql(database, null, list);
     }
 
@@ -3167,6 +3168,13 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         } catch (Exception ex) {
             throw new ShellException(ex);
         }
+    }
+
+    @Override
+    public void executeTypeSql(String database, String schema, List<String> sqlList) {
+        // SQL Server 的 JDBC setSchema 不会切换默认模式，未限定的 DDL 会落到登录默认模式
+        // （通常是 dbo），设计页位于其它模式时对象会建到别处、列表查不到；这里按目标模式补全限定名
+        this.executeSqlList(database, schema, ShellDdlHelper.qualifySchema(sqlList, schema, this.getDialect()));
     }
 
     /**
@@ -5406,9 +5414,12 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         int result = 0;
         try {
             connection = newConnection ? this.getConnManager().newConnection(database, null) : this.connection(database, null);
-            if (newConnection && StringUtil.isNotBlank(schema)) {
-                connection.setSchema(schema);
-            }
+            // 已移除：新建连接后 setSchema(schema)。
+            // SQL Server 驱动 setSchema 是空操作（只加一条“无操作”警告），会话模式仍是登录默认模式，
+            // 模式限定改由语句层完成（与下方 SET IDENTITY_INSERT 使用 [模式].[表] 一致），待清理。
+            //            if (newConnection && StringUtil.isNotBlank(schema)) {
+            //                connection.setSchema(schema);
+            //            }
             autoCommit = connection.getAutoCommit();
             connection.setAutoCommit(false);
             statement = connection.createStatement();
@@ -5488,7 +5499,9 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                 .map(column -> column.replace("[", "").replace("]", ""))
                 .map(column -> column.toUpperCase(java.util.Locale.ROOT))
                 .collect(java.util.stream.Collectors.toSet());
-        return this.selectColumns(new DBColumnSelectParam(schema, schema, tableName)).stream()
+        // SQL Server 连接按库划分，库名传 null 表示使用连接自身的库（与上面的 identity 查询一致）；
+        // schema 只参与列查询的 WHERE 过滤，不能放在库名位置
+        return this.selectColumns(new DBColumnSelectParam(null, schema, tableName)).stream()
                 .filter(DBColumn::isAutoIncrement)
                 .map(column -> column.getName().toUpperCase(java.util.Locale.ROOT))
                 .anyMatch(insertColumns::contains);
@@ -5502,10 +5515,13 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         ShellSqlServerExecuteResult result = new ShellSqlServerExecuteResult();
         result.setContent(sql);
         try {
-            this.printSql(sql);
             DBSqlParser parser = DBSqlParser.getParser(sql, DBDialect.SQLSERVER);
             String execSql = parser.parseSingleSql();
-            connection = this.connection(database, schema);
+            // SQL Server 会话不支持切换默认模式，未限定的对象名由这里补上目标模式
+            execSql = ShellDdlHelper.qualifySchema(execSql, schema, this.getDialect());
+            this.printSql(execSql);
+            // 连接按库划分（SQL Server 无会话级默认模式），schema 只用于语句限定
+            connection = this.connection(database, null);
             autoCommit = connection.getAutoCommit();
             // 单条语句按自动提交语义执行，兼容 CREATE DATABASE / VACUUM 等不能运行在事务块中的语句
             connection.setAutoCommit(true);
@@ -5564,7 +5580,10 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             this.printSql(sql);
             DBSqlParser parser = DBSqlParser.getParser(sql, DBDialect.SQLSERVER);
             List<String> list = ShellSqlServerUtil.splitSqlServerBatches(sql);
-            connection = this.connection(database, schema);
+            // SQL Server 会话不支持切换默认模式，未限定的 DDL/DML 目标由这里补上目标模式
+            list = ShellDdlHelper.qualifySchema(list, schema, this.getDialect());
+            // 连接按库划分（SQL Server 无会话级默认模式），schema 只用于语句限定
+            connection = this.connection(database, null);
             autoCommit = connection.getAutoCommit();
             // SqlServer 的 DDL/DML 都是事务性的。查询页按 psql 的自动提交语义逐条执行，
             // 避免关闭连接时回滚未提交的 DDL/DML；用户显式写 BEGIN/COMMIT/ROLLBACK 时仍按事务执行。
@@ -5678,13 +5697,15 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         Statement statement = null;
         try {
             this.printSql(sql);
-            connection = this.connection(database, schema);
+            // 连接按库划分（SQL Server 无会话级默认模式），schema 只用于语句限定
+            connection = this.connection(database, null);
             autoCommit = connection.getAutoCommit();
             // 自动提交，兼容 CREATE DATABASE / VACUUM 等不能运行在事务块中的语句
             connection.setAutoCommit(true);
             statement = connection.createStatement();
             for (String statementSql : ShellSqlServerUtil.splitSqlServerBatches(sql)) {
-                statement.execute(statementSql);
+                // SQL Server 会话不支持切换默认模式，未限定对象由这里补上目标模式
+                statement.execute(ShellDdlHelper.qualifySchema(statementSql, schema, this.getDialect()));
             }
         } catch (Exception ex) {
             JulLog.warn("sql:\n{}", sql);
@@ -5710,7 +5731,10 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             this.printSql(sql);
             DBSqlParser parser = DBSqlParser.getParser(sql, DBDialect.SQLSERVER);
             List<String> list = ShellSqlServerUtil.splitSqlServerBatches(sql);
-            connection = this.connection(database, schema);
+            // 执行计划与真实执行必须解析到同一批对象，未限定对象同样补上目标模式
+            list = ShellDdlHelper.qualifySchema(list, schema, this.getDialect());
+            // 连接按库划分（SQL Server 无会话级默认模式），schema 只用于语句限定
+            connection = this.connection(database, null);
             Statement statement = connection.createStatement();
             for (String execSql : list) {
                 ShellSqlServerExplainResult result = new ShellSqlServerExplainResult();

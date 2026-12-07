@@ -86,7 +86,7 @@ public class PostgresqlDataFormatIntegrationTest {
         client = new ShellPostgresqlClient(connect);
         client.start(5000);
         Assume.assumeTrue("Source table does not exist", client.selectTable(client.tableParam(null, sourceSchema, sourceTable)) != null);
-        columns = new DBColumns<>(client.selectColumns(new DBColumnSelectParam(sourceSchema, sourceSchema, sourceTable)));
+        columns = new DBColumns<>(client.selectColumns(new DBColumnSelectParam(null, sourceSchema, sourceTable)));
         DBRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param = new DBRecordSelectParam<>(null, sourceSchema);
         param.setSchema(sourceSchema);
         param.setTableName(sourceTable);

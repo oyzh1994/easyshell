@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.sqlserver;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerExecuteResult;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerFunction;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerIndex;
@@ -33,6 +34,7 @@ import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBTypeSelectParam;
 import cn.oyzh.fx.db.param.DBViewCreateParam;
 import cn.oyzh.fx.db.param.DBViewSelectParam;
+import cn.oyzh.fx.db.query.DBQueryResults;
 import org.junit.AfterClass;
 import org.junit.Assume;
 import org.junit.BeforeClass;
@@ -267,6 +269,49 @@ public class SqlServerClientContractIntegrationTest {
 
         client.dropType(phone);
         assertFalse(client.existType(client.type(DATABASE, SCHEMA, "phone")));
+    }
+
+    /**
+     * 查询页提交未限定的 DDL/DML 时，对象与数据都必须落到目标模式。
+     * <p>
+     * SQL Server 会话无法切换默认模式，未限定语句若不补模式会落到登录默认模式（dbo）。
+     */
+    @Test
+    public void unqualifiedSqlUsesTargetSchema() {
+        String tableName = "contract_unqualified_table";
+        client.executeSql(DATABASE, SCHEMA, "CREATE TABLE " + tableName + " ([id] int)");
+        try {
+            assertNotNull("未限定的建表语句没有落到目标模式",
+                    client.selectTable(client.tableParam(DATABASE, SCHEMA, tableName)));
+            client.executeSql(DATABASE, SCHEMA, "INSERT INTO " + tableName + " ([id]) VALUES (1)");
+            // SELECT 的表引用不在语句层改写范围内（查询语句由用户自行限定），这里显式限定后校验数据落点
+            DBQueryResults<ShellSqlServerExecuteResult> query = client.executeSql(DATABASE, SCHEMA,
+                    "SELECT * FROM [" + SCHEMA + "].[" + tableName + "]");
+            ShellSqlServerExecuteResult result = query.getResults().get(0);
+            assertTrue("查询失败: " + result.getMsg(), result.isSuccess());
+            assertEquals("未限定的插入语句没有落到目标模式", 1, result.getRecords().size());
+        } finally {
+            client.executeSql(DATABASE, SCHEMA, "DROP TABLE IF EXISTS " + tableName);
+        }
+        assertNull("未限定的删表语句没有落到目标模式",
+                client.selectTable(client.tableParam(DATABASE, SCHEMA, tableName)));
+    }
+
+    /**
+     * 查询页提交未限定的 CREATE TYPE 时，类型必须落到目标模式而不是登录默认模式。
+     */
+    @Test
+    public void unqualifiedTypeSqlUsesDesignSchema() {
+        String typeName = "contract_unqualified_type";
+        client.executeTypeSql(DATABASE, SCHEMA,
+                List.of("CREATE TYPE " + typeName + " FROM VARCHAR(10) NOT NULL"));
+        try {
+            List<SqlServerTypeDefinition> types = client.selectTypes(new DBTypeSelectParam(DATABASE, SCHEMA));
+            assertTrue(types.stream().anyMatch(item -> typeName.equalsIgnoreCase(item.getName())));
+            assertTrue(client.existType(client.type(DATABASE, SCHEMA, typeName)));
+        } finally {
+            client.executeTypeSql(DATABASE, SCHEMA, List.of("DROP TYPE " + typeName));
+        }
     }
 
     /**

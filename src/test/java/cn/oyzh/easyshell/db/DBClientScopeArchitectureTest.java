@@ -1,8 +1,10 @@
 package cn.oyzh.easyshell.db;
 
+import cn.oyzh.easyshell.sqlserver.ShellSqlServerConnManager;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBConnectionScope;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.DBScopeLevel;
 import cn.oyzh.fx.db.event.DBEvent;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.sequence.DBSequence;
@@ -354,6 +356,27 @@ public class DBClientScopeArchitectureTest {
         assertEquals("db", DBDialect.MYSQL.scopeLevel().database("db"));
         assertNotNull(DBDialect.ORACLE.scopeLevel().schema("SCOTT"));
         assertEquals("SCOTT", DBDialect.ORACLE.scopeLevel().schema("SCOTT"));
+    }
+
+    /**
+     * SQL Server 连接按库划分，且不得声明按模式取连接
+     * <p>
+     * SQL Server 驱动 {@code SQLServerConnection#setSchema} 是空实现（只加一条“无操作”警告），
+     * 服务端也没有 {@code SET SCHEMA}（{@code DEFAULT_SCHEMA} 是数据库主体的属性，不是会话状态），
+     * 因此模式无法在连接层生效：连接只按库划分，模式限定由语句承担
+     * （{@code ShellDdlHelper#qualifySchema}）。层级能力不变，单参入口传入的仍是模式名。
+     * <p>
+     * 同时守住 {@code DBConnManager#connection(String)} 的语义：它的单参是库名，
+     * 若子类按模式名覆盖，降级后会连到配置库（缺失时 master）并以库名为键缓存。
+     */
+    @Test
+    public void sqlServerConnectsByDatabase() {
+        assertEquals(DBConnectionScope.DATABASE, DBDialect.SQLSERVER.connectionScope());
+        assertTrue(DBDialect.SQLSERVER.connectByDatabase());
+        assertFalse(DBDialect.SQLSERVER.connectByDatabaseSchema());
+        assertEquals(DBScopeLevel.SCHEMA, DBDialect.SQLSERVER.scopeLevel());
+        assertNull("SQL Server 不得再按模式取连接：单参语义是库名，且驱动 setSchema 无效",
+                this.findMethod(ShellSqlServerConnManager.class, "connection", String.class));
     }
 
     /**

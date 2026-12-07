@@ -20,6 +20,8 @@
 - 判断「转储是否需要补某对象族」前，先确认该方言的 `showCreateTable` 是否已包含它：PostgreSQL、SQL Server 末尾已拼 `CREATE INDEX`（补会写出重复语句）；达梦、Oracle、DB2 走数据字典重建 DDL，必须补索引/CHECK 步骤。
 - 传输对象 map 必须按页面 `collectObjects()` 那样一次给全七类对象族（未勾选给空列表），并断言反向护栏（只勾 A 时 B 不能出现在目标）。
 - 已知环境遗留：`fx-plus:1.3.8` 依赖的 `cn.oyzh.common.xml.XMLReader` 在 `base-common:1.0.5` 中缺失，导致 11 个架构/FXML 测试失败，与业务改动无关。
+- **SQL Server 没有「会话级默认模式」，连接层切不了**：mssql-jdbc 的 `SQLServerConnection#setSchema` 是空实现（只 `addWarning`），`getSchema()` 走 `SELECT SCHEMA_NAME()` 恒返回登录默认模式 `dbo`；T-SQL 也无 `SET SCHEMA`（DB2 才有），`DEFAULT_SCHEMA` 是数据库主体属性而非会话状态。因此模式限定只能在语句层做（`ShellDdlHelper.qualifySchema`）。已落地：`DBDialect.SQLSERVER` 的 `connectionScope` 由 `DATABASE_SCHEMA` 降为 `DATABASE`（`scopeLevel` 仍 `SCHEMA`），`ShellSqlServerConnManager#connection(String)` 覆盖已整段注释（该单参语义是库名，不能当模式名），`DBClient#newConnection` 的 `DATABASE`/`DATABASE_SCHEMA` 分支改走 `newConnection`（原来返回缓存连接）。注意副作用：SQL Server 的 `database` 入参现在是真库名，把模式名塞进 `database` 位（旧代码靠 `scopeKey` 单边为空时同键碰撞才「碰巧能用」）会直接报 `Cannot open database`。
+- `DBConnManager#scopeKey` 已修：分隔符改为始终保留（`blankToDefault(db,"") + SEP + blankToDefault(schema,"")`）。旧实现单边为空时直接用该名称做键，导致 `(db, null)` 与 `(null, db)` 同键——把模式名误填进库名位置时会静默复用另一侧连接（SQL Server 降级为按库划分后这层巧合失效，才暴露出多处 `Param(schema, schema, obj)` 写法）。现在只剩 PostgreSQL 走 `scopeConnections`，键已无歧义。
 
 ## base-i18n 文案约定（跨仓库，base 仓库）
 

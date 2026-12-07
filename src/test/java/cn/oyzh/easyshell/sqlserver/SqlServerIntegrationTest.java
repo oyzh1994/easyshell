@@ -207,7 +207,7 @@ public class SqlServerIntegrationTest {
         assertTrue(plan.getResults().getFirst().isSuccess());
 
         List<SqlServerColumn> columns = client.selectColumns(
-                new DBColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, table));
+                new DBColumnSelectParam(null, SOURCE_SCHEMA, table));
         Map<String, SqlServerColumn> byName = columns.stream()
                 .collect(Collectors.toMap(SqlServerColumn::getName, column -> column));
         assertTrue(byName.get("ID").isAutoIncrement());
@@ -262,7 +262,7 @@ public class SqlServerIntegrationTest {
 
         assertEquals(clone, client.cloneTable(new DBCloneParam(DATABASE, SOURCE_SCHEMA, table, clone, true)));
         assertEquals(1, client.selectRecordCount(selectParamFor(SOURCE_SCHEMA, clone)));
-        assertFalse(client.selectColumns(new DBColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, clone)).isEmpty());
+        assertFalse(client.selectColumns(new DBColumnSelectParam(null, SOURCE_SCHEMA, clone)).isEmpty());
 
         DBRecordDeleteParam<SqlServerRecordPrimaryKey> deleteParam = new DBRecordDeleteParam<>(null, SOURCE_SCHEMA);
         deleteParam.setSchema(SOURCE_SCHEMA);
@@ -717,7 +717,7 @@ public class SqlServerIntegrationTest {
                      '2024-02-29T23:59:59.987',NULL,'87654321-4321-8765-4321-876543218765')
                 """);
         DBColumns<SqlServerColumn> columns = new DBColumns<>(client.selectColumns(
-                new DBColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, source)));
+                new DBColumnSelectParam(null, SOURCE_SCHEMA, source)));
         Path directory = Files.createTempDirectory("easyshell-sqlserver-export-");
         for (String type : List.of("csv", "json", "xml", "txt", "xls", "xlsx", "sql", "html")) {
             Path file = directory.resolve(source + "." + type);
@@ -791,7 +791,7 @@ public class SqlServerIntegrationTest {
                 )
                 """);
         DBColumns<SqlServerColumn> columns = new DBColumns<>(client.selectColumns(
-                new DBColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, table)));
+                new DBColumnSelectParam(null, SOURCE_SCHEMA, table)));
         SqlServerRecord record = new SqlServerRecord(columns);
         record.putValue("C_BIT", false);
         record.putValue("C_VARBINARY", new byte[]{0, 1, (byte) 0xFF});
@@ -871,7 +871,7 @@ public class SqlServerIntegrationTest {
                 """);
 
         DBColumns<SqlServerColumn> sourceColumns = new DBColumns<>(client.selectColumns(
-                new DBColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, sourceTable)));
+                new DBColumnSelectParam(null, SOURCE_SCHEMA, sourceTable)));
         Path file = Files.createTempFile("easyshell-sqlserver-sequence-", ".csv");
         ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
         exportTable.setName(sourceTable);
@@ -956,7 +956,7 @@ public class SqlServerIntegrationTest {
         runHandler.file(dumpFile.toFile());
         runHandler.doAction();
         assertEquals(1, client.selectRecordCount(selectParamFor(TARGET_SCHEMA, source)));
-        assertTrue(client.selectColumns(new DBColumnSelectParam(TARGET_SCHEMA, TARGET_SCHEMA, source)).stream()
+        assertTrue(client.selectColumns(new DBColumnSelectParam(null, TARGET_SCHEMA, source)).stream()
                 .anyMatch(column -> "COMPUTED".equals(column.getName()) && column.isGenerated()));
 
         String goProcedure = """
@@ -1280,7 +1280,7 @@ public class SqlServerIntegrationTest {
         client.createTable(createParam);
 
         List<SqlServerColumn> createdColumns = client.selectColumns(
-                new DBColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, tableName));
+                new DBColumnSelectParam(null, SOURCE_SCHEMA, tableName));
         SqlServerColumn createdComputed = createdColumns.stream()
                 .filter(column -> "DOUBLE_AMOUNT".equals(column.getName()))
                 .findFirst().orElseThrow();
@@ -1300,7 +1300,7 @@ public class SqlServerIntegrationTest {
                 + "] ([SOURCE_ID]) SELECT [ID] FROM inserted; END;;");
         createdTrigger.setChanged(true);
 
-        createdColumns = client.selectColumns(new DBColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, tableName));
+        createdColumns = client.selectColumns(new DBColumnSelectParam(null, SOURCE_SCHEMA, tableName));
         createdColumns.stream()
                 .filter(column -> "NAME".equals(column.getName()))
                 .findFirst().orElseThrow()
@@ -1344,7 +1344,7 @@ public class SqlServerIntegrationTest {
         client.alertTable(alertParam);
 
         List<SqlServerColumn> alteredColumns = client.selectColumns(
-                new DBColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, tableName));
+                new DBColumnSelectParam(null, SOURCE_SCHEMA, tableName));
         assertEquals(200, alteredColumns.stream()
                 .filter(column -> "NAME".equals(column.getName()))
                 .findFirst().orElseThrow().getSize().intValue());
@@ -1375,7 +1375,7 @@ public class SqlServerIntegrationTest {
                 + "] ([ID] INT NOT NULL PRIMARY KEY, [NAME] NVARCHAR(100) NULL)");
 
         List<SqlServerColumn> columns = client.selectColumns(
-                new DBColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, tableName));
+                new DBColumnSelectParam(null, SOURCE_SCHEMA, tableName));
         SqlServerColumn id = columns.stream()
                 .filter(column -> "ID".equals(column.getName()))
                 .findFirst().orElseThrow();
@@ -1397,7 +1397,7 @@ public class SqlServerIntegrationTest {
         client.alertTable(param);
 
         SqlServerColumn altered = client.selectColumns(
-                        new DBColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, tableName))
+                        new DBColumnSelectParam(null, SOURCE_SCHEMA, tableName))
                 .stream()
                 .filter(column -> "ID".equals(column.getName()))
                 .findFirst().orElseThrow();
@@ -1537,7 +1537,7 @@ public class SqlServerIntegrationTest {
         runHandler.doAction();
 
         assertEquals(1, client.selectRecordCount(selectParamFor(targetSchema, tableName)));
-        assertTrue(client.selectColumns(new DBColumnSelectParam(targetSchema, targetSchema, tableName))
+        assertTrue(client.selectColumns(new DBColumnSelectParam(null, targetSchema, tableName))
                 .stream().anyMatch(column -> typeName.equals(column.getType())));
         assertTrue(client.selectTypes(new DBTypeSelectParam(null, targetSchema)).stream()
                 .anyMatch(type -> type.getCreateDefinition().contains("CREATE TYPE [" + targetSchema + "].["

@@ -1180,7 +1180,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                         String definition = scriptedDefinitions.get(triggerName);
                         if (StringUtil.isBlank(definition)) {
                             definition = this.buildTriggerDefinition(
-                                    triggerName, tableName, timing, event, javaClass);
+                                    schema, triggerName, tableName, timing, event, javaClass);
                         }
                         triggers.add(H2Trigger.of(triggerName, tableName, definition));
                     }
@@ -1275,8 +1275,12 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 根据元数据重建触发器定义。
+     * 根据元数据重建触发器定义
+     * <p>
+     * H2 连接是单连接（{@code DBConnectionScope.SINGLE}），会话模式不会随对象切换，
+     * 未限定的 {@code CREATE TRIGGER} 会落到会话默认模式，因此名称与所属表都必须带上模式。
      *
+     * @param schema      模式名称
      * @param triggerName 触发器名称
      * @param tableName   所属表
      * @param timing      BEFORE/AFTER
@@ -1284,13 +1288,13 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param javaClass   Java类名
      * @return 触发器定义
      */
-    private String buildTriggerDefinition(String triggerName, String tableName,
+    private String buildTriggerDefinition(String schema, String triggerName, String tableName,
                                           String timing, String event, String javaClass) {
         if (StringUtil.isBlank(triggerName)) {
             return null;
         }
         StringBuilder builder = new StringBuilder("CREATE TRIGGER ")
-                .append(H2GeneratorUtil.quote(triggerName));
+                .append(H2GeneratorUtil.qualified(schema, triggerName));
         if (StringUtil.isNotBlank(timing)) {
             builder.append(' ').append(timing);
         }
@@ -1298,7 +1302,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
             builder.append(' ').append(event);
         }
         if (StringUtil.isNotBlank(tableName)) {
-            builder.append(" ON ").append(H2GeneratorUtil.quote(tableName));
+            builder.append(" ON ").append(H2GeneratorUtil.qualified(schema, tableName));
         }
         if (StringUtil.isNotBlank(javaClass)) {
             builder.append(" CALL \"").append(javaClass).append("\"");
