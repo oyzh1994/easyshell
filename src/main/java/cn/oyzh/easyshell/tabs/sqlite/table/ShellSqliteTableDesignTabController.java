@@ -44,6 +44,7 @@ import javafx.scene.control.Tab;
 
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.fx.db.param.DBIndexSelectParam;
 
 /**
  * SQLite 表设计器控制器。
@@ -202,7 +203,7 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
                 this.unsaved = true;
                 this.initNew();
             } else {// 已有数据
-                this.table = this.client.<SQLiteTable>selectTable(null, null, this.table.getName());
+                this.table = this.client.selectTable(this.client.tableParam(null, null, this.table.getName()));
                 this.initNormal();
             }
         } catch (Exception ex) {
@@ -272,7 +273,7 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
      */
     private List<SQLiteIndex> loadIndexes() {
         return ShellDBModelUtil.<SQLiteIndex>copyOf(this.client
-                .<SQLiteIndex>selectIndexes(this.dbItem.dbName(), null, this.originalName).stream()
+                .selectIndexes(this.client.indexesParam(this.dbItem.dbName(), null, this.originalName)).stream()
                 .filter(item -> StringUtil.isNotBlank(item.getDefinition()))
                 .toList());
     }
@@ -695,7 +696,7 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
             this.createChangedIndexes(previousName, targetName);
             this.createChangedTriggers(previousName, targetName);
             this.originalName = targetName;
-            this.table = this.client.<SQLiteTable>selectTable(null, null, targetName);
+            this.table = this.client.selectTable(this.client.tableParam(null, null, targetName));
             if (this.newData) {
                 this.dbItem.addTable(this.table);
             }

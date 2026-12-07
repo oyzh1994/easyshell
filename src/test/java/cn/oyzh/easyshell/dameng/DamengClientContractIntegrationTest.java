@@ -47,6 +47,10 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.param.DBCloneParam;
+import cn.oyzh.fx.db.param.DBCheckSelectParam;
+import cn.oyzh.fx.db.param.DBRenameParam;
+import cn.oyzh.fx.db.param.DBRoutineParamSelectParam;
 
 /**
  * 达梦客户端契约集成测试。
@@ -105,27 +109,26 @@ public class DamengClientContractIntegrationTest {
         String tableName = "CONTRACT_TABLE";
         client.createTable(table(tableName, "ID", "NAME"));
 
-        assertNotNull(client.selectTable(null, SCHEMA, tableName));
+        assertNotNull(client.selectTable(client.tableParam(null, SCHEMA, tableName)));
         assertTrue(client.selectTablesSimple(null, SCHEMA).stream()
                 .anyMatch(item -> tableName.equalsIgnoreCase(item.getName())));
         assertFalse(client.selectColumns(new DBColumnSelectParam(null, SCHEMA, tableName)).isEmpty());
-        String ddl = client.showCreateTable(null, SCHEMA, tableName);
+        String ddl = client.showCreateTable(client.table(null, SCHEMA, tableName));
         assertTrue(ddl, ddl.toUpperCase().contains("CREATE TABLE"));
         assertTrue(client.tableSize(null, SCHEMA) >= 1);
 
-        client.renameTable(null, SCHEMA, tableName, "CONTRACT_TABLE_RENAMED");
-        assertNotNull(client.selectTable(null, SCHEMA, "CONTRACT_TABLE_RENAMED"));
+        client.renameTable(new DBRenameParam(null, SCHEMA, tableName, "CONTRACT_TABLE_RENAMED"));
+        assertNotNull(client.selectTable(client.tableParam(null, SCHEMA, "CONTRACT_TABLE_RENAMED")));
 
-        String cloneName = client.cloneTable(null, SCHEMA, "CONTRACT_TABLE_RENAMED",
-                "CONTRACT_TABLE_CLONE", true);
+        String cloneName = client.cloneTable(new DBCloneParam(null, SCHEMA, "CONTRACT_TABLE_RENAMED", "CONTRACT_TABLE_CLONE", true));
         assertEquals("CONTRACT_TABLE_CLONE", cloneName);
-        assertNotNull(client.selectTable(null, SCHEMA, cloneName));
+        assertNotNull(client.selectTable(client.tableParam(null, SCHEMA, cloneName)));
 
-        client.clearTable(null, SCHEMA, cloneName);
-        client.truncateTable(null, SCHEMA, cloneName);
-        client.dropTable(null, SCHEMA, cloneName);
-        assertNull(client.selectTable(null, SCHEMA, cloneName));
-        client.dropTable(null, SCHEMA, "CONTRACT_TABLE_RENAMED");
+        client.clearTable(client.table(null, SCHEMA, cloneName));
+        client.truncateTable(client.table(null, SCHEMA, cloneName));
+        client.dropTable(client.table(null, SCHEMA, cloneName));
+        assertNull(client.selectTable(client.tableParam(null, SCHEMA, cloneName)));
+        client.dropTable(client.table(null, SCHEMA, "CONTRACT_TABLE_RENAMED"));
     }
 
     /**
@@ -145,16 +148,16 @@ public class DamengClientContractIntegrationTest {
         client.createView(param);
 
         assertNotNull(client.selectView(new DBViewSelectParam(null, SCHEMA, "CONTRACT_VIEW")));
-        assertTrue(client.existView(null, SCHEMA, "CONTRACT_VIEW"));
+        assertTrue(client.existView(client.view(null, SCHEMA, "CONTRACT_VIEW")));
         assertFalse(client.viewColumns(new DBColumnSelectParam(null, SCHEMA, "CONTRACT_VIEW")).isEmpty());
         assertTrue(client.viewSize(null, SCHEMA) >= 1);
-        String ddl = client.showCreateView(null, SCHEMA, "CONTRACT_VIEW");
+        String ddl = client.showCreateView(client.view(null, SCHEMA, "CONTRACT_VIEW"));
         assertTrue(ddl, ddl.toUpperCase().contains("VIEW"));
 
-        client.renameView(null, SCHEMA, "CONTRACT_VIEW", "CONTRACT_VIEW_RENAMED");
+        client.renameView(new DBRenameParam(null, SCHEMA, "CONTRACT_VIEW", "CONTRACT_VIEW_RENAMED"));
         assertNotNull(client.selectView(new DBViewSelectParam(null, SCHEMA, "CONTRACT_VIEW_RENAMED")));
 
-        client.cloneView(null, SCHEMA, "CONTRACT_VIEW_RENAMED", "CONTRACT_VIEW_CLONE");
+        client.cloneView(new DBCloneParam(null, SCHEMA, "CONTRACT_VIEW_RENAMED", "CONTRACT_VIEW_CLONE", false));
         DamengView clone = client.selectView(new DBViewSelectParam(null, SCHEMA, "CONTRACT_VIEW_CLONE"));
         assertNotNull(clone);
         assertTrue(clone.getCreateDefinition(), clone.getCreateDefinition()
@@ -162,7 +165,7 @@ public class DamengClientContractIntegrationTest {
 
         client.dropView(clone);
         client.dropView(client.selectView(new DBViewSelectParam(null, SCHEMA, "CONTRACT_VIEW_RENAMED")));
-        client.dropTable(null, SCHEMA, tableName);
+        client.dropTable(client.table(null, SCHEMA, tableName));
     }
 
     /**
@@ -179,9 +182,9 @@ public class DamengClientContractIntegrationTest {
         client.executeIndexSql(null, SCHEMA, List.of(
                 "CREATE INDEX " + quoted("IDX_CONTRACT_NAME") + " ON "
                         + quoted(SCHEMA) + "." + quoted(tableName) + " (" + quoted("NAME") + ")"));
-        assertTrue(client.existIndex(null, SCHEMA, "IDX_CONTRACT_NAME"));
+        assertTrue(client.existIndex(client.index(null, SCHEMA, "IDX_CONTRACT_NAME")));
         assertFalse(client.selectIndexes(new DBIndexSelectParam(null, SCHEMA, "IDX_CONTRACT_NAME")).isEmpty());
-        assertNotNull(client.selectIndexDefinition(null, SCHEMA, "IDX_CONTRACT_NAME"));
+        assertNotNull(client.selectIndexDefinition(client.index(null, SCHEMA, "IDX_CONTRACT_NAME")));
 
         client.executeSqlSimple(null, SCHEMA, """
                 CREATE OR REPLACE TRIGGER "CONTRACT_TRIGGER"
@@ -190,19 +193,19 @@ public class DamengClientContractIntegrationTest {
                 BEGIN
                     INSERT INTO "CONTRACT_TRIGGER_LOG"("ID") VALUES (1);
                 END;""");
-        assertTrue(client.existTrigger(null, SCHEMA, "CONTRACT_TRIGGER"));
+        assertTrue(client.existTrigger(client.trigger(null, SCHEMA, "CONTRACT_TRIGGER")));
         assertFalse(client.selectTriggers(DBTriggerSelectParam.of(null, SCHEMA, tableName)).isEmpty());
-        String triggerDdl = client.showCreateTrigger(null, SCHEMA, "CONTRACT_TRIGGER");
+        String triggerDdl = client.showCreateTrigger(client.trigger(null, SCHEMA, "CONTRACT_TRIGGER"));
         assertTrue(triggerDdl, triggerDdl.toUpperCase().contains("TRIGGER"));
 
         { DBTrigger t = new DBTriggerBase(client.getDialect()); t.setDbName(null); t.setSchema(SCHEMA); t.setName("CONTRACT_TRIGGER"); t.setTableName(tableName); client.dropTrigger(t); }
-        assertFalse(client.existTrigger(null, SCHEMA, "CONTRACT_TRIGGER"));
+        assertFalse(client.existTrigger(client.trigger(null, SCHEMA, "CONTRACT_TRIGGER")));
 
         { DBIndex t = new DBIndexBase(client.getDialect()); t.setDbName(null); t.setSchema(SCHEMA); t.setName("IDX_CONTRACT_NAME"); t.setTableName(tableName); client.dropIndex(t); }
-        assertFalse(client.existIndex(null, SCHEMA, "IDX_CONTRACT_NAME"));
+        assertFalse(client.existIndex(client.index(null, SCHEMA, "IDX_CONTRACT_NAME")));
 
-        client.dropTable(null, SCHEMA, logTable);
-        client.dropTable(null, SCHEMA, tableName);
+        client.dropTable(client.table(null, SCHEMA, logTable));
+        client.dropTable(client.table(null, SCHEMA, tableName));
     }
 
     /**
@@ -220,13 +223,13 @@ public class DamengClientContractIntegrationTest {
                 + "CONSTRAINT " + quoted("FK_CONTRACT_PARENT") + " FOREIGN KEY (" + quoted("PARENT_ID") + ")"
                 + " REFERENCES " + quoted(parent) + " (" + quoted("ID") + "))");
 
-        List<String> parents = client.selectParentTables(null, SCHEMA, child);
+        List<String> parents = client.selectParentTables(client.table(null, SCHEMA, child));
         assertTrue(parents.toString(), parents.stream().anyMatch(item -> item.equalsIgnoreCase(parent)));
         assertFalse(client.selectForeignKeys(new DBForeignKeySelectParam(null, SCHEMA, child)).isEmpty());
-        assertFalse(client.selectChecks(null, SCHEMA, child).isEmpty());
+        assertFalse(client.selectChecks(new DBCheckSelectParam(null, SCHEMA, child)).isEmpty());
 
-        client.dropTable(null, SCHEMA, child);
-        client.dropTable(null, SCHEMA, parent);
+        client.dropTable(client.table(null, SCHEMA, child));
+        client.dropTable(client.table(null, SCHEMA, parent));
     }
 
     /**
@@ -246,7 +249,7 @@ public class DamengClientContractIntegrationTest {
         assertNotNull(client.selectSequence(new DBSequenceSelectParam(null, SCHEMA, "SEQ_CONTRACT")));
         assertTrue(client.sequenceSize(null, SCHEMA) >= 1);
 
-        client.renameSequence(null, SCHEMA, "SEQ_CONTRACT", "SEQ_CONTRACT_RENAMED");
+        client.renameSequence(new DBRenameParam(null, SCHEMA, "SEQ_CONTRACT", "SEQ_CONTRACT_RENAMED"));
         assertNotNull(client.selectSequence(new DBSequenceSelectParam(null, SCHEMA, "SEQ_CONTRACT_RENAMED")));
         assertNull(client.selectSequence(new DBSequenceSelectParam(null, SCHEMA, "SEQ_CONTRACT")));
         client.dropSequence(client.selectSequence(new DBSequenceSelectParam(null, SCHEMA, "SEQ_CONTRACT_RENAMED")));
@@ -262,12 +265,12 @@ public class DamengClientContractIntegrationTest {
         assertNotNull(address.getCreateDefinition());
         assertTrue(address.getCreateDefinition(), address.getCreateDefinition().toUpperCase()
                 .contains("CONTRACT_ADDRESS"));
-        assertTrue(client.existType(null, SCHEMA, "CONTRACT_ADDRESS"));
-        String typeDdl = client.showCreateType(null, SCHEMA, "CONTRACT_ADDRESS");
+        assertTrue(client.existType(client.type(null, SCHEMA, "CONTRACT_ADDRESS")));
+        String typeDdl = client.showCreateType(client.type(null, SCHEMA, "CONTRACT_ADDRESS"));
         assertTrue(typeDdl, typeDdl.toUpperCase().contains("CONTRACT_ADDRESS"));
 
         client.dropType(address);
-        assertFalse(client.existType(null, SCHEMA, "CONTRACT_ADDRESS"));
+        assertFalse(client.existType(client.type(null, SCHEMA, "CONTRACT_ADDRESS")));
     }
 
     /**
@@ -289,12 +292,12 @@ public class DamengClientContractIntegrationTest {
         assertNotNull(client.selectFunction(new DBFunctionSelectParam(null, SCHEMA, "CONTRACT_FUNCTION")));
         assertFalse(client.selectFunctions(null, SCHEMA).isEmpty());
         assertTrue(client.functionSize(null, SCHEMA) >= 1);
-        String ddl = client.showCreateFunction(null, SCHEMA, "CONTRACT_FUNCTION");
+        String ddl = client.showCreateFunction(client.function(null, SCHEMA, "CONTRACT_FUNCTION"));
         assertTrue(ddl, ddl.toUpperCase().contains("FUNCTION"));
         List<DamengRoutineParam> params =
-                client.listRoutineParam(null, SCHEMA, "CONTRACT_FUNCTION", "FUNCTION");
+                client.listRoutineParam(new DBRoutineParamSelectParam(null, SCHEMA, "CONTRACT_FUNCTION", "FUNCTION"));
         assertNotNull(params);
-        assertNotNull(client.listFunctionParam(null, SCHEMA, "CONTRACT_FUNCTION"));
+        assertNotNull(client.listFunctionParam(new DBRoutineParamSelectParam(null, SCHEMA, "CONTRACT_FUNCTION", "FUNCTION")));
 
         DamengProcedure procedure = new DamengProcedure();
         procedure.setSchema(SCHEMA);
@@ -307,7 +310,7 @@ public class DamengClientContractIntegrationTest {
         assertNotNull(client.selectProcedure(new DBProcedureSelectParam(null, SCHEMA, "CONTRACT_PROCEDURE")));
         assertFalse(client.selectProcedures(null, SCHEMA).isEmpty());
         assertTrue(client.procedureSize(null, SCHEMA) >= 1);
-        assertNotNull(client.listProcedureParam(null, SCHEMA, "CONTRACT_PROCEDURE"));
+        assertNotNull(client.listProcedureParam(new DBRoutineParamSelectParam(null, SCHEMA, "CONTRACT_PROCEDURE", "PROCEDURE")));
 
         client.dropProcedure(client.selectProcedure(new DBProcedureSelectParam(null, SCHEMA, "CONTRACT_PROCEDURE")));
         client.dropFunction(client.selectFunction(new DBFunctionSelectParam(null, SCHEMA, "CONTRACT_FUNCTION")));
@@ -331,7 +334,7 @@ public class DamengClientContractIntegrationTest {
         assertTrue("insertBatch result=" + result, result >= 2);
         assertEquals("2", client.queryString(null, SCHEMA,
                 "SELECT COUNT(*) FROM " + quoted(SCHEMA) + "." + quoted(tableName)));
-        client.dropTable(null, SCHEMA, tableName);
+        client.dropTable(client.table(null, SCHEMA, tableName));
     }
 
     /**

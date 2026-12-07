@@ -315,7 +315,7 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
      * @return 建类型语句
      */
     public String showCreateType(String typeName) {
-        return this.client().showCreateType(this.dbName(), this.typeScope(), typeName);
+        return this.client().showCreateType(this.client().type(this.dbName(), this.typeScope(), typeName));
     }
 
     /**
@@ -334,7 +334,7 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
      * @return 是否存在
      */
     public boolean existType(String typeName) {
-        return this.client().existType(this.dbName(), this.typeScope(), typeName);
+        return this.client().existType(this.client().type(this.dbName(), this.typeScope(), typeName));
     }
 
     /**
@@ -344,7 +344,9 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
      * @param objectType 对象类型
      */
     public void dropType(String typeName, String objectType) {
-        this.client().dropType(this.dbName(), this.typeScope(), typeName, objectType);
+        var object = this.client().type(this.dbName(), this.typeScope(), typeName);
+        object.setObjectType(objectType);
+        this.client().dropType(object);
     }
 
     /**
@@ -542,7 +544,7 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
 
     @Override
     public String selectIndexDefinition(DBIndex index) {
-        return this.client().selectIndexDefinition(this.dbName(), this.indexScope(), index.getName());
+        return this.client().selectIndexDefinition(this.client().index(this.dbName(), this.indexScope(), index.getName()));
     }
 
     @Override
@@ -559,9 +561,9 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
     public boolean existIndex(String indexName) {
         String database = this.dbName();
         if (database == null) {
-            return this.client().existIndex(this.dbName(), this.indexScope(), indexName);
+            return this.client().existIndex(this.client().index(this.dbName(), this.indexScope(), indexName));
         }
-        return this.client().existIndex(database, this.indexScope(), indexName);
+        return this.client().existIndex(this.client().index(database, this.indexScope(), indexName));
     }
 
     @Override
@@ -625,9 +627,9 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
     public boolean existTrigger(String triggerName) {
         String database = this.dbName();
         if (database == null) {
-            return this.client().existTrigger(this.dbName(), this.triggerScope(), triggerName);
+            return this.client().existTrigger(this.client().trigger(this.dbName(), this.triggerScope(), triggerName));
         }
-        return this.client().existTrigger(database, this.triggerScope(), triggerName);
+        return this.client().existTrigger(this.client().trigger(database, this.triggerScope(), triggerName));
     }
 
     @Override

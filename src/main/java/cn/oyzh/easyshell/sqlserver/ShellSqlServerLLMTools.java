@@ -14,6 +14,7 @@ import dev.langchain4j.agent.tool.Tool;
 
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.fx.db.param.DBIndexSelectParam;
 
 /**
  * LLM tools bound to a SqlServer connection.
@@ -306,7 +307,7 @@ public class ShellSqlServerLLMTools implements LLMTools {
         }
         try {
             List<String> indexes = new ArrayList<>();
-            for (var index : this.client.selectIndexes(null, schema, table)) {
+            for (var index : this.client.selectIndexes(this.client.indexesParam(null, schema, table))) {
                 StringBuilder columns = new StringBuilder();
                 for (var column : index.getColumns()) {
                     if (!columns.isEmpty()) {

@@ -83,6 +83,9 @@ import cn.oyzh.fx.db.param.DBViewAlertParam;
 import cn.oyzh.fx.db.param.DBViewSelectParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBViewCreateParam;
+import cn.oyzh.fx.db.param.DBRenameParam;
+import cn.oyzh.fx.db.param.DBCloneParam;
+import cn.oyzh.fx.db.param.DBRoutineParamSelectParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.record.DBRecordFilter;
@@ -111,6 +114,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import cn.oyzh.fx.db.event.DBEvent;
+import cn.oyzh.fx.db.index.DBIndex;
 
 /**
  * MariaDB数据库客户端封装，提供数据库连接、表/视图/函数/过程/事件/触发器等对象的CRUD操作，
@@ -552,15 +556,15 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     //    }
 
     @Override
-    public MariadbTable selectTable(DBTableSelectParam param) {
+    public MariadbTable selectTable(DBTableSelectParam entry) {
+            String dbName = entry.getDbName();
+            String tableName = entry.getTableName();
         try {
-            String dbName = param.getDbName();
-            String tableName = param.getTableName();
             MariadbTable table = new MariadbTable();
             table.setDbName(dbName);
             table.setName(tableName);
             Connection connection = this.connection(dbName, null);
-            //            if (param.isFull()) {
+            //            if (entry.isFull()) {
             String sql = """
                     SELECT
                         `AUTO_INCREMENT`, `ROW_FORMAT`, `TABLE_COLLATION`, `TABLE_COMMENT`, `ENGINE`
@@ -597,8 +601,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             if (!found) {
                 return null;
             }
-            if (param.isFull()) {
-                String showCreateTable = this.showCreateTable(dbName, null, tableName);
+            if (entry.isFull()) {
+                String showCreateTable = this.showCreateTable(this.table(dbName, null, tableName));
                 table.setCreateDefinition(showCreateTable);
             }
             IOUtil.close(resultSet);
@@ -637,10 +641,10 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     //    }
 
     @Override
-    public List<MariadbTable> selectTables(DBTableSelectParam param) {
+    public List<MariadbTable> selectTables(DBTableSelectParam entry) {
+            String dbName = entry.getDbName();
+            String tableNameFilter = entry.getTableName();
         try {
-            String dbName = param.getDbName();
-            String tableNameFilter = param.getTableName();
             List<MariadbTable> tables = new ArrayList<>();
             Connection connection = this.connection(dbName, null);
             // 库是必备条件，表名按参数可选收窄（表设计页签按名称取单表时使用）。
@@ -673,8 +677,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                 Long autoIncrement = resultSet.getLong("AUTO_INCREMENT");
                 String tableComment = resultSet.getString("TABLE_COMMENT");
                 String tableCollation = resultSet.getString("TABLE_COLLATION");
-                if (param.isFull()) {
-                    String showCreateTable = this.showCreateTable(dbName, null, tableName);
+                if (entry.isFull()) {
+                    String showCreateTable = this.showCreateTable(this.table(dbName, null, tableName));
                     table.setCreateDefinition(showCreateTable);
                 }
                 table.setDbName(dbName);
@@ -777,7 +781,11 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     //}
 
     @Override
-    public void renameTable(String database, String schema, String oldTableName, String newTableName) {
+    public void renameTable(DBRenameParam entry) {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        String oldTableName = entry.getName();
+        String newTableName = entry.getNewName();
         String dbName = this.scopeOf(database, schema);
         try {
             StringBuilder builder = new StringBuilder("RENAME TABLE ");
@@ -801,7 +809,12 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     // }
 
     @Override
-    public String cloneTable(String database, String schema, String tableName, String newTableName, boolean includeRecord) {
+    public String cloneTable(DBCloneParam entry) {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        boolean includeRecord = entry.isIncludeRecord();
+        String tableName = entry.getName();
+        String newTableName = entry.getNewName();
         String dbName = this.scopeOf(database, schema);
         // // 查询表
         // DBTableSelectParam selectTableParam = new DBTableSelectParam();
@@ -810,13 +823,13 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         // selectTableParam.setTableName(tableName);
         // MariadbTable table = this.selectTable(selectTableParam);
         // 查询检查
-        List<MariadbCheck> checks = this.selectChecks(dbName, null, tableName);
+        List<MariadbCheck> checks = this.selectChecks(new DBCheckSelectParam(dbName, null, tableName));
         // // 查询索引
         // DBObjects<MariadbIndex> indexes = this.indexes(dbName, tableName);
         // 查询触发器
         List<MariadbTrigger> triggers = this.selectTriggers(DBTriggerSelectParam.of(dbName, null, tableName));
         // 查询外键
-        List<MariadbForeignKey> foreignKeys = this.selectForeignKeys(dbName, null, tableName);
+        List<MariadbForeignKey> foreignKeys = this.selectForeignKeys(new DBForeignKeySelectParam(dbName, null, tableName));
         // // 查询字段
         // DBColumnSelectParam selectColumnParam = new DBColumnSelectParam();
         // selectColumnParam.setDbName(dbName);
@@ -869,7 +882,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             DBTableAlertParam<MariadbTable> alertTableParam = new DBTableAlertParam<>(table);
             alertTableParam.setTable(table);
             alertTableParam.setColumns(new DBColumns<>(this.selectColumns(new DBColumnSelectParam(dbName, null, newTableName))));
-            alertTableParam.setIndexes(DBIndexs.of(this.selectIndexes(new DBIndexSelectParam(dbName, null, newTableName))));
+            alertTableParam.setIndexes(DBIndexs.of(this.selectIndexes(this.indexesParam(dbName, null, newTableName))));
             alertTableParam.setChecks(DBChecks.of(checks));
             alertTableParam.setTriggers(DBTriggers.of(triggers));
             alertTableParam.setForeignKeys(DBForeignKeys.of(foreignKeys));
@@ -892,7 +905,10 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void clearTable(String database, String schema, String tableName) {
+    public void clearTable(DBTable object) {
+        String database = object.getDbName();
+        String schema = object.getSchema();
+        String tableName = object.getName();
         String dbName = this.scopeOf(database, schema);
         try {
             Statement statement = this.connection(database, schema).createStatement();
@@ -907,7 +923,10 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void truncateTable(String database, String schema, String tableName) {
+    public void truncateTable(DBTable object) {
+        String database = object.getDbName();
+        String schema = object.getSchema();
+        String tableName = object.getName();
         String dbName = this.scopeOf(database, schema);
         try {
             Statement statement = this.connection(database, schema).createStatement();
@@ -922,7 +941,10 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void dropTable(String database, String schema, String tableName) {
+    public void dropTable(DBTable object) {
+        String database = object.getDbName();
+        String schema = object.getSchema();
+        String tableName = object.getName();
         String dbName = this.scopeOf(database, schema);
         try {
             Statement statement = this.connection(database, schema).createStatement();
@@ -1094,10 +1116,10 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
 //    }
 
     @Override
-    public MariadbView selectView(DBViewSelectParam param) {
+    public MariadbView selectView(DBViewSelectParam entry) {
+            String dbName = entry.getDbName();
+            String viewName = entry.getViewName();
         try {
-            String dbName = param.getDbName();
-            String viewName = param.getViewName();
             String sql = """
                     SELECT
                         t.`TABLE_NAME`,
@@ -1140,7 +1162,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                 String checkOption = resultSet.getString("CHECK_OPTION");
                 String securityType = resultSet.getString("SECURITY_TYPE");
                 String tableComment = resultSet.getString("TABLE_COMMENT");
-                if (param.isFull()) {
+                if (entry.isFull()) {
                     //Map<String, String> info = ShellMariadbHelper.getViewInfo(connection, dbName, tableName);
                     //view.setDefiner(info.get("DEFINER"));
                     //view.setAlgorithm(info.get("ALGORITHM"));
@@ -1149,7 +1171,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                     //view.setSecurityType(info.get("SECURITY_TYPE"));
                     //view.setCreateDefinition(info.get("CREATE_VIEW"));
                     //view.setUpdatable(StringUtil.equalsIgnoreCase("YES", info.get("UPDATABLE")));
-                    String createView = this.showCreateView(dbName, null, name);
+                    String createView = this.showCreateView(this.view(dbName, null, name));
                     String[] arr = createView.split(" ");
                     for (String string : arr) {
                         if (StringUtil.startWithIgnoreCase(string, "DEFINER=")) {
@@ -1198,10 +1220,10 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
 //    }
 
     @Override
-    public List<MariadbView> selectViews(DBViewSelectParam param) {
+    public List<MariadbView> selectViews(DBViewSelectParam entry) {
+            String dbName = entry.getDbName();
+            String viewNameFilter = entry.getViewName();
         try {
-            String dbName = param.getDbName();
-            String viewNameFilter = param.getViewName();
             List<MariadbView> list = new ArrayList<>();
             StringBuilder sql = new StringBuilder("""
                     SELECT
@@ -1248,7 +1270,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                 String checkOption = resultSet.getString("CHECK_OPTION");
                 String tableComment = resultSet.getString("TABLE_COMMENT");
                 String securityType = resultSet.getString("SECURITY_TYPE");
-                if (param.isFull()) {
+                if (entry.isFull()) {
                     //Map<String, String> info = ShellMariadbHelper.getViewInfo(connection, dbName, tableName);
                     //view.setDefiner(info.get("DEFINER"));
                     //view.setAlgorithm(info.get("ALGORITHM"));
@@ -1257,7 +1279,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                     //view.setSecurityType(info.get("SECURITY_TYPE"));
                     //view.setCreateDefinition(info.get("CREATE_VIEW"));
                     //view.setUpdatable(StringUtil.equalsIgnoreCase("YES", info.get("UPDATABLE")));
-                    String createView = this.showCreateView(dbName, null, name);
+                    String createView = this.showCreateView(this.view(dbName, null, name));
                     String[] arr = createView.split(" ");
                     for (String string : arr) {
                         if (StringUtil.startWithIgnoreCase(string, "DEFINER=")) {
@@ -1444,7 +1466,10 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public boolean existView(String database, String schema, String viewName) {
+    public boolean existView(DBView object) {
+        String database = object.getDbName();
+        String schema = object.getSchema();
+        String viewName = object.getName();
         String dbName = this.scopeOf(database, schema);
         boolean result;
         try {
@@ -1485,15 +1510,23 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void renameView(String database, String schema, String oldViewName, String newViewName) {
+    public void renameView(DBRenameParam entry) {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        String oldViewName = entry.getName();
+        String newViewName = entry.getNewName();
         String dbName = this.scopeOf(database, schema);
-        this.renameTable(dbName, null, oldViewName, newViewName);
+        this.renameTable(new DBRenameParam(dbName, null, oldViewName, newViewName));
     }
 
     @Override
-    public void cloneView(String database, String schema, String viewName, String newViewName) {
+    public void cloneView(DBCloneParam entry) {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        String viewName = entry.getName();
+        String newViewName = entry.getNewName();
         String dbName = this.scopeOf(database, schema);
-        String sql = this.showCreateView(dbName, null, viewName);
+        String sql = this.showCreateView(this.view(dbName, null, viewName));
         try {
             sql = sql.replace("VIEW " + DBUtil.wrap(viewName, this.getDialect()), "VIEW " + DBUtil.wrap(newViewName, this.getDialect()));
             sql = sql.replace("VIEW " + DBUtil.wrap(dbName, viewName, this.getDialect()), "VIEW " + DBUtil.wrap(dbName, newViewName, this.getDialect()));
@@ -1931,7 +1964,10 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public boolean existPrimaryKey(String dbName, String schema, String tableName) {
+    public boolean existPrimaryKey(DBTable object) {
+        String dbName = object.getDbName();
+        String schema = object.getSchema();
+        String tableName = object.getName();
         try {
             Connection connection = this.connection(dbName, schema);
             String sql = "SHOW INDEX FROM "
@@ -2010,7 +2046,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     //     */
     //    public List<MariadbIndex> selectIndexes(String database, String schema) {
     //        String dbName = this.scopeOf(database, schema);
-    //        return this.selectIndexes(new DBIndexSelectParam(dbName));
+    //        return this.selectIndexes(this.indexesParam(dbName));
     //    }
 
     @Override
@@ -2085,7 +2121,10 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public String selectIndexDefinition(String database, String schema, String indexName) {
+    public String selectIndexDefinition(DBIndex object) {
+        String database = object.getDbName();
+        String schema = object.getSchema();
+        String indexName = object.getName();
         String dbName = this.scopeOf(database, schema);
         try {
             List<MariadbIndex> indexes = this.selectIndexes(new DBIndexSelectParam(dbName, dbName, indexName));
@@ -2284,7 +2323,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                 trigger.setDefinition(actionStatement);
                 trigger.setPolicy(timing, manipulation);
                 if (param.isFull()) {
-                    trigger.setCreateDefinition(this.showCreateTrigger(dbName, null, name));
+                    trigger.setCreateDefinition(this.showCreateTrigger(this.trigger(dbName, null, name)));
                 }
                 list.add(trigger);
             }
@@ -2334,7 +2373,6 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         String database = trigger.getDbName();
         String schema = trigger.getSchema();
         String triggerName = trigger.getName();
-        String tableName = trigger.getTableName();
         String scope = this.scopeOf(database, schema);
         String sql = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(scope, triggerName, this.getDialect());
         this.executeTriggerSql(scope, null, List.of(sql));
@@ -2376,10 +2414,10 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     // ===== 例程（函数/过程） =====
 
     @Override
-    public MariadbFunction selectFunction(DBFunctionSelectParam param) {
+    public MariadbFunction selectFunction(DBFunctionSelectParam entry) {
+            String dbName = entry.getDbName();
+            String functionName = entry.getFunctionName();
         try {
-            String dbName = param.getDbName();
-            String functionName = param.getFunctionName();
             String sql = """
                     SELECT
                         `SECURITY_TYPE`,
@@ -2412,10 +2450,10 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                 String securityType = resultSet.getString("SECURITY_TYPE");
                 String definition = resultSet.getString("ROUTINE_DEFINITION");
                 String sqlDataAccess = resultSet.getString("SQL_DATA_ACCESS");
-                if (param.isFull()) {
-                    List<MariadbRoutineParam> params = (List<MariadbRoutineParam>) this.listFunctionParam(dbName, null, functionName);
+                if (entry.isFull()) {
+                    List<MariadbRoutineParam> params = (List<MariadbRoutineParam>) this.listFunctionParam(new DBRoutineParamSelectParam(dbName, null, functionName, "FUNCTION"));
                     function.setParams(params);
-                    String createDefinition = this.showCreateFunction(dbName, null, functionName);
+                    String createDefinition = this.showCreateFunction(this.function(dbName, null, functionName));
                     function.setCreateDefinition(createDefinition);
                 }
                 function.setDbName(dbName);
@@ -2437,10 +2475,10 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public List<MariadbFunction> selectFunctions(DBFunctionSelectParam param) {
+    public List<MariadbFunction> selectFunctions(DBFunctionSelectParam entry) {
+            String dbName = entry.getDbName();
+            String functionName = entry.getFunctionName();
         try {
-            String dbName = param.getDbName();
-            String functionName = param.getFunctionName();
             List<MariadbFunction> list = new ArrayList<>();
             StringBuilder sql = new StringBuilder("""
                     SELECT
@@ -2476,10 +2514,10 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                 String securityType = resultSet.getString("SECURITY_TYPE");
                 String definition = resultSet.getString("ROUTINE_DEFINITION");
                 String sqlDataAccess = resultSet.getString("SQL_DATA_ACCESS");
-                if (param.isFull()) {
-                    List<MariadbRoutineParam> params = (List<MariadbRoutineParam>) this.listFunctionParam(dbName, null, name);
+                if (entry.isFull()) {
+                    List<MariadbRoutineParam> params = (List<MariadbRoutineParam>) this.listFunctionParam(new DBRoutineParamSelectParam(dbName, null, name, "FUNCTION"));
                     function.setParams(params);
-                    String createDefinition = this.showCreateFunction(dbName, null, name);
+                    String createDefinition = this.showCreateFunction(this.function(dbName, null, name));
                     function.setCreateDefinition(createDefinition);
                 }
                 function.setName(name);
@@ -2538,9 +2576,9 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                 String sqlDataAccess = resultSet.getString("SQL_DATA_ACCESS");
                 procedure.setDbName(dbName);
                 if (param.isFull()) {
-                    List<MariadbRoutineParam> params = (List<MariadbRoutineParam>) this.listProcedureParam(dbName, null, procedureName);
+                    List<MariadbRoutineParam> params = (List<MariadbRoutineParam>) this.listProcedureParam(new DBRoutineParamSelectParam(dbName, null, procedureName, "PROCEDURE"));
                     procedure.setParams(params);
-                    String createDefinition = this.showCreateProcedure(dbName, null, procedureName);
+                    String createDefinition = this.showCreateProcedure(this.procedure(dbName, null, procedureName));
                     procedure.setCreateDefinition(createDefinition);
                 }
                 procedure.setDefinition(definition);
@@ -2602,9 +2640,9 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                 String definition = resultSet.getString("ROUTINE_DEFINITION");
                 String sqlDataAccess = resultSet.getString("SQL_DATA_ACCESS");
                 if (param.isFull()) {
-                    List<MariadbRoutineParam> params = (List<MariadbRoutineParam>) this.listProcedureParam(dbName, null, name);
+                    List<MariadbRoutineParam> params = (List<MariadbRoutineParam>) this.listProcedureParam(new DBRoutineParamSelectParam(dbName, null, name, "PROCEDURE"));
                     procedure.setParams(params);
-                    String createDefinition = this.showCreateProcedure(dbName, null, name);
+                    String createDefinition = this.showCreateProcedure(this.procedure(dbName, null, name));
                     procedure.setCreateDefinition(createDefinition);
                 }
                 procedure.setName(name);
@@ -2625,7 +2663,11 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public List<MariadbRoutineParam> listRoutineParam(String database, String schema, String routineName, String routineType) throws Exception {
+    public List<MariadbRoutineParam> listRoutineParam(DBRoutineParamSelectParam entry) throws Exception {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        String routineName = entry.getRoutineName();
+        String routineType = entry.getRoutineType();
         String dbName = this.scopeOf(database, schema);
         try {
             Connection connection = this.connection(database, schema);
@@ -2795,10 +2837,14 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void renameFunction(String database, String schema, String oldFunctionName, String newFunctionName) {
+    public void renameFunction(DBRenameParam entry) {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        String oldFunctionName = entry.getName();
+        String newFunctionName = entry.getNewName();
         String dbName = this.scopeOf(database, schema);
         try {
-            this.cloneFunction(dbName, null, oldFunctionName, newFunctionName);
+            this.cloneFunction(new DBRenameParam(dbName, null, oldFunctionName, newFunctionName));
             MariadbFunction mariadbFunction = new MariadbFunction();
             mariadbFunction.setDbName(dbName);
             mariadbFunction.setName(oldFunctionName);
@@ -2810,10 +2856,14 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void renameProcedure(String database, String schema, String oldProcedureName, String newProcedureName) {
+    public void renameProcedure(DBRenameParam entry) {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        String oldProcedureName = entry.getName();
+        String newProcedureName = entry.getNewName();
         String dbName = this.scopeOf(database, schema);
         try {
-            this.cloneProcedure(dbName, null, oldProcedureName, newProcedureName);
+            this.cloneProcedure(new DBRenameParam(dbName, null, oldProcedureName, newProcedureName));
             MariadbProcedure mariadbProcedure = new MariadbProcedure();
             mariadbProcedure.setDbName(dbName);
             mariadbProcedure.setName(oldProcedureName);
@@ -2825,9 +2875,13 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void cloneFunction(String database, String schema, String functionName, String newFunctionName) {
+    public void cloneFunction(DBRenameParam entry) {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        String newFunctionName = entry.getNewName();
+        String functionName = entry.getName();
         String dbName = this.scopeOf(database, schema);
-        String sql = this.showCreateFunction(dbName, null, functionName);
+        String sql = this.showCreateFunction(this.function(dbName, null, functionName));
         try {
             sql = sql.replace("FUNCTION " + DBUtil.wrap(functionName, this.getDialect()), "FUNCTION " + DBUtil.wrap(newFunctionName, this.getDialect()));
             sql = sql.replace("FUNCTION " + DBUtil.wrap(dbName, functionName, this.getDialect()), "FUNCTION " + DBUtil.wrap(dbName, newFunctionName, this.getDialect()));
@@ -2843,9 +2897,13 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void cloneProcedure(String database, String schema, String procedureName, String newProcedureName) {
+    public void cloneProcedure(DBRenameParam entry) {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        String newProcedureName = entry.getNewName();
+        String procedureName = entry.getName();
         String dbName = this.scopeOf(database, schema);
-        String sql = this.showCreateProcedure(dbName, null, procedureName);
+        String sql = this.showCreateProcedure(this.procedure(dbName, null, procedureName));
         try {
             sql = sql.replace("PROCEDURE " + DBUtil.wrap(procedureName, this.getDialect()), "PROCEDURE " + DBUtil.wrap(newProcedureName, this.getDialect()));
             sql = sql.replace("PROCEDURE " + DBUtil.wrap(dbName, procedureName, this.getDialect()), "PROCEDURE " + DBUtil.wrap(dbName, newProcedureName, this.getDialect()));

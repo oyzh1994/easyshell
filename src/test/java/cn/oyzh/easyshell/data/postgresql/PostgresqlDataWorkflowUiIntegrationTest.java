@@ -61,6 +61,8 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.param.DBCloneParam;
+import cn.oyzh.fx.db.param.DBRenameParam;
 
 /**
  * PostgreSQL 数据工作流 UI 层真实调用测试。
@@ -297,18 +299,18 @@ public class PostgresqlDataWorkflowUiIntegrationTest {
         runHandler.file(dump.toFile());
         runHandler.doAction();
 
-        assertNotNull("table should be restored", client.selectTable(DATABASE, RESTORE_SCHEMA, TABLE));
+        assertNotNull("table should be restored", client.selectTable(client.tableParam(DATABASE, RESTORE_SCHEMA, TABLE)));
         assertNotNull("view should be restored",
                 client.selectView(new DBViewSelectParam(DATABASE, RESTORE_SCHEMA, VIEW)));
-        assertTrue("index should be restored", client.existIndex(DATABASE, RESTORE_SCHEMA, "idx_t_order_name"));
-        assertTrue("trigger should be restored", client.existTrigger(DATABASE, RESTORE_SCHEMA, "trg_order"));
+        assertTrue("index should be restored", client.existIndex(client.index(DATABASE, RESTORE_SCHEMA, "idx_t_order_name")));
+        assertTrue("trigger should be restored", client.existTrigger(client.trigger(DATABASE, RESTORE_SCHEMA, "trg_order")));
         assertNotNull("sequence should be restored",
                 client.selectSequence(new DBSequenceSelectParam(DATABASE, RESTORE_SCHEMA, "seq_order")));
         assertNotNull("function should be restored",
                 client.selectFunction(new DBFunctionSelectParam(DATABASE, RESTORE_SCHEMA, "fn_double")));
         assertNotNull("procedure should be restored",
                 client.selectProcedure(new DBProcedureSelectParam(DATABASE, RESTORE_SCHEMA, "pr_order")));
-        assertTrue("custom type should be restored", client.existType(DATABASE, RESTORE_SCHEMA, "mood"));
+        assertTrue("custom type should be restored", client.existType(client.type(DATABASE, RESTORE_SCHEMA, "mood")));
         assertEquals("2", client.queryString(DATABASE, RESTORE_SCHEMA,
                 "SELECT COUNT(*) FROM " + qualified(RESTORE_SCHEMA, TABLE)));
         assertEquals("alpha-value", client.queryString(DATABASE, RESTORE_SCHEMA,
@@ -369,9 +371,9 @@ public class PostgresqlDataWorkflowUiIntegrationTest {
         DBDataRunFileHandler runHandler = (DBDataRunFileHandler) adapter.createRunFileHandler(client, scope(SINGLE_SCHEMA));
         runHandler.file(dump.toFile());
         runHandler.doAction();
-        assertNotNull("table should be restored", client.selectTable(DATABASE, SINGLE_SCHEMA, TABLE));
+        assertNotNull("table should be restored", client.selectTable(client.tableParam(DATABASE, SINGLE_SCHEMA, TABLE)));
         assertNull("single-table dump must not create the audit table",
-                client.selectTable(DATABASE, SINGLE_SCHEMA, AUDIT));
+                client.selectTable(client.tableParam(DATABASE, SINGLE_SCHEMA, AUDIT)));
         assertEquals("2", client.queryString(DATABASE, SINGLE_SCHEMA,
                 "SELECT COUNT(*) FROM " + qualified(SINGLE_SCHEMA, TABLE)));
     }
@@ -398,7 +400,7 @@ public class PostgresqlDataWorkflowUiIntegrationTest {
                 scope(SCHEMA), scope(TARGET_SCHEMA), 0, objects);
         handler.doAction();
 
-        assertNotNull("table should be transported", client.selectTable(DATABASE, TARGET_SCHEMA, TABLE));
+        assertNotNull("table should be transported", client.selectTable(client.tableParam(DATABASE, TARGET_SCHEMA, TABLE)));
         assertNotNull("view should be transported",
                 client.selectView(new DBViewSelectParam(DATABASE, TARGET_SCHEMA, VIEW)));
         assertNotNull("sequence should be transported",
@@ -407,8 +409,8 @@ public class PostgresqlDataWorkflowUiIntegrationTest {
                 client.selectFunction(new DBFunctionSelectParam(DATABASE, TARGET_SCHEMA, "fn_double")));
         assertNotNull("procedure should be transported",
                 client.selectProcedure(new DBProcedureSelectParam(DATABASE, TARGET_SCHEMA, "pr_order")));
-        assertTrue("trigger should be transported", client.existTrigger(DATABASE, TARGET_SCHEMA, "trg_order"));
-        assertTrue("custom type should be transported", client.existType(DATABASE, TARGET_SCHEMA, "mood"));
+        assertTrue("trigger should be transported", client.existTrigger(client.trigger(DATABASE, TARGET_SCHEMA, "trg_order")));
+        assertTrue("custom type should be transported", client.existType(client.type(DATABASE, TARGET_SCHEMA, "mood")));
         assertEquals("2", client.queryString(DATABASE, TARGET_SCHEMA,
                 "SELECT COUNT(*) FROM " + qualified(TARGET_SCHEMA, TABLE)));
         assertEquals("alpha-value", client.queryString(DATABASE, TARGET_SCHEMA,
@@ -441,9 +443,9 @@ public class PostgresqlDataWorkflowUiIntegrationTest {
         assertNull("unselected sequence must not be transported",
                 client.selectSequence(new DBSequenceSelectParam(DATABASE, TARGET_SCHEMA, "seq_order")));
         assertNull("unselected table must not be transported",
-                client.selectTable(DATABASE, TARGET_SCHEMA, TABLE));
+                client.selectTable(client.tableParam(DATABASE, TARGET_SCHEMA, TABLE)));
         assertFalse("unselected custom type must not be transported",
-                client.existType(DATABASE, TARGET_SCHEMA, "mood"));
+                client.existType(client.type(DATABASE, TARGET_SCHEMA, "mood")));
         dropSchema(TARGET_SCHEMA);
     }
 
@@ -463,11 +465,11 @@ public class PostgresqlDataWorkflowUiIntegrationTest {
                 + " AS SELECT id, name FROM " + qualified(TABLE));
         assertEquals("alpha-value", client.queryString(DATABASE, SCHEMA,
                 "SELECT name FROM " + qualified("v_life") + " WHERE id = 1"));
-        client.renameView(DATABASE, SCHEMA, "v_life", "v_life_renamed");
+        client.renameView(new DBRenameParam(DATABASE, SCHEMA, "v_life", "v_life_renamed"));
         assertNull(client.selectView(new DBViewSelectParam(DATABASE, SCHEMA, "v_life")));
         assertEquals("2", client.queryString(DATABASE, SCHEMA,
                 "SELECT COUNT(*) FROM " + qualified("v_life_renamed")));
-        client.cloneView(DATABASE, SCHEMA, "v_life_renamed", "v_life_clone");
+        client.cloneView(new DBCloneParam(DATABASE, SCHEMA, "v_life_renamed", "v_life_clone", false));
         assertEquals("2", client.queryString(DATABASE, SCHEMA,
                 "SELECT COUNT(*) FROM " + qualified("v_life_clone")));
 
@@ -484,12 +486,12 @@ public class PostgresqlDataWorkflowUiIntegrationTest {
         assertEquals("7", client.queryString(DATABASE, SCHEMA,
                 "SELECT nextval('" + qualified("seq_life") + "')"));
 
-        client.cloneSequence(DATABASE, SCHEMA, "seq_life", "seq_life_clone");
+        client.cloneSequence(new DBCloneParam(DATABASE, SCHEMA, "seq_life", "seq_life_clone", false));
         assertNotNull(client.selectSequence(new DBSequenceSelectParam(DATABASE, SCHEMA, "seq_life_clone")));
         // 克隆是独立序列，取值同样可用
         assertNotNull(client.queryString(DATABASE, SCHEMA,
                 "SELECT nextval('" + qualified("seq_life_clone") + "')"));
-        client.renameSequence(DATABASE, SCHEMA, "seq_life_clone", "seq_life_renamed");
+        client.renameSequence(new DBRenameParam(DATABASE, SCHEMA, "seq_life_clone", "seq_life_renamed"));
         assertNotNull(client.selectSequence(new DBSequenceSelectParam(DATABASE, SCHEMA, "seq_life_renamed")));
         client.dropSequence(client.selectSequence(new DBSequenceSelectParam(DATABASE, SCHEMA, "seq_life_renamed")));
         client.dropSequence(client.selectSequence(new DBSequenceSelectParam(DATABASE, SCHEMA, "seq_life")));
@@ -508,7 +510,7 @@ public class PostgresqlDataWorkflowUiIntegrationTest {
         client.createFunction(functionParam);
         assertEquals("9", client.queryString(DATABASE, SCHEMA, "SELECT " + qualified("fn_life") + "()"));
 
-        client.cloneFunction(DATABASE, SCHEMA, "fn_life", "fn_life_clone");
+        client.cloneFunction(new DBRenameParam(DATABASE, SCHEMA, "fn_life", "fn_life_clone"));
         assertNotNull(client.selectFunction(new DBFunctionSelectParam(DATABASE, SCHEMA, "fn_life_clone")));
         assertEquals("9", client.queryString(DATABASE, SCHEMA, "SELECT " + qualified("fn_life_clone") + "()"));
         client.dropFunction(client.selectFunction(new DBFunctionSelectParam(DATABASE, SCHEMA, "fn_life_clone")));
@@ -523,7 +525,7 @@ public class PostgresqlDataWorkflowUiIntegrationTest {
         DBProcedureCreateParam<PostgresqlProcedure> procedureParam = new DBProcedureCreateParam<>(DATABASE, SCHEMA);
         procedureParam.setProcedure(procedure);
         client.createProcedure(procedureParam);
-        client.cloneProcedure(DATABASE, SCHEMA, "pr_life", "pr_life_clone");
+        client.cloneProcedure(new DBRenameParam(DATABASE, SCHEMA, "pr_life", "pr_life_clone"));
         assertNotNull(client.selectProcedure(new DBProcedureSelectParam(DATABASE, SCHEMA, "pr_life_clone")));
         client.dropProcedure(client.selectProcedure(new DBProcedureSelectParam(DATABASE, SCHEMA, "pr_life_clone")));
         client.dropProcedure(client.selectProcedure(new DBProcedureSelectParam(DATABASE, SCHEMA, "pr_life")));
@@ -535,7 +537,7 @@ public class PostgresqlDataWorkflowUiIntegrationTest {
                 + "(id) VALUES (1); RETURN NEW; END; $$ LANGUAGE plpgsql");
         client.executeSqlSimple(DATABASE, SCHEMA, "CREATE TRIGGER trg_life_clone AFTER INSERT ON "
                 + qualified(TABLE) + " FOR EACH ROW EXECUTE FUNCTION " + qualified("trg_life_fn") + "()");
-        assertTrue(client.existTrigger(DATABASE, SCHEMA, "trg_life_clone"));
+        assertTrue(client.existTrigger(client.trigger(DATABASE, SCHEMA, "trg_life_clone")));
         client.executeSqlSimple(DATABASE, SCHEMA,
                 "INSERT INTO " + qualified(TABLE) + " (id, name, amount, memo, flag) VALUES (60, 'zeta', 1, 'm', true)");
         // 夹具触发器 trg_order 与克隆触发器各写一条
@@ -547,7 +549,7 @@ public class PostgresqlDataWorkflowUiIntegrationTest {
         dropTrigger.setName("trg_life_clone");
         dropTrigger.setTableName(TABLE);
         client.dropTrigger(dropTrigger);
-        assertFalse(client.existTrigger(DATABASE, SCHEMA, "trg_life_clone"));
+        assertFalse(client.existTrigger(client.trigger(DATABASE, SCHEMA, "trg_life_clone")));
         client.executeSqlSimple(DATABASE, SCHEMA, "DELETE FROM " + qualified(AUDIT));
         client.executeSqlSimple(DATABASE, SCHEMA,
                 "INSERT INTO " + qualified(TABLE) + " (id, name, amount, memo, flag) VALUES (61, 'eta', 1, 'm', true)");
@@ -559,7 +561,7 @@ public class PostgresqlDataWorkflowUiIntegrationTest {
                 "CREATE UNIQUE INDEX idx_life_name ON " + qualified(TABLE) + " (name)"));
         client.executeIndexSql(DATABASE, SCHEMA, List.of(
                 "CREATE UNIQUE INDEX idx_life_name_clone ON " + qualified(TABLE) + " (name)"));
-        assertTrue(client.existIndex(DATABASE, SCHEMA, "idx_life_name_clone"));
+        assertTrue(client.existIndex(client.index(DATABASE, SCHEMA, "idx_life_name_clone")));
         boolean rejected = false;
         try {
             client.executeSqlSimple(DATABASE, SCHEMA,
@@ -574,11 +576,11 @@ public class PostgresqlDataWorkflowUiIntegrationTest {
         cloneIndex.setName("idx_life_name_clone");
         cloneIndex.setTableName(TABLE);
         client.dropIndex(cloneIndex);
-        assertFalse(client.existIndex(DATABASE, SCHEMA, "idx_life_name_clone"));
+        assertFalse(client.existIndex(client.index(DATABASE, SCHEMA, "idx_life_name_clone")));
 
         // 自定义类型：建枚举 → 建表引用 → 删表后删类型
         client.executeSqlSimple(DATABASE, SCHEMA, "CREATE TYPE " + qualified("mood_life") + " AS ENUM ('sad', 'ok')");
-        assertTrue(client.existType(DATABASE, SCHEMA, "mood_life"));
+        assertTrue(client.existType(client.type(DATABASE, SCHEMA, "mood_life")));
         client.executeSqlSimple(DATABASE, SCHEMA, "CREATE TABLE " + qualified("t_mood_life")
                 + " (id integer, feel " + qualified("mood_life") + ")");
         client.executeSqlSimple(DATABASE, SCHEMA, "INSERT INTO " + qualified("t_mood_life")
@@ -591,7 +593,7 @@ public class PostgresqlDataWorkflowUiIntegrationTest {
                 .filter(item -> "mood_life".equalsIgnoreCase(item.getName()))
                 .findFirst()
                 .orElseThrow());
-        assertFalse(client.existType(DATABASE, SCHEMA, "mood_life"));
+        assertFalse(client.existType(client.type(DATABASE, SCHEMA, "mood_life")));
 
         // CHECK 约束：建表生效 → 合法值放行
         client.executeSqlSimple(DATABASE, SCHEMA, "DROP TABLE IF EXISTS " + qualified("t_check"));

@@ -4,18 +4,30 @@ import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBConnectionScope;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.event.DBEvent;
+import cn.oyzh.fx.db.index.DBIndex;
+import cn.oyzh.fx.db.sequence.DBSequence;
+import cn.oyzh.fx.db.trigger.DBTrigger;
+import cn.oyzh.fx.db.view.DBView;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBEventAlertParam;
+import cn.oyzh.fx.db.param.DBIndexSelectParam;
+import cn.oyzh.fx.db.param.DBObjectParam;
 import cn.oyzh.fx.db.param.DBEventCreateParam;
+import cn.oyzh.fx.db.param.DBEventSelectParam;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.param.DBProcedureAlertParam;
 import cn.oyzh.fx.db.param.DBProcedureCreateParam;
+import cn.oyzh.fx.db.param.DBRenameParam;
+import cn.oyzh.fx.db.param.DBSequenceRestartParam;
 import cn.oyzh.fx.db.param.DBSequenceAlertParam;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;
+import cn.oyzh.fx.db.param.DBTableIdentityParam;
+import cn.oyzh.fx.db.param.DBTableSelectParam;
 import cn.oyzh.fx.db.param.DBViewAlertParam;
 import cn.oyzh.fx.db.param.DBViewCreateParam;
 import cn.oyzh.fx.db.table.DBTable;
+import cn.oyzh.fx.db.type.DBType;
 import org.junit.Test;
 
 import java.lang.reflect.Method;
@@ -161,10 +173,12 @@ public class DBClientScopeArchitectureTest {
                 assertTrue(client.getSimpleName() + " 不应声明单作用域 " + name + "(scope)",
                         this.findMethodRecursive(client, name, String.class) == null);
             }
-            for (String name : OBJECT_SCOPE_METHODS) {
-                assertNotNull(client.getSimpleName() + " 缺少 " + name + "(database, schema, objectName)",
-                        this.findMethodRecursive(client, name, String.class, String.class, String.class));
-            }
+            assertNotNull(client.getSimpleName() + " 缺少 selectIndexes(SelectParam)",
+                    this.findMethodRecursive(client, "selectIndexes", DBIndexSelectParam.class));
+            assertNotNull(client.getSimpleName() + " 缺少 selectParentTables(DBTable)",
+                    this.findMethodRecursive(client, "selectParentTables", DBTable.class));
+            assertNull(client.getSimpleName() + " 不应再声明 selectIndexes(database, schema, objectName)",
+                    this.findMethodRecursive(client, "selectIndexes", String.class, String.class, String.class));
             // 这些方法只保留查询参数入口，多参数重载必须已下线
             for (String name : PARAM_ONLY_METHODS) {
                 assertTrue(client.getSimpleName() + " 不应再声明 " + name + "(database, schema, objectName)",
@@ -245,10 +259,14 @@ public class DBClientScopeArchitectureTest {
      * @throws NoSuchMethodException 异常
      */
     @Test
-    public void testExistIndexInheritsDbClientTemplate() throws NoSuchMethodException {        for (Class<?> client : CLIENTS) {
-            Method method = client.getMethod("existIndex", String.class, String.class, String.class);
-            assertEquals(client.getSimpleName() + " 不应覆盖 existIndex",
+    public void testExistIndexInheritsDbClientTemplate() throws NoSuchMethodException {
+        for (Class<?> client : CLIENTS) {
+            Method method = client.getMethod("existIndex", DBIndex.class);
+            assertEquals(client.getSimpleName() + " 不应覆盖 existIndex(DBIndex)",
                     DBClient.class, method.getDeclaringClass());
+            assertNull(client.getSimpleName() + " 不应再声明 existIndex(database, schema, name)",
+                    this.findMethodRecursive(client, "existIndex",
+                            String.class, String.class, String.class));
         }
     }
 
@@ -258,17 +276,23 @@ public class DBClientScopeArchitectureTest {
     @Test
     public void testClientDeclaresObjectLevelOverloads() {
         for (Class<?> client : CLIENTS) {
-            assertNotNull(client.getSimpleName() + " 缺少 selectTable(database, schema, tableName)",
+            assertNotNull(client.getSimpleName() + " 缺少 selectTable(DBTableSelectParam)",
+                    this.findMethodRecursive(client, "selectTable", DBTableSelectParam.class));
+            assertNull(client.getSimpleName() + " 不应再声明 selectTable(database, schema, tableName)",
                     this.findMethodRecursive(client, "selectTable", String.class, String.class, String.class));
             assertNotNull(client.getSimpleName() + " 缺少 showCreateTable(DBTable)",
-                    this.findMethod(client, "showCreateTable", DBTable.class));
+                    this.findMethodRecursive(client, "showCreateTable", DBTable.class));
             assertNull(client.getSimpleName() + " 不应再声明 showCreateTable(database, schema, tableName)",
-                    this.findMethod(client, "showCreateTable", String.class, String.class, String.class));
-            assertNotNull(client.getSimpleName() + " 缺少 renameTable(database, schema, old, new)",
-                    this.findMethod(client, "renameTable", String.class, String.class,
+                    this.findMethodRecursive(client, "showCreateTable", String.class, String.class, String.class));
+            assertNotNull(client.getSimpleName() + " 缺少 renameTable(DBRenameParam)",
+                    this.findMethodRecursive(client, "renameTable", DBRenameParam.class));
+            assertNull(client.getSimpleName() + " 不应再声明 renameTable(database, schema, old, new)",
+                    this.findMethodRecursive(client, "renameTable", String.class, String.class,
                             String.class, String.class));
-            assertNotNull(client.getSimpleName() + " 缺少 clearTable(database, schema, table)",
-                    this.findMethod(client, "clearTable", String.class, String.class, String.class));
+            assertNotNull(client.getSimpleName() + " 缺少 clearTable(DBTable)",
+                    this.findMethodRecursive(client, "clearTable", DBTable.class));
+            assertNull(client.getSimpleName() + " 不应再声明 clearTable(database, schema, table)",
+                    this.findMethodRecursive(client, "clearTable", String.class, String.class, String.class));
         }
     }
 
@@ -282,12 +306,12 @@ public class DBClientScopeArchitectureTest {
             assertNotNull("DBClient 缺少 " + name + "(database, schema)",
                     this.findMethod(DBClient.class, name, String.class, String.class));
         }
-        // 对象级：库 + 模式 + 对象名
+        // 对象级：统一走对象或查询参数
         assertNotNull(this.findMethod(DBClient.class, "selectColumns", DBColumnSelectParam.class));
-        for (String name : OBJECT_SCOPE_METHODS) {
-            assertNotNull("DBClient 缺少 " + name + "(database, schema, objectName)",
-                    this.findMethod(DBClient.class, name, String.class, String.class, String.class));
-        }
+        assertNotNull(this.findMethod(DBClient.class, "selectIndexes", DBIndexSelectParam.class));
+        assertNotNull(this.findMethod(DBClient.class, "selectParentTables", DBTable.class));
+        assertNull("DBClient 不应保留 selectIndexes(database, schema, objectName)",
+                this.findMethod(DBClient.class, "selectIndexes", String.class, String.class, String.class));
         // 只保留查询参数入口的方法，多参数重载必须已下线
         for (String name : PARAM_ONLY_METHODS) {
             assertTrue("DBClient 不应保留 " + name + "(database, schema, objectName)",
@@ -379,16 +403,20 @@ public class DBClientScopeArchitectureTest {
                 cn.oyzh.easyshell.mariadb.ShellMariadbClient.class)) {
             assertNotNull(client.getSimpleName() + " 缺少 selectEvents(database, schema)",
                     this.findMethodRecursive(client, "selectEvents", String.class, String.class));
-            assertNotNull(client.getSimpleName() + " 缺少 selectEvent(database, schema, eventName)",
-                    this.findMethodRecursive(client, "selectEvent", String.class, String.class, String.class));
+            assertNotNull(client.getSimpleName() + " 缺少 selectEvent(DBEventSelectParam)",
+                    this.findMethodRecursive(client, "selectEvent", DBEventSelectParam.class));
             assertNotNull(client.getSimpleName() + " 缺少 createEvent(DBEventCreateParam)",
                     this.findMethodRecursive(client, "createEvent", DBEventCreateParam.class));
             assertNotNull(client.getSimpleName() + " 缺少 alertEvent(DBEventAlertParam)",
                     this.findMethodRecursive(client, "alertEvent", DBEventAlertParam.class));
             assertNotNull(client.getSimpleName() + " 缺少 dropEvent(event)",
                     this.findMethodRecursive(client, "dropEvent", DBEvent.class));
-            assertNotNull(client.getSimpleName() + " 缺少 showCreateEvent(database, schema, eventName)",
-                    this.findMethodRecursive(client, "showCreateEvent", String.class, String.class, String.class));
+            assertNotNull(client.getSimpleName() + " 缺少 showCreateEvent(DBEvent)",
+                    this.findMethodRecursive(client, "showCreateEvent", DBEvent.class));
+            assertTrue(client.getSimpleName() + " 不应再声明 selectEvent(database, schema, eventName)",
+                    this.findMethodRecursive(client, "selectEvent", String.class, String.class, String.class) == null);
+            assertTrue(client.getSimpleName() + " 不应再声明 showCreateEvent(database, schema, eventName)",
+                    this.findMethodRecursive(client, "showCreateEvent", String.class, String.class, String.class) == null);
             assertTrue(client.getSimpleName() + " 不应再声明 selectEvents(database)",
                     this.findMethodRecursive(client, "selectEvents", String.class) == null);
             assertTrue(client.getSimpleName() + " 不应再声明 selectEvent(database, eventName)",
@@ -411,40 +439,50 @@ public class DBClientScopeArchitectureTest {
      */
     @Test
     public void testDropIfExistsFamilyDeclaredOnDbClient() {
-        for (String name : List.of("dropTableIfExists", "dropViewIfExists", "dropIndexIfExists",
-                "dropTriggerIfExists", "dropSequenceIfExists", "dropEventIfExists")) {
-            assertNotNull("DBClient 缺少 " + name + "(database, schema, name)",
+        List<Object[]> entries = List.of(
+                new Object[]{"dropTableIfExists", DBTable.class},
+                new Object[]{"dropViewIfExists", DBView.class},
+                new Object[]{"dropIndexIfExists", DBIndex.class},
+                new Object[]{"dropTriggerIfExists", DBTrigger.class},
+                new Object[]{"dropSequenceIfExists", DBSequence.class},
+                new Object[]{"dropEventIfExists", DBEvent.class});
+        for (Object[] entry : entries) {
+            String name = (String) entry[0];
+            Class<?> objectType = (Class<?>) entry[1];
+            assertNotNull("DBClient 缺少 " + name + "(" + objectType.getSimpleName() + ")",
+                    this.findMethod(DBClient.class, name, objectType));
+            assertNull("DBClient 不应保留 " + name + "(database, schema, name)",
                     this.findMethod(DBClient.class, name, String.class, String.class, String.class));
         }
-        assertNotNull("DBClient 缺少 dropTypeIfExists(database, schema, typeName, objectType)",
-                this.findMethod(DBClient.class, "dropTypeIfExists",
-                        String.class, String.class, String.class, String.class));
-        assertNotNull("DBClient 缺少级联删除类型入口",
+        assertNotNull("DBClient 缺少 dropTypeIfExists(DBType)",
+                this.findMethod(DBClient.class, "dropTypeIfExists", DBType.class));
+        assertNull("DBClient 不应保留多参数 dropTypeIfExists",
                 this.findMethod(DBClient.class, "dropTypeIfExists",
                         String.class, String.class, String.class, String.class, boolean.class));
-        assertNotNull("DBClient 缺少 dropObjectIfExists(database, schema, name, objectType)",
-                this.findMethod(DBClient.class, "dropObjectIfExists",
-                        String.class, String.class, String.class, String.class));
-        assertNotNull("DBClient 缺少级联删除对象入口",
+        assertNotNull("DBClient 缺少 dropObjectIfExists(DBObjectParam)",
+                this.findMethod(DBClient.class, "dropObjectIfExists", DBObjectParam.class));
+        assertNull("DBClient 不应保留多参数 dropObjectIfExists",
                 this.findMethod(DBClient.class, "dropObjectIfExists",
                         String.class, String.class, String.class, String.class, boolean.class));
         // 会话级开关与序列推进同样上提到客户端
         assertNotNull("DBClient 缺少 setForeignKeyChecks(database, enabled)",
                 this.findMethod(DBClient.class, "setForeignKeyChecks", String.class, boolean.class));
-        assertNotNull("DBClient 缺少 setIdentityInsert(database, schema, table, enabled)",
+        assertNotNull("DBClient 缺少 setIdentityInsert(DBTableIdentityParam)",
+                this.findMethod(DBClient.class, "setIdentityInsert", DBTableIdentityParam.class));
+        assertNull("DBClient 不应保留多参数 setIdentityInsert",
                 this.findMethod(DBClient.class, "setIdentityInsert",
                         String.class, String.class, String.class, boolean.class));
-        assertNotNull("DBClient 缺少 restartSequence(database, schema, sequenceName, nextValue)",
+        assertNotNull("DBClient 缺少 restartSequence(DBSequenceRestartParam)",
+                this.findMethod(DBClient.class, "restartSequence", DBSequenceRestartParam.class));
+        assertNull("DBClient 不应保留多参数 restartSequence",
                 this.findMethod(DBClient.class, "restartSequence",
                         String.class, String.class, String.class, java.math.BigInteger.class));
         // 所有方言客户端都必须能解析到这些入口
         for (Class<?> client : CLIENTS) {
-            assertNotNull(client.getSimpleName() + " 缺少 dropObjectIfExists",
-                    this.findMethodRecursive(client, "dropObjectIfExists",
-                            String.class, String.class, String.class, String.class));
-            assertNotNull(client.getSimpleName() + " 缺少 dropTableIfExists",
-                    this.findMethodRecursive(client, "dropTableIfExists",
-                            String.class, String.class, String.class));
+            assertNotNull(client.getSimpleName() + " 缺少 dropObjectIfExists(DBObjectParam)",
+                    this.findMethodRecursive(client, "dropObjectIfExists", DBObjectParam.class));
+            assertNotNull(client.getSimpleName() + " 缺少 dropTableIfExists(DBTable)",
+                    this.findMethodRecursive(client, "dropTableIfExists", DBTable.class));
         }
     }
 
@@ -555,11 +593,11 @@ public class DBClientScopeArchitectureTest {
     }
 
     /**
-     * 字段/条件对象的方言一律取自身的 getDialect()，不得硬编码 {@code DBDialect.XXX}。
+     * 字段/条件对象的方言一律通过构造器注入，不得硬编码 {@code DBDialect.XXX}。
      * <p>
-     * 这些类都覆写了 getDialect() 返回自身方言，任何 DBUtil.wrapData 或
-     * DBColumnFieldManager 调用仍写死常量，复制/new 方言时就会漏改而生成错误 SQL。
-     * 注释掉的旧实现不算违规，校验前先剥离注释。
+     * 这些类都通过 {@code super(DBDialect.XXX)} 把方言交给公共基类，再由基类提供
+     * 继承的 getDialect()；任何 DBUtil.wrapData 或 DBColumnFieldManager 调用仍写死
+     * 常量，复制/new 方言时就会漏改而生成错误 SQL。注释掉的旧实现不算违规，校验前先剥离注释。
      *
      * @throws Exception 异常
      */
@@ -574,7 +612,7 @@ public class DBClientScopeArchitectureTest {
                     .filter(p -> p.toString().replace('\\', '/').contains("/column/"))
                     .toList()) {
                 String source = this.stripComments(Files.readString(path));
-                assertTrue(path + " 未覆写 getDialect()", source.contains("getDialect()"));
+                assertTrue(path + " 未通过构造器注入方言", source.contains("super(DBDialect."));
                 columns.add(path.getFileName().toString());
                 for (String marker : List.of("DBUtil.wrapData(", "DBColumnFieldManager.suggestSize(",
                         "DBColumnFieldManager.fieldNames(")) {

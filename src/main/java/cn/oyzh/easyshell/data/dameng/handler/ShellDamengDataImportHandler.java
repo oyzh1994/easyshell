@@ -24,6 +24,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import cn.oyzh.fx.db.param.DBTableIdentityParam;
 
 /**
  * Dameng数据导入处理器
@@ -87,13 +88,13 @@ public class ShellDamengDataImportHandler extends DBDataImportHandler<String> {
             this.message("Importing Records of Table " + tableName);
             // 复制模式
             if (this.config.isCopyMode()) {
-                this.dbClient.clearTable(null, this.schema, tableName);
+                this.dbClient.clearTable(this.dbClient.table(null, this.schema, tableName));
             }
             DBColumns<DamengColumn> columns = new DBColumns<>(this.dbClient.selectColumns(new DBColumnSelectParam(file.getScope(), file.getScope(), tableName)));
             // 自增列显式插入：会话级开关需要与插入语句在同一条连接上生效，先落盘已缓存的插入语句
             if (columns.isIdentityAutoIncrementType()) {
                 this.doBatchInsert();
-                this.dbClient.setIdentityInsert(null, this.schema, tableName, true);
+                this.dbClient.setIdentityInsert(new DBTableIdentityParam(null, this.schema, tableName, true));
             }
             try (DBDataTypeFileReader reader = this.initReader(file.getFile())) {
                 if (reader == null) {
@@ -131,7 +132,7 @@ public class ShellDamengDataImportHandler extends DBDataImportHandler<String> {
                 // 收尾批量插入：自增列必须在关闭 IDENTITY_INSERT 之前落盘
                 this.doBatchInsert();
                 if (columns.isIdentityAutoIncrementType()) {
-                    this.dbClient.setIdentityInsert(null, this.schema, tableName, false);
+                    this.dbClient.setIdentityInsert(new DBTableIdentityParam(null, this.schema, tableName, false));
                 }
             }
         } catch (Exception ex) {

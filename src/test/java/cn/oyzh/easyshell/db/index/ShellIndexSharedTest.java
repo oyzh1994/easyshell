@@ -444,7 +444,7 @@ public class ShellIndexSharedTest {
      */
     @Test
     public void allClientsExposeSharedIndexContracts() throws NoSuchMethodException {
-        // DBClient 提供公共索引契约，各数据库保留参数重载用于内部精确查询
+        // DBClient 提供公共索引契约，对象级查询统一走对象/Param 入参
         List<Class<?>> clients = List.of(
                 cn.oyzh.easyshell.oracle.ShellOracleClient.class,
                 cn.oyzh.easyshell.mysql.ShellMysqlClient.class,
@@ -457,16 +457,20 @@ public class ShellIndexSharedTest {
                 cn.oyzh.easyshell.sqlite.ShellSqliteClient.class
         );
         assertNotNull(cn.oyzh.fx.db.DBClient.class.getMethod(
-                "selectIndexes", String.class, String.class, String.class));
+                "selectIndexes", DBIndexSelectParam.class));
         assertNotNull(cn.oyzh.fx.db.DBClient.class.getMethod(
-                "selectIndexDefinition", String.class, String.class, String.class));
+                "selectIndexDefinition", DBIndex.class));
+        assertThrows("DBClient 不应保留多参数 selectIndexes", NoSuchMethodException.class,
+                () -> cn.oyzh.fx.db.DBClient.class.getMethod(
+                        "selectIndexes", String.class, String.class, String.class));
         assertNotNull(cn.oyzh.fx.db.DBClient.class.getMethod(
                 "executeIndexSql", String.class, String.class, List.class));
         for (Class<?> client : clients) {
             assertTrue(client.getSimpleName(),
                     cn.oyzh.fx.db.DBClient.class.isAssignableFrom(client));
-            assertNotNull(client.getSimpleName(),
-                    client.getMethod("selectIndexes", String.class, String.class, String.class));
+            assertThrows(client.getSimpleName() + " 不应保留多参数 selectIndexes",
+                    NoSuchMethodException.class, () ->
+                            client.getMethod("selectIndexes", String.class, String.class, String.class));
             assertNotNull(client.getSimpleName(),
                     client.getDeclaredMethod("selectIndexes", DBIndexSelectParam.class));
         }

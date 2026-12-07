@@ -49,7 +49,7 @@ public class ShellSqliteFunctionTreeItem extends ShellDBFunctionTreeItem<ShellSq
 
     @Override
     protected ShellInfoDefinition loadFunctionInfo() {
-        SQLiteFunction function = this.client().<SQLiteFunction>selectFunction(null, null, this.functionName());
+        SQLiteFunction function = this.client().selectFunction(this.client().functionParam(null, null, this.functionName()));
         if (function == null) {
             return null;
         }

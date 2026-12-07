@@ -1,6 +1,9 @@
 package cn.oyzh.easyshell.trees.oracle.schema;
 
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
+import cn.oyzh.fx.db.param.DBTypeSelectParam;
 //import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
@@ -607,7 +610,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
 
     @Override
     public OracleTable selectTable(String tableName) {
-        return this.client().selectTable(this.dbName(), this.schema(), tableName);
+        return this.client().selectTable(this.client().tableParam(this.dbName(), this.schema(), tableName));
     }
 
     // 旧实现：已由 ShellDBSchemaTarget/ShellDBSchemaTreeItem 的模板方法统一，原文注释保留待清理

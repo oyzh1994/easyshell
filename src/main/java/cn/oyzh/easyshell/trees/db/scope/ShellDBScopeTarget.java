@@ -46,6 +46,11 @@ import cn.oyzh.fx.db.query.DBQueryResults;
 
 import java.sql.SQLException;
 import java.util.List;
+import cn.oyzh.fx.db.param.DBCheckSelectParam;
+import cn.oyzh.fx.db.param.DBCloneParam;
+import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
+import cn.oyzh.fx.db.param.DBIndexSelectParam;
+import cn.oyzh.fx.db.param.DBRenameParam;
 
 /**
  * 作用域节点数据库对象操作契约
@@ -218,7 +223,7 @@ public interface ShellDBScopeTarget<C extends ShellBaseClient & DBClient> {
      */
     @SuppressWarnings("unchecked")
     default <T extends DBTable> T selectTable(String tableName) {
-        return (T) this.client().selectTable(this.dbName(), this.schema(), tableName);
+        return (T) this.client().selectTable(this.client().tableParam(this.dbName(), this.schema(), tableName));
     }
 
     /**
@@ -228,7 +233,7 @@ public interface ShellDBScopeTarget<C extends ShellBaseClient & DBClient> {
      * @return 主键列
      */
     default List<String> selectPrimaryKeys(String tableName) {
-        return this.client().selectPrimaryKeys(this.dbName(), this.schema(), tableName);
+        return this.client().selectPrimaryKeys(this.client().table(this.dbName(), this.schema(), tableName));
     }
 
     /**
@@ -238,7 +243,7 @@ public interface ShellDBScopeTarget<C extends ShellBaseClient & DBClient> {
      * @return 是否存在
      */
     default boolean existAutoIncrement(String tableName) {
-        return this.client().existAutoIncrement(this.dbName(), this.schema(), tableName);
+        return this.client().existAutoIncrement(this.client().table(this.dbName(), this.schema(), tableName));
     }
 
     /**
@@ -248,7 +253,7 @@ public interface ShellDBScopeTarget<C extends ShellBaseClient & DBClient> {
      * @param newName 新名称
      */
     default void renameTable(String oldName, String newName) {
-        this.client().renameTable(this.dbName(), this.schema(), oldName, newName);
+        this.client().renameTable(new DBRenameParam(this.dbName(), this.schema(), oldName, newName));
     }
 
     /**
@@ -257,7 +262,7 @@ public interface ShellDBScopeTarget<C extends ShellBaseClient & DBClient> {
      * @param tableName 表名称
      */
     default void clearTable(String tableName) {
-        this.client().clearTable(this.dbName(), this.schema(), tableName);
+        this.client().clearTable(this.client().table(this.dbName(), this.schema(), tableName));
     }
 
     /**
@@ -266,7 +271,7 @@ public interface ShellDBScopeTarget<C extends ShellBaseClient & DBClient> {
      * @param tableName 表名称
      */
     default void truncateTable(String tableName) {
-        this.client().truncateTable(this.dbName(), this.schema(), tableName);
+        this.client().truncateTable(this.client().table(this.dbName(), this.schema(), tableName));
     }
 
     /**
@@ -275,7 +280,7 @@ public interface ShellDBScopeTarget<C extends ShellBaseClient & DBClient> {
      * @param tableName 表名称
      */
     default void dropTable(String tableName) {
-        this.client().dropTable(this.dbName(), this.schema(), tableName);
+        this.client().dropTable(this.client().table(this.dbName(), this.schema(), tableName));
     }
 
     /**
@@ -286,7 +291,7 @@ public interface ShellDBScopeTarget<C extends ShellBaseClient & DBClient> {
      * @param includeRecord 是否包含数据
      */
     default void cloneTable(String tableName, String newTableName, boolean includeRecord) {
-        this.client().cloneTable(this.dbName(), this.schema(), tableName, newTableName, includeRecord);
+        this.client().cloneTable(new DBCloneParam(this.dbName(), this.schema(), tableName, newTableName, includeRecord));
     }
 
     // ===== 视图操作 =====
@@ -299,7 +304,7 @@ public interface ShellDBScopeTarget<C extends ShellBaseClient & DBClient> {
      */
     @SuppressWarnings("unchecked")
     default <V extends DBView> V selectView(String viewName) {
-        return (V) this.client().selectView(this.dbName(), this.schema(), viewName);
+        return (V) this.client().selectView(this.client().viewParam(this.dbName(), this.schema(), viewName));
     }
 
     /**
@@ -344,7 +349,7 @@ public interface ShellDBScopeTarget<C extends ShellBaseClient & DBClient> {
      * @param newName 新名称
      */
     default void renameView(String oldName, String newName) {
-        this.client().renameView(this.dbName(), this.schema(), oldName, newName);
+        this.client().renameView(new DBRenameParam(this.dbName(), this.schema(), oldName, newName));
     }
 
     /**
@@ -354,7 +359,7 @@ public interface ShellDBScopeTarget<C extends ShellBaseClient & DBClient> {
      * @return 是否存在
      */
     default boolean existView(String viewName) {
-        return this.client().existView(this.dbName(), this.schema(), viewName);
+        return this.client().existView(this.client().view(this.dbName(), this.schema(), viewName));
     }
 
     /**
@@ -364,7 +369,7 @@ public interface ShellDBScopeTarget<C extends ShellBaseClient & DBClient> {
      * @param newViewName 新视图名称
      */
     default void cloneView(String viewName, String newViewName) {
-        this.client().cloneView(this.dbName(), this.schema(), viewName, newViewName);
+        this.client().cloneView(new DBCloneParam(this.dbName(), this.schema(), viewName, newViewName, false));
     }
 
     // ===== 函数与过程 =====
@@ -380,7 +385,7 @@ public interface ShellDBScopeTarget<C extends ShellBaseClient & DBClient> {
      */
     @SuppressWarnings("unchecked")
     default <F extends DBFunction> F selectFunction(String functionName) {
-        return (F) this.client().selectFunction(this.dbName(), this.schema(), functionName);
+        return (F) this.client().selectFunction(this.client().functionParam(this.dbName(), this.schema(), functionName));
     }
 
     /**
@@ -427,7 +432,7 @@ public interface ShellDBScopeTarget<C extends ShellBaseClient & DBClient> {
      * @param newName 新名称
      */
     default void renameFunction(String oldName, String newName) {
-        this.client().renameFunction(this.dbName(), this.schema(), oldName, newName);
+        this.client().renameFunction(new DBRenameParam(this.dbName(), this.schema(), oldName, newName));
     }
 
     /**
@@ -437,7 +442,7 @@ public interface ShellDBScopeTarget<C extends ShellBaseClient & DBClient> {
      * @param newFunctionName 新函数名称
      */
     default void cloneFunction(String functionName, String newFunctionName) {
-        this.client().cloneFunction(this.dbName(), this.schema(), functionName, newFunctionName);
+        this.client().cloneFunction(new DBRenameParam(this.dbName(), this.schema(), functionName, newFunctionName));
     }
 
     /**
@@ -448,7 +453,7 @@ public interface ShellDBScopeTarget<C extends ShellBaseClient & DBClient> {
      */
     @SuppressWarnings("unchecked")
     default <P extends DBProcedure> P selectProcedure(String procedureName) {
-        return (P) this.client().selectProcedure(this.dbName(), this.schema(), procedureName);
+        return (P) this.client().selectProcedure(this.client().procedureParam(this.dbName(), this.schema(), procedureName));
     }
 
     /**
@@ -495,7 +500,7 @@ public interface ShellDBScopeTarget<C extends ShellBaseClient & DBClient> {
      * @param newName 新名称
      */
     default void renameProcedure(String oldName, String newName) {
-        this.client().renameProcedure(this.dbName(), this.schema(), oldName, newName);
+        this.client().renameProcedure(new DBRenameParam(this.dbName(), this.schema(), oldName, newName));
     }
 
     /**
@@ -505,7 +510,7 @@ public interface ShellDBScopeTarget<C extends ShellBaseClient & DBClient> {
      * @param newProcedureName 新过程名称
      */
     default void cloneProcedure(String procedureName, String newProcedureName) {
-        this.client().cloneProcedure(this.dbName(), this.schema(), procedureName, newProcedureName);
+        this.client().cloneProcedure(new DBRenameParam(this.dbName(), this.schema(), procedureName, newProcedureName));
     }
 
     // ===== 序列 =====
@@ -569,7 +574,7 @@ public interface ShellDBScopeTarget<C extends ShellBaseClient & DBClient> {
      * @param newName 新名称
      */
     default void renameSequence(String oldName, String newName) {
-        this.client().renameSequence(this.dbName(), this.schema(), oldName, newName);
+        this.client().renameSequence(new DBRenameParam(this.dbName(), this.schema(), oldName, newName));
     }
 
     /**
@@ -579,7 +584,7 @@ public interface ShellDBScopeTarget<C extends ShellBaseClient & DBClient> {
      * @param newSequenceName 新序列名称
      */
     default void cloneSequence(String sequenceName, String newSequenceName) {
-        this.client().cloneSequence(this.dbName(), this.schema(), sequenceName, newSequenceName);
+        this.client().cloneSequence(new DBCloneParam(this.dbName(), this.schema(), sequenceName, newSequenceName, false));
     }
 
     // ===== 事件（仅库级方言存在） =====
@@ -592,7 +597,7 @@ public interface ShellDBScopeTarget<C extends ShellBaseClient & DBClient> {
      */
     @SuppressWarnings("unchecked")
     default <E extends DBEvent> E selectEvent(String eventName) {
-        return (E) this.client().selectEvent(this.dbName(), this.schema(), eventName);
+        return (E) this.client().selectEvent(this.client().eventParam(this.dbName(), this.schema(), eventName));
     }
 
     /**
@@ -639,7 +644,7 @@ public interface ShellDBScopeTarget<C extends ShellBaseClient & DBClient> {
      * @param newName 新名称
      */
     default void renameEvent(String oldName, String newName) {
-        this.client().renameEvent(this.dbName(), this.schema(), oldName, newName);
+        this.client().renameEvent(new DBRenameParam(this.dbName(), this.schema(), oldName, newName));
     }
 
     /**
@@ -649,7 +654,7 @@ public interface ShellDBScopeTarget<C extends ShellBaseClient & DBClient> {
      * @param newEventName 新事件名称
      */
     default void cloneEvent(String eventName, String newEventName) {
-        this.client().cloneEvent(this.dbName(), this.schema(), eventName, newEventName);
+        this.client().cloneEvent(new DBCloneParam(this.dbName(), this.schema(), eventName, newEventName, false));
     }
 
     // ===== 对象属性查询 =====
@@ -676,7 +681,7 @@ public interface ShellDBScopeTarget<C extends ShellBaseClient & DBClient> {
      * @return 索引列表
      */
     default <T extends DBIndex> List<T> indexes(String tableName) {
-        return this.client().selectIndexes(this.dbName(), this.schema(), tableName);
+        return this.client().selectIndexes(this.client().indexesParam(this.dbName(), this.schema(), tableName));
     }
 
     /**
@@ -687,7 +692,7 @@ public interface ShellDBScopeTarget<C extends ShellBaseClient & DBClient> {
      * @return 外键列表
      */
     default <T extends DBForeignKey> List<T> foreignKeys(String tableName) {
-        return this.client().selectForeignKeys(this.dbName(), this.schema(), tableName);
+        return this.client().selectForeignKeys(new DBForeignKeySelectParam(this.dbName(), this.schema(), tableName));
     }
 
     /**
@@ -698,7 +703,7 @@ public interface ShellDBScopeTarget<C extends ShellBaseClient & DBClient> {
      * @return 检查约束列表
      */
     default <T extends DBCheck> List<T> checks(String tableName) {
-        return this.client().selectChecks(this.dbName(), this.schema(), tableName);
+        return this.client().selectChecks(new DBCheckSelectParam(this.dbName(), this.schema(), tableName));
     }
 
     /**

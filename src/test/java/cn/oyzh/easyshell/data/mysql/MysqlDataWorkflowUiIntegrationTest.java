@@ -63,6 +63,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.param.DBCloneParam;
+import cn.oyzh.fx.db.param.DBRenameParam;
 
 /**
  * MySQL 数据工作流 UI 层真实调用测试。
@@ -203,7 +205,7 @@ public class MysqlDataWorkflowUiIntegrationTest {
             exportHandler.doAction();
 
             String target = "t_import_" + format;
-            client.dropTableIfExists(DATABASE, null, target);
+            client.dropTableIfExists(client.table(DATABASE, null, target));
             client.executeSqlSimple(DATABASE, null, "CREATE TABLE `" + target + "` ("
                     + "`id` INT PRIMARY KEY, `name` VARCHAR(64), `amount` DECIMAL(18,4),"
                     + " `memo` TEXT, `flag` TINYINT(1))");
@@ -220,7 +222,7 @@ public class MysqlDataWorkflowUiIntegrationTest {
             assertEquals(format + " import value", "alpha-value",
                     client.queryString(DATABASE, null,
                             "SELECT `name` FROM `" + target + "` WHERE `id` = 1"));
-            client.dropTableIfExists(DATABASE, null, target);
+            client.dropTableIfExists(client.table(DATABASE, null, target));
         }
     }
 
@@ -254,7 +256,7 @@ public class MysqlDataWorkflowUiIntegrationTest {
             runHandler.file(dump.toFile());
             runHandler.doAction();
 
-            assertNotNull("table should be restored", client.selectTable(TARGET_DATABASE, null, TABLE));
+            assertNotNull("table should be restored", client.selectTable(client.tableParam(TARGET_DATABASE, null, TABLE)));
             assertNotNull("view should be restored",
                     client.selectView(new DBViewSelectParam(TARGET_DATABASE, null, VIEW)));
             assertNotNull("function should be restored",
@@ -262,7 +264,7 @@ public class MysqlDataWorkflowUiIntegrationTest {
             assertNotNull("procedure should be restored",
                     client.selectProcedure(new DBProcedureSelectParam(TARGET_DATABASE, null, "p_echo")));
             assertTrue("trigger should be restored",
-                    client.existTrigger(TARGET_DATABASE, null, "trg_order"));
+                    client.existTrigger(client.trigger(TARGET_DATABASE, null, "trg_order")));
             assertNotNull("event should be restored",
                     client.selectEvent(new DBEventSelectParam(TARGET_DATABASE, null, "ev_order")));
             assertEquals("2", client.queryString(TARGET_DATABASE, null,
@@ -326,7 +328,7 @@ public class MysqlDataWorkflowUiIntegrationTest {
             DBDataRunFileHandler runHandler = (DBDataRunFileHandler) adapter.createRunFileHandler(client, TARGET_DATABASE);
             runHandler.file(dump.toFile());
             runHandler.doAction();
-            assertNotNull("table should be restored", client.selectTable(TARGET_DATABASE, null, TABLE));
+            assertNotNull("table should be restored", client.selectTable(client.tableParam(TARGET_DATABASE, null, TABLE)));
             assertEquals("2", client.queryString(TARGET_DATABASE, null,
                     "SELECT COUNT(*) FROM `" + TABLE + "`"));
             assertTrue("single-table dump must not create the view",
@@ -362,7 +364,7 @@ public class MysqlDataWorkflowUiIntegrationTest {
             adapter.applyTransportHandler(handler, client, client, DATABASE, TARGET_DATABASE, 0, objects);
             handler.doAction();
 
-            assertNotNull("table should be transported", client.selectTable(TARGET_DATABASE, null, TABLE));
+            assertNotNull("table should be transported", client.selectTable(client.tableParam(TARGET_DATABASE, null, TABLE)));
             assertNotNull("view should be transported",
                     client.selectView(new DBViewSelectParam(TARGET_DATABASE, null, VIEW)));
             assertNotNull("function should be transported",
@@ -370,7 +372,7 @@ public class MysqlDataWorkflowUiIntegrationTest {
             assertNotNull("procedure should be transported",
                     client.selectProcedure(new DBProcedureSelectParam(TARGET_DATABASE, null, "p_echo")));
             assertTrue("trigger should be transported",
-                    client.existTrigger(TARGET_DATABASE, null, "trg_order"));
+                    client.existTrigger(client.trigger(TARGET_DATABASE, null, "trg_order")));
             assertNotNull("event should be transported",
                     client.selectEvent(new DBEventSelectParam(TARGET_DATABASE, null, "ev_order")));
             assertEquals("2", client.queryString(TARGET_DATABASE, null,
@@ -414,11 +416,11 @@ public class MysqlDataWorkflowUiIntegrationTest {
         assertNotNull("events after alert: " + existingEvents,
                 client.selectEvent(new DBEventSelectParam(DATABASE, null, eventName)));
 
-        client.renameEvent(DATABASE, null, eventName, "ev_life_renamed");
+        client.renameEvent(new DBRenameParam(DATABASE, null, eventName, "ev_life_renamed"));
         assertNotNull(client.selectEvent(new DBEventSelectParam(DATABASE, null, "ev_life_renamed")));
         assertTrue(client.selectEvent(new DBEventSelectParam(DATABASE, null, eventName)) == null);
 
-        client.cloneEvent(DATABASE, null, "ev_life_renamed", "ev_life_clone");
+        client.cloneEvent(new DBCloneParam(DATABASE, null, "ev_life_renamed", "ev_life_clone", false));
         assertNotNull(client.selectEvent(new DBEventSelectParam(DATABASE, null, "ev_life_clone")));
 
         client.dropEvent(client.selectEvent(new DBEventSelectParam(DATABASE, null, "ev_life_clone")));
@@ -457,9 +459,9 @@ public class MysqlDataWorkflowUiIntegrationTest {
         client.alertFunction(alterParam);
         assertEquals("12", client.queryString(DATABASE, null, "SELECT fn_life()"));
 
-        client.cloneFunction(DATABASE, null, "fn_life", "fn_life_clone");
+        client.cloneFunction(new DBRenameParam(DATABASE, null, "fn_life", "fn_life_clone"));
         assertEquals("12", client.queryString(DATABASE, null, "SELECT fn_life_clone()"));
-        client.renameFunction(DATABASE, null, "fn_life_clone", "fn_life_renamed");
+        client.renameFunction(new DBRenameParam(DATABASE, null, "fn_life_clone", "fn_life_renamed"));
         assertEquals("12", client.queryString(DATABASE, null, "SELECT fn_life_renamed()"));
         client.dropFunction(client.selectFunction(new DBFunctionSelectParam(DATABASE, null, "fn_life_renamed")));
         client.dropFunction(client.selectFunction(new DBFunctionSelectParam(DATABASE, null, "fn_life")));
@@ -487,10 +489,10 @@ public class MysqlDataWorkflowUiIntegrationTest {
         client.executeSqlSimple(DATABASE, null, "CALL p_life()");
         assertEquals("2", client.queryString(DATABASE, null, "SELECT `flag` FROM `" + TABLE + "` WHERE `id` = 1"));
 
-        client.cloneProcedure(DATABASE, null, "p_life", "p_life_clone");
+        client.cloneProcedure(new DBRenameParam(DATABASE, null, "p_life", "p_life_clone"));
         client.executeSqlSimple(DATABASE, null, "CALL p_life_clone()");
         assertEquals("2", client.queryString(DATABASE, null, "SELECT `flag` FROM `" + TABLE + "` WHERE `id` = 1"));
-        client.renameProcedure(DATABASE, null, "p_life_clone", "p_life_renamed");
+        client.renameProcedure(new DBRenameParam(DATABASE, null, "p_life_clone", "p_life_renamed"));
         client.executeSqlSimple(DATABASE, null, "CALL p_life_renamed()");
         assertEquals("2", client.queryString(DATABASE, null, "SELECT `flag` FROM `" + TABLE + "` WHERE `id` = 1"));
         client.dropProcedure(client.selectProcedure(new DBProcedureSelectParam(DATABASE, null, "p_life_renamed")));
@@ -512,16 +514,16 @@ public class MysqlDataWorkflowUiIntegrationTest {
                 "CREATE OR REPLACE VIEW `v_life` AS SELECT `id`, `name` FROM `" + TABLE + "`");
         assertEquals("alpha-value", client.queryString(DATABASE, null,
                 "SELECT `name` FROM `v_life` WHERE `id` = 1"));
-        client.renameView(DATABASE, null, "v_life", "v_life_renamed");
+        client.renameView(new DBRenameParam(DATABASE, null, "v_life", "v_life_renamed"));
         assertTrue(client.selectView(new DBViewSelectParam(DATABASE, null, "v_life")) == null);
-        client.cloneView(DATABASE, null, "v_life_renamed", "v_life_clone");
+        client.cloneView(new DBCloneParam(DATABASE, null, "v_life_renamed", "v_life_clone", false));
         assertEquals("2", client.queryString(DATABASE, null, "SELECT COUNT(*) FROM `v_life_clone`"));
 
         // 索引：克隆后仍强制唯一
         client.executeIndexSql(DATABASE, null, List.of(
                 "CREATE UNIQUE INDEX `idx_life_name` ON `" + TABLE + "` (`name`)",
                 "CREATE UNIQUE INDEX `idx_life_name_clone` ON `" + TABLE + "` (`name`)"));
-        assertTrue(client.existIndex(DATABASE, null, "idx_life_name_clone"));
+        assertTrue(client.existIndex(client.index(DATABASE, null, "idx_life_name_clone")));
         boolean rejected = false;
         try {
             client.executeSqlSimple(DATABASE, null,
@@ -537,7 +539,7 @@ public class MysqlDataWorkflowUiIntegrationTest {
         cloneIndex.setName("idx_life_name_clone");
         cloneIndex.setTableName(TABLE);
         client.dropIndex(cloneIndex);
-        assertFalse(client.existIndex(DATABASE, null, "idx_life_name_clone"));
+        assertFalse(client.existIndex(client.index(DATABASE, null, "idx_life_name_clone")));
 
         // 触发器：建 → 触发 → 重建（改定义）→ 删除后不再触发
         client.executeSqlSimple(DATABASE, null, "DROP TRIGGER IF EXISTS `trg_life`");

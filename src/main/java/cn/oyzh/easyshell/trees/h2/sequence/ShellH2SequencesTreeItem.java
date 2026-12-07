@@ -1,3 +1,4 @@
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 // 已停用：序列节点与序列分组已由 trees/db/object/ShellDBSequenceTreeItem 与 trees/db/group/ShellDBSequenceGroupTreeItem 统一实现，
 // 方言直接使用公共实现，本文件整体保留为注释，仅作历史参考，不再参与编译。
 // package cn.oyzh.easyshell.trees.h2.sequence;

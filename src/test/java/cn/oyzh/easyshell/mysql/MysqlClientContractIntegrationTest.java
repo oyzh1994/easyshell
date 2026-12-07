@@ -52,6 +52,10 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.param.DBCloneParam;
+import cn.oyzh.fx.db.param.DBObjectParam;
+import cn.oyzh.fx.db.param.DBRenameParam;
+import cn.oyzh.fx.db.param.DBRoutineParamSelectParam;
 
 /**
  * MySQL 客户端契约集成测试。
@@ -112,25 +116,25 @@ public class MysqlClientContractIntegrationTest {
         String tableName = "contract_table";
         client.createTable(table(tableName, "id", "name"));
 
-        MysqlTable table = client.selectTable(DATABASE, null, tableName);
+        MysqlTable table = client.selectTable(client.tableParam(DATABASE, null, tableName));
         assertNotNull(table);
         assertTrue(client.selectTables(DATABASE, null).stream()
                 .anyMatch(item -> tableName.equalsIgnoreCase(item.getName())));
         assertFalse(client.selectColumns(new DBColumnSelectParam(DATABASE, null, tableName)).isEmpty());
 
-        String ddl = client.showCreateTable(DATABASE, null, tableName);
+        String ddl = client.showCreateTable(client.table(DATABASE, null, tableName));
         assertTrue(ddl, ddl.toUpperCase().contains("CREATE TABLE"));
 
-        client.renameTable(DATABASE, null, tableName, "contract_table_renamed");
-        assertNotNull(client.selectTable(DATABASE, null, "contract_table_renamed"));
+        client.renameTable(new DBRenameParam(DATABASE, null, tableName, "contract_table_renamed"));
+        assertNotNull(client.selectTable(client.tableParam(DATABASE, null, "contract_table_renamed")));
 
-        String cloneName = client.cloneTable(DATABASE, null, "contract_table_renamed", "contract_table_clone", false);
+        String cloneName = client.cloneTable(new DBCloneParam(DATABASE, null, "contract_table_renamed", "contract_table_clone", false));
         assertNotNull(cloneName);
-        assertNotNull(client.selectTable(DATABASE, null, cloneName));
+        assertNotNull(client.selectTable(client.tableParam(DATABASE, null, cloneName)));
 
         assertTrue(client.tableSize(DATABASE, null) >= 1);
-        client.dropTable(DATABASE, null, cloneName);
-        client.dropTable(DATABASE, null, "contract_table_renamed");
+        client.dropTable(client.table(DATABASE, null, cloneName));
+        client.dropTable(client.table(DATABASE, null, "contract_table_renamed"));
     }
 
     /**
@@ -148,24 +152,24 @@ public class MysqlClientContractIntegrationTest {
         DBViewCreateParam<MysqlView> param = new DBViewCreateParam<>(view);
         client.createView(param);
 
-        MysqlView selected = client.selectView(DATABASE, null, "contract_view");
+        MysqlView selected = client.selectView(client.viewParam(DATABASE, null, "contract_view"));
         assertNotNull(selected);
-        assertTrue(client.existView(DATABASE, null, "contract_view"));
+        assertTrue(client.existView(client.view(DATABASE, null, "contract_view")));
         assertFalse(client.viewColumns(new DBColumnSelectParam(DATABASE, null, "contract_view")).isEmpty());
         assertTrue(client.viewSize(DATABASE, null) >= 1);
 
-        String ddl = client.showCreateView(DATABASE, null, "contract_view");
+        String ddl = client.showCreateView(client.view(DATABASE, null, "contract_view"));
         assertTrue(ddl, ddl.toUpperCase().contains("VIEW"));
 
-        client.renameView(DATABASE, null, "contract_view", "contract_view_renamed");
-        assertNotNull(client.selectView(DATABASE, null, "contract_view_renamed"));
+        client.renameView(new DBRenameParam(DATABASE, null, "contract_view", "contract_view_renamed"));
+        assertNotNull(client.selectView(client.viewParam(DATABASE, null, "contract_view_renamed")));
 
-        client.cloneView(DATABASE, null, "contract_view_renamed", "contract_view_clone");
-        assertNotNull(client.selectView(DATABASE, null, "contract_view_clone"));
+        client.cloneView(new DBCloneParam(DATABASE, null, "contract_view_renamed", "contract_view_clone", false));
+        assertNotNull(client.selectView(client.viewParam(DATABASE, null, "contract_view_clone")));
 
-        client.dropView(client.selectView(DATABASE, null, "contract_view_clone"));
-        client.dropView(client.selectView(DATABASE, null, "contract_view_renamed"));
-        client.dropTable(DATABASE, null, tableName);
+        client.dropView(client.selectView(client.viewParam(DATABASE, null, "contract_view_clone")));
+        client.dropView(client.selectView(client.viewParam(DATABASE, null, "contract_view_renamed")));
+        client.dropTable(client.table(DATABASE, null, tableName));
     }
 
     /**
@@ -178,27 +182,27 @@ public class MysqlClientContractIntegrationTest {
 
         client.executeIndexSql(DATABASE, null, List.of(
                 "CREATE INDEX `idx_contract_name` ON `" + tableName + "` (`name`)"));
-        assertTrue(client.existIndex(DATABASE, null, "idx_contract_name"));
+        assertTrue(client.existIndex(client.index(DATABASE, null, "idx_contract_name")));
         DBIndexSelectParam tableIndexParam = new DBIndexSelectParam(DATABASE, null, null);
         tableIndexParam.setTableName(tableName);
         assertFalse(client.selectIndexes(tableIndexParam).isEmpty());
-        String indexDdl = client.selectIndexDefinition(DATABASE, null, "idx_contract_name");
+        String indexDdl = client.selectIndexDefinition(client.index(DATABASE, null, "idx_contract_name"));
         assertNotNull(indexDdl);
         assertTrue(indexDdl.toUpperCase().contains("CREATE"));
 
         client.executeSqlSimple(DATABASE, null,
                 "CREATE TRIGGER `trg_contract` BEFORE INSERT ON `" + tableName
                         + "` FOR EACH ROW SET @contract_seen = NEW.id");
-        assertTrue(client.existTrigger(DATABASE, null, "trg_contract"));
+        assertTrue(client.existTrigger(client.trigger(DATABASE, null, "trg_contract")));
         assertFalse(client.selectTriggers(DBTriggerSelectParam.of(DATABASE, null, null)).isEmpty());
-        String triggerDdl = client.showCreateTrigger(DATABASE, null, "trg_contract");
+        String triggerDdl = client.showCreateTrigger(client.trigger(DATABASE, null, "trg_contract"));
         assertTrue(triggerDdl, triggerDdl.toUpperCase().contains("TRIGGER"));
         { DBTrigger t = new DBTriggerBase(client.getDialect()); t.setDbName(DATABASE); t.setSchema(null); t.setName("trg_contract"); t.setTableName(tableName); client.dropTrigger(t); }
-        assertFalse(client.existTrigger(DATABASE, null, "trg_contract"));
+        assertFalse(client.existTrigger(client.trigger(DATABASE, null, "trg_contract")));
 
         { DBIndex t = new DBIndexBase(client.getDialect()); t.setDbName(DATABASE); t.setSchema(null); t.setName("idx_contract_name"); t.setTableName(tableName); client.dropIndex(t); }
-        assertFalse(client.existIndex(DATABASE, null, "idx_contract_name"));
-        client.dropTable(DATABASE, null, tableName);
+        assertFalse(client.existIndex(client.index(DATABASE, null, "idx_contract_name")));
+        client.dropTable(client.table(DATABASE, null, tableName));
     }
 
     /**
@@ -217,13 +221,13 @@ public class MysqlClientContractIntegrationTest {
                 + "CONSTRAINT `fk_contract_parent` FOREIGN KEY (`parent_id`) REFERENCES `"
                 + parent + "` (`id`))");
 
-        List<String> parents = client.selectParentTables(DATABASE, null, child);
+        List<String> parents = client.selectParentTables(client.table(DATABASE, null, child));
         assertTrue(parents.toString(), parents.stream().anyMatch(item -> item.equalsIgnoreCase(parent)));
         assertFalse(client.selectForeignKeys(new DBForeignKeySelectParam(DATABASE, null, child)).isEmpty());
-        assertFalse(client.selectChecks(DATABASE, null, child).isEmpty());
+        assertFalse(client.selectChecks(new DBCheckSelectParam(DATABASE, null, child)).isEmpty());
 
-        client.dropTable(DATABASE, null, child);
-        client.dropTable(DATABASE, null, parent);
+        client.dropTable(client.table(DATABASE, null, child));
+        client.dropTable(client.table(DATABASE, null, parent));
     }
 
     /**
@@ -246,9 +250,9 @@ public class MysqlClientContractIntegrationTest {
         assertNotNull(client.selectFunction(new DBFunctionSelectParam(DATABASE, null, "contract_function")));
         assertFalse(client.selectFunctions(DATABASE, null).isEmpty());
         assertTrue(client.functionSize(DATABASE, null) >= 1);
-        String ddl = client.showCreateFunction(DATABASE, null, "contract_function");
+        String ddl = client.showCreateFunction(client.function(DATABASE, null, "contract_function"));
         assertTrue(ddl, ddl.toUpperCase().contains("FUNCTION"));
-        assertNotNull(client.listFunctionParam(DATABASE, null, "contract_function"));
+        assertNotNull(client.listFunctionParam(new DBRoutineParamSelectParam(DATABASE, null, "contract_function", "FUNCTION")));
 
         MysqlProcedure procedure = new MysqlProcedure();
         procedure.setDbName(DATABASE);
@@ -262,7 +266,7 @@ public class MysqlClientContractIntegrationTest {
         assertNotNull(client.selectProcedure(new DBProcedureSelectParam(DATABASE, null, "contract_procedure")));
         assertFalse(client.selectProcedures(DATABASE, null).isEmpty());
         assertTrue(client.procedureSize(DATABASE, null) >= 1);
-        assertNotNull(client.listProcedureParam(DATABASE, null, "contract_procedure"));
+        assertNotNull(client.listProcedureParam(new DBRoutineParamSelectParam(DATABASE, null, "contract_procedure", "PROCEDURE")));
 
         client.dropProcedure(client.selectProcedure(new DBProcedureSelectParam(DATABASE, null, "contract_procedure")));
         client.dropFunction(client.selectFunction(new DBFunctionSelectParam(DATABASE, null, "contract_function")));
@@ -282,7 +286,7 @@ public class MysqlClientContractIntegrationTest {
         String count = client.queryString(DATABASE, null,
                 "SELECT COUNT(*) FROM `" + tableName + "`");
         assertTrue(count, "2".equals(count));
-        client.dropTable(DATABASE, null, tableName);
+        client.dropTable(client.table(DATABASE, null, tableName));
     }
 
     /**
@@ -305,11 +309,11 @@ public class MysqlClientContractIntegrationTest {
         createParam.setEvent(event);
         client.createEvent(createParam);
 
-        DBEvent selected = client.selectEvent(DATABASE, null, eventName);
+        DBEvent selected = client.selectEvent(client.eventParam(DATABASE, null, eventName));
         assertNotNull(selected);
         assertTrue(client.eventSize(DATABASE, null) >= 1);
         assertTrue(client.eventCreateSql(createParam).toUpperCase().contains("CREATE"));
-        assertTrue(client.showCreateEvent(DATABASE, null, eventName).toUpperCase().contains("EVENT"));
+        assertTrue(client.showCreateEvent(client.event(DATABASE, null, eventName)).toUpperCase().contains("EVENT"));
 
         selected.setDefinition("UPDATE `" + tableName + "` SET `name` = 'changed'");
         DBEventAlertParam<DBEvent> alertParam = new DBEventAlertParam<>(DATABASE, null);
@@ -321,9 +325,9 @@ public class MysqlClientContractIntegrationTest {
         client.alertEvent(alertParam);
         assertNotNull(client.selectEvent(new DBEventSelectParam(DATABASE, null, eventName)));
 
-        client.dropEvent(client.selectEvent(DATABASE, null, eventName));
+        client.dropEvent(client.selectEvent(client.eventParam(DATABASE, null, eventName)));
         assertFalse(client.eventSize(DATABASE, null) > 0);
-        client.dropTable(DATABASE, null, tableName);
+        client.dropTable(client.table(DATABASE, null, tableName));
     }
 
     /**
@@ -400,19 +404,19 @@ public class MysqlClientContractIntegrationTest {
                 .noneMatch(item -> tableB.equalsIgnoreCase(item.getName())));
 
         // 不存在则跳过：任何类型都不应抛异常
-        client.dropTableIfExists(DATABASE, null, "contract_narrow_missing");
-        client.dropViewIfExists(DATABASE, null, "contract_narrow_missing");
-        client.dropFunctionIfExists(DATABASE, null, "contract_narrow_missing");
-        client.dropProcedureIfExists(DATABASE, null, "contract_narrow_missing");
-        client.dropEventIfExists(DATABASE, null, "contract_narrow_missing");
-        client.dropObjectIfExists(DATABASE, null, "contract_narrow_missing", "TRIGGER");
+        client.dropTableIfExists(client.table(DATABASE, null, "contract_narrow_missing"));
+        client.dropViewIfExists(client.view(DATABASE, null, "contract_narrow_missing"));
+        client.dropFunctionIfExists(client.function(DATABASE, null, "contract_narrow_missing"));
+        client.dropProcedureIfExists(client.procedure(DATABASE, null, "contract_narrow_missing"));
+        client.dropEventIfExists(client.event(DATABASE, null, "contract_narrow_missing"));
+        client.dropObjectIfExists(new DBObjectParam(DATABASE, null, "contract_narrow_missing", "TRIGGER", false));
 
-        client.dropObjectIfExists(DATABASE, null, "idx_narrow_a", "INDEX");
-        assertFalse(client.existIndex(DATABASE, null, "idx_narrow_a"));
-        client.dropObjectIfExists(DATABASE, null, "trg_narrow_b", "TRIGGER");
-        assertFalse(client.existTrigger(DATABASE, null, "trg_narrow_b"));
-        client.dropTable(DATABASE, null, tableB);
-        client.dropTable(DATABASE, null, tableA);
+        client.dropObjectIfExists(new DBObjectParam(DATABASE, null, "idx_narrow_a", "INDEX", false));
+        assertFalse(client.existIndex(client.index(DATABASE, null, "idx_narrow_a")));
+        client.dropObjectIfExists(new DBObjectParam(DATABASE, null, "trg_narrow_b", "TRIGGER", false));
+        assertFalse(client.existTrigger(client.trigger(DATABASE, null, "trg_narrow_b")));
+        client.dropTable(client.table(DATABASE, null, tableB));
+        client.dropTable(client.table(DATABASE, null, tableA));
     }
 
     /**

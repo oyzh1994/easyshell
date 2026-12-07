@@ -63,6 +63,8 @@ import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBViewAlertParam;
 import cn.oyzh.fx.db.param.DBViewCreateParam;
 import cn.oyzh.fx.db.param.DBViewSelectParam;
+import cn.oyzh.fx.db.param.DBRenameParam;
+import cn.oyzh.fx.db.param.DBCloneParam;
 import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecordData;
@@ -322,8 +324,8 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     // ===== 表 =====
 
     @Override
-    public SQLiteTable selectTable(DBTableSelectParam param) {
-        String dbName = this.databaseName(param.getDbName(), param.getSchema());
+    public SQLiteTable selectTable(DBTableSelectParam entry) {
+        String dbName = this.databaseName(entry.getDbName(), entry.getSchema());
         String sql = """
                 SELECT
                     name, type, sql
@@ -340,7 +342,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         try {
             Connection connection = this.connection();
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
-                statement.setString(1, param.getTableName());
+                statement.setString(1, entry.getTableName());
                 try (ResultSet resultSet = statement.executeQuery()) {
                     if (resultSet.next()) {
                         table = new SQLiteTable();
@@ -361,7 +363,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
                     }
                 }
             }
-            if (table != null && param.isFull()) {
+            if (table != null && entry.isFull()) {
                 DBColumnSelectParam columnParam = new DBColumnSelectParam(dbName, dbName, table.getName());
                 table.setColumns(this.selectColumns(columnParam));
                 table.setConstraints(SQLiteColumnDefinitionParser.tableConstraints(table.getDefinition()));
@@ -388,9 +390,9 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     //    }
 
     @Override
-    public List<SQLiteTable> selectTables(DBTableSelectParam param) {
-        String dbName = this.databaseName(param.getDbName(), param.getSchema());
-        String tableName = param.getTableName();
+    public List<SQLiteTable> selectTables(DBTableSelectParam entry) {
+        String dbName = this.databaseName(entry.getDbName(), entry.getSchema());
+        String tableName = entry.getTableName();
         String sql = """
                 SELECT
                     name, type, sql
@@ -430,7 +432,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
                     table.setWithoutRowid(upperOptions.contains("WITHOUT ROWID"));
                     table.setStrict(java.util.regex.Pattern.compile("\\bSTRICT\\b")
                             .matcher(upperOptions).find());
-                    if (param.isFull()) {
+                    if (entry.isFull()) {
                         table.setColumns(this.selectColumns(
                                 new DBColumnSelectParam(dbName, dbName, table.getName())));
                         table.setConstraints(SQLiteColumnDefinitionParser.tableConstraints(table.getDefinition()));
@@ -481,7 +483,11 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void renameTable(String database, String schema, String oldName, String newName) {
+    public void renameTable(DBRenameParam entry) {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        String oldName = entry.getName();
+        String newName = entry.getNewName();
         String dbName = this.databaseName(database, schema);
         this.requireExistingObject(dbName, oldName, "table");
         this.requireAvailableName(dbName, newName, oldName);
@@ -499,18 +505,22 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public String cloneTable(String database, String schema, String sourceName,
-                             String targetName, boolean includeRecords) {
+    public String cloneTable(DBCloneParam entry) {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        String sourceName = entry.getName();
+        String targetName = entry.getNewName();
+        boolean includeRecords = entry.isIncludeRecord();
         String dbName = this.databaseName(database, schema);
-        SQLiteTable source = this.<SQLiteTable>selectTable(dbName, null, sourceName);
+        SQLiteTable source = this.selectTable(this.tableParam(dbName, null, sourceName));
         if (source == null) {
             throw new IllegalArgumentException("SQLite table does not exist: " + sourceName);
         }
         if (StringUtil.isBlank(targetName)) {
             throw new IllegalArgumentException("SQLite table name is empty");
         }
-        if (this.<SQLiteTable>selectTable(dbName, null, targetName) != null
-                || this.<SQLiteView>selectView(dbName, null, targetName) != null) {
+        if (this.selectTable(this.tableParam(dbName, null, targetName)) != null
+                || this.selectView(this.viewParam(dbName, null, targetName)) != null) {
             throw new IllegalArgumentException("SQLite object already exists: " + targetName);
         }
         String definition = SQLiteGeneratorUtil.replaceCreateObjectName(
@@ -529,7 +539,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
                         .append(SQLiteGeneratorUtil.quote(sourceName)).append(";\n");
             }
         }
-        for (SQLiteIndex index : this.<SQLiteIndex>selectIndexes(dbName, null, sourceName)) {
+        for (SQLiteIndex index : this.selectIndexes(this.indexesParam(dbName, null, sourceName))) {
             if (StringUtil.isBlank(index.getDefinition())) {
                 continue;
             }
@@ -546,7 +556,10 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void clearTable(String database, String schema, String tableName) {
+    public void clearTable(DBTable object) {
+        String database = object.getDbName();
+        String schema = object.getSchema();
+        String tableName = object.getName();
         String dbName = this.databaseName(database, schema);
         this.requireExistingObject(dbName, tableName, "table");
         this.executeSqlSimple(dbName, null,
@@ -554,7 +567,10 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void truncateTable(String database, String schema, String tableName) {
+    public void truncateTable(DBTable object) {
+        String database = object.getDbName();
+        String schema = object.getSchema();
+        String tableName = object.getName();
         String dbName = this.databaseName(database, schema);
         this.requireExistingObject(dbName, tableName, "table");
         String script = "BEGIN;\nDELETE FROM "
@@ -568,7 +584,10 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void dropTable(String database, String schema, String tableName) {
+    public void dropTable(DBTable object) {
+        String database = object.getDbName();
+        String schema = object.getSchema();
+        String tableName = object.getName();
         String dbName = this.databaseName(database, schema);
         this.requireExistingObject(dbName, tableName, "table");
         this.executeSqlSimple(dbName, null,
@@ -610,8 +629,8 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     //    }
 
     @Override
-    public SQLiteView selectView(DBViewSelectParam param) {
-        String dbName = this.databaseName(param.getDbName(), param.getSchema());
+    public SQLiteView selectView(DBViewSelectParam entry) {
+        String dbName = this.databaseName(entry.getDbName(), entry.getSchema());
         String sql = """
                 SELECT
                     name, sql
@@ -628,7 +647,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         try {
             Connection connection = this.connection();
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
-                statement.setString(1, param.getViewName());
+                statement.setString(1, entry.getViewName());
                 try (ResultSet resultSet = statement.executeQuery()) {
                     if (resultSet.next()) {
                         view = new SQLiteView();
@@ -638,7 +657,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
                     }
                 }
             }
-            if (view != null && param.isFull()) {
+            if (view != null && entry.isFull()) {
                 this.loadViewColumns(view, dbName);
             }
             return view;
@@ -679,9 +698,9 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     //    }
 
     @Override
-    public List<SQLiteView> selectViews(DBViewSelectParam param) {
-        String dbName = this.databaseName(param.getDbName(), param.getSchema());
-        String viewName = param.getViewName();
+    public List<SQLiteView> selectViews(DBViewSelectParam entry) {
+        String dbName = this.databaseName(entry.getDbName(), entry.getSchema());
+        String viewName = entry.getViewName();
         String sql = """
                 SELECT
                     name, sql
@@ -710,7 +729,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
                         view.setDbName(dbName);
                         view.setName(resultSet.getString("name"));
                         view.setDefinition(SQLiteViewCreateSqlGenerator.viewDefinition(resultSet.getString("sql")));
-                        if (param.isFull()) {
+                        if (entry.isFull()) {
                             this.loadViewColumns(view, dbName);
                         }
                         views.add(view);
@@ -832,7 +851,10 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public boolean existView(String database, String schema, String viewName) {
+    public boolean existView(DBView object) {
+        String database = object.getDbName();
+        String schema = object.getSchema();
+        String viewName = object.getName();
         String dbName = this.databaseName(database, schema);
         return this.objectNames(dbName, "view").stream()
                 .anyMatch(item -> StringUtil.equalsIgnoreCase(item, viewName));
@@ -849,14 +871,18 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void renameView(String database, String schema, String oldName, String newName) {
+    public void renameView(DBRenameParam entry) {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        String oldName = entry.getName();
+        String newName = entry.getNewName();
         String dbName = this.databaseName(database, schema);
-        SQLiteView source = this.<SQLiteView>selectView(dbName, null, oldName);
+        SQLiteView source = this.selectView(this.viewParam(dbName, null, oldName));
         if (source == null) {
             throw new IllegalArgumentException("SQLite view does not exist: " + oldName);
         }
         if (!StringUtil.equalsIgnoreCase(oldName, newName)
-                && this.<SQLiteView>selectView(dbName, null, newName) != null) {
+                && this.selectView(this.viewParam(dbName, null, newName)) != null) {
             throw new IllegalArgumentException("SQLite view already exists: " + newName);
         }
         if (StringUtil.equals(oldName, newName)) {
@@ -887,13 +913,17 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void cloneView(String database, String schema, String viewName, String newViewName) {
+    public void cloneView(DBCloneParam entry) {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        String viewName = entry.getName();
+        String newViewName = entry.getNewName();
         String dbName = this.databaseName(database, schema);
-        SQLiteView source = this.<SQLiteView>selectView(dbName, null, viewName);
+        SQLiteView source = this.selectView(this.viewParam(dbName, null, viewName));
         if (source == null) {
             throw new IllegalArgumentException("SQLite view does not exist: " + viewName);
         }
-        if (this.<SQLiteView>selectView(dbName, null, newViewName) != null) {
+        if (this.selectView(this.viewParam(dbName, null, newViewName)) != null) {
             throw new IllegalArgumentException("SQLite view already exists: " + newViewName);
         }
         this.executeSqlSimple(dbName, null,
@@ -1049,7 +1079,10 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public List<String> selectPrimaryKeys(String dbName, String schema, String tableName) {
+    public List<String> selectPrimaryKeys(DBTable object) {
+        String dbName = object.getDbName();
+        String schema = object.getSchema();
+        String tableName = object.getName();
         return this.selectColumns(new DBColumnSelectParam(dbName, schema, tableName)).stream()
                 .filter(SQLiteColumn::isPrimaryKey)
                 .map(SQLiteColumn::getName)
@@ -1094,7 +1127,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     //     */
     //    public List<SQLiteIndex> selectIndexes(String database, String schema) {
     //        String dbName = this.databaseName(database, schema);
-    //        return this.selectIndexes(new DBIndexSelectParam(dbName));
+    //        return this.selectIndexes(this.indexesParam(dbName));
     //    }
 
     @Override
@@ -1122,7 +1155,10 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public String selectIndexDefinition(String database, String schema, String indexName) {
+    public String selectIndexDefinition(DBIndex object) {
+        String database = object.getDbName();
+        String schema = object.getSchema();
+        String indexName = object.getName();
         String dbName = this.databaseName(database, schema);
         return ShellIndexHelper.stripTerminator(this.showCreate(indexName));
     }
@@ -1240,7 +1276,10 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     //    }
 
     @Override
-    public boolean existTrigger(String database, String schema, String triggerName) {
+    public boolean existTrigger(DBTrigger trigger) {
+        String database = trigger.getDbName();
+        String schema = trigger.getSchema();
+        String triggerName = trigger.getName();
         String scope = this.databaseName(database, schema);
         return !this.selectTriggers(new DBTriggerSelectParam(scope, scope, triggerName)).isEmpty();
     }
@@ -1285,9 +1324,9 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     // ===== 例程（函数/过程） =====
 
     @Override
-    public SQLiteFunction selectFunction(DBFunctionSelectParam param) {
-        return this.<SQLiteFunction>selectFunctionsSimple(param.getDbName(), param.getSchema()).stream()
-                .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), param.getFunctionName()))
+    public SQLiteFunction selectFunction(DBFunctionSelectParam entry) {
+        return this.<SQLiteFunction>selectFunctionsSimple(entry.getDbName(), entry.getSchema()).stream()
+                .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), entry.getFunctionName()))
                 .findFirst()
                 .orElse(null);
     }
@@ -1432,7 +1471,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public List<SQLiteFunction> selectFunctions(DBFunctionSelectParam param) {
+    public List<SQLiteFunction> selectFunctions(DBFunctionSelectParam entry) {
         List<SQLiteFunction> functions = new ArrayList<>();
         try {
             Connection connection = this.connection();
@@ -1447,7 +1486,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
                 int finalIndex = findColumn(metadata, "final");
                 while (resultSet.next()) {
                     SQLiteFunction function = new SQLiteFunction();
-                    function.setDbName(this.databaseName(param.getDbName(), param.getSchema()));
+                    function.setDbName(this.databaseName(entry.getDbName(), entry.getSchema()));
                     function.setKind(SQLiteFunction.KIND_BUILTIN);
                     function.setName(resultSet.getString(nameIndex));
                     function.setArgumentCount(argumentIndex > 0 ? resultSet.getInt(argumentIndex) : -1);
@@ -1466,7 +1505,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
             JulLog.debug("sqlite function_list is unavailable", ex);
         }
         // 函数名按参数可选收窄
-        String functionName = param.getFunctionName();
+        String functionName = entry.getFunctionName();
         if (StringUtil.isNotBlank(functionName)) {
             functions = functions.stream()
                     .filter(function -> StringUtil.equalsIgnoreCase(function.getName(), functionName))
@@ -1501,13 +1540,13 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
             this.createTable(new DBTableCreateParam<>(table));
             return;
         }
-        SQLiteTable source = this.selectTable(dbName, null, originalName);
+        SQLiteTable source = this.selectTable(this.tableParam(dbName, null, originalName));
         if (source == null) {
             throw new IllegalArgumentException("SQLite table does not exist: " + originalName);
         }
         List<SQLiteColumn> sourceColumns = this.selectColumns(new DBColumnSelectParam(dbName, null, originalName));
         Map<String, String> views = this.dependentViews(dbName, originalName);
-        List<SQLiteIndex> indexes = this.selectIndexes(dbName, null, originalName);
+        List<SQLiteIndex> indexes = this.selectIndexes(this.indexesParam(dbName, null, originalName));
         Collection<SQLiteTrigger> triggers = this.selectTriggers(DBTriggerSelectParam.of(dbName, null, originalName));
 
         String temporaryName = "__easyshell_new_" + UUID.randomUUID().toString().replace("-", "");
@@ -1625,12 +1664,12 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void cloneFunction(String database, String schema, String functionName, String newFunctionName) {
+    public void cloneFunction(DBRenameParam entry) {
         throw new UnsupportedOperationException("SQLite does not support function cloning");
     }
 
     @Override
-    public void cloneProcedure(String database, String schema, String procedureName, String newProcedureName) {
+    public void cloneProcedure(DBRenameParam entry) {
         throw new UnsupportedOperationException("SQLite does not support procedure cloning");
     }
 
@@ -1701,7 +1740,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         String schema = function.getSchema();
         String functionName = function.getName();
         String dbName = this.databaseName(database, schema);
-        SQLiteFunction full = this.selectFunction(dbName, null, functionName);
+        SQLiteFunction full = this.selectFunction(this.functionParam(dbName, null, functionName));
         return full == null ? null : full.getDefinition();
     }
 
@@ -2339,7 +2378,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         }
         try {
             // 只有真实表才允许按主键编辑，视图字段不参与可编辑判定。
-            if (this.selectTableSimple(result.dbName(), null, tableName) == null) {
+            if (this.selectTableSimple(this.tableParam(result.dbName(), null, tableName, false)) == null) {
                 return;
             }
             List<SQLiteColumn> tableColumns = this.selectColumns(
@@ -2772,13 +2811,10 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     /**
      * 重命名存储过程。SQLite 无存储过程，明确拒绝。
      *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param oldName  原名称
-     * @param newName  新名称
+     * @param entry 库名称；模式名称；原名称；新名称
      */
     @Override
-    public void renameProcedure(String database, String schema, String oldName, String newName) {
+    public void renameProcedure(DBRenameParam entry) {
         throw new ShellException("SQLite 不支持存储过程");
     }
 

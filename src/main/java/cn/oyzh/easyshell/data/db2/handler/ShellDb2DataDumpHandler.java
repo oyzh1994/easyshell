@@ -108,7 +108,7 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
             } else if (this.dumpType == 2) {
                 try {
                     this.dumpType();
-                    Db2Table table = this.dbClient.selectTable(null, this.schema, this.tableName);
+                    Db2Table table = this.dbClient.selectTable(this.dbClient.tableParam(null, this.schema, this.tableName));
                     this.dumpTable(table);
                     this.processedIncr();
                 } catch (Exception ex) {
@@ -433,7 +433,7 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
         for (String indexName : indexNames) {
             this.checkInterrupt();
             this.message("Dumping Index " + indexName);
-            String definition = this.dbClient.selectIndexDefinition(null, this.schema, indexName);
+            String definition = this.dbClient.selectIndexDefinition(this.dbClient.index(null, this.schema, indexName));
             if (StringUtil.isBlank(definition)) {
                 continue;
             }

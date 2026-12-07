@@ -78,6 +78,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import cn.oyzh.fx.db.param.DBSequenceSelectParam;
+import cn.oyzh.fx.db.param.DBCloneParam;
 
 /**
  * Oracle 11g/23c 复杂类型、数据交换和生成列真实客户端集成测试。
@@ -764,8 +765,7 @@ public class OracleComplexDataIntegrationTest {
         this.insertUdtRecord(this.sourceClient, this.sourceSchema, UDT_TABLE);
         String cloneTable = UDT_TABLE + "_CLONE";
         try {
-            this.sourceClient.cloneTable(
-                    null, this.sourceSchema, UDT_TABLE, cloneTable, true);
+            this.sourceClient.cloneTable(new DBCloneParam(null, this.sourceSchema, UDT_TABLE, cloneTable, true));
 
             DBColumns<OracleColumn> columns = this.columns(
                     this.sourceClient, this.sourceSchema, cloneTable);
@@ -803,8 +803,7 @@ public class OracleComplexDataIntegrationTest {
         String cloneTable = this.sourceClient.cloneTableName(sourceTable);
         assertTrue(cloneTable.length() <= ("11g".equals(this.mode) ? 30 : 128));
         try {
-            this.sourceClient.cloneTable(
-                    null, this.sourceSchema, sourceTable, cloneTable, true);
+            this.sourceClient.cloneTable(new DBCloneParam(null, this.sourceSchema, sourceTable, cloneTable, true));
 
             List<OracleRecord> records = this.selectRows(
                     this.sourceClient, this.sourceSchema, cloneTable);

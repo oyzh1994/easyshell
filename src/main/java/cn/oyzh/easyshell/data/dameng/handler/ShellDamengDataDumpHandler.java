@@ -105,7 +105,7 @@ public class ShellDamengDataDumpHandler extends DBDataDumpHandler {
             } else if (this.dumpType == 2) {
                 try {
                     this.dumpType();
-                    DamengTable table = this.dbClient.selectTable(null, this.schema, this.tableName);
+                    DamengTable table = this.dbClient.selectTable(this.dbClient.tableParam(null, this.schema, this.tableName));
                     this.dumpTable(table);
                     this.processedIncr();
                 } catch (Exception ex) {
@@ -311,7 +311,7 @@ public class ShellDamengDataDumpHandler extends DBDataDumpHandler {
                 if (constraintIndexes.contains(index.getName())) {
                     continue;
                 }
-                String definition = this.dbClient.selectIndexDefinition(null, this.schema, index.getName());
+                String definition = this.dbClient.selectIndexDefinition(this.dbClient.index(null, this.schema, index.getName()));
                 if (StringUtil.isBlank(definition)) {
                     continue;
                 }

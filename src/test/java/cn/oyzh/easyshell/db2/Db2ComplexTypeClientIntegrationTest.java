@@ -67,6 +67,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import cn.oyzh.fx.db.param.DBTypeSelectParam;
+import cn.oyzh.fx.db.param.DBIndexSelectParam;
 
 /**
  * DB2 复杂类型完整数据库能力集成测试。
@@ -700,14 +701,14 @@ public class Db2ComplexTypeClientIntegrationTest {
             alterParam.setTable(table);
             alterParam.setColumns(columns);
             alterParam.setIndexes(DBIndexs.of(
-                    sourceClient.selectIndexes(null, SOURCE_SCHEMA, tableName)));
+                    sourceClient.selectIndexes(sourceClient.indexesParam(null, SOURCE_SCHEMA, tableName))));
             sourceClient.alertTable(alterParam);
 
             DBColumns<Db2Column> alteredColumns = new DBColumns<>(sourceClient.selectColumns(
                     new DBColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, tableName)));
             assertEquals("VARCHAR", alteredColumns.column("name").getType());
             assertEquals(Integer.valueOf(4), alteredColumns.column("name").getSize());
-            List<String> indexNames = sourceClient.<Db2Index>selectIndexes(null, SOURCE_SCHEMA, tableName)
+            List<String> indexNames = sourceClient.selectIndexes(sourceClient.indexesParam(null, SOURCE_SCHEMA, tableName))
                     .stream().map(Db2Index::getName).toList();
             assertTrue(indexNames.contains("index_name"));
             assertTrue(indexNames.contains("index_id_name"));
@@ -840,7 +841,9 @@ public class Db2ComplexTypeClientIntegrationTest {
             assertTrue(targetTypes.stream().anyMatch(type -> selectedName.equals(type.getName())));
             assertFalse(targetTypes.stream().anyMatch(type -> omittedName.equals(type.getName())));
 
-            targetClient.dropType(null, TARGET_SCHEMA, selectedName, "T");
+            var selectedType = targetClient.type(null, TARGET_SCHEMA, selectedName);
+            selectedType.setObjectType("T");
+            targetClient.dropType(selectedType);
             handler = new ShellDb2DataTransportHandler();
             handler.setContinueWithErrors(false);
             handler.setSourceClient(sourceClient);
@@ -850,8 +853,8 @@ public class Db2ComplexTypeClientIntegrationTest {
             handler.setTypes(List.of());
             handler.doAction();
 
-            assertFalse(targetClient.existType(null, TARGET_SCHEMA, selectedName));
-            assertFalse(targetClient.existType(null, TARGET_SCHEMA, omittedName));
+            assertFalse(targetClient.existType(targetClient.type(null, TARGET_SCHEMA, selectedName)));
+            assertFalse(targetClient.existType(targetClient.type(null, TARGET_SCHEMA, omittedName)));
         } finally {
             dropType(sourceClient, SOURCE_SCHEMA, selectedName);
             dropType(sourceClient, SOURCE_SCHEMA, omittedName);
@@ -1014,7 +1017,9 @@ public class Db2ComplexTypeClientIntegrationTest {
      */
     private static void dropType(ShellDb2Client client, String schema, String name) {
         try {
-            client.dropType(null, schema, name, "T");
+            var object = client.type(null, schema, name);
+            object.setObjectType("T");
+            client.dropType(object);
         } catch (Exception ignored) {
         }
     }

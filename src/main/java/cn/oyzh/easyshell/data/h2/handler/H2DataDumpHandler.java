@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBIndexSelectParam;
 
 /**
  * H2 数据转储处理器。
@@ -95,7 +96,7 @@ public class H2DataDumpHandler extends DBDataDumpHandler {
                 this.handleDumpError(ex);
             }
         }
-        for (H2Index index : this.client.<H2Index>selectIndexes(null, this.schema, null)) {
+        for (H2Index index : this.client.selectIndexes(this.client.indexesParam(null, this.schema, null))) {
             if (StringUtil.isBlank(index.getDefinition())) {
                 continue;
             }
@@ -200,7 +201,7 @@ public class H2DataDumpHandler extends DBDataDumpHandler {
      */
     private void dumpTable(String tableName, boolean writeDependencies) throws Exception {
         tableName = this.client.canonicalObjectName(this.schema, tableName);
-        H2Table table = this.client.selectTable(null, this.schema, tableName);
+        H2Table table = this.client.selectTable(this.client.tableParam(null, this.schema, tableName));
         if (table == null) {
             throw new IllegalArgumentException("H2 table does not exist: " + tableName);
         }
@@ -248,7 +249,7 @@ public class H2DataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     private void dumpTableIndexes(String tableName) throws Exception {
-        for (H2Index index : this.client.<H2Index>selectIndexes(null, this.schema, tableName)) {
+        for (H2Index index : this.client.selectIndexes(this.client.indexesParam(null, this.schema, tableName))) {
             if (StringUtil.isBlank(index.getDefinition())) {
                 continue;
             }

@@ -49,6 +49,10 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.param.DBCloneParam;
+import cn.oyzh.fx.db.param.DBCheckSelectParam;
+import cn.oyzh.fx.db.param.DBRenameParam;
+import cn.oyzh.fx.db.param.DBRoutineParamSelectParam;
 
 /**
  * PostgreSQL 客户端契约集成测试。
@@ -107,24 +111,24 @@ public class PostgresqlClientContractIntegrationTest {
         String tableName = "contract_table";
         client.createTable(table(tableName, "id", "name"));
 
-        assertNotNull(client.selectTable(DATABASE, SCHEMA, tableName));
+        assertNotNull(client.selectTable(client.tableParam(DATABASE, SCHEMA, tableName)));
         assertTrue(client.selectTablesSimple(DATABASE, SCHEMA).stream()
                 .anyMatch(item -> tableName.equalsIgnoreCase(item.getName())));
         assertFalse(client.selectColumns(new DBColumnSelectParam(DATABASE, SCHEMA, tableName)).isEmpty());
 
-        String ddl = client.showCreateTable(DATABASE, SCHEMA, tableName);
+        String ddl = client.showCreateTable(client.table(DATABASE, SCHEMA, tableName));
         assertTrue(ddl, ddl.toUpperCase().contains("CREATE TABLE"));
 
-        client.renameTable(DATABASE, SCHEMA, tableName, "contract_table_renamed");
-        assertNotNull(client.selectTable(DATABASE, SCHEMA, "contract_table_renamed"));
+        client.renameTable(new DBRenameParam(DATABASE, SCHEMA, tableName, "contract_table_renamed"));
+        assertNotNull(client.selectTable(client.tableParam(DATABASE, SCHEMA, "contract_table_renamed")));
 
-        String cloneName = client.cloneTable(DATABASE, SCHEMA, "contract_table_renamed", "contract_table_clone", false);
+        String cloneName = client.cloneTable(new DBCloneParam(DATABASE, SCHEMA, "contract_table_renamed", "contract_table_clone", false));
         assertNotNull(cloneName);
-        assertNotNull(client.selectTable(DATABASE, SCHEMA, cloneName));
+        assertNotNull(client.selectTable(client.tableParam(DATABASE, SCHEMA, cloneName)));
 
         assertTrue(client.tableSize(DATABASE, SCHEMA) >= 1);
-        client.dropTable(DATABASE, SCHEMA, cloneName);
-        client.dropTable(DATABASE, SCHEMA, "contract_table_renamed");
+        client.dropTable(client.table(DATABASE, SCHEMA, cloneName));
+        client.dropTable(client.table(DATABASE, SCHEMA, "contract_table_renamed"));
     }
 
     /**
@@ -144,21 +148,21 @@ public class PostgresqlClientContractIntegrationTest {
         client.createView(param);
 
         assertNotNull(client.selectView(new DBViewSelectParam(DATABASE, SCHEMA, "contract_view")));
-        assertTrue(client.existView(DATABASE, SCHEMA, "contract_view"));
+        assertTrue(client.existView(client.view(DATABASE, SCHEMA, "contract_view")));
         assertFalse(client.viewColumns(new DBColumnSelectParam(DATABASE, SCHEMA, "contract_view")).isEmpty());
         assertTrue(client.viewSize(DATABASE, SCHEMA) >= 1);
-        String ddl = client.showCreateView(DATABASE, SCHEMA, "contract_view");
+        String ddl = client.showCreateView(client.view(DATABASE, SCHEMA, "contract_view"));
         assertTrue(ddl, ddl.toUpperCase().contains("VIEW"));
 
-        client.renameView(DATABASE, SCHEMA, "contract_view", "contract_view_renamed");
+        client.renameView(new DBRenameParam(DATABASE, SCHEMA, "contract_view", "contract_view_renamed"));
         assertNotNull(client.selectView(new DBViewSelectParam(DATABASE, SCHEMA, "contract_view_renamed")));
 
-        client.cloneView(DATABASE, SCHEMA, "contract_view_renamed", "contract_view_clone");
+        client.cloneView(new DBCloneParam(DATABASE, SCHEMA, "contract_view_renamed", "contract_view_clone", false));
         assertNotNull(client.selectView(new DBViewSelectParam(DATABASE, SCHEMA, "contract_view_clone")));
 
         client.dropView(client.selectView(new DBViewSelectParam(DATABASE, SCHEMA, "contract_view_clone")));
         client.dropView(client.selectView(new DBViewSelectParam(DATABASE, SCHEMA, "contract_view_renamed")));
-        client.dropTable(DATABASE, SCHEMA, tableName);
+        client.dropTable(client.table(DATABASE, SCHEMA, tableName));
     }
 
     /**
@@ -172,29 +176,29 @@ public class PostgresqlClientContractIntegrationTest {
 
         client.executeIndexSql(DATABASE, SCHEMA, List.of(
                 "CREATE INDEX idx_contract_name ON " + SCHEMA + "." + tableName + " (name)"));
-        assertTrue(client.existIndex(DATABASE, SCHEMA, "idx_contract_name"));
+        assertTrue(client.existIndex(client.index(DATABASE, SCHEMA, "idx_contract_name")));
         assertFalse(client.selectIndexes(new DBIndexSelectParam(DATABASE, SCHEMA, "idx_contract_name")).isEmpty());
-        assertNotNull(client.selectIndexDefinition(DATABASE, SCHEMA, "idx_contract_name"));
+        assertNotNull(client.selectIndexDefinition(client.index(DATABASE, SCHEMA, "idx_contract_name")));
 
         // PostgreSQL 触发器必须绑定函数
         client.executeSqlSimple(DATABASE, SCHEMA, "CREATE FUNCTION " + SCHEMA + "." + functionName
                 + "() RETURNS trigger AS $$ BEGIN RETURN NEW; END; $$ LANGUAGE plpgsql");
         client.executeSqlSimple(DATABASE, SCHEMA, "CREATE TRIGGER trg_contract BEFORE INSERT ON "
                 + SCHEMA + "." + tableName + " FOR EACH ROW EXECUTE FUNCTION " + SCHEMA + "." + functionName + "()");
-        assertTrue(client.existTrigger(DATABASE, SCHEMA, "trg_contract"));
+        assertTrue(client.existTrigger(client.trigger(DATABASE, SCHEMA, "trg_contract")));
         assertFalse(client.selectTriggers(DBTriggerSelectParam.of(DATABASE, SCHEMA, tableName)).isEmpty());
-        String triggerDdl = client.showCreateTrigger(DATABASE, SCHEMA, "trg_contract");
+        String triggerDdl = client.showCreateTrigger(client.trigger(DATABASE, SCHEMA, "trg_contract"));
         assertTrue(triggerDdl, triggerDdl.toUpperCase().contains("TRIGGER"));
 
         { DBTrigger t = new DBTriggerBase(client.getDialect()); t.setDbName(DATABASE); t.setSchema(SCHEMA); t.setName("trg_contract"); t.setTableName(tableName); client.dropTrigger(t); }
-        assertFalse(client.existTrigger(DATABASE, SCHEMA, "trg_contract"));
+        assertFalse(client.existTrigger(client.trigger(DATABASE, SCHEMA, "trg_contract")));
 
         // 模式级方言：DROP INDEX 只接受模式限定的索引名，不带 ON 表名
         { DBIndex t = new DBIndexBase(client.getDialect()); t.setDbName(DATABASE); t.setSchema(SCHEMA); t.setName("idx_contract_name"); t.setTableName(tableName); client.dropIndex(t); }
-        assertFalse(client.existIndex(DATABASE, SCHEMA, "idx_contract_name"));
+        assertFalse(client.existIndex(client.index(DATABASE, SCHEMA, "idx_contract_name")));
 
         client.dropFunction(client.selectFunction(new DBFunctionSelectParam(DATABASE, SCHEMA, functionName)));
-        client.dropTable(DATABASE, SCHEMA, tableName);
+        client.dropTable(client.table(DATABASE, SCHEMA, tableName));
     }
 
     /**
@@ -212,13 +216,13 @@ public class PostgresqlClientContractIntegrationTest {
                 + "CONSTRAINT fk_contract_parent FOREIGN KEY (parent_id) REFERENCES "
                 + SCHEMA + "." + parent + " (id))");
 
-        List<String> parents = client.selectParentTables(DATABASE, SCHEMA, child);
+        List<String> parents = client.selectParentTables(client.table(DATABASE, SCHEMA, child));
         assertTrue(parents.toString(), parents.stream().anyMatch(item -> item.equalsIgnoreCase(parent)));
         assertFalse(client.selectForeignKeys(new DBForeignKeySelectParam(DATABASE, SCHEMA, child)).isEmpty());
-        assertFalse(client.selectChecks(DATABASE, SCHEMA, child).isEmpty());
+        assertFalse(client.selectChecks(new DBCheckSelectParam(DATABASE, SCHEMA, child)).isEmpty());
 
-        client.dropTable(DATABASE, SCHEMA, child);
-        client.dropTable(DATABASE, SCHEMA, parent);
+        client.dropTable(client.table(DATABASE, SCHEMA, child));
+        client.dropTable(client.table(DATABASE, SCHEMA, parent));
     }
 
     /**
@@ -238,7 +242,7 @@ public class PostgresqlClientContractIntegrationTest {
         assertNotNull(client.selectSequence(new DBSequenceSelectParam(DATABASE, SCHEMA, "seq_contract")));
         assertTrue(client.sequenceSize(DATABASE, SCHEMA) >= 1);
 
-        client.renameSequence(DATABASE, SCHEMA, "seq_contract", "seq_contract_renamed");
+        client.renameSequence(new DBRenameParam(DATABASE, SCHEMA, "seq_contract", "seq_contract_renamed"));
         assertNotNull(client.selectSequence(new DBSequenceSelectParam(DATABASE, SCHEMA, "seq_contract_renamed")));
         client.dropSequence(client.selectSequence(new DBSequenceSelectParam(DATABASE, SCHEMA, "seq_contract_renamed")));
 
@@ -247,12 +251,12 @@ public class PostgresqlClientContractIntegrationTest {
                 "CREATE TYPE " + SCHEMA + ".mood AS ENUM ('sad', 'ok', 'happy')");
         List<PostgresqlTypeDefinition> types = client.selectTypes(new DBTypeSelectParam(DATABASE, SCHEMA));
         assertTrue(types.toString(), types.stream().anyMatch(item -> "mood".equalsIgnoreCase(item.getName())));
-        assertTrue(client.existType(DATABASE, SCHEMA, "mood"));
+        assertTrue(client.existType(client.type(DATABASE, SCHEMA, "mood")));
         client.dropType(client.<PostgresqlTypeDefinition>selectTypes(new DBTypeSelectParam(DATABASE, SCHEMA)).stream()
                 .filter(item -> "mood".equalsIgnoreCase(item.getName()))
                 .findFirst()
                 .orElseThrow());
-        assertFalse(client.existType(DATABASE, SCHEMA, "mood"));
+        assertFalse(client.existType(client.type(DATABASE, SCHEMA, "mood")));
     }
 
     /**
@@ -275,9 +279,9 @@ public class PostgresqlClientContractIntegrationTest {
         assertNotNull(client.selectFunction(new DBFunctionSelectParam(DATABASE, SCHEMA, "contract_function")));
         assertFalse(client.selectFunctions(DATABASE, SCHEMA).isEmpty());
         assertTrue(client.functionSize(DATABASE, SCHEMA) >= 1);
-        String ddl = client.showCreateFunction(DATABASE, SCHEMA, "contract_function");
+        String ddl = client.showCreateFunction(client.function(DATABASE, SCHEMA, "contract_function"));
         assertTrue(ddl, ddl.toUpperCase().contains("FUNCTION"));
-        assertNotNull(client.listFunctionParam(DATABASE, SCHEMA, "contract_function"));
+        assertNotNull(client.listFunctionParam(new DBRoutineParamSelectParam(DATABASE, SCHEMA, "contract_function", "FUNCTION")));
 
         PostgresqlProcedure procedure = new PostgresqlProcedure();
         procedure.setDbName(DATABASE);
@@ -291,7 +295,7 @@ public class PostgresqlClientContractIntegrationTest {
         assertNotNull(client.selectProcedure(new DBProcedureSelectParam(DATABASE, SCHEMA, "contract_procedure")));
         assertFalse(client.selectProcedures(DATABASE, SCHEMA).isEmpty());
         assertTrue(client.procedureSize(DATABASE, SCHEMA) >= 1);
-        assertNotNull(client.listProcedureParam(DATABASE, SCHEMA, "contract_procedure"));
+        assertNotNull(client.listProcedureParam(new DBRoutineParamSelectParam(DATABASE, SCHEMA, "contract_procedure", "PROCEDURE")));
 
         client.dropProcedure(client.selectProcedure(new DBProcedureSelectParam(DATABASE, SCHEMA, "contract_procedure")));
         client.dropFunction(client.selectFunction(new DBFunctionSelectParam(DATABASE, SCHEMA, "contract_function")));
@@ -310,7 +314,7 @@ public class PostgresqlClientContractIntegrationTest {
         assertTrue("insertBatch result=" + result, result >= 2);
         String count = client.queryString(DATABASE, SCHEMA, "SELECT COUNT(*) FROM " + SCHEMA + "." + tableName);
         assertTrue(count, "2".equals(count));
-        client.dropTable(DATABASE, SCHEMA, tableName);
+        client.dropTable(client.table(DATABASE, SCHEMA, tableName));
     }
 
     /**
@@ -322,16 +326,16 @@ public class PostgresqlClientContractIntegrationTest {
     @Test
     public void missingObjectsReturnNull() {
         String absent = "contract_absent";
-        assertNull(client.selectTable(DATABASE, SCHEMA, absent));
+        assertNull(client.selectTable(client.tableParam(DATABASE, SCHEMA, absent)));
         assertNull(client.selectView(new DBViewSelectParam(DATABASE, SCHEMA, absent)));
         assertNull(client.selectSequence(new DBSequenceSelectParam(DATABASE, SCHEMA, absent)));
         assertNull(client.selectFunction(new DBFunctionSelectParam(DATABASE, SCHEMA, absent)));
         assertNull(client.selectProcedure(new DBProcedureSelectParam(DATABASE, SCHEMA, absent)));
 
-        assertFalse(client.existView(DATABASE, SCHEMA, absent));
-        assertFalse(client.existIndex(DATABASE, SCHEMA, absent));
-        assertFalse(client.existType(DATABASE, SCHEMA, absent));
-        assertFalse(client.existTrigger(DATABASE, SCHEMA, absent));
+        assertFalse(client.existView(client.view(DATABASE, SCHEMA, absent)));
+        assertFalse(client.existIndex(client.index(DATABASE, SCHEMA, absent)));
+        assertFalse(client.existType(client.type(DATABASE, SCHEMA, absent)));
+        assertFalse(client.existTrigger(client.trigger(DATABASE, SCHEMA, absent)));
     }
 
     /**
@@ -345,14 +349,14 @@ public class PostgresqlClientContractIntegrationTest {
                 "INSERT INTO " + SCHEMA + "." + tableName + " (id, name) VALUES (1, 'a')",
                 "INSERT INTO " + SCHEMA + "." + tableName + " (id, name) VALUES (2, 'b')"), false);
 
-        String cloneName = client.cloneTable(DATABASE, SCHEMA, tableName, "contract_clone_dst", true);
+        String cloneName = client.cloneTable(new DBCloneParam(DATABASE, SCHEMA, tableName, "contract_clone_dst", true));
         assertEquals("contract_clone_dst", cloneName);
-        assertNotNull(client.selectTable(DATABASE, SCHEMA, cloneName));
+        assertNotNull(client.selectTable(client.tableParam(DATABASE, SCHEMA, cloneName)));
         assertEquals("2", client.queryString(DATABASE, SCHEMA,
                 "SELECT COUNT(*) FROM " + SCHEMA + "." + cloneName));
 
-        client.dropTable(DATABASE, SCHEMA, cloneName);
-        client.dropTable(DATABASE, SCHEMA, tableName);
+        client.dropTable(client.table(DATABASE, SCHEMA, cloneName));
+        client.dropTable(client.table(DATABASE, SCHEMA, tableName));
     }
 
     /**
@@ -395,7 +399,7 @@ public class PostgresqlClientContractIntegrationTest {
         functionParam.setFunction(function);
         client.createFunction(functionParam);
 
-        client.cloneFunction(DATABASE, SCHEMA, "contract_fn_src", "contract_fn_dst");
+        client.cloneFunction(new DBRenameParam(DATABASE, SCHEMA, "contract_fn_src", "contract_fn_dst"));
         assertNotNull(client.selectFunction(new DBFunctionSelectParam(DATABASE, SCHEMA, "contract_fn_dst")));
         assertEquals("7", client.queryString(DATABASE, SCHEMA, "SELECT " + SCHEMA + ".contract_fn_dst()"));
 
@@ -408,7 +412,7 @@ public class PostgresqlClientContractIntegrationTest {
         procedureParam.setProcedure(procedure);
         client.createProcedure(procedureParam);
 
-        client.cloneProcedure(DATABASE, SCHEMA, "contract_proc_src", "contract_proc_dst");
+        client.cloneProcedure(new DBRenameParam(DATABASE, SCHEMA, "contract_proc_src", "contract_proc_dst"));
         assertNotNull(client.selectProcedure(new DBProcedureSelectParam(DATABASE, SCHEMA, "contract_proc_dst")));
 
         client.dropProcedure(client.selectProcedure(new DBProcedureSelectParam(DATABASE, SCHEMA, "contract_proc_dst")));
@@ -427,14 +431,14 @@ public class PostgresqlClientContractIntegrationTest {
         client.executeIndexSql(DATABASE, SCHEMA, List.of(
                 "CREATE INDEX idx_contract_two_level ON " + SCHEMA + "." + tableName + " (name)"));
 
-        List<PostgresqlIndex> byTable = client.selectIndexes(DATABASE, SCHEMA, tableName);
+        List<PostgresqlIndex> byTable = client.selectIndexes(client.indexesParam(DATABASE, SCHEMA, tableName));
         List<PostgresqlIndex> byParam = client.selectIndexes(new DBIndexSelectParam(DATABASE, SCHEMA, "idx_contract_two_level"));
         assertEquals(1, byTable.size());
         assertEquals(byTable.get(0).getName(), byParam.get(0).getName());
         assertEquals(tableName, byTable.get(0).getTableName());
 
         { DBIndex t = new DBIndexBase(client.getDialect()); t.setDbName(DATABASE); t.setSchema(SCHEMA); t.setName("idx_contract_two_level"); t.setTableName(tableName); client.dropIndex(t); }
-        client.dropTable(DATABASE, SCHEMA, tableName);
+        client.dropTable(client.table(DATABASE, SCHEMA, tableName));
     }
 
     /**

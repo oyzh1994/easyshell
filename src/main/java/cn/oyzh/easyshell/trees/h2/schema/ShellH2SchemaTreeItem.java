@@ -39,6 +39,7 @@ import javafx.scene.control.TreeItem;
 
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 
 /**
  * H2 模式节点。
@@ -217,7 +218,7 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
 
     @Override
     public H2Table selectTable(String tableName) {
-        return this.client().selectTable(this.dbName(), this.schema(), tableName);
+        return this.client().selectTable(this.client().tableParam(this.dbName(), this.schema(), tableName));
     }
 
     // 旧实现：已由 ShellDBSchemaTarget/ShellDBSchemaTreeItem 的模板方法统一，原文注释保留待清理

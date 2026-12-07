@@ -51,6 +51,9 @@ import javafx.scene.control.TreeItem;
 
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
+import cn.oyzh.fx.db.param.DBTypeSelectParam;
 
 //import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 
@@ -624,7 +627,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
 
     @Override
     public PostgresqlTable selectTable(String tableName) {
-        return this.client().selectTable(this.dbName(), this.schema(), tableName);
+        return this.client().selectTable(this.client().tableParam(this.dbName(), this.schema(), tableName));
     }
 
     // 旧实现：已由 ShellDBSchemaTarget/ShellDBSchemaTreeItem 的模板方法统一，原文注释保留待清理

@@ -34,6 +34,7 @@ import cn.oyzh.fx.db.record.DBRecordData;
 import java.util.ArrayList;
 import java.util.List;
 import cn.oyzh.fx.db.param.DBTypeSelectParam;
+import cn.oyzh.fx.db.param.DBObjectParam;
 
 /**
  * Oracle数据传输处理器
@@ -243,7 +244,10 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
      */
     private void dropTargetType(String typeName) throws Exception {
         if (this.targetClient.existObject(this.targetSchema, typeName, "TYPE")) {
-            this.targetClient.dropTypeIfExists(null, this.targetSchema, typeName, "TYPE", true);
+            var dropType = this.targetClient.type(null, this.targetSchema, typeName);
+            dropType.setObjectType("TYPE");
+            dropType.setCascade(true);
+            this.targetClient.dropTypeIfExists(dropType);
             this.message("Drop Type " + typeName);
         } else {
             this.message("Skip Drop Type " + typeName);
@@ -541,7 +545,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
      */
     private void dropTargetObject(String objectType, String objectName, String objectLabel) throws Exception {
         if (this.targetClient.existObject(this.targetSchema, objectName, objectType)) {
-            this.targetClient.dropObjectIfExists(null, this.targetSchema, objectName, objectType);
+            this.targetClient.dropObjectIfExists(new DBObjectParam(null, this.targetSchema, objectName, objectType, false));
             this.message("Drop " + objectLabel + " " + objectName);
         } else {
             this.message("Skip Drop " + objectLabel + " " + objectName);

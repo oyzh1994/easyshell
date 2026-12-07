@@ -349,7 +349,7 @@ public class ShellSqlServerTableDesignTabController extends ParentTabController 
                     }
                 }
                 this.dbItem.createTable(param);
-                this.table = this.dbItem.client().selectTableSimple(this.dbItem.dbName(), this.schema(), tableName);
+                this.table = this.dbItem.client().selectTableSimple(this.dbItem.client().tableParam(this.dbItem.dbName(), this.schema(), tableName, false));
                 this.dbItem.getTableTypeChild().addTable(table);
             } else {// 修改表
                 DBTableAlertParam<?> param = this.initAlertParam();
@@ -426,7 +426,7 @@ public class ShellSqlServerTableDesignTabController extends ParentTabController 
     private TableDesignSnapshot loadSnapshot() {
         String schema = this.dbItem.schema();
         String tableName = this.table.getName();
-        SqlServerTable currentTable = this.dbItem.client().selectTableSimple(this.dbItem.dbName(), schema, tableName);
+        SqlServerTable currentTable = this.dbItem.client().selectTableSimple(this.dbItem.client().tableParam(this.dbItem.dbName(), schema, tableName, false));
         List<SqlServerColumn> columns = this.dbItem.columns(tableName);
         List<SqlServerIndex> indexes = this.dbItem.indexes(tableName);
         List<SqlServerForeignKey> foreignKeys = this.dbItem.foreignKeys(tableName);

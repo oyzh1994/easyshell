@@ -47,29 +47,23 @@ import cn.oyzh.easyshell.util.db.ShellSequenceUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2ComplexValueUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2DataUtil;
 import cn.oyzh.easyshell.util.driver.ShellDriverReflectionUtil;
-import cn.oyzh.fx.db.check.DBChecks;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDatabase;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFeature;
-import cn.oyzh.fx.db.foreignKey.DBForeignKeys;
-import cn.oyzh.fx.db.routine.DBFunction;
-import cn.oyzh.fx.db.index.DBIndexs;
 import cn.oyzh.fx.db.DBName;
-import cn.oyzh.fx.db.routine.DBProcedure;
 import cn.oyzh.fx.db.DBSchema;
-import cn.oyzh.fx.db.sequence.DBSequence;
-import cn.oyzh.fx.db.table.DBTable;
-import cn.oyzh.fx.db.trigger.DBTrigger;
-import cn.oyzh.fx.db.trigger.DBTriggers;
-import cn.oyzh.fx.db.type.DBType;
-import cn.oyzh.fx.db.view.DBView;
+import cn.oyzh.fx.db.check.DBChecks;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.conn.DBConnConfig;
 import cn.oyzh.fx.db.conn.DBConnManager;
+import cn.oyzh.fx.db.foreignKey.DBForeignKeys;
+import cn.oyzh.fx.db.index.DBIndex;
+import cn.oyzh.fx.db.index.DBIndexs;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.param.DBCheckSelectParam;
+import cn.oyzh.fx.db.param.DBCloneParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
@@ -83,6 +77,8 @@ import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
+import cn.oyzh.fx.db.param.DBRenameParam;
+import cn.oyzh.fx.db.param.DBRoutineParamSelectParam;
 import cn.oyzh.fx.db.param.DBSequenceAlertParam;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 import cn.oyzh.fx.db.param.DBSequenceSelectParam;
@@ -97,10 +93,18 @@ import cn.oyzh.fx.db.param.DBViewSelectParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.record.DBRecordFilter;
+import cn.oyzh.fx.db.routine.DBFunction;
+import cn.oyzh.fx.db.routine.DBProcedure;
+import cn.oyzh.fx.db.sequence.DBSequence;
 import cn.oyzh.fx.db.sql.DBDb2Pagination;
 import cn.oyzh.fx.db.sql.DBSqlParser;
+import cn.oyzh.fx.db.table.DBTable;
+import cn.oyzh.fx.db.trigger.DBTrigger;
+import cn.oyzh.fx.db.trigger.DBTriggers;
+import cn.oyzh.fx.db.type.DBType;
 import cn.oyzh.fx.db.util.DBDataUtil;
 import cn.oyzh.fx.db.util.DBUtil;
+import cn.oyzh.fx.db.view.DBView;
 import cn.oyzh.ssh.domain.SSHConnect;
 import cn.oyzh.ssh.jump.SSHJumpForwarder;
 import javafx.beans.property.ObjectProperty;
@@ -686,10 +690,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     // ===== 表 =====
 
     @Override
-    public Db2Table selectTable(DBTableSelectParam param) {
+    public Db2Table selectTable(DBTableSelectParam entry) {
+            String schema = entry.getSchema();
+            String tableName = entry.getTableName();
         try {
-            String schema = param.getSchema();
-            String tableName = param.getTableName();
             Db2Table table = new Db2Table();
             table.setSchema(schema);
             table.setName(tableName);
@@ -724,7 +728,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             }
             IOUtil.close(resultSet);
             IOUtil.close(statement);
-            if (param.isFull()) {
+            if (entry.isFull()) {
                 table.setCreateDefinition(ShellDb2Helper.getTableDefinition(connection, schema, tableName));
             }
             // 对象不存在时返回 null，避免上层把空对象当成已存在
@@ -739,10 +743,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public List<Db2Table> selectTables(DBTableSelectParam param) {
+    public List<Db2Table> selectTables(DBTableSelectParam entry) {
+            String schema = entry.getSchema();
+            String tableNameFilter = entry.getTableName();
         try {
-            String schema = param.getSchema();
-            String tableNameFilter = param.getTableName();
             List<Db2Table> tables = new ArrayList<>();
             Connection connection = this.connection(null, schema);
             StringBuilder sql = new StringBuilder("""
@@ -783,7 +787,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             }
             IOUtil.close(resultSet);
             IOUtil.close(statement);
-            if (param.isFull()) {
+            if (entry.isFull()) {
                 for (Db2Table table : tables) {
                     table.setCreateDefinition(ShellDb2Helper.getTableDefinition(
                             connection, schema, table.getName()));
@@ -853,7 +857,11 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void renameTable(String database, String schema, String oldTableName, String newTableName) {
+    public void renameTable(DBRenameParam entry) {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        String oldTableName = entry.getName();
+        String newTableName = entry.getNewName();
         schema = this.scopeOf(database, schema);
         Connection connection = null;
         try {
@@ -897,7 +905,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                     schema, oldTableName, dependentViews);
             List<Db2OwnedForeignKey> outboundForeignKeys = this.ownedForeignKeys(schema, oldTableName);
             List<Db2OwnedForeignKey> inboundForeignKeys = this.inboundForeignKeys(schema, oldTableName);
-            List<Db2Check> checks = this.selectChecks(null, schema, oldTableName);
+            List<Db2Check> checks = this.selectChecks(new DBCheckSelectParam(null, schema, oldTableName));
 
             try (Statement statement = connection.createStatement()) {
                 for (Db2Trigger trigger : dependentTriggers) {
@@ -1114,7 +1122,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @return 外键
      */
     private List<Db2OwnedForeignKey> ownedForeignKeys(String schema, String tableName) {
-        return this.<Db2ForeignKey>selectForeignKeys(null, schema, tableName).stream()
+        return this.selectForeignKeys(new DBForeignKeySelectParam(null, schema, tableName)).stream()
                 .map(foreignKey -> new Db2OwnedForeignKey(tableName, foreignKey))
                 .toList();
     }
@@ -1129,7 +1137,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     private List<Db2OwnedForeignKey> inboundForeignKeys(String schema, String tableName) {
         List<Db2OwnedForeignKey> result = new ArrayList<>();
         for (String childTable : this.selectForeignKeyTables(null, schema)) {
-            for (Db2ForeignKey foreignKey : this.<Db2ForeignKey>selectForeignKeys(null, schema, childTable)) {
+            for (Db2ForeignKey foreignKey : this.selectForeignKeys(new DBForeignKeySelectParam(null, schema, childTable))) {
                 if (StringUtil.equalsIgnoreCase(foreignKey.getReferencedDatabase(), schema)
                         && StringUtil.equalsIgnoreCase(
                         foreignKey.getReferencedTable(), tableName)) {
@@ -1226,20 +1234,24 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public String cloneTable(String dbName, String schema, String tableName, String newTableName, boolean includeRecord) {
+    public String cloneTable(DBCloneParam entry) {
+        String schema = entry.getSchema();
+        boolean includeRecord = entry.isIncludeRecord();
+        String tableName = entry.getName();
+        String newTableName = entry.getNewName();
         // DB2 LUW 的对象名最大长度为 128 字符
         newTableName = cloneObjectName(newTableName, "", 128);
         String cloneSuffix = DBUtil.genCloneName();
         Connection connection = null;
         boolean cloneCreated = false;
         // 查询检查
-        List<Db2Check> checks = this.selectChecks(null, schema, tableName);
+        List<Db2Check> checks = this.selectChecks(new DBCheckSelectParam(null, schema, tableName));
         // 查询触发器
         List<Db2Trigger> triggers = this.selectTriggers(DBTriggerSelectParam.of(null, schema, tableName));
-        List<Db2Index> indexes = this.selectIndexes(null, schema, tableName);
+        List<Db2Index> indexes = this.selectIndexes(this.indexesParam(null, schema, tableName));
         // 查询外键
-        List<Db2ForeignKey> foreignKeys = this.selectForeignKeys(null, schema, tableName);
-        Db2Table sourceTable = this.selectTableSimple(null, schema, tableName);
+        List<Db2ForeignKey> foreignKeys = this.selectForeignKeys(new DBForeignKeySelectParam(null, schema, tableName));
+        Db2Table sourceTable = this.selectTableSimple(this.tableParam(null, schema, tableName, false));
         DBColumns<Db2Column> sourceColumns = new DBColumns<>(this.selectColumns(
                 new DBColumnSelectParam(schema, schema, tableName)));
         checks = ShellDb2Client.filterCloneChecksReferencingGeneratedColumns(
@@ -1280,7 +1292,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         try {
             connection = this.connection(null, schema);
             // 克隆基本的表结构
-            String sql = this.showCreateTable(null, schema, tableName);
+            String sql = this.showCreateTable(this.table(null, schema, tableName));
             sql = sql.replace(DBUtil.wrap(schema, tableName, this.getDialect()), DBUtil.wrap(schema, newTableName, this.getDialect()));
             sql = renameNestedTableStores(sql, cloneSuffix, this.getDialect());
             sql = renameTableConstraints(sql, cloneSuffix, this.getDialect());
@@ -1705,7 +1717,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void clearTable(String database, String schema, String tableName) {
+    public void clearTable(DBTable object) {
+        String database = object.getDbName();
+        String schema = object.getSchema();
+        String tableName = object.getName();
         schema = this.scopeOf(database, schema);
         try {
             Statement statement = this.connection(database, schema).createStatement();
@@ -1720,7 +1735,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void truncateTable(String database, String schema, String tableName) {
+    public void truncateTable(DBTable object) {
+        String database = object.getDbName();
+        String schema = object.getSchema();
+        String tableName = object.getName();
         schema = this.scopeOf(database, schema);
         try {
             Statement statement = this.connection(database, schema).createStatement();
@@ -1736,7 +1754,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void dropTable(String database, String schema, String tableName) {
+    public void dropTable(DBTable object) {
+        String database = object.getDbName();
+        String schema = object.getSchema();
+        String tableName = object.getName();
         schema = this.scopeOf(database, schema);
         try {
             Statement statement = this.connection(database, schema).createStatement();
@@ -1880,11 +1901,11 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     // ===== 视图 =====
 
     @Override
-    public Db2View selectView(DBViewSelectParam param) {
+    public Db2View selectView(DBViewSelectParam entry) {
+            String schema = entry.getSchema();
+            String viewName = entry.getViewName();
+            String definitionColumn = entry.isFull() ? "V.TEXT AS DEFINITION" : "NULL AS DEFINITION";
         try {
-            String schema = param.getSchema();
-            String viewName = param.getViewName();
-            String definitionColumn = param.isFull() ? "V.TEXT AS DEFINITION" : "NULL AS DEFINITION";
             String sql = """
                     SELECT
                         V.VIEWNAME AS VIEW_NAME,
@@ -1919,7 +1940,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             while (resultSet.next()) {
                 found = true;
                 String name = resultSet.getString("VIEW_NAME");
-                String definition = param.isFull()
+                String definition = entry.isFull()
                         ? ShellDb2Helper.stripViewReadOnlyClause(resultSet.getString("DEFINITION"))
                         : "";
                 definition = normalizeViewQueryDefinition(definition);
@@ -1933,7 +1954,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             // 关闭连接和释放资源
             IOUtil.close(resultSet);
             IOUtil.close(statement);
-            if (param.isFull()) {
+            if (entry.isFull()) {
                 String createDefinition = ShellDb2Helper.getViewDefinition(connection, schema, viewName);
                 String readOnly = ShellDb2Helper.getViewReadOnly(connection, schema, viewName);
                 if (readOnly == null) {
@@ -1954,12 +1975,12 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public List<Db2View> selectViews(DBViewSelectParam param) {
+    public List<Db2View> selectViews(DBViewSelectParam entry) {
+            String schema = entry.getSchema();
+            String viewName = entry.getViewName();
         try {
-            String schema = param.getSchema();
-            String viewName = param.getViewName();
             List<Db2View> list = new ArrayList<>();
-            String definitionColumn = param.isFull() ? "V.TEXT AS DEFINITION" : "NULL AS DEFINITION";
+            String definitionColumn = entry.isFull() ? "V.TEXT AS DEFINITION" : "NULL AS DEFINITION";
             String sql = """
                     SELECT
                         V.VIEWNAME AS VIEW_NAME,
@@ -1995,7 +2016,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             while (resultSet.next()) {
                 Db2View view = new Db2View();
                 String name = resultSet.getString("VIEW_NAME");
-                String definition = param.isFull()
+                String definition = entry.isFull()
                         ? ShellDb2Helper.stripViewReadOnlyClause(resultSet.getString("DEFINITION"))
                         : "";
                 String tableComment = resultSet.getString("TABLE_COMMENT");
@@ -2009,7 +2030,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             // 关闭连接和释放资源
             IOUtil.close(resultSet);
             IOUtil.close(statement);
-            if (param.isFull()) {
+            if (entry.isFull()) {
                 for (Db2View view : list) {
                     String name = view.getName();
                     String createDefinition = ShellDb2Helper.getViewDefinition(connection, schema, name);
@@ -2300,7 +2321,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public boolean existView(String database, String schema, String viewName) {
+    public boolean existView(DBView object) {
+        String database = object.getDbName();
+        String schema = object.getSchema();
+        String viewName = object.getName();
         boolean result;
         try {
             String sql = "SELECT COUNT(*) FROM SYSCAT.VIEWS WHERE VIEWSCHEMA = ? AND VIEWNAME = ?";
@@ -2493,11 +2517,15 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void renameView(String database, String schema, String oldViewName, String newViewName) {
+    public void renameView(DBRenameParam entry) {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        String oldViewName = entry.getName();
+        String newViewName = entry.getNewName();
         schema = this.scopeOf(database, schema);
         try {
             // 查询
-            Db2View view = this.selectView(null, schema, oldViewName);
+            Db2View view = this.selectView(this.viewParam(null, schema, oldViewName));
             view.setName(newViewName);
             Db2CreateViewParam param = new Db2CreateViewParam(view);
             param.setSchema(schema);
@@ -2514,9 +2542,12 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void cloneView(String dbName, String schema, String viewName, String newViewName) {
+    public void cloneView(DBCloneParam entry) {
+        String schema = entry.getSchema();
+        String viewName = entry.getName();
+        String newViewName = entry.getNewName();
         try {
-            Db2View source = this.selectView(null, schema, viewName);
+            Db2View source = this.selectView(this.viewParam(null, schema, viewName));
             Db2View clone = new Db2View();
             clone.setSchema(schema);
             clone.setName(newViewName);
@@ -2534,8 +2565,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 
     @Override
     public void dropView(DBView view) {
+        String sql = "DROP VIEW " + DBUtil.wrap(view.getSchema(), view.getName(), this.getDialect());
         try {
-            String sql = "DROP VIEW " + DBUtil.wrap(view.getSchema(), view.getName(), this.getDialect());
             Statement statement = this.connection(view.getDbName(), view.getSchema()).createStatement();
             this.printSql(sql);
             statement.executeUpdate(sql);
@@ -3031,7 +3062,9 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public List<String> selectPrimaryKeys(String dbName, String schema, String tableName) {
+    public List<String> selectPrimaryKeys(DBTable object) {
+        String schema = object.getSchema();
+        String tableName = object.getName();
         try {
             Connection connection = this.connection(null, schema);
             String sql = "SELECT CONSTNAME AS CONSTRAINT_NAME FROM SYSCAT.TABCONST"
@@ -3155,7 +3188,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
     */
     @Override
-    public String selectIndexDefinition(String database, String schema, String indexName) {
+    public String selectIndexDefinition(DBIndex object) {
+        String database = object.getDbName();
+        String schema = object.getSchema();
+        String indexName = object.getName();
         schema = this.scopeOf(database, schema);
         try {
             Connection connection = this.connection(database, schema);
@@ -3345,7 +3381,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public boolean existTrigger(String database, String schema, String triggerName) {
+    public boolean existTrigger(DBTrigger trigger) {
+        String database = trigger.getDbName();
+        String schema = trigger.getSchema();
+        String triggerName = trigger.getName();
         String scope = this.scopeOf(database, schema);
         return !this.selectTriggers(new DBTriggerSelectParam(scope, scope, triggerName)).isEmpty();
     }
@@ -3355,7 +3394,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         String database = trigger.getDbName();
         String schema = trigger.getSchema();
         String triggerName = trigger.getName();
-        String tableName = trigger.getTableName();
         String scope = this.scopeOf(database, schema);
         String sql = "DROP TRIGGER " + DBUtil.wrap(scope, triggerName, this.getDialect());
         this.executeTriggerSql(null, scope, List.of(sql));
@@ -3424,7 +3462,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public boolean existType(String database, String schema, String typeName) {
+    public boolean existType(DBType object) {
+        String database = object.getDbName();
+        String schema = object.getSchema();
+        String typeName = object.getName();
         String scope = this.scopeOf(database, schema);
         return !this.selectTypes(new DBTypeSelectParam(scope, scope, typeName)).isEmpty();
     }
@@ -3447,8 +3488,12 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void renameType(String dbName, String schema, String oldName, String newName) {
-        String definition = this.showCreateType(dbName, schema, oldName);
+    public void renameType(DBRenameParam entry) {
+        String dbName = entry.getDbName();
+        String schema = entry.getSchema();
+        String oldName = entry.getName();
+        String newName = entry.getNewName();
+        String definition = this.showCreateType(this.type(dbName, schema, oldName));
         if (StringUtil.isBlank(definition)) {
             throw new ShellException("Type definition not found: " + oldName);
         }
@@ -3472,8 +3517,12 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void cloneType(String dbName, String schema, String oldName, String newName) {
-        String definition = this.showCreateType(dbName, schema, oldName);
+    public void cloneType(DBCloneParam entry) {
+        String dbName = entry.getDbName();
+        String schema = entry.getSchema();
+        String newName = entry.getNewName();
+        String oldName = entry.getName();
+        String definition = this.showCreateType(this.type(dbName, schema, oldName));
         if (StringUtil.isBlank(definition)) {
             throw new ShellException("Type definition not found: " + oldName);
         }
@@ -3489,7 +3538,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public String showCreateType(String database, String schema, String typeName) {
+    public String showCreateType(DBType object) {
+        String database = object.getDbName();
+        String schema = object.getSchema();
+                String typeName = object.getName();
         // 复用已有的完整类型查询，避免重复拼装DDL
         for (Db2TypeDefinition type : this.selectTypes(new DBTypeSelectParam(database, schema))) {
             if (StringUtil.equalsIgnoreCase(type.getName(), typeName)) {
@@ -3636,7 +3688,9 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public boolean existAutoIncrement(String dbName, String schema, String tableName) {
+    public boolean existAutoIncrement(DBTable object) {
+        String schema = object.getSchema();
+        String tableName = object.getName();
         try {
             Connection connection = this.connection(null, schema);
             boolean exist = false;
@@ -3720,10 +3774,14 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void renameSequence(String database, String schema, String oldSequenceName, String newSequenceName) {
+    public void renameSequence(DBRenameParam entry) {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        String oldSequenceName = entry.getName();
+        String newSequenceName = entry.getNewName();
         schema = this.scopeOf(database, schema);
         try {
-            this.cloneSequence(database, schema, oldSequenceName, newSequenceName);
+            this.cloneSequence(new DBCloneParam(database, schema, oldSequenceName, newSequenceName, false));
             Db2Sequence sequence = new Db2Sequence();
             sequence.setSchema(schema);
             sequence.setName(oldSequenceName);
@@ -3735,8 +3793,12 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void cloneSequence(String database, String schema, String sequenceName, String newSequenceName) {
-        String sql = this.showCreateSequence(null, schema, sequenceName);
+    public void cloneSequence(DBCloneParam entry) {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        String sequenceName = entry.getName();
+        String newSequenceName = entry.getNewName();
+        String sql = this.showCreateSequence(this.sequence(null, schema, sequenceName));
         try {
             sql = sql.replace("SEQUENCE " + DBUtil.wrap(sequenceName, this.getDialect()), "SEQUENCE " + DBUtil.wrap(newSequenceName, this.getDialect()));
             sql = sql.replace("SEQUENCE " + DBUtil.wrap(schema, sequenceName, this.getDialect()), "SEQUENCE " + DBUtil.wrap(schema, newSequenceName, this.getDialect()));
@@ -3753,8 +3815,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 
     @Override
     public void dropSequence(DBSequence sequence) throws SQLException {
-        try {
             String sql = "DROP SEQUENCE " + DBUtil.wrap(sequence.getSchema(), sequence.getName(), this.getDialect());
+        try {
             this.printSql(sql);
             Statement statement = this.getConnManager().getConnection(sequence.getSchema()).createStatement();
             statement.executeUpdate(sql);
@@ -3811,10 +3873,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     // ===== 例程（函数/过程） =====
 
     @Override
-    public Db2Function selectFunction(DBFunctionSelectParam param) {
+    public Db2Function selectFunction(DBFunctionSelectParam entry) {
+            String schema = entry.getSchema();
+            String functionName = entry.getFunctionName();
         try {
-            String schema = param.getSchema();
-            String functionName = param.getFunctionName();
             String sql = """
                     SELECT
                         -- DB2 LUW 的 SYSCAT.ROUTINES 没有 AGGREGATE/PIPELINED 列，也不支持此类例程特性
@@ -3850,13 +3912,13 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 found = true;
                 String aggregate = resultSet.getString("AGGREGATE");
                 String pipelined = resultSet.getString("PIPELINED");
-                String createDefinition = param.isFull()
+                String createDefinition = entry.isFull()
                         ? ShellDb2Helper.getFunctionDefinition(connection, schema, functionName) : "";
                 String securityType = resultSet.getString("SECURITY_TYPE");
                 String deterministic = resultSet.getString("DETERMINISTIC");
                 String characteristic = "";
-                if (param.isFull()) {
-                    List<Db2RoutineParam> params = this.listRoutineParam(null, schema, functionName, "FUNCTION");
+                if (entry.isFull()) {
+                    List<Db2RoutineParam> params = this.listRoutineParam(new DBRoutineParamSelectParam(null, schema, functionName, "FUNCTION"));
                     function.setParams(params);
                 }
                 String definition = routineBody(createDefinition);
@@ -3877,7 +3939,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 if (StringUtil.isNotBlank(characteristic)) {
                     function.setCharacteristic(characteristic);
                 }
-                if (StringUtil.isBlank(securityType) && param.isFull()) {
+                if (StringUtil.isBlank(securityType) && entry.isFull()) {
                     securityType = this.parseSecurityType(createDefinition);
                 }
                 function.setSchema(schema);
@@ -3900,10 +3962,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public List<Db2Function> selectFunctions(DBFunctionSelectParam param) {
+    public List<Db2Function> selectFunctions(DBFunctionSelectParam entry) {
+            String schema = entry.getSchema();
+            String functionName = entry.getFunctionName();
         try {
-            String schema = param.getSchema();
-            String functionName = param.getFunctionName();
             List<Db2Function> list = new ArrayList<>();
             String sql = """
                     SELECT
@@ -3966,11 +4028,11 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             // 关闭连接和释放资源
             IOUtil.close(resultSet);
             IOUtil.close(statement);
-            if (param.isFull()) {
+            if (entry.isFull()) {
                 for (Db2Function function : list) {
                     String createDefinition = ShellDb2Helper.getFunctionDefinition(
                             connection, schema, function.getName());
-                    function.setParams(this.listRoutineParam(null, schema, function.getName(), "FUNCTION"));
+                    function.setParams(this.listRoutineParam(new DBRoutineParamSelectParam(null, schema, function.getName(), "FUNCTION")));
                     function.setDefinition(routineBody(createDefinition));
                     function.setCreateDefinition(createDefinition);
                     String characteristic = function.getCharacteristic();
@@ -4036,7 +4098,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 String deterministic = resultSet.getString("DETERMINISTIC");
                 StringBuilder characteristic = new StringBuilder();
                 if (param.isFull()) {
-                    List<Db2RoutineParam> params = this.listRoutineParam(null, schema, produceName, "PROCEDURE");
+                    List<Db2RoutineParam> params = this.listRoutineParam(new DBRoutineParamSelectParam(null, schema, produceName, "PROCEDURE"));
                     procedure.setParams(params);
                 }
                 String definition = routineBody(createDefinition);
@@ -4148,7 +4210,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 for (Db2Procedure procedure : list) {
                     String createDefinition = ShellDb2Helper.getProcedureDefinition(
                             connection, schema, procedure.getName());
-                    procedure.setParams(this.listRoutineParam(null, schema, procedure.getName(), "PROCEDURE"));
+                    procedure.setParams(this.listRoutineParam(new DBRoutineParamSelectParam(null, schema, procedure.getName(), "PROCEDURE")));
                     procedure.setDefinition(routineBody(createDefinition));
                     procedure.setCreateDefinition(createDefinition);
                     String characteristic = procedure.getCharacteristic();
@@ -4169,8 +4231,11 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public List<Db2RoutineParam> listRoutineParam(String database, String schema, String routineName,
-                                                   String routineType) throws Exception {
+    public List<Db2RoutineParam> listRoutineParam(DBRoutineParamSelectParam entry) throws Exception {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        String routineName = entry.getRoutineName();
+        String routineType = entry.getRoutineType();
         schema = this.scopeOf(database, schema);
         try {
             Connection connection = this.connection(null, schema);
@@ -4427,7 +4492,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         try {
             Db2Function function = (Db2Function) param.getFunction();
             if (function != null && StringUtil.isBlank(function.getReturnType())) {
-                Db2Function original = this.selectFunction(null, param.getSchema(), function.getName());
+                Db2Function original = this.selectFunction(this.functionParam(null, param.getSchema(), function.getName()));
                 if (original != null && StringUtil.isNotBlank(original.getReturnType())) {
                     function.setReturnParam(original.getReturnParam());
                 }
@@ -4463,10 +4528,14 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void renameFunction(String database, String schema, String oldFunctionName, String newFunctionName) {
+    public void renameFunction(DBRenameParam entry) {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        String oldFunctionName = entry.getName();
+        String newFunctionName = entry.getNewName();
         schema = this.scopeOf(database, schema);
         try {
-            this.cloneFunction(null, schema, oldFunctionName, newFunctionName);
+            this.cloneFunction(new DBRenameParam(null, schema, oldFunctionName, newFunctionName));
             Db2Function function = new Db2Function();
             function.setSchema(schema);
             function.setName(oldFunctionName);
@@ -4478,10 +4547,14 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void renameProcedure(String database, String schema, String oldProcedureName, String newProcedureName) {
+    public void renameProcedure(DBRenameParam entry) {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        String oldProcedureName = entry.getName();
+        String newProcedureName = entry.getNewName();
         schema = this.scopeOf(database, schema);
         try {
-            this.cloneProcedure(null, schema, oldProcedureName, newProcedureName);
+            this.cloneProcedure(new DBRenameParam(null, schema, oldProcedureName, newProcedureName));
             Db2Procedure procedure = new Db2Procedure();
             procedure.setSchema(schema);
             procedure.setName(oldProcedureName);
@@ -4493,8 +4566,11 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void cloneFunction(String dbName, String schema, String functionName, String newFunctionName) {
-        String sql = this.showCreateFunction(null, schema, functionName);
+    public void cloneFunction(DBRenameParam entry) {
+        String schema = entry.getSchema();
+        String newFunctionName = entry.getNewName();
+        String functionName = entry.getName();
+        String sql = this.showCreateFunction(this.function(null, schema, functionName));
         try {
             if (StringUtil.isBlank(sql)) {
                 throw new ShellException("Function definition is empty");
@@ -4512,8 +4588,11 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void cloneProcedure(String dbName, String schema, String procedureName, String newProcedureName) {
-        String sql = this.showCreateProcedure(null, schema, procedureName);
+    public void cloneProcedure(DBRenameParam entry) {
+        String schema = entry.getSchema();
+        String newProcedureName = entry.getNewName();
+        String procedureName = entry.getName();
+        String sql = this.showCreateProcedure(this.procedure(null, schema, procedureName));
         try {
             if (StringUtil.isBlank(sql)) {
                 throw new ShellException("Procedure definition is empty");
@@ -4532,8 +4611,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 
     @Override
     public void dropFunction(DBFunction function) throws Exception {
-        try {
             String sql = "DROP FUNCTION " + DBUtil.wrap(function.getSchema(), function.getName(), this.getDialect());
+        try {
             this.printSql(sql);
             Statement statement = this.connection(null, function.getSchema()).createStatement();
             statement.executeUpdate(sql);
@@ -4546,8 +4625,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 
     @Override
     public void dropProcedure(DBProcedure routine) throws Exception {
-        try {
             String sql = "DROP PROCEDURE " + DBUtil.wrap(routine.getSchema(), routine.getName(), this.getDialect());
+        try {
             this.printSql(sql);
             Statement statement = this.connection(null, routine.getSchema()).createStatement();
             statement.executeUpdate(sql);

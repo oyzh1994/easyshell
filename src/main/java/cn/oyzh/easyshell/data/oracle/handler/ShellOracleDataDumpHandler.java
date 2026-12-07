@@ -111,7 +111,7 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
             } else if (this.dumpType == 2) {
                 try {
                     this.dumpType();
-                    OracleTable table = this.dbClient.selectTable(null, this.schema, this.tableName);
+                    OracleTable table = this.dbClient.selectTable(this.dbClient.tableParam(null, this.schema, this.tableName));
                     this.dumpTable(table);
                     this.processedIncr();
                 } catch (Exception ex) {
@@ -313,7 +313,7 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
         for (OracleIndex index : indexes) {
             try {
                 this.checkInterrupt();
-                String definition = this.dbClient.selectIndexDefinition(null, this.schema, index.getName());
+                String definition = this.dbClient.selectIndexDefinition(this.dbClient.index(null, this.schema, index.getName()));
                 if (StringUtil.isBlank(definition)) {
                     continue;
                 }

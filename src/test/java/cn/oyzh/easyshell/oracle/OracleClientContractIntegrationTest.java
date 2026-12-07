@@ -53,6 +53,9 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.param.DBCloneParam;
+import cn.oyzh.fx.db.param.DBRenameParam;
+import cn.oyzh.fx.db.param.DBRoutineParamSelectParam;
 
 /**
  * Oracle 客户端契约集成测试。
@@ -158,25 +161,24 @@ public class OracleClientContractIntegrationTest {
         String tableName = "CONTRACT_TABLE";
         this.client.createTable(this.table(tableName, "ID", "NAME"));
 
-        assertNotNull(this.client.selectTable(null, this.schema, tableName));
+        assertNotNull(this.client.selectTable(this.client.tableParam(null, this.schema, tableName)));
         assertTrue(this.client.selectTablesSimple(null, this.schema).stream()
                 .anyMatch(item -> tableName.equalsIgnoreCase(item.getName())));
         assertFalse(this.client.selectColumns(new DBColumnSelectParam(null, this.schema, tableName)).isEmpty());
 
-        String ddl = this.client.showCreateTable(null, this.schema, tableName);
+        String ddl = this.client.showCreateTable(this.client.table(null, this.schema, tableName));
         assertTrue(ddl, ddl.toUpperCase().contains("CREATE TABLE"));
 
-        this.client.renameTable(null, this.schema, tableName, "CONTRACT_TABLE_RENAMED");
-        assertNotNull(this.client.selectTable(null, this.schema, "CONTRACT_TABLE_RENAMED"));
+        this.client.renameTable(new DBRenameParam(null, this.schema, tableName, "CONTRACT_TABLE_RENAMED"));
+        assertNotNull(this.client.selectTable(this.client.tableParam(null, this.schema, "CONTRACT_TABLE_RENAMED")));
 
-        String cloneName = this.client.cloneTable(null, this.schema,
-                "CONTRACT_TABLE_RENAMED", "CONTRACT_TABLE_CLONE", false);
+        String cloneName = this.client.cloneTable(new DBCloneParam(null, this.schema, "CONTRACT_TABLE_RENAMED", "CONTRACT_TABLE_CLONE", false));
         assertNotNull(cloneName);
-        assertNotNull(this.client.selectTable(null, this.schema, cloneName));
+        assertNotNull(this.client.selectTable(this.client.tableParam(null, this.schema, cloneName)));
 
         assertTrue(this.client.tableSize(null, this.schema) >= 1);
-        this.client.dropTable(null, this.schema, cloneName);
-        this.client.dropTable(null, this.schema, "CONTRACT_TABLE_RENAMED");
+        this.client.dropTable(this.client.table(null, this.schema, cloneName));
+        this.client.dropTable(this.client.table(null, this.schema, "CONTRACT_TABLE_RENAMED"));
     }
 
     /**
@@ -194,21 +196,21 @@ public class OracleClientContractIntegrationTest {
         this.client.createView(new DBViewCreateParam<>(view));
 
         assertNotNull(this.client.selectView(new DBViewSelectParam(null, this.schema, "CONTRACT_VIEW")));
-        assertTrue(this.client.existView(null, this.schema, "CONTRACT_VIEW"));
+        assertTrue(this.client.existView(this.client.view(null, this.schema, "CONTRACT_VIEW")));
         assertFalse(this.client.viewColumns(new DBColumnSelectParam(null, this.schema, "CONTRACT_VIEW")).isEmpty());
         assertTrue(this.client.viewSize(null, this.schema) >= 1);
-        String ddl = this.client.showCreateView(null, this.schema, "CONTRACT_VIEW");
+        String ddl = this.client.showCreateView(this.client.view(null, this.schema, "CONTRACT_VIEW"));
         assertTrue(ddl, ddl.toUpperCase().contains("VIEW"));
 
-        this.client.renameView(null, this.schema, "CONTRACT_VIEW", "CONTRACT_VIEW_RENAMED");
+        this.client.renameView(new DBRenameParam(null, this.schema, "CONTRACT_VIEW", "CONTRACT_VIEW_RENAMED"));
         assertNotNull(this.client.selectView(new DBViewSelectParam(null, this.schema, "CONTRACT_VIEW_RENAMED")));
 
-        this.client.cloneView(null, this.schema, "CONTRACT_VIEW_RENAMED", "CONTRACT_VIEW_CLONE");
+        this.client.cloneView(new DBCloneParam(null, this.schema, "CONTRACT_VIEW_RENAMED", "CONTRACT_VIEW_CLONE", false));
         assertNotNull(this.client.selectView(new DBViewSelectParam(null, this.schema, "CONTRACT_VIEW_CLONE")));
 
         this.client.dropView(this.client.selectView(new DBViewSelectParam(null, this.schema, "CONTRACT_VIEW_CLONE")));
         this.client.dropView(this.client.selectView(new DBViewSelectParam(null, this.schema, "CONTRACT_VIEW_RENAMED")));
-        this.client.dropTable(null, this.schema, tableName);
+        this.client.dropTable(this.client.table(null, this.schema, tableName));
     }
 
     /**
@@ -227,27 +229,27 @@ public class OracleClientContractIntegrationTest {
         this.client.executeIndexSql(null, this.schema, List.of(
                 "CREATE INDEX \"" + this.schema + "\".\"" + indexName + "\" ON \""
                         + this.schema + "\".\"" + tableName + "\" (\"NAME\")"));
-        assertTrue(this.client.existIndex(null, this.schema, indexName));
+        assertTrue(this.client.existIndex(this.client.index(null, this.schema, indexName)));
         assertFalse(this.client.selectIndexes(new DBIndexSelectParam(null, this.schema, indexName)).isEmpty());
-        assertNotNull(this.client.selectIndexDefinition(null, this.schema, indexName));
+        assertNotNull(this.client.selectIndexDefinition(this.client.index(null, this.schema, indexName)));
         assertFalse(this.client.indexes(null, this.schema, tableName).isEmpty());
 
         this.client.executeSqlSimple(null, this.schema,
                 "CREATE OR REPLACE TRIGGER \"" + this.schema + "\".\"" + triggerName + "\""
                         + " BEFORE INSERT ON \"" + this.schema + "\".\"" + tableName + "\""
                         + " FOR EACH ROW BEGIN NULL; END;");
-        assertTrue(this.client.existTrigger(null, this.schema, triggerName));
+        assertTrue(this.client.existTrigger(this.client.trigger(null, this.schema, triggerName)));
         assertFalse(this.client.selectTriggers(DBTriggerSelectParam.of(null, this.schema, tableName)).isEmpty());
-        String triggerDdl = this.client.showCreateTrigger(null, this.schema, triggerName);
+        String triggerDdl = this.client.showCreateTrigger(this.client.trigger(null, this.schema, triggerName));
         assertTrue(triggerDdl, triggerDdl.toUpperCase().contains("TRIGGER"));
 
         { DBTrigger t = new DBTriggerBase(client.getDialect()); t.setDbName(null); t.setSchema(this.schema); t.setName(triggerName); t.setTableName(tableName); this.client.dropTrigger(t); }
-        assertFalse(this.client.existTrigger(null, this.schema, triggerName));
+        assertFalse(this.client.existTrigger(this.client.trigger(null, this.schema, triggerName)));
 
         { DBIndex t = new DBIndexBase(client.getDialect()); t.setDbName(null); t.setSchema(this.schema); t.setName(indexName); this.client.dropIndex(t); }
-        assertFalse(this.client.existIndex(null, this.schema, indexName));
+        assertFalse(this.client.existIndex(this.client.index(null, this.schema, indexName)));
 
-        this.client.dropTable(null, this.schema, tableName);
+        this.client.dropTable(this.client.table(null, this.schema, tableName));
     }
 
     /**
@@ -265,13 +267,13 @@ public class OracleClientContractIntegrationTest {
                 + "CONSTRAINT \"FK_CONTRACT_PARENT\" FOREIGN KEY (\"PARENT_ID\") REFERENCES \""
                 + this.schema + "\".\"" + parent + "\" (\"ID\"))");
 
-        List<String> parents = this.client.selectParentTables(null, this.schema, child);
+        List<String> parents = this.client.selectParentTables(this.client.table(null, this.schema, child));
         assertTrue(parents.toString(), parents.stream().anyMatch(item -> item.equalsIgnoreCase(parent)));
         assertFalse(this.client.selectForeignKeys(new DBForeignKeySelectParam(null, this.schema, child)).isEmpty());
         assertFalse(this.client.selectChecks(new DBCheckSelectParam(null, this.schema, child)).isEmpty());
 
-        this.client.dropTable(null, this.schema, child);
-        this.client.dropTable(null, this.schema, parent);
+        this.client.dropTable(this.client.table(null, this.schema, child));
+        this.client.dropTable(this.client.table(null, this.schema, parent));
     }
 
     /**
@@ -295,7 +297,7 @@ public class OracleClientContractIntegrationTest {
         assertNotNull(this.client.selectSequence(new DBSequenceSelectParam(null, this.schema, "SEQ_CONTRACT")));
         assertTrue(this.client.sequenceSize(null, this.schema) >= 1);
 
-        this.client.renameSequence(null, this.schema, "SEQ_CONTRACT", "SEQ_CONTRACT_RENAMED");
+        this.client.renameSequence(new DBRenameParam(null, this.schema, "SEQ_CONTRACT", "SEQ_CONTRACT_RENAMED"));
         assertNotNull(this.client.selectSequence(new DBSequenceSelectParam(null, this.schema, "SEQ_CONTRACT_RENAMED")));
         this.client.dropSequence(this.client.selectSequence(
                 new DBSequenceSelectParam(null, this.schema, "SEQ_CONTRACT_RENAMED")));
@@ -311,13 +313,13 @@ public class OracleClientContractIntegrationTest {
         assertEquals(this.schema, type.getSchema());
         assertNotNull("createDefinition must be filled by selectTypes", type.getCreateDefinition());
         assertTrue(type.getCreateDefinition(), type.getCreateDefinition().toUpperCase().contains("AS OBJECT"));
-        assertTrue(this.client.existType(null, this.schema, "T_CONTRACT_ADDR"));
+        assertTrue(this.client.existType(this.client.type(null, this.schema, "T_CONTRACT_ADDR")));
 
-        String typeDdl = this.client.showCreateType(null, this.schema, "T_CONTRACT_ADDR");
+        String typeDdl = this.client.showCreateType(this.client.type(null, this.schema, "T_CONTRACT_ADDR"));
         assertTrue(String.valueOf(typeDdl), typeDdl.toUpperCase().contains("TYPE"));
 
         this.client.dropType(type);
-        assertFalse(this.client.existType(null, this.schema, "T_CONTRACT_ADDR"));
+        assertFalse(this.client.existType(this.client.type(null, this.schema, "T_CONTRACT_ADDR")));
     }
 
     /**
@@ -340,9 +342,9 @@ public class OracleClientContractIntegrationTest {
         assertNotNull(this.client.selectFunction(new DBFunctionSelectParam(null, this.schema, "CONTRACT_FUNCTION")));
         assertFalse(this.client.selectFunctions(new DBFunctionSelectParam(null, this.schema, null)).isEmpty());
         assertTrue(this.client.functionSize(null, this.schema) >= 1);
-        String functionDdl = this.client.showCreateFunction(null, this.schema, "CONTRACT_FUNCTION");
+        String functionDdl = this.client.showCreateFunction(this.client.function(null, this.schema, "CONTRACT_FUNCTION"));
         assertTrue(functionDdl, functionDdl.toUpperCase().contains("FUNCTION"));
-        assertNotNull(this.client.listFunctionParam(null, this.schema, "CONTRACT_FUNCTION"));
+        assertNotNull(this.client.listFunctionParam(new DBRoutineParamSelectParam(null, this.schema, "CONTRACT_FUNCTION", "FUNCTION")));
 
         OracleProcedure procedure = new OracleProcedure();
         procedure.setSchema(this.schema);
@@ -356,7 +358,7 @@ public class OracleClientContractIntegrationTest {
         assertNotNull(this.client.selectProcedure(new DBProcedureSelectParam(null, this.schema, "CONTRACT_PROCEDURE")));
         assertFalse(this.client.selectProcedures(new DBProcedureSelectParam(null, this.schema, null)).isEmpty());
         assertTrue(this.client.procedureSize(null, this.schema) >= 1);
-        assertNotNull(this.client.listProcedureParam(null, this.schema, "CONTRACT_PROCEDURE"));
+        assertNotNull(this.client.listProcedureParam(new DBRoutineParamSelectParam(null, this.schema, "CONTRACT_PROCEDURE", "PROCEDURE")));
 
         this.client.dropProcedure(this.client.selectProcedure(
                 new DBProcedureSelectParam(null, this.schema, "CONTRACT_PROCEDURE")));
@@ -378,7 +380,7 @@ public class OracleClientContractIntegrationTest {
         String count = this.client.queryString(null, this.schema,
                 "SELECT COUNT(*) FROM \"" + this.schema + "\".\"" + tableName + "\"");
         assertTrue(count, "2".equals(count));
-        this.client.dropTable(null, this.schema, tableName);
+        this.client.dropTable(this.client.table(null, this.schema, tableName));
     }
 
     /**

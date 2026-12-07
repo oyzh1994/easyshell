@@ -69,6 +69,11 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import cn.oyzh.fx.db.param.DBTypeSelectParam;
 import cn.oyzh.fx.db.param.DBSequenceSelectParam;
+import cn.oyzh.fx.db.param.DBCheckSelectParam;
+import cn.oyzh.fx.db.param.DBCloneParam;
+import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
+import cn.oyzh.fx.db.param.DBIndexSelectParam;
+import cn.oyzh.fx.db.param.DBRenameParam;
 
 /**
  * SQL Server真实实例端到端测试。
@@ -194,7 +199,7 @@ public class SqlServerIntegrationTest {
         assertTrue(client.tableSize(null, SOURCE_SCHEMA) >= 1);
         assertTrue(client.<SqlServerSchema>selectSchemas().stream()
                 .anyMatch(schema -> SOURCE_SCHEMA.equals(schema.getName())));
-        assertNotNull(client.selectTable(null, SOURCE_SCHEMA, table));
+        assertNotNull(client.selectTable(client.tableParam(null, SOURCE_SCHEMA, table)));
         var plan = client.explainSql(null, SOURCE_SCHEMA, "SELECT * FROM [EASYSHELL_SRC].["
                 + table + "]");
         assertTrue(plan.isSuccess());
@@ -208,7 +213,7 @@ public class SqlServerIntegrationTest {
         assertTrue(byName.get("C_COMPUTED").isGenerated());
         assertTrue(byName.get("C_COMPUTED").getGeneratedExpression().contains("[C_INT]"));
         assertEquals("PERSISTED", byName.get("C_COMPUTED").getGeneratedStorage());
-        assertTrue(client.showCreateTable(null, SOURCE_SCHEMA, table).contains("[C_COMPUTED] AS"));
+        assertTrue(client.showCreateTable(client.table(null, SOURCE_SCHEMA, table)).contains("[C_COMPUTED] AS"));
 
         DBColumns<SqlServerColumn> recordColumns = new DBColumns<>(columns);
         SqlServerRecord insert = new SqlServerRecord(recordColumns);
@@ -254,7 +259,7 @@ public class SqlServerIntegrationTest {
         updateParam.setPrimaryKey(primaryKey);
         assertEquals(1, client.updateRecord(updateParam));
 
-        assertEquals(clone, client.cloneTable(DATABASE, SOURCE_SCHEMA, table, clone, true));
+        assertEquals(clone, client.cloneTable(new DBCloneParam(DATABASE, SOURCE_SCHEMA, table, clone, true)));
         assertEquals(1, client.selectRecordCount(selectParamFor(SOURCE_SCHEMA, clone)));
         assertFalse(client.selectColumns(new DBColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, clone)).isEmpty());
 
@@ -442,9 +447,9 @@ public class SqlServerIntegrationTest {
         viewParam.setSchema(SOURCE_SCHEMA);
         viewParam.setView(view);
         client.createView(viewParam);
-        assertTrue(client.existView(null, SOURCE_SCHEMA, viewName));
+        assertTrue(client.existView(client.view(null, SOURCE_SCHEMA, viewName)));
         assertEquals(1, client.viewRecords(viewParam(SOURCE_SCHEMA, viewName, 0L, 10L, null)).size());
-        assertEquals("视图注释", client.selectView(null, SOURCE_SCHEMA, viewName).getComment());
+        assertEquals("视图注释", client.selectView(client.viewParam(null, SOURCE_SCHEMA, viewName)).getComment());
 
         SqlServerFunction function = new SqlServerFunction();
         function.setName(functionName);
@@ -457,7 +462,7 @@ public class SqlServerIntegrationTest {
         functionParam.setSchema(SOURCE_SCHEMA);
         functionParam.setFunction(function);
         client.createFunction(functionParam);
-        assertNotNull(client.<SqlServerFunction>selectFunction(null, SOURCE_SCHEMA, functionName));
+        assertNotNull(client.selectFunction(client.functionParam(null, SOURCE_SCHEMA, functionName)));
         var functionResults = client.executeSql(null, SOURCE_SCHEMA,
                 "SELECT [EASYSHELL_SRC].[" + functionName + "]() AS [answer]");
         assertTrue(functionResults.isSuccess());
@@ -472,9 +477,9 @@ public class SqlServerIntegrationTest {
         procedureParam.setSchema(SOURCE_SCHEMA);
         procedureParam.setProcedure(procedure);
         client.createProcedure(procedureParam);
-        assertNotNull(client.<SqlServerProcedure>selectProcedure(null, SOURCE_SCHEMA, procedureName));
+        assertNotNull(client.selectProcedure(client.procedureParam(null, SOURCE_SCHEMA, procedureName)));
 
-        SqlServerView selectedView = client.selectView(null, SOURCE_SCHEMA, viewName);
+        SqlServerView selectedView = client.selectView(client.viewParam(null, SOURCE_SCHEMA, viewName));
         assertFalse(selectedView.getDefinition().stripLeading().toUpperCase()
                 .startsWith("CREATE"));
         selectedView.setDefinition("SELECT [ID],[NAME] FROM [EASYSHELL_SRC].[" + table + "] WHERE [ID] > 0");
@@ -484,9 +489,9 @@ public class SqlServerIntegrationTest {
         alertViewParam.setView(selectedView);
         client.alertView(alertViewParam);
         assertEquals(1, client.viewRecords(viewParam(SOURCE_SCHEMA, viewName, 0L, 10L, null)).size());
-        assertEquals("新视图注释", client.selectView(null, SOURCE_SCHEMA, viewName).getComment());
+        assertEquals("新视图注释", client.selectView(client.viewParam(null, SOURCE_SCHEMA, viewName)).getComment());
 
-        SqlServerFunction selectedFunction = client.<SqlServerFunction>selectFunction(null, SOURCE_SCHEMA, functionName);
+        SqlServerFunction selectedFunction = client.selectFunction(client.functionParam(null, SOURCE_SCHEMA, functionName));
         assertFalse(selectedFunction.getDefinition().stripLeading().toUpperCase()
                 .startsWith("CREATE"));
         selectedFunction.setDefinition("RETURN 43;");
@@ -499,7 +504,7 @@ public class SqlServerIntegrationTest {
         assertEquals(43, ((Number) updatedFunctionResults.getResults().getFirst()
                 .getRecords().getFirst().getValue("answer")).intValue());
 
-        SqlServerProcedure selectedProcedure = client.<SqlServerProcedure>selectProcedure(null, SOURCE_SCHEMA, procedureName);
+        SqlServerProcedure selectedProcedure = client.selectProcedure(client.procedureParam(null, SOURCE_SCHEMA, procedureName));
         assertFalse(selectedProcedure.getDefinition().stripLeading().toUpperCase()
                 .startsWith("CREATE"));
         assertEquals("CALLER", selectedProcedure.getSecurityType());
@@ -509,9 +514,9 @@ public class SqlServerIntegrationTest {
         alertProcedureParam.setSchema(SOURCE_SCHEMA);
         alertProcedureParam.setProcedure(selectedProcedure);
         client.alertProcedure(alertProcedureParam);
-        assertTrue(client.<SqlServerProcedure>selectProcedure(null, SOURCE_SCHEMA, procedureName)
+        assertTrue(client.selectProcedure(client.procedureParam(null, SOURCE_SCHEMA, procedureName))
                 .getDefinition().contains("43"));
-        assertEquals("SELF", client.<SqlServerProcedure>selectProcedure(null, SOURCE_SCHEMA, procedureName).getSecurityType());
+        assertEquals("SELF", client.selectProcedure(client.procedureParam(null, SOURCE_SCHEMA, procedureName)).getSecurityType());
 
         SqlServerSequence sequence = new SqlServerSequence();
         sequence.setName(sequenceName);
@@ -572,7 +577,7 @@ public class SqlServerIntegrationTest {
         functionCreate.setSchema(SOURCE_SCHEMA);
         functionCreate.setFunction(function);
         client.createFunction(functionCreate);
-        SqlServerFunction selectedFunction = client.<SqlServerFunction>selectFunction(null, SOURCE_SCHEMA, functionName);
+        SqlServerFunction selectedFunction = client.selectFunction(client.functionParam(null, SOURCE_SCHEMA, functionName));
         assertEquals("CALLER", selectedFunction.getSecurityType());
         assertTrue(selectedFunction.getParams().stream()
                 .allMatch(param -> "IN".equals(param.getMode())));
@@ -581,7 +586,7 @@ public class SqlServerIntegrationTest {
         functionAlert.setSchema(SOURCE_SCHEMA);
         functionAlert.setFunction(selectedFunction);
         client.alertFunction(functionAlert);
-        assertEquals("SELF", client.<SqlServerFunction>selectFunction(null, SOURCE_SCHEMA, functionName).getSecurityType());
+        assertEquals("SELF", client.selectFunction(client.functionParam(null, SOURCE_SCHEMA, functionName)).getSecurityType());
         var functionResults = client.executeSql(null, SOURCE_SCHEMA,
                 "SELECT [EASYSHELL_SRC].[" + functionName + "](1,2,3) AS [answer]");
         assertEquals(6, ((Number) functionResults.getResults().getFirst()
@@ -606,7 +611,7 @@ public class SqlServerIntegrationTest {
         procedureCreate.setSchema(SOURCE_SCHEMA);
         procedureCreate.setProcedure(procedure);
         client.createProcedure(procedureCreate);
-        SqlServerProcedure selectedProcedure = client.<SqlServerProcedure>selectProcedure(null, SOURCE_SCHEMA, procedureName);
+        SqlServerProcedure selectedProcedure = client.selectProcedure(client.procedureParam(null, SOURCE_SCHEMA, procedureName));
         assertEquals("OUT", selectedProcedure.getParams().stream()
                 .filter(param -> "result".equals(param.getName()))
                 .findFirst().orElseThrow().getMode());
@@ -647,8 +652,8 @@ public class SqlServerIntegrationTest {
         procedureParam.setSchema(SOURCE_SCHEMA);
         procedureParam.setProcedure(procedure);
         client.createProcedure(procedureParam);
-        client.cloneProcedure(DATABASE, SOURCE_SCHEMA, procedureName, procedureClone);
-        assertEquals("SELF", client.<SqlServerProcedure>selectProcedure(null, SOURCE_SCHEMA, procedureClone).getSecurityType());
+        client.cloneProcedure(new DBRenameParam(DATABASE, SOURCE_SCHEMA, procedureName, procedureClone));
+        assertEquals("SELF", client.selectProcedure(client.procedureParam(null, SOURCE_SCHEMA, procedureClone)).getSecurityType());
 
         SqlServerFunction function = new SqlServerFunction();
         function.setName(functionName);
@@ -661,7 +666,7 @@ public class SqlServerIntegrationTest {
         functionParam.setSchema(SOURCE_SCHEMA);
         functionParam.setFunction(function);
         client.createFunction(functionParam);
-        client.cloneFunction(DATABASE, SOURCE_SCHEMA, functionName, functionClone);
+        client.cloneFunction(new DBRenameParam(DATABASE, SOURCE_SCHEMA, functionName, functionClone));
         var cloneResult = client.executeSql(null, SOURCE_SCHEMA,
                 "SELECT [EASYSHELL_SRC].[" + functionClone + "]() AS [answer]");
         assertEquals(1, ((Number) cloneResult.getResults().getFirst()
@@ -731,7 +736,7 @@ public class SqlServerIntegrationTest {
 
         for (String type : List.of("csv", "json", "xml", "txt", "xls", "xlsx")) {
             client.executeSqlSimple(null, SOURCE_SCHEMA, "DROP TABLE IF EXISTS [EASYSHELL_SRC].[" + target + "]");
-            client.cloneTable(DATABASE, SOURCE_SCHEMA, source, target, false);
+            client.cloneTable(new DBCloneParam(DATABASE, SOURCE_SCHEMA, source, target, false));
             ShellDataImportFile importFile = new ShellDataImportFile();
             importFile.setScope(SOURCE_SCHEMA);
             importFile.setClient(client);
@@ -972,7 +977,7 @@ public class SqlServerIntegrationTest {
         assertTrue(goResults.isSuccess());
         assertEquals(1, ((Number) goResults.getResults().getLast()
                 .getRecords().getFirst().getValue("CNT")).intValue());
-        assertNotNull(client.selectProcedure(null, TARGET_SCHEMA, procedure));
+        assertNotNull(client.selectProcedure(client.procedureParam(null, TARGET_SCHEMA, procedure)));
     }
 
     /**
@@ -1060,7 +1065,7 @@ public class SqlServerIntegrationTest {
         assertEquals(1, client.selectRecordCount(selectParamFor(DUMP_TARGET_SCHEMA, table)));
         assertEquals(1, client.selectRecordCount(selectParamFor(DUMP_TARGET_SCHEMA, child)));
         assertEquals(1, client.selectRecordCount(selectParamFor(DUMP_TARGET_SCHEMA, triggerLog)));
-        assertTrue(client.existView(null, DUMP_TARGET_SCHEMA, view));
+        assertTrue(client.existView(client.view(null, DUMP_TARGET_SCHEMA, view)));
         assertTrue(client.selectFunctionsSimple(DATABASE,DUMP_TARGET_SCHEMA).stream()
                 .anyMatch(item -> function.equals(item.getName())));
         assertTrue(client.selectProceduresSimple(null, DUMP_TARGET_SCHEMA).stream()
@@ -1198,8 +1203,8 @@ public class SqlServerIntegrationTest {
         assertEquals(1, client.selectRecordCount(selectParamFor(TARGET_SCHEMA, child)));
         assertEquals(42, ((Number) client.selectRecords(selectParamFor(TARGET_SCHEMA, parent))
                 .getFirst().getValue("DOUBLE_VALUE")).intValue());
-        assertEquals("迁移注释", client.selectTable(null, TARGET_SCHEMA, parent).getComment());
-        assertTrue(client.existView(null, TARGET_SCHEMA, view));
+        assertEquals("迁移注释", client.selectTable(client.tableParam(null, TARGET_SCHEMA, parent)).getComment());
+        assertTrue(client.existView(client.view(null, TARGET_SCHEMA, view)));
         assertEquals(1, client.viewRecords(viewParam(TARGET_SCHEMA, view, 0L, 10L, null)).size());
         assertTrue(client.selectFunctionsSimple(DATABASE, TARGET_SCHEMA).stream()
                 .anyMatch(item -> function.equals(item.getName())));
@@ -1207,11 +1212,11 @@ public class SqlServerIntegrationTest {
                 .anyMatch(item -> procedure.equals(item.getName())));
         assertTrue(client.selectSequencesSimple(DATABASE, TARGET_SCHEMA).stream()
                 .anyMatch(item -> sequence.equals(item.getName())));
-        assertTrue(client.selectIndexes(DATABASE, TARGET_SCHEMA, parent).stream()
+        assertTrue(client.selectIndexes(client.indexesParam(DATABASE, TARGET_SCHEMA, parent)).stream()
                 .anyMatch(index -> "IX_TRANSPORT_PARENT_NAME".equals(index.getName())
                         && "NONCLUSTERED".equalsIgnoreCase(index.getMethod())));
-        assertFalse(client.selectChecks(null, TARGET_SCHEMA, parent).isEmpty());
-        assertFalse(client.selectForeignKeys(null, TARGET_SCHEMA, child).isEmpty());
+        assertFalse(client.selectChecks(new DBCheckSelectParam(null, TARGET_SCHEMA, parent)).isEmpty());
+        assertFalse(client.selectForeignKeys(new DBForeignKeySelectParam(null, TARGET_SCHEMA, child)).isEmpty());
         assertEquals(1, client.selectTriggers(DBTriggerSelectParam.of(null, TARGET_SCHEMA, parent)).size());
         client.executeSqlSimple(null, TARGET_SCHEMA, "INSERT INTO [EASYSHELL_DST].["
                 + parent + "] ([NAME],[VALUE]) VALUES (N'触发',1)");
@@ -1280,10 +1285,10 @@ public class SqlServerIntegrationTest {
                 .findFirst().orElseThrow();
         assertTrue(createdComputed.isGenerated());
         assertEquals("PERSISTED", createdComputed.getGeneratedStorage());
-        assertTrue(client.selectIndexes(null, SOURCE_SCHEMA, tableName).stream()
+        assertTrue(client.selectIndexes(client.indexesParam(null, SOURCE_SCHEMA, tableName)).stream()
                 .anyMatch(item -> "IX_DESIGN_COMPUTED_NAME".equals(item.getName())));
-        assertFalse(client.selectChecks(null, SOURCE_SCHEMA, tableName).isEmpty());
-        assertEquals("设计表", client.selectTable(null, SOURCE_SCHEMA, tableName).getComment());
+        assertFalse(client.selectChecks(new DBCheckSelectParam(null, SOURCE_SCHEMA, tableName)).isEmpty());
+        assertEquals("设计表", client.selectTable(client.tableParam(null, SOURCE_SCHEMA, tableName)).getComment());
         client.executeSqlSimple(null, SOURCE_SCHEMA, "INSERT INTO [EASYSHELL_SRC].["
                 + tableName + "] ([NAME],[AMOUNT]) VALUES (N'trigger',1)");
         assertEquals(1, client.selectRecordCount(selectParamFor(SOURCE_SCHEMA, triggerLog)));
@@ -1333,8 +1338,8 @@ public class SqlServerIntegrationTest {
         alertParam.setIndexes(DBIndexs.of(List.of(addedIndex)));
         alertParam.setChecks(DBChecks.of(List.of(addedCheck)));
         alertParam.setTriggers(DBTriggers.of(List.of(createdTrigger)));
-        alertParam.setExistAutoIncrement(client.existAutoIncrement(DATABASE, SOURCE_SCHEMA, tableName));
-        alertParam.setPrimaryKeys(client.selectPrimaryKeys(null, SOURCE_SCHEMA, tableName));
+        alertParam.setExistAutoIncrement(client.existAutoIncrement(client.table(DATABASE, SOURCE_SCHEMA, tableName)));
+        alertParam.setPrimaryKeys(client.selectPrimaryKeys(client.table(null, SOURCE_SCHEMA, tableName)));
         client.alertTable(alertParam);
 
         List<SqlServerColumn> alteredColumns = client.selectColumns(
@@ -1347,9 +1352,9 @@ public class SqlServerIntegrationTest {
                         && column.getGeneratedExpression().contains("3")));
         assertTrue(alteredColumns.stream().anyMatch(column ->
                 "NAME_LENGTH".equals(column.getName()) && column.isGenerated()));
-        assertTrue(client.selectIndexes(null, SOURCE_SCHEMA, tableName).stream()
+        assertTrue(client.selectIndexes(client.indexesParam(null, SOURCE_SCHEMA, tableName)).stream()
                 .anyMatch(item -> "IX_DESIGN_COMPUTED_ADDED".equals(item.getName())));
-        assertTrue(client.selectChecks(null, SOURCE_SCHEMA, tableName).stream()
+        assertTrue(client.selectChecks(new DBCheckSelectParam(null, SOURCE_SCHEMA, tableName)).stream()
                 .anyMatch(item -> "CK_DESIGN_COMPUTED_NAME".equals(item.getName())));
         String alteredTriggerDefinition = client.selectTriggers(DBTriggerSelectParam.of(null, SOURCE_SCHEMA, tableName))
                 .getFirst().getDefinition();
@@ -1379,7 +1384,7 @@ public class SqlServerIntegrationTest {
         table.setSchema(SOURCE_SCHEMA);
         table.setName(tableName);
         DBTableAlertParam<SqlServerTable> param = new DBTableAlertParam<>(table);
-        List<String> originalPrimaryKeys = client.selectPrimaryKeys(null, SOURCE_SCHEMA, tableName);
+        List<String> originalPrimaryKeys = client.selectPrimaryKeys(client.table(null, SOURCE_SCHEMA, tableName));
         param.setTable(table);
         param.setColumns(DBColumns.of(columns));
         param.setIndexes(new DBIndexs<>());
@@ -1387,7 +1392,7 @@ public class SqlServerIntegrationTest {
         param.setChecks(new DBChecks<>());
         param.setTriggers(new DBTriggers<>());
         param.setPrimaryKeys(originalPrimaryKeys);
-        param.setExistAutoIncrement(client.existAutoIncrement(DATABASE, SOURCE_SCHEMA, tableName));
+        param.setExistAutoIncrement(client.existAutoIncrement(client.table(DATABASE, SOURCE_SCHEMA, tableName)));
         client.alertTable(param);
 
         SqlServerColumn altered = client.selectColumns(
@@ -1397,7 +1402,7 @@ public class SqlServerIntegrationTest {
                 .findFirst().orElseThrow();
         assertEquals("BIGINT", altered.getType());
         assertTrue(altered.isPrimaryKey());
-        assertEquals(originalPrimaryKeys, client.selectPrimaryKeys(null, SOURCE_SCHEMA, tableName));
+        assertEquals(originalPrimaryKeys, client.selectPrimaryKeys(client.table(null, SOURCE_SCHEMA, tableName)));
     }
 
     /**
@@ -1422,7 +1427,7 @@ public class SqlServerIntegrationTest {
         createParam.setView(view);
         client.createView(createParam);
 
-        SqlServerView selectedView = client.selectView(null, SOURCE_SCHEMA, viewName);
+        SqlServerView selectedView = client.selectView(client.viewParam(null, SOURCE_SCHEMA, viewName));
         assertTrue(selectedView.isUpdatable());
         List<SqlServerColumn> viewColumns = client.viewColumns(new DBColumnSelectParam(null, SOURCE_SCHEMA, viewName));
         SqlServerColumn idColumn = viewColumns.stream()

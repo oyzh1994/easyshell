@@ -38,6 +38,9 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBCloneParam;
+import cn.oyzh.fx.db.param.DBRenameParam;
+import cn.oyzh.fx.db.param.DBIndexSelectParam;
 
 /**
  * SQLite 客户端、元数据、SQL 与生命周期测试。
@@ -123,8 +126,8 @@ public class ShellSqliteClientTest {
         assertEquals(List.of("view order"), client.<SQLiteView>selectViews(null, null).stream().map(SQLiteView::getName).toList());
         assertEquals(1, client.tableSize("main", null));
         assertEquals(1, client.viewSize("main", null));
-        assertNull(client.<SQLiteTable>selectTable(null, null, "view order"));
-        assertNull(client.<SQLiteView>selectView(null, null, "order"));
+        assertNull(client.selectTable(client.tableParam(null, null, "view order")));
+        assertNull(client.selectView(client.viewParam(null, null, "order")));
         List<SQLiteColumn> columns = client.selectColumns(new DBColumnSelectParam(null, null, "order"));
         assertEquals(2, columns.size());
         assertEquals("select", columns.get(0).getName());
@@ -305,7 +308,7 @@ public class ShellSqliteClientTest {
                         + "CONSTRAINT amount_positive CHECK (amount >= 0)) WITHOUT ROWID; "
                         + "CREATE VIEW report_view AS SELECT id, total FROM report;"));
 
-        SQLiteTable table = client.<SQLiteTable>selectTable(null, null, "report");
+        SQLiteTable table = client.selectTable(client.tableParam(null, null, "report"));
         assertNotNull(table);
         assertEquals("report", table.getName());
         assertEquals("table", table.getType());
@@ -317,7 +320,7 @@ public class ShellSqliteClientTest {
         assertEquals(0, client.selectRowCount(table.getName()));
         assertNotNull(client.showCreate(table.getName()));
 
-        SQLiteView view = client.<SQLiteView>selectView(null, null, "report_view");
+        SQLiteView view = client.selectView(client.viewParam(null, null, "report_view"));
         assertNotNull(view);
         assertEquals("report_view", view.getName());
         assertEquals("SELECT id, total FROM report", view.getDefinition());
@@ -514,15 +517,15 @@ public class ShellSqliteClientTest {
                         + "CREATE INDEX idx_item_name ON item(name);"
                         + "INSERT INTO item(name) VALUES ('one');"));
 
-        client.renameTable(null, null, "item", "renamed");
-        assertNotNull(client.<SQLiteTable>selectTable(null, null, "renamed"));
+        client.renameTable(new DBRenameParam(null, null, "item", "renamed"));
+        assertNotNull(client.selectTable(client.tableParam(null, null, "renamed")));
         assertTrue(client.showCreate("idx_item_name").contains("renamed"));
 
-        client.clearTable(null, null, "renamed");
+        client.clearTable(client.table(null, null, "renamed"));
         assertEquals(0, client.selectRowCount("renamed"));
         client.executeSqlSimple(null, null, "DELETE FROM sqlite_sequence WHERE name = 'renamed'");
         client.executeSqlSimple(null, null, "INSERT INTO renamed(name) VALUES ('before truncate')");
-        client.truncateTable(null, null, "renamed");
+        client.truncateTable(client.table(null, null, "renamed"));
         assertEquals(0, client.selectRowCount("renamed"));
         client.executeSqlSimple(null, null, "INSERT INTO renamed(name) VALUES ('after truncate')");
         List<Map<String, Object>> records = client.selectRecords(
@@ -533,18 +536,18 @@ public class ShellSqliteClientTest {
         assertEquals(1, client.selectRecords(null, null, "renamed", client.selectColumns(new DBColumnSelectParam(null, null, "renamed")),
                 0, 10, "name LIKE 'after%'").size());
 
-        client.cloneTable(null, null, "renamed", "renamed_empty", false);
+        client.cloneTable(new DBCloneParam(null, null, "renamed", "renamed_empty", false));
         assertEquals(0, client.selectRowCount("renamed_empty"));
-        client.cloneTable(null, null, "renamed", "renamed_copy", true);
+        client.cloneTable(new DBCloneParam(null, null, "renamed", "renamed_copy", true));
         assertEquals(1, client.selectRowCount("renamed_copy"));
-        assertEquals(1, client.<SQLiteIndex>selectIndexes("main", null, null).stream()
+        assertEquals(1, client.selectIndexes(client.indexesParam("main", null, null)).stream()
                 .filter(index -> "renamed_copy".equalsIgnoreCase(index.getTableName()))
                 .count());
 
-        client.dropTable(null, null, "renamed_copy");
-        assertNull(client.<SQLiteTable>selectTable(null, null, "renamed_copy"));
-        client.dropTable(null, null, "renamed_empty");
-        assertNull(client.<SQLiteTable>selectTable(null, null, "renamed_empty"));
+        client.dropTable(client.table(null, null, "renamed_copy"));
+        assertNull(client.selectTable(client.tableParam(null, null, "renamed_copy")));
+        client.dropTable(client.table(null, null, "renamed_empty"));
+        assertNull(client.selectTable(client.tableParam(null, null, "renamed_empty")));
         client.close();
     }
 
@@ -567,22 +570,22 @@ public class ShellSqliteClientTest {
                         + "CREATE TRIGGER item_view_dependent_insert INSTEAD OF INSERT ON item_view_dependent "
                         + "BEGIN INSERT INTO item(name) VALUES (NEW.name); END;"));
 
-        client.renameView(null, null, "item_view", "renamed_view");
-        assertNull(client.<SQLiteView>selectView(null, null, "item_view"));
-        assertNotNull(client.<SQLiteView>selectView(null, null, "renamed_view"));
+        client.renameView(new DBRenameParam(null, null, "item_view", "renamed_view"));
+        assertNull(client.selectView(client.viewParam(null, null, "item_view")));
+        assertNotNull(client.selectView(client.viewParam(null, null, "renamed_view")));
         assertTrue(client.showCreate("item_view_dependent").contains("renamed_view"));
         assertTrue(client.showCreate("item_view_insert").contains("ON renamed_view"));
         assertTrue(client.showCreate("item_view_dependent_insert").contains("ON item_view_dependent"));
         client.executeSqlSimple(null, null, "INSERT INTO renamed_view(name) VALUES ('through trigger')");
         assertEquals(1, client.selectRowCount("item"));
 
-        client.cloneView(null, null, "renamed_view", "renamed_view_copy");
-        assertNotNull(client.<SQLiteView>selectView(null, null, "renamed_view_copy"));
+        client.cloneView(new DBCloneParam(null, null, "renamed_view", "renamed_view_copy", false));
+        assertNotNull(client.selectView(client.viewParam(null, null, "renamed_view_copy")));
         SQLiteView dropTarget = new SQLiteView();
         dropTarget.setDbName("main");
         dropTarget.setName("renamed_view_copy");
         client.dropView(dropTarget);
-        assertNull(client.<SQLiteView>selectView(null, null, "renamed_view_copy"));
+        assertNull(client.selectView(client.viewParam(null, null, "renamed_view_copy")));
         client.close();
     }
 

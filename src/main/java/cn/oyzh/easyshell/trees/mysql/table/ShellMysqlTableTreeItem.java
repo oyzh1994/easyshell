@@ -25,6 +25,7 @@ import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
 
 import java.util.List;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 
 /**
  * mysql表节点

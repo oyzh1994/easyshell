@@ -52,6 +52,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.param.DBCloneParam;
+import cn.oyzh.fx.db.param.DBRenameParam;
 
 /**
  * H2 数据工作流 UI 层真实调用测试。
@@ -196,7 +198,7 @@ public class H2DataWorkflowUiIntegrationTest {
             exportHandler.doAction();
 
             String target = "T_IMPORT_" + format.toUpperCase();
-            client.dropTableIfExists(null, SCHEMA, target);
+            client.dropTableIfExists(client.table(null, SCHEMA, target));
             client.executeSqlSimple(null, SCHEMA, "CREATE TABLE " + qualified(target)
                     + " (\"ID\" INT PRIMARY KEY, \"NAME\" VARCHAR(64), \"AMOUNT\" DECIMAL(18,4),"
                     + " \"MEMO\" CLOB, \"FLAG\" BOOLEAN)");
@@ -213,7 +215,7 @@ public class H2DataWorkflowUiIntegrationTest {
             assertEquals(format + " import value", "alpha-value",
                     client.queryString(null, SCHEMA,
                             "SELECT \"NAME\" FROM " + qualified(target) + " WHERE \"ID\" = 1"));
-            client.dropTableIfExists(null, SCHEMA, target);
+            client.dropTableIfExists(client.table(null, SCHEMA, target));
         }
     }
 
@@ -242,11 +244,11 @@ public class H2DataWorkflowUiIntegrationTest {
             runHandler.file(dump.toFile());
             runHandler.doAction();
 
-            assertNotNull("table should be restored", restored.selectTable(null, SCHEMA, TABLE));
+            assertNotNull("table should be restored", restored.selectTable(restored.tableParam(null, SCHEMA, TABLE)));
             assertNotNull("view should be restored",
                     restored.selectView(new DBViewSelectParam(null, SCHEMA, VIEW)));
-            assertTrue("index should be restored", restored.existIndex(null, SCHEMA, "IDX_T_ORDER_NAME"));
-            assertTrue("trigger should be restored", restored.existTrigger(null, SCHEMA, "TRG_ORDER"));
+            assertTrue("index should be restored", restored.existIndex(restored.index(null, SCHEMA, "IDX_T_ORDER_NAME")));
+            assertTrue("trigger should be restored", restored.existTrigger(restored.trigger(null, SCHEMA, "TRG_ORDER")));
             assertEquals("2", restored.queryString(null, SCHEMA, "SELECT COUNT(*) FROM " + qualified(TABLE)));
             assertEquals("alpha-value", restored.queryString(null, SCHEMA,
                     "SELECT \"NAME\" FROM " + qualified(TABLE) + " WHERE \"ID\" = 1"));
@@ -308,9 +310,9 @@ public class H2DataWorkflowUiIntegrationTest {
             DBDataRunFileHandler runHandler = (DBDataRunFileHandler) adapter.createRunFileHandler(restored, SCHEMA);
             runHandler.file(dump.toFile());
             runHandler.doAction();
-            assertNotNull("table should be restored", restored.selectTable(null, SCHEMA, TABLE));
+            assertNotNull("table should be restored", restored.selectTable(restored.tableParam(null, SCHEMA, TABLE)));
             assertTrue("single-table dump must not create the audit table",
-                    restored.selectTable(null, SCHEMA, "UI_AUDIT") == null);
+                    restored.selectTable(restored.tableParam(null, SCHEMA, "UI_AUDIT")) == null);
         } finally {
             restored.close();
         }
@@ -336,7 +338,7 @@ public class H2DataWorkflowUiIntegrationTest {
             adapter.applyTransportHandler(handler, client, client, SCHEMA, TARGET_SCHEMA, 0, objects);
             handler.doAction();
 
-            assertNotNull("table should be transported", client.selectTable(null, TARGET_SCHEMA, TABLE));
+            assertNotNull("table should be transported", client.selectTable(client.tableParam(null, TARGET_SCHEMA, TABLE)));
             assertNotNull("view should be transported",
                     client.selectView(new DBViewSelectParam(null, TARGET_SCHEMA, VIEW)));
             assertNotNull("sequence should be transported",
@@ -368,10 +370,10 @@ public class H2DataWorkflowUiIntegrationTest {
                 + " AS SELECT \"ID\", \"NAME\" FROM " + qualified(TABLE));
         assertEquals("alpha-value", client.queryString(null, SCHEMA,
                 "SELECT \"NAME\" FROM " + qualified("V_LIFE") + " WHERE \"ID\" = 1"));
-        client.renameView(null, SCHEMA, "V_LIFE", "V_LIFE_RENAMED");
+        client.renameView(new DBRenameParam(null, SCHEMA, "V_LIFE", "V_LIFE_RENAMED"));
         assertTrue(client.selectView(new DBViewSelectParam(null, SCHEMA, "V_LIFE")) == null);
         assertEquals("2", client.queryString(null, SCHEMA, "SELECT COUNT(*) FROM " + qualified("V_LIFE_RENAMED")));
-        client.cloneView(null, SCHEMA, "V_LIFE_RENAMED", "V_LIFE_CLONE");
+        client.cloneView(new DBCloneParam(null, SCHEMA, "V_LIFE_RENAMED", "V_LIFE_CLONE", false));
         assertEquals("2", client.queryString(null, SCHEMA, "SELECT COUNT(*) FROM " + qualified("V_LIFE_CLONE")));
 
         // 序列：克隆后独立取值，改名后仍可用
@@ -386,13 +388,13 @@ public class H2DataWorkflowUiIntegrationTest {
         String firstValue = client.queryString(null, SCHEMA, "SELECT NEXT VALUE FOR " + qualified("SEQ_LIFE"));
         assertNotNull(firstValue);
 
-        client.cloneSequence(null, SCHEMA, "SEQ_LIFE", "SEQ_LIFE_CLONE");
+        client.cloneSequence(new DBCloneParam(null, SCHEMA, "SEQ_LIFE", "SEQ_LIFE_CLONE", false));
         H2Sequence cloned = client.selectSequence(new DBSequenceSelectParam(null, SCHEMA, "SEQ_LIFE_CLONE"));
         assertNotNull(cloned);
         // 克隆是独立序列，取值同样可用
         assertNotNull(client.queryString(null, SCHEMA,
                 "SELECT NEXT VALUE FOR " + qualified("SEQ_LIFE_CLONE")));
-        client.renameSequence(null, SCHEMA, "SEQ_LIFE_CLONE", "SEQ_LIFE_RENAMED");
+        client.renameSequence(new DBRenameParam(null, SCHEMA, "SEQ_LIFE_CLONE", "SEQ_LIFE_RENAMED"));
         assertNotNull(client.selectSequence(new DBSequenceSelectParam(null, SCHEMA, "SEQ_LIFE_RENAMED")));
         client.dropSequence(client.selectSequence(new DBSequenceSelectParam(null, SCHEMA, "SEQ_LIFE_RENAMED")));
         client.dropSequence(client.selectSequence(new DBSequenceSelectParam(null, SCHEMA, "SEQ_LIFE")));
@@ -407,7 +409,7 @@ public class H2DataWorkflowUiIntegrationTest {
         client.createFunction(functionParam);
         assertEquals("9", client.queryString(null, SCHEMA, "SELECT " + qualified("FN_LIFE") + "(3)"));
 
-        client.cloneFunction(null, SCHEMA, "FN_LIFE", "FN_LIFE_CLONE");
+        client.cloneFunction(new DBRenameParam(null, SCHEMA, "FN_LIFE", "FN_LIFE_CLONE"));
         assertNotNull(client.selectFunction(new DBFunctionSelectParam(null, SCHEMA, "FN_LIFE_CLONE")));
         assertEquals("9", client.queryString(null, SCHEMA, "SELECT " + qualified("FN_LIFE_CLONE") + "(3)"));
         client.dropFunction(client.selectFunction(new DBFunctionSelectParam(null, SCHEMA, "FN_LIFE_CLONE")));
@@ -420,7 +422,7 @@ public class H2DataWorkflowUiIntegrationTest {
         trigger.setPolicy("AFTER INSERT");
         trigger.setDefinition("INSERT INTO " + qualified("UI_AUDIT") + " (\"ID\") VALUES (1);");
         client.executeSqlSimple(null, SCHEMA, trigger.toCreateSql(TABLE));
-        assertTrue(client.existTrigger(null, SCHEMA, "TRG_LIFE_CLONE"));
+        assertTrue(client.existTrigger(client.trigger(null, SCHEMA, "TRG_LIFE_CLONE")));
         client.executeSqlSimple(null, SCHEMA,
                 "INSERT INTO " + qualified(TABLE)
                         + " (\"ID\", \"NAME\", \"AMOUNT\", \"MEMO\", \"FLAG\") VALUES (60, 'zeta', 1, 'm', TRUE)");
@@ -431,7 +433,7 @@ public class H2DataWorkflowUiIntegrationTest {
         dropTrigger.setName("TRG_LIFE_CLONE");
         dropTrigger.setTableName(TABLE);
         client.dropTrigger(dropTrigger);
-        assertFalse(client.existTrigger(null, SCHEMA, "TRG_LIFE_CLONE"));
+        assertFalse(client.existTrigger(client.trigger(null, SCHEMA, "TRG_LIFE_CLONE")));
         client.executeSqlSimple(null, SCHEMA, "DELETE FROM " + qualified("UI_AUDIT"));
         client.executeSqlSimple(null, SCHEMA,
                 "INSERT INTO " + qualified(TABLE)
@@ -443,7 +445,7 @@ public class H2DataWorkflowUiIntegrationTest {
                 "CREATE UNIQUE INDEX " + qualified("IDX_LIFE_NAME") + " ON " + qualified(TABLE) + " (\"NAME\")"));
         client.executeIndexSql(null, SCHEMA, List.of(
                 "CREATE UNIQUE INDEX " + qualified("IDX_LIFE_NAME_CLONE") + " ON " + qualified(TABLE) + " (\"NAME\")"));
-        assertTrue(client.existIndex(null, SCHEMA, "IDX_LIFE_NAME_CLONE"));
+        assertTrue(client.existIndex(client.index(null, SCHEMA, "IDX_LIFE_NAME_CLONE")));
         boolean rejected = false;
         try {
             client.executeSqlSimple(null, SCHEMA,
@@ -458,10 +460,10 @@ public class H2DataWorkflowUiIntegrationTest {
         cloneIndex.setName("IDX_LIFE_NAME_CLONE");
         cloneIndex.setTableName(TABLE);
         client.dropIndex(cloneIndex);
-        assertFalse(client.existIndex(null, SCHEMA, "IDX_LIFE_NAME_CLONE"));
+        assertFalse(client.existIndex(client.index(null, SCHEMA, "IDX_LIFE_NAME_CLONE")));
 
         // CHECK 约束：建表生效 → 去掉后放行 → 恢复后重新拒绝
-        client.dropTableIfExists(null, SCHEMA, "T_CHECK");
+        client.dropTableIfExists(client.table(null, SCHEMA, "T_CHECK"));
         client.executeSqlSimple(null, SCHEMA, "CREATE TABLE " + qualified("T_CHECK")
                 + " (\"ID\" INT PRIMARY KEY, \"AMOUNT\" DECIMAL(18,4) CHECK (\"AMOUNT\" >= 0))");
         boolean checkRejected = false;
@@ -517,7 +519,7 @@ public class H2DataWorkflowUiIntegrationTest {
         trigger.setDefinition("INSERT INTO " + qualified("UI_AUDIT") + " (\"ID\") VALUES (1);");
         dbClient.executeSqlSimple(null, SCHEMA, trigger.toCreateSql(TABLE));
 
-        dbClient.dropSequenceIfExists(null, SCHEMA, "SEQ_ORDER");
+        dbClient.dropSequenceIfExists(dbClient.sequence(null, SCHEMA, "SEQ_ORDER"));
         H2Sequence sequence = new H2Sequence();
         sequence.setSchema(SCHEMA);
         sequence.setName("SEQ_ORDER");

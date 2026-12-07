@@ -33,6 +33,7 @@ import cn.oyzh.fx.db.data.handler.DBDataTransportHandler;
 import java.util.ArrayList;
 import java.util.List;
 import cn.oyzh.fx.db.param.DBTypeSelectParam;
+import cn.oyzh.fx.db.param.DBTableIdentityParam;
 
 /**
  * Dameng数据传输处理器
@@ -194,7 +195,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
         try {
             this.checkInterrupt();
             // 删除表
-            this.targetClient.dropTableIfExists(null, this.targetSchema, tableName);
+            this.targetClient.dropTableIfExists(this.targetClient.table(null, this.targetSchema, tableName));
             this.message("Drop Table " + tableName);
             this.processedIncr();
 
@@ -218,7 +219,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
                 boolean hasIdentity = columns.hasAutoIncrement() && !StringUtil.containsIgnoreCase(createDefinition, " AUTO_INCREMENT ");
                 if (hasIdentity) {
                     this.doBatchInsert();
-                    this.targetClient.setIdentityInsert(null, this.targetSchema, tableName, true);
+                    this.targetClient.setIdentityInsert(new DBTableIdentityParam(null, this.targetSchema, tableName, true));
                 }
                 long start = 0;
                 while (true) {
@@ -252,7 +253,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
                 // 收尾批量插入：自增列必须在关闭 IDENTITY_INSERT 之前落盘
                 this.doBatchInsert();
                 if (hasIdentity) {
-                    this.targetClient.setIdentityInsert(null, this.targetSchema, tableName, false);
+                    this.targetClient.setIdentityInsert(new DBTableIdentityParam(null, this.targetSchema, tableName, false));
                 }
                 this.message("Transport Table " + tableName + " Finished");
             }
@@ -277,7 +278,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
         try {
             this.checkInterrupt();
             // 删除视图
-            this.targetClient.dropViewIfExists(null, this.targetSchema, viewName);
+            this.targetClient.dropViewIfExists(this.targetClient.view(null, this.targetSchema, viewName));
             this.message("Drop View " + viewName);
             this.processedIncr();
 
@@ -314,7 +315,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
         try {
             this.checkInterrupt();
             // 删除函数
-            this.targetClient.dropFunctionIfExists(null, this.targetSchema, functionName);
+            this.targetClient.dropFunctionIfExists(this.targetClient.function(null, this.targetSchema, functionName));
             this.message("Drop Function " + functionName);
             this.processedIncr();
 
@@ -351,7 +352,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
         try {
             this.checkInterrupt();
             // 删除过程
-            this.targetClient.dropProcedureIfExists(null, this.targetSchema, procedureName);
+            this.targetClient.dropProcedureIfExists(this.targetClient.procedure(null, this.targetSchema, procedureName));
             this.message("Drop Procedure " + procedureName);
             this.processedIncr();
 
@@ -388,7 +389,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
         try {
             this.checkInterrupt();
             // 删除触发器
-            this.targetClient.dropTriggerIfExists(null, this.targetSchema, triggerName);
+            this.targetClient.dropTriggerIfExists(this.targetClient.trigger(null, this.targetSchema, triggerName));
             this.message("Drop Trigger " + triggerName);
             this.processedIncr();
 
@@ -425,7 +426,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
         try {
             this.checkInterrupt();
             // 删除序列
-            this.targetClient.dropSequenceIfExists(null, this.targetSchema, sequenceName);
+            this.targetClient.dropSequenceIfExists(this.targetClient.sequence(null, this.targetSchema, sequenceName));
             this.message("Drop Sequence " + sequenceName);
             this.processedIncr();
 

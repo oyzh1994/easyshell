@@ -41,6 +41,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBCloneParam;
+import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 
 /**
  * H2 复杂表端到端测试：元数据、导入导出、表编辑、关联视图、查询编辑和传输。
@@ -283,7 +285,7 @@ public class H2ComplexTableIntegrationTest {
         Assert.assertTrue(csvText.contains("priority"));
         Assert.assertTrue(csvText.contains("X'0102030405'"));
 
-        this.client.cloneTable(null, this.client.schema(), "DEMO_COMPLEX_EDIT", "DEMO_COMPLEX_COPY", false);
+        this.client.cloneTable(new DBCloneParam(null, this.client.schema(), "DEMO_COMPLEX_EDIT", "DEMO_COMPLEX_COPY", false));
         H2DataImportFile importFile = new H2DataImportFile();
         importFile.setFile(csv.toFile());
         importFile.setTargetTableName("DEMO_COMPLEX_COPY");
@@ -343,7 +345,7 @@ public class H2ComplexTableIntegrationTest {
      */
     @Test
     public void testComplexViewEditAndQueryRecordEdit() {
-        H2View view = this.client.selectView(null, null, "DEMO_V_COMPLEX_DEPARTMENT");
+        H2View view = this.client.selectView(this.client.viewParam(null, null, "DEMO_V_COMPLEX_DEPARTMENT"));
         view.setDefinition("""
                 SELECT E.ID, E.CODE, E.TITLE, E.AMOUNT, E.VERSION, D.NAME AS DEPARTMENT_NAME
                 FROM DEMO_COMPLEX_EDIT E
@@ -560,9 +562,8 @@ public class H2ComplexTableIntegrationTest {
             Assert.assertEquals(2, target.selectRowCount("DEMO_DEPARTMENT"));
             Assert.assertEquals(2, target.selectRowCount("DEMO_PROJECT"));
             Assert.assertEquals(3, target.selectRowCount("DEMO_ASSIGNMENT"));
-            Assert.assertFalse(target.selectForeignKeys(
-                    target.defaultDatabaseName(), null, "DEMO_COMPLEX_EDIT").isEmpty());
-            Assert.assertNotNull(target.selectView(null, null, "DEMO_V_COMPLEX_DEPARTMENT"));
+            Assert.assertFalse(target.selectForeignKeys(new DBForeignKeySelectParam(target.defaultDatabaseName(), null, "DEMO_COMPLEX_EDIT")).isEmpty());
+            Assert.assertNotNull(target.selectView(target.viewParam(null, null, "DEMO_V_COMPLEX_DEPARTMENT")));
         } finally {
             target.close();
         }

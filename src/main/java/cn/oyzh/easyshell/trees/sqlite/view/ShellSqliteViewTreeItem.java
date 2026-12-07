@@ -27,6 +27,8 @@ import cn.oyzh.fx.plus.information.MessageBox;
 import javafx.scene.control.MenuItem;
 
 import java.util.List;
+import cn.oyzh.fx.db.param.DBRenameParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 
 /**
  * SQLite视图节点
@@ -336,7 +338,7 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
 
     @Override
     protected ShellInfoDefinition loadViewInfo() {
-        SQLiteView view = this.client().<SQLiteView>selectView(this.dbName(), null, this.viewName());
+        SQLiteView view = this.client().selectView(this.client().viewParam(this.dbName(), null, this.viewName()));
         if (view == null) {
             return null;
         }
@@ -382,7 +384,7 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
 
     @Override
     protected void renameObject(String oldName, String newName) {
-        this.client().renameView(this.dbName(), null, oldName, newName);
+        this.client().renameView(new DBRenameParam(this.dbName(), null, oldName, newName));
     }
 
     @Override

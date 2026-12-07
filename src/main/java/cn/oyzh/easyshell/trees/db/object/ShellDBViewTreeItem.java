@@ -37,6 +37,8 @@ import javafx.scene.control.MenuItem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import cn.oyzh.fx.db.param.DBCloneParam;
+import cn.oyzh.fx.db.param.DBRenameParam;
 
 /**
  * 数据库视图节点
@@ -203,8 +205,8 @@ public abstract class ShellDBViewTreeItem<V extends RichTreeItemValue, T extends
     protected void doCloneView() {
         try {
             String cloneName = this.cloneName();
-            this.client().cloneView(this.dbName(), this.schema(), this.viewName(), cloneName);
-            DBView view = this.client().selectView(this.dbName(), this.schema(), cloneName);
+            this.client().cloneView(new DBCloneParam(this.dbName(), this.schema(), this.viewName(), cloneName, false));
+            DBView view = this.client().selectView(this.client().viewParam(this.dbName(), this.schema(), cloneName));
             // 挂载到视图分组：分组基类已统一 addView(DBView)，这里只按基类判断，不依赖方言泛型
             if (view != null && this.getParent() instanceof ShellDBViewGroupTreeItem<?> group) {
                 group.addView(view);
@@ -279,7 +281,7 @@ public abstract class ShellDBViewTreeItem<V extends RichTreeItemValue, T extends
         if (item instanceof ShellDBScopeTarget target) {
             target.renameView(oldName, newName);
         } else {
-            this.client().renameView(this.dbName(), this.schema(), oldName, newName);
+            this.client().renameView(new DBRenameParam(this.dbName(), this.schema(), oldName, newName));
         }
     }
 

@@ -37,6 +37,7 @@ import java.util.ArrayList;
 import java.util.List;
 import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 import cn.oyzh.fx.db.param.DBTypeSelectParam;
+import cn.oyzh.fx.db.param.DBSequenceRestartParam;
 
 /**
  * SqlServer数据传输处理器
@@ -195,7 +196,10 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
             if (!this.shouldTransportType(type.getName())) {
                 continue;
             }
-            this.targetClient.dropTypeIfExists(this.targetDbName, this.targetSchema, type.getName(), "TYPE", false);
+            var dropType = this.targetClient.type(this.targetDbName, this.targetSchema, type.getName());
+            dropType.setObjectType("TYPE");
+            dropType.setCascade(false);
+            this.targetClient.dropTypeIfExists(dropType);
         }
         for (SqlServerTypeDefinition type : types) {
             if (!this.shouldTransportType(type.getName())) {
@@ -312,7 +316,7 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
      * @param tableName 表名称
      */
     private void dropTargetTable(String tableName) {
-        this.targetClient.dropTableIfExists(this.targetDbName, this.targetSchema, tableName);
+        this.targetClient.dropTableIfExists(this.targetClient.table(this.targetDbName, this.targetSchema, tableName));
         this.message("Drop Table " + tableName);
         this.processedIncr();
     }
@@ -327,7 +331,7 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
         try {
             this.checkInterrupt();
             // 删除视图
-            this.targetClient.dropViewIfExists(this.targetDbName, this.targetSchema, viewName);
+            this.targetClient.dropViewIfExists(this.targetClient.view(this.targetDbName, this.targetSchema, viewName));
             this.message("Drop View " + viewName);
             this.processedIncr();
 
@@ -365,9 +369,9 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
         try {
             this.checkInterrupt();
             // 删除函数：重载函数必须带输入参数签名
-            SqlServerFunction sourceFunction = this.sourceClient.selectFunction(this.sourceDbName, this.sourceSchema, functionName);
+            SqlServerFunction sourceFunction = this.sourceClient.selectFunction(this.sourceClient.functionParam(this.sourceDbName, this.sourceSchema, functionName));
             if (sourceFunction == null || sourceFunction.getName() == null) {
-                this.targetClient.dropFunctionIfExists(this.targetDbName, this.targetSchema, functionName);
+                this.targetClient.dropFunctionIfExists(this.targetClient.function(this.targetDbName, this.targetSchema, functionName));
             } else {
                 this.targetClient.executeSqlSimple(this.targetDbName, this.targetSchema,
                         ShellSqlServerUtil.dropRoutineSql(this.targetSchema, functionName, sourceFunction.getParams(), false));
@@ -409,9 +413,9 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
         try {
             this.checkInterrupt();
             // 删除过程：重载过程必须带输入参数签名
-            SqlServerProcedure sourceProcedure = this.sourceClient.selectProcedure(this.sourceDbName, this.sourceSchema, procedureName);
+            SqlServerProcedure sourceProcedure = this.sourceClient.selectProcedure(this.sourceClient.procedureParam(this.sourceDbName, this.sourceSchema, procedureName));
             if (sourceProcedure == null || sourceProcedure.getName() == null) {
-                this.targetClient.dropProcedureIfExists(this.targetDbName, this.targetSchema, procedureName);
+                this.targetClient.dropProcedureIfExists(this.targetClient.procedure(this.targetDbName, this.targetSchema, procedureName));
             } else {
                 this.targetClient.executeSqlSimple(this.targetDbName, this.targetSchema,
                         ShellSqlServerUtil.dropRoutineSql(this.targetSchema, procedureName, sourceProcedure.getParams(), true));
@@ -458,7 +462,7 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
             triggerTarget.setSchema(this.sourceSchema);
             triggerTarget.setName(triggerName);
             String createDefinition = this.sourceClient.showCreateTrigger(triggerTarget);
-            this.targetClient.dropTriggerIfExists(this.targetDbName, this.targetSchema, triggerName);
+            this.targetClient.dropTriggerIfExists(this.targetClient.trigger(this.targetDbName, this.targetSchema, triggerName));
             this.message("Drop Trigger " + triggerName);
             this.processedIncr();
 
@@ -490,7 +494,7 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
         try {
             this.checkInterrupt();
             // 删除触发器
-            this.targetClient.dropSequenceIfExists(this.targetDbName, this.targetSchema, sequenceName);
+            this.targetClient.dropSequenceIfExists(this.targetClient.sequence(this.targetDbName, this.targetSchema, sequenceName));
             this.message("Drop Sequence " + sequenceName);
             this.processedIncr();
 
@@ -511,7 +515,7 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
                 if (sourceSequence.getIncrementBy() != null) {
                     next = next.add(sourceSequence.getIncrementBy());
                 }
-                this.targetClient.restartSequence(this.targetDbName, this.targetSchema, sequenceName, next);
+                this.targetClient.restartSequence(new DBSequenceRestartParam(this.targetDbName, this.targetSchema, sequenceName, next));
             }
             this.message("Create Sequence " + sequenceName);
             this.processedIncr();

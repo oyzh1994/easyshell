@@ -310,7 +310,7 @@ public class SQLiteComplexDataIntegrationTest {
         insertSeed(this.sourceClient, seedValues(1));
         insertSeed(this.sourceClient, seedValues(2));
 
-        SQLiteTable table = this.sourceClient.<SQLiteTable>selectTable(null, null, TABLE);
+        SQLiteTable table = this.sourceClient.selectTable(this.sourceClient.tableParam(null, null, TABLE));
         table.setColumns(this.sourceClient.selectColumns(new DBColumnSelectParam(null, null, TABLE)));
         SQLiteColumn any = table.getColumns().stream()
                 .filter(column -> "c_any".equals(column.getName()))
@@ -326,7 +326,7 @@ public class SQLiteComplexDataIntegrationTest {
         assertEquals("alpha-value-1",
                 loadSingle(this.sourceClient, 1L).getValue("c_any"));
 
-        table = this.sourceClient.<SQLiteTable>selectTable(null, null, TABLE);
+        table = this.sourceClient.selectTable(this.sourceClient.tableParam(null, null, TABLE));
         table.setColumns(this.sourceClient.selectColumns(new DBColumnSelectParam(null, null, TABLE)));
         any = table.getColumns().stream()
                 .filter(column -> "c_any".equals(column.getName()))
@@ -339,7 +339,7 @@ public class SQLiteComplexDataIntegrationTest {
         assertEquals("ALPHA-VALUE-1:stored",
                 loadSingle(this.sourceClient, 1L).getValue("c_any"));
 
-        table = this.sourceClient.<SQLiteTable>selectTable(null, null, TABLE);
+        table = this.sourceClient.selectTable(this.sourceClient.tableParam(null, null, TABLE));
         table.setColumns(this.sourceClient.selectColumns(new DBColumnSelectParam(null, null, TABLE)));
         any = table.getColumns().stream()
                 .filter(column -> "c_any".equals(column.getName()))

@@ -151,7 +151,8 @@ public class DBDialectContractTest {
     }
 
     /**
-     * 模型基类通过构造器接收方言并交给 fx-db 的 Base 类
+     * 模型基类通过构造器接收方言并交给 fx-db 的 Base 类，
+     * 自身不得再声明 getDialect() 钩子；需要方言时直接调用继承自 Base 的访问器。
      */
     @Test
     public void basesPassDialectToSuper() throws Exception {
@@ -163,7 +164,6 @@ public class DBDialectContractTest {
                     content.contains("public " + name + "(DBDialect dialect)"));
             assertTrue(file + " 未把方言交给父类", content.contains("super(dialect)"));
             assertTrue(file + " 仍保留方言钩子 getDialect()", !content.contains("DBDialect getDialect()"));
-            assertTrue(file + " 内部仍调用 getDialect()", !content.contains("this.getDialect()"));
         }
     }
 

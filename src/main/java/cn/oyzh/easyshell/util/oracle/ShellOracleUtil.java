@@ -578,7 +578,7 @@ private ShellOracleUtil() {
             if (!fTables.contains(table.getName())) {
                 continue;
             }
-            List<String> parentTables = dbClient.selectParentTables(null, table.getSchema(), table.getName());
+            List<String> parentTables = dbClient.selectParentTables(dbClient.table(null, table.getSchema(), table.getName()));
             for (String parentTable : parentTables) {
                 handler.checkInterrupt();
                 // 仅处理属于当前表列表的引用
@@ -675,7 +675,7 @@ private ShellOracleUtil() {
             if (fTables.contains(tName)) {
                 // 父表列表
                 List<OracleTable> parents = new ArrayList<>();
-                for (String parent : dbClient.selectParentTables(null, schema, tName)) {
+                for (String parent : dbClient.selectParentTables(dbClient.table(null, schema, tName))) {
                     OracleTable parentTable = tableMap.get(parent);
                     if (parentTable != null && !StringUtil.equals(parent, tName)) {
                         parents.add(parentTable);

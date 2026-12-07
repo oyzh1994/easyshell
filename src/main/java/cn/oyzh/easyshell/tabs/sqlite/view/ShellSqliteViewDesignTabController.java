@@ -144,7 +144,7 @@ public class ShellSqliteViewDesignTabController extends RichTabController {
             return;
         }
         try {
-            SQLiteView view = this.client.<SQLiteView>selectView(null, null, this.originalName);
+            SQLiteView view = this.client.selectView(this.client.viewParam(null, null, this.originalName));
             if (view == null) {
                 MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
                 return;

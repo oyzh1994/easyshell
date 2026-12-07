@@ -26,6 +26,8 @@ import javafx.scene.control.MenuItem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import cn.oyzh.fx.db.param.DBCloneParam;
+import cn.oyzh.fx.db.param.DBRenameParam;
 
 /**
  * 数据库序列节点
@@ -130,7 +132,7 @@ public class ShellDBSequenceTreeItem<C extends ShellBaseClient & DBClient>
     protected void doCloneSequence() {
         try {
             String cloneName = this.sequenceName() + DBUtil.genCloneName();
-            this.client().cloneSequence(this.dbName(), this.schema(), this.sequenceName(), cloneName);
+            this.client().cloneSequence(new DBCloneParam(this.dbName(), this.schema(), this.sequenceName(), cloneName, false));
             DBSequenceSelectParam param = new DBSequenceSelectParam(this.dbName(), this.schema(), cloneName);
             DBSequence sequence = this.client().selectSequence(param);
             if (sequence != null && this.parent() != null) {
@@ -199,7 +201,7 @@ public class ShellDBSequenceTreeItem<C extends ShellBaseClient & DBClient>
         if (item instanceof ShellDBScopeTarget target) {
             target.renameSequence(oldName, newName);
         } else {
-            this.client().renameSequence(this.dbName(), this.schema(), oldName, newName);
+            this.client().renameSequence(new DBRenameParam(this.dbName(), this.schema(), oldName, newName));
         }
     }
 

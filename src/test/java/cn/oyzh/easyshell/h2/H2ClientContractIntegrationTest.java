@@ -16,6 +16,7 @@ import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.index.DBIndexBase;
 import cn.oyzh.fx.db.index.DBIndex;
+import cn.oyzh.fx.db.param.DBSequenceRestartParam;
 import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.trigger.DBTriggerBase;
 import cn.oyzh.fx.db.param.DBCheckSelectParam;
@@ -49,6 +50,9 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.param.DBCloneParam;
+import cn.oyzh.fx.db.param.DBObjectParam;
+import cn.oyzh.fx.db.param.DBRenameParam;
 
 /**
  * H2 客户端契约集成测试。
@@ -110,24 +114,24 @@ public class H2ClientContractIntegrationTest {
         String tableName = "CONTRACT_TABLE";
         client.createTable(table(tableName, "ID", "NAME"));
 
-        assertNotNull(client.selectTable(SCHEMA, null, tableName));
+        assertNotNull(client.selectTable(client.tableParam(SCHEMA, null, tableName)));
         assertTrue(client.selectTablesSimple(null, SCHEMA).stream()
                 .anyMatch(item -> tableName.equalsIgnoreCase(item.getName())));
         assertFalse(client.selectColumns(new DBColumnSelectParam(null, SCHEMA, tableName)).isEmpty());
 
-        String ddl = client.showCreateTable(null, SCHEMA, tableName);
+        String ddl = client.showCreateTable(client.table(null, SCHEMA, tableName));
         assertTrue(ddl, ddl.toUpperCase().contains("CREATE TABLE"));
 
-        client.renameTable(null, SCHEMA, tableName, "CONTRACT_TABLE_RENAMED");
-        assertNotNull(client.selectTable(SCHEMA, null, "CONTRACT_TABLE_RENAMED"));
+        client.renameTable(new DBRenameParam(null, SCHEMA, tableName, "CONTRACT_TABLE_RENAMED"));
+        assertNotNull(client.selectTable(client.tableParam(SCHEMA, null, "CONTRACT_TABLE_RENAMED")));
 
-        String cloneName = client.cloneTable(null, SCHEMA, "CONTRACT_TABLE_RENAMED", "CONTRACT_TABLE_CLONE", false);
+        String cloneName = client.cloneTable(new DBCloneParam(null, SCHEMA, "CONTRACT_TABLE_RENAMED", "CONTRACT_TABLE_CLONE", false));
         assertNotNull(cloneName);
-        assertNotNull(client.selectTable(SCHEMA, null, cloneName));
+        assertNotNull(client.selectTable(client.tableParam(SCHEMA, null, cloneName)));
 
         assertTrue(client.tableSize(null, SCHEMA) >= 1);
-        client.dropTable(null, SCHEMA, cloneName);
-        client.dropTable(null, SCHEMA, "CONTRACT_TABLE_RENAMED");
+        client.dropTable(client.table(null, SCHEMA, cloneName));
+        client.dropTable(client.table(null, SCHEMA, "CONTRACT_TABLE_RENAMED"));
     }
 
     /**
@@ -145,15 +149,15 @@ public class H2ClientContractIntegrationTest {
         client.createView(param);
 
         assertNotNull(client.selectView(new DBViewSelectParam(null, SCHEMA, "CONTRACT_VIEW")));
-        assertTrue(client.existView(null, SCHEMA, "CONTRACT_VIEW"));
+        assertTrue(client.existView(client.view(null, SCHEMA, "CONTRACT_VIEW")));
         assertFalse(client.viewColumns(new DBColumnSelectParam(null, SCHEMA, "CONTRACT_VIEW")).isEmpty());
         assertTrue(client.viewSize(null, SCHEMA) >= 1);
-        String ddl = client.showCreateView(null, SCHEMA, "CONTRACT_VIEW");
+        String ddl = client.showCreateView(client.view(null, SCHEMA, "CONTRACT_VIEW"));
         assertTrue(ddl, ddl.toUpperCase().contains("VIEW"));
 
         client.dropView(client.selectView(new DBViewSelectParam(null, SCHEMA, "CONTRACT_VIEW")));
-        assertFalse(client.existView(null, SCHEMA, "CONTRACT_VIEW"));
-        client.dropTable(null, SCHEMA, tableName);
+        assertFalse(client.existView(client.view(null, SCHEMA, "CONTRACT_VIEW")));
+        client.dropTable(client.table(null, SCHEMA, tableName));
     }
 
     /**
@@ -166,26 +170,26 @@ public class H2ClientContractIntegrationTest {
 
         client.executeIndexSql(null, SCHEMA, List.of(
                 "CREATE INDEX " + SCHEMA + ".IDX_CONTRACT_NAME ON " + SCHEMA + "." + tableName + " (NAME)"));
-        assertTrue(client.existIndex(null, SCHEMA, "IDX_CONTRACT_NAME"));
+        assertTrue(client.existIndex(client.index(null, SCHEMA, "IDX_CONTRACT_NAME")));
         DBIndexSelectParam indexParam = new DBIndexSelectParam(null, SCHEMA, "IDX_CONTRACT_NAME");
         assertFalse(client.selectIndexes(indexParam).isEmpty());
-        assertNotNull(client.selectIndexDefinition(null, SCHEMA, "IDX_CONTRACT_NAME"));
+        assertNotNull(client.selectIndexDefinition(client.index(null, SCHEMA, "IDX_CONTRACT_NAME")));
 
         H2Trigger trigger = new H2Trigger("TRG_CONTRACT");
         trigger.setPolicy("BEFORE INSERT");
         trigger.setDefinition("SELECT 1;");
         client.executeSqlSimple(null, SCHEMA, trigger.toCreateSql(tableName));
-        assertTrue(client.existTrigger(null, SCHEMA, "TRG_CONTRACT"));
+        assertTrue(client.existTrigger(client.trigger(null, SCHEMA, "TRG_CONTRACT")));
         assertFalse(client.selectTriggers(DBTriggerSelectParam.of(null, SCHEMA, tableName)).isEmpty());
-        String triggerDdl = client.showCreateTrigger(null, SCHEMA, "TRG_CONTRACT");
+        String triggerDdl = client.showCreateTrigger(client.trigger(null, SCHEMA, "TRG_CONTRACT"));
         assertTrue(triggerDdl, triggerDdl.toUpperCase().contains("TRIGGER"));
         { DBTrigger t = new DBTriggerBase(client.getDialect()); t.setDbName(null); t.setSchema(SCHEMA); t.setName("TRG_CONTRACT"); t.setTableName(tableName); client.dropTrigger(t); }
-        assertFalse(client.existTrigger(null, SCHEMA, "TRG_CONTRACT"));
+        assertFalse(client.existTrigger(client.trigger(null, SCHEMA, "TRG_CONTRACT")));
 
         // H2 的 DROP INDEX 只接受模式限定的索引名，不能带 ON 表名
         { DBIndex t = new DBIndexBase(client.getDialect()); t.setDbName(null); t.setSchema(SCHEMA); t.setName("IDX_CONTRACT_NAME"); t.setTableName(tableName); client.dropIndex(t); }
-        assertFalse(client.existIndex(null, SCHEMA, "IDX_CONTRACT_NAME"));
-        client.dropTable(null, SCHEMA, tableName);
+        assertFalse(client.existIndex(client.index(null, SCHEMA, "IDX_CONTRACT_NAME")));
+        client.dropTable(client.table(null, SCHEMA, tableName));
     }
 
     /**
@@ -202,12 +206,12 @@ public class H2ClientContractIntegrationTest {
                 + "CONSTRAINT FK_CONTRACT_PARENT FOREIGN KEY (PARENT_ID) REFERENCES "
                 + SCHEMA + "." + parent + " (ID))");
 
-        List<String> parents = client.selectParentTables(null, SCHEMA, child);
+        List<String> parents = client.selectParentTables(client.table(null, SCHEMA, child));
         assertTrue(parents.toString(), parents.stream().anyMatch(item -> item.equalsIgnoreCase(parent)));
         assertFalse(client.selectForeignKeys(new DBForeignKeySelectParam(null, SCHEMA, child)).isEmpty());
 
-        client.dropTable(null, SCHEMA, child);
-        client.dropTable(null, SCHEMA, parent);
+        client.dropTable(client.table(null, SCHEMA, child));
+        client.dropTable(client.table(null, SCHEMA, parent));
     }
 
     /**
@@ -228,7 +232,7 @@ public class H2ClientContractIntegrationTest {
         assertTrue(client.sequenceSize(null, SCHEMA) >= 1);
         assertFalse(client.selectSequences(new DBSequenceSelectParam(null, SCHEMA, null)).isEmpty());
 
-        client.renameSequence(null, SCHEMA, "SEQ_CONTRACT", "SEQ_CONTRACT_RENAMED");
+        client.renameSequence(new DBRenameParam(null, SCHEMA, "SEQ_CONTRACT", "SEQ_CONTRACT_RENAMED"));
         H2Sequence renamed = client.selectSequence(new DBSequenceSelectParam(null, SCHEMA, "SEQ_CONTRACT_RENAMED"));
         assertNotNull(renamed);
 
@@ -250,16 +254,16 @@ public class H2ClientContractIntegrationTest {
         createParam.setSequence(sequence);
         client.createSequence(createParam);
 
-        client.restartSequence(null, SCHEMA, "SEQ_RESTART", BigInteger.valueOf(100));
+        client.restartSequence(new DBSequenceRestartParam(null, SCHEMA, "SEQ_RESTART", BigInteger.valueOf(100)));
         H2Sequence restarted = client.selectSequence(new DBSequenceSelectParam(null, SCHEMA, "SEQ_RESTART"));
         assertNotNull(restarted);
         // BASE_VALUE 即下一次 nextval 返回值
         assertEquals(BigInteger.valueOf(100), restarted.getCurrentVal());
 
         // 名称或值缺失时静默跳过；序列不存在时由数据库报错（与其他方言一致）
-        client.restartSequence(null, SCHEMA, "SEQ_RESTART", null);
+        client.restartSequence(new DBSequenceRestartParam(null, SCHEMA, "SEQ_RESTART", null));
         assertThrows(ShellException.class,
-                () -> client.restartSequence(null, SCHEMA, "SEQ_RESTART_MISSING", BigInteger.ONE));
+                () -> client.restartSequence(new DBSequenceRestartParam(null, SCHEMA, "SEQ_RESTART_MISSING", BigInteger.ONE)));
 
         client.dropSequence(restarted);
     }
@@ -343,7 +347,7 @@ public class H2ClientContractIntegrationTest {
         assertTrue("insertBatch result=" + result, result >= 2);
         String count = client.queryString(null, SCHEMA, "SELECT COUNT(*) FROM " + SCHEMA + "." + tableName);
         assertTrue(count, "2".equals(count));
-        client.dropTable(null, SCHEMA, tableName);
+        client.dropTable(client.table(null, SCHEMA, tableName));
     }
 
     /**
@@ -426,24 +430,24 @@ public class H2ClientContractIntegrationTest {
         assertTrue(allViews.toString(), allViews.stream().anyMatch(item -> "CONTRACT_NARROW_VIEW_A".equalsIgnoreCase(item.getName())));
 
         // 不存在则跳过：任何类型都不应抛异常
-        client.dropTableIfExists(null, SCHEMA, "CONTRACT_NARROW_MISSING");
-        client.dropViewIfExists(null, SCHEMA, "CONTRACT_NARROW_MISSING");
-        client.dropIndexIfExists(null, SCHEMA, "IDX_NARROW_MISSING");
-        client.dropObjectIfExists(null, SCHEMA, "CONTRACT_NARROW_MISSING", "TABLE");
-        client.dropObjectIfExists(null, SCHEMA, "CONTRACT_NARROW_MISSING", "TRIGGER");
+        client.dropTableIfExists(client.table(null, SCHEMA, "CONTRACT_NARROW_MISSING"));
+        client.dropViewIfExists(client.view(null, SCHEMA, "CONTRACT_NARROW_MISSING"));
+        client.dropIndexIfExists(client.index(null, SCHEMA, "IDX_NARROW_MISSING"));
+        client.dropObjectIfExists(new DBObjectParam(null, SCHEMA, "CONTRACT_NARROW_MISSING", "TABLE", false));
+        client.dropObjectIfExists(new DBObjectParam(null, SCHEMA, "CONTRACT_NARROW_MISSING", "TRIGGER", false));
 
         // 按对象类型分派删除：存在则删除
-        client.dropObjectIfExists(null, SCHEMA, "IDX_NARROW_A", "INDEX");
-        assertFalse(client.existIndex(null, SCHEMA, "IDX_NARROW_A"));
-        client.dropObjectIfExists(null, SCHEMA, "CONTRACT_NARROW_VIEW_B", "VIEW");
-        assertFalse(client.existView(null, SCHEMA, "CONTRACT_NARROW_VIEW_B"));
-        client.dropObjectIfExists(null, SCHEMA, "TRG_NARROW_B", "TRIGGER");
-        assertFalse(client.existTrigger(null, SCHEMA, "TRG_NARROW_B"));
+        client.dropObjectIfExists(new DBObjectParam(null, SCHEMA, "IDX_NARROW_A", "INDEX", false));
+        assertFalse(client.existIndex(client.index(null, SCHEMA, "IDX_NARROW_A")));
+        client.dropObjectIfExists(new DBObjectParam(null, SCHEMA, "CONTRACT_NARROW_VIEW_B", "VIEW", false));
+        assertFalse(client.existView(client.view(null, SCHEMA, "CONTRACT_NARROW_VIEW_B")));
+        client.dropObjectIfExists(new DBObjectParam(null, SCHEMA, "TRG_NARROW_B", "TRIGGER", false));
+        assertFalse(client.existTrigger(client.trigger(null, SCHEMA, "TRG_NARROW_B")));
 
         // 视图依赖表，先删视图再删表
-        client.dropViewIfExists(null, SCHEMA, "CONTRACT_NARROW_VIEW_A");
-        client.dropTable(null, SCHEMA, tableB);
-        client.dropTable(null, SCHEMA, tableA);
+        client.dropViewIfExists(client.view(null, SCHEMA, "CONTRACT_NARROW_VIEW_A"));
+        client.dropTable(client.table(null, SCHEMA, tableB));
+        client.dropTable(client.table(null, SCHEMA, tableA));
     }
 
     /**

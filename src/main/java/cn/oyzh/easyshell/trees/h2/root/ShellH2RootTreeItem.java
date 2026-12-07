@@ -396,7 +396,7 @@ public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValu
      * @param viewName 视图名称
      */
     public void addView(String schema, String viewName) {
-        this.addView(this.client().<H2View>selectView(null, schema, viewName));
+        this.addView(this.client().selectView(this.client().viewParam(null, schema, viewName)));
     }
 
     /**
@@ -429,7 +429,7 @@ public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValu
      * @param tableName 表名称
      */
     public void addTable(String schema, String tableName) {
-        this.addTable(this.client().<H2Table>selectTable(null, schema, tableName));
+        this.addTable(this.client().selectTable(this.client().tableParam(null, schema, tableName)));
     }
 
     /**

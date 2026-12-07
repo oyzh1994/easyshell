@@ -41,6 +41,7 @@ import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.view.ShellSqliteViewTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.table.ShellSqliteTableTreeItem;
+import cn.oyzh.fx.db.param.DBIndexSelectParam;
 
 /**
  * SQLite树根节点
@@ -212,7 +213,7 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
      * @param viewName 视图名称
      */
     public void addView(String viewName) {
-        this.addView(this.client().<SQLiteView>selectView(null, null, viewName));
+        this.addView(this.client().selectView(this.client().viewParam(null, null, viewName)));
     }
 
     /**
@@ -233,7 +234,7 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
      * @param tableName 表名称
      */
     public void addTable(String tableName) {
-        this.addTable(this.client().<SQLiteTable>selectTable(null, null, tableName));
+        this.addTable(this.client().selectTable(this.client().tableParam(null, null, tableName)));
     }
 
     /**
@@ -286,12 +287,12 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
 
     @Override
     public List<? extends DBIndex> selectIndexes() {
-        return this.client().selectIndexes(this.dbName(), null, null);
+        return this.client().selectIndexes(this.client().indexesParam(this.dbName(), null, null));
     }
 
     @Override
     public String selectIndexDefinition(DBIndex index) {
-        return this.client().selectIndexDefinition(this.dbName(), null, index.getName());
+        return this.client().selectIndexDefinition(this.client().index(this.dbName(), null, index.getName()));
     }
 
     @Override
@@ -306,7 +307,7 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
 
     @Override
     public boolean existIndex(String indexName) {
-        return this.client().existIndex(this.dbName(), null, indexName);
+        return this.client().existIndex(this.client().index(this.dbName(), null, indexName));
     }
 
     /**
@@ -371,7 +372,7 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
 
     @Override
     public boolean existTrigger(String triggerName) {
-        return this.client().existTrigger(this.dbName(), null, triggerName);
+        return this.client().existTrigger(this.client().trigger(this.dbName(), null, triggerName));
     }
 
     @Override

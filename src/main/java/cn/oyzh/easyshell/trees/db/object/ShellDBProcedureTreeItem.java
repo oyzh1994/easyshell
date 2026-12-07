@@ -26,6 +26,7 @@ import javafx.scene.control.MenuItem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import cn.oyzh.fx.db.param.DBRenameParam;
 
 /**
  * 数据库过程节点
@@ -130,7 +131,7 @@ public class ShellDBProcedureTreeItem<C extends ShellBaseClient & DBClient>
     protected void doCloneProcedure() {
         try {
             String cloneName = this.procedureName() + DBUtil.genCloneName();
-            this.client().cloneProcedure(this.dbName(), this.schema(), this.procedureName(), cloneName);
+            this.client().cloneProcedure(new DBRenameParam(this.dbName(), this.schema(), this.procedureName(), cloneName));
             DBProcedure procedure = this.client().selectProcedure(
                     new DBProcedureSelectParam(this.dbName(), this.schema(), cloneName));
             if (procedure != null && this.parent() != null) {
@@ -197,7 +198,7 @@ public class ShellDBProcedureTreeItem<C extends ShellBaseClient & DBClient>
         if (item instanceof ShellDBScopeTarget target) {
             target.renameProcedure(oldName, newName);
         } else {
-            this.client().renameProcedure(this.dbName(), this.schema(), oldName, newName);
+            this.client().renameProcedure(new DBRenameParam(this.dbName(), this.schema(), oldName, newName));
         }
     }
 

@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.postgresql;
 
-import cn.oyzh.fx.db.DBDatabase;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
@@ -18,9 +17,6 @@ import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.easyshell.postgresql.check.PostgresqlCheck;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.db.table.DBTable;
-import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.easyshell.postgresql.database.PostgresqlDatabase;
 import cn.oyzh.easyshell.postgresql.foreignKey.PostgresqlForeignKey;
 import cn.oyzh.easyshell.postgresql.function.PostgresqlFunction;
@@ -52,34 +48,42 @@ import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlDataUtil;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlUtil;
 import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.fx.db.DBDatabase;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.fx.db.DBFeature;
-import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.DBRawQueryResults;
-import cn.oyzh.fx.db.type.DBType;
-import cn.oyzh.fx.db.view.DBView;
+import cn.oyzh.fx.db.DBSchema;
 import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.conn.DBConnConfig;
 import cn.oyzh.fx.db.conn.DBConnManager;
+import cn.oyzh.fx.db.index.DBIndex;
+import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.param.DBCheckSelectParam;
+import cn.oyzh.fx.db.param.DBCloneParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.param.DBFunctionSelectParam;
+import cn.oyzh.fx.db.param.DBIndexSelectParam;
+import cn.oyzh.fx.db.param.DBObjectParam;
 import cn.oyzh.fx.db.param.DBProcedureAlertParam;
 import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 import cn.oyzh.fx.db.param.DBProcedureSelectParam;
+import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
-import cn.oyzh.fx.db.param.DBIndexSelectParam;
+import cn.oyzh.fx.db.param.DBRecordUpdateParam;
+import cn.oyzh.fx.db.param.DBRenameParam;
+import cn.oyzh.fx.db.param.DBRoutineParamSelectParam;
 import cn.oyzh.fx.db.param.DBSequenceAlertParam;
+import cn.oyzh.fx.db.param.DBSequenceCreateParam;
+import cn.oyzh.fx.db.param.DBSequenceRestartParam;
 import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
-import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.fx.db.param.DBTableSelectParam;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
@@ -87,12 +91,18 @@ import cn.oyzh.fx.db.param.DBTypeSelectParam;
 import cn.oyzh.fx.db.param.DBViewAlertParam;
 import cn.oyzh.fx.db.param.DBViewCreateParam;
 import cn.oyzh.fx.db.param.DBViewSelectParam;
-import cn.oyzh.fx.db.param.DBRecordUpdateParam;
-import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecordData;
+import cn.oyzh.fx.db.record.DBRecordFilter;
+import cn.oyzh.fx.db.routine.DBFunction;
+import cn.oyzh.fx.db.routine.DBProcedure;
+import cn.oyzh.fx.db.sequence.DBSequence;
 import cn.oyzh.fx.db.sql.DBSqlParser;
+import cn.oyzh.fx.db.table.DBTable;
+import cn.oyzh.fx.db.trigger.DBTrigger;
+import cn.oyzh.fx.db.type.DBType;
 import cn.oyzh.fx.db.util.DBUtil;
+import cn.oyzh.fx.db.view.DBView;
 import cn.oyzh.ssh.domain.SSHConnect;
 import cn.oyzh.ssh.jump.SSHJumpForwarder;
 import javafx.beans.property.ObjectProperty;
@@ -116,10 +126,6 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import cn.oyzh.fx.db.DBSchema;
-import cn.oyzh.fx.db.routine.DBProcedure;
-import cn.oyzh.fx.db.sequence.DBSequence;
-import cn.oyzh.fx.db.record.DBRecordFilter;
 
 /**
  * PostgreSQL数据库客户端封装，提供数据库连接、表/视图/函数/过程/触发器等对象的CRUD操作，
@@ -814,11 +820,11 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     //    }
 
     @Override
-    public PostgresqlTable selectTable(DBTableSelectParam param) {
+    public PostgresqlTable selectTable(DBTableSelectParam entry) {
+            String schema = entry.getSchema();
+            String database = entry.getDbName();
+            String tableName = entry.getTableName();
         try {
-            String schema = param.getSchema();
-            String database = param.getDbName();
-            String tableName = param.getTableName();
             PostgresqlTable table = new PostgresqlTable();
             table.setSchema(schema);
             table.setDbName(database);
@@ -866,8 +872,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 return null;
             }
             // 完整信息才生成建表语句
-            if (param.isFull()) {
-                table.setCreateDefinition(this.showCreateTable(database, schema, tableName));
+            if (entry.isFull()) {
+                table.setCreateDefinition(this.showCreateTable(this.table(database, schema, tableName)));
             }
             return table;
         } catch (Exception ex) {
@@ -896,11 +902,11 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     //    }
 
     @Override
-    public List<PostgresqlTable> selectTables(DBTableSelectParam param) {
+    public List<PostgresqlTable> selectTables(DBTableSelectParam entry) {
+            String schema = entry.getSchema();
+            String database = entry.getDbName();
+            String tableNameFilter = entry.getTableName();
         try {
-            String schema = param.getSchema();
-            String database = param.getDbName();
-            String tableNameFilter = param.getTableName();
             List<PostgresqlTable> tables = new ArrayList<>();
             Connection connection = this.connection(database, null);
             StringBuilder sql = new StringBuilder("""
@@ -951,10 +957,10 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             IOUtil.close(statement);
             // 完整信息才生成建表语句
-            if (param.isFull()) {
+            if (entry.isFull()) {
                 for (PostgresqlTable table : tables) {
                     try {
-                        table.setCreateDefinition(this.showCreateTable(database, schema, table.getName()));
+                        table.setCreateDefinition(this.showCreateTable(this.table(database, schema, table.getName())));
                     } catch (Exception ex) {
                         JulLog.warn("showCreateTable error, table: {}", table.getName(), ex);
                     }
@@ -1063,7 +1069,11 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     //    }
 
     @Override
-    public void renameTable(String database, String schema, String oldTableName, String newTableName) {
+    public void renameTable(DBRenameParam entry) {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        String oldTableName = entry.getName();
+        String newTableName = entry.getNewName();
         try {
             String sql = "ALTER TABLE " + DBUtil.wrap(schema, oldTableName, this.getDialect())
                     + " RENAME TO " + DBUtil.wrap(newTableName, this.getDialect());
@@ -1079,7 +1089,12 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public String cloneTable(String database, String schema, String tableName, String newTableName, boolean includeRecord) {
+    public String cloneTable(DBCloneParam entry) {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        boolean includeRecord = entry.isIncludeRecord();
+        String tableName = entry.getName();
+        String newTableName = entry.getNewName();
         try {
             Connection connection = this.connection(database, null);
             String sourceTable = DBUtil.wrap(schema, tableName, this.getDialect());
@@ -1195,7 +1210,10 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void clearTable(String database, String schema, String tableName) {
+    public void clearTable(DBTable object) {
+        String database = object.getDbName();
+        String schema = object.getSchema();
+        String tableName = object.getName();
         try {
             Statement statement = this.connection(database, null).createStatement();
             String sql = "DELETE FROM " + DBUtil.wrap(schema, tableName, this.getDialect());
@@ -1209,7 +1227,10 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void truncateTable(String database, String schema, String tableName) {
+    public void truncateTable(DBTable object) {
+        String database = object.getDbName();
+        String schema = object.getSchema();
+        String tableName = object.getName();
         try {
             Statement statement = this.connection(database, null).createStatement();
             String sql = "TRUNCATE TABLE " + DBUtil.wrap(schema, tableName, this.getDialect()) + " RESTART IDENTITY";
@@ -1223,7 +1244,10 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void dropTable(String database, String schema, String tableName) {
+    public void dropTable(DBTable object) {
+        String database = object.getDbName();
+        String schema = object.getSchema();
+        String tableName = object.getName();
         try {
             Statement statement = this.connection(database, null).createStatement();
             String sql = "DROP TABLE IF EXISTS " + DBUtil.wrap(schema, tableName, this.getDialect()) + " CASCADE";
@@ -1455,7 +1479,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 definitions.add(builder.toString());
             }
             // 外键定义
-            List<PostgresqlForeignKey> foreignKeys = this.selectForeignKeys(database, schema, tableName);
+            List<PostgresqlForeignKey> foreignKeys = this.selectForeignKeys(new DBForeignKeySelectParam(database, schema, tableName));
             if (foreignKeys != null) {
                 for (PostgresqlForeignKey foreignKey : foreignKeys) {
                     StringBuilder builder = new StringBuilder("  CONSTRAINT ");
@@ -1482,7 +1506,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 }
             }
             // 检查约束定义
-            List<PostgresqlCheck> checks = this.selectChecks(database, schema, tableName);
+            List<PostgresqlCheck> checks = this.selectChecks(new DBCheckSelectParam(database, schema, tableName));
             if (checks != null) {
                 for (PostgresqlCheck check : checks) {
                     if (StringUtil.isBlank(check.getClause())) {
@@ -1512,7 +1536,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 builder.append("\n").append(comment);
             }
             // 索引定义
-            List<PostgresqlIndex> indexes = this.selectIndexes(database, schema, tableName);
+            List<PostgresqlIndex> indexes = this.selectIndexes(this.indexesParam(database, schema, tableName));
             if (indexes != null) {
                 for (PostgresqlIndex index : indexes) {
                     if (index == null || index.getColumns() == null || index.getColumns().isEmpty()) {
@@ -1663,11 +1687,11 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
 //    }
 
     @Override
-    public PostgresqlView selectView(DBViewSelectParam param) {
+    public PostgresqlView selectView(DBViewSelectParam entry) {
+            String schema = entry.getSchema();
+            String database = entry.getDbName();
+            String viewName = entry.getViewName();
         try {
-            String schema = param.getSchema();
-            String database = param.getDbName();
-            String viewName = param.getViewName();
             String sql;
             sql = """
                     SELECT
@@ -1733,8 +1757,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 return null;
             }
             // 完整信息才生成建视图语句
-            if (param.isFull()) {
-                view.setCreateDefinition(this.showCreateView(database, schema, view.getName()));
+            if (entry.isFull()) {
+                view.setCreateDefinition(this.showCreateView(this.view(database, schema, view.getName())));
             }
             return view;
         } catch (Exception ex) {
@@ -1759,11 +1783,11 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
 //    }
 
     @Override
-    public List<PostgresqlView> selectViews(DBViewSelectParam param) {
+    public List<PostgresqlView> selectViews(DBViewSelectParam entry) {
+            String schema = entry.getSchema();
+            String database = entry.getDbName();
+            String viewName = entry.getViewName();
         try {
-            String schema = param.getSchema();
-            String database = param.getDbName();
-            String viewName = param.getViewName();
             List<PostgresqlView> list = new ArrayList<>();
             StringBuilder sql = new StringBuilder("""
                     SELECT
@@ -1830,10 +1854,10 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             IOUtil.close(statement);
             // 完整信息才生成建视图语句
-            if (param.isFull()) {
+            if (entry.isFull()) {
                 for (PostgresqlView view : list) {
                     try {
-                        view.setCreateDefinition(this.showCreateView(database, schema, view.getName()));
+                        view.setCreateDefinition(this.showCreateView(this.view(database, schema, view.getName())));
                     } catch (Exception ex) {
                         JulLog.warn("showCreateView error, view: {}", view.getName(), ex);
                     }
@@ -1991,7 +2015,10 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public boolean existView(String database, String schema, String viewName) {
+    public boolean existView(DBView object) {
+        String database = object.getDbName();
+        String schema = object.getSchema();
+        String viewName = object.getName();
         boolean result;
         try {
             String sql = """
@@ -2102,7 +2129,11 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void renameView(String database, String schema, String oldViewName, String newViewName) {
+    public void renameView(DBRenameParam entry) {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        String oldViewName = entry.getName();
+        String newViewName = entry.getNewName();
         try {
             String sql = "ALTER VIEW " + DBUtil.wrap(schema, oldViewName, this.getDialect())
                     + " RENAME TO " + DBUtil.wrap(newViewName, this.getDialect());
@@ -2118,8 +2149,12 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void cloneView(String database, String schema, String viewName, String newViewName) {
-        String sql = this.showCreateView(database, schema, viewName);
+    public void cloneView(DBCloneParam entry) {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        String viewName = entry.getName();
+        String newViewName = entry.getNewName();
+        String sql = this.showCreateView(this.view(database, schema, viewName));
         try {
             sql = sql.replace("VIEW " + DBUtil.wrap(viewName, this.getDialect()), "VIEW " + DBUtil.wrap(newViewName, this.getDialect()));
             sql = sql.replace("VIEW " + DBUtil.wrap(schema, viewName, this.getDialect()), "VIEW " + DBUtil.wrap(schema, newViewName, this.getDialect()));
@@ -2891,7 +2926,10 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public List<String> selectPrimaryKeys(String database, String schema, String tableName) {
+    public List<String> selectPrimaryKeys(DBTable object) {
+        String database = object.getDbName();
+        String schema = object.getSchema();
+        String tableName = object.getName();
         try {
             Connection connection = this.connection(database, null);
             String sql = """
@@ -3026,7 +3064,10 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public String selectIndexDefinition(String database, String schema, String indexName) {
+    public String selectIndexDefinition(DBIndex object) {
+        String database = object.getDbName();
+        String schema = object.getSchema();
+        String indexName = object.getName();
         try {
             String sql = """
                     SELECT
@@ -3588,7 +3629,10 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public boolean existType(String database, String scope, String typeName) {
+    public boolean existType(DBType object) {
+        String database = object.getDbName();
+        String scope = object.getSchema();
+        String typeName = object.getName();
         DBTypeSelectParam param = new DBTypeSelectParam(scope, scope, typeName);
         param.setDbName(database);
         return !this.selectTypes(param).isEmpty();
@@ -3602,15 +3646,20 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void dropTypeIfExists(String database, String schema, String typeName, String objectType, boolean cascade) {
+    public void dropTypeIfExists(DBType object) {
+        String database = object.getDbName();
+        String schema = object.getSchema();
+        String typeName = object.getName();
+        String objectType = object.getObjectType();
+        boolean cascade = object.isCascade();
         if (StringUtil.isBlank(typeName)) {
             return;
         }
-        if (!this.existType(database, schema, typeName)) {
+        if (!this.existType(object)) {
             return;
         }
         if (!cascade) {
-            this.dropType(database, schema, typeName, objectType);
+            this.dropType(object);
             return;
         }
         String keyword = StringUtil.equalsIgnoreCase(objectType, PostgresqlTypeDefinition.OBJECT_TYPE_DOMAIN) ? "DOMAIN" : "TYPE";
@@ -3620,14 +3669,19 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void dropObjectIfExists(String database, String schema, String objectName, String objectType, boolean cascade) throws Exception {
+    public void dropObjectIfExists(DBObjectParam entry) throws Exception {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        String objectName = entry.getName();
+        String objectType = entry.getObjectType();
+        boolean cascade = entry.isCascade();
         if (!cascade || StringUtil.isBlank(objectName) || StringUtil.isBlank(objectType)) {
-            DBClient.super.dropObjectIfExists(database, schema, objectName, objectType, cascade);
+            DBClient.super.dropObjectIfExists(new DBObjectParam(database, schema, objectName, objectType, cascade));
             return;
         }
         String type = objectType.toUpperCase();
         if (!"TABLE".equals(type) && !"VIEW".equals(type) && !"SEQUENCE".equals(type)) {
-            DBClient.super.dropObjectIfExists(database, schema, objectName, objectType, cascade);
+            DBClient.super.dropObjectIfExists(new DBObjectParam(database, schema, objectName, objectType, cascade));
             return;
         }
         String sql = "DROP " + type + " IF EXISTS "
@@ -3636,7 +3690,11 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void restartSequence(String database, String schema, String sequenceName, BigInteger nextValue) {
+    public void restartSequence(DBSequenceRestartParam entry) {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        String sequenceName = entry.getSequenceName();
+        BigInteger nextValue = entry.getNextValue();
         if (StringUtil.isBlank(sequenceName) || nextValue == null) {
             return;
         }
@@ -3648,7 +3706,10 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public String showCreateType(String database, String scope, String typeName) {
+    public String showCreateType(DBType object) {
+        String database = object.getDbName();
+        String scope = object.getSchema();
+                String typeName = object.getName();
         // 复用已有的完整类型查询，避免重复拼装DDL
         DBTypeSelectParam param = new DBTypeSelectParam(database, scope, typeName);
         param.setDbName(database);
@@ -3719,7 +3780,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             if (!found) {
                 return null;
             }
-            sequence.setCreateDefinition(this.showCreateSequence(database, schema, sequenceName));
+            sequence.setCreateDefinition(this.showCreateSequence(this.sequence(database, schema, sequenceName)));
             return sequence;
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -3803,7 +3864,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             // 生成建序列语句
             for (PostgresqlSequence sequence : list) {
-                sequence.setCreateDefinition(this.showCreateSequence(database, schema, sequence.getName()));
+                sequence.setCreateDefinition(this.showCreateSequence(this.sequence(database, schema, sequence.getName())));
             }
             DBName.sortItems(list);
             return list;
@@ -3814,7 +3875,10 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public boolean existAutoIncrement(String database, String schema, String tableName) {
+    public boolean existAutoIncrement(DBTable object) {
+        String database = object.getDbName();
+        String schema = object.getSchema();
+        String tableName = object.getName();
         try {
             Connection connection = this.connection(database, null);
             boolean exist = false;
@@ -3960,7 +4024,11 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void renameSequence(String database, String schema, String oldSequenceName, String newSequenceName) {
+    public void renameSequence(DBRenameParam entry) {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        String oldSequenceName = entry.getName();
+        String newSequenceName = entry.getNewName();
         try {
             String sql = "ALTER SEQUENCE " + DBUtil.wrap(schema, oldSequenceName, this.getDialect())
                     + " RENAME TO " + DBUtil.wrap(newSequenceName, this.getDialect());
@@ -3984,8 +4052,12 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
 //    }
 
     @Override
-    public void cloneSequence(String database, String schema, String sequenceName, String newSequenceName) {
-        String sql = this.showCreateSequence(database, schema, sequenceName);
+    public void cloneSequence(DBCloneParam entry) {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        String sequenceName = entry.getName();
+        String newSequenceName = entry.getNewName();
+        String sql = this.showCreateSequence(this.sequence(database, schema, sequenceName));
         try {
             sql = sql.replace("SEQUENCE " + DBUtil.wrap(sequenceName, this.getDialect()), "SEQUENCE " + DBUtil.wrap(newSequenceName, this.getDialect()));
             sql = sql.replace("SEQUENCE " + DBUtil.wrap(schema, sequenceName, this.getDialect()), "SEQUENCE " + DBUtil.wrap(schema, newSequenceName, this.getDialect()));
@@ -4130,11 +4202,11 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     // ===== 例程（函数/过程） =====
 
     @Override
-    public PostgresqlFunction selectFunction(DBFunctionSelectParam param) {
+    public PostgresqlFunction selectFunction(DBFunctionSelectParam entry) {
+            String schema = entry.getSchema();
+            String database = entry.getDbName();
+            String functionName = entry.getFunctionName();
         try {
-            String schema = param.getSchema();
-            String database = param.getDbName();
-            String functionName = param.getFunctionName();
             String sql = """
                     SELECT
                         P.OID AS "OID",
@@ -4181,7 +4253,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 String volatility = resultSet.getString("VOLATILE");
                 String securityType = securityDefiner ? "DEFINER" : "INVOKER";
                 StringBuilder characteristic = new StringBuilder();
-                if (param.isFull()) {
+                if (entry.isFull()) {
                     List<PostgresqlRoutineParam> params = this.listFunctionParam(oid);
                     function.setParams(params);
                 }
@@ -4220,11 +4292,11 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public List<PostgresqlFunction> selectFunctions(DBFunctionSelectParam param) {
+    public List<PostgresqlFunction> selectFunctions(DBFunctionSelectParam entry) {
+            String schema = entry.getSchema();
+            String database = entry.getDbName();
+            String functionName = entry.getFunctionName();
         try {
-            String schema = param.getSchema();
-            String database = param.getDbName();
-            String functionName = param.getFunctionName();
             List<PostgresqlFunction> list = new ArrayList<>();
             StringBuilder sql = new StringBuilder("""
                     SELECT
@@ -4284,7 +4356,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 String volatility = resultSet.getString("VOLATILE");
                 String securityType = securityDefiner ? "DEFINER" : "INVOKER";
                 StringBuilder characteristic = new StringBuilder();
-                if (param.isFull()) {
+                if (entry.isFull()) {
                     List<PostgresqlRoutineParam> params = this.listFunctionParam(oid);
                     function.setParams(params);
                 }
@@ -4499,7 +4571,11 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public List<PostgresqlRoutineParam> listRoutineParam(String database, String schema, String routineName, String routineType) throws Exception {
+    public List<PostgresqlRoutineParam> listRoutineParam(DBRoutineParamSelectParam entry) throws Exception {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        String routineName = entry.getRoutineName();
+        String routineType = entry.getRoutineType();
         try {
             Connection connection = this.connection(database, null);
             String prokind = StringUtil.equalsIgnoreCase(routineType, "PROCEDURE") ? "p" : "f";
@@ -4789,7 +4865,11 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void renameFunction(String database, String schema, String oldFunctionName, String newFunctionName) {
+    public void renameFunction(DBRenameParam entry) {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        String oldFunctionName = entry.getName();
+        String newFunctionName = entry.getNewName();
         try {
             String arguments = this.functionIdentityArguments(database, schema, oldFunctionName, "f");
             String sql = "ALTER FUNCTION " + DBUtil.wrap(schema, oldFunctionName, this.getDialect());
@@ -4865,7 +4945,11 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void renameProcedure(String database, String schema, String oldProcedureName, String newProcedureName) {
+    public void renameProcedure(DBRenameParam entry) {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        String oldProcedureName = entry.getName();
+        String newProcedureName = entry.getNewName();
         try {
             String arguments = this.functionIdentityArguments(database, schema, oldProcedureName, "p");
             String sql = "ALTER PROCEDURE " + DBUtil.wrap(schema, oldProcedureName, this.getDialect());
@@ -4885,8 +4969,12 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void cloneFunction(String database, String schema, String functionName, String newFunctionName) {
-        String sql = this.showCreateFunction(database, schema, functionName);
+    public void cloneFunction(DBRenameParam entry) {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        String newFunctionName = entry.getNewName();
+        String functionName = entry.getName();
+        String sql = this.showCreateFunction(this.function(database, schema, functionName));
         try {
             sql = this.replaceRoutineName(sql, "FUNCTION", schema, newFunctionName);
             this.printSql(sql);
@@ -4901,8 +4989,12 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void cloneProcedure(String database, String schema, String procedureName, String newProcedureName) {
-        String sql = this.showCreateProcedure(database, schema, procedureName);
+    public void cloneProcedure(DBRenameParam entry) {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        String newProcedureName = entry.getNewName();
+        String procedureName = entry.getName();
+        String sql = this.showCreateProcedure(this.procedure(database, schema, procedureName));
         try {
             sql = this.replaceRoutineName(sql, "PROCEDURE", schema, newProcedureName);
             this.printSql(sql);

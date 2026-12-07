@@ -92,7 +92,7 @@ public class ShellOracleTableTreeRefreshTest {
             }
             if (client.selectTablesSimple("DEMO", null).stream()
                     .anyMatch(table -> tableName.equals(table.getName()))) {
-                        client.dropTable("DEMO", null, tableName);
+                        client.dropTable(client.table("DEMO", null, tableName));
             }
 
             ShellOracleTreeView treeView = new ShellOracleTreeView();
@@ -123,7 +123,7 @@ public class ShellOracleTableTreeRefreshTest {
         } finally {
             if (client.selectTablesSimple("DEMO", null).stream()
                     .anyMatch(table -> tableName.equals(table.getName()))) {
-                        client.dropTable("DEMO", null, tableName);
+                        client.dropTable(client.table("DEMO", null, tableName));
             }
             client.close();
         }

@@ -1,3 +1,4 @@
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 // 该类已停用：控件入口已上提到模型基类，方言差异由模型类覆写钩子实现，
 // 按项目约定「旧代码先整段注释、测试稳定后统一清理」保留原文，勿再实现或引用。
 //package cn.oyzh.easyshell.mariadb.foreignKey;

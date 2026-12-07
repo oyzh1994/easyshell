@@ -14,6 +14,7 @@ import dev.langchain4j.agent.tool.Tool;
 
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.fx.db.param.DBIndexSelectParam;
 
 /**
  * 绑定 SQLite 连接的 LLM 工具。
@@ -250,7 +251,7 @@ public class ShellSqliteLLMTools implements LLMTools {
         String dbName = database == null || database.isBlank() ? "main" : database.trim();
         try {
             List<String> indexes = new ArrayList<>();
-            for (var index : this.client.selectIndexes(dbName, null, table)) {
+            for (var index : this.client.selectIndexes(this.client.indexesParam(dbName, null, table))) {
                 indexes.add(index.getName() + " | table: " + index.getTableName()
                         + " | definition: " + index.getCreateDefinition());
             }

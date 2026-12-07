@@ -40,6 +40,11 @@ import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBCloneParam;
+import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
+import cn.oyzh.fx.db.param.DBIndexSelectParam;
+import cn.oyzh.fx.db.param.DBRenameParam;
+import cn.oyzh.fx.db.param.DBCheckSelectParam;
 
 /**
  * H2 客户端集成测试：生命周期、元数据、SQL 执行、事务、记录与对象生命周期。
@@ -172,14 +177,14 @@ public class ShellH2ClientTest {
             H2Routine altered = client.alterRoutine("F_ADD", function);
             Assert.assertTrue(altered.getDefinition().contains("a + b + 1"));
 
-            client.renameFunction(null, "APP", "F_ADD", "F_PLUS");
-            Assert.assertNotNull(client.selectFunction(null, "APP", "F_PLUS"));
-            Assert.assertNull(client.selectFunction(null, "APP", "F_ADD"));
-            Assert.assertNotNull(client.selectFunction(null, "APP", "F_PLUS"));
+            client.renameFunction(new DBRenameParam(null, "APP", "F_ADD", "F_PLUS"));
+            Assert.assertNotNull(client.selectFunction(client.functionParam(null, "APP", "F_PLUS")));
+            Assert.assertNull(client.selectFunction(client.functionParam(null, "APP", "F_ADD")));
+            Assert.assertNotNull(client.selectFunction(client.functionParam(null, "APP", "F_PLUS")));
 
-            client.cloneFunction(null, "APP", "F_PLUS", "F_COPY");
-            Assert.assertNotNull(client.selectFunction(null, "APP", "F_COPY"));
-            Assert.assertNotNull(client.selectFunction(null, "APP", "F_COPY"));
+            client.cloneFunction(new DBRenameParam(null, "APP", "F_PLUS", "F_COPY"));
+            Assert.assertNotNull(client.selectFunction(client.functionParam(null, "APP", "F_COPY")));
+            Assert.assertNotNull(client.selectFunction(client.functionParam(null, "APP", "F_COPY")));
 
             H2Routine external = new H2Routine();
             external.setSchema("APP");
@@ -188,13 +193,13 @@ public class ShellH2ClientTest {
             external.setExternalName("java.lang.Math.sqrt");
             client.createRoutine(external);
             Assert.assertEquals("java.lang.Math.sqrt",
-            client.<H2Routine>selectFunction(null, "APP", "F_SQRT").getExternalName());
+            client.selectFunction(client.functionParam(null, "APP", "F_SQRT")).getExternalName());
 
             H2Routine dropFunction = new H2Routine();
             dropFunction.setSchema("APP");
             dropFunction.setName("F_PLUS");
             client.dropFunction(dropFunction);
-            Assert.assertNull(client.selectFunction(null, "APP", "F_PLUS"));
+            Assert.assertNull(client.selectFunction(client.functionParam(null, "APP", "F_PLUS")));
         } finally {
             client.close();
         }
@@ -220,16 +225,16 @@ public class ShellH2ClientTest {
             H2Routine created = client.createRoutine(procedure);
             Assert.assertNotNull(created);
             Assert.assertTrue(created.isProcedure());
-            Assert.assertNotNull(client.<H2Routine>selectProcedure(null, "APP", "P_ECHO"));
+            Assert.assertNotNull(client.selectProcedure(client.procedureParam(null, "APP", "P_ECHO")));
 
             procedure.setDefinition("void echo(String value) { System.out.print(value); }");
             client.alterRoutine("P_ECHO", procedure);
-            Assert.assertTrue(client.<H2Routine>selectProcedure(null, "APP", "P_ECHO")
+            Assert.assertTrue(client.selectProcedure(client.procedureParam(null, "APP", "P_ECHO"))
                     .getDefinition().contains("System.out.print"));
 
-            client.renameFunction(null, "APP", "P_ECHO", "P_PRINT");
-            Assert.assertNull(client.<H2Routine>selectProcedure(null, "APP", "P_ECHO"));
-            Assert.assertNotNull(client.selectProcedure(null, "APP", "P_PRINT"));
+            client.renameFunction(new DBRenameParam(null, "APP", "P_ECHO", "P_PRINT"));
+            Assert.assertNull(client.selectProcedure(client.procedureParam(null, "APP", "P_ECHO")));
+            Assert.assertNotNull(client.selectProcedure(client.procedureParam(null, "APP", "P_PRINT")));
             H2Routine dropProcedure = new H2Routine();
             dropProcedure.setSchema("APP");
             dropProcedure.setName("P_PRINT");
@@ -286,7 +291,7 @@ public class ShellH2ClientTest {
                     .getRecordData().values().iterator().next();
             Assert.assertEquals(200L, ((Number) nextValue).longValue());
 
-            client.renameSequence(null, "APP", "SEQ_ORDER", "SEQ_RENAMED");
+            client.renameSequence(new DBRenameParam(null, "APP", "SEQ_ORDER", "SEQ_RENAMED"));
             Assert.assertNull(client.selectSequence(new DBSequenceSelectParam(null, "APP", "SEQ_ORDER")));
             Assert.assertNotNull(client.selectSequence(new DBSequenceSelectParam(null, "APP", "SEQ_RENAMED")));
             H2Sequence dropSequence = client.selectSequence(new DBSequenceSelectParam(null, "APP", "SEQ_RENAMED"));
@@ -354,7 +359,7 @@ public class ShellH2ClientTest {
         client.executeSqlSimple(null, client.schema(), "CREATE TABLE T1(ID INT, NAME VARCHAR(20))");
         client.executeSqlSimple(null, client.schema(), "CREATE UNIQUE HASH INDEX IDX_HASH ON T1(ID)");
 
-        H2Index index = client.<H2Index>selectIndexes("PUBLIC", null, "T1").stream()
+        H2Index index = client.selectIndexes(client.indexesParam("PUBLIC", null, "T1")).stream()
                 .filter(item -> "IDX_HASH".equalsIgnoreCase(item.getName()))
                 .findFirst().orElseThrow();
         Assert.assertTrue(index.isUnique());
@@ -377,8 +382,8 @@ public class ShellH2ClientTest {
         client.executeSqlSimple(null, client.schema(), "CREATE TABLE T1(ID INT, NAME VARCHAR(20))");
         client.executeSqlSimple(null, client.schema(), "CREATE INDEX IDX_T1_ID ON T1(ID)");
 
-        Assert.assertTrue(client.existIndex("PUBLIC", null, "IDX_T1_ID"));
-        Assert.assertFalse(client.existIndex("PUBLIC", null, "IDX_MISSING"));
+        Assert.assertTrue(client.existIndex(client.index("PUBLIC", null, "IDX_T1_ID")));
+        Assert.assertFalse(client.existIndex(client.index("PUBLIC", null, "IDX_MISSING")));
         client.close();
     }
 
@@ -394,7 +399,7 @@ public class ShellH2ClientTest {
         client.start(5);
         client.executeSqlSimple(null, client.schema(), "CREATE TABLE T(ID INT PRIMARY KEY, "
                 + "AMOUNT NUMERIC(10,2), CONSTRAINT CK_AMOUNT CHECK(AMOUNT >= 0))");
-                H2Check check = client.<H2Check>selectChecks("PUBLIC", null, "T").getFirst();
+                H2Check check = client.selectChecks(new DBCheckSelectParam("PUBLIC", null, "T")).getFirst();
         check.setDeleted(true);
 
         H2Table target = new H2Table("T");
@@ -406,7 +411,7 @@ public class ShellH2ClientTest {
         param.getTable().setOriginalName("T");
         client.alertTable(param);
 
-        Assert.assertTrue(client.<H2Check>selectChecks("PUBLIC", null, "T").isEmpty());
+        Assert.assertTrue(client.selectChecks(new DBCheckSelectParam("PUBLIC", null, "T")).isEmpty());
         client.close();
     }
 
@@ -435,7 +440,7 @@ public class ShellH2ClientTest {
         createParam.setColumns(DBColumns.of(List.of(id, name)));
         client.createTable(createParam);
 
-        H2Table loaded = client.selectTable("PUBLIC", null, "COMMENT_TABLE");
+        H2Table loaded = client.selectTable(client.tableParam("PUBLIC", null, "COMMENT_TABLE"));
         Assert.assertEquals("table comment", loaded.getComment());
         List<H2Column> loadedColumns = client.selectColumns(new DBColumnSelectParam(null, "PUBLIC", "COMMENT_TABLE"));
         Assert.assertEquals("primary id", loadedColumns.stream()
@@ -461,7 +466,7 @@ public class ShellH2ClientTest {
         alertParam.getTable().setOriginalName("COMMENT_TABLE");
         client.alertTable(alertParam);
 
-        H2Table updated = client.selectTable("PUBLIC", null, "COMMENT_TABLE");
+        H2Table updated = client.selectTable(client.tableParam("PUBLIC", null, "COMMENT_TABLE"));
         Assert.assertEquals("updated table comment", updated.getComment());
         Assert.assertEquals("display name", client.selectColumns(new DBColumnSelectParam("PUBLIC", null, "COMMENT_TABLE")).stream()
                 .filter(column -> "NAME".equals(column.getName()))
@@ -470,7 +475,7 @@ public class ShellH2ClientTest {
         alertParam.getTable().setComment(null);
         alertParam.getTable().setOriginalName("COMMENT_TABLE");
         client.alertTable(alertParam);
-        Assert.assertNull(client.selectTable("PUBLIC", null, "COMMENT_TABLE").getComment());
+        Assert.assertNull(client.selectTable(client.tableParam("PUBLIC", null, "COMMENT_TABLE")).getComment());
         client.close();
     }
 
@@ -499,7 +504,7 @@ public class ShellH2ClientTest {
         createParam.setColumns(DBColumns.of(List.of(id, amount)));
         client.createTable(createParam);
 
-        H2Table loaded = client.selectTable("PUBLIC", null, "COLUMN_CHECK");
+        H2Table loaded = client.selectTable(client.tableParam("PUBLIC", null, "COLUMN_CHECK"));
         List<H2Column> loadedColumns = client.selectColumns(new DBColumnSelectParam(null, "PUBLIC", "COLUMN_CHECK"));
         H2Column loadedAmount = loadedColumns.stream()
                 .filter(column -> "AMOUNT".equals(column.getName()))
@@ -663,7 +668,7 @@ public class ShellH2ClientTest {
         client.close();
 
         // 保留字与引号对象名
-        Assert.assertEquals("user", client.selectTable(null, null, "user").getName());
+        Assert.assertEquals("user", client.selectTable(client.tableParam(null, null, "user")).getName());
     }
 
     /**
@@ -707,8 +712,8 @@ public class ShellH2ClientTest {
         target.executeSqlSimple(null, target.schema(), "CREATE TABLE parent(id INT PRIMARY KEY)");
         target.executeSqlSimple(null, target.schema(), tableDdl);
         target.executeSqlSimple(null, target.schema(), viewDdl);
-        Assert.assertNotNull(target.selectTable(null, null, "child"));
-        Assert.assertNotNull(target.selectView(null, null, "child_view"));
+        Assert.assertNotNull(target.selectTable(target.tableParam(null, null, "child")));
+        Assert.assertNotNull(target.selectView(target.viewParam(null, null, "child_view")));
         target.close();
         client.close();
     }
@@ -731,7 +736,7 @@ public class ShellH2ClientTest {
         amount.setSize(12);
         amount.setDigits(3);
 
-        H2Check check = client.<H2Check>selectChecks(client.defaultDatabaseName(), null, "t").getFirst();
+        H2Check check = client.selectChecks(new DBCheckSelectParam(client.defaultDatabaseName(), null, "t")).getFirst();
         check.setClause("amount >= 10");
         check.setChanged(true);
 
@@ -775,8 +780,7 @@ public class ShellH2ClientTest {
         client.executeSqlSimple(null, client.schema(), "CREATE INDEX idx_t1_b ON t1(b)");
         client.alertTable(param);
 
-        List<String> indexNames = client.selectIndexes(
-                        client.defaultDatabaseName(), null, "t1").stream()
+        List<String> indexNames = client.selectIndexes(client.indexesParam(client.defaultDatabaseName(), null, "t1")).stream()
                 .map(index -> index.getName().toUpperCase(java.util.Locale.ROOT))
                 .toList();
         Assert.assertTrue(indexNames.toString(), indexNames.contains("IDX_T1_A"));
@@ -811,9 +815,8 @@ public class ShellH2ClientTest {
         restore.start(5);
         restore.executeSqlSimple(null, restore.schema(), Files.readString(dumpFile));
         Assert.assertEquals(1, restore.selectRowCount("child"));
-        Assert.assertFalse(restore.selectForeignKeys(
-                restore.defaultDatabaseName(), null, "child").isEmpty());
-        Assert.assertNotNull(restore.selectTable(null, null, "child"));
+        Assert.assertFalse(restore.selectForeignKeys(new DBForeignKeySelectParam(restore.defaultDatabaseName(), null, "child")).isEmpty());
+        Assert.assertNotNull(restore.selectTable(restore.tableParam(null, null, "child")));
         restore.close();
     }
 
@@ -876,7 +879,7 @@ public class ShellH2ClientTest {
             client.executeSqlSimple(null, client.schema(), "CREATE VIEW VIEW_EDIT_GENERATED AS "
                     + "SELECT ID, NAME, NOTE, NAME_UPPER FROM VIEW_SOURCE");
 
-                    H2View simple = client.selectView("PUBLIC", null, "VIEW_EDIT_SIMPLE");
+                    H2View simple = client.selectView(client.viewParam("PUBLIC", null, "VIEW_EDIT_SIMPLE"));
             Assert.assertTrue(simple.isUpdatable());
             Assert.assertNotNull(simple.getUpdateMapping());
             Assert.assertEquals("VIEW_SOURCE", simple.getUpdateMapping().getTableName());
@@ -884,10 +887,10 @@ public class ShellH2ClientTest {
             Assert.assertTrue(simple.getColumns().primaryKeys().stream()
                     .anyMatch(column -> "VIEW_ID".equalsIgnoreCase(column.getName())));
 
-                    H2View complex = client.selectView("PUBLIC", null, "VIEW_EDIT_COMPLEX");
+                    H2View complex = client.selectView(client.viewParam("PUBLIC", null, "VIEW_EDIT_COMPLEX"));
             Assert.assertFalse(complex.isUpdatable());
             Assert.assertNull(complex.getUpdateMapping());
-            H2View expression = client.selectView("PUBLIC", null, "VIEW_EDIT_EXPRESSION");
+            H2View expression = client.selectView(client.viewParam("PUBLIC", null, "VIEW_EDIT_EXPRESSION"));
             Assert.assertTrue(expression.isUpdatable());
             Assert.assertNotNull(expression.getUpdateMapping());
             Assert.assertEquals("NAME", expression.getUpdateMapping().sourceColumn("NAME"));
@@ -897,7 +900,7 @@ public class ShellH2ClientTest {
             H2Column virtualColumn = (H2Column) expression.getColumns().column("TITLE_UPPER");
             Assert.assertTrue(virtualColumn.isGenerated());
             Assert.assertEquals("UPPER(\"NAME\")", virtualColumn.getGeneratedExpression());
-            H2View generated = client.selectView("PUBLIC", null, "VIEW_EDIT_GENERATED");
+            H2View generated = client.selectView(client.viewParam("PUBLIC", null, "VIEW_EDIT_GENERATED"));
             Assert.assertTrue(generated.isUpdatable());
             Assert.assertTrue(generated.getUpdateMapping().isVirtualColumn("NAME_UPPER"));
             Assert.assertNull(generated.getUpdateMapping().sourceColumn("NAME_UPPER"));
@@ -1006,26 +1009,26 @@ public class ShellH2ClientTest {
         client.executeSql(null, client.schema(), "INSERT INTO t VALUES(1, 'a'),(2, 'b')");
 
         // 克隆结构+数据
-        client.cloneTable(null, client.schema(), "t", "t_copy", true);
+        client.cloneTable(new DBCloneParam(null, client.schema(), "t", "t_copy", true));
         Assert.assertEquals(2, client.selectRowCount("t_copy"));
         // 仅结构
-        client.cloneTable(null, client.schema(), "t", "t_empty", false);
+        client.cloneTable(new DBCloneParam(null, client.schema(), "t", "t_empty", false));
         Assert.assertEquals(0, client.selectRowCount("t_empty"));
 
         // 清空与截断
-        client.clearTable(null,null,"t_copy");
+        client.clearTable(client.table(null, null, "t_copy"));
         Assert.assertEquals(0, client.selectRowCount("t_copy"));
-        client.truncateTable(null,null,"t_empty");
+        client.truncateTable(client.table(null, null, "t_empty"));
         Assert.assertEquals(0, client.selectRowCount("t_empty"));
 
         // 重命名
-        client.renameTable(null,null,"t", "t2");
-        Assert.assertNotNull(client.selectTable(null, null, "t2"));
-        Assert.assertNull(client.selectTable(null, null, "t"));
+        client.renameTable(new DBRenameParam(null, null, "t", "t2"));
+        Assert.assertNotNull(client.selectTable(client.tableParam(null, null, "t2")));
+        Assert.assertNull(client.selectTable(client.tableParam(null, null, "t")));
 
         // 删除
-        client.dropTable(null,null,"t2");
-        Assert.assertNull(client.selectTable(null, null, "t2"));
+        client.dropTable(client.table(null, null, "t2"));
+        Assert.assertNull(client.selectTable(client.tableParam(null, null, "t2")));
         client.close();
     }
 
@@ -1041,16 +1044,16 @@ public class ShellH2ClientTest {
         client.executeSql(null, client.schema(), "INSERT INTO t VALUES(1, 'a')");
         client.executeSql(null, client.schema(), "CREATE VIEW v AS SELECT id FROM t");
 
-        client.renameView(null, client.schema(), "v", "v2");
-        Assert.assertNotNull(client.selectView(null, null, "v2"));
+        client.renameView(new DBRenameParam(null, client.schema(), "v", "v2"));
+        Assert.assertNotNull(client.selectView(client.viewParam(null, null, "v2")));
 
-        client.cloneView(null, client.schema(), "v2", "v3");
-        Assert.assertNotNull(client.selectView(null, null, "v3"));
+        client.cloneView(new DBCloneParam(null, client.schema(), "v2", "v3", false));
+        Assert.assertNotNull(client.selectView(client.viewParam(null, null, "v3")));
 
         H2View dropTarget = new H2View("v3");
         dropTarget.setSchema(client.schema());
         client.dropView(dropTarget);
-        Assert.assertNull(client.selectView(null, null, "v3"));
+        Assert.assertNull(client.selectView(client.viewParam(null, null, "v3")));
         client.close();
     }
 
@@ -1127,8 +1130,8 @@ public class ShellH2ClientTest {
         handler.doAction();
 
         Assert.assertEquals(2, targetClient.selectRowCount("t"));
-        Assert.assertNotNull(targetClient.selectTable(null, null, "t"));
-        Assert.assertNotNull(targetClient.selectView(null, null, "v"));
+        Assert.assertNotNull(targetClient.selectTable(targetClient.tableParam(null, null, "t")));
+        Assert.assertNotNull(targetClient.selectView(targetClient.viewParam(null, null, "v")));
         sourceClient.close();
         targetClient.close();
     }

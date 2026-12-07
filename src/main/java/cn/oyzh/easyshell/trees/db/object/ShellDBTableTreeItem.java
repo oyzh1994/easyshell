@@ -46,6 +46,11 @@ import javafx.scene.control.MenuItem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import cn.oyzh.fx.db.param.DBCheckSelectParam;
+import cn.oyzh.fx.db.param.DBCloneParam;
+import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
+import cn.oyzh.fx.db.param.DBIndexSelectParam;
+import cn.oyzh.fx.db.param.DBRenameParam;
 
 /**
  * 数据库表节点
@@ -140,7 +145,7 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
      * @return 索引列表
      */
     public List<? extends DBIndex> indexes() {
-        return this.client().selectIndexes(this.dbName(), this.schema(), this.tableName());
+        return this.client().selectIndexes(this.client().indexesParam(this.dbName(), this.schema(), this.tableName()));
     }
 
     /**
@@ -149,7 +154,7 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
      * @return 检查约束列表
      */
     public List<? extends DBCheck> checks() {
-        return this.client().selectChecks(this.dbName(), this.schema(), this.tableName());
+        return this.client().selectChecks(new DBCheckSelectParam(this.dbName(), this.schema(), this.tableName()));
     }
 
     /**
@@ -158,7 +163,7 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
      * @return 外键列表
      */
     public List<? extends DBForeignKey> foreignKeys() {
-        return this.client().selectForeignKeys(this.dbName(), this.schema(), this.tableName());
+        return this.client().selectForeignKeys(new DBForeignKeySelectParam(this.dbName(), this.schema(), this.tableName()));
     }
 
     /**
@@ -282,7 +287,7 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
      * 执行清空
      */
     protected void clearTable() {
-        this.client().clearTable(this.dbName(), this.schema(), this.tableName());
+        this.client().clearTable(this.client().table(this.dbName(), this.schema(), this.tableName()));
     }
 
     /**
@@ -303,7 +308,7 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
      * 执行截断
      */
     protected void truncateTable() {
-        this.client().truncateTable(this.dbName(), this.schema(), this.tableName());
+        this.client().truncateTable(this.client().table(this.dbName(), this.schema(), this.tableName()));
     }
 
     /**
@@ -338,8 +343,8 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
     protected void doCloneTable(boolean includeRecord) {
         try {
             String cloneName = this.cloneName();
-            this.client().cloneTable(this.dbName(), this.schema(), this.tableName(), cloneName, includeRecord);
-            DBTable table = this.client().selectTable(this.dbName(), this.schema(), cloneName);
+            this.client().cloneTable(new DBCloneParam(this.dbName(), this.schema(), this.tableName(), cloneName, includeRecord));
+            DBTable table = this.client().selectTable(this.client().tableParam(this.dbName(), this.schema(), cloneName));
             // 挂载到表分组：分组基类已统一 addTable(DBTable)，这里只按基类判断，不依赖方言泛型
             if (table != null && this.getParent() instanceof ShellDBTableGroupTreeItem<?> group) {
                 group.addTable(table);
@@ -391,7 +396,7 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
         if (item instanceof ShellDBScopeTarget target) {
             target.dropTable(this.objectName());
         } else {
-            this.client().dropTable(this.dbName(), this.schema(), this.objectName());
+            this.client().dropTable(this.client().table(this.dbName(), this.schema(), this.objectName()));
         }
     }
 
@@ -413,7 +418,7 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
         if (item instanceof ShellDBScopeTarget target) {
             target.renameTable(oldName, newName);
         } else {
-            this.client().renameTable(this.dbName(), this.schema(), oldName, newName);
+            this.client().renameTable(new DBRenameParam(this.dbName(), this.schema(), oldName, newName));
         }
     }
 

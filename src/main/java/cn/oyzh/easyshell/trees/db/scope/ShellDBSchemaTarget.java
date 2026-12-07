@@ -1,3 +1,5 @@
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 // 该契约已改名为 ShellDBScopeTarget（库节点与模式节点共用同一套对象操作模板），
 // 按项目约定「旧代码先整段注释、测试稳定后统一清理」保留原文，勿再实现。
 //package cn.oyzh.easyshell.trees.db.scope;

@@ -77,7 +77,7 @@ public class SQLiteDataImportHandler extends DBDataImportHandler<String> {
             throw new IllegalArgumentException("SQLite target table has no columns: " + tableName);
         }
         if (this.config.isCopyMode()) {
-            this.client.clearTable(null, null, tableName);
+            this.client.clearTable(this.client.table(null, null, tableName));
         }
         try (DBDataTypeFileReader reader = this.initReader(new File(file.getFilePath()))) {
             if (reader == null) {

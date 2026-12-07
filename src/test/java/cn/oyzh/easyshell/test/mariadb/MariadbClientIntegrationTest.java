@@ -41,6 +41,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.param.DBCheckSelectParam;
+import cn.oyzh.fx.db.param.DBIndexSelectParam;
 
 /**
  * MariaDB JDBC、元数据、SQL、记录与数据库对象集成测试
@@ -131,14 +133,14 @@ public class MariadbClientIntegrationTest {
                     CHECK (CHAR_LENGTH(`name`) > 0)
                 ) ENGINE=InnoDB
                 """);
-                MariadbTable table = client.selectTable(DB_NAME, null, "items");
+                MariadbTable table = client.selectTable(client.tableParam(DB_NAME, null, "items"));
         assertNotNull(table);
         assertEquals("items", table.getName());
         List<MariadbColumn> columns = client.selectColumns(new DBColumnSelectParam(DB_NAME, DB_NAME, "items"));
         assertEquals(2, columns.size());
-        List<MariadbIndex> indexes = client.selectIndexes(DB_NAME, null, "items");
+        List<MariadbIndex> indexes = client.selectIndexes(client.indexesParam(DB_NAME, null, "items"));
         assertTrue(indexes.stream().anyMatch(index -> "uk_items_name".equals(index.getName())));
-        assertFalse(client.selectChecks(DB_NAME, null, "items").isEmpty());
+        assertFalse(client.selectChecks(new DBCheckSelectParam(DB_NAME, null, "items")).isEmpty());
 
         MariadbColumn idColumn = columns.stream().filter(column -> "id".equals(column.getName())).findFirst().orElseThrow();
         MariadbRecord inserted = new MariadbRecord(columns);
@@ -184,7 +186,7 @@ public class MariadbClientIntegrationTest {
         viewParam.setDbName(DB_NAME);
         viewParam.setView(view);
         client.createView(viewParam);
-        assertTrue(client.existView(DB_NAME, null, "mariadb_it_view"));
+        assertTrue(client.existView(client.view(DB_NAME, null, "mariadb_it_view")));
         DBRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> viewParam2 =
                 new DBRecordSelectParam<>(DB_NAME, null);
         viewParam2.setTableName("mariadb_it_view");
@@ -202,7 +204,7 @@ public class MariadbClientIntegrationTest {
         functionParam.setDbName(DB_NAME);
         functionParam.setFunction(function);
         client.createFunction(functionParam);
-        assertNotNull(client.selectFunction(DB_NAME, null, "mariadb_it_function"));
+        assertNotNull(client.selectFunction(client.functionParam(DB_NAME, null, "mariadb_it_function")));
 
         MariadbProcedure procedure = procedure("mariadb_it_procedure");
         procedure.setDefinition("BEGIN SELECT 42 AS answer; END");
@@ -211,7 +213,7 @@ public class MariadbClientIntegrationTest {
         procedureParam.setDbName(DB_NAME);
         procedureParam.setProcedure(procedure);
         client.createProcedure(procedureParam);
-        assertNotNull(client.selectProcedure(DB_NAME, null, "mariadb_it_procedure"));
+        assertNotNull(client.selectProcedure(client.procedureParam(DB_NAME, null, "mariadb_it_procedure")));
 
         client.executeSqlSimple(DB_NAME, null, "CREATE TRIGGER `mariadb_it_trigger` BEFORE INSERT ON `items` FOR EACH ROW SET @mariadb_trigger_seen = NEW.id");
         assertFalse(client.selectTriggers(DBTriggerSelectParam.of(DB_NAME, null, null)).isEmpty());
@@ -224,7 +226,7 @@ public class MariadbClientIntegrationTest {
         DBEventCreateParam<MariadbEvent> eventParam = new DBEventCreateParam<>(DB_NAME, null);
         eventParam.setEvent(event);
         client.createEvent(eventParam);
-        assertNotNull(client.selectEvent(DB_NAME, null, "mariadb_it_event"));
+        assertNotNull(client.selectEvent(client.eventParam(DB_NAME, null, "mariadb_it_event")));
 
         DBQueryResults<ShellMariadbExecuteResult> queryResults = client.executeSql(DB_NAME,null,
                 "SELECT `id`, `name` FROM `items`; SELECT COUNT(*) AS `count` FROM `items`");

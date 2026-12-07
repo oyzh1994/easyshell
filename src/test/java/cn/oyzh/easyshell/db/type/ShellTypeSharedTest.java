@@ -348,18 +348,25 @@ public class ShellTypeSharedTest {
                 cn.oyzh.easyshell.dameng.ShellDamengClient.class
         );
         assertNotNull(cn.oyzh.fx.db.DBClient.class.getMethod("selectTypes", DBTypeSelectParam.class));
+        assertNotNull(cn.oyzh.fx.db.DBClient.class.getMethod("showCreateType", DBType.class));
+        assertNotNull(cn.oyzh.fx.db.DBClient.class.getMethod("existType", DBType.class));
+        assertNotNull(cn.oyzh.fx.db.DBClient.class.getMethod("dropType", DBType.class));
+        assertNotNull(cn.oyzh.fx.db.DBClient.class.getMethod("dropTypeIfExists", DBType.class));
         for (Class<?> client : clients) {
             assertNotNull(client.getSimpleName(),
                     client.getDeclaredMethod("selectTypes", DBTypeSelectParam.class));
-            assertNotNull(client.getSimpleName(),
-                    client.getMethod("showCreateType", String.class, String.class, String.class));
+            assertThrows(client.getSimpleName() + " 不应保留多参数 showCreateType",
+                    NoSuchMethodException.class, () ->
+                            client.getMethod("showCreateType", String.class, String.class, String.class));
             assertThrows(client.getSimpleName() + " 不应再声明 selectTypeDefinition",
                     NoSuchMethodException.class, () ->
                             client.getMethod("selectTypeDefinition", String.class, String.class, String.class));
-            assertNotNull(client.getSimpleName(),
-                    client.getMethod("existType", String.class, String.class, String.class));
-            assertNotNull(client.getSimpleName(),
-                    client.getMethod("dropType", String.class, String.class, String.class, String.class));
+            assertThrows(client.getSimpleName() + " 不应保留多参数 existType",
+                    NoSuchMethodException.class, () ->
+                            client.getMethod("existType", String.class, String.class, String.class));
+            assertThrows(client.getSimpleName() + " 不应保留多参数 dropType",
+                    NoSuchMethodException.class, () ->
+                            client.getMethod("dropType", String.class, String.class, String.class, String.class));
             assertNotNull(client.getSimpleName(),
                     client.getMethod("executeTypeSql", String.class, String.class, List.class));
         }

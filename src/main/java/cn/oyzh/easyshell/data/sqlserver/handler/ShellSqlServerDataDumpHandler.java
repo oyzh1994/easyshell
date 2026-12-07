@@ -134,7 +134,7 @@ public class ShellSqlServerDataDumpHandler extends DBDataDumpHandler {
             } else if (this.dumpType == 2) {
                 try {
                     this.dumpType();
-                    SqlServerTable table = this.dbClient.selectTable(this.dbName, this.schema, this.tableName);
+                    SqlServerTable table = this.dbClient.selectTable(this.dbClient.tableParam(this.dbName, this.schema, this.tableName));
                     String drop = "DROP TABLE IF EXISTS "
                             + DBUtil.wrap(this.schema, table.getName(), DBDialect.SQLSERVER) + ";";
                     this.fileWriter.appendLines(List.of("GO", drop, "GO"));

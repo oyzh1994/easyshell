@@ -157,7 +157,7 @@ public class ShellH2ViewDesignTabController extends RichTabController {
             return;
         }
         try {
-        H2View view = this.client.selectView(null, this.schema, this.originalName);
+        H2View view = this.client.selectView(this.client.viewParam(null, this.schema, this.originalName));
             if (view == null) {
                 MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
                 return;

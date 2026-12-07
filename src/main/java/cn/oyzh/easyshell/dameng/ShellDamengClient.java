@@ -91,6 +91,10 @@ import cn.oyzh.fx.db.param.DBViewSelectParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBViewCreateParam;
+import cn.oyzh.fx.db.param.DBRenameParam;
+import cn.oyzh.fx.db.param.DBCloneParam;
+import cn.oyzh.fx.db.param.DBRoutineParamSelectParam;
+import cn.oyzh.fx.db.param.DBTableIdentityParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.record.DBRecordFilter;
@@ -121,6 +125,8 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import cn.oyzh.fx.db.index.DBIndex;
+import cn.oyzh.fx.db.param.DBObjectParam;
 
 /**
  * 达梦数据库客户端封装，提供数据库连接、表/视图/函数/过程/触发器等对象的CRUD操作，
@@ -193,7 +199,11 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void setIdentityInsert(String database, String schema, String table, boolean enabled) {
+    public void setIdentityInsert(DBTableIdentityParam entry) {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        String table = entry.getTable();
+        boolean enabled = entry.isEnabled();
         if (StringUtil.isBlank(table)) {
             return;
         }
@@ -471,10 +481,10 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     // ===== 表 =====
 
     @Override
-    public DamengTable selectTable(DBTableSelectParam param) {
+    public DamengTable selectTable(DBTableSelectParam entry) {
+            String schema = entry.getSchema();
+            String tableName = entry.getTableName();
         try {
-            String schema = param.getSchema();
-            String tableName = param.getTableName();
             Connection connection = this.connection(null, schema);
             String sql = """
                     SELECT
@@ -519,10 +529,10 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public List<DamengTable> selectTables(DBTableSelectParam param) {
+    public List<DamengTable> selectTables(DBTableSelectParam entry) {
+            String schema = entry.getSchema();
+            String tableNameFilter = entry.getTableName();
         try {
-            String schema = param.getSchema();
-            String tableNameFilter = param.getTableName();
             List<DamengTable> tables = new ArrayList<>();
             Connection connection = this.connection(null, schema);
             StringBuilder sql = new StringBuilder("""
@@ -629,7 +639,11 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void renameTable(String database, String schema, String oldTableName, String newTableName) {
+    public void renameTable(DBRenameParam entry) {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        String oldTableName = entry.getName();
+        String newTableName = entry.getNewName();
         schema = this.scopeOf(database, schema);
         try {
             String sql = "ALTER TABLE " + DBUtil.wrap(schema, oldTableName, this.getDialect())
@@ -646,14 +660,19 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public String cloneTable(String dbName, String schema, String tableName, String newTableName, boolean includeRecord) {
+    public String cloneTable(DBCloneParam entry) {
+        String dbName = entry.getDbName();
+        String schema = entry.getSchema();
+        boolean includeRecord = entry.isIncludeRecord();
+        String tableName = entry.getName();
+        String newTableName = entry.getNewName();
         schema = this.scopeOf(dbName, schema);
         // 查询检查
-        List<DamengCheck> checks = this.selectChecks(dbName, schema, tableName);
+        List<DamengCheck> checks = this.selectChecks(new DBCheckSelectParam(dbName, schema, tableName));
         // 查询触发器
         List<DamengTrigger> triggers = this.selectTriggers(DBTriggerSelectParam.of(null, schema, tableName));
         // 查询外键
-        List<DamengForeignKey> foreignKeys = this.selectForeignKeys(null, schema, tableName);
+        List<DamengForeignKey> foreignKeys = this.selectForeignKeys(new DBForeignKeySelectParam(null, schema, tableName));
         if (checks != null) {
             for (DamengCheck check : checks) {
                 check.setName(check.getName() + DBUtil.genCloneName());
@@ -682,7 +701,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         try {
             Connection connection = this.connection(null, schema);
             // 建表语句里的自引用（外键、检查约束）与对象名称都要指向新表
-            String definition = this.showCreateTable(dbName, schema, tableName);
+            String definition = this.showCreateTable(this.table(dbName, schema, tableName));
             definition = ShellDdlHelper.renameQualifiedReferences(
                     definition, schema, tableName, newTableName, DBDialect.DAMENG);
             String sql = ShellDdlHelper.renameCreateDefinition(
@@ -699,7 +718,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             DBTableAlertParam<DamengTable> alertTableParam = new DBTableAlertParam<>(table);
             alertTableParam.setTable(table);
             alertTableParam.setColumns(new DBColumns<>(this.selectColumns(new DBColumnSelectParam(null, schema, newTableName))));
-            alertTableParam.setIndexes(DBIndexs.of(this.selectIndexes(new DBIndexSelectParam(null, schema, newTableName))));
+            alertTableParam.setIndexes(DBIndexs.of(this.selectIndexes(this.indexesParam(null, schema, newTableName))));
             alertTableParam.setChecks(DBChecks.of(checks));
             alertTableParam.setTriggers(DBTriggers.of(triggers));
             alertTableParam.setForeignKeys(DBForeignKeys.of(foreignKeys));
@@ -751,7 +770,10 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void clearTable(String database, String schema, String tableName) {
+    public void clearTable(DBTable object) {
+        String database = object.getDbName();
+        String schema = object.getSchema();
+        String tableName = object.getName();
         schema = this.scopeOf(database, schema);
         try {
             Statement statement = this.connection(database, schema).createStatement();
@@ -766,7 +788,10 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void truncateTable(String database, String schema, String tableName) {
+    public void truncateTable(DBTable object) {
+        String database = object.getDbName();
+        String schema = object.getSchema();
+        String tableName = object.getName();
         schema = this.scopeOf(database, schema);
         try {
             Statement statement = this.connection(database, schema).createStatement();
@@ -781,7 +806,10 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void dropTable(String database, String schema, String tableName) {
+    public void dropTable(DBTable object) {
+        String database = object.getDbName();
+        String schema = object.getSchema();
+        String tableName = object.getName();
         schema = this.scopeOf(database, schema);
         try {
             Statement statement = this.connection(database, schema).createStatement();
@@ -826,7 +854,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         String database = table.getDbName();
         String schema = table.getSchema();
         String tableName = table.getName();
-        return this.showCreateDdl(database, schema, "TABLE", tableName);
+        return this.showCreateDdl(new DBObjectParam(database, schema, tableName, "TABLE", false));
     }
 
     @Override
@@ -839,10 +867,10 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     // ===== 视图 =====
 
     @Override
-    public DamengView selectView(DBViewSelectParam param) {
+    public DamengView selectView(DBViewSelectParam entry) {
+            String schema = entry.getSchema();
+            String viewName = entry.getViewName();
         try {
-            String schema = param.getSchema();
-            String viewName = param.getViewName();
             String sql;
             sql = """
                     SELECT
@@ -906,10 +934,10 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public List<DamengView> selectViews(DBViewSelectParam param) {
+    public List<DamengView> selectViews(DBViewSelectParam entry) {
+            String schema = entry.getSchema();
+            String viewName = entry.getViewName();
         try {
-            String schema = param.getSchema();
-            String viewName = param.getViewName();
             List<DamengView> list = new ArrayList<>();
             String sql = """
                     SELECT
@@ -1110,7 +1138,10 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public boolean existView(String database, String schema, String viewName) {
+    public boolean existView(DBView object) {
+        String database = object.getDbName();
+        String schema = object.getSchema();
+        String viewName = object.getName();
         schema = this.scopeOf(database, schema);
         boolean result;
         try {
@@ -1187,10 +1218,14 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void renameView(String database, String schema, String oldViewName, String newViewName) {
+    public void renameView(DBRenameParam entry) {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        String oldViewName = entry.getName();
+        String newViewName = entry.getNewName();
         try {
             // 查询
-            DamengView view = this.selectView(database, schema, oldViewName);
+            DamengView view = this.selectView(this.viewParam(database, schema, oldViewName));
             view.setName(newViewName);
             DBViewCreateParam<DamengView> param = new DBViewCreateParam<>(view);
             param.setSchema(schema);
@@ -1207,18 +1242,22 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void cloneView(String dbName, String schema, String viewName, String newViewName) {
+    public void cloneView(DBCloneParam entry) {
+        String dbName = entry.getDbName();
+        String schema = entry.getSchema();
+        String viewName = entry.getName();
+        String newViewName = entry.getNewName();
         String scope = this.scopeOf(dbName, schema);
         String sql = ShellDdlHelper.renameCreateDefinition(
-                this.showCreateView(dbName, scope, viewName), scope, newViewName, DBDialect.DAMENG);
+                this.showCreateView(this.view(dbName, scope, viewName)), scope, newViewName, DBDialect.DAMENG);
         this.printSql(sql);
         this.executeSqlSimple(dbName, scope, sql);
     }
 
     @Override
     public void dropView(DBView view) {
+        String sql = "DROP VIEW IF EXISTS " + DBUtil.wrap(view.getSchema(), view.getName(), this.getDialect());
         try {
-            String sql = "DROP VIEW IF EXISTS " + DBUtil.wrap(view.getSchema(), view.getName(), this.getDialect());
             Statement statement = this.connection(null, view.getSchema()).createStatement();
             this.printSql(sql);
             statement.executeUpdate(sql);
@@ -1234,7 +1273,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         String database = view.getDbName();
         String schema = view.getSchema();
         String viewName = view.getName();
-        return this.showCreateDdl(database, schema, "VIEW", viewName);
+        return this.showCreateDdl(new DBObjectParam(database, schema, viewName, "VIEW", false));
     }
 
     /**
@@ -1442,7 +1481,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             // 达梦字段字典不区分默认值表达式和虚列表达式，结合建表语句识别。
             String createSql = "";
             try {
-                createSql = this.showCreateTable(null, schema, tableName);
+                createSql = this.showCreateTable(this.table(null, schema, tableName));
             } catch (Exception ignored) {
                 // 视图等对象没有表 DDL，不影响字段读取。
             }
@@ -1499,7 +1538,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 column.setAutoIncrement(isIdentity);
                 if (!isView) {
                     try {
-                        String ddl = this.showCreateTable(null, schema, name);
+                        String ddl = this.showCreateTable(this.table(null, schema, name));
                         if (ddl.toUpperCase().contains("IDENTITY")) {
                             column.setAutoIncrementType("IDENTITY");
                         } else if (ddl.toUpperCase().contains("AUTO_INCREMENT")) {
@@ -1720,7 +1759,9 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public List<String> selectPrimaryKeys(String dbName, String schema, String tableName) {
+    public List<String> selectPrimaryKeys(DBTable object) {
+        String schema = object.getSchema();
+        String tableName = object.getName();
         try {
             Connection connection = this.connection(null, schema);
             String sql = "SELECT *  FROM ALL_CONSTRAINTS WHERE OWNER = ? AND TABLE_NAME = ? AND CONSTRAINT_TYPE = 'P'";
@@ -1855,7 +1896,10 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public String selectIndexDefinition(String database, String schema, String indexName) {
+    public String selectIndexDefinition(DBIndex object) {
+        String database = object.getDbName();
+        String schema = object.getSchema();
+        String indexName = object.getName();
         schema = this.scopeOf(database, schema);
         // 优先使用数据字典获取原始定义
         try {
@@ -1998,7 +2042,6 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         String database = trigger.getDbName();
         String schema = trigger.getSchema();
         String triggerName = trigger.getName();
-        String tableName = trigger.getTableName();
         String scope = this.scopeOf(database, schema);
         String sql = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(scope, triggerName, this.getDialect());
         this.executeTriggerSql(database, scope, List.of(sql));
@@ -2009,7 +2052,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         String database = trigger.getDbName();
         String schema = trigger.getSchema();
         String triggerName = trigger.getName();
-        return this.showCreateDdl(database, schema, "TRIGGER", triggerName);
+        return this.showCreateDdl(new DBObjectParam(database, schema, triggerName, "TRIGGER", false));
     }
 
     // ===== 类型 =====
@@ -2153,7 +2196,10 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public boolean existType(String database, String schema, String typeName) {
+    public boolean existType(DBType object) {
+        String database = object.getDbName();
+        String schema = object.getSchema();
+        String typeName = object.getName();
         return !this.selectTypes(new DBTypeSelectParam(database, schema, typeName)).isEmpty();
     }
 
@@ -2167,7 +2213,10 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public String showCreateType(String database, String schema, String typeName) {
+    public String showCreateType(DBType object) {
+        String database = object.getDbName();
+        String schema = object.getSchema();
+                String typeName = object.getName();
         // 复用已有的完整类型查询，避免重复拼装DDL
         for (DamengTypeDefinition type : this.selectTypes(new DBTypeSelectParam(database, schema))) {
             if (StringUtil.equalsIgnoreCase(type.getName(), typeName)) {
@@ -2301,7 +2350,10 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public boolean existAutoIncrement(String dbName, String schema, String tableName) {
+    public boolean existAutoIncrement(DBTable object) {
+        String dbName = object.getDbName();
+        String schema = object.getSchema();
+        String tableName = object.getName();
         try {
             Connection connection = this.connection(dbName, schema);
             boolean exist = false;
@@ -2365,11 +2417,15 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void renameSequence(String dbName, String schema, String oldSequenceName, String newSequenceName) {
+    public void renameSequence(DBRenameParam entry) {
+        String dbName = entry.getDbName();
+        String schema = entry.getSchema();
+        String oldSequenceName = entry.getName();
+        String newSequenceName = entry.getNewName();
         try {
             String scope = this.scopeOf(dbName, schema);
             // 达梦没有 ALTER SEQUENCE ... RENAME，按「克隆新序列 + 删除旧序列」实现改名
-            this.cloneSequence(dbName, scope, oldSequenceName, newSequenceName);
+            this.cloneSequence(new DBCloneParam(dbName, scope, oldSequenceName, newSequenceName, false));
             DamengSequence sequence = new DamengSequence();
             sequence.setDbName(dbName);
             sequence.setSchema(scope);
@@ -2382,10 +2438,14 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void cloneSequence(String database, String schema, String sequenceName, String newSequenceName) {
+    public void cloneSequence(DBCloneParam entry) {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        String sequenceName = entry.getName();
+        String newSequenceName = entry.getNewName();
         String scope = this.scopeOf(database, schema);
         String sql = ShellDdlHelper.renameCreateDefinition(
-                this.showCreateSequence(database, scope, sequenceName), scope, newSequenceName, DBDialect.DAMENG);
+                this.showCreateSequence(this.sequence(database, scope, sequenceName)), scope, newSequenceName, DBDialect.DAMENG);
         this.printSql(sql);
         this.executeSqlSimple(database, scope, sql);
     }
@@ -2395,7 +2455,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         String database = sequence.getDbName();
         String schema = sequence.getSchema();
         String sequenceName = sequence.getName();
-        return this.showCreateDdl(database, schema, "SEQUENCE", sequenceName);
+        return this.showCreateDdl(new DBObjectParam(database, schema, sequenceName, "SEQUENCE", false));
     }
 
     @Override
@@ -2434,11 +2494,11 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     //    }
 
     @Override
-    public DamengFunction selectFunction(DBFunctionSelectParam param) {
+    public DamengFunction selectFunction(DBFunctionSelectParam entry) {
+            String schema = entry.getSchema();
+            String dbName = entry.getDbName();
+            String functionName = entry.getFunctionName();
         try {
-            String schema = param.getSchema();
-            String dbName = param.getDbName();
-            String functionName = param.getFunctionName();
             String sql = """
                     SELECT
                         P.AGGREGATE,
@@ -2477,8 +2537,8 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 String securityType = resultSet.getString("SECURITY_TYPE");
                 String deterministic = resultSet.getString("DETERMINISTIC");
                 StringBuilder characteristic = new StringBuilder();
-                if (param.isFull()) {
-                    List<DamengRoutineParam> params = (List<DamengRoutineParam>) this.listFunctionParam(dbName, schema, functionName);
+                if (entry.isFull()) {
+                    List<DamengRoutineParam> params = (List<DamengRoutineParam>) this.listFunctionParam(new DBRoutineParamSelectParam(dbName, schema, functionName, "FUNCTION"));
                     function.setParams(params);
                 }
                 String definition = routineBody(createDefinition);
@@ -2518,11 +2578,11 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     //    }
 
     @Override
-    public List<DamengFunction> selectFunctions(DBFunctionSelectParam param) {
+    public List<DamengFunction> selectFunctions(DBFunctionSelectParam entry) {
+            String dbName = entry.getDbName();
+            String schema = entry.getSchema();
+            String functionName = entry.getFunctionName();
         try {
-            String dbName = param.getDbName();
-            String schema = param.getSchema();
-            String functionName = param.getFunctionName();
             List<DamengFunction> list = new ArrayList<>();
             String sql = """
                     SELECT
@@ -2569,8 +2629,8 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 String pipelined = resultSet.getString("PIPELINED");
                 String deterministic = resultSet.getString("DETERMINISTIC");
                 StringBuilder characteristic = new StringBuilder();
-                if (param.isFull()) {
-                    List<DamengRoutineParam> params = (List<DamengRoutineParam>) this.listFunctionParam(dbName, schema, name);
+                if (entry.isFull()) {
+                    List<DamengRoutineParam> params = (List<DamengRoutineParam>) this.listFunctionParam(new DBRoutineParamSelectParam(dbName, schema, name, "FUNCTION"));
                     function.setParams(params);
                 }
                 String definition = routineBody(createDefinition);
@@ -2656,7 +2716,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 String deterministic = resultSet.getString("DETERMINISTIC");
                 StringBuilder characteristic = new StringBuilder();
                 if (param.isFull()) {
-                    List<DamengRoutineParam> params = (List<DamengRoutineParam>) this.listProcedureParam(dbName, schema, produceName);
+                    List<DamengRoutineParam> params = (List<DamengRoutineParam>) this.listProcedureParam(new DBRoutineParamSelectParam(dbName, schema, produceName, "PROCEDURE"));
                     procedure.setParams(params);
                 }
                 String definition = routineBody(createDefinition);
@@ -2744,7 +2804,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 String deterministic = resultSet.getString("DETERMINISTIC");
                 StringBuilder characteristic = new StringBuilder();
                 if (param.isFull()) {
-                    List<DamengRoutineParam> params = (List<DamengRoutineParam>) this.listProcedureParam(dbName, schema, name);
+                    List<DamengRoutineParam> params = (List<DamengRoutineParam>) this.listProcedureParam(new DBRoutineParamSelectParam(dbName, schema, name, "PROCEDURE"));
                     procedure.setParams(params);
                 }
                 String definition = routineBody(createDefinition);
@@ -2784,7 +2844,9 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public List<DamengRoutineParam> listRoutineParam(String dbName, String schema, String routineName, String routineType) throws Exception {
+    public List<DamengRoutineParam> listRoutineParam(DBRoutineParamSelectParam entry) throws Exception {
+        String schema = entry.getSchema();
+        String routineName = entry.getRoutineName();
         try {
             Connection connection = this.connection(null, schema);
             String sql = """
@@ -2890,10 +2952,14 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void renameFunction(String database, String schema, String oldFunctionName, String newFunctionName) {
+    public void renameFunction(DBRenameParam entry) {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        String oldFunctionName = entry.getName();
+        String newFunctionName = entry.getNewName();
         schema = this.scopeOf(database, schema);
         try {
-            this.cloneFunction(database, schema, oldFunctionName, newFunctionName);
+            this.cloneFunction(new DBRenameParam(database, schema, oldFunctionName, newFunctionName));
             DamengFunction function = new DamengFunction();
             function.setSchema(schema);
             function.setName(oldFunctionName);
@@ -2905,10 +2971,14 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void renameProcedure(String database, String schema, String oldProcedureName, String newProcedureName) {
+    public void renameProcedure(DBRenameParam entry) {
+        String database = entry.getDbName();
+        String schema = entry.getSchema();
+        String oldProcedureName = entry.getName();
+        String newProcedureName = entry.getNewName();
         schema = this.scopeOf(database, schema);
         try {
-            this.cloneProcedure(database, schema, oldProcedureName, newProcedureName);
+            this.cloneProcedure(new DBRenameParam(database, schema, oldProcedureName, newProcedureName));
             DamengProcedure procedure = new DamengProcedure();
             procedure.setSchema(schema);
             procedure.setName(oldProcedureName);
@@ -2920,19 +2990,27 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void cloneFunction(String dbName, String schema, String functionName, String newFunctionName) {
+    public void cloneFunction(DBRenameParam entry) {
+        String dbName = entry.getDbName();
+        String schema = entry.getSchema();
+        String newFunctionName = entry.getNewName();
+        String functionName = entry.getName();
         String scope = this.scopeOf(dbName, schema);
         String sql = ShellDdlHelper.renameCreateDefinition(
-                this.showCreateFunction(dbName, scope, functionName), scope, newFunctionName, DBDialect.DAMENG);
+                this.showCreateFunction(this.function(dbName, scope, functionName)), scope, newFunctionName, DBDialect.DAMENG);
         this.printSql(sql);
         this.executeSqlSimple(dbName, scope, sql);
     }
 
     @Override
-    public void cloneProcedure(String dbName, String schema, String procedureName, String newProcedureName) {
+    public void cloneProcedure(DBRenameParam entry) {
+        String dbName = entry.getDbName();
+        String schema = entry.getSchema();
+        String newProcedureName = entry.getNewName();
+        String procedureName = entry.getName();
         String scope = this.scopeOf(dbName, schema);
         String sql = ShellDdlHelper.renameCreateDefinition(
-                this.showCreateProcedure(dbName, scope, procedureName), scope, newProcedureName, DBDialect.DAMENG);
+                this.showCreateProcedure(this.procedure(dbName, scope, procedureName)), scope, newProcedureName, DBDialect.DAMENG);
         this.printSql(sql);
         this.executeSqlSimple(dbName, scope, sql);
     }
@@ -2942,7 +3020,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         String database = function.getDbName();
         String schema = function.getSchema();
         String functionName = function.getName();
-        return this.showCreateDdl(database, schema, "FUNCTION", functionName);
+        return this.showCreateDdl(new DBObjectParam(database, schema, functionName, "FUNCTION", false));
     }
 
     @Override
@@ -2950,7 +3028,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         String database = procedure.getDbName();
         String schema = procedure.getSchema();
         String procedureName = procedure.getName();
-        return this.showCreateDdl(database, schema, "PROCEDURE", procedureName);
+        return this.showCreateDdl(new DBObjectParam(database, schema, procedureName, "PROCEDURE", false));
     }
 
     @Override

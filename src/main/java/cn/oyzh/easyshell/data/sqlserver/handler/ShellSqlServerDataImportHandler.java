@@ -99,7 +99,7 @@ public class ShellSqlServerDataImportHandler extends DBDataImportHandler<String>
             this.message("Importing Records of Table " + tableName);
             // 复制模式
             if (this.config.isCopyMode()) {
-                this.dbClient.clearTable(this.dbName, this.schema, tableName);
+                this.dbClient.clearTable(this.dbClient.table(this.dbName, this.schema, tableName));
             }
             try (DBDataTypeFileReader reader = this.initReader(file.getFile())) {
                 if (reader == null) {

@@ -15,6 +15,7 @@ import cn.oyzh.fx.db.data.handler.DBDataDumpHandler;
 import java.util.List;
 import java.util.Map;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBIndexSelectParam;
 
 /**
  * SQLite 数据转储处理器。
@@ -78,7 +79,7 @@ public class SQLiteDataDumpHandler extends DBDataDumpHandler {
                 this.handleDumpError(ex);
             }
         }
-        for (SQLiteIndex index : this.client.<SQLiteIndex>selectIndexes(this.dbName, null, null)) {
+        for (SQLiteIndex index : this.client.selectIndexes(this.client.indexesParam(this.dbName, null, null))) {
             if (StringUtil.isBlank(index.getDefinition())) {
                 continue;
             }
@@ -135,7 +136,7 @@ public class SQLiteDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     private void dumpTable(String tableName, boolean writeDependencies) throws Exception {
-        SQLiteTable table = this.client.<SQLiteTable>selectTable(this.dbName, null, tableName);
+        SQLiteTable table = this.client.selectTable(this.client.tableParam(this.dbName, null, tableName));
         if (table == null) {
             throw new IllegalArgumentException("SQLite table does not exist: " + tableName);
         }
@@ -158,7 +159,7 @@ public class SQLiteDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     private void dumpTableIndexes(String tableName) throws Exception {
-        for (SQLiteIndex index : this.client.<SQLiteIndex>selectIndexes(this.dbName, null, tableName)) {
+        for (SQLiteIndex index : this.client.selectIndexes(this.client.indexesParam(this.dbName, null, tableName))) {
             if (StringUtil.isBlank(index.getDefinition())) {
                 continue;
             }

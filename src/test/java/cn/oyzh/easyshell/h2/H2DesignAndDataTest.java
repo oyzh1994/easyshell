@@ -30,6 +30,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBCloneParam;
+import cn.oyzh.fx.db.param.DBRenameParam;
 
 /**
  * H2 设计器与数据工具集成测试：ALTER 序列、克隆、导出、导入、dump、SQL 文件执行。
@@ -198,7 +200,7 @@ public class H2DesignAndDataTest {
                 Assert.assertTrue("restore dump failed: " + restoreResults.getErrMsg(),
                         restoreResults.isSuccess());
                 Assert.assertEquals(2, restore.selectRowCount("item"));
-                Assert.assertNotNull(restore.selectView(null, null, "item_view"));
+                Assert.assertNotNull(restore.selectView(restore.viewParam(null, null, "item_view")));
             } finally {
                 restore.close();
             }
@@ -213,7 +215,7 @@ public class H2DesignAndDataTest {
             runHandler.setMessageHandler(messages::add);
             runHandler.file(script.toFile());
             runHandler.doAction();
-            Assert.assertNotNull(client.selectTable(null, null, "run_sql_table"));
+            Assert.assertNotNull(client.selectTable(client.tableParam(null, null, "run_sql_table")));
             Assert.assertEquals(2, client.selectRowCount("run_sql_table"));
         } finally {
             client.close();
@@ -363,7 +365,7 @@ public class H2DesignAndDataTest {
                         new DBRecordSelectParam<H2Column, H2RecordPrimaryKey>("SRC", null);
                 restoreParam.setTableName("ITEM");
                 Assert.assertEquals(1, restore.selectRecords(restoreParam).size());
-                Assert.assertNotNull(restore.selectView("SRC", null, "ITEM_VIEW"));
+                Assert.assertNotNull(restore.selectView(restore.viewParam("SRC", null, "ITEM_VIEW")));
             } finally {
                 restore.close();
             }
@@ -374,8 +376,8 @@ public class H2DesignAndDataTest {
             H2DataRunSqlFileHandler runHandler = new H2DataRunSqlFileHandler(source, "SRC");
             runHandler.file(script.toFile());
             runHandler.doAction();
-            Assert.assertNotNull(source.selectTable("SRC", null, "FROM_SCRIPT"));
-            Assert.assertNull(source.selectTable("PUBLIC", null, "FROM_SCRIPT"));
+            Assert.assertNotNull(source.selectTable(source.tableParam("SRC", null, "FROM_SCRIPT")));
+            Assert.assertNull(source.selectTable(source.tableParam("PUBLIC", null, "FROM_SCRIPT")));
 
             Path targetFile = this.tempDir.resolve("schema-target");
             ShellH2Client target = new ShellH2Client(this.connect(targetFile));
@@ -398,7 +400,7 @@ public class H2DesignAndDataTest {
                         new DBRecordSelectParam<H2Column, H2RecordPrimaryKey>("TGT", null);
                 targetParam.setTableName("ITEM");
                 Assert.assertEquals(1, target.selectRecords(targetParam).size());
-                Assert.assertNotNull(target.selectView("TGT", null, "ITEM_VIEW"));
+                Assert.assertNotNull(target.selectView(target.viewParam("TGT", null, "ITEM_VIEW")));
                 Assert.assertEquals(1, target.selectTriggers(DBTriggerSelectParam.of("TGT", null, "ITEM")).size());
                 DBQueryResults<ShellH2ExecuteResult> viewResult =
                         target.executeSql(null, target.schema(), "SELECT * FROM TGT.ITEM_VIEW");
@@ -452,9 +454,9 @@ public class H2DesignAndDataTest {
             param.setDbName("TGT");
             param.setTableName("ITEM");
             Assert.assertEquals(1, client.selectRecords(param).size());
-            Assert.assertNotNull(client.selectView("TGT", null, "ITEM_VIEW"));
+            Assert.assertNotNull(client.selectView(client.viewParam("TGT", null, "ITEM_VIEW")));
             Assert.assertEquals(1, client.selectTriggers(DBTriggerSelectParam.of("TGT", null, "ITEM")).size());
-            Assert.assertNull(client.selectTable("PUBLIC", null, "ITEM"));
+            Assert.assertNull(client.selectTable(client.tableParam("PUBLIC", null, "ITEM")));
         } finally {
             client.close();
         }
@@ -587,15 +589,15 @@ public class H2DesignAndDataTest {
             client.executeSql(null, client.schema(), "CREATE INDEX idx_src_name ON src(name)");
             client.executeSql(null, client.schema(), "INSERT INTO src VALUES(1, 'a'),(2, 'b')");
 
-            client.cloneTable(null, client.schema(), "src", "dst", true);
+            client.cloneTable(new DBCloneParam(null, client.schema(), "src", "dst", true));
             Assert.assertEquals(2, client.selectRowCount("dst"));
-            H2Table dst = client.selectTable(null, null, "dst");
+            H2Table dst = client.selectTable(client.tableParam(null, null, "dst"));
             Assert.assertNotNull(dst);
-            Assert.assertNotNull(client.selectTable(null, null, "dst"));
+            Assert.assertNotNull(client.selectTable(client.tableParam(null, null, "dst")));
 
-            client.renameTable(null, null, "dst", "dst2");
-            Assert.assertNotNull(client.selectTable(null, null, "dst2"));
-            Assert.assertNull(client.selectTable(null, null, "dst"));
+            client.renameTable(new DBRenameParam(null, null, "dst", "dst2"));
+            Assert.assertNotNull(client.selectTable(client.tableParam(null, null, "dst2")));
+            Assert.assertNull(client.selectTable(client.tableParam(null, null, "dst")));
         } finally {
             client.close();
         }

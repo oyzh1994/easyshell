@@ -80,7 +80,7 @@ public class H2DataImportHandler extends DBDataImportHandler<String> {
             throw new IllegalArgumentException("H2 target table has no columns: " + tableName);
         }
         if (this.config.isCopyMode()) {
-            this.client.clearTable(null, this.schema, tableName);
+            this.client.clearTable(this.client.table(null, this.schema, tableName));
         }
         try (DBDataTypeFileReader reader = this.initReader(new File(file.getFilePath()))) {
             if (reader == null) {

@@ -26,6 +26,7 @@ import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.i18n.I18nHelper;
 
 import java.util.List;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 
 /**
  * H2表节点
@@ -413,7 +414,7 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
 
     @Override
     protected ShellInfoTable loadTableInfo() {
-        H2Table table = this.client().selectTable(this.dbName(), this.schema(), this.tableName());
+        H2Table table = this.client().selectTable(this.client().tableParam(this.dbName(), this.schema(), this.tableName()));
         if (table == null) {
             return null;
         }

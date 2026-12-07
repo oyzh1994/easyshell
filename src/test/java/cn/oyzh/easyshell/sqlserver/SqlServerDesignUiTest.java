@@ -690,7 +690,7 @@ public class SqlServerDesignUiTest {
                 ShellSqlServerSchemaTreeItem schemaItem = new ShellSqlServerSchemaTreeItem(
                         client.schema(null, "EASYSHELL_SRC"), treeView);
                 treeView.root().addChild(schemaItem);
-                SqlServerTable table = client.selectTableSimple(null, "EASYSHELL_SRC", "COMPLEX_TYPES");
+                SqlServerTable table = client.selectTableSimple(client.tableParam(null, "EASYSHELL_SRC", "COMPLEX_TYPES", false));
 
                 ShellSqlServerTableDesignTabController controller = tab.controllerForTest();
                 setField(controller, "dbItem", schemaItem);

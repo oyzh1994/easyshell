@@ -26,6 +26,8 @@ import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.i18n.I18nHelper;
 
 import java.util.List;
+import cn.oyzh.fx.db.param.DBRenameParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 
 /**
  * SQLite表节点
@@ -320,7 +322,7 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
 
     @Override
     protected void dropObject() {
-        this.client().dropTable(this.dbName(), null, this.tableName());
+        this.client().dropTable(this.client().table(this.dbName(), null, this.tableName()));
     }
 
     @Override
@@ -330,7 +332,7 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
 
     @Override
     protected void renameObject(String oldName, String newName) {
-        this.client().renameTable(this.dbName(), null, oldName, newName);
+        this.client().renameTable(new DBRenameParam(this.dbName(), null, oldName, newName));
     }
 
     @Override
@@ -393,7 +395,7 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
 
     @Override
     protected ShellInfoTable loadTableInfo() {
-        SQLiteTable table = this.client().<SQLiteTable>selectTable(this.dbName(), null, this.tableName());
+        SQLiteTable table = this.client().selectTable(this.client().tableParam(this.dbName(), null, this.tableName()));
         if (table == null) {
             return null;
         }

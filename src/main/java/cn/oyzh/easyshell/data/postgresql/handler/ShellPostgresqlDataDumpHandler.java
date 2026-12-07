@@ -134,7 +134,7 @@ public class ShellPostgresqlDataDumpHandler extends DBDataDumpHandler {
             } else if (this.dumpType == 2) {
                 try {
                     this.dumpType();
-                    PostgresqlTable table = this.dbClient.selectTable(this.dbName, this.schema, this.tableName);
+                    PostgresqlTable table = this.dbClient.selectTable(this.dbClient.tableParam(this.dbName, this.schema, this.tableName));
                     this.dumpTable(table);
                     this.processedIncr();
                 } catch (Exception ex) {

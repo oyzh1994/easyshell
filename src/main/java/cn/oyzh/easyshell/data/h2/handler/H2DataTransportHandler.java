@@ -26,6 +26,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBObjectParam;
+import cn.oyzh.fx.db.param.DBSequenceRestartParam;
 
 /**
  * H2 数据库间表、视图和数据传输处理器。
@@ -160,12 +162,12 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
         String sourceTableName = this.sourceClient.canonicalObjectName(sourceSchema, tableName);
         // 目标端沿用来源库中的实际存储名，避免引号化后与来源 DDL/视图定义中的标识符大小写不一致
         String targetTableName = this.targetClient.canonicalObjectName(targetSchema, sourceTableName);
-        H2Table source = this.sourceClient.selectTable(null, sourceSchema, sourceTableName);
+        H2Table source = this.sourceClient.selectTable(this.sourceClient.tableParam(null, sourceSchema, sourceTableName));
         if (source == null) {
             throw new IllegalArgumentException("Source H2 table does not exist: " + sourceTableName);
         }
         List<H2Column> columns = this.sourceClient.selectColumns(new DBColumnSelectParam(this.sourceDatabase, sourceSchema, sourceTableName));
-        this.targetClient.dropTableIfExists(null, targetSchema, targetTableName);
+        this.targetClient.dropTableIfExists(this.targetClient.table(null, targetSchema, targetTableName));
         String definition = this.sourceClient.showCreate(sourceSchema, sourceTableName);
         if (definition == null || definition.isBlank()) {
             throw new IllegalArgumentException("Source H2 table definition is empty: " + sourceTableName);
@@ -234,7 +236,7 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
             throw new IllegalArgumentException("Source H2 view does not exist: " + viewName);
         }
         definition = this.requalifySchema(definition, sourceSchema, targetSchema);
-        this.targetClient.dropViewIfExists(null, targetSchema, targetViewName);
+        this.targetClient.dropViewIfExists(this.targetClient.view(null, targetSchema, targetViewName));
         this.targetClient.executeSqlSimple(null, targetSchema,
                 H2ViewCreateSqlGenerator.createView(targetSchema, targetViewName, definition));
     }
@@ -277,7 +279,7 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
     private void transportDependencies(String sourceSchema, String targetSchema,
                                        String objectName, String type) throws Exception {
         if (StringUtil.equalsIgnoreCase(type, "index")) {
-            for (H2Index index : this.sourceClient.<H2Index>selectIndexes(null, sourceSchema, objectName)) {
+            for (H2Index index : this.sourceClient.selectIndexes(this.sourceClient.indexesParam(null, sourceSchema, objectName))) {
                 this.transportDependency(sourceSchema, targetSchema, "INDEX",
                         index.getName(), index.getDefinition());
             }
@@ -306,7 +308,7 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
         if (StringUtil.isBlank(sql)) {
             return;
         }
-        this.targetClient.dropObjectIfExists(null, targetSchema, name, type);
+        this.targetClient.dropObjectIfExists(new DBObjectParam(null, targetSchema, name, type, false));
         String dependencySource = H2SqlSchemaRewriter.firstQualifiedSchema(sql);
         if (dependencySource == null) {
             dependencySource = sourceSchema;
@@ -431,12 +433,12 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
         try {
             String sourceSchema = this.sourceClient.schemaName(this.sourceDatabase);
             String targetSchema = this.targetClient.schemaName(this.targetDatabase);
-            H2Routine sourceFunction = this.sourceClient.selectFunction(null, sourceSchema, functionName);
+            H2Routine sourceFunction = this.sourceClient.selectFunction(this.sourceClient.functionParam(null, sourceSchema, functionName));
             if (sourceFunction == null) {
                 throw new IllegalArgumentException("Source H2 function does not exist: " + functionName);
             }
             // 目标端先清理同名函数，避免 CREATE ALIAS 冲突
-            this.targetClient.dropFunctionIfExists(null, targetSchema, functionName);
+            this.targetClient.dropFunctionIfExists(this.targetClient.function(null, targetSchema, functionName));
             String createDefinition = this.sourceClient.showCreateFunction(sourceFunction);
             if (StringUtil.isBlank(createDefinition)) {
                 throw new IllegalArgumentException("Source H2 function definition is empty: " + functionName);
@@ -469,7 +471,7 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
             if (sourceSequence == null) {
                 throw new IllegalArgumentException("Source H2 sequence does not exist: " + sequenceName);
             }
-            this.targetClient.dropSequenceIfExists(null, targetSchema, sequenceName);
+            this.targetClient.dropSequenceIfExists(this.targetClient.sequence(null, targetSchema, sequenceName));
             H2Sequence targetSequence = new H2Sequence();
             targetSequence.copy(sourceSequence);
             targetSequence.setSchema(targetSchema);
@@ -478,8 +480,7 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
             this.targetClient.createSequence(createParam);
             // H2 的 BASE_VALUE 即下一次 nextval 返回值，直接按来源值重启
             if (sourceSequence.getCurrentVal() != null) {
-                this.targetClient.restartSequence(null, targetSchema, sequenceName,
-                        sourceSequence.getCurrentVal());
+                this.targetClient.restartSequence(new DBSequenceRestartParam(null, targetSchema, sequenceName, sourceSequence.getCurrentVal()));
             }
             this.message("Create Sequence " + sequenceName);
         } catch (Exception ex) {

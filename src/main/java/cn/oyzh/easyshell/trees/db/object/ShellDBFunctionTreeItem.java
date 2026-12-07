@@ -26,6 +26,7 @@ import javafx.scene.control.MenuItem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import cn.oyzh.fx.db.param.DBRenameParam;
 
 /**
  * 数据库函数节点
@@ -130,7 +131,7 @@ public class ShellDBFunctionTreeItem<C extends ShellBaseClient & DBClient>
     protected void doCloneFunction() {
         try {
             String cloneName = this.functionName() + DBUtil.genCloneName();
-            this.client().cloneFunction(this.dbName(), this.schema(), this.functionName(), cloneName);
+            this.client().cloneFunction(new DBRenameParam(this.dbName(), this.schema(), this.functionName(), cloneName));
             DBFunction function = this.client().selectFunction(
                     new DBFunctionSelectParam(this.dbName(), this.schema(), cloneName));
             if (function != null && this.parent() != null) {
@@ -197,7 +198,7 @@ public class ShellDBFunctionTreeItem<C extends ShellBaseClient & DBClient>
         if (item instanceof ShellDBScopeTarget target) {
             target.renameFunction(oldName, newName);
         } else {
-            this.client().renameFunction(this.dbName(), this.schema(), oldName, newName);
+            this.client().renameFunction(new DBRenameParam(this.dbName(), this.schema(), oldName, newName));
         }
     }
 

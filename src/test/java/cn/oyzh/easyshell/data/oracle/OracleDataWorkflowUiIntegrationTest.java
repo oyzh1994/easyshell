@@ -67,6 +67,8 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.param.DBCloneParam;
+import cn.oyzh.fx.db.param.DBRenameParam;
 
 /**
  * Oracle 数据工作流 UI 层真实调用测试（11g / 23c 双实例）。
@@ -308,7 +310,7 @@ public class OracleDataWorkflowUiIntegrationTest {
             exportHandler.doAction();
 
             String target = "T_IMPORT_" + format.toUpperCase();
-            this.client.dropTableIfExists(null, this.schema, target);
+            this.client.dropTableIfExists(this.client.table(null, this.schema, target));
             this.client.executeSqlSimple(null, this.schema, "CREATE TABLE " + quoted(target) + " ("
                     + quoted("ID") + " NUMBER(18) PRIMARY KEY,"
                     + quoted("NAME") + " VARCHAR2(64),"
@@ -328,7 +330,7 @@ public class OracleDataWorkflowUiIntegrationTest {
             assertEquals(format + " import value", "alpha-value",
                     this.client.queryString(null, this.schema,
                             "SELECT " + quoted("NAME") + " FROM " + qualified(target) + " WHERE " + quoted("ID") + " = 1"));
-            this.client.dropTableIfExists(null, this.schema, target);
+            this.client.dropTableIfExists(this.client.table(null, this.schema, target));
         }
     }
 
@@ -356,13 +358,13 @@ public class OracleDataWorkflowUiIntegrationTest {
         runHandler.file(dump.toFile());
         runHandler.doAction();
 
-        assertNotNull("table should be restored", this.restoreClient.selectTable(null, this.restoreSchema, TABLE));
+        assertNotNull("table should be restored", this.restoreClient.selectTable(this.restoreClient.tableParam(null, this.restoreSchema, TABLE)));
         assertNotNull("view should be restored",
                 this.restoreClient.selectView(new DBViewSelectParam(null, this.restoreSchema, VIEW)));
         assertTrue("index should be restored",
-                this.restoreClient.existIndex(null, this.restoreSchema, "IDX_T_ORDER_NAME"));
+                this.restoreClient.existIndex(this.restoreClient.index(null, this.restoreSchema, "IDX_T_ORDER_NAME")));
         assertTrue("trigger should be restored",
-                this.restoreClient.existTrigger(null, this.restoreSchema, "TRG_ORDER"));
+                this.restoreClient.existTrigger(this.restoreClient.trigger(null, this.restoreSchema, "TRG_ORDER")));
         assertNotNull("sequence should be restored",
                 this.restoreClient.selectSequence(new DBSequenceSelectParam(null, this.restoreSchema, "SEQ_ORDER")));
         assertNotNull("function should be restored",
@@ -370,7 +372,7 @@ public class OracleDataWorkflowUiIntegrationTest {
         assertNotNull("procedure should be restored",
                 this.restoreClient.selectProcedure(new DBProcedureSelectParam(null, this.restoreSchema, "PR_ORDER")));
         assertTrue("custom type should be restored",
-                this.restoreClient.existType(null, this.restoreSchema, "MOOD"));
+                this.restoreClient.existType(this.restoreClient.type(null, this.restoreSchema, "MOOD")));
         assertEquals("2", this.restoreClient.queryString(null, this.restoreSchema,
                 "SELECT COUNT(*) FROM " + qualifiedThen(this.restoreSchema, TABLE)));
         assertEquals("alpha-value", this.restoreClient.queryString(null, this.restoreSchema,
@@ -431,9 +433,9 @@ public class OracleDataWorkflowUiIntegrationTest {
                 this.singleClient, this.singleSchema);
         runHandler.file(dump.toFile());
         runHandler.doAction();
-        assertNotNull("table should be restored", this.singleClient.selectTable(null, this.singleSchema, TABLE));
+        assertNotNull("table should be restored", this.singleClient.selectTable(this.singleClient.tableParam(null, this.singleSchema, TABLE)));
         assertNull("single-table dump must not create the audit table",
-                this.singleClient.selectTable(null, this.singleSchema, AUDIT));
+                this.singleClient.selectTable(this.singleClient.tableParam(null, this.singleSchema, AUDIT)));
         assertEquals("2", this.singleClient.queryString(null, this.singleSchema,
                 "SELECT COUNT(*) FROM " + qualifiedThen(this.singleSchema, TABLE)));
     }
@@ -459,7 +461,7 @@ public class OracleDataWorkflowUiIntegrationTest {
                 this.schema, this.targetSchema, 0, objects);
         handler.doAction();
 
-        assertNotNull("table should be transported", this.targetClient.selectTable(null, this.targetSchema, TABLE));
+        assertNotNull("table should be transported", this.targetClient.selectTable(this.targetClient.tableParam(null, this.targetSchema, TABLE)));
         assertNotNull("view should be transported",
                 this.targetClient.selectView(new DBViewSelectParam(null, this.targetSchema, VIEW)));
         assertNotNull("sequence should be transported",
@@ -469,9 +471,9 @@ public class OracleDataWorkflowUiIntegrationTest {
         assertNotNull("procedure should be transported",
                 this.targetClient.selectProcedure(new DBProcedureSelectParam(null, this.targetSchema, "PR_ORDER")));
         assertTrue("trigger should be transported",
-                this.targetClient.existTrigger(null, this.targetSchema, "TRG_ORDER"));
+                this.targetClient.existTrigger(this.targetClient.trigger(null, this.targetSchema, "TRG_ORDER")));
         assertTrue("custom type should be transported",
-                this.targetClient.existType(null, this.targetSchema, "MOOD"));
+                this.targetClient.existType(this.targetClient.type(null, this.targetSchema, "MOOD")));
         assertEquals("2", this.targetClient.queryString(null, this.targetSchema,
                 "SELECT COUNT(*) FROM " + qualifiedThen(this.targetSchema, TABLE)));
         assertEquals("alpha-value", this.targetClient.queryString(null, this.targetSchema,
@@ -499,9 +501,9 @@ public class OracleDataWorkflowUiIntegrationTest {
         assertNull("unselected sequence must not be transported",
                 this.targetClient.selectSequence(new DBSequenceSelectParam(null, this.targetSchema, "SEQ_ORDER")));
         assertNull("unselected table must not be transported",
-                this.targetClient.selectTable(null, this.targetSchema, TABLE));
+                this.targetClient.selectTable(this.targetClient.tableParam(null, this.targetSchema, TABLE)));
         assertFalse("unselected custom type must not be transported",
-                this.targetClient.existType(null, this.targetSchema, "MOOD"));
+                this.targetClient.existType(this.targetClient.type(null, this.targetSchema, "MOOD")));
     }
 
     /**
@@ -520,10 +522,10 @@ public class OracleDataWorkflowUiIntegrationTest {
                 + " AS SELECT " + quoted("ID") + "," + quoted("NAME") + " FROM " + qualified(TABLE));
         assertEquals("alpha-value", this.client.queryString(null, this.schema,
                 "SELECT " + quoted("NAME") + " FROM " + qualified("V_LIFE") + " WHERE " + quoted("ID") + " = 1"));
-        this.client.renameView(null, this.schema, "V_LIFE", "V_LIFE_RN");
+        this.client.renameView(new DBRenameParam(null, this.schema, "V_LIFE", "V_LIFE_RN"));
         assertNull(this.client.selectView(new DBViewSelectParam(null, this.schema, "V_LIFE")));
         assertEquals("2", this.client.queryString(null, this.schema, "SELECT COUNT(*) FROM " + qualified("V_LIFE_RN")));
-        this.client.cloneView(null, this.schema, "V_LIFE_RN", "V_LIFE_CL");
+        this.client.cloneView(new DBCloneParam(null, this.schema, "V_LIFE_RN", "V_LIFE_CL", false));
         assertEquals("2", this.client.queryString(null, this.schema, "SELECT COUNT(*) FROM " + qualified("V_LIFE_CL")));
 
         // 序列：克隆后独立取值，改名后仍可取值
@@ -538,11 +540,11 @@ public class OracleDataWorkflowUiIntegrationTest {
         assertEquals("7", this.client.queryString(null, this.schema,
                 "SELECT " + qualified("SEQ_LIFE") + ".NEXTVAL FROM DUAL"));
 
-        this.client.cloneSequence(null, this.schema, "SEQ_LIFE", "SEQ_LIFE_CL");
+        this.client.cloneSequence(new DBCloneParam(null, this.schema, "SEQ_LIFE", "SEQ_LIFE_CL", false));
         assertNotNull(this.client.selectSequence(new DBSequenceSelectParam(null, this.schema, "SEQ_LIFE_CL")));
         assertNotNull(this.client.queryString(null, this.schema,
                 "SELECT " + qualified("SEQ_LIFE_CL") + ".NEXTVAL FROM DUAL"));
-        this.client.renameSequence(null, this.schema, "SEQ_LIFE_CL", "SEQ_LIFE_RN");
+        this.client.renameSequence(new DBRenameParam(null, this.schema, "SEQ_LIFE_CL", "SEQ_LIFE_RN"));
         assertNotNull(this.client.selectSequence(new DBSequenceSelectParam(null, this.schema, "SEQ_LIFE_RN")));
         this.client.dropSequence(this.client.selectSequence(new DBSequenceSelectParam(null, this.schema, "SEQ_LIFE_RN")));
         this.client.dropSequence(this.client.selectSequence(new DBSequenceSelectParam(null, this.schema, "SEQ_LIFE")));
@@ -561,7 +563,7 @@ public class OracleDataWorkflowUiIntegrationTest {
         this.client.createFunction(functionParam);
         assertEquals("9", this.client.queryString(null, this.schema, "SELECT " + quoted("FN_LIFE") + " FROM DUAL"));
 
-        this.client.cloneFunction(null, this.schema, "FN_LIFE", "FN_LIFE_CL");
+        this.client.cloneFunction(new DBRenameParam(null, this.schema, "FN_LIFE", "FN_LIFE_CL"));
         assertNotNull(this.client.selectFunction(new DBFunctionSelectParam(null, this.schema, "FN_LIFE_CL")));
         assertEquals("9", this.client.queryString(null, this.schema, "SELECT " + quoted("FN_LIFE_CL") + " FROM DUAL"));
         this.client.dropFunction(this.client.selectFunction(new DBFunctionSelectParam(null, this.schema, "FN_LIFE_CL")));
@@ -576,7 +578,7 @@ public class OracleDataWorkflowUiIntegrationTest {
         procedureParam.setSchema(this.schema);
         procedureParam.setProcedure(procedure);
         this.client.createProcedure(procedureParam);
-        this.client.cloneProcedure(null, this.schema, "PR_LIFE", "PR_LIFE_CL");
+        this.client.cloneProcedure(new DBRenameParam(null, this.schema, "PR_LIFE", "PR_LIFE_CL"));
         assertNotNull(this.client.selectProcedure(new DBProcedureSelectParam(null, this.schema, "PR_LIFE_CL")));
         this.client.dropProcedure(this.client.selectProcedure(new DBProcedureSelectParam(null, this.schema, "PR_LIFE_CL")));
         this.client.dropProcedure(this.client.selectProcedure(new DBProcedureSelectParam(null, this.schema, "PR_LIFE")));
@@ -590,7 +592,7 @@ public class OracleDataWorkflowUiIntegrationTest {
                 BEGIN
                     INSERT INTO "%3$s"("ID") VALUES (1);
                 END;""".formatted(this.schema, TABLE, AUDIT));
-        assertTrue(this.client.existTrigger(null, this.schema, "TRG_LIFE_CL"));
+        assertTrue(this.client.existTrigger(this.client.trigger(null, this.schema, "TRG_LIFE_CL")));
         this.client.executeSqlSimple(null, this.schema,
                 "INSERT INTO " + qualified(TABLE) + " (" + quoted("ID") + "," + quoted("NAME") + ") VALUES (60, 'zeta')");
         // 夹具触发器 TRG_ORDER 与克隆触发器各写一条
@@ -601,7 +603,7 @@ public class OracleDataWorkflowUiIntegrationTest {
         dropTrigger.setName("TRG_LIFE_CL");
         dropTrigger.setTableName(TABLE);
         this.client.dropTrigger(dropTrigger);
-        assertFalse(this.client.existTrigger(null, this.schema, "TRG_LIFE_CL"));
+        assertFalse(this.client.existTrigger(this.client.trigger(null, this.schema, "TRG_LIFE_CL")));
         this.client.executeSqlSimple(null, this.schema, "DELETE FROM " + qualified(AUDIT));
         this.client.executeSqlSimple(null, this.schema,
                 "INSERT INTO " + qualified(TABLE) + " (" + quoted("ID") + "," + quoted("NAME") + ") VALUES (61, 'eta')");
@@ -613,7 +615,7 @@ public class OracleDataWorkflowUiIntegrationTest {
         this.client.executeIndexSql(null, this.schema, List.of(
                 "CREATE UNIQUE INDEX " + quoted("IDX_LIFE_NAME2") + " ON " + qualified(TABLE)
                         + " (" + quoted("NAME") + "," + quoted("AMOUNT") + ")"));
-        assertTrue(this.client.existIndex(null, this.schema, "IDX_LIFE_NAME2"));
+        assertTrue(this.client.existIndex(this.client.index(null, this.schema, "IDX_LIFE_NAME2")));
         boolean rejected = false;
         try {
             this.client.executeSqlSimple(null, this.schema,
@@ -628,26 +630,26 @@ public class OracleDataWorkflowUiIntegrationTest {
         cloneIndex.setName("IDX_LIFE_NAME2");
         cloneIndex.setTableName(TABLE);
         this.client.dropIndex(cloneIndex);
-        assertFalse(this.client.existIndex(null, this.schema, "IDX_LIFE_NAME2"));
+        assertFalse(this.client.existIndex(this.client.index(null, this.schema, "IDX_LIFE_NAME2")));
 
         // 自定义类型：建类型 → 建表引用 → 删表后删类型
         this.client.executeSqlSimple(null, this.schema, "CREATE TYPE " + quoted("MOOD_LIFE") + " AS OBJECT ("
                 + quoted("LEVEL") + " NUMBER)");
-        assertTrue(this.client.existType(null, this.schema, "MOOD_LIFE"));
+        assertTrue(this.client.existType(this.client.type(null, this.schema, "MOOD_LIFE")));
         this.client.executeSqlSimple(null, this.schema, "CREATE TABLE " + quoted("T_MOOD_LIFE") + " ("
                 + quoted("ID") + " NUMBER, " + quoted("FEEL") + " " + quoted("MOOD_LIFE") + ")");
         assertNotNull("table referencing the custom type should exist",
-                this.client.selectTable(null, this.schema, "T_MOOD_LIFE"));
+                this.client.selectTable(this.client.tableParam(null, this.schema, "T_MOOD_LIFE")));
         this.client.executeSqlSimple(null, this.schema, "DROP TABLE " + quoted("T_MOOD_LIFE"));
         this.client.dropType(this.client.<OracleTypeDefinition>selectTypes(new DBTypeSelectParam(null, this.schema))
                 .stream()
                 .filter(item -> "MOOD_LIFE".equalsIgnoreCase(item.getName()))
                 .findFirst()
                 .orElseThrow());
-        assertFalse(this.client.existType(null, this.schema, "MOOD_LIFE"));
+        assertFalse(this.client.existType(this.client.type(null, this.schema, "MOOD_LIFE")));
 
         // CHECK 约束：非法值被拒 → 合法值放行
-        this.client.dropTableIfExists(null, this.schema, "T_CHECK");
+        this.client.dropTableIfExists(this.client.table(null, this.schema, "T_CHECK"));
         this.client.executeSqlSimple(null, this.schema, "CREATE TABLE " + quoted("T_CHECK") + " ("
                 + quoted("ID") + " NUMBER PRIMARY KEY, " + quoted("AMOUNT") + " NUMBER(18,4)"
                 + ", CONSTRAINT " + quoted("CHK_T_CHECK_AMT") + " CHECK (" + quoted("AMOUNT") + " >= 0))");
@@ -659,7 +661,7 @@ public class OracleDataWorkflowUiIntegrationTest {
         }
         assertTrue("check constraint must reject negative amount", checkRejected);
         this.client.executeSqlSimple(null, this.schema, "INSERT INTO " + qualified("T_CHECK") + " VALUES (2, 1)");
-        this.client.dropTableIfExists(null, this.schema, "T_CHECK");
+        this.client.dropTableIfExists(this.client.table(null, this.schema, "T_CHECK"));
 
         // 清理
         this.client.executeSqlSimple(null, this.schema, "DROP VIEW " + quoted("V_LIFE_CL"));

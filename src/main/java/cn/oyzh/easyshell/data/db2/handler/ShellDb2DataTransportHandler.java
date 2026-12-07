@@ -34,6 +34,7 @@ import cn.oyzh.fx.db.record.DBRecordData;
 
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.fx.db.param.DBObjectParam;
 
 /**
  * Db2数据传输处理器
@@ -239,7 +240,10 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
      */
     private void dropTargetType(String typeName) throws Exception {
         if (this.targetClient.existObject(this.targetSchema, typeName, "TYPE")) {
-            this.targetClient.dropTypeIfExists(null, this.targetSchema, typeName, "TYPE", false);
+            var dropType = this.targetClient.type(null, this.targetSchema, typeName);
+            dropType.setObjectType("TYPE");
+            dropType.setCascade(false);
+            this.targetClient.dropTypeIfExists(dropType);
             this.message("Drop Type " + typeName);
         } else {
             this.message("Skip Drop Type " + typeName);
@@ -344,7 +348,7 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
     private void transportIndexes(String tableName) throws InterruptedException {
         for (String indexName : this.sourceClient.selectPlainIndexNames(null, this.sourceSchema, tableName)) {
             this.checkInterrupt();
-            String definition = this.sourceClient.selectIndexDefinition(null, this.sourceSchema, indexName);
+            String definition = this.sourceClient.selectIndexDefinition(this.sourceClient.index(null, this.sourceSchema, indexName));
             if (StringUtil.isBlank(definition)) {
                 this.message("Skip Index " + indexName + " without definition");
                 continue;
@@ -566,7 +570,7 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
      */
     private void dropTargetObject(String objectType, String objectName, String objectLabel) throws Exception {
         if (this.targetClient.existObject(this.targetSchema, objectName, objectType)) {
-            this.targetClient.dropObjectIfExists(null, this.targetSchema, objectName, objectType);
+            this.targetClient.dropObjectIfExists(new DBObjectParam(null, this.targetSchema, objectName, objectType, false));
             this.message("Drop " + objectLabel + " " + objectName);
         } else {
             this.message("Skip Drop " + objectLabel + " " + objectName);

@@ -61,6 +61,8 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.param.DBCloneParam;
+import cn.oyzh.fx.db.param.DBRenameParam;
 
 /**
  * SQL Server 数据工作流 UI 层真实调用测试。
@@ -318,18 +320,18 @@ public class SqlServerDataWorkflowUiIntegrationTest {
         runHandler.file(dump.toFile());
         runHandler.doAction();
 
-        assertNotNull("table should be restored", client.selectTable(DATABASE, RESTORE_SCHEMA, TABLE));
+        assertNotNull("table should be restored", client.selectTable(client.tableParam(DATABASE, RESTORE_SCHEMA, TABLE)));
         assertNotNull("view should be restored",
                 client.selectView(new DBViewSelectParam(DATABASE, RESTORE_SCHEMA, VIEW)));
-        assertTrue("index should be restored", client.existIndex(DATABASE, RESTORE_SCHEMA, INDEX));
-        assertTrue("trigger should be restored", client.existTrigger(DATABASE, RESTORE_SCHEMA, TRIGGER));
+        assertTrue("index should be restored", client.existIndex(client.index(DATABASE, RESTORE_SCHEMA, INDEX)));
+        assertTrue("trigger should be restored", client.existTrigger(client.trigger(DATABASE, RESTORE_SCHEMA, TRIGGER)));
         assertNotNull("sequence should be restored",
                 client.selectSequence(new DBSequenceSelectParam(DATABASE, RESTORE_SCHEMA, SEQUENCE)));
         assertNotNull("function should be restored",
                 client.selectFunction(new DBFunctionSelectParam(DATABASE, RESTORE_SCHEMA, FUNCTION)));
         assertNotNull("procedure should be restored",
                 client.selectProcedure(new DBProcedureSelectParam(DATABASE, RESTORE_SCHEMA, PROCEDURE)));
-        assertTrue("custom type should be restored", client.existType(DATABASE, RESTORE_SCHEMA, TYPE));
+        assertTrue("custom type should be restored", client.existType(client.type(DATABASE, RESTORE_SCHEMA, TYPE)));
         assertEquals("2", query(RESTORE_SCHEMA, "SELECT COUNT(*) FROM " + q(RESTORE_SCHEMA, TABLE)));
         assertEquals("alpha-value", query(RESTORE_SCHEMA, "SELECT [name] FROM "
                 + q(RESTORE_SCHEMA, TABLE) + " WHERE [id] = 1"));
@@ -398,10 +400,10 @@ public class SqlServerDataWorkflowUiIntegrationTest {
         DBDataRunFileHandler runHandler = (DBDataRunFileHandler) adapter.createRunFileHandler(client, scope(SINGLE_SCHEMA));
         runHandler.file(dump.toFile());
         runHandler.doAction();
-        assertNotNull("table should be restored", client.selectTable(DATABASE, SINGLE_SCHEMA, TABLE));
+        assertNotNull("table should be restored", client.selectTable(client.tableParam(DATABASE, SINGLE_SCHEMA, TABLE)));
         assertNull("single-table dump must not create the audit table",
-                client.selectTable(DATABASE, SINGLE_SCHEMA, AUDIT));
-        assertTrue("single-table dump keeps indexes", client.existIndex(DATABASE, SINGLE_SCHEMA, INDEX));
+                client.selectTable(client.tableParam(DATABASE, SINGLE_SCHEMA, AUDIT)));
+        assertTrue("single-table dump keeps indexes", client.existIndex(client.index(DATABASE, SINGLE_SCHEMA, INDEX)));
         assertEquals("2", query(SINGLE_SCHEMA, "SELECT COUNT(*) FROM " + q(SINGLE_SCHEMA, TABLE)));
     }
 
@@ -427,7 +429,7 @@ public class SqlServerDataWorkflowUiIntegrationTest {
                 scope(SCHEMA), scope(TARGET_SCHEMA), 0, objects);
         handler.doAction();
 
-        assertNotNull("table should be transported", client.selectTable(DATABASE, TARGET_SCHEMA, TABLE));
+        assertNotNull("table should be transported", client.selectTable(client.tableParam(DATABASE, TARGET_SCHEMA, TABLE)));
         assertNotNull("view should be transported",
                 client.selectView(new DBViewSelectParam(DATABASE, TARGET_SCHEMA, VIEW)));
         assertNotNull("sequence should be transported",
@@ -436,9 +438,9 @@ public class SqlServerDataWorkflowUiIntegrationTest {
                 client.selectFunction(new DBFunctionSelectParam(DATABASE, TARGET_SCHEMA, FUNCTION)));
         assertNotNull("procedure should be transported",
                 client.selectProcedure(new DBProcedureSelectParam(DATABASE, TARGET_SCHEMA, PROCEDURE)));
-        assertTrue("trigger should be transported", client.existTrigger(DATABASE, TARGET_SCHEMA, TRIGGER));
-        assertTrue("custom type should be transported", client.existType(DATABASE, TARGET_SCHEMA, TYPE));
-        assertTrue("index should be transported", client.existIndex(DATABASE, TARGET_SCHEMA, INDEX));
+        assertTrue("trigger should be transported", client.existTrigger(client.trigger(DATABASE, TARGET_SCHEMA, TRIGGER)));
+        assertTrue("custom type should be transported", client.existType(client.type(DATABASE, TARGET_SCHEMA, TYPE)));
+        assertTrue("index should be transported", client.existIndex(client.index(DATABASE, TARGET_SCHEMA, INDEX)));
         assertEquals("2", query(TARGET_SCHEMA, "SELECT COUNT(*) FROM " + q(TARGET_SCHEMA, TABLE)));
         assertEquals("alpha-value", query(TARGET_SCHEMA, "SELECT [name] FROM "
                 + q(TARGET_SCHEMA, TABLE) + " WHERE [id] = 1"));
@@ -476,9 +478,9 @@ public class SqlServerDataWorkflowUiIntegrationTest {
         assertNull("unselected sequence must not be transported",
                 client.selectSequence(new DBSequenceSelectParam(DATABASE, TARGET_SCHEMA, SEQUENCE)));
         assertNull("unselected table must not be transported",
-                client.selectTable(DATABASE, TARGET_SCHEMA, TABLE));
+                client.selectTable(client.tableParam(DATABASE, TARGET_SCHEMA, TABLE)));
         assertFalse("unselected custom type must not be transported",
-                client.existType(DATABASE, TARGET_SCHEMA, TYPE));
+                client.existType(client.type(DATABASE, TARGET_SCHEMA, TYPE)));
         assertNull("unselected view must not be transported",
                 client.selectView(new DBViewSelectParam(DATABASE, TARGET_SCHEMA, VIEW)));
     }
@@ -492,11 +494,11 @@ public class SqlServerDataWorkflowUiIntegrationTest {
     @Test
     public void objectFamiliesKeepBehaviorAcrossRenameAndClone() throws Exception {
         // 表：克隆带数据、改名后仍可查
-        client.cloneTable(DATABASE, SCHEMA, TABLE, "t_order_clone", true);
+        client.cloneTable(new DBCloneParam(DATABASE, SCHEMA, TABLE, "t_order_clone", true));
         assertEquals("cloned table keeps records", "2",
                 query("SELECT COUNT(*) FROM " + qualified("t_order_clone")));
-        client.renameTable(DATABASE, SCHEMA, "t_order_clone", "t_order_renamed");
-        assertNull("renamed table must leave the old name", client.selectTable(DATABASE, SCHEMA, "t_order_clone"));
+        client.renameTable(new DBRenameParam(DATABASE, SCHEMA, "t_order_clone", "t_order_renamed"));
+        assertNull("renamed table must leave the old name", client.selectTable(client.tableParam(DATABASE, SCHEMA, "t_order_clone")));
         assertEquals("2", query("SELECT COUNT(*) FROM " + qualified("t_order_renamed")));
         execute("DROP TABLE " + qualified("t_order_renamed"));
 
@@ -509,20 +511,20 @@ public class SqlServerDataWorkflowUiIntegrationTest {
         client.executeSqlSimple(DATABASE, SCHEMA, "CREATE OR ALTER VIEW " + qualified("v_life")
                 + " AS " + view.getDefinition());
         assertEquals("alpha-value", query("SELECT [name] FROM " + qualified("v_life") + " WHERE [id] = 1"));
-        client.renameView(DATABASE, SCHEMA, "v_life", "v_life_renamed");
-        assertFalse(client.existView(DATABASE, SCHEMA, "v_life"));
-        assertTrue(client.existView(DATABASE, SCHEMA, "v_life_renamed"));
-        client.cloneView(DATABASE, SCHEMA, "v_life_renamed", "v_life_clone");
+        client.renameView(new DBRenameParam(DATABASE, SCHEMA, "v_life", "v_life_renamed"));
+        assertFalse(client.existView(client.view(DATABASE, SCHEMA, "v_life")));
+        assertTrue(client.existView(client.view(DATABASE, SCHEMA, "v_life_renamed")));
+        client.cloneView(new DBCloneParam(DATABASE, SCHEMA, "v_life_renamed", "v_life_clone", false));
         assertEquals("2", query("SELECT COUNT(*) FROM " + qualified("v_life_clone")));
 
         // 序列：克隆后独立取值，改名后仍可取值
         execute("CREATE SEQUENCE " + qualified("seq_life") + " START WITH 7 INCREMENT BY 2");
         assertEquals("7", query("SELECT NEXT VALUE FOR " + qualified("seq_life")));
-        client.cloneSequence(DATABASE, SCHEMA, "seq_life", "seq_life_clone");
+        client.cloneSequence(new DBCloneParam(DATABASE, SCHEMA, "seq_life", "seq_life_clone", false));
         assertNotNull(client.selectSequence(new DBSequenceSelectParam(DATABASE, SCHEMA, "seq_life_clone")));
         assertNotNull("cloned sequence must be usable",
                 client.queryString(DATABASE, SCHEMA, "SELECT NEXT VALUE FOR " + qualified("seq_life_clone")));
-        client.renameSequence(DATABASE, SCHEMA, "seq_life_clone", "seq_life_renamed");
+        client.renameSequence(new DBRenameParam(DATABASE, SCHEMA, "seq_life_clone", "seq_life_renamed"));
         assertNotNull(client.selectSequence(new DBSequenceSelectParam(DATABASE, SCHEMA, "seq_life_renamed")));
         client.dropSequence(client.selectSequence(new DBSequenceSelectParam(DATABASE, SCHEMA, "seq_life_renamed")));
         client.dropSequence(client.selectSequence(new DBSequenceSelectParam(DATABASE, SCHEMA, "seq_life")));
@@ -530,10 +532,10 @@ public class SqlServerDataWorkflowUiIntegrationTest {
         // 函数：克隆后行为一致，改名后仍可调用
         execute("CREATE OR ALTER FUNCTION " + qualified("fn_life") + "(@x INT) RETURNS INT AS BEGIN RETURN @x * 3; END;");
         assertEquals("9", query("SELECT " + qualified("fn_life") + "(3)"));
-        client.cloneFunction(DATABASE, SCHEMA, "fn_life", "fn_life_clone");
+        client.cloneFunction(new DBRenameParam(DATABASE, SCHEMA, "fn_life", "fn_life_clone"));
         assertNotNull(client.selectFunction(new DBFunctionSelectParam(DATABASE, SCHEMA, "fn_life_clone")));
         assertEquals("9", query("SELECT " + qualified("fn_life_clone") + "(3)"));
-        client.renameFunction(DATABASE, SCHEMA, "fn_life_clone", "fn_life_renamed");
+        client.renameFunction(new DBRenameParam(DATABASE, SCHEMA, "fn_life_clone", "fn_life_renamed"));
         assertNotNull(client.selectFunction(new DBFunctionSelectParam(DATABASE, SCHEMA, "fn_life_renamed")));
         client.dropFunction(client.<SqlServerFunction>selectFunction(
                 new DBFunctionSelectParam(DATABASE, SCHEMA, "fn_life_renamed")));
@@ -543,9 +545,9 @@ public class SqlServerDataWorkflowUiIntegrationTest {
 
         // 过程：克隆后存在，改名后仍存在
         execute("CREATE OR ALTER PROCEDURE " + qualified("pr_life") + " AS BEGIN SELECT 1 AS [answer]; END;");
-        client.cloneProcedure(DATABASE, SCHEMA, "pr_life", "pr_life_clone");
+        client.cloneProcedure(new DBRenameParam(DATABASE, SCHEMA, "pr_life", "pr_life_clone"));
         assertNotNull(client.selectProcedure(new DBProcedureSelectParam(DATABASE, SCHEMA, "pr_life_clone")));
-        client.renameProcedure(DATABASE, SCHEMA, "pr_life_clone", "pr_life_renamed");
+        client.renameProcedure(new DBRenameParam(DATABASE, SCHEMA, "pr_life_clone", "pr_life_renamed"));
         assertNotNull(client.selectProcedure(new DBProcedureSelectParam(DATABASE, SCHEMA, "pr_life_renamed")));
         client.dropProcedure(client.<SqlServerProcedure>selectProcedure(
                 new DBProcedureSelectParam(DATABASE, SCHEMA, "pr_life_renamed")));
@@ -558,7 +560,7 @@ public class SqlServerDataWorkflowUiIntegrationTest {
         execute("CREATE OR ALTER TRIGGER " + qualified("trg_life") + " ON " + qualified(TABLE)
                 + " AFTER INSERT AS BEGIN INSERT INTO " + qualified(AUDIT)
                 + "([id]) SELECT [id] FROM inserted; END;");
-        assertTrue(client.existTrigger(DATABASE, SCHEMA, "trg_life"));
+        assertTrue(client.existTrigger(client.trigger(DATABASE, SCHEMA, "trg_life")));
         execute("INSERT INTO " + qualified(TABLE)
                 + " ([id],[name],[amount],[memo],[flag]) VALUES (60, N'zeta', 1, N'm', 1)");
         // 夹具触发器 trg_order 与新触发器各写一条
@@ -569,7 +571,7 @@ public class SqlServerDataWorkflowUiIntegrationTest {
         dropTrigger.setName("trg_life");
         dropTrigger.setTableName(TABLE);
         client.dropTrigger(dropTrigger);
-        assertFalse(client.existTrigger(DATABASE, SCHEMA, "trg_life"));
+        assertFalse(client.existTrigger(client.trigger(DATABASE, SCHEMA, "trg_life")));
         execute("DELETE FROM " + qualified(AUDIT));
         execute("INSERT INTO " + qualified(TABLE)
                 + " ([id],[name],[amount],[memo],[flag]) VALUES (61, N'eta', 1, N'm', 1)");
@@ -578,7 +580,7 @@ public class SqlServerDataWorkflowUiIntegrationTest {
         // 索引：克隆索引后仍强制唯一
         execute("CREATE UNIQUE INDEX [ux_life_name] ON " + qualified(TABLE) + " ([name])");
         execute("CREATE UNIQUE INDEX [ux_life_name_clone] ON " + qualified(TABLE) + " ([name])");
-        assertTrue(client.existIndex(DATABASE, SCHEMA, "ux_life_name_clone"));
+        assertTrue(client.existIndex(client.index(DATABASE, SCHEMA, "ux_life_name_clone")));
         boolean rejected = false;
         try {
             execute("INSERT INTO " + qualified(TABLE)
@@ -593,7 +595,7 @@ public class SqlServerDataWorkflowUiIntegrationTest {
         cloneIndex.setName("ux_life_name_clone");
         cloneIndex.setTableName(TABLE);
         client.dropIndex(cloneIndex);
-        assertFalse(client.existIndex(DATABASE, SCHEMA, "ux_life_name_clone"));
+        assertFalse(client.existIndex(client.index(DATABASE, SCHEMA, "ux_life_name_clone")));
 
         // 自定义类型：建类型 → 建表引用 → 写入 → 删表后删类型
         execute("CREATE TABLE " + qualified("t_phone")
@@ -605,7 +607,7 @@ public class SqlServerDataWorkflowUiIntegrationTest {
                         new DBTypeSelectParam(DATABASE, SCHEMA)).stream()
                 .filter(item -> "phone_life".equalsIgnoreCase(item.getName()))
                 .findFirst().orElseThrow());
-        assertFalse(client.existType(DATABASE, SCHEMA, "phone_life"));
+        assertFalse(client.existType(client.type(DATABASE, SCHEMA, "phone_life")));
 
         // CHECK 约束：负值被拒绝，合法值放行
         boolean checkRejected = false;

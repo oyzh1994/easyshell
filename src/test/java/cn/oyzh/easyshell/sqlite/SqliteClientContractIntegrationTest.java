@@ -36,6 +36,8 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.param.DBCloneParam;
+import cn.oyzh.fx.db.param.DBRenameParam;
 
 /**
  * SQLite 客户端契约集成测试。
@@ -96,20 +98,20 @@ public class SqliteClientContractIntegrationTest {
         String tableName = "contract_table";
         client.createTable(table(tableName, "id", "name"));
 
-        assertNotNull(client.selectTable(DATABASE, null, tableName));
+        assertNotNull(client.selectTable(client.tableParam(DATABASE, null, tableName)));
         assertTrue(client.selectTablesSimple(DATABASE, null).stream()
                 .anyMatch(item -> tableName.equalsIgnoreCase(item.getName())));
         assertFalse(client.selectColumns(new DBColumnSelectParam(DATABASE, null, tableName)).isEmpty());
 
-        String ddl = client.showCreateTable(DATABASE, null, tableName);
+        String ddl = client.showCreateTable(client.table(DATABASE, null, tableName));
         assertTrue(ddl, ddl.toUpperCase().contains("CREATE TABLE"));
 
-        client.renameTable(DATABASE, null, tableName, "contract_table_renamed");
-        assertNotNull(client.selectTable(DATABASE, null, "contract_table_renamed"));
+        client.renameTable(new DBRenameParam(DATABASE, null, tableName, "contract_table_renamed"));
+        assertNotNull(client.selectTable(client.tableParam(DATABASE, null, "contract_table_renamed")));
         assertTrue(client.tableSize(DATABASE, null) >= 1);
 
-        client.dropTable(DATABASE, null, "contract_table_renamed");
-        assertTrue(client.selectTable(DATABASE, null, "contract_table_renamed") == null);
+        client.dropTable(client.table(DATABASE, null, "contract_table_renamed"));
+        assertTrue(client.selectTable(client.tableParam(DATABASE, null, "contract_table_renamed")) == null);
     }
 
     /**
@@ -127,13 +129,13 @@ public class SqliteClientContractIntegrationTest {
         client.createView(param);
 
         assertNotNull(client.selectView(new DBViewSelectParam(DATABASE, null, "contract_view")));
-        assertTrue(client.existView(DATABASE, null, "contract_view"));
+        assertTrue(client.existView(client.view(DATABASE, null, "contract_view")));
         assertFalse(client.viewColumns(new DBColumnSelectParam(DATABASE, null, "contract_view")).isEmpty());
         assertTrue(client.viewSize(DATABASE, null) >= 1);
 
         client.dropView(client.selectView(new DBViewSelectParam(DATABASE, null, "contract_view")));
-        assertFalse(client.existView(DATABASE, null, "contract_view"));
-        client.dropTable(DATABASE, null, tableName);
+        assertFalse(client.existView(client.view(DATABASE, null, "contract_view")));
+        client.dropTable(client.table(DATABASE, null, tableName));
     }
 
     /**
@@ -146,24 +148,24 @@ public class SqliteClientContractIntegrationTest {
 
         client.executeIndexSql(DATABASE, null, List.of(
                 "CREATE INDEX main.idx_contract_name ON " + tableName + " (name)"));
-        assertTrue(client.existIndex(DATABASE, null, "idx_contract_name"));
+        assertTrue(client.existIndex(client.index(DATABASE, null, "idx_contract_name")));
         DBIndexSelectParam indexParam = new DBIndexSelectParam(DATABASE, null, "idx_contract_name");
         assertFalse(client.selectIndexes(indexParam).isEmpty());
 
         client.executeSqlSimple(DATABASE, null,
                 "CREATE TRIGGER trg_contract AFTER INSERT ON " + tableName
                         + " BEGIN UPDATE " + tableName + " SET name = name WHERE id = NEW.id; END");
-        assertTrue(client.existTrigger(DATABASE, null, "trg_contract"));
+        assertTrue(client.existTrigger(client.trigger(DATABASE, null, "trg_contract")));
         assertFalse(client.selectTriggers(DBTriggerSelectParam.of(DATABASE, null, tableName)).isEmpty());
-        String triggerDdl = client.showCreateTrigger(DATABASE, null, "trg_contract");
+        String triggerDdl = client.showCreateTrigger(client.trigger(DATABASE, null, "trg_contract"));
         assertTrue(triggerDdl, triggerDdl.toUpperCase().contains("TRIGGER"));
         { DBTrigger t = new DBTriggerBase(client.getDialect()); t.setDbName(DATABASE); t.setSchema(null); t.setName("trg_contract"); t.setTableName(tableName); client.dropTrigger(t); }
-        assertFalse(client.existTrigger(DATABASE, null, "trg_contract"));
+        assertFalse(client.existTrigger(client.trigger(DATABASE, null, "trg_contract")));
 
         // SQLite 的 DROP INDEX 只接受库限定的索引名，不能带 ON 表名
         { DBIndex t = new DBIndexBase(client.getDialect()); t.setDbName(DATABASE); t.setSchema(null); t.setName("idx_contract_name"); t.setTableName(tableName); client.dropIndex(t); }
-        assertFalse(client.existIndex(DATABASE, null, "idx_contract_name"));
-        client.dropTable(DATABASE, null, tableName);
+        assertFalse(client.existIndex(client.index(DATABASE, null, "idx_contract_name")));
+        client.dropTable(client.table(DATABASE, null, tableName));
     }
 
     /**
@@ -179,12 +181,12 @@ public class SqliteClientContractIntegrationTest {
                 + "parent_id INTEGER,"
                 + "FOREIGN KEY (parent_id) REFERENCES " + parent + " (id))");
 
-        List<String> parents = client.selectParentTables(DATABASE, null, child);
+        List<String> parents = client.selectParentTables(client.table(DATABASE, null, child));
         assertTrue(parents.toString(), parents.stream().anyMatch(item -> item.equalsIgnoreCase(parent)));
         assertFalse(client.selectForeignKeys(new DBForeignKeySelectParam(DATABASE, null, child)).isEmpty());
 
-        client.dropTable(DATABASE, null, child);
-        client.dropTable(DATABASE, null, parent);
+        client.dropTable(client.table(DATABASE, null, child));
+        client.dropTable(client.table(DATABASE, null, parent));
     }
 
     /**
@@ -193,13 +195,13 @@ public class SqliteClientContractIntegrationTest {
      */
     @Test
     public void missingObjectsReturnNull() {
-        assertTrue(client.selectTable(DATABASE, null, "no_such_table") == null);
+        assertTrue(client.selectTable(client.tableParam(DATABASE, null, "no_such_table")) == null);
         assertTrue(client.selectView(new DBViewSelectParam(DATABASE, null, "no_such_view")) == null);
         assertTrue(client.selectFunction(new cn.oyzh.fx.db.param.DBFunctionSelectParam(DATABASE, null, "no_such_fn")) == null);
 
-        assertFalse(client.existView(DATABASE, null, "no_such_view"));
-        assertFalse(client.existIndex(DATABASE, null, "no_such_index"));
-        assertFalse(client.existTrigger(DATABASE, null, "no_such_trigger"));
+        assertFalse(client.existView(client.view(DATABASE, null, "no_such_view")));
+        assertFalse(client.existIndex(client.index(DATABASE, null, "no_such_index")));
+        assertFalse(client.existTrigger(client.trigger(DATABASE, null, "no_such_trigger")));
         assertFalse(client.selectIndexes(new DBIndexSelectParam(DATABASE, null, "no_such_index"))
                 .stream().anyMatch(item -> "no_such_index".equalsIgnoreCase(item.getName())));
     }
@@ -217,19 +219,19 @@ public class SqliteClientContractIntegrationTest {
         client.executeSqlSimple(DATABASE, null,
                 "INSERT INTO " + tableName + " (id, name) VALUES (1, 'a'), (2, 'b')");
 
-        String result = client.cloneTable(DATABASE, null, tableName, cloneName, true);
+        String result = client.cloneTable(new DBCloneParam(DATABASE, null, tableName, cloneName, true));
         assertTrue("cloneTable returned " + result, cloneName.equalsIgnoreCase(result));
-        assertNotNull(client.selectTable(DATABASE, null, cloneName));
-        assertNotNull("source table must be kept", client.selectTable(DATABASE, null, tableName));
+        assertNotNull(client.selectTable(client.tableParam(DATABASE, null, cloneName)));
+        assertNotNull("source table must be kept", client.selectTable(client.tableParam(DATABASE, null, tableName)));
 
         String count = client.queryString(DATABASE, null, "SELECT COUNT(*) FROM " + cloneName);
         assertTrue(count, "2".equals(count));
         assertTrue("index should be cloned on the new table",
-                client.<SQLiteIndex>selectIndexes(DATABASE, null, cloneName).stream()
+                client.selectIndexes(client.indexesParam(DATABASE, null, cloneName)).stream()
                         .anyMatch(item -> item.getName().toLowerCase().startsWith("idx_contract_clone")));
 
-        client.dropTable(DATABASE, null, cloneName);
-        client.dropTable(DATABASE, null, tableName);
+        client.dropTable(client.table(DATABASE, null, cloneName));
+        client.dropTable(client.table(DATABASE, null, tableName));
     }
 
     /**
@@ -242,7 +244,7 @@ public class SqliteClientContractIntegrationTest {
         client.executeSqlSimple(DATABASE, null, "CREATE VIEW v_contract_inner AS SELECT id, name FROM " + baseTable);
         client.executeSqlSimple(DATABASE, null, "CREATE VIEW v_contract_outer AS SELECT id FROM v_contract_inner");
 
-        client.renameView(DATABASE, null, "v_contract_inner", "v_contract_inner_new");
+        client.renameView(new DBRenameParam(DATABASE, null, "v_contract_inner", "v_contract_inner_new"));
         assertNotNull(client.selectView(new DBViewSelectParam(DATABASE, null, "v_contract_inner_new")));
         assertTrue(client.selectView(new DBViewSelectParam(DATABASE, null, "v_contract_inner")) == null);
 
@@ -251,7 +253,7 @@ public class SqliteClientContractIntegrationTest {
 
         client.executeSqlSimple(DATABASE, null, "DROP VIEW v_contract_outer");
         client.executeSqlSimple(DATABASE, null, "DROP VIEW v_contract_inner_new");
-        client.dropTable(DATABASE, null, baseTable);
+        client.dropTable(client.table(DATABASE, null, baseTable));
     }
 
     /**
@@ -267,7 +269,7 @@ public class SqliteClientContractIntegrationTest {
         assertTrue("insertBatch result=" + result, result >= 2);
         String count = client.queryString(DATABASE, null, "SELECT COUNT(*) FROM " + tableName);
         assertTrue(count, "2".equals(count));
-        client.dropTable(DATABASE, null, tableName);
+        client.dropTable(client.table(DATABASE, null, tableName));
     }
 
     /**
@@ -287,10 +289,10 @@ public class SqliteClientContractIntegrationTest {
         DBFunctionCreateParam<SQLiteFunction> createParam = new DBFunctionCreateParam<>(DATABASE, null);
         createParam.setFunction(function);
         client.createFunction(createParam);
-        assertNotNull(client.selectView(DATABASE, null, "contract_fn_view"));
+        assertNotNull(client.selectView(client.viewParam(DATABASE, null, "contract_fn_view")));
 
         client.dropFunction(function);
-        assertTrue(client.selectView(DATABASE, null, "contract_fn_view") == null);
+        assertTrue(client.selectView(client.viewParam(DATABASE, null, "contract_fn_view")) == null);
 
         // 生成列 → 实际是表字段
         String tableName = "contract_fn_table";
@@ -318,7 +320,7 @@ public class SqliteClientContractIntegrationTest {
         builtin.setKind(SQLiteFunction.KIND_BUILTIN);
         assertThrows(UnsupportedOperationException.class, () -> client.dropFunction(builtin));
 
-        client.dropTable(DATABASE, null, tableName);
+        client.dropTable(client.table(DATABASE, null, tableName));
     }
 
     /**

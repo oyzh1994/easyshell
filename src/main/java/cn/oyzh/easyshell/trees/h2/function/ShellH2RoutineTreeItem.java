@@ -13,6 +13,7 @@ import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
+import cn.oyzh.fx.db.param.DBRenameParam;
 
 /**
  * H2 函数/过程节点。
@@ -138,7 +139,7 @@ public class ShellH2RoutineTreeItem extends ShellDBFunctionTreeItem<ShellH2Clien
     protected void doCloneFunction() {
         try {
             String cloneName = this.routineName() + DBUtil.genCloneName();
-            this.client().cloneFunction(this.dbName(), this.schema(), this.routineName(), cloneName);
+            this.client().cloneFunction(new DBRenameParam(this.dbName(), this.schema(), this.routineName(), cloneName));
             this.parent().reloadChild();
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());

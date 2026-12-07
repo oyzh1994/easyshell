@@ -48,6 +48,7 @@ import javafx.scene.control.Tab;
 
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.fx.db.param.DBIndexSelectParam;
 
 /**
  * H2 表设计器控制器。
@@ -204,8 +205,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
                 this.unsaved = true;
                 this.initNew();
             } else {// 已有数据
-                this.table = this.client.selectTable(
-                        null, this.schema(), this.table.getName());
+                this.table = this.client.selectTable(this.client.tableParam(null, this.schema(), this.table.getName()));
                 this.initNormal();
             }
         } catch (Exception ex) {
@@ -279,7 +279,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
      * @return 结果集合
      */
     private List<H2Index> loadIndexes() {
-        return ShellDBModelUtil.<H2Index>copyOf(this.client.<H2Index>selectIndexes(null, this.table.getSchema(), this.originalName).stream()
+        return ShellDBModelUtil.<H2Index>copyOf(this.client.selectIndexes(this.client.indexesParam(null, this.table.getSchema(), this.originalName)).stream()
                 .filter(item -> StringUtil.isNotBlank(item.getDefinition()))
                 .toList());
     }
@@ -703,7 +703,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
             this.createChangedIndexes(previousName, targetName);
             this.createChangedTriggers(previousName, targetName);
             this.originalName = targetName;
-            this.table = this.client.selectTable(null, null, targetName);
+            this.table = this.client.selectTable(this.client.tableParam(null, null, targetName));
             if (this.newData) {
                 this.dbItem.addTable(this.table);
             }

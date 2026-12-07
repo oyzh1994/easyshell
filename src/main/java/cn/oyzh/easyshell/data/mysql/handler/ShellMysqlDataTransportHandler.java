@@ -136,7 +136,7 @@ public class ShellMysqlDataTransportHandler extends DBDataTransportHandler<Strin
         try {
             this.checkInterrupt();
             // 删除表
-            this.targetClient.dropTableIfExists(this.targetDatabase, null, tableName);
+            this.targetClient.dropTableIfExists(this.targetClient.table(this.targetDatabase, null, tableName));
             this.message("Drop Table " + tableName);
             this.processedIncr();
 
@@ -208,7 +208,7 @@ public class ShellMysqlDataTransportHandler extends DBDataTransportHandler<Strin
         try {
             this.checkInterrupt();
             // 删除视图
-            this.targetClient.dropViewIfExists(this.targetDatabase, null, viewName);
+            this.targetClient.dropViewIfExists(this.targetClient.view(this.targetDatabase, null, viewName));
             this.message("Drop View " + viewName);
             this.processedIncr();
 
@@ -242,7 +242,7 @@ public class ShellMysqlDataTransportHandler extends DBDataTransportHandler<Strin
         try {
             this.checkInterrupt();
             // 删除函数
-            this.targetClient.dropFunctionIfExists(this.targetDatabase, null, functionName);
+            this.targetClient.dropFunctionIfExists(this.targetClient.function(this.targetDatabase, null, functionName));
             this.message("Drop Function " + functionName);
             this.processedIncr();
 
@@ -276,7 +276,7 @@ public class ShellMysqlDataTransportHandler extends DBDataTransportHandler<Strin
         try {
             this.checkInterrupt();
             // 删除过程
-            this.targetClient.dropProcedureIfExists(this.targetDatabase, null, procedureName);
+            this.targetClient.dropProcedureIfExists(this.targetClient.procedure(this.targetDatabase, null, procedureName));
             this.message("Drop Procedure " + procedureName);
             this.processedIncr();
 
@@ -310,7 +310,7 @@ public class ShellMysqlDataTransportHandler extends DBDataTransportHandler<Strin
         try {
             this.checkInterrupt();
             // 删除触发器
-            this.targetClient.dropTriggerIfExists(this.targetDatabase, null, triggerName);
+            this.targetClient.dropTriggerIfExists(this.targetClient.trigger(this.targetDatabase, null, triggerName));
             this.message("Drop Trigger " + triggerName);
             this.processedIncr();
 
@@ -344,7 +344,7 @@ public class ShellMysqlDataTransportHandler extends DBDataTransportHandler<Strin
         try {
             this.checkInterrupt();
             // 删除事件
-            this.targetClient.dropEventIfExists(this.targetDatabase, null, eventName);
+            this.targetClient.dropEventIfExists(this.targetClient.event(this.targetDatabase, null, eventName));
             this.message("Drop Event " + eventName);
             this.processedIncr();
 

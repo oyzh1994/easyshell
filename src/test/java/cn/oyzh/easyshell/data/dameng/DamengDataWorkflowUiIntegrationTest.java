@@ -62,6 +62,8 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.param.DBCloneParam;
+import cn.oyzh.fx.db.param.DBRenameParam;
 
 /**
  * 达梦数据工作流 UI 层真实调用测试。
@@ -296,18 +298,18 @@ public class DamengDataWorkflowUiIntegrationTest {
         runHandler.file(dump.toFile());
         runHandler.doAction();
 
-        assertNotNull("table should be restored", client.selectTable(null, RESTORE_SCHEMA, TABLE));
+        assertNotNull("table should be restored", client.selectTable(client.tableParam(null, RESTORE_SCHEMA, TABLE)));
         assertNotNull("view should be restored",
                 client.selectView(new DBViewSelectParam(null, RESTORE_SCHEMA, VIEW)));
-        assertTrue("index should be restored", client.existIndex(null, RESTORE_SCHEMA, "IDX_T_ORDER_NAME"));
-        assertTrue("trigger should be restored", client.existTrigger(null, RESTORE_SCHEMA, "TRG_ORDER"));
+        assertTrue("index should be restored", client.existIndex(client.index(null, RESTORE_SCHEMA, "IDX_T_ORDER_NAME")));
+        assertTrue("trigger should be restored", client.existTrigger(client.trigger(null, RESTORE_SCHEMA, "TRG_ORDER")));
         assertNotNull("sequence should be restored",
                 client.selectSequence(new DBSequenceSelectParam(null, RESTORE_SCHEMA, "SEQ_ORDER")));
         assertNotNull("function should be restored",
                 client.selectFunction(new DBFunctionSelectParam(null, RESTORE_SCHEMA, "FN_DOUBLE")));
         assertNotNull("procedure should be restored",
                 client.selectProcedure(new DBProcedureSelectParam(null, RESTORE_SCHEMA, "PR_ORDER")));
-        assertTrue("custom type should be restored", client.existType(null, RESTORE_SCHEMA, "MOOD"));
+        assertTrue("custom type should be restored", client.existType(client.type(null, RESTORE_SCHEMA, "MOOD")));
         assertEquals("2", client.queryString(null, RESTORE_SCHEMA,
                 "SELECT COUNT(*) FROM " + qualified(RESTORE_SCHEMA, TABLE)));
         assertEquals("alpha-value", client.queryString(null, RESTORE_SCHEMA,
@@ -366,9 +368,9 @@ public class DamengDataWorkflowUiIntegrationTest {
         DBDataRunFileHandler runHandler = (DBDataRunFileHandler) adapter.createRunFileHandler(client, SINGLE_SCHEMA);
         runHandler.file(dump.toFile());
         runHandler.doAction();
-        assertNotNull("table should be restored", client.selectTable(null, SINGLE_SCHEMA, TABLE));
+        assertNotNull("table should be restored", client.selectTable(client.tableParam(null, SINGLE_SCHEMA, TABLE)));
         assertNull("single-table dump must not create the audit table",
-                client.selectTable(null, SINGLE_SCHEMA, AUDIT));
+                client.selectTable(client.tableParam(null, SINGLE_SCHEMA, AUDIT)));
         assertEquals("2", client.queryString(null, SINGLE_SCHEMA,
                 "SELECT COUNT(*) FROM " + qualified(SINGLE_SCHEMA, TABLE)));
     }
@@ -394,7 +396,7 @@ public class DamengDataWorkflowUiIntegrationTest {
         adapter.applyTransportHandler(handler, client, client, SCHEMA, TARGET_SCHEMA, 0, objects);
         handler.doAction();
 
-        assertNotNull("table should be transported", client.selectTable(null, TARGET_SCHEMA, TABLE));
+        assertNotNull("table should be transported", client.selectTable(client.tableParam(null, TARGET_SCHEMA, TABLE)));
         assertNotNull("view should be transported",
                 client.selectView(new DBViewSelectParam(null, TARGET_SCHEMA, VIEW)));
         assertNotNull("sequence should be transported",
@@ -403,8 +405,8 @@ public class DamengDataWorkflowUiIntegrationTest {
                 client.selectFunction(new DBFunctionSelectParam(null, TARGET_SCHEMA, "FN_DOUBLE")));
         assertNotNull("procedure should be transported",
                 client.selectProcedure(new DBProcedureSelectParam(null, TARGET_SCHEMA, "PR_ORDER")));
-        assertTrue("trigger should be transported", client.existTrigger(null, TARGET_SCHEMA, "TRG_ORDER"));
-        assertTrue("custom type should be transported", client.existType(null, TARGET_SCHEMA, "MOOD"));
+        assertTrue("trigger should be transported", client.existTrigger(client.trigger(null, TARGET_SCHEMA, "TRG_ORDER")));
+        assertTrue("custom type should be transported", client.existType(client.type(null, TARGET_SCHEMA, "MOOD")));
         assertEquals("2", client.queryString(null, TARGET_SCHEMA,
                 "SELECT COUNT(*) FROM " + qualified(TARGET_SCHEMA, TABLE)));
         assertEquals("alpha-value", client.queryString(null, TARGET_SCHEMA,
@@ -432,9 +434,9 @@ public class DamengDataWorkflowUiIntegrationTest {
         assertNull("unselected sequence must not be transported",
                 client.selectSequence(new DBSequenceSelectParam(null, TARGET_SCHEMA, "SEQ_ORDER")));
         assertNull("unselected table must not be transported",
-                client.selectTable(null, TARGET_SCHEMA, TABLE));
+                client.selectTable(client.tableParam(null, TARGET_SCHEMA, TABLE)));
         assertFalse("unselected custom type must not be transported",
-                client.existType(null, TARGET_SCHEMA, "MOOD"));
+                client.existType(client.type(null, TARGET_SCHEMA, "MOOD")));
     }
 
     /**
@@ -453,10 +455,10 @@ public class DamengDataWorkflowUiIntegrationTest {
                 + " AS SELECT " + quoted("ID") + "," + quoted("NAME") + " FROM " + qualified(TABLE));
         assertEquals("alpha-value", client.queryString(null, SCHEMA,
                 "SELECT " + quoted("NAME") + " FROM " + qualified("V_LIFE") + " WHERE " + quoted("ID") + " = 1"));
-        client.renameView(null, SCHEMA, "V_LIFE", "V_LIFE_RENAMED");
+        client.renameView(new DBRenameParam(null, SCHEMA, "V_LIFE", "V_LIFE_RENAMED"));
         assertNull(client.selectView(new DBViewSelectParam(null, SCHEMA, "V_LIFE")));
         assertEquals("2", client.queryString(null, SCHEMA, "SELECT COUNT(*) FROM " + qualified("V_LIFE_RENAMED")));
-        client.cloneView(null, SCHEMA, "V_LIFE_RENAMED", "V_LIFE_CLONE");
+        client.cloneView(new DBCloneParam(null, SCHEMA, "V_LIFE_RENAMED", "V_LIFE_CLONE", false));
         assertEquals("2", client.queryString(null, SCHEMA, "SELECT COUNT(*) FROM " + qualified("V_LIFE_CLONE")));
 
         // 序列：克隆后独立取值，改名后仍可取值（达梦改名走克隆+删除）
@@ -470,10 +472,10 @@ public class DamengDataWorkflowUiIntegrationTest {
         client.createSequence(sequenceParam);
         assertEquals("7", client.queryString(null, SCHEMA, "SELECT " + qualified("SEQ_LIFE") + ".NEXTVAL FROM DUAL"));
 
-        client.cloneSequence(null, SCHEMA, "SEQ_LIFE", "SEQ_LIFE_CLONE");
+        client.cloneSequence(new DBCloneParam(null, SCHEMA, "SEQ_LIFE", "SEQ_LIFE_CLONE", false));
         assertNotNull(client.selectSequence(new DBSequenceSelectParam(null, SCHEMA, "SEQ_LIFE_CLONE")));
         assertNotNull(client.queryString(null, SCHEMA, "SELECT " + qualified("SEQ_LIFE_CLONE") + ".NEXTVAL FROM DUAL"));
-        client.renameSequence(null, SCHEMA, "SEQ_LIFE_CLONE", "SEQ_LIFE_RENAMED");
+        client.renameSequence(new DBRenameParam(null, SCHEMA, "SEQ_LIFE_CLONE", "SEQ_LIFE_RENAMED"));
         assertNotNull(client.selectSequence(new DBSequenceSelectParam(null, SCHEMA, "SEQ_LIFE_RENAMED")));
         assertNull(client.selectSequence(new DBSequenceSelectParam(null, SCHEMA, "SEQ_LIFE_CLONE")));
         client.dropSequence(client.selectSequence(new DBSequenceSelectParam(null, SCHEMA, "SEQ_LIFE_RENAMED")));
@@ -492,7 +494,7 @@ public class DamengDataWorkflowUiIntegrationTest {
         client.createFunction(functionParam);
         assertEquals("9", client.queryString(null, SCHEMA, "SELECT " + qualified("FN_LIFE") + "() FROM DUAL"));
 
-        client.cloneFunction(null, SCHEMA, "FN_LIFE", "FN_LIFE_CLONE");
+        client.cloneFunction(new DBRenameParam(null, SCHEMA, "FN_LIFE", "FN_LIFE_CLONE"));
         assertNotNull(client.selectFunction(new DBFunctionSelectParam(null, SCHEMA, "FN_LIFE_CLONE")));
         assertEquals("9", client.queryString(null, SCHEMA, "SELECT " + qualified("FN_LIFE_CLONE") + "() FROM DUAL"));
         client.dropFunction(client.selectFunction(new DBFunctionSelectParam(null, SCHEMA, "FN_LIFE_CLONE")));
@@ -506,7 +508,7 @@ public class DamengDataWorkflowUiIntegrationTest {
         DBProcedureCreateParam<DamengProcedure> procedureParam = new DBProcedureCreateParam<>(null, SCHEMA);
         procedureParam.setProcedure(procedure);
         client.createProcedure(procedureParam);
-        client.cloneProcedure(null, SCHEMA, "PR_LIFE", "PR_LIFE_CLONE");
+        client.cloneProcedure(new DBRenameParam(null, SCHEMA, "PR_LIFE", "PR_LIFE_CLONE"));
         assertNotNull(client.selectProcedure(new DBProcedureSelectParam(null, SCHEMA, "PR_LIFE_CLONE")));
         client.dropProcedure(client.selectProcedure(new DBProcedureSelectParam(null, SCHEMA, "PR_LIFE_CLONE")));
         client.dropProcedure(client.selectProcedure(new DBProcedureSelectParam(null, SCHEMA, "PR_LIFE")));
@@ -520,7 +522,7 @@ public class DamengDataWorkflowUiIntegrationTest {
                 BEGIN
                     INSERT INTO "%3$s"("ID") VALUES (1);
                 END;""".formatted(SCHEMA, TABLE, AUDIT));
-        assertTrue(client.existTrigger(null, SCHEMA, "TRG_LIFE_CLONE"));
+        assertTrue(client.existTrigger(client.trigger(null, SCHEMA, "TRG_LIFE_CLONE")));
         client.executeSqlSimple(null, SCHEMA,
                 "INSERT INTO " + qualified(TABLE) + " (" + quoted("ID") + "," + quoted("NAME") + ") VALUES (60, 'zeta')");
         // 夹具触发器 TRG_ORDER 与克隆触发器各写一条
@@ -531,7 +533,7 @@ public class DamengDataWorkflowUiIntegrationTest {
         dropTrigger.setName("TRG_LIFE_CLONE");
         dropTrigger.setTableName(TABLE);
         client.dropTrigger(dropTrigger);
-        assertFalse(client.existTrigger(null, SCHEMA, "TRG_LIFE_CLONE"));
+        assertFalse(client.existTrigger(client.trigger(null, SCHEMA, "TRG_LIFE_CLONE")));
         client.executeSqlSimple(null, SCHEMA, "DELETE FROM " + qualified(AUDIT));
         client.executeSqlSimple(null, SCHEMA,
                 "INSERT INTO " + qualified(TABLE) + " (" + quoted("ID") + "," + quoted("NAME") + ") VALUES (61, 'eta')");
@@ -543,7 +545,7 @@ public class DamengDataWorkflowUiIntegrationTest {
         client.executeIndexSql(null, SCHEMA, List.of(
                 "CREATE UNIQUE INDEX " + quoted("IDX_LIFE_NAME_AMOUNT") + " ON " + qualified(TABLE)
                         + " (" + quoted("NAME") + "," + quoted("AMOUNT") + ")"));
-        assertTrue(client.existIndex(null, SCHEMA, "IDX_LIFE_NAME_AMOUNT"));
+        assertTrue(client.existIndex(client.index(null, SCHEMA, "IDX_LIFE_NAME_AMOUNT")));
         boolean rejected = false;
         try {
             client.executeSqlSimple(null, SCHEMA,
@@ -557,22 +559,22 @@ public class DamengDataWorkflowUiIntegrationTest {
         cloneIndex.setName("IDX_LIFE_NAME_AMOUNT");
         cloneIndex.setTableName(TABLE);
         client.dropIndex(cloneIndex);
-        assertFalse(client.existIndex(null, SCHEMA, "IDX_LIFE_NAME_AMOUNT"));
+        assertFalse(client.existIndex(client.index(null, SCHEMA, "IDX_LIFE_NAME_AMOUNT")));
 
         // 自定义类型：建类型 → 建表引用 → 删表后删类型
         client.executeSqlSimple(null, SCHEMA, "CREATE TYPE " + qualified("MOOD_LIFE") + " AS OBJECT ("
                 + quoted("LEVEL") + " INT)");
-        assertTrue(client.existType(null, SCHEMA, "MOOD_LIFE"));
+        assertTrue(client.existType(client.type(null, SCHEMA, "MOOD_LIFE")));
         client.executeSqlSimple(null, SCHEMA, "CREATE TABLE " + qualified("T_MOOD_LIFE") + " ("
                 + quoted("ID") + " INT, " + quoted("FEEL") + " " + qualified("MOOD_LIFE") + ")");
         assertNotNull("table referencing the custom type should exist",
-                client.selectTable(null, SCHEMA, "T_MOOD_LIFE"));
+                client.selectTable(client.tableParam(null, SCHEMA, "T_MOOD_LIFE")));
         client.executeSqlSimple(null, SCHEMA, "DROP TABLE " + qualified("T_MOOD_LIFE"));
         client.dropType(client.<DamengTypeDefinition>selectTypes(new DBTypeSelectParam(null, SCHEMA)).stream()
                 .filter(item -> "MOOD_LIFE".equalsIgnoreCase(item.getName()))
                 .findFirst()
                 .orElseThrow());
-        assertFalse(client.existType(null, SCHEMA, "MOOD_LIFE"));
+        assertFalse(client.existType(client.type(null, SCHEMA, "MOOD_LIFE")));
 
         // CHECK 约束：非法值被拒 → 合法值放行
         client.executeSqlSimple(null, SCHEMA, "DROP TABLE IF EXISTS " + qualified("T_CHECK"));

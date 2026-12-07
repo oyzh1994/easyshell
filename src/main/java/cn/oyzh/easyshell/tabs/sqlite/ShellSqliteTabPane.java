@@ -379,7 +379,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
             }
         }
         SQLiteTable table = tableName == null ? null
-                : this.getClient().<SQLiteTable>selectTable(null, null, tableName);
+                : this.getClient().selectTable(this.getClient().tableParam(null, null, tableName));
         ShellSqliteTableDesignTab tab = new ShellSqliteTableDesignTab();
         this.addTab(tab);
         tab.init(table, this.treeView.root());
@@ -400,7 +400,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
             }
         }
         SQLiteView view = viewName == null ? null
-                : this.getClient().<SQLiteView>selectView(null, null, viewName);
+                : this.getClient().selectView(this.getClient().viewParam(null, null, viewName));
         ShellSqliteViewDesignTab tab = new ShellSqliteViewDesignTab();
         this.addTab(tab);
         tab.init(view, this.treeView.root());

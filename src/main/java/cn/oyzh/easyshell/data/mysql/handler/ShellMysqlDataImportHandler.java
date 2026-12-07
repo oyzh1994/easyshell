@@ -87,7 +87,7 @@ public class ShellMysqlDataImportHandler extends DBDataImportHandler<String> {
             this.message("Importing Records of Table " + tableName);
             // 复制模式
             if (this.config.isCopyMode()) {
-                this.dbClient.clearTable(this.dbName, null, tableName);
+                this.dbClient.clearTable(this.dbClient.table(this.dbName, null, tableName));
             }
             try (DBDataTypeFileReader reader = this.initReader(file.getFile())) {
                 // 获取数据库表字段

@@ -44,6 +44,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.param.DBCloneParam;
+import cn.oyzh.fx.db.param.DBRenameParam;
 
 /**
  * SQLite 数据工作流 UI 层真实调用测试。
@@ -241,11 +243,11 @@ public class SqliteDataWorkflowUiIntegrationTest {
             runHandler.file(dump.toFile());
             runHandler.doAction();
 
-            assertNotNull("table should be restored", restored.selectTable(SCOPE, null, TABLE));
+            assertNotNull("table should be restored", restored.selectTable(restored.tableParam(SCOPE, null, TABLE)));
             assertNotNull("view should be restored",
                     restored.selectView(new DBViewSelectParam(SCOPE, null, VIEW)));
-            assertTrue("index should be restored", restored.existIndex(SCOPE, null, "idx_ui_order_name"));
-            assertTrue("trigger should be restored", restored.existTrigger(SCOPE, null, "trg_ui_order_audit"));
+            assertTrue("index should be restored", restored.existIndex(restored.index(SCOPE, null, "idx_ui_order_name")));
+            assertTrue("trigger should be restored", restored.existTrigger(restored.trigger(SCOPE, null, "trg_ui_order_audit")));
             assertEquals("2", restored.queryString(SCOPE, null, "SELECT COUNT(*) FROM " + TABLE));
             assertEquals("alpha-value",
                     restored.queryString(SCOPE, null, "SELECT name FROM " + TABLE + " WHERE id = 1"));
@@ -297,7 +299,7 @@ public class SqliteDataWorkflowUiIntegrationTest {
             adapter.applyTransportHandler(handler, client, target, SCOPE, SCOPE, 0, objects);
             handler.doAction();
 
-            assertNotNull("table should be transported", target.selectTable(SCOPE, null, TABLE));
+            assertNotNull("table should be transported", target.selectTable(target.tableParam(SCOPE, null, TABLE)));
             assertNotNull("view should be transported",
                     target.selectView(new DBViewSelectParam(SCOPE, null, VIEW)));
             assertEquals("2", target.queryString(SCOPE, null, "SELECT COUNT(*) FROM " + TABLE));
@@ -329,20 +331,20 @@ public class SqliteDataWorkflowUiIntegrationTest {
         assertEquals("alpha-value",
                 client.queryString(SCOPE, null, "SELECT name FROM v_life_src WHERE id = 1"));
 
-        client.renameView(SCOPE, null, "v_life_src", "v_life_renamed");
+        client.renameView(new DBRenameParam(SCOPE, null, "v_life_src", "v_life_renamed"));
         assertTrue(client.selectView(new DBViewSelectParam(SCOPE, null, "v_life_src")) == null);
         assertEquals("2", client.queryString(SCOPE, null, "SELECT COUNT(*) FROM v_life_renamed"));
 
-        client.cloneView(SCOPE, null, "v_life_renamed", "v_life_clone");
+        client.cloneView(new DBCloneParam(SCOPE, null, "v_life_renamed", "v_life_clone", false));
         assertEquals("2", client.queryString(SCOPE, null, "SELECT COUNT(*) FROM v_life_clone"));
 
         // 索引：克隆（重建式）后仍强制唯一性，删除后非唯一值可重复
         client.executeIndexSql(SCOPE, null, List.of(
                 "CREATE UNIQUE INDEX main.idx_life_name ON " + TABLE + " (name)"));
-        assertTrue(client.existIndex(SCOPE, null, "idx_life_name"));
+        assertTrue(client.existIndex(client.index(SCOPE, null, "idx_life_name")));
         client.executeIndexSql(SCOPE, null, List.of(
                 "CREATE UNIQUE INDEX main.idx_life_name_clone ON " + TABLE + " (name)"));
-        assertTrue(client.existIndex(SCOPE, null, "idx_life_name_clone"));
+        assertTrue(client.existIndex(client.index(SCOPE, null, "idx_life_name_clone")));
         boolean rejected = false;
         try {
             client.executeSqlSimple(SCOPE, null,
@@ -357,7 +359,7 @@ public class SqliteDataWorkflowUiIntegrationTest {
         clone.setName("idx_life_name_clone");
         clone.setTableName(TABLE);
         client.dropIndex(clone);
-        assertFalse(client.existIndex(SCOPE, null, "idx_life_name_clone"));
+        assertFalse(client.existIndex(client.index(SCOPE, null, "idx_life_name_clone")));
 
         // 触发器：克隆定义后两个触发器都能触发，删除克隆后只剩原触发器
         client.executeSqlSimple(SCOPE, null, "DROP TABLE IF EXISTS ui_audit");
@@ -379,7 +381,7 @@ public class SqliteDataWorkflowUiIntegrationTest {
         trigger.setName("trg_life_clone");
         trigger.setTableName(TABLE);
         client.dropTrigger(trigger);
-        assertFalse(client.existTrigger(SCOPE, null, "trg_life_clone"));
+        assertFalse(client.existTrigger(client.trigger(SCOPE, null, "trg_life_clone")));
         client.executeSqlSimple(SCOPE, null,
                 "INSERT INTO " + TABLE + " (id, name, price, memo, flag) VALUES (51, 'delta', 2, NULL, 0)");
         assertEquals("1", client.queryString(SCOPE, null, "SELECT COUNT(*) FROM ui_audit WHERE id = 51"));
@@ -429,7 +431,7 @@ public class SqliteDataWorkflowUiIntegrationTest {
         assertTrue(amount.getCheck(), amount.getCheck().contains(">= 0"));
 
         // 通过设计入口去掉检查约束，负数应被放行（SQLite 用重建表实现）
-        SQLiteTable table = client.selectTable(SCOPE, null, "ui_check");
+        SQLiteTable table = client.selectTable(client.tableParam(SCOPE, null, "ui_check"));
         List<SQLiteColumn> columns = new ArrayList<>(client.selectColumns(new DBColumnSelectParam(SCOPE, null, "ui_check")));
         columns.stream().filter(column -> "amount".equals(column.getName()))
                 .forEach(column -> column.setCheck(null));
@@ -440,7 +442,7 @@ public class SqliteDataWorkflowUiIntegrationTest {
 
         // 再通过设计入口恢复检查约束：SQLite 重建表时会校验旧数据，先清掉不合规的行
         client.executeSqlSimple(SCOPE, null, "DELETE FROM ui_check WHERE amount < 0");
-        SQLiteTable again = client.selectTable(SCOPE, null, "ui_check");
+        SQLiteTable again = client.selectTable(client.tableParam(SCOPE, null, "ui_check"));
         List<SQLiteColumn> againColumns = new ArrayList<>(client.selectColumns(new DBColumnSelectParam(SCOPE, null, "ui_check")));
         againColumns.stream().filter(column -> "amount".equals(column.getName()))
                 .forEach(column -> column.setCheck("amount >= 0"));

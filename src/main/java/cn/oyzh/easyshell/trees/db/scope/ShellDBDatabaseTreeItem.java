@@ -30,6 +30,7 @@ import javafx.scene.control.TreeItem;
 import java.util.ArrayList;
 import java.util.List;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
+import cn.oyzh.fx.db.param.DBIndexSelectParam;
 
 /**
  * 数据库节点
@@ -314,12 +315,12 @@ public abstract class ShellDBDatabaseTreeItem<V extends RichTreeItemValue, T ext
 
     @Override
     public List<? extends DBIndex> selectIndexes() {
-        return this.client().selectIndexes(this.scopeName(), null, null);
+        return this.client().selectIndexes(this.client().indexesParam(this.scopeName(), null, null));
     }
 
     @Override
     public String selectIndexDefinition(DBIndex index) {
-        return this.client().selectIndexDefinition(this.scopeName(), null, index.getName());
+        return this.client().selectIndexDefinition(this.client().index(this.scopeName(), null, index.getName()));
     }
 
     @Override
@@ -329,7 +330,7 @@ public abstract class ShellDBDatabaseTreeItem<V extends RichTreeItemValue, T ext
 
     @Override
     public boolean existIndex(String indexName) {
-        return this.client().existIndex(this.scopeName(), null, indexName);
+        return this.client().existIndex(this.client().index(this.scopeName(), null, indexName));
     }
 
     @Override
@@ -374,7 +375,7 @@ public abstract class ShellDBDatabaseTreeItem<V extends RichTreeItemValue, T ext
 
     @Override
     public boolean existTrigger(String triggerName) {
-        return this.client().existTrigger(this.scopeName(), null, triggerName);
+        return this.client().existTrigger(this.client().trigger(this.scopeName(), null, triggerName));
     }
 
     @Override

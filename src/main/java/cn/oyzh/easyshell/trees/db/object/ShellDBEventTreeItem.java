@@ -23,6 +23,8 @@ import javafx.scene.control.MenuItem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import cn.oyzh.fx.db.param.DBCloneParam;
+import cn.oyzh.fx.db.param.DBRenameParam;
 
 /**
  * 数据库事件节点
@@ -127,8 +129,8 @@ public class ShellDBEventTreeItem<C extends ShellBaseClient & DBClient>
     protected void doCloneEvent() {
         try {
             String cloneName = this.eventName() + DBUtil.genCloneName();
-            this.client().cloneEvent(this.dbName(), this.schema(), this.eventName(), cloneName);
-            DBEvent event = this.client().selectEvent(this.dbName(), this.schema(), cloneName);
+            this.client().cloneEvent(new DBCloneParam(this.dbName(), this.schema(), this.eventName(), cloneName, false));
+            DBEvent event = this.client().selectEvent(this.client().eventParam(this.dbName(), this.schema(), cloneName));
             if (event != null && this.parent() != null) {
                 this.parent().addEvent(event);
             }
@@ -183,7 +185,7 @@ public class ShellDBEventTreeItem<C extends ShellBaseClient & DBClient>
      * @param newName 新名称
      */
     protected void renameObject(String oldName, String newName) {
-        this.client().renameEvent(this.dbName(), this.schema(), oldName, newName);
+        this.client().renameEvent(new DBRenameParam(this.dbName(), this.schema(), oldName, newName));
     }
 
     /**
@@ -288,7 +290,7 @@ public class ShellDBEventTreeItem<C extends ShellBaseClient & DBClient>
      * @return 信息
      */
     protected ShellInfoDefinition loadEventInfo() {
-        DBEvent event = this.client().selectEvent(this.dbName(), this.schema(), this.eventName());
+        DBEvent event = this.client().selectEvent(this.client().eventParam(this.dbName(), this.schema(), this.eventName()));
         if (event == null) {
             return null;
         }

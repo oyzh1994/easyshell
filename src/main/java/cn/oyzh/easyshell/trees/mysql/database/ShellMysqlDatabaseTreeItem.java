@@ -37,6 +37,7 @@ import javafx.scene.control.TreeItem;
 
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 
 /**
  * mysql数据库节点
@@ -93,7 +94,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      */
     @Override
     public void fillAlertTableParam(DBTableAlertParam<?> param, String tableName) {
-        param.setExistPrimaryKey(this.client().existPrimaryKey(this.dbName(), null, tableName));
+        param.setExistPrimaryKey(this.client().existPrimaryKey(this.client().table(this.dbName(), null, tableName)));
     }
 
     @Override

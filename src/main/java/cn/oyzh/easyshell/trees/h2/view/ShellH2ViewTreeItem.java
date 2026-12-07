@@ -524,7 +524,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
 
     @Override
     protected ShellInfoDefinition loadViewInfo() {
-        H2View view = this.client().selectView(null, null, this.viewName());
+        H2View view = this.client().selectView(this.client().viewParam(null, null, this.viewName()));
         if (view == null) {
             return null;
         }

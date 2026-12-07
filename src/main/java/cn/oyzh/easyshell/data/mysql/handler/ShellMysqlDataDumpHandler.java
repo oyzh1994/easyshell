@@ -92,7 +92,7 @@ public class ShellMysqlDataDumpHandler extends DBDataDumpHandler {
                 }
             } else if (this.dumpType == 2) {
                 try {
-                    MysqlTable table = this.dbClient.selectTable(this.dbName, null, this.tableName);
+                    MysqlTable table = this.dbClient.selectTable(this.dbClient.tableParam(this.dbName, null, this.tableName));
                     this.dumpTable(table);
                 } catch (Exception ex) {
                     this.handleDumpError(ex);

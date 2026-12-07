@@ -17,6 +17,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBObjectParam;
+import cn.oyzh.fx.db.param.DBIndexSelectParam;
 
 /**
  * SQLite 数据库间表、视图和数据传输处理器。
@@ -91,13 +93,13 @@ public class SQLiteDataTransportHandler extends DBDataTransportHandler<String> {
      * @throws Exception 异常
      */
     private void transportTable(String tableName) throws Exception {
-        SQLiteTable source = this.sourceClient.<SQLiteTable>selectTable(null, null, tableName);
+        SQLiteTable source = this.sourceClient.selectTable(this.sourceClient.tableParam(null, null, tableName));
         if (source == null) {
             throw new IllegalArgumentException("Source SQLite table does not exist: " + tableName);
         }
         List<SQLiteColumn> columns = this.sourceClient.selectColumns(new DBColumnSelectParam(null, null, tableName));
         source.setColumns(columns);
-        this.targetClient.dropTableIfExists(null, null, tableName);
+        this.targetClient.dropTableIfExists(this.targetClient.table(null, null, tableName));
         if (source.getDefinition() == null || source.getDefinition().isBlank()) {
             throw new IllegalArgumentException("Source SQLite table definition is empty: " + tableName);
         }
@@ -138,7 +140,7 @@ public class SQLiteDataTransportHandler extends DBDataTransportHandler<String> {
         if (definition == null) {
             throw new IllegalArgumentException("Source SQLite view does not exist: " + viewName);
         }
-        this.targetClient.dropViewIfExists(null, null, viewName);
+        this.targetClient.dropViewIfExists(this.targetClient.view(null, null, viewName));
         this.targetClient.executeSqlSimple(null, null, definition);
     }
 
@@ -175,8 +177,7 @@ public class SQLiteDataTransportHandler extends DBDataTransportHandler<String> {
      */
     private void transportDependencies(String objectName, String type) throws Exception {
         if ("index".equalsIgnoreCase(type)) {
-            for (SQLiteIndex index : this.sourceClient.<SQLiteIndex>selectIndexes(
-                    this.sourceDatabase, null, objectName)) {
+            for (SQLiteIndex index : this.sourceClient.selectIndexes(this.sourceClient.indexesParam(this.sourceDatabase, null, objectName))) {
                 this.transportDependency("INDEX", index.getName(), index.getDefinition());
             }
             return;
@@ -197,7 +198,7 @@ public class SQLiteDataTransportHandler extends DBDataTransportHandler<String> {
         if (StringUtil.isBlank(sql)) {
             return;
         }
-        this.targetClient.dropObjectIfExists(null, null, name, type);
+        this.targetClient.dropObjectIfExists(new DBObjectParam(null, null, name, type, false));
         this.targetClient.executeSqlSimple(null, null, sql);
     }
 
