@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.controller.postgresql.schema;
 
 import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaEventUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.postgresql.schema.PostgresqlSchema;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlSchema;
 import cn.oyzh.easyshell.trees.postgresql.database.ShellPostgresqlDatabaseTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;

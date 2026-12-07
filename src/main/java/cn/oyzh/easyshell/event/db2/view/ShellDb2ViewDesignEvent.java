@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.event.db2.view;
 //
-//import cn.oyzh.easyshell.db2.view.Db2View;
+//import cn.oyzh.easyshell.db2.object.Db2View;
 //import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 //import cn.oyzh.event.Event;
 //

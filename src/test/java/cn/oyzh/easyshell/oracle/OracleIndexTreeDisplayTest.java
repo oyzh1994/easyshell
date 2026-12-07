@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.oracle;
 
-import cn.oyzh.easyshell.oracle.index.OracleIndex;
+import cn.oyzh.easyshell.oracle.object.OracleIndex;
 import cn.oyzh.easyshell.trees.index.ShellIndexTreeItem;
 import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
 import cn.oyzh.easyshell.trees.oracle.ShellOracleTreeView;

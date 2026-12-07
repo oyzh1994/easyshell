@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.data.db.file.ShellDBSqlTypeFileWriter;
 import cn.oyzh.easyshell.data.db.file.ShellDBTxtTypeFileWriter;
 import cn.oyzh.easyshell.data.db.file.ShellDBXmlTypeFileWriter;
 import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlDataFormatter;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
 import cn.oyzh.fx.db.DBDialect;

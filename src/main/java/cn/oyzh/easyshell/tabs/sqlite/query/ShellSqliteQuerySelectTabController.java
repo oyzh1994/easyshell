@@ -6,12 +6,12 @@
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 //import cn.oyzh.easyshell.query.sqlite.ShellSQLiteExecuteResult;
-//import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
 //import DBColumns<SQLiteColumn>;
 //import cn.oyzh.easyshell.sqlite.record.DBRecordDeleteParam<?>;
 //import cn.oyzh.easyshell.sqlite.record.DBRecordInsertParam<?>;
-//import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
-//import cn.oyzh.easyshell.sqlite.record.SQLiteRecordPrimaryKey;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteRecord;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteRecordPrimaryKey;
 //import cn.oyzh.easyshell.sqlite.record.DBRecordUpdateParam<?>;
 //import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 //import cn.oyzh.easyshell.util.ShellI18nHelper;

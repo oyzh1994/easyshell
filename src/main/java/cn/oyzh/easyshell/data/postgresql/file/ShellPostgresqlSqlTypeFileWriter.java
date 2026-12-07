@@ -3,7 +3,7 @@ import cn.oyzh.fx.db.column.DBColumns;
 
 //import cn.oyzh.common.file.LineFileWriter;
 //import cn.oyzh.common.util.StringUtil;
-//import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 //import DBColumns<PostgresqlColumn>;
 //import cn.oyzh.fx.db.DBDialect;
 //import cn.oyzh.fx.db.data.dto.DBDataExportConfig;

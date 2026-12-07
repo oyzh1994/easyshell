@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.util.db2;
 
-import cn.oyzh.easyshell.db2.column.Db2Column;
+import cn.oyzh.easyshell.db2.object.Db2Column;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;

@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.fx.oracle.record;
 //
-//import cn.oyzh.easyshell.oracle.record.OracleRecord;
+//import cn.oyzh.easyshell.oracle.object.OracleRecord;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 //
 ///**

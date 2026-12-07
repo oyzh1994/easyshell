@@ -1,0 +1,351 @@
+package cn.oyzh.easyshell.mysql.object;
+
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
+import cn.oyzh.easyshell.fx.db.ShellDBCharsetComboBox;
+import cn.oyzh.easyshell.fx.mysql.ShellMysqlCollationComboBox;
+import cn.oyzh.easyshell.fx.db.routine.ShellDBParamModeComboBox;
+import cn.oyzh.easyshell.mysql.ShellMysqlClient;
+import cn.oyzh.fx.db.column.DBColumnFieldManager;
+import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.routine.DBRoutineParam;
+import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.fx.db.ui.DBFiledTypeComboBox;
+import cn.oyzh.fx.db.util.DBUtil;
+import cn.oyzh.fx.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.gui.text.field.NumberTextField;
+import cn.oyzh.fx.plus.tableview.TableViewUtil;
+import cn.oyzh.i18n.I18nHelper;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * MySQL存储程序参数
+ *
+ * @author oyzh
+ * @since 2025-11-06
+ */
+public class MysqlRoutineParam extends DBObject implements DBRoutineParam {
+
+    /**
+     * db客户端
+     */
+    private ShellMysqlClient dbClient;
+
+    /**
+     * 获取名称组件
+     *
+     * @return 名称组件
+     */
+    public ClearableTextField getNameControl() {
+        ClearableTextField textField = new ClearableTextField();
+        textField.setFlexWidth("100% - 10");
+        textField.setPromptText(I18nHelper.pleaseInputContent());
+        textField.addTextChangeListener((observable, oldValue, newValue) -> this.setName(newValue));
+        textField.setText(this.getName());
+        TableViewUtil.rowOnCtrlS(textField);
+        TableViewUtil.selectRowOnMouseClicked(textField);
+        return textField;
+    }
+
+    /**
+     * 获取类型组件
+     *
+     * @return 类型组件
+     */
+    public DBFiledTypeComboBox getTypeControl() {
+        DBFiledTypeComboBox comboBox = new DBFiledTypeComboBox();
+        comboBox.setDialect(DBDialect.MYSQL);
+        comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setType(newValue));
+        comboBox.selectFirstIfNull(this.getType());
+        TableViewUtil.selectRowOnMouseClicked(comboBox);
+        return comboBox;
+    }
+
+    /**
+     * 字符集组件
+     */
+    private ShellDBCharsetComboBox charsetControl;
+
+    /**
+     * 获取字符集组件
+     *
+     * @return 字符集组件
+     */
+    public ShellDBCharsetComboBox getCharsetControl() {
+        if (this.charsetControl != null) {
+            return this.charsetControl;
+        }
+        ShellDBCharsetComboBox comboBox = new ShellDBCharsetComboBox();
+        this.charsetControl = comboBox;
+        comboBox.init(this.dbClient);
+        comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setCharset(newValue));
+        comboBox.select(this.getCharset());
+        TableViewUtil.selectRowOnMouseClicked(comboBox);
+        return comboBox;
+    }
+
+    /**
+     * 小数位组件
+     */
+    private NumberTextField digitsControl;
+
+    /**
+     * 获取小数位组件
+     *
+     * @return 小数位组件
+     */
+    public NumberTextField getDigitsControl() {
+        if (this.digitsControl != null) {
+            return this.digitsControl;
+        }
+        NumberTextField textField = new NumberTextField();
+        this.digitsControl = textField;
+        textField.setFlexWidth("100% - 12");
+        textField.addTextChangeListener((observable, oldValue, newValue) -> this.setDigits(textField.getIntValue()));
+        textField.setValue(this.getDigits());
+        TableViewUtil.rowOnCtrlS(textField);
+        TableViewUtil.selectRowOnMouseClicked(textField);
+        return textField;
+    }
+
+    /**
+     * 长度组件
+     */
+    private NumberTextField sizeControl;
+
+    /**
+     * 获取字段长度组件
+     *
+     * @return 字段长度组件
+     */
+    public NumberTextField getSizeControl() {
+        if (this.sizeControl != null) {
+            return this.sizeControl;
+        }
+        NumberTextField textField = new NumberTextField();
+        this.sizeControl = textField;
+        textField.setFlexWidth("100% - 12");
+        textField.addTextChangeListener((observable, oldValue, newValue) -> this.setSize(textField.getIntValue()));
+        textField.setValue(this.getSize());
+        TableViewUtil.rowOnCtrlS(textField);
+        TableViewUtil.selectRowOnMouseClicked(textField);
+        return textField;
+    }
+
+    /**
+     * 获取值列表
+     *
+     * @return 值列表
+     */
+    public List<String> getValueList() {
+        List<String> valueList = new ArrayList<>();
+        if (this.getValue() != null) {
+            List<String> list = StringUtil.split(this.getValue(), ",");
+            for (String s : list) {
+                if (s.startsWith("'") && s.endsWith("'")) {
+                    valueList.add(s.substring(1, s.length() - 1));
+                } else {
+                    valueList.add(s);
+                }
+            }
+        }
+        return valueList;
+    }
+
+    /**
+     * 值组件
+     */
+    private ShellDBEnumTextFiled valueControl;
+
+    /**
+     * 获取值组件
+     *
+     * @return 值组件
+     */
+    public ShellDBEnumTextFiled getValueControl() {
+        if (this.valueControl != null) {
+            return this.valueControl;
+        }
+        ShellDBEnumTextFiled textField = new ShellDBEnumTextFiled();
+        this.valueControl = textField;
+        textField.setFlexWidth("100% - 12");
+        textField.addTextChangeListener((observable, oldValue, newValue) -> this.setValue(textField.getTextTrim()));
+        textField.setValues(this.getValueList());
+        TableViewUtil.rowOnCtrlS(textField);
+        TableViewUtil.selectRowOnMouseClicked(textField);
+        return textField;
+    }
+
+    /**
+     * 排序组件
+     */
+    private ShellMysqlCollationComboBox collationControl;
+
+    /**
+     * 获取排序组件
+     *
+     * @return 排序组件
+     */
+    public ShellMysqlCollationComboBox getCollationControl() {
+        if (this.collationControl != null) {
+            return collationControl;
+        }
+        ShellMysqlCollationComboBox comboBox = new ShellMysqlCollationComboBox();
+        this.collationControl = comboBox;
+        comboBox.init(this.getCharset(), this.dbClient);
+        comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setCollation(newValue));
+        comboBox.select(this.getCollation());
+        TableViewUtil.selectRowOnMouseClicked(comboBox);
+        return comboBox;
+    }
+
+    /**
+     * 获取模式组件
+     *
+     * @return 模式组件
+     */
+    public ShellDBParamModeComboBox getModeControl() {
+        ShellDBParamModeComboBox comboBox = new ShellDBParamModeComboBox(DBDialect.MYSQL);
+        comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setMode(newValue));
+        comboBox.selectFirstIfNull(this.getMode());
+        TableViewUtil.selectRowOnMouseClicked(comboBox);
+        return comboBox;
+    }
+
+    /**
+     * 是否为返回值参数
+     *
+     * @return 结果
+     */
+    public boolean isReturnParam() {
+        return StringUtil.isBlank(this.getName()) && StringUtil.isBlank(this.getMode());
+    }
+
+    /**
+     * 获取字段定义
+     *
+     * @param mode 包含mode类型
+     * @return 字段定义
+     */
+    public String getDefinition(boolean mode) {
+        String definition = "";
+        if (mode && this.getMode() != null) {
+            definition += this.getMode() + " ";
+        }
+        if (StringUtil.isNotBlank(this.getName())) {
+            definition += DBUtil.wrap(this.getName(), DBDialect.MYSQL);
+        }
+        definition += " " + this.getType();
+        definition += " (";
+        if (DBColumnFieldManager.supportSize(DBDialect.MYSQL, this.getType()) && this.getSize() != null) {
+            definition += this.getSize();
+            if (DBColumnFieldManager.supportDigits(DBDialect.MYSQL, this.getType()) && this.getDigits() != null) {
+                definition += "," + this.getDigits();
+            }
+        }
+        if (DBColumnFieldManager.supportValue(DBDialect.MYSQL, this.getType()) && this.getValue() != null) {
+            definition += this.getValue();
+        }
+        definition += ")";
+        definition = definition.replaceFirst("\\(\\)", "");
+        // 字符集、排序
+        if (DBColumnFieldManager.supportCharset(DBDialect.MYSQL, this.getType())) {
+            if (StringUtil.isNotBlank(this.getCharset())) {
+                definition += " CHARSET " + this.getCharset();
+            }
+            if (StringUtil.isNotBlank(this.getCollation())) {
+                definition += " COLLATE " + this.getCollation();
+            }
+        }
+        return definition;
+    }
+
+    /**
+     * 设置字段定义标识
+     *
+     * @param dtdIdentifier 字段定义标识
+     */
+    public void setDtdIdentifier(String dtdIdentifier) {
+        String type;
+        if (!dtdIdentifier.contains("(") && !dtdIdentifier.contains(" ")) {
+            type = dtdIdentifier;
+        } else if (!dtdIdentifier.contains("(")) {
+            type = dtdIdentifier;
+        } else {
+            type = dtdIdentifier.substring(0, dtdIdentifier.indexOf("("));
+            String sub1 = dtdIdentifier.substring(dtdIdentifier.indexOf("(") + 1, dtdIdentifier.lastIndexOf(")"));
+            if (DBColumnFieldManager.supportEnum(DBDialect.MYSQL, type)) {
+                this.setValue(sub1);
+            } else if (DBColumnFieldManager.supportDigits(DBDialect.MYSQL, type) && sub1.contains(",")) {
+                String[] arr = sub1.split(",");
+                this.setSize(Integer.parseInt(arr[0]));
+                this.setDigits(Integer.parseInt(arr[1]));
+            } else {
+                this.setSize(Integer.parseInt(sub1));
+            }
+        }
+        this.setType(type.toUpperCase(Locale.ROOT));
+    }
+
+    /**
+     * 设置数据库客户端
+     *
+     * @param dbClient 数据库客户端
+     */
+    public void setDbClient(ShellMysqlClient dbClient) {
+        if (this.dbClient != null) {
+            return;
+        }
+        this.dbClient = dbClient;
+        if (dbClient != null) {
+            // 类型变更
+            this.typeProperty().addListener((observable, oldValue, newValue) -> {
+                if (DBColumnFieldManager.supportCharset(DBDialect.MYSQL, this.getType())) {
+                    this.getCharsetControl().enable();
+                    this.getCollationControl().enable();
+                } else {
+                    this.getCharsetControl().disable();
+                    this.getCharsetControl().clearSelection();
+                    this.getCollationControl().disable();
+                    this.getCollationControl().clearSelection();
+                }
+                if (DBColumnFieldManager.supportDigits(DBDialect.MYSQL, this.getType())) {
+                    this.getDigitsControl().enable();
+                } else {
+                    this.getDigitsControl().disable();
+                    this.getDigitsControl().clear();
+                }
+                if (DBColumnFieldManager.supportSize(DBDialect.MYSQL, this.getType())) {
+                    this.getSizeControl().enable();
+                } else {
+                    this.getSizeControl().disable();
+                    this.getSizeControl().clear();
+                }
+                if (DBColumnFieldManager.supportValue(DBDialect.MYSQL, this.getType())) {
+                    this.getValueControl().enable();
+                } else {
+                    this.getValueControl().disable();
+                    this.getValueControl().clear();
+                }
+            });
+
+            // 字符集变更
+            this.charsetProperty().addListener((observable, oldValue, newValue) -> {
+                this.getCollationControl().init(newValue, dbClient);
+                this.getCollationControl().select(this.getCollation());
+            });
+        }
+    }
+
+    @Override
+    public void destroy() {
+        if (this.valueControl != null) {
+            this.valueControl.destroy();
+            this.valueControl = null;
+        }
+        super.destroy();
+    }
+}

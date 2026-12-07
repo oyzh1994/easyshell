@@ -1,8 +1,8 @@
 //package cn.oyzh.easyshell.fx.sqlserver.record;
 //
 //import cn.oyzh.easyshell.fx.record.ShellRecordColumn;
-//import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-//import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerRecord;
 //import cn.oyzh.easyshell.popups.db.ShellDBFieldInfoPopupController;
 //import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerNodeUtil;
 //import cn.oyzh.fx.plus.mouse.MouseUtil;

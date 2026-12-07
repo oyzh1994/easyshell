@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.fx.db2.table;
 //
 //import cn.oyzh.easyshell.db2.ShellDb2Client;
-//import cn.oyzh.easyshell.db2.table.Db2Table;
+//import cn.oyzh.easyshell.db2.object.Db2Table;
 //import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 //
 //import java.util.List;

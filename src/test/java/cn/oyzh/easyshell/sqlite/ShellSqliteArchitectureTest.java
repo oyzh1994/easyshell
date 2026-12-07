@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.sqlite;
 
-import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
+import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
 import cn.oyzh.easyshell.controller.connect.sqlite.ShellAddSqliteConnectController;
 import cn.oyzh.easyshell.controller.connect.sqlite.ShellUpdateSqliteConnectController;
 import cn.oyzh.easyshell.controller.db.info.ShellDBTableInfoController;
@@ -11,8 +11,8 @@ import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.fx.sqlite.SQLiteTableSelectTextField;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.llm.LLMTabCapability;
-import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
-import cn.oyzh.easyshell.sqlite.view.SQLiteView;
+import cn.oyzh.easyshell.sqlite.object.SQLiteTable;
+import cn.oyzh.easyshell.sqlite.object.SQLiteView;
 import cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTab;
 import cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTabPane;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;

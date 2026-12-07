@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.db2.condition;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.db2.column.Db2Column;
+import cn.oyzh.easyshell.db2.object.Db2Column;
 import cn.oyzh.easyshell.util.db2.ShellDb2NodeUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.condition.*;

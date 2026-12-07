@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.sqlserver.generator.table;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
 import cn.oyzh.fx.db.check.DBCheck;
 import cn.oyzh.fx.db.check.DBChecks;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -14,7 +14,7 @@ import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.trigger.DBTriggers;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerHelper;
-import cn.oyzh.easyshell.sqlserver.table.SqlServerTable;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerTable;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.object.DBObjectList;

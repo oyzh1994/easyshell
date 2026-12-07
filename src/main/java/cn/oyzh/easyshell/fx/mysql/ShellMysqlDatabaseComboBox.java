@@ -3,7 +3,7 @@
 //import cn.oyzh.common.util.CollectionUtil;
 //import cn.oyzh.common.util.StringUtil;
 //import cn.oyzh.easyshell.mysql.ShellMysqlClient;
-//import cn.oyzh.easyshell.mysql.database.MysqlDatabase;
+//import cn.oyzh.easyshell.mysql.object.MysqlDatabase;
 //import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 //
 //import java.util.List;

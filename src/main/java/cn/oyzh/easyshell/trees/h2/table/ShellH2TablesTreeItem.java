@@ -7,7 +7,7 @@
 // import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 // import cn.oyzh.common.util.StringUtil;
 // import cn.oyzh.easyshell.h2.ShellH2Client;
-// import cn.oyzh.easyshell.h2.table.H2Table;
+// import cn.oyzh.easyshell.h2.object.H2Table;
 // import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
 // import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 // import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;

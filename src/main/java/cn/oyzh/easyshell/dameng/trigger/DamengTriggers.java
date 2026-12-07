@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.dameng.trigger;
 //
-//import cn.oyzh.easyshell.dameng.trigger.DamengTrigger;
+//import cn.oyzh.easyshell.dameng.object.DamengTrigger;
 //import cn.oyzh.fx.db.object.DBObjectList;
 //
 //import java.util.List;

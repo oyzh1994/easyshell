@@ -2,7 +2,7 @@
 // 原实现整体保留为注释，仅作历史参考，不再参与编译。
 // package cn.oyzh.easyshell.sqlserver.record;
 //
-// import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
+// import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
 //
 // import java.util.List;
 //

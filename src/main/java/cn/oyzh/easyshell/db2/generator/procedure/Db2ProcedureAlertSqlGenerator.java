@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.db2.generator.procedure;
 
 import cn.oyzh.easyshell.db2.ShellDb2Helper;
-import cn.oyzh.easyshell.db2.procedure.Db2Procedure;
+import cn.oyzh.easyshell.db2.object.Db2Procedure;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBProcedureAlertParam;
 

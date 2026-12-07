@@ -3,7 +3,7 @@ import cn.oyzh.fx.db.column.DBColumns;
 
 //import cn.oyzh.common.util.StringUtil;
 //import cn.oyzh.common.xls.WorkbookHelper;
-//import cn.oyzh.easyshell.db2.column.Db2Column;
+//import cn.oyzh.easyshell.db2.object.Db2Column;
 //import DBColumns<Db2Column>;
 //import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 //import org.apache.poi.ss.usermodel.Cell;

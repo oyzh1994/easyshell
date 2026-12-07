@@ -2,7 +2,7 @@
 // 原实现整体保留为注释，仅作历史参考，不再参与编译。
 //package cn.oyzh.easyshell.controller.sqlite.table;
 //
-//import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteTable;
 //import cn.oyzh.easyshell.trees.sqlite.table.ShellSqliteTableTreeItem;
 //import cn.oyzh.fx.editor.incubator.Editor;
 //import cn.oyzh.fx.gui.text.area.ReadOnlyTextArea;

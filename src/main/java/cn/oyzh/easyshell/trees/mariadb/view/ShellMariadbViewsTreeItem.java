@@ -6,7 +6,7 @@
 // import cn.oyzh.easyshell.event.db.view.ShellDBViewEventUtil;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 // import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
-// import cn.oyzh.easyshell.mariadb.view.MariadbView;
+// import cn.oyzh.easyshell.mariadb.object.MariadbView;
 // import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
 // import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 // import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;

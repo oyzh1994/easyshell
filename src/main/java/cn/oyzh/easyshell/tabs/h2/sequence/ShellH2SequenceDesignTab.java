@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.tabs.h2.sequence;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.h2.ShellH2Client;
-import cn.oyzh.easyshell.h2.sequence.H2Sequence;
+import cn.oyzh.easyshell.h2.object.H2Sequence;
 import cn.oyzh.easyshell.tabs.h2.ShellH2BaseTab;
 import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBSequenceGroupTreeItem;

@@ -4,7 +4,7 @@
 //
 // import cn.oyzh.easyshell.h2.ShellH2Client;
 // import cn.oyzh.easyshell.db.info.ShellInfoSequence;
-// import cn.oyzh.easyshell.h2.sequence.H2Sequence;
+// import cn.oyzh.easyshell.h2.object.H2Sequence;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBSequenceTreeItem;
 // import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 // import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;

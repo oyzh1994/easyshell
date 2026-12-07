@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.fx.sqlserver.table;
 //
 //import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
-//import cn.oyzh.easyshell.sqlserver.table.SqlServerTable;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerTable;
 //import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 //
 //import java.util.List;

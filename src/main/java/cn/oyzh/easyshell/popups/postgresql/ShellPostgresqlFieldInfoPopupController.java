@@ -2,7 +2,7 @@
 //package cn.oyzh.easyshell.popups.postgresql;
 //
 //import cn.oyzh.common.util.CollectionUtil;
-//import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 //import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlNodeUtil;
 //import cn.oyzh.fx.gui.text.field.NumberTextField;
 //import cn.oyzh.fx.plus.FXConst;

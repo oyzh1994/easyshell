@@ -1,8 +1,8 @@
 //package cn.oyzh.easyshell.fx.mariadb.table;
 //
 //import cn.oyzh.common.util.CollectionUtil;
-//import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-//import cn.oyzh.easyshell.mariadb.index.MariadbIndex;
+//import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
+//import cn.oyzh.easyshell.mariadb.object.MariadbIndex;
 //import cn.oyzh.easyshell.fx.db.ShellDBIndexColumnListView;
 //import cn.oyzh.easyshell.popups.db.ShellDBIndexFieldPopupController;
 //import cn.oyzh.fx.db.index.DBIndexColumn;

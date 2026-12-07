@@ -4,7 +4,7 @@
 //
 // import cn.oyzh.easyshell.db.info.ShellInfoSequence;
 // import cn.oyzh.easyshell.oracle.ShellOracleClient;
-// import cn.oyzh.easyshell.oracle.sequence.OracleSequence;
+// import cn.oyzh.easyshell.oracle.object.OracleSequence;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBSequenceTreeItem;
 // import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 // import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;

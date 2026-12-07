@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.tabs.postgresql.sequence;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.generator.sequence.PostgresqlSequenceAlertSqlGenerator;
 import cn.oyzh.easyshell.postgresql.generator.sequence.PostgresqlSequenceCreateSqlGenerator;
-import cn.oyzh.easyshell.postgresql.sequence.PostgresqlSequence;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlSequence;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;

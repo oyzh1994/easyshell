@@ -3,7 +3,7 @@
 //package cn.oyzh.easyshell.dameng.index;
 //
 //import cn.oyzh.easyshell.fx.db.table.ShellDBIndexTypeComboBox;
-//import cn.oyzh.easyshell.dameng.column.DamengColumn;
+//import cn.oyzh.easyshell.dameng.object.DamengColumn;
 //import cn.oyzh.easyshell.db.ShellDBIndexControlHelper;
 //import cn.oyzh.easyshell.fx.db.table.ShellDBIndexFieldTextFiled;
 //import cn.oyzh.easyshell.fx.db.table.ShellDBIndexMethodComboBox;

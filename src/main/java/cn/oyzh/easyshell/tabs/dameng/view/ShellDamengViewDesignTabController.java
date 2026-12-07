@@ -5,7 +5,7 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.generator.view.DamengViewAlertSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.view.DamengViewCreateSqlGenerator;
-import cn.oyzh.easyshell.dameng.view.DamengView;
+import cn.oyzh.easyshell.dameng.object.DamengView;
 import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;

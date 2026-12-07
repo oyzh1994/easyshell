@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.fx.mariadb;
 //
-//import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
+//import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
 //import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 //import cn.oyzh.i18n.I18nResourceBundle;
 //import javafx.util.StringConverter;

@@ -5,7 +5,7 @@ import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
 import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureEventUtil;
 import cn.oyzh.easyshell.fx.ShellDataEditor;
 import cn.oyzh.easyshell.h2.generator.function.H2FunctionSqlGenerator;
-import cn.oyzh.easyshell.h2.routine.H2Routine;
+import cn.oyzh.easyshell.h2.object.H2Routine;
 import cn.oyzh.easyshell.query.h2.ShellH2QueryEditor;
 import cn.oyzh.easyshell.trees.h2.function.H2RoutineKind;
 import cn.oyzh.easyshell.trees.h2.function.ShellH2RoutinesTreeItem;

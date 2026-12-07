@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.data.sqlite.dto;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
+import cn.oyzh.easyshell.sqlite.object.SQLiteTable;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.fx.gui.text.field.ChooseFileTextField;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;

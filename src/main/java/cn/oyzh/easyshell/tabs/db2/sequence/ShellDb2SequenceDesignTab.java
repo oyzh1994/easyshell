@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.db2.sequence;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.db2.sequence.Db2Sequence;
+import cn.oyzh.easyshell.db2.object.Db2Sequence;
 import cn.oyzh.easyshell.tabs.db2.ShellDb2BaseTab;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.fx.gui.svg.glyph.database.SequenceSVGGlyph;

@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.h2.generator.trigger;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
-import cn.oyzh.easyshell.h2.trigger.H2Trigger;
+import cn.oyzh.easyshell.h2.object.H2Trigger;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.sql.DBSqlParser;

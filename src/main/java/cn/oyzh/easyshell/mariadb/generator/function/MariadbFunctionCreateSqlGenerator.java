@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.mariadb.generator.function;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.mariadb.function.MariadbFunction;
-import cn.oyzh.easyshell.mariadb.routine.MariadbRoutineParam;
+import cn.oyzh.easyshell.mariadb.object.MariadbFunction;
+import cn.oyzh.easyshell.mariadb.object.MariadbRoutineParam;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;

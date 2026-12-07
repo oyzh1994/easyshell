@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.popups.sqlserver;
 //
-//import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-//import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordFilter;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerRecordFilter;
 //import cn.oyzh.easyshell.trees.sqlserver.table.ShellSqlServerTableTreeItem;
 //import cn.oyzh.fx.plus.FXConst;
 //import cn.oyzh.fx.plus.controller.PopupController;

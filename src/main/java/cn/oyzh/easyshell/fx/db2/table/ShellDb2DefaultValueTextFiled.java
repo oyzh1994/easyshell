@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.fx.db2.table;
 //
 //import cn.oyzh.common.util.CollectionUtil;
-//import cn.oyzh.easyshell.db2.column.Db2Column;
+//import cn.oyzh.easyshell.db2.object.Db2Column;
 //import cn.oyzh.fx.gui.text.field.SelectTextFiled;
 //
 //import java.util.Objects;

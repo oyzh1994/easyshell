@@ -1,8 +1,8 @@
 //package cn.oyzh.easyshell.data.mysql.dto;
 
 //import cn.oyzh.common.util.CollectionUtil;
-//import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-//import cn.oyzh.easyshell.mysql.record.MysqlRecord;
+//import cn.oyzh.easyshell.mysql.object.MysqlColumn;
+//import cn.oyzh.easyshell.mysql.object.MysqlRecord;
 //import cn.oyzh.fx.db.DBName;
 //import cn.oyzh.fx.gui.text.field.SaveFileTextField;
 //import cn.oyzh.fx.plus.chooser.FXChooserHelper;

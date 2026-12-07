@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.oracle.generator.sequence;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.oracle.sequence.OracleSequence;
+import cn.oyzh.easyshell.oracle.object.OracleSequence;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBSequenceAlertParam;

@@ -5,7 +5,7 @@
 //import cn.oyzh.common.util.CollectionUtil;
 //import cn.oyzh.common.util.HexUtil;
 //import cn.oyzh.common.util.TextUtil;
-//import cn.oyzh.easyshell.oracle.column.OracleColumn;
+//import cn.oyzh.easyshell.oracle.object.OracleColumn;
 //import cn.oyzh.easyshell.util.oracle.ShellOracleDataUtil;
 //import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 //import cn.oyzh.fx.db.data.file.DBDataTypeFileWriter;

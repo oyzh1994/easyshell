@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.fx.db2.record;
 //
-//import cn.oyzh.easyshell.db2.record.Db2Record;
+//import cn.oyzh.easyshell.db2.object.Db2Record;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 //
 ///**

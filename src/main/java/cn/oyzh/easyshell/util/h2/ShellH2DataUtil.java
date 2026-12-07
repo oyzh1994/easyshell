@@ -2,10 +2,10 @@ package cn.oyzh.easyshell.util.h2;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.exception.ShellException;
-import cn.oyzh.easyshell.h2.column.H2Column;
+import cn.oyzh.easyshell.h2.object.H2Column;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.easyshell.h2.record.H2Record;
-import cn.oyzh.easyshell.h2.record.H2RecordPrimaryKey;
+import cn.oyzh.easyshell.h2.object.H2Record;
+import cn.oyzh.easyshell.h2.object.H2RecordPrimaryKey;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.easyshell.h2.generator.record.H2RecordSqlGenerator;
 import com.alibaba.fastjson2.JSON;

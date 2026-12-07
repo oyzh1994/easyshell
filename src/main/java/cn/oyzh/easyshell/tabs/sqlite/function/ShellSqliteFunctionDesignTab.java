@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.sqlite.function;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.sqlite.function.SQLiteFunction;
+import cn.oyzh.easyshell.sqlite.object.SQLiteFunction;
 import cn.oyzh.easyshell.tabs.sqlite.ShellSqliteBaseTab;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;

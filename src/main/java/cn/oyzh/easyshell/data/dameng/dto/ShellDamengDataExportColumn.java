@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.data.dameng.dto;
 
 
-//import cn.oyzh.easyshell.dameng.column.DamengColumn;
+//import cn.oyzh.easyshell.dameng.object.DamengColumn;
 
 ///**
 // * Dameng数据导出字段

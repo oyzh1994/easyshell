@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.sqlite.view;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.sqlite.view.SQLiteView;
+import cn.oyzh.easyshell.sqlite.object.SQLiteView;
 import cn.oyzh.easyshell.tabs.sqlite.ShellSqliteBaseTab;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 import cn.oyzh.fx.gui.svg.glyph.database.ViewSVGGlyph;

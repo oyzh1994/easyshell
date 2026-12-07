@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.postgresql.generator.routine;
 
 import cn.oyzh.easyshell.postgresql.generator.procedure.PostgresqlProcedureCreateSqlGenerator;
-import cn.oyzh.easyshell.postgresql.procedure.PostgresqlProcedure;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlProcedure;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 

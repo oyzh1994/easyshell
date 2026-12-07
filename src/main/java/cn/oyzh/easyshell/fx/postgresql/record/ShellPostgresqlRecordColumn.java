@@ -1,8 +1,8 @@
 //package cn.oyzh.easyshell.fx.postgresql.record;
 //
 //import cn.oyzh.easyshell.fx.record.ShellRecordColumn;
-//import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-//import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlRecord;
 //import cn.oyzh.easyshell.popups.db.ShellDBFieldInfoPopupController;
 //import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlNodeUtil;
 //import cn.oyzh.fx.plus.mouse.MouseUtil;

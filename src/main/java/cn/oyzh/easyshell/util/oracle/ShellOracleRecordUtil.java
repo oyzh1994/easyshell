@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.util.oracle;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.oracle.record.OracleRecordProperty;
+import cn.oyzh.easyshell.oracle.object.OracleColumn;
+import cn.oyzh.easyshell.oracle.object.OracleRecordProperty;
 import cn.oyzh.fx.db.util.DBNodeUtil;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.editor.incubator.control.JsonTextFiled;

@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.dameng.generator.routine;//package cn.oyzh.easyshell.d
 //
 //import cn.oyzh.common.util.CollectionUtil;
 //import cn.oyzh.common.util.StringUtil;
-//import cn.oyzh.easyshell.dameng.function.DamengFunction;
-//import cn.oyzh.easyshell.dameng.routine.DamengRoutineParam;
+//import cn.oyzh.easyshell.dameng.object.DamengFunction;
+//import cn.oyzh.easyshell.dameng.object.DamengRoutineParam;
 //import cn.oyzh.fx.db.DBDialect;
 //import cn.oyzh.fx.db.DBSqlGenerator;
 //import cn.oyzh.easyshell.util.dameng.DBUtil;

@@ -1,11 +1,11 @@
 //package cn.oyzh.easyshell.sqlserver.table;
 //
 //import cn.oyzh.fx.db.param.DBTableAlertParam;
-//import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-//import cn.oyzh.easyshell.sqlserver.check.SqlServerCheck;
-//import cn.oyzh.easyshell.sqlserver.index.SqlServerIndex;
-//import cn.oyzh.easyshell.sqlserver.trigger.SqlServerTrigger;
-//import cn.oyzh.easyshell.sqlserver.foreignKey.SqlServerForeignKey;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerCheck;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerIndex;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerTrigger;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerForeignKey;
 //import cn.oyzh.fx.db.object.DBObjects;
 //
 ///**

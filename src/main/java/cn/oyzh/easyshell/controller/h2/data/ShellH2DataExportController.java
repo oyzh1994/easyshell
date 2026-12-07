@@ -10,8 +10,8 @@
 //import cn.oyzh.easyshell.data.h2.handler.H2DataExportHandler;
 //import cn.oyzh.easyshell.data.h2.ui.H2DataExportColumnListView;
 //import cn.oyzh.easyshell.data.h2.ui.H2DataExportTableTableView;
-//import cn.oyzh.easyshell.h2.table.H2Table;
-//import cn.oyzh.easyshell.h2.view.H2View;
+//import cn.oyzh.easyshell.h2.object.H2Table;
+//import cn.oyzh.easyshell.h2.object.H2View;
 //import cn.oyzh.easyshell.h2.ShellH2Client;
 //import cn.oyzh.fx.db.data.ui.DBDataDateTextFiled;
 //import cn.oyzh.fx.db.data.ui.DBDataFieldSeparatorComboBox;

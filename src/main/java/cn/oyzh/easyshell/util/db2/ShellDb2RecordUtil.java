@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.util.db2;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.db2.column.Db2Column;
-import cn.oyzh.easyshell.db2.record.Db2RecordProperty;
+import cn.oyzh.easyshell.db2.object.Db2Column;
+import cn.oyzh.easyshell.db2.object.Db2RecordProperty;
 import cn.oyzh.fx.db.util.DBNodeUtil;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.editor.incubator.control.JsonTextFiled;

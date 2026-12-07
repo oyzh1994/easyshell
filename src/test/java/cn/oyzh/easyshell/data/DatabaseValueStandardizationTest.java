@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.data;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 
-import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-import cn.oyzh.easyshell.mysql.column.MysqlColumn;
+import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
+import cn.oyzh.easyshell.mysql.object.MysqlColumn;
 import cn.oyzh.easyshell.util.dameng.ShellDamengDataUtil;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbDataUtil;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbColumnUtil;
@@ -116,8 +116,8 @@ public class DatabaseValueStandardizationTest {
         UUID uuid = UUID.randomUUID();
         assertEquals(uuid.toString(), ShellPostgresqlDataUtil.valueStandardization(uuid));
 
-        cn.oyzh.easyshell.postgresql.column.PostgresqlColumn bitColumn =
-                new cn.oyzh.easyshell.postgresql.column.PostgresqlColumn();
+        cn.oyzh.easyshell.postgresql.object.PostgresqlColumn bitColumn =
+                new cn.oyzh.easyshell.postgresql.object.PostgresqlColumn();
         bitColumn.setType("BIT");
         assertArrayEquals(new byte[]{1},
                 (byte[]) ShellPostgresqlDataUtil.valueStandardization(bitColumn, true));

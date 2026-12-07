@@ -4,9 +4,9 @@ import cn.oyzh.fx.db.column.DBColumns;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-import cn.oyzh.easyshell.mysql.record.MysqlRecord;
-import cn.oyzh.easyshell.mysql.record.MysqlRecordPrimaryKey;
+import cn.oyzh.easyshell.mysql.object.MysqlColumn;
+import cn.oyzh.easyshell.mysql.object.MysqlRecord;
+import cn.oyzh.easyshell.mysql.object.MysqlRecordPrimaryKey;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;

@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.sqlite;
 
-import cn.oyzh.easyshell.sqlite.index.SQLiteIndex;
+import cn.oyzh.easyshell.sqlite.object.SQLiteIndex;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;

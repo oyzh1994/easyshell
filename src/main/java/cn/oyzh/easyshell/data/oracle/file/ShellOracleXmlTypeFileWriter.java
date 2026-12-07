@@ -4,7 +4,7 @@ import cn.oyzh.fx.db.column.DBColumns;
 //import cn.oyzh.common.file.LineFileWriter;
 //import cn.oyzh.common.json.JSONUtil;
 //import cn.oyzh.common.util.IOUtil;
-//import cn.oyzh.easyshell.oracle.column.OracleColumn;
+//import cn.oyzh.easyshell.oracle.object.OracleColumn;
 //import DBColumns<OracleColumn>;
 //import cn.oyzh.easyshell.util.oracle.ShellOracleDataUtil;
 //import cn.oyzh.fx.db.data.dto.DBDataExportConfig;

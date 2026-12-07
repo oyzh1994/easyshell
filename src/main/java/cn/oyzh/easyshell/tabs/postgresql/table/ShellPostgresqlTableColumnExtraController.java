@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.tabs.postgresql.table;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
 import cn.oyzh.easyshell.fx.db.record.ShellDBAoutoIncrementTypeComboBox;
 import cn.oyzh.fx.db.DBDialect;

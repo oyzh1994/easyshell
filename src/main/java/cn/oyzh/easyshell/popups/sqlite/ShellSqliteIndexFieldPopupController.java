@@ -2,7 +2,7 @@
 //package cn.oyzh.easyshell.popups.sqlite;
 //
 //import cn.oyzh.easyshell.fx.sqlite.table.ShellSqliteIndexColumnListView;
-//import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
 //import cn.oyzh.fx.plus.FXConst;
 //import cn.oyzh.fx.plus.controller.PopupController;
 //import cn.oyzh.fx.plus.information.MessageBox;

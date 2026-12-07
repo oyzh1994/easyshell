@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.tabs.sqlite.view;
 //
-//import cn.oyzh.easyshell.sqlite.record.SQLiteRecordFilter;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteRecordFilter;
 //import cn.oyzh.easyshell.tabs.sqlite.ShellSqliteBaseTab;
 //import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 //import cn.oyzh.easyshell.trees.sqlite.view.ShellSqliteViewTreeItem;

@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.popups.dameng;
 //
 //import cn.oyzh.easyshell.dameng.ShellDamengClient;
-//import cn.oyzh.easyshell.dameng.column.DamengColumn;
+//import cn.oyzh.easyshell.dameng.object.DamengColumn;
 //import cn.oyzh.easyshell.fx.dameng.table.DBEnumTextFiled;
 //import cn.oyzh.easyshell.fx.dameng.table.DamengDefaultValueTextFiled;
 //import cn.oyzh.fx.gui.text.field.NumberTextField;

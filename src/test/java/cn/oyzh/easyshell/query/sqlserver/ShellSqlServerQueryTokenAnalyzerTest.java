@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.query.sqlserver;
 
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-import cn.oyzh.easyshell.sqlserver.schema.SqlServerSchema;
-import cn.oyzh.easyshell.sqlserver.table.SqlServerTable;
-import cn.oyzh.easyshell.sqlserver.view.SqlServerView;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerSchema;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerTable;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerView;
 import cn.oyzh.fx.db.query.util.DBQueryUtil;
 import javafx.scene.input.KeyCode;
 import org.junit.Test;

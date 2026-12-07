@@ -2,9 +2,9 @@ package cn.oyzh.easyshell.oracle;
 
 import cn.oyzh.easyshell.data.db.file.ShellDBSqlTypeFileWriter;
 import cn.oyzh.easyshell.data.oracle.file.ShellOracleDataFormatter;
-import cn.oyzh.easyshell.oracle.column.OracleColumn;
+import cn.oyzh.easyshell.oracle.object.OracleColumn;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.easyshell.oracle.record.OracleRecord;
+import cn.oyzh.easyshell.oracle.object.OracleRecord;
 import cn.oyzh.easyshell.util.oracle.ShellOracleDataUtil;
 import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 import java.nio.file.Files;

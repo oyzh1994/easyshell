@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.fx.postgresql.table;
 //
 //import cn.oyzh.common.util.CollectionUtil;
-//import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 //import cn.oyzh.fx.gui.text.field.SelectTextFiled;
 //
 //import java.util.Objects;

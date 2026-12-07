@@ -2,7 +2,7 @@
 // 原实现整体保留为注释，仅作历史参考，不再参与编译。
 // package cn.oyzh.easyshell.sqlite.record;
 //
-// import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
+// import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
 //
 // import java.util.List;
 //

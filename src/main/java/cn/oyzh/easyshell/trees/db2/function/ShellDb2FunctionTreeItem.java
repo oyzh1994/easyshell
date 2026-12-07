@@ -4,7 +4,7 @@
 //
 // import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 // import cn.oyzh.easyshell.db2.ShellDb2Client;
-// import cn.oyzh.easyshell.db2.function.Db2Function;
+// import cn.oyzh.easyshell.db2.object.Db2Function;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 // import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 // import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;

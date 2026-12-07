@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.fx.dameng;
 //
-//import cn.oyzh.easyshell.dameng.column.DamengColumn;
+//import cn.oyzh.easyshell.dameng.object.DamengColumn;
 //import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 //import cn.oyzh.i18n.I18nResourceBundle;
 //import javafx.util.StringConverter;

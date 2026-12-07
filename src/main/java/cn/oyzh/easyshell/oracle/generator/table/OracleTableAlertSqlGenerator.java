@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.oracle.generator.table;
 
 import cn.oyzh.fx.db.param.DBTableAlertParam;
-import cn.oyzh.easyshell.oracle.column.OracleColumn;
+import cn.oyzh.easyshell.oracle.object.OracleColumn;
 import cn.oyzh.fx.db.check.DBCheck;
 import cn.oyzh.fx.db.check.DBChecks;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -13,7 +13,7 @@ import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.trigger.DBTriggers;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleHelper;
-import cn.oyzh.easyshell.oracle.table.OracleTable;
+import cn.oyzh.easyshell.oracle.object.OracleTable;
 import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.index.DBIndexColumn;

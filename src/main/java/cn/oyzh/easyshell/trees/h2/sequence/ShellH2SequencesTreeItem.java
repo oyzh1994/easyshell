@@ -7,7 +7,7 @@ import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBSequenceTreeItem;
 // import cn.oyzh.common.util.StringUtil;
 // import cn.oyzh.easyshell.h2.ShellH2Client;
-// import cn.oyzh.easyshell.h2.sequence.H2Sequence;
+// import cn.oyzh.easyshell.h2.object.H2Sequence;
 // import cn.oyzh.easyshell.trees.db.group.ShellDBSequenceGroupTreeItem;
 // import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 // import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;

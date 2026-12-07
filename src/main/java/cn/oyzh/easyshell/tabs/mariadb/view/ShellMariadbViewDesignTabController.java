@@ -8,7 +8,7 @@ import cn.oyzh.easyshell.fx.mariadb.view.ShellMariadbViewAlgorithmComboBox;
 import cn.oyzh.easyshell.fx.mariadb.view.ShellMariadbViewCheckOptionComboBox;
 import cn.oyzh.easyshell.mariadb.generator.view.MariadbViewAlertSqlGenerator;
 import cn.oyzh.easyshell.mariadb.generator.view.MariadbViewCreateSqlGenerator;
-import cn.oyzh.easyshell.mariadb.view.MariadbView;
+import cn.oyzh.easyshell.mariadb.object.MariadbView;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryEditor;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;

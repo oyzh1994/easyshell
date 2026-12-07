@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.dameng;
 
 import cn.oyzh.fx.db.column.DBColumns;
 
-import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.easyshell.dameng.record.DamengRecord;
+import cn.oyzh.easyshell.dameng.object.DamengColumn;
+import cn.oyzh.easyshell.dameng.object.DamengRecord;
 import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
 import cn.oyzh.easyshell.util.dameng.ShellDamengDataUtil;
 import org.junit.Before;

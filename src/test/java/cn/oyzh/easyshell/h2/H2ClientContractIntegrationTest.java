@@ -1,15 +1,15 @@
 package cn.oyzh.easyshell.h2;
 
-import cn.oyzh.easyshell.h2.schema.H2Schema;
+import cn.oyzh.easyshell.h2.object.H2Schema;
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.h2.check.H2Check;
-import cn.oyzh.easyshell.h2.column.H2Column;
-import cn.oyzh.easyshell.h2.index.H2Index;
-import cn.oyzh.easyshell.h2.routine.H2Routine;
-import cn.oyzh.easyshell.h2.sequence.H2Sequence;
-import cn.oyzh.easyshell.h2.table.H2Table;
-import cn.oyzh.easyshell.h2.trigger.H2Trigger;
-import cn.oyzh.easyshell.h2.view.H2View;
+import cn.oyzh.easyshell.h2.object.H2Check;
+import cn.oyzh.easyshell.h2.object.H2Column;
+import cn.oyzh.easyshell.h2.object.H2Index;
+import cn.oyzh.easyshell.h2.object.H2Routine;
+import cn.oyzh.easyshell.h2.object.H2Sequence;
+import cn.oyzh.easyshell.h2.object.H2Table;
+import cn.oyzh.easyshell.h2.object.H2Trigger;
+import cn.oyzh.easyshell.h2.object.H2View;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.fx.db.DBSchema;
 import cn.oyzh.easyshell.exception.ShellException;

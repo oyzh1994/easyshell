@@ -11,7 +11,7 @@
 //import cn.oyzh.easyshell.fx.db.table.ShellDBForeignKeyPolicyComboBox;
 //import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
 //import cn.oyzh.easyshell.oracle.ShellOracleClient;
-//import cn.oyzh.easyshell.oracle.column.OracleColumn;
+//import cn.oyzh.easyshell.oracle.object.OracleColumn;
 //import cn.oyzh.fx.plus.controls.text.field.FXTextField;
 //import cn.oyzh.fx.plus.tableview.TableViewUtil;
 //

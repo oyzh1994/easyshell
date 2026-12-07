@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.sqlserver.generator.routine;
 
 import cn.oyzh.easyshell.sqlserver.generator.procedure.SqlServerProcedureCreateSqlGenerator;
-import cn.oyzh.easyshell.sqlserver.procedure.SqlServerProcedure;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerProcedure;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 

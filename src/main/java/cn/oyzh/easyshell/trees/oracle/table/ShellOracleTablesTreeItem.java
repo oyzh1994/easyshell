@@ -6,7 +6,7 @@
 // import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 // import cn.oyzh.easyshell.oracle.ShellOracleClient;
-// import cn.oyzh.easyshell.oracle.table.OracleTable;
+// import cn.oyzh.easyshell.oracle.object.OracleTable;
 // import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
 // import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 // import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;

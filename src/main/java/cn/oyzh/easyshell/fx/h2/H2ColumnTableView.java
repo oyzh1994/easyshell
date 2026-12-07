@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.fx.h2;
 
-import cn.oyzh.easyshell.h2.column.H2Column;
+import cn.oyzh.easyshell.h2.object.H2Column;
 import cn.oyzh.fx.plus.controls.table.FXTableView;
 import cn.oyzh.fx.plus.controls.table.FXTableColumn;
 import cn.oyzh.i18n.I18nHelper;

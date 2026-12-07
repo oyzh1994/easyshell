@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.tabs.h2.home;
 
 import cn.oyzh.common.util.NumberUtil;
 import cn.oyzh.easyshell.h2.ShellH2Client;
-import cn.oyzh.easyshell.h2.database.H2Database;
+import cn.oyzh.easyshell.h2.object.H2Database;
 import cn.oyzh.easyshell.tabs.h2.ShellH2TabPane;
 import cn.oyzh.fx.gui.tabs.RichTabController;
 import cn.oyzh.fx.plus.controls.label.FXLabel;

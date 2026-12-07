@@ -5,13 +5,13 @@ import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.easyshell.db.query.ShellQueryIndex;
 import cn.oyzh.easyshell.db.query.ShellQueryIndexes;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
-import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-import cn.oyzh.easyshell.mariadb.database.MariadbDatabase;
+import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
+import cn.oyzh.easyshell.mariadb.object.MariadbDatabase;
 import cn.oyzh.easyshell.mariadb.event.MariadbEvent;
-import cn.oyzh.easyshell.mariadb.function.MariadbFunction;
-import cn.oyzh.easyshell.mariadb.procedure.MariadbProcedure;
-import cn.oyzh.easyshell.mariadb.table.MariadbTable;
-import cn.oyzh.easyshell.mariadb.view.MariadbView;
+import cn.oyzh.easyshell.mariadb.object.MariadbFunction;
+import cn.oyzh.easyshell.mariadb.object.MariadbProcedure;
+import cn.oyzh.easyshell.mariadb.object.MariadbTable;
+import cn.oyzh.easyshell.mariadb.object.MariadbView;
 
 import java.util.List;
 

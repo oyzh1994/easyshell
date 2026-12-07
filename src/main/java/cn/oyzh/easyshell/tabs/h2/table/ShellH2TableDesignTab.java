@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.h2.table;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.h2.table.H2Table;
+import cn.oyzh.easyshell.h2.object.H2Table;
 import cn.oyzh.easyshell.tabs.h2.ShellH2BaseTab;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.fx.gui.svg.glyph.EditSVGGlyph;

@@ -2,7 +2,7 @@
 //package cn.oyzh.easyshell.popups.db2;
 //
 //import cn.oyzh.common.util.CollectionUtil;
-//import cn.oyzh.easyshell.db2.column.Db2Column;
+//import cn.oyzh.easyshell.db2.object.Db2Column;
 //import cn.oyzh.easyshell.util.db2.ShellDb2NodeUtil;
 //import cn.oyzh.fx.gui.text.field.NumberTextField;
 //import cn.oyzh.fx.plus.FXConst;

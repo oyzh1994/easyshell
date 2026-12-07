@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.fx.sqlite.table;
 //
 //import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
-//import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteTable;
 //import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 //
 //import java.util.ArrayList;

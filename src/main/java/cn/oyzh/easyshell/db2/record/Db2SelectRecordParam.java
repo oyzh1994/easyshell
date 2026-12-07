@@ -2,7 +2,7 @@
 // 原实现整体保留为注释，仅作历史参考，不再参与编译。
 // package cn.oyzh.easyshell.db2.record;
 //
-// import cn.oyzh.easyshell.db2.column.Db2Column;
+// import cn.oyzh.easyshell.db2.object.Db2Column;
 //
 // import java.util.List;
 //

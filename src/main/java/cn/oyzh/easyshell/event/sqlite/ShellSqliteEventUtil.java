@@ -1,7 +1,7 @@
 // 已由 cn.oyzh.easyshell.event.db 统一事件体系取代，原文注释保留待清理。
 //package cn.oyzh.easyshell.event.sqlite;
 //
-//import cn.oyzh.easyshell.sqlite.function.SQLiteFunction;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteFunction;
 //import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 //import cn.oyzh.event.EventUtil;
 //

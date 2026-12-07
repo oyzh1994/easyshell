@@ -3,7 +3,7 @@
 // package cn.oyzh.easyshell.trees.dameng.sequence;
 //
 // import cn.oyzh.easyshell.dameng.ShellDamengClient;
-// import cn.oyzh.easyshell.dameng.sequence.DamengSequence;
+// import cn.oyzh.easyshell.dameng.object.DamengSequence;
 // import cn.oyzh.easyshell.db.info.ShellInfoSequence;
 // import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBSequenceTreeItem;

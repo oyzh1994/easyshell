@@ -4,7 +4,7 @@
 //
 // import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
 // import cn.oyzh.easyshell.dameng.ShellDamengClient;
-// import cn.oyzh.easyshell.dameng.function.DamengFunction;
+// import cn.oyzh.easyshell.dameng.object.DamengFunction;
 // import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 // import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;

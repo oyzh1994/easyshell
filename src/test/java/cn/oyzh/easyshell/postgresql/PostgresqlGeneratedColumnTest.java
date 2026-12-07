@@ -1,10 +1,10 @@
 package cn.oyzh.easyshell.postgresql;
 
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
-import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordProperty;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlRecord;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlRecordProperty;
 import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlDataImportHelper;
 import cn.oyzh.fx.db.record.DBRecordData;
 import org.junit.Test;

@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.util.mariadb;
 
 import cn.oyzh.easyshell.fx.db.ShellDBSetTextFiled;
-import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
+import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
 import cn.oyzh.fx.db.util.DBNodeUtil;
 import cn.oyzh.fx.gui.text.field.ChooseFileTextField;
 import cn.oyzh.fx.gui.text.field.DecimalTextField;

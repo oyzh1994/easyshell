@@ -2,10 +2,10 @@ package cn.oyzh.easyshell.util.mariadb;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.exception.ShellException;
-import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
+import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
-import cn.oyzh.easyshell.mariadb.record.MariadbRecordPrimaryKey;
+import cn.oyzh.easyshell.mariadb.object.MariadbRecord;
+import cn.oyzh.easyshell.mariadb.object.MariadbRecordPrimaryKey;
 import cn.oyzh.easyshell.util.driver.ShellDriverReflectionUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBDataUtil;

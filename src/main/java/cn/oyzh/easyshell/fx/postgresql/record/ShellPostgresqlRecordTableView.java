@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.fx.postgresql.record;
 //
-//import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlRecord;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 //
 ///**

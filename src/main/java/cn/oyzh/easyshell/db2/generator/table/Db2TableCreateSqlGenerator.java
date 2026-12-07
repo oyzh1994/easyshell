@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.db2.generator.table;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Helper;
-import cn.oyzh.easyshell.db2.table.Db2Table;
+import cn.oyzh.easyshell.db2.object.Db2Table;
 import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
 import cn.oyzh.fx.db.check.DBCheck;
 import cn.oyzh.fx.db.check.DBChecks;

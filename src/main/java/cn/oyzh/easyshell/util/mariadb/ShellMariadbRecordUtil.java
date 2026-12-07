@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.util.mariadb;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.fx.db.ShellDBSetTextFiled;
-import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-import cn.oyzh.easyshell.mariadb.record.MariadbRecordProperty;
+import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
+import cn.oyzh.easyshell.mariadb.object.MariadbRecordProperty;
 import cn.oyzh.fx.db.util.DBNodeUtil;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.editor.incubator.control.JsonTextFiled;

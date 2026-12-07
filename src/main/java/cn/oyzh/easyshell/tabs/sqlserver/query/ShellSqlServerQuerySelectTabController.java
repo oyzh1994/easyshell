@@ -7,11 +7,11 @@
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 //import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerExecuteResult;
-//import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
 //import cn.oyzh.easyshell.sqlserver.record.DBRecordDeleteParam<?>;
 //import cn.oyzh.easyshell.sqlserver.record.DBRecordInsertParam<?>;
-//import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
-//import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordPrimaryKey;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerRecord;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerRecordPrimaryKey;
 //import cn.oyzh.easyshell.sqlserver.record.DBRecordUpdateParam<?>;
 //import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 //import cn.oyzh.easyshell.util.ShellI18nHelper;

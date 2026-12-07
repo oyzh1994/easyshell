@@ -316,10 +316,10 @@ public class ShellTypeSharedTest {
     @Test
     public void allTypeModelsImplementDBTypeDefinition() {
         List<DBType> types = List.of(
-                new cn.oyzh.easyshell.oracle.type.OracleTypeDefinition(),
-                new cn.oyzh.easyshell.postgresql.type.PostgresqlTypeDefinition(),
-                new cn.oyzh.easyshell.sqlserver.type.SqlServerTypeDefinition(),
-                new cn.oyzh.easyshell.dameng.type.DamengTypeDefinition()
+                new cn.oyzh.easyshell.oracle.object.OracleTypeDefinition(),
+                new cn.oyzh.easyshell.postgresql.object.PostgresqlTypeDefinition(),
+                new cn.oyzh.easyshell.sqlserver.object.SqlServerTypeDefinition(),
+                new cn.oyzh.easyshell.dameng.object.DamengTypeDefinition()
         );
         for (DBType type : types) {
             type.setName("T_ADDRESS");

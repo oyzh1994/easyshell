@@ -663,7 +663,7 @@ public class DBClientScopeArchitectureTest {
         try (Stream<Path> paths = Files.walk(root)) {
             for (Path path : paths.filter(Files::isRegularFile)
                     .filter(p -> p.getFileName().toString().endsWith("Column.java"))
-                    .filter(p -> p.toString().replace('\\', '/').contains("/column/"))
+                    .filter(p -> p.toString().replace('\\', '/').contains("/object/"))
                     .toList()) {
                 String source = this.stripComments(Files.readString(path));
                 assertTrue(path + " 未通过构造器注入方言", source.contains("super(DBDialect."));

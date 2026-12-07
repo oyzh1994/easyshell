@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.db2.trigger;
 //
-//import cn.oyzh.easyshell.db2.trigger.Db2Trigger;
+//import cn.oyzh.easyshell.db2.object.Db2Trigger;
 //import cn.oyzh.fx.db.object.DBObjectList;
 //
 //import java.util.List;

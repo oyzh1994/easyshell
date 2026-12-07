@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.db2;
 
 import cn.oyzh.easyshell.db2.ShellDb2Client;
-import cn.oyzh.easyshell.db2.column.Db2Column;
+import cn.oyzh.easyshell.db2.object.Db2Column;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.util.db2.ShellDb2DataUtil;
 import cn.oyzh.fx.db.conn.DBConnConfig;

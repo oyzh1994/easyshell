@@ -2,7 +2,7 @@
 // 原实现整体保留为注释，仅作历史参考，不再参与编译。
 //package cn.oyzh.easyshell.controller.mysql.function;
 //
-//import cn.oyzh.easyshell.mysql.function.MysqlFunction;
+//import cn.oyzh.easyshell.mysql.object.MysqlFunction;
 //import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 //import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 //import cn.oyzh.fx.editor.incubator.Editor;

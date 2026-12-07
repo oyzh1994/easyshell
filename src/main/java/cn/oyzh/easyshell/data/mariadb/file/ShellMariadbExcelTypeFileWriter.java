@@ -3,7 +3,7 @@ import cn.oyzh.fx.db.column.DBColumns;
 
 //import cn.oyzh.common.util.StringUtil;
 //import cn.oyzh.common.xls.WorkbookHelper;
-//import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
+//import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
 //import DBColumns<MariadbColumn>;
 //import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 //import org.apache.poi.ss.usermodel.Cell;

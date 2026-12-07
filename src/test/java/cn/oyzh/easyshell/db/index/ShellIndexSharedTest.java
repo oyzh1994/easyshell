@@ -498,13 +498,13 @@ public class ShellIndexSharedTest {
     @Test
     public void allIndexModelsImplementShellIndex() {
         List<DBIndex> indexes = List.of(
-                new cn.oyzh.easyshell.oracle.index.OracleIndex(),
-                new cn.oyzh.easyshell.mysql.index.MysqlIndex(),
-                new cn.oyzh.easyshell.mariadb.index.MariadbIndex(),
-                new cn.oyzh.easyshell.postgresql.index.PostgresqlIndex(),
-                new cn.oyzh.easyshell.sqlserver.index.SqlServerIndex(),
-                new cn.oyzh.easyshell.dameng.index.DamengIndex(),
-                new cn.oyzh.easyshell.sqlite.index.SQLiteIndex()
+                new cn.oyzh.easyshell.oracle.object.OracleIndex(),
+                new cn.oyzh.easyshell.mysql.object.MysqlIndex(),
+                new cn.oyzh.easyshell.mariadb.object.MariadbIndex(),
+                new cn.oyzh.easyshell.postgresql.object.PostgresqlIndex(),
+                new cn.oyzh.easyshell.sqlserver.object.SqlServerIndex(),
+                new cn.oyzh.easyshell.dameng.object.DamengIndex(),
+                new cn.oyzh.easyshell.sqlite.object.SQLiteIndex()
         );
         for (DBIndex index : indexes) {
             index.setName("IDX_NAME");

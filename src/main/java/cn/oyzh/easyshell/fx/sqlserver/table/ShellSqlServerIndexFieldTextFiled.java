@@ -1,8 +1,8 @@
 //package cn.oyzh.easyshell.fx.sqlserver.table;
 //
 //import cn.oyzh.common.util.CollectionUtil;
-//import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-//import cn.oyzh.easyshell.sqlserver.index.SqlServerIndex;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerIndex;
 //import cn.oyzh.easyshell.fx.db.ShellDBIndexColumnListView;
 //import cn.oyzh.easyshell.popups.db.ShellDBIndexFieldPopupController;
 //import cn.oyzh.fx.db.index.DBIndexColumn;

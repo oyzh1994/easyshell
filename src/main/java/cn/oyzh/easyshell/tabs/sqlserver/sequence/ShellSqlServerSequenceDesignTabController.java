@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.tabs.sqlserver.sequence;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.generator.sequence.SqlServerSequenceAlertSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.generator.sequence.SqlServerSequenceCreateSqlGenerator;
-import cn.oyzh.easyshell.sqlserver.sequence.SqlServerSequence;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerSequence;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;

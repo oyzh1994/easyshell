@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.sqlserver.view;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.sqlserver.view.SqlServerView;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerView;
 import cn.oyzh.easyshell.tabs.sqlserver.ShellSqlServerBaseTab;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 import cn.oyzh.fx.gui.svg.glyph.database.ViewSVGGlyph;

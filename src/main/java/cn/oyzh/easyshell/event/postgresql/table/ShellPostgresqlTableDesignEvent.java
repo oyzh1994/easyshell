@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.event.postgresql.table;
 //
-//import cn.oyzh.easyshell.postgresql.table.PostgresqlTable;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlTable;
 //import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 //import cn.oyzh.event.Event;
 //

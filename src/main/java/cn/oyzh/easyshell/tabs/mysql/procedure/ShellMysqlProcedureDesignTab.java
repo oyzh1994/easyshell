@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.mysql.procedure;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.mysql.procedure.MysqlProcedure;
+import cn.oyzh.easyshell.mysql.object.MysqlProcedure;
 import cn.oyzh.easyshell.tabs.mysql.ShellMysqlBaseTab;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;

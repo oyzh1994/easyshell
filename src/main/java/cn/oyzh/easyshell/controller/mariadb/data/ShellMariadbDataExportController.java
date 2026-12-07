@@ -13,7 +13,7 @@
 //import cn.oyzh.easyshell.fx.db.ShellDBDatabaseComboBox;
 //import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 //import cn.oyzh.easyshell.mariadb.column.MariadbSelectColumnParam;
-//import cn.oyzh.easyshell.mariadb.table.MariadbTable;
+//import cn.oyzh.easyshell.mariadb.object.MariadbTable;
 //import cn.oyzh.fx.db.data.ui.DBDataDateTextFiled;
 //import cn.oyzh.fx.db.data.ui.DBDataFieldSeparatorComboBox;
 //import cn.oyzh.fx.db.data.ui.DBDataRecordSeparatorComboBox;

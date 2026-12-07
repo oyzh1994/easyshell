@@ -6,8 +6,8 @@ import cn.oyzh.easyshell.controller.postgresql.schema.ShellPostgresqlSchemaAddCo
 import cn.oyzh.easyshell.controller.postgresql.schema.ShellPostgresqlSchemaUpdateController;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
-import cn.oyzh.easyshell.postgresql.database.PostgresqlDatabase;
-import cn.oyzh.easyshell.postgresql.schema.PostgresqlSchema;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlDatabase;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlSchema;
 import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.trees.postgresql.database.ShellPostgresqlDatabaseTreeItem;

@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.data.h2.dto;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.h2.table.H2Table;
+import cn.oyzh.easyshell.h2.object.H2Table;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.fx.gui.text.field.ChooseFileTextField;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;

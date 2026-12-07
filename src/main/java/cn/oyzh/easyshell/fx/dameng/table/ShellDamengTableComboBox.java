@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.fx.dameng.table;
 //
 //import cn.oyzh.easyshell.dameng.ShellDamengClient;
-//import cn.oyzh.easyshell.dameng.table.DamengTable;
+//import cn.oyzh.easyshell.dameng.object.DamengTable;
 //import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 //
 //import java.util.List;

@@ -2,7 +2,7 @@
 //package cn.oyzh.easyshell.popups.oracle;
 //
 //import cn.oyzh.common.util.CollectionUtil;
-//import cn.oyzh.easyshell.oracle.column.OracleColumn;
+//import cn.oyzh.easyshell.oracle.object.OracleColumn;
 //import cn.oyzh.easyshell.util.oracle.ShellOracleNodeUtil;
 //import cn.oyzh.fx.gui.text.field.NumberTextField;
 //import cn.oyzh.fx.plus.FXConst;

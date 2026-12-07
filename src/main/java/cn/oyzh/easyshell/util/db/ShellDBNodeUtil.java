@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.util.db;
 
-import cn.oyzh.easyshell.h2.column.H2Column;
-import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
+import cn.oyzh.easyshell.h2.object.H2Column;
+import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.plus.controls.label.FXLabel;

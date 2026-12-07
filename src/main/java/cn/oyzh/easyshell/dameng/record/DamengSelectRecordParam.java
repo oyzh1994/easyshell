@@ -2,7 +2,7 @@
 // 原实现整体保留为注释，仅作历史参考，不再参与编译。
 // package cn.oyzh.easyshell.dameng.record;
 //
-// import cn.oyzh.easyshell.dameng.column.DamengColumn;
+// import cn.oyzh.easyshell.dameng.object.DamengColumn;
 //
 // import java.util.List;
 //

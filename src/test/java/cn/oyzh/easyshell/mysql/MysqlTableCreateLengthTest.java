@@ -2,9 +2,9 @@ package cn.oyzh.easyshell.mysql;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.fx.db.column.DBColumns;
 
-import cn.oyzh.easyshell.mysql.column.MysqlColumn;
+import cn.oyzh.easyshell.mysql.object.MysqlColumn;
 import cn.oyzh.easyshell.mysql.generator.table.MysqlTableCreateSqlGenerator;
-import cn.oyzh.easyshell.mysql.table.MysqlTable;
+import cn.oyzh.easyshell.mysql.object.MysqlTable;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlColumnUtil;
 import org.junit.Before;
 import org.junit.Test;

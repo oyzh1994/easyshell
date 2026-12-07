@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.event.dameng.table;
 //
-//import cn.oyzh.easyshell.dameng.table.DamengTable;
+//import cn.oyzh.easyshell.dameng.object.DamengTable;
 //import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 //import cn.oyzh.event.Event;
 //

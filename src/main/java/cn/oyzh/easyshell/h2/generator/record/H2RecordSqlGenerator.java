@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.h2.generator.record;
 
 import cn.oyzh.common.util.CollectionUtil;
-import cn.oyzh.easyshell.h2.column.H2Column;
+import cn.oyzh.easyshell.h2.object.H2Column;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.easyshell.util.h2.ShellH2ColumnUtil;
 

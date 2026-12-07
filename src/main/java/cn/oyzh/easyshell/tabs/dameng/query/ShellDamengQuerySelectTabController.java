@@ -1,11 +1,11 @@
 //package cn.oyzh.easyshell.tabs.dameng.query;
 //
 //import cn.oyzh.common.util.TextUtil;
-//import cn.oyzh.easyshell.dameng.column.DamengColumn;
+//import cn.oyzh.easyshell.dameng.object.DamengColumn;
 //import cn.oyzh.easyshell.dameng.record.DBRecordDeleteParam<?>;
 //import cn.oyzh.easyshell.dameng.record.DBRecordInsertParam<?>;
-//import cn.oyzh.easyshell.dameng.record.DamengRecord;
-//import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
+//import cn.oyzh.easyshell.dameng.object.DamengRecord;
+//import cn.oyzh.easyshell.dameng.object.DamengRecordPrimaryKey;
 //import cn.oyzh.easyshell.dameng.record.DBRecordUpdateParam<?>;
 //import cn.oyzh.easyshell.data.dameng.dto.ShellDamengDataExportTable;
 //import cn.oyzh.easyshell.db.param.DBRecordSelectParam;

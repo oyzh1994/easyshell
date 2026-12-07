@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.trees.db2.root;
 
 import cn.oyzh.easyshell.db2.ShellDb2Client;
-import cn.oyzh.easyshell.db2.database.Db2Database;
+import cn.oyzh.easyshell.db2.object.Db2Database;
 import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBRootTreeItemValue;

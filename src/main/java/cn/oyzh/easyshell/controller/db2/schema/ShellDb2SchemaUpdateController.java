@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.controller.db2.schema;
 
 import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaEventUtil;
-import cn.oyzh.easyshell.db2.schema.Db2Schema;
+import cn.oyzh.easyshell.db2.object.Db2Schema;
 import cn.oyzh.easyshell.trees.db2.database.ShellDb2DatabaseTreeItem;
 import cn.oyzh.fx.gui.text.field.ReadOnlyTextField;
 import cn.oyzh.fx.gui.text.field.PasswordTextField;

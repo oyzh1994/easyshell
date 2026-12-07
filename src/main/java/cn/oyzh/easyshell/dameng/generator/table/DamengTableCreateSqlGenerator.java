@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.dameng.generator.table;
 
 import cn.oyzh.fx.db.param.DBTableCreateParam;
-import cn.oyzh.easyshell.dameng.index.DamengIndex;
+import cn.oyzh.easyshell.dameng.object.DamengIndex;
 import cn.oyzh.fx.db.check.DBCheck;
 import cn.oyzh.fx.db.check.DBChecks;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -13,7 +13,7 @@ import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.trigger.DBTriggers;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.dameng.table.DamengTable;
+import cn.oyzh.easyshell.dameng.object.DamengTable;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.object.DBObjectList;

@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.fx.mysql;
 //
-//import cn.oyzh.easyshell.mysql.column.MysqlColumn;
+//import cn.oyzh.easyshell.mysql.object.MysqlColumn;
 //import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 //import cn.oyzh.i18n.I18nResourceBundle;
 //import javafx.util.StringConverter;

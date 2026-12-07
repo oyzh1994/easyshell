@@ -6,7 +6,7 @@
 // import cn.oyzh.easyshell.event.db.view.ShellDBViewEventUtil;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 // import cn.oyzh.easyshell.dameng.ShellDamengClient;
-// import cn.oyzh.easyshell.dameng.view.DamengView;
+// import cn.oyzh.easyshell.dameng.object.DamengView;
 // import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
 // import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 // import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;

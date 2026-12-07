@@ -4,7 +4,7 @@
 //
 // import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 // import cn.oyzh.easyshell.mysql.ShellMysqlClient;
-// import cn.oyzh.easyshell.mysql.procedure.MysqlProcedure;
+// import cn.oyzh.easyshell.mysql.object.MysqlProcedure;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
 // import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 // import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;

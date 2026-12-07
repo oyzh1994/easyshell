@@ -3,7 +3,7 @@
 //import cn.oyzh.common.util.CollectionUtil;
 //import cn.oyzh.easyshell.fx.db.ShellDBColumnListView;
 //import cn.oyzh.easyshell.popups.db.ShellDBColumnFieldPopupController;
-//import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
 //import cn.oyzh.fx.gui.text.field.ChooseTextField;
 //import cn.oyzh.fx.plus.window.PopupAdapter;
 //import cn.oyzh.fx.plus.window.PopupManager;

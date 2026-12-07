@@ -4,7 +4,7 @@ import cn.oyzh.easyshell.event.db.view.ShellDBViewEventUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.query.h2.ShellH2QueryEditor;
 import cn.oyzh.easyshell.h2.generator.view.H2ViewCreateSqlGenerator;
-import cn.oyzh.easyshell.h2.view.H2View;
+import cn.oyzh.easyshell.h2.object.H2View;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.fx.db.param.DBViewCreateParam;

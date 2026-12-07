@@ -2,9 +2,9 @@ package cn.oyzh.easyshell.query.mysql;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.mysql.ShellMysqlHelper;
-import cn.oyzh.easyshell.mysql.column.MysqlColumn;
+import cn.oyzh.easyshell.mysql.object.MysqlColumn;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.easyshell.mysql.record.MysqlRecord;
+import cn.oyzh.easyshell.mysql.object.MysqlRecord;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlDataUtil;
 import cn.oyzh.fx.db.query.DBExecuteResult;
 import cn.oyzh.fx.db.query.DBQuerySource;

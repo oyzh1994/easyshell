@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.trees;
 
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
-import cn.oyzh.easyshell.oracle.schema.OracleSchema;
-import cn.oyzh.easyshell.oracle.table.OracleTable;
+import cn.oyzh.easyshell.oracle.object.OracleSchema;
+import cn.oyzh.easyshell.oracle.object.OracleTable;
 import cn.oyzh.easyshell.trees.oracle.ShellOracleTreeView;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;

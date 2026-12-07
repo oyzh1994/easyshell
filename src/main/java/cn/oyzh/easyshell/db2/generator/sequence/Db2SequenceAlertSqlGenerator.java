@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.db2.generator.sequence;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.db2.sequence.Db2Sequence;
+import cn.oyzh.easyshell.db2.object.Db2Sequence;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBSequenceAlertParam;

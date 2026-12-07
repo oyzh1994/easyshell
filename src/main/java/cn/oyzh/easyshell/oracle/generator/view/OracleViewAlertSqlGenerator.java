@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.oracle.generator.view;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleHelper;
-import cn.oyzh.easyshell.oracle.view.OracleView;
+import cn.oyzh.easyshell.oracle.object.OracleView;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBViewAlertParam;

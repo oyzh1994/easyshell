@@ -2,7 +2,7 @@
 //
 //import cn.oyzh.common.util.CollectionUtil;
 //import cn.oyzh.common.util.StringUtil;
-//import cn.oyzh.easyshell.mysql.column.MysqlColumn;
+//import cn.oyzh.easyshell.mysql.object.MysqlColumn;
 //
 //import java.util.Collection;
 //import java.util.Collections;

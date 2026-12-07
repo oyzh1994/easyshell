@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.util.sqlite;
 
-import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
-import cn.oyzh.easyshell.sqlite.record.SQLiteRecordProperty;
+import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
+import cn.oyzh.easyshell.sqlite.object.SQLiteRecordProperty;
 import cn.oyzh.fx.db.util.DBNodeUtil;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;

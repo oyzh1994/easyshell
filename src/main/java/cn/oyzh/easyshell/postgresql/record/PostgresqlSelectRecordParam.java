@@ -2,7 +2,7 @@
 // 原实现整体保留为注释，仅作历史参考，不再参与编译。
 // package cn.oyzh.easyshell.postgresql.record;
 //
-// import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
+// import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 //
 // import java.util.List;
 //

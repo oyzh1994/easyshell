@@ -3,7 +3,7 @@
 //package cn.oyzh.easyshell.controller.sqlite.function;
 //
 //import cn.oyzh.common.util.StringUtil;
-//import cn.oyzh.easyshell.sqlite.function.SQLiteFunction;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteFunction;
 //import cn.oyzh.easyshell.sqlite.generator.function.SQLiteFunctionCreateSqlGenerator;
 //import cn.oyzh.easyshell.trees.sqlite.function.ShellSqliteFunctionTreeItem;
 //import cn.oyzh.fx.editor.incubator.Editor;

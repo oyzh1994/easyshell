@@ -8,7 +8,7 @@
 //import cn.oyzh.common.util.StringUtil;
 //import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 //import cn.oyzh.easyshell.postgresql.column.PostgresqlSelectColumnParam;
-//import cn.oyzh.easyshell.postgresql.table.PostgresqlTable;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlTable;
 //import cn.oyzh.easyshell.data.postgresql.dto.ShellPostgresqlDataExportTable;
 //import cn.oyzh.easyshell.data.postgresql.handler.ShellPostgresqlDataExportHandler;
 //import cn.oyzh.easyshell.data.postgresql.ui.ShellPostgresqlDataExportColumnListView;

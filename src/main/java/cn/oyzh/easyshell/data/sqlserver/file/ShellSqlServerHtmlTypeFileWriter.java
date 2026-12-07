@@ -2,7 +2,7 @@ import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.data.sqlserver.file;
 
 //import cn.oyzh.common.file.LineFileWriter;
-//import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
 //import cn.oyzh.easyshell.sqlserver.column.DBColumns<SqlServerColumn>;
 //import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 

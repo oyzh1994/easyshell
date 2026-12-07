@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.popups.oracle;
 //
-//import cn.oyzh.easyshell.oracle.column.OracleColumn;
-//import cn.oyzh.easyshell.oracle.record.OracleRecordFilter;
+//import cn.oyzh.easyshell.oracle.object.OracleColumn;
+//import cn.oyzh.easyshell.oracle.object.OracleRecordFilter;
 //import cn.oyzh.easyshell.trees.oracle.view.ShellOracleViewTreeItem;
 //import cn.oyzh.fx.plus.FXConst;
 //import cn.oyzh.fx.plus.controller.PopupController;

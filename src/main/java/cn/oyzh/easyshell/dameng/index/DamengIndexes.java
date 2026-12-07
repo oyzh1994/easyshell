@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.dameng.index;
 //
-//import cn.oyzh.easyshell.dameng.index.DamengIndex;
+//import cn.oyzh.easyshell.dameng.object.DamengIndex;
 //import cn.oyzh.fx.db.object.DBObjectList;
 //
 //import java.util.Collection;

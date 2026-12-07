@@ -4,7 +4,7 @@ import cn.oyzh.easyshell.controller.dameng.schema.ShellDamengSchemaAddController
 import cn.oyzh.easyshell.controller.dameng.schema.ShellDamengSchemaUpdateController;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
-import cn.oyzh.easyshell.dameng.schema.DamengSchema;
+import cn.oyzh.easyshell.dameng.object.DamengSchema;
 import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.trees.dameng.root.ShellDamengRootTreeItem;

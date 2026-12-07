@@ -5,7 +5,7 @@
 // import cn.oyzh.easyshell.event.db.function.ShellDBFunctionEventUtil;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 // import cn.oyzh.easyshell.mysql.ShellMysqlClient;
-// import cn.oyzh.easyshell.mysql.function.MysqlFunction;
+// import cn.oyzh.easyshell.mysql.object.MysqlFunction;
 // import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
 // import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 // import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;

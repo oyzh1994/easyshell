@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.controller.postgresql.database;
 
 import cn.oyzh.easyshell.event.db.database.ShellDBDatabaseEventUtil;
-import cn.oyzh.easyshell.postgresql.database.PostgresqlDatabase;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlDatabase;
 import cn.oyzh.easyshell.trees.postgresql.root.ShellPostgresqlRootTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;

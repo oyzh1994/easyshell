@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.util.dameng;
 
-import cn.oyzh.easyshell.dameng.column.DamengColumn;
+import cn.oyzh.easyshell.dameng.object.DamengColumn;
 import cn.oyzh.fx.db.util.DBNodeUtil;
 import cn.oyzh.fx.gui.text.field.ChooseFileTextField;
 import cn.oyzh.fx.gui.text.field.DecimalTextField;

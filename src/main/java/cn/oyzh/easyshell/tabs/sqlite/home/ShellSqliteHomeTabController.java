@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.tabs.sqlite.home;
 
 import cn.oyzh.common.util.NumberUtil;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
-import cn.oyzh.easyshell.sqlite.database.SQLiteDatabase;
+import cn.oyzh.easyshell.sqlite.object.SQLiteDatabase;
 import cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTabPane;
 import cn.oyzh.fx.gui.tabs.RichTabController;
 import cn.oyzh.fx.plus.controls.label.FXLabel;

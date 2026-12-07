@@ -3,8 +3,8 @@
 //
 //import cn.oyzh.common.util.CollectionUtil;
 //import cn.oyzh.common.util.StringUtil;
-//import cn.oyzh.easyshell.dameng.column.DamengColumn;
-//import cn.oyzh.easyshell.dameng.index.DamengIndex;
+//import cn.oyzh.easyshell.dameng.object.DamengColumn;
+//import cn.oyzh.easyshell.dameng.object.DamengIndex;
 //import cn.oyzh.fx.db.index.DBIndexColumn;
 //import cn.oyzh.fx.plus.controls.box.FXHBox;
 //import cn.oyzh.fx.plus.controls.combo.FXComboBox;

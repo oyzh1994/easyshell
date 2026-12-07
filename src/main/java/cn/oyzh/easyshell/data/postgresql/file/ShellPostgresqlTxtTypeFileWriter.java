@@ -1,7 +1,7 @@
 import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.data.postgresql.file;
 
-//import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 //import DBColumns<PostgresqlColumn>;
 //import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 //import cn.oyzh.store.file.CsvFileWriter;

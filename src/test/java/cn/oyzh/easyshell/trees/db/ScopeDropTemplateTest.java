@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.trees.db;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.h2.ShellH2Client;
-import cn.oyzh.easyshell.h2.schema.H2Schema;
+import cn.oyzh.easyshell.h2.object.H2Schema;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.trees.h2.ShellH2TreeView;

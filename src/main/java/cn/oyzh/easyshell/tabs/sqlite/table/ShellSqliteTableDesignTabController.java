@@ -1,18 +1,18 @@
 package cn.oyzh.easyshell.tabs.sqlite.table;
 
-import cn.oyzh.easyshell.sqlite.foreignKey.SQLiteForeignKey;
-import cn.oyzh.easyshell.sqlite.check.SQLiteCheck;
+import cn.oyzh.easyshell.sqlite.object.SQLiteForeignKey;
+import cn.oyzh.easyshell.sqlite.object.SQLiteCheck;
 import cn.oyzh.easyshell.db.ShellDBModelUtil;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
-import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
-import cn.oyzh.easyshell.sqlite.column.SQLiteColumnDefinitionParser;
+import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
+import cn.oyzh.easyshell.sqlite.object.SQLiteColumnDefinitionParser;
 import cn.oyzh.easyshell.sqlite.generator.table.SQLiteTableCreateSqlGenerator;
-import cn.oyzh.easyshell.sqlite.index.SQLiteIndex;
-import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
-import cn.oyzh.easyshell.sqlite.trigger.SQLiteTrigger;
+import cn.oyzh.easyshell.sqlite.object.SQLiteIndex;
+import cn.oyzh.easyshell.sqlite.object.SQLiteTable;
+import cn.oyzh.easyshell.sqlite.object.SQLiteTrigger;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.index.DBIndex;

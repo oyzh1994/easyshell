@@ -5,7 +5,7 @@
 // import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureEventUtil;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
 // import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
-// import cn.oyzh.easyshell.sqlserver.procedure.SqlServerProcedure;
+// import cn.oyzh.easyshell.sqlserver.object.SqlServerProcedure;
 // import cn.oyzh.easyshell.trees.db.group.ShellDBProcedureGroupTreeItem;
 // import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 // import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;

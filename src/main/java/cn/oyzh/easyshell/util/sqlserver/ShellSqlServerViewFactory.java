@@ -6,8 +6,8 @@ import cn.oyzh.easyshell.controller.sqlserver.schema.ShellSqlServerSchemaAddCont
 import cn.oyzh.easyshell.controller.sqlserver.schema.ShellSqlServerSchemaUpdateController;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
-import cn.oyzh.easyshell.sqlserver.database.SqlServerDatabase;
-import cn.oyzh.easyshell.sqlserver.schema.SqlServerSchema;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerDatabase;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerSchema;
 import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.trees.sqlserver.database.ShellSqlServerDatabaseTreeItem;

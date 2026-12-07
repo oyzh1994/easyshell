@@ -4,7 +4,7 @@ import cn.oyzh.easyshell.controller.oracle.schema.ShellOracleSchemaAddController
 import cn.oyzh.easyshell.controller.oracle.schema.ShellOracleSchemaUpdateController;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
-import cn.oyzh.easyshell.oracle.schema.OracleSchema;
+import cn.oyzh.easyshell.oracle.object.OracleSchema;
 import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.trees.oracle.root.ShellOracleRootTreeItem;

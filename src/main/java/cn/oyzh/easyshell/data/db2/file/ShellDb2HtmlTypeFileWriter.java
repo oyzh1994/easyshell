@@ -2,7 +2,7 @@ import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.data.db2.file;
 
 //import cn.oyzh.common.file.LineFileWriter;
-//import cn.oyzh.easyshell.db2.column.Db2Column;
+//import cn.oyzh.easyshell.db2.object.Db2Column;
 //import DBColumns<Db2Column>;
 //import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 

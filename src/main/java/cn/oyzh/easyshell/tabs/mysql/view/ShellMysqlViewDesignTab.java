@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.mysql.view;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.mysql.view.MysqlView;
+import cn.oyzh.easyshell.mysql.object.MysqlView;
 import cn.oyzh.easyshell.tabs.mysql.ShellMysqlBaseTab;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.fx.gui.svg.glyph.EditSVGGlyph;

@@ -1,8 +1,8 @@
 //package cn.oyzh.easyshell.data.oracle.dto;
 
 //import cn.oyzh.common.util.CollectionUtil;
-//import cn.oyzh.easyshell.oracle.column.OracleColumn;
-//import cn.oyzh.easyshell.oracle.record.OracleRecord;
+//import cn.oyzh.easyshell.oracle.object.OracleColumn;
+//import cn.oyzh.easyshell.oracle.object.OracleRecord;
 //import cn.oyzh.fx.db.DBName;
 //import cn.oyzh.fx.gui.text.field.SaveFileTextField;
 //import cn.oyzh.fx.plus.chooser.FXChooserHelper;

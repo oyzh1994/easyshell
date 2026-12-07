@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.db2.generator.view;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Helper;
-import cn.oyzh.easyshell.db2.view.Db2View;
+import cn.oyzh.easyshell.db2.object.Db2View;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBViewAlertParam;

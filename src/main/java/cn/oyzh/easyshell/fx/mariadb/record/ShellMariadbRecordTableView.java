@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.fx.mariadb.record;
 //
-//import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
+//import cn.oyzh.easyshell.mariadb.object.MariadbRecord;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 //
 ///**

@@ -4,7 +4,7 @@ import cn.oyzh.fx.db.column.DBColumns;
 //import cn.oyzh.common.file.LineFileWriter;
 //import cn.oyzh.common.json.JSONUtil;
 //import cn.oyzh.common.util.IOUtil;
-//import cn.oyzh.easyshell.db2.column.Db2Column;
+//import cn.oyzh.easyshell.db2.object.Db2Column;
 //import DBColumns<Db2Column>;
 //import cn.oyzh.easyshell.util.db2.ShellDb2DataUtil;
 //import cn.oyzh.fx.db.data.dto.DBDataExportConfig;

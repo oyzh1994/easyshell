@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.postgresql;
 
-import cn.oyzh.easyshell.dameng.routine.DamengRoutineParam;
-import cn.oyzh.easyshell.postgresql.routine.PostgresqlRoutineParam;
+import cn.oyzh.easyshell.dameng.object.DamengRoutineParam;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlRoutineParam;
 import org.junit.Test;
 
 import static org.junit.Assert.assertFalse;

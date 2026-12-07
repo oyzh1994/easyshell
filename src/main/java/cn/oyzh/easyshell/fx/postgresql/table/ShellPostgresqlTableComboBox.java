@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.fx.postgresql.table;
 //
 //import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
-//import cn.oyzh.easyshell.postgresql.table.PostgresqlTable;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlTable;
 //import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 //
 //import java.util.List;

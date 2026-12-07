@@ -1,9 +1,9 @@
 //package cn.oyzh.easyshell.tabs.oracle.query;
 //
 //import cn.oyzh.common.util.TextUtil;
-//import cn.oyzh.easyshell.oracle.column.OracleColumn;
+//import cn.oyzh.easyshell.oracle.object.OracleColumn;
 //import cn.oyzh.easyshell.query.oracle.ShellOracleExplainResult;
-//import cn.oyzh.easyshell.oracle.record.OracleRecord;
+//import cn.oyzh.easyshell.oracle.object.OracleRecord;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 //import cn.oyzh.fx.db.ui.DBStatusColumn;

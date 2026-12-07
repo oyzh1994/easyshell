@@ -2,7 +2,7 @@
 //package cn.oyzh.easyshell.popups.h2;
 //
 //import cn.oyzh.easyshell.fx.h2.table.ShellH2IndexColumnListView;
-//import cn.oyzh.easyshell.h2.column.H2Column;
+//import cn.oyzh.easyshell.h2.object.H2Column;
 //import cn.oyzh.fx.plus.FXConst;
 //import cn.oyzh.fx.plus.controller.PopupController;
 //import cn.oyzh.fx.plus.information.MessageBox;

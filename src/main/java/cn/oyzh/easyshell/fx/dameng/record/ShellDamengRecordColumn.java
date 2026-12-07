@@ -1,8 +1,8 @@
 //package cn.oyzh.easyshell.fx.dameng.record;
 //
 //import cn.oyzh.easyshell.fx.record.ShellRecordColumn;
-//import cn.oyzh.easyshell.dameng.column.DamengColumn;
-//import cn.oyzh.easyshell.dameng.record.DamengRecord;
+//import cn.oyzh.easyshell.dameng.object.DamengColumn;
+//import cn.oyzh.easyshell.dameng.object.DamengRecord;
 //import cn.oyzh.easyshell.popups.db.ShellDBFieldInfoPopupController;
 //import cn.oyzh.easyshell.util.dameng.ShellDamengNodeUtil;
 //import cn.oyzh.fx.plus.mouse.MouseUtil;

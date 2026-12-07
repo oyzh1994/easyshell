@@ -3,8 +3,8 @@
 //import cn.oyzh.easyshell.fx.record.ShellRecordColumn;
 //import cn.oyzh.easyshell.popups.db.ShellDBFieldInfoPopupController;
 //import cn.oyzh.easyshell.util.h2.ShellH2NodeUtil;
-//import cn.oyzh.easyshell.h2.column.H2Column;
-//import cn.oyzh.easyshell.h2.record.H2Record;
+//import cn.oyzh.easyshell.h2.object.H2Column;
+//import cn.oyzh.easyshell.h2.object.H2Record;
 //import cn.oyzh.fx.plus.mouse.MouseUtil;
 //import cn.oyzh.fx.plus.window.PopupAdapter;
 //import cn.oyzh.fx.plus.window.PopupManager;

@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.postgresql.generator.procedure;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.postgresql.procedure.PostgresqlProcedure;
-import cn.oyzh.easyshell.postgresql.routine.PostgresqlRoutineParam;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlProcedure;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlRoutineParam;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;

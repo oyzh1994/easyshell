@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.fx.db.record;
 
-import cn.oyzh.easyshell.dameng.record.DamengRecord;
+import cn.oyzh.easyshell.dameng.object.DamengRecord;
 import cn.oyzh.fx.db.record.DBRecord;
 import cn.oyzh.fx.plus.controls.table.FXTableRow;
 

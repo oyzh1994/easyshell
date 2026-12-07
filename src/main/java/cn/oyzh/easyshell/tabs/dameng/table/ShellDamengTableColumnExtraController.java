@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.tabs.dameng.table;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
-import cn.oyzh.easyshell.dameng.column.DamengColumn;
+import cn.oyzh.easyshell.dameng.object.DamengColumn;
 import cn.oyzh.easyshell.fx.db.ShellDBColumnKindComboBox;
 import cn.oyzh.easyshell.fx.db.record.ShellDBAoutoIncrementTypeComboBox;
 import cn.oyzh.fx.db.DBDialect;

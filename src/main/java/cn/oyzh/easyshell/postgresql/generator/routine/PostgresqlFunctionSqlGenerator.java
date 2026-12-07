@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.postgresql.generator.routine;
 
-import cn.oyzh.easyshell.postgresql.function.PostgresqlFunction;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlFunction;
 import cn.oyzh.easyshell.postgresql.generator.function.PostgresqlFunctionCreateSqlGenerator;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;

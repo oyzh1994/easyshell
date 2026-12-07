@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.db.data.adapter;
 
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
-import cn.oyzh.easyshell.dameng.schema.DamengSchema;
+import cn.oyzh.easyshell.dameng.object.DamengSchema;
 import cn.oyzh.easyshell.data.dameng.handler.ShellDamengDataDumpHandler;
 import cn.oyzh.easyshell.data.dameng.handler.ShellDamengDataExportHandler;
 import cn.oyzh.easyshell.data.dameng.handler.ShellDamengDataImportHandler;

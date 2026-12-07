@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.postgresql;
 
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordFilter;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlRecordFilter;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.condition.DBBetweenCondition;
 import cn.oyzh.fx.db.condition.DBContainsCondition;

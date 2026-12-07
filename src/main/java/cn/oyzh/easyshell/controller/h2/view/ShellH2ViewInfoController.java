@@ -2,7 +2,7 @@
 // 原实现整体保留为注释，仅作历史参考，不再参与编译。
 //package cn.oyzh.easyshell.controller.h2.view;
 //
-//import cn.oyzh.easyshell.h2.view.H2View;
+//import cn.oyzh.easyshell.h2.object.H2View;
 //import cn.oyzh.easyshell.trees.h2.view.ShellH2ViewTreeItem;
 //import cn.oyzh.fx.editor.incubator.Editor;
 //import cn.oyzh.fx.gui.text.area.ReadOnlyTextArea;

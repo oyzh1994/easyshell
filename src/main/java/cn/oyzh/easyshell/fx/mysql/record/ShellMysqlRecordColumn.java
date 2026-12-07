@@ -1,8 +1,8 @@
 //package cn.oyzh.easyshell.fx.mysql.record;
 //
 //import cn.oyzh.easyshell.fx.record.ShellRecordColumn;
-//import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-//import cn.oyzh.easyshell.mysql.record.MysqlRecord;
+//import cn.oyzh.easyshell.mysql.object.MysqlColumn;
+//import cn.oyzh.easyshell.mysql.object.MysqlRecord;
 //import cn.oyzh.easyshell.popups.db.ShellDBFieldInfoPopupController;
 //import cn.oyzh.easyshell.util.mysql.ShellMysqlNodeUtil;
 //import cn.oyzh.fx.plus.mouse.MouseUtil;

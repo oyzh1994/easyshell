@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.db2.procedure;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.db2.procedure.Db2Procedure;
+import cn.oyzh.easyshell.db2.object.Db2Procedure;
 import cn.oyzh.easyshell.tabs.db2.ShellDb2BaseTab;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;

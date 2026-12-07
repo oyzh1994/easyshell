@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.fx.mysql.table;
 //
 //import cn.oyzh.common.util.StringUtil;
-//import cn.oyzh.easyshell.mysql.column.MysqlColumn;
+//import cn.oyzh.easyshell.mysql.object.MysqlColumn;
 //import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 //import cn.oyzh.fx.plus.converter.SimpleStringConverter;
 //

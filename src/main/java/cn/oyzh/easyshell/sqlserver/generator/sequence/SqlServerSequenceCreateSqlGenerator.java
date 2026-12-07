@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.sqlserver.generator.sequence;
 
-import cn.oyzh.easyshell.sqlserver.sequence.SqlServerSequence;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerSequence;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;

@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.fx.db2;
 //
-//import cn.oyzh.easyshell.db2.column.Db2Column;
+//import cn.oyzh.easyshell.db2.object.Db2Column;
 //import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 //import cn.oyzh.i18n.I18nResourceBundle;
 //import javafx.util.StringConverter;

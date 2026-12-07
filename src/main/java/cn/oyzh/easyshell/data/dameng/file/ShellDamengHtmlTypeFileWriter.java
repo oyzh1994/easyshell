@@ -2,7 +2,7 @@ import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.data.dameng.file;
 
 //import cn.oyzh.common.file.LineFileWriter;
-//import cn.oyzh.easyshell.dameng.column.DamengColumn;
+//import cn.oyzh.easyshell.dameng.object.DamengColumn;
 //import DBColumns<DamengColumn>;
 //import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 

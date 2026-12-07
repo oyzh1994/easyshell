@@ -6,11 +6,11 @@
 //import cn.oyzh.easyshell.domain.ShellQuery;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
-//import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
+//import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
 //import cn.oyzh.easyshell.mariadb.record.DBRecordDeleteParam<?>;
 //import cn.oyzh.easyshell.mariadb.record.DBRecordInsertParam<?>;
-//import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
-//import cn.oyzh.easyshell.mariadb.record.MariadbRecordPrimaryKey;
+//import cn.oyzh.easyshell.mariadb.object.MariadbRecord;
+//import cn.oyzh.easyshell.mariadb.object.MariadbRecordPrimaryKey;
 //import cn.oyzh.easyshell.mariadb.record.DBRecordUpdateParam<?>;
 //import cn.oyzh.easyshell.query.mariadb.ShellMariadbExecuteResult;
 //import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;

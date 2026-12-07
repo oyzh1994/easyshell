@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.fx.sqlite;
 
-import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
+import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
 import cn.oyzh.fx.plus.controls.table.FXTableView;
 import cn.oyzh.fx.plus.controls.table.FXTableColumn;
 import cn.oyzh.i18n.I18nHelper;

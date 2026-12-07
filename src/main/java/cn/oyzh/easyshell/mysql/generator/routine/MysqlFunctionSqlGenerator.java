@@ -3,8 +3,8 @@
 //import cn.oyzh.common.util.CollectionUtil;
 //import cn.oyzh.common.util.StringUtil;
 //import cn.oyzh.fx.db.DBDialect;
-//import cn.oyzh.easyshell.mysql.function.MysqlFunction;
-//import cn.oyzh.easyshell.mysql.routine.MysqlRoutineParam;
+//import cn.oyzh.easyshell.mysql.object.MysqlFunction;
+//import cn.oyzh.easyshell.mysql.object.MysqlRoutineParam;
 //import cn.oyzh.easyshell.util.mysql.ShellMysqlUtil;
 //
 //import java.util.List;

@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.tabs.oracle.table;
 //
 //import cn.oyzh.easyshell.oracle.ShellOracleClient;
-//import cn.oyzh.easyshell.oracle.record.OracleRecordFilter;
+//import cn.oyzh.easyshell.oracle.object.OracleRecordFilter;
 //import cn.oyzh.easyshell.tabs.oracle.ShellOracleBaseTab;
 //import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 //import cn.oyzh.easyshell.trees.oracle.table.ShellOracleTableTreeItem;

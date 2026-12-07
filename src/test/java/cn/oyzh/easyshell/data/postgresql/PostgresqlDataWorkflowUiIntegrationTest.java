@@ -14,11 +14,11 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
-import cn.oyzh.easyshell.postgresql.function.PostgresqlFunction;
-import cn.oyzh.easyshell.postgresql.procedure.PostgresqlProcedure;
-import cn.oyzh.easyshell.postgresql.routine.PostgresqlRoutineParam;
-import cn.oyzh.easyshell.postgresql.schema.PostgresqlSchema;
-import cn.oyzh.easyshell.postgresql.sequence.PostgresqlSequence;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlFunction;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlProcedure;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlRoutineParam;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlSchema;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlSequence;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.index.DBIndex;
@@ -589,7 +589,7 @@ public class PostgresqlDataWorkflowUiIntegrationTest {
         assertEquals("ok", client.queryString(DATABASE, SCHEMA,
                 "SELECT feel::text FROM " + qualified("t_mood_life")));
         client.executeSqlSimple(DATABASE, SCHEMA, "DROP TABLE " + qualified("t_mood_life"));
-        client.dropType(client.<cn.oyzh.easyshell.postgresql.type.PostgresqlTypeDefinition>selectTypes(
+        client.dropType(client.<cn.oyzh.easyshell.postgresql.object.PostgresqlTypeDefinition>selectTypes(
                         new cn.oyzh.fx.db.param.DBTypeSelectParam(DATABASE, SCHEMA)).stream()
                 .filter(item -> "mood_life".equalsIgnoreCase(item.getName()))
                 .findFirst()

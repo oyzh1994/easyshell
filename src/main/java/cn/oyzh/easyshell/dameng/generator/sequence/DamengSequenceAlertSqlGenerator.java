@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.dameng.generator.sequence;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.dameng.sequence.DamengSequence;
+import cn.oyzh.easyshell.dameng.object.DamengSequence;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBSequenceAlertParam;

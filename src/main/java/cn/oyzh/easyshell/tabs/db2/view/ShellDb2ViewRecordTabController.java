@@ -3,11 +3,11 @@ import cn.oyzh.fx.db.column.DBColumns;
 //
 //import cn.oyzh.common.dto.Paging;
 //import cn.oyzh.common.util.CollectionUtil;
-//import cn.oyzh.easyshell.db2.column.Db2Column;
+//import cn.oyzh.easyshell.db2.object.Db2Column;
 //import DBColumns<Db2Column>;
-//import cn.oyzh.easyshell.db2.record.Db2Record;
-//import cn.oyzh.easyshell.db2.record.Db2RecordFilter;
-//import cn.oyzh.easyshell.db2.record.Db2RecordPrimaryKey;
+//import cn.oyzh.easyshell.db2.object.Db2Record;
+//import cn.oyzh.easyshell.db2.object.Db2RecordFilter;
+//import cn.oyzh.easyshell.db2.object.Db2RecordPrimaryKey;
 //import cn.oyzh.easyshell.domain.ShellSetting;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;

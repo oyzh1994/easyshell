@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.fx.oracle.table;
 //
 //import cn.oyzh.easyshell.oracle.ShellOracleClient;
-//import cn.oyzh.easyshell.oracle.table.OracleTable;
+//import cn.oyzh.easyshell.oracle.object.OracleTable;
 //import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 //
 //import java.util.List;

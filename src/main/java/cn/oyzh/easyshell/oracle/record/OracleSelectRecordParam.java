@@ -2,7 +2,7 @@
 // 原实现整体保留为注释，仅作历史参考，不再参与编译。
 // package cn.oyzh.easyshell.oracle.record;
 //
-// import cn.oyzh.easyshell.oracle.column.OracleColumn;
+// import cn.oyzh.easyshell.oracle.object.OracleColumn;
 //
 // import java.util.List;
 //

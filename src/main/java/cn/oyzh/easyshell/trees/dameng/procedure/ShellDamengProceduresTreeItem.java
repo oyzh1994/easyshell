@@ -5,7 +5,7 @@
 // import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureEventUtil;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
 // import cn.oyzh.easyshell.dameng.ShellDamengClient;
-// import cn.oyzh.easyshell.dameng.procedure.DamengProcedure;
+// import cn.oyzh.easyshell.dameng.object.DamengProcedure;
 // import cn.oyzh.easyshell.trees.db.group.ShellDBProcedureGroupTreeItem;
 // import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 // import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;

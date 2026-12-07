@@ -1,8 +1,8 @@
 // 已停用：对应弹窗已统一到 cn.oyzh.easyshell.popups.db 下的 ShellDB 弹窗控制器，原实现整体保留为注释，仅作历史参考，不再参与编译。
 //package cn.oyzh.easyshell.popups.sqlite;
 //
-//import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
-//import cn.oyzh.easyshell.sqlite.record.SQLiteRecordFilter;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteRecordFilter;
 //import cn.oyzh.easyshell.trees.sqlite.table.ShellSqliteTableTreeItem;
 //import cn.oyzh.easyshell.trees.sqlite.view.ShellSqliteViewTreeItem;
 //import cn.oyzh.fx.plus.FXConst;

@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.fx.sqlite.record;
 //
-//import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteRecord;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 //
 ///**

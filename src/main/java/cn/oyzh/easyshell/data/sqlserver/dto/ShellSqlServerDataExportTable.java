@@ -1,8 +1,8 @@
 //package cn.oyzh.easyshell.data.sqlserver.dto;
 
 //import cn.oyzh.common.util.CollectionUtil;
-//import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-//import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerRecord;
 //import cn.oyzh.fx.db.DBName;
 //import cn.oyzh.fx.gui.text.field.SaveFileTextField;
 //import cn.oyzh.fx.plus.chooser.FXChooserHelper;

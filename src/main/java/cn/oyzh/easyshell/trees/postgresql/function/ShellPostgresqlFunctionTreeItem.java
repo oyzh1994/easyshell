@@ -4,7 +4,7 @@
 //
 // import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 // import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
-// import cn.oyzh.easyshell.postgresql.function.PostgresqlFunction;
+// import cn.oyzh.easyshell.postgresql.object.PostgresqlFunction;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 // import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 // import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;

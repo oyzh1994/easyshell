@@ -11,8 +11,8 @@ import cn.oyzh.easyshell.fx.db.table.ShellDBIndexMethodComboBox;
 import cn.oyzh.easyshell.fx.db.table.ShellDBTriggerPolicyComboBox;
 import cn.oyzh.easyshell.fx.db.ShellDBColumnKindComboBox;
 import cn.oyzh.easyshell.internal.ShellPrototype;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-import cn.oyzh.easyshell.sqlserver.function.SqlServerFunction;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerFunction;
 import cn.oyzh.easyshell.sqlserver.generator.function.SqlServerFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.generator.function.SqlServerFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.generator.procedure.SqlServerProcedureAlertSqlGenerator;
@@ -20,14 +20,14 @@ import cn.oyzh.easyshell.sqlserver.generator.sequence.SqlServerSequenceCreateSql
 import cn.oyzh.easyshell.sqlserver.generator.table.SqlServerTableAlertSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.generator.table.SqlServerTableCreateSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.generator.view.SqlServerViewAlertSqlGenerator;
-import cn.oyzh.easyshell.sqlserver.procedure.SqlServerProcedure;
-import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
-import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordPrimaryKey;
-import cn.oyzh.easyshell.sqlserver.routine.SqlServerRoutineParam;
-import cn.oyzh.easyshell.sqlserver.sequence.SqlServerSequence;
-import cn.oyzh.easyshell.sqlserver.table.SqlServerTable;
-import cn.oyzh.easyshell.sqlserver.trigger.SqlServerTrigger;
-import cn.oyzh.easyshell.sqlserver.view.SqlServerView;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerProcedure;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerRecord;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerRecordPrimaryKey;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerRoutineParam;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerSequence;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerTable;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerTrigger;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerView;
 import cn.oyzh.easyshell.tabs.sqlserver.table.ShellSqlServerTableColumnExtraController;
 import cn.oyzh.easyshell.tabs.sqlserver.table.ShellSqlServerTableDesignTab;
 import cn.oyzh.easyshell.tabs.sqlserver.table.ShellSqlServerTableDesignTabController;
@@ -898,7 +898,7 @@ public class SqlServerDesignUiTest {
      * @return 获取到的节点
      */
     private static Node getNode(SqlServerRecord record, String columnName) {
-        return (Node) ((cn.oyzh.easyshell.sqlserver.record.SqlServerRecordProperty)
+        return (Node) ((cn.oyzh.easyshell.sqlserver.object.SqlServerRecordProperty)
                 record.getProperty(columnName)).getValue();
     }
 

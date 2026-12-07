@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.tabs.dameng.sequence;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.generator.sequence.DamengSequenceAlertSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.sequence.DamengSequenceCreateSqlGenerator;
-import cn.oyzh.easyshell.dameng.sequence.DamengSequence;
+import cn.oyzh.easyshell.dameng.object.DamengSequence;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.listener.DBStatusListener;

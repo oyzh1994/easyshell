@@ -2,7 +2,7 @@
 //package cn.oyzh.easyshell.popups.mysql;
 //
 //import cn.oyzh.easyshell.fx.mysql.table.ShellMysqlColumnListView;
-//import cn.oyzh.easyshell.mysql.column.MysqlColumn;
+//import cn.oyzh.easyshell.mysql.object.MysqlColumn;
 //import cn.oyzh.fx.plus.FXConst;
 //import cn.oyzh.fx.plus.controller.PopupController;
 //import cn.oyzh.fx.plus.information.MessageBox;

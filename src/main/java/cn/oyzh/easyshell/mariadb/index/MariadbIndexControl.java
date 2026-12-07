@@ -8,7 +8,7 @@
 //import cn.oyzh.easyshell.fx.db.table.ShellDBIndexMethodComboBox;
 //import cn.oyzh.fx.db.DBDialect;
 //
-//import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
+//import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
 //import cn.oyzh.fx.gui.text.field.ClearableTextField;
 //import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 //import cn.oyzh.fx.plus.tableview.TableViewUtil;

@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.event.sqlserver.terminal;
 //
 //import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
-//import cn.oyzh.easyshell.sqlserver.schema.SqlServerSchema;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerSchema;
 //import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 //import cn.oyzh.event.Event;
 //

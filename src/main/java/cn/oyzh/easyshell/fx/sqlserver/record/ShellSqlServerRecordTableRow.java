@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.fx.sqlserver.record;
 //
-//import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerRecord;
 //import cn.oyzh.fx.plus.controls.table.FXTableRow;
 //
 ///**

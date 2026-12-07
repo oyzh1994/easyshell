@@ -1,9 +1,9 @@
 //package cn.oyzh.easyshell.tabs.dameng.query;
 //
 //import cn.oyzh.common.util.TextUtil;
-//import cn.oyzh.easyshell.dameng.column.DamengColumn;
+//import cn.oyzh.easyshell.dameng.object.DamengColumn;
 //import cn.oyzh.easyshell.query.dameng.ShellDamengExplainResult;
-//import cn.oyzh.easyshell.dameng.record.DamengRecord;
+//import cn.oyzh.easyshell.dameng.object.DamengRecord;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 //import cn.oyzh.fx.db.ui.DBStatusColumn;

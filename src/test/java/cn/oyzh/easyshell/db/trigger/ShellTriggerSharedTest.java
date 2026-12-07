@@ -316,13 +316,13 @@ public class ShellTriggerSharedTest {
     @Test
     public void allTriggerModelsImplementShellTrigger() {
         List<DBTrigger> triggers = List.of(
-                new cn.oyzh.easyshell.oracle.trigger.OracleTrigger(),
-                new cn.oyzh.easyshell.mysql.trigger.MysqlTrigger(),
-                new cn.oyzh.easyshell.mariadb.trigger.MariadbTrigger(),
-                new cn.oyzh.easyshell.postgresql.trigger.PostgresqlTrigger(),
-                new cn.oyzh.easyshell.sqlserver.trigger.SqlServerTrigger(),
-                new cn.oyzh.easyshell.dameng.trigger.DamengTrigger(),
-                new cn.oyzh.easyshell.sqlite.trigger.SQLiteTrigger()
+                new cn.oyzh.easyshell.oracle.object.OracleTrigger(),
+                new cn.oyzh.easyshell.mysql.object.MysqlTrigger(),
+                new cn.oyzh.easyshell.mariadb.object.MariadbTrigger(),
+                new cn.oyzh.easyshell.postgresql.object.PostgresqlTrigger(),
+                new cn.oyzh.easyshell.sqlserver.object.SqlServerTrigger(),
+                new cn.oyzh.easyshell.dameng.object.DamengTrigger(),
+                new cn.oyzh.easyshell.sqlite.object.SQLiteTrigger()
         );
         for (DBTrigger trigger : triggers) {
             assertTrue(trigger.getClass().getSimpleName(), trigger instanceof DBTrigger);

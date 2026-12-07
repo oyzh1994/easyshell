@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.postgresql.trigger;
 //
-//import cn.oyzh.easyshell.postgresql.trigger.PostgresqlTrigger;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlTrigger;
 //import cn.oyzh.fx.db.object.DBObjectList;
 //
 //import java.util.List;

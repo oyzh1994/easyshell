@@ -5,7 +5,7 @@
 // import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceEventUtil;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBSequenceTreeItem;
 // import cn.oyzh.easyshell.db2.ShellDb2Client;
-// import cn.oyzh.easyshell.db2.sequence.Db2Sequence;
+// import cn.oyzh.easyshell.db2.object.Db2Sequence;
 // import cn.oyzh.easyshell.trees.db.group.ShellDBSequenceGroupTreeItem;
 // import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 // import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;

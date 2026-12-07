@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.popups.postgresql;
 //
-//import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-//import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordFilter;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlRecordFilter;
 //import cn.oyzh.easyshell.trees.postgresql.table.ShellPostgresqlTableTreeItem;
 //import cn.oyzh.fx.plus.FXConst;
 //import cn.oyzh.fx.plus.controller.PopupController;

@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.event.oracle.schema;
 //
-//import cn.oyzh.easyshell.oracle.schema.OracleSchema;
+//import cn.oyzh.easyshell.oracle.object.OracleSchema;
 //import cn.oyzh.easyshell.trees.oracle.root.ShellOracleRootTreeItem;
 //import cn.oyzh.event.Event;
 //

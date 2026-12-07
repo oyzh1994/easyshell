@@ -3,11 +3,11 @@ import cn.oyzh.fx.db.column.DBColumns;
 //
 //import cn.oyzh.common.dto.Paging;
 //import cn.oyzh.common.util.CollectionUtil;
-//import cn.oyzh.easyshell.oracle.column.OracleColumn;
+//import cn.oyzh.easyshell.oracle.object.OracleColumn;
 //import DBColumns<OracleColumn>;
-//import cn.oyzh.easyshell.oracle.record.OracleRecord;
-//import cn.oyzh.easyshell.oracle.record.OracleRecordFilter;
-//import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
+//import cn.oyzh.easyshell.oracle.object.OracleRecord;
+//import cn.oyzh.easyshell.oracle.object.OracleRecordFilter;
+//import cn.oyzh.easyshell.oracle.object.OracleRecordPrimaryKey;
 //import cn.oyzh.easyshell.domain.ShellSetting;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;

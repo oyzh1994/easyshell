@@ -2,11 +2,11 @@
 //
 //import cn.oyzh.fx.db.column.DBColumns;
 //import cn.oyzh.fx.db.param.DBTableCreateParam;
-//import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-//import cn.oyzh.easyshell.postgresql.check.PostgresqlCheck;
-//import cn.oyzh.easyshell.postgresql.index.PostgresqlIndex;
-//import cn.oyzh.easyshell.postgresql.trigger.PostgresqlTrigger;
-//import cn.oyzh.easyshell.postgresql.foreignKey.PostgresqlForeignKey;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlCheck;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlIndex;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlTrigger;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlForeignKey;
 //import cn.oyzh.fx.db.object.DBObjects;
 //
 ///**

@@ -1,8 +1,8 @@
 // 已停用：对应弹窗已统一到 cn.oyzh.easyshell.popups.db 下的 ShellDB 弹窗控制器，原实现整体保留为注释，仅作历史参考，不再参与编译。
 //package cn.oyzh.easyshell.popups.mariadb;
 //
-//import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-//import cn.oyzh.easyshell.mariadb.record.MariadbRecordFilter;
+//import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
+//import cn.oyzh.easyshell.mariadb.object.MariadbRecordFilter;
 //import cn.oyzh.easyshell.trees.mariadb.table.ShellMariadbTableTreeItem;
 //import cn.oyzh.easyshell.trees.mariadb.view.ShellMariadbViewTreeItem;
 //import cn.oyzh.fx.plus.FXConst;

@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.oracle;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.oracle.index.OracleIndex;
+import cn.oyzh.easyshell.oracle.object.OracleIndex;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.sql.DBSqlParser;
 import org.junit.Test;

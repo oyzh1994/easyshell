@@ -10,8 +10,8 @@
 //import cn.oyzh.easyshell.data.sqlite.handler.SQLiteDataExportHandler;
 //import cn.oyzh.easyshell.data.sqlite.ui.SQLiteDataExportColumnListView;
 //import cn.oyzh.easyshell.data.sqlite.ui.SQLiteDataExportTableTableView;
-//import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
-//import cn.oyzh.easyshell.sqlite.view.SQLiteView;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteTable;
+//import cn.oyzh.easyshell.sqlite.object.SQLiteView;
 //import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 //import cn.oyzh.fx.db.data.ui.DBDataDateTextFiled;
 //import cn.oyzh.fx.db.data.ui.DBDataFieldSeparatorComboBox;

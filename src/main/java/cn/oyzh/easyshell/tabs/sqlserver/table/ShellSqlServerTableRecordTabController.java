@@ -3,11 +3,11 @@ import cn.oyzh.fx.db.column.DBColumns;
 //
 //import cn.oyzh.common.dto.Paging;
 //import cn.oyzh.common.util.CollectionUtil;
-//import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
 //import cn.oyzh.easyshell.sqlserver.column.DBColumns<SqlServerColumn>;
-//import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
-//import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordFilter;
-//import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordPrimaryKey;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerRecord;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerRecordFilter;
+//import cn.oyzh.easyshell.sqlserver.object.SqlServerRecordPrimaryKey;
 //import cn.oyzh.easyshell.domain.ShellSetting;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;

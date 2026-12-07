@@ -7,7 +7,7 @@
 // import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 // import cn.oyzh.common.util.StringUtil;
 // import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
-// import cn.oyzh.easyshell.sqlite.view.SQLiteView;
+// import cn.oyzh.easyshell.sqlite.object.SQLiteView;
 // import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
 // import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 // import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;

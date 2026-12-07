@@ -1,7 +1,7 @@
 import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.data.mysql.file;
 
-//import cn.oyzh.easyshell.mysql.column.MysqlColumn;
+//import cn.oyzh.easyshell.mysql.object.MysqlColumn;
 //import DBColumns<MysqlColumn>;
 //import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 //import cn.oyzh.store.file.CsvFileWriter;

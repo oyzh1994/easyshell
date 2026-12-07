@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.fx.h2.table;
 //
 //import cn.oyzh.easyshell.h2.ShellH2Client;
-//import cn.oyzh.easyshell.h2.table.H2Table;
+//import cn.oyzh.easyshell.h2.object.H2Table;
 //import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 //
 //import java.util.ArrayList;

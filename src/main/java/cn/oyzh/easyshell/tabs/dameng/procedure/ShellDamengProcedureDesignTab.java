@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.dameng.procedure;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.dameng.procedure.DamengProcedure;
+import cn.oyzh.easyshell.dameng.object.DamengProcedure;
 import cn.oyzh.easyshell.tabs.dameng.ShellDamengBaseTab;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;

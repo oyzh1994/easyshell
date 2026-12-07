@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.fx.sqlite;
 
-import cn.oyzh.easyshell.sqlite.function.SQLiteFunction;
+import cn.oyzh.easyshell.sqlite.object.SQLiteFunction;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import cn.oyzh.i18n.I18nResourceBundle;
 import javafx.util.StringConverter;

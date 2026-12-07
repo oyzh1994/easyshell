@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.util.mysql;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.fx.db.ShellDBSetTextFiled;
-import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-import cn.oyzh.easyshell.mysql.record.MysqlRecordProperty;
+import cn.oyzh.easyshell.mysql.object.MysqlColumn;
+import cn.oyzh.easyshell.mysql.object.MysqlRecordProperty;
 import cn.oyzh.fx.db.util.DBNodeUtil;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.editor.incubator.control.JsonTextFiled;

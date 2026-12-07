@@ -7,7 +7,7 @@
 //import cn.oyzh.easyshell.fx.db.table.ShellDBFieldTextFiled;
 //import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
 //import cn.oyzh.easyshell.h2.ShellH2Client;
-//import cn.oyzh.easyshell.h2.column.H2Column;
+//import cn.oyzh.easyshell.h2.object.H2Column;
 //
 //import cn.oyzh.common.util.StringUtil;
 //import cn.oyzh.fx.db.param.DBColumnSelectParam;

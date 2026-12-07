@@ -1,8 +1,8 @@
 //package cn.oyzh.easyshell.fx.dameng.table;
 //
 //import cn.oyzh.common.util.CollectionUtil;
-//import cn.oyzh.easyshell.dameng.column.DamengColumn;
-//import cn.oyzh.easyshell.dameng.index.DamengIndex;
+//import cn.oyzh.easyshell.dameng.object.DamengColumn;
+//import cn.oyzh.easyshell.dameng.object.DamengIndex;
 //import cn.oyzh.easyshell.fx.db.ShellDBIndexColumnListView;
 //import cn.oyzh.easyshell.popups.db.ShellDBIndexFieldPopupController;
 //import cn.oyzh.fx.db.index.DBIndexColumn;

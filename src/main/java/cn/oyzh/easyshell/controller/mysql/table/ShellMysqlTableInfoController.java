@@ -2,7 +2,7 @@
 // 原实现整体保留为注释，仅作历史参考，不再参与编译。
 //package cn.oyzh.easyshell.controller.mysql.table;
 //
-//import cn.oyzh.easyshell.mysql.table.MysqlTable;
+//import cn.oyzh.easyshell.mysql.object.MysqlTable;
 //import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 //import cn.oyzh.easyshell.trees.mysql.table.ShellMysqlTableTreeItem;
 //import cn.oyzh.fx.editor.incubator.Editor;

@@ -5,7 +5,7 @@ import cn.oyzh.fx.db.column.DBColumns;
 //import cn.oyzh.common.file.LineFileWriter;
 //import cn.oyzh.common.util.HexUtil;
 //import cn.oyzh.common.util.TextUtil;
-//import cn.oyzh.easyshell.dameng.column.DamengColumn;
+//import cn.oyzh.easyshell.dameng.object.DamengColumn;
 //import DBColumns<DamengColumn>;
 //import cn.oyzh.easyshell.util.dameng.ShellDamengDataUtil;
 //import cn.oyzh.fx.db.DBDialect;

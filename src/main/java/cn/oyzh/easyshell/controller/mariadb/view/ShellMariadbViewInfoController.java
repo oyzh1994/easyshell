@@ -2,7 +2,7 @@
 // 原实现整体保留为注释，仅作历史参考，不再参与编译。
 //package cn.oyzh.easyshell.controller.mariadb.view;
 //
-//import cn.oyzh.easyshell.mariadb.view.MariadbView;
+//import cn.oyzh.easyshell.mariadb.object.MariadbView;
 //import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 //import cn.oyzh.easyshell.trees.mariadb.view.ShellMariadbViewTreeItem;
 //import cn.oyzh.fx.editor.incubator.Editor;

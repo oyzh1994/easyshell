@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.h2.generator.function;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
-import cn.oyzh.easyshell.h2.routine.H2Routine;
+import cn.oyzh.easyshell.h2.object.H2Routine;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;

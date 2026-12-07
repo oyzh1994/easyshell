@@ -5,7 +5,7 @@
 // import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceEventUtil;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBSequenceTreeItem;
 // import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
-// import cn.oyzh.easyshell.postgresql.sequence.PostgresqlSequence;
+// import cn.oyzh.easyshell.postgresql.object.PostgresqlSequence;
 // import cn.oyzh.easyshell.trees.db.group.ShellDBSequenceGroupTreeItem;
 // import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 // import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;

@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.fx.dameng.record;
 //
-//import cn.oyzh.easyshell.dameng.record.DamengRecord;
-//import cn.oyzh.easyshell.dameng.record.DamengRecordProperty;
+//import cn.oyzh.easyshell.dameng.object.DamengRecord;
+//import cn.oyzh.easyshell.dameng.object.DamengRecordProperty;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 //import cn.oyzh.fx.plus.controls.table.FXTableView;
 //import javafx.scene.control.SelectionMode;

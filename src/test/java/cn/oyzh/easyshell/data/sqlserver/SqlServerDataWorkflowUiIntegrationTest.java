@@ -14,11 +14,11 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
-import cn.oyzh.easyshell.sqlserver.function.SqlServerFunction;
-import cn.oyzh.easyshell.sqlserver.procedure.SqlServerProcedure;
-import cn.oyzh.easyshell.sqlserver.sequence.SqlServerSequence;
-import cn.oyzh.easyshell.sqlserver.type.SqlServerTypeDefinition;
-import cn.oyzh.easyshell.sqlserver.view.SqlServerView;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerFunction;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerProcedure;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerSequence;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerTypeDefinition;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerView;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerColumnUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.index.DBIndex;
@@ -861,7 +861,7 @@ public class SqlServerDataWorkflowUiIntegrationTest {
             quiet(() -> client.executeSqlSimple(DATABASE, schema,
                     "DROP VIEW IF EXISTS " + q(schema, view.getName())));
         }
-        for (var table : client.<cn.oyzh.easyshell.sqlserver.table.SqlServerTable>selectTables(DATABASE, schema)) {
+        for (var table : client.<cn.oyzh.easyshell.sqlserver.object.SqlServerTable>selectTables(DATABASE, schema)) {
             quiet(() -> client.executeSqlSimple(DATABASE, schema,
                     "DROP TABLE IF EXISTS " + q(schema, table.getName())));
         }

@@ -3,9 +3,9 @@ package cn.oyzh.easyshell.db2;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.db2.column.Db2Column;
+import cn.oyzh.easyshell.db2.object.Db2Column;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.easyshell.db2.index.Db2Index;
+import cn.oyzh.easyshell.db2.object.Db2Index;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.db.sql.DBDb2Pagination;
@@ -1390,12 +1390,12 @@ public class ShellDb2Helper {
      * @param params 参数列表
      * @return 参数字符串，无参数时返回 null
      */
-    public static String buildRoutineParams(java.util.List<cn.oyzh.easyshell.db2.routine.Db2RoutineParam> params) {
+    public static String buildRoutineParams(java.util.List<cn.oyzh.easyshell.db2.object.Db2RoutineParam> params) {
         if (CollectionUtil.isEmpty(params)) {
             return null;
         }
         StringBuilder builder = new StringBuilder();
-        for (cn.oyzh.easyshell.db2.routine.Db2RoutineParam routineParam : params) {
+        for (cn.oyzh.easyshell.db2.object.Db2RoutineParam routineParam : params) {
             if (StringUtil.isNotEmpty(builder)) {
                 builder.append(",\n");
             }

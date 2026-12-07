@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.tabs.dameng.table;
 //
 //import cn.oyzh.easyshell.dameng.ShellDamengClient;
-//import cn.oyzh.easyshell.dameng.record.DamengRecordFilter;
+//import cn.oyzh.easyshell.dameng.object.DamengRecordFilter;
 //import cn.oyzh.easyshell.tabs.dameng.ShellDamengBaseTab;
 //import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 //import cn.oyzh.easyshell.trees.dameng.table.ShellDamengTableTreeItem;

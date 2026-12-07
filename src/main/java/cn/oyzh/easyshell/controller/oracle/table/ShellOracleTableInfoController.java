@@ -2,7 +2,7 @@
 // 原实现整体保留为注释，仅作历史参考，不再参与编译。
 //package cn.oyzh.easyshell.controller.oracle.table;
 //
-//import cn.oyzh.easyshell.oracle.table.OracleTable;
+//import cn.oyzh.easyshell.oracle.object.OracleTable;
 //import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 //import cn.oyzh.easyshell.trees.oracle.table.ShellOracleTableTreeItem;
 //import cn.oyzh.fx.editor.incubator.Editor;

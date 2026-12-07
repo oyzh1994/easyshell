@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.postgresql.index;
 //
-//import cn.oyzh.easyshell.postgresql.index.PostgresqlIndex;
+//import cn.oyzh.easyshell.postgresql.object.PostgresqlIndex;
 //import cn.oyzh.fx.db.object.DBObjectList;
 //
 //import java.util.Collection;

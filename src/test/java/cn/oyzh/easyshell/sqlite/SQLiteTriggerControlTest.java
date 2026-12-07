@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.sqlite;
 
 import cn.oyzh.easyshell.db.ShellDBModelUtil;
 import cn.oyzh.easyshell.sqlite.generator.trigger.SQLiteTriggerCreateSqlGenerator;
-import cn.oyzh.easyshell.sqlite.trigger.SQLiteTrigger;
+import cn.oyzh.easyshell.sqlite.object.SQLiteTrigger;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import javafx.application.Platform;
 import org.junit.Test;
