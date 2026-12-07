@@ -12,6 +12,7 @@ import cn.oyzh.common.system.ProcessInstanceLock;
 import cn.oyzh.common.system.SystemUtil;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.easyshell.domain.ShellSetting;
+import cn.oyzh.easyshell.driver.ShellDriverClassLoaders;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.driver.ShellProtocolDriverGuard;
 import cn.oyzh.easyshell.exception.ShellExceptionParser;
@@ -203,6 +204,10 @@ public class EasyShellApp extends FXApplication implements EventListener {
             OpacityManager.apply(setting.opacityConfig());
             // 初始化动态 JDBC Provider
             ShellJdbcDriverContext.initialize();
+            // 把已装的协议驱动 jar 接进应用类路径（启动器新建的类加载器不含用户驱动目录）
+            ShellDriverClassLoaders.appendInstalled();
+            // 自检已装驱动目录里的 jar 是否自洽（缺件会写日志，不让用户在连接时报缺类）
+            ShellDriverClassLoaders.selfCheckInstalled();
             // 校验协议驱动版本与应用绑定版本是否一致（结论写日志，启动时不弹窗）
             ShellProtocolDriverGuard.verifyAtStartup();
             // 注册异常处理器

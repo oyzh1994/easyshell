@@ -6,6 +6,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.driver.ShellDriverClassLoaders;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.driver.ShellProtocolDriverGuard;
 import cn.oyzh.easyshell.driver.ShellProtocolDriverRegistry;
@@ -508,13 +509,21 @@ public class ShellDriverInstallController extends StageController {
                 for (String item : protocol.getProtocols()) {
                     ShellProtocolDriverGuard.forget(item);
                 }
+                // 协议业务代码在编译期就引用了这些类库，jar 必须接进应用类路径才用得上
+                ShellDriverClassLoaders.append(protocol);
+                // 自检刚装好的这套 jar：能脱离构建类路径加载出入口类，才算装对了
+                ShellDriverClassLoaders.DriverJarCheck check =
+                        ShellDriverClassLoaders.selfCheck(protocol);
+                if (!check.loadable()) {
+                    JulLog.warn("protocol driver self-check after install: " + check.describe());
+                }
                 FXUtil.runLater(() -> {
                     this.progressBar.progress(1);
                     if (this.onInstalled != null) {
                         this.onInstalled.accept(installed.version());
                     }
-                    MessageBox.okToast(ShellI18nHelper.driverProtocolInstallDone(
-                            protocol.displayName(), installed.version()), this.getWindow());
+                    // 安装成功提示与 JDBC 一致，不再带版本号
+                    MessageBox.okToast(ShellI18nHelper.driverInstallSuccess(), this.getWindow());
                     this.closeWindow();
                 });
             } catch (Exception ex) {

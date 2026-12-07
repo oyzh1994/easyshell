@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import cn.oyzh.easyshell.fx.driver.ShellDriverInstalledActionTableColumn?>
 <?import cn.oyzh.easyshell.fx.driver.ShellDriverInstalledTableView?>
+<?import cn.oyzh.easyshell.fx.driver.ShellDriverVersionSourceTableColumn?>
 <?import cn.oyzh.fx.gui.button.CancelButton?>
 <?import cn.oyzh.fx.gui.svg.glyph.database.DriverSVGGlyph?>
 <?import cn.oyzh.fx.plus.controls.FXHeaderBar?>
@@ -29,7 +30,7 @@
         <ShellDriverInstalledTableView fx:id="versionTable" VBox.vgrow="ALWAYS" minHeight="220">
             <columns>
                 <FXTableColumn prefWidth="130" valueName="versionText" text="%shell.driver.version"/>
-                <FXTableColumn prefWidth="80" valueName="sourceText" text="%shell.driver.source"/>
+                <ShellDriverVersionSourceTableColumn prefWidth="80" text="%shell.driver.source"/>
                 <FXTableColumn prefWidth="190" valueName="driverClass" text="%shell.driver.driverClass"/>
                 <FXTableColumn prefWidth="90" valueName="statusText" text="%shell.driver.protocol.status"/>
                 <ShellDriverInstalledActionTableColumn prefWidth="240" minWidth="230" text="%shell.driver.operation"/>

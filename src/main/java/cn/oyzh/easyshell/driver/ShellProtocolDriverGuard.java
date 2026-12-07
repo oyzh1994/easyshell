@@ -22,16 +22,25 @@ import java.util.concurrent.ConcurrentHashMap;
  * 协议驱动版本一致性守护。
  *
  * <p>协议类库与应用编译期版本强绑定，升级应用后用户手里的驱动可能过期。
- * 校验分两处触发：启动时汇总一次写日志并缓存结论；发起连接时按协议提示一次，
- * 不重复打扰。是否阻断由清单里的 {@code strict} 决定，默认只提示。</p>
+ * 校验分两处触发：启动时汇总一次写日志；发起连接时按协议校验，未安装则直接打开安装页
+ * （与 JDBC 缺失驱动的处理一致），不重复弹窗。是否阻断由清单里的 {@code strict} 决定，
+ * 默认只提示。</p>
  *
  * <p>「未安装」不在启动时汇总：用户可能根本不使用该协议，逐个提示只会造成噪音；
- * 真要用到它时会在发起连接那一步提示。</p>
+ * 真要用到它时会在发起连接那一步引导安装。</p>
  *
  * @author oyzh
  * @since 2026-12-07
  */
 public final class ShellProtocolDriverGuard {
+
+    /**
+     * 严格模式的系统属性名。
+     *
+     * <p>开启后不再把「构建类路径上已有协议类库」视为可用，用来在开发环境验收
+     * 外置驱动的完整链路（缺驱动 → 引导安装 → 装完生效）。</p>
+     */
+    private static final String STRICT_PROPERTY = "easyshell.driver.strict";
 
     /**
      * 本次会话已提示过的协议，避免反复弹窗。
@@ -128,19 +137,32 @@ public final class ShellProtocolDriverGuard {
         }
         DriverVersionCheck check = ShellProtocolDriverRegistry.INSTANCE.checkByProtocol(key);
         if (check == null || !check.needsUpgrade()) {
+            // 已装但当前进程还没接上 jar（装驱动前就启动了，或本次是恢复的会话）：
+            // 这里补一次，发行包里（可追加的应用类加载器）立即生效；接不上的情况
+            // 只写日志，不拦连接——业务侧自然会报缺类，日志能说清原因
+            if (check != null && !classpathAvailable(key)) {
+                ShellDriverClassLoaders.append(
+                        ShellProtocolDriverRegistry.INSTANCE.findByProtocol(key));
+                if (!classpathAvailable(key)) {
+                    JulLog.warn("protocol driver installed but not loadable in this process: "
+                            + key + "; the driver jars must be on the application classpath "
+                            + "(restart after making them visible to the running class loader)");
+                }
+            }
             VERIFIED.add(key);
             return true;
         }
-        // 未安装：协议类库已经外置（pom 为 provided、打包排除），应用类路径上没有这些类，
-        // 先请用户装驱动再发起连接。开发态或仍把类库打在发行包里的环境可以直接用，
-        // 所以这里再确认一次类是否真的加载不到，避免把能跑的连接挡在门外。
+        // 未安装：协议类库已经外置（发行包不携带），应用类路径上没有这些类，
+        // 先请用户装驱动再发起连接。开发态协议类库随构建类路径提供（pom 里是 compile
+        // 作用域），这类环境可以直接用，所以再确认一次类是否真的加载不到，避免把能跑
+        // 的连接挡在门外；要验收「缺驱动」这条真实链路，加 -Deasyshell.driver.strict=true。
         if (check.status() == DriverVersionStatus.MISSING) {
-            if (classpathAvailable(key)) {
+            if (devFallback(key)) {
                 VERIFIED.add(key);
                 return true;
             }
             DriverVersionCheck missing = check;
-            FXUtil.runLater(() -> reportMissing(key, missing, owner));
+            FXUtil.runLater(() -> reportMissing(key, missing));
             return false;
         }
         if (check.isBlocking()) {
@@ -159,19 +181,15 @@ public final class ShellProtocolDriverGuard {
     }
 
     /**
-     * 未安装驱动时的提示与安装引导。
+     * 未安装驱动时直接打开安装页。
      *
-     * <p>提示每会话只弹一次，安装页每次都会打开或前置：用户关掉安装页后又点了连接，
-     * 应该还能直接回到安装页，而不是只看到「被拦下」。</p>
+     * <p>与 JDBC 缺失驱动的处理保持一致：不弹提示，直接把安装页打开并预选该驱动、
+     * 版本落在清单声明值上；连接则先不发起。用户关掉安装页后又点连接，还能再回到安装页。</p>
      *
      * @param protocol 协议标识
      * @param check    结论
-     * @param owner    提示窗口的 owner，可为空
      */
-    private static void reportMissing(String protocol, DriverVersionCheck check, Window owner) {
-        if (WARNED.add(protocol)) {
-            MessageBox.warn(ShellI18nHelper.driverProtocolMissing(check.name(), check.expected()), owner);
-        }
+    private static void reportMissing(String protocol, DriverVersionCheck check) {
         JulLog.warn("protocol driver missing: " + check.describe());
         openInstall(check.driverId());
     }
@@ -203,10 +221,34 @@ public final class ShellProtocolDriverGuard {
     }
 
     /**
+     * 严格模式：不认「构建类路径已带协议库」这条逃生通道。
+     *
+     * <p>开发态协议类库随构建类路径提供（pom 里是 compile 作用域），所以驱动目录没装
+     * 也能直接连，这会让「缺驱动 → 引导安装 → 装完生效」这条真实链路在开发环境永远
+     * 走不到。启动参数加 {@code -Deasyshell.driver.strict=true} 关掉逃生通道，按发行包
+     * 的判定走一遍，即可在开发环境验收外置驱动的完整流程。</p>
+     *
+     * @return 严格模式返回 true
+     */
+    public static boolean strict() {
+        return Boolean.getBoolean(STRICT_PROPERTY);
+    }
+
+    /**
+     * 是否允许「构建类路径上已有类库」作为兜底。
+     *
+     * @param protocol 协议标识
+     * @return 允许兜底且类路径确实能加载返回 true
+     */
+    static boolean devFallback(String protocol) {
+        return !strict() && classpathAvailable(protocol);
+    }
+
+    /**
      * 判断协议的类库是否还在应用类路径上。
      *
-     * <p>类库已从发行包移出，正常发行版里这里是 false；开发态（IDE 把 provided 依赖
-     * 放进运行类路径）或临时仍打包类库的构建里是 true，此时驱动目录没有记录也能连。</p>
+     * <p>发行包里协议类库不随包，正常返回 false；开发态（pom 里是 compile 作用域，
+     * 类库本来就在构建类路径上）返回 true，此时驱动目录没有记录也能连。</p>
      *
      * @param protocol 协议标识
      * @return 类路径上有入口类返回 true

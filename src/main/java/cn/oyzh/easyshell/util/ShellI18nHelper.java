@@ -4079,6 +4079,9 @@ public class ShellI18nHelper {
      * @return 结果字符串
      */
     public static String driverSource(String source) {
+        if (source == null) {
+            return "";
+        }
         return switch (source) {
             case "remote" -> text("shell.driver.source.remote");
             case "local" -> text("shell.driver.source.local");
@@ -5613,6 +5616,26 @@ public class ShellI18nHelper {
     }
 
     /**
+     * 获取协议驱动导入的版本不一致提醒
+     *
+     * @param version  实际版本
+     * @param expected 要求版本
+     * @return 结果字符串
+     */
+    public static String driverImportVersionMismatch(Object version, Object expected) {
+        return text("shell.driver.importVersionMismatch", version, expected);
+    }
+
+    /**
+     * 获取协议驱动导入的版本识别失败提示
+     *
+     * @return 结果字符串
+     */
+    public static String driverImportVersionUnknown() {
+        return text("shell.driver.importVersionUnknown");
+    }
+
+    /**
      * 获取driver协议标题
      *
      * @return 结果字符串
@@ -5780,26 +5803,30 @@ public class ShellI18nHelper {
         return text("shell.driver.protocol.installing", name);
     }
 
-    /**
-     * 获取协议驱动未安装提示
-     *
-     * @param name     协议驱动名称
-     * @param expected 绑定版本
-     * @return 结果字符串
-     */
-    public static String driverProtocolMissing(Object name, Object expected) {
-        return text("shell.driver.protocol.missing", name, expected);
-    }
+    //    /**
+    //     * 获取协议驱动未安装提示
+    //     *
+    //     * <p>已由「直接打开安装页」取代（对齐 JDBC 缺失驱动的处理，不再弹提示），
+    //     * 待清理。</p>
+    //     *
+    //     * @param name     协议驱动名称
+    //     * @param expected 绑定版本
+    //     * @return 结果字符串
+    //     */
+    //    public static String driverProtocolMissing(Object name, Object expected) {
+    //        return text("shell.driver.protocol.missing", name, expected);
+    //    }
 
-    /**
-     * 获取协议驱动安装完成提示
-     *
-     * @param name    协议驱动名称
-     * @param version 绑定版本
-     * @return 结果字符串
-     */
-    public static String driverProtocolInstallDone(Object name, Object version) {
-        return text("shell.driver.protocol.installDone", name, version);
-    }
+    //    /**
+    //     * 获取协议驱动安装完成提示
+    //     *
+    //     * @param name    协议驱动名称
+    //     * @param version 绑定版本
+    //     * @return 结果字符串
+    //     */
+    //    public static String driverProtocolInstallDone(Object name, Object version) {
+    //        return text("shell.driver.protocol.installDone", name, version);
+    //    }
+    // 已由 driverInstallSuccess() 取代（协议驱动与 JDBC 用同一条安装成功提示，不再带版本号），待清理
 
 }

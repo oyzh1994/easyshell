@@ -196,18 +196,42 @@ public class ShellProtocolDriverTest {
     }
 
     /**
-     * 类库已从发行包移出（pom 里是 provided），但仍应在编译/测试类路径上。
+     * 协议类库在构建类路径上，但发行包里不携带。
      *
-     * <p>连接前校验用这个判断区分「开发态能跑」与「发行版缺驱动」：测试类路径上
-     * 入口类可加载，所以驱动目录没记录时也不会误拦；发行包里加载不到，才会提示安装。</p>
+     * <p>连接前校验用这个判断区分「开发态能跑」与「发行版缺驱动」：类库是 compile
+     * 作用域，测试（和 IDE 直跑）的类路径上入口类可加载，所以驱动目录没记录时也不会
+     * 误拦；发行包由 spring-boot excludes 剪掉这些库，加载不到才会提示安装。</p>
      */
     @Test
-    public void providedLibrariesStayOnTestClasspath() {
+    public void protocolLibrariesStayOnBuildClasspath() {
         Assert.assertTrue(ShellProtocolDriverGuard.classpathAvailable("redis"));
         Assert.assertTrue(ShellProtocolDriverGuard.classpathAvailable("http"));
         Assert.assertTrue(ShellProtocolDriverGuard.classpathAvailable("telnet"));
         // 未声明的协议没有入口类，按不可用处理
         Assert.assertFalse(ShellProtocolDriverGuard.classpathAvailable("ssh"));
         Assert.assertFalse(ShellProtocolDriverGuard.classpathAvailable("not-a-protocol"));
+    }
+
+    /**
+     * 严格模式关掉「构建类路径已有类库」的兜底，让开发环境也能验证缺驱动链路。
+     */
+    @Test
+    public void strictModeIgnoresBuildClasspath() {
+        String property = "easyshell.driver.strict";
+        String previous = System.getProperty(property);
+        try {
+            System.setProperty(property, "true");
+            Assert.assertTrue(ShellProtocolDriverGuard.strict());
+            Assert.assertFalse(ShellProtocolDriverGuard.devFallback("redis"));
+        } finally {
+            if (previous == null) {
+                System.clearProperty(property);
+            } else {
+                System.setProperty(property, previous);
+            }
+        }
+        // 默认（非严格）下，构建类路径上有类库就算可用
+        Assert.assertFalse(ShellProtocolDriverGuard.strict());
+        Assert.assertTrue(ShellProtocolDriverGuard.devFallback("redis"));
     }
 }

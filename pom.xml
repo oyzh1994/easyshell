@@ -204,21 +204,15 @@
             <groupId>io.github.oyzh1994</groupId>
             <artifactId>base-mongodb</artifactId>
         </dependency>
-        <!-- https://mvnrepository.com/artifact/org.mongodb/mongodb-driver-sync -->
-        <dependency>
-            <groupId>org.mongodb</groupId>
-            <artifactId>mongodb-driver-sync</artifactId>
-            <version>${mongodb.version}</version>
-            <scope>provided</scope>
-        </dependency>
-        <!-- Nashorn JS 引擎 (MongoDB Shell 脚本执行) -->
+        <!-- mongodb结束 -->
+
+        <!-- Nashorn JS 引擎 (各种终端脚本执行) -->
         <!-- https://mvnrepository.com/artifact/org.openjdk.nashorn/nashorn-core -->
         <dependency>
             <groupId>org.openjdk.nashorn</groupId>
             <artifactId>nashorn-core</artifactId>
             <version>${nashorn.version}</version>
         </dependency>
-        <!-- mongodb结束 -->
 
         <!-- HTTP/2 集成测试服务 -->
         <dependency>
@@ -236,12 +230,13 @@
 
         <!-- Brotli 响应解压（http 协议扩展驱动） -->
         <!-- https://mvnrepository.com/artifact/org.brotli/dec -->
-        <!-- 仅编译期使用，运行期由协议驱动 Provider 下载或导入，不进入发行包 -->
+        <!-- 协议类库必须留在开发态类路径（业务类编译期就 import 了它们，IDE 直跑时
+             provided 不进运行类路径会直接 NoClassDefFoundError）；发行包由
+             spring-boot-maven-plugin 的 excludes 剪掉，参见 <excludes> 段 -->
         <dependency>
             <groupId>org.brotli</groupId>
             <artifactId>dec</artifactId>
             <version>${brotli.version}</version>
-            <scope>provided</scope>
         </dependency>
 
         <!-- 串口通信（serial 协议驱动） -->
@@ -250,7 +245,6 @@
             <groupId>com.fazecast</groupId>
             <artifactId>jSerialComm</artifactId>
             <version>${jSerialComm.version}</version>
-            <scope>provided</scope>
         </dependency>
 
         <!-- smb客户端开始（smb 协议驱动） -->
@@ -259,7 +253,6 @@
             <groupId>com.hierynomus</groupId>
             <artifactId>smbj</artifactId>
             <version>${smbj.version}</version>
-            <scope>provided</scope>
             <exclusions>
                 <exclusion>
                     <groupId>org.bouncycastle</groupId>
@@ -337,7 +330,6 @@
             <groupId>io.minio</groupId>
             <artifactId>minio</artifactId>
             <version>${minio.version}</version>
-            <scope>provided</scope>
             <exclusions>
                 <exclusion>
                     <groupId>com.squareup.okhttp3</groupId>
@@ -350,7 +342,6 @@
             <groupId>com.squareup.okhttp3</groupId>
             <artifactId>okhttp-jvm</artifactId>
             <version>${okhttp.version}</version>
-            <scope>provided</scope>
         </dependency>
         <!-- s3 v2协议结束 -->
 
@@ -482,12 +473,11 @@
         <!-- ssh协议结束 -->
 
         <!-- https://mvnrepository.com/artifact/commons-net/commons-net -->
-        <!-- telnet/rsh/rlogin/ftp 协议驱动：仅编译期使用，运行期由 Provider 下载 -->
+        <!-- telnet/rsh/rlogin/ftp 协议驱动：运行期由 Provider 下载或导入，发行包不携带 -->
         <dependency>
             <groupId>commons-net</groupId>
             <artifactId>commons-net</artifactId>
             <version>${commons-net.version}</version>
-            <scope>provided</scope>
         </dependency>
 
         <!-- redis客户端（redis 协议驱动） -->
@@ -496,7 +486,6 @@
             <groupId>redis.clients</groupId>
             <artifactId>jedis</artifactId>
             <version>${jedis.version}</version>
-            <scope>provided</scope>
         </dependency>
 
         <!-- valkey客户端（valkey 协议驱动） -->
@@ -505,7 +494,6 @@
             <groupId>io.valkey</groupId>
             <artifactId>valkey-java</artifactId>
             <version>${valkey.version}</version>
-            <scope>provided</scope>
         </dependency>
 
         <!-- javax.annotation-api：生产代码和发布包无引用；仅测试链路 base-pkg -> maven-core -> sisu.inject 使用 -->
@@ -612,7 +600,6 @@
             <groupId>com.github.lookfirst</groupId>
             <artifactId>sardine</artifactId>
             <version>${sardine.version}</version>
-            <scope>provided</scope>
         </dependency>
         <!-- webdav结束 -->
 
@@ -822,10 +809,10 @@
                             <groupId>org.mariadb.jdbc</groupId>
                             <artifactId>mariadb-java-client</artifactId>
                         </exclude>
-                        <exclude>
-                            <groupId>com.dameng</groupId>
-                            <artifactId>DmJdbcDriver8</artifactId>
-                        </exclude>
+                        <!-- <exclude> -->
+                        <!--     <groupId>com.dameng</groupId> -->
+                        <!--     <artifactId>DmJdbcDriver8</artifactId> -->
+                        <!-- </exclude> -->
                         <exclude>
                             <groupId>com.dameng</groupId>
                             <artifactId>DmJdbcDriver11</artifactId>
@@ -871,9 +858,14 @@
                             <groupId>com.hierynomus</groupId>
                             <artifactId>smbj</artifactId>
                         </exclude>
+                        <!-- redis -->
                         <exclude>
                             <groupId>redis.clients</groupId>
                             <artifactId>jedis</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>redis.clients.authentication</groupId>
+                            <artifactId>redis-authx-core</artifactId>
                         </exclude>
                         <exclude>
                             <groupId>io.valkey</groupId>
@@ -890,6 +882,14 @@
                         <exclude>
                             <groupId>commons-net</groupId>
                             <artifactId>commons-net</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>org.mongodb</groupId>
+                            <artifactId>mongodb-driver-sync</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>org.mongodb</groupId>
+                            <artifactId>mongodb-driver-sync</artifactId>
                         </exclude>
                     </excludes>
                 </configuration>
