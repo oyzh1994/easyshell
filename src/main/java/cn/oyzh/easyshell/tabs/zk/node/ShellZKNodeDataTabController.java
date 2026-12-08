@@ -347,7 +347,7 @@ public class ShellZKNodeDataTabController extends SubTabController {
         this.dataRedo.disable();
         if (this.activeItem() != null) {
             this.dataSave.setDisable(!this.activeItem().isDataUnsaved());
-            this.loadTime.text(ShellI18nHelper.zkLoadTime(this.activeItem().loadTime() + "ms"));
+            this.loadTime.text(ShellI18nHelper.zkLoadTime(this.activeItem().loadTime()));
         }
     }
 

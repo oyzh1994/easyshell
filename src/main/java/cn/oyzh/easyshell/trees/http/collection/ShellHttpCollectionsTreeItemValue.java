@@ -21,6 +21,7 @@ public class ShellHttpCollectionsTreeItemValue extends RichTreeItemValue {
      */
     public ShellHttpCollectionsTreeItemValue(ShellHttpCollectionsTreeItem item) {
         super(item);
+        // 数量对齐主页：富文本模式 + DARKGREY（间距由公共库统一控制）。
         this.setRichMode(true);
     }
 
@@ -39,10 +40,14 @@ public class ShellHttpCollectionsTreeItemValue extends RichTreeItemValue {
         return "(" + this.item().workspace().getCollections().size() + ")";
     }
 
-    @Override
-    public Color extraColor() {
-        return Color.FORESTGREEN;
-    }
+    //    /**
+    //     * 旧实现：富文本模式下数量为绿色且与名称间有 7px 间距；
+    //     * 已改为对齐主页的富文本 + DARKGREY，待清理。
+    //     */
+    //    @Override
+    //    public Color extraColor() {
+    //        return Color.FORESTGREEN;
+    //    }
 
     @Override
     public SVGGlyph graphic() {
@@ -60,4 +65,10 @@ public class ShellHttpCollectionsTreeItemValue extends RichTreeItemValue {
         }
         return super.graphicColor();
     }
+
+    @Override
+    public Color extraColor() {
+        return Color.DARKGREY;
+    }
+
 }

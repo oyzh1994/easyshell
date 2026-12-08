@@ -23,6 +23,7 @@ public class ShellValkeyKeysTreeItemValue extends RichTreeItemValue {
      */
     public ShellValkeyKeysTreeItemValue(ShellValkeyKeysTreeItem item) {
         super(item);
+        // 数量对齐主页：富文本模式 + DARKGREY（间距由公共库统一控制）。
         this.setRichMode(true);
     }
 
@@ -36,6 +37,29 @@ public class ShellValkeyKeysTreeItemValue extends RichTreeItemValue {
         return I18nHelper.keys();
     }
 
+    //    /**
+    //     * 曾改为把数量与过滤条件拼进 name()，与数据库分组节点 UI 不一致，已撤回，待清理。
+    //     */
+    //    private String countText() {
+    //        try {
+    //            Long size = this.item().dbSize();
+    //            if (size != null) {
+    //                return "(" + size + ")";
+    //            }
+    //            return "(" + this.item().keyChildrenSize() + ")";
+    //        } catch (Exception ex) {
+    //            ex.printStackTrace();
+    //            return "";
+    //        }
+    //    }
+    //
+    //    private String filterText() {
+    //        String filterPattern = this.item().getFilterPattern();
+    //        return StringUtil.isNotBlank(filterPattern)
+    //                ? "[" + ShellI18nHelper.label(I18nHelper.keyFilter(), filterPattern) + "]"
+    //                : "";
+    //    }
+
     @Override
     public SVGGlyph graphic() {
         if (super.graphic() == null) {
@@ -44,6 +68,15 @@ public class ShellValkeyKeysTreeItemValue extends RichTreeItemValue {
         }
         return super.graphic();
     }
+
+    //    /**
+    //     * 旧实现：富文本模式下数量带绿色且与名称间有 7px 间距。
+    //     * 已由下面的 extra() 取代（对齐主页的富文本 + DARKGREY），待清理。
+    //     */
+    //    @Override
+    //    public Color extraColor() {
+    //        return Color.FORESTGREEN;
+    //    }
 
     @Override
     public String extra() {
@@ -68,6 +101,7 @@ public class ShellValkeyKeysTreeItemValue extends RichTreeItemValue {
 
     @Override
     public Color extraColor() {
-        return Color.FORESTGREEN;
+        return Color.DARKGREY;
     }
+
 }

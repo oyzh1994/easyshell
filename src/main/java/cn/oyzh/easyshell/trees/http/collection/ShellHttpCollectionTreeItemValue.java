@@ -42,10 +42,20 @@ public class ShellHttpCollectionTreeItemValue extends RichTreeItemValue {
         return "(" + this.item().collection().getRequests().size() + ")";
     }
 
+    //    /**
+    //     * 旧实现：请求数量着色为绿色 FORESTGREEN，且与名称间有 7px 间距；
+    //     * 已改为对齐主页数量的 DARKGREY，待清理。
+    //     */
+    //    @Override
+    //    public Color extraColor() {
+    //        return Color.FORESTGREEN;
+    //    }
+
     @Override
     public Color extraColor() {
-        return Color.FORESTGREEN;
+        return Color.DARKGREY;
     }
+
 
     @Override
     public SVGGlyph graphic() {

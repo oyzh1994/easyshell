@@ -20,6 +20,8 @@ public class ShellMongoBucketsTreeItemValue extends RichTreeItemValue {
      */
     public ShellMongoBucketsTreeItemValue(ShellMongoBucketsTreeItem item) {
         super(item);
+        // 数量对齐主页：富文本模式 + DARKGREY（间距由公共库统一控制）。
+        this.setRichMode(true);
     }
 
     @Override
@@ -45,13 +47,22 @@ public class ShellMongoBucketsTreeItemValue extends RichTreeItemValue {
     public String extra() {
         Integer size = this.item().getBucketsSize();
         if (size != null) {
-            return " (" + size + ")";
+            return "(" + size + ")";
         }
         return super.extra();
     }
 
+    //    /**
+    //     * 旧实现：数量着色为绿色 #228B22；已改为对齐主页数量的 DARKGREY，待清理。
+    //     */
+    //    @Override
+    //    public Color extraColor() {
+    //        return Color.valueOf("#228B22");
+    //    }
+
     @Override
     public Color extraColor() {
-        return Color.valueOf("#228B22");
+        return Color.DARKGREY;
     }
+
 }

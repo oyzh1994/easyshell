@@ -24,6 +24,9 @@
 ## ZooKeeper
 - 原生 API 无 curator；3.9+ 连 3.4 需 ZkCompat 前置拦截；base-zookeeper 只留补丁类，官方 3.10 外置；3.9→3.10 漂移：jute `getDataSize()`、`ZKClientConfig` 新方法、`StatsTrack` cast、Reconfig 反射。
 - drivers.json 一条线 3.10.0（3.5+）/ 3.4.14（<3.5，不写下限）；老 `zookeeper34` 目录 loose 匹配 + `LEGACY_IDS` 默认记录兜底。
+- 树节点数量展示**统一为主页 `ShellConnectGroupTreeItemValue` 口径**：富文本模式 + `extra()` 返回 `"(n)"`（无前导空格）+ `extraColor()` 返回 `Color.DARKGREY`；可见效果是数量深灰，不是绿色也不是名称的一部分。ZK 节点只取 `getNumChildren()`（不显示 `0/N`）；Redis/Valkey 键取 `dbSize()`/`keyChildrenSize()` 并追加过滤条件。适用主页连接分组、ZK/Redis/Valkey 节点+键+查询分组、Mongo 六类、db/value 十类、HTTP 集合/环境分组与集合请求数。
+- 公共库（fx-base）：`RichTreeItemBox` 用常量 `NAME_EXTRA_GAP = 2` 统一名称与 extra 的间距（原硬编码 7px，用户要求改小且全局通用，不要逐节点参数）；曾加过 `compactExtra()` 开关后按用户要求撤销。**间距不逐节点特例化**，连接类型标签/标签圆点/key 类型色标等非数量 extra 也走这个统一间距。改公共库后必须 `mvn -o -pl fx-plus -am -DskipTests install` 才能让 easyshell 用到新 jar。
+- 非数量 extra 不改：`ShellDBTypeTreeItemValue` 的 `(ENUM/DOMAIN)`、`ShellHttpEnvironmentTreeItemValue` 的 `[激活]`、连接/查询/片段的详情与未保存 `*`、`ShellRedisKeyTreeItemValue` 的类型色标。
 - 未验证：3.4.14 客户端 jar + 补丁层真机连接。
 
 ## Redis（Jedis 8）
