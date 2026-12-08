@@ -80,6 +80,35 @@ public class ShellJdbcDriverDefaultsTest {
                 List.of(mysql8)));
     }
 
+    /**
+     * 自动选择的回落顺序：用户默认 → 清单声明版本（装了才算）→ 已装最高版本。
+     */
+    @Test
+    public void resolveFollowsDefaultThenDeclaredThenNewest() throws Exception {
+        Path drivers = Files.createTempDirectory("easyshell-jdbc-defaults-");
+        JdbcDriver mysql8 = this.driver("mysql8", "MYSQL", "8.0.33", "8.4.0");
+        mysql8.setLatestVersion("8.4.0");
+        JdbcDriver mysql5 = this.driver("mysql5", "MYSQL", "5.1.49");
+
+        // 没记录：清单声明的 8.4.0 已装，取它
+        ShellJdbcDriverDefaults.Resolved resolved = ShellJdbcDriverDefaults.resolve(
+                drivers, "MYSQL", List.of(mysql8, mysql5));
+        Assert.assertNotNull(resolved);
+        Assert.assertEquals("mysql8", resolved.driver().getId());
+        Assert.assertEquals("8.4.0", resolved.version().getVersion());
+
+        // 声明的版本没装：回落到已装最高（8.4.0 > 8.0.33 > 5.1.49）
+        mysql8.setLatestVersion("9.9.9");
+        resolved = ShellJdbcDriverDefaults.resolve(drivers, "MYSQL", List.of(mysql8, mysql5));
+        Assert.assertEquals("8.4.0", resolved.version().getVersion());
+
+        // 用户设的默认优先，即便不是最新
+        ShellDriverDefaults.setVersion(drivers, "mysql5", "5.1.49");
+        resolved = ShellJdbcDriverDefaults.resolve(drivers, "MYSQL", List.of(mysql8, mysql5));
+        Assert.assertEquals("mysql5", resolved.driver().getId());
+        Assert.assertEquals("5.1.49", resolved.version().getVersion());
+    }
+
     @Test
     public void blankTypeOrNullDriverIsSafe() throws Exception {
         Path drivers = Files.createTempDirectory("easyshell-jdbc-defaults-");

@@ -193,12 +193,22 @@ public final class ShellProtocolDriverRegistry {
             JulLog.debug("protocol driver default version is not installed, falling back: "
                     + driverPackage.getId() + ", " + preferred);
         }
+        // 没指定默认时：先找清单声明的那一个（它是「要求版本」，用户期望开箱即用），
+        // 声明的版本没装才回落到已装最高的。policy=none 的多版本线（mongodb）也一样：
+        // policy 只决定「版本对不对」，不决定「用哪个」——连接总要有一个确定的 jar。
+        String expected = driverPackage.getVersion();
+        if (StringUtil.isNotBlank(expected)) {
+            for (ExternalVersion version : versions) {
+                if (DriverVersions.compare(version.version(), expected) == 0) {
+                    return version.version();
+                }
+            }
+        }
         List<String> installed = new ArrayList<>(versions.size());
         for (ExternalVersion version : versions) {
             installed.add(version.version());
         }
-        return DriverPackages.chooseInstalled(driverPackage.getVersion(),
-                driverPackage.versionPolicy(), installed);
+        return DriverPackages.chooseInstalled(null, driverPackage.versionPolicy(), installed);
     }
 
     /**

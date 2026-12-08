@@ -80,7 +80,7 @@ public class ShellDriverFxmlTest {
                 assertTrue(tableView.getColumns().get(1) instanceof javafx.scene.control.TableColumn);
                 assertTrue(tableView.getColumns().get(2) instanceof javafx.scene.control.TableColumn);
                 assertTrue(tableView.getColumns().get(3) instanceof javafx.scene.control.TableColumn);
-                // 第 5 列是驱动类
+                // 第 5 列是驱动名称；驱动类不占列，但仍参与搜索
                 assertTrue(tableView.getColumns().get(4) instanceof javafx.scene.control.TableColumn);
                 // 状态列按已安装 / 未安装 / 需升级上色
                 assertTrue(tableView.getColumns().get(6)
@@ -169,13 +169,16 @@ public class ShellDriverFxmlTest {
     }
 
     /**
-     * 执行allJdbc连接FormsExposeDriverProviderTab处理
+     * JDBC 与所有扩展协议的连接表单都要暴露驱动 tab。
+     *
+     * <p>JDBC 的驱动面板列出「自动 + 已安装版本」，扩展协议的面板只列「自动」——
+     * 协议 jar 接在应用类路径上，一个进程只接得下一套，连接侧选版本没有意义。</p>
      *
      * @throws Exception 异常
      */
     @Test
-    public void allJdbcConnectionFormsExposeDriverProviderTab() throws Exception {
-        List<String> resources = List.of(
+    public void allConnectionFormsExposeDriverProviderTab() throws Exception {
+        List<String> jdbc = List.of(
                 "/fxml/connect/mysql/shellAddMysqlConnect.fxml",
                 "/fxml/connect/mysql/shellUpdateMysqlConnect.fxml",
                 "/fxml/connect/mariadb/shellAddMariadbConnect.fxml",
@@ -193,15 +196,63 @@ public class ShellDriverFxmlTest {
                 "/fxml/connect/h2/shellAddH2Connect.fxml",
                 "/fxml/connect/h2/shellUpdateH2Connect.fxml"
         );
-        for (String resource : resources) {
-            try (InputStream stream = ShellDriverFxmlTest.class.getResourceAsStream(resource)) {
-                assertNotNull("missing FXML: " + resource, stream);
-                String content = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
-                assertTrue(resource + " should expose the driver tab",
-                        content.contains("<FixedTab text=\"%shell.driver\">"));
-                assertTrue(resource + " should host the provider selector",
-                        content.contains("<ShellDriverProviderPane fx:id=\"driverPane\"/>"));
-            }
+        for (String resource : jdbc) {
+            String content = this.read(resource);
+            assertTrue(resource + " should expose the driver tab",
+                    content.contains("<FixedTab text=\"%shell.driver\">"));
+            assertTrue(resource + " should host the JDBC provider selector",
+                    content.contains("<ShellDriverProviderPane fx:id=\"driverPane\"/>"));
+        }
+        List<String> protocols = List.of(
+                "/fxml/connect/mongo/shellAddMongoConnect.fxml:mongodb",
+                "/fxml/connect/mongo/shellUpdateMongoConnect.fxml:mongodb",
+                "/fxml/connect/redis/shellAddRedisConnect.fxml:redis",
+                "/fxml/connect/redis/shellUpdateRedisConnect.fxml:redis",
+                "/fxml/connect/valkey/shellAddValkeyConnect.fxml:valkey",
+                "/fxml/connect/valkey/shellUpdateValkeyConnect.fxml:valkey",
+                "/fxml/connect/serial/shellAddSerialConnect.fxml:serial",
+                "/fxml/connect/serial/shellUpdateSerialConnect.fxml:serial",
+                "/fxml/connect/smb/shellAddSMBConnect.fxml:smb",
+                "/fxml/connect/smb/shellUpdateSMBConnect.fxml:smb",
+                "/fxml/connect/s3/shellAddS3Connect.fxml:s3",
+                "/fxml/connect/s3/shellUpdateS3Connect.fxml:s3",
+                "/fxml/connect/http/shellAddHttpConnect.fxml:http",
+                "/fxml/connect/http/shellUpdateHttpConnect.fxml:http",
+                "/fxml/connect/webdav/shellAddWebdavConnect.fxml:webdav",
+                "/fxml/connect/webdav/shellUpdateWebdavConnect.fxml:webdav",
+                "/fxml/connect/telnet/shellAddTelnetConnect.fxml:telnet",
+                "/fxml/connect/telnet/shellUpdateTelnetConnect.fxml:telnet",
+                "/fxml/connect/rsh/shellAddRshConnect.fxml:rsh",
+                "/fxml/connect/rsh/shellUpdateRshConnect.fxml:rsh",
+                "/fxml/connect/rlogin/shellAddRLoginConnect.fxml:rlogin",
+                "/fxml/connect/rlogin/shellUpdateRLoginConnect.fxml:rlogin",
+                "/fxml/connect/ftp/shellAddFTPConnect.fxml:ftp",
+                "/fxml/connect/ftp/shellUpdateFTPConnect.fxml:ftp",
+                "/fxml/connect/zk/shellAddZKConnect.fxml:zookeeper",
+                "/fxml/connect/zk/shellUpdateZKConnect.fxml:zookeeper"
+        );
+        for (String entry : protocols) {
+            String resource = entry.substring(0, entry.lastIndexOf(':'));
+            String protocol = entry.substring(entry.lastIndexOf(':') + 1);
+            String content = this.read(resource);
+            assertTrue(resource + " should expose the driver tab",
+                    content.contains("<FixedTab text=\"%shell.driver\">"));
+            assertTrue(resource + " should bind the protocol driver pane",
+                    content.contains("<ShellDriverProviderPane protocol=\"" + protocol + "\"/>"));
+        }
+    }
+
+    /**
+     * 读取类路径下的 FXML。
+     *
+     * @param resource 资源路径
+     * @return 文件内容
+     * @throws Exception 读取失败
+     */
+    private String read(String resource) throws Exception {
+        try (InputStream stream = ShellDriverFxmlTest.class.getResourceAsStream(resource)) {
+            assertNotNull("missing FXML: " + resource, stream);
+            return new String(stream.readAllBytes(), StandardCharsets.UTF_8);
         }
     }
 }

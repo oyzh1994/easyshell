@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.easyshell.fx.driver.ShellDriverProviderPane?>
 <?import cn.oyzh.easyshell.fx.proxy.ShellProxyAuthTypeComboBox?>
 <?import cn.oyzh.easyshell.fx.proxy.ShellProxyProtocolComboBox?>
 <?import cn.oyzh.easyshell.fx.ShellOsTypeComboBox?>
@@ -206,6 +207,9 @@
                     </PasswordTextField>
                 </FXHBox>
             </FXVBox>
+        </FixedTab>
+        <FixedTab text="%shell.driver">
+            <ShellDriverProviderPane protocol="webdav"/>
         </FixedTab>
     </FXTabPane>
     <FXHBox flexWidth="100%" realHeight="50">

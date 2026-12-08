@@ -320,6 +320,26 @@ public class ShellProtocolDriverRegistryTest {
     }
 
     /**
+     * 没设默认时先取清单声明的版本，声明的版本没装才回落到已装最高版本。
+     */
+    @Test
+    public void representativePrefersDeclaredVersionThenNewest() throws Exception {
+        Path drivers = Files.createTempDirectory("easyshell-drivers-");
+        DriverPackage zookeeper = ShellProtocolDriverRegistry.INSTANCE.findByProtocol("zookeeper");
+        Assert.assertNotNull(zookeeper);
+        // 清单声明 3.10.0，先只装备选的 3.4.14
+        DriverPackageInstaller.install(drivers, null, List.of(), zookeeper, "3.4.14",
+                null, new LocalFetcher());
+        ShellProtocolDriverRegistry registry = new ShellProtocolDriverRegistry(drivers);
+        Assert.assertEquals("3.4.14", registry.representativeVersion(zookeeper));
+
+        // 声明的版本装上后取代备选版本，即使备选更高
+        DriverPackageInstaller.install(drivers, null, List.of(), zookeeper, "3.10.0",
+                null, new LocalFetcher());
+        Assert.assertEquals("3.10.0", registry.representativeVersion(zookeeper));
+    }
+
+    /**
      * 三条线都装好后，默认版本决定实际接哪一套 jar。
      *
      * <p>这是「一个驱动 + 三个可选版本」的核心：装了几套不影响结论，用户点「设为默认」
@@ -336,8 +356,9 @@ public class ShellProtocolDriverRegistryTest {
         }
         ShellProtocolDriverRegistry registry = new ShellProtocolDriverRegistry(drivers);
 
-        // 没指定默认时按 policy=none 取最高的已装版本
-        Assert.assertEquals("5.16.0", registry.representativeVersion(mongodb));
+        // 没指定默认时优先清单声明的版本（mongodb 4.7.2）：policy=none 只说明
+        // 「装哪个都不算错」，不等于「随便挑一个」——连接总要有个确定的 jar
+        Assert.assertEquals("4.7.2", registry.representativeVersion(mongodb));
 
         // 切到老服务端那条线：目录换成 4.7.2，另外两条仍留在驱动目录里备用
         ShellDriverDefaults.setVersion(drivers, "mongodb", "4.7.2");

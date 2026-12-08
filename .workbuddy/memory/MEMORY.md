@@ -15,12 +15,14 @@
 - **不要为多版本拆声明**：类加载器只接得下同一批全限定名。zk 曾拆 `zookeeper`/`zookeeper34`，用户要求并回一条。拆分选择逻辑仍在（默认记录 → MATCH → 已装 → 首条），但没有协议用它。
 
 ### 列表页显示口径（2026-12-08 定）
-- 主列表 **8 列**：协议标签 / 已装版本 / 要求版本 / **默认版本** / 驱动类 / 来源 / 状态 / 操作；**没有「名称」列**，也**没有「支持服务端」列**（范围只在版本列表页逐版本给出）。三个版本概念必须拆开：`getInstalledText()` = 全部已装版本号逗号拼接（zk 装 3.4+3.10 就显示 `3.10.0, 3.4.14`）；`getRequiredText()` = `drivers.json` 的 `version` 单值（zk 3.10.0、mongodb 4.7.2、rlogin/telnet 3.13.0、webdav 5.13）；`getDefaultVersionText()` = 协议取 `representativeVersion`（生效版本）、JDBC 取 `ShellJdbcDriverDefaults.preferredVersion`，都没有显示 `--`。备选版本仍参与搜索（`getDeclaredVersions()`）。
+- 主列表 **8 列**：协议标签 / 已装版本 / 要求版本 / **默认版本** / **驱动名称** / 来源 / 状态 / 操作；驱动类只参与搜索、不占列；**没有「支持服务端」列**（范围只在版本列表页逐版本给出）。三个版本概念必须拆开：`getInstalledText()` = 全部已装版本号逗号拼接（zk 装 3.4+3.10 就显示 `3.10.0, 3.4.14`）；`getRequiredText()` = `drivers.json` 的 `version` 单值（zk 3.10.0、mongodb 4.7.2、rlogin/telnet 3.13.0、webdav 5.13）；`getDefaultVersionText()` = 协议取 `representativeVersion`（生效版本）、JDBC 取 `ShellJdbcDriverDefaults.preferredVersion`，都没有显示 `--`。备选版本仍参与搜索（`getDeclaredVersions()`）。
 - 版本列表页**只列已安装版本**（两类驱动一致），操作列 300/min290；主列表操作列两个按钮（安装/升级 + 列表）170/min160。
-- 列宽合计要在 `[内容区 - 80, 内容区]` 之间，内容区 = `realWidth - 左右内边距 44 - 边框与竖向滚动条 18`（当前 92+150+100+100+294+62+82+170=1050，realWidth 1140）：太大出横向滚动条，太小右侧留大片空白（用户会报「操作列太宽」）。`ShellDriverFxmlTest` 有上下界断言。
+- 列宽合计要在 `[内容区 - 80, 内容区]` 之间，内容区 = `realWidth - 左右内边距 44 - 边框与竖向滚动条 18`（当前 92+150+100+100+258+62+82+170=1014，realWidth 1140）：太大出横向滚动条，太小右侧留大片空白（用户会报「操作列太宽」）。`ShellDriverFxmlTest` 有上下界断言。
 
 ### 类加载与生效版本
 - 协议类库靠**接进应用类路径**生效：业务代码编译期 import 了 jedis/minio/smbj/zk，子加载器只会得到两份类副本（强转 ClassCastException）。落点 base-pkg `LauncherClassLoader`；easyshell `ShellDriverClassLoaders` 选目录、`DriverLibrary#installedJars` 读 `meta.json files`。dev 态类库在构建类路径上（`appendInstalled()` 返回 0），验证库真来自驱动目录用 `selfCheck(pkg)`。
+- **自动选择回落顺序统一**：默认版本 → 清单声明版本（装了才算）→ 已装最高。协议在 `ShellProtocolDriverRegistry#representativeVersion`（`policy=none` 只表示「装哪个都不算错」，不表示随便挑，mongodb 三线都装时默认 4.7.2）；JDBC 在 `ShellJdbcDriverDefaults#resolve`，`ShellDBProviderConfig#apply` 与面板「自动」共用。显式选定的 JDBC 版本仍优先。
+- **连接表单驱动 tab**：JDBC 与全部外部协议都有；JDBC 下拉 = 自动 + 该类型已安装版本，协议下拉**只有自动**（类库一个 JVM 一套，选版本无意义，换版本去驱动列表设默认 + 重启）。`ShellDriverProviderPane` 用 `protocol` 属性进协议模式；FXMLLoader 需要 `protocolProperty()` + getter + setter 三者齐全。
 - 协议类库在 easyshell pom 保持 **compile** + spring-boot `<excludes>` + `drivers.json` 的 `libraries` 三处同步；**不要 provided**（JDK 9+ `AppClassLoader` 不可追加 → IDE 直跑 `NoClassDefFoundError`）。官方 zk 由 `base-zookeeper:compile` 传递进构建类路径，easyshell pom **不要重复声明**（硬编码版本会和 base 的 `${zookeeper.version}` 漂移）；`ProtocolLibraryClasspathTest` 已改为「类在构建类路径上可见」口径（未直接声明的用 `Class.forName(driverClass)` 判断），不再因只扫直接依赖而误报。JDBC 驱动仍 provided。
 - 剪协议传递依赖：gson/kotlin-stdlib/jackson/error_prone/httpclient/httpcore/commons-logging 必留；可剪 commons-pool2、redis-authx-core、org.json、okio-jvm、snappy-java、asn-one、mbassador、jaxb 整链（txw2 的 groupId 是 `org.glassfish.jaxb`）、checker-qual；剪完补坐标进 `libraries`，否则装驱动后缺类。
 - **多版本并存 ≠ 同时生效**：协议 jar 启动时接进类路径，一个进程只接一套。生效版本由 `ShellProtocolDriverRegistry#representativeVersion` 判（默认记录 → 清单推荐 → 已装最高），启动时 `ShellDriverClassLoaders#appendableDrivers` 只接当前线（`isActiveLine`）。判断「换没换」用 `activeVersion(protocol)`（跨线取在跑的版本），只看单条线会漏判。

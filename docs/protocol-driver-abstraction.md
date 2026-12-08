@@ -146,8 +146,17 @@ MongoDB 是唯一需要**三条版本线**的协议。服务端下限被驱动�
 「默认版本」才是现在实际在用的那一个（协议取生效版本、JDBC 取用户设的默认版本）。
 服务端范围只在版本列表页逐行给出，主列表不占这一列。
 
-生效版本由 `ShellProtocolDriverRegistry#representativeVersion` 判定，顺序是
-**用户指定的默认版本 → 清单策略挑出的版本**：
+协议驱动生效版本由 `ShellProtocolDriverRegistry#representativeVersion` 判定，顺序是
+**用户指定的默认版本 → 清单声明的版本（装了才算）→ 已装最高版本**。JDBC 的自动选择由
+`ShellJdbcDriverDefaults#resolve` 按同一顺序解析（`ShellDBProviderConfig#apply` 在连接没钉
+版本时用它），所以界面上的「自动 · 版本 X」就是连接真正会用的那一套。
+
+**连接表单的驱动 tab**：JDBC 与全部外部协议（mongodb / redis / valkey / serial / smb / s3 /
+http / webdav / telnet / rsh / rlogin / ftp / zookeeper）都有。JDBC 的下拉第一项是「自动」、
+其余是该类型**已安装**的驱动版本（每个版本一个独立类加载器，可以选）；扩展协议的下拉
+**只有「自动」一项**——类库接在应用类路径上，一个 JVM 只接得下一套，连接侧选版本没有意义，
+要换版本去驱动列表设默认并重启。
+
 
 - **两种驱动都有「设为默认」**，语义按种类分：协议驱动是「真正接进应用类路径的那一套」，
   JDBC 驱动是「没指定版本的连接默认用哪一个」。记录都写在驱动根目录的 `driver-defaults.json`
@@ -256,9 +265,9 @@ SocketFactory 顶掉自定义工厂，此时抛 `MongoProxyTlsUnsupportedExcepti
    **只汇总「装了但版本对不上」**（`OUTDATED` / `NEWER` / `UNKNOWN_VERSION`）：用户可能根本不使用
    某个协议，把一堆「未安装」弹出来只会造成噪音，未安装留到连接时引导安装。
 2. **驱动页标记与修复**：驱动管理页只有一张表，**列清单里的全部驱动**（JDBC 版本线 + 协议声明，
-   未安装也占一行），列出 协议标签 / 已安装版本 / 要求版本 / 默认版本 / 驱动类 / 来源 / 状态 / 操作。
-   列表里**不再有「名称」列**：同一个驱动的不同版本线叫法不一样（MySQL 5.x 与 6+），名称放在
-   版本列表页按具体版本显示，列表页靠协议标签 + 驱动类区分。
+   未安装也占一行），列出 协议标签 / 已安装版本 / 要求版本 / 默认版本 / **驱动名称** / 来源 / 状态 / 操作。
+   驱动类不占列（只参与搜索）：一行讲的是一个驱动，不是某个 jar 里的类；名称用 `displayName()`
+   直接给出（MySQL 5.x 与 6+ 本就叫不一样），靠它 + 协议标签区分即可。
    「已安装版本」是扫描到的全部版本号（逗号分隔，从高到低），「要求版本」是驱动文件声明的**那一个**
    （zookeeper `3.10.0`、mongodb `4.7.2`；备选版本在版本列表页挑），「默认版本」是现在实际会被
    使用的那一个（协议 = 生效版本，JDBC = 用户设的版本，没有则 `--`）。要求版本与已安装版本一比得到
@@ -336,8 +345,9 @@ drivers/
 
 版本必须是清单 `declaredVersions()` 里的一个，否则直接拒绝（协议类库与接入代码强绑定，
 随手装一个版本只会一连就炸）。安装目录按版本分开，`s3-remote-9.0.3` 与 `s3-remote-8.5.17`
-可以并存；判定一致性时取代表版本——与清单一致的那个优先，没有就取最高的
-（`DriverPackages.chooseInstalled`）。
+可以并存。代表版本（真正接进类路径的那一套）的解析顺序是
+**用户设的默认版本 → 清单声明的版本（装了才算）→ 已装最高**；`policy=none` 只表示
+「装哪条线都不算错」（mongodb 三条线各自连不同代服务端），不表示「随便挑一条」。
 
 移除按版本进行（驱动页「列表」里逐个移除），只删该版本目录，**不动共享池里的 jar**：
 同一个 jar 可能还被 Telnet / RSH / RLogin / FTP 里的其他协议引用，删掉会让它们一起失效。
@@ -521,7 +531,7 @@ guava **保留**：s3 的 minio 运行时要用它，且 s3 驱动清单没声�
   `ProtocolLibraryClasspathTest`（2 项）是 pom/清单的一致性守卫：协议主制品在构建类路径上可见
   （直接声明的不得写 `provided`，靠 base 模块传递的按 `driverClass` 实际加载判断），
   且主制品与全部 `libraries` 都必须出现在 `excludes` 里；
-  `ShellProtocolDriverRegistryTest`（15 项）覆盖安装识别、版本偏低、元数据只认 `protocols`、JDBC 目录不误认、
+  `ShellProtocolDriverRegistryTest`（16 项）覆盖安装识别、版本偏低、元数据只认 `protocols`、JDBC 目录不误认、
   多版本并存与按版本移除、拒绝未声明版本、移除只删目录并保留共享 jar，
   「mongodb 三条线都装好后，默认版本决定实际接哪一套 jar（切换后 `versionDir` 跟着变、
   删掉默认版本会清记录并回落）」，以及「zk 一条线两个版本只有一个生效（只接一套 jar、设默认后生效版本跟着换）」
@@ -531,11 +541,12 @@ guava **保留**：s3 的 minio 运行时要用它，且 s3 驱动清单没声�
   默认版本缺失回落、删默认版本清记录、按 `files` 解析 jar、老格式目录回落、未安装无 jar、自检能识别假 jar）、
   `ShellDriverDefaultsTest`（6 项：读写、只清指定驱动、损坏文件不影响可用性、历史文件名仍可读、空入参不 NPE、
   合并后的驱动线仍读得出旧标识的记录）、
-  `ShellJdbcDriverDefaultsTest`（3 项：默认版本跟随记录、记录指向未装版本不算数、空类型/空列表不炸）、
+  `ShellJdbcDriverDefaultsTest`（4 项：默认版本跟随记录、记录指向未装版本不算数、自动选择按默认 → 声明 → 已装最高回落、空类型/空列表不炸）、
   `ShellDriverItemTest`（7 项：JDBC 驱动级范围、协议未安装时按推荐版本报范围、要求版本只显示推荐的那一个、
   装了显示生效版本的范围、三列版本各说各事、JDBC 默认版本独立显示、清单逐版本声明范围）、
   `ShellDriverVersionItemTest`（5 项：未安装也列出声明版本、已安装非默认、默认标记、未声明版本不编范围、
-  JDBC 版本行也能标默认）通过。
+  JDBC 版本行也能标默认）、`ShellDriverProviderPaneTest`（1 项：扩展协议面板只有「自动」、不写 JDBC 驱动选择、
+  FXML 的 `protocol` 属性能被加载）通过。
 - 开发态实测（不带任何 IDE 配置，`mvn dependency:build-classpath -Dmdep.includeScope=runtime`
   拼出的运行类路径）：jedis / minio / smbj / okhttp / brotli / jSerialComm / sardine / commons-net /
   valkey 十个入口类全部可由 `AppClassLoader` 加载，`appendInstalled()` 返回 0（开发态不追加），

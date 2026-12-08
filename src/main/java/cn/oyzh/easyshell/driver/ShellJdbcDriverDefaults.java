@@ -6,6 +6,7 @@ import cn.oyzh.fx.db.driver.JdbcDriver;
 import cn.oyzh.fx.db.driver.JdbcDriverVersion;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -71,6 +72,88 @@ public final class ShellJdbcDriverDefaults {
      */
     public static JdbcDriverVersion preferredVersion(JdbcDriver driver) {
         return preferredVersion(driversDir(), driver);
+    }
+
+    /**
+     * 自动选择时的解析结果。
+     *
+     * @param driver  驱动线
+     * @param version 已安装的版本
+     */
+    public record Resolved(JdbcDriver driver, JdbcDriverVersion version) {
+    }
+
+    /**
+     * 自动选择实际使用的驱动：用户设的默认版本 → 清单声明的版本（装了才算）→ 已装最高版本。
+     *
+     * <p>与 {@link #preferredVersion(JdbcDriver)} 的差别：那个只看用户记录，这个给出完整回落链，
+     * 供「自动」选项显示与连接构建共用，保证界面上写什么、连接就用什么。</p>
+     *
+     * @param driversDir 驱动根目录
+     * @param type       数据库类型
+     * @param drivers    驱动列表
+     * @return 解析结果，一条都没装返回 null
+     */
+    public static Resolved resolve(Path driversDir, String type, List<JdbcDriver> drivers) {
+        if (StringUtil.isBlank(type) || drivers == null) {
+            return null;
+        }
+        List<JdbcDriverVersion> installed = new ArrayList<>();
+        for (JdbcDriver driver : drivers) {
+            if (!type.equalsIgnoreCase(driver.getType())) {
+                continue;
+            }
+            JdbcDriverVersion preferred = preferredVersion(driversDir, driver);
+            if (preferred != null) {
+                return new Resolved(driver, preferred);
+            }
+            for (JdbcDriverVersion version : driver.getVersions()) {
+                if (version.isInstalled()) {
+                    installed.add(version);
+                }
+            }
+        }
+        // 清单声明的版本（应用推荐的那个）优先，但必须真的装了；没装就取已装最高的
+        for (JdbcDriverVersion version : installed) {
+            JdbcDriver driver = driverOf(drivers, version);
+            if (driver != null && StringUtil.isNotBlank(driver.version())
+                    && DriverVersions.compare(version.getVersion(), driver.version()) == 0) {
+                return new Resolved(driver, version);
+            }
+        }
+        JdbcDriverVersion best = null;
+        for (JdbcDriverVersion version : installed) {
+            if (best == null || DriverVersions.compare(version.getVersion(), best.getVersion()) > 0) {
+                best = version;
+            }
+        }
+        return best == null ? null : new Resolved(driverOf(drivers, best), best);
+    }
+
+    /**
+     * 自动选择实际使用的驱动。
+     *
+     * @param type 数据库类型
+     * @return 解析结果，一条都没装返回 null
+     */
+    public static Resolved resolve(String type) {
+        return resolve(driversDir(), type, ShellJdbcDriverContext.MANAGER.list());
+    }
+
+    /**
+     * 找到某个版本属于哪条驱动线。
+     *
+     * @param drivers 驱动列表
+     * @param version 版本
+     * @return 驱动线，找不到返回 null
+     */
+    private static JdbcDriver driverOf(List<JdbcDriver> drivers, JdbcDriverVersion version) {
+        for (JdbcDriver driver : drivers) {
+            if (driver.getVersions().contains(version)) {
+                return driver;
+            }
+        }
+        return null;
     }
 
     /**

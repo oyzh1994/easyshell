@@ -5,6 +5,7 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverDefaults;
+import cn.oyzh.easyshell.driver.ShellProtocolDriverRegistry;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.ShellViewFactory;
 import cn.oyzh.fx.db.driver.JdbcDriver;
@@ -17,6 +18,8 @@ import cn.oyzh.fx.plus.controls.button.FXButton;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import javafx.geometry.Insets;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.property.StringProperty;
 import javafx.geometry.Pos;
 import javafx.util.StringConverter;
 
@@ -40,6 +43,34 @@ public class ShellDriverProviderPane extends FXVBox {
     private String type;
 
     /**
+     * 扩展协议模式：只保留「自动」一项，版本由驱动注册表统一解析。
+     */
+    private boolean protocolMode;
+
+    /**
+     * FXML 里用 {@code protocol="..."} 指定协议，设置后进入扩展协议模式。
+     */
+    private final StringProperty protocol = new SimpleStringProperty(this, "protocol");
+
+    /**
+     * 协议属性。
+     *
+     * @return 协议属性
+     */
+    public StringProperty protocolProperty() {
+        return this.protocol;
+    }
+
+    /**
+     * 协议标识。
+     *
+     * @return 协议标识
+     */
+    public String getProtocol() {
+        return this.protocol.get();
+    }
+
+    /**
      * 构造ShellDriverProviderPane实例
      */
     public ShellDriverProviderPane() {
@@ -59,8 +90,11 @@ public class ShellDriverProviderPane extends FXVBox {
                     return "";
                 }
                 if (selection.isAuto()) {
+                    String version = ShellDriverProviderPane.this.protocolMode
+                            ? ShellDriverProviderPane.this.protocolAutoVersion()
+                            : ShellDriverProviderPane.this.autoVersion();
                     return ShellI18nHelper.driverAuto() + "  ·  "
-                            + ShellI18nHelper.driverVersion() + " " + autoVersion();
+                            + ShellI18nHelper.driverVersion() + " " + version;
                 }
                 String source = selection.version().isLocal() ? "local" : "remote";
                 return selection.driver().displayName() + "  ·  "
@@ -97,6 +131,8 @@ public class ShellDriverProviderPane extends FXVBox {
 
         this.getChildren().addAll(title, this.combo, this.emptyLabel, actions);
         this.combo.setDisable(true);
+        // FXML 的 protocol 属性走 JavaFX 属性赋值，不经过 setProtocol 方法
+        this.protocol.addListener((observable, oldValue, value) -> this.enterProtocolMode(value));
     }
 
     /**
@@ -105,7 +141,31 @@ public class ShellDriverProviderPane extends FXVBox {
      * @param type 类型
      */
     public void setType(String type) {
+        this.protocolMode = false;
         this.type = type == null ? "" : type.toUpperCase(Locale.ROOT);
+        this.reload();
+    }
+
+    /**
+     * 设置为扩展协议模式：只显示「自动」，不提供指定版本。
+     *
+     * <p>协议驱动的类库接在应用类路径上，一个 JVM 只接得下一套，连接侧选版本没有意义；
+     * 要换版本去驱动列表设默认并重启。这里只把当前会用的版本展示出来。</p>
+     *
+     * @param protocol 协议标识
+     */
+    public void setProtocol(String protocol) {
+        this.protocol.set(protocol);
+    }
+
+    /**
+     * 进入扩展协议模式。
+     *
+     * @param protocol 协议标识
+     */
+    private void enterProtocolMode(String protocol) {
+        this.protocolMode = true;
+        this.type = protocol == null ? "" : protocol.toLowerCase(Locale.ROOT);
         this.reload();
     }
 
@@ -132,6 +192,10 @@ public class ShellDriverProviderPane extends FXVBox {
      * @param source 来源
      */
     public void select(String driverId, String version, String source) {
+        if (this.protocolMode) {
+            this.selectAuto();
+            return;
+        }
         // 没选过、或选过的版本后来被移除，都回到自动选择
         if (StringUtil.isBlank(driverId)) {
             this.selectAuto();
@@ -166,26 +230,23 @@ public class ShellDriverProviderPane extends FXVBox {
     }
 
     /**
-     * 自动选择使用的版本：用户设过默认版本就用它，否则用当前类型默认驱动线在清单里声明的版本。
+     * JDBC 自动选择使用的版本，与连接构建共用同一条回落链。
      *
      * @return 版本号
      */
     private String autoVersion() {
-        List<JdbcDriver> drivers = ShellJdbcDriverContext.MANAGER.list();
-        // 「设为默认」是在驱动管理里点的，这里要把结论显示出来，否则用户看不出改没改到
-        JdbcDriver recorded = ShellJdbcDriverDefaults.defaultDriver(
-                ShellJdbcDriverDefaults.driversDir(), this.type, drivers);
-        JdbcDriverVersion preferred = ShellJdbcDriverDefaults.preferredVersion(recorded);
-        if (preferred != null) {
-            return preferred.getVersion();
-        }
-        for (JdbcDriver driver : drivers) {
-            if (this.type != null && this.type.equalsIgnoreCase(driver.getType())
-                    && driver.isDefault()) {
-                return driver.version();
-            }
-        }
-        return "--";
+        ShellJdbcDriverDefaults.Resolved resolved = ShellJdbcDriverDefaults.resolve(this.type);
+        return resolved == null ? "--" : resolved.version().getVersion();
+    }
+
+    /**
+     * 扩展协议自动选择使用的版本：默认版本 → 清单声明版本 → 已装最高版本。
+     *
+     * @return 版本号
+     */
+    private String protocolAutoVersion() {
+        String version = ShellProtocolDriverRegistry.INSTANCE.activeVersion(this.type);
+        return StringUtil.isBlank(version) ? "--" : version;
     }
 
     /**
@@ -195,6 +256,11 @@ public class ShellDriverProviderPane extends FXVBox {
      */
     public void applyTo(ShellConnect connect) {
         if (connect == null) {
+            return;
+        }
+        if (this.protocolMode) {
+            // 扩展协议不写 JDBC 的 driverId/version：版本由注册表按默认记录统一解析
+            ShellDBProviderConfig.select(connect, null, null, null);
             return;
         }
         ProviderSelection selection = this.combo.value();
@@ -215,7 +281,7 @@ public class ShellDriverProviderPane extends FXVBox {
         ProviderSelection selected = this.combo.value();
         List<ProviderSelection> items = new ArrayList<>();
         items.add(ProviderSelection.AUTO);
-        if (StringUtil.isNotBlank(this.type)) {
+        if (!this.protocolMode && StringUtil.isNotBlank(this.type)) {
             for (JdbcDriver driver : ShellJdbcDriverContext.MANAGER.list()) {
                 if (!this.type.equalsIgnoreCase(driver.getType())) {
                     continue;

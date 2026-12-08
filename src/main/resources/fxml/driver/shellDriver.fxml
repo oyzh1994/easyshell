@@ -63,15 +63,15 @@
             </FXButton>
         </FXHBox>
         <!-- 列宽合计要装得进内容区（realWidth 1140 - 左右内边距 44 - 表格边框与竖向滚动条约 18 ≈ 1078），
-             合计 1050，留一点余量：既不撑出横向滚动条，也不在右侧留下大片空白。改动列宽时同步看
-             ShellDriverFxmlTest。服务端范围不在这一页显示，由版本列表页逐版本给出。 -->
+             合计 1014，留一点余量：既不撑出横向滚动条，也不在右侧留下大片空白。改动列宽时同步看
+             ShellDriverFxmlTest。服务端范围不在这一页显示，由版本列表页逐版本给出；驱动类只参与搜索。 -->
         <ShellDriverUnifiedTableView fx:id="driverTable" VBox.vgrow="ALWAYS" minHeight="320">
             <columns>
                 <ShellDriverTagTableColumn prefWidth="92" text="%shell.driver.protocol.protocols"/>
                 <FXTableColumn prefWidth="150" valueName="installedText" text="%shell.driver.installedVersion"/>
                 <FXTableColumn prefWidth="100" valueName="requiredText" text="%shell.driver.requiredVersion"/>
                 <FXTableColumn prefWidth="100" valueName="defaultVersionText" text="%shell.driver.defaultVersion"/>
-                <FXTableColumn prefWidth="294" valueName="driverClass" text="%shell.driver.driverClass"/>
+                <FXTableColumn prefWidth="258" valueName="name" text="%shell.driver.name"/>
                 <ShellDriverSourceTableColumn prefWidth="62" text="%shell.driver.source"/>
                 <ShellDriverUnifiedStatusTableColumn prefWidth="82" text="%shell.driver.protocol.status"/>
                 <ShellDriverActionTableColumn prefWidth="170" minWidth="160" text="%shell.driver.operation"/>
