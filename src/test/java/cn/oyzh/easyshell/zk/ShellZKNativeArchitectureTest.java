@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.zk;
 
 import cn.oyzh.easyshell.internal.ShellConnState;
 import org.apache.zookeeper.CreateMode;
+import org.apache.zookeeper.ShellZKClientCnxnSocketNIO;
 import org.apache.zookeeper.Watcher;
 import org.apache.zookeeper.ZooKeeper;
 import org.junit.Test;
@@ -19,9 +20,10 @@ import static org.junit.Assert.assertTrue;
 /**
  * zk 协议「原生 ZooKeeper 客户端」架构守卫。
  *
- * <p>curator（framework/client 约 3.16 MB）已从发行包移除，业务代码只能依赖
- * base-zookeeper 提供的原生 API；guava 因 s3/minio 仍保留。这里锁住两点：
- * 源码不再引用 curator；pom 不再声明 curator。</p>
+ * <p>curator（framework/client 约 3.16 MB）已从发行包移除，业务代码依赖官方
+ * ZooKeeper 原生 API；base-zookeeper 只剩 2 个私有补丁类（ZkCompatSupport、
+ * ShellZKClientCnxnSocketNIO），官方类全部由驱动外置。guava 因 s3/minio 仍保留。
+ * 这里锁住：源码不再引用 curator、pom 不再声明 curator、官方类不被 base 遮蔽。</p>
  *
  * @author oyzh
  * @since 2026-12-08
@@ -73,13 +75,25 @@ public class ShellZKNativeArchitectureTest {
     }
 
     /**
-     * base-zookeeper 提供的原生 API 必须可用（createMode、ZooKeeper 构造器）。
+     * 官方原生 API 必须可用（createMode、ZooKeeper 构造器）。
      */
     @Test
     public void nativeZooKeeperApiIsAvailable() {
         assertNotNull(CreateMode.PERSISTENT);
         assertNotNull(CreateMode.CONTAINER);
         assertEquals(ZooKeeper.States.CLOSED, ZooKeeper.States.valueOf("CLOSED"));
+    }
+
+    /**
+     * 补丁类不得与官方类同名，否则外置驱动的类永远被 base 遮蔽。
+     */
+    @Test
+    public void compatLayerDoesNotShadowOfficialZooKeeperClasses() {
+        String name = ShellZKClientCnxnSocketNIO.class.getName();
+        assertFalse("补丁 socket 必须与官方 ClientCnxnSocketNIO 区分",
+                name.equals(org.apache.zookeeper.ClientCnxnSocketNIO.class.getName()));
+        assertEquals(org.apache.zookeeper.ClientCnxnSocketNIO.class,
+                ShellZKClientCnxnSocketNIO.class.getSuperclass());
     }
 
     /**

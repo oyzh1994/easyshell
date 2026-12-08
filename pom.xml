@@ -531,8 +531,9 @@
         </dependency>
 
         <!-- zookeeper协议开始 -->
-        <!-- 直接使用 base-zookeeper 提供的原生 ZooKeeper 客户端（ZooKeeper 3.9.2 源码副本） -->
-        <!-- curator-framework/curator-client 已移除：业务代码改用原生 API，省掉 curator 自身约 3.16 MB；guava 因 s3/minio 仍保留 -->
+        <!-- 使用官方 ZooKeeper 原生客户端：官方类库由驱动外置，base-zookeeper 保留私有补丁层与
+             3.4 官方包缺失的少量兼容类，不再全量复制官方源码。
+             curator-framework/curator-client 已移除：业务代码改用原生 API，省掉 curator 自身约 3.16 MB；guava 因 s3/minio 仍保留 -->
         <!-- 已由谁取代：curator SDK 依赖（原生 API 改造），待清理
         <dependency>
             <groupId>org.apache.curator</groupId>
@@ -542,9 +543,9 @@
         </dependency>
         ...
         -->
-        <!-- base-zookeeper 是 3.9.2 源码副本 + 私有补丁（代理 socket、quota 助手、4 参动态配置、
-             SASL shutdown、ZkCompatSupport），随发行包发布；必须排在官方 zookeeper 之前，
-             否则同名类会被官方包遮蔽、补丁常量与方法丢失（与 base-mongodb 同构）。 -->
+        <!-- base-zookeeper 现为官方 zk 包的兼容层：私有补丁（ZkCompatSupport、ShellZKClientCnxnSocketNIO）
+             + 3.4 官方包缺失的少量类（CLI/ZKClientConfig/X509Exception/ClientInfo 及其 jute 依赖），
+             从 328 类缩到 46 类。官方 zk 类库与其余同名类由驱动外置，随发行包发布。 -->
         <dependency>
             <groupId>io.github.oyzh1994</groupId>
             <artifactId>base-zookeeper</artifactId>
@@ -556,7 +557,9 @@
             <artifactId>zookeeper</artifactId>
             <version>3.10.0</version>
         </dependency>
-        <!-- 官方 zk 的 CLI 命令类编译/运行需要 commons-cli（zookeeper 里是 provided） -->
+        <!-- 官方 zk 的 CLI 命令类编译需要 commons-cli（zookeeper 里是 provided）：
+             开发态保留 compile 以便编译/验证，发行包由 spring-boot excludes 排除，
+             运行期随 zk 驱动安装（drivers.json 的 libraries 显式声明）。 -->
         <dependency>
             <groupId>commons-cli</groupId>
             <artifactId>commons-cli</artifactId>
@@ -982,6 +985,11 @@
                         <exclude>
                             <groupId>org.apache.zookeeper</groupId>
                             <artifactId>zookeeper-jute</artifactId>
+                        </exclude>
+                        <!-- commons-cli 只有 zk CLI 命令用到，随 zk 驱动一起安装载入 -->
+                        <exclude>
+                            <groupId>commons-cli</groupId>
+                            <artifactId>commons-cli</artifactId>
                         </exclude>
                     </excludes>
                 </configuration>

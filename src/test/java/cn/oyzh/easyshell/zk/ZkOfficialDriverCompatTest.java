@@ -21,9 +21,11 @@ import static org.junit.Assert.fail;
 /**
  * ZooKeeper 客户端（base-zookeeper 补丁层）在 3.4.x / 3.9.x Docker 服务端上的接入验证。
  *
- * <p>这里验证的是外置驱动双版本声明（3.4.14 / 3.10.0）背后的核心能力：同一套补丁客户端
- * 能接入 3.4.x 与最新版服务端，且高版本命令按服务端版本屏蔽。驱动安装后随包的补丁类
- * 优先命中，官方驱动包提供类库一致性锚点。</p>
+ * <p>这里验证的是外置驱动双版本声明（3.4.14 / 3.10.0）背后的核心能力：同一套客户端
+ * 能接入 3.4.x 与最新版服务端，且高版本命令按服务端版本屏蔽。官方 zk 类库由驱动包提供，
+ * base-zookeeper 保留私有补丁层（ZkCompatSupport、ShellZKClientCnxnSocketNIO）与 3.4
+ * 官方包缺失的少量兼容类（CLI / ZKClientConfig / X509Exception / ClientInfo），
+ * 两版驱动均可运行。</p>
  *
  * <p>运行前启动：</p>
  * <pre>
@@ -47,7 +49,7 @@ public class ZkOfficialDriverCompatTest {
     }
 
     /**
-     * 代理 socket 走的是随官方包一起复制的补丁 ClientCnxnSocketNIO，
+     * 代理 socket 走的是 base-zookeeper 的 ShellZKClientCnxnSocketNIO（继承官方 NIO 的薄补丁），
      * 需要本地 SOCKS5 代理时用 -Deasyshell.zk.proxy.port=1080 打开。
      */
     @Test
