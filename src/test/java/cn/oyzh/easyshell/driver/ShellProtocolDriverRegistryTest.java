@@ -270,4 +270,95 @@ public class ShellProtocolDriverRegistryTest {
                 drivers, null, List.of(), driverPackage, null, new LocalFetcher());
         Assert.assertEquals(1, installed.reused());
     }
+
+    /**
+     * MongoDB 的两条版本线：清单声明、并存安装、各自元数据里都是自己版本的 jar。
+     *
+     * <p>这是唯一需要「两套驱动」的协议——4.x 与 5.x 各自覆盖服务端的不同区间，
+     * 而且两条线里的同名 jar 版本不同，共享池按坐标去重不能串版本。</p>
+     */
+    @Test
+    public void mongodbInstallsAllVersionLinesSideBySide() throws Exception {
+        Path drivers = Files.createTempDirectory("easyshell-drivers-");
+        DriverPackage mongodb = ShellProtocolDriverRegistry.INSTANCE.findByProtocol("mongodb");
+        Assert.assertNotNull(mongodb);
+        // 三条线的服务端下限各不相同（2.6 / 3.6 / 4.2），缺一条就有服务端连不上
+        Assert.assertTrue(mongodb.declaredVersions().contains("4.7.2"));
+        Assert.assertTrue(mongodb.declaredVersions().contains("4.11.5"));
+        Assert.assertTrue(mongodb.declaredVersions().contains("5.16.0"));
+
+        DriverPackageInstaller.Installed legacy = DriverPackageInstaller.install(
+                drivers, null, List.of(), mongodb, "4.7.2", null, new LocalFetcher());
+        DriverPackageInstaller.Installed compat = DriverPackageInstaller.install(
+                drivers, null, List.of(), mongodb, "4.11.5", null, new LocalFetcher());
+        DriverPackageInstaller.Installed modern = DriverPackageInstaller.install(
+                drivers, null, List.of(), mongodb, "5.16.0", null, new LocalFetcher());
+
+        // 每条线各自一个目录，后装的不会把先装的清掉
+        Assert.assertTrue(Files.isDirectory(legacy.dir()));
+        Assert.assertTrue(Files.isDirectory(compat.dir()));
+        Assert.assertTrue(Files.isDirectory(modern.dir()));
+        Assert.assertNotEquals(legacy.dir(), compat.dir());
+        Assert.assertNotEquals(compat.dir(), modern.dir());
+
+        String legacyMeta = Files.readString(legacy.dir().resolve("meta.json"), StandardCharsets.UTF_8);
+        String compatMeta = Files.readString(compat.dir().resolve("meta.json"), StandardCharsets.UTF_8);
+        String modernMeta = Files.readString(modern.dir().resolve("meta.json"), StandardCharsets.UTF_8);
+        Assert.assertTrue(legacyMeta, legacyMeta.contains("mongodb-driver-sync-4.7.2.jar"));
+        Assert.assertTrue(compatMeta, compatMeta.contains("mongodb-driver-sync-4.11.5.jar"));
+        Assert.assertTrue(modernMeta, modernMeta.contains("mongodb-driver-sync-5.16.0.jar"));
+        // 元数据的 files 里不能混进别的线的 jar，否则类加载器会把多个版本都挂上
+        Assert.assertFalse(legacyMeta, legacyMeta.contains("mongodb-driver-sync-4.11.5.jar"));
+        Assert.assertFalse(legacyMeta, legacyMeta.contains("mongodb-driver-sync-5.16.0.jar"));
+        Assert.assertFalse(compatMeta, compatMeta.contains("mongodb-driver-sync-5.16.0.jar"));
+        Assert.assertFalse(modernMeta, modernMeta.contains("mongodb-driver-sync-4.7.2.jar"));
+
+        ShellProtocolDriverRegistry registry = new ShellProtocolDriverRegistry(drivers);
+        Assert.assertEquals(3, registry.installedVersions(mongodb).size());
+        // policy=none：三条线都不做强制比对，装哪个都不该被判成「需要处理」
+        Assert.assertEquals(DriverVersionStatus.UNCHECKED, registry.check(mongodb).status());
+    }
+
+    /**
+     * 三条线都装好后，默认版本决定实际接哪一套 jar。
+     *
+     * <p>这是「一个驱动 + 三个可选版本」的核心：装了几套不影响结论，用户点「设为默认」
+     * 才是决定因素；切换后 {@code versionDir} 指向另一条线的目录，重启即换 jar。</p>
+     */
+    @Test
+    public void mongodbDefaultVersionSwitchesBetweenLines() throws Exception {
+        Path drivers = Files.createTempDirectory("easyshell-drivers-");
+        DriverPackage mongodb = ShellProtocolDriverRegistry.INSTANCE.findByProtocol("mongodb");
+        Assert.assertNotNull(mongodb);
+        for (String version : List.of("4.7.2", "4.11.5", "5.16.0")) {
+            DriverPackageInstaller.install(drivers, null, List.of(), mongodb, version,
+                    null, new LocalFetcher());
+        }
+        ShellProtocolDriverRegistry registry = new ShellProtocolDriverRegistry(drivers);
+
+        // 没指定默认时按 policy=none 取最高的已装版本
+        Assert.assertEquals("5.16.0", registry.representativeVersion(mongodb));
+
+        // 切到老服务端那条线：目录换成 4.7.2，另外两条仍留在驱动目录里备用
+        ShellProtocolDriverDefaults.setVersion(drivers, "mongodb", "4.7.2");
+        Assert.assertEquals("4.7.2", registry.representativeVersion(mongodb));
+        Assert.assertEquals("4.7.2", ShellDriverClassLoaders.activeVersion(registry, mongodb));
+        Path dir = ShellDriverClassLoaders.versionDir(registry, mongodb);
+        Assert.assertNotNull(dir);
+        Assert.assertTrue(dir.getFileName().toString().contains("4.7.2"));
+        Assert.assertEquals(3, registry.installedVersions(mongodb).size());
+
+        // 再切到有官方代理的那条线，生效目录跟着变
+        ShellProtocolDriverDefaults.setVersion(drivers, "mongodb", "4.11.5");
+        Assert.assertEquals("4.11.5", ShellDriverClassLoaders.activeVersion(registry, mongodb));
+        Path compat = ShellDriverClassLoaders.versionDir(registry, mongodb);
+        Assert.assertNotNull(compat);
+        Assert.assertTrue(compat.getFileName().toString().contains("4.11.5"));
+
+        // 记录不参与元数据：各版本目录里的 jar 依旧只属于自己
+        String legacyMeta = Files.readString(
+                registry.installedVersion(mongodb).dir().resolve("meta.json"), StandardCharsets.UTF_8);
+        Assert.assertTrue(legacyMeta.contains("mongodb-driver-sync-4.11.5.jar"));
+        Assert.assertFalse(legacyMeta.contains("mongodb-driver-sync-4.7.2.jar"));
+    }
 }

@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.driver;
 
 import cn.oyzh.common.driver.DriverPackage;
+import cn.oyzh.common.driver.DriverTarget;
 import cn.oyzh.common.driver.DriverVersionCheck;
 import cn.oyzh.common.driver.DriverVersionStatus;
 import cn.oyzh.common.driver.DriverVersions;
@@ -83,9 +84,25 @@ public class ShellDriverItem {
 
     private final String tip;
 
+    /**
+     * 支持的服务端版本范围，构造时算好。
+     *
+     * <p>协议驱动要扫驱动目录才能确定「当前生效版本」，表格每渲染一行扫一次代价太大，
+     * 所以只在建行时算一次。</p>
+     */
+    private final String serverRange;
+
+    /**
+     * 当前生效的版本（协议驱动专用）。
+     *
+     * <p>协议类库一个 JVM 只接得一套，所以「装了三个版本」这件事对用户没有意义，
+     * 有意义的是「现在用的是哪一个」——这一列显示它，范围列也用它拼。</p>
+     */
+    private final String activeVersion;
+
     private ShellDriverItem(Kind kind, JdbcDriver driver, DriverPackage driverPackage,
                             List<String> installed, String required, String driverClass,
-                            String source, Status status, String tip) {
+                            String source, Status status, String tip, String activeVersion) {
         this.kind = kind;
         this.driver = driver;
         this.driverPackage = driverPackage;
@@ -95,6 +112,8 @@ public class ShellDriverItem {
         this.source = source;
         this.status = status;
         this.tip = tip;
+        this.activeVersion = kind == Kind.PROTOCOL ? activeVersion : null;
+        this.serverRange = resolveServerRange(kind, driver, driverPackage);
     }
 
     /**
@@ -125,7 +144,7 @@ public class ShellDriverItem {
         installed.sort((left, right) -> DriverVersions.compare(right, left));
         Status status = status(installed, required);
         return new ShellDriverItem(Kind.JDBC, driver, null, installed, required,
-                driverClass, source, status, "");
+                driverClass, source, status, "", null);
     }
 
     /**
@@ -139,6 +158,21 @@ public class ShellDriverItem {
      */
     public static ShellDriverItem of(DriverPackage driverPackage, DriverVersionCheck check,
                                      List<String> installed, String source) {
+        return of(driverPackage, check, installed, source, null);
+    }
+
+    /**
+     * 构造协议驱动行。
+     *
+     * @param driverPackage 协议驱动
+     * @param check         版本一致性结论
+     * @param installed     已安装版本
+     * @param source        代表版本的安装来源
+     * @param activeVersion 当前生效版本，由调用方按驱动目录与默认记录算好
+     * @return 驱动行
+     */
+    public static ShellDriverItem of(DriverPackage driverPackage, DriverVersionCheck check,
+                                     List<String> installed, String source, String activeVersion) {
         Status status;
         if (installed == null || installed.isEmpty()) {
             status = Status.MISSING;
@@ -147,13 +181,16 @@ public class ShellDriverItem {
         } else {
             status = switch (check.status()) {
                 case MATCH -> Status.INSTALLED;
+                // policy=none 的协议（mongodb 的三条线互不兼容，没有「正确版本」这回事）
+                // 装上了就是可用，选哪条线交给版本列表里的「设为默认」
+                case UNCHECKED -> Status.INSTALLED;
                 case MISSING -> Status.MISSING;
                 default -> Status.UPGRADE;
             };
         }
         return new ShellDriverItem(Kind.PROTOCOL, null, driverPackage, installed,
                 driverPackage.getVersion(), driverPackage.getDriverClass(), source, status,
-                check == null ? "" : check.describe());
+                check == null ? "" : check.describe(), activeVersion);
     }
 
     /**
@@ -278,12 +315,28 @@ public class ShellDriverItem {
     }
 
     /**
-     * 已安装版本文本，多个版本用逗号分隔。
+     * 已装版本 / 生效版本文本。
+     *
+     * <p>协议驱动只报生效的那一个：装了几个版本都只是一套 jar 在用，全列出来反而让人
+     * 以为能同时用（还装着哪些去版本列表里看）。JDBC 按连接隔离加载，可以同时用，
+     * 所以照旧逗号拼接。</p>
      *
      * @return 版本文本，未安装为 {@code --}
      */
     public String getInstalledText() {
+        if (this.isProtocol() && StringUtil.isNotBlank(this.activeVersion)) {
+            return this.activeVersion;
+        }
         return this.installed.isEmpty() ? "--" : String.join(", ", this.installed);
+    }
+
+    /**
+     * 当前生效的版本（协议驱动专用）。
+     *
+     * @return 生效版本号，未安装返回 null
+     */
+    public String getActiveVersion() {
+        return this.activeVersion;
     }
 
     /**
@@ -311,6 +364,44 @@ public class ShellDriverItem {
      */
     public String getSourceText() {
         return this.source == null ? "" : this.source;
+    }
+
+    /**
+     * 获取支持的服务端版本范围。
+     *
+     * <p>JDBC 把范围声明在驱动级（{@code serverVersionMin} / {@code serverVersionMaxExclusive}），
+     * 协议驱动声明在「版本」上（清单的 {@code targets}），因为同一协议的不同版本可能连的是
+     * 不同代的服务端。协议驱动只接得一套 jar，所以这里显示的是<b>当前生效版本</b>的范围，
+     * 形如 {@code 2.6+ (4.7.2)}：既说明能连多老的服务端，也说明现在用的是哪个版本。</p>
+     *
+     * @return 服务端范围文本，未声明时为空串
+     */
+    public String getServerRangeText() {
+        return this.serverRange == null ? "" : this.serverRange;
+    }
+
+    /**
+     * 计算支持的服务端版本范围。
+     *
+     * @param kind          驱动种类
+     * @param driver        JDBC 驱动
+     * @param driverPackage 协议驱动
+     * @return 范围文本，未声明时为空串
+     */
+    private String resolveServerRange(Kind kind, JdbcDriver driver, DriverPackage driverPackage) {
+        if (kind != Kind.PROTOCOL) {
+            if (driver == null) {
+                return "";
+            }
+            return DriverTarget.range(driver.getServerVersionMin(),
+                    driver.getServerVersionMaxExclusive());
+        }
+        if (driverPackage == null || StringUtil.isBlank(this.activeVersion)) {
+            return "";
+        }
+        DriverTarget target = driverPackage.target(this.activeVersion);
+        String range = target == null ? "" : target.serverRange();
+        return range.isEmpty() ? "" : range + " (" + this.activeVersion + ")";
     }
 
     /**

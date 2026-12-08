@@ -144,8 +144,8 @@ public final class ShellProtocolDriverRegistry {
     /**
      * 单个协议驱动的版本一致性结论。
      *
-     * <p>同一协议可以并存多个版本，判定取代表版本：与应用期望一致的优先，
-     * 没有就取最高的（见 {@link DriverPackages#chooseInstalled}）。</p>
+     * <p>同一协议可以并存多个版本，判定取代表版本（{@link #representativeVersion}）：
+     * 用户指定的默认版本优先，没有就与应用期望一致的优先，再没有才取最高的。</p>
      *
      * @param driverPackage 协议驱动
      * @return 结论
@@ -154,14 +154,51 @@ public final class ShellProtocolDriverRegistry {
         if (driverPackage == null) {
             return null;
         }
-        List<String> versions = new ArrayList<>();
-        for (ExternalVersion external : this.installedVersions(driverPackage)) {
-            versions.add(external.version());
-        }
-        String installed = DriverPackages.chooseInstalled(driverPackage.getVersion(),
-                driverPackage.versionPolicy(), versions);
         // 只认驱动目录：协议类库不随应用发布，没装就是未安装
-        return DriverPackages.check(driverPackage, installed);
+        return DriverPackages.check(driverPackage, this.representativeVersion(driverPackage));
+    }
+
+    /**
+     * 协议驱动的代表版本：真正会被接进应用类路径的那一套。
+     *
+     * <p>顺序是「用户指定的默认版本 → 清单策略挑出的版本」：协议类库一个 JVM 只装得下一套
+     * （同名类先命中者胜），装了几个版本反倒容易让人误以为可以同时用，所以必须有个确定的
+     * 结论。指定的版本被移除后回落到清单策略，不让整条协议因为一条记录变成不可用。</p>
+     *
+     * @param driverPackage 协议驱动
+     * @return 代表版本号，未安装返回 null
+     */
+    public String representativeVersion(DriverPackage driverPackage) {
+        return this.representativeVersion(driverPackage, this.installedVersions(driverPackage));
+    }
+
+    /**
+     * 从给定的已安装版本里挑代表版本。
+     *
+     * @param driverPackage 协议驱动
+     * @param versions      已安装版本，按版本从高到低
+     * @return 代表版本号，未安装返回 null
+     */
+    private String representativeVersion(DriverPackage driverPackage, List<ExternalVersion> versions) {
+        if (driverPackage == null || versions == null || versions.isEmpty()) {
+            return null;
+        }
+        String preferred = ShellProtocolDriverDefaults.versionOf(this.driversDir, driverPackage.getId());
+        if (StringUtil.isNotBlank(preferred)) {
+            for (ExternalVersion version : versions) {
+                if (DriverVersions.compare(version.version(), preferred) == 0) {
+                    return version.version();
+                }
+            }
+            JulLog.debug("protocol driver default version is not installed, falling back: "
+                    + driverPackage.getId() + ", " + preferred);
+        }
+        List<String> installed = new ArrayList<>(versions.size());
+        for (ExternalVersion version : versions) {
+            installed.add(version.version());
+        }
+        return DriverPackages.chooseInstalled(driverPackage.getVersion(),
+                driverPackage.versionPolicy(), installed);
     }
 
     /**
@@ -202,14 +239,22 @@ public final class ShellProtocolDriverRegistry {
     }
 
     /**
-     * 已为协议驱动装好的代表版本目录。
+     * 已为协议驱动装好的代表版本目录（也就是真正生效的那一套）。
      *
      * @param driverPackage 协议驱动
      * @return 版本目录信息，未安装返回 null
      */
     public ExternalVersion installedVersion(DriverPackage driverPackage) {
-        List<ExternalVersion> versions = this.installedVersions(driverPackage);
-        return versions.isEmpty() ? null : versions.getFirst();
+        String chosen = this.representativeVersion(driverPackage);
+        if (chosen == null) {
+            return null;
+        }
+        for (ExternalVersion version : this.installedVersions(driverPackage)) {
+            if (DriverVersions.compare(version.version(), chosen) == 0) {
+                return version;
+            }
+        }
+        return null;
     }
 
     /**
@@ -392,6 +437,11 @@ public final class ShellProtocolDriverRegistry {
             throw new IOException("refuse to remove directory outside drivers root: " + dir);
         }
         DriverPackageInstaller.deleteDirectory(dir);
+        // 删的正是默认版本时把记录一起清掉，否则记录会一直指着一个不存在的版本
+        String preferred = ShellProtocolDriverDefaults.versionOf(this.driversDir, driverPackage.getId());
+        if (StringUtil.isNotBlank(preferred) && DriverVersions.compare(version, preferred) == 0) {
+            ShellProtocolDriverDefaults.clearVersion(this.driversDir, driverPackage.getId());
+        }
         JulLog.info("removed protocol driver: " + driverPackage.getId() + ", " + version
                 + ", " + dir.getFileName());
         return true;

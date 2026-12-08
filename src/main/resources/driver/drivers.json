@@ -420,9 +420,21 @@
 			"version": "4.7.2",
 			"versions": [
 				"4.7.2",
-				"4.6.1"
+				"4.11.5",
+				"5.16.0"
 			],
 			"maven": "org.mongodb:mongodb-driver-sync:{version}",
+			"targets": {
+				"4.7.2": {
+					"serverMin": "2.6"
+				},
+				"4.11.5": {
+					"serverMin": "3.6"
+				},
+				"5.16.0": {
+					"serverMin": "4.2"
+				}
+			},
 			"driverClass": "com.mongodb.client.MongoClient",
 			"dependencyMode": "pom",
 			"libraries": [
@@ -432,9 +444,9 @@
 				"org.mongodb:bson-record-codec:{version}",
 				"org.xerial.snappy:snappy-java:1.1.10.8"
 			],
-			"policy": "exact",
+			"policy": "none",
 			"strict": false,
-			"notes": "mongodb-driver-sync, pinned to the version the MongoDB pages are compiled against"
+			"notes": "Three mutually incompatible driver lines; pick the line by the server version range it declares (see targets)"
 		},
 		{
 			"id": "redis",

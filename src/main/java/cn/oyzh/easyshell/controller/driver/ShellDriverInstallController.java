@@ -2,16 +2,20 @@ package cn.oyzh.easyshell.controller.driver;
 
 import cn.oyzh.common.driver.DriverPackage;
 import cn.oyzh.common.driver.DriverPackageInstaller;
+import cn.oyzh.common.driver.DriverTarget;
+import cn.oyzh.common.driver.DriverVersions;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.driver.ShellDriverClassLoaders;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
+import cn.oyzh.easyshell.driver.ShellProtocolDriverDefaults;
 import cn.oyzh.easyshell.driver.ShellProtocolDriverGuard;
 import cn.oyzh.easyshell.driver.ShellProtocolDriverRegistry;
 import cn.oyzh.easyshell.fx.driver.ShellDriverInstallChoice;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.easyshell.util.ShellProcessUtil;
 import cn.oyzh.fx.db.driver.JdbcDriver;
 import cn.oyzh.fx.db.driver.JdbcDriverManager;
 import cn.oyzh.fx.db.driver.JdbcDriverUtil;
@@ -106,8 +110,10 @@ public class ShellDriverInstallController extends StageController {
         this.progressBar.progress(0);
         this.progressLabel.text(ShellI18nHelper.driverSelectVersion());
         this.initDriverCombo(this.getProp(PROP_DRIVER_TYPE), this.getProp(PROP_DRIVER_ID));
-        this.versionCombo.valueProperty().addListener((observable, oldValue, newValue) ->
-                this.updateInstallButton());
+        this.versionCombo.valueProperty().addListener((observable, oldValue, newValue) -> {
+            this.updateProtocolMeta();
+            this.updateInstallButton();
+        });
         this.stage.switchOnTab();
         this.stage.hideOnEscape();
     }
@@ -274,6 +280,7 @@ public class ShellDriverInstallController extends StageController {
         if (choice == null) {
             this.driverLabel.clear();
             this.driverMetaLabel.clear();
+            this.driverMetaLabel.setTipText(null);
             return;
         }
         if (choice.isProtocol()) {
@@ -287,7 +294,9 @@ public class ShellDriverInstallController extends StageController {
      * 切换到协议驱动：版本来自清单声明的版本列表。
      *
      * <p>协议驱动只允许安装清单声明过的版本，所以版本一栏是清单声明的集合，
-     * 不是仓库里有什么就列什么。副标题与进度区不预先写字。</p>
+     * 不是仓库里有什么就列什么。同一协议的多个版本可能是「互不兼容的服务端线」
+     * （MongoDB 4.7.2/4.11.5/5.16.0 的服务端下限分别是 2.6/3.6/4.2），
+     * 因此版本项直接带上服务端范围，副标题给出当前版本的适用说明。</p>
      *
      * @param protocol 协议驱动
      */
@@ -295,13 +304,73 @@ public class ShellDriverInstallController extends StageController {
         this.protocolDriver = protocol;
         this.driverLabel.text(protocol.displayName());
         this.driverMetaLabel.clear();
+        this.driverMetaLabel.setTipText(null);
         List<String> versions = protocol.declaredVersions();
+        this.versionCombo.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(String version) {
+                return version == null ? "" : versionText(protocol, version);
+            }
+
+            @Override
+            public String fromString(String text) {
+                return null;
+            }
+        });
         this.versionCombo.getItems().setAll(versions);
         this.versionCombo.value(versions.isEmpty() ? null : versions.getFirst());
         this.versionCombo.setDisable(versions.isEmpty());
         // 进度区只在真正开始下载时写文案，选中阶段保持空白
         this.progressLabel.clear();
+        this.updateProtocolMeta();
         this.updateInstallButton();
+    }
+
+    /**
+     * 版本项文本：版本号 + 该版本支持的服务端范围。
+     *
+     * <p>范围只由版本号与符号组成（如 {@code 2.6+}），不需要翻译；
+     * 产品名直接用清单里的显示名。未声明范围的版本原样显示。</p>
+     *
+     * @param protocol 协议驱动
+     * @param version  版本号
+     * @return 版本项文本
+     */
+    static String versionText(DriverPackage protocol, String version) {
+        DriverTarget target = protocol == null ? null : protocol.target(version);
+        String range = target == null ? "" : target.serverRange();
+        if (StringUtil.isBlank(range)) {
+            return version;
+        }
+        return version + "  ·  " + protocol.displayName() + " " + range;
+    }
+
+    /**
+     * 刷新副标题：显示选中协议版本的服务端范围。
+     *
+     * <p>范围就是全部说明，版本列表与驱动页用的都是它；清单若额外声明了说明才附加，
+     * 当前清单不再声明（静态资源里的文案跟不上界面语言）。</p>
+     *
+     * <p>只在协议驱动下生效；JDBC 分支的副标题由 {@link #switchJdbc} 自己写。</p>
+     */
+    private void updateProtocolMeta() {
+        if (this.protocolDriver == null) {
+            return;
+        }
+        String version = this.versionCombo.value();
+        DriverTarget target = this.protocolDriver.target(version);
+        if (target == null || !target.hasServerRange()) {
+            this.driverMetaLabel.clear();
+            this.driverMetaLabel.setTipText(null);
+            return;
+        }
+        String meta = this.protocolDriver.displayName() + " " + target.serverRange();
+        if (StringUtil.isNotBlank(target.getNotes())) {
+            meta += "  ·  " + target.getNotes();
+        }
+        // 副标题只有一行，说明文字长，用 tooltip 给全文
+        this.driverMetaLabel.text(meta);
+        this.driverMetaLabel.setTipText(meta);
     }
 
     /**
@@ -311,9 +380,12 @@ public class ShellDriverInstallController extends StageController {
      */
     private void switchJdbc(JdbcDriver driver) {
         this.driver = driver;
+        // 协议驱动的转换器会拼上服务端范围，切回 JDBC 必须撤掉
+        this.versionCombo.setConverter(null);
         if (driver == null) {
             this.driverLabel.clear();
             this.driverMetaLabel.clear();
+            this.driverMetaLabel.setTipText(null);
             return;
         }
         this.driverLabel.text(driverComboText(driver));
@@ -326,6 +398,7 @@ public class ShellDriverInstallController extends StageController {
                     driver.getJdkTarget(), Runtime.version().feature());
         }
         this.driverMetaLabel.text(meta);
+        this.driverMetaLabel.setTipText(meta);
         this.loadVersions(driver);
     }
 
@@ -491,6 +564,8 @@ public class ShellDriverInstallController extends StageController {
             version = protocol.getVersion();
         }
         String selectedVersion = version;
+        // 装之前先记下现在生效的版本：装完如果换了一套，必须重启才会真正换过去
+        String previousActive = ShellDriverClassLoaders.activeVersion(protocol);
         this.driverCombo.setDisable(true);
         this.versionCombo.setDisable(true);
         this.installButton.setDisable(true);
@@ -517,6 +592,12 @@ public class ShellDriverInstallController extends StageController {
                 if (!check.loadable()) {
                     JulLog.warn("protocol driver self-check after install: " + check.describe());
                 }
+                // 协议类库一个 JVM 只装得下一套：装了哪个版本，它就是默认要用的那个
+                ShellProtocolDriverDefaults.setVersion(
+                        ShellProtocolDriverRegistry.INSTANCE.driversDir(),
+                        protocol.getId(), installed.version());
+                boolean switched = previousActive != null
+                        && DriverVersions.compare(previousActive, installed.version()) != 0;
                 FXUtil.runLater(() -> {
                     this.progressBar.progress(1);
                     if (this.onInstalled != null) {
@@ -525,6 +606,10 @@ public class ShellDriverInstallController extends StageController {
                     // 安装成功提示与 JDBC 一致，不再带版本号
                     MessageBox.okToast(ShellI18nHelper.driverInstallSuccess(), this.getWindow());
                     this.closeWindow();
+                    // 从另一条版本线换过来的，jar 已经换了一套，重启才用得上
+                    if (switched) {
+                        this.offerRestart(protocol, installed.version());
+                    }
                 });
             } catch (Exception ex) {
                 JulLog.warn("install protocol driver failed: " + protocol.getId(), ex);
@@ -539,6 +624,20 @@ public class ShellDriverInstallController extends StageController {
                 });
             }
         });
+    }
+
+    /**
+     * 提示重启：协议驱动换了另一套 jar，只有下次启动才会真正用上。
+     *
+     * @param protocol 协议驱动
+     * @param version  版本号
+     */
+    private void offerRestart(DriverPackage protocol, String version) {
+        boolean restart = MessageBox.confirm(ShellI18nHelper.driverDefaultRestartTip(
+                protocol.displayName(), version), this.getWindow());
+        if (restart) {
+            ShellProcessUtil.restartApplication();
+        }
     }
 
     /**

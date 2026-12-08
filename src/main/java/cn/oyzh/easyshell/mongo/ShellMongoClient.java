@@ -77,7 +77,6 @@ import com.mongodb.client.result.DeleteResult;
 import com.mongodb.client.result.InsertManyResult;
 import com.mongodb.client.result.InsertOneResult;
 import com.mongodb.client.result.UpdateResult;
-import com.mongodb.connection.ProxySettings;
 import com.mongodb.connection.SslSettings;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
@@ -286,11 +285,14 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
     }
 
     /**
-     * 初始化代理
+     * 读取代理配置
      *
-     * @param builder 代理配置
+     * @return 代理配置，未启用代理时返回 null
      */
-    private void initProxy(ProxySettings.Builder builder) {
+    private ShellProxyConfig resolveProxyConfig() {
+        if (!this.shellConnect.isEnableProxy()) {
+            return null;
+        }
         // 初始化ssh转发器
         ShellProxyConfig proxyConfig = this.shellConnect.getProxyConfig();
         // 从数据库获取
@@ -301,23 +303,38 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
             JulLog.warn("proxy is enable but proxy config is null");
             throw new SSHException("proxy is enable but proxy config is null");
         }
-        int proxyPort = proxyConfig.getPort();
-        String proxyHost = proxyConfig.getHost();
-        String proxyUser = null;
-        String proxyPassword = null;
-        if (proxyConfig.isPasswordAuth()) {
-            proxyUser = StringUtil.isBlank(proxyConfig.getUser()) ? null : proxyConfig.getUser();
-            proxyPassword = StringUtil.isBlank(proxyConfig.getPassword()) ? null : proxyConfig.getPassword();
-        }
-        builder.host(proxyHost);
-        builder.port(proxyPort);
-        if (proxyUser != null) {
-            builder.username(proxyUser);
-        }
-        if (proxyPassword != null) {
-            builder.password(proxyPassword);
-        }
+        return proxyConfig;
     }
+
+    ///**
+    // * 初始化代理
+    // *
+    // * <p>4.11 之前的驱动（含默认的 4.7.2）没有 {@code ProxySettings}，这里的方法签名依赖该类型，
+    // * 编译目标降到 4.7.2 后不可用；代理改为 {@link ShellMongoProxySupport} 分派，
+    // * 具体注入方式由 base-mongodb 的 {@code MongoProxySupport} 按运行期驱动能力决定
+    // * （官方 {@code ProxySettings} 或自定义 {@code streamFactoryFactory}）。以下为原实现，待清理。</p>
+    // *
+    // * @param builder 代理配置
+    // */
+    //private void initProxy(ProxySettings.Builder builder) {
+    //    ShellProxyConfig proxyConfig = this.resolveProxyConfig();
+    //    int proxyPort = proxyConfig.getPort();
+    //    String proxyHost = proxyConfig.getHost();
+    //    String proxyUser = null;
+    //    String proxyPassword = null;
+    //    if (proxyConfig.isPasswordAuth()) {
+    //        proxyUser = StringUtil.isBlank(proxyConfig.getUser()) ? null : proxyConfig.getUser();
+    //        proxyPassword = StringUtil.isBlank(proxyConfig.getPassword()) ? null : proxyConfig.getPassword();
+    //    }
+    //    builder.host(proxyHost);
+    //    builder.port(proxyPort);
+    //    if (proxyUser != null) {
+    //        builder.username(proxyUser);
+    //    }
+    //    if (proxyPassword != null) {
+    //        builder.password(proxyPassword);
+    //    }
+    //}
 
     ///**
     // * 初始化代理
@@ -380,6 +397,9 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
         String host = this.initHost();
         String hostIp = host.split(":")[0];
         int port = Integer.parseInt(host.split(":")[1]);
+        // 代理配置只解析一次，两条代理路径共用
+        ShellProxyConfig proxyConfig = this.resolveProxyConfig();
+        boolean nativeProxy = proxyConfig != null && ShellMongoProxySupport.hasNativeProxy();
         MongoClientSettings.Builder builder = MongoClientSettings.builder()
                 .applyToClusterSettings(b -> {
                     b.hosts(Collections.singletonList(new ServerAddress(hostIp, port)));
@@ -388,8 +408,9 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
                 .applyToSocketSettings(b -> {
                     b.readTimeout(timeoutMs, TimeUnit.MILLISECONDS);
                     b.connectTimeout(timeoutMs, TimeUnit.MILLISECONDS);
-                    if (this.shellConnect.isEnableProxy()) {
-                        b.applyToProxySettings(this::initProxy);
+                    // 4.11 起有官方 ProxySettings，只能在这一层注入（5.x 已删掉 streamFactoryFactory）
+                    if (nativeProxy) {
+                        ShellMongoProxySupport.applyNative(b, proxyConfig);
                     }
                 })
                 .applyToSslSettings(b -> {
@@ -397,10 +418,10 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
                         this.initSSL(b);
                     }
                 });
-        //// 初始化代理
-        //if (this.shellConnect.isEnableProxy()) {
-        //    this.initProxy(builder, hostIp, port, timeoutMs);
-        //}
+        // 4.11 之前的驱动没有 ProxySettings，改用自定义 StreamFactory 接管建连
+        if (proxyConfig != null && !nativeProxy) {
+            ShellMongoProxySupport.applyLegacy(builder, proxyConfig, hostIp, port, timeoutMs);
+        }
         // 密码认证
         if (StringUtil.isNotBlank(this.shellConnect.getMongoAuthDatabase())) {
             String user = this.shellConnect.getUser();
@@ -444,6 +465,16 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
         } catch (Exception ex) {
             this.state.set(ShellConnState.FAILED);
             JulLog.warn("Mongo client start error", ex);
+            // 驱动与服务端版本不匹配时给出可操作的提示，而不是把 wire version 直接抛给用户
+            String incompatible = ShellMongoDriverCompat.incompatibleMessage(ex);
+            if (incompatible != null) {
+                throw new ShellException(incompatible);
+            }
+            // 老驱动没法在 TLS 上叠加代理，提示换驱动而不是丢一句 "proxy bypassed"
+            String tlsProxy = ShellMongoProxySupport.tlsUnsupportedMessage(ex);
+            if (tlsProxy != null) {
+                throw new ShellException(tlsProxy);
+            }
             throw new ShellException(ex);
         }
     }

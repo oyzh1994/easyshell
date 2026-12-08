@@ -70,17 +70,20 @@ public class ShellDriverFxmlTest {
                 assertTrue(tableViewValue instanceof ShellDriverUnifiedTableView);
                 // JDBC 与协议驱动共用一张表，不再拆成两张
                 javafx.scene.control.TableView<?> tableView = (javafx.scene.control.TableView<?>) tableViewValue;
-                assertEquals(8, tableView.getColumns().size());
+                assertEquals(9, tableView.getColumns().size());
                 // 协议列只显示协议标签，厂商只是后端、不再单独占标签
                 assertTrue(tableView.getColumns().get(1) instanceof ShellDriverTagTableColumn);
                 // 第 3、4 列是已安装版本与要求版本，都是普通文本列
                 assertTrue(tableView.getColumns().get(2) instanceof javafx.scene.control.TableColumn);
                 assertTrue(tableView.getColumns().get(3) instanceof javafx.scene.control.TableColumn);
+                // 第 5 列是支持的服务端范围：一个协议可以有多条互不兼容的驱动线，
+                // 不标范围用户不知道该装哪条
+                assertTrue(tableView.getColumns().get(4) instanceof javafx.scene.control.TableColumn);
                 // 状态列按已安装 / 未安装 / 需升级上色
-                assertTrue(tableView.getColumns().get(6)
+                assertTrue(tableView.getColumns().get(7)
                         instanceof cn.oyzh.easyshell.fx.driver.ShellDriverUnifiedStatusTableColumn);
                 // 操作列两个动作：安装或升级、已安装版本列表
-                assertTrue(tableView.getColumns().get(7) instanceof ShellDriverActionTableColumn);
+                assertTrue(tableView.getColumns().get(8) instanceof ShellDriverActionTableColumn);
                 Field searchField = ShellDriverController.class.getDeclaredField("searchField");
                 searchField.setAccessible(true);
                 assertNotNull(searchField.get(result.getController()));
@@ -123,6 +126,14 @@ public class ShellDriverFxmlTest {
                 FXMLResult versionPage = FXMLLoaderExt.loadFromUrl("/fxml/driver/shellDriverVersion.fxml");
                 assertTrue(versionPage.getController()
                         instanceof cn.oyzh.easyshell.controller.driver.ShellDriverVersionController);
+                Field versionTableField = cn.oyzh.easyshell.controller.driver.ShellDriverVersionController.class
+                        .getDeclaredField("versionTable");
+                versionTableField.setAccessible(true);
+                javafx.scene.control.TableView<?> versionTable =
+                        (javafx.scene.control.TableView<?>) versionTableField.get(versionPage.getController());
+                // 版本行要显示「这一版支持哪个范围的服务端」，否则多版本并存时看不出该用哪个
+                assertEquals(6, versionTable.getColumns().size());
+                assertTrue(versionTable.getColumns().get(1) instanceof javafx.scene.control.TableColumn);
 
                 FXMLResult header = FXMLLoaderExt.loadFromUrl("/fxml/header.fxml");
                 assertTrue(header.getController() instanceof HeaderController);

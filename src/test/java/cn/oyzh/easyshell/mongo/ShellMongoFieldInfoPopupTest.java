@@ -89,7 +89,9 @@ public class ShellMongoFieldInfoPopupTest {
                 ShellMongoFieldInfoPopupController controller = (ShellMongoFieldInfoPopupController) popup.getController();
                 controller.fillColumn(column);
                 assertEquals("order_no", this.text(controller, "name"));
-                assertEquals("STRING", this.text(controller, "type"));
+                // 字段类型保留数据库原始大小写（DBColumn#setType 不做归一），弹窗原样展示
+                assertEquals("string", this.text(controller, "type"));
+                assertEquals(column.getType(), this.text(controller, "type"));
                 assertEquals("demo", this.text(controller, "database"));
                 assertEquals("orders", this.text(controller, "collection"));
                 // 普通字段没有标签，标签行应当隐藏
