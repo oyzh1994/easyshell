@@ -8,7 +8,7 @@ import cn.oyzh.easyshell.data.redis.handler.ShellRedisDataTransportHandler;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.fx.connect.ShellConnectTextField;
 import cn.oyzh.easyshell.fx.redis.ShellRedisDatabaseComboBox;
-import cn.oyzh.easyshell.redis.ShellRedisClient;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.util.ShellClientUtil;
 import cn.oyzh.fx.gui.text.area.MsgTextArea;
 import cn.oyzh.fx.gui.text.area.ReadOnlyTextArea;
@@ -137,12 +137,12 @@ public class ShellRedisDataTransportController extends StageController {
     /**
      * 来源客户端
      */
-    private ShellRedisClient sourceClient;
+    private ShellRedisClientV2 sourceClient;
 
     /**
      * 目标客户端
      */
-    private ShellRedisClient targetClient;
+    private ShellRedisClientV2 targetClient;
 
     /**
      * 结束传输按钮

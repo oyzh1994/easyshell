@@ -5,7 +5,7 @@ import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.data.redis.handler.ShellRedisDataImportHandler;
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.redis.ShellRedisClient;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.util.ShellClientUtil;
 import cn.oyzh.fx.gui.text.area.MsgTextArea;
 import cn.oyzh.fx.gui.text.field.NumberTextField;
@@ -131,7 +131,7 @@ public class ShellRedisDataImportController extends StageController {
     /**
      * 当前redis客户端
      */
-    private ShellRedisClient client;
+    private ShellRedisClientV2 client;
 
     /**
      * 导入操作任务

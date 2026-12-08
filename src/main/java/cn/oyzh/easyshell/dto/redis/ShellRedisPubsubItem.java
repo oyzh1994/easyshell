@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.dto.redis;
 
-import cn.oyzh.easyshell.redis.ShellRedisClient;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 
 /**
  * redis订阅发布项目
@@ -45,7 +45,7 @@ public class ShellRedisPubsubItem {
     /**
      * 获取redis客户端
      */
-    public ShellRedisClient getClient() {
+    public ShellRedisClientV2 getClient() {
         return client;
     }
 
@@ -54,7 +54,7 @@ public class ShellRedisPubsubItem {
      *
      * @param client 客户端
      */
-    public void setClient(ShellRedisClient client) {
+    public void setClient(ShellRedisClientV2 client) {
         this.client = client;
     }
 
@@ -71,6 +71,6 @@ public class ShellRedisPubsubItem {
     /**
      * redis客户端
      */
-    private ShellRedisClient client;
+    private ShellRedisClientV2 client;
 
 }

@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.tabs.redis.publish;
 //
 //import cn.oyzh.easyshell.fx.ShellDataEditor;
-//import cn.oyzh.easyshell.redis.ShellRedisClient;
+//import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 //import cn.oyzh.easyshell.tabs.redis.ShellRedisTabController;
 //import cn.oyzh.fx.gui.tabs.SubTabController;
 //import cn.oyzh.fx.gui.text.field.ClearableTextField;
@@ -40,7 +40,7 @@
 //     *
 //     * @return redis客户端
 //     */
-//    public ShellRedisClient getClient() {
+//    public ShellRedisClientV2 getClient() {
 //        return this.parent().getClient();
 //    }
 //

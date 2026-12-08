@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.tabs.redis.subscribe;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.easyshell.fx.ShellDataEditor;
-import cn.oyzh.easyshell.redis.ShellRedisClient;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.fx.gui.tabs.RichTabController;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.controls.toggle.FXToggleSwitch;
@@ -28,7 +28,7 @@ public class ShellRedisSubscribeTabController extends RichTabController {
     /**
      * redis客户端
      */
-    private ShellRedisClient client;
+    private ShellRedisClientV2 client;
 
     /**
      * 订阅组件
@@ -75,7 +75,7 @@ public class ShellRedisSubscribeTabController extends RichTabController {
      *
      * @param client redis客户端
      */
-    public void init(ShellRedisClient client) {
+    public void init(ShellRedisClientV2 client) {
         this.client = client;
     }
 
@@ -84,7 +84,7 @@ public class ShellRedisSubscribeTabController extends RichTabController {
      *
      * @return redis客户端
      */
-    public ShellRedisClient getClient() {
+    public ShellRedisClientV2 getClient() {
         return client;
     }
 

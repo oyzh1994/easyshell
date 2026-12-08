@@ -5,7 +5,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.event.redis.ShellRedisEventUtil;
 import cn.oyzh.easyshell.fx.redis.ShellRedisDatabaseComboBox;
-import cn.oyzh.easyshell.redis.ShellRedisClient;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.redis.ShellRedisKeyUtil;
 import cn.oyzh.easyshell.redis.batch.ShellRedisScanSimpleResult;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
@@ -132,7 +132,7 @@ public class ShellRedisKeyBatchOperationController extends StageController {
     /**
      * redis客户端对象
      */
-    private ShellRedisClient client;
+    private ShellRedisClientV2 client;
 
     // /**
     //  * 树键

@@ -25,7 +25,7 @@ public class ShellRedisLLMTools implements LLMTools {
 
     private int dbIndex;
 
-    private ShellRedisClient client;
+    private ShellRedisClientV2 client;
 
     private RedisCommandRegistry registry;
 
@@ -38,7 +38,7 @@ public class ShellRedisLLMTools implements LLMTools {
      *
      * @param client 客户端
      */
-    public void setClient(ShellRedisClient client) {
+    public void setClient(ShellRedisClientV2 client) {
         this.client = client;
     }
 

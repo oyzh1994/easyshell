@@ -442,13 +442,12 @@
 			"protocols": [
 				"redis"
 			],
-			"version": "7.1.0",
+			"version": "8.1.0",
 			"versions": [
-				"7.1.0",
-				"5.2.0"
+				"8.1.0"
 			],
 			"maven": "redis.clients:jedis:{version}",
-			"driverClass": "redis.clients.jedis.Jedis",
+			"driverClass": "redis.clients.jedis.RedisClient",
 			"dependencyMode": "pom",
 			"policy": "exact",
 			"strict": false,

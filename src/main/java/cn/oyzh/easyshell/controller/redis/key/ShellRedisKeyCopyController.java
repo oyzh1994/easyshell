@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.controller.redis.key;
 
 import cn.oyzh.easyshell.fx.redis.ShellRedisDatabaseComboBox;
-import cn.oyzh.easyshell.redis.ShellRedisClient;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.trees.redis.key.ShellRedisKeyTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.gui.button.SubmitButton;
@@ -52,7 +52,7 @@ public class ShellRedisKeyCopyController extends StageController {
     /**
      * redis客户端
      */
-    private ShellRedisClient client;
+    private ShellRedisClientV2 client;
 
     /**
      * 提交按钮

@@ -5,7 +5,7 @@ import cn.oyzh.common.thread.ExecutorUtil;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.dto.redis.ShellRedisInfoProp;
 import cn.oyzh.easyshell.dto.redis.ShellRedisServerItem;
-import cn.oyzh.easyshell.redis.ShellRedisClient;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.fx.gui.tabs.ParentTabController;
 import cn.oyzh.fx.gui.tabs.RichTabController;
 import cn.oyzh.fx.plus.controls.tab.FXTab;
@@ -28,14 +28,14 @@ public class ShellRedisServerTabController extends ParentTabController {
     /**
      * redis客户端
      */
-    private ShellRedisClient client;
+    private ShellRedisClientV2 client;
 
     /**
      * 获取redis客户端
      *
      * @return redis客户端
      */
-    public ShellRedisClient getClient() {
+    public ShellRedisClientV2 getClient() {
         return client;
     }
 
@@ -109,7 +109,7 @@ public class ShellRedisServerTabController extends ParentTabController {
      *
      * @param client redis客户端
      */
-    public void init(ShellRedisClient client) {
+    public void init(ShellRedisClientV2 client) {
         this.client = client;
         if (!client.isSentinelMode()) {
             this.pubsubController.init(client);

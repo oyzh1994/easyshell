@@ -1,10 +1,11 @@
 package cn.oyzh.easyshell.redis;
 
-import redis.clients.jedis.CommandObject;
-import redis.clients.jedis.Jedis;
-import redis.clients.jedis.JedisCluster;
 import redis.clients.jedis.BuilderFactory;
 import redis.clients.jedis.CommandArguments;
+import redis.clients.jedis.CommandObject;
+import redis.clients.jedis.Connection;
+import redis.clients.jedis.Protocol;
+import redis.clients.jedis.RedisClusterClient;
 import redis.clients.jedis.args.Rawable;
 import redis.clients.jedis.commands.ProtocolCommand;
 import redis.clients.jedis.util.SafeEncoder;
@@ -15,37 +16,72 @@ import java.util.List;
 
 /**
  * Redis 命令会话。非集群模式下复用同一个连接，保证 MULTI、WATCH、SELECT 等连接状态命令的语义。
+ *
+ * @author oyzh
+ * @since 2026-10-20
  */
 public final class ShellRedisCommandSession implements AutoCloseable {
 
-    private final ShellRedisClient client;
-    private final Jedis jedis;
-    private final JedisCluster cluster;
+    /**
+     * 客户端
+     */
+    private final ShellRedisClientV2 client;
+
+    /**
+     * 连接（集群模式下为空）
+     */
+    private final Connection connection;
+
+    /**
+     * 集群客户端（单机模式下为空）
+     */
+    private final RedisClusterClient cluster;
+
+    /**
+     * 会话开始时的库索引
+     */
     private final int initialDb;
+
+    /**
+     * 是否已关闭
+     */
     private boolean closed;
+
+    /**
+     * 是否在事务中
+     */
     private boolean transaction;
+
+    /**
+     * 是否在监听中
+     */
     private boolean watching;
+
+    /**
+     * 当前库索引
+     */
     private int currentDb;
 
     /**
      * 构造ShellRedisCommandSession实例
      *
-     * @param client 客户端
-     * @param jedis 参数
-     * @param cluster 集群
+     * @param client     客户端
+     * @param connection 连接
+     * @param initialDb  会话开始时的库索引
+     * @param cluster    集群客户端
      */
-    ShellRedisCommandSession(ShellRedisClient client, Jedis jedis, JedisCluster cluster) {
+    ShellRedisCommandSession(ShellRedisClientV2 client, Connection connection, int initialDb, RedisClusterClient cluster) {
         this.client = client;
-        this.jedis = jedis;
+        this.connection = connection;
         this.cluster = cluster;
-        this.initialDb = jedis == null ? 0 : jedis.getDB();
-        this.currentDb = this.initialDb;
+        this.initialDb = initialDb;
+        this.currentDb = initialDb;
     }
 
     /**
      * 执行
      *
-     * @param <T> 泛型类型
+     * @param <T>     泛型类型
      * @param command 命令
      * @return 处理结果
      */
@@ -60,7 +96,7 @@ public final class ShellRedisCommandSession implements AutoCloseable {
         boolean endsWatch = "unwatch".equalsIgnoreCase(commandName) || endsTransaction;
         try {
             T response = this.cluster == null
-                    ? this.jedis.getConnection().executeCommand(command)
+                    ? this.connection.executeCommand(command)
                     : this.cluster.executeCommand(command);
             if (startsTransaction) {
                 this.transaction = true;
@@ -72,7 +108,7 @@ public final class ShellRedisCommandSession implements AutoCloseable {
             } else if (endsWatch) {
                 this.watching = false;
             }
-            if (this.jedis != null && "select".equalsIgnoreCase(commandName) && arguments.size() > 1) {
+            if (this.connection != null && "select".equalsIgnoreCase(commandName) && arguments.size() > 1) {
                 this.currentDb = Integer.parseInt(text(arguments.get(1)));
             }
             return response;
@@ -136,6 +172,16 @@ public final class ShellRedisCommandSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 切换库
+     *
+     * @param dbIndex 库索引
+     */
+    private void selectDb(int dbIndex) {
+        CommandArguments arguments = new CommandArguments(Protocol.Command.SELECT).add(dbIndex);
+        this.execute(new CommandObject<>(arguments, BuilderFactory.STRING));
+    }
+
     @Override
     public void close() {
         if (this.closed) {
@@ -148,13 +194,17 @@ public final class ShellRedisCommandSession implements AutoCloseable {
             if (this.watching) {
                 this.control("UNWATCH");
             }
-            if (this.jedis != null && this.currentDb != this.initialDb) {
-                this.jedis.select(this.initialDb);
+            if (this.connection != null && this.currentDb != this.initialDb) {
+                this.selectDb(this.initialDb);
                 this.currentDb = this.initialDb;
             }
         } finally {
             this.closed = true;
-            this.client.releaseCommandResource(this.jedis);
+            if (this.connection != null) {
+                // 连接回到池里前先校正它记录的库索引
+                this.client.syncConnectionDb(this.connection, this.initialDb);
+                this.client.releaseCommandResource(this.connection);
+            }
         }
     }
 

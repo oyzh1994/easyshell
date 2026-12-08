@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.tabs.redis.key;
 
-import cn.oyzh.easyshell.redis.ShellRedisClient;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.redis.ShellRedisKeyUtil;
 import cn.oyzh.easyshell.redis.key.ShellRedisKey;
 import cn.oyzh.easyshell.trees.redis.key.ShellRedisKeyTreeItem;
@@ -33,7 +33,7 @@ public class ShellRedisKeyInfoController extends RichTabController {
     /**
      * redis客户端
      */
-    private ShellRedisClient client;
+    private ShellRedisClientV2 client;
 
     /**
      * redis键

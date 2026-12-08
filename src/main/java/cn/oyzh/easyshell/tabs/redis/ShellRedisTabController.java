@@ -5,7 +5,7 @@ import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.filter.redis.ShellRedisKeyFilterTypeComboBox;
 import cn.oyzh.easyshell.internal.ShellConnState;
-import cn.oyzh.easyshell.redis.ShellRedisClient;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.tabs.ShellBaseTabController;
 import cn.oyzh.easyshell.tabs.redis.key.ShellRedisKeyTab;
 import cn.oyzh.easyshell.tabs.redis.query.ShellRedisQueryTab;
@@ -37,7 +37,7 @@ public class ShellRedisTabController extends ShellBaseTabController {
     /**
      * 客户端
      */
-    private ShellRedisClient client;
+    private ShellRedisClientV2 client;
 
     /**
      * 根节点
@@ -129,7 +129,7 @@ public class ShellRedisTabController extends ShellBaseTabController {
      *
      * @return redis客户端
      */
-    public ShellRedisClient getClient() {
+    public ShellRedisClientV2 getClient() {
         return client;
     }
 

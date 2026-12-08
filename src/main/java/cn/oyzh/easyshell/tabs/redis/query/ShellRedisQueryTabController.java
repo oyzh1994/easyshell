@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.query.redis.ShellRedisQueryEditor;
 import cn.oyzh.easyshell.query.redis.ShellRedisQueryParam;
 import cn.oyzh.easyshell.query.redis.ShellRedisQueryResult;
-import cn.oyzh.easyshell.redis.ShellRedisClient;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.store.ShellQueryStore;
 import cn.oyzh.easyshell.trees.redis.database.ShellRedisDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.redis.query.ShellRedisQueriesTreeItem;
@@ -40,7 +40,7 @@ public class ShellRedisQueryTabController extends RichTabController {
     /**
      * redis客户端
      */
-    private ShellRedisClient client;
+    private ShellRedisClientV2 client;
 
     /**
      * 未保存标志位

@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.redis.server;
 
 import cn.oyzh.easyshell.dto.redis.ShellRedisPubsubItem;
-import cn.oyzh.easyshell.redis.ShellRedisClient;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.fx.gui.tabs.SubTabController;
 import cn.oyzh.fx.plus.controls.table.FXTableView;
 import javafx.fxml.FXML;
@@ -20,14 +20,14 @@ public class ShellRedisPubsubTabController extends SubTabController {
     /**
      * redis客户端
      */
-    private ShellRedisClient client;
+    private ShellRedisClientV2 client;
 
     /**
      * 获取redis客户端
      *
      * @return redis客户端
      */
-    public ShellRedisClient getClient() {
+    public ShellRedisClientV2 getClient() {
         return client;
     }
 
@@ -42,7 +42,7 @@ public class ShellRedisPubsubTabController extends SubTabController {
      *
      * @param client redis客户端
      */
-    public void init(ShellRedisClient client) {
+    public void init(ShellRedisClientV2 client) {
         this.client = client;
         this.initPubsub();
     }

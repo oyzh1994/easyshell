@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.data.redis.handler;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.xml.XmlUtil;
-import cn.oyzh.easyshell.redis.ShellRedisClient;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.redis.ShellRedisKeyUtil;
 import cn.oyzh.easyshell.redis.key.ShellRedisKey;
 import cn.oyzh.easyshell.util.redis.ShellRedisUtil;
@@ -66,7 +66,7 @@ public class ShellRedisDataExportHandler extends DataExportHandler {
      *
      * @return 客户端
      */
-    public ShellRedisClient getClient() {
+    public ShellRedisClientV2 getClient() {
         return client;
     }
 
@@ -75,7 +75,7 @@ public class ShellRedisDataExportHandler extends DataExportHandler {
      *
      * @param client 客户端
      */
-    public void setClient(ShellRedisClient client) {
+    public void setClient(ShellRedisClientV2 client) {
         this.client = client;
     }
 
@@ -198,7 +198,7 @@ public class ShellRedisDataExportHandler extends DataExportHandler {
     /**
      * 客户端
      */
-    private ShellRedisClient client;
+    private ShellRedisClientV2 client;
 
     /**
      * 数据库

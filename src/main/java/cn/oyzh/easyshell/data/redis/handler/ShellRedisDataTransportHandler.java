@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.data.redis.handler;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.redis.ShellRedisClient;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.redis.ShellRedisKeyUtil;
 import cn.oyzh.easyshell.redis.key.ShellRedisKey;
 import cn.oyzh.easyshell.util.redis.ShellRedisUtil;
@@ -30,7 +30,7 @@ public class ShellRedisDataTransportHandler extends DataTransportHandler {
      *
      * @return 来源客户端
      */
-    public ShellRedisClient getSourceClient() {
+    public ShellRedisClientV2 getSourceClient() {
         return sourceClient;
     }
 
@@ -39,7 +39,7 @@ public class ShellRedisDataTransportHandler extends DataTransportHandler {
      *
      * @param sourceClient 来源客户端
      */
-    public void setSourceClient(ShellRedisClient sourceClient) {
+    public void setSourceClient(ShellRedisClientV2 sourceClient) {
         this.sourceClient = sourceClient;
     }
 
@@ -48,7 +48,7 @@ public class ShellRedisDataTransportHandler extends DataTransportHandler {
      *
      * @return 目标客户端
      */
-    public ShellRedisClient getTargetClient() {
+    public ShellRedisClientV2 getTargetClient() {
         return targetClient;
     }
 
@@ -57,7 +57,7 @@ public class ShellRedisDataTransportHandler extends DataTransportHandler {
      *
      * @param targetClient 目标客户端
      */
-    public void setTargetClient(ShellRedisClient targetClient) {
+    public void setTargetClient(ShellRedisClientV2 targetClient) {
         this.targetClient = targetClient;
     }
 
@@ -172,12 +172,12 @@ public class ShellRedisDataTransportHandler extends DataTransportHandler {
     /**
      * 来源客户端
      */
-    protected ShellRedisClient sourceClient;
+    protected ShellRedisClientV2 sourceClient;
 
     /**
      * 目标客户端
      */
-    protected ShellRedisClient targetClient;
+    protected ShellRedisClientV2 targetClient;
 
     /**
      * 节点存在时处理策略

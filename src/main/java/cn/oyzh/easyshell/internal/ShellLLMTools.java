@@ -28,7 +28,7 @@ import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
-import cn.oyzh.easyshell.redis.ShellRedisClient;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.valkey.ShellValkeyClient;
 import cn.oyzh.easyshell.store.ShellConnectStore;
 import cn.oyzh.easyshell.store.ShellFileCollectStore;
@@ -2369,7 +2369,7 @@ public class ShellLLMTools implements LLMTools {
                 || client instanceof ShellOracleClient
                 || client instanceof ShellPostgresqlClient
                 || client instanceof ShellMongoClient
-                || client instanceof ShellRedisClient
+                || client instanceof ShellRedisClientV2
                 || client instanceof ShellValkeyClient;
     }
 
@@ -2399,7 +2399,7 @@ public class ShellLLMTools implements LLMTools {
             if (client instanceof ShellMongoClient mongoClient) {
                 return mongoClient.selectVersion();
             }
-            if (client instanceof ShellRedisClient redisClient) {
+            if (client instanceof ShellRedisClientV2 redisClient) {
                 String info = redisClient.info("server");
                 if (info != null) {
                     for (String line : info.split("\\R")) {

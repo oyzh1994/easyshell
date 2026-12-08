@@ -16,7 +16,7 @@ import cn.oyzh.easyshell.controller.redis.row.ShellRedisStreamMessageAddControll
 import cn.oyzh.easyshell.controller.redis.row.ShellRedisZSetCoordinateAddController;
 import cn.oyzh.easyshell.controller.redis.row.ShellRedisZSetMemberAddController;
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.redis.ShellRedisClient;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.redis.ShellRedisKeyType;
 import cn.oyzh.easyshell.trees.redis.key.ShellRedisHashKeyTreeItem;
 import cn.oyzh.easyshell.trees.redis.key.ShellRedisKeyTreeItem;
@@ -44,7 +44,7 @@ public class ShellRedisViewFactory {
      * @param dbIndex db库节点
      * @param type    键类型
      */
-    public static StageAdapter addKey(ShellRedisClient client, Integer dbIndex, ShellRedisKeyType type) {
+    public static StageAdapter addKey(ShellRedisClientV2 client, Integer dbIndex, ShellRedisKeyType type) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellRedisKeyAddController.class, StageManager.getPrimaryStage());
             adapter.setProp("type", type);
@@ -65,7 +65,7 @@ public class ShellRedisViewFactory {
      * @param client  客户端
      * @param dbIndex db索引
      */
-    public static void batchOperation(ShellRedisClient client, Integer dbIndex) {
+    public static void batchOperation(ShellRedisClientV2 client, Integer dbIndex) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellRedisKeyBatchOperationController.class, StageManager.getPrimaryStage());
             adapter.setProp("client", client);

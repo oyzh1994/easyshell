@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.data.redis.handler;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.redis.ShellRedisClient;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.redis.ShellRedisKeyUtil;
 import cn.oyzh.easyshell.redis.key.ShellRedisKey;
 import org.apache.poi.ss.usermodel.Cell;
@@ -55,7 +55,7 @@ public class ShellRedisDataLiveTest {
 
     private String password;
 
-    private ShellRedisClient client;
+    private ShellRedisClientV2 client;
 
     private String prefix;
 
@@ -78,7 +78,7 @@ public class ShellRedisDataLiveTest {
         connect.setConnectTimeOut(5_000);
         connect.setExecuteTimeOut(5_000);
         connect.setReadonly(false);
-        this.client = new ShellRedisClient(connect);
+        this.client = new ShellRedisClientV2(connect);
         try {
             this.client.startDatabase(SRC_DB);
             Assume.assumeTrue("Redis 不可用: " + this.host, this.client.isConnected());

@@ -67,7 +67,7 @@ ShellExceptionParser implements java.util.function.Function<Throwable, String>�
 | `ShellReadonlyOperationException(String msg)` | 指定异常信息构造 | 调用 `super(msg)` → `ShellException(String)` |
 
 - 调用链：`ShellZKClient.throwReadonlyException()` → `new ShellReadonlyOperationException()`；`ShellRedisClient.throwReadonlyException()` → `new ShellReadonlyOperationException()`；ZK CLI 各命令处理器（如 `ZKCreateTerminalCommandHandler`、`ZKDeleteTerminalCommandHandler`、`ZKSetAclTerminalCommandHandler` 等）→ `TerminalExecuteResult.fail(new ShellReadonlyOperationException())`
-- 备注：`ShellRedisClient2`（旧实现）中对应逻辑为注释状态。
+- 备注：`ShellRedisClient`（旧实现，已整段注释归档）中对应逻辑为注释状态；现行实现见 `ShellRedisClientV2`。
 
 ## ShellExceptionParser
 

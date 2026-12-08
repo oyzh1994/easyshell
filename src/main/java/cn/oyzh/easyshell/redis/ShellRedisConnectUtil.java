@@ -55,7 +55,7 @@ public class ShellRedisConnectUtil {
 //                if (redisConnect.getName() == null) {
 //                    redisConnect.setName(I18nHelper.testConnection());
 //                }
-//                ShellRedisClient client = new ShellRedisClient(redisConnect);
+//                ShellRedisClientV2 client = new ShellRedisClientV2(redisConnect);
 //                // 开始连接
 //                client.start(3_000);
 //                if (client.isConnected()) {
@@ -78,7 +78,7 @@ public class ShellRedisConnectUtil {
 //     * @param async  是否异步
 //     * @param quiet  是否静默
 //     */
-//    public static void close(ShellRedisClient client, boolean async, boolean quiet) {
+//    public static void close(ShellRedisClientV2 client, boolean async, boolean quiet) {
 //        try {
 //            if (client != null && client.isConnected()) {
 //                if (async && quiet) {

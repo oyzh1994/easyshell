@@ -4,7 +4,7 @@ import cn.oyzh.common.util.UUIDUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.fx.ShellOsTypeComboBox;
 import cn.oyzh.easyshell.llm.LLMTabCapability;
-import cn.oyzh.easyshell.redis.ShellRedisClient;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.redis.ShellRedisLLMTools;
 import cn.oyzh.easyshell.tabs.ShellConnectTab;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
@@ -59,7 +59,7 @@ public class ShellRedisTab extends ShellConnectTab implements LLMTabCapability {
     }
 
     @Override
-    public ShellRedisClient client() {
+    public ShellRedisClientV2 client() {
         return this.controller().getClient();
     }
 

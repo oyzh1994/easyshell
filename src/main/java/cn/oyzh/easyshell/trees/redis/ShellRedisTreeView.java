@@ -4,7 +4,7 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.redis.ShellRedisKeyFlushedEvent;
 import cn.oyzh.easyshell.event.redis.ShellRedisKeysCopiedEvent;
 import cn.oyzh.easyshell.event.redis.ShellRedisKeysMovedEvent;
-import cn.oyzh.easyshell.redis.ShellRedisClient;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.tabs.redis.ShellRedisTabPane;
 import cn.oyzh.easyshell.trees.redis.database.ShellRedisDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.redis.key.ShellRedisKeyTreeItem;
@@ -38,7 +38,7 @@ public class ShellRedisTreeView extends RichTreeView implements FXEventListener 
     /**
      * redis客户端
      */
-    private ShellRedisClient client;
+    private ShellRedisClientV2 client;
 
     /**
      * 标签页面板
@@ -50,7 +50,7 @@ public class ShellRedisTreeView extends RichTreeView implements FXEventListener 
      *
      * @param client redis客户端
      */
-    public void setClient(ShellRedisClient client) {
+    public void setClient(ShellRedisClientV2 client) {
         this.client = client;
         FXUtil.runWait(() -> this.setRoot(new ShellRedisRootTreeItem(this)));
     }
@@ -60,7 +60,7 @@ public class ShellRedisTreeView extends RichTreeView implements FXEventListener 
      *
      * @return redis客户端
      */
-    public ShellRedisClient getClient() {
+    public ShellRedisClientV2 getClient() {
         return this.client;
     }
 

@@ -10,7 +10,7 @@ import cn.oyzh.easyshell.dto.redis.ShellRedisConnectInfo;
 import cn.oyzh.easyshell.exception.ShellExceptionParser;
 import cn.oyzh.easyshell.exception.ShellReadonlyOperationException;
 import cn.oyzh.easyshell.internal.ShellConnState;
-import cn.oyzh.easyshell.redis.ShellRedisClient;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.redis.ShellRedisCommandSession;
 import cn.oyzh.easyshell.redis.ShellRedisConnectUtil;
 import cn.oyzh.easyshell.store.ShellSettingStore;
@@ -59,7 +59,7 @@ public class RedisTerminalPane extends TerminalPane {
     /**
      * Redis 客户端。
      */
-    private ShellRedisClient client;
+    private ShellRedisClientV2 client;
     /**
      * 临时连接解析结果。
      */
@@ -93,7 +93,7 @@ public class RedisTerminalPane extends TerminalPane {
      *
      * @return Redis 客户端
      */
-    public ShellRedisClient getClient() {
+    public ShellRedisClientV2 getClient() {
         return client;
     }
 
@@ -158,7 +158,7 @@ public class RedisTerminalPane extends TerminalPane {
      * @param client  Redis 客户端
      * @param dbIndex 初始数据库编号
      */
-    public void init(ShellRedisClient client, Integer dbIndex) {
+    public void init(ShellRedisClientV2 client, Integer dbIndex) {
         this.client = client;
         this.dbIndex = dbIndex == null ? 0 : dbIndex;
         FXUtil.runPulse(() -> {

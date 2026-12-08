@@ -112,7 +112,8 @@ public enum ShellRedisKeyType {
      * @return 结果
      */
     public boolean equalsString(String type) {
-        return valueOfType(type) != null;
+        // 原实现只判断「是不是已知类型」，任何已知类型都能匹配，导致按类型筛选键时形同虚设
+        return this == valueOfType(type);
     }
 
     /**

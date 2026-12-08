@@ -7,7 +7,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellSetting;
 import cn.oyzh.easyshell.popups.redis.ShellRedisKeyFilterPopupController;
-import cn.oyzh.easyshell.redis.ShellRedisClient;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.redis.ShellRedisKeyUtil;
 import cn.oyzh.easyshell.redis.key.ShellRedisKey;
 import cn.oyzh.easyshell.store.ShellSettingStore;
@@ -148,7 +148,7 @@ public class ShellRedisKeysTreeItem extends ShellRedisTreeItem<ShellRedisKeysTre
      *
      * @return redis客户端
      */
-    public ShellRedisClient client() {
+    public ShellRedisClientV2 client() {
         return this.dbItem.client();
     }
 

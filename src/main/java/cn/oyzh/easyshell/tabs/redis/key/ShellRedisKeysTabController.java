@@ -7,7 +7,7 @@
 //import cn.oyzh.easyshell.event.redis.ShellRedisKeyTTLUpdatedEvent;
 //import cn.oyzh.easyshell.event.redis.ShellRedisZSetReverseViewEvent;
 //import cn.oyzh.easyshell.filter.redis.ShellRedisKeyFilterTypeComboBox;
-//import cn.oyzh.easyshell.redis.ShellRedisClient;
+//import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 //import cn.oyzh.easyshell.trees.redis.ShellRedisTreeView;
 //import cn.oyzh.easyshell.trees.redis.key.ShellRedisKeyTreeItem;
 //import cn.oyzh.easyshell.util.redis.ShellRedisViewFactory;
@@ -76,14 +76,14 @@
 //    /**
 //     * redis客户端
 //     */
-//    private ShellRedisClient client;
+//    private ShellRedisClientV2 client;
 //
 //    /**
 //     * 获取redis客户端
 //     *
 //     * @return redis客户端
 //     */
-//    public ShellRedisClient getClient() {
+//    public ShellRedisClientV2 getClient() {
 //        return client;
 //    }
 //
@@ -92,7 +92,7 @@
 //     *
 //     * @param client redis客户端
 //     */
-//    public void setClient(ShellRedisClient client) {
+//    public void setClient(ShellRedisClientV2 client) {
 //        this.client = client;
 //    }
 //
@@ -124,7 +124,7 @@
 //     *
 //     * @param client redis客户端
 //     */
-//    public void init(ShellRedisClient client) {
+//    public void init(ShellRedisClientV2 client) {
 //        this.client = client;
 //        this.treeView.setClient(client);
 //        this.treeView.loadItems();

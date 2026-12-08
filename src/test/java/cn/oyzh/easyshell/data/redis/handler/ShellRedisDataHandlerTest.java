@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.data.redis.handler;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.redis.ShellRedisClient;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -212,7 +212,7 @@ public class ShellRedisDataHandlerTest {
     /**
      * 只实现导入处理器使用到的方法。
      */
-    private static class MemoryRedisClient extends ShellRedisClient {
+    private static class MemoryRedisClient extends ShellRedisClientV2 {
 
         private final Map<String, Map<String, String>> data = new LinkedHashMap<>();
 

@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.controller.redis.key;
 
 import cn.oyzh.common.Const;
 import cn.oyzh.easyshell.event.redis.ShellRedisEventUtil;
-import cn.oyzh.easyshell.redis.ShellRedisClient;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.trees.redis.key.ShellRedisKeyTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.gui.text.field.NumberTextField;
@@ -47,7 +47,7 @@ public class ShellRedisKeyTTLController extends StageController {
     /**
      * redis客户端
      */
-    private ShellRedisClient client;
+    private ShellRedisClientV2 client;
 
     /**
      * 到期预览

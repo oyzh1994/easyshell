@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.trees.redis.database;
 import cn.oyzh.common.thread.Task;
 import cn.oyzh.common.thread.TaskBuilder;
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.redis.ShellRedisClient;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.trees.redis.ShellRedisTreeItem;
 import cn.oyzh.easyshell.trees.redis.ShellRedisTreeView;
 import cn.oyzh.easyshell.trees.redis.key.ShellRedisKeysTreeItem;
@@ -136,7 +136,7 @@ public class ShellRedisDatabaseTreeItem extends ShellRedisTreeItem<ShellRedisDat
      *
      * @return redis客户端
      */
-    public ShellRedisClient client() {
+    public ShellRedisClientV2 client() {
         return getTreeView().getClient();
     }
 

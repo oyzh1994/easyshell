@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.trees.redis.key;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.redis.ShellRedisClient;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.redis.ShellRedisKeyType;
 import cn.oyzh.easyshell.redis.key.ShellRedisKey;
 import cn.oyzh.easyshell.redis.key.ShellRedisKeyValue;
@@ -279,7 +279,7 @@ public abstract class ShellRedisKeyTreeItem extends ShellRedisTreeItem<ShellRedi
      *
      * @return redis客户端
      */
-    public ShellRedisClient client() {
+    public ShellRedisClientV2 client() {
         if (this.getTreeView() == null) {
             return null;
         }

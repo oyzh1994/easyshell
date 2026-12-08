@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.query.redis;
 
 import cn.oyzh.easyshell.domain.ShellSetting;
 import cn.oyzh.easyshell.query.ShellQueryEditor;
-import cn.oyzh.easyshell.redis.ShellRedisClient;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.store.ShellSettingStore;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.query.DBQueryEditor;
@@ -28,14 +28,14 @@ public class ShellRedisQueryEditor extends ShellQueryEditor {
     /**
      * redis客户端
      */
-    private ShellRedisClient client;
+    private ShellRedisClientV2 client;
 
     /**
      * 获取redis客户端
      *
      * @return redis客户端
      */
-    public ShellRedisClient getClient() {
+    public ShellRedisClientV2 getClient() {
         return client;
     }
 
@@ -44,7 +44,7 @@ public class ShellRedisQueryEditor extends ShellQueryEditor {
      *
      * @param client redis客户端
      */
-    public void setClient(ShellRedisClient client) {
+    public void setClient(ShellRedisClientV2 client) {
         this.client = client;
     }
 

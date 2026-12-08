@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.controller.redis.row;
 
 import cn.oyzh.common.json.JSONUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.redis.ShellRedisClient;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.trees.redis.key.ShellRedisZSetKeyTreeItem;
 import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.gui.text.field.DecimalTextField;
@@ -66,7 +66,7 @@ public class ShellRedisZSetMemberAddController extends StageController {
             // 获取键值
             int dbIndex = this.treeItem.dbIndex();
             // redis客户端
-            ShellRedisClient client = this.treeItem.client();
+            ShellRedisClientV2 client = this.treeItem.client();
             if (client.zrank(dbIndex, key, rowValue) != null) {
                 MessageBox.warn(ShellI18nHelper.memberAlreadyExists(rowValue), this.getStage());
                 return;

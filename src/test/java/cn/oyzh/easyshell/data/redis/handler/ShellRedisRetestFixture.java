@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.data.redis.handler;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.redis.ShellRedisClient;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -47,7 +47,7 @@ public class ShellRedisRetestFixture {
 
     private static final String PASSWORD = System.getProperty("redis.password", "redis@2026");
 
-    private ShellRedisClient client;
+    private ShellRedisClientV2 client;
 
     private Path outputDir;
 
@@ -75,7 +75,7 @@ public class ShellRedisRetestFixture {
         connect.setConnectTimeOut(5_000);
         connect.setExecuteTimeOut(5_000);
         connect.setReadonly(false);
-        this.client = new ShellRedisClient(connect);
+        this.client = new ShellRedisClientV2(connect);
         this.client.startDatabase(DB);
         if (!this.client.isConnected()) {
             throw new IllegalStateException("Failed to connect to Redis: " + HOST);

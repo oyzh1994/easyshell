@@ -26,8 +26,7 @@
         <mongodb.version>4.7.2</mongodb.version>
         <!-- <jna.version>5.18.1</jna.version> -->
         <smbj.version>0.14.0</smbj.version>
-        <!-- 锁定 -->
-        <jedis.version>7.1.0</jedis.version>
+        <jedis.version>8.1.0</jedis.version>
         <valkey.version>5.5.0</valkey.version>
         <!-- 锁定 -->
         <mysql.jdbc.version>8.0.33</mysql.jdbc.version>

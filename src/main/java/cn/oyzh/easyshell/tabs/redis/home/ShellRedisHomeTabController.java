@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.redis.home;
 
 import cn.oyzh.easyshell.dto.redis.ShellRedisInfoProp;
-import cn.oyzh.easyshell.redis.ShellRedisClient;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.tabs.redis.ShellRedisTabPane;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.gui.tabs.RichTabController;
@@ -20,7 +20,7 @@ public class ShellRedisHomeTabController extends RichTabController {
     /**
      * 客户端
      */
-    private ShellRedisClient client;
+    private ShellRedisClientV2 client;
 
     @FXML
     private FXLabel version;

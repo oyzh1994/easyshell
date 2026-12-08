@@ -15,7 +15,7 @@ import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.rdp.ShellRDPClient;
-import cn.oyzh.easyshell.redis.ShellRedisClient;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.rlogin.ShellRLoginClient;
 import cn.oyzh.easyshell.rsh.ShellRshClient;
 import cn.oyzh.easyshell.s3.ShellS3ClientV2;
@@ -99,7 +99,7 @@ public class ShellClientUtil {
         } else if (connect.isValkeyType()) {
             client = new ShellValkeyClient(connect);
         } else if (connect.isRedisType()) {
-            client = new ShellRedisClient(connect);
+            client = new ShellRedisClientV2(connect);
         } else if (connect.isZKType()) {
             client = new ShellZKClient(connect);
         } else if (connect.isWebdavType()) {

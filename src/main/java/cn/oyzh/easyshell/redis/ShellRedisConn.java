@@ -1,9 +1,11 @@
 package cn.oyzh.easyshell.redis;
 
-import redis.clients.jedis.Jedis;
+import redis.clients.jedis.Connection;
 
 /**
- * redis连接
+ * redis连接。
+ * <p>
+ * Jedis 8 的 {@link Connection} 不再暴露当前库索引，因此这里显式记录连接所在的库，用于按库复用连接。
  *
  * @author oyzh
  * @since 2025-09-01
@@ -11,33 +13,31 @@ import redis.clients.jedis.Jedis;
 public class ShellRedisConn {
 
     /**
-     * jedis客户端
+     * 连接
      */
-    private Jedis jedis;
+    private Connection connection;
+
+    /**
+     * 连接所在的库
+     * 会话里执行SELECT后会跨线程回写，这里声明为volatile保证可见性
+     */
+    private volatile int db;
 
     /**
      * 是否使用中
+     * 由连接池管理器跨线程读写，这里声明为volatile保证可见性
      */
-    private boolean using;
+    private volatile boolean using;
 
     /**
      * 构造方法
      *
-     * @param jedis jedis客户端
+     * @param connection 连接
+     * @param db         连接所在的库
      */
-    public ShellRedisConn(Jedis jedis) {
-        this.jedis = jedis;
-    }
-
-    /**
-     * 构造方法
-     *
-     * @param jedis jedis客户端
-     * @param using 是否使用中
-     */
-    public ShellRedisConn(Jedis jedis, boolean using) {
-        this.jedis = jedis;
-        this.using = using;
+    public ShellRedisConn(Connection connection, int db) {
+        this.connection = connection;
+        this.db = db;
     }
 
     /**
@@ -46,25 +46,34 @@ public class ShellRedisConn {
      * @return 数据库索引
      */
     public int getDB() {
-        return this.jedis.getDB();
+        return this.db;
     }
 
     /**
-     * 获取jedis客户端
+     * 设置数据库索引
      *
-     * @return jedis客户端
+     * @param db 数据库索引
      */
-    public Jedis getJedis() {
-        return jedis;
+    public void setDB(int db) {
+        this.db = db;
     }
 
     /**
-     * 设置jedis客户端
+     * 获取连接
      *
-     * @param jedis jedis客户端
+     * @return 连接
      */
-    public void setJedis(Jedis jedis) {
-        this.jedis = jedis;
+    public Connection getConnection() {
+        return connection;
+    }
+
+    /**
+     * 设置连接
+     *
+     * @param connection 连接
+     */
+    public void setConnection(Connection connection) {
+        this.connection = connection;
     }
 
     /**

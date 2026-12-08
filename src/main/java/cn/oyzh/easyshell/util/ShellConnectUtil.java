@@ -168,7 +168,7 @@ public class ShellConnectUtil {
                 //         MessageBox.warn(I18nHelper.connectFail());
                 //     }
                 // } else if (shellConnect.isRedisType()) {
-                //     ShellRedisClient client = new ShellRedisClient(shellConnect);
+                //     ShellRedisClientV2 client = new ShellRedisClientV2(shellConnect);
                 //     // 开始连接
                 //     client.start(5_000);
                 //     if (client.isConnected()) {

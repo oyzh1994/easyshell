@@ -4,7 +4,7 @@ import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.common.thread.TaskManager;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.redis.ShellRedisClient;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.tabs.redis.home.ShellRedisHomeTab;
 import cn.oyzh.easyshell.tabs.redis.key.ShellRedisKeyTab;
 import cn.oyzh.easyshell.tabs.redis.query.ShellRedisQueryTab;
@@ -35,7 +35,7 @@ public class ShellRedisTabPane extends RichTabPane implements FXEventListener {
     /**
      * 客户端属性
      */
-    private SimpleObjectProperty<ShellRedisClient> clientProperty;
+    private SimpleObjectProperty<ShellRedisClientV2> clientProperty;
 
     /**
      * 是否正在关闭
@@ -47,7 +47,7 @@ public class ShellRedisTabPane extends RichTabPane implements FXEventListener {
      *
      * @param client 客户端
      */
-    public void setClient(ShellRedisClient client) {
+    public void setClient(ShellRedisClientV2 client) {
         this.clientProperty().set(client);
     }
 
@@ -56,7 +56,7 @@ public class ShellRedisTabPane extends RichTabPane implements FXEventListener {
      *
      * @return 客户端
      */
-    public ShellRedisClient getClient() {
+    public ShellRedisClientV2 getClient() {
         return this.clientProperty == null ? null : this.clientProperty.get();
     }
 
@@ -65,7 +65,7 @@ public class ShellRedisTabPane extends RichTabPane implements FXEventListener {
      *
      * @return 结果
      */
-    public SimpleObjectProperty<ShellRedisClient> clientProperty() {
+    public SimpleObjectProperty<ShellRedisClientV2> clientProperty() {
         if (this.clientProperty == null) {
             clientProperty = new SimpleObjectProperty<>();
         }

@@ -5,6 +5,7 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellSSLConfig;
 import cn.oyzh.easyshell.exception.ShellException;
 import redis.clients.jedis.DefaultJedisClientConfig;
+import redis.clients.jedis.RedisProtocol;
 
 import javax.net.ssl.KeyManagerFactory;
 import javax.net.ssl.SSLContext;
@@ -48,6 +49,9 @@ public class ShellRedisHelper {
         int socketTimeout = connect.executeTimeOutMs();
         // master配置处理
         DefaultJedisClientConfig.Builder builder = DefaultJedisClientConfig.builder();
+        // 固定RESP2：jedis 8 默认会与服务端协商升级到RESP3，返回结构随之改变（映射变成KeyValue列表、
+        // 双精度/布尔类型化），会改变终端与键值页的展示结果，这里保持与旧版本一致的RESP2行为。
+        builder.protocol(RedisProtocol.RESP2);
         // socket超时
         builder.socketTimeoutMillis(socketTimeout);
         // 连接超时

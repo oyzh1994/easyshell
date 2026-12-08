@@ -1,32 +1,23 @@
 package redis.clients.jedis;
 
-import cn.oyzh.common.thread.ThreadLocalUtil;
-import cn.oyzh.easyshell.event.redis.ShellRedisEventUtil;
-import redis.clients.jedis.annots.Experimental;
-import redis.clients.jedis.args.Rawable;
-import redis.clients.jedis.commands.ProtocolCommand;
-import redis.clients.jedis.csc.Cache;
-import redis.clients.jedis.exceptions.JedisAccessControlException;
-import redis.clients.jedis.exceptions.JedisAskDataException;
-import redis.clients.jedis.exceptions.JedisBusyException;
-import redis.clients.jedis.exceptions.JedisClusterException;
-import redis.clients.jedis.exceptions.JedisConnectionException;
-import redis.clients.jedis.exceptions.JedisDataException;
-import redis.clients.jedis.exceptions.JedisMovedDataException;
-import redis.clients.jedis.exceptions.JedisNoScriptException;
-import redis.clients.jedis.util.KeyValue;
-import redis.clients.jedis.util.RedisInputStream;
-import redis.clients.jedis.util.RedisOutputStream;
-import redis.clients.jedis.util.SafeEncoder;
-
 import java.io.IOException;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+
+import redis.clients.jedis.annots.Experimental;
+import redis.clients.jedis.exceptions.*;
+import redis.clients.jedis.args.Rawable;
+import redis.clients.jedis.commands.ProtocolCommand;
+import redis.clients.jedis.util.KeyValue;
+import redis.clients.jedis.util.RedisInputStream;
+import redis.clients.jedis.util.RedisOutputStream;
+import redis.clients.jedis.util.SafeEncoder;
+import cn.oyzh.common.thread.ThreadLocalUtil;
+import cn.oyzh.easyshell.event.redis.ShellRedisEventUtil;
 
 public final class Protocol {
 
@@ -59,8 +50,8 @@ public final class Protocol {
   public static final byte[] BYTES_EQUAL = SafeEncoder.encode("=");
   public static final byte[] BYTES_ASTERISK = SafeEncoder.encode("*");
 
-  public static final byte[] POSITIVE_INFINITY_BYTES = "+inf".getBytes();
-  public static final byte[] NEGATIVE_INFINITY_BYTES = "-inf".getBytes();
+  public static final byte[] POSITIVE_INFINITY_BYTES = SafeEncoder.encode("+inf");
+  public static final byte[] NEGATIVE_INFINITY_BYTES = SafeEncoder.encode("-inf");
 
   static final List<KeyValue> PROTOCOL_EMPTY_MAP = Collections.unmodifiableList(new ArrayList<>(0));
 
@@ -72,26 +63,19 @@ public final class Protocol {
   private static final String NOAUTH_PREFIX = "NOAUTH";
   private static final String WRONGPASS_PREFIX = "WRONGPASS";
   private static final String NOPERM_PREFIX = "NOPERM";
+  private static final String NOPROTO_PREFIX = "NOPROTO";
 
   private static final byte[] INVALIDATE_BYTES = SafeEncoder.encode("invalidate");
 
-  /**
-   * 构造Protocol实例
-   */
   private Protocol() {
     throw new InstantiationError("Must not instantiate this class");
   }
 
-  /**
-   * 发送命令
-   *
-   * @param os 参数
-   * @param args 参数
-   */
   public static void sendCommand(final RedisOutputStream os, CommandArguments args) {
     try {
+      // 项目定制：记录客户端操作日志（原类中的同类埋点，随 jedis 版本升级保留）
       String connectName = ThreadLocalUtil.getVal("connectName");
-        ShellRedisEventUtil.redisClientAction(connectName, args);
+      ShellRedisEventUtil.redisClientAction(connectName, args);
       os.write(ASTERISK_BYTE);
       os.writeIntCrLf(args.size());
       for (Rawable arg : args) {
@@ -106,41 +90,35 @@ public final class Protocol {
     }
   }
 
-  /**
-   * 处理错误
-   *
-   * @param is 参数
-   */
   private static void processError(final RedisInputStream is) {
-    String message = is.readLine();
+    throw createError(is.readLine());
+  }
+
+  static JedisDataException createError(String message) {
     // TODO: I'm not sure if this is the best way to do this.
     // Maybe Read only first 5 bytes instead?
     if (message.startsWith(MOVED_PREFIX)) {
       String[] movedInfo = parseTargetHostAndSlot(message);
-      throw new JedisMovedDataException(message, HostAndPort.from(movedInfo[1]), Integer.parseInt(movedInfo[0]));
+      return new JedisMovedDataException(message, HostAndPort.from(movedInfo[1]), Integer.parseInt(movedInfo[0]));
     } else if (message.startsWith(ASK_PREFIX)) {
       String[] askInfo = parseTargetHostAndSlot(message);
-      throw new JedisAskDataException(message, HostAndPort.from(askInfo[1]), Integer.parseInt(askInfo[0]));
+      return new JedisAskDataException(message, HostAndPort.from(askInfo[1]), Integer.parseInt(askInfo[0]));
     } else if (message.startsWith(CLUSTERDOWN_PREFIX)) {
-      throw new JedisClusterException(message);
+      return new JedisClusterException(message);
     } else if (message.startsWith(BUSY_PREFIX)) {
-      throw new JedisBusyException(message);
+      return new JedisBusyException(message);
     } else if (message.startsWith(NOSCRIPT_PREFIX)) {
-      throw new JedisNoScriptException(message);
+      return new JedisNoScriptException(message);
     } else if (message.startsWith(NOAUTH_PREFIX)
         || message.startsWith(WRONGPASS_PREFIX)
         || message.startsWith(NOPERM_PREFIX)) {
-      throw new JedisAccessControlException(message);
+      return new JedisAccessControlException(message);
+    } else if (message.startsWith(NOPROTO_PREFIX)) {
+      return new JedisProtocolNotSupportedException(message);
     }
-    throw new JedisDataException(message);
+    return new JedisDataException(message);
   }
 
-  /**
-   * 读取错误行IfPossible
-   *
-   * @param is 参数
-   * @return 结果字符串
-   */
   public static String readErrorLineIfPossible(RedisInputStream is) {
     final byte b = is.readByte();
     // if buffer contains other type of response, just ignore.
@@ -150,12 +128,6 @@ public final class Protocol {
     return is.readLine();
   }
 
-  /**
-   * 解析目标主机Slot
-   *
-   * @param clusterRedirectResponse 集群Redirect响应
-   * @return 结果字符串
-   */
   private static String[] parseTargetHostAndSlot(String clusterRedirectResponse) {
     String[] response = new String[2];
     String[] messageInfo = clusterRedirectResponse.split(" ");
@@ -164,64 +136,88 @@ public final class Protocol {
     return response;
   }
 
-  /**
-   * 处理
-   *
-   * @param is 参数
-   * @return 处理结果
-   */
-  private static Object process(final RedisInputStream is) {
-    final byte b = is.readByte();
-    // System.out.println("BYTE: " + (char) b);
-    switch (b) {
-      case PLUS_BYTE:
-        return is.readLineBytes();
-      case DOLLAR_BYTE:
-      case EQUAL_BYTE:
-        return processBulkReply(is);
-      case ASTERISK_BYTE:
-        return processMultiBulkReply(is);
-      case UNDERSCORE_BYTE:
-        return is.readNullCrLf();
-      case HASH_BYTE:
-        return is.readBooleanCrLf();
-      case COLON_BYTE:
-        return is.readLongCrLf();
-      case COMMA_BYTE:
-        return is.readDoubleCrLf();
-      case LEFT_BRACE_BYTE:
-        return is.readBigIntegerCrLf();
-      case PERCENT_BYTE: // TODO: currently just to start working with HELLO
-        return processMapKeyValueReply(is);
-      case TILDE_BYTE: // TODO:
-        return processMultiBulkReply(is);
-      case GREATER_THAN_BYTE:
-        return processMultiBulkReply(is);
-      case MINUS_BYTE:
-        processError(is);
-        return null;
-      // TODO: Blob error '!'
-      default:
-        throw new JedisConnectionException("Unknown reply: " + (char) b);
-    }
+  private static Object process(final RedisInputStream is, PushConsumerChain pushConsumer) {
+    do {
+      final byte b = is.readByte();
+      // System.out.println("BYTE: " + (char) b);
+      switch (b) {
+        case PLUS_BYTE:
+          return is.readLineBytes();
+        case DOLLAR_BYTE:
+          return processBulkReply(is);
+        case EQUAL_BYTE:
+          return processVerbatimStringReply(is);
+        case ASTERISK_BYTE:
+          return processMultiBulkReply(is);
+        case UNDERSCORE_BYTE:
+          return is.readNullCrLf();
+        case HASH_BYTE:
+          return is.readBooleanCrLf();
+        case COLON_BYTE:
+          return is.readLongCrLf();
+        case COMMA_BYTE:
+          return is.readDoubleCrLf();
+        case LEFT_BRACE_BYTE:
+          return is.readBigIntegerCrLf();
+        case PERCENT_BYTE: // TODO: currently just to start working with HELLO
+          return processMapKeyValueReply(is);
+        case TILDE_BYTE: // TODO:
+          return processMultiBulkReply(is);
+        case GREATER_THAN_BYTE:
+          // Process push message through the consumer chain
+          PushMessage message = processPush(is, pushConsumer);
+          if (message != null) {
+            // Message not consumed by PushConsumers - propagate to application
+            // This preserves backward compatibility by allowing applications to handle
+            // push messages that aren't consumed by internal consumers
+            return message.getContent();
+          } else {
+            // Message was consumed by PushConsumers - continue reading next
+            break;
+          }
+        case MINUS_BYTE:
+          processError(is);
+          return null;
+        // TODO: Blob error '!'
+        default:
+          throw new JedisConnectionException("Unknown reply: " + (char) b);
+      }
+    } while (true);
+
+  }
+
+  private static byte[] processBulkReply(final RedisInputStream is) {
+    return processBulkReply(is, 0);
   }
 
   /**
-   * 处理BulkReply
-   *
-   * @param is 参数
-   * @return 结果集合
+   * Process a bulk reply, optionally skipping a prefix.
+   * @param is the input stream
+   * @param skipBytes number of bytes to skip at the beginning (used for verbatim strings)
+   * @return the bulk reply data (excluding skipped bytes), or null if length is -1
    */
-  private static byte[] processBulkReply(final RedisInputStream is) {
+  private static byte[] processBulkReply(final RedisInputStream is, final int skipBytes) {
     final int len = is.readIntCrLf();
     if (len == -1) {
       return null;
     }
 
-    final byte[] read = new byte[len];
+    if (len < skipBytes) {
+      throw new JedisConnectionException(
+          "Bulk reply length " + len + " is less than expected " + skipBytes);
+    }
+
+    // Skip the prefix bytes
+    for (int i = 0; i < skipBytes; i++) {
+      is.readByte();
+    }
+
+    // Read the remaining data
+    final int dataLen = len - skipBytes;
+    final byte[] read = new byte[dataLen];
     int offset = 0;
-    while (offset < len) {
-      final int size = is.read(read, offset, (len - offset));
+    while (offset < dataLen) {
+      final int size = is.read(read, offset, (dataLen - offset));
       if (size == -1) {
         throw new JedisConnectionException("It seems like server has closed the connection.");
       }
@@ -236,11 +232,17 @@ public final class Protocol {
   }
 
   /**
-   * 处理MultiBulkReply
-   *
-   * @param is 参数
-   * @return 结果集合
+   * Process a RESP3 verbatim string reply.
+   * Verbatim strings have format: =&lt;length&gt;\r\n&lt;format&gt;:&lt;data&gt;\r\n
+   * where &lt;format&gt; is a 3-character encoding hint (e.g., "txt" or "mkd").
+   * This method strips the 4-byte prefix (&lt;format&gt;:) and returns only the actual data.
    */
+  private static byte[] processVerbatimStringReply(final RedisInputStream is) {
+    // Verbatim strings have a 4-byte prefix: 3 chars for format + 1 char for ':'
+    // e.g., "txt:" or "mkd:"
+    return processBulkReply(is, 4);
+  }
+
   private static List<Object> processMultiBulkReply(final RedisInputStream is) {
     final int num = is.readIntCrLf();
     if (num == -1)
@@ -248,7 +250,7 @@ public final class Protocol {
     final List<Object> ret = new ArrayList<>(num);
     for (int i = 0; i < num; i++) {
       try {
-        ret.add(process(is));
+        ret.add(process(is, null));
       } catch (JedisDataException e) {
         ret.add(e);
       }
@@ -256,12 +258,6 @@ public final class Protocol {
     return ret;
   }
 
-  /**
-   * 处理映射键值Reply
-   *
-   * @param is 参数
-   * @return 结果集合
-   */
   private static List<KeyValue> processMapKeyValueReply(final RedisInputStream is) {
     final int num = is.readIntCrLf();
     switch (num) {
@@ -272,111 +268,89 @@ public final class Protocol {
       default:
         final List<KeyValue> ret = new ArrayList<>(num);
         for (int i = 0; i < num; i++) {
-          ret.add(new KeyValue(process(is), process(is)));
+          ret.add(new KeyValue(processMapElement(is), processMapElement(is)));
         }
         return ret;
     }
   }
 
+  // Like processMultiBulkReply, keep a nested error as the element so the rest of the map is
+  // still read; otherwise its remaining entries are left on the connection.
+  private static Object processMapElement(final RedisInputStream is) {
+    try {
+      return process(is, null);
+    } catch (JedisDataException e) {
+      return e;
+    }
+  }
+
   /**
-   * 读取
+   * Read a reply from the server.
+   *<p>
+   *  This method blocks until a reply is received.
+   *  Received RESP3 push message are considered as regular replies and  propagated to the caller.
+   *  Deprecated in favor of {@link #read(RedisInputStream, PushConsumerChain)}
+   *</p>
    *
-   * @param is 参数
-   * @return 处理结果
+   * @deprecated Use {@link #read(RedisInputStream, PushConsumerChain)} instead.
+   * @param is The input stream to read from
+   * @return The reply read from the server
    */
   public static Object read(final RedisInputStream is) {
-    return process(is);
+    // for backward compatibility propagate all push events to application
+    return read(is, PushConsumerChainImpl.PROPAGATE_ALL_CONSUMER_CHAIN);
   }
 
   /**
-   * 读取
-   *
-   * @param is 参数
-   * @param cache 缓存
-   * @return 处理结果
+   * Read a reply from the server.
+   * <p>
+   * This method blocks until a reply is received. RESP3 Push messages are processed by the provided {@link PushConsumerChain}
+   * and either returned to the caller or consumed and reading continues with the next reply.
+   * </p>
+   * @param is The input stream to read from
+   * @param pushConsumer The chain of push consumers to process push messages
+   * @return The reply read from the server
    */
   @Experimental
-  public static Object read(final RedisInputStream is, final Cache cache) {
-    readPushes(is, cache, false);
-    return process(is);
+  public static Object read(final RedisInputStream is, PushConsumerChain pushConsumer) {
+    return process(is, pushConsumer);
   }
 
-  /**
-   * 读取Pushes
-   *
-   * @param is 参数
-   * @param cache 缓存
-   * @param onlyPendingBuffer onlyPending缓冲区
-   */
   @Experimental
-  public static void readPushes(final RedisInputStream is, final Cache cache, boolean onlyPendingBuffer) {
-    if (onlyPendingBuffer) {
+  public static Object readPushes(final RedisInputStream is, final PushConsumerChain pushConsumer) {
+    Object unhandledPush = null;
       try {
-        while (is.available() > 0 && is.peek(GREATER_THAN_BYTE)) {
+        while (unhandledPush == null && is.available() > 0 && is.peek(GREATER_THAN_BYTE)) {
           is.readByte();
-          processPush(is, cache);
+          PushMessage message = processPush(is, pushConsumer);
+          if (message != null) {
+            unhandledPush = message.getContent();
+          }
+
         }
       } catch (IOException e) {
         throw new JedisConnectionException("Failed to read pending buffer for push messages!", e);
       }
-    } else {
-      while (is.peek(GREATER_THAN_BYTE)) {
-        is.readByte();
-        processPush(is, cache);
-      }
-    }
+    return unhandledPush;
   }
 
-  /**
-   * 处理Push
-   *
-   * @param is 参数
-   * @param cache 缓存
-   */
-  private static void processPush(final RedisInputStream is, Cache cache) {
+  private static PushMessage processPush(final RedisInputStream is, PushConsumerChain consumer) {
     List<Object> list = processMultiBulkReply(is);
-    if (list.size() == 2 && list.get(0) instanceof byte[]
-        && Arrays.equals(INVALIDATE_BYTES, (byte[]) list.get(0))) {
-      cache.deleteByRedisKeys((List) list.get(1));
-    }
+    return consumer.process(new PushMessage(list));
   }
 
-  /**
-   * 转换为字节数组
-   *
-   * @param value 值
-   * @return 结果集合
-   */
   public static final byte[] toByteArray(final boolean value) {
     return value ? BYTES_TRUE : BYTES_FALSE;
   }
 
-  /**
-   * 转换为字节数组
-   *
-   * @param value 值
-   * @return 结果集合
-   */
   public static final byte[] toByteArray(final int value) {
     return SafeEncoder.encode(String.valueOf(value));
   }
 
-  /**
-   * 转换为字节数组
-   *
-   * @param value 值
-   * @return 结果集合
-   */
   public static final byte[] toByteArray(final long value) {
     return SafeEncoder.encode(String.valueOf(value));
   }
 
-  /**
-   * 转换为字节数组
-   *
-   * @param value 值
-   * @return 结果集合
-   */
   public static final byte[] toByteArray(final double value) {
     if (value == Double.POSITIVE_INFINITY) {
       return POSITIVE_INFINITY_BYTES;
@@ -389,41 +363,43 @@ public final class Protocol {
 
   public static enum Command implements ProtocolCommand {
 
-    PING, AUTH, HELLO, SET, GET, GETDEL, GETEX, EXISTS, DEL, UNLINK, TYPE, FLUSHDB, FLUSHALL, MOVE,
+    PING, AUTH, HELLO, SET, GET, GETDEL, GETEX, DIGEST, EXISTS, DEL, DELEX, UNLINK, TYPE, FLUSHDB, FLUSHALL, MOVE,
     KEYS, RANDOMKEY, RENAME, RENAMENX, DUMP, RESTORE, DBSIZE, SELECT, SWAPDB, MIGRATE, ECHO, //
     EXPIRE, EXPIREAT, EXPIRETIME, PEXPIRE, PEXPIREAT, PEXPIRETIME, TTL, PTTL, // <-- key expiration
     MULTI, DISCARD, EXEC, WATCH, UNWATCH, SORT, SORT_RO, INFO, SHUTDOWN, MONITOR, CONFIG, LCS, //
-    GETSET, MGET, SETNX, SETEX, PSETEX, MSET, MSETNX, DECR, DECRBY, INCR, INCRBY, INCRBYFLOAT,
+    GETSET, MGET, SETNX, SETEX, PSETEX, MSETEX, MSET, MSETNX, DECR, DECRBY, INCR, INCRBY, INCRBYFLOAT, INCREX,
     STRLEN, APPEND, SUBSTR, // <-- string
-    SETBIT, GETBIT, BITPOS, SETRANGE, GETRANGE, BITCOUNT, BITOP, BITFIELD, BITFIELD_RO, // <-- bit (string)
+    SETBIT, GETBIT, BITPOS, SETRANGE, GETRANGE, BITCOUNT, BITOP, BITFIELD, BITFIELD_RO, BITRANGEINTARRAY, // <-- bit (string)
     HSET, HGET, HSETNX, HMSET, HMGET, HINCRBY, HEXISTS, HDEL, HLEN, HKEYS, HVALS, HGETALL, HSTRLEN,
     HEXPIRE, HPEXPIRE, HEXPIREAT, HPEXPIREAT, HTTL, HPTTL, HEXPIRETIME, HPEXPIRETIME, HPERSIST,
-    HRANDFIELD, HINCRBYFLOAT, // <-- hash
+    HRANDFIELD, HINCRBYFLOAT, HSETEX, HGETEX, HGETDEL, HIMPORT, // <-- hash
     RPUSH, LPUSH, LLEN, LRANGE, LTRIM, LINDEX, LSET, LREM, LPOP, RPOP, BLPOP, BRPOP, LINSERT, LPOS,
-    RPOPLPUSH, BRPOPLPUSH, BLMOVE, LMOVE, LMPOP, BLMPOP, LPUSHX, RPUSHX, // <-- list
+    RPOPLPUSH, BRPOPLPUSH, BLMOVE, LMOVE, LMOVEM, BLMOVEM, LMPOP, BLMPOP, LPUSHX, RPUSHX, // <-- list
     SADD, SMEMBERS, SREM, SPOP, SMOVE, SCARD, SRANDMEMBER, SINTER, SINTERSTORE, SUNION, SUNIONSTORE,
-    SDIFF, SDIFFSTORE, SISMEMBER, SMISMEMBER, SINTERCARD, // <-- set
+    SDIFF, SDIFFSTORE, SISMEMBER, SMISMEMBER, SINTERCARD, SUNIONCARD, SDIFFCARD,
+    SEXPIRE, SPEXPIRE, SEXPIREAT, SPEXPIREAT, STTL, SPTTL, SEXPIRETIME, SPEXPIRETIME, SPERSIST, SADDEX, // <-- set
     ZADD, ZDIFF, ZDIFFSTORE, ZRANGE, ZREM, ZINCRBY, ZRANK, ZREVRANK, ZREVRANGE, ZRANDMEMBER, ZCARD,
     ZSCORE, ZPOPMAX, ZPOPMIN, ZCOUNT, ZUNION, ZUNIONSTORE, ZINTER, ZINTERSTORE, ZRANGEBYSCORE,
     ZREVRANGEBYSCORE, ZREMRANGEBYRANK, ZREMRANGEBYSCORE, ZLEXCOUNT, ZRANGEBYLEX, ZREVRANGEBYLEX,
-    ZREMRANGEBYLEX, ZMSCORE, ZRANGESTORE, ZINTERCARD, ZMPOP, BZMPOP, BZPOPMIN, BZPOPMAX, // <-- zset
+    ZREMRANGEBYLEX, ZMSCORE, ZRANGESTORE, ZINTERCARD, ZMPOP, BZMPOP, BZPOPMIN, BZPOPMAX,
+    ZMOVE, BZMOVE, ZMOVEMEMBER, // <-- zset
     GEOADD, GEODIST, GEOHASH, GEOPOS, GEORADIUS, GEORADIUS_RO, GEOSEARCH, GEOSEARCHSTORE,
     GEORADIUSBYMEMBER, GEORADIUSBYMEMBER_RO, // <-- geo
     PFADD, PFCOUNT, PFMERGE, // <-- hyper log log
     XADD, XLEN, XDEL, XTRIM, XRANGE, XREVRANGE, XREAD, XACK, XGROUP, XREADGROUP, XPENDING, XCLAIM,
-    XAUTOCLAIM, XINFO, // <-- stream
+    XAUTOCLAIM, XINFO, XDELEX, XACKDEL, XCFGSET, XNACK, // <-- stream
     EVAL, EVALSHA, SCRIPT, EVAL_RO, EVALSHA_RO, FUNCTION, FCALL, FCALL_RO, // <-- program
     SUBSCRIBE, UNSUBSCRIBE, PSUBSCRIBE, PUNSUBSCRIBE, PUBLISH, PUBSUB,
     SSUBSCRIBE, SUNSUBSCRIBE, SPUBLISH, // <-- pub sub
     SAVE, BGSAVE, BGREWRITEAOF, LASTSAVE, PERSIST, ROLE, FAILOVER, SLOWLOG, OBJECT, CLIENT, TIME,
     SCAN, HSCAN, SSCAN, ZSCAN, WAIT, CLUSTER, ASKING, READONLY, READWRITE, SLAVEOF, REPLICAOF, COPY,
-    SENTINEL, MODULE, ACL, TOUCH, MEMORY, LOLWUT, COMMAND, RESET, LATENCY, WAITAOF;
+    SENTINEL, MODULE, ACL, TOUCH, MEMORY, LOLWUT, COMMAND, RESET, LATENCY, WAITAOF, HOTKEYS, BLESS,
+    VADD, VSIM, VDIM, VCARD, VISMEMBER, VEMB, VREM, VLINKS, VRANDMEMBER, VGETATTR, VSETATTR, VINFO, // <-- vector set
+    ARCOUNT, ARDEL, ARDELRANGE, ARGET, ARGETRANGE, ARGREP, ARINFO, ARINSERT, ARLASTITEMS, ARLEN,
+    ARMGET, ARMSET, ARNEXT, AROP, ARRING, ARSCAN, ARSEEK, ARSET; // <-- array
 
     private final byte[] raw;
 
-    /**
-     * 构造Command实例
-     */
     private Command() {
       raw = SafeEncoder.encode(name());
     }
@@ -439,22 +415,42 @@ public final class Protocol {
     AGGREGATE, ALPHA, BY, GET, LIMIT, NO, NOSORT, ONE, SET, STORE, WEIGHTS, WITHSCORE, WITHSCORES,
     RESETSTAT, REWRITE, RESET, FLUSH, EXISTS, LOAD, LEN, HELP, SCHEDULE, MATCH, COUNT, TYPE, KEYS,
     REFCOUNT, ENCODING, IDLETIME, FREQ, REPLACE, GETNAME, SETNAME, SETINFO, LIST, ID, KILL, PERSIST,
-    STREAMS, CREATE, MKSTREAM, SETID, DESTROY, DELCONSUMER, MAXLEN, GROUP, IDLE, TIME, BLOCK, NOACK,
+    STREAMS, CREATE, MKSTREAM, SETID, DESTROY, DELCONSUMER, MAXLEN, GROUP, IDLE, TIME, BLOCK, NOACK, CLAIM,
     RETRYCOUNT, STREAM, GROUPS, CONSUMERS, JUSTID, WITHVALUES, NOMKSTREAM, MINID, CREATECONSUMER,
+    IDMPAUTO, IDMP, DURATION, MAXSIZE, MAXCOUNT,
     SETUSER, GETUSER, DELUSER, WHOAMI, USERS, CAT, GENPASS, LOG, SAVE, DRYRUN, COPY, AUTH, AUTH2,
-    NX, XX, EX, PX, EXAT, PXAT, ABSTTL, KEEPTTL, INCR, LT, GT, CH, INFO, PAUSE, UNPAUSE, UNBLOCK,
+    NX, XX, IFEQ, IFNE, IFDEQ, IFDNE, EX, PX, EXAT, PXAT, ABSTTL, KEEPTTL, INCR, LT, GT, CH, INFO, PAUSE, UNPAUSE, UNBLOCK,
     REV, WITHCOORD, WITHDIST, WITHHASH, ANY, FROMMEMBER, FROMLONLAT, BYRADIUS, BYBOX, BYLEX, BYSCORE,
     STOREDIST, TO, FORCE, TIMEOUT, DB, UNLOAD, ABORT, IDX, MINMATCHLEN, WITHMATCHLEN, FULL,
     DELETE, LIBRARYNAME, WITHCODE, DESCRIPTION, GETKEYS, GETKEYSANDFLAGS, DOCS, FILTERBY, DUMP,
     MODULE, ACLCAT, PATTERN, DOCTOR, LATEST, HISTORY, USAGE, SAMPLES, PURGE, STATS, LOADEX, CONFIG,
     ARGS, RANK, NOW, VERSION, ADDR, SKIPME, USER, LADDR, FIELDS,
-    CHANNELS, NUMPAT, NUMSUB, SHARDCHANNELS, SHARDNUMSUB, NOVALUES, MAXAGE;
+    CHANNELS, NUMPAT, NUMSUB, SHARDCHANNELS, SHARDNUMSUB, NOVALUES, MAXAGE, FXX, FNX,
+    // Vector set keywords
+    REDUCE, CAS, NOQUANT, Q8, BIN, EF, SETATTR, M, VALUES, FP32, ELE, FILTER, FILTER_EF, TRUTH, NOTHREAD, RAW, EPSILON, WITHATTRIBS,
+    // Hotkeys keywords
+    METRICS, SAMPLE, SLOTS, START, STOP, CPU, NET,
+    // Array keywords
+    EXACT, GLOB, RE, AND, OR, NOCASE, USED,
+    // JSON keywords
+    FPHA,
+    // INCREX keywords
+    BYFLOAT, BYINT, ENX, LBOUND, SATURATE, UBOUND,
+    // LMOVEM keywords
+    EXACTLY,
+    // SUNIONCARD keywords
+    APPROX,
+    // Set member expiration keywords
+    MEMBERS, MNX, MXX,
+    // HIMPORT keywords (SET reuses the existing SET keyword above)
+    PREPARE, DISCARD,
+    // BITRANGEINTARRAY keywords
+    ZEROS,
+    // BLESS keywords (SET, GET and COUNT reuse the existing keywords above)
+    CLEAR, SCAN;
 
     private final byte[] raw;
 
-    /**
-     * 构造Keyword实例
-     */
     private Keyword() {
       raw = SafeEncoder.encode(name());
     }
@@ -472,18 +468,10 @@ public final class Protocol {
 
     private final byte[] raw;
 
-    /**
-     * 构造SentinelKeyword实例
-     */
     private SentinelKeyword() {
       raw = SafeEncoder.encode(name());
     }
 
-    /**
-     * 构造SentinelKeyword实例
-     *
-     * @param str 字符串
-     */
     private SentinelKeyword(String str) {
       raw = SafeEncoder.encode(str);
     }
@@ -501,9 +489,6 @@ public final class Protocol {
 
     private final byte[] raw;
 
-    /**
-     * 构造ResponseKeyword实例
-     */
     private ResponseKeyword() {
       raw = SafeEncoder.encode(name().toLowerCase(Locale.ENGLISH));
     }
@@ -523,9 +508,6 @@ public final class Protocol {
 
     private final byte[] raw;
 
-    /**
-     * 构造ClusterKeyword实例
-     */
     private ClusterKeyword() {
       raw = SafeEncoder.encode(name());
     }

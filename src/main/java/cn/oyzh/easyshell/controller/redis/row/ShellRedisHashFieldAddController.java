@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.controller.redis.row;
 
 import cn.oyzh.common.json.JSONUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.redis.ShellRedisClient;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.trees.redis.key.ShellRedisHashKeyTreeItem;
 import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.plus.FXConst;
@@ -69,7 +69,7 @@ public class ShellRedisHashFieldAddController extends StageController {
             // 获取键值
             int dbIndex = this.treeItem.dbIndex();
             // redis客户端
-            ShellRedisClient client = this.treeItem.client();
+            ShellRedisClientV2 client = this.treeItem.client();
             if (client.hexists(dbIndex, key, fieldName)) {
                 MessageBox.warn(ShellI18nHelper.fieldAlreadyExists(fieldName), this.getWindow());
                 return;

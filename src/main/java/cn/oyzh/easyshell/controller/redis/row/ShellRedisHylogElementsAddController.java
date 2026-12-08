@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.controller.redis.row;
 import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.redis.ShellRedisClient;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.trees.redis.key.ShellRedisStringKeyTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.editor.incubator.Editor;
@@ -68,7 +68,7 @@ public class ShellRedisHylogElementsAddController extends StageController {
             // 获取键值
             int dbIndex = this.treeItem.dbIndex();
             // redis客户端
-            ShellRedisClient client = this.treeItem.client();
+            ShellRedisClientV2 client = this.treeItem.client();
             String[] array = ArrayUtil.toArray(elements, String.class);
             if (client.pfadd(dbIndex, key, array) <= 0) {
                 MessageBox.warn(ShellI18nHelper.redisAddTip3(), this.getWindow());

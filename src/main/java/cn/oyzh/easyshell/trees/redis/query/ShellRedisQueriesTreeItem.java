@@ -4,7 +4,7 @@ import cn.oyzh.common.thread.Task;
 import cn.oyzh.common.thread.TaskBuilder;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.redis.ShellRedisClient;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.store.ShellQueryStore;
 import cn.oyzh.easyshell.trees.redis.ShellRedisTreeItem;
 import cn.oyzh.easyshell.trees.redis.database.ShellRedisDatabaseTreeItem;
@@ -73,7 +73,7 @@ public class ShellRedisQueriesTreeItem extends ShellRedisTreeItem<ShellRedisQuer
      *
      * @return redis客户端
      */
-    public ShellRedisClient client() {
+    public ShellRedisClientV2 client() {
         return this.dbItem.client();
     }
 

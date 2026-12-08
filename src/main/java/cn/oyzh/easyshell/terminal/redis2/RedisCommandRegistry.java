@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.terminal.redis2;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.CollectionUtil;
-import cn.oyzh.easyshell.redis.ShellRedisClient;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import redis.clients.jedis.resps.CommandDocument;
 import redis.clients.jedis.resps.CommandInfo;
 
@@ -40,7 +40,7 @@ public final class RedisCommandRegistry {
      * @param client Redis 客户端
      * @return 命令注册表
      */
-    public static RedisCommandRegistry load(ShellRedisClient client) {
+    public static RedisCommandRegistry load(ShellRedisClientV2 client) {
         Map<String, CommandInfo> info = client.commandInfo();
         Map<String, CommandDocument> docs;
         try {

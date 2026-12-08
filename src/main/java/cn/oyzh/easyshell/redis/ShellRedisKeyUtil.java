@@ -349,7 +349,7 @@ public class ShellRedisKeyUtil {
      * @param dbIndex  db索引
      * @param client   redis客户端
      */
-    public static void createKey(ShellRedisKey redisKey, Integer dbIndex, ShellRedisClient client) {
+    public static void createKey(ShellRedisKey redisKey, Integer dbIndex, ShellRedisClientV2 client) {
         if (redisKey == null || client == null) {
             return;
         }
@@ -433,7 +433,7 @@ public class ShellRedisKeyUtil {
      * @param key      键
      * @param client   redis客户端
      */
-    public static void keyValue(ShellRedisKey redisKey, Integer dbIndex, String key, ShellRedisClient client) {
+    public static void keyValue(ShellRedisKey redisKey, Integer dbIndex, String key, ShellRedisClientV2 client) {
         // string
         if (redisKey.isStringKey()) {
             // 直接读取原始字节：Jedis.get(String) 用 UTF-8 解码会把非法字节替换成 U+FFFD 造成不可逆损坏。
@@ -476,7 +476,7 @@ public class ShellRedisKeyUtil {
      * @param key      键
      * @param client   redis客户端
      */
-    public static void keyObject(ShellRedisKey redisKey, Integer dbIndex, String key, ShellRedisClient client) {
+    public static void keyObject(ShellRedisKey redisKey, Integer dbIndex, String key, ShellRedisClientV2 client) {
         Long objectRefcount = client.objectRefcount(dbIndex, key);
         Long objectIdletime = client.objectIdletime(dbIndex, key);
         String objectEncoding = client.objectEncoding(dbIndex, key);
@@ -494,7 +494,7 @@ public class ShellRedisKeyUtil {
      * @param client  redis客户端
      * @return 扫描结果
      */
-    public static ShellRedisScanResult scanKeys(Integer dbIndex, String cursor, ScanParams params, ShellRedisClient client) {
+    public static ShellRedisScanResult scanKeys(Integer dbIndex, String cursor, ScanParams params, ShellRedisClientV2 client) {
         // 开始时间
         long start = System.currentTimeMillis();
         // 扫描
@@ -538,7 +538,7 @@ public class ShellRedisKeyUtil {
      * @param client  redis客户端
      * @return 扫描结果
      */
-    public static ShellRedisScanSimpleResult scanKeysSimple(Integer dbIndex, String cursor, ScanParams params, ShellRedisClient client) {
+    public static ShellRedisScanSimpleResult scanKeysSimple(Integer dbIndex, String cursor, ScanParams params, ShellRedisClientV2 client) {
         // 扫描
         ScanResult<String> result = client.scan(dbIndex, cursor, params);
         ShellRedisScanSimpleResult scanResult = new ShellRedisScanSimpleResult();
@@ -562,7 +562,7 @@ public class ShellRedisKeyUtil {
      * @param limit   最大限制
      * @return 键列表
      */
-    public static List<String> scanKeys(Integer dbIndex, ShellRedisClient client, String pattern, int limit) {
+    public static List<String> scanKeys(Integer dbIndex, ShellRedisClientV2 client, String pattern, int limit) {
         ScanParams params = new ScanParams();
         params.count(limit);
         params.match(pattern);
@@ -579,7 +579,7 @@ public class ShellRedisKeyUtil {
      * @param client  redis客户端
      * @return 本次键数量
      */
-    public static ShellRedisCountResult countKeys(Integer dbIndex, String cursor, ScanParams params, ShellRedisClient client) {
+    public static ShellRedisCountResult countKeys(Integer dbIndex, String cursor, ScanParams params, ShellRedisClientV2 client) {
         // 扫描
         ScanResult<String> result = client.scan(dbIndex, cursor, params);
         ShellRedisCountResult countResult = new ShellRedisCountResult();
@@ -601,7 +601,7 @@ public class ShellRedisKeyUtil {
      * @param client  redis客户端
      * @return 本次键数量
      */
-    public static ShellRedisDeleteResult deleteKeys(Integer dbIndex, String cursor, ScanParams params, ShellRedisClient client) {
+    public static ShellRedisDeleteResult deleteKeys(Integer dbIndex, String cursor, ScanParams params, ShellRedisClientV2 client) {
         // 扫描
         ScanResult<String> result = client.scan(dbIndex, cursor, params);
         ShellRedisDeleteResult countResult = new ShellRedisDeleteResult();
@@ -623,7 +623,7 @@ public class ShellRedisKeyUtil {
      * @param client  redis客户端
      * @return 键列表
      */
-    public static List<ShellRedisKey> allKeys(Integer dbIndex, String pattern, ShellRedisClient client) {
+    public static List<ShellRedisKey> allKeys(Integer dbIndex, String pattern, ShellRedisClientV2 client) {
         // 开始时间
         long start = System.currentTimeMillis();
         // 获取键列表
@@ -657,7 +657,7 @@ public class ShellRedisKeyUtil {
      * @param client    redis客户端
      * @return redis键
      */
-    public static ShellRedisKey getKey(int dbIndex, String key, boolean ttl, boolean loadValue, ShellRedisClient client) {
+    public static ShellRedisKey getKey(int dbIndex, String key, boolean ttl, boolean loadValue, ShellRedisClientV2 client) {
         return getKey(dbIndex, key, ttl, false, loadValue, client);
     }
 
@@ -672,7 +672,7 @@ public class ShellRedisKeyUtil {
      * @param client         redis客户端
      * @return redis键
      */
-    public static ShellRedisKey getKey(int dbIndex, String key, boolean ttl, boolean objectEncoding, boolean loadValue, ShellRedisClient client) {
+    public static ShellRedisKey getKey(int dbIndex, String key, boolean ttl, boolean objectEncoding, boolean loadValue, ShellRedisClientV2 client) {
         // 开始时间
         long start = System.currentTimeMillis();
         // 初始化键
@@ -738,7 +738,7 @@ public class ShellRedisKeyUtil {
      * @param client  redis客户端
      * @return 结果
      */
-    public static ShellRedisKeyType keyType(Integer dbIndex, String key, ShellRedisClient client) {
+    public static ShellRedisKeyType keyType(Integer dbIndex, String key, ShellRedisClientV2 client) {
         try {
             String type = client.type(dbIndex, key);
             return ShellRedisKeyType.valueOfType(type);
@@ -756,7 +756,7 @@ public class ShellRedisKeyUtil {
      * @param client  redis客户端
      * @return 统计值
      */
-    public static Long count(Integer dbIndex, String key, ShellRedisClient client) {
+    public static Long count(Integer dbIndex, String key, ShellRedisClientV2 client) {
         try {
             return client.pfcount(dbIndex, key);
         } catch (Exception ex) {
@@ -775,7 +775,7 @@ public class ShellRedisKeyUtil {
      * @param client  redis客户端
      * @return 结果
      */
-    public static boolean isHylog(Integer dbIndex, String key, ShellRedisClient client) {
+    public static boolean isHylog(Integer dbIndex, String key, ShellRedisClientV2 client) {
         try {
             client.pfcount(dbIndex, key);
             return true;
@@ -795,7 +795,7 @@ public class ShellRedisKeyUtil {
      * @param client  redis客户端
      * @return 结果
      */
-    public static List<ShellRedisKeyType> keyType(Integer dbIndex, Collection<String> keys, ShellRedisClient client) {
+    public static List<ShellRedisKeyType> keyType(Integer dbIndex, Collection<String> keys, ShellRedisClientV2 client) {
         try {
             List<String> types = client.typeMulti(dbIndex, keys);
             if (types.size() == keys.size()) {
@@ -821,7 +821,7 @@ public class ShellRedisKeyUtil {
      * @param limit        限制数量
      * @return 键列表
      */
-    public static List<ShellRedisKey> getKeys(ShellRedisClient client, int dbIndex, String pattern, List<String> existingKeys, int limit) {
+    public static List<ShellRedisKey> getKeys(ShellRedisClientV2 client, int dbIndex, String pattern, List<String> existingKeys, int limit) {
         // 当前光标
         String cursor = null;
         // 扫描参数

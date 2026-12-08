@@ -618,5 +618,8 @@
 
 | 文件 | 备注 |
 |---|---|
-| ShellRedisClient2.java | 整文件注释死代码（文件首行 `//package`，已被 ShellRedisClient 取代） |
+| ShellRedisClient.java | 整文件注释死代码（升级 Jedis 8 后已由 `ShellRedisClientV2` 取代，整段注释保留待清理） |
 | ShellRedisClientWrapper.java | 整文件注释死代码（文件首行 `//package`） |
+
+> 注（2026-12-08）：本清单记录的是升级 Jedis 8 之前的状态。原先 `ShellRedisClient2.java` 是整段注释的死代码，
+> 现已重写为现行实现并改名 `ShellRedisClientV2`；旧 `ShellRedisClient` 反而成为整段注释的归档。

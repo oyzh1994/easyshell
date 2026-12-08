@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.test.terminal.redis_v2;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.redis.ShellRedisClient;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.redis.ShellRedisCommandSession;
 import cn.oyzh.easyshell.terminal.redis2.RedisCommandBuilder;
 import cn.oyzh.easyshell.terminal.redis2.RedisCommandExecutor;
@@ -44,7 +44,7 @@ public class RedisV2LiveRegressionTest {
         connect.setExecuteTimeOut(3);
         connect.setReadonly(false);
 
-        ShellRedisClient client = new ShellRedisClient(connect);
+        ShellRedisClientV2 client = new ShellRedisClientV2(connect);
         String suffix = UUID.randomUUID().toString();
         String key = "easyshell:redis-v2:regression:" + suffix;
         String transactionKey = key + ":tx";

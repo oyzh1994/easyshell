@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.query.redis;
 
-import cn.oyzh.easyshell.redis.ShellRedisClient;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.redis.ShellRedisKeyUtil;
 import cn.oyzh.fx.db.query.DBQueryEditor;
 import cn.oyzh.fx.db.query.DBQueryPromptPopup;
@@ -26,7 +26,7 @@ public class ShellRedisQueryPromptPopup extends DBQueryPromptPopup<ShellRedisQue
     /**
      * redis客户端
      */
-    private ShellRedisClient redisClient;
+    private ShellRedisClientV2 redisClient;
 
     @Override
     protected DBQueryPromptListView<ShellRedisQueryPromptItem> initListView() {

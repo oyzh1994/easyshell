@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.tabs.redis.server;
 
-import cn.oyzh.easyshell.redis.ShellRedisClient;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.fx.gui.svg.glyph.ServerSVGGlyph;
 import cn.oyzh.fx.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.FXConst;
@@ -41,7 +41,7 @@ public class ShellRedisServerTab extends RichTab {
      *
      * @param client redis客户端
      */
-    public void init(ShellRedisClient client) {
+    public void init(ShellRedisClientV2 client) {
         this.controller().init(client);
         this.flush();
     }

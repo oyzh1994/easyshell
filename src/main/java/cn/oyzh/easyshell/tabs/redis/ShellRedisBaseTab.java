@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.tabs.redis;
 
-import cn.oyzh.easyshell.redis.ShellRedisClient;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
 import cn.oyzh.easyshell.trees.redis.database.ShellRedisDatabaseTreeItem;
 import cn.oyzh.fx.gui.tabs.RichTab;
 
@@ -44,7 +44,7 @@ public abstract class ShellRedisBaseTab extends RichTab {
      *
      * @return redis客户端
      */
-    public ShellRedisClient client() {
+    public ShellRedisClientV2 client() {
         ShellRedisDatabaseTreeItem dbItem = this.dbItem();
         return dbItem == null ? null : dbItem.client();
     }
@@ -55,7 +55,7 @@ public abstract class ShellRedisBaseTab extends RichTab {
      * @return 连接名称
      */
     public String connectName() {
-        ShellRedisClient client = this.client();
+        ShellRedisClientV2 client = this.client();
         return client == null ? null : client.connectName();
     }
 }
