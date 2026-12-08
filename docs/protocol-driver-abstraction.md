@@ -354,6 +354,35 @@ S3 与 commons-net 这两组「一个依赖多协议」的情况，现在靠共�
 jar 只存一份。外置时逐个协议切换即可，但同一个 jar 的版本必须由同一份清单统一管理
 （改版本要一起改，否则共享池里会同时出现两个版本，各自加载一份）。
 
+### 6.3 zk 从 curator 切回原生 ZooKeeper
+
+zk 是内置协议里唯一带「重资产」封装的：原来依赖 `curator-framework` + `curator-client`
+（合计 3.16 MB，且通过它拉入 guava）。base-zookeeper 本身就是 ZooKeeper 3.9.2 源码副本，
+原生 API 齐备，所以这一轮把 curator 整层去掉，业务代码直接用原生 `ZooKeeper`：
+
+| curator 能力 | 原生等价 |
+| --- | --- |
+| `create().creatingParentsIfNeeded()` | `ZooKeeper#create` + `ShellZKClient#createParents`（从浅到深建父） |
+| `delete().deletingChildrenIfNeeded().guaranteed()` | `ShellZKClient#deleteInner` 递归删除 + 版本参数 |
+| `getData/setData/getACL/setACL/getChildren/checkExists/sync` | ZooKeeper 同名方法（一对一） |
+| `blockUntilConnected` / `getState` | `Watcher` + `CountDownLatch` / `ZooKeeper.States` |
+| `getCurrentConfig` | `getConfig()` + `QuorumPeerConfig.parseDynamicConfig` |
+| `framework.authorization(authInfos)` | 显式 `zooKeeper.addAuthInfo("digest", ...)` |
+
+两处行为差异已显式处理：
+
+- **连接状态**：原生 `KeeperState` 没有独立的 RECONNECTED（重连成功仍是 SyncConnected），
+  `ShellConnState.valueOfZK` 统一映射为 CONNECTED；`Expired` → CLOSED，`Disconnected/AuthFailed` → INTERRUPTED。
+- **TTL 节点**：base-zookeeper 的 `CreateMode` 没有 TTL 模式（curator 靠私有协议实现），
+  而全项目 7 处 create 调用都传 null、UI 也没暴露 TTL 选项，所以保留 `ttl` 形参兼容签名、当前不生效。
+
+guava **保留**：s3 的 minio 运行时要用它，且 s3 驱动清单没声明 guava（发行包里的那份就是给外置 minio 用的）。
+所以这一轮去掉的是 curator 自身 3.16 MB，`BOOT-INF/lib` 108 → 106，包体 117 MB → 114 MB。
+
+守卫：`ShellZKNativeArchitectureTest`（4 项）锁住「zk 源码与 pom 都不再出现 curator」
+（剥离注释后判断，整段保留的旧代码不误判）、原生状态映射、原生 API 可用。
+端到端探针起本地 `ZooKeeperServerMain`，验证了连接、递归建父、CRUD、ACL、sync、递归删除全链路。
+
 ## 7. 验证
 
 - `base/base-common`：`DriverVersionCheckTest`（11 项）覆盖策略、结论、未安装、版本比较、协议绑定。

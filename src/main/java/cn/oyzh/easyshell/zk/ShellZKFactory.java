@@ -4,7 +4,6 @@ import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellProxyConfig;
 import cn.oyzh.easyshell.domain.zk.ShellZKSASLConfig;
-import org.apache.curator.utils.ZookeeperFactory;
 import org.apache.zookeeper.Watcher;
 import org.apache.zookeeper.ZooKeeper;
 import org.apache.zookeeper.client.ZKClientConfig;
@@ -17,7 +16,7 @@ import java.util.function.Consumer;
  * @author oyzh
  * @since 2025-09-04
  */
-public class ShellZKFactory implements ZookeeperFactory {
+public class ShellZKFactory {
 
     /**
      * 连接
@@ -40,8 +39,21 @@ public class ShellZKFactory implements ZookeeperFactory {
         this.callback = callback;
     }
 
-    @Override
-    public ZooKeeper newZooKeeper(String connectString, int sessionTimeout, Watcher watcher, boolean canBeReadOnly) throws Exception {
+    /**
+     * 创建原生 ZooKeeper 客户端。
+     *
+     * <p>已由原生 API 取代 curator 的 ZookeeperFactory 接口实现：连接参数、SASL、代理、
+     * socket 实现全部落在 {@link ZKClientConfig} 里，与原来交给 curator 时一致。</p>
+     *
+     * @param connectString 连接串
+     * @param sessionTimeout 会话超时
+     * @param watcher 监听器
+     * @param canBeReadOnly 是否允许只读
+     * @return ZooKeeper 客户端
+     * @throws Exception 异常
+     */
+    public ZooKeeper newZooKeeper(String connectString, int sessionTimeout,
+                                  Watcher watcher, boolean canBeReadOnly) throws Exception {
         ZKClientConfig clientConfig = new ZKClientConfig();
         String iid = this.connect.getId();
         // sasl配置

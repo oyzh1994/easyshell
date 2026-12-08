@@ -42,7 +42,8 @@
         <!-- <pty4j.version>0.14.0</pty4j.version> -->
         <sardine.version>5.13</sardine.version>
         <!-- 锁定 -->
-        <curator-version>4.3.0</curator-version>
+        <!-- 已由谁取代：curator 依赖移除（原生 ZooKeeper 改造），待清理 -->
+        <!-- <curator-version>4.3.0</curator-version> -->
         <!-- <jediterm.version>3.73</jediterm.version> -->
         <langchain4j.version>1.23.0</langchain4j.version>
         <langchain4j-beta.version>1.23.0-beta33</langchain4j-beta.version>
@@ -530,45 +531,22 @@
         </dependency>
 
         <!-- zookeeper协议开始 -->
-        <!-- 直接依赖实际使用的Curator SDK，不引入未使用的curator-recipes -->
-        <!-- https://mvnrepository.com/artifact/org.apache.curator/curator-framework -->
+        <!-- 直接使用 base-zookeeper 提供的原生 ZooKeeper 客户端（ZooKeeper 3.9.2 源码副本） -->
+        <!-- curator-framework/curator-client 已移除：业务代码改用原生 API，省掉 curator 自身约 3.16 MB；guava 因 s3/minio 仍保留 -->
+        <!-- 已由谁取代：curator SDK 依赖（原生 API 改造），待清理
         <dependency>
             <groupId>org.apache.curator</groupId>
             <artifactId>curator-framework</artifactId>
             <version>${curator-version}</version>
-            <exclusions>
-                <!-- 排除zookeeper，使用自定义zookeeper -->
-                <exclusion>
-                    <groupId>org.apache.zookeeper</groupId>
-                    <artifactId>zookeeper</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>com.google.guava</groupId>
-                    <artifactId>guava</artifactId>
-                </exclusion>
-            </exclusions>
+            ...
         </dependency>
-        <!-- https://mvnrepository.com/artifact/org.apache.curator/curator-client -->
-        <dependency>
-            <groupId>org.apache.curator</groupId>
-            <artifactId>curator-client</artifactId>
-            <version>${curator-version}</version>
-            <exclusions>
-                <!-- 排除zookeeper，使用自定义zookeeper -->
-                <exclusion>
-                    <groupId>org.apache.zookeeper</groupId>
-                    <artifactId>zookeeper</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>com.google.guava</groupId>
-                    <artifactId>guava</artifactId>
-                </exclusion>
-            </exclusions>
-        </dependency>
+        ...
+        -->
         <dependency>
             <groupId>io.github.oyzh1994</groupId>
             <artifactId>base-zookeeper</artifactId>
         </dependency>
+        <!-- guava 由 s3 协议驱动（minio）使用，保留在构建类路径；exclusions 避免拉入本地未缓存的注解版本 -->
         <!-- https://mvnrepository.com/artifact/com.google.guava/guava -->
         <dependency>
             <groupId>com.google.guava</groupId>
@@ -582,10 +560,6 @@
                 <exclusion>
                     <groupId>org.codehaus.mojo</groupId>
                     <artifactId>animal-sniffer-annotations</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>com.google.errorprone</groupId>
-                    <artifactId>error_prone_annotations</artifactId>
                 </exclusion>
                 <exclusion>
                     <groupId>com.google.errorprone</groupId>
