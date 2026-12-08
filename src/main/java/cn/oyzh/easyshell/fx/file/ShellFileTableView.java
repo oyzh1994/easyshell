@@ -1124,7 +1124,7 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
         }
         // 创建文件夹
         if (this.isSupportMkdirAction()) {
-            FXMenuItem createDir = (FXMenuItem) MenuItemManager.getMenuItem(I18nHelper.mkdir(), new FolderSVGGlyph(), this::createDir);
+            FXMenuItem createDir =  MenuItemHelper.mkdir(this::createDir);
             menuItems.add(createDir);
         }
         // 分割菜单
