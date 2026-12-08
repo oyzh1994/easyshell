@@ -188,7 +188,11 @@ public class ShellProtocolDriverTest {
             Assert.assertTrue(check.driverId(), StringUtil.isNotBlank(check.expected()));
             Assert.assertNotNull(check.status());
             Assert.assertFalse(check.protocols().isEmpty());
-            if (check.status() != DriverVersionStatus.MATCH) {
+            // 三种合法形态：与清单一致、需要用户处理（装/升级）、声明 policy=none 明确不比对。
+            // mongodb 属于最后一种：它的三条版本线（4.7.2 / 4.11.5 / 5.16.0）都合法，按服务端版本选，
+            // 用 exact 比对会把「按需装 5.x」误报成版本偏高。
+            if (check.status() != DriverVersionStatus.MATCH
+                    && check.status() != DriverVersionStatus.UNCHECKED) {
                 Assert.assertTrue(check.driverId(), check.status().needsAttention());
             }
         }

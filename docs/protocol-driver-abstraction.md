@@ -114,14 +114,66 @@ easyshell  cn.oyzh.easyshell.driver
 | `artifacts` | `declared` 模式下的附加制品，可写死版本 |
 | `exclusions` | 解析时排除的传递依赖（smbj 排除 BouncyCastle、minio 排除 okhttp） |
 | `vendors` | 后端/厂商标签，只参与搜索，不显示成标签（MinIO、COS、OSS、OBS 都是 `s3` 协议的后端） |
+| `targets` | 按版本声明「该版本支持的服务端范围」：`{ "4.7.2": { "serverMin": "2.6", "serverMaxExclusive": "8.3" } }`。`serverMin` 含、`serverMaxExclusive` 不含，两个都空表示不限制；驱动页与安装页据此显示 `2.6+`，元数据里也会带上这两个字段。可选的 `notes` 只留给历史清单——清单是静态资源，写进去的文案跟不上界面语言，新条目一律只用范围表达 |
 | `policy` | `exact` / `prefix` / `min` / `none` |
 | `strict` | 版本不一致时是否阻断该协议的使用，默认只提示 |
 | `jdkTarget` | 可选，声明最低 JDK 版本 |
 
-当前清单推荐版本：mongodb-driver-sync 4.7.2、jedis 7.1.0、valkey-java 5.5.0、jSerialComm 2.11.4、
+当前清单推荐版本：mongodb-driver-sync 4.7.2、jedis 8.1.0、valkey-java 5.5.0、jSerialComm 2.11.4、
 smbj 0.14.0、minio 9.0.3（含 okhttp-jvm 5.3.2）、sardine 5.13、commons-net 3.13.0。
-允许并存的第二版本（`versions`）：mongodb 4.6.1、jedis 5.2.0、jSerialComm 2.11.0、smbj 0.13.0、
-sardine 5.12、commons-net 3.11.1（Telnet/RSH/RLogin/FTP 共用）。s3 与 http 目前只声明一个版本。
+允许并存的第二版本（`versions`）：mongodb 4.11.5 / 5.16.0、jedis 5.2.0、jSerialComm 2.11.0、
+smbj 0.13.0、sardine 5.12、commons-net 3.11.1（Telnet/RSH/RLogin/FTP 共用）。s3 与 http 只声明一个版本。
+
+MongoDB 是唯一需要**三条版本线**的协议。服务端下限被驱动抬过两次，而代理能力又在第三个门槛才出现，
+三者不在同一个版本上：
+
+| 驱动线 | 最低服务端 | 官方 SOCKS5 代理 | 说明 |
+|---|---|---|---|
+| **4.7.2**（清单默认 / 编译目标） | MongoDB **2.6**（wire 2） | 否 | 4.8.0 起下限抬到 3.6，所以 3.0/3.2/3.4 只有这条线能连 |
+| 4.11.5 | MongoDB 3.6（wire 6） | 是（4.11.0 引入 `ProxySettings`） | 3.6~8.x 都能连，且是「TLS + 代理」的最低门槛 |
+| 5.16.0 | MongoDB 4.2（wire 8） | 是 | 8.x/9.0 特性完整；5.x 删掉了 `streamFactoryFactory` |
+
+清单声明 `policy: none`（三条线都是合法安装，不做强制比对），由用户按服务端版本选。
+**「按服务端选线」这件事必须能被看见**，否则等于把三条互不兼容的驱动塞给用户自己猜，所以清单里
+用 `targets` 逐条声明服务端范围（`4.7.2 → 2.6+`、`4.11.5 → 3.6+`、`5.16.0 → 4.2+`），
+驱动管理把它显示在三个位置：安装页的版本下拉（`4.7.2  ·  MongoDB 2.6+`）与副标题、
+驱动页的「支持服务端」列、已安装版本列表的「支持服务端」列。
+
+需要注意**多版本并存 ≠ 多版本同时生效**：协议驱动的 jar 是在应用启动时接进应用类路径的
+（见 `ShellDriverClassLoaders`），一个进程只接得下一套，所以驱动页「已安装版本」列显示的是
+**当前生效的那一个**，「支持服务端」列显示「生效版本 + 它的范围」（`2.6+ (4.7.2)`）。
+
+生效版本由 `ShellProtocolDriverRegistry#representativeVersion` 判定，顺序是
+**用户指定的默认版本 → 清单策略挑出的版本**：
+
+- 指定方式是在版本列表里点「设为默认」。记录写在驱动根目录的 `protocol-defaults.json`
+  （`{"mongodb":"4.7.2"}`），只动一个文件；删掉该版本目录时记录会一起清掉，
+  记录指向一个没装的版本时回落到清单策略，不让整条协议因为一条记录变得不可用。
+- 版本列表对协议驱动**列出清单声明的全部版本**（装没装都列），状态分「默认 / 已安装 / 未安装」；
+  还没装的版本点「设为默认」会先下载再设，用户不必先去安装页再回来切。
+- 换版本**必然要重启**：jar 一旦被应用加载器定义就固定了，`append` 只增不减，
+  所以切换后弹窗提示「重启后生效」，**不强制重启**（用户可能正连着别的库）。
+- 安装页装协议驱动也会把它写成默认：装了哪个版本就是要用哪个版本，否则会出现
+  「装完重启又变回旧版本」的困惑。只有真的换了一套 jar 时才提示重启（首次安装不需要）。
+
+JDBC 驱动不在这套语义里：它按「驱动 ID + 版本」隔离加载（`Class.forName(name, true, loader)`），
+所以每个连接可以各用一个版本、同时生效，这也是协议驱动做不到的（业务代码编译期就
+`import` 了三方类库，子加载器只会得到两份同名类）。
+
+连不上时由 `ShellMongoDriverCompat` 把 `MongoIncompatibleDriverException` 翻译成提示，
+按异常里的服务端 wire 版本推荐该换哪条线（wire < 6 推 4.7.2，否则推 4.11.5），
+并在提示里带上目标线的服务端范围（`4.7.2 (MongoDB 2.6+)`），让用户能判断换过去连不连得上。
+
+**代理怎么跨三条线**：编译目标是 4.7.2（最低 API 面），而 `applyToProxySettings` 只有 4.11+ 有、
+`streamFactoryFactory` 只有 4.x 有，所以两条路都不能写死。这套分派属于「驱动适配」而非桌面端逻辑，
+实现在 **`base-mongodb` 的 `cn.oyzh.mongodb.proxy`**（`MongoProxySupport` 对外的门面）：
+运行期用「`com.mongodb.connection.ProxySettings` 类是否存在」判定，存在则反射调官方入口
+（`MongoNativeProxy`），不存在则反射挂自定义 `StreamFactoryFactory`（`MongoLegacyProxy` +
+`MongoProxySocketFactory`，socket 由 `base-common` 的 `ProxyUtil#createSocket` 建，
+`connect` 做成空操作避免驱动的二次 connect）。easyshell 只留 `ShellMongoProxySupport`
+做「`ShellProxyConfig` → `MongoProxyConfig`」映射与文案翻译。
+代价：4.7.2 这条线在「TLS + 代理」上拿不到 —— 驱动在 SSL 分支会用 `SslSettings` 里的
+SocketFactory 顶掉自定义工厂，此时抛 `MongoProxyTlsUnsupportedException`，界面提示换 4.11.5。
 
 对象存储整族是**一个** `s3` 协议：`s3` 那条声明的 `protocols` 为 `["s3"]`，
 `vendors` 为 `["minio", "cos", "oss", "obs", "rustfs"]`。MinIO、COS、OSS、OBS 不是协议，
@@ -301,8 +353,11 @@ jackson（langchain4j/curator）、error_prone_annotations、httpclient/httpcore
 
 `mvn package` 后 `BOOT-INF/lib` 从 125 个降到 **108 个**，上表类库全部消失。
 MongoDB 也纳入驱动体系：`drivers.json` 的 mongodb 条目显式声明 sync/core/bson/record-codec/snappy，
-共享池按坐标去重；`base-mongodb` 的补丁类仍在包内（只是覆盖 core 中同名的内部实现），
-运行期从驱动目录追加 core 后即可解析。
+共享池按坐标去重。`base-mongodb` 已从「同名类补丁」改为**驱动适配模块**：
+它的旧补丁类（`ConnectionString`/`SocketSettings`/`SocketStream`）会压住驱动目录里的新驱动
+（装 5.x 直接 `NoSuchMethodError: ConnectionString.getMaxAdaptiveRetries`），已移出编译路径
+（`src/legacy`，仅备查）；现在模块只产出 `cn.oyzh.mongodb.proxy`，用自定义 `StreamFactoryFactory`
+接管 4.7.2 的建连、用官方 `ProxySettings` 接管 4.11+，不覆盖任何驱动类，三条线可在同一进程切换。
 
 ### 6.1 为什么不是 `provided`
 
@@ -334,7 +389,7 @@ jar，JDK 21 起动态加载 agent 默认也被禁，所以「开发态先缺类
   `append`/`appendAll`）替换了原来的 `new URLClassLoader(...)`，并随启动器一起注入发行包
   （`CompactJarBuilder(V2)#addRuntimeClasses` 的注入清单里加了一项）。
 - **业务侧**：`ShellDriverClassLoaders.append(pkg)` 取「代表版本」目录的 jar
-  （清单声明版本优先，否则取最高的已装版本，多版本并存也只接一套），
+  （**用户设为默认的版本优先**，没指定才按清单策略挑，多版本并存也只接一套），
   `DriverLibrary#installedJars` 按 `meta.json` 的 `files` 引用清单解析，老格式目录回落成
   「目录里的 jar 全要」。调用点：启动时（`EasyShellApp#init`）、装完驱动、导入本地 jar、
   以及连接前校验发现类还没接上时补一次。
@@ -398,11 +453,15 @@ guava **保留**：s3 的 minio 运行时要用它，且 s3 驱动清单没声�
   「严格模式忽略构建类路径」「MongoDB 的 sync/core/bson 由清单声明」；
   `ProtocolLibraryClasspathTest`（2 项）是 pom/清单的一致性守卫：协议主制品不得写 `provided`，
   且主制品与全部 `libraries` 都必须出现在 `excludes` 里；
-  `ShellProtocolDriverRegistryTest`（9 项）覆盖安装识别、版本偏低、元数据只认 `protocols`、JDBC 目录不误认、
-  多版本并存与按版本移除、拒绝未声明版本、移除只删目录并保留共享 jar；
-  `ShellJdbcDriverCoreTest`（24 项）、`Db2DriverManifestTest`（5 项）、`ShellDriverInstallControllerTest`（3 项）、
-  `ShellDriverFxmlTest`（2 项）、`ShellDriverClassLoadersTest`（7 项：清单声明版本优先于更高版本、
-  缺声明版本回落最高、按 `files` 解析 jar、老格式目录回落、未安装无 jar、自检能识别假 jar）通过。
+  `ShellProtocolDriverRegistryTest`（12 项）覆盖安装识别、版本偏低、元数据只认 `protocols`、JDBC 目录不误认、
+  多版本并存与按版本移除、拒绝未声明版本、移除只删目录并保留共享 jar，以及
+  「mongodb 三条线都装好后，默认版本决定实际接哪一套 jar（切换后 `versionDir` 跟着变、
+  删掉默认版本会清记录并回落）」；
+  `ShellJdbcDriverCoreTest`（24 项）、`Db2DriverManifestTest`（5 项）、`ShellDriverInstallControllerTest`（4 项）、
+  `ShellDriverFxmlTest`（2 项）、`ShellDriverClassLoadersTest`（10 项：默认版本优先于清单声明与更高版本、
+  默认版本缺失回落、删默认版本清记录、按 `files` 解析 jar、老格式目录回落、未安装无 jar、自检能识别假 jar）、
+  `ShellProtocolDriverDefaultsTest`（4 项：读写、只清指定协议、损坏文件不影响可用性、空入参不 NPE）、
+  `ShellDriverVersionItemTest`（4 项：未安装也列出声明版本、已安装非默认、默认标记、未声明版本不编范围）通过。
 - 开发态实测（不带任何 IDE 配置，`mvn dependency:build-classpath -Dmdep.includeScope=runtime`
   拼出的运行类路径）：jedis / minio / smbj / okhttp / brotli / jSerialComm / sardine / commons-net /
   valkey 十个入口类全部可由 `AppClassLoader` 加载，`appendInstalled()` 返回 0（开发态不追加），

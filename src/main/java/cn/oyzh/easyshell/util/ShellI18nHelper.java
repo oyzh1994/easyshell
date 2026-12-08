@@ -3531,6 +3531,27 @@ public class ShellI18nHelper {
     }
 
     /**
+     * 获取mongo驱动与服务端版本不兼容的提示
+     *
+     * @param driverVersion 当前驱动版本
+     * @param compatVersion 兼容版驱动版本
+     * @return 结果字符串
+     */
+    public static String mongoDriverIncompatible(Object driverVersion, Object compatVersion) {
+        return text("shell.mongo.driver.incompatible", driverVersion, compatVersion);
+    }
+
+    /**
+     * 获取mongo老驱动不支持TLS叠加代理的提示
+     *
+     * @param proxyCapableVersion 有官方代理能力的最低驱动版本
+     * @return 结果字符串
+     */
+    public static String mongoProxyTlsUnsupported(Object proxyCapableVersion) {
+        return text("shell.mongo.proxy.tlsUnsupported", proxyCapableVersion);
+    }
+
+    /**
      * 获取mongoCollectionExists
      *
      * @param name 名称
@@ -3996,8 +4017,49 @@ public class ShellI18nHelper {
             case "installed" -> text("shell.driver.status.installed");
             case "missing" -> text("shell.driver.status.missing");
             case "upgrade" -> text("shell.driver.status.upgrade");
+            case "default" -> text("shell.driver.status.default");
             default -> status;
         };
+    }
+
+    /**
+     * 获取「设为默认」
+     *
+     * @return 结果字符串
+     */
+    public static String driverSetDefault() {
+        return text("shell.driver.setDefault");
+    }
+
+    /**
+     * 获取「默认」
+     *
+     * @return 结果字符串
+     */
+    public static String driverDefault() {
+        return text("shell.driver.status.default");
+    }
+
+    /**
+     * 确认安装未安装的版本并设为默认
+     *
+     * @param name    驱动名称
+     * @param version 版本号
+     * @return 结果字符串
+     */
+    public static String driverDefaultInstallConfirm(Object name, Object version) {
+        return text("shell.driver.defaultInstallConfirm", name, version);
+    }
+
+    /**
+     * 提示重启后生效
+     *
+     * @param name    驱动名称
+     * @param version 版本号
+     * @return 结果字符串
+     */
+    public static String driverDefaultRestartTip(Object name, Object version) {
+        return text("shell.driver.defaultRestartTip", name, version);
     }
 
     /**

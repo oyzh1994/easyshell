@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.controller.driver;
 import cn.oyzh.common.driver.DriverPackage;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.driver.ShellDriverClassLoaders;
 import cn.oyzh.easyshell.driver.ShellDriverItem;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.driver.ShellProtocolDriverRegistry;
@@ -129,9 +130,9 @@ public class ShellDriverController extends StageController {
                 values.add(version.version());
             }
             String source = versions.isEmpty() ? null
-                    : ShellProtocolDriverRegistry.sourceOf(versions.getFirst());
+                    : ShellProtocolDriverRegistry.sourceOf(registry.installedVersion(driverPackage));
             items.add(ShellDriverItem.of(driverPackage, registry.check(driverPackage),
-                    values, source));
+                    values, source, ShellDriverClassLoaders.activeVersion(driverPackage)));
         }
         // 数据库驱动在前、协议驱动在后，同组内按类型与名称排序
         items.sort(Comparator.comparing(ShellDriverItem::getSortKey,

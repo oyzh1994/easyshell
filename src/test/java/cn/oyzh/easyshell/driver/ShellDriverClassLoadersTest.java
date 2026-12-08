@@ -100,6 +100,59 @@ public class ShellDriverClassLoadersTest {
         Assert.assertTrue(Files.isRegularFile(jars.getFirst()));
     }
 
+    /**
+     * 用户指定的默认版本优先于清单声明与「最高已装」。
+     *
+     * <p>协议类库一个 JVM 只接得一套，「装了多个」最后必须收敛成一个结论；
+     * 这个结论由用户的显式选择决定，而不是版本号大小。</p>
+     */
+    @Test
+    public void defaultVersionWinsOverDeclaredAndHighest() throws Exception {
+        Path drivers = Files.createTempDirectory("easyshell-drivers-");
+        this.install(drivers, "5.1.0");
+        this.install(drivers, "5.2.0");
+        ShellProtocolDriverDefaults.setVersion(drivers, "redis", "5.1.0");
+        ShellProtocolDriverRegistry registry = new ShellProtocolDriverRegistry(drivers);
+
+        // 清单要求 5.2.0 且 5.2.0 已装，默认指定了 5.1.0 就接 5.1.0
+        Assert.assertEquals("5.1.0", ShellDriverClassLoaders.activeVersion(registry, this.redis("5.2.0")));
+        Path dir = ShellDriverClassLoaders.versionDir(registry, this.redis("5.2.0"));
+        Assert.assertNotNull(dir);
+        Assert.assertEquals("redis-remote-5.1.0", dir.getFileName().toString());
+    }
+
+    /**
+     * 默认版本被移除后回落到清单策略，不让整条协议因为一条记录变得不可用。
+     */
+    @Test
+    public void missingDefaultVersionFallsBack() throws Exception {
+        Path drivers = Files.createTempDirectory("easyshell-drivers-");
+        this.install(drivers, "5.1.0");
+        this.install(drivers, "5.2.0");
+        // 指向一个没装的版本
+        ShellProtocolDriverDefaults.setVersion(drivers, "redis", "5.3.0");
+        ShellProtocolDriverRegistry registry = new ShellProtocolDriverRegistry(drivers);
+
+        Assert.assertEquals("5.2.0", ShellDriverClassLoaders.activeVersion(registry, this.redis("5.2.0")));
+    }
+
+    /**
+     * 删掉默认版本时记录一起清掉，否则记录会一直指着一个不存在的版本。
+     */
+    @Test
+    public void removingDefaultVersionClearsRecord() throws Exception {
+        Path drivers = Files.createTempDirectory("easyshell-drivers-");
+        this.install(drivers, "5.1.0");
+        this.install(drivers, "5.2.0");
+        ShellProtocolDriverDefaults.setVersion(drivers, "redis", "5.1.0");
+        ShellProtocolDriverRegistry registry = new ShellProtocolDriverRegistry(drivers);
+
+        Assert.assertTrue(registry.remove(this.redis("5.1.0"), "5.1.0"));
+
+        Assert.assertNull(ShellProtocolDriverDefaults.versionOf(drivers, "redis"));
+        Assert.assertEquals("5.2.0", registry.representativeVersion(this.redis("5.2.0")));
+    }
+
     @Test
     public void legacyDirectoryFallsBackToJarsInside() throws Exception {
         Path drivers = Files.createTempDirectory("easyshell-drivers-");

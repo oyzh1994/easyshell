@@ -64,14 +64,15 @@
         </FXHBox>
         <ShellDriverUnifiedTableView fx:id="driverTable" VBox.vgrow="ALWAYS" minHeight="320">
             <columns>
-                <FXTableColumn prefWidth="150" valueName="name" text="%shell.driver.name"/>
-                <ShellDriverTagTableColumn prefWidth="96" text="%shell.driver.protocol.protocols"/>
-                <FXTableColumn prefWidth="150" valueName="installedText" text="%shell.driver.installedVersion"/>
-                <FXTableColumn prefWidth="96" valueName="requiredText" text="%shell.driver.requiredVersion"/>
-                <FXTableColumn prefWidth="150" valueName="driverClass" text="%shell.driver.driverClass"/>
-                <ShellDriverSourceTableColumn prefWidth="66" text="%shell.driver.source"/>
-                <ShellDriverUnifiedStatusTableColumn prefWidth="84" text="%shell.driver.protocol.status"/>
-                <ShellDriverActionTableColumn prefWidth="200" minWidth="190" text="%shell.driver.operation"/>
+                <FXTableColumn prefWidth="130" valueName="name" text="%shell.driver.name"/>
+                <ShellDriverTagTableColumn prefWidth="84" text="%shell.driver.protocol.protocols"/>
+                <FXTableColumn prefWidth="140" valueName="installedText" text="%shell.driver.installedVersion"/>
+                <FXTableColumn prefWidth="84" valueName="requiredText" text="%shell.driver.requiredVersion"/>
+                <FXTableColumn prefWidth="120" valueName="serverRangeText" text="%shell.driver.serverRange"/>
+                <FXTableColumn prefWidth="130" valueName="driverClass" text="%shell.driver.driverClass"/>
+                <ShellDriverSourceTableColumn prefWidth="60" text="%shell.driver.source"/>
+                <ShellDriverUnifiedStatusTableColumn prefWidth="76" text="%shell.driver.protocol.status"/>
+                <ShellDriverActionTableColumn prefWidth="190" minWidth="180" text="%shell.driver.operation"/>
             </columns>
         </ShellDriverUnifiedTableView>
     </FXVBox>

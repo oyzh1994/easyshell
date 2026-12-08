@@ -28,8 +28,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>因此这里做的事情是：把某个协议「代表版本」的那套 jar 接进应用类路径。</p>
  *
  * <ul>
- *   <li>版本选择：清单声明版本优先，没有声明版本的才取最高的已装版本（{@link DriverPackages#chooseInstalled}），
- *       多版本并存时也只接一套，避免同名类先命中者胜的随机性。</li>
+ *   <li>版本选择：用户指定的默认版本优先（{@link ShellProtocolDriverDefaults}），没指定才按
+ *       清单策略挑（{@link DriverPackages#chooseInstalled}）；多版本并存时也只接一套，
+ *       避免同名类先命中者胜的随机性。</li>
  *   <li>jar 来源：版本目录的 {@code meta.json} 里 {@code files} 引用清单
  *       （{@link DriverLibrary#installedJars}），老格式目录回落成「目录里的 jar」。</li>
  *   <li>生效范围：发行包用可追加的 {@code LauncherClassLoader} 启动，运行期可以追加，
@@ -168,6 +169,36 @@ public final class ShellDriverClassLoaders {
     }
 
     /**
+     * 某个协议驱动实际生效的版本。
+     *
+     * <p>「多版本并存」不等于「多版本同时可用」：驱动 jar 是在应用启动时接进
+     * 应用类路径的，同一个 JVM 里只接得下一套（同名类先命中者胜），所以必须
+     * 明确「当前生效的是哪一个」。判定统一收在
+     * {@link ShellProtocolDriverRegistry#representativeVersion}：用户指定的默认版本优先，
+     * 没指定（或指定的版本已被移除）才按清单策略挑。</p>
+     *
+     * @param driverPackage 协议驱动
+     * @return 生效版本号，未安装返回 null
+     */
+    public static String activeVersion(DriverPackage driverPackage) {
+        return activeVersion(ShellProtocolDriverRegistry.INSTANCE, driverPackage);
+    }
+
+    /**
+     * 某个协议驱动实际生效的版本。
+     *
+     * @param registry      协议驱动注册表
+     * @param driverPackage 协议驱动
+     * @return 生效版本号，未安装返回 null
+     */
+    static String activeVersion(ShellProtocolDriverRegistry registry, DriverPackage driverPackage) {
+        if (registry == null || driverPackage == null) {
+            return null;
+        }
+        return registry.representativeVersion(driverPackage);
+    }
+
+    /**
      * 某个协议驱动代表版本的目录。
      *
      * <p>与版本判定同源：清单声明版本优先，否则取最高的已装版本。多版本并存时
@@ -196,12 +227,7 @@ public final class ShellDriverClassLoaders {
         if (versions.isEmpty()) {
             return null;
         }
-        List<String> installed = new ArrayList<>(versions.size());
-        for (ShellProtocolDriverRegistry.ExternalVersion version : versions) {
-            installed.add(version.version());
-        }
-        String chosen = DriverPackages.chooseInstalled(driverPackage.getVersion(),
-                driverPackage.versionPolicy(), installed);
+        String chosen = activeVersion(registry, driverPackage);
         for (ShellProtocolDriverRegistry.ExternalVersion version : versions) {
             if (version.version().equals(chosen)) {
                 return version.dir();
