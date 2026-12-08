@@ -550,66 +550,66 @@
             <groupId>io.github.oyzh1994</groupId>
             <artifactId>base-zookeeper</artifactId>
         </dependency>
-        <!-- 官方 zookeeper 包由协议驱动外置，两版驱动 3.4.14 / 3.10.0 在 drivers.json 声明。
-             pom 保持 compile 供开发态类路径，打包时由 spring-boot excludes 排除。 -->
-        <dependency>
-            <groupId>org.apache.zookeeper</groupId>
-            <artifactId>zookeeper</artifactId>
-            <version>3.10.0</version>
-        </dependency>
-        <!-- 官方 zk 的 CLI 命令类编译需要 commons-cli（zookeeper 里是 provided）：
-             开发态保留 compile 以便编译/验证，发行包由 spring-boot excludes 排除，
-             运行期随 zk 驱动安装（drivers.json 的 libraries 显式声明）。 -->
-        <dependency>
-            <groupId>commons-cli</groupId>
-            <artifactId>commons-cli</artifactId>
-            <version>1.11.0</version>
-        </dependency>
-        <!-- guava 仅由 s3 协议驱动（minio）在编译/运行期使用：业务源码零引用。保留 compile 依赖
-             是为了开发态零配置可验证（IDE 直跑类路径必须有它），发行包由 spring-boot excludes 排除，
-             运行期随 s3 驱动安装（drivers.json 的 libraries 显式声明 guava 33.7.2-jre）。
-             exclusions 挡掉 guava 的注解类传递依赖，避免它们进发行包。 -->
-        <!-- https://mvnrepository.com/artifact/com.google.guava/guava -->
-        <dependency>
-            <groupId>com.google.guava</groupId>
-            <artifactId>guava</artifactId>
-            <version>${guava.version}</version>
-            <exclusions>
-                <exclusion>
-                    <groupId>com.google.j2objc</groupId>
-                    <artifactId>j2objc-annotations</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>org.codehaus.mojo</groupId>
-                    <artifactId>animal-sniffer-annotations</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>com.google.errorprone</groupId>
-                    <artifactId>error_prone_annotations</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>com.google.guava</groupId>
-                    <artifactId>failureaccess</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>com.google.guava</groupId>
-                    <artifactId>listenablefuture</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>org.checkerframework</groupId>
-                    <artifactId>checker-qual</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>com.google.code.findbugs</groupId>
-                    <artifactId>jsr305</artifactId>
-                </exclusion>
-                <!-- jspecify 是 guava 的编译期 @Nullable 注解，运行期用不到（guava 主 jar 零引用），挡掉避免随包 -->
-                <exclusion>
-                    <groupId>org.jspecify</groupId>
-                    <artifactId>jspecify</artifactId>
-                </exclusion>
-            </exclusions>
-        </dependency>
+        <!-- &lt;!&ndash; 官方 zookeeper 包由协议驱动外置，两版驱动 3.4.14 / 3.10.0 在 drivers.json 声明。 -->
+        <!--      pom 保持 compile 供开发态类路径，打包时由 spring-boot excludes 排除。 &ndash;&gt; -->
+        <!-- <dependency> -->
+        <!--     <groupId>org.apache.zookeeper</groupId> -->
+        <!--     <artifactId>zookeeper</artifactId> -->
+        <!--     <version>3.10.0</version> -->
+        <!-- </dependency> -->
+        <!-- &lt;!&ndash; 官方 zk 的 CLI 命令类编译需要 commons-cli（zookeeper 里是 provided）： -->
+        <!--      开发态保留 compile 以便编译/验证，发行包由 spring-boot excludes 排除， -->
+        <!--      运行期随 zk 驱动安装（drivers.json 的 libraries 显式声明）。 &ndash;&gt; -->
+        <!-- <dependency> -->
+        <!--     <groupId>commons-cli</groupId> -->
+        <!--     <artifactId>commons-cli</artifactId> -->
+        <!--     <version>1.11.0</version> -->
+        <!-- </dependency> -->
+        <!-- &lt;!&ndash; guava 仅由 s3 协议驱动（minio）在编译/运行期使用：业务源码零引用。保留 compile 依赖 -->
+        <!--      是为了开发态零配置可验证（IDE 直跑类路径必须有它），发行包由 spring-boot excludes 排除， -->
+        <!--      运行期随 s3 驱动安装（drivers.json 的 libraries 显式声明 guava 33.7.2-jre）。 -->
+        <!--      exclusions 挡掉 guava 的注解类传递依赖，避免它们进发行包。 &ndash;&gt; -->
+        <!-- &lt;!&ndash; https://mvnrepository.com/artifact/com.google.guava/guava &ndash;&gt; -->
+        <!-- <dependency> -->
+        <!--     <groupId>com.google.guava</groupId> -->
+        <!--     <artifactId>guava</artifactId> -->
+        <!--     <version>${guava.version}</version> -->
+        <!--     <exclusions> -->
+        <!--         <exclusion> -->
+        <!--             <groupId>com.google.j2objc</groupId> -->
+        <!--             <artifactId>j2objc-annotations</artifactId> -->
+        <!--         </exclusion> -->
+        <!--         <exclusion> -->
+        <!--             <groupId>org.codehaus.mojo</groupId> -->
+        <!--             <artifactId>animal-sniffer-annotations</artifactId> -->
+        <!--         </exclusion> -->
+        <!--         <exclusion> -->
+        <!--             <groupId>com.google.errorprone</groupId> -->
+        <!--             <artifactId>error_prone_annotations</artifactId> -->
+        <!--         </exclusion> -->
+        <!--         <exclusion> -->
+        <!--             <groupId>com.google.guava</groupId> -->
+        <!--             <artifactId>failureaccess</artifactId> -->
+        <!--         </exclusion> -->
+        <!--         <exclusion> -->
+        <!--             <groupId>com.google.guava</groupId> -->
+        <!--             <artifactId>listenablefuture</artifactId> -->
+        <!--         </exclusion> -->
+        <!--         <exclusion> -->
+        <!--             <groupId>org.checkerframework</groupId> -->
+        <!--             <artifactId>checker-qual</artifactId> -->
+        <!--         </exclusion> -->
+        <!--         <exclusion> -->
+        <!--             <groupId>com.google.code.findbugs</groupId> -->
+        <!--             <artifactId>jsr305</artifactId> -->
+        <!--         </exclusion> -->
+        <!--         &lt;!&ndash; jspecify 是 guava 的编译期 @Nullable 注解，运行期用不到（guava 主 jar 零引用），挡掉避免随包 &ndash;&gt; -->
+        <!--         <exclusion> -->
+        <!--             <groupId>org.jspecify</groupId> -->
+        <!--             <artifactId>jspecify</artifactId> -->
+        <!--         </exclusion> -->
+        <!--     </exclusions> -->
+        <!-- </dependency> -->
         <!-- zookeeper协议结束 -->
 
         <!-- webdav开始（webdav 协议驱动） -->
@@ -879,9 +879,23 @@
                             <groupId>io.minio</groupId>
                             <artifactId>minio</artifactId>
                         </exclude>
+                        <!-- guava 只有 minio（s3 驱动）运行期用到，随 s3 驱动一起安装载入 -->
                         <exclude>
-                            <groupId>com.hierynomus</groupId>
-                            <artifactId>smbj</artifactId>
+                            <groupId>com.google.guava</groupId>
+                            <artifactId>guava</artifactId>
+                        </exclude>
+                        <!-- http / s3：okhttp 的 okio、minio 的 XML/压缩库只服务于协议驱动 -->
+                        <exclude>
+                            <groupId>com.squareup.okio</groupId>
+                            <artifactId>okio-jvm</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>com.carrotsearch.thirdparty</groupId>
+                            <artifactId>simple-xml-safe</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>org.xerial.snappy</groupId>
+                            <artifactId>snappy-java</artifactId>
                         </exclude>
                         <!-- redis / valkey：这些传递依赖也都由驱动包提供 -->
                         <exclude>
@@ -904,24 +918,16 @@
                             <groupId>io.valkey</groupId>
                             <artifactId>valkey-java</artifactId>
                         </exclude>
+                        <!-- 串口 -->
                         <exclude>
                             <groupId>com.fazecast</groupId>
                             <artifactId>jSerialComm</artifactId>
                         </exclude>
-                        <!-- http / s3：okhttp 的 okio、minio 的 XML/压缩库只服务于协议驱动 -->
-                        <exclude>
-                            <groupId>com.squareup.okio</groupId>
-                            <artifactId>okio-jvm</artifactId>
-                        </exclude>
-                        <exclude>
-                            <groupId>com.carrotsearch.thirdparty</groupId>
-                            <artifactId>simple-xml-safe</artifactId>
-                        </exclude>
-                        <exclude>
-                            <groupId>org.xerial.snappy</groupId>
-                            <artifactId>snappy-java</artifactId>
-                        </exclude>
                         <!-- smb -->
+                        <exclude>
+                            <groupId>com.hierynomus</groupId>
+                            <artifactId>smbj</artifactId>
+                        </exclude>
                         <exclude>
                             <groupId>com.hierynomus</groupId>
                             <artifactId>asn-one</artifactId>
@@ -930,7 +936,7 @@
                             <groupId>net.engio</groupId>
                             <artifactId>mbassador</artifactId>
                         </exclude>
-                        <!-- webdav：jaxb 整条链只有 sardine 用，随驱动包安装 -->
+                        <!-- webdav -->
                         <exclude>
                             <groupId>com.github.lookfirst</groupId>
                             <artifactId>sardine</artifactId>
@@ -967,7 +973,7 @@
                             <groupId>commons-net</groupId>
                             <artifactId>commons-net</artifactId>
                         </exclude>
-                        <!-- mongodb：sync/core/bson 全部由驱动包提供 -->
+                        <!-- mongodb -->
                         <exclude>
                             <groupId>org.mongodb</groupId>
                             <artifactId>mongodb-driver-sync</artifactId>
@@ -984,12 +990,11 @@
                             <groupId>org.mongodb</groupId>
                             <artifactId>bson-record-codec</artifactId>
                         </exclude>
-                        <!-- zookeeper：官方包由驱动外置；base-zookeeper 补丁层随包（不排除） -->
+                        <!-- zookeeper -->
                         <exclude>
                             <groupId>org.apache.zookeeper</groupId>
                             <artifactId>zookeeper</artifactId>
                         </exclude>
-                        <!-- zookeeper-jute 是官方包的传递依赖，随官方包一起外置；base-zookeeper 自带 jute 类 -->
                         <exclude>
                             <groupId>org.apache.zookeeper</groupId>
                             <artifactId>zookeeper-jute</artifactId>
@@ -998,11 +1003,6 @@
                         <exclude>
                             <groupId>commons-cli</groupId>
                             <artifactId>commons-cli</artifactId>
-                        </exclude>
-                        <!-- guava 只有 minio（s3 驱动）运行期用到，随 s3 驱动一起安装载入 -->
-                        <exclude>
-                            <groupId>com.google.guava</groupId>
-                            <artifactId>guava</artifactId>
                         </exclude>
                     </excludes>
                 </configuration>
