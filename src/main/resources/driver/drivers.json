@@ -531,7 +531,8 @@
 				"com.squareup.okhttp3:okhttp-jvm:5.3.2",
 				"com.squareup.okio:okio-jvm:3.16.4",
 				"com.carrotsearch.thirdparty:simple-xml-safe:2.7.1",
-				"org.xerial.snappy:snappy-java:1.1.10.8"
+				"org.xerial.snappy:snappy-java:1.1.10.8",
+				"com.google.guava:guava:33.7.2-jre"
 			],
 			"exclusions": [
 				"com.squareup.okhttp3:okhttp"
@@ -545,7 +546,7 @@
 				"obs",
 				"rustfs"
 			],
-			"notes": "The S3 protocol, with MinIO/COS/OSS/OBS/RustFS backends, needs minio plus the okhttp-jvm implementation"
+			"notes": "The S3 protocol, with MinIO/COS/OSS/OBS/RustFS backends, needs minio plus the okhttp-jvm implementation and guava (minio's compile-time dependency for Joiner/ImmutableSet/BaseEncoding etc.)"
 		},
 		{
 			"id": "http",
