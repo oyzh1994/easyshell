@@ -670,6 +670,49 @@
 			"policy": "exact",
 			"strict": false,
 			"notes": "FTP uses commons-net; the jar is shared with Telnet, RSH and RLogin through the library pool"
+		},
+		{
+			"id": "zookeeper",
+			"name": "ZooKeeper 3.5+",
+			"protocols": [
+				"zookeeper"
+			],
+			"version": "3.10.0",
+			"versions": [
+				"3.10.0"
+			],
+			"maven": "org.apache.zookeeper:zookeeper:{version}",
+			"driverClass": "org.apache.zookeeper.ZooKeeper",
+			"dependencyMode": "pom",
+			"libraries": [
+				"org.apache.zookeeper:zookeeper:{version}",
+				"org.apache.zookeeper:zookeeper-jute:{version}",
+				"commons-cli:commons-cli:1.11.0"
+			],
+			"policy": "exact",
+			"strict": false,
+			"notes": "Default ZooKeeper driver for 3.5+ servers. Official 3.10.0 client and its jute artifact are installed by this driver; commons-cli is needed by the bundled CLI command classes. base-zookeeper keeps only private patches plus the small set of classes missing from 3.4 (CLI, ZKClientConfig, X509Exception, ClientInfo and jute helpers)."
+		},
+		{
+			"id": "zookeeper34",
+			"name": "ZooKeeper 3.4.x",
+			"protocols": [
+				"zookeeper"
+			],
+			"version": "3.4.14",
+			"versions": [
+				"3.4.14"
+			],
+			"maven": "org.apache.zookeeper:zookeeper:{version}",
+			"driverClass": "org.apache.zookeeper.ZooKeeper",
+			"dependencyMode": "pom",
+			"libraries": [
+				"org.apache.zookeeper:zookeeper:{version}",
+				"commons-cli:commons-cli:1.11.0"
+			],
+			"policy": "exact",
+			"strict": false,
+			"notes": "ZooKeeper 3.4.x is a separate driver line: 3.4.14 is the last 3.4 release and its client tree is not compatible with 3.5+ libraries. The 3.4 jar contains the jute classes inline, so no separate jute artifact is needed; commons-cli is needed by the bundled CLI command classes."
 		}
 	]
 }

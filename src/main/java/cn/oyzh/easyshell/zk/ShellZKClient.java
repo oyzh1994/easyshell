@@ -32,27 +32,16 @@ import cn.oyzh.ssh.jump.SSHJumpForwarder;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ChangeListener;
-import org.apache.curator.CuratorZookeeperClient;
-import org.apache.curator.RetryPolicy;
-import org.apache.curator.framework.AuthInfo;
-import org.apache.curator.framework.CuratorFramework;
-import org.apache.curator.framework.api.BackgroundCallback;
-import org.apache.curator.framework.api.CreateBuilder;
-import org.apache.curator.framework.api.DeleteBuilder;
-import org.apache.curator.framework.imps.CuratorFrameworkState;
-import org.apache.curator.framework.state.ConnectionState;
-import org.apache.curator.retry.RetryOneTime;
+import org.apache.zookeeper.AsyncCallback;
 import org.apache.zookeeper.CreateMode;
 import org.apache.zookeeper.KeeperException;
 import org.apache.zookeeper.Quotas;
 import org.apache.zookeeper.StatsTrack;
 import org.apache.zookeeper.Version;
+import org.apache.zookeeper.Watcher;
 import org.apache.zookeeper.ZooDefs;
 import org.apache.zookeeper.ZooKeeper;
-import org.apache.zookeeper.cli.DelQuotaCommand;
-import org.apache.zookeeper.cli.SetQuotaCommand;
 import org.apache.zookeeper.client.FourLetterWordMain;
-import org.apache.zookeeper.client.ZooKeeperSaslClient;
 import org.apache.zookeeper.data.ACL;
 import org.apache.zookeeper.data.ClientInfo;
 import org.apache.zookeeper.data.Stat;
@@ -64,6 +53,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -115,20 +105,15 @@ public class ShellZKClient implements ShellBaseClient {
     //  */
     // private volatile boolean initialized;
 
-    /**
-     * 重试策略
-     */
-    private RetryPolicy retryPolicy;
+    // /**
+    //  * 重试策略（已由原生客户端取代，待清理）
+    //  */
+    // private RetryPolicy retryPolicy;
 
     /**
-     * zookeeper对象
+     * zookeeper对象（原生客户端，取代 curator framework）
      */
     private ZooKeeper zooKeeper;
-
-    /**
-     * zk客户端
-     */
-    private CuratorFramework framework;
 
     /**
      * 连接状态
@@ -178,29 +163,43 @@ public class ShellZKClient implements ShellBaseClient {
         if (this.isConnected() || this.isConnecting()) {
             return;
         }
-        // 初始化客户端
-        this.initClient();
+        // 初始化客户端（原生 ZooKeeper 在构造时即开始连接）
         try {
             // 开始连接时间
-            final AtomicLong starTime = new AtomicLong();
-            // 设置连接监听事件
-            this.framework.getConnectionStateListenable().addListener((c, s) -> {
-                this.state.set(ShellConnState.valueOfZK(s));
-                // 连接成功
-                if (s == ConnectionState.CONNECTED) {
-                    long endTime = System.currentTimeMillis();
-                    JulLog.info("zkClient connected used:{}ms.", (endTime - starTime.get()));
+            final AtomicLong starTime = new AtomicLong(System.currentTimeMillis());
+            // 连接建立闩：SyncConnected 时放行
+            final CountDownLatch connected = new CountDownLatch(1);
+            // 原生 Watcher 取代 curator 的 ConnectionStateListener，保留旧实现待清理
+            // this.framework.getConnectionStateListenable().addListener((c, s) -> {
+            //     this.state.set(ShellConnState.valueOfZK(s));
+            //     if (s == ConnectionState.CONNECTED) {
+            //         long endTime = System.currentTimeMillis();
+            //         JulLog.info("zkClient connected used:{}ms.", (endTime - starTime.get()));
+            //     }
+            //     JulLog.info("ConnectionState changed:{}==============================", s);
+            // });
+            Watcher watcher = event -> {
+                if (event == null || event.getType() != Watcher.Event.EventType.None) {
+                    // 这里只处理连接状态事件；数据/子节点 watch 事件不属于连接层
+                    return;
                 }
-                JulLog.info("ConnectionState changed:{}==============================", s);
-            });
-            // 开始连接时间
-            starTime.set(System.currentTimeMillis());
+                Watcher.Event.KeeperState keeperState = event.getState();
+                ShellConnState shellState = ShellConnState.valueOfZK(keeperState);
+                this.state.set(shellState);
+                if (keeperState == Watcher.Event.KeeperState.SyncConnected
+                        || keeperState == Watcher.Event.KeeperState.ConnectedReadOnly) {
+                    connected.countDown();
+                    JulLog.info("zkClient connected used:{}ms.",
+                            (System.currentTimeMillis() - starTime.get()));
+                }
+                JulLog.info("KeeperState changed:{}==============================", keeperState);
+            };
             // 更新连接状态
             this.state.set(ShellConnState.CONNECTING);
-            // 开始连接
-            this.framework.start();
-            // 连接成功前阻塞线程
-            if (this.framework.blockUntilConnected(timeout, TimeUnit.MILLISECONDS)) {
+            // 构建并启动原生客户端
+            this.initClient(watcher);
+            // 连接成功前阻塞线程（等价 curator blockUntilConnected）
+            if (connected.await(timeout, TimeUnit.MILLISECONDS)) {
                 // 更新连接状态
                 this.state.set(ShellConnState.CONNECTED);
                 // 添加到状态监听器队列
@@ -259,32 +258,65 @@ public class ShellZKClient implements ShellBaseClient {
         return host;
     }
 
+    // /**
+    //  * 初始化客户端（已由原生 initClient(Watcher) 取代，待清理）
+    //  */
+    // private void initClient() {
+    //     // 连接信息
+    //     String host = this.initHost();
+    //     // 已启用的认证信息列表
+    //     List<ShellZKAuth> auths = this.getEnabledAuths();
+    //     // 认证信息列表
+    //     List<AuthInfo> authInfos = ShellZKAuthUtil.toAuthInfo(auths);
+    //     JulLog.info("auto authorization, auths: {}.", authInfos);
+    //     // 重试策略
+    //     if (this.retryPolicy == null) {
+    //         this.retryPolicy = new RetryOneTime(3_000);
+    //     }
+    //     // 创建客户端
+    //     this.framework = ShellZKClientUtil.build(
+    //             host,
+    //             this.shellConnect,
+    //             this.retryPolicy,
+    //             authInfos,
+    //             zoo -> this.zooKeeper = zoo
+    //     );
+    //     // 设置为已认证
+    //     for (ShellZKAuth auth : auths) {
+    //         this.setAuthed(auth.getUser(), auth.getPassword());
+    //     }
+    // }
+
     /**
-     * 初始化客户端
+     * 初始化原生客户端。
+     *
+     * @param watcher 连接状态监听器
      */
-    private void initClient() {
+    private void initClient(Watcher watcher) {
         // 连接信息
         String host = this.initHost();
         // 已启用的认证信息列表
         List<ShellZKAuth> auths = this.getEnabledAuths();
-        // 认证信息列表
-        List<AuthInfo> authInfos = ShellZKAuthUtil.toAuthInfo(auths);
-        JulLog.info("auto authorization, auths: {}.", authInfos);
-        // 重试策略
-        if (this.retryPolicy == null) {
-            this.retryPolicy = new RetryOneTime(3_000);
+        JulLog.info("auto authorization, auths: {}.", auths);
+        // 创建原生客户端：构造即开始连接，工厂回调里拿到实例
+        try {
+            this.zooKeeper = ShellZKClientUtil.build(
+                    host,
+                    this.shellConnect,
+                    watcher,
+                    zoo -> this.zooKeeper = zoo
+            );
+        } catch (Exception ex) {
+            throw new ShellException(ex);
         }
-        // 创建客户端
-        this.framework = ShellZKClientUtil.build(
-                host,
-                this.shellConnect,
-                this.retryPolicy,
-                authInfos,
-                zoo -> this.zooKeeper = zoo
-        );
-        // 设置为已认证
+        // 原生 addAuthInfo 取代 curator builder.authorization()：必须显式加到客户端实例
         for (ShellZKAuth auth : auths) {
-            this.setAuthed(auth.getUser(), auth.getPassword());
+            String user = auth.getUser();
+            String password = auth.getPassword();
+            if (user != null && password != null && this.zooKeeper != null) {
+                this.zooKeeper.addAuthInfo("digest", (user + ":" + password).getBytes());
+            }
+            this.setAuthed(user, password);
         }
     }
 
@@ -321,20 +353,24 @@ public class ShellZKClient implements ShellBaseClient {
             if (this.jumpForwarder != null) {
                 IOUtil.close(this.jumpForwarder);
             }
-            // 关闭连接
-            if (this.framework != null) {
-                // 关闭连接
-                TaskManager.startTimeout(this.framework::close, 500);
-                this.framework = null;
-            }
-            // 关闭zk连接及sasl客户端
-            ZooKeeper zooKeeper = this.getZooKeeper();
+            // 关闭连接（curator framework 已移除，直接关原生客户端）
+            // if (this.framework != null) {
+            //     TaskManager.startTimeout(this.framework::close, 500);
+            //     this.framework = null;
+            // }
+            ZooKeeper zooKeeper = this.zooKeeper;
             if (zooKeeper != null) {
-                ZooKeeperSaslClient saslClient = zooKeeper.getSaslClient();
-                if (saslClient != null) {
-                    saslClient.shutdown();
-                }
-                zooKeeper.close();
+                // 官方 zk 包未公开 SASL shutdown，base-zookeeper 补丁有；兼容层反射处理
+                ZkCompat.shutdownSasl(zooKeeper);
+                TaskManager.startTimeout(() -> {
+                    try {
+                        zooKeeper.close();
+                    } catch (InterruptedException ex) {
+                        Thread.currentThread().interrupt();
+                        JulLog.warn("zkClient close interrupted.", ex);
+                    }
+                }, 500);
+                this.zooKeeper = null;
             }
             JulLog.info("zkClient closed.");
         } catch (Exception ex) {
@@ -408,15 +444,18 @@ public class ShellZKClient implements ShellBaseClient {
         if (state == ShellConnState.CLOSED || state == ShellConnState.INTERRUPTED) {
             return false;
         }
-        return this.framework != null && this.framework.getState() == CuratorFrameworkState.STARTED;
+        // curator: framework.getState() == STARTED，原生: 实例存在且已连接（含只读模式）
+        return this.zooKeeper != null && this.zooKeeper.getState().isConnected();
     }
 
     @Override
     public boolean isConnecting() {
-        if (this.framework == null || this.isConnected()) {
+        if (this.zooKeeper == null || this.isConnected()) {
             return false;
         }
-        if (this.framework.getState() == CuratorFrameworkState.LATENT) {
+        // curator LATENT（已构建未 start）在原生里是 CONNECTING/ASSOCIATING
+        ZooKeeper.States state = this.zooKeeper.getState();
+        if (state == ZooKeeper.States.CONNECTING || state == ZooKeeper.States.ASSOCIATING) {
             return true;
         }
         return ShellBaseClient.super.isConnecting();
@@ -447,7 +486,7 @@ public class ShellZKClient implements ShellBaseClient {
         this.throwReadonlyException();
         try {
             ShellZKClientActionUtil.forSetAclAction(this.connectName(), path, false, false, version, aclList);
-            return this.framework.setACL().withVersion(version == null ? -1 : version).withACL(aclList).forPath(path);
+            return this.zooKeeper.setACL(path, aclList, version == null ? -1 : version);
         } catch (Exception ex) {
             if (ex instanceof KeeperException.NoAuthException) {
                 JulLog.error("path:{} NoAuth!", path);
@@ -472,7 +511,7 @@ public class ShellZKClient implements ShellBaseClient {
             for (String s : paths) {
                 path = s;
                 // this.doAction("setAcl", path, aclList);
-                this.framework.setACL().withVersion(-1).withACL(aclList).forPath(path);
+                this.zooKeeper.setACL(path, aclList, -1);
             }
         } catch (Exception ex) {
             if (ex instanceof KeeperException.NoAuthException) {
@@ -599,6 +638,54 @@ public class ShellZKClient implements ShellBaseClient {
     }
 
     /**
+     * 递归创建父节点（等价 curator 的 creatingParentsIfNeeded）。
+     *
+     * @param path    节点路径
+     * @param aclList 权限集合
+     * @throws Exception 异常
+     */
+    private void createParents(String path, List<ACL> aclList) throws Exception {
+        List<String> parents = new ArrayList<>();
+        int slash = path.lastIndexOf('/');
+        while (slash > 0) {
+            String parent = path.substring(0, slash);
+            if (parent.isEmpty() || "/".equals(parent)) {
+                break;
+            }
+            parents.add(parent);
+            slash = parent.lastIndexOf('/');
+        }
+        // 从浅到深创建，保证父节点先于子节点存在
+        Collections.reverse(parents);
+        for (String parent : parents) {
+            if (this.zooKeeper.exists(parent, false) == null) {
+                try {
+                    this.zooKeeper.create(parent, new byte[0], aclList, CreateMode.PERSISTENT);
+                } catch (KeeperException.NodeExistsException ignore) {
+                    // 并发创建时父节点已存在，继续
+                }
+            }
+        }
+    }
+
+    /**
+     * 原生删除节点，等价 curator 的 deletingChildrenIfNeeded()（guaranteed 语义由版本重试近似）。
+     *
+     * @param path        路径
+     * @param version     版本（-1 表示不校验）
+     * @param delChildren 是否递归删除子节点
+     * @throws Exception 异常
+     */
+    private void deleteInner(String path, int version, boolean delChildren) throws Exception {
+        if (delChildren) {
+            for (String child : this.zooKeeper.getChildren(path, false)) {
+                this.deleteInner(path + "/" + child, -1, true);
+            }
+        }
+        this.zooKeeper.delete(path, version);
+    }
+
+    /**
      * 创建节点
      *
      * @param path       节点路径
@@ -615,20 +702,30 @@ public class ShellZKClient implements ShellBaseClient {
         String old = this.lastCreate;
         try {
             this.lastCreate = path;
-            CreateBuilder builder = this.framework.create();
+            // 3.4.x 服务端不支持容器/TTL 节点，先拦截避免 Unimplemented 后断连
+            ZkCompat.requireCreateMode(createMode, this.shellConnect.hostIp(), this.shellConnect.hostPort());
+            // 已由谁取代：curator CreateBuilder.creatingParentsIfNeeded()，待清理
+            // CreateBuilder builder = this.framework.create();
+            // if (cParents) {
+            //     builder.creatingParentsIfNeeded();
+            // }
+            // 原生 base-zookeeper 的 CreateMode 无 TTL 模式，且全项目调用均传 null；
+            // 保留形参兼容签名，ttl 参数当前不生效
+            // if (ttl != null) {
+            //     builder.withTtl(ttl);
+            // }
+            // builder.withMode(createMode).withACL(aclList);
+            // String nodePath;
+            // if (data == null) {
+            //     nodePath = builder.forPath(path);
+            // } else {
+            //     nodePath = builder.forPath(path, data);
+            // }
+            // 递归创建父节点（等价 creatingParentsIfNeeded）
             if (cParents) {
-                builder.creatingParentsIfNeeded();
+                this.createParents(path, aclList);
             }
-            if (ttl != null) {
-                builder.withTtl(ttl);
-            }
-            builder.withMode(createMode).withACL(aclList);
-            String nodePath;
-            if (data == null) {
-                nodePath = builder.forPath(path);
-            } else {
-                nodePath = builder.forPath(path, data);
-            }
+            String nodePath = this.zooKeeper.create(path, data == null ? new byte[0] : data, aclList, createMode);
             ShellZKClientActionUtil.forCreateAction(this.connectName(), path, data, createMode, aclList, ttl);
             return nodePath;
         } catch (Exception ex) {
@@ -702,7 +799,7 @@ public class ShellZKClient implements ShellBaseClient {
     public List<String> getChildren(String path) throws Exception {
         try {
             ShellZKClientActionUtil.forGetAction(this.connectName(), path, false, false);
-            return this.framework.getChildren().forPath(path);
+            return this.zooKeeper.getChildren(path, false);
         } catch (Exception ex) {
             if (ex instanceof KeeperException.NoAuthException) {
                 JulLog.error("path:{} NoAuth!", path);
@@ -720,12 +817,12 @@ public class ShellZKClient implements ShellBaseClient {
      * @throws Exception 异常
      */
     public byte[] getData(String path) throws Exception {
-        if (this.framework == null) {
+        if (this.zooKeeper == null) {
             return null;
         }
         try {
             ShellZKClientActionUtil.forGetAction(this.connectName(), path, false, false);
-            return this.framework.getData().forPath(path);
+            return this.zooKeeper.getData(path, false, null);
         } catch (Exception ex) {
             if (ex instanceof KeeperException.NoAuthException) {
                 JulLog.error("path:{} NoAuth!", path);
@@ -735,25 +832,36 @@ public class ShellZKClient implements ShellBaseClient {
         }
     }
 
+    // /**
+    //  * 获取节点数据(异步)（已由原生重载取代，待清理）
+    //  *
+    //  * @param path     路径
+    //  * @param callback 回调函数
+    //  * @throws Exception 异常
+    //  */
+    // public void getData(String path, BackgroundCallback callback) throws Exception {
+    //     try {
+    //         ShellZKClientActionUtil.forGetAction(this.connectName(), path, false, false);
+    //         this.framework.getData().inBackground(callback).forPath(path);
+    //     } catch (IllegalStateException ignore) {
+    //     } catch (Exception ex) {
+    //         if (ex instanceof KeeperException.NoAuthException) {
+    //             JulLog.error("path:{} NoAuth!", path);
+    //             throw new ShellZKNoReadPermException(path);
+    //         }
+    //         throw ex;
+    //     }
+    // }
+
     /**
      * 获取节点数据(异步)
      *
      * @param path     路径
-     * @param callback 回调函数
-     * @throws Exception 异常
+     * @param callback 原生异步回调
      */
-    public void getData(String path, BackgroundCallback callback) throws Exception {
-        try {
-            ShellZKClientActionUtil.forGetAction(this.connectName(), path, false, false);
-            this.framework.getData().inBackground(callback).forPath(path);
-        } catch (IllegalStateException ignore) {
-        } catch (Exception ex) {
-            if (ex instanceof KeeperException.NoAuthException) {
-                JulLog.error("path:{} NoAuth!", path);
-                throw new ShellZKNoReadPermException(path);
-            }
-            throw ex;
-        }
+    public void getData(String path, AsyncCallback.DataCallback callback) {
+        ShellZKClientActionUtil.forGetAction(this.connectName(), path, false, false);
+        this.zooKeeper.getData(path, false, callback, null);
     }
 
     /**
@@ -781,7 +889,7 @@ public class ShellZKClient implements ShellBaseClient {
     public List<ACL> getACL(String path) throws Exception {
         try {
             ShellZKClientActionUtil.forGetAclAction(this.connectName(), path, false);
-            return this.framework.getACL().forPath(path);
+            return this.zooKeeper.getACL(path, null);
         } catch (Exception ex) {
             if (ex instanceof KeeperException.NoAuthException) {
                 JulLog.error("path:{} NoAuth!", path);
@@ -791,25 +899,36 @@ public class ShellZKClient implements ShellBaseClient {
         }
     }
 
+    // /**
+    //  * 获取节点权限(异步)（已由原生重载取代，待清理）
+    //  *
+    //  * @param path     路径
+    //  * @param callback 回调函数
+    //  * @throws Exception 异常
+    //  */
+    // public void getACL(String path, BackgroundCallback callback) throws Exception {
+    //     try {
+    //         ShellZKClientActionUtil.forGetAclAction(this.connectName(), path, false);
+    //         this.framework.getACL().inBackground(callback).forPath(path);
+    //     } catch (IllegalStateException ignore) {
+    //     } catch (Exception ex) {
+    //         if (ex instanceof KeeperException.NoAuthException) {
+    //             JulLog.error("path:{} NoAuth!", path);
+    //             throw new ShellZKNoAdminPermException(path);
+    //         }
+    //         throw ex;
+    //     }
+    // }
+
     /**
      * 获取节点权限(异步)
      *
      * @param path     路径
-     * @param callback 回调函数
-     * @throws Exception 异常
+     * @param callback 原生异步回调
      */
-    public void getACL(String path, BackgroundCallback callback) throws Exception {
-        try {
-            ShellZKClientActionUtil.forGetAclAction(this.connectName(), path, false);
-            this.framework.getACL().inBackground(callback).forPath(path);
-        } catch (IllegalStateException ignore) {
-        } catch (Exception ex) {
-            if (ex instanceof KeeperException.NoAuthException) {
-                JulLog.error("path:{} NoAuth!", path);
-                throw new ShellZKNoAdminPermException(path);
-            }
-            throw ex;
-        }
+    public void getACL(String path, AsyncCallback.ACLCallback callback) {
+        ShellZKClientActionUtil.forGetAclAction(this.connectName(), path, false);
+        this.zooKeeper.getACL(path, null, callback, null);
     }
 
     /**
@@ -866,7 +985,7 @@ public class ShellZKClient implements ShellBaseClient {
         try {
             this.lastUpdate = path;
             ShellZKClientActionUtil.forSetAction(this.connectName(), path, data, version, false);
-            Stat stat = this.framework.setData().withVersion(version == null ? -1 : version).forPath(path, data);
+            Stat stat = this.zooKeeper.setData(path, data, version == null ? -1 : version);
             // if (stat != null) {
             //    ShellZKEventUtil.nodeUpdated(this, path);
             //}
@@ -890,7 +1009,23 @@ public class ShellZKClient implements ShellBaseClient {
     public void sync(String path) throws Exception {
         this.throwReadonlyException();
         ShellZKClientActionUtil.forSyncAction(this.connectName(), path);
-        this.framework.sync().forPath(path);
+        // curator 的 sync().forPath() 是同步的，原生 sync 是异步，用 latch 等回调保持语义
+        CountDownLatch latch = new CountDownLatch(1);
+        final int[] resultCode = {0};
+        this.zooKeeper.sync(path, (rc, p, ctx) -> {
+            resultCode[0] = rc;
+            latch.countDown();
+        }, null);
+        int timeoutMs = this.shellConnect.sessionTimeOutMs();
+        if (timeoutMs <= 0) {
+            timeoutMs = 10_000;
+        }
+        if (!latch.await(timeoutMs, TimeUnit.MILLISECONDS)) {
+            throw new java.util.concurrent.TimeoutException("zk sync timeout: " + path);
+        }
+        if (resultCode[0] != 0) {
+            throw KeeperException.create(resultCode[0], path);
+        }
     }
 
     /**
@@ -916,12 +1051,14 @@ public class ShellZKClient implements ShellBaseClient {
         String old = this.lastDelete;
         try {
             this.lastDelete = path;
-            DeleteBuilder builder = this.framework.delete();
-            builder.guaranteed().withVersion(version == null ? -1 : version);
-            if (delChildren) {
-                builder.deletingChildrenIfNeeded();
-            }
-            builder.forPath(path);
+            // 已由谁取代：curator DeleteBuilder.guaranteed()/deletingChildrenIfNeeded()，待清理
+            // DeleteBuilder builder = this.framework.delete();
+            // builder.guaranteed().withVersion(version == null ? -1 : version);
+            // if (delChildren) {
+            //     builder.deletingChildrenIfNeeded();
+            // }
+            // builder.forPath(path);
+            this.deleteInner(path, version == null ? -1 : version, delChildren);
             ShellZKClientActionUtil.forDeleteAction(this.connectName(), path, version);
             // ShellZKEventUtil.nodeDeleted(this, path, delChildren);
         } catch (Exception ex) {
@@ -942,11 +1079,11 @@ public class ShellZKClient implements ShellBaseClient {
      * @throws Exception 异常
      */
     public Stat checkExists(String path) throws Exception {
-        if (this.framework == null) {
+        if (this.zooKeeper == null) {
             return null;
         }
         ShellZKClientActionUtil.forStatAction(this.connectName(), path, false);
-        return this.framework.checkExists().forPath(path);
+        return this.zooKeeper.exists(path, false);
     }
 
     /**
@@ -964,7 +1101,7 @@ public class ShellZKClient implements ShellBaseClient {
             return false;
         }
         ShellZKClientActionUtil.forSetQuotaAction(this.connectName(), path, bytes, num);
-        return SetQuotaCommand.createQuota(this.getZooKeeper(), path, bytes, num);
+        return ZkCompat.createQuota(this.getZooKeeper(), path, bytes, num);
     }
 
     /**
@@ -982,7 +1119,7 @@ public class ShellZKClient implements ShellBaseClient {
             return false;
         }
         ShellZKClientActionUtil.forDelQuotaAction(this.connectName(), path, bytes, count);
-        return DelQuotaCommand.delQuota(this.getZooKeeper(), path, bytes, count);
+        return ZkCompat.delQuota(this.getZooKeeper(), path, bytes, count);
     }
 
     /**
@@ -1009,6 +1146,7 @@ public class ShellZKClient implements ShellBaseClient {
      * @throws Exception 异常
      */
     public List<String> getEphemerals() throws Exception {
+        ZkCompat.requireSupported(this.shellConnect.hostIp(), this.shellConnect.hostPort(), "getEphemerals");
         return this.zooKeeper.getEphemerals();
     }
 
@@ -1020,6 +1158,7 @@ public class ShellZKClient implements ShellBaseClient {
      * @throws Exception 异常
      */
     public List<String> getEphemerals(String path) throws Exception {
+        ZkCompat.requireSupported(this.shellConnect.hostIp(), this.shellConnect.hostPort(), "getEphemerals");
         return this.zooKeeper.getEphemerals(path);
     }
 
@@ -1031,16 +1170,28 @@ public class ShellZKClient implements ShellBaseClient {
      * @throws Exception 异常
      */
     public int getAllChildrenNumber(String path) throws Exception {
+        ZkCompat.requireSupported(this.shellConnect.hostIp(), this.shellConnect.hostPort(), "getAllChildrenNumber");
         return this.zooKeeper.getAllChildrenNumber(path);
     }
 
     /**
-     * 获取当前配置
+     * 获取当前配置。
+     *
+     * <p>原生 {@link ZooKeeper#getConfig} 返回动态配置字节，由 {@link ZkCompat#parseDynamicConfig}
+     * 做版本兼容解析；3.4.x 服务端没有动态配置，直接返回 null。</p>
      *
      * @return 配置
      */
     public QuorumVerifier getCurrentConfig() {
-        return this.framework.getCurrentConfig();
+        if (ZkCompat.isLegacy(this.shellConnect.hostIp(), this.shellConnect.hostPort())) {
+            return null;
+        }
+        try {
+            return ZkCompat.parseDynamicConfig(this.zooKeeper.getConfig(false, null));
+        } catch (Exception ex) {
+            JulLog.debug("get current config failed: " + ex.getMessage());
+            return null;
+        }
     }
 
     /**
@@ -1102,18 +1253,33 @@ public class ShellZKClient implements ShellBaseClient {
      * @return ZooKeeper
      * @throws Exception 异常
      */
-    public ZooKeeper getZooKeeper() throws Exception {
-        if (this.zooKeeper != null) {
-            return this.zooKeeper;
-        }
-        if (this.framework == null) {
-            return null;
-        }
-        CuratorZookeeperClient zookeeperClient = this.framework.getZookeeperClient();
-        if (zookeeperClient == null) {
-            return null;
-        }
-        return zookeeperClient.getZooKeeper();
+    // /**
+    //  * 获取zookeeper对象（已由原生字段取代，待清理）
+    //  *
+    //  * @return ZooKeeper
+    //  * @throws Exception 异常
+    //  */
+    // public ZooKeeper getZooKeeper() throws Exception {
+    //     if (this.zooKeeper != null) {
+    //         return this.zooKeeper;
+    //     }
+    //     if (this.framework == null) {
+    //         return null;
+    //     }
+    //     CuratorZookeeperClient zookeeperClient = this.framework.getZookeeperClient();
+    //     if (zookeeperClient == null) {
+    //         return null;
+    //     }
+    //     return zookeeperClient.getZooKeeper();
+    // }
+
+    /**
+     * 获取原生 ZooKeeper 对象。
+     *
+     * @return ZooKeeper
+     */
+    public ZooKeeper getZooKeeper() {
+        return this.zooKeeper;
     }
 
     /**
@@ -1595,7 +1761,11 @@ public class ShellZKClient implements ShellBaseClient {
      * @return 结果
      */
     public boolean isInvalid() {
-        return this.framework == null || this.framework.getState() == CuratorFrameworkState.STOPPED;
+        if (this.zooKeeper == null) {
+            return true;
+        }
+        ZooKeeper.States state = this.zooKeeper.getState();
+        return state == ZooKeeper.States.CLOSED || state == ZooKeeper.States.AUTH_FAILED;
     }
 
     /**

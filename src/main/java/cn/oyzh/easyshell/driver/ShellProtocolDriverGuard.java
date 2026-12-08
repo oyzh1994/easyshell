@@ -142,7 +142,7 @@ public final class ShellProtocolDriverGuard {
             // 只写日志，不拦连接——业务侧自然会报缺类，日志能说清原因
             if (check != null && !classpathAvailable(key)) {
                 ShellDriverClassLoaders.append(
-                        ShellProtocolDriverRegistry.INSTANCE.findByProtocol(key));
+                        ShellProtocolDriverRegistry.INSTANCE.activeDriver(key));
                 if (!classpathAvailable(key)) {
                     JulLog.warn("protocol driver installed but not loadable in this process: "
                             + key + "; the driver jars must be on the application classpath "
@@ -254,7 +254,7 @@ public final class ShellProtocolDriverGuard {
      * @return 类路径上有入口类返回 true
      */
     static boolean classpathAvailable(String protocol) {
-        return classpathAvailable(ShellProtocolDriverRegistry.INSTANCE.findByProtocol(protocol));
+        return classpathAvailable(ShellProtocolDriverRegistry.INSTANCE.activeDriver(protocol));
     }
 
     /**

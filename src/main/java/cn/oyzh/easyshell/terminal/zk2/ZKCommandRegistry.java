@@ -127,6 +127,9 @@ public final class ZKCommandRegistry {
                 return false;
             });
             scanJarCommands(commands, CliCommand.class.getPackageName().replace('.', '/'));
+            // 官方 3.9 删除了 3.4/旧 CLI 的别名，保留原命令面
+            addAlias(commands, "ls", "ls2");
+            addAlias(commands, "deleteall", "rmr");
         } catch (Exception ex) {
             ex.printStackTrace();
         }
@@ -180,6 +183,20 @@ public final class ZKCommandRegistry {
     }
 
     /**
+     * 给官方 CLI 补回旧版本别名。
+     *
+     * @param commands 命令映射
+     * @param source   源命令
+     * @param alias    别名
+     */
+    private static void addAlias(Map<String, CliCommand> commands, String source, String alias) {
+        CliCommand command = commands.get(source);
+        if (command != null) {
+            commands.putIfAbsent(alias, command);
+        }
+    }
+
+    /**
      * 查找命令元数据。
      *
      * @param command 命令名称
@@ -189,6 +206,13 @@ public final class ZKCommandRegistry {
         List<ZKCommandDescriptor> descriptors = COMMANDS.get(normalize(command));
         if (CollectionUtil.isEmpty(descriptors)) {
             return Optional.empty();
+        }
+        // 终端辅助命令（version/connect）保持原有行为，不让官方 CLI 同名实现抢占
+        Optional<ZKCommandDescriptor> terminal = descriptors.stream()
+                .filter(descriptor -> descriptor.type() == ZKCommandDescriptor.Type.TERMINAL)
+                .findFirst();
+        if (terminal.isPresent()) {
+            return terminal;
         }
         return descriptors.stream()
                 .filter(descriptor -> descriptor.type() == ZKCommandDescriptor.Type.CLI)

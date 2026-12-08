@@ -1,17 +1,12 @@
 package cn.oyzh.easyshell.util.zk;
 
-import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.domain.zk.ShellZKAuth;
 import cn.oyzh.easyshell.dto.zk.ShellZKACL;
 import cn.oyzh.easyshell.zk.ShellZKClient;
 import cn.oyzh.easyshell.zk.ShellZKNode;
-import org.apache.curator.framework.AuthInfo;
 import org.apache.zookeeper.server.auth.DigestAuthenticationProvider;
 
 import java.security.NoSuchAlgorithmException;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 import java.util.Objects;
 
 /**
@@ -33,22 +28,22 @@ public class ShellZKAuthUtil {
     //  */
     // private static final Map<ShellZKClient, Set<String>> AUTHED_INFOS = new ConcurrentHashMap<>();
 
-    /**
-     * 获取认证信息列表
-     *
-     * @param auths 认证信息
-     * @return 认证信息列表
-     */
-    public static List<AuthInfo> toAuthInfo(List<? extends ShellZKAuth> auths) {
-        if (CollectionUtil.isNotEmpty(auths)) {
-            List<AuthInfo> authInfos = new ArrayList<>(auths.size());
-            for (ShellZKAuth auth : auths) {
-                authInfos.add(new AuthInfo("digest", (auth.getUser() + ":" + auth.getPassword()).getBytes()));
-            }
-            return authInfos;
-        }
-        return Collections.emptyList();
-    }
+    // /**
+    //  * 获取认证信息列表（已由 setAuthed 原生 addAuthInfo 取代，待清理）
+    //  *
+    //  * @param auths 认证信息
+    //  * @return 认证信息列表
+    //  */
+    // public static List<AuthInfo> toAuthInfo(List<? extends ShellZKAuth> auths) {
+    //     if (CollectionUtil.isNotEmpty(auths)) {
+    //         List<AuthInfo> authInfos = new ArrayList<>(auths.size());
+    //         for (ShellZKAuth auth : auths) {
+    //             authInfos.add(new AuthInfo("digest", (auth.getUser() + ":" + auth.getPassword()).getBytes()));
+    //         }
+    //         return authInfos;
+    //     }
+    //     return Collections.emptyList();
+    // }
 
     /**
      * 认证节点

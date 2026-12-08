@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.driver;
 
+import cn.oyzh.common.driver.DriverDefinition;
 import cn.oyzh.common.driver.DriverLayout;
 import cn.oyzh.common.driver.DriverPackage;
 import cn.oyzh.common.driver.DriverPackages;
@@ -10,6 +11,9 @@ import cn.oyzh.common.util.StringUtil;
 import org.junit.Assert;
 import org.junit.Test;
 
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -51,7 +55,8 @@ public class ShellProtocolDriverTest {
     @Test
     public void builtinProtocolsHaveNoDriverDeclaration() {
         ShellProtocolDriverRegistry registry = ShellProtocolDriverRegistry.INSTANCE;
-        for (String protocol : List.of("ssh", "sftp", "vnc", "rdp", "zookeeper", "mosh", "x11")) {
+        // zookeeper 已改为外置驱动：3.4.14 / 3.10.0 两版由 drivers.json 声明
+        for (String protocol : List.of("ssh", "sftp", "vnc", "rdp", "mosh", "x11")) {
             Assert.assertTrue(protocol, DriverProtocol.isBundled(protocol));
             Assert.assertNull(protocol, registry.findByProtocol(protocol));
         }
@@ -118,6 +123,12 @@ public class ShellProtocolDriverTest {
     public void declaredVersionMatchesLinkedLibrary() {
         ShellProtocolDriverRegistry registry = ShellProtocolDriverRegistry.INSTANCE;
         for (DriverPackage driverPackage : registry.drivers()) {
+            // 同协议多条驱动线（zk 3.10 / 3.4）锚点类相同、类路径只能链接其中一版：
+            // 只校验当前实际生效的那条，避免把未装的可选驱动线误判成过期声明。
+            DriverPackage active = registry.activeDriver(driverPackage.getProtocols().getFirst());
+            if (active != null && !active.getId().equalsIgnoreCase(driverPackage.getId())) {
+                continue;
+            }
             String linked = DriverPackages.classpathVersion(driverPackage.getAnchorClass());
             if (StringUtil.isBlank(linked)) {
                 continue;
@@ -251,5 +262,90 @@ public class ShellProtocolDriverTest {
         Assert.assertTrue(mongodb.getLibraries()
                 .contains("org.mongodb:bson-record-codec:{version}"));
         Assert.assertTrue(ShellProtocolDriverGuard.classpathAvailable("mongodb"));
+    }
+
+    /**
+     * zk 3.10 与 3.4 是两条独立驱动线：同一协议、不同标识、不同版本，互不覆盖。
+     */
+    @Test
+    public void zookeeperIsSplitIntoTwoDriverLines() {
+        ShellProtocolDriverRegistry registry = ShellProtocolDriverRegistry.INSTANCE;
+        DriverPackage latest = registry.findById("zookeeper");
+        DriverPackage legacy = registry.findById("zookeeper34");
+        Assert.assertNotNull(latest);
+        Assert.assertNotNull(legacy);
+        // 两条都绑定 zookeeper 协议，但 id 与版本不同
+        Assert.assertEquals(List.of("zookeeper"), latest.getProtocols());
+        Assert.assertEquals(List.of("zookeeper"), legacy.getProtocols());
+        Assert.assertEquals("3.10.0", latest.getVersion());
+        Assert.assertEquals(List.of("3.10.0"), latest.getVersions());
+        Assert.assertEquals("3.4.14", legacy.getVersion());
+        Assert.assertEquals(List.of("3.4.14"), legacy.getVersions());
+        // 默认驱动线仍是 3.10：按协议找包、未安装时引导安装都落在它上面
+        Assert.assertEquals("zookeeper", registry.findByProtocol("zookeeper").getId());
+        Assert.assertEquals("zookeeper", registry.activeDriver("zookeeper").getId());
+    }
+
+    /**
+     * commons-cli 随 zk 驱动安装：两条驱动线的 libraries 都显式声明它。
+     */
+    @Test
+    public void zookeeperDriverDeclaresCommonsCli() {
+        ShellProtocolDriverRegistry registry = ShellProtocolDriverRegistry.INSTANCE;
+        String cli = "commons-cli:commons-cli:1.11.0";
+        DriverPackage latest = registry.findById("zookeeper");
+        DriverPackage legacy = registry.findById("zookeeper34");
+        Assert.assertNotNull(latest);
+        Assert.assertNotNull(legacy);
+        // 3.10 需要独立的 jute 制品；3.4 的 jar 内联 jute，不需要
+        Assert.assertTrue(latest.getLibraries()
+                .contains("org.apache.zookeeper:zookeeper:{version}"));
+        Assert.assertTrue(latest.getLibraries()
+                .contains("org.apache.zookeeper:zookeeper-jute:{version}"));
+        Assert.assertTrue(latest.getLibraries().contains(cli));
+        Assert.assertTrue(legacy.getLibraries()
+                .contains("org.apache.zookeeper:zookeeper:{version}"));
+        Assert.assertTrue(legacy.getLibraries().contains(cli));
+        Assert.assertFalse(legacy.getLibraries().contains("org.apache.zookeeper:zookeeper-jute:{version}"));
+    }
+
+    /**
+     * 两条 zk 驱动线并存时不能串版本：只认驱动标识精确命中的版本目录。
+     */
+    @Test
+    public void zookeeperDriverLinesDoNotCrossClaimVersions() throws Exception {
+        Path drivers = Files.createTempDirectory("easyshell-zk-drivers-");
+        DriverPackage legacy = new DriverPackage();
+        legacy.setId("zookeeper34");
+        legacy.setName("ZooKeeper 3.4.x");
+        legacy.setProtocols(List.of("zookeeper"));
+        legacy.setVersion("3.4.14");
+        legacy.setMaven("org.apache.zookeeper:zookeeper:{version}");
+        legacy.setDependencyMode(DriverDefinition.DEPENDENCY_MODE_DECLARED);
+        legacy.setLibraries(List.of("org.apache.zookeeper:zookeeper:3.4.14"));
+        legacy.setDriverClass("org.apache.zookeeper.ZooKeeper");
+        // 3.4 的目录元数据标识是 zookeeper34，不是 zookeeper
+        Path dir = drivers.resolve("zookeeper34-remote-3.4.14");
+        Files.createDirectories(dir);
+        Files.writeString(dir.resolve("meta.json"),
+                "{\"id\":\"zookeeper34\",\"protocols\":[\"zookeeper\"],\"version\":\"3.4.14\"}",
+                StandardCharsets.UTF_8);
+
+        ShellProtocolDriverRegistry registry = new ShellProtocolDriverRegistry(drivers);
+        DriverPackage latest = new DriverPackage();
+        latest.setId("zookeeper");
+        latest.setName("ZooKeeper 3.5+");
+        latest.setProtocols(List.of("zookeeper"));
+        latest.setVersion("3.10.0");
+        latest.setMaven("org.apache.zookeeper:zookeeper:{version}");
+        latest.setDependencyMode(DriverDefinition.DEPENDENCY_MODE_DECLARED);
+        latest.setLibraries(List.of("org.apache.zookeeper:zookeeper:3.10.0"));
+        latest.setDriverClass("org.apache.zookeeper.ZooKeeper");
+
+        // 3.10 条目不能把 3.4 的目录认成自己的已安装版本
+        Assert.assertNull(registry.installedVersion(latest));
+        Assert.assertEquals(DriverVersionStatus.MISSING, registry.check(latest).status());
+        // 3.4 条目按标识精确命中
+        Assert.assertEquals(DriverVersionStatus.MATCH, registry.check(legacy).status());
     }
 }
