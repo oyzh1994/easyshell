@@ -2533,15 +2533,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             return;
         }
         String type = columnType.trim();
-        // PostgreSQL 内部单字节类型 "char"（pg_type.typname=char、typlen=1）经 FORMAT_TYPE 输出为带引号的 "char"，
-        // 直接大写会得到 "CHAR"：既不在字段类型候选列表里，引号也不该展示给用户。
-        // 该类型对应的标准写法是 CHARACTER(1)，展示层统一按此呈现。
-        if (StringUtil.equalsIgnoreCase(type, "\"char\"")) {
-            column.setType("CHARACTER");
-            column.setSize(1);
-            column.setDigits(null);
-            return;
-        }
         Integer size = null;
         Integer digits = null;
         // 只匹配由数字组成的类型修饰符，避免误解析geometry(Point,4326)等类型

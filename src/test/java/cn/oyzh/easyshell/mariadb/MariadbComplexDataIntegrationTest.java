@@ -186,7 +186,8 @@ public class MariadbComplexDataIntegrationTest {
         assertTrue(StringUtil.containsIgnoreCase(virtual.getGeneratedExpression(), "CONCAT"));
         assertTrue(stored.isGenerated());
         assertFalse(stored.isVirtual());
-        assertEquals("TINYINT", bool.getType());
+        // 类型保留数据库原始大小写（MariaDB 返回小写 tinyint）
+        assertEquals("tinyint", bool.getType());
         assertEquals(1, bool.getSize().intValue());
         assertTrue(bool.supportBoolean());
 

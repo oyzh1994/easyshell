@@ -24,14 +24,15 @@ import java.util.List;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 /**
  * PostgreSQL 内部类型 "char" 的元数据回读集成测试。
  * <p>
  * {@code pg_type.typname=char}（单字节内部类型）与 {@code bpchar}（char(n)）是两种类型，
- * FORMAT_TYPE 对前者输出带引号的 {@code "char"}。设计要求：读回后类型为 {@code CHARACTER}、长度为 1，
- * 界面上不能再出现带引号的 {@code "CHAR"}。
+ * FORMAT_TYPE 对前者输出带引号的 {@code "char"}。约定：类型名保持数据库原始写法，界面显示 {@code "char"}，
+ * 不能再被大写归一成不存在的 {@code "CHAR"}。
  */
 public class PostgresqlInternalCharTypeIntegrationTest {
 
@@ -76,10 +77,10 @@ public class PostgresqlInternalCharTypeIntegrationTest {
     }
 
     /**
-     * 内部类型 "char" 回读为 CHARACTER(1)，char(n) 保持 CHARACTER(n)
+     * 内部类型 "char" 按数据库原始名字回读，char(n) 保持 character(n)
      */
     @Test
-    public void readsInternalCharAsCharacter() {
+    public void readsInternalCharAsIs() {
         String tableName = "dt_internal_char";
         client.executeSqlSimple(null, null, "CREATE TABLE \"" + SCHEMA + "\".\"" + tableName + "\"("
                 + "\"id\" INTEGER, "
@@ -87,18 +88,17 @@ public class PostgresqlInternalCharTypeIntegrationTest {
                 + "\"c_char\" char(4))");
 
         PostgresqlColumn internal = selectedColumn(tableName, "c_internal");
-        assertEquals("CHARACTER", internal.getType());
-        assertEquals(Integer.valueOf(1), internal.getSize());
-        // 界面不应出现带引号的类型名
-        assertFalse(internal.getType(), internal.getType().contains("\""));
+        // FORMAT_TYPE 对内部单字节类型的输出就是带引号的小写 "char"，不做任何改写
+        assertEquals("\"char\"", internal.getType());
+        assertNull(internal.getSize());
 
         PostgresqlColumn char4 = selectedColumn(tableName, "c_char");
-        assertEquals("CHARACTER", char4.getType());
+        assertEquals("character", char4.getType());
         assertEquals(Integer.valueOf(4), char4.getSize());
     }
 
     /**
-     * 回读后的类型可以直接用于重建表，产出合法类型名
+     * 回读后的类型可以直接用于重建表，类型名保持原始写法
      */
     @Test
     public void regeneratesCreateSqlForInternalChar() {
@@ -115,7 +115,7 @@ public class PostgresqlInternalCharTypeIntegrationTest {
         param.setTable(table);
         param.setColumns(DBColumns.of(columns));
         String sql = PostgresqlTableCreateSqlGenerator.generateSqlSingle(param);
-        assertTrue(sql, sql.contains("\"c_internal\" CHARACTER(1)"));
+        assertTrue(sql, sql.contains("\"c_internal\" \"char\""));
         assertFalse(sql, sql.contains("\"CHAR\""));
     }
 

@@ -1401,7 +1401,8 @@ public class SqlServerIntegrationTest {
                 .stream()
                 .filter(column -> "ID".equals(column.getName()))
                 .findFirst().orElseThrow();
-        assertEquals("BIGINT", altered.getType());
+        // 类型保留数据库原始大小写（SQL Server 返回小写 bigint）
+        assertEquals("bigint", altered.getType());
         assertTrue(altered.isPrimaryKey());
         assertEquals(originalPrimaryKeys, client.selectPrimaryKeys(client.table(null, SOURCE_SCHEMA, tableName)));
     }

@@ -540,9 +540,6 @@ public class ShellPostgresqlHelper {
             case "float8" -> "DOUBLE PRECISION";
             case "bool" -> "BOOLEAN";
             case "bpchar" -> "CHAR";
-            // PostgreSQL 内部单字节类型 "char"（与 char(n) 的 bpchar 不同），JDBC 元数据给出的类型名是 char，
-            // FORMAT_TYPE 则输出带引号的 "char"；统一按标准写法 CHARACTER 呈现，避免出现引号
-            case "char", "\"char\"" -> "CHARACTER";
             case "varchar" -> "VARCHAR";
             case "timestamptz" -> "TIMESTAMP WITH TIME ZONE";
             case "timetz" -> "TIME WITH TIME ZONE";
@@ -550,7 +547,8 @@ public class ShellPostgresqlHelper {
             case "time" -> "TIME";
             case "numeric" -> "NUMERIC";
             case "decimal" -> "DECIMAL";
-            default -> typeName.toUpperCase(Locale.ROOT);
+            // 未收录的类型保留数据库原始写法（如内部单字节类型 char），不再统一大写
+            default -> typeName;
         };
     }
 

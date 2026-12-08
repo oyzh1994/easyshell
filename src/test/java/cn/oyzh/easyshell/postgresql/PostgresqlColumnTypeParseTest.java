@@ -15,8 +15,8 @@ import static org.junit.Assert.assertNull;
 /**
  * PostgreSQL 字段类型解析测试。
  * <p>
- * FORMAT_TYPE 会把内部单字节类型 {@code "char"} 原样带引号输出，直接大写会变成 {@code "CHAR"}，
- * 既不在字段类型候选列表里，也不该把引号展示给用户；解析时应归一为标准写法 {@code CHARACTER(1)}。
+ * 类型名保持数据库给出的原始大小写：FORMAT_TYPE 对内部单字节类型输出带引号的 {@code "char"}，
+ * 对定长字符串输出 {@code character(n)}。上层不能大写归一，否则 {@code "char"} 会变成不存在的 {@code "CHAR"}。
  */
 public class PostgresqlColumnTypeParseTest {
 
@@ -25,41 +25,40 @@ public class PostgresqlColumnTypeParseTest {
     }
 
     /**
-     * 内部类型 "char" 归一为 CHARACTER(1)
+     * 内部类型 "char" 保持原样
      */
     @Test
-    public void normalizesInternalCharType() {
+    public void keepsInternalCharType() {
         PostgresqlColumn column = parse("\"char\"");
-        assertEquals("CHARACTER", column.getType());
-        assertEquals(Integer.valueOf(1), column.getSize());
+        assertEquals("\"char\"", column.getType());
+        assertNull(column.getSize());
         assertNull(column.getDigits());
     }
 
     /**
-     * 内部类型两侧空白不影响归一
+     * 内部类型两侧空白不影响结果
      */
     @Test
-    public void normalizesInternalCharTypeWithSpaces() {
+    public void keepsInternalCharTypeWithSpaces() {
         PostgresqlColumn column = parse("  \"char\" ");
-        assertEquals("CHARACTER", column.getType());
-        assertEquals(Integer.valueOf(1), column.getSize());
+        assertEquals("\"char\"", column.getType());
     }
 
     /**
-     * 常规字符类型解析不受影响
+     * 字符类型保留原始大小写，长度拆分不受影响
      */
     @Test
     public void keepsCharacterTypes() {
         PostgresqlColumn charColumn = parse("character(4)");
-        assertEquals("CHARACTER", charColumn.getType());
+        assertEquals("character", charColumn.getType());
         assertEquals(Integer.valueOf(4), charColumn.getSize());
 
         PostgresqlColumn varyingColumn = parse("character varying(30)");
-        assertEquals("CHARACTER VARYING", varyingColumn.getType());
+        assertEquals("character varying", varyingColumn.getType());
         assertEquals(Integer.valueOf(30), varyingColumn.getSize());
 
         PostgresqlColumn textColumn = parse("text");
-        assertEquals("TEXT", textColumn.getType());
+        assertEquals("text", textColumn.getType());
         assertNull(textColumn.getSize());
     }
 
@@ -69,9 +68,21 @@ public class PostgresqlColumnTypeParseTest {
     @Test
     public void keepsNumericDigits() {
         PostgresqlColumn column = parse("numeric(10,2)");
-        assertEquals("NUMERIC", column.getType());
+        assertEquals("numeric", column.getType());
         assertEquals(Integer.valueOf(10), column.getSize());
         assertEquals(Integer.valueOf(2), column.getDigits());
+    }
+
+    /**
+     * 设置类型不再做大写归一
+     */
+    @Test
+    public void doesNotUpperCaseType() {
+        PostgresqlColumn column = new PostgresqlColumn();
+        column.setType("  Integer ");
+        assertEquals("Integer", column.getType());
+        column.setType("\"char\"");
+        assertEquals("\"char\"", column.getType());
     }
 
     /**

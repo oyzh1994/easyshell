@@ -241,8 +241,8 @@ public class Db2DdlSyntaxTest {
         column.setType("varchar     ");
         column.setTableName("EMP   ");
         assertEquals("EMP_NAME", column.getName());
-        // 类型统一大写并去除补白
-        assertEquals("VARCHAR", column.getType());
+        // 类型保留数据库给出的原始大小写，仅去除补白
+        assertEquals("varchar", column.getType());
         assertEquals("EMP", column.getTableName());
 
         Db2Index index = new Db2Index();
