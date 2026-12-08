@@ -1,0 +1,128 @@
+package cn.oyzh.easyshell.driver;
+
+import cn.oyzh.common.driver.DriverVersions;
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.db.driver.JdbcDriver;
+import cn.oyzh.fx.db.driver.JdbcDriverVersion;
+
+import java.nio.file.Path;
+import java.util.List;
+
+/**
+ * JDBC 驱动的默认版本解析。
+ *
+ * <p>JDBC 驱动每个版本有独立的 jar 与类加载器，连接时按版本挑加载器，所以「默认版本」
+ * 只决定<b>没指定版本的连接</b>用哪一套——改完下一个连接就生效，不用重启。记录本身
+ * 由 {@link ShellDriverDefaults} 维护（与协议驱动共用一份文件）。</p>
+ *
+ * <p>与清单声明的版本（{@code JdbcDriver#version()}）的区别：清单版本是「这个应用推荐装
+ * 哪个」，随应用升级而变；默认版本是「这台机器现在想用哪个」，由用户的「设为默认」决定。
+ * 用户没指定时两者行为不变，仍旧跟清单走。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-08
+ */
+public final class ShellJdbcDriverDefaults {
+
+    /**
+     * 构造ShellJdbcDriverDefaults实例
+     */
+    private ShellJdbcDriverDefaults() {
+    }
+
+    /**
+     * 应用当前使用的驱动目录。
+     *
+     * @return 驱动根目录
+     */
+    public static Path driversDir() {
+        return ShellJdbcDriverContext.REGISTRY.driversDir();
+    }
+
+    /**
+     * 某个驱动被指定的默认版本。
+     *
+     * @param driversDir 驱动根目录
+     * @param driver     JDBC 驱动
+     * @return 默认版本；未指定、或指定的版本已经不在目录里，返回 null
+     */
+    public static JdbcDriverVersion preferredVersion(Path driversDir, JdbcDriver driver) {
+        if (driver == null || StringUtil.isBlank(driver.getId())) {
+            return null;
+        }
+        String preferred = ShellDriverDefaults.versionOf(driversDir, driver.getId());
+        if (StringUtil.isBlank(preferred)) {
+            return null;
+        }
+        for (JdbcDriverVersion version : driver.getVersions()) {
+            if (version.isInstalled() && StringUtil.isNotBlank(version.getVersion())
+                    && DriverVersions.compare(version.getVersion(), preferred) == 0) {
+                return version;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 某个驱动被指定的默认版本。
+     *
+     * @param driver JDBC 驱动
+     * @return 默认版本；未指定返回 null
+     */
+    public static JdbcDriverVersion preferredVersion(JdbcDriver driver) {
+        return preferredVersion(driversDir(), driver);
+    }
+
+    /**
+     * 某个数据库类型上被用户指定了默认版本的驱动线。
+     *
+     * <p>同一类型可以有多条驱动线（达梦 JRE 8 / JRE 11、H2 三条、MySQL 5.x / 8.x），
+     * 谁来当默认由记录决定：有记录的线优先，多条都有记录时取清单里的默认线。</p>
+     *
+     * @param driversDir 驱动根目录
+     * @param type       数据库类型
+     * @param drivers    驱动列表
+     * @return 驱动线，没有记录返回 null
+     */
+    public static JdbcDriver defaultDriver(Path driversDir, String type, List<JdbcDriver> drivers) {
+        if (StringUtil.isBlank(type) || drivers == null) {
+            return null;
+        }
+        JdbcDriver found = null;
+        for (JdbcDriver driver : drivers) {
+            if (!type.equalsIgnoreCase(driver.getType())) {
+                continue;
+            }
+            if (preferredVersion(driversDir, driver) == null) {
+                continue;
+            }
+            if (found == null || (!found.isDefault() && driver.isDefault())) {
+                found = driver;
+            }
+        }
+        return found;
+    }
+
+    /**
+     * 某个数据库类型上被用户指定了默认版本的驱动线。
+     *
+     * @param type 数据库类型
+     * @return 驱动线，没有记录返回 null
+     */
+    public static JdbcDriver defaultDriver(String type) {
+        return defaultDriver(driversDir(), type, ShellJdbcDriverContext.MANAGER.list());
+    }
+
+    /**
+     * 记录某个驱动的默认版本。
+     *
+     * @param driver  驱动
+     * @param version 版本号；为空表示清掉记录
+     */
+    public static void setVersion(JdbcDriver driver, String version) {
+        if (driver == null) {
+            return;
+        }
+        ShellDriverDefaults.setVersion(driversDir(), driver.getId(), version);
+    }
+}

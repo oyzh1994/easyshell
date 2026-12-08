@@ -15,7 +15,7 @@
 <?import javafx.scene.layout.VBox?>
 <FXVBox styleClass="driver-dialog-root" xmlns:fx="http://javafx.com/fxml/1"
         fx:controller="cn.oyzh.easyshell.controller.driver.ShellDriverVersionController"
-        realWidth="940" realHeight="480">
+        realWidth="960" realHeight="480">
     <FXHeaderBar/>
     <FXVBox styleClass="driver-dialog-body" flexWidth="100%" flexHeight="100% - 30" spacing="14">
         <FXHBox styleClass="driver-dialog-hero" alignment="CENTER_LEFT" spacing="13">
@@ -34,7 +34,7 @@
                 <ShellDriverVersionSourceTableColumn prefWidth="66" text="%shell.driver.source"/>
                 <FXTableColumn prefWidth="140" valueName="driverClass" text="%shell.driver.driverClass"/>
                 <FXTableColumn prefWidth="84" valueName="statusText" text="%shell.driver.protocol.status"/>
-                <ShellDriverInstalledActionTableColumn prefWidth="340" minWidth="330" text="%shell.driver.operation"/>
+                <ShellDriverInstalledActionTableColumn prefWidth="300" minWidth="290" text="%shell.driver.operation"/>
             </columns>
         </ShellDriverInstalledTableView>
         <FXHBox styleClass="driver-dialog-actions" alignment="CENTER_RIGHT" spacing="9">

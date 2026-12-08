@@ -17,8 +17,9 @@ import java.util.List;
  * 驱动列表行，统一 JDBC 驱动与协议驱动。
  *
  * <p>一行代表一个驱动（JDBC 是一个版本线，协议是一份声明），而不是一个安装实例：
- * 已安装的全部版本用逗号拼在一列，要求版本取清单声明的版本，两者一比就得出
- * 已安装 / 未安装 / 需升级三种状态。具体版本的打开、验证、移除在「列表」里做。</p>
+ * 已安装的全部版本用逗号拼在一列，要求版本取清单声明的版本，默认版本取当前实际在用的
+ * 那一个。前两者一比就得出已安装 / 未安装 / 需升级三种状态。具体版本的打开、验证、移除
+ * 在「列表」里做。</p>
  *
  * @author oyzh
  * @since 2026-12-08
@@ -73,6 +74,11 @@ public class ShellDriverItem {
      */
     private final String required;
 
+    /**
+     * 当前默认使用的版本：协议取生效版本，JDBC 取用户设的默认版本。
+     */
+    private final String defaultVersion;
+
     private final String driverClass;
 
     /**
@@ -101,13 +107,15 @@ public class ShellDriverItem {
     private final String activeVersion;
 
     private ShellDriverItem(Kind kind, JdbcDriver driver, DriverPackage driverPackage,
-                            List<String> installed, String required, String driverClass,
-                            String source, Status status, String tip, String activeVersion) {
+                            List<String> installed, String required, String defaultVersion,
+                            String driverClass, String source, Status status, String tip,
+                            String activeVersion) {
         this.kind = kind;
         this.driver = driver;
         this.driverPackage = driverPackage;
         this.installed = installed == null ? List.of() : List.copyOf(installed);
         this.required = required;
+        this.defaultVersion = defaultVersion;
         this.driverClass = driverClass;
         this.source = source;
         this.status = status;
@@ -123,6 +131,17 @@ public class ShellDriverItem {
      * @return 驱动行
      */
     public static ShellDriverItem of(JdbcDriver driver) {
+        return of(driver, null);
+    }
+
+    /**
+     * 构造 JDBC 驱动行。
+     *
+     * @param driver        驱动
+     * @param defaultVersion 用户指定的默认版本，未指定为 null
+     * @return 驱动行
+     */
+    public static ShellDriverItem of(JdbcDriver driver, String defaultVersion) {
         List<String> installed = new ArrayList<>();
         String source = null;
         String driverClass = driver.getDriverClass();
@@ -144,7 +163,7 @@ public class ShellDriverItem {
         installed.sort((left, right) -> DriverVersions.compare(right, left));
         Status status = status(installed, required);
         return new ShellDriverItem(Kind.JDBC, driver, null, installed, required,
-                driverClass, source, status, "", null);
+                defaultVersion, driverClass, source, status, "", null);
     }
 
     /**
@@ -158,7 +177,7 @@ public class ShellDriverItem {
      */
     public static ShellDriverItem of(DriverPackage driverPackage, DriverVersionCheck check,
                                      List<String> installed, String source) {
-        return of(driverPackage, check, installed, source, null);
+        return of(driverPackage, check, installed, source, null, null);
     }
 
     /**
@@ -173,6 +192,23 @@ public class ShellDriverItem {
      */
     public static ShellDriverItem of(DriverPackage driverPackage, DriverVersionCheck check,
                                      List<String> installed, String source, String activeVersion) {
+        return of(driverPackage, check, installed, source, activeVersion, null);
+    }
+
+    /**
+     * 构造协议驱动行。
+     *
+     * @param driverPackage  协议驱动
+     * @param check          版本一致性结论
+     * @param installed      已安装版本
+     * @param source         代表版本的安装来源
+     * @param activeVersion  当前生效版本，由调用方按驱动目录与默认记录算好
+     * @param defaultVersion 当前默认版本，未指定为 null
+     * @return 驱动行
+     */
+    public static ShellDriverItem of(DriverPackage driverPackage, DriverVersionCheck check,
+                                     List<String> installed, String source, String activeVersion,
+                                     String defaultVersion) {
         Status status;
         if (installed == null || installed.isEmpty()) {
             status = Status.MISSING;
@@ -189,8 +225,8 @@ public class ShellDriverItem {
             };
         }
         return new ShellDriverItem(Kind.PROTOCOL, null, driverPackage, installed,
-                driverPackage.getVersion(), driverPackage.getDriverClass(), source, status,
-                check == null ? "" : check.describe(), activeVersion);
+                driverPackage.getVersion(), defaultVersion, driverPackage.getDriverClass(),
+                source, status, check == null ? "" : check.describe(), activeVersion);
     }
 
     /**
@@ -315,19 +351,29 @@ public class ShellDriverItem {
     }
 
     /**
-     * 已装版本 / 生效版本文本。
+     * 已安装版本文本：把「已安装版本列表」里的版本号原样列出来。
      *
-     * <p>协议驱动只报生效的那一个：装了几个版本都只是一套 jar 在用，全列出来反而让人
-     * 以为能同时用（还装着哪些去版本列表里看）。JDBC 按连接隔离加载，可以同时用，
-     * 所以照旧逗号拼接。</p>
+     * <p>一列讲一件事：这一列只回答「装了哪些」，两类驱动都逗号拼接（从高到低）。
+     * 「正在用哪个」由「默认版本」列回答，二者不混在一起——协议驱动虽然一个进程只接
+     * 一套 jar，但装了多个版本是事实，藏起来用户会以为只装了一个。</p>
      *
      * @return 版本文本，未安装为 {@code --}
      */
     public String getInstalledText() {
-        if (this.isProtocol() && StringUtil.isNotBlank(this.activeVersion)) {
-            return this.activeVersion;
-        }
         return this.installed.isEmpty() ? "--" : String.join(", ", this.installed);
+    }
+
+    /**
+     * 默认版本文本：当前实际会被使用的版本。
+     *
+     * <p>协议驱动取生效版本（默认记录指定的装了才算，否则回落到推荐 / 已装最高），
+     * JDBC 取用户指定的默认版本——它只影响没显式选版本的连接。都没指定时显示 {@code --}，
+     * 与「要求版本」列（清单声明的建议版本）刻意分开。</p>
+     *
+     * @return 版本文本，没有默认版本为 {@code --}
+     */
+    public String getDefaultVersionText() {
+        return StringUtil.isBlank(this.defaultVersion) ? "--" : this.defaultVersion;
     }
 
     /**
@@ -340,12 +386,36 @@ public class ShellDriverItem {
     }
 
     /**
-     * 要求版本文本（清单声明的版本）。
+     * 要求版本文本（清单推荐的版本）。
      *
-     * @return 版本文本
+     * <p>一条驱动声明了多个版本时，这一列只显示<b>推荐的那一个</b>（zookeeper {@code 3.10.0}、
+     * mongodb {@code 4.7.2}）：它是「建议版本」，连接前校验与状态都按它算；其余版本是并列的
+     * 可选线，装哪个在版本列表里挑。把声明的版本全列出来（{@code 3.10.0 / 3.4.14}）会让人
+     * 以为这一行对应多个版本，与「一行一个驱动」的前提相矛盾。</p>
+     *
+     * @return 版本文本，未声明为 {@code --}
      */
     public String getRequiredText() {
         return StringUtil.isBlank(this.required) ? "--" : this.required;
+    }
+
+    /**
+     * 清单声明过的全部版本（推荐版本排在最前）。
+     *
+     * <p>只给搜索用：「要求版本」列只显示推荐的那一个，但用户仍可能按备选版本号来搜
+     * （比如想知道哪个协议支持 3.4.14）。</p>
+     *
+     * @return 版本列表
+     */
+    public List<String> getDeclaredVersions() {
+        if (this.isProtocol()) {
+            return this.driverPackage.declaredVersions();
+        }
+        List<String> versions = new ArrayList<>();
+        for (JdbcDriverVersion version : this.driver.getVersions()) {
+            versions.add(version.displayVersion());
+        }
+        return versions;
     }
 
     /**
@@ -371,8 +441,7 @@ public class ShellDriverItem {
      *
      * <p>JDBC 把范围声明在驱动级（{@code serverVersionMin} / {@code serverVersionMaxExclusive}），
      * 协议驱动声明在「版本」上（清单的 {@code targets}），因为同一协议的不同版本可能连的是
-     * 不同代的服务端。协议驱动只接得一套 jar，所以这里显示的是<b>当前生效版本</b>的范围，
-     * 形如 {@code 2.6+ (4.7.2)}：既说明能连多老的服务端，也说明现在用的是哪个版本。</p>
+     * 不同代的服务端。一行只讲一个版本：装着的是生效版本的范围，没装时是推荐版本的范围。</p>
      *
      * @return 服务端范围文本，未声明时为空串
      */
@@ -382,6 +451,12 @@ public class ShellDriverItem {
 
     /**
      * 计算支持的服务端版本范围。
+     *
+     * <p>JDBC 把范围声明在驱动级（{@code serverVersionMin} / {@code serverVersionMaxExclusive}），
+     * 协议驱动声明在「版本」上（清单的 {@code targets}），因为同一协议的不同版本可能连的是
+     * 不同代的服务端。协议驱动的范围跟着<b>一个</b>版本走：装了就是生效版本（{@code <3.5}），
+     * 没装就是清单推荐的版本（{@code 3.5+}）——推荐版本才是「要求版本」，两者必须对上。
+     * 其余版本的范围在版本列表里逐行给出。</p>
      *
      * @param kind          驱动种类
      * @param driver        JDBC 驱动
@@ -396,12 +471,16 @@ public class ShellDriverItem {
             return DriverTarget.range(driver.getServerVersionMin(),
                     driver.getServerVersionMaxExclusive());
         }
-        if (driverPackage == null || StringUtil.isBlank(this.activeVersion)) {
+        if (driverPackage == null) {
             return "";
         }
-        DriverTarget target = driverPackage.target(this.activeVersion);
-        String range = target == null ? "" : target.serverRange();
-        return range.isEmpty() ? "" : range + " (" + this.activeVersion + ")";
+        String version = StringUtil.isBlank(this.activeVersion)
+                ? driverPackage.getVersion() : this.activeVersion;
+        if (StringUtil.isBlank(version)) {
+            return "";
+        }
+        DriverTarget target = driverPackage.target(version);
+        return target == null ? "" : target.serverRange();
     }
 
     /**

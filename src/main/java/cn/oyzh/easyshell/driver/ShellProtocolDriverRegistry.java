@@ -183,7 +183,7 @@ public final class ShellProtocolDriverRegistry {
         if (driverPackage == null || versions == null || versions.isEmpty()) {
             return null;
         }
-        String preferred = ShellProtocolDriverDefaults.versionOf(this.driversDir, driverPackage.getId());
+        String preferred = ShellDriverDefaults.versionOf(this.driversDir, driverPackage.getId());
         if (StringUtil.isNotBlank(preferred)) {
             for (ExternalVersion version : versions) {
                 if (DriverVersions.compare(version.version(), preferred) == 0) {
@@ -225,11 +225,16 @@ public final class ShellProtocolDriverRegistry {
             JulLog.debug("scan protocol driver directories failed", ex);
             return List.of();
         }
-        // 标识精确命中时忽略「单协议目录」：同一个 jar 可能被别的协议目录误认成自己的版本
-        List<Match> candidates = exact.isEmpty() ? loose : exact;
+        // 标识精确命中的优先，但「单协议目录」也一起收：同一个协议只有一条声明时按协议认领不会串，
+        // 还能接住历史目录（zookeeper 3.4 合并进同一条驱动线后，老的 zookeeper34 目录仍算已安装）
         List<ExternalVersion> versions = new ArrayList<>();
-        for (Match match : candidates) {
+        for (Match match : exact) {
             versions.add(match.version());
+        }
+        for (Match match : loose) {
+            if (findVersion(versions, match.version().version()) == null) {
+                versions.add(match.version());
+            }
         }
         versions.sort((left, right) -> {
             int compare = DriverVersions.compare(right.version(), left.version());
@@ -305,12 +310,13 @@ public final class ShellProtocolDriverRegistry {
     }
 
     /**
-     * 连接时应使用的驱动声明：同一协议有多条驱动线时按已安装情况挑选。
+     * 连接时应使用的驱动声明：同一协议有多条驱动时按已安装情况挑选。
      *
-     * <p>zookeeper 3.10 与 zookeeper34 3.4 是两条互不兼容的驱动线，都绑定
-     * {@code zookeeper} 协议。按协议直接取第一条会把只装了 3.4 的用户误判成
-     * 缺 3.10 驱动。这里优先取版本匹配（已安装且与清单一致）的那条，其次取已安装的
-     * 那条，都没装才回退到首条（默认驱动线）用于引导安装。</p>
+     * <p>正常情况下一个协议只有一条声明，多版本在同一条声明内部由「已装 + 默认记录」挑选。
+     * 但协议类库只能接一套，若将来某个协议真被拆成两条互不兼容的驱动线（历史上 zookeeper
+     * 3.4 与 3.5+ 就拆过，现已合并为一条声明下的两个版本），按协议直接取第一条会把只装了
+     * 另一条的用户误判成缺驱动。选择顺序：用户指定的默认线 → 版本匹配（已安装且与清单一致）
+     * 的那条 → 已安装的那条 → 都没装才回退到首条（默认驱动线）用于引导安装。</p>
      *
      * @param protocol 协议标识
      * @return 驱动声明，未配置返回 null
@@ -331,6 +337,14 @@ public final class ShellProtocolDriverRegistry {
         if (candidates.size() == 1) {
             return candidates.getFirst();
         }
+        // 用户「设为默认」指到哪条线就哪条线：三条线绑同一个协议时，只有一套 jar 能生效，
+        // 这条记录是唯一能表达「我要 3.4 而不是 3.5」的地方
+        for (DriverPackage driverPackage : candidates) {
+            if (StringUtil.isNotBlank(ShellDriverDefaults.versionOf(this.driversDir,
+                    driverPackage.getId())) && !this.installedVersions(driverPackage).isEmpty()) {
+                return driverPackage;
+            }
+        }
         // 优先清单声明版本已经装好的那条
         for (DriverPackage driverPackage : candidates) {
             DriverVersionCheck check = this.check(driverPackage);
@@ -349,6 +363,92 @@ public final class ShellProtocolDriverRegistry {
     }
 
     /**
+     * 某个协议当前真正在用的版本。
+     *
+     * <p>与 {@link #representativeVersion} 的差别：后者只看一条驱动声明内部装了几个版本，
+     * 而一个协议理论上可以拆成多条互不兼容的驱动线，同一时刻只有一条线在跑。判断
+     * 「换版本要不要重启」必须按这个口径——否则在另一条线里选它自己的版本会被算成
+     * 「版本没变、不用重启」，实际换的是整套 jar。</p>
+     *
+     * @param protocol 协议标识
+     * @return 生效版本号，一条线都没装返回 null
+     */
+    public String activeVersion(String protocol) {
+        DriverPackage active = this.activeDriver(protocol);
+        return active == null ? null : this.representativeVersion(active);
+    }
+
+    /**
+     * 这条驱动声明是不是它所绑定协议的「当前驱动线」。
+     *
+     * <p>一个协议可以有多条驱动线，但类库一个 JVM 只接得下一套，所以被判为生效线的那条
+     * 才真正参与类路径；其余线即使装着，也只是「备着」。版本列表的「默认」标记据此判断，
+     * 避免两条线同时显示成默认。</p>
+     *
+     * <p>多版本共存是同一条声明内部的事（zookeeper 3.10 与 3.4、mongodb 三条线都是这样），
+     * 那条路径由 {@link #representativeVersion} 处理，不经过这里。</p>
+     *
+     * @param driverPackage 协议驱动
+     * @return 是当前驱动线返回 true
+     */
+    public boolean isActiveLine(DriverPackage driverPackage) {
+        if (driverPackage == null) {
+            return false;
+        }
+        List<String> protocols = driverPackage.getProtocols();
+        if (protocols.isEmpty()) {
+            return true;
+        }
+        for (String protocol : protocols) {
+            DriverPackage active = this.activeDriver(protocol);
+            if (active == null || !active.getId().equalsIgnoreCase(driverPackage.getId())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * 把某个协议驱动的指定版本设为默认（真正生效的那一套）。
+     *
+     * <p>同一个协议的多条驱动线共用「只能生效一条」这条硬约束，所以设默认时要顺手把同协议的
+     * 其它线的记录清掉：留着两条记录会出现「两条线都显示默认」而实际只接了一套的矛盾。</p>
+     *
+     * @param driverPackage 协议驱动
+     * @param version       版本号
+     */
+    public void setDefaultVersion(DriverPackage driverPackage, String version) {
+        if (driverPackage == null || StringUtil.isBlank(version)) {
+            return;
+        }
+        for (DriverPackage other : this.drivers()) {
+            if (other.getId().equalsIgnoreCase(driverPackage.getId())) {
+                continue;
+            }
+            if (this.sharesProtocol(other, driverPackage)) {
+                ShellDriverDefaults.clearVersion(this.driversDir, other.getId());
+            }
+        }
+        ShellDriverDefaults.setVersion(this.driversDir, driverPackage.getId(), version);
+    }
+
+    /**
+     * 两条驱动声明是否绑定同一个协议。
+     *
+     * @param left  驱动声明
+     * @param right 驱动声明
+     * @return 有共同协议返回 true
+     */
+    private boolean sharesProtocol(DriverPackage left, DriverPackage right) {
+        for (String protocol : left.getProtocols()) {
+            if (right.binds(protocol)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * 把连接类型归一到协议标识。
      *
      * <p>对象存储整族都是 {@code s3} 协议，MinIO、COS、OSS、OBS、RustFS 只是
@@ -364,6 +464,10 @@ public final class ShellProtocolDriverRegistry {
         String type = connectType.trim().toLowerCase(Locale.ROOT);
         return switch (type) {
             case "s3", "minio", "cos", "oss", "obs", "rustfs" -> "s3";
+            // 历史连接里 zk 与 zookeeper 两种 type 并存（ShellConnect#isZKType 两者都认）。
+            // 不归一的话 ZK 连接查不到驱动的 protocols，守卫会当成「不需要驱动」放行，
+            // 发行包里 zk 类又已被 excludes 排除，真正 new ZooKeeper 时抛 NoClassDefFoundError。
+            case "zk" -> "zookeeper";
             default -> type;
         };
     }
@@ -438,9 +542,9 @@ public final class ShellProtocolDriverRegistry {
         }
         DriverPackageInstaller.deleteDirectory(dir);
         // 删的正是默认版本时把记录一起清掉，否则记录会一直指着一个不存在的版本
-        String preferred = ShellProtocolDriverDefaults.versionOf(this.driversDir, driverPackage.getId());
+        String preferred = ShellDriverDefaults.versionOf(this.driversDir, driverPackage.getId());
         if (StringUtil.isNotBlank(preferred) && DriverVersions.compare(version, preferred) == 0) {
-            ShellProtocolDriverDefaults.clearVersion(this.driversDir, driverPackage.getId());
+            ShellDriverDefaults.clearVersion(this.driversDir, driverPackage.getId());
         }
         JulLog.info("removed protocol driver: " + driverPackage.getId() + ", " + version
                 + ", " + dir.getFileName());
@@ -619,6 +723,22 @@ public final class ShellProtocolDriverRegistry {
     }
 
     /**
+     * 已安装版本里是否有该版本号。
+     *
+     * @param versions 已安装版本
+     * @param version  版本号
+     * @return 命中返回该版本信息，没有返回 null
+     */
+    private static ExternalVersion findVersion(List<ExternalVersion> versions, String version) {
+        for (ExternalVersion external : versions) {
+            if (DriverVersions.compare(external.version(), version) == 0) {
+                return external;
+            }
+        }
+        return null;
+    }
+
+    /**
      * 读取单个目录的版本，目录与协议驱动不匹配时返回 null。
      *
      * @param driverPackage 协议驱动
@@ -637,8 +757,9 @@ public final class ShellProtocolDriverRegistry {
         String id = root.getString("id");
         boolean exact = driverPackage.getId().equalsIgnoreCase(id);
         // 标识不一致时只认「单协议 + 该协议只有一条驱动声明」的共享目录。
-        // 同一协议拆成多条驱动线（zookeeper / zookeeper34）后，loose 匹配会把
-        // 3.4 目录算到 3.10 条目头上、被误判成需升级，所以这类协议只认 id 精确命中。
+        // 同一协议真的拆成多条驱动线时，loose 匹配会把别人的目录算到自己头上、被误判成需升级，
+        // 所以那种情况只认 id 精确命中；只有一条声明时按协议认领是安全的，还能接住
+        // 历史目录（zookeeper 3.4 合并进同一条驱动线后，老的 zookeeper34 目录仍算已安装）。
         if (!exact && (!isSingleProtocol(root, driverPackage)
                 || !hasSingleDeclaration(driverPackage.getProtocols()))) {
             return null;
@@ -669,8 +790,8 @@ public final class ShellProtocolDriverRegistry {
     /**
      * 这些协议在清单里是否只有一条驱动声明。
      *
-     * <p>只有一条声明时，共享类库池的目录可以按协议认领；同一协议有多条驱动线时
-     * （如 zookeeper 3.10 与 zookeeper34 3.4），必须按驱动标识区分，不能按协议认领。</p>
+     * <p>只有一条声明时，共享类库池的目录可以按协议认领；同一协议有多条驱动线时，必须按
+     * 驱动标识区分，不能按协议认领。</p>
      *
      * @param protocols 协议标识列表
      * @return 每条都只有一条声明返回 true

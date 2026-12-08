@@ -18,12 +18,12 @@ import java.util.function.Consumer;
 /**
  * 驱动版本列表操作列：设为默认、打开、验证、移除。
  *
- * <p>协议驱动一次只接得一套 jar，「装了三个版本」并不是三个都能同时用，所以这里
- * 把「用哪一个」变成一个显式动作：<b>设为默认</b>。当前生效的那一行按钮置灰并显示
- * 「默认」，避免用户重复点击；还没装的版本也行——点了会先下载再设为默认。</p>
+ * <p>协议驱动一次只接得一套 jar（JDBC 则是「没指定版本的连接用哪一套」），所以这里
+ * 把「用哪一个」变成一个显式动作：<b>设为默认</b>。已经是默认的那一行按钮保持同样的
+ * 文案、置灰不可点——用户能看出「这个正在用」，也不会因为文案变了以为还有另一个动作。</p>
  *
- * <p>打开 / 验证 / 移除只对已安装的版本有意义，未安装时直接隐藏（而不是置灰），
- * 免得一行里点哪个都报错。</p>
+ * <p>四个动作都只对已安装的版本有意义，未安装时一律隐藏（而不是置灰）：没装的东西既不能
+ * 设为默认（会变成「点了先下载再设默认」这种隐式安装），也没什么可打开、验证、移除的。</p>
  *
  * @author oyzh
  * @since 2026-11-29
@@ -164,17 +164,13 @@ public class ShellDriverInstalledActionTableColumn extends FXTableColumn<ShellDr
                 super.setGraphic(null);
                 return;
             }
-            boolean protocol = item.isProtocol();
             boolean installed = item.isInstalled();
-            // 「设为默认」只对协议驱动有意义：JDBC 早就按连接隔离加载，每连接各用各的
-            this.setShown(this.defaultButton, protocol);
-            if (protocol) {
-                this.defaultButton.setText(item.isDefault()
-                        ? ShellI18nHelper.driverDefault() : ShellI18nHelper.driverSetDefault());
-                // 已经是生效版本就没得再设，置灰比隐藏好——用户能看出「这个正在用」
-                this.defaultButton.setDisable(item.isDefault());
-            }
-            // 没装的版本只有「设为默认」（会先下载）可点
+            // 四个动作都只对已安装的版本有意义；未安装的行不显示按钮，避免「点了先下载」
+            // 这种把安装藏在一个不属于安装页的动作里的做法
+            this.setShown(this.defaultButton, installed);
+            this.defaultButton.setText(ShellI18nHelper.driverSetDefault());
+            // 已经是默认版本就没得再设，置灰比换文案好——同一件事只有一句说法
+            this.defaultButton.setDisable(!installed || item.isDefault());
             this.setShown(this.openButton, installed);
             this.setShown(this.verifyButton, installed);
             this.setShown(this.removeButton, installed);

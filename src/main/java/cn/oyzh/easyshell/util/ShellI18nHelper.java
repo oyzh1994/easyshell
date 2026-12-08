@@ -4032,23 +4032,14 @@ public class ShellI18nHelper {
     }
 
     /**
-     * 获取「默认」
-     *
-     * @return 结果字符串
-     */
-    public static String driverDefault() {
-        return text("shell.driver.status.default");
-    }
-
-    /**
-     * 确认安装未安装的版本并设为默认
+     * 「设为默认」完成提示（JDBC：不重启，新连接即刻使用）
      *
      * @param name    驱动名称
      * @param version 版本号
      * @return 结果字符串
      */
-    public static String driverDefaultInstallConfirm(Object name, Object version) {
-        return text("shell.driver.defaultInstallConfirm", name, version);
+    public static String driverDefaultSetTip(Object name, Object version) {
+        return text("shell.driver.defaultSetTip", name, version);
     }
 
     /**

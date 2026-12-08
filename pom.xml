@@ -563,8 +563,9 @@
             <groupId>io.github.oyzh1994</groupId>
             <artifactId>base-zookeeper</artifactId>
         </dependency>
-        <!-- &lt;!&ndash; 官方 zookeeper 包由协议驱动外置，两版驱动 3.4.14 / 3.10.0 在 drivers.json 声明。 -->
-        <!--      pom 保持 compile 供开发态类路径，打包时由 spring-boot excludes 排除。 &ndash;&gt; -->
+        <!-- &lt;!&ndash; 官方 zookeeper 包由协议驱动外置，3.4.14 / 3.10.0 在 drivers.json 声明。
+             开发态类路径由 base-zookeeper 的 compile 依赖传递提供，无需在此重复声明；
+             发行包由 spring-boot excludes 排除。 &ndash;&gt; -->
         <!-- <dependency> -->
         <!--     <groupId>org.apache.zookeeper</groupId> -->
         <!--     <artifactId>zookeeper</artifactId> -->

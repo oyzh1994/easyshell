@@ -2,6 +2,8 @@ package cn.oyzh.easyshell.driver;
 
 import cn.oyzh.common.driver.DriverPackage;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.fx.db.driver.JdbcDriver;
+import cn.oyzh.fx.db.driver.JdbcDriverVersion;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -81,5 +83,35 @@ public class ShellDriverVersionItemTest {
 
         Assert.assertEquals("", item.getServerRangeText());
         Assert.assertEquals("", item.getServerRangeTip());
+    }
+
+    /**
+     * JDBC 版本行同样能标「默认」：每套 jar 有独立类加载器，默认版本只决定新连接用哪一套。
+     */
+    @Test
+    public void jdbcVersionRowSupportsDefaultFlag() {
+        JdbcDriver driver = new JdbcDriver();
+        driver.setId("mysql");
+        driver.setName("MySQL 8");
+        driver.setType("MYSQL");
+        JdbcDriverVersion version = new JdbcDriverVersion();
+        version.setVersion("8.0.33");
+        version.setSource(JdbcDriverVersion.SOURCE_REMOTE);
+        version.setInstalled(true);
+        driver.getVersions().add(version);
+
+        ShellDriverVersionItem item = new ShellDriverVersionItem(driver, version, true);
+        Assert.assertFalse(item.isProtocol());
+        Assert.assertTrue(item.isInstalled());
+        Assert.assertTrue(item.isDefault());
+        Assert.assertEquals("8.0.33", item.getVersionText());
+        Assert.assertEquals("remote", item.getSourceText());
+        Assert.assertEquals(ShellI18nHelper.driverStatus("default"), item.getStatusText());
+        // JDBC 的范围声明在驱动级，没声明就是空
+        Assert.assertEquals("", item.getServerRangeText());
+
+        ShellDriverVersionItem other = new ShellDriverVersionItem(driver, version);
+        Assert.assertFalse(other.isDefault());
+        Assert.assertEquals(ShellI18nHelper.driverStatus("installed"), other.getStatusText());
     }
 }

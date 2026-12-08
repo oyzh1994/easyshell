@@ -29,9 +29,11 @@ import java.util.Set;
  * {@code URLClassLoader}），所以这些类库必须留在构建类路径上——一旦写成
  * {@code provided}，开发态启动就 {@code NoClassDefFoundError}，等于没法在开发环境验证。</p>
  *
- * <p>于是这里钉住两条：清单（{@code drivers.json}）里声明的协议类库，pom 里不能是
- * {@code provided}；同时必须出现在 spring-boot-maven-plugin 的 {@code excludes} 里，
- * 保证发行包照旧不携带它们（体积与外置策略都不变）。</p>
+ * <p>于是这里钉住两条：清单（{@code drivers.json}）里声明的协议类库，必须在构建类路径上可见，
+ * 且不能是 {@code provided}；同时必须出现在 spring-boot-maven-plugin 的 {@code excludes} 里，
+ * 保证发行包照旧不携带它们（体积与外置策略都不变）。主制品既可以直接声明在 easyshell 的 pom，
+ * 也可以由 compile 的 base 模块传递提供（官方 zk 由 {@code base-zookeeper} 传递），两种都算数——
+ * 判断口径是「类在不在构建类路径上」，不是「写没写在 easyshell 的 pom 里」。</p>
  *
  * @author oyzh
  * @since 2026-12-08
@@ -50,22 +52,66 @@ public class ProtocolLibraryClasspathTest {
 
     /**
      * 清单里的主制品必须留在构建类路径（IDE 直跑要用），且被发行包排除。
+     *
+     * <p>直接声明在 pom 里的按 scope 判断；没直接声明的（官方 zk 由 base-zookeeper 传递）
+     * 用真实的类路径加载来确认——光看 pom 会漏掉传递依赖，把本来能用的写法误报成缺依赖。</p>
      */
     @Test
     public void protocolArtifactsStayOnBuildClasspathAndOutOfPackage() throws Exception {
         Map<String, String> scopes = this.dependencyScopes();
         Set<String> excludes = this.packageExcludes();
-        Set<String> artifacts = this.protocolArtifacts();
+        JSONArray protocols = this.protocols();
 
-        Assert.assertTrue("清单里应解析出协议主制品坐标", artifacts.size() >= 9);
-        for (String coordinate : artifacts) {
+        Assert.assertTrue("清单里应解析出协议主制品", protocols.size() >= 9);
+        for (int i = 0; i < protocols.size(); i++) {
+            JSONObject protocol = protocols.getJSONObject(i);
+            String coordinate = this.coordinate(protocol.getString("maven"));
+            String driverClass = protocol.getString("driverClass");
             String scope = scopes.get(coordinate);
-            Assert.assertNotNull("pom 里缺少协议主制品依赖: " + coordinate, scope);
-            Assert.assertNotEquals("协议类库不能是 provided，否则开发态类路径没有它（IDE 直跑会"
-                    + " NoClassDefFoundError）: " + coordinate, "provided", scope);
+            if (scope == null) {
+                // 没在 easyshell pom 直接声明：允许由 base 模块传递提供，但类必须真的在构建类路径上
+                Assert.assertTrue("协议主制品既没在 pom 声明，类路径上也找不到: "
+                                + coordinate + " (" + driverClass + ")",
+                        this.onClasspath(driverClass));
+            } else {
+                Assert.assertNotEquals("协议类库不能是 provided，否则开发态类路径没有它（IDE 直跑会"
+                        + " NoClassDefFoundError）: " + coordinate, "provided", scope);
+            }
             Assert.assertTrue("发行包 excludes 缺少协议主制品: " + coordinate,
                     excludes.contains(coordinate));
         }
+    }
+
+    /**
+     * 类在不在构建类路径上（测试与 IDE 直跑共用同一份 compile 依赖）。
+     *
+     * @param className 全限定类名
+     * @return 能加载返回 true
+     */
+    private boolean onClasspath(String className) {
+        if (className == null || className.isBlank()) {
+            return false;
+        }
+        try {
+            Class.forName(className, false, this.getClass().getClassLoader());
+            return true;
+        } catch (ClassNotFoundException | LinkageError e) {
+            return false;
+        }
+    }
+
+    /**
+     * 从 Maven 坐标里取 {@code groupId:artifactId}（去掉版本与占位符）。
+     *
+     * @param gav 坐标
+     * @return 短坐标
+     */
+    private String coordinate(String gav) {
+        if (gav == null || gav.isBlank()) {
+            return "";
+        }
+        String[] parts = gav.trim().split(":");
+        return parts.length >= 2 ? parts[0] + ":" + parts[1] : "";
     }
 
     /**
@@ -82,22 +128,19 @@ public class ProtocolLibraryClasspathTest {
         }
     }
 
-    /**
-     * 清单里的协议主制品坐标，去掉版本与占位符。
-     *
-     * @return {@code groupId:artifactId} 集合
-     */
-    private Set<String> protocolArtifacts() throws Exception {
-        Set<String> artifacts = new LinkedHashSet<>();
-        JSONArray protocols = this.protocols();
-        for (int i = 0; i < protocols.size(); i++) {
-            this.collect(artifacts, protocols.getJSONObject(i).getString("maven"));
-        }
-        return artifacts;
-    }
+    // 已由 ProtocolLibraryClasspathTest#protocolArtifactsStayOnBuildClasspathAndOutOfPackage 取代，
+    // 改为逐协议遍历（要连带取 driverClass 做类路径校验），待清理。
+    // private Set<String> protocolArtifacts() throws Exception {
+    //     Set<String> artifacts = new LinkedHashSet<>();
+    //     JSONArray protocols = this.protocols();
+    //     for (int i = 0; i < protocols.size(); i++) {
+    //         this.collect(artifacts, protocols.getJSONObject(i).getString("maven"));
+    //     }
+    //     return artifacts;
+    // }
 
     /**
-     * 清单里的全部协议类库坐标（主制品 + libraries），去掉版本与占位符。
+     * 清单里的全部协议类库坐标（主制品 + libraries + 版本级 versionLibraries），去掉版本与占位符。
      *
      * @return {@code groupId:artifactId} 集合
      */
@@ -111,6 +154,16 @@ public class ProtocolLibraryClasspathTest {
             if (declared != null) {
                 for (int j = 0; j < declared.size(); j++) {
                     this.collect(libraries, declared.getString(j));
+                }
+            }
+            // 按版本覆盖的清单也是协议类库的一部分：它同样由驱动包提供，发行包必须排除
+            JSONObject scoped = protocol.getJSONObject("versionLibraries");
+            if (scoped != null) {
+                for (String version : scoped.keySet()) {
+                    JSONArray items = scoped.getJSONArray(version);
+                    for (int j = 0; items != null && j < items.size(); j++) {
+                        this.collect(libraries, items.getString(j));
+                    }
                 }
             }
         }

@@ -9,10 +9,19 @@ import cn.oyzh.fx.db.driver.JdbcDriver;
 import cn.oyzh.fx.db.driver.JdbcDriverVersion;
 
 /**
- * 已安装驱动版本行：驱动页「列表」里展示一个驱动的全部已安装版本。
+ * 驱动版本行：驱动页「列表」里展示一个驱动的各个版本。
  *
- * <p>JDBC 与协议驱动共用这一行，操作（打开 / 验证 / 移除）按种类分流；
- * 协议驱动的版本目录由 {@link ShellProtocolDriverRegistry} 提供。</p>
+ * <p>JDBC 与协议驱动共用这一行，操作（设为默认 / 打开 / 验证 / 移除）按种类分流；</p>
+ *
+ * <ul>
+ *   <li><b>JDBC</b>：只列已安装的版本——每套 jar 独立加载，装没装是「能不能用」，
+ *       挑版本在连接时也能做。</li>
+ *   <li><b>协议</b>：把清单声明的版本全列出来（装没装都列）。类库一次只接得一套，
+ *       「从几个版本里选一个」才是用户真正要做的决定，只列已安装的反而把选择藏起来了。</li>
+ * </ul>
+ *
+ * <p>「默认」的含义也按种类分：协议是真正接进应用类路径的那一套，JDBC 是没指定版本的
+ * 连接默认用哪一个。</p>
  *
  * @author oyzh
  * @since 2026-11-29
@@ -33,23 +42,37 @@ public class ShellDriverVersionItem {
     private final ShellProtocolDriverRegistry.ExternalVersion external;
 
     /**
-     * 是否当前生效的版本（协议驱动专用）。
+     * 是否当前生效的版本。
+     *
+     * <p>协议驱动是「接进应用类路径的那一个」，JDBC 是「没指定版本的连接默认用哪一个」。</p>
      */
     private final boolean defaultVersion;
 
     /**
-     * 构造ShellDriverVersionItem实例
+     * 构造ShellDriverVersionItem实例（JDBC 版本行，非默认）
      *
-     * @param driver 参数
+     * @param driver  参数
      * @param version 版本
      */
     public ShellDriverVersionItem(JdbcDriver driver, JdbcDriverVersion version) {
+        this(driver, version, false);
+    }
+
+    /**
+     * 构造 JDBC 版本行。
+     *
+     * @param driver         参数
+     * @param version        版本
+     * @param defaultVersion 是否默认版本
+     */
+    public ShellDriverVersionItem(JdbcDriver driver, JdbcDriverVersion version,
+                                  boolean defaultVersion) {
         this.driver = driver;
         this.version = version;
         this.driverPackage = null;
         this.declaredVersion = null;
         this.external = null;
-        this.defaultVersion = false;
+        this.defaultVersion = defaultVersion;
     }
 
     /**
@@ -66,8 +89,8 @@ public class ShellDriverVersionItem {
     /**
      * 构造协议驱动版本行。
      *
-     * <p>协议驱动的版本由清单声明，装没装都要列出来让用户挑：没装的点「设为默认」会先下载，
-     * 这样「选三个版本里的哪一个」在一个页面里就能完成，不用先去安装页再回来切。</p>
+     * <p>协议驱动的版本由清单声明，装没装都列出来让用户挑：没装的先到安装页装好，再回来选
+     * 哪一个生效。这样「从几个版本里选一个」在一个页面里就能完成，不用去猜清单里有哪些版本。</p>
      *
      * @param driverPackage  协议驱动
      * @param declaredVersion 清单声明的版本号
@@ -152,16 +175,22 @@ public class ShellDriverVersionItem {
     /**
      * 是否已安装。
      *
+     * <p>协议驱动按版本目录判断（清单声明的版本可能还没装）；JDBC 版本行只列已安装的版本，
+     * 仍按版本自身的 {@code installed} 判定，避免别处复用这一行时误报。</p>
+     *
      * @return 已安装返回 true
      */
     public boolean isInstalled() {
-        return !this.isProtocol() || this.external != null;
+        if (this.isProtocol()) {
+            return this.external != null;
+        }
+        return this.version != null && this.version.isInstalled();
     }
 
     /**
-     * 是否当前生效的版本（协议驱动专用）。
+     * 是否默认版本（协议驱动是生效的那一套，JDBC 是连接默认用哪一个）。
      *
-     * @return 生效版本返回 true
+     * @return 默认版本返回 true
      */
     public boolean isDefault() {
         return this.defaultVersion;
@@ -240,7 +269,7 @@ public class ShellDriverVersionItem {
     }
 
     /**
-     * 获取状态文本：三种情况分开说——当前生效、已安装但不是生效版本、还没装。
+     * 获取状态文本：三种情况分开说——默认、已安装但不是默认、还没装。
      *
      * @return 状态文本
      */

@@ -136,29 +136,60 @@ MongoDB 是唯一需要**三条版本线**的协议。服务端下限被驱动�
 清单声明 `policy: none`（三条线都是合法安装，不做强制比对），由用户按服务端版本选。
 **「按服务端选线」这件事必须能被看见**，否则等于把三条互不兼容的驱动塞给用户自己猜，所以清单里
 用 `targets` 逐条声明服务端范围（`4.7.2 → 2.6+`、`4.11.5 → 3.6+`、`5.16.0 → 4.2+`），
-驱动管理把它显示在三个位置：安装页的版本下拉（`4.7.2  ·  MongoDB 2.6+`）与副标题、
-驱动页的「支持服务端」列、已安装版本列表的「支持服务端」列。
+驱动管理把它显示在安装页的版本下拉（`4.7.2  ·  MongoDB 2.6+`）与副标题、
+版本列表页的「支持服务端」列——驱动主列表不显示，那里一行只讲一个驱动。
 
 需要注意**多版本并存 ≠ 多版本同时生效**：协议驱动的 jar 是在应用启动时接进应用类路径的
-（见 `ShellDriverClassLoaders`），一个进程只接得下一套，所以驱动页「已安装版本」列显示的是
-**当前生效的那一个**，「支持服务端」列显示「生效版本 + 它的范围」（`2.6+ (4.7.2)`）。
+（见 `ShellDriverClassLoaders`），一个进程只接得下一套。所以驱动页把三个版本概念拆成三列：
+「已安装版本」列出装过的全部版本号（zookeeper 装了 3.4 与 3.10 就显示 `3.10.0, 3.4.14`），
+「要求版本」是驱动文件声明的那一个（zookeeper `3.10.0`、mongodb `4.7.2`），
+「默认版本」才是现在实际在用的那一个（协议取生效版本、JDBC 取用户设的默认版本）。
+服务端范围只在版本列表页逐行给出，主列表不占这一列。
 
 生效版本由 `ShellProtocolDriverRegistry#representativeVersion` 判定，顺序是
 **用户指定的默认版本 → 清单策略挑出的版本**：
 
-- 指定方式是在版本列表里点「设为默认」。记录写在驱动根目录的 `protocol-defaults.json`
-  （`{"mongodb":"4.7.2"}`），只动一个文件；删掉该版本目录时记录会一起清掉，
-  记录指向一个没装的版本时回落到清单策略，不让整条协议因为一条记录变得不可用。
-- 版本列表对协议驱动**列出清单声明的全部版本**（装没装都列），状态分「默认 / 已安装 / 未安装」；
-  还没装的版本点「设为默认」会先下载再设，用户不必先去安装页再回来切。
-- 换版本**必然要重启**：jar 一旦被应用加载器定义就固定了，`append` 只增不减，
+- **两种驱动都有「设为默认」**，语义按种类分：协议驱动是「真正接进应用类路径的那一套」，
+  JDBC 驱动是「没指定版本的连接默认用哪一个」。记录都写在驱动根目录的 `driver-defaults.json`
+  （`{"mongodb":"4.7.2","mysql":"8.0.33"}`，键是协议包 id 或 JDBC 驱动 id），只动一个文件；
+  删掉该版本目录时记录会一起清掉，记录指向一个没装的版本时回落到清单策略/已装版本，
+  不让整条协议因为一条记录变得不可用。历史文件名 `protocol-defaults.json` 仍可读，改名不丢记录。
+- 版本列表**两类驱动都只列已安装的版本**：还没装的版本由主列表的安装按钮引导，列在这里只会
+  占满未安装的空行。**「设为默认」只对已安装的版本显示**，已经是默认的那个保持同样文案、
+  置灰不可点——同一件事只有一句说法，点不动就说明「正在用它」。
+- **JDBC 换默认版本不重启**：每套 jar 有独立的类加载器，记录只影响之后新开的连接
+  （`ShellDBProviderConfig#apply` 在连接是「自动选择」时按默认版本钉死 driverId + version）；
+  连接本身没钉版本，用户没设过默认时行为不变，仍旧跟清单走。
+- **协议驱动换版本必然要重启**：jar 一旦被应用加载器定义就固定了，`append` 只增不减，
   所以切换后弹窗提示「重启后生效」，**不强制重启**（用户可能正连着别的库）。
+  「换没换」按 `ShellProtocolDriverRegistry#activeVersion(protocol)` 判断（跨驱动线取当前在跑的版本），
+  只看单条线会把跨线切换误判成「版本没变、不用重启」。
 - 安装页装协议驱动也会把它写成默认：装了哪个版本就是要用哪个版本，否则会出现
   「装完重启又变回旧版本」的困惑。只有真的换了一套 jar 时才提示重启（首次安装不需要）。
 
-JDBC 驱动不在这套语义里：它按「驱动 ID + 版本」隔离加载（`Class.forName(name, true, loader)`），
-所以每个连接可以各用一个版本、同时生效，这也是协议驱动做不到的（业务代码编译期就
-`import` 了三方类库，子加载器只会得到两份同名类）。
+**一个协议只接一套类库**：多版本是在同一条驱动声明内部挑一个（`representativeVersion`：
+默认记录 → 清单推荐版本 → 已装最高），启动时 `ShellDriverClassLoaders#appendableDrivers`
+每个协议只接当前驱动线的那一套——接两套等于让先命中者胜。**不是每条候选版本一条驱动线**：
+zookeeper 曾经拆成 `zookeeper` / `zookeeper34` 两条（3.5+ 与 3.4），后来并回一条声明下的
+两个版本（`3.10.0`、`3.4.14`）——类加载器本来就只接得下同一批全限定名，拆成两条除了让
+「设为默认」跨线判重之外没有收益。合并留下的两处兼容：
+
+- 老目录（`zookeeper34-remote-3.4.14`）的元数据标识不是 `zookeeper`，靠「单协议目录 + 该协议
+  只有一条声明」的 loose 匹配接住，用户不用重装；
+- 老默认记录记在 `zookeeper34` 键上，`ShellDriverDefaults#LEGACY_IDS` 兜底读一次，写新记录时
+  顺手清掉旧键。
+
+服务端范围按版本声明在 `targets` 里：`3.10.0 → 3.5+`、`3.4.14 → <3.5`（3.5 以下全部，含 3.4
+及更早的 3.3/3.2——3.4 客户端没有下限，写 `3.4 ~ <3.5` 会窄报范围）。驱动页一行只显示一个
+范围（未安装 `3.5+`，装了 3.4.14 则 `<3.5`），各已装版本的范围在版本列表页逐行显示。
+
+类库清单可以**按版本覆盖**（`versionLibraries`）：3.10 把 jute 拆成独立制品 `zookeeper-jute`，
+3.4 内联在 `zookeeper` 里、仓库里根本没有 `zookeeper-jute:3.4.14`，所以 3.4 的清单去掉 jute
+（`DriverPackage#librariesFor(version)`，安装器按版本取）。
+
+JDBC 的多版本不在这套「只能生效一套」的约束里：它按「驱动 ID + 版本」隔离加载
+（`Class.forName(name, true, loader)`），每个连接可以各用一个版本、同时生效，这也是协议驱动做不到的
+（业务代码编译期就 `import` 了三方类库，子加载器只会得到两份同名类）。
 
 连不上时由 `ShellMongoDriverCompat` 把 `MongoIncompatibleDriverException` 翻译成提示，
 按异常里的服务端 wire 版本推荐该换哪条线（wire < 6 推 4.7.2，否则推 4.11.5），
@@ -225,11 +256,19 @@ SocketFactory 顶掉自定义工厂，此时抛 `MongoProxyTlsUnsupportedExcepti
    **只汇总「装了但版本对不上」**（`OUTDATED` / `NEWER` / `UNKNOWN_VERSION`）：用户可能根本不使用
    某个协议，把一堆「未安装」弹出来只会造成噪音，未安装留到连接时引导安装。
 2. **驱动页标记与修复**：驱动管理页只有一张表，**列清单里的全部驱动**（JDBC 版本线 + 协议声明，
-   未安装也占一行），列出 名称 / 协议标签 / 已安装版本 / 要求版本 / 驱动类 / 来源 / 状态 / 操作。
-   「已安装版本」是扫描到的全部版本号（逗号分隔），「要求版本」是清单声明的版本；两者一比得到
-   已安装 / 未安装 / 需升级（`ShellDriverUnifiedStatusTableColumn` 分色）。
+   未安装也占一行），列出 协议标签 / 已安装版本 / 要求版本 / 默认版本 / 驱动类 / 来源 / 状态 / 操作。
+   列表里**不再有「名称」列**：同一个驱动的不同版本线叫法不一样（MySQL 5.x 与 6+），名称放在
+   版本列表页按具体版本显示，列表页靠协议标签 + 驱动类区分。
+   「已安装版本」是扫描到的全部版本号（逗号分隔，从高到低），「要求版本」是驱动文件声明的**那一个**
+   （zookeeper `3.10.0`、mongodb `4.7.2`；备选版本在版本列表页挑），「默认版本」是现在实际会被
+   使用的那一个（协议 = 生效版本，JDBC = 用户设的版本，没有则 `--`）。要求版本与已安装版本一比得到
+   已安装 / 未安装 / 需升级（`ShellDriverUnifiedStatusTableColumn` 分色）。备选版本也参与搜索
+   （`ShellDriverItem#getDeclaredVersions`），列表只显示一个版本不等于搜不到另一个。
+   八列的 `prefWidth` 合计受窗口预设宽约束：不超过 `realWidth - 左右内边距 44 - 边框与竖向滚动条 18`，
+   否则表格底部出现横向滚动条；反过来也不能合计太小，否则右侧留下大片空白看着像「操作列太宽」
+   （`ShellDriverFxmlTest` 有上下界断言）。
    操作列两个按钮：**安装 / 升级**（未安装是安装，版本与清单不一致是升级）与**列表**
-   （`ShellDriverVersionController`：该驱动已安装的每个版本一行，在那里打开 / 验证 / 移除）。
+   （`ShellDriverVersionController`：该驱动的每个版本一行，在那里设为默认 / 打开 / 验证 / 移除）。
    两个按钮都不按状态置灰：装过也能再点安装（重装、换版本由用户自己把控），一个版本都没装
    也能打开列表（空表 + 占位提示，本身就是结论）；只有不能再从仓库下载的驱动（本地导入的
    自定义驱动）才禁用安装。
@@ -373,8 +412,11 @@ jar，JDK 21 起动态加载 agent 默认也被禁，所以「开发态先缺类
 改回 `compile` 时 `BOOT-INF/lib` 清单没有变化；随后把纯协议传递依赖也写进 `<excludes>`，
 包体从 125 个 jar 降到 108 个（gson、kotlin-stdlib、jackson 等被打包模块复用的库保留）。
 
-`ProtocolLibraryClasspathTest` 把这两条锁住：清单（`drivers.json`）里的协议主制品在 pom 里
-不能是 `provided`，且主制品与全部 `libraries` 都必须出现在 `excludes` 里。
+`ProtocolLibraryClasspathTest` 把这两条锁住：清单（`drivers.json`）里的协议主制品必须在构建类路径上可见
+（直接声明在 easyshell pom 的按 scope 判断、不能是 `provided`；未直接声明的如官方 zk 由 compile 的
+`base-zookeeper` 传递提供，则实际加载一次 `driverClass` 确认），且主制品与全部 `libraries` 都必须出现在
+`excludes` 里。判断口径是「类在不在构建类路径上」，不是「写没写在 easyshell 的 pom 里」——
+后者会把靠传递依赖的 zk 误报成缺依赖。
 
 ### 6.2 jar 怎么进入类加载器
 
@@ -438,6 +480,30 @@ guava **保留**：s3 的 minio 运行时要用它，且 s3 驱动清单没声�
 （剥离注释后判断，整段保留的旧代码不误判）、原生状态映射、原生 API 可用。
 端到端探针起本地 `ZooKeeperServerMain`，验证了连接、递归建父、CRUD、ACL、sync、递归删除全链路。
 
+### 6.4 zk 类库外置（驱动目录提供，两个可选版本）
+
+切回原生 API 之后，`base-zookeeper` 一度是整份 ZooKeeper 源码副本（328 类 / 897 KB），
+等于应用里养着一份「我们自己的 zk」。这一轮把它缩成**只剩私有补丁**（46 类 / 70 KB），
+官方类库改由驱动目录提供（清单 `zookeeper` 声明，`3.10.0` 与 `3.4.14` 两个版本）：
+
+- 保留的类分两类：①私有补丁 `ZkCompatSupport`（3.9+ 客户端连 3.4 服务端时的
+  `create(CONTAINER)` / `getConfig` / `addWatch` / `getAllChildrenNumber` 拦截）、
+  `ShellZKClientCnxnSocketNIO`（代理 socket 的薄补丁，继承官方 NIO 实现）；
+  ②3.10 里没有、业务代码仍在用的类（`cli/**`、`ZKClientConfig`、`X509Exception`、
+  `ClientInfo` 与 jute 的 Csv/Xml 归档）。
+- 补丁类按「两版都能跑」写：`ZKClientConfig` 同时提供 3.10 的 `getLong` /
+  `isShuffleDnsResponseEnabled` 与 3.4 用到的旧方法，jute 归档补 `getDataSize()`；
+  `ReconfigCommand` 的 `parseDynamicConfig` / `reconfig` 用反射适配两版签名。
+- 应用类路径优先于驱动 jar，所以这些同名类在两版客户端下都由 base-zookeeper 提供，
+  切换版本只换 `org.apache.zookeeper` 的其余部分（`ZooKeeper`/`ClientCnxn`/jute 等）。
+- 同版本要求：`org.apache.zookeeper:zookeeper` 与 `zookeeper-jute`（仅 3.10）都按
+  `{version}` 占位取；jute 只在 3.10 的清单里出现（见 §驱动清单的 `versionLibraries`）。
+- 官方 zk 由 `base-zookeeper` 以 compile 传递进 easyshell 的构建类路径，easyshell pom 不再重复声明
+  （避免版本号与 base 的 `${zookeeper.version}` 漂移）。
+- 守卫：`ProtocolLibraryClasspathTest` 钉住「清单里声明的类库在构建类路径上可见、不能是 `provided`
+  （开发态 IDE 直跑要靠构建类路径）、且必须被发行包 excludes」；`ZkOfficialDriverCompatTest`
+  在 3.4.14 / 最新版 Docker 服务端上验证补丁层可用。
+
 ## 7. 验证
 
 - `base/base-common`：`DriverVersionCheckTest`（11 项）覆盖策略、结论、未安装、版本比较、协议绑定。
@@ -447,21 +513,29 @@ guava **保留**：s3 的 minio 运行时要用它，且 s3 驱动清单没声�
 - 真实下载验证：`commons-net:commons-net:3.13.0` 落到
   `lib/commons-net/commons-net/3.13.0/commons-net-3.13.0.jar`，包目录只有 `meta.json`；
   二次安装 `reused=1, downloaded=0`。
-- `easyshell`：`ShellProtocolDriverTest`（12 项）覆盖「每个外部协议都有声明」「共用 jar 的协议各自声明」
+- `easyshell`：`ShellProtocolDriverTest`（14 项）覆盖「每个外部协议都有声明」「共用 jar 的协议各自声明」
   「S3 与 HTTP 各用自己声明的 okhttp」「HTTP 带 Brotli 解压库」「声明版本必须等于运行期链接版本」
   「每个协议都能出结论」「与 JDBC 共用目录布局」「协议类库留在构建类路径上」
-  「严格模式忽略构建类路径」「MongoDB 的 sync/core/bson 由清单声明」；
-  `ProtocolLibraryClasspathTest`（2 项）是 pom/清单的一致性守卫：协议主制品不得写 `provided`，
+  「严格模式忽略构建类路径」「MongoDB 的 sync/core/bson 由清单声明」
+  「zk 一条线两个版本、各自声明服务端范围」「zk 的 jute 只随 3.10 安装」；
+  `ProtocolLibraryClasspathTest`（2 项）是 pom/清单的一致性守卫：协议主制品在构建类路径上可见
+  （直接声明的不得写 `provided`，靠 base 模块传递的按 `driverClass` 实际加载判断），
   且主制品与全部 `libraries` 都必须出现在 `excludes` 里；
-  `ShellProtocolDriverRegistryTest`（12 项）覆盖安装识别、版本偏低、元数据只认 `protocols`、JDBC 目录不误认、
-  多版本并存与按版本移除、拒绝未声明版本、移除只删目录并保留共享 jar，以及
+  `ShellProtocolDriverRegistryTest`（15 项）覆盖安装识别、版本偏低、元数据只认 `protocols`、JDBC 目录不误认、
+  多版本并存与按版本移除、拒绝未声明版本、移除只删目录并保留共享 jar，
   「mongodb 三条线都装好后，默认版本决定实际接哪一套 jar（切换后 `versionDir` 跟着变、
-  删掉默认版本会清记录并回落）」；
+  删掉默认版本会清记录并回落）」，以及「zk 一条线两个版本只有一个生效（只接一套 jar、设默认后生效版本跟着换）」
+  和「合并前装下的 `zookeeper34` 目录仍被这条线认作 3.4.14」；
   `ShellJdbcDriverCoreTest`（24 项）、`Db2DriverManifestTest`（5 项）、`ShellDriverInstallControllerTest`（4 项）、
   `ShellDriverFxmlTest`（2 项）、`ShellDriverClassLoadersTest`（10 项：默认版本优先于清单声明与更高版本、
   默认版本缺失回落、删默认版本清记录、按 `files` 解析 jar、老格式目录回落、未安装无 jar、自检能识别假 jar）、
-  `ShellProtocolDriverDefaultsTest`（4 项：读写、只清指定协议、损坏文件不影响可用性、空入参不 NPE）、
-  `ShellDriverVersionItemTest`（4 项：未安装也列出声明版本、已安装非默认、默认标记、未声明版本不编范围）通过。
+  `ShellDriverDefaultsTest`（6 项：读写、只清指定驱动、损坏文件不影响可用性、历史文件名仍可读、空入参不 NPE、
+  合并后的驱动线仍读得出旧标识的记录）、
+  `ShellJdbcDriverDefaultsTest`（3 项：默认版本跟随记录、记录指向未装版本不算数、空类型/空列表不炸）、
+  `ShellDriverItemTest`（7 项：JDBC 驱动级范围、协议未安装时按推荐版本报范围、要求版本只显示推荐的那一个、
+  装了显示生效版本的范围、三列版本各说各事、JDBC 默认版本独立显示、清单逐版本声明范围）、
+  `ShellDriverVersionItemTest`（5 项：未安装也列出声明版本、已安装非默认、默认标记、未声明版本不编范围、
+  JDBC 版本行也能标默认）通过。
 - 开发态实测（不带任何 IDE 配置，`mvn dependency:build-classpath -Dmdep.includeScope=runtime`
   拼出的运行类路径）：jedis / minio / smbj / okhttp / brotli / jSerialComm / sardine / commons-net /
   valkey 十个入口类全部可由 `AppClassLoader` 加载，`appendInstalled()` 返回 0（开发态不追加），

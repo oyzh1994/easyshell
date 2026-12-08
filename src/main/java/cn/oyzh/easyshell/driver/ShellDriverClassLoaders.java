@@ -28,7 +28,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>因此这里做的事情是：把某个协议「代表版本」的那套 jar 接进应用类路径。</p>
  *
  * <ul>
- *   <li>版本选择：用户指定的默认版本优先（{@link ShellProtocolDriverDefaults}），没指定才按
+ *   <li>版本选择：用户指定的默认版本优先（{@link ShellDriverDefaults}），没指定才按
  *       清单策略挑（{@link DriverPackages#chooseInstalled}）；多版本并存时也只接一套，
  *       避免同名类先命中者胜的随机性。</li>
  *   <li>jar 来源：版本目录的 {@code meta.json} 里 {@code files} 引用清单
@@ -82,18 +82,44 @@ public final class ShellDriverClassLoaders {
      * <p>启动器新建的类加载器不含用户驱动目录，所以每次启动都要补一次；
      * 补上之后 {@link ShellProtocolDriverGuard} 的连接前校验才判得准。</p>
      *
+     * <p>同一个协议只能接一套类库：多版本是在同一条驱动声明内部挑一个（代表版本），
+     * 真有多条驱动线时也只接当前那条。两条线是同一批全限定名（{@code org.apache.zookeeper.*}），
+     * 接两套等于让先命中者胜，用户设的默认版本就白设了。</p>
+     *
      * @return 本次接进类路径的 jar 数量
      */
     public static int appendInstalled() {
         int count = 0;
         try {
-            for (DriverPackage driverPackage : ShellProtocolDriverRegistry.INSTANCE.drivers()) {
+            for (DriverPackage driverPackage : appendableDrivers(ShellProtocolDriverRegistry.INSTANCE)) {
                 count += append(driverPackage);
             }
         } catch (Exception ex) {
             JulLog.warn("append protocol driver jars at startup failed", ex);
         }
         return count;
+    }
+
+    /**
+     * 启动时要接进应用类路径的驱动声明：每个协议只留当前驱动线。
+     *
+     * @param registry 协议驱动注册表
+     * @return 驱动声明列表
+     */
+    static List<DriverPackage> appendableDrivers(ShellProtocolDriverRegistry registry) {
+        List<DriverPackage> result = new ArrayList<>();
+        if (registry == null) {
+            return result;
+        }
+        for (DriverPackage driverPackage : registry.drivers()) {
+            if (!registry.isActiveLine(driverPackage)) {
+                JulLog.info("protocol driver line skipped (not the active line for its protocol): "
+                        + driverPackage.getId());
+                continue;
+            }
+            result.add(driverPackage);
+        }
+        return result;
     }
 
     /**

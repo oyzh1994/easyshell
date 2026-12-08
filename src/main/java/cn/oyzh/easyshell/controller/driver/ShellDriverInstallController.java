@@ -10,7 +10,6 @@ import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.driver.ShellDriverClassLoaders;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
-import cn.oyzh.easyshell.driver.ShellProtocolDriverDefaults;
 import cn.oyzh.easyshell.driver.ShellProtocolDriverGuard;
 import cn.oyzh.easyshell.driver.ShellProtocolDriverRegistry;
 import cn.oyzh.easyshell.fx.driver.ShellDriverInstallChoice;
@@ -564,8 +563,10 @@ public class ShellDriverInstallController extends StageController {
             version = protocol.getVersion();
         }
         String selectedVersion = version;
-        // 装之前先记下现在生效的版本：装完如果换了一套，必须重启才会真正换过去
-        String previousActive = ShellDriverClassLoaders.activeVersion(protocol);
+        // 装之前先记下现在真正在用的版本：装完如果换了一套，必须重启才会真正换过去
+        // （同协议的多条驱动线共用一个协议，按协议取，不能只看本条线自己装了什么）
+        String previousActive = ShellProtocolDriverRegistry.INSTANCE.activeVersion(
+                protocol.getProtocols().getFirst());
         this.driverCombo.setDisable(true);
         this.versionCombo.setDisable(true);
         this.installButton.setDisable(true);
@@ -593,9 +594,9 @@ public class ShellDriverInstallController extends StageController {
                     JulLog.warn("protocol driver self-check after install: " + check.describe());
                 }
                 // 协议类库一个 JVM 只装得下一套：装了哪个版本，它就是默认要用的那个
-                ShellProtocolDriverDefaults.setVersion(
-                        ShellProtocolDriverRegistry.INSTANCE.driversDir(),
-                        protocol.getId(), installed.version());
+                // （同协议的多条驱动线只留这一条记录，否则重启后又变回另一条线）
+                ShellProtocolDriverRegistry.INSTANCE.setDefaultVersion(protocol,
+                        installed.version());
                 boolean switched = previousActive != null
                         && DriverVersions.compare(previousActive, installed.version()) != 0;
                 FXUtil.runLater(() -> {

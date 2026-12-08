@@ -4,6 +4,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
+import cn.oyzh.easyshell.driver.ShellJdbcDriverDefaults;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.ShellViewFactory;
 import cn.oyzh.fx.db.driver.JdbcDriver;
@@ -165,12 +166,20 @@ public class ShellDriverProviderPane extends FXVBox {
     }
 
     /**
-     * 自动选择使用的版本：当前类型默认驱动线在清单里声明的版本。
+     * 自动选择使用的版本：用户设过默认版本就用它，否则用当前类型默认驱动线在清单里声明的版本。
      *
      * @return 版本号
      */
     private String autoVersion() {
-        for (JdbcDriver driver : ShellJdbcDriverContext.MANAGER.list()) {
+        List<JdbcDriver> drivers = ShellJdbcDriverContext.MANAGER.list();
+        // 「设为默认」是在驱动管理里点的，这里要把结论显示出来，否则用户看不出改没改到
+        JdbcDriver recorded = ShellJdbcDriverDefaults.defaultDriver(
+                ShellJdbcDriverDefaults.driversDir(), this.type, drivers);
+        JdbcDriverVersion preferred = ShellJdbcDriverDefaults.preferredVersion(recorded);
+        if (preferred != null) {
+            return preferred.getVersion();
+        }
+        for (JdbcDriver driver : drivers) {
             if (this.type != null && this.type.equalsIgnoreCase(driver.getType())
                     && driver.isDefault()) {
                 return driver.version();

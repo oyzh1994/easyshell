@@ -6,12 +6,14 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.driver.ShellDriverClassLoaders;
 import cn.oyzh.easyshell.driver.ShellDriverItem;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
+import cn.oyzh.easyshell.driver.ShellJdbcDriverDefaults;
 import cn.oyzh.easyshell.driver.ShellProtocolDriverRegistry;
 import cn.oyzh.easyshell.fx.driver.ShellDriverActionTableColumn;
 import cn.oyzh.easyshell.fx.driver.ShellDriverUnifiedTableView;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.driver.JdbcDriver;
 import cn.oyzh.fx.db.driver.JdbcDriverManager;
+import cn.oyzh.fx.db.driver.JdbcDriverVersion;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controls.button.FXButton;
@@ -35,8 +37,8 @@ import java.util.function.Consumer;
 /**
  * 驱动管理页：JDBC 驱动与各协议驱动在同一张列表里管理。
  *
- * <p>列表列出清单里的全部驱动（不是只列已安装的），每行给出已安装的全部版本
- * 与清单要求的版本，状态直接落在已安装 / 未安装 / 需升级三档上。行内两个动作：
+ * <p>列表列出清单里的全部驱动（不是只列已安装的），每行给出已安装的全部版本、
+ * 清单要求的版本与当前默认版本，状态直接落在已安装 / 未安装 / 需升级三档上。行内两个动作：
  * 安装或升级（装清单声明的那个版本）、列表（看已安装版本，在那里打开 / 验证 / 移除）。</p>
  *
  * @author oyzh
@@ -119,7 +121,9 @@ public class ShellDriverController extends StageController {
     private void refresh() {
         List<ShellDriverItem> items = new ArrayList<>();
         for (JdbcDriver driver : this.driverManager.list()) {
-            items.add(ShellDriverItem.of(driver));
+            JdbcDriverVersion preferred = ShellJdbcDriverDefaults.preferredVersion(driver);
+            items.add(ShellDriverItem.of(driver,
+                    preferred == null ? null : preferred.displayVersion()));
         }
         ShellProtocolDriverRegistry registry = ShellProtocolDriverRegistry.INSTANCE;
         for (DriverPackage driverPackage : registry.drivers()) {
@@ -132,7 +136,8 @@ public class ShellDriverController extends StageController {
             String source = versions.isEmpty() ? null
                     : ShellProtocolDriverRegistry.sourceOf(registry.installedVersion(driverPackage));
             items.add(ShellDriverItem.of(driverPackage, registry.check(driverPackage),
-                    values, source, ShellDriverClassLoaders.activeVersion(driverPackage)));
+                    values, source, ShellDriverClassLoaders.activeVersion(driverPackage),
+                    registry.representativeVersion(driverPackage)));
         }
         // 数据库驱动在前、协议驱动在后，同组内按类型与名称排序
         items.sort(Comparator.comparing(ShellDriverItem::getSortKey,
@@ -197,6 +202,8 @@ public class ShellDriverController extends StageController {
                             || contains(item.getName(), lower)
                             || contains(item.getInstalledText(), lower)
                             || contains(item.getRequiredText(), lower)
+                            || item.getDeclaredVersions().stream()
+                            .anyMatch(version -> contains(version, lower))
                             || contains(item.getDriverClass(), lower)
                             || contains(item.getMaven(), lower)
                             || item.getTags().stream().anyMatch(tag -> contains(tag, lower))

@@ -32,14 +32,88 @@ public class ShellDriverItemTest {
     }
 
     /**
-     * 协议驱动未安装时没有生效版本，范围列留空。
+     * 协议驱动还没装时，按清单推荐的版本报服务端范围。
+     *
+     * <p>一行一个驱动，范围也只讲一个版本：装了就是生效版本的，没装就是推荐版本的。
+     * 其余版本能连什么服务端在版本列表里逐行给出，不在列表页把所有版本拼成一列。</p>
      */
     @Test
-    public void protocolItemWithoutInstallationHasNoRange() {
+    public void protocolItemShowsRecommendedVersionRangeBeforeInstall() {
         DriverPackage mongodb = ShellProtocolDriverRegistry.INSTANCE.findByProtocol("mongodb");
         Assert.assertNotNull(mongodb);
-        ShellDriverItem item = ShellDriverItem.of(mongodb, null, List.of(), "remote");
-        Assert.assertEquals("", item.getServerRangeText());
+        ShellDriverItem mongodbItem = ShellDriverItem.of(mongodb, null, List.of(), "remote");
+        Assert.assertEquals("2.6+", mongodbItem.getServerRangeText());
+        Assert.assertEquals("4.7.2", mongodbItem.getRequiredText());
+
+        DriverPackage zookeeper = ShellProtocolDriverRegistry.INSTANCE.findByProtocol("zookeeper");
+        Assert.assertNotNull(zookeeper);
+        ShellDriverItem zookeeperItem = ShellDriverItem.of(zookeeper, null, List.of(), "remote");
+        Assert.assertEquals("3.5+", zookeeperItem.getServerRangeText());
+        Assert.assertEquals("3.10.0", zookeeperItem.getRequiredText());
+    }
+
+    /**
+     * 要求版本只有一个值：清单推荐的版本。
+     *
+     * <p>声明了多个版本不等于「要求多个版本」。rlogin / webdav / zookeeper 这类驱动声明的
+     * 备选版本是并列的可选线，建议的只有一个（zookeeper 3.10.0、telnet 3.13.0）。</p>
+     */
+    @Test
+    public void requiredTextIsTheRecommendedVersionOnly() {
+        for (String protocol : List.of("telnet", "rlogin", "rsh", "ftp", "webdav", "smb", "serial")) {
+            DriverPackage driverPackage = ShellProtocolDriverRegistry.INSTANCE.findByProtocol(protocol);
+            Assert.assertNotNull(protocol, driverPackage);
+            Assert.assertTrue(protocol + " 应该声明多个版本", driverPackage.isMultiVersion());
+            Assert.assertEquals(protocol, driverPackage.getVersion(),
+                    ShellDriverItem.of(driverPackage, null, List.of(), "remote").getRequiredText());
+        }
+    }
+
+    /**
+     * 装了有生效版本时显示那一个版本的范围。
+     */
+    @Test
+    public void protocolItemShowsActiveVersionRangeOnly() {
+        DriverPackage zookeeper = ShellProtocolDriverRegistry.INSTANCE.findByProtocol("zookeeper");
+        Assert.assertNotNull(zookeeper);
+        // 装了 3.4.14 就显示它能连的服务端，不再是推荐版本的 3.5+
+        ShellDriverItem item = ShellDriverItem.of(zookeeper, null, List.of("3.4.14"), "remote", "3.4.14");
+        Assert.assertEquals("<3.5", item.getServerRangeText());
+        // 要求版本不跟着变：推荐版本是 3.10.0，用户选了备选版本不代表要求变了
+        Assert.assertEquals("3.10.0", item.getRequiredText());
+        Assert.assertEquals("3.4.14", item.getInstalledText());
+    }
+
+    /**
+     * 三列各说各事：已安装版本列列出装过的全部版本，要求版本是清单声明的那一个，
+     * 默认版本是当前实际生效的那一个（协议驱动换它要重启）。
+     */
+    @Test
+    public void installedRequiredAndDefaultVersionsAreIndependent() {
+        DriverPackage zookeeper = ShellProtocolDriverRegistry.INSTANCE.findByProtocol("zookeeper");
+        Assert.assertNotNull(zookeeper);
+        // 3.4.14 与 3.10.0 都装着，但默认用的是 3.4.14
+        ShellDriverItem item = ShellDriverItem.of(zookeeper, null,
+                List.of("3.10.0", "3.4.14"), "remote", "3.4.14", "3.4.14");
+        Assert.assertEquals("3.10.0, 3.4.14", item.getInstalledText());
+        Assert.assertEquals("3.10.0", item.getRequiredText());
+        Assert.assertEquals("3.4.14", item.getDefaultVersionText());
+
+        // 没指定默认版本时留空，不与要求版本混为一谈
+        ShellDriverItem noDefault = ShellDriverItem.of(zookeeper, null,
+                List.of("3.10.0"), "remote", "3.10.0", null);
+        Assert.assertEquals("--", noDefault.getDefaultVersionText());
+    }
+
+    /**
+     * JDBC 默认版本只影响没显式选版本的连接，与已安装列表互不影响。
+     */
+    @Test
+    public void jdbcDefaultVersionIsShownIndependently() {
+        JdbcDriver driver = new JdbcDriver();
+        Assert.assertEquals("--", ShellDriverItem.of(driver).getDefaultVersionText());
+        Assert.assertEquals("8.0.33",
+                ShellDriverItem.of(driver, "8.0.33").getDefaultVersionText());
     }
 
     /**

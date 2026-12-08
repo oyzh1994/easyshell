@@ -1,7 +1,11 @@
 package cn.oyzh.easyshell.db;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.driver.ShellJdbcDriverDefaults;
 import cn.oyzh.fx.db.conn.DBConnConfig;
+import cn.oyzh.fx.db.driver.JdbcDriver;
+import cn.oyzh.fx.db.driver.JdbcDriverVersion;
 
 /**
  * 将连接上的 JDBC Provider 选择同步到连接配置。
@@ -71,17 +75,32 @@ public final class ShellDBProviderConfig {
     /**
      * 应用
      *
-     * @param config 配置
+     * @param config  配置
      * @param connect 参数
-     * @param type 类型
+     * @param type    类型
      */
     public static void apply(DBConnConfig config, ShellConnect connect, String type) {
         config.setType(type);
         if (connect == null) {
             return;
         }
-        config.setDriverId(driverId(connect));
-        config.setDriverVersion(driverVersion(connect));
-        config.setDriverSource(driverSource(connect));
+        String driverId = driverId(connect);
+        String version = driverVersion(connect);
+        String source = driverSource(connect);
+        if (StringUtil.isBlank(driverId)) {
+            // 连接跟着「自动选择」走。用户没指定过默认版本就留给 fx-db 按清单挑版本
+            // （应用升级后不用回头改连接）；指定过就按默认版本钉死——JDBC 每套 jar 有独立的
+            // 类加载器，这里钉一下，下一次连接就换过去了，不用重启。
+            JdbcDriver driver = ShellJdbcDriverDefaults.defaultDriver(type);
+            JdbcDriverVersion preferred = ShellJdbcDriverDefaults.preferredVersion(driver);
+            if (preferred != null) {
+                driverId = driver.getId();
+                version = preferred.getVersion();
+                source = preferred.getSource();
+            }
+        }
+        config.setDriverId(driverId);
+        config.setDriverVersion(version);
+        config.setDriverSource(source);
     }
 }

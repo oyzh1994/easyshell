@@ -340,7 +340,7 @@ public class ShellProtocolDriverRegistryTest {
         Assert.assertEquals("5.16.0", registry.representativeVersion(mongodb));
 
         // 切到老服务端那条线：目录换成 4.7.2，另外两条仍留在驱动目录里备用
-        ShellProtocolDriverDefaults.setVersion(drivers, "mongodb", "4.7.2");
+        ShellDriverDefaults.setVersion(drivers, "mongodb", "4.7.2");
         Assert.assertEquals("4.7.2", registry.representativeVersion(mongodb));
         Assert.assertEquals("4.7.2", ShellDriverClassLoaders.activeVersion(registry, mongodb));
         Path dir = ShellDriverClassLoaders.versionDir(registry, mongodb);
@@ -349,7 +349,7 @@ public class ShellProtocolDriverRegistryTest {
         Assert.assertEquals(3, registry.installedVersions(mongodb).size());
 
         // 再切到有官方代理的那条线，生效目录跟着变
-        ShellProtocolDriverDefaults.setVersion(drivers, "mongodb", "4.11.5");
+        ShellDriverDefaults.setVersion(drivers, "mongodb", "4.11.5");
         Assert.assertEquals("4.11.5", ShellDriverClassLoaders.activeVersion(registry, mongodb));
         Path compat = ShellDriverClassLoaders.versionDir(registry, mongodb);
         Assert.assertNotNull(compat);
@@ -360,5 +360,115 @@ public class ShellProtocolDriverRegistryTest {
                 registry.installedVersion(mongodb).dir().resolve("meta.json"), StandardCharsets.UTF_8);
         Assert.assertTrue(legacyMeta.contains("mongodb-driver-sync-4.11.5.jar"));
         Assert.assertFalse(legacyMeta.contains("mongodb-driver-sync-4.7.2.jar"));
+    }
+
+    /**
+     * zookeeper 是一条驱动线两个版本：装了几个版本，也只有一个真正生效。
+     *
+     * <p>3.10.0 与 3.4.14 是同一批全限定名（{@code org.apache.zookeeper.*}），类加载器只接得下
+     * 一套，所以「装了两个版本」对用户没有意义，有意义的是「现在用的是哪一个」：默认记录优先，
+     * 没设过就按清单推荐版本，再没有才取最高。换版本要重启，判据是 {@code activeVersion(protocol)}。</p>
+     */
+    @Test
+    public void zookeeperKeepsSingleActiveVersion() throws Exception {
+        Path drivers = Files.createTempDirectory("easyshell-drivers-");
+        DriverPackage zookeeper = ShellProtocolDriverRegistry.INSTANCE.findById("zookeeper");
+        Assert.assertNotNull(zookeeper);
+        Assert.assertNull("3.4 已合并进同一条驱动线",
+                ShellProtocolDriverRegistry.INSTANCE.findById("zookeeper34"));
+
+        // 只装 3.4.14：没得挑，生效的就是它
+        DriverPackageInstaller.install(drivers, null, List.of(), zookeeper, "3.4.14",
+                null, new LocalFetcher());
+        ShellProtocolDriverRegistry registry = new ShellProtocolDriverRegistry(drivers);
+        Assert.assertEquals(List.of("3.4.14"), installed(zookeeper, registry));
+        Assert.assertEquals("3.4.14", registry.activeVersion("zookeeper"));
+        Assert.assertEquals(List.of("zookeeper"),
+                zookeeperLines(ShellDriverClassLoaders.appendableDrivers(registry)));
+
+        // 再装 3.10.0：清单推荐版本优先，接入类路径的仍只有一套
+        DriverPackageInstaller.install(drivers, null, List.of(), zookeeper, "3.10.0",
+                null, new LocalFetcher());
+        Assert.assertEquals(List.of("3.10.0", "3.4.14"), installed(zookeeper, registry));
+        Assert.assertEquals("3.10.0", registry.activeVersion("zookeeper"));
+        Assert.assertEquals(1, zookeeperLines(ShellDriverClassLoaders.appendableDrivers(registry)).size());
+
+        // 把 3.4 设为默认：记录写在这条驱动线上，生效版本跟着换
+        registry.setDefaultVersion(zookeeper, "3.4.14");
+        Assert.assertEquals("3.4.14", ShellDriverDefaults.versionOf(drivers, "zookeeper"));
+        Assert.assertEquals("3.4.14", registry.activeVersion("zookeeper"));
+    }
+
+    /**
+     * 合并前装下的 {@code zookeeper34} 目录，合并后仍算作这条驱动线的 3.4.14。
+     *
+     * <p>老目录里的元数据标识是 {@code zookeeper34}，按新标识精确匹配不到；但同一协议只剩一条
+     * 声明时按协议认领是安全的，所以这里走 loose 匹配接住它，用户不用重新装一遍。</p>
+     */
+    @Test
+    public void legacySplitDirectoryIsAdoptedByMergedLine() throws Exception {
+        Path drivers = Files.createTempDirectory("easyshell-drivers-");
+        DriverPackage zookeeper = ShellProtocolDriverRegistry.INSTANCE.findById("zookeeper");
+        Assert.assertNotNull(zookeeper);
+
+        // 造一条合并前的 3.4 驱动线，只用它装目录
+        DriverPackage legacy = new DriverPackage();
+        legacy.setId("zookeeper34");
+        legacy.setProtocols(List.of("zookeeper"));
+        legacy.setVersion("3.4.14");
+        legacy.setMaven("org.apache.zookeeper:zookeeper:{version}");
+        legacy.setDependencyMode(DriverDefinition.DEPENDENCY_MODE_DECLARED);
+        legacy.setLibraries(List.of("org.apache.zookeeper:zookeeper:{version}"));
+        DriverPackageInstaller.install(drivers, null, List.of(), legacy, "3.4.14",
+                null, new LocalFetcher());
+
+        ShellProtocolDriverRegistry registry = new ShellProtocolDriverRegistry(drivers);
+        Assert.assertEquals(List.of("3.4.14"), installed(zookeeper, registry));
+        Assert.assertEquals("3.4.14", registry.activeVersion("zookeeper"));
+    }
+
+    /**
+     * 历史连接的 {@code ZK} 类型必须能查到 zookeeper 驱动声明，否则连接守卫放行、
+     * 发行包里没有 zk 类会抛 {@code NoClassDefFoundError}。
+     *
+     * <p>{@code ZOOKEEPER} 类型一直正常，这条锁的是旧数据里并存的类型。</p>
+     */
+    @Test
+    public void legacyZKTypeFindsZookeeperDriver() {
+        ShellProtocolDriverRegistry registry = ShellProtocolDriverRegistry.INSTANCE;
+        Assert.assertNotNull(registry.checkByProtocol("ZK"));
+        Assert.assertNotNull(registry.checkByProtocol("zk"));
+        Assert.assertNotNull(registry.checkByProtocol("Zookeeper"));
+        Assert.assertEquals("zookeeper", registry.checkByProtocol("ZK").driverId());
+        // activeDriver 收的是已归一的协议标识；守卫里传的 key 也是 protocolOf 之后的值
+        Assert.assertNotNull(registry.activeDriver(ShellProtocolDriverRegistry.protocolOf("ZK")));
+        Assert.assertEquals("zookeeper",
+                registry.activeDriver(ShellProtocolDriverRegistry.protocolOf("ZK")).getId());
+    }
+
+    /**
+     * 已安装版本号列表。
+     *
+     * @param driverPackage 协议驱动
+     * @param registry      注册表
+     * @return 版本号，按版本从高到低
+     */
+    private static List<String> installed(DriverPackage driverPackage,
+                                          ShellProtocolDriverRegistry registry) {
+        return registry.installedVersions(driverPackage).stream()
+                .map(ShellProtocolDriverRegistry.ExternalVersion::version).toList();
+    }
+
+    /**
+     * 从待接入列表里挑出绑定 zookeeper 协议的条目。
+     *
+     * <p>其余协议本来就只有一条声明，混在一起断言个数没有意义，这里只看同协议的多条线。</p>
+     *
+     * @param packages 待接入的驱动声明
+     * @return 绑定 zookeeper 协议的驱动标识
+     */
+    private static List<String> zookeeperLines(List<DriverPackage> packages) {
+        return packages.stream().filter(driverPackage -> driverPackage.binds("zookeeper"))
+                .map(DriverPackage::getId).toList();
     }
 }

@@ -70,20 +70,37 @@ public class ShellDriverFxmlTest {
                 assertTrue(tableViewValue instanceof ShellDriverUnifiedTableView);
                 // JDBC 与协议驱动共用一张表，不再拆成两张
                 javafx.scene.control.TableView<?> tableView = (javafx.scene.control.TableView<?>) tableViewValue;
-                assertEquals(9, tableView.getColumns().size());
+                // 8 列：协议、已装版本、要求版本、默认版本、驱动类、来源、状态、操作。
+                // 没有「名称」列（同一个驱动线的不同版本叫法不一样，MySQL 5.x 与 6+），
+                // 也没有「支持服务端」列——服务端范围由版本列表页逐版本给出
+                assertEquals(8, tableView.getColumns().size());
                 // 协议列只显示协议标签，厂商只是后端、不再单独占标签
-                assertTrue(tableView.getColumns().get(1) instanceof ShellDriverTagTableColumn);
-                // 第 3、4 列是已安装版本与要求版本，都是普通文本列
+                assertTrue(tableView.getColumns().get(0) instanceof ShellDriverTagTableColumn);
+                // 第 2、3、4 列是已安装版本、要求版本、默认版本，都是普通文本列
+                assertTrue(tableView.getColumns().get(1) instanceof javafx.scene.control.TableColumn);
                 assertTrue(tableView.getColumns().get(2) instanceof javafx.scene.control.TableColumn);
                 assertTrue(tableView.getColumns().get(3) instanceof javafx.scene.control.TableColumn);
-                // 第 5 列是支持的服务端范围：一个协议可以有多条互不兼容的驱动线，
-                // 不标范围用户不知道该装哪条
+                // 第 5 列是驱动类
                 assertTrue(tableView.getColumns().get(4) instanceof javafx.scene.control.TableColumn);
                 // 状态列按已安装 / 未安装 / 需升级上色
-                assertTrue(tableView.getColumns().get(7)
+                assertTrue(tableView.getColumns().get(6)
                         instanceof cn.oyzh.easyshell.fx.driver.ShellDriverUnifiedStatusTableColumn);
                 // 操作列两个动作：安装或升级、已安装版本列表
-                assertTrue(tableView.getColumns().get(8) instanceof ShellDriverActionTableColumn);
+                assertTrue(tableView.getColumns().get(7) instanceof ShellDriverActionTableColumn);
+                // 列宽合计要装得进内容区，否则表格底部出现横向滚动条：
+                // 内容区 = 预设宽 - 左右内边距（22*2）- 表格边框与竖向滚动条（约 18）
+                Region page = (Region) result.getNode();
+                double pageWidth = page.getPrefWidth();
+                assertTrue("页面预设宽没有生效：" + pageWidth, pageWidth > 0);
+                double totalWidth = 0;
+                for (javafx.scene.control.TableColumn<?, ?> column : tableView.getColumns()) {
+                    totalWidth += column.getPrefWidth();
+                }
+                assertTrue("列宽合计 " + totalWidth + " 超出内容区 " + (pageWidth - 44)
+                        + "，会出现横向滚动条", totalWidth <= pageWidth - 44 - 18);
+                // 反过来也不能太窄：剩余空白太大看着就是「操作列很宽」，右侧空一大片
+                assertTrue("列宽合计 " + totalWidth + " 距内容区 " + (pageWidth - 44)
+                        + " 太远，右侧会留大片空白", totalWidth >= pageWidth - 44 - 18 - 80);
                 Field searchField = ShellDriverController.class.getDeclaredField("searchField");
                 searchField.setAccessible(true);
                 assertNotNull(searchField.get(result.getController()));

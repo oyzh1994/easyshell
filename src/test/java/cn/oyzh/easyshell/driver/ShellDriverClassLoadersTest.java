@@ -111,7 +111,7 @@ public class ShellDriverClassLoadersTest {
         Path drivers = Files.createTempDirectory("easyshell-drivers-");
         this.install(drivers, "5.1.0");
         this.install(drivers, "5.2.0");
-        ShellProtocolDriverDefaults.setVersion(drivers, "redis", "5.1.0");
+        ShellDriverDefaults.setVersion(drivers, "redis", "5.1.0");
         ShellProtocolDriverRegistry registry = new ShellProtocolDriverRegistry(drivers);
 
         // 清单要求 5.2.0 且 5.2.0 已装，默认指定了 5.1.0 就接 5.1.0
@@ -130,7 +130,7 @@ public class ShellDriverClassLoadersTest {
         this.install(drivers, "5.1.0");
         this.install(drivers, "5.2.0");
         // 指向一个没装的版本
-        ShellProtocolDriverDefaults.setVersion(drivers, "redis", "5.3.0");
+        ShellDriverDefaults.setVersion(drivers, "redis", "5.3.0");
         ShellProtocolDriverRegistry registry = new ShellProtocolDriverRegistry(drivers);
 
         Assert.assertEquals("5.2.0", ShellDriverClassLoaders.activeVersion(registry, this.redis("5.2.0")));
@@ -144,12 +144,12 @@ public class ShellDriverClassLoadersTest {
         Path drivers = Files.createTempDirectory("easyshell-drivers-");
         this.install(drivers, "5.1.0");
         this.install(drivers, "5.2.0");
-        ShellProtocolDriverDefaults.setVersion(drivers, "redis", "5.1.0");
+        ShellDriverDefaults.setVersion(drivers, "redis", "5.1.0");
         ShellProtocolDriverRegistry registry = new ShellProtocolDriverRegistry(drivers);
 
         Assert.assertTrue(registry.remove(this.redis("5.1.0"), "5.1.0"));
 
-        Assert.assertNull(ShellProtocolDriverDefaults.versionOf(drivers, "redis"));
+        Assert.assertNull(ShellDriverDefaults.versionOf(drivers, "redis"));
         Assert.assertEquals("5.2.0", registry.representativeVersion(this.redis("5.2.0")));
     }
 

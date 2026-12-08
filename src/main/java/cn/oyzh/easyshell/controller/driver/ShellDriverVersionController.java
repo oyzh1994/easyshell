@@ -9,7 +9,7 @@ import cn.oyzh.easyshell.driver.ShellDriverClassLoaders;
 import cn.oyzh.easyshell.driver.ShellDriverItem;
 import cn.oyzh.easyshell.driver.ShellDriverVersionItem;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
-import cn.oyzh.easyshell.driver.ShellProtocolDriverDefaults;
+import cn.oyzh.easyshell.driver.ShellJdbcDriverDefaults;
 import cn.oyzh.easyshell.driver.ShellProtocolDriverGuard;
 import cn.oyzh.easyshell.driver.ShellProtocolDriverRegistry;
 import cn.oyzh.easyshell.fx.driver.ShellDriverInstalledActionTableColumn;
@@ -113,8 +113,9 @@ public class ShellDriverVersionController extends StageController {
     /**
      * 重新加载版本列表。
      *
-     * <p>协议驱动把清单声明的版本全列出来（装没装都列）：一个协议只有一套 jar 能生效，
-     * 「从几个版本里选一个」才是用户真正要做的决定，只列已安装的反而把选择藏起来了。</p>
+     * <p>只列**已安装**的版本：这一页是「已装了哪些、逐版本管理」，还没装的版本
+     * 由主列表的安装按钮引导，列在这里只会占满未安装的空行。协议驱动受类加载器
+     * 限制一个进程只接一套 jar，装哪个版本在主列表/安装页决定。</p>
      */
     private void reload() {
         List<ShellDriverVersionItem> items = new ArrayList<>();
@@ -123,9 +124,12 @@ public class ShellDriverVersionController extends StageController {
                 this.reloadProtocol(items);
             } else {
                 JdbcDriver driver = this.driverItem.getDriver();
+                // 用户指定过默认版本就按它标记，否则跟清单/已装版本走（不显示默认标记）
+                JdbcDriverVersion preferred = ShellJdbcDriverDefaults.preferredVersion(driver);
                 for (JdbcDriverVersion version : driver.getVersions()) {
                     if (version.isInstalled()) {
-                        items.add(new ShellDriverVersionItem(driver, version));
+                        items.add(new ShellDriverVersionItem(driver, version,
+                                preferred != null && preferred == version));
                     }
                 }
             }
@@ -138,7 +142,7 @@ public class ShellDriverVersionController extends StageController {
     }
 
     /**
-     * 组织协议驱动的版本行。
+     * 组织协议驱动的版本行：只列已安装的版本。
      *
      * @param items 结果列表
      */
@@ -147,59 +151,38 @@ public class ShellDriverVersionController extends StageController {
         List<ShellProtocolDriverRegistry.ExternalVersion> installed =
                 ShellProtocolDriverRegistry.INSTANCE.installedVersions(driverPackage);
         String active = ShellDriverClassLoaders.activeVersion(driverPackage);
-        List<String> declared = driverPackage.declaredVersions();
-        if (declared.isEmpty()) {
-            // 清单没声明版本（历史配置）：退回只列已安装的
-            for (ShellProtocolDriverRegistry.ExternalVersion external : installed) {
-                items.add(new ShellDriverVersionItem(driverPackage, external));
-            }
-            return;
-        }
-        for (String version : declared) {
-            ShellProtocolDriverRegistry.ExternalVersion external = find(installed, version);
-            boolean isDefault = active != null && DriverVersions.compare(version, active) == 0;
+        // 同一协议理论上可能拆成多条驱动线，只有当前驱动线才真正生效，
+        // 否则两条线各自报自己的版本，看起来像两个都默认
+        boolean activeLine = ShellProtocolDriverRegistry.INSTANCE.isActiveLine(driverPackage);
+        // 已装版本逐个列出；清单没声明但用户自己导入过的版本也在这里，一样可管理
+        for (ShellProtocolDriverRegistry.ExternalVersion external : installed) {
+            String version = external.version();
+            boolean isDefault = activeLine && active != null
+                    && DriverVersions.compare(version, active) == 0;
             items.add(new ShellDriverVersionItem(driverPackage, version, external, isDefault));
         }
-        // 清单没声明但用户自己导入过的版本也要看得见，否则「移不掉、也选不了」
-        for (ShellProtocolDriverRegistry.ExternalVersion external : installed) {
-            if (findItem(items, external.version()) == null) {
-                items.add(new ShellDriverVersionItem(driverPackage, external));
-            }
-        }
     }
 
-    /**
-     * 在已安装版本里找指定版本。
-     *
-     * @param installed 已安装版本
-     * @param version   版本号
-     * @return 版本目录信息，未安装返回 null
-     */
-    private static ShellProtocolDriverRegistry.ExternalVersion find(
-            List<ShellProtocolDriverRegistry.ExternalVersion> installed, String version) {
-        for (ShellProtocolDriverRegistry.ExternalVersion external : installed) {
-            if (DriverVersions.compare(external.version(), version) == 0) {
-                return external;
-            }
-        }
-        return null;
-    }
-
-    /**
-     * 在版本行里找指定版本。
-     *
-     * @param items   版本行
-     * @param version 版本号
-     * @return 命中返回该行，没有返回 null
-     */
-    private static ShellDriverVersionItem findItem(List<ShellDriverVersionItem> items, String version) {
-        for (ShellDriverVersionItem item : items) {
-            if (DriverVersions.compare(item.getVersionText(), version) == 0) {
-                return item;
-            }
-        }
-        return null;
-    }
+    // 已由 ShellDriverVersionController#reloadProtocol 取代（版本页只列已安装版本，
+    // 不再按清单声明逐个补未装行、也不需要查重），待清理。
+    // private static ShellProtocolDriverRegistry.ExternalVersion find(
+    //         List<ShellProtocolDriverRegistry.ExternalVersion> installed, String version) {
+    //     for (ShellProtocolDriverRegistry.ExternalVersion external : installed) {
+    //         if (DriverVersions.compare(external.version(), version) == 0) {
+    //             return external;
+    //         }
+    //     }
+    //     return null;
+    // }
+    //
+    // private static ShellDriverVersionItem findItem(List<ShellDriverVersionItem> items, String version) {
+    //     for (ShellDriverVersionItem item : items) {
+    //         if (DriverVersions.compare(item.getVersionText(), version) == 0) {
+    //             return item;
+    //         }
+    //     }
+    //     return null;
+    // }
 
     /**
      * 打开版本目录。
@@ -305,74 +288,56 @@ public class ShellDriverVersionController extends StageController {
     }
 
     /**
-     * 把某个版本设为默认（生效）版本。
+     * 把某个版本设为默认。
      *
-     * <p>协议类库是接进应用类路径生效的，一个 JVM 只装得下一套，所以「换版本」等价于
-     * 「换默认 + 重启」。没装的版本先下载，装完再设——用户的心智模型是「我要用这个」，
-     * 不该逼他先去安装页再来这里。</p>
+     * <p>两种驱动的差别只在「什么时候生效」：</p>
+     *
+     * <ul>
+     *   <li><b>JDBC</b>：每套 jar 有自己的类加载器，默认版本只影响之后新开的连接，立刻生效，
+     *       不打断正在用的连接。</li>
+     *   <li><b>协议</b>：类库是接进应用类路径的，一个 JVM 只装得下一套，换版本必须重启才换得
+     *       过来——弹窗问一句，用户可以选稍后自己重启。</li>
+     * </ul>
      *
      * @param item 版本行
      */
     private void setDefault(ShellDriverVersionItem item) {
-        if (item == null || !item.isProtocol() || item.isDefault()) {
+        if (item == null || item.isDefault() || !item.isInstalled()) {
             return;
         }
-        DriverPackage driverPackage = item.getDriverPackage();
-        String version = item.getVersionText();
-        if (item.isInstalled()) {
-            this.applyDefault(driverPackage, version);
-            return;
+        if (item.isProtocol()) {
+            this.applyProtocolDefault(item.getDriverPackage(), item.getVersionText());
+        } else {
+            this.applyJdbcDefault(item.getDriver(), item.getVersion());
         }
-        if (!MessageBox.confirm(ShellI18nHelper.driverDefaultInstallConfirm(
-                driverPackage.displayName(), version), this.getWindow())) {
-            return;
-        }
-        this.installAndSetDefault(driverPackage, version);
     }
 
     /**
-     * 下载安装指定版本，装完设为默认。
+     * 写入 JDBC 驱动的默认版本：不重启，下一个连接就按它挑 jar。
+     *
+     * @param driver  驱动
+     * @param version 版本
+     */
+    private void applyJdbcDefault(JdbcDriver driver, JdbcDriverVersion version) {
+        ShellJdbcDriverDefaults.setVersion(driver, version.getVersion());
+        this.reloadChanged();
+        MessageBox.okToast(ShellI18nHelper.driverDefaultSetTip(
+                driver.displayName(), version.getVersion()), this.getWindow());
+    }
+
+    /**
+     * 写入协议驱动的默认版本，并在需要时提示重启。
      *
      * @param driverPackage 协议驱动
      * @param version       版本号
      */
-    private void installAndSetDefault(DriverPackage driverPackage, String version) {
-        this.versionTable.setDisable(true);
-        ThreadUtil.start(() -> {
-            try {
-                ShellProtocolDriverRegistry.INSTANCE.install(driverPackage, version, text -> {
-                });
-                for (String protocol : driverPackage.getProtocols()) {
-                    ShellProtocolDriverGuard.forget(protocol);
-                }
-                // 之前一个版本都没装时，这一步就能生效；已经跑着另一套时必须重启才换得过来
-                ShellDriverClassLoaders.append(driverPackage);
-                FXUtil.runLater(() -> {
-                    this.versionTable.setDisable(false);
-                    this.applyDefault(driverPackage, version);
-                });
-            } catch (Exception ex) {
-                JulLog.warn("install protocol driver version failed", ex);
-                FXUtil.runLater(() -> {
-                    this.versionTable.setDisable(false);
-                    MessageBox.error(ShellI18nHelper.driverInstallFail(message(ex)), this.getWindow());
-                });
-            }
-        });
-    }
-
-    /**
-     * 写入默认版本记录，并在需要时提示重启。
-     *
-     * @param driverPackage 协议驱动
-     * @param version       版本号
-     */
-    private void applyDefault(DriverPackage driverPackage, String version) {
-        // 先取切换前的生效版本：装第一个版本时它已经是新版本，不需要重启
-        String active = ShellDriverClassLoaders.activeVersion(driverPackage);
-        boolean changed = active == null || DriverVersions.compare(active, version) != 0;
-        ShellProtocolDriverDefaults.setVersion(ShellProtocolDriverRegistry.INSTANCE.driversDir(),
-                driverPackage.getId(), version);
+    private void applyProtocolDefault(DriverPackage driverPackage, String version) {
+        // 先取切换前真正在用的版本：一个协议只有一条驱动线在跑，跨线切换也要提示重启
+        String active = ShellProtocolDriverRegistry.INSTANCE.activeVersion(
+                driverPackage.getProtocols().getFirst());
+        boolean changed = active != null && DriverVersions.compare(active, version) != 0;
+        // 同一协议的多条驱动线只能生效一条，记录写在这里的同时清掉其它线的
+        ShellProtocolDriverRegistry.INSTANCE.setDefaultVersion(driverPackage, version);
         this.reloadChanged();
         if (changed) {
             this.offerRestart(driverPackage, version);
