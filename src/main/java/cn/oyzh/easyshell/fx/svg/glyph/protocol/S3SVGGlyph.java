@@ -27,8 +27,9 @@ public class S3SVGGlyph extends SVGGlyph {
         this.setSizeStr(size);
     }
 
-    @Override
-    public double widthScaling() {
-        return 0.85;
-    }
+    // 已停用手工宽/高缩放：统一由 SVGGlyph#contentScaleX/contentScaleY 按路径包围盒等比适配
+//    @Override
+//    public double widthScaling() {
+//        return 0.85;
+//    }
 }
