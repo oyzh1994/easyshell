@@ -70,18 +70,21 @@ public class ShellDriverFxmlTest {
                 assertTrue(tableViewValue instanceof ShellDriverUnifiedTableView);
                 // JDBC 与协议驱动共用一张表，不再拆成两张
                 javafx.scene.control.TableView<?> tableView = (javafx.scene.control.TableView<?>) tableViewValue;
-                // 8 列：协议、已装版本、要求版本、默认版本、驱动类、来源、状态、操作。
-                // 没有「名称」列（同一个驱动线的不同版本叫法不一样，MySQL 5.x 与 6+），
-                // 也没有「支持服务端」列——服务端范围由版本列表页逐版本给出
+                // 8 列：名称、协议、已装版本、要求版本、默认版本、来源、状态、操作。
+                // 没有「驱动类」列（只参与搜索），也没有「支持服务端」列——服务端范围由版本列表页逐版本给出
                 assertEquals(8, tableView.getColumns().size());
+                // 第 1 列是驱动名称，认名字最快；驱动类不占列，但仍参与搜索
+                assertEquals("name", ((cn.oyzh.fx.plus.controls.table.FXTableColumn<?, ?>)
+                        tableView.getColumns().get(0)).getValueName());
                 // 协议列只显示协议标签，厂商只是后端、不再单独占标签
-                assertTrue(tableView.getColumns().get(0) instanceof ShellDriverTagTableColumn);
-                // 第 2、3、4 列是已安装版本、要求版本、默认版本，都是普通文本列
-                assertTrue(tableView.getColumns().get(1) instanceof javafx.scene.control.TableColumn);
-                assertTrue(tableView.getColumns().get(2) instanceof javafx.scene.control.TableColumn);
-                assertTrue(tableView.getColumns().get(3) instanceof javafx.scene.control.TableColumn);
-                // 第 5 列是驱动名称；驱动类不占列，但仍参与搜索
-                assertTrue(tableView.getColumns().get(4) instanceof javafx.scene.control.TableColumn);
+                assertTrue(tableView.getColumns().get(1) instanceof ShellDriverTagTableColumn);
+                // 第 3、4、5 列是已安装版本、要求版本、默认版本，都是普通文本列
+                assertEquals("installedText", ((cn.oyzh.fx.plus.controls.table.FXTableColumn<?, ?>)
+                        tableView.getColumns().get(2)).getValueName());
+                assertEquals("requiredText", ((cn.oyzh.fx.plus.controls.table.FXTableColumn<?, ?>)
+                        tableView.getColumns().get(3)).getValueName());
+                assertEquals("defaultVersionText", ((cn.oyzh.fx.plus.controls.table.FXTableColumn<?, ?>)
+                        tableView.getColumns().get(4)).getValueName());
                 // 状态列按已安装 / 未安装 / 需升级上色
                 assertTrue(tableView.getColumns().get(6)
                         instanceof cn.oyzh.easyshell.fx.driver.ShellDriverUnifiedStatusTableColumn);
@@ -103,7 +106,14 @@ public class ShellDriverFxmlTest {
                         + " 太远，右侧会留大片空白", totalWidth >= pageWidth - 44 - 18 - 80);
                 Field searchField = ShellDriverController.class.getDeclaredField("searchField");
                 searchField.setAccessible(true);
-                assertNotNull(searchField.get(result.getController()));
+                cn.oyzh.fx.gui.text.field.ClearableTextField field =
+                        (cn.oyzh.fx.gui.text.field.ClearableTextField) searchField.get(result.getController());
+                assertNotNull(field);
+                // 连接表单「管理」按钮带过来的关键字直接落在搜索框里
+                ((ShellDriverController) result.getController()).applyKeyword("zookeeper");
+                assertEquals("zookeeper", field.getText());
+                ((ShellDriverController) result.getController()).applyKeyword(null);
+                assertEquals("", field.getText());
                 Field installButton = ShellDriverController.class.getDeclaredField("installButton");
                 installButton.setAccessible(true);
                 assertNotNull(installButton.get(result.getController()));

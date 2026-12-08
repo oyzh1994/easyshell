@@ -119,7 +119,8 @@ public class ShellDriverProviderPane extends FXVBox {
         manage.setMinHeight(30);
         manage.setPrefHeight(30);
         manage.setMaxHeight(30);
-        manage.setOnAction(event -> ShellViewFactory.driver());
+        // 跳转到驱动管理时带上当前类型，管理页直接填进搜索框，不用再找一遍
+        manage.setOnAction(event -> ShellViewFactory.driver(this.driverKeyword()));
         FXButton refresh = new FXButton(ShellI18nHelper.driverRefresh());
         refresh.setGraphic(new RefreshSVGGlyph());
         refresh.addClass("driver-button");
@@ -250,6 +251,29 @@ public class ShellDriverProviderPane extends FXVBox {
     }
 
     /**
+     * 扩展协议是否装过驱动。
+     *
+     * <p>协议面板的下拉框永远只有「自动」一项，不能拿项数当安装状态；
+     * 装过任意版本（哪怕不是清单要求的版本）都不该再提示未安装。</p>
+     *
+     * @return 装过返回 true
+     */
+    protected boolean protocolDriverInstalled() {
+        return ShellProtocolDriverRegistry.INSTANCE.installed(this.type);
+    }
+
+    /**
+     * 驱动管理页搜索框要预填的关键字：JDBC 是数据库类型，扩展协议是协议标识。
+     *
+     * @return 搜索关键字
+     */
+    private String driverKeyword() {
+        return this.protocolMode
+                ? ShellProtocolDriverRegistry.protocolOf(this.type)
+                : this.type;
+    }
+
+    /**
      * 应用To
      *
      * @param connect 参数
@@ -302,7 +326,9 @@ public class ShellDriverProviderPane extends FXVBox {
                         : selection.version().getSource(), Comparator.nullsLast(String::compareTo)));
         this.combo.getItems().setAll(items);
         this.combo.setDisable(false);
-        boolean empty = items.size() <= 1;
+        // 协议模式只有「自动」一项，项数不能代表安装状态；这里按驱动目录判断，
+        // 避免装了 3.4.14 却提示「驱动尚未安装：zookeeper」
+        boolean empty = this.protocolMode ? !this.protocolDriverInstalled() : items.size() <= 1;
         this.emptyLabel.setVisible(empty);
         this.emptyLabel.setManaged(empty);
         this.emptyLabel.setText(empty

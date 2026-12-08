@@ -92,6 +92,17 @@ public class ShellProtocolDriverRegistryTest {
     }
 
     @Test
+    public void installedProtocolIsReported() throws Exception {
+        Path drivers = Files.createTempDirectory("easyshell-drivers-");
+        DriverPackageInstaller.install(drivers, null, List.of(), this.telnet("3.13.0"), null, new LocalFetcher());
+        ShellProtocolDriverRegistry registry = new ShellProtocolDriverRegistry(drivers);
+
+        // 连接表单要用这个结论代替「下拉框只有一项 = 未安装」
+        Assert.assertTrue(registry.installed("telnet"));
+        Assert.assertFalse(registry.installed("ftp"));
+    }
+
+    @Test
     public void outdatedPackageIsReported() throws Exception {
         Path drivers = Files.createTempDirectory("easyshell-drivers-");
         // 先装旧版本，再用绑定新版本的清单去校验

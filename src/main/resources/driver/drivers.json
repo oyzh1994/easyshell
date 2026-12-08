@@ -1,6 +1,4 @@
 {
-	"schemaVersion": 15,
-	"snapshotDate": "2026-12-08",
 	"mirrors": [
 		{
 			"name": "aliyun-public",
@@ -80,8 +78,7 @@
 			],
 			"defaultPort": 3306,
 			"license": "GPL-2.0",
-			"autoDownload": true,
-			"versionVerified": true
+			"autoDownload": true
 		},
 		{
 			"id": "mysql-5.x",
@@ -93,7 +90,6 @@
 			"aliases": [
 				"mysql"
 			],
-			"default": false,
 			"maven": "mysql:mysql-connector-java:5.1.49",
 			"latestVersion": "5.1.49",
 			"versionPrefix": "5.1.",
@@ -104,8 +100,7 @@
 			],
 			"defaultPort": 3306,
 			"license": "GPL-2.0",
-			"autoDownload": true,
-			"versionVerified": true
+			"autoDownload": true
 		},
 		{
 			"id": "mariadb-latest",
@@ -128,8 +123,7 @@
 			],
 			"defaultPort": 3306,
 			"license": "LGPL-2.1",
-			"autoDownload": true,
-			"versionVerified": true
+			"autoDownload": true
 		},
 		{
 			"id": "mariadb-3.x",
@@ -141,7 +135,6 @@
 			"aliases": [
 				"mariadb"
 			],
-			"default": false,
 			"maven": "org.mariadb.jdbc:mariadb-java-client:3.5.11",
 			"latestVersion": "3.5.11",
 			"versionPrefix": "3.",
@@ -152,8 +145,7 @@
 			],
 			"defaultPort": 3306,
 			"license": "LGPL-2.1",
-			"autoDownload": true,
-			"versionVerified": true
+			"autoDownload": true
 		},
 		{
 			"id": "postgresql-42",
@@ -178,8 +170,7 @@
 			],
 			"defaultPort": 5432,
 			"license": "BSD-2-Clause",
-			"autoDownload": true,
-			"versionVerified": true
+			"autoDownload": true
 		},
 		{
 			"id": "h2-2-to-2.4",
@@ -191,7 +182,6 @@
 			"aliases": [
 				"h2"
 			],
-			"default": false,
 			"maven": "com.h2database:h2:2.4.240",
 			"latestVersion": "2.4.240",
 			"minVersion": "2.0.0",
@@ -203,8 +193,7 @@
 			],
 			"defaultPort": null,
 			"license": "MPL-2.0",
-			"autoDownload": true,
-			"versionVerified": true
+			"autoDownload": true
 		},
 		{
 			"id": "h2-2.5-or-later",
@@ -227,8 +216,7 @@
 			],
 			"defaultPort": null,
 			"license": "MPL-2.0",
-			"autoDownload": true,
-			"versionVerified": true
+			"autoDownload": true
 		},
 		{
 			"id": "h2-1.x",
@@ -240,7 +228,6 @@
 			"aliases": [
 				"h2"
 			],
-			"default": false,
 			"maven": "com.h2database:h2:1.4.200",
 			"latestVersion": "1.4.200",
 			"versionPrefix": "1.4.",
@@ -251,8 +238,7 @@
 			],
 			"defaultPort": null,
 			"license": "MPL-2.0",
-			"autoDownload": true,
-			"versionVerified": true
+			"autoDownload": true
 		},
 		{
 			"id": "sqlite-3",
@@ -275,8 +261,7 @@
 			],
 			"defaultPort": null,
 			"license": "Apache-2.0",
-			"autoDownload": true,
-			"versionVerified": true
+			"autoDownload": true
 		},
 		{
 			"id": "oracle-23",
@@ -301,8 +286,7 @@
 			],
 			"defaultPort": 1521,
 			"license": "FUTC",
-			"autoDownload": true,
-			"versionVerified": true
+			"autoDownload": true
 		},
 		{
 			"id": "sqlserver-13",
@@ -326,8 +310,7 @@
 			],
 			"defaultPort": 1433,
 			"license": "MIT",
-			"autoDownload": true,
-			"versionVerified": true
+			"autoDownload": true
 		},
 		{
 			"id": "db2-jcc",
@@ -354,8 +337,7 @@
 			],
 			"defaultPort": 50000,
 			"license": "IPLA",
-			"autoDownload": true,
-			"versionVerified": true
+			"autoDownload": true
 		},
 		{
 			"id": "dm-8",
@@ -368,7 +350,6 @@
 				"dm",
 				"dameng"
 			],
-			"default": false,
 			"jdkTarget": "8",
 			"maven": "com.dameng:DmJdbcDriver8:8.1.5.45",
 			"latestVersion": "8.1.5.45",
@@ -380,8 +361,7 @@
 			],
 			"defaultPort": 5236,
 			"license": "proprietary",
-			"autoDownload": true,
-			"versionVerified": true
+			"autoDownload": true
 		},
 		{
 			"id": "dm-8-jre11",
@@ -406,8 +386,7 @@
 			],
 			"defaultPort": 5236,
 			"license": "proprietary",
-			"autoDownload": true,
-			"versionVerified": true
+			"autoDownload": true
 		}
 	],
 	"protocols": [
@@ -444,9 +423,7 @@
 				"org.mongodb:bson-record-codec:{version}",
 				"org.xerial.snappy:snappy-java:1.1.10.8"
 			],
-			"policy": "none",
-			"strict": false,
-			"notes": "Three mutually incompatible driver lines; pick the line by the server version range it declares (see targets)"
+			"policy": "none"
 		},
 		{
 			"id": "redis",
@@ -455,15 +432,9 @@
 				"redis"
 			],
 			"version": "8.1.0",
-			"versions": [
-				"8.1.0"
-			],
 			"maven": "redis.clients:jedis:{version}",
 			"driverClass": "redis.clients.jedis.RedisClient",
-			"dependencyMode": "pom",
-			"policy": "exact",
-			"strict": false,
-			"notes": "Jedis is locked: the Redis pages use APIs that change between minor versions"
+			"dependencyMode": "pom"
 		},
 		{
 			"id": "valkey",
@@ -472,15 +443,9 @@
 				"valkey"
 			],
 			"version": "5.5.0",
-			"versions": [
-				"5.5.0"
-			],
 			"maven": "io.valkey:valkey-java:{version}",
 			"driverClass": "io.valkey.Jedis",
-			"dependencyMode": "pom",
-			"policy": "exact",
-			"strict": false,
-			"notes": "valkey-java is locked together with Jedis"
+			"dependencyMode": "pom"
 		},
 		{
 			"id": "serial",
@@ -495,13 +460,9 @@
 			],
 			"maven": "com.fazecast:jSerialComm:{version}",
 			"driverClass": "com.fazecast.jSerialComm.SerialPort",
-			"dependencyMode": "declared",
 			"libraries": [
 				"com.fazecast:jSerialComm:{version}"
-			],
-			"policy": "exact",
-			"strict": false,
-			"notes": "jSerialComm contains native code and must match the shipped build"
+			]
 		},
 		{
 			"id": "smb",
@@ -516,14 +477,7 @@
 			],
 			"maven": "com.hierynomus:smbj:{version}",
 			"driverClass": "com.hierynomus.smbj.SMBClient",
-			"dependencyMode": "pom",
-			"exclusions": [
-				"org.bouncycastle:bcprov-jdk18on",
-				"org.bouncycastle:bcpkix-jdk18on"
-			],
-			"policy": "exact",
-			"strict": false,
-			"notes": "smbj; BouncyCastle is provided by the application"
+			"dependencyMode": "pom"
 		},
 		{
 			"id": "s3",
@@ -532,12 +486,8 @@
 				"s3"
 			],
 			"version": "9.0.3",
-			"versions": [
-				"9.0.3"
-			],
 			"maven": "io.minio:minio:{version}",
 			"driverClass": "io.minio.MinioClient",
-			"dependencyMode": "declared",
 			"libraries": [
 				"io.minio:minio:9.0.3",
 				"com.squareup.okhttp3:okhttp-jvm:5.3.2",
@@ -546,19 +496,13 @@
 				"org.xerial.snappy:snappy-java:1.1.10.8",
 				"com.google.guava:guava:33.7.2-jre"
 			],
-			"exclusions": [
-				"com.squareup.okhttp3:okhttp"
-			],
-			"policy": "exact",
-			"strict": false,
 			"vendors": [
 				"minio",
 				"cos",
 				"oss",
 				"obs",
 				"rustfs"
-			],
-			"notes": "The S3 protocol, with MinIO/COS/OSS/OBS/RustFS backends, needs minio plus the okhttp-jvm implementation and guava (minio's compile-time dependency for Joiner/ImmutableSet/BaseEncoding etc.)"
+			]
 		},
 		{
 			"id": "http",
@@ -567,20 +511,13 @@
 				"http"
 			],
 			"version": "5.3.2",
-			"versions": [
-				"5.3.2"
-			],
 			"maven": "com.squareup.okhttp3:okhttp-jvm:{version}",
 			"driverClass": "okhttp3.OkHttpClient",
-			"dependencyMode": "declared",
 			"libraries": [
 				"com.squareup.okhttp3:okhttp-jvm:5.3.2",
 				"com.squareup.okio:okio-jvm:3.16.4",
 				"org.brotli:dec:0.1.2"
-			],
-			"policy": "exact",
-			"strict": false,
-			"notes": "HTTP reuses the okhttp-jvm implementation shared with S3 and needs org.brotli:dec for Brotli response decompression; the JDK HttpClient migration is tracked separately"
+			]
 		},
 		{
 			"id": "webdav",
@@ -595,10 +532,7 @@
 			],
 			"maven": "com.github.lookfirst:sardine:{version}",
 			"driverClass": "com.github.sardine.impl.SardineImpl",
-			"dependencyMode": "pom",
-			"policy": "exact",
-			"strict": false,
-			"notes": "Sardine WebDAV client"
+			"dependencyMode": "pom"
 		},
 		{
 			"id": "telnet",
@@ -613,13 +547,9 @@
 			],
 			"maven": "commons-net:commons-net:{version}",
 			"driverClass": "org.apache.commons.net.telnet.TelnetClient",
-			"dependencyMode": "declared",
 			"libraries": [
 				"commons-net:commons-net:{version}"
-			],
-			"policy": "exact",
-			"strict": false,
-			"notes": "Telnet uses commons-net; the jar is shared with RSH, RLogin and FTP through the library pool"
+			]
 		},
 		{
 			"id": "rsh",
@@ -634,13 +564,9 @@
 			],
 			"maven": "commons-net:commons-net:{version}",
 			"driverClass": "org.apache.commons.net.bsd.RCommandClient",
-			"dependencyMode": "declared",
 			"libraries": [
 				"commons-net:commons-net:{version}"
-			],
-			"policy": "exact",
-			"strict": false,
-			"notes": "RSH uses commons-net; the jar is shared with Telnet, RLogin and FTP through the library pool"
+			]
 		},
 		{
 			"id": "rlogin",
@@ -655,13 +581,9 @@
 			],
 			"maven": "commons-net:commons-net:{version}",
 			"driverClass": "org.apache.commons.net.bsd.RLoginClient",
-			"dependencyMode": "declared",
 			"libraries": [
 				"commons-net:commons-net:{version}"
-			],
-			"policy": "exact",
-			"strict": false,
-			"notes": "RLogin uses commons-net; the jar is shared with Telnet, RSH and FTP through the library pool"
+			]
 		},
 		{
 			"id": "ftp",
@@ -676,13 +598,9 @@
 			],
 			"maven": "commons-net:commons-net:{version}",
 			"driverClass": "org.apache.commons.net.ftp.FTPClient",
-			"dependencyMode": "declared",
 			"libraries": [
 				"commons-net:commons-net:{version}"
-			],
-			"policy": "exact",
-			"strict": false,
-			"notes": "FTP uses commons-net; the jar is shared with Telnet, RSH and RLogin through the library pool"
+			]
 		},
 		{
 			"id": "zookeeper",
@@ -716,10 +634,7 @@
 					"org.apache.zookeeper:zookeeper:{version}",
 					"commons-cli:commons-cli:1.11.0"
 				]
-			},
-			"policy": "exact",
-			"strict": false,
-			"notes": "One driver line with two installable versions: 3.10.0 for 3.5+ servers, 3.4.14 for older ones up to 3.4 (the class loader only takes one set of org.apache.zookeeper classes, so the version is picked per install and switched with the default-version action). 3.10 splits jute into its own artifact, 3.4 has it inline, hence versionLibraries. commons-cli is needed by the bundled CLI command classes."
+			}
 		}
 	]
 }

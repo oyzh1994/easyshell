@@ -320,6 +320,20 @@ public final class ShellProtocolDriverRegistry {
     }
 
     /**
+     * 某个协议是否已经装过驱动。
+     *
+     * <p>连接表单的「自动」选项永远只有一项，不能用下拉项数量判断装没装；
+     * 这里按驱动目录给出确定结论，已装但与清单版本不一致也算已安装。</p>
+     *
+     * @param protocol 协议标识或连接类型
+     * @return 装过返回 true
+     */
+    public boolean installed(String protocol) {
+        DriverPackage active = this.activeDriver(protocolOf(protocol));
+        return active != null && !this.installedVersions(active).isEmpty();
+    }
+
+    /**
      * 连接时应使用的驱动声明：同一协议有多条驱动时按已安装情况挑选。
      *
      * <p>正常情况下一个协议只有一条声明，多版本在同一条声明内部由「已装 + 默认记录」挑选。

@@ -1751,12 +1751,29 @@ public class ShellViewFactory {
      * JDBC 驱动管理
      */
     public static void driver() {
+        driver(null);
+    }
+
+    /**
+     * 打开驱动管理页，并把关键字预填到搜索框。
+     *
+     * <p>连接表单的「管理」按钮用它带上当前协议/数据库类型，省得用户进页面再找一遍。
+     * 页面已经开着时只前置窗口并替换关键字，不再新建实例。</p>
+     *
+     * @param keyword 搜索关键字，可为空
+     */
+    public static void driver(String keyword) {
         try {
-            Class<?> clazz = ShellDriverController.class;
-            if (StageManager.frontStage(clazz)) {
-                return;
+            StageAdapter adapter = StageManager.parseStage(ShellDriverController.class);
+            if (adapter.isShowing()) {
+                adapter.front();
+                if (adapter.controller() instanceof ShellDriverController controller) {
+                    controller.applyKeyword(keyword);
+                }
+            } else {
+                adapter.setProp(ShellDriverController.PROP_KEYWORD, keyword);
+                adapter.display();
             }
-            StageManager.showStage(clazz);
         } catch (Exception ex) {
             ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());

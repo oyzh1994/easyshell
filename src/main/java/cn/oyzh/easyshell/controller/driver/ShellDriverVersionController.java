@@ -320,9 +320,8 @@ public class ShellDriverVersionController extends StageController {
      */
     private void applyJdbcDefault(JdbcDriver driver, JdbcDriverVersion version) {
         ShellJdbcDriverDefaults.setVersion(driver, version.getVersion());
+        // 默认标记与状态由本页行直接反映，不再弹成功提示
         this.reloadChanged();
-        MessageBox.okToast(ShellI18nHelper.driverDefaultSetTip(
-                driver.displayName(), version.getVersion()), this.getWindow());
     }
 
     /**

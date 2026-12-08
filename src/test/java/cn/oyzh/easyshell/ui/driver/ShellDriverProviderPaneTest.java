@@ -4,6 +4,7 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.fx.driver.ShellDriverProviderPane;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
+import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
 import javafx.application.Platform;
@@ -69,6 +70,59 @@ public class ShellDriverProviderPaneTest {
         if (error.get() != null) {
             throw error.get();
         }
+    }
+
+    /**
+     * 扩展协议只有「自动」一项，装了驱动就不能再提示「尚未安装」。
+     */
+    @Test
+    public void installedProtocolDoesNotShowMissingHint() throws Throwable {
+        AtomicReference<Throwable> error = new AtomicReference<>();
+        CountDownLatch done = new CountDownLatch(1);
+        Platform.runLater(() -> {
+            try {
+                ShellDriverProviderPane installed = new ShellDriverProviderPane() {
+                    @Override
+                    protected boolean protocolDriverInstalled() {
+                        return true;
+                    }
+                };
+                installed.setProtocol("zookeeper");
+                Assert.assertFalse(emptyLabel(installed).isVisible());
+
+                ShellDriverProviderPane missing = new ShellDriverProviderPane() {
+                    @Override
+                    protected boolean protocolDriverInstalled() {
+                        return false;
+                    }
+                };
+                missing.setProtocol("zookeeper");
+                FXLabel label = emptyLabel(missing);
+                Assert.assertTrue(label.isVisible());
+                Assert.assertTrue(label.getText(), label.getText().contains("zookeeper"));
+            } catch (Throwable ex) {
+                error.set(ex);
+            } finally {
+                done.countDown();
+            }
+        });
+        Assert.assertTrue(done.await(20, TimeUnit.SECONDS));
+        if (error.get() != null) {
+            throw error.get();
+        }
+    }
+
+    /**
+     * 读取面板内部的「尚未安装」提示标签。
+     *
+     * @param pane 面板
+     * @return 提示标签
+     * @throws Exception 反射失败
+     */
+    private FXLabel emptyLabel(ShellDriverProviderPane pane) throws Exception {
+        Field field = ShellDriverProviderPane.class.getDeclaredField("emptyLabel");
+        field.setAccessible(true);
+        return (FXLabel) field.get(pane);
     }
 
     /**

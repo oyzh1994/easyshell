@@ -52,6 +52,11 @@ import java.util.function.Consumer;
 )
 public class ShellDriverController extends StageController {
 
+    /**
+     * 打开页面时预填搜索框的关键字（连接表单「管理」按钮带过来的协议/数据库类型）。
+     */
+    public static final String PROP_KEYWORD = "driverKeyword";
+
     @FXML
     private ShellDriverUnifiedTableView driverTable;
 
@@ -166,6 +171,7 @@ public class ShellDriverController extends StageController {
                 }
             }
         });
+        this.applyKeyword(this.getProp(PROP_KEYWORD));
         this.refresh();
         this.stage.switchOnTab();
         this.stage.hideOnEscape();
@@ -183,6 +189,17 @@ public class ShellDriverController extends StageController {
         if (this.installedCountLabel != null) {
             long installed = this.allItems.stream().filter(ShellDriverItem::isInstalled).count();
             this.installedCountLabel.text(String.valueOf(installed));
+        }
+    }
+
+    /**
+     * 设置搜索框关键字，随后由 listeners 或 refresh 触发过滤。
+     *
+     * @param keyword 关键字，为空表示清空过滤
+     */
+    public void applyKeyword(String keyword) {
+        if (this.searchField != null) {
+            this.searchField.setText(keyword == null ? "" : keyword);
         }
     }
 
