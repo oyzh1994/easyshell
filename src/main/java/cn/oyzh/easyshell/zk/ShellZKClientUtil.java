@@ -95,12 +95,12 @@ public class ShellZKClientUtil {
      * @param proxyConfig 代理配置
      */
     public static void setProxyConfig(ZKClientConfig config, ShellProxyConfig proxyConfig) {
-        config.setProperty(ShellZKClientCnxnSocket.PROXY_HOST, proxyConfig.getHost());
-        config.setProperty(ShellZKClientCnxnSocket.PROXY_PORT, proxyConfig.getPort() + "");
-        config.setProperty(ShellZKClientCnxnSocket.PROXY_PROTOCOL, proxyConfig.getProtocol());
+        config.setProperty(org.apache.zookeeper.ClientCnxnSocketNIO.PROXY_HOST, proxyConfig.getHost());
+        config.setProperty(org.apache.zookeeper.ClientCnxnSocketNIO.PROXY_PORT, proxyConfig.getPort() + "");
+        config.setProperty(org.apache.zookeeper.ClientCnxnSocketNIO.PROXY_PROTOCOL, proxyConfig.getProtocol());
         if (proxyConfig.isPasswordAuth()) {
-            config.setProperty(ShellZKClientCnxnSocket.PROXY_USER, proxyConfig.getUser());
-            config.setProperty(ShellZKClientCnxnSocket.PROXY_PASSWORD, proxyConfig.getPassword());
+            config.setProperty(org.apache.zookeeper.ClientCnxnSocketNIO.PROXY_USER, proxyConfig.getUser());
+            config.setProperty(org.apache.zookeeper.ClientCnxnSocketNIO.PROXY_PASSWORD, proxyConfig.getPassword());
         }
     }
 
@@ -111,14 +111,14 @@ public class ShellZKClientUtil {
      * @return ShellProxyConfig
      */
     public static ShellProxyConfig getProxyConfig(ZKClientConfig config) {
-        String proxyHost = config.getProperty(ShellZKClientCnxnSocket.PROXY_HOST);
+        String proxyHost = config.getProperty(org.apache.zookeeper.ClientCnxnSocketNIO.PROXY_HOST);
         if (proxyHost == null) {
             return null;
         }
-        String proxyUser = config.getProperty(ShellZKClientCnxnSocket.PROXY_USER);
-        String proxyPort = config.getProperty(ShellZKClientCnxnSocket.PROXY_PORT);
-        String proxyPassword = config.getProperty(ShellZKClientCnxnSocket.PROXY_PASSWORD);
-        String proxyProtocol = config.getProperty(ShellZKClientCnxnSocket.PROXY_PROTOCOL);
+        String proxyUser = config.getProperty(org.apache.zookeeper.ClientCnxnSocketNIO.PROXY_USER);
+        String proxyPort = config.getProperty(org.apache.zookeeper.ClientCnxnSocketNIO.PROXY_PORT);
+        String proxyPassword = config.getProperty(org.apache.zookeeper.ClientCnxnSocketNIO.PROXY_PASSWORD);
+        String proxyProtocol = config.getProperty(org.apache.zookeeper.ClientCnxnSocketNIO.PROXY_PROTOCOL);
         ShellProxyConfig proxyConfig = new ShellProxyConfig();
         proxyConfig.setHost(proxyHost);
         proxyConfig.setUser(proxyUser);

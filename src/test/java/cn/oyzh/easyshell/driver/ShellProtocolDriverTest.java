@@ -51,7 +51,8 @@ public class ShellProtocolDriverTest {
     @Test
     public void builtinProtocolsHaveNoDriverDeclaration() {
         ShellProtocolDriverRegistry registry = ShellProtocolDriverRegistry.INSTANCE;
-        for (String protocol : List.of("ssh", "sftp", "vnc", "rdp", "zookeeper", "mosh", "x11")) {
+        // zookeeper 已改为外置驱动：3.4.14 / 3.10.0 两版由 drivers.json 声明
+        for (String protocol : List.of("ssh", "sftp", "vnc", "rdp", "mosh", "x11")) {
             Assert.assertTrue(protocol, DriverProtocol.isBundled(protocol));
             Assert.assertNull(protocol, registry.findByProtocol(protocol));
         }
@@ -118,6 +119,11 @@ public class ShellProtocolDriverTest {
     public void declaredVersionMatchesLinkedLibrary() {
         ShellProtocolDriverRegistry registry = ShellProtocolDriverRegistry.INSTANCE;
         for (DriverPackage driverPackage : registry.drivers()) {
+            // zookeeper 的锚点类来自随包的 base-zookeeper 补丁层（版本 1.0.5），
+            // 而清单声明的是外置官方包版本（3.10.0），两者语义不同，不做等值断言。
+            if ("zookeeper".equals(driverPackage.getId())) {
+                continue;
+            }
             String linked = DriverPackages.classpathVersion(driverPackage.getAnchorClass());
             if (StringUtil.isBlank(linked)) {
                 continue;

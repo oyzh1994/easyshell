@@ -41,24 +41,18 @@ import org.apache.zookeeper.Version;
 import org.apache.zookeeper.Watcher;
 import org.apache.zookeeper.ZooDefs;
 import org.apache.zookeeper.ZooKeeper;
-import org.apache.zookeeper.cli.DelQuotaCommand;
-import org.apache.zookeeper.cli.SetQuotaCommand;
 import org.apache.zookeeper.client.FourLetterWordMain;
-import org.apache.zookeeper.client.ZooKeeperSaslClient;
 import org.apache.zookeeper.data.ACL;
 import org.apache.zookeeper.data.ClientInfo;
 import org.apache.zookeeper.data.Stat;
 import org.apache.zookeeper.server.quorum.QuorumPeer;
-import org.apache.zookeeper.server.quorum.QuorumPeerConfig;
 import org.apache.zookeeper.server.quorum.flexible.QuorumVerifier;
 
-import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
-import java.util.Properties;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
@@ -366,10 +360,8 @@ public class ShellZKClient implements ShellBaseClient {
             // }
             ZooKeeper zooKeeper = this.zooKeeper;
             if (zooKeeper != null) {
-                ZooKeeperSaslClient saslClient = zooKeeper.getSaslClient();
-                if (saslClient != null) {
-                    saslClient.shutdown();
-                }
+                // 官方 zk 包未公开 SASL shutdown，base-zookeeper 补丁有；兼容层反射处理
+                ZkCompat.shutdownSasl(zooKeeper);
                 TaskManager.startTimeout(() -> {
                     try {
                         zooKeeper.close();
@@ -710,6 +702,8 @@ public class ShellZKClient implements ShellBaseClient {
         String old = this.lastCreate;
         try {
             this.lastCreate = path;
+            // 3.4.x 服务端不支持容器/TTL 节点，先拦截避免 Unimplemented 后断连
+            ZkCompat.requireCreateMode(createMode, this.shellConnect.hostIp(), this.shellConnect.hostPort());
             // 已由谁取代：curator CreateBuilder.creatingParentsIfNeeded()，待清理
             // CreateBuilder builder = this.framework.create();
             // if (cParents) {
@@ -1107,7 +1101,7 @@ public class ShellZKClient implements ShellBaseClient {
             return false;
         }
         ShellZKClientActionUtil.forSetQuotaAction(this.connectName(), path, bytes, num);
-        return SetQuotaCommand.createQuota(this.getZooKeeper(), path, bytes, num);
+        return ZkCompat.createQuota(this.getZooKeeper(), path, bytes, num);
     }
 
     /**
@@ -1125,7 +1119,7 @@ public class ShellZKClient implements ShellBaseClient {
             return false;
         }
         ShellZKClientActionUtil.forDelQuotaAction(this.connectName(), path, bytes, count);
-        return DelQuotaCommand.delQuota(this.getZooKeeper(), path, bytes, count);
+        return ZkCompat.delQuota(this.getZooKeeper(), path, bytes, count);
     }
 
     /**
@@ -1152,6 +1146,7 @@ public class ShellZKClient implements ShellBaseClient {
      * @throws Exception 异常
      */
     public List<String> getEphemerals() throws Exception {
+        ZkCompat.requireSupported(this.shellConnect.hostIp(), this.shellConnect.hostPort(), "getEphemerals");
         return this.zooKeeper.getEphemerals();
     }
 
@@ -1163,6 +1158,7 @@ public class ShellZKClient implements ShellBaseClient {
      * @throws Exception 异常
      */
     public List<String> getEphemerals(String path) throws Exception {
+        ZkCompat.requireSupported(this.shellConnect.hostIp(), this.shellConnect.hostPort(), "getEphemerals");
         return this.zooKeeper.getEphemerals(path);
     }
 
@@ -1174,26 +1170,24 @@ public class ShellZKClient implements ShellBaseClient {
      * @throws Exception 异常
      */
     public int getAllChildrenNumber(String path) throws Exception {
+        ZkCompat.requireSupported(this.shellConnect.hostIp(), this.shellConnect.hostPort(), "getAllChildrenNumber");
         return this.zooKeeper.getAllChildrenNumber(path);
     }
 
     /**
      * 获取当前配置。
      *
-     * <p>原生 {@link ZooKeeper#getConfig} 返回动态配置字节，用 {@link QuorumPeerConfig#parseDynamicConfig}
-     * 解析即可；curator 的 getCurrentConfig 内部也是读 /zookeeper/config 再解析。</p>
+     * <p>原生 {@link ZooKeeper#getConfig} 返回动态配置字节，由 {@link ZkCompat#parseDynamicConfig}
+     * 做版本兼容解析；3.4.x 服务端没有动态配置，直接返回 null。</p>
      *
      * @return 配置
      */
     public QuorumVerifier getCurrentConfig() {
+        if (ZkCompat.isLegacy(this.shellConnect.hostIp(), this.shellConnect.hostPort())) {
+            return null;
+        }
         try {
-            byte[] data = this.zooKeeper.getConfig(false, null);
-            if (data == null || data.length == 0) {
-                return null;
-            }
-            Properties properties = new Properties();
-            properties.load(new ByteArrayInputStream(data));
-            return QuorumPeerConfig.parseDynamicConfig(properties, 0, false, true);
+            return ZkCompat.parseDynamicConfig(this.zooKeeper.getConfig(false, null));
         } catch (Exception ex) {
             JulLog.debug("get current config failed: " + ex.getMessage());
             return null;

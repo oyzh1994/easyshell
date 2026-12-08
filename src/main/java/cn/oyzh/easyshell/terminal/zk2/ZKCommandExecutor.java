@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.terminal.zk2;
 
+import cn.oyzh.easyshell.zk.ZkCompat;
 import org.apache.zookeeper.ZooKeeper;
 import org.apache.zookeeper.Version;
 import org.apache.zookeeper.cli.CliCommand;
@@ -35,7 +36,12 @@ public class ZKCommandExecutor {
             throw new IllegalArgumentException("Unknown ZooKeeper command");
         }
         return switch (descriptor.type()) {
-            case CLI -> executeCli(descriptor.name(), args, zooKeeper);
+            case CLI -> {
+                if (!ZkCompat.cliSupported(descriptor.name(), host, port)) {
+                    throw ZkCompat.unsupported(descriptor.name());
+                }
+                yield executeCli(descriptor.name(), args, zooKeeper);
+            }
             case FOUR_LETTER_WORD -> FourLetterWordMain.send4LetterWord(host, port, descriptor.name());
             case TERMINAL -> executeTerminal(descriptor.name());
         };

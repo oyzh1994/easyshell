@@ -671,6 +671,24 @@
 			"policy": "exact",
 			"strict": false,
 			"notes": "FTP uses commons-net; the jar is shared with Telnet, RSH and RLogin through the library pool"
+		},
+		{
+			"id": "zookeeper",
+			"name": "ZooKeeper",
+			"protocols": [
+				"zookeeper"
+			],
+			"version": "3.10.0",
+			"versions": [
+				"3.10.0",
+				"3.4.14"
+			],
+			"maven": "org.apache.zookeeper:zookeeper:{version}",
+			"driverClass": "org.apache.zookeeper.ZooKeeper",
+			"dependencyMode": "pom",
+			"policy": "exact",
+			"strict": false,
+			"notes": "ZooKeeper 3.4.x and 3.5+ use different client trees; 3.4.14 is the last 3.4 release, 3.10.0 is the latest for 3.5+. base-zookeeper patch classes ship with the app and override same-name classes"
 		}
 	]
 }

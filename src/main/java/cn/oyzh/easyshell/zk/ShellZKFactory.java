@@ -72,7 +72,8 @@ public class ShellZKFactory {
             clientConfig.setProperty(ZKClientConfig.LOGIN_CONTEXT_NAME_KEY, ZKClientConfig.LOGIN_CONTEXT_NAME_KEY_DEFAULT);
         }
         // 设置socket实现
-        clientConfig.setProperty(ZKClientConfig.ZOOKEEPER_CLIENT_CNXN_SOCKET, ShellZKClientCnxnSocket.class.getName());
+        clientConfig.setProperty(ZKClientConfig.ZOOKEEPER_CLIENT_CNXN_SOCKET,
+                org.apache.zookeeper.ClientCnxnSocketNIO.class.getName());
         // 设置代理
         ShellProxyConfig proxyConfig = this.connect.getProxyConfig();
         if (this.connect.isEnableProxy() && proxyConfig != null) {
