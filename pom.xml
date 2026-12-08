@@ -23,6 +23,13 @@
         <!-- <s3.version>2.47.5</s3.version> -->
         <minio.version>9.0.3</minio.version>
         <okhttp.version>5.3.2</okhttp.version>
+        <!--
+          MongoDB 客户端版本线的「老服务端线」：4.7.2 是最后一条还支持 MongoDB 2.6~3.4 的驱动
+          （4.8.0 起下限抬到 MongoDB 3.6，wire 6），所以它必须是编译目标与清单默认版本。
+          它没有官方 SOCKS5 代理（4.11.0 才有），代理由 ShellMongoProxySupport 在运行期分派：
+          4.11+ 用官方 ProxySettings（反射），4.7.2 用自定义 StreamFactory。
+          三条线的边界见 drivers.json 的 mongodb.versions 与 ShellMongoDriverCompat。
+        -->
         <mongodb.version>4.7.2</mongodb.version>
         <!-- <jna.version>5.18.1</jna.version> -->
         <smbj.version>0.14.0</smbj.version>
@@ -200,6 +207,12 @@
         </dependency>
 
         <!-- mongodb开始 -->
+        <!--
+          base-mongodb 负责「驱动版本线的代理适配」：运行期探测驱动有没有官方 ProxySettings，
+          有则反射走 applyToProxySettings（4.11+），没有则反射挂自定义 StreamFactoryFactory（4.7.2）。
+          它不再包含任何 com.mongodb 同名类，因此不会压住驱动目录里的新驱动；
+          桌面端的配置映射与文案（ShellMongoProxySupport）留在本项目。
+        -->
         <dependency>
             <groupId>io.github.oyzh1994</groupId>
             <artifactId>base-mongodb</artifactId>

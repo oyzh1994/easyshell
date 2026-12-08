@@ -121,41 +121,55 @@ public class ShellProxyUtil {
      * @throws IOException 异常
      */
     public static Socket createSocket(ShellProxyConfig proxyConfig, String targetHost, int targetPort, int socketTimeout) throws IOException {
-        // 执行代理
-        Socket socket = new Socket();
-        try {
-            socket.setKeepAlive(true);
-            socket.setTcpNoDelay(true);
-            if (!isNeedProxy(proxyConfig)) {
-                socket.connect(new InetSocketAddress(targetHost, targetPort), socketTimeout);
-                return socket;
-            }
-            socket.connect(new InetSocketAddress(proxyConfig.getHost(), proxyConfig.getPort()), socketTimeout);
-            if (proxyConfig.isHttpProxy()) {
-                httpConnect(socket, proxyConfig, targetHost, targetPort);
-            } else if (proxyConfig.isSocksProxy()) {
-                ProxyUtil.socks5Handshake(
-                        socket,
-                        targetHost,
-                        targetPort,
-                        proxyConfig.isPasswordAuth() ? proxyConfig.getUser() : null,
-                        proxyConfig.isPasswordAuth() ? proxyConfig.getPassword() : null
-                );
-            } else {
-                throw new IOException("Unsupported proxy protocol: " + proxyConfig.getProtocol());
-            }
-            return socket;
-        } catch (IOException | RuntimeException ex) {
-            try {
-                socket.close();
-            } catch (IOException ignored) {
-            }
-            throw ex;
+        // 协议细节统一由 base-common 的 ProxyUtil 提供（base-mongodb 的驱动适配层也用同一份实现），
+        // 避免「桌面端一套 SOCKS5 握手、驱动适配层另一套」的重复与漂移
+        if (!isNeedProxy(proxyConfig)) {
+            return ProxyUtil.createSocket(null, 0, null, null, null,
+                    targetHost, targetPort, socketTimeout);
         }
+        return ProxyUtil.createSocket(proxyConfig.getHost(), proxyConfig.getPort(), proxyConfig.getProtocol(),
+                proxyConfig.isPasswordAuth() ? proxyConfig.getUser() : null,
+                proxyConfig.isPasswordAuth() ? proxyConfig.getPassword() : null,
+                targetHost, targetPort, socketTimeout);
+        //// 以下为原实现，已由 cn.oyzh.common.network.ProxyUtil#createSocket 取代，待清理。
+        //// 执行代理
+        //Socket socket = new Socket();
+        //try {
+        //    socket.setKeepAlive(true);
+        //    socket.setTcpNoDelay(true);
+        //    if (!isNeedProxy(proxyConfig)) {
+        //        socket.connect(new InetSocketAddress(targetHost, targetPort), socketTimeout);
+        //        return socket;
+        //    }
+        //    socket.connect(new InetSocketAddress(proxyConfig.getHost(), proxyConfig.getPort()), socketTimeout);
+        //    if (proxyConfig.isHttpProxy()) {
+        //        httpConnect(socket, proxyConfig, targetHost, targetPort);
+        //    } else if (proxyConfig.isSocksProxy()) {
+        //        ProxyUtil.socks5Handshake(
+        //                socket,
+        //                targetHost,
+        //                targetPort,
+        //                proxyConfig.isPasswordAuth() ? proxyConfig.getUser() : null,
+        //                proxyConfig.isPasswordAuth() ? proxyConfig.getPassword() : null
+        //        );
+        //    } else {
+        //        throw new IOException("Unsupported proxy protocol: " + proxyConfig.getProtocol());
+        //    }
+        //    return socket;
+        //} catch (IOException | RuntimeException ex) {
+        //    try {
+        //        socket.close();
+        //    } catch (IOException ignored) {
+        //    }
+        //    throw ex;
+        //}
     }
 
     /**
      * 执行httpConnect处理
+     * <p>
+     * 已由 {@code cn.oyzh.common.network.ProxyUtil#createSocket} 取代（base-common 里同一份实现），
+     * 此处保留源码备查，待清理。
      *
      * @param socket 参数
      * @param proxyConfig proxy配置
