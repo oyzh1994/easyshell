@@ -5,6 +5,25 @@
 > **注意**：如果要运行项目，最好切换到最新分支，不然可能启动不了。主分支 `master` 代码是定期合并进去，可能不是最新。  
 > **IDE**：建议使用 IntelliJ IDEA 社区版或专业版。
 
+### Linux 下中文输入
+
+Linux（X11/Wayland 的 XWayland）下 JavaFX 走 GTK 输入法模块，中文输入依赖 `IBUS_ADDRESS` 与一组 IM 环境变量。在容器/沙箱等独立 PID namespace 环境，或 GNOME 会话给双击程序注入 `XMODIFIERS=@im=none`、`GTK_IM_MODULE=xim` 时，输入框只能收到拼音字母，无法提交中文。
+
+**新版本已内置修复，无需任何额外操作**：`EasyShellBootstrap.main` 在 JavaFX toolkit 启动前调用 `ShellImeEnv.install()`，自动探测 `~/.config/ibus/bus/*-unix-<DISPLAY>` 里的地址并补齐环境变量。覆盖 IDEA、mvn/jar、jpackage 的 app-image / deb / rpm / AppImage，以及双击启动等所有方式；不需要启动脚本，不改全局输入法，也不增加 `java.instrument` 常驻开销（约 +2~3MB 内存）。
+
+- 空字符串环境变量按缺失处理；`setenv` 覆盖写（overwrite=1）；`IBUS_ADDRESS` 为空即用 bus 文件真实地址写入。
+- `XMODIFIERS=@im=none`、`GTK_IM_MODULE`/`QT_IM_MODULE`/`CLUTTER_IM_MODULE` 为 `xim`/`none` 时一律纠正为 ibus。
+- 仅 Linux + `DISPLAY` 下生效。排查时可用 `EASYSHELL_IME_DEBUG=1` 打印注入日志。
+
+`base-pkg` 中另有一套 javaagent 兜底实现，默认关闭，只有显式传 `-Deasyshell.ime.agent.enabled=true` 才注入（普通用户无需关心）。
+
+**旧版本/特殊环境兜底**（新版本不需要）：
+
+- 会话级 XIM：把 `tools/ime-environment.conf` 复制为 `~/.config/environment.d/99-easyshell-ime.conf` 后重新登录，对所有 GTK/JavaFX 程序生效。
+- 临时启动：`tools/run-with-ime.sh <程序>`，导出 IM 变量后启动。
+- IDEA：把 JRE 指向 `tools/setup-idea-ime-jdk.sh` 生成的包装 SDK。
+- 已打包旧程序：`tools/patch-packaged-ime.sh /path/to/EasyShell`。
+
 ---
 
 ## 依赖说明

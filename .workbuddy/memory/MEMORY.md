@@ -44,6 +44,14 @@
 - MySQL/MariaDB 过程/函数“特征”只映射 `INFORMATION_SCHEMA.ROUTINES.SQL_DATA_ACCESS` + `IS_DETERMINISTIC`（组合成 `DETERMINISTIC <access>`）；`LANGUAGE SQL` 是默认语言、`SQL SECURITY` 有独立字段，均不进该下拉框，否则回显会变成 DB 默认 `CONTAINS SQL`。统一在 `ShellRoutineCharacteristicUtil`。
 - 参数模式选项统一在 `ShellDBParamModeUtil`：MySQL/MariaDB **过程** IN/OUT/INOUT，**函数**仅 IN（参数对象 `functionParam` 标记，仿 SQL Server）；PostgreSQL 仍 IN/INOUT；SQL Server 过程 IN/OUT；达梦/DB2/Oracle IN/OUT 或 IN/OUT 写法为 `IN/OUT`。别再把 MYSQL/MARIADB 和 POSTGRESQL 合并成同一分支。
 
+## Linux 中文输入（WorkBuddy 沙箱）
+- JavaFX 24+ 走 GTK_IM_MODULE=ibus；容器/沙箱 PID 命名空间看不到宿主 `IBUS_DAEMON_PID` 时，ibus 客户端丢弃 `~/.config/ibus/bus/*-unix-<DISPLAY>` 里的地址，输入框只收拼音。不要靠改 JFX 版本或 `GDK_BACKEND=x11` 解决。
+- 最终修复：`EasyShellBootstrap.main` 在 JavaFX toolkit 前调用 `ShellImeEnv.install()`（`ShellImeNative` 用 FFM 调 libc setenv），IDEA/mvn/jar/jpackage appimage/deb/rpm/双击启动通用。**空字符串变量按缺失处理，`setenv` overwrite 必须为 1**；只 Linux + DISPLAY 生效。`IBUS_ADDRESS` 为空即一律用 bus 文件真实地址覆盖写入，**不要按「ibus-daemon PID 可见就跳过」**（当前 shell 会把 `IBUS_ADDRESS` 显式导成空串，libibus 见到环境变量哪怕是空串就不再读 bus 文件）。
+- **双击启动关键差异**：GNOME 会话给双击程序注入 `XMODIFIERS=@im=none`、`GTK_IM_MODULE=xim`/`QT_IM_MODULE=xim`，这些都是「已设置但禁用输入法」，只判断非空会漏。修复用 `xmodifiersReady()`（含 `@im=none` 视为未配置）、`imReady()`（`xim`/`none` 视为未配置）纠正为 ibus。两处同步：easyshell `ShellImeEnv`、base-pkg `ImeAgent`。
+- 内存实测：无修复约 31.7MB RSS；javaagent 约 43.7MB（+12MB）；应用启动期方案约 34.0MB（+2~3MB）。`base-pkg` 的 javaagent 保留但默认关闭（`-Deasyshell.ime.agent.enabled=true` 才启用）。
+- 兜底工具：`tools/run-with-ime.sh`、`ime-environment.conf`（xim）、`setup-idea-ime-jdk.sh`、`patch-packaged-ime.sh`，仅供老包/特殊环境。`dev.README.md` 已同步。
+- 打包：Packer 压缩后**会删除 `dest/out/` 目录**，只留 `EasyShell_v*.tar.gz`；重打包后用户运行目录需用新 tar.gz 重新解包覆盖。打包脚本 `RealPackVerify.java` 里 toml 路径硬编码。
+
 ## i18n 与文案
 - easyshell `i18n_*.properties`：ASCII + `\uXXXX` + LF，8 语言键/占位一致，`%s` + `ShellI18nHelper.text`；base-i18n：单字 `base_i18n_*`、组合 `base.compound.*`，`{0}` + `I18nHelper.withArgs`，latin-1 + CRLF。表设计校验提示带对象名；无 i18n 资源模块异常消息一律英文。
 
