@@ -1,0 +1,322 @@
+package cn.oyzh.easyshell.db.terminal;
+
+import cn.oyzh.common.log.JulLog;
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.dameng.ShellDamengClient;
+import cn.oyzh.easyshell.dameng.object.DamengSchema;
+import cn.oyzh.easyshell.dameng.object.DamengTable;
+import cn.oyzh.easyshell.dameng.object.DamengView;
+import cn.oyzh.easyshell.db.data.adapter.PostgresqlDataAdapter;
+import cn.oyzh.easyshell.db.data.adapter.SqlServerDataAdapter;
+import cn.oyzh.easyshell.db2.ShellDb2Client;
+import cn.oyzh.easyshell.db2.object.Db2Schema;
+import cn.oyzh.easyshell.db2.object.Db2Table;
+import cn.oyzh.easyshell.db2.object.Db2View;
+import cn.oyzh.easyshell.h2.ShellH2Client;
+import cn.oyzh.easyshell.internal.ShellBaseClient;
+import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
+import cn.oyzh.easyshell.mariadb.object.MariadbDatabase;
+import cn.oyzh.easyshell.mariadb.object.MariadbTable;
+import cn.oyzh.easyshell.mariadb.object.MariadbView;
+import cn.oyzh.easyshell.mysql.ShellMysqlClient;
+import cn.oyzh.easyshell.mysql.object.MysqlDatabase;
+import cn.oyzh.easyshell.mysql.object.MysqlTable;
+import cn.oyzh.easyshell.mysql.object.MysqlView;
+import cn.oyzh.easyshell.oracle.ShellOracleClient;
+import cn.oyzh.easyshell.oracle.object.OracleSchema;
+import cn.oyzh.easyshell.oracle.object.OracleTable;
+import cn.oyzh.easyshell.oracle.object.OracleView;
+import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlSchema;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlTable;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlView;
+import cn.oyzh.easyshell.query.dameng.ShellDamengQueryUtil;
+import cn.oyzh.easyshell.query.db2.ShellDb2QueryUtil;
+import cn.oyzh.easyshell.query.h2.ShellH2QueryUtil;
+import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryUtil;
+import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryUtil;
+import cn.oyzh.easyshell.query.oracle.ShellOracleQueryUtil;
+import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryUtil;
+import cn.oyzh.easyshell.query.sqlite.ShellSqliteQueryUtil;
+import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryUtil;
+import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
+import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerSchema;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerTable;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerView;
+import cn.oyzh.easyshell.util.ShellClientUtil;
+import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.fx.db.query.DBSqlQueryPromptCategory;
+import cn.oyzh.fx.db.query.DBSqlQueryToken;
+import cn.oyzh.fx.db.terminal.DBTerminalPane;
+import cn.oyzh.fx.db.util.DBUtil;
+import cn.oyzh.fx.terminal.complete.BaseTerminalCompleteHandler;
+import cn.oyzh.fx.terminal.complete.TerminalCompleteHandler;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.function.Function;
+
+/**
+ * 数据库终端 Tab 补全处理器。
+ * <p>
+ * 关键字来自 {@link DBUtil#SQL_KEYWORDS}，库（模式）/视图/表来自查询页已经维护的补全索引，
+ * 按当前连接的当前作用域取值，不弹候选窗，只把最接近的候选写回输入行。
+ *
+ * @author oyzh
+ * @since 2026-12-09
+ */
+public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<DBTerminalPane> {
+
+    /**
+     * 当前实例
+     */
+    public static final ShellDBTerminalCompleteHandler INSTANCE = new ShellDBTerminalCompleteHandler();
+
+    /**
+     * 空输入时仍沿用内置命令的帮助输出
+     */
+    private final TerminalCompleteHandler<DBTerminalPane> baseHandler = BaseTerminalCompleteHandler.of();
+
+    @Override
+    public boolean completion(String line, DBTerminalPane terminal) {
+        try {
+            if (terminal == null || terminal.checkNop()) {
+                return false;
+            }
+            String input = terminal.getInput();
+            if (StringUtil.isEmpty(input)) {
+                return this.baseHandler.completion(line, terminal);
+            }
+            int caret = Math.max(0, Math.min(terminal.caretPosition() - terminal.getNOP(), input.length()));
+            DBSqlQueryToken token = ShellDBTerminalCompletion.token(input, caret);
+            String typed = token.getContent() == null ? "" : token.getContent().strip();
+            if (typed.isEmpty()) {
+                return false;
+            }
+            DBClient client = terminal.getClient();
+            if (!(client instanceof ShellBaseClient base) || !ShellClientUtil.isAvailable(base)) {
+                return false;
+            }
+            String id = base.iid();
+            if (StringUtil.isBlank(id)) {
+                return false;
+            }
+            String scope = this.scope(terminal);
+            // 索引按需加载：已加载的作用域不会重复拉取
+            this.activateScope(terminal, scope);
+            List<ShellDBTerminalCompletion.Candidate> candidates = new ArrayList<>(this.objects(terminal, id, scope));
+            for (String keyword : DBUtil.SQL_KEYWORDS) {
+                candidates.add(new ShellDBTerminalCompletion.Candidate(keyword, DBSqlQueryPromptCategory.KEYWORD));
+            }
+            String best = ShellDBTerminalCompletion.best(typed, token.getContext(), candidates);
+            if (best == null || best.equals(typed)) {
+                return false;
+            }
+            int start = token.getStartIndex();
+            int end = ShellDBTerminalCompletion.tokenEnd(input, start);
+            terminal.coverInput(ShellDBTerminalCompletion.replace(input, start, end, best));
+            terminal.caretPosition(terminal.getNOP() + start + best.length());
+            return true;
+        } catch (Exception ex) {
+            JulLog.warn("DB terminal completion error", ex);
+            return false;
+        }
+    }
+
+    /**
+     * 当前终端的补全索引作用域，与查询页目标保持一致
+     *
+     * @param terminal 终端
+     * @return 作用域，无层级的方言返回 null
+     */
+    private String scope(DBTerminalPane terminal) {
+        return switch (terminal.terminalName()) {
+            case "mysql", "mariadb" -> terminal.getDbName();
+            case "dameng", "db2", "oracle" -> terminal.getSchema();
+            case "postgresql" -> PostgresqlDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
+            case "sqlserver" -> SqlServerDataAdapter.scopeName(terminal.getDbName(), terminal.getSchema());
+            default -> null;
+        };
+    }
+
+    /**
+     * 终端打开时预热当前作用域的补全索引，避免第一次按 Tab 时索引还没加载
+     *
+     * @param terminal 终端
+     */
+    public static void activate(DBTerminalPane terminal) {
+        if (terminal == null || terminal.getClient() == null) {
+            return;
+        }
+        INSTANCE.activateScope(terminal, INSTANCE.scope(terminal));
+    }
+
+    /**
+     * 激活当前作用域的补全索引
+     *
+     * @param terminal 终端
+     * @param scope    作用域
+     */
+    private void activateScope(DBTerminalPane terminal, String scope) {
+        DBClient client = terminal.getClient();
+        switch (terminal.terminalName()) {
+            case "mysql" -> {
+                ShellMysqlClient c = (ShellMysqlClient) client;
+                if (StringUtil.isBlank(scope)) {
+                    ShellMysqlQueryUtil.updateIndex(c);
+                } else {
+                    ShellMysqlQueryUtil.useScope(c, scope);
+                }
+            }
+            case "mariadb" -> {
+                ShellMariadbClient c = (ShellMariadbClient) client;
+                if (StringUtil.isBlank(scope)) {
+                    ShellMariadbQueryUtil.updateIndex(c);
+                } else {
+                    ShellMariadbQueryUtil.useScope(c, scope);
+                }
+            }
+            case "dameng" -> {
+                ShellDamengClient c = (ShellDamengClient) client;
+                if (StringUtil.isBlank(scope)) {
+                    ShellDamengQueryUtil.updateIndex(c);
+                } else {
+                    ShellDamengQueryUtil.useScope(c, scope);
+                }
+            }
+            case "db2" -> {
+                ShellDb2Client c = (ShellDb2Client) client;
+                if (StringUtil.isBlank(scope)) {
+                    ShellDb2QueryUtil.updateIndex(c);
+                } else {
+                    ShellDb2QueryUtil.useScope(c, scope);
+                }
+            }
+            case "oracle" -> {
+                ShellOracleClient c = (ShellOracleClient) client;
+                if (StringUtil.isBlank(scope)) {
+                    ShellOracleQueryUtil.updateIndex(c);
+                } else {
+                    ShellOracleQueryUtil.useScope(c, scope);
+                }
+            }
+            case "postgresql" -> {
+                ShellPostgresqlClient c = (ShellPostgresqlClient) client;
+                if (StringUtil.isBlank(scope)) {
+                    ShellPostgresqlQueryUtil.updateIndex(c);
+                } else {
+                    ShellPostgresqlQueryUtil.useScope(c, scope);
+                }
+            }
+            case "sqlserver" -> {
+                ShellSqlServerClient c = (ShellSqlServerClient) client;
+                if (StringUtil.isBlank(scope)) {
+                    ShellSqlServerQueryUtil.updateIndex(c);
+                } else {
+                    ShellSqlServerQueryUtil.useScope(c, scope);
+                }
+            }
+            case "h2" -> ShellH2QueryUtil.updateIndex((ShellH2Client) client);
+            case "sqlite" -> ShellSqliteQueryUtil.updateIndex((ShellSqliteClient) client);
+            default -> {
+            }
+        }
+    }
+
+    /**
+     * 读取补全索引中的库（模式）/视图/表，不取函数、过程、事件、序列
+     *
+     * @param terminal  终端
+     * @param connectId 连接标识
+     * @param scope     作用域
+     * @return 候选列表
+     */
+    private List<ShellDBTerminalCompletion.Candidate> objects(DBTerminalPane terminal,
+                                                              String connectId,
+                                                              String scope) {
+        return switch (terminal.terminalName()) {
+            case "mysql" -> combine(
+                    names(ShellMysqlQueryUtil.getDatabases(connectId), MysqlDatabase::getName, DBSqlQueryPromptCategory.DATABASE),
+                    names(ShellMysqlQueryUtil.getTables(connectId, scope), MysqlTable::getName, DBSqlQueryPromptCategory.TABLE),
+                    names(ShellMysqlQueryUtil.getViews(connectId, scope), MysqlView::getName, DBSqlQueryPromptCategory.VIEW));
+            case "mariadb" -> combine(
+                    names(ShellMariadbQueryUtil.getDatabases(connectId), MariadbDatabase::getName, DBSqlQueryPromptCategory.DATABASE),
+                    names(ShellMariadbQueryUtil.getTables(connectId, scope), MariadbTable::getName, DBSqlQueryPromptCategory.TABLE),
+                    names(ShellMariadbQueryUtil.getViews(connectId, scope), MariadbView::getName, DBSqlQueryPromptCategory.VIEW));
+            case "dameng" -> combine(
+                    names(ShellDamengQueryUtil.getSchemas(connectId), DamengSchema::getName, DBSqlQueryPromptCategory.DATABASE),
+                    names(ShellDamengQueryUtil.getTables(connectId, scope), DamengTable::getName, DBSqlQueryPromptCategory.TABLE),
+                    names(ShellDamengQueryUtil.getViews(connectId, scope), DamengView::getName, DBSqlQueryPromptCategory.VIEW));
+            case "db2" -> combine(
+                    names(ShellDb2QueryUtil.getSchemas(connectId), Db2Schema::getName, DBSqlQueryPromptCategory.DATABASE),
+                    names(ShellDb2QueryUtil.getTables(connectId, scope), Db2Table::getName, DBSqlQueryPromptCategory.TABLE),
+                    names(ShellDb2QueryUtil.getViews(connectId, scope), Db2View::getName, DBSqlQueryPromptCategory.VIEW));
+            case "oracle" -> combine(
+                    names(ShellOracleQueryUtil.getSchemas(connectId), OracleSchema::getName, DBSqlQueryPromptCategory.DATABASE),
+                    names(ShellOracleQueryUtil.getTables(connectId, scope), OracleTable::getName, DBSqlQueryPromptCategory.TABLE),
+                    names(ShellOracleQueryUtil.getViews(connectId, scope), OracleView::getName, DBSqlQueryPromptCategory.VIEW));
+            case "postgresql" -> combine(
+                    names(ShellPostgresqlQueryUtil.getSchemas(connectId), PostgresqlSchema::getName, DBSqlQueryPromptCategory.DATABASE),
+                    names(ShellPostgresqlQueryUtil.getTables(connectId, scope), PostgresqlTable::getName, DBSqlQueryPromptCategory.TABLE),
+                    names(ShellPostgresqlQueryUtil.getViews(connectId, scope), PostgresqlView::getName, DBSqlQueryPromptCategory.VIEW));
+            case "sqlserver" -> combine(
+                    names(ShellSqlServerQueryUtil.getSchemas(connectId), SqlServerSchema::getName, DBSqlQueryPromptCategory.DATABASE),
+                    names(ShellSqlServerQueryUtil.getTables(connectId, scope), SqlServerTable::getName, DBSqlQueryPromptCategory.TABLE),
+                    names(ShellSqlServerQueryUtil.getViews(connectId, scope), SqlServerView::getName, DBSqlQueryPromptCategory.VIEW));
+            case "h2" -> combine(
+                    names(ShellH2QueryUtil.getDatabases(connectId), Function.identity(), DBSqlQueryPromptCategory.DATABASE),
+                    names(ShellH2QueryUtil.getTables(connectId), Function.identity(), DBSqlQueryPromptCategory.TABLE),
+                    names(ShellH2QueryUtil.getViews(connectId), Function.identity(), DBSqlQueryPromptCategory.VIEW));
+            case "sqlite" -> combine(
+                    names(ShellSqliteQueryUtil.getDatabases(connectId), Function.identity(), DBSqlQueryPromptCategory.DATABASE),
+                    names(ShellSqliteQueryUtil.getTables(connectId), Function.identity(), DBSqlQueryPromptCategory.TABLE),
+                    names(ShellSqliteQueryUtil.getViews(connectId), Function.identity(), DBSqlQueryPromptCategory.VIEW));
+            default -> List.of();
+        };
+    }
+
+    /**
+     * 转换索引对象为候选
+     *
+     * @param items    索引对象
+     * @param name     取名称
+     * @param category 分类
+     * @return 候选列表
+     */
+    private static <T> List<ShellDBTerminalCompletion.Candidate> names(Collection<T> items,
+                                                                       Function<T, String> name,
+                                                                       DBSqlQueryPromptCategory category) {
+        List<ShellDBTerminalCompletion.Candidate> result = new ArrayList<>();
+        if (items == null) {
+            return result;
+        }
+        for (T item : items) {
+            if (item == null) {
+                continue;
+            }
+            String value = name.apply(item);
+            if (!StringUtil.isBlank(value)) {
+                result.add(new ShellDBTerminalCompletion.Candidate(value, category));
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 合并多组候选
+     *
+     * @param lists 候选组
+     * @return 合并结果
+     */
+    @SafeVarargs
+    private static List<ShellDBTerminalCompletion.Candidate> combine(
+            List<ShellDBTerminalCompletion.Candidate>... lists) {
+        List<ShellDBTerminalCompletion.Candidate> result = new ArrayList<>();
+        for (List<ShellDBTerminalCompletion.Candidate> list : lists) {
+            result.addAll(list);
+        }
+        return result;
+    }
+}

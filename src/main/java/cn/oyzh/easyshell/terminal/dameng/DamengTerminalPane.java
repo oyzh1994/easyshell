@@ -8,6 +8,7 @@ import cn.oyzh.easyshell.query.dameng.ShellDamengExecuteResult;
 import cn.oyzh.easyshell.dameng.object.DamengRecord;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellSetting;
+import cn.oyzh.easyshell.db.terminal.ShellDBTerminalCompleteHandler;
 import cn.oyzh.easyshell.store.ShellSettingStore;
 import cn.oyzh.easyshell.terminal.ShellTerminalHistoryHandler;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
@@ -130,6 +131,7 @@ public class DamengTerminalPane extends DBTerminalPane {
     public void init(ShellDamengClient client, String schema) {
         this.client = client;
         this.setSchema(schema);
+        ShellDBTerminalCompleteHandler.activate(this);
         FXUtil.runPulse(() -> {
             this.disableInput();
             this.outputLine(ShellI18nHelper.welcome());
@@ -414,9 +416,10 @@ public class DamengTerminalPane extends DBTerminalPane {
 //        this.keyHandler(BaseTerminalKeyHandler.of());
 //        this.helpHandler(BaseTerminalHelpHandler.of());
 //        this.mouseHandler(BaseTerminalMouseHandler.of());
-//        this.completeHandler(BaseTerminalCompleteHandler.of());
         this.historyHandler(ShellTerminalHistoryHandler.INSTANCE);
         super.initNode();
+        // 基类 initNode 会注册默认补全器，需在它之后覆盖为数据库终端补全
+        this.completeHandler(ShellDBTerminalCompleteHandler.INSTANCE);
     }
 
 }

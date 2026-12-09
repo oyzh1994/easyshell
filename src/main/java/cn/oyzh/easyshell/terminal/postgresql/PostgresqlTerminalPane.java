@@ -14,6 +14,7 @@ import cn.oyzh.easyshell.postgresql.object.PostgresqlRecord;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlSchema;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellSetting;
+import cn.oyzh.easyshell.db.terminal.ShellDBTerminalCompleteHandler;
 import cn.oyzh.easyshell.store.ShellSettingStore;
 import cn.oyzh.easyshell.terminal.ShellTerminalHistoryHandler;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
@@ -160,6 +161,7 @@ public class PostgresqlTerminalPane extends DBTerminalPane {
         this.client = client;
         this.setDbName(database);
         this.setSchema(schema);
+        ShellDBTerminalCompleteHandler.activate(this);
         FXUtil.runPulse(() -> {
             this.disableInput();
             this.outputLine(ShellI18nHelper.welcome());
@@ -842,8 +844,9 @@ public class PostgresqlTerminalPane extends DBTerminalPane {
 //        this.helpHandler(BaseTerminalHelpHandler.of());
 //        this.mouseHandler(BaseTerminalMouseHandler.of());
         this.historyHandler(ShellTerminalHistoryHandler.INSTANCE);
-//        this.completeHandler(BaseTerminalCompleteHandler.of());
         super.initNode();
+        // 基类 initNode 会注册默认补全器，需在它之后覆盖为数据库终端补全
+        this.completeHandler(ShellDBTerminalCompleteHandler.INSTANCE);
     }
 
 }

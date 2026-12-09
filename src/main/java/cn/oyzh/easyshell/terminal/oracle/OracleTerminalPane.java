@@ -8,6 +8,7 @@ import cn.oyzh.easyshell.query.oracle.ShellOracleExecuteResult;
 import cn.oyzh.easyshell.oracle.object.OracleRecord;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellSetting;
+import cn.oyzh.easyshell.db.terminal.ShellDBTerminalCompleteHandler;
 import cn.oyzh.easyshell.store.ShellSettingStore;
 import cn.oyzh.easyshell.terminal.ShellTerminalHistoryHandler;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
@@ -152,6 +153,7 @@ public class OracleTerminalPane extends DBTerminalPane {
     public void init(ShellOracleClient client, String schema) {
         this.client = client;
         this.setSchema(schema);
+        ShellDBTerminalCompleteHandler.activate(this);
         FXUtil.runPulse(() -> {
             this.disableInput();
             this.outputLine(ShellI18nHelper.welcome());
@@ -435,8 +437,9 @@ public class OracleTerminalPane extends DBTerminalPane {
 //        this.helpHandler(BaseTerminalHelpHandler.of());
 //        this.mouseHandler(BaseTerminalMouseHandler.of());
         this.historyHandler(ShellTerminalHistoryHandler.INSTANCE);
-//        this.completeHandler(BaseTerminalCompleteHandler.of());
         super.initNode();
+        // 基类 initNode 会注册默认补全器，需在它之后覆盖为数据库终端补全
+        this.completeHandler(ShellDBTerminalCompleteHandler.INSTANCE);
     }
 
 }
