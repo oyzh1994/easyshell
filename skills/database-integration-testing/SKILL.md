@@ -135,6 +135,27 @@ only through direct JDBC. Treat a skipped live test as unverified.
 - Re-creating an index under a new name must happen **before** dropping the old one. If the
   create fails (duplicate name, unique index over duplicate rows), the original index has to
   survive; dropping first leaves the table without the index and the error already surfaced.
+- The same object-completeness rule applies to triggers: `selectTriggers` in MySQL and MariaDB
+  returned trigger objects with **no** `dbName`, unlike tables, views, functions, procedures and
+  events, which all set it. `SHOW CREATE TRIGGER \`name\`` is resolved against the connection's
+  default database, so an unscoped object opens a connection with no database and the server
+  answers `No database selected` (the drop path fails identically). Stamp the scope on entry —
+  `ShellTriggerTarget#applyTriggerScope` in the `ShellDBTriggerTreeItem` constructor covers every
+  dialect, and MySQL/MariaDB also set `dbName` at the source. Always qualify the name
+  (`SHOW CREATE TRIGGER \`db\`.\`trg\``): that form works with no default database, and triggers
+  are named per database, so two databases can hold the same trigger name.
+- Design pages reuse the query editor for their `definition` editor (view, function, procedure,
+  event), but they have no query target, so nothing ever fills `connectId` / index scope. The
+  prompt then lists keywords only — typing `INSERT INTO t_` shows functions such as `TRY_CONVERT`
+  and never the tables of the open database, while a query tab completes them fine. Every design
+  page must call `ShellQueryEditor#bindCompletion(<db/schema tree item>)` during `init`, which
+  resolves `ShellQueryTargets.of(item)` and copies the connect id, the **index** scope and the
+  activation/readiness hooks. Use `ShellQueryTarget#indexScope()` (not `scope()`): layered dialects
+  key the index by `db.schema`. H2 design pages hold a schema node that the target factory does not
+  accept, so they bind through `ShellH2QueryUtil#bindCompletion(editor, client)`. Guard this with
+  `DesignTabCompletionArchitectureTest`, which resolves controllers from the FXML
+  (`fx:controller`) rather than controller fields — several controllers declare the editor as
+  `Editor` even though the FXML instantiates a dialect query editor.
 
 ## Diagnosis before implementation
 
