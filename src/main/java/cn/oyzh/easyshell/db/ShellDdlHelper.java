@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.db;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -250,5 +251,100 @@ public class ShellDdlHelper {
         String pattern = "(?i)(?<![\\p{L}\\p{N}_$\"])(" + Pattern.quote(schema)
                 + "\\s*\\.\\s*" + Pattern.quote(oldName) + ")(?![\\p{L}\\p{N}_$])";
         return result.replaceAll(pattern, Matcher.quoteReplacement(DBUtil.wrap(schema, newName, dialect)));
+    }
+
+    /**
+     * 建表语句中的命名约束匹配模式（前缀与名称分开捕获）
+     * <p>
+     * 达梦/Oracle 的 {@code DBMS_METADATA.GET_DDL('TABLE')} 会把 CHECK 等约束
+     * 连同原始名字内嵌在建表语句里。约束名在 schema 内唯一，克隆表只替换表名时，
+     * 内嵌约束会撞上源表同名约束而报「数据库对象已存在」。这里按
+     * {@code CONSTRAINT 名称} 定位，兼容带引号和不带引号两种写法。
+     */
+    private static final Pattern TABLE_CONSTRAINT_PATTERN = Pattern.compile(
+            "(\\bCONSTRAINT\\s+)(\"[^\"]+\"|[A-Za-z][A-Za-z0-9_$#]*)",
+            Pattern.CASE_INSENSITIVE);
+
+    /**
+     * 为对象生成克隆名称：原名 + 克隆后缀。
+     *
+     * @param name       原对象名称
+     * @param cloneSuffix 克隆后缀（全库统一，保证建表语句与对象列表改名一致）
+     * @return 克隆名称
+     */
+    public static String cloneObjectName(String name, String cloneSuffix) {
+        if (StringUtil.isBlank(name)) {
+            return cloneSuffix;
+        }
+        return name + cloneSuffix;
+    }
+
+    /**
+     * 重命名建表语句中已命名的约束，避免克隆表复用源表的约束名。
+     * <p>
+     * 后缀由调用方生成并传给本方法，保证建表语句里改过的约束名与随后
+     * {@code alertTable} 里对象列表的约束名完全一致，从而可被
+     * {@link #filterConstraintsAlreadyInTableSql} 正确过滤。
+     *
+     * @param definition  建表语句
+     * @param cloneSuffix 克隆后缀
+     * @param dialect     方言
+     * @return 重命名约束后的建表语句
+     */
+    public static String renameTableConstraints(String definition, String cloneSuffix, DBDialect dialect) {
+        if (StringUtil.isBlank(definition) || StringUtil.isBlank(cloneSuffix)) {
+            return definition;
+        }
+        Matcher matcher = TABLE_CONSTRAINT_PATTERN.matcher(definition);
+        StringBuffer result = new StringBuffer();
+        while (matcher.find()) {
+            String oldName = matcher.group(2);
+            String unwrappedName = oldName.startsWith("\"") && oldName.endsWith("\"")
+                    ? oldName.substring(1, oldName.length() - 1)
+                    : oldName;
+            String replacement = matcher.group(1)
+                    + DBUtil.wrap(cloneObjectName(unwrappedName, cloneSuffix), dialect);
+            matcher.appendReplacement(result, Matcher.quoteReplacement(replacement));
+        }
+        matcher.appendTail(result);
+        return result.toString();
+    }
+
+    /**
+     * 过滤建表语句中已经包含的检查/外键约束。
+     * <p>
+     * 建表语句已内嵌的约束不能再通过 {@code ALTER TABLE ... ADD CONSTRAINT} 添加一遍，
+     * 否则 Name 相同的约束会报重复。按对象当前名称匹配，调用方需保证对象列表
+     * 与建表语句使用同一克隆后缀改过名。
+     *
+     * @param constraints 约束对象列表
+     * @param tableSql    建表语句
+     * @param <T>         约束类型
+     * @return 仍需通过 ALTER 创建的约束列表
+     */
+    public static <T extends DBName> List<T> filterConstraintsAlreadyInTableSql(
+            List<T> constraints, String tableSql) {
+        if (CollectionUtil.isEmpty(constraints)) {
+            return List.of();
+        }
+        if (StringUtil.isBlank(tableSql)) {
+            return constraints;
+        }
+        List<T> result = new ArrayList<>();
+        for (T constraint : constraints) {
+            String constraintName = constraint.getName();
+            if (StringUtil.isBlank(constraintName)) {
+                result.add(constraint);
+                continue;
+            }
+            Pattern pattern = Pattern.compile(
+                    "\\bCONSTRAINT\\s+(?:\"" + Pattern.quote(constraintName) + "\"|"
+                            + Pattern.quote(constraintName) + "\\b)",
+                    Pattern.CASE_INSENSITIVE);
+            if (!pattern.matcher(tableSql).find()) {
+                result.add(constraint);
+            }
+        }
+        return result;
     }
 }

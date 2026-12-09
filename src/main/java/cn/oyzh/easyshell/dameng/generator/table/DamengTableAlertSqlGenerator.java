@@ -50,6 +50,10 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
         if (param.primaryKeyChanged()) {
             this.primaryKeyHandle(param);
         }
+        // 设置自增，达梦要求自增列必须已经是主键的一部分，故必须在主键变更后执行
+        if (param.columnChanged()) {
+            this.autoIncrementHandle(param);
+        }
         // 修改索引
         if (param.hasIndex()) {
             this.indexHandle(param);
@@ -245,19 +249,6 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
                 this.appendColumnType(builder, column, false);
                 builder.append(";");
                 this.sqlList.add(builder.toString());
-                StringUtil.clear(builder);
-                if (column.isAutoIncrement()) {
-                    builder.append("ALTER TABLE ")
-                            .append(fullName)
-                            .append(" ADD COLUMN ")
-                            .append(DBUtil.wrap(column.getName(), this.getDialect()));
-                    if (column.isIdentityAutoIncrementType()) {
-                        builder.append(" IDENTITY(1, 1);");
-                    } else {
-                        builder.append(" ").append(column.getAutoIncrementType()).append(";");
-                    }
-                    this.sqlList.add(builder.toString());
-                }
             }
         }
 
@@ -321,6 +312,37 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
         if (len != builder.length()) {
             builder.append(");");
             this.sqlList.add(builder.toString());
+        }
+    }
+
+    /**
+     * 自增列处理。
+     *
+     * <p>达梦要求自增列必须是主键约束的一部分，因此把变更列的自增语句
+     * 统一放到主键变更之后生成，避免先 {@code ADD COLUMN ... AUTO_INCREMENT}
+     * 后 {@code ADD PRIMARY KEY} 导致的
+     * "AUTO_INCREMENT列必须为主键约束的一部分" 错误。</p>
+     *
+     * @param param 表修改参数
+     */
+    protected void autoIncrementHandle(DBTableAlertParam<?> param) {
+        String fullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
+        for (DBColumn column : param.getColumns()) {
+            if (DBObjectList.isChanged(column)
+                    && !((DamengColumn) column).requiresGeneratedColumnRebuild()
+                    && column.isAutoIncrement()) {
+                StringBuilder builder = new StringBuilder();
+                builder.append("ALTER TABLE ")
+                        .append(fullName)
+                        .append(" ADD COLUMN ")
+                        .append(DBUtil.wrap(column.getName(), this.getDialect()));
+                if (column.isIdentityAutoIncrementType()) {
+                    builder.append(" IDENTITY(1, 1);");
+                } else {
+                    builder.append(" ").append(column.getAutoIncrementType()).append(";");
+                }
+                this.sqlList.add(builder.toString());
+            }
         }
     }
 

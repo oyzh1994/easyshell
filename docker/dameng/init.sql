@@ -4,6 +4,8 @@
 --   ./disql -S SYSDBA/SYSDBA@127.0.0.1:5236 < /tmp/init.sql
 -- The script is idempotent: it creates user/schema DEMO (password Demo@2026)
 -- and demo objects only when they are missing, and skips existing sample rows.
+-- 默认三张表：object_test（外键/检查/索引/触发器）、trigger_target（触发器目标表）、complex_types
+-- DM 没有 MySQL EVENT 对象，事件类对象仅由 MySQL/MariaDB 初始化脚本提供。
 
 CREATE USER IF NOT EXISTS DEMO IDENTIFIED BY "Demo@2026";
 GRANT DBA TO DEMO;
@@ -11,62 +13,8 @@ COMMIT;
 
 SET SCHEMA DEMO;
 
-CREATE TABLE IF NOT EXISTS users (
-    id BIGINT IDENTITY(1, 1) NOT NULL,
-    name VARCHAR(64) NOT NULL,
-    email VARCHAR(255),
-    age INT DEFAULT 18,
-    balance DECIMAL(12, 2) DEFAULT 0,
-    active TINYINT DEFAULT 1,
-    avatar BLOB,
-    profile CLOB,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT pk_users PRIMARY KEY (id),
-    CONSTRAINT uk_users_email UNIQUE (email),
-    CONSTRAINT ck_users_age CHECK (age >= 0)
-);
-
-CREATE INDEX IF NOT EXISTS idx_users_name ON users (name);
-
-CREATE TABLE IF NOT EXISTS orders (
-    id BIGINT IDENTITY(1, 1) NOT NULL,
-    user_id BIGINT NOT NULL,
-    order_no VARCHAR(64) NOT NULL,
-    amount DECIMAL(12, 2) DEFAULT 0,
-    status VARCHAR(16) DEFAULT 'NEW',
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT pk_orders PRIMARY KEY (id),
-    CONSTRAINT uk_orders_no UNIQUE (order_no),
-    CONSTRAINT fk_orders_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
-);
-
-INSERT INTO users (name, email, age, balance, active, profile)
-SELECT 'alice', 'a@example.com', 20, 10.50, 1, '{"level": 1}'
-FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM users WHERE email = 'a@example.com');
-
-INSERT INTO users (name, email, age, balance, active, profile)
-SELECT 'bob', 'b@example.com', 30, 20.00, 0, '{"level": 2}'
-FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM users WHERE email = 'b@example.com');
-
-INSERT INTO orders (user_id, order_no, amount, status)
-SELECT u.id, 'ORD-0001', 99.00, 'PAID'
-FROM users u
-WHERE u.email = 'a@example.com'
-  AND NOT EXISTS (SELECT 1 FROM orders WHERE order_no = 'ORD-0001');
-
-INSERT INTO orders (user_id, order_no, amount, status)
-SELECT u.id, 'ORD-0002', 20.00, 'NEW'
-FROM users u
-WHERE u.email = 'b@example.com'
-  AND NOT EXISTS (SELECT 1 FROM orders WHERE order_no = 'ORD-0002');
-
-CREATE OR REPLACE VIEW v_users AS
-SELECT id, name, email, age, active
-FROM users;
-
-CREATE SEQUENCE IF NOT EXISTS seq_order
+-- 序列（2 个）
+CREATE SEQUENCE IF NOT EXISTS seq_object
     INCREMENT BY 1
     START WITH 1
     MINVALUE 1
@@ -74,29 +22,120 @@ CREATE SEQUENCE IF NOT EXISTS seq_order
     CACHE 10
     CYCLE;
 
-COMMENT ON TABLE users IS 'user table';
-COMMENT ON COLUMN users.name IS 'user name';
-COMMENT ON COLUMN users.email IS 'email';
-COMMENT ON COLUMN users.profile IS 'profile json';
-COMMENT ON TABLE orders IS 'order table';
+CREATE SEQUENCE IF NOT EXISTS seq_audit
+    INCREMENT BY 1
+    START WITH 1
+    MINVALUE 1
+    MAXVALUE 999999
+    CACHE 10
+    CYCLE;
 
+-- 对象测试表：两条自引用外键、两条检查约束、两条显式索引
+CREATE TABLE IF NOT EXISTS object_test (
+    id BIGINT IDENTITY(1, 1) NOT NULL,
+    code VARCHAR(32) NOT NULL,
+    name VARCHAR(64) NOT NULL,
+    parent_code VARCHAR(32),
+    owner_code VARCHAR(32),
+    status VARCHAR(16) DEFAULT 'NEW' NOT NULL,
+    amount DECIMAL(12, 2) DEFAULT 0 NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT pk_object_test PRIMARY KEY (id),
+    CONSTRAINT uk_object_test_code UNIQUE (code),
+    CONSTRAINT fk_object_test_parent FOREIGN KEY (parent_code) REFERENCES object_test (code) ON DELETE SET NULL,
+    CONSTRAINT fk_object_test_owner FOREIGN KEY (owner_code) REFERENCES object_test (code) ON DELETE SET NULL,
+    CONSTRAINT ck_object_test_status CHECK (status IN ('NEW', 'ACTIVE', 'CLOSED')),
+    CONSTRAINT ck_object_test_amount CHECK (amount >= 0)
+);
+
+CREATE INDEX IF NOT EXISTS idx_object_test_name ON object_test (name);
+CREATE INDEX IF NOT EXISTS idx_object_test_parent_code ON object_test (parent_code);
+
+COMMENT ON TABLE object_test IS 'database object test table';
+COMMENT ON COLUMN object_test.code IS 'business code referenced by self foreign keys';
+
+-- 触发器目标表：专门用于接收 object_test 的插入/更新审计记录
+CREATE TABLE IF NOT EXISTS trigger_target (
+    id BIGINT IDENTITY(1, 1) NOT NULL,
+    ref_id BIGINT NOT NULL,
+    action VARCHAR(16) NOT NULL,
+    action_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT pk_trigger_target PRIMARY KEY (id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_trigger_target_ref_id ON trigger_target (ref_id);
+
+COMMENT ON TABLE trigger_target IS 'trigger target table';
+
+-- 触发器（2 个）：写入触发器目标表
+CREATE OR REPLACE TRIGGER trg_object_test_insert
+AFTER INSERT ON object_test
+FOR EACH ROW
+BEGIN
+    INSERT INTO trigger_target (ref_id, action) VALUES (:NEW.id, 'INSERT');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_object_test_update
+AFTER UPDATE ON object_test
+FOR EACH ROW
+BEGIN
+    INSERT INTO trigger_target (ref_id, action) VALUES (:NEW.id, 'UPDATE');
+END;
+/
+
+INSERT INTO object_test (code, name, parent_code, owner_code, status, amount)
+SELECT 'ROOT-1', 'root one', NULL, NULL, 'ACTIVE', 10
+FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM object_test WHERE code = 'ROOT-1');
+
+INSERT INTO object_test (code, name, parent_code, owner_code, status, amount)
+SELECT 'ROOT-2', 'root two', NULL, NULL, 'NEW', 20
+FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM object_test WHERE code = 'ROOT-2');
+
+INSERT INTO object_test (code, name, parent_code, owner_code, status, amount)
+SELECT 'CHILD-1', 'child one', 'ROOT-1', 'ROOT-2', 'NEW', 5
+FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM object_test WHERE code = 'CHILD-1');
+
+INSERT INTO object_test (code, name, parent_code, owner_code, status, amount)
+SELECT 'CHILD-2', 'child two', 'ROOT-2', 'ROOT-1', 'CLOSED', 0
+FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM object_test WHERE code = 'CHILD-2');
+
+-- 视图（3 个）
+CREATE OR REPLACE VIEW v_object_test AS
+SELECT id, code, name, parent_code, owner_code, status, amount
+FROM object_test;
+
+CREATE OR REPLACE VIEW v_trigger_target AS
+SELECT id, ref_id, action, action_at
+FROM trigger_target;
+
+-- 函数（2 个）
 CREATE OR REPLACE FUNCTION fn_add(a INT, b INT) RETURN INT AS
 BEGIN
     RETURN a + b;
 END;
 /
 
+CREATE OR REPLACE FUNCTION fn_label(a VARCHAR(32)) RETURN VARCHAR(32) AS
+BEGIN
+    RETURN UPPER(a);
+END;
+/
+
+-- 过程（2 个）
 CREATE OR REPLACE PROCEDURE sp_noop AS
 BEGIN
     NULL;
 END;
 /
 
-CREATE OR REPLACE TRIGGER trg_users_normalize
-BEFORE INSERT OR UPDATE ON users
-FOR EACH ROW
+CREATE OR REPLACE PROCEDURE sp_reset_status(p_code IN VARCHAR(32)) AS
 BEGIN
-    :NEW.email := LOWER(:NEW.email);
+    UPDATE object_test SET status = 'NEW' WHERE code = p_code;
 END;
 /
 

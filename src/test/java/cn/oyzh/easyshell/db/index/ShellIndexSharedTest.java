@@ -337,6 +337,8 @@ public class ShellIndexSharedTest {
         assertEquals("IDX_G", ShellIndexHelper.parseIndexName("CREATE HASH INDEX IDX_G ON T_G (C1)"));
         assertEquals("IDX_H", ShellIndexHelper.parseIndexName(
                 "CREATE UNIQUE HASH INDEX \"DEMO\".\"IDX_H\" ON \"DEMO\".\"T_H\" (\"C1\")"));
+        assertEquals("IDX_R", ShellIndexHelper.parseIndexName(
+                "CREATE OR REPLACE  INDEX \"DEMO\".\"IDX_R\" ON \"DEMO\".\"T_R\" (\"C1\")"));
         assertNull(ShellIndexHelper.parseIndexName("DROP INDEX IDX_A"));
         assertNull(ShellIndexHelper.parseIndexName(null));
     }
@@ -352,6 +354,7 @@ public class ShellIndexSharedTest {
         assertTrue(ShellIndexHelper.isCreateIndexSql("CREATE SPATIAL INDEX IDX_A ON T_A (C1)"));
         assertTrue(ShellIndexHelper.isCreateIndexSql("CREATE HASH INDEX IDX_A ON T_A (C1)"));
         assertTrue(ShellIndexHelper.isCreateIndexSql("CREATE UNIQUE HASH INDEX IDX_A ON T_A (C1)"));
+        assertTrue(ShellIndexHelper.isCreateIndexSql("CREATE OR REPLACE INDEX IDX_A ON T_A (C1)"));
         assertTrue(!ShellIndexHelper.isCreateIndexSql("DROP INDEX IDX_A"));
         assertTrue(!ShellIndexHelper.isCreateIndexSql(null));
         assertTrue(ShellIndexHelper.isDropIndexSql("DROP INDEX IDX_A"));
@@ -469,6 +472,9 @@ public class ShellIndexSharedTest {
                         "CREATE UNIQUE INDEX \"S\".\"IDX_OLD\" ON \"S\".\"T_USER\" (\"C1\")", "IDX_NEW"));
         assertEquals("CREATE INDEX IF NOT EXISTS `IDX_NEW` ON `t` (`c`)",
                 ShellIndexHelper.renameDefinition("CREATE INDEX IF NOT EXISTS `IDX_OLD` ON `t` (`c`)", "IDX_NEW"));
+        assertEquals("CREATE OR REPLACE  INDEX \"S\".\"IDX_NEW\" ON \"S\".\"T_USER\" (\"C1\")",
+                ShellIndexHelper.renameDefinition(
+                        "CREATE OR REPLACE  INDEX \"S\".\"IDX_OLD\" ON \"S\".\"T_USER\" (\"C1\")", "IDX_NEW"));
         assertEquals("DROP INDEX IDX_OLD",
                 ShellIndexHelper.renameDefinition("DROP INDEX IDX_OLD", "IDX_NEW"));
     }

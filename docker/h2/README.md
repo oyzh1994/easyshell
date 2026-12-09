@@ -58,14 +58,16 @@ JDBC URL：jdbc:h2:tcp://localhost:9092/easyshell
 
 `DEMO` 模式包含：
 
-- `TEST_USERS`、`TEST_ORDERS`：用户外键、索引与幂等示例数据
+- `OBJECT_TEST`：两条自引用外键、两条检查约束、两条显式索引的主机对象测试表
+- `TRIGGER_TARGET`：触发器目标表，接收 `OBJECT_TEST` 的插入/更新审计记录
 - `COMPLEX_TYPES`：覆盖数值/字符/二进制/日期时间/JSON/UUID 的复杂类型表，含生成列 `C_UPPER`、`C_TOTAL`
-- `COMPLEX_AUDIT` 与 `TRG_COMPLEX_AUDIT`：插入审计触发器（H2 触发器为 Java 源码定义）
-- `V_COMPLEX_TYPES`：复杂类型视图
-- `FN_ADD`：函数（H2 使用 `CREATE ALIAS`，Java 源码）
-- `SEQ_ORDER`：序列
+- `TRG_OBJECT_TEST_INSERT`、`TRG_OBJECT_TEST_UPDATE`：Java 源码触发器（写入 `TRIGGER_TARGET`）
+- `V_OBJECT_TEST`、`V_TRIGGER_TARGET`、`V_COMPLEX_TYPES`：视图
+- `FN_ADD`、`FN_LABEL`：函数（H2 使用 `CREATE ALIAS`，Java 源码）
+- `SP_NOOP`、`SP_RESET_STATUS`：无返回值过程（H2 同样以 `CREATE ALIAS` 实现）
+- `SEQ_OBJECT`、`SEQ_AUDIT`：序列
 
-连接后可在 H2 Schema 树中选择并查看 `DEMO`。H2 没有 MySQL 风格的事件和独立存储过程对象。
+连接后可在 H2 Schema 树中选择并查看 `DEMO`。默认只有上述三张表；H2 没有 MySQL 风格的事件对象。
 
 ## 5. 常用命令
 
@@ -81,7 +83,7 @@ docker exec easyshell-h2 sh -c \
   "java -cp /opt/h2/h2.jar org.h2.tools.Shell \
   -url jdbc:h2:tcp://localhost:9092/easyshell \
   -user sa -password 'easyshell@2026' \
-  -sql 'SELECT * FROM DEMO.TEST_USERS'"
+  -sql 'SELECT * FROM DEMO.OBJECT_TEST'"
 
 # 停止容器
 docker compose down

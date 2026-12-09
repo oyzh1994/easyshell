@@ -43,14 +43,16 @@ bash init.sh
 - 数据库：`EASYSHELL_SQLSERVER`
 - Schema：`EASYSHELL_SRC`、`EASYSHELL_DST`
 - 转储测试 Schema：`EASYSHELL_DUMP_SRC`、`EASYSHELL_DUMP_DST`
-- `USERS`、`ORDERS`、`ORDER_ITEMS`、`COMPLEX_TYPES` 表及示例数据
+- 默认三张表：`OBJECT_TEST`（两条自引用外键、两条检查约束、两条索引）、`TRIGGER_TARGET`（触发器目标表）、`COMPLEX_TYPES`
 - `COMPLEX_TYPES` 覆盖数值、Unicode、换行、二进制、日期时间、
   `DATETIMEOFFSET`、UUID、XML、NULL 和持久化计算列
-- Computed Column、主键、唯一键、索引、检查约束、外键
-- 视图、函数、过程、序列和触发器
+- Computed Column、主键、唯一键、检查约束、外键
+- `V_OBJECT_TEST`、`V_TRIGGER_TARGET`、`V_COMPLEX_TYPES` 视图
+- `FN_ADD`、`FN_LABEL` 函数；`SP_NOOP`、`SP_RESET_STATUS` 过程
+- `SEQ_OBJECT`、`SEQ_AUDIT` 序列；`TRG_OBJECT_TEST_INSERT`、`TRG_OBJECT_TEST_UPDATE` 触发器
 - 表及字段扩展属性注释
 
-`init.sql` 会先删除同名测试对象，可以重复执行。
+`init.sql` 会先删除同名测试对象，可以重复执行。SQL Server 没有 MySQL 风格的事件对象。
 
 ## 3. EasyShell 连接
 
@@ -84,7 +86,7 @@ docker exec easyshell-sqlserver \
   /opt/mssql-tools18/bin/sqlcmd \
   -S localhost -U sa -P 'easyshell@2026' -C \
   -d EASYSHELL_SQLSERVER \
-  -Q "SELECT COUNT(*) AS CNT FROM [EASYSHELL_SRC].[USERS];"
+  -Q "SELECT COUNT(*) AS CNT FROM [EASYSHELL_SRC].[OBJECT_TEST];"
 ```
 
 也可以直接运行 SQL Server 集成测试：

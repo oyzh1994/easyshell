@@ -28,6 +28,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
@@ -335,6 +336,78 @@ public class ShellTriggerSharedTest {
                 "CREATE OR REPLACE TRIGGER TRG_NEW AFTER INSERT ON T_A BEGIN END")));
         assertTrue(!ShellTriggerHelper.requiresDropBeforeCreate(List.of(
                 "ALTER TRIGGER TRG_NEW ON T_A AFTER INSERT AS BEGIN END")));
+    }
+
+    /**
+     * 设计页保存时把原名称传给 helper，改名必须先删除原触发器
+     */
+    @Test
+    public void designTabDropsOriginalOnRename() throws Throwable {
+        AtomicReference<Throwable> error = new AtomicReference<>();
+        CountDownLatch done = new CountDownLatch(1);
+        Platform.runLater(() -> {
+            try {
+                FXMLResult result = FXMLLoaderExt.loadFromUrl("/tabs/db/trigger/shellDBTriggerDesignTab.fxml");
+                ShellDBTriggerDesignTabController controller =
+                        (ShellDBTriggerDesignTabController) result.getController();
+                TestTrigger trigger = new TestTrigger("TRG_OLD", "T_USER");
+                TestTarget target = new TestTarget() {
+                    @Override
+                    public boolean existTrigger(String triggerName) {
+                        return true;
+                    }
+                };
+                Field triggerField = ShellDBTriggerDesignTabController.class.getDeclaredField("trigger");
+                triggerField.setAccessible(true);
+                triggerField.set(controller, trigger);
+                Field targetField = ShellDBTriggerDesignTabController.class.getDeclaredField("target");
+                targetField.setAccessible(true);
+                targetField.set(controller, target);
+                java.lang.reflect.Method method =
+                        ShellDBTriggerDesignTabController.class.getDeclaredMethod("needDropBeforeSave", List.class);
+                method.setAccessible(true);
+                // 改名：即使 CREATE OR REPLACE，也要先删原触发器
+                assertTrue((Boolean) method.invoke(controller, (Object) List.of(
+                        "CREATE OR REPLACE TRIGGER \"TRG_NEW\" AFTER UPDATE ON T_USER BEGIN END")));
+                // 同名：原地替换，不删
+                assertFalse((Boolean) method.invoke(controller, (Object) List.of(
+                        "CREATE OR REPLACE TRIGGER TRG_OLD AFTER UPDATE ON T_USER BEGIN END")));
+            } catch (Throwable ex) {
+                error.set(ex);
+            } finally {
+                done.countDown();
+            }
+        });
+        assertTrue("design tab drop decision timed out", done.await(20, TimeUnit.SECONDS));
+        if (error.get() != null) {
+            throw new AssertionError("design tab drop decision failed", error.get());
+        }
+    }
+
+    /**
+     * 改名时 CREATE OR REPLACE 必须先删除原触发器，其他情况保持原判定
+     */
+    @Test
+    public void renamedReplaceRequiresDropBeforeCreate() {
+        // 改名：CREATE OR REPLACE 新建对象，必须先删原触发器
+        assertTrue(ShellTriggerHelper.requiresDropBeforeCreate(List.of(
+                "CREATE OR REPLACE  TRIGGER \"TRG_NEW\" AFTER UPDATE ON T_A BEGIN END"), "TRG_OLD"));
+        // 同名：原地替换，不需要删除
+        assertFalse(ShellTriggerHelper.requiresDropBeforeCreate(List.of(
+                "CREATE OR REPLACE TRIGGER TRG_OLD AFTER UPDATE ON T_A BEGIN END"), "TRG_OLD"));
+        // 大小写不同视为同名
+        assertFalse(ShellTriggerHelper.requiresDropBeforeCreate(List.of(
+                "CREATE OR REPLACE TRIGGER trg_old AFTER UPDATE ON T_A BEGIN END"), "TRG_OLD"));
+        // 显式 DROP 由调用方处理，不重复删除
+        assertFalse(ShellTriggerHelper.requiresDropBeforeCreate(List.of(
+                "DROP TRIGGER TRG_OLD",
+                "CREATE OR REPLACE TRIGGER TRG_NEW AFTER UPDATE ON T_A BEGIN END"), "TRG_OLD"));
+        // ALTER 不属于先删后建场景
+        assertFalse(ShellTriggerHelper.requiresDropBeforeCreate(List.of(
+                "ALTER TRIGGER TRG_NEW ON T_A AFTER UPDATE AS BEGIN END"), "TRG_OLD"));
+        // 普通 CREATE 改名仍需删除
+        assertTrue(ShellTriggerHelper.requiresDropBeforeCreate(List.of(
+                "CREATE TRIGGER TRG_NEW AFTER UPDATE ON T_A BEGIN END"), "TRG_OLD"));
     }
 
     /**

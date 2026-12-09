@@ -49,11 +49,11 @@ EasyShell 中新建 DB2 连接后，Schema 通过连接树节点选择，不需�
 
 | 文件 | 内容 |
 | --- | --- |
-| `init.sql` | 创建 `DEMO` 模式、`DEPT`/`EMP` 表（自增主键、唯一约束、检查约束、外键、索引、注释）、`V_EMP_DEPT` 视图、`SEQ_ORDER` 序列与示例数据 |
-| `02_objects.sql` | 复合语句对象：审计表 `EMP_AUDIT`、行级触发器 `TRG_EMP_INS`、存储过程 `P_RAISE_SALARY`、标量函数 `F_EMP_LEVEL` |
-| `03_complex_types.sql` | `COMPLEX_TYPES` 复杂类型表：数值、DECFLOAT、字符、日期时间、BLOB/CLOB、BINARY/VARBINARY、XML、空字符串和 NULL |
-| `04_view_diagnostic.sql` | 简单联表视图 `V_EMP_DEPT` 的只读状态、依赖对象、字段和样例数据诊断 |
-| `05_view_update_probe.sql` | 验证 DB2 对只读联表视图的 UPDATE 限制，末尾回滚 |
+| `init.sql` | 创建 `DEMO` 模式、`OBJECT_TEST`（两条自引用外键、两条检查约束、两条索引）与 `TRIGGER_TARGET`（触发器目标表）、`V_OBJECT_TEST`/`V_TRIGGER_TARGET` 视图、`SEQ_OBJECT`/`SEQ_AUDIT` 序列与示例数据 |
+| `02_objects.sql` | 复合语句对象：触发器 `TRG_OBJECT_TEST_INSERT`/`TRG_OBJECT_TEST_UPDATE`、过程 `P_NOOP`/`P_RESET_STATUS`、函数 `F_ADD`/`F_LABEL` |
+| `03_complex_types.sql` | `COMPLEX_TYPES` 复杂类型表：数值、DECFLOAT、字符、日期时间、BLOB/CLOB、BINARY/VARBINARY、XML、空字符串和 NULL，以及 `V_COMPLEX_TYPES` 视图 |
+| `04_view_diagnostic.sql` | 历史诊断脚本，仍引用旧 `V_EMP_DEPT`/`EMP`/`DEPT`，需按新对象调整后使用 |
+| `05_view_update_probe.sql` | 历史更新探测脚本，仍引用旧 `V_EMP_DEPT`，需按新对象调整后使用 |
 
 前三个脚本挂载到容器内 `/var/custom/`，由镜像的初始化流程在数据库创建完成后执行。
 `init.sql`、`02_objects.sql`、`03_complex_types.sql` 均为幂等脚本：先按依赖顺序删除旧对象（不存在时跳过），再重建并插入固定样例数据，可重复执行。

@@ -26,9 +26,14 @@ public class ShellIndexHelper {
 
     /**
      * 创建索引语句匹配模式
+     * <p>
+     * 达梦/Oracle 的 {@code DBMS_METADATA.GET_DDL('INDEX', ...)} 返回
+     * {@code CREATE OR REPLACE INDEX}，必须识别该前缀，否则克隆时名称不会被替换，
+     * 执行的是原索引的原地 REPLACE：既不报错也不会产生新索引。
      */
     private static final Pattern CREATE_INDEX_PATTERN = Pattern.compile(
-            "(?mis)^\\s*CREATE\\s+(?:UNIQUE\\s+|BITMAP\\s+|CLUSTERED\\s+|NONCLUSTERED\\s+|FULLTEXT\\s+|SPATIAL\\s+|HASH\\s+)*"
+            "(?mis)^\\s*CREATE\\s+(?:OR\\s+REPLACE\\s+)?"
+                    + "(?:UNIQUE\\s+|BITMAP\\s+|CLUSTERED\\s+|NONCLUSTERED\\s+|FULLTEXT\\s+|SPATIAL\\s+|HASH\\s+)*"
                     + "INDEX\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?([^\\s(]+)");
 
     /**
