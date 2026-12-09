@@ -20,11 +20,14 @@ sqlite3 demo.db < init.sql
 
 - `users`：自增主键、唯一邮箱、CHECK、JSON 文本、BLOB、默认时间
 - `orders`：外键、唯一订单号、索引
-- `v_users`：视图
+- `complex_types`：覆盖数值/字符/二进制/日期时间/布尔/JSON/无类型列的复杂类型表，含虚拟列 `c_virtual`（VIRTUAL）与存储生成列 `c_stored`（STORED），附特殊字符、空串与 NULL 样例
+- `complex_audit` / `trg_complex_audit`：插入审计表与触发器
+- `v_users`、`v_complex_types`：视图
 - `trg_users_normalize_insert` / `trg_users_normalize_update`：邮箱小写触发器
-- 示例数据：alice、bob 和两条订单
+- 示例数据：alice、bob、两条订单及三行复杂类型数据
 
 SQLite 不支持模式、序列、存储过程和事件；自增使用 `AUTOINCREMENT`，没有独立函数对象。
+生成列需要 SQLite 3.31+。
 
 ## 3. 验证
 

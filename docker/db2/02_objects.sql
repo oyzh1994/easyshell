@@ -1,5 +1,6 @@
 -- ---------------------------------------------------------------------------
 -- EasyShell DB2 测试库：复合语句对象（触发器、存储过程、函数）
+-- 脚本可重复执行：先删除旧对象，再重建。
 -- 使用 DB2 CLP 的 TERMINATOR 指令，使复合语句内部的分号不会提前结束语句。
 -- 容器初始化时若本文件执行失败，可手动执行：
 --   docker exec -it easyshell-db2 su - db2inst1 -c "db2 -tvf /var/custom/02_objects.sql"
@@ -8,6 +9,24 @@
 
 -- 连接目标数据库
 CONNECT TO TESTDB@
+
+-- 清理旧对象，保证脚本可重复执行（不存在时跳过）
+BEGIN
+    DECLARE CONTINUE HANDLER FOR SQLSTATE '42704' BEGIN END;
+    EXECUTE IMMEDIATE 'DROP TRIGGER DEMO.TRG_EMP_INS';
+END@
+BEGIN
+    DECLARE CONTINUE HANDLER FOR SQLSTATE '42704' BEGIN END;
+    EXECUTE IMMEDIATE 'DROP PROCEDURE DEMO.P_RAISE_SALARY';
+END@
+BEGIN
+    DECLARE CONTINUE HANDLER FOR SQLSTATE '42704' BEGIN END;
+    EXECUTE IMMEDIATE 'DROP FUNCTION DEMO.F_EMP_LEVEL';
+END@
+BEGIN
+    DECLARE CONTINUE HANDLER FOR SQLSTATE '42704' BEGIN END;
+    EXECUTE IMMEDIATE 'DROP TABLE DEMO.EMP_AUDIT';
+END@
 
 -- 审计表
 CREATE TABLE DEMO.EMP_AUDIT (

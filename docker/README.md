@@ -10,12 +10,22 @@ docker-compose -f .\文件名 up -d
 ###### docker构建镜像
 docker build -t rlogin-server -f rlogin.dockerfile . 
 ###### 数据库示例
-- MySQL：`mysql/mysql.txt`
-- MariaDB：`mariadb/mariadb.txt`
+- MySQL：`mysql/mysql.txt`（初始化脚本：`mysql/init.sql`）
+- MariaDB：`mariadb/mariadb.txt`（初始化脚本：`mariadb/init.sql`）
 - PostgreSQL：`postgresql/docker.txt`（测试对象初始化脚本：`postgresql/init.sql`）
 - H2：`h2/README.md`（TCP Server、Web Console、测试对象初始化脚本：`h2/init.sql`）
 - Oracle：`oracle/README.md`（Oracle 11g/23c、Service Name/SID/TNS、测试对象初始化脚本）
 - SQL Server：`sqlserver/README.md`（SQL Server 2022、持久卷、Compose 与测试对象初始化脚本）
-- 达梦：`dameng/docker.txt`
+- DB2：`db2/README.md`（Db2 Community、测试对象与复杂类型初始化脚本）
+- 达梦：`dameng/docker.txt`（初始化脚本：`dameng/init.sql`）
+- SQLite：`sqlite/sqlite.txt`（初始化脚本：`sqlite/init.sql`）
 - MongoDB：`mongo/docker.txt`（复杂 BSON 初始化脚本：`mongo/complex-init.js`）
 - Valkey：`valkey/README.md`（单节点、ACL、主从/哨兵、集群、TLS）
+
+###### 测试对象覆盖
+各SQL初始化脚本均包含 `COMPLEX_TYPES` 复杂类型测试表（覆盖数值/字符/二进制/日期时间/JSON/XML 等字段，
+以及虚拟列/生成列），并附带特殊字符、空串与 NULL 样例数据；同时提供表/函数/视图/触发器/过程/索引/序列等示例对象。
+方言不支持的对象按能力省略（如 SQLite 无过程/序列/事件，MySQL 无原生序列，Oracle/SQL Server 无 MySQL 风格事件）。
+
+所有初始化脚本均可重复执行（幂等）：MySQL/MariaDB、H2、SQLite、SQL Server、DB2、Oracle 采用先删除再重建的方式；
+PostgreSQL、达梦采用 `IF NOT EXISTS` / `OR REPLACE` 与按业务键跳过重复数据的方式，避免清掉已有数据。

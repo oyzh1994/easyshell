@@ -213,14 +213,28 @@ BEGIN
 END;
 GO
 
-EXEC sys.sp_addextendedproperty
-    @name = N'MS_Description', @value = N'用户表',
-    @level0type = N'SCHEMA', @level0name = N'EASYSHELL_SRC',
-    @level1type = N'TABLE', @level1name = N'USERS';
+IF NOT EXISTS (
+    SELECT 1 FROM sys.extended_properties
+    WHERE class = 1 AND major_id = OBJECT_ID(N'[EASYSHELL_SRC].[USERS]')
+      AND minor_id = 0 AND name = N'MS_Description')
+BEGIN
+    EXEC sys.sp_addextendedproperty
+        @name = N'MS_Description', @value = N'用户表',
+        @level0type = N'SCHEMA', @level0name = N'EASYSHELL_SRC',
+        @level1type = N'TABLE', @level1name = N'USERS';
+END;
+GO
 
-EXEC sys.sp_addextendedproperty
-    @name = N'MS_Description', @value = N'用户名',
-    @level0type = N'SCHEMA', @level0name = N'EASYSHELL_SRC',
-    @level1type = N'TABLE', @level1name = N'USERS',
-    @level2type = N'COLUMN', @level2name = N'NAME';
+IF NOT EXISTS (
+    SELECT 1 FROM sys.extended_properties
+    WHERE class = 1 AND major_id = OBJECT_ID(N'[EASYSHELL_SRC].[USERS]')
+      AND minor_id = COLUMNPROPERTY(OBJECT_ID(N'[EASYSHELL_SRC].[USERS]'), N'NAME', 'ColumnId')
+      AND name = N'MS_Description')
+BEGIN
+    EXEC sys.sp_addextendedproperty
+        @name = N'MS_Description', @value = N'用户名',
+        @level0type = N'SCHEMA', @level0name = N'EASYSHELL_SRC',
+        @level1type = N'TABLE', @level1name = N'USERS',
+        @level2type = N'COLUMN', @level2name = N'NAME';
+END;
 GO

@@ -58,12 +58,14 @@ JDBC URL：jdbc:h2:tcp://localhost:9092/easyshell
 
 `DEMO` 模式包含：
 
-- `TEST_USERS`
-- `TEST_ORDERS`
-- 用户外键和索引
-- 3 个用户、3 个订单的幂等示例数据
+- `TEST_USERS`、`TEST_ORDERS`：用户外键、索引与幂等示例数据
+- `COMPLEX_TYPES`：覆盖数值/字符/二进制/日期时间/JSON/UUID 的复杂类型表，含生成列 `C_UPPER`、`C_TOTAL`
+- `COMPLEX_AUDIT` 与 `TRG_COMPLEX_AUDIT`：插入审计触发器（H2 触发器为 Java 源码定义）
+- `V_COMPLEX_TYPES`：复杂类型视图
+- `FN_ADD`：函数（H2 使用 `CREATE ALIAS`，Java 源码）
+- `SEQ_ORDER`：序列
 
-连接后可在 H2 Schema 树中选择并查看 `DEMO`。
+连接后可在 H2 Schema 树中选择并查看 `DEMO`。H2 没有 MySQL 风格的事件和独立存储过程对象。
 
 ## 5. 常用命令
 

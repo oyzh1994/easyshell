@@ -29,6 +29,9 @@ docker run -itd --name easyshell-dm3 -p 35236:5236 \
 ## 2. 初始化测试对象
 
 `init.sql` 使用 `SYSDBA` 执行，创建用户/模式 `DEMO`（密码 `Demo@2026`），并创建表、视图、序列、函数、过程、触发器和示例数据。
+其中 `complex_types` 为复杂类型表，覆盖数值/字符/二进制/日期时间/间隔/XML/JSON 字段，含虚拟列 `c_virtual`，并附特殊字符、空串与 NULL 样例。
+脚本是幂等的：用户/表/索引/序列用 `IF NOT EXISTS` 跳过已存在对象，视图/函数/过程/触发器用 `OR REPLACE` 覆盖，
+样例数据按业务键判断，已在库中则跳过，可在同一个库上重复执行任意次。
 
 以下命令以 `qinchz/dm8-arm64` 为例；其他镜像的 disql 路径可能不同。
 
@@ -36,12 +39,12 @@ docker run -itd --name easyshell-dm3 -p 35236:5236 \
 docker cp init.sql easyshell-dm:/tmp/init.sql
 
 docker exec -it easyshell-dm bash -lc \
-  'cd /home/dmdba/dmdbms/bin && ./disql -S SYSDBA/SYSDBA@127.0.0.1:5236 < /tmp/init.sql'
+  'tr -d "\r" < /tmp/init.sql > /tmp/init_lf.sql && cd /home/dmdba/dmdbms/bin && ./disql -S SYSDBA/SYSDBA@127.0.0.1:5236 < /tmp/init_lf.sql'
 ```
 
 说明：
 
-- 脚本应在新容器上执行；`DEMO` 用户已存在时需要先手动处理。
+- 脚本可在新容器或已初始化的容器上重复执行；若对象已存在会跳过重建，若样例数据已存在不会重复插入。
 - 达梦 disql 对中文注释的客户端字符集较敏感，脚本中的注释使用英文；表名、数据和对象均为英文。
 - 执行完成后可在 EasyShell 连接 `DEMO/Demo@2026`，树中查看 `DEMO` 模式下的对象。
 

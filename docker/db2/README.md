@@ -55,8 +55,9 @@ EasyShell 中新建 DB2 连接后，Schema 通过连接树节点选择，不需�
 | `04_view_diagnostic.sql` | 简单联表视图 `V_EMP_DEPT` 的只读状态、依赖对象、字段和样例数据诊断 |
 | `05_view_update_probe.sql` | 验证 DB2 对只读联表视图的 UPDATE 限制，末尾回滚 |
 
-两个脚本挂载到容器内 `/var/custom/`，由镜像的初始化流程在数据库创建完成后执行。
-`02_objects.sql` 使用 DB2 CLP 的 `--#SET TERMINATOR @` 指令，避免复合语句内部的分号提前结束语句。
+前三个脚本挂载到容器内 `/var/custom/`，由镜像的初始化流程在数据库创建完成后执行。
+`init.sql`、`02_objects.sql`、`03_complex_types.sql` 均为幂等脚本：先按依赖顺序删除旧对象（不存在时跳过），再重建并插入固定样例数据，可重复执行。
+脚本使用 DB2 CLP 的 `--#SET TERMINATOR @` 指令，避免复合语句内部的分号提前结束语句。
 
 若 `02_objects.sql` 未被执行，可手动运行：
 
