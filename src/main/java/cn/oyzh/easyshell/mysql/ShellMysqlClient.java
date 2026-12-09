@@ -569,6 +569,24 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
 
     // ===== 表 =====
 
+    /**
+     * 关闭会话的 information_schema 统计缓存。
+     *
+     * <p>MySQL 8 默认把 information_schema.TABLES 的统计信息（含 AUTO_INCREMENT）
+     * 缓存 86400 秒，刚执行完 `ALTER TABLE ... AUTO_INCREMENT = n` 再查仍是旧值，
+     * 表现就是保存后回显没变（`SHOW CREATE TABLE` 已经是新值）。
+     * 把会话变量设为 0 让后续查询都取实时统计；MySQL 5.x 没有这个变量，忽略即可。</p>
+     *
+     * @param connection 连接
+     */
+    private void disableStatisticsCache(Connection connection) {
+        try (Statement statement = connection.createStatement()) {
+            statement.execute("SET SESSION information_schema_stats_expiry = 0");
+        } catch (Exception ignored) {
+            // MySQL 5.x 不支持该变量，保持默认行为
+        }
+    }
+
     //    /**
     //     * 查询表(简要信息)
     //     *
@@ -595,6 +613,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             table.setDbName(dbName);
             table.setName(tableName);
             Connection connection = this.connection(dbName, null);
+            this.disableStatisticsCache(connection);
             //            if (entry.isFull()) {
             String sql = """
                     SELECT
@@ -678,6 +697,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         try {
             List<MysqlTable> tables = new ArrayList<>();
             Connection connection = this.connection(dbName, null);
+            this.disableStatisticsCache(connection);
             // 库是必备条件，表名按参数可选收窄（表设计页签按名称取单表时使用）。
             StringBuilder sql = new StringBuilder("""
                     SELECT
@@ -894,6 +914,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 foreignKey.setCreated(true);
             }
         }
+        boolean created = false;
         try {
             Connection connection = this.connection(database, schema);
 
@@ -903,15 +924,17 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             this.printSql(sql);
             PreparedStatement stmt = connection.prepareStatement(sql);
             stmt.execute();
+            created = true;
             IOUtil.close(stmt);
             MysqlTable table = new MysqlTable();
             table.setDbName(dbName);
             table.setName(newTableName);
 
             // 克隆表结构的检查、外键、触发器
+            List<MysqlColumn> columns = this.selectColumns(new DBColumnSelectParam(dbName, null, newTableName));
             DBTableAlertParam<MysqlTable> alertTableParam = new DBTableAlertParam<>(table);
             alertTableParam.setTable(table);
-            alertTableParam.setColumns(new DBColumns<>(this.selectColumns(new DBColumnSelectParam(dbName, null, newTableName))));
+            alertTableParam.setColumns(new DBColumns<>(columns));
             alertTableParam.setIndexes(DBIndexs.of(this.selectIndexes(this.indexesParam(dbName, null, newTableName))));
             alertTableParam.setChecks(DBChecks.of(checks));
             alertTableParam.setTriggers(DBTriggers.of(triggers));
@@ -920,14 +943,35 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
 
             // 克隆数据
             if (includeRecord) {
-                sql = "INSERT INTO " + DBUtil.wrap(dbName, newTableName, this.getDialect())
-                        + " SELECT * FROM " + DBUtil.wrap(dbName, tableName, this.getDialect());
-                this.printSql(sql);
-                stmt = connection.prepareStatement(sql);
-                stmt.execute();
-                IOUtil.close(stmt);
+                // 生成列（VIRTUAL/STORED）的值由表达式计算得出，不能显式写入，
+                // 否则 MySQL 报 "The value specified for generated column ... is not allowed"，
+                // 因此这里按列清单复制，跳过所有生成列。
+                List<String> insertColumns = columns.stream()
+                        .filter(column -> !column.isGenerated())
+                        .map(column -> DBUtil.wrap(column.getName(), this.getDialect()))
+                        .toList();
+                if (!insertColumns.isEmpty()) {
+                    String columnSql = String.join(", ", insertColumns);
+                    sql = "INSERT INTO " + DBUtil.wrap(dbName, newTableName, this.getDialect())
+                            + " (" + columnSql + ")"
+                            + " SELECT " + columnSql + " FROM " + DBUtil.wrap(dbName, tableName, this.getDialect());
+                    this.printSql(sql);
+                    stmt = connection.prepareStatement(sql);
+                    stmt.execute();
+                    IOUtil.close(stmt);
+                }
             }
         } catch (Exception ex) {
+            // 克隆中途失败时库里已经留下了本次新建的表，这里清掉，
+            // 避免用户看到报错后重试又撞上「表已存在」
+            if (created) {
+                try (Statement dropStmt = this.connection(database, schema).createStatement()) {
+                    String dropSql = "DROP TABLE IF EXISTS " + DBUtil.wrap(dbName, newTableName, this.getDialect());
+                    this.printSql(dropSql);
+                    dropStmt.execute(dropSql);
+                } catch (Exception ignored) {
+                }
+            }
             ex.printStackTrace();
             throw new ShellException(ex);
         }
@@ -1433,6 +1477,12 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         // MySQL 的库与模式同义，统一折算成库名再查字段
         List<MysqlColumn> columns = this.selectColumns(new DBColumnSelectParam(dbName, null, viewName));
         this.initViewGeneratedColumns(dbName, viewName, columns);
+        // 视图列本身没有主键标记，可更新视图补回基表主键，记录页才能精确定位
+        try {
+            ShellMysqlHelper.initViewPrimaryKey(this.connection(dbName, null), dbName, viewName, columns);
+        } catch (Exception ex) {
+            JulLog.debug("Init mysql view primary key failed: {}", ex.getMessage());
+        }
         return columns;
     }
 

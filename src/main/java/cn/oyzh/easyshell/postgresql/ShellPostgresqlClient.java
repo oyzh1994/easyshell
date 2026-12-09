@@ -1096,6 +1096,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         boolean includeRecord = entry.isIncludeRecord();
         String tableName = entry.getName();
         String newTableName = entry.getNewName();
+        boolean created = false;
         try {
             Connection connection = this.connection(database, null);
             String sourceTable = DBUtil.wrap(schema, tableName, this.getDialect());
@@ -1105,21 +1106,44 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             this.printSql(sql);
             Statement statement = connection.createStatement();
             statement.execute(sql);
+            created = true;
             // 克隆数据
             if (includeRecord) {
-                String insertSql = "INSERT INTO " + newTable;
-                // GENERATED ALWAYS AS IDENTITY列需要OVERRIDING SYSTEM VALUE才能写入
-                if (this.hasAlwaysIdentityColumn(database, schema, newTableName)) {
-                    insertSql += " OVERRIDING SYSTEM VALUE";
+                // 生成列的值由表达式计算得出，不能显式写入；LIKE INCLUDING ALL 会连同
+                // 生成列表达式一起复制，用 SELECT * 复制数据会报
+                // "cannot insert a non-DEFAULT value into column"，因此按列清单跳过生成列。
+                List<String> insertColumns = this.selectColumns(new DBColumnSelectParam(database, schema, newTableName))
+                        .stream()
+                        .filter(column -> !column.isGenerated())
+                        .map(column -> DBUtil.wrap(column.getName(), this.getDialect()))
+                        .toList();
+                if (!insertColumns.isEmpty()) {
+                    String columnSql = String.join(", ", insertColumns);
+                    String insertSql = "INSERT INTO " + newTable + " (" + columnSql + ")";
+                    // GENERATED ALWAYS AS IDENTITY列需要OVERRIDING SYSTEM VALUE才能写入
+                    if (this.hasAlwaysIdentityColumn(database, schema, newTableName)) {
+                        insertSql += " OVERRIDING SYSTEM VALUE";
+                    }
+                    insertSql += " SELECT " + columnSql + " FROM " + sourceTable;
+                    this.printSql(insertSql);
+                    statement.executeUpdate(insertSql);
                 }
-                insertSql += " SELECT * FROM " + sourceTable;
-                this.printSql(insertSql);
-                statement.executeUpdate(insertSql);
             }
             // LIKE INCLUDING ALL会复制SERIAL列的nextval默认值，但不会复制序列本身
             this.cloneSerialSequences(statement, schema, tableName, newTableName);
             IOUtil.close(statement);
         } catch (Exception ex) {
+            // 克隆中途失败时库里已经留下了本次新建的表，这里清掉，
+            // 避免用户看到报错后重试又撞上「表已存在」
+            if (created) {
+                try (Statement dropStmt = this.connection(database, null).createStatement()) {
+                    String dropSql = "DROP TABLE IF EXISTS "
+                            + DBUtil.wrap(schema, newTableName, this.getDialect()) + " CASCADE";
+                    this.printSql(dropSql);
+                    dropStmt.execute(dropSql);
+                } catch (Exception ignored) {
+                }
+            }
             ex.printStackTrace();
             throw new ShellException(ex);
         }

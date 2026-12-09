@@ -732,8 +732,13 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 param.setSchema(schema);
                 param.setTableName(newTableName);
                 DBColumns<DamengColumn> columns = new DBColumns<>(this.selectColumns(param));
+                // 虚拟列（生成列）的值由表达式计算得出，不能显式写入，
+                // 否则达梦报虚拟列不可插入，因此数据复制要跳过这类列
                 StringBuilder builder = new StringBuilder();
                 for (DamengColumn column : columns) {
+                    if (column.isGenerated()) {
+                        continue;
+                    }
                     builder.append(DBUtil.wrap(column.getName(), this.getDialect()))
                             .append(" ,");
                 }
@@ -741,27 +746,29 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
 
                 // 处理数据：只有自增列存在时才需要开关 IDENTITY_INSERT，
                 // 普通表执行该语句会直接报语法错误
-                boolean identity = columns.stream().anyMatch(DBColumn::isAutoIncrement);
-                String qualifiedName = DBUtil.wrap(schema, newTableName, this.getDialect());
-                String sql1 = "SET IDENTITY_INSERT " + qualifiedName + " ON;";
-                String sql2 = "INSERT INTO " + qualifiedName
-                        + "(" + builder + ")"
-                        + " SELECT " + builder + " FROM " + DBUtil.wrap(schema, tableName, this.getDialect());
-                String sql3 = "SET IDENTITY_INSERT " + qualifiedName + " OFF;";
-                connection.setAutoCommit(false);
-                Statement statement = connection.createStatement();
-                if (identity) {
-                    this.printSql(sql1);
-                    statement.execute(sql1);
+                if (!builder.isEmpty()) {
+                    boolean identity = columns.stream().anyMatch(DBColumn::isAutoIncrement);
+                    String qualifiedName = DBUtil.wrap(schema, newTableName, this.getDialect());
+                    String sql1 = "SET IDENTITY_INSERT " + qualifiedName + " ON;";
+                    String sql2 = "INSERT INTO " + qualifiedName
+                            + "(" + builder + ")"
+                            + " SELECT " + builder + " FROM " + DBUtil.wrap(schema, tableName, this.getDialect());
+                    String sql3 = "SET IDENTITY_INSERT " + qualifiedName + " OFF;";
+                    connection.setAutoCommit(false);
+                    Statement statement = connection.createStatement();
+                    if (identity) {
+                        this.printSql(sql1);
+                        statement.execute(sql1);
+                    }
+                    this.printSql(sql2);
+                    statement.executeUpdate(sql2);
+                    if (identity) {
+                        this.printSql(sql3);
+                        statement.execute(sql3);
+                    }
+                    connection.commit();
+                    IOUtil.close(statement);
                 }
-                this.printSql(sql2);
-                statement.executeUpdate(sql2);
-                if (identity) {
-                    this.printSql(sql3);
-                    statement.execute(sql3);
-                }
-                connection.commit();
-                IOUtil.close(statement);
             }
         } catch (Exception ex) {
             ex.printStackTrace();

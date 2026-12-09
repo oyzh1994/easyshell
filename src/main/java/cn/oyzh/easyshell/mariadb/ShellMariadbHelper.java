@@ -1,9 +1,12 @@
 package cn.oyzh.easyshell.mariadb;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.ShellViewDefinitionUtil;
 import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
+import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -14,6 +17,7 @@ import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -484,6 +488,152 @@ public class ShellMariadbHelper {
                 }
             }
         }
+    }
+
+    /**
+     * 识别可更新视图的基表主键。
+     * <p>
+     * information_schema.COLUMNS 不会给视图列打主键标记，但可更新视图的写入
+     * 最终落在基表上；这里把基表主键映射回对应的视图字段，记录页据此按主键
+     * 精确定位，也不会再提示「缺少主键」。只处理「单表 + 单列主键 + 主键为
+     * 简单字段投影」的视图，多表、复合主键和表达式列一律保持原状。
+     *
+     * @param connection 数据库连接
+     * @param dbName     数据库名称
+     * @param viewName   视图名称
+     * @param columns    视图字段
+     */
+    public static void initViewPrimaryKey(Connection connection, String dbName, String viewName,
+                                          List<? extends DBColumn> columns) {
+        if (connection == null || StringUtil.isBlank(dbName)
+                || StringUtil.isBlank(viewName) || CollectionUtil.isEmpty(columns)) {
+            return;
+        }
+        try {
+            String updatable;
+            String definition;
+            try (PreparedStatement statement = connection.prepareStatement(
+                    "SELECT IS_UPDATABLE, VIEW_DEFINITION FROM INFORMATION_SCHEMA.VIEWS "
+                            + "WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?")) {
+                statement.setString(1, dbName);
+                statement.setString(2, viewName);
+                try (ResultSet resultSet = statement.executeQuery()) {
+                    if (!resultSet.next()) {
+                        return;
+                    }
+                    updatable = resultSet.getString("IS_UPDATABLE");
+                    definition = resultSet.getString("VIEW_DEFINITION");
+                }
+            }
+            // 不可更新视图写不回基表，主键标记没有意义
+            if (!StringUtil.equalsIgnoreCase(updatable, "YES") || StringUtil.isBlank(definition)) {
+                return;
+            }
+            String[] source = viewSourceTable(connection, dbName, viewName, definition);
+            if (source == null) {
+                return;
+            }
+            List<String> primaryKeys = tablePrimaryKeys(connection, source[0], source[1]);
+            // 记录页按单主键定位，复合主键视图保持不标记，避免误更新多行
+            if (primaryKeys.size() != 1) {
+                return;
+            }
+            String viewColumnName = viewPrimaryKeyAlias(definition, primaryKeys.get(0));
+            if (StringUtil.isBlank(viewColumnName)) {
+                return;
+            }
+            for (DBColumn column : columns) {
+                if (StringUtil.equalsIgnoreCase(column.getName(), viewColumnName)) {
+                    // 基表生成列由计算得出，不能作为定位条件
+                    if (!column.isGenerated()) {
+                        column.setPrimaryKey(true);
+                    }
+                    return;
+                }
+            }
+        } catch (Exception ex) {
+            JulLog.debug("Init mariadb view primary key failed: {}", ex.getMessage());
+        }
+    }
+
+    /**
+     * 查询视图的基表，仅单表视图返回结果。
+     * <p>
+     * 优先用 VIEW_TABLE_USAGE；MariaDB 没有这张表，退化为解析视图定义。
+     *
+     * @param connection 数据库连接
+     * @param dbName     数据库名称
+     * @param viewName   视图名称
+     * @param definition 视图定义
+     * @return 数组为[库名, 表名]，非单表视图返回 null
+     */
+    private static String[] viewSourceTable(Connection connection, String dbName,
+                                            String viewName, String definition) {
+        try {
+            String sql = "SELECT TABLE_SCHEMA, TABLE_NAME FROM INFORMATION_SCHEMA.VIEW_TABLE_USAGE "
+                    + "WHERE VIEW_SCHEMA = ? AND VIEW_NAME = ?";
+            List<String[]> tables = new ArrayList<>();
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                statement.setString(1, dbName);
+                statement.setString(2, viewName);
+                try (ResultSet resultSet = statement.executeQuery()) {
+                    while (resultSet.next()) {
+                        tables.add(new String[]{resultSet.getString("TABLE_SCHEMA"),
+                                resultSet.getString("TABLE_NAME")});
+                    }
+                }
+            }
+            if (tables.size() == 1) {
+                return tables.get(0);
+            }
+            if (tables.size() > 1) {
+                return null;
+            }
+        } catch (Exception ex) {
+            // 没有 VIEW_TABLE_USAGE，退化为解析视图定义
+        }
+        return ShellViewDefinitionUtil.sourceTable(definition, dbName);
+    }
+
+    /**
+     * 查询表的主键字段。
+     *
+     * @param connection 数据库连接
+     * @param dbName     数据库名称
+     * @param tableName  表名称
+     * @return 主键字段列表
+     * @throws SQLException 异常
+     */
+    private static List<String> tablePrimaryKeys(Connection connection, String dbName,
+                                                 String tableName) throws SQLException {
+        String sql = "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.STATISTICS "
+                + "WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND INDEX_NAME = 'PRIMARY' "
+                + "ORDER BY SEQ_IN_INDEX";
+        List<String> primaryKeys = new ArrayList<>();
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, dbName);
+            statement.setString(2, tableName);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    primaryKeys.add(resultSet.getString("COLUMN_NAME"));
+                }
+            }
+        }
+        return primaryKeys;
+    }
+
+    /**
+     * 从视图定义里找出基表主键对应的视图字段名。
+     * <p>
+     * VIEW_DEFINITION 会把投影规范化成 `库`.`表`.`字段` AS `别名`，
+     * 只接受这种简单字段投影；表达式（如 `id` + 1）不算。
+     *
+     * @param definition   视图定义
+     * @param sourceColumn 基表主键字段
+     * @return 视图字段名，无法确定时返回 null
+     */
+    private static String viewPrimaryKeyAlias(String definition, String sourceColumn) {
+        return ShellViewDefinitionUtil.columnAlias(definition, sourceColumn);
     }
 
     /**

@@ -164,7 +164,10 @@ public class ShellDBRecordTabController extends RichTabController {
         this.discard.setManaged(editable);
         this.reload();
         if (editable && this.changeListener == null) {
-            String key = target.scope() + ":" + target.objectName() + (target.view() ? ":view" : ":table");
+            // 键值必须和记录属性（XxxRecordProperty#setChanged）查询的键一致：
+            // 那里用的是「库/模式名:表名」，多拼 :table/:view 后缀就查不到监听器，
+            // 单元格改完 apply 一直是禁用状态（Ctrl+S 也被 apply 的启用判断挡住）。
+            String key = target.scope() + ":" + target.objectName();
             this.changeListener = new DBStatusListener(key) {
                 @Override
                 public void changed(ObservableValue<?> observable, Object oldValue, Object newValue) {

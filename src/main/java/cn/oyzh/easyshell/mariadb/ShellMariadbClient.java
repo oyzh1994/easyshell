@@ -870,6 +870,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                 foreignKey.setCreated(true);
             }
         }
+        boolean created = false;
         try {
             Connection connection = this.connection(database, schema);
 
@@ -879,15 +880,17 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             this.printSql(sql);
             PreparedStatement stmt = connection.prepareStatement(sql);
             stmt.execute();
+            created = true;
             IOUtil.close(stmt);
             MariadbTable table = new MariadbTable();
             table.setDbName(dbName);
             table.setName(newTableName);
 
             // 克隆表结构的检查、外键、触发器
+            List<MariadbColumn> columns = this.selectColumns(new DBColumnSelectParam(dbName, null, newTableName));
             DBTableAlertParam<MariadbTable> alertTableParam = new DBTableAlertParam<>(table);
             alertTableParam.setTable(table);
-            alertTableParam.setColumns(new DBColumns<>(this.selectColumns(new DBColumnSelectParam(dbName, null, newTableName))));
+            alertTableParam.setColumns(new DBColumns<>(columns));
             alertTableParam.setIndexes(DBIndexs.of(this.selectIndexes(this.indexesParam(dbName, null, newTableName))));
             alertTableParam.setChecks(DBChecks.of(checks));
             alertTableParam.setTriggers(DBTriggers.of(triggers));
@@ -896,14 +899,35 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
 
             // 克隆数据
             if (includeRecord) {
-                sql = "INSERT INTO " + DBUtil.wrap(dbName, newTableName, this.getDialect())
-                        + " SELECT * FROM " + DBUtil.wrap(dbName, tableName, this.getDialect());
-                this.printSql(sql);
-                stmt = connection.prepareStatement(sql);
-                stmt.execute();
-                IOUtil.close(stmt);
+                // 生成列（VIRTUAL/STORED）的值由表达式计算得出，不能显式写入，
+                // 否则 MariaDB 报 "The value specified for generated column ... is not allowed"，
+                // 因此这里按列清单复制，跳过所有生成列。
+                List<String> insertColumns = columns.stream()
+                        .filter(column -> !column.isGenerated())
+                        .map(column -> DBUtil.wrap(column.getName(), this.getDialect()))
+                        .toList();
+                if (!insertColumns.isEmpty()) {
+                    String columnSql = String.join(", ", insertColumns);
+                    sql = "INSERT INTO " + DBUtil.wrap(dbName, newTableName, this.getDialect())
+                            + " (" + columnSql + ")"
+                            + " SELECT " + columnSql + " FROM " + DBUtil.wrap(dbName, tableName, this.getDialect());
+                    this.printSql(sql);
+                    stmt = connection.prepareStatement(sql);
+                    stmt.execute();
+                    IOUtil.close(stmt);
+                }
             }
         } catch (Exception ex) {
+            // 克隆中途失败时库里已经留下了本次新建的表，这里清掉，
+            // 避免用户看到报错后重试又撞上「表已存在」
+            if (created) {
+                try (Statement dropStmt = this.connection(database, schema).createStatement()) {
+                    String dropSql = "DROP TABLE IF EXISTS " + DBUtil.wrap(dbName, newTableName, this.getDialect());
+                    this.printSql(dropSql);
+                    dropStmt.execute(dropSql);
+                } catch (Exception ignored) {
+                }
+            }
             ex.printStackTrace();
             throw new ShellException(ex);
         }
@@ -1409,6 +1433,12 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         // MariaDB 的库与模式同义，统一折算成库名再查字段
         List<MariadbColumn> columns = this.selectColumns(new DBColumnSelectParam(dbName, null, viewName));
         this.initViewGeneratedColumns(dbName, viewName, columns);
+        // 视图列本身没有主键标记，可更新视图补回基表主键，记录页才能精确定位
+        try {
+            ShellMariadbHelper.initViewPrimaryKey(this.connection(dbName, null), dbName, viewName, columns);
+        } catch (Exception ex) {
+            JulLog.debug("Init mariadb view primary key failed: {}", ex.getMessage());
+        }
         return columns;
     }
 
