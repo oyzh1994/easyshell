@@ -14,7 +14,7 @@ public class StringSVGGlyph extends SVGGlyph {
      * 构造 Redis String 类型图标
      */
     public StringSVGGlyph() {
-        super("/font/redis/string.svg");
+        super("/redis/font/string.svg");
         this.setStrokeWidth(1.8);
     }
 

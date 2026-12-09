@@ -31,9 +31,9 @@ import cn.oyzh.easyshell.sqlserver.controller.connect.ShellAddSqlServerConnectCo
 import cn.oyzh.easyshell.sqlserver.controller.connect.ShellUpdateSqlServerConnectController;
 import cn.oyzh.easyshell.controller.connect.rdp.ShellAddRDPConnectController;
 import cn.oyzh.easyshell.controller.connect.rdp.ShellUpdateRDPConnectController;
-import cn.oyzh.easyshell.controller.connect.redis.ShellAddRedisConnectController;
+import cn.oyzh.easyshell.redis.controller.connect.ShellAddRedisConnectController;
 import cn.oyzh.easyshell.valkey.controller.connect.ShellAddValkeyConnectController;
-import cn.oyzh.easyshell.controller.connect.redis.ShellUpdateRedisConnectController;
+import cn.oyzh.easyshell.redis.controller.connect.ShellUpdateRedisConnectController;
 import cn.oyzh.easyshell.valkey.controller.connect.ShellUpdateValkeyConnectController;
 import cn.oyzh.easyshell.controller.connect.rlogin.ShellAddRLoginConnectController;
 import cn.oyzh.easyshell.controller.connect.rlogin.ShellUpdateRLoginConnectController;

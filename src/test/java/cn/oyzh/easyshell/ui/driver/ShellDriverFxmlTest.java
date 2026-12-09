@@ -225,8 +225,8 @@ public class ShellDriverFxmlTest {
         List<String> protocols = List.of(
                 "/fxml/connect/mongo/shellAddMongoConnect.fxml:mongodb",
                 "/fxml/connect/mongo/shellUpdateMongoConnect.fxml:mongodb",
-                "/fxml/connect/redis/shellAddRedisConnect.fxml:redis",
-                "/fxml/connect/redis/shellUpdateRedisConnect.fxml:redis",
+                "/redis/fxml/connect/shellAddRedisConnect.fxml:redis",
+                "/redis/fxml/connect/shellUpdateRedisConnect.fxml:redis",
                 "/valkey/fxml/connect/shellAddValkeyConnect.fxml:valkey",
                 "/valkey/fxml/connect/shellUpdateValkeyConnect.fxml:valkey",
                 "/fxml/connect/serial/shellAddSerialConnect.fxml:serial",

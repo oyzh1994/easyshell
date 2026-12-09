@@ -1,10 +1,10 @@
 package cn.oyzh.easyshell.test.terminal.redis_v2;
 
-import cn.oyzh.easyshell.terminal.redis2.RedisCommandBuilder;
-import cn.oyzh.easyshell.terminal.redis2.RedisCommandDescriptor;
-import cn.oyzh.easyshell.terminal.redis2.RedisCommandRegistry;
-import cn.oyzh.easyshell.terminal.redis2.RedisHelpCommandHandler;
-import cn.oyzh.easyshell.terminal.redis2.RedisResponseFormatter;
+import cn.oyzh.easyshell.redis.terminal.RedisCommandBuilder;
+import cn.oyzh.easyshell.redis.terminal.RedisCommandDescriptor;
+import cn.oyzh.easyshell.redis.terminal.RedisCommandRegistry;
+import cn.oyzh.easyshell.redis.terminal.RedisHelpCommandHandler;
+import cn.oyzh.easyshell.redis.terminal.RedisResponseFormatter;
 import org.junit.Test;
 import redis.clients.jedis.CommandObject;
 import redis.clients.jedis.resps.CommandInfo;

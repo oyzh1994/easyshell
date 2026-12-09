@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.redis.key;
 
 import cn.oyzh.common.util.BooleanUtil;
-import cn.oyzh.easyshell.util.redis.ShellRedisCacheUtil;
+import cn.oyzh.easyshell.redis.util.ShellRedisCacheUtil;
 
 /**
  * redis的string值

@@ -4,7 +4,7 @@ package cn.oyzh.easyshell.terminal.redis;
 // import cn.oyzh.common.thread.TaskManager;
 // import cn.oyzh.easyshell.domain.ShellConnect;
 // import cn.oyzh.easyshell.domain.ShellSetting;
-// import cn.oyzh.easyshell.dto.redis.ShellRedisConnectInfo;
+// import cn.oyzh.easyshell.redis.dto.ShellRedisConnectInfo;
 // import cn.oyzh.easyshell.exception.ShellExceptionParser;
 // import cn.oyzh.easyshell.internal.ShellConnState;
 // import cn.oyzh.easyshell.redis.ShellRedisClientV2;

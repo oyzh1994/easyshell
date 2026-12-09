@@ -27,7 +27,7 @@ import java.util.Set;
  *   javac -cp "target/test-classes:target/classes:$(cat /tmp/easyshell-cp.txt)" \
  *         -d target/test-classes src/test/java/cn/oyzh/easyshell/data/redis/handler/ShellRedisRetestFixture.java
  *   java -cp "target/test-classes:target/classes:$(cat /tmp/easyshell-cp.txt)" \
- *        cn.oyzh.easyshell.data.redis.handler.ShellRedisRetestFixture
+ *        cn.oyzh.easyshell.redis.data.handler.ShellRedisRetestFixture
  * </pre>
  *
  * <p>键前缀固定为 {@code easyshell:retest:}，涵盖 string/json/list/set/zset/hash/stream 全部类型，

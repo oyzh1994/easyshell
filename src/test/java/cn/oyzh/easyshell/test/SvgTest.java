@@ -71,7 +71,7 @@ public class SvgTest extends Application {
         stackPane4.getChildren().setAll(svgPath4);
 
         StackPane stackPane5= new StackPane();
-        SVGPath stringIcon1 = SVGManager.load("/font/redis/string.svg");
+        SVGPath stringIcon1 = SVGManager.load("/redis/font/string.svg");
         //stringIcon1.setStroke(ThemeManager.currentForegroundColor());
         stringIcon1.setStrokeWidth(1.8);
         stringIcon1.setFill(Color.TRANSPARENT);

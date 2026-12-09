@@ -14,7 +14,7 @@ public class KeysSVGGlyph extends SVGGlyph {
      * 构造 Redis 键图标
      */
     public KeysSVGGlyph() {
-        super("/font/redis/keys.svg");
+        super("/redis/font/keys.svg");
     }
 
     /**

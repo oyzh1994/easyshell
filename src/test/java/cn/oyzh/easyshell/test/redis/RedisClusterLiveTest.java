@@ -1,10 +1,10 @@
 package cn.oyzh.easyshell.test.redis;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.exception.redis.ShellRedisClusterOperationException;
+import cn.oyzh.easyshell.redis.exception.ShellRedisClusterOperationException;
 import cn.oyzh.easyshell.redis.ShellRedisClientV2;
-import cn.oyzh.easyshell.terminal.redis2.RedisCommandBuilder;
-import cn.oyzh.easyshell.terminal.redis2.RedisResponseFormatter;
+import cn.oyzh.easyshell.redis.terminal.RedisCommandBuilder;
+import cn.oyzh.easyshell.redis.terminal.RedisResponseFormatter;
 import org.junit.Assume;
 import org.junit.Test;
 

@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.terminal.redis;
 
 // import cn.oyzh.common.util.StringUtil;
-// import cn.oyzh.easyshell.util.redis.ShellRedisCommandUtil;
+// import cn.oyzh.easyshell.redis.util.ShellRedisCommandUtil;
 // import cn.oyzh.fx.terminal.command.BaseTerminalCommandHandler;
 // import cn.oyzh.fx.terminal.command.TerminalCommand;
 // import cn.oyzh.fx.terminal.execute.TerminalExecuteResult;

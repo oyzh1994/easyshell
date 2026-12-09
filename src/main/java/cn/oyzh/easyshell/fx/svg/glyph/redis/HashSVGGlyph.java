@@ -14,7 +14,7 @@ public class HashSVGGlyph extends SVGGlyph {
      * 构造 Redis Hash 数据类型图标
      */
     public HashSVGGlyph() {
-        super("/font/redis/hash.svg");
+        super("/redis/font/hash.svg");
         this.setStrokeWidth(1.8);
     }
 

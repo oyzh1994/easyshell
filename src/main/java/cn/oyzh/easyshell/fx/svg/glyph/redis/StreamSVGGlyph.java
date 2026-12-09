@@ -14,7 +14,7 @@ public class StreamSVGGlyph extends SVGGlyph {
      * 构造 Redis Stream 类型图标
      */
     public StreamSVGGlyph() {
-        super("/font/redis/stream.svg");
+        super("/redis/font/stream.svg");
         this.setStrokeWidth(1.8);
     }
 

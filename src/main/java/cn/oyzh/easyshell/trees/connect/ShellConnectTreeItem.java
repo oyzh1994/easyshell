@@ -14,7 +14,7 @@ import cn.oyzh.easyshell.util.mongo.ShellMongoViewFactory;
 import cn.oyzh.easyshell.mysql.util.ShellMysqlViewFactory;
 import cn.oyzh.easyshell.oracle.util.ShellOracleViewFactory;
 import cn.oyzh.easyshell.postgresql.util.ShellPostgresqlViewFactory;
-import cn.oyzh.easyshell.util.redis.ShellRedisViewFactory;
+import cn.oyzh.easyshell.redis.util.ShellRedisViewFactory;
 import cn.oyzh.easyshell.sqlite.util.ShellSqliteViewFactory;
 import cn.oyzh.easyshell.h2.util.ShellH2ViewFactory;
 import cn.oyzh.easyshell.sqlserver.util.ShellSqlServerViewFactory;

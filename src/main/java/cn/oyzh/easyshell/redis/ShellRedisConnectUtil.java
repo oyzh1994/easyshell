@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.redis;
 
 import cn.oyzh.i18n.I18nHelper;
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.dto.redis.ShellRedisConnectInfo;
+import cn.oyzh.easyshell.redis.dto.ShellRedisConnectInfo;
 
 /**
  * redis连接工具类

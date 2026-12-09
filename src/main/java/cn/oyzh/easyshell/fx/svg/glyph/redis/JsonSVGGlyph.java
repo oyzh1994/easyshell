@@ -14,7 +14,7 @@ public class JsonSVGGlyph extends SVGGlyph {
      * 构造 Redis JSON 数据类型图标
      */
     public JsonSVGGlyph() {
-        super("/font/redis/json.svg");
+        super("/redis/font/json.svg");
         this.setStrokeWidth(1.8);
     }
 

@@ -14,7 +14,7 @@ public class RedisSVGGlyph extends SVGGlyph {
      * 构造 Redis 图标
      */
     public RedisSVGGlyph() {
-        super("/font/redis/redis.svg");
+        super("/redis/font/redis.svg");
     }
 
     /**

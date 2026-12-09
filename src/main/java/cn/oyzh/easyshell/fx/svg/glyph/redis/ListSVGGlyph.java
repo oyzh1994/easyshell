@@ -14,7 +14,7 @@ public class ListSVGGlyph extends SVGGlyph {
      * 构造 Redis List 数据类型图标
      */
     public ListSVGGlyph() {
-        super("/font/redis/list.svg");
+        super("/redis/font/list.svg");
         this.setStrokeWidth(1.8);
     }
 

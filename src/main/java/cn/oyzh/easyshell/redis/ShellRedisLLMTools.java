@@ -6,11 +6,11 @@ import cn.oyzh.easyshell.llm.LLMDBToolsUtil;
 import cn.oyzh.easyshell.llm.LLMExecutionMode;
 import cn.oyzh.easyshell.llm.tool.LLMTools;
 import cn.oyzh.easyshell.llm.LLMUtil;
-import cn.oyzh.easyshell.terminal.redis2.RedisCommandDescriptor;
-import cn.oyzh.easyshell.terminal.redis2.RedisCommandExecutor;
-import cn.oyzh.easyshell.terminal.redis2.RedisCommandRegistry;
-import cn.oyzh.easyshell.terminal.redis2.RedisCommandTokenizer;
-import cn.oyzh.easyshell.terminal.redis2.RedisResponseFormatter;
+import cn.oyzh.easyshell.redis.terminal.RedisCommandDescriptor;
+import cn.oyzh.easyshell.redis.terminal.RedisCommandExecutor;
+import cn.oyzh.easyshell.redis.terminal.RedisCommandRegistry;
+import cn.oyzh.easyshell.redis.terminal.RedisCommandTokenizer;
+import cn.oyzh.easyshell.redis.terminal.RedisResponseFormatter;
 import dev.langchain4j.agent.tool.P;
 import dev.langchain4j.agent.tool.Tool;
 

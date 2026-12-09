@@ -17,7 +17,7 @@ import redis.clients.jedis.util.RedisInputStream;
 import redis.clients.jedis.util.RedisOutputStream;
 import redis.clients.jedis.util.SafeEncoder;
 import cn.oyzh.common.thread.ThreadLocalUtil;
-import cn.oyzh.easyshell.event.redis.ShellRedisEventUtil;
+import cn.oyzh.easyshell.redis.event.ShellRedisEventUtil;
 
 public final class Protocol {
 

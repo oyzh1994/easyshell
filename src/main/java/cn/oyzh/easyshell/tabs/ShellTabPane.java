@@ -38,7 +38,7 @@ import cn.oyzh.easyshell.mysql.tabs.ShellMysqlTab;
 import cn.oyzh.easyshell.postgresql.tabs.ShellPostgresqlTab;
 import cn.oyzh.easyshell.sqlserver.tabs.ShellSqlServerTab;
 import cn.oyzh.easyshell.tabs.rdp.ShellRdpTab;
-import cn.oyzh.easyshell.tabs.redis.ShellRedisTab;
+import cn.oyzh.easyshell.redis.tabs.ShellRedisTab;
 import cn.oyzh.easyshell.tabs.rlogin.ShellRLoginTab;
 import cn.oyzh.easyshell.tabs.rsh.ShellRshTab;
 import cn.oyzh.easyshell.tabs.s3.ShellS3Tab;

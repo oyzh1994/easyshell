@@ -17,7 +17,7 @@ public class SetSVGGlyph extends SVGGlyph {
      * 构造 Redis Set 类型图标
      */
     public SetSVGGlyph() {
-        super("/font/redis/set.svg");
+        super("/redis/font/set.svg");
         this.setStrokeWidth(1.8);
     }
 

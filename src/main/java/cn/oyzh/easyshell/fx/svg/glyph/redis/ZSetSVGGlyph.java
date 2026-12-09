@@ -14,7 +14,7 @@ public class ZSetSVGGlyph extends SVGGlyph {
      * 构造 Redis ZSet 类型图标
      */
     public ZSetSVGGlyph() {
-        super("/font/redis/zset.svg");
+        super("/redis/font/zset.svg");
         this.setStrokeWidth(1.8);
     }
 

@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.redis.key;
 
-import cn.oyzh.easyshell.util.redis.ShellRedisCacheUtil;
+import cn.oyzh.easyshell.redis.util.ShellRedisCacheUtil;
 
 /**
  * redis的json值
