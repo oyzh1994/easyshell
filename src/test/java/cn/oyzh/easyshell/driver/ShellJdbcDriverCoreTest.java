@@ -41,7 +41,6 @@ import java.util.zip.ZipOutputStream;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertNull;
@@ -146,18 +145,11 @@ public class ShellJdbcDriverCoreTest {
         assertTrue(JdbcDriverUtil.matchesUrl(oracle,
                 "jdbc:oracle:thin:@(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=localhost)(PORT=1521)))"));
 
-        JdbcDriver dm = JdbcDriverRegistry.findById(drivers, "dm-8");
-        assertNotNull(dm);
-        assertEquals("dm-8-jre8", dm.getName());
-        assertEquals("com.dameng:DmJdbcDriver8:8.1.5.45", dm.getMaven());
-        assertEquals("8.1.5.45", dm.getLatestVersion());
-        assertEquals("8", dm.getJdkTarget());
-        assertFalse(dm.isDefault());
-        assertTrue(dm.isAutoDownload());
-        assertNull(dm.getNotes());
+        // 项目 JDK 17+，清单只保留 jre11 一条达梦声明，jre8 已移除
+        assertNull(JdbcDriverRegistry.findById(drivers, "dm-8"));
         JdbcDriver dm11 = JdbcDriverRegistry.findById(drivers, "dm-8-jre11");
         assertNotNull(dm11);
-        assertEquals("dm-8-jre11", dm11.getName());
+        assertEquals("DM", dm11.getName());
         assertEquals("DM", dm11.getType());
         assertEquals("com.dameng:DmJdbcDriver11:8.1.5.45", dm11.getMaven());
         assertEquals("8.1.5.45", dm11.getLatestVersion());
@@ -857,50 +849,35 @@ public class ShellJdbcDriverCoreTest {
     }
 
     /**
-     * 执行damengJre8Jre11DriversCoexist处理
+     * 清单只保留 jre11 一条达梦声明，版本目录与元数据都带 jdk11 后缀。
      *
      * @throws Exception 异常
      */
     @Test
-    public void damengJre8AndJre11DriversCoexist() throws Exception {
+    public void damengJre11DriverUsesJdk11Dir() throws Exception {
         Path dir = temporaryFolder.newFolder("drivers-dm-artifacts").toPath();
         JdbcDriverRegistry registry = new JdbcDriverRegistry(dir, ShellJdbcDriverContext.SEED_RESOURCE);
-        JdbcDriver jre8 = JdbcDriverRegistry.findById(registry.load(), "dm-8");
-        JdbcDriver jre11 = JdbcDriverRegistry.findById(registry.load(), "dm-8-jre11");
-        assertNotNull(jre8);
+        List<JdbcDriver> seed = registry.load();
+        assertNull(JdbcDriverRegistry.findById(seed, "dm-8"));
+        JdbcDriver jre11 = JdbcDriverRegistry.findById(seed, "dm-8-jre11");
         assertNotNull(jre11);
 
-        String version = jre8.getLatestVersion();
-        Path jre8Dir = registry.versionDir(jre8, JdbcDriverVersion.SOURCE_REMOTE, version);
+        String version = jre11.getLatestVersion();
         Path jre11Dir = registry.versionDir(jre11, JdbcDriverVersion.SOURCE_REMOTE, version);
-        assertNotEquals(jre8Dir, jre11Dir);
-        assertEquals("dm-8-remote-" + version + "-jdk8", jre8Dir.getFileName().toString());
         assertEquals("dm-8-jre11-remote-" + version + "-jdk11", jre11Dir.getFileName().toString());
 
-        Files.createDirectories(jre8Dir);
         Files.createDirectories(jre11Dir);
-        Files.writeString(jre8Dir.resolve("DmJdbcDriver8-" + version + ".jar"), "jre8");
         Files.writeString(jre11Dir.resolve("DmJdbcDriver11-" + version + ".jar"), "jre11");
-        writeRemoteMetadata(registry, jre8, version,
-                List.of("DmJdbcDriver8-" + version + ".jar"));
         writeRemoteMetadata(registry, jre11, version,
                 List.of("DmJdbcDriver11-" + version + ".jar"));
 
         List<JdbcDriver> loaded = registry.load();
-        JdbcDriver loadedJre8 = JdbcDriverRegistry.findById(loaded, "dm-8");
         JdbcDriver loadedJre11 = JdbcDriverRegistry.findById(loaded, "dm-8-jre11");
-        assertNotNull(loadedJre8);
         assertNotNull(loadedJre11);
-        assertEquals(1, loadedJre8.getVersions().size());
         assertEquals(1, loadedJre11.getVersions().size());
-        assertEquals("8", loadedJre8.getJdkTarget());
         assertEquals("11", loadedJre11.getJdkTarget());
-        assertEquals("8", JSON.parseObject(Files.readString(
-                jre8Dir.resolve(JdbcDriverRegistry.METADATA_FILE))).getString("jdkTarget"));
         assertEquals("11", JSON.parseObject(Files.readString(
                 jre11Dir.resolve(JdbcDriverRegistry.METADATA_FILE))).getString("jdkTarget"));
-        assertEquals("com.dameng:DmJdbcDriver8:" + version,
-                loadedJre8.getVersions().getFirst().getCoordinate());
         assertEquals("com.dameng:DmJdbcDriver11:" + version,
                 loadedJre11.getVersions().getFirst().getCoordinate());
     }

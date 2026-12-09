@@ -3,6 +3,8 @@ package cn.oyzh.easyshell.controller.driver;
 import cn.oyzh.common.driver.DriverPackage;
 import cn.oyzh.easyshell.driver.ShellProtocolDriverRegistry;
 import cn.oyzh.easyshell.fx.driver.ShellDriverInstallChoice;
+import cn.oyzh.easyshell.fx.driver.ShellDriverInstallGroup;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.driver.JdbcDriver;
 import org.junit.Test;
 
@@ -10,6 +12,7 @@ import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 
 /**
  * 驱动安装页初始选择测试。
@@ -86,6 +89,95 @@ public class ShellDriverInstallControllerTest {
         assertNotNull(redis);
         assertEquals("8.1.0", ShellDriverInstallController.versionText(redis, "8.1.0"));
         assertEquals("9.9.9", ShellDriverInstallController.versionText(mongodb, "9.9.9"));
+    }
+
+    /**
+     * 同类型的 JDBC 版本线合并在一个分组里，服务端版本下拉给出每个版本线的范围。
+     */
+    @Test
+    public void jdbcLinesAreMergedIntoOneGroup() {
+        JdbcDriver legacy = driver("mysql-5.x", "MYSQL", false);
+        legacy.setName("MySQL 5.x");
+        legacy.setMaven("mysql:mysql-connector-java:5.1.49");
+        legacy.setAutoDownload(true);
+        legacy.setVersionPrefix("5.1.");
+        JdbcDriver modern = driver("mysql-6-or-later", "MYSQL", true);
+        modern.setName("MySQL 6 or later");
+        modern.setMaven("com.mysql:mysql-connector-j:26.10.0");
+        modern.setAutoDownload(true);
+        modern.setMinVersion("6.0.0");
+        JdbcDriver h2 = driver("h2-1.x", "H2", false);
+        h2.setName("H2 1.x");
+        h2.setMaven("com.h2database:h2:1.4.200");
+        h2.setAutoDownload(true);
+        h2.setVersionPrefix("1.4.");
+
+        List<ShellDriverInstallGroup> groups = ShellDriverInstallGroup.ofJdbc(
+                List.of(legacy, modern, h2));
+        assertEquals(2, groups.size());
+        assertEquals("MySQL", groups.get(0).label());
+        assertEquals("H2", groups.get(1).label());
+        assertEquals(List.of("5.x", "6+"), groups.get(0).variants().stream()
+                .map(ShellDriverInstallGroup.Variant::serverVersion).toList());
+        assertEquals(legacy, groups.get(0).variants().get(0).choice().driver());
+        assertEquals(modern, groups.get(0).variants().get(1).choice().driver());
+        assertTrue(groups.get(0).contains(ShellDriverInstallChoice.ofJdbc(legacy, "legacy")));
+    }
+
+    /**
+     * 达梦只保留 jre11 一条线，没有服务端范围时只有「通用」，不再用 JDK 拆选项。
+     */
+    @Test
+    public void jdkTargetDoesNotSplitUniversalRange() {
+        JdbcDriver jre11 = driver("dm-8-jre11", "DM", true);
+        jre11.setName("dm-8-jre11");
+        jre11.setMaven("com.dameng:DmJdbcDriver11:8.1.5.45");
+        jre11.setAutoDownload(true);
+        jre11.setJdkTarget("11");
+
+        ShellDriverInstallGroup group = ShellDriverInstallGroup.ofJdbc(List.of(jre11)).getFirst();
+        assertEquals(List.of(ShellI18nHelper.driverUniversal()),
+                group.variants().stream().map(ShellDriverInstallGroup.Variant::serverVersion).toList());
+    }
+
+    /**
+     * 闭区间在安装页写成「2-2.5」，单边界与「通用」保持原样。
+     */
+    @Test
+    public void boundedRangeIsDisplayedWithDash() {
+        JdbcDriver h2 = driver("h2-2-to-2.4", "H2", false);
+        h2.setName("H2 2.0 to 2.4");
+        h2.setMaven("com.h2database:h2:2.4.240");
+        h2.setAutoDownload(true);
+        h2.setMinVersion("2.0.0");
+        h2.setMaxVersionExclusive("2.5.0");
+        assertEquals("2-2.5", ShellDriverInstallGroup.jdbcServerVersion(h2));
+        assertEquals("3.6-9.0", ShellDriverInstallGroup.displayRange("3.6 ~ <9.0"));
+        assertEquals("3.5+", ShellDriverInstallGroup.displayRange("3.5+"));
+        assertEquals("<3.5", ShellDriverInstallGroup.displayRange("<3.5"));
+        assertEquals(ShellI18nHelper.driverUniversal(),
+                ShellDriverInstallGroup.displayRange(ShellI18nHelper.driverUniversal()));
+    }
+
+    /**
+     * 协议驱动按清单 targets 拆出服务端版本选项，没有范围的只有「通用」一项。
+     */
+    @Test
+    public void protocolRangesBecomeServerVersions() {
+        DriverPackage mongodb = ShellProtocolDriverRegistry.INSTANCE.findByProtocol("mongodb");
+        assertNotNull(mongodb);
+        ShellDriverInstallGroup group = ShellDriverInstallGroup.ofProtocol(mongodb);
+        assertEquals("MongoDB", group.label());
+        assertEquals(List.of("2.6+", "3.6+", "4.2+"), group.variants().stream()
+                .map(ShellDriverInstallGroup.Variant::serverVersion).toList());
+        assertTrue(group.variants().get(0).versions().contains("4.7.2"));
+        assertTrue(group.variants().get(2).versions().contains("5.16.0"));
+
+        DriverPackage redis = ShellProtocolDriverRegistry.INSTANCE.findByProtocol("redis");
+        assertNotNull(redis);
+        ShellDriverInstallGroup generic = ShellDriverInstallGroup.ofProtocol(redis);
+        assertEquals(1, generic.variants().size());
+        assertEquals(ShellI18nHelper.driverUniversal(), generic.variants().get(0).serverVersion());
     }
 
     /**

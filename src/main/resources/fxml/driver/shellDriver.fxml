@@ -64,13 +64,15 @@
         </FXHBox>
         <!-- 列宽合计要装得进内容区（realWidth 1140 - 左右内边距 44 - 表格边框与竖向滚动条约 18 ≈ 1078），
              合计 1014，留一点余量：既不撑出横向滚动条，也不在右侧留下大片空白。改动列宽时同步看
-             ShellDriverFxmlTest。名称放第一列，一眼能认出驱动；服务端范围不在这一页显示，
+             ShellDriverFxmlTest。名称放第一列，一眼能认出驱动，但清单里最长的名称也就
+             「MySQL 6 or later」，不需要那么宽；已安装版本一列要逗号拼多个版本
+             （如 5.16.0, 4.11.5, 4.7.2），给它留足宽度。服务端范围不在这一页显示，
              由版本列表页逐版本给出；驱动类只参与搜索。 -->
         <ShellDriverUnifiedTableView fx:id="driverTable" VBox.vgrow="ALWAYS" minHeight="320">
             <columns>
-                <FXTableColumn prefWidth="258" valueName="name" text="%shell.driver.name"/>
+                <FXTableColumn prefWidth="186" valueName="name" text="%shell.driver.name"/>
                 <ShellDriverTagTableColumn prefWidth="92" text="%shell.driver.protocol.protocols"/>
-                <FXTableColumn prefWidth="150" valueName="installedText" text="%shell.driver.installedVersion"/>
+                <FXTableColumn prefWidth="222" valueName="installedText" text="%shell.driver.installedVersion"/>
                 <FXTableColumn prefWidth="100" valueName="requiredText" text="%shell.driver.requiredVersion"/>
                 <FXTableColumn prefWidth="100" valueName="defaultVersionText" text="%shell.driver.defaultVersion"/>
                 <ShellDriverSourceTableColumn prefWidth="62" text="%shell.driver.source"/>

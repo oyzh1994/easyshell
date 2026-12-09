@@ -6,6 +6,7 @@ import cn.oyzh.common.driver.DriverVersionCheck;
 import cn.oyzh.common.driver.DriverVersionStatus;
 import cn.oyzh.common.driver.DriverVersions;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.fx.driver.ShellDriverInstallGroup;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.driver.JdbcDriver;
 import cn.oyzh.fx.db.driver.JdbcDriverVersion;
@@ -16,7 +17,8 @@ import java.util.List;
 /**
  * 驱动列表行，统一 JDBC 驱动与协议驱动。
  *
- * <p>一行代表一个驱动（JDBC 是一个版本线，协议是一份声明），而不是一个安装实例：
+ * <p>一行代表一个驱动（JDBC 是一种数据库类型——分裂的版本线合并成一行，协议是一份声明），
+ * 而不是一个安装实例：
  * 已安装的全部版本用逗号拼在一列，要求版本取清单声明的版本，默认版本取当前实际在用的
  * 那一个。前两者一比就得出已安装 / 未安装 / 需升级三种状态。具体版本的打开、验证、移除
  * 在「列表」里做。</p>
@@ -106,10 +108,30 @@ public class ShellDriverItem {
      */
     private final String activeVersion;
 
+    /**
+     * 多版本线合并时的统一显示名；单条声明与协议驱动为 null，沿用各自的名字。
+     */
+    private final String label;
+
+    /**
+     * 这一行覆盖的 JDBC 版本线。单条声明时只有它自己；合并时保留全部，
+     * 版本列表页据此逐条列出，用户在那里仍能区分 MySQL 5.x / 6+ 这类分裂版本。
+     */
+    private final List<JdbcDriver> jdbcLines;
+
     private ShellDriverItem(Kind kind, JdbcDriver driver, DriverPackage driverPackage,
                             List<String> installed, String required, String defaultVersion,
                             String driverClass, String source, Status status, String tip,
                             String activeVersion) {
+        this(kind, driver, driverPackage, installed, required, defaultVersion, driverClass,
+                source, status, tip, activeVersion, null,
+                kind == Kind.JDBC && driver != null ? List.of(driver) : List.of());
+    }
+
+    private ShellDriverItem(Kind kind, JdbcDriver driver, DriverPackage driverPackage,
+                            List<String> installed, String required, String defaultVersion,
+                            String driverClass, String source, Status status, String tip,
+                            String activeVersion, String label, List<JdbcDriver> jdbcLines) {
         this.kind = kind;
         this.driver = driver;
         this.driverPackage = driverPackage;
@@ -122,6 +144,8 @@ public class ShellDriverItem {
         this.tip = tip;
         this.activeVersion = kind == Kind.PROTOCOL ? activeVersion : null;
         this.serverRange = resolveServerRange(kind, driver, driverPackage);
+        this.label = label;
+        this.jdbcLines = jdbcLines == null ? List.of() : List.copyOf(jdbcLines);
     }
 
     /**
@@ -164,6 +188,71 @@ public class ShellDriverItem {
         Status status = status(installed, required);
         return new ShellDriverItem(Kind.JDBC, driver, null, installed, required,
                 defaultVersion, driverClass, source, status, "", null);
+    }
+
+    /**
+     * 构造合并后的 JDBC 驱动行：同一数据库类型的所有版本线只占一行。
+     *
+     * <p>已安装版本取各版本线的并集；要求版本与默认版本取清单默认线（没声明默认线时取第一条），
+     * 状态只要有一条线装对了就算已安装。版本线本身保存在行里，版本列表页照旧逐条给出，
+     * 分裂的版本只在安装页与版本列表页可区分。</p>
+     *
+     * @param lines 同一数据库类型的版本线，不能为空
+     * @return 合并后的驱动行
+     */
+    public static ShellDriverItem ofJdbcGroup(List<JdbcDriver> lines) {
+        if (lines == null || lines.isEmpty()) {
+            throw new IllegalArgumentException("jdbc lines must not be empty");
+        }
+        JdbcDriver representative = lines.stream().filter(JdbcDriver::isDefault)
+                .findFirst().orElse(lines.getFirst());
+        List<ShellDriverItem> lineItems = new ArrayList<>();
+        for (JdbcDriver line : lines) {
+            JdbcDriverVersion preferred = ShellJdbcDriverDefaults.preferredVersion(line);
+            lineItems.add(of(line, preferred == null ? null : preferred.displayVersion()));
+        }
+        ShellDriverItem main = null;
+        List<String> installed = new ArrayList<>();
+        for (ShellDriverItem lineItem : lineItems) {
+            if (lineItem.driver == representative && main == null) {
+                main = lineItem;
+            }
+            for (String version : lineItem.getInstalledVersions()) {
+                if (!installed.contains(version)) {
+                    installed.add(version);
+                }
+            }
+        }
+        installed.sort((left, right) -> DriverVersions.compare(right, left));
+        Status status = lineItems.stream().anyMatch(item -> item.status == Status.INSTALLED)
+                ? Status.INSTALLED
+                : lineItems.stream().anyMatch(item -> item.status == Status.UPGRADE)
+                        ? Status.UPGRADE : Status.MISSING;
+        String defaultVersion = main.defaultVersion;
+        if (StringUtil.isBlank(defaultVersion)) {
+            for (ShellDriverItem lineItem : lineItems) {
+                if (StringUtil.isNotBlank(lineItem.defaultVersion)) {
+                    defaultVersion = lineItem.defaultVersion;
+                    break;
+                }
+            }
+        }
+        // 代表线可能恰好没装，来源与驱动类退回任一装过的版本线，否则「来源」列会空白
+        String source = main.source;
+        String driverClass = main.driverClass;
+        if (StringUtil.isBlank(source) || StringUtil.isBlank(driverClass)) {
+            for (ShellDriverItem lineItem : lineItems) {
+                if (StringUtil.isBlank(source) && StringUtil.isNotBlank(lineItem.source)) {
+                    source = lineItem.source;
+                }
+                if (StringUtil.isBlank(driverClass) && StringUtil.isNotBlank(lineItem.driverClass)) {
+                    driverClass = lineItem.driverClass;
+                }
+            }
+        }
+        String label = lines.size() > 1 ? ShellDriverInstallGroup.typeLabel(representative) : null;
+        return new ShellDriverItem(Kind.JDBC, representative, null, installed, main.required,
+                defaultVersion, driverClass, source, status, "", null, label, lines);
     }
 
     /**
@@ -268,6 +357,35 @@ public class ShellDriverItem {
         return this.driver;
     }
 
+    /**
+     * 这一行覆盖的 JDBC 版本线：合并行会给出全部，供版本列表页逐条展示。
+     *
+     * @return 版本线列表，协议驱动为空
+     */
+    public List<JdbcDriver> getJdbcLines() {
+        return this.jdbcLines;
+    }
+
+    /**
+     * 参与搜索的别名：合并行取所有版本线的并集。
+     *
+     * @return 别名列表
+     */
+    public List<String> getAliases() {
+        if (this.jdbcLines.size() > 1) {
+            List<String> aliases = new ArrayList<>();
+            for (JdbcDriver line : this.jdbcLines) {
+                for (String alias : line.getAliases()) {
+                    if (!aliases.contains(alias)) {
+                        aliases.add(alias);
+                    }
+                }
+            }
+            return aliases;
+        }
+        return this.isProtocol() ? List.of() : this.driver.getAliases();
+    }
+
     public DriverPackage getDriverPackage() {
         return this.driverPackage;
     }
@@ -326,6 +444,9 @@ public class ShellDriverItem {
      * @return 名称
      */
     public String getName() {
+        if (this.label != null) {
+            return this.label;
+        }
         return this.isProtocol() ? this.driverPackage.displayName() : this.driver.displayName();
     }
 
@@ -408,6 +529,17 @@ public class ShellDriverItem {
      * @return 版本列表
      */
     public List<String> getDeclaredVersions() {
+        if (this.jdbcLines.size() > 1) {
+            List<String> versions = new ArrayList<>();
+            for (JdbcDriver line : this.jdbcLines) {
+                for (JdbcDriverVersion version : line.getVersions()) {
+                    if (!versions.contains(version.displayVersion())) {
+                        versions.add(version.displayVersion());
+                    }
+                }
+            }
+            return versions;
+        }
         if (this.isProtocol()) {
             return this.driverPackage.declaredVersions();
         }
@@ -526,6 +658,15 @@ public class ShellDriverItem {
      * @return 坐标
      */
     public String getMaven() {
+        if (this.jdbcLines.size() > 1) {
+            List<String> coordinates = new ArrayList<>();
+            for (JdbcDriver line : this.jdbcLines) {
+                if (StringUtil.isNotBlank(line.getMaven()) && !coordinates.contains(line.getMaven())) {
+                    coordinates.add(line.getMaven());
+                }
+            }
+            return String.join(" ", coordinates);
+        }
         return this.isProtocol() ? this.driverPackage.getMaven() : this.driver.getMaven();
     }
 

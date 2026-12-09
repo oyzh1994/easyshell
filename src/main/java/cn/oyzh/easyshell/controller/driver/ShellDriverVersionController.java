@@ -123,13 +123,16 @@ public class ShellDriverVersionController extends StageController {
             if (this.driverItem.isProtocol()) {
                 this.reloadProtocol(items);
             } else {
-                JdbcDriver driver = this.driverItem.getDriver();
-                // 用户指定过默认版本就按它标记，否则跟清单/已装版本走（不显示默认标记）
-                JdbcDriverVersion preferred = ShellJdbcDriverDefaults.preferredVersion(driver);
-                for (JdbcDriverVersion version : driver.getVersions()) {
-                    if (version.isInstalled()) {
-                        items.add(new ShellDriverVersionItem(driver, version,
-                                preferred != null && preferred == version));
+                // 主列表已经把同类型的版本线合并成一行，这里按原始声明逐条展开：
+                // 只有这一页（和安装页）还能区分 MySQL 5.x / 6+ 这类分裂版本
+                for (JdbcDriver driver : this.driverItem.getJdbcLines()) {
+                    // 用户指定过默认版本就按它标记，否则跟清单/已装版本走（不显示默认标记）
+                    JdbcDriverVersion preferred = ShellJdbcDriverDefaults.preferredVersion(driver);
+                    for (JdbcDriverVersion version : driver.getVersions()) {
+                        if (version.isInstalled()) {
+                            items.add(new ShellDriverVersionItem(driver, version,
+                                    preferred != null && preferred == version));
+                        }
                     }
                 }
             }

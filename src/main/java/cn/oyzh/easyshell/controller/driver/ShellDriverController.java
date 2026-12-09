@@ -6,14 +6,12 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.driver.ShellDriverClassLoaders;
 import cn.oyzh.easyshell.driver.ShellDriverItem;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
-import cn.oyzh.easyshell.driver.ShellJdbcDriverDefaults;
 import cn.oyzh.easyshell.driver.ShellProtocolDriverRegistry;
 import cn.oyzh.easyshell.fx.driver.ShellDriverActionTableColumn;
 import cn.oyzh.easyshell.fx.driver.ShellDriverUnifiedTableView;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.driver.JdbcDriver;
 import cn.oyzh.fx.db.driver.JdbcDriverManager;
-import cn.oyzh.fx.db.driver.JdbcDriverVersion;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controls.button.FXButton;
@@ -30,8 +28,10 @@ import javafx.stage.WindowEvent;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.function.Consumer;
 
 /**
@@ -120,15 +120,20 @@ public class ShellDriverController extends StageController {
     }
 
     /**
-     * 刷新驱动列表：清单里的全部 JDBC 驱动与协议驱动各占一行。
+     * 刷新驱动列表：同一种数据库类型的 JDBC 版本线合并成一行，协议驱动各占一行。
+     *
+     * <p>MySQL 5.x / 6+、H2 1.x / 2.x / 2.5+ 这类分裂声明在主列表里只看作一个驱动，
+     * 具体版本线仍由行里保留的声明带到版本列表页，安装页则通过「服务器版本」区分。</p>
      */
     @FXML
     private void refresh() {
         List<ShellDriverItem> items = new ArrayList<>();
+        Map<String, List<JdbcDriver>> byType = new LinkedHashMap<>();
         for (JdbcDriver driver : this.driverManager.list()) {
-            JdbcDriverVersion preferred = ShellJdbcDriverDefaults.preferredVersion(driver);
-            items.add(ShellDriverItem.of(driver,
-                    preferred == null ? null : preferred.displayVersion()));
+            byType.computeIfAbsent(driver.getType(), key -> new ArrayList<>()).add(driver);
+        }
+        for (List<JdbcDriver> lines : byType.values()) {
+            items.add(ShellDriverItem.ofJdbcGroup(lines));
         }
         ShellProtocolDriverRegistry registry = ShellProtocolDriverRegistry.INSTANCE;
         for (DriverPackage driverPackage : registry.drivers()) {
@@ -225,8 +230,8 @@ public class ShellDriverController extends StageController {
                             || contains(item.getMaven(), lower)
                             || item.getTags().stream().anyMatch(tag -> contains(tag, lower))
                             || item.getVendors().stream().anyMatch(vendor -> contains(vendor, lower))
-                            || (!item.isProtocol() && item.getDriver().getAliases().stream()
-                            .anyMatch(alias -> contains(alias, lower)))).toList();
+                            || item.getAliases().stream()
+                            .anyMatch(alias -> contains(alias, lower))).toList();
         }
         this.driverTable.setItem(filtered);
         if (selected != null && filtered.contains(selected)) {
