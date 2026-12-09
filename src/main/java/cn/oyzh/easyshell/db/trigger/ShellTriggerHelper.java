@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.db.trigger;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
 
 import java.util.Collection;
@@ -88,6 +89,53 @@ public class ShellTriggerHelper {
                 && sqlList.stream().anyMatch(ShellTriggerHelper::isCreateTriggerSql)
                 && sqlList.stream().noneMatch(ShellTriggerHelper::isDropTriggerSql)
                 && sqlList.stream().noneMatch(ShellTriggerHelper::isReplaceTriggerSql);
+    }
+
+    /**
+     * 是否为 CREATE 语句（区别于 ALTER）
+     *
+     * @param sql SQL语句
+     * @return 是否为 CREATE 语句
+     */
+    private static boolean isCreateStatement(String sql) {
+        return sql != null && sql.stripLeading().toUpperCase().startsWith("CREATE");
+    }
+
+    /**
+     * 修改已有触发器并提交创建语句时，是否需要先删除原触发器
+     * <p>
+     * {@link #requiresDropBeforeCreate(Collection)} 只按语句形式判断：{@code CREATE OR REPLACE} 属于原地替换，
+     * 无需先删。但「原地替换」的前提是名称不变——达梦等方言的 GET_DDL 返回
+     * {@code CREATE OR REPLACE TRIGGER "name"}，用户在设计页把名称改掉后，该语句会新建一个触发器，
+     * 原触发器仍然保留。传入原名称后，只要提交语句中的名称变了，就必须先删除原触发器，
+     * 否则改名会多出一个触发器。
+     *
+     * @param sqlList     SQL列表
+     * @param originName 原触发器名称
+     * @return 是否需要在执行创建语句前删除原触发器
+     */
+    public static boolean requiresDropBeforeCreate(Collection<String> sqlList, String originName) {
+        if (!requiresDropBeforeCreate(sqlList)) {
+            // 显式 DROP 已由调用方写出，或没有可新建的语句，不再额外删除
+            if (sqlList == null || sqlList.stream().anyMatch(ShellTriggerHelper::isDropTriggerSql)) {
+                return false;
+            }
+            if (StringUtil.isBlank(originName)) {
+                return false;
+            }
+            // CREATE REPLACE 改名属于「新建 + 删除原对象」，必须先删；
+            // ALTER TRIGGER 不支持先删后改（改的是已存在触发器），不走此分支
+            for (String sql : sqlList) {
+                if (isCreateStatement(sql)) {
+                    String name = parseTriggerName(sql);
+                    if (StringUtil.isNotBlank(name) && !StringUtil.equalsIgnoreCase(name, originName)) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+        return true;
     }
 
     /**

@@ -39,6 +39,12 @@ public class PostgresqlIndex extends ShellDBIndexBase implements DBIndex, Object
     }
 
     @Override
+    public boolean isInvalid() {
+        // 设计页不展示索引类型，类型由方言固定，不参与必填校验
+        return StringUtil.isBlank(this.getName()) || !this.hasColumns();
+    }
+
+    @Override
     public void copy(PostgresqlIndex index) {
         this.copyIndex(index);
     }

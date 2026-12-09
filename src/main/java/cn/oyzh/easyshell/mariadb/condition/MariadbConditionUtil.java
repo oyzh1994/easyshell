@@ -40,26 +40,27 @@ public class MariadbConditionUtil {
      * 初始化
      */
     public static void init() {
-        DBConditionManager.putCondition(DBDialect.MARIADB, DBContainsCondition.of(DBDialect.MARIADB));
-        DBConditionManager.putCondition(DBDialect.MARIADB, DBNotContainsCondition.of(DBDialect.MARIADB));
-        DBConditionManager.putCondition(DBDialect.MARIADB, DBEqCondition.of(DBDialect.MARIADB));
-        DBConditionManager.putCondition(DBDialect.MARIADB, DBNotEqCondition.of(DBDialect.MARIADB));
-        DBConditionManager.putCondition(DBDialect.MARIADB, DBGtCondition.of(DBDialect.MARIADB));
-        DBConditionManager.putCondition(DBDialect.MARIADB, DBGtEqCondition.of(DBDialect.MARIADB));
-        DBConditionManager.putCondition(DBDialect.MARIADB, DBLtEqCondition.of(DBDialect.MARIADB));
-        DBConditionManager.putCondition(DBDialect.MARIADB, DBLtCondition.of(DBDialect.MARIADB));
-        DBConditionManager.putCondition(DBDialect.MARIADB, DBNullCondition.of(DBDialect.MARIADB));
-        DBConditionManager.putCondition(DBDialect.MARIADB, DBNotNullCondition.of(DBDialect.MARIADB));
-        DBConditionManager.putCondition(DBDialect.MARIADB, DBEmptyCondition.of(DBDialect.MARIADB));
-        DBConditionManager.putCondition(DBDialect.MARIADB, DBNotEmptyCondition.of(DBDialect.MARIADB));
-        DBConditionManager.putCondition(DBDialect.MARIADB, DBInListCondition.of(DBDialect.MARIADB));
-        DBConditionManager.putCondition(DBDialect.MARIADB, DBNotInListCondition.of(DBDialect.MARIADB));
-        DBConditionManager.putCondition(DBDialect.MARIADB, DBBetweenCondition.of(DBDialect.MARIADB));
-        DBConditionManager.putCondition(DBDialect.MARIADB, DBNotBetweenCondition.of(DBDialect.MARIADB));
-        DBConditionManager.putCondition(DBDialect.MARIADB, DBStartWithCondition.of(DBDialect.MARIADB));
-        DBConditionManager.putCondition(DBDialect.MARIADB, DBNotStartWithCondition.of(DBDialect.MARIADB));
-        DBConditionManager.putCondition(DBDialect.MARIADB, DBEndWithCondition.of(DBDialect.MARIADB));
-        DBConditionManager.putCondition(DBDialect.MARIADB, DBNotEndWithCondition.of(DBDialect.MARIADB));
+        //DBConditionManager.putCondition(DBDialect.MARIADB, DBContainsCondition.of(DBDialect.MARIADB));
+        //DBConditionManager.putCondition(DBDialect.MARIADB, DBNotContainsCondition.of(DBDialect.MARIADB));
+        //DBConditionManager.putCondition(DBDialect.MARIADB, DBEqCondition.of(DBDialect.MARIADB));
+        //DBConditionManager.putCondition(DBDialect.MARIADB, DBNotEqCondition.of(DBDialect.MARIADB));
+        //DBConditionManager.putCondition(DBDialect.MARIADB, DBGtCondition.of(DBDialect.MARIADB));
+        //DBConditionManager.putCondition(DBDialect.MARIADB, DBGtEqCondition.of(DBDialect.MARIADB));
+        //DBConditionManager.putCondition(DBDialect.MARIADB, DBLtEqCondition.of(DBDialect.MARIADB));
+        //DBConditionManager.putCondition(DBDialect.MARIADB, DBLtCondition.of(DBDialect.MARIADB));
+        //DBConditionManager.putCondition(DBDialect.MARIADB, DBNullCondition.of(DBDialect.MARIADB));
+        //DBConditionManager.putCondition(DBDialect.MARIADB, DBNotNullCondition.of(DBDialect.MARIADB));
+        //DBConditionManager.putCondition(DBDialect.MARIADB, DBEmptyCondition.of(DBDialect.MARIADB));
+        //DBConditionManager.putCondition(DBDialect.MARIADB, DBNotEmptyCondition.of(DBDialect.MARIADB));
+        //DBConditionManager.putCondition(DBDialect.MARIADB, DBInListCondition.of(DBDialect.MARIADB));
+        //DBConditionManager.putCondition(DBDialect.MARIADB, DBNotInListCondition.of(DBDialect.MARIADB));
+        //DBConditionManager.putCondition(DBDialect.MARIADB, DBBetweenCondition.of(DBDialect.MARIADB));
+        //DBConditionManager.putCondition(DBDialect.MARIADB, DBNotBetweenCondition.of(DBDialect.MARIADB));
+        //DBConditionManager.putCondition(DBDialect.MARIADB, DBStartWithCondition.of(DBDialect.MARIADB));
+        //DBConditionManager.putCondition(DBDialect.MARIADB, DBNotStartWithCondition.of(DBDialect.MARIADB));
+        //DBConditionManager.putCondition(DBDialect.MARIADB, DBEndWithCondition.of(DBDialect.MARIADB));
+        //DBConditionManager.putCondition(DBDialect.MARIADB, DBNotEndWithCondition.of(DBDialect.MARIADB));
+        DBConditionUtil.init(DBDialect.MARIADB);
     }
 
 //    /**

@@ -668,6 +668,11 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         String tableName = entry.getName();
         String newTableName = entry.getNewName();
         schema = this.scopeOf(dbName, schema);
+        // 全库统一克隆后缀：建表语句内嵌约束与对象列表必须改成同一个名字，
+        // 否则约束重名，或建表已带约束又被 ALTER 再加一遍
+        String cloneSuffix = DBUtil.genCloneName();
+        Connection connection = null;
+        boolean cloneCreated = false;
         // 查询检查
         List<DamengCheck> checks = this.selectChecks(new DBCheckSelectParam(dbName, schema, tableName));
         // 查询触发器
@@ -676,7 +681,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         List<DamengForeignKey> foreignKeys = this.selectForeignKeys(new DBForeignKeySelectParam(null, schema, tableName));
         if (checks != null) {
             for (DamengCheck check : checks) {
-                check.setName(check.getName() + DBUtil.genCloneName());
+                check.setName(ShellDdlHelper.cloneObjectName(check.getName(), cloneSuffix));
                 check.clearStatus();
                 check.clearOriginalData();
                 check.setCreated(true);
@@ -684,7 +689,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         }
         if (triggers != null) {
             for (DamengTrigger trigger : triggers) {
-                trigger.setName(trigger.getName() + DBUtil.genCloneName());
+                trigger.setName(ShellDdlHelper.cloneObjectName(trigger.getName(), cloneSuffix));
                 trigger.clearStatus();
                 trigger.clearOriginalData();
                 trigger.setCreated(true);
@@ -692,7 +697,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         }
         if (foreignKeys != null) {
             for (DamengForeignKey foreignKey : foreignKeys) {
-                foreignKey.setName(foreignKey.getName() + DBUtil.genCloneName());
+                foreignKey.setName(ShellDdlHelper.cloneObjectName(foreignKey.getName(), cloneSuffix));
                 foreignKey.clearStatus();
                 foreignKey.clearOriginalData();
                 foreignKey.setCreated(true);
@@ -700,17 +705,20 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         }
 
         try {
-            Connection connection = this.connection(null, schema);
+            connection = this.connection(null, schema);
             // 建表语句里的自引用（外键、检查约束）与对象名称都要指向新表
             String definition = this.showCreateTable(this.table(dbName, schema, tableName));
             definition = ShellDdlHelper.renameQualifiedReferences(
                     definition, schema, tableName, newTableName, DBDialect.DAMENG);
             String sql = ShellDdlHelper.renameCreateDefinition(
                     definition, schema, newTableName, DBDialect.DAMENG);
+            // GET_DDL 内嵌的命名约束也用同一后缀改名，避免撞源表同名约束
+            sql = ShellDdlHelper.renameTableConstraints(sql, cloneSuffix, DBDialect.DAMENG);
             this.printSql(sql);
             PreparedStatement stmt = connection.prepareStatement(sql);
             stmt.execute();
             IOUtil.close(stmt);
+            cloneCreated = true;
             DamengTable table = new DamengTable();
             table.setSchema(schema);
             table.setName(newTableName);
@@ -720,9 +728,10 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             alertTableParam.setTable(table);
             alertTableParam.setColumns(new DBColumns<>(this.selectColumns(new DBColumnSelectParam(null, schema, newTableName))));
             alertTableParam.setIndexes(DBIndexs.of(this.selectIndexes(this.indexesParam(null, schema, newTableName))));
-            alertTableParam.setChecks(DBChecks.of(checks));
+            // 建表语句已内嵌的约束不再重复 ALTER 添加
+            alertTableParam.setChecks(DBChecks.of(ShellDdlHelper.filterConstraintsAlreadyInTableSql(checks, sql)));
             alertTableParam.setTriggers(DBTriggers.of(triggers));
-            alertTableParam.setForeignKeys(DBForeignKeys.of(foreignKeys));
+            alertTableParam.setForeignKeys(DBForeignKeys.of(ShellDdlHelper.filterConstraintsAlreadyInTableSql(foreignKeys, sql)));
             this.alertTable(alertTableParam);
 
             // 克隆数据
@@ -744,10 +753,10 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 }
                 StringUtil.deleteLast(builder, ",");
 
-                // 处理数据：只有自增列存在时才需要开关 IDENTITY_INSERT，
-                // 普通表执行该语句会直接报语法错误
+                // 处理数据：SET IDENTITY_INSERT 只对原生 IDENTITY 列有效；
+                // MySQL 兼容的 AUTO_INCREMENT 列显式插入无需该开关，执行反而报「表不存在IDENTITY列」
                 if (!builder.isEmpty()) {
-                    boolean identity = columns.stream().anyMatch(DBColumn::isAutoIncrement);
+                    boolean identity = columns.stream().anyMatch(DBColumn::isIdentityAutoIncrementType);
                     String qualifiedName = DBUtil.wrap(schema, newTableName, this.getDialect());
                     String sql1 = "SET IDENTITY_INSERT " + qualifiedName + " ON;";
                     String sql2 = "INSERT INTO " + qualifiedName
@@ -771,10 +780,30 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 }
             }
         } catch (Exception ex) {
+            // 克隆中途失败时清理本次新建的表，避免留下半成品表导致下次重试撞「表已存在」
+            if (cloneCreated && connection != null) {
+                this.dropCloneTableQuietly(connection, schema, newTableName);
+            }
             ex.printStackTrace();
             throw new ShellException(ex);
         }
         return newTableName;
+    }
+
+    /**
+     * best-effort 删除克隆失败时新建的半成品表
+     *
+     * @param connection 克隆所用连接
+     * @param schema     模式
+     * @param tableName  新表名称
+     */
+    private void dropCloneTableQuietly(Connection connection, String schema, String tableName) {
+        String sql = "DROP TABLE " + DBUtil.wrap(schema, tableName, this.getDialect());
+        try (Statement statement = connection.createStatement()) {
+            this.printSql(sql);
+            statement.executeUpdate(sql);
+        } catch (Exception ignored) {
+        }
     }
 
     @Override
@@ -3233,7 +3262,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                         || complexLiteral(param.getRecord(), column) != null) {
                     continue;
                 }
-                DBUtil.setVal(statement, param.getRecord().value(column), index++);
+                ShellDamengDataUtil.setVal(statement, param.getRecord().value(column), index++);
             }
             int count = statement.executeUpdate();
             DamengRecordPrimaryKey primaryKey = (DamengRecordPrimaryKey) param.getPrimaryKey();
@@ -3313,14 +3342,14 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 // 设置值
                 for (String colName : updateColumns) {
                     if (complexLiteral(recordData, colName) == null) {
-                        DBUtil.setVal(statement, recordData.value(colName), index++);
+                        ShellDamengDataUtil.setVal(statement, recordData.value(colName), index++);
                     }
                 }
                 // 设置参数
                 for (String colName : originalColumns) {
                     Object value = originalRecordData.value(colName);
                     if (value != null && complexLiteral(originalRecordData, colName) == null) {
-                        DBUtil.setVal(statement, value, index++);
+                        ShellDamengDataUtil.setVal(statement, value, index++);
                     }
                 }
                 updateCount = DBUtil.executeUpdate(statement);
@@ -3336,11 +3365,11 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 // 设置值
                 for (String colName : updateColumns) {
                     if (complexLiteral(recordData, colName) == null) {
-                        DBUtil.setVal(statement, recordData.value(colName), index++);
+                        ShellDamengDataUtil.setVal(statement, recordData.value(colName), index++);
                     }
                 }
                 // 设置参数
-                DBUtil.setVal(statement, primaryKey.originalData(), index);
+                ShellDamengDataUtil.setVal(statement, primaryKey.originalData(), index);
                 updateCount = DBUtil.executeUpdate(statement);
                 IOUtil.close(statement);
             }
@@ -3427,7 +3456,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 int index = 1;
                 // 设置参数
                 for (String colName : recordData.notNullColumns()) {
-                    DBUtil.setVal(statement, recordData.value(colName), index++);
+                    ShellDamengDataUtil.setVal(statement, recordData.value(colName), index++);
                 }
                 updateCount = DBUtil.executeUpdate(statement);
             } else {
@@ -3437,7 +3466,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 String sql = builder.toString();
                 this.printSql(sql);
                 PreparedStatement statement = connection.prepareStatement(sql);
-                DBUtil.setVal(statement, primaryKey.originalData(), 1);
+                ShellDamengDataUtil.setVal(statement, primaryKey.originalData(), 1);
                 updateCount = DBUtil.executeUpdate(statement);
                 IOUtil.close(statement);
             }

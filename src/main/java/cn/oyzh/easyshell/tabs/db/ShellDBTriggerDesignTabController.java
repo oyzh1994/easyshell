@@ -266,7 +266,7 @@ public class ShellDBTriggerDesignTabController extends RichTabController {
     private boolean needDropBeforeSave(List<String> sqlList) {
         // 触发器名称不存在，或者未提交创建语句，无需删除
         if (StringUtil.isBlank(this.trigger.getName())
-                || !ShellTriggerHelper.requiresDropBeforeCreate(sqlList)) {
+                || !ShellTriggerHelper.requiresDropBeforeCreate(sqlList, this.trigger.getName())) {
             return false;
         }
         return this.target.existTrigger(this.trigger.getName());

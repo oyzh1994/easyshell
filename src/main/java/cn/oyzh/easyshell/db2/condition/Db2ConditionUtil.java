@@ -40,26 +40,27 @@ public class Db2ConditionUtil {
      * 初始化
      */
     public static void init() {
-        DBConditionManager.putCondition(DBDialect.DB2, DBContainsCondition.of(DBDialect.DB2));
-        DBConditionManager.putCondition(DBDialect.DB2, DBNotContainsCondition.of(DBDialect.DB2));
-        DBConditionManager.putCondition(DBDialect.DB2, DBEqCondition.of(DBDialect.DB2));
-        DBConditionManager.putCondition(DBDialect.DB2, DBGtCondition.of(DBDialect.DB2));
-        DBConditionManager.putCondition(DBDialect.DB2, DBLtCondition.of(DBDialect.DB2));
-        DBConditionManager.putCondition(DBDialect.DB2, DBNotEqCondition.of(DBDialect.DB2));
-        DBConditionManager.putCondition(DBDialect.DB2, DBNullCondition.of(DBDialect.DB2));
-        DBConditionManager.putCondition(DBDialect.DB2, DBNotNullCondition.of(DBDialect.DB2));
-        DBConditionManager.putCondition(DBDialect.DB2, DBEmptyCondition.of(DBDialect.DB2));
-        DBConditionManager.putCondition(DBDialect.DB2, DBNotEmptyCondition.of(DBDialect.DB2));
-        DBConditionManager.putCondition(DBDialect.DB2, DBLtEqCondition.of(DBDialect.DB2));
-        DBConditionManager.putCondition(DBDialect.DB2, DBGtEqCondition.of(DBDialect.DB2));
-        DBConditionManager.putCondition(DBDialect.DB2, DBInListCondition.of(DBDialect.DB2));
-        DBConditionManager.putCondition(DBDialect.DB2, DBNotInListCondition.of(DBDialect.DB2));
-        DBConditionManager.putCondition(DBDialect.DB2, DBBetweenCondition.of(DBDialect.DB2));
-        DBConditionManager.putCondition(DBDialect.DB2, DBNotBetweenCondition.of(DBDialect.DB2));
-        DBConditionManager.putCondition(DBDialect.DB2, DBStartWithCondition.of(DBDialect.DB2));
-        DBConditionManager.putCondition(DBDialect.DB2, DBEndWithCondition.of(DBDialect.DB2));
-        DBConditionManager.putCondition(DBDialect.DB2, DBNotStartWithCondition.of(DBDialect.DB2));
-        DBConditionManager.putCondition(DBDialect.DB2, DBNotEndWithCondition.of(DBDialect.DB2));
+        //DBConditionManager.putCondition(DBDialect.DB2, DBContainsCondition.of(DBDialect.DB2));
+        //DBConditionManager.putCondition(DBDialect.DB2, DBNotContainsCondition.of(DBDialect.DB2));
+        //DBConditionManager.putCondition(DBDialect.DB2, DBEqCondition.of(DBDialect.DB2));
+        //DBConditionManager.putCondition(DBDialect.DB2, DBGtCondition.of(DBDialect.DB2));
+        //DBConditionManager.putCondition(DBDialect.DB2, DBLtCondition.of(DBDialect.DB2));
+        //DBConditionManager.putCondition(DBDialect.DB2, DBNotEqCondition.of(DBDialect.DB2));
+        //DBConditionManager.putCondition(DBDialect.DB2, DBNullCondition.of(DBDialect.DB2));
+        //DBConditionManager.putCondition(DBDialect.DB2, DBNotNullCondition.of(DBDialect.DB2));
+        //DBConditionManager.putCondition(DBDialect.DB2, DBEmptyCondition.of(DBDialect.DB2));
+        //DBConditionManager.putCondition(DBDialect.DB2, DBNotEmptyCondition.of(DBDialect.DB2));
+        //DBConditionManager.putCondition(DBDialect.DB2, DBLtEqCondition.of(DBDialect.DB2));
+        //DBConditionManager.putCondition(DBDialect.DB2, DBGtEqCondition.of(DBDialect.DB2));
+        //DBConditionManager.putCondition(DBDialect.DB2, DBInListCondition.of(DBDialect.DB2));
+        //DBConditionManager.putCondition(DBDialect.DB2, DBNotInListCondition.of(DBDialect.DB2));
+        //DBConditionManager.putCondition(DBDialect.DB2, DBBetweenCondition.of(DBDialect.DB2));
+        //DBConditionManager.putCondition(DBDialect.DB2, DBNotBetweenCondition.of(DBDialect.DB2));
+        //DBConditionManager.putCondition(DBDialect.DB2, DBStartWithCondition.of(DBDialect.DB2));
+        //DBConditionManager.putCondition(DBDialect.DB2, DBEndWithCondition.of(DBDialect.DB2));
+        //DBConditionManager.putCondition(DBDialect.DB2, DBNotStartWithCondition.of(DBDialect.DB2));
+        //DBConditionManager.putCondition(DBDialect.DB2, DBNotEndWithCondition.of(DBDialect.DB2));
+        DBConditionUtil.init(DBDialect.DB2);
     }
 
 //    /**

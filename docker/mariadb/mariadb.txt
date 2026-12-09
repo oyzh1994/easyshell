@@ -14,7 +14,9 @@ docker run -itd --name easyshell-mariadb \
 
 说明：
 
-- `init.sql` 创建 `demo` 数据库，包含 `users`、`orders` 表，以及视图、函数、过程、触发器、事件、索引、注释和示例数据。
+- `init.sql` 创建 `demo` 数据库，包含 `users`、`orders`、`complex_types` 表，以及视图、函数、过程、触发器、事件、索引、注释和示例数据。
+- `complex_types` 覆盖数值/字符/二进制/日期时间/枚举/集合/JSON/空间类型，含虚拟列 `c_virtual`（VIRTUAL）与存储生成列 `c_stored`（STORED），并附特殊字符、空串与 NULL 样例。
+- MariaDB 没有原生序列对象；自增列使用 `AUTO_INCREMENT`。
 - MariaDB 的 `JSON` 类型底层是 `LONGTEXT`；`CHECK` 约束在 10.2+ 生效。
 - `init.sql` 只在容器首次初始化时执行；数据卷已存在时需要重建容器/卷，或手动执行脚本。
 - 脚本内使用 `DROP ... IF EXISTS`，可以在 `demo` 库内重复执行。

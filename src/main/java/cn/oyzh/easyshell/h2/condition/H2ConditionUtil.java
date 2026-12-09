@@ -1,11 +1,12 @@
 package cn.oyzh.easyshell.h2.condition;
 
 import cn.oyzh.common.util.CollectionUtil;
-import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.h2.object.H2Column;
 import cn.oyzh.easyshell.util.h2.ShellH2NodeUtil;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.condition.*;
+import cn.oyzh.fx.db.condition.DBCondition;
+import cn.oyzh.fx.db.condition.DBConditionManager;
+import cn.oyzh.fx.db.condition.DBConditionUtil;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import javafx.scene.Node;
 
@@ -40,29 +41,30 @@ public class H2ConditionUtil {
      * 初始化
      */
     public static void init() {
-        for (DBCondition condition : List.of(
-                DBContainsCondition.of(DBDialect.H2),
-                DBNotContainsCondition.of(DBDialect.H2),
-                DBEqCondition.of(DBDialect.H2),
-                DBNotEqCondition.of(DBDialect.H2),
-                DBGtCondition.of(DBDialect.H2),
-                DBGtEqCondition.of(DBDialect.H2),
-                DBLtEqCondition.of(DBDialect.H2),
-                DBLtCondition.of(DBDialect.H2),
-                DBNullCondition.of(DBDialect.H2),
-                DBNotNullCondition.of(DBDialect.H2),
-                DBEmptyCondition.of(DBDialect.H2),
-                DBNotEmptyCondition.of(DBDialect.H2),
-                DBInListCondition.of(DBDialect.H2),
-                DBNotInListCondition.of(DBDialect.H2),
-                DBBetweenCondition.of(DBDialect.H2),
-                DBNotBetweenCondition.of(DBDialect.H2),
-                DBStartWithCondition.of(DBDialect.H2),
-                DBNotStartWithCondition.of(DBDialect.H2),
-                DBEndWithCondition.of(DBDialect.H2),
-                DBNotEndWithCondition.of(DBDialect.H2))) {
-            DBConditionManager.putCondition(DBDialect.H2, condition);
-        }
+        //for (DBCondition condition : List.of(
+        //        DBContainsCondition.of(DBDialect.H2),
+        //        DBNotContainsCondition.of(DBDialect.H2),
+        //        DBEqCondition.of(DBDialect.H2),
+        //        DBNotEqCondition.of(DBDialect.H2),
+        //        DBGtCondition.of(DBDialect.H2),
+        //        DBGtEqCondition.of(DBDialect.H2),
+        //        DBLtEqCondition.of(DBDialect.H2),
+        //        DBLtCondition.of(DBDialect.H2),
+        //        DBNullCondition.of(DBDialect.H2),
+        //        DBNotNullCondition.of(DBDialect.H2),
+        //        DBEmptyCondition.of(DBDialect.H2),
+        //        DBNotEmptyCondition.of(DBDialect.H2),
+        //        DBInListCondition.of(DBDialect.H2),
+        //        DBNotInListCondition.of(DBDialect.H2),
+        //        DBBetweenCondition.of(DBDialect.H2),
+        //        DBNotBetweenCondition.of(DBDialect.H2),
+        //        DBStartWithCondition.of(DBDialect.H2),
+        //        DBNotStartWithCondition.of(DBDialect.H2),
+        //        DBEndWithCondition.of(DBDialect.H2),
+        //        DBNotEndWithCondition.of(DBDialect.H2))) {
+        //    DBConditionManager.putCondition(DBDialect.H2, condition);
+        //}
+        DBConditionUtil.init(DBDialect.SQLSERVER);
     }
 
 //    public static String buildCondition(List<H2RecordFilter> filters) throws Exception {

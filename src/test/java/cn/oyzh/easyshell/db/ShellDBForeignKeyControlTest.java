@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.db;
 
 import cn.oyzh.easyshell.fx.db.table.ShellDBFieldTextFiled;
+import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
 import cn.oyzh.easyshell.mysql.object.MysqlDatabase;
 import cn.oyzh.easyshell.mysql.object.MysqlForeignKey;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlForeignKey;
@@ -22,6 +23,7 @@ import java.util.concurrent.TimeUnit;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -96,6 +98,57 @@ public class ShellDBForeignKeyControlTest {
             assertEquals(1, calls.size());
             assertEquals("other", calls.get(0).getDbName());
             assertEquals("parent", calls.get(0).getTableName());
+        });
+    }
+
+    /**
+     * PostgreSQL 引用模式不能被当成数据库名查询字段
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void postgresReferencedSchemaIsNotUsedAsDatabase() throws Exception {
+        runOnFx(() -> {
+            List<DBColumnSelectParam> calls = new ArrayList<>();
+            PostgresqlForeignKey key = new PostgresqlForeignKey();
+            key.setDbClient(trackingClient(calls, DBDialect.POSTGRESQL));
+            key.setReferencedDatabase("demo");
+            key.setReferencedTable("parent");
+            key.getReferencedColumnControl();
+            assertEquals(1, calls.size());
+            assertNull(calls.get(0).getDbName());
+            assertEquals("demo", calls.get(0).getSchema());
+            assertEquals("parent", calls.get(0).getTableName());
+        });
+    }
+
+    /**
+     * PostgreSQL 引用表下拉也要按模式查询，不能连同名数据库
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void postgresReferencedTableUsesSchemaScope() throws Exception {
+        runOnFx(() -> {
+            List<String[]> calls = new ArrayList<>();
+            DBClient client = (DBClient) Proxy.newProxyInstance(DBClient.class.getClassLoader(),
+                    new Class[]{DBClient.class}, (proxy, method, args) -> {
+                        if ("selectTablesSimple".equals(method.getName())) {
+                            calls.add(new String[]{(String) args[0], (String) args[1]});
+                            return List.of();
+                        }
+                        if ("getDialect".equals(method.getName())) {
+                            return DBDialect.POSTGRESQL;
+                        }
+                        return null;
+                    });
+            PostgresqlForeignKey key = new PostgresqlForeignKey();
+            key.setReferencedDatabase("demo");
+            ShellDBTableComboBox combo = ShellDBForeignKeyControlHelper.referencedTableControl(key, client);
+            assertNotNull(combo);
+            assertEquals(1, calls.size());
+            assertNull(calls.get(0)[0]);
+            assertEquals("demo", calls.get(0)[1]);
         });
     }
 
@@ -194,6 +247,17 @@ public class ShellDBForeignKeyControlTest {
      * @return 客户端
      */
     private static DBClient trackingClient(List<DBColumnSelectParam> calls) {
+        return trackingClient(calls, DBDialect.MYSQL);
+    }
+
+    /**
+     * 构造只记录字段查询参数的客户端代理
+     *
+     * @param calls   查询参数收集器
+     * @param dialect 方言
+     * @return 客户端
+     */
+    private static DBClient trackingClient(List<DBColumnSelectParam> calls, DBDialect dialect) {
         return (DBClient) Proxy.newProxyInstance(DBClient.class.getClassLoader(),
                 new Class[]{DBClient.class}, (proxy, method, args) -> {
                     if ("selectColumns".equals(method.getName())) {
@@ -201,7 +265,7 @@ public class ShellDBForeignKeyControlTest {
                         return List.of();
                     }
                     if ("getDialect".equals(method.getName())) {
-                        return DBDialect.MYSQL;
+                        return dialect;
                     }
                     return null;
                 });

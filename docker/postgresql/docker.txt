@@ -66,8 +66,10 @@ docker run -itd --name easyshell-pg-demo \
 
 说明：
 
-- `init.sql` 只在容器数据目录首次初始化时执行；如果容器或数据卷已存在，需要删除容器/卷后重新创建，或手动执行该文件。
+- `init.sql` 在容器数据目录首次初始化时自动执行；脚本本身是幂等的，也可以在已有库上手动重复执行，已存在对象会跳过，样例数据不会重复插入。
 - 测试对象位于 `demo` 模式，包含表、视图、函数、过程、序列、触发器、索引、注释和示例数据。
+- `complex_types` 为复杂类型表，覆盖数值/字符/二进制/日期时间/网络地址/数组/枚举/范围/JSON/XML 等字段，含生成列 `c_upper`、`c_total`（PostgreSQL 12+ 的 `GENERATED ALWAYS AS ... STORED`），并附特殊字符、空串与 NULL 样例。
+- PostgreSQL 没有 MySQL 风格的事件对象。
 - 如果你在 EasyShell 中手动执行 `init.sql`：推荐使用“运行 SQL 文件”功能（逐条提交）；在查询页执行时，当前版本按自动提交语义逐条执行，旧版本请在脚本末尾追加 `COMMIT;`，否则关闭连接时 PostgreSQL 会回滚未提交的 DDL/DML。
 
 ## 3. 开启 SSL

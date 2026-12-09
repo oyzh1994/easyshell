@@ -145,16 +145,36 @@ public class ShellDBForeignKeyControlHelper {
      */
     public static ShellDBTableComboBox referencedTableControl(DBForeignKey foreignKey, DBClient client) {
         ShellDBTableComboBox comboBox = new ShellDBTableComboBox();
-        comboBox.init(foreignKey.getReferencedDatabase(), client);
+        initReferencedTable(comboBox, foreignKey, client);
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> foreignKey.setReferencedTable(newValue));
         comboBox.selectFirstIfNull(foreignKey.getReferencedTable());
         foreignKey.referencedDatabaseProperty().addListener((observable, oldValue, newValue) -> {
-            comboBox.init(foreignKey.getReferencedDatabase(), client);
+            initReferencedTable(comboBox, foreignKey, client);
             comboBox.selectFirst();
         });
         TableViewUtil.rowOnCtrlS(comboBox);
         TableViewUtil.selectRowOnMouseClicked(comboBox);
         return comboBox;
+    }
+
+    /**
+     * 按方言作用域初始化引用表下拉。
+     * <p>
+     * 库+模式方言（PostgreSQL、SQL Server、DB2）的“引用库/模式”下拉选的是模式，
+     * 不能当数据库名传给表查询，否则会去连接一个同名数据库。
+     *
+     * @param comboBox   引用表下拉
+     * @param foreignKey 外键
+     * @param client     数据库客户端
+     */
+    private static void initReferencedTable(ShellDBTableComboBox comboBox, DBForeignKey foreignKey, DBClient client) {
+        String scope = foreignKey.getReferencedDatabase();
+        // 四参重载明确区分库名和模式名；单作用域方言继续用单参重载。
+        if (client.getDialect().supportDatabase() && client.getDialect().supportSchema()) {
+            comboBox.init(null, scope, null, client);
+        } else {
+            comboBox.init(scope, client);
+        }
     }
 
     /**
@@ -178,11 +198,23 @@ public class ShellDBForeignKeyControlHelper {
             // 并且异常会从 PropertyValueFactory 的反射调用里抛出。
             List<? extends DBColumn> columns = List.of();
             if (client != null && StringUtil.isNotBlank(tableName)) {
-                String dbName = StringUtil.blankToDefault(foreignKey.getReferencedDatabase(),
-                        foreignKey.getDialect().supportDatabase() ? foreignKey.getDbName() : null);
-                if (!foreignKey.getDialect().supportDatabase()
-                        || StringUtil.isNotBlank(dbName) || StringUtil.isNotBlank(schema)) {
-                    columns = client.selectColumns(new DBColumnSelectParam(dbName, schema, tableName));
+                boolean supportDatabase = client.getDialect().supportDatabase();
+                boolean supportSchema = client.getDialect().supportSchema();
+                String scope = foreignKey.getReferencedDatabase();
+                String dbName;
+                String scopeSchema;
+                if (supportSchema) {
+                    // 库+模式方言的“引用库/模式”下拉实际选的是模式，不能当库名建连接；
+                    // 用当前连接库查字段，再把模式放到 schema 参数里。
+                    dbName = null;
+                    scopeSchema = StringUtil.blankToDefault(scope, schema);
+                } else {
+                    // 纯库级方言（MySQL/MariaDB/SQLite）仍然按引用库连接。
+                    dbName = StringUtil.blankToDefault(scope, foreignKey.getDbName());
+                    scopeSchema = null;
+                }
+                if (!supportDatabase || StringUtil.isNotBlank(dbName) || StringUtil.isNotBlank(scopeSchema)) {
+                    columns = client.selectColumns(new DBColumnSelectParam(dbName, scopeSchema, tableName));
                 }
             }
             textField.setColumns(columns);

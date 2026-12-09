@@ -40,8 +40,11 @@ public class ShellDBParamModeUtil {
                 items.add("OUT");
                 items.add("INOUT");
             }
-            // PostgreSQL 当前只列 IN/INOUT
-            case POSTGRESQL -> items.add("INOUT");
+            // PostgreSQL 过程支持 IN/OUT/INOUT，函数仅 IN（由 inputOnly 控制）
+            case POSTGRESQL -> {
+                items.add("OUT");
+                items.add("INOUT");
+            }
             // SQL Server 过程支持 IN/OUT，函数只支持 IN（由 inputOnly 控制）
             case SQLSERVER -> items.add("OUT");
             // 达梦/DB2/Oracle：IN/OUT

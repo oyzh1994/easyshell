@@ -31,6 +31,23 @@ public class ShellDBTerminalCompletionRegistrationTest {
             "src/main/java/cn/oyzh/easyshell/terminal/sqlite/ShellSqliteTerminalPane.java");
 
     /**
+     * 空输入必须先展示内置命令列表，不能被 NOP 边界检查提前拦截
+     *
+     * @throws IOException 异常
+     */
+    @Test
+    public void emptyInputHandledBeforeNopGuard() throws IOException {
+        String path = "src/main/java/cn/oyzh/easyshell/db/terminal/ShellDBTerminalCompleteHandler.java";
+        String source = Files.readString(Path.of(path));
+        int method = source.indexOf("public boolean completion(String line, DBTerminalPane terminal)");
+        assertTrue(path + " 缺少 completion 方法", method >= 0);
+        int emptyBranch = source.indexOf("StringUtil.isEmpty(input)", method);
+        int nopGuard = source.indexOf("terminal.checkNop()", method);
+        assertTrue(path + " 缺少空输入内置命令分支", emptyBranch > method);
+        assertTrue(path + " 空输入必须在 NOP 边界判断之前处理", nopGuard > emptyBranch);
+    }
+
+    /**
      * 执行allDatabaseTerminalsRegisterCompletionHandler处理
      *
      * @throws IOException 异常

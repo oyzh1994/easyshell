@@ -40,29 +40,30 @@ public class SQLiteConditionUtil {
      * 初始化
      */
     public static void init() {
-        for (DBCondition condition : List.of(
-                DBContainsCondition.of(DBDialect.SQLITE),
-                DBNotContainsCondition.of(DBDialect.SQLITE),
-                DBEqCondition.of(DBDialect.SQLITE),
-                DBNotEqCondition.of(DBDialect.SQLITE),
-                DBGtCondition.of(DBDialect.SQLITE),
-                DBGtEqCondition.of(DBDialect.SQLITE),
-                DBLtEqCondition.of(DBDialect.SQLITE),
-                DBLtCondition.of(DBDialect.SQLITE),
-                DBNullCondition.of(DBDialect.SQLITE),
-                DBNotNullCondition.of(DBDialect.SQLITE),
-                DBEmptyCondition.of(DBDialect.SQLITE),
-                DBNotEmptyCondition.of(DBDialect.SQLITE),
-                DBInListCondition.of(DBDialect.SQLITE),
-                DBNotInListCondition.of(DBDialect.SQLITE),
-                DBBetweenCondition.of(DBDialect.SQLITE),
-                DBNotBetweenCondition.of(DBDialect.SQLITE),
-                DBStartWithCondition.of(DBDialect.SQLITE),
-                DBNotStartWithCondition.of(DBDialect.SQLITE),
-                DBEndWithCondition.of(DBDialect.SQLITE),
-                DBNotEndWithCondition.of(DBDialect.SQLITE))) {
-            DBConditionManager.putCondition(DBDialect.SQLITE, condition);
-        }
+        //for (DBCondition condition : List.of(
+        //        DBContainsCondition.of(DBDialect.SQLITE),
+        //        DBNotContainsCondition.of(DBDialect.SQLITE),
+        //        DBEqCondition.of(DBDialect.SQLITE),
+        //        DBNotEqCondition.of(DBDialect.SQLITE),
+        //        DBGtCondition.of(DBDialect.SQLITE),
+        //        DBGtEqCondition.of(DBDialect.SQLITE),
+        //        DBLtEqCondition.of(DBDialect.SQLITE),
+        //        DBLtCondition.of(DBDialect.SQLITE),
+        //        DBNullCondition.of(DBDialect.SQLITE),
+        //        DBNotNullCondition.of(DBDialect.SQLITE),
+        //        DBEmptyCondition.of(DBDialect.SQLITE),
+        //        DBNotEmptyCondition.of(DBDialect.SQLITE),
+        //        DBInListCondition.of(DBDialect.SQLITE),
+        //        DBNotInListCondition.of(DBDialect.SQLITE),
+        //        DBBetweenCondition.of(DBDialect.SQLITE),
+        //        DBNotBetweenCondition.of(DBDialect.SQLITE),
+        //        DBStartWithCondition.of(DBDialect.SQLITE),
+        //        DBNotStartWithCondition.of(DBDialect.SQLITE),
+        //        DBEndWithCondition.of(DBDialect.SQLITE),
+        //        DBNotEndWithCondition.of(DBDialect.SQLITE))) {
+        //    DBConditionManager.putCondition(DBDialect.SQLITE, condition);
+        //}
+        DBConditionUtil.init(DBDialect.SQLITE);
     }
 
 //    public static String buildCondition(List<SQLiteRecordFilter> filters) throws Exception {

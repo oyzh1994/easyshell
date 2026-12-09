@@ -217,4 +217,17 @@ public class ShellDdlQualifyTest {
         assertTrue(ShellDdlHelper.isCteSql("with x as (select 1) select * from x"));
         assertFalse(ShellDdlHelper.isCteSql("SELECT * FROM t"));
     }
+
+    /**
+     * DDL 判定：建表等语句需要刷新补全索引，查询与注释不能误判
+     */
+    @Test
+    public void ddlDetection() {
+        assertTrue(ShellDdlHelper.isDdl("CREATE TABLE demo.complex_types (id int)"));
+        assertTrue(ShellDdlHelper.isDdl("  -- create table\n  alter table t add c int;"));
+        assertTrue(ShellDdlHelper.isDdl("/* x */ DROP VIEW v; SELECT 1"));
+        assertFalse(ShellDdlHelper.isDdl("SELECT * FROM t"));
+        assertFalse(ShellDdlHelper.isDdl("-- CREATE TABLE t (id int)\nSELECT 1"));
+        assertFalse(ShellDdlHelper.isDdl(" "));
+    }
 }

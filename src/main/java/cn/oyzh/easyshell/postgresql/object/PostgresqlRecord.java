@@ -101,7 +101,10 @@ public class PostgresqlRecord extends DBObject implements DBRecord, ObjectCopier
     public PostgresqlRecordProperty putValue(String column, Object value) {
         PostgresqlRecordProperty property = (PostgresqlRecordProperty) this.getProperty(column);
         if (property == null) {
-            property = this.putValue(new PostgresqlColumn(column), value);
+            // 优先复用记录自带的字段元数据：新增行时若只按列名造空列，类型信息会丢失，
+            // 单元格会一律按字符串渲染（整数、枚举等列也变成字符串输入框）。
+            PostgresqlColumn dbColumn = this.columns == null ? null : this.columns.column(column);
+            property = this.putValue(dbColumn == null ? new PostgresqlColumn(column) : dbColumn, value);
         } else {
             property.setValue(value);
         }

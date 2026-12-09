@@ -106,6 +106,15 @@ public interface ShellQueryTarget {
     }
 
     /**
+     * 强制刷新当前作用域的补全索引
+     * <p>
+     * 查询页执行 DDL 后调用：库表对象可能已变化，而设计页的对象变更事件不会覆盖 SQL 方式建表。
+     * 默认不做任何事，由各方言目标按需绑定刷新操作。
+     */
+    default void refreshIndex() {
+    }
+
+    /**
      * 获取会话模式（H2 等方言使用），无则返回 null。
      *
      * @return 会话模式

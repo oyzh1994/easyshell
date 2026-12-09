@@ -17,6 +17,7 @@ import cn.oyzh.easyshell.event.db.index.ShellDBIndexDesignEvent;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
 import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerDesignEvent;
 import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerDroppedEvent;
+import cn.oyzh.easyshell.tabs.db.ShellDBScopeTabUtil;
 import cn.oyzh.easyshell.tabs.db.ShellDBTriggerDesignTab;
 import cn.oyzh.easyshell.event.db.index.ShellDBIndexDroppedEvent;
 import cn.oyzh.easyshell.event.db.database.ShellDBDatabaseClosedEvent;
@@ -651,6 +652,7 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener,
         this.removeTab(this.getBaseTabs(dbItem));
         this.removeTab(this.getIndexTabs(dbItem));
         this.removeTab(this.getTriggerTabs(dbItem));
+        this.removeTab(ShellDBScopeTabUtil.scopeTabs(this.getTabs(), dbItem, dbItem.dbName()));
     }
 
     /**
@@ -667,6 +669,7 @@ public class ShellMariadbTabPane extends RichTabPane implements FXEventListener,
         this.removeTab(this.getBaseTabs(dbItem));
         this.removeTab(this.getIndexTabs(dbItem));
         this.removeTab(this.getTriggerTabs(dbItem));
+        this.removeTab(ShellDBScopeTabUtil.scopeTabs(this.getTabs(), dbItem, dbItem.dbName()));
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellMariadbQueryUtil.refreshIndex(this.getClient());
     }

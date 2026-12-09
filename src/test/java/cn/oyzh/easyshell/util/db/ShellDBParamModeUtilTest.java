@@ -28,8 +28,12 @@ public class ShellDBParamModeUtilTest {
     }
 
     @Test
+    public void postgresqlProceduresSupportOut() {
+        assertEquals(List.of("IN", "OUT", "INOUT"), ShellDBParamModeUtil.items(DBDialect.POSTGRESQL, false));
+    }
+
+    @Test
     public void otherDialectsKeepExistingModes() {
-        assertEquals(List.of("IN", "INOUT"), ShellDBParamModeUtil.items(DBDialect.POSTGRESQL, false));
         assertEquals(List.of("IN", "OUT"), ShellDBParamModeUtil.items(DBDialect.SQLSERVER, false));
         assertEquals(List.of("IN"), ShellDBParamModeUtil.items(DBDialect.SQLSERVER, true));
         assertEquals(List.of("IN", "OUT", "IN/OUT"), ShellDBParamModeUtil.items(DBDialect.ORACLE, false));

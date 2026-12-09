@@ -119,6 +119,33 @@ public class PostgresqlGeneratedColumnTest {
     }
 
     /**
+     * character(n) 的参数占位符必须补回长度，否则 PostgreSQL 按 character(1) 截断。
+     */
+    @Test
+    public void keepsFixedCharacterLengthInParameterCast() {
+        PostgresqlColumn character = column("c_char4", 1);
+        character.setType("character");
+        character.setSize(4);
+        assertEquals("?::character(4)", ShellPostgresqlClient.valuePlaceholder(character));
+
+        PostgresqlColumn upper = column("c_char_upper", 2);
+        upper.setType("CHAR");
+        upper.setSize(10);
+        assertEquals("?::character(10)", ShellPostgresqlClient.valuePlaceholder(upper));
+    }
+
+    /**
+     * character varying / text 不带长度时本身就是无限制，不应被补成 (n)。
+     */
+    @Test
+    public void keepsVarcharParameterCastUnchanged() {
+        PostgresqlColumn varchar = column("c_varchar", 1);
+        varchar.setType("character varying");
+        varchar.setSize(30);
+        assertEquals("?::character varying", ShellPostgresqlClient.valuePlaceholder(varchar));
+    }
+
+    /**
      * 执行excludesGeneratedColumnsFromDump插入SQL处理
      */
     @Test

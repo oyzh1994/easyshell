@@ -43,6 +43,7 @@ import java.util.Map;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import cn.oyzh.fx.db.param.DBTypeSelectParam;
 
@@ -200,6 +201,39 @@ public class DamengComplexDataIntegrationTest {
         assertExpectedValues(updated, reloaded);
         assertEquals("beta-value-virtual",
                 reloaded.getValue("C_VIRTUAL").toString());
+    }
+
+    /**
+     * 清空 RAW/BINARY/VARBINARY 单元格后按主键保存应成功并读回 NULL。
+     * <p>
+     * 达梦对这三类列不接受 {@code setBytes(index, new byte[0])}（报「数据类型不匹配」），
+     * 数据页清空单元格时传入的正是空 byte[]；绑定前应归一化为 NULL。
+     */
+    @Test
+    public void clearingRawAndBinaryColumnsSavesAsNull() {
+        DamengRecord inserted = insertSeed();
+        long id = ((Number) inserted.getValue("ID")).longValue();
+        assertNotNull(loadSingle(id).getValue("C_RAW"));
+
+        DamengRecord editable = loadSingle(id);
+        for (String column : List.of("C_RAW", "C_BINARY", "C_VARBINARY")) {
+            editable.putValue(column, new byte[0]);
+            editable.getProperty(column).setChanged(true);
+        }
+        DamengRecordPrimaryKey primaryKey = new DamengRecordPrimaryKey();
+        primaryKey.init(editable.getColumns().column("ID"), editable);
+        DBRecordUpdateParam<DamengRecordPrimaryKey> updateParam = new DBRecordUpdateParam<>(null, SCHEMA);
+        updateParam.setSchema(SCHEMA);
+        updateParam.setTableName(TABLE);
+        updateParam.setRecord(editable.getOriginalRecordData());
+        updateParam.setUpdateRecord(editable.getChangedRecordData());
+        updateParam.setPrimaryKey(primaryKey);
+        assertEquals(1, client.updateRecord(updateParam));
+
+        DamengRecord reloaded = loadSingle(id);
+        for (String column : List.of("C_RAW", "C_BINARY", "C_VARBINARY")) {
+            assertNull(column + " 清空后应为 NULL", reloaded.getValue(column));
+        }
     }
 
     /**
