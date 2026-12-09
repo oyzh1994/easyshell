@@ -40,26 +40,27 @@ public class MysqlConditionUtil {
      * 初始化
      */
     public static void init() {
-        DBConditionManager.putCondition(DBDialect.MYSQL, DBContainsCondition.of(DBDialect.MYSQL));
-        DBConditionManager.putCondition(DBDialect.MYSQL, DBNotContainsCondition.of(DBDialect.MYSQL));
-        DBConditionManager.putCondition(DBDialect.MYSQL, DBEqCondition.of(DBDialect.MYSQL));
-        DBConditionManager.putCondition(DBDialect.MYSQL, DBNotEqCondition.of(DBDialect.MYSQL));
-        DBConditionManager.putCondition(DBDialect.MYSQL, DBGtCondition.of(DBDialect.MYSQL));
-        DBConditionManager.putCondition(DBDialect.MYSQL, DBGtEqCondition.of(DBDialect.MYSQL));
-        DBConditionManager.putCondition(DBDialect.MYSQL, DBLtEqCondition.of(DBDialect.MYSQL));
-        DBConditionManager.putCondition(DBDialect.MYSQL, DBLtCondition.of(DBDialect.MYSQL));
-        DBConditionManager.putCondition(DBDialect.MYSQL, DBNullCondition.of(DBDialect.MYSQL));
-        DBConditionManager.putCondition(DBDialect.MYSQL, DBNotNullCondition.of(DBDialect.MYSQL));
-        DBConditionManager.putCondition(DBDialect.MYSQL, DBEmptyCondition.of(DBDialect.MYSQL));
-        DBConditionManager.putCondition(DBDialect.MYSQL, DBNotEmptyCondition.of(DBDialect.MYSQL));
-        DBConditionManager.putCondition(DBDialect.MYSQL, DBInListCondition.of(DBDialect.MYSQL));
-        DBConditionManager.putCondition(DBDialect.MYSQL, DBNotInListCondition.of(DBDialect.MYSQL));
-        DBConditionManager.putCondition(DBDialect.MYSQL, DBBetweenCondition.of(DBDialect.MYSQL));
-        DBConditionManager.putCondition(DBDialect.MYSQL, DBNotBetweenCondition.of(DBDialect.MYSQL));
-        DBConditionManager.putCondition(DBDialect.MYSQL, DBStartWithCondition.of(DBDialect.MYSQL));
-        DBConditionManager.putCondition(DBDialect.MYSQL, DBNotStartWithCondition.of(DBDialect.MYSQL));
-        DBConditionManager.putCondition(DBDialect.MYSQL, DBEndWithCondition.of(DBDialect.MYSQL));
-        DBConditionManager.putCondition(DBDialect.MYSQL, DBNotEndWithCondition.of(DBDialect.MYSQL));
+        //DBConditionManager.putCondition(DBDialect.MYSQL, DBContainsCondition.of(DBDialect.MYSQL));
+        //DBConditionManager.putCondition(DBDialect.MYSQL, DBNotContainsCondition.of(DBDialect.MYSQL));
+        //DBConditionManager.putCondition(DBDialect.MYSQL, DBEqCondition.of(DBDialect.MYSQL));
+        //DBConditionManager.putCondition(DBDialect.MYSQL, DBNotEqCondition.of(DBDialect.MYSQL));
+        //DBConditionManager.putCondition(DBDialect.MYSQL, DBGtCondition.of(DBDialect.MYSQL));
+        //DBConditionManager.putCondition(DBDialect.MYSQL, DBGtEqCondition.of(DBDialect.MYSQL));
+        //DBConditionManager.putCondition(DBDialect.MYSQL, DBLtEqCondition.of(DBDialect.MYSQL));
+        //DBConditionManager.putCondition(DBDialect.MYSQL, DBLtCondition.of(DBDialect.MYSQL));
+        //DBConditionManager.putCondition(DBDialect.MYSQL, DBNullCondition.of(DBDialect.MYSQL));
+        //DBConditionManager.putCondition(DBDialect.MYSQL, DBNotNullCondition.of(DBDialect.MYSQL));
+        //DBConditionManager.putCondition(DBDialect.MYSQL, DBEmptyCondition.of(DBDialect.MYSQL));
+        //DBConditionManager.putCondition(DBDialect.MYSQL, DBNotEmptyCondition.of(DBDialect.MYSQL));
+        //DBConditionManager.putCondition(DBDialect.MYSQL, DBInListCondition.of(DBDialect.MYSQL));
+        //DBConditionManager.putCondition(DBDialect.MYSQL, DBNotInListCondition.of(DBDialect.MYSQL));
+        //DBConditionManager.putCondition(DBDialect.MYSQL, DBBetweenCondition.of(DBDialect.MYSQL));
+        //DBConditionManager.putCondition(DBDialect.MYSQL, DBNotBetweenCondition.of(DBDialect.MYSQL));
+        //DBConditionManager.putCondition(DBDialect.MYSQL, DBStartWithCondition.of(DBDialect.MYSQL));
+        //DBConditionManager.putCondition(DBDialect.MYSQL, DBNotStartWithCondition.of(DBDialect.MYSQL));
+        //DBConditionManager.putCondition(DBDialect.MYSQL, DBEndWithCondition.of(DBDialect.MYSQL));
+        //DBConditionManager.putCondition(DBDialect.MYSQL, DBNotEndWithCondition.of(DBDialect.MYSQL));
+        DBConditionUtil.init(DBDialect.MYSQL);
     }
 
 //    /**

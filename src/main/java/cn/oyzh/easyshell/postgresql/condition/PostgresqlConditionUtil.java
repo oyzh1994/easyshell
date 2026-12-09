@@ -40,26 +40,27 @@ public class PostgresqlConditionUtil {
      * 初始化
      */
     public static void init() {
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBContainsCondition.of(DBDialect.POSTGRESQL));
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBNotContainsCondition.of(DBDialect.POSTGRESQL));
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBEqCondition.of(DBDialect.POSTGRESQL));
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBGtCondition.of(DBDialect.POSTGRESQL));
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBLtCondition.of(DBDialect.POSTGRESQL));
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBNotEqCondition.of(DBDialect.POSTGRESQL));
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBNullCondition.of(DBDialect.POSTGRESQL));
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBNotNullCondition.of(DBDialect.POSTGRESQL));
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBEmptyCondition.of(DBDialect.POSTGRESQL));
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBNotEmptyCondition.of(DBDialect.POSTGRESQL));
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBLtEqCondition.of(DBDialect.POSTGRESQL));
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBGtEqCondition.of(DBDialect.POSTGRESQL));
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBInListCondition.of(DBDialect.POSTGRESQL));
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBNotInListCondition.of(DBDialect.POSTGRESQL));
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBBetweenCondition.of(DBDialect.POSTGRESQL));
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBNotBetweenCondition.of(DBDialect.POSTGRESQL));
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBStartWithCondition.of(DBDialect.POSTGRESQL));
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBEndWithCondition.of(DBDialect.POSTGRESQL));
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBNotStartWithCondition.of(DBDialect.POSTGRESQL));
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBNotEndWithCondition.of(DBDialect.POSTGRESQL));
+        //DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBContainsCondition.of(DBDialect.POSTGRESQL));
+        //DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBNotContainsCondition.of(DBDialect.POSTGRESQL));
+        //DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBEqCondition.of(DBDialect.POSTGRESQL));
+        //DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBGtCondition.of(DBDialect.POSTGRESQL));
+        //DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBLtCondition.of(DBDialect.POSTGRESQL));
+        //DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBNotEqCondition.of(DBDialect.POSTGRESQL));
+        //DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBNullCondition.of(DBDialect.POSTGRESQL));
+        //DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBNotNullCondition.of(DBDialect.POSTGRESQL));
+        //DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBEmptyCondition.of(DBDialect.POSTGRESQL));
+        //DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBNotEmptyCondition.of(DBDialect.POSTGRESQL));
+        //DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBLtEqCondition.of(DBDialect.POSTGRESQL));
+        //DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBGtEqCondition.of(DBDialect.POSTGRESQL));
+        //DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBInListCondition.of(DBDialect.POSTGRESQL));
+        //DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBNotInListCondition.of(DBDialect.POSTGRESQL));
+        //DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBBetweenCondition.of(DBDialect.POSTGRESQL));
+        //DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBNotBetweenCondition.of(DBDialect.POSTGRESQL));
+        //DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBStartWithCondition.of(DBDialect.POSTGRESQL));
+        //DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBNotStartWithCondition.of(DBDialect.POSTGRESQL));
+        //DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBEndWithCondition.of(DBDialect.POSTGRESQL));
+        //DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBNotEndWithCondition.of(DBDialect.POSTGRESQL));
+        DBConditionUtil.init(DBDialect.POSTGRESQL);
     }
 
 //    /**

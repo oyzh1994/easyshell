@@ -40,26 +40,27 @@ public class OracleConditionUtil {
      * 初始化
      */
     public static void init() {
-        DBConditionManager.putCondition(DBDialect.ORACLE, DBContainsCondition.of(DBDialect.ORACLE));
-        DBConditionManager.putCondition(DBDialect.ORACLE, DBNotContainsCondition.of(DBDialect.ORACLE));
-        DBConditionManager.putCondition(DBDialect.ORACLE, DBEqCondition.of(DBDialect.ORACLE));
-        DBConditionManager.putCondition(DBDialect.ORACLE, DBGtCondition.of(DBDialect.ORACLE));
-        DBConditionManager.putCondition(DBDialect.ORACLE, DBLtCondition.of(DBDialect.ORACLE));
-        DBConditionManager.putCondition(DBDialect.ORACLE, DBNotEqCondition.of(DBDialect.ORACLE));
-        DBConditionManager.putCondition(DBDialect.ORACLE, DBNullCondition.of(DBDialect.ORACLE));
-        DBConditionManager.putCondition(DBDialect.ORACLE, DBNotNullCondition.of(DBDialect.ORACLE));
-        DBConditionManager.putCondition(DBDialect.ORACLE, DBEmptyCondition.of(DBDialect.ORACLE));
-        DBConditionManager.putCondition(DBDialect.ORACLE, DBNotEmptyCondition.of(DBDialect.ORACLE));
-        DBConditionManager.putCondition(DBDialect.ORACLE, DBLtEqCondition.of(DBDialect.ORACLE));
-        DBConditionManager.putCondition(DBDialect.ORACLE, DBGtEqCondition.of(DBDialect.ORACLE));
-        DBConditionManager.putCondition(DBDialect.ORACLE, DBInListCondition.of(DBDialect.ORACLE));
-        DBConditionManager.putCondition(DBDialect.ORACLE, DBNotInListCondition.of(DBDialect.ORACLE));
-        DBConditionManager.putCondition(DBDialect.ORACLE, DBBetweenCondition.of(DBDialect.ORACLE));
-        DBConditionManager.putCondition(DBDialect.ORACLE, DBNotBetweenCondition.of(DBDialect.ORACLE));
-        DBConditionManager.putCondition(DBDialect.ORACLE, DBStartWithCondition.of(DBDialect.ORACLE));
-        DBConditionManager.putCondition(DBDialect.ORACLE, DBEndWithCondition.of(DBDialect.ORACLE));
-        DBConditionManager.putCondition(DBDialect.ORACLE, DBNotStartWithCondition.of(DBDialect.ORACLE));
-        DBConditionManager.putCondition(DBDialect.ORACLE, DBNotEndWithCondition.of(DBDialect.ORACLE));
+        //DBConditionManager.putCondition(DBDialect.ORACLE, DBContainsCondition.of(DBDialect.ORACLE));
+        //DBConditionManager.putCondition(DBDialect.ORACLE, DBNotContainsCondition.of(DBDialect.ORACLE));
+        //DBConditionManager.putCondition(DBDialect.ORACLE, DBEqCondition.of(DBDialect.ORACLE));
+        //DBConditionManager.putCondition(DBDialect.ORACLE, DBGtCondition.of(DBDialect.ORACLE));
+        //DBConditionManager.putCondition(DBDialect.ORACLE, DBLtCondition.of(DBDialect.ORACLE));
+        //DBConditionManager.putCondition(DBDialect.ORACLE, DBNotEqCondition.of(DBDialect.ORACLE));
+        //DBConditionManager.putCondition(DBDialect.ORACLE, DBNullCondition.of(DBDialect.ORACLE));
+        //DBConditionManager.putCondition(DBDialect.ORACLE, DBNotNullCondition.of(DBDialect.ORACLE));
+        //DBConditionManager.putCondition(DBDialect.ORACLE, DBEmptyCondition.of(DBDialect.ORACLE));
+        //DBConditionManager.putCondition(DBDialect.ORACLE, DBNotEmptyCondition.of(DBDialect.ORACLE));
+        //DBConditionManager.putCondition(DBDialect.ORACLE, DBLtEqCondition.of(DBDialect.ORACLE));
+        //DBConditionManager.putCondition(DBDialect.ORACLE, DBGtEqCondition.of(DBDialect.ORACLE));
+        //DBConditionManager.putCondition(DBDialect.ORACLE, DBInListCondition.of(DBDialect.ORACLE));
+        //DBConditionManager.putCondition(DBDialect.ORACLE, DBNotInListCondition.of(DBDialect.ORACLE));
+        //DBConditionManager.putCondition(DBDialect.ORACLE, DBBetweenCondition.of(DBDialect.ORACLE));
+        //DBConditionManager.putCondition(DBDialect.ORACLE, DBNotBetweenCondition.of(DBDialect.ORACLE));
+        //DBConditionManager.putCondition(DBDialect.ORACLE, DBStartWithCondition.of(DBDialect.ORACLE));
+        //DBConditionManager.putCondition(DBDialect.ORACLE, DBEndWithCondition.of(DBDialect.ORACLE));
+        //DBConditionManager.putCondition(DBDialect.ORACLE, DBNotStartWithCondition.of(DBDialect.ORACLE));
+        //DBConditionManager.putCondition(DBDialect.ORACLE, DBNotEndWithCondition.of(DBDialect.ORACLE));
+        DBConditionUtil.init(DBDialect.ORACLE);
     }
 
 //    /**

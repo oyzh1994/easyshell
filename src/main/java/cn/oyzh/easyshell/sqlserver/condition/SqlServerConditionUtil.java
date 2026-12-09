@@ -40,26 +40,27 @@ public class SqlServerConditionUtil {
      * 初始化
      */
     public static void init() {
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBContainsCondition.of(DBDialect.SQLSERVER));
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBNotContainsCondition.of(DBDialect.SQLSERVER));
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBEqCondition.of(DBDialect.SQLSERVER));
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBGtCondition.of(DBDialect.SQLSERVER));
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBLtCondition.of(DBDialect.SQLSERVER));
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBNotEqCondition.of(DBDialect.SQLSERVER));
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBNullCondition.of(DBDialect.SQLSERVER));
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBNotNullCondition.of(DBDialect.SQLSERVER));
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBEmptyCondition.of(DBDialect.SQLSERVER));
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBNotEmptyCondition.of(DBDialect.SQLSERVER));
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBLtEqCondition.of(DBDialect.SQLSERVER));
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBGtEqCondition.of(DBDialect.SQLSERVER));
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBInListCondition.of(DBDialect.SQLSERVER));
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBNotInListCondition.of(DBDialect.SQLSERVER));
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBBetweenCondition.of(DBDialect.SQLSERVER));
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBNotBetweenCondition.of(DBDialect.SQLSERVER));
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBStartWithCondition.of(DBDialect.SQLSERVER));
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBEndWithCondition.of(DBDialect.SQLSERVER));
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBNotStartWithCondition.of(DBDialect.SQLSERVER));
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBNotEndWithCondition.of(DBDialect.SQLSERVER));
+        //DBConditionManager.putCondition(DBDialect.SQLSERVER, DBContainsCondition.of(DBDialect.SQLSERVER));
+        //DBConditionManager.putCondition(DBDialect.SQLSERVER, DBNotContainsCondition.of(DBDialect.SQLSERVER));
+        //DBConditionManager.putCondition(DBDialect.SQLSERVER, DBEqCondition.of(DBDialect.SQLSERVER));
+        //DBConditionManager.putCondition(DBDialect.SQLSERVER, DBGtCondition.of(DBDialect.SQLSERVER));
+        //DBConditionManager.putCondition(DBDialect.SQLSERVER, DBLtCondition.of(DBDialect.SQLSERVER));
+        //DBConditionManager.putCondition(DBDialect.SQLSERVER, DBNotEqCondition.of(DBDialect.SQLSERVER));
+        //DBConditionManager.putCondition(DBDialect.SQLSERVER, DBNullCondition.of(DBDialect.SQLSERVER));
+        //DBConditionManager.putCondition(DBDialect.SQLSERVER, DBNotNullCondition.of(DBDialect.SQLSERVER));
+        //DBConditionManager.putCondition(DBDialect.SQLSERVER, DBEmptyCondition.of(DBDialect.SQLSERVER));
+        //DBConditionManager.putCondition(DBDialect.SQLSERVER, DBNotEmptyCondition.of(DBDialect.SQLSERVER));
+        //DBConditionManager.putCondition(DBDialect.SQLSERVER, DBLtEqCondition.of(DBDialect.SQLSERVER));
+        //DBConditionManager.putCondition(DBDialect.SQLSERVER, DBGtEqCondition.of(DBDialect.SQLSERVER));
+        //DBConditionManager.putCondition(DBDialect.SQLSERVER, DBInListCondition.of(DBDialect.SQLSERVER));
+        //DBConditionManager.putCondition(DBDialect.SQLSERVER, DBNotInListCondition.of(DBDialect.SQLSERVER));
+        //DBConditionManager.putCondition(DBDialect.SQLSERVER, DBBetweenCondition.of(DBDialect.SQLSERVER));
+        //DBConditionManager.putCondition(DBDialect.SQLSERVER, DBNotBetweenCondition.of(DBDialect.SQLSERVER));
+        //DBConditionManager.putCondition(DBDialect.SQLSERVER, DBStartWithCondition.of(DBDialect.SQLSERVER));
+        //DBConditionManager.putCondition(DBDialect.SQLSERVER, DBNotStartWithCondition.of(DBDialect.SQLSERVER));
+        //DBConditionManager.putCondition(DBDialect.SQLSERVER, DBEndWithCondition.of(DBDialect.SQLSERVER));
+        //DBConditionManager.putCondition(DBDialect.SQLSERVER, DBNotEndWithCondition.of(DBDialect.SQLSERVER));
+        DBConditionUtil.init(DBDialect.SQLSERVER);
     }
 
 //    /**
