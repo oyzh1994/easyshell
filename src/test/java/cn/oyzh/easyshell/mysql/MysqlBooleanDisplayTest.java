@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.mysql;
 
 import cn.oyzh.easyshell.mysql.object.MysqlColumn;
-import cn.oyzh.easyshell.util.mysql.ShellMysqlRecordUtil;
+import cn.oyzh.easyshell.mysql.util.ShellMysqlRecordUtil;
 import cn.oyzh.fx.db.util.DBNodeUtil;
 import cn.oyzh.fx.gui.text.field.BooleanTextFiled;
 import javafx.application.Platform;

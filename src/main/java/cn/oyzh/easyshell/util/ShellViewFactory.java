@@ -21,8 +21,8 @@ import cn.oyzh.easyshell.controller.connect.mongo.ShellAddMongoConnectController
 import cn.oyzh.easyshell.controller.connect.mongo.ShellUpdateMongoConnectController;
 import cn.oyzh.easyshell.controller.connect.mosh.ShellAddMoshConnectController;
 import cn.oyzh.easyshell.controller.connect.mosh.ShellUpdateMoshConnectController;
-import cn.oyzh.easyshell.controller.connect.mysql.ShellAddMysqlConnectController;
-import cn.oyzh.easyshell.controller.connect.mysql.ShellUpdateMysqlConnectController;
+import cn.oyzh.easyshell.mysql.controller.connect.ShellAddMysqlConnectController;
+import cn.oyzh.easyshell.mysql.controller.connect.ShellUpdateMysqlConnectController;
 import cn.oyzh.easyshell.controller.connect.oracle.ShellAddOracleConnectController;
 import cn.oyzh.easyshell.controller.connect.oracle.ShellUpdateOracleConnectController;
 import cn.oyzh.easyshell.controller.connect.postgresql.ShellAddPostgresqlConnectController;

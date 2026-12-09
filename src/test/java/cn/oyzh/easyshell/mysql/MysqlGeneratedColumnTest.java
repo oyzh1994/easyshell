@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.mysql.object.MysqlColumn;
 import cn.oyzh.easyshell.mysql.generator.table.MysqlTableAlertSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.table.MysqlTableCreateSqlGenerator;
 import cn.oyzh.easyshell.mysql.object.MysqlTable;
-import cn.oyzh.easyshell.util.mysql.ShellMysqlColumnUtil;
+import cn.oyzh.easyshell.mysql.util.ShellMysqlColumnUtil;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -113,9 +113,9 @@ public class MysqlGeneratedColumnTest {
     @Test
     public void designUiContainsGeneratedColumnControls() throws Exception {
         String fxml = Files.readString(Path.of(
-                "src/main/resources/tabs/mysql/table/shellMysqlTableColumnExtra.fxml"));
+                "src/main/resources/mysql/tabs/table/shellMysqlTableColumnExtra.fxml"));
         String controller = Files.readString(Path.of(
-                "src/main/java/cn/oyzh/easyshell/tabs/mysql/table/ShellMysqlTableColumnExtraController.java"));
+                "src/main/java/cn/oyzh/easyshell/mysql/tabs/table/ShellMysqlTableColumnExtraController.java"));
 
         assertTrue(fxml.contains("fx:id=\"columnKind\""));
         assertTrue(fxml.contains("fx:id=\"generatedExpression\""));

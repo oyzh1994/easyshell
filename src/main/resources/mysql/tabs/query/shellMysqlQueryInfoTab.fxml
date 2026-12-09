@@ -1,0 +1,9 @@
+<!--<?xml version="1.0" encoding="UTF-8"?>-->
+<!-- 已停用：统一到 tabs/db/query/shellDBQueryInfoTab.fxml -->
+<!--<?import cn.oyzh.easyshell.fx.db.ShellDBEditor?>-->
+<!--<?import cn.oyzh.fx.plus.controls.box.FXVBox?>-->
+<!--<FXVBox xmlns="http://javafx.com/javafx"-->
+<!--        xmlns:fx="http://javafx.com/fxml"-->
+<!--        fx:controller="cn.oyzh.easyshell.mysql.tabs.query.ShellMysqlQueryInfoTabController" flexWidth="100%" flexHeight="100%">-->
+<!--    <ShellDBEditor dialect="MYSQL" editable="false" flexHeight="100%" flexWidth="100%" fx:id="infoArea"/>-->
+<!--</FXVBox>-->

@@ -89,7 +89,9 @@ public class ShellDBInfoArchitectureTest {
         int dataFxml = 0;
         int dataController = 0;
         for (String dialect : DIALECTS) {
-            Path fxmlRoot = Path.of("src/main/resources/fxml", dialect);
+            Path fxmlRoot = "mysql".equals(dialect)
+                    ? Path.of("src/main/resources/mysql/fxml")
+                    : Path.of("src/main/resources/fxml", dialect);
             try (Stream<Path> stream = Files.walk(fxmlRoot)) {
                 for (Path file : stream.filter(Files::isRegularFile).toList()) {
                     String name = file.getFileName().toString();
@@ -107,7 +109,7 @@ public class ShellDBInfoArchitectureTest {
                     }
                 }
             }
-            Path controllerRoot = Path.of("src/main/java/cn/oyzh/easyshell/controller", dialect);
+            Path controllerRoot = dialectDir("controller", dialect);
             try (Stream<Path> stream = Files.walk(controllerRoot)) {
                 for (Path file : stream.filter(Files::isRegularFile).toList()) {
                     String name = file.getFileName().toString();
@@ -229,7 +231,7 @@ public class ShellDBInfoArchitectureTest {
                 "h2", "ShellH2ViewFactory.java",
                 "sqlite", "ShellSqliteViewFactory.java");
         for (String dialect : DIALECTS) {
-            Path file = Path.of("src/main/java/cn/oyzh/easyshell/util", dialect, factoryNames.get(dialect));
+            Path file = dialectDir("util", dialect, factoryNames.get(dialect));
             String content = Files.readString(file);
             assertFalse(dialect, content.contains("Info"));
         }
@@ -244,7 +246,7 @@ public class ShellDBInfoArchitectureTest {
                 "ProcedureTreeItem", "EventTreeItem", "SequenceTreeItem");
         int count = 0;
         for (String dialect : DIALECTS) {
-            Path root = Path.of("src/main/java/cn/oyzh/easyshell/trees", dialect);
+            Path root = dialectDir("trees", dialect);
             if (!Files.isDirectory(root)) {
                 continue;
             }
@@ -413,5 +415,16 @@ public class ShellDBInfoArchitectureTest {
         } catch (IOException ex) {
             throw new AssertionError(ex);
         }
+    }
+
+    private static Path dialectDir(String layer, String dialect, String... more) {
+        Path base = "mysql".equals(dialect)
+                ? Path.of("src/main/java/cn/oyzh/easyshell/mysql", layer)
+                : Path.of("src/main/java/cn/oyzh/easyshell", layer, dialect);
+        Path result = base;
+        for (String part : more) {
+            result = result.resolve(part);
+        }
+        return result;
     }
 }

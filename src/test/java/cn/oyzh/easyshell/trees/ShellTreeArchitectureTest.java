@@ -202,7 +202,7 @@ public class ShellTreeArchitectureTest {
         int count = 0;
         for (String dialect : DIALECTS) {
             for (String[] kind : KINDS) {
-                Path dir = Path.of("src/main/java/cn/oyzh/easyshell/trees", dialect, kind[0]);
+                Path dir = dialectDir("trees", dialect, kind[0]);
                 if (!Files.isDirectory(dir)) {
                     continue;
                 }
@@ -230,7 +230,7 @@ public class ShellTreeArchitectureTest {
         int count = 0;
         for (String dialect : DIALECTS) {
             for (String[] kind : KINDS) {
-                Path dir = Path.of("src/main/java/cn/oyzh/easyshell/trees", dialect, kind[0]);
+                Path dir = dialectDir("trees", dialect, kind[0]);
                 if (!Files.isDirectory(dir)) {
                     continue;
                 }
@@ -261,7 +261,7 @@ public class ShellTreeArchitectureTest {
     public void rootNodesAreDialectOwned() throws Exception {
         int count = 0;
         for (String dialect : DIALECTS) {
-            Path dir = Path.of("src/main/java/cn/oyzh/easyshell/trees", dialect, "root");
+            Path dir = dialectDir("trees", dialect, "root");
             assertTrue(dir.toString(), Files.isDirectory(dir));
             try (Stream<Path> stream = Files.list(dir)) {
                 for (Path file : stream.filter(Files::isRegularFile).toList()) {
@@ -292,7 +292,7 @@ public class ShellTreeArchitectureTest {
     @Test
     public void scopeNodesAreIndependent() throws Exception {
         for (String dialect : DIALECTS) {
-            Path databaseDir = Path.of("src/main/java/cn/oyzh/easyshell/trees", dialect, "database");
+            Path databaseDir = dialectDir("trees", dialect, "database");
             if (Files.isDirectory(databaseDir)) {
                 for (Path file : this.list(databaseDir, "DatabaseTreeItem.java")) {
                     String content = Files.readString(file);
@@ -305,7 +305,7 @@ public class ShellTreeArchitectureTest {
                     assertFalse(file.toString(), content.contains("extends ShellDBSchemaTreeItem<"));
                 }
             }
-            Path schemaDir = Path.of("src/main/java/cn/oyzh/easyshell/trees", dialect, "schema");
+            Path schemaDir = dialectDir("trees", dialect, "schema");
             if (Files.isDirectory(schemaDir)) {
                 for (Path file : this.list(schemaDir, "SchemaTreeItem.java")) {
                     String content = Files.readString(file);
@@ -383,7 +383,7 @@ public class ShellTreeArchitectureTest {
         }
 
         for (String dialect : DIALECTS) {
-            Path databaseDir = Path.of("src/main/java/cn/oyzh/easyshell/trees", dialect, "database");
+            Path databaseDir = dialectDir("trees", dialect, "database");
             if (Files.isDirectory(databaseDir)) {
                 for (Path file : this.list(databaseDir, "DatabaseTreeItem.java")) {
                     // 注释掉的旧实现不算重复声明，比对前先剥离注释
@@ -397,7 +397,7 @@ public class ShellTreeArchitectureTest {
                     assertFalse(file + " 重复声明 scopeName", source.contains("public String scopeName()"));
                 }
             }
-            Path schemaDir = Path.of("src/main/java/cn/oyzh/easyshell/trees", dialect, "schema");
+            Path schemaDir = dialectDir("trees", dialect, "schema");
             if (Files.isDirectory(schemaDir)) {
                 for (Path file : this.list(schemaDir, "SchemaTreeItem.java")) {
                     assertFalse(file + " 重复声明 schema",
@@ -407,7 +407,7 @@ public class ShellTreeArchitectureTest {
             // 表/视图/函数/过程/序列节点不得各自覆写维度：历史上 26 处
             // schema(){ return this.dbName(); } 把库名当模式名（分层方言错、Oracle/达梦返回 null）
             for (String family : OBJECT_FAMILIES) {
-                Path familyDir = Path.of("src/main/java/cn/oyzh/easyshell/trees", dialect, family);
+                Path familyDir = dialectDir("trees", dialect, family);
                 if (!Files.isDirectory(familyDir)) {
                     continue;
                 }
@@ -440,7 +440,7 @@ public class ShellTreeArchitectureTest {
         assertFalse("基类不应再声明 infoName()", baseSource.contains("public String infoName()"));
 
         for (String dialect : DIALECTS) {
-            Path dialectDir = Path.of("src/main/java/cn/oyzh/easyshell/trees", dialect);
+            Path dialectDir = dialectDir("trees", dialect);
             if (!Files.isDirectory(dialectDir)) {
                 continue;
             }
@@ -478,7 +478,7 @@ public class ShellTreeArchitectureTest {
 
         int checked = 0;
         for (String dialect : DIALECTS) {
-            Path dialectDir = Path.of("src/main/java/cn/oyzh/easyshell/trees", dialect);
+            Path dialectDir = dialectDir("trees", dialect);
             if (!Files.isDirectory(dialectDir)) {
                 continue;
             }
@@ -606,7 +606,7 @@ public class ShellTreeArchitectureTest {
         // 方言表分组已全部停用，表分组只剩公共实现一份
         int disabledGroups = 0;
         for (String dialect : List.of("mysql", "mariadb", "postgresql", "oracle", "sqlserver", "db2", "dameng", "h2", "sqlite")) {
-            Path dir = Path.of("src/main/java/cn/oyzh/easyshell/trees/" + dialect + "/table");
+            Path dir = dialectDir("trees", dialect).resolve("table");
             if (!Files.isDirectory(dir)) {
                 continue;
             }
@@ -628,7 +628,7 @@ public class ShellTreeArchitectureTest {
                 "src/main/java/cn/oyzh/easyshell/trees/dameng/schema/ShellDamengSchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/postgresql/schema/ShellPostgresqlSchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/sqlserver/schema/ShellSqlServerSchemaTreeItem.java",
-                "src/main/java/cn/oyzh/easyshell/trees/mysql/database/ShellMysqlDatabaseTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/mysql/trees/database/ShellMysqlDatabaseTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/mariadb/database/ShellMariadbDatabaseTreeItem.java");
         int checked = 0;
         for (String file : dialectScopeNodes) {
@@ -725,7 +725,7 @@ public class ShellTreeArchitectureTest {
                 "src/main/java/cn/oyzh/easyshell/trees/dameng/schema/ShellDamengSchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/postgresql/schema/ShellPostgresqlSchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/sqlserver/schema/ShellSqlServerSchemaTreeItem.java",
-                "src/main/java/cn/oyzh/easyshell/trees/mysql/database/ShellMysqlDatabaseTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/mysql/trees/database/ShellMysqlDatabaseTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/mariadb/database/ShellMariadbDatabaseTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/postgresql/database/ShellPostgresqlDatabaseTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/sqlserver/database/ShellSqlServerDatabaseTreeItem.java",
@@ -783,7 +783,7 @@ public class ShellTreeArchitectureTest {
         // 有库层级的方言只实现钩子，不再各自经页面属性回传库名
         int checked = 0;
         for (String file : List.of(
-                "src/main/java/cn/oyzh/easyshell/trees/mysql/root/ShellMysqlRootTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/mysql/trees/root/ShellMysqlRootTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/mariadb/root/ShellMariadbRootTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/postgresql/root/ShellPostgresqlRootTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/sqlserver/root/ShellSqlServerRootTreeItem.java",
@@ -972,7 +972,7 @@ public class ShellTreeArchitectureTest {
     @Test
     public void tabPanesHandleObjectChangedOnce() throws Exception {
         for (String dialect : DIALECTS) {
-            Path dir = Path.of("src/main/java/cn/oyzh/easyshell/tabs", dialect);
+            Path dir = dialectDir("tabs", dialect);
             List<Path> files = this.list(dir, "TabPane.java");
             assertEquals(dialect + " 页签数量不符", 1, files.size());
             String source = stripComments(Files.readString(files.get(0)));
@@ -1004,11 +1004,11 @@ public class ShellTreeArchitectureTest {
                 "refreshSequences", "SEQUENCE",
                 "refreshEvents", "EVENT");
         for (String dialect : DIALECTS) {
-            List<Path> panes = this.list(Path.of("src/main/java/cn/oyzh/easyshell/tabs", dialect), "TabPane.java");
+            List<Path> panes = this.list(dialectDir("tabs", dialect), "TabPane.java");
             assertEquals(dialect + " 页签数量不符", 1, panes.size());
             String paneSource = stripComments(Files.readString(panes.get(0)));
             String changed = this.methodBody(paneSource, "onObjectChanged");
-            List<Path> utils = this.list(Path.of("src/main/java/cn/oyzh/easyshell/query", dialect), "QueryUtil.java");
+            List<Path> utils = this.list(dialectDir("query", dialect), "QueryUtil.java");
             assertEquals(dialect + " 查询工具数量不符", 1, utils.size());
             String querySource = stripComments(Files.readString(utils.get(0)));
             for (Map.Entry<String, String> entry : kinds.entrySet()) {
@@ -1034,7 +1034,7 @@ public class ShellTreeArchitectureTest {
     public void objectChangeHandlersDoNotRefreshCachesTwice() throws Exception {
         Pattern handlers = Pattern.compile("private void (on\\w+(?:Alerted|Renamed|Dropped))\\(");
         for (String dialect : DIALECTS) {
-            List<Path> panes = this.list(Path.of("src/main/java/cn/oyzh/easyshell/tabs", dialect), "TabPane.java");
+            List<Path> panes = this.list(dialectDir("tabs", dialect), "TabPane.java");
             assertEquals(dialect + " 页签数量不符", 1, panes.size());
             String source = stripComments(Files.readString(panes.get(0)));
             Matcher matcher = handlers.matcher(source);
@@ -1057,7 +1057,7 @@ public class ShellTreeArchitectureTest {
     @Test
     public void objectChangeHandlersInvalidateOtherScopes() throws Exception {
         for (String dialect : DIALECTS) {
-            List<Path> panes = this.list(Path.of("src/main/java/cn/oyzh/easyshell/tabs", dialect), "TabPane.java");
+            List<Path> panes = this.list(dialectDir("tabs", dialect), "TabPane.java");
             assertEquals(dialect + " 页签数量不符", 1, panes.size());
             String source = stripComments(Files.readString(panes.get(0)));
             String body = this.methodBody(source, "onObjectChanged");
@@ -1078,7 +1078,7 @@ public class ShellTreeArchitectureTest {
     public void tabPanesWireAddedHandlers() throws Exception {
         String[][] specs = {{"table", "Table"}, {"view", "View"}};
         for (String dialect : DIALECTS) {
-            List<Path> panes = this.list(Path.of("src/main/java/cn/oyzh/easyshell/tabs", dialect), "TabPane.java");
+            List<Path> panes = this.list(dialectDir("tabs", dialect), "TabPane.java");
             assertEquals(dialect + " 页签数量不符", 1, panes.size());
             String paneSource = stripComments(Files.readString(panes.get(0)));
             for (String[] spec : specs) {
@@ -1112,7 +1112,7 @@ public class ShellTreeArchitectureTest {
             String family = spec[0];
             int checked = 0;
             for (String dialect : DIALECTS) {
-                Path familyDir = Path.of("src/main/java/cn/oyzh/easyshell/trees", dialect, family);
+                Path familyDir = dialectDir("trees", dialect, family);
                 if (!Files.isDirectory(familyDir)) {
                     continue;
                 }
@@ -1177,12 +1177,13 @@ public class ShellTreeArchitectureTest {
      */
     private List<Path> commentedFiles() throws IOException {
         List<Path> files = new ArrayList<>();
-        try (Stream<Path> stream = Files.walk(Path.of("src/main/java/cn/oyzh/easyshell/trees"))) {
+        try (Stream<Path> stream = Files.walk(Path.of("src/main/java/cn/oyzh/easyshell"))) {
             for (Path file : stream.filter(Files::isRegularFile).toList()) {
                 // 统一成正斜杠再判断，避免 Windows 下路径分隔符为反斜杠时匹配不到
                 String relative = file.toString().replace('\\', '/');
-                // 仅检查 JDBC 方言目录
-                if (DIALECTS.stream().noneMatch(dialect -> relative.contains("/trees/" + dialect + "/"))) {
+                // 仅检查 JDBC 方言目录；MySQL 已迁移为特性包优先的 /mysql/trees/
+                if (DIALECTS.stream().noneMatch(dialect -> relative.contains("/trees/" + dialect + "/")
+                        || ("mysql".equals(dialect) && relative.contains("/mysql/trees/")))) {
                     continue;
                 }
                 String name = file.getFileName().toString();
@@ -1256,7 +1257,7 @@ public class ShellTreeArchitectureTest {
         for (String dialect : DIALECTS) {
             for (Map.Entry<String, List<String>> entry : forbidden.entrySet()) {
                 String family = entry.getKey();
-                Path dir = Path.of("src/main/java/cn/oyzh/easyshell/trees", dialect, family);
+                Path dir = dialectDir("trees", dialect, family);
                 if (!Files.isDirectory(dir)) {
                     continue;
                 }
@@ -1298,7 +1299,7 @@ public class ShellTreeArchitectureTest {
         int checked = 0;
         for (String dialect : DIALECTS) {
             for (String family : OBJECT_FAMILIES) {
-                Path dir = Path.of("src/main/java/cn/oyzh/easyshell/trees", dialect, family);
+                Path dir = dialectDir("trees", dialect, family);
                 if (!Files.isDirectory(dir)) {
                     continue;
                 }
@@ -1332,7 +1333,7 @@ public class ShellTreeArchitectureTest {
         int checked = 0;
         for (String dialect : DIALECTS) {
             for (String family : families) {
-                Path dir = Path.of("src/main/java/cn/oyzh/easyshell/trees", dialect, family);
+                Path dir = dialectDir("trees", dialect, family);
                 if (!Files.isDirectory(dir)) {
                     continue;
                 }
@@ -1378,5 +1379,16 @@ public class ShellTreeArchitectureTest {
                     .filter(f -> f.getFileName().toString().endsWith(suffix))
                     .toList();
         }
+    }
+
+    private static Path dialectDir(String layer, String dialect, String... more) {
+        Path base = "mysql".equals(dialect)
+                ? Path.of("src/main/java/cn/oyzh/easyshell/mysql", layer)
+                : Path.of("src/main/java/cn/oyzh/easyshell", layer, dialect);
+        Path result = base;
+        for (String part : more) {
+            result = result.resolve(part);
+        }
+        return result;
     }
 }

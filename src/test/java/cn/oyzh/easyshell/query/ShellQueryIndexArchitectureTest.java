@@ -36,7 +36,7 @@ public class ShellQueryIndexArchitectureTest {
     @Test
     public void queryUtilsUseConnectionScopedIndexes() throws Exception {
         for (String dialect : DIALECTS) {
-            for (Path file : this.list(Path.of("src/main/java/cn/oyzh/easyshell/query", dialect), "QueryUtil.java")) {
+            for (Path file : this.list(dialectDir("query", dialect), "QueryUtil.java")) {
                 String source = stripComments(Files.readString(file));
                 assertTrue(file + " 应使用按连接管理的索引容器",
                         source.contains("ShellQueryIndexes<"));
@@ -57,7 +57,7 @@ public class ShellQueryIndexArchitectureTest {
     @Test
     public void readsRequireConnectId() throws Exception {
         for (String dialect : DIALECTS) {
-            for (Path file : this.list(Path.of("src/main/java/cn/oyzh/easyshell/query", dialect), "QueryUtil.java")) {
+            for (Path file : this.list(dialectDir("query", dialect), "QueryUtil.java")) {
                 String source = stripComments(Files.readString(file));
                 assertFalse(file + " 存在未带连接标识的取数方法",
                         source.contains("getTables()") || source.contains("getViews()")
@@ -74,7 +74,7 @@ public class ShellQueryIndexArchitectureTest {
     @Test
     public void analyzersAndPopupsArePerEditor() throws Exception {
         for (String dialect : DIALECTS) {
-            List<Path> analyzers = this.list(Path.of("src/main/java/cn/oyzh/easyshell/query", dialect), "QueryTokenAnalyzer.java");
+            List<Path> analyzers = this.list(dialectDir("query", dialect), "QueryTokenAnalyzer.java");
             assertFalse(dialect + " 缺少补全解析器", analyzers.isEmpty());
             for (Path file : analyzers) {
                 String source = stripComments(Files.readString(file));
@@ -82,7 +82,7 @@ public class ShellQueryIndexArchitectureTest {
                         source.contains("extends ShellDBSqlQueryTokenAnalyzer<"));
                 assertFalse(file + " 解析器不得再使用共享单例", source.contains("INSTANCE = new"));
             }
-            List<Path> popups = this.list(Path.of("src/main/java/cn/oyzh/easyshell/query", dialect), "QueryPromptPopup.java");
+            List<Path> popups = this.list(dialectDir("query", dialect), "QueryPromptPopup.java");
             assertFalse(dialect + " 缺少补全弹窗", popups.isEmpty());
             for (Path file : popups) {
                 String source = stripComments(Files.readString(file));
@@ -101,7 +101,7 @@ public class ShellQueryIndexArchitectureTest {
     @Test
     public void indexIsNotPreloadedOnConnect() throws Exception {
         for (String dialect : DIALECTS) {
-            Path dir = Path.of("src/main/java/cn/oyzh/easyshell/tabs", dialect);
+            Path dir = dialectDir("tabs", dialect);
             for (Path file : this.list(dir, "TabController.java")) {
                 String source = stripComments(Files.readString(file));
                 assertFalse(file + " 不得在连接打开时预加载补全索引", source.contains("QueryUtil.updateIndex("));
@@ -130,7 +130,7 @@ public class ShellQueryIndexArchitectureTest {
     @Test
     public void singleScopeDialectsActivateIndexOnFirstPrompt() throws Exception {
         for (String dialect : List.of("h2", "sqlite")) {
-            Path file = Path.of("src/main/java/cn/oyzh/easyshell/query", dialect,
+            Path file = dialectDir("query", dialect,
                     dialect.equals("h2") ? "ShellH2QueryUtil.java" : "ShellSqliteQueryUtil.java");
             String source = stripComments(Files.readString(file));
             assertTrue(file + " 缺少首次补全索引激活入口", source.contains("public static void activateIndex("));
@@ -167,5 +167,16 @@ public class ShellQueryIndexArchitectureTest {
                     .filter(f -> f.getFileName().toString().endsWith(suffix))
                     .toList();
         }
+    }
+
+    private static Path dialectDir(String layer, String dialect, String... more) {
+        Path base = "mysql".equals(dialect)
+                ? Path.of("src/main/java/cn/oyzh/easyshell/mysql", layer)
+                : Path.of("src/main/java/cn/oyzh/easyshell", layer, dialect);
+        Path result = base;
+        for (String part : more) {
+            result = result.resolve(part);
+        }
+        return result;
     }
 }

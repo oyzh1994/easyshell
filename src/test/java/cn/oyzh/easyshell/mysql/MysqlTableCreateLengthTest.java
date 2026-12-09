@@ -5,7 +5,7 @@ import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.mysql.object.MysqlColumn;
 import cn.oyzh.easyshell.mysql.generator.table.MysqlTableCreateSqlGenerator;
 import cn.oyzh.easyshell.mysql.object.MysqlTable;
-import cn.oyzh.easyshell.util.mysql.ShellMysqlColumnUtil;
+import cn.oyzh.easyshell.mysql.util.ShellMysqlColumnUtil;
 import org.junit.Before;
 import org.junit.Test;
 

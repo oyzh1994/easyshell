@@ -1,0 +1,9 @@
+<!--<?xml version="1.0" encoding="UTF-8"?>-->
+<!-- 已停用：统一到 tabs/db/terminal/shellDBTerminalTab.fxml -->
+<!--<?import cn.oyzh.easyshell.mysql.terminal.MysqlTerminalPane?>-->
+<!--<MysqlTerminalPane xmlns="http://javafx.com/javafx"-->
+<!--                   xmlns:fx="http://javafx.com/fxml"-->
+<!--                   fx:controller="cn.oyzh.easyshell.mysql.tabs.terminal.ShellMysqlTerminalTabController"-->
+<!--                   fx:id="terminal" editable="false" flexWidth="100%" flexHeight="100%">-->
+<!--</MysqlTerminalPane>-->
+<!--

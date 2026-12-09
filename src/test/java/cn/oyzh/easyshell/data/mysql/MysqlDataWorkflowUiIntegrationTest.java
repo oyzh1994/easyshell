@@ -1,4 +1,4 @@
-package cn.oyzh.easyshell.data.mysql;
+package cn.oyzh.easyshell.mysql.data;
 
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilities;
@@ -17,7 +17,7 @@ import cn.oyzh.easyshell.mysql.event.MysqlEvent;
 import cn.oyzh.easyshell.mysql.object.MysqlFunction;
 import cn.oyzh.easyshell.mysql.object.MysqlProcedure;
 import cn.oyzh.easyshell.mysql.object.MysqlRoutineParam;
-import cn.oyzh.easyshell.util.mysql.ShellMysqlColumnUtil;
+import cn.oyzh.easyshell.mysql.util.ShellMysqlColumnUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.event.DBEvent;
 import cn.oyzh.fx.db.index.DBIndex;

@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.mysql.object;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.easyshell.fx.db.ShellDBCharsetComboBox;
-import cn.oyzh.easyshell.fx.mysql.ShellMysqlCollationComboBox;
+import cn.oyzh.easyshell.mysql.fx.ShellMysqlCollationComboBox;
 import cn.oyzh.easyshell.fx.db.routine.ShellDBParamModeComboBox;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;

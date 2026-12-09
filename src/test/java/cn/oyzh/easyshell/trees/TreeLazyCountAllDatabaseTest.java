@@ -25,7 +25,7 @@ import cn.oyzh.easyshell.trees.mongo.collection.ShellMongoCollectionsTreeItem;
 import cn.oyzh.easyshell.trees.mongo.function.ShellMongoFunctionsTreeItem;
 import cn.oyzh.easyshell.trees.mongo.user.ShellMongoUsersTreeItem;
 import cn.oyzh.easyshell.trees.mongo.view.ShellMongoViewsTreeItem;
-import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
+import cn.oyzh.easyshell.mysql.trees.ShellMysqlTreeView;
 import cn.oyzh.easyshell.trees.db.group.ShellDBEventsTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBProceduresTreeItem;

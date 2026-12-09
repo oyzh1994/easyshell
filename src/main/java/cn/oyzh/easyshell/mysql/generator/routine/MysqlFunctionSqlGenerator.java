@@ -5,7 +5,7 @@
 //import cn.oyzh.fx.db.DBDialect;
 //import cn.oyzh.easyshell.mysql.object.MysqlFunction;
 //import cn.oyzh.easyshell.mysql.object.MysqlRoutineParam;
-//import cn.oyzh.easyshell.util.mysql.ShellMysqlUtil;
+//import cn.oyzh.easyshell.mysql.util.ShellMysqlUtil;
 //
 //import java.util.List;
 //

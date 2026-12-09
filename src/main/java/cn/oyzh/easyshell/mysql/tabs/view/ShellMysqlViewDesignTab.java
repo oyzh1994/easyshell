@@ -1,0 +1,100 @@
+package cn.oyzh.easyshell.mysql.tabs.view;
+
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.mysql.object.MysqlView;
+import cn.oyzh.easyshell.mysql.tabs.ShellMysqlBaseTab;
+import cn.oyzh.easyshell.mysql.trees.database.ShellMysqlDatabaseTreeItem;
+import cn.oyzh.fx.gui.svg.glyph.EditSVGGlyph;
+import cn.oyzh.fx.plus.FXConst;
+import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
+import cn.oyzh.fx.plus.information.MessageBox;
+import cn.oyzh.i18n.I18nHelper;
+import javafx.event.Event;
+import javafx.scene.Cursor;
+
+/**
+ * MySQL 视图设计标签页
+ *
+ * @author oyzh
+ * @since 2025-11-06
+ */
+public class ShellMysqlViewDesignTab extends ShellMysqlBaseTab {
+
+    @Override
+    protected String url() {
+        return "/mysql/tabs/view/shellMysqlViewDesignTab.fxml";
+    }
+
+    @Override
+    public void flushGraphic() {
+        SVGGlyph graphic = (SVGGlyph) this.getGraphic();
+        if (graphic == null) {
+            graphic = new EditSVGGlyph();
+            graphic.setCursor(Cursor.DEFAULT);
+            this.setGraphic(graphic);
+        }
+    }
+
+    @Override
+    public void flushTitle() {
+        String name = this.viewName();
+        if (StringUtil.isBlank(name)) {
+            name = I18nHelper.unnamedView();
+        }
+        // 设置提示文本
+        if (this.isUnsaved()) {
+            this.text("* " + name + "@" + this.dbName() + "(" + this.connectName() + ")");
+        } else {
+            this.text(name + "@" + this.dbName() + "(" + this.connectName() + ")");
+        }
+    }
+
+    /**
+     * 获取视图名称
+     *
+     * @return 视图名称
+     */
+    public String viewName() {
+        return this.controller().viewName();
+    }
+
+    @Override
+    public ShellMysqlDatabaseTreeItem dbItem() {
+        return this.controller().getDbItem();
+    }
+
+    /**
+     * 初始化
+     *
+     * @param view 视图对象
+     * @param item 数据库树节点
+     */
+    public void init(MysqlView view, ShellMysqlDatabaseTreeItem item) {
+        this.controller().init(view, item);
+        // 刷新tab
+        this.flush();
+    }
+
+    @Override
+    public ShellMysqlViewDesignTabController controller() {
+        return (ShellMysqlViewDesignTabController) super.controller();
+    }
+
+    /**
+     * 是否未保存
+     *
+     * @return 是否未保存
+     */
+    public boolean isUnsaved() {
+        return this.controller().isUnsaved();
+    }
+
+    @Override
+    protected void onTabCloseRequest(Event event) {
+        if (this.isUnsaved() && !MessageBox.confirm(I18nHelper.unsavedAndContinue(), this.getWindow())) {
+            event.consume();
+        } else {
+            this.closeTab();
+        }
+    }
+}

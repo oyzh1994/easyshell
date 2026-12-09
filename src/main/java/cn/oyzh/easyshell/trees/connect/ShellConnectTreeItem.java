@@ -11,7 +11,7 @@ import cn.oyzh.easyshell.util.dameng.ShellDamengViewFactory;
 import cn.oyzh.easyshell.util.db2.ShellDb2ViewFactory;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbViewFactory;
 import cn.oyzh.easyshell.util.mongo.ShellMongoViewFactory;
-import cn.oyzh.easyshell.util.mysql.ShellMysqlViewFactory;
+import cn.oyzh.easyshell.mysql.util.ShellMysqlViewFactory;
 import cn.oyzh.easyshell.util.oracle.ShellOracleViewFactory;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlViewFactory;
 import cn.oyzh.easyshell.util.redis.ShellRedisViewFactory;

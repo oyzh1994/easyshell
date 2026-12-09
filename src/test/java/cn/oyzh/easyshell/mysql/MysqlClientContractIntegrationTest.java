@@ -14,7 +14,7 @@ import cn.oyzh.easyshell.mysql.object.MysqlRoutineParam;
 import cn.oyzh.easyshell.mysql.object.MysqlTable;
 import cn.oyzh.easyshell.mysql.object.MysqlTrigger;
 import cn.oyzh.easyshell.mysql.object.MysqlView;
-import cn.oyzh.easyshell.util.mysql.ShellMysqlColumnUtil;
+import cn.oyzh.easyshell.mysql.util.ShellMysqlColumnUtil;
 import cn.oyzh.fx.db.event.DBEvent;
 import cn.oyzh.fx.db.index.DBIndexBase;
 import cn.oyzh.fx.db.index.DBIndex;

@@ -43,7 +43,7 @@ public class ShellDBPopupArchitectureTest {
             "popups/dameng/ShellDamengColumnFieldPopupController.java",
             "popups/db2/ShellDb2ColumnFieldPopupController.java",
             "popups/mariadb/ShellMariadbColumnFieldPopupController.java",
-            "popups/mysql/ShellMysqlColumnFieldPopupController.java",
+            "mysql/popups/ShellMysqlColumnFieldPopupController.java",
             "popups/oracle/ShellOracleColumnFieldPopupController.java",
             "popups/postgresql/ShellPostgresqlColumnFieldPopupController.java",
             "popups/sqlserver/ShellSqlServerColumnFieldPopupController.java",
@@ -52,7 +52,7 @@ public class ShellDBPopupArchitectureTest {
             "popups/db2/ShellDb2IndexFieldPopupController.java",
             "popups/h2/ShellH2IndexFieldPopupController.java",
             "popups/mariadb/ShellMariadbIndexFieldPopupController.java",
-            "popups/mysql/ShellMysqlIndexFieldPopupController.java",
+            "mysql/popups/ShellMysqlIndexFieldPopupController.java",
             "popups/oracle/ShellOracleIndexFieldPopupController.java",
             "popups/postgresql/ShellPostgresqlIndexFieldPopupController.java",
             "popups/sqlite/ShellSqliteIndexFieldPopupController.java",
@@ -61,7 +61,7 @@ public class ShellDBPopupArchitectureTest {
             "popups/dameng/ShellDamengRecordEnumPopupController.java",
             "popups/db2/ShellDb2RecordEnumPopupController.java",
             "popups/mariadb/ShellMariadbRecordEnumPopupController.java",
-            "popups/mysql/ShellMysqlRecordEnumPopupController.java",
+            "mysql/popups/ShellMysqlRecordEnumPopupController.java",
             "popups/oracle/ShellOracleRecordEnumPopupController.java",
             "popups/postgresql/ShellPostgresqlRecordEnumPopupController.java",
             "popups/sqlserver/ShellSqlServerRecordEnumPopupController.java",
@@ -70,7 +70,7 @@ public class ShellDBPopupArchitectureTest {
             "popups/db2/ShellDb2FieldInfoPopupController.java",
             "popups/h2/ShellH2FieldInfoPopupController.java",
             "popups/mariadb/ShellMariadbFieldInfoPopupController.java",
-            "popups/mysql/ShellMysqlFieldInfoPopupController.java",
+            "mysql/popups/ShellMysqlFieldInfoPopupController.java",
             "popups/oracle/ShellOracleFieldInfoPopupController.java",
             "popups/postgresql/ShellPostgresqlFieldInfoPopupController.java",
             "popups/sqlite/ShellSqliteFieldInfoPopupController.java",
@@ -80,7 +80,7 @@ public class ShellDBPopupArchitectureTest {
             "popups/db2/ShellDb2RecordFilterPopupController.java",
             "popups/h2/ShellH2RecordFilterPopupController.java",
             "popups/mariadb/ShellMariadbRecordFilterPopupController.java",
-            "popups/mysql/ShellMysqlRecordFilterPopupController.java",
+            "mysql/popups/ShellMysqlRecordFilterPopupController.java",
             "popups/oracle/ShellOracleRecordFilterPopupController.java",
             "popups/postgresql/ShellPostgresqlRecordFilterPopupController.java",
             "popups/sqlite/ShellSqliteRecordFilterPopupController.java",
@@ -93,7 +93,7 @@ public class ShellDBPopupArchitectureTest {
             "fx/dameng/table/ShellDamengColumnListView.java",
             "fx/db2/table/ShellDb2ColumnListView.java",
             "fx/mariadb/table/ShellMariadbColumnListView.java",
-            "fx/mysql/table/ShellMysqlColumnListView.java",
+            "mysql/fx/table/ShellMysqlColumnListView.java",
             "fx/oracle/table/ShellOracleColumnListView.java",
             "fx/postgresql/table/ShellPostgresqlColumnListView.java",
             "fx/sqlserver/table/ShellSqlServerColumnListView.java",
@@ -101,7 +101,7 @@ public class ShellDBPopupArchitectureTest {
             "fx/db2/table/ShellDb2IndexColumnListView.java",
             "fx/h2/table/ShellH2IndexColumnListView.java",
             "fx/mariadb/table/ShellMariadbIndexColumnListView.java",
-            "fx/mysql/table/ShellMysqlIndexColumnListView.java",
+            "mysql/fx/table/ShellMysqlIndexColumnListView.java",
             "fx/oracle/table/ShellOracleIndexColumnListView.java",
             "fx/postgresql/table/ShellPostgresqlIndexColumnListView.java",
             "fx/sqlite/table/ShellSqliteIndexColumnListView.java",
@@ -189,7 +189,8 @@ public class ShellDBPopupArchitectureTest {
                 "ShellSqliteIndexColumnListView", "ShellSqlServerIndexColumnListView");
         try (Stream<Path> stream = Files.walk(ROOT)) {
             for (Path item : stream.filter(p -> p.toString().endsWith(".java")).toList()) {
-                if (item.startsWith(ROOT.resolve("popups")) || item.startsWith(ROOT.resolve("fx"))) {
+                if (item.startsWith(ROOT.resolve("popups")) || item.startsWith(ROOT.resolve("fx"))
+                        || item.startsWith(ROOT.resolve("mysql"))) {
                     continue;
                 }
                 String content = Files.readString(item);

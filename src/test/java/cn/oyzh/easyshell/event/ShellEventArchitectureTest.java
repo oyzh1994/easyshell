@@ -68,7 +68,7 @@ public class ShellEventArchitectureTest {
     @Test
     public void queryEventsUseDBContracts() throws Exception {
         for (String dialect : List.of("h2", "sqlite")) {
-            Path dir = Path.of("src/main/java/cn/oyzh/easyshell/tabs", dialect);
+            Path dir = dialectDir("tabs", dialect);
             List<Path> panes = this.list(dir, "TabPane.java");
             assertFalse(dialect + " 页签缺失", panes.isEmpty());
             for (Path pane : panes) {
@@ -112,7 +112,7 @@ public class ShellEventArchitectureTest {
     public void dialectEventUtilsAreArchived() throws Exception {
         Pattern method = Pattern.compile("public\\s+static\\s+\\w+\\s+\\w+\\s*\\(");
         for (String dialect : DIALECTS) {
-            Path dir = Path.of("src/main/java/cn/oyzh/easyshell/event", dialect);
+            Path dir = dialectDir("event", dialect);
             for (Path file : this.list(dir, "EventUtil.java")) {
                 String source = stripComments(Files.readString(file));
                 assertFalse(file + " 仍保留方言事件方法", method.matcher(source).find());
@@ -149,5 +149,16 @@ public class ShellEventArchitectureTest {
         String stripped = source.replaceAll("(?s)/\\*.*?\\*/", "");
         stripped = stripped.replaceAll("(?m)^\\s*//.*$", "");
         return stripped.replaceAll("\\s//.*$", "");
+    }
+
+    private static Path dialectDir(String layer, String dialect, String... more) {
+        Path base = "mysql".equals(dialect)
+                ? Path.of("src/main/java/cn/oyzh/easyshell/mysql", layer)
+                : Path.of("src/main/java/cn/oyzh/easyshell", layer, dialect);
+        Path result = base;
+        for (String part : more) {
+            result = result.resolve(part);
+        }
+        return result;
     }
 }

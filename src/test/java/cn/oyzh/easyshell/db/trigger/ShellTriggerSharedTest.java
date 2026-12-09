@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.db.trigger;
 import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerRenamedEvent;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.tabs.db.ShellDBTriggerDesignTabController;
-import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
+import cn.oyzh.easyshell.mysql.trees.ShellMysqlTreeView;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTriggerTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTriggersTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
@@ -389,7 +389,7 @@ public class ShellTriggerSharedTest {
     public void allSchemaNodesSupportTriggerTarget() {
         List<Class<?>> nodes = List.of(
                 cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem.class,
-                cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem.class,
+                cn.oyzh.easyshell.mysql.trees.database.ShellMysqlDatabaseTreeItem.class,
                 cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem.class,
                 cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem.class,
                 cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem.class,
@@ -410,7 +410,7 @@ public class ShellTriggerSharedTest {
     public void allTabPanesHandleTriggerEvents() throws NoSuchMethodException {
         List<Class<?>> panes = List.of(
                 cn.oyzh.easyshell.tabs.oracle.ShellOracleTabPane.class,
-                cn.oyzh.easyshell.tabs.mysql.ShellMysqlTabPane.class,
+                cn.oyzh.easyshell.mysql.tabs.ShellMysqlTabPane.class,
                 cn.oyzh.easyshell.tabs.mariadb.ShellMariadbTabPane.class,
                 cn.oyzh.easyshell.tabs.postgresql.ShellPostgresqlTabPane.class,
                 cn.oyzh.easyshell.tabs.sqlserver.ShellSqlServerTabPane.class,
@@ -471,7 +471,7 @@ public class ShellTriggerSharedTest {
     public void allTriggerTargetsSupportRenameAndClone() throws NoSuchMethodException {
         List<Class<?>> nodes = List.of(
                 cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem.class,
-                cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem.class,
+                cn.oyzh.easyshell.mysql.trees.database.ShellMysqlDatabaseTreeItem.class,
                 cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem.class,
                 cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem.class,
                 cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem.class,
@@ -501,7 +501,7 @@ public class ShellTriggerSharedTest {
     public void allTabPanesHandleTriggerRenamed() throws NoSuchMethodException {
         List<Class<?>> panes = List.of(
                 cn.oyzh.easyshell.tabs.oracle.ShellOracleTabPane.class,
-                cn.oyzh.easyshell.tabs.mysql.ShellMysqlTabPane.class,
+                cn.oyzh.easyshell.mysql.tabs.ShellMysqlTabPane.class,
                 cn.oyzh.easyshell.tabs.mariadb.ShellMariadbTabPane.class,
                 cn.oyzh.easyshell.tabs.postgresql.ShellPostgresqlTabPane.class,
                 cn.oyzh.easyshell.tabs.sqlserver.ShellSqlServerTabPane.class,

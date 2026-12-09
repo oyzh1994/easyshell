@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.util.db;
 //
 //import cn.oyzh.common.util.StringUtil;
-//import cn.oyzh.easyshell.fx.mysql.record.ShellMysqlRecordColumn;
+//import cn.oyzh.easyshell.mysql.fx.record.ShellMysqlRecordColumn;
 //import cn.oyzh.easyshell.mysql.object.MysqlColumn;
 //import cn.oyzh.easyshell.mysql.object.MysqlRecordProperty;
 //import cn.oyzh.fx.editor.incubator.control.JsonTextFiled;

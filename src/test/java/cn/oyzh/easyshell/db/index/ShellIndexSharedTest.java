@@ -5,7 +5,7 @@ import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.tabs.db.ShellDBIndexDesignTabController;
 import cn.oyzh.easyshell.trees.db.object.ShellDBIndexTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
-import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
+import cn.oyzh.easyshell.mysql.trees.ShellMysqlTreeView;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
@@ -329,7 +329,7 @@ public class ShellIndexSharedTest {
     public void allIndexTargetsSupportRenameAndClone() throws NoSuchMethodException {
         List<Class<?>> nodes = List.of(
                 cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem.class,
-                cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem.class,
+                cn.oyzh.easyshell.mysql.trees.database.ShellMysqlDatabaseTreeItem.class,
                 cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem.class,
                 cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem.class,
                 cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem.class,
@@ -359,7 +359,7 @@ public class ShellIndexSharedTest {
     public void allTabPanesHandleIndexRenamed() throws NoSuchMethodException {
         List<Class<?>> panes = List.of(
                 cn.oyzh.easyshell.tabs.oracle.ShellOracleTabPane.class,
-                cn.oyzh.easyshell.tabs.mysql.ShellMysqlTabPane.class,
+                cn.oyzh.easyshell.mysql.tabs.ShellMysqlTabPane.class,
                 cn.oyzh.easyshell.tabs.mariadb.ShellMariadbTabPane.class,
                 cn.oyzh.easyshell.tabs.postgresql.ShellPostgresqlTabPane.class,
                 cn.oyzh.easyshell.tabs.sqlserver.ShellSqlServerTabPane.class,

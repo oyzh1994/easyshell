@@ -26,7 +26,7 @@ public class SequenceDesignRefreshTest {
                 case "sqlserver" -> "ShellSqlServerSequenceDesignTabController.java";
                 default -> throw new IllegalStateException(dialect);
             };
-            Path controller = Path.of("src/main/java/cn/oyzh/easyshell/tabs", dialect, "sequence", controllerName);
+            Path controller = dialectDir("tabs", dialect, "sequence", controllerName);
             String fxmlName = Character.toLowerCase(controllerName.charAt(0))
                     + controllerName.substring(1).replace("Controller.java", ".fxml");
             Path fxml = Path.of("src/main/resources/tabs", dialect, "sequence",
@@ -43,5 +43,16 @@ public class SequenceDesignRefreshTest {
             assertTrue(fxml + " has no refresh action",
                     fxmlSource.contains("onMousePrimaryClicked=\"#refresh\""));
         }
+    }
+
+    private static Path dialectDir(String layer, String dialect, String... more) {
+        Path base = "mysql".equals(dialect)
+                ? Path.of("src/main/java/cn/oyzh/easyshell/mysql", layer)
+                : Path.of("src/main/java/cn/oyzh/easyshell", layer, dialect);
+        Path result = base;
+        for (String part : more) {
+            result = result.resolve(part);
+        }
+        return result;
     }
 }
