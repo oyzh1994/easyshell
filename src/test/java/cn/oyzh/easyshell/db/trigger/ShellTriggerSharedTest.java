@@ -157,6 +157,45 @@ public class ShellTriggerSharedTest {
     }
 
     /**
+     * 触发器对象进树时要补齐作用域，否则连接没有默认库、SQL 也拼不出库名
+     *
+     * @throws Throwable 异常
+     */
+    @Test
+    public void triggerNodeStampsScope() throws Throwable {
+        runOnFx(() -> {
+            RichTreeView view = new ShellMysqlTreeView();
+            // 库级方言：作用域落库名
+            TestTrigger trigger = new TestTrigger("TRG_NAME", "T_USER");
+            assertNull(trigger.getDbName());
+            new ShellDBTriggerTreeItem(trigger, view, new TestTarget());
+            assertEquals("demo", trigger.getDbName());
+            assertNull(trigger.getSchema());
+            // 方言已填好的字段不能被覆盖
+            TestTrigger filled = new TestTrigger("TRG_NAME", "T_USER");
+            filled.setDbName("other");
+            new ShellDBTriggerTreeItem(filled, view, new TestTarget());
+            assertEquals("other", filled.getDbName());
+            // 模式级方言：作用域落模式名
+            TestTrigger schemaTrigger = new TestTrigger("TRG_NAME", "T_USER");
+            new ShellDBTriggerTreeItem(schemaTrigger, view, new SchemaTarget());
+            assertEquals("demo", schemaTrigger.getSchema());
+            assertNull(schemaTrigger.getDbName());
+        });
+    }
+
+    /**
+     * 测试用触发器目标（模式层级方言）
+     */
+    private static class SchemaTarget extends TestTarget {
+
+        @Override
+        public DBDialect getDialect() {
+            return DBDialect.ORACLE;
+        }
+    }
+
+    /**
      * 执行trigger节点Shows表Qualified名称处理
      *
      * @throws Throwable 异常

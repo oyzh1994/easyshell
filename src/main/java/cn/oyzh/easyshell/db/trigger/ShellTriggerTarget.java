@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.db.trigger;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
 import cn.oyzh.easyshell.exception.ShellException;
+import cn.oyzh.fx.db.DBScopeLevel;
 import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.object.DBDialectObject;
 
@@ -75,6 +76,34 @@ public interface ShellTriggerTarget extends DBDialectObject {
      * @return 触发器对象
      */
     DBTrigger newTrigger();
+
+    /**
+     * 把当前作用域写入触发器对象
+     * <p>
+     * {@code selectTriggers} 只回填触发器名称与所属表，库/模式字段在 MySQL、MariaDB 等
+     * 方言里是空的；而查询定义、删除、重命名都要按触发器对象自身的库与模式建立连接或拼 SQL。
+     * 缺失时连接没有默认库，{@code SHOW CREATE TRIGGER `name`} 会直接报
+     * {@code No database selected}。这里按方言的作用域层级补齐，只填空值，
+     * 不覆盖方言已经填好的字段。
+     *
+     * @param trigger 触发器
+     */
+    default void applyTriggerScope(DBTrigger trigger) {
+        if (trigger == null) {
+            return;
+        }
+        String scope = this.triggerScope();
+        if (StringUtil.isBlank(scope)) {
+            return;
+        }
+        DBScopeLevel level = this.getDialect().scopeLevel();
+        if (StringUtil.isBlank(trigger.getDbName())) {
+            trigger.setDbName(level.database(scope));
+        }
+        if (StringUtil.isBlank(trigger.getSchema())) {
+            trigger.setSchema(level.schema(scope));
+        }
+    }
 
     /**
      * 刷新触发器树节点

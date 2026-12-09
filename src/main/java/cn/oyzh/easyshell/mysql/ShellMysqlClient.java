@@ -2371,6 +2371,8 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 String eventTable = resultSet.getString("EVENT_OBJECT_TABLE");
                 String manipulation = resultSet.getString("EVENT_MANIPULATION");
                 String actionStatement = resultSet.getString("ACTION_STATEMENT");
+                // 触发器在库级别命名，后续查询定义、删除都要靠这个库名，缺了会报 No database selected
+                trigger.setDbName(dbName);
                 trigger.setName(name);
                 trigger.setTableName(eventTable);
                 trigger.setDefinition(actionStatement);
@@ -2389,14 +2391,14 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-//    /**
-//     * 判断索引是否存在
-//     *
-//     * @param database  库名称
-//     * @param schema    模式名称
-//     * @param indexName 索引名称
-//     * @return 是否存在
-//     */
+    //    /**
+    //     * 判断索引是否存在
+    //     *
+    //     * @param database  库名称
+    //     * @param schema    模式名称
+    //     * @param indexName 索引名称
+    //     * @return 是否存在
+    //     */
     /*
     public boolean existIndex(String database, String schema, String indexName) {
         String dbName = this.scopeOf(database, schema);
@@ -2438,7 +2440,11 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         String dbName = this.scopeOf(database, schema);
         try {
             Connection connection = this.connection(database, schema);
-            String sql = "SHOW CREATE TRIGGER " + DBUtil.wrap(triggerName, this.getDialect());
+            // 不带库名的 SHOW CREATE TRIGGER 依赖连接的默认库，连接没选库时直接报 No database selected
+            //            String sql = StringUtil.isBlank(dbName)
+            //                    ? "SHOW CREATE TRIGGER " + DBUtil.wrap(triggerName, this.getDialect())
+            //                    : "SHOW CREATE TRIGGER " + DBUtil.wrap(dbName, triggerName, this.getDialect());
+            String sql = "SHOW CREATE TRIGGER " + DBUtil.wrap(dbName, triggerName, this.getDialect());
             this.printSql(sql);
             Statement statement = connection.createStatement();
             // 执行SQL查询并获取结果集
@@ -2768,13 +2774,13 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         return Collections.emptyList();
     }
 
-//    /**
-//     * 单作用域入口，按方言归属到库或模式。
-//     * 删除函数
-//     *
-//     * @param dbName   数据库名称
-//     * @param function 函数
-//     */
+    //    /**
+    //     * 单作用域入口，按方言归属到库或模式。
+    //     * 删除函数
+    //     *
+    //     * @param dbName   数据库名称
+    //     * @param function 函数
+    //     */
     // public MysqlFunction selectFunction(String dbName, String functionName) {
     //     try {
     //         String sql = """

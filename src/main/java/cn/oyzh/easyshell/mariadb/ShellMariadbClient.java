@@ -1,12 +1,5 @@
 package cn.oyzh.easyshell.mariadb;
 
-import cn.oyzh.fx.db.DBDatabase;
-import cn.oyzh.fx.db.check.DBChecks;
-import cn.oyzh.fx.db.table.DBTable;
-import cn.oyzh.fx.db.trigger.DBTrigger;
-import cn.oyzh.fx.db.foreignKey.DBForeignKeys;
-import cn.oyzh.fx.db.index.DBIndexs;
-import cn.oyzh.fx.db.trigger.DBTriggers;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
@@ -21,14 +14,8 @@ import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.internal.ShellConnState;
-import cn.oyzh.easyshell.mariadb.object.MariadbCheck;
-import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
-import cn.oyzh.fx.db.column.DBColumn;
-import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.easyshell.mariadb.object.MariadbDatabase;
 import cn.oyzh.easyshell.mariadb.event.MariadbEvent;
-import cn.oyzh.easyshell.mariadb.object.MariadbForeignKey;
-import cn.oyzh.easyshell.mariadb.object.MariadbFunction;
+import cn.oyzh.easyshell.mariadb.generator.event.MariadbEventSqlGenerator;
 import cn.oyzh.easyshell.mariadb.generator.function.MariadbFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.mariadb.generator.function.MariadbFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.mariadb.generator.procedure.MariadbProcedureAlertSqlGenerator;
@@ -37,6 +24,11 @@ import cn.oyzh.easyshell.mariadb.generator.table.MariadbTableAlertSqlGenerator;
 import cn.oyzh.easyshell.mariadb.generator.table.MariadbTableCreateSqlGenerator;
 import cn.oyzh.easyshell.mariadb.generator.view.MariadbViewAlertSqlGenerator;
 import cn.oyzh.easyshell.mariadb.generator.view.MariadbViewCreateSqlGenerator;
+import cn.oyzh.easyshell.mariadb.object.MariadbCheck;
+import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
+import cn.oyzh.easyshell.mariadb.object.MariadbDatabase;
+import cn.oyzh.easyshell.mariadb.object.MariadbForeignKey;
+import cn.oyzh.easyshell.mariadb.object.MariadbFunction;
 import cn.oyzh.easyshell.mariadb.object.MariadbIndex;
 import cn.oyzh.easyshell.mariadb.object.MariadbProcedure;
 import cn.oyzh.easyshell.mariadb.object.MariadbRecord;
@@ -51,46 +43,61 @@ import cn.oyzh.easyshell.util.db.ShellDBProxyTunnel;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbDataUtil;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbUtil;
 import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.fx.db.DBDatabase;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.routine.DBFunction;
+import cn.oyzh.fx.db.DBException;
 import cn.oyzh.fx.db.DBFeature;
-import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.DBName;
-import cn.oyzh.fx.db.routine.DBProcedure;
-import cn.oyzh.fx.db.view.DBView;
+import cn.oyzh.fx.db.check.DBChecks;
+import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.conn.DBConnConfig;
 import cn.oyzh.fx.db.conn.DBConnManager;
+import cn.oyzh.fx.db.event.DBEvent;
+import cn.oyzh.fx.db.foreignKey.DBForeignKeys;
+import cn.oyzh.fx.db.index.DBIndex;
+import cn.oyzh.fx.db.index.DBIndexColumn;
+import cn.oyzh.fx.db.index.DBIndexs;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.param.DBCheckSelectParam;
+import cn.oyzh.fx.db.param.DBCloneParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBEventAlertParam;
+import cn.oyzh.fx.db.param.DBEventCreateParam;
+import cn.oyzh.fx.db.param.DBEventSelectParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.param.DBFunctionSelectParam;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
+import cn.oyzh.fx.db.param.DBProcedureAlertParam;
 import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 import cn.oyzh.fx.db.param.DBProcedureSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
+import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
+import cn.oyzh.fx.db.param.DBRenameParam;
+import cn.oyzh.fx.db.param.DBRoutineParamSelectParam;
 import cn.oyzh.fx.db.param.DBSequenceAlertParam;
-import cn.oyzh.fx.db.param.DBProcedureAlertParam;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.fx.db.param.DBTableSelectParam;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBViewAlertParam;
-import cn.oyzh.fx.db.param.DBViewSelectParam;
-import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBViewCreateParam;
-import cn.oyzh.fx.db.param.DBRenameParam;
-import cn.oyzh.fx.db.param.DBCloneParam;
-import cn.oyzh.fx.db.param.DBRoutineParamSelectParam;
+import cn.oyzh.fx.db.param.DBViewSelectParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.record.DBRecordFilter;
+import cn.oyzh.fx.db.routine.DBFunction;
+import cn.oyzh.fx.db.routine.DBProcedure;
 import cn.oyzh.fx.db.sql.DBSqlParser;
+import cn.oyzh.fx.db.table.DBTable;
+import cn.oyzh.fx.db.trigger.DBTrigger;
+import cn.oyzh.fx.db.trigger.DBTriggers;
 import cn.oyzh.fx.db.util.DBUtil;
+import cn.oyzh.fx.db.view.DBView;
 import cn.oyzh.ssh.domain.SSHConnect;
 import cn.oyzh.ssh.jump.SSHJumpForwarder;
 import javafx.beans.property.ObjectProperty;
@@ -114,13 +121,6 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import cn.oyzh.fx.db.event.DBEvent;
-import cn.oyzh.fx.db.index.DBIndex;
-import cn.oyzh.fx.db.DBException;
-import cn.oyzh.fx.db.param.DBEventAlertParam;
-import cn.oyzh.fx.db.param.DBEventCreateParam;
-import cn.oyzh.easyshell.mariadb.generator.event.MariadbEventSqlGenerator;
-import cn.oyzh.fx.db.param.DBEventSelectParam;
 
 /**
  * MariaDB数据库客户端封装，提供数据库连接、表/视图/函数/过程/事件/触发器等对象的CRUD操作，
@@ -563,8 +563,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
 
     @Override
     public MariadbTable selectTable(DBTableSelectParam entry) {
-            String dbName = entry.getDbName();
-            String tableName = entry.getTableName();
+        String dbName = entry.getDbName();
+        String tableName = entry.getTableName();
         try {
             MariadbTable table = new MariadbTable();
             table.setDbName(dbName);
@@ -648,8 +648,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
 
     @Override
     public List<MariadbTable> selectTables(DBTableSelectParam entry) {
-            String dbName = entry.getDbName();
-            String tableNameFilter = entry.getTableName();
+        String dbName = entry.getDbName();
+        String tableNameFilter = entry.getTableName();
         try {
             List<MariadbTable> tables = new ArrayList<>();
             Connection connection = this.connection(dbName, null);
@@ -1128,27 +1128,27 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     //     }
     // }
 
-//    /**
-//     * 查询视图
-//     *
-//     * @param database 库名称
-//     * @param schema   模式名称
-//     * @param viewName 视图名称
-//     * @return 结果
-//     */
-//    public MariadbView selectViewSimple(String database, String schema, String viewName) {
-//        String dbName = this.scopeOf(database, schema);
-//        DBViewSelectParam param = new DBViewSelectParam(dbName, null, viewName);
-//        param.setFull(false);
-//        param.setDbName(dbName);
-//        param.setViewName(viewName);
-//        return this.selectView(param);
-//    }
+    //    /**
+    //     * 查询视图
+    //     *
+    //     * @param database 库名称
+    //     * @param schema   模式名称
+    //     * @param viewName 视图名称
+    //     * @return 结果
+    //     */
+    //    public MariadbView selectViewSimple(String database, String schema, String viewName) {
+    //        String dbName = this.scopeOf(database, schema);
+    //        DBViewSelectParam param = new DBViewSelectParam(dbName, null, viewName);
+    //        param.setFull(false);
+    //        param.setDbName(dbName);
+    //        param.setViewName(viewName);
+    //        return this.selectView(param);
+    //    }
 
     @Override
     public MariadbView selectView(DBViewSelectParam entry) {
-            String dbName = entry.getDbName();
-            String viewName = entry.getViewName();
+        String dbName = entry.getDbName();
+        String viewName = entry.getViewName();
         try {
             String sql = """
                     SELECT
@@ -1234,25 +1234,25 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         }
     }
 
-//    /**
-//     * 查询视图列表
-//     *
-//     * @param database 库名称
-//     * @param schema   模式名称
-//     * @return 结果
-//     */
-//    public List<MariadbView> selectViewsSimple(String database, String schema) {
-//        String dbName = this.scopeOf(database, schema);
-//        DBViewSelectParam param = new DBViewSelectParam(dbName, null, null);
-//        param.setFull(false);
-//        param.setDbName(dbName);
-//        return this.selectViews(param);
-//    }
+    //    /**
+    //     * 查询视图列表
+    //     *
+    //     * @param database 库名称
+    //     * @param schema   模式名称
+    //     * @return 结果
+    //     */
+    //    public List<MariadbView> selectViewsSimple(String database, String schema) {
+    //        String dbName = this.scopeOf(database, schema);
+    //        DBViewSelectParam param = new DBViewSelectParam(dbName, null, null);
+    //        param.setFull(false);
+    //        param.setDbName(dbName);
+    //        return this.selectViews(param);
+    //    }
 
     @Override
     public List<MariadbView> selectViews(DBViewSelectParam entry) {
-            String dbName = entry.getDbName();
-            String viewNameFilter = entry.getViewName();
+        String dbName = entry.getDbName();
+        String viewNameFilter = entry.getViewName();
         try {
             List<MariadbView> list = new ArrayList<>();
             StringBuilder sql = new StringBuilder("""
@@ -2354,6 +2354,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                 String tableName = resultSet.getString("EVENT_OBJECT_TABLE");
                 String manipulation = resultSet.getString("EVENT_MANIPULATION");
                 String actionStatement = resultSet.getString("ACTION_STATEMENT");
+                // 触发器在库级别命名，后续查询定义、删除都要靠这个库名，缺了会报 No database selected
+                trigger.setDbName(dbName);
                 trigger.setName(name);
                 trigger.setTableName(tableName);
                 trigger.setDefinition(actionStatement);
@@ -2403,7 +2405,6 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         }
     }
     */
-
     @Override
     public void dropTrigger(DBTrigger trigger) {
         String database = trigger.getDbName();
@@ -2422,7 +2423,11 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         String dbName = this.scopeOf(database, schema);
         try {
             Connection connection = this.connection(database, schema);
-            String sql = "SHOW CREATE TRIGGER " + DBUtil.wrap(triggerName, this.getDialect());
+            // 不带库名的 SHOW CREATE TRIGGER 依赖连接的默认库，连接没选库时直接报 No database selected
+            //            String sql = StringUtil.isBlank(dbName)
+            //                    ? "SHOW CREATE TRIGGER " + DBUtil.wrap(triggerName, this.getDialect())
+            //                    : "SHOW CREATE TRIGGER " + DBUtil.wrap(dbName, triggerName, this.getDialect());
+            String sql = "SHOW CREATE TRIGGER " + DBUtil.wrap(dbName, triggerName, this.getDialect());
             this.printSql(sql);
             Statement statement = connection.createStatement();
             // 执行SQL查询并获取结果集
@@ -2451,8 +2456,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
 
     @Override
     public MariadbFunction selectFunction(DBFunctionSelectParam entry) {
-            String dbName = entry.getDbName();
-            String functionName = entry.getFunctionName();
+        String dbName = entry.getDbName();
+        String functionName = entry.getFunctionName();
         try {
             String sql = """
                     SELECT
@@ -2512,8 +2517,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
 
     @Override
     public List<MariadbFunction> selectFunctions(DBFunctionSelectParam entry) {
-            String dbName = entry.getDbName();
-            String functionName = entry.getFunctionName();
+        String dbName = entry.getDbName();
+        String functionName = entry.getFunctionName();
         try {
             List<MariadbFunction> list = new ArrayList<>();
             StringBuilder sql = new StringBuilder("""
@@ -2751,7 +2756,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         return Collections.emptyList();
     }
 
-        // public MariadbFunction selectFunction(String dbName, String functionName) {
+    // public MariadbFunction selectFunction(String dbName, String functionName) {
     //     try {
     //         String sql = """
     //                 SELECT
@@ -3083,27 +3088,27 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         return size;
     }
 
-//    /**
-//     * 单作用域入口，按方言归属到库或模式。
-//     * 执行SQL语句
-//     *
-//     * @param dbName 数据库名称
-//     * @param sql    SQL语句
-//     * @return 执行结果
-//     */
-//    public DBQueryResults<ShellMariadbExecuteResult> executeSql(String dbName, String sql) {
-//        return this.executeSql(dbName, null, sql);
-//    }
+    //    /**
+    //     * 单作用域入口，按方言归属到库或模式。
+    //     * 执行SQL语句
+    //     *
+    //     * @param dbName 数据库名称
+    //     * @param sql    SQL语句
+    //     * @return 执行结果
+    //     */
+    //    public DBQueryResults<ShellMariadbExecuteResult> executeSql(String dbName, String sql) {
+    //        return this.executeSql(dbName, null, sql);
+    //    }
 
-//    /**
-//     * 执行SQL语句
-//     *
-//     * @param sql SQL语句
-//     * @return 执行结果
-//     */
-//    public DBQueryResults<ShellMariadbExecuteResult> executeSql(String sql) {
-//        return this.executeSql(null, sql);
-//    }
+    //    /**
+    //     * 执行SQL语句
+    //     *
+    //     * @param sql SQL语句
+    //     * @return 执行结果
+    //     */
+    //    public DBQueryResults<ShellMariadbExecuteResult> executeSql(String sql) {
+    //        return this.executeSql(null, sql);
+    //    }
 
     @Override
     public int procedureSize(String database, String schema) {
@@ -3462,16 +3467,16 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
 
     // ===== SQL 执行 =====
 
-//    /**
-//     * 单作用域入口，按方言归属到库或模式。
-//     * 简单执行sql
-//     *
-//     * @param dbName 数据库名称
-//     * @param sql    sql
-//     */
-//    public void executeSqlSimple(String dbName, String sql) {
-//        this.executeSqlSimple(dbName, null, sql);
-//    }
+    //    /**
+    //     * 单作用域入口，按方言归属到库或模式。
+    //     * 简单执行sql
+    //     *
+    //     * @param dbName 数据库名称
+    //     * @param sql    sql
+    //     */
+    //    public void executeSqlSimple(String dbName, String sql) {
+    //        this.executeSqlSimple(dbName, null, sql);
+    //    }
 
     @Override
     public int insertBatch(String database, String schema, List<String> sqlList, boolean newConnection) {
@@ -3644,15 +3649,15 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         return result.replace("``", "`");
     }
 
-//    @Override
-//    public boolean isSupportCheckFeature() {
-//        return this.isSupportFeature(DBFeature.CHECK);
-//    }
+    //    @Override
+    //    public boolean isSupportCheckFeature() {
+    //        return this.isSupportFeature(DBFeature.CHECK);
+    //    }
 
-//    @Override
-//    public boolean isSupportEventFeature() {
-//        return this.isSupportFeature(DBFeature.EVENT);
-//    }
+    //    @Override
+    //    public boolean isSupportEventFeature() {
+    //        return this.isSupportFeature(DBFeature.EVENT);
+    //    }
 
     @Override
     public Long getGeneratedKeys(Statement statement) throws Exception {
@@ -4099,87 +4104,87 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         }
     }
 
-// SQL 生成已移至 MariadbEventSqlGenerator；原文按项目约定保留待清理。
-//    @Override
-//    public String eventDefinitionSql(String action, DBEventCreateParam<?> param) {
-//        DBDialect dialect = this.getDialect();
-//        DBEvent event = param.event();
-//        String dbName = param.getDbName() == null ? event.getDbName() : param.getDbName();
-//        StringBuilder sql = new StringBuilder(action);
-//        if (StringUtil.isNotBlank(event.getDefiner())) {
-//            sql.append(" DEFINER = ").append(event.getDefiner());
-//        }
-//        sql.append(" EVENT ").append(DBUtil.wrap(dbName, event.getName(), dialect));
-//        sql.append("\nON SCHEDULE ");
-//        if (event.isOnTimeType()) {
-//            sql.append("AT ").append(event.executeAt(dialect));
-//            sql.append(this.eventIntervalClause(event.getIntervalValue(), event.getIntervalField()));
-//        } else {
-//            sql.append("\nEVERY '").append(event.getIntervalValue()).append("' ").append(event.getIntervalField());
-//            if (event.getStarts() != null) {
-//                sql.append(" STARTS ").append(event.starts(dialect));
-//                sql.append(this.eventIntervalClause(event.getStartIntervalValue(), event.getStartIntervalField()));
-//            }
-//            if (event.getEnds() != null) {
-//                sql.append(" ENDS ").append(event.ends(dialect));
-//                sql.append(this.eventIntervalClause(event.getEndIntervalValue(), event.getEndIntervalField()));
-//            }
-//        }
-//        if (event.getOnCompletion() != null) {
-//            sql.append(" \nON COMPLETION ").append(event.getOnCompletion());
-//        }
-//        String status = this.eventStatusClause(event);
-//        if (status != null) {
-//            sql.append(" \n").append(status);
-//        }
-//        if (event.getComment() != null) {
-//            sql.append(" \nCOMMENT ").append(DBUtil.wrapData(event.getComment(), dialect));
-//        }
-//        if (event.getDefinition() != null) {
-//            sql.append(" \nDO ").append(event.getDefinition());
-//        }
-//        return sql.toString();
-//    }
+    // SQL 生成已移至 MariadbEventSqlGenerator；原文按项目约定保留待清理。
+    //    @Override
+    //    public String eventDefinitionSql(String action, DBEventCreateParam<?> param) {
+    //        DBDialect dialect = this.getDialect();
+    //        DBEvent event = param.event();
+    //        String dbName = param.getDbName() == null ? event.getDbName() : param.getDbName();
+    //        StringBuilder sql = new StringBuilder(action);
+    //        if (StringUtil.isNotBlank(event.getDefiner())) {
+    //            sql.append(" DEFINER = ").append(event.getDefiner());
+    //        }
+    //        sql.append(" EVENT ").append(DBUtil.wrap(dbName, event.getName(), dialect));
+    //        sql.append("\nON SCHEDULE ");
+    //        if (event.isOnTimeType()) {
+    //            sql.append("AT ").append(event.executeAt(dialect));
+    //            sql.append(this.eventIntervalClause(event.getIntervalValue(), event.getIntervalField()));
+    //        } else {
+    //            sql.append("\nEVERY '").append(event.getIntervalValue()).append("' ").append(event.getIntervalField());
+    //            if (event.getStarts() != null) {
+    //                sql.append(" STARTS ").append(event.starts(dialect));
+    //                sql.append(this.eventIntervalClause(event.getStartIntervalValue(), event.getStartIntervalField()));
+    //            }
+    //            if (event.getEnds() != null) {
+    //                sql.append(" ENDS ").append(event.ends(dialect));
+    //                sql.append(this.eventIntervalClause(event.getEndIntervalValue(), event.getEndIntervalField()));
+    //            }
+    //        }
+    //        if (event.getOnCompletion() != null) {
+    //            sql.append(" \nON COMPLETION ").append(event.getOnCompletion());
+    //        }
+    //        String status = this.eventStatusClause(event);
+    //        if (status != null) {
+    //            sql.append(" \n").append(status);
+    //        }
+    //        if (event.getComment() != null) {
+    //            sql.append(" \nCOMMENT ").append(DBUtil.wrapData(event.getComment(), dialect));
+    //        }
+    //        if (event.getDefinition() != null) {
+    //            sql.append(" \nDO ").append(event.getDefinition());
+    //        }
+    //        return sql.toString();
+    //    }
 
-// SQL 生成已移至 MariadbEventSqlGenerator；原文按项目约定保留待清理。
-//    @Override
-//    public String eventIntervalClause(Integer value, String field) {
-//        if (value == null || value <= 0 || StringUtil.isBlank(field)) {
-//            return "";
-//        }
-//        return " + INTERVAL '" + value + "' " + field;
-//    }
+    // SQL 生成已移至 MariadbEventSqlGenerator；原文按项目约定保留待清理。
+    //    @Override
+    //    public String eventIntervalClause(Integer value, String field) {
+    //        if (value == null || value <= 0 || StringUtil.isBlank(field)) {
+    //            return "";
+    //        }
+    //        return " + INTERVAL '" + value + "' " + field;
+    //    }
 
-// SQL 生成已移至 MariadbEventSqlGenerator；原文按项目约定保留待清理。
-//    @Override
-//    public String eventStatusClause(DBEvent event) {
-//        String status = event.getEventStatus();
-//        if (StringUtil.isBlank(status)) {
-//            return null;
-//        }
-//        if (StringUtil.equalsIgnoreCase(status, "ENABLED")) {
-//            return "ENABLE";
-//        }
-//        if (StringUtil.equalsIgnoreCase(status, "DISABLED")) {
-//            return "DISABLE";
-//        }
-//        if (StringUtil.containsIgnoreCase(status, "SLAVE")) {
-//            return "DISABLE ON SLAVE";
-//        }
-//        return status.toUpperCase();
-//    }
+    // SQL 生成已移至 MariadbEventSqlGenerator；原文按项目约定保留待清理。
+    //    @Override
+    //    public String eventStatusClause(DBEvent event) {
+    //        String status = event.getEventStatus();
+    //        if (StringUtil.isBlank(status)) {
+    //            return null;
+    //        }
+    //        if (StringUtil.equalsIgnoreCase(status, "ENABLED")) {
+    //            return "ENABLE";
+    //        }
+    //        if (StringUtil.equalsIgnoreCase(status, "DISABLED")) {
+    //            return "DISABLE";
+    //        }
+    //        if (StringUtil.containsIgnoreCase(status, "SLAVE")) {
+    //            return "DISABLE ON SLAVE";
+    //        }
+    //        return status.toUpperCase();
+    //    }
 
-// SQL 生成已移至 MariadbEventSqlGenerator；原文按项目约定保留待清理。
-//    @Override
-//    public String eventCreateSql(DBEventCreateParam<?> param) {
-//        return this.eventDefinitionSql("CREATE", param);
-//    }
+    // SQL 生成已移至 MariadbEventSqlGenerator；原文按项目约定保留待清理。
+    //    @Override
+    //    public String eventCreateSql(DBEventCreateParam<?> param) {
+    //        return this.eventDefinitionSql("CREATE", param);
+    //    }
 
-// SQL 生成已移至 MariadbEventSqlGenerator；原文按项目约定保留待清理。
-//    @Override
-//    public String eventAlertSql(DBEventAlertParam<?> param) {
-//        return this.eventDefinitionSql("ALTER", param);
-//    }
+    // SQL 生成已移至 MariadbEventSqlGenerator；原文按项目约定保留待清理。
+    //    @Override
+    //    public String eventAlertSql(DBEventAlertParam<?> param) {
+    //        return this.eventDefinitionSql("ALTER", param);
+    //    }
 
     @Override
     public void createEvent(DBEventCreateParam<?> param) {

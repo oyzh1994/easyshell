@@ -60,6 +60,8 @@ public class ShellDBTriggerTreeItem extends RichTreeItem<ShellDBTriggerTreeItemV
     public ShellDBTriggerTreeItem(DBTrigger trigger, RichTreeView treeView, ShellTriggerTarget target) {
         super(treeView);
         super.setFilterable(true);
+        // 触发器对象来自 selectTriggers，只带名称与所属表，进树时补齐库/模式
+        target.applyTriggerScope(trigger);
         this.value = trigger;
         this.target = target;
         this.setValue(new ShellDBTriggerTreeItemValue(this));
