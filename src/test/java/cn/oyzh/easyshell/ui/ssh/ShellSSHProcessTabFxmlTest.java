@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.ui.ssh;
 
 import cn.oyzh.easyshell.fx.process.ShellProcessInfoTableView;
-import cn.oyzh.easyshell.tabs.ssh.ShellSSHProcessTabController;
+import cn.oyzh.easyshell.ssh.tabs.ShellSSHProcessTabController;
 import cn.oyzh.fx.plus.controls.table.FXTableColumn;
 import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
@@ -49,7 +49,7 @@ public class ShellSSHProcessTabFxmlTest {
         CountDownLatch done = new CountDownLatch(1);
         Platform.runLater(() -> {
             try {
-                FXMLResult result = FXMLLoaderExt.loadFromUrl("/tabs/ssh/shellSSHProcessTab.fxml");
+                FXMLResult result = FXMLLoaderExt.loadFromUrl("/ssh/tabs/shellSSHProcessTab.fxml");
                 assertNotNull(result.getNode());
                 ShellSSHProcessTabController controller =
                         (ShellSSHProcessTabController) result.getController();

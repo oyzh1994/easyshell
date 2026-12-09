@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.domain.ShellGroup;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.fx.ShellOsTypeComboBox;
 import cn.oyzh.easyshell.fx.key.ShellKeyComboBox;
-import cn.oyzh.easyshell.fx.ssh.ShellSSHAuthTypeComboBox;
+import cn.oyzh.easyshell.ssh.fx.ShellSSHAuthTypeComboBox;
 import cn.oyzh.easyshell.fx.term.ShellTermBackspaceTypeCombobox;
 import cn.oyzh.easyshell.fx.term.ShellTermTypeComboBox;
 import cn.oyzh.easyshell.internal.ShellPrototype;

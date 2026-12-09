@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.ui.ssh;
 
-import cn.oyzh.easyshell.fx.ssh.ShellServerMonitorPane;
+import cn.oyzh.easyshell.ssh.fx.ShellServerMonitorPane;
 import cn.oyzh.easyshell.ssh.server.ShellServerMonitor;
-import cn.oyzh.easyshell.tabs.ssh.ShellSSHEffTabController;
+import cn.oyzh.easyshell.ssh.tabs.ShellSSHEffTabController;
 import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
 import cn.oyzh.fx.plus.font.FontAdapter;
@@ -61,7 +61,7 @@ public class ShellSSHEffTabFxmlTest {
         CountDownLatch done = new CountDownLatch(1);
         Platform.runLater(() -> {
             try {
-                FXMLResult result = FXMLLoaderExt.loadFromUrl("/tabs/ssh/shellSSHEffTab.fxml");
+                FXMLResult result = FXMLLoaderExt.loadFromUrl("/ssh/tabs/shellSSHEffTab.fxml");
                 assertNotNull(result.getNode());
                 ShellSSHEffTabController controller =
                         (ShellSSHEffTabController) result.getController();

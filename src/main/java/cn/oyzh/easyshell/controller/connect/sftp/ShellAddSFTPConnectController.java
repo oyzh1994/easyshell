@@ -12,7 +12,7 @@ import cn.oyzh.easyshell.fx.jump.ShellJumpTableView;
 import cn.oyzh.easyshell.fx.key.ShellKeyComboBox;
 import cn.oyzh.easyshell.fx.proxy.ShellProxyAuthTypeComboBox;
 import cn.oyzh.easyshell.fx.proxy.ShellProxyProtocolComboBox;
-import cn.oyzh.easyshell.fx.ssh.ShellSSHAuthTypeComboBox;
+import cn.oyzh.easyshell.ssh.fx.ShellSSHAuthTypeComboBox;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.store.ShellConnectStore;
 import cn.oyzh.easyshell.ssh.ShellSSHUtil;

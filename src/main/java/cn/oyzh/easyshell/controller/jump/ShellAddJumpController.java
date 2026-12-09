@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellJumpConfig;
 import cn.oyzh.easyshell.domain.ShellKey;
 import cn.oyzh.easyshell.fx.key.ShellKeyComboBox;
-import cn.oyzh.easyshell.fx.ssh.ShellSSHAuthTypeComboBox;
+import cn.oyzh.easyshell.ssh.fx.ShellSSHAuthTypeComboBox;
 import cn.oyzh.easyshell.util.ShellConnectUtil;
 import cn.oyzh.fx.gui.text.field.ChooseFileTextField;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;

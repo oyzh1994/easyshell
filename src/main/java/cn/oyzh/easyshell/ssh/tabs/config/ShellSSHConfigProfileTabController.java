@@ -1,0 +1,36 @@
+package cn.oyzh.easyshell.ssh.tabs.config;
+
+import cn.oyzh.easyshell.ssh.exec.ShellSSHExec;
+import cn.oyzh.fx.plus.controls.tab.FXTab;
+import javafx.fxml.FXML;
+
+/**
+ * profile信息
+ *
+ * @author oyzh
+ * @since 2025-03-18
+ */
+public class ShellSSHConfigProfileTabController extends ShellSSHBaseConfigTabController {
+
+    /**
+     * 根节点
+     */
+    @FXML
+    private FXTab profile;
+
+    @Override
+    protected FXTab contentTab() {
+        return this.profile;
+    }
+
+    @Override
+    protected String filePath() {
+        return "/etc/profile";
+    }
+
+    @Override
+    protected String fileContent() {
+        ShellSSHExec exec = this.client().sshExec();
+        return exec.cat_profile();
+    }
+}
