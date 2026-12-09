@@ -105,6 +105,8 @@ public class ShellSqliteFunctionDesignTabController extends RichTabController {
      */
     private void doInit(SQLiteFunction function, ShellSqliteRootTreeItem dbItem) {
         this.dbItem = dbItem;
+        // 补全需要连接的库/模式上下文，否则候选里只有关键字、搜不到表
+        this.definition.bindCompletion(dbItem);
         this.client = dbItem.client();
         this.function = function == null ? new SQLiteFunction() : function;
         this.originalName = function == null ? null : function.getName();

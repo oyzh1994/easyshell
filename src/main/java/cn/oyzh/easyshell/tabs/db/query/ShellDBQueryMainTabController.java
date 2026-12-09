@@ -118,7 +118,7 @@ public class ShellDBQueryMainTabController extends RichTabController {
         this.queryArea = target.newQueryEditor();
         this.queryArea.setDialect(target.getDialect());
         FlexUtil.flexWidth(this.queryArea, "100%");
-        this.splitPane.getItems().add(0, this.queryArea);
+        this.splitPane.addChild(0, this.queryArea);
         this.queryArea.setOnKeyPressed(this::queryKeyPressed);
         this.showNode(0);
         this.queryArea.text(query.getContent());

@@ -7,6 +7,7 @@ import cn.oyzh.easyshell.fx.ShellDataEditor;
 import cn.oyzh.easyshell.h2.generator.function.H2FunctionSqlGenerator;
 import cn.oyzh.easyshell.h2.object.H2Routine;
 import cn.oyzh.easyshell.query.h2.ShellH2QueryEditor;
+import cn.oyzh.easyshell.query.h2.ShellH2QueryUtil;
 import cn.oyzh.easyshell.trees.h2.function.H2RoutineKind;
 import cn.oyzh.easyshell.trees.h2.function.ShellH2RoutinesTreeItem;
 import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
@@ -61,6 +62,8 @@ public class ShellH2FunctionDesignTabController extends RichTabController {
      */
     public void init(H2Routine function, ShellH2RoutinesTreeItem group) {
         this.group = group;
+        // 补全需要连接的上下文，否则候选里只有关键字、搜不到表
+        ShellH2QueryUtil.bindCompletion(this.source, group.client());
         this.function = function == null ? new H2Routine() : function;
         this.function.setSchema(group.schema());
         this.function.setType(group.kind().name());

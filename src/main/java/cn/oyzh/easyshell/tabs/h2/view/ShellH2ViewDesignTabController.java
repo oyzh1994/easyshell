@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.tabs.h2.view;
 import cn.oyzh.easyshell.event.db.view.ShellDBViewEventUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.query.h2.ShellH2QueryEditor;
+import cn.oyzh.easyshell.query.h2.ShellH2QueryUtil;
 import cn.oyzh.easyshell.h2.generator.view.H2ViewCreateSqlGenerator;
 import cn.oyzh.easyshell.h2.object.H2View;
 import cn.oyzh.easyshell.h2.ShellH2Client;
@@ -59,6 +60,8 @@ public class ShellH2ViewDesignTabController extends RichTabController {
     public void init(H2View view, ShellH2SchemaTreeItem dbItem) {
         this.dbItem = dbItem;
         this.client = dbItem.client();
+        // 补全需要连接的上下文，否则候选里只有关键字、搜不到表
+        ShellH2QueryUtil.bindCompletion(this.definition, this.client);
         this.schema = view == null
                 ? this.client.schema()
                 : StringUtil.blankToDefault(view.getSchema(),

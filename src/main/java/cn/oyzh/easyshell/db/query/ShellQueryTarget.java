@@ -51,6 +51,18 @@ public interface ShellQueryTarget {
     String scope();
 
     /**
+     * 获取补全索引作用域
+     * <p>
+     * 与 {@link #scope()} 的差别在于分层方言：补全索引按「库.模式」组合作键，
+     * 而树节点范围可能只有模式名。默认与 {@link #scope()} 一致。
+     *
+     * @return 补全索引作用域
+     */
+    default String indexScope() {
+        return this.scope();
+    }
+
+    /**
      * 获取执行结果范围（模式名或数据库名）。
      *
      * @param result 执行结果

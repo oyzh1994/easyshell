@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.tabs.mysql.procedure;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.query.ShellQueryEditor;
 import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.fx.mysql.routine.ShellMysqlCharacteristicCombobox;
 import cn.oyzh.easyshell.mysql.generator.procedure.MysqlProcedureAlertSqlGenerator;
@@ -138,6 +139,10 @@ public class ShellMysqlProcedureDesignTabController extends RichTabController {
         // 初始化安全类型下拉选项
         this.securityType.init(DBDialect.MYSQL);
         this.dbItem = dbItem;
+        // 补全需要连接的库/模式上下文，否则候选里只有关键字、搜不到表
+        if (this.definition instanceof ShellQueryEditor editor) {
+            editor.bindCompletion(dbItem);
+        }
         this.procedure = procedure;
         // 更新新数据标志位
         this.newData = procedure.isNew();

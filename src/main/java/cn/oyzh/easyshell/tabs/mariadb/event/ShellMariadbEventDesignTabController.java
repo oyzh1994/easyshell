@@ -255,6 +255,8 @@ public class ShellMariadbEventDesignTabController extends RichTabController {
      */
     public void init(MariadbEvent event, ShellMariadbDatabaseTreeItem dbItem) {
         this.dbItem = dbItem;
+        // 补全需要连接的库/模式上下文，否则候选里只有关键字、搜不到表
+        this.definition.bindCompletion(dbItem);
         this.event = event;
         // 更新新数据标志位
         this.newData = event.isNew();

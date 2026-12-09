@@ -151,6 +151,8 @@ public class ShellMariadbViewDesignTabController extends RichTabController {
         // 初始化安全类型下拉选项
         this.securityType.init(DBDialect.MARIADB);
         this.dbItem = dbItem;
+        // 补全需要连接的库/模式上下文，否则候选里只有关键字、搜不到表
+        this.definition.bindCompletion(dbItem);
         this.view = view;
         // 更新新数据标志位
         this.newData = this.view.isNew();

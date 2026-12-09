@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.tabs.oracle.function;
 
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.query.ShellQueryEditor;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.oracle.object.OracleFunction;
 import cn.oyzh.easyshell.oracle.generator.function.OracleFunctionAlertSqlGenerator;
@@ -174,6 +175,10 @@ public class ShellOracleFunctionDesignTabController extends RichTabController {
         // 初始化安全类型下拉选项
         this.securityType.init(DBDialect.ORACLE);
         this.dbItem = dbItem;
+        // 补全需要连接的库/模式上下文，否则候选里只有关键字、搜不到表
+        if (this.definition instanceof ShellQueryEditor editor) {
+            editor.bindCompletion(dbItem);
+        }
         this.function = function;
         // 更新新数据标志位
         this.newData = this.function.isNew();

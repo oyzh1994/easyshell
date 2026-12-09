@@ -7,6 +7,7 @@ import cn.oyzh.easyshell.db.query.ShellQueryIndexes;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.object.H2Table;
 import cn.oyzh.easyshell.h2.object.H2View;
+import cn.oyzh.easyshell.query.ShellQueryEditor;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -93,6 +94,27 @@ public final class ShellH2QueryUtil {
             return;
         }
         updateIndex(client);
+    }
+
+    /**
+     * 为设计页的编辑器绑定补全上下文
+     * <p>
+     * H2 的设计页只持有模式节点，而查询页目标按根节点构造，无法直接转换，
+     * 因此这里按连接直接给出补全索引的激活入口与就绪判断。
+     *
+     * @param editor 查询编辑器
+     * @param client H2客户端
+     */
+    public static void bindCompletion(ShellQueryEditor editor, ShellH2Client client) {
+        if (editor == null || !isAvailable(client)) {
+            return;
+        }
+        editor.bindCompletion(client.iid(), null,
+                () -> activateIndex(client),
+                () -> {
+                    ShellQueryIndex<String, String, String, Object, Object, Object, Object> index = index(client.iid());
+                    return index.isDatabasesLoaded() && index.scopeOf(null).isLoaded();
+                });
     }
 
     /**

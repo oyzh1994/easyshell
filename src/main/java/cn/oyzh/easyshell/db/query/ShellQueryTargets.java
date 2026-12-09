@@ -1306,6 +1306,11 @@ public final class ShellQueryTargets {
         }
 
         @Override
+        public String indexScope() {
+            return this.indexScope;
+        }
+
+        @Override
         public String scope(DBQueryResult result) {
             return this.dialect == DBDialect.MYSQL || this.dialect == DBDialect.MARIADB
                     || this.dialect == DBDialect.H2 || this.dialect == DBDialect.SQLITE
@@ -1319,10 +1324,7 @@ public final class ShellQueryTargets {
             }
             ShellQueryEditor editor = this.editorSupplier.get();
             // 补全索引按连接隔离，编辑器只保存连接标识与作用域，不引用客户端
-            Object infoId = this.infoId();
-            editor.setConnectId(infoId == null ? null : infoId.toString());
-            editor.setScopeName(this.indexScope);
-            editor.setTarget(this);
+            editor.bindCompletion(this);
             return editor;
         }
 

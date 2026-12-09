@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.tabs.db2.function;
 
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.query.ShellQueryEditor;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.db2.object.Db2Function;
 import cn.oyzh.easyshell.db2.generator.function.Db2FunctionAlertSqlGenerator;
@@ -174,6 +175,10 @@ public class ShellDb2FunctionDesignTabController extends RichTabController {
         // 初始化安全类型下拉选项
         this.securityType.init(DBDialect.DB2);
         this.dbItem = dbItem;
+        // 补全需要连接的库/模式上下文，否则候选里只有关键字、搜不到表
+        if (this.definition instanceof ShellQueryEditor editor) {
+            editor.bindCompletion(dbItem);
+        }
         this.function = function;
         // 更新新数据标志位
         this.newData = this.function.isNew();
