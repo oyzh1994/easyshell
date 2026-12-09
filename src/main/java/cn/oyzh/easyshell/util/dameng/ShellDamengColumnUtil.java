@@ -115,17 +115,17 @@ public class ShellDamengColumnUtil {
 
         DBColumnField floatField = new DBColumnField("FLOAT");
         // floatField.supportSize = true;
-        // floatField.supportDigits = true;
+        floatField.supportDigits = true;
         floatField.supportDefaultValue = true;
 
         DBColumnField doubleField = new DBColumnField("DOUBLE");
         // doubleField.supportSize = true;
-        // doubleField.supportDigits = true;
+        doubleField.supportDigits = true;
         doubleField.supportDefaultValue = true;
 
         DBColumnField doublePrecisionField = new DBColumnField("DOUBLE PRECISION");
         // doublePrecisionField.supportSize = true;
-        // doublePrecisionField.supportDigits = true;
+        doublePrecisionField.supportDigits = true;
         doublePrecisionField.supportDefaultValue = true;
 
         DBColumnField decimalField = new DBColumnField("DECIMAL");
