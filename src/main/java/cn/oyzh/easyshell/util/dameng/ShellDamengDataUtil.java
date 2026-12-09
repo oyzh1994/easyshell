@@ -15,6 +15,7 @@ import java.lang.reflect.Field;
 import java.sql.Blob;
 import java.sql.Clob;
 import java.sql.Array;
+import java.sql.PreparedStatement;
 import java.sql.Ref;
 import java.sql.RowId;
 import java.sql.SQLException;
@@ -754,6 +755,28 @@ public class ShellDamengDataUtil {
             return new byte[]{(byte) (bool ? 1 : 0)};
         }
         return value;
+    }
+
+    /**
+     * 绑定记录值到预编译语句。
+     * <p>
+     * 达梦对 {@code RAW/BINARY/VARBINARY} 列不接受长度为 0 的字节数组，
+     * {@code setBytes(index, new byte[0])} 会抛「数据类型不匹配」（非空数组不受影响）；
+     * 而 SQL 字面量路径 {@code parameterizedForSql} 早已把空 byte[] 归一化为 {@code NULL}。
+     * 这里对预编译绑定路径做同样的归一化，避免数据页清空二进制单元格后保存失败，
+     * 并保持两条路径的语义一致。
+     *
+     * @param statement 预编译语句
+     * @param val       值
+     * @param index     参数下标
+     * @throws SQLException 异常
+     */
+    public static void setVal(PreparedStatement statement, Object val, int index) throws SQLException {
+        if (val instanceof byte[] bytes && bytes.length == 0) {
+            DBUtil.setVal(statement, null, index);
+        } else {
+            DBUtil.setVal(statement, val, index);
+        }
     }
 
     /**

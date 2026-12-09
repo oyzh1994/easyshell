@@ -3233,7 +3233,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                         || complexLiteral(param.getRecord(), column) != null) {
                     continue;
                 }
-                DBUtil.setVal(statement, param.getRecord().value(column), index++);
+                ShellDamengDataUtil.setVal(statement, param.getRecord().value(column), index++);
             }
             int count = statement.executeUpdate();
             DamengRecordPrimaryKey primaryKey = (DamengRecordPrimaryKey) param.getPrimaryKey();
@@ -3313,14 +3313,14 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 // 设置值
                 for (String colName : updateColumns) {
                     if (complexLiteral(recordData, colName) == null) {
-                        DBUtil.setVal(statement, recordData.value(colName), index++);
+                        ShellDamengDataUtil.setVal(statement, recordData.value(colName), index++);
                     }
                 }
                 // 设置参数
                 for (String colName : originalColumns) {
                     Object value = originalRecordData.value(colName);
                     if (value != null && complexLiteral(originalRecordData, colName) == null) {
-                        DBUtil.setVal(statement, value, index++);
+                        ShellDamengDataUtil.setVal(statement, value, index++);
                     }
                 }
                 updateCount = DBUtil.executeUpdate(statement);
@@ -3336,11 +3336,11 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 // 设置值
                 for (String colName : updateColumns) {
                     if (complexLiteral(recordData, colName) == null) {
-                        DBUtil.setVal(statement, recordData.value(colName), index++);
+                        ShellDamengDataUtil.setVal(statement, recordData.value(colName), index++);
                     }
                 }
                 // 设置参数
-                DBUtil.setVal(statement, primaryKey.originalData(), index);
+                ShellDamengDataUtil.setVal(statement, primaryKey.originalData(), index);
                 updateCount = DBUtil.executeUpdate(statement);
                 IOUtil.close(statement);
             }
@@ -3427,7 +3427,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 int index = 1;
                 // 设置参数
                 for (String colName : recordData.notNullColumns()) {
-                    DBUtil.setVal(statement, recordData.value(colName), index++);
+                    ShellDamengDataUtil.setVal(statement, recordData.value(colName), index++);
                 }
                 updateCount = DBUtil.executeUpdate(statement);
             } else {
@@ -3437,7 +3437,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 String sql = builder.toString();
                 this.printSql(sql);
                 PreparedStatement statement = connection.prepareStatement(sql);
-                DBUtil.setVal(statement, primaryKey.originalData(), 1);
+                ShellDamengDataUtil.setVal(statement, primaryKey.originalData(), 1);
                 updateCount = DBUtil.executeUpdate(statement);
                 IOUtil.close(statement);
             }
