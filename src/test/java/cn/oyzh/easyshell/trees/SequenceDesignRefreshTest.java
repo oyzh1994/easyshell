@@ -29,8 +29,9 @@ public class SequenceDesignRefreshTest {
             Path controller = dialectDir("tabs", dialect, "sequence", controllerName);
             String fxmlName = Character.toLowerCase(controllerName.charAt(0))
                     + controllerName.substring(1).replace("Controller.java", ".fxml");
-            Path fxml = Path.of("src/main/resources/tabs", dialect, "sequence",
-                    fxmlName);
+            Path fxml = ("mysql".equals(dialect) || "dameng".equals(dialect))
+                    ? Path.of("src/main/resources", dialect, "tabs", "sequence", fxmlName)
+                    : Path.of("src/main/resources/tabs", dialect, "sequence", fxmlName);
 
             String controllerSource = Files.readString(controller);
             String fxmlSource = Files.readString(fxml);
@@ -46,8 +47,8 @@ public class SequenceDesignRefreshTest {
     }
 
     private static Path dialectDir(String layer, String dialect, String... more) {
-        Path base = "mysql".equals(dialect)
-                ? Path.of("src/main/java/cn/oyzh/easyshell/mysql", layer)
+        Path base = ("mysql".equals(dialect) || "dameng".equals(dialect))
+                ? Path.of("src/main/java/cn/oyzh/easyshell", dialect, layer)
                 : Path.of("src/main/java/cn/oyzh/easyshell", layer, dialect);
         Path result = base;
         for (String part : more) {

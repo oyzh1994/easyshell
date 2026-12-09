@@ -3,7 +3,7 @@ import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 
 import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
 import cn.oyzh.easyshell.mysql.object.MysqlColumn;
-import cn.oyzh.easyshell.util.dameng.ShellDamengDataUtil;
+import cn.oyzh.easyshell.dameng.util.ShellDamengDataUtil;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbDataUtil;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbColumnUtil;
 import cn.oyzh.easyshell.mysql.util.ShellMysqlDataUtil;

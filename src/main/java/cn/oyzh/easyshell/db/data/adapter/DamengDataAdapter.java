@@ -2,11 +2,11 @@ package cn.oyzh.easyshell.db.data.adapter;
 
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.object.DamengSchema;
-import cn.oyzh.easyshell.data.dameng.handler.ShellDamengDataDumpHandler;
-import cn.oyzh.easyshell.data.dameng.handler.ShellDamengDataExportHandler;
-import cn.oyzh.easyshell.data.dameng.handler.ShellDamengDataImportHandler;
-import cn.oyzh.easyshell.data.dameng.handler.ShellDamengDataRunSqlFileHandler;
-import cn.oyzh.easyshell.data.dameng.handler.ShellDamengDataTransportHandler;
+import cn.oyzh.easyshell.dameng.data.handler.ShellDamengDataDumpHandler;
+import cn.oyzh.easyshell.dameng.data.handler.ShellDamengDataExportHandler;
+import cn.oyzh.easyshell.dameng.data.handler.ShellDamengDataImportHandler;
+import cn.oyzh.easyshell.dameng.data.handler.ShellDamengDataRunSqlFileHandler;
+import cn.oyzh.easyshell.dameng.data.handler.ShellDamengDataTransportHandler;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilities;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilitiesRegistry;

@@ -393,7 +393,7 @@ public class ShellTriggerSharedTest {
                 cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem.class,
                 cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem.class,
                 cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem.class,
-                cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem.class,
+                cn.oyzh.easyshell.dameng.trees.schema.ShellDamengSchemaTreeItem.class,
                 cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem.class
         );
         for (Class<?> node : nodes) {
@@ -414,7 +414,7 @@ public class ShellTriggerSharedTest {
                 cn.oyzh.easyshell.tabs.mariadb.ShellMariadbTabPane.class,
                 cn.oyzh.easyshell.tabs.postgresql.ShellPostgresqlTabPane.class,
                 cn.oyzh.easyshell.tabs.sqlserver.ShellSqlServerTabPane.class,
-                cn.oyzh.easyshell.tabs.dameng.ShellDamengTabPane.class,
+                cn.oyzh.easyshell.dameng.tabs.ShellDamengTabPane.class,
                 cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTabPane.class
         );
         for (Class<?> pane : panes) {
@@ -475,7 +475,7 @@ public class ShellTriggerSharedTest {
                 cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem.class,
                 cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem.class,
                 cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem.class,
-                cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem.class,
+                cn.oyzh.easyshell.dameng.trees.schema.ShellDamengSchemaTreeItem.class,
                 cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem.class,
                 cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem.class);
         for (Class<?> node : nodes) {
@@ -505,7 +505,7 @@ public class ShellTriggerSharedTest {
                 cn.oyzh.easyshell.tabs.mariadb.ShellMariadbTabPane.class,
                 cn.oyzh.easyshell.tabs.postgresql.ShellPostgresqlTabPane.class,
                 cn.oyzh.easyshell.tabs.sqlserver.ShellSqlServerTabPane.class,
-                cn.oyzh.easyshell.tabs.dameng.ShellDamengTabPane.class,
+                cn.oyzh.easyshell.dameng.tabs.ShellDamengTabPane.class,
                 cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTabPane.class,
                 cn.oyzh.easyshell.tabs.h2.ShellH2TabPane.class);
         for (Class<?> pane : panes) {

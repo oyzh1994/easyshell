@@ -381,7 +381,7 @@ public class ShellTypeSharedTest {
                 cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem.class,
                 cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem.class,
                 cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem.class,
-                cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem.class
+                cn.oyzh.easyshell.dameng.trees.schema.ShellDamengSchemaTreeItem.class
         );
         for (Class<?> node : nodes) {
             assertTrue(node.getSimpleName(), ShellTypeTarget.class.isAssignableFrom(node));
@@ -399,7 +399,7 @@ public class ShellTypeSharedTest {
                 cn.oyzh.easyshell.tabs.oracle.ShellOracleTabPane.class,
                 cn.oyzh.easyshell.tabs.postgresql.ShellPostgresqlTabPane.class,
                 cn.oyzh.easyshell.tabs.sqlserver.ShellSqlServerTabPane.class,
-                cn.oyzh.easyshell.tabs.dameng.ShellDamengTabPane.class
+                cn.oyzh.easyshell.dameng.tabs.ShellDamengTabPane.class
         );
         for (Class<?> pane : panes) {
             assertNotNull(pane.getSimpleName(),
@@ -456,7 +456,7 @@ public class ShellTypeSharedTest {
                 cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem.class,
                 cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem.class,
                 cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem.class,
-                cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem.class);
+                cn.oyzh.easyshell.dameng.trees.schema.ShellDamengSchemaTreeItem.class);
         for (Class<?> node : nodes) {
             assertNotNull(node.getSimpleName(),
                     node.getMethod("renameType", String.class, String.class, String.class));
@@ -476,7 +476,7 @@ public class ShellTypeSharedTest {
                 cn.oyzh.easyshell.tabs.oracle.ShellOracleTabPane.class,
                 cn.oyzh.easyshell.tabs.postgresql.ShellPostgresqlTabPane.class,
                 cn.oyzh.easyshell.tabs.sqlserver.ShellSqlServerTabPane.class,
-                cn.oyzh.easyshell.tabs.dameng.ShellDamengTabPane.class);
+                cn.oyzh.easyshell.dameng.tabs.ShellDamengTabPane.class);
         for (Class<?> pane : panes) {
             assertNotNull(pane.getSimpleName(),
                     pane.getDeclaredMethod("onTypeRenamed", ShellDBTypeRenamedEvent.class));

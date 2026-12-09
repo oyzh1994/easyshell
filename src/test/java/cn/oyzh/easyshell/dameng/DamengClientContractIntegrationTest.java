@@ -12,7 +12,7 @@ import cn.oyzh.easyshell.dameng.object.DamengView;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellPrototype;
-import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
+import cn.oyzh.easyshell.dameng.util.ShellDamengColumnUtil;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.index.DBIndexBase;
 import cn.oyzh.fx.db.index.DBIndex;

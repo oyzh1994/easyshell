@@ -10,7 +10,7 @@ import cn.oyzh.easyshell.dameng.object.DamengSchema;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
-import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
+import cn.oyzh.easyshell.dameng.util.ShellDamengColumnUtil;
 import org.junit.Assume;
 import org.junit.BeforeClass;
 import org.junit.Test;

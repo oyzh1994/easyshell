@@ -6,7 +6,7 @@
 // import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 // import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 // import cn.oyzh.easyshell.mysql.ShellMysqlClient;
-// import cn.oyzh.easyshell.mysql.event.MysqlEvent;
+// import cn.oyzh.easyshell.mysql.object.MysqlEvent;
 // import cn.oyzh.easyshell.trees.db.object.ShellDBEventTreeItem;
 // import cn.oyzh.easyshell.trees.db.value.ShellDBEventTreeItemValue;
 // import cn.oyzh.easyshell.mysql.trees.database.ShellMysqlDatabaseTreeItem;

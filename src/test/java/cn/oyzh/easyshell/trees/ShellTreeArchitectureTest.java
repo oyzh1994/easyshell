@@ -625,7 +625,7 @@ public class ShellTreeArchitectureTest {
                 "src/main/java/cn/oyzh/easyshell/trees/h2/schema/ShellH2SchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/db2/schema/ShellDb2SchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/oracle/schema/ShellOracleSchemaTreeItem.java",
-                "src/main/java/cn/oyzh/easyshell/trees/dameng/schema/ShellDamengSchemaTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/dameng/trees/schema/ShellDamengSchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/postgresql/schema/ShellPostgresqlSchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/sqlserver/schema/ShellSqlServerSchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/mysql/trees/database/ShellMysqlDatabaseTreeItem.java",
@@ -722,7 +722,7 @@ public class ShellTreeArchitectureTest {
                 "src/main/java/cn/oyzh/easyshell/trees/h2/schema/ShellH2SchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/db2/schema/ShellDb2SchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/oracle/schema/ShellOracleSchemaTreeItem.java",
-                "src/main/java/cn/oyzh/easyshell/trees/dameng/schema/ShellDamengSchemaTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/dameng/trees/schema/ShellDamengSchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/postgresql/schema/ShellPostgresqlSchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/sqlserver/schema/ShellSqlServerSchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/mysql/trees/database/ShellMysqlDatabaseTreeItem.java",
@@ -1183,7 +1183,7 @@ public class ShellTreeArchitectureTest {
                 String relative = file.toString().replace('\\', '/');
                 // 仅检查 JDBC 方言目录；MySQL 已迁移为特性包优先的 /mysql/trees/
                 if (DIALECTS.stream().noneMatch(dialect -> relative.contains("/trees/" + dialect + "/")
-                        || ("mysql".equals(dialect) && relative.contains("/mysql/trees/")))) {
+                        || relative.contains("/" + dialect + "/trees/"))) {
                     continue;
                 }
                 String name = file.getFileName().toString();
@@ -1382,8 +1382,8 @@ public class ShellTreeArchitectureTest {
     }
 
     private static Path dialectDir(String layer, String dialect, String... more) {
-        Path base = "mysql".equals(dialect)
-                ? Path.of("src/main/java/cn/oyzh/easyshell/mysql", layer)
+        Path base = ("mysql".equals(dialect) || "dameng".equals(dialect))
+                ? Path.of("src/main/java/cn/oyzh/easyshell", dialect, layer)
                 : Path.of("src/main/java/cn/oyzh/easyshell", layer, dialect);
         Path result = base;
         for (String part : more) {

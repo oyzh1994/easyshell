@@ -46,7 +46,7 @@ import cn.oyzh.easyshell.event.db.view.ShellDBViewOpenEvent;
 import cn.oyzh.easyshell.event.db.view.ShellDBViewRenamedEvent;
 import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
-import cn.oyzh.easyshell.mysql.event.MysqlEvent;
+import cn.oyzh.easyshell.mysql.object.MysqlEvent;
 import cn.oyzh.easyshell.mysql.object.MysqlFunction;
 import cn.oyzh.easyshell.mysql.object.MysqlProcedure;
 import cn.oyzh.easyshell.mysql.object.MysqlTable;

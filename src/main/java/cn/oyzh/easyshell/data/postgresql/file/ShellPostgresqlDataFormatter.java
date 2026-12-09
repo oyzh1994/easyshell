@@ -32,9 +32,8 @@ import java.util.List;
  */
 public class ShellPostgresqlDataFormatter extends ShellDBDataFormatter {
 
-    @Override
-    public DBDialect getDialect() {
-        return DBDialect.POSTGRESQL;
+    public ShellPostgresqlDataFormatter( ) {
+        super(DBDialect.POSTGRESQL);
     }
 
     @Override

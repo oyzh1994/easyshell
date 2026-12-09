@@ -157,7 +157,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
 //import cn.oyzh.easyshell.mysql.object.MysqlCheck;
 //import cn.oyzh.easyshell.mysql.object.MysqlColumn;
 //import cn.oyzh.easyshell.mysql.object.MysqlDatabase;
-//import cn.oyzh.easyshell.mysql.event.MysqlEvent;
+//import cn.oyzh.easyshell.mysql.object.MysqlEvent;
 //import cn.oyzh.easyshell.mysql.object.MysqlForeignKey;
 //import cn.oyzh.easyshell.mysql.object.MysqlFunction;
 //import cn.oyzh.easyshell.mysql.object.MysqlIndex;

@@ -7,7 +7,7 @@ package cn.oyzh.easyshell.dameng.generator.routine;//package cn.oyzh.easyshell.d
 //import cn.oyzh.easyshell.dameng.object.DamengRoutineParam;
 //import cn.oyzh.fx.db.DBDialect;
 //import cn.oyzh.fx.db.DBSqlGenerator;
-//import cn.oyzh.easyshell.util.dameng.DBUtil;
+//import cn.oyzh.easyshell.dameng.util.DBUtil;
 //
 //import java.util.List;
 //

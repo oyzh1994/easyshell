@@ -4,7 +4,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.mysql.fx.event.ShellMysqlEventIntervalTypeCombobox;
 import cn.oyzh.easyshell.mysql.fx.event.ShellMysqlEventOnCompletionCombobox;
 import cn.oyzh.easyshell.mysql.fx.event.ShellMysqlEventStatusCombobox;
-import cn.oyzh.easyshell.mysql.event.MysqlEvent;
+import cn.oyzh.easyshell.mysql.object.MysqlEvent;
 import cn.oyzh.easyshell.mysql.query.ShellMysqlQueryEditor;
 import cn.oyzh.easyshell.mysql.trees.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.fx.db.DBDialect;

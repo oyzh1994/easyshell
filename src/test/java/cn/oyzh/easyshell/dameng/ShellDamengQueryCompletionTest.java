@@ -1,10 +1,10 @@
 package cn.oyzh.easyshell.dameng;
 
 import cn.oyzh.easyshell.dameng.object.DamengTable;
-import cn.oyzh.easyshell.query.dameng.ShellDamengQueryPromptItem;
-import cn.oyzh.easyshell.query.dameng.ShellDamengQueryToken;
-import cn.oyzh.easyshell.query.dameng.ShellDamengQueryTokenAnalyzer;
-import cn.oyzh.easyshell.query.dameng.ShellDamengQueryUtil;
+import cn.oyzh.easyshell.dameng.query.ShellDamengQueryPromptItem;
+import cn.oyzh.easyshell.dameng.query.ShellDamengQueryToken;
+import cn.oyzh.easyshell.dameng.query.ShellDamengQueryTokenAnalyzer;
+import cn.oyzh.easyshell.dameng.query.ShellDamengQueryUtil;
 import org.junit.Test;
 
 import java.util.ArrayList;

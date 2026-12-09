@@ -9,7 +9,7 @@ import cn.oyzh.easyshell.dameng.generator.table.DamengTableAlertSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.table.DamengTableCreateSqlGenerator;
 import cn.oyzh.easyshell.dameng.object.DamengRecord;
 import cn.oyzh.easyshell.dameng.object.DamengTable;
-import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
+import cn.oyzh.easyshell.dameng.util.ShellDamengColumnUtil;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -140,9 +140,9 @@ public class DamengGeneratedColumnTest {
     @Test
     public void designUiContainsGeneratedColumnControls() throws Exception {
         String fxml = Files.readString(Path.of(
-                "src/main/resources/tabs/dameng/table/shellDamengTableColumnExtra.fxml"));
+                "src/main/resources/dameng/tabs/table/shellDamengTableColumnExtra.fxml"));
         String controller = Files.readString(Path.of(
-                "src/main/java/cn/oyzh/easyshell/tabs/dameng/table/ShellDamengTableColumnExtraController.java"));
+                "src/main/java/cn/oyzh/easyshell/dameng/tabs/table/ShellDamengTableColumnExtraController.java"));
         assertTrue(fxml.contains("fx:id=\"columnKind\""));
         assertTrue(fxml.contains("fx:id=\"generatedExpression\""));
         assertTrue(controller.contains("normalizeGeneratedAttributes()"));

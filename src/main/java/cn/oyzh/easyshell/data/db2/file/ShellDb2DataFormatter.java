@@ -36,9 +36,8 @@ import java.util.Map;
  */
 public class ShellDb2DataFormatter extends ShellDBDataFormatter {
 
-    @Override
-    public DBDialect getDialect() {
-        return DBDialect.DB2;
+    public ShellDb2DataFormatter( ) {
+        super(DBDialect.DB2);
     }
 
     @Override

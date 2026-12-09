@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.query.sqlite;
 
-import cn.oyzh.easyshell.query.dameng.ShellDamengQueryPromptItem;
-import cn.oyzh.easyshell.query.dameng.ShellDamengQueryPromptListView;
-import cn.oyzh.easyshell.query.dameng.ShellDamengQueryPromptPopup;
+import cn.oyzh.easyshell.dameng.query.ShellDamengQueryPromptItem;
+import cn.oyzh.easyshell.dameng.query.ShellDamengQueryPromptListView;
+import cn.oyzh.easyshell.dameng.query.ShellDamengQueryPromptPopup;
 import cn.oyzh.easyshell.mysql.query.ShellMysqlQueryPromptItem;
 import cn.oyzh.easyshell.mysql.query.ShellMysqlQueryPromptListView;
 import cn.oyzh.easyshell.mysql.query.ShellMysqlQueryPromptPopup;

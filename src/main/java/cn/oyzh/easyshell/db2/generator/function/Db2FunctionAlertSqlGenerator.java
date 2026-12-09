@@ -13,10 +13,10 @@ import cn.oyzh.fx.db.param.DBFunctionAlertParam;
  * @since 2026-11-29
  */
 public class Db2FunctionAlertSqlGenerator extends DBSqlGenerator {
+
     public Db2FunctionAlertSqlGenerator( ) {
         super(DBDialect.DB2);
     }
-
 
     /**
      * 生成SQL片段

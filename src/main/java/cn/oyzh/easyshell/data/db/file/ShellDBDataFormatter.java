@@ -4,6 +4,7 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
+import cn.oyzh.fx.db.object.DBDialectObject;
 import cn.oyzh.fx.db.util.DBUtil;
 import com.alibaba.fastjson2.JSON;
 
@@ -19,14 +20,18 @@ import java.util.Map;
  * @author oyzh
  * @since 2026-12-03
  */
-public abstract class ShellDBDataFormatter {
+public abstract class ShellDBDataFormatter implements DBDialectObject {
 
-    /**
-     * 数据库方言
-     *
-     * @return 方言
-     */
-    public abstract DBDialect getDialect();
+    private final DBDialect dialect;
+
+    public ShellDBDataFormatter(DBDialect dialect) {
+        this.dialect = dialect;
+    }
+
+    @Override
+    public final DBDialect getDialect() {
+        return this.dialect;
+    }
 
     /**
      * 参数化（值模式，用于 Csv/Txt/Excel/Json/Xml/Html 等文本值输出）

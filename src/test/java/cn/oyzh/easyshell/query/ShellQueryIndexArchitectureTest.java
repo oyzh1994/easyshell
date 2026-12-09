@@ -170,8 +170,8 @@ public class ShellQueryIndexArchitectureTest {
     }
 
     private static Path dialectDir(String layer, String dialect, String... more) {
-        Path base = "mysql".equals(dialect)
-                ? Path.of("src/main/java/cn/oyzh/easyshell/mysql", layer)
+        Path base = ("mysql".equals(dialect) || "dameng".equals(dialect))
+                ? Path.of("src/main/java/cn/oyzh/easyshell", dialect, layer)
                 : Path.of("src/main/java/cn/oyzh/easyshell", layer, dialect);
         Path result = base;
         for (String part : more) {

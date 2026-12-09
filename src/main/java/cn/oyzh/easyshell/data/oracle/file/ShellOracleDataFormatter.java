@@ -35,9 +35,8 @@ import java.util.Map;
  */
 public class ShellOracleDataFormatter extends ShellDBDataFormatter {
 
-    @Override
-    public DBDialect getDialect() {
-        return DBDialect.ORACLE;
+    public ShellOracleDataFormatter( ) {
+        super(DBDialect.ORACLE);
     }
 
     @Override

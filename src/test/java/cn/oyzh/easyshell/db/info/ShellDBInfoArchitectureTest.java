@@ -89,8 +89,8 @@ public class ShellDBInfoArchitectureTest {
         int dataFxml = 0;
         int dataController = 0;
         for (String dialect : DIALECTS) {
-            Path fxmlRoot = "mysql".equals(dialect)
-                    ? Path.of("src/main/resources/mysql/fxml")
+            Path fxmlRoot = ("mysql".equals(dialect) || "dameng".equals(dialect))
+                    ? Path.of("src/main/resources", dialect, "fxml")
                     : Path.of("src/main/resources/fxml", dialect);
             try (Stream<Path> stream = Files.walk(fxmlRoot)) {
                 for (Path file : stream.filter(Files::isRegularFile).toList()) {
@@ -418,8 +418,8 @@ public class ShellDBInfoArchitectureTest {
     }
 
     private static Path dialectDir(String layer, String dialect, String... more) {
-        Path base = "mysql".equals(dialect)
-                ? Path.of("src/main/java/cn/oyzh/easyshell/mysql", layer)
+        Path base = ("mysql".equals(dialect) || "dameng".equals(dialect))
+                ? Path.of("src/main/java/cn/oyzh/easyshell", dialect, layer)
                 : Path.of("src/main/java/cn/oyzh/easyshell", layer, dialect);
         Path result = base;
         for (String part : more) {

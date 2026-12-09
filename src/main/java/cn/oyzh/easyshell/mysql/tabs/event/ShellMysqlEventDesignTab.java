@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.mysql.tabs.event;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.mysql.event.MysqlEvent;
+import cn.oyzh.easyshell.mysql.object.MysqlEvent;
 import cn.oyzh.easyshell.mysql.tabs.ShellMysqlBaseTab;
 import cn.oyzh.easyshell.mysql.trees.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.fx.gui.svg.glyph.database.EventSVGGlyph;

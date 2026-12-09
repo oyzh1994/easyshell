@@ -25,9 +25,8 @@ import java.util.Date;
  */
 public class ShellMysqlDataFormatter extends ShellDBDataFormatter {
 
-    @Override
-    public DBDialect getDialect() {
-        return DBDialect.MYSQL;
+    public ShellMysqlDataFormatter( ) {
+        super(DBDialect.MYSQL);
     }
 
     @Override

@@ -31,9 +31,8 @@ import java.util.List;
  */
 public class ShellSqlServerDataFormatter extends ShellDBDataFormatter {
 
-    @Override
-    public DBDialect getDialect() {
-        return DBDialect.SQLSERVER;
+    public ShellSqlServerDataFormatter( ) {
+        super(DBDialect.SQLSERVER);
     }
 
     @Override

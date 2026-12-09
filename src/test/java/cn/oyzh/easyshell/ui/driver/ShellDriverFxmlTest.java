@@ -198,14 +198,14 @@ public class ShellDriverFxmlTest {
     @Test
     public void allConnectionFormsExposeDriverProviderTab() throws Exception {
         List<String> jdbc = List.of(
-                "/fxml/connect/mysql/shellAddMysqlConnect.fxml",
-                "/fxml/connect/mysql/shellUpdateMysqlConnect.fxml",
+                "/mysql/fxml/connect/shellAddMysqlConnect.fxml",
+                "/mysql/fxml/connect/shellUpdateMysqlConnect.fxml",
                 "/fxml/connect/mariadb/shellAddMariadbConnect.fxml",
                 "/fxml/connect/mariadb/shellUpdateMariadbConnect.fxml",
                 "/fxml/connect/oracle/shellAddOracleConnect.fxml",
                 "/fxml/connect/oracle/shellUpdateOracleConnect.fxml",
-                "/fxml/connect/dameng/shellAddDamengConnect.fxml",
-                "/fxml/connect/dameng/shellUpdateDamengConnect.fxml",
+                "/dameng/fxml/connect/shellAddDamengConnect.fxml",
+                "/dameng/fxml/connect/shellUpdateDamengConnect.fxml",
                 "/fxml/connect/postgresql/shellAddPostgresqlConnect.fxml",
                 "/fxml/connect/postgresql/shellUpdatePostgresqlConnect.fxml",
                 "/fxml/connect/sqlserver/shellAddSqlServerConnect.fxml",

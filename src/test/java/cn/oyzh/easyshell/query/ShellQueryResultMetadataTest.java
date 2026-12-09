@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.query;
 
 import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
-import cn.oyzh.easyshell.query.dameng.ShellDamengExplainResult;
+import cn.oyzh.easyshell.dameng.query.ShellDamengExplainResult;
 import cn.oyzh.easyshell.query.sqlite.ShellSQLiteExecuteResult;
 import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
 import cn.oyzh.easyshell.util.h2.ShellH2ColumnUtil;

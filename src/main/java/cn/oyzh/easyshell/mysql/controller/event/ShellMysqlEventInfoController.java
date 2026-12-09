@@ -2,7 +2,7 @@
 // 原实现整体保留为注释，仅作历史参考，不再参与编译。
 //package cn.oyzh.easyshell.mysql.controller.event;
 //
-//import cn.oyzh.easyshell.mysql.event.MysqlEvent;
+//import cn.oyzh.easyshell.mysql.object.MysqlEvent;
 //import cn.oyzh.easyshell.mysql.trees.database.ShellMysqlDatabaseTreeItem;
 //import cn.oyzh.easyshell.mysql.trees.event.ShellMysqlEventTreeItem;
 //import cn.oyzh.fx.editor.incubator.Editor;
