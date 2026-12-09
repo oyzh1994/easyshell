@@ -5,10 +5,11 @@ appImageRuntime = "${pkgPath}/AppImage"
 
 [jpackage]
 java-options = [
-    "-XX:+UseZGC",
-    "-XX:+ZUncommit",
-    "-XX:+ZProactive",
-    "-XX:ZUncommitDelay=1",
+#    "-XX:+UseZGC",
+#    "-XX:+ZUncommit",
+#    "-XX:+ZProactive",
+#    "-XX:ZUncommitDelay=1",
+    "-XX:+UseG1GC"
 ]
 type = "app-image"
 
