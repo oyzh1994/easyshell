@@ -14,7 +14,7 @@ public class StringSVGGlyph extends SVGGlyph {
      * 构造 Valkey String 类型图标
      */
     public StringSVGGlyph() {
-        super("/font/valkey/string.svg");
+        super("/valkey/font/string.svg");
         this.setStrokeWidth(1.8);
     }
 

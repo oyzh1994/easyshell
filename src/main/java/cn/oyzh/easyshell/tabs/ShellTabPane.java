@@ -51,7 +51,7 @@ import cn.oyzh.easyshell.h2.tabs.ShellH2Tab;
 import cn.oyzh.easyshell.ssh.tabs.ShellSSHTab;
 import cn.oyzh.easyshell.tabs.telnet.ShellTelnetTab;
 import cn.oyzh.easyshell.tabs.terminal.ShellTerminalTab;
-import cn.oyzh.easyshell.tabs.valkey.ShellValkeyTab;
+import cn.oyzh.easyshell.valkey.tabs.ShellValkeyTab;
 import cn.oyzh.easyshell.tabs.vnc1.ShellVNCTab;
 import cn.oyzh.easyshell.tabs.webdav.ShellWebdavTab;
 import cn.oyzh.easyshell.tabs.zk.ShellZKTab;

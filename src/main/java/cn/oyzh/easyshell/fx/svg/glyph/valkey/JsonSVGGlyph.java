@@ -14,7 +14,7 @@ public class JsonSVGGlyph extends SVGGlyph {
      * 构造 Valkey JSON 数据类型图标
      */
     public JsonSVGGlyph() {
-        super("/font/valkey/json.svg");
+        super("/valkey/font/json.svg");
         this.setStrokeWidth(1.8);
     }
 

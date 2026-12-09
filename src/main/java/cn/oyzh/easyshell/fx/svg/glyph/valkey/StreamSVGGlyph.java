@@ -14,7 +14,7 @@ public class StreamSVGGlyph extends SVGGlyph {
      * 构造 Valkey Stream 类型图标
      */
     public StreamSVGGlyph() {
-        super("/font/valkey/stream.svg");
+        super("/valkey/font/stream.svg");
         this.setStrokeWidth(1.8);
     }
 

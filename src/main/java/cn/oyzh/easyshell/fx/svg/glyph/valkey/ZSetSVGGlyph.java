@@ -14,7 +14,7 @@ public class ZSetSVGGlyph extends SVGGlyph {
      * 构造 Valkey ZSet 类型图标
      */
     public ZSetSVGGlyph() {
-        super("/font/valkey/zset.svg");
+        super("/valkey/font/zset.svg");
         this.setStrokeWidth(1.8);
     }
 

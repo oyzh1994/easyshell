@@ -17,7 +17,7 @@ public class SetSVGGlyph extends SVGGlyph {
      * 构造 Valkey Set 类型图标
      */
     public SetSVGGlyph() {
-        super("/font/valkey/set.svg");
+        super("/valkey/font/set.svg");
         this.setStrokeWidth(1.8);
     }
 

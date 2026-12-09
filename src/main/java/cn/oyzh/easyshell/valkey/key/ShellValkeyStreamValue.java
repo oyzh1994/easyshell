@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.valkey.key;
 
 import cn.oyzh.common.json.JSONUtil;
 import cn.oyzh.common.util.CollectionUtil;
-import cn.oyzh.easyshell.util.valkey.ShellValkeyCacheUtil;
+import cn.oyzh.easyshell.valkey.util.ShellValkeyCacheUtil;
 import io.valkey.StreamEntryID;
 import io.valkey.resps.StreamEntry;
 

@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.valkey;
 
 import cn.oyzh.i18n.I18nHelper;
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.dto.valkey.ShellValkeyConnectInfo;
+import cn.oyzh.easyshell.valkey.dto.ShellValkeyConnectInfo;
 
 /**
  * redis连接工具类

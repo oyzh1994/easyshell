@@ -14,7 +14,7 @@ public class HashSVGGlyph extends SVGGlyph {
      * 构造 Valkey Hash 数据类型图标
      */
     public HashSVGGlyph() {
-        super("/font/valkey/hash.svg");
+        super("/valkey/font/hash.svg");
         this.setStrokeWidth(1.8);
     }
 

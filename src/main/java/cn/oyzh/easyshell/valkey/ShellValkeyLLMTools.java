@@ -6,11 +6,11 @@ import cn.oyzh.easyshell.llm.LLMDBToolsUtil;
 import cn.oyzh.easyshell.llm.LLMExecutionMode;
 import cn.oyzh.easyshell.llm.tool.LLMTools;
 import cn.oyzh.easyshell.llm.LLMUtil;
-import cn.oyzh.easyshell.terminal.valkey.ValkeyCommandDescriptor;
-import cn.oyzh.easyshell.terminal.valkey.ValkeyCommandExecutor;
-import cn.oyzh.easyshell.terminal.valkey.ValkeyCommandRegistry;
-import cn.oyzh.easyshell.terminal.valkey.ValkeyCommandTokenizer;
-import cn.oyzh.easyshell.terminal.valkey.ValkeyResponseFormatter;
+import cn.oyzh.easyshell.valkey.terminal.ValkeyCommandDescriptor;
+import cn.oyzh.easyshell.valkey.terminal.ValkeyCommandExecutor;
+import cn.oyzh.easyshell.valkey.terminal.ValkeyCommandRegistry;
+import cn.oyzh.easyshell.valkey.terminal.ValkeyCommandTokenizer;
+import cn.oyzh.easyshell.valkey.terminal.ValkeyResponseFormatter;
 import dev.langchain4j.agent.tool.P;
 import dev.langchain4j.agent.tool.Tool;
 

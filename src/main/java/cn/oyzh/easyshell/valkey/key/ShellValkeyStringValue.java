@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.valkey.key;
 
 import cn.oyzh.common.util.BooleanUtil;
-import cn.oyzh.easyshell.util.valkey.ShellValkeyCacheUtil;
+import cn.oyzh.easyshell.valkey.util.ShellValkeyCacheUtil;
 
 /**
  * redis的string值

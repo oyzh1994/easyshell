@@ -14,7 +14,7 @@ public class KeysSVGGlyph extends SVGGlyph {
      * 构造 Valkey 键图标
      */
     public KeysSVGGlyph() {
-        super("/font/valkey/keys.svg");
+        super("/valkey/font/keys.svg");
     }
 
     /**
