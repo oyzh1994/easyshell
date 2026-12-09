@@ -14,7 +14,7 @@ public class TempSVGGlyph extends SVGGlyph {
      * 构造 ZooKeeper 临时节点图标
      */
     public TempSVGGlyph() {
-        super("/font/zk/temp.svg");
+        super("/zk/font/temp.svg");
     }
 
     /**

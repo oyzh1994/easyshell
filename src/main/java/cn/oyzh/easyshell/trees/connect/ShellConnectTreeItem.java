@@ -19,7 +19,7 @@ import cn.oyzh.easyshell.sqlite.util.ShellSqliteViewFactory;
 import cn.oyzh.easyshell.h2.util.ShellH2ViewFactory;
 import cn.oyzh.easyshell.sqlserver.util.ShellSqlServerViewFactory;
 import cn.oyzh.easyshell.valkey.util.ShellValkeyViewFactory;
-import cn.oyzh.easyshell.util.zk.ShellZKViewFactory;
+import cn.oyzh.easyshell.zk.util.ShellZKViewFactory;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.MoveSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeItem;

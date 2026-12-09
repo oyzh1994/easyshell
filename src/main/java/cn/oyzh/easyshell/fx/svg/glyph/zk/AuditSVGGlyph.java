@@ -14,7 +14,7 @@ public class AuditSVGGlyph extends SVGGlyph {
      * 构造 ZooKeeper 审计节点图标
      */
     public AuditSVGGlyph() {
-        super("/font/zk/audit.svg");
+        super("/zk/font/audit.svg");
     }
 
     /**

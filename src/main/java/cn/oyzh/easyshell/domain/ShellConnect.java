@@ -6,7 +6,7 @@ import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.BooleanUtil;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.domain.zk.ShellZKSASLConfig;
+import cn.oyzh.easyshell.zk.domain.ShellZKSASLConfig;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.store.jdbc.Column;
 import cn.oyzh.store.jdbc.PrimaryKey;

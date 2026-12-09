@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.easyshell.zk.terminal.ZKTerminalPane?>
+<ZKTerminalPane xmlns="http://javafx.com/javafx"
+                xmlns:fx="http://javafx.com/fxml"
+                fx:controller="cn.oyzh.easyshell.zk.tabs.terminal.ShellZKTerminalTabController"
+                fx:id="terminal" editable="false" flexHeight="100%" flexWidth="100%">
+</ZKTerminalPane>

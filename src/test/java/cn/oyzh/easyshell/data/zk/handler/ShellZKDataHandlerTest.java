@@ -220,7 +220,7 @@ public class ShellZKDataHandlerTest {
         handler.doAction();
 
         assertEquals("new", new String(client.get("/app/exist"), utf8));
-        assertEquals("world:anyone:wr", cn.oyzh.easyshell.util.zk.ShellZKACLUtil.toAclStr(client.getAcls("/app/exist")));
+        assertEquals("world:anyone:wr", cn.oyzh.easyshell.zk.util.ShellZKACLUtil.toAclStr(client.getAcls("/app/exist")));
     }
 
     /**

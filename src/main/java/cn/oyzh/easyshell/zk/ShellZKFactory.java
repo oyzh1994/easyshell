@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.zk;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellProxyConfig;
-import cn.oyzh.easyshell.domain.zk.ShellZKSASLConfig;
+import cn.oyzh.easyshell.zk.domain.ShellZKSASLConfig;
 import org.apache.zookeeper.Watcher;
 import org.apache.zookeeper.ZooKeeper;
 import org.apache.zookeeper.client.ZKClientConfig;

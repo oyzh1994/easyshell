@@ -247,8 +247,8 @@ public class ShellDriverFxmlTest {
                 "/fxml/connect/rlogin/shellUpdateRLoginConnect.fxml:rlogin",
                 "/fxml/connect/ftp/shellAddFTPConnect.fxml:ftp",
                 "/fxml/connect/ftp/shellUpdateFTPConnect.fxml:ftp",
-                "/fxml/connect/zk/shellAddZKConnect.fxml:zookeeper",
-                "/fxml/connect/zk/shellUpdateZKConnect.fxml:zookeeper"
+                "/zk/fxml/connect/shellAddZKConnect.fxml:zookeeper",
+                "/zk/fxml/connect/shellUpdateZKConnect.fxml:zookeeper"
         );
         for (String entry : protocols) {
             String resource = entry.substring(0, entry.lastIndexOf(':'));

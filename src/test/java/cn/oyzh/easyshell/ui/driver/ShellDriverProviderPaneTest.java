@@ -58,7 +58,7 @@ public class ShellDriverProviderPaneTest {
                 Assert.assertNull(ShellDBProviderConfig.driverVersion(connect));
                 // 表单里的 protocol 属性能被 FXMLLoader 识别
                 FXMLResult result = FXMLLoaderExt.loadFromUrl(
-                        "/fxml/connect/zk/shellAddZKConnect.fxml");
+                        "/zk/fxml/connect/shellAddZKConnect.fxml");
                 Assert.assertNotNull(result.getController());
             } catch (Throwable ex) {
                 error.set(ex);

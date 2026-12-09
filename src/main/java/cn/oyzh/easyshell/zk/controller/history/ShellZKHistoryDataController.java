@@ -1,0 +1,100 @@
+package cn.oyzh.easyshell.zk.controller.history;
+
+import cn.oyzh.easyshell.zk.dto.ShellZKHistoryData;
+import cn.oyzh.easyshell.fx.ShellDataEditor;
+import cn.oyzh.easyshell.zk.fx.ShellZKHistoryDataTableView;
+import cn.oyzh.easyshell.zk.util.ShellZKDataUtil;
+import cn.oyzh.easyshell.zk.ShellZKClient;
+import cn.oyzh.fx.plus.controller.StageController;
+import cn.oyzh.fx.plus.information.MessageBox;
+import cn.oyzh.fx.plus.window.FXStageStyle;
+import cn.oyzh.fx.plus.window.StageAttribute;
+import cn.oyzh.fx.plus.window.StageManager;
+import cn.oyzh.i18n.I18nHelper;
+import javafx.fxml.FXML;
+import javafx.stage.WindowEvent;
+
+
+/**
+ * zk数据历史业务
+ *
+ * @author oyzh
+ * @since 2025-09-06
+ */
+@StageAttribute(
+//        modality = Modality.WINDOW_MODAL,
+        multipliable  = true,
+        stageStyle = FXStageStyle.EXTENDED,
+        value = "/zk/fxml/history/shellZKHistoryData.fxml"
+)
+public class ShellZKHistoryDataController extends StageController {
+
+    /**
+     * 数据列表
+     */
+    @FXML
+    private ShellZKHistoryDataTableView listTable;
+
+    /**
+     * 编辑器
+     */
+    @FXML
+    private ShellDataEditor editor;
+
+    @Override
+    protected void bindListeners() {
+        super.bindListeners();
+        this.listTable.selectedItemChanged((observable, oldValue, newValue) -> {
+            this.showData(newValue);
+        });
+    }
+
+    /**
+     * 显示数据
+     *
+     * @param data 数据
+     */
+    private void showData(ShellZKHistoryData data) {
+        if (data == null) {
+            this.editor.clear();
+            this.editor.disable();
+        } else {
+            StageManager.showMask(this.getWindow(), () -> {
+                try {
+                    byte[] bytes = ShellZKDataUtil.getHistory(listTable.getNodePath(), data.getSaveTime(), listTable.getClient());
+                    this.editor.showData(bytes);
+                    this.editor.enable();
+                } catch (Exception ex) {
+                    ex.printStackTrace();
+                    MessageBox.exception(ex, this.getWindow());
+                }
+            });
+        }
+    }
+
+    @Override
+    public void onWindowShown(WindowEvent event) {
+        super.onWindowShown(event);
+        this.stage.hideOnEscape();
+        ShellZKClient client = this.getProp("client");
+        String nodePath = this.getProp("nodePath");
+        this.listTable.init(client, nodePath);
+        this.appendTitle("[" + nodePath + "]");
+    }
+
+    @Override
+    public void onWindowHidden(WindowEvent event) {
+        super.onWindowHidden(event);
+    }
+
+    @Override
+    public String getViewTitle() {
+        return I18nHelper.dataHistory();
+    }
+
+    @Override
+    public void destroy() {
+        this.editor.destroy();
+        super.destroy();
+    }
+}

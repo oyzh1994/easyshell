@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.data.zk.handler;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.util.zk.ShellZKACLUtil;
+import cn.oyzh.easyshell.zk.util.ShellZKACLUtil;
 import cn.oyzh.easyshell.zk.ShellZKClient;
 import org.apache.zookeeper.CreateMode;
 import org.apache.zookeeper.Watcher;

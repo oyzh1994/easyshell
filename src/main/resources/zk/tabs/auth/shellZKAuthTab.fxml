@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.easyshell.zk.fx.ShellZKAuthTableView?>
+<?import cn.oyzh.fx.gui.svg.glyph.AddSVGGlyph?>
+<?import cn.oyzh.fx.gui.svg.glyph.CopySVGGlyph?>
+<?import cn.oyzh.fx.gui.svg.glyph.DeleteSVGGlyph?>
+<?import cn.oyzh.fx.gui.svg.glyph.RefreshSVGGlyph?>
+<?import cn.oyzh.fx.gui.text.field.ClearableTextField?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableColumn?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<FXVBox xmlns="http://javafx.com/javafx"
+        xmlns:fx="http://javafx.com/fxml"
+        fx:controller="cn.oyzh.easyshell.zk.tabs.auth.ShellZKAuthTabController"
+        flexWidth="100%" flexHeight="100%">
+        <FXHBox realHeight="50" flexWidth="100%">
+            <ClearableTextField realHeight="26" fx:id="authSearchKW" realWidth="280"
+                                tipText="%base.searchKWTip">
+                <HBox.margin>
+                    <Insets top="14" left="10"/>
+                </HBox.margin>
+            </ClearableTextField>
+            <RefreshSVGGlyph tipText="%base.refresh"  onMousePrimaryClicked="#refreshAuth">
+                <HBox.margin>
+                    <Insets left="5" top="18"/>
+                </HBox.margin>
+            </RefreshSVGGlyph>
+            <AddSVGGlyph tipText="%base.add"  onMousePrimaryClicked="#addAuth">
+                <HBox.margin>
+                    <Insets left="5" top="18"/>
+                </HBox.margin>
+            </AddSVGGlyph>
+            <DeleteSVGGlyph tipText="%base.delete"  onMousePrimaryClicked="#deleteAuth">
+                <HBox.margin>
+                    <Insets left="5" top="18"/>
+                </HBox.margin>
+            </DeleteSVGGlyph>
+            <CopySVGGlyph tipText="%base.copy"  onMousePrimaryClicked="#copyAuth">
+                <HBox.margin>
+                    <Insets left="5" top="18"/>
+                </HBox.margin>
+            </CopySVGGlyph>
+        </FXHBox>
+        <ShellZKAuthTableView flexHeight="100% - 60" flexWidth="100% - 20" fx:id="authTable"
+                              copyCellDataOnDoubleClicked="true">
+            <columns>
+                <FXTableColumn flexWidth="35%" text="%base.userName" valueName="user"/>
+                <FXTableColumn flexWidth="45%" text="%base.password" valueName="password"
+                               sortable="false"/>
+                <FXTableColumn flexWidth="20% - 12" text="%base.status" valueName="statusControl"
+                               sortable="false"/>
+            </columns>
+            <VBox.margin>
+                <Insets left="10"/>
+            </VBox.margin>
+        </ShellZKAuthTableView>
+</FXVBox>

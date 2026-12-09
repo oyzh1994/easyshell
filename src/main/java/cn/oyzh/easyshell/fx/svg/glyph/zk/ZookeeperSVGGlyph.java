@@ -14,7 +14,7 @@ public class ZookeeperSVGGlyph extends SVGGlyph {
      * 构造 ZooKeeper 图标
      */
     public ZookeeperSVGGlyph() {
-        super("/font/zk/zookeeper.svg");
+        super("/zk/font/zookeeper.svg");
     }
 
     /**

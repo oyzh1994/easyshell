@@ -14,7 +14,7 @@ public class NodeSVGGlyph extends SVGGlyph {
      * 构造 ZooKeeper 节点图标
      */
     public NodeSVGGlyph() {
-        super("/font/zk/file-text.svg");
+        super("/zk/font/file-text.svg");
     }
 
     /**
