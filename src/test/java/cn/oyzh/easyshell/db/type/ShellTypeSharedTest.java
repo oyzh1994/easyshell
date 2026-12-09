@@ -379,7 +379,7 @@ public class ShellTypeSharedTest {
     public void allSchemaNodesSupportTypeTarget() {
         List<Class<?>> nodes = List.of(
                 cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem.class,
-                cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem.class,
+                cn.oyzh.easyshell.postgresql.trees.schema.ShellPostgresqlSchemaTreeItem.class,
                 cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem.class,
                 cn.oyzh.easyshell.dameng.trees.schema.ShellDamengSchemaTreeItem.class
         );
@@ -397,7 +397,7 @@ public class ShellTypeSharedTest {
     public void allTabPanesHandleTypeEvents() throws NoSuchMethodException {
         List<Class<?>> panes = List.of(
                 cn.oyzh.easyshell.tabs.oracle.ShellOracleTabPane.class,
-                cn.oyzh.easyshell.tabs.postgresql.ShellPostgresqlTabPane.class,
+                cn.oyzh.easyshell.postgresql.tabs.ShellPostgresqlTabPane.class,
                 cn.oyzh.easyshell.tabs.sqlserver.ShellSqlServerTabPane.class,
                 cn.oyzh.easyshell.dameng.tabs.ShellDamengTabPane.class
         );
@@ -454,7 +454,7 @@ public class ShellTypeSharedTest {
     public void allTypeTargetsSupportRenameAndClone() throws NoSuchMethodException {
         List<Class<?>> nodes = List.of(
                 cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem.class,
-                cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem.class,
+                cn.oyzh.easyshell.postgresql.trees.schema.ShellPostgresqlSchemaTreeItem.class,
                 cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem.class,
                 cn.oyzh.easyshell.dameng.trees.schema.ShellDamengSchemaTreeItem.class);
         for (Class<?> node : nodes) {
@@ -474,7 +474,7 @@ public class ShellTypeSharedTest {
     public void allTabPanesHandleTypeRenamed() throws NoSuchMethodException {
         List<Class<?>> panes = List.of(
                 cn.oyzh.easyshell.tabs.oracle.ShellOracleTabPane.class,
-                cn.oyzh.easyshell.tabs.postgresql.ShellPostgresqlTabPane.class,
+                cn.oyzh.easyshell.postgresql.tabs.ShellPostgresqlTabPane.class,
                 cn.oyzh.easyshell.tabs.sqlserver.ShellSqlServerTabPane.class,
                 cn.oyzh.easyshell.dameng.tabs.ShellDamengTabPane.class);
         for (Class<?> pane : panes) {

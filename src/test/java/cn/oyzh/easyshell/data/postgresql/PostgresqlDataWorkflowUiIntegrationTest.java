@@ -1,4 +1,4 @@
-package cn.oyzh.easyshell.data.postgresql;
+package cn.oyzh.easyshell.postgresql.data;
 
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilities;
@@ -19,7 +19,7 @@ import cn.oyzh.easyshell.postgresql.object.PostgresqlProcedure;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlRoutineParam;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlSchema;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlSequence;
-import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
+import cn.oyzh.easyshell.postgresql.util.ShellPostgresqlColumnUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.index.DBIndexBase;

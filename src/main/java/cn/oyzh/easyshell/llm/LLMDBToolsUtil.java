@@ -6,7 +6,7 @@ import cn.oyzh.common.json.JSONUtil;
 import cn.oyzh.common.util.HexUtil;
 import cn.oyzh.easyshell.dameng.query.ShellDamengQueryResult;
 import cn.oyzh.easyshell.query.oracle.ShellOracleQueryResult;
-import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryResult;
+import cn.oyzh.easyshell.postgresql.query.ShellPostgresqlQueryResult;
 import cn.oyzh.easyshell.query.mongo.ShellMongoQueryResult;
 import cn.oyzh.easyshell.mariadb.query.ShellMariadbQueryResult;
 import cn.oyzh.easyshell.mysql.query.ShellMysqlQueryResult;

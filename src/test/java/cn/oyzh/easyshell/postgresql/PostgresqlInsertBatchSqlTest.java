@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.postgresql;
 
-import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlUtil;
+import cn.oyzh.easyshell.postgresql.util.ShellPostgresqlUtil;
 import org.junit.Test;
 
 import static org.junit.Assert.assertArrayEquals;

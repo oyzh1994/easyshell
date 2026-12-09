@@ -5,7 +5,7 @@ import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlDataUtil;
+import cn.oyzh.easyshell.postgresql.util.ShellPostgresqlDataUtil;
 import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.record.DBRecord;
 import cn.oyzh.fx.db.record.DBRecordData;

@@ -325,7 +325,7 @@ public class ShellTreeArchitectureTest {
         String[] files = {
                 base + "db/scope/ShellDBDatabaseTreeItem.java",
                 base + "db/scope/ShellDBSchemaTreeItem.java",
-                base + "postgresql/database/ShellPostgresqlDatabaseTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/postgresql/trees/database/ShellPostgresqlDatabaseTreeItem.java",
                 base + "sqlserver/database/ShellSqlServerDatabaseTreeItem.java",
                 base + "db2/database/ShellDb2DatabaseTreeItem.java"
         };
@@ -552,7 +552,7 @@ public class ShellTreeArchitectureTest {
 
         // 分层库节点不再各自实现关闭模式子节点
         for (String file : List.of(
-                "src/main/java/cn/oyzh/easyshell/trees/postgresql/database/ShellPostgresqlDatabaseTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/postgresql/trees/database/ShellPostgresqlDatabaseTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/sqlserver/database/ShellSqlServerDatabaseTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/db2/database/ShellDb2DatabaseTreeItem.java")) {
             String source = stripComments(Files.readString(Path.of(file)));
@@ -626,7 +626,7 @@ public class ShellTreeArchitectureTest {
                 "src/main/java/cn/oyzh/easyshell/trees/db2/schema/ShellDb2SchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/oracle/schema/ShellOracleSchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/dameng/trees/schema/ShellDamengSchemaTreeItem.java",
-                "src/main/java/cn/oyzh/easyshell/trees/postgresql/schema/ShellPostgresqlSchemaTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/postgresql/trees/schema/ShellPostgresqlSchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/sqlserver/schema/ShellSqlServerSchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/mysql/trees/database/ShellMysqlDatabaseTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/mariadb/trees/database/ShellMariadbDatabaseTreeItem.java");
@@ -681,7 +681,7 @@ public class ShellTreeArchitectureTest {
 
         // 分层方言库节点：入口只能以禁用态提供，不得直接打开数据页面
         for (String file : List.of(
-                "src/main/java/cn/oyzh/easyshell/trees/postgresql/database/ShellPostgresqlDatabaseTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/postgresql/trees/database/ShellPostgresqlDatabaseTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/sqlserver/database/ShellSqlServerDatabaseTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/db2/database/ShellDb2DatabaseTreeItem.java")) {
             String source = stripComments(Files.readString(Path.of(file)));
@@ -723,11 +723,11 @@ public class ShellTreeArchitectureTest {
                 "src/main/java/cn/oyzh/easyshell/trees/db2/schema/ShellDb2SchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/oracle/schema/ShellOracleSchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/dameng/trees/schema/ShellDamengSchemaTreeItem.java",
-                "src/main/java/cn/oyzh/easyshell/trees/postgresql/schema/ShellPostgresqlSchemaTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/postgresql/trees/schema/ShellPostgresqlSchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/sqlserver/schema/ShellSqlServerSchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/mysql/trees/database/ShellMysqlDatabaseTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/mariadb/trees/database/ShellMariadbDatabaseTreeItem.java",
-                "src/main/java/cn/oyzh/easyshell/trees/postgresql/database/ShellPostgresqlDatabaseTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/postgresql/trees/database/ShellPostgresqlDatabaseTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/sqlserver/database/ShellSqlServerDatabaseTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/db2/database/ShellDb2DatabaseTreeItem.java");
         int checked = 0;
@@ -785,7 +785,7 @@ public class ShellTreeArchitectureTest {
         for (String file : List.of(
                 "src/main/java/cn/oyzh/easyshell/mysql/trees/root/ShellMysqlRootTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/mariadb/trees/root/ShellMariadbRootTreeItem.java",
-                "src/main/java/cn/oyzh/easyshell/trees/postgresql/root/ShellPostgresqlRootTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/postgresql/trees/root/ShellPostgresqlRootTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/sqlserver/root/ShellSqlServerRootTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/db2/root/ShellDb2RootTreeItem.java")) {
             checked++;
@@ -1382,7 +1382,7 @@ public class ShellTreeArchitectureTest {
     }
 
     private static Path dialectDir(String layer, String dialect, String... more) {
-        Path base = ("mysql".equals(dialect) || "dameng".equals(dialect) || "mariadb".equals(dialect))
+        Path base = ("mysql".equals(dialect) || "dameng".equals(dialect) || "mariadb".equals(dialect) || "postgresql".equals(dialect))
                 ? Path.of("src/main/java/cn/oyzh/easyshell", dialect, layer)
                 : Path.of("src/main/java/cn/oyzh/easyshell", layer, dialect);
         Path result = base;

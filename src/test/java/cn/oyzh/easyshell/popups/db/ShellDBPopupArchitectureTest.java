@@ -42,47 +42,47 @@ public class ShellDBPopupArchitectureTest {
             // ColumnField
             "dameng/popups/ShellDamengColumnFieldPopupController.java",
             "popups/db2/ShellDb2ColumnFieldPopupController.java",
-            "popups/mariadb/ShellMariadbColumnFieldPopupController.java",
+            "mariadb/popups/ShellMariadbColumnFieldPopupController.java",
             "mysql/popups/ShellMysqlColumnFieldPopupController.java",
             "popups/oracle/ShellOracleColumnFieldPopupController.java",
-            "popups/postgresql/ShellPostgresqlColumnFieldPopupController.java",
+            "postgresql/popups/ShellPostgresqlColumnFieldPopupController.java",
             "popups/sqlserver/ShellSqlServerColumnFieldPopupController.java",
             // IndexField
             "dameng/popups/ShellDamengIndexFieldPopupController.java",
             "popups/db2/ShellDb2IndexFieldPopupController.java",
             "popups/h2/ShellH2IndexFieldPopupController.java",
-            "popups/mariadb/ShellMariadbIndexFieldPopupController.java",
+            "mariadb/popups/ShellMariadbIndexFieldPopupController.java",
             "mysql/popups/ShellMysqlIndexFieldPopupController.java",
             "popups/oracle/ShellOracleIndexFieldPopupController.java",
-            "popups/postgresql/ShellPostgresqlIndexFieldPopupController.java",
+            "postgresql/popups/ShellPostgresqlIndexFieldPopupController.java",
             "popups/sqlite/ShellSqliteIndexFieldPopupController.java",
             "popups/sqlserver/ShellSqlServerIndexFieldPopupController.java",
             // RecordEnum
             "dameng/popups/ShellDamengRecordEnumPopupController.java",
             "popups/db2/ShellDb2RecordEnumPopupController.java",
-            "popups/mariadb/ShellMariadbRecordEnumPopupController.java",
+            "mariadb/popups/ShellMariadbRecordEnumPopupController.java",
             "mysql/popups/ShellMysqlRecordEnumPopupController.java",
             "popups/oracle/ShellOracleRecordEnumPopupController.java",
-            "popups/postgresql/ShellPostgresqlRecordEnumPopupController.java",
+            "postgresql/popups/ShellPostgresqlRecordEnumPopupController.java",
             "popups/sqlserver/ShellSqlServerRecordEnumPopupController.java",
             // FieldInfo
             "dameng/popups/ShellDamengFieldInfoPopupController.java",
             "popups/db2/ShellDb2FieldInfoPopupController.java",
             "popups/h2/ShellH2FieldInfoPopupController.java",
-            "popups/mariadb/ShellMariadbFieldInfoPopupController.java",
+            "mariadb/popups/ShellMariadbFieldInfoPopupController.java",
             "mysql/popups/ShellMysqlFieldInfoPopupController.java",
             "popups/oracle/ShellOracleFieldInfoPopupController.java",
-            "popups/postgresql/ShellPostgresqlFieldInfoPopupController.java",
+            "postgresql/popups/ShellPostgresqlFieldInfoPopupController.java",
             "popups/sqlite/ShellSqliteFieldInfoPopupController.java",
             "popups/sqlserver/ShellSqlServerFieldInfoPopupController.java",
             // RecordFilter
             "dameng/popups/ShellDamengRecordFilterPopupController.java",
             "popups/db2/ShellDb2RecordFilterPopupController.java",
             "popups/h2/ShellH2RecordFilterPopupController.java",
-            "popups/mariadb/ShellMariadbRecordFilterPopupController.java",
+            "mariadb/popups/ShellMariadbRecordFilterPopupController.java",
             "mysql/popups/ShellMysqlRecordFilterPopupController.java",
             "popups/oracle/ShellOracleRecordFilterPopupController.java",
-            "popups/postgresql/ShellPostgresqlRecordFilterPopupController.java",
+            "postgresql/popups/ShellPostgresqlRecordFilterPopupController.java",
             "popups/sqlite/ShellSqliteRecordFilterPopupController.java",
             "popups/sqlserver/ShellSqlServerRecordFilterPopupController.java");
 
@@ -92,18 +92,18 @@ public class ShellDBPopupArchitectureTest {
     private static final List<String> OLD_LIST_VIEWS = List.of(
             "dameng/fx/table/ShellDamengColumnListView.java",
             "fx/db2/table/ShellDb2ColumnListView.java",
-            "fx/mariadb/table/ShellMariadbColumnListView.java",
+            "mariadb/fx/table/ShellMariadbColumnListView.java",
             "mysql/fx/table/ShellMysqlColumnListView.java",
             "fx/oracle/table/ShellOracleColumnListView.java",
-            "fx/postgresql/table/ShellPostgresqlColumnListView.java",
+            "postgresql/fx/table/ShellPostgresqlColumnListView.java",
             "fx/sqlserver/table/ShellSqlServerColumnListView.java",
             "dameng/fx/table/ShellDamengIndexColumnListView.java",
             "fx/db2/table/ShellDb2IndexColumnListView.java",
             "fx/h2/table/ShellH2IndexColumnListView.java",
-            "fx/mariadb/table/ShellMariadbIndexColumnListView.java",
+            "mariadb/fx/table/ShellMariadbIndexColumnListView.java",
             "mysql/fx/table/ShellMysqlIndexColumnListView.java",
             "fx/oracle/table/ShellOracleIndexColumnListView.java",
-            "fx/postgresql/table/ShellPostgresqlIndexColumnListView.java",
+            "postgresql/fx/table/ShellPostgresqlIndexColumnListView.java",
             "fx/sqlite/table/ShellSqliteIndexColumnListView.java",
             "fx/sqlserver/table/ShellSqlServerIndexColumnListView.java");
 
@@ -192,7 +192,8 @@ public class ShellDBPopupArchitectureTest {
                 if (item.startsWith(ROOT.resolve("popups")) || item.startsWith(ROOT.resolve("fx"))
                         || item.startsWith(ROOT.resolve("mysql"))
                         || item.startsWith(ROOT.resolve("dameng"))
-                        || item.startsWith(ROOT.resolve("mariadb"))) {
+                        || item.startsWith(ROOT.resolve("mariadb"))
+                        || item.startsWith(ROOT.resolve("postgresql"))) {
                     continue;
                 }
                 String content = Files.readString(item);

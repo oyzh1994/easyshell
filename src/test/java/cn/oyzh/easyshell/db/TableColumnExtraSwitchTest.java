@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 import cn.oyzh.easyshell.dameng.util.ShellDamengColumnUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
-import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
+import cn.oyzh.easyshell.postgresql.util.ShellPostgresqlColumnUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;

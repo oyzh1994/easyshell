@@ -8,7 +8,7 @@ import cn.oyzh.easyshell.postgresql.generator.table.PostgresqlTableCreateSqlGene
 import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlRecord;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlTable;
-import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
+import cn.oyzh.easyshell.postgresql.util.ShellPostgresqlColumnUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.column.DBColumns;

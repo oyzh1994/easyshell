@@ -4,7 +4,7 @@ import cn.oyzh.easyshell.postgresql.generator.table.PostgresqlTableAlertSqlGener
 import cn.oyzh.easyshell.postgresql.generator.table.PostgresqlTableCreateSqlGenerator;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlTable;
-import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
+import cn.oyzh.easyshell.postgresql.util.ShellPostgresqlColumnUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.column.DBColumns;
@@ -163,9 +163,9 @@ public class PostgresqlGeneratedColumnDesignTest {
     @Test
     public void designUiContainsGeneratedColumnControls() throws Exception {
         String fxml = Files.readString(Path.of(
-                "src/main/resources/tabs/postgresql/table/shellPostgresqlTableColumnExtra.fxml"));
+                "src/main/resources/postgresql/tabs/table/shellPostgresqlTableColumnExtra.fxml"));
         String controller = Files.readString(Path.of(
-                "src/main/java/cn/oyzh/easyshell/tabs/postgresql/table/ShellPostgresqlTableColumnExtraController.java"));
+                "src/main/java/cn/oyzh/easyshell/postgresql/tabs/table/ShellPostgresqlTableColumnExtraController.java"));
 
         assertTrue(fxml.contains("fx:id=\"columnKind\""));
         assertTrue(fxml.contains("fx:id=\"generatedExpression\""));

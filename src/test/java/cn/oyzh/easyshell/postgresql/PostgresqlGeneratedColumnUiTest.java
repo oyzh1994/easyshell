@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.postgresql;
 
 import cn.oyzh.easyshell.fx.db.ShellDBColumnKindComboBox;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
-import cn.oyzh.easyshell.tabs.postgresql.table.ShellPostgresqlTableColumnExtraController;
-import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
+import cn.oyzh.easyshell.postgresql.tabs.table.ShellPostgresqlTableColumnExtraController;
+import cn.oyzh.easyshell.postgresql.util.ShellPostgresqlColumnUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
@@ -56,7 +56,7 @@ public class PostgresqlGeneratedColumnUiTest {
     public void loadsGeneratedColumnDesignControls() throws Exception {
         runOnFx(() -> {
             FXMLResult result = FXMLLoaderExt.loadFromUrl(
-                    "/tabs/postgresql/table/shellPostgresqlTableColumnExtra.fxml");
+                    "/postgresql/tabs/table/shellPostgresqlTableColumnExtra.fxml");
             assertNotNull(result.getNode());
             ShellPostgresqlTableColumnExtraController controller =
                     (ShellPostgresqlTableColumnExtraController) result.getController();
@@ -128,7 +128,7 @@ public class PostgresqlGeneratedColumnUiTest {
      */
     private static ShellPostgresqlTableColumnExtraController loadController() {
         FXMLResult result = FXMLLoaderExt.loadFromUrl(
-                "/tabs/postgresql/table/shellPostgresqlTableColumnExtra.fxml");
+                "/postgresql/tabs/table/shellPostgresqlTableColumnExtra.fxml");
         return (ShellPostgresqlTableColumnExtraController) result.getController();
     }
 

@@ -13,7 +13,7 @@ import cn.oyzh.easyshell.postgresql.object.PostgresqlSequence;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlTable;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlTypeDefinition;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlView;
-import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
+import cn.oyzh.easyshell.postgresql.util.ShellPostgresqlColumnUtil;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.index.DBIndexBase;
 import cn.oyzh.fx.db.index.DBIndex;

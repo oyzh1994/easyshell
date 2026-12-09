@@ -31,7 +31,7 @@ public class ShellDynamicDriverLoadingTest {
             "cn.oyzh.easyshell.dameng.ShellDamengClient",
             "cn.oyzh.easyshell.dameng.util.ShellDamengDataUtil",
             "cn.oyzh.easyshell.postgresql.ShellPostgresqlClient",
-            "cn.oyzh.easyshell.util.postgresql.ShellPostgresqlDataUtil",
+            "cn.oyzh.easyshell.postgresql.util.ShellPostgresqlDataUtil",
             "cn.oyzh.easyshell.sqlserver.ShellSqlServerClient",
             "cn.oyzh.easyshell.h2.ShellH2Client",
             "cn.oyzh.easyshell.sqlite.ShellSqliteClient"

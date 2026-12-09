@@ -2,11 +2,11 @@ package cn.oyzh.easyshell.db.data.adapter;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
-import cn.oyzh.easyshell.data.postgresql.handler.ShellPostgresqlDataDumpHandler;
-import cn.oyzh.easyshell.data.postgresql.handler.ShellPostgresqlDataExportHandler;
-import cn.oyzh.easyshell.data.postgresql.handler.ShellPostgresqlDataImportHandler;
-import cn.oyzh.easyshell.data.postgresql.handler.ShellPostgresqlDataRunSqlFileHandler;
-import cn.oyzh.easyshell.data.postgresql.handler.ShellPostgresqlDataTransportHandler;
+import cn.oyzh.easyshell.postgresql.data.handler.ShellPostgresqlDataDumpHandler;
+import cn.oyzh.easyshell.postgresql.data.handler.ShellPostgresqlDataExportHandler;
+import cn.oyzh.easyshell.postgresql.data.handler.ShellPostgresqlDataImportHandler;
+import cn.oyzh.easyshell.postgresql.data.handler.ShellPostgresqlDataRunSqlFileHandler;
+import cn.oyzh.easyshell.postgresql.data.handler.ShellPostgresqlDataTransportHandler;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilities;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilitiesRegistry;
 import cn.oyzh.easyshell.db.data.ShellDataObjectType;

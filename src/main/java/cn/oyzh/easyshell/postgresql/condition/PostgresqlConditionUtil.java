@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.postgresql.condition;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
-import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlNodeUtil;
+import cn.oyzh.easyshell.postgresql.util.ShellPostgresqlNodeUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.condition.*;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
