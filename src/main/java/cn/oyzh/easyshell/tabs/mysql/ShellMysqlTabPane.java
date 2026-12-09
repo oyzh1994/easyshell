@@ -53,6 +53,7 @@ import cn.oyzh.easyshell.mysql.object.MysqlTable;
 import cn.oyzh.easyshell.mysql.object.MysqlView;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryUtil;
 import cn.oyzh.easyshell.tabs.db.ShellDBIndexDesignTab;
+import cn.oyzh.easyshell.tabs.db.ShellDBScopeTabUtil;
 import cn.oyzh.easyshell.tabs.db.query.ShellDBQueryMainTab;
 import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTab;
 import cn.oyzh.easyshell.tabs.db.terminal.ShellDBTerminalTab;
@@ -649,6 +650,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
         this.removeTab(this.getBaseTabs(dbItem));
         this.removeTab(this.getIndexTabs(dbItem));
         this.removeTab(this.getTriggerTabs(dbItem));
+        this.removeTab(ShellDBScopeTabUtil.scopeTabs(this.getTabs(), dbItem, dbItem.dbName()));
     }
 
     /**
@@ -665,6 +667,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
         this.removeTab(this.getBaseTabs(dbItem));
         this.removeTab(this.getIndexTabs(dbItem));
         this.removeTab(this.getTriggerTabs(dbItem));
+        this.removeTab(ShellDBScopeTabUtil.scopeTabs(this.getTabs(), dbItem, dbItem.dbName()));
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellMysqlQueryUtil.refreshIndex(this.getClient());
     }

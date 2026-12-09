@@ -173,6 +173,41 @@ public class ShellDdlHelper {
     }
 
     /**
+     * DDL 语句起始关键字
+     * <p>
+     * 用于识别会改变库表对象的语句，以便在查询页执行后刷新补全索引。
+     */
+    private static final Pattern DDL_STATEMENT_PATTERN = Pattern.compile(
+            "(?is)^\\s*(?:CREATE|ALTER|DROP|TRUNCATE|RENAME|COMMENT|GRANT|REVOKE)\\b");
+
+    /**
+     * SQL 行注释与块注释
+     */
+    private static final Pattern SQL_COMMENT_PATTERN = Pattern.compile("(?s)--[^\\r\\n]*|/\\*.*?\\*/");
+
+    /**
+     * 判断 SQL 是否包含会改变库表对象的 DDL 语句
+     * <p>
+     * 先剔除注释再按分号切分，任一条语句以 DDL 关键字开头即视为 DDL；
+     * 查询页据此在 SQL 执行成功后刷新补全索引。
+     *
+     * @param sql SQL 语句（可包含多条）
+     * @return 包含 DDL 时返回 true
+     */
+    public static boolean isDdl(String sql) {
+        if (StringUtil.isBlank(sql)) {
+            return false;
+        }
+        String clean = SQL_COMMENT_PATTERN.matcher(sql).replaceAll(" ");
+        for (String statement : clean.split(";")) {
+            if (DDL_STATEMENT_PATTERN.matcher(statement).find()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * 判断标识符是否已带模式限定
      *
      * @param name 标识符

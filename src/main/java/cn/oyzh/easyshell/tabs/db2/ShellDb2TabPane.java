@@ -19,6 +19,7 @@ import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerDesignEvent;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
 import cn.oyzh.easyshell.event.db.type.ShellDBTypeDesignEvent;
 import cn.oyzh.easyshell.event.db.type.ShellDBTypeDroppedEvent;
+import cn.oyzh.easyshell.tabs.db.ShellDBScopeTabUtil;
 import cn.oyzh.easyshell.tabs.db.ShellDBTypeDesignTab;
 import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerDroppedEvent;
 import cn.oyzh.easyshell.tabs.db.ShellDBTriggerDesignTab;
@@ -669,6 +670,7 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener, DBD
         this.removeTab(this.getTriggerTabs(dbItem));
         this.removeTab(this.getTypeTabs(dbItem));
         this.removeTab(this.getIndexTabs(dbItem));
+        this.removeTab(ShellDBScopeTabUtil.scopeTabs(this.getTabs(), dbItem, dbItem.schema()));
     }
 
     /**
@@ -686,6 +688,7 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener, DBD
         this.removeTab(this.getTriggerTabs(dbItem));
         this.removeTab(this.getTypeTabs(dbItem));
         this.removeTab(this.getIndexTabs(dbItem));
+        this.removeTab(ShellDBScopeTabUtil.scopeTabs(this.getTabs(), dbItem, dbItem.schema()));
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellDb2QueryUtil.refreshIndex(this.getClient());
     }

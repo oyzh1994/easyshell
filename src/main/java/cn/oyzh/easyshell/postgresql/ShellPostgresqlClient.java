@@ -109,6 +109,7 @@ import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ChangeListener;
 
+import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -5322,7 +5323,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             String schema = param.getSchema();
             String database = param.getDbName();
             String tableName = param.getTableName();
-            Connection connection = this.connection(database, null);
+            // 自定义类型（枚举/域）的类型名只在所属模式下解析，必须带上 search_path
+            Connection connection = this.connection(database, schema);
             PostgresqlRecordPrimaryKey primaryKey = (PostgresqlRecordPrimaryKey) param.getPrimaryKey();
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
             builder.append(DBUtil.wrap(schema, tableName, this.getDialect()))
@@ -5359,7 +5361,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         String database = param.getDbName();
         long count = 0;
         try {
-            Connection connection = this.connection(database, null);
+            Connection connection = this.connection(database, param.getSchema());
             StringBuilder builder = new StringBuilder("SELECT COUNT(*) FROM ");
             builder.append(DBUtil.wrap(param.getSchema(), param.getTableName(), this.getDialect()));
             String filterCondition = DBUtil.buildCondition(param.getFilters());
@@ -5388,7 +5390,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         DBRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param = (DBRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey>) p;
         String database = param.getDbName();
         try {
-            Connection connection = this.connection(database, null);
+            Connection connection = this.connection(database, param.getSchema());
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
             builder.append(DBUtil.wrap(param.getSchema(), param.getTableName(), this.getDialect()));
             String filterCondition = DBUtil.buildCondition(param.getFilters());
@@ -5480,7 +5482,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             }
             String sql = builder.toString();
             this.printSql(sql);
-            Connection connection = this.connection(database, null);
+            Connection connection = this.connection(database, param.getSchema());
             PreparedStatement statement = connection.prepareStatement(sql);
             int index = 1;
             for (String column : insertColumns) {
@@ -5587,7 +5589,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             }
             builder.deleteCharAt(builder.length() - 1);
             builder.append(" WHERE ");
-            Connection connection = this.connection(database, null);
+            Connection connection = this.connection(database, schema);
             if (param.getPrimaryKey() == null) {
                 DBRecordData originalRecordData = param.getRecord();
                 // 参数
@@ -5691,13 +5693,28 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @throws SQLException 异常
      */
     private void setParameter(PreparedStatement statement, DBColumn column, Object value, int index) throws SQLException {
-        if (column != null && column.supportBit() && value != null) {
+        if (column != null && isMoneyColumn(column) && value != null) {
+            // PostgreSQL 没有 double precision -> money 的 cast，数值必须按 money 的文本输入格式绑定；
+            // 数据库回读的 "$12.34" 本身也是文本，同样可以直接绑定。
+            statement.setString(index, value instanceof Number number
+                    ? new BigDecimal(number.toString()).toPlainString() : value.toString());
+        } else if (column != null && column.supportBit() && value != null) {
             statement.setString(index, ShellPostgresqlDataUtil.toBitText(column, value));
         } else if (column != null && column.supportJson() && value != null) {
             statement.setString(index, ShellPostgresqlDataUtil.toJsonText(value));
         } else {
             DBUtil.setVal(statement, value, index);
         }
+    }
+
+    /**
+     * 是否为 PostgreSQL money 类型。
+     *
+     * @param column 字段
+     * @return money 类型返回 {@code true}
+     */
+    private static boolean isMoneyColumn(DBColumn column) {
+        return StringUtil.equalsAnyIgnoreCase(column.getType(), "MONEY");
     }
 
     /**
@@ -5997,7 +6014,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             String schema = param.getSchema();
             String database = param.getDbName();
             String tableName = param.getTableName();
-            Connection connection = this.connection(database, null);
+            Connection connection = this.connection(database, schema);
             StringBuilder builder = new StringBuilder();
             builder.append("DELETE FROM ")
                     .append(DBUtil.wrap(schema, tableName, this.getDialect()))

@@ -40,11 +40,15 @@
 
 ## 数据库方言
 - 9 客户端继承 fx-db `DBClient`，按方法名+形参精确覆写；SQL Server 无会话级 schema、connectionScope=DATABASE；终端 `use` 只写一个维度；生成列三层对齐（元数据/设计页/DDL）；字段类型名保留原始写法；数据工作流测试走 UI 入口；审计脚本 `tools/dbclient-param-audit.py`。
+- 查询补全索引只在设计页对象变更事件里刷新；SQL 方式执行 DDL 必须在查询页 `doRun` 成功后显式 `queryArea.activateIndex()` + `target.refreshIndex()`（`ShellDdlHelper.isDdl` 识别），9 方言 target 均绑定各自 `QueryUtil.refreshIndex`。重新展开模式树不会刷新索引。
+- 查询/终端/记录 tab 不继承方言 `ShellXxxBaseTab`，关闭库/模式时要走公共 `ShellDBScopeTabUtil.scopeTabs()` 清理（PG/SQLServer/DB2/Oracle/达梦/MySQL/MariaDB 的 Closed/Dropped 事件各一处）；H2 用 `closeSchemaTabs`，SQLite 单库不涉及。
 - 外键设计页的“引用库/模式”下拉：纯库级方言（MySQL/MariaDB/SQLite）该值当 dbName；库+模式方言（PG/SQL Server/DB2）该值是 schema，`selectColumns` / `selectTablesSimple` 的 dbName 必须留空走当前连接，否则 PG 会报 `FATAL: database "<schema>" does not exist`。统一在 `ShellDBForeignKeyControlHelper` 处理。
 - 字段类型误标「已变更」要在选择器 `DBFiledTypeComboBox` 层修：选项大写展示靠 converter，`select()` 把命中项替换成调用方原文再选中，`selectedItemChanged` 忽略仅大小写差异；不要在调用处用 `setIgnoreChanged` 屏蔽回填（会漏掉依赖选中事件的界面刷新）。`DBFiledTypeComboBox` 现继承 fx-plus `SelectTextFiled<String>`（可输入+可选择），对外仍保留 ComboBox 风格 API 与 `selectedItemProperty()`；输入自定义类型直接成为当前值。
 - MySQL/MariaDB 过程/函数“特征”只映射 `INFORMATION_SCHEMA.ROUTINES.SQL_DATA_ACCESS` + `IS_DETERMINISTIC`（组合成 `DETERMINISTIC <access>`）；`LANGUAGE SQL` 是默认语言、`SQL SECURITY` 有独立字段，均不进该下拉框，否则回显会变成 DB 默认 `CONTAINS SQL`。统一在 `ShellRoutineCharacteristicUtil`。
 - 参数模式选项统一在 `ShellDBParamModeUtil`：MySQL/MariaDB **过程** IN/OUT/INOUT，**函数**仅 IN（参数对象 `functionParam` 标记，仿 SQL Server）；PostgreSQL 过程 IN/OUT/INOUT；SQL Server 过程 IN/OUT；达梦/DB2/Oracle IN/OUT 或 IN/OUT 写法为 `IN/OUT`。别再把 MYSQL/MARIADB 和 POSTGRESQL 合并成同一分支。
 - PG 的 IDENTITY 列没有 `pg_attrdef` 默认值，`ALTER COLUMN ... DROP DEFAULT` 必报 `is an identity column`；`PostgresqlTableAlertSqlGenerator` 只在默认值真变化或自增机制切换时处理默认值，原列为 IDENTITY 时只走 `DROP IDENTITY`（SERIAL→SERIAL 宽度变化不清默认值）。
+- PG `money` 列不能把 Double 直接绑定到 `?::money`（PG 没有 `float8 → money` cast）：`ShellPostgresqlClient.setParameter` 对 money 统一 `setString`，数值走 `BigDecimal.toPlainString()`，保留 `?::money` 占位符。
+- PG 记录读写统一用 `connection(database, param.getSchema())`（六种记录操作），否则查询页编辑枚举/域等自定义类型时 `?::mood` 找不到类型；表记录页因连接带模式才正常。
 - PG 序列“当前值”不能读 `PG_SEQUENCES.LAST_VALUE`：序列未执行 `NEXTVAL` 或刚 `ALTER SEQUENCE ... RESTART WITH` 后它为 NULL；`ShellPostgresqlClient` 直接 `SELECT LAST_VALUE FROM "schema"."sequence"`（不消耗序列），失败再回退原值。
 - PG 序列不支持 `ORDER`；设计页 `shellPostgresqlSequenceDesignTab.fxml` 的“顺序”复选框隐藏，`ShellPostgresqlSequenceDesignTabController` 禁用，不要让用户勾选后保存再被回读重置。
 - 表设计索引校验：PG/Oracle/SQLServer/达梦设计页不展示“索引类型”，对应索引模型覆写 `isInvalid()` 只校验名称与字段，避免新增索引误报“配置不完整”；DB2 原本已如此。
