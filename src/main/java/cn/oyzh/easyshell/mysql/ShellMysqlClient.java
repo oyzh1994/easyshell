@@ -1,12 +1,5 @@
 package cn.oyzh.easyshell.mysql;
 
-import cn.oyzh.fx.db.DBDatabase;
-import cn.oyzh.fx.db.check.DBChecks;
-import cn.oyzh.fx.db.table.DBTable;
-import cn.oyzh.fx.db.trigger.DBTrigger;
-import cn.oyzh.fx.db.foreignKey.DBForeignKeys;
-import cn.oyzh.fx.db.index.DBIndexs;
-import cn.oyzh.fx.db.trigger.DBTriggers;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
@@ -21,14 +14,8 @@ import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.internal.ShellConnState;
-import cn.oyzh.easyshell.mysql.object.MysqlCheck;
-import cn.oyzh.easyshell.mysql.object.MysqlColumn;
-import cn.oyzh.fx.db.column.DBColumn;
-import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.easyshell.mysql.object.MysqlDatabase;
 import cn.oyzh.easyshell.mysql.event.MysqlEvent;
-import cn.oyzh.easyshell.mysql.object.MysqlForeignKey;
-import cn.oyzh.easyshell.mysql.object.MysqlFunction;
+import cn.oyzh.easyshell.mysql.generator.event.MysqlEventSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.function.MysqlFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.function.MysqlFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.procedure.MysqlProcedureAlertSqlGenerator;
@@ -37,6 +24,11 @@ import cn.oyzh.easyshell.mysql.generator.table.MysqlTableAlertSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.table.MysqlTableCreateSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.view.MysqlViewAlertSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.view.MysqlViewCreateSqlGenerator;
+import cn.oyzh.easyshell.mysql.object.MysqlCheck;
+import cn.oyzh.easyshell.mysql.object.MysqlColumn;
+import cn.oyzh.easyshell.mysql.object.MysqlDatabase;
+import cn.oyzh.easyshell.mysql.object.MysqlForeignKey;
+import cn.oyzh.easyshell.mysql.object.MysqlFunction;
 import cn.oyzh.easyshell.mysql.object.MysqlIndex;
 import cn.oyzh.easyshell.mysql.object.MysqlProcedure;
 import cn.oyzh.easyshell.mysql.object.MysqlRecord;
@@ -51,46 +43,61 @@ import cn.oyzh.easyshell.util.db.ShellDBProxyTunnel;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlDataUtil;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlUtil;
 import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.fx.db.DBDatabase;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.routine.DBFunction;
+import cn.oyzh.fx.db.DBException;
 import cn.oyzh.fx.db.DBFeature;
-import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.DBName;
-import cn.oyzh.fx.db.routine.DBProcedure;
 import cn.oyzh.fx.db.DBSchema;
-import cn.oyzh.fx.db.view.DBView;
+import cn.oyzh.fx.db.check.DBChecks;
+import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.conn.DBConnConfig;
 import cn.oyzh.fx.db.conn.DBConnManager;
+import cn.oyzh.fx.db.event.DBEvent;
+import cn.oyzh.fx.db.foreignKey.DBForeignKeys;
+import cn.oyzh.fx.db.index.DBIndex;
+import cn.oyzh.fx.db.index.DBIndexColumn;
+import cn.oyzh.fx.db.index.DBIndexs;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.param.DBCheckSelectParam;
+import cn.oyzh.fx.db.param.DBCloneParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBEventAlertParam;
+import cn.oyzh.fx.db.param.DBEventCreateParam;
+import cn.oyzh.fx.db.param.DBEventSelectParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
+import cn.oyzh.fx.db.param.DBFunctionSelectParam;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
 import cn.oyzh.fx.db.param.DBProcedureAlertParam;
+import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 import cn.oyzh.fx.db.param.DBProcedureSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
-import cn.oyzh.fx.db.param.DBFunctionSelectParam;
-import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
+import cn.oyzh.fx.db.param.DBRenameParam;
+import cn.oyzh.fx.db.param.DBRoutineParamSelectParam;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.fx.db.param.DBTableSelectParam;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBViewAlertParam;
-import cn.oyzh.fx.db.param.DBViewSelectParam;
 import cn.oyzh.fx.db.param.DBViewCreateParam;
-import cn.oyzh.fx.db.param.DBRenameParam;
-import cn.oyzh.fx.db.param.DBCloneParam;
-import cn.oyzh.fx.db.param.DBRoutineParamSelectParam;
+import cn.oyzh.fx.db.param.DBViewSelectParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.record.DBRecordFilter;
+import cn.oyzh.fx.db.routine.DBFunction;
+import cn.oyzh.fx.db.routine.DBProcedure;
 import cn.oyzh.fx.db.sql.DBSqlParser;
+import cn.oyzh.fx.db.table.DBTable;
+import cn.oyzh.fx.db.trigger.DBTrigger;
+import cn.oyzh.fx.db.trigger.DBTriggers;
 import cn.oyzh.fx.db.util.DBUtil;
+import cn.oyzh.fx.db.view.DBView;
 import cn.oyzh.ssh.domain.SSHConnect;
 import cn.oyzh.ssh.jump.SSHJumpForwarder;
 import javafx.beans.property.ObjectProperty;
@@ -114,13 +121,6 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import cn.oyzh.fx.db.event.DBEvent;
-import cn.oyzh.fx.db.index.DBIndex;
-import cn.oyzh.fx.db.DBException;
-import cn.oyzh.fx.db.param.DBEventAlertParam;
-import cn.oyzh.fx.db.param.DBEventCreateParam;
-import cn.oyzh.easyshell.mysql.generator.event.MysqlEventSqlGenerator;
-import cn.oyzh.fx.db.param.DBEventSelectParam;
 
 /**
  * MySQL数据库客户端封装，提供数据库连接、表/视图/函数/过程/事件/触发器等对象的CRUD操作，
@@ -569,27 +569,27 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
 
     // ===== 表 =====
 
-//    /**
-//     * 查询表(简要信息)
-//     *
-//     * @param database  库名称
-//     * @param schema    模式名称
-//     * @param tableName 表名称
-//     * @return 表
-//     */
-//    public MysqlTable selectTableSimple(String database, String schema, String tableName) {
-//        String dbName = this.scopeOf(database, schema);
-//        DBTableSelectParam param = new DBTableSelectParam(dbName, null);
-//        param.setFull(false);
-//        param.setDbName(dbName);
-//        param.setTableName(tableName);
-//        return this.selectTable(param);
-//    }
+    //    /**
+    //     * 查询表(简要信息)
+    //     *
+    //     * @param database  库名称
+    //     * @param schema    模式名称
+    //     * @param tableName 表名称
+    //     * @return 表
+    //     */
+    //    public MysqlTable selectTableSimple(String database, String schema, String tableName) {
+    //        String dbName = this.scopeOf(database, schema);
+    //        DBTableSelectParam param = new DBTableSelectParam(dbName, null);
+    //        param.setFull(false);
+    //        param.setDbName(dbName);
+    //        param.setTableName(tableName);
+    //        return this.selectTable(param);
+    //    }
 
     @Override
     public MysqlTable selectTable(DBTableSelectParam entry) {
-            String dbName = entry.getDbName();
-            String tableName = entry.getTableName();
+        String dbName = entry.getDbName();
+        String tableName = entry.getTableName();
         try {
             MysqlTable table = new MysqlTable();
             table.setDbName(dbName);
@@ -656,25 +656,25 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-//    /**
-//     * 查询表列表(简要信息)
-//     *
-//     * @param database 库名称
-//     * @param schema   模式名称
-//     * @return 表列表
-//     */
-//    public List<MysqlTable> selectTablesSimple(String database, String schema) {
-//        String dbName = this.scopeOf(database, schema);
-//        DBTableSelectParam param = new DBTableSelectParam(dbName, null);
-//        param.setFull(false);
-//        param.setDbName(dbName);
-//        return this.selectTables(param);
-//    }
+    //    /**
+    //     * 查询表列表(简要信息)
+    //     *
+    //     * @param database 库名称
+    //     * @param schema   模式名称
+    //     * @return 表列表
+    //     */
+    //    public List<MysqlTable> selectTablesSimple(String database, String schema) {
+    //        String dbName = this.scopeOf(database, schema);
+    //        DBTableSelectParam param = new DBTableSelectParam(dbName, null);
+    //        param.setFull(false);
+    //        param.setDbName(dbName);
+    //        return this.selectTables(param);
+    //    }
 
     @Override
-    public List<MysqlTable> selectTables(DBTableSelectParam entry) {
-            String dbName = entry.getDbName();
-            String tableName = entry.getTableName();
+    public List<MysqlTable> selectTables(DBTableSelectParam param) {
+        String dbName = param.getDbName();
+        String tableName = param.getTableName();
         try {
             List<MysqlTable> tables = new ArrayList<>();
             Connection connection = this.connection(dbName, null);
@@ -708,7 +708,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 Long autoIncrement = resultSet.getLong("AUTO_INCREMENT");
                 String tableComment = resultSet.getString("TABLE_COMMENT");
                 String tableCollation = resultSet.getString("TABLE_COLLATION");
-                if (entry.isFull()) {
+                if (param.isFull()) {
                     String showCreateTable = this.showCreateTable(this.table(dbName, null, name));
                     table.setCreateDefinition(showCreateTable);
                 }
@@ -748,8 +748,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void createTable(DBTableCreateParam<?> p) {
-        DBTableCreateParam<?> param = (DBTableCreateParam<?>) p;
+    public void createTable(DBTableCreateParam<?> param) {
         Connection connection = null;
         try {
             String dbName = param.dbName();
@@ -1129,27 +1128,27 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     //     }
     // }
 
-//    /**
-//     * 查询视图
-//     *
-//     * @param database 库名称
-//     * @param schema   模式名称
-//     * @param viewName 视图名称
-//     * @return 结果
-//     */
-//    public MysqlView selectViewSimple(String database, String schema, String viewName) {
-//        String dbName = this.scopeOf(database, schema);
-//        DBViewSelectParam param = new DBViewSelectParam(dbName, null, viewName);
-//        param.setFull(false);
-//        param.setDbName(dbName);
-//        param.setViewName(viewName);
-//        return this.selectView(param);
-//    }
+    //    /**
+    //     * 查询视图
+    //     *
+    //     * @param database 库名称
+    //     * @param schema   模式名称
+    //     * @param viewName 视图名称
+    //     * @return 结果
+    //     */
+    //    public MysqlView selectViewSimple(String database, String schema, String viewName) {
+    //        String dbName = this.scopeOf(database, schema);
+    //        DBViewSelectParam param = new DBViewSelectParam(dbName, null, viewName);
+    //        param.setFull(false);
+    //        param.setDbName(dbName);
+    //        param.setViewName(viewName);
+    //        return this.selectView(param);
+    //    }
 
     @Override
     public MysqlView selectView(DBViewSelectParam entry) {
-            String dbName = entry.getDbName();
-            String viewName = entry.getViewName();
+        String dbName = entry.getDbName();
+        String viewName = entry.getViewName();
         try {
             String sql = """
                     SELECT
@@ -1235,25 +1234,25 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-//    /**
-//     * 查询视图列表
-//     *
-//     * @param database 库名称
-//     * @param schema   模式名称
-//     * @return 结果
-//     */
-//    public List<MysqlView> selectViewsSimple(String database, String schema) {
-//        String dbName = this.scopeOf(database, schema);
-//        DBViewSelectParam param = new DBViewSelectParam(dbName, null, null);
-//        param.setFull(false);
-//        param.setDbName(dbName);
-//        return this.selectViews(param);
-//    }
+    //    /**
+    //     * 查询视图列表
+    //     *
+    //     * @param database 库名称
+    //     * @param schema   模式名称
+    //     * @return 结果
+    //     */
+    //    public List<MysqlView> selectViewsSimple(String database, String schema) {
+    //        String dbName = this.scopeOf(database, schema);
+    //        DBViewSelectParam param = new DBViewSelectParam(dbName, null, null);
+    //        param.setFull(false);
+    //        param.setDbName(dbName);
+    //        return this.selectViews(param);
+    //    }
 
     @Override
     public List<MysqlView> selectViews(DBViewSelectParam entry) {
-            String dbName = entry.getDbName();
-            String viewName = entry.getViewName();
+        String dbName = entry.getDbName();
+        String viewName = entry.getViewName();
         try {
             List<MysqlView> list = new ArrayList<>();
             StringBuilder sql = new StringBuilder("""
@@ -2340,14 +2339,14 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 判断索引是否存在
-     *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param indexName 索引名称
-     * @return 是否存在
-     */
+//    /**
+//     * 判断索引是否存在
+//     *
+//     * @param database  库名称
+//     * @param schema    模式名称
+//     * @param indexName 索引名称
+//     * @return 是否存在
+//     */
     /*
     public boolean existIndex(String database, String schema, String indexName) {
         String dbName = this.scopeOf(database, schema);
@@ -2371,7 +2370,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
     */
-
     @Override
     public void dropTrigger(DBTrigger trigger) {
         String database = trigger.getDbName();
@@ -2412,8 +2410,8 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
 
     @Override
     public MysqlFunction selectFunction(DBFunctionSelectParam entry) {
-            String dbName = entry.getDbName();
-            String functionName = entry.getFunctionName();
+        String dbName = entry.getDbName();
+        String functionName = entry.getFunctionName();
         try {
             String sql = """
                     SELECT
@@ -2475,8 +2473,8 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
 
     @Override
     public List<MysqlFunction> selectFunctions(DBFunctionSelectParam entry) {
-            String dbName = entry.getDbName();
-            String functionName = entry.getFunctionName();
+        String dbName = entry.getDbName();
+        String functionName = entry.getFunctionName();
         try {
             List<MysqlFunction> list = new ArrayList<>();
             StringBuilder sql = new StringBuilder("""
@@ -2720,14 +2718,14 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         return Collections.emptyList();
     }
 
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 删除函数
-     *
-     * @param dbName   数据库名称
-     * @param function 函数
-     */
-        // public MysqlFunction selectFunction(String dbName, String functionName) {
+//    /**
+//     * 单作用域入口，按方言归属到库或模式。
+//     * 删除函数
+//     *
+//     * @param dbName   数据库名称
+//     * @param function 函数
+//     */
+    // public MysqlFunction selectFunction(String dbName, String functionName) {
     //     try {
     //         String sql = """
     //                 SELECT
@@ -2777,7 +2775,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     //         throw new ShellException(ex);
     //     }
     // }
-
     @Override
     public void createFunction(DBFunctionCreateParam<?> param) {
         try {
@@ -3059,31 +3056,31 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         return size;
     }
 
-//    /**
-//     * 单作用域入口，按方言归属到库或模式。
-//     * 执行SQL语句
-//     *
-//     * @param dbName 数据库名称
-//     * @param sql    SQL语句
-//     * @return 执行结果
-//     */
-//    public DBQueryResults<ShellMysqlExecuteResult> executeSql(String dbName, String sql) {
-//        return this.executeSql(dbName, null, sql);
-//    }
+    //    /**
+    //     * 单作用域入口，按方言归属到库或模式。
+    //     * 执行SQL语句
+    //     *
+    //     * @param dbName 数据库名称
+    //     * @param sql    SQL语句
+    //     * @return 执行结果
+    //     */
+    //    public DBQueryResults<ShellMysqlExecuteResult> executeSql(String dbName, String sql) {
+    //        return this.executeSql(dbName, null, sql);
+    //    }
 
-//    /**
-//     * 执行SQL语句
-//     *
-//     * @param sql SQL语句
-//     * @return 执行结果
-//     */
-//    public DBQueryResults<ShellMysqlExecuteResult> executeSql(String sql) {
-//        return this.executeSql(null, sql);
-//    }
+    //    /**
+    //     * 执行SQL语句
+    //     *
+    //     * @param sql SQL语句
+    //     * @return 执行结果
+    //     */
+    //    public DBQueryResults<ShellMysqlExecuteResult> executeSql(String sql) {
+    //        return this.executeSql(null, sql);
+    //    }
 
-//    public int insertBatch(String dbName, List<String> sqlList) {
-//        return this.insertBatch(dbName, null, sqlList);
-//    }
+    //    public int insertBatch(String dbName, List<String> sqlList) {
+    //        return this.insertBatch(dbName, null, sqlList);
+    //    }
 
     @Override
     public int procedureSize(String database, String schema) {
@@ -3447,16 +3444,16 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
 
     // ===== SQL 执行 =====
 
-//    /**
-//     * 单作用域入口，按方言归属到库或模式。
-//     * 简单执行sql
-//     *
-//     * @param dbName 数据库名称
-//     * @param sql    sql
-//     */
-//    public void executeSqlSimple(String dbName, String sql) {
-//        this.executeSqlSimple(dbName, null, sql);
-//    }
+    //    /**
+    //     * 单作用域入口，按方言归属到库或模式。
+    //     * 简单执行sql
+    //     *
+    //     * @param dbName 数据库名称
+    //     * @param sql    sql
+    //     */
+    //    public void executeSqlSimple(String dbName, String sql) {
+    //        this.executeSqlSimple(dbName, null, sql);
+    //    }
 
     @Override
     public int insertBatch(String database, String schema, List<String> sqlList, boolean newConnection) {
@@ -3633,15 +3630,15 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         return result.replace("``", "`");
     }
 
-//    @Override
-//    public boolean isSupportCheckFeature() {
-//        return this.isSupportFeature(DBFeature.CHECK);
-//    }
-//
-//    @Override
-//    public boolean isSupportEventFeature() {
-//        return this.isSupportFeature(DBFeature.EVENT);
-//    }
+    //    @Override
+    //    public boolean isSupportCheckFeature() {
+    //        return this.isSupportFeature(DBFeature.CHECK);
+    //    }
+    //
+    //    @Override
+    //    public boolean isSupportEventFeature() {
+    //        return this.isSupportFeature(DBFeature.EVENT);
+    //    }
 
     @Override
     public Long getGeneratedKeys(Statement statement) throws Exception {
@@ -4088,87 +4085,87 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-// SQL 生成已移至 MysqlEventSqlGenerator；原文按项目约定保留待清理。
-//    @Override
-//    public String eventDefinitionSql(String action, DBEventCreateParam<?> param) {
-//        DBDialect dialect = this.getDialect();
-//        DBEvent event = param.event();
-//        String dbName = param.getDbName() == null ? event.getDbName() : param.getDbName();
-//        StringBuilder sql = new StringBuilder(action);
-//        if (StringUtil.isNotBlank(event.getDefiner())) {
-//            sql.append(" DEFINER = ").append(event.getDefiner());
-//        }
-//        sql.append(" EVENT ").append(DBUtil.wrap(dbName, event.getName(), dialect));
-//        sql.append("\nON SCHEDULE ");
-//        if (event.isOnTimeType()) {
-//            sql.append("AT ").append(event.executeAt(dialect));
-//            sql.append(this.eventIntervalClause(event.getIntervalValue(), event.getIntervalField()));
-//        } else {
-//            sql.append("\nEVERY '").append(event.getIntervalValue()).append("' ").append(event.getIntervalField());
-//            if (event.getStarts() != null) {
-//                sql.append(" STARTS ").append(event.starts(dialect));
-//                sql.append(this.eventIntervalClause(event.getStartIntervalValue(), event.getStartIntervalField()));
-//            }
-//            if (event.getEnds() != null) {
-//                sql.append(" ENDS ").append(event.ends(dialect));
-//                sql.append(this.eventIntervalClause(event.getEndIntervalValue(), event.getEndIntervalField()));
-//            }
-//        }
-//        if (event.getOnCompletion() != null) {
-//            sql.append(" \nON COMPLETION ").append(event.getOnCompletion());
-//        }
-//        String status = this.eventStatusClause(event);
-//        if (status != null) {
-//            sql.append(" \n").append(status);
-//        }
-//        if (event.getComment() != null) {
-//            sql.append(" \nCOMMENT ").append(DBUtil.wrapData(event.getComment(), dialect));
-//        }
-//        if (event.getDefinition() != null) {
-//            sql.append(" \nDO ").append(event.getDefinition());
-//        }
-//        return sql.toString();
-//    }
+    // SQL 生成已移至 MysqlEventSqlGenerator；原文按项目约定保留待清理。
+    //    @Override
+    //    public String eventDefinitionSql(String action, DBEventCreateParam<?> param) {
+    //        DBDialect dialect = this.getDialect();
+    //        DBEvent event = param.event();
+    //        String dbName = param.getDbName() == null ? event.getDbName() : param.getDbName();
+    //        StringBuilder sql = new StringBuilder(action);
+    //        if (StringUtil.isNotBlank(event.getDefiner())) {
+    //            sql.append(" DEFINER = ").append(event.getDefiner());
+    //        }
+    //        sql.append(" EVENT ").append(DBUtil.wrap(dbName, event.getName(), dialect));
+    //        sql.append("\nON SCHEDULE ");
+    //        if (event.isOnTimeType()) {
+    //            sql.append("AT ").append(event.executeAt(dialect));
+    //            sql.append(this.eventIntervalClause(event.getIntervalValue(), event.getIntervalField()));
+    //        } else {
+    //            sql.append("\nEVERY '").append(event.getIntervalValue()).append("' ").append(event.getIntervalField());
+    //            if (event.getStarts() != null) {
+    //                sql.append(" STARTS ").append(event.starts(dialect));
+    //                sql.append(this.eventIntervalClause(event.getStartIntervalValue(), event.getStartIntervalField()));
+    //            }
+    //            if (event.getEnds() != null) {
+    //                sql.append(" ENDS ").append(event.ends(dialect));
+    //                sql.append(this.eventIntervalClause(event.getEndIntervalValue(), event.getEndIntervalField()));
+    //            }
+    //        }
+    //        if (event.getOnCompletion() != null) {
+    //            sql.append(" \nON COMPLETION ").append(event.getOnCompletion());
+    //        }
+    //        String status = this.eventStatusClause(event);
+    //        if (status != null) {
+    //            sql.append(" \n").append(status);
+    //        }
+    //        if (event.getComment() != null) {
+    //            sql.append(" \nCOMMENT ").append(DBUtil.wrapData(event.getComment(), dialect));
+    //        }
+    //        if (event.getDefinition() != null) {
+    //            sql.append(" \nDO ").append(event.getDefinition());
+    //        }
+    //        return sql.toString();
+    //    }
 
-// SQL 生成已移至 MysqlEventSqlGenerator；原文按项目约定保留待清理。
-//    @Override
-//    public String eventIntervalClause(Integer value, String field) {
-//        if (value == null || value <= 0 || StringUtil.isBlank(field)) {
-//            return "";
-//        }
-//        return " + INTERVAL '" + value + "' " + field;
-//    }
+    // SQL 生成已移至 MysqlEventSqlGenerator；原文按项目约定保留待清理。
+    //    @Override
+    //    public String eventIntervalClause(Integer value, String field) {
+    //        if (value == null || value <= 0 || StringUtil.isBlank(field)) {
+    //            return "";
+    //        }
+    //        return " + INTERVAL '" + value + "' " + field;
+    //    }
 
-// SQL 生成已移至 MysqlEventSqlGenerator；原文按项目约定保留待清理。
-//    @Override
-//    public String eventStatusClause(DBEvent event) {
-//        String status = event.getEventStatus();
-//        if (StringUtil.isBlank(status)) {
-//            return null;
-//        }
-//        if (StringUtil.equalsIgnoreCase(status, "ENABLED")) {
-//            return "ENABLE";
-//        }
-//        if (StringUtil.equalsIgnoreCase(status, "DISABLED")) {
-//            return "DISABLE";
-//        }
-//        if (StringUtil.containsIgnoreCase(status, "SLAVE")) {
-//            return "DISABLE ON SLAVE";
-//        }
-//        return status.toUpperCase();
-//    }
+    // SQL 生成已移至 MysqlEventSqlGenerator；原文按项目约定保留待清理。
+    //    @Override
+    //    public String eventStatusClause(DBEvent event) {
+    //        String status = event.getEventStatus();
+    //        if (StringUtil.isBlank(status)) {
+    //            return null;
+    //        }
+    //        if (StringUtil.equalsIgnoreCase(status, "ENABLED")) {
+    //            return "ENABLE";
+    //        }
+    //        if (StringUtil.equalsIgnoreCase(status, "DISABLED")) {
+    //            return "DISABLE";
+    //        }
+    //        if (StringUtil.containsIgnoreCase(status, "SLAVE")) {
+    //            return "DISABLE ON SLAVE";
+    //        }
+    //        return status.toUpperCase();
+    //    }
 
-// SQL 生成已移至 MysqlEventSqlGenerator；原文按项目约定保留待清理。
-//    @Override
-//    public String eventCreateSql(DBEventCreateParam<?> param) {
-//        return this.eventDefinitionSql("CREATE", param);
-//    }
+    // SQL 生成已移至 MysqlEventSqlGenerator；原文按项目约定保留待清理。
+    //    @Override
+    //    public String eventCreateSql(DBEventCreateParam<?> param) {
+    //        return this.eventDefinitionSql("CREATE", param);
+    //    }
 
-// SQL 生成已移至 MysqlEventSqlGenerator；原文按项目约定保留待清理。
-//    @Override
-//    public String eventAlertSql(DBEventAlertParam<?> param) {
-//        return this.eventDefinitionSql("ALTER", param);
-//    }
+    // SQL 生成已移至 MysqlEventSqlGenerator；原文按项目约定保留待清理。
+    //    @Override
+    //    public String eventAlertSql(DBEventAlertParam<?> param) {
+    //        return this.eventDefinitionSql("ALTER", param);
+    //    }
 
     @Override
     public void createEvent(DBEventCreateParam<?> param) {
