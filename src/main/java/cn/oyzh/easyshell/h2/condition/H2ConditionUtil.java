@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.h2.condition;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.h2.object.H2Column;
-import cn.oyzh.easyshell.util.h2.ShellH2NodeUtil;
+import cn.oyzh.easyshell.h2.util.ShellH2NodeUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.condition.*;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;

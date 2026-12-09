@@ -30,7 +30,7 @@ import cn.oyzh.easyshell.util.mongo.ShellMongoColumnUtil;
 import cn.oyzh.easyshell.mysql.util.ShellMysqlColumnUtil;
 import cn.oyzh.easyshell.postgresql.util.ShellPostgresqlColumnUtil;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteColumnUtil;
-import cn.oyzh.easyshell.util.h2.ShellH2ColumnUtil;
+import cn.oyzh.easyshell.h2.util.ShellH2ColumnUtil;
 import cn.oyzh.easyshell.sqlserver.util.ShellSqlServerColumnUtil;
 import cn.oyzh.easyshell.x11.ShellX11Manager;
 import cn.oyzh.event.EventFactory;

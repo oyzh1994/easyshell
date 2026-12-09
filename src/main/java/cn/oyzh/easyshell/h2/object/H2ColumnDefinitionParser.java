@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.h2.object.H2ForeignKey;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.util.h2.ShellH2ColumnUtil;
+import cn.oyzh.easyshell.h2.util.ShellH2ColumnUtil;
 
 import java.util.ArrayList;
 import java.util.Collection;

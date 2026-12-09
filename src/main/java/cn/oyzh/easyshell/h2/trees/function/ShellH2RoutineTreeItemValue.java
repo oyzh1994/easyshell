@@ -1,0 +1,40 @@
+package cn.oyzh.easyshell.h2.trees.function;
+
+import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;
+import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
+import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
+import cn.oyzh.easyshell.trees.db.value.ShellDBFunctionTreeItemValue;
+
+/**
+ * H2 例程节点值
+ * <p>
+ * H2 函数与过程共用同一模型，图标按分组类型区分。
+ *
+ * @author oyzh
+ * @since 2026-12-07
+ */
+public class ShellH2RoutineTreeItemValue extends ShellDBFunctionTreeItemValue {
+
+    /**
+     * 构造 H2 例程节点值
+     *
+     * @param item 例程节点
+     */
+    public ShellH2RoutineTreeItemValue(ShellH2RoutineTreeItem item) {
+        super(item);
+    }
+
+    @Override
+    public ShellH2RoutineTreeItem item() {
+        return (ShellH2RoutineTreeItem) super.item();
+    }
+
+    @Override
+    public SVGGlyph graphic() {
+        if (super.graphic() == null) {
+            super.graphic(this.item().isProcedure()
+                    ? new ProcedureSVGGlyph() : new FunctionSVGGlyph());
+        }
+        return super.graphic();
+    }
+}

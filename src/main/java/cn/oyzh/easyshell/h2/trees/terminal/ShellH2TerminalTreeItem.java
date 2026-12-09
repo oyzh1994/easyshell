@@ -1,0 +1,39 @@
+package cn.oyzh.easyshell.h2.trees.terminal;
+
+import cn.oyzh.easyshell.event.db.terminal.ShellDBTerminalEventUtil;
+import cn.oyzh.easyshell.h2.ShellH2Client;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBTerminalTreeItemValue;
+import cn.oyzh.easyshell.h2.trees.schema.ShellH2SchemaTreeItem;
+import cn.oyzh.fx.gui.svg.glyph.TerminalSVGGlyph;
+import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.i18n.I18nHelper;
+
+/**
+ * H2终端树节点
+ *
+ * @author oyzh
+ * @since 2026-11-29
+ */
+public class ShellH2TerminalTreeItem extends ShellDBTreeItem<ShellDBTerminalTreeItemValue, ShellH2Client> {
+
+    /**
+     * 构造终端节点
+     *
+     * @param treeView 树视图
+     */
+    public ShellH2TerminalTreeItem(RichTreeView treeView) {
+        super(treeView);
+        this.setValue(new ShellDBTerminalTreeItemValue(this));
+    }
+
+    @Override
+    public ShellH2SchemaTreeItem parent() {
+        return (ShellH2SchemaTreeItem) super.parent();
+    }
+
+    @Override
+    public void onPrimaryDoubleClick() {
+        ShellDBTerminalEventUtil.terminalOpen(this.parent());
+    }
+}

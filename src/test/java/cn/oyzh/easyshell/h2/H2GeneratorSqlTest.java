@@ -9,7 +9,7 @@ import cn.oyzh.easyshell.h2.generator.sequence.H2SequenceSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.table.H2TableCreateSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.view.H2ViewCreateSqlGenerator;
 import cn.oyzh.easyshell.h2.object.H2Sequence;
-import cn.oyzh.easyshell.data.h2.util.H2SqlSchemaRewriter;
+import cn.oyzh.easyshell.h2.data.util.H2SqlSchemaRewriter;
 import org.junit.Test;
 
 import java.util.HashMap;
@@ -323,7 +323,7 @@ public class H2GeneratorSqlTest {
         record.put("D", "2026-01-15 00:00:00");
         record.put("T", "1970-01-01 09:30:00");
 
-        String sql = cn.oyzh.easyshell.util.h2.ShellH2DataUtil.toInsertSql(
+        String sql = cn.oyzh.easyshell.h2.util.ShellH2DataUtil.toInsertSql(
                 "DATETIME_TEST", List.of(date, time), List.of(record)).getFirst();
         assertTrue(sql, sql.contains("'2026-01-15'"));
         assertTrue(sql, sql.contains("'09:30:00'"));
@@ -343,7 +343,7 @@ public class H2GeneratorSqlTest {
         record.put("ENABLED", "true");
         record.put("JSON_DATA", "");
 
-        String sql = cn.oyzh.easyshell.util.h2.ShellH2DataUtil.toInsertSql(
+        String sql = cn.oyzh.easyshell.h2.util.ShellH2DataUtil.toInsertSql(
                 "TYPED_TEST", List.of(enabled, json), List.of(record)).getFirst();
         assertTrue(sql, sql.contains("true"));
         assertFalse(sql, sql.contains("'true'"));

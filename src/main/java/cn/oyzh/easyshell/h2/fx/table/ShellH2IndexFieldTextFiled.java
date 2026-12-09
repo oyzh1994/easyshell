@@ -1,0 +1,144 @@
+//package cn.oyzh.easyshell.h2.fx.table;
+//
+//import cn.oyzh.common.util.CollectionUtil;
+//import cn.oyzh.easyshell.h2.object.H2Column;
+//import cn.oyzh.easyshell.h2.object.H2Index;
+//import cn.oyzh.easyshell.fx.db.ShellDBIndexColumnListView;
+//import cn.oyzh.easyshell.popups.db.ShellDBIndexFieldPopupController;
+//import cn.oyzh.fx.db.index.DBIndexColumn;
+//import cn.oyzh.fx.gui.text.field.ChooseTextField;
+//import cn.oyzh.fx.plus.window.PopupAdapter;
+//import cn.oyzh.fx.plus.window.PopupManager;
+//import cn.oyzh.i18n.I18nHelper;
+//
+//import java.util.List;
+//
+///**
+// * H2索引字段文本框
+// *
+// * @author oyzh
+// * @since 2026-11-28
+// */
+//public class ShellH2IndexFieldTextFiled extends ChooseTextField {
+//
+//    /**
+//     * 构造H2索引字段文本框
+//     */
+//    public ShellH2IndexFieldTextFiled() {
+//    }
+//
+//    /**
+//     * 索引信息
+//     */
+//    private H2Index dbIndex;
+//
+//    /**
+//     * 可选字段列表
+//     */
+//    private List<? extends H2Column> columnList;
+//
+//    /**
+//     * 已选索引字段列表
+//     */
+//    private List<DBIndexColumn> columns;
+//
+//    /**
+//     * 构造H2索引字段文本框
+//     *
+//     * @param dbIndex    索引信息
+//     * @param columnList 可选字段列表
+//     * @param columns    已选索引字段列表
+//     */
+//    public ShellH2IndexFieldTextFiled(H2Index dbIndex, List<? extends H2Column> columnList, List<DBIndexColumn> columns) {
+//        this.dbIndex = dbIndex;
+//        this.columnList = columnList;
+//        this.setColumns(columns);
+//    }
+//
+//    /**
+//     * 字段选择弹窗
+//     */
+//    private PopupAdapter popup;
+//
+//    /**
+//     * 初始化字段选择弹窗
+//     */
+//    protected void initPopup() {
+//        this.disable();
+//        this.popup = PopupManager.parsePopup(ShellDBIndexFieldPopupController.class);
+//        this.popup.setProp("dbIndex", this.dbIndex);
+//        this.popup.setProp("columnList", this.columnList);
+//        this.popup.setProp("onSubmit", (Runnable) () -> {
+//            this.enable();
+//            this.skin().resetButtonColor();
+//            ShellDBIndexColumnListView listView = this.listView();
+//            if (listView != null) {
+//                this.columns = listView.getColumns();
+//            }
+//            this.initText();
+//        });
+//        this.popup.popup().setOnHiding(event -> {
+//            this.enable();
+//            this.skin().resetButtonColor();
+//        });
+//        this.popup.showPopup(this);
+//    }
+//
+//    /**
+//     * 设置已选索引字段列表
+//     *
+//     * @param columns 已选索引字段列表
+//     */
+//    public void setColumns(List<DBIndexColumn> columns) {
+//        this.columns = columns;
+//        this.initText();
+//    }
+//
+//    /**
+//     * 初始化文本内容
+//     */
+//    protected void initText() {
+//        String text;
+//        StringBuilder builder = new StringBuilder();
+//        if (CollectionUtil.isNotEmpty(this.columns)) {
+//            for (DBIndexColumn column : this.columns) {
+//                builder.append(",");
+//                builder.append(column.getColumnName());
+//            }
+//            text = builder.substring(1);
+//        } else {
+//            text = "";
+//        }
+//        this.setText(text);
+//        this.setTipText(text);
+//    }
+//
+//    /**
+//     * 获取索引字段选择列表
+//     *
+//     * @return 索引字段选择列表
+//     */
+//    protected ShellDBIndexColumnListView listView() {
+//        if (this.popup != null && this.popup.content() != null) {
+//            return (ShellDBIndexColumnListView) this.popup.content().lookup("#listView");
+//        }
+//        return null;
+//    }
+//
+//    /**
+//     * 获取已选索引字段列表
+//     *
+//     * @return 已选索引字段列表
+//     */
+//    public List<DBIndexColumn> getColumns() {
+//        return columns;
+//    }
+//
+//    @Override
+//    public void initNode() {
+//        super.setAction(this::initPopup);
+//        this.setPromptText(I18nHelper.pleaseSelectField());
+//        super.initNode();
+//    }
+//}
+//

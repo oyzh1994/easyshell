@@ -4,7 +4,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
+import cn.oyzh.easyshell.h2.query.ShellH2ExecuteResult;
 import cn.oyzh.easyshell.h2.object.H2Column;
 import cn.oyzh.easyshell.h2.object.H2Record;
 import cn.oyzh.fx.db.DBDialect;

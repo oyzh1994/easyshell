@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.h2.object;
 
 import cn.oyzh.common.object.ObjectCopier;
-import cn.oyzh.easyshell.util.h2.ShellH2ColumnUtil;
+import cn.oyzh.easyshell.h2.util.ShellH2ColumnUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.easyshell.db.ShellDBColumnControlHelper;

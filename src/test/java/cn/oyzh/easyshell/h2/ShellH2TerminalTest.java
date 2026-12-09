@@ -3,8 +3,8 @@ package cn.oyzh.easyshell.h2;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
-import cn.oyzh.easyshell.terminal.h2.ShellH2TerminalManager;
-import cn.oyzh.easyshell.terminal.h2.ShellH2TerminalPane;
+import cn.oyzh.easyshell.h2.terminal.ShellH2TerminalManager;
+import cn.oyzh.easyshell.h2.terminal.ShellH2TerminalPane;
 import cn.oyzh.fx.terminal.command.TerminalCommand;
 import cn.oyzh.fx.terminal.command.TerminalCommandHandler;
 import cn.oyzh.fx.terminal.execute.TerminalExecuteResult;
@@ -82,12 +82,12 @@ public class ShellH2TerminalTest {
     public void testUseHandlerSwitchesTerminalSchema() throws Exception {
         // H2 中 use 命令切换终端 schema，避免沿用 sqlite 的 ATTACH 语义
         String source = java.nio.file.Files.readString(java.nio.file.Path.of(
-                "src/main/java/cn/oyzh/easyshell/terminal/h2/basic/H2UseTerminalCommandHandler.java"));
+                "src/main/java/cn/oyzh/easyshell/h2/terminal/basic/H2UseTerminalCommandHandler.java"));
         assertTrue(source.contains("setDbName"));
         assertTrue(source.contains("selectSchemas"));
 
         String showSource = java.nio.file.Files.readString(java.nio.file.Path.of(
-                "src/main/java/cn/oyzh/easyshell/terminal/h2/basic/H2ShowDatabasesTerminalCommandHandler.java"));
+                "src/main/java/cn/oyzh/easyshell/h2/terminal/basic/H2ShowDatabasesTerminalCommandHandler.java"));
         assertTrue(showSource.contains("selectSchemas"));
         assertTrue(!showSource.contains("databaseNames"));
     }

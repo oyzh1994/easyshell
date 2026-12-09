@@ -1,4 +1,4 @@
-package cn.oyzh.easyshell.data.h2;
+package cn.oyzh.easyshell.h2.data;
 
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilities;

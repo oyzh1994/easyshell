@@ -212,8 +212,8 @@ public class ShellDriverFxmlTest {
                 "/sqlserver/fxml/connect/shellUpdateSqlServerConnect.fxml",
                 "/fxml/connect/sqlite/shellAddSqliteConnect.fxml",
                 "/fxml/connect/sqlite/shellUpdateSqliteConnect.fxml",
-                "/fxml/connect/h2/shellAddH2Connect.fxml",
-                "/fxml/connect/h2/shellUpdateH2Connect.fxml"
+                "/h2/fxml/connect/shellAddH2Connect.fxml",
+                "/h2/fxml/connect/shellUpdateH2Connect.fxml"
         );
         for (String resource : jdbc) {
             String content = this.read(resource);

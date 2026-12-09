@@ -1,11 +1,11 @@
 package cn.oyzh.easyshell.h2;
 
-import cn.oyzh.easyshell.controller.connect.h2.ShellAddH2ConnectController;
-import cn.oyzh.easyshell.controller.connect.h2.ShellUpdateH2ConnectController;
+import cn.oyzh.easyshell.h2.controller.connect.ShellAddH2ConnectController;
+import cn.oyzh.easyshell.h2.controller.connect.ShellUpdateH2ConnectController;
 import cn.oyzh.easyshell.controller.db.info.ShellDBTableInfoController;
 import cn.oyzh.easyshell.controller.db.info.ShellDBViewInfoController;
-import cn.oyzh.easyshell.controller.h2.schema.ShellH2SchemaAddController;
-import cn.oyzh.easyshell.controller.h2.schema.ShellH2SchemaUpdateController;
+import cn.oyzh.easyshell.h2.controller.schema.ShellH2SchemaAddController;
+import cn.oyzh.easyshell.h2.controller.schema.ShellH2SchemaUpdateController;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
@@ -30,17 +30,17 @@ import cn.oyzh.easyshell.trees.db.value.ShellDBTerminalTreeItemValue;
 import cn.oyzh.easyshell.trees.db.value.ShellDBViewTreeItemValue;
 import cn.oyzh.easyshell.trees.db.value.ShellDBRootTreeItemValue;
 import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
-import cn.oyzh.easyshell.trees.h2.ShellH2TreeView;
-import cn.oyzh.easyshell.trees.h2.function.ShellH2FunctionsTreeItem;
-import cn.oyzh.easyshell.trees.h2.function.ShellH2RoutinesTreeItem;
+import cn.oyzh.easyshell.h2.trees.ShellH2TreeView;
+import cn.oyzh.easyshell.h2.trees.function.ShellH2FunctionsTreeItem;
+import cn.oyzh.easyshell.h2.trees.function.ShellH2RoutinesTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBQueryTreeItem;
-import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
-import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
+import cn.oyzh.easyshell.h2.trees.root.ShellH2RootTreeItem;
+import cn.oyzh.easyshell.h2.trees.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBSequencesTreeItem;
-import cn.oyzh.easyshell.trees.h2.table.ShellH2TableTreeItem;
+import cn.oyzh.easyshell.h2.trees.table.ShellH2TableTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
-import cn.oyzh.easyshell.trees.h2.terminal.ShellH2TerminalTreeItem;
-import cn.oyzh.easyshell.trees.h2.view.ShellH2ViewTreeItem;
+import cn.oyzh.easyshell.h2.trees.terminal.ShellH2TerminalTreeItem;
+import cn.oyzh.easyshell.h2.trees.view.ShellH2ViewTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.util.ShellClientUtil;
 import cn.oyzh.fx.db.sequence.DBSequence;
@@ -104,24 +104,24 @@ public class ShellH2ArchitectureTest {
     );
 
     private static final String[] FXML_RESOURCES = {
-            "/fxml/connect/h2/shellAddH2Connect.fxml",
-            "/fxml/connect/h2/shellUpdateH2Connect.fxml",
-            "/tabs/h2/shellH2Tab.fxml",
-            "/tabs/h2/home/shellH2HomeTab.fxml",
+            "/h2/fxml/connect/shellAddH2Connect.fxml",
+            "/h2/fxml/connect/shellUpdateH2Connect.fxml",
+            "/h2/tabs/shellH2Tab.fxml",
+            "/h2/tabs/home/shellH2HomeTab.fxml",
             "/tabs/db/query/shellDBQueryMainTab.fxml",
             "/tabs/db/query/shellDBQueryInfoTab.fxml",
             "/tabs/db/query/shellDBQuerySelectTab.fxml",
             "/tabs/db/query/shellDBQueryExplainTab.fxml",
-            "/tabs/h2/terminal/shellH2TerminalTab.fxml",
-            "/fxml/h2/schema/shellH2SchemaAdd.fxml",
-            "/fxml/h2/schema/shellH2SchemaUpdate.fxml",
-            "/tabs/h2/function/shellH2FunctionDesignTab.fxml",
-            "/tabs/h2/sequence/shellH2SequenceDesignTab.fxml",
-            "/tabs/h2/table/shellH2TableDesignTab.fxml",
-            "/tabs/h2/table/shellH2TableColumnExtra.fxml",
-            "/tabs/h2/table/shellH2TableRecordTab.fxml",
-            "/tabs/h2/view/shellH2ViewDesignTab.fxml",
-            "/tabs/h2/view/shellH2ViewRecordTab.fxml",
+            "/h2/tabs/terminal/shellH2TerminalTab.fxml",
+            "/h2/fxml/schema/shellH2SchemaAdd.fxml",
+            "/h2/fxml/schema/shellH2SchemaUpdate.fxml",
+            "/h2/tabs/function/shellH2FunctionDesignTab.fxml",
+            "/h2/tabs/sequence/shellH2SequenceDesignTab.fxml",
+            "/h2/tabs/table/shellH2TableDesignTab.fxml",
+            "/h2/tabs/table/shellH2TableColumnExtra.fxml",
+            "/h2/tabs/table/shellH2TableRecordTab.fxml",
+            "/h2/tabs/view/shellH2ViewDesignTab.fxml",
+            "/h2/tabs/view/shellH2ViewRecordTab.fxml",
             "/fxml/db/info/shellDBTableInfo.fxml",
             "/fxml/db/info/shellDBViewInfo.fxml"
     };
@@ -147,8 +147,8 @@ public class ShellH2ArchitectureTest {
         StageAttribute update = ShellUpdateH2ConnectController.class.getAnnotation(StageAttribute.class);
         assertNotNull(add);
         assertNotNull(update);
-        assertEquals("/fxml/connect/h2/shellAddH2Connect.fxml", add.value());
-        assertEquals("/fxml/connect/h2/shellUpdateH2Connect.fxml", update.value());
+        assertEquals("/h2/fxml/connect/shellAddH2Connect.fxml", add.value());
+        assertEquals("/h2/fxml/connect/shellUpdateH2Connect.fxml", update.value());
         assertEquals(StageController.class, ShellAddH2ConnectController.class.getSuperclass());
         assertEquals(StageController.class, ShellUpdateH2ConnectController.class.getSuperclass());
     }
@@ -178,12 +178,12 @@ public class ShellH2ArchitectureTest {
      */
     @Test
     public void testEventHandlingInfrastructure() {
-        assertTrue(FXEventListener.class.isAssignableFrom(cn.oyzh.easyshell.tabs.h2.ShellH2TabPane.class));
-        long handlers = Arrays.stream(cn.oyzh.easyshell.tabs.h2.ShellH2TabPane.class.getDeclaredMethods())
+        assertTrue(FXEventListener.class.isAssignableFrom(cn.oyzh.easyshell.h2.tabs.ShellH2TabPane.class));
+        long handlers = Arrays.stream(cn.oyzh.easyshell.h2.tabs.ShellH2TabPane.class.getDeclaredMethods())
                 .filter(method -> method.isAnnotationPresent(cn.oyzh.event.EventSubscribe.class))
                 .count();
         assertTrue("H2 tab event handlers are missing", handlers >= 9);
-        assertTrue(LLMTabCapability.class.isAssignableFrom(cn.oyzh.easyshell.tabs.h2.ShellH2Tab.class));
+        assertTrue(LLMTabCapability.class.isAssignableFrom(cn.oyzh.easyshell.h2.tabs.ShellH2Tab.class));
         assertNotNull(ShellH2ArchitectureTest.class.getResourceAsStream("/llm/h2_tool.txt"));
     }
 
@@ -235,10 +235,10 @@ public class ShellH2ArchitectureTest {
      */
     @Test
     public void testConnectionFormsKeepTheSameLayout() throws Exception {
-        String add = this.resourceText("/fxml/connect/h2/shellAddH2Connect.fxml")
+        String add = this.resourceText("/h2/fxml/connect/shellAddH2Connect.fxml")
                 .replace("ShellAddH2ConnectController", "H2ConnectController")
                 .replace("onAction=\"#add\"", "onAction=\"#submit\"");
-        String update = this.resourceText("/fxml/connect/h2/shellUpdateH2Connect.fxml")
+        String update = this.resourceText("/h2/fxml/connect/shellUpdateH2Connect.fxml")
                 .replace("ShellUpdateH2ConnectController", "H2ConnectController")
                 .replace("onAction=\"#update\"", "onAction=\"#submit\"");
         assertEquals(add, update);
@@ -252,8 +252,8 @@ public class ShellH2ArchitectureTest {
     @Test
     public void testConnectionFormSupportsFileAndTcpModes() throws Exception {
         for (String resource : List.of(
-                "/fxml/connect/h2/shellAddH2Connect.fxml",
-                "/fxml/connect/h2/shellUpdateH2Connect.fxml")) {
+                "/h2/fxml/connect/shellAddH2Connect.fxml",
+                "/h2/fxml/connect/shellUpdateH2Connect.fxml")) {
             String content = this.resourceText(resource);
             assertTrue(resource, content.contains("fx:id=\"modeFile\""));
             assertFalse(resource, content.contains("fx:id=\"modeMem\""));
@@ -542,17 +542,17 @@ public class ShellH2ArchitectureTest {
                 "addFunction", DBFunction.class));
         assertNotNull(ShellH2RoutinesTreeItem.class.getMethod(
                 "addProcedure", H2Routine.class));
-        assertNotNull(cn.oyzh.easyshell.tabs.h2.ShellH2TabPane.class.getMethod(
+        assertNotNull(cn.oyzh.easyshell.h2.tabs.ShellH2TabPane.class.getMethod(
                 "openFunctionDesign", H2Routine.class, ShellH2FunctionsTreeItem.class));
-        assertNotNull(cn.oyzh.easyshell.tabs.h2.ShellH2TabPane.class.getMethod(
+        assertNotNull(cn.oyzh.easyshell.h2.tabs.ShellH2TabPane.class.getMethod(
                 "openRoutineDesign", H2Routine.class, ShellH2RoutinesTreeItem.class));
         assertNotNull(ShellDBSequencesTreeItem.class.getMethod(
                 "addSequence", DBSequence.class));
-        assertNotNull(cn.oyzh.easyshell.tabs.h2.ShellH2TabPane.class.getMethod(
+        assertNotNull(cn.oyzh.easyshell.h2.tabs.ShellH2TabPane.class.getMethod(
                 "openSequenceDesign", H2Sequence.class, ShellDBSequencesTreeItem.class));
-        assertNotNull(cn.oyzh.easyshell.util.h2.ShellH2ViewFactory.class.getMethod(
+        assertNotNull(cn.oyzh.easyshell.h2.util.ShellH2ViewFactory.class.getMethod(
                 "exportData", ShellH2Client.class, String.class, String.class,
-                int.class, cn.oyzh.easyshell.data.h2.dto.H2DataExportTable.class));
+                int.class, cn.oyzh.easyshell.h2.data.dto.H2DataExportTable.class));
     }
 
     /**
@@ -580,14 +580,14 @@ public class ShellH2ArchitectureTest {
         StageAttribute update = ShellH2SchemaUpdateController.class.getAnnotation(StageAttribute.class);
         assertNotNull(add);
         assertNotNull(update);
-        assertEquals("/fxml/h2/schema/shellH2SchemaAdd.fxml", add.value());
-        assertEquals("/fxml/h2/schema/shellH2SchemaUpdate.fxml", update.value());
+        assertEquals("/h2/fxml/schema/shellH2SchemaAdd.fxml", add.value());
+        assertEquals("/h2/fxml/schema/shellH2SchemaUpdate.fxml", update.value());
         assertEquals(StageController.class, ShellH2SchemaAddController.class.getSuperclass());
         assertEquals(StageController.class, ShellH2SchemaUpdateController.class.getSuperclass());
 
         for (String resource : List.of(
-                "/fxml/h2/schema/shellH2SchemaAdd.fxml",
-                "/fxml/h2/schema/shellH2SchemaUpdate.fxml")) {
+                "/h2/fxml/schema/shellH2SchemaAdd.fxml",
+                "/h2/fxml/schema/shellH2SchemaUpdate.fxml")) {
             String content = this.resourceText(resource);
             assertTrue(resource, content.contains("realWidth=\"750\""));
             assertTrue(resource, content.contains("realHeight=\"300\""));
@@ -606,25 +606,25 @@ public class ShellH2ArchitectureTest {
      */
     @Test
     public void testTreePackagesAreAlignedWithSqlite() {
-        assertEquals("cn.oyzh.easyshell.trees.h2.root",
+        assertEquals("cn.oyzh.easyshell.h2.trees.root",
                 ShellH2RootTreeItem.class.getPackageName());
         // 表/视图分组已统一到公共实现，不再有方言专属分组包
         assertEquals("cn.oyzh.easyshell.trees.db.group",
                 ShellDBTablesTreeItem.class.getPackageName());
-        assertEquals("cn.oyzh.easyshell.trees.h2.table",
+        assertEquals("cn.oyzh.easyshell.h2.trees.table",
                 ShellH2TableTreeItem.class.getPackageName());
         assertEquals("cn.oyzh.easyshell.trees.db.group",
                 ShellDBViewsTreeItem.class.getPackageName());
-        assertEquals("cn.oyzh.easyshell.trees.h2.view",
+        assertEquals("cn.oyzh.easyshell.h2.trees.view",
                 ShellH2ViewTreeItem.class.getPackageName());
         // 查询分组与查询节点已统一到公共实现，不再有方言专属查询包
         assertEquals("cn.oyzh.easyshell.trees.db.object",
                 ShellDBQueriesTreeItem.class.getPackageName());
         assertEquals("cn.oyzh.easyshell.trees.db.object",
                 ShellDBQueryTreeItem.class.getPackageName());
-        assertEquals("cn.oyzh.easyshell.trees.h2.terminal",
+        assertEquals("cn.oyzh.easyshell.h2.trees.terminal",
                 ShellH2TerminalTreeItem.class.getPackageName());
-        assertEquals("cn.oyzh.easyshell.trees.h2",
+        assertEquals("cn.oyzh.easyshell.h2.trees",
                 ShellH2TreeView.class.getPackageName());
         // 节点值已统一到公共层，各数据库不再维护重复的 XxxTreeItemValue
         assertEquals(ShellDBRootTreeItemValue.class,
@@ -898,7 +898,7 @@ public class ShellH2ArchitectureTest {
      */
     @Test
     public void testH2TablePagesMatchSqliteStructure() throws Exception {
-        String design = this.resourceText("/tabs/h2/table/shellH2TableDesignTab.fxml");
+        String design = this.resourceText("/h2/tabs/table/shellH2TableDesignTab.fxml");
         assertTrue(design.contains("DBStatusTableView"));
         assertTrue(design.contains("fx:id=\"columnTable\""));
         assertTrue(design.contains("fx:id=\"indexTable\""));
@@ -911,7 +911,7 @@ public class ShellH2ArchitectureTest {
         assertTrue(design.contains("#refresh"));
         assertTrue(design.contains("valueName=\"commentControl\""));
 
-        String extra = this.resourceText("/tabs/h2/table/shellH2TableColumnExtra.fxml");
+        String extra = this.resourceText("/h2/tabs/table/shellH2TableColumnExtra.fxml");
         assertTrue(extra.contains("fx:id=\"defaultValue\""));
         assertTrue(extra.contains("fx:id=\"autoIncrement\""));
         assertTrue(extra.contains("fx:id=\"check\""));
@@ -933,7 +933,7 @@ public class ShellH2ArchitectureTest {
         assertTrue(records.contains("fx:id=\"apply\""));
         assertTrue(records.contains("fx:id=\"discard\""));
 
-        String viewDesign = this.resourceText("/tabs/h2/view/shellH2ViewDesignTab.fxml");
+        String viewDesign = this.resourceText("/h2/tabs/view/shellH2ViewDesignTab.fxml");
         assertTrue(viewDesign.contains("ShellH2QueryEditor"));
         assertTrue(viewDesign.contains("#refresh"));
         assertTrue(viewDesign.contains("fx:id=\"definitionTab\""));

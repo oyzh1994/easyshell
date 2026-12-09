@@ -1,13 +1,13 @@
 package cn.oyzh.easyshell.db.data.adapter;
 
-import cn.oyzh.easyshell.data.h2.dto.H2DataExportColumn;
-import cn.oyzh.easyshell.data.h2.dto.H2DataExportTable;
-import cn.oyzh.easyshell.data.h2.dto.H2DataImportFile;
-import cn.oyzh.easyshell.data.h2.handler.H2DataDumpHandler;
-import cn.oyzh.easyshell.data.h2.handler.H2DataExportHandler;
-import cn.oyzh.easyshell.data.h2.handler.H2DataImportHandler;
-import cn.oyzh.easyshell.data.h2.handler.H2DataRunSqlFileHandler;
-import cn.oyzh.easyshell.data.h2.handler.H2DataTransportHandler;
+import cn.oyzh.easyshell.h2.data.dto.H2DataExportColumn;
+import cn.oyzh.easyshell.h2.data.dto.H2DataExportTable;
+import cn.oyzh.easyshell.h2.data.dto.H2DataImportFile;
+import cn.oyzh.easyshell.h2.data.handler.H2DataDumpHandler;
+import cn.oyzh.easyshell.h2.data.handler.H2DataExportHandler;
+import cn.oyzh.easyshell.h2.data.handler.H2DataImportHandler;
+import cn.oyzh.easyshell.h2.data.handler.H2DataRunSqlFileHandler;
+import cn.oyzh.easyshell.h2.data.handler.H2DataTransportHandler;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilities;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilitiesRegistry;
 import cn.oyzh.easyshell.db.data.ShellDataObjectType;

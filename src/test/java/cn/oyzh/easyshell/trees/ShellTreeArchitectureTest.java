@@ -622,7 +622,7 @@ public class ShellTreeArchitectureTest {
 
         // 方言作用域节点不得再各自声明这些入口
         List<String> dialectScopeNodes = List.of(
-                "src/main/java/cn/oyzh/easyshell/trees/h2/schema/ShellH2SchemaTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/h2/trees/schema/ShellH2SchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/db2/trees/schema/ShellDb2SchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/oracle/trees/schema/ShellOracleSchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/dameng/trees/schema/ShellDamengSchemaTreeItem.java",
@@ -719,7 +719,7 @@ public class ShellTreeArchitectureTest {
 
         // 方言作用域节点（含分层方言的库节点）不得再复制删库/删模式的转发层
         List<String> dialectScopeNodes = List.of(
-                "src/main/java/cn/oyzh/easyshell/trees/h2/schema/ShellH2SchemaTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/h2/trees/schema/ShellH2SchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/db2/trees/schema/ShellDb2SchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/oracle/trees/schema/ShellOracleSchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/dameng/trees/schema/ShellDamengSchemaTreeItem.java",
@@ -1189,7 +1189,8 @@ public class ShellTreeArchitectureTest {
                 String name = file.getFileName().toString();
                 // H2 函数与过程共用同一例程模型，需要两个专属的具体节点值类承载差异，
                 // 它们是有意保留的实现，不属于应被停用的重复节点值。
-                boolean h2RoutineValue = relative.contains("/trees/h2/function/")
+                boolean h2RoutineValue = (relative.contains("/trees/h2/function/")
+                        || relative.contains("/h2/trees/function/"))
                         && (name.equals("ShellH2RoutineTreeItemValue.java")
                         || name.equals("ShellH2RoutinesTreeItemValue.java"));
                 if (h2RoutineValue) {
@@ -1382,7 +1383,7 @@ public class ShellTreeArchitectureTest {
     }
 
     private static Path dialectDir(String layer, String dialect, String... more) {
-        Path base = ("mysql".equals(dialect) || "dameng".equals(dialect) || "mariadb".equals(dialect) || "postgresql".equals(dialect) || "oracle".equals(dialect) || "sqlserver".equals(dialect) || "db2".equals(dialect))
+        Path base = ("mysql".equals(dialect) || "dameng".equals(dialect) || "mariadb".equals(dialect) || "postgresql".equals(dialect) || "oracle".equals(dialect) || "sqlserver".equals(dialect) || "db2".equals(dialect) || "h2".equals(dialect))
                 ? Path.of("src/main/java/cn/oyzh/easyshell", dialect, layer)
                 : Path.of("src/main/java/cn/oyzh/easyshell", layer, dialect);
         Path result = base;

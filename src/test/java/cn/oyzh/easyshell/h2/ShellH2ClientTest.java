@@ -9,7 +9,7 @@ import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
-import cn.oyzh.easyshell.data.h2.handler.H2DataExportHandler;
+import cn.oyzh.easyshell.h2.data.handler.H2DataExportHandler;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.h2.object.H2Check;
 import cn.oyzh.easyshell.h2.object.H2Column;
@@ -26,7 +26,7 @@ import cn.oyzh.easyshell.h2.object.H2Table;
 import cn.oyzh.easyshell.h2.object.H2Trigger;
 import cn.oyzh.easyshell.h2.object.H2View;
 import cn.oyzh.easyshell.internal.ShellPrototype;
-import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
+import cn.oyzh.easyshell.h2.query.ShellH2ExecuteResult;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecordData;
 import org.junit.After;
@@ -803,8 +803,8 @@ public class ShellH2ClientTest {
         source.executeSqlSimple(null, source.schema(), "INSERT INTO child VALUES(2, 1)");
 
         Path dumpFile = this.tempDir.resolve("foreign-key-dump.sql");
-        cn.oyzh.easyshell.data.h2.handler.H2DataDumpHandler handler =
-                new cn.oyzh.easyshell.data.h2.handler.H2DataDumpHandler(
+        cn.oyzh.easyshell.h2.data.handler.H2DataDumpHandler handler =
+                new cn.oyzh.easyshell.h2.data.handler.H2DataDumpHandler(
                         source, source.defaultDatabaseName());
         handler.dumpFile(dumpFile.toFile()).setDumpType((byte) 1).setDataType((byte) 0);
         handler.doAction();
@@ -1116,7 +1116,7 @@ public class ShellH2ClientTest {
         ShellH2Client targetClient = new ShellH2Client(this.connect(target, false, true));
         targetClient.start(5);
 
-        cn.oyzh.easyshell.data.h2.handler.H2DataTransportHandler handler = new cn.oyzh.easyshell.data.h2.handler.H2DataTransportHandler();
+        cn.oyzh.easyshell.h2.data.handler.H2DataTransportHandler handler = new cn.oyzh.easyshell.h2.data.handler.H2DataTransportHandler();
         handler.setSourceClient(sourceClient);
         handler.setTargetClient(targetClient);
         List<cn.oyzh.fx.db.data.dto.DBDataTransportObject> tables = new java.util.ArrayList<>();
