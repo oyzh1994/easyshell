@@ -128,6 +128,7 @@ public final class ShellQueryTargets {
                     .infoId(() -> item.connect().getId())
                     .indexReady(indexReady(() -> ShellDamengQueryUtil.index(item.connect().getId()), item.schema()))
                     .index(() -> ShellDamengQueryUtil.useScope(item.client(), item.schema()))
+                    .refreshIndex(() -> ShellDamengQueryUtil.refreshIndex(item.client()))
                     .save(query -> {
                         query.setDbName(item.schema());
                         // 两级结构：数据库名称即模式名称，不单独记录模式
@@ -222,6 +223,7 @@ public final class ShellQueryTargets {
                     .infoId(() -> item.connect().getId())
                     .indexReady(indexReady(() -> ShellDb2QueryUtil.index(item.connect().getId()), item.schema()))
                     .index(() -> ShellDb2QueryUtil.useScope(item.client(), item.schema()))
+                    .refreshIndex(() -> ShellDb2QueryUtil.refreshIndex(item.client()))
                     .save(query -> {
                         query.setDbName(item.schema());
                         // 两级结构：数据库名称即模式名称，不单独记录模式
@@ -312,6 +314,7 @@ public final class ShellQueryTargets {
                     .infoId(() -> item.connect().getId())
                     .indexReady(indexReady(() -> ShellOracleQueryUtil.index(item.connect().getId()), item.schema()))
                     .index(() -> ShellOracleQueryUtil.useScope(item.client(), item.schema()))
+                    .refreshIndex(() -> ShellOracleQueryUtil.refreshIndex(item.client()))
                     .save(query -> {
                         query.setDbName(item.schema());
                         // 两级结构：数据库名称即模式名称，不单独记录模式
@@ -406,6 +409,7 @@ public final class ShellQueryTargets {
                             PostgresqlDataAdapter.scopeName(item.dbName(), item.schema())))
                     .index(() -> ShellPostgresqlQueryUtil.useScope(item.client(),
                             PostgresqlDataAdapter.scopeName(item.dbName(), item.schema())))
+                    .refreshIndex(() -> ShellPostgresqlQueryUtil.refreshIndex(item.client()))
                     .save(query -> {
                         query.setDbName(item.dbName());
                         query.setSchema(item.schema());
@@ -502,6 +506,7 @@ public final class ShellQueryTargets {
                             SqlServerDataAdapter.scopeName(item.dbName(), item.schema())))
                     .index(() -> ShellSqlServerQueryUtil.useScope(item.client(),
                             SqlServerDataAdapter.scopeName(item.dbName(), item.schema())))
+                    .refreshIndex(() -> ShellSqlServerQueryUtil.refreshIndex(item.client()))
                     .save(query -> {
                         query.setDbName(item.dbName());
                         query.setSchema(item.schema());
@@ -594,6 +599,7 @@ public final class ShellQueryTargets {
                     .infoId(() -> item.connect().getId())
                     .indexReady(indexReady(() -> ShellMysqlQueryUtil.index(item.connect().getId()), item.dbName()))
                     .index(() -> ShellMysqlQueryUtil.useScope(item.client(), item.dbName()))
+                    .refreshIndex(() -> ShellMysqlQueryUtil.refreshIndex(item.client()))
                     .save(query -> {
                         query.setDbName(item.dbName());
                         // 两层结构：数据库名称即模式名称，不单独记录模式
@@ -682,6 +688,7 @@ public final class ShellQueryTargets {
                     .infoId(() -> item.connect().getId())
                     .indexReady(indexReady(() -> ShellMariadbQueryUtil.index(item.connect().getId()), item.dbName()))
                     .index(() -> ShellMariadbQueryUtil.useScope(item.client(), item.dbName()))
+                    .refreshIndex(() -> ShellMariadbQueryUtil.refreshIndex(item.client()))
                     .save(query -> {
                         query.setDbName(item.dbName());
                         // 两层结构：数据库名称即模式名称，不单独记录模式
@@ -770,6 +777,7 @@ public final class ShellQueryTargets {
                     .infoId(() -> item.connect().getId())
                     .indexReady(indexReady(() -> ShellH2QueryUtil.index(item.connect().getId()), null))
                     .index(() -> ShellH2QueryUtil.activateIndex(item.client()))
+                    .refreshIndex(() -> ShellH2QueryUtil.refreshIndex(item.client()))
                     .save(query -> {
                         query.setDbName(item.dbName());
                         query.setSchema(null);
@@ -867,6 +875,7 @@ public final class ShellQueryTargets {
                     .infoId(() -> item.connect().getId())
                     .indexReady(indexReady(() -> ShellSqliteQueryUtil.index(item.connect().getId()), null))
                     .index(() -> ShellSqliteQueryUtil.activateIndex(item.client()))
+                    .refreshIndex(() -> ShellSqliteQueryUtil.refreshIndex(item.client()))
                     .save(query -> {
                         query.setDbName(item.dbName());
                         query.setSchema(null);
@@ -1107,6 +1116,7 @@ public final class ShellQueryTargets {
         private Function<ShellQuery, Boolean> saveOp;
         private Runnable indexOp;
         private Supplier<Boolean> indexReadyOp;
+        private Runnable refreshIndexOp;
         private Function<List<? extends DBColumn>, DBRecord> recordOp;
         private BiConsumer<DBRecord, DBQueryResult> insertOp;
         private BiConsumer<DBRecord, DBQueryResult> updateOp;
@@ -1233,6 +1243,17 @@ public final class ShellQueryTargets {
         }
 
         /**
+         * 设置强制刷新补全索引操作
+         *
+         * @param refreshIndexOp 刷新操作
+         * @return 处理结果
+         */
+        private TargetBuilder refreshIndex(Runnable refreshIndexOp) {
+            this.refreshIndexOp = refreshIndexOp;
+            return this;
+        }
+
+        /**
          * 插入
          *
          * @param insertOp 插入操作
@@ -1338,6 +1359,13 @@ public final class ShellQueryTargets {
         @Override
         public boolean isIndexReady() {
             return this.indexReadyOp == null || Boolean.TRUE.equals(this.indexReadyOp.get());
+        }
+
+        @Override
+        public void refreshIndex() {
+            if (this.refreshIndexOp != null) {
+                this.refreshIndexOp.run();
+            }
         }
 
         @Override

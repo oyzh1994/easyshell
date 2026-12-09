@@ -148,6 +148,39 @@ public class ShellDBDataDumpController extends AbstractShellDBDataController {
     private DBDataDumpHandler dumpHandler;
 
     /**
+     * 给转储文件名补齐扩展名，已带正确扩展名时不重复追加
+     *
+     * @param name      文件名或路径
+     * @param extension 扩展名
+     * @return 带扩展名的文件名或路径
+     */
+    static String appendDumpExtension(String name, String extension) {
+        String ext = StringUtil.isBlank(extension) ? "sql" : extension.trim();
+        if (ext.startsWith(".")) {
+            ext = ext.substring(1);
+        }
+        String fileName = StringUtil.isBlank(name) ? "dump" : name.trim();
+        String suffix = "." + ext;
+        return StringUtil.endWithIgnoreCase(fileName, suffix) ? fileName : fileName + suffix;
+    }
+
+    /**
+     * 确保用户选择的文件也带转储扩展名
+     *
+     * @param file      选择的文件
+     * @param extension 扩展名
+     * @return 处理后的文件
+     */
+    private static File ensureDumpExtension(File file, String extension) {
+        if (file == null) {
+            return null;
+        }
+        String path = file.getPath();
+        String normalized = appendDumpExtension(path, extension);
+        return StringUtil.equals(path, normalized) ? file : new File(normalized);
+    }
+
+    /**
      * 检查转储文件
      *
      * @return 结果
@@ -165,10 +198,13 @@ public class ShellDBDataDumpController extends AbstractShellDBDataController {
             } else {
                 name += "_structure";
             }
-            FileExtensionFilter filter = StringUtil.equalsIgnoreCase(this.capabilities.dumpExtension(), "js")
+            String extension = this.capabilities.dumpExtension();
+            FileExtensionFilter filter = StringUtil.equalsIgnoreCase(extension, "js")
                     ? FXChooserHelper.jsExtensionFilter() : FXChooserHelper.sqlExtensionFilter();
+            name = appendDumpExtension(name, extension);
             this.dumpFile = FXChooserHelper.save(I18nHelper.saveFile(), name, List.of(filter), this.stage.stage());
             if (this.dumpFile != null) {
+                this.dumpFile = ensureDumpExtension(this.dumpFile, extension);
                 FileUtil.touch(this.dumpFile);
             }
         }

@@ -82,12 +82,16 @@ public class ShellDBTerminalCompleteHandler implements TerminalCompleteHandler<D
     @Override
     public boolean completion(String line, DBTerminalPane terminal) {
         try {
-            if (terminal == null || terminal.checkNop()) {
+            if (terminal == null) {
                 return false;
             }
             String input = terminal.getInput();
+            // 空输入的光标就在 NOP 边界，必须先交给内置命令处理器展示全部命令
             if (StringUtil.isEmpty(input)) {
-                return this.baseHandler.completion(line, terminal);
+                return this.baseHandler.completion(input, terminal);
+            }
+            if (terminal.checkNop()) {
+                return false;
             }
             int caret = Math.max(0, Math.min(terminal.caretPosition() - terminal.getNOP(), input.length()));
             DBSqlQueryToken token = ShellDBTerminalCompletion.token(input, caret);

@@ -1,0 +1,50 @@
+package cn.oyzh.easyshell.controller.db.data;
+
+import org.junit.Test;
+
+import static org.junit.Assert.assertEquals;
+
+/**
+ * 数据库转储文件名测试。
+ *
+ * @since 2026-12-10
+ */
+public class ShellDBDataDumpControllerTest {
+
+    /**
+     * PostgreSQL 转储默认文件名必须带 .sql，不能只显示 postgres.demo_full
+     */
+    @Test
+    public void appendsSqlExtensionToDefaultName() {
+        assertEquals("postgres.demo_full.sql",
+                ShellDBDataDumpController.appendDumpExtension("postgres.demo_full", "sql"));
+    }
+
+    /**
+     * 已有扩展名时不重复追加，大小写也不敏感
+     */
+    @Test
+    public void doesNotDuplicateExistingExtension() {
+        assertEquals("postgres.demo_full.sql",
+                ShellDBDataDumpController.appendDumpExtension("postgres.demo_full.sql", "sql"));
+        assertEquals("postgres.demo_full.SQL",
+                ShellDBDataDumpController.appendDumpExtension("postgres.demo_full.SQL", "sql"));
+    }
+
+    /**
+     * MongoDB 转储仍使用 .js 扩展名
+     */
+    @Test
+    public void appendsConfiguredExtension() {
+        assertEquals("demo_full.js", ShellDBDataDumpController.appendDumpExtension("demo_full", "js"));
+    }
+
+    /**
+     * 空文件名有兜底名称，扩展名缺省按 sql 处理
+     */
+    @Test
+    public void fallsBackToDumpName() {
+        assertEquals("dump.sql", ShellDBDataDumpController.appendDumpExtension(null, null));
+        assertEquals("dump.sql", ShellDBDataDumpController.appendDumpExtension("  ", "  "));
+    }
+}
