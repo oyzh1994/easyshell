@@ -252,10 +252,10 @@ public class Db2FxmlStructureTest {
     @Test
     public void testResourceLookup() {
         for (String resource : List.of(
-                "/fxml/connect/db2/shellAddDb2Connect.fxml",
-                "/fxml/connect/db2/shellUpdateDb2Connect.fxml",
-                "/tabs/db2/shellDb2Tab.fxml",
-                "/tabs/db2/home/shellDb2HomeTab.fxml",
+                "/db2/fxml/connect/shellAddDb2Connect.fxml",
+                "/db2/fxml/connect/shellUpdateDb2Connect.fxml",
+                "/db2/tabs/shellDb2Tab.fxml",
+                "/db2/tabs/home/shellDb2HomeTab.fxml",
                 "/fxml/db/info/shellDBTableInfo.fxml")) {
             URL url = Db2FxmlStructureTest.class.getResource(resource);
             assertNotNull("资源不存在：" + resource, url);
@@ -336,7 +336,7 @@ public class Db2FxmlStructureTest {
         assertFalse(fxml, fxml.contains("easyshell.fx.svg.glyph.database.Db2SVGGlyph"));
         // 主页标签页同样使用官方图标
         String homeTab = Files.readString(Path.of(
-                "src/main/java/cn/oyzh/easyshell/tabs/db2/home/ShellDb2HomeTab.java"));
+                "src/main/java/cn/oyzh/easyshell/db2/tabs/home/ShellDb2HomeTab.java"));
         assertTrue(homeTab, homeTab.contains("import cn.oyzh.fx.gui.svg.glyph.database.DB2SVGGlyph;"));
     }
 }

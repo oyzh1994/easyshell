@@ -41,7 +41,7 @@ public class ShellDBPopupArchitectureTest {
     private static final List<String> OLD_CONTROLLERS = List.of(
             // ColumnField
             "dameng/popups/ShellDamengColumnFieldPopupController.java",
-            "popups/db2/ShellDb2ColumnFieldPopupController.java",
+            "db2/popups/ShellDb2ColumnFieldPopupController.java",
             "mariadb/popups/ShellMariadbColumnFieldPopupController.java",
             "mysql/popups/ShellMysqlColumnFieldPopupController.java",
             "oracle/popups/ShellOracleColumnFieldPopupController.java",
@@ -49,7 +49,7 @@ public class ShellDBPopupArchitectureTest {
             "sqlserver/popups/ShellSqlServerColumnFieldPopupController.java",
             // IndexField
             "dameng/popups/ShellDamengIndexFieldPopupController.java",
-            "popups/db2/ShellDb2IndexFieldPopupController.java",
+            "db2/popups/ShellDb2IndexFieldPopupController.java",
             "popups/h2/ShellH2IndexFieldPopupController.java",
             "mariadb/popups/ShellMariadbIndexFieldPopupController.java",
             "mysql/popups/ShellMysqlIndexFieldPopupController.java",
@@ -59,7 +59,7 @@ public class ShellDBPopupArchitectureTest {
             "sqlserver/popups/ShellSqlServerIndexFieldPopupController.java",
             // RecordEnum
             "dameng/popups/ShellDamengRecordEnumPopupController.java",
-            "popups/db2/ShellDb2RecordEnumPopupController.java",
+            "db2/popups/ShellDb2RecordEnumPopupController.java",
             "mariadb/popups/ShellMariadbRecordEnumPopupController.java",
             "mysql/popups/ShellMysqlRecordEnumPopupController.java",
             "oracle/popups/ShellOracleRecordEnumPopupController.java",
@@ -67,7 +67,7 @@ public class ShellDBPopupArchitectureTest {
             "sqlserver/popups/ShellSqlServerRecordEnumPopupController.java",
             // FieldInfo
             "dameng/popups/ShellDamengFieldInfoPopupController.java",
-            "popups/db2/ShellDb2FieldInfoPopupController.java",
+            "db2/popups/ShellDb2FieldInfoPopupController.java",
             "popups/h2/ShellH2FieldInfoPopupController.java",
             "mariadb/popups/ShellMariadbFieldInfoPopupController.java",
             "mysql/popups/ShellMysqlFieldInfoPopupController.java",
@@ -77,7 +77,7 @@ public class ShellDBPopupArchitectureTest {
             "sqlserver/popups/ShellSqlServerFieldInfoPopupController.java",
             // RecordFilter
             "dameng/popups/ShellDamengRecordFilterPopupController.java",
-            "popups/db2/ShellDb2RecordFilterPopupController.java",
+            "db2/popups/ShellDb2RecordFilterPopupController.java",
             "popups/h2/ShellH2RecordFilterPopupController.java",
             "mariadb/popups/ShellMariadbRecordFilterPopupController.java",
             "mysql/popups/ShellMysqlRecordFilterPopupController.java",
@@ -91,14 +91,14 @@ public class ShellDBPopupArchitectureTest {
      */
     private static final List<String> OLD_LIST_VIEWS = List.of(
             "dameng/fx/table/ShellDamengColumnListView.java",
-            "fx/db2/table/ShellDb2ColumnListView.java",
+            "db2/fx/table/ShellDb2ColumnListView.java",
             "mariadb/fx/table/ShellMariadbColumnListView.java",
             "mysql/fx/table/ShellMysqlColumnListView.java",
             "oracle/fx/table/ShellOracleColumnListView.java",
             "postgresql/fx/table/ShellPostgresqlColumnListView.java",
             "sqlserver/fx/table/ShellSqlServerColumnListView.java",
             "dameng/fx/table/ShellDamengIndexColumnListView.java",
-            "fx/db2/table/ShellDb2IndexColumnListView.java",
+            "db2/fx/table/ShellDb2IndexColumnListView.java",
             "fx/h2/table/ShellH2IndexColumnListView.java",
             "mariadb/fx/table/ShellMariadbIndexColumnListView.java",
             "mysql/fx/table/ShellMysqlIndexColumnListView.java",
@@ -189,13 +189,15 @@ public class ShellDBPopupArchitectureTest {
                 "ShellSqliteIndexColumnListView", "ShellSqlServerIndexColumnListView");
         try (Stream<Path> stream = Files.walk(ROOT)) {
             for (Path item : stream.filter(p -> p.toString().endsWith(".java")).toList()) {
-                if (item.startsWith(ROOT.resolve("popups")) || item.startsWith(ROOT.resolve("fx"))
-                        || item.startsWith(ROOT.resolve("mysql"))
-                        || item.startsWith(ROOT.resolve("dameng"))
-                        || item.startsWith(ROOT.resolve("mariadb"))
-                        || item.startsWith(ROOT.resolve("postgresql"))
-                        || item.startsWith(ROOT.resolve("oracle"))
-                        || item.startsWith(ROOT.resolve("sqlserver"))) {
+                if (item.startsWith(ROOT.resolve("popups")) ||
+                        item.startsWith(ROOT.resolve("fx")) ||
+                        item.startsWith(ROOT.resolve("mysql")) ||
+                        item.startsWith(ROOT.resolve("dameng")) ||
+                        item.startsWith(ROOT.resolve("mariadb")) ||
+                        item.startsWith(ROOT.resolve("postgresql")) ||
+                        item.startsWith(ROOT.resolve("oracle")) ||
+                        item.startsWith(ROOT.resolve("sqlserver")) ||
+                        item.startsWith(ROOT.resolve("db2"))) {
                     continue;
                 }
                 String content = Files.readString(item);

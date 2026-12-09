@@ -327,7 +327,7 @@ public class ShellTreeArchitectureTest {
                 base + "db/scope/ShellDBSchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/postgresql/trees/database/ShellPostgresqlDatabaseTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/sqlserver/trees/database/ShellSqlServerDatabaseTreeItem.java",
-                base + "db2/database/ShellDb2DatabaseTreeItem.java"
+                "src/main/java/cn/oyzh/easyshell/db2/trees/database/ShellDb2DatabaseTreeItem.java"
         };
         for (String file : files) {
             String source = stripComments(Files.readString(Path.of(file)));
@@ -554,7 +554,7 @@ public class ShellTreeArchitectureTest {
         for (String file : List.of(
                 "src/main/java/cn/oyzh/easyshell/postgresql/trees/database/ShellPostgresqlDatabaseTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/sqlserver/trees/database/ShellSqlServerDatabaseTreeItem.java",
-                "src/main/java/cn/oyzh/easyshell/trees/db2/database/ShellDb2DatabaseTreeItem.java")) {
+                "src/main/java/cn/oyzh/easyshell/db2/trees/database/ShellDb2DatabaseTreeItem.java")) {
             String source = stripComments(Files.readString(Path.of(file)));
             assertFalse(file + " 重复声明 closeSchemaChildren", source.contains("closeSchemaChildren()"));
             assertTrue(file + " 应使用基类 closeScopeChildren", source.contains("closeScopeChildren()"));
@@ -623,7 +623,7 @@ public class ShellTreeArchitectureTest {
         // 方言作用域节点不得再各自声明这些入口
         List<String> dialectScopeNodes = List.of(
                 "src/main/java/cn/oyzh/easyshell/trees/h2/schema/ShellH2SchemaTreeItem.java",
-                "src/main/java/cn/oyzh/easyshell/trees/db2/schema/ShellDb2SchemaTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/db2/trees/schema/ShellDb2SchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/oracle/trees/schema/ShellOracleSchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/dameng/trees/schema/ShellDamengSchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/postgresql/trees/schema/ShellPostgresqlSchemaTreeItem.java",
@@ -683,7 +683,7 @@ public class ShellTreeArchitectureTest {
         for (String file : List.of(
                 "src/main/java/cn/oyzh/easyshell/postgresql/trees/database/ShellPostgresqlDatabaseTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/sqlserver/trees/database/ShellSqlServerDatabaseTreeItem.java",
-                "src/main/java/cn/oyzh/easyshell/trees/db2/database/ShellDb2DatabaseTreeItem.java")) {
+                "src/main/java/cn/oyzh/easyshell/db2/trees/database/ShellDb2DatabaseTreeItem.java")) {
             String source = stripComments(Files.readString(Path.of(file)));
             assertTrue(file + " 应提供受控的整库转储入口", source.contains("this.wholeDatabaseDumpMenuItem("));
             assertTrue(file + " 应提供受控的整库传输入口", source.contains("this.wholeDatabaseTransportMenuItem("));
@@ -720,7 +720,7 @@ public class ShellTreeArchitectureTest {
         // 方言作用域节点（含分层方言的库节点）不得再复制删库/删模式的转发层
         List<String> dialectScopeNodes = List.of(
                 "src/main/java/cn/oyzh/easyshell/trees/h2/schema/ShellH2SchemaTreeItem.java",
-                "src/main/java/cn/oyzh/easyshell/trees/db2/schema/ShellDb2SchemaTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/db2/trees/schema/ShellDb2SchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/oracle/trees/schema/ShellOracleSchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/dameng/trees/schema/ShellDamengSchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/postgresql/trees/schema/ShellPostgresqlSchemaTreeItem.java",
@@ -729,7 +729,7 @@ public class ShellTreeArchitectureTest {
                 "src/main/java/cn/oyzh/easyshell/mariadb/trees/database/ShellMariadbDatabaseTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/postgresql/trees/database/ShellPostgresqlDatabaseTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/sqlserver/trees/database/ShellSqlServerDatabaseTreeItem.java",
-                "src/main/java/cn/oyzh/easyshell/trees/db2/database/ShellDb2DatabaseTreeItem.java");
+                "src/main/java/cn/oyzh/easyshell/db2/trees/database/ShellDb2DatabaseTreeItem.java");
         int checked = 0;
         for (String file : dialectScopeNodes) {
             Path path = Path.of(file);
@@ -787,7 +787,7 @@ public class ShellTreeArchitectureTest {
                 "src/main/java/cn/oyzh/easyshell/mariadb/trees/root/ShellMariadbRootTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/postgresql/trees/root/ShellPostgresqlRootTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/sqlserver/trees/root/ShellSqlServerRootTreeItem.java",
-                "src/main/java/cn/oyzh/easyshell/trees/db2/root/ShellDb2RootTreeItem.java")) {
+                "src/main/java/cn/oyzh/easyshell/db2/trees/root/ShellDb2RootTreeItem.java")) {
             checked++;
             String source = stripComments(Files.readString(Path.of(file)));
             assertTrue(file + " 应实现新增库钩子", source.contains("public void addDatabase(String"));
@@ -1382,7 +1382,7 @@ public class ShellTreeArchitectureTest {
     }
 
     private static Path dialectDir(String layer, String dialect, String... more) {
-        Path base = ("mysql".equals(dialect) || "dameng".equals(dialect) || "mariadb".equals(dialect) || "postgresql".equals(dialect) || "oracle".equals(dialect) || "sqlserver".equals(dialect))
+        Path base = ("mysql".equals(dialect) || "dameng".equals(dialect) || "mariadb".equals(dialect) || "postgresql".equals(dialect) || "oracle".equals(dialect) || "sqlserver".equals(dialect) || "db2".equals(dialect))
                 ? Path.of("src/main/java/cn/oyzh/easyshell", dialect, layer)
                 : Path.of("src/main/java/cn/oyzh/easyshell", layer, dialect);
         Path result = base;

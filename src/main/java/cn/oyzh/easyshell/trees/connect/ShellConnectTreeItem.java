@@ -8,7 +8,7 @@ import cn.oyzh.easyshell.store.ShellConnectStore;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.ShellViewFactory;
 import cn.oyzh.easyshell.dameng.util.ShellDamengViewFactory;
-import cn.oyzh.easyshell.util.db2.ShellDb2ViewFactory;
+import cn.oyzh.easyshell.db2.util.ShellDb2ViewFactory;
 import cn.oyzh.easyshell.mariadb.util.ShellMariadbViewFactory;
 import cn.oyzh.easyshell.util.mongo.ShellMongoViewFactory;
 import cn.oyzh.easyshell.mysql.util.ShellMysqlViewFactory;

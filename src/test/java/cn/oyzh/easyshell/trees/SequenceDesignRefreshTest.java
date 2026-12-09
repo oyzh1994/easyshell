@@ -29,7 +29,7 @@ public class SequenceDesignRefreshTest {
             Path controller = dialectDir("tabs", dialect, "sequence", controllerName);
             String fxmlName = Character.toLowerCase(controllerName.charAt(0))
                     + controllerName.substring(1).replace("Controller.java", ".fxml");
-            Path fxml = ("mysql".equals(dialect) || "dameng".equals(dialect) || "mariadb".equals(dialect) || "postgresql".equals(dialect) || "oracle".equals(dialect) || "sqlserver".equals(dialect))
+            Path fxml = ("mysql".equals(dialect) || "dameng".equals(dialect) || "mariadb".equals(dialect) || "postgresql".equals(dialect) || "oracle".equals(dialect) || "sqlserver".equals(dialect) || "db2".equals(dialect))
                     ? Path.of("src/main/resources", dialect, "tabs", "sequence", fxmlName)
                     : Path.of("src/main/resources/tabs", dialect, "sequence", fxmlName);
 
@@ -47,7 +47,7 @@ public class SequenceDesignRefreshTest {
     }
 
     private static Path dialectDir(String layer, String dialect, String... more) {
-        Path base = ("mysql".equals(dialect) || "dameng".equals(dialect) || "mariadb".equals(dialect) || "postgresql".equals(dialect) || "oracle".equals(dialect) || "sqlserver".equals(dialect))
+        Path base = ("mysql".equals(dialect) || "dameng".equals(dialect) || "mariadb".equals(dialect) || "postgresql".equals(dialect) || "oracle".equals(dialect) || "sqlserver".equals(dialect) || "db2".equals(dialect))
                 ? Path.of("src/main/java/cn/oyzh/easyshell", dialect, layer)
                 : Path.of("src/main/java/cn/oyzh/easyshell", layer, dialect);
         Path result = base;

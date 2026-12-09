@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.db2;
 
 import cn.oyzh.easyshell.db2.object.Db2Column;
-import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
+import cn.oyzh.easyshell.db2.util.ShellDb2ColumnUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.sql.DBDb2Pagination;
 import cn.oyzh.fx.db.util.DBDataUtil;

@@ -1,4 +1,4 @@
-package cn.oyzh.easyshell.data.db2;
+package cn.oyzh.easyshell.db2.data;
 
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilities;
@@ -22,7 +22,7 @@ import cn.oyzh.easyshell.db2.object.Db2View;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellPrototype;
-import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
+import cn.oyzh.easyshell.db2.util.ShellDb2ColumnUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.index.DBIndexBase;

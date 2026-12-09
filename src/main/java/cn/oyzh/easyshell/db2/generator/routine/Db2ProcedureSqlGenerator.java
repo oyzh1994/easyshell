@@ -7,7 +7,7 @@ package cn.oyzh.easyshell.db2.generator.routine;//package cn.oyzh.easyshell.db2.
 //import cn.oyzh.easyshell.db2.object.Db2RoutineParam;
 //import cn.oyzh.fx.db.DBDialect;
 //import cn.oyzh.fx.db.DBSqlGenerator;
-//import cn.oyzh.easyshell.util.db2.DBUtil;
+//import cn.oyzh.easyshell.db2.util.DBUtil;
 //
 //import java.util.List;
 //

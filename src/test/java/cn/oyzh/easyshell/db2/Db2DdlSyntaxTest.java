@@ -15,7 +15,7 @@ import cn.oyzh.easyshell.db2.object.Db2Schema;
 import cn.oyzh.easyshell.db2.object.Db2Table;
 import cn.oyzh.easyshell.db2.object.Db2View;
 import cn.oyzh.easyshell.db2.object.Db2Sequence;
-import cn.oyzh.easyshell.util.db2.ShellDb2Util;
+import cn.oyzh.easyshell.db2.util.ShellDb2Util;
 import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 import cn.oyzh.fx.db.param.DBTableAlertParam;

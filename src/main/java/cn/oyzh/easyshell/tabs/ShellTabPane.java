@@ -23,7 +23,7 @@ import cn.oyzh.easyshell.store.ShellSettingStore;
 import cn.oyzh.easyshell.store.ShellShortcutStore;
 import cn.oyzh.easyshell.tabs.changelog.ShellChangelogTab;
 import cn.oyzh.easyshell.dameng.tabs.ShellDamengTab;
-import cn.oyzh.easyshell.tabs.db2.ShellDb2Tab;
+import cn.oyzh.easyshell.db2.tabs.ShellDb2Tab;
 import cn.oyzh.easyshell.oracle.tabs.ShellOracleTab;
 import cn.oyzh.easyshell.tabs.ftp.ShellFTPTab;
 import cn.oyzh.easyshell.tabs.home.ShellHomeTab;

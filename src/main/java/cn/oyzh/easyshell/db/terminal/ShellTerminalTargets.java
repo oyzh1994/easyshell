@@ -11,7 +11,7 @@ import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
-import cn.oyzh.easyshell.terminal.db2.Db2TerminalPane;
+import cn.oyzh.easyshell.db2.terminal.Db2TerminalPane;
 import cn.oyzh.easyshell.dameng.terminal.DamengTerminalPane;
 import cn.oyzh.easyshell.terminal.h2.ShellH2TerminalPane;
 import cn.oyzh.easyshell.mariadb.terminal.MariadbTerminalPane;

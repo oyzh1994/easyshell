@@ -23,7 +23,7 @@ import cn.oyzh.easyshell.tabs.message.ShellMessageTabController;
 import cn.oyzh.easyshell.util.ShellVersionChecker;
 import cn.oyzh.easyshell.util.ShellViewFactory;
 import cn.oyzh.easyshell.dameng.util.ShellDamengColumnUtil;
-import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
+import cn.oyzh.easyshell.db2.util.ShellDb2ColumnUtil;
 import cn.oyzh.easyshell.oracle.util.ShellOracleColumnUtil;
 import cn.oyzh.easyshell.mariadb.util.ShellMariadbColumnUtil;
 import cn.oyzh.easyshell.util.mongo.ShellMongoColumnUtil;

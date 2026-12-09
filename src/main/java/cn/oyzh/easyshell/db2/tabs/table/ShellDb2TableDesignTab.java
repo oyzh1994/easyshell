@@ -1,0 +1,108 @@
+package cn.oyzh.easyshell.db2.tabs.table;
+
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db2.object.Db2Table;
+import cn.oyzh.easyshell.db2.tabs.ShellDb2BaseTab;
+import cn.oyzh.easyshell.db2.trees.schema.ShellDb2SchemaTreeItem;
+import cn.oyzh.fx.gui.svg.glyph.database.TableSVGGlyph;
+import cn.oyzh.fx.plus.FXConst;
+import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
+import cn.oyzh.fx.plus.information.MessageBox;
+import cn.oyzh.fx.plus.window.StageManager;
+import cn.oyzh.i18n.I18nHelper;
+import javafx.event.Event;
+import javafx.scene.Cursor;
+
+/**
+ * db表设计tab
+ *
+ * @author oyzh
+ * @since 2025-11-06
+ */
+public class ShellDb2TableDesignTab extends ShellDb2BaseTab {
+
+    @Override
+    protected String url() {
+        return "/db2/tabs/table/shellDb2TableDesignTab.fxml";
+    }
+
+    @Override
+    public void flushGraphic() {
+        SVGGlyph graphic = (SVGGlyph) this.getGraphic();
+        if (graphic == null) {
+            graphic = new TableSVGGlyph();
+            graphic.setCursor(Cursor.DEFAULT);
+            this.setGraphic(graphic);
+        }
+    }
+
+    @Override
+    public void flushTitle() {
+        String name = this.tableName();
+        if (StringUtil.isBlank(name)) {
+            name = I18nHelper.unnamedTable();
+        }
+        // 设置提示文本
+        if (this.isUnsaved()) {
+            this.text("* " + this.schema() + "-" + name);
+        } else {
+            this.text(this.schema() + "-" + name);
+        }
+    }
+
+    /**
+     * 获取表名称
+     *
+     * @return 表名称
+     */
+    public String tableName() {
+        return this.controller().tableName();
+    }
+
+    /**
+     * 初始化
+     *
+     * @param table  表
+     * @param dbItem db数据库树节点
+     * @throws Exception 异常
+     */
+    public void init(Db2Table table, ShellDb2SchemaTreeItem dbItem) throws Exception {
+        StageManager.showMask(this.getWindow(), () -> {
+            try {
+                this.controller().init(table, dbItem);
+                this.flush();
+            } catch (Exception ex) {
+                MessageBox.exception(ex, this.getWindow());
+            }
+        });
+    }
+
+    @Override
+    public ShellDb2TableDesignTabController controller() {
+        return (ShellDb2TableDesignTabController) super.controller();
+    }
+
+    /**
+     * 是否未保存
+     *
+     * @return 是否未保存
+     */
+    public boolean isUnsaved() {
+        return this.controller().isUnsaved();
+    }
+
+    @Override
+    protected void onTabCloseRequest(Event event) {
+        if (this.isUnsaved() && !MessageBox.confirm(I18nHelper.unsavedAndContinue(), this.getWindow())) {
+            event.consume();
+        } else {
+            this.closeTab();
+        }
+    }
+
+    @Override
+    public ShellDb2SchemaTreeItem dbItem() {
+        return this.controller().getDbItem();
+    }
+
+}
