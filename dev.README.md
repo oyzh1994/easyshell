@@ -9,7 +9,7 @@
 
 Linux（X11/Wayland 的 XWayland）下 JavaFX 走 GTK 输入法模块，中文输入依赖 `IBUS_ADDRESS` 与一组 IM 环境变量。在容器/沙箱等独立 PID namespace 环境，或 GNOME 会话给双击程序注入 `XMODIFIERS=@im=none`、`GTK_IM_MODULE=xim` 时，输入框只能收到拼音字母，无法提交中文。
 
-**新版本已内置修复，无需任何额外操作**：`EasyShellBootstrap.main` 在 JavaFX toolkit 启动前调用 `ShellImeEnv.install()`，自动探测 `~/.config/ibus/bus/*-unix-<DISPLAY>` 里的地址并补齐环境变量。覆盖 IDEA、mvn/jar、jpackage 的 app-image / deb / rpm / AppImage，以及双击启动等所有方式；不需要启动脚本，不改全局输入法，也不增加 `java.instrument` 常驻开销（约 +2~3MB 内存）。
+**新版本已内置修复，无需任何额外操作**：`EasyShellBootstrap.main` 在 JavaFX toolkit 启动前调用 `cn.oyzh.common.system.ImeEnv.install()`（base-common 通用组件），自动探测 `~/.config/ibus/bus/*-unix-<DISPLAY>` 里的地址并补齐环境变量。覆盖 IDEA、mvn/jar、jpackage 的 app-image / deb / rpm / AppImage，以及双击启动等所有方式；不需要启动脚本，不改全局输入法，也不增加 `java.instrument` 常驻开销（约 +2~3MB 内存）。
 
 - 空字符串环境变量按缺失处理；`setenv` 覆盖写（overwrite=1）；`IBUS_ADDRESS` 为空即用 bus 文件真实地址写入。
 - `XMODIFIERS=@im=none`、`GTK_IM_MODULE`/`QT_IM_MODULE`/`CLUTTER_IM_MODULE` 为 `xim`/`none` 时一律纠正为 ibus。

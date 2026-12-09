@@ -16,7 +16,10 @@ import java.lang.invoke.MethodHandle;
  *
  * @author oyzh
  * @since 2026-12-10
+ * @deprecated 已下沉为通用组件 {@code cn.oyzh.common.system.ImeNative}（base-common 模块），
+ * 本类移至 java-disabled 仅作历史留存，勿再引用。
  */
+@Deprecated
 final class ShellImeNative {
 
     private ShellImeNative() {
