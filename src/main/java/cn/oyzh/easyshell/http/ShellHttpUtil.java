@@ -4,7 +4,7 @@ import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.json.JSONUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.domain.http.ShellHttpEnvironment;
+import cn.oyzh.easyshell.http.domain.ShellHttpEnvironment;
 import cn.oyzh.easyshell.file.ShellFileUtil;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import org.brotli.dec.BrotliInputStream;

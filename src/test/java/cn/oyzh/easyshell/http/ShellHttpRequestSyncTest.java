@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.http;
 
-import cn.oyzh.easyshell.domain.http.ShellHttpRequest;
-import cn.oyzh.easyshell.fx.http.ShellHttpKeyValueTableView;
-import cn.oyzh.easyshell.tabs.http.request.ShellHttpRequestTabController;
+import cn.oyzh.easyshell.http.domain.ShellHttpRequest;
+import cn.oyzh.easyshell.http.fx.ShellHttpKeyValueTableView;
+import cn.oyzh.easyshell.http.tabs.request.ShellHttpRequestTabController;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
@@ -39,7 +39,7 @@ public class ShellHttpRequestSyncTest {
         Platform.runLater(() -> {
             try {
                 FXMLLoader loader = new FXMLLoader(ShellHttpRequestSyncTest.class.getResource(
-                        "/tabs/http/request/shellHttpRequestTab.fxml"));
+                        "/http/tabs/request/shellHttpRequestTab.fxml"));
                 loader.setResources(cn.oyzh.i18n.I18nResourceBundle.INSTANCE);
                 Parent root = loader.load();
                 ShellHttpRequestTabController controller = loader.getController();

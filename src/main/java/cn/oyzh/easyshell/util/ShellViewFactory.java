@@ -11,8 +11,8 @@ import cn.oyzh.easyshell.dameng.controller.connect.ShellAddDamengConnectControll
 import cn.oyzh.easyshell.dameng.controller.connect.ShellUpdateDamengConnectController;
 import cn.oyzh.easyshell.controller.connect.ftp.ShellAddFTPConnectController;
 import cn.oyzh.easyshell.controller.connect.ftp.ShellUpdateFTPConnectController;
-import cn.oyzh.easyshell.controller.connect.http.ShellAddHttpConnectController;
-import cn.oyzh.easyshell.controller.connect.http.ShellUpdateHttpConnectController;
+import cn.oyzh.easyshell.http.controller.connect.ShellAddHttpConnectController;
+import cn.oyzh.easyshell.http.controller.connect.ShellUpdateHttpConnectController;
 import cn.oyzh.easyshell.controller.connect.local.ShellAddLocalConnectController;
 import cn.oyzh.easyshell.controller.connect.local.ShellUpdateLocalConnectController;
 import cn.oyzh.easyshell.mariadb.controller.connect.ShellAddMariadbConnectController;

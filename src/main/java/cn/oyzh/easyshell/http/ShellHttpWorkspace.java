@@ -1,10 +1,10 @@
 package cn.oyzh.easyshell.http;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.domain.http.ShellHttpCollection;
-import cn.oyzh.easyshell.domain.http.ShellHttpEnvironment;
-import cn.oyzh.easyshell.domain.http.ShellHttpRequest;
-import cn.oyzh.easyshell.domain.http.ShellHttpSetting;
+import cn.oyzh.easyshell.http.domain.ShellHttpCollection;
+import cn.oyzh.easyshell.http.domain.ShellHttpEnvironment;
+import cn.oyzh.easyshell.http.domain.ShellHttpRequest;
+import cn.oyzh.easyshell.http.domain.ShellHttpSetting;
 
 import java.util.ArrayList;
 import java.util.List;

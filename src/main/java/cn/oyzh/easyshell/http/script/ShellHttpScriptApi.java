@@ -3,13 +3,13 @@ package cn.oyzh.easyshell.http.script;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.json.JSONUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.domain.http.ShellHttpEnvironment;
-import cn.oyzh.easyshell.domain.http.ShellHttpRequest;
+import cn.oyzh.easyshell.http.domain.ShellHttpEnvironment;
+import cn.oyzh.easyshell.http.domain.ShellHttpRequest;
 import cn.oyzh.easyshell.http.ShellHttpCookie;
 import cn.oyzh.easyshell.http.ShellHttpKeyValue;
 import cn.oyzh.easyshell.http.ShellHttpUtil;
 import cn.oyzh.easyshell.http.ShellHttpResponse;
-import cn.oyzh.easyshell.store.http.ShellHttpEnvironmentStore;
+import cn.oyzh.easyshell.http.store.ShellHttpEnvironmentStore;
 import org.openjdk.nashorn.api.scripting.ScriptObjectMirror;
 
 import java.lang.reflect.Array;

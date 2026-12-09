@@ -27,7 +27,7 @@ import cn.oyzh.easyshell.db2.tabs.ShellDb2Tab;
 import cn.oyzh.easyshell.oracle.tabs.ShellOracleTab;
 import cn.oyzh.easyshell.tabs.ftp.ShellFTPTab;
 import cn.oyzh.easyshell.tabs.home.ShellHomeTab;
-import cn.oyzh.easyshell.tabs.http.ShellHttpTab;
+import cn.oyzh.easyshell.http.tabs.ShellHttpTab;
 import cn.oyzh.easyshell.tabs.key.ShellKeyTab;
 import cn.oyzh.easyshell.tabs.local.ShellLocalTab;
 import cn.oyzh.easyshell.mariadb.tabs.ShellMariadbTab;

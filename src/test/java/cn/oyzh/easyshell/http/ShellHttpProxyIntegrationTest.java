@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.http;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellProxyConfig;
-import cn.oyzh.easyshell.domain.http.ShellHttpRequest;
+import cn.oyzh.easyshell.http.domain.ShellHttpRequest;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import com.alibaba.fastjson2.JSONObject;
 import com.sun.net.httpserver.HttpExchange;

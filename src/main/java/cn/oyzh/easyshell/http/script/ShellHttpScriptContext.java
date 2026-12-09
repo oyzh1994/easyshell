@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.http.script;
 
-import cn.oyzh.easyshell.domain.http.ShellHttpEnvironment;
-import cn.oyzh.easyshell.domain.http.ShellHttpRequest;
+import cn.oyzh.easyshell.http.domain.ShellHttpEnvironment;
+import cn.oyzh.easyshell.http.domain.ShellHttpRequest;
 import cn.oyzh.easyshell.http.ShellHttpResponse;
 import cn.oyzh.easyshell.http.ShellHttpWorkspace;
 

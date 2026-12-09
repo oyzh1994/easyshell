@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.http;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.domain.http.ShellHttpRequest;
-import cn.oyzh.easyshell.domain.http.ShellHttpSetting;
+import cn.oyzh.easyshell.http.domain.ShellHttpRequest;
+import cn.oyzh.easyshell.http.domain.ShellHttpSetting;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import mockwebserver3.MockResponse;
 import mockwebserver3.MockWebServer;
