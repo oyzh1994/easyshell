@@ -3817,7 +3817,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 sequence.setMinVal(minValue);
                 sequence.setMaxVal(maxValue);
                 sequence.setCacheSize(cacheSize);
-                sequence.setCurrentVal(currentValue);
+                sequence.setCurrentVal(this.currentSequenceValue(connection, schema, sequenceName, currentValue));
                 sequence.setIncrementBy(incrementBy);
                 sequence.setCycle(cycle);
                 // PostgreSQL序列不支持ORDER
@@ -3835,6 +3835,37 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             ex.printStackTrace();
             throw new ShellException(ex);
         }
+    }
+
+    /**
+     * 读取 PostgreSQL 序列的真实当前值。
+     *
+     * <p>{@code PG_SEQUENCES.LAST_VALUE} 在序列尚未被 {@code NEXTVAL} 使用时为 NULL，
+     * 执行 {@code ALTER SEQUENCE ... RESTART WITH} 后也不会立即更新；
+     * 序列自身的 {@code LAST_VALUE} 才是当前值，直接读取不会消耗序列值。</p>
+     *
+     * @param connection   数据库连接
+     * @param schema       模式名
+     * @param sequenceName 序列名
+     * @param fallback     读取失败时回退值
+     * @return 当前值
+     */
+    private BigInteger currentSequenceValue(Connection connection, String schema, String sequenceName, BigInteger fallback) {
+        if (connection == null || StringUtil.isBlank(schema) || StringUtil.isBlank(sequenceName)) {
+            return fallback;
+        }
+        String sql = "SELECT LAST_VALUE FROM " + DBUtil.wrap(schema, sequenceName, this.getDialect());
+        this.printSql(sql);
+        try (PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet resultSet = statement.executeQuery()) {
+            if (resultSet.next()) {
+                BigInteger currentValue = ShellSequenceUtil.getBigInteger(resultSet, "LAST_VALUE");
+                return currentValue == null ? fallback : currentValue;
+            }
+        } catch (Exception ex) {
+            JulLog.warn("Postgresql read sequence current value error, sequence: {}.{}", schema, sequenceName, ex);
+        }
+        return fallback;
     }
 
     @Override
@@ -3902,7 +3933,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 sequence.setMinVal(minVal);
                 sequence.setMaxVal(maxVal);
                 sequence.setCacheSize(cache);
-                sequence.setCurrentVal(currentVal);
+                sequence.setCurrentVal(this.currentSequenceValue(connection, schema, name, currentVal));
                 sequence.setIncrementBy(increment);
                 sequence.setCycle(cycle);
                 // PostgreSQL序列不支持ORDER
@@ -5635,10 +5666,16 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         if (StringUtil.isBlank(type)) {
             return "?";
         }
-        if (column.getSize() != null
-                && !StringUtil.contains(type, "(")
-                && StringUtil.equalsAnyIgnoreCase(type, "BIT", "BIT VARYING", "VARBIT")) {
-            return "?::" + type + "(" + column.getSize() + ")";
+        if (column.getSize() != null && !StringUtil.contains(type, "(")) {
+            // PostgreSQL 中不带长度的 character 等价于 character(1)，会静默截断为单个字符。
+            // 元数据把 char(n) 拆成 type=character + size=n，拼占位符时必须补回 (n)，
+            // 否则新增/编辑保存后 character(n) 列只剩首字符（查询加载的行不受影响）。
+            if (StringUtil.equalsAnyIgnoreCase(type, "CHARACTER", "CHAR")) {
+                return "?::character(" + column.getSize() + ")";
+            }
+            if (StringUtil.equalsAnyIgnoreCase(type, "BIT", "BIT VARYING", "VARBIT")) {
+                return "?::" + type + "(" + column.getSize() + ")";
+            }
         }
         return "?::" + type;
     }

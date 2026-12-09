@@ -274,24 +274,34 @@ public class PostgresqlTableAlertSqlGenerator extends DBSqlGenerator {
                     builder.append(";");
                     this.sqlList.add(builder.toString());
                 }
-                // 切换自增模式时清理旧的IDENTITY或序列默认值（生成列没有默认值）
-                boolean dropDefault = !column.isGenerated() && (column.isDefaultValueChanged()
-                        || (((PostgresqlColumn) column).wasAutoIncrement() && !(isSerial && ((PostgresqlColumn) column).wasSerialAutoIncrement()))
-                        || (isIdentity && column.getDefaultValue() != null));
-                if (dropDefault) {
-                    builder = new StringBuilder();
-                    builder.append("ALTER TABLE ")
-                            .append(fullName)
-                            .append(" ALTER COLUMN ")
-                            .append(DBUtil.wrap(column.getName(), this.getDialect()));
+                // 切换自增模式时清理旧的序列默认值（生成列没有默认值）。
+                // IDENTITY列不能执行DROP DEFAULT（PostgreSQL报"is an identity column"），其默认值
+                // 由上面的DROP IDENTITY一并移除；自增模式未变化时也不清理，
+                // 否则仅修改注释也会生成DROP DEFAULT导致保存失败。
+                boolean wasIdentity = ((PostgresqlColumn) column).wasAutoIncrement()
+                        && !((PostgresqlColumn) column).wasSerialAutoIncrement();
+                boolean wasSerial = ((PostgresqlColumn) column).wasSerialAutoIncrement();
+                boolean serialUnchanged = wasSerial && isSerial;
+                boolean defaultHandle = !column.isGenerated() && (column.isDefaultValueChanged()
+                        || (autoIncrementChanged && !serialUnchanged
+                        && (wasIdentity || wasSerial || isIdentity || isSerial)));
+                if (defaultHandle) {
                     Object defaultValue = isSerial ? null : column.getDefaultValueFix();
+                    String action = null;
                     if (!isIdentity && !isSerial && defaultValue != null) {
-                        builder.append(" SET DEFAULT ").append(defaultValue);
-                    } else {
-                        builder.append(" DROP DEFAULT");
+                        action = " SET DEFAULT " + defaultValue;
+                    } else if (!wasIdentity) {
+                        action = " DROP DEFAULT";
                     }
-                    builder.append(";");
-                    this.sqlList.add(builder.toString());
+                    if (action != null) {
+                        builder = new StringBuilder();
+                        builder.append("ALTER TABLE ")
+                                .append(fullName)
+                                .append(" ALTER COLUMN ")
+                                .append(DBUtil.wrap(column.getName(), this.getDialect()))
+                                .append(action).append(";");
+                        this.sqlList.add(builder.toString());
+                    }
                 }
                 // 修改非空约束：仅在可空属性真正变化时生成语句
                 if (column.isNullableChanged()) {

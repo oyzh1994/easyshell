@@ -44,4 +44,23 @@ public class SequenceDesignRefreshTest {
                     fxmlSource.contains("onMousePrimaryClicked=\"#refresh\""));
         }
     }
+
+    /**
+     * 执行postgresqlHidesUnsupportedOrderOption处理
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void postgresqlHidesUnsupportedOrderOption() throws Exception {
+        Path controller = Path.of("src/main/java/cn/oyzh/easyshell/tabs/postgresql/sequence/ShellPostgresqlSequenceDesignTabController.java");
+        Path fxml = Path.of("src/main/resources/tabs/postgresql/sequence/shellPostgresqlSequenceDesignTab.fxml");
+
+        String orderLine = Files.readAllLines(fxml).stream()
+                .filter(line -> line.contains("fx:id=\"order\""))
+                .findFirst()
+                .orElseThrow();
+        assertTrue(orderLine, orderLine.contains("visible=\"false\""));
+        assertTrue(orderLine, orderLine.contains("managed=\"false\""));
+        assertTrue(Files.readString(controller).contains("this.order.setDisable(true);"));
+    }
 }

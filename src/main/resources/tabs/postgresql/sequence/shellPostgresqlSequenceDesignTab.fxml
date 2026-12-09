@@ -110,7 +110,7 @@
                                 <Insets left="10" top="12"/>
                             </HBox.margin>
                         </FXCheckBox>
-                        <FXCheckBox fx:id="order" text="%base.order">
+                        <FXCheckBox fx:id="order" text="%base.order" visible="false" managed="false">
                             <HBox.margin>
                                 <Insets left="10" top="12"/>
                             </HBox.margin>

@@ -418,6 +418,9 @@ public class ShellPostgresqlSequenceDesignTabController extends RichTabControlle
     protected void bindListeners() {
         super.bindListeners();
 
+        // PostgreSQL序列不支持ORDER，隐藏并禁用该选项，避免勾选后回显丢失
+        this.order.setDisable(true);
+
         // 监听事件
         NodeUtil.nodeOnCtrlS(this.getTab() == null ? null : this.getTab().getContent(), this::save);
         NodeUtil.nodeOnCtrlS(this.definition, this::save);
