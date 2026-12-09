@@ -2,15 +2,60 @@ package cn.oyzh.easyshell.driver;
 
 import cn.oyzh.common.driver.DriverPackage;
 import cn.oyzh.fx.db.driver.JdbcDriver;
+import cn.oyzh.fx.db.driver.JdbcDriverVersion;
 import org.junit.Assert;
 import org.junit.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
  * 驱动行「支持的服务端范围」取值测试。
  */
 public class ShellDriverItemTest {
+
+    /**
+     * 同类型的分裂版本线在主列表只占一行，但版本线本身保留给版本列表页。
+     */
+    @Test
+    public void jdbcSplitLinesAreMergedIntoOneRow() {
+        JdbcDriver legacy = groupLine("h2-1.x", "H2 1.x", "1.4.200", "1.4.200", false);
+        JdbcDriver modern = groupLine("h2-2-to-2.4", "H2 2.0 to 2.4", "2.4.240", "2.4.240", false);
+        JdbcDriver latest = groupLine("h2-2.5-or-later", "H2 2.5 or later",
+                "2.5.252", "2.5.252", true);
+
+        ShellDriverItem item = ShellDriverItem.ofJdbcGroup(List.of(legacy, modern, latest));
+        Assert.assertEquals("H2", item.getName());
+        // 默认线做代表：要求版本取它的，已安装版本取各条线的并集
+        Assert.assertEquals("2.5.252", item.getRequiredText());
+        Assert.assertEquals("2.5.252, 2.4.240, 1.4.200", item.getInstalledText());
+        Assert.assertTrue(item.isInstalled());
+        Assert.assertEquals(3, item.getJdbcLines().size());
+        Assert.assertTrue(item.getDeclaredVersions().contains("1.4.200"));
+        Assert.assertTrue(item.getDeclaredVersions().contains("2.5.252"));
+
+        // 只有一条声明时不改名，保留清单里的可读名称
+        JdbcDriver db2 = groupLine("db2", "IBM Db2 (JCC)", "12.1.5.0", "12.1.5.0", true);
+        Assert.assertEquals("IBM Db2 (JCC)", ShellDriverItem.ofJdbcGroup(List.of(db2)).getName());
+    }
+
+    /**
+     * 构造一条 JDBC 版本线，带一个已安装的驱动版本。
+     */
+    private static JdbcDriver groupLine(String id, String name, String required,
+                                        String installedVersion, boolean isDefault) {
+        JdbcDriver driver = new JdbcDriver();
+        driver.setId(id);
+        driver.setName(name);
+        driver.setType("H2");
+        driver.setLatestVersion(required);
+        driver.setDefault(isDefault);
+        JdbcDriverVersion version = new JdbcDriverVersion();
+        version.setVersion(installedVersion);
+        version.setInstalled(true);
+        driver.setVersions(new ArrayList<>(List.of(version)));
+        return driver;
+    }
 
     /**
      * JDBC 驱动把服务端范围声明在驱动级，直接展示。

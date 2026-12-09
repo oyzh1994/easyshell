@@ -81,6 +81,11 @@ public class ShellDriverFxmlTest {
                 // 第 3、4、5 列是已安装版本、要求版本、默认版本，都是普通文本列
                 assertEquals("installedText", ((cn.oyzh.fx.plus.controls.table.FXTableColumn<?, ?>)
                         tableView.getColumns().get(2)).getValueName());
+                // 已装版本列要放得下逗号拼接的多个版本，比只会放单个驱动名称的名称列更宽
+                double nameWidth = tableView.getColumns().get(0).getPrefWidth();
+                double installedWidth = tableView.getColumns().get(2).getPrefWidth();
+                assertTrue("已安装版本列 " + installedWidth + " 应宽于名称列 " + nameWidth,
+                        installedWidth > nameWidth);
                 assertEquals("requiredText", ((cn.oyzh.fx.plus.controls.table.FXTableColumn<?, ?>)
                         tableView.getColumns().get(3)).getValueName());
                 assertEquals("defaultVersionText", ((cn.oyzh.fx.plus.controls.table.FXTableColumn<?, ?>)
@@ -142,6 +147,10 @@ public class ShellDriverFxmlTest {
                 Field driverCombo = ShellDriverInstallController.class.getDeclaredField("driverCombo");
                 driverCombo.setAccessible(true);
                 assertNotNull(driverCombo.get(installPage.getController()));
+                // 服务端版本下拉独立成项：同类型驱动合并后由它决定用哪条版本线
+                Field serverCombo = ShellDriverInstallController.class.getDeclaredField("serverCombo");
+                serverCombo.setAccessible(true);
+                assertNotNull(serverCombo.get(installPage.getController()));
                 Field progressLabel = ShellDriverInstallController.class.getDeclaredField("progressLabel");
                 progressLabel.setAccessible(true);
                 cn.oyzh.fx.plus.controls.label.FXLabel progress =

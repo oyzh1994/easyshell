@@ -4152,6 +4152,24 @@ public class ShellI18nHelper {
     }
 
     /**
+     * 获取安装页的服务端版本下拉标题。
+     *
+     * @return 结果字符串
+     */
+    public static String driverServerVersion() {
+        return text("shell.driver.serverVersion");
+    }
+
+    /**
+     * 未声明服务端范围的驱动所显示的版本选项。
+     *
+     * @return 结果字符串
+     */
+    public static String driverUniversal() {
+        return text("shell.driver.universal");
+    }
+
+    /**
      * 获取driver选择版本
      *
      * @return 结果字符串

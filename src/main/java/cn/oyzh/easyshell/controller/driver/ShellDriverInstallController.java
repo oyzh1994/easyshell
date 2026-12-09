@@ -13,6 +13,7 @@ import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.driver.ShellProtocolDriverGuard;
 import cn.oyzh.easyshell.driver.ShellProtocolDriverRegistry;
 import cn.oyzh.easyshell.fx.driver.ShellDriverInstallChoice;
+import cn.oyzh.easyshell.fx.driver.ShellDriverInstallGroup;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.ShellProcessUtil;
 import cn.oyzh.fx.db.driver.JdbcDriver;
@@ -70,7 +71,10 @@ public class ShellDriverInstallController extends StageController {
             "^(.+?)\\s+(\\d+(?:\\.\\d+)*(?:\\.x)?)$");
 
     @FXML
-    private FXComboBox<ShellDriverInstallChoice> driverCombo;
+    private FXComboBox<ShellDriverInstallGroup> driverCombo;
+
+    @FXML
+    private FXComboBox<ShellDriverInstallGroup.Variant> serverCombo;
 
     @FXML
     private FXLabel driverLabel;
@@ -89,6 +93,12 @@ public class ShellDriverInstallController extends StageController {
 
     @FXML
     private FXButton installButton;
+
+    private List<ShellDriverInstallGroup> groups = List.of();
+
+    private ShellDriverInstallGroup group;
+
+    private ShellDriverInstallGroup.Variant variant;
 
     private ShellDriverInstallChoice choice;
 
@@ -109,6 +119,8 @@ public class ShellDriverInstallController extends StageController {
         this.progressBar.progress(0);
         this.progressLabel.text(ShellI18nHelper.driverSelectVersion());
         this.initDriverCombo(this.getProp(PROP_DRIVER_TYPE), this.getProp(PROP_DRIVER_ID));
+        this.serverCombo.valueProperty().addListener((observable, oldValue, newValue) ->
+                this.switchVariant(newValue));
         this.versionCombo.valueProperty().addListener((observable, oldValue, newValue) -> {
             this.updateProtocolMeta();
             this.updateInstallButton();
@@ -124,8 +136,9 @@ public class ShellDriverInstallController extends StageController {
      * @param driverId   预选驱动标识，可为空
      */
     private void initDriverCombo(String driverType, String driverId) {
+        List<JdbcDriver> jdbc = this.driverManager.list();
         List<ShellDriverInstallChoice> choices = new ArrayList<>();
-        for (JdbcDriver target : this.driverManager.list()) {
+        for (JdbcDriver target : jdbc) {
             if (target.isCustom() || !target.isAutoDownload()
                     || StringUtil.isBlank(target.getMaven())) {
                 continue;
@@ -134,35 +147,143 @@ public class ShellDriverInstallController extends StageController {
         }
         // 协议驱动同样从仓库安装，只允许清单绑定的版本；一个协议一条声明，
         // 名称本身就是协议，下拉里不再拼「名称 · 协议」这类冗余后缀
+        List<ShellDriverInstallGroup> groups = new ArrayList<>(ShellDriverInstallGroup.ofJdbc(jdbc));
         for (DriverPackage protocol : ShellProtocolDriverRegistry.INSTANCE.drivers()) {
             if (!protocol.isAutoDownload()) {
                 continue;
             }
             choices.add(ShellDriverInstallChoice.ofProtocol(protocol, protocol.displayName()));
+            groups.add(ShellDriverInstallGroup.ofProtocol(protocol));
         }
+        this.groups = groups;
         this.driverCombo.setConverter(new StringConverter<>() {
             @Override
-            public String toString(ShellDriverInstallChoice choice) {
-                return choice == null ? "" : choice.label();
+            public String toString(ShellDriverInstallGroup item) {
+                return item == null ? "" : item.label();
             }
 
             @Override
-            public ShellDriverInstallChoice fromString(String text) {
+            public ShellDriverInstallGroup fromString(String text) {
                 return null;
             }
         });
-        this.driverCombo.getItems().setAll(choices);
+        this.driverCombo.getItems().setAll(groups);
         this.driverCombo.valueProperty().addListener((observable, oldValue, newValue) ->
-                this.switchChoice(newValue));
-        if (choices.isEmpty()) {
+                this.switchGroup(newValue, null));
+        if (groups.isEmpty()) {
             this.installButton.setDisable(true);
+            this.serverCombo.setDisable(true);
             MessageBox.warn(ShellI18nHelper.driverNoVersions(), this.getWindow());
             return;
         }
         ShellDriverInstallChoice initial = initialChoice(choices, driverType, driverId);
-        this.driverCombo.value(initial);
+        ShellDriverInstallGroup initialGroup = this.findGroup(initial);
+        if (initialGroup == null) {
+            initialGroup = groups.getFirst();
+        }
+        this.driverCombo.value(initialGroup);
         // 下拉已有初值时属性监听不会触发，这里显式同步一次
-        this.switchChoice(initial);
+        this.switchGroup(initialGroup, initial);
+    }
+
+    /**
+     * 找到驱动声明所属的安装分组。
+     *
+     * @param choice 驱动声明，可为空
+     * @return 所属分组，未找到返回 null
+     */
+    private ShellDriverInstallGroup findGroup(ShellDriverInstallChoice choice) {
+        if (choice == null) {
+            return null;
+        }
+        for (ShellDriverInstallGroup item : this.groups) {
+            if (item.contains(choice)) {
+                return item;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 切换安装分组：同类型驱动合并为一项，服务端版本另起一个下拉。
+     *
+     * @param group     选中的分组
+     * @param preferred 需要优先选中的驱动声明，可为空
+     */
+    private void switchGroup(ShellDriverInstallGroup group, ShellDriverInstallChoice preferred) {
+        this.group = group;
+        this.variant = null;
+        this.choice = null;
+        this.driver = null;
+        this.protocolDriver = null;
+        if (group == null) {
+            this.serverCombo.getItems().clear();
+            this.serverCombo.setDisable(true);
+            this.versionCombo.getItems().clear();
+            this.versionCombo.setDisable(true);
+            this.installButton.setDisable(true);
+            this.driverLabel.clear();
+            this.driverMetaLabel.clear();
+            return;
+        }
+        this.driverLabel.text(group.label());
+        this.serverCombo.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(ShellDriverInstallGroup.Variant item) {
+                return item == null ? "" : item.serverVersion();
+            }
+
+            @Override
+            public ShellDriverInstallGroup.Variant fromString(String text) {
+                return null;
+            }
+        });
+        this.serverCombo.getItems().setAll(group.variants());
+        this.serverCombo.setDisable(group.variants().isEmpty());
+        ShellDriverInstallGroup.Variant initial = null;
+        if (preferred != null) {
+            for (ShellDriverInstallGroup.Variant item : group.variants()) {
+                if (item.choice() == preferred) {
+                    initial = item;
+                    break;
+                }
+            }
+        }
+        if (initial == null) {
+            initial = group.variants().isEmpty() ? null : group.variants().getFirst();
+        }
+        this.serverCombo.value(initial);
+        // 下拉已有初值时属性监听不会触发，这里显式同步一次
+        this.switchVariant(initial);
+    }
+
+    /**
+     * 切换服务端版本：按范围确定用哪条驱动声明，再加载对应的版本列表。
+     *
+     * @param variant 选中的服务端版本，可为空
+     */
+    private void switchVariant(ShellDriverInstallGroup.Variant variant) {
+        // 下拉赋值与显式同步会各触发一次，重复切会白跑一遍仓库版本查询
+        if (variant != null && variant == this.variant && variant.choice() == this.choice) {
+            return;
+        }
+        this.variant = variant;
+        if (variant == null) {
+            this.choice = null;
+            this.driver = null;
+            this.protocolDriver = null;
+            this.versionCombo.getItems().clear();
+            this.versionCombo.setDisable(true);
+            this.installButton.setDisable(true);
+            return;
+        }
+        this.choice = variant.choice();
+        this.progressLabel.clear();
+        if (variant.isProtocol()) {
+            this.switchProtocol(variant.choice().protocol(), variant.versions());
+            return;
+        }
+        this.switchJdbc(variant.choice().driver());
     }
 
     /**
@@ -174,11 +295,9 @@ public class ShellDriverInstallController extends StageController {
         if (StringUtil.isBlank(driverType) || this.driverCombo == null) {
             return;
         }
-        ShellDriverInstallChoice selected = initialChoice(this.driverCombo.getItems(), driverType);
-        if (selected != null) {
-            this.driverCombo.value(selected);
-            this.switchChoice(selected);
-        }
+        List<ShellDriverInstallChoice> choices = this.flatChoices();
+        ShellDriverInstallChoice selected = initialChoice(choices, driverType);
+        this.applySelected(selected);
     }
 
     /**
@@ -193,11 +312,51 @@ public class ShellDriverInstallController extends StageController {
         if (StringUtil.isBlank(driverId) || this.driverCombo == null) {
             return;
         }
-        ShellDriverInstallChoice selected = initialChoice(this.driverCombo.getItems(), null, driverId);
-        if (selected != null) {
-            this.driverCombo.value(selected);
-            this.switchChoice(selected);
+        ShellDriverInstallChoice selected = initialChoice(this.flatChoices(), null, driverId);
+        this.applySelected(selected);
+    }
+
+    /**
+     * 全部驱动声明，按分组顺序展开。
+     *
+     * @return 驱动声明列表
+     */
+    private List<ShellDriverInstallChoice> flatChoices() {
+        List<ShellDriverInstallChoice> result = new ArrayList<>();
+        for (ShellDriverInstallGroup item : this.groups) {
+            for (ShellDriverInstallGroup.Variant variant : item.variants()) {
+                if (!result.contains(variant.choice())) {
+                    result.add(variant.choice());
+                }
+            }
         }
+        return result;
+    }
+
+    /**
+     * 页面已打开时重新选中指定驱动：先定位分组，再定位服务端版本。
+     *
+     * @param selected 驱动声明，为空表示不处理
+     */
+    private void applySelected(ShellDriverInstallChoice selected) {
+        if (selected == null) {
+            return;
+        }
+        ShellDriverInstallGroup target = this.findGroup(selected);
+        if (target == null) {
+            return;
+        }
+        if (target == this.group) {
+            for (ShellDriverInstallGroup.Variant item : target.variants()) {
+                if (item.choice() == selected) {
+                    this.serverCombo.value(item);
+                    this.switchVariant(item);
+                    return;
+                }
+            }
+        }
+        this.driverCombo.value(target);
+        this.switchGroup(target, selected);
     }
 
     /**
@@ -264,30 +423,27 @@ public class ShellDriverInstallController extends StageController {
         return choice.isProtocol() ? choice.protocol().getId() : choice.driver().getId();
     }
 
-    /**
-     * 切换选中驱动：JDBC 走仓库版本查询，协议直接用绑定版本。
-     *
-     * @param choice 选中的驱动
-     */
-    private void switchChoice(ShellDriverInstallChoice choice) {
-        this.choice = choice;
-        this.driver = null;
-        this.protocolDriver = null;
-        this.versionCombo.getItems().clear();
-        this.versionCombo.setDisable(true);
-        this.installButton.setDisable(true);
-        if (choice == null) {
-            this.driverLabel.clear();
-            this.driverMetaLabel.clear();
-            this.driverMetaLabel.setTipText(null);
-            return;
-        }
-        if (choice.isProtocol()) {
-            this.switchProtocol(choice.protocol());
-            return;
-        }
-        this.switchJdbc(choice.driver());
-    }
+    // 已由 switchGroup/switchVariant 取代：驱动下拉现在选的是分组，服务端版本另起一个下拉，
+    // 直接切换单条驱动声明会绕过范围筛选。整段注释保留，待确认无引用后清理。
+//    private void switchChoice(ShellDriverInstallChoice choice) {
+//        this.choice = choice;
+//        this.driver = null;
+//        this.protocolDriver = null;
+//        this.versionCombo.getItems().clear();
+//        this.versionCombo.setDisable(true);
+//        this.installButton.setDisable(true);
+//        if (choice == null) {
+//            this.driverLabel.clear();
+//            this.driverMetaLabel.clear();
+//            this.driverMetaLabel.setTipText(null);
+//            return;
+//        }
+//        if (choice.isProtocol()) {
+//            this.switchProtocol(choice.protocol());
+//            return;
+//        }
+//        this.switchJdbc(choice.driver());
+//    }
 
     /**
      * 切换到协议驱动：版本来自清单声明的版本列表。
@@ -298,13 +454,14 @@ public class ShellDriverInstallController extends StageController {
      * 因此版本项直接带上服务端范围，副标题给出当前版本的适用说明。</p>
      *
      * @param protocol 协议驱动
+     * @param allowed  当前服务端版本范围允许的版本，为空时不过滤
      */
-    private void switchProtocol(DriverPackage protocol) {
+    private void switchProtocol(DriverPackage protocol, List<String> allowed) {
         this.protocolDriver = protocol;
-        this.driverLabel.text(protocol.displayName());
         this.driverMetaLabel.clear();
         this.driverMetaLabel.setTipText(null);
-        List<String> versions = protocol.declaredVersions();
+        List<String> versions = allowed == null || allowed.isEmpty()
+                ? protocol.declaredVersions() : allowed;
         this.versionCombo.setConverter(new StringConverter<>() {
             @Override
             public String toString(String version) {
@@ -341,7 +498,8 @@ public class ShellDriverInstallController extends StageController {
         if (StringUtil.isBlank(range)) {
             return version;
         }
-        return version + "  ·  " + protocol.displayName() + " " + range;
+        return version + "  ·  " + protocol.displayName() + " "
+                + ShellDriverInstallGroup.displayRange(range);
     }
 
     /**
@@ -363,7 +521,8 @@ public class ShellDriverInstallController extends StageController {
             this.driverMetaLabel.setTipText(null);
             return;
         }
-        String meta = this.protocolDriver.displayName() + " " + target.serverRange();
+        String meta = this.protocolDriver.displayName() + " "
+                + ShellDriverInstallGroup.displayRange(target.serverRange());
         if (StringUtil.isNotBlank(target.getNotes())) {
             meta += "  ·  " + target.getNotes();
         }
@@ -387,7 +546,8 @@ public class ShellDriverInstallController extends StageController {
             this.driverMetaLabel.setTipText(null);
             return;
         }
-        this.driverLabel.text(driverComboText(driver));
+        // 标题显示合并后的分组名（MySQL 而不是 MySQL 5.x），代际由服务端版本下拉表达
+        this.driverLabel.text(this.group == null ? driverComboText(driver) : this.group.label());
         String meta = driver.getMaven() + "  ·  " + driver.getType();
         if (StringUtil.isNotBlank(driver.getJdkTarget())) {
             meta += "  ·  JDK " + driver.getJdkTarget();

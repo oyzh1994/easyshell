@@ -340,32 +340,8 @@
 			"autoDownload": true
 		},
 		{
-			"id": "dm-8",
-			"name": "dm-8-jre8",
-			"type": "DM",
-			"protocols": [
-				"jdbc"
-			],
-			"aliases": [
-				"dm",
-				"dameng"
-			],
-			"jdkTarget": "8",
-			"maven": "com.dameng:DmJdbcDriver8:8.1.5.45",
-			"latestVersion": "8.1.5.45",
-			"versionPrefix": "8.",
-			"jarFile": "DmJdbcDriver8-8.1.5.45.jar",
-			"driverClass": "dm.jdbc.driver.DmDriver",
-			"urlPatterns": [
-				"jdbc:dm://{host}:{port}/{database}"
-			],
-			"defaultPort": 5236,
-			"license": "proprietary",
-			"autoDownload": true
-		},
-		{
 			"id": "dm-8-jre11",
-			"name": "dm-8-jre11",
+			"name": "DM",
 			"type": "DM",
 			"protocols": [
 				"jdbc"

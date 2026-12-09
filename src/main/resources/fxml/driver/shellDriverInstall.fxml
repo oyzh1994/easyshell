@@ -17,7 +17,7 @@
 <?import cn.oyzh.fx.gui.svg.glyph.database.InstallSVGGlyph?>
 <FXVBox styleClass="driver-dialog-root" xmlns:fx="http://javafx.com/fxml/1"
         fx:controller="cn.oyzh.easyshell.controller.driver.ShellDriverInstallController"
-        realWidth="600" realHeight="500">
+        realWidth="600" realHeight="560">
     <FXHeaderBar/>
     <FXVBox styleClass="driver-dialog-body" flexWidth="100%" flexHeight="100% - 30" spacing="14">
         <FXHBox styleClass="driver-dialog-hero" alignment="CENTER_LEFT" spacing="13">
@@ -32,6 +32,11 @@
         <FXVBox styleClass="driver-form-card" spacing="7">
             <FXLabel text="%shell.driver.type" styleClass="driver-field-label"/>
             <FXComboBox fx:id="driverCombo" realHeight="34" maxWidth="Infinity"
+                        styleClass="driver-field"/>
+        </FXVBox>
+        <FXVBox styleClass="driver-form-card" spacing="7">
+            <FXLabel text="%shell.driver.serverVersion" styleClass="driver-field-label"/>
+            <FXComboBox fx:id="serverCombo" realHeight="34" maxWidth="Infinity"
                         styleClass="driver-field"/>
         </FXVBox>
         <FXVBox styleClass="driver-form-card" spacing="7">
