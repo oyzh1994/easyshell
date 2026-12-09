@@ -121,13 +121,13 @@ public class SQLiteColumnKindTest {
         assertFalse(parsedNormal.isGenerated());
 
         String fxml = Files.readString(Path.of(
-                "src/main/resources/tabs/sqlite/table/shellSqliteTableColumnExtra.fxml"));
+                "src/main/resources/sqlite/tabs/table/shellSqliteTableColumnExtra.fxml"));
         assertTrue(fxml.contains("ShellDBColumnKindComboBox"));
         assertTrue(fxml.contains("fx:id=\"columnKindBox\""));
         assertTrue(fxml.contains("fx:id=\"columnKind\""));
 
         String controller = Files.readString(Path.of(
-                "src/main/java/cn/oyzh/easyshell/tabs/sqlite/table/ShellSqliteTableColumnExtraController.java"));
+                "src/main/java/cn/oyzh/easyshell/sqlite/tabs/table/ShellSqliteTableColumnExtraController.java"));
         assertTrue(controller.contains("generated ? SQLiteColumn.KIND_GENERATED : SQLiteColumn.KIND_NORMAL"));
         assertTrue(controller.contains("this.updateKindLayout(generated)"));
         assertTrue(controller.contains("this.column.normalizeGeneratedAttributes()"));

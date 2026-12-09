@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.sqlite.object.SQLiteForeignKey;
 import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.util.sqlite.ShellSqliteColumnUtil;
+import cn.oyzh.easyshell.sqlite.util.ShellSqliteColumnUtil;
 
 import java.util.ArrayList;
 import java.util.HashSet;

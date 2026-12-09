@@ -1,4 +1,4 @@
-package cn.oyzh.easyshell.query.sqlite;
+package cn.oyzh.easyshell.sqlite.query;
 
 import cn.oyzh.easyshell.dameng.query.ShellDamengQueryPromptItem;
 import cn.oyzh.easyshell.dameng.query.ShellDamengQueryPromptListView;

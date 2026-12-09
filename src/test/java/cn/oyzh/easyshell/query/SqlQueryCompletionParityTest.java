@@ -5,7 +5,7 @@ import cn.oyzh.easyshell.mysql.query.ShellMysqlQueryTokenAnalyzer;
 import cn.oyzh.easyshell.oracle.query.ShellOracleQueryTokenAnalyzer;
 import cn.oyzh.easyshell.postgresql.query.ShellPostgresqlQueryTokenAnalyzer;
 import cn.oyzh.easyshell.sqlserver.query.ShellSqlServerQueryTokenAnalyzer;
-import cn.oyzh.easyshell.query.sqlite.ShellSqliteQueryTokenAnalyzer;
+import cn.oyzh.easyshell.sqlite.query.ShellSqliteQueryTokenAnalyzer;
 import cn.oyzh.fx.db.query.DBQueryPromptItem;
 import org.junit.Test;
 

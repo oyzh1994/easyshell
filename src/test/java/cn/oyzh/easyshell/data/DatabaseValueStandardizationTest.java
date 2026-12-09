@@ -10,7 +10,7 @@ import cn.oyzh.easyshell.mysql.util.ShellMysqlDataUtil;
 import cn.oyzh.easyshell.mysql.util.ShellMysqlColumnUtil;
 import cn.oyzh.easyshell.postgresql.util.ShellPostgresqlDataUtil;
 import cn.oyzh.easyshell.postgresql.util.ShellPostgresqlColumnUtil;
-import cn.oyzh.easyshell.util.sqlite.ShellSqliteDataUtil;
+import cn.oyzh.easyshell.sqlite.util.ShellSqliteDataUtil;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
 import dm.jdbc.driver.DmdbBFile;

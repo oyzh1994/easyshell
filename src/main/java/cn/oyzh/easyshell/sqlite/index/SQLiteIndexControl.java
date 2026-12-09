@@ -9,7 +9,7 @@
 //import cn.oyzh.fx.db.index.DBIndexColumn;
 //import cn.oyzh.easyshell.db.ShellDBIndexControlHelper;
 //import cn.oyzh.easyshell.fx.db.table.ShellDBIndexFieldTextFiled;
-////import cn.oyzh.easyshell.fx.sqlite.table.ShellSqliteIndexMethodComboBox;
+////import cn.oyzh.easyshell.sqlite.fx.table.ShellSqliteIndexMethodComboBox;
 ////
 //import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
 //import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;

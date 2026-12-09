@@ -4,13 +4,13 @@ import cn.oyzh.easyshell.domain.ShellSetting;
 import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
 import cn.oyzh.easyshell.store.ShellSettingStore;
 import cn.oyzh.easyshell.util.db.ShellRecordHeaderUtil;
-import cn.oyzh.easyshell.fx.sqlite.SQLiteResultTableView;
+import cn.oyzh.easyshell.sqlite.fx.SQLiteResultTableView;
 import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.sqlite.object.SQLiteRecord;
 import cn.oyzh.easyshell.sqlite.object.SQLiteRecordProperty;
-import cn.oyzh.easyshell.util.sqlite.ShellSqliteColumnUtil;
-import cn.oyzh.easyshell.util.sqlite.ShellSqliteDataUtil;
+import cn.oyzh.easyshell.sqlite.util.ShellSqliteColumnUtil;
+import cn.oyzh.easyshell.sqlite.util.ShellSqliteDataUtil;
 import cn.oyzh.fx.db.util.DBNodeUtil;
 import cn.oyzh.fx.editor.incubator.control.LongTextFiled;
 import cn.oyzh.fx.db.listener.DBStatusListener;
@@ -78,12 +78,12 @@ public class SQLiteRecordColumnTest {
         assertTrue(base.contains("ShellRecordHeaderUtil.showComment()"));
 
         String source = Files.readString(Path.of(
-                "src/main/java/cn/oyzh/easyshell/fx/sqlite/record/ShellSqliteRecordColumn.java"));
+                "src/main/java/cn/oyzh/easyshell/sqlite/fx/record/ShellSqliteRecordColumn.java"));
         assertTrue(source.contains("extends ShellRecordColumn<SQLiteRecord>"));
 
         // 查询结果表同样使用记录列（统一走通用 ShellDBRecordColumn，方言列仅提供元数据）
         String resultTableSource = Files.readString(Path.of(
-                "src/main/java/cn/oyzh/easyshell/fx/sqlite/SQLiteResultTableView.java"));
+                "src/main/java/cn/oyzh/easyshell/sqlite/fx/SQLiteResultTableView.java"));
         assertTrue(resultTableSource.contains("new ShellDBRecordColumn<>(column)"));
     }
 
@@ -222,7 +222,7 @@ public class SQLiteRecordColumnTest {
     @Test
     public void testRecordMenuContainsSqlActions() throws Exception {
         String source = Files.readString(Path.of(
-                "src/main/java/cn/oyzh/easyshell/util/sqlite/ShellSqliteRecordUtil.java"));
+                "src/main/java/cn/oyzh/easyshell/sqlite/util/ShellSqliteRecordUtil.java"));
         assertTrue(source.contains(
                 "MenuItemHelper.copyAsInsertStatement_no_graphic(property::vCopyAsInsertSql)"));
         assertTrue(source.contains(

@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.object.SQLiteRecord;
 import cn.oyzh.easyshell.sqlite.object.SQLiteRecordPrimaryKey;
-import cn.oyzh.easyshell.util.sqlite.ShellSqliteColumnUtil;
+import cn.oyzh.easyshell.sqlite.util.ShellSqliteColumnUtil;
 import org.junit.Assume;
 import org.junit.BeforeClass;
 import org.junit.Test;

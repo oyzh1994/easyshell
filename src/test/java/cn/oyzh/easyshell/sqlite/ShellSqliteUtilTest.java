@@ -1,14 +1,14 @@
 package cn.oyzh.easyshell.sqlite;
 
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
-import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataExportTable;
+import cn.oyzh.easyshell.sqlite.data.dto.SQLiteDataExportTable;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
-import cn.oyzh.easyshell.util.sqlite.ShellSqliteColumnUtil;
-import cn.oyzh.easyshell.util.sqlite.ShellSqliteDataUtil;
-import cn.oyzh.easyshell.util.sqlite.ShellSqliteUtil;
-import cn.oyzh.easyshell.util.sqlite.ShellSqliteViewFactory;
+import cn.oyzh.easyshell.sqlite.util.ShellSqliteColumnUtil;
+import cn.oyzh.easyshell.sqlite.util.ShellSqliteDataUtil;
+import cn.oyzh.easyshell.sqlite.util.ShellSqliteUtil;
+import cn.oyzh.easyshell.sqlite.util.ShellSqliteViewFactory;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBNodeUtil;

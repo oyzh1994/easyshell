@@ -2,10 +2,10 @@ package cn.oyzh.easyshell.query;
 
 import cn.oyzh.easyshell.h2.query.ShellH2ExecuteResult;
 import cn.oyzh.easyshell.dameng.query.ShellDamengExplainResult;
-import cn.oyzh.easyshell.query.sqlite.ShellSQLiteExecuteResult;
+import cn.oyzh.easyshell.sqlite.query.ShellSQLiteExecuteResult;
 import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
 import cn.oyzh.easyshell.h2.util.ShellH2ColumnUtil;
-import cn.oyzh.easyshell.util.sqlite.ShellSqliteColumnUtil;
+import cn.oyzh.easyshell.sqlite.util.ShellSqliteColumnUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import org.junit.Test;

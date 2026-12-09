@@ -20,8 +20,8 @@ import cn.oyzh.easyshell.postgresql.trees.database.ShellPostgresqlDatabaseTreeIt
 import cn.oyzh.easyshell.postgresql.trees.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.easyshell.postgresql.trees.table.ShellPostgresqlTableTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
-import cn.oyzh.easyshell.trees.sqlite.ShellSqliteTreeView;
-import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
+import cn.oyzh.easyshell.sqlite.trees.ShellSqliteTreeView;
+import cn.oyzh.easyshell.sqlite.trees.root.ShellSqliteRootTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import javafx.application.Platform;
 import org.junit.BeforeClass;

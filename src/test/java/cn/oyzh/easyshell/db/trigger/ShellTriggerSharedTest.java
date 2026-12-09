@@ -394,7 +394,7 @@ public class ShellTriggerSharedTest {
                 cn.oyzh.easyshell.postgresql.trees.schema.ShellPostgresqlSchemaTreeItem.class,
                 cn.oyzh.easyshell.sqlserver.trees.schema.ShellSqlServerSchemaTreeItem.class,
                 cn.oyzh.easyshell.dameng.trees.schema.ShellDamengSchemaTreeItem.class,
-                cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem.class
+                cn.oyzh.easyshell.sqlite.trees.root.ShellSqliteRootTreeItem.class
         );
         for (Class<?> node : nodes) {
             assertTrue(node.getSimpleName(), ShellTriggerTarget.class.isAssignableFrom(node));
@@ -415,7 +415,7 @@ public class ShellTriggerSharedTest {
                 cn.oyzh.easyshell.postgresql.tabs.ShellPostgresqlTabPane.class,
                 cn.oyzh.easyshell.sqlserver.tabs.ShellSqlServerTabPane.class,
                 cn.oyzh.easyshell.dameng.tabs.ShellDamengTabPane.class,
-                cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTabPane.class
+                cn.oyzh.easyshell.sqlite.tabs.ShellSqliteTabPane.class
         );
         for (Class<?> pane : panes) {
             assertNotNull(pane.getSimpleName(),
@@ -476,7 +476,7 @@ public class ShellTriggerSharedTest {
                 cn.oyzh.easyshell.postgresql.trees.schema.ShellPostgresqlSchemaTreeItem.class,
                 cn.oyzh.easyshell.sqlserver.trees.schema.ShellSqlServerSchemaTreeItem.class,
                 cn.oyzh.easyshell.dameng.trees.schema.ShellDamengSchemaTreeItem.class,
-                cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem.class,
+                cn.oyzh.easyshell.sqlite.trees.root.ShellSqliteRootTreeItem.class,
                 cn.oyzh.easyshell.h2.trees.schema.ShellH2SchemaTreeItem.class);
         for (Class<?> node : nodes) {
             assertNotNull(node.getSimpleName(),
@@ -506,7 +506,7 @@ public class ShellTriggerSharedTest {
                 cn.oyzh.easyshell.postgresql.tabs.ShellPostgresqlTabPane.class,
                 cn.oyzh.easyshell.sqlserver.tabs.ShellSqlServerTabPane.class,
                 cn.oyzh.easyshell.dameng.tabs.ShellDamengTabPane.class,
-                cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTabPane.class,
+                cn.oyzh.easyshell.sqlite.tabs.ShellSqliteTabPane.class,
                 cn.oyzh.easyshell.h2.tabs.ShellH2TabPane.class);
         for (Class<?> pane : panes) {
             assertNotNull(pane.getSimpleName(),

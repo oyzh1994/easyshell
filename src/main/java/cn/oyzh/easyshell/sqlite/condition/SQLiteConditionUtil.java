@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.sqlite.condition;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
-import cn.oyzh.easyshell.util.sqlite.ShellSqliteNodeUtil;
+import cn.oyzh.easyshell.sqlite.util.ShellSqliteNodeUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.condition.*;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;

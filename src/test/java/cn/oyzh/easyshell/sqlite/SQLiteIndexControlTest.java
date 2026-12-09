@@ -77,7 +77,7 @@ public class SQLiteIndexControlTest {
         String source = java.nio.file.Files.readString(java.nio.file.Path.of(
                 "src/main/java/cn/oyzh/easyshell/sqlite/index/SQLiteIndex.java"));
         String controller = java.nio.file.Files.readString(java.nio.file.Path.of(
-                "src/main/java/cn/oyzh/easyshell/tabs/sqlite/table/ShellSqliteTableDesignTabController.java"));
+                "src/main/java/cn/oyzh/easyshell/sqlite/tabs/table/ShellSqliteTableDesignTabController.java"));
 
         assertTrue(source.contains("new ShellDBIndexFieldTextFiled("));
         assertTrue(controller.contains("index.setColumnList(this.columnTable.getItems())"));

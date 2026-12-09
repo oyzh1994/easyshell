@@ -1,20 +1,20 @@
 package cn.oyzh.easyshell.sqlite;
 
 import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
-import cn.oyzh.easyshell.controller.connect.sqlite.ShellAddSqliteConnectController;
-import cn.oyzh.easyshell.controller.connect.sqlite.ShellUpdateSqliteConnectController;
+import cn.oyzh.easyshell.sqlite.controller.connect.ShellAddSqliteConnectController;
+import cn.oyzh.easyshell.sqlite.controller.connect.ShellUpdateSqliteConnectController;
 import cn.oyzh.easyshell.controller.db.info.ShellDBTableInfoController;
 import cn.oyzh.easyshell.controller.db.info.ShellDBViewInfoController;
 import cn.oyzh.easyshell.controller.db.info.ShellDBFunctionInfoController;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.fx.sqlite.SQLiteTableSelectTextField;
+import cn.oyzh.easyshell.sqlite.fx.SQLiteTableSelectTextField;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.llm.LLMTabCapability;
 import cn.oyzh.easyshell.sqlite.object.SQLiteTable;
 import cn.oyzh.easyshell.sqlite.object.SQLiteView;
-import cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTab;
-import cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTabPane;
+import cn.oyzh.easyshell.sqlite.tabs.ShellSqliteTab;
+import cn.oyzh.easyshell.sqlite.tabs.ShellSqliteTabPane;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
@@ -30,15 +30,15 @@ import cn.oyzh.easyshell.trees.db.value.ShellDBTerminalTreeItemValue;
 import cn.oyzh.easyshell.trees.db.value.ShellDBRootTreeItemValue;
 import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTriggersTreeItem;
-import cn.oyzh.easyshell.trees.sqlite.ShellSqliteTreeView;
-import cn.oyzh.easyshell.trees.sqlite.function.ShellSqliteFunctionTreeItem;
-import cn.oyzh.easyshell.trees.sqlite.function.ShellSqliteFunctionsTreeItem;
+import cn.oyzh.easyshell.sqlite.trees.ShellSqliteTreeView;
+import cn.oyzh.easyshell.sqlite.trees.function.ShellSqliteFunctionTreeItem;
+import cn.oyzh.easyshell.sqlite.trees.function.ShellSqliteFunctionsTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBQueryTreeItem;
-import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
-import cn.oyzh.easyshell.trees.sqlite.table.ShellSqliteTableTreeItem;
+import cn.oyzh.easyshell.sqlite.trees.root.ShellSqliteRootTreeItem;
+import cn.oyzh.easyshell.sqlite.trees.table.ShellSqliteTableTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
-import cn.oyzh.easyshell.trees.sqlite.terminal.ShellSqliteTerminalTreeItem;
-import cn.oyzh.easyshell.trees.sqlite.view.ShellSqliteViewTreeItem;
+import cn.oyzh.easyshell.sqlite.trees.terminal.ShellSqliteTerminalTreeItem;
+import cn.oyzh.easyshell.sqlite.trees.view.ShellSqliteViewTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.util.ShellClientUtil;
 import cn.oyzh.event.EventSubscribe;
@@ -94,21 +94,21 @@ public class ShellSqliteArchitectureTest {
     }
 
     private static final String[] FXML_RESOURCES = {
-            "/fxml/connect/sqlite/shellAddSqliteConnect.fxml",
-            "/fxml/connect/sqlite/shellUpdateSqliteConnect.fxml",
-            "/tabs/sqlite/shellSqliteTab.fxml",
-            "/tabs/sqlite/home/shellSqliteHomeTab.fxml",
+            "/sqlite/fxml/connect/shellAddSqliteConnect.fxml",
+            "/sqlite/fxml/connect/shellUpdateSqliteConnect.fxml",
+            "/sqlite/tabs/shellSqliteTab.fxml",
+            "/sqlite/tabs/home/shellSqliteHomeTab.fxml",
             "/tabs/db/query/shellDBQueryMainTab.fxml",
             "/tabs/db/query/shellDBQueryInfoTab.fxml",
             "/tabs/db/query/shellDBQuerySelectTab.fxml",
             "/tabs/db/query/shellDBQueryExplainTab.fxml",
-            "/tabs/sqlite/terminal/shellSqliteTerminalTab.fxml",
-            "/tabs/sqlite/table/shellSqliteTableDesignTab.fxml",
-            "/tabs/sqlite/table/shellSqliteTableColumnExtra.fxml",
-            "/tabs/sqlite/table/shellSqliteTableRecordTab.fxml",
-            "/tabs/sqlite/view/shellSqliteViewDesignTab.fxml",
-            "/tabs/sqlite/view/shellSqliteViewRecordTab.fxml",
-            "/tabs/sqlite/function/shellSqliteFunctionDesignTab.fxml",
+            "/sqlite/tabs/terminal/shellSqliteTerminalTab.fxml",
+            "/sqlite/tabs/table/shellSqliteTableDesignTab.fxml",
+            "/sqlite/tabs/table/shellSqliteTableColumnExtra.fxml",
+            "/sqlite/tabs/table/shellSqliteTableRecordTab.fxml",
+            "/sqlite/tabs/view/shellSqliteViewDesignTab.fxml",
+            "/sqlite/tabs/view/shellSqliteViewRecordTab.fxml",
+            "/sqlite/tabs/function/shellSqliteFunctionDesignTab.fxml",
             "/fxml/db/info/shellDBTableInfo.fxml",
             "/fxml/db/info/shellDBViewInfo.fxml",
             "/fxml/db/info/shellDBFunctionInfo.fxml"
@@ -135,8 +135,8 @@ public class ShellSqliteArchitectureTest {
         StageAttribute update = ShellUpdateSqliteConnectController.class.getAnnotation(StageAttribute.class);
         assertNotNull(add);
         assertNotNull(update);
-        assertEquals("/fxml/connect/sqlite/shellAddSqliteConnect.fxml", add.value());
-        assertEquals("/fxml/connect/sqlite/shellUpdateSqliteConnect.fxml", update.value());
+        assertEquals("/sqlite/fxml/connect/shellAddSqliteConnect.fxml", add.value());
+        assertEquals("/sqlite/fxml/connect/shellUpdateSqliteConnect.fxml", update.value());
         assertEquals(StageController.class, ShellAddSqliteConnectController.class.getSuperclass());
         assertEquals(StageController.class, ShellUpdateSqliteConnectController.class.getSuperclass());
     }
@@ -199,8 +199,8 @@ public class ShellSqliteArchitectureTest {
     @Test
     public void testConnectionFormUsesGroupedOptions() throws Exception {
         for (String resource : List.of(
-                "/fxml/connect/sqlite/shellAddSqliteConnect.fxml",
-                "/fxml/connect/sqlite/shellUpdateSqliteConnect.fxml")) {
+                "/sqlite/fxml/connect/shellAddSqliteConnect.fxml",
+                "/sqlite/fxml/connect/shellUpdateSqliteConnect.fxml")) {
             String content;
             try (InputStream input = ShellSqliteArchitectureTest.class.getResourceAsStream(resource)) {
                 assertNotNull(input);
@@ -296,30 +296,30 @@ public class ShellSqliteArchitectureTest {
      */
     @Test
     public void testTreePackagesAreAlignedWithMysql() {
-        assertEquals("cn.oyzh.easyshell.trees.sqlite.root",
+        assertEquals("cn.oyzh.easyshell.sqlite.trees.root",
                 ShellSqliteRootTreeItem.class.getPackageName());
         // 表/视图分组已统一到公共实现，不再有方言专属分组包
         assertEquals("cn.oyzh.easyshell.trees.db.group",
                 ShellDBTablesTreeItem.class.getPackageName());
-        assertEquals("cn.oyzh.easyshell.trees.sqlite.table",
+        assertEquals("cn.oyzh.easyshell.sqlite.trees.table",
                 ShellSqliteTableTreeItem.class.getPackageName());
         assertEquals("cn.oyzh.easyshell.trees.db.group",
                 ShellDBViewsTreeItem.class.getPackageName());
-        assertEquals("cn.oyzh.easyshell.trees.sqlite.view",
+        assertEquals("cn.oyzh.easyshell.sqlite.trees.view",
                 ShellSqliteViewTreeItem.class.getPackageName());
         // 函数节点仍保留 SQLite 专属实现（不支持持久化函数）
-        assertEquals("cn.oyzh.easyshell.trees.sqlite.function",
+        assertEquals("cn.oyzh.easyshell.sqlite.trees.function",
                 ShellSqliteFunctionsTreeItem.class.getPackageName());
-        assertEquals("cn.oyzh.easyshell.trees.sqlite.function",
+        assertEquals("cn.oyzh.easyshell.sqlite.trees.function",
                 ShellSqliteFunctionTreeItem.class.getPackageName());
         // 查询分组与查询节点已统一到公共实现，不再有方言专属查询包
         assertEquals("cn.oyzh.easyshell.trees.db.object",
                 ShellDBQueriesTreeItem.class.getPackageName());
         assertEquals("cn.oyzh.easyshell.trees.db.object",
                 ShellDBQueryTreeItem.class.getPackageName());
-        assertEquals("cn.oyzh.easyshell.trees.sqlite.terminal",
+        assertEquals("cn.oyzh.easyshell.sqlite.trees.terminal",
                 ShellSqliteTerminalTreeItem.class.getPackageName());
-        assertEquals("cn.oyzh.easyshell.trees.sqlite",
+        assertEquals("cn.oyzh.easyshell.sqlite.trees",
                 ShellSqliteTreeView.class.getPackageName());
         // 节点值已统一到公共层，SQLite 不再维护重复的 XxxTreeItemValue
         assertEquals(ShellDBRootTreeItemValue.class,
@@ -736,7 +736,7 @@ public class ShellSqliteArchitectureTest {
      */
     @Test
     public void testSqliteTablePagesMatchMysqlStructure() throws Exception {
-        String design = this.resourceText("/tabs/sqlite/table/shellSqliteTableDesignTab.fxml");
+        String design = this.resourceText("/sqlite/tabs/table/shellSqliteTableDesignTab.fxml");
         assertTrue(design.contains("DBStatusTableView"));
         assertTrue(design.contains("fx:id=\"columnTable\""));
         assertTrue(design.contains("fx:id=\"indexTable\""));
@@ -763,7 +763,7 @@ public class ShellSqliteArchitectureTest {
         assertFalse(design.contains("fx:id=\"columns\""));
         assertFalse(design.contains("autoIncrementControl"));
 
-        String extra = this.resourceText("/tabs/sqlite/table/shellSqliteTableColumnExtra.fxml");
+        String extra = this.resourceText("/sqlite/tabs/table/shellSqliteTableColumnExtra.fxml");
         assertTrue(extra.contains("ShellDBDefaultValueTextFiled"));
         assertTrue(extra.contains("fx:id=\"defaultValueBox\""));
         assertTrue(extra.contains("fx:id=\"defaultValue\""));
@@ -795,7 +795,7 @@ public class ShellSqliteArchitectureTest {
         assertTrue(records.contains("#importData"));
         assertTrue(records.contains("#exportData"));
 
-        String viewDesign = this.resourceText("/tabs/sqlite/view/shellSqliteViewDesignTab.fxml");
+        String viewDesign = this.resourceText("/sqlite/tabs/view/shellSqliteViewDesignTab.fxml");
         assertTrue(viewDesign.contains("ShellSqliteQueryEditor"));
         assertTrue(viewDesign.contains("#refresh"));
         assertFalse(viewDesign.contains("fx:id=\"viewName\""));
@@ -827,7 +827,7 @@ public class ShellSqliteArchitectureTest {
         assertTrue(functionInfo.contains("fx:id=\"comment\""));
         assertTrue(functionInfo.contains("fx:id=\"definition\""));
 
-        String functionDesign = this.resourceText("/tabs/sqlite/function/shellSqliteFunctionDesignTab.fxml");
+        String functionDesign = this.resourceText("/sqlite/tabs/function/shellSqliteFunctionDesignTab.fxml");
         assertTrue(functionDesign.contains("SQLiteFunctionKindComboBox"));
         assertTrue(functionDesign.contains("InfoLabel"));
         assertFalse(functionDesign.contains("AccentLabel"));
@@ -911,7 +911,7 @@ public class ShellSqliteArchitectureTest {
         assertTrue(controller.contains("this.recordTable.setCtrlSAction(this::apply)"));
         // 是否可编辑的判断已提升到公共查询结果基类，SQLite 结果类继承该能力
         assertTrue(cn.oyzh.fx.db.query.DBQueryResult.class
-                .isAssignableFrom(cn.oyzh.easyshell.query.sqlite.ShellSQLiteQueryResult.class));
+                .isAssignableFrom(cn.oyzh.easyshell.sqlite.query.ShellSQLiteQueryResult.class));
         String fxml = this.resourceText("/tabs/db/query/shellDBQuerySelectTab.fxml");
         assertTrue(fxml.contains("ShellDBRecordTableView"));
         assertTrue(fxml.contains("onMousePrimaryClicked=\"#addRecord\""));

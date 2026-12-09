@@ -10,7 +10,7 @@ import cn.oyzh.easyshell.postgresql.query.ShellPostgresqlQueryResult;
 import cn.oyzh.easyshell.query.mongo.ShellMongoQueryResult;
 import cn.oyzh.easyshell.mariadb.query.ShellMariadbQueryResult;
 import cn.oyzh.easyshell.mysql.query.ShellMysqlQueryResult;
-import cn.oyzh.easyshell.query.sqlite.ShellSQLiteExecuteResult;
+import cn.oyzh.easyshell.sqlite.query.ShellSQLiteExecuteResult;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.record.DBRecord;
 import cn.oyzh.fx.db.DBRawQueryResults;

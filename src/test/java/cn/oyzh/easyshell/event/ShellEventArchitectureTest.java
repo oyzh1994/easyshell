@@ -41,15 +41,18 @@ public class ShellEventArchitectureTest {
     @Test
     public void dialectEventPackagesAreArchived() throws Exception {
         List<Path> sources = new ArrayList<>();
-        try (Stream<Path> stream = Files.walk(Path.of("src/main/java/cn/oyzh/easyshell/event"))) {
+        // 仅扫描按层旧位置 event/<dialect>/ 下已停用的方言事件；
+        // 迁移到 <dialect>/event/ 的是保留实现，不属于本断言范围。
+        // 全部方言迁移后该位置为空，属于预期状态。
+        Path legacyRoot = Path.of("src/main/java/cn/oyzh/easyshell/event");
+        try (Stream<Path> stream = Files.walk(legacyRoot)) {
             stream.filter(p -> p.toString().endsWith(".java"))
                     .filter(p -> {
-                        Path relative = Path.of("src/main/java/cn/oyzh/easyshell/event").relativize(p);
+                        Path relative = legacyRoot.relativize(p);
                         return relative.getNameCount() > 1 && DIALECTS.contains(relative.getName(0).toString());
                     })
                     .forEach(sources::add);
         }
-        assertFalse("未扫描到方言事件文件", sources.isEmpty());
         for (Path file : sources) {
             String source = stripComments(Files.readString(file));
             assertFalse(file + " 仍保留方言事件定义，应改用 event/db 的通用事件",
@@ -152,7 +155,7 @@ public class ShellEventArchitectureTest {
     }
 
     private static Path dialectDir(String layer, String dialect, String... more) {
-        Path base = ("mysql".equals(dialect) || "dameng".equals(dialect) || "mariadb".equals(dialect) || "postgresql".equals(dialect) || "oracle".equals(dialect) || "sqlserver".equals(dialect) || "db2".equals(dialect) || "h2".equals(dialect))
+        Path base = ("mysql".equals(dialect) || "dameng".equals(dialect) || "mariadb".equals(dialect) || "postgresql".equals(dialect) || "oracle".equals(dialect) || "sqlserver".equals(dialect) || "db2".equals(dialect) || "h2".equals(dialect) || "sqlite".equals(dialect))
                 ? Path.of("src/main/java/cn/oyzh/easyshell", dialect, layer)
                 : Path.of("src/main/java/cn/oyzh/easyshell", layer, dialect);
         Path result = base;

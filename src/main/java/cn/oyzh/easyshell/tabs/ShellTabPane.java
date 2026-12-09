@@ -46,7 +46,7 @@ import cn.oyzh.easyshell.tabs.serial.ShellSerialTab;
 import cn.oyzh.easyshell.tabs.sftp.ShellSFTPTab;
 import cn.oyzh.easyshell.tabs.smb.ShellSMBTab;
 import cn.oyzh.easyshell.tabs.split.ShellSplitTab;
-import cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTab;
+import cn.oyzh.easyshell.sqlite.tabs.ShellSqliteTab;
 import cn.oyzh.easyshell.h2.tabs.ShellH2Tab;
 import cn.oyzh.easyshell.tabs.ssh.ShellSSHTab;
 import cn.oyzh.easyshell.tabs.telnet.ShellTelnetTab;

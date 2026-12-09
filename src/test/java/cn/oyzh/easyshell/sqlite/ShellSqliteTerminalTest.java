@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.sqlite;
 
-import cn.oyzh.easyshell.terminal.sqlite.ShellSqliteTerminalManager;
-import cn.oyzh.easyshell.terminal.sqlite.ShellSqliteTerminalPane;
+import cn.oyzh.easyshell.sqlite.terminal.ShellSqliteTerminalManager;
+import cn.oyzh.easyshell.sqlite.terminal.ShellSqliteTerminalPane;
 import cn.oyzh.fx.terminal.command.TerminalCommand;
 import cn.oyzh.fx.terminal.command.TerminalCommandHandler;
 import cn.oyzh.fx.terminal.util.TerminalManager;

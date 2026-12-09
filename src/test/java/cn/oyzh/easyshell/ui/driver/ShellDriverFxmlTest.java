@@ -210,8 +210,8 @@ public class ShellDriverFxmlTest {
                 "/postgresql/fxml/connect/shellUpdatePostgresqlConnect.fxml",
                 "/sqlserver/fxml/connect/shellAddSqlServerConnect.fxml",
                 "/sqlserver/fxml/connect/shellUpdateSqlServerConnect.fxml",
-                "/fxml/connect/sqlite/shellAddSqliteConnect.fxml",
-                "/fxml/connect/sqlite/shellUpdateSqliteConnect.fxml",
+                "/sqlite/fxml/connect/shellAddSqliteConnect.fxml",
+                "/sqlite/fxml/connect/shellUpdateSqliteConnect.fxml",
                 "/h2/fxml/connect/shellAddH2Connect.fxml",
                 "/h2/fxml/connect/shellUpdateH2Connect.fxml"
         );

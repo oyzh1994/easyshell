@@ -1,4 +1,4 @@
-package cn.oyzh.easyshell.data.sqlite;
+package cn.oyzh.easyshell.sqlite.data;
 
 import cn.oyzh.easyshell.db.data.ShellDataCapabilities;
 import cn.oyzh.easyshell.db.data.ShellDataObjectType;

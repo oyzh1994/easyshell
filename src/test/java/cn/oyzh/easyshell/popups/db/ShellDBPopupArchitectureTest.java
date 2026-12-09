@@ -55,7 +55,7 @@ public class ShellDBPopupArchitectureTest {
             "mysql/popups/ShellMysqlIndexFieldPopupController.java",
             "oracle/popups/ShellOracleIndexFieldPopupController.java",
             "postgresql/popups/ShellPostgresqlIndexFieldPopupController.java",
-            "popups/sqlite/ShellSqliteIndexFieldPopupController.java",
+            "sqlite/popups/ShellSqliteIndexFieldPopupController.java",
             "sqlserver/popups/ShellSqlServerIndexFieldPopupController.java",
             // RecordEnum
             "dameng/popups/ShellDamengRecordEnumPopupController.java",
@@ -73,7 +73,7 @@ public class ShellDBPopupArchitectureTest {
             "mysql/popups/ShellMysqlFieldInfoPopupController.java",
             "oracle/popups/ShellOracleFieldInfoPopupController.java",
             "postgresql/popups/ShellPostgresqlFieldInfoPopupController.java",
-            "popups/sqlite/ShellSqliteFieldInfoPopupController.java",
+            "sqlite/popups/ShellSqliteFieldInfoPopupController.java",
             "sqlserver/popups/ShellSqlServerFieldInfoPopupController.java",
             // RecordFilter
             "dameng/popups/ShellDamengRecordFilterPopupController.java",
@@ -83,7 +83,7 @@ public class ShellDBPopupArchitectureTest {
             "mysql/popups/ShellMysqlRecordFilterPopupController.java",
             "oracle/popups/ShellOracleRecordFilterPopupController.java",
             "postgresql/popups/ShellPostgresqlRecordFilterPopupController.java",
-            "popups/sqlite/ShellSqliteRecordFilterPopupController.java",
+            "sqlite/popups/ShellSqliteRecordFilterPopupController.java",
             "sqlserver/popups/ShellSqlServerRecordFilterPopupController.java");
 
     /**
@@ -104,7 +104,7 @@ public class ShellDBPopupArchitectureTest {
             "mysql/fx/table/ShellMysqlIndexColumnListView.java",
             "oracle/fx/table/ShellOracleIndexColumnListView.java",
             "postgresql/fx/table/ShellPostgresqlIndexColumnListView.java",
-            "fx/sqlite/table/ShellSqliteIndexColumnListView.java",
+            "sqlite/fx/table/ShellSqliteIndexColumnListView.java",
             "sqlserver/fx/table/ShellSqlServerIndexColumnListView.java");
 
     /**
@@ -198,7 +198,8 @@ public class ShellDBPopupArchitectureTest {
                         item.startsWith(ROOT.resolve("oracle")) ||
                         item.startsWith(ROOT.resolve("sqlserver")) ||
                         item.startsWith(ROOT.resolve("db2")) ||
-                        item.startsWith(ROOT.resolve("h2"))) {
+                        item.startsWith(ROOT.resolve("h2")) ||
+                        item.startsWith(ROOT.resolve("sqlite"))) {
                     continue;
                 }
                 String content = Files.readString(item);
