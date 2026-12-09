@@ -1,4 +1,4 @@
-package cn.oyzh.easyshell.query.sqlserver;
+package cn.oyzh.easyshell.sqlserver.query;
 
 import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerSchema;

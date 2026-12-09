@@ -27,8 +27,8 @@ import cn.oyzh.easyshell.oracle.controller.connect.ShellAddOracleConnectControll
 import cn.oyzh.easyshell.oracle.controller.connect.ShellUpdateOracleConnectController;
 import cn.oyzh.easyshell.postgresql.controller.connect.ShellAddPostgresqlConnectController;
 import cn.oyzh.easyshell.postgresql.controller.connect.ShellUpdatePostgresqlConnectController;
-import cn.oyzh.easyshell.controller.connect.sqlserver.ShellAddSqlServerConnectController;
-import cn.oyzh.easyshell.controller.connect.sqlserver.ShellUpdateSqlServerConnectController;
+import cn.oyzh.easyshell.sqlserver.controller.connect.ShellAddSqlServerConnectController;
+import cn.oyzh.easyshell.sqlserver.controller.connect.ShellUpdateSqlServerConnectController;
 import cn.oyzh.easyshell.controller.connect.rdp.ShellAddRDPConnectController;
 import cn.oyzh.easyshell.controller.connect.rdp.ShellUpdateRDPConnectController;
 import cn.oyzh.easyshell.controller.connect.redis.ShellAddRedisConnectController;

@@ -46,7 +46,7 @@ public class ShellDBPopupArchitectureTest {
             "mysql/popups/ShellMysqlColumnFieldPopupController.java",
             "oracle/popups/ShellOracleColumnFieldPopupController.java",
             "postgresql/popups/ShellPostgresqlColumnFieldPopupController.java",
-            "popups/sqlserver/ShellSqlServerColumnFieldPopupController.java",
+            "sqlserver/popups/ShellSqlServerColumnFieldPopupController.java",
             // IndexField
             "dameng/popups/ShellDamengIndexFieldPopupController.java",
             "popups/db2/ShellDb2IndexFieldPopupController.java",
@@ -56,7 +56,7 @@ public class ShellDBPopupArchitectureTest {
             "oracle/popups/ShellOracleIndexFieldPopupController.java",
             "postgresql/popups/ShellPostgresqlIndexFieldPopupController.java",
             "popups/sqlite/ShellSqliteIndexFieldPopupController.java",
-            "popups/sqlserver/ShellSqlServerIndexFieldPopupController.java",
+            "sqlserver/popups/ShellSqlServerIndexFieldPopupController.java",
             // RecordEnum
             "dameng/popups/ShellDamengRecordEnumPopupController.java",
             "popups/db2/ShellDb2RecordEnumPopupController.java",
@@ -64,7 +64,7 @@ public class ShellDBPopupArchitectureTest {
             "mysql/popups/ShellMysqlRecordEnumPopupController.java",
             "oracle/popups/ShellOracleRecordEnumPopupController.java",
             "postgresql/popups/ShellPostgresqlRecordEnumPopupController.java",
-            "popups/sqlserver/ShellSqlServerRecordEnumPopupController.java",
+            "sqlserver/popups/ShellSqlServerRecordEnumPopupController.java",
             // FieldInfo
             "dameng/popups/ShellDamengFieldInfoPopupController.java",
             "popups/db2/ShellDb2FieldInfoPopupController.java",
@@ -74,7 +74,7 @@ public class ShellDBPopupArchitectureTest {
             "oracle/popups/ShellOracleFieldInfoPopupController.java",
             "postgresql/popups/ShellPostgresqlFieldInfoPopupController.java",
             "popups/sqlite/ShellSqliteFieldInfoPopupController.java",
-            "popups/sqlserver/ShellSqlServerFieldInfoPopupController.java",
+            "sqlserver/popups/ShellSqlServerFieldInfoPopupController.java",
             // RecordFilter
             "dameng/popups/ShellDamengRecordFilterPopupController.java",
             "popups/db2/ShellDb2RecordFilterPopupController.java",
@@ -84,7 +84,7 @@ public class ShellDBPopupArchitectureTest {
             "oracle/popups/ShellOracleRecordFilterPopupController.java",
             "postgresql/popups/ShellPostgresqlRecordFilterPopupController.java",
             "popups/sqlite/ShellSqliteRecordFilterPopupController.java",
-            "popups/sqlserver/ShellSqlServerRecordFilterPopupController.java");
+            "sqlserver/popups/ShellSqlServerRecordFilterPopupController.java");
 
     /**
      * 已停用的方言列表组件
@@ -96,7 +96,7 @@ public class ShellDBPopupArchitectureTest {
             "mysql/fx/table/ShellMysqlColumnListView.java",
             "oracle/fx/table/ShellOracleColumnListView.java",
             "postgresql/fx/table/ShellPostgresqlColumnListView.java",
-            "fx/sqlserver/table/ShellSqlServerColumnListView.java",
+            "sqlserver/fx/table/ShellSqlServerColumnListView.java",
             "dameng/fx/table/ShellDamengIndexColumnListView.java",
             "fx/db2/table/ShellDb2IndexColumnListView.java",
             "fx/h2/table/ShellH2IndexColumnListView.java",
@@ -105,7 +105,7 @@ public class ShellDBPopupArchitectureTest {
             "oracle/fx/table/ShellOracleIndexColumnListView.java",
             "postgresql/fx/table/ShellPostgresqlIndexColumnListView.java",
             "fx/sqlite/table/ShellSqliteIndexColumnListView.java",
-            "fx/sqlserver/table/ShellSqlServerIndexColumnListView.java");
+            "sqlserver/fx/table/ShellSqlServerIndexColumnListView.java");
 
     /**
      * 项目源码根目录
@@ -194,7 +194,8 @@ public class ShellDBPopupArchitectureTest {
                         || item.startsWith(ROOT.resolve("dameng"))
                         || item.startsWith(ROOT.resolve("mariadb"))
                         || item.startsWith(ROOT.resolve("postgresql"))
-                        || item.startsWith(ROOT.resolve("oracle"))) {
+                        || item.startsWith(ROOT.resolve("oracle"))
+                        || item.startsWith(ROOT.resolve("sqlserver"))) {
                     continue;
                 }
                 String content = Files.readString(item);

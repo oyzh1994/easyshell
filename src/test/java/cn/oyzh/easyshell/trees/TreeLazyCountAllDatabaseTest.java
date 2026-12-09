@@ -50,7 +50,7 @@ import cn.oyzh.easyshell.trees.sqlite.ShellSqliteTreeView;
 import cn.oyzh.easyshell.trees.sqlite.function.ShellSqliteFunctionsTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
-import cn.oyzh.easyshell.trees.sqlserver.ShellSqlServerTreeView;
+import cn.oyzh.easyshell.sqlserver.trees.ShellSqlServerTreeView;
 import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBProceduresTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBSequencesTreeItem;

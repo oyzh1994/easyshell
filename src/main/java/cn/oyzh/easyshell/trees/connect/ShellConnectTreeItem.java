@@ -17,7 +17,7 @@ import cn.oyzh.easyshell.postgresql.util.ShellPostgresqlViewFactory;
 import cn.oyzh.easyshell.util.redis.ShellRedisViewFactory;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteViewFactory;
 import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
-import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerViewFactory;
+import cn.oyzh.easyshell.sqlserver.util.ShellSqlServerViewFactory;
 import cn.oyzh.easyshell.util.valkey.ShellValkeyViewFactory;
 import cn.oyzh.easyshell.util.zk.ShellZKViewFactory;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;

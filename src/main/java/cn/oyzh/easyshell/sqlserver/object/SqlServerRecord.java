@@ -4,7 +4,7 @@ package cn.oyzh.easyshell.sqlserver.object;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
-import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerDataUtil;
+import cn.oyzh.easyshell.sqlserver.util.ShellSqlServerDataUtil;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.object.DBObject;

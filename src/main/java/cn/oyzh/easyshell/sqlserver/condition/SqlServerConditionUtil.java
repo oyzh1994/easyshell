@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.sqlserver.condition;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
-import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerNodeUtil;
+import cn.oyzh.easyshell.sqlserver.util.ShellSqlServerNodeUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.condition.*;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;

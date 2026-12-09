@@ -380,7 +380,7 @@ public class ShellTypeSharedTest {
         List<Class<?>> nodes = List.of(
                 cn.oyzh.easyshell.oracle.trees.schema.ShellOracleSchemaTreeItem.class,
                 cn.oyzh.easyshell.postgresql.trees.schema.ShellPostgresqlSchemaTreeItem.class,
-                cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem.class,
+                cn.oyzh.easyshell.sqlserver.trees.schema.ShellSqlServerSchemaTreeItem.class,
                 cn.oyzh.easyshell.dameng.trees.schema.ShellDamengSchemaTreeItem.class
         );
         for (Class<?> node : nodes) {
@@ -398,7 +398,7 @@ public class ShellTypeSharedTest {
         List<Class<?>> panes = List.of(
                 cn.oyzh.easyshell.oracle.tabs.ShellOracleTabPane.class,
                 cn.oyzh.easyshell.postgresql.tabs.ShellPostgresqlTabPane.class,
-                cn.oyzh.easyshell.tabs.sqlserver.ShellSqlServerTabPane.class,
+                cn.oyzh.easyshell.sqlserver.tabs.ShellSqlServerTabPane.class,
                 cn.oyzh.easyshell.dameng.tabs.ShellDamengTabPane.class
         );
         for (Class<?> pane : panes) {
@@ -455,7 +455,7 @@ public class ShellTypeSharedTest {
         List<Class<?>> nodes = List.of(
                 cn.oyzh.easyshell.oracle.trees.schema.ShellOracleSchemaTreeItem.class,
                 cn.oyzh.easyshell.postgresql.trees.schema.ShellPostgresqlSchemaTreeItem.class,
-                cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem.class,
+                cn.oyzh.easyshell.sqlserver.trees.schema.ShellSqlServerSchemaTreeItem.class,
                 cn.oyzh.easyshell.dameng.trees.schema.ShellDamengSchemaTreeItem.class);
         for (Class<?> node : nodes) {
             assertNotNull(node.getSimpleName(),
@@ -475,7 +475,7 @@ public class ShellTypeSharedTest {
         List<Class<?>> panes = List.of(
                 cn.oyzh.easyshell.oracle.tabs.ShellOracleTabPane.class,
                 cn.oyzh.easyshell.postgresql.tabs.ShellPostgresqlTabPane.class,
-                cn.oyzh.easyshell.tabs.sqlserver.ShellSqlServerTabPane.class,
+                cn.oyzh.easyshell.sqlserver.tabs.ShellSqlServerTabPane.class,
                 cn.oyzh.easyshell.dameng.tabs.ShellDamengTabPane.class);
         for (Class<?> pane : panes) {
             assertNotNull(pane.getSimpleName(),

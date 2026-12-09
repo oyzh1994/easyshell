@@ -6,8 +6,8 @@ import cn.oyzh.easyshell.sqlserver.object.SqlServerDatabase;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerSchema;
 import cn.oyzh.easyshell.postgresql.trees.database.ShellPostgresqlDatabaseTreeItem;
 import cn.oyzh.easyshell.postgresql.trees.schema.ShellPostgresqlSchemaTreeItem;
-import cn.oyzh.easyshell.trees.sqlserver.database.ShellSqlServerDatabaseTreeItem;
-import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
+import cn.oyzh.easyshell.sqlserver.trees.database.ShellSqlServerDatabaseTreeItem;
+import cn.oyzh.easyshell.sqlserver.trees.schema.ShellSqlServerSchemaTreeItem;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;

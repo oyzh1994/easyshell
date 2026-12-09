@@ -332,7 +332,7 @@ public class ShellIndexSharedTest {
                 cn.oyzh.easyshell.mysql.trees.database.ShellMysqlDatabaseTreeItem.class,
                 cn.oyzh.easyshell.mariadb.trees.database.ShellMariadbDatabaseTreeItem.class,
                 cn.oyzh.easyshell.postgresql.trees.schema.ShellPostgresqlSchemaTreeItem.class,
-                cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem.class,
+                cn.oyzh.easyshell.sqlserver.trees.schema.ShellSqlServerSchemaTreeItem.class,
                 cn.oyzh.easyshell.dameng.trees.schema.ShellDamengSchemaTreeItem.class,
                 cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem.class,
                 cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem.class);
@@ -362,7 +362,7 @@ public class ShellIndexSharedTest {
                 cn.oyzh.easyshell.mysql.tabs.ShellMysqlTabPane.class,
                 cn.oyzh.easyshell.mariadb.tabs.ShellMariadbTabPane.class,
                 cn.oyzh.easyshell.postgresql.tabs.ShellPostgresqlTabPane.class,
-                cn.oyzh.easyshell.tabs.sqlserver.ShellSqlServerTabPane.class,
+                cn.oyzh.easyshell.sqlserver.tabs.ShellSqlServerTabPane.class,
                 cn.oyzh.easyshell.dameng.tabs.ShellDamengTabPane.class,
                 cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTabPane.class,
                 cn.oyzh.easyshell.tabs.h2.ShellH2TabPane.class);

@@ -1,4 +1,4 @@
-package cn.oyzh.easyshell.data.sqlserver;
+package cn.oyzh.easyshell.sqlserver.data;
 
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilities;
@@ -19,7 +19,7 @@ import cn.oyzh.easyshell.sqlserver.object.SqlServerProcedure;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerSequence;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerTypeDefinition;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerView;
-import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerColumnUtil;
+import cn.oyzh.easyshell.sqlserver.util.ShellSqlServerColumnUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.index.DBIndexBase;

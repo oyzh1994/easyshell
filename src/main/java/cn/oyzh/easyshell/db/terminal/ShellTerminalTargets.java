@@ -19,7 +19,7 @@ import cn.oyzh.easyshell.mysql.terminal.MysqlTerminalPane;
 import cn.oyzh.easyshell.oracle.terminal.OracleTerminalPane;
 import cn.oyzh.easyshell.postgresql.terminal.PostgresqlTerminalPane;
 import cn.oyzh.easyshell.terminal.sqlite.ShellSqliteTerminalPane;
-import cn.oyzh.easyshell.terminal.sqlserver.SqlServerTerminalPane;
+import cn.oyzh.easyshell.sqlserver.terminal.SqlServerTerminalPane;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTreeItem;
 import cn.oyzh.fx.db.DBDialect;
