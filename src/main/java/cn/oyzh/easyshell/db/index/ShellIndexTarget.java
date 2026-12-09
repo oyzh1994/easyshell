@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.db.index;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.exception.ShellException;
+import cn.oyzh.fx.db.DBScopeLevel;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.object.DBDialectObject;
 
@@ -76,6 +77,33 @@ public interface ShellIndexTarget extends DBDialectObject {
     DBIndex newIndex();
 
     /**
+     * 把当前作用域写入索引对象
+     * <p>
+     * {@code selectIndexes} 只回填索引名称与所属表，库/模式字段是空的；而删除、重命名、
+     * 索引设计页保存都要按索引对象自身的库与模式拼 SQL，缺失时会拼出
+     * {@code DROP INDEX `idx` ON null.`t1`} 这种非法语句。这里按方言的作用域层级补齐，
+     * 只填空值，不覆盖方言已经填好的字段。
+     *
+     * @param index 索引
+     */
+    default void applyIndexScope(DBIndex index) {
+        if (index == null) {
+            return;
+        }
+        String scope = this.indexScope();
+        if (StringUtil.isBlank(scope)) {
+            return;
+        }
+        DBScopeLevel level = this.getDialect().scopeLevel();
+        if (StringUtil.isBlank(index.getDbName())) {
+            index.setDbName(level.database(scope));
+        }
+        if (StringUtil.isBlank(index.getSchema())) {
+            index.setSchema(level.schema(scope));
+        }
+    }
+
+    /**
      * 刷新索引树节点
      */
     void reloadIndexes();
@@ -83,7 +111,8 @@ public interface ShellIndexTarget extends DBDialectObject {
     /**
      * 重命名索引
      * <p>
-     * 复用索引定义完成重命名：先删除原索引，再以新名称执行定义。
+     * 复用索引定义完成重命名：先以新名称执行定义，成功后再删除原索引。
+     * 顺序不能反过来——创建失败（例如唯一索引遇上重复数据）时原索引必须还在。
      *
      * @param index   索引
      * @param newName 新索引名称
@@ -94,8 +123,8 @@ public interface ShellIndexTarget extends DBDialectObject {
             throw new ShellException("Index definition not found: " + index.getName());
         }
         String newDefinition = ShellIndexHelper.renameDefinition(definition, newName);
-        this.dropIndex(index);
         this.executeIndexSql(ShellIndexHelper.parseSqlList(newDefinition, this.getDialect()));
+        this.dropIndex(index);
     }
 
     /**

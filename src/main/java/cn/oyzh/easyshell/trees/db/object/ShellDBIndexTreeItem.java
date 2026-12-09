@@ -62,6 +62,9 @@ public class ShellDBIndexTreeItem extends RichTreeItem<ShellDBIndexTreeItemValue
         super.setFilterable(true);
         this.value = index;
         this.target = target;
+        // 索引对象只带名称与所属表，这里补齐库/模式，
+        // 否则删除、重命名会按空作用域拼出 "ON null.`表名`"
+        target.applyIndexScope(index);
         this.setValue(new ShellDBIndexTreeItemValue(this));
     }
 

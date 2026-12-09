@@ -230,6 +230,12 @@ other clauses: the table option must be comma separated from the preceding claus
 (`... CHECK (age > 1),\n COMMENT = '111'`). A missing comma there is only reported at parse
 time as `syntax error near 'COMMENT = ...'`.
 
+For `AUTO_INCREMENT` changes, assert the value is read back from the server after the save.
+MySQL 8 serves `information_schema.TABLES.AUTO_INCREMENT` from a statistics cache
+(`information_schema_stats_expiry`, default one day), so a reload without
+`SET SESSION information_schema_stats_expiry = 0` returns the pre-alter value and the design
+page keeps showing the old number. `SHOW CREATE TABLE` is the ground truth in that check.
+
 ## 11. Failure injection and rollback
 
 At least one alter-table test must combine:
@@ -252,6 +258,11 @@ Add targeted failures for:
 - index dependency during column alteration;
 - reorg-pending state during index recreation.
 
+Clone with records is a failure point of its own: clone a table that owns a virtual/STORED
+generated column and prove the copy succeeds with the generated values recomputed, then clone
+onto an existing name and prove the existing table survives (the cleanup path must only drop a
+table this call created).
+
 ## 12. UI smoke checklist
 
 After automated tests pass, run the JavaFX designer for each tab:
@@ -269,6 +280,10 @@ After automated tests pass, run the JavaFX designer for each tab:
 11. Refresh and reopen the design; verify all objects and comments persist.
 12. Perform one data action proving each constraint and trigger.
 13. Force a validation error; verify a useful message and no stale “saved” state.
+14. In the table data page, edit one cell of an existing row: the row must show `*`, the save
+    button must become clickable immediately, and Ctrl/Cmd+S must apply the change.
+15. Open the same table's design page and its data page together, edit a cell, and verify the
+    data page still saves (both pages register the same status listener key).
 
 ## 13. Completion evidence
 

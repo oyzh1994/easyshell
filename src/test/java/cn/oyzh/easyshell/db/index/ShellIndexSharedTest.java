@@ -22,6 +22,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 import java.lang.reflect.Field;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -69,6 +70,8 @@ public class ShellIndexSharedTest {
 
         private boolean unique;
 
+        private DBDialect dialect = DBDialect.MYSQL;
+
         /**
          * 构造TestIndex实例
          *
@@ -80,9 +83,21 @@ public class ShellIndexSharedTest {
             this.tableName = tableName;
         }
 
+        /**
+         * 构造TestIndex实例
+         *
+         * @param name 名称
+         * @param tableName 表名称
+         * @param dialect 方言
+         */
+        TestIndex(String name, String tableName, DBDialect dialect) {
+            this(name, tableName);
+            this.dialect = dialect;
+        }
+
         @Override
         public DBDialect getDialect() {
-            return DBDialect.MYSQL;
+            return this.dialect;
         }
 
         @Override
@@ -121,9 +136,22 @@ public class ShellIndexSharedTest {
      */
     private static class TestTarget implements ShellIndexTarget {
 
+        private final DBDialect dialect;
+
+        private final String scope;
+
+        TestTarget() {
+            this(DBDialect.MYSQL, "demo");
+        }
+
+        TestTarget(DBDialect dialect, String scope) {
+            this.dialect = dialect;
+            this.scope = scope;
+        }
+
         @Override
         public DBDialect getDialect() {
-            return DBDialect.MYSQL;
+            return this.dialect;
         }
 
         @Override
@@ -133,7 +161,7 @@ public class ShellIndexSharedTest {
 
         @Override
         public String indexScope() {
-            return "demo";
+            return this.scope;
         }
 
         @Override
@@ -167,6 +195,61 @@ public class ShellIndexSharedTest {
         @Override
         public void reloadIndexes() {
         }
+    }
+
+    /**
+     * 索引对象进入树节点时按方言补齐作用域
+     * <p>
+     * selectIndexes 只回填名称与表名，删除/重命名按索引对象拼 SQL，
+     * 缺作用域就会得到 {@code ON null.`t`} 这种非法语句。
+     *
+     * @throws Throwable 异常
+     */
+    @Test
+    public void indexNodeStampsScope() throws Throwable {
+        runOnFx(() -> {
+            RichTreeView view = new ShellMysqlTreeView();
+            // 库级方言：作用域落到库名，模式保持为空
+            DBIndex dbIndex = new TestIndex("IDX_NAME", "T_USER");
+            new ShellDBIndexTreeItem(dbIndex, view, new TestTarget(DBDialect.MYSQL, "demo"));
+            assertEquals("demo", dbIndex.getDbName());
+            assertNull(dbIndex.getSchema());
+            // 模式级方言：作用域落到模式，库名保持为空
+            DBIndex schemaIndex = new TestIndex("IDX_NAME", "T_USER", DBDialect.POSTGRESQL);
+            new ShellDBIndexTreeItem(schemaIndex, view, new TestTarget(DBDialect.POSTGRESQL, "public"));
+            assertEquals("public", schemaIndex.getSchema());
+            assertNull(schemaIndex.getDbName());
+            // 方言已经填好的字段不被覆盖
+            DBIndex filled = new TestIndex("IDX_NAME", "T_USER", DBDialect.ORACLE);
+            filled.setSchema("scott");
+            new ShellDBIndexTreeItem(filled, view, new TestTarget(DBDialect.ORACLE, "other"));
+            assertEquals("scott", filled.getSchema());
+        });
+    }
+
+    /**
+     * 重命名索引先创建后删除，创建失败时原索引必须还在
+     *
+     * @throws Throwable 异常
+     */
+    @Test
+    public void renameIndexCreatesBeforeDrop() throws Throwable {
+        List<String> calls = new ArrayList<>();
+        ShellIndexTarget target = new TestTarget() {
+            @Override
+            public void executeIndexSql(List<String> sqlList) {
+                calls.addAll(sqlList);
+            }
+
+            @Override
+            public void dropIndex(DBIndex index) {
+                calls.add("DROP " + index.getName());
+            }
+        };
+        target.renameIndex(new TestIndex("IDX_OLD", "T_USER"), "IDX_NEW");
+        assertEquals(2, calls.size());
+        assertEquals("CREATE INDEX IDX_NEW ON T_USER (C1)", calls.get(0));
+        assertEquals("DROP IDX_OLD", calls.get(1));
     }
 
     /**

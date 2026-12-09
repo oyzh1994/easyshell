@@ -75,6 +75,66 @@ only through direct JDBC. Treat a skipped live test as unverified.
   code did) produces `CHECK (...)\n COMMENT = '...'` and MySQL rejects it with
   `syntax error near 'COMMENT = ...'`. Delete the last comma once, after the options are
   appended; never delete it twice and never between clauses and options.
+- MySQL 8 caches `information_schema.TABLES` statistics for
+  `information_schema_stats_expiry` seconds (default 86400), so `AUTO_INCREMENT` read right
+  after `ALTER TABLE ... AUTO_INCREMENT = n` is the **old** value even though
+  `SHOW CREATE TABLE` shows the new one. Any metadata reload that must reflect a just-applied
+  DDL has to run `SET SESSION information_schema_stats_expiry = 0` on that connection first
+  (MySQL 5.x has no such variable — swallow the error). MariaDB has no cache and needs no fix;
+  verify per server before "fixing" it.
+- A record page learns about cell edits only through
+  `DBStatusListenerManager.getListener(key)`, and the record property queries
+  `<dbName|schema>:<tableName>` (`XxxRecordProperty#setChanged`). The record tab must register
+  exactly that key — appending `:table` / `:view` makes the lookup return `null`, so the row
+  still shows `*` but the save button stays disabled and Ctrl+S is swallowed by the disabled
+  guard. The manager keeps a list of listeners per key (a table can have its record page and
+  its design page open at once); collapsing it back to one listener per key reintroduces the
+  same symptom as soon as a second page registers the same key.
+- Cloning a table with records must copy data through an explicit column list that skips
+  generated columns (`DBColumn#isGenerated()`, including virtual ones). `CREATE TABLE ... LIKE`
+  (MySQL/MariaDB) and `CREATE TABLE ... (LIKE ... INCLUDING ALL)` (PostgreSQL) copy the
+  generated column definitions too, so `INSERT INTO clone SELECT * FROM source` gets rejected:
+  MySQL/MariaDB say `The value specified for generated column ... is not allowed`
+  (MariaDB: error 1906), PostgreSQL says `cannot insert a non-DEFAULT value into column`.
+  Oracle/DB2 already filter with `isDmlWritable`, H2/SQLite/SQL Server filter `isGenerated`;
+  keep the same shape (`INSERT INTO new (cols) SELECT cols FROM src`) and skip the insert when
+  every column is generated. PostgreSQL keeps `OVERRIDING SYSTEM VALUE` right after the column
+  list for `GENERATED ALWAYS AS IDENTITY` columns.
+- A clone that fails halfway has already created the target table, so the leftover empty table
+  makes the retry fail with “table already exists”. Drop the target in the catch block **only**
+  when this call created it (track a `created` flag set right after `CREATE TABLE`); never issue
+  an unconditional `DROP TABLE IF EXISTS` in that path, otherwise a clone onto an existing name
+  deletes the user's table. The same trap applies to a best-effort cleanup helper elsewhere.
+- “Numbers can be typed but the decimal point cannot” is an input-filter problem, not a column
+  type problem. Verify the control first (`DBNodeUtil.getNode` maps `supportDigits` to
+  `DecimalTextField`, and a real `DBRecordProperty#getValue()` accepts a half-width `.`), then
+  check the character the keyboard actually produced: with a Chinese IME in Chinese-punctuation
+  mode `.` arrives as the full-width `。`, keypads may send `,`, and digits can arrive
+  full-width — all rejected silently by the numeric filter (`RegexUtil.isDecimal` is false and
+  the filter returns `null`, so nothing is inserted). `DigitalTextField#normalizeChange`
+  normalizes those to half-width before validation; keep that normalization in every numeric
+  filter and test it by calling `insertText` with the full-width characters.
+- A view has no primary key of its own: `information_schema.COLUMNS` leaves `COLUMN_KEY`
+  empty for view columns, so the record page warns "missing primary key" even when the base
+  table has one. For a single-table updatable view (`IS_UPDATABLE = 'YES'`, exactly one row in
+  `VIEW_TABLE_USAGE` or one `FROM` table parsed from `VIEW_DEFINITION`) whose base table has a
+  single-column primary key, map that key back onto the projected view column. Accept only a
+  plain `` `db`.`table`.`col` AS `alias` `` projection (`ShellViewDefinitionUtil#columnAlias`);
+  `id + 1 AS id` must stay unmarked. Multi-table, composite-key, expression and non-updatable
+  views stay unmarked too, because the record page locates a row by one primary key and a wrong
+  key updates other rows. MariaDB has no `VIEW_TABLE_USAGE`, so its path must fall back to
+  parsing `VIEW_DEFINITION`.
+- An index object returned by `selectIndexes` carries only the name and table name; its
+  `dbName`/`schema` fields are empty. Anything that drops, renames, or re-creates an index
+  builds SQL from that object, so the scope must be stamped on entry
+  (`ShellIndexTarget#applyIndexScope`, called from the `ShellDBIndexTreeItem` constructor,
+  filling only blank fields per `dialect.scopeLevel()`). Skipping this yields
+  `DROP INDEX \`idx\` ON null.\`t1\`` and a server-side syntax error that never mentions the
+  missing scope. `DBUtil.wrap` also skips a null level instead of concatenating `null`, so a
+  missing scope degrades to an unqualified name rather than a literal `null` identifier.
+- Re-creating an index under a new name must happen **before** dropping the old one. If the
+  create fails (duplicate name, unique index over duplicate rows), the original index has to
+  survive; dropping first leaves the table without the index and the error already surfaced.
 
 ## Diagnosis before implementation
 
