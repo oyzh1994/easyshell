@@ -6,6 +6,7 @@ import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
 import cn.oyzh.easyshell.fx.db.table.ShellDBFieldTextFiled;
+import cn.oyzh.easyshell.fx.db.ShellDBDatabaseComboBox;
 import cn.oyzh.easyshell.fx.db.ShellDBSchemaComboBox;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.foreignKey.DBForeignKey;
@@ -109,15 +110,25 @@ public class ShellDBForeignKeyControlHelper {
     }
 
     /**
-     * 构造引用模式选择控件。
+     * 构造引用库/模式选择控件（库级方言列数据库，模式级方言列模式）。
      *
      * @param foreignKey 外键
      * @param client     数据库客户端
      * @return 引用模式选择控件
      */
-    public static ShellDBSchemaComboBox referencedDatabaseControl(DBForeignKey foreignKey, DBClient client) {
-        ShellDBSchemaComboBox comboBox = new ShellDBSchemaComboBox();
-        comboBox.init(client);
+    public static FXComboBox<String> referencedDatabaseControl(DBForeignKey foreignKey, DBClient client) {
+        // 库级方言（MySQL、MariaDB）的模式列表为空，引用库要列数据库；
+        // 模式级方言沿用模式下拉，否则这里会是一个永远没有选项的空列表。
+        FXComboBox<String> comboBox;
+        if (client.getDialect().supportDatabase() && !client.getDialect().supportSchema()) {
+            ShellDBDatabaseComboBox databaseComboBox = new ShellDBDatabaseComboBox();
+            databaseComboBox.init(client);
+            comboBox = databaseComboBox;
+        } else {
+            ShellDBSchemaComboBox schemaComboBox = new ShellDBSchemaComboBox();
+            schemaComboBox.init(client);
+            comboBox = schemaComboBox;
+        }
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> foreignKey.setReferencedDatabase(newValue));
         comboBox.selectFirstIfNull(foreignKey.getReferencedDatabase());
         TableViewUtil.rowOnCtrlS(comboBox);
@@ -162,7 +173,19 @@ public class ShellDBForeignKeyControlHelper {
         Runnable func = () -> {
             textField.clear();
             String tableName = foreignKey.getReferencedTable();
-            textField.setColumns(client.selectColumns(new DBColumnSelectParam(foreignKey.getReferencedDatabase(), schema, tableName)));
+            // 新增外键或尚未选引用表时，字段列表只能为空。
+            // 不能拿 null 当库名/表名查库，否则 MySQL 会拼出 Unknown database 'null'，
+            // 并且异常会从 PropertyValueFactory 的反射调用里抛出。
+            List<? extends DBColumn> columns = List.of();
+            if (client != null && StringUtil.isNotBlank(tableName)) {
+                String dbName = StringUtil.blankToDefault(foreignKey.getReferencedDatabase(),
+                        foreignKey.getDialect().supportDatabase() ? foreignKey.getDbName() : null);
+                if (!foreignKey.getDialect().supportDatabase()
+                        || StringUtil.isNotBlank(dbName) || StringUtil.isNotBlank(schema)) {
+                    columns = client.selectColumns(new DBColumnSelectParam(dbName, schema, tableName));
+                }
+            }
+            textField.setColumns(columns);
             textField.setSelectedColumns(foreignKey.getReferencedColumns());
         };
         foreignKey.referencedTableProperty().addListener((observable, oldValue, newValue) -> func.run());

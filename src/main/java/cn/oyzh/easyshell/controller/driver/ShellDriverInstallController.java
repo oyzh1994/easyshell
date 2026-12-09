@@ -117,7 +117,7 @@ public class ShellDriverInstallController extends StageController {
         super.onWindowShown(event);
         this.onInstalled = this.getProp("onInstalled");
         this.progressBar.progress(0);
-        this.progressLabel.text(ShellI18nHelper.driverSelectVersion());
+        this.progressLabel.clear();
         this.initDriverCombo(this.getProp(PROP_DRIVER_TYPE), this.getProp(PROP_DRIVER_ID));
         this.serverCombo.valueProperty().addListener((observable, oldValue, newValue) ->
                 this.switchVariant(newValue));
@@ -568,7 +568,9 @@ public class ShellDriverInstallController extends StageController {
      */
     private void loadVersions(JdbcDriver target) {
         int requestId = ++this.versionRequestId;
-        this.progressLabel.text(ShellI18nHelper.driverSelectVersion());
+        // 选择版本阶段不再占位提示：协议驱动没有这句文案，JDBC 也保持一致，
+        // 进度区只在真正下载时显示内容
+        this.progressLabel.clear();
         List<String> knownVersions = this.manifestVersions(target);
         if (!knownVersions.isEmpty()) {
             this.applyVersions(target, knownVersions);

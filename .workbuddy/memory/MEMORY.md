@@ -9,10 +9,11 @@
 ## 驱动管理
 - dev `~/.easyshell_dev/drivers`、prod `~/.easyshell/drivers`；版本目录只有 `meta.json`，jar 在 `lib/<group>/<artifact>/<version>/`。
 - `drivers.json`：maven/pom 协议带 `{version}`；同版本库写 `{version}`，无关库写死；`targets` 为 `serverMin` 含 / `serverMaxExclusive` 不含；一条声明多版本（`version`+`versions`），不要拆声明。
-- 主列表 8 列：名称/协议/已装/要求/默认/来源/状态/操作，无「支持服务端」列；版本页只列已装版本、范围逐版本展示。列宽合计 ∈ [内容区-80, 内容区]，内容区 = realWidth-62。
+- 主列表 8 列：名称/协议/已装/要求/默认/来源/状态/操作，无「支持服务端」列；版本页只列已装版本、范围逐版本展示。列宽合计 ∈ [内容区-80, 内容区]，内容区 = realWidth-62；当前 prefWidth 186/92/222/100/100/62/82/170 = 1014（名称窄、已装宽，已装列要放得下逗号拼接的多版本）。**主列表按数据库类型一行**（`ShellDriverItem#ofJdbcGroup`）：mysql/h2/mariadb/dm 的分裂线合并，名称取类型标签，已装取并集、要求/默认取清单默认线、任一装对即 INSTALLED；版本页遍历 `getJdbcLines()` 仍逐线区分，安装页按服务器版本区分。单条声明保留清单原名（IBM Db2 (JCC)）。
 - 协议库靠接应用类路径生效（pom compile + spring-boot excludes + drivers.json libraries 三处同步），不要 provided；官方 zk 由 base-zookeeper 传递，easyshell pom 不重复声明。JDBC 仍 provided。
 - 自动选择：默认 → 清单已装声明 → 已装最高；协议看 `representativeVersion`，JDBC 看 `ShellJdbcDriverDefaults`；多版本并存只有一套生效（`activeVersion`）。
 - 连接表单驱动 tab：JDBC=自动+已装，协议=只有自动；未安装判断用 `ShellProtocolDriverRegistry#installed`；管理按钮走 `ShellViewFactory.driver(keyword)`。
+- 安装页按 `ShellDriverInstallGroup` 展示：驱动下拉按数据库类型/协议**合并**（mysql 5.x+6+ 只占一项），新增「服务器版本」下拉按版本线/清单 `targets` 范围过滤可选版本，无范围显示「通用」（`shell.driver.universal`）。JDBC 范围回落顺序：serverVersionMin/Max → minVersion/maxVersionExclusive → 名称里的 `5.x` → 通用。驱动标识预选仍走 `initialChoice`，定位分组后再定位范围项。闭区间**只在安装页**由 `displayRange` 显示成 `2-2.5`（清单与 `DriverTarget.range` 仍写 `2 ~ <2.5`，上界不含语义不变）。达梦清单只留 jre11 一条（name=`DM`，id=`dm-8-jre11`），不再用 jdkTarget 拆选项。
 - 「设为默认」只对已装版本显示；`driver-defaults.json`（旧 `protocol-defaults.json` 兜底）；JDBC 不重启，协议要重启。
 - `ShellProtocolDriverGuard#verifyBeforeConnect` 校验；旧连接 type `ZK` 归一到 `zookeeper`。
 
@@ -32,8 +33,14 @@
 ## Redis（Jedis 8）
 - 只用非废弃 API，实现在 `ShellRedisClientV2`；`newConfig()` 必须显式 RESP2；`src/main/java/redis/clients/jedis/Protocol.java` 是同包名定制，升级需重建；CommandObjects 缺命令手搓 CommandArguments；集群 KEYS/DBSIZE/FLUSHDB 聚合；expire/scan 不判 null 选项。
 
+## 特性包优先结构（module 分支）
+- 9 个 JDBC 方言 + http/ssh/valkey/redis/zk 已全部迁到 `cn.oyzh.easyshell.<feature>/<layer>` 与 `resources/<feature>/{tabs,fxml,popups}`；领域/根包保留在 `<feature>` 下。`FXConst.*_PATH + "<feature>/..."` 一律改成绝对路径 `"/<feature>/<layer>/..."`。
+- ssh1/ssh2 原样留作纪念（只迁主 ssh 包）；redis/zk 的旧 `terminal/redis`、`terminal/zk` 原样留作纪念，v2 终端 `terminal/redis2`、`terminal/zk2` 迁为 `redis/terminal`、`zk/terminal`。包名替换必须带 `(?![A-Za-z0-9_$])` 边界，防止误伤 `ssh1/ssh2`、`redis2`、`zk2`。
+- 测试源码目录不动、package 声明保留，只改 import/路径字面量；同包直接引用新类的测试（如 ZKDynamicCommandHandlerTest）单独迁目录。未迁移：mongo 及 ftp/sftp/rdp/vnc/s3/webdav 等协议特性、通用 `db`/`connect`/`fx` 层。
+
 ## 数据库方言
 - 9 客户端继承 fx-db `DBClient`，按方法名+形参精确覆写；SQL Server 无会话级 schema、connectionScope=DATABASE；终端 `use` 只写一个维度；生成列三层对齐（元数据/设计页/DDL）；字段类型名保留原始写法；数据工作流测试走 UI 入口；审计脚本 `tools/dbclient-param-audit.py`。
+- 字段类型误标「已变更」要在选择器 `DBFiledTypeComboBox` 层修：选项大写展示靠 converter，`select()` 把命中项替换成调用方原文再选中，`selectedItemChanged` 忽略仅大小写差异；不要在调用处用 `setIgnoreChanged` 屏蔽回填（会漏掉依赖选中事件的界面刷新）。
 
 ## i18n 与文案
 - easyshell `i18n_*.properties`：ASCII + `\uXXXX` + LF，8 语言键/占位一致，`%s` + `ShellI18nHelper.text`；base-i18n：单字 `base_i18n_*`、组合 `base.compound.*`，`{0}` + `I18nHelper.withArgs`，latin-1 + CRLF。表设计校验提示带对象名；无 i18n 资源模块异常消息一律英文。

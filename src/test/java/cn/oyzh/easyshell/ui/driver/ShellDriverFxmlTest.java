@@ -158,6 +158,8 @@ public class ShellDriverFxmlTest {
                 // 进度文案要能压缩，避免长文本把安装页撑宽
                 assertEquals(0, progress.getMinWidth(), 0);
                 assertFalse(progress.isWrapText());
+                // 选择版本阶段不显示占位提示，进度区留到真正下载时再用
+                assertEquals("", progress.getText());
 
                 FXMLResult versionPage = FXMLLoaderExt.loadFromUrl("/fxml/driver/shellDriverVersion.fxml");
                 assertTrue(versionPage.getController()

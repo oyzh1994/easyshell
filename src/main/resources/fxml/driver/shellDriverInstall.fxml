@@ -45,7 +45,7 @@
                         styleClass="driver-field"/>
         </FXVBox>
         <FXVBox styleClass="driver-progress-card" spacing="9">
-            <FXLabel fx:id="progressLabel" text="%shell.driver.selectVersion"
+            <FXLabel fx:id="progressLabel"
                      minWidth="0" minHeight="-Infinity" maxWidth="Infinity"
                      maxHeight="-Infinity" wrapText="false"
                      styleClass="driver-progress-label"/>

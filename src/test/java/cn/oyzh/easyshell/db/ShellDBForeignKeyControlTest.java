@@ -1,0 +1,243 @@
+package cn.oyzh.easyshell.db;
+
+import cn.oyzh.easyshell.fx.db.table.ShellDBFieldTextFiled;
+import cn.oyzh.easyshell.mysql.object.MysqlDatabase;
+import cn.oyzh.easyshell.mysql.object.MysqlForeignKey;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlForeignKey;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlSchema;
+import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.plus.controls.combo.FXComboBox;
+import javafx.application.Platform;
+import org.junit.BeforeClass;
+import org.junit.Test;
+
+import java.lang.reflect.Proxy;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+
+/**
+ * 外键引用字段控件不得在引用库/表为空时查询字段。
+ */
+public class ShellDBForeignKeyControlTest {
+
+    /**
+     * 初始化 JavaFX
+     *
+     * @throws Exception 异常
+     */
+    @BeforeClass
+    public static void startJavaFx() throws Exception {
+        CountDownLatch startup = new CountDownLatch(1);
+        try {
+            Platform.startup(startup::countDown);
+        } catch (IllegalStateException ex) {
+            startup.countDown();
+        }
+        assertTrue(startup.await(20, TimeUnit.SECONDS));
+    }
+
+    /**
+     * 新增外键时不能拿 null 当库名查字段
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void newForeignKeyDoesNotQueryColumns() throws Exception {
+        runOnFx(() -> {
+            List<DBColumnSelectParam> calls = new ArrayList<>();
+            MysqlForeignKey key = foreignKey(trackingClient(calls));
+            ShellDBFieldTextFiled control = key.getReferencedColumnControl();
+            assertNotNull(control);
+            assertTrue(calls.isEmpty());
+            assertEquals("", control.getText());
+        });
+    }
+
+    /**
+     * 没有引用库时回退到当前库，避免 Unknown database 'null'
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void missingReferencedDatabaseFallsBackToCurrentDatabase() throws Exception {
+        runOnFx(() -> {
+            List<DBColumnSelectParam> calls = new ArrayList<>();
+            MysqlForeignKey key = foreignKey(trackingClient(calls));
+            key.setReferencedTable("parent");
+            key.getReferencedColumnControl();
+            assertEquals(1, calls.size());
+            assertEquals("app", calls.get(0).getDbName());
+            assertEquals("parent", calls.get(0).getTableName());
+        });
+    }
+
+    /**
+     * 已指定引用库时使用引用库查询
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void referencedDatabaseIsUsedWhenAvailable() throws Exception {
+        runOnFx(() -> {
+            List<DBColumnSelectParam> calls = new ArrayList<>();
+            MysqlForeignKey key = foreignKey(trackingClient(calls));
+            key.setReferencedDatabase("other");
+            key.setReferencedTable("parent");
+            key.getReferencedColumnControl();
+            assertEquals(1, calls.size());
+            assertEquals("other", calls.get(0).getDbName());
+            assertEquals("parent", calls.get(0).getTableName());
+        });
+    }
+
+    /**
+     * 客户端为空时不抛异常
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void nullClientDoesNotThrow() throws Exception {
+        runOnFx(() -> {
+            MysqlForeignKey key = foreignKey(null);
+            key.setReferencedTable("parent");
+            assertNotNull(key.getReferencedColumnControl());
+        });
+    }
+
+    /**
+     * MySQL 引用库下拉要列出数据库，而不是空列表
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void mysqlReferencedDatabaseUsesDatabaseList() throws Exception {
+        runOnFx(() -> {
+            MysqlForeignKey key = foreignKey(null);
+            FXComboBox<String> combo = ShellDBForeignKeyControlHelper.referencedDatabaseControl(
+                    key, scopeClient(DBDialect.MYSQL, List.of("demo2"), List.of()));
+            assertTrue(combo.getItems().contains("demo2"));
+            assertEquals("demo2", key.getReferencedDatabase());
+        });
+    }
+
+    /**
+     * 模式方言仍使用模式列表
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void schemaDialectUsesSchemaList() throws Exception {
+        runOnFx(() -> {
+            PostgresqlForeignKey key = new PostgresqlForeignKey();
+            FXComboBox<String> combo = ShellDBForeignKeyControlHelper.referencedDatabaseControl(
+                    key, scopeClient(DBDialect.POSTGRESQL, List.of(), List.of("public")));
+            assertTrue(combo.getItems().contains("public"));
+            assertEquals("public", key.getReferencedDatabase());
+        });
+    }
+
+    /**
+     * 构造测试外键
+     *
+     * @param client 数据库客户端
+     * @return 外键
+     */
+    private static MysqlForeignKey foreignKey(DBClient client) {
+        MysqlForeignKey key = new MysqlForeignKey();
+        key.setDbName("app");
+        key.setDbClient(client);
+        return key;
+    }
+
+    /**
+     * 构造只记录字段查询参数的客户端代理
+     *
+     * @param calls 查询参数收集器
+     * @return 客户端
+     */
+    private static DBClient trackingClient(List<DBColumnSelectParam> calls) {
+        return (DBClient) Proxy.newProxyInstance(DBClient.class.getClassLoader(),
+                new Class[]{DBClient.class}, (proxy, method, args) -> {
+                    if ("selectColumns".equals(method.getName())) {
+                        calls.add((DBColumnSelectParam) args[0]);
+                        return List.of();
+                    }
+                    if ("getDialect".equals(method.getName())) {
+                        return DBDialect.MYSQL;
+                    }
+                    return null;
+                });
+    }
+
+    /**
+     * 构造返回指定库/模式列表的客户端代理
+     *
+     * @param dialect   方言
+     * @param databases 数据库名称
+     * @param schemas   模式名称
+     * @return 客户端
+     */
+    private static DBClient scopeClient(DBDialect dialect, List<String> databases, List<String> schemas) {
+        return (DBClient) Proxy.newProxyInstance(DBClient.class.getClassLoader(),
+                new Class[]{DBClient.class}, (proxy, method, args) -> {
+                    if ("selectDatabases".equals(method.getName())) {
+                        return databases.stream().map(name -> {
+                            MysqlDatabase database = new MysqlDatabase();
+                            database.setName(name);
+                            return database;
+                        }).toList();
+                    }
+                    if ("selectSchemas".equals(method.getName())) {
+                        return schemas.stream().map(name -> {
+                            PostgresqlSchema schema = new PostgresqlSchema();
+                            schema.setName(name);
+                            return schema;
+                        }).toList();
+                    }
+                    if ("getDialect".equals(method.getName())) {
+                        return dialect;
+                    }
+                    return null;
+                });
+    }
+
+    /**
+     * 在 JavaFX 线程执行断言
+     *
+     * @param runnable 执行体
+     * @throws Exception 异常
+     */
+    private static void runOnFx(FxRunnable runnable) throws Exception {
+        CountDownLatch done = new CountDownLatch(1);
+        Throwable[] error = new Throwable[1];
+        Platform.runLater(() -> {
+            try {
+                runnable.run();
+            } catch (Throwable ex) {
+                error[0] = ex;
+            } finally {
+                done.countDown();
+            }
+        });
+        assertTrue(done.await(20, TimeUnit.SECONDS));
+        if (error[0] != null) {
+            throw new AssertionError(error[0]);
+        }
+    }
+
+    /**
+     * JavaFX 执行体
+     */
+    @FunctionalInterface
+    private interface FxRunnable {
+        void run();
+    }
+}

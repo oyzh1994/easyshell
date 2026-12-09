@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.db.base;
 
 import cn.oyzh.easyshell.db.ShellDBForeignKeyControlHelper;
-import cn.oyzh.easyshell.fx.db.ShellDBSchemaComboBox;
 import cn.oyzh.easyshell.fx.db.table.ShellDBFieldTextFiled;
 import cn.oyzh.easyshell.fx.db.table.ShellDBForeignKeyPolicyComboBox;
 import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
@@ -10,6 +9,7 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.foreignKey.DBForeignKeyBase;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import javafx.scene.control.ComboBox;
 
 import java.util.List;
@@ -93,7 +93,7 @@ public abstract class ShellDBForeignKeyBase extends DBForeignKeyBase {
      *
      * @return 引用模式选择控件
      */
-    public ShellDBSchemaComboBox getReferencedDatabaseControl() {
+    public FXComboBox<String> getReferencedDatabaseControl() {
         return ShellDBForeignKeyControlHelper.referencedDatabaseControl(this, this.dbClient);
     }
 
