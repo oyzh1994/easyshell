@@ -104,7 +104,7 @@ public class ShellDBColumnTypeControlTest {
             column.setName("a");
             column.setSize(10);
             DBFiledTypeComboBox combo = ShellDBColumnControlHelper.typeControl(column, DBDialect.MYSQL);
-            combo.getSelectionModel().select("VARCHAR");
+            combo.select("VARCHAR");
             assertEquals("VARCHAR", column.getType());
             assertTrue(column.isChanged());
             assertTrue(column.changedFlag().containsKey("type"));
@@ -125,7 +125,7 @@ public class ShellDBColumnTypeControlTest {
             column.setName("log");
             column.initStatus();
             DBFiledTypeComboBox combo = ShellDBColumnControlHelper.typeControl(column, DBDialect.MYSQL);
-            combo.getSelectionModel().select("VARCHAR");
+            combo.select("VARCHAR");
             assertEquals("VARCHAR", column.getType());
             assertEquals(Integer.valueOf(255), column.getSize());
         });
@@ -187,9 +187,28 @@ public class ShellDBColumnTypeControlTest {
             combo.select("CHAR");
             assertEquals(1, changes.get());
             combo.getItems().add("char");
-            combo.getSelectionModel().select("char");
+            combo.select("char");
             assertEquals("char", combo.getSelectedItem());
             assertEquals(1, changes.get());
+        });
+    }
+
+    /**
+     * 直接输入特殊类型也要写回字段
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void typedCustomTypeUpdatesColumn() throws Exception {
+        runOnFx(() -> {
+            MysqlColumn column = new MysqlColumn();
+            column.setName("a");
+            column.setType("char");
+            DBFiledTypeComboBox combo = ShellDBColumnControlHelper.typeControl(column, DBDialect.MYSQL);
+            combo.setText("DEMO.MY_STATUS");
+            assertEquals("DEMO.MY_STATUS", column.getType());
+            assertTrue(column.isChanged());
+            assertTrue(column.changedFlag().containsKey("type"));
         });
     }
 

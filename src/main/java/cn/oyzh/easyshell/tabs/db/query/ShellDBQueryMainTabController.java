@@ -122,11 +122,11 @@ public class ShellDBQueryMainTabController extends RichTabController {
         FlexUtil.flexWidth(this.queryArea, "100%");
         // 必须加入 SplitPane 的 items（addChild 只加到 children，不会成为分割项），
         // 否则编辑器不参与布局，Windows 上表现为「新查询」右侧空白。
-        this.splitPane.getItems().add(0, this.queryArea);
+        this.splitPane.getItems().addFirst(this.queryArea);
         // 编辑器是动态插入的，插入后重置分隔位置并允许随父容器伸缩；
         // FXML 里单节点时的 dividerPositions="1" 不会自动应用到新节点。
-        SplitPane.setResizableWithParent(this.queryArea, true);
-        this.splitPane.setDividerPositions(1);
+//        SplitPane.setResizableWithParent(this.queryArea, true);
+//        this.splitPane.setDividerPositions(1);
         this.queryArea.setOnKeyPressed(this::queryKeyPressed);
         this.showNode(0);
         this.queryArea.text(query.getContent());
