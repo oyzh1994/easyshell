@@ -73,55 +73,55 @@ public class ShellSqliteQueryEditor extends ShellQueryEditor {
         this.setDialect(DBDialect.SQLITE);
     }
 
-    @Override
-    protected void doComment() {
-        try {
-            IndexRange range = this.getSelectionRange();
-            if (range == null) {
-                return;
-            }
-            int start = range.getStart();
-            int end = range.getEnd();
-            String text = this.getText();
-            if (StringUtil.isEmpty(text)) {
-                this.setText("-- ");
-                this.selectRange(3, 3);
-                return;
-            }
-            Map<Integer, String> lines = super.getSelectionLines();
-            AtomicBoolean uncomment = new AtomicBoolean(true);
-            for (String value : lines.values()) {
-                if (!value.stripLeading().startsWith("-- ")) {
-                    uncomment.set(false);
-                    break;
-                }
-            }
-            int delta = uncomment.get() ? -3 : 3;
-            AtomicLong textLength = new AtomicLong();
-            StringBuilder content = new StringBuilder();
-            AtomicBoolean changed = new AtomicBoolean();
-            text.lines().forEach(line -> {
-                long lineStart = textLength.get();
-                long lineEnd = lineStart + line.length() + 1;
-                if (NumberUtil.checkBound(lineStart, lineEnd, start, end)) {
-                    if (uncomment.get()) {
-                        line = line.stripLeading().substring(3);
-                    } else {
-                        line = "-- " + line;
-                    }
-                    changed.set(true);
-                }
-                content.append(line).append('\n');
-                textLength.addAndGet(line.length() + 1L);
-            });
-            if (changed.get()) {
-                this.setText(content.substring(0, content.length() - 1));
-                this.selectRange(Math.max(0, start + delta), Math.max(0, end + delta * lines.size()));
-            }
-        } catch (Exception ex) {
-            ex.printStackTrace();
-        }
-    }
+//    @Override
+//    protected void doComment() {
+//        try {
+//            IndexRange range = this.getSelectionRange();
+//            if (range == null) {
+//                return;
+//            }
+//            int start = range.getStart();
+//            int end = range.getEnd();
+//            String text = this.getText();
+//            if (StringUtil.isEmpty(text)) {
+//                this.setText("-- ");
+//                this.selectRange(3, 3);
+//                return;
+//            }
+//            Map<Integer, String> lines = super.getSelectionLines();
+//            AtomicBoolean uncomment = new AtomicBoolean(true);
+//            for (String value : lines.values()) {
+//                if (!value.stripLeading().startsWith("-- ")) {
+//                    uncomment.set(false);
+//                    break;
+//                }
+//            }
+//            int delta = uncomment.get() ? -3 : 3;
+//            AtomicLong textLength = new AtomicLong();
+//            StringBuilder content = new StringBuilder();
+//            AtomicBoolean changed = new AtomicBoolean();
+//            text.lines().forEach(line -> {
+//                long lineStart = textLength.get();
+//                long lineEnd = lineStart + line.length() + 1;
+//                if (NumberUtil.checkBound(lineStart, lineEnd, start, end)) {
+//                    if (uncomment.get()) {
+//                        line = line.stripLeading().substring(3);
+//                    } else {
+//                        line = "-- " + line;
+//                    }
+//                    changed.set(true);
+//                }
+//                content.append(line).append('\n');
+//                textLength.addAndGet(line.length() + 1L);
+//            });
+//            if (changed.get()) {
+//                this.setText(content.substring(0, content.length() - 1));
+//                this.selectRange(Math.max(0, start + delta), Math.max(0, end + delta * lines.size()));
+//            }
+//        } catch (Exception ex) {
+//            ex.printStackTrace();
+//        }
+//    }
 
 //    /**
 //     * 美化SQL。
