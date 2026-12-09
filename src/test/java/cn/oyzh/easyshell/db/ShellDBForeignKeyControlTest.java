@@ -20,6 +20,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -141,6 +142,35 @@ public class ShellDBForeignKeyControlTest {
                     key, scopeClient(DBDialect.POSTGRESQL, List.of(), List.of("public")));
             assertTrue(combo.getItems().contains("public"));
             assertEquals("public", key.getReferencedDatabase());
+        });
+    }
+
+    /**
+     * 设计页加载外键后补写归属库不应标记变更
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void designPageContextDoesNotMarkChanged() throws Exception {
+        runOnFx(() -> {
+            MysqlForeignKey source = new MysqlForeignKey();
+            source.setName("fk_10785");
+            source.setUpdatePolicy("CASCADE");
+            source.setDeletePolicy("CASCADE");
+            source.setReferencedTable("t1");
+            source.setReferencedDatabase("demo2");
+            source.addColumn("t1_id");
+            source.addReferencedColumn("id");
+
+            MysqlForeignKey key = new MysqlForeignKey();
+            key.copy(source);
+            // 表设计页 initForeignKeyTable 会把当前库补进外键
+            key.setDbName("demo2");
+            key.setSchema(null);
+
+            assertFalse(key.isChanged());
+            assertEquals("demo2", key.getDbName());
+            assertEquals("t1", key.getReferencedTable());
         });
     }
 

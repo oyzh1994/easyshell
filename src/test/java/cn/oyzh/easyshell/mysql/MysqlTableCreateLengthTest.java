@@ -75,8 +75,10 @@ public class MysqlTableCreateLengthTest {
                 "src/main/java/cn/oyzh/easyshell/db/ShellDBColumnControlHelper.java"));
         assertTrue(helper, helper.contains("textField.setValue(suggestValue);"));
         assertTrue(helper, helper.contains("column.setSize(suggestValue);"));
-        assertTrue(helper,
-                helper.contains("column.isCreated() && column.getSize() == null && column.supportSize()"));
+        // 类型变更后的长度补齐也要走共享逻辑：新建字段和已存在字段改类型都要补，
+        // 否则会生成 VARCHAR 这种没长度的非法定义
+        assertTrue(helper, helper.contains("applySuggestSize(column);"));
+        assertTrue(helper, helper.contains("column.getSize() != null || !column.supportSize()"));
 
         for (String dialect : List.of("mysql", "mariadb", "oracle", "postgresql", "sqlserver", "dameng")) {
             String source = Files.readString(Path.of(

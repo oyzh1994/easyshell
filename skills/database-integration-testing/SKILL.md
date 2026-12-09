@@ -44,6 +44,37 @@ only through direct JDBC. Treat a skipped live test as unverified.
   never pass a freshly built base object (`new DBViewBase()`). Dialects cast the argument
   to their own subtype in `dropView` / record-binding paths, so a base instance fails with
   `ClassCastException` only on real execution.
+- Ownership context (`dbName`, `schema`, `tableName`) is injected by the designer after the
+  object is loaded, so it must not count as a user edit: write it through
+  `DBBaseObject#putContextData`, not `putData`. A catalog object read with a missing owner
+  (for example `selectForeignKeys` never fills `dbName`) snapshots `null`; when the design
+  page then writes the current database in, `putData` compares `null` with the real name
+  and flips the row to dirty, so every loaded row shows `*` before the user touches it.
+- Recreating a named constraint keeps the same name, so the drop must run before the add.
+  Keep them as two statements in that order; do not assume one `ALTER TABLE` with
+  `DROP ... , ADD ...` is accepted. MySQL 8/9 and MariaDB reject the combined form with
+  `Duplicate foreign key constraint name`. Assert the generated statement order, and never
+  emit an `ALTER TABLE` that has only a table header and no clause.
+- A string or binary type must always render a length. Emitting the bare type
+  (`MODIFY COLUMN log VARCHAR`) is invalid DDL: MySQL reports a syntax error near
+  `NULL COMMENT ...`. Any column whose type needs a length but whose size is empty must fall
+  back to `DBColumn#suggestSize()` — in create **and** alter generators, and at the control
+  layer whenever the user switches type on an existing column (the old code only filled the
+  size for `isCreated()` columns, so editing an existing `TEXT` column into `VARCHAR` reached
+  the database without a length).
+- A new constraint row must carry a generated default name. `ADD CONSTRAINT `` CHECK (...)`
+  and `ADD CONSTRAINT `` FOREIGN KEY ...` are not valid, and the design page validates names
+  only after the row exists. Every `addCheck()` / `addForeignKey()` must set the name from
+  `DBUtil.genCheckName()` / `DBUtil.genForeignKeyName()` before marking the row created.
+- Initial control fill is not a user edit. `typeControl` must attach its selection listener
+  *after* the initial `selectFirstIfNull`, otherwise suggestions applied during fill (for
+  example the `INT` length 11) are written into the model and every loaded row opens dirty.
+- Table options (comment, charset, collation, engine, row format, auto increment) are appended
+  after the clause list in the MySQL/MariaDB alter generator, so they need their own separator.
+  Clause builders end with `,\n`; deleting the trailing comma *before* the options (the old
+  code did) produces `CHECK (...)\n COMMENT = '...'` and MySQL rejects it with
+  `syntax error near 'COMMENT = ...'`. Delete the last comma once, after the options are
+  appended; never delete it twice and never between clauses and options.
 
 ## Diagnosis before implementation
 

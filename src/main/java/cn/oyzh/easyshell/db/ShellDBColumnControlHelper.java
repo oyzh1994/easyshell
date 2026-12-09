@@ -202,6 +202,24 @@ public class ShellDBColumnControlHelper {
     }
 
     /**
+     * 类型变更后补齐长度。
+     *
+     * <p>字符串/二进制类型必须带长度，否则会拼出 `VARCHAR` 这种非法定义；
+     * 新建字段和已存在字段改类型都要补，不能只在新建时补。</p>
+     *
+     * @param column 字段
+     */
+    private static void applySuggestSize(DBColumn column) {
+        if (column.getSize() != null || !column.supportSize()) {
+            return;
+        }
+        Integer suggestSize = column.suggestSize();
+        if (suggestSize != null) {
+            column.setSize(suggestSize);
+        }
+    }
+
+    /**
      * 构造类型选择控件。
      *
      * @param column  字段
@@ -211,13 +229,20 @@ public class ShellDBColumnControlHelper {
     public static DBFiledTypeComboBox typeControl(DBColumn column, DBDialect dialect) {
         DBFiledTypeComboBox comboBox = new DBFiledTypeComboBox();
         comboBox.setDialect(dialect);
+        // 先回填初始类型，再挂监听：初始回填不是用户编辑。
+        // 若先挂监听，INT 这类带建议长度的类型会在回填时被补上长度（如 11），
+        // 字段一进设计页就被标记为已变更。
+        comboBox.selectFirstIfNull(column.getType());
+        if (StringUtil.isBlank(column.getType())) {
+            column.setType(comboBox.getSelectedItem());
+            if (column.isCreated()) {
+                applySuggestSize(column);
+            }
+        }
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> {
             column.setType(newValue);
-            if (column.isCreated() && column.getSize() == null && column.supportSize()) {
-                column.setSize(column.suggestSize());
-            }
+            applySuggestSize(column);
         });
-        comboBox.selectFirstIfNull(column.getType());
         TableViewUtil.rowOnCtrlS(comboBox);
         TableViewUtil.selectRowOnMouseClicked(comboBox);
         return comboBox;
@@ -237,6 +262,7 @@ public class ShellDBColumnControlHelper {
         comboBox.setDialect(dialect);
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> {
             column.setType(newValue);
+            applySuggestSize(column);
             markChanged(column, markChanged);
         });
         String type = StringUtil.blankToDefault(column.getType(), defaultType).toUpperCase(Locale.ROOT);

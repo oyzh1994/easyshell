@@ -10,6 +10,14 @@ Run all applicable layers in order:
 
 1. **Model/status layer**: add, edit, rename, mark deleted, and mark created objects;
    verify dirty-state transitions and original values.
+   Also verify the opposite direction: after loading an existing design, every tab
+   (columns, indexes, foreign keys, triggers, checks) must open clean. A row that shows
+   `*` immediately after load means a load-time writer — usually the owner context
+   (`dbName` / `schema` / `tableName`) filled in by `initXxxTable` — was recorded as a
+   user edit. Catalog readers that leave the owner empty and designers that fill it must
+   both go through `putContextData`, and a regression test should copy a
+   catalog-loaded object, apply the designer's owner assignment, and assert
+   `!isChanged()`.
 2. **Preview layer**: call the table create/alter generator directly and inspect
    statement content and order before executing anything.
 3. **Live create/save layer**: execute through `createTable` or `alertTable` against a
@@ -64,6 +72,9 @@ Test these as one coherent save after first inserting a row:
 - add a field with a default;
 - rename a field;
 - change type, length, precision, or scale;
+- change an existing column into a string type and leave the length empty
+  (`TEXT` → `VARCHAR`): the preview must show the recommended length
+  (`VARCHAR(255)`), never a bare `VARCHAR` that the server rejects;
 - change nullability;
 - change a column comment;
 - delete an unused field;
@@ -120,6 +131,8 @@ For DB2, expected order is:
 Cover:
 
 - add one simple and one function-based check;
+- add a check through the toolbar `+` and confirm the row already carries a generated name
+  (`DBUtil.genCheckName()`); an empty name renders `ADD CONSTRAINT `` CHECK (…)` and fails;
 - rename a check and replace its expression;
 - delete a check;
 - add a replacement check in the same save;
@@ -134,6 +147,8 @@ expected constraint and that aggregate query results expose the error.
 Use separate parent tables so each change is unambiguous. Cover:
 
 - add two foreign keys during table creation;
+- add one through the toolbar `+` and confirm the row carries a generated name
+  (`DBUtil.genForeignKeyName()`); an empty constraint symbol is invalid DDL;
 - change delete policy;
 - delete one foreign key;
 - add a replacement foreign key;
@@ -144,6 +159,21 @@ Use separate parent tables so each change is unambiguous. Cover:
 
 Always reload referenced schema/table, local columns, referenced columns, and policies.
 Delete child rows before parent fixtures during cleanup.
+
+Changing an existing foreign key keeps its name, so the dropdown policy change becomes a
+drop-then-add of the same constraint. On MySQL/MariaDB this must be **two statements with
+the drop first**:
+
+```sql
+ALTER TABLE `db`.`child` DROP FOREIGN KEY `fk_name`;
+ALTER TABLE `db`.`child` ADD CONSTRAINT `fk_name` FOREIGN KEY (...) REFERENCES ...;
+```
+
+Do not merge them into one `ALTER TABLE ... DROP FOREIGN KEY x, ADD CONSTRAINT x ...`:
+MySQL 8/9 and MariaDB validate the constraint name across the whole statement and still
+report `Duplicate foreign key constraint name`. Also assert the generated statement list
+order, not just the text, and assert that a delete-only change emits no empty
+`ALTER TABLE ` that would fail with a syntax error.
 
 ## 9. Trigger lifecycle
 
@@ -194,6 +224,11 @@ Cover:
 - nullable/default changes preserving existing rows.
 
 Reload comments from catalog metadata, not from the original in-memory model.
+
+Also assert the statement shape for MySQL/MariaDB when the comment changes together with
+other clauses: the table option must be comma separated from the preceding clause
+(`... CHECK (age > 1),\n COMMENT = '111'`). A missing comma there is only reported at parse
+time as `syntax error near 'COMMENT = ...'`.
 
 ## 11. Failure injection and rollback
 

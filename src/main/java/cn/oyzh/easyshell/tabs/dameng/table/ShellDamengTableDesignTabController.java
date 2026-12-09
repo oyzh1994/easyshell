@@ -5,6 +5,7 @@ import cn.oyzh.easyshell.db.ShellDBModelUtil;
 import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
+import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.object.DamengCheck;
@@ -520,6 +521,7 @@ public class ShellDamengTableDesignTabController extends ParentTabController {
      */
     private void addForeignKey() {
         DamengForeignKey foreignKey = new DamengForeignKey();
+        foreignKey.setName(DBUtil.genForeignKeyName());
         foreignKey.setCreated(true);
         this.foreignKeyTable.addItem(foreignKey);
         this.foreignKeyTable.selectLast();
@@ -582,6 +584,7 @@ public class ShellDamengTableDesignTabController extends ParentTabController {
      */
     private void addCheck() {
         DamengCheck check = new DamengCheck();
+        check.setName(DBUtil.genCheckName());
         check.setCreated(true);
         this.checkTable.addItem(check);
         this.checkTable.selectLast();

@@ -23,7 +23,6 @@ public class MysqlColumn extends ShellDBColumnBase implements DBColumn, ObjectCo
      */
     public MysqlColumn() {
         super(DBDialect.MYSQL);
-
     }
 
     /**
@@ -36,11 +35,7 @@ public class MysqlColumn extends ShellDBColumnBase implements DBColumn, ObjectCo
         this.setName(name);
     }
 
-    /**
-     * 获取修正后的默认值
-     *
-     * @return 修正后的默认值
-     */
+    @Override
     public Object getDefaultValueFix() {
         Object defaultValue = this.getDefaultValue();
         if (defaultValue == null) {
@@ -198,51 +193,51 @@ public class MysqlColumn extends ShellDBColumnBase implements DBColumn, ObjectCo
         this.setCharset(collation.substring(0, collation.indexOf("_")));
     }
 
-    /**
-     * 初始化字段
-     *
-     * @param columnType  字段类型
-     * @param columnExtra 字段额外信息
-     */
-    public void initColumn(String columnType, String columnExtra) {
-        if (!columnType.contains("(") && !columnType.contains(" ")) {
-            this.setType(columnType.toUpperCase(Locale.ROOT));
-        } else if (!columnType.contains("(")) {
-            this.setType(columnType.toUpperCase(Locale.ROOT));
-        } else {
-            String type = columnType.substring(0, columnType.indexOf("("));
-            this.setType(type.toUpperCase(Locale.ROOT));
-            String sub1 = columnType.substring(columnType.indexOf("(") + 1, columnType.lastIndexOf(")"));
-            if (this.supportEnum()) {
-                this.setValue(sub1);
-            } else if (this.supportDigits() && sub1.contains(",")) {
-                String[] arr = sub1.split(",");
-                this.setSize(Integer.parseInt(arr[0]));
-                this.setDigits(Integer.parseInt(arr[1]));
-            } else {
-                this.setSize(Integer.parseInt(sub1));
-            }
-            if (StringUtil.containsIgnoreCase(columnType, "unsigned")) {
-                this.setUnsigned(true);
-            }
-            if (StringUtil.containsIgnoreCase(columnType, "zerofill")) {
-                this.setZeroFill(true);
-            }
-        }
-        if (StringUtil.containsIgnoreCase(columnExtra, "auto_increment")) {
-            this.setAutoIncrement(true);
-        }
-        if (StringUtil.containsIgnoreCase(columnExtra, "VIRTUAL GENERATED")) {
-            this.setGenerated(true);
-            this.setGeneratedStorage("VIRTUAL");
-        } else if (StringUtil.containsIgnoreCase(columnExtra, "STORED GENERATED")) {
-            this.setGenerated(true);
-            this.setGeneratedStorage("STORED");
-        }
-        if (StringUtil.containsIgnoreCase(columnExtra, "on update CURRENT_TIMESTAMP")) {
-            this.setUpdateOnCurrentTimestamp(true);
-        }
-    }
+//    /**
+//     * 初始化字段
+//     *
+//     * @param columnType  字段类型
+//     * @param columnExtra 字段额外信息
+//     */
+//    public void initColumn(String columnType, String columnExtra) {
+//        if (!columnType.contains("(") && !columnType.contains(" ")) {
+//            this.setType(columnType.toUpperCase(Locale.ROOT));
+//        } else if (!columnType.contains("(")) {
+//            this.setType(columnType.toUpperCase(Locale.ROOT));
+//        } else {
+//            String type = columnType.substring(0, columnType.indexOf("("));
+//            this.setType(type.toUpperCase(Locale.ROOT));
+//            String sub1 = columnType.substring(columnType.indexOf("(") + 1, columnType.lastIndexOf(")"));
+//            if (this.supportEnum()) {
+//                this.setValue(sub1);
+//            } else if (this.supportDigits() && sub1.contains(",")) {
+//                String[] arr = sub1.split(",");
+//                this.setSize(Integer.parseInt(arr[0]));
+//                this.setDigits(Integer.parseInt(arr[1]));
+//            } else {
+//                this.setSize(Integer.parseInt(sub1));
+//            }
+//            if (StringUtil.containsIgnoreCase(columnType, "unsigned")) {
+//                this.setUnsigned(true);
+//            }
+//            if (StringUtil.containsIgnoreCase(columnType, "zerofill")) {
+//                this.setZeroFill(true);
+//            }
+//        }
+//        if (StringUtil.containsIgnoreCase(columnExtra, "auto_increment")) {
+//            this.setAutoIncrement(true);
+//        }
+//        if (StringUtil.containsIgnoreCase(columnExtra, "VIRTUAL GENERATED")) {
+//            this.setGenerated(true);
+//            this.setGeneratedStorage("VIRTUAL");
+//        } else if (StringUtil.containsIgnoreCase(columnExtra, "STORED GENERATED")) {
+//            this.setGenerated(true);
+//            this.setGeneratedStorage("STORED");
+//        }
+//        if (StringUtil.containsIgnoreCase(columnExtra, "on update CURRENT_TIMESTAMP")) {
+//            this.setUpdateOnCurrentTimestamp(true);
+//        }
+//    }
 
     @Override
     public void copy(MysqlColumn column) {

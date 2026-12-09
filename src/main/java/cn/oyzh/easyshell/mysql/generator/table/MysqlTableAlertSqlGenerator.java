@@ -19,7 +19,6 @@ import cn.oyzh.fx.db.object.DBObjectList;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.util.DBUtil;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -45,17 +44,21 @@ public class MysqlTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改表参数
      */
     private void _generate(DBTableAlertParam<?> param) {
-        this.sqlList = new ArrayList<>();
-        this.sqlBuilder = new StringBuilder();
+        this.sqlList.clear();
+        this.sqlBuilder.setLength(0);
         String dbName = param.dbName();
         String tableName = param.tableName();
         MysqlTable table = (MysqlTable) param.getTable();
+        // 外键删除：独立语句，先于主 ALTER 执行，并且先于被引用字段的变更
+        int foreignKeyDropCount = 0;
         if (param.hasForeignKey()) {
-            this.foreignKeyHandle2(param);
+            foreignKeyDropCount = this.foreignKeyDropHandle(param);
         }
         this.sqlBuilder.append("ALTER TABLE ")
                 .append(DBUtil.wrap(dbName, tableName, this.getDialect()))
                 .append("\n");
+        // 表头长度，用于判断后续是否真的追加了变更子句
+        int headerLength = this.sqlBuilder.length();
         // 字段
         if (param.columnChanged()) {
             this.columnHandle(this.sqlBuilder, param);
@@ -76,11 +79,10 @@ public class MysqlTableAlertSqlGenerator extends DBSqlGenerator {
         if (param.hasCheck()) {
             this.checkHandle(this.sqlBuilder, param);
         }
-        // 删除最后一个字符
-        if (this.changeFlag) {
-            StringUtil.deleteLast(this.sqlBuilder, ",");
-            this.changeFlag = false;
-        }
+        // 表选项必须与前面的变更子句用逗号分隔：
+        // 各子句都以 ",\n" 结尾，所以这里不能提前删掉末尾逗号，
+        // 否则会拼出 `CHECK (...)\n COMMENT = 'x'` 这种缺逗号的非法语句。
+        // 统一在表选项追加完成后再删除最后一个逗号。
         // 表字符集
         if (table.hasCharset()) {
             this.sqlBuilder.append(" CHARACTER SET = ").append(table.getCharset()).append(",");
@@ -116,10 +118,22 @@ public class MysqlTableAlertSqlGenerator extends DBSqlGenerator {
             StringUtil.deleteLast(this.sqlBuilder, ",");
             this.changeFlag = false;
         }
-        this.sqlBuilder.append(";");
+        // 只有表头没有任何子句时不生成空 ALTER：
+        // 删除外键等场景已经完全由独立语句表达，这里再发一条空语句会直接语法错误。
+        if (this.sqlBuilder.length() == headerLength) {
+            this.sqlBuilder.setLength(0);
+        } else {
+            this.sqlBuilder.append(";");
+        }
         // 表触发器
         if (param.hasTrigger()) {
             this.triggerHandle(param);
+        }
+        // 主语句插到外键删除语句之后、触发器语句之前：
+        // sqlList 的顺序就是执行顺序，避免同名外键先加后删。
+        if (StringUtil.isNotEmpty(this.sqlBuilder)) {
+            this.sqlList.add(foreignKeyDropCount, this.sqlBuilder.toString().trim());
+            this.sqlBuilder.setLength(0);
         }
     }
 
@@ -221,8 +235,16 @@ public class MysqlTableAlertSqlGenerator extends DBSqlGenerator {
                 builder.append(" ").append(column.getType());
 
                 // 字段长度
-                if (column.supportSize() && column.getSize() != null) {
-                    builder.append("(").append(column.getSize());
+                // 字符串/二进制类型必须带长度，否则会生成 `VARCHAR` 这种非法定义
+                // （MySQL 报 syntax error near 'NULL COMMENT ...'），
+                // 与建表生成器保持一致：未填长度时回退推荐长度。
+                Integer size = column.getSize();
+                if (size == null && column.supportSize()
+                        && (column.supportString() || column.supportBinary())) {
+                    size = column.suggestSize();
+                }
+                if (column.supportSize() && size != null) {
+                    builder.append("(").append(size);
                     // 小数位
                     if (column.supportDigits() && column.getDigits() != null) {
                         builder.append(",").append(column.getDigits());
@@ -477,30 +499,67 @@ public class MysqlTableAlertSqlGenerator extends DBSqlGenerator {
     /**
      * 删除外键
      *
+     * <p>生成独立的 ALTER 语句并直接放进 SQL 列表前部，主语句随后插到它们之后：
+     * 同一条 ALTER 里 DROP 后 ADD 同名外键，MySQL 解析阶段仍会报
+     * Duplicate foreign key constraint name。</p>
+     *
      * @param param 参数
+     * @return 生成的删除语句数量，用于确定主语句在列表中的插入位置
      */
-    protected void foreignKeyHandle2(DBTableAlertParam<?> param) {
+    protected int foreignKeyDropHandle(DBTableAlertParam<?> param) {
         DBForeignKeys<? extends DBForeignKey> foreignKeys = param.getForeignKeys();
         if (!foreignKeys.hasChanged() && !foreignKeys.hasDeleted()) {
-            return;
+            return 0;
         }
-        StringBuilder builder = new StringBuilder();
-        builder.append("ALTER TABLE ")
-                .append(DBUtil.wrap(param.dbName(), param.tableName(), this.getDialect()));
-        builder.append("\n");
+        int count = 0;
         for (DBForeignKey foreignKey : foreignKeys.filterList(DBObjectList.TYPE_DELETED, DBObjectList.TYPE_CHANGED)) {
             String fkName = foreignKey.originalName();
             // 名称为null是临时数据
             if (StringUtil.isNotBlank(fkName)) {
-                builder.append(" DROP FOREIGN KEY ")
-                        .append(DBUtil.wrap(foreignKey.originalName(), this.getDialect()))
-                        .append(",\n");
+                StringBuilder builder = new StringBuilder();
+                builder.append("ALTER TABLE ")
+                        .append(DBUtil.wrap(param.dbName(), param.tableName(), this.getDialect()))
+                        .append("\n DROP FOREIGN KEY ")
+                        .append(DBUtil.wrap(fkName, this.getDialect()))
+                        .append(";");
+                this.sqlList.add(builder.toString());
+                count++;
             }
         }
-        StringUtil.deleteLast(builder, ",");
-        builder.append(";");
-        this.sqlList.add(builder.toString());
+        return count;
     }
+
+    /**
+     * 删除外键（旧实现，独立语句追加到 SQL 列表尾部）
+     *
+     * <p>已被 {@link #foreignKeyDropHandle(DBTableAlertParam)} 取代。
+     * 旧实现把删除语句追加到列表尾部，而主 ALTER 会被置顶，实际执行顺序变成
+     * 先 ADD 后 DROP，同名外键必然报 Duplicate foreign key constraint name。</p>
+     *
+     * @param param 参数
+     */
+    //    protected void foreignKeyHandle2(DBTableAlertParam<?> param) {
+    //        DBForeignKeys<? extends DBForeignKey> foreignKeys = param.getForeignKeys();
+    //        if (!foreignKeys.hasChanged() && !foreignKeys.hasDeleted()) {
+    //            return;
+    //        }
+    //        StringBuilder builder = new StringBuilder();
+    //        builder.append("ALTER TABLE ")
+    //                .append(DBUtil.wrap(param.dbName(), param.tableName(), this.getDialect()));
+    //        builder.append("\n");
+    //        for (DBForeignKey foreignKey : foreignKeys.filterList(DBObjectList.TYPE_DELETED, DBObjectList.TYPE_CHANGED)) {
+    //            String fkName = foreignKey.originalName();
+    //            // 名称为null是临时数据
+    //            if (StringUtil.isNotBlank(fkName)) {
+    //                builder.append(" DROP FOREIGN KEY ")
+    //                        .append(DBUtil.wrap(foreignKey.originalName(), this.getDialect()))
+    //                        .append(",\n");
+    //            }
+    //        }
+    //        StringUtil.deleteLast(builder, ",");
+    //        builder.append(";");
+    //        this.sqlList.add(builder.toString());
+    //    }
 
     /**
      * 检查约束处理

@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.fx.db.table;
 
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.object.DBDialectObject;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 
 /**
@@ -9,7 +10,7 @@ import cn.oyzh.fx.plus.controls.combo.FXComboBox;
  * @author oyzh
  * @since 2026-12-02
  */
-public class ShellDBIndexTypeComboBox extends FXComboBox<String> {
+public class ShellDBIndexTypeComboBox extends FXComboBox<String> implements DBDialectObject {
 
     /**
      * 数据库方言
@@ -23,10 +24,6 @@ public class ShellDBIndexTypeComboBox extends FXComboBox<String> {
      */
     public ShellDBIndexTypeComboBox(DBDialect dialect) {
         this.dialect = dialect;
-    }
-
-    @Override
-    public void initNode() {
         switch (this.dialect) {
             // MySQL/MariaDB：普通、全文、空间
             case MYSQL, MARIADB -> {
@@ -43,6 +40,15 @@ public class ShellDBIndexTypeComboBox extends FXComboBox<String> {
             // DB2/Oracle/PostgreSQL/SQLServer/SQLite/达梦：仅普通
             default -> this.addItem("NORMAL");
         }
-        super.initNode();
     }
+
+    @Override
+    public final DBDialect getDialect() {
+        return dialect;
+    }
+
+//    @Override
+//    public void initNode() {
+//        super.initNode();
+//    }
 }

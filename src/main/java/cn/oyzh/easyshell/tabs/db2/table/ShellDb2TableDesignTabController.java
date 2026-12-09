@@ -25,6 +25,7 @@ import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
+import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.gui.tabs.ParentTabController;
@@ -520,6 +521,7 @@ public class ShellDb2TableDesignTabController extends ParentTabController {
      */
     private void addForeignKey() {
         Db2ForeignKey foreignKey = new Db2ForeignKey();
+        foreignKey.setName(DBUtil.genForeignKeyName());
         foreignKey.setCreated(true);
         this.foreignKeyTable.addItem(foreignKey);
         this.foreignKeyTable.selectLast();
@@ -582,6 +584,7 @@ public class ShellDb2TableDesignTabController extends ParentTabController {
      */
     private void addCheck() {
         Db2Check check = new Db2Check();
+        check.setName(DBUtil.genCheckName());
         check.setCreated(true);
         this.checkTable.addItem(check);
         this.checkTable.selectLast();

@@ -42,8 +42,6 @@ public class MysqlTableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建表参数
      */
     private void _generate(DBTableCreateParam<?> param) {
-        this.sqlList = new ArrayList<>();
-        this.sqlBuilder = new StringBuilder();
         String dbName = param.dbName();
         MysqlTable table = (MysqlTable) param.getTable();
         String tableName = param.tableName();

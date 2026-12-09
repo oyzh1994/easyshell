@@ -3,7 +3,10 @@ package cn.oyzh.easyshell.db;
 import cn.oyzh.easyshell.db.ShellDBModelUtil;
 import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
 import cn.oyzh.easyshell.mysql.object.MysqlColumn;
+import cn.oyzh.easyshell.util.mariadb.ShellMariadbColumnUtil;
+import cn.oyzh.easyshell.util.mysql.ShellMysqlColumnUtil;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.ui.DBFiledTypeComboBox;
 import javafx.application.Platform;
 import org.junit.BeforeClass;
@@ -15,6 +18,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -29,6 +33,9 @@ public class ShellDBColumnTypeControlTest {
      */
     @BeforeClass
     public static void startJavaFx() throws Exception {
+        // 应用启动时由 EasyShellApp 注册，测试里手动注册
+        DBColumnFieldManager.registerInitializer(DBDialect.MYSQL, ShellMysqlColumnUtil::init);
+        DBColumnFieldManager.registerInitializer(DBDialect.MARIADB, ShellMariadbColumnUtil::init);
         CountDownLatch startup = new CountDownLatch(1);
         try {
             Platform.startup(startup::countDown);
@@ -102,6 +109,47 @@ public class ShellDBColumnTypeControlTest {
             assertTrue(column.isChanged());
             assertTrue(column.changedFlag().containsKey("type"));
             assertEquals("*", column.statusProperty().get());
+        });
+    }
+
+    /**
+     * 已存在字段改类型时也要补推荐长度（不只是新建字段）
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void typeChangeFillsSuggestSizeForExistingColumn() throws Exception {
+        runOnFx(() -> {
+            MysqlColumn column = new MysqlColumn();
+            column.setType("text");
+            column.setName("log");
+            column.initStatus();
+            DBFiledTypeComboBox combo = ShellDBColumnControlHelper.typeControl(column, DBDialect.MYSQL);
+            combo.getSelectionModel().select("VARCHAR");
+            assertEquals("VARCHAR", column.getType());
+            assertEquals(Integer.valueOf(255), column.getSize());
+        });
+    }
+
+    /**
+     * 初始回填类型不能补长度，也不能把字段标成已变更
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void initialTypeFillDoesNotChangeIntColumn() throws Exception {
+        runOnFx(() -> {
+            MysqlColumn column = new MysqlColumn();
+            column.setName("log");
+            column.setType("int");
+            column.setNullable(true);
+            column.initStatus();
+            ShellDBColumnControlHelper.typeControl(column, DBDialect.MYSQL);
+            // INT 的建议长度是 11，但初始回填不能写进模型
+            assertNull(column.getSize());
+            assertFalse(column.isChanged());
+            assertTrue(column.changedFlag().isEmpty());
+            assertEquals("", column.statusProperty().get());
         });
     }
 

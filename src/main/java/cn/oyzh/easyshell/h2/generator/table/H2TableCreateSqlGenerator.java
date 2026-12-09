@@ -43,8 +43,7 @@ public class H2TableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建表参数
      */
     private void _generate(DBTableCreateParam<?> param) {
-        this.sqlList = new ArrayList<>();
-        this.sqlBuilder = new StringBuilder(createTable(
+        this.sqlBuilder.append(createTable(
                 StringUtil.blankToDefault(param.getTable().getSchema(), param.getTable().getDbName()),
                 param.tableName(), new ArrayList<>(param.getColumns()),
                 this.constraints(param)));
