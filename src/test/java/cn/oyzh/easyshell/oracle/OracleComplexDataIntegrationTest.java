@@ -4,10 +4,10 @@ import cn.oyzh.fx.db.trigger.DBTriggers;
 import cn.oyzh.common.json.JSONUtil;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
-import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataExportHandler;
-import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataImportHandler;
-import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataRunSqlFileHandler;
-import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataTransportHandler;
+import cn.oyzh.easyshell.oracle.data.handler.ShellOracleDataExportHandler;
+import cn.oyzh.easyshell.oracle.data.handler.ShellOracleDataImportHandler;
+import cn.oyzh.easyshell.oracle.data.handler.ShellOracleDataRunSqlFileHandler;
+import cn.oyzh.easyshell.oracle.data.handler.ShellOracleDataTransportHandler;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.fx.db.ShellDBColumnKindComboBox;
@@ -18,10 +18,10 @@ import cn.oyzh.easyshell.oracle.object.OracleRecordPrimaryKey;
 import cn.oyzh.easyshell.oracle.object.OracleRecordProperty;
 import cn.oyzh.easyshell.oracle.object.OracleSequence;
 import cn.oyzh.easyshell.oracle.object.OracleTable;
-import cn.oyzh.easyshell.util.oracle.ShellOracleComplexValueUtil;
-import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
-import cn.oyzh.easyshell.util.oracle.ShellOracleNodeUtil;
-import cn.oyzh.easyshell.util.oracle.ShellOracleRecordUtil;
+import cn.oyzh.easyshell.oracle.util.ShellOracleComplexValueUtil;
+import cn.oyzh.easyshell.oracle.util.ShellOracleColumnUtil;
+import cn.oyzh.easyshell.oracle.util.ShellOracleNodeUtil;
+import cn.oyzh.easyshell.oracle.util.ShellOracleRecordUtil;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 import cn.oyzh.fx.db.data.file.DBDataCsvTypeFileReader;
@@ -591,7 +591,7 @@ public class OracleComplexDataIntegrationTest {
         Platform.runLater(() -> {
             try {
                 FXMLResult result = FXMLLoaderExt.loadFromUrl(
-                        "/tabs/oracle/table/shellOracleTableColumnExtra.fxml");
+                        "/oracle/tabs/table/shellOracleTableColumnExtra.fxml");
                 assertNotNull(result.getNode());
                 assertNotNull(findNode((Parent) result.getNode(), ShellDBColumnKindComboBox.class));
             } catch (Throwable ex) {

@@ -1,0 +1,39 @@
+//package cn.oyzh.easyshell.oracle.event.table;
+//
+//import cn.oyzh.easyshell.oracle.object.OracleRecordFilter;
+//import cn.oyzh.easyshell.oracle.trees.schema.ShellOracleSchemaTreeItem;
+//import cn.oyzh.easyshell.oracle.trees.table.ShellOracleTableTreeItem;
+//import cn.oyzh.event.Event;
+//
+//import java.util.List;
+//
+///**
+// * @author oyzh
+// * @since 2024/06/26
+// */
+//public class ShellOracleTableFilteredEvent extends Event<ShellOracleTableTreeItem> {
+//
+//    private List<OracleRecordFilter> filters;
+//
+//    private ShellOracleSchemaTreeItem dbItem;
+//
+//    public String tableName() {
+//        return this.data().tableName();
+//    }
+//
+//    public ShellOracleSchemaTreeItem getDbItem() {
+//        return dbItem;
+//    }
+//
+//    public void setDbItem(ShellOracleSchemaTreeItem dbItem) {
+//        this.dbItem = dbItem;
+//    }
+//
+//    public List<OracleRecordFilter> getFilters() {
+//        return filters;
+//    }
+//
+//    public void setFilters(List<OracleRecordFilter> filters) {
+//        this.filters = filters;
+//    }
+//}

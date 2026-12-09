@@ -16,7 +16,7 @@ import cn.oyzh.easyshell.dameng.terminal.DamengTerminalPane;
 import cn.oyzh.easyshell.terminal.h2.ShellH2TerminalPane;
 import cn.oyzh.easyshell.mariadb.terminal.MariadbTerminalPane;
 import cn.oyzh.easyshell.mysql.terminal.MysqlTerminalPane;
-import cn.oyzh.easyshell.terminal.oracle.OracleTerminalPane;
+import cn.oyzh.easyshell.oracle.terminal.OracleTerminalPane;
 import cn.oyzh.easyshell.postgresql.terminal.PostgresqlTerminalPane;
 import cn.oyzh.easyshell.terminal.sqlite.ShellSqliteTerminalPane;
 import cn.oyzh.easyshell.terminal.sqlserver.SqlServerTerminalPane;

@@ -388,7 +388,7 @@ public class ShellTriggerSharedTest {
     @Test
     public void allSchemaNodesSupportTriggerTarget() {
         List<Class<?>> nodes = List.of(
-                cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem.class,
+                cn.oyzh.easyshell.oracle.trees.schema.ShellOracleSchemaTreeItem.class,
                 cn.oyzh.easyshell.mysql.trees.database.ShellMysqlDatabaseTreeItem.class,
                 cn.oyzh.easyshell.mariadb.trees.database.ShellMariadbDatabaseTreeItem.class,
                 cn.oyzh.easyshell.postgresql.trees.schema.ShellPostgresqlSchemaTreeItem.class,
@@ -409,7 +409,7 @@ public class ShellTriggerSharedTest {
     @Test
     public void allTabPanesHandleTriggerEvents() throws NoSuchMethodException {
         List<Class<?>> panes = List.of(
-                cn.oyzh.easyshell.tabs.oracle.ShellOracleTabPane.class,
+                cn.oyzh.easyshell.oracle.tabs.ShellOracleTabPane.class,
                 cn.oyzh.easyshell.mysql.tabs.ShellMysqlTabPane.class,
                 cn.oyzh.easyshell.mariadb.tabs.ShellMariadbTabPane.class,
                 cn.oyzh.easyshell.postgresql.tabs.ShellPostgresqlTabPane.class,
@@ -470,7 +470,7 @@ public class ShellTriggerSharedTest {
     @Test
     public void allTriggerTargetsSupportRenameAndClone() throws NoSuchMethodException {
         List<Class<?>> nodes = List.of(
-                cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem.class,
+                cn.oyzh.easyshell.oracle.trees.schema.ShellOracleSchemaTreeItem.class,
                 cn.oyzh.easyshell.mysql.trees.database.ShellMysqlDatabaseTreeItem.class,
                 cn.oyzh.easyshell.mariadb.trees.database.ShellMariadbDatabaseTreeItem.class,
                 cn.oyzh.easyshell.postgresql.trees.schema.ShellPostgresqlSchemaTreeItem.class,
@@ -500,7 +500,7 @@ public class ShellTriggerSharedTest {
     @Test
     public void allTabPanesHandleTriggerRenamed() throws NoSuchMethodException {
         List<Class<?>> panes = List.of(
-                cn.oyzh.easyshell.tabs.oracle.ShellOracleTabPane.class,
+                cn.oyzh.easyshell.oracle.tabs.ShellOracleTabPane.class,
                 cn.oyzh.easyshell.mysql.tabs.ShellMysqlTabPane.class,
                 cn.oyzh.easyshell.mariadb.tabs.ShellMariadbTabPane.class,
                 cn.oyzh.easyshell.postgresql.tabs.ShellPostgresqlTabPane.class,

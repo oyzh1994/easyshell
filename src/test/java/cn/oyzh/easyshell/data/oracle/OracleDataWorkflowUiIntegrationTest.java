@@ -1,4 +1,4 @@
-package cn.oyzh.easyshell.data.oracle;
+package cn.oyzh.easyshell.oracle.data;
 
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilities;
@@ -18,7 +18,7 @@ import cn.oyzh.easyshell.oracle.object.OracleProcedure;
 import cn.oyzh.easyshell.oracle.object.OracleRoutineParam;
 import cn.oyzh.easyshell.oracle.object.OracleSequence;
 import cn.oyzh.easyshell.oracle.object.OracleTypeDefinition;
-import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
+import cn.oyzh.easyshell.oracle.util.ShellOracleColumnUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.index.DBIndexBase;

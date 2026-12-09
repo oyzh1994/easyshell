@@ -624,7 +624,7 @@ public class ShellTreeArchitectureTest {
         List<String> dialectScopeNodes = List.of(
                 "src/main/java/cn/oyzh/easyshell/trees/h2/schema/ShellH2SchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/db2/schema/ShellDb2SchemaTreeItem.java",
-                "src/main/java/cn/oyzh/easyshell/trees/oracle/schema/ShellOracleSchemaTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/oracle/trees/schema/ShellOracleSchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/dameng/trees/schema/ShellDamengSchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/postgresql/trees/schema/ShellPostgresqlSchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/sqlserver/schema/ShellSqlServerSchemaTreeItem.java",
@@ -721,7 +721,7 @@ public class ShellTreeArchitectureTest {
         List<String> dialectScopeNodes = List.of(
                 "src/main/java/cn/oyzh/easyshell/trees/h2/schema/ShellH2SchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/db2/schema/ShellDb2SchemaTreeItem.java",
-                "src/main/java/cn/oyzh/easyshell/trees/oracle/schema/ShellOracleSchemaTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/oracle/trees/schema/ShellOracleSchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/dameng/trees/schema/ShellDamengSchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/postgresql/trees/schema/ShellPostgresqlSchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/sqlserver/schema/ShellSqlServerSchemaTreeItem.java",
@@ -1382,7 +1382,7 @@ public class ShellTreeArchitectureTest {
     }
 
     private static Path dialectDir(String layer, String dialect, String... more) {
-        Path base = ("mysql".equals(dialect) || "dameng".equals(dialect) || "mariadb".equals(dialect) || "postgresql".equals(dialect))
+        Path base = ("mysql".equals(dialect) || "dameng".equals(dialect) || "mariadb".equals(dialect) || "postgresql".equals(dialect) || "oracle".equals(dialect))
                 ? Path.of("src/main/java/cn/oyzh/easyshell", dialect, layer)
                 : Path.of("src/main/java/cn/oyzh/easyshell", layer, dialect);
         Path result = base;

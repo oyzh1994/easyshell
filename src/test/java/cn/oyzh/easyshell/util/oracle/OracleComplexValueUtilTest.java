@@ -1,4 +1,4 @@
-package cn.oyzh.easyshell.util.oracle;
+package cn.oyzh.easyshell.oracle.util;
 
 import org.junit.Test;
 

@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.oracle;
 import cn.oyzh.easyshell.oracle.object.OracleIndex;
 import cn.oyzh.easyshell.trees.db.object.ShellDBIndexTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
-import cn.oyzh.easyshell.trees.oracle.ShellOracleTreeView;
+import cn.oyzh.easyshell.oracle.trees.ShellOracleTreeView;
 import javafx.application.Platform;
 import org.junit.BeforeClass;
 import org.junit.Test;

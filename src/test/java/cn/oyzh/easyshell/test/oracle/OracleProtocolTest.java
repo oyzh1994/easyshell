@@ -2,9 +2,9 @@ package cn.oyzh.easyshell.test.oracle;
 import cn.oyzh.fx.db.trigger.DBTriggers;
 
 import cn.oyzh.easyshell.data.db.file.ShellDBXmlTypeFileWriter;
-import cn.oyzh.easyshell.data.oracle.file.ShellOracleDataFormatter;
-import cn.oyzh.easyshell.data.oracle.file.ShellOracleDataImportHelper;
-import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataRunSqlFileHandler;
+import cn.oyzh.easyshell.oracle.data.file.ShellOracleDataFormatter;
+import cn.oyzh.easyshell.oracle.data.file.ShellOracleDataImportHelper;
+import cn.oyzh.easyshell.oracle.data.handler.ShellOracleDataRunSqlFileHandler;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.oracle.ShellOracleConnManager;
 import cn.oyzh.easyshell.oracle.ShellOracleHelper;
@@ -20,8 +20,8 @@ import cn.oyzh.easyshell.oracle.object.OracleRecordPrimaryKey;
 import cn.oyzh.easyshell.oracle.object.OracleSequence;
 import cn.oyzh.easyshell.oracle.object.OracleTable;
 import cn.oyzh.easyshell.oracle.object.OracleView;
-import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
-import cn.oyzh.easyshell.util.oracle.ShellOracleDataUtil;
+import cn.oyzh.easyshell.oracle.util.ShellOracleColumnUtil;
+import cn.oyzh.easyshell.oracle.util.ShellOracleDataUtil;
 import cn.oyzh.fx.db.conn.DBConnConfig;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
@@ -541,9 +541,9 @@ public class OracleProtocolTest {
     @Test
     public void exposesEditableOracleGeneratedColumnControls() throws Exception {
         String fxml = Files.readString(Path.of(
-                "src/main/resources/tabs/oracle/table/shellOracleTableColumnExtra.fxml"));
+                "src/main/resources/oracle/tabs/table/shellOracleTableColumnExtra.fxml"));
         String controller = Files.readString(Path.of(
-                "src/main/java/cn/oyzh/easyshell/tabs/oracle/table/ShellOracleTableColumnExtraController.java"));
+                "src/main/java/cn/oyzh/easyshell/oracle/tabs/table/ShellOracleTableColumnExtraController.java"));
 
         assertTrue(fxml.contains("ShellDBColumnKindComboBox"));
         assertTrue(fxml.contains("fx:id=\"columnKindBox\""));

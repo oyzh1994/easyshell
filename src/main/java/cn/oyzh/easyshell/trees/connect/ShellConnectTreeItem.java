@@ -12,7 +12,7 @@ import cn.oyzh.easyshell.util.db2.ShellDb2ViewFactory;
 import cn.oyzh.easyshell.mariadb.util.ShellMariadbViewFactory;
 import cn.oyzh.easyshell.util.mongo.ShellMongoViewFactory;
 import cn.oyzh.easyshell.mysql.util.ShellMysqlViewFactory;
-import cn.oyzh.easyshell.util.oracle.ShellOracleViewFactory;
+import cn.oyzh.easyshell.oracle.util.ShellOracleViewFactory;
 import cn.oyzh.easyshell.postgresql.util.ShellPostgresqlViewFactory;
 import cn.oyzh.easyshell.util.redis.ShellRedisViewFactory;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteViewFactory;

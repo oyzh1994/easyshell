@@ -4,7 +4,7 @@ import cn.oyzh.easyshell.event.db.type.ShellDBTypeRenamedEvent;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.tabs.db.ShellDBTypeDesignTabController;
 import cn.oyzh.easyshell.mysql.trees.ShellMysqlTreeView;
-import cn.oyzh.easyshell.trees.oracle.ShellOracleTreeView;
+import cn.oyzh.easyshell.oracle.trees.ShellOracleTreeView;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTypeTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTypesTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
@@ -378,7 +378,7 @@ public class ShellTypeSharedTest {
     @Test
     public void allSchemaNodesSupportTypeTarget() {
         List<Class<?>> nodes = List.of(
-                cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem.class,
+                cn.oyzh.easyshell.oracle.trees.schema.ShellOracleSchemaTreeItem.class,
                 cn.oyzh.easyshell.postgresql.trees.schema.ShellPostgresqlSchemaTreeItem.class,
                 cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem.class,
                 cn.oyzh.easyshell.dameng.trees.schema.ShellDamengSchemaTreeItem.class
@@ -396,7 +396,7 @@ public class ShellTypeSharedTest {
     @Test
     public void allTabPanesHandleTypeEvents() throws NoSuchMethodException {
         List<Class<?>> panes = List.of(
-                cn.oyzh.easyshell.tabs.oracle.ShellOracleTabPane.class,
+                cn.oyzh.easyshell.oracle.tabs.ShellOracleTabPane.class,
                 cn.oyzh.easyshell.postgresql.tabs.ShellPostgresqlTabPane.class,
                 cn.oyzh.easyshell.tabs.sqlserver.ShellSqlServerTabPane.class,
                 cn.oyzh.easyshell.dameng.tabs.ShellDamengTabPane.class
@@ -453,7 +453,7 @@ public class ShellTypeSharedTest {
     @Test
     public void allTypeTargetsSupportRenameAndClone() throws NoSuchMethodException {
         List<Class<?>> nodes = List.of(
-                cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem.class,
+                cn.oyzh.easyshell.oracle.trees.schema.ShellOracleSchemaTreeItem.class,
                 cn.oyzh.easyshell.postgresql.trees.schema.ShellPostgresqlSchemaTreeItem.class,
                 cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem.class,
                 cn.oyzh.easyshell.dameng.trees.schema.ShellDamengSchemaTreeItem.class);
@@ -473,7 +473,7 @@ public class ShellTypeSharedTest {
     @Test
     public void allTabPanesHandleTypeRenamed() throws NoSuchMethodException {
         List<Class<?>> panes = List.of(
-                cn.oyzh.easyshell.tabs.oracle.ShellOracleTabPane.class,
+                cn.oyzh.easyshell.oracle.tabs.ShellOracleTabPane.class,
                 cn.oyzh.easyshell.postgresql.tabs.ShellPostgresqlTabPane.class,
                 cn.oyzh.easyshell.tabs.sqlserver.ShellSqlServerTabPane.class,
                 cn.oyzh.easyshell.dameng.tabs.ShellDamengTabPane.class);

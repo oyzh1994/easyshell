@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.oracle;
 import cn.oyzh.fx.db.column.DBColumns;
 
 import cn.oyzh.easyshell.oracle.object.OracleColumn;
-import cn.oyzh.easyshell.query.oracle.ShellOracleExecuteResult;
+import cn.oyzh.easyshell.oracle.query.ShellOracleExecuteResult;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;

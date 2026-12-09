@@ -1,4 +1,4 @@
-package cn.oyzh.easyshell.query.oracle;
+package cn.oyzh.easyshell.oracle.query;
 
 import cn.oyzh.easyshell.oracle.object.OracleColumn;
 import cn.oyzh.fx.db.column.DBColumns;

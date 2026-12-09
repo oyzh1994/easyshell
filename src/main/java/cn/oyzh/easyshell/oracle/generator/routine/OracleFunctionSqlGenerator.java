@@ -6,7 +6,7 @@ package cn.oyzh.easyshell.oracle.generator.routine;//package cn.oyzh.easyshell.o
 //import cn.oyzh.easyshell.oracle.object.OracleRoutineParam;
 //import cn.oyzh.fx.db.DBDialect;
 //import cn.oyzh.fx.db.DBSqlGenerator;
-//import cn.oyzh.easyshell.util.oracle.DBUtil;
+//import cn.oyzh.easyshell.oracle.util.DBUtil;
 //
 //import java.util.List;
 //

@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.query;
 
 import cn.oyzh.easyshell.mariadb.query.ShellMariadbQueryTokenAnalyzer;
 import cn.oyzh.easyshell.mysql.query.ShellMysqlQueryTokenAnalyzer;
-import cn.oyzh.easyshell.query.oracle.ShellOracleQueryTokenAnalyzer;
+import cn.oyzh.easyshell.oracle.query.ShellOracleQueryTokenAnalyzer;
 import cn.oyzh.easyshell.postgresql.query.ShellPostgresqlQueryTokenAnalyzer;
 import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryTokenAnalyzer;
 import cn.oyzh.easyshell.query.sqlite.ShellSqliteQueryTokenAnalyzer;

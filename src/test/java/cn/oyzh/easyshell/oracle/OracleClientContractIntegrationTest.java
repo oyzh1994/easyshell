@@ -11,7 +11,7 @@ import cn.oyzh.easyshell.oracle.object.OracleSequence;
 import cn.oyzh.easyshell.oracle.object.OracleTable;
 import cn.oyzh.easyshell.oracle.object.OracleTypeDefinition;
 import cn.oyzh.easyshell.oracle.object.OracleView;
-import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
+import cn.oyzh.easyshell.oracle.util.ShellOracleColumnUtil;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.trigger.DBTrigger;
