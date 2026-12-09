@@ -390,7 +390,7 @@ public class ShellTriggerSharedTest {
         List<Class<?>> nodes = List.of(
                 cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem.class,
                 cn.oyzh.easyshell.mysql.trees.database.ShellMysqlDatabaseTreeItem.class,
-                cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem.class,
+                cn.oyzh.easyshell.mariadb.trees.database.ShellMariadbDatabaseTreeItem.class,
                 cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem.class,
                 cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem.class,
                 cn.oyzh.easyshell.dameng.trees.schema.ShellDamengSchemaTreeItem.class,
@@ -411,7 +411,7 @@ public class ShellTriggerSharedTest {
         List<Class<?>> panes = List.of(
                 cn.oyzh.easyshell.tabs.oracle.ShellOracleTabPane.class,
                 cn.oyzh.easyshell.mysql.tabs.ShellMysqlTabPane.class,
-                cn.oyzh.easyshell.tabs.mariadb.ShellMariadbTabPane.class,
+                cn.oyzh.easyshell.mariadb.tabs.ShellMariadbTabPane.class,
                 cn.oyzh.easyshell.tabs.postgresql.ShellPostgresqlTabPane.class,
                 cn.oyzh.easyshell.tabs.sqlserver.ShellSqlServerTabPane.class,
                 cn.oyzh.easyshell.dameng.tabs.ShellDamengTabPane.class,
@@ -472,7 +472,7 @@ public class ShellTriggerSharedTest {
         List<Class<?>> nodes = List.of(
                 cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem.class,
                 cn.oyzh.easyshell.mysql.trees.database.ShellMysqlDatabaseTreeItem.class,
-                cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem.class,
+                cn.oyzh.easyshell.mariadb.trees.database.ShellMariadbDatabaseTreeItem.class,
                 cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem.class,
                 cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem.class,
                 cn.oyzh.easyshell.dameng.trees.schema.ShellDamengSchemaTreeItem.class,
@@ -502,7 +502,7 @@ public class ShellTriggerSharedTest {
         List<Class<?>> panes = List.of(
                 cn.oyzh.easyshell.tabs.oracle.ShellOracleTabPane.class,
                 cn.oyzh.easyshell.mysql.tabs.ShellMysqlTabPane.class,
-                cn.oyzh.easyshell.tabs.mariadb.ShellMariadbTabPane.class,
+                cn.oyzh.easyshell.mariadb.tabs.ShellMariadbTabPane.class,
                 cn.oyzh.easyshell.tabs.postgresql.ShellPostgresqlTabPane.class,
                 cn.oyzh.easyshell.tabs.sqlserver.ShellSqlServerTabPane.class,
                 cn.oyzh.easyshell.dameng.tabs.ShellDamengTabPane.class,

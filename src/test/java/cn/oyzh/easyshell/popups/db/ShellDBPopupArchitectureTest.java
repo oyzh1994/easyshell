@@ -191,7 +191,8 @@ public class ShellDBPopupArchitectureTest {
             for (Path item : stream.filter(p -> p.toString().endsWith(".java")).toList()) {
                 if (item.startsWith(ROOT.resolve("popups")) || item.startsWith(ROOT.resolve("fx"))
                         || item.startsWith(ROOT.resolve("mysql"))
-                        || item.startsWith(ROOT.resolve("dameng"))) {
+                        || item.startsWith(ROOT.resolve("dameng"))
+                        || item.startsWith(ROOT.resolve("mariadb"))) {
                     continue;
                 }
                 String content = Files.readString(item);

@@ -1,10 +1,10 @@
 package cn.oyzh.easyshell.db.data.adapter;
 
-import cn.oyzh.easyshell.data.mariadb.handler.ShellMariadbDataDumpHandler;
-import cn.oyzh.easyshell.data.mariadb.handler.ShellMariadbDataExportHandler;
-import cn.oyzh.easyshell.data.mariadb.handler.ShellMariadbDataImportHandler;
-import cn.oyzh.easyshell.data.mariadb.handler.ShellMariadbDataRunSqlFileHandler;
-import cn.oyzh.easyshell.data.mariadb.handler.ShellMariadbDataTransportHandler;
+import cn.oyzh.easyshell.mariadb.data.handler.ShellMariadbDataDumpHandler;
+import cn.oyzh.easyshell.mariadb.data.handler.ShellMariadbDataExportHandler;
+import cn.oyzh.easyshell.mariadb.data.handler.ShellMariadbDataImportHandler;
+import cn.oyzh.easyshell.mariadb.data.handler.ShellMariadbDataRunSqlFileHandler;
+import cn.oyzh.easyshell.mariadb.data.handler.ShellMariadbDataTransportHandler;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilities;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilitiesRegistry;

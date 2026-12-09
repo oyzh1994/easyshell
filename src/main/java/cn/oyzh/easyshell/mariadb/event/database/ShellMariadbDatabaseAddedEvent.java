@@ -1,0 +1,27 @@
+//package cn.oyzh.easyshell.mariadb.event.database;
+//
+//import cn.oyzh.easyshell.mariadb.object.MariadbDatabase;
+//import cn.oyzh.easyshell.mariadb.trees.root.ShellMariadbRootTreeItem;
+//import cn.oyzh.event.Event;
+//
+///**
+// * MariaDB数据库已新增事件
+// *
+// * @author oyzh
+// * @since 2026-10-09
+// */
+//public class ShellMariadbDatabaseAddedEvent extends Event<MariadbDatabase> {
+//
+//    /**
+//     * 连接节点
+//     */
+//    private ShellMariadbRootTreeItem connectItem;
+//
+//    public ShellMariadbRootTreeItem getConnectItem() {
+//        return connectItem;
+//    }
+//
+//    public void setConnectItem(ShellMariadbRootTreeItem connectItem) {
+//        this.connectItem = connectItem;
+//    }
+//}

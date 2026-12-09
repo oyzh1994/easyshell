@@ -15,7 +15,7 @@ import cn.oyzh.easyshell.mariadb.generator.table.MariadbTableCreateSqlGenerator;
 import cn.oyzh.easyshell.mariadb.object.MariadbRecord;
 import cn.oyzh.easyshell.mariadb.object.MariadbRecordPrimaryKey;
 import cn.oyzh.easyshell.mariadb.object.MariadbTable;
-import cn.oyzh.easyshell.util.mariadb.ShellMariadbColumnUtil;
+import cn.oyzh.easyshell.mariadb.util.ShellMariadbColumnUtil;
 import org.junit.AfterClass;
 import org.junit.Assume;
 import org.junit.BeforeClass;

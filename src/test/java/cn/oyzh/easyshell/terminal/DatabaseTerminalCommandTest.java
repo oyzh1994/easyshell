@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.terminal;
 
 import cn.oyzh.easyshell.dameng.terminal.DamengTerminalManager;
 import cn.oyzh.easyshell.dameng.terminal.DamengTerminalPane;
-import cn.oyzh.easyshell.terminal.mariadb.MariadbTerminalManager;
-import cn.oyzh.easyshell.terminal.mariadb.MariadbTerminalPane;
+import cn.oyzh.easyshell.mariadb.terminal.MariadbTerminalManager;
+import cn.oyzh.easyshell.mariadb.terminal.MariadbTerminalPane;
 import cn.oyzh.easyshell.terminal.mongo.MongoTerminalManager;
 import cn.oyzh.easyshell.terminal.mongo.MongoTerminalPane;
 import cn.oyzh.easyshell.mysql.terminal.MysqlTerminalManager;

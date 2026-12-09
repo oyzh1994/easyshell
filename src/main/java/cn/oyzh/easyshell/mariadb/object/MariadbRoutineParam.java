@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.mariadb.object;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.easyshell.fx.db.ShellDBCharsetComboBox;
-import cn.oyzh.easyshell.fx.mariadb.ShellMariadbCollationComboBox;
+import cn.oyzh.easyshell.mariadb.fx.ShellMariadbCollationComboBox;
 import cn.oyzh.easyshell.fx.db.routine.ShellDBParamModeComboBox;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;

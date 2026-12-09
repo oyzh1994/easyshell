@@ -8,7 +8,7 @@ import cn.oyzh.easyshell.dameng.query.ShellDamengQueryResult;
 import cn.oyzh.easyshell.query.oracle.ShellOracleQueryResult;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryResult;
 import cn.oyzh.easyshell.query.mongo.ShellMongoQueryResult;
-import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryResult;
+import cn.oyzh.easyshell.mariadb.query.ShellMariadbQueryResult;
 import cn.oyzh.easyshell.mysql.query.ShellMysqlQueryResult;
 import cn.oyzh.easyshell.query.sqlite.ShellSQLiteExecuteResult;
 import cn.oyzh.fx.db.column.DBColumn;

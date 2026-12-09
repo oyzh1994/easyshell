@@ -25,7 +25,7 @@ import cn.oyzh.easyshell.util.ShellViewFactory;
 import cn.oyzh.easyshell.dameng.util.ShellDamengColumnUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
-import cn.oyzh.easyshell.util.mariadb.ShellMariadbColumnUtil;
+import cn.oyzh.easyshell.mariadb.util.ShellMariadbColumnUtil;
 import cn.oyzh.easyshell.util.mongo.ShellMongoColumnUtil;
 import cn.oyzh.easyshell.mysql.util.ShellMysqlColumnUtil;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;

@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
 import cn.oyzh.easyshell.mariadb.generator.table.MariadbTableAlertSqlGenerator;
 import cn.oyzh.easyshell.mariadb.generator.table.MariadbTableCreateSqlGenerator;
 import cn.oyzh.easyshell.mariadb.object.MariadbTable;
-import cn.oyzh.easyshell.util.mariadb.ShellMariadbColumnUtil;
+import cn.oyzh.easyshell.mariadb.util.ShellMariadbColumnUtil;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -118,9 +118,9 @@ public class MariadbGeneratedColumnTest {
     @Test
     public void designUiContainsGeneratedColumnControls() throws Exception {
         String fxml = Files.readString(Path.of(
-                "src/main/resources/tabs/mariadb/table/shellMariadbTableColumnExtra.fxml"));
+                "src/main/resources/mariadb/tabs/table/shellMariadbTableColumnExtra.fxml"));
         String controller = Files.readString(Path.of(
-                "src/main/java/cn/oyzh/easyshell/tabs/mariadb/table/ShellMariadbTableColumnExtraController.java"));
+                "src/main/java/cn/oyzh/easyshell/mariadb/tabs/table/ShellMariadbTableColumnExtraController.java"));
 
         assertTrue(fxml.contains("fx:id=\"columnKind\""));
         assertTrue(fxml.contains("fx:id=\"generatedExpression\""));

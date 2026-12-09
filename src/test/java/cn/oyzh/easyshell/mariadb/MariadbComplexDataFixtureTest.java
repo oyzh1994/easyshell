@@ -11,7 +11,7 @@ import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
 import cn.oyzh.easyshell.mariadb.object.MariadbDatabase;
 import cn.oyzh.easyshell.mariadb.object.MariadbRecord;
 import cn.oyzh.easyshell.mariadb.object.MariadbRecordPrimaryKey;
-import cn.oyzh.easyshell.util.mariadb.ShellMariadbColumnUtil;
+import cn.oyzh.easyshell.mariadb.util.ShellMariadbColumnUtil;
 import org.junit.Assume;
 import org.junit.BeforeClass;
 import org.junit.Test;

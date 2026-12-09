@@ -1,10 +1,10 @@
 package cn.oyzh.easyshell.mariadb;
 
-import cn.oyzh.easyshell.data.mariadb.ShellMariadbDataImportHelper;
+import cn.oyzh.easyshell.mariadb.data.ShellMariadbDataImportHelper;
 import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.mariadb.object.MariadbRecord;
-import cn.oyzh.easyshell.util.mariadb.ShellMariadbColumnUtil;
+import cn.oyzh.easyshell.mariadb.util.ShellMariadbColumnUtil;
 import cn.oyzh.easyshell.util.db.ShellDBSetValueUtil;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
 import org.junit.Before;
@@ -131,7 +131,7 @@ public class MariadbComplexDataUnitTest {
                 ShellDBSetValueUtil.joinValues(List.of("red", "green", "blue")));
 
         String nodeUtil = Files.readString(Path.of(
-                "src/main/java/cn/oyzh/easyshell/util/mariadb/ShellMariadbNodeUtil.java"));
+                "src/main/java/cn/oyzh/easyshell/mariadb/util/ShellMariadbNodeUtil.java"));
         assertTrue(nodeUtil.contains("column.isSetType()"));
         assertTrue(nodeUtil.contains("new ShellDBSetTextFiled(column.getValueList())"));
     }

@@ -200,8 +200,8 @@ public class ShellDriverFxmlTest {
         List<String> jdbc = List.of(
                 "/mysql/fxml/connect/shellAddMysqlConnect.fxml",
                 "/mysql/fxml/connect/shellUpdateMysqlConnect.fxml",
-                "/fxml/connect/mariadb/shellAddMariadbConnect.fxml",
-                "/fxml/connect/mariadb/shellUpdateMariadbConnect.fxml",
+                "/mariadb/fxml/connect/shellAddMariadbConnect.fxml",
+                "/mariadb/fxml/connect/shellUpdateMariadbConnect.fxml",
                 "/fxml/connect/oracle/shellAddOracleConnect.fxml",
                 "/fxml/connect/oracle/shellUpdateOracleConnect.fxml",
                 "/dameng/fxml/connect/shellAddDamengConnect.fxml",

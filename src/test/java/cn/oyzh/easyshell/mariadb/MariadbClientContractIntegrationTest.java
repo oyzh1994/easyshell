@@ -14,7 +14,7 @@ import cn.oyzh.easyshell.mariadb.object.MariadbRoutineParam;
 import cn.oyzh.easyshell.mariadb.object.MariadbTable;
 import cn.oyzh.easyshell.mariadb.object.MariadbTrigger;
 import cn.oyzh.easyshell.mariadb.object.MariadbView;
-import cn.oyzh.easyshell.util.mariadb.ShellMariadbColumnUtil;
+import cn.oyzh.easyshell.mariadb.util.ShellMariadbColumnUtil;
 import cn.oyzh.fx.db.event.DBEvent;
 import cn.oyzh.fx.db.index.DBIndexBase;
 import cn.oyzh.fx.db.index.DBIndex;

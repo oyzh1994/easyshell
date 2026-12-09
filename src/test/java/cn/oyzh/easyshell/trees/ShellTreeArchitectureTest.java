@@ -629,7 +629,7 @@ public class ShellTreeArchitectureTest {
                 "src/main/java/cn/oyzh/easyshell/trees/postgresql/schema/ShellPostgresqlSchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/sqlserver/schema/ShellSqlServerSchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/mysql/trees/database/ShellMysqlDatabaseTreeItem.java",
-                "src/main/java/cn/oyzh/easyshell/trees/mariadb/database/ShellMariadbDatabaseTreeItem.java");
+                "src/main/java/cn/oyzh/easyshell/mariadb/trees/database/ShellMariadbDatabaseTreeItem.java");
         int checked = 0;
         for (String file : dialectScopeNodes) {
             Path path = Path.of(file);
@@ -726,7 +726,7 @@ public class ShellTreeArchitectureTest {
                 "src/main/java/cn/oyzh/easyshell/trees/postgresql/schema/ShellPostgresqlSchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/sqlserver/schema/ShellSqlServerSchemaTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/mysql/trees/database/ShellMysqlDatabaseTreeItem.java",
-                "src/main/java/cn/oyzh/easyshell/trees/mariadb/database/ShellMariadbDatabaseTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/mariadb/trees/database/ShellMariadbDatabaseTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/postgresql/database/ShellPostgresqlDatabaseTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/sqlserver/database/ShellSqlServerDatabaseTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/db2/database/ShellDb2DatabaseTreeItem.java");
@@ -784,7 +784,7 @@ public class ShellTreeArchitectureTest {
         int checked = 0;
         for (String file : List.of(
                 "src/main/java/cn/oyzh/easyshell/mysql/trees/root/ShellMysqlRootTreeItem.java",
-                "src/main/java/cn/oyzh/easyshell/trees/mariadb/root/ShellMariadbRootTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/mariadb/trees/root/ShellMariadbRootTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/postgresql/root/ShellPostgresqlRootTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/sqlserver/root/ShellSqlServerRootTreeItem.java",
                 "src/main/java/cn/oyzh/easyshell/trees/db2/root/ShellDb2RootTreeItem.java")) {
@@ -1382,7 +1382,7 @@ public class ShellTreeArchitectureTest {
     }
 
     private static Path dialectDir(String layer, String dialect, String... more) {
-        Path base = ("mysql".equals(dialect) || "dameng".equals(dialect))
+        Path base = ("mysql".equals(dialect) || "dameng".equals(dialect) || "mariadb".equals(dialect))
                 ? Path.of("src/main/java/cn/oyzh/easyshell", dialect, layer)
                 : Path.of("src/main/java/cn/oyzh/easyshell", layer, dialect);
         Path result = base;

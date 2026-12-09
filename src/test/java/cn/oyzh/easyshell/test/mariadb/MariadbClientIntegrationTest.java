@@ -14,7 +14,7 @@ import cn.oyzh.easyshell.mariadb.object.MariadbRecordPrimaryKey;
 import cn.oyzh.easyshell.mariadb.object.MariadbRoutineParam;
 import cn.oyzh.easyshell.mariadb.object.MariadbTable;
 import cn.oyzh.easyshell.mariadb.object.MariadbView;
-import cn.oyzh.easyshell.query.mariadb.ShellMariadbExecuteResult;
+import cn.oyzh.easyshell.mariadb.query.ShellMariadbExecuteResult;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBEventCreateParam;
