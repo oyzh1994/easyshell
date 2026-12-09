@@ -444,6 +444,7 @@ public class ShellMariadbFunctionDesignTabController extends RichTabController {
     private void addParam() {
         try {
             MariadbRoutineParam param = new MariadbRoutineParam();
+            param.setFunctionParam(true);
             param.setCreated(true);
             this.paramTable.addItem(param);
             this.paramTable.selectLast();
@@ -614,6 +615,7 @@ public class ShellMariadbFunctionDesignTabController extends RichTabController {
      */
     private void initParamTable() {
         for (MariadbRoutineParam index : this.paramTable.itemList()) {
+            index.setFunctionParam(true);
             index.setDbClient(this.dbItem.client());
         }
     }

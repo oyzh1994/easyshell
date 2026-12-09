@@ -3,6 +3,8 @@ package cn.oyzh.easyshell.trees.db.object;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTypesTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBTypeTreeItemValue;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.info.ShellInfoType;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
 import cn.oyzh.easyshell.event.db.type.ShellDBTypeEventUtil;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
@@ -105,7 +107,7 @@ public class ShellDBTypeTreeItem extends RichTreeItem<ShellDBTypeTreeItemValue> 
         items.add(MenuItemHelper.deleteType(this::delete));
         items.add(MenuItemHelper.separator());
         items.add(MenuItemHelper.cloneType(this::cloneType));
-        items.add(MenuItemHelper.refreshData(this::refreshType));
+        items.add(MenuItemHelper.typeInfo(this::showInfo));
         return items;
     }
 
@@ -117,10 +119,29 @@ public class ShellDBTypeTreeItem extends RichTreeItem<ShellDBTypeTreeItemValue> 
     }
 
     /**
-     * 刷新类型
+     * 查看类型信息
      */
-    private void refreshType() {
-        this.target.reloadTypes();
+    public void showInfo() {
+        ShellInfoViewFactory.typeInfo(this::loadTypeInfo);
+    }
+
+    /**
+     * 加载类型信息数据
+     *
+     * @return 类型信息数据
+     */
+    private ShellInfoType loadTypeInfo() {
+        String createDefinition = this.value.getCreateDefinition();
+        if (StringUtil.isBlank(createDefinition)) {
+            createDefinition = this.target.showCreateType(this.typeName());
+        }
+        List<String> dependencies = this.value.getDependencies();
+        return ShellInfoType.of(this.target.getDialect(), this.typeName())
+                .objectType(this.objectType())
+                .definition(createDefinition)
+                .bodyDefinition(this.value.getBodyDefinition())
+                .dependencies(dependencies == null || dependencies.isEmpty() ? null : String.join("\n", dependencies))
+                .createDefinition(createDefinition);
     }
 
     @Override

@@ -14,7 +14,9 @@ import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
 import cn.oyzh.easyshell.trees.postgresql.root.ShellPostgresqlRootTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.easyshell.util.db.ShellDBDatabaseInfoUtil;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlViewFactory;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.DatabaseSVGGlyph;
@@ -65,6 +67,13 @@ public class ShellPostgresqlDatabaseTreeItem extends ShellDBTreeItem<ShellDBScop
      */
     public PostgresqlDatabase value() {
         return this.value;
+    }
+
+    /**
+     * 查看数据库信息
+     */
+    public void showInfo() {
+        ShellInfoViewFactory.databaseInfo(() -> ShellDBDatabaseInfoUtil.of(this.getDialect(), this.scopeName(), this.value));
     }
 
     @Override
@@ -323,6 +332,7 @@ public class ShellPostgresqlDatabaseTreeItem extends ShellDBTreeItem<ShellDBScop
         items.add(MenuItemHelper.reloadDatabase(this::reloadSchema));
         items.add(MenuItemManager.getSeparatorMenuItem());
         items.add(MenuItemHelper.editDatabase(this::editDB));
+        items.add(MenuItemHelper.databaseInfo(this::showInfo));
         items.add(MenuItemHelper.deleteDatabase(this::delete));
         items.add(MenuItemManager.getSeparatorMenuItem());
         // 三级结构（库-模式-对象）整库转储/传输必须先选模式，入口以禁用态提供

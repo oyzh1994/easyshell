@@ -4,6 +4,8 @@ import cn.oyzh.common.thread.Task;
 import cn.oyzh.common.thread.TaskBuilder;
 import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
+import cn.oyzh.easyshell.db.info.ShellInfoDatabase;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
 import cn.oyzh.easyshell.event.db.database.ShellDBDatabaseEventUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
@@ -13,8 +15,10 @@ import cn.oyzh.easyshell.trees.db.group.ShellDBProceduresTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTriggersTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.easyshell.util.db.ShellDBDatabaseInfoUtil;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.trigger.DBTrigger;
@@ -202,6 +206,23 @@ public abstract class ShellDBDatabaseTreeItem<V extends RichTreeItemValue, T ext
     public abstract void editDB();
 
     /**
+     * 查看数据库信息
+     */
+    public void showInfo() {
+        ShellInfoViewFactory.databaseInfo(this::loadDatabaseInfo);
+    }
+
+    /**
+     * 加载数据库信息数据
+     *
+     * @return 数据库信息数据
+     */
+    protected ShellInfoDatabase loadDatabaseInfo() {
+        DBObject object = this.value instanceof DBObject db ? db : null;
+        return ShellDBDatabaseInfoUtil.of(this.getDialect(), this.scopeName(), object);
+    }
+
+    /**
      * 转储
      * <p>
      * 默认转储整个数据库，方言无差异时无需覆写。
@@ -245,6 +266,7 @@ public abstract class ShellDBDatabaseTreeItem<V extends RichTreeItemValue, T ext
             items.add(MenuItemHelper.closeDatabase(this::closeDB));
         }
         items.add(MenuItemHelper.editDatabase(this::editDB));
+        items.add(MenuItemHelper.databaseInfo(this::showInfo));
         items.add(MenuItemHelper.deleteDatabase(this::delete));
         items.add(MenuItemManager.getSeparatorMenuItem());
         items.add(this.wholeDatabaseDumpMenuItem(this::dump));

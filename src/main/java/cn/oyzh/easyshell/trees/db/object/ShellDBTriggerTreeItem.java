@@ -3,6 +3,8 @@ package cn.oyzh.easyshell.trees.db.object;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTriggersTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBTriggerTreeItemValue;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.info.ShellInfoTrigger;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
 import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerEventUtil;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
@@ -107,7 +109,7 @@ public class ShellDBTriggerTreeItem extends RichTreeItem<ShellDBTriggerTreeItemV
         items.add(MenuItemHelper.deleteTrigger(this::delete));
         items.add(MenuItemHelper.separator());
         items.add(MenuItemHelper.cloneTrigger(this::cloneTrigger));
-        items.add(MenuItemHelper.refreshData(this::refreshTrigger));
+        items.add(MenuItemHelper.triggerInfo(this::showInfo));
         return items;
     }
 
@@ -119,10 +121,28 @@ public class ShellDBTriggerTreeItem extends RichTreeItem<ShellDBTriggerTreeItemV
     }
 
     /**
-     * 刷新触发器
+     * 查看触发器信息
      */
-    private void refreshTrigger() {
-        this.target.reloadTriggers();
+    public void showInfo() {
+        ShellInfoViewFactory.triggerInfo(this::loadTriggerInfo);
+    }
+
+    /**
+     * 加载触发器信息数据
+     *
+     * @return 触发器信息数据
+     */
+    private ShellInfoTrigger loadTriggerInfo() {
+        String definition = this.value.getDefinition();
+        String createDefinition = this.target.triggerDefinition(this.value);
+        if (StringUtil.isBlank(definition)) {
+            definition = createDefinition;
+        }
+        return ShellInfoTrigger.of(this.target.getDialect(), this.triggerName())
+                .tableName(this.tableName())
+                .policy(this.value.getPolicy())
+                .definition(definition)
+                .createDefinition(createDefinition);
     }
 
     @Override

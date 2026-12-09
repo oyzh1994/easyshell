@@ -40,6 +40,7 @@ import cn.oyzh.easyshell.mysql.object.MysqlView;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlExecuteResult;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlExplainResult;
 import cn.oyzh.easyshell.util.db.ShellDBProxyTunnel;
+import cn.oyzh.easyshell.util.db.ShellRoutineCharacteristicUtil;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlDataUtil;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlUtil;
 import cn.oyzh.fx.db.DBClient;
@@ -2472,6 +2473,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             String sql = """
                     SELECT
                         `SECURITY_TYPE`,
+                        `IS_DETERMINISTIC`,
                         `SQL_DATA_ACCESS`,
                         `ROUTINE_DEFINITION`
                     FROM
@@ -2501,6 +2503,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 String securityType = resultSet.getString("SECURITY_TYPE");
                 String definition = resultSet.getString("ROUTINE_DEFINITION");
                 String sqlDataAccess = resultSet.getString("SQL_DATA_ACCESS");
+                String isDeterministic = resultSet.getString("IS_DETERMINISTIC");
                 if (entry.isFull()) {
                     @SuppressWarnings("unchecked")
                     List<MysqlRoutineParam> params =
@@ -2512,7 +2515,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 function.setDbName(dbName);
                 function.setDefinition(definition);
                 function.setSecurityType(securityType);
-                function.setCharacteristic(sqlDataAccess);
+                function.setCharacteristic(ShellRoutineCharacteristicUtil.fromMetadata(sqlDataAccess, isDeterministic));
             }
             // 关闭连接和释放资源
             IOUtil.close(resultSet);
@@ -2537,6 +2540,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                     SELECT
                         `ROUTINE_NAME`,
                         `SECURITY_TYPE`,
+                        `IS_DETERMINISTIC`,
                         `SQL_DATA_ACCESS`,
                         `ROUTINE_DEFINITION`
                     FROM
@@ -2567,6 +2571,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 String securityType = resultSet.getString("SECURITY_TYPE");
                 String definition = resultSet.getString("ROUTINE_DEFINITION");
                 String sqlDataAccess = resultSet.getString("SQL_DATA_ACCESS");
+                String isDeterministic = resultSet.getString("IS_DETERMINISTIC");
                 if (entry.isFull()) {
                     @SuppressWarnings("unchecked")
                     List<MysqlRoutineParam> params =
@@ -2579,7 +2584,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 function.setDbName(dbName);
                 function.setDefinition(definition);
                 function.setSecurityType(securityType);
-                function.setCharacteristic(sqlDataAccess);
+                function.setCharacteristic(ShellRoutineCharacteristicUtil.fromMetadata(sqlDataAccess, isDeterministic));
                 list.add(function);
             }
             // 关闭连接和释放资源
@@ -2600,6 +2605,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             String sql = """
                     SELECT
                         `SECURITY_TYPE`,
+                        `IS_DETERMINISTIC`,
                         `SQL_DATA_ACCESS`,
                         `ROUTINE_DEFINITION`
                     FROM
@@ -2629,6 +2635,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 String securityType = resultSet.getString("SECURITY_TYPE");
                 String definition = resultSet.getString("ROUTINE_DEFINITION");
                 String sqlDataAccess = resultSet.getString("SQL_DATA_ACCESS");
+                String isDeterministic = resultSet.getString("IS_DETERMINISTIC");
                 procedure.setDbName(dbName);
                 if (param.isFull()) {
                     @SuppressWarnings("unchecked")
@@ -2640,7 +2647,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 }
                 procedure.setDefinition(definition);
                 procedure.setSecurityType(securityType);
-                procedure.setCharacteristic(sqlDataAccess);
+                procedure.setCharacteristic(ShellRoutineCharacteristicUtil.fromMetadata(sqlDataAccess, isDeterministic));
             }
             // 关闭连接和释放资源
             IOUtil.close(resultSet);
@@ -2666,6 +2673,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                     SELECT
                         `ROUTINE_NAME`,
                         `SECURITY_TYPE`,
+                        `IS_DETERMINISTIC`,
                         `SQL_DATA_ACCESS`,
                         `ROUTINE_DEFINITION`
                     FROM
@@ -2696,6 +2704,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 String securityType = resultSet.getString("SECURITY_TYPE");
                 String definition = resultSet.getString("ROUTINE_DEFINITION");
                 String sqlDataAccess = resultSet.getString("SQL_DATA_ACCESS");
+                String isDeterministic = resultSet.getString("IS_DETERMINISTIC");
                 if (param.isFull()) {
                     @SuppressWarnings("unchecked")
                     List<MysqlRoutineParam> params =
@@ -2708,7 +2717,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 procedure.setDbName(dbName);
                 procedure.setDefinition(definition);
                 procedure.setSecurityType(securityType);
-                procedure.setCharacteristic(sqlDataAccess);
+                procedure.setCharacteristic(ShellRoutineCharacteristicUtil.fromMetadata(sqlDataAccess, isDeterministic));
                 list.add(procedure);
             }
             // 关闭连接和释放资源

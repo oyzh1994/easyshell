@@ -52,6 +52,7 @@ import java.util.Locale;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import cn.oyzh.fx.db.param.DBCloneParam;
 import cn.oyzh.fx.db.param.DBObjectParam;
@@ -249,7 +250,14 @@ public class MysqlClientContractIntegrationTest {
         functionParam.setFunction(function);
         client.createFunction(functionParam);
 
-        assertNotNull(client.selectFunction(new DBFunctionSelectParam(DATABASE, null, "contract_function")));
+        // 信息页要展示 DDL：普通查询不带创建定义，full 参数才读取 SHOW CREATE FUNCTION
+        MysqlFunction plainFunction = client.selectFunction(new DBFunctionSelectParam(DATABASE, null, "contract_function"));
+        assertNotNull(plainFunction);
+        assertNull(plainFunction.getCreateDefinition());
+        MysqlFunction fullFunction = client.selectFunction(client.functionParam(DATABASE, null, "contract_function"));
+        assertNotNull(fullFunction);
+        assertTrue(fullFunction.getCreateDefinition(), fullFunction.getCreateDefinition().toUpperCase(Locale.ROOT).contains("CREATE DEFINER"));
+        assertTrue(fullFunction.getCreateDefinition().toUpperCase(Locale.ROOT).contains("FUNCTION"));
         assertFalse(client.selectFunctions(DATABASE, null).isEmpty());
         assertTrue(client.functionSize(DATABASE, null) >= 1);
         String ddl = client.showCreateFunction(client.function(DATABASE, null, "contract_function"));
@@ -265,7 +273,14 @@ public class MysqlClientContractIntegrationTest {
         procedureParam.setProcedure(procedure);
         client.createProcedure(procedureParam);
 
-        assertNotNull(client.selectProcedure(new DBProcedureSelectParam(DATABASE, null, "contract_procedure")));
+        // 信息页要展示 DDL：普通查询不带创建定义，full 参数才读取 SHOW CREATE PROCEDURE
+        MysqlProcedure plainProcedure = client.selectProcedure(new DBProcedureSelectParam(DATABASE, null, "contract_procedure"));
+        assertNotNull(plainProcedure);
+        assertNull(plainProcedure.getCreateDefinition());
+        MysqlProcedure fullProcedure = client.selectProcedure(client.procedureParam(DATABASE, null, "contract_procedure"));
+        assertNotNull(fullProcedure);
+        assertTrue(fullProcedure.getCreateDefinition(), fullProcedure.getCreateDefinition().toUpperCase(Locale.ROOT).contains("CREATE DEFINER"));
+        assertTrue(fullProcedure.getCreateDefinition().toUpperCase(Locale.ROOT).contains("PROCEDURE"));
         assertFalse(client.selectProcedures(DATABASE, null).isEmpty());
         assertTrue(client.procedureSize(DATABASE, null) >= 1);
         assertNotNull(client.listProcedureParam(new DBRoutineParamSelectParam(DATABASE, null, "contract_procedure", "PROCEDURE")));

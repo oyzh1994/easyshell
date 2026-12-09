@@ -40,6 +40,7 @@ import cn.oyzh.easyshell.mariadb.object.MariadbView;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbExecuteResult;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbExplainResult;
 import cn.oyzh.easyshell.util.db.ShellDBProxyTunnel;
+import cn.oyzh.easyshell.util.db.ShellRoutineCharacteristicUtil;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbDataUtil;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbUtil;
 import cn.oyzh.fx.db.DBClient;
@@ -2462,6 +2463,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             String sql = """
                     SELECT
                         `SECURITY_TYPE`,
+                        `IS_DETERMINISTIC`,
                         `SQL_DATA_ACCESS`,
                         `ROUTINE_DEFINITION`
                     FROM
@@ -2491,6 +2493,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                 String securityType = resultSet.getString("SECURITY_TYPE");
                 String definition = resultSet.getString("ROUTINE_DEFINITION");
                 String sqlDataAccess = resultSet.getString("SQL_DATA_ACCESS");
+                String isDeterministic = resultSet.getString("IS_DETERMINISTIC");
                 if (entry.isFull()) {
                     List<MariadbRoutineParam> params = (List<MariadbRoutineParam>) this.listFunctionParam(new DBRoutineParamSelectParam(dbName, null, functionName, "FUNCTION"));
                     function.setParams(params);
@@ -2500,7 +2503,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                 function.setDbName(dbName);
                 function.setDefinition(definition);
                 function.setSecurityType(securityType);
-                function.setCharacteristic(sqlDataAccess);
+                function.setCharacteristic(ShellRoutineCharacteristicUtil.fromMetadata(sqlDataAccess, isDeterministic));
             }
             // 关闭连接和释放资源
             IOUtil.close(resultSet);
@@ -2525,6 +2528,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                     SELECT
                         `ROUTINE_NAME`,
                         `SECURITY_TYPE`,
+                        `IS_DETERMINISTIC`,
                         `SQL_DATA_ACCESS`,
                         `ROUTINE_DEFINITION`
                     FROM
@@ -2555,6 +2559,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                 String securityType = resultSet.getString("SECURITY_TYPE");
                 String definition = resultSet.getString("ROUTINE_DEFINITION");
                 String sqlDataAccess = resultSet.getString("SQL_DATA_ACCESS");
+                String isDeterministic = resultSet.getString("IS_DETERMINISTIC");
                 if (entry.isFull()) {
                     List<MariadbRoutineParam> params = (List<MariadbRoutineParam>) this.listFunctionParam(new DBRoutineParamSelectParam(dbName, null, name, "FUNCTION"));
                     function.setParams(params);
@@ -2565,7 +2570,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                 function.setDbName(dbName);
                 function.setDefinition(definition);
                 function.setSecurityType(securityType);
-                function.setCharacteristic(sqlDataAccess);
+                function.setCharacteristic(ShellRoutineCharacteristicUtil.fromMetadata(sqlDataAccess, isDeterministic));
                 list.add(function);
             }
             // 关闭连接和释放资源
@@ -2586,6 +2591,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             String sql = """
                     SELECT
                         `SECURITY_TYPE`,
+                        `IS_DETERMINISTIC`,
                         `SQL_DATA_ACCESS`,
                         `ROUTINE_DEFINITION`
                     FROM
@@ -2615,6 +2621,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                 String securityType = resultSet.getString("SECURITY_TYPE");
                 String definition = resultSet.getString("ROUTINE_DEFINITION");
                 String sqlDataAccess = resultSet.getString("SQL_DATA_ACCESS");
+                String isDeterministic = resultSet.getString("IS_DETERMINISTIC");
                 procedure.setDbName(dbName);
                 if (param.isFull()) {
                     List<MariadbRoutineParam> params = (List<MariadbRoutineParam>) this.listProcedureParam(new DBRoutineParamSelectParam(dbName, null, procedureName, "PROCEDURE"));
@@ -2624,7 +2631,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                 }
                 procedure.setDefinition(definition);
                 procedure.setSecurityType(securityType);
-                procedure.setCharacteristic(sqlDataAccess);
+                procedure.setCharacteristic(ShellRoutineCharacteristicUtil.fromMetadata(sqlDataAccess, isDeterministic));
             }
             // 关闭连接和释放资源
             IOUtil.close(resultSet);
@@ -2650,6 +2657,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                     SELECT
                         `ROUTINE_NAME`,
                         `SECURITY_TYPE`,
+                        `IS_DETERMINISTIC`,
                         `SQL_DATA_ACCESS`,
                         `ROUTINE_DEFINITION`
                     FROM
@@ -2680,6 +2688,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                 String securityType = resultSet.getString("SECURITY_TYPE");
                 String definition = resultSet.getString("ROUTINE_DEFINITION");
                 String sqlDataAccess = resultSet.getString("SQL_DATA_ACCESS");
+                String isDeterministic = resultSet.getString("IS_DETERMINISTIC");
                 if (param.isFull()) {
                     List<MariadbRoutineParam> params = (List<MariadbRoutineParam>) this.listProcedureParam(new DBRoutineParamSelectParam(dbName, null, name, "PROCEDURE"));
                     procedure.setParams(params);
@@ -2690,7 +2699,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                 procedure.setDbName(dbName);
                 procedure.setDefinition(definition);
                 procedure.setSecurityType(securityType);
-                procedure.setCharacteristic(sqlDataAccess);
+                procedure.setCharacteristic(ShellRoutineCharacteristicUtil.fromMetadata(sqlDataAccess, isDeterministic));
                 list.add(procedure);
             }
             // 关闭连接和释放资源

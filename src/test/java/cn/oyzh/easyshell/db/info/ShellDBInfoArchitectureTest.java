@@ -1,10 +1,14 @@
 package cn.oyzh.easyshell.db.info;
 
+import cn.oyzh.easyshell.controller.db.info.ShellDBDatabaseInfoController;
 import cn.oyzh.easyshell.controller.db.info.ShellDBEventInfoController;
 import cn.oyzh.easyshell.controller.db.info.ShellDBFunctionInfoController;
+import cn.oyzh.easyshell.controller.db.info.ShellDBIndexInfoController;
 import cn.oyzh.easyshell.controller.db.info.ShellDBProcedureInfoController;
 import cn.oyzh.easyshell.controller.db.info.ShellDBSequenceInfoController;
 import cn.oyzh.easyshell.controller.db.info.ShellDBTableInfoController;
+import cn.oyzh.easyshell.controller.db.info.ShellDBTriggerInfoController;
+import cn.oyzh.easyshell.controller.db.info.ShellDBTypeInfoController;
 import cn.oyzh.easyshell.controller.db.info.ShellDBViewInfoController;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.plus.controller.StageController;
@@ -55,6 +59,10 @@ public class ShellDBInfoArchitectureTest {
     private static final Map<String, Class<?>> INFO_PAGES = new LinkedHashMap<>();
 
     static {
+        INFO_PAGES.put("/fxml/db/info/shellDBDatabaseInfo.fxml", ShellDBDatabaseInfoController.class);
+        INFO_PAGES.put("/fxml/db/info/shellDBIndexInfo.fxml", ShellDBIndexInfoController.class);
+        INFO_PAGES.put("/fxml/db/info/shellDBTriggerInfo.fxml", ShellDBTriggerInfoController.class);
+        INFO_PAGES.put("/fxml/db/info/shellDBTypeInfo.fxml", ShellDBTypeInfoController.class);
         INFO_PAGES.put("/fxml/db/info/shellDBTableInfo.fxml", ShellDBTableInfoController.class);
         INFO_PAGES.put("/fxml/db/info/shellDBViewInfo.fxml", ShellDBViewInfoController.class);
         INFO_PAGES.put("/fxml/db/info/shellDBFunctionInfo.fxml", ShellDBFunctionInfoController.class);
@@ -190,6 +198,10 @@ public class ShellDBInfoArchitectureTest {
     @Test
     public void infoEntriesAreRoutedByCommonFactory() throws Exception {
         Map<String, Class<?>> methods = Map.of(
+                "databaseInfo", ShellInfoDatabase.class,
+                "indexInfo", ShellInfoIndex.class,
+                "triggerInfo", ShellInfoTrigger.class,
+                "typeInfo", ShellInfoType.class,
                 "tableInfo", ShellInfoTable.class,
                 "viewInfo", ShellInfoDefinition.class,
                 "functionInfo", ShellInfoDefinition.class,
@@ -345,6 +357,102 @@ public class ShellDBInfoArchitectureTest {
     }
 
     /**
+     * 新增四类信息数据覆盖各自字段
+     */
+    @Test
+    public void extraInfoDataShapesAreComplete() {
+        ShellInfoDatabase database = ShellInfoDatabase.of(DBDialect.MYSQL, "demo")
+                .charset("utf8mb4")
+                .collation("utf8mb4_general_ci")
+                .owner("root")
+                .encoding("UTF-8")
+                .version("9.4")
+                .filePath("/data/demo")
+                .size("1024")
+                .user("root")
+                .schema("public")
+                .product("MySQL")
+                .details("pageSize: 4096")
+                .comment("demo db")
+                .createDefinition("CREATE DATABASE demo");
+        assertEquals("demo", database.getName());
+        assertEquals(DBDialect.MYSQL, database.getDialect());
+        assertTrue(database.hasCharset());
+        assertTrue(database.hasCollation());
+        assertTrue(database.hasOwner());
+        assertTrue(database.hasEncoding());
+        assertTrue(database.hasVersion());
+        assertTrue(database.hasFilePath());
+        assertTrue(database.hasSize());
+        assertTrue(database.hasUser());
+        assertTrue(database.hasSchema());
+        assertTrue(database.hasProduct());
+        assertTrue(database.hasDetails());
+        assertTrue(database.hasComment());
+        assertTrue(database.hasCreateDefinition());
+
+        ShellInfoIndex index = ShellInfoIndex.of(DBDialect.POSTGRESQL, "idx_t_id")
+                .tableName("t")
+                .type("UNIQUE BTREE")
+                .method("btree")
+                .columns("id")
+                .comment("primary lookup")
+                .createDefinition("CREATE UNIQUE INDEX idx_t_id ON t (id)");
+        assertEquals("idx_t_id", index.getName());
+        assertTrue(index.hasTableName());
+        assertTrue(index.hasType());
+        assertTrue(index.hasMethod());
+        assertTrue(index.hasColumns());
+        assertTrue(index.hasComment());
+        assertTrue(index.hasCreateDefinition());
+
+        ShellInfoTrigger trigger = ShellInfoTrigger.of(DBDialect.ORACLE, "trg_t")
+                .tableName("t")
+                .policy("BEFORE INSERT")
+                .definition("BEGIN NULL; END;")
+                .createDefinition("CREATE TRIGGER trg_t BEFORE INSERT ON t");
+        assertEquals("trg_t", trigger.getName());
+        assertTrue(trigger.hasTableName());
+        assertTrue(trigger.hasPolicy());
+        assertTrue(trigger.hasDefinition());
+        assertTrue(trigger.hasCreateDefinition());
+
+        ShellInfoType type = ShellInfoType.of(DBDialect.POSTGRESQL, "status")
+                .objectType("ENUM")
+                .definition("CREATE TYPE status AS ENUM ('ON', 'OFF')")
+                .bodyDefinition("CREATE TYPE BODY status")
+                .dependencies("schema.flag")
+                .createDefinition("CREATE TYPE status AS ENUM ('ON', 'OFF')");
+        assertEquals("status", type.getName());
+        assertTrue(type.hasObjectType());
+        assertTrue(type.hasDefinition());
+        assertTrue(type.hasBodyDefinition());
+        assertTrue(type.hasDependencies());
+        assertTrue(type.hasCreateDefinition());
+    }
+
+    /**
+     * 四类树节点统一通过公共工厂打开信息页
+     */
+    @Test
+    public void extraTreeItemsRouteToCommonFactory() throws Exception {
+        Map<String, String> entries = Map.of(
+                "ShellDBIndexTreeItem.java", "MenuItemHelper.indexInfo(this::showInfo)",
+                "ShellDBTriggerTreeItem.java", "MenuItemHelper.triggerInfo(this::showInfo)",
+                "ShellDBTypeTreeItem.java", "MenuItemHelper.typeInfo(this::showInfo)",
+                "ShellDBDatabaseTreeItem.java", "MenuItemHelper.databaseInfo(this::showInfo)");
+        for (Map.Entry<String, String> entry : entries.entrySet()) {
+            Path file = Path.of("src/main/java/cn/oyzh/easyshell/trees/db/object", entry.getKey());
+            if (!Files.exists(file)) {
+                file = Path.of("src/main/java/cn/oyzh/easyshell/trees/db/scope", entry.getKey());
+            }
+            String content = Files.readString(file);
+            assertTrue(entry.getKey(), content.contains(entry.getValue()));
+            assertTrue(entry.getKey(), content.contains("ShellInfoViewFactory."));
+        }
+    }
+
+    /**
      * 不存在定义、注释与 DDL 时不产生空白区域
      */
     @Test
@@ -367,6 +475,24 @@ public class ShellDBInfoArchitectureTest {
         assertFalse(sequence.hasCurrentVal());
         assertFalse(sequence.hasIncrementBy());
         assertFalse(sequence.hasCreateDefinition());
+    }
+
+    /**
+     * 函数/过程信息页必须走 full 查询参数，否则 DDL 页签拿不到 SHOW CREATE 结果
+     */
+    @Test
+    public void routineInfoLoadersRequestFullDdl() throws Exception {
+        String function = Files.readString(Path.of(
+                "src/main/java/cn/oyzh/easyshell/trees/db/object/ShellDBFunctionTreeItem.java"));
+        assertTrue(function, function.contains("this.client().functionParam("));
+        assertFalse(function, function.contains(
+                "new DBFunctionSelectParam(this.dbName(), this.schema(), this.functionName())"));
+
+        String procedure = Files.readString(Path.of(
+                "src/main/java/cn/oyzh/easyshell/trees/db/object/ShellDBProcedureTreeItem.java"));
+        assertTrue(procedure, procedure.contains("this.client().procedureParam("));
+        assertFalse(procedure, procedure.contains(
+                "new DBProcedureSelectParam(this.dbName(), this.schema(), this.procedureName())"));
     }
 
     /**

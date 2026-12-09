@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.fx.mysql.routine;
 import java.util.Locale;
 
+import cn.oyzh.easyshell.util.db.ShellRoutineCharacteristicUtil;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 
 /**
@@ -12,14 +13,7 @@ import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 public class ShellMysqlCharacteristicCombobox extends FXComboBox<String> {
 
     {
-        this.addItem("LANGUAGE SQL");
-        this.addItem("CONTAINS SQL");
-        this.addItem("DETERMINISTIC");
-        this.addItem("NO SQL");
-        this.addItem("READS SQL DATA");
-        this.addItem("MODIFIES SQL DATA");
-        this.addItem("SQL SECURITY DEFINER");
-        this.addItem("SQL SECURITY INVOKER");
+        ShellRoutineCharacteristicUtil.ITEMS.forEach(this::addItem);
     }
 
     @Override

@@ -444,6 +444,7 @@ public class ShellMysqlFunctionDesignTabController extends RichTabController {
     private void addParam() {
         try {
             MysqlRoutineParam param = new MysqlRoutineParam();
+            param.setFunctionParam(true);
             param.setCreated(true);
             this.paramTable.addItem(param);
             this.paramTable.selectLast();
@@ -614,6 +615,7 @@ public class ShellMysqlFunctionDesignTabController extends RichTabController {
      */
     private void initParamTable() {
         for (MysqlRoutineParam index : this.paramTable.itemList()) {
+            index.setFunctionParam(true);
             index.setDbClient(this.dbItem.client());
         }
     }

@@ -14,6 +14,7 @@ import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
 import cn.oyzh.fx.plus.ext.FXMLResult;
+import cn.oyzh.i18n.I18nHelper;
 import javafx.application.Platform;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.SeparatorMenuItem;
@@ -498,6 +499,7 @@ public class ShellTriggerSharedTest {
             assertEquals(ShellI18nHelper.renameTrigger(), items.get(1).getText());
             assertTrue(items.get(3) instanceof SeparatorMenuItem);
             assertEquals(ShellI18nHelper.cloneTrigger(), items.get(4).getText());
+            assertEquals(I18nHelper.triggerInfo(), items.get(5).getText());
         });
     }
 

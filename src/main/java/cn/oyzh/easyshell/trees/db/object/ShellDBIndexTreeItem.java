@@ -4,6 +4,8 @@ import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBIndexTreeItemValue;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
+import cn.oyzh.easyshell.db.info.ShellInfoIndex;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.event.db.index.ShellDBIndexEventUtil;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.index.DBIndex;
@@ -108,7 +110,7 @@ public class ShellDBIndexTreeItem extends RichTreeItem<ShellDBIndexTreeItemValue
         items.add(MenuItemHelper.deleteIndex(this::delete));
         items.add(MenuItemHelper.separator());
         items.add(MenuItemHelper.cloneIndex(this::cloneIndex));
-        items.add(MenuItemHelper.refreshData(this::refreshIndex));
+        items.add(MenuItemHelper.indexInfo(this::showInfo));
         return items;
     }
 
@@ -120,10 +122,31 @@ public class ShellDBIndexTreeItem extends RichTreeItem<ShellDBIndexTreeItemValue
     }
 
     /**
-     * 刷新索引
+     * 查看索引信息
      */
-    private void refreshIndex() {
-        this.target.reloadIndexes();
+    public void showInfo() {
+        ShellInfoViewFactory.indexInfo(this::loadIndexInfo);
+    }
+
+    /**
+     * 加载索引信息数据
+     *
+     * @return 索引信息数据
+     */
+    private ShellInfoIndex loadIndexInfo() {
+        String type = this.value.getType();
+        if (this.value.isUnique()) {
+            type = StringUtil.isBlank(type) ? "UNIQUE" : "UNIQUE " + type;
+        }
+        String columns = this.value.hasColumns()
+                ? String.join(", ", this.value.getColumns().stream().map(Object::toString).toList()) : null;
+        return ShellInfoIndex.of(this.target.getDialect(), this.indexName())
+                .tableName(this.tableName())
+                .type(type)
+                .method(this.value.getMethod())
+                .columns(columns)
+                .comment(this.value.getComment())
+                .createDefinition(this.target.selectIndexDefinition(this.value));
     }
 
     @Override

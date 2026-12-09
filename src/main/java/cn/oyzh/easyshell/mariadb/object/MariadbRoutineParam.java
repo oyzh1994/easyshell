@@ -35,6 +35,32 @@ public class MariadbRoutineParam extends DBObject implements DBRoutineParam {
     private ShellMariadbClient dbClient;
 
     /**
+     * 是否为函数参数，MariaDB 函数参数只能是 IN
+     */
+    private boolean functionParam;
+
+    /**
+     * 判断是否为函数参数
+     *
+     * @return 是否满足条件
+     */
+    public boolean isFunctionParam() {
+        return functionParam;
+    }
+
+    /**
+     * 设置函数参数，函数参数固定为 IN
+     *
+     * @param functionParam 是否为函数参数
+     */
+    public void setFunctionParam(boolean functionParam) {
+        this.functionParam = functionParam;
+        if (functionParam) {
+            this.setMode("IN");
+        }
+    }
+
+    /**
      * 获取名称组件
      *
      * @return 名称组件
@@ -208,9 +234,13 @@ public class MariadbRoutineParam extends DBObject implements DBRoutineParam {
      * @return 模式组件
      */
     public ShellDBParamModeComboBox getModeControl() {
-        ShellDBParamModeComboBox comboBox = new ShellDBParamModeComboBox(DBDialect.MARIADB);
+        if (this.functionParam) {
+            this.setMode("IN");
+        }
+        ShellDBParamModeComboBox comboBox = new ShellDBParamModeComboBox(DBDialect.MARIADB, this.functionParam);
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setMode(newValue));
         comboBox.selectFirstIfNull(this.getMode());
+        comboBox.setDisable(this.functionParam);
         TableViewUtil.selectRowOnMouseClicked(comboBox);
         return comboBox;
     }

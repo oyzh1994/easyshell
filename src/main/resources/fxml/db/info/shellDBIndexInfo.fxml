@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import cn.oyzh.easyshell.fx.db.ShellDBEditor?>
+<?import cn.oyzh.fx.gui.button.CloseButton?>
+<?import cn.oyzh.fx.gui.label.InfoLabel?>
+<?import cn.oyzh.fx.gui.text.area.ReadOnlyTextArea?>
+<?import cn.oyzh.fx.gui.text.field.ReadOnlyTextField?>
+<?import cn.oyzh.fx.plus.controls.FXHeaderBar?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.tab.FixedTab?>
+<?import cn.oyzh.fx.plus.controls.tab.FXTabPane?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<FXVBox xmlns:fx="http://javafx.com/fxml/1"
+        fx:controller="cn.oyzh.easyshell.controller.db.info.ShellDBIndexInfoController" realWidth="750"
+        realHeight="600">
+    <FXHeaderBar/>
+    <FXTabPane flexWidth="100%" flexHeight="100% - 90">
+        <FixedTab text="%base.base">
+            <FXVBox flexWidth="100%" flexHeight="100%">
+                <InfoLabel text="%base.name">
+                    <VBox.margin>
+                        <Insets left="30" top="10"/>
+                    </VBox.margin>
+                </InfoLabel>
+                <ReadOnlyTextField fx:id="name" realHeight="30" flexWidth="100% - 180">
+                    <VBox.margin>
+                        <Insets left="30" top="5"/>
+                    </VBox.margin>
+                </ReadOnlyTextField>
+                <FXVBox managed="false" visible="false" fx:id="tableNameBox" managedBindVisible="true">
+                    <InfoLabel text="%base.table">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <ReadOnlyTextField tipText="%base.table" fx:id="tableName" realHeight="30"
+                                       flexWidth="100% - 180">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </ReadOnlyTextField>
+                </FXVBox>
+                <FXVBox managed="false" visible="false" fx:id="typeBox" managedBindVisible="true">
+                    <InfoLabel text="%base.type">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <ReadOnlyTextField tipText="%base.type" fx:id="type" realHeight="30"
+                                       flexWidth="100% - 180">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </ReadOnlyTextField>
+                </FXVBox>
+                <FXVBox managed="false" visible="false" fx:id="methodBox" managedBindVisible="true">
+                    <InfoLabel text="%base.method">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <ReadOnlyTextField tipText="%base.method" fx:id="method" realHeight="30"
+                                       flexWidth="100% - 180">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </ReadOnlyTextField>
+                </FXVBox>
+                <FXVBox managed="false" visible="false" fx:id="columnsBox" managedBindVisible="true">
+                    <InfoLabel text="%base.column">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <ReadOnlyTextField tipText="%base.column" fx:id="columns" realHeight="30"
+                                       flexWidth="100% - 180">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </ReadOnlyTextField>
+                </FXVBox>
+                <FXVBox managed="false" visible="false" fx:id="commentBox" managedBindVisible="true">
+                    <InfoLabel text="%base.comment">
+                        <VBox.margin>
+                            <Insets left="30" top="10"/>
+                        </VBox.margin>
+                    </InfoLabel>
+                    <ReadOnlyTextArea fx:id="comment" tipText="%base.comment" realHeight="110"
+                                      flexWidth="100% - 180">
+                        <VBox.margin>
+                            <Insets left="30" top="5"/>
+                        </VBox.margin>
+                    </ReadOnlyTextArea>
+                </FXVBox>
+            </FXVBox>
+        </FixedTab>
+        <FixedTab text="%base.ddl" fx:id="ddlTab">
+            <FXVBox flexHeight="100%" flexWidth="100%">
+                <ShellDBEditor lineNumbersEnabled="false" editable="false" fx:id="createDefinition"
+                               flexHeight="100% - 20" flexWidth="100% - 60">
+                    <VBox.margin>
+                        <Insets left="30" top="10"/>
+                    </VBox.margin>
+                </ShellDBEditor>
+            </FXVBox>
+        </FixedTab>
+    </FXTabPane>
+    <FXHBox flexWidth="100%">
+        <CloseButton>
+            <HBox.margin>
+                <Insets left="30" top="15"/>
+            </HBox.margin>
+        </CloseButton>
+    </FXHBox>
+</FXVBox>

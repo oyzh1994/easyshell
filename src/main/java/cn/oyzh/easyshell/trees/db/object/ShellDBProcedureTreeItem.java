@@ -304,8 +304,9 @@ public class ShellDBProcedureTreeItem<C extends ShellBaseClient & DBClient>
      * @return 信息
      */
     protected ShellInfoDefinition loadProcedureInfo() {
+        // DDL 比定义更完整，只有 full 参数才会读取 SHOW CREATE PROCEDURE
         DBProcedure procedure = this.client().selectProcedure(
-                new DBProcedureSelectParam(this.dbName(), this.schema(), this.procedureName()));
+                this.client().procedureParam(this.dbName(), this.schema(), this.procedureName()));
         if (procedure == null) {
             return null;
         }

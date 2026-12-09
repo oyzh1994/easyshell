@@ -440,10 +440,10 @@
 - 职责：MySQL 记录表格视图。方法：`hasProperty(MysqlRecordProperty)`、`hasRecord(MysqlRecord)`、`initNode()`。
 
 ### ShellMysqlCharacteristicCombobox
-- 职责：MySQL 存储程序特性下拉框。方法：`init` 块加 LANGUAGE SQL/CONTAINS SQL/DETERMINISTIC/NO SQL/READS|MODIFIES SQL DATA/SQL SECURITY DEFINER|INVOKER；`select` 大写化。
+- 职责：MySQL 存储程序特性下拉框。仅列 `SQL_DATA_ACCESS` 与 `IS_DETERMINISTIC` 的组合（CONTAINS SQL/NO SQL/READS|MODIFIES SQL DATA 及其 DETERMINISTIC 前缀）；`select` 大写化。LANGUAGE SQL 为默认语言、SQL SECURITY 有独立字段，均不在此选择。
 
 ### ShellMysqlParamModeComboBox
-- 职责：MySQL 存储过程参数模式下拉框。方法：`init` 块加 `IN`/`OUT`/`INOUT`。
+- 已由 `ShellDBParamModeComboBox(DBDialect.MYSQL[, inputOnly])` 取代（旧类保留注释版）。选项统一在 `ShellDBParamModeUtil`：MySQL/MariaDB 过程 `IN`/`OUT`/`INOUT`，函数仅 `IN`。
 
 ### ShellMysqlColumnListView
 - 职责：MySQL 字段选择列表（`FXListView<FXCheckBox>`）。

@@ -1,10 +1,8 @@
 package cn.oyzh.easyshell.fx.db.routine;
 
+import cn.oyzh.easyshell.util.db.ShellDBParamModeUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * 数据库存储过程参数模式下拉选择框
@@ -61,29 +59,7 @@ public class ShellDBParamModeComboBox extends FXComboBox<String> {
      * @param dialect 数据库方言
      */
     public void init(DBDialect dialect) {
-        List<String> items = new ArrayList<>();
-        items.add("IN");
-        if (dialect == null) {
-            items.add("OUT");
-            items.add("IN/OUT");
-        } else {
-            switch (dialect) {
-                // MySQL/MariaDB/PostgreSQL：INOUT
-                case MYSQL, MARIADB, POSTGRESQL -> items.add("INOUT");
-                // SQLServer：OUT，函数参数仅支持 IN
-                case SQLSERVER -> {
-                    if (!this.inputOnly) {
-                        items.add("OUT");
-                    }
-                }
-                // 达梦/DB2/Oracle：IN/OUT
-                default -> {
-                    items.add("OUT");
-                    items.add("IN/OUT");
-                }
-            }
-        }
         this.clearItems();
-        this.addItems(items);
+        this.addItems(ShellDBParamModeUtil.items(dialect, this.inputOnly));
     }
 }

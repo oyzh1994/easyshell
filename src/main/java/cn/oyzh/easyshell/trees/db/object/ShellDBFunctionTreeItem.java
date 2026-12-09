@@ -304,8 +304,9 @@ public class ShellDBFunctionTreeItem<C extends ShellBaseClient & DBClient>
      * @return 信息
      */
     protected ShellInfoDefinition loadFunctionInfo() {
+        // DDL 比定义更完整，只有 full 参数才会读取 SHOW CREATE FUNCTION
         DBFunction function = this.client().selectFunction(
-                new DBFunctionSelectParam(this.dbName(), this.schema(), this.functionName()));
+                this.client().functionParam(this.dbName(), this.schema(), this.functionName()));
         if (function == null) {
             return null;
         }

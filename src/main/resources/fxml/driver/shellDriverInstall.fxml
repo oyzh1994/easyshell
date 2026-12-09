@@ -49,7 +49,7 @@
                      minWidth="0" minHeight="-Infinity" maxWidth="Infinity"
                      maxHeight="-Infinity" wrapText="false"
                      styleClass="driver-progress-label"/>
-            <FXProgressBar fx:id="progressBar" progress="0" maxWidth="Infinity" prefHeight="7"/>
+            <FXProgressBar fx:id="progressBar" progress="0" maxWidth="Infinity" prefHeight="12"/>
         </FXVBox>
         <FXPane VBox.vgrow="ALWAYS"/>
         <FXHBox styleClass="driver-dialog-actions" alignment="CENTER_RIGHT" spacing="9">

@@ -400,14 +400,20 @@
 
 .driver-progress-card .progress-bar {
     -fx-accent: -color-accent-emphasis;
+    -fx-padding: 0;
+}
+
+.driver-progress-card .progress-bar > .track {
     -fx-background-color: -color-bg-inset;
     -fx-background-radius: 999;
+    -fx-background-insets: 0;
 }
 
 .driver-progress-card .progress-bar > .bar {
     -fx-background-color: -color-accent-emphasis;
     -fx-background-radius: 999;
     -fx-background-insets: 0;
+    -fx-padding: 0;
 }
 
 .driver-dialog-actions {

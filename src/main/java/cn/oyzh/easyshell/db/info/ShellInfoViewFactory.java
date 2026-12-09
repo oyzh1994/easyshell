@@ -1,10 +1,14 @@
 package cn.oyzh.easyshell.db.info;
 
+import cn.oyzh.easyshell.controller.db.info.ShellDBDatabaseInfoController;
 import cn.oyzh.easyshell.controller.db.info.ShellDBEventInfoController;
 import cn.oyzh.easyshell.controller.db.info.ShellDBFunctionInfoController;
+import cn.oyzh.easyshell.controller.db.info.ShellDBIndexInfoController;
 import cn.oyzh.easyshell.controller.db.info.ShellDBProcedureInfoController;
 import cn.oyzh.easyshell.controller.db.info.ShellDBSequenceInfoController;
 import cn.oyzh.easyshell.controller.db.info.ShellDBTableInfoController;
+import cn.oyzh.easyshell.controller.db.info.ShellDBTriggerInfoController;
+import cn.oyzh.easyshell.controller.db.info.ShellDBTypeInfoController;
 import cn.oyzh.easyshell.controller.db.info.ShellDBViewInfoController;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.window.StageAdapter;
@@ -13,13 +17,49 @@ import cn.oyzh.fx.plus.window.StageManager;
 /**
  * 数据库对象信息页工厂
  * <p>
- * 表、视图、函数、过程、事件、序列各自使用独立的信息页，
+ * 数据库、表、视图、函数、过程、事件、序列、索引、触发器、类型各自使用独立的信息页，
  * 方言差异由树节点查询后生成的信息数据表达。
  *
  * @author oyzh
  * @since 2026-12-02
  */
 public final class ShellInfoViewFactory {
+
+    /**
+     * 数据库信息
+     *
+     * @param provider 数据库信息数据提供者
+     */
+    public static void databaseInfo(ShellInfoProvider<ShellInfoDatabase> provider) {
+        showInfo(ShellDBDatabaseInfoController.class, provider);
+    }
+
+    /**
+     * 索引信息
+     *
+     * @param provider 索引信息数据提供者
+     */
+    public static void indexInfo(ShellInfoProvider<ShellInfoIndex> provider) {
+        showInfo(ShellDBIndexInfoController.class, provider);
+    }
+
+    /**
+     * 触发器信息
+     *
+     * @param provider 触发器信息数据提供者
+     */
+    public static void triggerInfo(ShellInfoProvider<ShellInfoTrigger> provider) {
+        showInfo(ShellDBTriggerInfoController.class, provider);
+    }
+
+    /**
+     * 类型信息
+     *
+     * @param provider 类型信息数据提供者
+     */
+    public static void typeInfo(ShellInfoProvider<ShellInfoType> provider) {
+        showInfo(ShellDBTypeInfoController.class, provider);
+    }
 
     /**
      * 表信息

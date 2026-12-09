@@ -41,6 +41,8 @@
 ## 数据库方言
 - 9 客户端继承 fx-db `DBClient`，按方法名+形参精确覆写；SQL Server 无会话级 schema、connectionScope=DATABASE；终端 `use` 只写一个维度；生成列三层对齐（元数据/设计页/DDL）；字段类型名保留原始写法；数据工作流测试走 UI 入口；审计脚本 `tools/dbclient-param-audit.py`。
 - 字段类型误标「已变更」要在选择器 `DBFiledTypeComboBox` 层修：选项大写展示靠 converter，`select()` 把命中项替换成调用方原文再选中，`selectedItemChanged` 忽略仅大小写差异；不要在调用处用 `setIgnoreChanged` 屏蔽回填（会漏掉依赖选中事件的界面刷新）。
+- MySQL/MariaDB 过程/函数“特征”只映射 `INFORMATION_SCHEMA.ROUTINES.SQL_DATA_ACCESS` + `IS_DETERMINISTIC`（组合成 `DETERMINISTIC <access>`）；`LANGUAGE SQL` 是默认语言、`SQL SECURITY` 有独立字段，均不进该下拉框，否则回显会变成 DB 默认 `CONTAINS SQL`。统一在 `ShellRoutineCharacteristicUtil`。
+- 参数模式选项统一在 `ShellDBParamModeUtil`：MySQL/MariaDB **过程** IN/OUT/INOUT，**函数**仅 IN（参数对象 `functionParam` 标记，仿 SQL Server）；PostgreSQL 仍 IN/INOUT；SQL Server 过程 IN/OUT；达梦/DB2/Oracle IN/OUT 或 IN/OUT 写法为 `IN/OUT`。别再把 MYSQL/MARIADB 和 POSTGRESQL 合并成同一分支。
 
 ## i18n 与文案
 - easyshell `i18n_*.properties`：ASCII + `\uXXXX` + LF，8 语言键/占位一致，`%s` + `ShellI18nHelper.text`；base-i18n：单字 `base_i18n_*`、组合 `base.compound.*`，`{0}` + `I18nHelper.withArgs`，latin-1 + CRLF。表设计校验提示带对象名；无 i18n 资源模块异常消息一律英文。
