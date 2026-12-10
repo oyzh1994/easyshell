@@ -28,7 +28,7 @@ docker run -itd --name easyshell-dm3 -p 35236:5236 \
 
 ## 2. 初始化测试对象
 
-`init.sql` 使用 `SYSDBA` 执行，创建用户/模式 `DEMO`（密码 `Demo@2026`），并创建表、视图、序列、函数、过程、触发器和示例数据。
+`init.sql` 使用 `SYSDBA` 执行，创建用户/模式 `DEMO`（密码 `Demo@2026`），并创建表、视图、序列、类型（对象类型 `TYPE_ADDRESS`、集合类型 `TYPE_CODE_LIST`）、函数、过程、触发器和示例数据。
 其中 `complex_types` 为复杂类型表，覆盖数值/字符/二进制/日期时间/间隔/XML/JSON 字段，含虚拟列 `c_virtual`，并附特殊字符、空串与 NULL 样例。
 脚本是幂等的：用户/表/索引/序列用 `IF NOT EXISTS` 跳过已存在对象，视图/函数/过程/触发器用 `OR REPLACE` 覆盖，
 样例数据按业务键判断，已在库中则跳过，可在同一个库上重复执行任意次。
@@ -61,7 +61,7 @@ docker exec -it easyshell-dm bash -lc \
 
 ```bash
 docker exec -it easyshell-dm bash -lc \
-  'cd /home/dmdba/dmdbms/bin && ./disql -S "DEMO/\"Demo@2026\"@127.0.0.1:5236" -e "SELECT COUNT(*) FROM users;"'
+  'cd /home/dmdba/dmdbms/bin && ./disql -S "DEMO/\"Demo@2026\"@127.0.0.1:5236" -e "SELECT COUNT(*) FROM object_test;"'
 ```
 
 ## 5. 清理

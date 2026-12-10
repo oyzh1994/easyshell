@@ -50,6 +50,7 @@ bash init.sh
 - `V_OBJECT_TEST`、`V_TRIGGER_TARGET`、`V_COMPLEX_TYPES` 视图
 - `FN_ADD`、`FN_LABEL` 函数；`SP_NOOP`、`SP_RESET_STATUS` 过程
 - `SEQ_OBJECT`、`SEQ_AUDIT` 序列；`TRG_OBJECT_TEST_INSERT`、`TRG_OBJECT_TEST_UPDATE` 触发器
+- `SSN`（别名类型）、`PHONE_LIST`（表类型）自定义类型
 - 表及字段扩展属性注释
 
 `init.sql` 会先删除同名测试对象，可以重复执行。SQL Server 没有 MySQL 风格的事件对象。

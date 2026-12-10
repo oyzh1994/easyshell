@@ -2,6 +2,7 @@
 -- Docker 首次初始化时由 /docker-entrypoint-initdb.d 自动执行
 -- 建议使用 MySQL 5.7+（JSON 类型、CHECK 约束需要 8.0+ 才会强制执行）
 -- 默认三张表：object_test（外键/检查/索引/触发器）、trigger_target（触发器目标表）、complex_types
+-- MySQL 没有原生 TYPE/SEQUENCE 对象：枚举/集合用列内 ENUM/SET，自增列使用 AUTO_INCREMENT。
 
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;

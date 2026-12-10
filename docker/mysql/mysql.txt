@@ -37,10 +37,11 @@ docker run -itd --name easyshell-mysql56 \
 
 - `init.sql` 需要 MySQL 5.7+（`JSON` 类型）；MySQL 5.6 请使用不带 `init.sql` 的启动命令。
 - `init.sql` 只在容器数据目录首次初始化时执行；容器或数据卷已存在时，需要删除容器/卷后重建，或手动执行脚本。
-- 脚本会创建 `demo` 数据库，包含 `users`、`orders`、`complex_types` 表，以及视图、函数、过程、触发器、事件、索引、注释和示例数据。
+- 脚本会创建 `demo` 数据库，默认三张表为 `object_test`（两条自引用外键、两条检查约束、两条显式索引、两个触发器）、`trigger_target`（审计目标表）、`complex_types`（复杂类型表）；另有 `v_object_test`/`v_trigger_target`/`v_complex_types` 视图、`fn_add`/`fn_label` 函数、`sp_noop`/`sp_reset_status` 过程、`ev_demo_heartbeat`/`ev_demo_cleanup` 事件、索引、注释和示例数据。
 - `complex_types` 覆盖数值/字符/二进制/日期时间/枚举/集合/JSON/空间类型，含虚拟列 `c_virtual`（VIRTUAL）与存储生成列 `c_stored`（STORED），并附特殊字符（中文/emoji/引号/换行）、空串与 NULL 样例。
 - 脚本内使用 `DROP ... IF EXISTS`，可以在 `demo` 库内重复执行。
-- MySQL 没有原生序列对象；自增列使用 `AUTO_INCREMENT`。
+- MySQL 没有原生 TYPE/SEQUENCE 对象：枚举/集合用列内 `ENUM`/`SET`，自增列使用 `AUTO_INCREMENT`。
+- 旧容器/数据卷只在首次初始化时执行 `init.sql`；要在已有库中补齐函数、过程、事件等对象，请手动再次执行脚本（脚本可重复执行）。
 
 ## 2. 连接
 
@@ -55,7 +56,7 @@ docker run -itd --name easyshell-mysql56 \
 ## 3. 验证
 
 ```bash
-docker exec -it easyshell-mysql mysql -uroot -pmysql@2026 -e "USE demo; SHOW TABLES; SELECT * FROM v_users;"
+docker exec -it easyshell-mysql mysql -uroot -pmysql@2026 -e "USE demo; SHOW TABLES; SELECT * FROM v_object_test;"
 ```
 
 ## 4. 清理

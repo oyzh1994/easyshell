@@ -6,6 +6,7 @@
 -- and demo objects only when they are missing, and skips existing sample rows.
 -- 默认三张表：object_test（外键/检查/索引/触发器）、trigger_target（触发器目标表）、complex_types
 -- DM 没有 MySQL EVENT 对象，事件类对象仅由 MySQL/MariaDB 初始化脚本提供。
+-- 自定义类型用 CREATE TYPE 创建：对象类型在 ALL_OBJECTS 中显示为 CLASS，集合类型显示为 TYPE。
 
 CREATE USER IF NOT EXISTS DEMO IDENTIFIED BY "Demo@2026";
 GRANT DBA TO DEMO;
@@ -29,6 +30,18 @@ CREATE SEQUENCE IF NOT EXISTS seq_audit
     MAXVALUE 999999
     CACHE 10
     CYCLE;
+
+-- 自定义类型（2 个）：对象类型（CLASS）与集合类型（TYPE）
+-- OR REPLACE 保证脚本可重复执行；两种类型都会出现在 EasyShell 的类型树中
+CREATE OR REPLACE TYPE type_address AS OBJECT (
+    province VARCHAR(32),
+    city VARCHAR(64),
+    zip VARCHAR(16)
+);
+/
+
+CREATE OR REPLACE TYPE type_code_list AS TABLE OF VARCHAR(32);
+/
 
 -- 对象测试表：两条自引用外键、两条检查约束、两条显式索引
 CREATE TABLE IF NOT EXISTS object_test (

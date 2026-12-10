@@ -49,7 +49,7 @@ EasyShell 中新建 DB2 连接后，Schema 通过连接树节点选择，不需�
 
 | 文件 | 内容 |
 | --- | --- |
-| `init.sql` | 创建 `DEMO` 模式、`OBJECT_TEST`（两条自引用外键、两条检查约束、两条索引）与 `TRIGGER_TARGET`（触发器目标表）、`V_OBJECT_TEST`/`V_TRIGGER_TARGET` 视图、`SEQ_OBJECT`/`SEQ_AUDIT` 序列与示例数据 |
+| `init.sql` | 创建 `DEMO` 模式、`OBJECT_TEST`（两条自引用外键、两条检查约束、两条索引）与 `TRIGGER_TARGET`（触发器目标表）、`V_OBJECT_TEST`/`V_TRIGGER_TARGET` 视图、`SEQ_OBJECT`/`SEQ_AUDIT` 序列、`T_CODE`/`T_AMOUNT` DISTINCT 类型与示例数据 |
 | `02_objects.sql` | 复合语句对象：触发器 `TRG_OBJECT_TEST_INSERT`/`TRG_OBJECT_TEST_UPDATE`、过程 `P_NOOP`/`P_RESET_STATUS`、函数 `F_ADD`/`F_LABEL` |
 | `03_complex_types.sql` | `COMPLEX_TYPES` 复杂类型表：数值、DECFLOAT、字符、日期时间、BLOB/CLOB、BINARY/VARBINARY、XML、空字符串和 NULL，以及 `V_COMPLEX_TYPES` 视图 |
 | `04_view_diagnostic.sql` | 历史诊断脚本，仍引用旧 `V_EMP_DEPT`/`EMP`/`DEPT`，需按新对象调整后使用 |
@@ -72,7 +72,7 @@ docker exec -it easyshell-db2 su - db2inst1 -c "db2 -tvf /var/custom/02_objects.
 docker exec -it easyshell-db2 su - db2inst1
 
 # 在容器内执行 SQL
-docker exec -it easyshell-db2 su - db2inst1 -c "db2 connect to TESTDB && db2 \"select count(*) from DEMO.EMP\""
+docker exec -it easyshell-db2 su - db2inst1 -c "db2 connect to TESTDB && db2 \"select count(*) from DEMO.OBJECT_TEST\""
 ```
 
 当前 `ibmcom/db2:latest` 实际为 **DB2 11.5.8.0**，`jcc` 驱动 12.1.5.0 连接时报 `DRIVER=4.38.7`。

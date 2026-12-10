@@ -1,6 +1,6 @@
 -- SQLite 测试对象
 -- 用法：sqlite3 demo.db < init.sql，或在 EasyShell 中连接 demo.db 后运行 SQL 文件
--- SQLite 没有模式、序列、存储过程和事件；这里用 AUTOINCREMENT、视图、触发器和生成列覆盖主要对象
+-- SQLite 没有模式、序列、存储过程、独立类型和事件；这里用 AUTOINCREMENT、视图、触发器和生成列覆盖主要对象
 -- 生成列（GENERATED ALWAYS AS）需要 SQLite 3.31+，VIRTUAL/STORED 均支持
 -- 默认三张表：object_test（外键/检查/索引/触发器）、trigger_target（触发器目标表）、complex_types
 

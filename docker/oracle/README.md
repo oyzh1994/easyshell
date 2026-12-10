@@ -1,6 +1,6 @@
 # Oracle Docker 环境
 
-以下命令在 `docker/oracle` 目录执行。示例同时覆盖 Oracle 11g 兼容路径和 Oracle 23c 现代路径，初始化脚本会创建 `DEMO/Demo2026` 模式及表、视图、序列、过程、函数和触发器。
+以下命令在 `docker/oracle` 目录执行。示例同时覆盖 Oracle 11g 兼容路径和 Oracle 23c 现代路径，初始化脚本会创建 `DEMO/Demo2026` 模式及表、视图、序列、类型、过程、函数和触发器。
 
 ## 1. 启动 Oracle 23c
 
@@ -112,6 +112,7 @@ SID:XE
 - `COMPLEX_TYPES` 复杂类型表：数值、字符、Unicode、RAW/LONG、日期时间、间隔、CLOB/NCLOB/BLOB、XMLTYPE 与虚拟列 `C_VIRTUAL`；23c 额外包含 BOOLEAN、JSON、VECTOR。附特殊字符、空串与 NULL 样例。
 - `V_OBJECT_TEST`、`V_TRIGGER_TARGET`、`V_COMPLEX_TYPES` 视图。
 - `OBJECT_TEST_SEQ`、`TRIGGER_TARGET_SEQ` 显式序列。
+- `T_ADDRESS`（对象类型）、`T_CODE_LIST`（集合类型）自定义类型。
 - `SP_NOOP`、`SP_RESET_STATUS` 过程；`FN_ADD`、`FN_LABEL` 函数。
 - `TRG_OBJECT_TEST_ID`、`TRG_OBJECT_TEST_AUDIT` 触发器与 `IDX_COMPLEX_TYPES_VARCHAR` 索引。
 - 11g 与 23c 脚本均使用 `*_SEQ` + `BEFORE INSERT` 触发器实现显式自增，便于两版脚本保持一致。

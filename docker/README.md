@@ -24,8 +24,9 @@ docker build -t rlogin-server -f rlogin.dockerfile .
 
 ###### 测试对象覆盖
 各SQL初始化脚本均包含 `COMPLEX_TYPES` 复杂类型测试表（覆盖数值/字符/二进制/日期时间/JSON/XML 等字段，
-以及虚拟列/生成列），并附带特殊字符、空串与 NULL 样例数据；同时提供表/函数/视图/触发器/过程/索引/序列等示例对象。
-方言不支持的对象按能力省略（如 SQLite 无过程/序列/事件，MySQL 无原生序列，Oracle/SQL Server 无 MySQL 风格事件）。
+以及虚拟列/生成列），并附带特殊字符、空串与 NULL 样例数据；同时提供表/函数/视图/触发器/过程/索引/序列/类型等示例对象。
+方言不支持的对象按能力省略（如 SQLite 无过程/序列/事件/独立类型，MySQL/MariaDB 无原生序列/独立类型，
+Oracle/SQL Server/达梦/DB2 无 MySQL 风格事件）。已有容器的数据卷不会自动重跑初始化脚本，需按各库说明手动执行以补齐新增对象。
 
 所有初始化脚本均可重复执行（幂等）：MySQL/MariaDB、H2、SQLite、SQL Server、DB2、Oracle 采用先删除再重建的方式；
 PostgreSQL、达梦采用 `IF NOT EXISTS` / `OR REPLACE` 与按业务键跳过重复数据的方式，避免清掉已有数据。

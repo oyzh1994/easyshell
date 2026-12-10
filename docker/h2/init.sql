@@ -1,6 +1,7 @@
 -- H2 测试对象
 -- 默认三张表：OBJECT_TEST（外键/检查/索引/触发器）、TRIGGER_TARGET（触发器目标表）、COMPLEX_TYPES
 -- H2 没有 MySQL EVENT 对象，事件类对象仅由 MySQL/MariaDB 初始化脚本提供。
+-- H2 的函数/过程用 CREATE ALIAS 表示；EasyShell 不展示独立 TYPE 树，故不创建类型对象。
 
 CREATE SCHEMA IF NOT EXISTS DEMO AUTHORIZATION SA;
 
