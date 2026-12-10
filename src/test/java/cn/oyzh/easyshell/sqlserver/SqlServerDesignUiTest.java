@@ -441,7 +441,8 @@ public class SqlServerDesignUiTest {
         assertEquals("", ShellSqlServerDataImportHelper.parameterized(textColumn, "", config));
 
         String viewFxml = Files.readString(Path.of(
-                "src/main/resources/tabs/sqlserver/view/shellSqlServerViewDesignTab.fxml"));
+                "src/main/resources/tabs/db/view/shellDBViewDesignTab.fxml"));
+        assertTrue(viewFxml.contains("fx:id=\"comment\""));
         assertFalse(viewFxml.contains("SecurityTypeComboBox"));
         assertFalse(viewFxml.contains("AlgorithmComboBox"));
 
@@ -475,7 +476,7 @@ public class SqlServerDesignUiTest {
             resources = paths.filter(path -> path.toString().endsWith(".fxml"))
                     // 已停用并整体注释的页面不参与加载
                     .filter(path -> !isCommentedOutFxml(path))
-                    .map(Path::toString)
+                    .map(path -> path.toString().replace('\\', '/'))
                     .filter(path -> path.contains("/sqlserver/"))
                     .map(path -> "/" + Path.of("src/main/resources").relativize(Path.of(path)))
                     .map(path -> path.replace('\\', '/'))

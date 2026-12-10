@@ -7,7 +7,6 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
 import cn.oyzh.easyshell.db2.object.Db2Function;
 import cn.oyzh.easyshell.db2.object.Db2Procedure;
-import cn.oyzh.easyshell.db2.object.Db2View;
 import cn.oyzh.easyshell.db2.object.Db2Table;
 import cn.oyzh.easyshell.db2.object.Db2Sequence;
 import cn.oyzh.easyshell.event.db.index.ShellDBIndexRenamedEvent;
@@ -17,12 +16,14 @@ import cn.oyzh.easyshell.event.db.index.ShellDBIndexDesignEvent;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
 import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerDesignEvent;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
+import cn.oyzh.easyshell.db.view.ShellViewTarget;
 import cn.oyzh.easyshell.event.db.type.ShellDBTypeDesignEvent;
 import cn.oyzh.easyshell.event.db.type.ShellDBTypeDroppedEvent;
 import cn.oyzh.easyshell.tabs.db.ShellDBScopeTabUtil;
 import cn.oyzh.easyshell.tabs.db.ShellDBTypeDesignTab;
 import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerDroppedEvent;
 import cn.oyzh.easyshell.tabs.db.ShellDBTriggerDesignTab;
+import cn.oyzh.easyshell.tabs.db.view.ShellDBViewDesignTab;
 import cn.oyzh.easyshell.event.db.index.ShellDBIndexDroppedEvent;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.domain.ShellQuery;
@@ -68,7 +69,6 @@ import cn.oyzh.easyshell.tabs.db2.table.ShellDb2TableDesignTab;
 
 import cn.oyzh.easyshell.db.terminal.ShellTerminalTargets;
 import cn.oyzh.easyshell.tabs.db.terminal.ShellDBTerminalTab;
-import cn.oyzh.easyshell.tabs.db2.view.ShellDb2ViewDesignTab;
 
 import cn.oyzh.easyshell.trees.db.object.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
@@ -299,9 +299,10 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener, DBD
      * @param viewName 视图名称
      * @return 结果
      */
-    private ShellDb2ViewDesignTab getViewDesignTab(ShellDb2SchemaTreeItem dbItem, String viewName) {
+    private ShellDBViewDesignTab getViewDesignTab(ShellViewTarget<?> target, String viewName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDb2ViewDesignTab tab1 && tab1.dbItem() == dbItem && StringUtil.equals(viewName, tab1.viewName())) {
+            if (tab instanceof ShellDBViewDesignTab tab1 && tab1.target() == target
+                    && StringUtil.equals(viewName, tab1.viewName())) {
                 return tab1;
             }
         }
@@ -753,15 +754,16 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener, DBD
      */
     @EventSubscribe
     private void onViewDesign(ShellDBViewDesignEvent event) {
-        // 仅处理当前数据库类型的事件
-        if (!(event.getDbItem() instanceof ShellDb2SchemaTreeItem dbItem)) {
+        // 仅处理当前数据库类型的事件：事件总线全局广播，需按方言隔离
+        if (!(event.getDbItem() instanceof ShellViewTarget<?> target)
+                || target.getDialect() != this.getDialect()) {
             return;
         }
         try {
-            ShellDb2ViewDesignTab tab = this.getViewDesignTab(dbItem, event.viewName());
+            ShellDBViewDesignTab tab = this.getViewDesignTab(target, event.viewName());
             if (tab == null) {
-                tab = new ShellDb2ViewDesignTab();
-                tab.init((Db2View) event.data(), dbItem);
+                tab = new ShellDBViewDesignTab();
+                tab.init(event.data(), target);
                 this.addTab(tab);
             }
             this.select(tab);
@@ -834,7 +836,7 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener, DBD
             if (tab1 != null) {
                 tab1.closeTab();
             }
-            ShellDb2ViewDesignTab tab2 = this.getViewDesignTab(dbItem, event.viewName());
+            ShellDBViewDesignTab tab2 = this.getViewDesignTab(dbItem, event.viewName());
             if (tab2 != null) {
                 tab2.closeTab();
             }
@@ -1151,7 +1153,7 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener, DBD
             if (tab1 != null) {
                 tab1.closeTab();
             }
-            ShellDb2ViewDesignTab tab2 = this.getViewDesignTab(dbItem, event.viewName());
+            ShellDBViewDesignTab tab2 = this.getViewDesignTab(dbItem, event.viewName());
             if (tab2 != null) {
                 tab2.closeTab();
             }

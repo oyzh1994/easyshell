@@ -1,0 +1,241 @@
+package cn.oyzh.easyshell.db.view;
+
+import cn.oyzh.easyshell.db2.generator.view.Db2ViewAlertSqlGenerator;
+import cn.oyzh.easyshell.db2.generator.view.Db2ViewCreateSqlGenerator;
+import cn.oyzh.easyshell.dameng.generator.view.DamengViewAlertSqlGenerator;
+import cn.oyzh.easyshell.dameng.generator.view.DamengViewCreateSqlGenerator;
+import cn.oyzh.easyshell.h2.generator.view.H2ViewAlertSqlGenerator;
+import cn.oyzh.easyshell.h2.generator.view.H2ViewCreateSqlGenerator;
+import cn.oyzh.easyshell.internal.ShellBaseClient;
+import cn.oyzh.easyshell.mariadb.generator.view.MariadbViewAlertSqlGenerator;
+import cn.oyzh.easyshell.mariadb.generator.view.MariadbViewCreateSqlGenerator;
+import cn.oyzh.easyshell.mysql.generator.view.MysqlViewAlertSqlGenerator;
+import cn.oyzh.easyshell.mysql.generator.view.MysqlViewCreateSqlGenerator;
+import cn.oyzh.easyshell.oracle.generator.view.OracleViewAlertSqlGenerator;
+import cn.oyzh.easyshell.oracle.generator.view.OracleViewCreateSqlGenerator;
+import cn.oyzh.easyshell.postgresql.generator.view.PostgresqlViewAlertSqlGenerator;
+import cn.oyzh.easyshell.postgresql.generator.view.PostgresqlViewCreateSqlGenerator;
+import cn.oyzh.easyshell.query.ShellQueryEditor;
+import cn.oyzh.easyshell.query.db2.ShellDb2QueryEditor;
+import cn.oyzh.easyshell.query.dameng.ShellDamengQueryEditor;
+import cn.oyzh.easyshell.query.h2.ShellH2QueryEditor;
+import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryEditor;
+import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryEditor;
+import cn.oyzh.easyshell.query.oracle.ShellOracleQueryEditor;
+import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryEditor;
+import cn.oyzh.easyshell.query.sqlite.ShellSqliteQueryEditor;
+import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryEditor;
+import cn.oyzh.easyshell.sqlite.generator.view.SQLiteViewAlertSqlGenerator;
+import cn.oyzh.easyshell.sqlite.generator.view.SQLiteViewCreateSqlGenerator;
+import cn.oyzh.easyshell.sqlserver.generator.view.SqlServerViewAlertSqlGenerator;
+import cn.oyzh.easyshell.sqlserver.generator.view.SqlServerViewCreateSqlGenerator;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
+import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.object.DBDialectObject;
+import cn.oyzh.fx.db.param.DBViewAlertParam;
+import cn.oyzh.fx.db.param.DBViewCreateParam;
+import cn.oyzh.fx.db.view.DBView;
+
+/**
+ * 视图设计目标（数据库节点或模式节点）
+ * <p>
+ * 公共视图设计页只依赖本接口：视图的查询、创建、修改继续走 DBClient 统一入口；定义编辑器、
+ * 补全绑定、高级特性面板与预览 SQL 等方言差异都收敛在本接口的默认实现里，按
+ * {@link #getDialect()} 分派到各方言自己的编辑器与生成器。作用域节点只需声明实现本接口，
+ * 即可复用公共视图设计页。
+ * <p>
+ * 视图 CRUD 方法与 {@code ShellDBScopeTarget} 同名以避免重复默认方法冲突，调用方使用
+ * {@code design*} 前缀方法。
+ *
+ * @author oyzh
+ * @since 2026-12-10
+ */
+public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends DBDialectObject {
+
+    /**
+     * 获取数据库客户端
+     *
+     * @return 客户端
+     */
+    C client();
+
+    /**
+     * 获取所属库名称
+     *
+     * @return 库名称
+     */
+    String dbName();
+
+    /**
+     * 获取所属模式名称
+     *
+     * @return 模式名称
+     */
+    String schema();
+
+    /**
+     * 获取连接名称
+     *
+     * @return 连接名称
+     */
+    String connectName();
+
+    /**
+     * 获取视图分组树节点（新建成功后挂树用）
+     *
+     * @return 视图分组节点
+     */
+    ShellDBViewsTreeItem<?> getViewTypeChild();
+
+    /**
+     * 新建视图对象
+     *
+     * @return 视图对象
+     */
+    DBView newView();
+
+    /**
+     * 获取对应的树节点（发布结构变更事件用）
+     *
+     * @return 树节点
+     */
+    default ShellDBTreeItem<?, ?> treeItem() {
+        return this instanceof ShellDBTreeItem<?, ?> item ? item : null;
+    }
+
+    /**
+     * 查询视图
+     *
+     * @param viewName 视图名称
+     * @param <V>      视图类型
+     * @return 视图对象
+     */
+    @SuppressWarnings("unchecked")
+    default <V extends DBView> V designSelectView(String viewName) {
+        return (V) this.client().selectView(this.client().viewParam(this.dbName(), this.schema(), viewName));
+    }
+
+    /**
+     * 创建视图
+     *
+     * @param view 视图对象
+     * @param <V>  视图类型
+     */
+    default <V extends DBView> void designCreateView(V view) {
+        DBViewCreateParam<V> param = new DBViewCreateParam<>(view);
+        param.setView(view);
+        this.client().applyScope(param, this.dbName(), this.schema());
+        this.client().createView(param);
+    }
+
+    /**
+     * 修改视图
+     *
+     * @param view 视图对象
+     * @param <V>  视图类型
+     */
+    default <V extends DBView> void designAlertView(V view) {
+        DBViewAlertParam<V> param = new DBViewAlertParam<>(view);
+        param.setView(view);
+        this.client().applyScope(param, this.dbName(), this.schema());
+        this.client().alertView(param);
+    }
+
+    /**
+     * 创建视图定义编辑器
+     *
+     * @return 编辑器实例
+     */
+    default ShellQueryEditor newViewDefinitionEditor() {
+        DBDialect dialect = this.getDialect();
+        if (dialect == null) {
+            return null;
+        }
+        return switch (dialect) {
+            case MYSQL -> new ShellMysqlQueryEditor();
+            case MARIADB -> new ShellMariadbQueryEditor();
+            case POSTGRESQL -> new ShellPostgresqlQueryEditor();
+            case ORACLE -> new ShellOracleQueryEditor();
+            case SQLSERVER -> new ShellSqlServerQueryEditor();
+            case DB2 -> new ShellDb2QueryEditor();
+            case DAMENG -> new ShellDamengQueryEditor();
+            case H2 -> new ShellH2QueryEditor();
+            case SQLITE -> new ShellSqliteQueryEditor();
+            default -> null;
+        };
+    }
+
+    /**
+     * 绑定定义编辑器的补全上下文
+     * <p>
+     * 默认按统一查询目标绑定；方言作用域节点无法转换为查询目标时
+     * （如 H2 模式节点），由该方言的 Target 覆写本方法。
+     *
+     * @param editor 定义编辑器
+     */
+    default void bindViewCompletion(ShellQueryEditor editor) {
+        if (editor == null) {
+            return;
+        }
+        editor.bindCompletion(this);
+    }
+
+    /**
+     * 方言高级特性面板 FXML 路径，{@code null} 表示无高级特性、不展示高级特性 Tab
+     *
+     * @return FXML 路径
+     */
+    default String viewAdvancedFxml() {
+        return switch (this.getDialect()) {
+            case MYSQL -> "/tabs/mysql/view/shellMysqlViewAdvanced.fxml";
+            case MARIADB -> "/tabs/mariadb/view/shellMariadbViewAdvanced.fxml";
+            case POSTGRESQL -> "/tabs/postgresql/view/shellPostgresqlViewAdvanced.fxml";
+            case ORACLE -> "/tabs/oracle/view/shellOracleViewAdvanced.fxml";
+            default -> null;
+        };
+    }
+
+    /**
+     * 生成创建预览 SQL（由各方言调用自己的生成器）
+     *
+     * @param param 创建参数
+     * @return SQL
+     */
+    default String createViewSql(DBViewCreateParam<?> param) {
+        return switch (this.getDialect()) {
+            case MYSQL -> MysqlViewCreateSqlGenerator.generateSqlSingle(param);
+            case MARIADB -> MariadbViewCreateSqlGenerator.generateSqlSingle(param);
+            case POSTGRESQL -> PostgresqlViewCreateSqlGenerator.generateSqlSingle(param);
+            case ORACLE -> OracleViewCreateSqlGenerator.generateSqlSingle(param);
+            case SQLSERVER -> SqlServerViewCreateSqlGenerator.generateSqlSingle(param);
+            case DB2 -> Db2ViewCreateSqlGenerator.generateSqlSingle(param);
+            case DAMENG -> DamengViewCreateSqlGenerator.generateSqlSingle(param);
+            case H2 -> H2ViewCreateSqlGenerator.generateSqlSingle(param);
+            case SQLITE -> SQLiteViewCreateSqlGenerator.generateSqlSingle(param);
+            default -> throw new UnsupportedOperationException("View create preview is not supported by " + this.getDialect());
+        };
+    }
+
+    /**
+     * 生成修改预览 SQL（由各方言调用自己的生成器）
+     *
+     * @param param 修改参数
+     * @return SQL
+     */
+    default String alertViewSql(DBViewAlertParam<?> param) {
+        return switch (this.getDialect()) {
+            case MYSQL -> MysqlViewAlertSqlGenerator.generateSqlSingle(param);
+            case MARIADB -> MariadbViewAlertSqlGenerator.generateSqlSingle(param);
+            case POSTGRESQL -> PostgresqlViewAlertSqlGenerator.generateSqlSingle(param);
+            case ORACLE -> OracleViewAlertSqlGenerator.generateSqlSingle(param);
+            case SQLSERVER -> SqlServerViewAlertSqlGenerator.generateSqlSingle(param);
+            case DB2 -> Db2ViewAlertSqlGenerator.generateSqlSingle(param);
+            case DAMENG -> DamengViewAlertSqlGenerator.generateSqlSingle(param);
+            case H2 -> H2ViewAlertSqlGenerator.generateSqlSingle(param);
+            case SQLITE -> SQLiteViewAlertSqlGenerator.generateSqlSingle(param);
+            default -> throw new UnsupportedOperationException("View alert preview is not supported by " + this.getDialect());
+        };
+    }
+}

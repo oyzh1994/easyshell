@@ -47,6 +47,7 @@ import cn.oyzh.easyshell.db.record.ShellRecordTargets;
 import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTab;
 import cn.oyzh.easyshell.tabs.sqlite.function.ShellSqliteFunctionDesignTab;
 import cn.oyzh.easyshell.tabs.db.ShellDBIndexDesignTab;
+import cn.oyzh.easyshell.tabs.db.view.ShellDBViewDesignTab;
 import cn.oyzh.easyshell.tabs.sqlite.home.ShellSqliteHomeTab;
 import cn.oyzh.easyshell.db.query.ShellQueryTargets;
 import cn.oyzh.easyshell.tabs.db.query.ShellDBQueryMainTab;
@@ -54,7 +55,6 @@ import cn.oyzh.easyshell.tabs.sqlite.table.ShellSqliteTableDesignTab;
 
 import cn.oyzh.easyshell.db.terminal.ShellTerminalTargets;
 import cn.oyzh.easyshell.tabs.db.terminal.ShellDBTerminalTab;
-import cn.oyzh.easyshell.tabs.sqlite.view.ShellSqliteViewDesignTab;
 
 import cn.oyzh.easyshell.trees.sqlite.ShellSqliteTreeView;
 import cn.oyzh.easyshell.trees.sqlite.table.ShellSqliteTableTreeItem;
@@ -399,7 +399,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, 
      */
     public void openViewDesign(String viewName) {
         for (Tab item : this.getTabs()) {
-            if (item instanceof ShellSqliteViewDesignTab tab && viewName != null
+            if (item instanceof ShellDBViewDesignTab tab && viewName != null
                     && viewName.equals(tab.viewName())) {
                 this.select(tab);
                 return;
@@ -407,7 +407,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, 
         }
         SQLiteView view = viewName == null ? null
                 : this.getClient().selectView(this.getClient().viewParam(null, null, viewName));
-        ShellSqliteViewDesignTab tab = new ShellSqliteViewDesignTab();
+        ShellDBViewDesignTab tab = new ShellDBViewDesignTab();
         this.addTab(tab);
         tab.init(view, this.treeView.root());
         this.select(tab);
@@ -666,7 +666,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, 
             tab.closeTab();
         }
         // 删除视图时同步关闭其设计页，避免残留旧对象状态
-        ShellSqliteViewDesignTab designTab = this.getViewDesignTab(event.viewName());
+        ShellDBViewDesignTab designTab = this.getViewDesignTab(event.viewName());
         if (designTab != null) {
             designTab.closeTab();
         }
@@ -693,7 +693,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, 
             this.openViewRecord(event.getNewViewName());
         }
         // 设计页以旧名打开，重命名后必须关闭，避免残留旧对象状态
-        ShellSqliteViewDesignTab designTab = this.getViewDesignTab(event.viewName());
+        ShellDBViewDesignTab designTab = this.getViewDesignTab(event.viewName());
         if (designTab != null) {
             designTab.closeTab();
         }
@@ -1124,9 +1124,9 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, 
      * @param viewName 视图名称
      * @return 结果
      */
-    private ShellSqliteViewDesignTab getViewDesignTab(String viewName) {
+    private ShellDBViewDesignTab getViewDesignTab(String viewName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellSqliteViewDesignTab designTab
+            if (tab instanceof ShellDBViewDesignTab designTab
                     && StringUtil.equals(viewName, designTab.viewName())) {
                 return designTab;
             }

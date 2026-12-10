@@ -61,12 +61,28 @@ public class DesignTabCompletionArchitectureTest {
                         .resolve(matcher.group(1).replace('.', '/') + ".java");
                 assertTrue("控制器源码不存在: " + controller, Files.isRegularFile(controller));
                 controllers.add(controller.getFileName().toString());
-                if (!stripComments(Files.readString(controller)).contains("bindCompletion(")) {
+                String source = stripComments(Files.readString(controller));
+                if (!source.contains("bindCompletion(") && !source.contains("bindViewCompletion(")) {
                     violations.add(controller.toString());
                 }
             }
         }
-        assertTrue("守卫未扫描到任何设计页，可能已失效: " + controllers, controllers.size() >= 15);
+        // 统一视图页由 Target 动态创建编辑器，FXML 不直接声明 QueryEditor，单独纳入守卫
+        Path viewFxml = Paths.get("src/main/resources/tabs/db/view/shellDBViewDesignTab.fxml");
+        String viewContent = stripComments(Files.readString(viewFxml));
+        Matcher viewMatcher = CONTROLLER.matcher(viewContent);
+        assertTrue("统一视图设计页缺少 fx:controller", viewMatcher.find());
+        Path viewController = Paths.get("src/main/java")
+                .resolve(viewMatcher.group(1).replace('.', '/') + ".java");
+        assertTrue("统一视图控制器源码不存在: " + viewController, Files.isRegularFile(viewController));
+        controllers.add(viewController.getFileName().toString());
+        if (!stripComments(Files.readString(viewController)).contains("bindViewCompletion(")) {
+            violations.add(viewController.toString());
+        }
+        Path viewTarget = Paths.get("src/main/java/cn/oyzh/easyshell/db/view/ShellViewTarget.java");
+        assertTrue("ShellViewTarget 未绑定补全上下文",
+                stripComments(Files.readString(viewTarget)).contains("bindCompletion("));
+        assertTrue("守卫未扫描到任何设计页，可能已失效: " + controllers, controllers.size() >= 14);
         assertTrue("设计页的 SQL 编辑器未绑定补全上下文（补全将只有关键字）:\n"
                 + String.join("\n", violations), violations.isEmpty());
     }

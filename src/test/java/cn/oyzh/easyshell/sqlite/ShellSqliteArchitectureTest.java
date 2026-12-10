@@ -106,7 +106,7 @@ public class ShellSqliteArchitectureTest {
             "/tabs/sqlite/table/shellSqliteTableDesignTab.fxml",
             "/tabs/sqlite/table/shellSqliteTableColumnExtra.fxml",
             "/tabs/sqlite/table/shellSqliteTableRecordTab.fxml",
-            "/tabs/sqlite/view/shellSqliteViewDesignTab.fxml",
+            "/tabs/db/view/shellDBViewDesignTab.fxml",
             "/tabs/sqlite/view/shellSqliteViewRecordTab.fxml",
             "/tabs/sqlite/function/shellSqliteFunctionDesignTab.fxml",
             "/fxml/db/info/shellDBTableInfo.fxml",
@@ -258,7 +258,7 @@ public class ShellSqliteArchitectureTest {
                 assertEquals(Color.GREEN, functionGroup.getValue().graphicColor());
                 ShellDBQueriesTreeItem<?> queryGroup =
                         (ShellDBQueriesTreeItem<?>) root.getChildren().get(5);
-                assertFalse("查询分组应与其余对象分组一致使用标准渲染",
+                assertTrue("查询分组数量应与其余对象分组一致使用富文本渲染",
                         queryGroup.getValue().isRichMode());
                 queryGroup.addChild(new ShellSqliteTerminalTreeItem(treeView));
                 assertEquals(Color.GREEN, queryGroup.getValue().graphicColor());
@@ -795,11 +795,11 @@ public class ShellSqliteArchitectureTest {
         assertTrue(records.contains("#importData"));
         assertTrue(records.contains("#exportData"));
 
-        String viewDesign = this.resourceText("/tabs/sqlite/view/shellSqliteViewDesignTab.fxml");
-        assertTrue(viewDesign.contains("ShellSqliteQueryEditor"));
-        assertTrue(viewDesign.contains("#refresh"));
+        String viewDesign = this.resourceText("/tabs/db/view/shellDBViewDesignTab.fxml");
+        assertFalse(viewDesign.contains("ShellSqliteQueryEditor"));
+        assertTrue(viewDesign.contains("fx:id=\"comment\""));
         assertFalse(viewDesign.contains("fx:id=\"viewName\""));
-        assertTrue(viewDesign.contains("fx:id=\"definitionTab\""));
+        assertTrue(viewDesign.contains("fx:id=\"advancedTab\""));
         assertTrue(viewDesign.contains("text=\"%base.definition\""));
         assertFalse(viewDesign.contains("%shell.sqlite.selectDefinition"));
         assertTrue(viewDesign.contains("fx:id=\"tabPane\""));

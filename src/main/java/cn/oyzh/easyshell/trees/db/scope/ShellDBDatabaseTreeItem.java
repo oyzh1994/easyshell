@@ -51,7 +51,7 @@ import cn.oyzh.fx.db.param.DBIndexSelectParam;
  * @since 2026-12-02
  */
 public abstract class ShellDBDatabaseTreeItem<V extends RichTreeItemValue, T extends DBName, C extends ShellBaseClient & DBClient, R extends ShellDBTreeItem<?, C>>
-        extends ShellDBTreeItem<V, C> implements ShellDBScopeItem, ShellDBScopeTarget<C>, ShellIndexTarget, ShellTriggerTarget {
+        extends ShellDBTreeItem<V, C> implements ShellDBScopeItem, ShellDBScopeTarget<C>, ShellIndexTarget, ShellTriggerTarget, cn.oyzh.easyshell.db.view.ShellViewTarget<C> {
 
     /**
      * 数据库对象

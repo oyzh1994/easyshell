@@ -9,6 +9,8 @@ import cn.oyzh.easyshell.h2.object.H2Sequence;
 import cn.oyzh.easyshell.h2.object.H2Table;
 import cn.oyzh.easyshell.h2.object.H2Trigger;
 import cn.oyzh.easyshell.h2.object.H2View;
+import cn.oyzh.easyshell.query.ShellQueryEditor;
+import cn.oyzh.easyshell.query.h2.ShellH2QueryUtil;
 import cn.oyzh.easyshell.trees.db.object.ShellDBQueriesTreeItem;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
@@ -245,6 +247,32 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
     @Override
     public ShellDBViewsTreeItem<ShellH2Client> getViewTypeChild() {
         return this.child(ShellDBViewsTreeItem.class);
+    }
+
+    /**
+     * 新建 H2 视图对象（集中式视图设计页新建用）
+     *
+     * @return 视图对象
+     */
+    @Override
+    public DBView newView() {
+        cn.oyzh.easyshell.h2.object.H2View view = new cn.oyzh.easyshell.h2.object.H2View();
+        view.setDbName(this.dbName());
+        view.setSchema(this.schema());
+        return view;
+    }
+
+    /**
+     * 绑定视图定义编辑器的补全上下文。
+     * <p>
+     * H2 的查询目标按根节点构造，模式节点无法转换为统一查询目标，
+     * 因此覆写为按连接直接绑定补全入口，方言特化归位到本节点而非公共接口。
+     *
+     * @param editor 定义编辑器
+     */
+    @Override
+    public void bindViewCompletion(ShellQueryEditor editor) {
+        ShellH2QueryUtil.bindCompletion(editor, this.client());
     }
 
     /**

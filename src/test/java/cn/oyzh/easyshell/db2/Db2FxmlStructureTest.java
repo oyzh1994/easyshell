@@ -263,26 +263,17 @@ public class Db2FxmlStructureTest {
     }
 
     /**
-     * DB2 视图设计保持跨数据库一致的选项，但底层不持久化服务器不支持的属性。
+     * DB2 视图设计复用统一页面，公共注释页签保留，方言特有控件不再写在 DB2 页面里。
      */
     @Test
-    public void testViewDesignKeepsCrossDatabaseOptions() throws Exception {
-        Path path = RESOURCE_ROOT.resolve("tabs/db2/view/shellDb2ViewDesignTab.fxml");
-        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-        factory.setNamespaceAware(true);
-        Document document;
-        try (InputStream inputStream = Files.newInputStream(path)) {
-            document = factory.newDocumentBuilder().parse(inputStream);
-        }
-        Element readonly = findById(document.getDocumentElement(), "readonly");
-        assertNotNull("缺少只读状态控件", readonly);
-        assertFalse("只读选项应与其他数据库保持一致，允许编辑",
-                Boolean.parseBoolean(readonly.getAttribute("disable")));
-
+    public void testViewDesignUsesUnifiedPage() throws Exception {
+        Path path = RESOURCE_ROOT.resolve("tabs/db/view/shellDBViewDesignTab.fxml");
         String fxml = Files.readString(path);
-        assertTrue(fxml, fxml.contains("%base.readonly"));
-        assertTrue(fxml, fxml.contains("ShellDBSecurityTypeComboBox"));
-        assertTrue(fxml, fxml.contains("fx:id=\"securityType\""));
+        assertTrue(fxml, fxml.contains("fx:id=\"comment\""));
+        assertTrue(fxml, fxml.contains("fx:id=\"advancedTab\""));
+        assertTrue(fxml, fxml.contains("text=\"%base.definition\""));
+        assertFalse(fxml, fxml.contains("ShellDBSecurityTypeComboBox"));
+        assertFalse(fxml, fxml.contains("fx:id=\"securityType\""));
     }
 
     /**

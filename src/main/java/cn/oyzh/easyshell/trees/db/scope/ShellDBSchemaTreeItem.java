@@ -52,7 +52,7 @@ import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
  * @since 2026-12-02
  */
 public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T extends DBName, C extends ShellBaseClient & DBClient, R extends ShellDBTreeItem<?, C>>
-        extends ShellDBTreeItem<V, C> implements ShellDBScopeItem, ShellDBScopeTarget<C>, ShellIndexTarget, ShellTriggerTarget, ShellSequenceTarget<C> {
+        extends ShellDBTreeItem<V, C> implements ShellDBScopeItem, ShellDBScopeTarget<C>, ShellIndexTarget, ShellTriggerTarget, ShellSequenceTarget<C>, cn.oyzh.easyshell.db.view.ShellViewTarget<C> {
 
     /**
      * 模式对象

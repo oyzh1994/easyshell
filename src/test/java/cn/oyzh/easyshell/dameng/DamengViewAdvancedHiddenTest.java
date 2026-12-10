@@ -1,10 +1,9 @@
 package cn.oyzh.easyshell.dameng;
 
-import cn.oyzh.easyshell.tabs.dameng.view.ShellDamengViewDesignTabController;
+import cn.oyzh.easyshell.tabs.db.view.ShellDBViewDesignTabController;
 import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
 import javafx.application.Platform;
-import javafx.scene.Node;
 import javafx.scene.Parent;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -17,8 +16,9 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 /**
- * 达梦视图设计页「高级」Tab 隐藏只读/安全性选项的测试。
- * 达梦不支持 BEQUEATH（安全性）子句，这两个选项在 UI 上隐藏，避免误导用户。
+ * 达梦视图设计页复用统一设计页。
+ * 达梦没有方言高级特性，因此高级特性页签由公共控制器按 ShellViewTarget 动态移除；
+ * 公共注释页签则始终保留。
  */
 public class DamengViewAdvancedHiddenTest {
 
@@ -37,7 +37,7 @@ public class DamengViewAdvancedHiddenTest {
     }
 
     /**
-     * 视图页正常加载且 controller 类型正确
+     * 统一视图页正常加载且 controller 类型正确
      */
     @Test
     public void viewDesignPageLoads() throws Throwable {
@@ -45,8 +45,8 @@ public class DamengViewAdvancedHiddenTest {
         CountDownLatch done = new CountDownLatch(1);
         Platform.runLater(() -> {
             try {
-                FXMLResult result = FXMLLoaderExt.loadFromUrl("/tabs/dameng/view/shellDamengViewDesignTab.fxml");
-                assertTrue(result.getController() instanceof ShellDamengViewDesignTabController);
+                FXMLResult result = FXMLLoaderExt.loadFromUrl("/tabs/db/view/shellDBViewDesignTab.fxml");
+                assertTrue(result.getController() instanceof ShellDBViewDesignTabController);
                 assertNotNull(result.getNode());
             } catch (Throwable ex) {
                 error.set(ex);
@@ -61,48 +61,26 @@ public class DamengViewAdvancedHiddenTest {
     }
 
     /**
-     * 只读与安全性控件自身或所在行不可见
+     * 公共注释页签存在，所有 JDBC 方言都保留该页签
      */
     @Test
-    public void readonlyAndSecurityTypeAreHidden() throws Throwable {
+    public void commentTabIsPresent() throws Throwable {
         AtomicReference<Throwable> error = new AtomicReference<>();
         CountDownLatch done = new CountDownLatch(1);
         Platform.runLater(() -> {
             try {
-                FXMLResult result = FXMLLoaderExt.loadFromUrl("/tabs/dameng/view/shellDamengViewDesignTab.fxml");
+                FXMLResult result = FXMLLoaderExt.loadFromUrl("/tabs/db/view/shellDBViewDesignTab.fxml");
                 Parent root = (Parent) result.getNode();
-                Node readonly = root.lookup("#readonly");
-                Node securityType = root.lookup("#securityType");
-                assertNotNull("readonly checkbox not found", readonly);
-                assertNotNull("securityType combo not found", securityType);
-                assertTrue("readonly checkbox should be hidden", isHidden(readonly));
-                assertTrue("securityType combo should be hidden", isHidden(securityType));
+                assertNotNull("comment editor not found", root.lookup("#comment"));
             } catch (Throwable ex) {
                 error.set(ex);
             } finally {
                 done.countDown();
             }
         });
-        assertTrue("view design hidden check timed out", done.await(20, TimeUnit.SECONDS));
+        assertTrue("comment tab check timed out", done.await(20, TimeUnit.SECONDS));
         if (error.get() != null) {
-            throw new AssertionError("readonly/securityType hidden assertion failed", error.get());
+            throw new AssertionError("comment tab assertion failed", error.get());
         }
-    }
-
-    /**
-     * 节点自身或任一祖先不可见即视为隐藏
-     */
-    private static boolean isHidden(Node node) {
-        Node current = node;
-        while (current != null) {
-            if (!current.isVisible() || !current.isManaged()) {
-                return true;
-            }
-            if (!(current instanceof Parent)) {
-                break;
-            }
-            current = ((Parent) current).getParent();
-        }
-        return false;
     }
 }

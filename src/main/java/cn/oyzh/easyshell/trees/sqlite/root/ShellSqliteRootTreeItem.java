@@ -52,7 +52,7 @@ import cn.oyzh.easyshell.trees.sqlite.table.ShellSqliteTableTreeItem;
  */
 public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValue, ShellSqliteClient>
         // 旧实现曾额外实现 ShellDBDatabaseScopeItem，该标记接口已整段注释保留（见 ShellDBDatabaseScopeItem.java）
-        implements ShellDBScopeItem, ShellIndexTarget, ShellTriggerTarget {
+        implements ShellDBScopeItem, ShellIndexTarget, ShellTriggerTarget, cn.oyzh.easyshell.db.view.ShellViewTarget<ShellSqliteClient> {
 
     /**
      * SQLite 默认数据库名称
@@ -92,6 +92,26 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
      */
     public ShellSqliteFunctionsTreeItem getFunctionTypeChild() {
         return this.child(ShellSqliteFunctionsTreeItem.class);
+    }
+
+    /**
+     * 获取视图分组子节点（集中式视图设计页新建挂树用）
+     *
+     * @return 视图分组节点
+     */
+    @Override
+    public ShellDBViewsTreeItem<ShellSqliteClient> getViewTypeChild() {
+        return this.child(ShellDBViewsTreeItem.class);
+    }
+
+    /**
+     * 新建 SQLite 视图对象
+     *
+     * @return 视图对象
+     */
+    @Override
+    public DBView newView() {
+        return new cn.oyzh.easyshell.sqlite.object.SQLiteView();
     }
 
     // 旧实现：库名经 ShellDBDatabaseScopeItem#databaseName() 回答，与 dbName() 重复，原文注释保留待清理

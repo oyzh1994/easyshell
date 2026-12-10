@@ -56,6 +56,7 @@ import cn.oyzh.easyshell.h2.object.H2Routine;
 import cn.oyzh.easyshell.h2.object.H2Sequence;
 import cn.oyzh.easyshell.query.h2.ShellH2QueryUtil;
 import cn.oyzh.easyshell.tabs.db.ShellDBIndexDesignTab;
+import cn.oyzh.easyshell.tabs.db.view.ShellDBViewDesignTab;
 import cn.oyzh.easyshell.db.record.ShellRecordTargets;
 import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTab;
 import cn.oyzh.easyshell.tabs.h2.home.ShellH2HomeTab;
@@ -67,7 +68,6 @@ import cn.oyzh.easyshell.tabs.h2.table.ShellH2TableDesignTab;
 
 import cn.oyzh.easyshell.db.terminal.ShellTerminalTargets;
 import cn.oyzh.easyshell.tabs.db.terminal.ShellDBTerminalTab;
-import cn.oyzh.easyshell.tabs.h2.view.ShellH2ViewDesignTab;
 
 import cn.oyzh.easyshell.trees.h2.ShellH2TreeView;
 import cn.oyzh.easyshell.trees.h2.function.ShellH2FunctionsTreeItem;
@@ -320,8 +320,8 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
                 && recordTab.target() != null) {
             return StringUtil.equalsIgnoreCase(recordTab.target().scope(), schema);
         }
-        if (tab instanceof ShellH2ViewDesignTab designTab) {
-            return StringUtil.equalsIgnoreCase(designTab.schema(), schema);
+        if (tab instanceof ShellDBViewDesignTab designTab) {
+            return StringUtil.equalsIgnoreCase(designTab.scope(), schema);
         }
         if (tab instanceof ShellH2FunctionDesignTab designTab) {
             return StringUtil.equalsIgnoreCase(designTab.schema(), schema);
@@ -569,7 +569,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
      * @param viewName 视图名称
      */
     public void openViewDesign(String schema, String viewName) {
-        ShellH2ViewDesignTab existing = this.getViewDesignTab(schema, viewName);
+        ShellDBViewDesignTab existing = this.getViewDesignTab(schema, viewName);
         if (existing != null) {
             this.select(existing);
             return;
@@ -580,7 +580,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
             view.setName(viewName);
             view.setDbName(schema);
         }
-        ShellH2ViewDesignTab tab = new ShellH2ViewDesignTab();
+        ShellDBViewDesignTab tab = new ShellDBViewDesignTab();
         this.addTab(tab);
         tab.init(view, this.schemaItem(schema));
         this.select(tab);
@@ -1486,10 +1486,10 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
      * @param viewName 视图名称
      * @return 获取到的视图DesignTab
      */
-    private ShellH2ViewDesignTab getViewDesignTab(String schema, String viewName) {
+    private ShellDBViewDesignTab getViewDesignTab(String schema, String viewName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellH2ViewDesignTab designTab
-                    && StringUtil.equalsIgnoreCase(designTab.schema(), schema)
+            if (tab instanceof ShellDBViewDesignTab designTab
+                    && StringUtil.equalsIgnoreCase(designTab.scope(), schema)
                     && StringUtil.equalsIgnoreCase(designTab.viewName(), viewName)) {
                 return designTab;
             }
@@ -1599,7 +1599,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
      */
     private void closeViewDesignTabs(String schema, String... viewNames) {
         for (String viewName : viewNames) {
-            ShellH2ViewDesignTab tab = this.getViewDesignTab(schema, viewName);
+            ShellDBViewDesignTab tab = this.getViewDesignTab(schema, viewName);
             if (tab != null) {
                 tab.closeTab();
             }

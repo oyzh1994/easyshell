@@ -8,6 +8,7 @@ import cn.oyzh.easyshell.db.query.ShellQueryTargets;
 import cn.oyzh.easyshell.db.record.ShellRecordTargets;
 import cn.oyzh.easyshell.db.terminal.ShellTerminalTargets;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
+import cn.oyzh.easyshell.db.view.ShellViewTarget;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.event.db.ShellDBObjectChangedEvent;
 import cn.oyzh.easyshell.event.db.database.ShellDBDatabaseClosedEvent;
@@ -50,7 +51,6 @@ import cn.oyzh.easyshell.mysql.event.MysqlEvent;
 import cn.oyzh.easyshell.mysql.object.MysqlFunction;
 import cn.oyzh.easyshell.mysql.object.MysqlProcedure;
 import cn.oyzh.easyshell.mysql.object.MysqlTable;
-import cn.oyzh.easyshell.mysql.object.MysqlView;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryUtil;
 import cn.oyzh.easyshell.tabs.db.ShellDBIndexDesignTab;
 import cn.oyzh.easyshell.tabs.db.ShellDBScopeTabUtil;
@@ -58,12 +58,12 @@ import cn.oyzh.easyshell.tabs.db.query.ShellDBQueryMainTab;
 import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTab;
 import cn.oyzh.easyshell.tabs.db.terminal.ShellDBTerminalTab;
 import cn.oyzh.easyshell.tabs.db.ShellDBTriggerDesignTab;
+import cn.oyzh.easyshell.tabs.db.view.ShellDBViewDesignTab;
 import cn.oyzh.easyshell.tabs.mysql.event.ShellMysqlEventDesignTab;
 import cn.oyzh.easyshell.tabs.mysql.function.ShellMysqlFunctionDesignTab;
 import cn.oyzh.easyshell.tabs.mysql.home.ShellMysqlHomeTab;
 import cn.oyzh.easyshell.tabs.mysql.procedure.ShellMysqlProcedureDesignTab;
 import cn.oyzh.easyshell.tabs.mysql.table.ShellMysqlTableDesignTab;
-import cn.oyzh.easyshell.tabs.mysql.view.ShellMysqlViewDesignTab;
 import cn.oyzh.easyshell.trees.db.object.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.event.EventSubscribe;
@@ -269,9 +269,10 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
      * @param viewName 视图名称
      * @return 结果
      */
-    private ShellMysqlViewDesignTab getViewDesignTab(ShellMysqlDatabaseTreeItem dbItem, String viewName) {
+    private ShellDBViewDesignTab getViewDesignTab(ShellViewTarget<?> target, String viewName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellMysqlViewDesignTab tab1 && tab1.dbItem() == dbItem && StringUtil.equals(viewName, tab1.viewName())) {
+            if (tab instanceof ShellDBViewDesignTab tab1 && tab1.target() == target
+                    && StringUtil.equals(viewName, tab1.viewName())) {
                 return tab1;
             }
         }
@@ -971,15 +972,16 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
      */
     @EventSubscribe
     private void onViewDesign(ShellDBViewDesignEvent event) {
-        // 仅处理当前数据库类型的事件
-        if (!(event.getDbItem() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
+        // 仅处理当前数据库类型的事件：事件总线全局广播，需按方言隔离
+        if (!(event.getDbItem() instanceof ShellViewTarget<?> target)
+                || target.getDialect() != this.getDialect()) {
             return;
         }
         try {
-            ShellMysqlViewDesignTab tab = this.getViewDesignTab(dbItem, event.viewName());
+            ShellDBViewDesignTab tab = this.getViewDesignTab(target, event.viewName());
             if (tab == null) {
-                tab = new ShellMysqlViewDesignTab();
-                tab.init((MysqlView) event.data(), dbItem);
+                tab = new ShellDBViewDesignTab();
+                tab.init(event.data(), target);
                 this.addTab(tab);
             }
             this.select(tab);
@@ -1052,7 +1054,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
             if (tab1 != null) {
                 tab1.closeTab();
             }
-            ShellMysqlViewDesignTab tab2 = this.getViewDesignTab(dbItem, event.viewName());
+            ShellDBViewDesignTab tab2 = this.getViewDesignTab(dbItem, event.viewName());
             if (tab2 != null) {
                 tab2.closeTab();
             }
@@ -1079,7 +1081,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
             if (tab1 != null) {
                 tab1.closeTab();
             }
-            ShellMysqlViewDesignTab tab2 = this.getViewDesignTab(dbItem, event.viewName());
+            ShellDBViewDesignTab tab2 = this.getViewDesignTab(dbItem, event.viewName());
             if (tab2 != null) {
                 tab2.closeTab();
             }

@@ -120,7 +120,7 @@ public class ShellH2ArchitectureTest {
             "/tabs/h2/table/shellH2TableDesignTab.fxml",
             "/tabs/h2/table/shellH2TableColumnExtra.fxml",
             "/tabs/h2/table/shellH2TableRecordTab.fxml",
-            "/tabs/h2/view/shellH2ViewDesignTab.fxml",
+            "/tabs/db/view/shellDBViewDesignTab.fxml",
             "/tabs/h2/view/shellH2ViewRecordTab.fxml",
             "/fxml/db/info/shellDBTableInfo.fxml",
             "/fxml/db/info/shellDBViewInfo.fxml"
@@ -933,10 +933,11 @@ public class ShellH2ArchitectureTest {
         assertTrue(records.contains("fx:id=\"apply\""));
         assertTrue(records.contains("fx:id=\"discard\""));
 
-        String viewDesign = this.resourceText("/tabs/h2/view/shellH2ViewDesignTab.fxml");
-        assertTrue(viewDesign.contains("ShellH2QueryEditor"));
-        assertTrue(viewDesign.contains("#refresh"));
-        assertTrue(viewDesign.contains("fx:id=\"definitionTab\""));
+        String viewDesign = this.resourceText("/tabs/db/view/shellDBViewDesignTab.fxml");
+        assertTrue(viewDesign.contains("fx:id=\"comment\""));
+        assertTrue(viewDesign.contains("fx:id=\"advancedTab\""));
+        assertTrue(viewDesign.contains("text=\"%base.definition\""));
+        assertFalse(viewDesign.contains("ShellH2QueryEditor"));
 
         // 旧方言查询页已统一到 tabs/db/query
         String query = this.resourceText("/tabs/db/query/shellDBQueryMainTab.fxml");

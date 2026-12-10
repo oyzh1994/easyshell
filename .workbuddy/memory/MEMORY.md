@@ -3,7 +3,7 @@
 ## 协作约定
 - 禁全量 `mvn test`（会卡死）；只跑定向 `mvn -o -Dtest=A,B,C test`。
 - 未明确要求不 commit/push/tag；多仓库改动先汇报。工作日志随仓库提交。
-- 重构不删旧代码：整段 `//` 注释 + 取代说明；全注释的同名类移出 `src/main/java` 到 `src/main/java-disabled/`；架构断言源码声明前先 stripComments。
+- 重构不删旧代码：整段 `//` 注释 + 取代说明；架构断言源码声明前先 stripComments。全注释源码默认移出 `src/main/java` 到 `src/main/java-disabled/`（避免同名类遮蔽 jar），但用户明确要求保留原路径时留在原目录全文注释；视图集中化旧 Tab/Controller 即属此例外。
 - 改 `base-common`/`base-i18n`/`base-zookeeper`/`fx-db` 后必须 `mvn -o -pl <模块> -am -DskipTests install`。
 
 ## 驱动管理
@@ -42,6 +42,7 @@
 - 9 客户端继承 fx-db `DBClient`，按方法名+形参精确覆写；SQL Server 无会话级 schema、connectionScope=DATABASE；终端 `use` 只写一个维度；生成列三层对齐（元数据/设计页/DDL）；字段类型名保留原始写法；数据工作流测试走 UI 入口；审计脚本 `tools/dbclient-param-audit.py`。
 - 查询补全索引只在设计页对象变更事件里刷新；SQL 方式执行 DDL 必须在查询页 `doRun` 成功后显式 `queryArea.activateIndex()` + `target.refreshIndex()`（`ShellDdlHelper.isDdl` 识别），9 方言 target 均绑定各自 `QueryUtil.refreshIndex`。重新展开模式树不会刷新索引。
 - 查询/终端/记录 tab 不继承方言 `ShellXxxBaseTab`，关闭库/模式时要走公共 `ShellDBScopeTabUtil.scopeTabs()` 清理（PG/SQLServer/DB2/Oracle/达梦/MySQL/MariaDB 的 Closed/Dropped 事件各一处）；H2 用 `closeSchemaTabs`，SQLite 单库不涉及。
+- 视图设计页 9 个 JDBC 方言统一到 `tabs/db/view/ShellDBViewDesignTab`（+ Controller/FXML），Mongo 不算、不要改。方言契约是独立接口 `db/view/ShellViewTarget<C>`（继承 `DBDialectObject`，不继承 `ShellDBScopeTarget`，CRUD 用 `design*` 前缀避免默认方法冲突；SQLite 根节点单独实现）。公共注释 Tab 所有方言保留；高级 Tab 由 `viewAdvancedFxml()` 决定，返回 null 时从 `RichTabPane` 移除（FixedTab 无 visible/managed），高级 FXML 与其控制器都放各自 `tabs/<db>/view/`（控制器命名 `Shell<Db>ViewAdvancedController`，PG 叫 `ShellPostgresqlViewAdvancedController`），目前仅 MySQL/MariaDB/PG/Oracle 有；公共 `db/view` 只放 `ShellDBViewDesignTab`/Controller/`ShellDBViewAdvanced`/`ShellDBViewAdvancedBase`，不放方言控制器。H2/SQLite 与其余方言完全对齐纳入统一页；H2 补全特化下沉到 `ShellH2SchemaTreeItem` 覆写 `bindViewCompletion()`，公共 `ShellViewTarget` 不含方言类型判断、无 `supportsViewComment` 死方法。旧方言 ViewDesignTab/Controller 按用户要求保留在原 `tabs/<db>/view/` 路径并整段 `//` 注释，旧设计 FXML 也在原目录逐行 `<!--...-->` 注释；都不删除、不移到 `java-disabled`。新增/维护视图设计不要复活旧页面。
 - 外键设计页的“引用库/模式”下拉：纯库级方言（MySQL/MariaDB/SQLite）该值当 dbName；库+模式方言（PG/SQL Server/DB2）该值是 schema，`selectColumns` / `selectTablesSimple` 的 dbName 必须留空走当前连接，否则 PG 会报 `FATAL: database "<schema>" does not exist`。统一在 `ShellDBForeignKeyControlHelper` 处理。
 - 字段类型误标「已变更」要在选择器 `DBFiledTypeComboBox` 层修：选项大写展示靠 converter，`select()` 把命中项替换成调用方原文再选中，`selectedItemChanged` 忽略仅大小写差异；不要在调用处用 `setIgnoreChanged` 屏蔽回填（会漏掉依赖选中事件的界面刷新）。`DBFiledTypeComboBox` 现继承 fx-plus `SelectTextFiled<String>`（可输入+可选择），对外仍保留 ComboBox 风格 API 与 `selectedItemProperty()`；输入自定义类型直接成为当前值。
 - MySQL/MariaDB 过程/函数“特征”只映射 `INFORMATION_SCHEMA.ROUTINES.SQL_DATA_ACCESS` + `IS_DETERMINISTIC`（组合成 `DETERMINISTIC <access>`）；`LANGUAGE SQL` 是默认语言、`SQL SECURITY` 有独立字段，均不进该下拉框，否则回显会变成 DB 默认 `CONTAINS SQL`。统一在 `ShellRoutineCharacteristicUtil`。
@@ -63,6 +64,12 @@
 
 ## i18n 与文案
 - easyshell `i18n_*.properties`：ASCII + `\uXXXX` + LF，8 语言键/占位一致，`%s` + `ShellI18nHelper.text`；base-i18n：单字 `base_i18n_*`、组合 `base.compound.*`，`{0}` + `I18nHelper.withArgs`，latin-1 + CRLF。表设计校验提示带对象名；无 i18n 资源模块异常消息一律英文。
+
+## Docker 数据库初始化脚本
+- 参考基线 `docker/postgresql/init.sql`；三张默认表 `object_test`（2 自引用外键/2 检查/2 显式索引/2 触发器）、`trigger_target`（审计目标）、`complex_types`（复杂类型+样例数据）。对象统一命名 `fn_add/fn_label`、`sp_noop/sp_reset_status`、`seq_object/seq_audit`、`v_object_test/v_trigger_target/v_complex_types`；事件仅 MySQL/MariaDB（2 个）。
+- 独立类型对象按方言能力补齐：PG `mood`+`t_address`(复合)+`t_code`(DOMAIN)；达梦 `type_address`(对象类型→ALL_OBJECTS 显示 CLASS)+`type_code_list`(集合→TYPE)，用 `CREATE OR REPLACE TYPE` 幂等；Oracle 11g/23c `T_ADDRESS`+`T_CODE_LIST`（需 `GRANT CREATE TYPE`，重跑 drop 类型要吞 ORA-04043/-942）；SQL Server `SSN`(别名)+`PHONE_LIST`(表类型)；DB2 `T_CODE`/`T_AMOUNT` DISTINCT TYPE。MySQL/MariaDB/H2/SQLite 没有可在 EasyShell 展示的独立 TYPE 树，只在脚本头注明，不伪造。
+- 已有容器的数据卷不会自动重跑 `init.sql`；用户看到「MySQL 没函数/达梦没类型」往往是旧容器状态，不是脚本缺对象。手动重跑前注意 MySQL/SQLServer/Oracle/DB2/H2 脚本会 DROP 同名业务表（有数据先备份），达梦/PG 脚本是 IF NOT EXISTS/OR REPLACE 可安全重跑。
+- 验证方式：MySQL 真机（改造库名后跑 init.sql，确认 2 函数/2 过程/2 事件）、SQL Server 真机（改造库名后跑 init.sql，确认两个类型+触发器，跑两遍幂等）、达梦 25237 真机（整脚本执行，类型显示为 CLASS/TYPE）、H2 jar RunScript、Python sqlite3；Oracle/DB2 容器未启动，只做语法审查。
 
 ## 已知环境遗留失败
 - `fx-plus:1.3.8` 依赖的 `XMLReader` 在 `base-common:1.0.5` 缺失 → 11 个 FXML/架构测试失败；`I18nResourceIntegrityTest#zhTwDoesNotContainKnownLegacyTerminology`；`MongoComplexDataIntegrationTest` 7 个无 JavaFX 失败。

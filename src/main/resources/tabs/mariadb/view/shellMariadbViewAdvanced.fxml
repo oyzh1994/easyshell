@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox?>
+<?import cn.oyzh.easyshell.fx.mariadb.view.ShellMariadbViewAlgorithmComboBox?>
+<?import cn.oyzh.easyshell.fx.mariadb.view.ShellMariadbViewCheckOptionComboBox?>
+<?import cn.oyzh.easyshell.tabs.mariadb.view.ShellMariadbViewAdvancedController?>
+<?import cn.oyzh.fx.gui.label.AccentLabel?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.text.field.FXTextField?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.HBox?>
+<FXVBox xmlns="http://javafx.com/javafx"
+        xmlns:fx="http://javafx.com/fxml"
+        fx:controller="cn.oyzh.easyshell.tabs.mariadb.view.ShellMariadbViewAdvancedController"
+        flexHeight="100%" flexWidth="100%">
+    <FXHBox realHeight="50" flexWidth="100%">
+        <AccentLabel text="%base.algorithm" realWidth="85" realHeight="25">
+            <HBox.margin>
+                <Insets left="20" top="10"/>
+            </HBox.margin>
+        </AccentLabel>
+        <ShellMariadbViewAlgorithmComboBox fx:id="algorithm" flexWidth="100% - 140" realHeight="30">
+            <HBox.margin>
+                <Insets left="10" top="10"/>
+            </HBox.margin>
+        </ShellMariadbViewAlgorithmComboBox>
+    </FXHBox>
+    <FXHBox realHeight="50" flexWidth="100%">
+        <AccentLabel realWidth="85" text="%base.definer" realHeight="25">
+            <HBox.margin>
+                <Insets left="20" top="10"/>
+            </HBox.margin>
+        </AccentLabel>
+        <FXTextField fx:id="definer" flexWidth="100% - 140" realHeight="30">
+            <HBox.margin>
+                <Insets left="10" top="10"/>
+            </HBox.margin>
+        </FXTextField>
+    </FXHBox>
+    <FXHBox realHeight="50" flexWidth="100%">
+        <AccentLabel realWidth="85" text="%base.securityType" realHeight="25">
+            <HBox.margin>
+                <Insets left="20" top="10"/>
+            </HBox.margin>
+        </AccentLabel>
+        <ShellDBSecurityTypeComboBox fx:id="securityType" flexWidth="100% - 140" realHeight="30">
+            <HBox.margin>
+                <Insets left="10" top="10"/>
+            </HBox.margin>
+        </ShellDBSecurityTypeComboBox>
+    </FXHBox>
+    <FXHBox realHeight="50" flexWidth="100%">
+        <AccentLabel realWidth="85" text="%base.checkOption" realHeight="25">
+            <HBox.margin>
+                <Insets left="20" top="10"/>
+            </HBox.margin>
+        </AccentLabel>
+        <ShellMariadbViewCheckOptionComboBox fx:id="checkOption" flexWidth="100% - 140" realHeight="30">
+            <HBox.margin>
+                <Insets left="10" top="10"/>
+            </HBox.margin>
+        </ShellMariadbViewCheckOptionComboBox>
+    </FXHBox>
+</FXVBox>

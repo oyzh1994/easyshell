@@ -4,7 +4,9 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.query.ShellQueryTarget;
 import cn.oyzh.easyshell.db.record.ShellRecordTarget;
 import cn.oyzh.easyshell.db.terminal.ShellTerminalTarget;
+import cn.oyzh.easyshell.db.view.ShellViewTarget;
 import cn.oyzh.easyshell.tabs.db.query.ShellDBQueryMainTab;
+import cn.oyzh.easyshell.tabs.db.view.ShellDBViewDesignTab;
 import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTab;
 import cn.oyzh.easyshell.tabs.db.terminal.ShellDBTerminalTab;
 import javafx.scene.control.Tab;
@@ -45,7 +47,7 @@ public final class ShellDBScopeTabUtil {
             return result;
         }
         for (Tab tab : tabs) {
-            if (tab != null && belongsTo(tab, dbItem, scope)) {
+            if (belongsTo(tab, dbItem, scope)) {
                 result.add(tab);
             }
         }
@@ -69,6 +71,10 @@ public final class ShellDBScopeTabUtil {
             ShellRecordTarget target = recordTab.target();
             // 记录页来源是表/视图节点，只能按作用域名匹配
             return target != null && sameScope(target.scope(), scope);
+        }
+        if (tab instanceof ShellDBViewDesignTab viewTab) {
+            ShellViewTarget<?> target = viewTab.target();
+            return target != null && (target == dbItem || sameScope(viewTab.scope(), scope));
         }
         return false;
     }
