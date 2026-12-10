@@ -5,6 +5,8 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.fx.db.foreignKey.DBForeignKey;
+import cn.oyzh.fx.db.foreignKey.DBForeignKeyDeletePolicyComboBox;
+import cn.oyzh.fx.db.foreignKey.DBForeignKeyUpdatePolicyComboBox;
 import cn.oyzh.easyshell.db.ShellDBForeignKeyControlHelper;
 import cn.oyzh.easyshell.db.base.ShellDBForeignKeyBase;
 import cn.oyzh.easyshell.h2.ShellH2Client;
@@ -101,11 +103,13 @@ public class H2ForeignKey extends ShellDBForeignKeyBase implements DBForeignKey,
 
     @Override
     public ComboBox<String> getDeletePolicyControl() {
-        return ShellDBForeignKeyControlHelper.deletePolicyControl(this);
+        return ShellDBForeignKeyControlHelper.deletePolicyControl(
+                new DBForeignKeyDeletePolicyComboBox(this.getDialect()), this);
     }
 
     @Override
     public ComboBox<String> getUpdatePolicyControl() {
-        return ShellDBForeignKeyControlHelper.updatePolicyControl(this);
+        return ShellDBForeignKeyControlHelper.updatePolicyControl(
+                new DBForeignKeyUpdatePolicyComboBox(this.getDialect()), this);
     }
 }

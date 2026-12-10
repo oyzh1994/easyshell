@@ -32,11 +32,10 @@ import java.util.function.Supplier;
  */
 public class ShellDBForeignKeyControlHelper {
 
-    /**
-     * 外键策略
-     */
-    private static final List<String> POLICIES = List.of(
-            "NO ACTION", "RESTRICT", "CASCADE", "SET NULL", "SET DEFAULT");
+    // 旧的外键策略集合已按方言拆分，由 fx-db 的 DBForeignKeyDeletePolicyComboBox /
+    // DBForeignKeyUpdatePolicyComboBox 各自维护（ON DELETE 与 ON UPDATE 支持集不同）。
+    //private static final List<String> POLICIES = List.of(
+    //        "NO ACTION", "RESTRICT", "CASCADE", "SET NULL", "SET DEFAULT");
 
     /**
      * 构造ShellDBForeignKeyControlHelper实例
@@ -259,45 +258,27 @@ public class ShellDBForeignKeyControlHelper {
         return comboBox;
     }
 
-    /**
-     * 构造删除策略选择控件（JavaFX 原生下拉框，用于 H2、SQLite）。
-     *
-     * @param foreignKey 外键
-     * @return 删除策略选择控件
-     */
-    public static ComboBox<String> deletePolicyControl(DBForeignKey foreignKey) {
-        return policyControl(foreignKey.getDeletePolicy(), foreignKey::setDeletePolicy, foreignKey);
-    }
-
-    /**
-     * 构造更新策略选择控件（JavaFX 原生下拉框，用于 H2、SQLite）。
-     *
-     * @param foreignKey 外键
-     * @return 更新策略选择控件
-     */
-    public static ComboBox<String> updatePolicyControl(DBForeignKey foreignKey) {
-        return policyControl(foreignKey.getUpdatePolicy(), foreignKey::setUpdatePolicy, foreignKey);
-    }
-
-    /**
-     * 构造策略选择控件。
-     *
-     * @param value      当前策略
-     * @param setter     策略设置器
-     * @param foreignKey 外键
-     * @return 策略选择控件
-     */
-    private static ComboBox<String> policyControl(String value, Consumer<String> setter, DBForeignKey foreignKey) {
-        ComboBox<String> comboBox = new ComboBox<>();
-        comboBox.getItems().setAll(POLICIES);
-        comboBox.setValue(StringUtil.blankToDefault(value, "NO ACTION"));
-        comboBox.valueProperty().addListener((observable, oldValue, newValue) -> {
-            setter.accept(newValue);
-            foreignKey.setChanged(true);
-        });
-        TableViewUtil.selectRowOnMouseClicked(comboBox);
-        return comboBox;
-    }
+    // 原生 ComboBox 的笼统策略控件已废弃：H2、SQLite 现与其他方言一样走上面的泛型
+    // deletePolicyControl/updatePolicyControl，由方言专属的新组件提供选项。
+    //public static ComboBox<String> deletePolicyControl(DBForeignKey foreignKey) {
+    //    return policyControl(foreignKey.getDeletePolicy(), foreignKey::setDeletePolicy, foreignKey);
+    //}
+    //
+    //public static ComboBox<String> updatePolicyControl(DBForeignKey foreignKey) {
+    //    return policyControl(foreignKey.getUpdatePolicy(), foreignKey::setUpdatePolicy, foreignKey);
+    //}
+    //
+    //private static ComboBox<String> policyControl(String value, Consumer<String> setter, DBForeignKey foreignKey) {
+    //    ComboBox<String> comboBox = new ComboBox<>();
+    //    comboBox.getItems().setAll(POLICIES);
+    //    comboBox.setValue(StringUtil.blankToDefault(value, "NO ACTION"));
+    //    comboBox.valueProperty().addListener((observable, oldValue, newValue) -> {
+    //        setter.accept(newValue);
+    //        foreignKey.setChanged(true);
+    //    });
+    //    TableViewUtil.selectRowOnMouseClicked(comboBox);
+    //    return comboBox;
+    //}
 
     /**
      * 将外键转换为外键编辑控件。

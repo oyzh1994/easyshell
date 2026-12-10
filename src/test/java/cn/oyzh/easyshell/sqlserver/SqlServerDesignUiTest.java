@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.controller.connect.sqlserver.ShellUpdateSqlServerConnec
 import cn.oyzh.easyshell.data.sqlserver.file.ShellSqlServerDataImportHelper;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.fx.db.routine.ShellDBParamModeComboBox;
-import cn.oyzh.easyshell.fx.db.table.ShellDBForeignKeyPolicyComboBox;
+import cn.oyzh.fx.db.foreignKey.DBForeignKeyDeletePolicyComboBox;
 import cn.oyzh.easyshell.fx.db.table.ShellDBIndexMethodComboBox;
 import cn.oyzh.easyshell.fx.db.table.ShellDBTriggerPolicyComboBox;
 import cn.oyzh.easyshell.fx.db.ShellDBColumnKindComboBox;
@@ -448,8 +448,8 @@ public class SqlServerDesignUiTest {
         assertFalse(indexMethod.getItems().contains("HASH"));
         assertFalse(indexMethod.getItems().contains("GIN"));
 
-        ShellDBForeignKeyPolicyComboBox foreignKeyPolicy =
-                new ShellDBForeignKeyPolicyComboBox(DBDialect.SQLSERVER);
+        DBForeignKeyDeletePolicyComboBox foreignKeyPolicy =
+                new DBForeignKeyDeletePolicyComboBox(DBDialect.SQLSERVER);
         assertFalse(foreignKeyPolicy.getItems().contains("RESTRICT"));
         assertTrue(foreignKeyPolicy.getItems().contains("SET NULL"));
 

@@ -37,7 +37,8 @@
         </FixedTab>
         <FixedTab text="%base.advanced">
             <FXVBox flexHeight="100%" flexWidth="100%">
-                <FXHBox realHeight="50" flexWidth="100%">
+                <!-- 达梦视图不支持 BEQUEATH（安全性）子句，只读选项亦不展示；整行隐藏，字段仍保留供数据回读与保存逻辑使用 -->
+                <FXHBox realHeight="50" flexWidth="100%" managedBindVisible="true" visible="false">
                     <AccentLabel text="%base.options" realWidth="85" realHeight="25">
                         <HBox.margin>
                             <Insets left="20" top="10"/>
@@ -49,7 +50,7 @@
                         </HBox.margin>
                     </FXCheckBox>
                 </FXHBox>
-                <FXHBox realHeight="50" flexWidth="100%">
+                <FXHBox realHeight="50" flexWidth="100%" managedBindVisible="true" visible="false">
                     <AccentLabel realWidth="85" text="%base.securityType" realHeight="25">
                         <HBox.margin>
                             <Insets left="20" top="10"/>

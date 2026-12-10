@@ -1714,10 +1714,11 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         schema = this.scopeOf(database, schema);
         try {
             // 模式为必备条件；表名按参数可选收窄。
+            // 策略不再取自 ALL_CONSTRAINTS：达梦该视图没有 UPDATE_RULE 列，且 DELETE_RULE
+            // 会丢失语义（实测 SET DEFAULT 报 CASCADE、RESTRICT 报 NO ACTION），
+            // 改用 DBMS_METADATA.GET_DDL 返回的建表 DDL 按约束名解析（见下方 resolveForeignKeyPolicies）。
             StringBuilder sql = new StringBuilder("""
                     SELECT
-                        AC.DELETE_RULE,
-                        NULL AS "UPDATE_RULE",
                         ACR.OWNER AS "PKTABLE_CAT",
                         AC.CONSTRAINT_NAME AS "FK_NAME",
                         AC.TABLE_NAME AS "TABLE_NAME",
@@ -1773,13 +1774,9 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 if (foreignKey == null) {
                     String pkTableName = resultSet.getString("PKTABLE_NAME");
                     String pkTableCat = resultSet.getString("PKTABLE_CAT");
-                    String updateRule = resultSet.getString("UPDATE_RULE");
-                    String deleteRule = resultSet.getString("DELETE_RULE");
                     foreignKey = new DamengForeignKey();
                     foreignKey.setName(fkName);
                     foreignKey.setTableName(fkTableName);
-                    foreignKey.setUpdatePolicy(updateRule == null ? null : updateRule.toUpperCase(Locale.ROOT));
-                    foreignKey.setDeletePolicy(deleteRule == null ? null : deleteRule.toUpperCase(Locale.ROOT));
                     foreignKey.setReferencedTable(pkTableName);
                     foreignKey.setReferencedDatabase(pkTableCat);
                     foreignKeyMap.put(mapKey, foreignKey);
@@ -1788,11 +1785,88 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 foreignKey.addReferencedColumn(pkColumnName);
             }
             IOUtil.close(resultSet);
+            // 策略按建表 DDL 反查：一张表只取一次 DDL，避免逐外键重复查询。
+            Map<String, String> tableDdlMap = new HashMap<>();
+            String ddlSql = "SELECT DBMS_METADATA.GET_DDL('TABLE', ?, ?) FROM DUAL";
+            for (DamengForeignKey fk : foreignKeyMap.values()) {
+                String fkTableName = fk.getTableName();
+                if (tableDdlMap.containsKey(fkTableName)) {
+                    continue;
+                }
+                String ddl = null;
+                try (PreparedStatement ddlStatement = this.connection(database, schema).prepareStatement(ddlSql)) {
+                    ddlStatement.setString(1, fkTableName);
+                    ddlStatement.setString(2, schema);
+                    try (ResultSet ddlResult = ddlStatement.executeQuery()) {
+                        ddl = ddlResult.next() ? ddlResult.getString(1) : null;
+                    }
+                } catch (Exception ignored) {
+                    // DDL 取不到时保留 null，策略回退到 NO ACTION（不误报 CASCADE）
+                }
+                tableDdlMap.put(fkTableName, ddl);
+            }
+            for (DamengForeignKey fk : foreignKeyMap.values()) {
+                String[] policies = resolveForeignKeyPolicies(tableDdlMap.get(fk.getTableName()), fk.getName());
+                fk.setDeletePolicy(policies[0]);
+                fk.setUpdatePolicy(policies[1]);
+            }
             return new ArrayList<>(foreignKeyMap.values());
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new ShellException(ex);
         }
+    }
+
+    /**
+     * 从建表 DDL 中解析外键的真实删除/更新策略。
+     *
+     * <p>达梦的 {@code ALL_CONSTRAINTS} 视图没有 UPDATE_RULE 列，DELETE_RULE 列也会丢失
+     * 语义（实测 SET DEFAULT 被报成 CASCADE、RESTRICT 被报成 NO ACTION）；而
+     * {@code DBMS_METADATA.GET_DDL} 返回的建表语句完整保留了 ON DELETE / ON UPDATE 子句。
+     * 因此按约束名在外键 DDL 片段内解析策略，解析不到（含 DDL 获取失败）时回退 NO ACTION，
+     * 避免再误报 CASCADE。</p>
+     *
+     * @param ddl    表建表 DDL，允许为空
+     * @param fkName 外键约束名
+     * @return 长度为 2 的数组：{@code [删除策略, 更新策略]}
+     */
+    private String[] resolveForeignKeyPolicies(String ddl, String fkName) {
+        String deletePolicy = "NO ACTION";
+        String updatePolicy = "NO ACTION";
+        if (StringUtil.isBlank(ddl) || StringUtil.isBlank(fkName)) {
+            return new String[]{deletePolicy, updatePolicy};
+        }
+        // 定位外键约束片段：CONSTRAINT "name" FOREIGN KEY ... 到下一个约束或 STORAGE 子句
+        Matcher startMatcher = Pattern.compile(
+                "(?i)CONSTRAINT\\s+\"?" + Pattern.quote(fkName) + "\"?\\s+FOREIGN\\s+KEY\\b")
+                .matcher(ddl);
+        if (!startMatcher.find()) {
+            return new String[]{deletePolicy, updatePolicy};
+        }
+        Matcher endMatcher = Pattern.compile("(?i)(?:,\\s*CONSTRAINT\\b|\\bSTORAGE\\s*\\(|\\)\\s*;)")
+                .matcher(ddl);
+        int end = endMatcher.find(startMatcher.end()) ? endMatcher.start() : ddl.length();
+        String segment = ddl.substring(startMatcher.start(), end);
+        Matcher deleteMatcher = Pattern.compile(
+                "(?i)\\bON\\s+DELETE\\s+(CASCADE|SET\\s+NULL|SET\\s+DEFAULT|NO\\s+ACTION|RESTRICT)\\b")
+                .matcher(segment);
+        if (deleteMatcher.find()) {
+            deletePolicy = normalizeFkPolicy(deleteMatcher.group(1));
+        }
+        Matcher updateMatcher = Pattern.compile(
+                "(?i)\\bON\\s+UPDATE\\s+(CASCADE|SET\\s+NULL|SET\\s+DEFAULT|NO\\s+ACTION|RESTRICT)\\b")
+                .matcher(segment);
+        if (updateMatcher.find()) {
+            updatePolicy = normalizeFkPolicy(updateMatcher.group(1));
+        }
+        return new String[]{deletePolicy, updatePolicy};
+    }
+
+    /**
+     * 规范化外键策略文本：大写并合并空白。
+     */
+    private String normalizeFkPolicy(String policy) {
+        return policy == null ? "NO ACTION" : policy.toUpperCase(Locale.ROOT).replaceAll("\\s+", " ");
     }
 
     @Override

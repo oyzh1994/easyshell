@@ -2,11 +2,12 @@ package cn.oyzh.easyshell.db.base;
 
 import cn.oyzh.easyshell.db.ShellDBForeignKeyControlHelper;
 import cn.oyzh.easyshell.fx.db.table.ShellDBFieldTextFiled;
-import cn.oyzh.easyshell.fx.db.table.ShellDBForeignKeyPolicyComboBox;
 import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.foreignKey.DBForeignKeyBase;
+import cn.oyzh.fx.db.foreignKey.DBForeignKeyDeletePolicyComboBox;
+import cn.oyzh.fx.db.foreignKey.DBForeignKeyUpdatePolicyComboBox;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
@@ -122,7 +123,7 @@ public abstract class ShellDBForeignKeyBase extends DBForeignKeyBase {
      */
     public ComboBox<String> getDeletePolicyControl() {
         return ShellDBForeignKeyControlHelper.deletePolicyControl(
-                new ShellDBForeignKeyPolicyComboBox(this.getDialect()), this);
+                new DBForeignKeyDeletePolicyComboBox(this.getDialect()), this);
     }
 
     /**
@@ -132,6 +133,6 @@ public abstract class ShellDBForeignKeyBase extends DBForeignKeyBase {
      */
     public ComboBox<String> getUpdatePolicyControl() {
         return ShellDBForeignKeyControlHelper.updatePolicyControl(
-                new ShellDBForeignKeyPolicyComboBox(this.getDialect()), this);
+                new DBForeignKeyUpdatePolicyComboBox(this.getDialect()), this);
     }
 }

@@ -37,11 +37,13 @@ public class DamengViewAlertSqlGenerator extends DBSqlGenerator {
                 .append(viewFullName)
                 .append(" AS \n")
                 .append(view.getDefinition());
-        if (StringUtil.isNotBlank(view.getSecurityType())) {
-            this.sqlBuilder.append("\n")
-                    .append("BEQUEATH ")
-                    .append(view.getSecurityType());
-        }
+        // 达梦不支持 Oracle 的 BEQUEATH 视图子句（实测 CURRENT_USER/DEFINER 均报语法错误），
+        // 安全性下拉框的值对视图无效，直接忽略；函数/过程的 AUTHID 不受影响。
+//        if (StringUtil.isNotBlank(view.getSecurityType())) {
+//            this.sqlBuilder.append("\n")
+//                    .append("BEQUEATH ")
+//                    .append(view.getSecurityType());
+//        }
         if (!view.isUpdatable()) {
             this.sqlBuilder.append("\n")
                     .append("WITH READ ONLY");
