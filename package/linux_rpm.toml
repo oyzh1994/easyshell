@@ -7,7 +7,7 @@ java-options = [
     "-XX:+UseZGC",
     "-XX:+ZUncommit",
     "-XX:+ZProactive",
-    "-XX:ZUncommitDelay=1",
+    "-XX:ZUncommitDelay=1"
 ]
 type = "rpm"
 
