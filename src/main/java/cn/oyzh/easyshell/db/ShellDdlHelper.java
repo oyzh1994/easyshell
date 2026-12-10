@@ -29,6 +29,16 @@ public class ShellDdlHelper {
     private ShellDdlHelper() {
     }
 
+    // 安全重建原语已下沉到 fx-db 的 DBClient（DdlAction / rebuildCreateFirst / rebuildDropFirst），
+    // 供所有方言客户端统一继承；对象级入口见 DBClient.rebuildIndex/rebuildTrigger/rebuildType。
+    // 原实现整段注释保留待清理：
+    //    @FunctionalInterface
+    //    public interface DdlAction { void run() throws Exception; }
+    //    public static void rebuildCreateFirst(String objectDesc, DdlAction createNew,
+    //                                          DdlAction dropOld, DdlAction dropNewCompensation) { ... }
+    //    public static void rebuildDropFirst(String objectDesc, DdlAction dropOld,
+    //                                        DdlAction createNew, DdlAction restoreOld) { ... }
+
     /**
      * 建对象语句中对象名称的匹配模式
      * <p>

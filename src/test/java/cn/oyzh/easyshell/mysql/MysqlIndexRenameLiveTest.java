@@ -139,6 +139,11 @@ public class MysqlIndexRenameLiveTest {
             }
 
             @Override
+            public cn.oyzh.fx.db.DBClient client() {
+                return client;
+            }
+
+            @Override
             public String connectName() {
                 return "local";
             }

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.db.trigger;
 
+import cn.oyzh.easyshell.db.ShellTargetTestClient;
 import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerRenamedEvent;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.tabs.db.ShellDBTriggerDesignTabController;
@@ -7,6 +8,7 @@ import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTriggerTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTriggersTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.object.DBObject;
@@ -110,9 +112,24 @@ public class ShellTriggerSharedTest {
      */
     private static class TestTarget implements ShellTriggerTarget {
 
+        private final ShellTargetTestClient client;
+
+        TestTarget() {
+            this(new ShellTargetTestClient(DBDialect.MYSQL));
+        }
+
+        TestTarget(ShellTargetTestClient client) {
+            this.client = client;
+        }
+
         @Override
         public DBDialect getDialect() {
-            return DBDialect.MYSQL;
+            return this.client.getDialect();
+        }
+
+        @Override
+        public DBClient client() {
+            return this.client;
         }
 
         @Override
@@ -191,9 +208,8 @@ public class ShellTriggerSharedTest {
      */
     private static class SchemaTarget extends TestTarget {
 
-        @Override
-        public DBDialect getDialect() {
-            return DBDialect.ORACLE;
+        SchemaTarget() {
+            super(new ShellTargetTestClient(DBDialect.ORACLE));
         }
     }
 
@@ -339,10 +355,10 @@ public class ShellTriggerSharedTest {
     }
 
     /**
-     * 设计页保存时把原名称传给 helper，改名必须先删除原触发器
+     * 设计页的先删判定只用于同名重建；定义里改名属于新建对象，不走先删后建
      */
     @Test
-    public void designTabDropsOriginalOnRename() throws Throwable {
+    public void designTabKeepsOriginalOnDefinitionRename() throws Throwable {
         AtomicReference<Throwable> error = new AtomicReference<>();
         CountDownLatch done = new CountDownLatch(1);
         Platform.runLater(() -> {
@@ -366,12 +382,15 @@ public class ShellTriggerSharedTest {
                 java.lang.reflect.Method method =
                         ShellDBTriggerDesignTabController.class.getDeclaredMethod("needDropBeforeSave", List.class);
                 method.setAccessible(true);
-                // 改名：即使 CREATE OR REPLACE，也要先删原触发器
-                assertTrue((Boolean) method.invoke(controller, (Object) List.of(
+                // 定义里改名：CREATE OR REPLACE 属于新建对象，不删原触发器
+                assertFalse((Boolean) method.invoke(controller, (Object) List.of(
                         "CREATE OR REPLACE TRIGGER \"TRG_NEW\" AFTER UPDATE ON T_USER BEGIN END")));
-                // 同名：原地替换，不删
+                // 同名：CREATE OR REPLACE 原地替换，不删
                 assertFalse((Boolean) method.invoke(controller, (Object) List.of(
                         "CREATE OR REPLACE TRIGGER TRG_OLD AFTER UPDATE ON T_USER BEGIN END")));
+                // 同名普通 CREATE：原地重建，仍需先删
+                assertTrue((Boolean) method.invoke(controller, (Object) List.of(
+                        "CREATE TRIGGER TRG_OLD AFTER UPDATE ON T_USER BEGIN END")));
             } catch (Throwable ex) {
                 error.set(ex);
             } finally {
@@ -385,7 +404,8 @@ public class ShellTriggerSharedTest {
     }
 
     /**
-     * 改名时 CREATE OR REPLACE 必须先删除原触发器，其他情况保持原判定
+     * helper 的历史判定保留：改名时 CREATE OR REPLACE 返回需要先删。
+     * 设计页已不再用该重载处理改名（改名按新建对象执行），此处仅校验 helper 自身行为不变。
      */
     @Test
     public void renamedReplaceRequiresDropBeforeCreate() {

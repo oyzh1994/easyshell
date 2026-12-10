@@ -186,12 +186,16 @@ public class ShellDBTypeDesignTabController extends RichTabController {
                 MessageBox.warn(I18nHelper.pleaseInputContent(), this.getWindow());
                 return;
             }
-            // 修改类型时，如果提交的是创建语句，则先删除原类型（多数数据库不支持直接修改类型定义）
-            if (!this.newData && this.needDropBeforeSave(sqlList)) {
-                this.target.dropType(this.type.getName(), this.type.getObjectType());
+            // 修改类型且提交的是创建语句时，多数数据库不支持直接改定义，需重建。
+            // 删建顺序、失败补偿/恢复统一由 DBClient 的对象级能力完成，设计页只传对象与新定义。
+            boolean needDrop = !this.newData && this.needDropBeforeSave(sqlList);
+            if (needDrop) {
+                String newName = this.parseTypeName(sqlList);
+                this.target.client().rebuildType(this.type, newName, definition);
+            } else {
+                // 新建或未提交创建语句：直接执行定义
+                this.target.executeTypeSql(sqlList);
             }
-            // 执行类型定义
-            this.target.executeTypeSql(sqlList);
             // 更新保存标志位
             this.unsaved = false;
             // 更新新数据标志位

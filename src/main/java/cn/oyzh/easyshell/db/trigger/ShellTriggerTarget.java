@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.db.trigger;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
 import cn.oyzh.easyshell.exception.ShellException;
+import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBScopeLevel;
 import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.object.DBDialectObject;
@@ -18,6 +19,15 @@ import java.util.List;
  * @since 2026-11-28
  */
 public interface ShellTriggerTarget extends DBDialectObject {
+
+    /**
+     * 获取数据库客户端
+     * <p>
+     * 重命名/重建等 DDL 编排统一委托给 {@link DBClient} 的对象级能力完成。
+     *
+     * @return 客户端
+     */
+    DBClient client();
 
     /**
      * 获取连接名称
@@ -122,8 +132,10 @@ public interface ShellTriggerTarget extends DBDialectObject {
             throw new ShellException("Trigger definition not found: " + trigger.getName());
         }
         String newDefinition = ShellTriggerHelper.renameDefinition(definition, newName);
-        this.dropTrigger(trigger);
-        this.executeTriggerSql(ShellIndexHelper.parseSqlList(newDefinition, this.getDialect()));
+        // 客户端按对象自带的库/模式拼 SQL，重命名前补全作用域
+        this.applyTriggerScope(trigger);
+        // DDL 编排统一委托给客户端：先建后删 + 失败补偿
+        this.client().rebuildTrigger(trigger, newName, newDefinition);
     }
 
     /**

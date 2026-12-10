@@ -124,7 +124,7 @@ public class ShellUpdateJumpController extends StageController {
      * 转发ssh代理
      */
     @FXML
-    private FXCheckBox forwardAgent;
+    private FXToggleSwitch forwardAgent;
 
     /**
      * 获取连接地址

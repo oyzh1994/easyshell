@@ -4,20 +4,16 @@ import cn.oyzh.common.system.OSUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellGroup;
-import cn.oyzh.easyshell.domain.ShellJumpConfig;
-import cn.oyzh.easyshell.domain.ShellProxyConfig;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.fx.ShellOsTypeComboBox;
-import cn.oyzh.easyshell.fx.jump.ShellJumpTableView;
 import cn.oyzh.easyshell.fx.key.ShellKeyComboBox;
-import cn.oyzh.easyshell.fx.proxy.ShellProxyAuthTypeComboBox;
-import cn.oyzh.easyshell.fx.proxy.ShellProxyProtocolComboBox;
 import cn.oyzh.easyshell.fx.ssh.ShellSSHAuthTypeComboBox;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.store.ShellConnectStore;
 import cn.oyzh.easyshell.ssh.ShellSSHUtil;
 import cn.oyzh.easyshell.util.ShellConnectUtil;
-import cn.oyzh.easyshell.util.ShellViewFactory;
+import cn.oyzh.easyshell.fx.jump.ShellJumpProviderPane;
+import cn.oyzh.easyshell.fx.proxy.ShellProxyProviderPane;
 import cn.oyzh.fx.gui.combobox.CharsetComboBox;
 import cn.oyzh.fx.gui.text.field.ChooseFileTextField;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
@@ -27,20 +23,16 @@ import cn.oyzh.fx.gui.text.field.PortTextField;
 import cn.oyzh.fx.gui.text.field.ReadOnlyTextField;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controller.StageController;
-import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import cn.oyzh.fx.plus.controls.tab.FXTab;
 import cn.oyzh.fx.plus.controls.tab.FXTabPane;
 import cn.oyzh.fx.plus.controls.text.area.FXTextArea;
-import cn.oyzh.fx.plus.controls.toggle.FXToggleSwitch;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.node.NodeGroupUtil;
-import cn.oyzh.fx.plus.tableview.TableViewUtil;
 import cn.oyzh.fx.plus.validator.ValidatorUtil;
 import cn.oyzh.fx.plus.window.FXStageStyle;
 import cn.oyzh.fx.plus.window.StageAdapter;
 import cn.oyzh.fx.plus.window.StageAttribute;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.fxml.FXML;
 import javafx.stage.Modality;
@@ -59,6 +51,17 @@ import cn.oyzh.ssh.jsch.JSchAgentDescriptors;
         value = FXConst.FXML_PATH + "connect/sftp/shellAddSFTPConnect.fxml"
 )
 public class ShellAddSFTPConnectController extends StageController {
+    /**
+     * 代理配置面板
+     */
+    @FXML
+    private ShellProxyProviderPane proxyPane;
+
+    /**
+     * 跳板机配置面板
+     */
+    @FXML
+    private ShellJumpProviderPane jumpPane;
 
     /**
      * 用户名
@@ -157,64 +160,10 @@ public class ShellAddSFTPConnectController extends StageController {
     private ShellOsTypeComboBox osType;
 
     /**
-     * 开启代理
-     */
-    @FXML
-    private FXToggleSwitch enableProxy;
-
-    /**
      * 代理面板
      */
     @FXML
     private FXTab proxyTab;
-
-    /**
-     * 代理地址
-     */
-    @FXML
-    private ClearableTextField proxyHost;
-
-    /**
-     * 代理端口
-     */
-    @FXML
-    private NumberTextField proxyPort;
-
-    /**
-     * 代理信息组件
-     */
-    @FXML
-    private FXHBox proxyAuthInfoBox;
-
-    /**
-     * 代理用户
-     */
-    @FXML
-    private ClearableTextField proxyUser;
-
-    /**
-     * 代理密码
-     */
-    @FXML
-    private PasswordTextField proxyPassword;
-
-    /**
-     * 代理协议
-     */
-    @FXML
-    private ShellProxyProtocolComboBox proxyProtocol;
-
-    /**
-     * 代理认证方式
-     */
-    @FXML
-    private ShellProxyAuthTypeComboBox proxyAuthType;
-
-    /**
-     * 跳板机配置
-     */
-    @FXML
-    private ShellJumpTableView jumpTableView;
 
     /**
      * 启用压缩
@@ -254,22 +203,6 @@ public class ShellAddSFTPConnectController extends StageController {
     }
 
     /**
-     * 获取代理配置信息
-     *
-     * @return 代理配置信息
-     */
-    private ShellProxyConfig getProxyConfig() {
-        ShellProxyConfig config = new ShellProxyConfig();
-        config.setHost(this.proxyHost.getText());
-        config.setPort(this.proxyPort.getIntValue());
-        config.setUser(this.proxyUser.getTextTrim());
-        config.setPassword(this.proxyPassword.getPassword());
-        config.setAuthType(this.proxyAuthType.getAuthType());
-        config.setProtocol(this.proxyProtocol.getSelectedItem());
-        return config;
-    }
-
-    /**
      * 测试连接
      */
     @FXML
@@ -294,10 +227,10 @@ public class ShellAddSFTPConnectController extends StageController {
             shellConnect.setCertificate(this.certificate.getTextTrim());
             shellConnect.setCertificatePwd(this.certificatePwd.getPassword());
             // 跳板机配置
-            shellConnect.setJumpConfigs(this.jumpTableView.getItems());
+            shellConnect.setJumpConfigs(this.jumpPane.getItems());
             // 代理
-            shellConnect.setProxyConfig(this.getProxyConfig());
-            shellConnect.setEnableProxy(this.enableProxy.isSelected());
+            shellConnect.setProxyConfig(this.proxyPane.getConfig(null));
+            shellConnect.setEnableProxy(this.proxyPane.isEnabledProxy());
             ShellConnectUtil.testConnect(this.stage, shellConnect, timeout * 1000);
         }
     }
@@ -331,15 +264,9 @@ public class ShellAddSFTPConnectController extends StageController {
             return;
         }
         // 检查代理配置
-        if (this.enableProxy.isSelected()) {
-            if (!this.proxyHost.validate() || !this.proxyPort.validate()) {
-                this.tabPane.select(this.proxyTab);
-                return;
-            }
-            if (this.proxyAuthType.isPasswordAuth() && (!this.proxyUser.validate() || !this.proxyPassword.validate())) {
-                this.tabPane.select(this.proxyTab);
-                return;
-            }
+        if (!this.proxyPane.validate()) {
+            this.tabPane.select(this.proxyTab);
+            return;
         }
         // 名称未填，则直接以host为名称
         if (StringUtil.isBlank(this.name.getTextTrim())) {
@@ -372,10 +299,10 @@ public class ShellAddSFTPConnectController extends StageController {
             shellConnect.setCertificatePwd(certificatePwd);
             shellConnect.setAuthMethod(this.authMethod.getAuthType());
             // 跳板机配置
-            shellConnect.setJumpConfigs(this.jumpTableView.getItems());
+            shellConnect.setJumpConfigs(this.jumpPane.getItems());
             // 代理配置
-            shellConnect.setProxyConfig(this.getProxyConfig());
-            shellConnect.setEnableProxy(this.enableProxy.isSelected());
+            shellConnect.setProxyConfig(this.proxyPane.getConfig(null));
+            shellConnect.setEnableProxy(this.proxyPane.isEnabledProxy());
             // 分组及类型
             shellConnect.setType("sftp");
             shellConnect.setGroupId(this.group == null ? null : this.group.getGid());
@@ -433,32 +360,6 @@ public class ShellAddSFTPConnectController extends StageController {
                 NodeGroupUtil.disappear(this.tabPane, "certificate");
             }
         });
-        // 代理配置
-        this.enableProxy.selectedChanged((observable, oldValue, newValue) -> {
-            if (newValue) {
-                NodeGroupUtil.enable(this.proxyTab, "proxy");
-                if (this.proxyAuthType.isPasswordAuth()) {
-                    this.proxyAuthInfoBox.enable();
-                } else {
-                    this.proxyAuthInfoBox.disable();
-                }
-            } else {
-                NodeGroupUtil.disable(this.proxyTab, "proxy");
-            }
-        });
-        // 代理认证配置
-        this.proxyAuthType.selectedIndexChanged((observable, oldValue, newValue) -> {
-            if (this.proxyAuthInfoBox == null) {
-                return;
-            }
-            if (this.proxyAuthType.isPasswordAuth()) {
-                if (this.enableProxy.isSelected()) {
-                    this.proxyAuthInfoBox.enable();
-                }
-            } else {
-                this.proxyAuthInfoBox.disable();
-            }
-        });
     }
 
     @Override
@@ -496,89 +397,4 @@ public class ShellAddSFTPConnectController extends StageController {
     //    }
     //}
 
-    /**
-     * 添加主机
-     */
-    @FXML
-    private void addHost() {
-        // StageAdapter adapter = StageManager.parseStage(ShellAddHostController.class);
-        // adapter.showAndWait();
-        StageAdapter adapter = ShellViewFactory.addHost(null, this.getWindow());
-        if (adapter == null) {
-            return;
-        }
-        ShellJumpConfig jumpConfig = adapter.getProp("jumpConfig");
-        if (jumpConfig != null) {
-            this.jumpTableView.addItem(jumpConfig);
-            this.jumpTableView.updateOrder();
-        }
-    }
-
-    /**
-     * 添加跳板
-     */
-    @FXML
-    private void addJump() {
-        StageAdapter adapter = ShellViewFactory.addJump(this.getWindow());
-        if (adapter == null) {
-            return;
-        }
-        ShellJumpConfig jumpConfig = adapter.getProp("jumpConfig");
-        if (jumpConfig != null) {
-            this.jumpTableView.addItem(jumpConfig);
-            this.jumpTableView.updateOrder();
-        }
-    }
-
-    /**
-     * 编辑跳板
-     */
-    @FXML
-    private void updateJump() {
-        ShellJumpConfig config = this.jumpTableView.getSelectedItem();
-        if (config == null) {
-            return;
-        }
-        StageAdapter adapter = ShellViewFactory.updateJump(config, this.getWindow());
-        if (adapter == null) {
-            return;
-        }
-        ShellJumpConfig jumpConfig = adapter.getProp("jumpConfig");
-        if (jumpConfig != null) {
-            this.jumpTableView.refresh();
-            this.jumpTableView.updateOrder();
-        }
-    }
-
-    /**
-     * 删除跳板
-     */
-    @FXML
-    private void deleteJump() {
-        ShellJumpConfig config = this.jumpTableView.getSelectedItem();
-        if (MessageBox.confirm(ShellI18nHelper.confirmDeleteJumpHost(config.getName()), this.getWindow())) {
-            this.jumpTableView.removeSelectedItem();
-            this.jumpTableView.updateOrder();
-        }
-    }
-
-    /**
-     * 上移跳板
-     */
-    @FXML
-    private void moveJumpUp() {
-        TableViewUtil.moveUp(this.jumpTableView);
-        this.jumpTableView.refresh();
-        this.jumpTableView.updateOrder();
-    }
-
-    /**
-     * 下移跳板
-     */
-    @FXML
-    private void moveJumpDown() {
-        TableViewUtil.moveDown(this.jumpTableView);
-        this.jumpTableView.refresh();
-        this.jumpTableView.updateOrder();
-    }
 }

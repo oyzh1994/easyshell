@@ -3,6 +3,8 @@ package cn.oyzh.easyshell.db.type;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
 import cn.oyzh.easyshell.exception.ShellException;
+import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.fx.db.DBScopeLevel;
 import cn.oyzh.fx.db.type.DBType;
 import cn.oyzh.fx.db.object.DBDialectObject;
 
@@ -17,6 +19,15 @@ import java.util.List;
  * @since 2026-11-28
  */
 public interface ShellTypeTarget extends DBDialectObject {
+
+    /**
+     * 获取数据库客户端
+     * <p>
+     * 重命名/重建等 DDL 编排统一委托给 {@link DBClient} 的对象级能力完成。
+     *
+     * @return 客户端
+     */
+    DBClient client();
 
     /**
      * 获取连接名称
@@ -95,25 +106,16 @@ public interface ShellTypeTarget extends DBDialectObject {
             throw new ShellException("Type definition not found: " + oldName);
         }
         String newDefinition = ShellTypeHelper.renameDefinition(definition, newName);
-        List<String> newSqlList = ShellIndexHelper.parseSqlList(newDefinition, this.getDialect());
-        if (newSqlList.isEmpty()) {
-            throw new ShellException("Invalid type definition: " + oldName);
-        }
-        this.dropType(oldName, objectType);
-        try {
-            this.executeTypeSql(newSqlList);
-        } catch (Exception ex) {
-            // 删除旧类型后创建新类型失败时尝试回滚，避免重命名失败导致类型丢失
-            ShellException error = new ShellException(
-                    "Rename type failed: " + oldName + " -> " + newName + ": " + ex.getMessage());
-            error.initCause(ex);
-            try {
-                this.executeTypeSql(ShellIndexHelper.parseSqlList(definition, this.getDialect()));
-            } catch (Exception restoreEx) {
-                error.addSuppressed(restoreEx);
-            }
-            throw error;
-        }
+        // 客户端按对象自带的库/模式拼 SQL，构造带完整作用域的类型对象
+        DBType type = this.newType();
+        String scope = this.typeScope();
+        DBScopeLevel level = this.getDialect().scopeLevel();
+        type.setDbName(level.database(scope));
+        type.setSchema(level.schema(scope));
+        type.setName(oldName);
+        type.setObjectType(objectType);
+        // DDL 编排统一委托给客户端：先建后删 + 失败补偿
+        this.client().rebuildType(type, newName, newDefinition);
     }
 
     /**

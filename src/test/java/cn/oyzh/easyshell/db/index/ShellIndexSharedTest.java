@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.db.index;
 
+import cn.oyzh.easyshell.db.ShellTargetTestClient;
 import cn.oyzh.easyshell.event.db.index.ShellDBIndexRenamedEvent;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.tabs.db.ShellDBIndexDesignTabController;
@@ -8,6 +9,7 @@ import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
 import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.object.DBObject;
@@ -141,6 +143,8 @@ public class ShellIndexSharedTest {
 
         private final String scope;
 
+        private final ShellTargetTestClient client;
+
         TestTarget() {
             this(DBDialect.MYSQL, "demo");
         }
@@ -148,11 +152,28 @@ public class ShellIndexSharedTest {
         TestTarget(DBDialect dialect, String scope) {
             this.dialect = dialect;
             this.scope = scope;
+            this.client = new ShellTargetTestClient(dialect);
+            this.client.indexDefinition = index -> "CREATE INDEX IDX_NAME ON T_USER (C1)";
+        }
+
+        /**
+         * 让客户端的删建动作写入调用记录，验证重命名顺序。
+         *
+         * @param calls 调用记录
+         */
+        void recordInto(List<String> calls) {
+            this.client.indexDropper = index -> calls.add("DROP " + index.getName());
+            this.client.sqlExecutor = (database, schema, sqlList) -> calls.addAll(sqlList);
         }
 
         @Override
         public DBDialect getDialect() {
             return this.dialect;
+        }
+
+        @Override
+        public DBClient client() {
+            return this.client;
         }
 
         @Override
@@ -236,17 +257,8 @@ public class ShellIndexSharedTest {
     @Test
     public void renameIndexCreatesBeforeDrop() throws Throwable {
         List<String> calls = new ArrayList<>();
-        ShellIndexTarget target = new TestTarget() {
-            @Override
-            public void executeIndexSql(List<String> sqlList) {
-                calls.addAll(sqlList);
-            }
-
-            @Override
-            public void dropIndex(DBIndex index) {
-                calls.add("DROP " + index.getName());
-            }
-        };
+        TestTarget target = new TestTarget();
+        target.recordInto(calls);
         target.renameIndex(new TestIndex("IDX_OLD", "T_USER"), "IDX_NEW");
         assertEquals(2, calls.size());
         assertEquals("CREATE INDEX IDX_NEW ON T_USER (C1)", calls.get(0));

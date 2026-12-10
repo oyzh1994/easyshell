@@ -38,6 +38,10 @@
 - ssh1/ssh2 原样留作纪念（只迁主 ssh 包）；redis/zk 的旧 `terminal/redis`、`terminal/zk` 原样留作纪念，v2 终端 `terminal/redis2`、`terminal/zk2` 迁为 `redis/terminal`、`zk/terminal`。包名替换必须带 `(?![A-Za-z0-9_$])` 边界，防止误伤 `ssh1/ssh2`、`redis2`、`zk2`。
 - 测试源码目录不动、package 声明保留，只改 import/路径字面量；同包直接引用新类的测试（如 ZKDynamicCommandHandlerTest）单独迁目录。未迁移：mongo 及 ftp/sftp/rdp/vnc/s3/webdav 等协议特性、通用 `db`/`connect`/`fx` 层。
 
+## 连接表单共享面板
+- 代理/跳板页签已按 `ShellDriverProviderPane` 模式共用：`ShellProxyProviderPane`（`fx/proxy`）、`ShellJumpProviderPane`（`fx/jump`），46 个连接 FXML 只内嵌 `fx:id="proxyPane"/"jumpPane"`；控制器只留业务字段，调用 `validate()/configure()/getConfig()/isEnabledProxy()` 与 `getItems()/setItems()`。
+- 代理面板按 `groupId="proxy"` 自管启停（子节点挂载后再 disable），保留 `proxyTab` 供校验失败切页；FXML 属性必须有 getter，否则 JavaFX 报 PropertyNotFoundException。特例：`protocolIndex="0"`（18 表单）、HTTP `setProtocolItems("HTTP")`、RDP `credentialsOnlyForPasswordAuth="true"`；更新页复用原代理配置保留 iid/id，跳板删除仍同步删存储。
+
 ## 数据库方言
 - 9 客户端继承 fx-db `DBClient`，按方法名+形参精确覆写；SQL Server 无会话级 schema、connectionScope=DATABASE；终端 `use` 只写一个维度；生成列三层对齐（元数据/设计页/DDL）；字段类型名保留原始写法；数据工作流测试走 UI 入口；审计脚本 `tools/dbclient-param-audit.py`。
 - 查询补全索引只在设计页对象变更事件里刷新；SQL 方式执行 DDL 必须在查询页 `doRun` 成功后显式 `queryArea.activateIndex()` + `target.refreshIndex()`（`ShellDdlHelper.isDdl` 识别），9 方言 target 均绑定各自 `QueryUtil.refreshIndex`。重新展开模式树不会刷新索引。

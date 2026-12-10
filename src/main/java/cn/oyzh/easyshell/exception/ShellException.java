@@ -32,4 +32,14 @@ public class ShellException extends RuntimeException {
     public ShellException(Throwable ex) {
         super(ex);
     }
+
+    /**
+     * 构造函数
+     *
+     * @param message 异常信息
+     * @param ex      异常原因
+     */
+    public ShellException(String message, Throwable ex) {
+        super(message, ex);
+    }
 }
