@@ -4,6 +4,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.object.Db2Procedure;
 import cn.oyzh.easyshell.tabs.db2.ShellDb2BaseTab;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
+import cn.oyzh.fx.db.routine.DBRoutineSchema;
 import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.information.MessageBox;
@@ -39,6 +40,12 @@ public class ShellDb2ProcedureDesignTab extends ShellDb2BaseTab {
         String name = this.procedureName();
         if (StringUtil.isBlank(name)) {
             name = I18nHelper.unnamedProcedure();
+        } else {
+            // DB2 同名重载靠 SPECIFICNAME 区分，标题带上以区分不同 tab
+            String specificName = this.specificName();
+            if (StringUtil.isNotBlank(specificName)) {
+                name = name + "." + specificName;
+            }
         }
         // 设置提示文本
         if (this.isUnsaved()) {
@@ -64,6 +71,16 @@ public class ShellDb2ProcedureDesignTab extends ShellDb2BaseTab {
      */
     public String procedureName() {
         return this.procedure().getName();
+    }
+
+    /**
+     * 获取具体名称（DB2 SPECIFICNAME）
+     *
+     * @return 具体名称
+     */
+    public String specificName() {
+        return this.procedure() instanceof DBRoutineSchema routine
+                ? routine.getSpecificName() : null;
     }
 
     @Override

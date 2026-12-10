@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.event.db.procedure;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.event.Event;
 import cn.oyzh.fx.db.DBName;
+import cn.oyzh.fx.db.routine.DBRoutineSchema;
 
 /**
  * 数据库存储过程设计事件
@@ -23,6 +24,15 @@ public class ShellDBProcedureDesignEvent extends Event<DBName> {
      */
     public String procedureName() {
         return this.data() == null ? null : this.data().getName();
+    }
+
+    /**
+     * 获取具体名称（DB2 重载过程用 SPECIFICNAME 唯一标识）
+     *
+     * @return 具体名称
+     */
+    public String specificName() {
+        return this.data() instanceof DBRoutineSchema routine ? routine.getSpecificName() : null;
     }
 
     /**

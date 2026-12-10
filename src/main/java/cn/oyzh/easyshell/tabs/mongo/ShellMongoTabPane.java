@@ -544,7 +544,8 @@ public class ShellMongoTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onMongoCollectionRenamed(ShellMongoCollectionRenamedEvent event) {
         try {
-            ShellMongoCollectionRecordTab tab1 = this.getMongoCollectionRecordTab(event.getDbItem(), event.getNewCollectionName());
+            // 记录页以旧名打开，重命名后必须用旧名定位关闭，否则旧页残留、状态错乱
+            ShellMongoCollectionRecordTab tab1 = this.getMongoCollectionRecordTab(event.getDbItem(), event.tableName());
             if (tab1 != null) {
                 tab1.closeTab();
             }

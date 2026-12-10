@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.db2.object;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
+import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.easyshell.fx.db.routine.ShellDBParamModeComboBox;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
@@ -32,6 +33,32 @@ public class Db2RoutineParam extends DBObject implements DBRoutineParam {
      * 数据库客户端
      */
     private ShellDb2Client dbClient;
+
+    /**
+     * 是否为函数参数。DB2 的 SQL 函数只支持 IN 参数，OUT/INOUT 仅 LANGUAGE C 外部函数支持。
+     */
+    private boolean functionParam;
+
+    /**
+     * 判断是否为函数参数
+     *
+     * @return 是否满足条件
+     */
+    public boolean isFunctionParam() {
+        return functionParam;
+    }
+
+    /**
+     * 设置是否为函数参数，函数参数固定为 IN。
+     *
+     * @param functionParam 是否为函数参数
+     */
+    public void setFunctionParam(boolean functionParam) {
+        this.functionParam = functionParam;
+        if (functionParam) {
+            this.setMode("IN");
+        }
+    }
 
     /**
      * 获取名称组件
@@ -218,9 +245,18 @@ public class Db2RoutineParam extends DBObject implements DBRoutineParam {
      * @return 模式组件
      */
     public ShellDBParamModeComboBox getModeControl() {
-        ShellDBParamModeComboBox comboBox = new ShellDBParamModeComboBox(DBDialect.DB2);
+        if (this.functionParam) {
+            this.setMode("IN");
+        }
+        ShellDBParamModeComboBox comboBox = new ShellDBParamModeComboBox(DBDialect.DB2, this.functionParam);
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setMode(newValue));
-        comboBox.selectFirstIfNull(this.getMode());
+        // 驱动元数据可能返回 IN OUT，下拉项是 IN/OUT；先归一，避免双向参数回显为空
+        String mode = this.getMode();
+        if (StringUtil.equalsIgnoreCase(mode, "IN OUT") || StringUtil.equalsIgnoreCase(mode, "INOUT")) {
+            mode = "IN/OUT";
+        }
+        comboBox.selectFirstIfNull(mode);
+        comboBox.setDisable(this.functionParam);
         TableViewUtil.selectRowOnMouseClicked(comboBox);
         return comboBox;
     }
@@ -241,9 +277,10 @@ public class Db2RoutineParam extends DBObject implements DBRoutineParam {
      */
     public String getDefinition() {
         String definition = "";
-        if (StringUtil.isNotBlank(this.getMode())) {
+        // DB2 的双向参数关键字是 INOUT（一个词），不是 IN OUT
+        if (!this.functionParam && StringUtil.isNotBlank(this.getMode())) {
             if (StringUtil.containsIgnoreCase(this.getMode(), "IN") && StringUtil.containsIgnoreCase(this.getMode(), "OUT")) {
-                definition += "IN OUT ";
+                definition += "INOUT ";
             } else if (StringUtil.containsIgnoreCase(this.getMode(), "IN")) {
                 definition += "IN ";
             } else if (StringUtil.containsIgnoreCase(this.getMode(), "OUT")) {
@@ -253,12 +290,12 @@ public class Db2RoutineParam extends DBObject implements DBRoutineParam {
         if (StringUtil.isNotBlank(this.getName())) {
             definition += DBUtil.wrap(this.getName(), DBDialect.DB2) + " ";
         }
-        definition += this.getType();
+        definition += this.getTypeDefinition();
         return definition;
     }
 
     /**
-     * 获取类型定义（用于函数返回类型）。
+     * 获取类型定义（用于函数返回类型、参数类型，含长度/精度）。
      *
      * @return 类型定义
      */
@@ -266,7 +303,24 @@ public class Db2RoutineParam extends DBObject implements DBRoutineParam {
         if (StringUtil.isBlank(this.getType())) {
             return "";
         }
-        return this.getType();
+        StringBuilder definition = new StringBuilder(this.getType());
+        // DB2 的 VARCHAR/CHAR 等必须带长度；未填长度时用类型默认长度兜底，
+        // 否则会生成裸 VARCHAR，被 DB2 拒绝（SQLCODE=-604 / 42611）
+        boolean supportSize = DBColumnFieldManager.supportSize(DBDialect.DB2, this.getType());
+        Integer size = this.getSize();
+        if (size == null && supportSize) {
+            size = ShellDb2ColumnUtil.requiredSize(this.getType());
+        }
+        // 必须再次校验 supportSize：DB2 回读会把 INTEGER/SMALLINT/BIGINT 的字节长度填进 size
+        // （如 INTEGER -> 4），整数类型不接受长度参数，补成 INTEGER(4) 会报 SQLCODE=-104 / 42601
+        if (size != null && supportSize) {
+            definition.append('(').append(size);
+            if (DBColumnFieldManager.supportDigits(DBDialect.DB2, this.getType()) && this.getDigits() != null) {
+                definition.append(',').append(this.getDigits());
+            }
+            definition.append(')');
+        }
+        return definition.toString();
     }
 
     /**

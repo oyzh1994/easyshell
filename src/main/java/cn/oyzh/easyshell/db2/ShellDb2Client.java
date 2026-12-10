@@ -43,6 +43,7 @@ import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.easyshell.query.db2.ShellDb2ExecuteResult;
 import cn.oyzh.easyshell.query.db2.ShellDb2ExplainResult;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.db.ShellSequenceUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2ComplexValueUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2DataUtil;
@@ -95,6 +96,7 @@ import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.record.DBRecordFilter;
 import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.fx.db.routine.DBProcedure;
+import cn.oyzh.fx.db.routine.DBRoutineSchema;
 import cn.oyzh.fx.db.sequence.DBSequence;
 import cn.oyzh.fx.db.sql.DBDb2Pagination;
 import cn.oyzh.fx.db.sql.DBSqlParser;
@@ -141,6 +143,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -3285,9 +3288,12 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             }
             IOUtil.close(statement);
         } catch (Exception ex) {
-            ex.printStackTrace();
             DBUtil.rollback(connection);
             this.restoreAutoCommitQuietly(connection, autoCommit);
+            // 业务异常已带可读文案，不再套一层 ShellException，避免弹窗显示嵌套的类名。
+            if (ex instanceof ShellException) {
+                throw (ShellException) ex;
+            }
             throw new ShellException(ex);
         }
     }
@@ -3302,10 +3308,23 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         while (warning != null) {
             if (warning.getErrorCode() == 605
                     || StringUtil.equalsIgnoreCase(warning.getSQLState(), "01550")) {
-                throw new ShellException(warning);
+                throw new ShellException(db2DdlWarningMessage(warning));
             }
             warning = warning.getNextWarning();
         }
+    }
+
+    /**
+     * 把 SQL0605W/01550 转成可读提示，并从 SQLERRMC 中取出已存在的索引名。
+     *
+     * @param warning JDBC 警告
+     * @return 提示文案
+     */
+    static String db2DdlWarningMessage(SQLWarning warning) {
+        String message = warning == null ? "" : String.valueOf(warning.getMessage());
+        Matcher matcher = Pattern.compile("SQLERRMC=([^,]+)", Pattern.CASE_INSENSITIVE).matcher(message);
+        String index = matcher.find() ? matcher.group(1).trim() : "";
+        return ShellI18nHelper.db2IndexDefinitionExists(index);
     }
 
     // ===== 触发器 =====
@@ -3877,6 +3896,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     public Db2Function selectFunction(DBFunctionSelectParam entry) {
             String schema = entry.getSchema();
             String functionName = entry.getFunctionName();
+        String specificName = entry.getSpecificName();
         try {
             String sql = """
                     SELECT
@@ -3885,6 +3905,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                         'NO' AS PIPELINED,
                         CASE R.DETERMINISTIC WHEN 'Y' THEN 'YES' ELSE 'NO' END AS DETERMINISTIC,
                         NULL AS "SECURITY_TYPE",
+                        R.SPECIFICNAME AS "SPECIFIC_NAME",
                         NULL AS DLL
                     FROM
                         SYSCAT.ROUTINES R
@@ -3895,11 +3916,20 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                     AND
                         R.ROUTINETYPE = 'F'
                     """;
+            // 指定 SPECIFICNAME 时精确到一个重载，避免同名重载混淆
+            if (StringUtil.isNotBlank(specificName)) {
+                sql += " AND R.SPECIFICNAME = ?";
+            }
+            // 同名重载时取字典序第一个，与 DDL/参数查询口径一致
+            sql += " ORDER BY R.SPECIFICNAME FETCH FIRST 1 ROW ONLY";
             this.printSql(sql);
             Connection connection = this.connection(null, schema);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, functionName);
+            if (StringUtil.isNotBlank(specificName)) {
+                statement.setString(3, specificName);
+            }
             // 执行SQL查询并获取结果集
             ResultSet resultSet = statement.executeQuery();
             // 打印元数据
@@ -3911,15 +3941,23 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             boolean found = false;
             while (resultSet.next()) {
                 found = true;
+                // 以目录中的 SPECIFICNAME 为准，保证 DDL、参数、删除取同一重载
+                String specific = resultSet.getString("SPECIFIC_NAME");
+                if (StringUtil.isBlank(specific)) {
+                    specific = specificName;
+                }
+                function.setSpecificName(specific);
                 String aggregate = resultSet.getString("AGGREGATE");
                 String pipelined = resultSet.getString("PIPELINED");
                 String createDefinition = entry.isFull()
-                        ? ShellDb2Helper.getFunctionDefinition(connection, schema, functionName) : "";
+                        ? ShellDb2Helper.getFunctionDefinition(connection, schema, functionName, specific) : "";
                 String securityType = resultSet.getString("SECURITY_TYPE");
                 String deterministic = resultSet.getString("DETERMINISTIC");
                 String characteristic = "";
                 if (entry.isFull()) {
-                    List<Db2RoutineParam> params = this.listRoutineParam(new DBRoutineParamSelectParam(null, schema, functionName, "FUNCTION"));
+                    DBRoutineParamSelectParam paramSelect = new DBRoutineParamSelectParam(null, schema, functionName, "FUNCTION");
+                    paramSelect.setSpecificName(specific);
+                    List<Db2RoutineParam> params = this.listRoutineParam(paramSelect);
                     function.setParams(params);
                 }
                 String definition = routineBody(createDefinition);
@@ -3976,6 +4014,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                         CASE R.DETERMINISTIC WHEN 'Y' THEN 'YES' ELSE 'NO' END AS DETERMINISTIC,
                         NULL AS "SECURITY_TYPE",
                         R.ROUTINENAME AS "ROUTINE_NAME",
+                        R.SPECIFICNAME AS "SPECIFIC_NAME",
                         NULL AS DLL
                     FROM
                         SYSCAT.ROUTINES R
@@ -4003,6 +4042,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             while (resultSet.next()) {
                 Db2Function function = new Db2Function();
                 String name = resultSet.getString("ROUTINE_NAME");
+                function.setSpecificName(resultSet.getString("SPECIFIC_NAME"));
                 String securityType = resultSet.getString("SECURITY_TYPE");
                 String aggregate = resultSet.getString("AGGREGATE");
                 String pipelined = resultSet.getString("PIPELINED");
@@ -4032,8 +4072,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             if (entry.isFull()) {
                 for (Db2Function function : list) {
                     String createDefinition = ShellDb2Helper.getFunctionDefinition(
-                            connection, schema, function.getName());
-                    function.setParams(this.listRoutineParam(new DBRoutineParamSelectParam(null, schema, function.getName(), "FUNCTION")));
+                            connection, schema, function.getName(), function.getSpecificName());
+                    DBRoutineParamSelectParam paramSelect = new DBRoutineParamSelectParam(null, schema, function.getName(), "FUNCTION");
+                    paramSelect.setSpecificName(function.getSpecificName());
+                    function.setParams(this.listRoutineParam(paramSelect));
                     function.setDefinition(routineBody(createDefinition));
                     function.setCreateDefinition(createDefinition);
                     String characteristic = function.getCharacteristic();
@@ -4055,6 +4097,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 
     @Override
     public Db2Procedure selectProcedure(DBProcedureSelectParam param) {
+        String specificName = param.getSpecificName();
         try {
             String schema = param.getSchema();
             String produceName = param.getProcedureName();
@@ -4065,6 +4108,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                         'NO' AS PIPELINED,
                         CASE R.DETERMINISTIC WHEN 'Y' THEN 'YES' ELSE 'NO' END AS DETERMINISTIC,
                         NULL AS "SECURITY_TYPE",
+                        R.SPECIFICNAME AS "SPECIFIC_NAME",
                         NULL AS DLL
                     FROM
                         SYSCAT.ROUTINES R
@@ -4075,11 +4119,19 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                     AND
                         R.ROUTINETYPE = 'P'
                     """;
+            if (StringUtil.isNotBlank(specificName)) {
+                sql += " AND R.SPECIFICNAME = ?";
+            }
+            // 同名重载时取字典序第一个，与 DDL/参数查询口径一致
+            sql += " ORDER BY R.SPECIFICNAME FETCH FIRST 1 ROW ONLY";
             this.printSql(sql);
             Connection connection = this.connection(null, schema);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, produceName);
+            if (StringUtil.isNotBlank(specificName)) {
+                statement.setString(3, specificName);
+            }
             // 执行SQL查询并获取结果集
             ResultSet resultSet = statement.executeQuery();
             // 打印元数据
@@ -4091,15 +4143,19 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             boolean found = false;
             while (resultSet.next()) {
                 found = true;
+                String rowSpecificName = resultSet.getString("SPECIFIC_NAME");
+                procedure.setSpecificName(rowSpecificName);
                 String aggregate = resultSet.getString("AGGREGATE");
                 String pipelined = resultSet.getString("PIPELINED");
                 String createDefinition = param.isFull()
-                        ? ShellDb2Helper.getProcedureDefinition(connection, schema, produceName) : "";
+                        ? ShellDb2Helper.getProcedureDefinition(connection, schema, produceName, rowSpecificName) : "";
                 String securityType = resultSet.getString("SECURITY_TYPE");
                 String deterministic = resultSet.getString("DETERMINISTIC");
                 StringBuilder characteristic = new StringBuilder();
                 if (param.isFull()) {
-                    List<Db2RoutineParam> params = this.listRoutineParam(new DBRoutineParamSelectParam(null, schema, produceName, "PROCEDURE"));
+                    DBRoutineParamSelectParam paramSelect = new DBRoutineParamSelectParam(null, schema, produceName, "PROCEDURE");
+                    paramSelect.setSpecificName(rowSpecificName);
+                    List<Db2RoutineParam> params = this.listRoutineParam(paramSelect);
                     procedure.setParams(params);
                 }
                 String definition = routineBody(createDefinition);
@@ -4154,6 +4210,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                         CASE R.DETERMINISTIC WHEN 'Y' THEN 'YES' ELSE 'NO' END AS DETERMINISTIC,
                         NULL AS "SECURITY_TYPE",
                         R.ROUTINENAME AS "ROUTINE_NAME",
+                        R.SPECIFICNAME AS "SPECIFIC_NAME",
                         NULL AS DLL
                     FROM
                         SYSCAT.ROUTINES R
@@ -4181,6 +4238,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             while (resultSet.next()) {
                 Db2Procedure procedure = new Db2Procedure();
                 String name = resultSet.getString("ROUTINE_NAME");
+                procedure.setSpecificName(resultSet.getString("SPECIFIC_NAME"));
                 String aggregate = resultSet.getString("AGGREGATE");
                 String pipelined = resultSet.getString("PIPELINED");
                 String securityType = resultSet.getString("SECURITY_TYPE");
@@ -4210,8 +4268,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             if (param.isFull()) {
                 for (Db2Procedure procedure : list) {
                     String createDefinition = ShellDb2Helper.getProcedureDefinition(
-                            connection, schema, procedure.getName());
-                    procedure.setParams(this.listRoutineParam(new DBRoutineParamSelectParam(null, schema, procedure.getName(), "PROCEDURE")));
+                            connection, schema, procedure.getName(), procedure.getSpecificName());
+                    DBRoutineParamSelectParam paramSelect = new DBRoutineParamSelectParam(null, schema, procedure.getName(), "PROCEDURE");
+                    paramSelect.setSpecificName(procedure.getSpecificName());
+                    procedure.setParams(this.listRoutineParam(paramSelect));
                     procedure.setDefinition(routineBody(createDefinition));
                     procedure.setCreateDefinition(createDefinition);
                     String characteristic = procedure.getCharacteristic();
@@ -4241,6 +4301,18 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         try {
             Connection connection = this.connection(null, schema);
             boolean function = routineType != null && routineType.toUpperCase(Locale.ROOT).startsWith("F");
+            String routineKind = function ? "F" : "P";
+            // DB2 允许同名例程（重载），SPECIFICNAME 才是同一模式下的唯一标识。
+            // DDL 查询（ShellDb2Helper#buildRoutineDefinition）取字典序第一个 SPECIFICNAME，
+            // 这里必须用同一个 SPECIFICNAME 取参数，否则会把所有重载的参数合并成一份，
+            // 造成设计页回显重复、保存时报参数重名。
+            String specificName = entry.getSpecificName();
+            if (StringUtil.isBlank(specificName)) {
+                specificName = ShellDb2Helper.firstRoutineSpecificName(connection, schema, routineName, routineKind);
+            }
+            if (StringUtil.isBlank(specificName)) {
+                return Collections.emptyList();
+            }
             // SYSCAT.ROUTINEPARMS 没有 Oracle 的 MODE、ROUTINETYPE 列：
             // 例程类型通过关联 SYSCAT.ROUTINES 的 ROUTINETYPE 过滤，
             // 参数方向（IN/OUT/IN OUT）改由驱动元数据提供。
@@ -4270,6 +4342,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                     AND
                         R.ROUTINETYPE = ?
                     AND
+                        P.SPECIFICNAME = ?
+                    AND
                         P.ORDINAL > 0
                     ORDER BY
                         P.ORDINAL
@@ -4282,7 +4356,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, routineName);
-            statement.setString(3, function ? "F" : "P");
+            statement.setString(3, routineKind);
+            statement.setString(4, specificName);
             // 执行SQL查询并获取结果集
             ResultSet resultSet = statement.executeQuery();
             while (resultSet.next()) {
@@ -4329,7 +4404,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                     String mode = switch (resultSet.getInt("COLUMN_TYPE")) {
                         case DatabaseMetaData.procedureColumnIn -> "IN";
                         case DatabaseMetaData.procedureColumnOut -> "OUT";
-                        case DatabaseMetaData.procedureColumnInOut -> "IN OUT";
+                        // 与参数模式下拉选项保持一致，生成 DDL 时再转成 DB2 的 INOUT 关键字
+                        case DatabaseMetaData.procedureColumnInOut -> "IN/OUT";
                         case DatabaseMetaData.procedureColumnReturn -> "OUT";
                         case DatabaseMetaData.procedureColumnResult -> null;
                         default -> null;
@@ -4353,20 +4429,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @return 结果
      */
     private static String routineBody(String createDefinition) {
-        if (StringUtil.isBlank(createDefinition)) {
-            return "";
-        }
-        String upper = createDefinition.toUpperCase(Locale.ROOT);
-        int start = -1;
-        int markerLength = 0;
-        for (String marker : new String[]{"\nAS\n", " AS\n", "\nAS ", " AS "}) {
-            int index = upper.indexOf(marker);
-            if (index >= 0 && (start < 0 || index < start)) {
-                start = index;
-                markerLength = marker.length();
-            }
-        }
-        return start < 0 ? createDefinition : createDefinition.substring(start + markerLength).strip();
+        return ShellDb2Helper.extractRoutineBody(createDefinition);
     }
 
     /**
@@ -4493,7 +4556,9 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         try {
             Db2Function function = (Db2Function) param.getFunction();
             if (function != null && StringUtil.isBlank(function.getReturnType())) {
-                Db2Function original = this.selectFunction(this.functionParam(null, param.getSchema(), function.getName()));
+                DBFunctionSelectParam selectParam = this.functionParam(null, param.getSchema(), function.getName());
+                selectParam.setSpecificName(function.getSpecificName());
+                Db2Function original = this.selectFunction(selectParam);
                 if (original != null && StringUtil.isNotBlank(original.getReturnType())) {
                     function.setReturnParam(original.getReturnParam());
                 }
@@ -4534,13 +4599,20 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         String schema = entry.getSchema();
         String oldFunctionName = entry.getName();
         String newFunctionName = entry.getNewName();
+        String specificName = entry.getSpecificName();
         schema = this.scopeOf(database, schema);
         try {
-            this.cloneFunction(new DBRenameParam(null, schema, oldFunctionName, newFunctionName));
-            Db2Function function = new Db2Function();
-            function.setSchema(schema);
-            function.setName(oldFunctionName);
-            this.dropFunction(function);
+            String sql = this.routineDefinitionForRename(schema, oldFunctionName, "FUNCTION", specificName);
+            sql = ShellDb2Helper.renameRoutineDefinition(sql, "FUNCTION", oldFunctionName, newFunctionName);
+            // 保留原 SPECIFICNAME，改名后仍是同一重载标识
+            sql = ShellDb2Helper.ensureSpecificClause(sql, specificName);
+            // SPECIFICNAME 在模式内唯一，必须先删除旧对象再创建带原 SPECIFIC 的新对象
+            this.dropSpecificRoutineBeforeRename(schema, oldFunctionName, "FUNCTION", specificName);
+            this.printSql(sql);
+            Connection connection = this.connection(null, schema);
+            PreparedStatement stmt = connection.prepareStatement(sql);
+            stmt.execute();
+            IOUtil.close(stmt);
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new ShellException(ex);
@@ -4553,17 +4625,54 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         String schema = entry.getSchema();
         String oldProcedureName = entry.getName();
         String newProcedureName = entry.getNewName();
+        String specificName = entry.getSpecificName();
         schema = this.scopeOf(database, schema);
         try {
-            this.cloneProcedure(new DBRenameParam(null, schema, oldProcedureName, newProcedureName));
-            Db2Procedure procedure = new Db2Procedure();
-            procedure.setSchema(schema);
-            procedure.setName(oldProcedureName);
-            this.dropProcedure(procedure);
+            String sql = this.routineDefinitionForRename(schema, oldProcedureName, "PROCEDURE", specificName);
+            sql = ShellDb2Helper.renameRoutineDefinition(sql, "PROCEDURE", oldProcedureName, newProcedureName);
+            sql = ShellDb2Helper.ensureSpecificClause(sql, specificName);
+            this.dropSpecificRoutineBeforeRename(schema, oldProcedureName, "PROCEDURE", specificName);
+            this.printSql(sql);
+            Connection connection = this.connection(null, schema);
+            PreparedStatement stmt = connection.prepareStatement(sql);
+            stmt.execute();
+            IOUtil.close(stmt);
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new ShellException(ex);
         }
+    }
+
+    /**
+     * 读取用于重命名的例程 DDL，按 SPECIFICNAME 精确定位重载。
+     */
+    private String routineDefinitionForRename(String schema, String routineName,
+                                              String routineType, String specificName) throws Exception {
+        Connection connection = this.connection(null, schema);
+        String sql = "FUNCTION".equalsIgnoreCase(routineType)
+                ? ShellDb2Helper.getFunctionDefinition(connection, schema, routineName, specificName)
+                : ShellDb2Helper.getProcedureDefinition(connection, schema, routineName, specificName);
+        if (StringUtil.isBlank(sql)) {
+            throw new ShellException(routineType.toLowerCase(Locale.ROOT) + " definition is empty");
+        }
+        return sql;
+    }
+
+    /**
+     * 重命名前删除旧例程：有 SPECIFICNAME 时按 SPECIFIC 精确删除，否则按名称删除。
+     */
+    private void dropSpecificRoutineBeforeRename(String schema, String routineName,
+                                                 String routineType, String specificName) throws Exception {
+        String sql;
+        if (StringUtil.isNotBlank(specificName)) {
+            sql = ShellDb2Helper.buildDropSpecificRoutineSql(routineType, schema, specificName);
+        } else {
+            sql = "DROP " + routineType + " " + DBUtil.wrap(schema, routineName, this.getDialect());
+        }
+        this.printSql(sql);
+        Statement statement = this.connection(null, schema).createStatement();
+        statement.executeUpdate(sql);
+        IOUtil.close(statement);
     }
 
     @Override
@@ -4571,12 +4680,21 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         String schema = entry.getSchema();
         String newFunctionName = entry.getNewName();
         String functionName = entry.getName();
-        String sql = this.showCreateFunction(this.function(null, schema, functionName));
+        String specificName = entry.getSpecificName();
+        // 按 SPECIFICNAME 精确定位源重载；克隆出的新对象不保留原 SPECIFIC，交由 DB2 生成
+        Db2Function source = new Db2Function();
+        source.setSchema(schema);
+        source.setName(functionName);
+        source.setSpecificName(specificName);
+        String sql = this.showCreateFunction(source);
         try {
             if (StringUtil.isBlank(sql)) {
                 throw new ShellException("Function definition is empty");
             }
             sql = ShellDb2Helper.renameRoutineDefinition(sql, "FUNCTION", functionName, newFunctionName);
+            // 克隆出新对象，必须移除源 DDL 的 SPECIFIC 子句，让 DB2 生成新的 SPECIFIC
+            // （SPECIFIC 在模式内唯一，沿用源值会报 SQLCODE=-456 / 42710）
+            sql = ShellDb2Helper.removeSpecificClause(sql);
             this.printSql(sql);
             Connection connection = this.connection(null, schema);
             PreparedStatement stmt = connection.prepareStatement(sql);
@@ -4593,12 +4711,19 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         String schema = entry.getSchema();
         String newProcedureName = entry.getNewName();
         String procedureName = entry.getName();
-        String sql = this.showCreateProcedure(this.procedure(null, schema, procedureName));
+        String specificName = entry.getSpecificName();
+        Db2Procedure source = new Db2Procedure();
+        source.setSchema(schema);
+        source.setName(procedureName);
+        source.setSpecificName(specificName);
+        String sql = this.showCreateProcedure(source);
         try {
             if (StringUtil.isBlank(sql)) {
                 throw new ShellException("Procedure definition is empty");
             }
             sql = ShellDb2Helper.renameRoutineDefinition(sql, "PROCEDURE", procedureName, newProcedureName);
+            // 克隆出新对象，移除源 DDL 的 SPECIFIC 子句，交给 DB2 生成新名（否则 -456 冲突）
+            sql = ShellDb2Helper.removeSpecificClause(sql);
             this.printSql(sql);
             Connection connection = this.connection(null, schema);
             PreparedStatement stmt = connection.prepareStatement(sql);
@@ -4612,7 +4737,12 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 
     @Override
     public void dropFunction(DBFunction function) throws Exception {
-            String sql = "DROP FUNCTION " + DBUtil.wrap(function.getSchema(), function.getName(), this.getDialect());
+        String sql;
+        if (function instanceof DBRoutineSchema routine && StringUtil.isNotBlank(routine.getSpecificName())) {
+            sql = ShellDb2Helper.buildDropSpecificRoutineSql("FUNCTION", function.getSchema(), routine.getSpecificName());
+        } else {
+            sql = "DROP FUNCTION " + DBUtil.wrap(function.getSchema(), function.getName(), this.getDialect());
+        }
         try {
             this.printSql(sql);
             Statement statement = this.connection(null, function.getSchema()).createStatement();
@@ -4626,7 +4756,12 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 
     @Override
     public void dropProcedure(DBProcedure routine) throws Exception {
-            String sql = "DROP PROCEDURE " + DBUtil.wrap(routine.getSchema(), routine.getName(), this.getDialect());
+        String sql;
+        if (routine instanceof DBRoutineSchema schema && StringUtil.isNotBlank(schema.getSpecificName())) {
+            sql = ShellDb2Helper.buildDropSpecificRoutineSql("PROCEDURE", routine.getSchema(), schema.getSpecificName());
+        } else {
+            sql = "DROP PROCEDURE " + DBUtil.wrap(routine.getSchema(), routine.getName(), this.getDialect());
+        }
         try {
             this.printSql(sql);
             Statement statement = this.connection(null, routine.getSchema()).createStatement();
@@ -4643,10 +4778,11 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         String database = function.getDbName();
         String schema = function.getSchema();
         String functionName = function.getName();
+        String specificName = function instanceof DBRoutineSchema routine ? routine.getSpecificName() : null;
         schema = this.scopeOf(database, schema);
         try {
             Connection connection = this.connection(database, schema);
-            return ShellDb2Helper.getFunctionDefinition(connection, schema, functionName);
+            return ShellDb2Helper.getFunctionDefinition(connection, schema, functionName, specificName);
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new ShellException(ex);
@@ -4658,10 +4794,11 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         String database = procedure.getDbName();
         String schema = procedure.getSchema();
         String procedureName = procedure.getName();
+        String specificName = procedure instanceof DBRoutineSchema routine ? routine.getSpecificName() : null;
         schema = this.scopeOf(database, schema);
         try {
             Connection connection = this.connection(database, schema);
-            return ShellDb2Helper.getProcedureDefinition(connection, schema, procedureName);
+            return ShellDb2Helper.getProcedureDefinition(connection, schema, procedureName, specificName);
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new ShellException(ex);

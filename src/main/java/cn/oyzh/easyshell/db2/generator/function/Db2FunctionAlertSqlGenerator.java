@@ -29,8 +29,9 @@ public class Db2FunctionAlertSqlGenerator extends DBSqlGenerator {
                 function.getName(), ShellDb2Helper.buildRoutineParams(function.getParams()),
                 function.getReturnParam() == null ? null : function.getReturnParam().getTypeDefinition(),
                 function.getCharacteristic(), function.getSecurityType(), function.getDefinition());
-        // DB2 LUW 支持 CREATE OR REPLACE FUNCTION
-        this.sqlBuilder.append(ddl.replaceFirst("(?i)^CREATE\\s+", "CREATE OR REPLACE "));
+        // DB2 LUW 支持 CREATE OR REPLACE FUNCTION；同名重载时须带 SPECIFIC 精确定位
+        ddl = ShellDb2Helper.ensureSpecificClause(ddl, function.getSpecificName());
+        this.sqlBuilder.append(ShellDb2Helper.ensureCreateOrReplace(ddl));
     }
 
     /**

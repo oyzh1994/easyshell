@@ -195,9 +195,11 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener, DBD
      * @param functionName 函数名称
      * @return 结果
      */
-    private ShellDb2FunctionDesignTab getFunctionDesignTab(ShellDb2SchemaTreeItem dbItem, String functionName) {
+    private ShellDb2FunctionDesignTab getFunctionDesignTab(ShellDb2SchemaTreeItem dbItem, String functionName, String specificName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDb2FunctionDesignTab tab1 && tab1.dbItem() == dbItem && StringUtil.equals(functionName, tab1.functionName())) {
+            if (tab instanceof ShellDb2FunctionDesignTab tab1 && tab1.dbItem() == dbItem
+                    && StringUtil.equals(functionName, tab1.functionName())
+                    && StringUtil.equals(specificName, tab1.specificName())) {
                 return tab1;
             }
         }
@@ -211,9 +213,11 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener, DBD
      * @param procedureName 过程名称
      * @return 结果
      */
-    private ShellDb2ProcedureDesignTab getProcedureDesignTab(ShellDb2SchemaTreeItem dbItem, String procedureName) {
+    private ShellDb2ProcedureDesignTab getProcedureDesignTab(ShellDb2SchemaTreeItem dbItem, String procedureName, String specificName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDb2ProcedureDesignTab tab1 && tab1.dbItem() == dbItem && StringUtil.equals(procedureName, tab1.procedureName())) {
+            if (tab instanceof ShellDb2ProcedureDesignTab tab1 && tab1.dbItem() == dbItem
+                    && StringUtil.equals(procedureName, tab1.procedureName())
+                    && StringUtil.equals(specificName, tab1.specificName())) {
                 return tab1;
             }
         }
@@ -387,7 +391,8 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener, DBD
             return;
         }
         try {
-            ShellDBRecordTab tab1 = this.getRecordTab(dbItem, event.getNewTableName());
+            // 记录页以旧名打开，重命名后必须用旧名定位关闭，否则旧页残留、状态错乱
+            ShellDBRecordTab tab1 = this.getRecordTab(dbItem, event.tableName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
@@ -621,7 +626,7 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener, DBD
             return;
         }
         try {
-            ShellDb2FunctionDesignTab tab = this.getFunctionDesignTab(dbItem, event.functionName());
+            ShellDb2FunctionDesignTab tab = this.getFunctionDesignTab(dbItem, event.functionName(), event.getSpecificName());
             if (tab != null) {
                 tab.closeTab();
             }
@@ -644,7 +649,7 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener, DBD
             return;
         }
         try {
-            ShellDb2ProcedureDesignTab tab = this.getProcedureDesignTab(dbItem, event.procedureName());
+            ShellDb2ProcedureDesignTab tab = this.getProcedureDesignTab(dbItem, event.procedureName(), event.getSpecificName());
             if (tab != null) {
                 tab.closeTab();
             }
@@ -705,7 +710,7 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener, DBD
             return;
         }
         try {
-            ShellDb2FunctionDesignTab tab = this.getFunctionDesignTab(dbItem, event.functionName());
+            ShellDb2FunctionDesignTab tab = this.getFunctionDesignTab(dbItem, event.functionName(), event.specificName());
             if (tab == null) {
                 tab = new ShellDb2FunctionDesignTab();
                 tab.init((Db2Function) event.data(), dbItem);
@@ -729,7 +734,7 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener, DBD
             return;
         }
         try {
-            ShellDb2ProcedureDesignTab tab = this.getProcedureDesignTab(dbItem, event.procedureName());
+            ShellDb2ProcedureDesignTab tab = this.getProcedureDesignTab(dbItem, event.procedureName(), event.specificName());
             if (tab == null) {
                 tab = new ShellDb2ProcedureDesignTab();
                 tab.init((Db2Procedure) event.data(), dbItem);
@@ -824,7 +829,8 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener, DBD
             return;
         }
         try {
-            ShellDBRecordTab tab1 = this.getRecordTab(dbItem, event.getNewViewName());
+            // 记录页以旧名打开，重命名后必须用旧名定位关闭
+            ShellDBRecordTab tab1 = this.getRecordTab(dbItem, event.viewName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
@@ -1168,7 +1174,7 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener, DBD
             return;
         }
         try {
-            ShellDb2FunctionDesignTab tab1 = this.getFunctionDesignTab(dbItem, event.functionName());
+            ShellDb2FunctionDesignTab tab1 = this.getFunctionDesignTab(dbItem, event.functionName(), event.specificName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
@@ -1191,7 +1197,7 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener, DBD
             return;
         }
         try {
-            ShellDb2ProcedureDesignTab tab1 = this.getProcedureDesignTab(dbItem, event.procedureName());
+            ShellDb2ProcedureDesignTab tab1 = this.getProcedureDesignTab(dbItem, event.procedureName(), event.specificName());
             if (tab1 != null) {
                 tab1.closeTab();
             }

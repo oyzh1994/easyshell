@@ -69,9 +69,10 @@
             <DBStatusTableView fx:id="paramTable" flexHeight="100%" flexWidth="100%">
                 <columns>
                     <DBStatusColumn/>
-                    <FXTableColumn flexWidth="100% - 670" valueName="nameControl" text="%base.paramName"/>
+                    <FXTableColumn flexWidth="100% - 550" valueName="nameControl" text="%base.paramName"/>
                     <FXTableColumn realWidth="150" valueName="typeControl" text="%base.type" resizable="false"/>
-                    <FXTableColumn realWidth="120" valueName="modeControl" text="%base.mode" resizable="false"/>
+                    <!-- DB2 的 SQL 函数只支持 IN 参数，模式列隐藏（同 MySQL 函数设计页） -->
+                    <!-- <FXTableColumn realWidth="120" valueName="modeControl" text="%base.mode" resizable="false"/> -->
                     <FXTableColumn realWidth="120" valueName="sizeControl" text="%base.length" resizable="false"/>
                     <FXTableColumn realWidth="120" valueName="digitsControl" text="%base.digits" resizable="false"/>
                     <FXTableColumn realWidth="120" valueName="valueControl" text="%base.value"/>

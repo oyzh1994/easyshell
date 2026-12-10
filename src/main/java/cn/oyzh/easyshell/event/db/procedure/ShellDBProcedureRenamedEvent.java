@@ -25,6 +25,29 @@ public class ShellDBProcedureRenamedEvent extends Event<String> implements Shell
     private String newProcedureName;
 
     /**
+     * 具体名称（DB2 重载过程用 SPECIFICNAME 唯一标识）
+     */
+    private String specificName;
+
+    /**
+     * 获取具体名称
+     *
+     * @return 具体名称
+     */
+    public String getSpecificName() {
+        return specificName;
+    }
+
+    /**
+     * 设置具体名称
+     *
+     * @param specificName 具体名称
+     */
+    public void setSpecificName(String specificName) {
+        this.specificName = specificName;
+    }
+
+    /**
      * 获取NewProcedure名称
      *
      * @return 获取到的NewProcedure名称

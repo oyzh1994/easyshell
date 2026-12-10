@@ -5,6 +5,7 @@ import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 import cn.oyzh.event.EventUtil;
 import cn.oyzh.fx.db.routine.DBFunction;
+import cn.oyzh.fx.db.routine.DBRoutineSchema;
 
 /**
  * 数据库function对象事件工具
@@ -42,6 +43,9 @@ public class ShellDBFunctionEventUtil {
         event.setDbItem(treeItem.scopeItem());
         event.data(oldName);
         event.setNewFunctionName(newName);
+        if (treeItem.value() instanceof DBRoutineSchema routine) {
+            event.setSpecificName(routine.getSpecificName());
+        }
         EventUtil.post(event);
     }
 

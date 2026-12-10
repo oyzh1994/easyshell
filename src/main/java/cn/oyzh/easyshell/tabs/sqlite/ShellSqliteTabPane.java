@@ -550,6 +550,11 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, 
         if (tab != null) {
             tab.closeTab();
         }
+        // 删除表时同步关闭其设计页，避免残留旧对象状态
+        ShellSqliteTableDesignTab designTab = this.getTableDesignTab(event.tableName());
+        if (designTab != null) {
+            designTab.closeTab();
+        }
         if (this.tableCountChangedHandler != null) {
             this.tableCountChangedHandler.run();
         }
@@ -571,6 +576,11 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, 
         if (tab != null) {
             tab.closeTab();
             this.openTableRecord(event.getNewTableName());
+        }
+        // 设计页以旧名打开，重命名后必须关闭，避免残留旧对象状态
+        ShellSqliteTableDesignTab designTab = this.getTableDesignTab(event.tableName());
+        if (designTab != null) {
+            designTab.closeTab();
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellSqliteQueryUtil.refreshTables(this.getClient());
@@ -655,6 +665,11 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, 
         if (tab != null) {
             tab.closeTab();
         }
+        // 删除视图时同步关闭其设计页，避免残留旧对象状态
+        ShellSqliteViewDesignTab designTab = this.getViewDesignTab(event.viewName());
+        if (designTab != null) {
+            designTab.closeTab();
+        }
         if (this.viewCountChangedHandler != null) {
             this.viewCountChangedHandler.run();
         }
@@ -676,6 +691,11 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, 
         if (tab != null) {
             tab.closeTab();
             this.openViewRecord(event.getNewViewName());
+        }
+        // 设计页以旧名打开，重命名后必须关闭，避免残留旧对象状态
+        ShellSqliteViewDesignTab designTab = this.getViewDesignTab(event.viewName());
+        if (designTab != null) {
+            designTab.closeTab();
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellSqliteQueryUtil.refreshViews(this.getClient());
@@ -1077,6 +1097,38 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, 
                     && recordTab.target() != null
                     && StringUtil.equals(recordTab.target().objectName(), tableName)) {
                 return recordTab;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 查找表设计tab
+     *
+     * @param tableName 表名称
+     * @return 结果
+     */
+    private ShellSqliteTableDesignTab getTableDesignTab(String tableName) {
+        for (Tab tab : this.getTabs()) {
+            if (tab instanceof ShellSqliteTableDesignTab designTab
+                    && StringUtil.equals(tableName, designTab.tableName())) {
+                return designTab;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 查找视图设计tab
+     *
+     * @param viewName 视图名称
+     * @return 结果
+     */
+    private ShellSqliteViewDesignTab getViewDesignTab(String viewName) {
+        for (Tab tab : this.getTabs()) {
+            if (tab instanceof ShellSqliteViewDesignTab designTab
+                    && StringUtil.equals(viewName, designTab.viewName())) {
+                return designTab;
             }
         }
         return null;

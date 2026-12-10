@@ -5,18 +5,22 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.object.Db2Check;
 import cn.oyzh.easyshell.db2.object.Db2Column;
 import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.easyshell.db2.generator.procedure.Db2ProcedureAlertSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.table.Db2TableAlertSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.table.Db2TableCreateSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.view.Db2ViewAlertSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.view.Db2ViewCreateSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.sequence.Db2SequenceCreateSqlGenerator;
 import cn.oyzh.easyshell.db2.object.Db2Index;
+import cn.oyzh.easyshell.db2.object.Db2Procedure;
+import cn.oyzh.easyshell.db2.object.Db2RoutineParam;
 import cn.oyzh.easyshell.db2.object.Db2Schema;
 import cn.oyzh.easyshell.db2.object.Db2Table;
 import cn.oyzh.easyshell.db2.object.Db2View;
 import cn.oyzh.easyshell.db2.object.Db2Sequence;
 import cn.oyzh.easyshell.util.db2.ShellDb2Util;
 import cn.oyzh.fx.db.index.DBIndexColumn;
+import cn.oyzh.fx.db.param.DBProcedureAlertParam;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
@@ -27,6 +31,7 @@ import org.junit.Test;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -521,5 +526,83 @@ public class Db2DdlSyntaxTest {
                 ShellDb2Helper.buildDistinctTypeDefinition("DEMO", "price", "NUMERIC", 12, 0));
         assertEquals("CREATE TYPE \"DEMO\".\"counter\" AS INTEGER",
                 ShellDb2Helper.buildDistinctTypeDefinition("DEMO", "counter", "INTEGER", 0, 0));
+    }
+
+    /**
+     * SYSCAT.ROUTINES.TEXT 是完整 CREATE 语句，设计页只需其中的 BEGIN ATOMIC 例程体。
+     */
+    @Test
+    public void testExtractRoutineBodyFromCatalogDdl() {
+        String catalogDdl = """
+                CREATE OR REPLACE PROCEDURE "DEMO"."PX1" (IN "a" INTEGER)
+                LANGUAGE SQL
+                BEGIN ATOMIC
+                    RETURN;
+                END
+                """;
+        String body = ShellDb2Helper.extractRoutineBody(catalogDdl);
+        assertTrue(body, body.startsWith("BEGIN ATOMIC"));
+        assertTrue(body, body.contains("RETURN;"));
+        assertFalse(body, body.contains("CREATE"));
+        assertFalse(body, body.contains("\"a\""));
+    }
+
+    /**
+     * 修改存储过程时必须使用设计页当前参数，且 OR REPLACE 只能出现一次（SQLCODE=-104）。
+     */
+    @Test
+    public void testProcedureAlertUsesEditedParamsAndSingleOrReplace() {
+        String catalogDdl = """
+                CREATE OR REPLACE PROCEDURE "DEMO"."px1" (IN "a" INTEGER)
+                LANGUAGE SQL
+                BEGIN ATOMIC
+                    RETURN;
+                END
+                """;
+        Db2Procedure procedure = new Db2Procedure();
+        procedure.setSchema("DEMO");
+        procedure.setName("px1");
+        procedure.setDefinition(ShellDb2Helper.extractRoutineBody(catalogDdl));
+
+        List<Db2RoutineParam> params = new ArrayList<>();
+        params.add(routineParam("a", "IN"));
+        params.add(routineParam("b", "OUT"));
+        params.add(routineParam("c", "IN/OUT"));
+        procedure.setParams(params);
+
+        DBProcedureAlertParam<Db2Procedure> param = new DBProcedureAlertParam<>("DEMO", "DEMO");
+        param.setProcedure(procedure);
+        String sql = Db2ProcedureAlertSqlGenerator.generateSqlSingle(param);
+
+        assertTrue(sql, sql.startsWith("CREATE OR REPLACE PROCEDURE \"DEMO\".\"px1\""));
+        assertEquals(1, sql.toUpperCase(Locale.ROOT).split("OR REPLACE", -1).length - 1);
+        assertTrue(sql, sql.contains("IN \"a\" INTEGER"));
+        assertTrue(sql, sql.contains("OUT \"b\" INTEGER"));
+        assertTrue(sql, sql.contains("INOUT \"c\" INTEGER"));
+    }
+
+    /**
+     * 用户把完整 CREATE OR REPLACE DDL 粘到定义编辑器时，不能再补一层 OR REPLACE。
+     */
+    @Test
+    public void testProcedureAlertKeepsExistingOrReplace() {
+        Db2Procedure procedure = new Db2Procedure();
+        procedure.setSchema("DEMO");
+        procedure.setName("px1");
+        procedure.setDefinition("CREATE OR REPLACE PROCEDURE \"DEMO\".\"px1\" (IN \"a\" INTEGER)\n"
+                + "LANGUAGE SQL\nBEGIN ATOMIC\nRETURN; END");
+        DBProcedureAlertParam<Db2Procedure> param = new DBProcedureAlertParam<>("DEMO", "DEMO");
+        param.setProcedure(procedure);
+
+        String sql = Db2ProcedureAlertSqlGenerator.generateSqlSingle(param);
+        assertEquals(1, sql.toUpperCase(Locale.ROOT).split("OR REPLACE", -1).length - 1);
+    }
+
+    private Db2RoutineParam routineParam(String name, String mode) {
+        Db2RoutineParam param = new Db2RoutineParam();
+        param.setName(name);
+        param.setMode(mode);
+        param.setType("INTEGER");
+        return param;
     }
 }

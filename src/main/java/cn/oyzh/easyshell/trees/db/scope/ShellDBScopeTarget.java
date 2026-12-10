@@ -389,6 +389,21 @@ public interface ShellDBScopeTarget<C extends ShellBaseClient & DBClient> {
     }
 
     /**
+     * 查询函数（DB2 同名重载按 SPECIFICNAME 精确查询）
+     *
+     * @param functionName 函数名称
+     * @param specificName 具体名称，为空时退化为按名称查询
+     * @param <F>          函数类型
+     * @return 函数对象
+     */
+    @SuppressWarnings("unchecked")
+    default <F extends DBFunction> F selectFunction(String functionName, String specificName) {
+        var param = this.client().functionParam(this.dbName(), this.schema(), functionName);
+        param.setSpecificName(specificName);
+        return (F) this.client().selectFunction(param);
+    }
+
+    /**
      * 创建函数
      *
      * @param function 函数对象
@@ -436,6 +451,15 @@ public interface ShellDBScopeTarget<C extends ShellBaseClient & DBClient> {
     }
 
     /**
+     * 重命名函数（带具体名称定位信息，供 DB2 等重载方言使用）。
+     *
+     * @param param 重命名参数
+     */
+    default void renameFunction(DBRenameParam param) {
+        this.client().renameFunction(param);
+    }
+
+    /**
      * 克隆函数
      *
      * @param functionName    函数名称
@@ -454,6 +478,21 @@ public interface ShellDBScopeTarget<C extends ShellBaseClient & DBClient> {
     @SuppressWarnings("unchecked")
     default <P extends DBProcedure> P selectProcedure(String procedureName) {
         return (P) this.client().selectProcedure(this.client().procedureParam(this.dbName(), this.schema(), procedureName));
+    }
+
+    /**
+     * 查询过程（DB2 同名重载按 SPECIFICNAME 精确查询）
+     *
+     * @param procedureName 过程名称
+     * @param specificName  具体名称，为空时退化为按名称查询
+     * @param <P>           过程类型
+     * @return 过程对象
+     */
+    @SuppressWarnings("unchecked")
+    default <P extends DBProcedure> P selectProcedure(String procedureName, String specificName) {
+        var param = this.client().procedureParam(this.dbName(), this.schema(), procedureName);
+        param.setSpecificName(specificName);
+        return (P) this.client().selectProcedure(param);
     }
 
     /**
@@ -501,6 +540,15 @@ public interface ShellDBScopeTarget<C extends ShellBaseClient & DBClient> {
      */
     default void renameProcedure(String oldName, String newName) {
         this.client().renameProcedure(new DBRenameParam(this.dbName(), this.schema(), oldName, newName));
+    }
+
+    /**
+     * 重命名过程（带具体名称定位信息，供 DB2 等重载方言使用）。
+     *
+     * @param param 重命名参数
+     */
+    default void renameProcedure(DBRenameParam param) {
+        this.client().renameProcedure(param);
     }
 
     /**

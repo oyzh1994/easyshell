@@ -37,6 +37,10 @@
         </FixedTab>
         <FixedTab text="%base.advanced">
             <FXVBox flexHeight="100%" flexWidth="100%">
+                <!-- DB2 LUW 视图不支持可写的只读/安全类型属性：只读状态由 DB2 依据查询定义
+                     推导（SYSCAT.VIEWS.READONLY），也没有 SQL SECURITY / BEQUEATH 视图子句。
+                     以下节点整段注释保留，避免用户设置无效选项后误以为已持久化。 -->
+                <!--
                 <FXHBox realHeight="50" flexWidth="100%">
                     <AccentLabel text="%base.options" realWidth="85" realHeight="25">
                         <HBox.margin>
@@ -61,6 +65,7 @@
                         </HBox.margin>
                     </ShellDBSecurityTypeComboBox>
                 </FXHBox>
+                -->
                 <FXHBox realHeight="150" flexWidth="100%">
                     <AccentLabel realWidth="85" text="%base.comment" realHeight="25">
                         <HBox.margin>

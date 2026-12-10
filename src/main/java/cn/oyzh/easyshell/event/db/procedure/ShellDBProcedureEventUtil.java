@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.event.db.procedure;
 
 import cn.oyzh.fx.db.routine.DBProcedure;
+import cn.oyzh.fx.db.routine.DBRoutineSchema;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 
 import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
@@ -42,6 +43,9 @@ public class ShellDBProcedureEventUtil {
         event.setDbItem(treeItem.scopeItem());
         event.data(oldName);
         event.setNewProcedureName(newName);
+        if (treeItem.value() instanceof DBRoutineSchema routine) {
+            event.setSpecificName(routine.getSpecificName());
+        }
         EventUtil.post(event);
     }
     /**

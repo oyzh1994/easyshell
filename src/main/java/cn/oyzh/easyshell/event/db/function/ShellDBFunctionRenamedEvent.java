@@ -25,6 +25,29 @@ public class ShellDBFunctionRenamedEvent extends Event<String> implements ShellD
     private String newFunctionName;
 
     /**
+     * 具体名称（DB2 重载函数用 SPECIFICNAME 唯一标识）
+     */
+    private String specificName;
+
+    /**
+     * 获取具体名称
+     *
+     * @return 具体名称
+     */
+    public String getSpecificName() {
+        return specificName;
+    }
+
+    /**
+     * 设置具体名称
+     *
+     * @param specificName 具体名称
+     */
+    public void setSpecificName(String specificName) {
+        this.specificName = specificName;
+    }
+
+    /**
      * 获取NewFunction名称
      *
      * @return 获取到的NewFunction名称

@@ -56,6 +56,34 @@ public class ShellDb2Helper {
             "(?is)^CREATE\\s+(?:OR\\s+REPLACE\\s+)?VIEW\\b");
 
     /**
+     * CREATE 语句已带 OR REPLACE 的判定，避免修改例程时拼出 CREATE OR REPLACE OR REPLACE。
+     */
+    private static final Pattern CREATE_OR_REPLACE_PATTERN = Pattern.compile(
+            "(?i)^\\s*CREATE\\s+OR\\s+REPLACE\\b");
+
+    /**
+     * SYSCAT.ROUTINES.TEXT 中 SQL PL 例程体的起始位置。
+     */
+    private static final Pattern ROUTINE_BODY_BEGIN_PATTERN = Pattern.compile(
+            "(?is)\\bBEGIN\\s+ATOMIC\\b");
+
+    /**
+     * 例程 DDL 中已有的 SPECIFIC 子句，用于替换前先剥离。
+     */
+    private static final Pattern ROUTINE_SPECIFIC_PATTERN = Pattern.compile(
+            "(?is)\\s+SPECIFIC\\s+(\"[^\"]+\"|[^\\s]+)");
+
+    /**
+     * Java 例程体的 AS 起始位置（数据字典兜底 DDL 可能使用该写法）。
+     */
+    private static final Pattern ROUTINE_BODY_AS_PATTERN = Pattern.compile("(?is)\\bAS\\s+");
+
+    /**
+     * 无 BEGIN ATOMIC 的单语句 SQL 函数体。
+     */
+    private static final Pattern ROUTINE_BODY_RETURN_PATTERN = Pattern.compile("(?is)\\bRETURN\\b");
+
+    /**
      * 创建索引语句匹配模式
      */
     private static final Pattern CREATE_INDEX_PATTERN = Pattern.compile(
@@ -757,6 +785,69 @@ public class ShellDb2Helper {
     }
 
     /**
+     * 构造 DROP SPECIFIC 语句，用于同名重载例程的精确定位删除。
+     *
+     * @param routineType  例程类型（FUNCTION/PROCEDURE）
+     * @param schema       模式
+     * @param specificName 具体名称
+     * @return DROP SPECIFIC 语句
+     */
+    public static String buildDropSpecificRoutineSql(String routineType, String schema, String specificName) {
+        String type = routineType != null && routineType.toUpperCase(Locale.ROOT).startsWith("F")
+                ? "FUNCTION" : "PROCEDURE";
+        return "DROP SPECIFIC " + type + " " + DBUtil.wrap(schema, specificName, DBDialect.DB2);
+    }
+
+    /**
+     * 在例程 DDL 中写入（或替换）SPECIFIC 子句。
+     * <p>
+     * DB2 的 CREATE FUNCTION/PROCEDURE 允许在 RETURNS 与 LANGUAGE SQL 之间插入
+     * {@code SPECIFIC <名称>}；同名重载时必须显式指定，否则单靠名称无法定位。
+     *
+     * @param ddl          例程 DDL
+     * @param specificName 具体名称
+     * @return 带 SPECIFIC 子句的 DDL
+     */
+    public static String ensureSpecificClause(String ddl, String specificName) {
+        if (StringUtil.isBlank(ddl) || StringUtil.isBlank(specificName)) {
+            return ddl;
+        }
+        // SPECIFIC 子句只会出现在 CREATE 头部（LANGUAGE SQL 之前），只在头部区域处理，避免误伤函数体
+        Matcher languageMatcher = Pattern.compile("(?i)\\s+LANGUAGE\\s+SQL\\b").matcher(ddl);
+        if (!languageMatcher.find()) {
+            return ddl;
+        }
+        int headEnd = languageMatcher.start();
+        String head = ddl.substring(0, headEnd);
+        String tail = ddl.substring(headEnd);
+        // 已存在 SPECIFIC 子句时先移除，避免重复
+        head = ROUTINE_SPECIFIC_PATTERN.matcher(head).replaceFirst("");
+        String specificClause = "\nSPECIFIC " + DBUtil.wrap(specificName, DBDialect.DB2);
+        return head + specificClause + tail;
+    }
+
+    /**
+     * 移除例程 DDL 中的 SPECIFIC 子句，让 DB2 自动生成新的 SPECIFIC 名。
+     * <p>
+     * 克隆/新建场景必须移除：SPECIFIC 在模式内唯一，沿用源例程的 SPECIFIC 会报
+     * SQLCODE=-456 / 42710。只在 CREATE 头部（LANGUAGE SQL 之前）处理，避免误伤函数体。
+     *
+     * @param ddl 例程 DDL
+     * @return 移除 SPECIFIC 子句后的 DDL
+     */
+    public static String removeSpecificClause(String ddl) {
+        if (StringUtil.isBlank(ddl)) {
+            return ddl;
+        }
+        Matcher languageMatcher = Pattern.compile("(?i)\\s+LANGUAGE\\s+SQL\\b").matcher(ddl);
+        int headEnd = languageMatcher.find() ? languageMatcher.start() : ddl.length();
+        String head = ddl.substring(0, headEnd);
+        String tail = ddl.substring(headEnd);
+        head = ROUTINE_SPECIFIC_PATTERN.matcher(head).replaceFirst("");
+        return head + tail;
+    }
+
+    /**
      * 判断是否identifierEquals
      *
      * @param value 值
@@ -866,11 +957,28 @@ public class ShellDb2Helper {
      * @throws SQLException 异常
      */
     public static String getFunctionDefinition(Connection connection, String schema, String functionName) throws SQLException {
+        return getFunctionDefinition(connection, schema, functionName, null);
+    }
+
+    /**
+     * 获取函数定义，可按 SPECIFICNAME 精确定位某个重载。
+     *
+     * @param connection   连接
+     * @param schema       模式名称
+     * @param functionName 函数名称
+     * @param specificName 具体名称，为空时回落字典序第一个重载
+     * @return 获取到的FunctionDefinition
+     * @throws SQLException 异常
+     */
+    public static String getFunctionDefinition(Connection connection, String schema,
+                                               String functionName, String specificName) throws SQLException {
         try {
             String definition = getMetadataDefinition(connection, schema, "FUNCTION", functionName);
-            return StringUtil.isBlank(definition) ? buildRoutineDefinition(connection, schema, functionName, "FUNCTION") : definition;
+            return StringUtil.isBlank(definition)
+                    ? buildRoutineDefinition(connection, schema, functionName, "FUNCTION", specificName)
+                    : definition;
         } catch (SQLException ex) {
-            return buildRoutineDefinition(connection, schema, functionName, "FUNCTION");
+            return buildRoutineDefinition(connection, schema, functionName, "FUNCTION", specificName);
         }
     }
 
@@ -998,11 +1106,28 @@ public class ShellDb2Helper {
      * @throws SQLException 异常
      */
     public static String getProcedureDefinition(Connection connection, String schema, String procedureName) throws SQLException {
+        return getProcedureDefinition(connection, schema, procedureName, null);
+    }
+
+    /**
+     * 获取过程定义，可按 SPECIFICNAME 精确定位某个重载。
+     *
+     * @param connection   连接
+     * @param schema       模式
+     * @param procedureName 过程名称
+     * @param specificName 具体名称，为空时回落字典序第一个重载
+     * @return 获取到的ProcedureDefinition
+     * @throws SQLException 异常
+     */
+    public static String getProcedureDefinition(Connection connection, String schema,
+                                                String procedureName, String specificName) throws SQLException {
         try {
             String definition = getMetadataDefinition(connection, schema, "PROCEDURE", procedureName);
-            return StringUtil.isBlank(definition) ? buildRoutineDefinition(connection, schema, procedureName, "PROCEDURE") : definition;
+            return StringUtil.isBlank(definition)
+                    ? buildRoutineDefinition(connection, schema, procedureName, "PROCEDURE", specificName)
+                    : definition;
         } catch (SQLException ex) {
-            return buildRoutineDefinition(connection, schema, procedureName, "PROCEDURE");
+            return buildRoutineDefinition(connection, schema, procedureName, "PROCEDURE", specificName);
         }
     }
 
@@ -1259,9 +1384,74 @@ public class ShellDb2Helper {
      * @throws SQLException 异常
      */
     private static String buildRoutineDefinition(Connection connection, String schema, String routineName, String routineType) throws SQLException {
-        // DB2的SYSCAT.ROUTINES.TEXT保存完整CREATE语句；重载例程取第一个SPECIFICNAME
+        return buildRoutineDefinition(connection, schema, routineName, routineType, null);
+    }
+
+    /**
+     * 按数据字典构建例程定义，可按 SPECIFICNAME 精确定位重载。
+     *
+     * @param connection   连接
+     * @param schema       模式
+     * @param routineName  例程名称
+     * @param routineType  例程类型（FUNCTION/PROCEDURE）
+     * @param specificName 具体名称，为空时取字典序第一个重载
+     * @return 例程定义
+     * @throws SQLException 异常
+     */
+    private static String buildRoutineDefinition(Connection connection, String schema, String routineName,
+                                                 String routineType, String specificName) throws SQLException {
+        // DB2 允许同名例程（重载），用第一个 SPECIFICNAME 精确定位，确保 DDL 与参数查询取同一重载
+        String targetSpecificName = StringUtil.isNotBlank(specificName)
+                ? specificName
+                : firstRoutineSpecificName(connection, schema, routineName, routineType);
+        if (StringUtil.isBlank(targetSpecificName)) {
+            return "";
+        }
         String sql = """
                 SELECT TEXT
+                FROM SYSCAT.ROUTINES
+                WHERE ROUTINESCHEMA = ?
+                AND ROUTINENAME = ?
+                AND ROUTINETYPE = ?
+                AND SPECIFICNAME = ?
+                AND TEXT IS NOT NULL
+                """;
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, schema);
+            statement.setString(2, routineName);
+            statement.setString(3, routineType != null && routineType.toUpperCase(Locale.ROOT).startsWith("F") ? "F" : "P");
+            statement.setString(4, targetSpecificName);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return stripDefinitionTerminator(resultSet.getString(1));
+                }
+            }
+        }
+        // 传入的 SPECIFICNAME 在库中已不存在（如上次保存失败/重载被删除，树节点仍缓存旧值）：
+        // 回退到按名称取实际存在的字典序第一个重载，避免克隆/查看因陈旧 specificName 直接失败。
+        // specificName 本来为空时无需回退（targetSpecificName 已是 firstRoutineSpecificName 的结果）。
+        if (StringUtil.isNotBlank(specificName)) {
+            return buildRoutineDefinition(connection, schema, routineName, routineType, null);
+        }
+        return "";
+    }
+
+    /**
+     * 取同名例程（重载）中字典序第一个 SPECIFICNAME。
+     * <p>
+     * DB2 允许同一模式下存在多个同名函数/过程，名称本身不能唯一定位；
+     * DDL 构建与参数查询统一用这一口径，避免各取一个重载导致数据错位。
+     *
+     * @param connection  连接
+     * @param schema      模式
+     * @param routineName 例程名称
+     * @param routineType 例程类型（FUNCTION/PROCEDURE）
+     * @return 第一个 SPECIFICNAME，不存在时返回 null
+     */
+    public static String firstRoutineSpecificName(Connection connection, String schema,
+                                                  String routineName, String routineType) throws SQLException {
+        String sql = """
+                SELECT SPECIFICNAME
                 FROM SYSCAT.ROUTINES
                 WHERE ROUTINESCHEMA = ?
                 AND ROUTINENAME = ?
@@ -1275,10 +1465,7 @@ public class ShellDb2Helper {
             statement.setString(2, routineName);
             statement.setString(3, routineType != null && routineType.toUpperCase(Locale.ROOT).startsWith("F") ? "F" : "P");
             try (ResultSet resultSet = statement.executeQuery()) {
-                if (!resultSet.next()) {
-                    return "";
-                }
-                return stripDefinitionTerminator(resultSet.getString(1));
+                return resultSet.next() ? resultSet.getString(1) : null;
             }
         }
     }
@@ -1351,6 +1538,51 @@ public class ShellDb2Helper {
     public static boolean isCreateDdl(String definition) {
         return StringUtil.isNotBlank(definition)
                 && definition.strip().matches("(?is)^CREATE\\s+.*");
+    }
+
+    /**
+     * 从 SYSCAT.ROUTINES.TEXT 的完整 CREATE 语句中取出例程体。
+     * <p>
+     * DB2 的例程定义没有 Oracle 那样的 AS 分隔，SQL PL 直接使用 BEGIN ATOMIC；
+     * 若把完整 CREATE 语句当成例程体，设计页修改参数后生成的 DDL 仍会带着目录里的旧参数。
+     *
+     * @param createDefinition 目录中的完整定义或已经是例程体的文本
+     * @return 例程体
+     */
+    public static String extractRoutineBody(String createDefinition) {
+        if (StringUtil.isBlank(createDefinition)) {
+            return "";
+        }
+        String definition = stripDefinitionTerminator(createDefinition);
+        if (!isCreateDdl(definition)) {
+            return definition;
+        }
+        Matcher matcher = ROUTINE_BODY_BEGIN_PATTERN.matcher(definition);
+        if (matcher.find()) {
+            return definition.substring(matcher.start()).strip();
+        }
+        matcher = ROUTINE_BODY_AS_PATTERN.matcher(definition);
+        if (matcher.find()) {
+            return definition.substring(matcher.end()).strip();
+        }
+        matcher = ROUTINE_BODY_RETURN_PATTERN.matcher(definition);
+        if (matcher.find()) {
+            return definition.substring(matcher.start()).strip();
+        }
+        return "";
+    }
+
+    /**
+     * 为修改例程的 DDL 补上 OR REPLACE，已经是 CREATE OR REPLACE 时保持不变。
+     *
+     * @param ddl 例程 DDL
+     * @return 带且仅带一处 OR REPLACE 的 DDL
+     */
+    public static String ensureCreateOrReplace(String ddl) {
+        if (StringUtil.isBlank(ddl) || CREATE_OR_REPLACE_PATTERN.matcher(ddl).find()) {
+            return ddl;
+        }
+        return ddl.replaceFirst("(?i)^\\s*CREATE\\s+", "CREATE OR REPLACE ");
     }
 
     /**

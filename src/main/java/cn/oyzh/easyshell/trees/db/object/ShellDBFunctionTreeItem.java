@@ -83,6 +83,22 @@ public class ShellDBFunctionTreeItem<C extends ShellBaseClient & DBClient>
     }
 
     /**
+     * 获取函数在树上的显示名称。
+     * <p>
+     * DB2 等支持 SPECIFICNAME 的方言，同名重载仅靠名称无法区分，
+     * 有具体名称时显示成 {@code name.SPECIFICNAME}；定位与重命名仍使用纯名称。
+     *
+     * @return 显示名称
+     */
+    public String displayName() {
+        String name = this.objectName();
+        if (this.value instanceof DBRoutineSchema routine && StringUtil.isNotBlank(routine.getSpecificName())) {
+            return name + "." + routine.getSpecificName();
+        }
+        return name;
+    }
+
+    /**
      * 获取函数名称
      *
      * @return 名称
@@ -131,7 +147,11 @@ public class ShellDBFunctionTreeItem<C extends ShellBaseClient & DBClient>
     protected void doCloneFunction() {
         try {
             String cloneName = this.functionName() + DBUtil.genCloneName();
-            this.client().cloneFunction(new DBRenameParam(this.dbName(), this.schema(), this.functionName(), cloneName));
+            DBRenameParam param = new DBRenameParam(this.dbName(), this.schema(), this.functionName(), cloneName);
+            if (this.value instanceof DBRoutineSchema routine) {
+                param.setSpecificName(routine.getSpecificName());
+            }
+            this.client().cloneFunction(param);
             DBFunction function = this.client().selectFunction(
                     new DBFunctionSelectParam(this.dbName(), this.schema(), cloneName));
             if (function != null && this.parent() != null) {
@@ -194,11 +214,14 @@ public class ShellDBFunctionTreeItem<C extends ShellBaseClient & DBClient>
      * @param newName 新名称
      */
     protected void renameObject(String oldName, String newName) {
+        String specificName = this.value instanceof DBRoutineSchema routine ? routine.getSpecificName() : null;
+        DBRenameParam param = new DBRenameParam(this.dbName(), this.schema(), oldName, newName);
+        param.setSpecificName(specificName);
         ShellDBTreeItem<?, C> item = this.dbItem();
         if (item instanceof ShellDBScopeTarget target) {
-            target.renameFunction(oldName, newName);
+            target.renameFunction(param);
         } else {
-            this.client().renameFunction(new DBRenameParam(this.dbName(), this.schema(), oldName, newName));
+            this.client().renameFunction(param);
         }
     }
 
@@ -305,8 +328,11 @@ public class ShellDBFunctionTreeItem<C extends ShellBaseClient & DBClient>
      */
     protected ShellInfoDefinition loadFunctionInfo() {
         // DDL 比定义更完整，只有 full 参数才会读取 SHOW CREATE FUNCTION
-        DBFunction function = this.client().selectFunction(
-                this.client().functionParam(this.dbName(), this.schema(), this.functionName()));
+        DBFunctionSelectParam functionParam = this.client().functionParam(this.dbName(), this.schema(), this.functionName());
+        if (this.value instanceof DBRoutineSchema routine) {
+            functionParam.setSpecificName(routine.getSpecificName());
+        }
+        DBFunction function = this.client().selectFunction(functionParam);
         if (function == null) {
             return null;
         }

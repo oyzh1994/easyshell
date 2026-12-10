@@ -39,6 +39,6 @@ public class ShellDBFunctionTreeItemValue extends RichTreeItemValue {
 
     @Override
     public String name() {
-        return this.item().functionName();
+        return this.item().displayName();
     }
 }

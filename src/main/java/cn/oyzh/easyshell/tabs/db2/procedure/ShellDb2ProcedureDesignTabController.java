@@ -194,8 +194,8 @@ public class ShellDb2ProcedureDesignTabController extends RichTabController {
             this.definition.text(defDefinition);
             NodeGroupUtil.disappear(this.getTab(), "action3");
         } else {
-            // 查询函数信息
-            this.procedure = this.dbItem.selectProcedure(this.procedure.getName());
+            // 查询过程信息；DB2 同名重载按 SPECIFICNAME 精确查询，避免回填成第一个重载
+            this.procedure = this.dbItem.selectProcedure(this.procedure.getName(), this.procedure.getSpecificName());
             // 初始化数据
             this.definition.text(this.procedure.getDefinition());
             this.definition.forgetHistory();
@@ -297,6 +297,8 @@ public class ShellDb2ProcedureDesignTabController extends RichTabController {
         // 创建临时对象
         Db2Procedure tempProcedure = new Db2Procedure();
         tempProcedure.setName(this.procedure.getName());
+        // 保留 SPECIFICNAME，重载过程编辑时据此精确定位原对象
+        tempProcedure.setSpecificName(this.procedure.getSpecificName());
 
         // 基本信息处理
         tempProcedure.setSchema(this.procedure.getSchema());

@@ -31,8 +31,9 @@ public class Db2ProcedureAlertSqlGenerator extends DBSqlGenerator {
                 procedure.getName(), ShellDb2Helper.buildRoutineParams(procedure.getParams()),
                 null, procedure.getCharacteristic(), procedure.getSecurityType(),
                 procedure.getDefinition());
-        // DB2 LUW 支持 CREATE OR REPLACE PROCEDURE
-        this.sqlBuilder.append(ddl.replaceFirst("(?i)^CREATE\\s+", "CREATE OR REPLACE "));
+        // DB2 LUW 支持 CREATE OR REPLACE PROCEDURE；同名重载时须带 SPECIFIC 精确定位
+        ddl = ShellDb2Helper.ensureSpecificClause(ddl, procedure.getSpecificName());
+        this.sqlBuilder.append(ShellDb2Helper.ensureCreateOrReplace(ddl));
     }
 
     /**

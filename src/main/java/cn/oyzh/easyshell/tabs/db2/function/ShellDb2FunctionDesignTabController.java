@@ -266,8 +266,8 @@ public class ShellDb2FunctionDesignTabController extends RichTabController {
             this.definition.text(defDefinition);
             NodeGroupUtil.disappear(this.getTab(), "action3");
         } else {
-            // 查询函数信息
-            this.function = this.dbItem.selectFunction(this.function.getName());
+            // 查询函数信息；DB2 同名重载按 SPECIFICNAME 精确查询，避免回填成第一个重载
+            this.function = this.dbItem.selectFunction(this.function.getName(), this.function.getSpecificName());
             // 初始化数据
             this.definition.text(this.function.getDefinition());
             this.definition.forgetHistory();
@@ -405,6 +405,8 @@ public class ShellDb2FunctionDesignTabController extends RichTabController {
         // 创建临时对象
         Db2Function tempFunction = new Db2Function();
         tempFunction.setName(this.function.getName());
+        // 保留 SPECIFICNAME，重载函数编辑时据此精确定位原对象
+        tempFunction.setSpecificName(this.function.getSpecificName());
 
         // 基本信息处理
         tempFunction.setSchema(this.function.getSchema());
@@ -501,6 +503,8 @@ public class ShellDb2FunctionDesignTabController extends RichTabController {
     private void addParam() {
         try {
             Db2RoutineParam param = new Db2RoutineParam();
+            // DB2 的 SQL 函数只支持 IN 参数
+            param.setFunctionParam(true);
             param.setCreated(true);
             this.paramTable.addItem(param);
             this.paramTable.selectLast();
@@ -677,6 +681,8 @@ public class ShellDb2FunctionDesignTabController extends RichTabController {
     private void initParamTable() {
         for (Db2RoutineParam index : this.paramTable.itemList()) {
             index.setDbClient(this.dbItem.client());
+            // DB2 的 SQL 函数只支持 IN 参数，已有参数也强制回读为 IN
+            index.setFunctionParam(true);
         }
     }
 }

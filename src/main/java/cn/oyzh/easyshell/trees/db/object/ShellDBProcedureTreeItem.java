@@ -83,6 +83,22 @@ public class ShellDBProcedureTreeItem<C extends ShellBaseClient & DBClient>
     }
 
     /**
+     * 获取过程在树上的显示名称。
+     * <p>
+     * DB2 等支持 SPECIFICNAME 的方言，同名重载仅靠名称无法区分，
+     * 有具体名称时显示成 {@code name.SPECIFICNAME}；定位与重命名仍使用纯名称。
+     *
+     * @return 显示名称
+     */
+    public String displayName() {
+        String name = this.objectName();
+        if (this.value instanceof DBRoutineSchema routine && StringUtil.isNotBlank(routine.getSpecificName())) {
+            return name + "." + routine.getSpecificName();
+        }
+        return name;
+    }
+
+    /**
      * 获取过程名称
      *
      * @return 名称
@@ -131,7 +147,11 @@ public class ShellDBProcedureTreeItem<C extends ShellBaseClient & DBClient>
     protected void doCloneProcedure() {
         try {
             String cloneName = this.procedureName() + DBUtil.genCloneName();
-            this.client().cloneProcedure(new DBRenameParam(this.dbName(), this.schema(), this.procedureName(), cloneName));
+            DBRenameParam param = new DBRenameParam(this.dbName(), this.schema(), this.procedureName(), cloneName);
+            if (this.value instanceof DBRoutineSchema routine) {
+                param.setSpecificName(routine.getSpecificName());
+            }
+            this.client().cloneProcedure(param);
             DBProcedure procedure = this.client().selectProcedure(
                     new DBProcedureSelectParam(this.dbName(), this.schema(), cloneName));
             if (procedure != null && this.parent() != null) {
@@ -194,11 +214,14 @@ public class ShellDBProcedureTreeItem<C extends ShellBaseClient & DBClient>
      * @param newName 新名称
      */
     protected void renameObject(String oldName, String newName) {
+        String specificName = this.value instanceof DBRoutineSchema routine ? routine.getSpecificName() : null;
+        DBRenameParam param = new DBRenameParam(this.dbName(), this.schema(), oldName, newName);
+        param.setSpecificName(specificName);
         ShellDBTreeItem<?, C> item = this.dbItem();
         if (item instanceof ShellDBScopeTarget target) {
-            target.renameProcedure(oldName, newName);
+            target.renameProcedure(param);
         } else {
-            this.client().renameProcedure(new DBRenameParam(this.dbName(), this.schema(), oldName, newName));
+            this.client().renameProcedure(param);
         }
     }
 
@@ -305,8 +328,11 @@ public class ShellDBProcedureTreeItem<C extends ShellBaseClient & DBClient>
      */
     protected ShellInfoDefinition loadProcedureInfo() {
         // DDL 比定义更完整，只有 full 参数才会读取 SHOW CREATE PROCEDURE
-        DBProcedure procedure = this.client().selectProcedure(
-                this.client().procedureParam(this.dbName(), this.schema(), this.procedureName()));
+        DBProcedureSelectParam procedureParam = this.client().procedureParam(this.dbName(), this.schema(), this.procedureName());
+        if (this.value instanceof DBRoutineSchema routine) {
+            procedureParam.setSpecificName(routine.getSpecificName());
+        }
+        DBProcedure procedure = this.client().selectProcedure(procedureParam);
         if (procedure == null) {
             return null;
         }

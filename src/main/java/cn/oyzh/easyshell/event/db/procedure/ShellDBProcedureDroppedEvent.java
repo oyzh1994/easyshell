@@ -7,6 +7,7 @@ import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
 import cn.oyzh.event.Event;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.routine.DBRoutineSchema;
 
 /**
  * 数据库存储过程已删除事件
@@ -22,6 +23,16 @@ public class ShellDBProcedureDroppedEvent extends Event<ShellDBProcedureTreeItem
      */
     public String procedureName() {
         return this.data() == null ? null : this.data().objectName();
+    }
+
+    /**
+     * 获取具体名称（DB2 重载过程用 SPECIFICNAME 唯一标识）
+     *
+     * @return 具体名称
+     */
+    public String specificName() {
+        return this.data() != null && this.data().value() instanceof DBRoutineSchema routine
+                ? routine.getSpecificName() : null;
     }
 
     /**

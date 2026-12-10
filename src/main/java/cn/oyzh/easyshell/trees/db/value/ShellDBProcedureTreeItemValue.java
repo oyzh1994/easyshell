@@ -39,6 +39,6 @@ public class ShellDBProcedureTreeItemValue extends RichTreeItemValue {
 
     @Override
     public String name() {
-        return this.item().procedureName();
+        return this.item().displayName();
     }
 }

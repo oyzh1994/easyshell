@@ -345,7 +345,8 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
             return;
         }
         try {
-            ShellDBRecordTab tab1 = this.getRecordTab(dbItem, event.getNewTableName());
+            // 记录页以旧名打开，重命名后必须用旧名定位关闭，否则旧页残留、状态错乱
+            ShellDBRecordTab tab1 = this.getRecordTab(dbItem, event.tableName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
@@ -1046,7 +1047,8 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
             return;
         }
         try {
-            ShellDBRecordTab tab1 = this.getRecordTab(dbItem, event.getNewViewName());
+            // 记录页以旧名打开，重命名后必须用旧名定位关闭
+            ShellDBRecordTab tab1 = this.getRecordTab(dbItem, event.viewName());
             if (tab1 != null) {
                 tab1.closeTab();
             }

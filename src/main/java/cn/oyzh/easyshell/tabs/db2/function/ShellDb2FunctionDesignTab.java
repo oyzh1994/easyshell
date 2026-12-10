@@ -4,6 +4,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.object.Db2Function;
 import cn.oyzh.easyshell.tabs.db2.ShellDb2BaseTab;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
+import cn.oyzh.fx.db.routine.DBRoutineSchema;
 import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.information.MessageBox;
@@ -39,6 +40,12 @@ public class ShellDb2FunctionDesignTab extends ShellDb2BaseTab {
         String name = this.functionName();
         if (StringUtil.isBlank(name)) {
             name = I18nHelper.unnamedFunction();
+        } else {
+            // DB2 同名重载靠 SPECIFICNAME 区分，标题带上以区分不同 tab
+            String specificName = this.specificName();
+            if (StringUtil.isNotBlank(specificName)) {
+                name = name + "." + specificName;
+            }
         }
         // 设置提示文本
         if (this.isUnsaved()) {
@@ -55,6 +62,16 @@ public class ShellDb2FunctionDesignTab extends ShellDb2BaseTab {
      */
     public String functionName() {
         return this.controller().getFunction().getName();
+    }
+
+    /**
+     * 获取具体名称（DB2 SPECIFICNAME）
+     *
+     * @return 具体名称
+     */
+    public String specificName() {
+        return this.controller().getFunction() instanceof DBRoutineSchema routine
+                ? routine.getSpecificName() : null;
     }
 
     @Override

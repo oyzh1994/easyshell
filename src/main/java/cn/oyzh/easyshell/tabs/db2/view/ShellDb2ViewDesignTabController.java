@@ -2,12 +2,13 @@ package cn.oyzh.easyshell.tabs.db2.view;
 
 import cn.oyzh.easyshell.query.ShellQueryEditor;
 import cn.oyzh.easyshell.event.db.view.ShellDBViewEventUtil;
-import cn.oyzh.fx.db.DBDialect;
+// import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.generator.view.Db2ViewAlertSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.view.Db2ViewCreateSqlGenerator;
 import cn.oyzh.easyshell.db2.object.Db2View;
-import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
+// DB2 视图无 SQL SECURITY 子句，安全类型下拉已移除
+// import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
@@ -15,7 +16,7 @@ import cn.oyzh.fx.db.param.DBViewAlertParam;
 import cn.oyzh.fx.db.param.DBViewCreateParam;
 import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.gui.tabs.RichTabController;
-import cn.oyzh.fx.plus.controls.button.FXCheckBox;
+// import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import cn.oyzh.fx.plus.controls.tab.FXTabPane;
 import cn.oyzh.fx.plus.controls.text.area.FXTextArea;
 import cn.oyzh.fx.plus.information.MessageBox;
@@ -46,11 +47,12 @@ public class ShellDb2ViewDesignTabController extends RichTabController {
      */
     private ShellDb2SchemaTreeItem dbItem;
 
-    /**
-     * 只读模式
-     */
-    @FXML
-    private FXCheckBox readonly;
+    // DB2 LUW 视图不支持可写的只读/安全类型属性，这两个控件已从 FXML 移除，保留声明作历史记录
+    // /**
+    //  * 只读模式
+    //  */
+    // @FXML
+    // private FXCheckBox readonly;
 
     /**
      * 注释
@@ -58,11 +60,11 @@ public class ShellDb2ViewDesignTabController extends RichTabController {
     @FXML
     private FXTextArea comment;
 
-    /**
-     * 安全性
-     */
-    @FXML
-    private ShellDBSecurityTypeComboBox securityType;
+    // /**
+    //  * 安全性
+    //  */
+    // @FXML
+    // private ShellDBSecurityTypeComboBox securityType;
 
     /**
      * 定义
@@ -121,8 +123,9 @@ public class ShellDb2ViewDesignTabController extends RichTabController {
             this.comment.text(this.view.getComment());
             this.definition.text(this.view.getDefinition());
             this.definition.forgetHistory();
-            this.readonly.setSelected(!this.view.isUpdatable());
-            this.securityType.select(this.view.getSecurityType());
+            // DB2 视图只读状态由数据库推导、安全类型无对应 DDL 属性，相关控件已移除
+            // this.readonly.setSelected(!this.view.isUpdatable());
+            // this.securityType.select(this.view.getSecurityType());
             NodeGroupUtil.display(this.getTab(), "action3");
         }
 
@@ -137,8 +140,8 @@ public class ShellDb2ViewDesignTabController extends RichTabController {
      * @param dbItem db库树节点
      */
     public void init(Db2View view, ShellDb2SchemaTreeItem dbItem) {
-        // 初始化安全类型下拉选项
-        this.securityType.init(DBDialect.DB2);
+        // DB2 视图无 SQL SECURITY 子句，安全类型下拉已移除
+        // this.securityType.init(DBDialect.DB2);
         this.dbItem = dbItem;
         // 补全需要连接的库/模式上下文，否则候选里只有关键字、搜不到表
         if (this.definition instanceof ShellQueryEditor editor) {
@@ -162,9 +165,10 @@ public class ShellDb2ViewDesignTabController extends RichTabController {
 
         // 监听组件
         DBStatusListenerManager.bindListener(this.comment, this.listener);
-        DBStatusListenerManager.bindListener(this.readonly, this.listener);
+        // DB2 视图只读/安全类型控件已移除，无需绑定监听器
+        // DBStatusListenerManager.bindListener(this.readonly, this.listener);
         DBStatusListenerManager.bindListener(this.definition, this.listener);
-        DBStatusListenerManager.bindListener(this.securityType, this.listener);
+        // DBStatusListenerManager.bindListener(this.securityType, this.listener);
     }
 
     /**
@@ -175,9 +179,10 @@ public class ShellDb2ViewDesignTabController extends RichTabController {
         if (this.listener != null) {
             this.listener.destroy();
             DBStatusListenerManager.unbindListener(this.comment, this.listener);
-            DBStatusListenerManager.unbindListener(this.readonly, this.listener);
+            // DB2 视图只读/安全类型控件已移除，无需解绑监听器
+            // DBStatusListenerManager.unbindListener(this.readonly, this.listener);
             DBStatusListenerManager.unbindListener(this.definition, this.listener);
-            DBStatusListenerManager.unbindListener(this.securityType, this.listener);
+            // DBStatusListenerManager.unbindListener(this.securityType, this.listener);
         }
         // 初始化监听器
         this.listener = new DBStatusListener(this.view.getSchema() + ":" + this.view.getName()) {
@@ -188,9 +193,10 @@ public class ShellDb2ViewDesignTabController extends RichTabController {
         };
         // 监听组件
         DBStatusListenerManager.bindListener(this.comment, this.listener);
-        DBStatusListenerManager.bindListener(this.readonly, this.listener);
+        // DB2 视图只读/安全类型控件已移除，无需绑定监听器
+        // DBStatusListenerManager.bindListener(this.readonly, this.listener);
         DBStatusListenerManager.bindListener(this.definition, this.listener);
-        DBStatusListenerManager.bindListener(this.securityType, this.listener);
+        // DBStatusListenerManager.bindListener(this.securityType, this.listener);
     }
 
     /**
@@ -291,9 +297,10 @@ public class ShellDb2ViewDesignTabController extends RichTabController {
         // 数据库
         tempView.setSchema(this.view.getSchema());
         tempView.setComment(this.comment.getTextTrim());
-        tempView.setUpdatable(!this.readonly.isSelected());
+        // DB2 视图只读状态由数据库依据查询定义推导，安全类型无对应 DDL 属性，不接受用户设置
+        // tempView.setUpdatable(!this.readonly.isSelected());
         tempView.setDefinition(this.definition.getTextTrim());
-        tempView.setSecurityType(this.securityType.getSelectedItem());
+        // tempView.setSecurityType(this.securityType.getSelectedItem());
 
         return tempView;
     }

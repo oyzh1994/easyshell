@@ -1675,6 +1675,16 @@ public class ShellI18nHelper {
     }
 
     /**
+     * 获取 DB2 索引定义重复提示
+     *
+     * @param index 已存在的同名定义索引
+     * @return 结果字符串
+     */
+    public static String db2IndexDefinitionExists(Object index) {
+        return text("shell.db.db2.indexDefinitionExists", index);
+    }
+
+    /**
      * 获取索引DefinitionTip
      *
      * @return 结果字符串
