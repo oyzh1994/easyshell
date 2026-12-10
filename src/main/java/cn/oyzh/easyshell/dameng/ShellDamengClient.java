@@ -138,12 +138,6 @@ import cn.oyzh.fx.db.param.DBObjectParam;
  */
 public class ShellDamengClient implements ShellBaseClient, DBClient {
 
-    /**
-     * 建例程语句中的 AS/IS 分隔行
-     */
-    private static final Pattern ROUTINE_BODY_PATTERN = Pattern.compile(
-            "(?im)^\\s*(?:AS|IS)\\s*$");
-
     // ===== 连接与属性 =====
 
     /**
@@ -3007,6 +3001,10 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
 
     @Override
     public void createFunction(DBFunctionCreateParam<?> param) {
+        DamengFunction function = (DamengFunction) param.getFunction();
+        if (function == null || StringUtil.isBlank(function.getReturnType())) {
+            throw new ShellException("Dameng function return type is required");
+        }
         try {
             String sql = DamengFunctionCreateSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
@@ -3035,6 +3033,18 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
 
     @Override
     public void alertFunction(DBFunctionAlertParam<?> param) {
+        DamengFunction function = (DamengFunction) param.getFunction();
+        // 编辑时若界面未带出返回类型，沿用库中原函数的返回类型；仍为空则拒绝保存
+        if (function != null && StringUtil.isBlank(function.getReturnType())) {
+            DamengFunction original = this.selectFunction(
+                    this.functionParam(param.getDbName(), param.getSchema(), function.getName()));
+            if (original != null && StringUtil.isNotBlank(original.getReturnType())) {
+                function.setReturnParam(original.getReturnParam());
+            }
+        }
+        if (function == null || StringUtil.isBlank(function.getReturnType())) {
+            throw new ShellException("Dameng function return type is required");
+        }
         try {
             Connection connection = this.connection(null, param.getSchema());
             Statement statement = connection.createStatement();
@@ -3464,8 +3474,13 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     /**
      * 提取例程体
      * <p>
-     * 达梦的 {@code DBMS_METADATA} 只在部分版本为函数/过程 DDL 插入 {@code AS} 分隔行，
-     * 直接按下标截取会越界或截到错误位置。
+     * 达梦 {@code DBMS_METADATA} 对同一类对象可能返回两种 DDL 版式：
+     * <ul>
+     *     <li>{@code ... RETURN INT AS} 后换行写 {@code BEGIN...}（AS 在行尾）；</li>
+     *     <li>{@code RETURN}\n{@code AS}\n{@code BEGIN...}（AS 独占一行）。</li>
+     * </ul>
+     * 旧实现只匹配独占一行的 AS/IS，遇到行尾 AS 时把整条 CREATE 语句当成函数体，
+     * 保存时又被外层生成器包一层 CREATE，报「AS 附近 CREATE 语法分析出错」。
      *
      * @param createDefinition 建例程语句
      * @return 例程体
@@ -3474,8 +3489,108 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         if (StringUtil.isBlank(createDefinition)) {
             return "";
         }
-        Matcher matcher = ROUTINE_BODY_PATTERN.matcher(createDefinition);
-        return matcher.find() ? createDefinition.substring(matcher.end()) : createDefinition;
+        int bodyStart = findRoutineBodyStart(createDefinition);
+        return bodyStart < 0 ? createDefinition : createDefinition.substring(bodyStart).strip();
+    }
+
+    /**
+     * 定位 AS/IS 例程体分隔符后的起始下标。
+     * <p>
+     * 跳过字符串、带引号标识符与注释，取第一个独立单词 AS/IS。
+     *
+     * @param sql 建例程语句
+     * @return 例程体起始下标，未找到返回 -1
+     */
+    private static int findRoutineBodyStart(String sql) {
+        boolean inSingleQuote = false;
+        boolean inDoubleQuote = false;
+        boolean inLineComment = false;
+        boolean inBlockComment = false;
+        for (int i = 0; i < sql.length(); ) {
+            char c = sql.charAt(i);
+            if (inLineComment) {
+                if (c == '\n' || c == '\r') {
+                    inLineComment = false;
+                }
+                i++;
+                continue;
+            }
+            if (inBlockComment) {
+                if (c == '*' && i + 1 < sql.length() && sql.charAt(i + 1) == '/') {
+                    inBlockComment = false;
+                    i += 2;
+                } else {
+                    i++;
+                }
+                continue;
+            }
+            if (inSingleQuote) {
+                if (c == '\'') {
+                    if (i + 1 < sql.length() && sql.charAt(i + 1) == '\'') {
+                        i += 2;
+                        continue;
+                    }
+                    inSingleQuote = false;
+                }
+                i++;
+                continue;
+            }
+            if (inDoubleQuote) {
+                if (c == '"') {
+                    if (i + 1 < sql.length() && sql.charAt(i + 1) == '"') {
+                        i += 2;
+                        continue;
+                    }
+                    inDoubleQuote = false;
+                }
+                i++;
+                continue;
+            }
+            if (c == '-' && i + 1 < sql.length() && sql.charAt(i + 1) == '-') {
+                inLineComment = true;
+                i += 2;
+                continue;
+            }
+            if (c == '/' && i + 1 < sql.length() && sql.charAt(i + 1) == '*') {
+                inBlockComment = true;
+                i += 2;
+                continue;
+            }
+            if (c == '\'') {
+                inSingleQuote = true;
+                i++;
+                continue;
+            }
+            if (c == '"') {
+                inDoubleQuote = true;
+                i++;
+                continue;
+            }
+            if (!isIdentifierPart(c)) {
+                i++;
+                continue;
+            }
+            int start = i;
+            while (i + 1 < sql.length() && isIdentifierPart(sql.charAt(i + 1))) {
+                i++;
+            }
+            String word = sql.substring(start, i + 1);
+            if (word.equalsIgnoreCase("AS") || word.equalsIgnoreCase("IS")) {
+                return i + 1;
+            }
+            i++;
+        }
+        return -1;
+    }
+
+    /**
+     * 标识符字符判定，避免把 p_is 中的 is 误判为 AS/IS 分隔符。
+     *
+     * @param c 字符
+     * @return 是否为标识符字符
+     */
+    private static boolean isIdentifierPart(char c) {
+        return Character.isLetterOrDigit(c) || c == '_';
     }
 
     /**

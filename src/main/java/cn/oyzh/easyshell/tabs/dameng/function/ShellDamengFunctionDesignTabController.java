@@ -7,6 +7,7 @@ import cn.oyzh.easyshell.dameng.object.DamengFunction;
 import cn.oyzh.easyshell.dameng.generator.function.DamengFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.function.DamengFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.dameng.object.DamengRoutineParam;
+import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
@@ -358,6 +359,11 @@ public class ShellDamengFunctionDesignTabController extends RichTabController {
                 tempFunction.setName(this.functionName);
             } else {
                 this.functionName = tempFunction.getName();
+            }
+
+            // 返回值是函数签名的一部分，未填写时直接提示，避免生成 RETURN null
+            if (StringUtil.isBlank(tempFunction.getReturnType())) {
+                throw new ShellException("Dameng function return type is required");
             }
 
             // 创建函数
