@@ -1,5 +1,9 @@
 package cn.oyzh.easyshell.trees.oracle.schema;
 
+import cn.oyzh.easyshell.oracle.generator.sequence.OracleSequenceCreateSqlGenerator;
+import cn.oyzh.easyshell.oracle.generator.sequence.OracleSequenceAlertSqlGenerator;
+import cn.oyzh.fx.db.param.DBSequenceAlertParam;
+import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
 //import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
@@ -1027,5 +1031,21 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
     //    public ShellDBTypesTreeItem getTypeListChild() {
     //        return this.child(ShellDBTypesTreeItem.class);
     //    }
+
+    // ===== 序列设计页（公共 Controller / FXML）方言差异 =====
+    @Override
+    public boolean supportsSequenceRestart() {
+        return this.client().supportsSequenceRestart();
+    }
+
+    @Override
+    public String createSequenceSql(DBSequenceCreateParam<?> param) {
+        return OracleSequenceCreateSqlGenerator.generateSqlSingle(param);
+    }
+
+    @Override
+    public String alertSequenceSql(DBSequenceAlertParam<?> param) {
+        return OracleSequenceAlertSqlGenerator.generateSqlSingle(param);
+    }
 
 }

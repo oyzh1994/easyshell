@@ -4,6 +4,7 @@ import cn.oyzh.common.thread.Task;
 import cn.oyzh.common.thread.TaskBuilder;
 import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
+import cn.oyzh.easyshell.db.sequence.ShellSequenceTarget;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
 import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaEventUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
@@ -51,7 +52,7 @@ import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
  * @since 2026-12-02
  */
 public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T extends DBName, C extends ShellBaseClient & DBClient, R extends ShellDBTreeItem<?, C>>
-        extends ShellDBTreeItem<V, C> implements ShellDBScopeItem, ShellDBScopeTarget<C>, ShellIndexTarget, ShellTriggerTarget {
+        extends ShellDBTreeItem<V, C> implements ShellDBScopeItem, ShellDBScopeTarget<C>, ShellIndexTarget, ShellTriggerTarget, ShellSequenceTarget<C> {
 
     /**
      * 模式对象

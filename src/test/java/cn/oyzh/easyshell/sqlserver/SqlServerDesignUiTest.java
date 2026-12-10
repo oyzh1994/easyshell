@@ -45,6 +45,7 @@ import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;
+import cn.oyzh.fx.db.sequence.DBSequence;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.fx.db.param.DBViewAlertParam;
 import cn.oyzh.fx.db.record.DBRecordData;
@@ -379,15 +380,18 @@ public class SqlServerDesignUiTest {
      */
     @Test
     public void newSequenceUsesPositiveDefaults() {
-        String fxml;
+        String target;
         try {
-            fxml = Files.readString(Path.of(
-                    "src/main/resources/tabs/sqlserver/sequence/shellSqlServerSequenceDesignTab.fxml"));
+            target = Files.readString(Path.of(
+                    "src/main/java/cn/oyzh/easyshell/trees/sqlserver/schema/ShellSqlServerSchemaTreeItem.java"));
         } catch (Exception ex) {
             throw new AssertionError(ex);
         }
-        assertFalse(fxml.contains("fx:id=\"order\""));
-        assertFalse(fxml.contains("%base.order"));
+        assertTrue(target.contains("public boolean supportsSequenceOrder()"));
+        assertTrue(target.contains("public void applySequenceDefaults(DBSequence sequence)"));
+        assertTrue(target.contains("sequence.setMinVal(BigInteger.ONE)"));
+        assertTrue(target.contains("sequence.setCurrentVal(BigInteger.ONE)"));
+        assertTrue(target.contains("sequence.setIncrementBy(BigInteger.ONE)"));
         SqlServerSequence sequence = new SqlServerSequence();
         sequence.setName("SEQ_DEFAULT");
         sequence.setSchema("dbo");

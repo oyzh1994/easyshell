@@ -1,5 +1,9 @@
 package cn.oyzh.easyshell.trees.dameng.schema;
 
+import cn.oyzh.easyshell.dameng.generator.sequence.DamengSequenceCreateSqlGenerator;
+import cn.oyzh.easyshell.dameng.generator.sequence.DamengSequenceAlertSqlGenerator;
+import cn.oyzh.fx.db.param.DBSequenceAlertParam;
+import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.object.DamengColumn;
 import cn.oyzh.easyshell.dameng.object.DamengFunction;
@@ -1009,5 +1013,16 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
     //    public ShellDBTypesTreeItem getTypeListChild() {
     //        return this.child(ShellDBTypesTreeItem.class);
     //    }
+
+    // ===== 序列设计页（公共 Controller / FXML）方言差异 =====
+    @Override
+    public String createSequenceSql(DBSequenceCreateParam<?> param) {
+        return DamengSequenceCreateSqlGenerator.generateSqlSingle(param);
+    }
+
+    @Override
+    public String alertSequenceSql(DBSequenceAlertParam<?> param) {
+        return DamengSequenceAlertSqlGenerator.generateSqlSingle(param);
+    }
 
 }

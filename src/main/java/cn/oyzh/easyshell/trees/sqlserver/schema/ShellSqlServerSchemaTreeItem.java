@@ -1,4 +1,9 @@
 package cn.oyzh.easyshell.trees.sqlserver.schema;
+import cn.oyzh.easyshell.sqlserver.generator.sequence.SqlServerSequenceCreateSqlGenerator;
+import cn.oyzh.easyshell.sqlserver.generator.sequence.SqlServerSequenceAlertSqlGenerator;
+import cn.oyzh.fx.db.param.DBSequenceAlertParam;
+import cn.oyzh.fx.db.param.DBSequenceCreateParam;
+import java.math.BigInteger;
 import cn.oyzh.fx.db.check.DBChecks;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.fx.db.foreignKey.DBForeignKeys;
@@ -1047,5 +1052,28 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
     //    public ShellDBTypesTreeItem getTypeListChild() {
     //        return this.child(ShellDBTypesTreeItem.class);
     //    }
+
+    // ===== 序列设计页（公共 Controller / FXML）方言差异 =====
+    @Override
+    public boolean supportsSequenceOrder() {
+        return false;
+    }
+
+    @Override
+    public void applySequenceDefaults(DBSequence sequence) {
+        sequence.setMinVal(BigInteger.ONE);
+        sequence.setCurrentVal(BigInteger.ONE);
+        sequence.setIncrementBy(BigInteger.ONE);
+    }
+
+    @Override
+    public String createSequenceSql(DBSequenceCreateParam<?> param) {
+        return SqlServerSequenceCreateSqlGenerator.generateSqlSingle(param);
+    }
+
+    @Override
+    public String alertSequenceSql(DBSequenceAlertParam<?> param) {
+        return SqlServerSequenceAlertSqlGenerator.generateSqlSingle(param);
+    }
 
 }

@@ -63,7 +63,7 @@ import cn.oyzh.easyshell.tabs.sqlserver.home.ShellSqlServerHomeTab;
 import cn.oyzh.easyshell.tabs.sqlserver.procedure.ShellSqlServerProcedureDesignTab;
 import cn.oyzh.easyshell.db.query.ShellQueryTargets;
 import cn.oyzh.easyshell.tabs.db.query.ShellDBQueryMainTab;
-import cn.oyzh.easyshell.tabs.sqlserver.sequence.ShellSqlServerSequenceDesignTab;
+import cn.oyzh.easyshell.tabs.db.ShellDBSequenceDesignTab;
 import cn.oyzh.easyshell.tabs.sqlserver.table.ShellSqlServerTableDesignTab;
 
 import cn.oyzh.easyshell.db.terminal.ShellTerminalTargets;
@@ -227,9 +227,9 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
      * @param sequenceName 序列名称
      * @return 结果
      */
-    private ShellSqlServerSequenceDesignTab getSequenceDesignTab(ShellSqlServerSchemaTreeItem dbItem, String sequenceName) {
+    private ShellDBSequenceDesignTab getSequenceDesignTab(cn.oyzh.easyshell.db.sequence.ShellSequenceTarget<?> target, String sequenceName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellSqlServerSequenceDesignTab tab1 && tab1.dbItem() == dbItem && StringUtil.equals(sequenceName, tab1.sequenceName())) {
+            if (tab instanceof ShellDBSequenceDesignTab tab1 && tab1.target() == target && StringUtil.equals(sequenceName, tab1.sequenceName())) {
                 return tab1;
             }
         }
@@ -1255,7 +1255,7 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
             return;
         }
         try {
-            ShellSqlServerSequenceDesignTab tab = this.getSequenceDesignTab(dbItem, event.sequenceName());
+            ShellDBSequenceDesignTab tab = this.getSequenceDesignTab(dbItem, event.sequenceName());
             if (tab != null) {
                 tab.closeTab();
             }
@@ -1278,10 +1278,10 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
             return;
         }
         try {
-            ShellSqlServerSequenceDesignTab tab = this.getSequenceDesignTab(dbItem, event.sequenceName());
+            ShellDBSequenceDesignTab tab = this.getSequenceDesignTab(dbItem, event.sequenceName());
             if (tab == null) {
-                tab = new ShellSqlServerSequenceDesignTab();
-                tab.init((SqlServerSequence) event.data(), dbItem);
+                tab = new ShellDBSequenceDesignTab();
+                tab.init(event.data(), dbItem);
                 this.addTab(tab);
             }
             this.select(tab);
@@ -1302,7 +1302,7 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
             return;
         }
         try {
-            ShellSqlServerSequenceDesignTab tab1 = this.getSequenceDesignTab(dbItem, event.sequenceName());
+            ShellDBSequenceDesignTab tab1 = this.getSequenceDesignTab(dbItem, event.sequenceName());
             if (tab1 != null) {
                 tab1.closeTab();
             }

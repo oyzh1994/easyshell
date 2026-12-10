@@ -1,5 +1,9 @@
 package cn.oyzh.easyshell.trees.postgresql.schema;
 
+import cn.oyzh.easyshell.postgresql.generator.sequence.PostgresqlSequenceCreateSqlGenerator;
+import cn.oyzh.easyshell.postgresql.generator.sequence.PostgresqlSequenceAlertSqlGenerator;
+import cn.oyzh.fx.db.param.DBSequenceAlertParam;
+import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 import cn.oyzh.easyshell.db.data.adapter.PostgresqlDataAdapter;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
@@ -1037,5 +1041,21 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
     //    public ShellDBTypesTreeItem getTypeListChild() {
     //        return this.child(ShellDBTypesTreeItem.class);
     //    }
+
+    // ===== 序列设计页（公共 Controller / FXML）方言差异 =====
+    @Override
+    public boolean supportsSequenceOrder() {
+        return false;
+    }
+
+    @Override
+    public String createSequenceSql(DBSequenceCreateParam<?> param) {
+        return PostgresqlSequenceCreateSqlGenerator.generateSqlSingle(param);
+    }
+
+    @Override
+    public String alertSequenceSql(DBSequenceAlertParam<?> param) {
+        return PostgresqlSequenceAlertSqlGenerator.generateSqlSingle(param);
+    }
 
 }

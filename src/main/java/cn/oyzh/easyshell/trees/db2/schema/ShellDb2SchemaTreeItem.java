@@ -1,5 +1,9 @@
 package cn.oyzh.easyshell.trees.db2.schema;
 
+import cn.oyzh.easyshell.db2.generator.sequence.Db2SequenceCreateSqlGenerator;
+import cn.oyzh.easyshell.db2.generator.sequence.Db2SequenceAlertSqlGenerator;
+import cn.oyzh.fx.db.param.DBSequenceAlertParam;
+import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.object.Db2Column;
@@ -1024,5 +1028,21 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
     //    public ShellDBTypesTreeItem getTypeListChild() {
     //        return this.child(ShellDBTypesTreeItem.class);
     //    }
+
+    // ===== 序列设计页（公共 Controller / FXML）方言差异 =====
+    @Override
+    public boolean supportsSequenceRestart() {
+        return this.client().supportsSequenceRestart();
+    }
+
+    @Override
+    public String createSequenceSql(DBSequenceCreateParam<?> param) {
+        return Db2SequenceCreateSqlGenerator.generateSqlSingle(param);
+    }
+
+    @Override
+    public String alertSequenceSql(DBSequenceAlertParam<?> param) {
+        return Db2SequenceAlertSqlGenerator.generateSqlSingle(param);
+    }
 
 }

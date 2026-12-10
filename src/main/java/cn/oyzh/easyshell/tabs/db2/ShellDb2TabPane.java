@@ -63,7 +63,7 @@ import cn.oyzh.easyshell.tabs.db2.home.ShellDb2HomeTab;
 import cn.oyzh.easyshell.tabs.db2.procedure.ShellDb2ProcedureDesignTab;
 import cn.oyzh.easyshell.db.query.ShellQueryTargets;
 import cn.oyzh.easyshell.tabs.db.query.ShellDBQueryMainTab;
-import cn.oyzh.easyshell.tabs.db2.sequence.ShellDb2SequenceDesignTab;
+import cn.oyzh.easyshell.tabs.db.ShellDBSequenceDesignTab;
 import cn.oyzh.easyshell.tabs.db2.table.ShellDb2TableDesignTab;
 
 import cn.oyzh.easyshell.db.terminal.ShellTerminalTargets;
@@ -231,9 +231,9 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener, DBD
      * @param sequenceName 序列名称
      * @return 结果
      */
-    private ShellDb2SequenceDesignTab getSequenceDesignTab(ShellDb2SchemaTreeItem dbItem, String sequenceName) {
+    private ShellDBSequenceDesignTab getSequenceDesignTab(cn.oyzh.easyshell.db.sequence.ShellSequenceTarget<?> target, String sequenceName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDb2SequenceDesignTab tab1 && tab1.dbItem() == dbItem && StringUtil.equals(sequenceName, tab1.sequenceName())) {
+            if (tab instanceof ShellDBSequenceDesignTab tab1 && tab1.target() == target && StringUtil.equals(sequenceName, tab1.sequenceName())) {
                 return tab1;
             }
         }
@@ -1259,7 +1259,7 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener, DBD
             return;
         }
         try {
-            ShellDb2SequenceDesignTab tab = this.getSequenceDesignTab(dbItem, event.sequenceName());
+            ShellDBSequenceDesignTab tab = this.getSequenceDesignTab(dbItem, event.sequenceName());
             if (tab != null) {
                 tab.closeTab();
             }
@@ -1282,10 +1282,10 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener, DBD
             return;
         }
         try {
-            ShellDb2SequenceDesignTab tab = this.getSequenceDesignTab(dbItem, event.sequenceName());
+            ShellDBSequenceDesignTab tab = this.getSequenceDesignTab(dbItem, event.sequenceName());
             if (tab == null) {
-                tab = new ShellDb2SequenceDesignTab();
-                tab.init((Db2Sequence) event.data(), dbItem);
+                tab = new ShellDBSequenceDesignTab();
+                tab.init(event.data(), dbItem);
                 this.addTab(tab);
             }
             this.select(tab);
@@ -1306,7 +1306,7 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener, DBD
             return;
         }
         try {
-            ShellDb2SequenceDesignTab tab1 = this.getSequenceDesignTab(dbItem, event.sequenceName());
+            ShellDBSequenceDesignTab tab1 = this.getSequenceDesignTab(dbItem, event.sequenceName());
             if (tab1 != null) {
                 tab1.closeTab();
             }

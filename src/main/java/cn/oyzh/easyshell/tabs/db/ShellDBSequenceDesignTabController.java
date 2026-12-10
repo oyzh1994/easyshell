@@ -1,16 +1,15 @@
-package cn.oyzh.easyshell.tabs.dameng.sequence;
+package cn.oyzh.easyshell.tabs.db;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.dameng.generator.sequence.DamengSequenceAlertSqlGenerator;
-import cn.oyzh.easyshell.dameng.generator.sequence.DamengSequenceCreateSqlGenerator;
-import cn.oyzh.easyshell.dameng.object.DamengSequence;
-import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
+import cn.oyzh.easyshell.db.sequence.ShellSequenceTarget;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
 import cn.oyzh.fx.db.param.DBSequenceAlertParam;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;
-import cn.oyzh.fx.editor.incubator.Editor;
+import cn.oyzh.fx.db.sequence.DBSequence;
+import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.fx.gui.tabs.RichTabController;
 import cn.oyzh.fx.gui.text.field.NumberTextField;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
@@ -24,45 +23,38 @@ import cn.oyzh.i18n.I18nHelper;
 import javafx.beans.value.ObservableValue;
 import javafx.fxml.FXML;
 
-
 /**
- * db序列内容组件
+ * 序列设计标签内容组件
+ * <p>
+ * 各数据库共用此组件。序列的查询、创建、修改由 {@link ShellSequenceTarget} 走已统一的
+ * DBClient 入口；SQL 预览由目标方言调用自己的生成器，不引入统一工厂。
  *
  * @author oyzh
- * @since 2026-10-21
+ * @since 2026-12-10
  */
-public class ShellDamengSequenceDesignTabController extends RichTabController {
+public class ShellDBSequenceDesignTabController extends RichTabController {
 
     /**
      * 序列
      */
-    private DamengSequence sequence;
+    private DBSequence sequence;
 
     /**
-     * 获取序列对象
-     *
-     * @return 序列对象
+     * 序列设计目标
      */
-    public DamengSequence getSequence() {
-        return sequence;
-    }
-
-    /**
-     * db数据库树节点
-     */
-    private ShellDamengSchemaTreeItem dbItem;
+    private ShellSequenceTarget<?> target;
 
     /**
      * 定义
      */
     @FXML
-    private Editor definition;
+    private ShellDBEditor definition;
 
     /**
      * 预览
      */
     @FXML
-    private Editor preview;
+    private ShellDBEditor preview;
 
     /**
      * 切换面板
@@ -133,16 +125,25 @@ public class ShellDamengSequenceDesignTabController extends RichTabController {
     private boolean initiating;
 
     /**
-     * 执行初始化
+     * 组件监听是否已绑定
+     */
+    private boolean listenersBound;
+
+    /**
+     * 序列名称（新建时由用户输入）
+     */
+    private String sequenceName;
+
+    /**
+     * 初始化
      *
      * @param sequence 查询对象
-     * @param dbItem   db库树节点
+     * @param target   序列设计目标
      */
-    public void init(DamengSequence sequence, ShellDamengSchemaTreeItem dbItem) {
-        this.dbItem = dbItem;
+    public void init(DBSequence sequence, ShellSequenceTarget<?> target) {
+        this.target = target;
         this.sequence = sequence;
-        // 更新新数据标志位
-        this.newData = sequence.isNew();
+        this.newData = sequence == null || sequence.isNew();
         StageManager.showMask(this.getWindow(), this::doInit);
     }
 
@@ -150,10 +151,7 @@ public class ShellDamengSequenceDesignTabController extends RichTabController {
      * 执行初始化
      */
     private void doInit() {
-        // 初始化监听器
         this.initDBListener();
-
-        // 初始化信息
         this.initInfo();
     }
 
@@ -161,10 +159,8 @@ public class ShellDamengSequenceDesignTabController extends RichTabController {
      * 初始化数据监听器
      */
     private void initDBListener() {
-        // 销毁监听器
         if (this.listener != null) {
             this.listener.destroy();
-            //            DBStatusListenerManager.unbindListener(this.definition, this.listener);
             DBStatusListenerManager.unbindListener(this.cycle, this.listener);
             DBStatusListenerManager.unbindListener(this.order, this.listener);
             DBStatusListenerManager.unbindListener(this.maxVal, this.listener);
@@ -173,17 +169,17 @@ public class ShellDamengSequenceDesignTabController extends RichTabController {
             DBStatusListenerManager.unbindListener(this.currentVal, this.listener);
             DBStatusListenerManager.unbindListener(this.incrementBy, this.listener);
         }
-        // 初始化监听器
-        this.listener = new DBStatusListener(this.sequence.getSchema() + ":" + this.sequence.getName()) {
+        String name = this.sequence == null ? "" : this.sequence.getSchema() + ":" + this.sequence.getName();
+        this.listener = new DBStatusListener(name) {
             @Override
             public void changed(ObservableValue<?> observable, Object oldValue, Object newValue) {
                 initChangedFlag();
             }
         };
-        //        DBStatusListenerManager.bindListener(this.definition, this.listener);
         DBStatusListenerManager.bindListener(this.cycle, this.listener);
-        DBStatusListenerManager.bindListener(this.minVal, this.listener);
+        DBStatusListenerManager.bindListener(this.order, this.listener);
         DBStatusListenerManager.bindListener(this.maxVal, this.listener);
+        DBStatusListenerManager.bindListener(this.minVal, this.listener);
         DBStatusListenerManager.bindListener(this.cacheSize, this.listener);
         DBStatusListenerManager.bindListener(this.currentVal, this.listener);
         DBStatusListenerManager.bindListener(this.incrementBy, this.listener);
@@ -203,45 +199,60 @@ public class ShellDamengSequenceDesignTabController extends RichTabController {
      * 初始化信息
      */
     protected void initInfo() {
-        // 更新初始化标志位
         this.initiating = true;
-
-        // 如果是新数据，则默认触发变更
+        // ORDER 不是所有数据库都支持：隐藏并禁用，避免勾选后保存又被回读重置
+        boolean orderSupported = this.target.supportsSequenceOrder();
+        this.order.setVisible(orderSupported);
+        this.order.setManaged(orderSupported);
+        this.order.setDisable(!orderSupported);
+        this.definition.setDialect(this.getDialect());
+        this.preview.setDialect(this.getDialect());
         if (this.newData) {
             this.unsaved = true;
+            DBSequence defaults = this.target.newSequence();
+            this.target.applySequenceDefaults(defaults);
+            this.fillFields(defaults);
             NodeGroupUtil.disappear(this.getTab(), "action3");
         } else {
-            // 查询序列信息
-            this.sequence = this.dbItem.selectSequence(this.sequence.getName());
-            // 初始化数据
-            this.definition.text(this.sequence.getCreateDefinition());
-            this.minVal.clear();
-            this.maxVal.clear();
-            this.currentVal.clear();
-            this.cacheSize.clear();
-            this.incrementBy.clear();
-            if (this.sequence.getMinVal() != null) {
-                this.minVal.setValue(this.sequence.getMinVal());
-            }
-            if (this.sequence.getMaxVal() != null) {
-                this.maxVal.setValue(this.sequence.getMaxVal());
-            }
-            if (this.sequence.getCurrentVal() != null) {
-                this.currentVal.setValue(this.sequence.getCurrentVal());
-            }
-            if (this.sequence.getCacheSize() != null) {
-                this.cacheSize.setValue(this.sequence.getCacheSize());
-            }
-            if (this.sequence.getIncrementBy() != null) {
-                this.incrementBy.setValue(this.sequence.getIncrementBy());
-            }
-            this.order.setSelected(this.sequence.isOrder());
-            this.cycle.setSelected(this.sequence.isCycle());
+            this.sequence = this.target.selectSequence(this.sequence.getName());
+            this.definition.text(this.sequence == null ? null : this.sequence.getCreateDefinition());
+            this.fillFields(this.sequence);
             NodeGroupUtil.display(this.getTab(), "action3");
         }
-
-        // 标记为结束
         FXUtil.runPulse(() -> this.initiating = false);
+    }
+
+    /**
+     * 把序列属性回填到表单
+     *
+     * @param sequence 序列
+     */
+    private void fillFields(DBSequence sequence) {
+        this.minVal.clear();
+        this.maxVal.clear();
+        this.currentVal.clear();
+        this.cacheSize.clear();
+        this.incrementBy.clear();
+        if (sequence == null) {
+            return;
+        }
+        if (sequence.getMinVal() != null) {
+            this.minVal.setValue(sequence.getMinVal());
+        }
+        if (sequence.getMaxVal() != null) {
+            this.maxVal.setValue(sequence.getMaxVal());
+        }
+        if (sequence.getCurrentVal() != null) {
+            this.currentVal.setValue(sequence.getCurrentVal());
+        }
+        if (sequence.getCacheSize() != null) {
+            this.cacheSize.setValue(sequence.getCacheSize());
+        }
+        if (sequence.getIncrementBy() != null) {
+            this.incrementBy.setValue(sequence.getIncrementBy());
+        }
+        this.order.setSelected(sequence.isOrder());
+        this.cycle.setSelected(sequence.isCycle());
     }
 
     /**
@@ -253,7 +264,7 @@ public class ShellDamengSequenceDesignTabController extends RichTabController {
             return;
         }
         try {
-            this.init(this.sequence, this.dbItem);
+            this.init(this.sequence, this.target);
             this.flushTab();
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
@@ -269,45 +280,28 @@ public class ShellDamengSequenceDesignTabController extends RichTabController {
     }
 
     /**
-     * 序列名称
-     */
-    private String sequenceName;
-
-    /**
      * 执行保存
      */
     private void doSave() {
         try {
-            // 创建临时对象
-            DamengSequence tempSequence = this.tempData();
-
+            DBSequence temp = this.tempData();
             if (this.newData) {
                 this.sequenceName = MessageBox.prompt(I18nHelper.pleaseInputSequenceName(), this.sequenceName, this.getWindow());
                 if (this.sequenceName == null) {
                     return;
                 }
-                tempSequence.setName(this.sequenceName);
-            } else {
-                this.sequenceName = tempSequence.getName();
-            }
-
-            // 创建序列
-            if (this.newData) {
-                this.dbItem.createSequence(tempSequence);
-                DamengSequence sequence = this.dbItem.selectSequence(this.sequenceName);
-                this.dbItem.getSequenceTypeChild().addSequence(sequence);
+                temp.setName(this.sequenceName);
+                this.target.createSequence(temp);
+                DBSequence created = this.target.selectSequence(this.sequenceName);
+                this.target.getSequenceTypeChild().addSequence(created);
                 this.initDBListener();
-            } else {// 修改序列
-                this.dbItem.alertSequence(tempSequence);
+            } else {
+                this.target.alertSequence(temp);
             }
-            // 更新保存标志位
             this.unsaved = false;
-            // 更新新数据标志位
             this.newData = false;
-            this.sequence = tempSequence;
-            // 刷新tab
+            this.sequence = temp;
             this.initInfo();
-            // 初始化预览
             this.initPreview();
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
@@ -321,88 +315,79 @@ public class ShellDamengSequenceDesignTabController extends RichTabController {
      *
      * @return 临时数据
      */
-    private DamengSequence tempData() {
-        // 创建临时对象
-        DamengSequence tempSequence = new DamengSequence();
-        tempSequence.setName(this.sequence.getName());
-
-        // 基本信息处理
-        tempSequence.setSchema(this.sequence.getSchema());
+    private DBSequence tempData() {
+        DBSequence temp = this.target.newSequence();
+        temp.setName(this.sequence == null ? null : this.sequence.getName());
+        temp.setSchema(this.sequence == null ? null : this.sequence.getSchema());
         if (!this.minVal.isBlank()) {
-            tempSequence.setMinVal(this.minVal.getValue());
+            temp.setMinVal(this.minVal.getValue());
         }
         if (!this.maxVal.isBlank()) {
-            tempSequence.setMaxVal(this.maxVal.getValue());
+            temp.setMaxVal(this.maxVal.getValue());
         }
         if (!this.cacheSize.isBlank()) {
-            tempSequence.setCacheSize(this.cacheSize.getValue());
+            temp.setCacheSize(this.cacheSize.getValue());
         }
         if (!this.currentVal.isBlank()) {
-            tempSequence.setCurrentVal(this.currentVal.getValue());
+            temp.setCurrentVal(this.currentVal.getValue());
         }
         if (!this.incrementBy.isBlank()) {
-            tempSequence.setIncrementBy(this.incrementBy.getValue());
+            temp.setIncrementBy(this.incrementBy.getValue());
         }
-        tempSequence.setOrder(this.order.isSelected());
-        tempSequence.setCycle(this.cycle.isSelected());
-        return tempSequence;
+        temp.setOrder(this.target.supportsSequenceOrder() && this.order.isSelected());
+        temp.setCycle(this.cycle.isSelected());
+        return temp;
     }
 
     /**
      * 初始化预览
      */
     private void initPreview() {
-        DamengSequence temp = this.tempData();
+        DBSequence temp = this.tempData();
         String sql;
         if (this.newData) {
-            DBSequenceCreateParam<DamengSequence> param = new DBSequenceCreateParam<>(this.dbName(), this.schema());
+            DBSequenceCreateParam<DBSequence> param = new DBSequenceCreateParam<>(this.target.dbName(), this.target.schema());
             param.setSequence(temp);
             if (StringUtil.isBlank(param.getSequenceName())) {
                 param.setSequenceName("Unnamed_Sequence");
             }
-            sql = DamengSequenceCreateSqlGenerator.generateSqlSingle(param);
+            sql = this.target.createSequenceSql(param);
         } else {
-            DBSequenceAlertParam<DamengSequence> param = new DBSequenceAlertParam<>(this.dbName(), this.schema());
+            DBSequenceAlertParam<DBSequence> param = new DBSequenceAlertParam<>(this.target.dbName(), this.target.schema());
             param.setSequence(temp);
-            sql = DamengSequenceAlertSqlGenerator.generateSqlSingle(param);
+            param.setOriginalSequence(this.sequence);
+            param.setSchema(this.target.schema());
+            param.setRestartSupported(this.target.supportsSequenceRestart());
+            sql = this.target.alertSequenceSql(param);
         }
         this.preview.text(sql);
     }
 
     /**
-     * 获取数据库树节点
+     * 获取序列对象
      *
-     * @return 数据库树节点
+     * @return 序列对象
      */
-    public ShellDamengSchemaTreeItem getDbItem() {
-        return dbItem;
+    public DBSequence getSequence() {
+        return this.sequence;
     }
 
     /**
-     * 设置数据库树节点
+     * 获取序列设计目标
      *
-     * @param dbItem 数据库树节点
+     * @return 设计目标
      */
-    public void setDbItem(ShellDamengSchemaTreeItem dbItem) {
-        this.dbItem = dbItem;
+    public ShellSequenceTarget<?> getTarget() {
+        return this.target;
     }
 
     /**
-     * 获取模式名称
+     * 获取数据库方言
      *
-     * @return 模式名称
+     * @return 方言
      */
-    public String schema() {
-        return this.dbItem.schema();
-    }
-
-    /**
-     * 获取模式名称
-     *
-     * @return 模式名称
-     */
-    public String dbName() {
-        return this.dbItem.dbName();
+    private DBDialect getDialect() {
+        return this.target == null ? null : this.target.getDialect();
     }
 
     /**
@@ -411,7 +396,7 @@ public class ShellDamengSequenceDesignTabController extends RichTabController {
      * @return 是否未保存
      */
     public boolean isUnsaved() {
-        return unsaved;
+        return this.unsaved;
     }
 
     /**
@@ -426,12 +411,9 @@ public class ShellDamengSequenceDesignTabController extends RichTabController {
     @Override
     protected void bindListeners() {
         super.bindListeners();
-
-        // 监听事件
         NodeUtil.nodeOnCtrlS(this.getTab() == null ? null : this.getTab().getContent(), this::save);
         NodeUtil.nodeOnCtrlS(this.definition, this::save);
         NodeUtil.nodeOnCtrlS(this.preview, this::save);
-        // 切换面板监听
         this.tabPane.selectedIndexChanged((observable, oldValue, newValue) -> {
             if (newValue.intValue() == 2) {
                 this.initPreview();

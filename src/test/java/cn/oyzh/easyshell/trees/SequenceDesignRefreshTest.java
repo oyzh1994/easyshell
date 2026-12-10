@@ -10,6 +10,12 @@ import static org.junit.Assert.assertTrue;
 
 public class SequenceDesignRefreshTest {
 
+    private static final Path CONTROLLER = Path.of(
+            "src/main/java/cn/oyzh/easyshell/tabs/db/ShellDBSequenceDesignTabController.java");
+
+    private static final Path FXML = Path.of(
+            "src/main/resources/tabs/db/sequence/shellDBSequenceDesignTab.fxml");
+
     /**
      * 执行sequenceDesignTabsCanReloadExistingSequences处理
      *
@@ -17,32 +23,68 @@ public class SequenceDesignRefreshTest {
      */
     @Test
     public void sequenceDesignTabsCanReloadExistingSequences() throws Exception {
-        List<String> dialects = List.of("dameng", "oracle", "postgresql", "sqlserver");
+        String controllerSource = Files.readString(CONTROLLER);
+        String fxmlSource = Files.readString(FXML);
+        assertTrue(CONTROLLER + " does not show refresh for existing sequences",
+                controllerSource.contains("NodeGroupUtil.display(this.getTab(), \"action3\")"));
+        assertTrue(CONTROLLER + " does not hide refresh for new sequences",
+                controllerSource.contains("NodeGroupUtil.disappear(this.getTab(), \"action3\")"));
+        assertTrue(CONTROLLER + " does not reload sequence data",
+                controllerSource.contains("this.init(this.sequence, this.target);"));
+        assertTrue(FXML + " has no refresh action",
+                fxmlSource.contains("onMousePrimaryClicked=\"#refresh\""));
+    }
+
+    /**
+     * 公共设计页的 SQL 预览必须走方言自己的生成器，不能引入统一工厂
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void everySequenceTargetKeepsItsOwnGenerator() throws Exception {
+        List<String> dialects = List.of("oracle", "postgresql", "sqlserver", "db2", "dameng");
         for (String dialect : dialects) {
-            String controllerName = switch (dialect) {
-                case "dameng" -> "ShellDamengSequenceDesignTabController.java";
-                case "oracle" -> "ShellOracleSequenceDesignTabController.java";
-                case "postgresql" -> "ShellPostgresqlSequenceDesignTabController.java";
-                case "sqlserver" -> "ShellSqlServerSequenceDesignTabController.java";
+            Path item = Path.of("src/main/java/cn/oyzh/easyshell/trees", dialect, "schema",
+                    switch (dialect) {
+                        case "oracle" -> "ShellOracleSchemaTreeItem.java";
+                        case "postgresql" -> "ShellPostgresqlSchemaTreeItem.java";
+                        case "sqlserver" -> "ShellSqlServerSchemaTreeItem.java";
+                        case "db2" -> "ShellDb2SchemaTreeItem.java";
+                        case "dameng" -> "ShellDamengSchemaTreeItem.java";
+                        default -> throw new IllegalStateException(dialect);
+                    });
+            String source = Files.readString(item);
+            assertTrue(item + " does not implement sequence SQL preview",
+                    source.contains("public String createSequenceSql(DBSequenceCreateParam<?> param)"));
+            assertTrue(item + " does not implement sequence alert preview",
+                    source.contains("public String alertSequenceSql(DBSequenceAlertParam<?> param)"));
+        }
+    }
+
+    /**
+     * 五个方言的TabPane必须统一打开公共序列设计页
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void allDialectsOpenTheSharedSequenceDesignTab() throws Exception {
+        List<String> dialects = List.of("oracle", "postgresql", "sqlserver", "db2", "dameng");
+        for (String dialect : dialects) {
+            String name = switch (dialect) {
+                case "oracle" -> "ShellOracleTabPane.java";
+                case "postgresql" -> "ShellPostgresqlTabPane.java";
+                case "sqlserver" -> "ShellSqlServerTabPane.java";
+                case "db2" -> "ShellDb2TabPane.java";
+                case "dameng" -> "ShellDamengTabPane.java";
                 default -> throw new IllegalStateException(dialect);
             };
-            Path controller = Path.of("src/main/java/cn/oyzh/easyshell/tabs", dialect, "sequence", controllerName);
-            String fxmlName = Character.toLowerCase(controllerName.charAt(0))
-                    + controllerName.substring(1).replace("Controller.java", ".fxml");
-            Path fxml = Path.of("src/main/resources/tabs", dialect, "sequence",
-                    fxmlName);
-
-            String controllerSource = Files.readString(controller);
-            String fxmlSource = Files.readString(fxml);
-            assertTrue(controller + " does not show refresh for existing sequences",
-                    controllerSource.contains("NodeGroupUtil.display(this.getTab(), \"action3\")"));
-            assertTrue(controller + " does not hide refresh for new sequences",
-                    controllerSource.contains("NodeGroupUtil.disappear(this.getTab(), \"action3\")"));
-            assertTrue(controller + " does not reload sequence data",
-                    controllerSource.contains("this.init(this.sequence, this.dbItem);"));
-            assertTrue(fxml + " has no refresh action",
-                    fxmlSource.contains("onMousePrimaryClicked=\"#refresh\""));
+            Path tabPane = Path.of("src/main/java/cn/oyzh/easyshell/tabs", dialect, name);
+            String source = Files.readString(tabPane);
+            assertTrue(tabPane + " does not use the shared sequence design tab",
+                    source.contains("new ShellDBSequenceDesignTab()"));
         }
+        assertTrue(FXML + " has wrong controller",
+                Files.readString(FXML).contains("cn.oyzh.easyshell.tabs.db.ShellDBSequenceDesignTabController"));
     }
 
     /**
@@ -52,15 +94,13 @@ public class SequenceDesignRefreshTest {
      */
     @Test
     public void postgresqlHidesUnsupportedOrderOption() throws Exception {
-        Path controller = Path.of("src/main/java/cn/oyzh/easyshell/tabs/postgresql/sequence/ShellPostgresqlSequenceDesignTabController.java");
-        Path fxml = Path.of("src/main/resources/tabs/postgresql/sequence/shellPostgresqlSequenceDesignTab.fxml");
-
-        String orderLine = Files.readAllLines(fxml).stream()
-                .filter(line -> line.contains("fx:id=\"order\""))
-                .findFirst()
-                .orElseThrow();
-        assertTrue(orderLine, orderLine.contains("visible=\"false\""));
-        assertTrue(orderLine, orderLine.contains("managed=\"false\""));
-        assertTrue(Files.readString(controller).contains("this.order.setDisable(true);"));
+        String controller = Files.readString(CONTROLLER);
+        assertTrue(controller, controller.contains("this.order.setVisible(orderSupported);"));
+        assertTrue(controller, controller.contains("this.order.setManaged(orderSupported);"));
+        assertTrue(controller, controller.contains("this.order.setDisable(!orderSupported);"));
+        Path item = Path.of("src/main/java/cn/oyzh/easyshell/trees/postgresql/schema/ShellPostgresqlSchemaTreeItem.java");
+        String source = Files.readString(item);
+        assertTrue(item + " does not disable ORDER", source.contains("public boolean supportsSequenceOrder()"));
+        assertTrue(item + " does not disable ORDER", source.contains("return false;"));
     }
 }
