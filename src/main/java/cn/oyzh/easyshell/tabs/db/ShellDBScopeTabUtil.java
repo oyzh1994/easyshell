@@ -4,8 +4,11 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.query.ShellQueryTarget;
 import cn.oyzh.easyshell.db.record.ShellRecordTarget;
 import cn.oyzh.easyshell.db.terminal.ShellTerminalTarget;
+import cn.oyzh.easyshell.db.routine.ShellRoutineTarget;
 import cn.oyzh.easyshell.db.view.ShellViewTarget;
 import cn.oyzh.easyshell.tabs.db.query.ShellDBQueryMainTab;
+import cn.oyzh.easyshell.tabs.db.routine.ShellDBFunctionDesignTab;
+import cn.oyzh.easyshell.tabs.db.routine.ShellDBProcedureDesignTab;
 import cn.oyzh.easyshell.tabs.db.view.ShellDBViewDesignTab;
 import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTab;
 import cn.oyzh.easyshell.tabs.db.terminal.ShellDBTerminalTab;
@@ -75,6 +78,14 @@ public final class ShellDBScopeTabUtil {
         if (tab instanceof ShellDBViewDesignTab viewTab) {
             ShellViewTarget<?> target = viewTab.target();
             return target != null && (target == dbItem || sameScope(viewTab.scope(), scope));
+        }
+        if (tab instanceof ShellDBFunctionDesignTab functionTab) {
+            ShellRoutineTarget target = functionTab.target();
+            return target != null && (target == dbItem || sameScope(functionTab.scope(), scope));
+        }
+        if (tab instanceof ShellDBProcedureDesignTab procedureTab) {
+            ShellRoutineTarget target = procedureTab.target();
+            return target != null && (target == dbItem || sameScope(procedureTab.scope(), scope));
         }
         return false;
     }

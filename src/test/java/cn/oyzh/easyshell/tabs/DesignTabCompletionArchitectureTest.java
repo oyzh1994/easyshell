@@ -82,7 +82,22 @@ public class DesignTabCompletionArchitectureTest {
         Path viewTarget = Paths.get("src/main/java/cn/oyzh/easyshell/db/view/ShellViewTarget.java");
         assertTrue("ShellViewTarget 未绑定补全上下文",
                 stripComments(Files.readString(viewTarget)).contains("bindCompletion("));
-        assertTrue("守卫未扫描到任何设计页，可能已失效: " + controllers, controllers.size() >= 14);
+        for (String name : List.of("shellDBFunctionDesignTab.fxml", "shellDBProcedureDesignTab.fxml")) {
+            Path routineFxml = Paths.get("src/main/resources/tabs/db/routine").resolve(name);
+            String content = stripComments(Files.readString(routineFxml));
+            Matcher matcher = CONTROLLER.matcher(content);
+            assertTrue(name + " 缺少 fx:controller", matcher.find());
+            Path controller = Paths.get("src/main/java")
+                    .resolve(matcher.group(1).replace('.', '/') + ".java");
+            assertTrue("统一例程设计页控制器源码不存在: " + controller, Files.isRegularFile(controller));
+            controllers.add(controller.getFileName().toString());
+            assertTrue(controller + " 未绑定补全上下文",
+                    stripComments(Files.readString(controller)).contains("bindRoutineCompletion("));
+        }
+        Path routineTarget = Paths.get("src/main/java/cn/oyzh/easyshell/db/routine/ShellRoutineTarget.java");
+        assertTrue("ShellRoutineTarget 未绑定补全上下文",
+                stripComments(Files.readString(routineTarget)).contains("bindCompletion("));
+        assertTrue("守卫未扫描到任何设计页，可能已失效: " + controllers, controllers.size() >= 7);
         assertTrue("设计页的 SQL 编辑器未绑定补全上下文（补全将只有关键字）:\n"
                 + String.join("\n", violations), violations.isEmpty());
     }

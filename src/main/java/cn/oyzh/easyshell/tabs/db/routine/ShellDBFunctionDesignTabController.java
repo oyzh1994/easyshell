@@ -1,0 +1,604 @@
+package cn.oyzh.easyshell.tabs.db.routine;
+
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.routine.ShellFunctionTarget;
+import cn.oyzh.easyshell.db.routine.ShellRoutineTarget;
+import cn.oyzh.easyshell.fx.db.ShellDBCharsetComboBox;
+import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
+import cn.oyzh.easyshell.query.ShellQueryEditor;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.listener.DBStatusListener;
+import cn.oyzh.fx.db.listener.DBStatusListenerManager;
+import cn.oyzh.fx.db.param.DBFunctionAlertParam;
+import cn.oyzh.fx.db.param.DBFunctionCreateParam;
+import cn.oyzh.fx.db.routine.DBFunction;
+import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.fx.db.routine.DBRoutineParam;
+import cn.oyzh.fx.db.routine.DBRoutineSchema;
+import cn.oyzh.fx.db.ui.DBFiledTypeComboBox;
+import cn.oyzh.fx.db.ui.DBStatusTableView;
+import cn.oyzh.fx.gui.tabs.RichTabController;
+import cn.oyzh.fx.gui.text.field.NumberTextField;
+import cn.oyzh.fx.plus.controls.box.FXVBox;
+import cn.oyzh.fx.plus.controls.tab.FXTabPane;
+import cn.oyzh.fx.plus.controls.table.FXTableColumn;
+import cn.oyzh.fx.plus.controls.tab.FixedTab;
+import cn.oyzh.fx.plus.controls.text.area.FXTextArea;
+import cn.oyzh.fx.plus.ext.FXMLResult;
+import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
+import cn.oyzh.fx.plus.information.MessageBox;
+import cn.oyzh.fx.plus.node.NodeGroupUtil;
+import cn.oyzh.fx.plus.node.NodeUtil;
+import cn.oyzh.fx.plus.tableview.TableViewUtil;
+import cn.oyzh.fx.plus.util.FXUtil;
+import cn.oyzh.fx.plus.window.StageManager;
+import cn.oyzh.i18n.I18nHelper;
+import javafx.beans.value.ObservableValue;
+import javafx.collections.ListChangeListener;
+import javafx.fxml.FXML;
+import javafx.scene.Node;
+
+/**
+ * 统一函数设计页控制器。
+ * <p>
+ * 定义、参数、返回值、注释为公共区；高级特性由 {@link ShellFunctionTarget#functionAdvancedFxml()}
+ * 指向的方言面板动态加载；编辑器、SQL 预览、CRUD 由 Target 按方言分派。
+ *
+ * @author oyzh
+ * @since 2026-12-11
+ */
+public class ShellDBFunctionDesignTabController extends RichTabController {
+
+    /**
+     * 定义编辑器所在页签（运行时填充编辑器）
+     */
+    @FXML
+    private FixedTab definitionTab;
+
+    @FXML
+    private FixedTab paramsTab;
+
+    @FXML
+    private FXTabPane tabPane;
+
+    @FXML
+    private FXVBox advancedBox;
+
+    @FXML
+    private FixedTab advancedTab;
+
+    @FXML
+    private FixedTab previewTab;
+
+    @FXML
+    private DBStatusTableView<DBObject> paramTable;
+
+    @FXML
+    private FXTableColumn nameColumn;
+
+    @FXML
+    private FXTableColumn typeColumn;
+
+    @FXML
+    private FXTableColumn modeColumn;
+
+    @FXML
+    private FXTableColumn sizeColumn;
+
+    @FXML
+    private FXTableColumn digitsColumn;
+
+    @FXML
+    private FXTableColumn charsetColumn;
+
+    @FXML
+    private FXTableColumn collationColumn;
+
+    @FXML
+    private FXTableColumn valueColumn;
+
+    @FXML
+    private DBFiledTypeComboBox returnType;
+
+    @FXML
+    private NumberTextField returnSize;
+
+    @FXML
+    private NumberTextField returnDigits;
+
+    @FXML
+    private ShellDBCharsetComboBox returnCharset;
+
+    @FXML
+    private ShellDBEnumTextFiled returnValues;
+
+    @FXML
+    private FXTextArea comment;
+
+    @FXML
+    private cn.oyzh.easyshell.fx.db.ShellDBEditor preview;
+
+    /**
+     * 定义编辑器
+     */
+    private ShellQueryEditor definition;
+
+    /**
+     * 函数对象
+     */
+    private DBFunction function;
+
+    /**
+     * 设计目标
+     */
+    private ShellFunctionTarget<?> target;
+
+    /**
+     * 方言高级面板
+     */
+    private ShellDBRoutineAdvanced advanced;
+
+    /**
+     * 数据监听器
+     */
+    private DBStatusListener listener;
+
+    private boolean unsaved;
+    private boolean newData;
+    private boolean initiating;
+    private String functionName;
+
+    /**
+     * 初始化
+     *
+     * @param function 函数对象
+     * @param target   设计目标
+     */
+    public void init(DBFunction function, ShellFunctionTarget<?> target) {
+        this.function = function;
+        this.target = target;
+        this.newData = function == null || function.isNew();
+        if (this.function == null) {
+            this.function = this.target.newFunction();
+        }
+        StageManager.showMask(this.getWindow(), this::doInit);
+    }
+
+    private void doInit() {
+        this.initDefinitionEditor();
+        this.initAdvancedPane();
+        this.initParamTableStyle();
+        this.initDBListener();
+        this.initInfo();
+    }
+
+    /**
+     * 初始化定义编辑器
+     */
+    private void initDefinitionEditor() {
+        if (this.definition != null) {
+            DBStatusListenerManager.unbindListener(this.definition, this.listener);
+            this.definitionTab.content(this.definition);
+        }
+        this.definition = this.target.newDefinitionEditor();
+        if (this.definition == null) {
+            return;
+        }
+        this.definition.initNode();
+        this.definition.setFlexWidth("100%");
+        this.definition.setFlexHeight("100%");
+        this.definitionTab.content(this.definition);
+        this.definition.setLineNumbersEnabled(false);
+        this.target.bindRoutineCompletion(this.definition);
+    }
+
+    /**
+     * 初始化方言高级面板
+     */
+    private void initAdvancedPane() {
+        this.advancedBox.clearChild();
+        this.advanced = null;
+        String fxml = this.target.functionAdvancedFxml();
+        if (StringUtil.isBlank(fxml)) {
+            this.tabPane.removeTab(this.advancedTab);
+            return;
+        }
+        try {
+            FXMLResult result = FXMLLoaderExt.loadFromUrl(fxml);
+            if (result.getController() instanceof ShellDBRoutineAdvanced advanced) {
+                this.advanced = advanced;
+                if (result.getNode() instanceof Node node) {
+                    this.advancedBox.addChild(node);
+                }
+            }
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
+    }
+
+    /**
+     * 按方言调整参数表列显隐
+     */
+    private void initParamTableStyle() {
+        boolean showCharset = this.target.showCharsetColumns();
+        this.charsetColumn.setVisible(showCharset);
+        this.collationColumn.setVisible(showCharset);
+        // 函数/过程参数表统一展示 mode 列；函数下拉只给 IN（由参数对象按 functionParam 构造）
+    }
+
+    private void initDBListener() {
+        if (this.listener != null) {
+            this.listener.destroy();
+            DBStatusListenerManager.unbindListener(this.comment, this.listener);
+            if (this.definition != null) {
+                DBStatusListenerManager.unbindListener(this.definition, this.listener);
+            }
+            if (this.advanced != null) {
+                this.advanced.unbindChanged(this.listener);
+            }
+        }
+        String name = (this.function == null ? "" : this.function.getSchema() + ":")
+                + (this.function == null ? "" : this.function.getName());
+        this.listener = new DBStatusListener(name) {
+            @Override
+            public void changed(ObservableValue<?> observable, Object oldValue, Object newValue) {
+                initChangedFlag();
+            }
+        };
+        DBStatusListenerManager.bindListener(this.comment, this.listener);
+        if (this.definition != null) {
+            DBStatusListenerManager.bindListener(this.definition, this.listener);
+        }
+        this.paramTable.setStatusListener(this.listener);
+        if (this.advanced != null) {
+            this.advanced.bindChanged(this.listener);
+        }
+    }
+
+    private void initChangedFlag() {
+        if (!this.initiating) {
+            this.unsaved = true;
+            this.flushTab();
+        }
+    }
+
+    protected void initInfo() {
+        this.initiating = true;
+        this.returnType.setDialect(this.target.getDialect());
+        if (this.preview != null) {
+            this.preview.setDialect(this.target.getDialect());
+        }
+        if (this.newData) {
+            this.unsaved = true;
+            this.comment.clear();
+            if (this.definition != null) {
+                this.definition.text(this.target.newFunctionDefinition());
+                this.definition.forgetHistory();
+            }
+            this.paramTable.setItem(null);
+            NodeGroupUtil.disappear(this.getTab(), "action3");
+        } else {
+            this.function = this.target.designSelectFunction(this.function.getName(), this.specificName());
+            DBRoutineSchema rs = this.function instanceof DBRoutineSchema s ? s : null;
+            this.comment.text(rs == null ? null : rs.getComment());
+            if (this.definition != null) {
+                this.definition.text(rs == null ? null : rs.getDefinition());
+                this.definition.forgetHistory();
+            }
+            if (rs != null) {
+                this.paramTable.setItem(routineParams(rs));
+            }
+            NodeGroupUtil.display(this.getTab(), "action3");
+        }
+        this.initReturnInfo();
+        if (this.advanced != null) {
+            this.advanced.init(this.target, (DBRoutineSchema) this.function, this.newData);
+        }
+        FXUtil.runPulse(() -> this.initiating = false);
+    }
+
+    @SuppressWarnings("unchecked")
+    private java.util.List<DBObject> routineParams(DBRoutineSchema routine) {
+        Object params = null;
+        try {
+            params = routine.getClass().getMethod("getParams").invoke(routine);
+        } catch (Exception ignored) {
+        }
+        return params instanceof java.util.List<?> list ? (java.util.List<DBObject>) list : null;
+    }
+
+    /**
+     * 初始化返回值区（读取公共参数字段并按类型启用）
+     */
+    private void initReturnInfo() {
+        DBRoutineParam rp = this.function == null ? null : this.target.getReturnParam(this.function);
+        if (rp == null) {
+            return;
+        }
+        this.returnType.select(rp.getType());
+        if (rp.getSize() != null) {
+            this.returnSize.setValue(rp.getSize());
+        }
+        if (rp.getDigits() != null) {
+            this.returnDigits.setValue(rp.getDigits());
+        }
+        if (StringUtil.isNotBlank(rp.getCharset())) {
+            this.returnCharset.select(rp.getCharset());
+        }
+        if (StringUtil.isNotBlank(rp.getValue())) {
+            this.returnValues.setValues(java.util.List.of(rp.getValue().split(",")));
+        }
+        this.applyReturnEnable();
+    }
+
+    /**
+     * 按返回值类型启用/禁用长度、小数、字符集、值字段
+     */
+    private void applyReturnEnable() {
+        String type = this.returnType.getValue();
+        boolean charset = this.returnType.supportCharset();
+        boolean size = this.returnType.supportSize();
+        boolean digits = this.returnType.supportDigits();
+        boolean value = this.returnType.supportValue();
+        this.returnCharset.setDisable(!charset || !this.target.showCharsetColumns());
+        this.returnSize.setDisable(!size);
+        this.returnDigits.setDisable(!digits);
+        this.returnValues.setDisable(!value);
+        // 无字符集方言隐藏该行
+        this.returnCharset.setVisible(this.target.showCharsetColumns());
+        this.returnCharset.setManaged(this.target.showCharsetColumns());
+        if (StringUtil.isBlank(type)) {
+            this.returnSize.setDisable(true);
+            this.returnDigits.setDisable(true);
+            this.returnValues.setDisable(true);
+        }
+    }
+
+    @FXML
+    private void refresh() {
+        if (!MessageBox.confirm(ShellI18nHelper.confirmRefreshData(), this.getWindow())) {
+            return;
+        }
+        try {
+            this.init(this.function, this.target);
+            this.flushTab();
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
+    }
+
+    @FXML
+    private void save() {
+        StageManager.showMask(this.getWindow(), this::doSave);
+    }
+
+    private void doSave() {
+        try {
+            DBFunction temp = this.tempData();
+            if (this.newData) {
+                this.functionName = MessageBox.prompt(I18nHelper.pleaseInputFunctionName(), this.functionName, this.getWindow());
+                if (this.functionName == null) {
+                    return;
+                }
+                temp.setName(this.functionName);
+            } else {
+                this.functionName = temp.getName();
+            }
+            if (this.newData) {
+                this.target.designCreateFunction(temp);
+                DBFunction created = this.target.designSelectFunction(this.functionName);
+                this.target.getFunctionTypeChild().addFunction(created);
+                this.initDBListener();
+            } else {
+                this.target.designAlertFunction(temp);
+            }
+            this.unsaved = false;
+            this.newData = false;
+            this.function = temp;
+            this.initInfo();
+            this.paramTable.reset();
+            this.initPreview();
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        } finally {
+            this.flushTab();
+        }
+    }
+
+    private DBFunction tempData() {
+        DBFunction temp = this.target.newFunction();
+        if (this.function != null) {
+            temp.setName(this.function.getName());
+            if (StringUtil.isNotBlank(this.function.getDbName())) {
+                temp.setDbName(this.function.getDbName());
+            }
+            if (StringUtil.isNotBlank(this.function.getSchema())) {
+                temp.setSchema(this.function.getSchema());
+            }
+        }
+        if (temp instanceof DBRoutineSchema rs) {
+            this.target.setRoutineParams(rs, this.tableParams());
+            if (StringUtil.isNotBlank(this.specificName())) {
+                rs.setSpecificName(this.specificName());
+            }
+            String definition = this.definition == null ? null : this.definition.getTextTrim();
+            rs.setDefinition(this.target.normalizeFunctionDefinition(temp, definition));
+            rs.setComment(this.comment.getTextTrim());
+            if (this.advanced != null) {
+                this.advanced.apply(rs);
+            }
+        }
+        if (!this.newData) {
+            this.target.applyOriginalFunctionParams(temp, this.function);
+        }
+        this.target.setReturnParam(temp, this.buildReturnParam());
+        return temp;
+    }
+
+    private java.util.List<DBRoutineParam> tableParams() {
+        java.util.List<DBRoutineParam> params = new java.util.ArrayList<>();
+        for (DBObject item : this.paramTable.itemList()) {
+            if (item instanceof DBRoutineParam param) {
+                params.add(param);
+            }
+        }
+        return params;
+    }
+
+    private DBRoutineParam buildReturnParam() {
+        DBRoutineParam rp = this.target.newReturnParam();
+        rp.setType(this.returnType.getValue());
+        if (this.returnSize.isEnable()) {
+            rp.setSize(this.returnSize.getIntValue());
+        }
+        if (this.returnDigits.isEnable()) {
+            rp.setDigits(this.returnDigits.getIntValue());
+        }
+        if (this.returnCharset.isEnable()) {
+            rp.setCharset(this.returnCharset.getSelectedItem());
+        }
+        if (this.returnValues.isEnable() && StringUtil.isNotBlank(this.returnValues.getTextTrim())) {
+            rp.setValue(this.returnValues.getTextTrim());
+        }
+        return rp;
+    }
+
+    private void initPreview() {
+        if (this.preview == null) {
+            return;
+        }
+        DBFunction temp = this.tempData();
+        String sql;
+        if (this.newData) {
+            DBFunctionCreateParam<DBFunction> param = new DBFunctionCreateParam<>(this.target.dbName(), this.target.schema());
+            param.setFunction(temp);
+            if (StringUtil.isBlank(param.getFunctionName())) {
+                param.setFunctionName("Unnamed_Function");
+            }
+            sql = this.target.createFunctionSql(param);
+        } else {
+            DBFunctionAlertParam<DBFunction> param = new DBFunctionAlertParam<>(this.target.dbName(), this.target.schema());
+            param.setFunction(temp);
+            sql = this.target.alertFunctionSql(param);
+        }
+        this.preview.text(sql);
+    }
+
+    @FXML
+    private void addParam() {
+        try {
+            DBRoutineParam param = this.target.newRoutineParam(true);
+            this.target.initRoutineParam(param, true);
+            param.setCreated(true);
+            this.paramTable.addItem((DBObject) param);
+            this.paramTable.selectLast();
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
+    }
+
+    @FXML
+    private void deleteParam() {
+        try {
+            DBObject selected = this.paramTable.getSelectedItem();
+            DBRoutineParam param = selected instanceof DBRoutineParam p ? p : null;
+            if (param != null) {
+                if (!param.isCreated() && !MessageBox.confirm(ShellI18nHelper.confirmDelete(param.getName()), this.getWindow())) {
+                    return;
+                }
+                this.paramTable.getItems().remove(selected);
+                if (param.isCreated()) {
+                    this.paramTable.removeItem(selected);
+                } else {
+                    param.setDeleted(true);
+                }
+            }
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
+    }
+
+    @FXML
+    private void moveParamUp() {
+        try {
+            TableViewUtil.moveUp(this.paramTable);
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
+    }
+
+    @FXML
+    private void moveParamDown() {
+        try {
+            TableViewUtil.moveDown(this.paramTable);
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
+    }
+
+    public DBFunction getFunction() {
+        return this.function;
+    }
+
+    /**
+     * 获取具体名称（DB2 重载例程用，其余方言返回空）
+     *
+     * @return 具体名称
+     */
+    public String specificName() {
+        return this.function instanceof DBRoutineSchema rs && StringUtil.isNotBlank(rs.getSpecificName())
+                ? rs.getSpecificName() : null;
+    }
+
+    public ShellFunctionTarget<?> getTarget() {
+        return this.target;
+    }
+
+    public boolean isUnsaved() {
+        return this.unsaved;
+    }
+
+    public void setUnsaved(boolean unsaved) {
+        this.unsaved = unsaved;
+    }
+
+    @Override
+    protected void bindListeners() {
+        super.bindListeners();
+        this.paramTable.itemList().addListener((ListChangeListener<DBObject>) c -> {
+            while (c.next() && (c.wasAdded() || c.wasReplaced())) {
+                this.initParamClient();
+            }
+        });
+        this.initParamClient();
+
+        NodeUtil.nodeOnCtrlS(this.getTab() == null ? null : this.getTab().getContent(), this::save);
+        if (this.definition != null) {
+            NodeUtil.nodeOnCtrlS(this.definition, this::save);
+        }
+        NodeUtil.nodeOnCtrlS(this.comment, this::save);
+        NodeUtil.nodeOnCtrlS(this.preview, this::save);
+        this.paramTable.setCtrlSAction(this::save);
+
+        this.returnType.selectedItemChanged((observable, oldValue, newValue) -> this.applyReturnEnable());
+        this.tabPane.selectedItemChanged((observable, oldTab, newTab) -> {
+            if (newTab == this.paramsTab) {
+                NodeGroupUtil.display(this.getTab(), "param");
+            } else {
+                NodeGroupUtil.disappear(this.getTab(), "param");
+            }
+            if (newTab == this.previewTab) {
+                this.initPreview();
+            }
+        });
+    }
+
+    private void initParamClient() {
+        for (DBObject item : this.paramTable.itemList()) {
+            if (item instanceof DBRoutineParam param) {
+                this.target.initRoutineParam(param, true);
+            }
+        }
+    }
+}

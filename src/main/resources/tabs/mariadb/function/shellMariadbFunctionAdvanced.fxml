@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox?>
+<?import cn.oyzh.easyshell.tabs.mariadb.function.ShellMariadbFunctionAdvancedController?>
+<?import cn.oyzh.fx.gui.label.AccentLabel?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.HBox?>
+<?import cn.oyzh.fx.plus.controls.text.field.FXTextField?>
+<?import cn.oyzh.easyshell.fx.mariadb.routine.ShellMariadbCharacteristicCombobox?>
+<FXVBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+        fx:controller="cn.oyzh.easyshell.tabs.mariadb.function.ShellMariadbFunctionAdvancedController" flexHeight="100%" flexWidth="100%">
+    <FXHBox realHeight="50" flexWidth="100%">
+        <AccentLabel realWidth="85" realHeight="25" text="%base.securityType">
+            <HBox.margin><Insets left="20" top="10"/></HBox.margin>
+        </AccentLabel>
+        <ShellDBSecurityTypeComboBox fx:id="securityType" flexWidth="100% - 140" realHeight="30">
+            <HBox.margin><Insets left="10" top="10"/></HBox.margin>
+        </ShellDBSecurityTypeComboBox>
+    </FXHBox>
+    <FXHBox realHeight="50" flexWidth="100%">
+        <AccentLabel realWidth="85" realHeight="25" text="%base.definer">
+            <HBox.margin><Insets left="20" top="10"/></HBox.margin>
+        </AccentLabel>
+        <FXTextField fx:id="definer" flexWidth="100% - 140" realHeight="30">
+            <HBox.margin><Insets left="10" top="10"/></HBox.margin>
+        </FXTextField>
+    </FXHBox>
+    <FXHBox realHeight="50" flexWidth="100%">
+        <AccentLabel realWidth="85" realHeight="25" text="%base.characteristic">
+            <HBox.margin><Insets left="20" top="10"/></HBox.margin>
+        </AccentLabel>
+        <ShellMariadbCharacteristicCombobox fx:id="characteristic" flexWidth="100% - 140" realHeight="30">
+            <HBox.margin><Insets left="10" top="10"/></HBox.margin>
+        </ShellMariadbCharacteristicCombobox>
+    </FXHBox>
+</FXVBox>

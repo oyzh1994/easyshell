@@ -59,9 +59,13 @@ import cn.oyzh.easyshell.query.db2.ShellDb2QueryUtil;
 import cn.oyzh.easyshell.tabs.db.ShellDBIndexDesignTab;
 import cn.oyzh.easyshell.db.record.ShellRecordTargets;
 import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTab;
-import cn.oyzh.easyshell.tabs.db2.function.ShellDb2FunctionDesignTab;
+import cn.oyzh.fx.db.routine.DBFunction;
+import cn.oyzh.fx.db.routine.DBProcedure;
+import cn.oyzh.easyshell.db.routine.ShellFunctionTarget;
+import cn.oyzh.easyshell.db.routine.ShellProcedureTarget;
+import cn.oyzh.easyshell.tabs.db.routine.ShellDBFunctionDesignTab;
 import cn.oyzh.easyshell.tabs.db2.home.ShellDb2HomeTab;
-import cn.oyzh.easyshell.tabs.db2.procedure.ShellDb2ProcedureDesignTab;
+import cn.oyzh.easyshell.tabs.db.routine.ShellDBProcedureDesignTab;
 import cn.oyzh.easyshell.db.query.ShellQueryTargets;
 import cn.oyzh.easyshell.tabs.db.query.ShellDBQueryMainTab;
 import cn.oyzh.easyshell.tabs.db.ShellDBSequenceDesignTab;
@@ -195,9 +199,9 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener, DBD
      * @param functionName 函数名称
      * @return 结果
      */
-    private ShellDb2FunctionDesignTab getFunctionDesignTab(ShellDb2SchemaTreeItem dbItem, String functionName, String specificName) {
+    private ShellDBFunctionDesignTab getFunctionDesignTab(ShellFunctionTarget<?> target, String functionName, String specificName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDb2FunctionDesignTab tab1 && tab1.dbItem() == dbItem
+            if (tab instanceof ShellDBFunctionDesignTab tab1 && tab1.target() == target
                     && StringUtil.equals(functionName, tab1.functionName())
                     && StringUtil.equals(specificName, tab1.specificName())) {
                 return tab1;
@@ -213,9 +217,9 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener, DBD
      * @param procedureName 过程名称
      * @return 结果
      */
-    private ShellDb2ProcedureDesignTab getProcedureDesignTab(ShellDb2SchemaTreeItem dbItem, String procedureName, String specificName) {
+    private ShellDBProcedureDesignTab getProcedureDesignTab(ShellProcedureTarget<?> target, String procedureName, String specificName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDb2ProcedureDesignTab tab1 && tab1.dbItem() == dbItem
+            if (tab instanceof ShellDBProcedureDesignTab tab1 && tab1.target() == target
                     && StringUtil.equals(procedureName, tab1.procedureName())
                     && StringUtil.equals(specificName, tab1.specificName())) {
                 return tab1;
@@ -623,11 +627,12 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener, DBD
     @EventSubscribe
     private void onFunctionRenamed(ShellDBFunctionRenamedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (!(event.getDbItem() instanceof ShellDb2SchemaTreeItem dbItem)) {
+        if (!(event.getDbItem() instanceof ShellFunctionTarget<?> target)
+                || target.getDialect() != this.getDialect()) {
             return;
         }
         try {
-            ShellDb2FunctionDesignTab tab = this.getFunctionDesignTab(dbItem, event.functionName(), event.getSpecificName());
+            ShellDBFunctionDesignTab tab = this.getFunctionDesignTab(target, event.functionName(), event.getSpecificName());
             if (tab != null) {
                 tab.closeTab();
             }
@@ -646,11 +651,12 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener, DBD
     @EventSubscribe
     private void onProcedureRenamed(ShellDBProcedureRenamedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (!(event.getDbItem() instanceof ShellDb2SchemaTreeItem dbItem)) {
+        if (!(event.getDbItem() instanceof ShellProcedureTarget<?> target)
+                || target.getDialect() != this.getDialect()) {
             return;
         }
         try {
-            ShellDb2ProcedureDesignTab tab = this.getProcedureDesignTab(dbItem, event.procedureName(), event.getSpecificName());
+            ShellDBProcedureDesignTab tab = this.getProcedureDesignTab(target, event.procedureName(), event.getSpecificName());
             if (tab != null) {
                 tab.closeTab();
             }
@@ -707,14 +713,15 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener, DBD
     @EventSubscribe
     private void onFunctionDesign(ShellDBFunctionDesignEvent event) {
         // 仅处理当前数据库类型的事件
-        if (!(event.getDbItem() instanceof ShellDb2SchemaTreeItem dbItem)) {
+        if (!(event.getDbItem() instanceof ShellFunctionTarget<?> target)
+                || target.getDialect() != this.getDialect()) {
             return;
         }
         try {
-            ShellDb2FunctionDesignTab tab = this.getFunctionDesignTab(dbItem, event.functionName(), event.specificName());
+            ShellDBFunctionDesignTab tab = this.getFunctionDesignTab(target, event.functionName(), event.specificName());
             if (tab == null) {
-                tab = new ShellDb2FunctionDesignTab();
-                tab.init((Db2Function) event.data(), dbItem);
+                tab = new ShellDBFunctionDesignTab();
+                tab.init((DBFunction) event.data(), target);
                 this.addTab(tab);
             }
             this.select(tab);
@@ -731,14 +738,15 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener, DBD
     @EventSubscribe
     private void onProcedureDesign(ShellDBProcedureDesignEvent event) {
         // 仅处理当前数据库类型的事件
-        if (!(event.getDbItem() instanceof ShellDb2SchemaTreeItem dbItem)) {
+        if (!(event.getDbItem() instanceof ShellProcedureTarget<?> target)
+                || target.getDialect() != this.getDialect()) {
             return;
         }
         try {
-            ShellDb2ProcedureDesignTab tab = this.getProcedureDesignTab(dbItem, event.procedureName(), event.specificName());
+            ShellDBProcedureDesignTab tab = this.getProcedureDesignTab(target, event.procedureName(), event.specificName());
             if (tab == null) {
-                tab = new ShellDb2ProcedureDesignTab();
-                tab.init((Db2Procedure) event.data(), dbItem);
+                tab = new ShellDBProcedureDesignTab();
+                tab.init((DBProcedure) event.data(), target);
                 this.addTab(tab);
             }
             this.select(tab);
@@ -1172,11 +1180,12 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener, DBD
     @EventSubscribe
     private void onFunctionDropped(ShellDBFunctionDroppedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (!(event.getDbItem() instanceof ShellDb2SchemaTreeItem dbItem)) {
+        if (!(event.getDbItem() instanceof ShellFunctionTarget<?> target)
+                || target.getDialect() != this.getDialect()) {
             return;
         }
         try {
-            ShellDb2FunctionDesignTab tab1 = this.getFunctionDesignTab(dbItem, event.functionName(), event.specificName());
+            ShellDBFunctionDesignTab tab1 = this.getFunctionDesignTab(target, event.functionName(), event.specificName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
@@ -1195,11 +1204,12 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener, DBD
     @EventSubscribe
     private void onProcedureDropped(ShellDBProcedureDroppedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (!(event.getDbItem() instanceof ShellDb2SchemaTreeItem dbItem)) {
+        if (!(event.getDbItem() instanceof ShellProcedureTarget<?> target)
+                || target.getDialect() != this.getDialect()) {
             return;
         }
         try {
-            ShellDb2ProcedureDesignTab tab1 = this.getProcedureDesignTab(dbItem, event.procedureName(), event.specificName());
+            ShellDBProcedureDesignTab tab1 = this.getProcedureDesignTab(target, event.procedureName(), event.specificName());
             if (tab1 != null) {
                 tab1.closeTab();
             }

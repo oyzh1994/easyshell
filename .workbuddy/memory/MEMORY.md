@@ -53,6 +53,7 @@
 - PG 序列“当前值”不能读 `PG_SEQUENCES.LAST_VALUE`：序列未执行 `NEXTVAL` 或刚 `ALTER SEQUENCE ... RESTART WITH` 后它为 NULL；`ShellPostgresqlClient` 直接 `SELECT LAST_VALUE FROM "schema"."sequence"`（不消耗序列），失败再回退原值。
 - PG 序列不支持 `ORDER`；设计页 `shellPostgresqlSequenceDesignTab.fxml` 的“顺序”复选框隐藏，`ShellPostgresqlSequenceDesignTabController` 禁用，不要让用户勾选后保存再被回读重置。
 - 表设计索引校验：PG/Oracle/SQLServer/达梦设计页不展示“索引类型”，对应索引模型覆写 `isInvalid()` 只校验名称与字段，避免新增索引误报“配置不完整”；DB2 原本已如此。
+- 函数/过程设计页 7 方言（MySQL/MariaDB/PG/Oracle/SQLServer/DB2/达梦，H2/SQLite/Mongo 不动）统一到 `tabs/db/routine/ShellDBFunctionDesignTab` 与 `ShellDBProcedureDesignTab`（+ Controller/FXML），契约 `db/routine/ShellFunctionTarget`/`ShellProcedureTarget`/`ShellRoutineTarget`；公共注释 Tab 恒留，高级面板按 `functionAdvancedFxml()`/`procedureAdvancedFxml()` 动态加载且控制器/FXML 放各自 `tabs/<db>/{function,procedure}/`。参数表统一显示 mode，函数下拉只有 IN；charset/collation 仅 MySQL/MariaDB。保存必须写回参数列表、DB2 specificName、PG/SQLServer 的 originalParams/originalReturnParam；PG 输出参数要经 `ShellPostgresqlHelper.normalizeFunctionBody` 去掉默认模板里的 `RETURN 0;`。高级面板 characteristic token 用带下划线写法（`PARALLEL_ENABLE`/`RESULT_CACHE`），生成器按此识别。旧 7 方言设计页 Java/FXML 均原路径全文注释保留。
 
 ## Linux 中文输入（WorkBuddy 沙箱）
 - JavaFX 24+ 走 GTK_IM_MODULE=ibus；容器/沙箱 PID 命名空间看不到宿主 `IBUS_DAEMON_PID` 时，ibus 客户端丢弃 `~/.config/ibus/bus/*-unix-<DISPLAY>` 里的地址，输入框只收拼音。不要靠改 JFX 版本或 `GDK_BACKEND=x11` 解决。

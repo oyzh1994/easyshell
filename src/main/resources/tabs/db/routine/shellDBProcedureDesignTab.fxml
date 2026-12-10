@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.easyshell.fx.db.ShellDBEditor?>
+<?import cn.oyzh.fx.db.ui.DBStatusColumn?>
+<?import cn.oyzh.fx.db.ui.DBStatusTableView?>
+<?import cn.oyzh.fx.gui.svg.glyph.AddSVGGlyph?>
+<?import cn.oyzh.fx.gui.svg.glyph.DeleteSVGGlyph?>
+<?import cn.oyzh.fx.gui.svg.glyph.MoveDownSVGGlyph?>
+<?import cn.oyzh.fx.gui.svg.glyph.MoveUpSVGGlyph?>
+<?import cn.oyzh.fx.gui.svg.glyph.RefreshSVGGlyph?>
+<?import cn.oyzh.fx.gui.svg.glyph.SaveSVGGlyph?>
+<?import cn.oyzh.fx.gui.tabs.RichTabPane?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.tab.FixedTab?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableColumn?>
+<?import cn.oyzh.fx.plus.controls.text.area.FXTextArea?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.HBox?>
+<FXVBox xmlns="http://javafx.com/javafx"
+        xmlns:fx="http://javafx.com/fxml"
+        fx:controller="cn.oyzh.easyshell.tabs.db.routine.ShellDBProcedureDesignTabController" flexWidth="100%"
+        flexHeight="100%">
+    <FXHBox realHeight="25" flexWidth="100%">
+        <SaveSVGGlyph onMousePrimaryClicked="#save">
+            <HBox.margin>
+                <Insets left="10" top="10"/>
+            </HBox.margin>
+        </SaveSVGGlyph>
+        <AddSVGGlyph onMousePrimaryClicked="#addParam" groupId="param" visible="false" managed="false">
+            <HBox.margin>
+                <Insets left="10" top="10"/>
+            </HBox.margin>
+        </AddSVGGlyph>
+        <DeleteSVGGlyph onMousePrimaryClicked="#deleteParam" groupId="param" visible="false" managed="false">
+            <HBox.margin>
+                <Insets left="10" top="10"/>
+            </HBox.margin>
+        </DeleteSVGGlyph>
+        <MoveUpSVGGlyph onMousePrimaryClicked="#moveParamUp" groupId="param" visible="false" managed="false">
+            <HBox.margin>
+                <Insets left="10" top="10"/>
+            </HBox.margin>
+        </MoveUpSVGGlyph>
+        <MoveDownSVGGlyph onMousePrimaryClicked="#moveParamDown" groupId="param" visible="false" managed="false">
+            <HBox.margin>
+                <Insets left="10" top="10"/>
+            </HBox.margin>
+        </MoveDownSVGGlyph>
+        <RefreshSVGGlyph groupId="action3" onMousePrimaryClicked="#refresh"
+                         managedBindVisible="true" visible="false">
+            <HBox.margin>
+                <Insets left="10" top="10"/>
+            </HBox.margin>
+        </RefreshSVGGlyph>
+    </FXHBox>
+    <RichTabPane flexWidth="100%" flexHeight="100% - 25" fx:id="tabPane">
+        <FixedTab text="%base.definition" fx:id="definitionTab"/>
+        <FixedTab text="%base.params" fx:id="paramsTab">
+            <DBStatusTableView fx:id="paramTable" flexHeight="100%" flexWidth="100%">
+                <columns>
+                    <DBStatusColumn/>
+                    <FXTableColumn fx:id="nameColumn" flexWidth="100% - 830" valueName="nameControl" text="%base.paramName"/>
+                    <FXTableColumn fx:id="typeColumn" realWidth="160" valueName="typeControl" text="%base.type" resizable="false"/>
+                    <FXTableColumn fx:id="modeColumn" realWidth="90" valueName="modeControl" text="%base.mode" resizable="false"/>
+                    <FXTableColumn fx:id="sizeColumn" realWidth="80" valueName="sizeControl" text="%base.length" resizable="false"/>
+                    <FXTableColumn fx:id="digitsColumn" realWidth="80" valueName="digitsControl" text="%base.digits" resizable="false"/>
+                    <FXTableColumn fx:id="charsetColumn" realWidth="120" valueName="charsetControl" text="%base.charset" resizable="false"/>
+                    <FXTableColumn fx:id="collationColumn" realWidth="180" valueName="collationControl" text="%base.collation" resizable="false"/>
+                    <FXTableColumn fx:id="valueColumn" realWidth="120" valueName="valueControl" text="%base.value" resizable="false"/>
+                </columns>
+            </DBStatusTableView>
+        </FixedTab>
+        <FixedTab text="%base.comment">
+            <FXVBox flexWidth="100%" flexHeight="100%">
+                <FXTextArea fx:id="comment" flexHeight="100%" flexWidth="100%" tipText="%base.contentTip1"/>
+            </FXVBox>
+        </FixedTab>
+        <FixedTab text="%base.advanced" fx:id="advancedTab">
+            <FXVBox fx:id="advancedBox" flexWidth="100%" flexHeight="100%"/>
+        </FixedTab>
+        <FixedTab text="%base.preview" fx:id="previewTab">
+            <ShellDBEditor fx:id="preview" lineNumbersEnabled="false" editable="false" flexWidth="100%" flexHeight="100%"/>
+        </FixedTab>
+    </RichTabPane>
+</FXVBox>

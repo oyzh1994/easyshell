@@ -1,0 +1,236 @@
+package cn.oyzh.easyshell.db.routine;
+
+import cn.oyzh.easyshell.dameng.generator.function.DamengFunctionAlertSqlGenerator;
+import cn.oyzh.easyshell.dameng.generator.function.DamengFunctionCreateSqlGenerator;
+import cn.oyzh.easyshell.db2.generator.function.Db2FunctionAlertSqlGenerator;
+import cn.oyzh.easyshell.db2.generator.function.Db2FunctionCreateSqlGenerator;
+import cn.oyzh.easyshell.internal.ShellBaseClient;
+import cn.oyzh.easyshell.mariadb.generator.function.MariadbFunctionAlertSqlGenerator;
+import cn.oyzh.easyshell.mariadb.generator.function.MariadbFunctionCreateSqlGenerator;
+import cn.oyzh.easyshell.mysql.generator.function.MysqlFunctionAlertSqlGenerator;
+import cn.oyzh.easyshell.mysql.generator.function.MysqlFunctionCreateSqlGenerator;
+import cn.oyzh.easyshell.oracle.generator.function.OracleFunctionAlertSqlGenerator;
+import cn.oyzh.easyshell.oracle.generator.function.OracleFunctionCreateSqlGenerator;
+import cn.oyzh.easyshell.postgresql.ShellPostgresqlHelper;
+import cn.oyzh.easyshell.postgresql.generator.function.PostgresqlFunctionAlertSqlGenerator;
+import cn.oyzh.easyshell.postgresql.generator.function.PostgresqlFunctionCreateSqlGenerator;
+import cn.oyzh.easyshell.sqlserver.generator.function.SqlServerFunctionAlertSqlGenerator;
+import cn.oyzh.easyshell.sqlserver.generator.function.SqlServerFunctionCreateSqlGenerator;
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.param.DBFunctionAlertParam;
+import cn.oyzh.fx.db.param.DBFunctionCreateParam;
+import cn.oyzh.fx.db.param.DBFunctionSelectParam;
+import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
+import cn.oyzh.fx.db.routine.DBFunction;
+import cn.oyzh.fx.db.routine.DBRoutineParam;
+import cn.oyzh.fx.db.routine.DBRoutineSchema;
+
+import java.util.List;
+
+/**
+ * 函数设计目标契约。
+ * <p>
+ * 统一函数设计页通过本接口完成函数查询/创建/修改、方言定义编辑器与 SQL 预览分派，
+ * 方言作用域节点实现本接口即可复用统一页面。
+ *
+ * @author oyzh
+ * @since 2026-12-11
+ */
+public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> extends ShellRoutineTarget {
+
+    /**
+     * 获取客户端
+     *
+     * @return 客户端
+     */
+    C client();
+
+    /**
+     * 新建方言函数对象
+     *
+     * @return 函数对象
+     */
+    DBFunction newFunction();
+
+    /**
+     * 新建函数的默认定义模板
+     *
+     * @return 方言默认函数体
+     */
+    default String newFunctionDefinition() {
+        return switch (this.getDialect()) {
+            case MYSQL, MARIADB -> """
+                    BEGIN
+                        #Routine body goes here...
+
+                        RETURN 0;
+                    END
+                    """;
+            case POSTGRESQL, ORACLE, SQLSERVER, DB2, DAMENG -> """
+                    BEGIN
+                        -- Routine body goes here...
+
+                        RETURN 0;
+                    END;
+                    """;
+            default -> "";
+        };
+    }
+
+    /**
+     * 方言函数高级面板 FXML 路径，{@code null} 表示无高级特性
+     *
+     * @return FXML 路径
+     */
+    default String functionAdvancedFxml() {
+        return null;
+    }
+
+    /**
+     * 获取函数分组树节点（新建成功后挂树用）
+     *
+     * @return 函数分组节点
+     */
+    ShellDBFunctionsTreeItem<?> getFunctionTypeChild();
+
+    /**
+     * 读取函数返回值参数
+     *
+     * @param function 函数对象
+     * @return 返回值参数，可能为 null
+     */
+    DBRoutineParam getReturnParam(DBFunction function);
+
+    /**
+     * 写入函数返回值参数
+     *
+     * @param function    函数对象
+     * @param returnParam 返回值参数
+     */
+    void setReturnParam(DBFunction function, DBRoutineParam returnParam);
+
+    /**
+     * 查询函数
+     *
+     * @param functionName 函数名称
+     * @param <F>          函数类型
+     * @return 函数对象
+     */
+    default <F extends DBFunction> F designSelectFunction(String functionName) {
+        return this.designSelectFunction(functionName, null);
+    }
+
+    /**
+     * 查询函数（DB2 同名重载按 specificName 精确定位）
+     *
+     * @param functionName 函数名称
+     * @param specificName 具体名称，允许为 null
+     * @param <F>          函数类型
+     * @return 函数对象
+     */
+    @SuppressWarnings("unchecked")
+    default <F extends DBFunction> F designSelectFunction(String functionName, String specificName) {
+        DBFunctionSelectParam param = this.client().functionParam(this.dbName(), this.schema(), functionName);
+        if (param != null && StringUtil.isNotBlank(specificName)) {
+            param.setSpecificName(specificName);
+        }
+        return (F) this.client().selectFunction(param);
+    }
+
+    /**
+     * 复制修改前的函数签名快照，供 PG/SQLServer 判断是否需要重建函数
+     *
+     * @param function 待保存函数
+     * @param original 原始函数
+     */
+    default void applyOriginalFunctionParams(DBFunction function, DBFunction original) {
+        if (function == null || original == null) {
+            return;
+        }
+        ShellRoutineTarget.writeProperty(function, "setOriginalParams", ShellRoutineTarget.readProperty(original, "getParams"));
+        ShellRoutineTarget.writeProperty(function, "setOriginalReturnParam", ShellRoutineTarget.readProperty(original, "getReturnParam"));
+    }
+
+    /**
+     * 保存前规范化函数定义，承载方言特有修正
+     *
+     * @param function   待保存函数（参数列表需已写入）
+     * @param definition 编辑器定义
+     * @return 规范化后的定义
+     */
+    default String normalizeFunctionDefinition(DBFunction function, String definition) {
+        if (this.getDialect() != DBDialect.POSTGRESQL) {
+            return definition;
+        }
+        List<DBRoutineParam> params = function instanceof DBRoutineSchema rs ? this.routineParams(rs) : null;
+        boolean hasOutputParam = params != null && params.stream()
+                .anyMatch(param -> !param.isDeleted() && StringUtil.containsIgnoreCase(param.getMode(), "OUT"));
+        return ShellPostgresqlHelper.normalizeFunctionBody(definition, hasOutputParam);
+    }
+
+    /**
+     * 创建函数
+     *
+     * @param function 函数对象
+     * @param <F>      函数类型
+     */
+    default <F extends DBFunction> void designCreateFunction(F function) {
+        DBFunctionCreateParam<F> param = new DBFunctionCreateParam<>(this.dbName(), this.schema());
+        param.setFunction(function);
+        this.client().applyScope(param, this.dbName(), this.schema());
+        this.client().createFunction(param);
+    }
+
+    /**
+     * 修改函数
+     *
+     * @param function 函数对象
+     * @param <F>      函数类型
+     */
+    default <F extends DBFunction> void designAlertFunction(F function) {
+        DBFunctionAlertParam<F> param = new DBFunctionAlertParam<>(this.dbName(), this.schema());
+        param.setFunction(function);
+        this.client().applyScope(param, this.dbName(), this.schema());
+        this.client().alertFunction(param);
+    }
+
+    /**
+     * 生成创建预览 SQL
+     *
+     * @param param 创建参数
+     * @return SQL
+     */
+    default String createFunctionSql(DBFunctionCreateParam<?> param) {
+        return switch (this.getDialect()) {
+            case MYSQL -> MysqlFunctionCreateSqlGenerator.generateSqlSingle(param);
+            case MARIADB -> MariadbFunctionCreateSqlGenerator.generateSqlSingle(param);
+            case POSTGRESQL -> PostgresqlFunctionCreateSqlGenerator.generateSqlSingle(param);
+            case ORACLE -> OracleFunctionCreateSqlGenerator.generateSqlSingle(param);
+            case SQLSERVER -> SqlServerFunctionCreateSqlGenerator.generateSqlSingle(param);
+            case DB2 -> Db2FunctionCreateSqlGenerator.generateSqlSingle(param);
+            case DAMENG -> DamengFunctionCreateSqlGenerator.generateSqlSingle(param);
+            default -> throw new UnsupportedOperationException("Function create preview is not supported by " + this.getDialect());
+        };
+    }
+
+    /**
+     * 生成修改预览 SQL
+     *
+     * @param param 修改参数
+     * @return SQL
+     */
+    default String alertFunctionSql(DBFunctionAlertParam<?> param) {
+        return switch (this.getDialect()) {
+            case MYSQL -> MysqlFunctionAlertSqlGenerator.generateSqlSingle(param);
+            case MARIADB -> MariadbFunctionAlertSqlGenerator.generateSqlSingle(param);
+            case POSTGRESQL -> PostgresqlFunctionAlertSqlGenerator.generateSqlSingle(param);
+            case ORACLE -> OracleFunctionAlertSqlGenerator.generateSqlSingle(param);
+            case SQLSERVER -> SqlServerFunctionAlertSqlGenerator.generateSqlSingle(param);
+            case DB2 -> Db2FunctionAlertSqlGenerator.generateSqlSingle(param);
+            case DAMENG -> DamengFunctionAlertSqlGenerator.generateSqlSingle(param);
+            default -> throw new UnsupportedOperationException("Function alert preview is not supported by " + this.getDialect());
+        };
+    }
+}

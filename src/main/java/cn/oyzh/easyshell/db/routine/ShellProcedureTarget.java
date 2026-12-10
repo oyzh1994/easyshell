@@ -1,0 +1,182 @@
+package cn.oyzh.easyshell.db.routine;
+
+import cn.oyzh.easyshell.dameng.generator.procedure.DamengProcedureAlertSqlGenerator;
+import cn.oyzh.easyshell.dameng.generator.procedure.DamengProcedureCreateSqlGenerator;
+import cn.oyzh.easyshell.db2.generator.procedure.Db2ProcedureAlertSqlGenerator;
+import cn.oyzh.easyshell.db2.generator.procedure.Db2ProcedureCreateSqlGenerator;
+import cn.oyzh.easyshell.internal.ShellBaseClient;
+import cn.oyzh.easyshell.mariadb.generator.procedure.MariadbProcedureAlertSqlGenerator;
+import cn.oyzh.easyshell.mariadb.generator.procedure.MariadbProcedureCreateSqlGenerator;
+import cn.oyzh.easyshell.mysql.generator.procedure.MysqlProcedureAlertSqlGenerator;
+import cn.oyzh.easyshell.mysql.generator.procedure.MysqlProcedureCreateSqlGenerator;
+import cn.oyzh.easyshell.oracle.generator.procedure.OracleProcedureAlertSqlGenerator;
+import cn.oyzh.easyshell.oracle.generator.procedure.OracleProcedureCreateSqlGenerator;
+import cn.oyzh.easyshell.postgresql.generator.procedure.PostgresqlProcedureAlertSqlGenerator;
+import cn.oyzh.easyshell.postgresql.generator.procedure.PostgresqlProcedureCreateSqlGenerator;
+import cn.oyzh.easyshell.sqlserver.generator.procedure.SqlServerProcedureAlertSqlGenerator;
+import cn.oyzh.easyshell.sqlserver.generator.procedure.SqlServerProcedureCreateSqlGenerator;
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.fx.db.param.DBProcedureAlertParam;
+import cn.oyzh.fx.db.param.DBProcedureCreateParam;
+import cn.oyzh.fx.db.param.DBProcedureSelectParam;
+import cn.oyzh.fx.db.routine.DBProcedure;
+import cn.oyzh.fx.gui.tree.view.RichTreeItem;
+
+/**
+ * 存储过程设计目标契约。
+ * <p>
+ * 统一过程设计页通过本接口完成过程查询/创建/修改、方言定义编辑器与 SQL 预览分派，
+ * 方言作用域节点实现本接口即可复用统一页面。
+ *
+ * @author oyzh
+ * @since 2026-12-11
+ */
+public interface ShellProcedureTarget<C extends ShellBaseClient & DBClient> extends ShellRoutineTarget {
+
+    /**
+     * 获取客户端
+     *
+     * @return 客户端
+     */
+    C client();
+
+    /**
+     * 新建方言过程对象
+     *
+     * @return 过程对象
+     */
+    DBProcedure newProcedure();
+
+    /**
+     * 新建过程的默认定义模板
+     *
+     * @return 方言默认过程体
+     */
+    default String newProcedureDefinition() {
+        return switch (this.getDialect()) {
+            case MYSQL, MARIADB -> """
+                    BEGIN
+                        #Routine body goes here...
+
+                    END
+                    """;
+            case POSTGRESQL, ORACLE, SQLSERVER, DB2, DAMENG -> """
+                    BEGIN
+                        -- Routine body goes here...
+
+                        RETURN;
+                    END;
+                    """;
+            default -> "";
+        };
+    }
+
+    /**
+     * 方言过程高级面板 FXML 路径，{@code null} 表示无高级特性
+     *
+     * @return FXML 路径
+     */
+    default String procedureAdvancedFxml() {
+        return null;
+    }
+
+    /**
+     * 获取过程分组树节点（新建成功后挂树用）
+     *
+     * @return 过程分组节点
+     */
+    RichTreeItem<?> getProcedureTypeChild();
+
+    /**
+     * 查询存储过程
+     *
+     * @param procedureName 过程名称
+     * @param <P>           过程类型
+     * @return 过程对象
+     */
+    default <P extends DBProcedure> P designSelectProcedure(String procedureName) {
+        return this.designSelectProcedure(procedureName, null);
+    }
+
+    /**
+     * 查询存储过程（DB2 同名重载按 SPECIFICNAME 精确定位）
+     *
+     * @param procedureName 过程名称
+     * @param specificName  具体名称，允许为 null
+     * @param <P>           过程类型
+     * @return 过程对象
+     */
+    @SuppressWarnings("unchecked")
+    default <P extends DBProcedure> P designSelectProcedure(String procedureName, String specificName) {
+        DBProcedureSelectParam param = this.client().procedureParam(this.dbName(), this.schema(), procedureName);
+        if (param != null && StringUtil.isNotBlank(specificName)) {
+            param.setSpecificName(specificName);
+        }
+        return (P) this.client().selectProcedure(param);
+    }
+
+    /**
+     * 创建存储过程
+     *
+     * @param procedure 过程对象
+     * @param <P>       过程类型
+     */
+    default <P extends DBProcedure> void designCreateProcedure(P procedure) {
+        DBProcedureCreateParam<P> param = new DBProcedureCreateParam<>(this.dbName(), this.schema());
+        param.setProcedure(procedure);
+        this.client().applyScope(param, this.dbName(), this.schema());
+        this.client().createProcedure(param);
+    }
+
+    /**
+     * 修改存储过程
+     *
+     * @param procedure 过程对象
+     * @param <P>       过程类型
+     */
+    default <P extends DBProcedure> void designAlertProcedure(P procedure) {
+        DBProcedureAlertParam<P> param = new DBProcedureAlertParam<>(this.dbName(), this.schema());
+        param.setProcedure(procedure);
+        this.client().applyScope(param, this.dbName(), this.schema());
+        this.client().alertProcedure(param);
+    }
+
+    /**
+     * 生成创建预览 SQL
+     *
+     * @param param 创建参数
+     * @return SQL
+     */
+    default String createProcedureSql(DBProcedureCreateParam<?> param) {
+        return switch (this.getDialect()) {
+            case MYSQL -> MysqlProcedureCreateSqlGenerator.generateSqlSingle(param);
+            case MARIADB -> MariadbProcedureCreateSqlGenerator.generateSqlSingle(param);
+            case POSTGRESQL -> PostgresqlProcedureCreateSqlGenerator.generateSqlSingle(param);
+            case ORACLE -> OracleProcedureCreateSqlGenerator.generateSqlSingle(param);
+            case SQLSERVER -> SqlServerProcedureCreateSqlGenerator.generateSqlSingle(param);
+            case DB2 -> Db2ProcedureCreateSqlGenerator.generateSqlSingle(param);
+            case DAMENG -> DamengProcedureCreateSqlGenerator.generateSqlSingle(param);
+            default -> throw new UnsupportedOperationException("Procedure create preview is not supported by " + this.getDialect());
+        };
+    }
+
+    /**
+     * 生成修改预览 SQL
+     *
+     * @param param 修改参数
+     * @return SQL
+     */
+    default String alertProcedureSql(DBProcedureAlertParam<?> param) {
+        return switch (this.getDialect()) {
+            case MYSQL -> MysqlProcedureAlertSqlGenerator.generateSqlSingle(param);
+            case MARIADB -> MariadbProcedureAlertSqlGenerator.generateSqlSingle(param);
+            case POSTGRESQL -> PostgresqlProcedureAlertSqlGenerator.generateSqlSingle(param);
+            case ORACLE -> OracleProcedureAlertSqlGenerator.generateSqlSingle(param);
+            case SQLSERVER -> SqlServerProcedureAlertSqlGenerator.generateSqlSingle(param);
+            case DB2 -> Db2ProcedureAlertSqlGenerator.generateSqlSingle(param);
+            case DAMENG -> DamengProcedureAlertSqlGenerator.generateSqlSingle(param);
+            default -> throw new UnsupportedOperationException("Procedure alert preview is not supported by " + this.getDialect());
+        };
+    }
+}

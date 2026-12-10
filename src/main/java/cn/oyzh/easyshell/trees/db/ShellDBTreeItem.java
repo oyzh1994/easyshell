@@ -1,6 +1,9 @@
 package cn.oyzh.easyshell.trees.db;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.routine.ShellFunctionTarget;
+import cn.oyzh.easyshell.db.routine.ShellProcedureTarget;
+import cn.oyzh.easyshell.db.routine.ShellRoutineTarget;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.group.ShellDBEventsTreeItem;
@@ -17,7 +20,15 @@ import cn.oyzh.easyshell.trees.db.object.ShellDBIndexTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBIndexesTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTriggersTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTypesTreeItem;
+import cn.oyzh.easyshell.dameng.object.DamengRoutineParam;
+import cn.oyzh.easyshell.db2.object.Db2RoutineParam;
+import cn.oyzh.easyshell.mariadb.object.MariadbRoutineParam;
+import cn.oyzh.easyshell.mysql.object.MysqlRoutineParam;
+import cn.oyzh.easyshell.oracle.object.OracleRoutineParam;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlRoutineParam;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerRoutineParam;
 import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.fx.db.routine.DBRoutineParam;
 import cn.oyzh.fx.db.routine.DBProcedure;
 import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.fx.db.sequence.DBSequence;
@@ -55,7 +66,7 @@ import java.util.function.Function;
  * @author oyzh
  * @since 2026-12-02
  */
-public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends ShellBaseClient & DBClient> extends RichTreeItem<V> implements DBDialectObject {
+public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends ShellBaseClient & DBClient> extends RichTreeItem<V> implements DBDialectObject, ShellFunctionTarget<C>, ShellProcedureTarget<C> {
 
     /**
      * 构造数据库树节点
@@ -434,6 +445,116 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
      */
     public DBProcedure newProcedure() {
         return null;
+    }
+
+    /**
+     * 创建方言例程参数对象
+     */
+    @Override
+    public DBRoutineParam newRoutineParam(boolean functionParam) {
+        return switch (this.getDialect()) {
+            case MYSQL -> new MysqlRoutineParam();
+            case MARIADB -> new MariadbRoutineParam();
+            case POSTGRESQL -> new PostgresqlRoutineParam();
+            case ORACLE -> new OracleRoutineParam();
+            case SQLSERVER -> new SqlServerRoutineParam();
+            case DB2 -> new Db2RoutineParam();
+            case DAMENG -> new DamengRoutineParam();
+            default -> throw new UnsupportedOperationException("Routine param not supported by " + this.getDialect());
+        };
+    }
+
+    /**
+     * 初始化方言例程参数（函数参数标志与客户端绑定）
+     */
+    @Override
+    public void initRoutineParam(DBRoutineParam param, boolean functionParam) {
+        if (param instanceof MysqlRoutineParam p) {
+            p.setFunctionParam(functionParam);
+            p.setDbClient((cn.oyzh.easyshell.mysql.ShellMysqlClient) this.client());
+        } else if (param instanceof MariadbRoutineParam p) {
+            p.setFunctionParam(functionParam);
+            p.setDbClient((cn.oyzh.easyshell.mariadb.ShellMariadbClient) this.client());
+        } else if (param instanceof SqlServerRoutineParam p) {
+            p.setFunctionParam(functionParam);
+            p.setDbClient((cn.oyzh.easyshell.sqlserver.ShellSqlServerClient) this.client());
+        } else if (param instanceof Db2RoutineParam p) {
+            p.setFunctionParam(functionParam);
+            p.setDbClient((cn.oyzh.easyshell.db2.ShellDb2Client) this.client());
+        } else if (param instanceof PostgresqlRoutineParam p) {
+            p.setDbClient((cn.oyzh.easyshell.postgresql.ShellPostgresqlClient) this.client());
+        } else if (param instanceof OracleRoutineParam p) {
+            p.setDbClient((cn.oyzh.easyshell.oracle.ShellOracleClient) this.client());
+        } else if (param instanceof DamengRoutineParam p) {
+            p.setDbClient((cn.oyzh.easyshell.dameng.ShellDamengClient) this.client());
+        }
+    }
+
+    /**
+     * 读取函数返回值参数（反射访问方言函数模型的 getReturnParam）
+     */
+    @Override
+    public DBRoutineParam getReturnParam(DBFunction function) {
+        try {
+            Object value = function.getClass().getMethod("getReturnParam").invoke(function);
+            return value instanceof DBRoutineParam p ? p : null;
+        } catch (Exception ex) {
+            return null;
+        }
+    }
+
+    /**
+     * 写入函数返回值参数（反射访问方言函数模型的 setReturnParam）
+     */
+    @Override
+    public void setReturnParam(DBFunction function, DBRoutineParam returnParam) {
+        try {
+            java.lang.reflect.Method method = null;
+            for (java.lang.reflect.Method m : function.getClass().getMethods()) {
+                if (m.getName().equals("setReturnParam") && m.getParameterCount() == 1) {
+                    method = m;
+                    break;
+                }
+            }
+            if (method != null) {
+                method.invoke(function, returnParam);
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    /**
+     * 方言函数高级面板路径（无高级特性的方言返回 null）
+     */
+    @Override
+    public String functionAdvancedFxml() {
+        return switch (this.getDialect()) {
+            case MYSQL -> "/tabs/mysql/function/shellMysqlFunctionAdvanced.fxml";
+            case MARIADB -> "/tabs/mariadb/function/shellMariadbFunctionAdvanced.fxml";
+            case POSTGRESQL -> "/tabs/postgresql/function/shellPostgresqlFunctionAdvanced.fxml";
+            case ORACLE -> "/tabs/oracle/function/shellOracleFunctionAdvanced.fxml";
+            case SQLSERVER -> "/tabs/sqlserver/function/shellSqlServerFunctionAdvanced.fxml";
+            case DB2 -> "/tabs/db2/function/shellDb2FunctionAdvanced.fxml";
+            case DAMENG -> "/tabs/dameng/function/shellDamengFunctionAdvanced.fxml";
+            default -> null;
+        };
+    }
+
+    /**
+     * 方言过程高级面板路径（无高级特性的方言返回 null）
+     */
+    @Override
+    public String procedureAdvancedFxml() {
+        return switch (this.getDialect()) {
+            case MYSQL -> "/tabs/mysql/procedure/shellMysqlProcedureAdvanced.fxml";
+            case MARIADB -> "/tabs/mariadb/procedure/shellMariadbProcedureAdvanced.fxml";
+            case POSTGRESQL -> "/tabs/postgresql/procedure/shellPostgresqlProcedureAdvanced.fxml";
+            case ORACLE -> "/tabs/oracle/procedure/shellOracleProcedureAdvanced.fxml";
+            case SQLSERVER -> "/tabs/sqlserver/procedure/shellSqlServerProcedureAdvanced.fxml";
+            case DB2 -> "/tabs/db2/procedure/shellDb2ProcedureAdvanced.fxml";
+            case DAMENG -> "/tabs/dameng/procedure/shellDamengProcedureAdvanced.fxml";
+            default -> null;
+        };
     }
 
     /**

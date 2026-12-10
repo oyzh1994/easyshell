@@ -58,10 +58,14 @@ import cn.oyzh.easyshell.event.db.view.ShellDBViewRenamedEvent;
 import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryUtil;
 import cn.oyzh.easyshell.db.record.ShellRecordTargets;
 import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTab;
-import cn.oyzh.easyshell.tabs.sqlserver.function.ShellSqlServerFunctionDesignTab;
+import cn.oyzh.fx.db.routine.DBFunction;
+import cn.oyzh.fx.db.routine.DBProcedure;
+import cn.oyzh.easyshell.db.routine.ShellFunctionTarget;
+import cn.oyzh.easyshell.db.routine.ShellProcedureTarget;
+import cn.oyzh.easyshell.tabs.db.routine.ShellDBFunctionDesignTab;
 import cn.oyzh.easyshell.tabs.db.ShellDBIndexDesignTab;
 import cn.oyzh.easyshell.tabs.sqlserver.home.ShellSqlServerHomeTab;
-import cn.oyzh.easyshell.tabs.sqlserver.procedure.ShellSqlServerProcedureDesignTab;
+import cn.oyzh.easyshell.tabs.db.routine.ShellDBProcedureDesignTab;
 import cn.oyzh.easyshell.db.query.ShellQueryTargets;
 import cn.oyzh.easyshell.tabs.db.query.ShellDBQueryMainTab;
 import cn.oyzh.easyshell.tabs.db.ShellDBSequenceDesignTab;
@@ -195,9 +199,10 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
      * @param functionName 函数名称
      * @return 结果
      */
-    private ShellSqlServerFunctionDesignTab getFunctionDesignTab(ShellSqlServerSchemaTreeItem dbItem, String functionName) {
+    private ShellDBFunctionDesignTab getFunctionDesignTab(ShellFunctionTarget<?> target, String functionName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellSqlServerFunctionDesignTab tab1 && tab1.dbItem() == dbItem && StringUtil.equals(functionName, tab1.functionName())) {
+            if (tab instanceof ShellDBFunctionDesignTab tab1 && tab1.target() == target
+                    && StringUtil.equals(functionName, tab1.functionName())) {
                 return tab1;
             }
         }
@@ -211,9 +216,10 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
      * @param procedureName 过程名称
      * @return 结果
      */
-    private ShellSqlServerProcedureDesignTab getProcedureDesignTab(ShellSqlServerSchemaTreeItem dbItem, String procedureName) {
+    private ShellDBProcedureDesignTab getProcedureDesignTab(ShellProcedureTarget<?> target, String procedureName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellSqlServerProcedureDesignTab tab1 && tab1.dbItem() == dbItem && StringUtil.equals(procedureName, tab1.procedureName())) {
+            if (tab instanceof ShellDBProcedureDesignTab tab1 && tab1.target() == target
+                    && StringUtil.equals(procedureName, tab1.procedureName())) {
                 return tab1;
             }
         }
@@ -585,11 +591,12 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
     @EventSubscribe
     private void onFunctionRenamed(ShellDBFunctionRenamedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (!(event.getDbItem() instanceof ShellSqlServerSchemaTreeItem dbItem)) {
+        if (!(event.getDbItem() instanceof ShellFunctionTarget<?> target)
+                || target.getDialect() != this.getDialect()) {
             return;
         }
         try {
-            ShellSqlServerFunctionDesignTab tab = this.getFunctionDesignTab(dbItem, event.functionName());
+            ShellDBFunctionDesignTab tab = this.getFunctionDesignTab(target, event.functionName());
             if (tab != null) {
                 tab.closeTab();
             }
@@ -608,11 +615,12 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
     @EventSubscribe
     private void onProcedureRenamed(ShellDBProcedureRenamedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (!(event.getDbItem() instanceof ShellSqlServerSchemaTreeItem dbItem)) {
+        if (!(event.getDbItem() instanceof ShellProcedureTarget<?> target)
+                || target.getDialect() != this.getDialect()) {
             return;
         }
         try {
-            ShellSqlServerProcedureDesignTab tab = this.getProcedureDesignTab(dbItem, event.procedureName());
+            ShellDBProcedureDesignTab tab = this.getProcedureDesignTab(target, event.procedureName());
             if (tab != null) {
                 tab.closeTab();
             }
@@ -669,14 +677,15 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
     @EventSubscribe
     private void onFunctionDesign(ShellDBFunctionDesignEvent event) {
         // 仅处理当前数据库类型的事件
-        if (!(event.getDbItem() instanceof ShellSqlServerSchemaTreeItem dbItem)) {
+        if (!(event.getDbItem() instanceof ShellFunctionTarget<?> target)
+                || target.getDialect() != this.getDialect()) {
             return;
         }
         try {
-            ShellSqlServerFunctionDesignTab tab = this.getFunctionDesignTab(dbItem, event.functionName());
+            ShellDBFunctionDesignTab tab = this.getFunctionDesignTab(target, event.functionName());
             if (tab == null) {
-                tab = new ShellSqlServerFunctionDesignTab();
-                tab.init((SqlServerFunction) event.data(), dbItem);
+                tab = new ShellDBFunctionDesignTab();
+                tab.init((DBFunction) event.data(), target);
                 this.addTab(tab);
             }
             this.select(tab);
@@ -693,14 +702,15 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
     @EventSubscribe
     private void onProcedureDesign(ShellDBProcedureDesignEvent event) {
         // 仅处理当前数据库类型的事件
-        if (!(event.getDbItem() instanceof ShellSqlServerSchemaTreeItem dbItem)) {
+        if (!(event.getDbItem() instanceof ShellProcedureTarget<?> target)
+                || target.getDialect() != this.getDialect()) {
             return;
         }
         try {
-            ShellSqlServerProcedureDesignTab tab = this.getProcedureDesignTab(dbItem, event.procedureName());
+            ShellDBProcedureDesignTab tab = this.getProcedureDesignTab(target, event.procedureName());
             if (tab == null) {
-                tab = new ShellSqlServerProcedureDesignTab();
-                tab.init((SqlServerProcedure) event.data(), dbItem);
+                tab = new ShellDBProcedureDesignTab();
+                tab.init((DBProcedure) event.data(), target);
                 this.addTab(tab);
             }
             this.select(tab);
@@ -1168,11 +1178,12 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
     @EventSubscribe
     private void onFunctionDropped(ShellDBFunctionDroppedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (!(event.getDbItem() instanceof ShellSqlServerSchemaTreeItem dbItem)) {
+        if (!(event.getDbItem() instanceof ShellFunctionTarget<?> target)
+                || target.getDialect() != this.getDialect()) {
             return;
         }
         try {
-            ShellSqlServerFunctionDesignTab tab1 = this.getFunctionDesignTab(dbItem, event.functionName());
+            ShellDBFunctionDesignTab tab1 = this.getFunctionDesignTab(target, event.functionName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
@@ -1191,11 +1202,12 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
     @EventSubscribe
     private void onProcedureDropped(ShellDBProcedureDroppedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (!(event.getDbItem() instanceof ShellSqlServerSchemaTreeItem dbItem)) {
+        if (!(event.getDbItem() instanceof ShellProcedureTarget<?> target)
+                || target.getDialect() != this.getDialect()) {
             return;
         }
         try {
-            ShellSqlServerProcedureDesignTab tab1 = this.getProcedureDesignTab(dbItem, event.procedureName());
+            ShellDBProcedureDesignTab tab1 = this.getProcedureDesignTab(target, event.procedureName());
             if (tab1 != null) {
                 tab1.closeTab();
             }

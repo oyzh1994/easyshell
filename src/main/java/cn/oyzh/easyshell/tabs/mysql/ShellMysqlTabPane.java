@@ -60,9 +60,13 @@ import cn.oyzh.easyshell.tabs.db.terminal.ShellDBTerminalTab;
 import cn.oyzh.easyshell.tabs.db.ShellDBTriggerDesignTab;
 import cn.oyzh.easyshell.tabs.db.view.ShellDBViewDesignTab;
 import cn.oyzh.easyshell.tabs.mysql.event.ShellMysqlEventDesignTab;
-import cn.oyzh.easyshell.tabs.mysql.function.ShellMysqlFunctionDesignTab;
+import cn.oyzh.fx.db.routine.DBFunction;
+import cn.oyzh.fx.db.routine.DBProcedure;
+import cn.oyzh.easyshell.tabs.db.routine.ShellDBFunctionDesignTab;
+import cn.oyzh.easyshell.db.routine.ShellFunctionTarget;
+import cn.oyzh.easyshell.db.routine.ShellProcedureTarget;
 import cn.oyzh.easyshell.tabs.mysql.home.ShellMysqlHomeTab;
-import cn.oyzh.easyshell.tabs.mysql.procedure.ShellMysqlProcedureDesignTab;
+import cn.oyzh.easyshell.tabs.db.routine.ShellDBProcedureDesignTab;
 import cn.oyzh.easyshell.tabs.mysql.table.ShellMysqlTableDesignTab;
 import cn.oyzh.easyshell.trees.db.object.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
@@ -204,9 +208,10 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
      * @param functionName 函数名称
      * @return 结果
      */
-    private ShellMysqlFunctionDesignTab getFunctionDesignTab(ShellMysqlDatabaseTreeItem dbItem, String functionName) {
+    private ShellDBFunctionDesignTab getFunctionDesignTab(ShellFunctionTarget<?> target, String functionName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellMysqlFunctionDesignTab tab1 && tab1.dbItem() == dbItem && StringUtil.equals(functionName, tab1.functionName())) {
+            if (tab instanceof ShellDBFunctionDesignTab tab1 && tab1.target() == target
+                    && StringUtil.equals(functionName, tab1.functionName())) {
                 return tab1;
             }
         }
@@ -220,9 +225,10 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
      * @param procedureName 过程名称
      * @return 结果
      */
-    private ShellMysqlProcedureDesignTab getProcedureDesignTab(ShellMysqlDatabaseTreeItem dbItem, String procedureName) {
+    private ShellDBProcedureDesignTab getProcedureDesignTab(ShellProcedureTarget<?> target, String procedureName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellMysqlProcedureDesignTab tab1 && tab1.dbItem() == dbItem && StringUtil.equals(procedureName, tab1.procedureName())) {
+            if (tab instanceof ShellDBProcedureDesignTab tab1 && tab1.target() == target
+                    && StringUtil.equals(procedureName, tab1.procedureName())) {
                 return tab1;
             }
         }
@@ -600,11 +606,12 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
     @EventSubscribe
     private void onFunctionRenamed(ShellDBFunctionRenamedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (!(event.getDbItem() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
+        if (!(event.getDbItem() instanceof ShellFunctionTarget<?> target)
+                || target.getDialect() != this.getDialect()) {
             return;
         }
         try {
-            ShellMysqlFunctionDesignTab tab = this.getFunctionDesignTab(dbItem, event.functionName());
+            ShellDBFunctionDesignTab tab = this.getFunctionDesignTab(target, event.functionName());
             if (tab != null) {
                 tab.closeTab();
             }
@@ -623,11 +630,12 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
     @EventSubscribe
     private void onProcedureRenamed(ShellDBProcedureRenamedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (!(event.getDbItem() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
+        if (!(event.getDbItem() instanceof ShellProcedureTarget<?> target)
+                || target.getDialect() != this.getDialect()) {
             return;
         }
         try {
-            ShellMysqlProcedureDesignTab tab = this.getProcedureDesignTab(dbItem, event.procedureName());
+            ShellDBProcedureDesignTab tab = this.getProcedureDesignTab(target, event.procedureName());
             if (tab != null) {
                 tab.closeTab();
             }
@@ -682,14 +690,15 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
     @EventSubscribe
     private void onFunctionDesign(ShellDBFunctionDesignEvent event) {
         // 仅处理当前数据库类型的事件
-        if (!(event.getDbItem() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
+        if (!(event.getDbItem() instanceof ShellFunctionTarget<?> target)
+                || target.getDialect() != this.getDialect()) {
             return;
         }
         try {
-            ShellMysqlFunctionDesignTab tab = this.getFunctionDesignTab(dbItem, event.functionName());
+            ShellDBFunctionDesignTab tab = this.getFunctionDesignTab(target, event.functionName());
             if (tab == null) {
-                tab = new ShellMysqlFunctionDesignTab();
-                tab.init((MysqlFunction) event.data(), dbItem);
+                tab = new ShellDBFunctionDesignTab();
+                tab.init((DBFunction) event.data(), target);
                 this.addTab(tab);
             }
             this.select(tab);
@@ -706,14 +715,15 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
     @EventSubscribe
     private void onProcedureDesign(ShellDBProcedureDesignEvent event) {
         // 仅处理当前数据库类型的事件
-        if (!(event.getDbItem() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
+        if (!(event.getDbItem() instanceof ShellProcedureTarget<?> target)
+                || target.getDialect() != this.getDialect()) {
             return;
         }
         try {
-            ShellMysqlProcedureDesignTab tab = this.getProcedureDesignTab(dbItem, event.procedureName());
+            ShellDBProcedureDesignTab tab = this.getProcedureDesignTab(target, event.procedureName());
             if (tab == null) {
-                tab = new ShellMysqlProcedureDesignTab();
-                tab.init((MysqlProcedure) event.data(), dbItem);
+                tab = new ShellDBProcedureDesignTab();
+                tab.init((DBProcedure) event.data(), target);
                 this.addTab(tab);
             }
             this.select(tab);
@@ -1123,11 +1133,12 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
     @EventSubscribe
     private void onFunctionDropped(ShellDBFunctionDroppedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (!(event.getDbItem() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
+        if (!(event.getDbItem() instanceof ShellFunctionTarget<?> target)
+                || target.getDialect() != this.getDialect()) {
             return;
         }
         try {
-            ShellMysqlFunctionDesignTab tab1 = this.getFunctionDesignTab(dbItem, event.functionName());
+            ShellDBFunctionDesignTab tab1 = this.getFunctionDesignTab(target, event.functionName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
@@ -1146,11 +1157,12 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
     @EventSubscribe
     private void onProcedureDropped(ShellDBProcedureDroppedEvent event) {
         // 仅处理当前数据库类型的事件
-        if (!(event.getDbItem() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
+        if (!(event.getDbItem() instanceof ShellProcedureTarget<?> target)
+                || target.getDialect() != this.getDialect()) {
             return;
         }
         try {
-            ShellMysqlProcedureDesignTab tab1 = this.getProcedureDesignTab(dbItem, event.procedureName());
+            ShellDBProcedureDesignTab tab1 = this.getProcedureDesignTab(target, event.procedureName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
