@@ -4,7 +4,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
-import cn.oyzh.easyshell.fx.db.record.ShellDBAoutoIncrementTypeComboBox;
+import cn.oyzh.easyshell.fx.db.record.ShellDBAutoIncrementTypeComboBox;
 import cn.oyzh.easyshell.fx.db.ShellDBColumnKindComboBox;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.fx.db.table.ShellDBDefaultValueTextFiled;
@@ -84,7 +84,7 @@ public class ShellPostgresqlTableColumnExtraController extends SubTabController 
      * 自动递增类型
      */
     @FXML
-    private ShellDBAoutoIncrementTypeComboBox autoIncrementType;
+    private ShellDBAutoIncrementTypeComboBox autoIncrementType;
 
     /**
      * 无符号组件

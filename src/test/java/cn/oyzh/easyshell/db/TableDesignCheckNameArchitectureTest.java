@@ -9,7 +9,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Stream;
 
 import static org.junit.Assert.assertTrue;
 
@@ -26,21 +25,16 @@ import static org.junit.Assert.assertTrue;
 public class TableDesignCheckNameArchitectureTest {
 
     /**
-     * 表设计页所在目录（按方言分目录）
+     * 统一表设计页控制器
      */
-    private static final Path TABS = Path.of("src/main/java/cn/oyzh/easyshell/tabs");
+    private static final Path UNIFIED_CONTROLLER = Path.of(
+            "src/main/java/cn/oyzh/easyshell/tabs/db/table/ShellDBTableDesignTabController.java");
 
     /**
-     * addCheck 方法体
+     * 统一新增方法体（按当前页签分派检查/外键的新增）
      */
-    private static final Pattern ADD_CHECK = Pattern.compile(
-            "private\\s+void\\s+addCheck\\s*\\(\\s*\\)\\s*\\{([\\s\\S]*?)\\n    \\}");
-
-    /**
-     * addForeignKey 方法体
-     */
-    private static final Pattern ADD_FOREIGN_KEY = Pattern.compile(
-            "private\\s+void\\s+addForeignKey\\s*\\(\\s*\\)\\s*\\{([\\s\\S]*?)\\n    \\}");
+    private static final Pattern DO_ADD = Pattern.compile(
+            "private\\s+void\\s+doAdd\\s*\\(\\s*\\)\\s*\\{([\\s\\S]*?)\\n    \\}");
 
     /**
      * 新增检查时都必须生成默认名称
@@ -49,7 +43,7 @@ public class TableDesignCheckNameArchitectureTest {
      */
     @Test
     public void everyAddCheckGeneratesDefaultName() throws Exception {
-        this.assertDefaultName(ADD_CHECK, "DBUtil.genCheckName()", "新增检查没有生成默认名称");
+        this.assertDefaultName(DO_ADD, "DBUtil.genCheckName()", "新增检查没有生成默认名称");
     }
 
     /**
@@ -59,7 +53,7 @@ public class TableDesignCheckNameArchitectureTest {
      */
     @Test
     public void everyAddForeignKeyGeneratesDefaultName() throws Exception {
-        this.assertDefaultName(ADD_FOREIGN_KEY, "DBUtil.genForeignKeyName()", "新增外键没有生成默认名称");
+        this.assertDefaultName(DO_ADD, "DBUtil.genForeignKeyName()", "新增外键没有生成默认名称");
     }
 
     /**
@@ -72,7 +66,7 @@ public class TableDesignCheckNameArchitectureTest {
      */
     private void assertDefaultName(Pattern pattern, String marker, String message) throws Exception {
         List<Path> pages = this.tableDesignPages();
-        assertTrue("未找到任何表设计页，守卫可能已失效", pages.size() >= 9);
+        assertTrue("未找到统一表设计页，守卫可能已失效", pages.size() == 1);
         List<String> violations = new ArrayList<>();
         for (Path page : pages) {
             String source = this.stripComments(Files.readString(page, StandardCharsets.UTF_8));
@@ -94,13 +88,8 @@ public class TableDesignCheckNameArchitectureTest {
      * @return 表设计页
      * @throws Exception 异常
      */
-    private List<Path> tableDesignPages() throws Exception {
-        try (Stream<Path> stream = Files.walk(TABS)) {
-            return stream
-                    .filter(Files::isRegularFile)
-                    .filter(path -> path.getFileName().toString().endsWith("TableDesignTabController.java"))
-                    .toList();
-        }
+    private List<Path> tableDesignPages() {
+        return List.of(UNIFIED_CONTROLLER);
     }
 
     /**

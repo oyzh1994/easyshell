@@ -36,10 +36,9 @@ public class SQLiteForeignKeyControlTest {
         assertTrue(tableComboBox.contains("client.selectTablesSimple(database, schema)"));
 
         String controller = Files.readString(Path.of(
-                "src/main/java/cn/oyzh/easyshell/tabs/sqlite/table/ShellSqliteTableDesignTabController.java"));
+                "src/main/java/cn/oyzh/easyshell/tabs/db/table/ShellDBTableDesignTabController.java"));
         assertTrue(controller.contains("private void initForeignKeyTable()"));
-        assertTrue(controller.contains("foreignKey.setColumnList(this.columnTable.getItems())"));
-        assertTrue(controller.contains("foreignKey.setDbClient(this.client)"));
+        assertTrue(controller.contains("this.target.initDesignForeignKey(foreignKey,"));
     }
 
     /**

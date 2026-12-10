@@ -1,0 +1,388 @@
+package cn.oyzh.easyshell.db.table;
+
+import cn.oyzh.easyshell.db2.generator.table.Db2TableAlertSqlGenerator;
+import cn.oyzh.easyshell.db2.generator.table.Db2TableCreateSqlGenerator;
+import cn.oyzh.easyshell.dameng.generator.table.DamengTableAlertSqlGenerator;
+import cn.oyzh.easyshell.dameng.generator.table.DamengTableCreateSqlGenerator;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
+import cn.oyzh.easyshell.h2.generator.table.H2TableAlertSqlGenerator;
+import cn.oyzh.easyshell.h2.generator.table.H2TableCreateSqlGenerator;
+import cn.oyzh.easyshell.internal.ShellBaseClient;
+import cn.oyzh.easyshell.mariadb.generator.table.MariadbTableAlertSqlGenerator;
+import cn.oyzh.easyshell.mariadb.generator.table.MariadbTableCreateSqlGenerator;
+import cn.oyzh.easyshell.mysql.generator.table.MysqlTableAlertSqlGenerator;
+import cn.oyzh.easyshell.mysql.generator.table.MysqlTableCreateSqlGenerator;
+import cn.oyzh.easyshell.oracle.generator.table.OracleTableAlertSqlGenerator;
+import cn.oyzh.easyshell.oracle.generator.table.OracleTableCreateSqlGenerator;
+import cn.oyzh.easyshell.postgresql.generator.table.PostgresqlTableAlertSqlGenerator;
+import cn.oyzh.easyshell.postgresql.generator.table.PostgresqlTableCreateSqlGenerator;
+import cn.oyzh.easyshell.sqlite.generator.table.SQLiteTableAlertSqlGenerator;
+import cn.oyzh.easyshell.sqlite.generator.table.SQLiteTableCreateSqlGenerator;
+import cn.oyzh.easyshell.sqlserver.generator.table.SqlServerTableAlertSqlGenerator;
+import cn.oyzh.easyshell.sqlserver.generator.table.SqlServerTableCreateSqlGenerator;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
+import cn.oyzh.easyshell.trees.db.scope.ShellDBScopeTarget;
+import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.check.DBCheck;
+import cn.oyzh.fx.db.check.DBChecks;
+import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.foreignKey.DBForeignKey;
+import cn.oyzh.fx.db.foreignKey.DBForeignKeys;
+import cn.oyzh.fx.db.index.DBIndex;
+import cn.oyzh.fx.db.index.DBIndexs;
+import cn.oyzh.fx.db.object.DBDialectObject;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
+import cn.oyzh.fx.db.table.DBTable;
+import cn.oyzh.fx.db.trigger.DBTrigger;
+import cn.oyzh.fx.db.trigger.DBTriggers;
+
+import java.util.List;
+
+/**
+ * 表设计目标（库节点或模式节点）
+ * <p>
+ * 公共表设计页只依赖本接口：字段、索引、外键、触发器、检查、注释、预览为公共区；
+ * 选项面板、字段额外信息面板由本接口按方言动态加载；H2/SQLite 的表级约束并入选项面板；
+ * 保存流程与预览 SQL 按方言下沉。
+ *
+ * @author oyzh
+ * @since 2026-12-11
+ */
+public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
+        extends ShellDBScopeTarget<C>, DBDialectObject {
+
+    /**
+     * 获取连接名称
+     *
+     * @return 连接名称
+     */
+    String connectName();
+
+    /**
+     * 获取表分组树节点（新建成功后挂树用）
+     *
+     * @return 表分组节点
+     */
+    ShellDBTablesTreeItem<C> getTableTypeChild();
+
+    /**
+     * 方言表选项面板 FXML
+     *
+     * @return FXML 路径
+     */
+    String tableOptionsFxml();
+
+    /**
+     * 方言字段额外信息面板 FXML
+     *
+     * @return FXML 路径
+     */
+    String tableColumnExtraFxml();
+
+    /**
+     * 创建方言表对象
+     *
+     * @return 表对象
+     */
+    DBTable newTable();
+
+    /**
+     * 创建方言字段对象
+     *
+     * @return 字段对象
+     */
+    DBColumn newColumn();
+
+    /**
+     * 创建方言索引对象
+     *
+     * @return 索引对象
+     */
+    DBIndex newIndex();
+
+    /**
+     * 创建方言外键对象
+     *
+     * @return 外键对象
+     */
+    DBForeignKey newForeignKey();
+
+    /**
+     * 创建方言触发器对象
+     *
+     * @return 触发器对象
+     */
+    DBTrigger newTrigger();
+
+    /**
+     * 创建方言检查约束对象
+     *
+     * @return 检查约束对象
+     */
+    DBCheck newCheck();
+
+    /**
+     * 新增字段默认类型
+     *
+     * @return 默认类型
+     */
+    default String defaultColumnType() {
+        DBDialect dialect = this.getDialect();
+        return dialect == DBDialect.H2 || dialect == DBDialect.SQLITE ? "TEXT" : null;
+    }
+
+    /**
+     * 初始化新增字段
+     *
+     * @param column 字段对象
+     */
+    default void initDesignColumn(DBColumn column) {
+        column.setCreated(true);
+        column.setNullable(true);
+        String type = this.defaultColumnType();
+        if (type != null) {
+            column.setType(type);
+        }
+    }
+
+    /**
+     * 初始化新增索引
+     *
+     * @param index     索引对象
+     * @param columns   候选字段
+     * @param tableName 表名称
+     */
+    void initDesignIndex(DBIndex index, List<DBColumn> columns, String tableName);
+
+    /**
+     * 初始化新增外键
+     *
+     * @param foreignKey 外键对象
+     * @param columns    候选字段
+     * @param tableName  表名称
+     */
+    void initDesignForeignKey(DBForeignKey foreignKey, List<DBColumn> columns, String tableName);
+
+    /**
+     * 初始化新增触发器
+     *
+     * @param trigger   触发器对象
+     * @param tableName 表名称
+     */
+    void initDesignTrigger(DBTrigger trigger, String tableName);
+
+    /**
+     * 初始化新增检查约束
+     *
+     * @param check 检查约束对象
+     */
+    default void initDesignCheck(DBCheck check) {
+        check.setCreated(true);
+    }
+
+    /**
+     * 加载已有表结构到公共数据集合
+     *
+     * @param data      公共数据集合
+     * @param tableName 表名称
+     */
+    void loadDesignData(ShellDBTableDesignData data, String tableName);
+
+    /**
+     * 构造创建表参数
+     *
+     * @param table       表对象
+     * @param columns     字段集合
+     * @param indexes     索引集合
+     * @param foreignKeys 外键集合
+     * @param triggers    触发器集合
+     * @param checks      检查约束集合
+     * @return 创建表参数
+     */
+    default DBTableCreateParam<?> createTableDesignParam(DBTable table, DBColumns<? extends DBColumn> columns,
+                                                         DBIndexs<? extends DBIndex> indexes,
+                                                         DBForeignKeys<? extends DBForeignKey> foreignKeys,
+                                                         DBTriggers<? extends DBTrigger> triggers,
+                                                         DBChecks<? extends DBCheck> checks) {
+        return this.createTableParam(table, columns, indexes, foreignKeys, triggers, checks);
+    }
+
+    /**
+     * 构造修改表参数
+     *
+     * @param table       表对象
+     * @param columns     字段集合
+     * @param indexes     索引集合
+     * @param foreignKeys 外键集合
+     * @param triggers    触发器集合
+     * @param checks      检查约束集合
+     * @return 修改表参数
+     */
+    default DBTableAlertParam<?> alterTableDesignParam(DBTable table, DBColumns<? extends DBColumn> columns,
+                                                       DBIndexs<? extends DBIndex> indexes,
+                                                       DBForeignKeys<? extends DBForeignKey> foreignKeys,
+                                                       DBTriggers<? extends DBTrigger> triggers,
+                                                       DBChecks<? extends DBCheck> checks) {
+        return this.alterTableParam(table, columns, indexes, foreignKeys, triggers, checks);
+    }
+
+    /**
+     * 执行创建表并挂树
+     *
+     * @param param 创建表参数
+     * @return 新建表对象
+     */
+    @SuppressWarnings("unchecked")
+    default DBTable createTableDesign(DBTableCreateParam<?> param) {
+        this.createTable(param);
+        return (DBTable) this.selectTable(param.tableName());
+    }
+
+    /**
+     * 执行修改表并发布变更事件
+     *
+     * @param originalName 原表名称
+     * @param param        修改表参数
+     */
+    default void alterTableDesign(String originalName, DBTableAlertParam<?> param) {
+        this.alterTable(param);
+        ShellDBTableEventUtil.tableAlerted(originalName, (cn.oyzh.easyshell.trees.db.ShellDBTreeItem<?, ?>) this);
+    }
+
+    /**
+     * 生成创建表预览 SQL
+     *
+     * @param param 创建表参数
+     * @return SQL
+     */
+    default String createTableDesignSql(DBTableCreateParam<?> param) {
+        return switch (this.getDialect()) {
+            case MYSQL -> MysqlTableCreateSqlGenerator.generateSqlSingle(param);
+            case MARIADB -> MariadbTableCreateSqlGenerator.generateSqlSingle(param);
+            case POSTGRESQL -> PostgresqlTableCreateSqlGenerator.generateSqlSingle(param);
+            case ORACLE -> OracleTableCreateSqlGenerator.generateSqlSingle(param);
+            case SQLSERVER -> SqlServerTableCreateSqlGenerator.generateSqlSingle(param);
+            case DB2 -> Db2TableCreateSqlGenerator.generateSqlSingle(param);
+            case DAMENG -> DamengTableCreateSqlGenerator.generateSqlSingle(param);
+            case H2 -> H2TableCreateSqlGenerator.generateSqlSingle(param);
+            case SQLITE -> SQLiteTableCreateSqlGenerator.generateSqlSingle(param);
+            default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
+        };
+    }
+
+    /**
+     * 生成修改表预览 SQL
+     *
+     * @param param 修改表参数
+     * @return SQL
+     */
+    default String alterTableDesignSql(DBTableAlertParam<?> param) {
+        return switch (this.getDialect()) {
+            case MYSQL -> MysqlTableAlertSqlGenerator.generateSqlSingle(param);
+            case MARIADB -> MariadbTableAlertSqlGenerator.generateSqlSingle(param);
+            case POSTGRESQL -> PostgresqlTableAlertSqlGenerator.generateSqlSingle(param);
+            case ORACLE -> OracleTableAlertSqlGenerator.generateSqlSingle(param);
+            case SQLSERVER -> SqlServerTableAlertSqlGenerator.generateSqlSingle(param);
+            case DB2 -> Db2TableAlertSqlGenerator.generateSqlSingle(param);
+            case DAMENG -> DamengTableAlertSqlGenerator.generateSqlSingle(param);
+            case H2 -> H2TableAlertSqlGenerator.generateSqlSingle(param);
+            case SQLITE -> SQLiteTableAlertSqlGenerator.generateSqlSingle(param);
+            default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
+        };
+    }
+
+    /**
+     * 是否展示字段小数位
+     *
+     * @return 是否展示
+     */
+    default boolean showColumnDigits() {
+        return this.getDialect() != DBDialect.SQLITE;
+    }
+
+    /**
+     * 是否展示字段注释（SQLite 底层不生成，但保留 UI）
+     *
+     * @return 是否展示
+     */
+    default boolean showColumnComment() {
+        return true;
+    }
+
+    /**
+     * 是否展示字段唯一列
+     *
+     * @return 是否展示
+     */
+    default boolean showColumnUnique() {
+        DBDialect dialect = this.getDialect();
+        return dialect == DBDialect.H2 || dialect == DBDialect.SQLITE;
+    }
+
+    /**
+     * 是否展示索引类型列
+     *
+     * @return 是否展示
+     */
+    default boolean showIndexType() {
+        DBDialect dialect = this.getDialect();
+        return dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB || dialect == DBDialect.H2;
+    }
+
+    /**
+     * 是否展示索引方式列
+     *
+     * @return 是否展示
+     */
+    default boolean showIndexMethod() {
+        DBDialect dialect = this.getDialect();
+        return dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB
+                || dialect == DBDialect.POSTGRESQL || dialect == DBDialect.ORACLE
+                || dialect == DBDialect.SQLSERVER || dialect == DBDialect.DB2
+                || dialect == DBDialect.DAMENG;
+    }
+
+    /**
+     * 是否展示索引注释列
+     *
+     * @return 是否展示
+     */
+    default boolean showIndexComment() {
+        DBDialect dialect = this.getDialect();
+        return dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB
+                || dialect == DBDialect.POSTGRESQL || dialect == DBDialect.ORACLE
+                || dialect == DBDialect.DB2 || dialect == DBDialect.DAMENG;
+    }
+
+    /**
+     * 是否展示索引条件列
+     *
+     * @return 是否展示
+     */
+    default boolean showIndexWhere() {
+        DBDialect dialect = this.getDialect();
+        return dialect == DBDialect.POSTGRESQL || dialect == DBDialect.SQLITE;
+    }
+
+    /**
+     * 是否展示外键引用库列
+     *
+     * @return 是否展示
+     */
+    default boolean showForeignKeyDatabase() {
+        DBDialect dialect = this.getDialect();
+        return dialect != DBDialect.H2 && dialect != DBDialect.SQLITE;
+    }
+
+    /**
+     * 是否支持检查约束页签
+     *
+     * @return 是否支持
+     */
+    default boolean supportCheck() {
+        return this.isSupportCheckFeature();
+    }
+}

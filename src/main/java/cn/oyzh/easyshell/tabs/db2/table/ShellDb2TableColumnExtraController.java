@@ -4,7 +4,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.object.Db2Column;
 import cn.oyzh.easyshell.fx.db.ShellDBColumnKindComboBox;
-import cn.oyzh.easyshell.fx.db.record.ShellDBAoutoIncrementTypeComboBox;
+import cn.oyzh.easyshell.fx.db.record.ShellDBAutoIncrementTypeComboBox;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.fx.db.table.ShellDBDefaultValueTextFiled;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
@@ -105,7 +105,7 @@ public class ShellDb2TableColumnExtraController extends SubTabController {
      * 自动递增类型
      */
     @FXML
-    private ShellDBAoutoIncrementTypeComboBox autoIncrementType;
+    private ShellDBAutoIncrementTypeComboBox autoIncrementType;
 
     /**
      * 无符号组件

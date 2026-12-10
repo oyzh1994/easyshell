@@ -67,7 +67,8 @@ import cn.oyzh.easyshell.db.routine.ShellFunctionTarget;
 import cn.oyzh.easyshell.db.routine.ShellProcedureTarget;
 import cn.oyzh.easyshell.tabs.mysql.home.ShellMysqlHomeTab;
 import cn.oyzh.easyshell.tabs.db.routine.ShellDBProcedureDesignTab;
-import cn.oyzh.easyshell.tabs.mysql.table.ShellMysqlTableDesignTab;
+import cn.oyzh.easyshell.db.table.ShellTableTarget;
+import cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTab;
 import cn.oyzh.easyshell.trees.db.object.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.event.EventSubscribe;
@@ -259,9 +260,9 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
      * @param tableName 表名称
      * @return 结果
      */
-    private ShellMysqlTableDesignTab getTableDesignTab(ShellMysqlDatabaseTreeItem dbItem, String tableName) {
+    private ShellDBTableDesignTab getTableDesignTab(ShellTableTarget<?> target, String tableName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellMysqlTableDesignTab tab1 && tab1.dbItem() == dbItem && StringUtil.equalsIgnoreCase(tableName, tab1.tableName())) {
+            if (tab instanceof ShellDBTableDesignTab tab1 && tab1.target() == target && StringUtil.equalsIgnoreCase(tableName, tab1.tableName())) {
                 return tab1;
             }
         }
@@ -357,7 +358,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
             if (tab1 != null) {
                 tab1.closeTab();
             }
-            ShellMysqlTableDesignTab tab2 = this.getTableDesignTab(dbItem, event.tableName());
+            ShellDBTableDesignTab tab2 = this.getTableDesignTab(dbItem, event.tableName());
             if (tab2 != null) {
                 tab2.closeTab();
             }
@@ -426,7 +427,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
             if (tab1 != null) {
                 tab1.closeTab();
             }
-            ShellMysqlTableDesignTab tab2 = this.getTableDesignTab(dbItem, event.tableName());
+            ShellDBTableDesignTab tab2 = this.getTableDesignTab(dbItem, event.tableName());
             if (tab2 != null) {
                 tab2.closeTab();
             }
@@ -1007,15 +1008,16 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener, D
      */
     @EventSubscribe
     private void onTableDesign(ShellDBTableDesignEvent event) {
-        // 仅处理当前数据库类型的事件
-        if (!(event.getDbItem() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
+        // 按公共 Target 契约处理，并用方言隔离事件
+        if (!(event.getDbItem() instanceof cn.oyzh.easyshell.db.table.ShellTableTarget<?> target)
+                || target.getDialect() != this.getDialect()) {
             return;
         }
         try {
-            ShellMysqlTableDesignTab tab = this.getTableDesignTab(dbItem, event.tableName());
+            var tab = cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTabUtil.find(this.getTabs(), target, event.tableName());
             if (tab == null) {
-                tab = new ShellMysqlTableDesignTab();
-                tab.init((MysqlTable) event.data(), dbItem);
+                tab = new cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTab();
+                tab.init((cn.oyzh.fx.db.table.DBTable) event.data(), target);
                 this.addTab(tab);
             }
             this.select(tab);

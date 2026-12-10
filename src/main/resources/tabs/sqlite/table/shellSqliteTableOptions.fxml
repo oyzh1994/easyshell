@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.easyshell.fx.ShellDataEditor?>
+<?import cn.oyzh.fx.db.ui.DBStatusColumn?>
+<?import cn.oyzh.fx.db.ui.DBStatusTableView?>
+<?import cn.oyzh.fx.gui.svg.glyph.AddSVGGlyph?>
+<?import cn.oyzh.fx.gui.svg.glyph.DeleteSVGGlyph?>
+<?import cn.oyzh.fx.gui.svg.glyph.MoveDownSVGGlyph?>
+<?import cn.oyzh.fx.gui.svg.glyph.MoveUpSVGGlyph?>
+<?import cn.oyzh.fx.gui.svg.glyph.RefreshSVGGlyph?>
+<?import cn.oyzh.fx.gui.svg.glyph.SaveSVGGlyph?>
+<?import cn.oyzh.fx.gui.tabs.RichTabPane?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.button.FXCheckBox?>
+<?import cn.oyzh.fx.plus.controls.tab.FixedTab?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableColumn?>
+<?import cn.oyzh.fx.plus.controls.text.area.FXTextArea?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import cn.oyzh.easyshell.fx.db.ShellDBEditor?>
+<FXVBox xmlns:fx="http://javafx.com/fxml/1"
+        fx:controller="cn.oyzh.easyshell.tabs.sqlite.table.ShellSqliteTableOptionsController" flexWidth="100%" flexHeight="100%">
+            <FXVBox flexWidth="100%" flexHeight="100%">
+                <FXCheckBox fx:id="withoutRowid" text="%shell.sqlite.withoutRowid">
+                    <VBox.margin>
+                        <Insets left="20" top="10"/>
+                    </VBox.margin>
+                </FXCheckBox>
+                <FXCheckBox fx:id="strict" text="%shell.sqlite.strict">
+                    <VBox.margin>
+                        <Insets left="20" top="15"/>
+                    </VBox.margin>
+                </FXCheckBox>
+            </FXVBox>
+
+            <FXTextArea fx:id="constraints" flexWidth="100%" flexHeight="100%"/>
+
+</FXVBox>

@@ -30,8 +30,8 @@ import static org.junit.Assert.assertTrue;
 /**
  * 集中化设计页的 FXML 与 Controller 对象绑定守卫。
  *
- * <p>覆盖统一视图页、统一函数/过程设计页、14 个函数/过程方言高级面板，
- * 以及视图集中化保留的 4 个方言高级面板。</p>
+ * <p>覆盖统一视图页、统一函数/过程设计页、统一表设计页、14 个函数/过程方言高级面板、
+ * 9 个表选项面板，以及视图集中化保留的 4 个方言高级面板。</p>
  *
  * @author oyzh
  * @since 2026-12-12
@@ -109,6 +109,25 @@ public class ShellDBFxmlBindingTest {
                 "/tabs/db/view/shellDBViewDesignTab.fxml",
                 "/tabs/db/routine/shellDBFunctionDesignTab.fxml",
                 "/tabs/db/routine/shellDBProcedureDesignTab.fxml",
+                "/tabs/db/table/shellDBTableDesignTab.fxml",
+                "/tabs/mysql/table/shellMysqlTableOptions.fxml",
+                "/tabs/mariadb/table/shellMariadbTableOptions.fxml",
+                "/tabs/postgresql/table/shellPostgresqlTableOptions.fxml",
+                "/tabs/oracle/table/shellOracleTableOptions.fxml",
+                "/tabs/sqlserver/table/shellSqlServerTableOptions.fxml",
+                "/tabs/db2/table/shellDb2TableOptions.fxml",
+                "/tabs/dameng/table/shellDamengTableOptions.fxml",
+                "/tabs/h2/table/shellH2TableOptions.fxml",
+                "/tabs/sqlite/table/shellSqliteTableOptions.fxml",
+                "/tabs/mysql/table/shellMysqlTableColumnExtra.fxml",
+                "/tabs/mariadb/table/shellMariadbTableColumnExtra.fxml",
+                "/tabs/postgresql/table/shellPostgresqlTableColumnExtra.fxml",
+                "/tabs/oracle/table/shellOracleTableColumnExtra.fxml",
+                "/tabs/sqlserver/table/shellSqlServerTableColumnExtra.fxml",
+                "/tabs/db2/table/shellDb2TableColumnExtra.fxml",
+                "/tabs/dameng/table/shellDamengTableColumnExtra.fxml",
+                "/tabs/h2/table/shellH2TableColumnExtra.fxml",
+                "/tabs/sqlite/table/shellSqliteTableColumnExtra.fxml",
                 "/tabs/mysql/function/shellMysqlFunctionAdvanced.fxml",
                 "/tabs/mysql/procedure/shellMysqlProcedureAdvanced.fxml",
                 "/tabs/mariadb/function/shellMariadbFunctionAdvanced.fxml",
@@ -139,6 +158,9 @@ public class ShellDBFxmlBindingTest {
         }
         paths.add("/tabs/h2/view/shellH2ViewDesignTab.fxml");
         paths.add("/tabs/sqlite/view/shellSqliteViewDesignTab.fxml");
+        for (String db : List.of("mysql", "mariadb", "postgresql", "oracle", "sqlserver", "db2", "dameng", "h2", "sqlite")) {
+            paths.add("/tabs/" + db + "/table/shell" + cap(db) + "TableDesignTab.fxml");
+        }
         return paths;
     }
 
@@ -151,6 +173,8 @@ public class ShellDBFxmlBindingTest {
             case "sqlserver" -> "SqlServer";
             case "db2" -> "Db2";
             case "dameng" -> "Dameng";
+            case "h2" -> "H2";
+            case "sqlite" -> "Sqlite";
             default -> throw new IllegalArgumentException(db);
         };
     }

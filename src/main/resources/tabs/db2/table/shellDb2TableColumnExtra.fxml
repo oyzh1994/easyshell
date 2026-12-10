@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import cn.oyzh.easyshell.fx.db.ShellDBColumnKindComboBox?>
-<?import cn.oyzh.easyshell.fx.db.record.ShellDBAoutoIncrementTypeComboBox?>
+<?import cn.oyzh.easyshell.fx.db.record.ShellDBAutoIncrementTypeComboBox?>
 <?import cn.oyzh.easyshell.fx.db.table.ShellDBDefaultValueTextFiled?>
 <?import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled?>
 <?import cn.oyzh.fx.gui.label.AccentLabel?>
@@ -68,11 +68,11 @@
                 <Insets left="5" top="5"/>
             </HBox.margin>
         </FXCheckBox>
-        <ShellDBAoutoIncrementTypeComboBox fx:id="autoIncrementType" initIndex="0">
+        <ShellDBAutoIncrementTypeComboBox fx:id="autoIncrementType" initIndex="0">
             <HBox.margin>
                 <Insets left="5" top="7"/>
             </HBox.margin>
-        </ShellDBAoutoIncrementTypeComboBox>
+        </ShellDBAutoIncrementTypeComboBox>
     </FXHBox>
     <FXHBox flexWidth="100%" realHeight="30" fx:id="unsignedBox" managed="false" visible="false">
         <FXCheckBox fx:id="unsigned" prefHeight="25" text="%base.unsigned">

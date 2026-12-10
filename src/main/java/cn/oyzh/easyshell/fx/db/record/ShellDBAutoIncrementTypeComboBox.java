@@ -11,12 +11,12 @@ import java.util.List;
  * @author oyzh
  * @since 2026-12-02
  */
-public class ShellDBAoutoIncrementTypeComboBox extends FXComboBox<String> {
+public class ShellDBAutoIncrementTypeComboBox extends FXComboBox<String> {
 
     /**
      * 构造自动递增类型下拉选择框
      */
-    public ShellDBAoutoIncrementTypeComboBox() {
+    public ShellDBAutoIncrementTypeComboBox() {
     }
 
     /**
@@ -24,7 +24,7 @@ public class ShellDBAoutoIncrementTypeComboBox extends FXComboBox<String> {
      *
      * @param dialect 数据库方言
      */
-    public ShellDBAoutoIncrementTypeComboBox(DBDialect dialect) {
+    public ShellDBAutoIncrementTypeComboBox(DBDialect dialect) {
         this.init(dialect);
     }
 

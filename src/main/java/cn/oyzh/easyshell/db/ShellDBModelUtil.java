@@ -60,4 +60,48 @@ public class ShellDBModelUtil {
         }
         return copies;
     }
+
+    /**
+     * 复制模型对象（面向接口声明的元素类型）。
+     * <p>
+     * 表设计页表格以 {@code DBColumn/DBIndex} 等接口作为元素类型，接口本身不继承
+     * {@link ObjectCopier}，但方言实现类都实现了它。这里按运行时实际类型反射创建副本，
+     * 并把结果按接口类型返回，避免为了复制再引入一层「编辑控件子类」。
+     *
+     * @param source 源对象，允许为 {@code null}
+     * @param <T>    接口声明类型
+     * @return 副本
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static <T> T copyAny(T source) {
+        if (source == null) {
+            return null;
+        }
+        try {
+            Object copy = source.getClass().getDeclaredConstructor().newInstance();
+            if (copy instanceof ObjectCopier copier) {
+                copier.copy(source);
+            }
+            return (T) copy;
+        } catch (Exception ex) {
+            throw new IllegalStateException("Failed to copy model object: " + source.getClass().getName(), ex);
+        }
+    }
+
+    /**
+     * 复制模型对象列表（面向接口声明的元素类型）。
+     *
+     * @param sources 源对象列表，允许为 {@code null}
+     * @param <T>     接口声明类型
+     * @return 副本列表
+     */
+    public static <T> List<T> copyList(List<? extends T> sources) {
+        List<T> copies = new ArrayList<>();
+        if (sources != null) {
+            for (T source : sources) {
+                copies.add(copyAny(source));
+            }
+        }
+        return copies;
+    }
 }

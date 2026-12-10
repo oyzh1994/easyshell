@@ -75,11 +75,14 @@ public class SQLiteIndexControlTest {
     @Test
     public void testColumnControlUsesSqliteFieldSelector() throws Exception {
         String source = java.nio.file.Files.readString(java.nio.file.Path.of(
-                "src/main/java/cn/oyzh/easyshell/sqlite/index/SQLiteIndex.java"));
+                "src/main/java/cn/oyzh/easyshell/sqlite/object/SQLiteIndex.java"));
         String controller = java.nio.file.Files.readString(java.nio.file.Path.of(
-                "src/main/java/cn/oyzh/easyshell/tabs/sqlite/table/ShellSqliteTableDesignTabController.java"));
+                "src/main/java/cn/oyzh/easyshell/tabs/db/table/ShellDBTableDesignTabController.java"));
+        String target = java.nio.file.Files.readString(java.nio.file.Path.of(
+                "src/main/java/cn/oyzh/easyshell/trees/db/ShellDBTreeItem.java"));
 
         assertTrue(source.contains("new ShellDBIndexFieldTextFiled("));
-        assertTrue(controller.contains("index.setColumnList(this.columnTable.getItems())"));
+        assertTrue(controller.contains("this.target.initDesignIndex(index,"));
+        assertTrue(target.contains("base.setColumnList(columns)"));
     }
 }

@@ -29,8 +29,8 @@ import cn.oyzh.easyshell.sqlserver.object.SqlServerTable;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerTrigger;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerView;
 import cn.oyzh.easyshell.tabs.sqlserver.table.ShellSqlServerTableColumnExtraController;
-import cn.oyzh.easyshell.tabs.sqlserver.table.ShellSqlServerTableDesignTab;
-import cn.oyzh.easyshell.tabs.sqlserver.table.ShellSqlServerTableDesignTabController;
+import cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTab;
+import cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTabController;
 import cn.oyzh.easyshell.trees.sqlserver.ShellSqlServerTreeView;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerColumnUtil;
@@ -698,13 +698,15 @@ public class SqlServerDesignUiTest {
                 treeView.root().addChild(schemaItem);
                 SqlServerTable table = client.selectTableSimple(client.tableParam(null, "EASYSHELL_SRC", "COMPLEX_TYPES", false));
 
-                ShellSqlServerTableDesignTabController controller = tab.controllerForTest();
-                setField(controller, "dbItem", schemaItem);
+                ShellDBTableDesignTabController controller = tab.controllerForTest();
+                setField(controller, "target", schemaItem);
                 setField(controller, "table", table);
                 setField(controller, "newData", false);
+                setField(controller, "tableName", table.getName());
+                setField(controller, "originalName", table.getName());
                 loaderRef.set(new Thread(() -> {
                     try {
-                        var method = ShellSqlServerTableDesignTabController.class
+                        var method = ShellDBTableDesignTabController.class
                                 .getDeclaredMethod("doInit");
                         method.setAccessible(true);
                         method.invoke(controller);
@@ -736,7 +738,7 @@ public class SqlServerDesignUiTest {
         Platform.runLater(() -> {
             try {
                 TestableTableDesignTab tab = tabRef.get();
-                ShellSqlServerTableDesignTabController controller = tab.controllerForTest();
+                ShellDBTableDesignTabController controller = tab.controllerForTest();
                 unsaved.set(tab.isUnsaved());
                 DBStatusTableView<?> columns = (DBStatusTableView<?>) getField(controller, "columnTable");
                 columnCount.set(columns.getItems().size());
@@ -952,7 +954,7 @@ public class SqlServerDesignUiTest {
         field.set(target, value);
     }
 
-    private static class TestableTableDesignTab extends ShellSqlServerTableDesignTab {
+    private static class TestableTableDesignTab extends ShellDBTableDesignTab {
 
         /**
          * 加载ContentForTest
@@ -966,7 +968,7 @@ public class SqlServerDesignUiTest {
          *
          * @return 处理结果
          */
-        private ShellSqlServerTableDesignTabController controllerForTest() {
+        private ShellDBTableDesignTabController controllerForTest() {
             return this.controller();
         }
     }

@@ -1,0 +1,89 @@
+package cn.oyzh.easyshell.tabs.db.table;
+
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.table.ShellTableTarget;
+import cn.oyzh.fx.db.table.DBTable;
+import cn.oyzh.fx.gui.svg.glyph.database.TableSVGGlyph;
+import cn.oyzh.fx.gui.tabs.RichTab;
+import cn.oyzh.fx.plus.FXConst;
+import cn.oyzh.fx.plus.information.MessageBox;
+import cn.oyzh.i18n.I18nHelper;
+import javafx.event.Event;
+import javafx.scene.Cursor;
+
+/**
+ * 统一表设计标签页。
+ *
+ * @author oyzh
+ * @since 2026-12-11
+ */
+public class ShellDBTableDesignTab extends RichTab {
+
+    @Override
+    protected String url() {
+        return FXConst.TAB_PATH + "db/table/shellDBTableDesignTab.fxml";
+    }
+
+    @Override
+    public void flushGraphic() {
+        TableSVGGlyph graphic = (TableSVGGlyph) this.getGraphic();
+        if (graphic == null) {
+            graphic = new TableSVGGlyph();
+            graphic.setCursor(Cursor.DEFAULT);
+            this.setGraphic(graphic);
+        }
+    }
+
+    @Override
+    public void flushTitle() {
+        String name = this.tableName();
+        if (StringUtil.isBlank(name)) {
+            name = I18nHelper.unnamedTable();
+        }
+        if (this.isUnsaved()) {
+            this.text("* " + name + "@" + this.scope() + "(" + this.connectName() + ")");
+        } else {
+            this.text(name + "@" + this.scope() + "(" + this.connectName() + ")");
+        }
+    }
+
+    public String tableName() {
+        return this.controller().tableName();
+    }
+
+    public String scope() {
+        return this.controller().scope();
+    }
+
+    public String connectName() {
+        ShellTableTarget<?> target = this.target();
+        return target == null ? null : target.connectName();
+    }
+
+    public ShellTableTarget<?> target() {
+        return this.controller().getTarget();
+    }
+
+    public void init(DBTable table, ShellTableTarget<?> target) {
+        this.controller().init(table, target);
+        this.flush();
+    }
+
+    @Override
+    public ShellDBTableDesignTabController controller() {
+        return (ShellDBTableDesignTabController) super.controller();
+    }
+
+    public boolean isUnsaved() {
+        return this.controller().isUnsaved();
+    }
+
+    @Override
+    protected void onTabCloseRequest(Event event) {
+        if (this.isUnsaved() && !MessageBox.confirm(I18nHelper.unsavedAndContinue(), this.getWindow())) {
+            event.consume();
+        } else {
+            this.closeTab();
+        }
+    }
+}

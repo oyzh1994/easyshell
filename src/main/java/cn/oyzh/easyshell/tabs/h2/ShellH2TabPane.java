@@ -64,7 +64,7 @@ import cn.oyzh.easyshell.tabs.h2.function.ShellH2FunctionDesignTab;
 import cn.oyzh.easyshell.tabs.h2.sequence.ShellH2SequenceDesignTab;
 import cn.oyzh.easyshell.db.query.ShellQueryTargets;
 import cn.oyzh.easyshell.tabs.db.query.ShellDBQueryMainTab;
-import cn.oyzh.easyshell.tabs.h2.table.ShellH2TableDesignTab;
+import cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTab;
 
 import cn.oyzh.easyshell.db.terminal.ShellTerminalTargets;
 import cn.oyzh.easyshell.tabs.db.terminal.ShellDBTerminalTab;
@@ -313,8 +313,8 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
                 && recordTab.target() != null) {
             return StringUtil.equalsIgnoreCase(recordTab.target().scope(), schema);
         }
-        if (tab instanceof ShellH2TableDesignTab designTab) {
-            return StringUtil.equalsIgnoreCase(designTab.schema(), schema);
+        if (tab instanceof ShellDBTableDesignTab designTab) {
+            return StringUtil.equalsIgnoreCase(designTab.scope(), schema);
         }
         if (tab instanceof ShellDBRecordTab recordTab
                 && recordTab.target() != null) {
@@ -513,7 +513,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
      * @param tableName 表名称
      */
     public void openTableDesign(String schema, String tableName) {
-        ShellH2TableDesignTab existing = this.getTableDesignTab(schema, tableName);
+        ShellDBTableDesignTab existing = this.getTableDesignTab(schema, tableName);
         if (existing != null) {
             this.select(existing);
             return;
@@ -524,7 +524,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
             table.setName(tableName);
             table.setDbName(schema);
         }
-        ShellH2TableDesignTab tab = new ShellH2TableDesignTab();
+        ShellDBTableDesignTab tab = new ShellDBTableDesignTab();
         this.addTab(tab);
         tab.init(table, this.schemaItem(schema));
         this.select(tab);
@@ -768,10 +768,21 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
      */
     @EventSubscribe
     private void onTableDesign(ShellDBTableDesignEvent event) {
-        if (!(event.getDbItem() instanceof ShellH2SchemaTreeItem dbItem)) {
+        if (!(event.getDbItem() instanceof cn.oyzh.easyshell.db.table.ShellTableTarget<?> target)
+                || target.getDialect() != this.getDialect()) {
             return;
         }
-        this.openTableDesign(dbItem.schema(), event.tableName());
+        try {
+            var tab = cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTabUtil.find(this.getTabs(), target, event.tableName());
+            if (tab == null) {
+                tab = new cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTab();
+                tab.init((cn.oyzh.fx.db.table.DBTable) event.data(), target);
+                this.addTab(tab);
+            }
+            this.select(tab);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
     }
 
     /**
@@ -1434,10 +1445,10 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
      * @param tableName 表名称
      * @return 获取到的表DesignTab
      */
-    private ShellH2TableDesignTab getTableDesignTab(String schema, String tableName) {
+    private ShellDBTableDesignTab getTableDesignTab(String schema, String tableName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellH2TableDesignTab designTab
-                    && StringUtil.equalsIgnoreCase(designTab.schema(), schema)
+            if (tab instanceof ShellDBTableDesignTab designTab
+                    && StringUtil.equalsIgnoreCase(designTab.scope(), schema)
                     && StringUtil.equalsIgnoreCase(designTab.tableName(), tableName)) {
                 return designTab;
             }
@@ -1472,7 +1483,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
      */
     private void closeTableDesignTabs(String schema, String... tableNames) {
         for (String tableName : tableNames) {
-            ShellH2TableDesignTab tab = this.getTableDesignTab(schema, tableName);
+            ShellDBTableDesignTab tab = this.getTableDesignTab(schema, tableName);
             if (tab != null) {
                 tab.closeTab();
             }

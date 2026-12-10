@@ -51,7 +51,7 @@ import cn.oyzh.easyshell.tabs.db.view.ShellDBViewDesignTab;
 import cn.oyzh.easyshell.tabs.sqlite.home.ShellSqliteHomeTab;
 import cn.oyzh.easyshell.db.query.ShellQueryTargets;
 import cn.oyzh.easyshell.tabs.db.query.ShellDBQueryMainTab;
-import cn.oyzh.easyshell.tabs.sqlite.table.ShellSqliteTableDesignTab;
+import cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTab;
 
 import cn.oyzh.easyshell.db.terminal.ShellTerminalTargets;
 import cn.oyzh.easyshell.tabs.db.terminal.ShellDBTerminalTab;
@@ -378,7 +378,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, 
      */
     public void openTableDesign(String tableName) {
         for (Tab item : this.getTabs()) {
-            if (item instanceof ShellSqliteTableDesignTab tab && tableName != null
+            if (item instanceof ShellDBTableDesignTab tab && tableName != null
                     && tableName.equals(tab.tableName())) {
                 this.select(tab);
                 return;
@@ -386,7 +386,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, 
         }
         SQLiteTable table = tableName == null ? null
                 : this.getClient().selectTable(this.getClient().tableParam(null, null, tableName));
-        ShellSqliteTableDesignTab tab = new ShellSqliteTableDesignTab();
+        ShellDBTableDesignTab tab = new ShellDBTableDesignTab();
         this.addTab(tab);
         tab.init(table, this.treeView.root());
         this.select(tab);
@@ -458,10 +458,21 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, 
      */
     @EventSubscribe
     private void onTableDesign(ShellDBTableDesignEvent event) {
-        if (!(event.getDbItem() instanceof ShellSqliteRootTreeItem)) {
+        if (!(event.getDbItem() instanceof cn.oyzh.easyshell.db.table.ShellTableTarget<?> target)
+                || target.getDialect() != this.getDialect()) {
             return;
         }
-        this.openTableDesign(event.tableName());
+        try {
+            var tab = cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTabUtil.find(this.getTabs(), target, event.tableName());
+            if (tab == null) {
+                tab = new cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTab();
+                tab.init((cn.oyzh.fx.db.table.DBTable) event.data(), target);
+                this.addTab(tab);
+            }
+            this.select(tab);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
     }
 
     /**
@@ -551,7 +562,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, 
             tab.closeTab();
         }
         // 删除表时同步关闭其设计页，避免残留旧对象状态
-        ShellSqliteTableDesignTab designTab = this.getTableDesignTab(event.tableName());
+        ShellDBTableDesignTab designTab = this.getTableDesignTab(event.tableName());
         if (designTab != null) {
             designTab.closeTab();
         }
@@ -578,7 +589,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, 
             this.openTableRecord(event.getNewTableName());
         }
         // 设计页以旧名打开，重命名后必须关闭，避免残留旧对象状态
-        ShellSqliteTableDesignTab designTab = this.getTableDesignTab(event.tableName());
+        ShellDBTableDesignTab designTab = this.getTableDesignTab(event.tableName());
         if (designTab != null) {
             designTab.closeTab();
         }
@@ -1108,9 +1119,9 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, 
      * @param tableName 表名称
      * @return 结果
      */
-    private ShellSqliteTableDesignTab getTableDesignTab(String tableName) {
+    private ShellDBTableDesignTab getTableDesignTab(String tableName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellSqliteTableDesignTab designTab
+            if (tab instanceof ShellDBTableDesignTab designTab
                     && StringUtil.equals(tableName, designTab.tableName())) {
                 return designTab;
             }

@@ -11,6 +11,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -29,7 +30,8 @@ public class TableDesignInvalidMessageArchitectureTest {
     /**
      * 表设计页所在目录（按方言分目录）
      */
-    private static final Path TABS = Path.of("src/main/java/cn/oyzh/easyshell/tabs");
+    private static final Path UNIFIED_CONTROLLER = Path.of(
+            "src/main/java/cn/oyzh/easyshell/tabs/db/table/ShellDBTableDesignTabController.java");
 
     /**
      * 校验的五类对象族
@@ -45,7 +47,7 @@ public class TableDesignInvalidMessageArchitectureTest {
     @Test
     public void everyTableDesignPageReportsObjectNames() throws Exception {
         List<Path> pages = this.tableDesignPages();
-        assertTrue("未找到任何表设计页，守卫可能已失效", pages.size() >= 9);
+        assertEquals("未找到统一表设计页，守卫可能已失效", 1, pages.size());
         List<String> violations = new ArrayList<>();
         for (Path page : pages) {
             String source = this.stripComments(Files.readString(page, StandardCharsets.UTF_8));
@@ -109,17 +111,8 @@ public class TableDesignInvalidMessageArchitectureTest {
      * @return 表设计页路径
      * @throws Exception 异常
      */
-    private List<Path> tableDesignPages() throws Exception {
-        List<Path> pages = new ArrayList<>();
-        try (Stream<Path> files = Files.walk(TABS)) {
-            for (Path file : files.toList()) {
-                String name = file.getFileName().toString();
-                if (name.endsWith("TableDesignTabController.java")) {
-                    pages.add(file);
-                }
-            }
-        }
-        return pages;
+    private List<Path> tableDesignPages() {
+        return List.of(UNIFIED_CONTROLLER);
     }
 
     /**

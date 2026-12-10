@@ -69,7 +69,8 @@ import cn.oyzh.easyshell.tabs.db.routine.ShellDBProcedureDesignTab;
 import cn.oyzh.easyshell.db.query.ShellQueryTargets;
 import cn.oyzh.easyshell.tabs.db.query.ShellDBQueryMainTab;
 import cn.oyzh.easyshell.tabs.db.ShellDBSequenceDesignTab;
-import cn.oyzh.easyshell.tabs.dameng.table.ShellDamengTableDesignTab;
+import cn.oyzh.easyshell.db.table.ShellTableTarget;
+import cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTab;
 
 import cn.oyzh.easyshell.db.terminal.ShellTerminalTargets;
 import cn.oyzh.easyshell.tabs.db.terminal.ShellDBTerminalTab;
@@ -267,9 +268,9 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener, 
      * @param tableName 表名称
      * @return 结果
      */
-    private ShellDamengTableDesignTab getTableDesignTab(ShellDamengSchemaTreeItem dbItem, String tableName) {
+    private ShellDBTableDesignTab getTableDesignTab(ShellTableTarget<?> target, String tableName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDamengTableDesignTab tab1 && tab1.dbItem() == dbItem && StringUtil.equalsIgnoreCase(tableName, tab1.tableName())) {
+            if (tab instanceof ShellDBTableDesignTab tab1 && tab1.target() == target && StringUtil.equalsIgnoreCase(tableName, tab1.tableName())) {
                 return tab1;
             }
         }
@@ -365,7 +366,7 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener, 
             if (tab1 != null) {
                 tab1.closeTab();
             }
-            ShellDamengTableDesignTab tab2 = this.getTableDesignTab(dbItem, event.tableName());
+            ShellDBTableDesignTab tab2 = this.getTableDesignTab(dbItem, event.tableName());
             if (tab2 != null) {
                 tab2.closeTab();
             }
@@ -434,7 +435,7 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener, 
             if (tab1 != null) {
                 tab1.closeTab();
             }
-            ShellDamengTableDesignTab tab2 = this.getTableDesignTab(dbItem, event.tableName());
+            ShellDBTableDesignTab tab2 = this.getTableDesignTab(dbItem, event.tableName());
             if (tab2 != null) {
                 tab2.closeTab();
             }
@@ -1075,15 +1076,16 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener, 
      */
     @EventSubscribe
     private void onTableDesign(ShellDBTableDesignEvent event) {
-        // 仅处理当前数据库类型的事件
-        if (!(event.getDbItem() instanceof ShellDamengSchemaTreeItem dbItem)) {
+        // 按公共 Target 契约处理，并用方言隔离事件
+        if (!(event.getDbItem() instanceof cn.oyzh.easyshell.db.table.ShellTableTarget<?> target)
+                || target.getDialect() != this.getDialect()) {
             return;
         }
         try {
-            ShellDamengTableDesignTab tab = this.getTableDesignTab(dbItem, event.tableName());
+            var tab = cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTabUtil.find(this.getTabs(), target, event.tableName());
             if (tab == null) {
-                tab = new ShellDamengTableDesignTab();
-                tab.init((DamengTable) event.data(), dbItem);
+                tab = new cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTab();
+                tab.init((cn.oyzh.fx.db.table.DBTable) event.data(), target);
                 this.addTab(tab);
             }
             this.select(tab);

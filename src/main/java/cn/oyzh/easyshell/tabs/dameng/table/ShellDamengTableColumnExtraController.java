@@ -4,7 +4,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.object.DamengColumn;
 import cn.oyzh.easyshell.fx.db.ShellDBColumnKindComboBox;
-import cn.oyzh.easyshell.fx.db.record.ShellDBAoutoIncrementTypeComboBox;
+import cn.oyzh.easyshell.fx.db.record.ShellDBAutoIncrementTypeComboBox;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.fx.db.table.ShellDBDefaultValueTextFiled;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
@@ -50,7 +50,7 @@ public class ShellDamengTableColumnExtraController extends SubTabController {
     private FXCheckBox autoIncrement;
 
     @FXML
-    private ShellDBAoutoIncrementTypeComboBox autoIncrementType;
+    private ShellDBAutoIncrementTypeComboBox autoIncrementType;
 
     @FXML
     private FXHBox unsignedBox;

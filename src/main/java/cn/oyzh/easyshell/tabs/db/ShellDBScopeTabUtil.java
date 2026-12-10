@@ -6,9 +6,11 @@ import cn.oyzh.easyshell.db.record.ShellRecordTarget;
 import cn.oyzh.easyshell.db.terminal.ShellTerminalTarget;
 import cn.oyzh.easyshell.db.routine.ShellRoutineTarget;
 import cn.oyzh.easyshell.db.view.ShellViewTarget;
+import cn.oyzh.easyshell.db.table.ShellTableTarget;
 import cn.oyzh.easyshell.tabs.db.query.ShellDBQueryMainTab;
 import cn.oyzh.easyshell.tabs.db.routine.ShellDBFunctionDesignTab;
 import cn.oyzh.easyshell.tabs.db.routine.ShellDBProcedureDesignTab;
+import cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTab;
 import cn.oyzh.easyshell.tabs.db.view.ShellDBViewDesignTab;
 import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTab;
 import cn.oyzh.easyshell.tabs.db.terminal.ShellDBTerminalTab;
@@ -86,6 +88,10 @@ public final class ShellDBScopeTabUtil {
         if (tab instanceof ShellDBProcedureDesignTab procedureTab) {
             ShellRoutineTarget target = procedureTab.target();
             return target != null && (target == dbItem || sameScope(procedureTab.scope(), scope));
+        }
+        if (tab instanceof ShellDBTableDesignTab tableTab) {
+            ShellTableTarget<?> target = tableTab.target();
+            return target != null && (target == dbItem || sameScope(tableTab.scope(), scope));
         }
         return false;
     }

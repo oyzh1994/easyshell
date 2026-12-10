@@ -29,6 +29,84 @@ import cn.oyzh.easyshell.postgresql.object.PostgresqlRoutineParam;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerRoutineParam;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.routine.DBRoutineParam;
+import cn.oyzh.easyshell.db.table.ShellDBTableDesignData;
+import cn.oyzh.easyshell.db.table.ShellTableTarget;
+import cn.oyzh.easyshell.db.ShellDBModelUtil;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableEventUtil;
+import cn.oyzh.easyshell.h2.generator.table.H2TableCreateSqlGenerator;
+import cn.oyzh.easyshell.h2.object.H2Check;
+import cn.oyzh.easyshell.h2.object.H2Column;
+import cn.oyzh.easyshell.h2.object.H2ForeignKey;
+import cn.oyzh.easyshell.h2.object.H2Index;
+import cn.oyzh.easyshell.h2.object.H2Table;
+import cn.oyzh.easyshell.h2.object.H2Trigger;
+import cn.oyzh.easyshell.h2.object.H2ColumnDefinitionParser;
+import cn.oyzh.easyshell.sqlite.generator.table.SQLiteTableCreateSqlGenerator;
+import cn.oyzh.easyshell.sqlite.object.SQLiteCheck;
+import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
+import cn.oyzh.easyshell.sqlite.object.SQLiteForeignKey;
+import cn.oyzh.easyshell.sqlite.object.SQLiteIndex;
+import cn.oyzh.easyshell.sqlite.object.SQLiteTable;
+import cn.oyzh.easyshell.sqlite.object.SQLiteTrigger;
+import cn.oyzh.easyshell.sqlite.object.SQLiteColumnDefinitionParser;
+import cn.oyzh.easyshell.mysql.object.MysqlCheck;
+import cn.oyzh.easyshell.mysql.object.MysqlColumn;
+import cn.oyzh.easyshell.mysql.object.MysqlForeignKey;
+import cn.oyzh.easyshell.mysql.object.MysqlIndex;
+import cn.oyzh.easyshell.mysql.object.MysqlTable;
+import cn.oyzh.easyshell.mysql.object.MysqlTrigger;
+import cn.oyzh.easyshell.mariadb.object.MariadbCheck;
+import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
+import cn.oyzh.easyshell.mariadb.object.MariadbForeignKey;
+import cn.oyzh.easyshell.mariadb.object.MariadbIndex;
+import cn.oyzh.easyshell.mariadb.object.MariadbTable;
+import cn.oyzh.easyshell.mariadb.object.MariadbTrigger;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlCheck;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlForeignKey;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlIndex;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlTable;
+import cn.oyzh.easyshell.postgresql.object.PostgresqlTrigger;
+import cn.oyzh.easyshell.oracle.object.OracleCheck;
+import cn.oyzh.easyshell.oracle.object.OracleColumn;
+import cn.oyzh.easyshell.oracle.object.OracleForeignKey;
+import cn.oyzh.easyshell.oracle.object.OracleIndex;
+import cn.oyzh.easyshell.oracle.object.OracleTable;
+import cn.oyzh.easyshell.oracle.object.OracleTrigger;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerCheck;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerForeignKey;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerIndex;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerTable;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerTrigger;
+import cn.oyzh.easyshell.db2.object.Db2Check;
+import cn.oyzh.easyshell.db2.object.Db2Column;
+import cn.oyzh.easyshell.db2.object.Db2ForeignKey;
+import cn.oyzh.easyshell.db2.object.Db2Index;
+import cn.oyzh.easyshell.db2.object.Db2Table;
+import cn.oyzh.easyshell.db2.object.Db2Trigger;
+import cn.oyzh.easyshell.dameng.object.DamengCheck;
+import cn.oyzh.easyshell.dameng.object.DamengColumn;
+import cn.oyzh.easyshell.dameng.object.DamengForeignKey;
+import cn.oyzh.easyshell.dameng.object.DamengIndex;
+import cn.oyzh.easyshell.dameng.object.DamengTable;
+import cn.oyzh.easyshell.dameng.object.DamengTrigger;
+import cn.oyzh.fx.db.check.DBCheck;
+import cn.oyzh.fx.db.check.DBChecks;
+import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.foreignKey.DBForeignKey;
+import cn.oyzh.fx.db.foreignKey.DBForeignKeys;
+import cn.oyzh.fx.db.index.DBIndex;
+import cn.oyzh.fx.db.index.DBIndexs;
+import cn.oyzh.fx.db.index.DBIndexBase;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.trigger.DBTrigger;
+import cn.oyzh.fx.db.trigger.DBTriggerBase;
+import cn.oyzh.fx.db.trigger.DBTriggers;
 import cn.oyzh.fx.db.routine.DBProcedure;
 import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.fx.db.sequence.DBSequence;
@@ -66,7 +144,7 @@ import java.util.function.Function;
  * @author oyzh
  * @since 2026-12-02
  */
-public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends ShellBaseClient & DBClient> extends RichTreeItem<V> implements DBDialectObject, ShellFunctionTarget<C>, ShellProcedureTarget<C> {
+public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends ShellBaseClient & DBClient> extends RichTreeItem<V> implements DBDialectObject, ShellFunctionTarget<C>, ShellProcedureTarget<C>, ShellTableTarget<C> {
 
     /**
      * 构造数据库树节点
@@ -558,18 +636,6 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
     }
 
     /**
-     * 创建方言的表模型
-     * <p>
-     * 各方言的表实现类不同，由库节点、模式节点或根节点提供，
-     * 表分组据此生成「新建表」的空白对象，避免把模型类硬编码进公共层。
-     *
-     * @return 表模型
-     */
-    public DBTable newTable() {
-        return null;
-    }
-
-    /**
      * 创建方言的视图模型
      * <p>
      * 各方言的视图实现类不同，由库节点、模式节点或根节点提供，
@@ -814,4 +880,523 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
         }
         return null;
     }
+
+    // ===== 表设计统一页 =====
+
+    @Override
+    public String tableOptionsFxml() {
+        return switch (this.getDialect()) {
+            case MYSQL -> "/tabs/mysql/table/shellMysqlTableOptions.fxml";
+            case MARIADB -> "/tabs/mariadb/table/shellMariadbTableOptions.fxml";
+            case POSTGRESQL -> "/tabs/postgresql/table/shellPostgresqlTableOptions.fxml";
+            case ORACLE -> "/tabs/oracle/table/shellOracleTableOptions.fxml";
+            case SQLSERVER -> "/tabs/sqlserver/table/shellSqlServerTableOptions.fxml";
+            case DB2 -> "/tabs/db2/table/shellDb2TableOptions.fxml";
+            case DAMENG -> "/tabs/dameng/table/shellDamengTableOptions.fxml";
+            case H2 -> "/tabs/h2/table/shellH2TableOptions.fxml";
+            case SQLITE -> "/tabs/sqlite/table/shellSqliteTableOptions.fxml";
+            default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
+        };
+    }
+
+    @Override
+    public String tableColumnExtraFxml() {
+        return switch (this.getDialect()) {
+            case MYSQL -> "/tabs/mysql/table/shellMysqlTableColumnExtra.fxml";
+            case MARIADB -> "/tabs/mariadb/table/shellMariadbTableColumnExtra.fxml";
+            case POSTGRESQL -> "/tabs/postgresql/table/shellPostgresqlTableColumnExtra.fxml";
+            case ORACLE -> "/tabs/oracle/table/shellOracleTableColumnExtra.fxml";
+            case SQLSERVER -> "/tabs/sqlserver/table/shellSqlServerTableColumnExtra.fxml";
+            case DB2 -> "/tabs/db2/table/shellDb2TableColumnExtra.fxml";
+            case DAMENG -> "/tabs/dameng/table/shellDamengTableColumnExtra.fxml";
+            case H2 -> "/tabs/h2/table/shellH2TableColumnExtra.fxml";
+            case SQLITE -> "/tabs/sqlite/table/shellSqliteTableColumnExtra.fxml";
+            default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
+        };
+    }
+
+    /**
+     * 创建方言的表模型。
+     * <p>
+     * 库级/模式级作用域节点仍保留各自的覆写；这里的方言分派主要补齐 H2、SQLite
+     * 两种没有单独覆写的作用域节点，避免公共表设计页拿到 null。
+     *
+     * @return 表模型
+     */
+    @Override
+    public DBTable newTable() {
+        return switch (this.getDialect()) {
+            case MYSQL -> new MysqlTable();
+            case MARIADB -> new MariadbTable();
+            case POSTGRESQL -> new PostgresqlTable();
+            case ORACLE -> new OracleTable();
+            case SQLSERVER -> new SqlServerTable();
+            case DB2 -> new Db2Table();
+            case DAMENG -> new DamengTable();
+            case H2 -> new H2Table();
+            case SQLITE -> new SQLiteTable();
+            default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
+        };
+    }
+
+    @Override
+    public DBColumn newColumn() {
+        return switch (this.getDialect()) {
+            case MYSQL -> new MysqlColumn();
+            case MARIADB -> new MariadbColumn();
+            case POSTGRESQL -> new PostgresqlColumn();
+            case ORACLE -> new OracleColumn();
+            case SQLSERVER -> new SqlServerColumn();
+            case DB2 -> new Db2Column();
+            case DAMENG -> new DamengColumn();
+            case H2 -> new H2Column();
+            case SQLITE -> new SQLiteColumn();
+            default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
+        };
+    }
+
+    @Override
+    public DBIndex newIndex() {
+        return switch (this.getDialect()) {
+            case MYSQL -> new MysqlIndex();
+            case MARIADB -> new MariadbIndex();
+            case POSTGRESQL -> new PostgresqlIndex();
+            case ORACLE -> new OracleIndex();
+            case SQLSERVER -> new SqlServerIndex();
+            case DB2 -> new Db2Index();
+            case DAMENG -> new DamengIndex();
+            case H2 -> new H2Index();
+            case SQLITE -> new SQLiteIndex();
+            default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
+        };
+    }
+
+    @Override
+    public DBForeignKey newForeignKey() {
+        return switch (this.getDialect()) {
+            case MYSQL -> new MysqlForeignKey();
+            case MARIADB -> new MariadbForeignKey();
+            case POSTGRESQL -> new PostgresqlForeignKey();
+            case ORACLE -> new OracleForeignKey();
+            case SQLSERVER -> new SqlServerForeignKey();
+            case DB2 -> new Db2ForeignKey();
+            case DAMENG -> new DamengForeignKey();
+            case H2 -> new H2ForeignKey();
+            case SQLITE -> new SQLiteForeignKey();
+            default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
+        };
+    }
+
+    @Override
+    public DBTrigger newTrigger() {
+        return switch (this.getDialect()) {
+            case MYSQL -> new MysqlTrigger();
+            case MARIADB -> new MariadbTrigger();
+            case POSTGRESQL -> new PostgresqlTrigger();
+            case ORACLE -> new OracleTrigger();
+            case SQLSERVER -> new SqlServerTrigger();
+            case DB2 -> new Db2Trigger();
+            case DAMENG -> new DamengTrigger();
+            case H2 -> new H2Trigger();
+            case SQLITE -> new SQLiteTrigger();
+            default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
+        };
+    }
+
+    @Override
+    public DBCheck newCheck() {
+        return switch (this.getDialect()) {
+            case MYSQL -> new MysqlCheck();
+            case MARIADB -> new MariadbCheck();
+            case POSTGRESQL -> new PostgresqlCheck();
+            case ORACLE -> new OracleCheck();
+            case SQLSERVER -> new SqlServerCheck();
+            case DB2 -> new Db2Check();
+            case DAMENG -> new DamengCheck();
+            case H2 -> new H2Check();
+            case SQLITE -> new SQLiteCheck();
+            default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
+        };
+    }
+
+    @Override
+    public void initDesignIndex(DBIndex index, List<DBColumn> columns, String tableName) {
+        index.setCreated(true);
+        index.setTableName(tableName);
+        if (index instanceof cn.oyzh.easyshell.db.base.ShellDBIndexBase base) {
+            base.setColumnList(columns);
+        }
+    }
+
+    @Override
+    public void initDesignForeignKey(DBForeignKey foreignKey, List<DBColumn> columns, String tableName) {
+        foreignKey.setTableName(tableName);
+        switch (this.getDialect()) {
+            case MYSQL -> {
+                MysqlForeignKey item = (MysqlForeignKey) foreignKey;
+                item.setColumnList(columns);
+                item.setDbName(this.dbName());
+                item.setDbClient((cn.oyzh.easyshell.mysql.ShellMysqlClient) this.client());
+            }
+            case MARIADB -> {
+                MariadbForeignKey item = (MariadbForeignKey) foreignKey;
+                item.setColumnList(columns);
+                item.setDbName(this.dbName());
+                item.setDbClient((cn.oyzh.easyshell.mariadb.ShellMariadbClient) this.client());
+            }
+            case POSTGRESQL -> {
+                PostgresqlForeignKey item = (PostgresqlForeignKey) foreignKey;
+                item.setColumnList(columns);
+                item.setDbClient((cn.oyzh.easyshell.postgresql.ShellPostgresqlClient) this.client());
+            }
+            case ORACLE -> {
+                OracleForeignKey item = (OracleForeignKey) foreignKey;
+                item.setColumnList(columns);
+                item.setDbClient((cn.oyzh.easyshell.oracle.ShellOracleClient) this.client());
+            }
+            case SQLSERVER -> {
+                SqlServerForeignKey item = (SqlServerForeignKey) foreignKey;
+                item.setColumnList(columns);
+                item.setDbClient((cn.oyzh.easyshell.sqlserver.ShellSqlServerClient) this.client());
+            }
+            case DB2 -> {
+                Db2ForeignKey item = (Db2ForeignKey) foreignKey;
+                item.setColumnList(columns);
+                item.setDbClient((cn.oyzh.easyshell.db2.ShellDb2Client) this.client());
+            }
+            case DAMENG -> {
+                DamengForeignKey item = (DamengForeignKey) foreignKey;
+                item.setColumnList(columns);
+                item.setDbClient((cn.oyzh.easyshell.dameng.ShellDamengClient) this.client());
+            }
+            case H2 -> {
+                H2ForeignKey item = (H2ForeignKey) foreignKey;
+                item.setColumnList(columns);
+                item.setDbClient((cn.oyzh.easyshell.h2.ShellH2Client) this.client());
+            }
+            case SQLITE -> {
+                SQLiteForeignKey item = (SQLiteForeignKey) foreignKey;
+                item.setColumnList(columns);
+                item.setDbClient((cn.oyzh.easyshell.sqlite.ShellSqliteClient) this.client());
+            }
+            default -> throw new UnsupportedOperationException("不支持的表设计方言: " + this.getDialect());
+        }
+    }
+
+    @Override
+    public void initDesignTrigger(DBTrigger trigger, String tableName) {
+        trigger.setCreated(true);
+        trigger.setTableName(tableName);
+    }
+
+    @Override
+    public void loadDesignData(ShellDBTableDesignData data, String tableName) {
+        if (this.getDialect() == DBDialect.H2) {
+            this.loadH2DesignData(data, tableName);
+            return;
+        }
+        if (this.getDialect() == DBDialect.SQLITE) {
+            this.loadSqliteDesignData(data, tableName);
+            return;
+        }
+        DBTable table = this.selectTable(tableName);
+        data.setTable(table);
+        data.setComment(table == null ? null : table.getComment());
+        data.getColumns().addAll(ShellDBModelUtil.copyList(this.columns(tableName)));
+        data.getIndexes().addAll(ShellDBModelUtil.copyList(this.indexes(tableName)));
+        data.getForeignKeys().addAll(ShellDBModelUtil.copyList(this.foreignKeys(tableName)));
+        data.getTriggers().addAll(ShellDBModelUtil.copyList(this.triggers(tableName)));
+        if (this.supportCheck()) {
+            data.getChecks().addAll(ShellDBModelUtil.copyList(this.checks(tableName)));
+        }
+    }
+
+    private void loadH2DesignData(ShellDBTableDesignData data, String tableName) {
+        H2Table table = this.client().selectTable(this.client().tableParam(this.dbName(), this.schema(), tableName));
+        data.setTable(table);
+        data.setComment(table == null ? null : table.getComment());
+        String createSql = ((cn.oyzh.easyshell.h2.ShellH2Client) this.client()).showCreate(this.schema(), tableName);
+        if (table != null) {
+            table.setConstraints(H2ColumnDefinitionParser.baseTableConstraints(createSql));
+        }
+        data.setConstraints(H2ColumnDefinitionParser.baseTableConstraints(createSql));
+        data.getChecks().addAll(ShellDBModelUtil.<H2Check>copyList(
+                H2ColumnDefinitionParser.checksExcludingColumns(createSql, this.columns(tableName))));
+        data.getColumns().addAll(ShellDBModelUtil.<H2Column>copyList(this.columns(tableName)));
+        data.getIndexes().addAll(ShellDBModelUtil.copyList(this.indexes(tableName).stream()
+                .filter(item -> StringUtil.isNotBlank(item.getDefinition())).toList()));
+        data.getTriggers().addAll(ShellDBModelUtil.copyList(this.triggers(tableName).stream()
+                .filter(item -> StringUtil.isNotBlank(item.getDefinition())).toList()));
+        data.getForeignKeys().addAll(ShellDBModelUtil.<H2ForeignKey>copyList(
+                H2ColumnDefinitionParser.foreignKeys(createSql)));
+    }
+
+    private void loadSqliteDesignData(ShellDBTableDesignData data, String tableName) {
+        SQLiteTable table = this.client().selectTable(this.client().tableParam(this.dbName(), null, tableName));
+        data.setTable(table);
+        String createSql = ((cn.oyzh.easyshell.sqlite.ShellSqliteClient) this.client()).showCreate(tableName);
+        if (table != null) {
+            table.setConstraints(SQLiteColumnDefinitionParser.baseTableConstraints(createSql));
+        }
+        data.setConstraints(SQLiteColumnDefinitionParser.baseTableConstraints(createSql));
+        data.getChecks().addAll(ShellDBModelUtil.<SQLiteCheck>copyList(
+                SQLiteColumnDefinitionParser.checks(createSql)));
+        data.getForeignKeys().addAll(ShellDBModelUtil.<SQLiteForeignKey>copyList(
+                SQLiteColumnDefinitionParser.foreignKeys(createSql)));
+        data.getColumns().addAll(ShellDBModelUtil.<SQLiteColumn>copyList(table == null ? List.of() : table.getColumns()));
+        data.getIndexes().addAll(ShellDBModelUtil.copyList(this.indexes(tableName).stream()
+                .filter(item -> StringUtil.isNotBlank(item.getDefinition())).toList()));
+        data.getTriggers().addAll(ShellDBModelUtil.copyList(this.triggers(tableName).stream()
+                .filter(item -> StringUtil.isNotBlank(item.getDefinition())).toList()));
+    }
+
+    @Override
+    public DBTable createTableDesign(DBTableCreateParam<?> param) {
+        DBTable created = ShellTableTarget.super.createTableDesign(param);
+        // H2/SQLite 的索引、触发器以定义 SQL 保存，普通 createTable 不会执行它们
+        if (this.getDialect() == DBDialect.H2 || this.getDialect() == DBDialect.SQLITE) {
+            this.createChangedIndexes(param.getIndexes(), "", param.tableName());
+            this.createChangedTriggers(param.getTriggers(), "", param.tableName());
+        }
+        return created;
+    }
+
+    @Override
+    public DBTableCreateParam<?> createTableDesignParam(DBTable table, DBColumns<? extends DBColumn> columns,
+                                                        DBIndexs<? extends DBIndex> indexes,
+                                                        DBForeignKeys<? extends DBForeignKey> foreignKeys,
+                                                        DBTriggers<? extends DBTrigger> triggers,
+                                                        DBChecks<? extends DBCheck> checks) {
+        if (this.getDialect() == DBDialect.SQLITE) {
+            SQLiteTable sqlite = (SQLiteTable) table;
+            sqlite.setColumns(this.sqliteColumns(columns));
+            sqlite.setConstraints(this.buildSqliteConstraints(sqlite.getConstraints(), foreignKeys, checks));
+            DBTableCreateParam<SQLiteTable> param = new DBTableCreateParam<>(sqlite);
+            param.setColumns(columns);
+            param.setIndexes(indexes);
+            param.setForeignKeys(foreignKeys);
+            param.setTriggers(triggers);
+            param.setChecks(checks);
+            return param;
+        }
+        DBTableCreateParam<?> param = ShellTableTarget.super.createTableDesignParam(table, columns, indexes, foreignKeys, triggers, checks);
+        return param;
+    }
+
+    @Override
+    public DBTableAlertParam<?> alterTableDesignParam(DBTable table, DBColumns<? extends DBColumn> columns,
+                                                      DBIndexs<? extends DBIndex> indexes,
+                                                      DBForeignKeys<? extends DBForeignKey> foreignKeys,
+                                                      DBTriggers<? extends DBTrigger> triggers,
+                                                      DBChecks<? extends DBCheck> checks) {
+        if (this.getDialect() == DBDialect.SQLITE) {
+            SQLiteTable sqlite = (SQLiteTable) table;
+            sqlite.setColumns(this.sqliteColumns(columns));
+            sqlite.setConstraints(this.buildSqliteConstraints(sqlite.getConstraints(), foreignKeys, checks));
+            DBTableAlertParam<SQLiteTable> param = new DBTableAlertParam<>(sqlite);
+            param.setColumns(columns);
+            param.setIndexes(indexes);
+            param.setForeignKeys(foreignKeys);
+            param.setTriggers(triggers);
+            param.setChecks(checks);
+            this.client().applyScope(param, this.dbName(), this.schema());
+            return param;
+        }
+        return ShellTableTarget.super.alterTableDesignParam(table, columns, indexes, foreignKeys, triggers, checks);
+    }
+
+    private List<SQLiteColumn> sqliteColumns(DBColumns<? extends DBColumn> columns) {
+        List<SQLiteColumn> result = new ArrayList<>();
+        if (columns != null) {
+            for (DBColumn column : columns) {
+                if (column instanceof SQLiteColumn sqlite) {
+                    result.add(sqlite);
+                }
+            }
+        }
+        return result;
+    }
+
+    private String buildSqliteConstraints(String base, DBForeignKeys<? extends DBForeignKey> foreignKeys,
+                                          DBChecks<? extends DBCheck> checks) {
+        List<String> definitions = new ArrayList<>();
+        if (StringUtil.isNotBlank(base)) {
+            definitions.add(base);
+        }
+        if (foreignKeys != null) {
+            for (DBForeignKey item : foreignKeys) {
+                if (item instanceof SQLiteForeignKey fk && !fk.isDeleted() && !fk.isInvalid()) {
+                    definitions.add(fk.toConstraintSql());
+                }
+            }
+        }
+        if (checks != null) {
+            for (DBCheck item : checks) {
+                if (item instanceof SQLiteCheck check && !check.isDeleted() && !check.isInvalid()) {
+                    definitions.add(check.toConstraintSql());
+                }
+            }
+        }
+        return String.join(",\n", definitions);
+    }
+
+    @Override
+    public void alterTableDesign(String originalName, DBTableAlertParam<?> param) {
+        DBDialect dialect = this.getDialect();
+        if (dialect == DBDialect.H2) {
+            this.dropChangedIndexes(param.getIndexes());
+            this.dropChangedTriggers(param.getTriggers());
+            this.alterTable(param);
+            this.createChangedIndexes(param.getIndexes(), originalName, param.tableName());
+            this.createChangedTriggers(param.getTriggers(), originalName, param.tableName());
+        } else if (dialect == DBDialect.SQLITE) {
+            this.dropChangedIndexes(param.getIndexes());
+            this.dropChangedTriggers(param.getTriggers());
+            ((cn.oyzh.easyshell.sqlite.ShellSqliteClient) this.client()).updateTable(
+                    this.dbName(), this.schema(), originalName, (SQLiteTable) param.getTable());
+            this.createChangedIndexes(param.getIndexes(), originalName, param.tableName());
+            this.createChangedTriggers(param.getTriggers(), originalName, param.tableName());
+        } else {
+            this.alterTable(param);
+        }
+        ShellDBTableEventUtil.tableAlerted(originalName, this);
+    }
+
+    private void dropChangedIndexes(DBIndexs<? extends DBIndex> indexes) {
+        if (indexes == null) {
+            return;
+        }
+        for (DBIndex index : indexes) {
+            if (index.isDeleted() || (!index.isCreated() && index.isChangedDefinition())) {
+                String name = StringUtil.blankToDefault(index.originalName(), index.getName());
+                if (StringUtil.isNotBlank(name)) {
+                    DBIndexBase target = new DBIndexBase(this.getDialect());
+                    target.setName(name);
+                    target.setDbName(this.dbName());
+                    target.setSchema(this.schema());
+                    this.client().dropIndex(target);
+                }
+            }
+        }
+    }
+
+    private void dropChangedTriggers(DBTriggers<? extends DBTrigger> triggers) {
+        if (triggers == null) {
+            return;
+        }
+        for (DBTrigger trigger : triggers) {
+            if (trigger.isDeleted() || (!trigger.isCreated() && trigger.isChangedDefinition())) {
+                String name = StringUtil.blankToDefault(trigger.originalName(), trigger.getName());
+                if (StringUtil.isNotBlank(name)) {
+                    DBTriggerBase target = new DBTriggerBase(this.getDialect());
+                    target.setName(name);
+                    target.setDbName(this.dbName());
+                    target.setSchema(this.schema());
+                    target.setTableName(trigger.getTableName());
+                    this.client().dropTrigger(target);
+                }
+            }
+        }
+    }
+
+    private void createChangedIndexes(DBIndexs<? extends DBIndex> indexes, String previousName, String targetName) {
+        if (indexes == null) {
+            return;
+        }
+        for (DBIndex item : indexes) {
+            if (item instanceof SQLiteIndex index && !index.isDeleted()
+                    && StringUtil.isNotBlank(index.getDefinition())
+                    && (index.isCreated() || index.isChangedDefinition())) {
+                this.client().executeIndexSql(this.dbName(), this.schema(),
+                        List.of(index.normalizedDefinition(previousName, targetName)));
+            } else if (item instanceof H2Index index && !index.isDeleted()
+                    && StringUtil.isNotBlank(index.getDefinition())
+                    && (index.isCreated() || index.isChangedDefinition())) {
+                this.client().executeIndexSql(this.dbName(), this.schema(),
+                        List.of(index.normalizedDefinition(previousName, targetName)));
+            }
+        }
+    }
+
+    private void createChangedTriggers(DBTriggers<? extends DBTrigger> triggers, String previousName, String targetName) {
+        if (triggers == null) {
+            return;
+        }
+        for (DBTrigger item : triggers) {
+            if (item instanceof SQLiteTrigger trigger && !trigger.isDeleted()
+                    && StringUtil.isNotBlank(trigger.getDefinition())
+                    && (trigger.isCreated() || trigger.isChangedDefinition())) {
+                this.client().executeTriggerSql(this.dbName(), this.schema(),
+                        List.of(trigger.normalizedDefinition(previousName, targetName)));
+            } else if (item instanceof H2Trigger trigger && !trigger.isDeleted()
+                    && StringUtil.isNotBlank(trigger.getDefinition())
+                    && (trigger.isCreated() || trigger.isChangedDefinition())) {
+                this.client().executeTriggerSql(this.dbName(), this.schema(),
+                        List.of(trigger.normalizedDefinition(previousName, targetName)));
+            }
+        }
+    }
+
+    @Override
+    public String createTableDesignSql(DBTableCreateParam<?> param) {
+        if (this.getDialect() == DBDialect.H2) {
+            return this.h2PreviewSql(param);
+        }
+        if (this.getDialect() == DBDialect.SQLITE) {
+            return this.sqlitePreviewSql(param);
+        }
+        return ShellTableTarget.super.createTableDesignSql(param);
+    }
+
+    private String h2PreviewSql(DBTableCreateParam<?> param) {
+        StringBuilder sql = new StringBuilder(H2TableCreateSqlGenerator.generateSqlSingle(param));
+        for (String commentSql : H2TableCreateSqlGenerator.commentSql(
+                param.getTable().getSchema(), param.tableName(), param.getTable().getComment(), param.getColumns())) {
+            sql.append('\n').append(commentSql).append(';');
+        }
+        String previous = StringUtil.blankToDefault(param.getTable().originalName(), "");
+        String targetName = param.tableName();
+        if (param.getIndexes() != null) {
+            for (DBIndex index : param.getIndexes()) {
+                if (index instanceof H2Index h2 && !h2.isDeleted() && StringUtil.isNotBlank(h2.getDefinition())) {
+                    sql.append('\n').append(h2.normalizedDefinition(previous, targetName));
+                }
+            }
+        }
+        if (param.getTriggers() != null) {
+            for (DBTrigger trigger : param.getTriggers()) {
+                if (trigger instanceof H2Trigger h2 && !h2.isDeleted() && StringUtil.isNotBlank(h2.getDefinition())) {
+                    sql.append('\n').append(h2.normalizedDefinition(previous, targetName));
+                }
+            }
+        }
+        return sql.toString();
+    }
+
+    private String sqlitePreviewSql(DBTableCreateParam<?> param) {
+        SQLiteTable table = (SQLiteTable) param.getTable();
+        StringBuilder sql = new StringBuilder(SQLiteTableCreateSqlGenerator.createTable(
+                param.tableName(), table.getColumns(), table.getConstraints(),
+                table.isWithoutRowid(), table.isStrict()));
+        String previous = StringUtil.blankToDefault(table.originalName(), "");
+        String targetName = param.tableName();
+        if (param.getIndexes() != null) {
+            for (DBIndex index : param.getIndexes()) {
+                if (index instanceof SQLiteIndex sqlite && !sqlite.isDeleted()
+                        && StringUtil.isNotBlank(sqlite.getDefinition())) {
+                    sql.append('\n').append(sqlite.normalizedDefinition(previous, targetName));
+                }
+            }
+        }
+        if (param.getTriggers() != null) {
+            for (DBTrigger trigger : param.getTriggers()) {
+                if (trigger instanceof SQLiteTrigger sqlite && !sqlite.isDeleted()
+                        && StringUtil.isNotBlank(sqlite.getDefinition())) {
+                    sql.append('\n').append(sqlite.normalizedDefinition(previous, targetName));
+                }
+            }
+        }
+        return sql.toString();
+    }
+
 }

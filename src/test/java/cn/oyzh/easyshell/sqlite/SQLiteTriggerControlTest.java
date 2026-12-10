@@ -150,7 +150,7 @@ public class SQLiteTriggerControlTest {
         assertTrue(source.substring(triggerStart, checkStart).contains("valueName=\"definitionControl\""));
 
         String controller = java.nio.file.Files.readString(java.nio.file.Path.of(
-                "src/main/java/cn/oyzh/easyshell/tabs/sqlite/table/ShellSqliteTableDesignTabController.java"));
+                "src/main/java/cn/oyzh/easyshell/tabs/db/table/ShellDBTableDesignTabController.java"));
         assertTrue(controller.contains("this.initIndexTable();"));
         org.junit.Assert.assertFalse(controller.contains("column.setName(\"id\")"));
     }

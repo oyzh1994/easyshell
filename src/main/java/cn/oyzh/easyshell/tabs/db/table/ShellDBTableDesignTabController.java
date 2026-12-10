@@ -1,0 +1,875 @@
+package cn.oyzh.easyshell.tabs.db.table;
+
+import cn.oyzh.common.util.CollectionUtil;
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.ShellDBInvalidUtil;
+import cn.oyzh.easyshell.db.ShellDBModelUtil;
+import cn.oyzh.easyshell.db.table.ShellDBTableDesignData;
+import cn.oyzh.easyshell.db.table.ShellTableTarget;
+import cn.oyzh.easyshell.fx.db.ShellDBEditor;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.fx.db.check.DBCheck;
+import cn.oyzh.fx.db.check.DBChecks;
+import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.foreignKey.DBForeignKey;
+import cn.oyzh.fx.db.foreignKey.DBForeignKeys;
+import cn.oyzh.fx.db.index.DBIndex;
+import cn.oyzh.fx.db.index.DBIndexs;
+import cn.oyzh.fx.db.listener.DBStatusListener;
+import cn.oyzh.fx.db.listener.DBStatusListenerManager;
+import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
+import cn.oyzh.fx.db.table.DBTable;
+import cn.oyzh.fx.db.trigger.DBTrigger;
+import cn.oyzh.fx.db.trigger.DBTriggers;
+import cn.oyzh.fx.gui.tabs.ParentTabController;
+import cn.oyzh.fx.gui.tabs.RichTabController;
+import cn.oyzh.fx.gui.tabs.SubTabController;
+import cn.oyzh.fx.gui.tabs.RichTabPane;
+import cn.oyzh.fx.plus.controls.box.FXVBox;
+import cn.oyzh.fx.plus.controls.tab.FXTab;
+import cn.oyzh.fx.plus.controls.table.FXTableColumn;
+import cn.oyzh.fx.plus.controls.text.area.FXTextArea;
+import cn.oyzh.fx.plus.ext.FXMLResult;
+import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
+import cn.oyzh.fx.plus.information.MessageBox;
+import cn.oyzh.fx.plus.node.NodeGroupUtil;
+import cn.oyzh.fx.plus.node.NodeUtil;
+import cn.oyzh.fx.plus.tableview.TableViewUtil;
+import cn.oyzh.fx.db.ui.DBStatusTableView;
+import cn.oyzh.fx.plus.util.FXUtil;
+import cn.oyzh.fx.plus.window.StageManager;
+import cn.oyzh.i18n.I18nHelper;
+import javafx.beans.value.ObservableValue;
+import javafx.fxml.FXML;
+import javafx.scene.Node;
+
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * 统一表设计页内容组件。
+ * <p>
+ * 字段、检查、触发器、索引、外键、注释、预览为公共区；选项面板与字段额外信息面板
+ * 由 {@link ShellTableTarget} 按方言动态加载；保存、预览与 H2/SQLite 表级约束
+ * 等方言差异全部下沉到 Target。
+ *
+ * @author oyzh
+ * @since 2026-12-11
+ */
+public class ShellDBTableDesignTabController extends ParentTabController {
+
+    @FXML
+    private RichTabPane tabPane;
+
+    @FXML
+    private FXTab columnTab;
+
+    @FXML
+    private FXTab indexTab;
+
+    @FXML
+    private FXTab foreignKeyTab;
+
+    @FXML
+    private FXTab triggerTab;
+
+    @FXML
+    private FXTab checkTab;
+
+    @FXML
+    private FXTab optionsTab;
+
+    @FXML
+    private FXTab commentTab;
+
+    @FXML
+    private FXTab previewTab;
+
+    // 表格声明为 DBObject：DBColumn/DBIndex 等是接口，不能作为 DBStatusTableView<S extends DBObject> 的 S，
+    // 具体方言对象在读取时按接口类型转型，写法与统一函数/过程页保持一致。
+    @FXML
+    private DBStatusTableView<DBObject> columnTable;
+
+    @FXML
+    private DBStatusTableView<DBObject> indexTable;
+
+    @FXML
+    private DBStatusTableView<DBObject> foreignKeyTable;
+
+    @FXML
+    private DBStatusTableView<DBObject> triggerTable;
+
+    @FXML
+    private DBStatusTableView<DBObject> checkTable;
+
+    @FXML
+    private FXTableColumn digitsColumn;
+
+    @FXML
+    private FXTableColumn columnUniqueColumn;
+
+    @FXML
+    private FXTableColumn columnCommentColumn;
+
+    @FXML
+    private FXTableColumn indexTypeColumn;
+
+    @FXML
+    private FXTableColumn indexMethodColumn;
+
+    @FXML
+    private FXTableColumn indexWhereColumn;
+
+    @FXML
+    private FXTableColumn indexCommentColumn;
+
+    @FXML
+    private FXTableColumn fkDatabaseColumn;
+
+    @FXML
+    private FXVBox optionsBox;
+
+    @FXML
+    private FXVBox columnExtraBox;
+
+    @FXML
+    private FXTextArea tableComment;
+
+    @FXML
+    private ShellDBEditor preview;
+
+    private DBTable table;
+
+    private ShellTableTarget<?> target;
+
+    private ShellDBTableOptions options;
+
+    private Object columnExtraController;
+
+    private DBStatusListener listener;
+
+    private boolean unsaved;
+
+    private boolean newData;
+
+    private boolean initiating;
+
+    private String tableName;
+
+    private String originalName;
+
+    /**
+     * 初始化
+     *
+     * @param table  表对象
+     * @param target 表设计目标
+     */
+    public void init(DBTable table, ShellTableTarget<?> target) {
+        this.table = table;
+        this.target = target;
+        this.newData = table == null || table.isNew() || StringUtil.isBlank(table.getName());
+        this.tableName = table == null ? null : table.getName();
+        this.originalName = this.newData ? null : this.tableName;
+        StageManager.showMask(this.getWindow(), this::doInit);
+    }
+
+    private void doInit() {
+        this.initColumnVisibility();
+        this.initPanels();
+        this.initTables();
+        this.initDBListener();
+        this.initInfo();
+    }
+
+    /**
+     * 按方言隐藏不支持的列
+     */
+    private void initColumnVisibility() {
+        this.setVisible(this.digitsColumn, this.target.showColumnDigits());
+        this.setVisible(this.columnUniqueColumn, this.target.showColumnUnique());
+        this.setVisible(this.columnCommentColumn, this.target.showColumnComment());
+        this.setVisible(this.indexTypeColumn, this.target.showIndexType());
+        this.setVisible(this.indexMethodColumn, this.target.showIndexMethod());
+        this.setVisible(this.indexWhereColumn, this.target.showIndexWhere());
+        this.setVisible(this.indexCommentColumn, this.target.showIndexComment());
+        this.setVisible(this.fkDatabaseColumn, this.target.showForeignKeyDatabase());
+        if (!this.target.supportCheck()) {
+            this.tabPane.removeTab("checkTab");
+        }
+    }
+
+    private void setVisible(FXTableColumn column, boolean visible) {
+        if (column == null) {
+            return;
+        }
+        column.setVisible(visible);
+    }
+
+    /**
+     * 动态加载方言选项面板与字段额外信息面板
+     */
+    private void initPanels() {
+        this.optionsBox.clearChild();
+        this.columnExtraBox.clearChild();
+        this.options = null;
+        this.columnExtraController = null;
+        FXMLResult optionResult = FXMLLoaderExt.loadFromUrl(this.target.tableOptionsFxml());
+        if (optionResult.getController() instanceof ShellDBTableOptions tableOptions) {
+            this.options = tableOptions;
+            if (optionResult.getNode() instanceof Node node) {
+                this.optionsBox.addChild(node);
+            }
+        }
+        FXMLResult extraResult = FXMLLoaderExt.loadFromUrl(this.target.tableColumnExtraFxml());
+        this.columnExtraController = extraResult.getController();
+        if (this.columnExtraController instanceof SubTabController sub) {
+            sub.parent(this);
+            this.attachTab(sub);
+        }
+        if (extraResult.getNode() instanceof Node node) {
+            this.columnExtraBox.addChild(node);
+        }
+    }
+
+    private void attachTab(SubTabController controller) {
+        try {
+            Method method = RichTabController.class.getDeclaredMethod("setTab", FXTab.class);
+            method.setAccessible(true);
+            method.invoke(controller, this.getTab());
+        } catch (Exception ignored) {
+            // 子控件无法获取到外层 Tab 时仍可工作，仅影响弹窗提示的父窗口
+        }
+    }
+
+    /**
+     * 初始化表格行为与联动
+     */
+    private void initTables() {
+        this.indexTable.setCtrlSAction(this::save);
+        this.checkTable.setCtrlSAction(this::save);
+        this.columnTable.setCtrlSAction(this::save);
+        this.triggerTable.setCtrlSAction(this::save);
+        this.foreignKeyTable.setCtrlSAction(this::save);
+        NodeUtil.nodeOnCtrlS(this.getTab() == null ? null : this.getTab().getContent(), this::save);
+        NodeUtil.nodeOnCtrlS(this.tableComment, this::save);
+        NodeUtil.nodeOnCtrlS(this.preview, this::save);
+
+        this.columnTable.itemsProperty().get().addListener(
+                (javafx.collections.ListChangeListener<DBObject>) change -> {
+                    this.initIndexTable();
+                    this.initForeignKeyTable();
+                });
+        this.indexTable.itemList().addListener(
+                (javafx.collections.ListChangeListener<DBObject>) change -> this.initIndexTable());
+        this.foreignKeyTable.itemList().addListener(
+                (javafx.collections.ListChangeListener<DBObject>) change -> this.initForeignKeyTable());
+        this.columnTable.selectedIndexChanged((observable, oldValue, newValue) ->
+                this.initColumnExtra(this.selected(this.columnTable, DBColumn.class)));
+        this.tabPane.selectedItemChanged((observable, oldValue, newValue) -> {
+            String tabId = newValue == null ? null : newValue.getId();
+            if (StringUtil.equalsAny(tabId, "columnTab", "indexTab", "foreignKeyTab", "triggerTab", "checkTab")) {
+                NodeGroupUtil.display(this.getTab(), "action1");
+                if (this.newData) {
+                    NodeGroupUtil.display(this.getTab(), "action2");
+                }
+            } else {
+                NodeGroupUtil.disappear(this.getTab(), "action1");
+                if (this.newData) {
+                    NodeGroupUtil.disappear(this.getTab(), "action2");
+                }
+            }
+            if (StringUtil.equals(tabId, "previewTab")) {
+                this.initPreview();
+            }
+        });
+    }
+
+    private void initIndexTable() {
+        List<DBColumn> columns = this.typedItems(this.columnTable, DBColumn.class);
+        for (DBIndex index : this.typedItems(this.indexTable, DBIndex.class)) {
+            this.target.initDesignIndex(index, columns, this.designTableName());
+        }
+    }
+
+    private void initForeignKeyTable() {
+        List<DBColumn> columns = this.typedItems(this.columnTable, DBColumn.class);
+        for (DBForeignKey foreignKey : this.typedItems(this.foreignKeyTable, DBForeignKey.class)) {
+            this.target.initDesignForeignKey(foreignKey, columns, this.designTableName());
+        }
+    }
+
+    private void initColumnExtra(DBColumn column) {
+        if (this.columnExtraController == null) {
+            return;
+        }
+        try {
+            Method method = findMethod(this.columnExtraController.getClass(), "init");
+            if (method != null) {
+                method.invoke(this.columnExtraController, column, this.target.client());
+            }
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
+    }
+
+    private Method findMethod(Class<?> type, String name) {
+        for (Class<?> current = type; current != null && current != Object.class; current = current.getSuperclass()) {
+            for (Method method : current.getDeclaredMethods()) {
+                if (method.getName().equals(name) && method.getParameterCount() == 2) {
+                    method.setAccessible(true);
+                    return method;
+                }
+            }
+        }
+        return null;
+    }
+
+    private void initDBListener() {
+        if (this.listener != null) {
+            this.columnTable.setStatusListener(null);
+            this.indexTable.setStatusListener(null);
+            this.foreignKeyTable.setStatusListener(null);
+            this.triggerTable.setStatusListener(null);
+            this.checkTable.setStatusListener(null);
+            this.listener.destroy();
+            DBStatusListenerManager.unbindListener(this.tableComment, this.listener);
+            if (this.options != null) {
+                this.options.unbindChanged(this.listener);
+            }
+        }
+        this.listener = new DBStatusListener() {
+            @Override
+            public void changed(ObservableValue<?> observable, Object oldValue, Object newValue) {
+                initChangedFlag();
+            }
+        };
+        // 表格行的增删改与字段编辑都要反映到页签的未保存标记
+        this.columnTable.setStatusListener(this.listener);
+        this.indexTable.setStatusListener(this.listener);
+        this.foreignKeyTable.setStatusListener(this.listener);
+        this.triggerTable.setStatusListener(this.listener);
+        this.checkTable.setStatusListener(this.listener);
+        DBStatusListenerManager.bindListener(this.tableComment, this.listener);
+        if (this.options != null) {
+            this.options.bindChanged(this.listener);
+        }
+    }
+
+    private void initChangedFlag() {
+        if (!this.initiating) {
+            this.unsaved = true;
+            this.flushTab();
+        }
+    }
+
+    /**
+     * 加载数据
+     */
+    private void initInfo() {
+        this.initiating = true;
+        try {
+            if (this.preview != null) {
+                this.preview.setDialect(this.target.getDialect());
+            }
+            if (this.newData) {
+                this.unsaved = true;
+                if (this.table == null) {
+                    this.table = this.target.newTable();
+                }
+                this.table.setDbName(this.target.dbName());
+                this.table.setSchema(this.target.schema());
+                this.tableComment.clear();
+                this.columnTable.setItem(new ArrayList<>());
+                this.indexTable.setItem(new ArrayList<>());
+                this.foreignKeyTable.setItem(new ArrayList<>());
+                this.triggerTable.setItem(new ArrayList<>());
+                this.checkTable.setItem(new ArrayList<>());
+                NodeGroupUtil.display(this.getTab(), "action2");
+                NodeGroupUtil.disappear(this.getTab(), "action3");
+            } else {
+                ShellDBTableDesignData data = new ShellDBTableDesignData();
+                this.target.loadDesignData(data, this.tableName);
+                this.table = data.getTable() == null ? this.table : data.getTable();
+                this.tableComment.text(StringUtil.blankToDefault(data.getComment(), ""));
+                this.columnTable.setItem(this.objects(ShellDBModelUtil.copyList(data.getColumns())));
+                this.indexTable.setItem(this.objects(ShellDBModelUtil.copyList(data.getIndexes())));
+                this.foreignKeyTable.setItem(this.objects(ShellDBModelUtil.copyList(data.getForeignKeys())));
+                this.triggerTable.setItem(this.objects(ShellDBModelUtil.copyList(data.getTriggers())));
+                this.checkTable.setItem(this.objects(ShellDBModelUtil.copyList(data.getChecks())));
+                NodeGroupUtil.disappear(this.getTab(), "action2");
+                NodeGroupUtil.display(this.getTab(), "action3");
+                this.columnTable.selectFirst();
+            }
+            if (this.options != null) {
+                this.options.init(this.target, this.table, this.newData);
+            }
+            this.resetTable();
+            this.initColumnExtra(this.selected(this.columnTable, DBColumn.class));
+            this.initPreview();
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        } finally {
+            FXUtil.runPulse(() -> this.initiating = false);
+        }
+    }
+
+    private void resetTable() throws Exception {
+        this.columnTable.reset();
+        this.indexTable.reset();
+        this.foreignKeyTable.reset();
+        this.triggerTable.reset();
+        this.checkTable.reset();
+    }
+
+    private DBTableCreateParam<?> createParam() {
+        DBTable temp = this.buildTable();
+        DBTableCreateParam<?> param = this.target.createTableDesignParam(temp,
+                this.buildColumns(), this.buildIndexes(), this.buildForeignKeys(),
+                this.buildTriggers(), this.buildChecks());
+        if (param.tableName() == null) {
+            param.setTableName(this.designTableName());
+        }
+        this.fillColumnScope(param.getColumns(), param.dbName(), param.tableName());
+        return param;
+    }
+
+    private DBTableAlertParam<?> alertParam() {
+        DBTable temp = this.buildTable();
+        temp.setOriginalName(this.originalName);
+        DBTableAlertParam<?> param = this.target.alterTableDesignParam(temp,
+                this.buildColumns(), this.buildIndexes(), this.buildForeignKeys(),
+                this.buildTriggers(), this.buildChecks());
+        param.getTable().setOriginalName(this.originalName);
+        this.fillColumnScope(param.getColumns(), param.dbName(), param.tableName());
+        return param;
+    }
+
+    /**
+     * 构造表对象
+     *
+     * @return 表对象
+     */
+    private DBTable buildTable() {
+        DBTable temp = this.target.newTable();
+        temp.setName(this.table == null ? null : this.table.getName());
+        temp.setDbName(this.target.dbName());
+        temp.setSchema(this.target.schema());
+        temp.setComment(this.tableComment.getTextTrim());
+        if (this.table != null) {
+            temp.setOriginalName(this.table.originalName());
+            temp.currentData().putAll(this.table.currentData());
+        }
+        if (this.options != null) {
+            this.options.apply(temp);
+        }
+        return temp;
+    }
+
+    private void fillColumnScope(DBColumns<? extends DBColumn> columns, String dbName, String tableName) {
+        if (columns == null) {
+            return;
+        }
+        for (DBColumn column : columns) {
+            column.setDbName(dbName);
+            column.setTableName(tableName);
+        }
+    }
+
+    /**
+     * 取表格中指定接口类型的全部当前项（含无效项，供校验使用）。
+     */
+    private <T> List<T> typedItems(DBStatusTableView<DBObject> view, Class<T> type) {
+        List<T> result = new ArrayList<>();
+        for (DBObject item : view.getItems()) {
+            if (type.isInstance(item)) {
+                result.add(type.cast(item));
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 取当前有效项及已删除项（供保存使用）。
+     */
+    private <T> List<T> items(DBStatusTableView<DBObject> view, Class<T> type) {
+        List<T> result = new ArrayList<>();
+        for (T item : this.typedItems(view, type)) {
+            if (!((DBObject) item).isDeleted() && !this.isInvalid(item)) {
+                result.add(item);
+            }
+        }
+        if (CollectionUtil.isNotEmpty(view.getDeleteItems())) {
+            for (DBObject item : view.getDeleteItems()) {
+                if (type.isInstance(item)) {
+                    result.add(type.cast(item));
+                }
+            }
+        }
+        return result;
+    }
+
+    private boolean isInvalid(Object item) {
+        if (item instanceof DBColumn column) {
+            return column.isInvalid();
+        }
+        if (item instanceof DBIndex index) {
+            return index.isInvalid();
+        }
+        if (item instanceof DBForeignKey foreignKey) {
+            return foreignKey.isInvalid();
+        }
+        if (item instanceof DBTrigger trigger) {
+            return trigger.isInvalid();
+        }
+        if (item instanceof DBCheck check) {
+            return check.isInvalid();
+        }
+        return false;
+    }
+
+    private <T> T selected(DBStatusTableView<DBObject> view, Class<T> type) {
+        DBObject item = view.getSelectedItem();
+        return type.isInstance(item) ? type.cast(item) : null;
+    }
+
+    /**
+     * 将接口声明的模型对象写入只接受 DBObject 的表格。
+     */
+    private void addObject(DBStatusTableView<DBObject> view, Object model) {
+        if (model instanceof DBObject item) {
+            view.addItem(item);
+        }
+    }
+
+    /**
+     * 把接口声明的模型列表转成 DBObject 列表。方言实现均继承 DBObject。
+     */
+    private List<DBObject> objects(List<?> models) {
+        List<DBObject> result = new ArrayList<>();
+        if (models != null) {
+            for (Object model : models) {
+                if (model instanceof DBObject item) {
+                    result.add(item);
+                }
+            }
+        }
+        return result;
+    }
+
+    private DBColumns<DBColumn> buildColumns() {
+        return new DBColumns<>(this.items(this.columnTable, DBColumn.class));
+    }
+
+    private DBIndexs<DBIndex> buildIndexes() {
+        DBIndexs<DBIndex> result = new DBIndexs<>();
+        result.addAll(this.items(this.indexTable, DBIndex.class));
+        return result;
+    }
+
+    private DBForeignKeys<DBForeignKey> buildForeignKeys() {
+        DBForeignKeys<DBForeignKey> result = new DBForeignKeys<>();
+        result.addAll(this.items(this.foreignKeyTable, DBForeignKey.class));
+        return result;
+    }
+
+    private DBTriggers<DBTrigger> buildTriggers() {
+        DBTriggers<DBTrigger> result = new DBTriggers<>();
+        result.addAll(this.items(this.triggerTable, DBTrigger.class));
+        return result;
+    }
+
+    private DBChecks<DBCheck> buildChecks() {
+        if (!this.target.supportCheck()) {
+            return null;
+        }
+        DBChecks<DBCheck> result = new DBChecks<>();
+        result.addAll(this.items(this.checkTable, DBCheck.class));
+        return result;
+    }
+
+    @FXML
+    private void refresh() {
+        if (!MessageBox.confirm(ShellI18nHelper.confirmRefreshData(), this.getWindow())) {
+            return;
+        }
+        try {
+            this.init(this.table, this.target);
+            this.flushTab();
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
+    }
+
+    @FXML
+    private void save() {
+        StageManager.showMask(this.getWindow(), this::doSave);
+    }
+
+    private void doSave() {
+        try {
+            if (!this.validate()) {
+                return;
+            }
+            if (this.newData) {
+                this.tableName = MessageBox.prompt(I18nHelper.pleaseInputTableName(), this.tableName, this.getWindow());
+                if (this.tableName == null) {
+                    return;
+                }
+                this.tableName = this.tableName.trim();
+                if (StringUtil.isBlank(this.tableName)) {
+                    MessageBox.warn(I18nHelper.pleaseInputTableName(), this.getWindow());
+                    return;
+                }
+                this.table.setName(this.tableName);
+            } else {
+                this.tableName = this.table.getName();
+            }
+            if (this.newData) {
+                DBTableCreateParam<?> param = this.createParam();
+                DBTable created = this.target.createTableDesign(param);
+                if (created != null) {
+                    this.table = created;
+                    this.target.getTableTypeChild().addTable(created);
+                }
+            } else {
+                this.target.alterTableDesign(this.originalName, this.alertParam());
+            }
+            this.unsaved = false;
+            this.newData = false;
+            this.originalName = this.tableName;
+            this.initInfo();
+            this.flushTab();
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        } finally {
+            this.flushTab();
+        }
+    }
+
+    private boolean validate() {
+        List<DBColumn> columns = this.typedItems(this.columnTable, DBColumn.class);
+        for (DBColumn item : columns) {
+            if (!item.isDeleted() && item.isInvalid()) {
+                this.tabPane.selectTab("columnTab");
+                MessageBox.warn(ShellDBInvalidUtil.invalidColumn(item, columns), this.getWindow());
+                return false;
+            }
+        }
+        List<DBIndex> indexes = this.typedItems(this.indexTable, DBIndex.class);
+        for (DBIndex item : indexes) {
+            if (!item.isDeleted() && item.isInvalid()) {
+                this.tabPane.selectTab("indexTab");
+                MessageBox.warn(ShellDBInvalidUtil.invalidIndex(item, indexes), this.getWindow());
+                return false;
+            }
+        }
+        List<DBForeignKey> foreignKeys = this.typedItems(this.foreignKeyTable, DBForeignKey.class);
+        for (DBForeignKey item : foreignKeys) {
+            if (!item.isDeleted() && item.isInvalid()) {
+                this.tabPane.selectTab("foreignKeyTab");
+                MessageBox.warn(ShellDBInvalidUtil.invalidForeignKey(item, foreignKeys), this.getWindow());
+                return false;
+            }
+        }
+        List<DBTrigger> triggers = this.typedItems(this.triggerTable, DBTrigger.class);
+        for (DBTrigger item : triggers) {
+            if (!item.isDeleted() && item.isInvalid()) {
+                this.tabPane.selectTab("triggerTab");
+                MessageBox.warn(ShellDBInvalidUtil.invalidTrigger(item, triggers), this.getWindow());
+                return false;
+            }
+        }
+        if (this.target.supportCheck()) {
+            List<DBCheck> checks = this.typedItems(this.checkTable, DBCheck.class);
+            for (DBCheck item : checks) {
+                if (!item.isDeleted() && item.isInvalid()) {
+                    this.tabPane.selectTab("checkTab");
+                    MessageBox.warn(ShellDBInvalidUtil.invalidCheck(item, checks), this.getWindow());
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    @FXML
+    private void doAdd() {
+        if (this.tabPane.isSelectedTab("columnTab")) {
+            DBColumn column = this.target.newColumn();
+            this.target.initDesignColumn(column);
+            this.addObject(this.columnTable, column);
+            this.columnTable.selectLast();
+        } else if (this.tabPane.isSelectedTab("indexTab")) {
+            DBIndex index = this.target.newIndex();
+            index.setCreated(true);
+            this.target.initDesignIndex(index, this.typedItems(this.columnTable, DBColumn.class), this.designTableName());
+            this.addObject(this.indexTable, index);
+            this.indexTable.selectLast();
+        } else if (this.tabPane.isSelectedTab("foreignKeyTab")) {
+            DBForeignKey foreignKey = this.target.newForeignKey();
+            foreignKey.setName(cn.oyzh.fx.db.util.DBUtil.genForeignKeyName());
+            foreignKey.setCreated(true);
+            this.target.initDesignForeignKey(foreignKey, this.typedItems(this.columnTable, DBColumn.class), this.designTableName());
+            this.addObject(this.foreignKeyTable, foreignKey);
+            this.foreignKeyTable.selectLast();
+        } else if (this.tabPane.isSelectedTab("triggerTab")) {
+            DBTrigger trigger = this.target.newTrigger();
+            trigger.setCreated(true);
+            this.target.initDesignTrigger(trigger, this.designTableName());
+            this.addObject(this.triggerTable, trigger);
+            this.triggerTable.selectLast();
+        } else if (this.tabPane.isSelectedTab("checkTab")) {
+            DBCheck check = this.target.newCheck();
+            check.setName(cn.oyzh.fx.db.util.DBUtil.genCheckName());
+            this.target.initDesignCheck(check);
+            this.addObject(this.checkTable, check);
+            this.checkTable.selectLast();
+        }
+    }
+
+    @FXML
+    private void doDelete() {
+        try {
+            if (this.tabPane.isSelectedTab("columnTab")) {
+                this.removeItem(this.columnTable, this.columnTable.getSelectedItem());
+            } else if (this.tabPane.isSelectedTab("indexTab")) {
+                this.removeItem(this.indexTable, this.indexTable.getSelectedItem());
+            } else if (this.tabPane.isSelectedTab("foreignKeyTab")) {
+                this.removeItem(this.foreignKeyTable, this.foreignKeyTable.getSelectedItem());
+            } else if (this.tabPane.isSelectedTab("triggerTab")) {
+                this.removeItem(this.triggerTable, this.triggerTable.getSelectedItem());
+            } else if (this.tabPane.isSelectedTab("checkTab")) {
+                this.removeItem(this.checkTable, this.checkTable.getSelectedItem());
+            }
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
+    }
+
+    private void removeItem(DBStatusTableView<DBObject> view, DBObject item) {
+        if (item == null) {
+            return;
+        }
+        String name = item instanceof cn.oyzh.fx.db.object.DBNameObject named ? named.getName() : null;
+        if (!item.isCreated() && !MessageBox.confirm(ShellI18nHelper.confirmDelete(name), this.getWindow())) {
+            return;
+        }
+        view.removeItem(item);
+        item.setDeleted(true);
+    }
+
+    @FXML
+    private void doMoveUp() {
+        try {
+            if (this.tabPane.isSelectedTab("columnTab")) {
+                TableViewUtil.moveUp(this.columnTable);
+            } else if (this.tabPane.isSelectedTab("indexTab")) {
+                TableViewUtil.moveUp(this.indexTable);
+            } else if (this.tabPane.isSelectedTab("foreignKeyTab")) {
+                TableViewUtil.moveUp(this.foreignKeyTable);
+            } else if (this.tabPane.isSelectedTab("triggerTab")) {
+                TableViewUtil.moveUp(this.triggerTable);
+            } else if (this.tabPane.isSelectedTab("checkTab")) {
+                TableViewUtil.moveUp(this.checkTable);
+            }
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
+    }
+
+    @FXML
+    private void doMoveDown() {
+        try {
+            if (this.tabPane.isSelectedTab("columnTab")) {
+                TableViewUtil.moveDown(this.columnTable);
+            } else if (this.tabPane.isSelectedTab("indexTab")) {
+                TableViewUtil.moveDown(this.indexTable);
+            } else if (this.tabPane.isSelectedTab("foreignKeyTab")) {
+                TableViewUtil.moveDown(this.foreignKeyTable);
+            } else if (this.tabPane.isSelectedTab("triggerTab")) {
+                TableViewUtil.moveDown(this.triggerTable);
+            } else if (this.tabPane.isSelectedTab("checkTab")) {
+                TableViewUtil.moveDown(this.checkTable);
+            }
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
+    }
+
+    private void initPreview() {
+        try {
+            String sql;
+            if (this.newData) {
+                DBTableCreateParam<?> param = this.createParam();
+                this.fillColumnScope(param.getColumns(), param.dbName(), this.designTableName());
+                sql = this.target.createTableDesignSql(param);
+            } else {
+                sql = this.target.alterTableDesignSql(this.alertParam());
+            }
+            this.preview.text(sql);
+        } catch (Exception ex) {
+            this.preview.text("-- " + ex.getMessage());
+        }
+    }
+
+    private String designTableName() {
+        return StringUtil.blankToDefault(this.tableName(), "Unnamed_Table");
+    }
+
+    /**
+     * 获取表名称
+     *
+     * @return 表名称
+     */
+    public String tableName() {
+        return this.table == null ? this.tableName : this.table.getName();
+    }
+
+    public String scope() {
+        if (this.target == null) {
+            return null;
+        }
+        return StringUtil.isBlank(this.target.schema()) ? this.target.dbName() : this.target.schema();
+    }
+
+    public ShellTableTarget<?> getTarget() {
+        return this.target;
+    }
+
+    public boolean isUnsaved() {
+        return this.unsaved;
+    }
+
+    @Override
+    public List<? extends RichTabController> getSubControllers() {
+        if (this.columnExtraController instanceof RichTabController controller) {
+            return List.of(controller);
+        }
+        return List.of();
+    }
+
+    @Override
+    public void destroy() {
+        if (this.listener != null) {
+            this.columnTable.setStatusListener(null);
+            this.indexTable.setStatusListener(null);
+            this.foreignKeyTable.setStatusListener(null);
+            this.triggerTable.setStatusListener(null);
+            this.checkTable.setStatusListener(null);
+            DBStatusListenerManager.unbindListener(this.tableComment, this.listener);
+            if (this.options != null) {
+                this.options.unbindChanged(this.listener);
+            }
+            this.listener.destroy();
+        }
+        if (this.preview != null) {
+            this.preview.destroy();
+        }
+        super.destroy();
+    }
+}

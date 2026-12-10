@@ -69,7 +69,8 @@ import cn.oyzh.easyshell.tabs.db.routine.ShellDBProcedureDesignTab;
 import cn.oyzh.easyshell.db.query.ShellQueryTargets;
 import cn.oyzh.easyshell.tabs.db.query.ShellDBQueryMainTab;
 import cn.oyzh.easyshell.tabs.db.ShellDBSequenceDesignTab;
-import cn.oyzh.easyshell.tabs.postgresql.table.ShellPostgresqlTableDesignTab;
+import cn.oyzh.easyshell.db.table.ShellTableTarget;
+import cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTab;
 
 import cn.oyzh.easyshell.db.terminal.ShellTerminalTargets;
 import cn.oyzh.easyshell.tabs.db.terminal.ShellDBTerminalTab;
@@ -267,9 +268,9 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      * @param tableName 表名称
      * @return 结果
      */
-    private ShellPostgresqlTableDesignTab getTableDesignTab(ShellPostgresqlSchemaTreeItem dbItem, String tableName) {
+    private ShellDBTableDesignTab getTableDesignTab(ShellTableTarget<?> target, String tableName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellPostgresqlTableDesignTab tab1 && tab1.dbItem() == dbItem && StringUtil.equalsIgnoreCase(tableName, tab1.tableName())) {
+            if (tab instanceof ShellDBTableDesignTab tab1 && tab1.target() == target && StringUtil.equalsIgnoreCase(tableName, tab1.tableName())) {
                 return tab1;
             }
         }
@@ -365,7 +366,7 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
             if (tab1 != null) {
                 tab1.closeTab();
             }
-            ShellPostgresqlTableDesignTab tab2 = this.getTableDesignTab(dbItem, event.tableName());
+            ShellDBTableDesignTab tab2 = this.getTableDesignTab(dbItem, event.tableName());
             if (tab2 != null) {
                 tab2.closeTab();
             }
@@ -434,7 +435,7 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
             if (tab1 != null) {
                 tab1.closeTab();
             }
-            ShellPostgresqlTableDesignTab tab2 = this.getTableDesignTab(dbItem, event.tableName());
+            ShellDBTableDesignTab tab2 = this.getTableDesignTab(dbItem, event.tableName());
             if (tab2 != null) {
                 tab2.closeTab();
             }
@@ -1075,15 +1076,16 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      */
     @EventSubscribe
     private void onTableDesign(ShellDBTableDesignEvent event) {
-        // 仅处理当前数据库类型的事件
-        if (!(event.getDbItem() instanceof ShellPostgresqlSchemaTreeItem dbItem)) {
+        // 按公共 Target 契约处理，并用方言隔离事件
+        if (!(event.getDbItem() instanceof cn.oyzh.easyshell.db.table.ShellTableTarget<?> target)
+                || target.getDialect() != this.getDialect()) {
             return;
         }
         try {
-            ShellPostgresqlTableDesignTab tab = this.getTableDesignTab(dbItem, event.tableName());
+            var tab = cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTabUtil.find(this.getTabs(), target, event.tableName());
             if (tab == null) {
-                tab = new ShellPostgresqlTableDesignTab();
-                tab.init((PostgresqlTable) event.data(), dbItem);
+                tab = new cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTab();
+                tab.init((cn.oyzh.fx.db.table.DBTable) event.data(), target);
                 this.addTab(tab);
             }
             this.select(tab);
