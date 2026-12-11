@@ -97,9 +97,12 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
      */
     protected void triggerHandle(DBTableAlertParam<?> param) {
         DBTriggers<? extends DBTrigger> triggers = param.getTriggers();
-        // 删除、变更的语句先执行，否则可能异常
+        // 仅真正删除时 DROP。变更场景不再先 DROP：
+        // CREATE OR REPLACE TRIGGER 本身即可覆盖同名触发器，且达梦 DDL 隐式提交无法回滚——
+        // 若先 DROP 后 CREATE 失败，旧触发器会永久丢失（真机已验证）。
+        // 改名场景则「先建新名 → 成功后 DROP 旧名」，避免新触发器建失败时旧的先被删。
         for (DBTrigger trigger : triggers) {
-            if (DBObjectList.isDeleted(trigger) || DBObjectList.isChanged(trigger)) {
+            if (DBObjectList.isDeleted(trigger)) {
                 StringBuilder builder = new StringBuilder();
                 builder.append("DROP TRIGGER ")
                         .append(DBUtil.wrap(trigger.originalName(), this.getDialect()))
@@ -122,6 +125,15 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
                         .append(body)
                         .append(" END;");
                 this.sqlList.add(builder.toString());
+                // 改名：新触发器建成后才 DROP 旧名（同名变更无需，CREATE OR REPLACE 已覆盖）
+                if (DBObjectList.isChanged(trigger) && trigger.isNameChanged()
+                        && StringUtil.isNotBlank(trigger.originalName())) {
+                    StringUtil.clear(builder);
+                    builder.append("DROP TRIGGER ")
+                            .append(DBUtil.wrap(trigger.originalName(), this.getDialect()))
+                            .append(";");
+                    this.sqlList.add(builder.toString());
+                }
             }
         }
     }
@@ -384,6 +396,10 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
 
         // 删除外键
+        // 注意：达梦不允许同一列上同时存在两个外键——用临时名先 ADD 会自动移除旧外键，
+        // 导致随后的 DROP 旧名报「无效约束名」（真机验证）。因此外键无法像检查约束那样
+        // 「先建后删」，只能 DROP 旧 → ADD 新。所幸外键 ADD 一般在引用列/策略变更时校验，
+        // 不像检查约束那样容易因已有数据不满足表达式而失败，故保留此顺序。
         for (DBForeignKey foreignKey : foreignKeys) {
             if (DBObjectList.isDeleted(foreignKey) || DBObjectList.isChanged(foreignKey)) {
                 String fkName = foreignKey.originalName();
@@ -392,7 +408,7 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
                     StringUtil.clear(builder);
                     builder.append("ALTER TABLE ").append(tableFullName).append(" ");
                     builder.append(" DROP CONSTRAINT ")
-                            .append(DBUtil.wrap(foreignKey.originalName(), this.getDialect()))
+                            .append(DBUtil.wrap(fkName, this.getDialect()))
                             .append(";");
                     this.sqlList.add(builder.toString());
                 }
@@ -402,31 +418,37 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
         // 新增外键
         for (DBForeignKey foreignKey : foreignKeys) {
             if (DBObjectList.isCreated(foreignKey) || DBObjectList.isChanged(foreignKey)) {
-                StringUtil.clear(builder);
-                builder.append("ALTER TABLE ").append(tableFullName).append(" ");
-                builder.append(" ADD CONSTRAINT ")
-                        .append(DBUtil.wrap(foreignKey.getName(), this.getDialect()))
-                        .append(" FOREIGN KEY (");
-                for (String column : foreignKey.getColumns()) {
-                    builder.append(DBUtil.wrap(column, this.getDialect())).append(",");
-                }
-                StringUtil.deleteLast(builder, ",");
-                builder.append(")")
-                        .append(" REFERENCES ")
-                        .append(DBUtil.wrap(foreignKey.getReferencedDatabase(), foreignKey.getReferencedTable(), this.getDialect()))
-                        .append(" (");
-                for (String column : foreignKey.getReferencedColumns()) {
-                    builder.append(DBUtil.wrap(column, this.getDialect())).append(",");
-                }
-                StringUtil.deleteLast(builder, ",");
-                builder.append(")")
-                        .append(" ON DELETE ").append(foreignKey.getDeletePolicy())
-                        .append(" ON UPDATE ").append(foreignKey.getUpdatePolicy());
-                // 拼接,
-                builder.append(";");
-                this.sqlList.add(builder.toString());
+                this.sqlList.add(this.foreignKeyAddSql(tableFullName, foreignKey.getName(), foreignKey));
             }
         }
+    }
+
+    /**
+     * 构造外键的 ADD 语句
+     */
+    private String foreignKeyAddSql(String tableFullName, String name, DBForeignKey foreignKey) {
+        StringBuilder builder = new StringBuilder();
+        builder.append("ALTER TABLE ").append(tableFullName).append(" ");
+        builder.append(" ADD CONSTRAINT ")
+                .append(DBUtil.wrap(name, this.getDialect()))
+                .append(" FOREIGN KEY (");
+        for (String column : foreignKey.getColumns()) {
+            builder.append(DBUtil.wrap(column, this.getDialect())).append(",");
+        }
+        StringUtil.deleteLast(builder, ",");
+        builder.append(")")
+                .append(" REFERENCES ")
+                .append(DBUtil.wrap(foreignKey.getReferencedDatabase(), foreignKey.getReferencedTable(), this.getDialect()))
+                .append(" (");
+        for (String column : foreignKey.getReferencedColumns()) {
+            builder.append(DBUtil.wrap(column, this.getDialect())).append(",");
+        }
+        StringUtil.deleteLast(builder, ",");
+        builder.append(")")
+                .append(" ON DELETE ").append(foreignKey.getDeletePolicy())
+                .append(" ON UPDATE ").append(foreignKey.getUpdatePolicy());
+        builder.append(";");
+        return builder.toString();
     }
 
     /**
@@ -439,9 +461,9 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
         DBChecks<? extends DBCheck> checks = param.getChecks();
 
-        // 删除检查
+        // 删除检查：用户明确删除，直接 DROP（不存在「旧约束被误删」的问题）
         for (DBCheck check : checks) {
-            if (DBObjectList.isDeleted(check) || DBObjectList.isChanged(check)) {
+            if (DBObjectList.isDeleted(check)) {
                 StringUtil.clear(builder);
                 builder.append("ALTER TABLE ").append(tableFullName).append(" ");
                 builder.append("DROP CONSTRAINT ")
@@ -451,20 +473,68 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
             }
         }
 
-        // 新增、编辑检查
+        // 新增检查：无旧约束，直接 ADD
         for (DBCheck check : checks) {
-            if (DBObjectList.isCreated(check) || DBObjectList.isChanged(check)) {
-                StringUtil.clear(builder);
-                builder.append("ALTER TABLE ").append(tableFullName).append(" ");
-                builder.append(" ADD CONSTRAINT ")
-                        .append(DBUtil.wrap(check.getName(), this.getDialect()))
-                        .append(" CHECK (")
-                        .append(check.getClause())
-                        .append(")");
-                builder.append(";");
-                this.sqlList.add(builder.toString());
+            if (DBObjectList.isCreated(check)) {
+                this.sqlList.add(this.checkAddSql(tableFullName, check.getName(), check.getClause()));
             }
         }
+
+        // 修改检查：采用「先建后删」避免检查丢失。
+        // 达梦 DDL 隐式提交，rollback 无法回滚已执行的 DROP；若沿用「先 DROP 旧 → ADD 新」，
+        // 一旦已有数据不满足新条件，ADD 抛「违反CHECK约束」，旧约束已被永久删除（检查丢失）。
+        // 核心：让数据校验（ADD）发生在 DROP 之前，失败时旧约束完好。
+        for (DBCheck check : checks) {
+            if (DBObjectList.isChanged(check)) {
+                String addName;
+                boolean renameNeeded = false;
+                if (check.isNameChanged()) {
+                    // 改名：新旧名不同，直接用新名 ADD（校验数据）→ DROP 旧名，无需 RENAME
+                    addName = check.getName();
+                } else {
+                    // 同名改条件：新名与旧名相同，无法直接 ADD，先用临时名 ADD；
+                    // DROP 旧约束后再 RENAME 临时名为目标名（达梦支持 RENAME CONSTRAINT）。
+                    addName = this.tempCheckName(check.getName());
+                    renameNeeded = true;
+                }
+                // 1) ADD：数据校验发生在此步，失败则旧约束完好
+                this.sqlList.add(this.checkAddSql(tableFullName, addName, check.getClause()));
+                // 2) DROP 旧约束
+                StringUtil.clear(builder);
+                builder.append("ALTER TABLE ").append(tableFullName).append(" ")
+                        .append("DROP CONSTRAINT ")
+                        .append(DBUtil.wrap(check.originalName(), this.getDialect()))
+                        .append(";");
+                this.sqlList.add(builder.toString());
+                // 3) 同名分支：RENAME 临时名为目标名
+                if (renameNeeded) {
+                    StringUtil.clear(builder);
+                    builder.append("ALTER TABLE ").append(tableFullName).append(" ")
+                            .append("RENAME CONSTRAINT ")
+                            .append(DBUtil.wrap(addName, this.getDialect()))
+                            .append(" TO ")
+                            .append(DBUtil.wrap(check.getName(), this.getDialect()))
+                            .append(";");
+                    this.sqlList.add(builder.toString());
+                }
+            }
+        }
+    }
+
+    /**
+     * 构造检查约束的 ADD 语句
+     */
+    private String checkAddSql(String tableFullName, String name, String clause) {
+        return "ALTER TABLE " + tableFullName + " ADD CONSTRAINT "
+                + DBUtil.wrap(name, this.getDialect()) + " CHECK (" + clause + ");";
+    }
+
+    /**
+     * 生成检查约束的临时名称，用于「先建后删」时先校验数据。
+     * 加固定后缀避免与目标名或其他约束重名。
+     */
+    private String tempCheckName(String name) {
+        return name + "__EASYSHELL_VERIFY";
     }
 
     /**
