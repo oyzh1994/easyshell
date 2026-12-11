@@ -136,48 +136,29 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
         StringBuilder builder = new StringBuilder();
         String fullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
 
-        // 字段重命名
-        builder.append("ALTER TABLE ")
-                .append(fullName)
-                .append(" ");
-        len = builder.length();
+        // 字段重命名：达梦一条 ALTER TABLE 只接受一个 RENAME COLUMN 子句，
+        // 多列逗号拼接（RENAME ... TO ..., RENAME ... TO ...）会报 [-2007] 语法错误，
+        // 因此每列单独生成一条语句（与其他方言一致）。
         for (DBColumn column : param.getColumns()) {
             if (DBObjectList.isChanged(column) && column.isNameChanged()) {
-                // 达梦 RENAME COLUMN 只支持 old TO new，不含类型信息
-                builder.append(" RENAME COLUMN ")
+                StringUtil.clear(builder);
+                builder.append("ALTER TABLE ")
+                        .append(fullName)
+                        .append(" RENAME COLUMN ")
                         .append(DBUtil.wrap(column.originalName(), this.getDialect()))
                         .append(" TO ")
                         .append(DBUtil.wrap(column.getName(), this.getDialect()))
-                        .append(",\n");
+                        .append(";");
+                this.sqlList.add(builder.toString());
             }
-        }
-        // 删除最后一个字符
-        StringUtil.deleteLast(builder, ",");
-        StringUtil.deleteLast(builder, "\n");
-        if (len != builder.length()) {
-            builder.append(";");
-            this.sqlList.add(builder.toString());
         }
 
-        // 删除字段
-        StringUtil.clear(builder);
-        builder.append("ALTER TABLE ")
-                .append(fullName)
-                .append(" ");
-        len = builder.length();
+        // 删除字段：达梦同样不支持多列逗号拼接的 DROP COLUMN，每列单独一条语句。
         for (DBColumn column : param.getColumns()) {
             if (DBObjectList.isDeleted(column)) {
-                builder.append(" DROP COLUMN ")
-                        .append(DBUtil.wrap(column.getName(), this.getDialect()))
-                        .append(",\n");
+                this.sqlList.add("ALTER TABLE " + fullName + " DROP COLUMN "
+                        + DBUtil.wrap(column.getName(), this.getDialect()) + ";");
             }
-        }
-        // 删除最后一个字符
-        StringUtil.deleteLast(builder, ",");
-        StringUtil.deleteLast(builder, "\n");
-        if (len != builder.length()) {
-            builder.append(";");
-            this.sqlList.add(builder.toString());
         }
 
         // 新增字段
