@@ -3114,8 +3114,12 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
             throw new IllegalArgumentException("H2 function already exists: " + targetName);
         }
         source.setName(targetName);
-        this.dropFunctionInternal(schema, originalName);
-        return this.doCreateFunction(source);
+        // 先按新名创建、成功后再删旧；建失败（例如重名）原函数不受影响，删旧失败补偿删新建
+        this.rebuildCreateFirst("H2 function " + originalName,
+                () -> this.doCreateFunction(source),
+                () -> this.dropFunctionInternal(schema, originalName),
+                () -> this.dropFunctionInternal(schema, targetName));
+        return source;
     }
 
     @Override

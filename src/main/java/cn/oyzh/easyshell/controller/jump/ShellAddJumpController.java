@@ -14,6 +14,7 @@ import cn.oyzh.fx.gui.text.field.NumberTextField;
 import cn.oyzh.fx.gui.text.field.PasswordTextField;
 import cn.oyzh.fx.gui.text.field.PortTextField;
 import cn.oyzh.fx.gui.text.field.ReadOnlyTextField;
+import cn.oyzh.fx.gui.toggle.EnabledToggleSwitch;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controller.StageController;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
@@ -119,7 +120,7 @@ public class ShellAddJumpController extends StageController {
      * 转发ssh代理
      */
     @FXML
-    private FXCheckBox forwardAgent;
+    private FXToggleSwitch forwardAgent;
 
     /**
      * 获取连接地址

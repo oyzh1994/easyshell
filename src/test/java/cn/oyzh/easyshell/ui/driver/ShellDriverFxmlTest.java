@@ -13,6 +13,8 @@ import cn.oyzh.easyshell.fx.driver.ShellDriverTypeComboBox;
 import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
 import javafx.application.Platform;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
 import javafx.scene.layout.Region;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -20,13 +22,21 @@ import org.junit.Test;
 import java.lang.reflect.Field;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Stream;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -260,6 +270,146 @@ public class ShellDriverFxmlTest {
                     content.contains("<FixedTab text=\"%shell.driver\">"));
             assertTrue(resource + " should bind the protocol driver pane",
                     content.contains("<ShellDriverProviderPane protocol=\"" + protocol + "\"/>"));
+        }
+    }
+
+    /**
+     * 所有连接表单共用代理、跳板面板，不再逐协议内联控件。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void connectFormsShareProxyAndJumpPanes() throws Exception {
+        Path root = Paths.get(ShellDriverFxmlTest.class.getResource("/fxml/connect").toURI());
+        int proxyForms = 0;
+        int jumpForms = 0;
+        try (Stream<Path> files = Files.walk(root)) {
+            for (Path file : files.filter(path -> path.toString().endsWith(".fxml")).toList()) {
+                String resource = "/fxml/connect/" + root.relativize(file).toString();
+                String content = this.read(resource);
+                if (content.contains("base.proxy")) {
+                    proxyForms++;
+                    assertTrue(resource + " should host the shared proxy pane",
+                            content.contains("<ShellProxyProviderPane fx:id=\"proxyPane\""));
+                    assertFalse(resource + " still inlines proxy controls",
+                            content.contains("fx:id=\"proxyHost\"") || content.contains("groupId=\"proxy\""));
+                }
+                if (content.contains("base.jumpHosts")) {
+                    jumpForms++;
+                    assertTrue(resource + " should host the shared jump pane",
+                            content.contains("<ShellJumpProviderPane fx:id=\"jumpPane\"/>"));
+                    assertFalse(resource + " still inlines jump controls",
+                            content.contains("fx:id=\"jumpTableView\""));
+                }
+            }
+        }
+        assertEquals(46, proxyForms);
+        assertEquals(26, jumpForms);
+    }
+
+    /**
+     * 所有连接表单都能加载出共享面板，覆盖协议索引、RDP 特例和无驱动表单。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void connectFormsLoadSharedPanes() throws Exception {
+        Path root = Paths.get(ShellDriverFxmlTest.class.getResource("/fxml/connect").toURI());
+        List<String> resources;
+        try (Stream<Path> files = Files.walk(root)) {
+            resources = files.filter(path -> path.toString().endsWith(".fxml"))
+                    .map(path -> "/fxml/connect/" + root.relativize(path).toString())
+                    .toList();
+        }
+        AtomicReference<Throwable> error = new AtomicReference<>();
+        CountDownLatch loaded = new CountDownLatch(1);
+        Platform.runLater(() -> {
+            try {
+                for (String resource : resources) {
+                    FXMLLoader loader = new FXMLLoader(ShellDriverFxmlTest.class.getResource(resource));
+                    loader.setResources(cn.oyzh.i18n.I18nResourceBundle.INSTANCE);
+                    Parent view = loader.load();
+                    assertNotNull(resource, view);
+                    Object controller = loader.getController();
+                    assertNotNull(resource, controller);
+                    for (String fieldName : List.of("proxyPane", "jumpPane", "proxyTab")) {
+                        try {
+                            Field field = controller.getClass().getDeclaredField(fieldName);
+                            field.setAccessible(true);
+                            assertNotNull(resource + " / " + fieldName, field.get(controller));
+                        } catch (NoSuchFieldException ignored) {
+                            // 该表单不带此控件（如纯数据库、纯代理表单）
+                        }
+                    }
+                }
+            } catch (Throwable ex) {
+                error.set(ex);
+            } finally {
+                loaded.countDown();
+            }
+        });
+        assertTrue(loaded.await(30, TimeUnit.SECONDS));
+        if (error.get() != null) {
+            throw new AssertionError(error.get());
+        }
+    }
+
+    /**
+     * 共享面板能够读写连接里的代理与跳板配置。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void sharedPanesRoundTripConnectConfig() throws Exception {
+        AtomicReference<Throwable> error = new AtomicReference<>();
+        CountDownLatch done = new CountDownLatch(1);
+        Platform.runLater(() -> {
+            try {
+                cn.oyzh.easyshell.fx.proxy.ShellProxyProviderPane proxy =
+                        new cn.oyzh.easyshell.fx.proxy.ShellProxyProviderPane();
+                cn.oyzh.easyshell.domain.ShellConnect connect = new cn.oyzh.easyshell.domain.ShellConnect();
+                cn.oyzh.easyshell.domain.ShellProxyConfig config = new cn.oyzh.easyshell.domain.ShellProxyConfig();
+                config.setIid("conn-1");
+                config.setHost("127.0.0.1");
+                config.setPort(7890);
+                config.setUser("user");
+                config.setPassword("pass");
+                config.setAuthType("password");
+                config.setProtocol("SOCKS");
+                connect.setProxyConfig(config);
+                connect.setEnableProxy(true);
+                proxy.configure(connect);
+                assertTrue(proxy.isEnabledProxy());
+                assertTrue(proxy.validate());
+                cn.oyzh.easyshell.domain.ShellProxyConfig applied = proxy.getConfig(connect);
+                assertEquals("conn-1", applied.getIid());
+                assertEquals("127.0.0.1", applied.getHost());
+                assertEquals("password", applied.getAuthType());
+                assertEquals("SOCKS", applied.getProtocol());
+
+                // RDP 特例：非密码认证时不保存认证信息
+                proxy.setCredentialsOnlyForPasswordAuth(true);
+                config.setAuthType("none");
+                proxy.configure(connect);
+                assertNull(proxy.getConfig(connect).getUser());
+                assertNull(proxy.getConfig(connect).getPassword());
+
+                cn.oyzh.easyshell.fx.jump.ShellJumpProviderPane jump =
+                        new cn.oyzh.easyshell.fx.jump.ShellJumpProviderPane();
+                cn.oyzh.easyshell.domain.ShellJumpConfig jumpConfig = new cn.oyzh.easyshell.domain.ShellJumpConfig();
+                jumpConfig.setName("jump-1");
+                jump.setItems(java.util.List.of(jumpConfig));
+                assertEquals(1, jump.getItems().size());
+                assertEquals("jump-1", jump.getItems().get(0).getName());
+            } catch (Throwable ex) {
+                error.set(ex);
+            } finally {
+                done.countDown();
+            }
+        });
+        assertTrue(done.await(30, TimeUnit.SECONDS));
+        if (error.get() != null) {
+            throw new AssertionError(error.get());
         }
     }
 

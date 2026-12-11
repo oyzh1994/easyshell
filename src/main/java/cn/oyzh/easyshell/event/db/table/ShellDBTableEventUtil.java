@@ -42,7 +42,8 @@ public class ShellDBTableEventUtil {
         event.setDbItem(treeItem.scopeItem());
         event.data(oldName);
         event.setNewTableName(newName);
-        EventUtil.post(event);
+        // 树节点随后会把对象名改为 newName，必须同步派发，否则按旧名定位的 tab 关不掉
+        EventUtil.postSync(event);
     }
     /**
      * 表打开事件

@@ -6,6 +6,7 @@ import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
+import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.index.DBIndexBase;
@@ -113,6 +114,11 @@ public class DamengCloneIndexIntegrationTest {
             @Override
             public DBDialect getDialect() {
                 return DBDialect.DAMENG;
+            }
+
+            @Override
+            public DBClient client() {
+                return client;
             }
 
             @Override

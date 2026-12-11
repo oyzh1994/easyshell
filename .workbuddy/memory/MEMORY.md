@@ -26,6 +26,10 @@
 ## 特性包优先结构
 - 9 JDBC 方言 + http/ssh/valkey/redis/zk 迁到 `cn.oyzh.easyshell.<feature>/<layer>` 与 `resources/<feature>/{tabs,fxml,popups}`；`FXConst.*_PATH+"<feature>/..."` 改绝对路径。ssh1/ssh2、redis/zk 旧 `terminal/*` 留作纪念，v2 迁 `redis/terminal`、`zk/terminal`；包名替换带 `(?![A-Za-z0-9_$])` 边界。测试源码目录不动只改 import/路径字面量。未迁移：mongo、ftp/sftp/rdp/vnc/s3/webdav、通用 `db`/`connect`/`fx`。
 
+## 连接表单共享面板
+- 代理/跳板页签已按 `ShellDriverProviderPane` 模式共用：`ShellProxyProviderPane`（`fx/proxy`）、`ShellJumpProviderPane`（`fx/jump`），46 个连接 FXML 只内嵌 `fx:id="proxyPane"/"jumpPane"`；控制器只留业务字段，调用 `validate()/configure()/getConfig()/isEnabledProxy()` 与 `getItems()/setItems()`。
+- 代理面板按 `groupId="proxy"` 自管启停（子节点挂载后再 disable），保留 `proxyTab` 供校验失败切页；FXML 属性必须有 getter，否则 JavaFX 报 PropertyNotFoundException。特例：`protocolIndex="0"`（18 表单）、HTTP `setProtocolItems("HTTP")`、RDP `credentialsOnlyForPasswordAuth="true"`；更新页复用原代理配置保留 iid/id，跳板删除仍同步删存储。
+
 ## 数据库方言
 - 9 客户端继承 fx-db `DBClient`，按方法名+形参精确覆写；SQLServer 无会话级 schema、connectionScope=DATABASE；字段类型名保留原始写法；数据工作流测试走 UI 入口；审计 `tools/dbclient-param-audit.py`。查询/终端/记录 tab 不继承方言 BaseTab，关闭库/模式走 `ShellDBScopeTabUtil.scopeTabs()`（H2 `closeSchemaTabs`）。
 - 查询补全索引只在设计页对象变更事件刷新；SQL 执行 DDL 须在 `doRun` 成功后显式 `queryArea.activateIndex()`+`target.refreshIndex()`（`ShellDdlHelper.isDdl` 识别）。

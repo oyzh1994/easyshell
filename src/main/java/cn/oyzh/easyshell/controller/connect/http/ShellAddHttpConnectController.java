@@ -3,24 +3,18 @@ package cn.oyzh.easyshell.controller.connect.http;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellGroup;
-import cn.oyzh.easyshell.domain.ShellProxyConfig;
 import cn.oyzh.easyshell.event.ShellEventUtil;
-import cn.oyzh.easyshell.fx.proxy.ShellProxyAuthTypeComboBox;
-import cn.oyzh.easyshell.fx.proxy.ShellProxyProtocolComboBox;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.store.ShellConnectStore;
+import cn.oyzh.easyshell.fx.proxy.ShellProxyProviderPane;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.gui.text.field.NumberTextField;
-import cn.oyzh.fx.gui.text.field.PasswordTextField;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controller.StageController;
-import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.controls.tab.FXTab;
 import cn.oyzh.fx.plus.controls.tab.FXTabPane;
 import cn.oyzh.fx.plus.controls.text.area.FXTextArea;
-import cn.oyzh.fx.plus.controls.toggle.FXToggleSwitch;
 import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.fx.plus.node.NodeGroupUtil;
 import cn.oyzh.fx.plus.window.FXStageStyle;
 import cn.oyzh.fx.plus.window.StageAttribute;
 import cn.oyzh.i18n.I18nHelper;
@@ -40,6 +34,11 @@ import javafx.stage.WindowEvent;
         value = FXConst.FXML_PATH + "connect/http/shellAddHttpConnect.fxml"
 )
 public class ShellAddHttpConnectController extends StageController {
+    /**
+     * 代理配置面板
+     */
+    @FXML
+    private ShellProxyProviderPane proxyPane;
 
     /**
      * 名称
@@ -66,58 +65,10 @@ public class ShellAddHttpConnectController extends StageController {
     private FXTabPane tabPane;
 
     /**
-     * 启用代理
-     */
-    @FXML
-    private FXToggleSwitch enableProxy;
-
-    /**
      * 代理配置页
      */
     @FXML
     private FXTab proxyTab;
-
-    /**
-     * 代理协议
-     */
-    @FXML
-    private ShellProxyProtocolComboBox proxyProtocol;
-
-    /**
-     * 代理主机
-     */
-    @FXML
-    private ClearableTextField proxyHost;
-
-    /**
-     * 代理端口
-     */
-    @FXML
-    private NumberTextField proxyPort;
-
-    /**
-     * 代理认证方式
-     */
-    @FXML
-    private ShellProxyAuthTypeComboBox proxyAuthType;
-
-    /**
-     * 代理认证信息
-     */
-    @FXML
-    private FXHBox proxyAuthInfoBox;
-
-    /**
-     * 代理用户
-     */
-    @FXML
-    private ClearableTextField proxyUser;
-
-    /**
-     * 代理密码
-     */
-    @FXML
-    private PasswordTextField proxyPassword;
 
     /**
      * 分组
@@ -133,8 +84,7 @@ public class ShellAddHttpConnectController extends StageController {
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
         this.group = this.getProp("group");
-        this.proxyProtocol.getItems().setAll("HTTP");
-        this.proxyProtocol.select("HTTP");
+        this.proxyPane.setProtocolItems("HTTP");
         this.connectTimeOut.setValue(30);
         this.stage.hideOnEscape();
     }
@@ -144,7 +94,9 @@ public class ShellAddHttpConnectController extends StageController {
      */
     @FXML
     private void add() {
-        if (!this.validateProxy()) {
+        // 检查代理配置
+        if (!this.proxyPane.validate()) {
+            this.tabPane.select(this.proxyTab);
             return;
         }
         ShellConnect connect = this.buildConnect();
@@ -178,73 +130,14 @@ public class ShellAddHttpConnectController extends StageController {
         connect.setName(nameText);
         connect.setConnectTimeOut(this.connectTimeOut.getIntValue());
         connect.setRemark(this.remark.getTextTrim());
-        connect.setProxyConfig(this.getProxyConfig());
-        connect.setEnableProxy(this.enableProxy.isSelected());
+        connect.setProxyConfig(this.proxyPane.getConfig(null));
+        connect.setEnableProxy(this.proxyPane.isEnabledProxy());
         return connect;
-    }
-
-    /**
-     * 获取代理配置
-     *
-     * @return 代理配置
-     */
-    private ShellProxyConfig getProxyConfig() {
-        ShellProxyConfig proxyConfig = new ShellProxyConfig();
-        proxyConfig.setHost(this.proxyHost.getTextTrim());
-        proxyConfig.setPort(this.proxyPort.getIntValue());
-        proxyConfig.setProtocol(this.proxyProtocol.getSelectedItem());
-        proxyConfig.setAuthType(this.proxyAuthType.getAuthType());
-        proxyConfig.setUser(this.proxyUser.getTextTrim());
-        proxyConfig.setPassword(this.proxyPassword.getPassword());
-        return proxyConfig;
-    }
-
-    /**
-     * 校验代理配置
-     *
-     * @return 是否有效
-     */
-    private boolean validateProxy() {
-        if (!this.enableProxy.isSelected()) {
-            return true;
-        }
-        if (!this.proxyHost.validate() || !this.proxyPort.validate()) {
-            this.tabPane.select(this.proxyTab);
-            return false;
-        }
-        if (this.proxyAuthType.isPasswordAuth()
-                && (!this.proxyUser.validate() || !this.proxyPassword.validate())) {
-            this.tabPane.select(this.proxyTab);
-            return false;
-        }
-        return true;
     }
 
     @Override
     protected void bindListeners() {
         super.bindListeners();
-        this.enableProxy.selectedChanged((observable, oldValue, newValue) -> {
-            if (newValue) {
-                NodeGroupUtil.enable(this.proxyTab, "proxy");
-                if (this.proxyAuthType.isPasswordAuth()) {
-                    this.proxyAuthInfoBox.enable();
-                } else {
-                    this.proxyAuthInfoBox.disable();
-                }
-            } else {
-                NodeGroupUtil.disable(this.proxyTab, "proxy");
-            }
-        });
-        this.proxyAuthType.selectedIndexChanged((observable, oldValue, newValue) -> {
-            if (this.proxyAuthInfoBox == null) {
-                return;
-            }
-            if (this.enableProxy.isSelected() && this.proxyAuthType.isPasswordAuth()) {
-                this.proxyAuthInfoBox.enable();
-            } else {
-                this.proxyAuthInfoBox.disable();
-            }
-        });
     }
 
     @Override

@@ -20,6 +20,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import cn.oyzh.fx.plus.controls.toggle.FXToggleSwitch?>
 <FXVBox xmlns:fx="http://javafx.com/fxml/1"
         fx:controller="cn.oyzh.easyshell.controller.jump.ShellUpdateJumpController" realWidth="750"
         realHeight="540">
@@ -138,11 +139,11 @@
                 <Insets left="30" top="5"/>
             </HBox.margin>
         </EnabledToggleSwitch>
-        <FXCheckBox  fx:id="forwardAgent" text="ForwardAgent" >
+        <FXToggleSwitch fx:id="forwardAgent" text="ForwardAgent" >
             <HBox.margin>
                 <Insets left="10" top="5"/>
             </HBox.margin>
-        </FXCheckBox>
+        </FXToggleSwitch>
     </FXHBox>
     <FXHBox>
         <TestButton onAction="#testConnect" >

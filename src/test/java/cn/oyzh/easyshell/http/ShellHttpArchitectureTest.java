@@ -187,12 +187,11 @@ public class ShellHttpArchitectureTest {
                     assertNotNull(resource, root);
                     Object controller = loader.getController();
                     assertNotNull(resource, controller);
-                    Field enableProxy = controller.getClass().getDeclaredField("enableProxy");
-                    enableProxy.setAccessible(true);
-                    assertNotNull(resource, enableProxy.get(controller));
-                    Field proxyHost = controller.getClass().getDeclaredField("proxyHost");
-                    proxyHost.setAccessible(true);
-                    assertNotNull(resource, proxyHost.get(controller));
+                    Field proxyPane = controller.getClass().getDeclaredField("proxyPane");
+                    proxyPane.setAccessible(true);
+                    assertNotNull(resource, proxyPane.get(controller));
+                    assertTrue(resource, proxyPane.get(controller)
+                            instanceof cn.oyzh.easyshell.fx.proxy.ShellProxyProviderPane);
                 }
             } catch (Throwable ex) {
                 error.set(ex);

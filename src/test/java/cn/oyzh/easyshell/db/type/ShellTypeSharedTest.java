@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.db.type;
 
+import cn.oyzh.easyshell.db.ShellTargetTestClient;
 import cn.oyzh.easyshell.event.db.type.ShellDBTypeRenamedEvent;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.tabs.db.ShellDBTypeDesignTabController;
@@ -8,6 +9,7 @@ import cn.oyzh.easyshell.trees.oracle.ShellOracleTreeView;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTypeTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTypesTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.type.DBType;
 import cn.oyzh.fx.db.type.DBTypeBase;
@@ -118,9 +120,16 @@ public class ShellTypeSharedTest {
      */
     private static class TestTarget implements ShellTypeTarget {
 
+        private final ShellTargetTestClient client = new ShellTargetTestClient(DBDialect.ORACLE);
+
         @Override
         public DBDialect getDialect() {
             return DBDialect.ORACLE;
+        }
+
+        @Override
+        public DBClient client() {
+            return this.client;
         }
 
         @Override

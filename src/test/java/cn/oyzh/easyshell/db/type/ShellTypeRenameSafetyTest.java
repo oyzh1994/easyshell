@@ -1,8 +1,10 @@
 package cn.oyzh.easyshell.db.type;
 
-import cn.oyzh.easyshell.exception.ShellException;
+import cn.oyzh.easyshell.db.ShellTargetTestClient;
+import cn.oyzh.fx.db.DBException;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.type.DBType;
+import cn.oyzh.fx.db.type.DBTypeBase;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -13,21 +15,33 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 /**
- * 重命名类型失败时的回滚保护测试。
+ * 重命名类型失败时的保护测试。
  */
 public class ShellTypeRenameSafetyTest {
 
     /**
-     * 创建新类型失败后必须用原定义恢复旧类型，避免类型丢失。
+     * 改名创建新类型失败时，旧类型不能被删除。
      */
     @Test
-    public void renameRestoresOriginalTypeWhenCreateFails() {
+    public void renameKeepsOriginalTypeWhenCreateFails() {
         List<List<String>> executions = new ArrayList<>();
-        int[] callCount = {0};
+        List<String> drops = new ArrayList<>();
+        ShellTargetTestClient client = new ShellTargetTestClient(DBDialect.ORACLE);
+        client.typeDefinition = object -> "CREATE TYPE OLD_TYPE AS OBJECT (CITY VARCHAR2(100))";
+        client.typeDropper = type -> drops.add("DROP " + type.getName());
+        client.sqlExecutor = (database, schema, sqlList) -> {
+            executions.add(sqlList);
+            throw new IllegalStateException("create new type failed");
+        };
         ShellTypeTarget target = new ShellTypeTarget() {
             @Override
             public DBDialect getDialect() {
                 return DBDialect.ORACLE;
+            }
+
+            @Override
+            public ShellTargetTestClient client() {
+                return client;
             }
 
             @Override
@@ -52,10 +66,6 @@ public class ShellTypeRenameSafetyTest {
 
             @Override
             public void executeTypeSql(List<String> sqlList) {
-                executions.add(sqlList);
-                if (callCount[0]++ == 0) {
-                    throw new IllegalStateException("create new type failed");
-                }
             }
 
             @Override
@@ -69,7 +79,7 @@ public class ShellTypeRenameSafetyTest {
 
             @Override
             public DBType newType() {
-                return null;
+                return new DBTypeBase(DBDialect.ORACLE);
             }
 
             @Override
@@ -80,12 +90,12 @@ public class ShellTypeRenameSafetyTest {
         try {
             target.renameType("OLD_TYPE", "NEW_TYPE", "OBJECT");
             fail("rename should fail");
-        } catch (ShellException ex) {
-            assertTrue(ex.getMessage(), ex.getMessage().contains("OLD_TYPE -> NEW_TYPE"));
+        } catch (DBException ex) {
+            assertTrue(ex.getMessage(), ex.getMessage().contains("original object is untouched"));
         }
 
-        assertEquals(2, executions.size());
+        assertEquals(1, executions.size());
         assertTrue(executions.get(0).get(0).contains("NEW_TYPE"));
-        assertEquals("CREATE TYPE OLD_TYPE AS OBJECT (CITY VARCHAR2(100))", executions.get(1).get(0));
+        assertTrue("创建失败时不能删除原类型", drops.isEmpty());
     }
 }

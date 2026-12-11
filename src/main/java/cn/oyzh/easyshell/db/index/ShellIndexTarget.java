@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.db.index;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.exception.ShellException;
+import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBScopeLevel;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.object.DBDialectObject;
@@ -17,6 +18,15 @@ import java.util.List;
  * @since 2026-11-28
  */
 public interface ShellIndexTarget extends DBDialectObject {
+
+    /**
+     * 获取数据库客户端
+     * <p>
+     * 重命名/重建等 DDL 编排统一委托给 {@link DBClient} 的对象级能力完成。
+     *
+     * @return 客户端
+     */
+    DBClient client();
 
     /**
      * 获取连接名称
@@ -123,8 +133,10 @@ public interface ShellIndexTarget extends DBDialectObject {
             throw new ShellException("Index definition not found: " + index.getName());
         }
         String newDefinition = ShellIndexHelper.renameDefinition(definition, newName);
-        this.executeIndexSql(ShellIndexHelper.parseSqlList(newDefinition, this.getDialect()));
-        this.dropIndex(index);
+        // 客户端按对象自带的库/模式拼 SQL，重命名前补全作用域
+        this.applyIndexScope(index);
+        // DDL 编排统一委托给客户端：先建后删 + 失败补偿，改名时 oldName != newName
+        this.client().rebuildIndex(index, newName, newDefinition);
     }
 
     /**

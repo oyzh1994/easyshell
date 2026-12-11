@@ -180,8 +180,9 @@ public class ShellDBTriggerDesignTabController extends RichTabController {
      */
     private void doSave() {
         try {
-            // 记录保存前是否为新建，保存后标志位会被重置
+            // 记录保存前是否为新建与原名称，保存后标志位和对象名称都会被重置
             boolean newData = this.newData;
+            String oldName = this.trigger.getName();
             String definition = this.definition.getTextTrim();
             // 解析为多条语句，注释内容不参与执行
             List<String> sqlList = DBSqlParser.getParser(definition, this.getDialect()).parseSql()
@@ -190,28 +191,33 @@ public class ShellDBTriggerDesignTabController extends RichTabController {
                 MessageBox.warn(I18nHelper.pleaseInputContent(), this.getWindow());
                 return;
             }
-            // 修改触发器时，如果提交的是创建语句，则先删除原触发器（多数数据库不支持直接修改触发器定义）
-            if (!this.newData && this.needDropBeforeSave(sqlList)) {
-                this.target.dropTrigger(this.trigger);
+            // 定义里改成新名称时按「新建对象」处理：只执行提交的语句，原触发器保持不变，
+            // 也不发布事件刷新列表；手动刷新后才能在树里看到新建的触发器。
+            String triggerName = this.parseTriggerName(sqlList);
+            boolean nameChanged = StringUtil.isNotBlank(triggerName)
+                    && !StringUtil.equalsIgnoreCase(oldName, triggerName);
+            if (!newData && !nameChanged && this.needDropBeforeSave(sqlList)) {
+                // 同名修改：多数数据库不支持直接改定义，仍由 DBClient 完成安全重建
+                this.target.client().rebuildTrigger(this.trigger, triggerName, definition);
+            } else {
+                // 新建，或在定义里改成新名称：直接执行提交的定义
+                this.target.executeTriggerSql(sqlList);
             }
-            // 执行触发器定义
-            this.target.executeTriggerSql(sqlList);
             // 更新保存标志位
             this.unsaved = false;
             // 更新新数据标志位
             this.newData = false;
-            // 更新触发器名称与所属表
-            String triggerName = this.parseTriggerName(sqlList);
-            if (StringUtil.isNotBlank(triggerName)) {
-                this.refreshTriggerInfo(triggerName);
+            // 仅在原对象本身被更新时同步本地信息；改名新建时保留原触发器及其名称
+            if (newData || !nameChanged) {
+                if (StringUtil.isNotBlank(triggerName)) {
+                    this.refreshTriggerInfo(triggerName);
+                }
             }
-            // 旧实现：直接刷新树节点，已改为由新增/结构变更事件驱动（树视图统一订阅），原文注释保留待清理
+            // 旧实现：直接刷新树节点，已改为由新增事件驱动（树视图统一订阅），原文注释保留待清理
 //            this.target.reloadTriggers();
-            // 发布新增/结构变更事件，树节点由事件订阅方刷新
+            // 仅新建发布新增事件；定义内改名按新对象处理，不自动刷新，等待手动刷新
             if (newData) {
                 ShellDBTriggerEventUtil.triggerAdded(this.target, this.trigger);
-            } else {
-                ShellDBTriggerEventUtil.triggerAlerted(this.target, this.trigger);
             }
             // 重新读取触发器定义
             FXUtil.runWait(this::initInfo);
@@ -264,9 +270,10 @@ public class ShellDBTriggerDesignTabController extends RichTabController {
      * @return 是否需要删除
      */
     private boolean needDropBeforeSave(List<String> sqlList) {
-        // 触发器名称不存在，或者未提交创建语句，无需删除
+        // 触发器名称不存在，或者未提交创建语句，无需删除。
+        // 定义里改名属于「新建对象」，由 doSave 的 nameChanged 分支先拦截，不走先删后建。
         if (StringUtil.isBlank(this.trigger.getName())
-                || !ShellTriggerHelper.requiresDropBeforeCreate(sqlList, this.trigger.getName())) {
+                || !ShellTriggerHelper.requiresDropBeforeCreate(sqlList)) {
             return false;
         }
         return this.target.existTrigger(this.trigger.getName());

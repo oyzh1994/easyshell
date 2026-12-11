@@ -54,7 +54,8 @@ public class ShellDBSequenceEventUtil {
         event.setDbItem(dbItem);
         event.data(oldSequenceName);
         event.setNewSequenceName(newSequenceName);
-        EventUtil.post(event);
+        // 树节点随后会把对象名改为 newName，必须同步派发，否则按旧名定位的 tab 关不掉
+        EventUtil.postSync(event);
     }
 
 

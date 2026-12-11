@@ -4606,13 +4606,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             sql = ShellDb2Helper.renameRoutineDefinition(sql, "FUNCTION", oldFunctionName, newFunctionName);
             // 保留原 SPECIFICNAME，改名后仍是同一重载标识
             sql = ShellDb2Helper.ensureSpecificClause(sql, specificName);
-            // SPECIFICNAME 在模式内唯一，必须先删除旧对象再创建带原 SPECIFIC 的新对象
-            this.dropSpecificRoutineBeforeRename(schema, oldFunctionName, "FUNCTION", specificName);
-            this.printSql(sql);
-            Connection connection = this.connection(null, schema);
-            PreparedStatement stmt = connection.prepareStatement(sql);
-            stmt.execute();
-            IOUtil.close(stmt);
+            // SPECIFICNAME 在模式内唯一，新旧对象不能共存，无法「先建后删」；
+            // 改为同一事务内 DROP + CREATE，任一失败整体回滚，原函数不会丢失
+            String dropSql = this.routineDropSql(schema, oldFunctionName, "FUNCTION", specificName);
+            this.renameRoutineInTransaction(schema, dropSql, sql);
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new ShellException(ex);
@@ -4631,12 +4628,9 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             String sql = this.routineDefinitionForRename(schema, oldProcedureName, "PROCEDURE", specificName);
             sql = ShellDb2Helper.renameRoutineDefinition(sql, "PROCEDURE", oldProcedureName, newProcedureName);
             sql = ShellDb2Helper.ensureSpecificClause(sql, specificName);
-            this.dropSpecificRoutineBeforeRename(schema, oldProcedureName, "PROCEDURE", specificName);
-            this.printSql(sql);
-            Connection connection = this.connection(null, schema);
-            PreparedStatement stmt = connection.prepareStatement(sql);
-            stmt.execute();
-            IOUtil.close(stmt);
+            // 与函数同理：同一事务内 DROP + CREATE，失败整体回滚，原过程不会丢失
+            String dropSql = this.routineDropSql(schema, oldProcedureName, "PROCEDURE", specificName);
+            this.renameRoutineInTransaction(schema, dropSql, sql);
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new ShellException(ex);
@@ -4659,20 +4653,49 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 重命名前删除旧例程：有 SPECIFICNAME 时按 SPECIFIC 精确删除，否则按名称删除。
+     * 构造重命名时删除旧例程的 SQL：有 SPECIFICNAME 时按 SPECIFIC 精确删除，否则按名称删除。
+     *
+     * @return 删除语句
      */
-    private void dropSpecificRoutineBeforeRename(String schema, String routineName,
-                                                 String routineType, String specificName) throws Exception {
-        String sql;
+    private String routineDropSql(String schema, String routineName,
+                                  String routineType, String specificName) {
         if (StringUtil.isNotBlank(specificName)) {
-            sql = ShellDb2Helper.buildDropSpecificRoutineSql(routineType, schema, specificName);
-        } else {
-            sql = "DROP " + routineType + " " + DBUtil.wrap(schema, routineName, this.getDialect());
+            return ShellDb2Helper.buildDropSpecificRoutineSql(routineType, schema, specificName);
         }
-        this.printSql(sql);
-        Statement statement = this.connection(null, schema).createStatement();
-        statement.executeUpdate(sql);
-        IOUtil.close(statement);
+        return "DROP " + routineType + " " + DBUtil.wrap(schema, routineName, this.getDialect());
+    }
+
+    /**
+     * 在同一事务内完成「删旧 + 建新」。
+     * <p>
+     * DB2 的 SPECIFICNAME 在模式内唯一，重命名仍需沿用原 SPECIFIC，新旧对象无法共存，
+     * 因此不能先建后删；用单事务保证原子性：CREATE 失败时 DROP 一并回滚，原对象保留。
+     *
+     * @param schema    模式
+     * @param dropSql   删除旧对象语句
+     * @param createSql 创建新对象语句
+     */
+    private void renameRoutineInTransaction(String schema, String dropSql, String createSql) throws Exception {
+        Connection connection = null;
+        boolean autoCommit = true;
+        try {
+            connection = this.connection(null, schema);
+            autoCommit = connection.getAutoCommit();
+            connection.setAutoCommit(false);
+            try (Statement statement = connection.createStatement()) {
+                this.printSql(dropSql);
+                statement.executeUpdate(dropSql);
+                this.printSql(createSql);
+                statement.executeUpdate(createSql);
+            }
+            connection.commit();
+        } catch (Exception ex) {
+            this.rollbackQuietly(connection);
+            throw new ShellException("Rename routine failed; original object restored by rollback: "
+                    + ex.getMessage(), ex);
+        } finally {
+            this.restoreAutoCommitQuietly(connection, autoCommit);
+        }
     }
 
     @Override
