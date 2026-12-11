@@ -73,10 +73,13 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
     };
 
     /**
-     * 思考链折叠状态变更监听
+     * 思考链折叠状态变更监听。
+     * 思考结束（false→true）是离散事件，必须立即应用折叠，不能走流式节流通道——
+     * 否则折叠会被 120ms 节流窗口和 markdown 结构完整判定反复推迟，
+     * 观感上变成“等整段会话输出完才折叠”。用户展开/收起（true→false/true）同理即时响应。
      */
     private final ChangeListener<Boolean> thinkingCollapsedListener =
-            (observable, oldValue, newValue) -> this.refreshText();
+            (observable, oldValue, newValue) -> this.refreshTextNow();
 
     /**
      * 构造LLMMessageCell实例
@@ -255,7 +258,7 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
     }
 
     /**
-     * 刷新文本
+     * 刷新文本（流式内容更新走节流通道）。
      */
     private void refreshText() {
         LLMMessage item = this.getItem();
@@ -263,6 +266,24 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
             String displayText = this.displayText(item);
             this.text.setFoldStates(item.getThinkingFoldStates());
             this.text.setMessage(displayText, this.messageFormat(item),
+                    item.isThinkingCollapsed());
+            this.updateTextVisibility(displayText);
+        } else {
+            this.updateTextVisibility("");
+        }
+    }
+
+    /**
+     * 立即刷新文本（离散事件走立即通道，不经过节流）。
+     * 用于思考结束后的自动折叠：思考链一旦结束就马上收起，而不是被流式节流窗口
+     * 和 markdown 结构完整判定推迟到整段会话输出完成。
+     */
+    private void refreshTextNow() {
+        LLMMessage item = this.getItem();
+        if (item != null) {
+            String displayText = this.displayText(item);
+            this.text.setFoldStates(item.getThinkingFoldStates());
+            this.text.setMessageNow(displayText, this.messageFormat(item),
                     item.isThinkingCollapsed());
             this.updateTextVisibility(displayText);
         } else {

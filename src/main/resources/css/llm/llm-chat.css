@@ -8,6 +8,9 @@
     -llm-hover: -color-neutral-subtle;
     -llm-accent: -color-accent-emphasis;
     -llm-accent-hover: -color-accent-fg;
+    /* 用户气泡：浅底深字，避免饱和深底上的白字发虚、被背景“吃掉” */
+    -llm-user-bubble-bg: -color-accent-subtle;
+    -llm-user-bubble-fg: -color-accent-fg;
     -llm-input-bg: -color-bg-default;
     -llm-error-bg: -color-danger-subtle;
     -llm-error-border: -color-danger-muted;
@@ -70,7 +73,7 @@
 }
 
 .llm-bubble-user {
-    -fx-background-color: -llm-accent;
+    -fx-background-color: -llm-user-bubble-bg;
     -fx-background-radius: 16 16 5 16;
 }
 
@@ -88,7 +91,7 @@
 }
 
 .llm-bubble-text-user {
-    -fx-text-fill: -color-fg-emphasis;
+    -fx-text-fill: -llm-user-bubble-fg;
 }
 
 .llm-bubble-text-assistant {
@@ -205,12 +208,12 @@
 }
 
 .llm-bubble-text-user .text {
-    -fx-fill: -color-fg-emphasis;
+    -fx-fill: -llm-user-bubble-fg;
 }
 
 .llm-bubble-text-user {
-    -fx-highlight-fill: -color-fg-emphasis;
-    -fx-highlight-text-fill: -color-accent-emphasis;
+    -fx-highlight-fill: -llm-user-bubble-fg;
+    -fx-highlight-text-fill: -color-fg-emphasis;
 }
 
 
@@ -229,7 +232,7 @@
 }
 
 .llm-bubble-attachment-user {
-    -fx-text-fill: -color-fg-emphasis;
+    -fx-text-fill: -llm-user-bubble-fg;
     -fx-background-color: -color-neutral-muted;
 }
 
@@ -463,9 +466,14 @@
     -fx-padding: 0 0 1 0;
 }
 
+.llm-attachment-chip-wrap {
+    -fx-padding: 0;
+}
+
 .llm-attachment-chip {
     -fx-text-fill: -llm-text;
-    -fx-padding: 4 9 4 9;
+    /* 右侧留出 × 按钮的槽位，避免文字铺到端点与 × 挤在一起 */
+    -fx-padding: 4 30 4 9;
     -fx-background-color: -llm-surface-soft;
     -fx-background-radius: 8;
     -fx-cursor: hand;
@@ -476,14 +484,21 @@
 }
 
 .llm-attachment-remove {
-    -fx-background-color: transparent;
-    -fx-text-fill: -llm-muted;
-    -fx-padding: 0 4 0 4;
+    -fx-background-color: -llm-hover;
+    -fx-background-radius: 9;
+    -fx-text-fill: -llm-text;
+    -fx-font-size: 13px;
+    -fx-padding: 0 0 2 0;
+    -fx-min-width: 18;
+    -fx-max-width: 18;
+    -fx-min-height: 18;
+    -fx-max-height: 18;
     -fx-cursor: hand;
 }
 
 .llm-attachment-remove:hover {
-    -fx-text-fill: -llm-text;
+    -fx-background-color: -color-danger-subtle;
+    -fx-text-fill: -color-danger-fg;
 }
 
 .llm-skill-valid {

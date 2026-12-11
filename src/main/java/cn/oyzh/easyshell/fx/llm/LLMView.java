@@ -91,9 +91,9 @@ import java.util.function.Consumer;
 
 public class LLMView extends FXSplitPane {
 
-    private static final double SELECTOR_LABEL_WIDTH = 44;
+    private static final double SELECTOR_LABEL_WIDTH = 40;
 
-    private static final double SELECTOR_WIDTH = 160;
+    private static final double SELECTOR_WIDTH = 140;
 
     private static final String EXECUTION_MODE_TOOLTIP = "llm.executionMode.tooltip";
 
@@ -168,6 +168,9 @@ public class LLMView extends FXSplitPane {
 
     private final FXLabel attachmentLabel = new FXLabel();
 
+    /** 附件标签 + × 删除按钮的叠加容器：× 始终贴在标签右端，不受同行其他控件挤压 */
+    private final StackPane attachmentChip = new StackPane();
+
     private final FXHBox attachmentBar = new FXHBox();
 
     private final FXButton attachmentRemoveButton = new FXButton("×");
@@ -237,26 +240,30 @@ public class LLMView extends FXSplitPane {
         this.attachmentBar.getStyleClass().add("llm-attachment-bar");
         this.attachmentBar.setAlignment(Pos.CENTER_LEFT);
         this.attachmentBar.setSpacing(6);
+        this.attachmentChip.getStyleClass().add("llm-attachment-chip-wrap");
         this.attachmentLabel.getStyleClass().add("llm-attachment-chip");
         this.attachmentLabel.setTextOverrun(OverrunStyle.CENTER_ELLIPSIS);
         this.attachmentLabel.setMinWidth(0);
-        this.attachmentLabel.setMaxWidth(360);
+        this.attachmentLabel.setPrefWidth(150);
+        this.attachmentLabel.setMaxWidth(150);
         this.attachmentLabel.setCursor(Cursor.HAND);
         this.attachmentLabel.setOnMouseClicked(event -> this.openSelectedFile());
-        this.attachmentLabel.setVisible(false);
-        this.attachmentLabel.setManaged(false);
         this.attachmentRemoveButton.getStyleClass().add("llm-attachment-remove");
-        this.attachmentRemoveButton.setVisible(false);
-        this.attachmentRemoveButton.setManaged(false);
         this.attachmentRemoveButton.setOnAction(event -> this.setSelectedFile(null));
+        // × 叠在附件标签右端，始终可见，不参与第一行 HBox 的宽度竞争
+        this.attachmentChip.getChildren().addAll(this.attachmentLabel, this.attachmentRemoveButton);
+        StackPane.setAlignment(this.attachmentLabel, Pos.CENTER_LEFT);
+        StackPane.setAlignment(this.attachmentRemoveButton, Pos.CENTER_RIGHT);
+        this.attachmentChip.setVisible(false);
+        this.attachmentChip.setManaged(false);
+        FXHBox.setHgrow(this.attachmentChip, Priority.NEVER);
 
         Region attachmentSpacer = new Region();
         FXHBox.setHgrow(attachmentSpacer, Priority.ALWAYS);
         this.attachmentBar.addChild(
                 this.labeledCombo(I18nHelper.session(), this.sessionTabComboBox),
                 this.buildAttachButton(),
-                this.attachmentLabel,
-                this.attachmentRemoveButton,
+                this.attachmentChip,
                 attachmentSpacer,
                 this.contextUsageSlot
         );
@@ -2251,10 +2258,8 @@ public class LLMView extends FXSplitPane {
         }
         this.selectedFile = file;
         boolean hasFile = file != null;
-        this.attachmentLabel.setVisible(hasFile);
-        this.attachmentLabel.setManaged(hasFile);
-        this.attachmentRemoveButton.setVisible(hasFile);
-        this.attachmentRemoveButton.setManaged(hasFile);
+        this.attachmentChip.setVisible(hasFile);
+        this.attachmentChip.setManaged(hasFile);
         if (hasFile) {
             this.attachmentLabel.setText(String.format(Locale.ROOT, ShellI18nHelper.shellLlmAttachment(), file.getName()));
             this.attachmentLabel.setTooltip(new Tooltip(file.getAbsolutePath()));

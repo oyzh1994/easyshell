@@ -105,8 +105,9 @@ public class LLMContextUsageIndicatorTest {
                 assertTrue(indicator.getParent().getLayoutBounds().getWidth() >= 36);
                 assertEquals(LLMModelContextWindowUtil.DEFAULT_TOKENS,
                         view.getModelCapability().getContextWindowTokens());
-                assertTrue(view.getSessionTabComboBox().getWidth() >= 159);
-                assertTrue(view.getModelComboBox().getWidth() >= 159);
+                // 会话/模型下拉框保持设计宽度（SELECTOR_WIDTH=140），留少量测量余量
+                assertTrue(view.getSessionTabComboBox().getWidth() >= 135);
+                assertTrue(view.getModelComboBox().getWidth() >= 135);
                 sessionWidth.set(view.getSessionTabComboBox().getWidth());
                 modelWidth.set(view.getModelComboBox().getWidth());
                 view.setSelectedFile(attachment.toFile());
