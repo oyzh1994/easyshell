@@ -57,7 +57,7 @@
     <RichTabPane fx:id="tabPane" flexWidth="100%" flexHeight="100% - 25">
         <FixedTab text="%base.fields" fx:id="columnTab">
             <FXVBox flexWidth="100%" flexHeight="100%">
-                <DBStatusTableView fixedCellSize="30" fx:id="columnTable" flexHeight="100% - 270"
+                <DBStatusTableView fixedCellSize="30" fx:id="columnTable" flexHeight="100% - 200"
                                    flexWidth="100%">
                     <columns>
                         <DBStatusColumn/>

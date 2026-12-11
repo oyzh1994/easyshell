@@ -103,9 +103,12 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
      */
     protected void triggerHandle(DBTableAlertParam<?> param) {
         DBTriggers<? extends DBTrigger> triggers = param.getTriggers();
-        // 删除、变更的语句先执行，否则可能异常
+        // 仅真正删除时 DROP。变更场景不再先 DROP：
+        // CREATE OR REPLACE TRIGGER 本身即可覆盖同名触发器，且 Oracle DDL 隐式提交无法回滚——
+        // 若先 DROP 后 CREATE 失败，旧触发器会永久丢失。
+        // 改名场景则「先建新名 → 成功后 DROP 旧名」，避免新触发器建失败时旧的先被删。
         for (DBTrigger trigger : triggers) {
-            if (DBObjectList.isDeleted(trigger) || DBObjectList.isChanged(trigger)) {
+            if (DBObjectList.isDeleted(trigger)) {
                 StringBuilder builder = new StringBuilder();
                 builder.append("DROP TRIGGER ")
                         .append(DBUtil.wrap(trigger.originalName(), this.getDialect()))
@@ -124,6 +127,15 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
                         .append(" FOR EACH ROW ")
                         .append(body);
                 this.sqlList.add(builder.toString());
+                // 改名：新触发器建成后才 DROP 旧名
+                if (DBObjectList.isChanged(trigger) && trigger.isNameChanged()
+                        && StringUtil.isNotBlank(trigger.originalName())) {
+                    StringUtil.clear(builder);
+                    builder.append("DROP TRIGGER ")
+                            .append(DBUtil.wrap(param.getSchema(), trigger.originalName(), this.getDialect()))
+                            .append(";");
+                    this.sqlList.add(builder.toString());
+                }
             }
         }
     }
@@ -752,15 +764,16 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
 
         // 删除外键
+        // 外键不像检查约束那样容易因已有数据不满足表达式而 ADD 失败（改策略/引用列的校验可控），
+        // 且无真机环境验证 Oracle 同列多外键与 RENAME 组合行为，故保留 DROP 旧 → ADD 新顺序。
         for (DBForeignKey foreignKey : foreignKeys) {
             if (DBObjectList.isDeleted(foreignKey) || DBObjectList.isChanged(foreignKey)) {
                 String fkName = foreignKey.originalName();
-                // 名称为null是临时数据
                 if (StringUtil.isNotBlank(fkName)) {
                     StringUtil.clear(builder);
                     builder.append("ALTER TABLE ").append(tableFullName).append(" ");
                     builder.append(" DROP CONSTRAINT ")
-                            .append(DBUtil.wrap(foreignKey.originalName(), this.getDialect()))
+                            .append(DBUtil.wrap(fkName, this.getDialect()))
                             .append(";");
                     this.sqlList.add(builder.toString());
                 }
@@ -770,30 +783,36 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
         // 新增外键
         for (DBForeignKey foreignKey : foreignKeys) {
             if (DBObjectList.isCreated(foreignKey) || DBObjectList.isChanged(foreignKey)) {
-                StringUtil.clear(builder);
-                builder.append("ALTER TABLE ").append(tableFullName).append(" ");
-                builder.append(" ADD CONSTRAINT ")
-                        .append(DBUtil.wrap(foreignKey.getName(), this.getDialect()))
-                        .append(" FOREIGN KEY (");
-                for (String column : foreignKey.getColumns()) {
-                    builder.append(DBUtil.wrap(column, this.getDialect())).append(",");
-                }
-                StringUtil.deleteLast(builder, ",");
-                builder.append(")")
-                        .append(" REFERENCES ")
-                        .append(DBUtil.wrap(foreignKey.getReferencedDatabase(), foreignKey.getReferencedTable(), this.getDialect()))
-                        .append(" (");
-                for (String column : foreignKey.getReferencedColumns()) {
-                    builder.append(DBUtil.wrap(column, this.getDialect())).append(",");
-                }
-                StringUtil.deleteLast(builder, ",");
-                builder.append(")")
-                    .append(OracleTableCreateSqlGenerator.deletePolicy(foreignKey.getDeletePolicy()));
-                // 拼接,
-                builder.append(";");
-                this.sqlList.add(builder.toString());
+                this.sqlList.add(this.foreignKeyAddSql(tableFullName, foreignKey.getName(), foreignKey));
             }
         }
+    }
+
+    /**
+     * 构造外键的 ADD 语句
+     */
+    private String foreignKeyAddSql(String tableFullName, String name, DBForeignKey foreignKey) {
+        StringBuilder builder = new StringBuilder();
+        builder.append("ALTER TABLE ").append(tableFullName).append(" ");
+        builder.append(" ADD CONSTRAINT ")
+                .append(DBUtil.wrap(name, this.getDialect()))
+                .append(" FOREIGN KEY (");
+        for (String column : foreignKey.getColumns()) {
+            builder.append(DBUtil.wrap(column, this.getDialect())).append(",");
+        }
+        StringUtil.deleteLast(builder, ",");
+        builder.append(")")
+                .append(" REFERENCES ")
+                .append(DBUtil.wrap(foreignKey.getReferencedDatabase(), foreignKey.getReferencedTable(), this.getDialect()))
+                .append(" (");
+        for (String column : foreignKey.getReferencedColumns()) {
+            builder.append(DBUtil.wrap(column, this.getDialect())).append(",");
+        }
+        StringUtil.deleteLast(builder, ",");
+        builder.append(")")
+            .append(OracleTableCreateSqlGenerator.deletePolicy(foreignKey.getDeletePolicy()));
+        builder.append(";");
+        return builder.toString();
     }
 
     /**
@@ -806,9 +825,9 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
         DBChecks<? extends DBCheck> checks = param.getChecks();
 
-        // 删除检查
+        // 删除检查：用户明确删除，直接 DROP
         for (DBCheck check : checks) {
-            if (DBObjectList.isDeleted(check) || DBObjectList.isChanged(check)) {
+            if (DBObjectList.isDeleted(check)) {
                 StringUtil.clear(builder);
                 builder.append("ALTER TABLE ").append(tableFullName).append(" ");
                 builder.append("DROP CONSTRAINT ")
@@ -818,20 +837,62 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
             }
         }
 
-        // 新增、编辑检查
+        // 新增检查：无旧约束，直接 ADD
         for (DBCheck check : checks) {
-            if (DBObjectList.isCreated(check) || DBObjectList.isChanged(check)) {
-                StringUtil.clear(builder);
-                builder.append("ALTER TABLE ").append(tableFullName).append(" ");
-                builder.append(" ADD CONSTRAINT ")
-                        .append(DBUtil.wrap(check.getName(), this.getDialect()))
-                        .append(" CHECK (")
-                        .append(check.getClause())
-                        .append(")");
-                builder.append(";");
-                this.sqlList.add(builder.toString());
+            if (DBObjectList.isCreated(check)) {
+                this.sqlList.add(this.checkAddSql(tableFullName, check.getName(), check.getClause()));
             }
         }
+
+        // 修改检查：采用「先建后删」避免检查丢失。
+        // Oracle DDL 隐式提交，rollback 无法回滚已执行的 DROP；让数据校验（ADD）先于 DROP。
+        for (DBCheck check : checks) {
+            if (DBObjectList.isChanged(check)) {
+                String addName;
+                boolean renameNeeded = false;
+                if (check.isNameChanged()) {
+                    addName = check.getName();
+                } else {
+                    addName = this.tempConstraintName(check.getName());
+                    renameNeeded = true;
+                }
+                // 1) ADD：数据校验发生在此步，失败则旧约束完好
+                this.sqlList.add(this.checkAddSql(tableFullName, addName, check.getClause()));
+                // 2) DROP 旧约束
+                StringUtil.clear(builder);
+                builder.append("ALTER TABLE ").append(tableFullName).append(" ")
+                        .append("DROP CONSTRAINT ")
+                        .append(DBUtil.wrap(check.originalName(), this.getDialect()))
+                        .append(";");
+                this.sqlList.add(builder.toString());
+                // 3) 同名分支 RENAME 临时名为目标名
+                if (renameNeeded) {
+                    StringUtil.clear(builder);
+                    builder.append("ALTER TABLE ").append(tableFullName).append(" ")
+                            .append("RENAME CONSTRAINT ")
+                            .append(DBUtil.wrap(addName, this.getDialect()))
+                            .append(" TO ")
+                            .append(DBUtil.wrap(check.getName(), this.getDialect()))
+                            .append(";");
+                    this.sqlList.add(builder.toString());
+                }
+            }
+        }
+    }
+
+    /**
+     * 构造检查约束的 ADD 语句
+     */
+    private String checkAddSql(String tableFullName, String name, String clause) {
+        return "ALTER TABLE " + tableFullName + " ADD CONSTRAINT "
+                + DBUtil.wrap(name, this.getDialect()) + " CHECK (" + clause + ");";
+    }
+
+    /**
+     * 生成约束的临时名称，用于「先建后删」时先校验数据
+     */
+    private String tempConstraintName(String name) {
+        return name + "__EASYSHELL_VERIFY";
     }
 
     /**

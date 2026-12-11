@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.tabs.db.table;
 
 import cn.oyzh.common.util.CollectionUtil;
+import cn.oyzh.common.util.ReflectUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.ShellDBInvalidUtil;
 import cn.oyzh.easyshell.db.ShellDBModelUtil;
@@ -24,21 +25,21 @@ import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.trigger.DBTriggers;
+import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.gui.tabs.ParentTabController;
 import cn.oyzh.fx.gui.tabs.RichTabController;
-import cn.oyzh.fx.gui.tabs.SubTabController;
 import cn.oyzh.fx.gui.tabs.RichTabPane;
+import cn.oyzh.fx.gui.tabs.SubTabController;
 import cn.oyzh.fx.plus.controls.box.FXVBox;
 import cn.oyzh.fx.plus.controls.tab.FXTab;
 import cn.oyzh.fx.plus.controls.table.FXTableColumn;
 import cn.oyzh.fx.plus.controls.text.area.FXTextArea;
-import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
+import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.node.NodeGroupUtil;
 import cn.oyzh.fx.plus.node.NodeUtil;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
-import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.plus.util.FXUtil;
 import cn.oyzh.fx.plus.window.StageManager;
 import cn.oyzh.i18n.I18nHelper;
@@ -204,11 +205,14 @@ public class ShellDBTableDesignTabController extends ParentTabController {
         }
     }
 
-    private void setVisible(FXTableColumn column, boolean visible) {
-        if (column == null) {
-            return;
-        }
-        column.setVisible(visible);
+    private void setVisible(FXTableColumn<?, ?> column, boolean visible) {
+        FXUtil.runWait(() -> {
+            if (visible) {
+                NodeUtil.display(column);
+            } else {
+                NodeUtil.disappear(column);
+            }
+        });
     }
 
     /**
@@ -239,9 +243,10 @@ public class ShellDBTableDesignTabController extends ParentTabController {
 
     private void attachTab(SubTabController controller) {
         try {
-            Method method = RichTabController.class.getDeclaredMethod("setTab", FXTab.class);
-            method.setAccessible(true);
-            method.invoke(controller, this.getTab());
+            //Method method = RichTabController.class.getDeclaredMethod("setTab", FXTab.class);
+            //method.setAccessible(true);
+            //method.invoke(controller, this.getTab());
+            ReflectUtil.invoke(controller,"setTab", this.getTab());
         } catch (Exception ignored) {
             // 子控件无法获取到外层 Tab 时仍可工作，仅影响弹窗提示的父窗口
         }
