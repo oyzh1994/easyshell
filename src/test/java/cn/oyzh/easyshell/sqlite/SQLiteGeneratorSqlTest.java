@@ -23,6 +23,7 @@ import org.junit.Test;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -105,6 +106,38 @@ public class SQLiteGeneratorSqlTest {
         assertTrue(sql.contains("CHECK (\"aget\" > 5)"));
         assertTrue(sql.contains("INSERT INTO \"__easyshell_new_"));
         assertTrue(sql.contains("(\"aget\")\nSELECT \"age\" FROM \"person\""));
+    }
+
+    /**
+     * 删列重建表时，新表定义必须排除被删除的列。
+     *
+     * <p>SQLite 通过临时表重建实现 ALTER。旧实现只让数据迁移跳过 deleted 列，
+     * 却把 deleted 列留在重建表的 CREATE 定义里，导致删列后列仍在（数据变 NULL）。</p>
+     */
+    @Test
+    public void testTableAlertDropColumnExcludedFromRebuildDefinition() {
+        SQLiteColumn id = new SQLiteColumn("id");
+        id.setType("INTEGER");
+        id.setPrimaryKey(true);
+        SQLiteColumn keep = new SQLiteColumn("name");
+        keep.setType("TEXT");
+        SQLiteColumn removed = new SQLiteColumn("note");
+        removed.setType("TEXT");
+        removed.setDeleted(true);
+
+        SQLiteTable table = new SQLiteTable("person");
+        DBTableAlertParam<SQLiteTable> alertParam = new DBTableAlertParam<>(table);
+        alertParam.setTable(table);
+        alertParam.setColumns(DBColumns.of(List.of(id, keep, removed)));
+        String sql = SQLiteTableAlertSqlGenerator.generateSqlSingle(alertParam);
+
+        // 重建表定义保留 id、name，不含被删的 note
+        assertTrue(sql.contains("\"id\" INTEGER PRIMARY KEY"));
+        assertTrue(sql.contains("\"name\" TEXT"));
+        assertFalse("重建表定义不应含被删除的 note 列: " + sql, sql.contains("\"note\" TEXT"));
+        // 数据迁移同样跳过 note
+        assertTrue(sql.contains("\"id\", \"name\""));
+        assertFalse(sql.contains("\"id\", \"name\", \"note\""));
     }
 
     /**

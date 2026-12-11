@@ -849,7 +849,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 }
                 String executableSql = this.stripStatementTerminator(sql);
                 this.printSql(executableSql);
-                statement.executeUpdate(executableSql);
+                this.executeDdl(statement, executableSql);
             }
             connection.commit();
             IOUtil.close(statement);
@@ -857,6 +857,24 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             ex.printStackTrace();
             DBUtil.rollback(connection);
             throw new ShellException(ex);
+        }
+    }
+
+    /**
+     * 执行 DDL 语句。SYSPROC.ADMIN_CMD 会返回结果集，必须用 execute 而非 executeUpdate。
+     *
+     * @param statement 语句
+     * @param sql       待执行 SQL
+     * @throws SQLException 执行失败
+     */
+    private void executeDdl(Statement statement, String sql) throws SQLException {
+        if (StringUtil.startWithIgnoreCase(sql, "CALL ")) {
+            statement.execute(sql);
+            try (ResultSet ignored = statement.getResultSet()) {
+                // 同一 Statement 执行下一条语句前需关闭 ADMIN_CMD 返回的结果集。
+            }
+        } else {
+            statement.executeUpdate(sql);
         }
     }
 
@@ -2421,12 +2439,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 }
                 String executableSql = this.stripStatementTerminator(sql);
                 this.printSql(executableSql);
-                if (StringUtil.startWithIgnoreCase(executableSql, "CALL ")) {
-                    // SYSPROC.ADMIN_CMD returns a result set; executeUpdate is not valid.
-                    statement.execute(executableSql);
-                } else {
-                    statement.executeUpdate(executableSql);
-                }
+                this.executeDdl(statement, executableSql);
             }
             connection.commit();
             IOUtil.close(statement);

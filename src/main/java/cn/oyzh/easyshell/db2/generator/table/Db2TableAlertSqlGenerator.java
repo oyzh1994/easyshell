@@ -224,13 +224,16 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
     }
 
     /**
-     * 列类型、长度、精度或生成属性变更后，DB2 可能将表置为 REORG PENDING。
+     * 删除列，或修改列类型、长度、精度、生成属性后，DB2 可能将表置为 REORG PENDING。
      * 在重建索引前必须先整理表。
      *
      * @param param 参数
      */
     private boolean requiresReorg(DBTableAlertParam<?> param) {
         for (DBColumn column : param.getColumns()) {
+            if (DBObjectList.isDeleted(column)) {
+                return true;
+            }
             if (DBObjectList.isChanged(column)
                     && (column.isTypeChanged()
                     || column.isSizeChanged()

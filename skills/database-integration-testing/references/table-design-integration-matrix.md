@@ -316,3 +316,134 @@ For DB2, the maintained live matrix is
 
 Keep this mapping current when adding tests. A matrix item without an automated test
 must be explicitly marked as UI-only or unsupported.
+
+## 15. Cross-dialect QA harness (`cn.oyzh.easyshell.qa`)
+
+To avoid one copy-pasted test class per database, use the data-driven harness under
+`src/test/java/cn/oyzh/easyshell/qa/`. It turns the matrices in this skill into
+executable scenarios and prints a scenario × dialect coverage matrix.
+
+- `driver/DbDriver` abstracts the per-dialect boilerplate that used to be repeated in
+  every live test class: client construction, scope (`dbName`/`schema`), object
+  factories (columns, indexes, triggers, checks, foreign keys), full create/alter
+  param building (including primary-key injection and the four constraint families),
+  SQL preview generators, catalog read-back for all object kinds, SQL execution
+  (including `executeResult` for rejection assertions), quoting, and capability flags.
+  `saveCreate`/`saveAlter` are the real-library save entry points, matching the
+  `client.createTable`/`alertTable` call the unified designer finally makes.
+- `driver/H2Driver`, `driver/SqliteDriver` are the first adapters (file databases, no
+  Docker). `SqliteDriver` imports the classpath `sqlite-jdbc` into an isolated
+  `JdbcDriverManager` and swaps the global provider, restoring it on `close()`.
+  It also reproduces the designer's `buildSqliteConstraints` logic so checks/foreign
+  keys are written as the table-level `constraints` string SQLite expects.
+- `scenario/Scenario` is a dialect-neutral scenario. Registered scenarios now cover:
+  - `ColumnLifecycleScenario`: create → add columns/default → insert → change type/size
+    → change comment → drop column → read-back + data preservation.
+  - `ColumnTypeScenario`: 9 safe types (INTEGER/BIGINT/VARCHAR/CHAR/DECIMAL/DOUBLE/
+    BOOLEAN/DATE/TIMESTAMP) create → read-back → data round-trip → drop. CHAR uses
+    `TRIM`, DECIMAL uses an integer value, to avoid dialect formatting differences.
+  - `ColumnAlterScenario`: change default / size / type / nullability / comment /
+    rename, each as an independent table.
+  - `IndexScenario`: normal + unique index create, unique-constraint data behavior,
+    rename/change-columns (drop+create), type change (H2 NORMAL→HASH, SQLite SKIP),
+    index-comment explicit SKIP (H2/SQLite don't support it).
+  - `TriggerScenario`: AFTER INSERT create + fire, change policy (→BEFORE INSERT),
+    change definition, drop; uses a log table and dialect-specific trigger bodies
+    via `DbDriver.triggerBody`.
+  - `ForeignKeyScenario`: FK create, reference rejection, delete-policy change
+    (NO ACTION→CASCADE with cascade-delete proof), drop.
+  - `CheckScenario`: check create, constraint behavior, definition change (tighten
+    bound; stale rows are cleaned first), drop.
+  - `TableCommentScenario`: table comment on create → read-back → alter → read-back;
+    dialects without comment catalog still execute the DDL and explicitly SKIP the
+    read-back steps.
+  - `GeneratedColumnScenario`: generated/virtual column on create, generated value
+    verification, expression change and generated→normal conversion. H2 skips alter
+    steps (its generator does not rebuild generated columns); SQLite exercises them
+    through full-table rebuild.
+  - `ColumnConstraintScenario`: column-level UNIQUE + CHECK create and runtime
+    rejection, plus CHECK tightening (old rows are deleted first).
+  - `CompositeAlterScenario`: one alter combining column rename + delete + add,
+    table-comment change, and a new unique index, with data-retention checks.
+  - `DefaultValueExpressionScenario`: `CURRENT_TIMESTAMP` expression and literal
+    defaults on create, then default-value change on alter.
+- `CoverageMatrix` records every assertion as PASS/FAIL/SKIP and renders the matrix.
+  Capability gaps are explicit SKIP, never a silent `Assume` that reports green.
+  A scenario cell aggregates to FAIL if any step fails, else PASS if any step passes,
+  so a trailing capability SKIP does not mask the scenario body.
+- `TableDesignMatrixTest` is the runner: it cross-products registered drivers ×
+  scenarios and asserts no FAIL cell. One failing scenario does not skip the rest,
+  so a single run collects every problem.
+
+Extend it without writing new test classes:
+
+1. New dialect: implement `DbDriver`, register it in `TableDesignMatrixTest.drivers()`.
+   Use capability flags (`supportsColumnComment`, `supportsColumnSizeReadback`,
+   `supportsTableComment`, `supportsGeneratedColumn`, `supportsGeneratedAlter`,
+   `supportsGeneratedReadback`, `supportsColumnUnique`, `supportsColumnCheck`,
+   `supportsIndexType`, `supportsTriggerPolicy`, ...) for genuine server limitations
+   instead of weakening an assertion for everyone. Object factories must return the
+   dialect-specific index/trigger/check/FK objects; put dialect SQL-syntax differences
+   (like trigger bodies, generated expressions, or SQLite constraints) in the adapter,
+   not in scenarios.
+2. New table-edit area: implement `Scenario`, register it in `scenarios()`. Each
+   assertion goes through `ScenarioAssert.check` so the matrix reflects it. Prefer
+   semantic data assertions (`assertAccepted`/`assertRejected`) over exact DDL text
+   so the scenario stays dialect-neutral.
+
+Run:
+```bash
+mvn -o -Dtest=TableDesignMatrixTest test
+```
+A FAIL cell is a real defect (as when the harness found that SQLite's rebuild kept a
+dropped column in the new `CREATE TABLE` definition); fix the lowest shared generator,
+add a statement-level regression, then rerun the matrix. Current baseline: H2+SQLite,
+17 scenarios, 268 PASS / 0 FAIL / 19 SKIP (SKIPs are genuine capability gaps).
+
+Scenarios added for the full table-design page:
+
+- `ColumnAttributeScenario`: auto-increment, DECIMAL digits, column comment, COLLATE,
+  column CHECK, NOT NULL, plus multi-property ALTER.
+- `ColumnOrderScenario`: UI move-up/move-down column order at CREATE time.
+- `TableOptionsScenario`: H2/SQLite table-level constraint textarea, WITHOUT ROWID,
+  STRICT, and constraint-definition changes on ALTER.
+- `CompositeUiScenario`: one save combining drop column + length change + add FK +
+  change CHECK + unique index + trigger + table comment; a second save removing
+  indexes/FKs/checks/triggers while adding generated and default-valued columns.
+- `InvalidDesignItemScenario`: the UI `isInvalid()` flags and `items()` filtering for
+  bad columns/indexes/FKs/triggers/checks, including newly added then deleted columns.
+
+Defects found and fixed by these scenarios: H2 table-level constraints from the
+options panel were ignored on ALTER (client now carries the original snapshot and the
+generator emits DROP/ADD CONSTRAINT); H2/SQLite CREATE TABLE included columns marked
+deleted by the UI deleteItems path.
+
+### Real-library runs from the connection export
+
+For live coverage, read `EasyShell-连接-2026-12-05.json`, keep only JDBC connections
+whose host is `127.0.0.1` / `localhost` / a Docker-published port, and pass the fields
+as environment variables to the existing targeted integration tests. Do not include
+remote/company hosts. Typical mapping:
+
+| Connection | Environment variables | Tests |
+| --- | --- | --- |
+| `docker-mysql` | `MYSQL_HOST/PORT/USER/PASSWORD` | `MysqlGeneratedColumnIntegrationTest`, `MysqlTableCommentAlterLiveTest`, `MysqlClientContractIntegrationTest`, `MysqlColumnAlterLiveTest`, ... |
+| `docker-mariadb` | `MARIADB_HOST/PORT/USER/PASSWORD` | `MariadbClientContractIntegrationTest` |
+| `docker-达梦` | `DAMENG_HOST/PORT/USER/PASSWORD` | `DamengGeneratedColumnIntegrationTest`, `DamengClientContractIntegrationTest` |
+| `postgresql-docker` | `PG_HOST/PORT/USER/PASSWORD/DATABASE` | `PostgresqlGeneratedColumnIntegrationTest`, `PostgresqlClientContractIntegrationTest`, `PostgresqlUiCombinationLiveTest` |
+| `sqlserver-docker` | `SQLSERVER_HOST/PORT/USER/PASSWORD` | `SqlServerClientContractIntegrationTest` |
+| `oracle-11g-docker` / `oracle-23c-docker` | hardcoded test endpoints | `OracleClientContractIntegrationTest` |
+| `db2-docker` | `DB2_HOST/PORT/USER/PASSWORD/DATABASE` | `Db2TableDesignClientIntegrationTest` |
+
+Run only the selected classes, e.g.
+`mvn -o -Dtest=MysqlGeneratedColumnIntegrationTest,PostgresqlGeneratedColumnIntegrationTest,Db2TableDesignClientIntegrationTest test`.
+Live clients need the JavaFX toolkit: independent test classes call
+`cn.oyzh.easyshell.qa.JavaFxToolkitSupport.ensureStarted()` in `@BeforeClass`.
+
+Client entry points resolve JDBC providers by seed id (`db2-jcc`, `mariadb-latest`,
+`oracle-23`, `sqlserver-13`, `dm-8-jre11`, ...). If a provider reports "not installed",
+install its jar under `~/.easyshell_dev/drivers/<id>-remote-<version>/` with a
+`meta.json` declaring `id`, `type`, `version`, `coordinate`, `driverClass`, `jarFile`,
+`source` and `depFiles` (see the existing `db2-jcc-remote-*` directory). Do not use
+an isolated `JdbcDriverManager` for these live client tests: `DB2Client` and peers
+look up the provider id from the application context.

@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.sqlserver;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerExecuteResult;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerFunction;
@@ -85,6 +86,7 @@ public class SqlServerClientContractIntegrationTest {
      */
     @BeforeClass
     public static void setUp() throws Throwable {
+        JavaFxToolkitSupport.ensureStarted();
         Assume.assumeTrue("SQL Server endpoint is not reachable", isReachable(HOST, PORT));
         ShellJdbcDriverContext.initialize();
         ShellSqlServerColumnUtil.init();

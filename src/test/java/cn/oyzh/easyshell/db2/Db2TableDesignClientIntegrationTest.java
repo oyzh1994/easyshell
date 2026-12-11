@@ -86,18 +86,9 @@ public class Db2TableDesignClientIntegrationTest {
     public static void setUp() throws Throwable {
         Assume.assumeTrue("DB2 endpoint is not reachable", isReachable(HOST, PORT));
         ShellDb2ColumnUtil.init();
-
-        Path driverJar = Path.of(Class.forName("com.ibm.db2.jcc.DB2Driver")
-                .getProtectionDomain().getCodeSource().getLocation().toURI());
-        Path driverRoot = Files.createTempDirectory("easyshell-db2-design-provider-");
-        JdbcDriverRegistry registry = new JdbcDriverRegistry(
-                driverRoot.resolve("drivers"), ShellJdbcDriverContext.SEED_RESOURCE);
-        testDriverManager = new JdbcDriverManager(registry);
-        JdbcDriver driver = testDriverManager.importCustom(
-                "DB2 design driver", driverJar, "com.ibm.db2.jcc.DB2Driver", "DB2");
-        assertNotNull(driver);
-        DBConnManager.configureProvider(testDriverManager, ignored -> {
-        });
+        // DB2Client 按内置 provider id（db2-jcc）取驱动，必须走应用真实驱动上下文；
+        // 之前这里改用隔离 manager 会导致 connect 时找不到 db2-jcc。
+        ShellJdbcDriverContext.initialize();
 
         client = openClient();
         if (!client.existSchema(SCHEMA)) {
@@ -398,6 +389,45 @@ public class Db2TableDesignClientIntegrationTest {
                     + "(\"name\",\"age\") VALUES ('same',1)");
             assertFalse(executeSql("INSERT INTO " + quoted(tableName)
                     + "(\"name\",\"age\") VALUES ('same',1)").isSuccess());
+        } finally {
+            dropObject(tableName);
+        }
+    }
+
+    /**
+     * DB2 删除列后必须 REORG，否则同批次新建索引会因 REORG PENDING 失败。
+     */
+    @Test
+    public void dropsColumnBeforeCreatingUniqueIndexThroughClientEntry() {
+        String tableName = "DESIGN_DROP_INDEX";
+        dropObject(tableName);
+        try {
+            Db2Table table = table(tableName, null);
+            Db2Column id = identityColumn("id", true);
+            Db2Column c = column("c", "VARCHAR", 20, false, null);
+            Db2Column d1 = column("d1", "VARCHAR", 20, true, null);
+            client.createTable(createParam(table, List.of(id, c, d1)));
+
+            Db2Table loadedTable = client.selectTable(client.tableParam(null, SCHEMA, tableName));
+            List<Db2Column> allColumns = new ArrayList<>(columns(tableName));
+            findColumn(allColumns, "d1").setDeleted(true);
+            Db2Index created = index("idx_design_unique_c", true, "c");
+
+            DBTableAlertParam<Db2Table> param = alterParam(loadedTable, allColumns);
+            param.setIndexes(DBIndexs.of(List.of(created)));
+            String preview = String.join("\n", Db2TableAlertSqlGenerator.generateSql(param));
+            assertTrue(preview, preview.contains("REORG TABLE"));
+            client.alertTable(param);
+
+            assertNull(columns(tableName).column("d1"));
+            Db2Index loadedIndex = findIndex(
+                    client.selectIndexes(client.indexesParam(null, SCHEMA, tableName)),
+                    "idx_design_unique_c");
+            assertNotNull(loadedIndex);
+            assertTrue(loadedIndex.isUnique());
+            execute("INSERT INTO " + quoted(tableName) + "(\"c\") VALUES ('same')");
+            assertFalse(executeSql("INSERT INTO " + quoted(tableName)
+                    + "(\"c\") VALUES ('same')").isSuccess());
         } finally {
             dropObject(tableName);
         }
