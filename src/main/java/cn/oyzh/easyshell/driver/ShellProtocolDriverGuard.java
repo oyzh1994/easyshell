@@ -43,6 +43,11 @@ public final class ShellProtocolDriverGuard {
     private static final String STRICT_PROPERTY = "easyshell.driver.strict";
 
     /**
+     * LLM 运行库在驱动清单里的伪协议标识。
+     */
+    private static final String LLM_PROTOCOL = "llm";
+
+    /**
      * 本次会话已提示过的协议，避免反复弹窗。
      */
     private static final Set<String> WARNED = ConcurrentHashMap.newKeySet();
@@ -192,6 +197,49 @@ public final class ShellProtocolDriverGuard {
     private static void reportMissing(String protocol, DriverVersionCheck check) {
         JulLog.warn("protocol driver missing: " + check.describe());
         openInstall(check.driverId());
+    }
+
+    /**
+     * 打开聊天面板前校验 LLM 运行库。
+     *
+     * <p>LLM 与连接协议共用一套外置驱动设施（清单里的 id=llm 声明），但没有连接、
+     * 也就没有 connect.getType() 可归一。这里的规则比连接前更严：只认驱动目录里
+     * 真的装过，不认「开发态构建类路径里还有 langchain4j」这条兜底——未装驱动时
+     * 一律不展开聊天面板，先打开安装页预选 llm，装好后由安装流程接进应用类路径。
+     * 已装但锚点类在本进程加载不到（jar 缺失/损坏、没 append 成功）同样不展开。</p>
+     *
+     * @return 允许继续返回 true；未装、加载不到或被阻断返回 false
+     */
+    public static boolean verifyBeforeChat() {
+        if (!llmInstalled(ShellProtocolDriverRegistry.INSTANCE)) {
+            DriverVersionCheck check = ShellProtocolDriverRegistry.INSTANCE.checkByProtocol(LLM_PROTOCOL);
+            FXUtil.runLater(() -> reportMissing(LLM_PROTOCOL, check));
+            return false;
+        }
+        // 已装：沿用连接前校验，处理「本进程还没 append jar」与版本不一致
+        if (!verifyBeforeConnect(LLM_PROTOCOL, null)) {
+            return false;
+        }
+        // 连接前校验对「装了但 jar 加载不上」只记日志不拦截；聊天面板一旦加载 FXML
+        // 就会真的用到 langchain4j，所以这里必须确认锚点类可加载，否则仍然不展开。
+        if (!classpathAvailable(LLM_PROTOCOL)) {
+            JulLog.warn("llm driver installed but not loadable in this process; chat stays collapsed");
+            FXUtil.runLater(() -> openInstall(LLM_PROTOCOL));
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * 聊天面板的唯一放行条件：驱动目录里确实装过 LLM 驱动。
+     *
+     * <p>刻意不把「构建类路径能加载 langchain4j」算进来，避免开发态未装驱动也能展开。</p>
+     *
+     * @param registry 驱动注册表
+     * @return 已安装返回 true
+     */
+    static boolean llmInstalled(ShellProtocolDriverRegistry registry) {
+        return registry.installed(LLM_PROTOCOL);
     }
 
     /**
