@@ -151,7 +151,7 @@ public class MariadbColumn extends ShellDBColumnBase implements DBColumn, Object
         // 枚举
         if (this.supportEnum()) {
             this.setValue(sub1);
-        } else if (this.supportDigits() && sub1.contains(",")) {// 小数
+        } else if (sub1.contains(",")) {// 小数
             String[] arr = sub1.split(",");
             this.setSize(Integer.parseInt(arr[0]));
             this.setDigits(Integer.parseInt(arr[1]));
@@ -215,7 +215,7 @@ public class MariadbColumn extends ShellDBColumnBase implements DBColumn, Object
             String sub1 = columnType.substring(columnType.indexOf("(") + 1, columnType.lastIndexOf(")"));
             if (this.supportEnum()) {
                 this.setValue(sub1);
-            } else if (this.supportDigits() && sub1.contains(",")) {
+            } else if (sub1.contains(",")) {
                 String[] arr = sub1.split(",");
                 this.setSize(Integer.parseInt(arr[0]));
                 this.setDigits(Integer.parseInt(arr[1]));

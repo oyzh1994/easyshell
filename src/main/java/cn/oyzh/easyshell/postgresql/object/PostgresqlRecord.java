@@ -201,11 +201,12 @@ public class PostgresqlRecord extends DBObject implements DBRecord, ObjectCopier
             if (property == null) {
                 continue;
             }
-            // 仅忽略数据库生成的主键；用户手工输入的主键必须参与 INSERT。
-            if (column.isAutoIncrement() || column.isDefaultValueSequence()) {
+            Object value = property.get();
+            // 仅在未赋值时交给数据库生成；显式输入的 identity/serial 值必须参与 INSERT。
+            // GENERATED ALWAYS AS IDENTITY 的非法显式值由数据库拒绝，不能在此静默丢弃。
+            if (value == null && (column.isAutoIncrement() || column.isDefaultValueSequence())) {
                 continue;
             }
-            Object value = property.get();
             //if (value == null) {
             //    continue;
             //}

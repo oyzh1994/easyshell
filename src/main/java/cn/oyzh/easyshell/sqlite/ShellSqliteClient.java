@@ -974,6 +974,8 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
                     column.setName(resultSet.getString("name"));
                     column.setDbName(dbName);
                     column.setTableName(objectName);
+                    // table_xinfo 的 cid 是 0 基序号，记录页/设计页统一用 1 基 position。
+                    column.setPosition(resultSet.getInt("cid") + 1);
                     //String type = resultSet.getString("type");
                     //column.setType(ShellSqliteColumnUtil.normalizeJdbcType(type));
                     column.setType(resultSet.getString("type"));

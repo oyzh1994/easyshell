@@ -12,14 +12,24 @@ import cn.oyzh.easyshell.qa.scenario.ColumnLifecycleScenario;
 import cn.oyzh.easyshell.qa.scenario.ColumnOrderScenario;
 import cn.oyzh.easyshell.qa.scenario.ColumnTypeScenario;
 import cn.oyzh.easyshell.qa.scenario.CompositeAlterScenario;
+import cn.oyzh.easyshell.qa.scenario.CompositeKeyScenario;
 import cn.oyzh.easyshell.qa.scenario.CompositeUiScenario;
 import cn.oyzh.easyshell.qa.scenario.DefaultValueExpressionScenario;
+import cn.oyzh.easyshell.qa.scenario.DeepColumnScenario;
+import cn.oyzh.easyshell.qa.scenario.FailedAlterAtomicityScenario;
+import cn.oyzh.easyshell.qa.scenario.DeepConstraintScenario;
 import cn.oyzh.easyshell.qa.scenario.ForeignKeyScenario;
+import cn.oyzh.easyshell.qa.scenario.InitFixtureScenario;
 import cn.oyzh.easyshell.qa.scenario.GeneratedColumnScenario;
 import cn.oyzh.easyshell.qa.scenario.IndexScenario;
 import cn.oyzh.easyshell.qa.scenario.InvalidDesignItemScenario;
+import cn.oyzh.easyshell.qa.scenario.LargeDataRebuildScenario;
+import cn.oyzh.easyshell.qa.scenario.RoundTripAlterScenario;
 import cn.oyzh.easyshell.qa.scenario.Scenario;
+import cn.oyzh.easyshell.qa.scenario.SchemaDiffExactScenario;
 import cn.oyzh.easyshell.qa.scenario.ScenarioContext;
+import cn.oyzh.easyshell.qa.scenario.ShadowReplayScenario;
+import cn.oyzh.easyshell.qa.scenario.SqlRiskScenario;
 import cn.oyzh.easyshell.qa.scenario.TableCommentScenario;
 import cn.oyzh.easyshell.qa.scenario.TableOptionsScenario;
 import cn.oyzh.easyshell.qa.scenario.TriggerScenario;
@@ -95,7 +105,17 @@ public class TableDesignMatrixTest {
                 new ColumnOrderScenario(),
                 new TableOptionsScenario(),
                 new CompositeUiScenario(),
-                new InvalidDesignItemScenario());
+                new InvalidDesignItemScenario(),
+                new DeepColumnScenario(),
+                new CompositeKeyScenario(),
+                new DeepConstraintScenario(),
+                new InitFixtureScenario(),
+                new RoundTripAlterScenario(),
+                new SqlRiskScenario(),
+                new FailedAlterAtomicityScenario(),
+                new SchemaDiffExactScenario(),
+                new ShadowReplayScenario(),
+                new LargeDataRebuildScenario());
     }
 
     /**
