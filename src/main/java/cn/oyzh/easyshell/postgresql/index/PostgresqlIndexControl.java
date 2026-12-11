@@ -2,11 +2,11 @@
 // 按项目约定「旧代码先整段注释、测试稳定后统一清理」保留原文，勿再实现或引用。
 //package cn.oyzh.easyshell.postgresql.index;
 //
-//import cn.oyzh.easyshell.fx.db.table.ShellDBIndexTypeComboBox;
+//import cn.oyzh.fx.db.index.DBIndexTypeComboBox;
 //import cn.oyzh.easyshell.db.ShellDBIndexControlHelper;
 //import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 //import cn.oyzh.easyshell.fx.db.table.ShellDBIndexFieldTextFiled;
-//import cn.oyzh.easyshell.fx.db.table.ShellDBIndexMethodComboBox;
+//import cn.oyzh.fx.db.index.DBIndexMethodComboBox;
 //import cn.oyzh.fx.db.DBDialect;
 ////
 //import cn.oyzh.fx.gui.text.field.ClearableTextField;
@@ -80,8 +80,8 @@
 //    //  *
 //    //  * @return 类型组件
 //    //  */
-//    // public ShellDBIndexTypeComboBox getTypeControl() {
-//    //     ShellDBIndexTypeComboBox comboBox = new ShellDBIndexTypeComboBox(DBDialect.POSTGRESQL);
+//    // public DBIndexTypeComboBox getTypeControl() {
+//    //     DBIndexTypeComboBox comboBox = new DBIndexTypeComboBox(DBDialect.POSTGRESQL);
 //    //     comboBox.selectFirstIfNull(this.typeName());
 //    //     comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setType(newValue));
 //    //     TableViewUtil.rowOnCtrlS(comboBox);
@@ -96,8 +96,8 @@
 //     *
 //     * @return 方式选择控件
 //     */
-//    public ShellDBIndexMethodComboBox getMethodControl() {
-//        return ShellDBIndexControlHelper.methodControl(new ShellDBIndexMethodComboBox(DBDialect.POSTGRESQL), this);
+//    public DBIndexMethodComboBox getMethodControl() {
+//        return ShellDBIndexControlHelper.methodControl(new DBIndexMethodComboBox(DBDialect.POSTGRESQL), this);
 //    }
 //
 //    /**

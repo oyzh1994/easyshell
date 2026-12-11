@@ -8,7 +8,7 @@
 // import cn.oyzh.easyshell.postgresql.generator.procedure.PostgresqlProcedureCreateSqlGenerator;
 // import cn.oyzh.easyshell.postgresql.object.PostgresqlProcedure;
 // import cn.oyzh.easyshell.postgresql.object.PostgresqlRoutineParam;
-// import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
+// import cn.oyzh.fx.db.ui.DBSecurityTypeComboBox;
 // import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 // import cn.oyzh.fx.db.listener.DBStatusListener;
 // import cn.oyzh.fx.db.listener.DBStatusListenerManager;
@@ -81,7 +81,7 @@
 //      * 安全性
 //      */
 //     @FXML
-//     private ShellDBSecurityTypeComboBox securityType;
+//     private DBSecurityTypeComboBox securityType;
 //
 //     /**
 //      * 特征，parallelEnable

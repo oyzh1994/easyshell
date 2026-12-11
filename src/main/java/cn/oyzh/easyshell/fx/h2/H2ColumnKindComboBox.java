@@ -10,7 +10,7 @@
 // *
 // * @since 2026-11-28
 // */
-//public class ShellDBColumnKindComboBox extends FXComboBox<String> {
+//public class DBColumnKindComboBox extends FXComboBox<String> {
 //
 //    {
 //        this.addItem(H2Column.KIND_NORMAL);

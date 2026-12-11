@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.controller.mysql.database;
 
 import cn.oyzh.easyshell.event.db.database.ShellDBDatabaseEventUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.fx.db.ShellDBCharsetComboBox;
+import cn.oyzh.fx.db.ui.DBCharsetComboBox;
 import cn.oyzh.easyshell.fx.mysql.ShellMysqlCollationComboBox;
 import cn.oyzh.easyshell.mysql.object.MysqlDatabase;
 import cn.oyzh.easyshell.trees.mysql.root.ShellMysqlRootTreeItem;
@@ -40,7 +40,7 @@ public class ShellMysqlDatabaseUpdateController extends StageController {
      * 字符集
      */
     @FXML
-    private ShellDBCharsetComboBox charset;
+    private DBCharsetComboBox charset;
 
     /**
      * 排序方式

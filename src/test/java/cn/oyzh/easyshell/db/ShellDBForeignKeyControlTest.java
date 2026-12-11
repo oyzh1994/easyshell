@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.db;
 
 import cn.oyzh.easyshell.fx.db.table.ShellDBFieldTextFiled;
-import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
+import cn.oyzh.fx.db.table.DBTableComboBox;
 import cn.oyzh.easyshell.mysql.object.MysqlDatabase;
 import cn.oyzh.easyshell.mysql.object.MysqlForeignKey;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlForeignKey;
@@ -144,7 +144,7 @@ public class ShellDBForeignKeyControlTest {
                     });
             PostgresqlForeignKey key = new PostgresqlForeignKey();
             key.setReferencedDatabase("demo");
-            ShellDBTableComboBox combo = ShellDBForeignKeyControlHelper.referencedTableControl(key, client);
+            DBTableComboBox combo = ShellDBForeignKeyControlHelper.referencedTableControl(key, client);
             assertNotNull(combo);
             assertEquals(1, calls.size());
             assertNull(calls.get(0)[0]);

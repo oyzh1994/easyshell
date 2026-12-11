@@ -1,10 +1,10 @@
 package cn.oyzh.easyshell.tabs.mysql.table;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.fx.db.ShellDBColumnKindComboBox;
-import cn.oyzh.easyshell.fx.db.ShellDBCharsetComboBox;
+import cn.oyzh.fx.db.column.DBColumnKindComboBox;
+import cn.oyzh.fx.db.ui.DBCharsetComboBox;
 import cn.oyzh.easyshell.fx.mysql.ShellMysqlCollationComboBox;
-import cn.oyzh.easyshell.fx.db.table.ShellDBDefaultValueTextFiled;
+import cn.oyzh.fx.db.ui.DBDefaultValueTextFiled;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.object.MysqlColumn;
@@ -40,7 +40,7 @@ public class ShellMysqlTableColumnExtraController extends SubTabController {
      * 默认值
      */
     @FXML
-    private ShellDBDefaultValueTextFiled defaultValue;
+    private DBDefaultValueTextFiled defaultValue;
 
     /**
      * 字段值组件
@@ -124,7 +124,7 @@ public class ShellMysqlTableColumnExtraController extends SubTabController {
      * 字符集
      */
     @FXML
-    private ShellDBCharsetComboBox charset;
+    private DBCharsetComboBox charset;
 
     /**
      * 排序方式组件
@@ -148,7 +148,7 @@ public class ShellMysqlTableColumnExtraController extends SubTabController {
      * 字段种类
      */
     @FXML
-    private ShellDBColumnKindComboBox columnKind;
+    private DBColumnKindComboBox columnKind;
 
     /**
      * 生成表达式组件

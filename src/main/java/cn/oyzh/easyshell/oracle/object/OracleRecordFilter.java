@@ -1,12 +1,11 @@
 package cn.oyzh.easyshell.oracle.object;
 
-import cn.oyzh.easyshell.oracle.object.OracleColumn;
 import cn.oyzh.easyshell.oracle.condition.OracleConditionUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.condition.DBCondition;
 import cn.oyzh.fx.db.record.DBRecordFilter;
 import cn.oyzh.fx.db.ui.DBConditionComboBox;
-import cn.oyzh.fx.db.ui.DBColumnComboBox;
+import cn.oyzh.fx.db.column.DBColumnComboBox;
 import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.flex.FlexUtil;
 import cn.oyzh.fx.plus.node.NodeUtil;

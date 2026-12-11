@@ -4,7 +4,7 @@
 //import cn.oyzh.fx.db.query.DBQueryEditor;
 //import cn.oyzh.fx.db.query.DBQueryPromptItem;
 //import cn.oyzh.fx.db.query.DBQueryToken;
-//import cn.oyzh.fx.db.query.util.DBQueryUtil;
+//import cn.oyzh.fx.db.query.DBQueryUtil;
 //import cn.oyzh.fx.plus.controls.popup.FXPopup;
 //import cn.oyzh.fx.plus.keyboard.KeyboardUtil;
 //import cn.oyzh.fx.plus.theme.ThemeManager;

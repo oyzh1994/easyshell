@@ -5,8 +5,8 @@
 // import cn.oyzh.common.util.StringUtil;
 // import cn.oyzh.easyshell.query.ShellQueryEditor;
 // import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
-// import cn.oyzh.easyshell.fx.db.ShellDBCharsetComboBox;
-// import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
+// import cn.oyzh.fx.db.ui.DBCharsetComboBox;
+// import cn.oyzh.fx.db.ui.DBSecurityTypeComboBox;
 // import cn.oyzh.easyshell.fx.mariadb.routine.ShellMariadbCharacteristicCombobox;
 // import cn.oyzh.easyshell.mariadb.object.MariadbFunction;
 // import cn.oyzh.easyshell.mariadb.generator.function.MariadbFunctionAlertSqlGenerator;
@@ -100,7 +100,7 @@
 //      * 安全性
 //      */
 //     @FXML
-//     private ShellDBSecurityTypeComboBox securityType;
+//     private DBSecurityTypeComboBox securityType;
 //
 //     /**
 //      * 特征
@@ -142,7 +142,7 @@
 //      * 返回值字符集
 //      */
 //     @FXML
-//     private ShellDBCharsetComboBox returnCharset;
+//     private DBCharsetComboBox returnCharset;
 //
 //     /**
 //      * 数据监听器

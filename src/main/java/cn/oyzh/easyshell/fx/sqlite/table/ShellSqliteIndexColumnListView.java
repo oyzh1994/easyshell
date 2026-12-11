@@ -1,4 +1,4 @@
-// 已停用：对应组件已统一到 fx/db 下的 ShellDBIndexColumnListView（名称模式），原实现整体保留为注释，仅作历史参考，不再参与编译。
+// 已停用：对应组件已统一到 fx/db 下的 DBIndexColumnListView（名称模式），原实现整体保留为注释，仅作历史参考，不再参与编译。
 //package cn.oyzh.easyshell.fx.sqlite.table;
 //
 //import cn.oyzh.common.util.CollectionUtil;

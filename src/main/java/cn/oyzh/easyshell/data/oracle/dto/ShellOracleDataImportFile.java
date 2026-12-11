@@ -2,7 +2,7 @@
 
 //import cn.oyzh.common.util.StringUtil;
 //import cn.oyzh.easyshell.oracle.ShellOracleClient;
-//import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
+//import cn.oyzh.fx.db.table.DBTableComboBox;
 //import cn.oyzh.fx.gui.text.field.ChooseFileTextField;
 //import cn.oyzh.fx.plus.tableview.TableViewUtil;
 //import cn.oyzh.fx.plus.window.StageManager;
@@ -130,8 +130,8 @@
 //     *
 //     * @return 目标表控件
 //     */
-//    public ShellDBTableComboBox getTargetTableControl() {
-//        ShellDBTableComboBox comboBox = new ShellDBTableComboBox();
+//    public DBTableComboBox getTargetTableControl() {
+//        DBTableComboBox comboBox = new DBTableComboBox();
 //        StageManager.showMask(StageManager.getFrontWindow(), () -> comboBox.init(this.schema, this.getTableName(), this.dbClient));
 //        comboBox.selectedItemChanged((observable, oldValue, newValue) -> {
 //            this.setTargetTableName(newValue);

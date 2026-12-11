@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.db.base;
 
 import cn.oyzh.easyshell.db.ShellDBIndexControlHelper;
 import cn.oyzh.easyshell.fx.db.table.ShellDBIndexFieldTextFiled;
-import cn.oyzh.easyshell.fx.db.table.ShellDBIndexMethodComboBox;
-import cn.oyzh.easyshell.fx.db.table.ShellDBIndexTypeComboBox;
+import cn.oyzh.fx.db.index.DBIndexMethodComboBox;
+import cn.oyzh.fx.db.index.DBIndexTypeComboBox;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.index.DBIndexBase;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -96,8 +96,8 @@ public abstract class ShellDBIndexBase extends DBIndexBase {
      *
      * @return 类型选择控件
      */
-    public ShellDBIndexTypeComboBox getTypeControl() {
-        return ShellDBIndexControlHelper.typeControl(new ShellDBIndexTypeComboBox(this.getDialect()), this);
+    public DBIndexTypeComboBox getTypeControl() {
+        return ShellDBIndexControlHelper.typeControl(new DBIndexTypeComboBox(this.getDialect()), this);
     }
 
     /**
@@ -105,8 +105,8 @@ public abstract class ShellDBIndexBase extends DBIndexBase {
      *
      * @return 方式选择控件
      */
-    public ShellDBIndexMethodComboBox getMethodControl() {
-        return ShellDBIndexControlHelper.methodControl(new ShellDBIndexMethodComboBox(this.getDialect()), this);
+    public DBIndexMethodComboBox getMethodControl() {
+        return ShellDBIndexControlHelper.methodControl(new DBIndexMethodComboBox(this.getDialect()), this);
     }
 
     /**

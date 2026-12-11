@@ -2,12 +2,10 @@ package cn.oyzh.easyshell.tabs.db.routine;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.routine.ShellFunctionTarget;
-import cn.oyzh.easyshell.db.routine.ShellRoutineTarget;
-import cn.oyzh.easyshell.fx.db.ShellDBCharsetComboBox;
+import cn.oyzh.fx.db.ui.DBCharsetComboBox;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.easyshell.query.ShellQueryEditor;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
@@ -108,7 +106,7 @@ public class ShellDBFunctionDesignTabController extends RichTabController {
     private NumberTextField returnDigits;
 
     @FXML
-    private ShellDBCharsetComboBox returnCharset;
+    private DBCharsetComboBox returnCharset;
 
     @FXML
     private ShellDBEnumTextFiled returnValues;

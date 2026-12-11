@@ -11,7 +11,7 @@
 // import cn.oyzh.fx.db.util.DBUtil;
 // import cn.oyzh.common.util.CollectionUtil;
 // import cn.oyzh.common.util.StringUtil;
-// import cn.oyzh.easyshell.fx.db.ShellDBCharsetComboBox;
+// import cn.oyzh.fx.db.ui.DBCharsetComboBox;
 // import cn.oyzh.easyshell.fx.mariadb.ShellMariadbCollationComboBox;
 // import cn.oyzh.easyshell.fx.mariadb.table.ShellMariadbEngineComboBox;
 // import cn.oyzh.easyshell.fx.mariadb.table.ShellMariadbRowFormatComboBox;
@@ -79,7 +79,7 @@
 //      * 字符集
 //      */
 //     @FXML
-//     private ShellDBCharsetComboBox tableCharset;
+//     private DBCharsetComboBox tableCharset;
 //
 //     /**
 //      * 排序方式

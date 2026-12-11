@@ -3,10 +3,10 @@ package cn.oyzh.easyshell.tabs.dameng.table;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.object.DamengColumn;
-import cn.oyzh.easyshell.fx.db.ShellDBColumnKindComboBox;
-import cn.oyzh.easyshell.fx.db.record.ShellDBAutoIncrementTypeComboBox;
+import cn.oyzh.fx.db.column.DBColumnKindComboBox;
+import cn.oyzh.fx.db.table.DBTableAutoIncrementTypeComboBox;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.easyshell.fx.db.table.ShellDBDefaultValueTextFiled;
+import cn.oyzh.fx.db.ui.DBDefaultValueTextFiled;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.fx.gui.tabs.SubTabController;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
@@ -29,7 +29,7 @@ public class ShellDamengTableColumnExtraController extends SubTabController {
     private FXHBox defaultValueBox;
 
     @FXML
-    private ShellDBDefaultValueTextFiled defaultValue;
+    private DBDefaultValueTextFiled defaultValue;
 
     @FXML
     private FXHBox valueBox;
@@ -50,7 +50,7 @@ public class ShellDamengTableColumnExtraController extends SubTabController {
     private FXCheckBox autoIncrement;
 
     @FXML
-    private ShellDBAutoIncrementTypeComboBox autoIncrementType;
+    private DBTableAutoIncrementTypeComboBox autoIncrementType;
 
     @FXML
     private FXHBox unsignedBox;
@@ -68,7 +68,7 @@ public class ShellDamengTableColumnExtraController extends SubTabController {
     private FXHBox columnKindBox;
 
     @FXML
-    private ShellDBColumnKindComboBox columnKind;
+    private DBColumnKindComboBox columnKind;
 
     @FXML
     private FXHBox generatedExpressionBox;

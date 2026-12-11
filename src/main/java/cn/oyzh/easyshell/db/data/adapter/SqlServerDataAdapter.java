@@ -14,7 +14,7 @@ import cn.oyzh.easyshell.db.data.dto.ShellDataExportOptions;
 import cn.oyzh.easyshell.db.data.dto.ShellDataExportTable;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportOptions;
-import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
+import cn.oyzh.fx.db.table.DBTableComboBox;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerDatabase;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerSchema;
@@ -169,7 +169,7 @@ public class SqlServerDataAdapter implements ShellDataAdapter {
 
     @Override
     public FXComboBox<String> createObjectComboBox(Object client, String scope, String defaultName) {
-        ShellDBTableComboBox comboBox = new ShellDBTableComboBox();
+        DBTableComboBox comboBox = new DBTableComboBox();
         comboBox.init(scopeDatabase(scope), scopeSchema(scope), defaultName, (ShellSqlServerClient) client);
         return comboBox;
     }

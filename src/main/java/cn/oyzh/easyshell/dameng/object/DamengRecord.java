@@ -206,8 +206,10 @@ public class DamengRecord extends DBObject implements DBRecord, ObjectCopier<Dam
             //if (value == null) {
             //    continue;
             //}
-            // TODO: 时间戳处理
-            if (value != null && column.supportTimestamp() && StringUtil.equalsIgnoreCase(value.toString(), "CURRENT_TIMESTAMP()")) {
+            // 时间戳默认值由数据库生成：DATA_DEFAULT 可能回读为 CURRENT_TIMESTAMP（无括号）
+            // 或 CURRENT_TIMESTAMP()（带括号），两种都不能当字面量写进 INSERT。
+            if (value != null && column.supportTimestamp()
+                    && StringUtil.equalsAnyIgnoreCase(value.toString(), "CURRENT_TIMESTAMP()", "CURRENT_TIMESTAMP")) {
                 continue;
             }
             recordData.put(property.getColumn(), value);

@@ -10,7 +10,7 @@
 // import cn.oyzh.easyshell.db2.generator.function.Db2FunctionAlertSqlGenerator;
 // import cn.oyzh.easyshell.db2.generator.function.Db2FunctionCreateSqlGenerator;
 // import cn.oyzh.easyshell.db2.object.Db2RoutineParam;
-// import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
+// import cn.oyzh.fx.db.ui.DBSecurityTypeComboBox;
 // import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 // import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 // import cn.oyzh.fx.db.listener.DBStatusListener;
@@ -85,7 +85,7 @@
 //      * 安全性
 //      */
 //     @FXML
-//     private ShellDBSecurityTypeComboBox securityType;
+//     private DBSecurityTypeComboBox securityType;
 //
 //     /**
 //      * 特征，parallelEnable

@@ -10,7 +10,7 @@
 // import cn.oyzh.easyshell.oracle.generator.view.OracleViewAlertSqlGenerator;
 // import cn.oyzh.easyshell.oracle.generator.view.OracleViewCreateSqlGenerator;
 // import cn.oyzh.easyshell.oracle.object.OracleView;
-// import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
+// import cn.oyzh.fx.db.ui.DBSecurityTypeComboBox;
 // import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 // import cn.oyzh.fx.db.listener.DBStatusListener;
 // import cn.oyzh.fx.db.listener.DBStatusListenerManager;
@@ -65,7 +65,7 @@
 //      * 安全性
 //      */
 //     @FXML
-//     private ShellDBSecurityTypeComboBox securityType;
+//     private DBSecurityTypeComboBox securityType;
 // 
 //     /**
 //      * 定义

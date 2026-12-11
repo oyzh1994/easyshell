@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.query.h2;
 import cn.oyzh.fx.db.query.DBQueryEditor;
 import cn.oyzh.easyshell.query.ShellDBQueryPromptPopup;
 import cn.oyzh.fx.db.query.DBQueryTokenAnalyzer;
-import cn.oyzh.fx.db.query.ui.DBQueryPromptListView;
+import cn.oyzh.fx.db.query.DBQueryPromptListView;
 
 /**
  * H2 查询提示弹窗。

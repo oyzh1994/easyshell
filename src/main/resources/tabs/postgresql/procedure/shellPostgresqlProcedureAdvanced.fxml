@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox?>
+<?import cn.oyzh.fx.db.ui.DBSecurityTypeComboBox?>
 <?import cn.oyzh.easyshell.tabs.postgresql.procedure.ShellPostgresqlProcedureAdvancedController?>
 <?import cn.oyzh.fx.gui.label.AccentLabel?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
@@ -13,9 +13,9 @@
         <AccentLabel realWidth="85" realHeight="25" text="%base.securityType">
             <HBox.margin><Insets left="20" top="10"/></HBox.margin>
         </AccentLabel>
-        <ShellDBSecurityTypeComboBox fx:id="securityType" flexWidth="100% - 140" realHeight="30">
+        <DBSecurityTypeComboBox fx:id="securityType" flexWidth="100% - 140" realHeight="30">
             <HBox.margin><Insets left="10" top="10"/></HBox.margin>
-        </ShellDBSecurityTypeComboBox>
+        </DBSecurityTypeComboBox>
     </FXHBox>
     <FXHBox realHeight="50" flexWidth="100%">
         <AccentLabel realWidth="85" realHeight="25" text="%base.characteristic">

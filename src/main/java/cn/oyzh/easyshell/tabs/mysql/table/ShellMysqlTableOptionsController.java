@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.tabs.mysql.table;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.table.ShellTableTarget;
-import cn.oyzh.easyshell.fx.db.ShellDBCharsetComboBox;
+import cn.oyzh.fx.db.ui.DBCharsetComboBox;
 import cn.oyzh.easyshell.fx.mysql.ShellMysqlCollationComboBox;
 import cn.oyzh.easyshell.fx.mysql.table.ShellMysqlEngineComboBox;
 import cn.oyzh.easyshell.fx.mysql.table.ShellMysqlRowFormatComboBox;
@@ -30,7 +30,7 @@ public class ShellMysqlTableOptionsController implements ShellDBTableOptions {
     private ShellMysqlEngineComboBox tableEngine;
 
     @FXML
-    private ShellDBCharsetComboBox tableCharset;
+    private DBCharsetComboBox tableCharset;
 
     @FXML
     private ShellMysqlCollationComboBox tableCollation;

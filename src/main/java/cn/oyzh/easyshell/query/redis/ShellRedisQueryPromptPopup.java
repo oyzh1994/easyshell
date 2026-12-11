@@ -5,7 +5,7 @@ import cn.oyzh.easyshell.redis.ShellRedisKeyUtil;
 import cn.oyzh.fx.db.query.DBQueryEditor;
 import cn.oyzh.fx.db.query.DBQueryPromptPopup;
 import cn.oyzh.fx.db.query.DBQueryTokenAnalyzer;
-import cn.oyzh.fx.db.query.ui.DBQueryPromptListView;
+import cn.oyzh.fx.db.query.DBQueryPromptListView;
 import javafx.scene.input.KeyEvent;
 
 import java.util.List;

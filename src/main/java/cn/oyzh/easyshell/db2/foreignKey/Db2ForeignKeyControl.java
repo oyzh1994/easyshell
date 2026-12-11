@@ -8,10 +8,10 @@
 //import cn.oyzh.fx.db.param.DBColumnSelectParam;
 //import cn.oyzh.easyshell.db2.ShellDb2Client;
 //import cn.oyzh.easyshell.db2.object.Db2Column;
-//import cn.oyzh.easyshell.fx.db.ShellDBSchemaComboBox;
+//import cn.oyzh.fx.db.ui.DBSchemaComboBox;
 //import cn.oyzh.easyshell.fx.db.table.ShellDBFieldTextFiled;
 //import cn.oyzh.easyshell.fx.db.table.ShellDBForeignKeyPolicyComboBox;
-//import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
+//import cn.oyzh.fx.db.table.DBTableComboBox;
 //import cn.oyzh.fx.plus.controls.text.field.FXTextField;
 //import cn.oyzh.fx.plus.tableview.TableViewUtil;
 //
@@ -90,9 +90,9 @@
 //     *
 //     * @return 引用模式组件
 //     */
-//    public ShellDBSchemaComboBox getReferencedDatabaseControl() {
+//    public DBSchemaComboBox getReferencedDatabaseControl() {
 //        try {
-//            ShellDBSchemaComboBox comboBox = new ShellDBSchemaComboBox();
+//            DBSchemaComboBox comboBox = new DBSchemaComboBox();
 //            comboBox.init(this.dbClient);
 //            comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setReferencedDatabase(newValue));
 //            comboBox.selectFirstIfNull(this.getReferencedDatabase());
@@ -110,9 +110,9 @@
 //     *
 //     * @return 引用表组件
 //     */
-//    public ShellDBTableComboBox getReferencedTableControl() {
+//    public DBTableComboBox getReferencedTableControl() {
 //        try {
-//            ShellDBTableComboBox comboBox = new ShellDBTableComboBox();
+//            DBTableComboBox comboBox = new DBTableComboBox();
 //            comboBox.init(this.getReferencedDatabase(), this.dbClient);
 //            comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setReferencedTable(newValue));
 //            comboBox.selectFirstIfNull(this.getReferencedTable());

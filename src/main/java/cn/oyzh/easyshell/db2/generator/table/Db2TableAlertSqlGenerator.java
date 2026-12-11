@@ -80,8 +80,8 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
         if (param.hasTrigger()) {
             this.triggerHandle(param);
         }
-        // 修改表空间
-        if (table.hasTableSpace()) {
+        // 修改表空间（仅变更时进入；DB2 LUW 不生成 MOVE TABLESPACE）
+        if (table.isTableSpaceChanged()) {
             // DB2 LUW 没有 Oracle 的 ALTER TABLE ... MOVE TABLESPACE 语法，
             // 迁移表空间需要调用 SYSPROC.ADMIN_MOVE_TABLE 存储过程，涉及原表锁定与目标表空间校验，
             // 这里不生成语句，避免输出无法执行的DDL。
@@ -92,8 +92,8 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
             //         .append(table.getTableSpace()).append(";");
             // this.sqlList.add(builder.toString());
         }
-        // 修改表注释
-        if (table.hasComment()) {
+        // 修改表注释（仅变更时生成，未变更的加载值不产生 DDL）
+        if (table.isCommentChanged()) {
             StringBuilder builder = new StringBuilder();
             builder.append("COMMENT ON TABLE ")
                     .append(fullName)

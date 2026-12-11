@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.popups.db;
 
 import cn.oyzh.fx.db.column.DBColumn;
-import cn.oyzh.easyshell.fx.db.ShellDBColumnListView;
+import cn.oyzh.fx.db.column.DBColumnListView;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controller.PopupController;
 import cn.oyzh.fx.plus.information.MessageBox;
@@ -32,7 +32,7 @@ public class ShellDBColumnFieldPopupController extends PopupController {
      * 值组件
      */
     @FXML
-    private ShellDBColumnListView listView;
+    private DBColumnListView listView;
 
     /**
      * 提交

@@ -8,7 +8,7 @@
 //import cn.oyzh.easyshell.data.h2.handler.H2DataTransportHandler;
 //import cn.oyzh.easyshell.domain.ShellConnect;
 //import cn.oyzh.easyshell.fx.connect.ShellConnectTextField;
-//import cn.oyzh.easyshell.fx.db.ShellDBDatabaseComboBox;
+//import cn.oyzh.fx.db.ui.DBDatabaseComboBox;
 //import cn.oyzh.easyshell.h2.ShellH2Client;
 //import cn.oyzh.easyshell.util.ShellClientUtil;
 //import cn.oyzh.fx.db.data.ui.DBDataDumpTypeComboBox;
@@ -108,13 +108,13 @@
 //     * 来源数据库
 //     */
 //    @FXML
-//    private ShellDBDatabaseComboBox sourceDatabase;
+//    private DBDatabaseComboBox sourceDatabase;
 //
 //    /**
 //     * 目标数据库
 //     */
 //    @FXML
-//    private ShellDBDatabaseComboBox targetDatabase;
+//    private DBDatabaseComboBox targetDatabase;
 //
 //    /**
 //     * 来源信息

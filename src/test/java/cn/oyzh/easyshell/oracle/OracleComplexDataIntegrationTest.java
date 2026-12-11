@@ -10,7 +10,7 @@ import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataRunSqlFileHandler;
 import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataTransportHandler;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.fx.db.ShellDBColumnKindComboBox;
+import cn.oyzh.fx.db.column.DBColumnKindComboBox;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.oracle.object.OracleColumn;
 import cn.oyzh.easyshell.oracle.object.OracleRecord;
@@ -593,7 +593,7 @@ public class OracleComplexDataIntegrationTest {
                 FXMLResult result = FXMLLoaderExt.loadFromUrl(
                         "/tabs/oracle/table/shellOracleTableColumnExtra.fxml");
                 assertNotNull(result.getNode());
-                assertNotNull(findNode((Parent) result.getNode(), ShellDBColumnKindComboBox.class));
+                assertNotNull(findNode((Parent) result.getNode(), DBColumnKindComboBox.class));
             } catch (Throwable ex) {
                 error.set(ex);
             } finally {

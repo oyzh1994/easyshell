@@ -545,7 +545,7 @@ public class OracleProtocolTest {
         String controller = Files.readString(Path.of(
                 "src/main/java/cn/oyzh/easyshell/tabs/oracle/table/ShellOracleTableColumnExtraController.java"));
 
-        assertTrue(fxml.contains("ShellDBColumnKindComboBox"));
+        assertTrue(fxml.contains("DBColumnKindComboBox"));
         assertTrue(fxml.contains("fx:id=\"columnKindBox\""));
         assertTrue(fxml.contains("fx:id=\"columnKind\""));
         assertTrue(fxml.contains("fx:id=\"generatedExpression\""));

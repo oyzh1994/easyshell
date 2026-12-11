@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled?>
-<?import cn.oyzh.easyshell.fx.db.ShellDBCharsetComboBox?>
+<?import cn.oyzh.fx.db.ui.DBCharsetComboBox?>
 <?import cn.oyzh.easyshell.fx.db.ShellDBEditor?>
 <?import cn.oyzh.fx.db.ui.DBStatusColumn?>
 <?import cn.oyzh.fx.db.ui.DBStatusTableView?>
@@ -105,9 +105,9 @@
                     <AccentLabel realHeight="30" realWidth="85" text="%base.charset">
                         <HBox.margin><Insets left="20" top="10"/></HBox.margin>
                     </AccentLabel>
-                    <ShellDBCharsetComboBox fx:id="returnCharset" disable="true" tipText="%base.contentTip2" realHeight="30" flexWidth="100% - 140">
+                    <DBCharsetComboBox fx:id="returnCharset" disable="true" tipText="%base.contentTip2" realHeight="30" flexWidth="100% - 140">
                         <HBox.margin><Insets left="10" top="10"/></HBox.margin>
-                    </ShellDBCharsetComboBox>
+                    </DBCharsetComboBox>
                 </FXHBox>
                 <FXHBox flexWidth="100%" realHeight="50">
                     <AccentLabel realHeight="30" realWidth="85" text="%base.values">

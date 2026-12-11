@@ -22,7 +22,7 @@
 // import cn.oyzh.easyshell.db2.object.Db2Index;
 // import cn.oyzh.easyshell.db2.object.Db2Table;
 // import cn.oyzh.easyshell.db2.object.Db2Trigger;
-// import cn.oyzh.easyshell.fx.db.table.ShellDBTableSpaceComboBox;
+// import cn.oyzh.fx.db.table.DBTableSpaceComboBox;
 // import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 // import cn.oyzh.fx.db.listener.DBStatusListener;
 // import cn.oyzh.fx.db.listener.DBStatusListenerManager;
@@ -67,7 +67,7 @@
 //      * 表空间
 //      */
 //     @FXML
-//     private ShellDBTableSpaceComboBox tableSpace;
+//     private DBTableSpaceComboBox tableSpace;
 //
 //     /**
 //      * 注释

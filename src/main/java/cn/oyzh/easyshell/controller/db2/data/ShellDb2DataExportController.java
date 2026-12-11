@@ -13,7 +13,7 @@
 //import cn.oyzh.easyshell.data.db2.handler.ShellDb2DataExportHandler;
 //import cn.oyzh.easyshell.data.db2.ui.ShellDb2DataExportColumnListView;
 //import cn.oyzh.easyshell.data.db2.ui.ShellDb2DataExportTableTableView;
-//import cn.oyzh.easyshell.fx.db.ShellDBSchemaComboBox;
+//import cn.oyzh.fx.db.ui.DBSchemaComboBox;
 //import cn.oyzh.fx.db.data.ui.DBDataDateTextFiled;
 //import cn.oyzh.fx.db.data.ui.DBDataFieldSeparatorComboBox;
 //import cn.oyzh.fx.db.data.ui.DBDataRecordSeparatorComboBox;
@@ -91,7 +91,7 @@
 //     * 数据库
 //     */
 //    @FXML
-//    private ShellDBSchemaComboBox database;
+//    private DBSchemaComboBox database;
 //
 //    /**
 //     * 导出表下拉框

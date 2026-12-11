@@ -1,6 +1,6 @@
 <!-- 已停用：表设计页统一到 /tabs/db/table/shellDBTableDesignTab.fxml；本文件在原路径全文注释保留，仅作历史参考。 -->
 <!-- <?xml version="1.0" encoding="UTF-8"?> -->
-<!-- <?import cn.oyzh.easyshell.fx.db.table.ShellDBTableSpaceComboBox?> -->
+<!-- <?import cn.oyzh.fx.db.table.DBTableSpaceComboBox?> -->
 <!-- <?import cn.oyzh.easyshell.fx.ShellDataEditor?> -->
 <!-- <?import cn.oyzh.fx.db.ui.DBStatusColumn?> -->
 <!-- <?import cn.oyzh.fx.db.ui.DBStatusTableView?> -->
@@ -130,13 +130,13 @@
 <!--                             <Insets left="20" top="10"/> -->
 <!--                         </HBox.margin> -->
 <!--                     </AccentLabel> -->
-<!--                     <ShellDBTableSpaceComboBox tipText="%base.tableSpace" fx:id="tableSpace" realHeight="30" -->
+<!--                     <DBTableSpaceComboBox tipText="%base.tableSpace" fx:id="tableSpace" realHeight="30" -->
 <!--                                                    flexWidth="100% - 140" -->
 <!--                                                    initIndex="0"> -->
 <!--                         <HBox.margin> -->
 <!--                             <Insets left="10" top="10"/> -->
 <!--                         </HBox.margin> -->
-<!--                     </ShellDBTableSpaceComboBox> -->
+<!--                     </DBTableSpaceComboBox> -->
 <!--                 </FXHBox> -->
 <!--             </FXVBox> -->
 <!--         </FixedTab> -->

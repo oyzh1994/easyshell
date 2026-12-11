@@ -6,10 +6,10 @@
 //import cn.oyzh.fx.db.DBDialect;
 //import cn.oyzh.easyshell.db.ShellDBForeignKeyControlHelper;
 //import cn.oyzh.fx.db.param.DBColumnSelectParam;
-//import cn.oyzh.easyshell.fx.db.ShellDBDatabaseComboBox;
+//import cn.oyzh.fx.db.ui.DBDatabaseComboBox;
 //import cn.oyzh.easyshell.fx.db.table.ShellDBFieldTextFiled;
 //import cn.oyzh.easyshell.fx.db.table.ShellDBForeignKeyPolicyComboBox;
-//import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
+//import cn.oyzh.fx.db.table.DBTableComboBox;
 //import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 //import cn.oyzh.easyshell.mysql.object.MysqlColumn;
 //import cn.oyzh.fx.plus.controls.text.field.FXTextField;
@@ -91,9 +91,9 @@
 //     *
 //     * @return 引用库组件
 //     */
-//    public ShellDBDatabaseComboBox getReferencedDatabaseControl() {
+//    public DBDatabaseComboBox getReferencedDatabaseControl() {
 //        try {
-//            ShellDBDatabaseComboBox comboBox = new ShellDBDatabaseComboBox();
+//            DBDatabaseComboBox comboBox = new DBDatabaseComboBox();
 //            comboBox.init(this.dbClient);
 //            //comboBox.init(CacheHelper.get("mysql:dbClient"));
 //            comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setReferencedDatabase(newValue));
@@ -112,9 +112,9 @@
 //     *
 //     * @return 引用表组件
 //     */
-//    public ShellDBTableComboBox getReferencedTableControl() {
+//    public DBTableComboBox getReferencedTableControl() {
 //        try {
-//            ShellDBTableComboBox comboBox = new ShellDBTableComboBox();
+//            DBTableComboBox comboBox = new DBTableComboBox();
 //            //ShellMysqlClient dbClient = CacheHelper.get("mysql:dbClient");
 //            comboBox.init(this.getReferencedDatabase(), this.dbClient);
 //            comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setReferencedTable(newValue));

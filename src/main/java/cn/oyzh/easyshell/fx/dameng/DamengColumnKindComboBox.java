@@ -8,7 +8,7 @@
 ///**
 // * 达梦字段种类下拉框。
 // */
-//public class ShellDBColumnKindComboBox extends FXComboBox<String> {
+//public class DBColumnKindComboBox extends FXComboBox<String> {
 //
 //    {
 //        this.addItem(DamengColumn.KIND_NORMAL);

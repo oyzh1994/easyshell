@@ -3,7 +3,7 @@
 //import cn.oyzh.common.util.CollectionUtil;
 //import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
 //import cn.oyzh.easyshell.mariadb.object.MariadbIndex;
-//import cn.oyzh.easyshell.fx.db.ShellDBIndexColumnListView;
+//import cn.oyzh.fx.db.index.DBIndexColumnListView;
 //import cn.oyzh.easyshell.popups.db.ShellDBIndexFieldPopupController;
 //import cn.oyzh.fx.db.index.DBIndexColumn;
 //import cn.oyzh.fx.gui.text.field.ChooseTextField;
@@ -72,7 +72,7 @@
 //        this.popup.setProp("onSubmit", (Runnable) () -> {
 //            this.enable();
 //            this.skin().resetButtonColor();
-//            ShellDBIndexColumnListView listView = this.listView();
+//            DBIndexColumnListView listView = this.listView();
 //            if (listView != null) {
 //                this.columns = listView.getColumns();
 //            }
@@ -122,9 +122,9 @@
 //     *
 //     * @return 索引字段选择列表
 //     */
-//    protected ShellDBIndexColumnListView listView() {
+//    protected DBIndexColumnListView listView() {
 //        if (this.popup != null && this.popup.content() != null) {
-//            return (ShellDBIndexColumnListView) this.popup.content().lookup("#listView");
+//            return (DBIndexColumnListView) this.popup.content().lookup("#listView");
 //        }
 //        return null;
 //    }

@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.popups.db;
 
-import cn.oyzh.easyshell.fx.db.ShellDBIndexColumnListView;
+import cn.oyzh.fx.db.index.DBIndexColumnListView;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -36,7 +36,7 @@ public class ShellDBIndexFieldPopupController extends PopupController {
      * 值组件
      */
     @FXML
-    private ShellDBIndexColumnListView listView;
+    private DBIndexColumnListView listView;
 
     /**
      * 字段名称标签

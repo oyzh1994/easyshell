@@ -6,7 +6,7 @@
 // import cn.oyzh.easyshell.event.db.view.ShellDBViewEventUtil;
 // import cn.oyzh.fx.db.DBDialect;
 // import cn.oyzh.common.util.StringUtil;
-// import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
+// import cn.oyzh.fx.db.ui.DBSecurityTypeComboBox;
 // import cn.oyzh.easyshell.fx.mysql.view.ShellMysqlViewAlgorithmComboBox;
 // import cn.oyzh.easyshell.fx.mysql.view.ShellMysqlViewCheckOptionComboBox;
 // import cn.oyzh.easyshell.mysql.generator.view.MysqlViewAlertSqlGenerator;
@@ -66,7 +66,7 @@
 //      * 安全性
 //      */
 //     @FXML
-//     private ShellDBSecurityTypeComboBox securityType;
+//     private DBSecurityTypeComboBox securityType;
 // 
 //     /**
 //      * 检查选项

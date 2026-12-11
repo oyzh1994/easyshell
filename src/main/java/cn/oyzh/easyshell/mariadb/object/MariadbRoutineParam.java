@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.mariadb.object;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
-import cn.oyzh.easyshell.fx.db.ShellDBCharsetComboBox;
+import cn.oyzh.fx.db.ui.DBCharsetComboBox;
 import cn.oyzh.easyshell.fx.mariadb.ShellMariadbCollationComboBox;
 import cn.oyzh.easyshell.fx.db.routine.ShellDBParamModeComboBox;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
@@ -93,18 +93,18 @@ public class MariadbRoutineParam extends DBObject implements DBRoutineParam {
     /**
      * 字符集组件
      */
-    private ShellDBCharsetComboBox charsetControl;
+    private DBCharsetComboBox charsetControl;
 
     /**
      * 获取字符集组件
      *
      * @return 字符集组件
      */
-    public ShellDBCharsetComboBox getCharsetControl() {
+    public DBCharsetComboBox getCharsetControl() {
         if (this.charsetControl != null) {
             return this.charsetControl;
         }
-        ShellDBCharsetComboBox comboBox = new ShellDBCharsetComboBox();
+        DBCharsetComboBox comboBox = new DBCharsetComboBox();
         this.charsetControl = comboBox;
         comboBox.init(this.dbClient);
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setCharset(newValue));

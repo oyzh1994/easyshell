@@ -9,7 +9,7 @@
 //import cn.oyzh.easyshell.data.postgresql.handler.ShellPostgresqlDataTransportHandler;
 //import cn.oyzh.easyshell.domain.ShellConnect;
 //import cn.oyzh.easyshell.fx.connect.ShellConnectTextField;
-//import cn.oyzh.easyshell.fx.db.ShellDBSchemaComboBox;
+//import cn.oyzh.fx.db.ui.DBSchemaComboBox;
 //import cn.oyzh.easyshell.util.ShellClientUtil;
 //import cn.oyzh.fx.db.data.ui.DBDataDumpTypeComboBox;
 //import cn.oyzh.fx.db.data.ui.DBDataTransportNameListView;
@@ -119,13 +119,13 @@
 //     * 来源库组件
 //     */
 //    @FXML
-//    private ShellDBSchemaComboBox sourceDatabase;
+//    private DBSchemaComboBox sourceDatabase;
 //
 //    /**
 //     * 目标库组件
 //     */
 //    @FXML
-//    private ShellDBSchemaComboBox targetDatabase;
+//    private DBSchemaComboBox targetDatabase;
 //
 //    /**
 //     * 来源主机

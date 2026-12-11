@@ -1,12 +1,12 @@
 package cn.oyzh.easyshell.h2.object;
 
+import cn.oyzh.fx.db.index.DBIndexTypeComboBox;
 import cn.oyzh.i18n.I18nHelper;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.editor.incubator.control.EditorEnlargeTextFiled;
 import cn.oyzh.fx.db.index.DBIndexColumn;
-import cn.oyzh.easyshell.fx.db.table.ShellDBIndexTypeComboBox;
 import cn.oyzh.easyshell.fx.db.table.ShellDBIndexFieldTextFiled;
 import cn.oyzh.easyshell.db.ShellDBIndexControlHelper;
 import cn.oyzh.common.util.CollectionUtil;
@@ -347,8 +347,8 @@ public class H2Index extends ShellDBIndexBase implements DBIndex, ObjectCopier<H
      *
      * @return 获取到的类型控件
      */
-    public ShellDBIndexTypeComboBox getTypeControl() {
-        ShellDBIndexTypeComboBox comboBox = new ShellDBIndexTypeComboBox(DBDialect.H2);
+    public DBIndexTypeComboBox getTypeControl() {
+        DBIndexTypeComboBox comboBox = new DBIndexTypeComboBox(DBDialect.H2);
         comboBox.selectFirstIfNull(this.getIndexType());
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> {
             this.setIndexType(newValue);

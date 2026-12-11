@@ -3,8 +3,8 @@ package cn.oyzh.easyshell.tabs.sqlserver.table;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
-import cn.oyzh.easyshell.fx.db.table.ShellDBDefaultValueTextFiled;
-import cn.oyzh.easyshell.fx.db.ShellDBColumnKindComboBox;
+import cn.oyzh.fx.db.column.DBColumnKindComboBox;
+import cn.oyzh.fx.db.ui.DBDefaultValueTextFiled;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.gui.tabs.SubTabController;
@@ -39,7 +39,7 @@ public class ShellSqlServerTableColumnExtraController extends SubTabController {
      * 字段种类
      */
     @FXML
-    private ShellDBColumnKindComboBox columnKind;
+    private DBColumnKindComboBox columnKind;
 
     /**
      * 生成表达式组件
@@ -75,7 +75,7 @@ public class ShellSqlServerTableColumnExtraController extends SubTabController {
      * 默认值
      */
     @FXML
-    private ShellDBDefaultValueTextFiled defaultValue;
+    private DBDefaultValueTextFiled defaultValue;
 
     /**
      * 字段值组件

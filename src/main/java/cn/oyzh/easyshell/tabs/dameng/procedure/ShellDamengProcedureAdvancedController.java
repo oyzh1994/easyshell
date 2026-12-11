@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.tabs.dameng.procedure;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.routine.ShellRoutineTarget;
-import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
+import cn.oyzh.fx.db.ui.DBSecurityTypeComboBox;
 import cn.oyzh.easyshell.tabs.db.routine.ShellDBRoutineAdvanced;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.listener.DBStatusListener;
@@ -20,7 +20,7 @@ import javafx.fxml.FXML;
 public class ShellDamengProcedureAdvancedController implements ShellDBRoutineAdvanced {
 
     @FXML
-    private ShellDBSecurityTypeComboBox securityType;
+    private DBSecurityTypeComboBox securityType;
 
     @FXML
     private FXCheckBox parallelEnable;

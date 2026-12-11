@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.mysql.view;
 
 import cn.oyzh.easyshell.db.view.ShellViewTarget;
-import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
+import cn.oyzh.fx.db.ui.DBSecurityTypeComboBox;
 import cn.oyzh.easyshell.mysql.object.MysqlView;
 import cn.oyzh.easyshell.tabs.db.view.ShellDBViewAdvanced;
 import cn.oyzh.fx.db.listener.DBStatusListener;
@@ -36,7 +36,7 @@ public class ShellMysqlViewAdvancedController implements ShellDBViewAdvanced {
      * 安全性
      */
     @FXML
-    private ShellDBSecurityTypeComboBox securityType;
+    private DBSecurityTypeComboBox securityType;
 
     /**
      * 检查选项

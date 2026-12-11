@@ -2,7 +2,7 @@
 //
 //import cn.oyzh.common.util.CollectionUtil;
 //import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
-//import cn.oyzh.easyshell.fx.db.ShellDBColumnListView;
+//import cn.oyzh.fx.db.column.DBColumnListView;
 //import cn.oyzh.easyshell.popups.db.ShellDBColumnFieldPopupController;
 //import cn.oyzh.fx.gui.text.field.ChooseTextField;
 //import cn.oyzh.fx.plus.window.PopupAdapter;
@@ -62,7 +62,7 @@
 //        this.popup.setProp("columns", this.columns);
 //        this.popup.setProp("selectedColumns", this.selectedColumns);
 //        this.popup.setProp("onSubmit", (Runnable) () -> {
-//            ShellDBColumnListView listView = this.listView();
+//            DBColumnListView listView = this.listView();
 //            if (listView != null) {
 //                this.selectedColumns = listView.getSelectedColumnNames();
 //            }
@@ -78,7 +78,7 @@
 //     */
 //    public void setColumns(List<MariadbColumn> columns) {
 //        this.columns = columns;
-//        ShellDBColumnListView listView = this.listView();
+//        DBColumnListView listView = this.listView();
 //        if (listView != null) {
 //            listView.init(columns);
 //        }
@@ -92,7 +92,7 @@
 //     */
 //    public void setSelectedColumns(List<String> selectedColumns) {
 //        this.selectedColumns = selectedColumns;
-//        ShellDBColumnListView listView = this.listView();
+//        DBColumnListView listView = this.listView();
 //        if (listView != null) {
 //            listView.select(selectedColumns);
 //        }
@@ -125,9 +125,9 @@
 //     *
 //     * @return 字段选择列表
 //     */
-//    protected ShellDBColumnListView listView() {
+//    protected DBColumnListView listView() {
 //        if (this.popup != null && this.popup.content() != null) {
-//            return (ShellDBColumnListView) this.popup.content().lookup("#listView");
+//            return (DBColumnListView) this.popup.content().lookup("#listView");
 //        }
 //        return null;
 //    }

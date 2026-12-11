@@ -7,9 +7,9 @@ import cn.oyzh.easyshell.data.sqlserver.file.ShellSqlServerDataImportHelper;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.fx.db.routine.ShellDBParamModeComboBox;
 import cn.oyzh.fx.db.foreignKey.DBForeignKeyDeletePolicyComboBox;
-import cn.oyzh.easyshell.fx.db.table.ShellDBIndexMethodComboBox;
-import cn.oyzh.easyshell.fx.db.table.ShellDBTriggerPolicyComboBox;
-import cn.oyzh.easyshell.fx.db.ShellDBColumnKindComboBox;
+import cn.oyzh.fx.db.column.DBColumnKindComboBox;
+import cn.oyzh.fx.db.ui.DBTriggerPolicyComboBox;
+import cn.oyzh.fx.db.index.DBIndexMethodComboBox;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerFunction;
@@ -45,7 +45,6 @@ import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;
-import cn.oyzh.fx.db.sequence.DBSequence;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.fx.db.param.DBViewAlertParam;
 import cn.oyzh.fx.db.record.DBRecordData;
@@ -121,8 +120,8 @@ public class SqlServerDesignUiTest {
                 assertNotNull(result.getNode());
                 ShellSqlServerTableColumnExtraController controller =
                         (ShellSqlServerTableColumnExtraController) result.getController();
-                assertTrue(getField(controller, "columnKind") instanceof ShellDBColumnKindComboBox);
-                ShellDBColumnKindComboBox kind = (ShellDBColumnKindComboBox)
+                assertTrue(getField(controller, "columnKind") instanceof DBColumnKindComboBox);
+                DBColumnKindComboBox kind = (DBColumnKindComboBox)
                         getField(controller, "columnKind");
                 assertTrue(kind.getItems().contains(SqlServerColumn.KIND_NORMAL));
                 assertTrue(kind.getItems().contains(SqlServerColumn.KIND_GENERATED));
@@ -446,7 +445,7 @@ public class SqlServerDesignUiTest {
         assertFalse(viewFxml.contains("SecurityTypeComboBox"));
         assertFalse(viewFxml.contains("AlgorithmComboBox"));
 
-        ShellDBIndexMethodComboBox indexMethod = new ShellDBIndexMethodComboBox(DBDialect.SQLSERVER);
+        DBIndexMethodComboBox indexMethod = new DBIndexMethodComboBox(DBDialect.SQLSERVER);
         assertTrue(indexMethod.getItems().contains("CLUSTERED"));
         assertTrue(indexMethod.getItems().contains("NONCLUSTERED"));
         assertFalse(indexMethod.getItems().contains("BTREE"));
@@ -458,8 +457,8 @@ public class SqlServerDesignUiTest {
         assertFalse(foreignKeyPolicy.getItems().contains("RESTRICT"));
         assertTrue(foreignKeyPolicy.getItems().contains("SET NULL"));
 
-        ShellDBTriggerPolicyComboBox triggerPolicy =
-                new ShellDBTriggerPolicyComboBox(DBDialect.SQLSERVER);
+        DBTriggerPolicyComboBox triggerPolicy =
+                new DBTriggerPolicyComboBox(DBDialect.SQLSERVER);
         assertFalse(triggerPolicy.getItems().contains("BEFORE INSERT"));
         assertTrue(triggerPolicy.getItems().contains("INSTEAD OF INSERT"));
     }

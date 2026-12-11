@@ -32,10 +32,10 @@ import java.util.Locale;
  * @since 2026-11-06
  */
 public class PostgresqlTableAlertSqlGenerator extends DBSqlGenerator {
+
     public PostgresqlTableAlertSqlGenerator( ) {
         super(DBDialect.POSTGRESQL);
     }
-
 
     /**
      * 执行SQL生成，依次处理主键、字段、索引、外键、检查、触发器、表空间和表注释的变更
@@ -69,8 +69,8 @@ public class PostgresqlTableAlertSqlGenerator extends DBSqlGenerator {
         if (param.hasTrigger()) {
             this.triggerHandle(param);
         }
-        // 修改表空间
-        if (table.hasTableSpace()) {
+        // 修改表空间（仅变更时生成，未变更的加载值不产生 DDL）
+        if (table.isTableSpaceChanged()) {
             StringBuilder builder = new StringBuilder();
             builder.append("ALTER TABLE ")
                     .append(fullName)
@@ -78,8 +78,8 @@ public class PostgresqlTableAlertSqlGenerator extends DBSqlGenerator {
                     .append(DBUtil.wrap(table.getTableSpace(), this.getDialect())).append(";");
             this.sqlList.add(builder.toString());
         }
-        // 修改表注释
-        if (table.hasComment()) {
+        // 修改表注释（仅变更时生成，未变更的加载值不产生 DDL）
+        if (table.isCommentChanged()) {
             StringBuilder builder = new StringBuilder();
             builder.append("COMMENT ON TABLE ")
                     .append(fullName)

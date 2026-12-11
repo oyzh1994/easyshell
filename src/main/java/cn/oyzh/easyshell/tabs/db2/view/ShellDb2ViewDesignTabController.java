@@ -11,7 +11,7 @@
 // import cn.oyzh.easyshell.db2.generator.view.Db2ViewCreateSqlGenerator;
 // import cn.oyzh.easyshell.db2.object.Db2View;
 // // DB2 视图无 SQL SECURITY 子句，安全类型下拉已移除
-// // import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
+// // import cn.oyzh.fx.db.ui.DBSecurityTypeComboBox;
 // import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 // import cn.oyzh.fx.db.listener.DBStatusListener;
 // import cn.oyzh.fx.db.listener.DBStatusListenerManager;
@@ -67,7 +67,7 @@
 //     //  * 安全性
 //     //  */
 //     // @FXML
-//     // private ShellDBSecurityTypeComboBox securityType;
+//     // private DBSecurityTypeComboBox securityType;
 // 
 //     /**
 //      * 定义

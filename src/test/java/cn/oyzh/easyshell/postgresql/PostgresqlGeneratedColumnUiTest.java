@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.postgresql;
 
-import cn.oyzh.easyshell.fx.db.ShellDBColumnKindComboBox;
+import cn.oyzh.fx.db.column.DBColumnKindComboBox;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 import cn.oyzh.easyshell.tabs.postgresql.table.ShellPostgresqlTableColumnExtraController;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
@@ -60,8 +60,8 @@ public class PostgresqlGeneratedColumnUiTest {
             assertNotNull(result.getNode());
             ShellPostgresqlTableColumnExtraController controller =
                     (ShellPostgresqlTableColumnExtraController) result.getController();
-            assertTrue(getField(controller, "columnKind") instanceof ShellDBColumnKindComboBox);
-            ShellDBColumnKindComboBox kind = (ShellDBColumnKindComboBox) getField(controller, "columnKind");
+            assertTrue(getField(controller, "columnKind") instanceof DBColumnKindComboBox);
+            DBColumnKindComboBox kind = (DBColumnKindComboBox) getField(controller, "columnKind");
             assertTrue(kind.getItems().contains(PostgresqlColumn.KIND_NORMAL));
             assertTrue(kind.getItems().contains(PostgresqlColumn.KIND_GENERATED));
             assertTrue(getField(controller, "generatedExpression") instanceof ClearableTextField);

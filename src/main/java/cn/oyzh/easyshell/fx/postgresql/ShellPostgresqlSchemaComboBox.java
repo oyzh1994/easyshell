@@ -13,7 +13,7 @@
 // * @author oyzh
 // * @since 2026-09-02
 // */
-//public class ShellDBSchemaComboBox extends FXComboBox<String> {
+//public class DBSchemaComboBox extends FXComboBox<String> {
 //
 //    /**
 //     * 初始化模式列表

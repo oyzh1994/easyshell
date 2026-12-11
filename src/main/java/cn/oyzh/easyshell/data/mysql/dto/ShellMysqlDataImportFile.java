@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.data.mysql.dto;
 
 //import cn.oyzh.common.util.StringUtil;
-//import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
+//import cn.oyzh.fx.db.table.DBTableComboBox;
 //import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 //import cn.oyzh.fx.gui.text.field.ChooseFileTextField;
 //import cn.oyzh.fx.plus.tableview.TableViewUtil;
@@ -126,8 +126,8 @@
 //     *
 //     * @return 目标表控件
 //     */
-//    public ShellDBTableComboBox getTargetTableControl() {
-//        ShellDBTableComboBox comboBox = new ShellDBTableComboBox();
+//    public DBTableComboBox getTargetTableControl() {
+//        DBTableComboBox comboBox = new DBTableComboBox();
 //        //String dbName = CacheHelper.get("mysql:dbName");
 //        //ShellMysqlClient dbClient = CacheHelper.get("mysql:dbClient");
 //        StageManager.showMask(StageManager.getFrontWindow(), () -> comboBox.init(this.dbName, this.getTableName(), this.dbClient));

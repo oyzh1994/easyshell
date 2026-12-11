@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.postgresql.view;
 
 import cn.oyzh.easyshell.db.view.ShellViewTarget;
-import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
+import cn.oyzh.fx.db.ui.DBSecurityTypeComboBox;
 import cn.oyzh.easyshell.tabs.db.view.ShellDBViewAdvanced;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.view.DBView;
@@ -19,7 +19,7 @@ public class ShellPostgresqlViewAdvancedController implements ShellDBViewAdvance
      * 安全性
      */
     @FXML
-    private ShellDBSecurityTypeComboBox securityType;
+    private DBSecurityTypeComboBox securityType;
 
     @Override
     public void init(ShellViewTarget<?> target, DBView view, boolean newData) {

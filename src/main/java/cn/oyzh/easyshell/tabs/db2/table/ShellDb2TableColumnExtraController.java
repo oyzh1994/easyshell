@@ -3,10 +3,10 @@ package cn.oyzh.easyshell.tabs.db2.table;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.object.Db2Column;
-import cn.oyzh.easyshell.fx.db.ShellDBColumnKindComboBox;
-import cn.oyzh.easyshell.fx.db.record.ShellDBAutoIncrementTypeComboBox;
+import cn.oyzh.fx.db.column.DBColumnKindComboBox;
+import cn.oyzh.fx.db.table.DBTableAutoIncrementTypeComboBox;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.easyshell.fx.db.table.ShellDBDefaultValueTextFiled;
+import cn.oyzh.fx.db.ui.DBDefaultValueTextFiled;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.fx.gui.tabs.SubTabController;
 import cn.oyzh.fx.gui.text.field.NumberTextField;
@@ -45,7 +45,7 @@ public class ShellDb2TableColumnExtraController extends SubTabController {
      * 字段种类
      */
     @FXML
-    private ShellDBColumnKindComboBox columnKind;
+    private DBColumnKindComboBox columnKind;
 
     /**
      * 生成列表达式组件
@@ -63,7 +63,7 @@ public class ShellDb2TableColumnExtraController extends SubTabController {
      * 默认值
      */
     @FXML
-    private ShellDBDefaultValueTextFiled defaultValue;
+    private DBDefaultValueTextFiled defaultValue;
 
     /**
      * 字段值组件
@@ -105,7 +105,7 @@ public class ShellDb2TableColumnExtraController extends SubTabController {
      * 自动递增类型
      */
     @FXML
-    private ShellDBAutoIncrementTypeComboBox autoIncrementType;
+    private DBTableAutoIncrementTypeComboBox autoIncrementType;
 
     /**
      * 无符号组件

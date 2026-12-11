@@ -1,7 +1,7 @@
 <!--
 <?xml version="1.0" encoding="UTF-8"?>
 <?import cn.oyzh.easyshell.fx.connect.ShellConnectTextField?>
-<?import cn.oyzh.easyshell.fx.db.ShellDBDatabaseComboBox?>
+<?import cn.oyzh.fx.db.ui.DBDatabaseComboBox?>
 <?import cn.oyzh.fx.gui.button.NextStepButton?>
 <?import cn.oyzh.fx.gui.button.PrevStepButton?>
 <?import cn.oyzh.fx.gui.button.StopButton?>
@@ -102,11 +102,11 @@
                         <Insets left="30" top="15"/>
                     </VBox.margin>
                 </FXLabel>
-                <ShellDBDatabaseComboBox fx:id="sourceDatabase" realHeight="30" flexWidth="100% - 60">
+                <DBDatabaseComboBox fx:id="sourceDatabase" realHeight="30" flexWidth="100% - 60">
                     <VBox.margin>
                         <Insets left="30" top="5"/>
                     </VBox.margin>
-                </ShellDBDatabaseComboBox>
+                </DBDatabaseComboBox>
                 <FXLabel enableFont="false" text="%base.info" realHeight="30" fontWeight="BOLD" fontSize="16"
                          style="-fx-text-fill: yellowgreen">
                     <VBox.margin>
@@ -172,11 +172,11 @@
                         <Insets left="30" top="15"/>
                     </VBox.margin>
                 </FXLabel>
-                <ShellDBDatabaseComboBox fx:id="targetDatabase" realHeight="30" flexWidth="100% - 50">
+                <DBDatabaseComboBox fx:id="targetDatabase" realHeight="30" flexWidth="100% - 50">
                     <VBox.margin>
                         <Insets left="30" top="5"/>
                     </VBox.margin>
-                </ShellDBDatabaseComboBox>
+                </DBDatabaseComboBox>
                 <FXLabel enableFont="false" text="%base.info" realHeight="30" fontWeight="BOLD" fontSize="16"
                          style="-fx-text-fill: mediumturquoise">
                     <VBox.margin>

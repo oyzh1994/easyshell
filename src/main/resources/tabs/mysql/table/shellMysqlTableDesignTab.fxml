@@ -1,6 +1,6 @@
 <!-- 已停用：表设计页统一到 /tabs/db/table/shellDBTableDesignTab.fxml；本文件在原路径全文注释保留，仅作历史参考。 -->
 <!-- <?xml version="1.0" encoding="UTF-8"?> -->
-<!-- <?import cn.oyzh.easyshell.fx.db.ShellDBCharsetComboBox?> -->
+<!-- <?import cn.oyzh.fx.db.ui.DBCharsetComboBox?> -->
 <!-- <?import cn.oyzh.easyshell.fx.mysql.ShellMysqlCollationComboBox?> -->
 <!-- <?import cn.oyzh.easyshell.fx.mysql.table.ShellMysqlEngineComboBox?> -->
 <!-- <?import cn.oyzh.easyshell.fx.mysql.table.ShellMysqlRowFormatComboBox?> -->
@@ -150,12 +150,12 @@
 <!--                             <Insets left="20" top="10"/> -->
 <!--                         </HBox.margin> -->
 <!--                     </AccentLabel> -->
-<!--                     <ShellDBCharsetComboBox tipText="%base.charset" fx:id="tableCharset" realHeight="30" -->
+<!--                     <DBCharsetComboBox tipText="%base.charset" fx:id="tableCharset" realHeight="30" -->
 <!--                                                flexWidth="100% - 140"> -->
 <!--                         <HBox.margin> -->
 <!--                             <Insets left="10" top="10"/> -->
 <!--                         </HBox.margin> -->
-<!--                     </ShellDBCharsetComboBox> -->
+<!--                     </DBCharsetComboBox> -->
 <!--                 </FXHBox> -->
 <!--                 <FXHBox flexWidth="100%" realHeight="50"> -->
 <!--                     <AccentLabel realHeight="30" realWidth="85" text="%base.collation"> -->

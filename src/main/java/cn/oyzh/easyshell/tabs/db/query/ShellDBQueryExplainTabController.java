@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.tabs.db.query;
 
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
-import cn.oyzh.easyshell.fx.db.record.ShellDBRecordStatusColumn;
+import cn.oyzh.fx.db.record.DBRecordStatusColumn;
 import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -93,7 +93,7 @@ public class ShellDBQueryExplainTabController extends RichTabController {
     private void initColumns(List<? extends DBColumn> columns) {
         // 数据列集合
         List<FXTableColumn<DBRecord, Object>> columnList = new ArrayList<>();
-        ShellDBRecordStatusColumn statusColumn = new ShellDBRecordStatusColumn();
+        DBRecordStatusColumn statusColumn = new DBRecordStatusColumn();
         columnList.add(statusColumn);
         for (DBColumn column : columns) {
             ShellDBRecordColumn<DBRecord> tableColumn = new ShellDBRecordColumn<>(column);

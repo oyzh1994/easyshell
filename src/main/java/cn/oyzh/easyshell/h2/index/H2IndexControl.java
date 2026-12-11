@@ -3,7 +3,7 @@
 //package cn.oyzh.easyshell.h2.index;
 //
 //import cn.oyzh.fx.db.DBDialect;
-//import cn.oyzh.easyshell.fx.db.table.ShellDBIndexTypeComboBox;
+//import cn.oyzh.fx.db.index.DBIndexTypeComboBox;
 //import cn.oyzh.common.util.CollectionUtil;
 //import cn.oyzh.common.util.StringUtil;
 //import cn.oyzh.fx.db.index.DBIndexColumn;
@@ -268,8 +268,8 @@
 //     *
 //     * @return 获取到的类型控件
 //     */
-//    public ShellDBIndexTypeComboBox getTypeControl() {
-//        ShellDBIndexTypeComboBox comboBox = new ShellDBIndexTypeComboBox(DBDialect.H2);
+//    public DBIndexTypeComboBox getTypeControl() {
+//        DBIndexTypeComboBox comboBox = new DBIndexTypeComboBox(DBDialect.H2);
 //        comboBox.selectFirstIfNull(this.getIndexType());
 //        comboBox.selectedItemChanged((observable, oldValue, newValue) -> {
 //            this.setIndexType(newValue);

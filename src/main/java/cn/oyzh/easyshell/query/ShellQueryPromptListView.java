@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.query;
 
 import cn.oyzh.fx.db.query.DBQueryPromptItem;
-import cn.oyzh.fx.db.query.ui.DBQueryPromptListView;
+import cn.oyzh.fx.db.query.DBQueryPromptListView;
 import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.font.FontManager;
 import cn.oyzh.fx.plus.font.FontUtil;

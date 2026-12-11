@@ -10,7 +10,7 @@
 // import cn.oyzh.easyshell.dameng.generator.view.DamengViewAlertSqlGenerator;
 // import cn.oyzh.easyshell.dameng.generator.view.DamengViewCreateSqlGenerator;
 // import cn.oyzh.easyshell.dameng.object.DamengView;
-// import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
+// import cn.oyzh.fx.db.ui.DBSecurityTypeComboBox;
 // import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 // import cn.oyzh.fx.db.listener.DBStatusListener;
 // import cn.oyzh.fx.db.listener.DBStatusListenerManager;
@@ -65,7 +65,7 @@
 //      * 安全性
 //      */
 //     @FXML
-//     private ShellDBSecurityTypeComboBox securityType;
+//     private DBSecurityTypeComboBox securityType;
 // 
 //     /**
 //      * 定义

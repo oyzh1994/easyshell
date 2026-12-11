@@ -8,7 +8,7 @@
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import cn.oyzh.fx.plus.controls.label.FXLabel?>
-<?import cn.oyzh.easyshell.fx.db.ShellDBIndexColumnListView?>
+<?import cn.oyzh.fx.db.index.DBIndexColumnListView?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
 <FXVBox xmlns:fx="http://javafx.com/fxml/1"
@@ -26,8 +26,8 @@
             </HBox.margin>
         </FXLabel>
     </FXHBox>
-    <ShellDBIndexColumnListView flexWidth="100%" flexHeight="100% - 50" fx:id="listView">
-    </ShellDBIndexColumnListView>
+    <DBIndexColumnListView flexWidth="100%" flexHeight="100% - 50" fx:id="listView">
+    </DBIndexColumnListView>
     <FXHBox flexWidth="100%" realHeight="25">
         <SubmitSVGGlyph onMousePrimaryClicked="#submit">
             <HBox.margin>

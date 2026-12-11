@@ -456,15 +456,22 @@ public class ShellDBTableDesignTabController extends ParentTabController {
      */
     private DBTable buildTable() {
         DBTable temp = this.target.newTable();
+        if (this.table != null) {
+            // 必须先复制数据库读回的原始快照，再以界面值调用 setter：
+            // putData 会拿原始快照计算变更标记，isXxxChanged() 才能反映真实修改；
+            // 若只复制 currentData()，原始快照缺失会让所有表级选项/注释都被判为未变更。
+            temp.originalData().putAll(this.table.originalData());
+            temp.currentData().putAll(this.table.currentData());
+            temp.setOriginalName(this.table.originalName());
+        }
         temp.setName(this.table == null ? null : this.table.getName());
         temp.setDbName(this.target.dbName());
         temp.setSchema(this.target.schema());
-        temp.setComment(this.tableComment.getTextTrim());
-        if (this.table != null) {
-            temp.setOriginalName(this.table.originalName());
-            temp.currentData().putAll(this.table.currentData());
-        }
+        // 空文本归一为 null，避免数据库原值为 null 时把未修改的注释判成「清空」
+        temp.setComment(StringUtil.blankToDefault(this.tableComment.getTextTrim(), null));
         if (this.options != null) {
+            // 选项面板只在界面值与当前值不同时调用 setter，
+            // 配合上面的原始快照即可区分「未变更」与「已变更」。
             this.options.apply(temp);
         }
         return temp;

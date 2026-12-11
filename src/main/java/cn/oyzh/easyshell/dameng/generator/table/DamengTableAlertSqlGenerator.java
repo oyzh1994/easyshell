@@ -70,8 +70,8 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
         if (param.hasTrigger()) {
             this.triggerHandle(param);
         }
-        // 修改表空间
-        if (table.hasTableSpace()) {
+        // 修改表空间（仅变更时生成，未变更的加载值不产生 DDL）
+        if (table.isTableSpaceChanged()) {
             StringBuilder builder = new StringBuilder();
             builder.append("ALTER TABLE ")
                     .append(fullName)
@@ -79,8 +79,8 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
                     .append(table.getTableSpace()).append(";");
             this.sqlList.add(builder.toString());
         }
-        // 修改表注释
-        if (table.hasComment()) {
+        // 修改表注释（仅变更时生成，未变更的加载值不产生 DDL）
+        if (table.isCommentChanged()) {
             StringBuilder builder = new StringBuilder();
             builder.append("COMMENT ON TABLE ")
                     .append(fullName)

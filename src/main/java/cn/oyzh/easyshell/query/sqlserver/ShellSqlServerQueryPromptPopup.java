@@ -4,7 +4,7 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.query.DBQueryEditor;
 import cn.oyzh.easyshell.query.ShellDBQueryPromptPopup;
 import cn.oyzh.fx.db.query.DBQueryTokenAnalyzer;
-import cn.oyzh.fx.db.query.ui.DBQueryPromptListView;
+import cn.oyzh.fx.db.query.DBQueryPromptListView;
 import cn.oyzh.fx.db.util.DBUtil;
 
 /**

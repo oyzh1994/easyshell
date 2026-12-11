@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.tabs.mariadb.table;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.table.ShellTableTarget;
-import cn.oyzh.easyshell.fx.db.ShellDBCharsetComboBox;
+import cn.oyzh.fx.db.ui.DBCharsetComboBox;
 import cn.oyzh.easyshell.fx.mariadb.ShellMariadbCollationComboBox;
 import cn.oyzh.easyshell.fx.mariadb.table.ShellMariadbEngineComboBox;
 import cn.oyzh.easyshell.fx.mariadb.table.ShellMariadbRowFormatComboBox;
@@ -30,7 +30,7 @@ public class ShellMariadbTableOptionsController implements ShellDBTableOptions {
     private ShellMariadbEngineComboBox tableEngine;
 
     @FXML
-    private ShellDBCharsetComboBox tableCharset;
+    private DBCharsetComboBox tableCharset;
 
     @FXML
     private ShellMariadbCollationComboBox tableCollation;

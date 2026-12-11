@@ -74,7 +74,8 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
         if (param.hasTrigger()) {
             this.triggerHandle(param);
         }
-        if (table.hasComment()) {
+        // 仅注释变更时生成，未变更的加载值不产生 DDL
+        if (table.isCommentChanged()) {
             this.sqlList.add(this.commentSql(param.getSchema(), param.tableName(), null, table.getComment()));
         }
     }

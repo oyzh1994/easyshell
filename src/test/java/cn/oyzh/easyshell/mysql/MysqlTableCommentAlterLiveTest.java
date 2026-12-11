@@ -103,6 +103,9 @@ public class MysqlTableCommentAlterLiveTest {
         MysqlTable table = new MysqlTable();
         table.setDbName(DATABASE);
         table.setName(TABLE);
+        // 建表时无注释，先建立原始快照再写入新注释，ALTER 才会生成 COMMENT 子句
+        table.setComment(null);
+        table.commitCurrentData();
         table.setComment("111");
         DBTableAlertParam<MysqlTable> param = new DBTableAlertParam<>(table);
         param.setColumns(DBColumns.of(List.of(age)));

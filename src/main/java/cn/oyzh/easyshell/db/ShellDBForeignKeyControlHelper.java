@@ -4,16 +4,15 @@ import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.DBClient;
-import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
+import cn.oyzh.fx.db.ui.DBDatabaseComboBox;
+import cn.oyzh.fx.db.table.DBTableComboBox;
 import cn.oyzh.easyshell.fx.db.table.ShellDBFieldTextFiled;
-import cn.oyzh.easyshell.fx.db.ShellDBDatabaseComboBox;
-import cn.oyzh.easyshell.fx.db.ShellDBSchemaComboBox;
+import cn.oyzh.fx.db.ui.DBSchemaComboBox;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.foreignKey.DBForeignKey;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
-import javafx.scene.control.ComboBox;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
 import cn.oyzh.fx.plus.window.StageManager;
@@ -21,7 +20,6 @@ import cn.oyzh.i18n.I18nHelper;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
@@ -120,11 +118,11 @@ public class ShellDBForeignKeyControlHelper {
         // 模式级方言沿用模式下拉，否则这里会是一个永远没有选项的空列表。
         FXComboBox<String> comboBox;
         if (client.getDialect().supportDatabase() && !client.getDialect().supportSchema()) {
-            ShellDBDatabaseComboBox databaseComboBox = new ShellDBDatabaseComboBox();
+            DBDatabaseComboBox databaseComboBox = new DBDatabaseComboBox();
             databaseComboBox.init(client);
             comboBox = databaseComboBox;
         } else {
-            ShellDBSchemaComboBox schemaComboBox = new ShellDBSchemaComboBox();
+            DBSchemaComboBox schemaComboBox = new DBSchemaComboBox();
             schemaComboBox.init(client);
             comboBox = schemaComboBox;
         }
@@ -142,8 +140,8 @@ public class ShellDBForeignKeyControlHelper {
      * @param client     数据库客户端
      * @return 引用表选择控件
      */
-    public static ShellDBTableComboBox referencedTableControl(DBForeignKey foreignKey, DBClient client) {
-        ShellDBTableComboBox comboBox = new ShellDBTableComboBox();
+    public static DBTableComboBox referencedTableControl(DBForeignKey foreignKey, DBClient client) {
+        DBTableComboBox comboBox = new DBTableComboBox();
         initReferencedTable(comboBox, foreignKey, client);
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> foreignKey.setReferencedTable(newValue));
         comboBox.selectFirstIfNull(foreignKey.getReferencedTable());
@@ -166,7 +164,7 @@ public class ShellDBForeignKeyControlHelper {
      * @param foreignKey 外键
      * @param client     数据库客户端
      */
-    private static void initReferencedTable(ShellDBTableComboBox comboBox, DBForeignKey foreignKey, DBClient client) {
+    private static void initReferencedTable(DBTableComboBox comboBox, DBForeignKey foreignKey, DBClient client) {
         String scope = foreignKey.getReferencedDatabase();
         // 四参重载明确区分库名和模式名；单作用域方言继续用单参重载。
         if (client.getDialect().supportDatabase() && client.getDialect().supportSchema()) {

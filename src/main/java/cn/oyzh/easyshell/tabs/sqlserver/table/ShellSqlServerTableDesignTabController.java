@@ -19,7 +19,7 @@
 // import cn.oyzh.easyshell.sqlserver.object.SqlServerIndex;
 // import cn.oyzh.easyshell.sqlserver.object.SqlServerTable;
 // import cn.oyzh.easyshell.sqlserver.object.SqlServerTrigger;
-// import cn.oyzh.easyshell.fx.db.table.ShellDBTableSpaceComboBox;
+// import cn.oyzh.fx.db.table.DBTableSpaceComboBox;
 // import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 // import cn.oyzh.fx.db.column.DBColumn;
 // import cn.oyzh.fx.db.column.DBColumns;
@@ -67,7 +67,7 @@
 //      * 表空间
 //      */
 //     @FXML
-//     private ShellDBTableSpaceComboBox tableSpace;
+//     private DBTableSpaceComboBox tableSpace;
 //
 //     /**
 //      * 注释

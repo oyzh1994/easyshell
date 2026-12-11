@@ -272,7 +272,7 @@ public class Db2FxmlStructureTest {
         assertTrue(fxml, fxml.contains("fx:id=\"comment\""));
         assertTrue(fxml, fxml.contains("fx:id=\"advancedTab\""));
         assertTrue(fxml, fxml.contains("text=\"%base.definition\""));
-        assertFalse(fxml, fxml.contains("ShellDBSecurityTypeComboBox"));
+        assertFalse(fxml, fxml.contains("DBSecurityTypeComboBox"));
         assertFalse(fxml, fxml.contains("fx:id=\"securityType\""));
     }
 

@@ -4,7 +4,7 @@ import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerSchema;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerTable;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerView;
-import cn.oyzh.fx.db.query.util.DBQueryUtil;
+import cn.oyzh.fx.db.query.DBQueryUtil;
 import javafx.scene.input.KeyCode;
 import org.junit.Test;
 

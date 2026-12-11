@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import cn.oyzh.easyshell.fx.db.ShellDBCharsetComboBox?>
+<?import cn.oyzh.fx.db.ui.DBCharsetComboBox?>
 <?import cn.oyzh.easyshell.fx.mariadb.ShellMariadbCollationComboBox?>
 <?import cn.oyzh.fx.gui.button.CancelButton?>
 <?import cn.oyzh.fx.gui.button.SubmitButton?>
@@ -30,11 +30,11 @@
             <Insets left="30" top="10"/>
         </VBox.margin>
     </InfoLabel>
-    <ShellDBCharsetComboBox fx:id="charset" realHeight="30" flexWidth="100% - 180">
+    <DBCharsetComboBox fx:id="charset" realHeight="30" flexWidth="100% - 180">
         <VBox.margin>
             <Insets left="30" top="5"/>
         </VBox.margin>
-    </ShellDBCharsetComboBox>
+    </DBCharsetComboBox>
     <InfoLabel text="%base.collation">
         <VBox.margin>
             <Insets left="30" top="10"/>

@@ -31,6 +31,7 @@ import java.util.Locale;
  * @since 2026-11-06
  */
 public class PostgresqlTableCreateSqlGenerator extends DBSqlGenerator {
+
     public PostgresqlTableCreateSqlGenerator( ) {
         super(DBDialect.POSTGRESQL);
     }

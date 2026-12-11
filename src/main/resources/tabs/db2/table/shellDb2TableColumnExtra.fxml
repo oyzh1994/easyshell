@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import cn.oyzh.easyshell.fx.db.ShellDBColumnKindComboBox?>
-<?import cn.oyzh.easyshell.fx.db.record.ShellDBAutoIncrementTypeComboBox?>
-<?import cn.oyzh.easyshell.fx.db.table.ShellDBDefaultValueTextFiled?>
+<?import cn.oyzh.fx.db.column.DBColumnKindComboBox?>
+<?import cn.oyzh.fx.db.table.DBTableAutoIncrementTypeComboBox?>
+<?import cn.oyzh.fx.db.ui.DBDefaultValueTextFiled?>
 <?import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled?>
 <?import cn.oyzh.fx.gui.label.AccentLabel?>
 <?import cn.oyzh.fx.gui.text.field.ClearableTextField?>
@@ -19,11 +19,11 @@
                 <Insets left="10" top="5"/>
             </HBox.margin>
         </AccentLabel>
-        <ShellDBColumnKindComboBox fx:id="columnKind" realHeight="25" flexWidth="100% - 140">
+        <DBColumnKindComboBox fx:id="columnKind" realHeight="25" flexWidth="100% - 140">
             <HBox.margin>
                 <Insets left="5" top="5"/>
             </HBox.margin>
-        </ShellDBColumnKindComboBox>
+        </DBColumnKindComboBox>
     </FXHBox>
     <FXHBox flexWidth="100%" realHeight="30" fx:id="valueBox" managed="false" visible="false">
         <AccentLabel realHeight="25" realWidth="80" text="%base.value">
@@ -43,12 +43,12 @@
                 <Insets left="10" top="5"/>
             </HBox.margin>
         </AccentLabel>
-        <ShellDBDefaultValueTextFiled fx:id="defaultValue" flexWidth="100% - 140" realHeight="25"
-                                          styleClass="popover-item">
+        <DBDefaultValueTextFiled fx:id="defaultValue" flexWidth="100% - 140" realHeight="25"
+                                 styleClass="popover-item">
             <HBox.margin>
                 <Insets left="5" top="5"/>
             </HBox.margin>
-        </ShellDBDefaultValueTextFiled>
+        </DBDefaultValueTextFiled>
     </FXHBox>
     <FXHBox flexWidth="100%" realHeight="30" fx:id="currentTimestampBox" managed="false" visible="false">
         <FXCheckBox fx:id="currentTimestamp" prefHeight="25" text="%base.updateByCurrentTimestamp">
@@ -68,11 +68,11 @@
                 <Insets left="5" top="5"/>
             </HBox.margin>
         </FXCheckBox>
-        <ShellDBAutoIncrementTypeComboBox fx:id="autoIncrementType" initIndex="0">
+        <DBTableAutoIncrementTypeComboBox fx:id="autoIncrementType" initIndex="0">
             <HBox.margin>
                 <Insets left="5" top="7"/>
             </HBox.margin>
-        </ShellDBAutoIncrementTypeComboBox>
+        </DBTableAutoIncrementTypeComboBox>
     </FXHBox>
     <FXHBox flexWidth="100%" realHeight="30" fx:id="unsignedBox" managed="false" visible="false">
         <FXCheckBox fx:id="unsigned" prefHeight="25" text="%base.unsigned">

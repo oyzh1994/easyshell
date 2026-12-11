@@ -1,13 +1,12 @@
 package cn.oyzh.easyshell.fx.db.record;
 
 import cn.oyzh.fx.db.column.DBColumn;
-import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.record.DBRecord;
 import cn.oyzh.fx.db.record.DBRecordProperty;
+import cn.oyzh.fx.db.record.DBRecordTableRow;
 import cn.oyzh.fx.db.ui.DBStatusColumn;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.plus.controls.table.FXTableColumn;
-import cn.oyzh.fx.plus.controls.table.FXTableRow;
 import cn.oyzh.fx.plus.controls.table.FXTableView;
 import javafx.scene.control.SelectionMode;
 
@@ -71,7 +70,7 @@ public class ShellDBRecordTableView<R extends DBRecord> extends FXTableView<R> {
     @Override
     public void initNode() {
         this.setSelectionMode(SelectionMode.MULTIPLE);
-        this.setRowFactory(param -> new ShellDBRecordTableRow<>());
+        this.setRowFactory(param -> new DBRecordTableRow<>());
         super.destroyItemsOnRemoved();
         super.initNode();
     }

@@ -8,7 +8,7 @@
 ///**
 // * MariaDB 字段种类下拉框。
 // */
-//public class ShellDBColumnKindComboBox extends FXComboBox<String> {
+//public class DBColumnKindComboBox extends FXComboBox<String> {
 //
 //    {
 //        this.addItem(MariadbColumn.KIND_NORMAL);

@@ -764,7 +764,7 @@ public class ShellSqliteArchitectureTest {
         assertFalse(design.contains("autoIncrementControl"));
 
         String extra = this.resourceText("/tabs/sqlite/table/shellSqliteTableColumnExtra.fxml");
-        assertTrue(extra.contains("ShellDBDefaultValueTextFiled"));
+        assertTrue(extra.contains("DBDefaultValueTextFiled"));
         assertTrue(extra.contains("fx:id=\"defaultValueBox\""));
         assertTrue(extra.contains("fx:id=\"defaultValue\""));
         assertTrue(extra.contains("fx:id=\"autoIncrementBox\""));
@@ -966,7 +966,7 @@ public class ShellSqliteArchitectureTest {
 
         String recordTable = this.sourceText(
                 "cn/oyzh/easyshell/fx/db/record/ShellDBRecordTableView.java");
-        assertTrue(recordTable.contains("ShellDBRecordTableRow"));
+        assertTrue(recordTable.contains("DBRecordTableRow"));
         assertTrue(recordTable.contains("setRowFactory"));
         String tableRecord = this.sourceText(
                 "cn/oyzh/easyshell/tabs/sqlite/table/ShellSqliteTableRecordTabController.java");

@@ -1,12 +1,11 @@
 package cn.oyzh.easyshell.h2.object;
 
-import cn.oyzh.easyshell.h2.object.H2Column;
 import cn.oyzh.easyshell.h2.condition.H2ConditionUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.condition.DBCondition;
 import cn.oyzh.fx.db.record.DBRecordFilter;
 import cn.oyzh.fx.db.ui.DBConditionComboBox;
-import cn.oyzh.fx.db.ui.DBColumnComboBox;
+import cn.oyzh.fx.db.column.DBColumnComboBox;
 import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.flex.FlexUtil;
 import cn.oyzh.fx.plus.node.NodeUtil;

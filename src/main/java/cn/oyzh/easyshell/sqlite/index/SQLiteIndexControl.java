@@ -3,7 +3,7 @@
 //package cn.oyzh.easyshell.sqlite.index;
 //
 //import cn.oyzh.fx.db.DBDialect;
-//import cn.oyzh.easyshell.fx.db.table.ShellDBIndexTypeComboBox;
+//import cn.oyzh.fx.db.index.DBIndexTypeComboBox;
 //import cn.oyzh.common.util.CollectionUtil;
 //import cn.oyzh.common.util.StringUtil;
 //import cn.oyzh.fx.db.index.DBIndexColumn;
@@ -254,8 +254,8 @@
 //    }
 //
 //    // SQLite 索引类型固定为 NORMAL，方法固定为 BTREE，均无需展示配置列。
-//    // public ShellDBIndexTypeComboBox getTypeControl() {
-//    //     ShellDBIndexTypeComboBox comboBox = new ShellDBIndexTypeComboBox(DBDialect.SQLITE);
+//    // public DBIndexTypeComboBox getTypeControl() {
+//    //     DBIndexTypeComboBox comboBox = new DBIndexTypeComboBox(DBDialect.SQLITE);
 //    //     comboBox.selectFirstIfNull(this.getIndexType());
 //    //     comboBox.selectedItemChanged((observable, oldValue, newValue) -> {
 //    //         this.setDefinition(this.buildDefinition(this.getName(), this.getColumnDefinition(), this.getWhere()));

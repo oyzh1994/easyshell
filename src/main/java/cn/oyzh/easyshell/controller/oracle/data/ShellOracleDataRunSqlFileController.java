@@ -8,7 +8,7 @@
 //import cn.oyzh.easyshell.oracle.ShellOracleClient;
 //import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataRunSqlFileHandler;
 //import cn.oyzh.easyshell.domain.ShellConnect;
-//import cn.oyzh.easyshell.fx.db.ShellDBSchemaComboBox;
+//import cn.oyzh.fx.db.ui.DBSchemaComboBox;
 //import cn.oyzh.fx.db.data.handler.DBDataRunFileHandler;
 //import cn.oyzh.fx.gui.text.area.MsgTextArea;
 //import cn.oyzh.fx.gui.text.field.ChooseFileTextField;
@@ -86,7 +86,7 @@
 //     * 数据库
 //     */
 //    @FXML
-//    private ShellDBSchemaComboBox database;
+//    private DBSchemaComboBox database;
 //
 //    /**
 //     * 遇到错误时继续

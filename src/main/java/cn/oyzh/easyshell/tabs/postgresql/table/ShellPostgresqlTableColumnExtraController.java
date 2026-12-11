@@ -4,10 +4,10 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
-import cn.oyzh.easyshell.fx.db.record.ShellDBAutoIncrementTypeComboBox;
-import cn.oyzh.easyshell.fx.db.ShellDBColumnKindComboBox;
+import cn.oyzh.fx.db.table.DBTableAutoIncrementTypeComboBox;
+import cn.oyzh.fx.db.column.DBColumnKindComboBox;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.easyshell.fx.db.table.ShellDBDefaultValueTextFiled;
+import cn.oyzh.fx.db.ui.DBDefaultValueTextFiled;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.fx.gui.tabs.SubTabController;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
@@ -42,7 +42,7 @@ public class ShellPostgresqlTableColumnExtraController extends SubTabController 
      * 默认值
      */
     @FXML
-    private ShellDBDefaultValueTextFiled defaultValue;
+    private DBDefaultValueTextFiled defaultValue;
 
     /**
      * 字段值组件
@@ -84,7 +84,7 @@ public class ShellPostgresqlTableColumnExtraController extends SubTabController 
      * 自动递增类型
      */
     @FXML
-    private ShellDBAutoIncrementTypeComboBox autoIncrementType;
+    private DBTableAutoIncrementTypeComboBox autoIncrementType;
 
     /**
      * 无符号组件
@@ -120,7 +120,7 @@ public class ShellPostgresqlTableColumnExtraController extends SubTabController 
      * 字段类型（普通列/生成列）
      */
     @FXML
-    private ShellDBColumnKindComboBox columnKind;
+    private DBColumnKindComboBox columnKind;
 
     /**
      * 生成列表达式组件

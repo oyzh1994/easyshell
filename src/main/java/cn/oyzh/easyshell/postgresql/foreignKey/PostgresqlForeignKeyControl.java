@@ -6,10 +6,10 @@
 //import cn.oyzh.fx.db.DBDialect;
 //import cn.oyzh.easyshell.db.ShellDBForeignKeyControlHelper;
 //import cn.oyzh.fx.db.param.DBColumnSelectParam;
-//import cn.oyzh.easyshell.fx.db.ShellDBSchemaComboBox;
+//import cn.oyzh.fx.db.ui.DBSchemaComboBox;
 //import cn.oyzh.easyshell.fx.db.table.ShellDBFieldTextFiled;
 //import cn.oyzh.easyshell.fx.db.table.ShellDBForeignKeyPolicyComboBox;
-//import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
+//import cn.oyzh.fx.db.table.DBTableComboBox;
 //import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 //import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 //import cn.oyzh.fx.plus.controls.text.field.FXTextField;
@@ -91,9 +91,9 @@
 //     *
 //     * @return 引用模式组件
 //     */
-//    public ShellDBSchemaComboBox getReferencedDatabaseControl() {
+//    public DBSchemaComboBox getReferencedDatabaseControl() {
 //        try {
-//            ShellDBSchemaComboBox comboBox = new ShellDBSchemaComboBox();
+//            DBSchemaComboBox comboBox = new DBSchemaComboBox();
 //            //comboBox.init(CacheHelper.get("postgresql:dbClient"));
 //            comboBox.init(this.dbClient);
 //            comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setReferencedDatabase(newValue));
@@ -112,9 +112,9 @@
 //     *
 //     * @return 引用表组件
 //     */
-//    public ShellDBTableComboBox getReferencedTableControl() {
+//    public DBTableComboBox getReferencedTableControl() {
 //        try {
-//            ShellDBTableComboBox comboBox = new ShellDBTableComboBox();
+//            DBTableComboBox comboBox = new DBTableComboBox();
 //            //ShellPostgresqlClient dbClient = CacheHelper.get("postgresql:dbClient");
 //            comboBox.init(this.getReferencedDatabase(), this.dbClient);
 //            comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setReferencedTable(newValue));

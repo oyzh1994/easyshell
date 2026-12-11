@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryPromptItem;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryPromptListView;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryPromptPopup;
 import cn.oyzh.fx.db.query.DBQueryPromptItem;
-import cn.oyzh.fx.db.query.ui.DBQueryPromptListView;
+import cn.oyzh.fx.db.query.DBQueryPromptListView;
 import cn.oyzh.fx.gui.svg.glyph.KeywordsSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;

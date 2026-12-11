@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.tabs.h2.table;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.fx.db.ShellDBColumnKindComboBox;
-import cn.oyzh.easyshell.fx.db.table.ShellDBDefaultValueTextFiled;
+import cn.oyzh.fx.db.column.DBColumnKindComboBox;
+import cn.oyzh.fx.db.ui.DBDefaultValueTextFiled;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.object.H2Column;
 import cn.oyzh.fx.gui.tabs.SubTabController;
@@ -12,9 +12,6 @@ import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import cn.oyzh.fx.plus.information.MessageBox;
 import javafx.beans.value.ChangeListener;
 import javafx.fxml.FXML;
-
-import java.net.URL;
-import java.util.ResourceBundle;
 
 /**
  * H2 字段扩展属性控制器。
@@ -27,13 +24,13 @@ public class ShellH2TableColumnExtraController extends SubTabController {
     private FXHBox columnKindBox;
 
     @FXML
-    private ShellDBColumnKindComboBox columnKind;
+    private DBColumnKindComboBox columnKind;
 
     @FXML
     private FXHBox defaultValueBox;
 
     @FXML
-    private ShellDBDefaultValueTextFiled defaultValue;
+    private DBDefaultValueTextFiled defaultValue;
 
     @FXML
     private FXHBox autoIncrementBox;

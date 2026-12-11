@@ -1,10 +1,8 @@
 package cn.oyzh.easyshell.fx.db.record;
 
-import cn.oyzh.easyshell.db.record.ShellRecordTarget;
 import cn.oyzh.easyshell.db.record.ShellRecordTargets;
 import cn.oyzh.easyshell.fx.record.ShellRecordColumn;
 import cn.oyzh.easyshell.popups.db.ShellDBFieldInfoPopupController;
-import cn.oyzh.easyshell.util.dameng.ShellDamengNodeUtil;
 import cn.oyzh.easyshell.util.db.ShellDBNodeUtil;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.record.DBRecord;

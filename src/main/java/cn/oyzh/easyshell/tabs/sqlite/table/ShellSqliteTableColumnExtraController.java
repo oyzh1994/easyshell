@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.tabs.sqlite.table;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.fx.sqlite.SQLiteCollationComboBox;
-import cn.oyzh.easyshell.fx.db.ShellDBColumnKindComboBox;
-import cn.oyzh.easyshell.fx.db.table.ShellDBDefaultValueTextFiled;
+import cn.oyzh.fx.db.column.DBColumnKindComboBox;
+import cn.oyzh.fx.db.ui.DBDefaultValueTextFiled;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
 import cn.oyzh.fx.gui.tabs.SubTabController;
@@ -15,9 +15,7 @@ import cn.oyzh.fx.plus.information.MessageBox;
 import javafx.beans.value.ChangeListener;
 import javafx.fxml.FXML;
 
-import java.net.URL;
 import java.util.List;
-import java.util.ResourceBundle;
 
 /**
  * SQLite 字段扩展属性控制器。
@@ -30,13 +28,13 @@ public class ShellSqliteTableColumnExtraController extends SubTabController {
     private FXHBox columnKindBox;
 
     @FXML
-    private ShellDBColumnKindComboBox columnKind;
+    private DBColumnKindComboBox columnKind;
 
     @FXML
     private FXHBox defaultValueBox;
 
     @FXML
-    private ShellDBDefaultValueTextFiled defaultValue;
+    private DBDefaultValueTextFiled defaultValue;
 
     @FXML
     private FXHBox autoIncrementBox;

@@ -2,7 +2,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import cn.oyzh.easyshell.data.mysql.ui.ShellMysqlDataExportColumnListView?>
 <?import cn.oyzh.easyshell.data.mysql.ui.ShellMysqlDataExportTableTableView?>
-<?import cn.oyzh.easyshell.fx.db.ShellDBDatabaseComboBox?>
+<?import cn.oyzh.fx.db.ui.DBDatabaseComboBox?>
 <?import cn.oyzh.fx.db.data.ui.DBDataDateTextFiled?>
 <?import cn.oyzh.fx.db.data.ui.DBDataFieldSeparatorComboBox?>
 <?import cn.oyzh.fx.db.data.ui.DBDataRecordSeparatorComboBox?>
@@ -108,11 +108,11 @@
                     <Insets left="30" top="10"/>
                 </VBox.margin>
             </InfoLabel>
-            <ShellDBDatabaseComboBox prefHeight="30" fx:id="database">
+            <DBDatabaseComboBox prefHeight="30" fx:id="database">
                 <VBox.margin>
                     <Insets left="30" top="5"/>
                 </VBox.margin>
-            </ShellDBDatabaseComboBox>
+            </DBDatabaseComboBox>
             <InfoLabel text="%base.table">
                 <VBox.margin>
                     <Insets left="30" top="10"/>

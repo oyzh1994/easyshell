@@ -1,13 +1,12 @@
 package cn.oyzh.easyshell.tabs.sqlserver.function;
 
 import cn.oyzh.easyshell.db.routine.ShellRoutineTarget;
-import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
+import cn.oyzh.fx.db.ui.DBSecurityTypeComboBox;
 import cn.oyzh.easyshell.tabs.db.routine.ShellDBRoutineAdvanced;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
 import cn.oyzh.fx.db.routine.DBRoutineSchema;
-import cn.oyzh.common.util.StringUtil;
 import javafx.fxml.FXML;
 
 /**
@@ -19,7 +18,7 @@ import javafx.fxml.FXML;
 public class ShellSqlServerFunctionAdvancedController implements ShellDBRoutineAdvanced {
 
     @FXML
-    private ShellDBSecurityTypeComboBox securityType;
+    private DBSecurityTypeComboBox securityType;
 
     @Override
     public void init(ShellRoutineTarget target, DBRoutineSchema routine, boolean newData) {

@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.query.mongo;
 
 import cn.oyzh.fx.db.query.DBQueryPromptPopup;
 import cn.oyzh.fx.db.query.DBQueryTokenAnalyzer;
-import cn.oyzh.fx.db.query.ui.DBQueryPromptListView;
+import cn.oyzh.fx.db.query.DBQueryPromptListView;
 
 /**
  * 查询提示框

@@ -5,7 +5,7 @@
 //
 //import cn.oyzh.easyshell.db.ShellDBForeignKeyControlHelper;
 //import cn.oyzh.easyshell.fx.db.table.ShellDBFieldTextFiled;
-//import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
+//import cn.oyzh.fx.db.table.DBTableComboBox;
 //import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 //import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
 //
@@ -33,7 +33,7 @@
 //
 //    private ShellDBFieldTextFiled columnControl;
 //
-//    private ShellDBTableComboBox referencedTableControl;
+//    private DBTableComboBox referencedTableControl;
 //
 //    private ShellDBFieldTextFiled referencedColumnControl;
 //
@@ -98,8 +98,8 @@
 //     *
 //     * @return 获取到的Referenced表控件
 //     */
-//    public ShellDBTableComboBox getReferencedTableControl() {
-//        ShellDBTableComboBox comboBox = new ShellDBTableComboBox();
+//    public DBTableComboBox getReferencedTableControl() {
+//        DBTableComboBox comboBox = new DBTableComboBox();
 //        this.referencedTableControl = comboBox;
 //        comboBox.init(this.getReferencedTable(), this.dbClient);
 //        comboBox.selectedItemChanged((observable, oldValue, newValue) -> {

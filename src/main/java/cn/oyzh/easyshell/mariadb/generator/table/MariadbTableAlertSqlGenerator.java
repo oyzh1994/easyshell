@@ -83,33 +83,34 @@ public class MariadbTableAlertSqlGenerator extends DBSqlGenerator {
         // 各子句都以 ",\n" 结尾，所以这里不能提前删掉末尾逗号，
         // 否则会拼出 `CHECK (...)\n COMMENT = 'x'` 这种缺逗号的非法语句。
         // 统一在表选项追加完成后再删除最后一个逗号。
+        // 表选项仅在界面值相对数据库加载值发生变更时生成，未变更的加载值不产生 DDL
         // 表字符集
-        if (table.hasCharset()) {
+        if (table.isCharsetChanged()) {
             this.sqlBuilder.append(" CHARACTER SET = ").append(table.getCharset()).append(",");
             this.changeFlag = true;
         }
         // 表排序
-        if (table.hasCollation()) {
+        if (table.isCollationChanged()) {
             this.sqlBuilder.append(" COLLATE = ").append(table.getCollation()).append(",");
             this.changeFlag = true;
         }
         // 表引擎
-        if (table.hasEngine()) {
+        if (table.isEngineChanged()) {
             this.sqlBuilder.append(" ENGINE = ").append(table.getEngine()).append(",");
             this.changeFlag = true;
         }
         // 表注释
-        if (table.hasComment()) {
+        if (table.isCommentChanged()) {
             this.sqlBuilder.append(" COMMENT = ").append(DBUtil.wrapData(table.getComment(), this.getDialect())).append(",");
             this.changeFlag = true;
         }
         // 行格式
-        if (table.hasRowFormat()) {
+        if (table.isRowFormatChanged()) {
             this.sqlBuilder.append(" ROW_FORMAT = ").append(table.getRowFormat()).append(",");
             this.changeFlag = true;
         }
         // 表自动递增
-        if (table.hasAutoIncrement()) {
+        if (table.isAutoIncrementChanged()) {
             this.sqlBuilder.append(" AUTO_INCREMENT = ").append(table.getAutoIncrement()).append(",");
             this.changeFlag = true;
         }

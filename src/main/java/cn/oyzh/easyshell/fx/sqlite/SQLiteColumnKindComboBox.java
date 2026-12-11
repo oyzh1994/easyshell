@@ -10,7 +10,7 @@
 // *
 // * @since 2026-11-05
 // */
-//public class ShellDBColumnKindComboBox extends FXComboBox<String> {
+//public class DBColumnKindComboBox extends FXComboBox<String> {
 //
 //    {
 //        this.addItem(SQLiteColumn.KIND_NORMAL);

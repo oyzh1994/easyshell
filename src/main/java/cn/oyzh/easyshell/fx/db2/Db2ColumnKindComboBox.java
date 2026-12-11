@@ -8,7 +8,7 @@
 ///**
 // * Db2字段种类下拉框。
 // */
-//public class ShellDBColumnKindComboBox extends FXComboBox<String> {
+//public class DBColumnKindComboBox extends FXComboBox<String> {
 //
 //    {
 //        this.addItem(Db2Column.KIND_NORMAL);

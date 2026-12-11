@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.db.base;
 
 import cn.oyzh.easyshell.db.ShellDBTriggerControlHelper;
-import cn.oyzh.easyshell.fx.db.table.ShellDBTriggerPolicyComboBox;
+import cn.oyzh.fx.db.ui.DBTriggerPolicyComboBox;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.trigger.DBTriggerBase;
 import cn.oyzh.fx.editor.incubator.control.EditorEnlargeTextFiled;
@@ -37,8 +37,8 @@ public abstract class ShellDBTriggerBase extends DBTriggerBase {
      *
      * @return 触发策略选择控件
      */
-    public ShellDBTriggerPolicyComboBox getPolicyControl() {
-        return ShellDBTriggerControlHelper.policyControl(new ShellDBTriggerPolicyComboBox(this.getDialect()), this);
+    public DBTriggerPolicyComboBox getPolicyControl() {
+        return ShellDBTriggerControlHelper.policyControl(new DBTriggerPolicyComboBox(this.getDialect()), this);
     }
 
     /**

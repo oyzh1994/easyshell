@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.db.record.ShellRecordTarget;
 import cn.oyzh.easyshell.db.record.ShellRecordUtil;
 import cn.oyzh.easyshell.domain.ShellSetting;
 import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
-import cn.oyzh.easyshell.fx.db.record.ShellDBRecordStatusColumn;
+import cn.oyzh.fx.db.record.DBRecordStatusColumn;
 import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 import cn.oyzh.easyshell.popups.db.ShellDBPageSettingPopupController;
 import cn.oyzh.easyshell.store.ShellSettingStore;
@@ -262,7 +262,7 @@ public class ShellDBRecordTabController extends RichTabController {
      */
     private void initColumns(List<? extends DBColumn> columns) {
         List<FXTableColumn<DBRecord, Object>> columnList = new ArrayList<>();
-        columnList.add(new ShellDBRecordStatusColumn());
+        columnList.add(new DBRecordStatusColumn());
         if (CollectionUtil.isNotEmpty(columns)) {
             for (DBColumn column : columns) {
                 columnList.add(new ShellDBRecordColumn<>(column));

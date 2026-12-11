@@ -1,8 +1,7 @@
 package cn.oyzh.easyshell.tabs.mysql.procedure;
 
-import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.routine.ShellRoutineTarget;
-import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
+import cn.oyzh.fx.db.ui.DBSecurityTypeComboBox;
 import cn.oyzh.easyshell.fx.mysql.routine.ShellMysqlCharacteristicCombobox;
 import cn.oyzh.easyshell.tabs.db.routine.ShellDBRoutineAdvanced;
 import cn.oyzh.fx.db.DBDialect;
@@ -21,7 +20,7 @@ import javafx.fxml.FXML;
 public class ShellMysqlProcedureAdvancedController implements ShellDBRoutineAdvanced {
 
     @FXML
-    private ShellDBSecurityTypeComboBox securityType;
+    private DBSecurityTypeComboBox securityType;
 
     @FXML
     private FXTextField definer;

@@ -4,7 +4,7 @@
 //
 //import cn.oyzh.fx.db.DBDialect;
 //import cn.oyzh.easyshell.db.ShellDBTriggerControlHelper;
-//import cn.oyzh.easyshell.fx.db.table.ShellDBTriggerPolicyComboBox;
+//import cn.oyzh.fx.db.ui.DBTriggerPolicyComboBox;
 //import cn.oyzh.fx.editor.incubator.control.EditorEnlargeTextFiled;
 //import cn.oyzh.fx.gui.text.field.ClearableTextField;
 //
@@ -32,8 +32,8 @@
 //     *
 //     * @return 策略选择控件
 //     */
-//    public ShellDBTriggerPolicyComboBox getPolicyControl() {
-//        return ShellDBTriggerControlHelper.policyControl(new ShellDBTriggerPolicyComboBox(DBDialect.DAMENG), this);
+//    public DBTriggerPolicyComboBox getPolicyControl() {
+//        return ShellDBTriggerControlHelper.policyControl(new DBTriggerPolicyComboBox(DBDialect.DAMENG), this);
 //    }
 //
 //    /**

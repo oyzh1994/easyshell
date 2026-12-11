@@ -26,7 +26,7 @@ public class SQLiteDefaultValueTest {
     public void testDefaultValueEntryAndSqlGeneration() throws Exception {
         String fxml = Files.readString(Path.of(
                 "src/main/resources/tabs/sqlite/table/shellSqliteTableColumnExtra.fxml"));
-        assertTrue(fxml.contains("ShellDBDefaultValueTextFiled"));
+        assertTrue(fxml.contains("DBDefaultValueTextFiled"));
         assertTrue(fxml.contains("fx:id=\"defaultValueBox\""));
         assertTrue(fxml.contains("fx:id=\"defaultValue\""));
 

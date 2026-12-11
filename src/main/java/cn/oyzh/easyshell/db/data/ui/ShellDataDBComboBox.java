@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * 数据库/模式选择框
  * <p>
- * 旧 Provider 专用库下拉框（ShellDBDatabaseComboBox 等）的公共实现，
+ * 旧 Provider 专用库下拉框（DBDatabaseComboBox 等）的公共实现，
  * 数据库列表由 {@link ShellDataAdapter} 提供。
  *
  * @author oyzh

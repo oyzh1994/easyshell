@@ -21,7 +21,7 @@
 // import cn.oyzh.easyshell.dameng.object.DamengIndex;
 // import cn.oyzh.easyshell.dameng.object.DamengTable;
 // import cn.oyzh.easyshell.dameng.object.DamengTrigger;
-// import cn.oyzh.easyshell.fx.db.table.ShellDBTableSpaceComboBox;
+// import cn.oyzh.fx.db.table.DBTableSpaceComboBox;
 // import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 // import cn.oyzh.fx.db.check.DBChecks;
 // import cn.oyzh.fx.db.foreignKey.DBForeignKeys;
@@ -67,7 +67,7 @@
 //      * 表空间
 //      */
 //     @FXML
-//     private ShellDBTableSpaceComboBox tableSpace;
+//     private DBTableSpaceComboBox tableSpace;
 //
 //     /**
 //      * 注释

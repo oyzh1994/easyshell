@@ -7,12 +7,12 @@
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
-<?import cn.oyzh.easyshell.fx.db.ShellDBColumnListView?>
+<?import cn.oyzh.fx.db.column.DBColumnListView?>
 <FXVBox xmlns:fx="http://javafx.com/fxml/1"
         fx:controller="cn.oyzh.easyshell.popups.db.ShellDBColumnEnumPopupController" realWidth="320"
         realHeight="200">
-    <ShellDBColumnListView flexWidth="100%" flexHeight="100% - 25" fx:id="listView">
-    </ShellDBColumnListView>
+    <DBColumnListView flexWidth="100%" flexHeight="100% - 25" fx:id="listView">
+    </DBColumnListView>
     <FXHBox flexWidth="100%" realHeight="25">
         <SubmitSVGGlyph onMousePrimaryClicked="#submit">
             <HBox.margin>

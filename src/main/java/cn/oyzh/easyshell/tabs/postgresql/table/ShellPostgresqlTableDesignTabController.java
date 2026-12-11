@@ -21,7 +21,7 @@
 // import cn.oyzh.easyshell.postgresql.object.PostgresqlIndex;
 // import cn.oyzh.easyshell.postgresql.object.PostgresqlTable;
 // import cn.oyzh.easyshell.postgresql.object.PostgresqlTrigger;
-// import cn.oyzh.easyshell.fx.db.table.ShellDBTableSpaceComboBox;
+// import cn.oyzh.fx.db.table.DBTableSpaceComboBox;
 // import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 // import cn.oyzh.fx.db.check.DBChecks;
 // import cn.oyzh.fx.db.foreignKey.DBForeignKeys;
@@ -67,7 +67,7 @@
 //      * 表空间
 //      */
 //     @FXML
-//     private ShellDBTableSpaceComboBox tableSpace;
+//     private DBTableSpaceComboBox tableSpace;
 //
 //     /**
 //      * 注释

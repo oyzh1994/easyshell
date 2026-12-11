@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.fx.sqlite;
 
 import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
-import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableRow;
+import cn.oyzh.fx.db.record.DBRecordTableRow;
 import cn.oyzh.easyshell.query.sqlite.ShellSQLiteExecuteResult;
 import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.object.SQLiteRecord;
@@ -69,7 +69,7 @@ public class SQLiteResultTableView extends FXTableView<SQLiteRecord> {
     @Override
     public void initNode() {
         this.setSelectionMode(SelectionMode.MULTIPLE);
-        this.setRowFactory(param -> new ShellDBRecordTableRow<>());
+        this.setRowFactory(param -> new DBRecordTableRow<>());
         super.destroyItemsOnRemoved();
         super.initNode();
     }

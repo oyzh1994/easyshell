@@ -234,7 +234,7 @@ public class DBIndexUniquePropertyTest {
     @Test
     public void testOnlyMysqlDialectsKeepIndependentIndexType() throws Exception {
         String combo = Files.readString(Path.of(
-                "src/main/java/cn/oyzh/easyshell/fx/db/table/ShellDBIndexTypeComboBox.java"));
+                "src/main/java/cn/oyzh/easyshell/fx/db/table/DBIndexTypeComboBox.java"));
         // MySQL/MariaDB 分支保留 FULLTEXT/SPATIAL
         assertTrue(combo.contains("case MYSQL, MARIADB ->"));
         assertTrue(combo.contains("FULLTEXT"));
@@ -254,7 +254,7 @@ public class DBIndexUniquePropertyTest {
     @Test
     public void testMethodOptionsCoverSupportedSpecialIndexes() throws Exception {
         String combo = Files.readString(Path.of(
-                "src/main/java/cn/oyzh/easyshell/fx/db/table/ShellDBIndexMethodComboBox.java"));
+                "src/main/java/cn/oyzh/easyshell/fx/db/table/DBIndexMethodComboBox.java"));
         // Oracle/DB2：位图、函数索引
         assertTrue(combo.contains("case ORACLE, DB2 -> List.of(\"\", \"BTREE\", \"BITMAP\", \"FUNCTION\")"));
         // 达梦：全部特殊索引方式

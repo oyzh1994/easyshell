@@ -5,7 +5,7 @@ import cn.oyzh.fx.db.query.DBQueryPromptItem;
 import cn.oyzh.fx.db.query.DBQueryPromptPopup;
 import cn.oyzh.fx.db.query.DBQueryTokenAnalyzer;
 import cn.oyzh.fx.db.query.DBSqlQueryToken;
-import cn.oyzh.fx.db.query.ui.DBQueryPromptListView;
+import cn.oyzh.fx.db.query.DBQueryPromptListView;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.controls.svg.SVGLabel;
 import javafx.application.Platform;

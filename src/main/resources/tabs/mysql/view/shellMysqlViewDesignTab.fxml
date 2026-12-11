@@ -1,6 +1,6 @@
 <!-- 已停用：视图设计页统一到 /tabs/db/view/shellDBViewDesignTab.fxml；本文件在原路径全文注释保留，仅作历史参考。 -->
 <!-- <?xml version="1.0" encoding="UTF-8"?> -->
-<!-- <?import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox?> -->
+<!-- <?import cn.oyzh.fx.db.ui.DBSecurityTypeComboBox?> -->
 <!-- <?import cn.oyzh.easyshell.fx.mysql.view.ShellMysqlViewAlgorithmComboBox?> -->
 <!-- <?import cn.oyzh.easyshell.fx.mysql.view.ShellMysqlViewCheckOptionComboBox?> -->
 <!-- <?import cn.oyzh.easyshell.fx.ShellDataEditor?> -->
@@ -69,11 +69,11 @@
 <!--                             <Insets left="20" top="10"/> -->
 <!--                         </HBox.margin> -->
 <!--                     </AccentLabel> -->
-<!--                     <ShellDBSecurityTypeComboBox fx:id="securityType" flexWidth="100% - 140" realHeight="30"> -->
+<!--                     <DBSecurityTypeComboBox fx:id="securityType" flexWidth="100% - 140" realHeight="30"> -->
 <!--                         <HBox.margin> -->
 <!--                             <Insets left="10" top="10"/> -->
 <!--                         </HBox.margin> -->
-<!--                     </ShellDBSecurityTypeComboBox> -->
+<!--                     </DBSecurityTypeComboBox> -->
 <!--                 </FXHBox> -->
 <!--                 <FXHBox realHeight="50" flexWidth="100%"> -->
 <!--                     <AccentLabel realWidth="85" text="%base.checkOption" realHeight="25"> -->

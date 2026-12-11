@@ -1,7 +1,7 @@
 <!--
 <?xml version="1.0" encoding="UTF-8"?>
 <?import cn.oyzh.easyshell.data.mysql.ui.ShellMysqlDataImportFileTableView?>
-<?import cn.oyzh.easyshell.fx.db.ShellDBDatabaseComboBox?>
+<?import cn.oyzh.fx.db.ui.DBDatabaseComboBox?>
 <?import cn.oyzh.fx.db.data.ui.DBDataDateTextFiled?>
 <?import cn.oyzh.fx.db.data.ui.DBDataFieldSeparatorComboBox?>
 <?import cn.oyzh.fx.db.data.ui.DBDataRecordLabelComboBox?>
@@ -93,11 +93,11 @@
                     <Insets left="30" top="10"/>
                 </VBox.margin>
             </InfoLabel>
-            <ShellDBDatabaseComboBox prefHeight="30" fx:id="database">
+            <DBDatabaseComboBox prefHeight="30" fx:id="database">
                 <VBox.margin>
                     <Insets left="30" top="5"/>
                 </VBox.margin>
-            </ShellDBDatabaseComboBox>
+            </DBDatabaseComboBox>
             <InfoLabel text="%base.file">
                 <VBox.margin>
                     <Insets left="30" top="10"/>
@@ -301,11 +301,11 @@
     <!- -                     <Insets left="30" top="10"/> - ->
     <!- -                 </HBox.margin> - ->
     <!- -             </FXLabel> - ->
-    <!- -             <ShellDBTableComboBox realHeight="30" flexWidth="100% - 140" fx:id="targetTableCombobox"> - ->
+    <!- -             <DBTableComboBox realHeight="30" flexWidth="100% - 140" fx:id="targetTableCombobox"> - ->
     <!- -                 <HBox.margin> - ->
     <!- -                     <Insets left="15" top="10"/> - ->
     <!- -                 </HBox.margin> - ->
-    <!- -             </ShellDBTableComboBox> - ->
+    <!- -             </DBTableComboBox> - ->
     <!- -         </FXHBox> - ->
     <!- -     </FXVBox> - ->
     <!- -     <FXHBox flexWidth="100%"> - ->

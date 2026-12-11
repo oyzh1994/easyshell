@@ -2,10 +2,10 @@
 // 按项目约定「旧代码先整段注释、测试稳定后统一清理」保留原文，勿再实现或引用。
 //package cn.oyzh.easyshell.mysql.index;
 //
-//import cn.oyzh.easyshell.fx.db.table.ShellDBIndexTypeComboBox;
+//import cn.oyzh.fx.db.index.DBIndexTypeComboBox;
 //import cn.oyzh.easyshell.db.ShellDBIndexControlHelper;
 //import cn.oyzh.easyshell.fx.db.table.ShellDBIndexFieldTextFiled;
-//import cn.oyzh.easyshell.fx.db.table.ShellDBIndexMethodComboBox;
+//import cn.oyzh.fx.db.index.DBIndexMethodComboBox;
 //import cn.oyzh.fx.db.DBDialect;
 //
 //import cn.oyzh.easyshell.mysql.object.MysqlColumn;
@@ -79,8 +79,8 @@
 //     *
 //     * @return 类型选择控件
 //     */
-//    public ShellDBIndexTypeComboBox getTypeControl() {
-//        return ShellDBIndexControlHelper.typeControl(new ShellDBIndexTypeComboBox(DBDialect.MYSQL), this);
+//    public DBIndexTypeComboBox getTypeControl() {
+//        return ShellDBIndexControlHelper.typeControl(new DBIndexTypeComboBox(DBDialect.MYSQL), this);
 //    }
 //
 //    /**
@@ -88,8 +88,8 @@
 //     *
 //     * @return 方式选择控件
 //     */
-//    public ShellDBIndexMethodComboBox getMethodControl() {
-//        return ShellDBIndexControlHelper.methodControl(new ShellDBIndexMethodComboBox(DBDialect.MYSQL), this);
+//    public DBIndexMethodComboBox getMethodControl() {
+//        return ShellDBIndexControlHelper.methodControl(new DBIndexMethodComboBox(DBDialect.MYSQL), this);
 //    }
 //
 //    /**

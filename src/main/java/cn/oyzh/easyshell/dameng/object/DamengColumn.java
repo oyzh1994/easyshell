@@ -70,8 +70,12 @@ public class DamengColumn extends ShellDBColumnBase implements DBColumn, ObjectC
             if (StringUtil.equalsIgnoreCase(valStr, "null")) {
                 return null;
             }
-            if (StringUtil.equalsIgnoreCase(valStr, "CURRENT_TIMESTAMP()")) {
-                return valStr;
+            // 达梦 ALL_TAB_COLUMNS.DATA_DEFAULT 把 CURRENT_TIMESTAMP 原样回读（无括号），
+            // 而旧代码只认带括号的 CURRENT_TIMESTAMP()，裸写法会落到 wrapData 被包成
+            // 'CURRENT_TIMESTAMP' 字符串字面量，ALTER ... MODIFY 时报「DEFAULT约束表达式无效」。
+            // 两种写法都归一成不括引号的 CURRENT_TIMESTAMP（与 PG/SQLServer 一致）。
+            if (StringUtil.equalsAnyIgnoreCase(valStr, "CURRENT_TIMESTAMP()", "CURRENT_TIMESTAMP")) {
+                return "CURRENT_TIMESTAMP";
             }
         }
         return DBUtil.wrapData(defaultValue, this.getDialect());

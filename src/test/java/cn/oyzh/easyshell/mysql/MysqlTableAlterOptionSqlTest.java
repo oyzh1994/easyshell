@@ -89,6 +89,11 @@ public class MysqlTableAlterOptionSqlTest {
         MysqlTable table = new MysqlTable();
         table.setDbName("demo2");
         table.setName("t2");
+        // 模拟从数据库读回的原始值（无注释、无显式字符集）并建立原始快照；
+        // ALTER 生成器只对相对原始快照发生变更的表选项生成 DDL
+        table.setComment(null);
+        table.setCharset(null);
+        table.commitCurrentData();
         if (comment != null) {
             table.setComment(comment);
         }
