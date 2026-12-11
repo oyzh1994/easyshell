@@ -12,6 +12,7 @@ import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.h2.object.H2Column;
+import cn.oyzh.easyshell.h2.object.H2Index;
 import cn.oyzh.easyshell.h2.object.H2RecordPrimaryKey;
 import cn.oyzh.easyshell.h2.object.H2Table;
 import cn.oyzh.easyshell.h2.object.H2Trigger;
@@ -29,9 +30,12 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.index.DBIndexs;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBCloneParam;
 import cn.oyzh.fx.db.param.DBRenameParam;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
 
 /**
  * H2 设计器与数据工具集成测试：ALTER 序列、克隆、导出、导入、dump、SQL 文件执行。
@@ -598,6 +602,47 @@ public class H2DesignAndDataTest {
             client.renameTable(new DBRenameParam(null, null, "dst", "dst2"));
             Assert.assertNotNull(client.selectTable(client.tableParam(null, null, "dst2")));
             Assert.assertNull(client.selectTable(client.tableParam(null, null, "dst")));
+        } finally {
+            client.close();
+        }
+    }
+
+    /**
+     * H2 表设计：索引变更随 alterTable 一起提交，CREATE 失败时旧索引必须保留。
+     */
+    @Test
+    public void testIndexPreservedWhenAlertFails() throws Throwable {
+        ShellH2Client client = new ShellH2Client(this.connect(this.tempDir.resolve("alert-index")));
+        client.start();
+        try {
+            client.executeSqlSimple(null, client.schema(), "CREATE TABLE t(id INT PRIMARY KEY, name VARCHAR(20))");
+            client.executeSqlSimple(null, client.schema(), "CREATE INDEX idx_name ON t(name)");
+            client.executeSqlSimple(null, client.schema(), "INSERT INTO t(name) VALUES ('dup'), ('dup')");
+            Assert.assertEquals(1, client.selectIndexes(client.indexesParam(null, client.schema(), "t")).size());
+
+            H2Index index = new H2Index();
+            index.setName("idx_name");
+            index.setOriginalName("idx_name");
+            index.setOriginalDefinition("CREATE INDEX idx_name ON t(name)");
+            index.setDefinition("CREATE UNIQUE INDEX idx_name ON t(name)");
+
+            H2Table target = new H2Table();
+            target.setName("t");
+            target.setSchema(client.schema());
+            target.setOriginalName("t");
+            DBTableAlertParam<H2Table> param = new DBTableAlertParam<>(target);
+            param.setTable(target);
+            param.setColumns(DBColumns.of(client.selectColumns(new DBColumnSelectParam(null, client.schema(), "t"))));
+            param.setIndexes(DBIndexs.of(List.of(index)));
+
+            try {
+                client.alertTable(param);
+                Assert.fail("重复数据下创建唯一索引应当失败");
+            } catch (Exception expected) {
+                // 预期失败
+            }
+            Assert.assertEquals("修改失败不应导致索引丢失", 1,
+                    client.selectIndexes(client.indexesParam(null, client.schema(), "t")).size());
         } finally {
             client.close();
         }

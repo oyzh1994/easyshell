@@ -36,7 +36,23 @@ public class DesignTabCompletionArchitectureTest {
     private static final Pattern CONTROLLER = Pattern.compile("fx:controller=\"([^\"]+)\"");
 
     /**
-     * 所有使用查询编辑器的设计页都必须绑定补全上下文
+     * FXML 中查询编辑器控件的 fx:id，形如 {@code <ShellXxxQueryEditor fx:id="definition" ...>}。
+     * 标签名与 fx:id 的相对位置不固定，因此在单个标签片段内分别取两者。
+     */
+    private static final Pattern QUERY_EDITOR_NODE = Pattern.compile(
+            "<([A-Za-z0-9_.]*QueryEditor)\\b([^>]*)>");
+
+    /**
+     * 控件 fx:id
+     */
+    private static final Pattern FX_ID = Pattern.compile("fx:id=\"([^\"]+)\"");
+
+    /**
+     * 所有使用查询编辑器的设计页，其每个编辑器都必须绑定补全上下文。
+     * <p>
+     * 仅判断控制器源码「包含 bindCompletion(」不够：一个设计页可能有多个 SQL 编辑器
+     * （如 SQLite 函数页的 expression/definition/generatedExpression），只绑其中一个，
+     * 默认显示或可切换到的那个编辑器仍会只提示关键字、搜不到表与视图。
      *
      * @throws Exception 异常
      */
@@ -45,6 +61,7 @@ public class DesignTabCompletionArchitectureTest {
         assertTrue("设计页 FXML 目录不存在: " + ROOT.toAbsolutePath(), Files.isDirectory(ROOT));
         List<String> violations = new ArrayList<>();
         List<String> controllers = new ArrayList<>();
+        int editorCount = 0;
         try (Stream<Path> paths = Files.walk(ROOT)) {
             for (Path path : paths.filter(Files::isRegularFile)
                     .filter(item -> item.getFileName().toString().endsWith(".fxml"))
@@ -61,9 +78,20 @@ public class DesignTabCompletionArchitectureTest {
                         .resolve(matcher.group(1).replace('.', '/') + ".java");
                 assertTrue("控制器源码不存在: " + controller, Files.isRegularFile(controller));
                 controllers.add(controller.getFileName().toString());
-                String source = stripComments(Files.readString(controller));
-                if (!source.contains("bindCompletion(") && !source.contains("bindViewCompletion(")) {
-                    violations.add(controller.toString());
+                String controllerSource = stripComments(Files.readString(controller));
+
+                // 逐个 FXML 编辑器检查：其 fx:id 对应的控制器字段必须被 bindCompletion 绑定
+                Matcher nodeMatcher = QUERY_EDITOR_NODE.matcher(fxml);
+                while (nodeMatcher.find()) {
+                    Matcher idMatcher = FX_ID.matcher(nodeMatcher.group(2));
+                    if (!idMatcher.find()) {
+                        continue;
+                    }
+                    String field = idMatcher.group(1);
+                    editorCount++;
+                    if (!isFieldBound(controllerSource, field)) {
+                        violations.add(controller + " 编辑器字段 [" + field + "] 未绑定补全上下文");
+                    }
                 }
             }
         }
@@ -98,8 +126,48 @@ public class DesignTabCompletionArchitectureTest {
         assertTrue("ShellRoutineTarget 未绑定补全上下文",
                 stripComments(Files.readString(routineTarget)).contains("bindCompletion("));
         assertTrue("守卫未扫描到任何设计页，可能已失效: " + controllers, controllers.size() >= 7);
+        // 特性包重构后仅部分设计页 FXML 直接声明方言 QueryEditor（其余用统一 Editor 由 Target 动态创建），
+        // 当前实际为 4 个 FXML / 6 个编辑器；这里只防止正则或扫描路径整体失效。
+        assertTrue("守卫扫描到的查询编辑器过少，正则或扫描路径可能已失效: " + editorCount, editorCount >= 6);
         assertTrue("设计页的 SQL 编辑器未绑定补全上下文（补全将只有关键字）:\n"
                 + String.join("\n", violations), violations.isEmpty());
+    }
+
+    /**
+     * 判断控制器里指定字段是否调用了 bindCompletion。
+     * <p>
+     * H2 等方言把编辑器声明成 Editor 类型，FXML 的 fx:id 仍与字段名一致，
+     * 绑定形如 {@code this.source.bindCompletion(...)} 或 {@code editor.bindCompletion(...)}，
+     * 这里按 {@code <字段>.bindCompletion(} 匹配即可，不依赖字段声明类型。
+     *
+     * @param controllerSource 控制器源码（已去注释）
+     * @param field            编辑器字段名
+     * @return 已绑定返回 true
+     */
+    private static boolean isFieldBound(String controllerSource, String field) {
+        String f = Pattern.quote(field);
+        // 形态一：this.<field>.bindCompletion(...) / <field>.bindCompletion(...)
+        if (Pattern.compile("\\b" + f + "\\s*\\.\\s*bindCompletion\\s*\\(")
+                .matcher(controllerSource).find()) {
+            return true;
+        }
+        // 形态二：ShellH2QueryUtil.bindCompletion(this.<field>, ...) —— 编辑器作为静态工具方法首参
+        if (Pattern.compile("bindCompletion\\s*\\(\\s*(this\\s*\\.\\s*)?" + f + "\\s*[,)]")
+                .matcher(controllerSource).find()) {
+            return true;
+        }
+        // 形态三：this.<field> instanceof ShellQueryEditor editor { editor.bindCompletion(...) }
+        // 编辑器声明成通用 Editor 类型时，先 instanceof 转成局部变量再绑定
+        Matcher instanceOf = Pattern.compile("\\b" + f + "\\s+instanceof\\s+[A-Za-z0-9_.]+\\s+([A-Za-z0-9_$]+)")
+                .matcher(controllerSource);
+        while (instanceOf.find()) {
+            String localVar = instanceOf.group(1);
+            if (Pattern.compile("\\b" + Pattern.quote(localVar) + "\\s*\\.\\s*bindCompletion\\s*\\(")
+                    .matcher(controllerSource).find()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

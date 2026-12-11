@@ -50,6 +50,7 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * 统一表设计页内容组件。
@@ -612,9 +613,29 @@ public class ShellDBTableDesignTabController extends ParentTabController {
         }
     }
 
+    /**
+     * 保存进行中标记。Ctrl+S 可能从表格单元格与窗口快捷键同时触发，
+     * 并发执行两次 SQLite 重建表会互相冲突，正在进行时直接忽略第二次保存。
+     */
+    private final AtomicBoolean saving = new AtomicBoolean(false);
+
     @FXML
     private void save() {
-        StageManager.showMask(this.getWindow(), this::doSave);
+        if (!this.saving.compareAndSet(false, true)) {
+            return;
+        }
+        try {
+            StageManager.showMask(this.getWindow(), () -> {
+                try {
+                    this.doSave();
+                } finally {
+                    this.saving.set(false);
+                }
+            });
+        } catch (Exception ex) {
+            this.saving.set(false);
+            throw ex;
+        }
     }
 
     private void doSave() {

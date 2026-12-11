@@ -87,4 +87,22 @@ public class ShellDBRecordFxmlTest {
         assertFalse(ShellRecordUtil.hasPrimaryKey(List.of(new MysqlColumn("name"))));
         assertFalse(ShellRecordUtil.hasPrimaryKey(null));
     }
+
+    /**
+     * 只读目标（如 SQLite 视图）不能更新/删除记录，缺少主键警告不应显示。
+     * 可编辑目标仍按是否具备主键决定是否告警。
+     */
+    @Test
+    public void missingPrimaryKeyWarningOnlyForEditableTargets() {
+        List<MysqlColumn> noKeyColumns = List.of(new MysqlColumn("name"));
+        // 只读目标（SQLite 视图等）：即使没有主键也不告警
+        assertFalse(ShellRecordUtil.shouldWarnMissingPrimaryKey(false, noKeyColumns));
+        assertFalse(ShellRecordUtil.shouldWarnMissingPrimaryKey(false, null));
+        // 可编辑且无主键：告警
+        assertTrue(ShellRecordUtil.shouldWarnMissingPrimaryKey(true, noKeyColumns));
+        // 可编辑且有主键：不告警
+        MysqlColumn id = new MysqlColumn("id");
+        id.setPrimaryKey(true);
+        assertFalse(ShellRecordUtil.shouldWarnMissingPrimaryKey(true, List.of(id)));
+    }
 }

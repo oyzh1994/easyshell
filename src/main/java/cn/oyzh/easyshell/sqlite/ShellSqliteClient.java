@@ -1537,9 +1537,36 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param table        新表定义
      */
     public void updateTable(String database, String schema, String originalName, SQLiteTable table) {
+        this.updateTable(database, schema, originalName, table,
+                List.of(), List.of(), List.of(), List.of());
+    }
+
+    /**
+     * 修改表，并在同一事务内完成索引/触发器的删除与重建。
+     * 将 DROP 旧对象、重建表、重建未变更对象、CREATE 变更对象放进一个脚本事务，
+     * 任一步失败整批回滚，避免先 DROP 后 CREATE 失败导致索引/触发器永久丢失。
+     *
+     * @param database         库名称
+     * @param schema           模式名称（SQLite 无模式层级，仅作旧调用兼容）
+     * @param originalName     原表名
+     * @param table            新表定义
+     * @param dropIndexNames   需要删除的旧索引名（被删除或定义变更的索引）
+     * @param createIndexSql   需要创建的索引 SQL（新建或定义变更的索引）
+     * @param dropTriggerNames 需要删除的旧触发器名
+     * @param createTriggerSql 需要创建的触发器 SQL
+     */
+    public void updateTable(String database, String schema, String originalName, SQLiteTable table,
+                            List<String> dropIndexNames, List<String> createIndexSql,
+                            List<String> dropTriggerNames, List<String> createTriggerSql) {
         String dbName = this.databaseName(database, schema);
         if (StringUtil.isBlank(originalName)) {
             this.createTable(new DBTableCreateParam<>(table));
+            if (!createIndexSql.isEmpty()) {
+                this.executeIndexSql(dbName, null, createIndexSql);
+            }
+            if (!createTriggerSql.isEmpty()) {
+                this.executeTriggerSql(dbName, null, createTriggerSql);
+            }
             return;
         }
         SQLiteTable source = this.selectTable(this.tableParam(dbName, null, originalName));
@@ -1570,7 +1597,20 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
             copyTargetColumns.add(SQLiteGeneratorUtil.quote(column.getName()));
             copySourceColumns.add(SQLiteGeneratorUtil.quote(sourceName));
         }
-        StringBuilder script = new StringBuilder("BEGIN;\n").append(createTemporary).append('\n');
+        StringBuilder script = new StringBuilder("BEGIN;\n");
+        for (String name : dropIndexNames) {
+            if (StringUtil.isNotBlank(name)) {
+                script.append("DROP INDEX IF EXISTS ")
+                        .append(SQLiteGeneratorUtil.qualified(dbName, name)).append(";\n");
+            }
+        }
+        for (String name : dropTriggerNames) {
+            if (StringUtil.isNotBlank(name)) {
+                script.append("DROP TRIGGER IF EXISTS ")
+                        .append(SQLiteGeneratorUtil.qualified(dbName, name)).append(";\n");
+            }
+        }
+        script.append(createTemporary).append('\n');
         if (!copyTargetColumns.isEmpty()) {
             script.append("INSERT INTO ").append(SQLiteGeneratorUtil.quote(temporaryName))
                     .append(" (").append(String.join(", ", copyTargetColumns)).append(")\nSELECT ")
@@ -1583,22 +1623,52 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         script.append("ALTER TABLE ").append(SQLiteGeneratorUtil.quote(temporaryName))
                 .append(" RENAME TO ").append(SQLiteGeneratorUtil.quote(table.getName())).append(";\n");
         for (SQLiteIndex index : indexes) {
+            if (containsName(dropIndexNames, index.getName())) {
+                continue;
+            }
             if (StringUtil.isNotBlank(index.getDefinition())) {
                 script.append(SQLiteGeneratorUtil.replaceTableReference(
                         index.getDefinition(), originalName, table.getName())).append(";\n");
             }
         }
         for (SQLiteTrigger trigger : triggers) {
+            if (containsName(dropTriggerNames, trigger.getName())) {
+                continue;
+            }
             String definition = trigger.getCreateDefinition();
             if (StringUtil.isNotBlank(definition)) {
                 script.append(SQLiteGeneratorUtil.replaceTableReference(
                         definition, originalName, table.getName())).append(";\n");
             }
         }
+        for (String sql : createIndexSql) {
+            if (StringUtil.isNotBlank(sql)) {
+                script.append(SQLiteGeneratorUtil.stripSemicolon(sql)).append(";\n");
+            }
+        }
+        for (String sql : createTriggerSql) {
+            if (StringUtil.isNotBlank(sql)) {
+                script.append(SQLiteGeneratorUtil.stripSemicolon(sql)).append(";\n");
+            }
+        }
         views.forEach((name, definition) -> script.append(SQLiteGeneratorUtil.replaceTableReference(
                 definition, originalName, table.getName())).append(";\n"));
         script.append("COMMIT;");
         this.executeScript(dbName, script.toString());
+    }
+
+    /**
+     * 判断名称是否在列表中（忽略大小写）。
+     *
+     * @param names 名称列表
+     * @param name  待判断名称
+     * @return 是否包含
+     */
+    private static boolean containsName(List<String> names, String name) {
+        if (StringUtil.isBlank(name)) {
+            return false;
+        }
+        return names.stream().anyMatch(item -> StringUtil.equalsIgnoreCase(item, name));
     }
 
     /**

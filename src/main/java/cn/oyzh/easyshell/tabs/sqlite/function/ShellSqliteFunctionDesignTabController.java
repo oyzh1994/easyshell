@@ -105,7 +105,11 @@ public class ShellSqliteFunctionDesignTabController extends RichTabController {
      */
     private void doInit(SQLiteFunction function, ShellSqliteRootTreeItem dbItem) {
         this.dbItem = dbItem;
-        // 补全需要连接的库/模式上下文，否则候选里只有关键字、搜不到表
+        // 补全需要连接的库/模式上下文，否则候选里只有关键字、搜不到表。
+        // SQLite 函数页有三个 SQL 编辑器，默认显示 expression，按种类还可能切到 generatedExpression，
+        // 三者都必须绑定，漏掉的默认页会只提示关键字、搜不到表和视图。
+        this.expression.bindCompletion(dbItem);
+        this.generatedExpression.bindCompletion(dbItem);
         this.definition.bindCompletion(dbItem);
         this.client = dbItem.client();
         this.function = function == null ? new SQLiteFunction() : function;
@@ -240,6 +244,9 @@ public class ShellSqliteFunctionDesignTabController extends RichTabController {
                     MessageBox.warn(I18nHelper.pleaseInputFunctionName(), this.getWindow());
                     return;
                 }
+                // 与其它数据库一致：拿到名称后即便保存失败也保留，下次保存不用重新输入
+                this.functionName = targetName;
+                this.flushTab();
             }
             SQLiteFunction target = this.buildFunction(targetName);
             String previousName = this.originalName;

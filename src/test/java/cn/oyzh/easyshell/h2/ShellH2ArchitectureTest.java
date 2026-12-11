@@ -1148,4 +1148,22 @@ public class ShellH2ArchitectureTest {
             throw new AssertionError("FXML load failed", error.get());
         }
     }
+
+    /**
+     * 表设计保存应把索引/触发器打包进 alterTableParam/createTableParam，
+     * 不再在 alterTable 之外分散 DROP/CREATE，避免 CREATE 失败时对象丢失。
+     */
+    @Test
+    public void tableDesignPacksIndexesAndTriggersIntoAlterParam() throws Exception {
+        Path path = Path.of("src/main/java/cn/oyzh/easyshell/tabs/db/table/ShellDBTableDesignTabController.java");
+        String source = Files.readString(path);
+        // 旧 H2 实现整段注释保留，统一页的有效代码剔除行注释后再断言
+        String code = source.replaceAll("(?m)^\\s*//.*$", "");
+        assertTrue("createTableDesignParam 应打包索引", code.contains("createTableDesignParam(temp,"));
+        assertTrue("alterTableDesignParam 应打包触发器", code.contains("alterTableDesignParam(temp,"));
+        assertTrue("索引集合应随创建参数传入", code.contains("this.buildIndexes()"));
+        assertTrue("触发器集合应随修改参数传入", code.contains("this.buildTriggers()"));
+        assertTrue("应提供 buildIndexes", code.contains("private DBIndexs<DBIndex> buildIndexes()"));
+        assertTrue("应提供 buildTriggers", code.contains("private DBTriggers<DBTrigger> buildTriggers()"));
+    }
 }

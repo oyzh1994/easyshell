@@ -197,6 +197,39 @@ public class SQLiteGeneratorSqlTest {
     }
 
     /**
+     * SQL 表达式函数：完整查询不应再套 SELECT，避免出现 SELECT SELECT 语法错误。
+     */
+    @Test
+    public void testSqlExpressionFunctionFullQueryNotWrapped() {
+        SQLiteFunction function = new SQLiteFunction();
+        function.setName("func1");
+        function.setKind(SQLiteFunction.KIND_SQL_EXPRESSION);
+
+        // 用户输入完整 SELECT（函数页补全场景下最自然的写法）
+        function.setExpression("SELECT * FROM complex_types");
+        assertEquals("SELECT * FROM complex_types;",
+                SQLiteFunctionCreateSqlGenerator.createFunction(function));
+
+        // 末尾已有分号时不重复追加
+        function.setExpression("SELECT * FROM complex_types;");
+        assertEquals("SELECT * FROM complex_types;",
+                SQLiteFunctionCreateSqlGenerator.createFunction(function));
+
+        // WITH / VALUES 开头的完整查询同样不包装
+        function.setExpression("WITH t AS (SELECT 1 AS n) SELECT n FROM t");
+        assertEquals("WITH t AS (SELECT 1 AS n) SELECT n FROM t;",
+                SQLiteFunctionCreateSqlGenerator.createFunction(function));
+        function.setExpression("VALUES (1, 2)");
+        assertEquals("VALUES (1, 2);",
+                SQLiteFunctionCreateSqlGenerator.createFunction(function));
+
+        // 纯表达式片段仍按原样包装 SELECT ... AS name
+        function.setExpression("price * 0.9");
+        assertEquals("SELECT price * 0.9 AS \"func1\";",
+                SQLiteFunctionCreateSqlGenerator.createFunction(function));
+    }
+
+    /**
      * 创建表参数
      *
      * @return 处理结果
