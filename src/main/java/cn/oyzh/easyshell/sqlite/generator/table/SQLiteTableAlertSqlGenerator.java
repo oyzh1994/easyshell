@@ -41,8 +41,15 @@ public class SQLiteTableAlertSqlGenerator extends DBSqlGenerator {
         String tableName = param.tableName();
         String temporaryName = "__easyshell_new_" + UUID.randomUUID().toString().replace("-", "");
         StringBuilder script = new StringBuilder("BEGIN;\n");
+        // 重建表定义必须排除被标记删除的列，否则删列后新表仍保留该列（只是数据不迁移）。
+        List<DBColumn> retainedColumns = new ArrayList<>();
+        for (DBColumn column : param.getColumns()) {
+            if (!column.isDeleted()) {
+                retainedColumns.add(column);
+            }
+        }
         script.append(SQLiteTableCreateSqlGenerator.createTable(temporaryName,
-                param.getColumns(), ((SQLiteTable) param.getTable()).getConstraints(),
+                retainedColumns, ((SQLiteTable) param.getTable()).getConstraints(),
                 ((SQLiteTable) param.getTable()).isWithoutRowid(), ((SQLiteTable) param.getTable()).isStrict())).append('\n');
         List<String> copyTargetColumns = new ArrayList<>();
         List<String> copySourceColumns = new ArrayList<>();

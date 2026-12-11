@@ -677,7 +677,13 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         if (source == null) {
             throw new IllegalArgumentException("H2 table does not exist: " + originalName);
         }
-        // 生成器以源表对象承载原状、以参数承载目标状，此处按该契约组装
+        // 生成器以源表对象承载原状、以参数承载目标状，此处按该契约组装。
+        // 选项面板的「表级约束」也要随保存落库：先把库中现存约束写入原始快照，
+        // 再写入界面目标值，生成器据此产出 DROP/ADD CONSTRAINT。
+        String originalConstraints = this.tableConstraints(
+                schema, originalName, target.getConstraints());
+        source.originalData().put("constraints", StringUtil.blankToDefault(originalConstraints, null));
+        source.setConstraints(target.getConstraints());
         DBTableAlertParam<H2Table> alertParam = new DBTableAlertParam<>(source);
         alertParam.setTable(source);
         alertParam.setTableName(target.getName());
@@ -707,6 +713,27 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
             throw new ShellException(ex);
         }
         this.restoreViews(schema, savedViews, originalName, target.getName(), new ArrayList<DBColumn>(param.getColumns()));
+    }
+
+    /**
+     * 读取库中现存、且未由检查页签单独承载的 CHECK 约束，拼成选项面板的原始约束文本。
+     */
+    private String tableConstraints(String schema, String tableName, String targetConstraints) {
+        if (StringUtil.isBlank(targetConstraints)) {
+            return null;
+        }
+        // 只认界面目标文本里出现的约束名，避免把列级 CHECK 当成选项面板的表级约束重复 DROP。
+        List<H2Check> checks = H2ColumnDefinitionParser.checks(this.showCreate(schema, tableName));
+        if (checks == null || checks.isEmpty()) {
+            return null;
+        }
+        String upperTarget = targetConstraints.toUpperCase(Locale.ROOT);
+        return checks.stream()
+                .filter(check -> check != null && StringUtil.isNotBlank(check.getName())
+                        && StringUtil.isNotBlank(check.getClause())
+                        && upperTarget.contains(check.getName().toUpperCase(Locale.ROOT)))
+                .map(check -> "CONSTRAINT " + check.getName() + " CHECK (" + check.getClause() + ")")
+                .collect(Collectors.joining(",\n"));
     }
 
     /**

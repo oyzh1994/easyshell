@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.oracle;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.oracle.object.OracleColumn;
 import cn.oyzh.easyshell.oracle.object.OracleFunction;
 import cn.oyzh.easyshell.oracle.object.OracleProcedure;
@@ -118,6 +119,7 @@ public class OracleClientContractIntegrationTest {
      */
     @BeforeClass
     public static void initDriver() {
+        JavaFxToolkitSupport.ensureStarted();
         // 连接建立依赖 JDBC provider manager，必须先完成驱动上下文初始化
         ShellJdbcDriverContext.initialize();
         ShellOracleColumnUtil.init();

@@ -849,7 +849,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 }
                 String executableSql = this.stripStatementTerminator(sql);
                 this.printSql(executableSql);
-                statement.executeUpdate(executableSql);
+                this.executeDdl(statement, executableSql);
             }
             connection.commit();
             IOUtil.close(statement);
@@ -857,6 +857,24 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             ex.printStackTrace();
             DBUtil.rollback(connection);
             throw new ShellException(ex);
+        }
+    }
+
+    /**
+     * 执行 DDL 语句。SYSPROC.ADMIN_CMD 会返回结果集，必须用 execute 而非 executeUpdate。
+     *
+     * @param statement 语句
+     * @param sql       待执行 SQL
+     * @throws SQLException 执行失败
+     */
+    private void executeDdl(Statement statement, String sql) throws SQLException {
+        if (StringUtil.startWithIgnoreCase(sql, "CALL ")) {
+            statement.execute(sql);
+            try (ResultSet ignored = statement.getResultSet()) {
+                // 同一 Statement 执行下一条语句前需关闭 ADMIN_CMD 返回的结果集。
+            }
+        } else {
+            statement.executeUpdate(sql);
         }
     }
 
@@ -2421,12 +2439,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 }
                 String executableSql = this.stripStatementTerminator(sql);
                 this.printSql(executableSql);
-                if (StringUtil.startWithIgnoreCase(executableSql, "CALL ")) {
-                    // SYSPROC.ADMIN_CMD returns a result set; executeUpdate is not valid.
-                    statement.execute(executableSql);
-                } else {
-                    statement.executeUpdate(executableSql);
-                }
+                this.executeDdl(statement, executableSql);
             }
             connection.commit();
             IOUtil.close(statement);
@@ -6067,13 +6080,19 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         schema = this.scopeOf(database, schema);
         DBQueryResults<ShellDb2ExecuteResult> results = new DBQueryResults<>();
         Connection connection = null;
+        Statement statement = null;
+        boolean autoCommit = true;
         try {
             this.printSql(sql);
             DBSqlParser parser = DBSqlParser.getParser(sql, DBDialect.DB2);
             List<String> list = parser.parseSql();
             connection = this.connection(database, schema);
-            connection.setAutoCommit(false);
-            Statement statement = connection.createStatement();
+            autoCommit = connection.getAutoCommit();
+            // DB2 的 DDL/DML 都是事务性的。查询页按 psql/其他方言的自动提交语义逐条执行，
+            // 避免 JCC 连接关闭时遗留活动事务（ERRORCODE=-4471）并锁住后续 DDL。
+            // 用户显式写 COMMIT/ROLLBACK 时仍由数据库按语句执行。
+            connection.setAutoCommit(true);
+            statement = connection.createStatement();
             for (String execSql : list) {
                 ShellDb2ExecuteResult result = new ShellDb2ExecuteResult();
                 result.setContent(execSql);
@@ -6100,11 +6119,19 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 }
                 results.addResult(result);
             }
-            IOUtil.close(statement);
         } catch (Exception ex) {
             ex.printStackTrace();
             DBUtil.rollback(connection);
             results.parseError(ex);
+        } finally {
+            IOUtil.close(statement);
+            if (connection != null) {
+                try {
+                    connection.setAutoCommit(autoCommit);
+                } catch (SQLException ex) {
+                    JulLog.warn("restore autocommit error", ex);
+                }
+            }
         }
         return results;
     }

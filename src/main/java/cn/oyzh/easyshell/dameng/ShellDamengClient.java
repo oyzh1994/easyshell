@@ -3715,13 +3715,18 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         schema = this.scopeOf(database, schema);
         DBQueryResults<ShellDamengExecuteResult> results = new DBQueryResults<>();
         Connection connection = null;
+        Statement statement = null;
+        boolean autoCommit = true;
         try {
             this.printSql(sql);
             DBSqlParser parser = DBSqlParser.getParser(sql, DBDialect.DAMENG);
             List<String> list = parser.parseSql();
             connection = this.connection(database, schema);
-            connection.setAutoCommit(false);
-            Statement statement = connection.createStatement();
+            autoCommit = connection.getAutoCommit();
+            // 查询页按 psql 的自动提交语义逐条执行，避免关闭连接时回滚未提交的 DDL/DML；
+            // 用户显式写 COMMIT/ROLLBACK 时仍由数据库按语句执行。
+            connection.setAutoCommit(true);
+            statement = connection.createStatement();
             for (String execSql : list) {
                 ShellDamengExecuteResult result = new ShellDamengExecuteResult();
                 result.setContent(execSql);
@@ -3746,11 +3751,19 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 }
                 results.addResult(result);
             }
-            IOUtil.close(statement);
         } catch (Exception ex) {
             ex.printStackTrace();
             DBUtil.rollback(connection);
             results.parseError(ex);
+        } finally {
+            IOUtil.close(statement);
+            if (connection != null) {
+                try {
+                    connection.setAutoCommit(autoCommit);
+                } catch (SQLException ex) {
+                    JulLog.warn("restore autocommit error", ex);
+                }
+            }
         }
         return results;
     }

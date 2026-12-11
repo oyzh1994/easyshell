@@ -5,6 +5,7 @@ import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.easyshell.h2.object.H2Column;
 import cn.oyzh.easyshell.h2.object.H2ForeignKey;
 import cn.oyzh.easyshell.h2.object.H2Index;
+import cn.oyzh.easyshell.h2.object.H2Table;
 import cn.oyzh.easyshell.h2.object.H2Trigger;
 import cn.oyzh.fx.db.check.DBCheck;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -17,8 +18,13 @@ import cn.oyzh.fx.db.DBSqlGenerator;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * H2修改表SQL生成器
@@ -52,6 +58,8 @@ public class H2TableAlertSqlGenerator extends DBSqlGenerator {
             scripts.add("COMMENT ON TABLE " + qualifiedTable + " IS "
                     + H2GeneratorUtil.literal(StringUtil.blankToDefault(param.getTable().getComment(), null)));
         }
+        // 选项面板的表级约束先删后加：删要在删字段前完成，加要在新字段就绪后完成。
+        this.appendTableConstraintDrops(scripts, param, qualifiedTable);
         if (param.getColumns() != null) {
             for (DBColumn column : param.getColumns()) {
                 if (column == null || column.isDeleted()) {
@@ -153,6 +161,7 @@ public class H2TableAlertSqlGenerator extends DBSqlGenerator {
                 }
             }
         }
+        this.appendTableConstraintAdds(scripts, param, qualifiedTable);
         if (!StringUtil.equalsIgnoreCase(originalName, targetTableName)) {
             scripts.add("ALTER TABLE " + H2GeneratorUtil.qualified(schema, originalName)
                     + " RENAME TO " + H2GeneratorUtil.quote(targetTableName));
@@ -161,6 +170,96 @@ public class H2TableAlertSqlGenerator extends DBSqlGenerator {
         if (!scripts.isEmpty()) {
             this.sqlBuilder.append(';');
         }
+    }
+
+    /**
+     * 选项面板表级约束的原始快照与当前值。
+     */
+    private String[] tableConstraintStates(DBTableAlertParam<?> param) {
+        if (!(param.getTable() instanceof H2Table table)) {
+            return new String[]{null, null};
+        }
+        Object original = table.originalData().get("constraints");
+        return new String[]{
+                StringUtil.blankToDefault(original == null ? null : String.valueOf(original), null),
+                StringUtil.blankToDefault(table.getConstraints(), null)
+        };
+    }
+
+    /**
+     * 删除被移除或改写的具名表级约束。
+     */
+    private void appendTableConstraintDrops(List<String> scripts, DBTableAlertParam<?> param,
+                                            String qualifiedTable) {
+        String[] states = this.tableConstraintStates(param);
+        if (Objects.equals(states[0], states[1])) {
+            return;
+        }
+        for (String name : this.constraintNames(states[0])) {
+            scripts.add("ALTER TABLE " + qualifiedTable + " DROP CONSTRAINT " + H2GeneratorUtil.quote(name));
+        }
+    }
+
+    /**
+     * 新增界面上填写的表级约束定义。
+     */
+    private void appendTableConstraintAdds(List<String> scripts, DBTableAlertParam<?> param,
+                                           String qualifiedTable) {
+        String[] states = this.tableConstraintStates(param);
+        if (Objects.equals(states[0], states[1])) {
+            return;
+        }
+        for (String definition : this.splitDefinitions(states[1])) {
+            scripts.add("ALTER TABLE " + qualifiedTable + " ADD " + definition);
+        }
+    }
+
+    /**
+     * 提取约束文本中的具名约束（CONSTRAINT xxx）。
+     */
+    private Set<String> constraintNames(String definition) {
+        Set<String> names = new LinkedHashSet<>();
+        if (StringUtil.isBlank(definition)) {
+            return names;
+        }
+        Matcher matcher = Pattern.compile("CONSTRAINT\\s+([A-Za-z_][A-Za-z0-9_]*)",
+                Pattern.CASE_INSENSITIVE).matcher(definition);
+        while (matcher.find()) {
+            names.add(matcher.group(1));
+        }
+        return names;
+    }
+
+    /**
+     * 按最外层逗号拆分表级约束定义，避免拆开 CHECK 表达式内部的逗号。
+     */
+    private List<String> splitDefinitions(String definition) {
+        List<String> result = new ArrayList<>();
+        if (StringUtil.isBlank(definition)) {
+            return result;
+        }
+        int depth = 0;
+        int start = 0;
+        String text = definition.trim();
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c == '(') {
+                depth++;
+            } else if (c == ')') {
+                depth = Math.max(0, depth - 1);
+            } else if (c == ',' && depth == 0) {
+                String part = text.substring(start, i).trim();
+                if (!part.isEmpty()) {
+                    result.add(part);
+                }
+                start = i + 1;
+            }
+        }
+        String last = text.substring(start).trim();
+        if (!last.isEmpty()) {
+            result.add(last);
+        }
+        return result;
     }
 
     /**

@@ -158,13 +158,16 @@ public class H2TableCreateSqlGenerator extends DBSqlGenerator {
     public static String createTable(String schema, String name, Collection<? extends DBColumn> columns,
                                      String constraints) {
         H2GeneratorUtil.requireName(name);
-        if (CollectionUtil.isEmpty(columns)) {
+        // UI 新建表时「新增后删除」的字段仍会随 deleteItems 传入，建表定义必须忽略它们。
+        List<? extends DBColumn> effective = columns == null ? List.of()
+                : columns.stream().filter(column -> column != null && !column.isDeleted()).toList();
+        if (CollectionUtil.isEmpty(effective)) {
             throw new IllegalArgumentException("H2 table requires at least one column");
         }
         List<String> definitions = new ArrayList<>();
-        Map<String, String> renamedColumns = renamedColumns(columns);
+        Map<String, String> renamedColumns = renamedColumns(effective);
         int identityCount = 0;
-        for (DBColumn column : columns) {
+        for (DBColumn column : effective) {
             if (column != null) {
                 ((H2Column) column).normalizeGeneratedAttributes();
             }

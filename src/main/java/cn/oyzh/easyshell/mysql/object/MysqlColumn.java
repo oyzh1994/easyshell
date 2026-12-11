@@ -146,7 +146,7 @@ public class MysqlColumn extends ShellDBColumnBase implements DBColumn, ObjectCo
         // 枚举
         if (this.supportEnum()) {
             this.setValue(sub1);
-        } else if (this.supportDigits() && sub1.contains(",")) {// 小数
+        } else if (sub1.contains(",")) {// 小数：类型串带精度+标度时按逗号拆分，不依赖方言字段表配置
             String[] arr = sub1.split(",");
             this.setSize(Integer.parseInt(arr[0]));
             this.setDigits(Integer.parseInt(arr[1]));

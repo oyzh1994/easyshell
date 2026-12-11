@@ -1761,7 +1761,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             PreparedStatement statement = connection.prepareStatement(sql);
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
-            int position = 0;
+            // ordinal position 与 H2/PostgreSQL 对齐，从 1 开始（旧实现从 0 开始）。
+            int position = 1;
             while (resultSet.next()) {
                 String key = resultSet.getString("Key");
                 String type = resultSet.getString("Type");
@@ -3566,13 +3567,18 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         String dbName = this.scopeOf(database, schema);
         DBQueryResults<ShellMariadbExecuteResult> results = new DBQueryResults<>();
         Connection connection = null;
+        Statement statement = null;
+        boolean autoCommit = true;
         try {
             this.printSql(sql);
             DBSqlParser parser = DBSqlParser.getParser(sql, this.getDialect());
             List<String> list = parser.parseSql();
             connection = this.connection(database, schema);
-            connection.setAutoCommit(false);
-            Statement statement = connection.createStatement();
+            autoCommit = connection.getAutoCommit();
+            // 查询页按 psql 的自动提交语义逐条执行，避免关闭连接时回滚未提交的 DDL/DML；
+            // 用户显式写 COMMIT/ROLLBACK 时仍由数据库按语句执行。
+            connection.setAutoCommit(true);
+            statement = connection.createStatement();
             for (String execSql : list) {
                 ShellMariadbExecuteResult result = new ShellMariadbExecuteResult();
                 result.setContent(execSql);
@@ -3597,11 +3603,19 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                 }
                 results.addResult(result);
             }
-            IOUtil.close(statement);
         } catch (Exception ex) {
             ex.printStackTrace();
             DBUtil.rollback(connection);
             results.parseError(ex);
+        } finally {
+            IOUtil.close(statement);
+            if (connection != null) {
+                try {
+                    connection.setAutoCommit(autoCommit);
+                } catch (SQLException ex) {
+                    JulLog.warn("restore autocommit error", ex);
+                }
+            }
         }
         return results;
     }

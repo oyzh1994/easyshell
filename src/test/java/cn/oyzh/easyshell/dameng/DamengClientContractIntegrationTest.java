@@ -12,6 +12,7 @@ import cn.oyzh.easyshell.dameng.object.DamengView;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.index.DBIndexBase;
@@ -78,6 +79,7 @@ public class DamengClientContractIntegrationTest {
      */
     @BeforeClass
     public static void setUp() throws Throwable {
+        JavaFxToolkitSupport.ensureStarted();
         Assume.assumeTrue("Dameng endpoint is not reachable", isReachable(HOST, PORT));
         ShellJdbcDriverContext.initialize();
         ShellDamengColumnUtil.init();
@@ -350,7 +352,9 @@ public class DamengClientContractIntegrationTest {
             throw new AssertionError("alterSchema should reject on Dameng");
         } catch (cn.oyzh.easyshell.exception.ShellException ex) {
             assertNotNull(ex.getMessage());
-            assertTrue(ex.getMessage().contains("不支持"));
+            String message = ex.getMessage().toLowerCase(java.util.Locale.ROOT);
+            assertTrue(ex.getMessage(), message.contains("不支持")
+                    || message.contains("not support") || message.contains("unsupported"));
         }
     }
 

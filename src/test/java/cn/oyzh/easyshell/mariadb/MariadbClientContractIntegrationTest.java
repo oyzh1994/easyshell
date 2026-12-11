@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.mariadb;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
 import cn.oyzh.easyshell.mariadb.object.MariadbCheck;
 import cn.oyzh.easyshell.mariadb.object.MariadbDatabase;
@@ -83,6 +84,7 @@ public class MariadbClientContractIntegrationTest {
      */
     @BeforeClass
     public static void setUp() throws Throwable {
+        JavaFxToolkitSupport.ensureStarted();
         Assume.assumeTrue("MariaDB endpoint is not reachable", isReachable(HOST, PORT));
         ShellJdbcDriverContext.initialize();
         ShellMariadbColumnUtil.init();

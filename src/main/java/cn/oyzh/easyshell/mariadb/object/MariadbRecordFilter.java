@@ -31,7 +31,11 @@ public class MariadbRecordFilter extends DBRecordFilter {
 
     @Override
     public Object value() throws Exception {
-        if (this.valueBox == null || this.valueBox.isChildEmpty() || this.valueBox.isDisable()) {
+        // 未构造 UI 值控件时直接返回 setValue() 注入的值，避免把运算符文本当过滤值。
+        if (this.valueBox == null) {
+            return this.value;
+        }
+        if (this.valueBox.isChildEmpty() || this.valueBox.isDisable()) {
             return this.condition == null ? this.value : this.condition.getValue();
         }
         return this.value = MariadbConditionUtil.getNodeVal(this.valueBox.getChildren());

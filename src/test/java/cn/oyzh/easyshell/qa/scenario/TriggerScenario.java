@@ -1,0 +1,159 @@
+package cn.oyzh.easyshell.qa.scenario;
+
+import cn.oyzh.easyshell.qa.CoverageMatrix;
+import cn.oyzh.easyshell.qa.driver.DbDriver;
+import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.trigger.DBTrigger;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * 触发器场景：覆盖触发器新增、触发行为、改定义、改触发方式、删除。
+ *
+ * <p>用一张日志表记录触发事件：插入源表行后日志应出现对应标记。改定义/改方式
+ * 在 UI 中落为「删旧建新」，此处沿用同一语义。触发体方言差异由驱动封装。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-11
+ */
+public class TriggerScenario implements Scenario {
+
+    private static final String NAME = "trigger";
+
+    @Override
+    public String name() {
+        return NAME;
+    }
+
+    @Override
+    public void run(DbDriver driver, CoverageMatrix matrix, ScenarioContext context) {
+        String source = context.table("TRG_SRC");
+        String log = context.table("TRG_LOG");
+        driver.dropTableIfExists(source);
+        driver.dropTableIfExists(log);
+        try {
+            createLogTable(driver, log);
+            lifecycle(driver, matrix, source, log);
+        } finally {
+            driver.dropTableIfExists(source);
+            driver.dropTableIfExists(log);
+        }
+    }
+
+    private void createLogTable(DbDriver driver, String log) {
+        // 日志表只保留 event 列：H2 无隐式 rowid，避免触发器插入时主键为空。
+        DBColumn event = driver.newColumn("event");
+        event.setType("VARCHAR");
+        event.setSize(20);
+        driver.saveCreate(driver.createParam(log, null, new ArrayList<>(List.of(event))));
+    }
+
+    private List<DBColumn> sourceColumns(DbDriver driver) {
+        DBColumn id = driver.newColumn("id");
+        id.setType("INTEGER");
+        id.setPrimaryKey(true);
+        DBColumn value = driver.newColumn("val");
+        value.setType("INTEGER");
+        return new ArrayList<>(List.of(id, value));
+    }
+
+    private void lifecycle(DbDriver driver, CoverageMatrix matrix, String source, String log) {
+        List<DBColumn> columns = sourceColumns(driver);
+        DBTrigger afterInsert = driver.newTrigger(source, "trg_ai", "AFTER INSERT",
+                driver.triggerBody(log, "AI"));
+
+        // 新增触发器（建表时携带）。
+        ScenarioAssert.check(driver, matrix, NAME, "create-execute", () ->
+                driver.saveCreate(driver.createParam(source, null, columns,
+                        List.of(), List.of(afterInsert), List.of(), List.of())));
+        ScenarioAssert.check(driver, matrix, NAME, "create-readback", () -> {
+            List<DBTrigger> loaded = driver.readTriggers(source);
+            ScenarioAssert.isTrue(ScenarioAssert.findTrigger(loaded, "trg_ai") != null,
+                    "建表后回读缺少触发器 trg_ai");
+        });
+
+        // 触发行为：插入源表行后，日志表应出现 AI 标记。
+        ScenarioAssert.check(driver, matrix, NAME, "fire", () -> {
+            String q = driver.quote(source);
+            driver.execute("DELETE FROM " + driver.quote(log));
+            driver.execute("INSERT INTO " + q + "(\"id\",\"val\") VALUES (1,10)");
+            String event = ScenarioAssert.queryString(driver,
+                    "SELECT \"event\" AS \"value\" FROM " + driver.quote(log) + " WHERE \"event\"='AI'");
+            ScenarioAssert.equals("AI", event, "AFTER INSERT 触发器未触发");
+        });
+
+        // 改触发方式：删除 AFTER INSERT，新建 BEFORE INSERT（写入 BI 标记）。
+        if (driver.supportsTriggerPolicy()) {
+            ScenarioAssert.check(driver, matrix, NAME, "change-policy-execute", () -> {
+                List<DBTrigger> triggers = new ArrayList<>(driver.readTriggers(source));
+                DBTrigger old = ScenarioAssert.findTrigger(triggers, "trg_ai");
+                ScenarioAssert.isTrue(old != null, "改方式前回读缺少 trg_ai");
+                if (old != null) {
+                    old.setDeleted(true);
+                }
+                triggers.add(driver.newTrigger(source, "trg_bi", "BEFORE INSERT",
+                        driver.triggerBody(log, "BI")));
+                driver.saveAlter(driver.alertParam(source, columns, List.of(), triggers,
+                        List.of(), List.of()), source);
+            });
+            ScenarioAssert.check(driver, matrix, NAME, "change-policy-behavior", () -> {
+                String q = driver.quote(source);
+                driver.execute("DELETE FROM " + driver.quote(log));
+                driver.execute("INSERT INTO " + q + "(\"id\",\"val\") VALUES (2,20)");
+                String bi = ScenarioAssert.queryString(driver,
+                        "SELECT \"event\" AS \"value\" FROM " + driver.quote(log) + " WHERE \"event\"='BI'");
+                ScenarioAssert.equals("BI", bi, "BEFORE INSERT 触发器未触发");
+                long aiCount = ScenarioAssert.queryLong(driver,
+                        "SELECT COUNT(*) AS \"value\" FROM " + driver.quote(log) + " WHERE \"event\"='AI'");
+                ScenarioAssert.equals(0L, aiCount, "旧 AFTER INSERT 触发器仍在触发");
+            });
+        } else {
+            ScenarioAssert.skip(driver, matrix, NAME, "change-policy", driver.id() + " 不支持触发方式");
+        }
+
+        // 改定义：把 trg_bi 的定义改为写入 BI2 标记。
+        ScenarioAssert.check(driver, matrix, NAME, "change-definition-execute", () -> {
+            List<DBTrigger> triggers = new ArrayList<>(driver.readTriggers(source));
+            DBTrigger old = ScenarioAssert.findTrigger(triggers, "trg_bi");
+            ScenarioAssert.isTrue(old != null, "改定义前回读缺少 trg_bi");
+            if (old != null) {
+                old.setDeleted(true);
+            }
+            triggers.add(driver.newTrigger(source, "trg_bi", "BEFORE INSERT",
+                    driver.triggerBody(log, "BI2")));
+            driver.saveAlter(driver.alertParam(source, columns, List.of(), triggers,
+                    List.of(), List.of()), source);
+        });
+        ScenarioAssert.check(driver, matrix, NAME, "change-definition-behavior", () -> {
+            String q = driver.quote(source);
+            driver.execute("DELETE FROM " + driver.quote(log));
+            driver.execute("INSERT INTO " + q + "(\"id\",\"val\") VALUES (3,30)");
+            String bi2 = ScenarioAssert.queryString(driver,
+                    "SELECT \"event\" AS \"value\" FROM " + driver.quote(log) + " WHERE \"event\"='BI2'");
+            ScenarioAssert.equals("BI2", bi2, "改定义后触发器未按新定义触发");
+        });
+
+        // 删除触发器：删除后插入不再写日志。
+        ScenarioAssert.check(driver, matrix, NAME, "drop-execute", () -> {
+            List<DBTrigger> triggers = new ArrayList<>(driver.readTriggers(source));
+            DBTrigger target = ScenarioAssert.findTrigger(triggers, "trg_bi");
+            ScenarioAssert.isTrue(target != null, "删触发器前回读缺少 trg_bi");
+            if (target != null) {
+                target.setDeleted(true);
+            }
+            driver.saveAlter(driver.alertParam(source, columns, List.of(), triggers,
+                    List.of(), List.of()), source);
+        });
+        ScenarioAssert.check(driver, matrix, NAME, "drop-behavior", () -> {
+            List<DBTrigger> loaded = driver.readTriggers(source);
+            ScenarioAssert.isTrue(ScenarioAssert.findTrigger(loaded, "trg_bi") == null,
+                    "删触发器后 trg_bi 仍存在");
+            driver.execute("DELETE FROM " + driver.quote(log));
+            driver.execute("INSERT INTO " + driver.quote(source) + "(\"id\",\"val\") VALUES (4,40)");
+            long count = ScenarioAssert.queryLong(driver,
+                    "SELECT COUNT(*) AS \"value\" FROM " + driver.quote(log));
+            ScenarioAssert.equals(0L, count, "删触发器后仍在写日志");
+        });
+    }
+}

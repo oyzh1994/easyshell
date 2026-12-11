@@ -35,8 +35,10 @@ public final class SQLiteColumnDefinitionParser {
     private static final Pattern CHECK = Pattern.compile(
             "\\bCHECK\\s*\\((.*)\\)", Pattern.CASE_INSENSITIVE);
 
+    // SQLite 允许省略 GENERATED ALWAYS，只写 AS (expr)，默认 VIRTUAL。
+    // 目录回读必须同时识别完整写法与简写，否则记录页会把生成列误判为可写普通列。
     private static final Pattern GENERATED = Pattern.compile(
-            "\\bGENERATED\\s+ALWAYS\\s+AS\\s*\\((.*)\\)\\s*(VIRTUAL|STORED)?\\s*$",
+            "(?:\\bGENERATED\\s+ALWAYS\\s+)?\\bAS\\s*\\((.*)\\)\\s*(VIRTUAL|STORED)?\\s*$",
             Pattern.CASE_INSENSITIVE);
 
     private static final Pattern TABLE_CONSTRAINT = Pattern.compile(

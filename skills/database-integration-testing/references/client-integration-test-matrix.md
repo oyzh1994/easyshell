@@ -183,10 +183,10 @@ Do not silently collapse NULL into `''`.
   DB2 will not change an indexed column while the index exists. Drop every index
   referencing the structurally changed column first, alter columns, then recreate
   unchanged indexes and changed indexes; verify all index names and the new type live.
-- Recreating an index after a DB2 type change fails with `SQLCODE=-668` and
-  `SQLSTATE 57007`, reason 7: the table is `REORG PENDING`. Generate
-  `CALL SYSPROC.ADMIN_CMD('REORG TABLE ...')` after column changes and before
-  rebuilding indexes. Execute this `CALL` with `Statement.execute`, since
+- Recreating an index after a DB2 column drop or type change fails with
+  `SQLCODE=-668` and `SQLSTATE 57007`, reason 7: the table is `REORG PENDING`.
+  Generate `CALL SYSPROC.ADMIN_CMD('REORG TABLE ...')` after column changes and
+  before rebuilding indexes. Execute this `CALL` with `Statement.execute`, since
   `executeUpdate` cannot consume its result set.
 - Insert fails with `SQLCODE=-723`, inner `SQLCODE=-746` / `SQLSTATE 57053` when
   triggers write another table: do not prepare the insert with named generated-key
