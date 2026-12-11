@@ -111,6 +111,15 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
         this.text.measurementWidthProperty().bind(this.text.maxWidthProperty());
         this.text.maxWidthProperty().bind(Bindings.max(40, this.bubble.maxWidthProperty().subtract(28)));
         this.text.maxWidthProperty().addListener((observable, oldValue, newValue) -> this.requestLayout());
+        // 富文本实际高度超过估算值时，让列表重新测量本单元格，
+        // 防止正文与 meta 溢出气泡（流式追加代码块的场景尤其明显）
+        this.text.setHeightChangeHandler(() -> {
+            if (this.getListView() instanceof LLMListView listView) {
+                listView.refreshMessageLayoutForFold(this);
+            } else {
+                this.requestLayout();
+            }
+        });
         this.text.setFoldChangeHandler(folds -> {
             Map<String, Boolean> states = new HashMap<>();
             for (EditorFold fold : folds) {
