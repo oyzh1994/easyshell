@@ -8,7 +8,7 @@ import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
 import cn.oyzh.fx.db.data.file.DBDataCsvTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataExcelTypeFileReader;
-import cn.oyzh.fx.db.data.file.DBDataJsonTypeFileReader;
+import cn.oyzh.easyshell.db.data.file.ShellDataJsonTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataTxtTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataXmlTypeFileReader;
@@ -106,7 +106,7 @@ public class SQLiteDataImportHandler extends DBDataImportHandler<String> {
             return new DBDataCsvTypeFileReader(file, this.config);
         }
         if (this.isJsonType()) {
-            return new DBDataJsonTypeFileReader(file, this.config);
+            return new ShellDataJsonTypeFileReader(file, this.config);
         }
         if (this.isXmlType()) {
             return new DBDataXmlTypeFileReader(file, this.config);

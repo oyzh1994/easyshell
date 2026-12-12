@@ -6,7 +6,6 @@ import cn.oyzh.fx.db.column.DBColumns;
 import com.alibaba.fastjson2.JSON;
 import cn.oyzh.common.util.HexUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerRecord;
 import cn.oyzh.fx.db.DBDialect;
@@ -198,7 +197,8 @@ public class ShellSqlServerDataImportHelper {
             sql.append(") VALUES (");
             for (SqlServerColumn column : insertColumns) {
                 Object val = record.getValue(column.getName());
-                if (!(val instanceof CharSequence sequence && sequence.isEmpty())) {
+                if (!(val instanceof CharSequence text && text.isEmpty()
+                        && (column.supportString() || column.supportText()))) {
                     val = DBUtil.unwrapData(val, DBDialect.SQLSERVER);
                 }
                 val = parameterized(column, val, config);

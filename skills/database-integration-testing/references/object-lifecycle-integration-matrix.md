@@ -655,3 +655,60 @@ python3 /tmp/easyshell_component_env.py DataExtremeLiveMatrixTest
 python3 /tmp/easyshell_component_env.py Db2DataWorkflowUiIntegrationTest
 # Tests run: 9, Failures: 0, Errors: 0, Skipped: 0
 ```
+
+## 18. 数据导入 / 导出极端矩阵
+
+`qa/data/DataImportExportSupport` + `DataImportExportLocalMatrixTest` +
+`DataImportExportLiveMatrixTest` 走 `ShellDataAdapters.of(client)` 的真实
+`DataExportHandler` / `DataImportHandler` 入口，不直接拼文件。
+
+场景集合：
+
+- `all-export-formats-extreme`：全部注册导出格式（sql/json/xml/csv/html/xls/xlsx/txt）。
+- `all-import-formats-roundtrip`：全部注册导入格式（json/xml/csv/txt/excel），
+  xlsx 作为 excel 导入，xls 另走单测；导出→导入→逐列回读。
+- `custom-delimiters-roundtrip`：自定义字段/记录分隔符与文本识别符。
+- `partial-columns-export-import`：只导出三列，目标表其余字段保持 NULL。
+- `multi-table-batch-export-import`：多表同时导出、批量导入。
+- `stress-csv-roundtrip` / `stress-xlsx-roundtrip`：批量行压力导入并抽样回读。
+- `import-error-stop` / `import-error-continue`：重复主键下停止与续跑语义。
+- 显式 SKIP：SQLite DECIMAL 存储为 REAL；Excel IEEE-754 双精度；
+  CSV/TXT/Excel/XML 的 NULL 与空字段语义不可区分；Oracle 将空串存为 NULL。
+
+已修复的产品缺陷：
+
+- JSON 导入默认把小数解析为 `double`，高精度 DECIMAL 丢失；新增
+  `ShellDataJsonTypeFileReader` 启用 `UseBigDecimalForFloats` /
+  `UseBigDecimalForDoubles`，10 个导入 Handler 统一接入。
+- PG/DB2/Oracle 的 `parameterized` 曾把文本转成 `\"` / `\n` 等可见转义，
+  JSON 序列化或 XML 写出后又被当作字面量，回读得到转义串或控制字符；
+  DB2/Oracle 导入侧还再次 `TextUtil.unescape`。现按格式职责拆分：文本值保持原样，
+  JSON/XML 由各自序列化器转义，CSV/TXT 由文件写入器处理分隔符。
+- 文本列的空串不能统一转成 NULL；PG/MySQL/MariaDB/DB2/Oracle/达梦导入助手已按
+  `supportString()/supportText()` 保留空串（Oracle 数据库语义仍显式 SKIP）。
+- `continueWithErrors` 下批量插入失败会回滚/丢弃整批正常行；PG、SQLServer、
+  MySQL、MariaDB、DB2、达梦改为逐行重试；DB2/Oracle 的绑定参数路径在行级捕获，
+  保证重复键只跳过坏行。
+- 达梦导入助手不再对文本做二次 `TextUtil.escape`。
+
+测试夹具要点：
+
+- 复杂表包含命名主键、CHECK、整数索引、文本/高精度数值/时间/NULL 字段。
+  索引用定长整数列，避免 MySQL/MariaDB utf8mb4 长文本前缀超限和 DB2 索引键长度限制。
+- XML 1.0 会把 CR/CRLF 规范化为 LF，断言需按文本语义比较。
+- 重复主键 CSV 必须与导入配置的字段分隔符一致，DATE 值使用完整
+  `yyyy-MM-dd HH:mm:ss` 格式，否则先失败在解析阶段而无法覆盖续跑语义。
+
+最终定向命令与结果：
+
+```bash
+mvn -o -Dtest=DataImportExportLocalMatrixTest test
+# H2: TOTAL: 22 PASS, 0 FAIL, 2 SKIP
+# SQLite: TOTAL: 22 PASS, 0 FAIL, 3 SKIP
+
+python3 /tmp/easyshell_component_env.py \
+  'DataImportExportLiveMatrixTest#postgresqlImportExport,...,DataImportExportLiveMatrixTest#damengImportExport'
+# PG/SQLServer/MySQL/MariaDB/DB2/达梦: 各 22 PASS, 0 FAIL, 2 SKIP
+# Oracle: 22 PASS, 0 FAIL, 3 SKIP
+# 联合 7 tests / 0 failures / 0 errors
+```

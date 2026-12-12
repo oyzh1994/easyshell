@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.data.dameng.file;
 
 import cn.oyzh.common.date.DateUtil;
-import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.dameng.object.DamengColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.dameng.object.DamengRecord;
@@ -42,7 +41,7 @@ public class ShellDamengDataImportHelper {
         if (value == null) {
             return null;
         }
-        if (value.toString().isEmpty()) {
+        if (value.toString().isEmpty() && !column.supportString() && !column.supportText()) {
             return null;
         }
         if (column.isDateType()) {
@@ -61,7 +60,8 @@ public class ShellDamengDataImportHelper {
             }
         }
         if (column.supportString()) {
-            return TextUtil.escape(value.toString());
+            // 导出端 JSON/CSV/TXT 均写入原始文本，这里再转义会把 \n、\" 等字面量写进库。
+            return value.toString();
         }
         return value;
     }
@@ -99,7 +99,10 @@ public class ShellDamengDataImportHelper {
                     sql.append(complexLiteral).append(", ");
                     continue;
                 }
-                val = DBUtil.unwrapData(val, DBDialect.DAMENG);
+                if (!(val instanceof CharSequence text && text.isEmpty()
+                        && (column.supportString() || column.supportText()))) {
+                    val = DBUtil.unwrapData(val, DBDialect.DAMENG);
+                }
                 val = parameterized(column, val, config);
                 sql.append(DBUtil.wrapData(val, DBDialect.DAMENG)).append(", ");
             }

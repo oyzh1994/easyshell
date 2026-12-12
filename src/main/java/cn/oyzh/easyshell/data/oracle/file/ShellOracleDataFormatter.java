@@ -104,7 +104,8 @@ public class ShellOracleDataFormatter extends ShellDBDataFormatter {
         //            return value.toString();
         //        }
         if (column.supportString()) {
-            return TextUtil.escape((String) value);
+            // CSV/TXT/JSON/XML/Excel 的文件格式各自负责转义，值模式不能再写入可见转义序列。
+            return value.toString();
         }
         if (column.supportInteger() || column.supportDigits()) {
             return value;

@@ -129,6 +129,13 @@ public abstract class ShellDBDataFormatter {
      * @return 处理后的值
      */
     public Object jsonRawValue(DBColumn column, Object value, DBDataExportConfig config) {
+        // parameterized 面向 CSV/TXT/XML 等文本格式，会把 " / \n / \t 转成可见转义序列，
+        // 且不再转义原始反斜杠；对 JSON 来说这既会双重转义，也无法可靠反解
+        // （原始 \f 与换页符格式化后都是 \f）。JSON 字符串交回原始值，由 JSON 序列化器转义；
+        // 日期、布尔、二进制等非文本值仍走 parameterized 做方言格式归一化。
+        if (value instanceof CharSequence text) {
+            return text.toString();
+        }
         return this.parameterized(column, value, config);
     }
 
@@ -141,6 +148,11 @@ public abstract class ShellDBDataFormatter {
      * @return 处理后的值
      */
     public Object xmlValue(DBColumn column, Object value, DBDataExportConfig config) {
+        // 与 JSON 同理：XML 写入器会按 XML 规则转义 & < > " '，
+        // 不能再按 CSV/TXT 口径把文本转成 \" / \n 等可见转义，否则导入端只能拿到字面量。
+        if (value instanceof CharSequence text) {
+            return text.toString();
+        }
         return this.parameterized(column, value, config);
     }
 

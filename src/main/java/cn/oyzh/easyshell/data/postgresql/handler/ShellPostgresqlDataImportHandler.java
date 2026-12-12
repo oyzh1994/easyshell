@@ -14,7 +14,7 @@ import cn.oyzh.easyshell.postgresql.object.PostgresqlRecord;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
 import cn.oyzh.fx.db.data.file.DBDataCsvTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataExcelTypeFileReader;
-import cn.oyzh.fx.db.data.file.DBDataJsonTypeFileReader;
+import cn.oyzh.easyshell.db.data.file.ShellDataJsonTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataTxtTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataXmlTypeFileReader;
@@ -167,7 +167,7 @@ public class ShellPostgresqlDataImportHandler extends DBDataImportHandler<String
             return new DBDataCsvTypeFileReader(file, this.config);
         }
         if (this.isJsonType()) {
-            return new DBDataJsonTypeFileReader(file, this.config);
+            return new ShellDataJsonTypeFileReader(file, this.config);
         }
         if (this.isXmlType()) {
             return new DBDataXmlTypeFileReader(file, this.config);
@@ -235,8 +235,29 @@ public class ShellPostgresqlDataImportHandler extends DBDataImportHandler<String
             int result = this.dbClient.insertBatch(this.dbName, this.schema, list, parallel);
             this.processedIncr(result);
         } catch (Exception ex) {
-            this.processedDecr(list.size());
-            throw ex;
+            if (!this.isContinueWithErrors()) {
+                this.processedDecr(list.size());
+                throw ex;
+            }
+            // 批量插入是单事务，任意一行失败会回滚整批；续跑模式下改为逐行重试，
+            // 否则一条重复键会让它前后的正常行一起丢失。
+            try {
+                this.handleFailure(ex, true);
+            } catch (Exception ignored) {
+                // continueWithErrors=true 时 handleFailure 不会重新抛出
+            }
+            for (String sql : list) {
+                try {
+                    int result = this.dbClient.insertBatch(this.dbName, this.schema, List.of(sql), false);
+                    this.processedIncr(result);
+                } catch (Exception rowEx) {
+                    try {
+                        this.handleFailure(rowEx, true);
+                    } catch (Exception ignored) {
+                        // 同上
+                    }
+                }
+            }
         }
     }
 

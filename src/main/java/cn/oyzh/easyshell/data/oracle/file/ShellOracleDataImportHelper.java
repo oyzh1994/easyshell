@@ -52,7 +52,7 @@ public class ShellOracleDataImportHelper {
         if (value == null) {
             return null;
         }
-        if (value.toString().isEmpty()) {
+        if (value.toString().isEmpty() && !column.supportString() && !column.supportText()) {
             return null;
         }
         if (column.isObjectType() || column.isCollectionType()) {
@@ -138,7 +138,8 @@ public class ShellOracleDataImportHelper {
             return "HEXTORAW('" + HexUtil.encodeHexStr(bytes, false) + "')";
         }
         if (column.supportString()) {
-            return DBUtil.wrapString(TextUtil.unescape(value.toString()), DBDialect.ORACLE);
+            // 导出端不再写入 \n / \" 等可见转义，这里不能再反转义，否则会破坏原始反斜杠。
+            return DBUtil.wrapString(value.toString(), DBDialect.ORACLE);
         }
         if (value instanceof CharSequence sequence) {
             return DBUtil.wrapString(sequence.toString(), DBDialect.ORACLE);
@@ -313,7 +314,10 @@ public class ShellOracleDataImportHelper {
             sql.append(") VALUES (");
             for (OracleColumn column : columnList) {
                 Object val = record.getValue(column.getName());
-                val = DBUtil.unwrapData(val, DBDialect.ORACLE);
+                if (!(val instanceof CharSequence text && text.isEmpty()
+                        && (column.supportString() || column.supportText()))) {
+                    val = DBUtil.unwrapData(val, DBDialect.ORACLE);
+                }
                 val = parameterized(column, val, config);
                 sql.append(val == null ? "NULL" : val).append(", ");
             }

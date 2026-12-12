@@ -230,7 +230,8 @@ public class ShellDb2DataImportHelper {
             return "HEXTORAW('" + HexUtil.encodeHexStr(bytes, false) + "')";
         }
         if (column.supportString()) {
-            return DBUtil.wrapString(TextUtil.unescape(value.toString()), DBDialect.DB2);
+            // 导出端不再写入 \n / \" 等可见转义，这里不能再反转义，否则会破坏原始反斜杠。
+            return DBUtil.wrapString(value.toString(), DBDialect.DB2);
         }
         if (value instanceof CharSequence sequence) {
             return DBUtil.wrapString(sequence.toString(), DBDialect.DB2);
@@ -405,7 +406,10 @@ public class ShellDb2DataImportHelper {
             sql.append(") VALUES (");
             for (Db2Column column : columnList) {
                 Object val = record.getValue(column.getName());
-                val = DBUtil.unwrapData(val, DBDialect.DB2);
+                if (!(val instanceof CharSequence text && text.isEmpty()
+                        && (column.supportString() || column.supportText()))) {
+                    val = DBUtil.unwrapData(val, DBDialect.DB2);
+                }
                 val = parameterized(column, val, config);
                 sql.append(val == null ? "NULL" : val).append(", ");
             }

@@ -28,6 +28,13 @@ only through direct JDBC. Treat a skipped live test as unverified.
   not proof. Include hostile payloads (quotes, delimiters, BOM, CRLF, control
   characters, Unicode, long text, exact numbers) and assert that unsupported
   capabilities become explicit SKIPs.
+- Import/export equivalence must likewise be proved by export → import through the
+  real `DataExportHandler` / `DataImportHandler` → read every column back from a
+  real database. Cover every registered format, both xls and xlsx through the
+  excel channel, custom delimiters, partial-column exports, multi-file batches,
+  and stress row counts. Structured formats (JSON) must preserve exact decimal
+  values and literal backslashes; text formats may normalize CR and cannot
+  distinguish NULL from empty, so encode those limits as explicit SKIPs.
 - Every defect fix must update this skill. Add the reusable failure mode, invariant,
   or verification step to the relevant reference before reporting the fix complete.
 - Every `xxSelectParam` entry must honor its parameter semantics: a non-empty name field
