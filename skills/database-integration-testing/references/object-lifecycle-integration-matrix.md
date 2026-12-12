@@ -867,3 +867,61 @@ QueryIndexRefreshArchitectureTest,PostgresqlQueryIndexRefreshIntegrationTest'
 方言夹具要点：DB2 不支持 `DROP ... IF EXISTS`（清理需忽略异常）；SQLServer 双引号内不能放
 中文+空格标识符；MySQL/MariaDB 建表用反引号；分层方言补全作用域键为「库.模式」，须由
 `DataAdapter.scopeName` 生成，读取 `getTables(connectId, scope)` 用同一键。
+
+## §22 数据库 / 模式生命周期与能力差异矩阵 (2026-12-13)
+
+不同产品对「库」与「模式」的支持范围差异极大，不能一刀切。以真实 `DBClient` 契约入口
+（`createDatabase/alterDatabase/dropDatabase/createSchema/alterSchema/dropSchema` +
+`selectDatabases/selectSchemas` 回读）狠测，能力差异由 `ScopeCapability` 显式建模，
+不支持的操作显式 SKIP 以区分「产品缺陷」与「数据库能力限制」。
+
+### 能力矩阵（scopeLevel 决定库/模式关系）
+
+| 方言 | scopeLevel | 库 CRUD | 库改名 | 模式 CRUD | 模式改名 | 删含对象模式 |
+|---|---|---|---|---|---|---|
+| PostgreSQL | SCHEMA(库+模式连接) | 全支持 | ✓ | 全支持 | ✓ RENAME | CASCADE |
+| SQLServer | SCHEMA(库连接) | 全支持 | ✓ | create/drop | ✗(TRANSFER 破坏引用) | RESTRICT |
+| MySQL | DATABASE | 全支持 | ✗(alter 改 charset) | =库别名 | ✗ | =dropDatabase |
+| MariaDB | DATABASE | 全支持 | ✗(alter 改 charset) | 无 | 无 | 无 |
+| Oracle | SCHEMA | 不可 drop | — | =USER(需口令) | ✗(仅改口令) | DROP USER CASCADE |
+| DB2 | SCHEMA | 明确抛异常 | — | create/drop | ✗(告警返回) | RESTRICT |
+| 达梦 | SCHEMA | 明确抛异常 | — | create/drop | ✗(抛异常) | CASCADE |
+| H2 | SCHEMA(单库文件) | 不可 drop | — | create/drop | ✓ RENAME | CASCADE |
+| SQLite | DATABASE | 只读 | — | 无 | 无 | 无 |
+
+### 场景（每方言按能力取子集）
+
+- db/sch-create-read：create 后目录回读可见。
+- db/sch-alter-rename：改名后新名可见、旧名消失（仅 rename 能力方言）。
+- db/sch-drop：drop 后目录回读消失。
+- db/sch-special-name：中文名创建/回读/删除，检验 `DBUtil.wrap` 各方言 quoting。
+- db/sch-spaced-name：带空格名，检验引号包裹（SQLServer 双引号内空格名有兼容问题，需用 `[]`）。
+- db/sch-duplicate-create：重复创建应抛异常；达梦 CREATE SCHEMA 幂等，退化为「目录仅一个同名对象」。
+- db/sch-drop-absent：删除不存在对象不产生目录残留。
+- db/sch-drop-with-objects：CASCADE 方言删含对象模式应成功且对象消失；RESTRICT 方言（DB2/SQLServer）应拒绝。
+- db/sch-rename-recycle：改名后原名可重建；SQLServer 因物理 .mdf 文件名不随改名改变，原名不可立即重建（引擎行为，非缺陷，SKIP）。
+- db/sch-create-drop-repeat：连续 3 轮创建-删除无残留。
+
+### 关键夹具要点（非产品缺陷，避免误判）
+
+- PG 模式名不能以 `pg_` 开头（系统保留前缀），测试 tag 用 `qpg`。
+- MySQL/MariaDB 的 `alterDatabase` 改 charset/collation 而非改名，`renameDatabase` 能力必须为 false。
+- Oracle 的 `selectSchemas(null)` 会用连接里的 database(FREEPDB1) 当 schema → ORA-01435；
+  回读传有效用户名（SYSTEM）；`createSchema` 必须给口令；建表 SQL 用 `(null, null, sql)` 避免切 CURRENT_SCHEMA。
+- DB2/达梦的 `createSchema/dropSchema` 走 `connection()`（当前库），建表 SQL 用 `(null, null, sql)`。
+- 「能否在模式内建对象」必须是无副作用的纯能力探测（`supportsSchemaObjects`），
+  不要在场景条件里调用 `createTableInSchema`（会重复建表导致失败）。
+- 达梦/Oracle 模式内表存在性用 `count(SELECT ... ALL_TABLES/INFORMATION_SCHEMA ...)`，OWNER 比较用 UPPER。
+
+最终定向命令与结果：
+
+```bash
+mvn -o -Dtest=ScopeLifecycleLocalMatrixTest test       # H2 10/0/9, SQLite 0/0/19(只读 SKIP)
+python3 /tmp/easyshell_component_env.py 'ScopeLifecycleLocalMatrixTest,ScopeLifecycleLiveMatrixTest'
+# 真库 PG 19/0/0, SQLServer 16/0/3, MySQL/MariaDB/DB2/Oracle/达梦 各 7-8 PASS, 全部 0 FAIL
+# 联合 9 tests / 0 failures / 0 errors, BUILD SUCCESS
+```
+
+反向验证：临时注释 PG `createSchema` 内的 `statement.execute(sql)`，`mvn clean` 后单跑
+`python3 /tmp/easyshell_component_env.py 'ScopeLifecycleLiveMatrixTest#postgresqlLifecycle'`
+应精确失败于 `sch-create-read`（目录不含新建模式）。恢复源码后重新全绿。

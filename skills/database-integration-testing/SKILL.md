@@ -57,6 +57,18 @@ only through direct JDBC. Treat a skipped live test as unverified.
   layered dialect's `refreshIndex` must invalidate the other scopes so reactivating
   them re-loads instead of serving a stale index (object "not appearing"). Guard this
   with a source assertion across all seven layered dialects and a live two-schema test.
+- Database/schema lifecycle coverage must model each product's support range explicitly
+  (scopeLevel: DATABASE vs SCHEMA; which of create/alter/rename/drop are real vs empty/throw).
+  Drive real `DBClient` create/alter/drop + catalog readback through a capability model, and
+  explicitly SKIP unsupported operations rather than silently skipping. Cover create/read,
+  rename, drop, Chinese/spaced identifiers, duplicate create, drop-with-objects (CASCADE vs
+  RESTRICT), drop-absent and repeated create/drop. Mind engine limits that are not defects:
+  PostgreSQL reserves the `pg_` schema prefix; MySQL/MariaDB `alterDatabase` changes charset
+  (not rename); SQL Server database rename leaves the physical `.mdf` name so the original
+  name cannot be immediately reused; Oracle `createSchema` needs a password and treats
+  database-as-schema as ORA-01435. A "can create object in schema" probe must be side-effect
+  free. Reverse-verify by disabling one dialect's create and confirming the readback scenario
+  fails after `mvn clean`.
 - Every defect fix must update this skill. Add the reusable failure mode, invariant,
   or verification step to the relevant reference before reporting the fix complete.
 - Every `xxSelectParam` entry must honor its parameter semantics: a non-empty name field
