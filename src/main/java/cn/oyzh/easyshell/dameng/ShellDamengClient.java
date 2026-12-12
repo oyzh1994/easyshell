@@ -2486,6 +2486,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     @Override
     public void createSequence(DBSequenceCreateParam<?> param) {
         try {
+            ShellSequenceUtil.validateSequence((DBSequence) param.getSequence());
             String sql = DamengSequenceCreateSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
             Statement statement = this.connection(null, param.getSchema()).createStatement();
@@ -2501,17 +2502,23 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     public void alertSequence(DBSequenceAlertParam<?> param) {
         Connection connection = null;
         try {
-            String sql = DamengSequenceAlertSqlGenerator.generateSqlSingle(param);
+            ShellSequenceUtil.validateSequence((DBSequence) param.getSequence());
+            List<String> sqlList = DamengSequenceAlertSqlGenerator.generateSql(param);
             // 无变化
-            if (StringUtil.isBlank(sql)) {
+            if (CollectionUtil.isEmpty(sqlList)) {
                 return;
             }
             String schema = param.getSchema();
             connection = this.connection(null, schema);
             connection.setAutoCommit(false);
             Statement statement = connection.createStatement();
-            this.printSql(sql);
-            statement.executeUpdate(sql);
+            for (String sql : sqlList) {
+                if (StringUtil.isBlank(sql)) {
+                    continue;
+                }
+                this.printSql(sql);
+                statement.executeUpdate(sql);
+            }
             connection.commit();
             IOUtil.close(statement);
         } catch (Exception ex) {

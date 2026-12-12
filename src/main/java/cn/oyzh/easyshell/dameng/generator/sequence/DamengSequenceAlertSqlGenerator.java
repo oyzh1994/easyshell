@@ -1,13 +1,14 @@
 package cn.oyzh.easyshell.dameng.generator.sequence;
 
-import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.object.DamengSequence;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBSequenceAlertParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
+import java.math.BigInteger;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 达梦修改序列SQL生成器
@@ -28,38 +29,68 @@ public class DamengSequenceAlertSqlGenerator extends DBSqlGenerator {
      */
     private void _generate(DBSequenceAlertParam<?> param) {
         DamengSequence sequence = (DamengSequence) param.getSequence();
-        this.sqlBuilder.append("ALTER SEQUENCE ");
-        this.sqlBuilder.append(DBUtil.wrap(sequence.getSchema(), sequence.getName(), this.getDialect()));
-        int len = this.sqlBuilder.length();
-        // 参数
+        DamengSequence original = param.originalSequence();
+        String prefix = "ALTER SEQUENCE "
+                + DBUtil.wrap(sequence.getSchema(), sequence.getName(), this.getDialect());
+        BigInteger current = sequence.getCurrentVal();
+        boolean currentChanged = current != null
+                && (original == null || !Objects.equals(current, original.getCurrentVal()));
+        boolean minChanged = sequence.getMinVal() != null
+                && (original == null || !Objects.equals(sequence.getMinVal(), original.getMinVal()));
+        boolean maxChanged = sequence.getMaxVal() != null
+                && (original == null || !Objects.equals(sequence.getMaxVal(), original.getMaxVal()));
+        boolean rangeChanged = minChanged || maxChanged;
+        // 达梦用内部已发放值（不是目录 LAST_NUMBER）校验 MIN/MAX。CYCLE/CACHE 后
+        // 内部值可能低于 LAST_NUMBER，因此同时改当前值与范围时先取消边界，
+        // 再安全落 CURRENT VALUE，最后应用最终范围。
+        if (currentChanged && sequence.getMinVal() != null && sequence.getMaxVal() != null
+                && !inRange(current, sequence.getMinVal(), sequence.getMaxVal())) {
+            throw new IllegalArgumentException(
+                    "Sequence current value must be between min and max: " + current);
+        }
+        if (currentChanged && rangeChanged && original != null) {
+            this.sqlList.add(prefix + " NOMINVALUE NOMAXVALUE");
+            this.sqlList.add(prefix + " CURRENT VALUE " + current);
+        }
+        StringBuilder main = new StringBuilder(prefix);
         if (sequence.getIncrementBy() != null) {
-            this.sqlBuilder.append(" INCREMENT BY ").append(sequence.getIncrementBy());
+            main.append(" INCREMENT BY ").append(sequence.getIncrementBy());
+        }
+        if (currentChanged && (original == null || !rangeChanged)) {
+            main.append(" CURRENT VALUE ").append(current);
         }
         if (sequence.getMaxVal() != null) {
-            this.sqlBuilder.append(" MAXVALUE ").append(sequence.getMaxVal());
+            main.append(" MAXVALUE ").append(sequence.getMaxVal());
         }
         if (sequence.getMinVal() != null) {
-            this.sqlBuilder.append(" MINVALUE ").append(sequence.getMinVal());
-        }
-        if (sequence.getCurrentVal() != null) {
-            this.sqlBuilder.append(" CURRENT VALUE ").append(sequence.getCurrentVal());
+            main.append(" MINVALUE ").append(sequence.getMinVal());
         }
         if (sequence.getCacheSize() != null) {
-            this.sqlBuilder.append(" CACHE ").append(sequence.getCacheSize());
+            main.append(" CACHE ").append(sequence.getCacheSize());
         }
         if (sequence.isOrder()) {
-            this.sqlBuilder.append(" ORDER ");
+            main.append(" ORDER ");
         } else {
-            this.sqlBuilder.append(" NOORDER ");
+            main.append(" NOORDER ");
         }
         if (sequence.isCycle()) {
-            this.sqlBuilder.append(" CYCLE ");
+            main.append(" CYCLE ");
         } else {
-            this.sqlBuilder.append(" NOCYCLE ");
+            main.append(" NOCYCLE ");
         }
-        if (len == this.sqlBuilder.length()) {
-            StringUtil.clear(this.sqlBuilder);
+        if (main.length() != prefix.length()) {
+            this.sqlList.add(main.toString());
         }
+        // 无 original 的设计页预览：最终范围与当前值同在一条 ALTER，
+        // 值已校验落在范围内，不会触发旧值校验。
+    }
+
+    private static boolean inRange(BigInteger value, BigInteger min, BigInteger max) {
+        if (value == null) {
+            return true;
+        }
+        return (min == null || value.compareTo(min) >= 0)
+                && (max == null || value.compareTo(max) <= 0);
     }
 
     /**

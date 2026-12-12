@@ -5,9 +5,11 @@ import cn.oyzh.easyshell.postgresql.object.PostgresqlSequence;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.param.DBSequenceAlertParam;
+import cn.oyzh.fx.db.sequence.DBSequence;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * PostgreSQL修改序列SQL生成器
@@ -34,6 +36,15 @@ public class PostgresqlSequenceAlertSqlGenerator extends DBSqlGenerator {
         // 参数
         if (sequence.getIncrementBy() != null) {
             this.sqlBuilder.append(" INCREMENT BY ").append(sequence.getIncrementBy());
+        }
+        // PostgreSQL 同时校验 START VALUE；只改 MINVALUE/MAXVALUE 时旧 START 可能落到新范围外，
+        // 必须把目标当前值一并写成 START WITH，否则 ALTER 会被服务端拒绝。
+        DBSequence original = param.originalSequence();
+        boolean rangeChanged = original != null
+                && (!Objects.equals(original.getMinVal(), sequence.getMinVal())
+                || !Objects.equals(original.getMaxVal(), sequence.getMaxVal()));
+        if (rangeChanged && sequence.getCurrentVal() != null) {
+            this.sqlBuilder.append(" START WITH ").append(sequence.getCurrentVal());
         }
         // PostgreSQL中min/max为0或空时使用默认值
         if (sequence.getMinVal() != null) {

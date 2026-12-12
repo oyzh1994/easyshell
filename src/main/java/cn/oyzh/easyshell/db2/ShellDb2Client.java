@@ -3749,6 +3749,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     @Override
     public void createSequence(DBSequenceCreateParam<?> param) {
         try {
+            ShellSequenceUtil.validateSequence((DBSequence) param.getSequence());
             String sql = Db2SequenceCreateSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
             Statement statement = this.connection(null, param.getSchema()).createStatement();
@@ -3762,6 +3763,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 
     @Override
     public void alertSequence(DBSequenceAlertParam<?> param) {
+        ShellSequenceUtil.validateSequence((DBSequence) param.getSequence());
         DBSequenceAlertParam<Db2Sequence> p = new DBSequenceAlertParam<>(param.getDbName(), param.getSchema());
         p.setSequence((Db2Sequence) param.getSequence());
         if (p.getSequenceName() != null) {

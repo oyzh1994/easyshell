@@ -55,10 +55,15 @@ public final class H2SequenceSqlGenerator {
         int optionStart = sql.length();
         BigInteger currentValue = original == null ? null : original.getCurrentVal();
         boolean restart = original == null || !Objects.equals(currentValue, sequence.getCurrentVal());
+        // H2 同时校验 BASE_VALUE 和 START_VALUE：只改 MINVALUE/MAXVALUE 时，
+        // 旧的 START_VALUE 可能落到新范围之外，必须一并 START WITH 当前目标值。
+        boolean rangeChanged = original != null
+                && (!Objects.equals(original.getMinVal(), sequence.getMinVal())
+                || !Objects.equals(original.getMaxVal(), sequence.getMaxVal()));
         boolean updateStart = original != null
                 && sequence.getCurrentVal() != null
-                && !inRange(original.getCurrentVal(),
-                sequence.getMinVal(), sequence.getMaxVal());
+                && (rangeChanged || !inRange(original.getCurrentVal(),
+                sequence.getMinVal(), sequence.getMaxVal()));
         appendOptions(sql, sequence, false, updateStart, restart);
         if (sql.length() == optionStart) {
             return scripts;

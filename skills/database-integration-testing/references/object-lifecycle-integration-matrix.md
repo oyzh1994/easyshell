@@ -507,3 +507,53 @@ RenameRebuildSafetyTest,DBClientScopeArchitectureTest,
 SqlServerSchemaScopeArchitectureTest,ShellSqliteBrokenViewNavigationTest,
 ShellSqliteViewColumnsRefreshTest,ShellDBViewDesignUiTest,
 H2ComplexTableIntegrationTest` = **88 tests, 0 failures, 0 errors**.
+
+## 16. Sequence definition and parameter deep matrix (2026-12-12)
+
+`SequenceParamLocalTest` and `SequenceParamLiveMatrixTest` enumerate every editable
+field of `ShellDBSequenceDesignTabController` (`minVal`, `maxVal`, `currentVal`,
+`incrementBy`, `cacheSize`, `cycle`, `order`; there is no data-type field in
+`DBSequence`) and verify both catalog read-back and real `NEXTVAL` behavior.
+
+The contract for each parameter change is:
+
+- catalog must reflect the new value;
+- the next real value must prove the parameter took effect (increment, range
+  restart, cycle wrap, cache/order where observable);
+- invalid combinations (`MINVALUE > MAXVALUE`, `INCREMENT BY 0`, Dameng current
+  outside the target range) must be rejected before any DDL;
+- after rejection the old sequence must still exist, keep its parameters, and
+  still produce values;
+- preview SQL for all dialect generators must contain the edited tokens, not just
+  a catalog echo.
+
+| Matrix | Baseline |
+| --- | --- |
+| `SequenceParamLocalTest` (H2/SQLite) | 13 PASS / 0 FAIL / 13 SKIP. SQLite has no sequence object and skips every scenario explicitly; H2 covers full create, alter increment/range/cache/cycle/restart, negative increment, invalid range/increment/cache, preview tokens, and Dameng SQL-order regressions. |
+| `SequenceParamLiveMatrixTest` — PostgreSQL | 8 PASS / 0 FAIL / 1 SKIP (ORDER unsupported). |
+| `SequenceParamLiveMatrixTest` — SQL Server | 8 PASS / 0 FAIL / 1 SKIP (ORDER unsupported). |
+| `SequenceParamLiveMatrixTest` — DB2 | 9 PASS / 0 FAIL / 0 SKIP. Catalog `NO CACHE` reads back as 1. |
+| `SequenceParamLiveMatrixTest` — Oracle | 9 PASS / 0 FAIL / 0 SKIP. |
+| `SequenceParamLiveMatrixTest` — Dameng | 9 PASS / 0 FAIL / 2 SKIP. CYCLE wraps by cache block and `LAST_NUMBER` is a cache-block end, so exact-boundary assertions are explicit SKIPs. |
+
+Five real product issues were found and fixed:
+
+- H2 `H2SequenceSqlGenerator.alter(...)` now emits `START WITH` when MIN/MAX
+  changes or the current value falls outside the new range; H2 validates
+  `START_VALUE` together with `BASE_VALUE`.
+- PostgreSQL `PostgresqlSequenceAlertSqlGenerator` now emits `START WITH` when
+  the range changes, avoiding `START value (1) cannot be less than MINVALUE (10)`.
+- DB2 accepts and persists `INCREMENT BY 0`. `ShellDb2Client.createSequence/alertSequence`
+  now call `ShellSequenceUtil.validateSequence(...)` up front.
+- Dameng `ALTER SEQUENCE` validates MIN/MAX against the internally issued value,
+  which can be below `LAST_NUMBER` after CYCLE/CACHE. The generator now splits a
+  combined current+range edit into `NOMINVALUE NOMAXVALUE` → `CURRENT VALUE` →
+  final range, and `ShellDamengClient.alertSequence(...)` executes the SQL list.
+- Dameng also validates sequence inputs up front so an out-of-range restart is
+  rejected before DDL, and its SQL-order regression is pinned by local assertions.
+
+Final combined focused regression (new sequence matrices, existing sequence
+lifecycle matrices, generator and affected dialect contracts):
+`SequenceParamLocalTest,SequenceParamLiveMatrixTest,SequenceLifecycleMatrixTest,
+SequenceLiveMatrixTest,SequenceBigIntegerTest,PostgresqlSequenceCurrentValueIntegrationTest,
+Db2DdlSyntaxTest` = **45 tests, 0 failures, 0 errors**.

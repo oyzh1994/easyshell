@@ -197,6 +197,9 @@ only through direct JDBC. Treat a skipped live test as unverified.
    to views, triggers, indexes, or types, also follow §15: inject an invalid
    definition, assert it is rejected, assert the old object is still present and
    usable, then retry with a valid definition. Catalog text alone is not proof.
+   For sequence parameter edits, also follow §16: assert both catalog read-back and a
+   real `NEXTVAL` probe for min/max/current/increment/cache/cycle/order, reject invalid
+   combinations before DDL, and keep capability gaps as explicit SKIPs.
 8. For H2/SQLite and other file-based dialects, run the same live assertions against a
    temporary database file: the behaviour must not be inferred from another dialect. See
    the file-database section of
