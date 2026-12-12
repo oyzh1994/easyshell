@@ -2,11 +2,14 @@ package cn.oyzh.easyshell.ui.sqlite;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.easyshell.qa.driver.SqliteDriver;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTab;
 import cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTabPane;
 import cn.oyzh.easyshell.trees.sqlite.ShellSqliteTreeView;
 import javafx.application.Platform;
+import org.junit.After;
+import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
@@ -33,6 +36,20 @@ public class ShellSqliteBrokenViewNavigationTest {
     static {
         // 测试进程不会走应用启动流程，需要手动注册 JDBC Provider
         cn.oyzh.easyshell.driver.ShellJdbcDriverContext.initialize();
+    }
+
+    private AutoCloseable provider;
+
+    @Before
+    public void installProvider() throws Exception {
+        this.provider = SqliteDriver.useTestProvider();
+    }
+
+    @After
+    public void restoreProvider() throws Exception {
+        if (this.provider != null) {
+            this.provider.close();
+        }
     }
 
     /**

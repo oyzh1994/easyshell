@@ -141,6 +141,25 @@ public class ViewLifecycleMatrixTest {
                     "改视图定义后新行不可见");
         });
 
+        ScenarioAssert.check(d, matrix, "view-invalid-definition-keeps-old", "错误定义被拒绝且旧视图仍可查询", () -> {
+            // SQLite 允许视图引用不存在的表，必须用语法错误定义才能在 CREATE 阶段被拒绝。
+            String invalid = "SELECT \"ID\", \"NAME\" FROM \"QA_VIEW_BASE\" WHERE";
+            boolean rejected = false;
+            try {
+                this.alterFromDesignUnchecked(CREATED, invalid);
+            } catch (Throwable expected) {
+                rejected = true;
+            }
+            assertTrue("错误视图定义不应保存成功", rejected);
+            assertTrue("错误定义后旧视图丢失", this.viewExists(d, CREATED));
+            ScenarioAssert.equals(1L, count(d, CREATED), "错误定义后旧视图行数变化");
+        });
+
+        ScenarioAssert.check(d, matrix, "view-retry-valid-definition", "错误定义后仍可正常修改视图", () -> {
+            this.alterFromDesignUnchecked(CREATED, ALTERED_DEFINITION);
+            ScenarioAssert.equals(1L, count(d, CREATED), "重试修改后视图行数变化");
+        });
+
         ScenarioAssert.check(d, matrix, "view-rename", "树节点重命名视图后查询正常", () -> {
             ViewHandle handle = this.viewHandle(CREATED, RENAMED);
             runOnFx(() -> {

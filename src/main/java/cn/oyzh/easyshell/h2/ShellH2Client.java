@@ -1644,7 +1644,26 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
 
     @Override
     public void alertView(DBViewAlertParam<?> param) {
-        this.executeSqlSimple(null, this.schema(), H2ViewAlertSqlGenerator.generateSqlSingle(param));
+        String scope = StringUtil.blankToDefault(param.getView().getSchema(), param.getView().getDbName());
+        String originalName = StringUtil.blankToDefault(
+                param.getView().originalName(), param.getView().getName());
+        H2View existing = this.selectView(this.viewParam(null, scope, originalName));
+        String restoreDefinition = existing == null
+                ? param.getView().originalDefinition() : existing.getDefinition();
+        try {
+            this.executeSqlSimple(null, this.schema(), H2ViewAlertSqlGenerator.generateSqlSingle(param));
+        } catch (Exception ex) {
+            // H2 的 DROP VIEW 会隐式提交，新定义失败时旧视图不会自动回来，必须显式恢复。
+            if (StringUtil.isNotBlank(restoreDefinition)) {
+                try {
+                    this.executeSqlSimple(null, this.schema(), H2ViewCreateSqlGenerator.createView(
+                            scope, originalName, restoreDefinition));
+                } catch (Exception restoreEx) {
+                    ex.addSuppressed(restoreEx);
+                }
+            }
+            throw ex instanceof ShellException shell ? shell : new ShellException(ex);
+        }
     }
 
     @Override

@@ -111,6 +111,32 @@ public class IndexLifecycleMatrixTest {
                     this.indexDefinition(after).contains("QTY"));
         });
 
+        ScenarioAssert.check(d, matrix, "index-invalid-definition-keeps-old", "错误定义被拒绝且旧索引仍存在", () -> {
+            DBIndex before = this.findIndex(d, CREATED);
+            assertTrue("改索引前索引不存在", before != null);
+            String invalid = "CREATE INDEX \"" + CREATED + "\" ON \"QA_INDEX_MISSING_BASE\" (\"NAME\")";
+            boolean rejected = false;
+            try {
+                d.client().rebuildIndex(before, CREATED, invalid);
+            } catch (Throwable expected) {
+                rejected = true;
+            }
+            assertTrue("错误索引定义不应保存成功", rejected);
+            DBIndex after = this.findIndex(d, CREATED);
+            assertTrue("错误定义后旧索引丢失", after != null);
+            assertTrue("旧索引列定义未保留: " + this.indexDefinition(after),
+                    this.indexDefinition(after).contains("QTY"));
+        });
+
+        ScenarioAssert.check(d, matrix, "index-retry-valid-definition", "错误定义后仍可正常重建索引", () -> {
+            DBIndex before = this.findIndex(d, CREATED);
+            assertTrue("重试重建前索引不存在", before != null);
+            d.client().rebuildIndex(before, CREATED, DEF_ALTERED);
+            DBIndex after = this.findIndex(d, CREATED);
+            assertTrue("重试重建后索引丢失", after != null);
+            assertTrue("重试后列定义不正确", this.indexDefinition(after).contains("QTY"));
+        });
+
         ScenarioAssert.check(d, matrix, "index-clone", "树节点克隆索引", () -> {
             this.indexHandle(CREATED);
             runOnFx(() -> {

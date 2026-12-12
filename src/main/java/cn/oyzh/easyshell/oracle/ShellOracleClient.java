@@ -94,6 +94,7 @@ import cn.oyzh.fx.db.param.DBViewSelectParam;
 import cn.oyzh.fx.db.param.DBRenameParam;
 import cn.oyzh.fx.db.param.DBCloneParam;
 import cn.oyzh.fx.db.param.DBRoutineParamSelectParam;
+import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.record.DBRecordFilter;
@@ -2893,6 +2894,46 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     }
 
     // ===== 类型 =====
+
+    @Override
+    public void executeTypeSql(String database, String schema, List<String> sqlList) {
+        if (CollectionUtil.isEmpty(sqlList)) {
+            return;
+        }
+        for (String sql : sqlList) {
+            if (StringUtil.isBlank(sql)) {
+                continue;
+            }
+            DBQueryResults<?> results = this.executeSql(database, schema, sql);
+            String error = this.typeSqlError(results);
+            if (error != null) {
+                throw new ShellException("Type SQL failed: " + sql + " -> " + error);
+            }
+        }
+    }
+
+    /**
+     * Oracle 的 executeSql 把服务端错误记录在结果对象里而不抛异常；
+     * 类型重建必须识别这种失败，否则「先删后建」会丢掉旧对象。
+     */
+    private String typeSqlError(DBQueryResults<?> results) {
+        if (results == null) {
+            return "empty result";
+        }
+        if (!results.isSuccess()) {
+            return StringUtil.blankToDefault(results.getErrMsg(), "outer failure");
+        }
+        if (results.getResults() == null || results.getResults().isEmpty()) {
+            return "no statement result";
+        }
+        StringBuilder message = new StringBuilder();
+        for (DBQueryResult result : results.getResults()) {
+            if (!result.isSuccess() || StringUtil.isNotBlank(result.getMsg())) {
+                message.append(StringUtil.blankToDefault(result.getMsg(), "statement failed")).append(';');
+            }
+        }
+        return message.length() == 0 ? null : message.toString();
+    }
 
     @Override
     public List<OracleTypeDefinition> selectTypes(DBTypeSelectParam param) {

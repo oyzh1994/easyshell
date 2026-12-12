@@ -193,7 +193,10 @@ only through direct JDBC. Treat a skipped live test as unverified.
    [object-lifecycle-integration-matrix.md](references/object-lifecycle-integration-matrix.md)
    and verify behavior after every lifecycle transition. For routine parameter or
    return-value signature edits, also follow §14 of that reference and assert real
-   invocation results plus dialect-specific signature rules.
+   invocation results plus dialect-specific signature rules. For definition edits
+   to views, triggers, indexes, or types, also follow §15: inject an invalid
+   definition, assert it is rejected, assert the old object is still present and
+   usable, then retry with a valid definition. Catalog text alone is not proof.
 8. For H2/SQLite and other file-based dialects, run the same live assertions against a
    temporary database file: the behaviour must not be inferred from another dialect. See
    the file-database section of

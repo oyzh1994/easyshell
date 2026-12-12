@@ -124,6 +124,41 @@ public class TriggerLifecycleMatrixTest {
             ScenarioAssert.equals(1L, this.auditCount(d, "v2"), "重建后触发器动作未生效");
         });
 
+        ScenarioAssert.check(d, matrix, "trigger-invalid-definition-keeps-old", "错误定义被拒绝且旧触发器仍生效", () -> {
+            DBTrigger before = this.findTrigger(d, TRIGGER);
+            assertTrue("改触发器前不存在", before != null);
+            String invalid = this.definition(d, TRIGGER, "v3", "QA_TRG_MISSING_BASE");
+            boolean rejected = false;
+            try {
+                runOnFx(() -> {
+                    d.client().rebuildTrigger(before, TRIGGER, invalid);
+                    return null;
+                });
+            } catch (Throwable expected) {
+                rejected = true;
+            }
+            assertTrue("错误触发器定义不应保存成功", rejected);
+            DBTrigger after = this.findTrigger(d, TRIGGER);
+            assertTrue("错误定义后旧触发器丢失", after != null);
+            long beforeCount = this.auditCount(d, "v2");
+            d.execute("INSERT INTO \"" + BASE + "\" (\"ID\", \"NAME\") VALUES (3, 'three')");
+            ScenarioAssert.equals(beforeCount + 1, this.auditCount(d, "v2"), "错误定义后旧触发器停止工作");
+        });
+
+        ScenarioAssert.check(d, matrix, "trigger-retry-valid-definition", "错误定义后仍可正常重建触发器", () -> {
+            DBTrigger before = this.findTrigger(d, TRIGGER);
+            assertTrue("重试重建前触发器不存在", before != null);
+            runOnFx(() -> {
+                d.client().rebuildTrigger(before, TRIGGER, this.definition(d, TRIGGER, "v2"));
+                return null;
+            });
+            DBTrigger after = this.findTrigger(d, TRIGGER);
+            assertTrue("重试重建后触发器丢失", after != null);
+            long beforeCount = this.auditCount(d, "v2");
+            d.execute("INSERT INTO \"" + BASE + "\" (\"ID\", \"NAME\") VALUES (4, 'four')");
+            ScenarioAssert.equals(beforeCount + 1, this.auditCount(d, "v2"), "重试重建后触发器未生效");
+        });
+
         ScenarioAssert.check(d, matrix, "trigger-clone", "树节点菜单调用的克隆能力", () -> {
             DBTrigger source = this.findTrigger(d, TRIGGER);
             runOnFx(() -> {
@@ -160,14 +195,18 @@ public class TriggerLifecycleMatrixTest {
     }
 
     private String definition(DbDriver d, String name, String value) {
+        return this.definition(d, name, value, BASE);
+    }
+
+    private String definition(DbDriver d, String name, String value, String base) {
         if ("sqlite".equals(d.id())) {
-            return "CREATE TRIGGER \"" + name + "\" AFTER INSERT ON \"" + BASE
+            return "CREATE TRIGGER \"" + name + "\" AFTER INSERT ON \"" + base
                     + "\" BEGIN INSERT INTO \"" + AUDIT + "\" (\"V\") VALUES ('" + value + "'); END";
         }
         // H2 2.x 的 SQL 触发器需包装成 Java Trigger 源码，设计页生成器正是这么做的
         H2Trigger trigger = new H2Trigger(name);
         trigger.setDefinition("INSERT INTO \"" + AUDIT + "\" (\"V\") VALUES ('" + value + "')");
-        return H2TriggerCreateSqlGenerator.generateSqlSingle(trigger, BASE);
+        return H2TriggerCreateSqlGenerator.generateSqlSingle(trigger, base);
     }
 
     private void executeTriggerDefinition(DbDriver d, String definition) {

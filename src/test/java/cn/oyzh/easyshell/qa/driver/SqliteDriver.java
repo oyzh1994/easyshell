@@ -45,6 +45,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * SQLite 文件型方言适配器。
@@ -66,6 +67,56 @@ public class SqliteDriver implements DbDriver {
     private ShellSqliteClient client;
     private Path workDirectory;
     private JdbcDriverManager testDriverManager;
+
+    /**
+     * 临时安装隔离的 SQLite JDBC provider，供未走 QA harness 的 UI 测试复用。
+     * <p>
+     * 开发环境通常只安装 PG/MySQL/DB2 等远程驱动，classpath 上的 sqlite-jdbc
+     * 不会被内置 provider 识别；这里与 {@link #open()} 使用同一套隔离 registry，
+     * 并在关闭时还原默认 provider，避免污染同 JVM 内的其他方言测试。
+     *
+     * @return 关闭后还原默认 provider 的资源
+     * @throws Exception 导入驱动失败
+     */
+    public static AutoCloseable useTestProvider() throws Exception {
+        DbDriverSupport.initializeDriverContext();
+        Path driverJar = Path.of(Class.forName("org.sqlite.JDBC")
+                .getProtectionDomain().getCodeSource().getLocation().toURI());
+        Path driverRoot = Files.createTempDirectory("easyshell-qa-sqlite-provider-");
+        try {
+            JdbcDriverRegistry registry = new JdbcDriverRegistry(
+                    driverRoot.resolve("drivers"), ShellJdbcDriverContext.SEED_RESOURCE);
+            JdbcDriverManager manager = new JdbcDriverManager(registry);
+            JdbcDriver driver = manager.importCustom(
+                    "QA SQLite driver", driverJar, "org.sqlite.JDBC", "SQLITE");
+            if (driver == null) {
+                throw new IllegalStateException("无法导入 sqlite JDBC provider");
+            }
+            DBConnManager.configureProvider(manager, ignored -> {
+            });
+        } catch (Exception ex) {
+            deleteQuietly(driverRoot);
+            throw ex;
+        }
+        return () -> {
+            try {
+                DBConnManager.configureProvider(ShellJdbcDriverContext.MANAGER, ignored -> {
+                });
+            } finally {
+                deleteQuietly(driverRoot);
+            }
+        };
+    }
+
+    private static void deleteQuietly(Path root) {
+        if (root == null || !Files.exists(root)) {
+            return;
+        }
+        try (Stream<Path> paths = Files.walk(root)) {
+            paths.sorted(Comparator.reverseOrder()).forEach(path -> path.toFile().delete());
+        } catch (Exception ignored) {
+        }
+    }
 
     @Override
     public String id() {

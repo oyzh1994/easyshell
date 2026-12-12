@@ -295,6 +295,40 @@ public class ViewLiveMatrixTest {
                 }
             });
 
+            ScenarioAssert.check(driver, matrix, "view-invalid-definition-keeps-old", "错误定义被拒绝且旧视图仍可查询", () -> {
+                try {
+                    String invalidDefinition = definition(lane, "QA_VIEW_MISSING_" + suffix, false);
+                    DBView invalidView = lane.newView(source, invalidDefinition);
+                    DBViewAlertParam<DBView> param = new DBViewAlertParam<>(invalidView);
+                    client.applyScope(param, lane.database, lane.schema);
+                    boolean rejected = false;
+                    try {
+                        client.alertView(param);
+                    } catch (Throwable expected) {
+                        rejected = true;
+                    }
+                    assertTrue("错误视图定义不应保存成功", rejected);
+                    assertNotNull("错误定义后旧视图丢失", selectView(client, lane, source));
+                    ScenarioAssert.equals(1L, viewCount(driver, lane, source), "错误定义后旧视图行数变化");
+                    ScenarioAssert.equals("beta", viewName(driver, lane, source, 2), "错误定义后旧视图内容变化");
+                } catch (Throwable ex) {
+                    throw rethrow(ex);
+                }
+            });
+
+            ScenarioAssert.check(driver, matrix, "view-retry-valid-definition", "错误定义后仍可正常修改视图", () -> {
+                try {
+                    DBView changed = lane.newView(source, alteredDefinition);
+                    DBViewAlertParam<DBView> param = new DBViewAlertParam<>(changed);
+                    client.applyScope(param, lane.database, lane.schema);
+                    client.alertView(param);
+                    ScenarioAssert.equals(1L, viewCount(driver, lane, source), "重试修改后视图行数变化");
+                    ScenarioAssert.equals("beta", viewName(driver, lane, source, 2), "重试修改后视图内容错误");
+                } catch (Throwable ex) {
+                    throw rethrow(ex);
+                }
+            });
+
             ScenarioAssert.check(driver, matrix, "view-rename", "重命名视图后查询正常", () -> {
                 try {
                     client.renameView(new DBRenameParam(lane.database, lane.schema, source, renamed));

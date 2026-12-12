@@ -301,6 +301,42 @@ public class IndexLiveMatrixTest {
                 }
             });
 
+            ScenarioAssert.check(driver, matrix, "index-invalid-definition-keeps-old", "错误定义被拒绝且旧索引仍生效", () -> {
+                try {
+                    DBIndex before = findIndex(target, source);
+                    assertNotNull("改索引前不存在", before);
+                    String invalidDefinition = indexDefinition(lane, table, source, "NO_SUCH_COLUMN");
+                    boolean rejected = false;
+                    try {
+                        client.rebuildIndex(before, source, invalidDefinition);
+                    } catch (Throwable expected) {
+                        rejected = true;
+                    }
+                    assertTrue("错误索引定义不应保存成功", rejected);
+                    DBIndex after = findIndex(target, source);
+                    assertNotNull("错误定义后旧索引丢失", after);
+                    String definition = target.selectIndexDefinition(after);
+                    assertTrue("旧索引定义未保留: " + definition, definition.contains("QTY"));
+                    assertTrue("旧唯一约束未保留", queryRejected(driver, insertSql(lane, table, 97, "alpha", 10)));
+                } catch (Throwable ex) {
+                    throw rethrow(ex);
+                }
+            });
+
+            ScenarioAssert.check(driver, matrix, "index-retry-valid-definition", "错误定义后仍可正常重建索引", () -> {
+                try {
+                    DBIndex before = findIndex(target, source);
+                    assertNotNull("重试重建前索引不存在", before);
+                    client.rebuildIndex(before, source, indexDefinition(lane, table, source, "QTY"));
+                    DBIndex after = findIndex(target, source);
+                    assertNotNull("重试重建后索引丢失", after);
+                    assertTrue("重试后列定义不正确", target.selectIndexDefinition(after).contains("QTY"));
+                    assertTrue("重试后唯一约束未生效", queryRejected(driver, insertSql(lane, table, 98, "alpha", 20)));
+                } catch (Throwable ex) {
+                    throw rethrow(ex);
+                }
+            });
+
             if (List.of("db2", "oracle", "dameng").contains(lane.dialectId)) {
                 // 这些方言禁止同一列组合重复建索引，克隆必然被服务端拒绝，属于产品能力边界。
                 ScenarioAssert.skip(driver, matrix, "index-clone", "clone",

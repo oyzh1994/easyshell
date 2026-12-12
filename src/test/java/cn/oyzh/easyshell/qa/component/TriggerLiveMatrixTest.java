@@ -304,6 +304,49 @@ public class TriggerLiveMatrixTest {
                 }
             });
 
+            ScenarioAssert.check(driver, matrix, "trigger-invalid-definition-keeps-old", "错误定义被拒绝且旧触发器仍生效", () -> {
+                try {
+                    DBTrigger before = findTrigger(target, source);
+                    assertNotNull("改触发器前不存在", before);
+                    // 触发器体引用尚未存在的表在部分方言允许延迟解析；
+                    // 挂到不存在的基础表则在所有方言 CREATE TRIGGER 时必然失败。
+                    String missingBase = base + "_MISSING";
+                    String invalidDefinition = triggerDefinition(lane, missingBase, audit, source, "v3", fnV2);
+                    boolean rejected = false;
+                    try {
+                        client.rebuildTrigger(before, source, invalidDefinition);
+                    } catch (Throwable expected) {
+                        rejected = true;
+                    }
+                    assertTrue("错误触发器定义不应保存成功", rejected);
+                    DBTrigger after = findTrigger(target, source);
+                    assertNotNull("错误定义后旧触发器丢失", after);
+                    long beforeCount = auditCount(driver, lane, audit, "v2");
+                    driver.execute(insertBase(lane, base, 6));
+                    ScenarioAssert.equals(beforeCount + 1, auditCount(driver, lane, audit, "v2"),
+                            "错误定义后旧触发器停止工作");
+                } catch (Throwable ex) {
+                    throw rethrow(ex);
+                }
+            });
+
+            ScenarioAssert.check(driver, matrix, "trigger-retry-valid-definition", "错误定义后仍可正常重建触发器", () -> {
+                try {
+                    DBTrigger before = findTrigger(target, source);
+                    assertNotNull("重试重建前触发器不存在", before);
+                    client.rebuildTrigger(before, source,
+                            triggerDefinition(lane, base, audit, source, "v2", fnV2));
+                    DBTrigger after = findTrigger(target, source);
+                    assertNotNull("重试重建后触发器丢失", after);
+                    long beforeCount = auditCount(driver, lane, audit, "v2");
+                    driver.execute(insertBase(lane, base, 7));
+                    ScenarioAssert.equals(beforeCount + 1, auditCount(driver, lane, audit, "v2"),
+                            "重试重建后触发器未生效");
+                } catch (Throwable ex) {
+                    throw rethrow(ex);
+                }
+            });
+
             ScenarioAssert.check(driver, matrix, "trigger-clone", "克隆触发器后两个副本同时生效", () -> {
                 try {
                     DBTrigger sourceTrigger = findTrigger(target, source);

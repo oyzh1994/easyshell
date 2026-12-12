@@ -455,3 +455,55 @@ Combined focused regression after all fixes:
 `RoutineParamLocalTest,RoutineParamLiveMatrixTest,RoutineLifecycleMatrixTest,
 RoutineLiveMatrixTest,RoutineAdditionalLiveMatrixTest,ShellDBRoutineDesignUiTest,
 DbClientApiContractTest` = **33 tests, 0 failures, 0 errors**.
+
+## 15. Definition-change safety matrix (2026-12-12)
+
+`ViewLiveMatrixTest`, `TriggerLiveMatrixTest`, `IndexLiveMatrixTest`, and the new
+`TypeDefinitionSafetyLiveTest` now include `invalid-definition-keeps-old` and
+`retry-valid-definition` scenarios. The H2/SQLite lifecycle matrices mirror the
+same scenarios locally. The contract is stricter than catalog read-back:
+
+- a valid definition must really take effect (view rows, trigger audit rows,
+  unique constraint, or a probe column that accepts/rejects the typed value);
+- an invalid definition must be rejected;
+- the old object must still exist and still work after the rejection;
+- a subsequent valid edit must still succeed.
+
+No silent degradation is allowed: if a dialect cannot expose a behavior, use an
+explicit SKIP with a reason.
+
+| Matrix | Baseline |
+| --- | --- |
+| `ViewLifecycleMatrixTest` (H2/SQLite) | 16 PASS / 0 FAIL / 0 SKIP. Invalid view definition is a syntax error because SQLite allows views over missing tables. |
+| `TriggerLifecycleMatrixTest` (H2/SQLite) | 16 PASS / 0 FAIL / 0 SKIP. Audit counts are captured before the scenario instead of assuming 1/2. |
+| `IndexLifecycleMatrixTest` (H2/SQLite) | 16 PASS / 0 FAIL / 0 SKIP. Invalid index uses a missing base table/column. |
+| `ViewLiveMatrixTest` | Seven dialects, 8 PASS / 0 FAIL / 0 SKIP each = 56 PASS. |
+| `TriggerLiveMatrixTest` | Seven dialects, 8 PASS / 0 FAIL / 0 SKIP each = 56 PASS. The invalid body hangs the trigger on a missing base table; missing table/function references inside a body are deferred by MySQL/MariaDB/SQL Server/Oracle/Dameng. |
+| `IndexLiveMatrixTest` | PostgreSQL/SQL Server/MySQL/MariaDB 8 PASS / 0 FAIL / 0 SKIP each; DB2/Oracle/Dameng 7 PASS / 0 FAIL / 1 SKIP each (expected duplicate-index clone gap). |
+| `TypeDefinitionSafetyLiveTest` | PostgreSQL/SQL Server/DB2/Oracle 3 PASS / 0 FAIL / 0 SKIP each; Dameng 3 PASS / 0 FAIL / 1 SKIP; H2/SQLite/MySQL/MariaDB explicit unsupported SKIPs (4). |
+
+Three real product issues were found and fixed:
+
+- H2 `DROP VIEW` implicitly commits. `ShellH2Client.alertView(...)` now records the
+  existing definition and explicitly recreates it when the new definition fails.
+- SQLite view rebuild is now wrapped in `BEGIN`/`COMMIT`; failure rolls back and
+  recreates the old view if it is missing.
+- Oracle reports some DDL failures inside `DBQueryResults` instead of throwing.
+  `ShellOracleClient.executeTypeSql(...)` now detects result-level errors so
+  `DBClient.rebuildType(...)` compensation restores the old type.
+
+Dialect notes: PostgreSQL reads a `DOMAIN` back as `character varying(n)`, while
+SQL Server reads a type as lowercase `varchar(n)`; definition-size assertions use
+case-insensitive tokens. SQL Server alias types cannot be used directly in `CAST`,
+so type behavior is checked through a real probe-table column. Dameng object-type
+attributes do not enforce `VARCHAR(n)` length, so the catalog retains the length
+assertion while the value-behavior length case is an explicit SKIP.
+
+Final combined focused regression (definition matrices plus affected contracts):
+`ViewLifecycleMatrixTest,IndexLifecycleMatrixTest,TriggerLifecycleMatrixTest,
+ViewLiveMatrixTest,IndexLiveMatrixTest,TriggerLiveMatrixTest,
+TypeDefinitionSafetyLiveTest,ShellTypeRenameSafetyTest,ShellTypeSharedTest,
+RenameRebuildSafetyTest,DBClientScopeArchitectureTest,
+SqlServerSchemaScopeArchitectureTest,ShellSqliteBrokenViewNavigationTest,
+ShellSqliteViewColumnsRefreshTest,ShellDBViewDesignUiTest,
+H2ComplexTableIntegrationTest` = **88 tests, 0 failures, 0 errors**.
