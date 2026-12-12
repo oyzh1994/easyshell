@@ -1808,6 +1808,29 @@ public class LLMView extends FXSplitPane {
     }
 
     /**
+     * 添加系统提示消息（居中的会话事件提示，不进入模型上下文）。
+     *
+     * @param text       提示文本
+     * @param persistent 是否写入会话历史
+     * @return 系统消息
+     */
+    public LLMMessage addSystemMessage(String text, boolean persistent) {
+        LLMMessage message = LLMMessage.system(text, persistent);
+        message.setSessionTabId(this.getSelectedSessionTabId());
+        this.messageListView.addMessage(message);
+        return message;
+    }
+
+    /**
+     * 移除系统提示消息。
+     *
+     * @param message 目标消息
+     */
+    public void removeSystemMessage(LLMMessage message) {
+        this.messageListView.removeMessage(message);
+    }
+
+    /**
      * 追加消息
      *
      * @param message 消息

@@ -46,6 +46,11 @@ public class LLMSessionMessage {
     private String sessionTabId;
 
     /**
+     * 系统提示是否持久化展示。用于区分瞬时提示与压缩完成事件。
+     */
+    private Boolean systemPersistent;
+
+    /**
      * 获取消息标识
      *
      * @return 获取到的消息标识
@@ -259,5 +264,23 @@ public class LLMSessionMessage {
      */
     public void setSessionTabId(String sessionTabId) {
         this.sessionTabId = sessionTabId;
+    }
+
+    /**
+     * 获取系统提示是否持久化。
+     *
+     * @return 结果
+     */
+    public Boolean getSystemPersistent() {
+        return systemPersistent;
+    }
+
+    /**
+     * 设置系统提示是否持久化。
+     *
+     * @param systemPersistent 结果
+     */
+    public void setSystemPersistent(Boolean systemPersistent) {
+        this.systemPersistent = systemPersistent;
     }
 }

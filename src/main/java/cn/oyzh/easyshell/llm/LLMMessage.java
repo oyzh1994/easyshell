@@ -69,6 +69,17 @@ public class LLMMessage {
      */
     private transient cn.oyzh.easyshell.llm.tool.LLMAskUserRequest askUserRequest;
 
+    /** 上下文压缩提示的 i18n key（渲染时按当前语言翻译；见 shell.llm.context.compacting）。 */
+    public static final String CONTEXT_COMPACTING = "shell.llm.context.compacting";
+
+    /** 上下文压缩完成提示的 i18n key（见 shell.llm.context.compacted）。 */
+    public static final String CONTEXT_COMPACTED = "shell.llm.context.compacted";
+
+    /**
+     * 系统提示是否应被持久化。压缩进行中是瞬时状态不落库；压缩完成是会话事件，重开仍可见。
+     */
+    private transient boolean systemPersistent;
+
     /**
      * 构造LLMMessage实例
      *
@@ -214,6 +225,47 @@ public class LLMMessage {
         persisted.setModel(this.getModel());
         persisted.setSessionTabId(this.getSessionTabId());
         return persisted;
+    }
+
+    /**
+     * 创建一条系统提示消息（居中的分割线样式，不进入模型上下文）。
+     *
+     * @param text       提示文本
+     * @param persistent 是否持久化到会话历史
+     * @return 系统消息
+     */
+    public static LLMMessage system(String text, boolean persistent) {
+        LLMMessage result = new LLMMessage(LLMMessageType.SYSTEM);
+        result.setMessage(text);
+        result.systemPersistent = persistent;
+        return result;
+    }
+
+    /**
+     * 是否为系统提示消息。
+     *
+     * @return 是否满足条件
+     */
+    public boolean isSystem() {
+        return this.type == LLMMessageType.SYSTEM;
+    }
+
+    /**
+     * 系统提示是否应被持久化。
+     *
+     * @return 结果
+     */
+    public boolean isSystemPersistent() {
+        return this.systemPersistent;
+    }
+
+    /**
+     * 设置系统提示是否持久化（会话恢复时使用）。
+     *
+     * @param persistent 结果
+     */
+    public void setSystemPersistent(boolean persistent) {
+        this.systemPersistent = persistent;
     }
 
     /**

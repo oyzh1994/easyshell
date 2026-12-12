@@ -11,6 +11,7 @@ import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.theme.ThemeManager;
 import cn.oyzh.fx.plus.theme.ThemeStyle;
 import cn.oyzh.fx.plus.util.FXUtil;
+import cn.oyzh.i18n.I18nResourceBundle;
 import javafx.animation.PauseTransition;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.BooleanProperty;
@@ -27,6 +28,8 @@ import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
@@ -63,6 +66,9 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
     /** 承载“询问用户”内联卡片的容器 */
     private final VBox askHost = new VBox();
 
+    /** 系统提示（如上下文压缩）居中展示的标签 */
+    private final Label systemLabel = new Label();
+
     /** 当前绑定的询问卡片，避免复用单元格时重复创建 */
     private LLMAskUserCard boundAskCard;
 
@@ -84,17 +90,29 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
      * 消息内容变更监听
      */
     private final ChangeListener<String> messageListener = (observable, oldValue, newValue) -> {
+        LLMMessage bound = this.boundMessage;
+        if (bound != null && bound.isSystem()) {
+            this.systemLabel.setText(this.systemPromptText(newValue));
+            return;
+        }
         this.refreshText();
     };
 
     /** 展示原文变更监听：用户消息的正文/附件顺序需要立即重建行内流 */
-    private final ChangeListener<String> displayMessageListener =
-            (observable, oldValue, newValue) -> this.refreshDisplay(true);
+    private final ChangeListener<String> displayMessageListener = (observable, oldValue, newValue) -> {
+        if (this.boundMessage != null && this.boundMessage.isSystem()) {
+            return;
+        }
+        this.refreshDisplay(true);
+    };
 
     /**
      * 思考内容变更监听
      */
     private final ChangeListener<String> thinkingListener = (observable, oldValue, newValue) -> {
+        if (this.boundMessage != null && this.boundMessage.isSystem()) {
+            return;
+        }
         this.refreshText();
     };
 
@@ -102,6 +120,9 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
      * Agent 轨迹变更监听
      */
     private final ChangeListener<String> agentTraceListener = (observable, oldValue, newValue) -> {
+        if (this.boundMessage != null && this.boundMessage.isSystem()) {
+            return;
+        }
         this.refreshText();
     };
 
@@ -111,8 +132,12 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
      * 否则折叠会被 120ms 节流窗口和 markdown 结构完整判定反复推迟，
      * 观感上变成“等整段会话输出完才折叠”。用户展开/收起（true→false/true）同理即时响应。
      */
-    private final ChangeListener<Boolean> thinkingCollapsedListener =
-            (observable, oldValue, newValue) -> this.refreshTextNow();
+    private final ChangeListener<Boolean> thinkingCollapsedListener = (observable, oldValue, newValue) -> {
+        if (this.boundMessage != null && this.boundMessage.isSystem()) {
+            return;
+        }
+        this.refreshTextNow();
+    };
 
     /**
      * 构造LLMMessageCell实例
@@ -187,9 +212,26 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
         this.askHost.setVisible(false);
         this.askHost.setManaged(false);
 
+        this.systemLabel.getStyleClass().add("llm-system-notice");
+        // 让提示条随 row 单行铺满：用 hgrow 由父容器在布局阶段一次性分配宽度。
+        // 早期版本把 prefWidth 绑定到 row.prefWidth，而 row.prefWidth 又依赖 cell.width，
+        // 虚拟列表布局时 cell.width 逐步确定，会反复触发本标签重算、列表重测高度、
+        // 强制滚到底，表现为打开会话时上下跳动。hgrow 不引入反向依赖，避免该抖动。
+        this.systemLabel.setMinWidth(0);
+        this.systemLabel.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(this.systemLabel, Priority.ALWAYS);
+        this.systemLabel.setAlignment(Pos.CENTER);
+        // 单行提示：锁定高度为 pref，避免虚拟列表布局期 cell.width 逐步确定时
+        // 文字被判定换行导致高度忽大忽小（配合强制滚底表现为打开会话上下跳动）。
+        this.systemLabel.setWrapText(false);
+        this.systemLabel.setMinHeight(Region.USE_PREF_SIZE);
+        this.systemLabel.setMaxHeight(Region.USE_PREF_SIZE);
+        this.systemLabel.setManaged(false);
+        this.systemLabel.setVisible(false);
+
         this.bubble.getChildren().addAll(this.text, this.attachments);
         this.bubbleStack.getChildren().addAll(this.bubble, this.askHost, this.meta);
-        this.row.getChildren().add(this.bubbleStack);
+        this.row.getChildren().addAll(this.bubbleStack, this.systemLabel);
         this.setGraphic(this.row);
     }
 
@@ -233,19 +275,27 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
             this.attachments.getChildren().clear();
             this.attachments.setVisible(false);
             this.attachments.setManaged(false);
-            this.hideAskCard();
-            this.setGraphic(null);
-            return;
-        }
+        this.hideAskCard();
+        this.systemLabel.setManaged(false);
+        this.systemLabel.setVisible(false);
+        this.setGraphic(null);
+        return;
+    }
 
-        this.setGraphic(this.row);
-        // 虚拟列表复用单元格时，确保编辑器使用当前主题。
-        this.applyTheme();
+    this.setGraphic(this.row);
+    // 虚拟列表复用单元格时，恢复气泡布局并收起系统提示
+    this.bubbleStack.setManaged(true);
+    this.bubbleStack.setVisible(true);
+    this.systemLabel.setManaged(false);
+    this.systemLabel.setVisible(false);
+    // 虚拟列表复用单元格时，确保编辑器使用当前主题。
+    this.applyTheme();
         boolean user = item.isUser();
         boolean error = item.isError();
         this.row.setAlignment(user ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
 
-        this.row.getStyleClass().removeAll("llm-message-row-user", "llm-message-row-llm", "llm-message-row-error");
+        this.row.getStyleClass().removeAll("llm-message-row-user", "llm-message-row-llm",
+                "llm-message-row-error", "llm-message-row-system", "llm-message-row-ask");
         this.row.getStyleClass().add(error ? "llm-message-row-error"
                 : user ? "llm-message-row-user" : "llm-message-row-llm");
 
@@ -270,10 +320,16 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
         this.boundMessage = item;
         this.text.setFoldStates(item.getThinkingFoldStates());
 
+        if (item.isSystem()) {
+            this.showSystemNotice(item);
+            return;
+        }
+
         if (item.isAskUser()) {
             this.showAskCard(item);
             this.row.getStyleClass().removeAll("llm-message-row-user",
-                    "llm-message-row-llm", "llm-message-row-error");
+                    "llm-message-row-llm", "llm-message-row-error",
+                    "llm-message-row-system");
             this.row.getStyleClass().add("llm-message-row-ask");
             this.meta.setText("");
             return;
@@ -425,6 +481,47 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
         this.bubble.setVisible(true);
         this.meta.setManaged(true);
         this.meta.setVisible(true);
+    }
+
+    /**
+     * 系统提示文本：消息中保存的是 i18n key，按当前语言翻译。
+     * 兼容早期直接保存文本的历史数据——查不到 key 时原样显示。
+     *
+     * @param keyOrText i18n key 或早期保存的纯文本
+     * @return 展示文本
+     */
+    private String systemPromptText(String keyOrText) {
+        if (keyOrText == null || keyOrText.isEmpty()) {
+            return "";
+        }
+        return I18nResourceBundle.i18nStringWithDefault(keyOrText, keyOrText);
+    }
+
+    /**
+     * 将单元格切换为居中的系统提示样式（用于上下文压缩等会话事件）。
+     */
+    private void showSystemNotice(LLMMessage item) {
+        this.hideAskCard();
+        this.attachments.getChildren().clear();
+        this.attachments.setManaged(false);
+        this.attachments.setVisible(false);
+        // 清空复用残留的正文：否则上一条长消息的文本仍参与高度测量与折叠，
+        // 与系统提示的矮高度反复竞争，导致虚拟列表高度估算抖动。
+        this.text.resetFoldState();
+        this.text.setMessageNow("", EditorFormatType.RAW);
+        this.text.setManaged(false);
+        this.text.setVisible(false);
+        this.bubbleStack.setManaged(false);
+        this.bubbleStack.setVisible(false);
+        this.systemLabel.setText(this.systemPromptText(item.getMessage()));
+        this.systemLabel.setManaged(true);
+        this.systemLabel.setVisible(true);
+        this.row.setAlignment(Pos.CENTER);
+        this.row.getStyleClass().removeAll("llm-message-row-user",
+                "llm-message-row-llm", "llm-message-row-error",
+                "llm-message-row-ask", "llm-message-row-system");
+        this.row.getStyleClass().add("llm-message-row-system");
+        this.meta.setText("");
     }
 
     /**

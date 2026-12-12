@@ -1,10 +1,10 @@
 package cn.oyzh.easyshell.fx.llm;
 
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.llm.LLMMessage;
 import cn.oyzh.easyshell.store.ShellSettingStore;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.plus.controls.list.FXListView;
 import cn.oyzh.fx.plus.theme.ThemeStyle;
 import cn.oyzh.fx.plus.util.FXUtil;
@@ -95,10 +95,14 @@ public class LLMListView extends FXListView<LLMMessage> {
     @Override
     protected void layoutChildren() {
         super.layoutChildren();
+        // skin 可能在会话切换时重建 scrollBar，这里幂等重挂监听（内部有同对象快速返回）。
+        this.installScrollBarListener();
         ScrollBar scrollBar = this.verticalScrollBar;
         if (scrollBar == null) {
             scrollBar = this.getVerticalScrollBar();
         }
+        // 必须全程贴底：这样视口底部始终是最新消息，测量期即使 max 剧烈重算，
+        // 用户看到的底部内容也不变。之前「恢复期停贴底、结束再弹到底」反而造成一次明显跳动。
         if (this.autoScroll && !this.userScrolling) {
             // 内容不足一屏时不滚动，否则首条消息顶部会被裁掉
             if (this.canScroll(scrollBar) && scrollBar.getValue() < scrollBar.getMax()) {
@@ -178,6 +182,20 @@ public class LLMListView extends FXListView<LLMMessage> {
         if (shouldScroll) {
             this.scheduleScrollToBottom();
         }
+        this.scheduleMessageLayoutRefresh();
+    }
+
+    /**
+     * 移除一条消息（如瞬时系统提示）。
+     *
+     * @param message 消息
+     */
+    public void removeMessage(LLMMessage message) {
+        if (message == null) {
+            return;
+        }
+        this.removeItem(message);
+        this.notifyMessageUpdated();
         this.scheduleMessageLayoutRefresh();
     }
 
@@ -283,8 +301,10 @@ public class LLMListView extends FXListView<LLMMessage> {
         this.pendingAgentTraces.clear();
         this.setItem(CollectionUtil.isEmpty(messages) ? List.of() : List.copyOf(messages));
         this.resetScrollState();
+        // 全程贴底：layoutChildren 与 max 监听会把 value 顶到 max，视口底部始终是最新消息。
+        // 富文本渲染会让内容从估算高度膨胀到真实高度，但 value 始终跟随 max，
+        // 用户看到的底部内容稳定，不会「停在顶部再弹到底」。
         this.scrollToBottom();
-        this.scheduleMessageLayoutRefresh();
     }
 
     /**
@@ -381,6 +401,25 @@ public class LLMListView extends FXListView<LLMMessage> {
                 this.manualScrollLatched = true;
                 this.autoScroll = false;
             }
+        }
+    };
+
+    /**
+     * VirtualFlow 测量 cell 高度时会剧烈重写 scrollBar.max。若此刻处于自动贴底状态，
+     * value 必须跟着新 max 走，否则会停在旧位置，视觉上就是「先到底、再往上跳一下」。
+     * 鼠标移入触发再次布局才重新贴底，与此吻合。
+     */
+    private final ChangeListener<Number> scrollBarMaxListener = (observable, oldValue, newValue) -> {
+        if (!this.autoScroll || this.userScrolling || this.verticalScrollBar == null) {
+            return;
+        }
+        ScrollBar bar = this.verticalScrollBar;
+        // 无条件贴底：VirtualFlow 测量期会在「cell 计数」和「归一化坐标」之间反复切换。
+        // 切到小坐标时 value 会短暂大于 max，若用 value < max 判断就会漏掉这次
+        // 跟随，视口停在旧位置、闪一下后才被 layoutChildren 拉回。所以只要能滚动就顶到 max，
+        // 不比较 value 大小。注意这里不调用 requestLayout——实测它会放大 max 的抖动次数。
+        if (this.canScroll(bar)) {
+            bar.setValue(bar.getMax());
         }
     };
 
@@ -581,12 +620,14 @@ public class LLMListView extends FXListView<LLMMessage> {
         }
         if (this.verticalScrollBar != null) {
             this.verticalScrollBar.valueProperty().removeListener(this.scrollBarValueListener);
+            this.verticalScrollBar.maxProperty().removeListener(this.scrollBarMaxListener);
             this.verticalScrollBar.removeEventFilter(MouseEvent.MOUSE_PRESSED, this.scrollBarPressedHandler);
             this.verticalScrollBar.removeEventFilter(MouseEvent.MOUSE_RELEASED, this.scrollBarReleasedHandler);
         }
         this.verticalScrollBar = current;
         if (current != null) {
             current.valueProperty().addListener(this.scrollBarValueListener);
+            current.maxProperty().addListener(this.scrollBarMaxListener);
             current.addEventFilter(MouseEvent.MOUSE_PRESSED, this.scrollBarPressedHandler);
             current.addEventFilter(MouseEvent.MOUSE_RELEASED, this.scrollBarReleasedHandler);
         }

@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.llm.agent;
 
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.llm.LLMExecutionMode;
+import cn.oyzh.easyshell.llm.LLMTokenEstimator;
 import cn.oyzh.easyshell.llm.session.LLMSessionContext;
 import cn.oyzh.easyshell.llm.tool.LLMToolScope;
 import cn.oyzh.easyshell.llm.tool.LLMTools;
@@ -12,6 +13,7 @@ import dev.langchain4j.agent.tool.ToolSpecification;
 import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.message.SystemMessage;
 import dev.langchain4j.data.message.ToolExecutionResultMessage;
+import dev.langchain4j.data.message.UserMessage;
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.chat.StreamingChatModel;
 import dev.langchain4j.model.chat.request.ChatRequest;
@@ -20,6 +22,7 @@ import dev.langchain4j.model.chat.response.PartialThinking;
 import dev.langchain4j.model.chat.response.StreamingChatResponseHandler;
 import org.junit.Test;
 
+import java.lang.reflect.Method;
 import java.net.SocketException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -37,6 +40,29 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 public class LLMAgentRuntimeTest {
+
+    /**
+     * 验证 Agent 历史注入按 token 预算保留最新内容，而不是固定最后 8 条。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void formatsHistoryWithinTokenBudget() throws Exception {
+        LLMAgentRuntime runtime = runtime(new RoutingChatModel("hi"));
+        runtime.setContextTokenBudget(4096);
+        Method method = LLMAgentRuntime.class.getDeclaredMethod("formatHistory", List.class);
+        method.setAccessible(true);
+        List<dev.langchain4j.data.message.ChatMessage> history = new ArrayList<>();
+        for (int index = 0; index < 40; index++) {
+            history.add(UserMessage.from("历史 " + index + " " + "内容".repeat(100)));
+        }
+
+        String result = (String) method.invoke(runtime, List.copyOf(history));
+
+        assertTrue(result.contains("历史 39"));
+        assertFalse(result.contains("历史 0 "));
+        assertTrue(LLMTokenEstimator.estimateText(result) <= 4096 / 4 + 900);
+    }
 
     /**
      * 执行executesCompositePlanReportsProgress处理

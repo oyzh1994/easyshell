@@ -98,6 +98,27 @@ public final class LLMUtil {
                                             LLMThinkingLevel thinkingLevel,
                                             int maxOutputTokens,
                                             Duration requestTimeout) {
+        return createChatModel(provider, modelName, thinkingLevel,
+                maxOutputTokens, requestTimeout, null);
+    }
+
+    /**
+     * 创建Chat模型，可指定提示词缓存键。
+     *
+     * @param provider 参数
+     * @param modelName 模型名称
+     * @param thinkingLevel thinking级别
+     * @param maxOutputTokens 最大值输出Tokens
+     * @param requestTimeout 请求超时时间
+     * @param cacheKey 提示词缓存键，可为 null
+     * @return 处理结果
+     */
+    public static ChatModel createChatModel(LLMProvider provider,
+                                            String modelName,
+                                            LLMThinkingLevel thinkingLevel,
+                                            int maxOutputTokens,
+                                            Duration requestTimeout,
+                                            String cacheKey) {
         validateProvider(provider);
         String model = resolveModel(provider, modelName);
         LLMThinkingLevel level = normalizeLevel(thinkingLevel);
@@ -112,6 +133,7 @@ public final class LLMUtil {
                                 .httpClientBuilder(createHttpClientBuilder(requestTimeout))
                                 .maxTokens(maxTokens);
                 applyOpenAiThinking(builder, level);
+                applyOpenAiCache(builder, cacheKey);
                 yield new OpenAiChatModel(builder);
             }
             case ANTHROPIC -> {
@@ -123,6 +145,7 @@ public final class LLMUtil {
                                 .httpClientBuilder(createHttpClientBuilder(requestTimeout))
                                 .maxTokens(maxTokens);
                 applyAnthropicThinking(builder, level, maxTokens);
+                applyAnthropicCache(builder);
                 yield new AnthropicChatModel(builder);
             }
             case GEMINI -> {
@@ -195,6 +218,27 @@ public final class LLMUtil {
                                                               LLMThinkingLevel thinkingLevel,
                                                               int maxOutputTokens,
                                                               Duration requestTimeout) {
+        return createStreamingChatModel(provider, modelName, thinkingLevel,
+                maxOutputTokens, requestTimeout, null);
+    }
+
+    /**
+     * 创建StreamingChat模型，可指定提示词缓存键。
+     *
+     * @param provider 参数
+     * @param modelName 模型名称
+     * @param thinkingLevel thinking级别
+     * @param maxOutputTokens 最大值输出Tokens
+     * @param requestTimeout 请求超时时间
+     * @param cacheKey 提示词缓存键，可为 null
+     * @return 处理结果
+     */
+    public static StreamingChatModel createStreamingChatModel(LLMProvider provider,
+                                                              String modelName,
+                                                              LLMThinkingLevel thinkingLevel,
+                                                              int maxOutputTokens,
+                                                              Duration requestTimeout,
+                                                              String cacheKey) {
         validateProvider(provider);
         String model = resolveModel(provider, modelName);
         LLMThinkingLevel level = normalizeLevel(thinkingLevel);
@@ -209,6 +253,7 @@ public final class LLMUtil {
                                 .httpClientBuilder(createHttpClientBuilder(requestTimeout))
                                 .maxTokens(maxTokens);
                 applyOpenAiThinking(builder, level);
+                applyOpenAiCache(builder, cacheKey);
                 yield new OpenAiStreamingChatModel(builder);
             }
             case ANTHROPIC -> {
@@ -220,6 +265,7 @@ public final class LLMUtil {
                                 .httpClientBuilder(createHttpClientBuilder(requestTimeout))
                                 .maxTokens(maxTokens);
                 applyAnthropicThinking(builder, level, maxTokens);
+                applyAnthropicCache(builder);
                 yield new AnthropicStreamingChatModel(builder);
             }
             case GEMINI -> {
@@ -351,6 +397,63 @@ public final class LLMUtil {
             }
         }
         return String.join("\n\n", List.copyOf(paragraphs));
+    }
+
+    /**
+     * Whether provider prompt caching is enabled. Set the system property
+     * {@code easyshell.llm.promptCache=false} to disable it for strict proxies.
+     */
+    private static boolean promptCacheEnabled() {
+        return !"false".equalsIgnoreCase(
+                System.getProperty("easyshell.llm.promptCache", "true"));
+    }
+
+    /**
+     * 应用OpenAi提示词缓存
+     *
+     * @param builder 构建器
+     * @param cacheKey 缓存键
+     */
+    private static void applyOpenAiCache(OpenAiChatModel.OpenAiChatModelBuilder builder,
+                                         String cacheKey) {
+        if (promptCacheEnabled() && cacheKey != null && !cacheKey.isBlank()) {
+            builder.promptCacheKey(cacheKey);
+        }
+    }
+
+    /**
+     * 应用OpenAi提示词缓存
+     *
+     * @param builder 构建器
+     * @param cacheKey 缓存键
+     */
+    private static void applyOpenAiCache(OpenAiStreamingChatModel.OpenAiStreamingChatModelBuilder builder,
+                                         String cacheKey) {
+        if (promptCacheEnabled() && cacheKey != null && !cacheKey.isBlank()) {
+            builder.promptCacheKey(cacheKey);
+        }
+    }
+
+    /**
+     * 应用Anthropic提示词缓存：缓存 system 消息与工具定义，保持稳定前缀。
+     *
+     * @param builder 构建器
+     */
+    private static void applyAnthropicCache(AnthropicChatModel.AnthropicChatModelBuilder builder) {
+        if (promptCacheEnabled()) {
+            builder.cacheSystemMessages(true).cacheTools(true);
+        }
+    }
+
+    /**
+     * 应用Anthropic提示词缓存：缓存 system 消息与工具定义，保持稳定前缀。
+     *
+     * @param builder 构建器
+     */
+    private static void applyAnthropicCache(AnthropicStreamingChatModel.AnthropicStreamingChatModelBuilder builder) {
+        if (promptCacheEnabled()) {
+            builder.cacheSystemMessages(true).cacheTools(true);
+        }
     }
 
     /**

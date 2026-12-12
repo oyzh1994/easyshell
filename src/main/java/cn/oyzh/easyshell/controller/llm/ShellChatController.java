@@ -37,6 +37,10 @@ import cn.oyzh.easyshell.llm.agent.LLMAgentOrchestrationMode;
 import cn.oyzh.easyshell.llm.agent.LLMAgentRuntime;
 import cn.oyzh.easyshell.llm.agent.LLMAgentTrace;
 import cn.oyzh.easyshell.llm.agent.LLMAgentTraceFormatter;
+import cn.oyzh.easyshell.llm.context.LLMCompactionConfig;
+import cn.oyzh.easyshell.llm.context.LLMCompactionService;
+import cn.oyzh.easyshell.llm.context.LLMContextCompactor;
+import cn.oyzh.easyshell.llm.context.LLMModelSummarizer;
 import cn.oyzh.easyshell.llm.capability.LLMModelCapability;
 import cn.oyzh.easyshell.llm.mcp.LLMMcpServer;
 import cn.oyzh.easyshell.llm.mcp.LLMMcpToolSession;
@@ -91,6 +95,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Tab;
 
 import java.io.File;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -476,13 +481,16 @@ public class ShellChatController extends SubStageController {
         services.chatMemory(request.chatMemory);
         if (request.streaming) {
             // 创建模型
+            String cacheKey = this.currentSession == null ? null : this.currentSession.getUid();
             StreamingChatModel model = request.usageTracker.wrap(
                     LLMUtil.createStreamingChatModel(provider,
                     modelName, request.thinkingLevel, request.maxOutputTokens,
-                    LLMRequestTimeout.fromMinutes(request.timeoutMinutes).getDuration()));
+                    LLMRequestTimeout.fromMinutes(request.timeoutMinutes).getDuration(),
+                    cacheKey));
             ChatModel agentModel = request.usageTracker.wrap(LLMUtil.createChatModel(provider,
                     modelName, request.thinkingLevel, request.maxOutputTokens,
-                    LLMRequestTimeout.fromMinutes(request.timeoutMinutes).getDuration()));
+                    LLMRequestTimeout.fromMinutes(request.timeoutMinutes).getDuration(),
+                    cacheKey));
             services.streamingChatModel(model);
             // 创建工具
             this.assistant = services.build();
@@ -499,9 +507,11 @@ public class ShellChatController extends SubStageController {
             request.agentRuntime.setContextTokenBudget(request.contextTokenBudget);
         } else {
             // 创建模型
+            String cacheKey = this.currentSession == null ? null : this.currentSession.getUid();
             ChatModel model = request.usageTracker.wrap(LLMUtil.createChatModel(provider,
                     modelName, request.thinkingLevel, request.maxOutputTokens,
-                    LLMRequestTimeout.fromMinutes(request.timeoutMinutes).getDuration()));
+                    LLMRequestTimeout.fromMinutes(request.timeoutMinutes).getDuration(),
+                    cacheKey));
             services.chatModel(model);
             // 创建工具
             this.assistant = services.build();
@@ -599,9 +609,10 @@ public class ShellChatController extends SubStageController {
                 .maxTokens(request.contextTokenBudget)
                 .build();
         List<ChatMessage> history = new ArrayList<>();
+        List<String> messageIds = new ArrayList<>();
         for (LLMMessage item : this.view.getMessages()) {
-            if (item == null || item.isError() || item.isAskUser()) {
-                // 询问卡片的答案已由工具结果回传模型，不重复进入对话历史。
+            if (item == null || item.isError() || item.isAskUser() || item.isSystem()) {
+                // 询问卡片的答案已由工具结果回传模型；系统提示仅为界面事件，均不进入对话历史。
                 continue;
             }
             if (currentMessage != null && Objects.equals(item.getMessageId(), currentMessage.getMessageId())) {
@@ -612,8 +623,14 @@ public class ShellChatController extends SubStageController {
                 continue;
             }
             history.add(item.isUser() ? UserMessage.from(text) : AiMessage.from(text));
+            messageIds.add(item.getMessageId());
         }
-        memory.set(history);
+        LLMCompactionConfig compactionConfig = LLMCompactionConfig.DEFAULT;
+        List<ChatMessage> viewMessages = compactionConfig.isEnabled()
+                ? LLMContextCompactor.buildView(history, messageIds,
+                        LLMCompactionService.get().state(memoryId), compactionConfig)
+                : history;
+        memory.set(viewMessages);
         return LLMSafeChatMemory.wrap(memory);
     }
 
@@ -1318,6 +1335,86 @@ public class ShellChatController extends SubStageController {
     }
 
     /**
+     * 判断指定会话是否仍为当前打开的会话。
+     *
+     * @param sessionId 会话标识
+     * @return 结果
+     */
+    private boolean isCurrentSession(String sessionId) {
+        return sessionId != null && this.currentSession != null
+                && Objects.equals(sessionId, this.currentSession.getUid());
+    }
+
+    /**
+     * 请求结束后按阈值检查是否需要压缩历史上下文。
+     *
+     * <p>摘要是模型调用，必须在后台线程执行；本方法只在 JavaFX 线程抓取历史快照。</p>
+     *
+     * @param request 请求
+     */
+    private void maybeCompactContext(LLMRequest request) {
+        LLMCompactionConfig config = LLMCompactionConfig.DEFAULT;
+        if (!config.isEnabled() || request == null || request.provider == null) {
+            return;
+        }
+        String sessionId = this.currentSession == null
+                ? null : this.currentSession.getUid();
+        if (sessionId == null) {
+            return;
+        }
+        List<ChatMessage> history = new ArrayList<>();
+        List<String> messageIds = new ArrayList<>();
+        for (LLMMessage item : this.view.getMessages()) {
+            if (item == null || item.isError() || item.isAskUser() || item.isSystem()) {
+                continue;
+            }
+            String text = item.getMessage();
+            if (StringUtil.isBlank(text)) {
+                continue;
+            }
+            history.add(item.isUser() ? UserMessage.from(text) : AiMessage.from(text));
+            messageIds.add(item.getMessageId());
+        }
+        if (history.isEmpty()
+                || !config.shouldCompact(LLMContextCompactor.estimate(history),
+                        request.contextTokenBudget)) {
+            return;
+        }
+        int summaryTokens = Math.min(config.summaryMaxTokens(), 1024);
+        ChatModel summaryModel = LLMUtil.createChatModel(request.provider,
+                request.model, LLMThinkingLevel.OFF, summaryTokens,
+                Duration.ofSeconds(30));
+        // 记录的提示消息由 FX 线程创建并持有，后台回调只负责标记其生命周期。
+        final LLMMessage[] noticeHolder = new LLMMessage[1];
+        LLMCompactionService.get().updateAsync(sessionId, history, messageIds,
+                request.contextTokenBudget, config, new LLMModelSummarizer(summaryModel),
+                state -> this.saveCurrentSession(),
+                () -> FXUtil.runLater(() -> {
+                    if (!this.isCurrentSession(sessionId) || noticeHolder[0] != null) {
+                        return;
+                    }
+                    noticeHolder[0] = this.view.addSystemMessage(
+                            LLMMessage.CONTEXT_COMPACTING, false);
+                }),
+                adopted -> FXUtil.runLater(() -> {
+                    LLMMessage notice = noticeHolder[0];
+                    if (notice == null) {
+                        return;
+                    }
+                    if (this.isCurrentSession(sessionId)) {
+                        if (adopted) {
+                            // 压缩完成是会话事件，落库后重开仍可见。
+                            notice.setSystemPersistent(true);
+                            this.view.replaceMessage(notice, LLMMessage.CONTEXT_COMPACTED);
+                        } else {
+                            this.view.removeSystemMessage(notice);
+                        }
+                    }
+                    this.saveCurrentSession();
+                }));
+    }
+
+    /**
      * 执行finish请求处理
      *
      * @param request 请求
@@ -1334,6 +1431,7 @@ public class ShellChatController extends SubStageController {
             this.applyRequestUsage(request);
             this.view.setBusy(false);
             if (save) {
+                this.maybeCompactContext(request);
                 this.saveCurrentSession();
             }
         }
@@ -1561,6 +1659,7 @@ public class ShellChatController extends SubStageController {
         this.syncingSessionState = true;
         try {
             this.currentSession = LLMSessionUtil.newSession(this.resolveNewSessionTab());
+            LLMCompactionService.get().clear(this.currentSession.getUid());
             this.view.clearMessages();
             this.view.setTokenUsageStats(this.currentSession.getTokenUsageStats());
             this.initLLM();
@@ -1604,6 +1703,7 @@ public class ShellChatController extends SubStageController {
         this.syncingSessionState = true;
         try {
             this.currentSession = session;
+            LLMCompactionService.get().load(session);
             this.view.setMessages(LLMSessionUtil.fromJson(session.getMessages()));
             this.view.setTokenUsageStats(session.getTokenUsageStats());
             LLMSessionTab sessionTab = this.view.findSessionTab(session.getSessionTabId());
@@ -1757,6 +1857,8 @@ public class ShellChatController extends SubStageController {
             }
             List<LLMMessage> messages = this.view.getMessages();
             session.setMessages(LLMSessionUtil.toJson(messages));
+            session.setCompactionState(LLMCompactionService.get()
+                    .state(session.getUid()).toJson());
             session.touch();
             boolean empty = messages.isEmpty();
             LLMSession snapshot = LLMSessionUtil.snapshot(session);
