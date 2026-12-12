@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.fx.llm;
 
 import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.easyshell.util.ShellViewFactory;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -580,17 +581,23 @@ public class LLMView extends FXSplitPane {
     }
 
     /**
-     * 用系统默认程序打开附件本地文件。
+     * 在应用内查看输入框附件的本地文件。
+     *
+     * <p>优先使用聊天文件查看器（不依赖系统扩展名关联程序）；查看器自身异常时回退到系统默认程序。</p>
      */
     private void openAttachmentFile(File file) {
         if (!file.isFile()) {
             return;
         }
         try {
-            FXUtil.open(file);
+            ShellViewFactory.llmFileView(file, this.getWindow());
         } catch (Exception ex) {
-            JulLog.error("open llm attachment failed", ex);
-            MessageBox.warn(ex.getMessage(), this.getWindow());
+            JulLog.error("view llm attachment failed, fallback to system open", ex);
+            try {
+                FXUtil.open(file);
+            } catch (Exception fallback) {
+                MessageBox.warn(fallback.getMessage(), this.getWindow());
+            }
         }
     }
 

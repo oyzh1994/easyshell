@@ -5,13 +5,13 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.llm.LLMMessage;
 import cn.oyzh.easyshell.llm.agent.LLMAgentTraceFormatter;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.fx.editor.incubator.EditorFormatType;
+import cn.oyzh.easyshell.util.ShellViewFactory;
 import cn.oyzh.fx.editor.incubator.EditorFold;
+import cn.oyzh.fx.editor.incubator.EditorFormatType;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.theme.ThemeManager;
 import cn.oyzh.fx.plus.theme.ThemeStyle;
 import cn.oyzh.fx.plus.util.FXUtil;
-import cn.oyzh.i18n.I18nResourceBundle;
 import javafx.animation.PauseTransition;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.BooleanProperty;
@@ -19,9 +19,9 @@ import javafx.beans.value.ChangeListener;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
+import javafx.scene.Node;
 import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
-import javafx.scene.Node;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.OverrunStyle;
 import javafx.scene.control.Tooltip;
@@ -69,7 +69,6 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
     /** 系统提示（如上下文压缩）居中展示的标签 */
     private final Label systemLabel = new Label();
 
-    /** 当前绑定的询问卡片，避免复用单元格时重复创建 */
     private LLMAskUserCard boundAskCard;
 
     private final LLMMessageView text = new LLMMessageView();
@@ -92,7 +91,7 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
     private final ChangeListener<String> messageListener = (observable, oldValue, newValue) -> {
         LLMMessage bound = this.boundMessage;
         if (bound != null && bound.isSystem()) {
-            this.systemLabel.setText(this.systemPromptText(newValue));
+            this.systemLabel.setText(newValue);
             return;
         }
         this.refreshText();
@@ -400,18 +399,25 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
     }
 
     /**
-     * 用系统默认程序打开消息附件的本地文件。
+     * 在应用内查看消息附件的本地文件。
+     *
+     * <p>优先使用聊天文件查看器（不依赖系统扩展名关联程序，SVG/PDF 等也能看）；
+     * 查看器自身异常时回退到系统默认程序，保证始终有可用的打开方式。</p>
      */
     private void openAttachment(File file) {
         if (!file.isFile()) {
             return;
         }
         try {
-            FXUtil.open(file);
+            ShellViewFactory.llmFileView(file, this.getScene() == null ? null : this.getScene().getWindow());
         } catch (Exception ex) {
-            JulLog.error("open llm message attachment failed", ex);
-            MessageBox.warn(ex.getMessage(), this.getScene() == null
-                    ? null : this.getScene().getWindow());
+            JulLog.error("view llm message attachment failed, fallback to system open", ex);
+            try {
+                FXUtil.open(file);
+            } catch (Exception fallback) {
+                MessageBox.warn(fallback.getMessage(), this.getScene() == null
+                        ? null : this.getScene().getWindow());
+            }
         }
     }
 
@@ -484,20 +490,6 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
     }
 
     /**
-     * 系统提示文本：消息中保存的是 i18n key，按当前语言翻译。
-     * 兼容早期直接保存文本的历史数据——查不到 key 时原样显示。
-     *
-     * @param keyOrText i18n key 或早期保存的纯文本
-     * @return 展示文本
-     */
-    private String systemPromptText(String keyOrText) {
-        if (keyOrText == null || keyOrText.isEmpty()) {
-            return "";
-        }
-        return I18nResourceBundle.i18nStringWithDefault(keyOrText, keyOrText);
-    }
-
-    /**
      * 将单元格切换为居中的系统提示样式（用于上下文压缩等会话事件）。
      */
     private void showSystemNotice(LLMMessage item) {
@@ -513,7 +505,7 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
         this.text.setVisible(false);
         this.bubbleStack.setManaged(false);
         this.bubbleStack.setVisible(false);
-        this.systemLabel.setText(this.systemPromptText(item.getMessage()));
+        this.systemLabel.setText(item.getMessage());
         this.systemLabel.setManaged(true);
         this.systemLabel.setVisible(true);
         this.row.setAlignment(Pos.CENTER);

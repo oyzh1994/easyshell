@@ -83,6 +83,7 @@ import cn.oyzh.easyshell.controller.file.ShellFilePermissionController;
 import cn.oyzh.easyshell.controller.file.ShellFilePkgUploadController;
 import cn.oyzh.easyshell.controller.file.ShellFileTransportController;
 import cn.oyzh.easyshell.controller.file.ShellFileViewController;
+import cn.oyzh.easyshell.controller.llm.ShellLLMFileViewController;
 import cn.oyzh.easyshell.controller.jump.ShellAddHostController;
 import cn.oyzh.easyshell.controller.jump.ShellAddJumpController;
 import cn.oyzh.easyshell.controller.jump.ShellUpdateJumpController;
@@ -1417,6 +1418,30 @@ public class ShellViewFactory {
         } catch (Exception ex) {
             ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * LLM 聊天附件的本地文件查看。
+     *
+     * <p>直接读取本地文件，不依赖操作系统对扩展名的关联程序，
+     * 因此 SVG、PDF 等在系统里没有默认打开方式的附件也能在应用内查看。</p>
+     *
+     * @param file  本地文件
+     * @param owner 父窗口
+     */
+    public static void llmFileView(File file, Window owner) {
+        if (file == null || !file.isFile()) {
+            return;
+        }
+        try {
+            Class<?> clazz = ShellLLMFileViewController.class;
+            StageAdapter adapter = StageManager.parseStage(clazz, owner);
+            adapter.setProp("file", file);
+            adapter.show();
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            MessageBox.exception(ex, owner);
         }
     }
 

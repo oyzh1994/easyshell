@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.easyshell.fx.ShellDataEditor?>
+<?import cn.oyzh.fx.gui.media.MediaControlBox?>
+<?import cn.oyzh.fx.gui.svg.glyph.HexSVGGlyph?>
+<?import cn.oyzh.fx.gui.svg.glyph.MusicSVGGlyph?>
+<?import cn.oyzh.fx.gui.svg.glyph.file.FileSVGGlyph?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.hex.HexStatusLabel?>
+<?import cn.oyzh.fx.plus.controls.hex.HexView?>
+<?import cn.oyzh.fx.plus.controls.image.FXImageView?>
+<?import cn.oyzh.fx.plus.controls.media.FXMediaView?>
+<?import cn.oyzh.fx.plus.controls.tab.FixedTab?>
+<?import cn.oyzh.fx.plus.controls.tab.FXTabPane?>
+<?import cn.oyzh.fx.plus.font.FontSizeComboBox?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<FXVBox fx:id="root" xmlns:fx="http://javafx.com/fxml/1"
+        fx:controller="cn.oyzh.easyshell.controller.llm.ShellLLMFileViewController" prefWidth="1000" realHeight="640">
+    <FXHBox prefHeight="40" alignment="CENTER_LEFT" fx:id="toolBar">
+        <FileSVGGlyph sizeStr="18,18"/>
+        <Label fx:id="titleLabel" styleClass="llm-file-view-title">
+            <FXHBox.margin>
+                <Insets left="8"/>
+            </FXHBox.margin>
+        </Label>
+        <FontSizeComboBox realHeight="24" fx:id="fontSize" managedBindVisible="true" visible="false">
+            <FXHBox.margin>
+                <Insets right="10"/>
+            </FXHBox.margin>
+        </FontSizeComboBox>
+    </FXHBox>
+    <FXTabPane flexWidth="100%" flexHeight="100% - 40">
+        <FixedTab text="%base.file">
+            <graphic>
+                <FileSVGGlyph cursorType="DEFAULT"/>
+            </graphic>
+            <StackPane fx:id="contentPane">
+                <ShellDataEditor onKeyPressed="#onDataKeyPressed" managedBindVisible="true" visible="false" fx:id="txt"
+                                 flexHeight="100%">
+                    <StackPane.margin>
+                        <Insets left="10" right="10"/>
+                    </StackPane.margin>
+                </ShellDataEditor>
+                <FXImageView managedBindVisible="true" visible="false" fx:id="img" preserveRatio="true"/>
+                <FXVBox fx:id="svgBox" managedBindVisible="true" visible="false" alignment="CENTER">
+                    <StackPane fx:id="svgPane"/>
+                </FXVBox>
+                <FXMediaView managedBindVisible="true" visible="false" fx:id="video"/>
+                <FXVBox fx:id="audioBox" managedBindVisible="true" visible="false" alignment="CENTER">
+                    <MusicSVGGlyph sizeStr="200,200" fx:id="music"/>
+                </FXVBox>
+                <MediaControlBox flexWidth="100% - 20" fx:id="mediaControl" managedBindVisible="true" visible="false"
+                                 prefHeight="60">
+                    <StackPane.margin>
+                        <Insets bottom="6" left="10" right="10"/>
+                    </StackPane.margin>
+                </MediaControlBox>
+            </StackPane>
+        </FixedTab>
+        <FixedTab text="HEX" fx:id="hexTab">
+            <graphic>
+                <HexSVGGlyph cursorType="DEFAULT"/>
+            </graphic>
+            <FXVBox flexWidth="100%" flexHeight="100%">
+                <HexView fx:id="hexView" flexWidth="100% - 20" flexHeight="100% - 30">
+                    <VBox.margin>
+                        <Insets left="10"/>
+                    </VBox.margin>
+                </HexView>
+                <HexStatusLabel fx:id="statusLabel" flexWidth="100% - 20" prefHeight="30">
+                    <VBox.margin>
+                        <Insets left="10"/>
+                    </VBox.margin>
+                </HexStatusLabel>
+            </FXVBox>
+        </FixedTab>
+    </FXTabPane>
+</FXVBox>
