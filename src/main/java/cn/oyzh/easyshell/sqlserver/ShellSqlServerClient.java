@@ -5689,7 +5689,9 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                         if (hasResult) {
                             results.add(statement, statement.getResultSet());
                         }
-                        if (!statement.getMoreResults(Statement.KEEP_CURRENT_RESULT) && statement.getUpdateCount() == -1) {
+                        // SQLServer JDBC 不支持 getMoreResults(int)（含 KEEP_CURRENT_RESULT），
+                        // 用无参形式逐结果集读取；DBRawQueryResults.add 已把结果复制出来。
+                        if (!statement.getMoreResults() && statement.getUpdateCount() == -1) {
                             break;
                         }
                         hasResult = statement.getResultSet() != null;

@@ -5592,7 +5592,19 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         ResultSet rs = statement.getGeneratedKeys();
         Long newId = null;
         if (rs.next()) {
-            newId = rs.getLong(1);
+            // Oracle 的 RETURN_GENERATED_KEYS 可能返回 ROWID 而非数值主键，
+            // 直接 getLong 会抛 ORA-17004；非数值结果按“无可解析生成键”处理。
+            Object value = rs.getObject(1);
+            if (value instanceof Number number) {
+                newId = number.longValue();
+            } else if (value != null) {
+                String text = value.toString().trim();
+                try {
+                    newId = Long.parseLong(text);
+                } catch (NumberFormatException ignored) {
+                    newId = null;
+                }
+            }
         }
         IOUtil.close(rs);
         return newId;

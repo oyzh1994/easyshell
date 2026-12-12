@@ -590,6 +590,44 @@ fail inside fx-db rather than in the dialect client. Check these first.
   order dependency: `selectColumns` on a table created by the previous test returns an empty
   list, while the same test passes when run alone.
 
+## API method accounting (DBClient sub-clients)
+
+`DbClientApiContractTest` adds a full-contract accounting layer on top of the
+per-dialect integration classes. A dynamic proxy wraps the real `DBClient`, records
+every invoked public method, and compares the set with `DBClient.class.getMethods()`.
+A method is acceptable only when it was really invoked in this matrix or recorded as
+an explicit `SKIP` with a reason pointing at the专项 matrix that owns it:
+record CRUD → `RecordMatrixTest` / `*RecordLiveTest`, event CRUD →
+`EventLifecycleMatrixTest`, table/view/routine/sequence/index/trigger/type CRUD →
+`*ClientContractIntegrationTest` + component lifecycle matrices. There are no silent
+gaps: an accounting miss fails the test with the remaining method names.
+
+The current baseline accounts for 188 public methods on each live dialect, with
+102–105 methods executed directly by the matrix and 76–81 explicit delegated SKIPs.
+The 31 previously never-called methods (for example `showCreateDdl`,
+`selectForeignKeyTables`, `getGeneratedKeys`, `newEventInstance`, `charsets`,
+`selectViewSimple`, `setIdentityInsert`) are now exercised or explicitly skipped
+with a reason.
+
+This sweep found three real product defects:
+
+- SQL Server `executeSqlRaw` called `Statement.getMoreResults(int)`, which the
+  Microsoft driver rejects with “不支持此操作”. Use the no-arg `getMoreResults()`
+  and let `DBRawQueryResults.add` copy each result set.
+- MySQL/MariaDB `getGeneratedKeys` closed the caller-owned statement before
+  calling `statement.getConnection()` in the `LAST_INSERT_ID()` fallback. Capture
+  the connection first, close the old statement, then create the fallback statement.
+- Oracle `getGeneratedKeys` called `getLong(1)` even when the driver returned a
+  `ROWID`, causing ORA-17004. Read with `getObject(1)` and only parse numeric keys;
+  a non-numeric generated key is reported as `null` instead of throwing.
+
+Scope gotchas encoded in the harness: Oracle treats the `connection(name)` argument
+as a schema (passing the service name produces ORA-01435), DB2 needs `NOT NULL` on a
+primary-key column and `FROM SYSIBM.SYSDUMMY1` for constant selects, MySQL/MariaDB
+need `connection(database)` rather than `connection()` to avoid “No database
+selected”, and `dropView` requires the dialect-specific object returned by
+`selectView`, not the generic `view(db, schema, name)` factory object.
+
 ## Commands
 Use targeted tests during development:
 
