@@ -65,6 +65,11 @@ public class LLMMessage {
     private final StringProperty sessionTabId = new SimpleStringProperty("");
 
     /**
+     * 模型发起的“询问用户”请求。仅运行时使用，不持久化；历史中的询问消息以纯文本展示。
+     */
+    private transient cn.oyzh.easyshell.llm.tool.LLMAskUserRequest askUserRequest;
+
+    /**
      * 构造LLMMessage实例
      *
      * @param type 类型
@@ -148,6 +153,67 @@ public class LLMMessage {
         LLMMessage result = new LLMMessage(LLMMessageType.LLM);
         result.setMessage(message);
         return result;
+    }
+
+    /**
+     * 创建一条“询问用户”消息。
+     *
+     * @param request 询问请求
+     * @return 消息
+     */
+    public static LLMMessage askUser(cn.oyzh.easyshell.llm.tool.LLMAskUserRequest request) {
+        LLMMessage result = new LLMMessage(LLMMessageType.ASK_USER);
+        result.setAskUserRequest(request);
+        result.setMessage(request == null ? "" : request.getQuestion());
+        return result;
+    }
+
+    /**
+     * 是否为询问用户消息。
+     *
+     * @return 是否满足条件
+     */
+    public boolean isAskUser() {
+        return this.type == LLMMessageType.ASK_USER;
+    }
+
+    public cn.oyzh.easyshell.llm.tool.LLMAskUserRequest getAskUserRequest() {
+        return askUserRequest;
+    }
+
+    public void setAskUserRequest(cn.oyzh.easyshell.llm.tool.LLMAskUserRequest askUserRequest) {
+        this.askUserRequest = askUserRequest;
+    }
+
+    /**
+     * 把询问卡片转为可持久化的纯文本用户消息（题干 + 用户答案）。
+     * 未应答或为空的询问不写入历史。
+     *
+     * @return 持久化消息；无需持久化时返回 null
+     */
+    public LLMMessage toPersistedAskUserMessage() {
+        cn.oyzh.easyshell.llm.tool.LLMAskUserRequest request = this.askUserRequest;
+        if (request == null) {
+            return null;
+        }
+        cn.oyzh.easyshell.llm.tool.LLMAskUserRequest.Result result;
+        try {
+            result = request.await();
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            return null;
+        }
+        if (!result.answered()) {
+            return null;
+        }
+        String answer = request.formatAnswer(result);
+        String text = "问题：" + request.getQuestion() + "\n回答：" + answer;
+        LLMMessage persisted = new LLMMessage(LLMMessageType.USER, this.getTime());
+        persisted.setMessage(text);
+        persisted.setMessageId(this.getMessageId());
+        persisted.setModel(this.getModel());
+        persisted.setSessionTabId(this.getSessionTabId());
+        return persisted;
     }
 
     /**

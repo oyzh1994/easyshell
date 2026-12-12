@@ -31,5 +31,11 @@ public enum LLMToolScope {
     /**
      * Tools supplied by mounted Agent Skills.
      */
-    SKILL
+    SKILL,
+
+    /**
+     * User interaction tools (e.g. asking the user a question).
+     * Always available regardless of the bound session or tool access mode.
+     */
+    INTERACTION
 }

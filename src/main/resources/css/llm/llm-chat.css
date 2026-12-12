@@ -528,3 +528,317 @@
 .llm-skill-checking {
     -fx-text-fill: -llm-muted;
 }
+
+/* ===== 询问用户内联卡片 ===== */
+.llm-message-row-ask {
+    -fx-alignment: center-left;
+}
+
+.llm-ask-host {
+    -fx-max-width: 560;
+}
+
+.llm-ask-card {
+    -fx-background-color: -llm-surface;
+    -fx-background-radius: 14;
+    -fx-border-color: -llm-border;
+    -fx-border-radius: 14;
+    -fx-border-width: 1;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.16), 10, 0, 0, 3);
+}
+
+/* 浮层滚动容器：仅作为叠加层，不改变消息列表布局 */
+.llm-ask-scroll {
+    -fx-background: transparent;
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+
+.llm-ask-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.llm-ask-close {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: -llm-muted;
+    -fx-font-size: 16px;
+    -fx-padding: 2 6 2 6;
+    -fx-cursor: hand;
+}
+
+.llm-ask-close:hover {
+    -fx-background-color: -llm-hover;
+    -fx-background-radius: 6;
+    -fx-text-fill: -llm-text;
+}
+
+/* 头部：图标 + 标题 + 步骤徽章 */
+.llm-ask-header {
+    -fx-padding: 14 16 10 16;
+}
+
+.llm-ask-icon {
+    -fx-alignment: center;
+    -fx-background-color: -color-accent-subtle;
+    -fx-background-radius: 9;
+    -fx-border-color: -color-accent-muted;
+    -fx-border-radius: 9;
+    -fx-border-width: 1;
+    -fx-min-width: 26;
+    -fx-max-width: 26;
+    -fx-pref-width: 26;
+    -fx-min-height: 26;
+    -fx-max-height: 26;
+    -fx-pref-height: 26;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -llm-accent;
+}
+
+.llm-ask-title {
+    -fx-text-fill: -llm-text;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.llm-ask-subtitle {
+    -fx-text-fill: -llm-muted;
+    -fx-font-size: 11px;
+}
+
+.llm-ask-step-badge {
+    -fx-text-fill: -llm-accent;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-background-color: -color-accent-subtle;
+    -fx-background-radius: 999;
+    -fx-padding: 3 9 3 9;
+}
+
+/* 步骤进度：已完成打勾、当前高亮 */
+.llm-ask-progress {
+    -fx-padding: 0 16 10 16;
+    -fx-alignment: center-left;
+}
+
+.llm-ask-progress-dot {
+    -fx-background-color: -llm-surface-soft;
+    -fx-background-radius: 11;
+    -fx-border-color: -llm-border;
+    -fx-border-radius: 11;
+    -fx-border-width: 1;
+}
+
+.llm-ask-progress-dot.llm-ask-progress-current {
+    -fx-background-color: -color-accent-subtle;
+    -fx-border-color: -llm-accent;
+    -fx-border-width: 1.5;
+}
+
+.llm-ask-progress-dot.llm-ask-progress-done {
+    -fx-background-color: -color-success-subtle;
+    -fx-border-color: -color-success-muted;
+}
+
+.llm-ask-progress-number {
+    -fx-text-fill: -llm-muted;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.llm-ask-progress-dot.llm-ask-progress-current .llm-ask-progress-number {
+    -fx-text-fill: -llm-accent;
+}
+
+.llm-ask-progress-dot.llm-ask-progress-done .llm-ask-progress-number {
+    -fx-text-fill: -color-success-fg;
+}
+
+.llm-ask-progress-line {
+    -fx-background-color: -llm-border;
+    -fx-pref-height: 1;
+    -fx-min-height: 1;
+    -fx-max-height: 1;
+}
+
+/* 题干与卡片式选项 */
+.llm-ask-body {
+    -fx-padding: 0 16 4 16;
+}
+
+.llm-ask-eyebrow {
+    -fx-text-fill: -llm-muted;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.llm-ask-question {
+    -fx-text-fill: -llm-text;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.llm-ask-options {
+    -fx-padding: 4 0 0 0;
+}
+
+.llm-ask-option {
+    -fx-background-color: -llm-surface-soft;
+    -fx-background-radius: 9;
+    -fx-border-color: -llm-border;
+    -fx-border-radius: 9;
+    -fx-border-width: 1;
+    -fx-padding: 6 10 6 10;
+    -fx-font-size: 13px;
+    -fx-text-fill: -llm-text;
+    -fx-cursor: hand;
+}
+
+.llm-ask-option:hover {
+    -fx-background-color: -llm-hover;
+    -fx-border-color: -color-accent-muted;
+}
+
+.llm-ask-option:selected {
+    -fx-background-color: -color-accent-subtle;
+    -fx-border-color: -llm-accent;
+    -fx-border-width: 1.5;
+}
+
+.llm-ask-option:focused {
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+.llm-ask-option-key {
+    -fx-alignment: center;
+    -fx-min-width: 22;
+    -fx-max-width: 22;
+    -fx-padding: 2 0 2 0;
+    -fx-background-color: -llm-surface;
+    -fx-background-radius: 6;
+    -fx-border-color: -llm-border;
+    -fx-border-radius: 6;
+    -fx-border-width: 1;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -llm-muted;
+}
+
+.llm-ask-option:selected .llm-ask-option-key {
+    -fx-background-color: -llm-accent;
+    -fx-border-color: -llm-accent;
+    -fx-text-fill: -color-bg-default;
+}
+
+.llm-ask-option-check {
+    -fx-alignment: center;
+    -fx-min-width: 14;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -llm-accent;
+    -fx-opacity: 0;
+}
+
+.llm-ask-option:selected .llm-ask-option-check {
+    -fx-opacity: 1;
+}
+
+/* 自定义答案输入 */
+.llm-ask-input {
+    -fx-background-color: -llm-input-bg;
+    -fx-background-radius: 8;
+    -fx-border-color: -llm-border;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-text-fill: -llm-text;
+    -fx-prompt-text-fill: -llm-muted;
+    -fx-padding: 7 10 7 10;
+    -fx-font-size: 13px;
+}
+
+.llm-ask-input:focused {
+    -fx-border-color: -llm-accent;
+}
+
+/* 底部操作栏 */
+.llm-ask-actions {
+    -fx-padding: 10 16 14 16;
+    -fx-alignment: center-left;
+    -fx-border-color: -llm-border transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.llm-ask-hint {
+    -fx-text-fill: -llm-muted;
+    -fx-font-size: 11px;
+}
+
+.llm-ask-hint-warn {
+    -fx-text-fill: -color-danger-fg;
+}
+
+.llm-ask-skip {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-text-fill: -llm-muted;
+    -fx-font-size: 12px;
+    -fx-padding: 6 10 6 10;
+    -fx-cursor: hand;
+}
+
+.llm-ask-skip:hover {
+    -fx-background-color: -llm-hover;
+    -fx-text-fill: -llm-text;
+}
+
+.llm-ask-back {
+    -fx-background-color: -llm-surface-soft;
+    -fx-background-radius: 8;
+    -fx-border-color: -llm-border;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-text-fill: -llm-text;
+    -fx-font-size: 12px;
+    -fx-padding: 6 12 6 12;
+    -fx-cursor: hand;
+}
+
+.llm-ask-back:hover {
+    -fx-background-color: -llm-hover;
+}
+
+.llm-ask-submit {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 6 18 6 18;
+}
+
+/* 历史只读摘要 */
+.llm-ask-summary-item {
+    -fx-background-color: -llm-surface-soft;
+    -fx-background-radius: 9;
+    -fx-border-color: -llm-border;
+    -fx-border-radius: 9;
+    -fx-border-width: 1;
+    -fx-padding: 9 11 9 11;
+}
+
+.llm-ask-summary-question {
+    -fx-text-fill: -llm-muted;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.llm-ask-summary-answer {
+    -fx-text-fill: -llm-text;
+    -fx-font-size: 13px;
+}
+
+.llm-ask-answer {
+    -fx-text-fill: -llm-accent;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}

@@ -1575,9 +1575,16 @@ public final class LLMAgentRuntime {
     private <T> void configureTools(AiServices<T> services,
                                     List<LLMTools> selected,
                                     boolean includeMcp) {
+        // 用户交互工具（ask_user）不属于任何 agent 执行域，始终随每个 worker 暴露。
+        List<LLMTools> withInteraction = new ArrayList<>(selected);
+        for (LLMTools tool : this.tools) {
+            if (tool.scope() == LLMToolScope.INTERACTION && !withInteraction.contains(tool)) {
+                withInteraction.add(tool);
+            }
+        }
         List<LLMTools> visibleTools = this.toolPolicy == null
-                ? selected
-                : selected.stream()
+                ? withInteraction
+                : withInteraction.stream()
                 .filter(tool -> this.toolPolicy.exposes(tool.scope()))
                 .toList();
         Set<String> additionalNames = new LinkedHashSet<>();

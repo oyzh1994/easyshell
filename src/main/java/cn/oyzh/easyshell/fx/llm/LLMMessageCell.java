@@ -60,6 +60,12 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
 
     private final VBox bubbleStack = new VBox(4);
 
+    /** 承载“询问用户”内联卡片的容器 */
+    private final VBox askHost = new VBox();
+
+    /** 当前绑定的询问卡片，避免复用单元格时重复创建 */
+    private LLMAskUserCard boundAskCard;
+
     private final LLMMessageView text = new LLMMessageView();
 
     /**
@@ -175,8 +181,14 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
         this.meta.getStyleClass().add("llm-meta");
         this.meta.setMaxWidth(Double.MAX_VALUE);
 
+        this.askHost.getStyleClass().add("llm-ask-host");
+        this.askHost.setFillWidth(true);
+        this.askHost.setMinWidth(0);
+        this.askHost.setVisible(false);
+        this.askHost.setManaged(false);
+
         this.bubble.getChildren().addAll(this.text, this.attachments);
-        this.bubbleStack.getChildren().addAll(this.bubble, this.meta);
+        this.bubbleStack.getChildren().addAll(this.bubble, this.askHost, this.meta);
         this.row.getChildren().add(this.bubbleStack);
         this.setGraphic(this.row);
     }
@@ -221,6 +233,7 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
             this.attachments.getChildren().clear();
             this.attachments.setVisible(false);
             this.attachments.setManaged(false);
+            this.hideAskCard();
             this.setGraphic(null);
             return;
         }
@@ -256,7 +269,18 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
         item.thinkingCollapsedProperty().addListener(this.thinkingCollapsedListener);
         this.boundMessage = item;
         this.text.setFoldStates(item.getThinkingFoldStates());
+
+        if (item.isAskUser()) {
+            this.showAskCard(item);
+            this.row.getStyleClass().removeAll("llm-message-row-user",
+                    "llm-message-row-llm", "llm-message-row-error");
+            this.row.getStyleClass().add("llm-message-row-ask");
+            this.meta.setText("");
+            return;
+        }
+
         this.refreshDisplay(true);
+        this.hideAskCard();
 
         String model = item.getModel();
         String prefix;
@@ -358,6 +382,49 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
     private void hideAttachmentPreview() {
         this.attachmentHideDelay.stop();
         this.attachmentPreview.hide();
+    }
+
+    /**
+     * 显示“询问用户”卡片，隐藏普通气泡与正文。
+     */
+    private void showAskCard(LLMMessage item) {
+        // 隐藏常规气泡内容，避免正文编辑器参与布局或抢占高度测量。
+        this.text.setManaged(false);
+        this.text.setVisible(false);
+        this.attachments.getChildren().clear();
+        this.attachments.setManaged(false);
+        this.attachments.setVisible(false);
+        this.bubble.setManaged(false);
+        this.bubble.setVisible(false);
+        this.meta.setManaged(false);
+        this.meta.setVisible(false);
+
+        LLMAskUserCard card = new LLMAskUserCard(item.getAskUserRequest());
+        // 步骤切换后卡片高度可能变化，通知列表重新测量本行，避免后续消息被遮挡。
+        card.setLayoutChangeHandler(() -> FXUtil.runLater(() -> {
+            this.requestLayout();
+            if (this.getListView() instanceof LLMListView listView) {
+                listView.refreshMessageLayoutForFold(this);
+            }
+        }));
+        this.boundAskCard = card;
+        this.askHost.getChildren().setAll(card);
+        this.askHost.setManaged(true);
+        this.askHost.setVisible(true);
+    }
+
+    /**
+     * 收起询问卡片，恢复常规气泡布局。
+     */
+    private void hideAskCard() {
+        this.askHost.getChildren().clear();
+        this.boundAskCard = null;
+        this.askHost.setManaged(false);
+        this.askHost.setVisible(false);
+        this.bubble.setManaged(true);
+        this.bubble.setVisible(true);
+        this.meta.setManaged(true);
+        this.meta.setVisible(true);
     }
 
     /**

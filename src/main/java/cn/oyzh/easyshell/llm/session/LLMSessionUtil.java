@@ -145,6 +145,14 @@ public final class LLMSessionUtil {
             if (message == null) {
                 continue;
             }
+            // 询问卡片仅运行时交互；历史中降级为可读的纯文本消息，避免重新加载后无法渲染。
+            if (message.isAskUser()) {
+                LLMMessage persisted = message.toPersistedAskUserMessage();
+                if (persisted == null) {
+                    continue;
+                }
+                message = persisted;
+            }
             LLMSessionMessage item = new LLMSessionMessage();
             item.setMessageId(message.getMessageId());
             item.setType(message.getType());

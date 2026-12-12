@@ -8,7 +8,9 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.controller.ShellMainController;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.fx.llm.LLMView;
+import cn.oyzh.easyshell.internal.LLMAskUserTools;
 import cn.oyzh.easyshell.internal.ShellLLMTools;
+import cn.oyzh.easyshell.llm.tool.LLMAskUserBridge;
 import cn.oyzh.easyshell.llm.LLMAssistant;
 import cn.oyzh.easyshell.llm.LLMExecutionMode;
 import cn.oyzh.easyshell.llm.LLMContextBudgetUtil;
@@ -370,7 +372,14 @@ public class ShellChatController extends SubStageController {
         List<LLMTools> tools = toolsEnabled
                 ? new ArrayList<>(toolSelection.tools())
                 : List.of();
-        if (!toolsEnabled) {
+        if (toolsEnabled) {
+            // 询问用户工具：不依赖执行域，始终可用；其用法说明并入提示词。
+            LLMAskUserTools askUserTools = new LLMAskUserTools();
+            tools.add(askUserTools);
+            createdTools.add(askUserTools);
+            promptSystemMessage = joinSystemMessages(
+                    promptSystemMessage, askUserTools.systemMessage(request.executionMode));
+        } else {
             this.closeTools(createdTools);
         }
         request.tools = tools;
@@ -591,7 +600,8 @@ public class ShellChatController extends SubStageController {
                 .build();
         List<ChatMessage> history = new ArrayList<>();
         for (LLMMessage item : this.view.getMessages()) {
-            if (item == null || item.isError()) {
+            if (item == null || item.isError() || item.isAskUser()) {
+                // 询问卡片的答案已由工具结果回传模型，不重复进入对话历史。
                 continue;
             }
             if (currentMessage != null && Objects.equals(item.getMessageId(), currentMessage.getMessageId())) {
@@ -1267,6 +1277,8 @@ public class ShellChatController extends SubStageController {
             this.view.setBusy(false);
             return;
         }
+        // 解除可能正在等待用户回答的 ask_user 工具，避免后台线程悬挂。
+        LLMAskUserBridge.get().cancelAll();
         ThreadUtil.interrupt(request.thread);
         this.markStoppedPlaceholder(request.placeholder);
         this.finishRequest(request, true);

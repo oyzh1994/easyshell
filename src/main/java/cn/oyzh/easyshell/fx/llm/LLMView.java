@@ -29,6 +29,8 @@ import cn.oyzh.easyshell.llm.skill.LLMSkillScriptMode;
 import cn.oyzh.easyshell.llm.LLMThinkingLevel;
 import cn.oyzh.easyshell.llm.model.LLMModelChoice;
 import cn.oyzh.easyshell.llm.tool.LLMToolAccessMode;
+import cn.oyzh.easyshell.llm.tool.LLMAskUserBridge;
+import cn.oyzh.easyshell.llm.tool.LLMAskUserRequest;
 import cn.oyzh.easyshell.store.ShellSettingStore;
 import cn.oyzh.easyshell.store.llm.LLMCustomModelStore;
 import cn.oyzh.easyshell.store.llm.LLMProviderStore;
@@ -58,6 +60,7 @@ import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.PauseTransition;
 import javafx.animation.Timeline;
+import javafx.beans.binding.Bindings;
 import javafx.geometry.Insets;
 import javafx.geometry.Orientation;
 import javafx.geometry.Point2D;
@@ -72,6 +75,7 @@ import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.RadioMenuItem;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.Tooltip;
 import javafx.scene.input.Clipboard;
@@ -80,6 +84,7 @@ import javafx.scene.input.InputMethodEvent;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
@@ -116,6 +121,19 @@ public class LLMView extends FXSplitPane {
     private static final Color ATTACHMENT_HIGHLIGHT_COLOR = Color.web("#5B8FF9", 0.30);
 
     private final LLMListView messageListView = new LLMListView();
+
+    /** 消息区容器：只承载消息列表，询问面板作为浮层叠加，不改变原有布局 */
+    private final AnchorPane messageArea = new AnchorPane();
+
+    /** 当前显示的询问浮层；完成后立即移除，不再作为独立消息留在列表里 */
+    private LLMAskUserCard askUserCard;
+
+    /** 浮层滚动容器：内容较高时可滚动，避免被输入区遮挡 */
+    private ScrollPane askUserOverlay;
+
+    /** 兜底轮询：处理超时、外部取消等非本卡片触发的结束 */
+    private final Timeline askUserWatcher = new Timeline(
+            new KeyFrame(Duration.millis(200), event -> this.checkAskUserDone()));
 
     /**
      * 输入编辑器
@@ -253,13 +271,70 @@ public class LLMView extends FXSplitPane {
      */
     public LLMView() {
         this.getStyleClass().add("llm-view");
+        this.askUserWatcher.setCycleCount(Animation.INDEFINITE);
         // 输入法停止输入后再恢复附件保护并校验结构，期间不打断皮肤 IME 事件处理
         this.imeSettle.setOnFinished(event -> this.finishImeComposing());
         FXVBox composer = this.buildComposer();
         this.buildResizableLayout(composer);
         this.initSelectors();
         this.updateSendState();
+        // 注册“询问用户”工具界面的呈现器：把请求渲染为消息区上的浮层（运行在 FX 线程）。
+        LLMAskUserBridge.get().setPresenter(this::showAskUserCard);
         FXUtil.runLater(this.inputArea::requestFocus);
+    }
+
+    /**
+     * 显示“询问用户”浮层：底部吸附、与消息区等宽，不再作为独立消息进入列表。
+     * 本方法运行于 JavaFX 线程（由桥接器投递）。
+     *
+     * @param request 询问请求
+     */
+    private void showAskUserCard(LLMAskUserRequest request) {
+        if (request == null || request.isDone()) {
+            return;
+        }
+        this.hideAskUserCard();
+
+        LLMAskUserCard card = new LLMAskUserCard(request);
+        card.setFillWidth(true);
+        card.setMaxWidth(Double.MAX_VALUE);
+        card.setDoneHandler(this::hideAskUserCard);
+
+        ScrollPane overlay = new ScrollPane(card);
+        overlay.getStyleClass().add("llm-ask-scroll");
+        overlay.setFitToWidth(true);
+        overlay.maxHeightProperty().bind(
+                Bindings.max(this.messageArea.heightProperty().subtract(12), 200));
+        AnchorPane.setLeftAnchor(overlay, 0.0);
+        AnchorPane.setRightAnchor(overlay, 0.0);
+        AnchorPane.setBottomAnchor(overlay, 0.0);
+
+        this.askUserCard = card;
+        this.askUserOverlay = overlay;
+        this.messageArea.getChildren().add(overlay);
+        this.messageListView.scrollToBottom();
+        this.askUserWatcher.playFromStart();
+    }
+
+    /** 移除询问浮层；用户选择/跳过或超时后调用，避免留下独立消息。 */
+    private void hideAskUserCard() {
+        this.askUserWatcher.stop();
+        if (this.askUserOverlay != null) {
+            this.askUserOverlay.maxHeightProperty().unbind();
+            this.messageArea.getChildren().remove(this.askUserOverlay);
+            this.askUserOverlay = null;
+        }
+        this.askUserCard = null;
+        this.messageListView.scrollToBottom();
+    }
+
+    /** 兜底检查：外部取消或工具超时结束时也要收起浮层。 */
+    private void checkAskUserDone() {
+        if (this.askUserCard != null
+                && this.askUserCard.getRequest() != null
+                && this.askUserCard.getRequest().isDone()) {
+            this.hideAskUserCard();
+        }
     }
 
     @Override
@@ -581,10 +656,16 @@ public class LLMView extends FXSplitPane {
      * @param composer 参数
      */
     private void buildResizableLayout(FXVBox composer) {
-        this.getItems().addAll(this.messageListView, composer);
+        AnchorPane.setTopAnchor(this.messageListView, 0.0);
+        AnchorPane.setRightAnchor(this.messageListView, 0.0);
+        AnchorPane.setBottomAnchor(this.messageListView, 0.0);
+        AnchorPane.setLeftAnchor(this.messageListView, 0.0);
+        this.messageArea.getChildren().add(this.messageListView);
+        this.getItems().addAll(this.messageArea, composer);
         this.setDividerPositions(0.7, 0.3);
         composer.setMinHeight(132);
         this.messageListView.setMinHeight(250);
+        this.messageArea.setMinHeight(250);
     }
 
     /**
