@@ -5,6 +5,7 @@ import cn.oyzh.easyshell.controller.llm.ShellChatController;
 import cn.oyzh.easyshell.controller.main.ConnectController;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellSetting;
+import cn.oyzh.easyshell.driver.ShellProtocolDriverGuard;
 import cn.oyzh.easyshell.event.llm.ShellChatEvent;
 import cn.oyzh.easyshell.event.tree.ShellTreeItemChangedEvent;
 import cn.oyzh.easyshell.store.ShellSettingStore;
@@ -171,6 +172,11 @@ public class ShellMainController extends ParentStageController {
      * 显示聊天
      */
     private void showChat() {
+        // 前置拦截：LLM 驱动未安装时绝不展开，也不加载聊天 FXML。
+        // 放在 showChat 而不是调用方，保证任何入口想展开都必须先过闸。
+        if (!ShellProtocolDriverGuard.verifyBeforeChat()) {
+            return;
+        }
         this.ensureChat();
         if (this.chatController == null) {
             return;
@@ -240,6 +246,8 @@ public class ShellMainController extends ParentStageController {
         if (this.chat.isVisible()) {
             this.hideChat();
         } else {
+            // 展开动作统一走 showChat，校验放在那边兜底；未装 LLM 驱动时
+            // 不会加载聊天 FXML，避免 NoClassDefFoundError。
             this.showChat();
         }
     }

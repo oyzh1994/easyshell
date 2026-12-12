@@ -114,7 +114,7 @@ public class LLMListView extends FXListView<LLMMessage> {
      * @return 处理结果
      */
     public LLMMessage addUserMessage(String message) {
-        return this.addUserMessage(message, null);
+        return this.addUserMessage(message, List.of());
     }
 
     /**
@@ -125,8 +125,19 @@ public class LLMListView extends FXListView<LLMMessage> {
      * @return 处理结果
      */
     public LLMMessage addUserMessage(String message, File file) {
+        return this.addUserMessage(message, file == null ? List.of() : List.of(file));
+    }
+
+    /**
+     * 添加带多个附件的用户消息。
+     *
+     * @param message 消息
+     * @param files 附件列表
+     * @return 处理结果
+     */
+    public LLMMessage addUserMessage(String message, List<File> files) {
         this.scrollToBottom();
-        LLMMessage result = LLMMessage.user(message, file);
+        LLMMessage result = LLMMessage.user(message, files);
         this.addMessage(result);
         return result;
     }

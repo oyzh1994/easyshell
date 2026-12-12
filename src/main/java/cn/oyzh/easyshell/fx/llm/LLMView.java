@@ -34,6 +34,8 @@ import cn.oyzh.easyshell.store.llm.LLMCustomModelStore;
 import cn.oyzh.easyshell.store.llm.LLMProviderStore;
 import cn.oyzh.easyshell.store.llm.LLMPromptStore;
 import cn.oyzh.fx.editor.incubator.Editor;
+import cn.oyzh.fx.editor.incubator.EditorSkin;
+import cn.oyzh.fx.editor.incubator.EditorSyntaxDecorator;
 import cn.oyzh.fx.editor.incubator.control.LLMEditor;
 import cn.oyzh.fx.gui.svg.glyph.SettingSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.StopSVGGlyph;
@@ -54,50 +56,64 @@ import cn.oyzh.i18n.I18nResourceBundle;
 import dev.langchain4j.model.output.TokenUsage;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
+import javafx.animation.PauseTransition;
 import javafx.animation.Timeline;
 import javafx.geometry.Insets;
 import javafx.geometry.Orientation;
+import javafx.geometry.Point2D;
 import javafx.geometry.Pos;
 import javafx.geometry.Side;
-import javafx.scene.Cursor;
 import javafx.scene.Node;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuItem;
-import javafx.scene.control.OverrunStyle;
 import javafx.scene.control.RadioMenuItem;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.Tooltip;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.DataFormat;
+import javafx.scene.input.InputMethodEvent;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
+import javafx.stage.Popup;
+import javafx.stage.Window;
 import javafx.util.Duration;
 
 import java.io.File;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 public class LLMView extends FXSplitPane {
 
-    private static final double SELECTOR_LABEL_WIDTH = 44;
+    private static final double SELECTOR_LABEL_WIDTH = 40;
 
-    private static final double SELECTOR_WIDTH = 160;
+    private static final double SELECTOR_WIDTH = 140;
 
     private static final String EXECUTION_MODE_TOOLTIP = "llm.executionMode.tooltip";
 
     private static final String TOOL_ACCESS_MODE_TOOLTIP = "llm.toolAccessMode.tooltip";
+
+    /** 附件文本高亮色：浅强调色背景，突出附件文件名 */
+    /** 输入框内附件的柔和灰底高亮：接近 WorkBuddy 的浅灰胶囊，而不是强调蓝 */
+    private static final Color ATTACHMENT_HIGHLIGHT_COLOR = Color.web("#5B8FF9", 0.30);
 
     private final LLMListView messageListView = new LLMListView();
 
@@ -166,11 +182,18 @@ public class LLMView extends FXSplitPane {
     private final StackPane contextUsageSlot =
             new StackPane(this.contextUsageIndicator);
 
-    private final FXLabel attachmentLabel = new FXLabel();
+    /** 附件悬浮预览弹层（仅图片缩略图） */
+    private final Popup attachmentPreview = new Popup();
+
+    private final ImageView attachmentPreviewImage = new ImageView();
+
+    /** 延迟隐藏预览，避免鼠标移出附件文本时闪退 */
+    private final PauseTransition attachmentHideDelay = new PauseTransition(Duration.millis(200));
+
+    /** 输入法静默后统一校验附件结构，避开皮肤处理 IME 事件的关键区间 */
+    private final PauseTransition imeSettle = new PauseTransition(Duration.millis(250));
 
     private final FXHBox attachmentBar = new FXHBox();
-
-    private final FXButton attachmentRemoveButton = new FXButton("×");
 
     private final ShellSetting setting = ShellSettingStore.SETTING;
 
@@ -182,7 +205,30 @@ public class LLMView extends FXSplitPane {
 
     private BooleanSupplier sendValidator;
 
-    private File selectedFile;
+    /** 已校验附件池：token 序号到文件的映射，同名附件多次粘贴也能分别定位 */
+    private final Map<Integer, File> attachmentFiles = new LinkedHashMap<>();
+
+    /** 附件 token 序号，递增生成以保证每次粘贴唯一 */
+    private int attachmentSeq;
+
+    /** 附件文本原子化保护的重入标记 */
+    private boolean guardingAttachmentText;
+
+    private boolean guardingAttachmentCaret;
+
+    /**
+     * 输入法组合输入中。rich-text 皮肤在 IME 事件里会用 TextPos 反复 replaceText，
+     * 期间若因为附件结构校验回滚文本，会打断皮肤的 IME 状态（ime 被重入置空），
+     * 触发 RichTextAreaSkin 与 Markers 的空指针。因此组合期间暂缓附件回滚，
+     * 待输入结束后再统一校验。
+     */
+    private boolean composingIme;
+
+    /** 最近一次结构完整的编辑器文本，输入法破坏边界时作为回滚目标 */
+    private String lastWellFormedText = "";
+
+    /** 待发送附件（从编辑器文本中的 token 派生，供旧调用方读取） */
+    private final List<File> selectedFiles = new ArrayList<>();
 
     private volatile boolean busy;
 
@@ -207,6 +253,8 @@ public class LLMView extends FXSplitPane {
      */
     public LLMView() {
         this.getStyleClass().add("llm-view");
+        // 输入法停止输入后再恢复附件保护并校验结构，期间不打断皮肤 IME 事件处理
+        this.imeSettle.setOnFinished(event -> this.finishImeComposing());
         FXVBox composer = this.buildComposer();
         this.buildResizableLayout(composer);
         this.initSelectors();
@@ -234,29 +282,15 @@ public class LLMView extends FXSplitPane {
         composer.setSpacing(4);
         composer.setPadding(new Insets(4, 14, 6, 14));
 
+        // 第一行仅保留会话、附件按钮与用量环；附件标签不再占用输入框上方空间
         this.attachmentBar.getStyleClass().add("llm-attachment-bar");
         this.attachmentBar.setAlignment(Pos.CENTER_LEFT);
         this.attachmentBar.setSpacing(6);
-        this.attachmentLabel.getStyleClass().add("llm-attachment-chip");
-        this.attachmentLabel.setTextOverrun(OverrunStyle.CENTER_ELLIPSIS);
-        this.attachmentLabel.setMinWidth(0);
-        this.attachmentLabel.setMaxWidth(360);
-        this.attachmentLabel.setCursor(Cursor.HAND);
-        this.attachmentLabel.setOnMouseClicked(event -> this.openSelectedFile());
-        this.attachmentLabel.setVisible(false);
-        this.attachmentLabel.setManaged(false);
-        this.attachmentRemoveButton.getStyleClass().add("llm-attachment-remove");
-        this.attachmentRemoveButton.setVisible(false);
-        this.attachmentRemoveButton.setManaged(false);
-        this.attachmentRemoveButton.setOnAction(event -> this.setSelectedFile(null));
-
         Region attachmentSpacer = new Region();
         FXHBox.setHgrow(attachmentSpacer, Priority.ALWAYS);
         this.attachmentBar.addChild(
                 this.labeledCombo(I18nHelper.session(), this.sessionTabComboBox),
                 this.buildAttachButton(),
-                this.attachmentLabel,
-                this.attachmentRemoveButton,
                 attachmentSpacer,
                 this.contextUsageSlot
         );
@@ -271,12 +305,62 @@ public class LLMView extends FXSplitPane {
         this.inputArea.setHighlightCurrentParagraph(false);
         // 聊天输入不需要自动补全成对符号，避免输入 < ( " 等符号时被自动补全
         this.inputArea.setAutoPairEnabled(false);
+        // 用编辑器高亮给附件文本着色：零宽边界包裹的文件名显示为强调色，与普通正文区分
+        this.setupAttachmentHighlight();
         this.inputArea.setContentPadding(new Insets(6, 10, 6, 10));
         this.inputArea.setMaxWidth(Double.MAX_VALUE);
         this.inputArea.setMaxHeight(Double.MAX_VALUE);
-        this.inputArea.textProperty().addListener((observable, oldValue, newValue) -> this.updateSendState());
+        this.inputArea.textProperty().addListener((observable, oldValue, newValue) -> {
+            // 程序性改写（插入/删除/回滚 token）不再二次触发保护，避免递归
+            if (this.guardingAttachmentText) {
+                return;
+            }
+            // 输入法组合期间皮肤会用 TextPos 反复 replaceText，此处若回滚会打断其 IME 状态，
+            // 导致 RichTextAreaSkin / Markers 空指针。组合结束后统一校验（见 finishImeComposing）。
+            if (this.composingIme) {
+                return;
+            }
+            if (!LLMAttachmentToken.isWellFormed(newValue)) {
+                // 附件边界被误编辑破坏，回滚到上一个完整文本
+                this.restoreWellFormedText(oldValue);
+                return;
+            }
+            this.rememberWellFormedText(newValue);
+            this.syncSelectedFilesFromText();
+            this.updateSendState();
+        });
+        // 输入法事件期间置组合标记，并在静默后统一做附件结构校验，避免打断皮肤 IME 状态。
+        // 仅组合中（composed 非空）或本次提交有内容时才进入保护，避免普通英文输入误触发。
+        this.inputArea.addEventFilter(InputMethodEvent.INPUT_METHOD_TEXT_CHANGED, event -> {
+            boolean active = !event.getComposed().isEmpty()
+                    || event.getCommitted() != null && !event.getCommitted().isEmpty();
+            if (!active) {
+                return;
+            }
+            this.composingIme = true;
+            this.imeSettle.playFromStart();
+        });
+        // 光标落入附件内部时按移动方向推到对应边界，保证附件是不可拆分的整体。
+        // 编辑器重建 selection 时 newPos 可能短暂为 null，需防御，否则 charIndex 空指针。
+        this.inputArea.caretPositionProperty().addListener((observable, oldPos, newPos) -> {
+            if (newPos == null) {
+                return;
+            }
+            int oldIndex = oldPos == null ? newPos.charIndex() : oldPos.charIndex();
+            this.guardAttachmentCaret(oldIndex, newPos.charIndex());
+        });
         this.inputArea.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
             if (this.isPasteShortcut(event) && this.pasteAttachment()) {
+                event.consume();
+                return;
+            }
+            // 左右方向键：一次跨过整个附件，而不是被附件边界挡住
+            if (this.handleAttachmentCaretMove(event)) {
+                event.consume();
+                return;
+            }
+            // 退格/删除：若触及附件边界则整块删除
+            if (this.handleAttachmentDeletion(event)) {
                 event.consume();
                 return;
             }
@@ -302,6 +386,13 @@ public class LLMView extends FXSplitPane {
         inputWrapper.setMinHeight(0);
         FXVBox.setVgrow(inputWrapper, Priority.ALWAYS);
         composer.addChild(inputWrapper);
+
+        this.buildAttachmentPreview();
+        // 附件是编辑器里的文本标记，鼠标悬浮时用字符索引定位并显示缩略图
+        this.inputArea.addEventFilter(MouseEvent.MOUSE_MOVED, this::handleInputMouseMoved);
+        this.inputArea.addEventFilter(MouseEvent.MOUSE_EXITED, event -> this.hideAttachmentPreview());
+        // 点击附件标记时用系统默认程序打开本地文件
+        this.inputArea.addEventFilter(MouseEvent.MOUSE_CLICKED, this::handleInputMouseClicked);
 
         FXHBox toolbar = new FXHBox();
         toolbar.getStyleClass().add("llm-toolbar");
@@ -332,6 +423,156 @@ public class LLMView extends FXSplitPane {
         );
         composer.addChild(toolbar);
         return composer;
+    }
+
+    /**
+     * 配置附件文本高亮：零宽边界包裹的文件名以柔和灰底显示，与普通正文区分。
+     */
+    private void setupAttachmentHighlight() {
+        // 高亮色需等编辑器皮肤/装饰器就绪后再设（initEditor 在控件加入场景时执行）
+        this.inputArea.sceneProperty().addListener((observable, oldScene, newScene) -> {
+            if (newScene != null
+                    && this.inputArea.getSyntaxDecorator() instanceof EditorSyntaxDecorator decorator) {
+                decorator.setHighlightColor(ATTACHMENT_HIGHLIGHT_COLOR);
+                // 重新触发一次高亮，使新颜色立即生效
+                String pattern = this.inputArea.getHighlight();
+                this.inputArea.setHighlight(null);
+                this.inputArea.setHighlight(pattern);
+            }
+        });
+        this.inputArea.setHighlightRegex(true);
+        this.inputArea.setHighlight(LLMAttachmentToken.HIGHLIGHT_PATTERN);
+    }
+
+    /**
+     * 构建附件悬浮预览弹层：仅完整显示图片缩略图，不显示文件名。
+     */
+    private void buildAttachmentPreview() {
+        this.attachmentPreview.setAutoHide(true);
+        this.attachmentPreview.setHideOnEscape(true);
+        this.attachmentPreviewImage.setPreserveRatio(true);
+        this.attachmentPreviewImage.setFitWidth(LLMAttachmentThumbnail.MAX_WIDTH);
+        this.attachmentPreviewImage.setFitHeight(LLMAttachmentThumbnail.MAX_HEIGHT);
+        this.attachmentPreviewImage.getStyleClass().add("llm-attachment-preview-image");
+        FXVBox card = new FXVBox(0);
+        card.getStyleClass().add("llm-attachment-preview-card");
+        card.getChildren().add(this.attachmentPreviewImage);
+        // 鼠标进入弹层取消隐藏，离开则延迟隐藏
+        card.setOnMouseEntered(event -> this.attachmentHideDelay.stop());
+        card.setOnMouseExited(event -> this.attachmentHideDelay.playFromStart());
+        this.attachmentHideDelay.setOnFinished(event -> this.attachmentPreview.hide());
+        this.attachmentPreview.getContent().add(card);
+    }
+
+    /**
+     * 编辑器内鼠标移动处理：把鼠标位置换算成字符索引，若落在图片附件标记上则显示缩略图。
+     */
+    private void handleInputMouseMoved(MouseEvent event) {
+        LLMAttachmentToken.Span span = this.attachmentSpanAt(event);
+        if (span == null) {
+            this.attachmentHideDelay.playFromStart();
+            return;
+        }
+        File file = this.findAttachmentById(span.id());
+        if (file == null || !LLMAttachmentThumbnail.isImage(file)) {
+            this.hideAttachmentPreview();
+            return;
+        }
+        this.attachmentHideDelay.stop();
+        this.showAttachmentPreview(file, event.getScreenX() + 14, event.getScreenY() + 12);
+    }
+
+    /**
+     * 编辑器内鼠标点击处理：命中附件标记时用系统默认程序打开本地文件。
+     * 点击非附件区域不做处理，保持编辑器正常的光标定位行为。
+     */
+    private void handleInputMouseClicked(MouseEvent event) {
+        if (event.getClickCount() != 1 || !event.isPrimaryButtonDown()) {
+            return;
+        }
+        LLMAttachmentToken.Span span = this.attachmentSpanAt(event);
+        if (span == null) {
+            return;
+        }
+        File file = this.findAttachmentById(span.id());
+        if (file == null) {
+            return;
+        }
+        this.hideAttachmentPreview();
+        this.openAttachmentFile(file);
+        // 已处理，避免编辑器继续把点击当作普通光标定位
+        event.consume();
+    }
+
+    /**
+     * 用系统默认程序打开附件本地文件。
+     */
+    private void openAttachmentFile(File file) {
+        if (!file.isFile()) {
+            return;
+        }
+        try {
+            FXUtil.open(file);
+        } catch (Exception ex) {
+            JulLog.error("open llm attachment failed", ex);
+            MessageBox.warn(ex.getMessage(), this.getWindow());
+        }
+    }
+
+    /**
+     * 把编辑器内的鼠标事件位置换算为附件标记区间。
+     */
+    private LLMAttachmentToken.Span attachmentSpanAt(MouseEvent event) {
+        if (!(this.inputArea.getSkin() instanceof EditorSkin editorSkin)) {
+            return null;
+        }
+        com.sun.jfx.incubator.scene.control.richtext.VFlow vflow = editorSkin.getVFlow();
+        if (vflow == null) {
+            return null;
+        }
+        Point2D local = vflow.sceneToLocal(event.getSceneX(), event.getSceneY());
+        jfx.incubator.scene.control.richtext.TextPos textPos =
+                vflow.getTextPosLocal(local.getX(), local.getY());
+        if (textPos == null) {
+            return null;
+        }
+        return LLMAttachmentToken.spanAt(
+                LLMAttachmentToken.parse(this.inputArea.getText()), textPos.charIndex());
+    }
+
+    /**
+     * 按 token 序号查找待发送附件。
+     */
+    private File findAttachmentById(int id) {
+        return this.attachmentFiles.get(id);
+    }
+
+    /**
+     * 显示附件悬浮预览，定位到鼠标附近。
+     */
+    private void showAttachmentPreview(File file, double screenX, double screenY) {
+        Image thumbnail = LLMAttachmentThumbnail.load(file);
+        if (thumbnail == null) {
+            this.hideAttachmentPreview();
+            return;
+        }
+        this.attachmentPreviewImage.setImage(thumbnail);
+        this.attachmentPreviewImage.setVisible(true);
+        this.attachmentPreviewImage.setManaged(true);
+        Window window = this.inputArea.getScene() == null
+                ? null : this.inputArea.getScene().getWindow();
+        if (window == null) {
+            return;
+        }
+        this.attachmentPreview.show(window, screenX, screenY);
+    }
+
+    /**
+     * 隐藏附件悬浮预览。
+     */
+    private void hideAttachmentPreview() {
+        this.attachmentHideDelay.stop();
+        this.attachmentPreview.hide();
     }
 
     /**
@@ -1256,9 +1497,10 @@ public class LLMView extends FXSplitPane {
      * 执行choose文件处理
      */
     private void chooseFile() {
-        File file = FXChooserHelper.choose(I18nHelper.pleaseSelectFile(), this.getWindow());
-        if (file != null) {
-            this.setSelectedFile(file);
+        List<File> files = FXChooserHelper.chooseMultiple(
+                I18nHelper.pleaseSelectFile(), List.of(), this.getWindow());
+        if (files != null && !files.isEmpty()) {
+            this.addSelectedFiles(files);
         }
     }
 
@@ -1284,32 +1526,16 @@ public class LLMView extends FXSplitPane {
             return false;
         }
         try {
-            File attachment = LLMAttachmentCache.fromClipboard(clipboard);
-            if (attachment == null) {
+            List<File> attachments = LLMAttachmentCache.fromClipboardFiles(clipboard);
+            if (attachments.isEmpty()) {
                 return false;
             }
-            this.setSelectedFile(attachment);
+            this.addSelectedFiles(attachments);
             return true;
         } catch (Exception ex) {
             JulLog.error("cache pasted llm attachment failed", ex);
             MessageBox.warn(ex.getMessage(), this.getWindow());
             return true;
-        }
-    }
-
-    /**
-     * 打开Selected文件
-     */
-    private void openSelectedFile() {
-        File file = this.selectedFile;
-        if (file == null || !file.isFile()) {
-            return;
-        }
-        try {
-            FXUtil.open(file);
-        } catch (Exception ex) {
-            JulLog.error("open llm attachment failed", ex);
-            MessageBox.warn(ex.getMessage(), this.getWindow());
         }
     }
 
@@ -1333,15 +1559,25 @@ public class LLMView extends FXSplitPane {
         if (this.sendValidator != null && !this.sendValidator.getAsBoolean()) {
             return;
         }
-        String text = this.inputArea.getTextTrim();
-        if (StringUtil.isBlank(text) && this.selectedFile == null) {
+        String rawText = this.inputArea.getText();
+        // 附件以文本标记混排在正文中，发送时解析标记并从正文移除。
+        List<File> attachments = new ArrayList<>();
+        for (LLMAttachmentToken.Span span : LLMAttachmentToken.parse(rawText)) {
+            File file = this.findAttachmentById(span.id());
+            if (file != null) {
+                // 同名文件多次粘贴视为多个附件，不去重
+                attachments.add(file);
+            }
+        }
+        String text = LLMAttachmentToken.strip(rawText).trim();
+        if (StringUtil.isBlank(text) && attachments.isEmpty()) {
             return;
         }
         // 用户主动发送新消息时恢复自动跟随，不能沿用上一次手动上翻产生的滚动锁。
         this.messageListView.scrollToBottom();
-        LLMMessage message = this.addUserMessage(text, this.selectedFile);
+        LLMMessage message = this.addUserMessage(text, attachments, rawText);
         this.inputArea.clear();
-        this.setSelectedFile(null);
+        this.clearSelectedFiles();
         this.updateSendState();
         if (this.sendHandler != null) {
             this.sendHandler.send(message);
@@ -1353,8 +1589,8 @@ public class LLMView extends FXSplitPane {
      */
     private void updateSendState() {
         String text = this.inputArea.getText();
-        boolean hasText = StringUtil.isNotBlank(text);
-        this.sendButton.setDisable(!this.busy && !hasText && this.selectedFile == null);
+        boolean hasText = StringUtil.isNotBlank(LLMAttachmentToken.strip(text));
+        this.sendButton.setDisable(!this.busy && !hasText && this.selectedFiles.isEmpty());
         // 内容为空时显示占位提示
         this.inputPrompt.setVisible(StringUtil.isEmpty(text));
     }
@@ -1426,7 +1662,7 @@ public class LLMView extends FXSplitPane {
      * @return 处理结果
      */
     public LLMMessage addUserMessage(String text) {
-        return this.addUserMessage(text, null);
+        return this.addUserMessage(text, List.of());
     }
 
     /**
@@ -1437,7 +1673,30 @@ public class LLMView extends FXSplitPane {
      * @return 处理结果
      */
     public LLMMessage addUserMessage(String text, File file) {
-        LLMMessage message = LLMMessage.user(text, file);
+        return this.addUserMessage(text, file == null ? List.of() : List.of(file));
+    }
+
+    /**
+     * 添加带多个附件的用户消息。
+     *
+     * @param text 文本
+     * @param files 附件列表
+     * @return 处理结果
+     */
+    public LLMMessage addUserMessage(String text, List<File> files) {
+        return this.addUserMessage(text, files, "");
+    }
+
+    /**
+     * 添加带多个附件的用户消息，并保留正文与附件的原始混排顺序用于展示。
+     *
+     * @param text          剥离附件后的纯文本
+     * @param files         附件列表
+     * @param displayText   含附件 token 的展示原文
+     * @return 用户消息
+     */
+    public LLMMessage addUserMessage(String text, List<File> files, String displayText) {
+        LLMMessage message = LLMMessage.user(text, files, displayText);
         message.setSessionTabId(this.getSelectedSessionTabId());
         this.messageListView.addMessage(message);
         return message;
@@ -2226,43 +2485,347 @@ public class LLMView extends FXSplitPane {
     }
 
     /**
-     * 获取Selected文件
+     * 获取第一个待发送附件（兼容旧调用方）。
      *
-     * @return 获取到的Selected文件
+     * @return 第一个附件，可能为空
      */
     public File getSelectedFile() {
-        return selectedFile;
+        return this.selectedFiles.isEmpty() ? null : this.selectedFiles.getFirst();
     }
 
     /**
-     * 设置Selected文件
+     * 获取全部待发送附件。
      *
-     * @param file 文件
+     * @return 附件列表副本
+     */
+    public List<File> getSelectedFiles() {
+        return List.copyOf(this.selectedFiles);
+    }
+
+    /**
+     * 替换待发送附件（兼容旧调用方）。
+     *
+     * @param file 附件
      */
     public void setSelectedFile(File file) {
-        if (file != null
-                && !this.modelCapability.supports(LLMFileContentUtil.contentType(file))) {
+        this.setSelectedFiles(file == null ? List.of() : List.of(file));
+    }
+
+    /**
+     * 替换全部待发送附件：移除编辑器中的旧标记，再插入新标记。
+     *
+     * @param files 附件列表
+     */
+    public void setSelectedFiles(List<File> files) {
+        this.hideAttachmentPreview();
+        this.removeAllAttachmentTokens();
+        this.attachmentFiles.clear();
+        this.selectedFiles.clear();
+        this.attachmentSeq = 0;
+        if (files != null) {
+            for (File file : files) {
+                this.insertAttachmentToken(file);
+            }
+        }
+        this.syncSelectedFiles();
+        this.updateSendState();
+    }
+
+    /**
+     * 追加待发送附件：把标记文本插入编辑器光标处。
+     *
+     * @param files 附件列表
+     */
+    public void addSelectedFiles(List<File> files) {
+        if (files == null || files.isEmpty()) {
+            return;
+        }
+        for (File file : files) {
+            this.insertAttachmentToken(file);
+        }
+        this.syncSelectedFiles();
+        this.updateSendState();
+    }
+
+    /**
+     * 校验一个附件是否可发送。
+     *
+     * @return 校验通过返回 true
+     */
+    private boolean validateSelectedFile(File file) {
+        if (file == null) {
+            return false;
+        }
+        if (!this.modelCapability.supports(LLMFileContentUtil.contentType(file))) {
             String type = LLMFileContentUtil.contentType(file).name();
             MessageBox.warn(String.format(Locale.ROOT,
                     I18nResourceBundle.i18nString(
                             "shell.llm.modelCapability.unsupportedAttachment"),
                     this.getSelectedModelName(), type), this.getWindow());
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * 附件边界被误编辑破坏时，回滚到上一个结构完整的文本。
+     */
+    private void restoreWellFormedText(String fallback) {
+        String target = LLMAttachmentToken.isWellFormed(fallback) ? fallback : "";
+        String current = this.inputArea.getText();
+        if (target.equals(current)) {
+            this.syncSelectedFilesFromText();
+            this.updateSendState();
             return;
         }
-        this.selectedFile = file;
-        boolean hasFile = file != null;
-        this.attachmentLabel.setVisible(hasFile);
-        this.attachmentLabel.setManaged(hasFile);
-        this.attachmentRemoveButton.setVisible(hasFile);
-        this.attachmentRemoveButton.setManaged(hasFile);
-        if (hasFile) {
-            this.attachmentLabel.setText(String.format(Locale.ROOT, ShellI18nHelper.shellLlmAttachment(), file.getName()));
-            this.attachmentLabel.setTooltip(new Tooltip(file.getAbsolutePath()));
-        } else {
-            this.attachmentLabel.setText("");
-            this.attachmentLabel.setTooltip(null);
+        this.guardingAttachmentText = true;
+        try {
+            this.inputArea.replaceText(0, current == null ? 0 : current.length(), target);
+        } finally {
+            this.guardingAttachmentText = false;
         }
+        this.syncSelectedFilesFromText();
         this.updateSendState();
+    }
+
+    /**
+     * 输入法事件处理完成后恢复附件结构校验。
+     *
+     * <p>组合期间跳过了 textProperty 的回滚，这里在皮肤处理完 IME 事件后统一检查：
+     * 若附件边界被破坏则回滚，否则同步附件列表与发送状态。</p>
+     */
+    private void finishImeComposing() {
+        this.composingIme = false;
+        String text = this.inputArea.getText();
+        if (!LLMAttachmentToken.isWellFormed(text)) {
+            // 组合输入意外破坏了边界：回退到最近一次写入的可信文本
+            String fallback = this.lastWellFormedText == null ? "" : this.lastWellFormedText;
+            this.restoreWellFormedText(fallback);
+            return;
+        }
+        this.rememberWellFormedText(text);
+        this.syncSelectedFilesFromText();
+        this.updateSendState();
+    }
+
+    /** 记录最近一次结构完整的编辑器文本，输入法破坏边界时作为回滚目标 */
+    private void rememberWellFormedText(String text) {
+        this.lastWellFormedText = text;
+    }
+
+    /**
+     * 光标落入附件标记内部时，按移动方向推到对应边界，避免从中间拆散附件。
+     *
+     * @param oldPos 移动前光标位置
+     * @param newPos 移动后光标位置
+     */
+    private void guardAttachmentCaret(int oldPos, int newPos) {
+        if (this.guardingAttachmentCaret || this.composingIme) {
+            return;
+        }
+        String text = this.inputArea.getText();
+        List<LLMAttachmentToken.Span> spans = LLMAttachmentToken.parse(text);
+        if (spans.isEmpty()) {
+            return;
+        }
+        int caret = this.inputArea.caretPosition();
+        if (caret < 0) {
+            caret = newPos;
+        }
+        LLMAttachmentToken.Span hit = LLMAttachmentToken.spanAt(spans, caret);
+        if (hit == null) {
+            return;
+        }
+        int target = caret;
+        if (oldPos < caret) {
+            target = LLMAttachmentToken.caretAfterHorizontalMove(spans, caret, true);
+        } else if (oldPos > caret) {
+            target = LLMAttachmentToken.caretAfterHorizontalMove(spans, caret, false);
+        } else if (caret != hit.start() && caret != hit.end()) {
+            // 鼠标点击等原地落入内部时，退到最近边界
+            target = caret - hit.start() <= hit.end() - caret ? hit.start() : hit.end();
+        }
+        if (target == caret) {
+            return;
+        }
+        this.guardingAttachmentCaret = true;
+        try {
+            this.inputArea.positionCaret(target);
+        } finally {
+            this.guardingAttachmentCaret = false;
+        }
+    }
+
+    /**
+     * 处理左右方向键：光标碰到附件时一次跨过整个附件。
+     *
+     * @return 已处理返回 true（调用方消费事件），否则 false
+     */
+    private boolean handleAttachmentCaretMove(KeyEvent event) {
+        KeyCode code = event.getCode();
+        if (code != KeyCode.LEFT && code != KeyCode.RIGHT) {
+            return false;
+        }
+        // 交给编辑器处理的组合键（分词/行首行尾等）不拦截
+        if (event.isControlDown() || event.isAltDown() || event.isMetaDown()) {
+            return false;
+        }
+        String text = this.inputArea.getText();
+        List<LLMAttachmentToken.Span> spans = LLMAttachmentToken.parse(text);
+        if (spans.isEmpty()) {
+            return false;
+        }
+        int caret = this.inputArea.caretPosition();
+        int target = LLMAttachmentToken.caretAfterHorizontalMove(spans, caret, code == KeyCode.RIGHT);
+        if (target == caret) {
+            return false;
+        }
+        this.guardingAttachmentCaret = true;
+        try {
+            this.inputArea.positionCaret(target);
+        } finally {
+            this.guardingAttachmentCaret = false;
+        }
+        return true;
+    }
+
+    /**
+     * 处理退格/删除键：若删除区间触及附件标记，则整块删除附件。
+     *
+     * @return 已处理返回 true（调用方消费事件），否则 false
+     */
+    private boolean handleAttachmentDeletion(KeyEvent event) {
+        KeyCode code = event.getCode();
+        if (code != KeyCode.BACK_SPACE && code != KeyCode.DELETE) {
+            return false;
+        }
+        String text = this.inputArea.getText();
+        List<LLMAttachmentToken.Span> spans = LLMAttachmentToken.parse(text);
+        if (spans.isEmpty()) {
+            return false;
+        }
+        // 无选区时，退格取光标前一字符，删除取光标后一字符
+        int from;
+        int to;
+        javafx.scene.control.IndexRange selection = this.inputArea.getSelectionRange();
+        if (selection != null && selection.getLength() > 0) {
+            from = selection.getStart();
+            to = selection.getEnd();
+        } else {
+            int caret = this.inputArea.caretPosition();
+            if (code == KeyCode.BACK_SPACE) {
+                from = Math.max(0, caret - 1);
+                to = caret;
+            } else {
+                from = caret;
+                to = Math.min(text.length(), caret + 1);
+            }
+        }
+        // 找出与删除区间重叠的所有附件，扩展区间为整块附件
+        int mergeFrom = from;
+        int mergeTo = to;
+        boolean touched = false;
+        for (LLMAttachmentToken.Span span : spans) {
+            if (span.start() < to && span.end() > from) {
+                mergeFrom = Math.min(mergeFrom, span.start());
+                mergeTo = Math.max(mergeTo, span.end());
+                touched = true;
+            }
+        }
+        if (!touched || mergeFrom == from && mergeTo == to) {
+            return false;
+        }
+        this.guardingAttachmentText = true;
+        try {
+            this.inputArea.replaceText(mergeFrom, mergeTo, "");
+            this.inputArea.positionCaret(mergeFrom);
+        } finally {
+            this.guardingAttachmentText = false;
+        }
+        this.syncSelectedFilesFromText();
+        this.updateSendState();
+        return true;
+    }
+
+    /**
+     * 在编辑器光标处插入附件标记文本。
+     */
+    private void insertAttachmentToken(File file) {
+        if (!this.validateSelectedFile(file)) {
+            return;
+        }
+        int id = ++this.attachmentSeq;
+        String token = LLMAttachmentToken.wrap(file.getName(), id);
+        int caret = this.inputArea.caretPosition();
+        int length = this.inputArea.getLength();
+        int pos = caret < 0 || caret > length ? length : caret;
+        this.guardingAttachmentText = true;
+        try {
+            // 前后都不补空格，附件就是光标处的一段彩色文件名
+            this.inputArea.replaceText(pos, pos, token);
+            // 落在附件之后（end 边界），保证光标不在附件内部
+            this.inputArea.positionCaret(pos + token.length());
+        } finally {
+            this.guardingAttachmentText = false;
+        }
+        this.attachmentFiles.put(id, file);
+    }
+
+    /**
+     * 移除编辑器文本中的所有附件标记。
+     */
+    private void removeAllAttachmentTokens() {
+        String text = this.inputArea.getText();
+        String stripped = LLMAttachmentToken.strip(text);
+        if (!stripped.equals(text)) {
+            this.guardingAttachmentText = true;
+            try {
+                this.inputArea.replaceText(0, text.length(), stripped);
+            } finally {
+                this.guardingAttachmentText = false;
+            }
+        }
+    }
+
+    /**
+     * 清空附件池与待发送附件列表。
+     */
+    private void clearSelectedFiles() {
+        this.hideAttachmentPreview();
+        this.attachmentFiles.clear();
+        this.selectedFiles.clear();
+        this.attachmentSeq = 0;
+    }
+
+    /**
+     * 从附件池同步待发送附件列表，并清理文本中已被删除的标记对应的池条目。
+     */
+    private void syncSelectedFiles() {
+        String text = this.inputArea.getText();
+        // 能走到这里说明文本结构可信（插入/删除/回滚后的文本），更新输入法回滚快照
+        if (LLMAttachmentToken.isWellFormed(text)) {
+            this.rememberWellFormedText(text);
+        }
+        List<LLMAttachmentToken.Span> spans = LLMAttachmentToken.parse(text);
+        Set<Integer> liveIds = new HashSet<>();
+        for (LLMAttachmentToken.Span span : spans) {
+            liveIds.add(span.id());
+        }
+        this.attachmentFiles.keySet().removeIf(id -> !liveIds.contains(id));
+        this.selectedFiles.clear();
+        for (LLMAttachmentToken.Span span : spans) {
+            File file = this.attachmentFiles.get(span.id());
+            if (file != null) {
+                this.selectedFiles.add(file);
+            }
+        }
+    }
+
+    /**
+     * 文本变化时重建附件列表，使用户手动删除标记即时生效。
+     */
+    private void syncSelectedFilesFromText() {
+        this.syncSelectedFiles();
     }
 
     /**

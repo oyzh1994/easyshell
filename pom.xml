@@ -1018,6 +1018,78 @@
                             <groupId>commons-cli</groupId>
                             <artifactId>commons-cli</artifactId>
                         </exclude>
+                        <!-- LLM 运行库：按 id=llm 的驱动声明在首次打开聊天面板时按需安装，
+                             与协议类库同理，开发态留在构建类路径，发行包由 excludes 剪掉。
+                             注意：此处只列 LLM 独占依赖；jackson/kotlin/commons-math3/protobuf
+                             分别还有 minio、okhttp、poi、base-mosh 在用，不能一并排除。 -->
+                        <exclude>
+                            <groupId>dev.langchain4j</groupId>
+                            <artifactId>langchain4j</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>dev.langchain4j</groupId>
+                            <artifactId>langchain4j-core</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>dev.langchain4j</groupId>
+                            <artifactId>langchain4j-open-ai</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>dev.langchain4j</groupId>
+                            <artifactId>langchain4j-anthropic</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>dev.langchain4j</groupId>
+                            <artifactId>langchain4j-ollama</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>dev.langchain4j</groupId>
+                            <artifactId>langchain4j-google-ai-gemini</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>dev.langchain4j</groupId>
+                            <artifactId>langchain4j-mcp</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>dev.langchain4j</groupId>
+                            <artifactId>langchain4j-skills</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>dev.langchain4j</groupId>
+                            <artifactId>langchain4j-experimental-skills-shell</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>dev.langchain4j</groupId>
+                            <artifactId>langchain4j-http-client</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>dev.langchain4j</groupId>
+                            <artifactId>langchain4j-http-client-jdk</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>dev.langchain4j</groupId>
+                            <artifactId>langchain4j-reactive-streaming</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>com.knuddels</groupId>
+                            <artifactId>jtokkit</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>org.apache.opennlp</groupId>
+                            <artifactId>opennlp-tools</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>org.commonmark</groupId>
+                            <artifactId>commonmark</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>org.commonmark</groupId>
+                            <artifactId>commonmark-ext-yaml-front-matter</artifactId>
+                        </exclude>
+                        <exclude>
+                            <groupId>io.smallrye.reactive</groupId>
+                            <artifactId>mutiny-zero</artifactId>
+                        </exclude>
                     </excludes>
                 </configuration>
                 <executions>
