@@ -712,3 +712,58 @@ python3 /tmp/easyshell_component_env.py \
 # Oracle: 22 PASS, 0 FAIL, 3 SKIP
 # 联合 7 tests / 0 failures / 0 errors
 ```
+
+## §19 数据传输组合与压力矩阵
+
+入口：`ShellDataAdapters.of(client).createTransportHandler()` +
+`applyTransportHandler(handler, sourceClient, targetClient, sourceScope, targetScope,
+dataType, objects)`。H2 在同库两个 schema 间传输，SQLite 在两个真实文件库间传输，
+库型数据库在两个库间，模式型数据库在两个 schema 间。禁止只检查消息文本，
+必须从目标库逐列回读并与源值比对（数值按数值语义）。
+
+场景（`qa/data/DataTransportSupport`，本地 + 七方言真库各 13 项）：
+
+- `extreme-data-paging`：极端文本/分隔符/控制字符/中文/emoji/高精度数值/NULL，
+  `selectLimit=2` 强制分页，逐值比对。
+- `structure-only`：`dataType=1` 仅结构，目标表存在且为空。
+- `multi-table-partial-selection`：双表只勾选一张，另一张不得创建。
+- `empty-selection`：空勾选不得创建任何对象。
+- `existing-target-overwrite`：目标已有同名表与旧数据，传输后必须覆盖而非追加。
+- `repeat-transport`：连续两次传输仍等价。
+- `stress-paging`：压力行 + `selectLimit=7` / `insertLimit=11`，抽样逐值回读。
+- `error-stop` / `error-continue`：不存在对象在停止模式抛错、续跑模式不阻塞正常表。
+- `table-view-combination`：表 + 依赖视图共同传输，目标视图可查询。
+- `foreign-key-parent-child`：FK 父子表传输后约束仍生效（按父表在前顺序勾选；
+  Oracle/达梦不允许引用尚不存在的表）。
+- `long-text-stress`：长文本 + 引号/反斜杠/CRLF/Unicode，多行传输并逐值比对。
+  注意 Oracle SQL 字面量上限 4000 字节，测试负载需控制长度。
+- `interrupt-semantics`：启动消息触发中断，处理器必须立即终止并报告中断。
+
+发现并修复的产品缺陷：
+
+- 八个方言的传输处理器在 `doActionInternal` 顶层硬编码 `handleFailure(ex, true)`，
+  页面「遇到错误时继续」开关对传输完全失效；统一改为 `isContinueWithErrors()`。
+- PG 分页循环在续跑模式下捕获失败后不推进 `start`，同一批记录无限重试并刷屏；
+  失败时跳出循环后再收尾。
+- PG 没有 CLOB 类型，`TEXT` 才是长文本列；测试夹具按方言选择类型。
+
+夹具要点：
+
+- MySQL/MariaDB 的标识符引用必须用反引号；DB2 主键列必须显式 `NOT NULL`；
+  DB2 数值精度上限 31；DB2 不支持 `DROP VIEW IF EXISTS`。
+- 视图场景会在源/目标模式留下依赖视图，后续场景重建同名表前必须先删视图。
+- Oracle 长文本字面量超过 4000 字节会 ORA-01704，不能照搬其他方言的超长负载。
+
+最终定向命令与结果：
+
+```bash
+mvn -o -Dtest=DataTransportLocalMatrixTest test
+# H2 / SQLite: 各 TOTAL: 13 PASS, 0 FAIL, 0 SKIP
+
+python3 /tmp/easyshell_component_env.py \
+  'DataTransportLiveMatrixTest#postgresqlTransport,...,DataTransportLiveMatrixTest#damengTransport'
+# 七方言真库: 各 TOTAL: 13 PASS, 0 FAIL, 0 SKIP，联合 7 tests / 0 failures / 0 errors
+
+python3 /tmp/easyshell_component_env.py '...DataWorkflowUiIntegrationTest,...'
+# 九方言工作流联合 90 tests / 0 failures / 9 skipped（DB2 联合态 provider 注册问题）
+```

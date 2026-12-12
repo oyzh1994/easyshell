@@ -181,7 +181,8 @@ public class ShellPostgresqlDataTransportHandler extends DBDataTransportHandler<
                 }
             }
         } catch (Exception ex) {
-            this.handleFailure(ex, true);
+            // 遵循页面「遇到错误时继续」开关，不能在处理器内部强制吞掉错误。
+            this.handleFailure(ex, this.isContinueWithErrors());
         } finally {
             this.message("Transport Finished");
         }
@@ -294,6 +295,8 @@ public class ShellPostgresqlDataTransportHandler extends DBDataTransportHandler<
                             this.exception(ex);
                             this.processedDecr();
                             this.getInsertList().clear();
+                            // 同一分页起点失败时必须跳出，否则会无限重试同一批记录。
+                            break;
                         } else {
                             throw ex;
                         }

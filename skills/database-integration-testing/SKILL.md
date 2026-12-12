@@ -35,6 +35,13 @@ only through direct JDBC. Treat a skipped live test as unverified.
   and stress row counts. Structured formats (JSON) must preserve exact decimal
   values and literal backslashes; text formats may normalize CR and cannot
   distinguish NULL from empty, so encode those limits as explicit SKIPs.
+- Transport equivalence must be proved by driving the real `ShellDataAdapter`
+  transport handler across source/target scopes and reading every column back from
+  the target database. Cover object selection (all / partial / empty), data vs
+  structure only, FK parent-child pairs, dependent views, page boundaries with a
+  small `selectLimit`, long hostile text, repeat runs, error stop/continue and
+  interruption. The UI's `continueWithErrors` flag must be honored by every
+  dialect handler; a failed page must not spin on the same offset.
 - Every defect fix must update this skill. Add the reusable failure mode, invariant,
   or verification step to the relevant reference before reporting the fix complete.
 - Every `xxSelectParam` entry must honor its parameter semantics: a non-empty name field
