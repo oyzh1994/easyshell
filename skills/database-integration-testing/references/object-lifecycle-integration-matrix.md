@@ -352,7 +352,9 @@ driven headlessly, but the same business methods used by `save()` are invoked.
 | `RoutineLifecycleMatrixTest` | H2 6 PASS / 15 SKIP; SQLite all SKIP. H2 alias functions are invoked; H2 stored procedures and SQLite routines are explicit capability SKIPs. |
 | `EventLifecycleMatrixTest` | MySQL and MariaDB live lanes, each 6 PASS / 0 FAIL / 0 SKIP. Drives real event design tabs and verifies `CREATE`/`ALTER EVENT` effects through a firing audit table. `event_scheduler` must be ON. |
 | `QueryLifecycleMatrixTest` | H2 + SQLite, each 6 PASS / 0 FAIL / 0 SKIP. Saves SQL through `ShellDBQueryMainTabController`, then executes saved content to avoid a text-only assertion. |
+| `QueryLiveMatrixTest` | PostgreSQL + MySQL live lanes, each 6 PASS / 0 FAIL / 0 SKIP. Uses the real dialect schema/database tree item as the query target, saves SQL through the real query main tab, then executes the saved SQL on the live database. The client's `ShellConnect.id` is set to a per-run iid because `save()` writes it into `query.iid`. |
 | `RoutineLiveMatrixTest` | MySQL, MariaDB, and DB2 live lanes, each 10 PASS / 0 FAIL / 0 SKIP. Functions assert return values; procedures assert audit-table side effects. DB2 uses a random schema and qualified routine names. |
+| `RoutineAdditionalLiveMatrixTest` | PostgreSQL, SQL Server, Oracle, and Dameng live lanes, each 10 PASS / 0 FAIL / 0 SKIP — the four remaining dialects. Functions assert return values; procedures write an audit table. All object names carry a random suffix so Oracle/Dameng user schemas (which are not rebuilt) stay isolated across runs. Procedure invocation is dialect-aware: `CALL` on PG/Oracle/Dameng, `EXEC` on SQL Server. |
 | `SchemaChangeParityScenario` (inside `TableDesignMatrixTest`) | H2 + SQLite; 4 scenarios × 2 dialects. Verifies awkward old-shape rows survive an alter, named/anonymous CHECKs survive a rebuild, dependent views still query after the base changes, and duplicate DDL is explicitly rejected. Baseline: 438 PASS / 0 FAIL / 19 SKIP for the whole table-design matrix. |
 | `SchemaChangeParityLiveTest` | PostgreSQL live lane, 9 PASS / 0 FAIL / 0 SKIP. Same old-shape/dependent-object/idempotency cases on a real engine; `executeSql` errors are detected through result-level `isSuccess`/`msg`/`records`, not only the outer `isSuccess`. |
 
@@ -394,13 +396,16 @@ python3 /tmp/easyshell_component_env.py \
   TableLifecycleMatrixTest,ViewLifecycleMatrixTest,IndexLifecycleMatrixTest,TriggerLifecycleMatrixTest,\
   SequenceLifecycleMatrixTest,SequenceLiveMatrixTest,RoutineLifecycleMatrixTest,EventLifecycleMatrixTest,\
   QueryLifecycleMatrixTest,RoutineLiveMatrixTest,ViewLiveMatrixTest,TableCloneLiveMatrixTest,\
-  IndexLiveMatrixTest,TriggerLiveMatrixTest,SchemaChangeParityLiveTest
+  IndexLiveMatrixTest,TriggerLiveMatrixTest,SchemaChangeParityLiveTest,\
+  RoutineAdditionalLiveMatrixTest,QueryLiveMatrixTest
 ```
 
 The final combined focused run covered all component matrices, the record/table-design
-matrices, and the product regression contracts: **158 tests, 0 failures, 0 errors**.
+matrices, and the product regression contracts: **164 tests, 0 failures, 0 errors**.
 Index and trigger live lanes cover all seven JDBC dialects with real behavior checks;
-view and table-clone lanes were extended to MySQL/MariaDB as well. The only SKIPs are
-the expected index-clone capability gaps on DB2/Oracle/Dameng. This sweep is committed
-as a reviewable staged baseline; the remaining gaps are routine/procedure live lanes for
-PostgreSQL, SQL Server, Oracle, and Dameng, plus query-component live lanes.
+view and table-clone lanes were extended to MySQL/MariaDB as well. Function/procedure
+live lanes now cover all seven dialects (MySQL/MariaDB/DB2 in `RoutineLiveMatrixTest`,
+PostgreSQL/SQL Server/Oracle/Dameng in `RoutineAdditionalLiveMatrixTest`), and the
+query component has live lanes on PostgreSQL and MySQL. The only SKIPs are the expected
+index-clone capability gaps on DB2/Oracle/Dameng. All previously identified gaps are
+now closed; the two new lanes reported no new product defects.
