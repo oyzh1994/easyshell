@@ -767,3 +767,103 @@ python3 /tmp/easyshell_component_env.py \
 python3 /tmp/easyshell_component_env.py '...DataWorkflowUiIntegrationTest,...'
 # 九方言工作流联合 90 tests / 0 failures / 9 skipped（DB2 联合态 provider 注册问题）
 ```
+
+## §20 查询执行 / 结果 tab / 美化 / 计划 / 增删改矩阵
+
+入口：`ShellQueryTarget.executeSql/explainSql`（由 `ShellQueryTargets.of(树节点)` 构造，
+各方言树节点按真实 UI 方式装配）+ 真实方言 `client.executeSql`；
+UI tab 行为用 `ShellDBQueryMainTabController#doRun` 反射驱动并检查 `resultTabPane` 的 tab 数。
+
+**结果 tab 判定缺陷**：原 `doRun()` 对每条 `isSuccess()` 的结果都无条件开查询结果 tab。
+INSERT/UPDATE/DELETE/DDL 等非查询语句虽然执行成功，但只有 updateCount、没有结果集列，
+仍会弹出一个空的结果 tab——表现就是「非查询语句被识别成查询语句，出现一个 tab」。
+注意 `DBQueryResult.hasResult()` 的语义是 `updateCount<=0 && count>0`，对 DML 其实返回 false，
+所以真正的判定必须落在「是否有结果集列」上。修复：抽出
+`ShellDBQueryMainTabController.hasQueryResult(result)`= `isSuccess && !columnList().isEmpty()`，
+`doRun()`/`explain()` 只对满足该条件的结果开 tab；DML/DDL 的影响行数继续在信息 tab 展示。
+
+场景（`qa/query/QueryExecutionSupport`，本地 H2/SQLite + 七方言真库各 13 项）：
+
+- `select-result-tab`：SELECT 有结果列 → 判定为查询结果。
+- `empty-select-result-tab`：空结果集 SELECT 仍有列 → 仍判定为查询结果（展示表头）。
+- `insert/update/delete-no-result-tab`：DML 无结果列、有 updateCount → 不得判定为查询结果。
+- `ddl-no-result-tab`：DDL 无结果列 → 不得判定为查询结果。
+- `multi-statement-mixed`：DML+SELECT 混排逐条判定，互不污染。
+- `error-no-result-tab`：失败语句不产生可展示结果 tab（错误可能在 results 层或 result 层）。
+- `pretty-format-semantics`：`DBSqlParser.prettySql` 美化后可执行且结果行数一致。
+- `explain-plan`：EXPLAIN 返回有列结果；
+  DB2 用 `EXPLAIN PLAN` 写 PLAN_TABLE、达梦未实现 `explainSql`，均显式 SKIP。
+- `record-insert/update/delete`：经 `ShellQueryTarget` 真实增删改契约落库并回读。
+
+UI 层回归（`QueryResultTabUiTest`）：反射驱动 `doRun`，断言 SELECT 打开 2 个 tab
+（信息 tab + 结果 tab），INSERT/UPDATE/DDL 只保留 1 个信息 tab。
+**反向验证**：把 `hasQueryResult` 改回 `isSuccess()` 后 `mvn clean` 重跑，
+INSERT 场景 `期望=1 实际=2` 失败，证明测试确实覆盖该缺陷（增量编译会掩盖，必须 clean）。
+
+方言夹具要点：
+
+- 所有表名/列名都经 `driver.quote()`，DDL 列定义也不能裸写，否则 PG 会把 `ID` 存成小写
+  而主键引用 `"ID"` 找不到；分层方言表名用 `DataExtremeSupport.qname(driver, schema, table)`。
+- SQLServer 的 EXPLAIN 需要带 schema 前缀的限定表名，裸表名会失败。
+- `DBRecord.putValue/getProperty` 的 key 是不带引号的列名，不能传 `driver.quote("ID")`。
+
+最终定向命令与结果：
+
+```bash
+mvn -o -Dtest=QueryResultTabUiTest,QueryExecutionLocalMatrixTest,QueryLifecycleMatrixTest test
+# 本地：生命周期各 6/0/0，执行矩阵各 13/0/0，UI tab 4/0/0
+
+python3 /tmp/easyshell_component_env.py \
+  'QueryExecutionLiveMatrixTest,QueryLiveMatrixTest,QueryExecutionLocalMatrixTest,QueryResultTabUiTest,...'
+# 七方言真库：5 方言各 13/0/0，DB2 与达梦各 12/0/1（explain SKIP）
+# 联合 18 tests / 0 failures / 0 errors，BUILD SUCCESS
+```
+
+## §21 查询补全索引组合与跨作用域失效矩阵
+
+入口：`ShellQueryIndex`（连接 → 作用域两级隔离）、各方言 `ShellXxxQueryUtil` 的
+`activateIndex/useScope/refreshIndex/refreshXxx/invalidateOtherScopes`，以及
+`ShellQueryEditor.bindCompletion`/`activateIndex`/`isIndexReady`。补全对象只在首次补全时按当前
+「库+模式」作用域延迟加载，库/模式列表属连接级数据。
+
+**缺陷（对象「不出现」）**：查询页执行 SQL DDL 后只调用 `target.refreshIndex()`，而各方言
+`refreshIndex` 原先仅全量重拉当前作用域、不失效其它作用域。SQL DDL 可作用于非当前库/模式
+（如 `CREATE TABLE other_schema.t`），此时其它作用域仍为 `loaded=true`，切回时
+`useScope` 因已加载不重新拉取，补全会读到变更前的旧数据——表/视图「不出现」。
+修复：7 个分层/库级方言（PG/SQLServer/MySQL/MariaDB/Oracle/DB2/达梦）的 `refreshIndex`
+在刷新当前作用域后调用 `invalidateOtherScopes(client)`；H2/SQLite 为单作用域，不受影响。
+反向验证：移除该调用后跨作用域测试精确失败（8 秒超时），恢复后通过。
+
+场景（`qa/query/QueryCompletionIndexSupport`，本地 H2/SQLite + 七方言真库各 14 项）：
+
+- `initial-load`：首次激活后索引含已有表与视图。
+- `create/drop-table-refresh`、`create/drop-view-refresh`：精确刷新后对象出现/消失。
+- `sql-ddl-refresh-index`：SQL DDL 后全量刷新看到新表且不丢既有对象。
+- `activate-idempotent`：重复激活不清空/不丢失。
+- `special-name-table`：中文标识符正确入库（SQLServer 双引号不支持中文+空格，改用无空格中文名）。
+- `connection-isolation`：另一连接标识看不到本连接对象。
+- `second-scope-isolation`、`function/sequence/event-refresh`：单作用域或夹具未覆盖时显式 SKIP。
+- `concurrent-refresh`：6 线程并发 DDL + 刷新 + 失效，无异常且最终索引齐全。
+
+跨作用域专项（`QueryCompletionIndexCrossScopeTest`，七方言真库各 1 项）：每个方言建两个
+库/模式，分别加载索引，在当前作用域外的库/模式用 SQL DDL 建表并只触发当前作用域 `refreshIndex`，
+重新激活目标作用域后必须能看到新表。覆盖 PG/SQLServer 的「库.模式」作用域、
+MySQL/MariaDB 的库级作用域、Oracle/DB2/达梦的模式作用域。
+
+反向验证命令：临时移除任一分层方言 `refreshIndex` 内的 `invalidateOtherScopes(client)`，
+`python3 /tmp/easyshell_component_env.py 'QueryCompletionIndexCrossScopeTest'` 应精确失败。
+
+最终定向命令与结果：
+
+```bash
+mvn -o -Dtest=QueryCompletionIndexLocalMatrixTest test         # 本地各 10/0/4
+python3 /tmp/easyshell_component_env.py \
+  'QueryCompletionIndexLocalMatrixTest,QueryCompletionIndexLiveMatrixTest,QueryCompletionIndexCrossScopeTest,\
+ShellQueryIndexTest,ShellQueryIndexesTest,ShellQueryIndexArchitectureTest,\
+QueryIndexRefreshArchitectureTest,PostgresqlQueryIndexRefreshIntegrationTest'
+# 七方言真库各 10/0/4，跨作用域 7/0/0，联合 36 tests / 0 failures，BUILD SUCCESS
+```
+
+方言夹具要点：DB2 不支持 `DROP ... IF EXISTS`（清理需忽略异常）；SQLServer 双引号内不能放
+中文+空格标识符；MySQL/MariaDB 建表用反引号；分层方言补全作用域键为「库.模式」，须由
+`DataAdapter.scopeName` 生成，读取 `getTables(connectId, scope)` 用同一键。

@@ -42,6 +42,21 @@ only through direct JDBC. Treat a skipped live test as unverified.
   small `selectLimit`, long hostile text, repeat runs, error stop/continue and
   interruption. The UI's `continueWithErrors` flag must be honored by every
   dialect handler; a failed page must not spin on the same offset.
+- Query-page coverage must exercise execution, result-tab classification, SQL
+  beautification, explain and result-record CRUD through the real `ShellQueryTarget`
+  / `ShellDBQueryMainTabController` path and real `client.executeSql`. A query result
+  tab must open only for statements that actually return a result-set (columns),
+  never for successful DML/DDL that only report an update count. Verify at both the
+  result-classification level and the UI tab-count level, with a negative test that
+  fails if the tab rule is reverted.
+- Query-completion-index coverage must drive real dialect `ShellXxxQueryUtil`
+  activation/refresh from a real client executing DDL, then read the index back to
+  assert objects appear/disappear. Cover create/drop table and view, SQL-DDL full
+  refresh, repeat-activation idempotence, connection isolation and concurrent refresh.
+  Critically, after a SQL DDL that targets a non-current database/schema, every
+  layered dialect's `refreshIndex` must invalidate the other scopes so reactivating
+  them re-loads instead of serving a stale index (object "not appearing"). Guard this
+  with a source assertion across all seven layered dialects and a live two-schema test.
 - Every defect fix must update this skill. Add the reusable failure mode, invariant,
   or verification step to the relevant reference before reporting the fix complete.
 - Every `xxSelectParam` entry must honor its parameter semantics: a non-empty name field
