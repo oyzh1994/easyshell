@@ -3,8 +3,8 @@ package cn.oyzh.easyshell.data.oracle.handler;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.db.SqlDatabase;
 import cn.oyzh.common.db.SqlUtil;
-import cn.oyzh.common.file.FileUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.data.ShellDataFileUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.ShellOracleHelper;
 import cn.oyzh.fx.db.data.handler.DBDataRunFileHandler;
@@ -44,7 +44,7 @@ public class ShellOracleDataRunSqlFileHandler extends DBDataRunFileHandler<Strin
     protected void doActionInternal() throws Exception {
         this.message("Run Sql File Starting");
         try {
-            String content = FileUtil.readUtf8String(this.file);
+            String content = ShellDataFileUtil.readUtf8String(this.file);
             List<String> statements = splitOracleSql(content);
             if (!this.validateTargetSchema(content)) {
                 return;

@@ -1,13 +1,12 @@
 package cn.oyzh.easyshell.data.dameng.handler;
 
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.common.file.FileUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.data.ShellDataFileUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.fx.db.data.handler.DBDataRunFileHandler;
 
 import java.io.BufferedReader;
-import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -41,9 +40,11 @@ public class ShellDamengDataRunSqlFileHandler extends DBDataRunFileHandler<Strin
     protected void doActionInternal() throws Exception {
         this.message("Run Sql File Starting");
         // 文件读取
-        try (BufferedReader reader = FileUtil.getReader(this.file, StandardCharsets.UTF_8)) {
+        try (BufferedReader reader = ShellDataFileUtil.getUtf8Reader(this.file)) {
             // 暂存数据拼接对象
             StringBuilder builder = new StringBuilder();
+            // 跨行的 INSERT 语句，字符串字面量中的换行不能按语句截断
+            StringBuilder insertBuilder = new StringBuilder();
             // 多行注释标志位
             AtomicBoolean commentFlag = new AtomicBoolean(false);
             // 创建表、视图标志位
@@ -82,6 +83,15 @@ public class ShellDamengDataRunSqlFileHandler extends DBDataRunFileHandler<Strin
                     if (commentFlag.get()) {
                         continue;
                     }
+                    // 跨行 INSERT 的后续行仍然属于同一条语句
+                    if (insertBuilder.length() > 0) {
+                        insertBuilder.append(line).append("\n");
+                        if (line.stripTrailing().endsWith(";")) {
+                            this.addInsert(insertBuilder.toString());
+                            insertBuilder.setLength(0);
+                        }
+                        continue;
+                    }
                     // 业务处理
                     if (!createFlag1.get() && !createFlag2.get()) {
                         // 自增开关处理
@@ -99,13 +109,14 @@ public class ShellDamengDataRunSqlFileHandler extends DBDataRunFileHandler<Strin
 //                                identityflag.set(false);
                             }
                         }
-                        // 新增记录用批量处理
+                        // 新增记录用批量处理，跨行语句先缓存到分号结束
                         if (StringUtil.startWithAnyIgnoreCase(line, "INSERT INTO ")) {
-//                            if (identityflag.get()) {
-//                                this.getInsertList().add(line);
-//                            } else {
+                            if (line.stripTrailing().endsWith(";")) {
                                 this.addInsert(line);
-//                            }
+                            } else {
+                                insertBuilder.append(line).append("\n");
+                            }
+                            continue;
                         }
                         // 删除表、函数、过程、触发器、设置变量等
                         if (StringUtil.startWithAnyIgnoreCase(line, "SET ", "DROP ")) {
@@ -176,6 +187,16 @@ public class ShellDamengDataRunSqlFileHandler extends DBDataRunFileHandler<Strin
                     if (line.stripLeading().startsWith("delimiter ;")) {
                         createFlag2.set(true);
                     }
+                    // 未归类的语句必须真正执行，不能静默忽略，否则非法 SQL 会被当成成功。
+                    if (!createFlag1.get() && !createFlag2.get()) {
+                        String statement = line.strip();
+                        if (!statement.isEmpty()
+                                && !StringUtil.startWithIgnoreCase(statement, "Source Schema")) {
+                            this.doBatchInsert();
+                            this.dbClient.executeSqlSimple(null, this.schema, statement);
+                            this.processedIncr();
+                        }
+                    }
                 } catch (Exception ex) {
                     this.exception(ex);
                     this.processedDecr();
@@ -183,8 +204,12 @@ public class ShellDamengDataRunSqlFileHandler extends DBDataRunFileHandler<Strin
                         break;
                     }
                     StringUtil.clear(builder);
+                    insertBuilder.setLength(0);
                     this.getInsertList().clear();
                 }
+            }
+            if (insertBuilder.length() > 0) {
+                this.addInsert(insertBuilder.toString());
             }
             // 收尾批量插入
             this.doBatchInsert();

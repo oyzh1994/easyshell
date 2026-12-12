@@ -557,3 +557,101 @@ lifecycle matrices, generator and affected dialect contracts):
 `SequenceParamLocalTest,SequenceParamLiveMatrixTest,SequenceLifecycleMatrixTest,
 SequenceLiveMatrixTest,SequenceBigIntegerTest,PostgresqlSequenceCurrentValueIntegrationTest,
 Db2DdlSyntaxTest` = **45 tests, 0 failures, 0 errors**.
+
+## 17. Data dump / run-SQL extreme matrix (2026-12-12)
+
+The nine dialect `*DataWorkflowUiIntegrationTest` classes already cover object
+families through the real adapter and client: table, view, function, procedure,
+trigger, sequence, custom type and event are enabled only where
+`ShellDataCapabilitiesRegistry` advertises them, then dumped, imported into a
+clean scope and checked by catalog read-back plus behavior probes. §17 adds the
+hostile payload/script layer: the tests must prove that a dump can be executed
+as a real SQL file and that every value survives the round trip. A string found
+in the dump file is not proof.
+
+Both `DataExtremeLocalMatrixTest` and `DataExtremeLiveMatrixTest` go through
+`ShellDataAdapters.of(client)`, `createDumpHandler(...)`, and
+`createRunFileHandler(...)`. They use `CoverageMatrix` /
+`ScenarioAssert.check(...)` so every step is recorded as PASS, FAIL or explicit
+SKIP. The payload includes NULL, empty string, whitespace-only string, single
+and double quotes, semicolon, comma, backslash, LF/CR/TAB, Chinese, a 4-byte
+emoji, 500 repetitions of a long Chinese+emoji string, an exact decimal with
+20 integer and 10 fractional digits, a negative decimal, and time boundaries.
+The dump query limit is deliberately small (2) to force multi-page reads and
+batched INSERTs.
+
+| Scenario | Contract |
+| --- | --- |
+| `extreme-value-dump-roundtrip` | Dump the hostile rows, execute the file in a new scope, then read back each value, row count, timestamp and exact BigDecimal. |
+| `structure-only-dump` | Structure-only dump contains the DDL but none of the hostile row values. |
+| `single-table-dump-isolation` | Single-table selection excludes a neighbouring table and leaves pre-existing target tables/rows untouched. |
+| `object-zoo-full-dump` | In a fresh H2/SQLite target, restore table/view/index/trigger/sequence/function where supported; query the view and fire the trigger to prove behaviour. |
+| `run-sql-adversarial-bom-comments` | UTF-8 BOM, mixed CRLF/LF, semicolons inside comments and string literals, quotes and backslashes must not break statement splitting. |
+| `run-sql-error-stop` / `run-sql-error-continue` | An unclassified invalid statement must really be executed, the already flushed INSERTs must remain, and `continueWithErrors` must control what happens next. |
+| `run-sql-large-batch` | 500 INSERTs in one file must all be persisted. |
+| `run-sql-empty-file` | BOM + comment-only file is a no-op, not an error. |
+
+| Matrix | Baseline |
+| --- | --- |
+| `DataExtremeLocalMatrixTest` — H2 | 12 PASS / 0 FAIL / 0 SKIP. |
+| `DataExtremeLocalMatrixTest` — SQLite | 12 PASS / 0 FAIL / 3 SKIP: no sequence, no persistent function, and `DECIMAL` is stored as REAL so exact digit-by-digit comparison is impossible. |
+| `DataExtremeLiveMatrixTest` — PostgreSQL | 11 PASS / 0 FAIL / 0 SKIP. |
+| `DataExtremeLiveMatrixTest` — SQL Server | 11 PASS / 0 FAIL / 0 SKIP. |
+| `DataExtremeLiveMatrixTest` — MySQL | 11 PASS / 0 FAIL / 0 SKIP. |
+| `DataExtremeLiveMatrixTest` — MariaDB | 11 PASS / 0 FAIL / 0 SKIP. |
+| `DataExtremeLiveMatrixTest` — DB2 | 11 PASS / 0 FAIL / 0 SKIP. |
+| `DataExtremeLiveMatrixTest` — Oracle | 11 PASS / 0 FAIL / 0 SKIP. |
+| `DataExtremeLiveMatrixTest` — Dameng | 11 PASS / 0 FAIL / 0 SKIP. |
+| Nine `*DataWorkflowUiIntegrationTest` classes | 90 tests / 0 failures / 9 skipped. The skips are the combined-run DB2 provider registration state; `Db2DataWorkflowUiIntegrationTest` passes 9/0/0 when run alone. |
+
+Product defects found by this matrix and fixed:
+
+- Add `ShellDataFileUtil`: `stripBom(...)` removes a UTF-8 BOM before parsing;
+  `readUtf8String(...)` keeps the CR inside SQL string literals;
+  `getUtf8Reader(...)` returns a line reader that only treats LF as a line end.
+  All nine `*DataRunSqlFileHandler` implementations now use these helpers, so
+  the first statement is no longer a BOM-prefixed invalid token and CRLF data
+  is not silently changed to LF.
+- `ShellSqlServerUtil.splitSqlServerBatches(...)` now splits only on LF instead
+  of `\\R`, preserving CR as data. SQL Server test literals use `N'...'`;
+  without `N`, Chinese text was persisted as `???????`. The hostile table uses
+  `DATETIME2` because `TIMESTAMP` is a rowversion column and cannot be inserted
+  explicitly.
+- MySQL, MariaDB and Dameng run-file handlers previously ignored statements
+  that did not match a known prefix. They now fall through to real execution,
+  so `THIS IS NOT VALID SQL` triggers the stop/continue path instead of being
+  silently dropped.
+- Dameng now accumulates multi-line INSERTs until the terminating semicolon;
+  previously a quoted value containing a newline truncated the INSERT.
+- `ScenarioAssert.queryScalar(...)` accepts `value / VALUE / v / V` aliases,
+  because H2 rejects `AS value` while the shared scalar helpers use `AS V`.
+
+Dialect fixture rules that must be preserved:
+
+- DB2 needs `DECIMAL(31,10)` (not 38,10) and an explicitly named table-level
+  primary key; Oracle needs `TIMESTAMP '...'` literals; Dameng's long-text
+  fixture is shortened because multi-byte emoji plus long text exceeds its row
+  limit.
+- Oracle and Dameng full-scope dumps contain system-object drops that cannot be
+  executed in a user schema. Their restore scenario deliberately uses
+  `continueWithErrors=true` and asserts the user objects rather than masking
+  the whole lane.
+- The object-zoo scenario uses a separate empty target database; reusing a
+  target already populated by full/single dump scenarios makes its CREATE TABLE
+  collide and gives a misleading "view not restored" failure.
+- `selection == null` preserves the legacy "handler fills dependencies"
+  behaviour, while an explicit empty selection means the user selected nothing
+  and must not fall back to transporting everything.
+
+Final targeted commands and results:
+
+```bash
+mvn -o -Dtest=DataExtremeLocalMatrixTest test
+# Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+
+python3 /tmp/easyshell_component_env.py DataExtremeLiveMatrixTest
+# Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+
+python3 /tmp/easyshell_component_env.py Db2DataWorkflowUiIntegrationTest
+# Tests run: 9, Failures: 0, Errors: 0, Skipped: 0
+```

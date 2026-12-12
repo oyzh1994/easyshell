@@ -23,6 +23,11 @@ only through direct JDBC. Treat a skipped live test as unverified.
   database, but a passing report must show a non-zero executed test count. Check the
   credential defaults of every live test class first: a blank password default turns a
   class-level `Assume` into a silent skip that still reports green.
+- Transport equivalence must be proved by dump → execute the generated SQL file →
+  read the values back from a real database. Finding a value in the dump text is
+  not proof. Include hostile payloads (quotes, delimiters, BOM, CRLF, control
+  characters, Unicode, long text, exact numbers) and assert that unsupported
+  capabilities become explicit SKIPs.
 - Every defect fix must update this skill. Add the reusable failure mode, invariant,
   or verification step to the relevant reference before reporting the fix complete.
 - Every `xxSelectParam` entry must honor its parameter semantics: a non-empty name field
@@ -204,6 +209,12 @@ only through direct JDBC. Treat a skipped live test as unverified.
    temporary database file: the behaviour must not be inferred from another dialect. See
    the file-database section of
    [param-entry-semantics.md](references/param-entry-semantics.md).
+   For data dump and run-SQL work, follow §17 of
+   [object-lifecycle-integration-matrix.md](references/object-lifecycle-integration-matrix.md):
+   dump through `ShellDataAdapter`, execute the generated file through the dialect
+   `DBDataRunFileHandler`, and assert the round-tripped rows, object families and
+   stop/continue semantics against the real database. Keep BOM/CRLF/Unicode and
+   dialect literal rules in `ShellDataFileUtil`, not scattered across handlers.
 9. Run only the targeted client test first. Fix the lowest shared layer that caused
    the failure, then rerun the class.
 10. Audit contract coverage with `python tools/dbclient-param-audit.py` (parameter
@@ -221,7 +232,8 @@ before touching any `xxSelectParam` entry or removing SQL from a business handle
 [table-design-integration-matrix.md](references/table-design-integration-matrix.md)
 when exercising table create/alter workflows. Read
 [object-lifecycle-integration-matrix.md](references/object-lifecycle-integration-matrix.md)
-when exercising schema-object create/alter/rename/clone/drop workflows.
+when exercising schema-object create/alter/rename/clone/drop workflows. Read §17
+of the same reference for data dump / run-SQL extreme round trips.
 
 ## 大文件成员排序与注释
 
@@ -261,6 +273,8 @@ Report:
 - database/container and driver version;
 - test class and executed test count;
 - formats and complex types covered;
+- for dump/run-SQL work, the generated file was actually executed and the rows
+  read back, including hostile encodings/separators and every explicit SKIP;
 - parameter entries covered (name-only / table-only / combined / mismatched);
 - for file-based dialects, the temporary database file used and that the run was not skipped;
 - any removed business-layer SQL, with the client method that replaced it;

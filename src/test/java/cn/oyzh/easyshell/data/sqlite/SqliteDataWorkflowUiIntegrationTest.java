@@ -11,6 +11,7 @@ import cn.oyzh.easyshell.db.data.dto.ShellDataImportOptions;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.easyshell.qa.driver.SqliteDriver;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.object.SQLiteTable;
@@ -72,6 +73,8 @@ public class SqliteDataWorkflowUiIntegrationTest {
 
     private static ShellDataAdapter adapter;
 
+    private static AutoCloseable sqliteProvider;
+
     /**
      * 初始化测试环境
      *
@@ -83,6 +86,7 @@ public class SqliteDataWorkflowUiIntegrationTest {
             Class.forName("cn.oyzh.easyshell.driver.ShellJdbcDriverContext");
         } catch (ClassNotFoundException ignored) {
         }
+        sqliteProvider = SqliteDriver.useTestProvider();
         workDirectory = Files.createTempDirectory("easyshell-sqlite-ui-");
         try {
             client = openClient(workDirectory.resolve("source.db"));
@@ -102,14 +106,23 @@ public class SqliteDataWorkflowUiIntegrationTest {
     @AfterClass
     public static void tearDown() {
         try {
-            if (client != null) {
-                client.close();
+            try {
+                if (client != null) {
+                    client.close();
+                }
+            } finally {
+                if (workDirectory != null && Files.exists(workDirectory)) {
+                    try {
+                        Files.walk(workDirectory).sorted(Comparator.reverseOrder())
+                                .forEach(path -> path.toFile().delete());
+                    } catch (Exception ignored) {
+                    }
+                }
             }
         } finally {
-            if (workDirectory != null && Files.exists(workDirectory)) {
+            if (sqliteProvider != null) {
                 try {
-                    Files.walk(workDirectory).sorted(Comparator.reverseOrder())
-                            .forEach(path -> path.toFile().delete());
+                    sqliteProvider.close();
                 } catch (Exception ignored) {
                 }
             }

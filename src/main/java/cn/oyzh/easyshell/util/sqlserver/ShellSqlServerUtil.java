@@ -533,7 +533,8 @@ private ShellSqlServerUtil() {
             return result;
         }
         StringBuilder batch = new StringBuilder();
-        for (String line : sql.split("\\R", -1)) {
+        // 只按 LF 拆分，保留行尾 CR：SQL 字符串里的 CRLF 是数据内容，不能被规范化。
+        for (String line : sql.split("\n", -1)) {
             if (line.matches("(?i)^\\s*GO(?:\\s+\\d+)?\\s*(?:--.*)?$")) {
                 appendSqlServerBatch(result, batch.toString());
                 batch.setLength(0);

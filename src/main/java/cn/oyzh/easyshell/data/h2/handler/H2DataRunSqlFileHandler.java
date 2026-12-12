@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.data.h2.handler;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.data.ShellDataFileUtil;
 import cn.oyzh.easyshell.data.h2.util.H2SqlSchemaRewriter;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.easyshell.h2.ShellH2Client;
@@ -8,8 +9,6 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.handler.DBDataRunFileHandler;
 import cn.oyzh.fx.db.sql.DBSqlParser;
 
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
@@ -46,7 +45,7 @@ public class H2DataRunSqlFileHandler extends DBDataRunFileHandler<String> {
     protected void doActionInternal() throws Exception {
         this.message("Run SQL File Starting");
         try {
-            String content = Files.readString(this.file.toPath(), StandardCharsets.UTF_8);
+            String content = ShellDataFileUtil.readUtf8String(this.file);
             String sourceSchema = H2SqlSchemaRewriter.sourceSchema(content);
             List<String> sqlList = DBSqlParser.parseSql(content, DBDialect.H2);
             for (String sql : sqlList) {
