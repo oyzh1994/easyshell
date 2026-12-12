@@ -17,7 +17,7 @@
 - PG IDENTITY 走 DROP IDENTITY、money setString、序列 SELECT LAST_VALUE FROM "schema"."seq" 无 ORDER、输出参数去 RETURN 0；达梦 CURRENT_TIMESTAMP 回读无括号。
 - DB2：DROP COLUMN/类型/长度/精度/生成变更置 REORG PENDING，requiresReorg 含 isDeleted()，REORG 在列变更后索引前；CALL SYSPROC.ADMIN_CMD 用 execute()。
 - SQLite 删列重建过滤 isDeleted()；CHECK/FK 走 table.constraints，索引/触发器走 definition；DBIndexSelectParam 第三参是索引名。H2 生成列 ALTER 不重建，SQLite 重建支持。H2 选项面板表级约束 ALTER：client 从 SHOW CREATE 取同名约束写 originalData("constraints")，生成器 DROP/ADD CONSTRAINT；H2/SQLite CREATE TABLE 过滤 isDeleted() 列。
-- PG/Oracle/SQLServer/达梦不展示索引类型。
+- PG/Oracle/SQLServer/达梦不展示索引类型。SQLServer `DROP VIEW` 对象名不能带库名前缀，`ShellSqlServerClient.dropView()` 只输出 `schema.view`/`view`，库仍由连接定位。
 - 记录过滤器 `value()`：`valueBox == null` 时必须返回 `setValue()` 的值，不能返回 `condition.getValue()`（那是 `=`/`>=` 运算符文本，会生成 `NAME = '='`）；H2/SQLite 原本正确，PG/MySQL/MariaDB/SQLServer/Oracle/DB2/达梦已统一修复，`RecordFilterValueTest` 覆盖 9 方言。
 
 ## 驱动
@@ -33,6 +33,8 @@
 - 字段元数据回归：`RecordColumnMetadataTest` 无库覆盖 9 方言字段对象 PK/自增/生成/虚拟标记与字段信息标签；`RecordFilterValueTest` 覆盖 9 方言过滤器 `value()`。
 - 记录页全方言真库基线：PG 56/0/1、MySQL 58/0/3、MariaDB 58/0/3、SQLServer 58/0/4、DB2 58/0/4、达梦 58/0/4、Oracle 59/0/3（合计 405 PASS/0 FAIL/22 SKIP）。方言差异统一收在 `DialectProfile`/`RecordDriver` 能力方法，别散落 `driver.id()`。DB2 主键/唯一键必须显式 NOT NULL（-542/42831）；测试夹具用 `primaryKeyColumnDdl()`。
 - SQL 执行入口事务：`executeSql()` 应保存原 autoCommit、执行期自动提交、finally 恢复；DB2/MySQL/MariaDB/Oracle/达梦已补齐（PG/SQLServer 原有）。DB2 不提交会让 JCC 关闭连接报 -4471 并遗留活动事务，连续 DDL 互相挂住。Oracle `insertRecord()` 不得无条件过滤默认值序列列；显式 identity 只在空值或仍等于默认值时跳过。
+- 组件生命周期矩阵：`qa/component/` 从真实 FX 树/设计页/查询主标签页出发，覆盖表/视图/索引/触发器/序列/函数过程/事件/查询的新增、改内容、克隆、重命名、删除；最终联合定向 **158 tests/0 failures/0 errors**（含表设计 438/0/19 与记录矩阵）。真库 lane：序列 PG/SQLServer/DB2/Oracle/达梦各 6/0/0；视图与表带数据克隆七方言各 6 或 7/0/0；索引 PG/SQLServer/MySQL/MariaDB 各 6/0/0、DB2/Oracle/达梦各 5/0/1（同列重复索引拒绝克隆，显式 SKIP）；触发器七方言各 6/0/0。DB2 无参数函数过程必须生成 `()`；MariaDB 事件设计页 FXML 需显式 import `ShellDBEditor`；PG `nextval` regclass 字面量要带双引号且 CREATE INDEX 名不能带模式前缀；DB2/Oracle/达梦改索引名须先删后建（`ShellDdlHelper.rebuildIndexDropFirst()`）；Oracle/达梦触发器定义回读会丢 PL/SQL `END;`，clone/rename/executeTriggerSql 必须 `ShellTriggerHelper.ensureTerminator()`。详见技能文档 `object-lifecycle-integration-matrix.md` §13；本轮已作为阶段基线提交，剩余缺口是 PG/SQLServer/Oracle/达梦函数过程真库 lane 与查询组件真库 lane。
+- 结构变更数据保全：`SchemaChangeParityScenario` 用 Alembic「旧形状进、新形状出」思路，断言 NULL/单词/边界/超长行逐行保全、命名+匿名 CHECK 清单与行为、依赖视图改表后可用、重复 DDL 显式拒绝；PG live `SchemaChangeParityLiveTest` 9/0/0。SQLite 改表传空 checks/fks 等于删掉全部约束，必须按 UI load→save 全量回传；SQLite 依赖视图存在时重建会报 `no such table`，需先摘视图再改后恢复。PG `executeSql` 拒绝可能只体现在 result 层，断言要看 isSuccess/msg/records。表设计矩阵现 438/0/19。
 
 ## 其他
 - Linux 中文输入 toolkit 前 ImeEnv.install()，空串按缺失、overwrite=1，IBUS_ADDRESS 按 bus 文件真实地址；别改 JFX/GDK_BACKEND。打包只留 EasyShell_v*.tar.gz。

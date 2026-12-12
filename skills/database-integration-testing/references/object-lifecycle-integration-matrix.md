@@ -330,3 +330,77 @@ mvn -Dtest='Db2*Test' test
 Report the test class, executed count, live database/container and driver version,
 objects and lifecycle transitions covered, observable behavior checks, server
 limitations with SQLCODE/SQLSTATE, and whether cleanup/rollback assertions passed.
+
+## 13. UI-first component lifecycle sweep (2026-12-12)
+
+The current sweep is under `src/test/java/cn/oyzh/easyshell/qa/component/`. It starts
+from real JavaFX tree items, design tabs, and query main tabs; popup shells are not
+driven headlessly, but the same business methods used by `save()` are invoked.
+
+| Matrix | Lane / baseline |
+| --- | --- |
+| `TableLifecycleMatrixTest` | H2 + SQLite; 18 PASS / 0 FAIL / 3 SKIP. Covers UI menu wiring, structure clone, clone with data, complex clone, rename, drop, create/alter from designer, clone after alter. Table-comment assertions are explicit SKIP where dialects do not reload comments. |
+| `TableCloneLiveMatrixTest` | PostgreSQL, SQL Server, DB2, Oracle, Dameng, MySQL, and MariaDB live lanes, each 7 PASS / 0 FAIL / 0 SKIP. Covers fixture query, tree menu, structure-only clone with zero rows, clone with data and value fidelity, PK enforcement on the clone, rename, and drop. |
+| `ViewLifecycleMatrixTest` | H2 + SQLite; 12 PASS / 0 FAIL / 0 SKIP. Covers designer create, tree menu, clone, definition edit, rename, drop; verifies changed query results, not only catalog text. |
+| `ViewLiveMatrixTest` | PostgreSQL, SQL Server, DB2, Oracle, Dameng, MySQL, and MariaDB live lanes, each 6 PASS / 0 FAIL / 0 SKIP. Creates a base table, then verifies view create/query, tree menu, clone, definition change, rename, and drop through real queries. |
+| `IndexLifecycleMatrixTest` | H2 + SQLite; 12 PASS / 0 FAIL / 0 SKIP. Covers designer definition persistence, tree menu, real index-column change via `rebuildIndex`, clone, rename, drop. |
+| `IndexLiveMatrixTest` | PostgreSQL, SQL Server, MySQL, MariaDB live lanes: 6 PASS / 0 FAIL / 0 SKIP each; DB2, Oracle, and Dameng: 5 PASS / 0 FAIL / 1 SKIP each. Starts from the real scope tree item and index tree item. Unique-index constraint behavior proves that create/alter/clone/rename/drop really change enforcement. Clone is an explicit SKIP on DB2/Oracle/Dameng because those engines reject a duplicate index on the same column list (SQL0605W/01550, ORA-01408, 此列列表已索引). |
+| `TriggerLifecycleMatrixTest` | H2 + SQLite; 12 PASS / 0 FAIL / 0 SKIP. Uses H2 generator-produced trigger source and an audit table to prove trigger body changes and clones actually fire. |
+| `TriggerLiveMatrixTest` | PostgreSQL, SQL Server, DB2, Oracle, Dameng, MySQL, and MariaDB live lanes, each 6 PASS / 0 FAIL / 0 SKIP. Starts from the real scope tree item and trigger tree item. Every step INSERTs a row and checks the audit table, so create, body change, clone, rename, and drop are verified by behavior rather than catalog text. PostgreSQL uses two generated trigger functions (`v1`/`v2`) to make body edits observable. |
+| `SequenceLifecycleMatrixTest` | H2 6 PASS / 6 SKIP; SQLite all 6 SKIP. Covers start/increment behavior, alter, clone, rename, drop. H2 alter requires `DBSequenceAlertParam.setOriginalSequence(original)`. |
+| `SequenceLiveMatrixTest` | PostgreSQL, SQL Server, DB2, Oracle, and Dameng live lanes, each 6 PASS / 0 FAIL / 0 SKIP. Covers create/next-value behavior, tree menu wiring, alter step/increment, clone, rename, and drop. NEXT VALUE must fail or return no record after drop; PostgreSQL `nextval` regclass literals must quote both schema and sequence names. DB2 cache 0 and Oracle/Dameng cache 2 avoid dialect minimum-cache errors. |
+| `RoutineLifecycleMatrixTest` | H2 6 PASS / 15 SKIP; SQLite all SKIP. H2 alias functions are invoked; H2 stored procedures and SQLite routines are explicit capability SKIPs. |
+| `EventLifecycleMatrixTest` | MySQL and MariaDB live lanes, each 6 PASS / 0 FAIL / 0 SKIP. Drives real event design tabs and verifies `CREATE`/`ALTER EVENT` effects through a firing audit table. `event_scheduler` must be ON. |
+| `QueryLifecycleMatrixTest` | H2 + SQLite, each 6 PASS / 0 FAIL / 0 SKIP. Saves SQL through `ShellDBQueryMainTabController`, then executes saved content to avoid a text-only assertion. |
+| `RoutineLiveMatrixTest` | MySQL, MariaDB, and DB2 live lanes, each 10 PASS / 0 FAIL / 0 SKIP. Functions assert return values; procedures assert audit-table side effects. DB2 uses a random schema and qualified routine names. |
+| `SchemaChangeParityScenario` (inside `TableDesignMatrixTest`) | H2 + SQLite; 4 scenarios × 2 dialects. Verifies awkward old-shape rows survive an alter, named/anonymous CHECKs survive a rebuild, dependent views still query after the base changes, and duplicate DDL is explicitly rejected. Baseline: 438 PASS / 0 FAIL / 19 SKIP for the whole table-design matrix. |
+| `SchemaChangeParityLiveTest` | PostgreSQL live lane, 9 PASS / 0 FAIL / 0 SKIP. Same old-shape/dependent-object/idempotency cases on a real engine; `executeSql` errors are detected through result-level `isSuccess`/`msg`/`records`, not only the outer `isSuccess`. |
+
+Two real product defects were found and fixed during this sweep:
+
+- `ShellDb2Helper.buildRoutineDdl(...)` omitted `()` for parameterless DB2 routines,
+  producing `SQLCODE=-104`. DB2 LUW requires an empty argument list even for zero
+  parameters; `Db2DdlSyntaxTest` is 26 PASS / 0 FAIL / 0 SKIP after the fix.
+- `shellMariadbEventDesignTab.fxml` used `ShellDBEditor` without importing it, so
+  FXMLLoader failed with `ShellDBEditor is not a valid type`.
+- `ShellSqlServerClient.dropView(...)` generated `DROP VIEW [database].[schema].[view]`,
+  but SQL Server rejects a database prefix in `DROP VIEW`. The generated object name is
+  now only `schema.view` or `view`; the connection still carries the database.
+- DB2, Oracle, and Dameng rejected index rename because the default `DBClient.rebuildIndex`
+  uses create-new-before-drop-old when the name changes. Those engines forbid two indexes
+  on the same column list. Each client now overrides `rebuildIndex` and delegates to
+  `ShellDdlHelper.rebuildIndexDropFirst(...)`, which drops the old index first, creates the
+  new definition, and restores the original definition on failure.
+- Oracle and Dameng trigger definitions read from the catalog are stripped of the
+  PL/SQL `END;` terminator. Cloning or renaming replayed the stripped text and produced
+  invalid triggers (ORA-04098 / PLS-00103). `ShellTriggerHelper.ensureTerminator(...)`
+  restores the semicolon for those two dialects; it is applied by trigger clone/rename
+  and by the scope tree items' `executeTriggerSql(...)`. PostgreSQL `CREATE INDEX` names
+  cannot be schema-qualified, unlike DB2/Oracle/Dameng.
+- The data-parity sweep exposed two SQLite table-rebuild constraints now encoded in the
+  tests: a rebuild only preserves CHECKs/FKs when the caller passes the full load→save
+  object set (empty checks means "drop all checks"), and a dependent view must be removed
+  and recreated around the rebuild or the final `ALTER TABLE ... RENAME TO` fails with
+  `no such table`. These are test-fixture/UI-sequence requirements, not silently skipped
+  cells. The PostgreSQL live lane additionally confirms that a rejected DDL/DML may still
+  return an outer `isSuccess=true`, so assertions must inspect result-level messages and
+  records.
+
+Run the sweep through the connection-export environment injector (never place real
+passwords in source):
+
+```bash
+python3 /tmp/easyshell_component_env.py \
+  TableLifecycleMatrixTest,ViewLifecycleMatrixTest,IndexLifecycleMatrixTest,TriggerLifecycleMatrixTest,\
+  SequenceLifecycleMatrixTest,SequenceLiveMatrixTest,RoutineLifecycleMatrixTest,EventLifecycleMatrixTest,\
+  QueryLifecycleMatrixTest,RoutineLiveMatrixTest,ViewLiveMatrixTest,TableCloneLiveMatrixTest,\
+  IndexLiveMatrixTest,TriggerLiveMatrixTest,SchemaChangeParityLiveTest
+```
+
+The final combined focused run covered all component matrices, the record/table-design
+matrices, and the product regression contracts: **158 tests, 0 failures, 0 errors**.
+Index and trigger live lanes cover all seven JDBC dialects with real behavior checks;
+view and table-clone lanes were extended to MySQL/MariaDB as well. The only SKIPs are
+the expected index-clone capability gaps on DB2/Oracle/Dameng. This sweep is committed
+as a reviewable staged baseline; the remaining gaps are routine/procedure live lanes for
+PostgreSQL, SQL Server, Oracle, and Dameng, plus query-component live lanes.

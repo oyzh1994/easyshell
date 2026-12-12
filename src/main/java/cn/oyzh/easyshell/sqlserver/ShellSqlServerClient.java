@@ -2119,9 +2119,12 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         if (view == null || StringUtil.isBlank(view.getName())) {
             return;
         }
-        // 模式缺省时按两段名删除，由连接默认模式解析，避免静默跳过
-        String sql = "DROP VIEW IF EXISTS "
-                + DBUtil.wrap(view.getDbName(), view.getSchema(), view.getName(), this.getDialect());
+        // SQL Server 的 DROP VIEW 不允许在对象名上带数据库名前缀；
+        // 连接本身已经指向 dbName，对象名只需 schema.name（或裸 name）。
+        String objectName = StringUtil.isNotBlank(view.getSchema())
+                ? DBUtil.wrap(view.getSchema(), view.getName(), this.getDialect())
+                : DBUtil.wrap(view.getName(), this.getDialect());
+        String sql = "DROP VIEW IF EXISTS " + objectName;
         this.executeSqlSimple(view.getDbName(), view.getSchema(), sql);
     }
 

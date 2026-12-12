@@ -5734,4 +5734,10 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         return false;
     }
 
+    @Override
+    public void rebuildIndex(DBIndex index, String newName, String definition) {
+        // Oracle 禁止同一列组合重复建索引（ORA-01408），改名必须先删后建。
+        cn.oyzh.easyshell.db.ShellDdlHelper.rebuildIndexDropFirst(this, index, definition);
+    }
+
 }

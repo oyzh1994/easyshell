@@ -1687,6 +1687,10 @@ public class ShellDb2Helper {
                 .append(" ").append(DBUtil.wrap(schema, routineName, DBDialect.DB2));
         if (StringUtil.isNotBlank(params)) {
             builder.append(" (").append(params.strip()).append(")");
+        } else {
+            // DB2 LUW 的函数/过程即使没有参数也必须写出空参数列表 ()，
+            // 否则 CREATE FUNCTION/PROCEDURE 会在限定名后直接报 SQLCODE=-104。
+            builder.append(" ()");
         }
         if ("FUNCTION".equalsIgnoreCase(routineType) && StringUtil.isNotBlank(returnType)) {
             builder.append("\nRETURNS ").append(returnType.strip());

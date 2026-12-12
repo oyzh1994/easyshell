@@ -465,6 +465,16 @@ Scenarios added for the full table-design page:
 - `LargeDataRebuildScenario`: 60 rows containing NULLs, Chinese and emoji go through a
   rebuild-style ALTER; row count, ordered data fingerprint and special-character values
   must survive, which targets silent truncation/encoding loss in SQLite-style rebuilds.
+- `SchemaChangeParityScenario`: the "old shape in, new shape out" pattern from Alembic /
+  django-test-migrations plus the SQLite batch rebuild CHECK warning. Seeds awkward rows
+  (NULL, single-word name, boundary value, near-limit string) under the old schema, alters
+  the table and asserts every original value row by row; then asserts that named *and*
+  anonymous CHECKs survive a rebuild by both constraint inventory and rejection behavior,
+  that a dependent view stays queryable after the base table changes, and that a repeated
+  `CREATE UNIQUE INDEX` is explicitly rejected without breaking the existing constraint.
+  Table-design ALTER must use the full load→save semantics: pass back read CHECKs/FKs, or
+  SQLite rebuild silently drops them. A dependent view must be dropped and recreated around
+  a SQLite rebuild; otherwise the RENAME stage fails with `no such table`.
 
 For real databases, `PostgresqlInitScriptDeepLiveTest` and `MysqlInitScriptDeepLiveTest`
 execute the project's full `docker/postgresql/init.sql` / `docker/mysql/init.sql` into an
@@ -529,6 +539,8 @@ than inventing a bespoke checklist:
 | Atlas `--dev-url` / `migrate lint` | temporary compute DB; rule-coded lint with severity and docs anchor | `SqlRiskScanner` rule codes (DS103/BC101/MF103/TX101/PG101); `PostgresqlSqlRiskLintLiveTest` is the real-PG CONCURRENTLY lane |
 | Bytebase SQL Review | AST-based rules, in-memory catalog simulation, ERROR/WARNING/INFO gating | Split correctness from safety in the matrix; make destructive changes explicit FAIL/WARN instead of relying on successful execution |
 | Flyway `validate` / Testcontainers layers | fresh install / upgrade / rollback / snapshot replay | `InitFixtureScenario` and live init-script tests cover fresh install + upgrade; add snapshot-based heavy runs when real prod-like fixtures exist |
+| Alembic / django-test-migrations data-migration tests | insert awkward rows in the old schema, upgrade, assert transformed rows one by one | `SchemaChangeParityScenario` (NULL / single-word / boundary / near-limit rows) and its PostgreSQL live lane `SchemaChangeParityLiveTest` |
+| pgTAP / utPLSQL / tSQLt object-level assertions | assert constraint inventory and observable behavior, not just object existence | CHECK inventory + rejection assertions in `SchemaChangeParityScenario`; index rejection and dependent-view behavior in the live lane |
 
 Not yet borrowed: human-readable diff artifacts for CI review, true shadow-DB identity
 checks (Prisma P3025 class of bug), lock/table-size thresholds, and online-DDL routing
