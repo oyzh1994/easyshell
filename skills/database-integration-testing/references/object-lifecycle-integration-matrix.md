@@ -925,3 +925,39 @@ python3 /tmp/easyshell_component_env.py 'ScopeLifecycleLocalMatrixTest,ScopeLife
 反向验证：临时注释 PG `createSchema` 内的 `statement.execute(sql)`，`mvn clean` 后单跑
 `python3 /tmp/easyshell_component_env.py 'ScopeLifecycleLiveMatrixTest#postgresqlLifecycle'`
 应精确失败于 `sch-create-read`（目录不含新建模式）。恢复源码后重新全绿。
+
+## §23 对象信息加载冒烟矩阵 (2026-12-13)
+
+信息页是只读窗口（用户称「不会影响什么」），但数据源 `loadXxxInfo()` 是真查询：
+树节点 → 方言 `client.selectXxx` → `ShellInfoXxx.of(...)` 装配。既有 `ShellDBInfoArchitectureTest`
+只做结构/数据形状静态断言，本矩阵在**真实连库 + 真实树节点**下反射调用 `loadXxxInfo`
+验证信息数据能正确装配，覆盖表/视图/索引/触发器/序列/函数/过程/类型/库 10 类。
+
+### 关键陷阱
+
+- **禁止嵌套 `runOnFx`**：`loadInfo` 自带 FX 调度；若外层已在 `runOnFx` 内，必须用
+  `loadInfoDirect`（调用方已在 FX 线程直接反射），否则内层 `runLater` 排队无人执行 → 30s 死锁超时。
+- **树层级必须是 scope → group → object**：方言 `loadTableInfo/loadViewInfo` 覆写用
+  `this.parent().parent()` 取库节点。必须在 scope item 下插公共 `ShellDBTablesTreeItem`/`ShellDBViewsTreeItem`
+  分组节点，再挂对象节点。MySQL/MariaDB 缺分组会 `ClassCastException`；
+  缺 `tree.setClient(client)` 会 `client() is null` → `applyScope` NPE。
+- **方言覆写优先**：H2/SQLite 覆写了 `loadTableInfo/loadViewInfo/loadFunctionInfo`，
+  公共基类版本仅在未覆写方言生效。反向验证要破坏实际生效的那个（方言覆写），否则测试不失败。
+- 索引信息：主键索引在多数真库目录 `selectIndexes` 不回读（`NOT INDISPRIMARY`/约束索引过滤），
+  查不到应显式 SKIP（能力/目录差异），不要误判产品缺陷；本地自建普通索引可稳定覆盖。
+- 函数/过程信息：用 `selectFunctions(db,schema)`/`selectProcedures(db,schema)` 取现有例程，
+  公共基类 `ShellDBFunctionTreeItem`/`ShellDBProcedureTreeItem` 非抽象可直接构造；目录无例程 SKIP。
+- H2 例程节点 `infoSupported()=false`（`loadFunctionInfo` 返回 null）；SQLite 内置函数可查。
+- 真库 DDL 里触发器/类型方言差异大，用 dabbling 专用生成器或按能力 SKIP，别用统一 DDL 硬套。
+
+### 结果
+
+```bash
+mvn -o -Dtest=InfoSmokeLocalTest,ShellDBInfoArchitectureTest test  # 本地 10 PASS/0 FAIL/6 SKIP + 架构全绿
+python3 /tmp/easyshell_component_env.py InfoSmokeLiveTest          # 7 方言 0 FAIL，BUILD SUCCESS
+# 真库 7 方言：表/视图信息全部 PASS；函数/过程在目录有例程的方言 PASS，其余 SKIP；
+# 索引 PG PASS，其余方言主键索引不回读 SKIP
+```
+
+反向验证：破坏 H2 覆写 `ShellH2TableTreeItem#loadTableInfo`（`if(true) return null`），`mvn clean` 后
+单跑 `InfoSmokeLocalTest` 精确失败于 `info-table`（表信息不应为 null），恢复后全绿——非空转。

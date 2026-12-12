@@ -69,6 +69,15 @@ only through direct JDBC. Treat a skipped live test as unverified.
   database-as-schema as ORA-01435. A "can create object in schema" probe must be side-effect
   free. Reverse-verify by disabling one dialect's create and confirming the readback scenario
   fails after `mvn clean`.
+- Object info pages are read-only but their data source `loadXxxInfo()` performs real catalog
+  queries. Smoke-test them with a live client + real tree nodes (not just static shape assertions):
+  reflectively invoke `loadXxxInfo` and assert the assembled `ShellInfoXxx` data. Never nest
+  `runOnFx` inside `loadInfo` (use `loadInfoDirect` in an FX thread) or it deadlocks. Build the
+  tree hierarchy scope → group → object (`ShellDBTablesTreeItem`/`ShellDBViewsTreeItem`) and call
+  `tree.setClient`, or dialect overrides using `parent().parent()` throw ClassCast/NPE. Dialects
+  override `loadTableInfo`/`loadViewInfo`/`loadFunctionInfo`, so reverse-verify by breaking the
+  dialect override actually in effect. SKIP (not FAIL) when the catalog does not expose the object
+  (e.g. primary-key indexes, routines absent).
 - Every defect fix must update this skill. Add the reusable failure mode, invariant,
   or verification step to the relevant reference before reporting the fix complete.
 - Every `xxSelectParam` entry must honor its parameter semantics: a non-empty name field
