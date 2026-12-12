@@ -11,13 +11,17 @@ import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 
 import java.io.File;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 public class LLMMessage {
 
@@ -31,6 +35,11 @@ public class LLMMessage {
 
     private final StringProperty message = new SimpleStringProperty("");
 
+    /**
+     * 用户消息展示用原文：保留附件 token 在正文中的原始位置，模型侧仍使用剥离后的 message。
+     */
+    private final StringProperty displayMessage = new SimpleStringProperty("");
+
     private final StringProperty thinking = new SimpleStringProperty("");
 
     private final BooleanProperty thinkingCollapsed = new SimpleBooleanProperty(false);
@@ -41,7 +50,15 @@ public class LLMMessage {
 
     private final StringProperty agentTrace = new SimpleStringProperty("");
 
+    /**
+     * 兼容旧的单文件访问方式：始终镜像第一个附件。
+     */
     private final ObjectProperty<File> file = new SimpleObjectProperty<>();
+
+    /**
+     * 消息附件列表。用户消息的文字和附件同属一条消息，附件按添加顺序展示与发送。
+     */
+    private final ObservableList<File> files = FXCollections.observableArrayList();
 
     private final StringProperty model = new SimpleStringProperty("");
 
@@ -65,6 +82,12 @@ public class LLMMessage {
     public LLMMessage(LLMMessageType type, long time) {
         this.type = type;
         this.time = time;
+        // 兼容仍通过 fileProperty 修改附件的旧调用方
+        this.file.addListener((observable, oldValue, newValue) -> {
+            if (!Objects.equals(newValue, this.firstFile())) {
+                this.setFiles(newValue == null ? List.of() : List.of(newValue));
+            }
+        });
     }
 
     /**
@@ -74,7 +97,7 @@ public class LLMMessage {
      * @return 处理结果
      */
     public static LLMMessage user(String message) {
-        return user(message, null);
+        return user(message, List.of());
     }
 
     /**
@@ -85,9 +108,33 @@ public class LLMMessage {
      * @return 处理结果
      */
     public static LLMMessage user(String message, File file) {
+        return user(message, file == null ? List.of() : List.of(file));
+    }
+
+    /**
+     * 创建带多个附件的用户消息。
+     *
+     * @param message 消息文本
+     * @param files 附件列表
+     * @return 用户消息
+     */
+    public static LLMMessage user(String message, List<File> files) {
+        return user(message, files, "");
+    }
+
+    /**
+     * 创建带多个附件的用户消息，并保留正文与附件的原始混排顺序用于展示。
+     *
+     * @param message        剥离附件后的纯文本（发送给模型）
+     * @param files          附件列表
+     * @param displayMessage 含附件 token 的展示原文
+     * @return 用户消息
+     */
+    public static LLMMessage user(String message, List<File> files, String displayMessage) {
         LLMMessage result = new LLMMessage(LLMMessageType.USER);
         result.setMessage(message);
-        result.setFile(file);
+        result.setFiles(files);
+        result.setDisplayMessage(displayMessage);
         return result;
     }
 
@@ -212,6 +259,33 @@ public class LLMMessage {
      */
     public StringProperty messageProperty() {
         return message;
+    }
+
+    /**
+     * 获取展示用原文（含附件 token）。
+     *
+     * @return 展示原文
+     */
+    public String getDisplayMessage() {
+        return displayMessage.get();
+    }
+
+    /**
+     * 设置展示用原文（含附件 token）。
+     *
+     * @param displayMessage 展示原文
+     */
+    public void setDisplayMessage(String displayMessage) {
+        this.displayMessage.set(displayMessage == null ? "" : displayMessage);
+    }
+
+    /**
+     * 获取展示原文属性。
+     *
+     * @return 展示原文属性
+     */
+    public StringProperty displayMessageProperty() {
+        return displayMessage;
     }
 
     /**
@@ -366,7 +440,7 @@ public class LLMMessage {
     }
 
     /**
-     * 获取文件
+     * 获取第一个附件（兼容旧调用方）。
      *
      * @return 获取到的文件
      */
@@ -375,21 +449,68 @@ public class LLMMessage {
     }
 
     /**
-     * 设置文件
+     * 设置单附件，会替换整个附件列表（兼容旧调用方）。
      *
      * @param file 文件
      */
     public void setFile(File file) {
-        this.file.set(file);
+        this.setFiles(file == null ? List.of() : List.of(file));
     }
 
     /**
-     * 获取文件属性
+     * 获取文件属性；修改该属性会替换为单附件。
      *
      * @return 处理结果
      */
     public ObjectProperty<File> fileProperty() {
         return file;
+    }
+
+    /**
+     * 获取全部附件。
+     *
+     * @return 附件列表副本
+     */
+    public List<File> getFiles() {
+        return List.copyOf(this.files);
+    }
+
+    /**
+     * 替换全部附件。
+     *
+     * @param files 附件列表
+     */
+    public void setFiles(List<File> files) {
+        this.files.setAll(files == null ? List.of()
+                : files.stream().filter(Objects::nonNull).toList());
+        File first = this.firstFile();
+        if (!Objects.equals(this.file.get(), first)) {
+            this.file.set(first);
+        }
+    }
+
+    /**
+     * 添加附件。
+     *
+     * @param file 附件
+     */
+    public void addFile(File file) {
+        if (file == null) {
+            return;
+        }
+        this.files.add(file);
+        if (this.file.get() == null) {
+            this.file.set(file);
+        }
+    }
+
+    /**
+     * 获取第一个附件。
+     *
+     * @return 第一个附件，可能为空
+     */
+    private File firstFile() {
+        return this.files.isEmpty() ? null : this.files.getFirst();
     }
 
     /**

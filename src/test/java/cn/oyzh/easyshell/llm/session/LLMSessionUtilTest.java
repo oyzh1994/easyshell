@@ -72,6 +72,35 @@ public class LLMSessionUtilTest {
     }
 
     /**
+     * 多附件按添加顺序序列化并恢复。
+     */
+    @Test
+    public void roundTripsMessagesWithMultipleAttachments() throws IOException {
+        Path first = Files.createTempFile("llm-session-first-", ".txt");
+        Path second = Files.createTempFile("llm-session-second-", ".png");
+        this.tempFiles.add(first);
+        this.tempFiles.add(second);
+        Files.writeString(first, "one", StandardCharsets.UTF_8);
+        Files.writeString(second, "two", StandardCharsets.UTF_8);
+
+        LLMMessage user = LLMMessage.user("总结附件",
+                List.of(first.toFile(), second.toFile()));
+        user.setMessageId("user-multi");
+
+        List<LLMMessage> messages = LLMSessionUtil.fromJson(
+                LLMSessionUtil.toJson(List.of(user)));
+
+        assertEquals(1, messages.size());
+        assertEquals(2, messages.getFirst().getFiles().size());
+        assertEquals(first.toFile().getAbsolutePath(),
+                messages.getFirst().getFiles().get(0).getAbsolutePath());
+        assertEquals(second.toFile().getAbsolutePath(),
+                messages.getFirst().getFiles().get(1).getAbsolutePath());
+        assertEquals(first.toFile().getAbsolutePath(),
+                messages.getFirst().getFile().getAbsolutePath());
+    }
+
+    /**
      * 执行handlesEmptyInvalidJSON处理
      */
     @Test

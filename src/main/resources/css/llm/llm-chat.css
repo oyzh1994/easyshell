@@ -226,19 +226,37 @@
     -fx-padding: 0 3 0 3;
 }
 
+.llm-bubble-attachments {
+    -fx-alignment: top-left;
+    -fx-hgap: 6;
+    -fx-vgap: 6;
+}
+
+/* 用户消息正文与附件文件名在同一段内流式混排 */
+.llm-bubble-inline {
+    -fx-line-spacing: 2;
+}
+
+.llm-bubble-inline-text {
+    -fx-font-size: 14px;
+    -fx-fill: -llm-text;
+}
+
+/* 消息内附件：与输入框一致的文档图标 + 淡蓝高亮文件名，悬停弹缩略图 */
 .llm-bubble-attachment {
-    -fx-padding: 4 8 4 8;
-    -fx-background-radius: 8;
+    -fx-padding: 2 8 2 8;
+    /* 半圆胶囊：圆角取高度一半，与浅蓝高亮背景形成 WorkBuddy 风格标签 */
+    -fx-background-radius: 999;
+    -fx-font-size: 14px;
+    /* 输入框富文本把 📄 渲染为 Segoe UI Emoji 的线框文档图标；气泡 Label 显式用
+       同一字体，避免落到 Segoe UI Symbol 等字体上变成实心黑文档 */
+    -fx-font-family: "Segoe UI Emoji";
 }
 
-.llm-bubble-attachment-user {
-    -fx-text-fill: -llm-user-bubble-fg;
-    -fx-background-color: -color-neutral-muted;
-}
-
+.llm-bubble-attachment-user,
 .llm-bubble-attachment-assistant {
     -fx-text-fill: -llm-text;
-    -fx-background-color: -color-neutral-subtle;
+    -fx-background-color: rgba(91, 143, 249, 0.30);
 }
 
 .llm-placeholder,
@@ -466,21 +484,19 @@
     -fx-padding: 0 0 1 0;
 }
 
-.llm-attachment-chip-wrap {
-    -fx-padding: 0;
+/* 附件悬浮预览卡片：仅完整显示缩略图 */
+.llm-attachment-preview-card {
+    -fx-padding: 6;
+    -fx-alignment: center;
+    -fx-background-color: -llm-surface;
+    -fx-background-radius: 10;
+    -fx-border-color: -llm-border;
+    -fx-border-radius: 10;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 10, 0, 0, 3);
 }
 
-.llm-attachment-chip {
-    -fx-text-fill: -llm-text;
-    /* 右侧留出 × 按钮的槽位，避免文字铺到端点与 × 挤在一起 */
-    -fx-padding: 4 30 4 9;
-    -fx-background-color: -llm-surface-soft;
-    -fx-background-radius: 8;
-    -fx-cursor: hand;
-}
-
-.llm-attachment-chip:hover {
-    -fx-background-color: -llm-hover;
+.llm-attachment-preview-image {
+    -fx-background-radius: 6;
 }
 
 .llm-attachment-remove {

@@ -2,6 +2,8 @@ package cn.oyzh.easyshell.llm.session;
 
 import cn.oyzh.easyshell.llm.LLMMessageType;
 
+import java.util.List;
+
 /**
  * LLM会话消息持久化对象
  *
@@ -18,13 +20,26 @@ public class LLMSessionMessage {
 
     private String message;
 
+    /**
+     * 用户消息展示原文，保留附件 token 在正文中的位置。
+     */
+    private String displayMessage;
+
     private String thinking;
 
     private Boolean thinkingCollapsed;
 
     private String agentTrace;
 
+    /**
+     * 旧版单附件路径，保留以兼容历史会话。
+     */
     private String filePath;
+
+    /**
+     * 新版多附件路径，按添加顺序保存。
+     */
+    private List<String> filePaths;
 
     private String model;
 
@@ -103,6 +118,24 @@ public class LLMSessionMessage {
     }
 
     /**
+     * 获取展示原文
+     *
+     * @return 展示原文
+     */
+    public String getDisplayMessage() {
+        return displayMessage;
+    }
+
+    /**
+     * 设置展示原文
+     *
+     * @param displayMessage 展示原文
+     */
+    public void setDisplayMessage(String displayMessage) {
+        this.displayMessage = displayMessage;
+    }
+
+    /**
      * 获取Thinking
      *
      * @return 获取到的Thinking
@@ -172,6 +205,24 @@ public class LLMSessionMessage {
      */
     public void setFilePath(String filePath) {
         this.filePath = filePath;
+    }
+
+    /**
+     * 获取附件路径列表
+     *
+     * @return 附件路径列表
+     */
+    public List<String> getFilePaths() {
+        return filePaths;
+    }
+
+    /**
+     * 设置附件路径列表
+     *
+     * @param filePaths 附件路径列表
+     */
+    public void setFilePaths(List<String> filePaths) {
+        this.filePaths = filePaths;
     }
 
     /**

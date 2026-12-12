@@ -18,6 +18,7 @@ import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -88,10 +89,46 @@ public final class LLMFileContentUtil {
      * @return 消息内容
      */
     public static List<Content> toUserContents(String prompt, File file) {
-        String text = prompt == null ? "" : prompt.trim();
         if (file == null) {
+            String text = prompt == null ? "" : prompt.trim();
             return text.isEmpty() ? List.of() : List.of(TextContent.from(text));
         }
+        return fileContents(prompt, file);
+    }
+
+    /**
+     * 将用户输入和多个附件转换为LangChain4j消息内容。
+     * 用户输入只放在第一个附件的描述里，避免每个附件重复一遍。
+     *
+     * @param prompt 用户输入
+     * @param files 附件列表
+     * @return 消息内容
+     */
+    public static List<Content> toUserContents(String prompt, List<File> files) {
+        String text = prompt == null ? "" : prompt.trim();
+        if (files == null || files.isEmpty()) {
+            return text.isEmpty() ? List.of() : List.of(TextContent.from(text));
+        }
+        List<Content> contents = new ArrayList<>();
+        boolean first = true;
+        for (File file : files) {
+            if (file == null) {
+                continue;
+            }
+            contents.addAll(fileContents(first ? text : "", file));
+            first = false;
+        }
+        if (first) {
+            return text.isEmpty() ? List.of() : List.of(TextContent.from(text));
+        }
+        return contents;
+    }
+
+    /**
+     * 将单个附件转换为消息内容。
+     */
+    private static List<Content> fileContents(String prompt, File file) {
+        String text = prompt == null ? "" : prompt.trim();
         validateFile(file);
         Path path = file.toPath();
         String extension = extension(file);

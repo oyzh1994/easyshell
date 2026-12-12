@@ -1,28 +1,42 @@
 package cn.oyzh.easyshell.fx.llm;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.llm.LLMMessage;
 import cn.oyzh.easyshell.llm.agent.LLMAgentTraceFormatter;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.editor.incubator.EditorFormatType;
 import cn.oyzh.fx.editor.incubator.EditorFold;
+import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.theme.ThemeManager;
 import cn.oyzh.fx.plus.theme.ThemeStyle;
 import cn.oyzh.fx.plus.util.FXUtil;
+import javafx.animation.PauseTransition;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Cursor;
 import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
+import javafx.scene.Node;
 import javafx.scene.control.ListCell;
+import javafx.scene.control.OverrunStyle;
+import javafx.scene.control.Tooltip;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import javafx.scene.text.Text;
+import javafx.scene.text.TextFlow;
+import javafx.stage.Popup;
+import javafx.stage.Window;
+import javafx.util.Duration;
 
 import java.io.File;
 import java.util.HashMap;
-import java.util.Locale;
+import java.util.List;
 import java.util.Map;
 
 public final class LLMMessageCell extends ListCell<LLMMessage> {
@@ -33,7 +47,16 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
 
     private final Label meta = new Label();
 
-    private final Label attachment = new Label();
+    /** 用户消息的行内内容：正文与附件文件名在同一段 TextFlow 中顺序混排 */
+    private final TextFlow attachments = new TextFlow();
+
+    /** 消息内图片附件的悬停缩略图预览 */
+    private final Popup attachmentPreview = new Popup();
+
+    private final ImageView attachmentPreviewImage = new ImageView();
+
+    /** 延迟隐藏预览，允许鼠标从文件名移到弹层上 */
+    private final PauseTransition attachmentHideDelay = new PauseTransition(Duration.millis(200));
 
     private final VBox bubbleStack = new VBox(4);
 
@@ -57,6 +80,10 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
     private final ChangeListener<String> messageListener = (observable, oldValue, newValue) -> {
         this.refreshText();
     };
+
+    /** 展示原文变更监听：用户消息的正文/附件顺序需要立即重建行内流 */
+    private final ChangeListener<String> displayMessageListener =
+            (observable, oldValue, newValue) -> this.refreshDisplay(true);
 
     /**
      * 思考内容变更监听
@@ -139,16 +166,16 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
             });
         });
 
-        this.attachment.getStyleClass().add("llm-bubble-attachment");
-        this.attachment.setWrapText(true);
-        this.attachment.setMaxWidth(Double.MAX_VALUE);
-        this.attachment.setMinWidth(0);
-        this.attachment.maxWidthProperty().bind(Bindings.max(40, this.bubble.maxWidthProperty().subtract(28)));
+        this.attachments.getStyleClass().addAll("llm-bubble-attachments", "llm-bubble-inline");
+        this.attachments.setMinWidth(0);
+        this.attachments.maxWidthProperty().bind(
+                Bindings.max(40, this.bubble.maxWidthProperty().subtract(28)));
+        this.buildAttachmentPreview();
 
         this.meta.getStyleClass().add("llm-meta");
         this.meta.setMaxWidth(Double.MAX_VALUE);
 
-        this.bubble.getChildren().addAll(this.text, this.attachment);
+        this.bubble.getChildren().addAll(this.text, this.attachments);
         this.bubbleStack.getChildren().addAll(this.bubble, this.meta);
         this.row.getChildren().add(this.bubbleStack);
         this.setGraphic(this.row);
@@ -172,8 +199,11 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
     @Override
     protected void updateItem(LLMMessage item, boolean empty) {
         super.updateItem(item, empty);
+        // 单元格复用时先收起上一条消息可能残留的预览
+        this.hideAttachmentPreview();
         if (this.boundMessage != null && this.boundMessage != item) {
             this.boundMessage.messageProperty().removeListener(this.messageListener);
+            this.boundMessage.displayMessageProperty().removeListener(this.displayMessageListener);
             this.boundMessage.thinkingProperty().removeListener(this.thinkingListener);
             this.boundMessage.agentTraceProperty().removeListener(this.agentTraceListener);
             this.boundMessage.thinkingCollapsedProperty()
@@ -182,11 +212,15 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
             this.text.resetFoldState();
         }
         if (empty || item == null) {
+            this.hideAttachmentPreview();
             this.text.resetFoldState();
             this.text.setFoldStates(Map.of());
             this.text.setMessageNow("", EditorFormatType.RAW);
             this.text.setManaged(false);
             this.text.setVisible(false);
+            this.attachments.getChildren().clear();
+            this.attachments.setVisible(false);
+            this.attachments.setManaged(false);
             this.setGraphic(null);
             return;
         }
@@ -212,6 +246,8 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
                 : user ? "llm-bubble-text-user" : "llm-bubble-text-assistant");
         item.messageProperty().removeListener(this.messageListener);
         item.messageProperty().addListener(this.messageListener);
+        item.displayMessageProperty().removeListener(this.displayMessageListener);
+        item.displayMessageProperty().addListener(this.displayMessageListener);
         item.thinkingProperty().removeListener(this.thinkingListener);
         item.thinkingProperty().addListener(this.thinkingListener);
         item.agentTraceProperty().removeListener(this.agentTraceListener);
@@ -220,19 +256,7 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
         item.thinkingCollapsedProperty().addListener(this.thinkingCollapsedListener);
         this.boundMessage = item;
         this.text.setFoldStates(item.getThinkingFoldStates());
-        this.text.setMessageNow(this.displayText(item), this.messageFormat(item),
-                item.isThinkingCollapsed());
-        this.updateTextVisibility(this.text.getText());
-
-        File file = item.getFile();
-        boolean hasFile = file != null;
-        this.attachment.setVisible(hasFile);
-        this.attachment.setManaged(hasFile);
-        this.attachment.getStyleClass().removeAll("llm-bubble-attachment-user", "llm-bubble-attachment-assistant");
-        if (hasFile) {
-            this.attachment.setText(String.format(Locale.ROOT, ShellI18nHelper.shellLlmAttachment(), file.getName()));
-            this.attachment.getStyleClass().add(user ? "llm-bubble-attachment-user" : "llm-bubble-attachment-assistant");
-        }
+        this.refreshDisplay(true);
 
         String model = item.getModel();
         String prefix;
@@ -245,6 +269,95 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
         }
         this.meta.setText(prefix + item.getTimeText());
         this.meta.setAlignment(user ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
+    }
+
+    /**
+     * 构建消息内图片附件的悬停预览弹层：与输入框一致，仅完整显示缩略图。
+     */
+    private void buildAttachmentPreview() {
+        this.attachmentPreview.setAutoHide(true);
+        this.attachmentPreview.setHideOnEscape(true);
+        this.attachmentPreviewImage.setPreserveRatio(true);
+        this.attachmentPreviewImage.setFitWidth(LLMAttachmentThumbnail.MAX_WIDTH);
+        this.attachmentPreviewImage.setFitHeight(LLMAttachmentThumbnail.MAX_HEIGHT);
+        this.attachmentPreviewImage.getStyleClass().add("llm-attachment-preview-image");
+        VBox card = new VBox(0);
+        card.getStyleClass().add("llm-attachment-preview-card");
+        card.getChildren().add(this.attachmentPreviewImage);
+        card.setOnMouseEntered(event -> this.attachmentHideDelay.stop());
+        card.setOnMouseExited(event -> this.attachmentHideDelay.playFromStart());
+        this.attachmentHideDelay.setOnFinished(event -> this.attachmentPreview.hide());
+        this.attachmentPreview.getContent().add(card);
+    }
+
+    /**
+     * 创建消息气泡中的附件节点：与输入框一致的文档图标 + 可见序号 + 淡色高亮文件名。
+     * 图片悬停弹出缩略图，点击用系统默认程序打开本地文件。
+     *
+     * @param file 附件文件
+     * @param user 是否用户消息
+     * @param seq  可见序号，大于 0 时显示 "n. " 前缀
+     */
+    private Node createAttachmentNode(File file, boolean user, int seq) {
+        String text = LLMAttachmentToken.ICON + LLMAttachmentToken.displayName(file.getName(), seq);
+        Label name = new Label(text);
+        name.getStyleClass().add("llm-bubble-attachment");
+        name.getStyleClass().add(user ? "llm-bubble-attachment-user"
+                : "llm-bubble-attachment-assistant");
+        name.setTextOverrun(OverrunStyle.CENTER_ELLIPSIS);
+        name.setMaxWidth(220);
+        name.setTooltip(new Tooltip(file.getAbsolutePath()));
+        name.setCursor(Cursor.HAND);
+        name.setOnMouseClicked(event -> this.openAttachment(file));
+        if (LLMAttachmentThumbnail.isImage(file)) {
+            name.setOnMouseEntered(event -> {
+                this.attachmentHideDelay.stop();
+                this.showAttachmentPreview(file, event.getScreenX() + 14, event.getScreenY() + 12);
+            });
+            name.setOnMouseExited(event -> this.attachmentHideDelay.playFromStart());
+        }
+        return name;
+    }
+
+    /**
+     * 用系统默认程序打开消息附件的本地文件。
+     */
+    private void openAttachment(File file) {
+        if (!file.isFile()) {
+            return;
+        }
+        try {
+            FXUtil.open(file);
+        } catch (Exception ex) {
+            JulLog.error("open llm message attachment failed", ex);
+            MessageBox.warn(ex.getMessage(), this.getScene() == null
+                    ? null : this.getScene().getWindow());
+        }
+    }
+
+    /**
+     * 显示消息附件的悬停缩略图预览。
+     */
+    private void showAttachmentPreview(File file, double screenX, double screenY) {
+        Image thumbnail = LLMAttachmentThumbnail.load(file);
+        if (thumbnail == null) {
+            this.hideAttachmentPreview();
+            return;
+        }
+        this.attachmentPreviewImage.setImage(thumbnail);
+        Window window = this.getScene() == null ? null : this.getScene().getWindow();
+        if (window == null) {
+            return;
+        }
+        this.attachmentPreview.show(window, screenX, screenY);
+    }
+
+    /**
+     * 隐藏附件缩略图预览。
+     */
+    private void hideAttachmentPreview() {
+        this.attachmentHideDelay.stop();
+        this.attachmentPreview.hide();
     }
 
     /**
@@ -261,16 +374,7 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
      * 刷新文本（流式内容更新走节流通道）。
      */
     private void refreshText() {
-        LLMMessage item = this.getItem();
-        if (item != null) {
-            String displayText = this.displayText(item);
-            this.text.setFoldStates(item.getThinkingFoldStates());
-            this.text.setMessage(displayText, this.messageFormat(item),
-                    item.isThinkingCollapsed());
-            this.updateTextVisibility(displayText);
-        } else {
-            this.updateTextVisibility("");
-        }
+        this.refreshDisplay(false);
     }
 
     /**
@@ -279,16 +383,96 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
      * 和 markdown 结构完整判定推迟到整段会话输出完成。
      */
     private void refreshTextNow() {
+        this.refreshDisplay(true);
+    }
+
+    /**
+     * 刷新气泡内容。用户消息带附件时，正文与附件在同一段行内流中顺序排列；
+     * 其他消息继续使用支持 Markdown/思考链的只读编辑器。
+     *
+     * @param immediate true 表示跳过节流立即应用
+     */
+    private void refreshDisplay(boolean immediate) {
         LLMMessage item = this.getItem();
-        if (item != null) {
-            String displayText = this.displayText(item);
-            this.text.setFoldStates(item.getThinkingFoldStates());
+        if (item == null) {
+            this.attachments.getChildren().clear();
+            this.attachments.setManaged(false);
+            this.attachments.setVisible(false);
+            this.updateTextVisibility("");
+            return;
+        }
+        if (item.isUser() && !item.getFiles().isEmpty()) {
+            this.text.setManaged(false);
+            this.text.setVisible(false);
+            this.buildInlineContent(item);
+            this.attachments.setManaged(true);
+            this.attachments.setVisible(true);
+            return;
+        }
+        this.attachments.getChildren().clear();
+        this.attachments.setManaged(false);
+        this.attachments.setVisible(false);
+        String displayText = this.displayText(item);
+        this.text.setFoldStates(item.getThinkingFoldStates());
+        if (immediate) {
             this.text.setMessageNow(displayText, this.messageFormat(item),
                     item.isThinkingCollapsed());
-            this.updateTextVisibility(displayText);
         } else {
-            this.updateTextVisibility("");
+            this.text.setMessage(displayText, this.messageFormat(item),
+                    item.isThinkingCollapsed());
         }
+        this.updateTextVisibility(displayText);
+    }
+
+    /**
+     * 按展示原文中的 token 位置，把正文与附件顺序还原到同一段行内流里。
+     */
+    private void buildInlineContent(LLMMessage item) {
+        this.attachments.getChildren().clear();
+        String raw = item.getDisplayMessage();
+        List<File> files = item.getFiles();
+        List<LLMAttachmentToken.Span> spans = LLMAttachmentToken.parse(raw);
+        if (spans.isEmpty()) {
+            // 历史消息没有保存展示原文时，退化为正文在前、附件在末尾
+            String body = this.displayText(item);
+            if (StringUtil.isBlank(body)) {
+                body = raw;
+            }
+            this.addInlineText(body);
+            for (int i = 0; i < files.size(); i++) {
+                this.attachments.getChildren().add(this.createAttachmentNode(files.get(i), true, i + 1));
+            }
+            return;
+        }
+        int cursor = 0;
+        for (int i = 0; i < spans.size(); i++) {
+            LLMAttachmentToken.Span span = spans.get(i);
+            this.addInlineText(raw.substring(cursor, span.start()));
+            if (i < files.size()) {
+                int seq = span.id() > 0 ? span.id() : i + 1;
+                this.attachments.getChildren().add(this.createAttachmentNode(files.get(i), true, seq));
+            } else {
+                this.addInlineText(span.name());
+            }
+            cursor = span.end();
+        }
+        this.addInlineText(raw.substring(cursor));
+        // 理论上不会多于 token 数，保底不丢附件
+        for (int i = spans.size(); i < files.size(); i++) {
+            this.attachments.getChildren().add(this.createAttachmentNode(files.get(i), true, i + 1));
+        }
+    }
+
+    /**
+     * 向行内流追加一段正文。
+     */
+    private void addInlineText(String value) {
+        if (StringUtil.isBlank(value)) {
+            return;
+        }
+        Text inlineText = new Text(value);
+        inlineText.getStyleClass().add("llm-bubble-inline-text");
+        this.attachments.getChildren().add(inlineText);
     }
 
     /**

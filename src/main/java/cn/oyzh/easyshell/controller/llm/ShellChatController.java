@@ -786,7 +786,7 @@ public class ShellChatController extends SubStageController {
             }
             List<Content> contents;
             try {
-                contents = LLMFileContentUtil.toUserContents(message.getMessage(), message.getFile());
+                contents = LLMFileContentUtil.toUserContents(message.getMessage(), message.getFiles());
             } catch (Exception ex) {
                 if (!this.isRequestActive(request)) {
                     return;
@@ -819,7 +819,7 @@ public class ShellChatController extends SubStageController {
                 this.markStoppedPlaceholder(targetPlaceholder);
                 return;
             }
-            if (request.agentRuntime != null && message.getFile() == null) {
+            if (request.agentRuntime != null && message.getFiles().isEmpty()) {
                 this.executeAgentRequest(request, message, targetPlaceholder);
                 return;
             }
