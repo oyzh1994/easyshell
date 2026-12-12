@@ -23,6 +23,7 @@ import org.junit.Test;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -105,6 +106,38 @@ public class SQLiteGeneratorSqlTest {
         assertTrue(sql.contains("CHECK (\"aget\" > 5)"));
         assertTrue(sql.contains("INSERT INTO \"__easyshell_new_"));
         assertTrue(sql.contains("(\"aget\")\nSELECT \"age\" FROM \"person\""));
+    }
+
+    /**
+     * 删列重建表时，新表定义必须排除被删除的列。
+     *
+     * <p>SQLite 通过临时表重建实现 ALTER。旧实现只让数据迁移跳过 deleted 列，
+     * 却把 deleted 列留在重建表的 CREATE 定义里，导致删列后列仍在（数据变 NULL）。</p>
+     */
+    @Test
+    public void testTableAlertDropColumnExcludedFromRebuildDefinition() {
+        SQLiteColumn id = new SQLiteColumn("id");
+        id.setType("INTEGER");
+        id.setPrimaryKey(true);
+        SQLiteColumn keep = new SQLiteColumn("name");
+        keep.setType("TEXT");
+        SQLiteColumn removed = new SQLiteColumn("note");
+        removed.setType("TEXT");
+        removed.setDeleted(true);
+
+        SQLiteTable table = new SQLiteTable("person");
+        DBTableAlertParam<SQLiteTable> alertParam = new DBTableAlertParam<>(table);
+        alertParam.setTable(table);
+        alertParam.setColumns(DBColumns.of(List.of(id, keep, removed)));
+        String sql = SQLiteTableAlertSqlGenerator.generateSqlSingle(alertParam);
+
+        // 重建表定义保留 id、name，不含被删的 note
+        assertTrue(sql.contains("\"id\" INTEGER PRIMARY KEY"));
+        assertTrue(sql.contains("\"name\" TEXT"));
+        assertFalse("重建表定义不应含被删除的 note 列: " + sql, sql.contains("\"note\" TEXT"));
+        // 数据迁移同样跳过 note
+        assertTrue(sql.contains("\"id\", \"name\""));
+        assertFalse(sql.contains("\"id\", \"name\", \"note\""));
     }
 
     /**
@@ -194,6 +227,39 @@ public class SQLiteGeneratorSqlTest {
         invalid.setKind(SQLiteFunction.KIND_GENERATED_COLUMN);
         assertEquals("ALTER TABLE \"\" ADD COLUMN \"bad\" GENERATED ALWAYS AS () VIRTUAL;",
                 SQLiteFunctionCreateSqlGenerator.createFunction(invalid));
+    }
+
+    /**
+     * SQL 表达式函数：完整查询不应再套 SELECT，避免出现 SELECT SELECT 语法错误。
+     */
+    @Test
+    public void testSqlExpressionFunctionFullQueryNotWrapped() {
+        SQLiteFunction function = new SQLiteFunction();
+        function.setName("func1");
+        function.setKind(SQLiteFunction.KIND_SQL_EXPRESSION);
+
+        // 用户输入完整 SELECT（函数页补全场景下最自然的写法）
+        function.setExpression("SELECT * FROM complex_types");
+        assertEquals("SELECT * FROM complex_types;",
+                SQLiteFunctionCreateSqlGenerator.createFunction(function));
+
+        // 末尾已有分号时不重复追加
+        function.setExpression("SELECT * FROM complex_types;");
+        assertEquals("SELECT * FROM complex_types;",
+                SQLiteFunctionCreateSqlGenerator.createFunction(function));
+
+        // WITH / VALUES 开头的完整查询同样不包装
+        function.setExpression("WITH t AS (SELECT 1 AS n) SELECT n FROM t");
+        assertEquals("WITH t AS (SELECT 1 AS n) SELECT n FROM t;",
+                SQLiteFunctionCreateSqlGenerator.createFunction(function));
+        function.setExpression("VALUES (1, 2)");
+        assertEquals("VALUES (1, 2);",
+                SQLiteFunctionCreateSqlGenerator.createFunction(function));
+
+        // 纯表达式片段仍按原样包装 SELECT ... AS name
+        function.setExpression("price * 0.9");
+        assertEquals("SELECT price * 0.9 AS \"func1\";",
+                SQLiteFunctionCreateSqlGenerator.createFunction(function));
     }
 
     /**

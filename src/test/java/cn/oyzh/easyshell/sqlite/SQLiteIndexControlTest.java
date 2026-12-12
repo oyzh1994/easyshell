@@ -4,6 +4,7 @@ import cn.oyzh.easyshell.sqlite.object.SQLiteIndex;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -65,6 +66,32 @@ public class SQLiteIndexControlTest {
 
         assertEquals("id", control.getColumnDefinition());
         assertEquals("id > 0", control.getWhere());
+    }
+
+    /**
+     * 表设计页加载的索引不应一打开就被标为「已变更」。
+     *
+     * <p>SQLite 索引从定义语句加载时没有独立的 columns 数据，列控件渲染时会把解析出的
+     * 字段通过 setColumns 回填。若原始快照为空，回填就会被误判成变更。</p>
+     */
+    @Test
+    public void testCopiedIndexNotMarkedChangedAfterColumnBackfill() {
+        SQLiteIndex source = new SQLiteIndex("idx_item");
+        source.setTableName("item");
+        source.setDefinition("CREATE INDEX \"idx_item\" ON item (\"id\");");
+
+        // 表设计页通过 ShellDBModelUtil.copyOf 复制索引
+        SQLiteIndex copy = new SQLiteIndex();
+        copy.copy(source);
+        assertFalse("复制后不应为已变更", copy.isChanged());
+
+        // 渲染列控件时会把解析出的字段回填到模型
+        copy.setColumns(copy.getIndexColumns());
+        assertFalse("列控件回填解析字段不应把索引标为已变更", copy.isChanged());
+
+        // 真正编辑字段后仍应正确标记已变更
+        copy.setColumns(java.util.List.of(new cn.oyzh.fx.db.index.DBIndexColumn("name")));
+        assertTrue("编辑字段后应标记为已变更", copy.isChanged());
     }
 
     /**

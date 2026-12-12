@@ -205,7 +205,8 @@ public class ShellDBRecordTabController extends RichTabController {
             this.columns = this.target.columns();
             this.initColumns(this.columns);
             this.initDataList(0);
-            this.missPrimaryKey.setVisible(!ShellRecordUtil.hasPrimaryKey(this.columns));
+            // 只读目标（如 SQLite 视图）不能更新/删除记录，缺少主键警告对其无意义，避免误报。
+            this.missPrimaryKey.setVisible(ShellRecordUtil.shouldWarnMissingPrimaryKey(this.target.editable(), this.columns));
             this.filter.setActive(CollectionUtil.isNotEmpty(this.enabledFilters()));
             this.apply.disable();
         } catch (Exception ex) {

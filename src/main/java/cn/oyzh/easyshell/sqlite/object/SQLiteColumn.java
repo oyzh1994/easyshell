@@ -178,6 +178,13 @@ public class SQLiteColumn extends ShellDBColumnBase implements DBColumn, ObjectC
         }
     }
 
+    @Override
+    public void setGeneratedStorage(String generatedStorage) {
+        super.setGeneratedStorage(generatedStorage);
+        // VIRTUAL/STORED 不只影响建表 SQL，字段信息标签与记录可写性也依赖该标记。
+        this.setVirtual(StringUtil.equalsIgnoreCase(generatedStorage, "VIRTUAL"));
+    }
+
     /**
      * 清理当前字段类型不适用的属性。
      */

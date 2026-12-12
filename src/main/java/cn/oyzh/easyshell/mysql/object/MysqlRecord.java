@@ -196,11 +196,12 @@ public class MysqlRecord extends DBObject implements DBRecord, ObjectCopier<Mysq
             if (column.isGenerated()) {
                 continue;
             }
-            // 仅忽略数据库生成的主键；用户手工输入的主键必须参与 INSERT。
-            if (column.isAutoIncrement() || column.isDefaultValueSequence()) {
+            Object value = property.get();
+            // 仅在未赋值时交给数据库生成；用户显式输入的主键值必须参与 INSERT。
+            // 与 H2/SQLite/PostgreSQL 保持一致，不能在记录层静默丢弃显式值。
+            if (value == null && (column.isAutoIncrement() || column.isDefaultValueSequence())) {
                 continue;
             }
-            Object value = property.get();
             //if (value == null) {
             //    continue;
             //}

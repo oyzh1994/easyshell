@@ -5542,10 +5542,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         if (column != null && column.isGenerated()) {
             return true;
         }
-        if (recordData.isDefaultValueSequence(columnName)) {
-            return true;
-        }
-        if (column != null && column.isAutoIncrement()) {
+        if (column != null && (column.isAutoIncrement() || column.isDefaultValueSequence())) {
             Object value = recordData.value(columnName);
             if (value == null) {
                 return true;

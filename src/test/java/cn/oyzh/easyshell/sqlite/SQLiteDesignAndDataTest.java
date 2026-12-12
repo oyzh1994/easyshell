@@ -434,6 +434,20 @@ public class SQLiteDesignAndDataTest {
             client.saveFunction(null, null, null, function);
             assertTrue(client.selectColumns(new DBColumnSelectParam(null, null, "person")).stream()
                     .anyMatch(column -> "discount".equals(column.getName())));
+
+            // SQL 表达式函数：用户输入完整 SELECT 查询时不应再套一层 SELECT（SELECT SELECT 语法错误）
+            SQLiteFunction queryFunction = new SQLiteFunction();
+            queryFunction.setKind(SQLiteFunction.KIND_SQL_EXPRESSION);
+            queryFunction.setName("expr_query");
+            queryFunction.setExpression("SELECT * FROM person");
+            client.saveFunction(null, null, null, queryFunction);
+
+            // 表达式片段仍按 SELECT ... AS name 验证
+            SQLiteFunction exprFunction = new SQLiteFunction();
+            exprFunction.setKind(SQLiteFunction.KIND_SQL_EXPRESSION);
+            exprFunction.setName("expr_scalar");
+            exprFunction.setExpression("2 * 3");
+            client.saveFunction(null, null, null, exprFunction);
         } finally {
             client.close();
         }
@@ -1034,6 +1048,125 @@ public class SQLiteDesignAndDataTest {
             index += token.length();
         }
         return count;
+    }
+
+    /**
+     * 复现：表设计保存时先 DROP 索引、重建表、再 CREATE 新索引，
+     * 若 CREATE 失败（如唯一约束冲突）则旧索引已删、新索引未建，导致索引永久丢失。
+     */
+    @Test
+    public void testIndexLostWhenRecreateFails() throws Throwable {
+        Path file = Files.createTempFile("easyshell-sqlite-index-loss-", ".db");
+        Files.delete(file);
+        ShellSqliteClient client = this.client(file);
+        client.start();
+        try {
+            SQLiteColumn id = this.column("id", "INTEGER", true, false, true);
+            SQLiteColumn name = this.column("name", "TEXT", false, true, false);
+            SQLiteTable table = new SQLiteTable();
+            table.setName("t");
+            table.setColumns(new ArrayList<>(List.of(id, name)));
+            DBTableCreateParam<SQLiteTable> createParam = new DBTableCreateParam<>(table);
+            createParam.setColumns(new DBColumns<>(table.getColumns()));
+            client.createTable(createParam);
+            client.executeSqlSimple(null, null, "CREATE INDEX idx_name ON t(name)");
+            client.executeSqlSimple(null, null, "INSERT INTO t(name) VALUES ('dup'), ('dup')");
+            assertEquals(1, client.selectIndexes(client.indexesParam(null, null, "t")).size());
+
+            // 表设计保存：DROP 旧索引 → 重建表 → CREATE 新索引放在同一事务。
+            // 新索引因重复数据创建失败时，旧索引必须保留。
+            try {
+                client.updateTable(null, null, "t", table,
+                        List.of("idx_name"),
+                        List.of("CREATE UNIQUE INDEX idx_name ON t(name)"),
+                        List.of(), List.of());
+                fail("重复数据下创建唯一索引应当失败");
+            } catch (Exception expected) {
+                // 预期失败
+            }
+            assertEquals("保存失败不应导致索引丢失", 1,
+                    client.selectIndexes(client.indexesParam(null, null, "t")).size());
+            assertFalse("回滚后应保留原普通索引定义",
+                    client.selectIndexDefinition(client.selectIndexes(client.indexesParam(null, null, "t")).get(0))
+                            .toUpperCase(Locale.ROOT).contains("UNIQUE"));
+        } finally {
+            client.close();
+            Files.deleteIfExists(file);
+        }
+    }
+
+    /**
+     * 原子表更新：无冲突时索引变更应正常生效。
+     */
+    @Test
+    public void testIndexChangeSucceedsWhenNoConflict() throws Throwable {
+        Path file = Files.createTempFile("easyshell-sqlite-index-change-", ".db");
+        Files.delete(file);
+        ShellSqliteClient client = this.client(file);
+        client.start();
+        try {
+            SQLiteColumn id = this.column("id", "INTEGER", true, false, true);
+            SQLiteColumn name = this.column("name", "TEXT", false, true, false);
+            SQLiteTable table = new SQLiteTable();
+            table.setName("t");
+            table.setColumns(new ArrayList<>(List.of(id, name)));
+            DBTableCreateParam<SQLiteTable> createParam = new DBTableCreateParam<>(table);
+            createParam.setColumns(new DBColumns<>(table.getColumns()));
+            client.createTable(createParam);
+            client.executeSqlSimple(null, null, "CREATE INDEX idx_name ON t(name)");
+            client.executeSqlSimple(null, null, "INSERT INTO t(name) VALUES ('a'), ('b')");
+
+            client.updateTable(null, null, "t", table,
+                    List.of("idx_name"),
+                    List.of("CREATE UNIQUE INDEX idx_name ON t(name)"),
+                    List.of(), List.of());
+
+            assertEquals(1, client.selectIndexes(client.indexesParam(null, null, "t")).size());
+            assertTrue("无冲突时唯一索引应创建成功",
+                    client.selectIndexDefinition(client.selectIndexes(client.indexesParam(null, null, "t")).get(0))
+                            .toUpperCase(Locale.ROOT).contains("UNIQUE"));
+        } finally {
+            client.close();
+            Files.deleteIfExists(file);
+        }
+    }
+
+    /**
+     * 原子表更新：触发器重建失败时旧触发器必须保留。
+     */
+    @Test
+    public void testTriggerPreservedWhenRecreateFails() throws Throwable {
+        Path file = Files.createTempFile("easyshell-sqlite-trigger-loss-", ".db");
+        Files.delete(file);
+        ShellSqliteClient client = this.client(file);
+        client.start();
+        try {
+            SQLiteColumn id = this.column("id", "INTEGER", true, false, true);
+            SQLiteColumn name = this.column("name", "TEXT", false, true, false);
+            SQLiteTable table = new SQLiteTable();
+            table.setName("t");
+            table.setColumns(new ArrayList<>(List.of(id, name)));
+            DBTableCreateParam<SQLiteTable> createParam = new DBTableCreateParam<>(table);
+            createParam.setColumns(new DBColumns<>(table.getColumns()));
+            client.createTable(createParam);
+            client.executeSqlSimple(null, null, "CREATE TRIGGER trg_t AFTER INSERT ON t BEGIN SELECT NEW.id; END");
+            assertEquals(1, client.selectTriggers(DBTriggerSelectParam.of(null, null, "t")).size());
+
+            try {
+                client.updateTable(null, null, "t", table,
+                        List.of(), List.of(),
+                        List.of("trg_t"),
+                        List.of("CREATE TRIGGER trg_t AFTER INSERT ON no_such_table BEGIN SELECT NEW.id; END"));
+                fail("引用不存在表的触发器应当创建失败");
+            } catch (Exception expected) {
+                // 预期失败
+            }
+            assertEquals("保存失败不应导致触发器丢失", 1,
+                    client.selectTriggers(DBTriggerSelectParam.of(null, null, "t")).size());
+        } finally {
+            client.close();
+            Files.deleteIfExists(file);
+        }
     }
 
     /**

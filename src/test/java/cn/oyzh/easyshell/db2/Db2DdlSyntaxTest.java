@@ -451,6 +451,49 @@ public class Db2DdlSyntaxTest {
     }
 
     /**
+     * DB2 删除列会把表置为 REORG PENDING，重建索引前必须先整理表。
+     */
+    @Test
+    public void testDropColumnTriggersReorgBeforeIndexCreation() {
+        Db2Table table = new Db2Table();
+        table.setSchema("DEMO");
+        table.setName("t1");
+
+        Db2Column c = new Db2Column("c");
+        c.setType("VARCHAR");
+        c.setSize(20);
+        c.initStatus();
+
+        Db2Column d1 = new Db2Column("d1");
+        d1.setType("VARCHAR");
+        d1.setSize(20);
+        d1.initStatus();
+        d1.setDeleted(true);
+
+        Db2Index uniqueIndex = new Db2Index();
+        uniqueIndex.setName("index_23d93");
+        uniqueIndex.setUnique(true);
+        uniqueIndex.setColumns(List.of(new DBIndexColumn("c")));
+        uniqueIndex.setCreated(true);
+
+        DBTableAlertParam<Db2Table> param = new DBTableAlertParam<>(table);
+        param.setTable(table);
+        param.setColumns(DBColumns.of(List.of(c, d1)));
+        param.setIndexes(DBIndexs.of(List.of(uniqueIndex)));
+        param.setIdentitySupported(true);
+
+        List<String> sqlList = Db2TableAlertSqlGenerator.generateSql(param);
+        String sql = String.join("\n", sqlList);
+        int dropColumnIndex = sql.indexOf("ALTER TABLE \"DEMO\".\"t1\" DROP COLUMN \"d1\"");
+        int reorgIndex = sql.indexOf("CALL SYSPROC.ADMIN_CMD('REORG TABLE \"DEMO\".\"t1\"')");
+        int createIndexIndex = sql.indexOf("CREATE UNIQUE INDEX \"DEMO\".\"index_23d93\"");
+
+        assertTrue(sql, dropColumnIndex >= 0);
+        assertTrue(sql, reorgIndex > dropColumnIndex);
+        assertTrue(sql, createIndexIndex > reorgIndex);
+    }
+
+    /**
      * 跨模式传输时，DDL 中源模式前缀需完整去除，避免残留 DEMO.EXPLAIN_DIAGNOSTIC 导致 -204。
      */
     @Test

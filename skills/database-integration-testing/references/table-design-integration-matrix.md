@@ -285,6 +285,26 @@ After automated tests pass, run the JavaFX designer for each tab:
 15. Open the same table's design page and its data page together, edit a cell, and verify the
     data page still saves (both pages register the same status listener key).
 
+### Automated designer smoke (`H2TableDesignUiSmokeTest`)
+
+The manual checklist above is complemented by an automated end-to-end smoke that drives the
+real JavaFX designer with a real H2 scope:
+
+- loads the unified design FXML on the FX thread and injects a real
+  `ShellH2SchemaTreeItem` bound to a temporary file DB;
+- runs the private `doInit()` off-thread (it uses `FXUtil.runWait`, which deadlocks on the FX
+  thread) to load an existing table into the `columnTable` status view;
+- edits a column in the UI table, then reflects `alertParam()` / `initPreview()` to assert the
+  UI state flows into the save parameter and into the preview editor text;
+- persists through the same `client.alertTable(param)` entry the design page's save uses,
+  then reopens a fresh design page and reads the altered length back from the UI table, with
+  a data row left byte-for-byte unchanged.
+
+The dialog-driven `save()` (table-name prompt + `StageManager.showMask`) is intentionally not
+driven headless; the smoke covers everything after parameter construction. JavaFX toolkit is
+started once via `JavaFxToolkitSupport.ensureStarted()` and shared across test classes.
+Run with `mvn -o -Dtest=H2TableDesignUiSmokeTest test`.
+
 ## 13. Completion evidence
 
 Report:
@@ -316,3 +336,208 @@ For DB2, the maintained live matrix is
 
 Keep this mapping current when adding tests. A matrix item without an automated test
 must be explicitly marked as UI-only or unsupported.
+
+## 15. Cross-dialect QA harness (`cn.oyzh.easyshell.qa`)
+
+To avoid one copy-pasted test class per database, use the data-driven harness under
+`src/test/java/cn/oyzh/easyshell/qa/`. It turns the matrices in this skill into
+executable scenarios and prints a scenario × dialect coverage matrix.
+
+- `driver/DbDriver` abstracts the per-dialect boilerplate that used to be repeated in
+  every live test class: client construction, scope (`dbName`/`schema`), object
+  factories (columns, indexes, triggers, checks, foreign keys), full create/alter
+  param building (including primary-key injection and the four constraint families),
+  SQL preview generators, catalog read-back for all object kinds, SQL execution
+  (including `executeResult` for rejection assertions), quoting, and capability flags.
+  `saveCreate`/`saveAlter` are the real-library save entry points, matching the
+  `client.createTable`/`alertTable` call the unified designer finally makes.
+- `driver/H2Driver`, `driver/SqliteDriver` are the first adapters (file databases, no
+  Docker). `SqliteDriver` imports the classpath `sqlite-jdbc` into an isolated
+  `JdbcDriverManager` and swaps the global provider, restoring it on `close()`.
+  It also reproduces the designer's `buildSqliteConstraints` logic so checks/foreign
+  keys are written as the table-level `constraints` string SQLite expects.
+- `scenario/Scenario` is a dialect-neutral scenario. Registered scenarios now cover:
+  - `ColumnLifecycleScenario`: create → add columns/default → insert → change type/size
+    → change comment → drop column → read-back + data preservation.
+  - `ColumnTypeScenario`: 9 safe types (INTEGER/BIGINT/VARCHAR/CHAR/DECIMAL/DOUBLE/
+    BOOLEAN/DATE/TIMESTAMP) create → read-back → data round-trip → drop. CHAR uses
+    `TRIM`, DECIMAL uses an integer value, to avoid dialect formatting differences.
+  - `ColumnAlterScenario`: change default / size / type / nullability / comment /
+    rename, each as an independent table.
+  - `IndexScenario`: normal + unique index create, unique-constraint data behavior,
+    rename/change-columns (drop+create), type change (H2 NORMAL→HASH, SQLite SKIP),
+    index-comment explicit SKIP (H2/SQLite don't support it).
+  - `TriggerScenario`: AFTER INSERT create + fire, change policy (→BEFORE INSERT),
+    change definition, drop; uses a log table and dialect-specific trigger bodies
+    via `DbDriver.triggerBody`.
+  - `ForeignKeyScenario`: FK create, reference rejection, delete-policy change
+    (NO ACTION→CASCADE with cascade-delete proof), drop.
+  - `CheckScenario`: check create, constraint behavior, definition change (tighten
+    bound; stale rows are cleaned first), drop.
+  - `TableCommentScenario`: table comment on create → read-back → alter → read-back;
+    dialects without comment catalog still execute the DDL and explicitly SKIP the
+    read-back steps.
+  - `GeneratedColumnScenario`: generated/virtual column on create, generated value
+    verification, expression change and generated→normal conversion. H2 skips alter
+    steps (its generator does not rebuild generated columns); SQLite exercises them
+    through full-table rebuild.
+  - `ColumnConstraintScenario`: column-level UNIQUE + CHECK create and runtime
+    rejection, plus CHECK tightening (old rows are deleted first).
+  - `CompositeAlterScenario`: one alter combining column rename + delete + add,
+    table-comment change, and a new unique index, with data-retention checks.
+  - `DefaultValueExpressionScenario`: `CURRENT_TIMESTAMP` expression and literal
+    defaults on create, then default-value change on alter.
+- `CoverageMatrix` records every assertion as PASS/FAIL/SKIP and renders the matrix.
+  Capability gaps are explicit SKIP, never a silent `Assume` that reports green.
+  A scenario cell aggregates to FAIL if any step fails, else PASS if any step passes,
+  so a trailing capability SKIP does not mask the scenario body.
+- `TableDesignMatrixTest` is the runner: it cross-products registered drivers ×
+  scenarios and asserts no FAIL cell. One failing scenario does not skip the rest,
+  so a single run collects every problem.
+
+Extend it without writing new test classes:
+
+1. New dialect: implement `DbDriver`, register it in `TableDesignMatrixTest.drivers()`.
+   Use capability flags (`supportsColumnComment`, `supportsColumnSizeReadback`,
+   `supportsTableComment`, `supportsGeneratedColumn`, `supportsGeneratedAlter`,
+   `supportsGeneratedReadback`, `supportsColumnUnique`, `supportsColumnCheck`,
+   `supportsIndexType`, `supportsTriggerPolicy`, ...) for genuine server limitations
+   instead of weakening an assertion for everyone. Object factories must return the
+   dialect-specific index/trigger/check/FK objects; put dialect SQL-syntax differences
+   (like trigger bodies, generated expressions, or SQLite constraints) in the adapter,
+   not in scenarios.
+2. New table-edit area: implement `Scenario`, register it in `scenarios()`. Each
+   assertion goes through `ScenarioAssert.check` so the matrix reflects it. Prefer
+   semantic data assertions (`assertAccepted`/`assertRejected`) over exact DDL text
+   so the scenario stays dialect-neutral.
+
+Run:
+```bash
+mvn -o -Dtest=TableDesignMatrixTest test
+```
+A FAIL cell is a real defect (as when the harness found that SQLite's rebuild kept a
+dropped column in the new `CREATE TABLE` definition); fix the lowest shared generator,
+add a statement-level regression, then rerun the matrix. Current baseline: H2+SQLite,
+27 scenarios, 410 PASS / 0 FAIL / 19 SKIP (SKIPs are genuine capability gaps).
+
+Scenarios added for the full table-design page:
+
+- `ColumnAttributeScenario`: auto-increment, DECIMAL digits, column comment, COLLATE,
+  column CHECK, NOT NULL, plus multi-property ALTER.
+- `ColumnOrderScenario`: UI move-up/move-down column order at CREATE time.
+- `TableOptionsScenario`: H2/SQLite table-level constraint textarea, WITHOUT ROWID,
+  STRICT, and constraint-definition changes on ALTER.
+- `CompositeUiScenario`: one save combining drop column + length change + add FK +
+  change CHECK + unique index + trigger + table comment; a second save removing
+  indexes/FKs/checks/triggers while adding generated and default-valued columns.
+- `InvalidDesignItemScenario`: the UI `isInvalid()` flags and `items()` filtering for
+  bad columns/indexes/FKs/triggers/checks, including newly added then deleted columns.
+- `DeepColumnScenario`: one table with auto-increment, DECIMAL(30,10), CHAR, BLOB,
+  DATE/TIMESTAMP, BOOLEAN, column comment, COLLATE and generated column; special-character
+  data, multi-property ALTER and invalid empty name/type rows.
+- `CompositeKeyScenario`: composite primary key expressed as a table-level constraint,
+  PK behavior, ALTER that keeps the PK, and adding a composite PK to an existing table.
+- `DeepConstraintScenario`: composite FK + multiple CHECKs + unique index + trigger in
+  one save, replacing all four object kinds together and asserting real constraint behavior.
+- `InitFixtureScenario`: executes `docker/<dialect>/init-table-design-deep.sql` (H2/SQLite)
+  with a runtime table-name prefix, then alters the initialized parent table through the UI
+  save path and verifies data/constraints survive. `SqlScriptSupport.statements()` splits
+  init SQL while respecting comments, quotes and `$$` bodies.
+- `RoundTripAlterScenario`: forward alter → verify → inverse alter → verify → re-apply,
+  borrowed from Liquibase `updateTestingRollback` and migration rollback gates. Uses
+  `SchemaSnapshot` (normalized catalog diff) and `DataFingerprint` (ordered row values) so
+  an incidental schema drift or silent data rewrite fails the cell.
+- `SqlRiskScenario`: separates "the save works" from "the save is safe". `SqlRiskScanner`
+  lints the generated preview SQL with rule codes (DS103 destructive drop, BC101 rename,
+  MF103 NOT NULL without default, TX101 mixed DDL/DML, PG101 non-concurrent index) and
+  asserts the expected flags. PG101 is verified with synthetic SQL so H2/SQLite are not
+  falsely judged against a PostgreSQL-only rule.
+- `FailedAlterAtomicityScenario`: the recovery layer from §11. Tightens NOT NULL while a
+  historical NULL row exists, asserts the save is rejected, then proves the schema and
+  data fingerprints are unchanged (no half-applied DDL, no silent rewrite).
+- `SchemaDiffExactScenario`: `SchemaDiff.between()` turns two `SchemaSnapshot`s into
+  added / removed / changed sets. The scenario asserts the exact expected object sets,
+  so a save cannot quietly add an extra column or drop an index while doing its job.
+- `ShadowReplayScenario`: two identical tables take a one-save path and a split-save path;
+  normalized snapshots and data fingerprints must converge, and a subsequent no-change
+  save must not drift either. This is a same-database stand-in for shadow DB identity
+  checks; a real shadow DB lane still needs the target engine.
+- `LargeDataRebuildScenario`: 60 rows containing NULLs, Chinese and emoji go through a
+  rebuild-style ALTER; row count, ordered data fingerprint and special-character values
+  must survive, which targets silent truncation/encoding loss in SQLite-style rebuilds.
+
+For real databases, `PostgresqlInitScriptDeepLiveTest` and `MysqlInitScriptDeepLiveTest`
+execute the project's full `docker/postgresql/init.sql` / `docker/mysql/init.sql` into an
+isolated schema/database, then run one table-design save and assert data, trigger,
+default-value and CHECK behavior. Composite primary keys must be expressed as table-level
+constraints (`PRIMARY KEY (...)` in the table options), not by flagging multiple columns
+with column-level PRIMARY KEY; newly added columns must be marked `created` exactly as the
+UI does.
+
+Defects found and fixed by these scenarios: H2 table-level constraints from the
+options panel were ignored on ALTER (client now carries the original snapshot and the
+generator emits DROP/ADD CONSTRAINT); H2/SQLite CREATE TABLE included columns marked
+deleted by the UI deleteItems path.
+
+### Real-library runs from the connection export
+
+For live coverage, read `EasyShell-连接-2026-12-05.json`, keep only JDBC connections
+whose host is `127.0.0.1` / `localhost` / a Docker-published port, and pass the fields
+as environment variables to the existing targeted integration tests. Do not include
+remote/company hosts. Typical mapping:
+
+| Connection | Environment variables | Tests |
+| --- | --- | --- |
+| `docker-mysql` | `MYSQL_HOST/PORT/USER/PASSWORD` | `MysqlGeneratedColumnIntegrationTest`, `MysqlTableCommentAlterLiveTest`, `MysqlClientContractIntegrationTest`, `MysqlColumnAlterLiveTest`, `MysqlInitScriptDeepLiveTest`, ... |
+| `docker-mariadb` | `MARIADB_HOST/PORT/USER/PASSWORD` | `MariadbClientContractIntegrationTest` |
+| `docker-达梦` | `DAMENG_HOST/PORT/USER/PASSWORD` | `DamengGeneratedColumnIntegrationTest`, `DamengClientContractIntegrationTest` |
+| `postgresql-docker` | `PG_HOST/PORT/USER/PASSWORD/DATABASE` | `PostgresqlGeneratedColumnIntegrationTest`, `PostgresqlClientContractIntegrationTest`, `PostgresqlUiCombinationLiveTest`, `PostgresqlInitScriptDeepLiveTest`, `PostgresqlSqlRiskLintLiveTest` |
+| `sqlserver-docker` | `SQLSERVER_HOST/PORT/USER/PASSWORD` | `SqlServerClientContractIntegrationTest` |
+| `oracle-11g-docker` / `oracle-23c-docker` | hardcoded test endpoints | `OracleClientContractIntegrationTest` |
+| `db2-docker` | `DB2_HOST/PORT/USER/PASSWORD/DATABASE` | `Db2TableDesignClientIntegrationTest` |
+
+Run only the selected classes, e.g.
+`mvn -o -Dtest=MysqlGeneratedColumnIntegrationTest,PostgresqlGeneratedColumnIntegrationTest,Db2TableDesignClientIntegrationTest test`.
+`PostgresqlSqlRiskLintLiveTest` is the real-engine lint lane: it creates an isolated
+schema, verifies that plain `CREATE INDEX` hits PG101 while `CONCURRENTLY` does not,
+checks that the table designer's generated preview is linted and executable, and proves
+that a failed concurrent unique index can be detected (`pg_index.indisvalid = false`)
+and cleaned with `DROP INDEX CONCURRENTLY`. Run it with the same PG environment variables
+as the other live tests; it skips cleanly when the endpoint is unreachable.
+
+Live clients need the JavaFX toolkit: independent test classes call
+`cn.oyzh.easyshell.qa.JavaFxToolkitSupport.ensureStarted()` in `@BeforeClass`.
+
+Client entry points resolve JDBC providers by seed id (`db2-jcc`, `mariadb-latest`,
+`oracle-23`, `sqlserver-13`, `dm-8-jre11`, ...). If a provider reports "not installed",
+install its jar under `~/.easyshell_dev/drivers/<id>-remote-<version>/` with a
+`meta.json` declaring `id`, `type`, `version`, `coordinate`, `driverClass`, `jarFile`,
+`source` and `depFiles` (see the existing `db2-jcc-remote-*` directory). Do not use
+an isolated `JdbcDriverManager` for these live client tests: `DB2Client` and peers
+look up the provider id from the application context.
+
+## 16. Reference designs from open-source tools
+
+The harness deliberately borrows validation patterns from mature schema tools rather
+than inventing a bespoke checklist:
+
+| Source | Pattern | How it maps here |
+| --- | --- | --- |
+| Supabase Studio `e2e/studio/features/table-editor.spec.ts` | UI save → verify table definition SQL, copy-schema output, column headers, data grid, rename, cascade cleanup | Preview SQL assertions + catalog read-back; `H2TableDesignUiSmokeTest` now drives the real designer FXML (UI table → param → preview text → save → reopen read-back) |
+| Liquibase `updateTestingRollback` | apply → rollback → re-apply in a disposable DB | `RoundTripAlterScenario` (forward → inverse → re-apply with schema/data fingerprints) |
+| Prisma shadow database | replay migration history in a dedicated clean DB, detect drift, evaluate data loss | Every scenario owns uniquely prefixed tables; keep expanding toward a reusable clean-schema pool, and never reuse the target DB as the diff oracle |
+| Atlas `--dev-url` / `migrate lint` | temporary compute DB; rule-coded lint with severity and docs anchor | `SqlRiskScanner` rule codes (DS103/BC101/MF103/TX101/PG101); `PostgresqlSqlRiskLintLiveTest` is the real-PG CONCURRENTLY lane |
+| Bytebase SQL Review | AST-based rules, in-memory catalog simulation, ERROR/WARNING/INFO gating | Split correctness from safety in the matrix; make destructive changes explicit FAIL/WARN instead of relying on successful execution |
+| Flyway `validate` / Testcontainers layers | fresh install / upgrade / rollback / snapshot replay | `InitFixtureScenario` and live init-script tests cover fresh install + upgrade; add snapshot-based heavy runs when real prod-like fixtures exist |
+
+Not yet borrowed: human-readable diff artifacts for CI review, true shadow-DB identity
+checks (Prisma P3025 class of bug), lock/table-size thresholds, and online-DDL routing
+for large tables. `SchemaDiff` covers exact in-memory diff assertions, not a persisted
+review artifact. The PG lint lane verifies rule fidelity and invalid-index cleanup, but
+does not yet measure lock duration or automatically route designer saves to `CONCURRENTLY`.
+The automated designer smoke covers the H2 create/alter/reopen UI path; it intentionally
+skips the dialog-driven `save()` shell and does not exercise every tab's add/edit/delete
+controls — those remain in the manual §12 checklist. These require real target engines or
+human interaction and should be added as separate live lanes, not simulated in H2/SQLite. Note that Atlas lint/drift features and
+Flyway undo/dry-run have moved between community and paid tiers in recent versions;
+re-check the exact version before treating a capability as available.

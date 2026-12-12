@@ -6,9 +6,14 @@ import cn.oyzh.easyshell.h2.object.H2ColumnDefinitionParser;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.easyshell.h2.generator.record.H2RecordSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.sequence.H2SequenceSqlGenerator;
+import cn.oyzh.easyshell.h2.generator.table.H2TableAlertSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.table.H2TableCreateSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.view.H2ViewCreateSqlGenerator;
 import cn.oyzh.easyshell.h2.object.H2Sequence;
+import cn.oyzh.easyshell.h2.object.H2Table;
+import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.index.DBIndexs;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.easyshell.data.h2.util.H2SqlSchemaRewriter;
 import org.junit.Test;
 
@@ -381,5 +386,53 @@ public class H2GeneratorSqlTest {
                 H2GeneratorUtil.replaceTableReference("SELECT * FROM PUBLIC.SRC", "SRC", "DST"));
         assertEquals("SELECT * FROM \"DST\"", 
                 H2GeneratorUtil.replaceTableReference("SELECT * FROM \"SRC\"", "SRC", "DST"));
+    }
+
+    /**
+     * 表设计页加载的 H2 索引不应一打开就被标为「已变更」。
+     *
+     * <p>H2 索引从 definition 解析字段，列控件渲染时会把解析出的字段回填；
+     * 若原始快照为空，回填就会被误判成变更。</p>
+     */
+    @Test
+    public void testCopiedIndexNotMarkedChangedAfterColumnBackfill() {
+        H2Index source = new H2Index();
+        source.setName("IDX_A");
+        source.setTableName("T1");
+        source.setDefinition("CREATE INDEX \"IDX_A\" ON \"T1\" (\"A\");");
+
+        H2Index copy = new H2Index();
+        copy.copy(source);
+        assertFalse("复制后不应为已变更", copy.isChanged());
+
+        copy.setColumns(copy.getIndexColumns());
+        assertFalse("列控件回填解析字段不应把索引标为已变更", copy.isChanged());
+    }
+
+    /**
+     * 表设计：索引变更打包进 alterTableParam 后，生成器应在同一脚本里输出 DROP 与 CREATE。
+     */
+    @Test
+    public void testAlterSqlPacksIndexDropAndCreate() {
+        H2Table source = new H2Table();
+        source.setName("t");
+        source.setSchema("PUBLIC");
+        source.setOriginalName("t");
+
+        H2Index index = new H2Index();
+        index.setName("idx_name");
+        index.setOriginalName("idx_name");
+        index.setOriginalDefinition("CREATE INDEX idx_name ON t(name)");
+        index.setDefinition("CREATE UNIQUE INDEX idx_name ON t(name)");
+
+        DBTableAlertParam<H2Table> param = new DBTableAlertParam<>(source);
+        param.setTable(source);
+        param.setTableName("t");
+        param.setColumns(DBColumns.of(List.of()));
+        param.setIndexes(DBIndexs.of(List.of(index)));
+
+        String sql = H2TableAlertSqlGenerator.generateSqlSingle(param);
+        assertTrue("应生成 DROP INDEX：\n" + sql, sql.contains("DROP INDEX \"idx_name\""));
+        assertTrue("应生成 CREATE INDEX：\n" + sql, sql.contains("CREATE UNIQUE INDEX \"idx_name\" ON t(name)"));
     }
 }

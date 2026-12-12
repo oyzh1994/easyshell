@@ -93,11 +93,45 @@ public class ShellEventArchitectureTest {
     @Test
     public void queryTreeItemsPublishDBEvents() throws Exception {
         for (String file : List.of("ShellDBQueriesTreeItem.java", "ShellDBQueryTreeItem.java")) {
-            Path path = Path.of("src/main/java/cn/oyzh/easyshell/trees/db/query", file);
+            Path path = Path.of("src/main/java/cn/oyzh/easyshell/trees/db/object", file);
             assertTrue(path + " 不存在", Files.exists(path));
             String source = stripComments(Files.readString(path));
             assertTrue(path + " 未通过 ShellDBQueryEventUtil 发布查询事件",
                     source.contains("ShellDBQueryEventUtil."));
+        }
+    }
+
+    /**
+     * 各方言页签必须订阅全套公共对象事件
+     * <p>
+     * 表、视图、索引、触发器、函数、查询、终端与对象变更事件由通用树节点发布，
+     * 所有 JDBC 方言的页签都必须订阅。SQLite 曾漏订阅新增查询事件（点击无反应），
+     * H2 同样漏订阅，SQLite 还漏订阅函数删除/重命名事件（设计 tab 不关闭）。
+     * 方言特有对象（过程/序列/类型/事件/库/模式）不在此契约内。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void everyDialectPaneSubscribesCommonEvents() throws Exception {
+        List<String> common = List.of(
+                "ShellDBQueryAddEvent", "ShellDBQueryDeletedEvent", "ShellDBQueryOpenEvent", "ShellDBQueryRenamedEvent",
+                "ShellDBTableAlertedEvent", "ShellDBTableClearedEvent", "ShellDBTableDesignEvent", "ShellDBTableDroppedEvent",
+                "ShellDBTableOpenEvent", "ShellDBTableRenamedEvent", "ShellDBTableTruncatedEvent",
+                "ShellDBViewAlertedEvent", "ShellDBViewDesignEvent", "ShellDBViewDroppedEvent", "ShellDBViewOpenEvent", "ShellDBViewRenamedEvent",
+                "ShellDBIndexDesignEvent", "ShellDBIndexDroppedEvent", "ShellDBIndexRenamedEvent",
+                "ShellDBTriggerDesignEvent", "ShellDBTriggerDroppedEvent", "ShellDBTriggerRenamedEvent",
+                "ShellDBFunctionDesignEvent", "ShellDBFunctionDroppedEvent", "ShellDBFunctionRenamedEvent",
+                "ShellDBTerminalOpenEvent", "ShellDBObjectChangedEvent");
+        for (String dialect : DIALECTS) {
+            Path dir = Path.of("src/main/java/cn/oyzh/easyshell/tabs", dialect);
+            List<Path> panes = this.list(dir, "TabPane.java");
+            assertFalse(dialect + " 页签缺失", panes.isEmpty());
+            for (Path pane : panes) {
+                String source = stripComments(Files.readString(pane));
+                for (String event : common) {
+                    assertTrue(pane + " 未订阅公共事件 " + event, source.contains(event));
+                }
+            }
         }
     }
 

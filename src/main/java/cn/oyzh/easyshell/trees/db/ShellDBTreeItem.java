@@ -1021,7 +1021,9 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
 
     @Override
     public void initDesignIndex(DBIndex index, List<DBColumn> columns, String tableName) {
-        index.setCreated(true);
+        // 此方法同时用于「新增索引」和「字段列表变化后刷新已有索引」。
+        // 新增状态只能由新增入口（表设计页 doAdd）设置，这里只刷新上下文，
+        // 否则增删字段会把库里已有的索引全部误标为新增，保存时重复 CREATE。
         index.setTableName(tableName);
         if (index instanceof cn.oyzh.easyshell.db.base.ShellDBIndexBase base) {
             base.setColumnList(columns);
@@ -1085,7 +1087,8 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
 
     @Override
     public void initDesignTrigger(DBTrigger trigger, String tableName) {
-        trigger.setCreated(true);
+        // 与 initDesignIndex 同理：新增状态由表设计页的新增入口设置，
+        // 这里只负责刷新上下文，避免已有触发器被误标为新增。
         trigger.setTableName(tableName);
     }
 
@@ -1250,12 +1253,18 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             this.createChangedIndexes(param.getIndexes(), originalName, param.tableName());
             this.createChangedTriggers(param.getTriggers(), originalName, param.tableName());
         } else if (dialect == DBDialect.SQLITE) {
-            this.dropChangedIndexes(param.getIndexes());
-            this.dropChangedTriggers(param.getTriggers());
+            // SQLite 重建表时会按库中现有定义重建索引/触发器；若保存后再单独 CREATE 设计页
+            // 认为「已变更」的索引，就会与重建出的同名索引冲突（index xxx already exists）。
+            // 因此把删除、重建、变更创建合并进 updateTable 的同一个事务，每个对象只创建一次。
+            List<String> dropIndexNames = this.sqliteDropIndexNames(param.getIndexes());
+            List<String> createIndexSql = this.sqliteCreateIndexSql(
+                    param.getIndexes(), originalName, param.tableName());
+            List<String> dropTriggerNames = this.sqliteDropTriggerNames(param.getTriggers());
+            List<String> createTriggerSql = this.sqliteCreateTriggerSql(
+                    param.getTriggers(), originalName, param.tableName());
             ((cn.oyzh.easyshell.sqlite.ShellSqliteClient) this.client()).updateTable(
-                    this.dbName(), this.schema(), originalName, (SQLiteTable) param.getTable());
-            this.createChangedIndexes(param.getIndexes(), originalName, param.tableName());
-            this.createChangedTriggers(param.getTriggers(), originalName, param.tableName());
+                    this.dbName(), this.schema(), originalName, (SQLiteTable) param.getTable(),
+                    dropIndexNames, createIndexSql, dropTriggerNames, createTriggerSql);
         } else {
             this.alterTable(param);
         }
@@ -1297,6 +1306,99 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
                 }
             }
         }
+    }
+
+    /**
+     * 收集 SQLite 重建表事务内需要先删除的索引名。
+     * 仅删除、改名或定义变更的索引需要删除；新增索引没有旧对象。
+     *
+     * @param indexes 设计页索引集合
+     * @return 待删除的索引名
+     */
+    static List<String> sqliteDropIndexNames(DBIndexs<? extends DBIndex> indexes) {
+        List<String> names = new ArrayList<>();
+        if (indexes == null) {
+            return names;
+        }
+        for (DBIndex index : indexes) {
+            if (index.isDeleted() || (!index.isCreated() && index.isChangedDefinition())) {
+                String name = StringUtil.blankToDefault(index.originalName(), index.getName());
+                if (StringUtil.isNotBlank(name) && !names.contains(name)) {
+                    names.add(name);
+                }
+            }
+        }
+        return names;
+    }
+
+    /**
+     * 收集 SQLite 重建表事务内需要创建的索引 SQL。
+     *
+     * @param indexes      设计页索引集合
+     * @param previousName 原表名
+     * @param targetName   目标表名
+     * @return 待创建的索引 SQL
+     */
+    static List<String> sqliteCreateIndexSql(DBIndexs<? extends DBIndex> indexes,
+                                              String previousName, String targetName) {
+        List<String> sqls = new ArrayList<>();
+        if (indexes == null) {
+            return sqls;
+        }
+        for (DBIndex item : indexes) {
+            if (item instanceof SQLiteIndex index && !index.isDeleted()
+                    && StringUtil.isNotBlank(index.getDefinition())
+                    && (index.isCreated() || index.isChangedDefinition())) {
+                sqls.add(index.normalizedDefinition(previousName, targetName));
+            }
+        }
+        return sqls;
+    }
+
+    /**
+     * 收集 SQLite 重建表事务内需要先删除的触发器名。
+     *
+     * @param triggers 设计页触发器集合
+     * @return 待删除的触发器名
+     */
+    static List<String> sqliteDropTriggerNames(DBTriggers<? extends DBTrigger> triggers) {
+        List<String> names = new ArrayList<>();
+        if (triggers == null) {
+            return names;
+        }
+        for (DBTrigger trigger : triggers) {
+            if (trigger.isDeleted() || (!trigger.isCreated() && trigger.isChangedDefinition())) {
+                String name = StringUtil.blankToDefault(trigger.originalName(), trigger.getName());
+                if (StringUtil.isNotBlank(name) && !names.contains(name)) {
+                    names.add(name);
+                }
+            }
+        }
+        return names;
+    }
+
+    /**
+     * 收集 SQLite 重建表事务内需要创建的触发器 SQL。
+     *
+     * @param triggers     设计页触发器集合
+     * @param previousName 原表名
+     * @param targetName   目标表名
+     * @return 待创建的触发器 SQL
+     */
+    static List<String> sqliteCreateTriggerSql(DBTriggers<? extends DBTrigger> triggers,
+                                                String previousName, String targetName) {
+        List<String> sqls = new ArrayList<>();
+        if (triggers == null) {
+            return sqls;
+        }
+        for (DBTrigger item : triggers) {
+            if (item instanceof SQLiteTrigger trigger && !trigger.isDeleted()
+                    && StringUtil.isNotBlank(trigger.getDefinition())
+                    && (trigger.isCreated() || trigger.isChangedDefinition())) {
+                sqls.add(trigger.normalizedDefinition(previousName, targetName));
+            }
+        }
+        return sqls;
     }
 
     private void createChangedIndexes(DBIndexs<? extends DBIndex> indexes, String previousName, String targetName) {

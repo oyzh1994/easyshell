@@ -1,54 +1,40 @@
 # easyshell 项目长期记忆
 
-## 协作约定
-- 禁全量 `mvn test`；只跑定向 `mvn -o -Dtest=A,B,C test`。未明确要求不 commit/push/tag；多仓库改动先汇报。
-- 重构不删旧代码：整段 `//` 注释+取代说明；架构断言前先 stripComments。全注释源码默认移 `src/main/java-disabled/`，用户要求保留原路径的（视图/函数/过程/表集中化旧页）留原目录全文注释。
-- 改 `base-common`/`base-i18n`/`base-zookeeper`/`fx-db` 后 `mvn -o -pl <模块> -am -DskipTests install`；改 fx-base 公共 UI 库后 `mvn -o -pl fx-plus -am -DskipTests install`。
-- 测试坑：`-Dtest=` 仍编译全部测试源码；陈旧测试报错时用 `-Dmaven.test.skip=true` 编主代码后 javac+JUnitCore 单独跑（Git Bash `/tmp` 需 `cygpath -w`）。fx-base staged 的 `DBColumnKindComboBox` 误 import `cn.oyzh.easyshell.util.ShellI18nHelper` 致 fx-db 无法独立编译，.m2 的 fx-db jar 需用临时副本补该类。
+## 协作
+- 禁全量 mvn test；只跑定向 mvn -o -Dtest=A,B,C test。禁止擅自提交。
+- 不删旧代码：整段 // 注释+取代说明；架构断言前 stripComments。全注释源码移 java-disabled/，旧页留原目录全文注释。
+- 改 base-common/base-i18n/base-zookeeper/fx-db 后 mvn -o -pl <模块> -am -DskipTests install；改 fx-base 后 mvn -o -pl fx-plus -am -DskipTests install。
+- -Dtest= 仍编译全部测试源码；陈旧测试报错用 -Dmaven.test.skip=true + javac/JUnitCore 单跑。真实库按 seed provider id 取驱动，缺失放 jar+meta.json 到 ~/.easyshell_dev/drivers/<id>-remote-<version>/；独立 live 测试调 qa.JavaFxToolkitSupport.ensureStarted()。
 
-## 驱动管理
-- dev `~/.easyshell_dev/drivers`、prod `~/.easyshell/drivers`；版本目录只 meta.json，jar 在 `lib/<group>/<artifact>/<version>/`。
-- `drivers.json`：maven/pom 带 `{version}`；同版本库写 `{version}`，无关库写死；`targets` 用 `serverMin` 含/`serverMaxExclusive` 不含；多版本用 `version`+`versions` 别拆。
-- 主列表 8 列（名称/协议/已装/要求/默认/来源/状态/操作），按数据库类型一行（`ShellDriverItem#ofJdbcGroup` 合并 mysql/h2/mariadb/dm）；版本页逐线区分。列宽合计 ∈ [内容区-80, 内容区]，内容区=realWidth-62，当前合计 1014。
-- 协议库靠接应用类路径（pom compile + spring-boot excludes + drivers.json libraries 三处同步），不要 provided；官方 zk 由 base-zookeeper 传递；JDBC 仍 provided。自动选择：默认→清单已装→已装最高；协议看 `representativeVersion`，JDBC 看 `ShellJdbcDriverDefaults`；多版本只有一套 `activeVersion`。
-- 连接表单驱动 tab：JDBC=自动+已装，协议=只有自动；安装判断 `ShellProtocolDriverRegistry#installed`。安装页 `ShellDriverInstallGroup` 驱动下拉按类型合并，「服务器版本」按 `targets` 过滤，无范围显示「通用」；JDBC 范围回落 serverVersionMin/Max→minVersion/maxVersionExclusive→名称 `5.x`→通用；闭区间仅安装页显示 `2-2.5`。达梦清单只留 jre11（`dm-8-jre11`）。
-- 「设为默认」只对已装版本；`driver-defaults.json`（旧 `protocol-defaults.json` 兜底）；JDBC 不重启，协议要重启。`ShellProtocolDriverGuard#verifyBeforeConnect`；旧连接 `ZK` 归一 `zookeeper`。
+## 架构/UI
+- 9 JDBC 方言 + http/ssh/valkey/redis/zk 迁 cn.oyzh.easyshell.<feature>/<layer>、resources/<feature>/{tabs,fxml,popups}；未迁 mongo/ftp/sftp/rdp/vnc/s3/webdav、通用 db/connect/fx。
+- DBClient 按方法名+形参精确覆写；SQLServer 无会话级 schema；关库/模式走 ShellDBScopeTabUtil.scopeTabs()；DDL 成功后刷新 queryArea/target。
+- 设计页统一：ShellDBTableDesignTab、9 方言 ShellDBViewDesignTab（design* CRUD）、7 方言函数/过程页；旧页原路径全文注释。代理/跳板共用 ShellProxyProviderPane/ShellJumpProviderPane（FXML 属性需 getter；特例 protocolIndex=0/HTTP/RDP）。树节点 extra()="(n)" 无前导空格+DARKGREY，NAME_EXTRA_GAP=2。
 
-## MongoDB / ZooKeeper / Redis
-- Mongo 三线：4.7.2（2.6+/wire2，默认，唯一支持 3.0~3.4）、4.11.5（3.6+/wire6，TLS+代理最低）、5.16.0（4.2+/wire8，删 streamFactoryFactory）；`policy=none`+targets。代理适配 base-mongodb `cn.oyzh.mongodb.proxy` 反射分派 Native/Legacy，4.7.2 不支持 TLS+代理；`ShellMongoDriverCompat` 反射读 VERSION，wire<6→4.7.2 否则 4.11.5；老镜像 `--platform linux/amd64` 且不支持 `--bind_ip_all`。
-- ZK 原生 API 无 curator；3.9+ 连 3.4 需 ZkCompat；base-zookeeper 只留补丁类、官方 3.10 外置；drivers.json 3.10.0（3.5+）/3.4.14（<3.5 不写下限），老目录 loose 匹配+`LEGACY_IDS` 兜底。3.4.14 jar+补丁真机未验证。
-- Redis（Jedis 8）：只用非废弃 API，实现 `ShellRedisClientV2`；`newConfig()` 显式 RESP2；`src/main/java/redis/clients/jedis/Protocol.java` 同包名定制升级需重建；CommandObjects 缺命令手搓 CommandArguments；集群 KEYS/DBSIZE/FLUSHDB 聚合。
+## 方言
+- 表变更判定用 isCommentChanged()/isTableSpaceChanged()（MySQL/MariaDB 加 isEngine/Charset/Collation/RowFormat/AutoIncrementChanged()），别用 hasXxx()；空注释归一 null；DBFiledTypeComboBox 忽略大小写变更。
+- 外键 dbName：纯库级填库名、库+模式填 schema 且 selectColumns/selectTablesSimple 的 dbName 留空（PG FATAL database ... does not exist）。
+- PG IDENTITY 走 DROP IDENTITY、money setString、序列 SELECT LAST_VALUE FROM "schema"."seq" 无 ORDER、输出参数去 RETURN 0；达梦 CURRENT_TIMESTAMP 回读无括号。
+- DB2：DROP COLUMN/类型/长度/精度/生成变更置 REORG PENDING，requiresReorg 含 isDeleted()，REORG 在列变更后索引前；CALL SYSPROC.ADMIN_CMD 用 execute()。
+- SQLite 删列重建过滤 isDeleted()；CHECK/FK 走 table.constraints，索引/触发器走 definition；DBIndexSelectParam 第三参是索引名。H2 生成列 ALTER 不重建，SQLite 重建支持。H2 选项面板表级约束 ALTER：client 从 SHOW CREATE 取同名约束写 originalData("constraints")，生成器 DROP/ADD CONSTRAINT；H2/SQLite CREATE TABLE 过滤 isDeleted() 列。
+- PG/Oracle/SQLServer/达梦不展示索引类型。
+- 记录过滤器 `value()`：`valueBox == null` 时必须返回 `setValue()` 的值，不能返回 `condition.getValue()`（那是 `=`/`>=` 运算符文本，会生成 `NAME = '='`）；H2/SQLite 原本正确，PG/MySQL/MariaDB/SQLServer/Oracle/DB2/达梦已统一修复，`RecordFilterValueTest` 覆盖 9 方言。
 
-## 树节点数量与 UI 公共库
-- 数量统一主页 `ShellConnectGroupTreeItemValue` 口径：富文本+`extra()` 返回 `"(n)"`（无前导空格）+`extraColor()=Color.DARKGREY`。ZK 只 `getNumChildren()`；Redis/Valkey 键 `dbSize()`/`keyChildrenSize()` 追加过滤。适用主页连接分组、ZK/Redis/Valkey 节点+键+查询分组、Mongo 六类、db/value 十类、HTTP 集合/环境分组与集合请求数。
-- fx-base `RichTreeItemBox` 常量 `NAME_EXTRA_GAP=2` 统一名称与 extra 间距（原 7px，用户要求改小且全局通用，不逐节点特例，开关 `compactExtra()` 已撤销）。非数量 extra 不改：`(ENUM/DOMAIN)`、`[激活]`、详情与未保存 `*`、Redis 类型色标。
+## 驱动
+- dev ~/.easyshell_dev/drivers、prod ~/.easyshell/drivers；drivers.json targets 用 serverMin/serverMaxExclusive；协议库 pom compile+spring excludes+libraries 同步（不 provided），JDBC provided；默认只对已装，协议要重启，旧 ZK→zookeeper。
+## QA harness
+- qa/DbDriver+Scenario+CoverageMatrix+ScenarioAssert，PASS/FAIL/SKIP，无静默跳过；H2Driver/SqliteDriver；运行 mvn -o -Dtest=TableDesignMatrixTest test，详见技能文档 §15。
+- 27 场景（原 21 + round-trip-alter/sql-risk-lint/failed-alter-atomicity/schema-diff-exact/shadow-replay/large-data-rebuild）：SchemaSnapshot 结构快照、SchemaDiff 精确差异、DataFingerprint 数据指纹、SqlRiskScanner 规则码 lint；基线 410 PASS/0 FAIL/19 SKIP。
+- PG 真库 lint lane：`PostgresqlSqlRiskLintLiveTest` 用 easyshell-pg:15432 验证 PG101/CONCURRENTLY/表设计预览/invalid index 清理，3/3 通过；普通 CREATE INDEX 预览仍命中 PG101，未自动改产品生成器。docker h2/sqlite 深度 init.sql 由 InitFixtureScenario 执行；PG/MySQL 完整 init.sql 由 Postgresql/MysqlInitScriptDeepLiveTest 初始化隔离库后改表；真实库连接从连接导出 json 筛本地/docker 经 env 传入。复合主键用表级约束，新增列 setCreated(true)。见技能文档 §15。
+- JavaFX 设计器 UI smoke：`H2TableDesignUiSmokeTest`（2 用例）真实 H2 临时库 + ShellH2SchemaTreeItem，反射驱动私有 doInit（须非 FX 线程，内部 FXUtil.runWait）/alertParam/initPreview，覆盖 UI 表格改列→参数→预览→client.alertTable 落库→重开回读。save() 弹窗不无头驱动。toolkit 用 JavaFxToolkitSupport.ensureStarted() 共享。2/2 且连跑稳定。见技能文档 §12/§16。
+- 真机真连接跑法：`/Users/oyzh/Desktop/EasyShell-连接-2026-12-05.json`（connects 按 name 索引，字段 host="ip:port"/user/password/database）→写临时 python 读它注入 env：PG_*、MYSQL_*、MARIADB_*、DAMENG_*、SQLSERVER_*、DB2_*（*_HOST/PORT/USER/PASSWORD，部分带 DATABASE），再 `mvn -o -Dtest=A,B test`。密码不回显。2026-12-12 重跑 4 批共 123 例全绿。达梦外键测试别硬编码 SCHEMA=DEMO（重开容器无此 schema），用 `prop("dameng.schema","DAMENG_SCHEMA",USER)` 取连接用户自身 schema。
+- 记录页矩阵：`RecordMatrixTest` 16 场景 × H2/SQLite = **121 PASS / 0 FAIL / 3 SKIP**（SKIP：SQLite 只读视图写入、H2 纯 SQL 触发器、非 SQLite VIRTUAL 生成列 lane）；新增字段元数据/默认值/生成列/约束/触发器场景。`H2RecordUiSmokeTest` 4/4，真 FXML + target + add/apply/delete/filter/page，不调用 `init()`（遮罩异步会跨连接关闭产生噪声），直接 setField(target)+`doReload()`。PG 真库 lane `PostgresqlRecordLiveTest` 隔离 schema `easyshell_pg_record_live`，14 场景 + 视图分页/过滤 = **56 PASS / 0 FAIL / 1 SKIP**。联合定向 `mvn -o -Dtest=RecordFilterValueTest,RecordMatrixTest,RecordColumnMetadataTest,H2RecordUiSmokeTest,H2TableDesignUiSmokeTest,TableDesignMatrixTest test` 10/10 全绿（另含 121/410 矩阵）。详见技能文档 `record-page-integration-matrix.md`。
+- 记录页测试要点：`putValue()` 不标 changed，更新必须 `getProperty(col).setChanged(true)`；无主键走 `updateByOriginal/delete(original)`；`DBUtil.buildCondition` 的 `joinSymbol` 属于前一条条件；SQLite DECIMAL/BOOLEAN 回读为 `99.75`/`1`，PG BOOLEAN 为 `t`，断言按数值/布尔语义比较。SQLite 简写 `col AS (expr) VIRTUAL` 必须识别为生成列并标记 virtual；`table_xinfo.cid+1` 写入 position。PG identity/serial 仅在空值或仍等于序列默认值时跳过 INSERT 列，显式值必须落库。
+- 字段元数据回归：`RecordColumnMetadataTest` 无库覆盖 9 方言字段对象 PK/自增/生成/虚拟标记与字段信息标签；`RecordFilterValueTest` 覆盖 9 方言过滤器 `value()`。
+- 记录页全方言真库基线：PG 56/0/1、MySQL 58/0/3、MariaDB 58/0/3、SQLServer 58/0/4、DB2 58/0/4、达梦 58/0/4、Oracle 59/0/3（合计 405 PASS/0 FAIL/22 SKIP）。方言差异统一收在 `DialectProfile`/`RecordDriver` 能力方法，别散落 `driver.id()`。DB2 主键/唯一键必须显式 NOT NULL（-542/42831）；测试夹具用 `primaryKeyColumnDdl()`。
+- SQL 执行入口事务：`executeSql()` 应保存原 autoCommit、执行期自动提交、finally 恢复；DB2/MySQL/MariaDB/Oracle/达梦已补齐（PG/SQLServer 原有）。DB2 不提交会让 JCC 关闭连接报 -4471 并遗留活动事务，连续 DDL 互相挂住。Oracle `insertRecord()` 不得无条件过滤默认值序列列；显式 identity 只在空值或仍等于默认值时跳过。
 
-## 特性包优先结构
-- 9 JDBC 方言 + http/ssh/valkey/redis/zk 迁到 `cn.oyzh.easyshell.<feature>/<layer>` 与 `resources/<feature>/{tabs,fxml,popups}`；`FXConst.*_PATH+"<feature>/..."` 改绝对路径。ssh1/ssh2、redis/zk 旧 `terminal/*` 留作纪念，v2 迁 `redis/terminal`、`zk/terminal`；包名替换带 `(?![A-Za-z0-9_$])` 边界。测试源码目录不动只改 import/路径字面量。未迁移：mongo、ftp/sftp/rdp/vnc/s3/webdav、通用 `db`/`connect`/`fx`。
-
-## 连接表单共享面板
-- 代理/跳板页签已按 `ShellDriverProviderPane` 模式共用：`ShellProxyProviderPane`（`fx/proxy`）、`ShellJumpProviderPane`（`fx/jump`），46 个连接 FXML 只内嵌 `fx:id="proxyPane"/"jumpPane"`；控制器只留业务字段，调用 `validate()/configure()/getConfig()/isEnabledProxy()` 与 `getItems()/setItems()`。
-- 代理面板按 `groupId="proxy"` 自管启停（子节点挂载后再 disable），保留 `proxyTab` 供校验失败切页；FXML 属性必须有 getter，否则 JavaFX 报 PropertyNotFoundException。特例：`protocolIndex="0"`（18 表单）、HTTP `setProtocolItems("HTTP")`、RDP `credentialsOnlyForPasswordAuth="true"`；更新页复用原代理配置保留 iid/id，跳板删除仍同步删存储。
-
-## 数据库方言
-- 9 客户端继承 fx-db `DBClient`，按方法名+形参精确覆写；SQLServer 无会话级 schema、connectionScope=DATABASE；字段类型名保留原始写法；数据工作流测试走 UI 入口；审计 `tools/dbclient-param-audit.py`。查询/终端/记录 tab 不继承方言 BaseTab，关闭库/模式走 `ShellDBScopeTabUtil.scopeTabs()`（H2 `closeSchemaTabs`）。
-- 查询补全索引只在设计页对象变更事件刷新；SQL 执行 DDL 须在 `doRun` 成功后显式 `queryArea.activateIndex()`+`target.refreshIndex()`（`ShellDdlHelper.isDdl` 识别）。
-- 视图设计页 9 方言统一 `tabs/db/view/ShellDBViewDesignTab`，契约 `db/view/ShellViewTarget<C>`（CRUD 用 `design*` 前缀；SQLite 根节点单独实现）。公共注释 Tab 恒留；高级 Tab 由 `viewAdvancedFxml()` 决定，null 从 `RichTabPane` 移除，FXML+控制器放各自 `tabs/<db>/view/`，仅 MySQL/MariaDB/PG/Oracle 有。H2 补全特化下沉 `ShellH2SchemaTreeItem#bindViewCompletion()`。旧页原路径全文注释保留（FXML `<!--...-->`）。
-- 表设计页 9 方言统一 `tabs/db/table/ShellDBTableDesignTab`，契约 `ShellTableTarget` + `ShellDBTableDesignData`/`ShellDBModelUtil`/`ShellDBTableDesignTabUtil`；各库 `Shell<Db>TableOptionsController` 按 FXML 动态加载，旧页原路径全文注释保留。**表级变更判定**：`buildTable()` 先复制 `originalData()`+`currentData()` 再写界面值；ALTER 生成器用 `isCommentChanged()`/`isTableSpaceChanged()`（MySQL/MariaDB 还有 `isEngine/Charset/Collation/RowFormat/AutoIncrementChanged()`），不能用 `hasXxx()`；选项面板 `apply()` 只在值不同时 setter；空注释归一 null。测试 `TableAlterOptionChangeSqlTest`。
-- 函数/过程设计页 7 方言（MySQL/MariaDB/PG/Oracle/SQLServer/DB2/达梦）统一 `tabs/db/routine/ShellDBFunctionDesignTab`/`ShellDBProcedureDesignTab`，契约 `db/routine/ShellFunctionTarget`/`ShellProcedureTarget`/`ShellRoutineTarget`；注释 Tab 恒留，高级面板按 `functionAdvancedFxml()`/`procedureAdvancedFxml()` 动态加载。参数表显示 mode，函数下拉只 IN；charset/collation 仅 MySQL/MariaDB。保存写回参数列表、DB2 specificName、PG/SQLServer originalParams/originalReturnParam；PG 输出参数经 `ShellPostgresqlHelper.normalizeFunctionBody` 去 `RETURN 0;`。characteristic token 用带下划线写法。旧页原路径全文注释保留。
-- 外键「引用库/模式」：纯库级方言当 dbName，库+模式方言是 schema，`selectColumns`/`selectTablesSimple` 的 dbName 必须留空否则 PG 报 `FATAL: database "<schema>" does not exist`（`ShellDBForeignKeyControlHelper`）。
-- `DBFiledTypeComboBox` 修类型误标变更：converter 大写展示，`select()` 命中项替换成调用方原文，`selectedItemChanged` 忽略仅大小写差异；别在调用处 `setIgnoreChanged`。继承 fx-plus `SelectTextFiled<String>`。
-- MySQL/MariaDB 过程/函数「特征」只映射 `ROUTINES.SQL_DATA_ACCESS`+`IS_DETERMINISTIC`（`DETERMINISTIC <access>`），统一 `ShellRoutineCharacteristicUtil`。参数模式 `ShellDBParamModeUtil`：MySQL/MariaDB 过程 IN/OUT/INOUT、函数仅 IN；PG 过程 IN/OUT/INOUT；SQLServer IN/OUT；达梦/DB2/Oracle IN/OUT。
-- PG：IDENTITY 列无 `pg_attrdef`，`DROP DEFAULT` 报 `is an identity column`，原列 IDENTITY 只走 `DROP IDENTITY`；`money` 列 `setParameter` 用 `setString`（`BigDecimal.toPlainString()`）；记录读写统一 `connection(database, param.getSchema())`；序列当前值直接 `SELECT LAST_VALUE FROM "schema"."sequence"`；序列不支持 ORDER，设计页复选框隐藏+Controller 禁用。
-- 表设计索引校验：PG/Oracle/SQLServer/达梦设计页不展示「索引类型」，模型 `isInvalid()` 只校验名称与字段。
-- 达梦时间戳默认值：DATA_DEFAULT 回读**无括号** `CURRENT_TIMESTAMP`；`DamengColumn.getDefaultValueFix()` 两种写法都认并归一为不括引号（否则变成 `'CURRENT_TIMESTAMP'` 导致 ALTER MODIFY 报错）；`DamengRecord.getRecordData()` 两种都跳过。测试 `DamengTimestampDefaultTest`。
-
-## Linux 中文输入
-- `EasyShellBootstrap.main` 在 JavaFX toolkit 前调 base-common `ImeEnv.install()`。**空字符串按缺失处理，setenv overwrite 必须为 1**；只 Linux+DISPLAY 生效。`IBUS_ADDRESS` 为空用 bus 文件真实地址覆盖，别按「ibus PID 可见就跳过」。双击 GNOME 注入 `XMODIFIERS=@im=none`/`GTK_IM_MODULE=xim`，用 `xmodifiersReady()`/`imReady()` 纠正为 ibus；同步 base-pkg `ImeAgent`（默认关闭）。别靠改 JFX 版本或 `GDK_BACKEND=x11`。兜底工具 `tools/run-with-ime.sh` 等，`dev.README.md` 已同步。
-- 打包 Packer 压缩后删 `dest/out/`，只留 `EasyShell_v*.tar.gz`；用户需用新包重解覆盖。
-
-## i18n / Docker / SQL 拆分器
-- easyshell `i18n_*.properties`：ASCII+`\uXXXX`+LF，`%s`+`ShellI18nHelper.text`；base-i18n：`base_i18n_*`/`base.compound.*`，`{0}`+`I18nHelper.withArgs`，latin-1+CRLF。compound 用 `I18nResourceBundle.i18nString(KEY1,KEY2)`，8 语言 de/en/fr_FR/it_IT/ja_JP/ko_KR/zh_CN/zh_TW。无 i18n 资源模块异常消息一律英文。
-- Docker 基线 `docker/postgresql/init.sql`；默认表 `object_test`/`trigger_target`/`complex_types`；命名 `fn_add/fn_label`、`sp_noop/sp_reset_status`、`seq_object/seq_audit`、`v_object_test/v_trigger_target/v_complex_types`；事件仅 MySQL/MariaDB。独立类型：PG `mood`/`t_address`/`t_code`，达梦 `type_address`/`type_code_list`，Oracle `T_ADDRESS`/`T_CODE_LIST`，SQLServer `SSN`/`PHONE_LIST`，DB2 `T_CODE`/`T_AMOUNT`；MySQL/MariaDB/H2/SQLite 无 TYPE 树。旧容器卷不自动重跑 init.sql；手动重跑前 MySQL/SQLServer/Oracle/DB2/H2 会 DROP 同名业务表（先备份）。真机通过：MySQL/SQLServer/达梦/H2/SQLite。
-- SQL 拆分器（base-common）：整段执行报 `near 'CREATE TRIGGER...'` 先用 `SqlUtil.split(sql, SqlDatabase.X)` 排查。`BlockTracker` 已修：①`createCandidate` 只在语句首词 CREATE/ALTER 置位（避免 GRANT 权限列表误判）；②单语句例程体分号处置 `routineEnded=true`，复合体不受影响。测试 `SqlSplitterTest`。改 base-common 必须 install。
-- 已知遗留：fx-plus 依赖的 XMLReader 在 base-common:1.0.5 缺失致 11 个 FXML 测试失败；`MongoComplexDataIntegrationTest` 7 个无 JavaFX 失败。
+## 其他
+- Linux 中文输入 toolkit 前 ImeEnv.install()，空串按缺失、overwrite=1，IBUS_ADDRESS 按 bus 文件真实地址；别改 JFX/GDK_BACKEND。打包只留 EasyShell_v*.tar.gz。
+- i18n：easyshell ascii+\uXXXX+LF+%s+ShellI18nHelper.text；base-i18n latin-1+CRLF+{0}+I18nHelper.withArgs，8 语言。Docker 基线 docker/postgresql/init.sql，旧卷不自动重跑。
+- 遗留：base-common:1.0.5 缺 XMLReader 致 11 个 FXML 测试失败；MongoComplexDataIntegrationTest 7 个无 JavaFX 失败。

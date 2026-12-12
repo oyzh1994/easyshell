@@ -115,6 +115,12 @@ public class H2Index extends ShellDBIndexBase implements DBIndex, ObjectCopier<H
         this.copyIndex(index);
         this.setOriginalName(index.originalName());
         this.setOriginalDefinition(index.getOriginalDefinition());
+        // H2 索引字段由 definition 解析而来，源对象通常不带独立的 columns 快照。
+        // 设计页渲染列控件时会把解析出的字段回填，此处先把原始快照同步为解析结果，
+        // 避免加载后未做任何编辑就被误标为「已变更」。
+        List<DBIndexColumn> originalColumns = this.getIndexColumns();
+        this.setOriginalColumns(originalColumns);
+        this.setColumns(originalColumns);
     }
 
     /**

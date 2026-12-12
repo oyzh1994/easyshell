@@ -42,7 +42,8 @@ public class DamengForeignKeyChangedTest {
     private static final int PORT = Integer.parseInt(prop("dameng.port", "DAMENG_PORT", "15237"));
     private static final String USER = prop("dameng.user", "DAMENG_USER", "SYSDBA");
     private static final String PASSWORD = prop("dameng.password", "DAMENG_PASSWORD", "SYSDBA");
-    private static final String SCHEMA = "DEMO";
+    // 默认使用连接用户自身的 schema（SYSDBA 一定存在），避免依赖特定容器预置的 DEMO schema。
+    private static final String SCHEMA = prop("dameng.schema", "DAMENG_SCHEMA", USER);
 
     private static ShellDamengClient client;
 

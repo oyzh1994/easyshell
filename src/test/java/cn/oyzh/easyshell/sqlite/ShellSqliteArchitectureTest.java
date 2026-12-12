@@ -862,6 +862,11 @@ public class ShellSqliteArchitectureTest {
         String functionController = this.sourceText(
                 "cn/oyzh/easyshell/tabs/sqlite/function/ShellSqliteFunctionDesignTabController.java");
         assertTrue(functionController.contains("result.setExpression(this.generatedExpression.getText())"));
+        // 保存失败时新建名称必须保留：prompt 后、buildFunction 前先写回 functionName，
+        // 与其它数据库一致，避免保存异常后再次保存还要重新输入名称
+        int nameAssigned = functionController.indexOf("this.functionName = targetName;\n                this.flushTab();");
+        int functionBuilt = functionController.indexOf("SQLiteFunction target = this.buildFunction(targetName);");
+        assertTrue("新建函数名应在构建函数前写回字段，保证保存失败也保留", nameAssigned >= 0 && nameAssigned < functionBuilt);
 
         // 旧方言查询页已统一到 tabs/db/query
         String query = this.resourceText("/tabs/db/query/shellDBQueryMainTab.fxml");

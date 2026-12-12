@@ -46,6 +46,7 @@ import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerDesignEvent;
 import cn.oyzh.easyshell.event.db.trigger.ShellDBTriggerDroppedEvent;
 import cn.oyzh.easyshell.tabs.db.ShellDBTriggerDesignTab;
 import cn.oyzh.easyshell.event.db.index.ShellDBIndexDroppedEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryAddEvent;
 import cn.oyzh.easyshell.event.db.query.ShellDBQueryDeletedEvent;
 import cn.oyzh.easyshell.event.db.query.ShellDBQueryOpenEvent;
 import cn.oyzh.easyshell.event.db.query.ShellDBQueryRenamedEvent;
@@ -1297,6 +1298,29 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellH2QueryUtil.refreshIndex(this.getClient());
+    }
+
+    /**
+     * 查询新增事件
+     * <p>
+     * 查询分组的「新增查询」通过事件发布，H2 必须先确认事件来源于本树再新建查询 tab。
+     *
+     * @param event 事件
+     */
+    @EventSubscribe
+    private void onQueryAdd(ShellDBQueryAddEvent event) {
+        if (!(event.data() instanceof ShellH2SchemaTreeItem dbItem)
+                || dbItem.getTreeView() != this.treeView) {
+            return;
+        }
+        try {
+            ShellDBQueryMainTab tab = new ShellDBQueryMainTab();
+            this.addTab(tab);
+            this.select(tab);
+            tab.init(new ShellQuery(), ShellQueryTargets.of(dbItem));
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
     }
 
     /**

@@ -54,4 +54,19 @@ public final class ShellRecordUtil {
         }
         return false;
     }
+
+    /**
+     * 判断记录页是否需要显示“缺少主键”警告。
+     *
+     * <p>该警告针对的是“更新及删除时按全字段条件定位记录”的风险，只有可编辑目标才需要主键。
+     * 只读目标（如 SQLite 视图、其它数据库的只读视图）不能更新/删除记录，即使列上没有主键标记也不应告警，
+     * 否则会把“底层表有主键但视图元数据不暴露主键”的情况误报成异常。</p>
+     *
+     * @param editable 目标是否可编辑
+     * @param columns  字段集合
+     * @return 需要显示警告返回 true
+     */
+    public static boolean shouldWarnMissingPrimaryKey(boolean editable, List<? extends DBColumn> columns) {
+        return editable && !hasPrimaryKey(columns);
+    }
 }

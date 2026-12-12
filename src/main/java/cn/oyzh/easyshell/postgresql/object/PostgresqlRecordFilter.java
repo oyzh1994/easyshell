@@ -31,7 +31,12 @@ public class PostgresqlRecordFilter extends DBRecordFilter {
 
     @Override
     public Object value() throws Exception {
-        if (this.valueBox == null || this.valueBox.isChildEmpty() || this.valueBox.isDisable()) {
+        // 未构造 UI 值控件时直接返回 setValue() 注入的值。
+        // condition.getValue() 是运算符文本（如 "="），不能当过滤值，否则会生成 NAME = '='。
+        if (this.valueBox == null) {
+            return this.value;
+        }
+        if (this.valueBox.isChildEmpty() || this.valueBox.isDisable()) {
             return this.condition == null ? this.value : this.condition.getValue();
         }
         return this.value = PostgresqlConditionUtil.getNodeVal(this.valueBox.getChildren());
