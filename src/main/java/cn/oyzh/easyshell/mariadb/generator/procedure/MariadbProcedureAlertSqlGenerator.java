@@ -51,6 +51,9 @@ public class MariadbProcedureAlertSqlGenerator extends DBSqlGenerator {
         List<MariadbRoutineParam> params = procedure.getParams();
         if (CollectionUtil.isNotEmpty(params)) {
             for (MariadbRoutineParam routineParam : params) {
+                if (routineParam.isDeleted()) {
+                    continue;
+                }
                 builder.append("\n")
                         .append(routineParam.getDefinition(true))
                         .append(",");

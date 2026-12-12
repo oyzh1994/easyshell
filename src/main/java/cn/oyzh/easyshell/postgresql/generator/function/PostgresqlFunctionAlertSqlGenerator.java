@@ -52,6 +52,9 @@ public class PostgresqlFunctionAlertSqlGenerator extends DBSqlGenerator {
         List<PostgresqlRoutineParam> params = function.getParams();
         if (CollectionUtil.isNotEmpty(params)) {
             for (PostgresqlRoutineParam routineParam : params) {
+                if (routineParam.isDeleted()) {
+                    continue;
+                }
                 this.sqlBuilder.append("\n")
                         .append(this.parameterDefinition(routineParam))
                         .append(",");
@@ -158,7 +161,33 @@ public class PostgresqlFunctionAlertSqlGenerator extends DBSqlGenerator {
         if (returnParam == null || StringUtil.isBlank(returnParam.getType())) {
             return "";
         }
-        return this.signatureType(returnParam.getType());
+        String signature = this.signatureType(returnParam.getType());
+        // PostgreSQL 把返回类型的长度/精度视为签名的一部分：只改 varchar 长度时
+        // CREATE OR REPLACE FUNCTION 会报 “cannot change return type”，必须先 DROP 旧签名。
+        if (DBColumnFieldManager.supportSize(this.getDialect(), returnParam.getType())) {
+            Integer size = original
+                    ? this.originalSize(returnParam, "size", returnParam.getSize())
+                    : returnParam.getSize();
+            if (size != null) {
+                signature += "(" + size;
+                Integer digits = original
+                        ? this.originalSize(returnParam, "digits", returnParam.getDigits())
+                        : returnParam.getDigits();
+                if (digits != null) {
+                    signature += "," + digits;
+                }
+                signature += ")";
+            }
+        }
+        return signature;
+    }
+
+    private Integer originalSize(PostgresqlRoutineParam param, String key, Integer current) {
+        Object value = param.hasOriginalData(key) ? param.getOriginalData(key) : current;
+        if (value instanceof Number number) {
+            return number.intValue();
+        }
+        return value == null ? null : Integer.parseInt(value.toString());
     }
 
     /**

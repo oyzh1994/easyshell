@@ -6,6 +6,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.object.Db2Column;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.db2.object.Db2Index;
+import cn.oyzh.easyshell.db2.object.Db2RoutineParam;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.db.sql.DBDb2Pagination;
@@ -45,6 +46,12 @@ public class ShellDb2Helper {
 
     private static final Pattern OBJECT_NOT_EXISTS_PATTERN = Pattern.compile(
             "SQL(0204|0601|0206)N|DB2 SQL error: SQLCODE=-204\\b", Pattern.CASE_INSENSITIVE);
+
+    /**
+     * DB2 例程签名/SPECIFIC 已不存在的判定（SQLCODE=-458 / SQLSTATE=42883）。
+     */
+    private static final Pattern ROUTINE_NOT_EXISTS_PATTERN = Pattern.compile(
+            "SQLCODE=-458\\b|SQLSTATE=42883\\b", Pattern.CASE_INSENSITIVE);
 
     /**
      * SYSCAT.VIEWS.TEXT 中已经是完整 CREATE VIEW 语句的判定。
@@ -824,6 +831,122 @@ public class ShellDb2Helper {
         head = ROUTINE_SPECIFIC_PATTERN.matcher(head).replaceFirst("");
         String specificClause = "\nSPECIFIC " + DBUtil.wrap(specificName, DBDialect.DB2);
         return head + specificClause + tail;
+    }
+
+    /**
+     * 判断 DB2 例程是否不存在，用于签名删除的幂等处理。
+     *
+     * @param ex 异常
+     * @return 结果
+     */
+    public static boolean isRoutineMissing(SQLException ex) {
+        if (ex == null) {
+            return false;
+        }
+        StringBuilder message = new StringBuilder(StringUtil.blankToDefault(ex.getMessage(), ""));
+        Throwable cause = ex.getCause();
+        while (cause != null) {
+            message.append(' ').append(StringUtil.blankToDefault(cause.getMessage(), ""));
+            cause = cause.getCause();
+        }
+        return ROUTINE_NOT_EXISTS_PATTERN.matcher(message).find();
+    }
+
+    /**
+     * 例程签名是否发生变化。
+     * <p>
+     * DB2 的 CREATE OR REPLACE 只能替换同一签名；参数个数、类型、长度/精度、模式或返回类型变化时，
+     * 旧重载仍会保留，必须先 DROP 旧签名再 CREATE。
+     *
+     * @param params      当前参数列表
+     * @param returnParam 返回参数，过程传 null
+     * @return 结果
+     */
+    public static boolean routineSignatureChanged(List<Db2RoutineParam> params, Db2RoutineParam returnParam) {
+        return !routineSignature(params, false).equals(routineSignature(params, true))
+                || !routineTypeDefinition(returnParam, false).equals(routineTypeDefinition(returnParam, true));
+    }
+
+    /**
+     * 构造按原签名删除例程的 SQL。SPECIFIC 名不可用时，只能靠原参数类型定位旧重载。
+     *
+     * @param routineType 例程类型
+     * @param schema      模式
+     * @param routineName 例程名
+     * @param params      当前参数列表（保留原始值）
+     * @return DROP 语句
+     */
+    public static String buildDropRoutineSqlBySignature(String routineType, String schema,
+                                                         String routineName, List<Db2RoutineParam> params) {
+        String type = routineType != null && routineType.toUpperCase(Locale.ROOT).startsWith("F")
+                ? "FUNCTION" : "PROCEDURE";
+        List<String> definitions = new ArrayList<>();
+        if (params != null) {
+            for (Db2RoutineParam param : params) {
+                if (param == null || param.isCreated()) {
+                    continue;
+                }
+                String definition = routineTypeDefinition(param, true);
+                if (StringUtil.isNotBlank(definition)) {
+                    definitions.add(definition);
+                }
+            }
+        }
+        return "DROP " + type + " " + DBUtil.wrap(schema, routineName, DBDialect.DB2)
+                + " (" + String.join(", ", definitions) + ")";
+    }
+
+    /**
+     * 拼接用于比较/删除的参数签名；原始签名包含已删除参数，当前签名排除已删除参数。
+     */
+    private static String routineSignature(List<Db2RoutineParam> params, boolean original) {
+        StringBuilder builder = new StringBuilder();
+        if (params == null) {
+            return builder.toString();
+        }
+        for (Db2RoutineParam param : params) {
+            if (param == null || (original ? param.isCreated() : param.isDeleted())) {
+                continue;
+            }
+            String mode = original
+                    ? StringUtil.blankToDefault(param.originalMode(), param.getMode())
+                    : param.getMode();
+            builder.append(StringUtil.blankToDefault(mode, ""))
+                    .append(':')
+                    .append(routineTypeDefinition(param, original))
+                    .append(';');
+        }
+        return builder.toString();
+    }
+
+    /**
+     * 取参数或返回值的类型定义，含长度/精度；DB2 会为字符类型补默认长度。
+     */
+    private static String routineTypeDefinition(Db2RoutineParam param, boolean original) {
+        if (param == null) {
+            return "";
+        }
+        String type = original
+                ? StringUtil.blankToDefault(param.originalType(), param.getType())
+                : param.getType();
+        if (StringUtil.isBlank(type)) {
+            return "";
+        }
+        Db2RoutineParam copy = new Db2RoutineParam();
+        copy.setType(type);
+        Integer size = original
+                ? originalInteger(param.originalSize(), param.getSize())
+                : param.getSize();
+        Integer digits = original
+                ? originalInteger(param.originalDigits(), param.getDigits())
+                : param.getDigits();
+        copy.setSize(size);
+        copy.setDigits(digits);
+        return copy.getTypeDefinition();
+    }
+
+    private static Integer originalInteger(Integer original, Integer current) {
+        return original != null ? original : current;
     }
 
     /**
@@ -1628,6 +1751,9 @@ public class ShellDb2Helper {
         }
         StringBuilder builder = new StringBuilder();
         for (cn.oyzh.easyshell.db2.object.Db2RoutineParam routineParam : params) {
+            if (routineParam.isDeleted()) {
+                continue;
+            }
             if (StringUtil.isNotEmpty(builder)) {
                 builder.append(",\n");
             }

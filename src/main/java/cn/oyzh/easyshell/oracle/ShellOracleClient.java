@@ -4029,7 +4029,28 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             statement.setString(2, functionName);
             try (ResultSet resultSet = statement.executeQuery()) {
                 if (!resultSet.next() || !"VALID".equalsIgnoreCase(resultSet.getString("STATUS"))) {
-                    throw new ShellException("Oracle function compilation failed: " + schema + "." + functionName);
+                    StringBuilder detail = new StringBuilder("Oracle function compilation failed: ")
+                            .append(schema).append('.').append(functionName);
+                    String errorSql = """
+                            SELECT LINE, POSITION, TEXT
+                            FROM ALL_ERRORS
+                            WHERE OWNER = ?
+                            AND NAME = ?
+                            AND TYPE = 'FUNCTION'
+                            ORDER BY SEQUENCE
+                            """;
+                    try (PreparedStatement errorStatement = connection.prepareStatement(errorSql)) {
+                        errorStatement.setString(1, schema);
+                        errorStatement.setString(2, functionName);
+                        try (ResultSet errors = errorStatement.executeQuery()) {
+                            while (errors.next()) {
+                                detail.append("\nLINE ").append(errors.getInt("LINE"))
+                                        .append(", POSITION ").append(errors.getInt("POSITION"))
+                                        .append(": ").append(errors.getString("TEXT"));
+                            }
+                        }
+                    }
+                    throw new ShellException(detail.toString());
                 }
             }
         }

@@ -52,6 +52,9 @@ public class MariadbFunctionAlertSqlGenerator extends DBSqlGenerator {
         List<MariadbRoutineParam> params = function.getParams();
         if (CollectionUtil.isNotEmpty(params)) {
             for (MariadbRoutineParam routineParam : params) {
+                if (routineParam.isDeleted()) {
+                    continue;
+                }
                 builder.append("\n")
                         .append(routineParam.getDefinition(false))
                         .append(",");

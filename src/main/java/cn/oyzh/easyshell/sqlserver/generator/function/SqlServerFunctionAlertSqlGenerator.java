@@ -48,6 +48,9 @@ public class SqlServerFunctionAlertSqlGenerator extends DBSqlGenerator {
         List<SqlServerRoutineParam> params = function.getParams();
         if (CollectionUtil.isNotEmpty(params)) {
             for (SqlServerRoutineParam routineParam : params) {
+                if (routineParam.isDeleted()) {
+                    continue;
+                }
                 this.sqlBuilder.append("\n")
                         .append(this.parameterDefinition(routineParam))
                         .append(",");

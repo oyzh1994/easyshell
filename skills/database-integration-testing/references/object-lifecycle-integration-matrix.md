@@ -409,3 +409,49 @@ PostgreSQL/SQL Server/Oracle/Dameng in `RoutineAdditionalLiveMatrixTest`), and t
 query component has live lanes on PostgreSQL and MySQL. The only SKIPs are the expected
 index-clone capability gaps on DB2/Oracle/Dameng. All previously identified gaps are
 now closed; the two new lanes reported no new product defects.
+
+## 14. Routine parameter and return-value deep matrix (2026-12-12)
+
+`src/test/java/cn/oyzh/easyshell/qa/routine/` adds `RoutineParamLocalTest` and
+`RoutineParamLiveMatrixTest`. The live matrix drives the real dialect clients and
+verifies behavior, not catalog text: a function is called through `SELECT`, and a
+procedure writes an audit table. It covers parameter create/add/type/rename/delete,
+definition change, parameter length change, return type and return length change,
+PG-only OUT/INOUT parameter mode and return-parameter rename, the full procedure
+parameter lifecycle, and DB2 overloaded functions addressed by `SPECIFIC NAME`.
+SQLite has no persistent routines and every routine scenario is an explicit SKIP;
+H2 only has ALIAS functions and rejects stored procedures explicitly.
+
+| Matrix | Lane / baseline |
+| --- | --- |
+| `RoutineParamLocalTest` | H2 alias functions 2 PASS / 0 FAIL / 7 SKIP; SQLite all routine scenarios SKIP. Covers add/change/rename/delete parameter and return definition through the generated DDL and real invocation. |
+| `RoutineParamLiveMatrixTest` | PostgreSQL 12 PASS / 0 FAIL / 1 SKIP; MySQL, MariaDB, SQL Server, and Dameng 10 PASS / 0 FAIL / 3 SKIP each; DB2 11 PASS / 0 FAIL / 2 SKIP; Oracle 8 PASS / 0 FAIL / 5 SKIP. SKIPs are explicit capability gaps: OUT/INOUT mode and OUT-name rewrite, DB2-only overload lane, and Oracle PL/SQL constrained signatures. |
+
+Four real product issues were found and fixed by this matrix:
+
+- 24 routine create/alert generators iterated over deleted parameters. They now
+  skip `routineParam.isDeleted()`, so a deleted parameter really disappears from
+  the generated signature. `ShellDb2Helper.buildRoutineParams(...)` has the same fix.
+- PostgreSQL treated return length/precision as a comment-level detail, so changing
+  `VARCHAR(10)` to `VARCHAR(60)` kept `CREATE OR REPLACE FUNCTION` and failed with
+  `cannot change return type`. `returnSignature(...)` now includes size/digits and
+  the client drops/recreates the old signature.
+- DB2 `CREATE OR REPLACE FUNCTION/PROCEDURE` does not replace a different signature;
+  it leaves the old overload callable. On signature change the client now drops the
+  old routine by `SPECIFIC NAME` when available, otherwise by the original
+  parameter-type signature, and recreates it in one transaction. An already-missing
+  old signature (SQLCODE=-458) is treated as idempotent. A repeated drop must not be
+  confused with a real failure.
+- Oracle routine compilation errors were reported only by object name. The assertion
+  now appends `ALL_ERRORS` lines (`TYPE = 'FUNCTION'`). The test itself uses legal
+  unconstrained PL/SQL signature types (`INTEGER`, `NUMBER`, `VARCHAR2`); constrained
+  `NUMBER(10)`/`VARCHAR2(10)` is not valid in a PL/SQL subprogram signature, so
+  parameter/return length scenarios are explicit SKIPs on Oracle.
+
+DB2 overload read-back must call `DBFunctionSelectParam.setFull(true)`; a light
+catalog listing only carries names and `SPECIFICNAME`, not definitions and params.
+
+Combined focused regression after all fixes:
+`RoutineParamLocalTest,RoutineParamLiveMatrixTest,RoutineLifecycleMatrixTest,
+RoutineLiveMatrixTest,RoutineAdditionalLiveMatrixTest,ShellDBRoutineDesignUiTest,
+DbClientApiContractTest` = **33 tests, 0 failures, 0 errors**.

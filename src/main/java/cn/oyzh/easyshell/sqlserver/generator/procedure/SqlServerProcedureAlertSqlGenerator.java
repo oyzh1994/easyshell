@@ -43,6 +43,9 @@ public class SqlServerProcedureAlertSqlGenerator extends DBSqlGenerator {
         if (CollectionUtil.isNotEmpty(params)) {
             builder.append("\n ");
             for (SqlServerRoutineParam routineParam : params) {
+                if (routineParam.isDeleted()) {
+                    continue;
+                }
                 builder.append(this.parameterDefinition(routineParam)).append(",");
             }
             StringUtil.deleteLast(builder, ",");

@@ -4580,11 +4580,18 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 throw new ShellException("Db2 function return type is required");
             }
             Connection connection = this.connection(null, param.getSchema());
-            Statement statement = connection.createStatement();
             String sql = Db2FunctionAlertSqlGenerator.generateSqlSingle(param);
-            this.printSql(sql);
-            statement.executeUpdate(sql);
-            IOUtil.close(statement);
+            String dropSql = this.signatureChangeDropSql("FUNCTION", function.getSchema(),
+                    function.getName(), function.getSpecificName(), function.getParams(), function.getReturnParam());
+            if (dropSql == null) {
+                Statement statement = connection.createStatement();
+                this.printSql(sql);
+                statement.executeUpdate(sql);
+                IOUtil.close(statement);
+            } else {
+                // DB2 的 CREATE OR REPLACE 不会替换不同签名的旧重载，须先精确删旧再建新
+                this.dropAndCreateRoutineInTransaction(param.getSchema(), dropSql, sql, "Alter function");
+            }
             this.assertFunctionValid(connection, param.getSchema(), function.getName());
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -4595,15 +4602,38 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     @Override
     public void alertProcedure(DBProcedureAlertParam<?> param) {
         try {
+            Db2Procedure procedure = (Db2Procedure) param.getProcedure();
             String sql = Db2ProcedureAlertSqlGenerator.generateSqlSingle(param);
-            this.printSql(sql);
-            Statement statement = this.connection(null, param.getSchema()).createStatement();
-            statement.executeUpdate(sql);
-            IOUtil.close(statement);
+            String dropSql = this.signatureChangeDropSql("PROCEDURE", procedure.getSchema(),
+                    procedure.getName(), procedure.getSpecificName(), procedure.getParams(), null);
+            if (dropSql == null) {
+                this.printSql(sql);
+                Statement statement = this.connection(null, param.getSchema()).createStatement();
+                statement.executeUpdate(sql);
+                IOUtil.close(statement);
+            } else {
+                // 与函数同理：过程签名变化时必须删掉旧重载，避免新旧签名并存
+                this.dropAndCreateRoutineInTransaction(param.getSchema(), dropSql, sql, "Alter procedure");
+            }
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new ShellException(ex);
         }
+    }
+
+    /**
+     * 例程签名变化时才需要删除旧对象。有 SPECIFIC NAME 时按 SPECIFIC 精确定位，否则按原参数签名定位。
+     */
+    private String signatureChangeDropSql(String routineType, String schema, String routineName,
+                                          String specificName, List<Db2RoutineParam> params,
+                                          Db2RoutineParam returnParam) {
+        if (!ShellDb2Helper.routineSignatureChanged(params, returnParam)) {
+            return null;
+        }
+        if (StringUtil.isNotBlank(specificName)) {
+            return ShellDb2Helper.buildDropSpecificRoutineSql(routineType, schema, specificName);
+        }
+        return ShellDb2Helper.buildDropRoutineSqlBySignature(routineType, schema, routineName, params);
     }
 
     @Override
@@ -4689,6 +4719,14 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param createSql 创建新对象语句
      */
     private void renameRoutineInTransaction(String schema, String dropSql, String createSql) throws Exception {
+        this.dropAndCreateRoutineInTransaction(schema, dropSql, createSql, "Rename routine");
+    }
+
+    /**
+     * 在同一事务内完成「删旧 + 建新」，CREATE 失败时 DROP 一并回滚。
+     */
+    private void dropAndCreateRoutineInTransaction(String schema, String dropSql, String createSql,
+                                                   String operation) throws Exception {
         Connection connection = null;
         boolean autoCommit = true;
         try {
@@ -4697,14 +4735,21 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             connection.setAutoCommit(false);
             try (Statement statement = connection.createStatement()) {
                 this.printSql(dropSql);
-                statement.executeUpdate(dropSql);
+                try {
+                    statement.executeUpdate(dropSql);
+                } catch (SQLException ex) {
+                    // 连续修改同一对象时，deleted 参数可能仍残留在对象上；旧签名已删则无需再删
+                    if (!operation.startsWith("Alter") || !ShellDb2Helper.isRoutineMissing(ex)) {
+                        throw ex;
+                    }
+                }
                 this.printSql(createSql);
                 statement.executeUpdate(createSql);
             }
             connection.commit();
         } catch (Exception ex) {
             this.rollbackQuietly(connection);
-            throw new ShellException("Rename routine failed; original object restored by rollback: "
+            throw new ShellException(operation + " failed; original object restored by rollback: "
                     + ex.getMessage(), ex);
         } finally {
             this.restoreAutoCommitQuietly(connection, autoCommit);

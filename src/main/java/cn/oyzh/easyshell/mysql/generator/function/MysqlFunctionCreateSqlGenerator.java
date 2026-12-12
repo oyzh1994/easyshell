@@ -44,6 +44,9 @@ public class MysqlFunctionCreateSqlGenerator extends DBSqlGenerator {
         List<MysqlRoutineParam> params = function.getParams();
         if (CollectionUtil.isNotEmpty(params)) {
             for (MysqlRoutineParam routineParam : params) {
+                if (routineParam.isDeleted()) {
+                    continue;
+                }
                 this.sqlBuilder.append("\n")
                         .append(routineParam.getDefinition(false))
                         .append(",");

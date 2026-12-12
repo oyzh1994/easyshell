@@ -191,7 +191,9 @@ only through direct JDBC. Treat a skipped live test as unverified.
 7. For create/alter/rename/clone/drop work on tables, views, sequences, routines,
    indexes, triggers, or types, follow
    [object-lifecycle-integration-matrix.md](references/object-lifecycle-integration-matrix.md)
-   and verify behavior after every lifecycle transition.
+   and verify behavior after every lifecycle transition. For routine parameter or
+   return-value signature edits, also follow §14 of that reference and assert real
+   invocation results plus dialect-specific signature rules.
 8. For H2/SQLite and other file-based dialects, run the same live assertions against a
    temporary database file: the behaviour must not be inferred from another dialect. See
    the file-database section of

@@ -37,6 +37,9 @@ public class OracleProcedureAlertSqlGenerator extends DBSqlGenerator {
         if (CollectionUtil.isNotEmpty(params)) {
             this.sqlBuilder.append(" (");
             for (OracleRoutineParam routineParam : params) {
+                if (routineParam.isDeleted()) {
+                    continue;
+                }
                 this.sqlBuilder.append("\n")
                         .append(routineParam.getDefinition())
                         .append(",");
