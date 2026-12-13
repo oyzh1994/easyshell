@@ -60,6 +60,10 @@ public class H2TableAlertSqlGenerator extends DBSqlGenerator {
         }
         // 选项面板的表级约束先删后加：删要在删字段前完成，加要在新字段就绪后完成。
         this.appendTableConstraintDrops(scripts, param, qualifiedTable);
+        // 索引/触发器依附于字段：先删再改字段，否则 H2 不允许删除被索引引用的字段。
+        // 创建放到表改名之后，避免定义里写了新表名时 ALTER 尚未执行导致 Table not found。
+        this.appendIndexDrops(scripts, param, schema);
+        this.appendTriggerDrops(scripts, param, schema);
         if (param.getColumns() != null) {
             for (DBColumn column : param.getColumns()) {
                 if (column == null || column.isDeleted()) {
@@ -131,44 +135,93 @@ public class H2TableAlertSqlGenerator extends DBSqlGenerator {
                 }
             }
         }
-        if (param.getIndexes() != null) {
-            for (DBIndex index : param.getIndexes()) {
-                if (index == null) {
-                    continue;
-                }
-                boolean changed = index.isDeleted() || index.isChangedDefinition();
-                if (!index.isCreated() && StringUtil.isNotBlank(index.originalName()) && changed) {
-                    scripts.add("DROP INDEX " + H2GeneratorUtil.quote(index.originalName()));
-                }
-                if (!index.isDeleted() && (index.isCreated() || index.isChangedDefinition())
-                        && StringUtil.isNotBlank(index.getDefinition())) {
-                    scripts.add(((H2Index) index).normalizedDefinition(originalName, tableName));
-                }
-            }
-        }
-        if (param.getTriggers() != null) {
-            for (DBTrigger trigger : param.getTriggers()) {
-                if (trigger == null) {
-                    continue;
-                }
-                boolean changed = trigger.isDeleted() || trigger.isChangedDefinition();
-                if (!trigger.isCreated() && StringUtil.isNotBlank(trigger.originalName()) && changed) {
-                    scripts.add("DROP TRIGGER " + H2GeneratorUtil.quote(trigger.originalName()));
-                }
-                if (!trigger.isDeleted() && (trigger.isCreated() || trigger.isChangedDefinition())
-                        && StringUtil.isNotBlank(trigger.getDefinition())) {
-                    scripts.add(((H2Trigger) trigger).normalizedDefinition(originalName, tableName));
-                }
-            }
-        }
         this.appendTableConstraintAdds(scripts, param, qualifiedTable);
         if (!StringUtil.equalsIgnoreCase(originalName, targetTableName)) {
             scripts.add("ALTER TABLE " + H2GeneratorUtil.qualified(schema, originalName)
                     + " RENAME TO " + H2GeneratorUtil.quote(targetTableName));
         }
+        // 改名之后再建索引/触发器，统一按最终表名归一化定义并限定模式。
+        this.appendIndexCreates(scripts, param, schema, targetTableName);
+        this.appendTriggerCreates(scripts, param, schema, targetTableName);
         this.sqlBuilder.append(String.join(";\n", scripts));
         if (!scripts.isEmpty()) {
             this.sqlBuilder.append(';');
+        }
+    }
+
+    /**
+     * 收集需要先行删除的索引。H2 不允许删除被索引引用的字段，必须在字段变更前 DROP。
+     */
+    private static void appendIndexDrops(List<String> scripts, DBTableAlertParam<?> param, String schema) {
+        if (param.getIndexes() == null) {
+            return;
+        }
+        for (DBIndex index : param.getIndexes()) {
+            if (index == null || index.isCreated() || StringUtil.isBlank(index.originalName())) {
+                continue;
+            }
+            if (index.isDeleted() || index.isChangedDefinition()) {
+                scripts.add("DROP INDEX " + H2GeneratorUtil.qualified(schema, index.originalName()));
+            }
+        }
+    }
+
+    /**
+     * 收集需要先行删除的触发器，与索引同理。
+     */
+    private static void appendTriggerDrops(List<String> scripts, DBTableAlertParam<?> param, String schema) {
+        if (param.getTriggers() == null) {
+            return;
+        }
+        for (DBTrigger trigger : param.getTriggers()) {
+            if (trigger == null || trigger.isCreated() || StringUtil.isBlank(trigger.originalName())) {
+                continue;
+            }
+            if (trigger.isDeleted() || trigger.isChangedDefinition()) {
+                scripts.add("DROP TRIGGER " + H2GeneratorUtil.qualified(schema, trigger.originalName()));
+            }
+        }
+    }
+
+    /**
+     * 生成索引创建语句。定义中的表名一律以最终表名重写，避免残留旧表名/大小写不一致/未限定模式。
+     */
+    private static void appendIndexCreates(List<String> scripts, DBTableAlertParam<?> param,
+                                           String schema, String targetTableName) {
+        if (param.getIndexes() == null) {
+            return;
+        }
+        for (DBIndex index : param.getIndexes()) {
+            if (index == null || index.isDeleted() || StringUtil.isBlank(index.getDefinition())) {
+                continue;
+            }
+            if (!index.isCreated() && !index.isChangedDefinition()) {
+                continue;
+            }
+            String definition = H2GeneratorUtil.normalizeCreateIndex(
+                    index.getDefinition(), schema, index.getName(), targetTableName);
+            scripts.add(H2GeneratorUtil.stripSemicolon(definition));
+        }
+    }
+
+    /**
+     * 生成触发器创建语句。触发器 DDL 由属性重建，表名直接取最终表名。
+     */
+    private static void appendTriggerCreates(List<String> scripts, DBTableAlertParam<?> param,
+                                             String schema, String targetTableName) {
+        if (param.getTriggers() == null) {
+            return;
+        }
+        for (DBTrigger trigger : param.getTriggers()) {
+            if (trigger == null || trigger.isDeleted() || StringUtil.isBlank(trigger.getDefinition())) {
+                continue;
+            }
+            if (!trigger.isCreated() && !trigger.isChangedDefinition()) {
+                continue;
+            }
+            String definition = ((H2Trigger) trigger).normalizedDefinition(targetTableName, targetTableName);
+            scripts.add(H2GeneratorUtil.stripSemicolon(
+                    H2GeneratorUtil.qualifyCreateTrigger(definition, schema)));
         }
     }
 
@@ -216,16 +269,20 @@ public class H2TableAlertSqlGenerator extends DBSqlGenerator {
 
     /**
      * 提取约束文本中的具名约束（CONSTRAINT xxx）。
+     *
+     * <p>H2 为 UNIQUE/PRIMARY KEY 自动生成的名字（如 CONSTRAINT_35）在 SHOW CREATE/SCRIPT
+     * 中以双引号包裹，故需同时识别带引号标识符并还原引号。</p>
      */
     private Set<String> constraintNames(String definition) {
         Set<String> names = new LinkedHashSet<>();
         if (StringUtil.isBlank(definition)) {
             return names;
         }
-        Matcher matcher = Pattern.compile("CONSTRAINT\\s+([A-Za-z_][A-Za-z0-9_]*)",
+        Matcher matcher = Pattern.compile(
+                "CONSTRAINT\\s+(\"(?:[^\"]|\"\")*\"|`[^`]*`|\\[[^\\]]*\\]|[A-Za-z_][A-Za-z0-9_]*)",
                 Pattern.CASE_INSENSITIVE).matcher(definition);
         while (matcher.find()) {
-            names.add(matcher.group(1));
+            names.add(H2GeneratorUtil.unquote(matcher.group(1)));
         }
         return names;
     }

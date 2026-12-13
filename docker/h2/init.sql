@@ -2,8 +2,10 @@
 -- 默认三张表：OBJECT_TEST（外键/检查/索引/触发器）、TRIGGER_TARGET（触发器目标表）、COMPLEX_TYPES
 -- H2 没有 MySQL EVENT 对象，事件类对象仅由 MySQL/MariaDB 初始化脚本提供。
 -- H2 的函数/过程用 CREATE ALIAS 表示；EasyShell 不展示独立 TYPE 树，故不创建类型对象。
+-- 本脚本不绑定任何内置账号：DEMO 的属主为执行本脚本的连接用户，口令由部署侧管理，
+-- 因此可重复用于 dev/prod 等不同凭证环境（docker 场景见 start-h2.sh 的 H2_PASSWORD）。
 
-CREATE SCHEMA IF NOT EXISTS DEMO AUTHORIZATION SA;
+CREATE SCHEMA IF NOT EXISTS DEMO;
 
 -- 便于脚本重复执行
 DROP VIEW IF EXISTS DEMO.V_OBJECT_TEST;
@@ -202,5 +204,3 @@ VALUES
     (NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
      NULL, NULL, NULL, NULL, NULL, NULL,
      NULL, NULL, NULL, NULL, NULL, NULL, NULL, '', NULL);
-
-ALTER USER SA SET PASSWORD 'easyshell@2026';

@@ -716,24 +716,40 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 读取库中现存、且未由检查页签单独承载的 CHECK 约束，拼成选项面板的原始约束文本。
+     * 读取库中现存的选项面板表级约束，拼成原始约束文本快照。
+     *
+     * <p>选项面板在设计页加载时来自 {@link H2ColumnDefinitionParser#baseTableConstraints(String)}，
+     * 其中包含 UNIQUE 等具名约束；原始快照必须与之一致，否则未改动的 UNIQUE 会被判为新增，
+     * 生成器重复 ADD 触发 "Constraint already exists"（H2 为约束自动命名如 CONSTRAINT_35）。</p>
      */
     private String tableConstraints(String schema, String tableName, String targetConstraints) {
         if (StringUtil.isBlank(targetConstraints)) {
             return null;
         }
-        // 只认界面目标文本里出现的约束名，避免把列级 CHECK 当成选项面板的表级约束重复 DROP。
-        List<H2Check> checks = H2ColumnDefinitionParser.checks(this.showCreate(schema, tableName));
-        if (checks == null || checks.isEmpty()) {
+        String createSql = this.showCreate(schema, tableName);
+        if (StringUtil.isBlank(createSql)) {
             return null;
         }
+        List<String> original = new ArrayList<>();
+        // 设计页选项面板的加载源即 baseTableConstraints，原始快照必须同源，
+        // 才能保证「未改动的 UNIQUE 约束」在快照与目标中逐字一致，不产生 DROP/ADD。
+        String base = H2ColumnDefinitionParser.baseTableConstraints(createSql);
+        if (StringUtil.isNotBlank(base)) {
+            original.add(base.trim());
+        }
+        // 兼容「CHECK 约束直接写在选项面板」的场景：只回填目标文本里出现的 CHECK，
+        // 避免把检查页签或列级 CHECK 当成表级约束重复 DROP。
         String upperTarget = targetConstraints.toUpperCase(Locale.ROOT);
-        return checks.stream()
-                .filter(check -> check != null && StringUtil.isNotBlank(check.getName())
-                        && StringUtil.isNotBlank(check.getClause())
-                        && upperTarget.contains(check.getName().toUpperCase(Locale.ROOT)))
-                .map(check -> "CONSTRAINT " + check.getName() + " CHECK (" + check.getClause() + ")")
-                .collect(Collectors.joining(",\n"));
+        List<H2Check> checks = H2ColumnDefinitionParser.checks(createSql);
+        if (checks != null && !checks.isEmpty()) {
+            original.addAll(checks.stream()
+                    .filter(check -> check != null && StringUtil.isNotBlank(check.getName())
+                            && StringUtil.isNotBlank(check.getClause())
+                            && upperTarget.contains(check.getName().toUpperCase(Locale.ROOT)))
+                    .map(check -> "CONSTRAINT " + check.getName() + " CHECK (" + check.getClause() + ")")
+                    .toList());
+        }
+        return original.isEmpty() ? null : String.join(",\n", original);
     }
 
     /**

@@ -19,6 +19,7 @@ import cn.oyzh.easyshell.h2.object.H2Schema;
 import cn.oyzh.easyshell.h2.object.H2Sequence;
 import cn.oyzh.easyshell.h2.object.H2Table;
 import cn.oyzh.easyshell.h2.object.H2View;
+import cn.oyzh.easyshell.db.query.ShellQueryTarget;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.llm.LLMTabCapability;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
@@ -43,6 +44,7 @@ import cn.oyzh.easyshell.trees.h2.terminal.ShellH2TerminalTreeItem;
 import cn.oyzh.easyshell.trees.h2.view.ShellH2ViewTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBViewsTreeItem;
 import cn.oyzh.easyshell.util.ShellClientUtil;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.sequence.DBSequence;
 import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.db.view.DBView;
@@ -883,6 +885,55 @@ public class ShellH2ArchitectureTest {
                 assertEquals(0, queryGroup.unfilteredChildrenSize());
                 assertSame(queryGroup, schema.unfilteredChildren().get(7));
             });
+        } finally {
+            client.close();
+            Files.walk(directory).sorted(java.util.Comparator.reverseOrder())
+                    .forEach(path -> path.toFile().delete());
+        }
+    }
+
+    /**
+     * 模式节点必须能构建查询页目标。
+     * <p>
+     * H2 查询分组挂在模式节点下，新增/打开查询事件携带的是 {@link ShellH2SchemaTreeItem}；
+     * 该类不是 {@link ShellH2RootTreeItem} 的子类，若查询目标工厂只识别根节点会返回
+     * {@code null}，导致新建查询在 ShellDBQueryMainTabController#init 处 NPE。
+     */
+    @Test
+    public void testQueryTargetBuildsFromSchemaTreeItem() throws Throwable {
+        Path directory = Files.createTempDirectory("easyshell-h2-query-target-");
+        Path file = directory.resolve("target");
+        ShellConnect connect = new ShellConnect();
+        connect.setId("h2-query-target-test");
+        connect.setName("target");
+        connect.setType(ShellPrototype.H2);
+        connect.setOsType(ShellPrototype.H2);
+        connect.setHost(file.toString());
+        connect.setConnectTimeOut(5);
+        connect.setEnvironment("urlMode=file\nschema=PUBLIC\ncreateIfMissing=true\n");
+        ShellH2Client client = new ShellH2Client(connect);
+        client.start();
+        try {
+            CountDownLatch startup = new CountDownLatch(1);
+            try {
+                Platform.startup(startup::countDown);
+            } catch (IllegalStateException ex) {
+                startup.countDown();
+            }
+            assertTrue(startup.await(10, TimeUnit.SECONDS));
+            AtomicReference<ShellQueryTarget> target = new AtomicReference<>();
+            this.onFx(() -> {
+                ShellH2TreeView treeView = new ShellH2TreeView();
+                treeView.setClient(client);
+                ShellH2RootTreeItem root = treeView.root();
+                root.loadChild();
+                ShellH2SchemaTreeItem schema = root.schemaGroup("PUBLIC");
+                assertNotNull(schema);
+                // 复现新增/打开查询事件的入参：模式节点而非根节点
+                target.set(cn.oyzh.easyshell.db.query.ShellQueryTargets.of(schema));
+            });
+            assertNotNull("H2 模式节点应能构建查询页目标，否则新建查询 NPE", target.get());
+            assertEquals(DBDialect.H2, target.get().getDialect());
         } finally {
             client.close();
             Files.walk(directory).sorted(java.util.Comparator.reverseOrder())

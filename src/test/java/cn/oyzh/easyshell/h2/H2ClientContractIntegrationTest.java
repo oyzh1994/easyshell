@@ -1,6 +1,8 @@
 package cn.oyzh.easyshell.h2;
 
 import cn.oyzh.easyshell.h2.object.H2Schema;
+import cn.oyzh.easyshell.h2.object.H2ColumnDefinitionParser;
+import cn.oyzh.easyshell.h2.generator.table.H2TableAlertSqlGenerator;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.h2.object.H2Check;
 import cn.oyzh.easyshell.h2.object.H2Column;
@@ -29,6 +31,7 @@ import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBTableSelectParam;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBViewCreateParam;
@@ -449,6 +452,91 @@ public class H2ClientContractIntegrationTest {
         client.dropViewIfExists(client.view(null, SCHEMA, "CONTRACT_NARROW_VIEW_A"));
         client.dropTable(client.table(null, SCHEMA, tableB));
         client.dropTable(client.table(null, SCHEMA, tableA));
+    }
+
+    /**
+     * 修改带自动命名 UNIQUE 约束的表不应重复 ADD 约束。
+     *
+     * <p>复现线上堆栈：选项面板由 baseTableConstraints 回填的
+     * {@code CONSTRAINT "CONSTRAINT_35" UNIQUE ...}，保存时被快照逻辑判为新增，
+     * 生成器重复 ADD 抛 Constraint already exists。此处走真实 client.alertTable。</p>
+     */
+    @Test
+    public void alterTableWithAutoNamedUniqueDoesNotDuplicateConstraint() {
+        String tableName = "CONTRACT_UNIQUE_ALTER";
+        client.executeSqlSimple(null, SCHEMA, "CREATE TABLE " + SCHEMA + "." + tableName
+                + " (ID INTEGER NOT NULL PRIMARY KEY, CODE VARCHAR(50) NOT NULL,"
+                + " NAME VARCHAR(50), CONSTRAINT \"CONSTRAINT_35\" UNIQUE NULLS DISTINCT (CODE))");
+        try {
+            String createSql = client.showCreate(SCHEMA, tableName);
+            String constraints = H2ColumnDefinitionParser.baseTableConstraints(createSql);
+            assertTrue("回读应含自动命名的 UNIQUE 约束: " + createSql,
+                    constraints != null && constraints.toUpperCase(Locale.ROOT).contains("CONSTRAINT_35"));
+
+            // 模拟设计页：目标表携带选项面板原始文本，仅改一个字段长度
+            H2Table target = new H2Table(tableName);
+            target.setSchema(SCHEMA);
+            target.setOriginalName(tableName);
+            target.setConstraints(constraints);
+            List<H2Column> columns = new ArrayList<>(client.<H2Column>selectColumns(
+                    new DBColumnSelectParam(null, SCHEMA, tableName)));
+            for (H2Column column : columns) {
+                if ("NAME".equalsIgnoreCase(column.getName())) {
+                    column.setSize(80);
+                }
+            }
+            DBTableAlertParam<H2Table> param = new DBTableAlertParam<>(target);
+            param.setTable(target);
+            param.setTableName(tableName);
+            param.setColumns(DBColumns.of(columns));
+
+            // 生成器不应再输出重复的 ADD CONSTRAINT
+            String sql = H2TableAlertSqlGenerator.generateSqlSingle(param);
+            assertFalse("未改动约束却生成 ADD CONSTRAINT: " + sql,
+                    sql.toUpperCase(Locale.ROOT).contains("ADD CONSTRAINT"));
+            // client 侧会重建原始快照，随后真实执行不得抛 Constraint already exists
+            client.alertTable(param);
+
+            String after = client.showCreate(SCHEMA, tableName);
+            assertTrue("改表后 UNIQUE 约束应仍在: " + after,
+                    after.toUpperCase(Locale.ROOT).contains("CONSTRAINT_35"));
+        } finally {
+            client.dropTable(client.table(null, SCHEMA, tableName));
+        }
+    }
+
+    /**
+     * 删除选项面板里的具名 UNIQUE 约束应生成 DROP CONSTRAINT（含带引号的自动命名）。
+     */
+    @Test
+    public void removeAutoNamedUniqueGeneratesDropWithQuotedName() {
+        String tableName = "CONTRACT_UNIQUE_DROP";
+        client.executeSqlSimple(null, SCHEMA, "CREATE TABLE " + SCHEMA + "." + tableName
+                + " (ID INTEGER NOT NULL PRIMARY KEY, CODE VARCHAR(50) NOT NULL,"
+                + " CONSTRAINT \"CONSTRAINT_77\" UNIQUE NULLS DISTINCT (CODE))");
+        try {
+            String createSql = client.showCreate(SCHEMA, tableName);
+            String original = H2ColumnDefinitionParser.baseTableConstraints(createSql);
+            assertTrue("回读应含 UNIQUE 约束: " + createSql,
+                    original != null && original.toUpperCase(Locale.ROOT).contains("CONSTRAINT_77"));
+
+            H2Table source = new H2Table(tableName);
+            source.setName(tableName);
+            source.setOriginalName(tableName);
+            source.setSchema(SCHEMA);
+            source.originalData().put("constraints", original);
+            // 目标清空约束文本 → 应 DROP 原约束
+            DBTableAlertParam<H2Table> param = new DBTableAlertParam<>(source);
+            param.setTable(source);
+            param.setTableName(tableName);
+            param.setColumns(DBColumns.of(new ArrayList<>()));
+
+            String sql = H2TableAlertSqlGenerator.generateSqlSingle(param);
+            assertTrue("删除约束应生成 DROP CONSTRAINT: " + sql,
+                    sql.toUpperCase(Locale.ROOT).contains("DROP CONSTRAINT \"CONSTRAINT_77\""));
+        } finally {
+            client.dropTable(client.table(null, SCHEMA, tableName));
+        }
     }
 
     /**

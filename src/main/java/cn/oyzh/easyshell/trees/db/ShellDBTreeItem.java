@@ -1247,11 +1247,16 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
     public void alterTableDesign(String originalName, DBTableAlertParam<?> param) {
         DBDialect dialect = this.getDialect();
         if (dialect == DBDialect.H2) {
-            this.dropChangedIndexes(param.getIndexes());
-            this.dropChangedTriggers(param.getTriggers());
+            // H2 索引/触发器由 H2TableAlertSqlGenerator 在 alterTable 的同一批次内处理：
+            // DROP 在改字段前、CREATE 在表改名后，并统一限定模式与最终表名。
+            // 旧实现在此处单独 drop/create，与生成器重复执行（新建索引会 Index already exists，
+            // 定义残留旧表名会 Table not found），故整段停用，改由生成器统一负责。
+            // this.dropChangedIndexes(param.getIndexes());
+            // this.dropChangedTriggers(param.getTriggers());
+            // this.alterTable(param);
+            // this.createChangedIndexes(param.getIndexes(), originalName, param.tableName());
+            // this.createChangedTriggers(param.getTriggers(), originalName, param.tableName());
             this.alterTable(param);
-            this.createChangedIndexes(param.getIndexes(), originalName, param.tableName());
-            this.createChangedTriggers(param.getTriggers(), originalName, param.tableName());
         } else if (dialect == DBDialect.SQLITE) {
             // SQLite 重建表时会按库中现有定义重建索引/触发器；若保存后再单独 CREATE 设计页
             // 认为「已变更」的索引，就会与重建出的同名索引冲突（index xxx already exists）。

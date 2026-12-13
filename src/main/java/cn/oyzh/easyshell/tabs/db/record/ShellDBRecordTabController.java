@@ -163,7 +163,16 @@ public class ShellDBRecordTabController extends RichTabController {
         this.discard.setVisible(editable);
         this.discard.setManaged(editable);
         this.reload();
-        if (editable && this.changeListener == null) {
+        this.initChangeListener(target);
+    }
+
+    /**
+     * 注册记录变更监听器：单元格变更后启用「应用」按钮，Ctrl+S 也走同一启用判断。
+     *
+     * @param target 记录页目标
+     */
+    private void initChangeListener(ShellRecordTarget target) {
+        if (target != null && target.editable() && this.changeListener == null) {
             // 键值必须和记录属性（XxxRecordProperty#setChanged）查询的键一致：
             // 那里用的是「库/模式名:表名」，多拼 :table/:view 后缀就查不到监听器，
             // 单元格改完 apply 一直是禁用状态（Ctrl+S 也被 apply 的启用判断挡住）。
