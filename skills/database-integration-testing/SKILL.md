@@ -558,6 +558,44 @@ SMB 二进制大小 `binary.length + 1`（报期望=1285 实际=1284）。恢复
 文件协议当前无独立终端 pane / handler，矩阵直接覆盖真实 client API，不伪造终端冒烟；
 UI 层测面板背后可无头驱动的工具/枚举/DTO，规避 FXML+MessageBox 弹窗。
 
+## 终端真服务与 UI 业务矩阵 (2026-12-13)
+
+`qa/term` 原有 `TerminalProtocolMatrixTest` 走协议适配层（ssh/telnet/rlogin/rsh/serial/mosh
+× 10 场景，68 PASS / 0 FAIL / 34 SKIP，SKIP 为协议能力不支持）。本轮新增两层：
+
+- `qa/term/TerminalRealMatrixTest`：产品 `ShellSSHClient` **真实连接**本地 docker SSH
+  （`qa-sftp` 127.0.0.1:2222 root/123456，可用 `-Dterm.ssh.host/user/password` 覆盖）。
+  11 场景覆盖连接元数据、认证失败、exec 字节透明（CRLF/LF + NUL 逐字节，Base64 包裹）、
+  UTF-8/中文/emoji、大输出（seq 1 2000 不丢行）、非 0 退出保留输出、TERM 协商
+  （exec=dumb / pty=xterm-256color）、OSC 7 工作目录上报、pty resize（stty size 反映
+  132×43）、提示符 + bracketed paste（`?2004h`）、reconnect。经典案例取自 xterm ctlseqs、
+  OpenSSH regress（connect/exit-status/rekey/envpass）、libssh2 `test_read.c`、
+  tmux regress（尺寸/UTF-8）。
+  **认证失败场景必须注入 `client.setVerifyFailureCallback(c -> null)`**：产品默认
+  `verifyFailureCallback = ShellSSHUtil::onVerifyFailure`，错误密码时走
+  `FXUtil.runWait(ShellViewFactory.sshAuth(...))` 弹模态认证窗并同步等待，会阻塞无头流程
+  （启动 toolkit 后曾挂住十几分钟）。测试统一用 `client()` 工厂禁用弹窗，让认证失败立即抛异常。
+- `qa/term/TerminalUiBusinessMatrixTest`：对标 `NoSqlUiBusinessMatrixTest`，测终端面板背后
+  可无头驱动的纯逻辑（9 场景）：终端协议判定、配置默认值（termType=xterm-256color、
+  charset=utf-8、connect/execute/session 超时下限）、OSC7/OSC9 BEL/ST 解析与分片/异常恢复、
+  提示符工作目录回退、POSIX/CMD/PowerShell 命令引用、PATH 注入各 shell 与危险字符回退、
+  服务端信息解析、心跳/OSC 开关 DTO。
+
+坑（已修正归因）：真服务矩阵**不要**在 `@BeforeClass` 调 `JavaFxToolkitSupport.ensureStarted()`——
+纯 SSH 会话不构造 FX 控件。之前误判为"toolkit 非守护线程拖住 JVM"，实际挂住根因是
+**错误密码触发认证弹窗**（`onVerifyFailure` → `FXUtil.runWait` 模态窗口同步等待）；
+启动 toolkit 只是让弹窗真正弹出来、暴露了阻塞。禁用 verifyFailureCallback 后即恢复正常，
+`ShellClientChecker` 心跳的 `Toolkit not initialized` 也是无害日志。pty resize 的
+`setPtySize` 有防抖，断言前需 sleep ~600ms。产品语义（反向验证时确认，勿当 bug）：
+Windows 盘符路径统一规范化为 `/C:/...`；`ShellExecCommandResolver` 单引号会被安全双写，
+只有 NUL/CR/LF 才触发整条 PATH 注入回退；纯文本无提示符时 `resolveWorkerDir` 返回 null。
+
+联合 `mvn -o -Dtest=TerminalRealMatrixTest,TerminalUiBusinessMatrixTest test`
+= 20 tests / 0 FAIL（12 秒稳定退出）。**不要**把 `TerminalProtocolMatrixTest` 加进联合命令：
+它 `@BeforeClass` 启动 FX toolkit，非守护线程会让 JVM 在测试结束后不退出（`mvn test` 挂住），
+该矩阵单独运行即可（68 PASS / 34 SKIP）。反向验证两处精确失败：UI 超时默认 `5→999`（期望=999 实际=5）、
+真服务 CRLF 回读追加 `-X`（期望=QQ0KQgpDLVg= 实际=QQ0KQgpD）；恢复后全绿。本轮未发现产品缺陷。
+
 ## Completion evidence
 
 Report:

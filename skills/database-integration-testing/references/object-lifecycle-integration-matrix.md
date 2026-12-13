@@ -1309,3 +1309,38 @@ redis-value→WRONG-VALUE，均精确失败；恢复后五类联合 33 tests / 0
 篡改 ACL 权限位 `31→999`、Mongo 类型 `objectid→WRONG-TYPE`，
 两场景精确失败并显示 `期望=999 实际=31` / `期望=WRONG-TYPE 实际=objectid`，
 恢复后 13 PASS 全绿。本批未发现产品缺陷，UI 业务逻辑均正确实现。
+
+## §30 终端真服务与 UI 业务矩阵 (2026-12-13)
+
+`qa/term` 原有 `TerminalProtocolMatrixTest` 为协议适配层逻辑校验，6 协议 × 10 场景
+= 68 PASS / 0 FAIL / 34 SKIP（SKIP 为协议能力不支持，显式记录）。本轮新增真服务与 UI 两层：
+
+| 矩阵 | 端点/范围 | 场景 | 结果 | 要点 |
+|---|---|---|---|---|
+| `TerminalRealMatrixTest` | docker SSH `qa-sftp` 127.0.0.1:2222 root/123456 | conn、auth-failure、exec-bytes、exec-utf8、exec-large、exec-exit、term-negotiate、osc-workdir、resize、prompt-paste、reconnect | 11 PASS / 0 FAIL / 0 SKIP | 真实 ShellSSHClient exec+pty；`-Dterm.ssh.host/user/password` 可覆盖 |
+| `TerminalUiBusinessMatrixTest` | 纯逻辑无端点 | term-protocol、term-config、osc-cwd、osc-recovery、prompt-workdir、command-quote、path-injection、server-info、term-connect-config | 9 PASS / 0 FAIL / 0 SKIP | 对标 NoSqlUiBusinessMatrixTest；面板背后工具/DTO/解析器 |
+
+经典案例口径：xterm ctlseqs 的 OSC 7/9 与 BEL/ST 终止、esctest 的异常序列恢复、
+OpenSSH regress 的 connect/exit-status/rekey/envpass、libssh2 `test_read.c` 大块分块读取、
+tmux regress 的 SIGWINCH 尺寸与 UTF-8 宽字符、主流 shell 提示符形态。
+
+关键坑：
+
+- **认证失败必须禁弹窗**：测试客户端统一 `client.setVerifyFailureCallback(c -> null)`。
+  产品默认 `verifyFailureCallback = ShellSSHUtil::onVerifyFailure`，错误密码时
+  `FXUtil.runWait(ShellViewFactory.sshAuth(...))` 弹模态认证窗同步等待，阻塞无头流程；
+  之前挂住十几分钟被误判为"toolkit 非守护线程"，真相是认证弹窗——启动 toolkit 只是让
+  弹窗能真正弹出、暴露了阻塞。禁用回调后错误密码立即抛异常，12 秒稳定退出。
+  真服务矩阵也不在 `@BeforeClass` 启动 toolkit（纯 SSH 会话无 FX 控件），心跳
+  `Toolkit not initialized` 日志无害。
+- `setPtySize` 有防抖，resize 断言前 sleep ~600ms，远端 `stty size` 才反映新尺寸。
+- 产品语义（反向验证确认，非 bug）：Windows 路径统一 `/C:/...`；PATH 注入中单引号安全双写、
+  仅 NUL/CR/LF 触发回退；无提示符纯文本 `resolveWorkerDir` 返回 null。
+
+联合命令：
+`mvn -o -Dtest=TerminalRealMatrixTest,TerminalUiBusinessMatrixTest test`
+= **20 tests / 0 FAIL**（12 秒稳定退出）。`TerminalProtocolMatrixTest` 单跑即可，
+勿加入联合命令——它启动 FX toolkit，非守护线程会让 JVM 测试后不退出。
+反向验证两处精确失败：UI 超时默认 `5→999`（期望=999 实际=5）、
+真服务 CRLF 回读追加 `-X`（Base64 期望=QQ0KQgpDLVg= 实际=QQ0KQgpD），恢复后全绿。
+本轮未发现产品缺陷。
