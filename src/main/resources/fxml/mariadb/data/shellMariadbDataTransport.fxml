@@ -21,8 +21,8 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
-<?import cn.oyzh.fx.db.data.ui.DBDataDumpTypeComboBox?>
 <?import cn.oyzh.fx.db.data.ui.DBDataTransportNameListView?>
+<?import cn.oyzh.fx.db.data.ui.DBDataDumpTypeComboBox?>
 <FXVBox xmlns:fx="http://javafx.com/fxml/1"
         fx:controller="cn.oyzh.easyshell.controller.mariadb.data.ShellMariadbDataTransportController" realWidth="800"
         realHeight="600">

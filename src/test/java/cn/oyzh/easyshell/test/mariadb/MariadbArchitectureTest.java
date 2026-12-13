@@ -22,6 +22,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -127,6 +128,50 @@ public class MariadbArchitectureTest {
                         Files.exists(resourceRootFor(resource)));
             }
         }
+    }
+
+    /**
+     * MariaDB 的 FXML 布局以 MySQL 为基准逐字对齐（仅方言命名允许不同）。
+     * <p>
+     * 设计页主体已共用 tabs/db 下的通用页面，两侧仅保留各自的事件设计页与信息页等
+     * 方言资源。这里把方言名规范化后比对全文，防止 import 顺序、属性顺序、缩进等
+     * 无意义漂移造成视觉差异。若后续出现真实方言差异，须先在本测试说明原因再放宽断言。
+     * </p>
+     */
+    @Test
+    public void mariadbFxmlMirrorsMysqlLayout() throws Exception {
+        Path resourceRoot = Paths.get("src/main/resources");
+        List<Path> mariadbFxml;
+        try (Stream<Path> stream = Files.walk(resourceRoot)) {
+            mariadbFxml = stream.filter(Files::isRegularFile)
+                    .filter(path -> path.toString().endsWith(".fxml"))
+                    .filter(path -> path.toString().contains("/mariadb/"))
+                    .toList();
+        }
+        assertTrue("未找到 MariaDB FXML 资源", mariadbFxml.size() >= 30);
+        int pairs = 0;
+        for (Path path : mariadbFxml) {
+            Path mysqlPath = Paths.get(normalizeDialect(path.toString()));
+            assertTrue("MariaDB FXML 缺少 MySQL 对应页: " + path, Files.exists(mysqlPath));
+            pairs++;
+            assertEquals("MariaDB FXML 应与 MySQL 布局逐字一致（仅方言名不同）: " + path,
+                    normalizeDialect(Files.readString(mysqlPath)),
+                    normalizeDialect(Files.readString(path)));
+        }
+        assertTrue("应比对到足量的 MySQL/MariaDB FXML 对", pairs >= 30);
+    }
+
+    /**
+     * 把 MariaDB 命名规范化成 MySQL，便于逐字比对两侧共享布局。
+     *
+     * @param value 原始文本或路径
+     * @return 规范化后的文本
+     */
+    private String normalizeDialect(String value) {
+        return value.replace("MariaDB", "MySQL")
+                .replace("MARIADB", "MYSQL")
+                .replace("Mariadb", "Mysql")
+                .replace("mariadb", "mysql");
     }
 
     /**

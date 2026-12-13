@@ -38,7 +38,7 @@
                         <Insets left="30" top="10"/>
                     </VBox.margin>
                 </InfoLabel>
-                <ShellDBEditor dialect="MARIADB" lineNumbersEnabled="false" editable="false" fx:id="definition"
+                <ShellDBEditor lineNumbersEnabled="false" dialect="MARIADB" editable="false" fx:id="definition"
                                realHeight="180" flexWidth="100% - 180">
                     <VBox.margin>
                         <Insets left="30" top="5"/>
