@@ -1700,3 +1700,52 @@ DamengTemporalTypeBridgeIntegrationTest 3、DamengAutoIncrementAlterIntegrationT
 
 本轮为排查与结论落档，未修改这些方言的产品代码、未新增矩阵；达梦修复（§35）照常提交。
 后续如需覆盖 Oracle/MySQL，须按各库语义单独设计防丢失方案并补真库矩阵。
+
+## §38 DB2 函数重载后返回值丢失（2026-12-13）
+
+### 现象与真库事实
+
+用户截图：db2-docker 的 `DEMO.func1` 重载函数列表后打开设计页，「返回值」页签为空；
+保存报缺返回值，手工填好返回值后保存成功，再重载列表又变空。
+
+DB2 LUW 11.5.8 目录实测（`SYSCAT.ROUTINEPARMS`，`SPECIFICNAME=SQL261210092908720`）：
+
+| ORDINAL | ROWTYPE | PARMNAME | TYPENAME | 含义 |
+| --- | --- | --- | --- | --- |
+| 0 | C | - | BIGINT | 标量函数返回值 |
+| 1 | P | a | INTEGER | 输入参数 |
+| 2 | P | b | INTEGER | 输入参数 |
+| 3 | P | c | VARCHAR | 输入参数 |
+
+表函数 `EXPLAIN_GET_MSGS` 的列是 `ROWTYPE='R'`，过程没有 ORDINAL=0 返回行。
+
+### 根因链路
+
+1. 设计页 `ShellFunctionTarget#designSelectFunction` 走 `client.functionParam(...)`，
+   该入口固定 `setFull(true)`，会重新调用 `listRoutineParam` 读取例程参数。
+2. `ShellDb2Client#listRoutineParam` 的 SQL 硬编码 `P.ORDINAL > 0`，把返回值行过滤掉。
+3. `Db2Function#setParams` 以 `position=0 && mode=OUT` 识别返回值并写入 `returnParam`；
+   没有这一行，设计页「返回值」必然为空。
+4. `ShellDb2Client#alertFunction` 的「缺返回值时回读原对象」兜底走同一查询，也拿不到值，
+   最终抛 `Db2 function return type is required`；用户手工填值后 DDL 本身可正常保存。
+
+### 修复
+
+`src/main/java/cn/oyzh/easyshell/db2/ShellDb2Client.java`：
+
+- 参数查询改读 `P.ROWTYPE` 并放宽到 `P.ORDINAL >= 0`；
+- 仅对函数保留 `ORDINAL=0 && ROWTYPE='C'` 的标量返回值行，映射为 `position=0` + `OUT`；
+- 表函数的 `ROWTYPE='R'` 行与过程的 ORDINAL=0 行继续排除，入参方向仍按原逻辑读取。
+
+### 矩阵 `RoutineLiveMatrixTest#db2RoutineScenarios`（11 PASS）
+
+新增场景 `function-return-readback`：通过设计页同款 full 查询重载刚创建的 DB2 函数，
+断言 `returnParam` 非空且类型为 `INTEGER`，并用回读对象直接生成 alter SQL，
+断言其中包含 `RETURNS INTEGER`（即保存路径不再报错）。
+
+`TOTAL: 11 PASS, 0 FAIL, 0 SKIP`（原 10 个 DB2 场景 + 新增 1 个）。
+
+### 反向验证
+
+临时把 SQL 条件还原成 `P.ORDINAL > 0` 后重跑，`function-return-readback` 精确失败：
+`DB2 函数重载后返回值丢失`；恢复 `>= 0` 后再次 `TOTAL: 11 PASS, 0 FAIL, 0 SKIP`。

@@ -97,6 +97,16 @@ only through direct JDBC. Treat a skipped live test as unverified.
   makes the call look successful while doing nothing. When the dialect genuinely cannot
   support the capability, override and throw a clear exception instead of inheriting the
   silent no-op.
+- A function design page reloads with `functionParam(...)` (`setFull(true)`), so the
+  routine-parameter reader must expose the dialect's return-value row, not only input
+  parameters. DB2 LUW stores a scalar function's return value in `SYSCAT.ROUTINEPARMS`
+  as `ORDINAL=0` / `ROWTYPE='C'`; filtering `ORDINAL > 0` drops it, the 返回值 tab then
+  looks empty and `alertFunction` fails with “Db2 function return type is required”
+  even though the stored DDL is valid. Map that row to `position=0` + `OUT` so
+  `Db2Function#setParams` fills `returnParam`; keep table-function row-type rows
+  (`ROWTYPE='R'`) and procedure `ORDINAL=0` rows excluded. Before calling the fix
+  complete, assert the reloaded object carries the return type and regenerates a
+  `RETURNS <type>` clause.
 - A contract template that accepts a name must resolve the real object before delegating,
   never pass a freshly built base object (`new DBViewBase()`). Dialects cast the argument
   to their own subtype in `dropView` / record-binding paths, so a base instance fails with

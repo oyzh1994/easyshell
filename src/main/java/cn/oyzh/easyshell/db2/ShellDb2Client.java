@@ -4399,6 +4399,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             String sql = """
                     SELECT
                         P.ORDINAL AS POSITION,
+                        P.ROWTYPE AS PARAM_ROWTYPE,
                         P.TYPENAME AS DATA_TYPE,
                         P.LENGTH AS DATA_SIZE,
                         P.SCALE AS DIGITS,
@@ -4424,7 +4425,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                     AND
                         P.SPECIFICNAME = ?
                     AND
-                        P.ORDINAL > 0
+                        P.ORDINAL >= 0
                     ORDER BY
                         P.ORDINAL
                     """;
@@ -4441,14 +4442,23 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             // 执行SQL查询并获取结果集
             ResultSet resultSet = statement.executeQuery();
             while (resultSet.next()) {
+                int position = resultSet.getInt("POSITION");
+                String rowType = resultSet.getString("PARAM_ROWTYPE");
+                // DB2 把标量函数的返回值存成 ORDINAL=0 / ROWTYPE='C' 的一行，
+                // 设计页需要它来回填 RETURNS；表函数 ORDINAL=0 的其它行只是行类型描述，
+                // 过程则根本没有返回行，均不能当成入参或返回值。
+                if (position == 0 && !(function && "C".equalsIgnoreCase(rowType))) {
+                    continue;
+                }
                 Db2RoutineParam param = new Db2RoutineParam();
                 param.setValue(resultSet.getString("DEFAULT_VALUE"));
                 param.setSize(resultSet.getInt("DATA_SIZE"));
                 param.setDigits(resultSet.getInt("DIGITS"));
-                param.setPosition(resultSet.getInt("POSITION"));
+                param.setPosition(position);
                 param.setType(resultSet.getString("DATA_TYPE"));
                 param.setName(resultSet.getString("PARAMETER_NAME"));
-                param.setMode(modes.getOrDefault(param.getPosition(), "IN"));
+                // Db2Function#setParams 以 position=0 + OUT 识别返回值参数。
+                param.setMode(position == 0 ? "OUT" : modes.getOrDefault(position, "IN"));
                 param.setCharset(resultSet.getString("CHARACTER_SET_NAME"));
                 params.add(param);
             }

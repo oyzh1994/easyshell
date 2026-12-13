@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.qa.component;
 
 import cn.oyzh.easyshell.db2.ShellDb2Client;
+import cn.oyzh.easyshell.db2.generator.function.Db2FunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.db2.object.Db2Function;
 import cn.oyzh.easyshell.db2.object.Db2Procedure;
 import cn.oyzh.easyshell.db2.object.Db2RoutineParam;
@@ -322,6 +323,26 @@ public class RoutineLiveMatrixTest {
                 client.createFunction(param);
                 assertNotNull("DB2 新建函数未回读", findFunction(client, database, schema, FUNC));
                 ScenarioAssert.equals(11L, callDb2Function(d, schema, FUNC), "DB2 函数调用返回值不正确");
+            } catch (Throwable ex) {
+                throw rethrow(ex);
+            }
+        });
+
+        ScenarioAssert.check(d, matrix, "function-return-readback", "DB2 重载函数列表后回读返回值类型", () -> {
+            try {
+                // 设计页走 client.functionParam(...)，该入口固定 setFull(true)，会重新读取例程参数。
+                DBFunction loaded = client.selectFunction(client.functionParam(database, schema, FUNC));
+                assertNotNull("DB2 函数重载后未回读", loaded);
+                Db2RoutineParam returnParam = ((Db2Function) loaded).getReturnParam();
+                assertNotNull("DB2 函数重载后返回值丢失", returnParam);
+                ScenarioAssert.equals("INTEGER", returnParam.getType().toUpperCase(java.util.Locale.ROOT),
+                        "DB2 函数返回值类型回读不正确");
+                // 用回读对象直接生成修改 SQL，证明保存路径不再因缺返回值报错。
+                DBFunctionAlertParam<DBFunction> alert = new DBFunctionAlertParam<>(database, schema);
+                alert.setFunction(loaded);
+                String sql = Db2FunctionAlertSqlGenerator.generateSqlSingle(alert);
+                assertTrue("回读函数生成的修改SQL缺少 RETURNS INTEGER: " + sql,
+                        sql.toUpperCase(java.util.Locale.ROOT).contains("RETURNS INTEGER"));
             } catch (Throwable ex) {
                 throw rethrow(ex);
             }
