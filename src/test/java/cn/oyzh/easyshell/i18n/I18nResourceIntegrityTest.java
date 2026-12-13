@@ -118,6 +118,22 @@ public class I18nResourceIntegrityTest {
     }
 
     /**
+     * 上下文压缩提示 key 在所有语言均存在且能解析为文案。
+     */
+    @Test
+    public void contextCompactionNoticeKeysResolveInEveryLocale() throws IOException {
+        for (String locale : LOCALES) {
+            Properties properties = loadProperties("i18n_" + locale + ".properties");
+            for (String key : List.of("shell.llm.context.compacting", "shell.llm.context.compacted")) {
+                String value = properties.getProperty(key);
+                assertNotNull(locale + " missing " + key, value);
+                assertFalse(locale + " unresolved " + key, value.isBlank());
+                assertFalse(locale + " raw key " + key, value.equals(key));
+            }
+        }
+    }
+
+    /**
      * 执行Shell辅助类KeysExistInEvery区域设置处理
      *
      * @throws IOException 异常

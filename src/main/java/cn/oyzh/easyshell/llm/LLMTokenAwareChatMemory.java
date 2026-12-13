@@ -168,6 +168,13 @@ public final class LLMTokenAwareChatMemory implements ChatMemory {
 
         List<MessageUnit> units = units(body);
         int latestUserUnit = latestUserUnit(units);
+        int summaryUnit = -1;
+        for (int index = 0; index < units.size(); index++) {
+            if (units.get(index).containsSummary()) {
+                summaryUnit = index;
+                break;
+            }
+        }
         int maxBodyMessages = Math.max(1,
                 this.maxMessages - (systemMessage == null ? 0 : 1));
         long systemTokens = LLMTokenEstimator.estimate(systemMessage);
@@ -177,7 +184,7 @@ public final class LLMTokenAwareChatMemory implements ChatMemory {
         int retainedCount = 0;
         for (int i = units.size() - 1; i >= 0; i--) {
             MessageUnit unit = units.get(i);
-            boolean required = i == latestUserUnit;
+            boolean required = i == latestUserUnit || i == summaryUnit;
             boolean countFits = retainedCount + unit.messages.size() <= maxBodyMessages;
             boolean tokensFit = retainedTokens + unit.tokens <= bodyBudget;
             if (!required && (!countFits || !tokensFit)) {
@@ -291,6 +298,16 @@ public final class LLMTokenAwareChatMemory implements ChatMemory {
          */
         private boolean containsUser() {
             return this.messages.stream().anyMatch(UserMessage.class::isInstance);
+        }
+
+        /**
+         * 判断是否携带压缩摘要
+         *
+         * @return 是否满足条件
+         */
+        private boolean containsSummary() {
+            return this.messages.stream().anyMatch(
+                    cn.oyzh.easyshell.llm.context.LLMContextCompactor::hasSummary);
         }
     }
 

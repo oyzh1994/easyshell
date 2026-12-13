@@ -2,11 +2,13 @@ package cn.oyzh.easyshell.fx.llm;
 
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.llm.LLMAttachmentCache;
 import cn.oyzh.easyshell.llm.LLMMessage;
 import cn.oyzh.easyshell.llm.agent.LLMAgentTraceFormatter;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.fx.editor.incubator.EditorFormatType;
+import cn.oyzh.easyshell.util.ShellViewFactory;
 import cn.oyzh.fx.editor.incubator.EditorFold;
+import cn.oyzh.fx.editor.incubator.EditorFormatType;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.theme.ThemeManager;
 import cn.oyzh.fx.plus.theme.ThemeStyle;
@@ -18,15 +20,18 @@ import javafx.beans.value.ChangeListener;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
+import javafx.scene.Node;
 import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
-import javafx.scene.Node;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.OverrunStyle;
 import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.MouseButton;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
@@ -55,10 +60,21 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
 
     private final ImageView attachmentPreviewImage = new ImageView();
 
+    /** 当前正在预览的附件文件，点击预览图时据此打开原文件 */
+    private File attachmentPreviewFile;
+
     /** 延迟隐藏预览，允许鼠标从文件名移到弹层上 */
     private final PauseTransition attachmentHideDelay = new PauseTransition(Duration.millis(200));
 
     private final VBox bubbleStack = new VBox(4);
+
+    /** 承载“询问用户”内联卡片的容器 */
+    private final VBox askHost = new VBox();
+
+    /** 系统提示（如上下文压缩）居中展示的标签 */
+    private final Label systemLabel = new Label();
+
+    private LLMAskUserCard boundAskCard;
 
     private final LLMMessageView text = new LLMMessageView();
 
@@ -78,17 +94,29 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
      * 消息内容变更监听
      */
     private final ChangeListener<String> messageListener = (observable, oldValue, newValue) -> {
+        LLMMessage bound = this.boundMessage;
+        if (bound != null && bound.isSystem()) {
+            this.systemLabel.setText(newValue);
+            return;
+        }
         this.refreshText();
     };
 
     /** 展示原文变更监听：用户消息的正文/附件顺序需要立即重建行内流 */
-    private final ChangeListener<String> displayMessageListener =
-            (observable, oldValue, newValue) -> this.refreshDisplay(true);
+    private final ChangeListener<String> displayMessageListener = (observable, oldValue, newValue) -> {
+        if (this.boundMessage != null && this.boundMessage.isSystem()) {
+            return;
+        }
+        this.refreshDisplay(true);
+    };
 
     /**
      * 思考内容变更监听
      */
     private final ChangeListener<String> thinkingListener = (observable, oldValue, newValue) -> {
+        if (this.boundMessage != null && this.boundMessage.isSystem()) {
+            return;
+        }
         this.refreshText();
     };
 
@@ -96,6 +124,9 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
      * Agent 轨迹变更监听
      */
     private final ChangeListener<String> agentTraceListener = (observable, oldValue, newValue) -> {
+        if (this.boundMessage != null && this.boundMessage.isSystem()) {
+            return;
+        }
         this.refreshText();
     };
 
@@ -105,8 +136,12 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
      * 否则折叠会被 120ms 节流窗口和 markdown 结构完整判定反复推迟，
      * 观感上变成“等整段会话输出完才折叠”。用户展开/收起（true→false/true）同理即时响应。
      */
-    private final ChangeListener<Boolean> thinkingCollapsedListener =
-            (observable, oldValue, newValue) -> this.refreshTextNow();
+    private final ChangeListener<Boolean> thinkingCollapsedListener = (observable, oldValue, newValue) -> {
+        if (this.boundMessage != null && this.boundMessage.isSystem()) {
+            return;
+        }
+        this.refreshTextNow();
+    };
 
     /**
      * 构造LLMMessageCell实例
@@ -129,10 +164,14 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
 
         this.bubbleStack.getStyleClass().add("llm-bubble-stack");
         this.bubbleStack.setFillWidth(true);
+        // 气泡栈铺满整行宽度，消除右侧/左侧留白。用 hgrow 在布局阶段一次性分配宽度，
+        // 不引入 prefWidth 与 cell.width 的反向依赖（避免虚拟列表布局期反复重测导致跳动）。
+        HBox.setHgrow(this.bubbleStack, Priority.ALWAYS);
 
         this.bubble.getStyleClass().add("llm-bubble");
         this.bubble.setFillWidth(true);
-        this.bubble.maxWidthProperty().bind(this.row.widthProperty().multiply(0.78));
+        // 气泡宽度跟随铺满后的栈宽，铺满整个消息组件而非固定比例。
+        this.bubble.maxWidthProperty().bind(this.bubbleStack.widthProperty());
 
         this.text.getStyleClass().add("llm-bubble-text");
         this.text.setWrapText(true);
@@ -175,9 +214,32 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
         this.meta.getStyleClass().add("llm-meta");
         this.meta.setMaxWidth(Double.MAX_VALUE);
 
+        this.askHost.getStyleClass().add("llm-ask-host");
+        this.askHost.setFillWidth(true);
+        this.askHost.setMinWidth(0);
+        this.askHost.setVisible(false);
+        this.askHost.setManaged(false);
+
+        this.systemLabel.getStyleClass().add("llm-system-notice");
+        // 让提示条随 row 单行铺满：用 hgrow 由父容器在布局阶段一次性分配宽度。
+        // 早期版本把 prefWidth 绑定到 row.prefWidth，而 row.prefWidth 又依赖 cell.width，
+        // 虚拟列表布局时 cell.width 逐步确定，会反复触发本标签重算、列表重测高度、
+        // 强制滚到底，表现为打开会话时上下跳动。hgrow 不引入反向依赖，避免该抖动。
+        this.systemLabel.setMinWidth(0);
+        this.systemLabel.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(this.systemLabel, Priority.ALWAYS);
+        this.systemLabel.setAlignment(Pos.CENTER);
+        // 单行提示：锁定高度为 pref，避免虚拟列表布局期 cell.width 逐步确定时
+        // 文字被判定换行导致高度忽大忽小（配合强制滚底表现为打开会话上下跳动）。
+        this.systemLabel.setWrapText(false);
+        this.systemLabel.setMinHeight(Region.USE_PREF_SIZE);
+        this.systemLabel.setMaxHeight(Region.USE_PREF_SIZE);
+        this.systemLabel.setManaged(false);
+        this.systemLabel.setVisible(false);
+
         this.bubble.getChildren().addAll(this.text, this.attachments);
-        this.bubbleStack.getChildren().addAll(this.bubble, this.meta);
-        this.row.getChildren().add(this.bubbleStack);
+        this.bubbleStack.getChildren().addAll(this.bubble, this.askHost, this.meta);
+        this.row.getChildren().addAll(this.bubbleStack, this.systemLabel);
         this.setGraphic(this.row);
     }
 
@@ -221,18 +283,27 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
             this.attachments.getChildren().clear();
             this.attachments.setVisible(false);
             this.attachments.setManaged(false);
-            this.setGraphic(null);
-            return;
-        }
+        this.hideAskCard();
+        this.systemLabel.setManaged(false);
+        this.systemLabel.setVisible(false);
+        this.setGraphic(null);
+        return;
+    }
 
-        this.setGraphic(this.row);
-        // 虚拟列表复用单元格时，确保编辑器使用当前主题。
-        this.applyTheme();
+    this.setGraphic(this.row);
+    // 虚拟列表复用单元格时，恢复气泡布局并收起系统提示
+    this.bubbleStack.setManaged(true);
+    this.bubbleStack.setVisible(true);
+    this.systemLabel.setManaged(false);
+    this.systemLabel.setVisible(false);
+    // 虚拟列表复用单元格时，确保编辑器使用当前主题。
+    this.applyTheme();
         boolean user = item.isUser();
         boolean error = item.isError();
         this.row.setAlignment(user ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
 
-        this.row.getStyleClass().removeAll("llm-message-row-user", "llm-message-row-llm", "llm-message-row-error");
+        this.row.getStyleClass().removeAll("llm-message-row-user", "llm-message-row-llm",
+                "llm-message-row-error", "llm-message-row-system", "llm-message-row-ask");
         this.row.getStyleClass().add(error ? "llm-message-row-error"
                 : user ? "llm-message-row-user" : "llm-message-row-llm");
 
@@ -256,7 +327,24 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
         item.thinkingCollapsedProperty().addListener(this.thinkingCollapsedListener);
         this.boundMessage = item;
         this.text.setFoldStates(item.getThinkingFoldStates());
+
+        if (item.isSystem()) {
+            this.showSystemNotice(item);
+            return;
+        }
+
+        if (item.isAskUser()) {
+            this.showAskCard(item);
+            this.row.getStyleClass().removeAll("llm-message-row-user",
+                    "llm-message-row-llm", "llm-message-row-error",
+                    "llm-message-row-system");
+            this.row.getStyleClass().add("llm-message-row-ask");
+            this.meta.setText("");
+            return;
+        }
+
         this.refreshDisplay(true);
+        this.hideAskCard();
 
         String model = item.getModel();
         String prefix;
@@ -277,6 +365,9 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
     private void buildAttachmentPreview() {
         this.attachmentPreview.setAutoHide(true);
         this.attachmentPreview.setHideOnEscape(true);
+        // 弹层自动隐藏时不要吞掉鼠标事件：否则图片附件悬浮预览弹出后，
+        // 首次点击会被 Popup 消费，文件名上的打开处理器永远收不到点击。
+        this.attachmentPreview.setConsumeAutoHidingEvents(false);
         this.attachmentPreviewImage.setPreserveRatio(true);
         this.attachmentPreviewImage.setFitWidth(LLMAttachmentThumbnail.MAX_WIDTH);
         this.attachmentPreviewImage.setFitHeight(LLMAttachmentThumbnail.MAX_HEIGHT);
@@ -284,14 +375,25 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
         VBox card = new VBox(0);
         card.getStyleClass().add("llm-attachment-preview-card");
         card.getChildren().add(this.attachmentPreviewImage);
+        card.setCursor(Cursor.HAND);
         card.setOnMouseEntered(event -> this.attachmentHideDelay.stop());
         card.setOnMouseExited(event -> this.attachmentHideDelay.playFromStart());
+        // 点击预览图同样打开原文件，鼠标不必精确回到文件名上
+        card.setOnMousePressed(event -> {
+            if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 1) {
+                File previewed = this.attachmentPreviewFile;
+                this.hideAttachmentPreview();
+                if (previewed != null) {
+                    this.openAttachment(previewed);
+                }
+            }
+        });
         this.attachmentHideDelay.setOnFinished(event -> this.attachmentPreview.hide());
         this.attachmentPreview.getContent().add(card);
     }
 
     /**
-     * 创建消息气泡中的附件节点：与输入框一致的文档图标 + 可见序号 + 淡色高亮文件名。
+     * 创建消息气泡中的附件节点：可见序号 + 淡色高亮文件名。
      * 图片悬停弹出缩略图，点击用系统默认程序打开本地文件。
      *
      * @param file 附件文件
@@ -299,7 +401,7 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
      * @param seq  可见序号，大于 0 时显示 "n. " 前缀
      */
     private Node createAttachmentNode(File file, boolean user, int seq) {
-        String text = LLMAttachmentToken.ICON + LLMAttachmentToken.displayName(file.getName(), seq);
+        String text = LLMAttachmentToken.displayName(file.getName(), seq);
         Label name = new Label(text);
         name.getStyleClass().add("llm-bubble-attachment");
         name.getStyleClass().add(user ? "llm-bubble-attachment-user"
@@ -308,7 +410,12 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
         name.setMaxWidth(220);
         name.setTooltip(new Tooltip(file.getAbsolutePath()));
         name.setCursor(Cursor.HAND);
-        name.setOnMouseClicked(event -> this.openAttachment(file));
+        // 用 MOUSE_PRESSED + getButton 判断，避免 CLICKED 阶段按钮状态或父级事件消费导致漏开。
+        name.setOnMousePressed(event -> {
+            if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 1) {
+                this.openAttachment(file);
+            }
+        });
         if (LLMAttachmentThumbnail.isImage(file)) {
             name.setOnMouseEntered(event -> {
                 this.attachmentHideDelay.stop();
@@ -320,18 +427,30 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
     }
 
     /**
-     * 用系统默认程序打开消息附件的本地文件。
+     * 在应用内查看消息附件的本地文件。
+     *
+     * <p>优先使用聊天文件查看器（不依赖系统扩展名关联程序，SVG/PDF 等也能看）；
+     * 查看器自身异常时回退到系统默认程序，保证始终有可用的打开方式。</p>
      */
     private void openAttachment(File file) {
-        if (!file.isFile()) {
+        File target = file;
+        if (target == null || !target.isFile()) {
+            // 历史会话里的缓存绝对路径可能失效，按显示名回查缓存目录
+            target = file == null ? null : LLMAttachmentCache.findCached(file.getName());
+        }
+        if (target == null || !target.isFile()) {
             return;
         }
         try {
-            FXUtil.open(file);
+            ShellViewFactory.llmFileView(target, this.getScene() == null ? null : this.getScene().getWindow());
         } catch (Exception ex) {
-            JulLog.error("open llm message attachment failed", ex);
-            MessageBox.warn(ex.getMessage(), this.getScene() == null
-                    ? null : this.getScene().getWindow());
+            JulLog.error("view llm message attachment failed, fallback to system open", ex);
+            try {
+                FXUtil.open(target);
+            } catch (Exception fallback) {
+                MessageBox.warn(fallback.getMessage(), this.getScene() == null
+                        ? null : this.getScene().getWindow());
+            }
         }
     }
 
@@ -344,6 +463,7 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
             this.hideAttachmentPreview();
             return;
         }
+        this.attachmentPreviewFile = file;
         this.attachmentPreviewImage.setImage(thumbnail);
         Window window = this.getScene() == null ? null : this.getScene().getWindow();
         if (window == null) {
@@ -358,6 +478,77 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
     private void hideAttachmentPreview() {
         this.attachmentHideDelay.stop();
         this.attachmentPreview.hide();
+        this.attachmentPreviewFile = null;
+    }
+
+    /**
+     * 显示“询问用户”卡片，隐藏普通气泡与正文。
+     */
+    private void showAskCard(LLMMessage item) {
+        // 隐藏常规气泡内容，避免正文编辑器参与布局或抢占高度测量。
+        this.text.setManaged(false);
+        this.text.setVisible(false);
+        this.attachments.getChildren().clear();
+        this.attachments.setManaged(false);
+        this.attachments.setVisible(false);
+        this.bubble.setManaged(false);
+        this.bubble.setVisible(false);
+        this.meta.setManaged(false);
+        this.meta.setVisible(false);
+
+        LLMAskUserCard card = new LLMAskUserCard(item.getAskUserRequest());
+        // 步骤切换后卡片高度可能变化，通知列表重新测量本行，避免后续消息被遮挡。
+        card.setLayoutChangeHandler(() -> FXUtil.runLater(() -> {
+            this.requestLayout();
+            if (this.getListView() instanceof LLMListView listView) {
+                listView.refreshMessageLayoutForFold(this);
+            }
+        }));
+        this.boundAskCard = card;
+        this.askHost.getChildren().setAll(card);
+        this.askHost.setManaged(true);
+        this.askHost.setVisible(true);
+    }
+
+    /**
+     * 收起询问卡片，恢复常规气泡布局。
+     */
+    private void hideAskCard() {
+        this.askHost.getChildren().clear();
+        this.boundAskCard = null;
+        this.askHost.setManaged(false);
+        this.askHost.setVisible(false);
+        this.bubble.setManaged(true);
+        this.bubble.setVisible(true);
+        this.meta.setManaged(true);
+        this.meta.setVisible(true);
+    }
+
+    /**
+     * 将单元格切换为居中的系统提示样式（用于上下文压缩等会话事件）。
+     */
+    private void showSystemNotice(LLMMessage item) {
+        this.hideAskCard();
+        this.attachments.getChildren().clear();
+        this.attachments.setManaged(false);
+        this.attachments.setVisible(false);
+        // 清空复用残留的正文：否则上一条长消息的文本仍参与高度测量与折叠，
+        // 与系统提示的矮高度反复竞争，导致虚拟列表高度估算抖动。
+        this.text.resetFoldState();
+        this.text.setMessageNow("", EditorFormatType.RAW);
+        this.text.setManaged(false);
+        this.text.setVisible(false);
+        this.bubbleStack.setManaged(false);
+        this.bubbleStack.setVisible(false);
+        this.systemLabel.setText(item.getMessage());
+        this.systemLabel.setManaged(true);
+        this.systemLabel.setVisible(true);
+        this.row.setAlignment(Pos.CENTER);
+        this.row.getStyleClass().removeAll("llm-message-row-user",
+                "llm-message-row-llm", "llm-message-row-error",
+                "llm-message-row-ask", "llm-message-row-system");
+        this.row.getStyleClass().add("llm-message-row-system");
+        this.meta.setText("");
     }
 
     /**

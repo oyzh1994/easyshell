@@ -7,6 +7,7 @@ import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.llm.LLMNetworkRetry;
 import cn.oyzh.easyshell.llm.LLMResponseUtil;
 import cn.oyzh.easyshell.llm.LLMParameterUtil;
+import cn.oyzh.easyshell.llm.LLMTokenEstimator;
 import cn.oyzh.easyshell.llm.LLMTokenAwareChatMemory;
 import cn.oyzh.easyshell.llm.LLMUtil;
 import cn.oyzh.easyshell.llm.mcp.LLMMcpToolSession;
@@ -40,6 +41,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -1575,9 +1577,16 @@ public final class LLMAgentRuntime {
     private <T> void configureTools(AiServices<T> services,
                                     List<LLMTools> selected,
                                     boolean includeMcp) {
+        // 用户交互工具（ask_user）不属于任何 agent 执行域，始终随每个 worker 暴露。
+        List<LLMTools> withInteraction = new ArrayList<>(selected);
+        for (LLMTools tool : this.tools) {
+            if (tool.scope() == LLMToolScope.INTERACTION && !withInteraction.contains(tool)) {
+                withInteraction.add(tool);
+            }
+        }
         List<LLMTools> visibleTools = this.toolPolicy == null
-                ? selected
-                : selected.stream()
+                ? withInteraction
+                : withInteraction.stream()
                 .filter(tool -> this.toolPolicy.exposes(tool.scope()))
                 .toList();
         Set<String> additionalNames = new LinkedHashSet<>();
@@ -2117,21 +2126,36 @@ public final class LLMAgentRuntime {
      * @param history 参数
      * @return 结果字符串
      */
-    private static String formatHistory(List<ChatMessage> history) {
+    private String formatHistory(List<ChatMessage> history) {
         if (CollectionUtil.isEmpty(history)) {
             return "(none)";
         }
-        int start = Math.max(0, history.size() - 8);
-        StringBuilder result = new StringBuilder();
-        for (int index = start; index < history.size(); index++) {
+        // The agent prompt is only one part of the request, so use a fraction of
+        // the history budget instead of a fixed number of messages.
+        int budget = Math.max(1024, this.historyTokenBudget / 4);
+        LinkedList<String> lines = new LinkedList<>();
+        long used = 0;
+        for (int index = history.size() - 1; index >= 0; index--) {
             ChatMessage message = history.get(index);
-            String text = message.toString();
+            String text = limit(message.toString(), 800);
             if (StringUtil.isBlank(text)) {
                 continue;
             }
-            result.append("- ").append(limit(text, 800)).append('\n');
+            long estimate = LLMTokenEstimator.estimateText(text);
+            if (!lines.isEmpty() && used + estimate > budget) {
+                break;
+            }
+            lines.addFirst("- " + text);
+            used += estimate;
         }
-        return result.isEmpty() ? "(none)" : result.toString();
+        if (lines.isEmpty()) {
+            return "(none)";
+        }
+        StringBuilder result = new StringBuilder();
+        for (String line : lines) {
+            result.append(line).append('\n');
+        }
+        return result.toString();
     }
 
     /**

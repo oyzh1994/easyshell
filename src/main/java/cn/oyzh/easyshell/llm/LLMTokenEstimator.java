@@ -79,7 +79,7 @@ public final class LLMTokenEstimator {
      * @return 处理结果
      */
     public static long estimate(LLMMessage message) {
-        if (message == null || message.isError()) {
+        if (message == null || message.isError() || message.isSystem()) {
             return 0;
         }
         long estimate = estimateText(message.getMessage());

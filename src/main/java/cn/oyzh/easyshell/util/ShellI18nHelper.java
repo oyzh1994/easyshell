@@ -1,9 +1,10 @@
 package cn.oyzh.easyshell.util;
-import cn.oyzh.common.util.ArrayUtil;
-import java.util.Locale;
 
+import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.i18n.I18nResourceBundle;
+
+import java.util.Locale;
 
 /**
  * @author oyzh
@@ -5972,6 +5973,14 @@ public class ShellI18nHelper {
      */
     public static String unnamedRow(int row) {
         return text("shell.db.unnamedRow", row);
+    }
+
+    public static String llmContextCompacted( ) {
+        return text("shell.llm.context.compacted");
+    }
+
+    public static String llmContextCompacting( ) {
+        return text("shell.llm.context.compacting");
     }
 
 }

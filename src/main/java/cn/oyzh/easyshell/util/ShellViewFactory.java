@@ -83,6 +83,7 @@ import cn.oyzh.easyshell.controller.file.ShellFilePermissionController;
 import cn.oyzh.easyshell.controller.file.ShellFilePkgUploadController;
 import cn.oyzh.easyshell.controller.file.ShellFileTransportController;
 import cn.oyzh.easyshell.controller.file.ShellFileViewController;
+import cn.oyzh.easyshell.controller.llm.ShellLLMFileViewController;
 import cn.oyzh.easyshell.controller.jump.ShellAddHostController;
 import cn.oyzh.easyshell.controller.jump.ShellAddJumpController;
 import cn.oyzh.easyshell.controller.jump.ShellUpdateJumpController;
@@ -1418,6 +1419,29 @@ public class ShellViewFactory {
             ex.printStackTrace();
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
+    }
+
+    /**
+     * LLM 聊天附件的本地文件查看。
+     *
+     * <p>直接读取本地文件，不依赖操作系统对扩展名的关联程序，
+     * 因此 SVG、PDF 等在系统里没有默认打开方式的附件也能在应用内查看。</p>
+     *
+     * @param file  本地文件
+     * @param owner 父窗口
+     */
+    public static void llmFileView(File file, Window owner) {
+        if (file == null || !file.isFile()) {
+            return;
+        }
+        // 不在此处吞掉异常：由聊天附件的两个调用点统一回退到系统打开，
+        // 避免查看器初始化失败时既不弹窗也不回退，表现为“点击没反应”。
+        // 与原版 fileView 一致使用模态 showAndWait：非模态 show 会在图片异步加载完成后
+        // 被聊天主窗口的 requestFocus 抢回前台，表现为“打开 1-2 秒后跳回聊天页”。
+        Class<?> clazz = ShellLLMFileViewController.class;
+        StageAdapter adapter = StageManager.parseStage(clazz, owner);
+        adapter.setProp("file", file);
+        adapter.showAndWait();
     }
 
     /**

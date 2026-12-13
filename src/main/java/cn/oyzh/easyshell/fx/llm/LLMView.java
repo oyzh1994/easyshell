@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.fx.llm;
 
 import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.easyshell.util.ShellViewFactory;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -29,6 +30,8 @@ import cn.oyzh.easyshell.llm.skill.LLMSkillScriptMode;
 import cn.oyzh.easyshell.llm.LLMThinkingLevel;
 import cn.oyzh.easyshell.llm.model.LLMModelChoice;
 import cn.oyzh.easyshell.llm.tool.LLMToolAccessMode;
+import cn.oyzh.easyshell.llm.tool.LLMAskUserBridge;
+import cn.oyzh.easyshell.llm.tool.LLMAskUserRequest;
 import cn.oyzh.easyshell.store.ShellSettingStore;
 import cn.oyzh.easyshell.store.llm.LLMCustomModelStore;
 import cn.oyzh.easyshell.store.llm.LLMProviderStore;
@@ -58,6 +61,7 @@ import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.PauseTransition;
 import javafx.animation.Timeline;
+import javafx.beans.binding.Bindings;
 import javafx.geometry.Insets;
 import javafx.geometry.Orientation;
 import javafx.geometry.Point2D;
@@ -72,6 +76,7 @@ import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.RadioMenuItem;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.Tooltip;
 import javafx.scene.input.Clipboard;
@@ -79,7 +84,9 @@ import javafx.scene.input.DataFormat;
 import javafx.scene.input.InputMethodEvent;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
@@ -111,11 +118,27 @@ public class LLMView extends FXSplitPane {
 
     private static final String TOOL_ACCESS_MODE_TOOLTIP = "llm.toolAccessMode.tooltip";
 
-    /** 附件文本高亮色：浅强调色背景，突出附件文件名 */
-    /** 输入框内附件的柔和灰底高亮：接近 WorkBuddy 的浅灰胶囊，而不是强调蓝 */
-    private static final Color ATTACHMENT_HIGHLIGHT_COLOR = Color.web("#5B8FF9", 0.30);
+    /**
+     * 输入框内附件文件名的柔和蓝底高亮，与消息区 .llm-bubble-attachment 标签同色系。
+     * 去掉图标后附件块只剩文件名，背景需要足够清晰才能与普通正文区分，
+     * 因此不透明度略高于消息区标签的 0.30。
+     */
+    private static final Color ATTACHMENT_HIGHLIGHT_COLOR = Color.web("#5B8FF9", 0.45);
 
     private final LLMListView messageListView = new LLMListView();
+
+    /** 消息区容器：只承载消息列表，询问面板作为浮层叠加，不改变原有布局 */
+    private final AnchorPane messageArea = new AnchorPane();
+
+    /** 当前显示的询问浮层；完成后立即移除，不再作为独立消息留在列表里 */
+    private LLMAskUserCard askUserCard;
+
+    /** 浮层滚动容器：内容较高时可滚动，避免被输入区遮挡 */
+    private ScrollPane askUserOverlay;
+
+    /** 兜底轮询：处理超时、外部取消等非本卡片触发的结束 */
+    private final Timeline askUserWatcher = new Timeline(
+            new KeyFrame(Duration.millis(200), event -> this.checkAskUserDone()));
 
     /**
      * 输入编辑器
@@ -253,13 +276,70 @@ public class LLMView extends FXSplitPane {
      */
     public LLMView() {
         this.getStyleClass().add("llm-view");
+        this.askUserWatcher.setCycleCount(Animation.INDEFINITE);
         // 输入法停止输入后再恢复附件保护并校验结构，期间不打断皮肤 IME 事件处理
         this.imeSettle.setOnFinished(event -> this.finishImeComposing());
         FXVBox composer = this.buildComposer();
         this.buildResizableLayout(composer);
         this.initSelectors();
         this.updateSendState();
+        // 注册“询问用户”工具界面的呈现器：把请求渲染为消息区上的浮层（运行在 FX 线程）。
+        LLMAskUserBridge.get().setPresenter(this::showAskUserCard);
         FXUtil.runLater(this.inputArea::requestFocus);
+    }
+
+    /**
+     * 显示“询问用户”浮层：底部吸附、与消息区等宽，不再作为独立消息进入列表。
+     * 本方法运行于 JavaFX 线程（由桥接器投递）。
+     *
+     * @param request 询问请求
+     */
+    private void showAskUserCard(LLMAskUserRequest request) {
+        if (request == null || request.isDone()) {
+            return;
+        }
+        this.hideAskUserCard();
+
+        LLMAskUserCard card = new LLMAskUserCard(request);
+        card.setFillWidth(true);
+        card.setMaxWidth(Double.MAX_VALUE);
+        card.setDoneHandler(this::hideAskUserCard);
+
+        ScrollPane overlay = new ScrollPane(card);
+        overlay.getStyleClass().add("llm-ask-scroll");
+        overlay.setFitToWidth(true);
+        overlay.maxHeightProperty().bind(
+                Bindings.max(this.messageArea.heightProperty().subtract(12), 200));
+        AnchorPane.setLeftAnchor(overlay, 0.0);
+        AnchorPane.setRightAnchor(overlay, 0.0);
+        AnchorPane.setBottomAnchor(overlay, 0.0);
+
+        this.askUserCard = card;
+        this.askUserOverlay = overlay;
+        this.messageArea.getChildren().add(overlay);
+        this.messageListView.scrollToBottom();
+        this.askUserWatcher.playFromStart();
+    }
+
+    /** 移除询问浮层；用户选择/跳过或超时后调用，避免留下独立消息。 */
+    private void hideAskUserCard() {
+        this.askUserWatcher.stop();
+        if (this.askUserOverlay != null) {
+            this.askUserOverlay.maxHeightProperty().unbind();
+            this.messageArea.getChildren().remove(this.askUserOverlay);
+            this.askUserOverlay = null;
+        }
+        this.askUserCard = null;
+        this.messageListView.scrollToBottom();
+    }
+
+    /** 兜底检查：外部取消或工具超时结束时也要收起浮层。 */
+    private void checkAskUserDone() {
+        if (this.askUserCard != null
+                && this.askUserCard.getRequest() != null
+                && this.askUserCard.getRequest().isDone()) {
+            this.hideAskUserCard();
+        }
     }
 
     @Override
@@ -431,13 +511,14 @@ public class LLMView extends FXSplitPane {
     private void setupAttachmentHighlight() {
         // 高亮色需等编辑器皮肤/装饰器就绪后再设（initEditor 在控件加入场景时执行）
         this.inputArea.sceneProperty().addListener((observable, oldScene, newScene) -> {
-            if (newScene != null
-                    && this.inputArea.getSyntaxDecorator() instanceof EditorSyntaxDecorator decorator) {
-                decorator.setHighlightColor(ATTACHMENT_HIGHLIGHT_COLOR);
-                // 重新触发一次高亮，使新颜色立即生效
-                String pattern = this.inputArea.getHighlight();
-                this.inputArea.setHighlight(null);
-                this.inputArea.setHighlight(pattern);
+            if (newScene != null) {
+                if (this.inputArea.getSyntaxDecorator() instanceof EditorSyntaxDecorator decorator) {
+                    decorator.setHighlightColor(ATTACHMENT_HIGHLIGHT_COLOR);
+                    // 重新触发一次高亮，使新颜色立即生效
+                    String pattern = this.inputArea.getHighlight();
+                    this.inputArea.setHighlight(null);
+                    this.inputArea.setHighlight(pattern);
+                }
             }
         });
         this.inputArea.setHighlightRegex(true);
@@ -450,6 +531,8 @@ public class LLMView extends FXSplitPane {
     private void buildAttachmentPreview() {
         this.attachmentPreview.setAutoHide(true);
         this.attachmentPreview.setHideOnEscape(true);
+        // 自动隐藏时不要吞掉鼠标事件，否则图片缩略图层弹出后首次点击附件无反应
+        this.attachmentPreview.setConsumeAutoHidingEvents(false);
         this.attachmentPreviewImage.setPreserveRatio(true);
         this.attachmentPreviewImage.setFitWidth(LLMAttachmentThumbnail.MAX_WIDTH);
         this.attachmentPreviewImage.setFitHeight(LLMAttachmentThumbnail.MAX_HEIGHT);
@@ -487,7 +570,9 @@ public class LLMView extends FXSplitPane {
      * 点击非附件区域不做处理，保持编辑器正常的光标定位行为。
      */
     private void handleInputMouseClicked(MouseEvent event) {
-        if (event.getClickCount() != 1 || !event.isPrimaryButtonDown()) {
+        // MOUSE_CLICKED 阶段 isPrimaryButtonDown() 已随释放变为 false，
+        // 必须按 getButton() 判断；否则输入区附件永远无法打开。
+        if (event.getButton() != MouseButton.PRIMARY || event.getClickCount() != 1) {
             return;
         }
         LLMAttachmentToken.Span span = this.attachmentSpanAt(event);
@@ -505,17 +590,27 @@ public class LLMView extends FXSplitPane {
     }
 
     /**
-     * 用系统默认程序打开附件本地文件。
+     * 在应用内查看输入框附件的本地文件。
+     *
+     * <p>优先使用聊天文件查看器（不依赖系统扩展名关联程序）；查看器自身异常时回退到系统默认程序。</p>
      */
     private void openAttachmentFile(File file) {
-        if (!file.isFile()) {
+        File target = file;
+        if (target == null || !target.isFile()) {
+            target = file == null ? null : LLMAttachmentCache.findCached(file.getName());
+        }
+        if (target == null || !target.isFile()) {
             return;
         }
         try {
-            FXUtil.open(file);
+            ShellViewFactory.llmFileView(target, this.getWindow());
         } catch (Exception ex) {
-            JulLog.error("open llm attachment failed", ex);
-            MessageBox.warn(ex.getMessage(), this.getWindow());
+            JulLog.error("view llm attachment failed, fallback to system open", ex);
+            try {
+                FXUtil.open(target);
+            } catch (Exception fallback) {
+                MessageBox.warn(fallback.getMessage(), this.getWindow());
+            }
         }
     }
 
@@ -581,10 +676,16 @@ public class LLMView extends FXSplitPane {
      * @param composer 参数
      */
     private void buildResizableLayout(FXVBox composer) {
-        this.getItems().addAll(this.messageListView, composer);
+        AnchorPane.setTopAnchor(this.messageListView, 0.0);
+        AnchorPane.setRightAnchor(this.messageListView, 0.0);
+        AnchorPane.setBottomAnchor(this.messageListView, 0.0);
+        AnchorPane.setLeftAnchor(this.messageListView, 0.0);
+        this.messageArea.getChildren().add(this.messageListView);
+        this.getItems().addAll(this.messageArea, composer);
         this.setDividerPositions(0.7, 0.3);
         composer.setMinHeight(132);
         this.messageListView.setMinHeight(250);
+        this.messageArea.setMinHeight(250);
     }
 
     /**
@@ -1522,19 +1623,51 @@ public class LLMView extends FXSplitPane {
      */
     private boolean pasteAttachment() {
         Clipboard clipboard = Clipboard.getSystemClipboard();
-        if (!LLMAttachmentCache.hasAttachment(clipboard)) {
+        // 文件/图片附件优先，保持原有文件管理器式粘贴行为
+        if (LLMAttachmentCache.hasAttachment(clipboard)) {
+            try {
+                List<File> attachments = LLMAttachmentCache.fromClipboardFiles(clipboard);
+                if (attachments.isEmpty()) {
+                    return false;
+                }
+                this.addSelectedFiles(attachments);
+                return true;
+            } catch (Exception ex) {
+                JulLog.error("cache pasted llm attachment failed", ex);
+                MessageBox.warn(ex.getMessage(), this.getWindow());
+                return true;
+            }
+        }
+        // 无文件/图片时检查纯文本：超大文本不直接粘进输入框，改为生成临时附件
+        return this.pasteLargeText(clipboard);
+    }
+
+    /**
+     * 剪贴板为超大纯文本时，写入临时 txt 文件并作为附件插入，返回 true 表示已处理。
+     * 普通文本返回 false，交由编辑器默认的 super.paste() 直接粘贴。
+     */
+    private boolean pasteLargeText(Clipboard clipboard) {
+        if (clipboard == null) {
+            return false;
+        }
+        String text;
+        try {
+            text = clipboard.getString();
+        } catch (Exception ex) {
+            // 某些平台在非文本格式下读取字符串会抛异常，按普通粘贴处理
+            return false;
+        }
+        if (!LLMAttachmentCache.isLargeText(text)) {
             return false;
         }
         try {
-            List<File> attachments = LLMAttachmentCache.fromClipboardFiles(clipboard);
-            if (attachments.isEmpty()) {
-                return false;
-            }
-            this.addSelectedFiles(attachments);
+            File cached = LLMAttachmentCache.cacheLargeText(text);
+            this.addSelectedFiles(List.of(cached));
             return true;
         } catch (Exception ex) {
-            JulLog.error("cache pasted llm attachment failed", ex);
+            JulLog.error("cache oversized pasted text failed", ex);
             MessageBox.warn(ex.getMessage(), this.getWindow());
+            // 已判定为超大文本，即使缓存失败也阻止原文直接粘贴，避免卡死输入框
             return true;
         }
     }
@@ -1724,6 +1857,29 @@ public class LLMView extends FXSplitPane {
         message.setSessionTabId(sessionTabId);
         this.messageListView.addMessage(message);
         return message;
+    }
+
+    /**
+     * 添加系统提示消息（居中的会话事件提示，不进入模型上下文）。
+     *
+     * @param text       提示文本
+     * @param persistent 是否写入会话历史
+     * @return 系统消息
+     */
+    public LLMMessage addSystemMessage(String text, boolean persistent) {
+        LLMMessage message = LLMMessage.system(text, persistent);
+        message.setSessionTabId(this.getSelectedSessionTabId());
+        this.messageListView.addMessage(message);
+        return message;
+    }
+
+    /**
+     * 移除系统提示消息。
+     *
+     * @param message 目标消息
+     */
+    public void removeSystemMessage(LLMMessage message) {
+        this.messageListView.removeMessage(message);
     }
 
     /**

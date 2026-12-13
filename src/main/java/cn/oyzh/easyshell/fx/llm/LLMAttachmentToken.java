@@ -13,9 +13,9 @@ import java.util.regex.Pattern;
  *
  * <p>同名附件用可见的数字序号区分，序号插入文件名的扩展名之前（如 {@code a.png} →
  * {@code a-1.png}、{@code a-2.png}），用户可直接看到。文件名末尾与结束边界之间放一个零宽
- * 连接符（U+200D）作为防回落隔离：富文本引擎中 emoji 后紧跟数字会把图标渲染成黑块，
- * 隔离符可阻断该行为，保证在附件后继续输入数字时图标不变。文件末尾的 U+2060 重复次数
- * 作为权威 id 编码，用于定位附件文件；解析后还原出不含序号的纯文件名。</p>
+ * 连接符（U+200D）作为隔离：把可见序号与隐藏的 id 编码分隔开，避免富文本引擎将两者粘连。
+ * 文件末尾的 U+2060 重复次数作为权威 id 编码，用于定位附件文件；解析后还原出不含序号的
+ * 纯文件名。</p>
  *
  * @author oyzh
  * @since 1.2.7
@@ -31,12 +31,9 @@ public final class LLMAttachmentToken {
     /** 不可见序号字符（U+2060 字连接符）：末尾重复 id 次，作为定位附件的权威 id 编码 */
     public static final String ID = "\u2060";
 
-    /** 附件图标（📄 文档 emoji）：作为 token 文本的一部分，输入框与消息气泡天然一致 */
-    public static final String ICON = "\uD83D\uDCC4";
-
     /**
-     * 防回落隔离符（U+200D 零宽连接符）：放在文件名与结束边界之间。
-     * 富文本引擎中 emoji 后紧跟数字会把图标渲染成黑块，此隔离符可阻断该行为。
+     * 零宽隔离符（U+200D 零宽连接符）：放在可见文件名与隐藏 id 编码之间，
+     * 避免富文本引擎把两者粘连。
      */
     public static final String GUARD = "\u200D";
 
@@ -71,9 +68,9 @@ public final class LLMAttachmentToken {
 
     /**
      * 将文件名包装为带序号的附件文本。序号以可见的 "-n" 形式插入文件名（扩展名之前），
-     * 例如 pasted-image.png 配序号 1 显示为 📄pasted-image-1.png，贴近真实文件名、观感自然。
-     * 文件名末尾追加 GUARD 隔离符防止富文本引擎把 emoji 渲染成黑块，随后以 U+2060 重复
-     * id 次作为权威 id 编码。id 为 0 时不加序号与 id 编码（用于无序号的单附件）。
+     * 例如 pasted-image.png 配序号 1 显示为 pasted-image-1.png，贴近真实文件名、观感自然。
+     * 文件名末尾追加 GUARD 隔离符，随后以 U+2060 重复 id 次作为权威 id 编码。
+     * id 为 0 时不加序号与 id 编码（用于无序号的单附件）。
      *
      * @param name 文件名
      * @param id   附件序号，大于 0 时写入文件名并显示
@@ -81,7 +78,7 @@ public final class LLMAttachmentToken {
      */
     public static String wrap(String name, int id) {
         // START 后、END 前各放一个 GAP：作为高亮块的内边距，让相邻附件之间留出间隔
-        StringBuilder builder = new StringBuilder(START).append(GAP).append(ICON).append(displayName(name, id));
+        StringBuilder builder = new StringBuilder(START).append(GAP).append(displayName(name, id));
         if (id > 0) {
             builder.append(GUARD);
             for (int i = 0; i < id; i++) {
@@ -151,9 +148,7 @@ public final class LLMAttachmentToken {
             if (raw.startsWith(GAP)) {
                 raw = raw.substring(GAP.length());
             }
-            // 剥离图标前缀（仅用于展示），业务文件名保持纯净
-            int nameStart = raw.startsWith(ICON) ? ICON.length() : 0;
-            String body = raw.substring(nameStart);
+            String body = raw;
             // 从显示名 "name-id.ext" 里去掉 "-id" 还原纯文件名
             if (id > 0) {
                 String suffix = "-" + id;
@@ -270,8 +265,8 @@ public final class LLMAttachmentToken {
             if (end == start + START.length()) {
                 return false;
             }
-            // 只有图标或序号而没有文件名也属于损坏结构。用 parse 检验：
-            // parse 会剥离图标、GUARD、隐藏 id 与序号后缀，得到的纯文件名为空即损坏。
+            // 只有间隔或序号而没有文件名也属于损坏结构。用 parse 检验：
+            // parse 会剥离 GUARD、隐藏 id 与序号后缀，得到的纯文件名为空即损坏。
             String raw = text.substring(start + START.length(), end);
             String candidate = START + raw + END;
             if (parse(candidate).isEmpty()) {
@@ -287,7 +282,7 @@ public final class LLMAttachmentToken {
      *
      * @param start 起始索引（含）
      * @param end   结束索引（不含）
-     * @param name  文件名（不含图标与可见序号）
+     * @param name  文件名（不含可见序号）
      * @param id    附件序号，用于区分同名附件的多次粘贴
      */
     public record Span(int start, int end, String name, int id) {

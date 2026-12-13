@@ -40,6 +40,14 @@ public class LLMSession implements Serializable {
     @Column
     private String messages;
 
+    /**
+     * Rolling context compaction state (JSON).
+     *
+     * @see cn.oyzh.easyshell.llm.context.LLMCompactionState
+     */
+    @Column
+    private String compactionState;
+
     private transient int messageCount = -1;
 
     /**
@@ -151,6 +159,24 @@ public class LLMSession implements Serializable {
     public void setMessages(String messages) {
         this.messages = messages;
         this.messageCount = -1;
+    }
+
+    /**
+     * 获取上下文压缩状态
+     *
+     * @return 状态 JSON
+     */
+    public String getCompactionState() {
+        return this.compactionState;
+    }
+
+    /**
+     * 设置上下文压缩状态
+     *
+     * @param compactionState 状态 JSON
+     */
+    public void setCompactionState(String compactionState) {
+        this.compactionState = compactionState;
     }
 
     /**

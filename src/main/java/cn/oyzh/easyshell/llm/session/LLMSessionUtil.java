@@ -67,6 +67,7 @@ public final class LLMSessionUtil {
         result.setUid(session.getUid());
         result.setTitle(session.getTitle());
         result.setMessages(session.getMessages());
+        result.setCompactionState(session.getCompactionState());
         result.setSessionTabId(session.getSessionTabId());
         result.setCreateTime(session.getCreateTime());
         result.setUpdateTime(session.getUpdateTime());
@@ -145,6 +146,18 @@ public final class LLMSessionUtil {
             if (message == null) {
                 continue;
             }
+            // 询问卡片仅运行时交互；历史中降级为可读的纯文本消息，避免重新加载后无法渲染。
+            if (message.isAskUser()) {
+                LLMMessage persisted = message.toPersistedAskUserMessage();
+                if (persisted == null) {
+                    continue;
+                }
+                message = persisted;
+            }
+            // 瞬时系统提示（如“压缩中”）不写入历史，避免会话重开后停在中间态。
+            if (message.isSystem() && !message.isSystemPersistent()) {
+                continue;
+            }
             LLMSessionMessage item = new LLMSessionMessage();
             item.setMessageId(message.getMessageId());
             item.setType(message.getType());
@@ -156,6 +169,7 @@ public final class LLMSessionUtil {
             item.setAgentTrace(message.getAgentTrace());
             item.setModel(message.getModel());
             item.setSessionTabId(message.getSessionTabId());
+            item.setSystemPersistent(message.isSystem() && message.isSystemPersistent());
             List<File> files = message.getFiles();
             if (!files.isEmpty()) {
                 List<String> paths = new ArrayList<>(files.size());
@@ -204,6 +218,11 @@ public final class LLMSessionUtil {
                 message.setAgentTrace(item.getAgentTrace());
                 message.setModel(item.getModel());
                 message.setSessionTabId(item.getSessionTabId());
+                if (message.isSystem()) {
+                    // 历史中的系统提示均为已完成事件；缺省按持久化处理以兼容早期数据。
+                    message.setSystemPersistent(item.getSystemPersistent() == null
+                            || item.getSystemPersistent());
+                }
                 List<String> paths = item.getFilePaths();
                 if (paths != null && !paths.isEmpty()) {
                     List<File> restored = new ArrayList<>(paths.size());

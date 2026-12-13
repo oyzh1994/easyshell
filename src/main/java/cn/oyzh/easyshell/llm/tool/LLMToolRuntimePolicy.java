@@ -191,6 +191,8 @@ public final class LLMToolRuntimePolicy {
         }
         scopes.add(LLMToolScope.MCP);
         scopes.add(LLMToolScope.SKILL);
+        // 用户交互工具（如 ask_user）不属于任何执行域，始终可用。
+        scopes.add(LLMToolScope.INTERACTION);
         if (this.hasNonLocalSession() && !this.localRequested) {
             scopes.remove(LLMToolScope.LOCAL_EXECUTION);
         }

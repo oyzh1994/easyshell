@@ -1,9 +1,8 @@
 package cn.oyzh.easyshell.llm;
 
 import cn.oyzh.common.util.StringUtil;
-import java.util.Locale;
-
 import cn.oyzh.common.util.UUIDUtil;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.plus.util.FXUtil;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ObjectProperty;
@@ -20,6 +19,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
@@ -63,6 +63,22 @@ public class LLMMessage {
     private final StringProperty model = new SimpleStringProperty("");
 
     private final StringProperty sessionTabId = new SimpleStringProperty("");
+
+    /**
+     * 模型发起的“询问用户”请求。仅运行时使用，不持久化；历史中的询问消息以纯文本展示。
+     */
+    private transient cn.oyzh.easyshell.llm.tool.LLMAskUserRequest askUserRequest;
+
+    /** 上下文压缩提示的 i18n key（渲染时按当前语言翻译；见 shell.llm.context.compacting）。 */
+    public static final String CONTEXT_COMPACTING = ShellI18nHelper.llmContextCompacting();
+
+    /** 上下文压缩完成提示的 i18n key（见 shell.llm.context.compacted）。 */
+    public static final String CONTEXT_COMPACTED = ShellI18nHelper.llmContextCompacted();
+
+    /**
+     * 系统提示是否应被持久化。压缩进行中是瞬时状态不落库；压缩完成是会话事件，重开仍可见。
+     */
+    private transient boolean systemPersistent;
 
     /**
      * 构造LLMMessage实例
@@ -148,6 +164,108 @@ public class LLMMessage {
         LLMMessage result = new LLMMessage(LLMMessageType.LLM);
         result.setMessage(message);
         return result;
+    }
+
+    /**
+     * 创建一条“询问用户”消息。
+     *
+     * @param request 询问请求
+     * @return 消息
+     */
+    public static LLMMessage askUser(cn.oyzh.easyshell.llm.tool.LLMAskUserRequest request) {
+        LLMMessage result = new LLMMessage(LLMMessageType.ASK_USER);
+        result.setAskUserRequest(request);
+        result.setMessage(request == null ? "" : request.getQuestion());
+        return result;
+    }
+
+    /**
+     * 是否为询问用户消息。
+     *
+     * @return 是否满足条件
+     */
+    public boolean isAskUser() {
+        return this.type == LLMMessageType.ASK_USER;
+    }
+
+    public cn.oyzh.easyshell.llm.tool.LLMAskUserRequest getAskUserRequest() {
+        return askUserRequest;
+    }
+
+    public void setAskUserRequest(cn.oyzh.easyshell.llm.tool.LLMAskUserRequest askUserRequest) {
+        this.askUserRequest = askUserRequest;
+    }
+
+    /**
+     * 把询问卡片转为可持久化的纯文本用户消息（题干 + 用户答案）。
+     * 未应答或为空的询问不写入历史。
+     *
+     * @return 持久化消息；无需持久化时返回 null
+     */
+    public LLMMessage toPersistedAskUserMessage() {
+        cn.oyzh.easyshell.llm.tool.LLMAskUserRequest request = this.askUserRequest;
+        if (request == null) {
+            return null;
+        }
+        cn.oyzh.easyshell.llm.tool.LLMAskUserRequest.Result result;
+        try {
+            result = request.await();
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            return null;
+        }
+        if (!result.answered()) {
+            return null;
+        }
+        String answer = request.formatAnswer(result);
+        String text = "问题：" + request.getQuestion() + "\n回答：" + answer;
+        LLMMessage persisted = new LLMMessage(LLMMessageType.USER, this.getTime());
+        persisted.setMessage(text);
+        persisted.setMessageId(this.getMessageId());
+        persisted.setModel(this.getModel());
+        persisted.setSessionTabId(this.getSessionTabId());
+        return persisted;
+    }
+
+    /**
+     * 创建一条系统提示消息（居中的分割线样式，不进入模型上下文）。
+     *
+     * @param text       提示文本
+     * @param persistent 是否持久化到会话历史
+     * @return 系统消息
+     */
+    public static LLMMessage system(String text, boolean persistent) {
+        LLMMessage result = new LLMMessage(LLMMessageType.SYSTEM);
+        result.setMessage(text);
+        result.systemPersistent = persistent;
+        return result;
+    }
+
+    /**
+     * 是否为系统提示消息。
+     *
+     * @return 是否满足条件
+     */
+    public boolean isSystem() {
+        return this.type == LLMMessageType.SYSTEM;
+    }
+
+    /**
+     * 系统提示是否应被持久化。
+     *
+     * @return 结果
+     */
+    public boolean isSystemPersistent() {
+        return this.systemPersistent;
+    }
+
+    /**
+     * 设置系统提示是否持久化（会话恢复时使用）。
+     *
+     * @param persistent 结果
+     */
+    public void setSystemPersistent(boolean persistent) {
+        this.systemPersistent = persistent;
     }
 
     /**

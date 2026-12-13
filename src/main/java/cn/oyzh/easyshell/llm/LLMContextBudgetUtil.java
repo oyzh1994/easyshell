@@ -58,7 +58,7 @@ public final class LLMContextBudgetUtil {
         long result = 0;
         if (messages != null) {
             for (LLMMessage message : messages) {
-                if (message != null && !message.isError()) {
+                if (message != null && !message.isError() && !message.isSystem()) {
                     result += LLMTokenEstimator.estimate(message);
                 }
             }
