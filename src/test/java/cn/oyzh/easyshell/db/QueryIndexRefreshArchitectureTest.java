@@ -70,6 +70,37 @@ public class QueryIndexRefreshArchitectureTest {
     }
 
     /**
+     * 分层/库级方言的 refreshIndex 必须在刷新当前作用域后失效其它作用域。
+     * <p>
+     * SQL DDL 可能作用于非当前库/模式，只刷当前作用域会让其它作用域的补全索引陈旧，
+     * 切回该作用域时对象「不出现」。H2/SQLite 是单作用域，不需要此保护。
+     * </p>
+     */
+    @Test
+    public void refreshIndexInvalidatesOtherScopes() throws Exception {
+        // 目录名与工具类名并非简单大小写转换（如 sqlserver），用显式映射避免大小写不敏感系统掩盖问题
+        String[][] lanes = {
+                {"dameng", "ShellDamengQueryUtil"},
+                {"db2", "ShellDb2QueryUtil"},
+                {"oracle", "ShellOracleQueryUtil"},
+                {"postgresql", "ShellPostgresqlQueryUtil"},
+                {"sqlserver", "ShellSqlServerQueryUtil"},
+                {"mysql", "ShellMysqlQueryUtil"},
+                {"mariadb", "ShellMariadbQueryUtil"},
+        };
+        for (String[] lane : lanes) {
+            String path = "query/" + lane[0] + "/" + lane[1] + ".java";
+            String content = source(path);
+            int start = content.indexOf("public static void refreshIndex(");
+            assertTrue(path + " 缺少 refreshIndex", start >= 0);
+            int end = content.indexOf("\n    }", start);
+            String body = content.substring(start, end);
+            assertTrue(path + " 的 refreshIndex 未失效其它作用域，跨库/模式 DDL 后补全会读到旧数据",
+                    body.contains("invalidateOtherScopes(client)"));
+        }
+    }
+
+    /**
      * 关闭与删除库/模式时都清理共用标签页
      */
     @Test

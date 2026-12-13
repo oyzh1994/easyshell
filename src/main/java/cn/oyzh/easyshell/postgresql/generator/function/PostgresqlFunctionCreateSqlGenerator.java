@@ -47,6 +47,9 @@ public class PostgresqlFunctionCreateSqlGenerator extends DBSqlGenerator {
         List<PostgresqlRoutineParam> params = function.getParams();
         if (CollectionUtil.isNotEmpty(params)) {
             for (PostgresqlRoutineParam routineParam : params) {
+                if (routineParam.isDeleted()) {
+                    continue;
+                }
                 this.sqlBuilder.append("\n")
                         .append(this.parameterDefinition(routineParam))
                         .append(",");

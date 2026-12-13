@@ -1,13 +1,12 @@
 package cn.oyzh.easyshell.data.mysql.handler;
 
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.common.file.FileUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.data.ShellDataFileUtil;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.fx.db.data.handler.DBDataRunFileHandler;
 
 import java.io.BufferedReader;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -40,7 +39,7 @@ public class ShellMysqlDataRunSqlFileHandler extends DBDataRunFileHandler<String
     protected void doActionInternal() throws Exception {
         this.message("Run Sql File Starting");
         // 文件读取
-        try (BufferedReader reader = FileUtil.getReader(this.file, StandardCharsets.UTF_8)) {
+        try (BufferedReader reader = ShellDataFileUtil.getUtf8Reader(this.file)) {
             // 暂存数据拼接对象
             StringBuilder builder = new StringBuilder();
             // 多行注释标志位
@@ -137,6 +136,16 @@ public class ShellMysqlDataRunSqlFileHandler extends DBDataRunFileHandler<String
                     // 创建函数、触发器、过程、事件开始
                     if (line.stripLeading().startsWith("delimiter ;")) {
                         createFlag2.set(true);
+                    }
+                    // 未归类的语句必须真正执行，不能静默忽略，否则非法 SQL 会被当成成功。
+                    if (!createFlag1.get() && !createFlag2.get()) {
+                        String statement = line.strip();
+                        if (!statement.isEmpty()
+                                && !StringUtil.startWithIgnoreCase(statement, "Source Schema")) {
+                            this.doBatchInsert();
+                            this.dbClient.executeSqlSimple(this.dbName, null, statement);
+                            this.processedIncr();
+                        }
                     }
                 } catch (Exception ex) {
                     this.exception(ex);

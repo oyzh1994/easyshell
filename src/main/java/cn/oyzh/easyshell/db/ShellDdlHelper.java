@@ -2,8 +2,11 @@ package cn.oyzh.easyshell.db;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.fx.db.DBException;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.ArrayList;
@@ -38,6 +41,31 @@ public class ShellDdlHelper {
     //                                          DdlAction dropOld, DdlAction dropNewCompensation) { ... }
     //    public static void rebuildDropFirst(String objectDesc, DdlAction dropOld,
     //                                        DdlAction createNew, DdlAction restoreOld) { ... }
+
+    /**
+     * 按「先删后建」语义重建索引。
+     * <p>
+     * DB2 / Oracle / 达梦禁止同一列组合上存在两个索引，因此改名时不能用默认的
+     * 「先建新后删旧」顺序；必须先删除旧索引，再按新定义创建，失败时恢复旧定义。
+     *
+     * @param client        数据库客户端
+     * @param index         原索引
+     * @param newDefinition 新定义（索引名已替换为目标名称）
+     */
+    public static void rebuildIndexDropFirst(DBClient client, DBIndex index, String newDefinition) {
+        List<String> sqlList = client.parseDdlList(newDefinition);
+        if (sqlList.isEmpty()) {
+            throw new DBException("Index definition not found: " + index.getName());
+        }
+        String desc = "Rebuild index " + index.getName();
+        String oldDefinition = client.selectIndexDefinition(index);
+        client.rebuildDropFirst(desc,
+                () -> client.dropIndex(index),
+                () -> client.executeIndexSql(index.getDbName(), index.getSchema(), sqlList),
+                oldDefinition == null ? null
+                        : () -> client.executeIndexSql(index.getDbName(), index.getSchema(),
+                                client.parseDdlList(oldDefinition)));
+    }
 
     /**
      * 建对象语句中对象名称的匹配模式

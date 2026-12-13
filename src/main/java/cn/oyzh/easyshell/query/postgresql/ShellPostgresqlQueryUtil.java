@@ -157,6 +157,9 @@ public class ShellPostgresqlQueryUtil {
         ShellQueryIndex.Scope<PostgresqlTable, PostgresqlView, PostgresqlFunction,
                 PostgresqlProcedure, PostgresqlSequence, Object> index = connectionIndex(client).use(scope);
         ThreadUtil.start(() -> loadScope(client, scope, index));
+        // SQL DDL 可能作用于其它库/模式：当前作用域已全量刷新，其余作用域失效，
+        // 下次激活时重新拉取，避免补全读到变更前的旧数据（对象「不出现」）
+        invalidateOtherScopes(client);
     }
 
     /**

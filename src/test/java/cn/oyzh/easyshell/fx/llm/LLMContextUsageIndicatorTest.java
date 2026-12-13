@@ -105,11 +105,13 @@ public class LLMContextUsageIndicatorTest {
                 assertTrue(indicator.getParent().getLayoutBounds().getWidth() >= 36);
                 assertEquals(LLMModelContextWindowUtil.DEFAULT_TOKENS,
                         view.getModelCapability().getContextWindowTokens());
-                assertTrue(view.getSessionTabComboBox().getWidth() >= 159);
-                assertTrue(view.getModelComboBox().getWidth() >= 159);
+                // 会话/模型下拉框保持设计宽度（SELECTOR_WIDTH=140），留少量测量余量
+                assertTrue(view.getSessionTabComboBox().getWidth() >= 135);
+                assertTrue(view.getModelComboBox().getWidth() >= 135);
                 sessionWidth.set(view.getSessionTabComboBox().getWidth());
                 modelWidth.set(view.getModelComboBox().getWidth());
                 view.setSelectedFile(attachment.toFile());
+                assertEquals(1, view.getSelectedFiles().size());
             });
             runFxAndWait(() -> {
                 LLMView view = viewRef.get();
@@ -123,6 +125,15 @@ public class LLMContextUsageIndicatorTest {
                         >= sessionWidth.get() - 0.5);
                 assertTrue(view.getModelComboBox().getWidth()
                         >= modelWidth.get() - 0.5);
+                // 附件作为文本标记插入编辑器，与正文一起混排，无独立 chip 控件
+                String inputText = view.getInputArea().getText();
+                assertEquals(LLMAttachmentToken.wrap(attachment.getFileName().toString(),
+                                LLMAttachmentToken.parse(inputText).getFirst().id()),
+                        inputText.trim());
+                assertEquals(1, LLMAttachmentToken.parse(inputText).size());
+                assertEquals(attachment.getFileName().toString(),
+                        LLMAttachmentToken.parse(inputText).getFirst().name());
+                assertEquals(0, view.lookupAll(".llm-attachment-chip").size());
             });
         } finally {
             runFxAndWait(stageRef.get()::close);

@@ -869,7 +869,31 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
 
     @Override
     public void alertView(DBViewAlertParam<?> param) {
-        this.executeSqlSimple(null, null, SQLiteViewAlertSqlGenerator.generateSqlSingle(param));
+        String name = StringUtil.blankToDefault(param.getView().originalName(), param.getView().getName());
+        String dbName = this.databaseName(param.getView().getDbName(), param.getView().getSchema());
+        SQLiteView existing = this.selectView(this.viewParam(dbName, null, name));
+        String restoreDefinition = existing == null
+                ? param.getView().originalDefinition() : existing.getDefinition();
+        String script = "BEGIN;\n" + SQLiteViewAlertSqlGenerator.generateSqlSingle(param) + "\nCOMMIT;";
+        try {
+            this.executeScript(dbName, script);
+        } catch (Exception ex) {
+            try {
+                this.executeSqlSimple(dbName, null, "ROLLBACK");
+            } catch (Exception ignored) {
+                // 事务可能已随失败语句结束
+            }
+            if (StringUtil.isNotBlank(restoreDefinition)
+                    && this.selectView(this.viewParam(dbName, null, name)) == null) {
+                try {
+                    this.executeSqlSimple(dbName, null,
+                            SQLiteViewCreateSqlGenerator.createView(name, restoreDefinition));
+                } catch (Exception restoreEx) {
+                    ex.addSuppressed(restoreEx);
+                }
+            }
+            throw ex instanceof ShellException shell ? shell : new ShellException(ex);
+        }
     }
 
     @Override

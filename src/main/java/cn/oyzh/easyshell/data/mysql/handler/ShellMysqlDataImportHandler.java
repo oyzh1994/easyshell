@@ -14,7 +14,7 @@ import cn.oyzh.easyshell.mysql.object.MysqlRecord;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
 import cn.oyzh.fx.db.data.file.DBDataCsvTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataExcelTypeFileReader;
-import cn.oyzh.fx.db.data.file.DBDataJsonTypeFileReader;
+import cn.oyzh.easyshell.db.data.file.ShellDataJsonTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataTxtTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataXmlTypeFileReader;
@@ -148,7 +148,7 @@ public class ShellMysqlDataImportHandler extends DBDataImportHandler<String> {
             return new DBDataCsvTypeFileReader(file, this.config);
         }
         if (this.isJsonType()) {
-            return new DBDataJsonTypeFileReader(file, this.config);
+            return new ShellDataJsonTypeFileReader(file, this.config);
         }
         if (this.isXmlType()) {
             return new DBDataXmlTypeFileReader(file, this.config);
@@ -201,8 +201,28 @@ public class ShellMysqlDataImportHandler extends DBDataImportHandler<String> {
             int result = this.dbClient.insertBatch(this.dbName, null, list, parallel);
             this.processedIncr(result);
         } catch (Exception ex) {
-            this.processedDecr(list.size());
-            throw ex;
+            if (!this.isContinueWithErrors()) {
+                this.processedDecr(list.size());
+                throw ex;
+            }
+            // 批量插入失败会回滚整批；续跑模式改为逐行重试，避免一条坏行拖累同批正常行。
+            try {
+                this.handleFailure(ex, true);
+            } catch (Exception ignored) {
+                // continueWithErrors=true 时不会重抛
+            }
+            for (String sql : list) {
+                try {
+                    int result = this.dbClient.insertBatch(this.dbName, null, List.of(sql), false);
+                    this.processedIncr(result);
+                } catch (Exception rowEx) {
+                    try {
+                        this.handleFailure(rowEx, true);
+                    } catch (Exception ignored) {
+                        // 同上
+                    }
+                }
+            }
         }
     }
 

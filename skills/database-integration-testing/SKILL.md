@@ -23,6 +23,61 @@ only through direct JDBC. Treat a skipped live test as unverified.
   database, but a passing report must show a non-zero executed test count. Check the
   credential defaults of every live test class first: a blank password default turns a
   class-level `Assume` into a silent skip that still reports green.
+- Transport equivalence must be proved by dump → execute the generated SQL file →
+  read the values back from a real database. Finding a value in the dump text is
+  not proof. Include hostile payloads (quotes, delimiters, BOM, CRLF, control
+  characters, Unicode, long text, exact numbers) and assert that unsupported
+  capabilities become explicit SKIPs.
+- Import/export equivalence must likewise be proved by export → import through the
+  real `DataExportHandler` / `DataImportHandler` → read every column back from a
+  real database. Cover every registered format, both xls and xlsx through the
+  excel channel, custom delimiters, partial-column exports, multi-file batches,
+  and stress row counts. Structured formats (JSON) must preserve exact decimal
+  values and literal backslashes; text formats may normalize CR and cannot
+  distinguish NULL from empty, so encode those limits as explicit SKIPs.
+- Transport equivalence must be proved by driving the real `ShellDataAdapter`
+  transport handler across source/target scopes and reading every column back from
+  the target database. Cover object selection (all / partial / empty), data vs
+  structure only, FK parent-child pairs, dependent views, page boundaries with a
+  small `selectLimit`, long hostile text, repeat runs, error stop/continue and
+  interruption. The UI's `continueWithErrors` flag must be honored by every
+  dialect handler; a failed page must not spin on the same offset.
+- Query-page coverage must exercise execution, result-tab classification, SQL
+  beautification, explain and result-record CRUD through the real `ShellQueryTarget`
+  / `ShellDBQueryMainTabController` path and real `client.executeSql`. A query result
+  tab must open only for statements that actually return a result-set (columns),
+  never for successful DML/DDL that only report an update count. Verify at both the
+  result-classification level and the UI tab-count level, with a negative test that
+  fails if the tab rule is reverted.
+- Query-completion-index coverage must drive real dialect `ShellXxxQueryUtil`
+  activation/refresh from a real client executing DDL, then read the index back to
+  assert objects appear/disappear. Cover create/drop table and view, SQL-DDL full
+  refresh, repeat-activation idempotence, connection isolation and concurrent refresh.
+  Critically, after a SQL DDL that targets a non-current database/schema, every
+  layered dialect's `refreshIndex` must invalidate the other scopes so reactivating
+  them re-loads instead of serving a stale index (object "not appearing"). Guard this
+  with a source assertion across all seven layered dialects and a live two-schema test.
+- Database/schema lifecycle coverage must model each product's support range explicitly
+  (scopeLevel: DATABASE vs SCHEMA; which of create/alter/rename/drop are real vs empty/throw).
+  Drive real `DBClient` create/alter/drop + catalog readback through a capability model, and
+  explicitly SKIP unsupported operations rather than silently skipping. Cover create/read,
+  rename, drop, Chinese/spaced identifiers, duplicate create, drop-with-objects (CASCADE vs
+  RESTRICT), drop-absent and repeated create/drop. Mind engine limits that are not defects:
+  PostgreSQL reserves the `pg_` schema prefix; MySQL/MariaDB `alterDatabase` changes charset
+  (not rename); SQL Server database rename leaves the physical `.mdf` name so the original
+  name cannot be immediately reused; Oracle `createSchema` needs a password and treats
+  database-as-schema as ORA-01435. A "can create object in schema" probe must be side-effect
+  free. Reverse-verify by disabling one dialect's create and confirming the readback scenario
+  fails after `mvn clean`.
+- Object info pages are read-only but their data source `loadXxxInfo()` performs real catalog
+  queries. Smoke-test them with a live client + real tree nodes (not just static shape assertions):
+  reflectively invoke `loadXxxInfo` and assert the assembled `ShellInfoXxx` data. Never nest
+  `runOnFx` inside `loadInfo` (use `loadInfoDirect` in an FX thread) or it deadlocks. Build the
+  tree hierarchy scope → group → object (`ShellDBTablesTreeItem`/`ShellDBViewsTreeItem`) and call
+  `tree.setClient`, or dialect overrides using `parent().parent()` throw ClassCast/NPE. Dialects
+  override `loadTableInfo`/`loadViewInfo`/`loadFunctionInfo`, so reverse-verify by breaking the
+  dialect override actually in effect. SKIP (not FAIL) when the catalog does not expose the object
+  (e.g. primary-key indexes, routines absent).
 - Every defect fix must update this skill. Add the reusable failure mode, invariant,
   or verification step to the relevant reference before reporting the fix complete.
 - Every `xxSelectParam` entry must honor its parameter semantics: a non-empty name field
@@ -191,11 +246,25 @@ only through direct JDBC. Treat a skipped live test as unverified.
 7. For create/alter/rename/clone/drop work on tables, views, sequences, routines,
    indexes, triggers, or types, follow
    [object-lifecycle-integration-matrix.md](references/object-lifecycle-integration-matrix.md)
-   and verify behavior after every lifecycle transition.
+   and verify behavior after every lifecycle transition. For routine parameter or
+   return-value signature edits, also follow §14 of that reference and assert real
+   invocation results plus dialect-specific signature rules. For definition edits
+   to views, triggers, indexes, or types, also follow §15: inject an invalid
+   definition, assert it is rejected, assert the old object is still present and
+   usable, then retry with a valid definition. Catalog text alone is not proof.
+   For sequence parameter edits, also follow §16: assert both catalog read-back and a
+   real `NEXTVAL` probe for min/max/current/increment/cache/cycle/order, reject invalid
+   combinations before DDL, and keep capability gaps as explicit SKIPs.
 8. For H2/SQLite and other file-based dialects, run the same live assertions against a
    temporary database file: the behaviour must not be inferred from another dialect. See
    the file-database section of
    [param-entry-semantics.md](references/param-entry-semantics.md).
+   For data dump and run-SQL work, follow §17 of
+   [object-lifecycle-integration-matrix.md](references/object-lifecycle-integration-matrix.md):
+   dump through `ShellDataAdapter`, execute the generated file through the dialect
+   `DBDataRunFileHandler`, and assert the round-tripped rows, object families and
+   stop/continue semantics against the real database. Keep BOM/CRLF/Unicode and
+   dialect literal rules in `ShellDataFileUtil`, not scattered across handlers.
 9. Run only the targeted client test first. Fix the lowest shared layer that caused
    the failure, then rerun the class.
 10. Audit contract coverage with `python tools/dbclient-param-audit.py` (parameter
@@ -213,7 +282,8 @@ before touching any `xxSelectParam` entry or removing SQL from a business handle
 [table-design-integration-matrix.md](references/table-design-integration-matrix.md)
 when exercising table create/alter workflows. Read
 [object-lifecycle-integration-matrix.md](references/object-lifecycle-integration-matrix.md)
-when exercising schema-object create/alter/rename/clone/drop workflows.
+when exercising schema-object create/alter/rename/clone/drop workflows. Read §17
+of the same reference for data dump / run-SQL extreme round trips.
 
 ## 大文件成员排序与注释
 
@@ -253,6 +323,8 @@ Report:
 - database/container and driver version;
 - test class and executed test count;
 - formats and complex types covered;
+- for dump/run-SQL work, the generated file was actually executed and the rows
+  read back, including hostile encodings/separators and every explicit SKIP;
 - parameter entries covered (name-only / table-only / combined / mismatched);
 - for file-based dialects, the temporary database file used and that the run was not skipped;
 - any removed business-layer SQL, with the client method that replaced it;

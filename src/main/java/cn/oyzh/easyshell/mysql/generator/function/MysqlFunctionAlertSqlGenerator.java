@@ -52,6 +52,9 @@ public class MysqlFunctionAlertSqlGenerator extends DBSqlGenerator {
         List<MysqlRoutineParam> params = function.getParams();
         if (CollectionUtil.isNotEmpty(params)) {
             for (MysqlRoutineParam routineParam : params) {
+                if (routineParam.isDeleted()) {
+                    continue;
+                }
                 builder.append("\n")
                         .append(routineParam.getDefinition(false))
                         .append(",");

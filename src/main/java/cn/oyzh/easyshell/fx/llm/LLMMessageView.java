@@ -119,6 +119,32 @@ public final class LLMMessageView extends LLMEditor {
     private boolean updateScheduled;
 
     /**
+     * 消息代次。单元格复用绑定新消息时递增，用于让上一条消息残留的异步渲染任务失效。
+     * 延迟任务捕获自身代次，执行时若与当前代次不一致则直接丢弃，避免旧内容串台。
+     */
+    private long generation;
+
+    /**
+     * 流式渲染节流窗口（毫秒）
+     */
+    private static final long THROTTLE_MS = 120L;
+
+    /**
+     * Markdown 结构未闭合时最多连续延后的次数，之后强制渲染，保证最终内容一定显示
+     */
+    private static final int MAX_STRUCTURE_DEFERRALS = 8;
+
+    /**
+     * 因结构未闭合而连续延后的次数
+     */
+    private int structureDeferrals;
+
+    /**
+     * 上次实际执行 apply 的时间（System.nanoTime）
+     */
+    private long lastApplyNanos = Long.MIN_VALUE;
+
+    /**
      * 高度修正是否已调度
      */
     private boolean refineScheduled;
@@ -127,6 +153,12 @@ public final class LLMMessageView extends LLMEditor {
      * 折叠状态变化处理器
      */
     private Consumer<List<EditorFold>> foldChangeHandler;
+
+    /**
+     * 实际渲染高度变化处理器。单元格注册它以便在富文本高度超过估算值时，
+     * 让列表重新测量该单元格，避免正文和 meta 溢出气泡。
+     */
+    private Runnable heightChangeHandler;
 
     /**
      * 外部提供的折叠状态
@@ -184,10 +216,52 @@ public final class LLMMessageView extends LLMEditor {
             return;
         }
         this.updateScheduled = true;
-        FXUtil.runLater(() -> {
-            this.updateScheduled = false;
-            this.applyMessage(true);
-        });
+        // 捕获当前代次：单元格复用后本任务会被判定为过期并丢弃
+        long capturedGeneration = this.generation;
+        FXUtil.runLater(() -> this.flushScheduledMessage(capturedGeneration));
+    }
+
+    /**
+     * 执行排队的渲染任务。仅当代次未变时才真正渲染，避免单元格复用后的旧内容串台。
+     * 流式更新按节流窗口合并；Markdown 结构未闭合时延后到下一脉冲再判定，
+     * 但连续延后不超过上限，保证最终内容一定渲染。
+     *
+     * @param capturedGeneration 任务排队时的代次
+     */
+    private void flushScheduledMessage(long capturedGeneration) {
+        if (capturedGeneration != this.generation) {
+            // 已切换到新消息，丢弃这次过期渲染。不碰 updateScheduled，
+            // 因为新消息的 setMessageNow 已重置它，且可能有新任务正在排队。
+            return;
+        }
+        long now = System.nanoTime();
+        long elapsedMillis = this.lastApplyNanos == Long.MIN_VALUE
+                ? Long.MAX_VALUE
+                : (now - this.lastApplyNanos) / 1_000_000L;
+        String text = this.pendingText == null ? "" : this.pendingText;
+        boolean needMoreWait;
+        if (elapsedMillis < THROTTLE_MS) {
+            // 节流窗口未满，等下一脉冲重新判定
+            needMoreWait = true;
+        } else if (this.structureDeferrals < MAX_STRUCTURE_DEFERRALS
+                && !LLMMarkdownStructureUtil.isComplete(text)) {
+            // 窗口已满但 Markdown 结构未闭合（半截代码块/粗体），再多等几帧，
+            // 让解析落在结构完整的时刻，避免布局抖动
+            this.structureDeferrals++;
+            needMoreWait = true;
+        } else {
+            needMoreWait = false;
+        }
+        if (needMoreWait) {
+            // 复用同一代次继续排队，pendingText 每帧都会被最新的 setMessage 刷新
+            FXUtil.runLater(() -> this.flushScheduledMessage(capturedGeneration));
+            return;
+        }
+        // 落渲染：窗口已满且结构完整，或延后已达上限（保证最终内容一定显示）
+        this.structureDeferrals = 0;
+        this.lastApplyNanos = now;
+        this.updateScheduled = false;
+        this.applyMessage(true);
     }
 
     /**
@@ -209,10 +283,14 @@ public final class LLMMessageView extends LLMEditor {
      */
     public void setMessageNow(String text, EditorFormatType formatType,
                               boolean thinkingCollapsed) {
+        // 递增代次：让上一条消息残留的延迟渲染任务全部失效，杜绝串台
+        this.generation++;
+        this.updateScheduled = false;
+        this.structureDeferrals = 0;
+        this.lastApplyNanos = Long.MIN_VALUE;
         this.pendingText = text == null ? "" : text;
         this.pendingFormat = formatType == null ? EditorFormatType.RAW : formatType;
         this.pendingThinkingCollapsed = thinkingCollapsed;
-        this.updateScheduled = false;
         this.applyMessage(false);
     }
 
@@ -487,7 +565,10 @@ public final class LLMMessageView extends LLMEditor {
         if (width <= 0) {
             return this.measuredHeight;
         }
-        if (Math.abs(width - this.measuredWidth) > 0.5) {
+        // 仅在 invalidateSize() 标记需要重测（measuredWidth < 0）时按测量宽度估算。
+        // 不能再因为「测量宽度 != 实际布局宽度」就重算：refineHeight() 已用真实
+        // VFlow 高度修正并记下实际宽度，若在此覆盖回来会让高度永远停在偏低的估算值。
+        if (this.measuredWidth < 0) {
             this.measuredWidth = width;
             this.measuredHeight = this.estimateHeight(width);
         }
@@ -556,7 +637,18 @@ public final class LLMMessageView extends LLMEditor {
     }
 
     /**
-     * 使用实际渲染高度修正首选高度，保证长文本、粗体换行等情况下不截断
+     * 设置实际渲染高度变化处理器。
+     *
+     * @param handler 处理器
+     */
+    public void setHeightChangeHandler(Runnable handler) {
+        this.heightChangeHandler = handler;
+    }
+
+    /**
+     * 使用实际渲染高度修正首选高度，保证长文本、粗体换行等情况下不截断。
+     * 富文本（代码块、粗体、折叠标题）的实际高度通常高于纯文本估算高度，
+     * 若不修正，单元格会按偏低的估算高度布局，导致正文与 meta 溢出气泡。
      */
     private void refineHeight() {
         if (!(this.getSkin() instanceof EditorSkin skin)) {
@@ -569,13 +661,19 @@ public final class LLMMessageView extends LLMEditor {
         double width = this.getWidth();
         double actual = flow.prefHeight(-1);
         // VFlow 尚未完成布局时会返回约 10 的最小高度，此时忽略，避免把消息高度锁死成一行
-        if (actual <= 10.5) {
+        if (actual <= 10.5 || width <= 0) {
             return;
         }
-        if (actual > 0 && width > 0 && Math.abs(width - this.measuredWidth) < 0.5
-                && Math.abs(actual - this.measuredHeight) > 0.5) {
+        if (Math.abs(actual - this.measuredHeight) > 0.5) {
+            // VFlow 的 prefHeight 就是在当前实际布局宽度下算出的，直接使用即可，
+            // 并记下实际宽度，使后续 computePrefHeight 不会再按偏宽的测量宽度覆盖回来。
+            this.measuredWidth = width;
             this.measuredHeight = actual;
             this.requestLayout();
+            // 通知列表重新测量该单元格，否则 VirtualFlow 仍缓存旧高度，正文会溢出气泡
+            if (this.heightChangeHandler != null) {
+                this.heightChangeHandler.run();
+            }
         }
     }
 

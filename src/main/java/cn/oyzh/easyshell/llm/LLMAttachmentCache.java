@@ -15,6 +15,7 @@ import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -42,25 +43,44 @@ public final class LLMAttachmentCache {
      * @throws IOException when the attachment cannot be cached
      */
     public static File fromClipboard(Clipboard clipboard) throws IOException {
+        List<File> files = fromClipboardFiles(clipboard);
+        return files.isEmpty() ? null : files.getFirst();
+    }
+
+    /**
+     * Extracts all pasted files or images and copies them into the attachment cache.
+     * File lists take precedence over a clipboard image, matching common file-manager behavior.
+     *
+     * @param clipboard system clipboard
+     * @return cached attachments, never {@code null}
+     * @throws IOException when an attachment cannot be cached
+     */
+    public static List<File> fromClipboardFiles(Clipboard clipboard) throws IOException {
         if (clipboard == null) {
-            return null;
+            return List.of();
         }
+        List<File> cached = new ArrayList<>();
         List<File> files = clipboard.getFiles();
         if (files != null) {
             for (File file : files) {
                 if (file != null && file.isFile() && file.canRead()) {
-                    return cacheFile(file);
+                    cached.add(cacheFile(file));
                 }
             }
         }
-        File uriFile = uriListFile(clipboard);
-        if (uriFile != null) {
-            return cacheFile(uriFile);
+        if (!cached.isEmpty()) {
+            return cached;
+        }
+        for (File file : uriListFiles(clipboard)) {
+            cached.add(cacheFile(file));
+        }
+        if (!cached.isEmpty()) {
+            return cached;
         }
         if (clipboard.hasImage()) {
-            return cacheImage(clipboard.getImage());
+            cached.add(cacheImage(clipboard.getImage()));
         }
-        return null;
+        return cached;
     }
 
     /**
@@ -171,14 +191,23 @@ public final class LLMAttachmentCache {
      * @return 处理结果
      */
     private static File uriListFile(Clipboard clipboard) {
+        List<File> files = uriListFiles(clipboard);
+        return files.isEmpty() ? null : files.getFirst();
+    }
+
+    /**
+     * 获取URI列表中的所有本地文件。
+     */
+    private static List<File> uriListFiles(Clipboard clipboard) {
         DataFormat format = DataFormat.lookupMimeType("text/uri-list");
         if (format == null) {
-            return null;
+            return List.of();
         }
         Object value = clipboard.getContent(format);
         if (!(value instanceof String text)) {
-            return null;
+            return List.of();
         }
+        List<File> files = new ArrayList<>();
         for (String line : text.lines().toList()) {
             String candidate = line.trim();
             if (candidate.isEmpty() || candidate.startsWith("#")) {
@@ -187,12 +216,12 @@ public final class LLMAttachmentCache {
             try {
                 File file = new File(URI.create(candidate));
                 if (file.isFile() && file.canRead()) {
-                    return file;
+                    files.add(file);
                 }
             } catch (Exception ignored) {
             }
         }
-        return null;
+        return files;
     }
 
     /**

@@ -380,7 +380,7 @@ public class LLMListViewAgentTraceInlineTest {
                             + step + "\n\n新的结果内容");
                     message.setMessage(message.getMessage() + "\n\n流式正文 " + step);
                 });
-                waitForPulse();
+                waitForThrottleWindow();
                 LLMMessageView updated = findStyledView(
                         context.listView(), 0, "llm-bubble-text-assistant");
                 assertTrue(updated.getText().contains("流式正文 " + step));
@@ -541,6 +541,23 @@ public class LLMListViewAgentTraceInlineTest {
         });
         try {
             Thread.sleep(50);
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            throw new AssertionError(ex);
+        }
+        runFxAndWait(() -> {
+        });
+    }
+
+    /**
+     * 等待流式节流窗口过去，确保延迟渲染已落到编辑器。
+     * LLMMessageView 对流式内容按约 120ms 窗口节流，短于窗口的等待会看到上一帧内容。
+     */
+    private static void waitForThrottleWindow() {
+        runFxAndWait(() -> {
+        });
+        try {
+            Thread.sleep(200);
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
             throw new AssertionError(ex);

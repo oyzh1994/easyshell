@@ -82,7 +82,11 @@ public final class LLMTokenEstimator {
         if (message == null || message.isError()) {
             return 0;
         }
-        return estimateText(message.getMessage()) + estimateFile(message.getFile());
+        long estimate = estimateText(message.getMessage());
+        for (File file : message.getFiles()) {
+            estimate += estimateFile(file);
+        }
+        return estimate;
     }
 
     /**

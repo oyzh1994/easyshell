@@ -54,6 +54,27 @@ public class LLMFileContentUtilTest {
     }
 
     /**
+     * 多附件会全部进入请求内容，用户提示只出现一次。
+     */
+    @Test
+    public void convertsMultipleFilesWithSinglePrompt() throws IOException {
+        Path first = this.temp("first.txt", "alpha".getBytes(StandardCharsets.UTF_8));
+        Path second = this.temp("second.md", "beta".getBytes(StandardCharsets.UTF_8));
+
+        List<Content> contents = LLMFileContentUtil.toUserContents(
+                "一起分析", List.of(first.toFile(), second.toFile()));
+
+        assertEquals(2, contents.size());
+        String combined = ((TextContent) contents.get(0)).text()
+                + ((TextContent) contents.get(1)).text();
+        assertTrue(combined.contains("first.txt"));
+        assertTrue(combined.contains("alpha"));
+        assertTrue(combined.contains("second.md"));
+        assertTrue(combined.contains("beta"));
+        assertEquals(1, combined.split("一起分析", -1).length - 1);
+    }
+
+    /**
      * 执行convertsAttachmentWithoutPrompt处理
      *
      * @throws IOException 异常

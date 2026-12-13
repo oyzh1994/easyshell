@@ -44,6 +44,9 @@ public class MysqlProcedureCreateSqlGenerator extends DBSqlGenerator {
         List<MysqlRoutineParam> params = procedure.getParams();
         if (CollectionUtil.isNotEmpty(params)) {
             for (MysqlRoutineParam routineParam : params) {
+                if (routineParam.isDeleted()) {
+                    continue;
+                }
                 this.sqlBuilder.append("\n")
                         .append(routineParam.getDefinition(true))
                         .append(",");

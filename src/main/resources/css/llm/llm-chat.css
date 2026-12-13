@@ -8,6 +8,9 @@
     -llm-hover: -color-neutral-subtle;
     -llm-accent: -color-accent-emphasis;
     -llm-accent-hover: -color-accent-fg;
+    /* 用户气泡：浅底深字，避免饱和深底上的白字发虚、被背景“吃掉” */
+    -llm-user-bubble-bg: -color-accent-subtle;
+    -llm-user-bubble-fg: -color-accent-fg;
     -llm-input-bg: -color-bg-default;
     -llm-error-bg: -color-danger-subtle;
     -llm-error-border: -color-danger-muted;
@@ -70,7 +73,7 @@
 }
 
 .llm-bubble-user {
-    -fx-background-color: -llm-accent;
+    -fx-background-color: -llm-user-bubble-bg;
     -fx-background-radius: 16 16 5 16;
 }
 
@@ -88,7 +91,7 @@
 }
 
 .llm-bubble-text-user {
-    -fx-text-fill: -color-fg-emphasis;
+    -fx-text-fill: -llm-user-bubble-fg;
 }
 
 .llm-bubble-text-assistant {
@@ -205,12 +208,12 @@
 }
 
 .llm-bubble-text-user .text {
-    -fx-fill: -color-fg-emphasis;
+    -fx-fill: -llm-user-bubble-fg;
 }
 
 .llm-bubble-text-user {
-    -fx-highlight-fill: -color-fg-emphasis;
-    -fx-highlight-text-fill: -color-accent-emphasis;
+    -fx-highlight-fill: -llm-user-bubble-fg;
+    -fx-highlight-text-fill: -color-fg-emphasis;
 }
 
 
@@ -223,19 +226,37 @@
     -fx-padding: 0 3 0 3;
 }
 
+.llm-bubble-attachments {
+    -fx-alignment: top-left;
+    -fx-hgap: 6;
+    -fx-vgap: 6;
+}
+
+/* 用户消息正文与附件文件名在同一段内流式混排 */
+.llm-bubble-inline {
+    -fx-line-spacing: 2;
+}
+
+.llm-bubble-inline-text {
+    -fx-font-size: 14px;
+    -fx-fill: -llm-text;
+}
+
+/* 消息内附件：与输入框一致的文档图标 + 淡蓝高亮文件名，悬停弹缩略图 */
 .llm-bubble-attachment {
-    -fx-padding: 4 8 4 8;
-    -fx-background-radius: 8;
+    -fx-padding: 2 8 2 8;
+    /* 半圆胶囊：圆角取高度一半，与浅蓝高亮背景形成 WorkBuddy 风格标签 */
+    -fx-background-radius: 999;
+    -fx-font-size: 14px;
+    /* 输入框富文本把 📄 渲染为 Segoe UI Emoji 的线框文档图标；气泡 Label 显式用
+       同一字体，避免落到 Segoe UI Symbol 等字体上变成实心黑文档 */
+    -fx-font-family: "Segoe UI Emoji";
 }
 
-.llm-bubble-attachment-user {
-    -fx-text-fill: -color-fg-emphasis;
-    -fx-background-color: -color-neutral-muted;
-}
-
+.llm-bubble-attachment-user,
 .llm-bubble-attachment-assistant {
     -fx-text-fill: -llm-text;
-    -fx-background-color: -color-neutral-subtle;
+    -fx-background-color: rgba(91, 143, 249, 0.30);
 }
 
 .llm-placeholder,
@@ -463,27 +484,37 @@
     -fx-padding: 0 0 1 0;
 }
 
-.llm-attachment-chip {
-    -fx-text-fill: -llm-text;
-    -fx-padding: 4 9 4 9;
-    -fx-background-color: -llm-surface-soft;
-    -fx-background-radius: 8;
-    -fx-cursor: hand;
+/* 附件悬浮预览卡片：仅完整显示缩略图 */
+.llm-attachment-preview-card {
+    -fx-padding: 6;
+    -fx-alignment: center;
+    -fx-background-color: -llm-surface;
+    -fx-background-radius: 10;
+    -fx-border-color: -llm-border;
+    -fx-border-radius: 10;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 10, 0, 0, 3);
 }
 
-.llm-attachment-chip:hover {
-    -fx-background-color: -llm-hover;
+.llm-attachment-preview-image {
+    -fx-background-radius: 6;
 }
 
 .llm-attachment-remove {
-    -fx-background-color: transparent;
-    -fx-text-fill: -llm-muted;
-    -fx-padding: 0 4 0 4;
+    -fx-background-color: -llm-hover;
+    -fx-background-radius: 9;
+    -fx-text-fill: -llm-text;
+    -fx-font-size: 13px;
+    -fx-padding: 0 0 2 0;
+    -fx-min-width: 18;
+    -fx-max-width: 18;
+    -fx-min-height: 18;
+    -fx-max-height: 18;
     -fx-cursor: hand;
 }
 
 .llm-attachment-remove:hover {
-    -fx-text-fill: -llm-text;
+    -fx-background-color: -color-danger-subtle;
+    -fx-text-fill: -color-danger-fg;
 }
 
 .llm-skill-valid {

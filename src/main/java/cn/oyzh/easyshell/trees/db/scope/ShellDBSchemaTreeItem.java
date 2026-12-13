@@ -616,12 +616,16 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
 
     @Override
     public void executeTriggerSql(List<String> sqlList) {
+        // PL/SQL 触发器从目录回读时 END 后的分号会被去掉，执行前按方言补回
+        List<String> executable = sqlList.stream()
+                .map(sql -> ShellTriggerHelper.ensureTerminator(sql, this.getDialect()))
+                .toList();
         String database = this.dbName();
         if (database == null) {
-            this.client().executeTriggerSql(this.dbName(), this.triggerScope(), sqlList);
+            this.client().executeTriggerSql(this.dbName(), this.triggerScope(), executable);
             return;
         }
-        this.client().executeTriggerSql(database, this.triggerScope(), sqlList);
+        this.client().executeTriggerSql(database, this.triggerScope(), executable);
     }
 
     @Override

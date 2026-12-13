@@ -150,14 +150,20 @@ public final class LLMSessionUtil {
             item.setType(message.getType());
             item.setTime(message.getTime());
             item.setMessage(message.getMessage());
+            item.setDisplayMessage(message.getDisplayMessage());
             item.setThinking(message.getThinking());
             item.setThinkingCollapsed(message.isThinkingCollapsed());
             item.setAgentTrace(message.getAgentTrace());
             item.setModel(message.getModel());
             item.setSessionTabId(message.getSessionTabId());
-            File file = message.getFile();
-            if (file != null) {
-                item.setFilePath(file.getAbsolutePath());
+            List<File> files = message.getFiles();
+            if (!files.isEmpty()) {
+                List<String> paths = new ArrayList<>(files.size());
+                for (File file : files) {
+                    paths.add(file.getAbsolutePath());
+                }
+                item.setFilePaths(paths);
+                item.setFilePath(paths.getFirst());
             }
             items.add(item);
         }
@@ -189,6 +195,7 @@ public final class LLMSessionUtil {
                     message.setMessageId(item.getMessageId());
                 }
                 message.setMessage(item.getMessage());
+                message.setDisplayMessage(item.getDisplayMessage());
                 message.setThinking(item.getThinking());
                 message.setThinkingCollapsed(item.getThinkingCollapsed() != null
                         ? item.getThinkingCollapsed()
@@ -197,7 +204,17 @@ public final class LLMSessionUtil {
                 message.setAgentTrace(item.getAgentTrace());
                 message.setModel(item.getModel());
                 message.setSessionTabId(item.getSessionTabId());
-                if (StringUtil.isNotBlank(item.getFilePath())) {
+                List<String> paths = item.getFilePaths();
+                if (paths != null && !paths.isEmpty()) {
+                    List<File> restored = new ArrayList<>(paths.size());
+                    for (String path : paths) {
+                        if (StringUtil.isNotBlank(path)) {
+                            restored.add(new File(path));
+                        }
+                    }
+                    message.setFiles(restored);
+                } else if (StringUtil.isNotBlank(item.getFilePath())) {
+                    // 兼容仅包含 filePath 的历史会话
                     message.setFile(new File(item.getFilePath()));
                 }
                 messages.add(message);

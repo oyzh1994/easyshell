@@ -94,6 +94,7 @@ import cn.oyzh.fx.db.param.DBViewSelectParam;
 import cn.oyzh.fx.db.param.DBRenameParam;
 import cn.oyzh.fx.db.param.DBCloneParam;
 import cn.oyzh.fx.db.param.DBRoutineParamSelectParam;
+import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.record.DBRecordFilter;
@@ -2895,6 +2896,46 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     // ===== 类型 =====
 
     @Override
+    public void executeTypeSql(String database, String schema, List<String> sqlList) {
+        if (CollectionUtil.isEmpty(sqlList)) {
+            return;
+        }
+        for (String sql : sqlList) {
+            if (StringUtil.isBlank(sql)) {
+                continue;
+            }
+            DBQueryResults<?> results = this.executeSql(database, schema, sql);
+            String error = this.typeSqlError(results);
+            if (error != null) {
+                throw new ShellException("Type SQL failed: " + sql + " -> " + error);
+            }
+        }
+    }
+
+    /**
+     * Oracle 的 executeSql 把服务端错误记录在结果对象里而不抛异常；
+     * 类型重建必须识别这种失败，否则「先删后建」会丢掉旧对象。
+     */
+    private String typeSqlError(DBQueryResults<?> results) {
+        if (results == null) {
+            return "empty result";
+        }
+        if (!results.isSuccess()) {
+            return StringUtil.blankToDefault(results.getErrMsg(), "outer failure");
+        }
+        if (results.getResults() == null || results.getResults().isEmpty()) {
+            return "no statement result";
+        }
+        StringBuilder message = new StringBuilder();
+        for (DBQueryResult result : results.getResults()) {
+            if (!result.isSuccess() || StringUtil.isNotBlank(result.getMsg())) {
+                message.append(StringUtil.blankToDefault(result.getMsg(), "statement failed")).append(';');
+            }
+        }
+        return message.length() == 0 ? null : message.toString();
+    }
+
+    @Override
     public List<OracleTypeDefinition> selectTypes(DBTypeSelectParam param) {
         try {
             String scope = param.getScope();
@@ -4029,7 +4070,28 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             statement.setString(2, functionName);
             try (ResultSet resultSet = statement.executeQuery()) {
                 if (!resultSet.next() || !"VALID".equalsIgnoreCase(resultSet.getString("STATUS"))) {
-                    throw new ShellException("Oracle function compilation failed: " + schema + "." + functionName);
+                    StringBuilder detail = new StringBuilder("Oracle function compilation failed: ")
+                            .append(schema).append('.').append(functionName);
+                    String errorSql = """
+                            SELECT LINE, POSITION, TEXT
+                            FROM ALL_ERRORS
+                            WHERE OWNER = ?
+                            AND NAME = ?
+                            AND TYPE = 'FUNCTION'
+                            ORDER BY SEQUENCE
+                            """;
+                    try (PreparedStatement errorStatement = connection.prepareStatement(errorSql)) {
+                        errorStatement.setString(1, schema);
+                        errorStatement.setString(2, functionName);
+                        try (ResultSet errors = errorStatement.executeQuery()) {
+                            while (errors.next()) {
+                                detail.append("\nLINE ").append(errors.getInt("LINE"))
+                                        .append(", POSITION ").append(errors.getInt("POSITION"))
+                                        .append(": ").append(errors.getString("TEXT"));
+                            }
+                        }
+                    }
+                    throw new ShellException(detail.toString());
                 }
             }
         }
@@ -5592,7 +5654,19 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         ResultSet rs = statement.getGeneratedKeys();
         Long newId = null;
         if (rs.next()) {
-            newId = rs.getLong(1);
+            // Oracle 的 RETURN_GENERATED_KEYS 可能返回 ROWID 而非数值主键，
+            // 直接 getLong 会抛 ORA-17004；非数值结果按“无可解析生成键”处理。
+            Object value = rs.getObject(1);
+            if (value instanceof Number number) {
+                newId = number.longValue();
+            } else if (value != null) {
+                String text = value.toString().trim();
+                try {
+                    newId = Long.parseLong(text);
+                } catch (NumberFormatException ignored) {
+                    newId = null;
+                }
+            }
         }
         IOUtil.close(rs);
         return newId;
@@ -5732,6 +5806,12 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             ex.printStackTrace();
         }
         return false;
+    }
+
+    @Override
+    public void rebuildIndex(DBIndex index, String newName, String definition) {
+        // Oracle 禁止同一列组合重复建索引（ORA-01408），改名必须先删后建。
+        cn.oyzh.easyshell.db.ShellDdlHelper.rebuildIndexDropFirst(this, index, definition);
     }
 
 }

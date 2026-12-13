@@ -41,6 +41,9 @@ public class SqlServerProcedureCreateSqlGenerator extends DBSqlGenerator {
         if (CollectionUtil.isNotEmpty(params)) {
             this.sqlBuilder.append("\n ");
             for (SqlServerRoutineParam routineParam : params) {
+                if (routineParam.isDeleted()) {
+                    continue;
+                }
                 this.sqlBuilder.append(this.parameterDefinition(routineParam)).append(",");
             }
             StringUtil.deleteLast(this.sqlBuilder, ",");

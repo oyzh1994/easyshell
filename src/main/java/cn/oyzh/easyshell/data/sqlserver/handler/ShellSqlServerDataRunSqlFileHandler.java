@@ -1,15 +1,13 @@
 package cn.oyzh.easyshell.data.sqlserver.handler;
 
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.common.file.FileUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.data.ShellDataFileUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerUtil;
 import cn.oyzh.fx.db.data.handler.DBDataRunFileHandler;
 
 import java.io.BufferedReader;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.List;
 
 /**
@@ -58,7 +56,7 @@ public class ShellSqlServerDataRunSqlFileHandler extends DBDataRunFileHandler<St
     protected void doActionInternal() throws Exception {
         this.message("Run Sql File Starting");
         try {
-            String content = Files.readString(this.file.toPath(), StandardCharsets.UTF_8);
+            String content = ShellDataFileUtil.readUtf8String(this.file);
             this.sourceSchema = this.parseSourceSchema(content);
             for (String sql : ShellSqlServerUtil.splitSqlServerBatches(content)) {
                 this.checkInterrupt();

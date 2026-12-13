@@ -1,13 +1,12 @@
 package cn.oyzh.easyshell.data.sqlite.handler;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.data.ShellDataFileUtil;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.handler.DBDataRunFileHandler;
 import cn.oyzh.fx.db.sql.DBSqlParser;
 
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.List;
 
 /**
@@ -35,7 +34,7 @@ public class SQLiteDataRunSqlFileHandler extends DBDataRunFileHandler<String> {
     protected void doActionInternal() throws Exception {
         this.message("Run SQL File Starting");
         try {
-            String content = Files.readString(this.file.toPath(), StandardCharsets.UTF_8);
+            String content = ShellDataFileUtil.readUtf8String(this.file);
             List<String> sqlList = DBSqlParser.parseSql(content, DBDialect.SQLITE);
             for (String sql : sqlList) {
                 this.checkInterrupt();
