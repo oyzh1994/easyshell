@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.dameng.generator.table;
 
 import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.easyshell.dameng.ShellDamengHelper;
 import cn.oyzh.easyshell.dameng.object.DamengColumn;
 import cn.oyzh.easyshell.dameng.object.DamengIndex;
 import cn.oyzh.fx.db.check.DBCheck;
@@ -14,6 +15,8 @@ import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.trigger.DBTriggers;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.object.DamengTable;
+import cn.oyzh.easyshell.db.index.ShellIndexHelper;
+import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.object.DBObjectList;
@@ -111,7 +114,10 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
             }
             if (DBObjectList.isChanged(trigger) || DBObjectList.isCreated(trigger)) {
                 StringBuilder builder = new StringBuilder();
-                String body = trigger.getDefinition().trim();
+                // 旧实现：String body = trigger.getDefinition().trim();
+                // 替换为规范化提取：definition 若已是完整 CREATE TRIGGER DDL（克隆/历史脏数据），
+                // 直接包装会生成 BEGIN CREATE OR REPLACE TRIGGER ... END 双重嵌套，达梦报语法错误。
+                String body = ShellDamengHelper.normalizeTriggerBody(trigger.getDefinition()).trim();
                 if (!body.endsWith(";")) {
                     body = body + ";";
                 }
@@ -360,6 +366,20 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
         DBIndexs<? extends DBIndex> indexes = param.getIndexes();
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
 
+        // 达梦 SPATIAL 索引只能建在空间列上。必须在生成任何 DROP INDEX 之前校验：
+        // 设计页把普通列的方法改成 SPATIAL 后，若先 DROP 再让数据库拒绝 CREATE，
+        // DDL 隐式提交会让旧索引永久丢失。提前抛错可保证保存前状态原样保留。
+        for (DBIndex index : indexes) {
+            if (!DBObjectList.isCreated(index) && !DBObjectList.isChanged(index)) {
+                continue;
+            }
+            String spatialError = ShellIndexHelper.invalidDamengSpatialIndexMessage(
+                    index, param.getColumns());
+            if (spatialError != null) {
+                throw new ShellException(spatialError);
+            }
+        }
+
         // 删除索引
         for (DBIndex index : indexes) {
             // 索引删除用独立DROP INDEX语句（达梦不支持 ALTER TABLE DROP INDEX）
@@ -380,7 +400,8 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
                     builder.append("UNIQUE ");
                 }
                 if (StringUtil.isNotBlank(((DamengIndex) index).methodPrefix())) {
-                    builder.append(((DamengIndex) index).methodPrefix()).append(" ");
+                    // methodPrefix() 自带尾部空格，避免生成 CREATE SPATIAL  INDEX 双空格
+                    builder.append(((DamengIndex) index).methodPrefix());
                 }
                 builder.append("INDEX ")
                         .append(DBUtil.wrap(index.getName(), this.getDialect()))

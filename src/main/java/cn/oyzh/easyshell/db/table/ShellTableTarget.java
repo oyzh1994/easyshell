@@ -347,14 +347,16 @@ public interface ShellTableTarget<C extends ShellBaseClient & DBClient>
 
     /**
      * 是否展示索引注释列
+     * <p>
+     * 仅 MySQL/MariaDB 的索引 DDL 生成 {@code COMMENT}、回读 {@code Index_comment}，
+     * 索引注释可真正落地；其余方言（达梦、PG、Oracle、DB2、SQLServer、H2、SQLite）
+     * 不生成也不回读索引注释，展示该列会让用户填写后不生效，故按需隐藏。
      *
      * @return 是否展示
      */
     default boolean showIndexComment() {
         DBDialect dialect = this.getDialect();
-        return dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB
-                || dialect == DBDialect.POSTGRESQL || dialect == DBDialect.ORACLE
-                || dialect == DBDialect.DB2 || dialect == DBDialect.DAMENG;
+        return dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB;
     }
 
     /**

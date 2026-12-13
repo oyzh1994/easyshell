@@ -274,6 +274,13 @@ public class ShellDBTableDesignTabController extends ParentTabController {
                 (javafx.collections.ListChangeListener<DBObject>) change -> this.initIndexTable());
         this.foreignKeyTable.itemList().addListener(
                 (javafx.collections.ListChangeListener<DBObject>) change -> this.initForeignKeyTable());
+        // DBStatusTableView 在 wasRemoved 分支只记录 deleteItems，没有触发 statusListener，
+        // 删除检查/索引等既有行时页签不会变脏。这里统一补一层删除感知，覆盖五类子表。
+        this.watchRemovals(this.columnTable);
+        this.watchRemovals(this.indexTable);
+        this.watchRemovals(this.foreignKeyTable);
+        this.watchRemovals(this.triggerTable);
+        this.watchRemovals(this.checkTable);
         this.columnTable.selectedIndexChanged((observable, oldValue, newValue) ->
                 this.initColumnExtra(this.selected(this.columnTable, DBColumn.class)));
         this.tabPane.selectedItemChanged((observable, oldValue, newValue) -> {
@@ -291,6 +298,22 @@ public class ShellDBTableDesignTabController extends ParentTabController {
             }
             if (StringUtil.equals(tabId, "previewTab")) {
                 this.initPreview();
+            }
+        });
+    }
+
+    /**
+     * 监听子表行删除并刷新未保存标记。
+     *
+     * @param table 子表
+     */
+    private void watchRemovals(DBStatusTableView<DBObject> table) {
+        table.itemList().addListener((javafx.collections.ListChangeListener<DBObject>) change -> {
+            while (change.next()) {
+                if (change.wasRemoved() && !change.getRemoved().isEmpty()) {
+                    this.initChangedFlag();
+                    break;
+                }
             }
         });
     }

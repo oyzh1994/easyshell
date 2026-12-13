@@ -1,7 +1,13 @@
 package cn.oyzh.easyshell.db.table;
 
+import cn.oyzh.easyshell.dameng.object.DamengCheck;
+import cn.oyzh.easyshell.dameng.object.DamengColumn;
+import cn.oyzh.easyshell.dameng.object.DamengForeignKey;
+import cn.oyzh.easyshell.dameng.object.DamengIndex;
+import cn.oyzh.easyshell.dameng.object.DamengTrigger;
 import cn.oyzh.easyshell.db.table.ShellDBTableDesignData;
 import cn.oyzh.easyshell.db.table.ShellTableTarget;
+import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.tabs.db.table.ShellDBTableDesignTabController;
 import cn.oyzh.easyshell.tabs.db.table.ShellDBTableOptions;
@@ -11,7 +17,9 @@ import cn.oyzh.fx.db.check.DBCheck;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.foreignKey.DBForeignKey;
 import cn.oyzh.fx.db.index.DBIndex;
+import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.table.DBTable;
+import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
@@ -19,6 +27,8 @@ import javafx.application.Platform;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.List;
@@ -91,13 +101,13 @@ public class ShellDBTableDesignUiTest {
     }
 
     /**
-     * 按现有设计 + 真实能力保留/隐藏列：PG 支持索引条件与注释，SQLite 支持条件但不支持索引注释
+     * 按真实能力保留/隐藏列：索引注释仅 MySQL/MariaDB 可落地，PG 支持索引条件但不支持索引注释
      */
     @Test
     public void columnVisibilityFollowsDialect() {
         ShellTableTarget pg = target(DBDialect.POSTGRESQL);
         assertTrue("PG 应显示索引条件列", pg.showIndexWhere());
-        assertTrue("PG 应显示索引注释列", pg.showIndexComment());
+        assertFalse("PG 不应显示索引注释列", pg.showIndexComment());
         assertTrue("PG 应显示索引方式列", pg.showIndexMethod());
         assertFalse("PG 不应显示索引类型列", pg.showIndexType());
         assertTrue("PG 应显示外键引用库列", pg.showForeignKeyDatabase());
@@ -118,6 +128,21 @@ public class ShellDBTableDesignUiTest {
         assertTrue("MySQL 应显示索引类型列", mysql.showIndexType());
         assertTrue("MySQL 应显示索引方式列", mysql.showIndexMethod());
         assertFalse("MySQL 不应显示索引条件列", mysql.showIndexWhere());
+    }
+
+    /**
+     * 索引注释列按方言真实支持能力显示：只有 MySQL/MariaDB 的索引注释能落地
+     */
+    @Test
+    public void indexCommentOnlyForMysqlFamily() {
+        assertTrue("MySQL 应显示索引注释列", target(DBDialect.MYSQL).showIndexComment());
+        assertTrue("MariaDB 应显示索引注释列", target(DBDialect.MARIADB).showIndexComment());
+        assertFalse("达梦不应显示索引注释列", target(DBDialect.DAMENG).showIndexComment());
+        assertFalse("Oracle 不应显示索引注释列", target(DBDialect.ORACLE).showIndexComment());
+        assertFalse("DB2 不应显示索引注释列", target(DBDialect.DB2).showIndexComment());
+        assertFalse("SQLServer 不应显示索引注释列", target(DBDialect.SQLSERVER).showIndexComment());
+        assertFalse("H2 不应显示索引注释列", target(DBDialect.H2).showIndexComment());
+        assertFalse("SQLite 不应显示索引注释列", target(DBDialect.SQLITE).showIndexComment());
     }
 
     /**
@@ -233,6 +258,94 @@ public class ShellDBTableDesignUiTest {
                 "src/main/java/cn/oyzh/easyshell/tabs/h2/ShellH2TabPane.java",
                 "src/main/java/cn/oyzh/easyshell/tabs/sqlite/ShellSqliteTabPane.java"
         );
+    }
+
+    /**
+     * 删除检查、索引等子表既有行后，表设计页必须进入未保存状态。
+     */
+    @Test
+    public void deletingSubtableRowsMarksDesignUnsaved() throws Throwable {
+        runOnFx(() -> {
+            FXMLResult result = FXMLLoaderExt.loadFromUrl("/tabs/db/table/shellDBTableDesignTab.fxml");
+            ShellDBTableDesignTabController controller =
+                    (ShellDBTableDesignTabController) result.getController();
+            setField(controller, "target", target(DBDialect.DAMENG));
+            invokePrivate(controller, "initTables");
+            invokePrivate(controller, "initDBListener");
+
+            CoverageMatrix matrix = new CoverageMatrix();
+            matrix.record("delete:column", "COLUMN",
+                    removalMarksUnsaved(controller, "columnTable", new DamengColumn("ID"))
+                            ? CoverageMatrix.Status.PASS : CoverageMatrix.Status.FAIL,
+                    "删除字段应标记表已变更");
+            matrix.record("delete:index", "INDEX",
+                    removalMarksUnsaved(controller, "indexTable", new DamengIndex())
+                            ? CoverageMatrix.Status.PASS : CoverageMatrix.Status.FAIL,
+                    "删除索引应标记表已变更");
+            matrix.record("delete:foreignKey", "FOREIGN_KEY",
+                    removalMarksUnsaved(controller, "foreignKeyTable", new DamengForeignKey())
+                            ? CoverageMatrix.Status.PASS : CoverageMatrix.Status.FAIL,
+                    "删除外键应标记表已变更");
+            matrix.record("delete:trigger", "TRIGGER",
+                    removalMarksUnsaved(controller, "triggerTable", new DamengTrigger())
+                            ? CoverageMatrix.Status.PASS : CoverageMatrix.Status.FAIL,
+                    "删除触发器应标记表已变更");
+            matrix.record("delete:check", "CHECK",
+                    removalMarksUnsaved(controller, "checkTable", new DamengCheck())
+                            ? CoverageMatrix.Status.PASS : CoverageMatrix.Status.FAIL,
+                    "删除检查应标记表已变更");
+            System.out.println(matrix.render("Table design deletion dirty-state matrix"));
+            assertFalse("删除子表行未标记表变更:\n" + matrix.failureSummary(), matrix.hasFailure());
+            return null;
+        });
+    }
+
+    @SuppressWarnings("unchecked")
+    private static boolean removalMarksUnsaved(ShellDBTableDesignTabController controller,
+                                               String tableField,
+                                               DBObject item) throws Exception {
+        DBStatusTableView<DBObject> table = getField(controller, tableField);
+        table.getItems().add(item);
+        setField(controller, "unsaved", false);
+        table.getItems().remove(item);
+        return controller.isUnsaved();
+    }
+
+    private static void setField(Object target, String name, Object value) throws Exception {
+        Field field = field(target.getClass(), name);
+        field.setAccessible(true);
+        field.set(target, value);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> T getField(Object target, String name) throws Exception {
+        Field field = field(target.getClass(), name);
+        field.setAccessible(true);
+        return (T) field.get(target);
+    }
+
+    private static Field field(Class<?> type, String name) throws NoSuchFieldException {
+        for (Class<?> current = type; current != null && current != Object.class; current = current.getSuperclass()) {
+            try {
+                return current.getDeclaredField(name);
+            } catch (NoSuchFieldException ignored) {
+                // 继续向上查找父类字段
+            }
+        }
+        throw new NoSuchFieldException(name);
+    }
+
+    private static void invokePrivate(Object target, String name) throws Exception {
+        for (Class<?> current = target.getClass(); current != null && current != Object.class; current = current.getSuperclass()) {
+            for (Method method : current.getDeclaredMethods()) {
+                if (method.getName().equals(name) && method.getParameterCount() == 0) {
+                    method.setAccessible(true);
+                    method.invoke(target);
+                    return;
+                }
+            }
+        }
+        throw new NoSuchMethodException(name);
     }
 
     private static <T> T runOnFx(Callable<T> task) throws Throwable {

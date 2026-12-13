@@ -32,6 +32,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
@@ -351,6 +352,12 @@ public class ShellIndexSharedTest {
                 "CREATE UNIQUE HASH INDEX \"DEMO\".\"IDX_H\" ON \"DEMO\".\"T_H\" (\"C1\")"));
         assertEquals("IDX_R", ShellIndexHelper.parseIndexName(
                 "CREATE OR REPLACE  INDEX \"DEMO\".\"IDX_R\" ON \"DEMO\".\"T_R\" (\"C1\")"));
+        // 达梦聚集索引：CLUSTER 是达梦关键字（SQLServer 才是 CLUSTERED），
+        // 修复前该定义无法解析，克隆时名称不会被替换 → 原地 REPLACE 静默失败。
+        assertEquals("IDX_CLUSTER", ShellIndexHelper.parseIndexName(
+                "CREATE OR REPLACE CLUSTER INDEX \"DEMO\".\"IDX_CLUSTER\" ON \"DEMO\".\"T\" (\"C1\" ASC) STORAGE(ON \"MAIN\", CLUSTERBTR)"));
+        assertEquals("IDX_CLUSTER2", ShellIndexHelper.parseIndexName(
+                "CREATE UNIQUE CLUSTER INDEX \"DEMO\".\"IDX_CLUSTER2\" ON \"DEMO\".\"T\" (\"C1\")"));
         assertNull(ShellIndexHelper.parseIndexName("DROP INDEX IDX_A"));
         assertNull(ShellIndexHelper.parseIndexName(null));
     }
@@ -363,6 +370,7 @@ public class ShellIndexSharedTest {
         assertTrue(ShellIndexHelper.isCreateIndexSql("CREATE INDEX IDX_A ON T_A (C1)"));
         assertTrue(ShellIndexHelper.isCreateIndexSql("  create unique index IDX_A on T_A (C1)"));
         assertTrue(ShellIndexHelper.isCreateIndexSql("CREATE CLUSTERED INDEX IDX_A ON T_A (C1)"));
+        assertTrue(ShellIndexHelper.isCreateIndexSql("CREATE OR REPLACE CLUSTER INDEX IDX_A ON T_A (C1)"));
         assertTrue(ShellIndexHelper.isCreateIndexSql("CREATE SPATIAL INDEX IDX_A ON T_A (C1)"));
         assertTrue(ShellIndexHelper.isCreateIndexSql("CREATE HASH INDEX IDX_A ON T_A (C1)"));
         assertTrue(ShellIndexHelper.isCreateIndexSql("CREATE UNIQUE HASH INDEX IDX_A ON T_A (C1)"));
@@ -388,6 +396,45 @@ public class ShellIndexSharedTest {
                 "CREATE HASH INDEX IDX_NEW ON T_A (C1)")));
         assertTrue(!ShellIndexHelper.requiresDropBeforeCreate(List.of(
                 "DROP INDEX IDX_OLD")));
+    }
+
+    /**
+     * 达梦聚集索引克隆必须显式提示，不能静默原地替换。
+     * <p>
+     * 截图缺陷：达梦 CLUSTER 索引克隆时，CREATE_INDEX_PATTERN 不识别 CLUSTER 关键字，
+     * 名称不被替换，执行的是 CREATE OR REPLACE 原索引 → 既不报错也没有新索引。
+     * 修复后 CLUSTER 定义可解析，且克隆前显式拦截提示。
+     */
+    @Test
+    public void damengClusterIndexCloneRejectedWithMessage() {
+        String definition = "CREATE OR REPLACE CLUSTER INDEX \"DEMO\".\"IDX_CLONE_NAME\" "
+                + "ON \"DEMO\".\"T_CLONE_INDEX\" (\"NAME\" ASC) STORAGE(ON \"MAIN\", CLUSTERBTR)";
+
+        // 聚集索引定义可正确解析并改名（修复前 renameDefinition 原样返回，无新名称）
+        assertTrue("应识别达梦聚集索引定义",
+                ShellIndexHelper.isDamengClusterIndexDefinition(definition));
+        String renamed = ShellIndexHelper.renameDefinition(definition, "IDX_CLONE_NAME_COPY");
+        assertTrue("改名后必须出现新索引名: " + renamed,
+                renamed.contains("\"IDX_CLONE_NAME_COPY\""));
+        assertFalse("改名后不应残留旧索引名",
+                renamed.contains("\"IDX_CLONE_NAME\""));
+
+        // 达梦必须拦截并提示；其余方言不拦截
+        String message = ShellIndexHelper.damengClusterCloneMessage(definition, DBDialect.DAMENG);
+        assertNotNull("达梦聚集索引克隆必须给出提示", message);
+        assertTrue("提示应说明聚集索引限制", message.contains("聚集索引"));
+        assertNull("普通索引不应拦截",
+                ShellIndexHelper.damengClusterCloneMessage(
+                        "CREATE INDEX IDX_A ON T_A (C1)", DBDialect.DAMENG));
+        assertNull("SQLServer CLUSTERED 不应被达梦规则误伤",
+                ShellIndexHelper.damengClusterCloneMessage(
+                        "CREATE CLUSTERED INDEX IDX_A ON T_A (C1)", DBDialect.MYSQL));
+        for (DBDialect dialect : DBDialect.values()) {
+            if (dialect != DBDialect.DAMENG) {
+                assertNull("非达梦方言不应拦截聚集索引克隆: " + dialect,
+                        ShellIndexHelper.damengClusterCloneMessage(definition, dialect));
+            }
+        }
     }
 
     /**

@@ -142,6 +142,26 @@ For DB2, expected order is:
 3. run `REORG TABLE`;
 4. recreate changed and unaffected indexes.
 
+**Dameng CLUSTER index clone must prompt, never silently in-place replace** (regression:
+cloning `CREATE OR REPLACE CLUSTER INDEX ...` parsed with the shared `CREATE_INDEX_PATTERN`
+which listed `CLUSTERED` (SQLServer) but omitted `CLUSTER`. `renameDefinition` left the
+original name untouched, so the executed DDL was `CREATE OR REPLACE CLUSTER INDEX <original>`:
+it neither raised an error nor produced a new index. The tree clone looked like a no-op):
+
+- `CREATE_INDEX_PATTERN` must include Dameng's `CLUSTER` keyword (distinct from SQLServer's
+  `CLUSTERED`) so `parseIndexName`/`renameDefinition`/`isCreateIndexSql` recognise the DDL —
+  a failed rename is a silent data-integrity bug, not a cosmetic parse gap;
+- Dameng allows exactly one clustered index per ordinary table: creating a second one with
+  different columns **replaces** the original cluster index, and one with the same columns is
+  rejected. Both outcomes are destructive or failing, so `ShellIndexTarget.cloneIndex` and the
+  index design tab's name-change save must check
+  `ShellIndexHelper.damengClusterCloneMessage(definition, dialect)` **before** any DDL and
+  surface a clear prompt; a brand-new cluster index (`newData`) is still allowed;
+- regression mapping: `ShellIndexSharedTest.damengClusterIndexCloneRejectedWithMessage`
+  (parse/rename/prompt), `IndexMethodDialectMatrixTest.clusterIndexCloneDefinitionMatrix`
+  (9 dialects), and `DamengCloneIndexIntegrationTest.cloneClusterIndexReportsMessageWithoutTouchingSource`
+  (live DB: prompt shown, source intact, no ghost index).
+
 ## 7. Check-constraint lifecycle
 
 Cover:
@@ -226,6 +246,29 @@ Validate syntax-specific rules. For DB2:
 - inserts with triggers must not use named generated-key columns when triggers write
   other identity tables.
 
+For Dameng — **readback must strip a full DDL before it can be used as a body**
+(regression: a cloned trigger leaked its full `CREATE OR REPLACE TRIGGER` into the
+design page, and save produced a doubly-nested
+`BEGIN CREATE OR REPLACE TRIGGER ... END` → `TRIGGER 附近语法出错`):
+
+- `ALL_TRIGGERS.TRIGGER_BODY` and `DBMS_METADATA.GET_DDL` return the **complete**
+  `CREATE OR REPLACE TRIGGER ...` statement, not a bare body;
+- the terminator is unreliable — ordinary triggers end with `END;`, but triggers
+  created by cloning end with bare `END` (no `;`). Never key the extraction off a
+  literal `"END;"`; detect the `CREATE ... TRIGGER` header and take the statements
+  between the first `BEGIN` and the final `END` (greedy to the outermost `END`, so
+  nested `END IF` / `END CASE` survive), tolerating newlines, case, trailing `/`,
+  and an optional trigger name after `END`;
+- the Dameng body convention is a **bare statement list** (no outer `BEGIN/END`; the
+  generator adds `FOR EACH ROW BEGIN ... END`). Both the readback helper and the
+  create/alter generators must normalize through the same helper so a full DDL from
+  any entry point (reload, clone, historical dirty data) is never double-wrapped;
+- regression mapping: `DamengTriggerBodyNormalizeTest` (extraction + both generators
+  emit exactly one `CREATE OR REPLACE TRIGGER`) and
+  `TriggerDefinitionDialectMatrixTest` (full-DDL readback strip / DDL-shape / pure-body
+  matrices). Other dialects' `ACTION_STATEMENT` is already a bare body and must be
+  explicitly SKIPped in that matrix — only Dameng/Oracle GET_DDL returns full DDL.
+
 ## 10. Comments and nullability
 
 Cover:
@@ -278,6 +321,32 @@ Clone with records is a failure point of its own: clone a table that owns a virt
 generated column and prove the copy succeeds with the generated values recomputed, then clone
 onto an existing name and prove the existing table survives (the cleanup path must only drop a
 table this call created).
+
+**DDL implicit-commit dialects (Dameng/Oracle) must compensate dropped objects on a failed
+batch.** JDBC rollback cannot undo a `DROP INDEX`/`DROP CONSTRAINT` that the server already
+committed implicitly. For such dialects, capture the old definitions of every index/FK that
+the batch will drop **before** executing it, then rebuild them in the `catch` block when a
+later statement fails (e.g. Dameng `ADD CONSTRAINT ... ON UPDATE SET DEFAULT` on a column with
+no default → `对象[t1_id]缺省值不存在`); attach each restore failure as a suppressed exception
+so the root cause is never swallowed. FKs cannot use the CHECK-style "create new → drop old"
+order in Dameng (a second FK on the same column silently removes the first), so compensation
+is mandatory. Restore the FK from its **original field snapshot** (`ShellDdlHelper.captureDroppedForeignKeys`
+/ `foreignKeyAddSql(fk, dialect, true)`), never from the current values, otherwise the
+recovered definition would be the very SET DEFAULT that failed. Index compensation lives in
+`captureDroppedIndexDefinitions`/`restoreIndexes`; FK compensation in `captureDroppedForeignKeys`
+/ `restoreForeignKeys`, both wired into `ShellDamengClient.alertTable()`.
+
+**The compensation ADD must qualify the child table with the table-level schema, not the FK
+object's own `getSchema()/getTableName()`.** In the real load path these FK fields are often
+blank; rebuilding with them yields `ALTER TABLE "object_test" ADD CONSTRAINT ...` with no schema,
+which fails as `无效的表或视图名[object_test]` and leaves the FK lost even though compensation
+ran. Always pass `param.getDbName()/getSchema()/tableName()` into
+`captureDroppedForeignKeys(fks, dialect, dbName, schema, tableName)` (the overload that
+`ShellDamengClient.alertTable()` uses); `foreignKeyAddSql(schema, tableName, fk, dialect, true)`
+then builds the same `"DEMO"."object_test"` name the generator's `foreignKeyHandle` uses. The
+snapshot's `[dbName, schema]` must likewise be the table-level values so `restoreForeignKeys`
+connects to the right scope. Guard this with `capturedSqlUsesTableLevelSchemaWhenFkSchemaMissing`
+and the 9-dialect `captureOriginalPolicyMatrix` assertion on the qualified table name.
 
 ## 12. UI smoke checklist
 
@@ -359,8 +428,47 @@ For Dameng temporal/numeric type changes, the maintained regressions are
 | `decimalToDateUsesVarcharBridge` / `numberToTimestampUsesVarcharBridge` | numeric→temporal emits VARCHAR bridge then target, in order |
 | `dateToDecimalUsesVarcharBridge` / `sizedDecimalTypeStillBridges` | reverse direction and sized `DECIMAL(22,4)` |
 | `integerToDateDoesNotBridge` / `numericToNumericDoesNotBridge` / `varcharToDateDoesNotBridge` | no false-positive bridge for natively supported changes |
+
+For the Dameng CLUSTER index clone silent-failure defect, the maintained regressions are
+`ShellIndexSharedTest`, `IndexMethodDialectMatrixTest` and `DamengCloneIndexIntegrationTest`:
+
+| Method | Coverage |
+| --- | --- |
+| `parseIndexNameAcrossDialects` / `detectIndexStatements` | `CREATE OR REPLACE CLUSTER INDEX` parses and is recognised as a create statement (was null/false) |
+| `damengClusterIndexCloneRejectedWithMessage` | CLUSTER definition renamed correctly; Dameng emits a prompt, ordinary/other-dialect indexes unaffected |
+| `clusterIndexCloneDefinitionMatrix` | 9-dialect matrix: CLUSTER parse+rename everywhere, prompt only for Dameng (18 PASS / 0 FAIL) |
+| `cloneClusterIndexReportsMessageWithoutTouchingSource` | live Dameng: clone prompts, source cluster index intact, no ghost index created |
 | `decimalToDateWithRowsSucceeds` / `dateToDecimalWithRowsSucceeds` | live save with rows present, type read back, row count preserved |
 | `integerToDateStillSucceeds` | live no-bridge case stays green |
+
+For the implicit-commit FK/index loss defect, the maintained regressions are
+`DamengForeignKeyRestoreTest` (generator + compensation unit) and
+`ForeignKeyFailureDialectMatrixTest` (cross-dialect matrix):
+
+| Method | Coverage |
+| --- | --- |
+| `captureOnlyDroppedForeignKeysByOriginalName` | only deleted/changed FKs captured, keyed by original name |
+| `capturedSqlUsesOriginalPolicyNotFailedNewValue` | recovery SQL keeps CASCADE, never the failing SET DEFAULT |
+| `capturedSqlUsesTableLevelSchemaWhenFkSchemaMissing` / `tableLevelSchemaOverridesFkSchema` | compensation ADD qualifies the child table with table-level schema even when the FK object's schema/tableName are blank or wrong; snapshot carries table-level dbName/schema |
+| `captureFallsBackToCurrentFieldsWhenOriginalMissing` | rebuild still works when the field snapshot is incomplete |
+| `restoreRebuildsForeignKeyFromSnapshot` / `restoreFailureIsSuppressedAndRestContinues` | restore re-adds FKs; one failure is suppressed without swallowing the root cause |
+| `generatorDropsBeforeAdd` | proves DROP-before-ADD ordering that makes compensation necessary |
+| `reconstructionMatchesGeneratorSql` | rebuild uses the same ADD format as the dialect generator |
+| `foreignKeyAddSqlDialectMatrix` / `captureOriginalPolicyMatrix` | 9-dialect ADD SQL generation + original-policy capture |
+| `damengFailureRestoreMatrix` | Dameng-only failure restore wiring (other dialects SKIP) |
+
+For the Dameng full-DDL trigger readback / double-wrap defect, the maintained
+regressions are `DamengTriggerBodyNormalizeTest` (extraction + generators) and
+`TriggerDefinitionDialectMatrixTest` (cross-dialect matrix):
+
+| Method | Coverage |
+| --- | --- |
+| `normalDdlWithTerminator` / `cloneDdlWithoutTerminator` | bare body extracted from full DDL, with and without trailing `;` on `END` (clone case) |
+| `multilineAndCaseInsensitive` / `terminatorSlashAndNamedEnd` | newline/case/trailing `/`/named `END` tolerated |
+| `nestedEndIfPreserved` / `pureBodyKeptAsIs` / `blankKeptAsIs` | greedy outermost `END`, bare bodies untouched, blanks safe |
+| `alterGeneratorNoDoubleWrap` / `createGeneratorNoDoubleWrap` | both generators emit exactly one `CREATE OR REPLACE TRIGGER` from a full-DDL definition |
+| `pureBodyStillGeneratesSingleLayer` | normal hand-entered body stays a single valid layer (no regression) |
+| `fullDdlReadbackStripsWrapper` / `noDoubleWrapAcrossDdlShapes` / `pureBodyDialectsKeepBody` | 9-dialect contract: only Dameng/Oracle GET_DDL strips; other dialects SKIP |
 
 Keep this mapping current when adding tests. A matrix item without an automated test
 must be explicitly marked as UI-only or unsupported.

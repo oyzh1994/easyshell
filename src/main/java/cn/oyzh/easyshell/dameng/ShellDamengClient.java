@@ -607,6 +607,17 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     @Override
     public void alertTable(DBTableAlertParam<?> param) {
         Connection connection = null;
+        // 达梦 DDL 隐式提交，事务 rollback 撤销不了已执行的 DROP INDEX。
+        // 批次执行前先捕获将被删除/变更的索引旧定义；一旦 CREATE 失败（如生成了方言不支持的
+        // 方法前缀），在 catch 里按旧定义重建，避免“DROP 成功 + CREATE 失败 = 索引丢失”。
+        Map<String, String[]> indexBackup = ShellDdlHelper.captureDroppedIndexDefinitions(
+                this, param.getIndexes());
+        // 同理捕获将被删除/变更的外键原始定义：外键无法"先建后删"，一旦新 ADD 失败
+        // 旧的 DROP 已隐式提交，用原始快照在 catch 里重建，避免外键丢失。
+        // 表名必须用表级 param 的 dbName/schema/tableName，与生成器 foreignKeyHandle 一致；
+        // 外键对象自身的 schema/tableName 可能为空，直接拿来构造补偿 SQL 会缺 schema 限定而补偿失败。
+        Map<String, String[]> fkBackup = ShellDdlHelper.captureDroppedForeignKeys(
+                param.getForeignKeys(), getDialect(), param.getDbName(), param.getSchema(), param.tableName());
         try {
             List<String> sqlList = DamengTableAlertSqlGenerator.generateSql(param);
             // 无变化
@@ -629,6 +640,10 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         } catch (Exception ex) {
             ex.printStackTrace();
             DBUtil.rollback(connection);
+            // 补偿：重建批次里被 DROP 的索引，恢复保存前状态（恢复失败以 suppressed 附加）
+            ShellDdlHelper.restoreIndexes(this, indexBackup, ex);
+            // 补偿：重建批次里被 DROP 的外键，恢复保存前状态（恢复失败以 suppressed 附加）
+            ShellDdlHelper.restoreForeignKeys(this, fkBackup, ex);
             throw new ShellException(ex);
         }
     }

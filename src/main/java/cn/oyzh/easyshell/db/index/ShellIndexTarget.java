@@ -150,6 +150,12 @@ public interface ShellIndexTarget extends DBDialectObject {
         if (StringUtil.isBlank(definition)) {
             throw new ShellException("Index definition not found: " + index.getName());
         }
+        // 达梦聚集索引每表仅一个，改成新名称再建会替换原聚集索引或被数据库拒绝。
+        // 必须在执行前明确提示，避免 CREATE OR REPLACE 原地替换造成"克隆成功"的假象。
+        String clusterMessage = ShellIndexHelper.damengClusterCloneMessage(definition, this.getDialect());
+        if (clusterMessage != null) {
+            throw new ShellException(clusterMessage);
+        }
         String newDefinition = ShellIndexHelper.renameDefinition(definition, newName);
         this.executeIndexSql(ShellIndexHelper.parseSqlList(newDefinition, this.getDialect()));
     }

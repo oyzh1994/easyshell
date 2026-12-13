@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.dameng.generator.table;
 
 import cn.oyzh.fx.db.param.DBTableCreateParam;
+import cn.oyzh.easyshell.dameng.ShellDamengHelper;
 import cn.oyzh.easyshell.dameng.object.DamengIndex;
 import cn.oyzh.fx.db.check.DBCheck;
 import cn.oyzh.fx.db.check.DBChecks;
@@ -14,6 +15,8 @@ import cn.oyzh.fx.db.trigger.DBTriggers;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.object.DamengTable;
+import cn.oyzh.easyshell.db.index.ShellIndexHelper;
+import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.object.DBObjectList;
@@ -116,7 +119,10 @@ public class DamengTableCreateSqlGenerator extends DBSqlGenerator {
             if (trigger.getDefinition() == null) {
                 continue;
             }
-            String body = trigger.getDefinition().trim();
+            // 旧实现：String body = trigger.getDefinition().trim();
+            // 替换为规范化提取：definition 若已是完整 CREATE TRIGGER DDL（克隆/历史脏数据），
+            // 直接包装会生成 BEGIN CREATE OR REPLACE TRIGGER ... END 双重嵌套，达梦报语法错误。
+            String body = ShellDamengHelper.normalizeTriggerBody(trigger.getDefinition()).trim();
             if (!body.endsWith(";")) {
                 body = body + ";";
             }
@@ -228,6 +234,18 @@ public class DamengTableCreateSqlGenerator extends DBSqlGenerator {
         DBIndexs<? extends DBIndex> indexes = param.getIndexes();
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
 
+        // 与改表路径一致：SPATIAL 索引必须落在空间列上，避免建表语句生成后数据库才拒绝
+        for (DBIndex index : indexes) {
+            if (!DBObjectList.isCreated(index) && !DBObjectList.isChanged(index)) {
+                continue;
+            }
+            String spatialError = ShellIndexHelper.invalidDamengSpatialIndexMessage(
+                    index, param.getColumns());
+            if (spatialError != null) {
+                throw new ShellException(spatialError);
+            }
+        }
+
         // 新增、编辑索引
         for (DBIndex index : indexes) {
             // 索引新增用独立CREATE INDEX语句
@@ -237,7 +255,8 @@ public class DamengTableCreateSqlGenerator extends DBSqlGenerator {
                     builder.append("UNIQUE ");
                 }
                 if (StringUtil.isNotBlank(((DamengIndex) index).methodPrefix())) {
-                    builder.append(((DamengIndex) index).methodPrefix()).append(" ");
+                    // methodPrefix() 自带尾部空格，避免生成 CREATE SPATIAL  INDEX 双空格
+                    builder.append(((DamengIndex) index).methodPrefix());
                 }
                 builder.append("INDEX ")
                         .append(DBUtil.wrap(index.getName(), this.getDialect()))

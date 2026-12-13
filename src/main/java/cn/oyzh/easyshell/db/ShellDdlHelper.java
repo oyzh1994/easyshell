@@ -6,11 +6,15 @@ import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBException;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.foreignKey.DBForeignKey;
 import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.util.DBUtil;
+import cn.oyzh.fx.db.object.DBObjectList;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -65,6 +69,271 @@ public class ShellDdlHelper {
                 oldDefinition == null ? null
                         : () -> client.executeIndexSql(index.getDbName(), index.getSchema(),
                                 client.parseDdlList(oldDefinition)));
+    }
+
+    /**
+     * 保存前捕获本次表修改中将被删除/变更的索引旧定义，用于 DDL 隐式提交方言的失败补偿。
+     * <p>
+     * 达梦/Oracle 的 DDL 隐式提交，表设计页把索引的 {@code DROP INDEX} 与 {@code CREATE INDEX}
+     * 拆成独立语句放进同一批次执行；一旦 CREATE 失败（例如方法/列名不被方言支持），JDBC 事务
+     * 回滚对已提交的 DROP 无效，旧索引被删且新索引未建 → 索引丢失。本方法必须在批次执行
+     * <b>前</b>调用，读取将被 DROP 的索引旧定义（按 originalName 定位，变更索引当前名已是新名）。
+     * 读取失败不纳入补偿、也不阻断主流程。
+     *
+     * @param client  数据库客户端
+     * @param indexes 本次表修改涉及的索引列表（含状态标记）
+     * @return 索引原名 → [dbName, schema, oldDefinition] 的补偿快照
+     */
+    public static Map<String, String[]> captureDroppedIndexDefinitions(DBClient client,
+                                                                        Collection<? extends DBIndex> indexes) {
+        Map<String, String[]> backup = new java.util.LinkedHashMap<>();
+        if (CollectionUtil.isEmpty(indexes)) {
+            return backup;
+        }
+        for (DBIndex index : indexes) {
+            if (index == null) {
+                continue;
+            }
+            // 只有"被删除"或"被变更（先删后建）"的索引才可能在批次里被 DROP
+            boolean dropped = cn.oyzh.fx.db.object.DBObjectList.isDeleted(index)
+                    || cn.oyzh.fx.db.object.DBObjectList.isChanged(index);
+            if (!dropped) {
+                continue;
+            }
+            String name = StringUtil.isNotBlank(index.originalName())
+                    ? index.originalName() : index.getName();
+            if (StringUtil.isBlank(name)) {
+                continue;
+            }
+            try {
+                // 变更索引的 getName() 已是新名，须按原名构造探针读取仍存在于库中的旧定义
+                cn.oyzh.fx.db.index.DBIndexBase probe =
+                        new cn.oyzh.fx.db.index.DBIndexBase(index.getDialect());
+                probe.setDbName(index.getDbName());
+                probe.setSchema(index.getSchema());
+                probe.setTableName(index.getTableName());
+                probe.setName(name);
+                String definition = client.selectIndexDefinition(probe);
+                // 数据库侧读不到定义时，退回设计页加载时的原始定义，避免补偿快照为空。
+                if (StringUtil.isBlank(definition)) {
+                    definition = index.getOriginalDefinition();
+                }
+                if (StringUtil.isNotBlank(definition)) {
+                    backup.put(name, new String[]{index.getDbName(), index.getSchema(), definition});
+                }
+            } catch (Exception ignored) {
+                // 旧定义读取失败则不纳入补偿，不影响主流程保存
+            }
+        }
+        return backup;
+    }
+
+    /**
+     * 批次保存失败后，按快照重建被 DROP 的索引，恢复为保存前状态。
+     * <p>
+     * 每个恢复动作独立 try/catch：单个补偿失败以 suppressed 形式挂到原始异常上，
+     * 保证其余索引仍被尽力恢复，且绝不吞掉导致保存失败的根因。
+     *
+     * @param client      数据库客户端
+     * @param backup      {@link #captureDroppedIndexDefinitions} 捕获的快照
+     * @param primaryFailure 导致保存失败的原始异常（可为 null）
+     */
+    public static void restoreIndexes(DBClient client, Map<String, String[]> backup, Throwable primaryFailure) {
+        if (backup == null || backup.isEmpty()) {
+            return;
+        }
+        for (Map.Entry<String, String[]> entry : backup.entrySet()) {
+            String name = entry.getKey();
+            String[] snapshot = entry.getValue();
+            try {
+                List<String> sqlList = client.parseDdlList(snapshot[2]);
+                if (!sqlList.isEmpty()) {
+                    client.executeIndexSql(snapshot[0], snapshot[1], sqlList);
+                }
+            } catch (Exception restoreEx) {
+                if (primaryFailure != null) {
+                    primaryFailure.addSuppressed(restoreEx);
+                }
+            }
+        }
+    }
+
+    /**
+     * 构造外键的 ADD CONSTRAINT 语句。
+     * <p>
+     * 字段与策略取自外键对象；{@code original=true} 时取原始字段快照（即保存前状态），
+     * 用于 DDL 隐式提交方言的失败补偿。格式与方言改表生成器一致，保证补偿重建出的语句可被数据库接受。
+     *
+     * @param fk       外键
+     * @param dialect  方言
+     * @param original true=用原始快照重建保存前的外键，false=用当前值
+     * @return ADD CONSTRAINT 语句
+     */
+    public static String foreignKeyAddSql(DBForeignKey fk, DBDialect dialect, boolean original) {
+        // 兼容旧调用：以外键对象自身的 schema/tableName 作为表级参数。
+        // 注意：部分加载路径未给外键对象填 schema/tableName，此时会生成不带 schema 限定的表名，
+        // 补偿执行报「无效的表或视图名」。调用方应使用下面的带表级参数重载，与生成器保持一致。
+        return foreignKeyAddSql(fk.getSchema(), fk.getTableName(), fk, dialect, original);
+    }
+
+    /**
+     * 构造外键的 ADD CONSTRAINT 语句（表级 schema/tableName 由调用方显式给出）。
+     * <p>
+     * 与 {@link #foreignKeyAddSql(DBForeignKey, DBDialect, boolean)} 的唯一区别是表名来源：
+     * 本重载用调用方传入的表级 schema/tableName，保证补偿 SQL 与批次内正常 SQL 的表名限定
+     * 完全一致（生成器用 {@code DBUtil.wrap(param.getSchema(), param.tableName(), dialect)}）。
+     *
+     * @param schema    表所属模式（来自 DBTableAlertParam.getSchema()）
+     * @param tableName 表名（来自 DBTableAlertParam.tableName()）
+     * @param fk        外键
+     * @param dialect   方言
+     * @param original  true=用原始快照重建保存前的外键，false=用当前值
+     * @return ADD CONSTRAINT 语句
+     */
+    public static String foreignKeyAddSql(String schema, String tableName,
+            DBForeignKey fk, DBDialect dialect, boolean original) {
+        // 原始快照缺失时（部分加载路径只用 addColumn 累积字段，未建立 columns 原始快照）
+        // 回退到当前值：补偿重建的是"能落地的旧定义"，字段没变时当前值即旧值。
+        String name = original ? StringUtil.blankToDefault(fk.originalName(), fk.getName()) : fk.getName();
+        List<String> columns = original
+                ? CollectionUtil.isEmpty(fk.originalColumns()) ? fk.getColumns() : fk.originalColumns()
+                : fk.getColumns();
+        String refDatabase = original
+                ? StringUtil.blankToDefault(fk.originalReferencedDatabase(), fk.getReferencedDatabase())
+                : fk.getReferencedDatabase();
+        String refTable = original
+                ? StringUtil.blankToDefault(fk.originalReferencedTable(), fk.getReferencedTable())
+                : fk.getReferencedTable();
+        List<String> refColumns = original
+                ? CollectionUtil.isEmpty(fk.originalReferencedColumns()) ? fk.getReferencedColumns() : fk.originalReferencedColumns()
+                : fk.getReferencedColumns();
+        String deletePolicy = original
+                ? StringUtil.blankToDefault(fk.originalDeletePolicy(), fk.getDeletePolicy())
+                : fk.getDeletePolicy();
+        String updatePolicy = original
+                ? StringUtil.blankToDefault(fk.originalUpdatePolicy(), fk.getUpdatePolicy())
+                : fk.getUpdatePolicy();
+        // 表名用调用方传入的表级 schema/tableName，与生成器 foreignKeyHandle 一致。
+        // 不能依赖 fk.getSchema()/fk.getTableName()：部分加载路径未填这两个字段，会生成
+        // 不带 schema 限定的表名，补偿时报「无效的表或视图名[xxx]」。
+        String tableFullName = DBUtil.wrap(schema, tableName, dialect);
+        StringBuilder builder = new StringBuilder();
+        builder.append("ALTER TABLE ").append(tableFullName).append(" ")
+                .append(" ADD CONSTRAINT ").append(DBUtil.wrap(name, dialect))
+                .append(" FOREIGN KEY (");
+        if (!CollectionUtil.isEmpty(columns)) {
+            for (String column : columns) {
+                builder.append(DBUtil.wrap(column, dialect)).append(",");
+            }
+        }
+        StringUtil.deleteLast(builder, ",");
+        builder.append(") REFERENCES ")
+                .append(DBUtil.wrap(refDatabase, refTable, dialect)).append(" (");
+        if (!CollectionUtil.isEmpty(refColumns)) {
+            for (String column : refColumns) {
+                builder.append(DBUtil.wrap(column, dialect)).append(",");
+            }
+        }
+        StringUtil.deleteLast(builder, ",");
+        builder.append(") ON DELETE ").append(deletePolicy)
+                .append(" ON UPDATE ").append(updatePolicy);
+        builder.append(";");
+        return builder.toString();
+    }
+
+    /**
+     * 保存前捕获本次表修改中将被删除/变更的外键旧定义，用于 DDL 隐式提交方言的失败补偿。
+     * <p>
+     * 达梦/Oracle 的 DDL 隐式提交，表设计页把外键的 {@code DROP CONSTRAINT} 与 {@code ADD CONSTRAINT}
+     * 拆成独立语句放进同一批次执行；外键无法像检查约束那样「先建后删」（达梦同一列不允许两个外键，
+     * 先 ADD 会自动移除旧约束）。一旦新 ADD 失败（例如策略 SET DEFAULT 但列无默认值），
+     * JDBC 回滚对已提交的 DROP 无效，旧外键被删且新外键未建 → 外键丢失。本方法必须在批次执行
+     * <b>前</b>调用，用外键对象的原始字段快照重建保存前的 ADD 语句，不依赖数据库读取。
+     *
+     * @param foreignKeys 本次表修改涉及的外键列表（含状态标记）
+     * @param dialect     方言
+     * @return 外键原名 → [dbName, schema, oldAddSql] 的补偿快照
+     */
+    public static Map<String, String[]> captureDroppedForeignKeys(
+            Collection<? extends DBForeignKey> foreignKeys, DBDialect dialect) {
+        return captureDroppedForeignKeys(foreignKeys, dialect, null, null, null);
+    }
+
+    /**
+     * 保存前捕获本次表修改中将被删除/变更的外键旧定义，用于 DDL 隐式提交方言的失败补偿。
+     * <p>
+     * 表名必须用调用方传入的表级 {@code dbName/schema/tableName}（来自 DBTableAlertParam），
+     * 与生成器 foreignKeyHandle 完全一致；外键对象自身的 schema/tableName 在部分加载路径中为空，
+     * 直接拿来构造补偿 SQL 会得到不带 schema 限定的表名，执行时报「无效的表或视图名[xxx]」，
+     * 导致补偿失败、外键仍然丢失。
+     *
+     * @param foreignKeys 本次表修改涉及的外键列表（含状态标记）
+     * @param dialect     方言
+     * @param dbName      表所属库（来自 DBTableAlertParam.getDbName()）
+     * @param schema      表所属模式（来自 DBTableAlertParam.getSchema()）
+     * @param tableName   表名（来自 DBTableAlertParam.tableName()）
+     * @return 外键原名 → [dbName, schema, oldAddSql] 的补偿快照
+     */
+    public static Map<String, String[]> captureDroppedForeignKeys(
+            Collection<? extends DBForeignKey> foreignKeys, DBDialect dialect,
+            String dbName, String schema, String tableName) {
+        Map<String, String[]> backup = new java.util.LinkedHashMap<>();
+        if (CollectionUtil.isEmpty(foreignKeys)) {
+            return backup;
+        }
+        for (DBForeignKey fk : foreignKeys) {
+            if (fk == null) {
+                continue;
+            }
+            // 只有"被删除"或"被变更（先删后建）"的外键才可能在批次里被 DROP
+            boolean dropped = DBObjectList.isDeleted(fk) || DBObjectList.isChanged(fk);
+            if (!dropped) {
+                continue;
+            }
+            String name = StringUtil.isNotBlank(fk.originalName()) ? fk.originalName() : fk.getName();
+            if (StringUtil.isBlank(name)) {
+                continue;
+            }
+            try {
+                // 表级 schema/tableName 为空时回退到外键对象自身字段（兼容旧调用方）
+                String fkDbName = StringUtil.blankToDefault(dbName, fk.getDbName());
+                String fkSchema = StringUtil.blankToDefault(schema, fk.getSchema());
+                String fkTable = StringUtil.blankToDefault(tableName, fk.getTableName());
+                // 变更外键的 getName() 与字段已是新值，必须用原始快照重建保存前的定义
+                String oldAddSql = foreignKeyAddSql(fkSchema, fkTable, fk, dialect, true);
+                backup.put(name, new String[]{fkDbName, fkSchema, oldAddSql});
+            } catch (Exception ignored) {
+                // 原始快照不全导致无法重建时不纳入补偿，不影响主流程保存
+            }
+        }
+        return backup;
+    }
+
+    /**
+     * 批次保存失败后，按快照重建被 DROP 的外键，恢复为保存前状态。
+     * <p>
+     * 每个恢复动作独立 try/catch：单个补偿失败以 suppressed 形式挂到原始异常上，
+     * 保证其余外键仍被尽力恢复，且绝不吞掉导致保存失败的根因。
+     *
+     * @param client         数据库客户端
+     * @param backup         {@link #captureDroppedForeignKeys} 捕获的快照
+     * @param primaryFailure 导致保存失败的原始异常（可为 null）
+     */
+    public static void restoreForeignKeys(DBClient client, Map<String, String[]> backup, Throwable primaryFailure) {
+        if (backup == null || backup.isEmpty()) {
+            return;
+        }
+        for (Map.Entry<String, String[]> entry : backup.entrySet()) {
+            String[] snapshot = entry.getValue();
+            try {
+                List<String> sqlList = List.of(snapshot[2]);
+                client.executeSqlList(snapshot[0], snapshot[1], sqlList);
+            } catch (Exception restoreEx) {
+                if (primaryFailure != null) {
+                    primaryFailure.addSuppressed(restoreEx);
+                }
+            }
+        }
     }
 
     /**

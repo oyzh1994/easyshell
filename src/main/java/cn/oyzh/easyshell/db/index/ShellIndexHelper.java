@@ -2,10 +2,15 @@ package cn.oyzh.easyshell.db.index;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.index.DBIndex;
+import cn.oyzh.fx.db.index.DBIndexColumn;
 import cn.oyzh.fx.db.sql.DBSqlParser;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -33,8 +38,20 @@ public class ShellIndexHelper {
      */
     private static final Pattern CREATE_INDEX_PATTERN = Pattern.compile(
             "(?mis)^\\s*CREATE\\s+(?:OR\\s+REPLACE\\s+)?"
-                    + "(?:UNIQUE\\s+|BITMAP\\s+|CLUSTERED\\s+|NONCLUSTERED\\s+|FULLTEXT\\s+|SPATIAL\\s+|HASH\\s+)*"
+                    + "(?:UNIQUE\\s+|BITMAP\\s+|CLUSTERED\\s+|NONCLUSTERED\\s+|CLUSTER\\s+|FULLTEXT\\s+|SPATIAL\\s+|HASH\\s+)*"
                     + "INDEX\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?([^\\s(]+)");
+
+    /**
+     * 达梦聚集索引创建语句匹配模式。
+     * <p>
+     * 达梦 {@code CREATE [OR REPLACE] CLUSTER INDEX} 才真正改写表的物理聚集顺序，
+     * 与 SQLServer 的 {@code CLUSTERED} 非聚集属性不同。达梦每张普通表有且仅有一个
+     * 聚集索引，克隆会以新名称再建一个聚集索引，属于数据库层面的非法/破坏性操作：
+     * 若列不同会直接替换掉原聚集索引，若列相同则报错。无论哪种都必须显式提示，
+     * 不能让它走 {@code OR REPLACE} 原地替换的静默路径。
+     */
+    private static final Pattern DAMENG_CLUSTER_INDEX_PATTERN = Pattern.compile(
+            "(?mis)^\\s*CREATE\\s+(?:OR\\s+REPLACE\\s+)?(?:UNIQUE\\s+)?CLUSTER\\s+INDEX\\s+");
 
     /**
      * 删除索引语句匹配模式
@@ -180,6 +197,35 @@ public class ShellIndexHelper {
     }
 
     /**
+     * 是否为达梦聚集索引定义（{@code CREATE [OR REPLACE] CLUSTER INDEX}）。
+     * <p>
+     * 达梦每张表只允许一个聚集索引，克隆会以新名称再建一个聚集索引，可能直接替换掉
+     * 原聚集索引（列不同）或被数据库拒绝（列相同）。这类索引需要在克隆前拦截并提示，
+     * 而不是让它静默原地替换。
+     *
+     * @param definition 索引定义
+     * @return 是否达梦聚集索引定义
+     */
+    public static boolean isDamengClusterIndexDefinition(String definition) {
+        return StringUtil.isNotBlank(definition)
+                && DAMENG_CLUSTER_INDEX_PATTERN.matcher(definition).find();
+    }
+
+    /**
+     * 达梦聚集索引克隆的拦截提示；非达梦聚集索引返回 null。
+     *
+     * @param definition 索引定义
+     * @param dialect    数据库方言
+     * @return 拦截提示，允许克隆时返回 null
+     */
+    public static String damengClusterCloneMessage(String definition, DBDialect dialect) {
+        if (dialect != DBDialect.DAMENG || !isDamengClusterIndexDefinition(definition)) {
+            return null;
+        }
+        return "达梦每张表只允许一个聚集索引（CLUSTER INDEX），克隆会替换原聚集索引或被数据库拒绝，已取消克隆";
+    }
+
+    /**
      * 按方言将定义解析为可逐条执行的SQL列表
      *
      * @param definition 定义
@@ -190,5 +236,154 @@ public class ShellIndexHelper {
         return DBSqlParser.getParser(definition, dialect).parseSql().stream()
                 .filter(StringUtil::isNotBlank)
                 .toList();
+    }
+
+    /**
+     * 方言是否允许把索引方法名写成 {@code CREATE <METHOD> INDEX} 前缀。
+     * <p>
+     * 索引方法名来自数据字典回读或设计页下拉框，但并非每个方法都能拼成前缀：
+     * 达梦只接受 {@code BITMAP/CLUSTER/SPATIAL}（BTREE/NORMAL 用默认语法，HASH 是
+     * 分区/表空间概念、全文索引用 CONTEXT INDEX、函数索引用表达式列）；Oracle 只接受
+     * BITMAP；DB2 只接受 CLUSTER 聚簇属性。MySQL/PostgreSQL 走 {@code USING xxx} 后缀，
+     * SQLServer 走专属生成器，均不在此处拼前缀。生成 DDL 前必须按方言裁剪，否则会产出
+     * {@code CREATE HASH INDEX} 这类方言不支持的语句。
+     *
+     * @param dialect 方言
+     * @param method  方法名
+     * @return 该方言是否允许作为 CREATE INDEX 方法前缀
+     */
+    public static boolean isIndexMethodPrefix(DBDialect dialect, String method) {
+        if (dialect == null || StringUtil.isBlank(method)) {
+            return false;
+        }
+        return switch (dialect) {
+            case DAMENG -> StringUtil.equalsAnyIgnoreCase(method, "BITMAP", "CLUSTER", "SPATIAL");
+            case ORACLE -> StringUtil.equalsIgnoreCase(method, "BITMAP");
+            case DB2 -> StringUtil.equalsAnyIgnoreCase(method, "CLUSTER", "CLUSTERED");
+            default -> false;
+        };
+    }
+
+    /**
+     * 按方言生成索引方法前缀（含尾部空格），方言不支持或方法为空时返回空串。
+     *
+     * @param dialect 方言
+     * @param method  方法名
+     * @return 方法前缀，如 {@code BITMAP }
+     */
+    public static String indexMethodPrefix(DBDialect dialect, String method) {
+        return isIndexMethodPrefix(dialect, method) ? method.toUpperCase(Locale.ROOT) + " " : "";
+    }
+
+    /**
+     * 达梦表设计页允许选择的索引方式。
+     * <p>
+     * 这里只保留当前生成器能正确落地的普通 B+ 树、位图、聚集、空间索引。HASH/FULLTEXT/
+     * FUNCTION 虽然存在于通用下拉清单中，但达梦对版本、表类型、列类型有额外限制，且当前
+     * 生成器无法统一产出对应 DDL；如果继续放出，用户选择后只会被静默创建成普通索引，
+     * 刷新后全部回显 BTREE，属于“选了但没生效”的假支持，因此不提供给新建/编辑选择。
+     * </p>
+     */
+    private static final List<String> DAMENG_SELECTABLE_INDEX_METHODS =
+            List.of("", "BTREE", "BITMAP", "CLUSTER", "SPATIAL");
+
+    /**
+     * 获取达梦索引方式下拉项。
+     *
+     * @param currentMethod 当前索引已有方式，可为 null
+     * @return 下拉项；已有但不可新建的方式会补入列表，保证旧索引回显真实值
+     */
+    public static List<String> damengIndexMethodOptions(String currentMethod) {
+        if (StringUtil.isBlank(currentMethod)) {
+            return DAMENG_SELECTABLE_INDEX_METHODS;
+        }
+        String normalized = currentMethod.trim().toUpperCase(Locale.ROOT);
+        boolean exists = DAMENG_SELECTABLE_INDEX_METHODS.stream()
+                .anyMatch(method -> StringUtil.equalsIgnoreCase(method, normalized));
+        if (exists) {
+            return DAMENG_SELECTABLE_INDEX_METHODS;
+        }
+        List<String> options = new ArrayList<>(DAMENG_SELECTABLE_INDEX_METHODS);
+        options.add(normalized);
+        return options;
+    }
+
+    /**
+     * 达梦空间类型判定。
+     * <p>
+     * 达梦的 {@code CREATE SPATIAL INDEX} 只能建立在空间列上（如 {@code ST_GEOMETRY}、
+     * {@code ST_POINT}、{@code DMGEO.GEOMETRY} 等），普通字符/数值列会报
+     * 「索引指定了无效的列」。这里按常见空间类型名归一化，供 DDL 生成前预校验。
+     *
+     * @param type 列类型
+     * @return 是否空间类型
+     */
+    public static boolean isDamengSpatialType(String type) {
+        if (StringUtil.isBlank(type)) {
+            return false;
+        }
+        String normalized = type.trim().toUpperCase(Locale.ROOT);
+        int bracket = normalized.indexOf('(');
+        if (bracket >= 0) {
+            normalized = normalized.substring(0, bracket).trim();
+        }
+        int dot = normalized.lastIndexOf('.');
+        if (dot >= 0) {
+            normalized = normalized.substring(dot + 1).trim();
+        }
+        return normalized.startsWith("ST_")
+                || normalized.contains("GEOMETRY")
+                || StringUtil.equalsAnyIgnoreCase(normalized,
+                        "POINT", "LINESTRING", "POLYGON",
+                        "MULTIPOINT", "MULTILINESTRING", "MULTIPOLYGON",
+                        "GEOMETRYCOLLECTION");
+    }
+
+    /**
+     * 校验达梦 SPATIAL 索引的列是否为空间列。
+     * <p>
+     * 返回非空错误文本表示校验失败；调用方必须在生成/执行任何 {@code DROP INDEX} 之前
+     * 抛错，这样才能保留旧索引。列不存在、列已删除或类型不是空间类型均视为非法。
+     *
+     * @param index   索引
+     * @param columns 表设计页当前列列表
+     * @return 错误说明，合法时返回 null
+     */
+    public static String invalidDamengSpatialIndexMessage(DBIndex index,
+                                                          Collection<? extends DBColumn> columns) {
+        if (index == null || !StringUtil.equalsIgnoreCase(index.getMethod(), "SPATIAL")) {
+            return null;
+        }
+        if (index.getColumns() == null || index.getColumns().isEmpty()) {
+            return "达梦 SPATIAL 索引必须指定空间列";
+        }
+        for (DBIndexColumn indexColumn : index.getColumns()) {
+            if (indexColumn == null || StringUtil.isBlank(indexColumn.getColumnName())) {
+                return "达梦 SPATIAL 索引包含空列名";
+            }
+            DBColumn column = findColumn(columns, indexColumn.getColumnName());
+            if (column == null || !isDamengSpatialType(column.getType())) {
+                String columnType = column == null ? "未知" : column.getType();
+                return "达梦 SPATIAL 索引只能建立在空间类型列上，列 "
+                        + indexColumn.getColumnName() + " 的类型为 " + columnType;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 在表设计列列表中按名称查找列（忽略大小写，跳过已删除列）。
+     */
+    private static DBColumn findColumn(Collection<? extends DBColumn> columns, String name) {
+        if (columns == null) {
+            return null;
+        }
+        for (DBColumn column : columns) {
+            if (column != null && !cn.oyzh.fx.db.object.DBObjectList.isDeleted(column)
+                    && StringUtil.equalsIgnoreCase(column.getName(), name)) {
+                return column;
+            }
+        }
+        return null;
     }
 }

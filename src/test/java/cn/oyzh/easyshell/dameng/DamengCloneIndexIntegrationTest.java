@@ -42,6 +42,8 @@ public class DamengCloneIndexIntegrationTest {
     private static final String TABLE = "T_CLONE_INDEX";
     private static final String INDEX = "IDX_CLONE_NAME";
     private static final String CLONE = "IDX_CLONE_NAME_COPY";
+    private static final String CLUSTER_TABLE = "T_CLONE_CLUSTER_INDEX";
+    private static final String CLUSTER_INDEX = "IDX_CLONE_CLUSTER";
 
     private static ShellDamengClient client;
 
@@ -64,6 +66,15 @@ public class DamengCloneIndexIntegrationTest {
         client.executeIndexSql(null, SCHEMA, List.of(
                 "CREATE INDEX \"" + INDEX + "\" ON \"" + SCHEMA + "\".\"" + TABLE + "\" (\"NAME\")"));
         assertTrue("源索引未建成", client.existIndex(index()));
+
+        // 聚集索引表：复现截图场景（CREATE OR REPLACE CLUSTER INDEX）
+        client.executeSqlSimple(null, SCHEMA,
+                "CREATE TABLE \"" + SCHEMA + "\".\"" + CLUSTER_TABLE
+                        + "\" (\"ID\" INT, \"NAME\" VARCHAR(100))");
+        client.executeIndexSql(null, SCHEMA, List.of(
+                "CREATE CLUSTER INDEX \"" + CLUSTER_INDEX + "\" ON \""
+                        + SCHEMA + "\".\"" + CLUSTER_TABLE + "\" (\"NAME\")"));
+        assertTrue("源聚集索引未建成", client.existIndex(clusterIndex()));
     }
 
     @AfterClass
@@ -101,11 +112,45 @@ public class DamengCloneIndexIntegrationTest {
         assertFalse("不应产生名为新索引的幽灵对象", target.existIndex(CLONE));
     }
 
+    /**
+     * 达梦聚集索引克隆必须显式提示，不执行任何 DDL（截图场景）。
+     */
+    @Test
+    public void cloneClusterIndexReportsMessageWithoutTouchingSource() {
+        ShellIndexTarget target = target();
+        DBIndex source = clusterIndex();
+        String definition = target.selectIndexDefinition(source);
+        assertTrue("应为达梦聚集索引定义: " + definition,
+                ShellIndexHelper.isDamengClusterIndexDefinition(definition));
+
+        try {
+            target.cloneIndex(source, CLUSTER_INDEX + "_COPY");
+            fail("达梦聚集索引克隆应提示失败，而不是静默原地替换");
+        } catch (Exception ex) {
+            assertTrue("应明确说明聚集索引限制: " + ex.getMessage(),
+                    String.valueOf(ex.getMessage()).contains("聚集索引"));
+        }
+        assertTrue("源聚集索引不能被克隆破坏", client.existIndex(source));
+        DBIndex ghost = new DBIndexBase(DBDialect.DAMENG);
+        ghost.setSchema(SCHEMA);
+        ghost.setTableName(CLUSTER_TABLE);
+        ghost.setName(CLUSTER_INDEX + "_COPY");
+        assertFalse("不应产生幽灵聚集索引", client.existIndex(ghost));
+    }
+
     private static DBIndex index() {
         DBIndex index = new DBIndexBase(DBDialect.DAMENG);
         index.setSchema(SCHEMA);
         index.setTableName(TABLE);
         index.setName(INDEX);
+        return index;
+    }
+
+    private static DBIndex clusterIndex() {
+        DBIndex index = new DBIndexBase(DBDialect.DAMENG);
+        index.setSchema(SCHEMA);
+        index.setTableName(CLUSTER_TABLE);
+        index.setName(CLUSTER_INDEX);
         return index;
     }
 

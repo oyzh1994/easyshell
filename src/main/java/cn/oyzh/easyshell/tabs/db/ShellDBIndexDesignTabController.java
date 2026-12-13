@@ -191,6 +191,16 @@ public class ShellDBIndexDesignTabController extends RichTabController {
             String indexName = this.parseIndexName(sqlList);
             boolean nameChanged = StringUtil.isNotBlank(indexName)
                     && !StringUtil.equalsIgnoreCase(oldName, indexName);
+            // 达梦聚集索引每表仅一个：改名（克隆）后以新名称再建会替换原聚集索引
+            // 或被数据库拒绝。必须在执行任何 DDL 前明确提示，避免静默原地替换。
+            // 新建（newData）不走此拦截：首次建立聚集索引是合法操作。
+            if (!newData && nameChanged) {
+                String definitionText = String.join("\n", sqlList);
+                String clusterMessage = ShellIndexHelper.damengClusterCloneMessage(definitionText, this.getDialect());
+                if (clusterMessage != null) {
+                    throw new cn.oyzh.easyshell.exception.ShellException(clusterMessage);
+                }
+            }
             if (!newData && !nameChanged && this.needDropBeforeSave(sqlList)) {
                 // 同名修改：多数数据库不支持直接改定义，仍由 DBClient 完成安全重建
                 this.target.client().rebuildIndex(this.index, indexName, definition);

@@ -19,6 +19,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * 达梦工具类
@@ -627,17 +629,72 @@ public class ShellDamengHelper {
     //    }
 
     /**
-     * 修正触发器定义
+     * 完整触发器 DDL 匹配模式（达梦 ALL_TRIGGERS.TRIGGER_BODY 回读的是完整 CREATE 语句）。
+     */
+    private static final Pattern CREATE_TRIGGER_PATTERN = Pattern.compile(
+            "(?is)^\\s*CREATE\\s+(OR\\s+REPLACE\\s+)?TRIGGER\\s+.*");
+
+    /**
+     * 修正触发器定义。
+     *
+     * <p>旧实现仅当同时出现 {@code " ROW BEGIN "} 与 {@code "END;"} 时才截取主体：
+     * <pre>{@code
+     * if (StringUtil.contains(definition, " ROW BEGIN ") && StringUtil.contains(definition, "END;")) {
+     *     definition = definition.substring(definition.indexOf(" ROW BEGIN ") + 11, definition.lastIndexOf("END;"));
+     * }
+     * return definition;
+     * }</pre>
+     * 达梦通过克隆生成的触发器，GET_DDL/TRIGGER_BODY 结尾为 {@code END}（无分号），
+     * 且换行/空白不固定，导致截取失效、完整 DDL 被当成主体回显，保存时再次包装成
+     * {@code BEGIN CREATE OR REPLACE TRIGGER ... END} 双重嵌套，报「TRIGGER 附近语法出错」。
+     * 改为与 Oracle/DB2 一致的健壮主体提取，见 {@link #normalizeTriggerBody(String)}。</p>
      *
      * @param definition 定义
      * @return 结果
      */
     public static String fixTiggerDefinition(String definition) {
-        if (StringUtil.contains(definition, " ROW BEGIN ") && StringUtil.contains(definition, "END;")) {
-            definition = definition.substring(definition.indexOf(" ROW BEGIN ") + 11, definition.lastIndexOf("END;"));
-        }
-        return definition;
+        return normalizeTriggerBody(definition);
     }
+
+    /**
+     * 将完整触发器 DDL、PL/SQL 块或裸语句统一为可嵌入触发器的主体。
+     *
+     * <p>达梦生成器的主体约定是纯 SQL 语句（不带最外层 BEGIN/END，由生成器补
+     * {@code FOR EACH ROW BEGIN ... END}），因此这里提取的是 BEGIN 之后的语句序列。
+     * 当输入已是纯主体时原样去空白返回；输入为完整 DDL 时截取 BEGIN 之后的内容。
+     * 结尾分号的有无、换行与大小写差异皆不影响提取。</p>
+     *
+     * @param definition 触发器定义
+     * @return 可嵌入触发器的主体
+     */
+    public static String normalizeTriggerBody(String definition) {
+        if (StringUtil.isBlank(definition)) {
+            return definition;
+        }
+        String body = definition.strip();
+        // SQL*Plus 结束符，回读 DDL 偶尔带 "/"
+        if (body.endsWith("/")) {
+            body = body.substring(0, body.length() - 1).stripTrailing();
+        }
+        // 仅完整 CREATE TRIGGER DDL 需要剥离头部与最外层 BEGIN/END。
+        // 贪婪取到结尾 END，避免把嵌套的 END IF / END CASE 误当成最外层。
+        if (CREATE_TRIGGER_PATTERN.matcher(body).matches()) {
+            Matcher matcher = TRIGGER_BODY_PATTERN.matcher(body);
+            if (!matcher.matches()) {
+                // 完整 DDL 却无 BEGIN...END：无可嵌入主体，返回空交由调用方判定无效
+                return "";
+            }
+            body = matcher.group(1).strip();
+        }
+        return body;
+    }
+
+    /**
+     * 完整 DDL 主体提取模式：取首个 BEGIN 与末尾 END 之间的语句序列。
+     * 末尾 END 可带可选触发器名与分号；{@code .*} 贪婪保证命中最外层 END。
+     */
+    private static final Pattern TRIGGER_BODY_PATTERN = Pattern.compile(
+            "(?is)^.*?\\bBEGIN\\b(.*)\\bEND\\b(?:\\s+[\\w\"]+)?\\s*;?\\s*$");
 
     //    public static void parseJobExpr(String expr, DamengEvent event){
     //        if (StringUtil.isNotBlank(expr)) {
