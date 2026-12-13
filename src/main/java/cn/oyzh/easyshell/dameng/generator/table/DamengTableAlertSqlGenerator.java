@@ -234,6 +234,18 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
                         this.sqlList.add(builder.toString());
                     }
                 }
+                // 数值↔日期时间跨族变更：达梦在有数据行时不允许直接 MODIFY（-6119），
+                // 也不允许 CAST（-6120），只能先 MODIFY 成 VARCHAR 中转，再改成目标类型。
+                // 字符↔任意类型在达梦都允许，故该中转在无数据/全 NULL 时同样安全。
+                if (((DamengColumn) column).requiresTemporalTypeBridge()) {
+                    StringUtil.clear(builder);
+                    builder.append("ALTER TABLE ")
+                            .append(fullName)
+                            .append(" MODIFY ")
+                            .append(DBUtil.wrap(column.getName(), this.getDialect()))
+                            .append(" VARCHAR(255);");
+                    this.sqlList.add(builder.toString());
+                }
                 StringUtil.clear(builder);
                 builder.append("ALTER TABLE ")
                         .append(fullName)

@@ -93,6 +93,64 @@ public class DamengColumn extends ShellDBColumnBase implements DBColumn, ObjectC
     }
 
     /**
+     * 是否需要字符中转来修改字段类型。
+     *
+     * <p>达梦在「表中有数据行」时，数值类型与日期时间类型之间不允许直接 MODIFY，
+     * 否则报 {@code [-6119] Invalid data type}（即使该列数据全为 NULL 也一样；空表则可以）。
+     * 数值类型直接转 DATE/TIMESTAMP 会失败，CAST(... AS DATE) 又会被禁止（{@code [-6120]}
+     * Type cast is forbidden}，参见 Oracle 兼容模式）。唯一可行的路径是先 MODIFY 成字符类型
+     * （字符↔任意类型都允许），再 MODIFY 成目标类型。本方法只在类型发生「数值↔日期时间」
+     * 跨族变更时返回 true，供 SQL 生成器插入中转语句。</p>
+     *
+     * <p>整数类型（INT/BIGINT/SMALLINT）与日期互转在达梦实测可直接 MODIFY，不需要中转；
+     * 只有高精度数值类型（DECIMAL/NUMERIC/NUMBER/FLOAT/DOUBLE/REAL）才受此限制，
+     * 因此整数↔日期不在本方法覆盖范围。</p>
+     *
+     * @return 是否需要 VARCHAR 中转
+     */
+    public boolean requiresTemporalTypeBridge() {
+        if (this.isCreated() || this.isDeleted() || !this.isTypeChanged()) {
+            return false;
+        }
+        String original = normalizeTypeName(this.getTypeOriginal());
+        String target = normalizeTypeName(this.getType());
+        return (isHighPrecisionNumeric(original) && isTemporalType(target))
+                || (isTemporalType(original) && isHighPrecisionNumeric(target));
+    }
+
+    /**
+     * 归一化类型名：去掉长度/精度括号、转大写。
+     */
+    private static String normalizeTypeName(String type) {
+        if (StringUtil.isBlank(type)) {
+            return "";
+        }
+        String name = type.trim().toUpperCase(Locale.ROOT);
+        int paren = name.indexOf('(');
+        if (paren > 0) {
+            name = name.substring(0, paren).trim();
+        }
+        return name;
+    }
+
+    /**
+     * 是否受达梦数值↔日期转换限制的高精度数值类型。
+     */
+    private static boolean isHighPrecisionNumeric(String type) {
+        return StringUtil.equalsAny(type, "DECIMAL", "NUMERIC", "NUMBER",
+                "FLOAT", "DOUBLE", "DOUBLE PRECISION", "REAL");
+    }
+
+    /**
+     * 是否为达梦日期时间类型。
+     */
+    private static boolean isTemporalType(String type) {
+        return StringUtil.equalsAny(type, "DATE", "TIMESTAMP", "DATETIME", "TIME",
+                "TIME WITH TIME ZONE", "TIMESTAMP WITH TIME ZONE",
+                "TIMESTAMP WITH LOCAL TIME ZONE", "DATETIME WITH TIME ZONE");
+    }
+
+    /**
      * 是否为用户自定义复杂类型。
      *
      * @return 结果
