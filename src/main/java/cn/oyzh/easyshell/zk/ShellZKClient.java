@@ -1827,6 +1827,9 @@ public class ShellZKClient implements ShellBaseClient {
                 result.setResult(this.crst());
             } else if (param.isSrst()) {
                 result.setResult(this.srst());
+            } else if (param.isStat()) {
+                // stat <path>：按节点路径回读 Stat（区别于四字命令 stat4）
+                result.setResult(this.checkExists(nodePath));
             } else if (param.isStat4()) {
                 result.setResult(this.statNodes());
             } else if (param.isWchc()) {

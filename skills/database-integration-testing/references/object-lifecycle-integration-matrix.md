@@ -1075,6 +1075,95 @@ MySQL/MariaDB lane。恢复后全绿——均非空转。
 
 含本批的全部新增套件定向联合回归共 59 tests / 0 failures / 0 errors，BUILD SUCCESS。
 
+## §26 非 SQL 协议与终端冒烟矩阵 (2026-12-13)
+
+真服务容器：Mongo `127.0.0.1:27017`（admin/mongo@2026）、ZK `127.0.0.1:2181`、
+Redis `127.0.0.1:16379`、Valkey `127.0.0.1:16380`（后两者 ACL admin/123456，
+compose 禁用 default 用户）。导出连接文件不含非 SQL 端点，测试用 -D 注入。
+
+| 协议 | 场景 | 结果 | 关键坑 |
+|---|---|---|---|
+| Redis | conn-metadata/string/hash/list/set-zset/key-lifecycle/unicode-binary/pubsub-script | 8 PASS | ACL admin 用户；二进制走 byte[] 重载 |
+| Valkey | 同上（无 pubsub-script） | 7 PASS | 方法面与 Redis 一致 |
+| ZooKeeper | conn/node-crud/hierarchy/ephemeral-sequential/versioned-update/acl/four-letter | 6 PASS / 1 SKIP | 单机 clusterNodes/getCurrentConfig 为空不断言；四字命令白名单 SKIP |
+| Mongo | conn-metadata/run-command/collection/document-crud/index/view/script-exec | 7 PASS | setType(MONGO)+setMongoAuthDatabase；db.getCollection 脚本；getIndexes 不支持 |
+
+终端冒烟 `NoSqlTerminalSmokeTest`：真实 pane + init 真 client + eval 真命令，9 PASS。
+Mongo pane 的 `eval` 是 JS 引擎，`show dbs` 须走 `findHandler`+`execute`。
+
+反向验证：Redis GET 期望 hello→WRONG、Mongo 更新字段 2→999、Redis 终端回读值
+redis-value→WRONG-VALUE，均精确失败；恢复后五类联合 33 tests / 0 FAIL，BUILD SUCCESS。
+矩阵合计 37 PASS / 1 SKIP。
+
+## §27 非 SQL 四维完整矩阵：终端/数据/查询/业务 (2026-12-13)
+
+在 §26 协议矩阵之上，`qa/nosql/full` 补一层对标数据库完整矩阵的**四维**覆盖：
+`*FullMatrixTest`（Redis/Valkey/ZK/Mongo 各一）+ `NoSqlFullSupport`。连接**模板取自真实导出
+连接文件**（默认 `/Users/oyzh/Desktop/EasyShell-连接-2026-12-05.json`，`-Deasyshell.conn`
+覆盖），走 `ShellDataExport.fromJSON` 反序列化，按 type 选真实连接，端点/凭据再用 -D 覆盖
+到当前真服务容器；超时/字符集/类型等保留导出原值，并断言模板确实来自导出文件。
+
+四个维度（每协议一个 CoverageMatrix，scenario 前缀标维度）：
+
+- `terminal.*`：真实 pane（RedisTerminalPane/ValkeyTerminalPane/ZKTerminalPane/
+  MongoTerminalPane）+ `init(真 client)` + `eval` 真命令，含 SET/GET、PING、ls、JS `1+1`、
+  `show dbs`（走 findHandler+execute）、错误脚本标记失败、terminalName。全部 FX 线程。
+- `data.*`：六大数据类型全 CRUD、键/节点生命周期、二进制+Unicode 逐字节往返、位图、
+  HLL/Geo/Stream（Valkey）、GridFS 文件（Mongo）、集合 clear/rename/clone、索引 CRUD。
+- `query.*`：`client.query(QueryParam)` 真实业务入口——Redis/Valkey `ShellRedisQueryParam`/
+  `ShellValkeyQueryParam`（GET/SET/INCR/HSET/LRANGE，success/message/cost/result），
+  ZK `ShellZKQueryParam`（create/get/set/ls/stat/delete -e，Stat 回读），
+  Mongo `executeScript`/`eval`/`runCommand`/带 start+limit 的记录查询。非法命令须
+  success=false 且 message 非空。
+- `biz.*`：元数据（version/info/role/hostInfo）、config/slowlog/clientList/command 元数据、
+  scan 游标翻页、pubsub、ACL/quota/history/forkClient、函数生命周期、GridFS 桶、
+  数据库/集合 options、四字命令（白名单限制显式 SKIP）。
+
+结果（各测试类单独与联合均 0 FAIL）：
+
+| 测试类 | 场景数 | PASS | SKIP |
+|---|---|---|---|
+| RedisFullMatrixTest | 20 | 20 | 0 |
+| ValkeyFullMatrixTest | 19 | 18 | 1（RedisJSON 模块未加载） |
+| ZkFullMatrixTest | 17 | 16 | 1（四字命令白名单） |
+| MongoFullMatrixTest | 20 | 20 | 0 |
+
+联合：`mvn -o -Dtest=RedisFullMatrixTest,ValkeyFullMatrixTest,ZkFullMatrixTest,MongoFullMatrixTest test`
+= 76 tests / 0 FAIL / 0 ERROR，矩阵 74 PASS / 2 SKIP。
+
+### 本轮发现并修复的真实产品缺陷
+
+1. **ZK 终端/查询 create 恒 NPE**：`ShellZKQueryParam.getACL()` 用 `List.of(...)` 返回不可变列表，
+   ZooKeeper 3.10 的 `validateACL` 会调用 `aclList.contains(null)`，不可变列表对 contains(null)
+   抛 NPE，导致终端/查询 create、setAcl 全部失败。修复为可变 `ArrayList`。
+   同类修复：`ShellZKDataUtil.addHistory`、`ShellZKAddNodeController` 的 `List.of(acl)` 单元素 ACL。
+2. **ZK `stat <path>` 命令未分发**：`ShellZKQueryParam` 已定义 `isStat()`/`getPath()`/`hasParamStat()`，
+   但 `ShellZKClient.query()` 无 `isStat()` 分支，`stat <path>` 落到 "unsupported command"。
+   补 `result.setResult(this.checkExists(nodePath))` 分支（区别于四字命令 stat4）。
+3. **ZK 历史节点 ACL 无 WRITE/ADMIN**：`ShellZKDataUtil.addHistory` 用 rd-only ACL（perms=9）且
+   cParents=true，`createParents` 用同一 ACL 建中间节点，创建叶子时无 WRITE 权限报 NoAuth。
+   改为父路径用 OPEN_ACL 建、叶子用 OPEN_ACL；并清理了此前失败运行残留在服务端、
+   ACL=9 的污染节点 `/_data_history`（delete 只需父节点 DELETE 权限）。
+
+### 关键夹具要点（非产品缺陷）
+
+- Valkey 服务端未加载 RedisJSON 模块（JSON.SET unknown command）→ 显式 SKIP，不误判。
+- ZK 四字命令 conf/stat 被服务端白名单限制 → 显式 SKIP。
+- `zadd/incrby/geoadd` 等返回的是**新增/变更条数**而非总数，断言按真实语义；
+  `append/strlen` 按字节长度；`xadd` 的 params 不可传 null，用 `new XAddParams()`。
+- query() 返回的 GET 结果是 `byte[]`，断言需按 UTF-8 解码后再比较。
+
+### 反向验证
+
+篡改 Redis `get` 期望 hello→WRONG、Mongo `eval(1+1)` 期望 2→999，均精确失败
+（报告 `期望=WRONG 实际=hello`、`期望=999 实际=2`），恢复后联合全绿。
+
+### 并发构建干扰提示
+
+同一工作区若有其它进程并行执行 `mvn compile/clean`，会在测试运行中删除 `target/classes`，
+导致 `NoClassDefFoundError`（ShellZKClient$1 / MongoBucketFile / ZKTerminalPane 等），
+与测试逻辑无关；单独运行或构建稳定后联合运行均全绿。
+
 ## §28 文件协议矩阵：S3 / WebDAV / SFTP / SMB (2026-12-13)
 
 `qa/file` 复用 `CoverageMatrix` + `ScenarioAssert.checkThrows`，公共层为
@@ -1119,3 +1208,95 @@ MySQL/MariaDB lane。恢复后全绿——均非空转。
 反向验证两轮都精确失败：第一轮 WebDAV 回读期望改错、SMB 大小 `+1`；
 第二轮 WebDAV 特殊字符回读期望改错、SMB 大小写改名条目数 `1→2`。
 恢复后联合全绿。
+
+## §28 非 SQL 经典案例矩阵：业界一致性套件边界用例 (2026-12-13)
+
+对标网上经典一致性套件，把可在产品客户端 API 上复现的边界用例沉淀成
+`qa/nosql/full/NoSqlClassicCaseMatrixTest`，用真服务验证精确语义。
+
+### 案例来源与场景表
+
+| 场景 | 协议 | 经典来源 | 验证点 |
+|---|---|---|---|
+| redis.empty-vs-nil | Redis | 官方 Tcl `string.tcl` | `$0` 空串 ≠ `$-1` nil；SET ""→GET ""，缺失键→null |
+| redis.setnx | Redis | 官方 SETNX target key | 不存在=1、已存在=0 且不覆盖原值 |
+| redis.binary-safe | Redis | 官方 binary-safe | 值含 `*3\r\n$3\r\nSET` 伪协议文本+CRLF+NUL+0xFF 逐字节往返 |
+| redis.wrongtype | Redis | 官方错误码断言 | string 键 HGET → `getMessage()` 含 WRONGTYPE |
+| valkey.empty-vs-nil/setnx/wrongtype | Valkey | Redis 协议兼容 | 同族经典用例 |
+| zk.node-exists | ZK | `ZooKeeperTestClient` | 重复 create 精确 `NodeExistsException`，不改数据 |
+| zk.not-empty | ZK | 官方 delete 非空 | 删非空父精确 `NotEmptyException`，父仍在 |
+| zk.ephemeral-no-children | ZK | 官方 `NOCHILDRENFOREPHEMERALS` | 临时节点建子精确异常 |
+| zk.null-data | ZK | 官方 `NullDataTest` | `create(null)`/`create(empty)` 读回零长度不 NPE |
+| zk.getchildren-consistency | ZK | 官方 `GetChildren2Test` | 多次 getChildren 一致，cversion=子节点数 |
+| mongo.auto-id | Mongo | CRUD spec test 16 | insert 未指定 `_id` 自动生成 |
+| mongo.duplicate-key | Mongo | CRUD spec | 重复 `_id` → E11000 且不新增文档 |
+| mongo.unicode-4byte | Mongo | Unicode 边界 | emoji/CJK扩展B(U+20000)/RTL/零宽逐字符往返 |
+| mongo.nul-dbname | Mongo | CRUD spec test 17 | 含 NUL 库名报错或拒绝，不静默截断 |
+
+### 结果
+
+16 场景 **16 PASS / 0 FAIL / 0 SKIP**。联合五类矩阵
+`mvn -o -Dtest=RedisFullMatrixTest,ValkeyFullMatrixTest,ZkFullMatrixTest,MongoFullMatrixTest,NoSqlClassicCaseMatrixTest test`
+= **92 tests / 0 FAIL / 0 ERROR**，矩阵合计 90 PASS / 2 SKIP。
+
+### 夹具要点
+
+- Redis/Valkey SETNX、WRONGTYPE 走 `client.query(QueryParam)` 执行原生命令；
+  SETNX 结果取 `((Number)getResult()).longValue()`，WRONGTYPE 断言
+  `getMessage().toUpperCase().contains("WRONGTYPE")`。
+- Mongo duplicate-key / NUL 库名的堆栈（E11000 / IllegalArgumentException）是
+  **预期异常路径**，由 `ScenarioAssert.checkThrows` 正确捕获记 PASS，不是真失败；
+  排查时勿误判为产品缺陷。
+- 本批未发现产品缺陷：空串语义、SETNX、二进制安全、ZK 精确错误码、Mongo `_id`
+  生成与重复键均由产品正确实现。
+
+### 反向验证
+
+篡改 Redis 空串期望值 `""→WRONG-SENTINEL`、SETNX 首次返回 `1→999`，
+两场景精确失败并显示 `期望=WRONG-SENTINEL 实际=`、`期望=999 实际=1`，
+恢复后 16 PASS 全绿——证明案例非空转。
+
+## §29 非 SQL UI 业务矩阵：UI 面板背后的实际业务逻辑 (2026-12-13)
+
+`qa/nosql/full/NoSqlUiBusinessMatrixTest` 补齐非 SQL 测试的 UI 业务缺口。
+四维矩阵只覆盖 Client/终端；增删改 dialog controller（`ShellZKAddNodeController`、
+`ShellRedisKeyAddController` 等）强依赖 FXML 控件注入 + `MessageBox` 弹窗，
+无头驱动容易卡在模态窗。因此本矩阵改测 UI 面板**真正调用的纯业务工具与 DTO**，
+稳定可复现、能精确反向验证。
+
+### 场景表
+
+| 场景 | 协议 | UI 业务来源 | 验证点 |
+|---|---|---|---|
+| zk.ui.acl-perm-bits | ZK | 权限面板复选框 | 31↔adcwr 双向、大小写、非法字符抛错 |
+| zk.ui.acl-parse-roundtrip | ZK | ACL 输入串 | world/digest/ip 解析与 toAclStr 往返 |
+| zk.ui.acl-dto-flags | ZK | ACL 展示 | ShellZKACL 的 isWorld/isDigest/hasXxxPerm/digestUser |
+| zk.ui.acl-check-ip | ZK | IP 权限输入 | 合法 IPv4/CIDR 通过、非法抛错 |
+| zk.ui.query-acl-mutable | ZK | 终端 create/setAcl | getACL 返回可变 List（ZK 3.10 contains(null) NPE 修复） |
+| zk.ui.acl-live-create | ZK | ACL 应用 | 真服务 create→getACL 回读 rw 权限位=3 |
+| redis.ui.command-meta | Redis | 命令补全 | getCommand 大小写不敏感、未知命令 null/空串 |
+| redis.ui.dbinfo-parse | Redis | 服务器信息页 | db 索引/keys/expires/avg_ttl 解析 |
+| valkey.ui.command-meta/…dbinfo-parse | Valkey | 同族面板 | 命令元数据与 DB 信息解析 |
+| mongo.ui.value-type | Mongo | 记录页字段类型 | int/long/double/string/boolean/list/object/objectid/binary + isPrimaryType |
+| mongo.ui.collection-bucket | Mongo | 集合树 | isCollection/isBucket（.files/.chunks/system.） |
+| mongo.ui.id-value | Mongo | 记录展示 | ObjectId→十六进制、null、字符串原样 |
+
+### 结果
+
+13 场景 **13 PASS / 0 FAIL / 0 SKIP**。联合六类矩阵
+`mvn -o -Dtest=RedisFullMatrixTest,ValkeyFullMatrixTest,ZkFullMatrixTest,MongoFullMatrixTest,NoSqlClassicCaseMatrixTest,NoSqlUiBusinessMatrixTest test`
+= **105 tests / 0 FAIL / 0 ERROR**，矩阵合计 103 PASS / 2 SKIP。
+
+### 夹具要点
+
+- `toPermStr` 按位序输出 `adcwr`（a=16,d=8,c=4,w=2,r=1），不是输入顺序；
+  `toAclStr` 输出 `scheme:id:permstr`，断言往返要按该规范化形式。
+- `ShellZKQueryParam.getACL()` 可变列表是本轮 ZK 3.10 修复点，用 `contains(null)`
+  不抛 + 可 `add` 验证；真服务 create 走同一可变列表回读。
+- Mongo 类型判定需 `getType`/`isPrimaryType` 配合：string 非 primary，object 是 primary。
+
+### 反向验证
+
+篡改 ACL 权限位 `31→999`、Mongo 类型 `objectid→WRONG-TYPE`，
+两场景精确失败并显示 `期望=999 实际=31` / `期望=WRONG-TYPE 实际=objectid`，
+恢复后 13 PASS 全绿。本批未发现产品缺陷，UI 业务逻辑均正确实现。

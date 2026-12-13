@@ -1,0 +1,508 @@
+package cn.oyzh.easyshell.qa.nosql.full;
+
+import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.easyshell.mongo.ShellMongoClient;
+import cn.oyzh.easyshell.qa.CoverageMatrix;
+import cn.oyzh.easyshell.query.mongo.ShellMongoExecuteResult;
+import cn.oyzh.easyshell.query.redis.ShellRedisQueryParam;
+import cn.oyzh.easyshell.query.redis.ShellRedisQueryResult;
+import cn.oyzh.easyshell.query.valkey.ShellValkeyQueryParam;
+import cn.oyzh.easyshell.query.valkey.ShellValkeyQueryResult;
+import cn.oyzh.easyshell.redis.ShellRedisClientV2;
+import cn.oyzh.easyshell.util.mongo.ShellMongoColumnUtil;
+import cn.oyzh.easyshell.valkey.ShellValkeyClient;
+import cn.oyzh.easyshell.zk.ShellZKClient;
+import org.apache.zookeeper.CreateMode;
+import org.apache.zookeeper.KeeperException;
+import org.apache.zookeeper.ZooDefs;
+import org.junit.AfterClass;
+import org.junit.Assume;
+import org.junit.BeforeClass;
+import org.junit.Test;
+
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+
+import static cn.oyzh.easyshell.qa.nosql.full.NoSqlFullSupport.*;
+
+/**
+ * 非 SQL 协议经典案例矩阵。
+ *
+ * <p>从业界经典一致性套件提炼可在本产品客户端 API 上复现的边界用例，用真服务验证：
+ * <ul>
+ *   <li>Redis 官方 Tcl {@code tests/unit/type/string.tcl}：空串≠nil、SETNX、
+ *       二进制安全（含 \r\n 与伪协议文本）、WRONGTYPE 精确错误码；</li>
+ *   <li>Valkey（Redis 协议兼容）同族经典用例；</li>
+ *   <li>ZooKeeper 官方 {@code org.apache.zookeeper.test.ZooKeeperTestClient}：
+ *       NODEEXISTS / NOTEMPTY / NOCHILDRENFOREPHEMERALS 精确错误码、null 数据零长度、
+ *       getChildren 一致性；</li>
+ *   <li>MongoDB CRUD spec prose tests：_id 自动生成、重复键错误、四字节 Unicode 往返、
+ *       非法库名（含 NUL）不得静默截断。</li>
+ * </ul>
+ * 每个断言都落在真服务回读或精确异常码上，能力差异显式 SKIP，不把服务端语义误判为产品缺陷。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-13
+ */
+@SuppressWarnings({"rawtypes", "unchecked"})
+public class NoSqlClassicCaseMatrixTest {
+
+    private static final CoverageMatrix MATRIX = new CoverageMatrix();
+
+    private static List<ShellConnect> CONNECTS;
+    private static boolean redisOk, valkeyOk, zkOk, mongoOk;
+
+    private static final String[] SCENARIOS = {
+            "redis.empty-vs-nil", "redis.setnx", "redis.binary-safe", "redis.wrongtype",
+            "valkey.empty-vs-nil", "valkey.setnx", "valkey.wrongtype",
+            "zk.node-exists", "zk.not-empty", "zk.ephemeral-no-children",
+            "zk.null-data", "zk.getchildren-consistency",
+            "mongo.auto-id", "mongo.duplicate-key", "mongo.unicode-4byte", "mongo.nul-dbname"
+    };
+
+    @BeforeClass
+    public static void setUp() throws Exception {
+        ensureFx();
+        CONNECTS = loadExports();
+        redisOk = reachable(System.getProperty("redis.host", "127.0.0.1:16379"));
+        valkeyOk = reachable(System.getProperty("valkey.host", "127.0.0.1:16380"));
+        zkOk = reachable(System.getProperty("zk.host", "127.0.0.1:2181"));
+        mongoOk = reachable(System.getProperty("mongo.host", "127.0.0.1:27017"));
+        if (!redisOk) skipGroup(REDIS, "Redis 端点不可达");
+        if (!valkeyOk) skipGroup(VALKEY, "Valkey 端点不可达");
+        if (!zkOk) skipGroup(ZK, "ZK 端点不可达");
+        if (!mongoOk) skipGroup(MONGO, "Mongo 端点不可达");
+    }
+
+    private static void skipGroup(String driver, String reason) {
+        for (String s : SCENARIOS) {
+            if (s.startsWith(driver + ".")) {
+                skip(driver, MATRIX, s, "connection", reason);
+            }
+        }
+    }
+
+    @AfterClass
+    public static void finish() {
+        finishMatrix("非 SQL 经典案例矩阵", MATRIX);
+    }
+
+    private static ShellRedisClientV2 openRedis() {
+        Assume.assumeTrue("Redis 不可达", redisOk);
+        ShellRedisClientV2 c = new ShellRedisClientV2(redis(CONNECTS));
+        c.startDatabase(0);
+        return c;
+    }
+
+    private static ShellValkeyClient openValkey() {
+        Assume.assumeTrue("Valkey 不可达", valkeyOk);
+        ShellValkeyClient c = new ShellValkeyClient(valkey(CONNECTS));
+        c.startDatabase(0);
+        return c;
+    }
+
+    private static ShellZKClient openZk() throws Throwable {
+        Assume.assumeTrue("ZK 不可达", zkOk);
+        ShellZKClient c = new ShellZKClient(zk(CONNECTS));
+        c.start(5000);
+        return c;
+    }
+
+    private static ShellMongoClient openMongo() throws Throwable {
+        Assume.assumeTrue("Mongo 不可达", mongoOk);
+        ShellConnect template = mongo(CONNECTS);
+        template.setType(ShellPrototype.MONGO);
+        ShellMongoColumnUtil.init();
+        ShellMongoClient c = new ShellMongoClient(template);
+        c.start(5000);
+        return c;
+    }
+
+    private static String rkey(String tag) {
+        return "qa:classic:redis:" + suffix() + ":" + tag;
+    }
+
+    private static String vkey(String tag) {
+        return "qa:classic:valkey:" + suffix() + ":" + tag;
+    }
+
+    // ==================== Redis 经典案例（官方 string.tcl） ====================
+
+    /** 空串 bulk string $0 不能与 null bulk string $-1 混淆。 */
+    @Test
+    public void redisEmptyVsNil() throws Throwable {
+        if (!redisOk) return;
+        ShellRedisClientV2 c = openRedis();
+        String k = rkey("empty");
+        String missing = rkey("missing");
+        try {
+            check(REDIS, MATRIX, "redis.empty-vs-nil", "SET 空串 GET 回读空串（≠null），缺失键 GET=null", () -> {
+                eq("OK", c.set(0, k, ""), "SET 空串");
+                String got = c.get(0, k);
+                org.junit.Assert.assertNotNull("空串应回读为空字符串而非 null", got);
+                eq("", got, "空串值");
+                org.junit.Assert.assertNull("不存在的键应返回 null", c.get(0, missing));
+            });
+        } finally {
+            c.del(0, k, missing);
+            c.close();
+        }
+    }
+
+    /** SETNX：仅当键不存在时设置成功（官方 SETNX target key missing/exists）。 */
+    @Test
+    public void redisSetnx() throws Throwable {
+        if (!redisOk) return;
+        ShellRedisClientV2 c = openRedis();
+        String k = rkey("setnx");
+        try {
+            check(REDIS, MATRIX, "redis.setnx", "query SETNX 不存在返回 1、已存在返回 0 且不覆盖", () -> {
+                eq(1L, ((Number) queryRedis(c, "SETNX " + k + " first").getResult()).longValue(), "首次 SETNX=1");
+                eq(0L, ((Number) queryRedis(c, "SETNX " + k + " second").getResult()).longValue(), "重复 SETNX=0");
+                eq("first", c.get(0, k), "SETNX 不覆盖已有值");
+            });
+        } finally {
+            c.del(0, k);
+            c.close();
+        }
+    }
+
+    /** 二进制安全：值含 CRLF、NUL 与伪 RESP 文本应逐字节往返（官方 binary-safe）。 */
+    @Test
+    public void redisBinarySafe() throws Throwable {
+        if (!redisOk) return;
+        ShellRedisClientV2 c = openRedis();
+        byte[] k = rkey("bin").getBytes(StandardCharsets.UTF_8);
+        byte[] payload = "*3\r\n$3\r\nSET\r\n$5\r\nhello\r\n".getBytes(StandardCharsets.UTF_8);
+        byte[] raw = new byte[payload.length + 3];
+        System.arraycopy(payload, 0, raw, 0, payload.length);
+        raw[payload.length] = 0;
+        raw[payload.length + 1] = 13;
+        raw[payload.length + 2] = (byte) 0xFF;
+        try {
+            check(REDIS, MATRIX, "redis.binary-safe", "含伪协议文本/CRLF/NUL 的二进制值逐字节往返", () -> {
+                c.set(0, k, raw);
+                org.junit.Assert.assertArrayEquals("二进制逐字节一致", raw, c.get(0, k));
+            });
+        } finally {
+            c.del(0, new String(k, StandardCharsets.UTF_8));
+            c.close();
+        }
+    }
+
+    /** WRONGTYPE：对 string 键执行 HGET，错误码须被客户端精确传播。 */
+    @Test
+    public void redisWrongtype() throws Throwable {
+        if (!redisOk) return;
+        ShellRedisClientV2 c = openRedis();
+        String k = rkey("wrongtype");
+        try {
+            check(REDIS, MATRIX, "redis.wrongtype", "string 键执行 HGET 精确返回 WRONGTYPE", () -> {
+                c.set(0, k, "plain-string");
+                ShellRedisQueryResult r = queryRedis(c, "HGET " + k + " field");
+                org.junit.Assert.assertFalse("HGET 类型错误应失败", r.isSuccess());
+                org.junit.Assert.assertTrue("错误应含 WRONGTYPE: " + r.getMessage(),
+                        str(r.getMessage()).toUpperCase().contains("WRONGTYPE"));
+            });
+        } finally {
+            c.del(0, k);
+            c.close();
+        }
+    }
+
+    private static ShellRedisQueryResult queryRedis(ShellRedisClientV2 c, String cmd) {
+        ShellRedisQueryParam p = new ShellRedisQueryParam();
+        p.setDbIndex(0);
+        p.setContent(cmd);
+        return c.query(p);
+    }
+
+    // ==================== Valkey 经典案例（Redis 协议兼容） ====================
+
+    @Test
+    public void valkeyEmptyVsNil() throws Throwable {
+        if (!valkeyOk) return;
+        ShellValkeyClient c = openValkey();
+        String k = vkey("empty");
+        String missing = vkey("missing");
+        try {
+            check(VALKEY, MATRIX, "valkey.empty-vs-nil", "SET 空串 GET 回读空串（≠null），缺失键 GET=null", () -> {
+                eq("OK", c.set(0, k, ""), "SET 空串");
+                String got = c.get(0, k);
+                org.junit.Assert.assertNotNull("空串不应为 null", got);
+                eq("", got, "空串值");
+                org.junit.Assert.assertNull("缺失键应为 null", c.get(0, missing));
+            });
+        } finally {
+            c.del(0, k, missing);
+            c.close();
+        }
+    }
+
+    @Test
+    public void valkeySetnx() throws Throwable {
+        if (!valkeyOk) return;
+        ShellValkeyClient c = openValkey();
+        String k = vkey("setnx");
+        try {
+            check(VALKEY, MATRIX, "valkey.setnx", "query SETNX 不存在返回 1、已存在返回 0 且不覆盖", () -> {
+                eq(1L, ((Number) queryValkey(c, "SETNX " + k + " first").getResult()).longValue(), "首次 SETNX=1");
+                eq(0L, ((Number) queryValkey(c, "SETNX " + k + " second").getResult()).longValue(), "重复 SETNX=0");
+                eq("first", c.get(0, k), "SETNX 不覆盖已有值");
+            });
+        } finally {
+            c.del(0, k);
+            c.close();
+        }
+    }
+
+    @Test
+    public void valkeyWrongtype() throws Throwable {
+        if (!valkeyOk) return;
+        ShellValkeyClient c = openValkey();
+        String k = vkey("wrongtype");
+        try {
+            check(VALKEY, MATRIX, "valkey.wrongtype", "string 键执行 HGET 精确返回 WRONGTYPE", () -> {
+                c.set(0, k, "plain-string");
+                ShellValkeyQueryResult r = queryValkey(c, "HGET " + k + " field");
+                org.junit.Assert.assertFalse("HGET 类型错误应失败", r.isSuccess());
+                org.junit.Assert.assertTrue("错误应含 WRONGTYPE: " + r.getMessage(),
+                        str(r.getMessage()).toUpperCase().contains("WRONGTYPE"));
+            });
+        } finally {
+            c.del(0, k);
+            c.close();
+        }
+    }
+
+    private static ShellValkeyQueryResult queryValkey(ShellValkeyClient c, String cmd) {
+        ShellValkeyQueryParam p = new ShellValkeyQueryParam();
+        p.setDbIndex(0);
+        p.setContent(cmd);
+        return c.query(p);
+    }
+
+    // ==================== ZK 经典案例（官方 ZooKeeperTestClient） ====================
+
+    private static String zroot(ShellZKClient c) throws Exception {
+        String path = "/qa-classic-" + suffix();
+        c.createIncludeParents(path, new byte[0], CreateMode.PERSISTENT);
+        return path;
+    }
+
+    private static void zdelete(ShellZKClient c, String path) {
+        try {
+            if (c.exists(path)) c.delete(path, null, true);
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** 重复创建应精确抛 NodeExistsException。 */
+    @Test
+    public void zkNodeExists() throws Throwable {
+        if (!zkOk) return;
+        ShellZKClient c = openZk();
+        String root = zroot(c);
+        String node = root + "/dup";
+        try {
+            check(ZK, MATRIX, "zk.node-exists", "重复 create 精确抛 NodeExistsException", () -> {
+                c.create(node, "v", ZooDefs.Ids.OPEN_ACL_UNSAFE, CreateMode.PERSISTENT, false);
+                try {
+                    c.create(node, "v2", ZooDefs.Ids.OPEN_ACL_UNSAFE, CreateMode.PERSISTENT, false);
+                    throw new AssertionError("重复创建应抛 NodeExistsException");
+                } catch (KeeperException.NodeExistsException expected) {
+                    // 预期：精确错误码
+                }
+                eq("v", c.getDataString(node), "失败创建不应改数据");
+            });
+        } finally {
+            zdelete(c, root);
+            c.close();
+        }
+    }
+
+    /** 删除非空节点应精确抛 NotEmptyException。 */
+    @Test
+    public void zkNotEmpty() throws Throwable {
+        if (!zkOk) return;
+        ShellZKClient c = openZk();
+        String root = zroot(c);
+        String child = root + "/child";
+        try {
+            check(ZK, MATRIX, "zk.not-empty", "删非空父节点精确抛 NotEmptyException", () -> {
+                c.create(child, "v", ZooDefs.Ids.OPEN_ACL_UNSAFE, CreateMode.PERSISTENT, false);
+                try {
+                    c.delete(root);
+                    throw new AssertionError("删除非空节点应抛 NotEmptyException");
+                } catch (KeeperException.NotEmptyException expected) {
+                    // 预期：精确错误码
+                }
+                org.junit.Assert.assertTrue("父节点仍在", c.exists(root));
+            });
+        } finally {
+            zdelete(c, root);
+            c.close();
+        }
+    }
+
+    /** 临时节点不能有子节点（官方 NOCHILDRENFOREPHEMERALS）。 */
+    @Test
+    public void zkEphemeralNoChildren() throws Throwable {
+        if (!zkOk) return;
+        ShellZKClient c = openZk();
+        String root = zroot(c);
+        String eph = root + "/eph";
+        try {
+            check(ZK, MATRIX, "zk.ephemeral-no-children", "临时节点建子节点精确抛 NoChildrenForEphemerals", () -> {
+                c.create(eph, "e", ZooDefs.Ids.OPEN_ACL_UNSAFE, CreateMode.EPHEMERAL, false);
+                org.junit.Assert.assertTrue("临时节点 owner 非 0", c.checkExists(eph).getEphemeralOwner() != 0);
+                try {
+                    c.create(eph + "/kid", "k", ZooDefs.Ids.OPEN_ACL_UNSAFE, CreateMode.PERSISTENT, false);
+                    throw new AssertionError("临时节点不应有子节点");
+                } catch (KeeperException.NoChildrenForEphemeralsException expected) {
+                    // 预期：精确错误码
+                }
+            });
+        } finally {
+            zdelete(c, root);
+            c.close();
+        }
+    }
+
+    /** null 数据与空字节数据读回均应为零长度（官方 NullDataTest）。 */
+    @Test
+    public void zkNullData() throws Throwable {
+        if (!zkOk) return;
+        ShellZKClient c = openZk();
+        String root = zroot(c);
+        try {
+            check(ZK, MATRIX, "zk.null-data", "create(null)/create(empty) 读回零长度不 NPE", () -> {
+                String n1 = c.create(root + "/n1", (byte[]) null, ZooDefs.Ids.OPEN_ACL_UNSAFE, null, CreateMode.PERSISTENT, false);
+                String n2 = c.create(root + "/n2", new byte[0], ZooDefs.Ids.OPEN_ACL_UNSAFE, null, CreateMode.PERSISTENT, false);
+                eq(0, c.getData(n1).length, "null 数据零长度");
+                eq(0, c.getData(n2).length, "空字节零长度");
+            });
+        } finally {
+            zdelete(c, root);
+            c.close();
+        }
+    }
+
+    /** getChildren 重复调用一致（官方 getChildren/getChildren2 一致性）。 */
+    @Test
+    public void zkGetChildrenConsistency() throws Throwable {
+        if (!zkOk) return;
+        ShellZKClient c = openZk();
+        String root = zroot(c);
+        try {
+            check(ZK, MATRIX, "zk.getchildren-consistency", "多次 getChildren 列表一致且 Stat 版本稳定", () -> {
+                c.create(root + "/a", "1", ZooDefs.Ids.OPEN_ACL_UNSAFE, CreateMode.PERSISTENT, false);
+                c.create(root + "/b", "2", ZooDefs.Ids.OPEN_ACL_UNSAFE, CreateMode.PERSISTENT, false);
+                List<String> first = c.getChildren(root);
+                List<String> second = c.getChildren(root);
+                eq(first, second, "两次子节点列表一致");
+                org.junit.Assert.assertTrue("含 a", first.contains("a"));
+                org.junit.Assert.assertTrue("含 b", first.contains("b"));
+                eq(first.size(), c.checkExists(root).getCversion(), "cversion 等于创建子节点数");
+            });
+        } finally {
+            zdelete(c, root);
+            c.close();
+        }
+    }
+
+    // ==================== Mongo 经典案例（CRUD spec prose tests） ====================
+
+    @Test
+    public void mongoAutoId() throws Throwable {
+        if (!mongoOk) return;
+        ShellMongoClient c = openMongo();
+        String db = "qa_classic_" + suffix();
+        String coll = "docs";
+        try {
+            c.createCollection(db, coll);
+            check(MONGO, MATRIX, "mongo.auto-id", "insert 未指定 _id 时自动生成 _id", () -> {
+                String ref = "db.getCollection('" + coll + "')";
+                org.junit.Assert.assertTrue("插入成功",
+                        c.executeSingleScript(db, ref + ".insertOne({name:'auto'})").isSuccess());
+                Object id = c.eval(db, ref + ".findOne({name:'auto'})._id");
+                org.junit.Assert.assertNotNull("_id 应自动生成", id);
+                org.junit.Assert.assertTrue("_id 应为 ObjectId/字符串: " + id, str(id).length() >= 12);
+            });
+        } finally {
+            try { c.dropDatabase(db); } catch (Exception ignored) { }
+            c.close();
+        }
+    }
+
+    @Test
+    public void mongoDuplicateKey() throws Throwable {
+        if (!mongoOk) return;
+        ShellMongoClient c = openMongo();
+        String db = "qa_classic_" + suffix();
+        String coll = "dup";
+        try {
+            c.createCollection(db, coll);
+            check(MONGO, MATRIX, "mongo.duplicate-key", "重复 _id 插入失败且不新增文档", () -> {
+                String ref = "db.getCollection('" + coll + "')";
+                org.junit.Assert.assertTrue("首次插入成功",
+                        c.executeSingleScript(db, ref + ".insertOne({_id:'same',v:1})").isSuccess());
+                ShellMongoExecuteResult second = c.executeSingleScript(db, ref + ".insertOne({_id:'same',v:2})");
+                org.junit.Assert.assertFalse("重复 _id 应失败", second.isSuccess());
+                eq(1L, c.collectionCount(db, coll), "重复键失败后仍 1 条");
+            });
+        } finally {
+            try { c.dropDatabase(db); } catch (Exception ignored) { }
+            c.close();
+        }
+    }
+
+    @Test
+    public void mongoUnicode4Byte() throws Throwable {
+        if (!mongoOk) return;
+        ShellMongoClient c = openMongo();
+        String db = "qa_classic_" + suffix();
+        String coll = "uni";
+        String text = "😀 𠀀 שלום \u200B 中文";
+        try {
+            c.createCollection(db, coll);
+            check(MONGO, MATRIX, "mongo.unicode-4byte", "四字节 emoji/CJK扩展B/RTL/零宽字符往返", () -> {
+                String ref = "db.getCollection('" + coll + "')";
+                String escaped = text.replace("\\", "\\\\").replace("'", "\\'")
+                        .replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t");
+                org.junit.Assert.assertTrue("插入成功",
+                        c.executeSingleScript(db, ref + ".insertOne({_id:'u4',v:'" + escaped + "'})").isSuccess());
+                Object v = c.eval(db, ref + ".findOne({_id:'u4'}).v");
+                org.junit.Assert.assertNotNull("回读非空", v);
+                eq(text, str(v), "四字节/RTL/零宽字符逐字符一致");
+            });
+        } finally {
+            try { c.dropDatabase(db); } catch (Exception ignored) { }
+            c.close();
+        }
+    }
+
+    /** 库名含 NUL 必须报错或拒绝，不能静默截断为短名（CRUD spec test 17）。 */
+    @Test
+    public void mongoNulDbName() throws Throwable {
+        if (!mongoOk) return;
+        ShellMongoClient c = openMongo();
+        String bad = "qa_nul_" + suffix() + "\u0000tail";
+        String truncated = bad.substring(0, bad.indexOf('\u0000'));
+        try {
+            check(MONGO, MATRIX, "mongo.nul-dbname", "含 NUL 库名不得静默创建为截断名", () -> {
+                try {
+                    c.createDatabase(bad);
+                } catch (Exception expected) {
+                    return; // 报错即符合预期
+                }
+                org.junit.Assert.assertFalse("不得静默创建截断后的库名", c.existDatabase(truncated));
+            });
+        } finally {
+            try { c.dropDatabase(truncated); } catch (Exception ignored) { }
+            try { c.dropDatabase(bad); } catch (Exception ignored) { }
+            c.close();
+        }
+    }
+}

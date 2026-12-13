@@ -174,7 +174,8 @@ public class ShellZKAddNodeController extends StageController {
             // 获取创建模式
             CreateMode createMode = CreateMode.fromFlag(this.createMode.getSelectedIndex());
             // 新增节点
-            String node = this.zkClient.create(this.nodePathText, nodeData.getBytes(), List.of(acl), null, createMode, true);
+            // 可变 ACL 列表：ZooKeeper 3.10 validateACL 调用 contains(null)，不可变 List.of 会抛 NPE
+            String node = this.zkClient.create(this.nodePathText, nodeData.getBytes(), new java.util.ArrayList<>(List.of(acl)), null, createMode, true);
             if (node == null) {
                 MessageBox.warnToast(I18nHelper.operationFail(), this.getWindow());
             } else {
