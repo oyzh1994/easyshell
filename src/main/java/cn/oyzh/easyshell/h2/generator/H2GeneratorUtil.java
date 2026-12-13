@@ -353,6 +353,64 @@ public final class H2GeneratorUtil {
     }
 
     /**
+     * 重建 {@code CREATE INDEX} 语句，把索引名与 {@code ON} 表名强制改写为指定对象并补模式前缀。
+     *
+     * <p>设计页索引定义是可编辑文本，可能残留改名前的旧表名、大小写不一致或未限定模式；
+     * 原样执行会在改表事务里报 {@code Table xxx not found} 或把索引建到默认模式。
+     * 索引一定属于当前被修改的表，因此以参数中的 schema/tableName 为准重写 DDL。</p>
+     *
+     * @param sql        原索引 DDL
+     * @param schema     模式名称
+     * @param indexName  索引名称，为空时保留定义里的名称
+     * @param tableName  索引所属表名
+     * @return 归一化后的索引 DDL；不是标准 CREATE INDEX 时原样返回
+     */
+    public static String normalizeCreateIndex(String sql, String schema, String indexName, String tableName) {
+        if (StringUtil.isBlank(sql) || StringUtil.isBlank(tableName)) {
+            return sql;
+        }
+        String identifier = "(?:\"(?:[^\"]|\"\")*\"|`(?:[^`]|``)*`|[^\\s.(]+)";
+        Pattern pattern = Pattern.compile(
+                "(?is)^(\\s*CREATE\\s+(?:UNIQUE\\s+)?INDEX\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?)"
+                        + "(?:" + identifier + "\\s*\\.\\s*)?(" + identifier + ")"
+                        + "(\\s+ON\\s+)"
+                        + "(?:" + identifier + "\\s*\\.\\s*)?" + identifier
+                        + "(\\s*\\(.*)$");
+        Matcher matcher = pattern.matcher(sql.trim());
+        if (!matcher.matches()) {
+            return sql;
+        }
+        String prefix = StringUtil.isBlank(schema) ? "" : quote(schema) + ".";
+        String name = StringUtil.isBlank(indexName) ? matcher.group(2) : quote(indexName);
+        return matcher.group(1) + prefix + name
+                + matcher.group(3) + prefix + quote(tableName) + matcher.group(4);
+    }
+
+    /**
+     * 给 {@code CREATE TRIGGER} 语句的触发器名与 {@code ON} 表名补上模式前缀。
+     *
+     * @param sql    触发器 DDL
+     * @param schema 模式名称
+     * @return 限定后的触发器 DDL
+     */
+    public static String qualifyCreateTrigger(String sql, String schema) {
+        if (StringUtil.isBlank(sql) || StringUtil.isBlank(schema)) {
+            return sql;
+        }
+        String identifier = "(?:\"(?:[^\"]|\"\")*\"|`(?:[^`]|``)*`|[^\\s.(]+)";
+        Pattern pattern = Pattern.compile(
+                "(?is)^(\\s*CREATE\\s+TRIGGER\\s+)(?:" + identifier + "\\s*\\.\\s*)?(" + identifier + ")"
+                        + "(.*?)(\\s+ON\\s+)(?:" + identifier + "\\s*\\.\\s*)?(" + identifier + ")(\\s.*)$");
+        Matcher matcher = pattern.matcher(sql.trim());
+        if (!matcher.matches()) {
+            return sql;
+        }
+        String prefix = quote(schema) + ".";
+        return matcher.group(1) + prefix + matcher.group(2)
+                + matcher.group(3) + matcher.group(4) + prefix + matcher.group(5) + matcher.group(6);
+    }
+
+    /**
      * 给 {@code CREATE INDEX} 语句的索引名与 {@code ON} 表名补上模式前缀。
      *
      * <p>H2 使用单一连接，未限定的对象会落到连接默认模式（通常是 PUBLIC），

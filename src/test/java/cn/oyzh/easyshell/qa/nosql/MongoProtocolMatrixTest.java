@@ -3,8 +3,12 @@ package cn.oyzh.easyshell.qa.nosql;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
+import cn.oyzh.easyshell.mongo.script.MongoScriptParser;
+import cn.oyzh.easyshell.query.mongo.ShellMongoExecuteResult;
+import cn.oyzh.easyshell.query.mongo.ShellMongoQueryUtil;
 import cn.oyzh.easyshell.util.mongo.ShellMongoColumnUtil;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
+import cn.oyzh.fx.db.query.DBQueryResults;
 import com.mongodb.BasicDBObject;
 import org.bson.Document;
 import org.junit.AfterClass;
@@ -12,6 +16,9 @@ import org.junit.Assume;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
 
@@ -35,7 +42,8 @@ public class MongoProtocolMatrixTest {
 
     private static final String[] SCENARIOS = {
             "conn-metadata", "run-command", "collection-lifecycle",
-            "document-crud", "index-lifecycle", "view-lifecycle", "script-exec"
+            "document-crud", "index-lifecycle", "view-lifecycle", "script-exec",
+            "script-init-compat", "script-result-classification"
     };
 
     private static String host;
@@ -283,5 +291,85 @@ public class MongoProtocolMatrixTest {
         } finally {
             client.close();
         }
+    }
+
+    /**
+     * docker/mongo 初始化脚本全文可直接粘贴到查询窗口执行：别名展开、集合简写、
+     * mongosh 类型构造（NumberLong/BinData/Timestamp）与括号深度切分都要正确。
+     */
+    @Test
+    public void scriptInitCompat() throws Throwable {
+        if (!available) {
+            return;
+        }
+        ShellMongoClient client = open();
+        String target = db;
+        try {
+            NoSqlSupport.checkThrows(ID, MATRIX, "script-init-compat",
+                    "init.js/complex-init.js 全文经解析器拆分后逐条执行成功", () -> {
+                        for (String fileName : new String[]{"init.js", "complex-init.js"}) {
+                            String script = Files.readString(Path.of("docker", "mongo", fileName), StandardCharsets.UTF_8)
+                                    // 用测试专用库隔离，避免污染 demo / demo_complex
+                                    .replace("getSiblingDB('demo')", "getSiblingDB('" + target + "')")
+                                    .replace("getSiblingDB('demo_complex')", "getSiblingDB('" + target + "_c')");
+                            List<String> statements = MongoScriptParser.getParser(script).parseScript();
+                            assertTrue(fileName + " 应解析出语句", !statements.isEmpty());
+                            DBQueryResults<ShellMongoExecuteResult> results = client.executeScript(target, script);
+                            assertTrue(fileName + " 脚本级错误: " + results.getErrMsg(), results.isSuccess());
+                            assertTrue(fileName + " 语句数不匹配",
+                                    results.getResults() != null && results.getResults().size() == statements.size());
+                            for (ShellMongoExecuteResult result : results.getResults()) {
+                                assertTrue(fileName + " 语句失败: " + result.getMsg(), result.isSuccess());
+                            }
+                        }
+                    });
+        } finally {
+            dropDb(client);
+            try {
+                client.dropDatabase(target + "_c");
+            } catch (Exception ignored) {
+                // 清理失败不影响断言
+            }
+            client.close();
+        }
+    }
+
+    /**
+     * 查询页结果分类：只有真正返回结果集的语句才有结果集列（hasQueryResult=true）。
+     * DDL（createCollection/createIndex）与写入（insert）执行成功但没有结果集列，
+     * 否则查询页会误弹"结果 N / 数据总数: 1"的 tab——这是注册过的真实缺陷。
+     */
+    @Test
+    public void scriptResultClassification() throws Throwable {
+        if (!available) {
+            return;
+        }
+        ShellMongoClient client = open();
+        String collection = "qa_result_class";
+        try {
+            client.createCollection(db, collection);
+            NoSqlSupport.checkThrows(ID, MATRIX, "script-result-classification",
+                    "DDL/写入无结果集列，find 查询有结果集列", () -> {
+                        String coll = "db.getCollection('" + collection + "')";
+                        // DDL：createCollection / createIndex 不应有结果集列
+                        assertNoResult(client.executeSingleScript(db, "db.createCollection('qa_result_class_2')"));
+                        assertNoResult(client.executeSingleScript(db, coll + ".createIndex({k:1},{name:'qa_rc_idx'})"));
+                        // 写入：insertOne 不应有结果集列
+                        assertNoResult(client.executeSingleScript(db, coll + ".insertOne({k:1})"));
+                        // 查询：find 应有结果集列
+                        ShellMongoExecuteResult find = client.executeSingleScript(db, coll + ".find()");
+                        assertTrue("find 应成功: " + find.getMsg(), find.isSuccess());
+                        assertTrue("find 应有结果集列（应弹查询 tab）", ShellMongoQueryUtil.hasQueryResult(find));
+                    });
+        } finally {
+            dropDb(client);
+            client.close();
+        }
+    }
+
+    /** 断言该执行结果不会产生查询结果集列（不会触发查询 tab）。 */
+    private static void assertNoResult(ShellMongoExecuteResult result) {
+        assertTrue("语句应执行成功: " + result.getMsg(), result.isSuccess());
+        assertFalse("DDL/写入不应有结果集列（不应弹查询 tab）", ShellMongoQueryUtil.hasQueryResult(result));
     }
 }

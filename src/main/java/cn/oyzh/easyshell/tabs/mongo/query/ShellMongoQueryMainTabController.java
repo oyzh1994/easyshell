@@ -195,14 +195,14 @@ public class ShellMongoQueryMainTabController extends RichTabController {
             this.initInfoTab(results);
             if (!results.isEmpty()) {
                 int index = 1;
-                this.initInfoTab(results);
                 for (ShellMongoExecuteResult result : results.getResults()) {
-                    if (result.isSuccess()) {
+                    // 只有真正返回结果集列的语句（find/aggregate 等）才弹结果 tab。
+                    // DDL/写入语句（createCollection/createIndex/insert 等）虽成功但无结果集列，
+                    // 其执行信息已在信息 tab 展示，不应弹出空结果 tab（显示"表中无列"）。
+                    if (ShellMongoQueryUtil.hasQueryResult(result)) {
                         FXTab fxTab = this.initSelectTab(result, ShellI18nHelper.numberedLabel(I18nHelper.result(), index++));
                         this.resultTabPane.addTab(fxTab);
-                        if (result.hasResult()) {
-                            showType = 2;
-                        }
+                        showType = 2;
                     }
                 }
             }

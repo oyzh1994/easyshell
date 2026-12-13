@@ -573,7 +573,10 @@ private ShellOracleUtil() {
 
         // 查询外键，构建依赖图：子表 -> 父表（子表依赖父表）
         // 查询有外键的表名称
-        List<String> fTables = dbClient.selectForeignKeyTables(tables.getFirst().getSchema(), null);
+        // selectForeignKeyTables(dbName, schema)：Oracle 是模式级方言，dbName 传 null，
+        // schema 必须落在第二个参数；传反会让 WHERE OWNER = NULL 恒空、跳过拓扑排序，
+        // 子表排在父表前，转储文件运行到目标库建子表时报「被引用表不存在」。
+        List<String> fTables = dbClient.selectForeignKeyTables(null, tables.getFirst().getSchema());
         for (OracleTable table : tables) {
             if (!fTables.contains(table.getName())) {
                 continue;

@@ -4,6 +4,7 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.dto.redis.ShellRedisDBInfo;
 import cn.oyzh.easyshell.dto.valkey.ShellValkeyDBInfo;
 import cn.oyzh.easyshell.dto.zk.ShellZKACL;
+import cn.oyzh.easyshell.mongo.column.MongoColumn;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.query.zk.ShellZKQueryParam;
 import cn.oyzh.easyshell.util.mongo.ShellMongoRecordUtil;
@@ -51,7 +52,8 @@ public class NoSqlUiBusinessMatrixTest {
             "zk.ui.acl-check-ip", "zk.ui.query-acl-mutable", "zk.ui.acl-live-create",
             "redis.ui.command-meta", "redis.ui.dbinfo-parse",
             "valkey.ui.command-meta", "valkey.ui.dbinfo-parse",
-            "mongo.ui.value-type", "mongo.ui.collection-bucket", "mongo.ui.id-value"
+            "mongo.ui.value-type", "mongo.ui.collection-bucket", "mongo.ui.id-value",
+            "mongo.ui.column-copy"
     };
 
     @BeforeClass
@@ -268,6 +270,28 @@ public class NoSqlUiBusinessMatrixTest {
             eq(id.toHexString(), ShellMongoRecordUtil.idValue(id), "ObjectId → 十六进制串");
             eq(null, ShellMongoRecordUtil.idValue(null), "null → null");
             eq("abc", ShellMongoRecordUtil.idValue("abc"), "字符串原样");
+        });
+    }
+
+    @Test
+    public void mongoUiColumnCopy() {
+        check(MONGO, MATRIX, "mongo.ui.column-copy", "记录表格列复制保留 name/type/库表/别名", () -> {
+            MongoColumn source = new MongoColumn("_id");
+            source.setType("objectid");
+            source.setDbName("demo_complex");
+            source.setTableName("complex_types");
+            source.setAliasName("主键");
+
+            MongoColumn copy = new MongoColumn();
+            copy.copy(source);
+
+            // UI updateColumns 用 copy 构建表格列；name 丢失会让 getProperty(null) 取不到值，
+            // 表现为“共 N 条”但整表空白，新增记录 _idColumn() 也为 null。
+            eq("_id", copy.getName(), "列名被复制");
+            eq("objectid", copy.getType(), "列类型被复制");
+            eq("demo_complex", copy.getDbName(), "库名被复制");
+            eq("complex_types", copy.getTableName(), "集合名被复制");
+            eq("主键", copy.getAliasName(), "别名被复制");
         });
     }
 }

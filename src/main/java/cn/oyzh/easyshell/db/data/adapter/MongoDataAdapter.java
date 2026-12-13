@@ -15,11 +15,11 @@ import cn.oyzh.easyshell.db.data.dto.ShellDataExportOptions;
 import cn.oyzh.easyshell.db.data.dto.ShellDataExportTable;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportOptions;
-import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.easyshell.fx.mongo.ShellMongoCollectionComboBox;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.easyshell.mongo.column.MongoColumn;
 import cn.oyzh.easyshell.mongo.database.MongoDatabase;
+import cn.oyzh.easyshell.mongo.record.MongoRecordPrimaryKey;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -29,7 +29,9 @@ import cn.oyzh.fx.db.data.handler.DataExportHandler;
 import cn.oyzh.fx.db.data.handler.DataImportHandler;
 import cn.oyzh.fx.db.data.handler.DataRunFileHandler;
 import cn.oyzh.fx.db.data.handler.DataTransportHandler;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -80,7 +82,9 @@ public class MongoDataAdapter implements ShellDataAdapter {
     public List<? extends DBColumn> columns(Object client, String dbName, String objectName) {
         List<ShellMongoDataExportColumn> list = new ArrayList<>();
         try {
-            for (MongoColumn column : ((ShellMongoClient) client).selectColumns(new DBRecordSelectParam<>(dbName, objectName))) {
+            DBRecordSelectParam<MongoColumn, MongoRecordPrimaryKey> param = new DBRecordSelectParam<>(dbName, null);
+            param.setTableName(objectName);
+            for (MongoColumn column : ((ShellMongoClient) client).selectColumns(param)) {
                 ShellMongoDataExportColumn exportColumn = new ShellMongoDataExportColumn();
                 exportColumn.copy(column);
                 list.add(exportColumn);

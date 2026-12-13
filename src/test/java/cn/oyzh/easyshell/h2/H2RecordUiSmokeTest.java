@@ -16,6 +16,7 @@ import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.condition.DBContainsCondition;
 import cn.oyzh.fx.db.record.DBRecord;
 import cn.oyzh.fx.db.record.DBRecordFilter;
+import cn.oyzh.fx.db.record.DBRecordProperty;
 import javafx.application.Platform;
 import org.junit.After;
 import org.junit.Before;
@@ -140,6 +141,42 @@ public class H2RecordUiSmokeTest {
         });
         assertEquals("删除应落到真实库", 0L, this.driver.count("SELECT COUNT(*) AS v FROM "
                 + this.driver.qualified(TABLE) + " WHERE \"NAME\"='ui-new'"));
+    }
+
+    /**
+     * 编辑已有行的单元格后应用按钮启用，apply 能把变更写回数据库。
+     *
+     * <p>复现「记录明明改了但保存按钮/Ctrl+S 无效」：H2 模式名作为 scope，
+     * 记录属性通知必须按键找到控制器监听器，apply 才会启用。</p>
+     */
+    @Test
+    public void editingExistingRowEnablesApplyAndSaves() throws Throwable {
+        ShellRecordTarget target = this.driver.tableTarget(TABLE);
+        this.openTab(target);
+
+        runOnFx(() -> {
+            ShellDBRecordTabController controller = this.holder.controller;
+            // 只跳过 init 的遮罩异步 reload，监听器注册走控制器真实实现
+            invoke(controller, "initChangeListener", target);
+            javafx.scene.Node apply = (javafx.scene.Node) getField(controller, "apply");
+            assertTrue("编辑前 apply 应禁用", apply.isDisable());
+
+            DBRecord row = this.items(controller).getFirst();
+            DBRecordProperty name = (DBRecordProperty) row.getProperties().get("NAME");
+            assertNotNull("记录应带 NAME 属性", name);
+            name.set("ui-edited");
+            name.setChanged(true);
+
+            assertFalse("编辑已有行后 apply 应启用", apply.isDisable());
+            assertTrue("记录应标记为已变更", row.isChanged());
+
+            invoke(controller, "apply");
+            assertTrue("保存后 apply 应恢复禁用", apply.isDisable());
+            return null;
+        });
+
+        assertEquals("编辑应落到真实库", "ui-edited", this.driver.scalar(
+                "SELECT \"NAME\" AS v FROM " + this.driver.qualified(TABLE) + " WHERE \"ID\"=1"));
     }
 
     /**

@@ -432,7 +432,9 @@ public class H2GeneratorSqlTest {
         param.setIndexes(DBIndexs.of(List.of(index)));
 
         String sql = H2TableAlertSqlGenerator.generateSqlSingle(param);
-        assertTrue("应生成 DROP INDEX：\n" + sql, sql.contains("DROP INDEX \"idx_name\""));
-        assertTrue("应生成 CREATE INDEX：\n" + sql, sql.contains("CREATE UNIQUE INDEX \"idx_name\" ON t(name)"));
+        // H2 单连接下索引名与所属表必须限定模式，否则会落到会话默认模式。
+        assertTrue("应生成限定模式的 DROP INDEX：\n" + sql, sql.contains("DROP INDEX \"PUBLIC\".\"idx_name\""));
+        assertTrue("应生成限定模式的 CREATE INDEX：\n" + sql,
+                sql.contains("CREATE UNIQUE INDEX \"PUBLIC\".\"idx_name\" ON \"PUBLIC\".\"t\"(name)"));
     }
 }

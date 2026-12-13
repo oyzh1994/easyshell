@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.db;
 
+import cn.oyzh.easyshell.h2.object.H2Column;
+import cn.oyzh.easyshell.h2.object.H2RecordProperty;
 import cn.oyzh.easyshell.mysql.object.MysqlColumn;
 import cn.oyzh.easyshell.mysql.object.MysqlRecordProperty;
 import cn.oyzh.fx.db.listener.DBStatusListener;
@@ -61,5 +63,71 @@ public class RecordStatusListenerKeyTest {
 
         assertEquals(1, counter.get());
         DBStatusListenerManager.removeListener(listener);
+    }
+
+    /**
+     * H2 记录属性按「模式名:表名」通知监听器
+     *
+     * <p>H2 是库+模式结构，记录页 scope 取模式名，字段 dbName 是库名；
+     * 用库名拼键会通知不到控制器，单元格改完 apply/Ctrl+S 一直禁用。</p>
+     */
+    @Test
+    public void h2RecordPropertyNotifiesListenerWithSchemaKey() {
+        H2Column column = new H2Column("c_int");
+        column.setDbName("easyshell");
+        column.setSchema("DEMO");
+        column.setTableName("object_test");
+
+        AtomicInteger schemaHits = new AtomicInteger();
+        DBStatusListener schemaListener = new DBStatusListener("DEMO:object_test") {
+            @Override
+            public void changed(ObservableValue<?> observable, Object oldValue, Object newValue) {
+                schemaHits.incrementAndGet();
+            }
+        };
+        AtomicInteger dbHits = new AtomicInteger();
+        DBStatusListener dbListener = new DBStatusListener("easyshell:object_test") {
+            @Override
+            public void changed(ObservableValue<?> observable, Object oldValue, Object newValue) {
+                dbHits.incrementAndGet();
+            }
+        };
+
+        try {
+            H2RecordProperty property = new H2RecordProperty(null, column, 1, false);
+            property.setChanged(true);
+
+            assertEquals("模式名键应收到通知", 1, schemaHits.get());
+            assertEquals("库名键不应再收到通知", 0, dbHits.get());
+        } finally {
+            DBStatusListenerManager.removeListener(schemaListener);
+            DBStatusListenerManager.removeListener(dbListener);
+        }
+    }
+
+    /**
+     * H2 字段没有模式名时回退到库名，保持旧行为
+     */
+    @Test
+    public void h2RecordPropertyFallsBackToDbNameWithoutSchema() {
+        H2Column column = new H2Column("c_int");
+        column.setDbName("easyshell");
+        column.setTableName("object_test");
+
+        AtomicInteger counter = new AtomicInteger();
+        DBStatusListener listener = new DBStatusListener("easyshell:object_test") {
+            @Override
+            public void changed(ObservableValue<?> observable, Object oldValue, Object newValue) {
+                counter.incrementAndGet();
+            }
+        };
+
+        try {
+            H2RecordProperty property = new H2RecordProperty(null, column, 1, false);
+            property.setChanged(true);
+            assertEquals(1, counter.get());
+        } finally {
+            DBStatusListenerManager.removeListener(listener);
+        }
     }
 }

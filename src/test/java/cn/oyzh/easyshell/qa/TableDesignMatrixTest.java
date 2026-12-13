@@ -19,8 +19,10 @@ import cn.oyzh.easyshell.qa.scenario.DeepColumnScenario;
 import cn.oyzh.easyshell.qa.scenario.FailedAlterAtomicityScenario;
 import cn.oyzh.easyshell.qa.scenario.DeepConstraintScenario;
 import cn.oyzh.easyshell.qa.scenario.ForeignKeyScenario;
+import cn.oyzh.easyshell.qa.scenario.ForeignKeySchemaScopeScenario;
 import cn.oyzh.easyshell.qa.scenario.InitFixtureScenario;
 import cn.oyzh.easyshell.qa.scenario.GeneratedColumnScenario;
+import cn.oyzh.easyshell.qa.scenario.IndexDefinitionNormalizationScenario;
 import cn.oyzh.easyshell.qa.scenario.IndexScenario;
 import cn.oyzh.easyshell.qa.scenario.InvalidDesignItemScenario;
 import cn.oyzh.easyshell.qa.scenario.LargeDataRebuildScenario;
@@ -94,8 +96,10 @@ public class TableDesignMatrixTest {
                 new ColumnTypeScenario(),
                 new ColumnAlterScenario(),
                 new IndexScenario(),
+                new IndexDefinitionNormalizationScenario(),
                 new TriggerScenario(),
                 new ForeignKeyScenario(),
+                new ForeignKeySchemaScopeScenario(),
                 new CheckScenario(),
                 new TableCommentScenario(),
                 new GeneratedColumnScenario(),

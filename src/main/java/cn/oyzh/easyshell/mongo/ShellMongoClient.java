@@ -35,7 +35,9 @@ import cn.oyzh.easyshell.mongo.database.MongoDatabase;
 import cn.oyzh.easyshell.mongo.function.MongoFunction;
 import cn.oyzh.easyshell.mongo.index.MongoIndex;
 import cn.oyzh.easyshell.mongo.record.MongoRecord;
+import cn.oyzh.easyshell.mongo.script.MongoScriptCollection;
 import cn.oyzh.easyshell.mongo.script.MongoScriptCursor;
+import cn.oyzh.easyshell.mongo.script.MongoScriptDatabase;
 import cn.oyzh.easyshell.mongo.script.MongoScriptEngine;
 import cn.oyzh.easyshell.mongo.script.MongoScriptFindCursor;
 import cn.oyzh.easyshell.mongo.script.MongoScriptParser;
@@ -1846,6 +1848,10 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
         } else if (obj instanceof UpdateResult result1) {
             result.setSuccess(true);
             result.setUpdateCount(result1.getModifiedCount());
+        } else if (isScriptWrapper(obj)) {
+            // createCollection/getSiblingDB/getCollection 等 DDL 返回的是脚本引擎包装对象，
+            // 不是查询结果；若被 toMongoRecord 序列化成单行 JSON，query 页会误判为查询并弹出结果 tab。
+            result.setSuccess(true);
         } else {
             result.setSuccess(true);
             MongoRecord record = this.toMongoRecord(obj, dbName, collectionName);
@@ -1853,6 +1859,20 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
                 result.parseResult(List.of(record));
             }
         }
+    }
+
+    /**
+     * 判断是否为脚本引擎的包装对象（库/集合/游标）。这类对象是 DDL 或链式调用的中间态，
+     * 不应作为查询结果展示，否则查询页会误弹结果 tab（显示一整段序列化 JSON）。
+     *
+     * @param obj 脚本求值结果
+     * @return 包装对象返回 true
+     */
+    private static boolean isScriptWrapper(Object obj) {
+        return obj instanceof MongoScriptDatabase
+                || obj instanceof MongoScriptCollection
+                || obj instanceof MongoScriptCursor
+                || obj instanceof MongoScriptFindCursor;
     }
 
     /**

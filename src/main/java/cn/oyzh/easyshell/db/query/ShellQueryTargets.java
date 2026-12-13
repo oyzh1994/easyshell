@@ -63,6 +63,7 @@ import cn.oyzh.easyshell.store.ShellQueryStore;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
+import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
@@ -767,6 +768,13 @@ public final class ShellQueryTargets {
                         exportTable.setRecords(records(result));
                         ShellMariadbViewFactory.exportData(item.client(), result.dbName(), null, 1, exportTable);
                     });
+        }
+        if (source instanceof ShellH2SchemaTreeItem item) {
+            // H2 查询分组挂在模式节点下，新增/打开查询事件传入的是模式节点；
+            // 模式节点不是连接根节点（ShellH2RootTreeItem）的子类，必须显式转换为
+            // 父级根节点复用查询目标构建逻辑，否则 of() 返回 null 导致新建查询 NPE。
+            // 与 ShellH2TabPane#openQuery() 默认以 treeView.root() 构建目标保持一致。
+            return of(item.parent());
         }
         if (source instanceof ShellH2RootTreeItem item) {
             TargetBuilder target = builder(item, DBDialect.H2, item.connectName(), item.dbName());

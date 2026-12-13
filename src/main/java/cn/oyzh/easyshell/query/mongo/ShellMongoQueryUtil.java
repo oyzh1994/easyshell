@@ -4,6 +4,7 @@ import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.easyshell.mongo.script.MongoScriptUtil;
+import cn.oyzh.fx.db.query.DBQueryResult;
 
 import java.util.HashSet;
 import java.util.List;
@@ -71,6 +72,19 @@ public class ShellMongoQueryUtil {
      */
     public static List<String> getCollections() {
         return DB_COLLECTIONS;
+    }
+
+    /**
+     * 查询结果是否应在查询页弹出结果 tab。
+     * 只有执行成功且返回结果集列的语句（find/aggregate 等）才算查询；
+     * DDL/写入语句虽执行成功但无结果集列，其信息（影响行数）在信息 tab 展示，不应弹空结果 tab。
+     *
+     * @param result 执行结果
+     * @return 成功且有结果集列时返回 true
+     */
+    public static boolean hasQueryResult(DBQueryResult result) {
+        return result != null && result.isSuccess()
+                && result.columnList() != null && !result.columnList().isEmpty();
     }
 
     /**

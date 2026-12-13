@@ -9,6 +9,7 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -139,6 +140,12 @@ public class MongoScriptUtil {
                 Object defaultValue = mirror.getDefaultValue(null);
                 return ShellMongoDataUtil.parseRegex(
                         defaultValue == null ? "" : defaultValue.toString());
+            }
+            if ("Date".equals(mirror.getClassName())) {
+                Object timeValue = mirror.callMember("getTime");
+                if (timeValue instanceof Number number) {
+                    return new Date(number.longValue());
+                }
             }
             return toDocument(mirror);
         }

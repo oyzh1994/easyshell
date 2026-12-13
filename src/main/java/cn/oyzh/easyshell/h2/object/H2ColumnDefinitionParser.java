@@ -396,7 +396,11 @@ public final class H2ColumnDefinitionParser {
             foreignKey.setName(StringUtil.isBlank(name)
                     ? "fk_" + tableName + "_" + index : lastIdentifier(name));
             foreignKey.setColumns(splitIdentifiers(matcher.group(2)));
-            foreignKey.setReferencedTable(lastIdentifier(matcher.group(3)));
+            String referencedTable = matcher.group(3);
+            // 引用表带模式时保留模式，供设计页字段下拉与 DDL 重建使用；
+            // 未带模式时留空，由 ShellH2Client 回退到当前表所在模式。
+            foreignKey.setReferencedDatabase(firstIdentifier(referencedTable));
+            foreignKey.setReferencedTable(lastIdentifier(referencedTable));
             foreignKey.setReferencedColumns(splitIdentifiers(matcher.group(4)));
             String actions = StringUtil.blankToDefault(matcher.group(5), "");
             Matcher deleteMatcher = Pattern.compile("(?i)ON\\s+DELETE\\s+(NO\\s+ACTION|RESTRICT|CASCADE|SET\\s+NULL|SET\\s+DEFAULT)")
@@ -484,6 +488,40 @@ public final class H2ColumnDefinitionParser {
             }
         }
         return H2GeneratorUtil.unquote(value.substring(start).trim());
+    }
+
+    /**
+     * 获取限定名的第一段（模式名）。
+     *
+     * <p>只取引号外第一个点之前的内容；未限定时返回 null。
+     * 例如 {@code "DEMO"."PARENT"} 返回 {@code DEMO}，{@code PARENT} 返回 null。</p>
+     *
+     * @param value 限定名
+     * @return 模式名，未限定时返回 null
+     */
+    private static String firstIdentifier(String value) {
+        if (StringUtil.isBlank(value)) {
+            return null;
+        }
+        char quote = 0;
+        for (int index = 0; index < value.length(); index++) {
+            char current = value.charAt(index);
+            if (quote == 0) {
+                if (current == '"' || current == '`' || current == '[') {
+                    quote = current == '[' ? ']' : current;
+                } else if (current == '.') {
+                    return H2GeneratorUtil.unquote(value.substring(0, index).trim());
+                }
+            } else if (current == quote) {
+                if (current != ']' && index + 1 < value.length()
+                        && value.charAt(index + 1) == quote) {
+                    index++;
+                } else {
+                    quote = 0;
+                }
+            }
+        }
+        return null;
     }
 
     /**
