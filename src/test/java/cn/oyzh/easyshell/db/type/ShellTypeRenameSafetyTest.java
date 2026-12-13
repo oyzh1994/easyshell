@@ -55,6 +55,11 @@ public class ShellTypeRenameSafetyTest {
             }
 
             @Override
+            public String typeDbName() {
+                return null;
+            }
+
+            @Override
             public List<? extends DBType> selectTypes() {
                 return List.of();
             }

@@ -262,38 +262,60 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
             if (this.dataType == 0) {
                 this.message("Transport Table " + tableName + " Starting");
                 DBColumns<SqlServerColumn> columns = new DBColumns<>(this.sourceClient.selectColumns(new DBColumnSelectParam(this.sourceDbName, this.sourceSchema, tableName)));
-                long start = 0;
-                while (true) {
-                    this.checkInterrupt();
-                    try {
-                        DBRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param = new DBRecordSelectParam<>(this.sourceDbName, this.sourceSchema);
-                        param.setStart(start);
-                        param.setReadonly(true);
-                        param.setTableName(tableName);
-                        param.setDbName(this.sourceDbName);
-                        param.setSchema(this.sourceSchema);
-                        param.setLimit((long) this.selectLimit);
-                        List<SqlServerRecord> records = this.sourceClient.selectRecords(param);
-                        if (CollectionUtil.isEmpty(records)) {
-                            break;
-                        }
-                        List<String> list = ShellSqlServerDataImportHelper.toInsertSql(columns, records, this.targetSchema);
-                        this.addInsert(list);
-                        start += this.selectLimit;
-                        // 更新状态
-                        this.processed(0);
-                    } catch (Exception ex) {
-                        if (this.isContinueWithErrors()) {
-                            this.exception(ex);
-                            this.processedDecr();
-                            this.getInsertList().clear();
-                        } else {
-                            throw ex;
+                // 【修复】SQLServer 自引用外键按行即时校验：SELECT * 无 ORDER BY，子行可能先于
+                // 父行落入 insertBatch，报「The INSERT statement conflicted with the FOREIGN KEY
+                // SAME TABLE constraint ...」。传输前临时 NOCHECK 这类约束，全部数据落盘后
+                // WITH CHECK CHECK 恢复（数据完整时校验通过）；非自引用外键由表级依赖排序保证
+                // 父表先传，无需处理。达梦传输已有同类处理，SQLServer 此前遗漏。
+                List<String> selfRefConstraints = ShellSqlServerUtil.selectSelfReferenceConstraintNames(
+                        this.targetClient, this.targetDbName, this.targetSchema, tableName);
+                boolean selfRefDisabled = false;
+                try {
+                    if (CollectionUtil.isNotEmpty(selfRefConstraints)) {
+                        this.targetClient.executeSqlList(this.targetDbName, this.targetSchema,
+                                ShellSqlServerUtil.constraintDdl(this.targetSchema, tableName, selfRefConstraints, false));
+                        selfRefDisabled = true;
+                    }
+                    long start = 0;
+                    while (true) {
+                        this.checkInterrupt();
+                        try {
+                            DBRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param = new DBRecordSelectParam<>(this.sourceDbName, this.sourceSchema);
+                            param.setStart(start);
+                            param.setReadonly(true);
+                            param.setTableName(tableName);
+                            param.setDbName(this.sourceDbName);
+                            param.setSchema(this.sourceSchema);
+                            param.setLimit((long) this.selectLimit);
+                            List<SqlServerRecord> records = this.sourceClient.selectRecords(param);
+                            if (CollectionUtil.isEmpty(records)) {
+                                break;
+                            }
+                            List<String> list = ShellSqlServerDataImportHelper.toInsertSql(columns, records, this.targetSchema);
+                            this.addInsert(list);
+                            start += this.selectLimit;
+                            // 更新状态
+                            this.processed(0);
+                        } catch (Exception ex) {
+                            if (this.isContinueWithErrors()) {
+                                this.exception(ex);
+                                this.processedDecr();
+                                this.getInsertList().clear();
+                            } else {
+                                throw ex;
+                            }
                         }
                     }
+                    // 收尾批量插入
+                    this.doBatchInsert();
+                } finally {
+                    // 无论成功失败都尝试恢复约束，避免约束停留在 NOCHECK 状态。
+                    // 若启用校验失败（如源数据确有孤立引用），异常如实上抛，不吞错。
+                    if (selfRefDisabled) {
+                        this.targetClient.executeSqlList(this.targetDbName, this.targetSchema,
+                                ShellSqlServerUtil.constraintDdl(this.targetSchema, tableName, selfRefConstraints, true));
+                    }
                 }
-                // 收尾批量插入
-                this.doBatchInsert();
                 // SqlServer序列值重置
                 for (String sql : ShellSqlServerDataImportHelper.buildSequenceResetSql(columns, this.targetSchema)) {
                     this.targetClient.executeSqlSimple(this.targetDbName, this.targetSchema, sql);

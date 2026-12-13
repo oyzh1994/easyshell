@@ -45,9 +45,21 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
     private void _generate(DBTableAlertParam<?> param) {
         SqlServerTable table = (SqlServerTable) param.getTable();
         String fullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
+        // SQL Server 每张表只允许一个聚集索引，且主键默认是 CLUSTERED。
+        // 设计页允许把普通索引的“方式”设为 CLUSTERED，若不先把主键降为 NONCLUSTERED，
+        // CREATE CLUSTERED INDEX 必然报「Cannot create more than one clustered index」。
+        // 只有“新建/变更”的聚集索引才需要强制重建主键：已存在的聚集索引说明主键本来就已是非聚集。
+        boolean newClusteredIndex = this.hasNewClusteredIndex(param);
+        boolean rebuildPkForClustered = newClusteredIndex && this.hasExistPrimaryKey(param);
         // SQL Server不允许直接修改被主键引用的列，必须先移除主键，改列后再恢复
         boolean updatePrimaryKey = param.primaryKeyChanged()
-                || this.primaryKeyColumnNeedsAlter(param);
+                || this.primaryKeyColumnNeedsAlter(param)
+                || rebuildPkForClustered;
+        // 为聚集索引重建主键时，引用该主键的外键（含自引用外键）会阻塞 DROP CONSTRAINT，
+        // 必须在删主键前统一删除、建好聚集索引后再按当前设计统一恢复。
+        if (rebuildPkForClustered) {
+            this.dropAllForeignKeys(param);
+        }
         if (updatePrimaryKey) {
             this.dropPrimaryKey(param);
         }
@@ -63,8 +75,10 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
         if (param.hasIndex()) {
             this.indexHandle(param);
         }
-        // 修改外键
-        if (param.hasForeignKey()) {
+        // 因聚集索引重建主键时，外键已全部删除，这里按当前设计统一恢复（含新建/变更的外键）
+        if (rebuildPkForClustered) {
+            this.restoreAllForeignKeys(param);
+        } else if (param.hasForeignKey()) {
             this.foreignKeyHandle(param);
         }
         // 修改检查
@@ -260,6 +274,57 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
     }
 
     /**
+     * 参数中是否存在新建或变更的聚集索引。
+     * <p>
+     * SQL Server 每张表只能有一个聚集索引，主键默认占用该位置。只有新建/变更的
+     * 聚集索引才需要把主键改成 NONCLUSTERED；未变更的聚集索引说明主键本来就不是聚集。
+     * 覆盖 {@code CLUSTERED} 及 {@code CLUSTERED COLUMNSTORE}（同为聚集索引）。
+     *
+     * @param param 表修改参数
+     * @return 是否存在新建/变更的聚集索引
+     */
+    private boolean hasNewClusteredIndex(DBTableAlertParam<?> param) {
+        if (!param.hasIndex()) {
+            return false;
+        }
+        for (DBIndex index : param.getIndexes()) {
+            if (DBObjectList.isDeleted(index)) {
+                continue;
+            }
+            if (!DBObjectList.isCreated(index) && !DBObjectList.isChanged(index)) {
+                continue;
+            }
+            String method = index.getMethod();
+            if (method != null && method.toUpperCase(Locale.ROOT).startsWith("CLUSTERED")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 参数中（含未变更的）是否存在聚集索引。
+     *
+     * @param param 表修改参数
+     * @return 是否存在聚集索引
+     */
+    private boolean hasClusteredIndex(DBTableAlertParam<?> param) {
+        if (!param.hasIndex()) {
+            return false;
+        }
+        for (DBIndex index : param.getIndexes()) {
+            if (DBObjectList.isDeleted(index)) {
+                continue;
+            }
+            String method = index.getMethod();
+            if (method != null && method.toUpperCase(Locale.ROOT).startsWith("CLUSTERED")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * 删除主键约束
      *
      * @param param 表修改参数
@@ -301,7 +366,13 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
                     .append(DBUtil.wrap(primaryKeyName, this.getDialect()))
                     .append(" ");
         }
-        builder.append("PRIMARY KEY (");
+        // SQL Server 一张表只允许一个聚集索引：若设计中存在聚集索引，主键必须显式 NONCLUSTERED，
+        // 否则主键默认 CLUSTERED，与 CREATE CLUSTERED INDEX 冲突。
+        builder.append("PRIMARY KEY");
+        if (this.hasClusteredIndex(param)) {
+            builder.append(" NONCLUSTERED");
+        }
+        builder.append(" (");
         len = builder.length();
         for (DBColumn column : param.primaryKeys()) {
             builder.append(DBUtil.wrap(column.getName(), this.getDialect()));
@@ -404,6 +475,90 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
     }
 
     /**
+     * 为重建聚集主键，删除表上全部现有外键。
+     * <p>
+     * SQL Server 中主键被外键引用时不允许 DROP CONSTRAINT（含自引用外键）。
+     * 聚集索引切换需要重建主键，故先按原始外键名全部删除，随后由
+     * {@link #restoreAllForeignKeys(DBTableAlertParam)} 按当前设计统一恢复。
+     * 恢复失败时由客户端的事务回滚兜底，避免留下无外键的中间状态。
+     *
+     * @param param 表修改参数
+     */
+    private void dropAllForeignKeys(DBTableAlertParam<?> param) {
+        if (!param.hasForeignKey()) {
+            return;
+        }
+        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
+        for (DBForeignKey foreignKey : param.getForeignKeys()) {
+            // 只删除库里已存在的外键：新建外键无原始名，DROP 会失败
+            String originalName = foreignKey.originalName();
+            if (StringUtil.isBlank(originalName)) {
+                continue;
+            }
+            this.sqlList.add("ALTER TABLE " + tableFullName + " DROP CONSTRAINT "
+                    + DBUtil.wrap(originalName, this.getDialect()) + ";");
+        }
+    }
+
+    /**
+     * 重建聚集主键后，按当前设计恢复表上的全部外键。
+     * <p>
+     * 与 {@link #foreignKeyHandle(DBTableAlertParam)} 的“新增/变更”分支共用同一拼接逻辑，
+     * 但不重复删除：被删除的外键不再恢复，其余（未变更、变更、新建）一律 ADD CONSTRAINT。
+     *
+     * @param param 表修改参数
+     */
+    private void restoreAllForeignKeys(DBTableAlertParam<?> param) {
+        if (!param.hasForeignKey()) {
+            return;
+        }
+        String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
+        for (DBForeignKey foreignKey : param.getForeignKeys()) {
+            if (DBObjectList.isDeleted(foreignKey)) {
+                continue;
+            }
+            this.sqlList.add(this.foreignKeyAddSql(param, foreignKey, tableFullName));
+        }
+    }
+
+    /**
+     * 拼接外键新增语句（ADD CONSTRAINT），供常规外键处理与聚集主键重建恢复共用。
+     *
+     * @param param         表修改参数
+     * @param foreignKey    外键
+     * @param tableFullName 限定的表名
+     * @return 外键新增语句
+     */
+    private String foreignKeyAddSql(DBTableAlertParam<?> param, DBForeignKey foreignKey, String tableFullName) {
+        StringBuilder builder = new StringBuilder();
+        builder.append("ALTER TABLE ").append(tableFullName).append(" ");
+        builder.append(" ADD CONSTRAINT ")
+                .append(DBUtil.wrap(foreignKey.getName(), this.getDialect()))
+                .append(" FOREIGN KEY (");
+        for (String column : foreignKey.getColumns()) {
+            builder.append(DBUtil.wrap(column, this.getDialect())).append(",");
+        }
+        StringUtil.deleteLast(builder, ",");
+        builder.append(")")
+                .append(" REFERENCES ")
+                .append(DBUtil.wrap(foreignKey.getReferencedDatabase(), foreignKey.getReferencedTable(), this.getDialect()))
+                .append(" (");
+        for (String column : foreignKey.getReferencedColumns()) {
+            builder.append(DBUtil.wrap(column, this.getDialect())).append(",");
+        }
+        StringUtil.deleteLast(builder, ",");
+        builder.append(")");
+        if (StringUtil.isNotBlank(foreignKey.getUpdatePolicy())) {
+            builder.append(" ON UPDATE ").append(foreignKey.getUpdatePolicy());
+        }
+        if (StringUtil.isNotBlank(foreignKey.getDeletePolicy())) {
+            builder.append(" ON DELETE ").append(foreignKey.getDeletePolicy());
+        }
+        builder.append(";");
+        return builder.toString();
+    }
+
+    /**
      * 外键处理
      *
      * @param param 表修改参数
@@ -430,36 +585,11 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
         }
 
         // 新增外键
+        // 旧实现：内联拼接 ADD CONSTRAINT（见 foreignKeyAddSql）。已提取为公共方法，
+        // 供聚集主键重建后的 restoreAllForeignKeys 复用，避免两处 SQL 漂移。
         for (DBForeignKey foreignKey : foreignKeys) {
             if (DBObjectList.isCreated(foreignKey) || DBObjectList.isChanged(foreignKey)) {
-                StringUtil.clear(builder);
-                builder.append("ALTER TABLE ").append(tableFullName).append(" ");
-                builder.append(" ADD CONSTRAINT ")
-                        .append(DBUtil.wrap(foreignKey.getName(), this.getDialect()))
-                        .append(" FOREIGN KEY (");
-                for (String column : foreignKey.getColumns()) {
-                    builder.append(DBUtil.wrap(column, this.getDialect())).append(",");
-                }
-                StringUtil.deleteLast(builder, ",");
-                builder.append(")")
-                        .append(" REFERENCES ")
-                        .append(DBUtil.wrap(foreignKey.getReferencedDatabase(), foreignKey.getReferencedTable(), this.getDialect()))
-                        .append(" (");
-                for (String column : foreignKey.getReferencedColumns()) {
-                    builder.append(DBUtil.wrap(column, this.getDialect())).append(",");
-                }
-                StringUtil.deleteLast(builder, ",");
-                builder.append(")");
-                // SqlServer 支持 ON UPDATE / ON DELETE 策略
-                if (StringUtil.isNotBlank(foreignKey.getUpdatePolicy())) {
-                    builder.append(" ON UPDATE ").append(foreignKey.getUpdatePolicy());
-                }
-                if (StringUtil.isNotBlank(foreignKey.getDeletePolicy())) {
-                    builder.append(" ON DELETE ").append(foreignKey.getDeletePolicy());
-                }
-                // 拼接,
-                builder.append(";");
-                this.sqlList.add(builder.toString());
+                this.sqlList.add(this.foreignKeyAddSql(param, foreignKey, tableFullName));
             }
         }
     }

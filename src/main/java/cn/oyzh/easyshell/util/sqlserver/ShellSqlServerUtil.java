@@ -6,12 +6,14 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerForeignKey;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerRecord;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerRoutineParam;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerRecordPrimaryKey;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerTable;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.sql.DBSqlParser;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.db.data.handler.DataHandler;
@@ -593,6 +595,67 @@ private ShellSqlServerUtil() {
         return Pattern.compile("(?i)\\b(?:DECLARE|SET|SELECT)\\s+@[A-Za-z_][A-Za-z0-9_]*")
                 .matcher(sql)
                 .find();
+    }
+
+    /**
+     * 查询表上的自引用外键约束名（引用表就是本表）。
+     *
+     * <p>SQL Server 与达梦一样，自引用外键在批量 INSERT 时按行顺序即时校验：数据传输的
+     * {@code SELECT *} 无 ORDER BY，子行可能先于父行落入 insertBatch，报
+     * 「The INSERT statement conflicted with the FOREIGN KEY SAME TABLE constraint ...」。
+     * 非自引用外键由表级依赖排序保证父表先传，不在此列。</p>
+     *
+     * <p>SQL Server 按库划分连接，必须带 database 查询，否则落 master 查不到目标库外键。</p>
+     *
+     * @param client    客户端
+     * @param database  库名（可空）
+     * @param schema    模式
+     * @param tableName 表名
+     * @return 自引用外键约束名列表（可能为空，永不为 null）
+     */
+    public static List<String> selectSelfReferenceConstraintNames(ShellSqlServerClient client, String database, String schema, String tableName) {
+        List<String> names = new ArrayList<>();
+        if (client == null || StringUtil.isBlank(schema) || StringUtil.isBlank(tableName)) {
+            return names;
+        }
+        List<SqlServerForeignKey> foreignKeys = client.selectForeignKeys(new DBForeignKeySelectParam(database, schema, tableName));
+        if (CollectionUtil.isEmpty(foreignKeys)) {
+            return names;
+        }
+        for (SqlServerForeignKey foreignKey : foreignKeys) {
+            String name = foreignKey.getName();
+            if (StringUtil.isNotBlank(name)
+                    && StringUtil.equalsIgnoreCase(foreignKey.getReferencedTable(), tableName)) {
+                names.add(name);
+            }
+        }
+        return names;
+    }
+
+    /**
+     * 生成 SQL Server 禁用/启用（并重新校验）约束的语句。
+     *
+     * <p>SQL Server 没有 DISABLE/ENABLE CONSTRAINT 语法，等价于 NOCHECK CONSTRAINT /
+     * WITH CHECK CHECK CONSTRAINT。启用时带 WITH CHECK 会重新校验存量数据，源数据确有
+     * 孤立引用时如实报错，不静默放过。</p>
+     *
+     * @param schema      模式
+     * @param tableName   表名
+     * @param constraints 约束名列表
+     * @param enable      true 启用并校验，false 禁用
+     * @return DDL 语句列表
+     */
+    public static List<String> constraintDdl(String schema, String tableName, List<String> constraints, boolean enable) {
+        List<String> sqlList = new ArrayList<>();
+        if (CollectionUtil.isEmpty(constraints)) {
+            return sqlList;
+        }
+        String table = DBUtil.wrap(schema, tableName, DBDialect.SQLSERVER);
+        String action = enable ? "WITH CHECK CHECK CONSTRAINT" : "NOCHECK CONSTRAINT";
+        for (String name : constraints) {
+            sqlList.add("ALTER TABLE " + table + " " + action + " " + DBUtil.wrap(name, DBDialect.SQLSERVER));
+        }
+        return sqlList;
     }
 
     /**

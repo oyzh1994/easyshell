@@ -1015,6 +1015,107 @@ create/alert DDL 不产生非法子句、真库拒绝 AUTHID 与 SQL SECURITY、
   因 `ShellDBTablesTreeItemValue` 富文本模式失败；`ShellDBTreeItemSqliteAlterTest`
   因本机未安装 `sqlite-3` 驱动报 2 个 ERROR。
 
+## SQL Server 外键引用模式作用域：UI 下拉连到 master (2026-12-14)
+
+用户截图：库 `EASYSHELL_SQLSERVER`、模式 `EASYSHELL_SRC`、表 `OBJECT_TEST`，新增外键的
+「被引用模式」显示 `db_datareader`、引用表下拉为空。**不是 DDL bug**，是设计页作用域断链：
+`SQLSERVER` 的 `connectByDatabase()=true`（连接按库划分，模式只在语句层），库名传空即连到
+`master`，那里只有 13 个 `db_*`/`INFORMATION_SCHEMA` 系统模式。
+
+| 环节 | 旧行为 | 修复 |
+| --- | --- | --- |
+| 新增外键 | `initDesignForeignKey` 不补作用域 | 显式值为空时补 dbName/schema/referencedDatabase |
+| 引用模式 getter | 只回退 schema，无显式快照 | `explicitReferencedSchema()` 区分显式/回退，回退仅 显式→schema，**禁止回退 dbName**（那是库名） |
+| 模式下拉 | `selectSchemas()` 无参 → `connection(null)` → master | `client.selectSchemas(dbName)` |
+| 引用表下拉 | `init(null, scope, ...)` 库名写死 null → master | 传 `foreignKey.getDbName()` + 引用模式 |
+| 被引用字段下拉 | `referencedColumnControl` 的 `dbName=null`，`selectColumns` 连 master 查不到列 | `connectByDatabase` 时传 `foreignKey.getDbName()`，模式放 `DBColumnSelectParam.schema` |
+| 回读外键 | `selectForeignKeys` 未 `setDbName` | 补 `setDbName(database)` |
+
+H2 (`SINGLE`) / DB2 (`SCHEMA`) 不受影响；PostgreSQL (`DATABASE_SCHEMA`) 同理必须传库名。
+矩阵条目与五组反向验证见
+[table-design-integration-matrix.md §8.1](references/table-design-integration-matrix.md)；
+测试为 `SqlServerForeignKeySchemaScopeTest`（9 例，免真库）+ `H2ForeignKeySchemaScopeTest`（4 例）。
+记忆点：**设计页外键的四个下拉/字段控件（模式、表、字段）共用同一条规则——凡 `connectByDatabase`
+方言，凡要建连接取元数据，库名一律取 `foreignKey.getDbName()`，模式只进语句参数。**
+
+## SQL Server 触发器改名/克隆「Trigger definition not found」(2026-12-14)
+
+用户报告：SQLServer 上重命名与克隆触发器失败，报 `ShellException: Trigger definition not found`。
+根因同属 `connectByDatabase` 断链：`showCreateTrigger/dropTrigger/rebuildTrigger` 都用
+`trigger.getDbName()` 建连接，而 `selectTriggers` 只 setSchema、没回填 dbName →
+读定义时 `connection(null)` 落到 master → 空定义 → 抛异常。PostgreSQL 的 `selectTriggers`
+本就回填了 dbName，所以只有 SQLServer 中招。
+
+修复：`ShellSqlServerClient.selectTriggers` 回填 `trigger.setDbName(param.getDbName())`；
+`ShellDBSchemaTreeItem.triggerDefinition` 读定义前对 `connectByDatabase` 方言补空库名/模式兜底。
+测试 `SqlServerTriggerScopeIntegrationTest`（2 例，不指定默认库真库复现），反向验证去掉
+`setDbName` 后两例精确 FAIL `expected:<EASYSHELL_SQLSERVER> but was:<null>`。
+矩阵条目见 [object-lifecycle-integration-matrix.md §6.1](references/object-lifecycle-integration-matrix.md)。
+记忆点：**凡 `connectByDatabase` 方言，任何回读的 DB 对象（表/视图/索引/外键/触发器/例程）
+都必须回填 dbName，否则下游按对象建连接的读写全部落到 master。**
+
+## SQL Server 类型重命名「schema does not exist」(2026-12-14)
+
+用户日志：重命名自定义类型 `PHONE_LIS1T_clone_...` 报
+`Create new type ... failed; ... The specified schema name "EASYSHELL_SRC" either does not
+exist or you do not have permission to use it.`。
+根因：`ShellTypeTarget.renameType` 用 `DBScopeLevel.database(typeScope())` 推库名；
+SQLServer 的 scope 是模式名（`scopeLevel=SCHEMA`），`database(scope)` 返回 null，
+`rebuildType` 拿空库名连到默认库 master，在 master 下找不到 `EASYSHELL_SRC`。
+修复：`ShellTypeTarget` 新增 `typeDbName()`，由 `ShellDBSchemaTreeItem` 返回节点真实库名；
+`renameType` 改为 `type.setDbName(typeDbName())` + `scopeLevel().schema(scope)`。
+测试 `SqlServerTypeRenameScopeIntegrationTest`（2 例，不指定默认库真库复现），
+反向验证 `typeDbName()` 返回 null 后两例精确失败：
+`expected:<EASYSHELL_SQLSERVER> but was:<null>` 与用户同款 schema 不存在报错。
+矩阵条目见 [object-lifecycle-integration-matrix.md §40](references/object-lifecycle-integration-matrix.md)。
+记忆点：**DBScopeLevel.database(scope) 只适用于连接按 scope 划分的方言；凡
+`connectByDatabase()` 方言，「库+模式」必须分别取节点库名和 scope，禁止用 `database(scope)`
+反推库名（索引/触发器/类型的重建对象都要遵守）。**
+
+## 全项目 connectByDatabase 作用域排查 + SQL Server 回读库名遗漏 (2026-12-14)
+
+用户：「发现这个问题相当多，扫描整个项目是否还能找到类似的隐患，包括其他数据库也要排查」。
+全项目扫描结论——`connectByDatabase()` 方言只有 3 个（SQLSERVER/MYSQL/MARIADB，来自
+fx-db `DBDialect` 的 `connectionScope=DATABASE`）。其中只有 SQLServer 的 `scopeLevel=SCHEMA`
+（错位组合），MySQL/MariaDB 的 `scopeLevel=DATABASE`（dbName 即作用域，无独立 schema）。
+- 审计探针实证（不指定 database 的默认库连接读取目标库对象）：SQLServer 的
+  selectTable/View/Sequence/Function/Procedure/Column/Check 回读对象 `dbName` 全为 null，
+  `showCreateView/Function/Procedure/Sequence` 定义长度=0（连到 master 读不到）；
+  对照 MySQL/PostgreSQL 的同名 selectXxx 均正确回填 dbName。
+- 修复：这些 selectXxx 回读构造对象时统一回填查询库名（与 MySQL/PostgreSQL 对齐，旧逻辑注释保留）。
+  测试 `SqlServerReadbackScopeIntegrationTest`（5 例真库），反向验证移除 selectView 的
+  `setDbName` 后精确失败：`expected:<EASYSHELL_SQLSERVER> but was:<null>`。
+- 已审计、无需修改的路径：数据传输 handler（各方言均显式 setDbName/sourceDbName）、
+  设计页（target 工厂带库名）、LLM tools（tableTarget/viewTarget 显式构造）、
+  H2 dump（SINGLE 方言 dbName 无关）。`applyIndexScope/applyTriggerScope` 的
+  `level.database(scope)` 对 SQLServer 返回 null，但 selectIndexes/selectTriggers 已回填 dbName
+  使其不触发；对 MySQL 该调用本就正确——记为已审计的非活跃隐患。
+矩阵条目见 [object-lifecycle-integration-matrix.md §48](references/object-lifecycle-integration-matrix.md)。
+记忆点：**connectByDatabase 方言的 selectXxx 回读，必须和 showCreateXxx 的取库名方式对称——
+showCreateXxx 读对象 dbName，回读就得回填 dbName。扫描同类问题时先按 DBDialect 的
+connectionScope/scopeLevel 分组，只有「按库连接 + 模式作用域」的方言（SQLServer）会踩坑。**
+
+## SQL Server 数据传输克隆聚集索引表失败 (2026-12-14)
+
+- Symptom: 数据传输建目标表报 `Cannot create more than one clustered index ... Drop the existing clustered index 'PK_...'`。
+- Root cause: 源表合法结构为主键 NONCLUSTERED + 普通列 CLUSTERED 索引；`showCreateTable` 把主键写成无修饰 `PRIMARY KEY`（目标库默认 CLUSTERED），随后又 `CREATE CLUSTERED INDEX`，目标库回放冲突。
+- Fix: showCreateTable 读 `SYS.INDEXES.TYPE_DESC`，PK 为 NONCLUSTERED 写 `PRIMARY KEY NONCLUSTERED`、UQ 为 CLUSTERED 写 `UNIQUE CLUSTERED`；顶层设计页生成器此前已修，传输路径单列遗漏。
+- Test: `SqlServerTransportClusteredIndexTest`（真库 2）、`SqlServerClusteredIndexDdlTest`（6，纯 SQL）。
+- Reverse validation: 回退聚集方式后端到端精确失败上述错误、断言用例 FAIL；恢复全绿。
+- Matrix: object-lifecycle-integration-matrix.md §49。
+
+## SQL Server 数据传输/运行SQL落盘失败：IDENTITY 误判与自引用外键 (2026-12-14)
+
+- Symptom: 传输批量 INSERT 报 `Cannot insert explicit value for identity column ... IDENTITY_INSERT is set to OFF`（COMPLEX_TYPES/TRIGGER_TARGET/OBJECT_TEST）与 `The INSERT statement conflicted with the FOREIGN KEY SAME TABLE constraint "FK_E2E_SELF"`（PROBE_E2E）。
+- Root cause A: `insertBatch` 的 identity 检测 helper 用无参 `connection()` 落 master，目标库表查不到 IS_IDENTITY，误判非 identity 而不写 SET IDENTITY_INSERT ON。
+- Root cause B: SELECT * 无 ORDER BY，子行先于父行落入批量 INSERT；自引用 FK 逐行即时校验冲突。达梦已有同类禁用/恢复，SQLServer 遗漏。
+- Fix A: helper 增加 database 参数按对象所属库切连接。
+- Fix B: 传输处理器与运行文件处理器落盘前 NOCHECK 自引用约束、全部落盘后 WITH CHECK CHECK 恢复；工具方法集中 ShellSqlServerUtil。
+- Test: `SqlServerTransportIdentitySelfRefTest`(3)、`SqlServerRunSqlScopeIntegrationTest`(2)。
+- Reverse validation: 回退 identity 检测精确复现 IDENTITY_INSERT OFF；去掉禁用/恢复精确复现 FK SAME TABLE 冲突；恢复全绿。
+- 测试夹具坑: DROP SCHEMA 前必须先删库内表，否则残留数据造成假主键冲突。
+- Matrix: object-lifecycle-integration-matrix.md §50。
+
 ## Completion evidence
 
 Report:

@@ -151,6 +151,35 @@ For clone/rename:
 
 Keep the DB2 compound-body rules from `table-design-integration-matrix.md`.
 
+### 6.1 SQL Server trigger clone/rename scope: `Trigger definition not found` (2026-12-14)
+
+**Symptom (live UI):** on a trigger in a non-default database (e.g.
+`EASYSHELL_SQLSERVER.EASYSHELL_SRC.TRG_OBJECT_TEST_UPDATE`), both rename and clone
+fail with `ShellException: Trigger definition not found: <name>`.
+
+**Root cause:** `SQLSERVER` is `connectByDatabase()` — `showCreateTrigger`, `dropTrigger`
+and `rebuildTrigger` all build the connection from `trigger.getDbName()`. But
+`ShellSqlServerClient.selectTriggers` set only `schema` on the loaded trigger and never
+backfilled `dbName`; reading the definition then connects with `connection(null, null)`,
+lands in `master`, finds no such schema/trigger, and returns an empty definition — the
+exact condition that throws in `renameTrigger`/`cloneTrigger`. PostgreSQL already
+backfilled `dbName` in its `selectTriggers`, which is why only SQL Server was affected.
+
+**Fix:**
+- `selectTriggers` backfills `trigger.setDbName(param.getDbName())`.
+- `ShellDBSchemaTreeItem.triggerDefinition` additionally fills an empty dbName/schema
+  from the owning node scope before reading the definition (defensive, covers any
+  trigger object path that bypasses `selectTriggers`).
+
+**Test:** `SqlServerTriggerScopeIntegrationTest` (2 cases, live DB when reachable) uses a
+connection with **no** default database to reproduce the user scenario. It asserts that
+`selectTriggers` returns a trigger carrying `dbName=EASYSHELL_SQLSERVER` and that
+`showCreateTrigger` reads a non-empty definition — the first step of both rename and clone.
+Run with `mvn -o -Dtest=SqlServerTriggerScopeIntegrationTest test`.
+
+**Reverse validation (mandatory):** removing `trigger.setDbName(triggerDatabase)` fails both
+cases precisely with `回读触发器缺失库名（会连到 master） expected:<EASYSHELL_SQLSERVER> but was:<null>`.
+
 ## 7. Sequence, routine, and type lifecycle
 
 Sequence:
@@ -825,6 +854,138 @@ Baseline (DM8 on 25237), all six classes:
 `DamengBitmapInternalTableTest,DamengRunSqlSelfRefTest,DamengSelfRefTransportTest,
 DamengDumpIndexSequenceTest,DamengDumpTableOrderTest,DamengSequenceTransportDdlTest`
 = **18 tests / 0 failures / 0 errors** (3+1+2+3+2+7).
+
+### 17.5 SQL Server view clone no-op + rename failure (2026-12-14)
+
+User report: on SQL Server, cloning a view did nothing (no success, no error, no new
+view) and renaming a view failed. Live probe (`sa`, connection **without** database →
+server default `master`, view in `EASYSHELL_SQLSERVER.dbo`-style separate DB) reproduced both:
+
+| Probe | Before fix | Root cause |
+| --- | --- | --- |
+| `showCreateView(view(db, schema, name))` | returned **empty string** | `moduleDefinition` queried `SYS.OBJECTS` on `connection()` (master), not the object's database |
+| `cloneView(...)` | "succeeded" but no view created | empty definition → `renameCreateDefinition("")` still empty → `prepareStatement("").execute()` is a silent no-op |
+| `renameView(...)` | `Either the parameter @objname is ambiguous or the claimed @objtype (OBJECT) is wrong` | `renameObject` ran `EXEC sp_rename` on `connection()` (master), where the target schema/object does not exist |
+
+SQL Server is a database+schema layered dialect with per-database connections.
+Both helpers took only `schema` and dropped `database`, so the old contract test
+(`SqlServerClientContractIntegrationTest`) stayed green only because its client
+connects with `setDatabase(EASYSHELL_SQLSERVER)` — the no-arg `connection()`
+happened to point at the target DB, masking the bug. The UI path (and normal
+user connections to the default DB while browsing other DBs) exposed it.
+
+Fix (Dameng-style layered correctness): `moduleDefinition(types, database, schema, name)`
+and `renameObject(database, schema, oldName, newName)` now take `database`, use
+`connection(database, null)`, and fall back to `connection()` only when database is blank.
+All callers pass the scope from their param/object: `renameTable/renameView/renameFunction/
+renameProcedure` use `entry.getDbName()`; `showCreateView/Function/Procedure` use
+`view/function/procedure.getDbName()`. Old no-arg signatures are kept as comments.
+Also added a guard in `cloneView`: an empty source definition now throws instead of
+executing an empty SQL (which caused the silent no-op).
+
+`SqlServerViewCloneRenameIntegrationTest` (live SQL Server) uses a connection with
+**no database** (default `master`) and builds views in another database, exactly
+matching the user scenario. Cases: `showCreateView` reads a non-empty definition;
+`cloneView` creates a readable view whose DDL points to the new name; `renameView`
+removes the old name and exposes the new one; `cloneView` rejects an empty definition
+explicitly.
+
+Reverse verification (mandatory): reverting `moduleDefinition` to `connection()`
+fails `showCreateViewReadsDefinitionFromTargetDatabase` with `目标库视图定义不应为空`
+and `cloneViewCreatesReadableView` with a null read-back; reverting `renameObject`
+fails `renameViewSucceedsInTargetDatabase` with `@objname is ambiguous`. Both restored to green.
+
+Baseline (SQL Server on 14333, non-default DB scenario):
+`SqlServerViewCloneRenameIntegrationTest,SqlServerClientContractIntegrationTest`
+= **19 tests / 0 failures / 0 errors** (4+15).
+
+Note: `ViewLiveMatrixTest.sqlServerViewScenarios` still hardcodes stale `sa`/`master`
+credentials and errors at login — a pre-existing matrix config gap, not this bug;
+the dedicated integration test above is the regression guard for this fix.
+
+### 17.6 SQL Server index rename/delete failure after clone (2026-12-14)
+
+User report: after cloning an index on SQL Server, rename and delete both failed:
+`Cannot find the object "EASYSHELL_SRC.OBJECT_TEST"` /
+`Cannot drop the index 'EASYSHELL_SRC.OBJECT_TEST.IX_..._clone_...', because it does not exist`.
+Live probe (`sa`, connection **without** database → default `master`, index in
+another DB + schema) reproduced the exact error.
+
+| Probe (param `dbName=EASYSHELL_SQLSERVER, schema=idx_probe`) | Result |
+| --- | --- |
+| `selectIndexes` returned object | `dbName=null, schema=null` ← root cause |
+| `dropIndex(object with dbName set, schema=null)` | `Cannot drop the index 'EASYSHELL_SQLSERVER.OBJECT_TEST.IX...'` (exact user error) |
+| `selectIndexDefinition(object with null scope)` | `null` (queried master, object not found) |
+| `dropIndex(object with db+schema set)` | OK; `selectIndexDefinition` returns full CREATE INDEX |
+
+SQL Server is a database+schema layered dialect with per-database connections.
+`ShellSqlServerClient.selectIndexes` returned `SqlServerIndex` carrying only name and
+table name; dbName/schema were left empty. The UI tree item's `applyIndexScope` can only
+fold a single `indexScope()` by the dialect's `scopeLevel` (= SCHEMA), so it stuffs the
+**database name into schema** when triggered at the database node and leaves dbName empty.
+`DBClient.dropIndex` then builds `wrap(dbName, schema, table)` → `[库名].[表名]`, which SQL
+Server parses as `schema.table`; `executeIndexSql` connects with a blank database → default
+`master`. Both symptoms follow. A contract test missed it because its client connects
+with `setDatabase(...)` and/or never goes through `selectIndexes` → tree-item scope folding.
+
+Fix (layered correctness, matches other dialects' param back-fill): `selectIndexes` now
+back-fills each returned index with `param.getDbName()` and `param.getSchema()`
+(falling back to `param.getScope()` when schema is blank, i.e. database-level trigger).
+`applyIndexScope` only fills blanks, so the complete scope survives; `dropIndex`/
+`rebuildIndex` now build the correct three-part name and connect to the right DB.
+
+`SqlServerIndexScopeIntegrationTest` (live SQL Server, **no database** connection) covers:
+`selectIndexes` returns full db/schema scope; `selectIndexDefinition` reads a non-empty
+CREATE INDEX; `renameIndex` (via `renameDefinition` + `rebuildIndex`) removes old name and
+exposes new; `dropIndex` removes the index. Each case uses an independent index to avoid
+method-order coupling.
+
+Reverse verification (mandatory): removing the `setDbName`/`setSchema` back-fill fails
+`selectIndexesReturnsFullScope` with `expected:<EASYSHELL_SQLSERVER> but was:<null>`,
+`selectIndexDefinitionIsReadable`/`renameIndexSucceeds` with empty definition, and
+`dropIndexSucceeds` with the exact `Cannot drop the index '...'` error. Restored to green.
+
+Baseline (SQL Server on 14333, non-default DB scenario):
+`SqlServerIndexScopeIntegrationTest,SqlServerViewCloneRenameIntegrationTest,
+SqlServerClientContractIntegrationTest` = **23 tests / 0 failures / 0 errors** (4+4+15).
+
+### 17.7 SQL Server routine param echo loss + add-param save failure (2026-12-14)
+
+User report: after adding a parameter in the SQL Server function/procedure design page,
+the parameter echo disappears (is it lost or just never added?), and routine definition
+newlines/comments also appear missing.
+
+True-DB probe on 14333 (connection with **no database** → default master, objects in
+`EASYSHELL_SQLSERVER`) established three facts:
+1. Params are **actually added successfully** — `SYS.PARAMETERS` has the rows — but
+   `selectFunction`/`selectProcedure` call `listRoutineParamByOid`, which used the no-arg
+   `connection()` (master) with the target DB's `OBJECT_ID` → 0 rows → echo empty.
+2. Adding a param flips `signatureChanged`, and `SqlServerFunctionAlertSqlGenerator`
+   emitted `DROP FUNCTION ...;\nCREATE OR ALTER FUNCTION ...` as one batch → SQL Server
+   rejects with `'CREATE FUNCTION' must be the first statement in a query batch` → save fails.
+3. Definition newlines/comments survive the full read → rewrite → save → re-read chain;
+   no independent loss point found (raw/回读/alert SQL/saved/after all keep `\n` and `--`).
+
+Fixes:
+- `listRoutineParamByOid` gains a `database` argument and uses `connection(database, null)`;
+  all four `selectFunction(s)`/`selectProcedure(s)` full-mode call sites pass `entry.getDbName()`
+  (old signatures kept as compatibility delegates). Param echo is restored for both functions
+  and procedures.
+- `SqlServerFunctionAlertSqlGenerator` inserts a `GO` between `DROP FUNCTION` and
+  `CREATE OR ALTER FUNCTION` so `splitSqlServerBatches` splits them into separate batches.
+
+Test `SqlServerRoutineParamScopeIntegrationTest` (5 cases, no-database connection):
+params really in base table, function param echo, definition newline/comment retention,
+procedure param echo, add-param → save → re-read closed loop.
+
+Reverse verification (mandatory): reverting `listRoutineParamByOid` to no-arg connection
+fails `selectFunctionReadsParamsFromTargetDatabase` with `expected:<2> but was:<0>`;
+removing the `GO` fails `addParamThenSaveAndReadBack` with the exact
+`'CREATE FUNCTION' must be the first statement` error. Restored to green.
+
+Baseline: `SqlServerRoutineParamScopeIntegrationTest,SqlServerIndexScopeIntegrationTest,
+SqlServerViewCloneRenameIntegrationTest,SqlServerClientContractIntegrationTest` =
+**28 tests / 0 failures / 0 errors** (5+4+4+15).
 
 ## 18. 数据导入 / 导出极端矩阵
 
@@ -1964,6 +2125,55 @@ DB2 LUW 11.5.8 目录实测（`SYSCAT.ROUTINEPARMS`，`SPECIFICNAME=SQL261210092
   「实际顺序=[ORDERS, USERS] (parent=1, child=0)」，恢复全绿。
 - 定向回归：`DamengDataWorkflowUiIntegrationTest` 9/9 通过。
 
+## §40 SQL Server 类型重命名作用域：「schema does not exist」(2026-12-14)
+
+### 用户报告与日志证据
+
+用户：SQLServer 上重命名类型失败。日志调用链：
+`ShellDBTypeTreeItem.rename#161 → ShellTypeTarget.renameType#118 → DBClient.rebuildType#2826 →
+DBClient.rebuildCreateFirst#2681 → ShellSqlServerClient.executeTypeSql#3288`，
+根异常：`com.microsoft.sqlserver.jdbc.SQLServerException: The specified schema name
+"EASYSHELL_SRC" either does not exist or you do not have permission to use it.`
+
+### 真库事实
+
+- 不指定 databaseName 的连接默认库是 `master`；`EASYSHELL_SRC` 是 `EASYSHELL_SQLSERVER` 库的 schema。
+- 在 `master` 执行 `CREATE TYPE [EASYSHELL_SRC].[TYPE]` → 报上述「schema 不存在」错误。
+- 在 `EASYSHELL_SQLSERVER` 执行同样语句 → 成功。
+
+### 根因
+
+`ShellTypeTarget.renameType` 构造待重建类型对象时用
+`DBScopeLevel.database(typeScope())`：SQLServer 的 `scopeLevel()=SCHEMA`，
+`database(scope)` 返回 null；`rebuildType` 用该空库名调 `executeTypeSql(database, schema, sql)`，
+连接落到 master，按 schema `EASYSHELL_SRC` 建类型即失败。
+`cloneType` 走 `executeTypeSql(dbName, scope, sqlList)`，作用域本就正确，不受影响。
+
+### 修复（不删旧代码，原逻辑注释保留）
+
+- `ShellTypeTarget` 新增 `String typeDbName()`；`renameType` 改为
+  `type.setDbName(typeDbName())` + `type.setSchema(scopeLevel().schema(scope))`。
+- `ShellDBSchemaTreeItem.typeDbName()` 返回节点 `dbName()`；单库方言实现返回 null 即可。
+
+### 矩阵 `SqlServerTypeRenameScopeIntegrationTest`（2 PASS）
+
+真库（不指定 database，默认库 master）测试：
+
+| 场景 | 断言 | 结果 |
+| --- | --- | --- |
+| `targetProvidesFullScope` | 类型目标库名=EASYSHELL_SQLSERVER、schema=EASYSHELL_TYPE_RENAME_SCOPE，newType 对象两者齐全 | PASS |
+| `renameTypeCreatesTypeInCurrentDatabase` | 重命名后旧类型消失、新类型在目标库存在且定义可读 | PASS |
+
+类型相关既有测试：`ShellTypeRenameSafetyTest` 1 PASS、`ShellTypeSharedTest` 17 PASS。
+
+### 反向验证
+
+临时把测试匿名 target 的 `typeDbName()` 改成返回 null 后重跑，2 例精确失败：
+- `targetProvidesFullScope`: `expected:<EASYSHELL_SQLSERVER> but was:<null>`；
+- `renameTypeCreatesTypeInCurrentDatabase`: `Create new type PHONE_LIST failed; ...
+  The specified schema name "EASYSHELL_TYPE_RENAME_SCOPE" either does not exist or ...`，
+  与用户日志同款报错。恢复 `typeDbName()` 后 2 例回归 PASS。
+
 ## §40 非SQL四协议数据流转矩阵：导入/导出/传输/转储/运行（2026-12-13）
 
 ### 背景与缺口
@@ -2288,6 +2498,185 @@ Oracle 11g 的 SQL 层没有 BOOLEAN 类型：PL/SQL 函数能创建成功，但
 ### 反向验证
 临时把 `OracleRoutineParam.routineType` 的 `BIGINT -> BIGINT` → 23c 矩阵精确在
 `func-return-BIGINT` 失败（`PLS-00201`/编译失败）；恢复后双 lane 全绿。
+
+## §48 全项目 connectByDatabase 作用域排查 + SQL Server 回读库名遗漏 (2026-12-14)
+
+### 用户报告与范围
+
+用户：「发现这个问题相当多，扫描整个项目是否还能找到类似的隐患，解决并补充到数据库测试矩阵」「包括其他数据库你也要排查」。
+接在前述视图/索引/触发器/外键/类型 5 类修复之后，做全项目系统性排查。
+
+### 方言分组（关键结论，来自 fx-db DBDialect.connectionScope / scopeLevel）
+
+| 方言 | connectionScope | scopeLevel | connectByDatabase | 回读作用域承载 |
+| --- | --- | --- | --- | --- |
+| SQL Server | DATABASE | SCHEMA | ✅ | 错位：需同时带 dbName + schema |
+| MySQL / MariaDB | DATABASE | DATABASE | ✅ | dbName 即作用域，无独立 schema |
+| PostgreSQL | DATABASE_SCHEMA | SCHEMA | ❌ | dbName + schema |
+| Oracle / 达梦 / DB2 | SCHEMA | SCHEMA | ❌ | schema |
+| H2 / SQLite | SINGLE | -/SCHEMA | ❌ | 单库，dbName 无关 |
+
+结论：**只有 SQLServer 是「按库连接 + 模式作用域」错位方言，是这类隐患的唯一高发区**；
+其余方言的回读设计本身正确。这解释了为何前面 5 类用户报障都集中在 SQLServer。
+
+### 审计探针实证（真库，不指定 database 的默认库连接）
+
+在目标库 `EASYSHELL_SQLSERVER` 建表/视图/序列/函数/过程后用 selectXxx 回读：
+
+| 对象 | 修复前 dbName | 修复前 showCreate 定义 | 修复后 dbName | 修复后定义 |
+| --- | --- | --- | --- | --- |
+| table | null | len=52 | EASYSHELL_SQLSERVER | 非空含表名 |
+| column | null | (无 showCreate) | EASYSHELL_SQLSERVER | - |
+| view | null | **len=0** | EASYSHELL_SQLSERVER | 非空含视图名 |
+| sequence | null | **len=0** | EASYSHELL_SQLSERVER | 非空含序列名 |
+| function | null | **len=0** | EASYSHELL_SQLSERVER | 非空含函数名 |
+| procedure | null | **len=0** | EASYSHELL_SQLSERVER | 非空含过程名 |
+
+对照：MySQL `selectView/selectFunction`、PostgreSQL `selectView/selectSequence/selectFunction`
+均回填 dbName；**仅 SQLServer 遗漏**。根因：`showCreateTable/Sequence` 用 `connection(database,null)`、
+view/function/procedure 用 `moduleDefinition(...,database,...)` 在库名为空时回退 `connection()`（默认库 master），
+而 selectXxx 回读对象 dbName 为空 → 读不到目标库对象。
+
+### 修复（不删旧代码，新增回填行并加注释）
+
+`ShellSqlServerClient` 的 selectTable/selectTables/selectView/selectViews/selectSequence/selectSequences/
+selectFunction(单+列表)/selectProcedure/viewColumns/selectColumns/selectChecks 回读构造处统一
+`setDbName(查询库名)`，与 MySQL/PostgreSQL 对齐。
+
+### 矩阵 `SqlServerReadbackScopeIntegrationTest`（5 PASS，真库）
+
+| 场景 | 断言 | 结果 |
+| --- | --- | --- |
+| `selectTableCarriesDbNameAndDefinitionReadable` | dbName=目标库、定义含表名 | PASS |
+| `selectViewCarriesDbNameAndDefinitionReadable` | dbName=目标库、定义含视图名 | PASS |
+| `selectSequenceCarriesDbNameAndDefinitionReadable` | dbName=目标库、定义含序列名 | PASS |
+| `selectFunctionCarriesDbNameAndDefinitionReadable` | dbName=目标库、定义含函数名 | PASS |
+| `selectProcedureCarriesDbNameAndDefinitionReadable` | dbName=目标库、定义含过程名 | PASS |
+
+回归：外键 9 + 触发器 2 + 类型 2 + 索引 4 + 视图 4 + 本次回读 5 = **26/26 PASS**。
+
+### 反向验证
+
+临时移除 `selectView` 的 `setDbName` 回填后，`selectViewCarriesDbNameAndDefinitionReadable`
+精确失败：`expected:<EASYSHELL_SQLSERVER> but was:<null>`；恢复后 5 例回归 PASS。
+
+### 已审计、无需修改的同类路径
+
+- 数据传输 handler（9 方言）：均显式 setDbName/sourceDbName + schema，安全。
+- 设计页：经 target 工厂（带 dbName/schema）构造对象，安全。
+- LLM tools：`tableTarget(scope,name)`/`viewTarget` 显式构造，安全。
+- H2 dump：SINGLE 方言，dbName 无关。
+- `applyIndexScope`/`applyTriggerScope` 的 `level.database(scope)`：SQLServer 返回 null，但
+  selectIndexes/selectTriggers 已回填 dbName 使其不触发；MySQL 下该调用本就正确。记为已审计的非活跃隐患。
+
+## §49 SQL Server 数据传输克隆带聚集索引的表失败 (2026-12-14)
+
+**Symptom (user):** 数据传输建目标表时报
+`Cannot create more than one clustered index on table '...'. Drop the existing clustered index 'PK_...' before creating another.`
+
+**Root cause:** SQL Server 每张表只允许一个聚集索引，主键默认是 CLUSTERED。合法源表可以是
+「主键 NONCLUSTERED + 普通列上的 CLUSTERED 索引」（如 `OBJECT_TEST` 主键降为非聚集、NAME 列建聚集索引）。
+数据传输 `ShellSqlServerDataTransportHandler.transportTable` 走 `showCreateTable` 导出建表 DDL，
+旧实现把主键/唯一约束写成无修饰的 `PRIMARY KEY (...)` / `UNIQUE (...)`，随后又把普通列索引按
+`CREATE CLUSTERED INDEX` 写出。目标库回放时主键默认 CLUSTERED 抢占聚集索引位，紧随其后的
+CLUSTERED 索引必然冲突。设计页的建表/改表生成器（`SqlServerTableCreateSqlGenerator` /
+`SqlServerTableAlertSqlGenerator`）此前已修同类问题，但传输走的是 `showCreateTable` 这条独立路径，遗漏。
+
+**Fix (`ShellSqlServerClient.showCreateTable`):** keySql 增加 `SYS.INDEXES.TYPE_DESC`
+（`X.INDEX_ID = KC.UNIQUE_INDEX_ID`），按约束实际使用的索引类型回写聚集方式：
+- PK 对应 NONCLUSTERED → 写 `PRIMARY KEY NONCLUSTERED`（否则目标库默认 CLUSTERED 冲突）；
+- UQ 对应 CLUSTERED → 写 `UNIQUE CLUSTERED`（否则目标库默认 NONCLUSTERED 丢失聚集索引）；
+- 与 SQLServer 默认值一致的保持无修饰，兼容既有输出。
+
+**Live probe (14333/sa, `EASYSHELL_SQLSERVER`):**
+- 源表主键 NONCLUSTERED + NAME 列 CLUSTERED 索引，旧导出 DDL（无修饰 PRIMARY KEY + CREATE CLUSTERED INDEX）
+  在目标表回放精确报上述错误；
+- 修正后导出 DDL 回放成功，目标表主键 `NONCLUSTERED`、存在一个 TYPE_DESC=CLUSTERED 的索引、数据可写入读回。
+
+**Test:** `SqlServerTransportClusteredIndexTest`（真库 2 例：导出 DDL 显式 NONCLUSTERED；端到端回放成功且结构可用）。
+配套纯 SQL 生成器测试 `SqlServerClusteredIndexDdlTest`（6 例：建表/改表在聚集索引下强制主键 NONCLUSTERED、
+改表先删外键再重建主键恢复，CLUSTERED COLUMNSTORE 同样处理）。
+
+**Reverse validation (mandatory):** 把 showCreateTable 的 PK/UQ 聚集方式回退成无修饰后，
+`showCreateTableEmitsNonClusteredPrimaryKey` 精确 FAIL（断言 PRIMARY KEY NONCLUSTERED），
+`transportClusteredIndexSucceeds` 精确 FAIL
+`Cannot create more than one clustered index on table '...CLUSTER_DST'. Drop the existing clustered index 'PK_CLUSTER_DST'...`；恢复后全绿。
+
+**Regression:** 新增 2 + 生成器 6 + `SqlServerClientContractIntegrationTest` 15 +
+`SqlServerIndexScopeIntegrationTest` 4 = **27/27 PASS**。
+
+## §50 SQL Server 数据传输/运行SQL落盘失败：IDENTITY 误判与自引用外键 (2026-12-14)
+
+**Symptom (user 03:52 log):** 数据传输批量 INSERT（COMPLEX_TYPES / TRIGGER_TARGET / OBJECT_TEST / PROBE_E2E）连续报错：
+- `Cannot insert explicit value for identity column in table 'COMPLEX_TYPES' when IDENTITY_INSERT is set to OFF.`
+- `The INSERT statement conflicted with the FOREIGN KEY SAME TABLE constraint "FK_E2E_SELF". The conflict occurred in database "EASYSHELL_SQLSRV_UI", table "test4.PROBE_E2E", column 'ID'.`
+
+**Root cause A（identity 检测落错库）：** `ShellSqlServerClient.insertBatch` 已有 `SET IDENTITY_INSERT ... ON` 逻辑，但检测 helper `hasAlwaysIdentityColumn(schema, table)` / `insertContainsIdentityColumn(sql, schema, table)` 用无参 `connection()`。SQLServer `connectByDatabase()=true`，无参连接落服务器默认库（master），目标库 `EASYSHELL_SQLSRV_UI` 的表查不到 `SYS.COLUMNS.IS_IDENTITY=1` → 误判非 identity → 不写 IDENTITY_INSERT → 显式 ID 插入失败。这是 §48 记载的“回读缺库名”家族在数据落盘路径的又一实例。
+
+**Root cause B（自引用外键按行即时校验）：** 源表 `SELECT *` 无 ORDER BY，子行 `(2,1)` 先于父行 `(1,NULL)` 落入 insertBatch；SQLServer 自引用 FK 在每条 INSERT 上即时校验，报 FK SAME TABLE 冲突。达梦传输/运行文件已有同类禁用/恢复处理（§17.2/§17.3），SQLServer 此前遗漏。
+
+**Fix A:** 两个 helper 增加 `database` 参数，`connection(database, null)` 查目标库；`insertBatch` 调用处传本批次连接所用的 `database`。旧签名整段注释保留。
+
+**Fix B:**
+- `ShellSqlServerDataTransportHandler.transportTable`：读目标库自引用 FK 名，落盘前 `NOCHECK CONSTRAINT`，`doBatchInsert()` 后在 finally 中 `WITH CHECK CHECK CONSTRAINT` 恢复（数据完整时校验通过，孤立引用如实报错）。
+- `ShellSqlServerDataRunSqlFileHandler`：首次 INSERT 某表时禁用其自引用 FK，`doActionInternal` finally 中逐表恢复并聚合异常；与达梦运行文件处理器对称。
+- 工具方法集中在 `ShellSqlServerUtil.selectSelfReferenceConstraintNames(client, database, schema, table)` 与 `constraintDdl(...)`；SQLServer 无 DISABLE/ENABLE 语法，用 `NOCHECK` / `WITH CHECK CHECK` 等价实现，启用时带 WITH CHECK 重新校验存量数据。
+
+**Tests:**
+- `SqlServerTransportIdentitySelfRefTest`（真库 3 例）：显式 ID 插入成功；自引用 FK 识别+NOCHECK/恢复+孤立引用仍被拒绝；反向锚点（不禁用时子先父后精确失败 FK 冲突、批次整体回滚）。
+- `SqlServerRunSqlScopeIntegrationTest`（真库 2 例）：insertBatch 传目标库时 identity 检测正确；手写转储文件子先父后回放成功且约束恢复为 is_disabled=0。
+- 注：运行文件测试的 `dropSchema` 必须先删库内表再 DROP SCHEMA——SQLServer 架构非空时 DROP SCHEMA 静默失败会让上次运行的行残留，导致下次 CREATE TABLE 失败被 continueWithErrors 吞掉、INSERT 撞假主键冲突。
+
+**Reverse validation (mandatory):**
+- 把 `hasAlwaysIdentityColumn` 改回无参 `connection()` → 两例 identity 测试精确报用户同款 `Cannot insert explicit value for identity column ... IDENTITY_INSERT is set to OFF`。
+- 去掉运行文件处理器的 disable/restore 包裹 → selfReference 用例精确失败 FK SAME TABLE 冲突。
+- 恢复后全绿。
+
+**Regression:** 新增 3 + 运行文件 2 + 聚集索引传输 2 + 聚集索引 DDL 6 + `SqlServerClientContractIntegrationTest` 15 + `SqlServerIndexScopeIntegrationTest` 4 = **32/32 PASS**。
+
+## §50 SQL Server 转储→运行SQL落盘：IDENTITY_INSERT 误判与自引用外键 (2026-12-14)
+
+**Symptom (user 03:35 log):** 转储→运行 SQL 文件/数据传输批量 INSERT 报两类错误：
+- `Cannot insert explicit value for identity column in table 'COMPLEX_TYPES' when IDENTITY_INSERT is set to OFF.`（COMPLEX_TYPES / TRIGGER_TARGET / OBJECT_TEST 等 identity 表）
+- `The INSERT statement conflicted with the FOREIGN KEY SAME TABLE constraint "FK_E2E_SELF".`（PROBE_E2E 自引用表）
+
+**Root cause A（identity 检测落错库）:** `ShellSqlServerClient.insertBatch` 的 identity 检测 helper
+`hasAlwaysIdentityColumn(schema, tableName)` / `insertContainsIdentityColumn(sql, schema, tableName)`
+用无参 `connection()`（落默认库 master）查 `SYS.COLUMNS.IS_IDENTITY` / 列元数据，目标库表查不到 →
+误判非 identity → 不写 `SET IDENTITY_INSERT [schema].[table] ON`，显式 ID 的 INSERT 必失败。
+真库探针实证：无库连接查目标 schema 表 identity count=0；指定库连接 count=1；不带 SET 精确失败、带则成功。
+
+**Root cause B（运行 SQL 文件未禁用自引用外键）:** 转储 INSERT 顺序由 `SELECT *` 决定（无 ORDER BY），
+子行可能先于父行落入；SQL Server 自引用 FK 按行即时校验。数据传输路径此前已修（NOCHECK/finally 恢复），
+但运行 SQL 文件处理器 `ShellSqlServerDataRunSqlFileHandler` 是独立路径，回放时不禁用，报 FK SAME TABLE 冲突。
+真库探针实证：child-first 普通插入失败；NOCHECK 后成功；`WITH CHECK CHECK` 恢复通过。
+
+**Fix A:** 两个 helper 增加 `database` 形参（旧实现整段注释保留），`insertBatch` 传入 `database`，
+按对象所属库 `connection(database, null)` 检测 identity / 列。
+
+**Fix B:** `ShellSqlServerUtil` 提供 `selectSelfReferenceConstraintNames(client, database, schema, table)` 与
+`constraintDdl(schema, table, names, enable)`（NOCHECK / WITH CHECK CHECK）。传输处理器与运行文件处理器
+落盘前禁用自引用约束、全部落盘后 finally 统一恢复；运行文件处理器首次 INSERT 某表时禁用、文件结束统一恢复，
+恢复失败逐表收集 addSuppressed 统一上报。
+
+**Test:** `SqlServerTransportIdentitySelfRefTest`（真库 3 例：identity 显式 ID 落盘、自引用禁用/恢复+孤立引用守卫、
+反向锚点未禁用则精确失败）；`SqlServerRunSqlScopeIntegrationTest`（真库 2 例：默认库连接调用 insertBatch 传目标库、
+运行手写子先父后转储 SQL 文件数据完整且约束恢复 is_disabled=0）。
+
+**Reverse validation (mandatory):**
+- 把 `hasAlwaysIdentityColumn` 改回无参 `connection()` → `insertBatchDetectsIdentityInTargetDatabase`
+  精确失败 `Cannot insert explicit value for identity column ... IDENTITY_INSERT is set to OFF`；
+- 注掉运行文件处理器的 `disableSelfRefForInsert` → `runSqlFileDisablesSelfReferenceConstraint`
+  精确失败 `The INSERT statement conflicted with the FOREIGN KEY SAME TABLE constraint "FK_OBJ_PARENT"`；
+- 恢复后 13/13 PASS（0 失败/0 错误/0 跳过）。
+
+**Not bugs（脏库/夹具级联，显式不修）:** `Foreign key 'fk_6e12d' references invalid table 'test3.t1'`
+（单表转储不含被引用的父表，纯空库无法还原属固有限制，SKIP）；`Cannot find the object "test3.PROBE_CLUSTER2"`、
+`Invalid object name 'test3.OBJECT_TEST'/'test3.TRIGGER_TARGET'`（前序 DDL 失败后的级联）；
+聚集索引冲突（`Cannot create more than one clustered index`）属旧 class + §49 已修，不重复处理。
+
+**Regression:** `SqlServerRunSqlScopeIntegrationTest` 2 + `SqlServerTransportIdentitySelfRefTest` 3 +
+`SqlServerClusteredIndexDdlTest` 6 + `SqlServerTransportClusteredIndexTest` 2 = **13/13 PASS**。
 
 ## 21. 查询输入卡顿：补全索引加载 CAS 防重入矩阵（2026-12-14）
 

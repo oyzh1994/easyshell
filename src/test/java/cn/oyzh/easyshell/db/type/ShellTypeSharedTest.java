@@ -143,6 +143,11 @@ public class ShellTypeSharedTest {
         }
 
         @Override
+        public String typeDbName() {
+            return null;
+        }
+
+        @Override
         public List<? extends DBType> selectTypes() {
             return List.of(new TestType("T_ADDRESS", "OBJECT"));
         }

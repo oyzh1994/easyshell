@@ -4,6 +4,7 @@ import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.fx.db.DBSchema;
 import cn.oyzh.fx.db.ui.DBDatabaseComboBox;
 import cn.oyzh.fx.db.table.DBTableComboBox;
 import cn.oyzh.easyshell.fx.db.table.ShellDBFieldTextFiled;
@@ -123,7 +124,18 @@ public class ShellDBForeignKeyControlHelper {
             comboBox = databaseComboBox;
         } else {
             DBSchemaComboBox schemaComboBox = new DBSchemaComboBox();
-            schemaComboBox.init(client);
+            // 旧实现：schemaComboBox.init(client) 内部走无参 selectSchemas()，对 SQL Server 会用连接
+            // 配置里的库；连接未指定库时落到 master，下拉只剩 db_* 系统角色，当前库的用户模式全不可见。
+            // 【已取代】按外键所属库显式查询模式列表，与树节点 selectSchemas(dbName()) 对齐。
+            String dbName = foreignKey.getDbName();
+            if (StringUtil.isNotBlank(dbName) && client.getDialect().connectByDatabase()) {
+                List<? extends DBSchema> schemas = client.selectSchemas(dbName);
+                if (schemas != null && !schemas.isEmpty()) {
+                    schemaComboBox.setItem(schemas.stream().map(DBSchema::getName).toList());
+                }
+            } else {
+                schemaComboBox.init(client);
+            }
             comboBox = schemaComboBox;
         }
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> foreignKey.setReferencedDatabase(newValue));
@@ -168,7 +180,11 @@ public class ShellDBForeignKeyControlHelper {
         String scope = foreignKey.getReferencedDatabase();
         // 四参重载明确区分库名和模式名；单作用域方言继续用单参重载。
         if (client.getDialect().supportDatabase() && client.getDialect().supportSchema()) {
-            comboBox.init(null, scope, null, client);
+            // 旧实现：comboBox.init(null, scope, null, client) 把库名写死为 null。SQL Server 连接按库划分，
+            // 库名为空时连到 master，再按引用模式查表必然为空（即使模式名正确）。
+            // 【已取代】显式传入外键所属库，与「库+模式」作用域一致；H2 等单连接方言库名本来就为空，不受影响。
+            String dbName = client.getDialect().connectByDatabase() ? foreignKey.getDbName() : null;
+            comboBox.init(dbName, scope, null, client);
         } else {
             comboBox.init(scope, client);
         }
@@ -201,9 +217,13 @@ public class ShellDBForeignKeyControlHelper {
                 String dbName;
                 String scopeSchema;
                 if (supportSchema) {
-                    // 库+模式方言的“引用库/模式”下拉实际选的是模式，不能当库名建连接；
-                    // 用当前连接库查字段，再把模式放到 schema 参数里。
-                    dbName = null;
+                    // 库+模式方言的“引用库/模式”下拉实际选的是模式，不能当库名建连接，
+                    // 模式要放到 schema 参数里；但“连接用库名”仍必须按方言的连接作用域处理。
+                    // 旧实现：dbName = null。SQL Server 是 connectByDatabase() 方言，连接按库划分，
+                    // 库名为空会连到 master，查不到当前库模式下的表字段——“被引用字段”下拉恒为空。
+                    // 【已取代】connectByDatabase 方言传外键所属库建连接，模式仍放 schema 参数；
+                    // H2/达梦/Oracle/DB2 等非 connectByDatabase 模式方言保持传 null，沿用连接配置的库。
+                    dbName = client.getDialect().connectByDatabase() ? foreignKey.getDbName() : null;
                     scopeSchema = StringUtil.blankToDefault(scope, schema);
                 } else {
                     // 纯库级方言（MySQL/MariaDB/SQLite）仍然按引用库连接。

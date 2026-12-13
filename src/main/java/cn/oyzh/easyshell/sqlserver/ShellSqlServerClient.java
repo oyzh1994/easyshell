@@ -1,12 +1,11 @@
 package cn.oyzh.easyshell.sqlserver;
 
-import cn.oyzh.fx.db.DBDatabase;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.db.ShellDdlHelper;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
+import cn.oyzh.easyshell.db.ShellDdlHelper;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
 import cn.oyzh.easyshell.db.type.ShellTypeHelper;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -20,11 +19,6 @@ import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerExecuteResult;
 import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerExplainResult;
 import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryObject;
-import cn.oyzh.easyshell.sqlserver.object.SqlServerCheck;
-import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
-import cn.oyzh.easyshell.sqlserver.object.SqlServerDatabase;
-import cn.oyzh.easyshell.sqlserver.object.SqlServerForeignKey;
-import cn.oyzh.easyshell.sqlserver.object.SqlServerFunction;
 import cn.oyzh.easyshell.sqlserver.generator.function.SqlServerFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.generator.function.SqlServerFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.generator.procedure.SqlServerProcedureAlertSqlGenerator;
@@ -35,6 +29,11 @@ import cn.oyzh.easyshell.sqlserver.generator.table.SqlServerTableAlertSqlGenerat
 import cn.oyzh.easyshell.sqlserver.generator.table.SqlServerTableCreateSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.generator.view.SqlServerViewAlertSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.generator.view.SqlServerViewCreateSqlGenerator;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerCheck;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerDatabase;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerForeignKey;
+import cn.oyzh.easyshell.sqlserver.object.SqlServerFunction;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerIndex;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerProcedure;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerRecord;
@@ -50,54 +49,59 @@ import cn.oyzh.easyshell.util.db.ShellSequenceUtil;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerDataUtil;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerUtil;
 import cn.oyzh.fx.db.DBClient;
-import cn.oyzh.fx.db.param.DBSequenceRestartParam;
-import cn.oyzh.fx.db.table.DBTable;
-import cn.oyzh.fx.db.trigger.DBTrigger;
+import cn.oyzh.fx.db.DBDatabase;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.fx.db.DBFeature;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.DBRawQueryResults;
-import cn.oyzh.fx.db.type.DBType;
-import cn.oyzh.fx.db.view.DBView;
+import cn.oyzh.fx.db.DBSchema;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.conn.DBConnConfig;
 import cn.oyzh.fx.db.conn.DBConnManager;
+import cn.oyzh.fx.db.index.DBIndex;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.param.DBCheckSelectParam;
+import cn.oyzh.fx.db.param.DBCloneParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.param.DBFunctionSelectParam;
+import cn.oyzh.fx.db.param.DBIndexSelectParam;
+import cn.oyzh.fx.db.param.DBProcedureAlertParam;
 import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 import cn.oyzh.fx.db.param.DBProcedureSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
-import cn.oyzh.fx.db.param.DBIndexSelectParam;
-import cn.oyzh.fx.db.param.DBProcedureAlertParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
+import cn.oyzh.fx.db.param.DBRenameParam;
+import cn.oyzh.fx.db.param.DBRoutineParamSelectParam;
+import cn.oyzh.fx.db.param.DBSequenceAlertParam;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;
+import cn.oyzh.fx.db.param.DBSequenceRestartParam;
 import cn.oyzh.fx.db.param.DBSequenceSelectParam;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.fx.db.param.DBTableSelectParam;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBTypeSelectParam;
+import cn.oyzh.fx.db.param.DBViewAlertParam;
 import cn.oyzh.fx.db.param.DBViewCreateParam;
 import cn.oyzh.fx.db.param.DBViewSelectParam;
-import cn.oyzh.fx.db.param.DBSequenceAlertParam;
-import cn.oyzh.fx.db.param.DBTableAlertParam;
-import cn.oyzh.fx.db.param.DBViewAlertParam;
-import cn.oyzh.fx.db.param.DBRenameParam;
-import cn.oyzh.fx.db.param.DBCloneParam;
-import cn.oyzh.fx.db.param.DBRoutineParamSelectParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.record.DBRecordFilter;
+import cn.oyzh.fx.db.routine.DBFunction;
+import cn.oyzh.fx.db.routine.DBProcedure;
+import cn.oyzh.fx.db.sequence.DBSequence;
 import cn.oyzh.fx.db.sql.DBSqlParser;
+import cn.oyzh.fx.db.table.DBTable;
+import cn.oyzh.fx.db.trigger.DBTrigger;
+import cn.oyzh.fx.db.type.DBType;
 import cn.oyzh.fx.db.util.DBUtil;
+import cn.oyzh.fx.db.view.DBView;
 import cn.oyzh.ssh.domain.SSHConnect;
 import cn.oyzh.ssh.jump.SSHJumpForwarder;
 import javafx.beans.property.ObjectProperty;
@@ -123,10 +127,6 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import cn.oyzh.fx.db.DBSchema;
-import cn.oyzh.fx.db.routine.DBProcedure;
-import cn.oyzh.fx.db.sequence.DBSequence;
-import cn.oyzh.fx.db.index.DBIndex;
 
 /**
  * SqlServer数据库客户端封装，提供数据库连接、表/视图/函数/过程/触发器等对象的CRUD操作，
@@ -818,6 +818,10 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             String tableName = entry.getTableName();
         try {
             SqlServerTable table = new SqlServerTable();
+            // SQLServer 是 connectByDatabase 方言，showCreateTable/dropTable/rebuildTable 按对象 dbName 建连接。
+            // select 回读必须回填查询库名，否则对象 dbName 为空、showCreateTable 连到默认库 master 读不到定义。
+            // 与 MySQL/PostgreSQL 的 selectTable 回填 dbName 对齐。
+            table.setDbName(entry.getDbName());
             table.setSchema(schema);
             table.setName(tableName);
             Connection connection = this.connection(entry.getDbName(), null);
@@ -927,6 +931,8 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                 String tableName = resultSet.getString("TABLE_NAME");
                 String tableSpace = resultSet.getString("TABLE_SPACE");
                 String tableComment = resultSet.getString("TABLE_COMMENT");
+                // select 回读回填查询库名（connectByDatabase 方言按对象 dbName 建连接）。
+                table.setDbName(entry.getDbName());
                 table.setSchema(schema);
                 table.setName(tableName);
                 table.setComment(tableComment);
@@ -1124,11 +1130,12 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
 
     @Override
     public void renameTable(DBRenameParam entry) {
+        String database = entry.getDbName();
         String schema = entry.getSchema();
         String oldTableName = entry.getName();
         String newTableName = entry.getNewName();
         try {
-            this.renameObject(schema, oldTableName, newTableName);
+            this.renameObject(database, schema, oldTableName, newTableName);
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new ShellException(ex);
@@ -1211,8 +1218,49 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @return 结果
      * @throws Exception 异常
      */
-    private boolean hasAlwaysIdentityColumn(String schema, String tableName) throws Exception {
-        Connection connection = this.connection();
+    // 旧签名：单作用域、无库名维度。SQLServer connectByDatabase，无参 connection() 落默认库
+    // （master），在目标库模式下的表查不到 IS_IDENTITY 列 → 误判为非 identity →
+    // insertBatch 不写 SET IDENTITY_INSERT ON → 转储 INSERT 显式 ID 时报
+    // 「Cannot insert explicit value for identity column ... IDENTITY_INSERT is set to OFF」。
+    // 已由下方带 database 的重载取代，原文保留待清理。
+//    private boolean hasAlwaysIdentityColumn(String schema, String tableName) throws Exception {
+//        Connection connection = this.connection();
+//        String sql = """
+//                SELECT COUNT(*)
+//                FROM SYS.COLUMNS C
+//                JOIN SYS.TABLES T ON T.OBJECT_ID = C.OBJECT_ID
+//                JOIN SYS.SCHEMAS S ON S.SCHEMA_ID = T.SCHEMA_ID
+//                WHERE S.NAME = ? AND T.NAME = ? AND C.IS_IDENTITY = 1
+//                """;
+//        PreparedStatement statement = connection.prepareStatement(sql);
+//        statement.setString(1, schema);
+//        statement.setString(2, tableName);
+//        ResultSet resultSet = statement.executeQuery();
+//        boolean result = resultSet.next() && resultSet.getInt(1) > 0;
+//        IOUtil.close(resultSet);
+//        IOUtil.close(statement);
+//        return result;
+//    }
+
+    /**
+     * 判断表是否存在 GENERATED ALWAYS AS IDENTITY 字段。
+     *
+     * <p>【修复】SQLServer 按库划分连接，SYS.COLUMNS 必须在对象所属库里查询：用无参
+     * {@code connection()} 会落到默认库（master），目标库模式下的表查不到 identity 列，
+     * 于是 insertBatch 误判该表无 identity、不写 {@code SET IDENTITY_INSERT ... ON}，
+     * 转储文件里带显式 ID 的 INSERT 即报「Cannot insert explicit value for identity column」。
+     * 这里按 database 切到正确库；database 为空时回退默认连接，保持单层调用兼容。</p>
+     *
+     * @param database  库名称（可空，空时取默认连接）
+     * @param schema    模式名称
+     * @param tableName 表名称
+     * @return 结果
+     * @throws Exception 异常
+     */
+    private boolean hasAlwaysIdentityColumn(String database, String schema, String tableName) throws Exception {
+        Connection connection = StringUtil.isNotBlank(database)
+                ? this.connection(database, null)
+                : this.connection();
         String sql = """
                 SELECT COUNT(*)
                 FROM SYS.COLUMNS C
@@ -1313,13 +1361,28 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @param oldName 原名称
      * @param newName 新名称
      */
-    private void renameObject(String schema, String oldName, String newName) throws Exception {
+    // 旧签名：缺失数据库维度，sp_rename 在默认库（master）执行时，目标库 schema 的对象
+    // 不存在或不唯一，报「Either the parameter @objname is ambiguous or the claimed @objtype
+    // (OBJECT) is wrong」——表现为「重命名视图/表/例程失败」。已由带 database 的重载取代。
+//    private void renameObject(String schema, String oldName, String newName) throws Exception {
+//        this.renameObject(null, schema, oldName, newName);
+//    }
+
+    /**
+     * 重命名对象（表/视图/函数/过程）。
+     *
+     * <p>【修复】sp_rename 必须在对象所属库执行；按 database 切连接，database 为空时回退默认连接。</p>
+     */
+    private void renameObject(String database, String schema, String oldName, String newName) throws Exception {
         String objectName = DBUtil.wrap(schema, oldName, this.getDialect());
         String sql = "EXEC sp_rename "
                 + DBUtil.wrapString(objectName, this.getDialect())
                 + ", " + DBUtil.wrapString(newName, this.getDialect())
                 + ", N'OBJECT'";
-        try (Statement statement = this.connection().createStatement()) {
+        Connection connection = StringUtil.isNotBlank(database)
+                ? this.connection(database, null)
+                : this.connection();
+        try (Statement statement = connection.createStatement()) {
             this.printSql(sql);
             statement.execute(sql);
         }
@@ -1458,11 +1521,17 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                     }
                 }
             }
+            // SQLServer 每张表只允许一个聚集索引，主键默认是 CLUSTERED。数据传输/克隆按 showCreateTable
+            // 产出的 DDL 在目标库重建表：若源表主键是 NONCLUSTERED、另有普通列建了 CLUSTERED 索引，
+            // 旧实现把主键写成无修饰的 PRIMARY KEY（目标库默认 CLUSTERED），随后又 CREATE CLUSTERED INDEX，
+            // 目标库即报「Cannot create more than one clustered index」。这里按 SYS.INDEXES 中约束
+            // 实际使用的索引类型回写 CLUSTERED/NONCLUSTERED，保证源表结构可被忠实还原。
             String keySql = """
-                    SELECT KC.NAME, KC.TYPE, C.NAME AS COLUMN_NAME, IC.KEY_ORDINAL
+                    SELECT KC.NAME, KC.TYPE, C.NAME AS COLUMN_NAME, IC.KEY_ORDINAL, X.TYPE_DESC AS KEY_INDEX_TYPE
                     FROM SYS.KEY_CONSTRAINTS KC
                     JOIN SYS.TABLES T ON T.OBJECT_ID = KC.PARENT_OBJECT_ID
                     JOIN SYS.SCHEMAS S ON S.SCHEMA_ID = T.SCHEMA_ID
+                    JOIN SYS.INDEXES X ON X.OBJECT_ID = T.OBJECT_ID AND X.INDEX_ID = KC.UNIQUE_INDEX_ID
                     JOIN SYS.INDEX_COLUMNS IC ON IC.OBJECT_ID = T.OBJECT_ID
                         AND IC.INDEX_ID = KC.UNIQUE_INDEX_ID
                     JOIN SYS.COLUMNS C ON C.OBJECT_ID = IC.OBJECT_ID AND C.COLUMN_ID = IC.COLUMN_ID
@@ -1471,6 +1540,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                     """;
             Map<String, List<String>> keyColumns = new LinkedHashMap<>();
             Map<String, String> keyTypes = new LinkedHashMap<>();
+            Map<String, String> keyIndexTypes = new LinkedHashMap<>();
             try (PreparedStatement statement = connection.prepareStatement(keySql)) {
                 statement.setString(1, schema);
                 statement.setString(2, tableName);
@@ -1478,6 +1548,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                     while (resultSet.next()) {
                         String name = resultSet.getString("NAME");
                         keyTypes.put(name, resultSet.getString("TYPE"));
+                        keyIndexTypes.put(name, resultSet.getString("KEY_INDEX_TYPE"));
                         keyColumns.computeIfAbsent(name, key -> new ArrayList<>())
                                 .add(resultSet.getString("COLUMN_NAME"));
                     }
@@ -1485,8 +1556,20 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             }
             for (Map.Entry<String, List<String>> entry : keyColumns.entrySet()) {
                 String type = keyTypes.get(entry.getKey());
+                String indexType = keyIndexTypes.get(entry.getKey());
+                // SQLServer 主键默认 CLUSTERED、唯一约束默认 NONCLUSTERED。只写出与默认不同的那个：
+                // PK 为 NONCLUSTERED 时必须显式写，否则目标库默认 CLUSTERED、与后续 CREATE CLUSTERED INDEX 冲突；
+                // UQ 为 CLUSTERED 时也必须显式写，否则目标库默认 NONCLUSTERED、丢失源表的聚集索引。
+                boolean nonClustered = "NONCLUSTERED".equalsIgnoreCase(indexType);
+                boolean clustered = "CLUSTERED".equalsIgnoreCase(indexType);
+                String clusteredSql;
+                if ("PK".equals(type)) {
+                    clusteredSql = nonClustered ? " NONCLUSTERED" : "";
+                } else {
+                    clusteredSql = clustered ? " CLUSTERED" : "";
+                }
                 definitions.add("  CONSTRAINT " + DBUtil.wrap(entry.getKey(), this.getDialect())
-                        + ("PK".equals(type) ? " PRIMARY KEY (" : " UNIQUE (")
+                        + ("PK".equals(type) ? " PRIMARY KEY" + clusteredSql + " (" : " UNIQUE" + clusteredSql + " (")
                         + entry.getValue().stream().map(column ->
                         DBUtil.wrap(column, this.getDialect())).collect(java.util.stream.Collectors.joining(","))
                         + ")");
@@ -1621,9 +1704,27 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @param name 名称
      * @return 结果
      */
-    private String moduleDefinition(String types, String schema, String name) {
+    // 旧签名：缺失数据库维度，SQLServer 是库+模式分层方言，默认连接指向服务器库（通常 master），
+    // 用它在目标库 schema 下查 SYS.OBJECTS 会查不到 → showCreateView 返回空串、克隆/导出静默失效。
+    // 已由下方带 database 的重载取代，原文注释保留待清理。
+//    private String moduleDefinition(String types, String schema, String name) {
+//        return this.moduleDefinition(types, null, schema, name);
+//    }
+
+    /**
+     * 读取模块（视图/函数/过程）定义。
+     *
+     * <p>【修复】SQLServer 按库划分连接，模块元数据必须在对象所属库里查询：用无参
+     * {@code connection()} 会落到服务器默认库（master），目标库 schema 的同名对象查不到，
+     * 导致 {@code showCreateView} 返回空串——视图克隆拿到空定义后执行空 SQL，既不报错
+     * 也不建对象，表现为「克隆无反应」。这里接收 database 并用 {@code connection(database, null)}
+     * 切到正确库；database 为空时回退默认连接，保持单层调用兼容。</p>
+     */
+    private String moduleDefinition(String types, String database, String schema, String name) {
         try {
-            Connection connection = this.connection();
+            Connection connection = StringUtil.isNotBlank(database)
+                    ? this.connection(database, null)
+                    : this.connection();
             String typeCondition = java.util.Arrays.stream(types.split(","))
                     .map(type -> "'" + type.trim().replace("'", "''") + "'")
                     .collect(java.util.stream.Collectors.joining(","));
@@ -1739,10 +1840,12 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                     // SqlServer视图默认不可更新
                     readOnly = "Y";
                 }
-                view.setName(name);
-                view.setSchema(schema);
-                view.setComment(tableComment);
-                view.setDefinition(ShellSqlServerHelper.normalizeViewDefinition(definition));
+            view.setName(name);
+            // showCreateView 用 view.getDbName() 建连接；回读必须回填库名。
+            view.setDbName(entry.getDbName());
+            view.setSchema(schema);
+            view.setComment(tableComment);
+            view.setDefinition(ShellSqlServerHelper.normalizeViewDefinition(definition));
                 view.setUpdatable(!StringUtil.equalsIgnoreCase("Y", readOnly));
             }
             // 关闭连接和释放资源
@@ -1809,6 +1912,9 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                 String name = resultSet.getString("VIEW_NAME");
                 String definition = resultSet.getString("DEFINITION");
                 String tableComment = resultSet.getString("TABLE_COMMENT");
+                // showCreateView 用 view.getDbName() 建连接；回读必须回填库名，否则连到 master 读不到定义。
+                // 与 MySQL/PostgreSQL selectView 对齐。
+                view.setDbName(entry.getDbName());
                 view.setSchema(schema);
                 view.setName(name);
                 view.setComment(tableComment);
@@ -1925,6 +2031,8 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                 column.parseKey(primaryKeys.contains(field) ? "PRI" : "");
                 column.setName(field);
                 this.parseColumnType(column, type);
+                // 列对象回填查询库名（connectByDatabase 方言作用域完整性，与 MySQL/PG 对齐）。
+                column.setDbName(param.getDbName());
                 column.setSchema(schema);
                 column.setComment(comment);
                 column.setDefaultValue(def);
@@ -2102,11 +2210,12 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
 
     @Override
     public void renameView(DBRenameParam entry) {
+        String database = entry.getDbName();
         String schema = entry.getSchema();
         String oldViewName = entry.getName();
         String newViewName = entry.getNewName();
         try {
-            this.renameObject(schema, oldViewName, newViewName);
+            this.renameObject(database, schema, oldViewName, newViewName);
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new ShellException(ex);
@@ -2121,6 +2230,11 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         String newViewName = entry.getNewName();
         String sql = this.showCreateView(this.view(database, schema, viewName));
         try {
+            // 【修复】定义为空（源视图不存在或读不到）时直接报错，避免执行空 SQL 静默成功、
+            // 既不建对象也无任何提示，表现为「克隆无反应」。
+            if (StringUtil.isBlank(sql)) {
+                throw new ShellException("Cannot clone view: definition of [" + schema + "].[" + viewName + "] is empty");
+            }
             sql = ShellDdlHelper.renameCreateDefinition(sql, schema, newViewName, DBDialect.SQLSERVER);
             this.printSql(sql);
             Connection connection = this.connection(database, null);
@@ -2150,9 +2264,10 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
 
     @Override
     public String showCreateView(DBView view) {
+        String database = view.getDbName();
         String schema = view.getSchema();
         String viewName = view.getName();
-        return this.moduleDefinition("V", schema, viewName);
+        return this.moduleDefinition("V", database, schema, viewName);
     }
 
     /**
@@ -2307,6 +2422,8 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                 column.setName(field);
                 // 解析类型中的长度和小数位
                 this.parseColumnType(column, type);
+                // 列对象回填查询库名（connectByDatabase 方言作用域完整性，与 MySQL/PG 对齐）。
+                column.setDbName(param.getDbName());
                 column.setSchema(schema);
                 column.setComment(comment);
                 column.setDefaultValue(def);
@@ -2448,6 +2565,8 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                 }
                 check.setName(name);
                 check.setClause(clause);
+                // 检查约束回填查询库名（connectByDatabase 方言作用域完整性，与 MySQL/PG 对齐）。
+                check.setDbName(database);
                 check.setSchema(schema);
                 check.setTableName(resultSet.getString("TABLE_NAME"));
                 checks.add(check);
@@ -2556,6 +2675,10 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                     String deleteRule = this.foreignKeyPolicy(resultSet.getString("DELETE_RULE"));
                     foreignKey = new SqlServerForeignKey();
                     foreignKey.setName(fkName);
+                    // 旧实现：回读外键未记录所属库，设计页模式下拉/引用表下拉只能按空库名查询，
+                    // SQL Server 会落到 master，用户模式与表全部不可见。原文注释保留待清理。
+                    // 【已取代】按本次查询的库作用域补齐，使已有外键也能定位到正确库。
+                    foreignKey.setDbName(database);
                     foreignKey.setTableName(fkTableName);
                     foreignKey.setUpdatePolicy(updateRule);
                     foreignKey.setDeletePolicy(deleteRule);
@@ -2687,6 +2810,14 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                     index = new SqlServerIndex();
                     index.setName(keyName);
                     index.setTableName(tableName);
+                    // SQLServer 是「库+模式」双层方言、连接按库划分：索引对象必须自带库名与模式，
+                    // 否则 applyIndexScope 只能按单 scope（scopeLevel=SCHEMA）把库名塞进 schema、
+                    // dbName 留空，dropIndex/rebuildIndex 连到默认库且拼出 [库名].[表名]，
+                    // 报「Cannot find the object / Cannot drop the index」。这里用查询参数回填完整作用域。
+                    // schema 为空（库级触发）时回退到查询实际使用的 scope（连接默认模式由服务端决定）。
+                    index.setDbName(param.getDbName());
+                    index.setSchema(StringUtil.isNotBlank(param.getSchema())
+                            ? param.getSchema() : param.getScope());
                     index.setSeqIndex(seqInIndex);
                     index.setType(noneUnique == 0 ? "UNIQUE" : "NORMAL");
                     index.setMethod(indexType == null ? null : indexType.toUpperCase(Locale.ROOT));
@@ -2936,8 +3067,13 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             //                            a.TABLE_NAME = ?
             //                    """;
             String schema = param.getSchema();
+            // SQL Server 是 connectByDatabase 方言，showCreateTrigger/dropTrigger/rebuildTrigger
+            // 都用 trigger.getDbName() 建连接。旧实现回读只 setSchema、不回填 dbName，
+            // 改名/克隆读定义时 connection(null) 落到 master，报 Trigger definition not found。
+            // 【已取代】与 PostgreSQL selectTriggers 对齐，把查询库名回填到 trigger。
+            String triggerDatabase = param.getDbName();
             PreparedStatement statement;
-            Connection connection = this.connection(param.getDbName(), null);
+            Connection connection = this.connection(triggerDatabase, null);
             // 模式为必备条件；表名、触发器名按参数可选收窄。
             StringBuilder sql = new StringBuilder("""
                     SELECT
@@ -2985,6 +3121,10 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                 String events = resultSet.getString("EVENTS");
                 trigger.setName(name);
                 trigger.setSchema(schema);
+                // 旧实现未回填库名，trigger.getDbName() 恒为 null；SQL Server 连接按库划分，
+                // showCreateTrigger/dropTrigger/rebuildTrigger 会连到 master 找不到触发器。
+                // 【已取代】回填查询参数库名，与 PostgreSQL selectTriggers 对齐。
+                trigger.setDbName(triggerDatabase);
                 trigger.setTableName(tableName);
                 trigger.setCreateDefinition(createDefinition);
                 trigger.setFunctionDefinition(functionDefinition);
@@ -3474,6 +3614,9 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             statement.setString(2, sequenceName);
             ResultSet resultSet = statement.executeQuery();
             SqlServerSequence sequence = new SqlServerSequence();
+            // showCreateSequence 用 sequence.getDbName() 建连接；回读必须回填库名。
+            // 与 PostgreSQL selectSequence 对齐。
+            sequence.setDbName(database);
             sequence.setName(sequenceName);
             boolean found = false;
             while (resultSet.next()) {
@@ -3553,6 +3696,8 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                 BigInteger increment = ShellSequenceUtil.getBigInteger(resultSet, "INCREMENT_BY");
                 BigInteger currentVal = ShellSequenceUtil.getBigInteger(resultSet, "CURRENT_VALUE");
                 sequence.setName(name);
+                // showCreateSequence 用 sequence.getDbName() 建连接；回读必须回填库名。
+                sequence.setDbName(param.getDbName());
                 sequence.setSchema(schema);
                 sequence.setMinVal(minVal);
                 sequence.setMaxVal(maxVal);
@@ -3918,6 +4063,9 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             // 打印元数据
             DBUtil.printMetaData(resultSet);
             SqlServerFunction function = new SqlServerFunction();
+            // showCreateFunction 用 function.getDbName() 经 moduleDefinition 建连接；回读必须回填库名。
+            // 与 MySQL/PostgreSQL selectFunction 对齐。
+            function.setDbName(entry.getDbName());
             function.setSchema(schema);
             function.setName(functionName);
             // 遍历结果集
@@ -3932,7 +4080,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                 String securityType = resultSet.getString("SECURITY_TYPE");
                 StringBuilder characteristic = new StringBuilder();
                 if (entry.isFull()) {
-                    List<SqlServerRoutineParam> params = this.listFunctionParam(oid);
+                    List<SqlServerRoutineParam> params = this.listFunctionParam(oid, entry.getDbName());
                     function.setParams(params);
                 }
                 if (StringUtil.isBlank(definition)) {
@@ -4020,7 +4168,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                 String securityType = resultSet.getString("SECURITY_TYPE");
                 StringBuilder characteristic = new StringBuilder();
                 if (entry.isFull()) {
-                    List<SqlServerRoutineParam> params = this.listFunctionParam(oid);
+                    List<SqlServerRoutineParam> params = this.listFunctionParam(oid, entry.getDbName());
                     function.setParams(params);
                 }
                 if (StringUtil.isBlank(definition)) {
@@ -4086,6 +4234,9 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             // 打印元数据
             DBUtil.printMetaData(resultSet);
             SqlServerProcedure procedure = new SqlServerProcedure();
+            // showCreateProcedure 用 procedure.getDbName() 经 moduleDefinition 建连接；回读必须回填库名。
+            // 与 MySQL/PostgreSQL selectProcedure 对齐。
+            procedure.setDbName(param.getDbName());
             procedure.setSchema(schema);
             procedure.setName(produceName);
             // 遍历结果集
@@ -4100,7 +4251,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                 String securityType = resultSet.getString("SECURITY_TYPE");
                 StringBuilder characteristic = new StringBuilder();
                 if (param.isFull()) {
-                    List<SqlServerRoutineParam> params = this.listProcedureParam(oid);
+                    List<SqlServerRoutineParam> params = this.listProcedureParam(oid, param.getDbName());
                     procedure.setParams(params);
                 }
                 if (StringUtil.isBlank(definition)) {
@@ -4188,7 +4339,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                 String securityType = resultSet.getString("SECURITY_TYPE");
                 StringBuilder characteristic = new StringBuilder();
                 if (param.isFull()) {
-                    List<SqlServerRoutineParam> params = this.listProcedureParam(oid);
+                    List<SqlServerRoutineParam> params = this.listProcedureParam(oid, param.getDbName());
                     procedure.setParams(params);
                 }
                 if (StringUtil.isBlank(definition)) {
@@ -4251,7 +4402,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             if (oid == 0) {
                 return Collections.emptyList();
             }
-            return this.listRoutineParamByOid(oid, routineType);
+            return this.listRoutineParamByOid(oid, routineType, database);
         } catch (Exception ex) {
             ex.printStackTrace();
         }
@@ -4266,9 +4417,33 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @return 参数列表
      * @throws Exception 异常
      */
+    // 旧签名：缺失数据库维度。SQLServer 是按库划分连接的分层方言，例程参数必须按对象所属库查询；
+    // 无参 connection() 落到服务器默认库（master），用目标库的 OBJECT_ID 去查 SYS.PARAMETERS 查不到，
+    // 表现为「新增参数后回显消失」（参数其实已按目标库 DDL 添加成功，只是回读落错库）。
+    // 已由下方带 database 的重载取代，此处保留为兼容委托（不再使用默认连接查目标库对象）。
     public List<SqlServerRoutineParam> listRoutineParamByOid(long oid, String routineType) throws Exception {
+        return this.listRoutineParamByOid(oid, routineType, null);
+    }
+
+    /**
+     * 按函数/过程OID查询参数，确保重载函数读取到各自正确的参数签名。
+     *
+     * <p>【修复】SQLServer 按库划分连接，SYS.PARAMETERS 必须在对象所属库查询。
+     * 用无参 {@code connection()} 会落到服务器默认库（master），目标库 oid 查不到参数，
+     * 导致设计页回显参数列表为空。这里接收 database 并用 {@code connection(database, null)}
+     * 切到正确库；database 为空时回退默认连接，保持单层调用兼容。</p>
+     *
+     * @param oid         函数/过程OID
+     * @param routineType 类型
+     * @param database    所属库，可为空
+     * @return 参数列表
+     * @throws Exception 异常
+     */
+    public List<SqlServerRoutineParam> listRoutineParamByOid(long oid, String routineType, String database) throws Exception {
         try {
-            Connection connection = this.connection();
+            Connection connection = StringUtil.isNotBlank(database)
+                    ? this.connection(database, null)
+                    : this.connection();
             String sql = """
                     SELECT
                         P.PARAMETER_ID AS "POSITION",
@@ -4376,6 +4551,11 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         return this.listRoutineParamByOid(oid, "FUNCTION");
     }
 
+    /** 按函数OID与所属库查询参数（SQLServer 需按库切连接，避免落 master 回显为空）。 */
+    public List<SqlServerRoutineParam> listFunctionParam(long oid, String database) throws Exception {
+        return this.listRoutineParamByOid(oid, "FUNCTION", database);
+    }
+
 //    /**
 //     * 查询过程参数列表
 //     *
@@ -4401,6 +4581,11 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      */
     public List<SqlServerRoutineParam> listProcedureParam(long oid) throws Exception {
         return this.listRoutineParamByOid(oid, "PROCEDURE");
+    }
+
+    /** 按过程OID与所属库查询参数（SQLServer 需按库切连接，避免落 master 回显为空）。 */
+    public List<SqlServerRoutineParam> listProcedureParam(long oid, String database) throws Exception {
+        return this.listRoutineParamByOid(oid, "PROCEDURE", database);
     }
 
     @Override
@@ -4479,11 +4664,12 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
 
     @Override
     public void renameFunction(DBRenameParam entry) {
+        String database = entry.getDbName();
         String schema = entry.getSchema();
         String oldFunctionName = entry.getName();
         String newFunctionName = entry.getNewName();
         try {
-            this.renameObject(schema, oldFunctionName, newFunctionName);
+            this.renameObject(database, schema, oldFunctionName, newFunctionName);
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new ShellException(ex);
@@ -4492,11 +4678,12 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
 
     @Override
     public void renameProcedure(DBRenameParam entry) {
+        String database = entry.getDbName();
         String schema = entry.getSchema();
         String oldProcedureName = entry.getName();
         String newProcedureName = entry.getNewName();
         try {
-            this.renameObject(schema, oldProcedureName, newProcedureName);
+            this.renameObject(database, schema, oldProcedureName, newProcedureName);
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new ShellException(ex);
@@ -4632,17 +4819,19 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
 
     @Override
     public String showCreateFunction(DBFunction function) {
+        String database = function.getDbName();
         String schema = function.getSchema();
         String functionName = function.getName();
-        String definition = this.moduleDefinition("FN,IF,TF,FS,FT,AF", schema, functionName);
+        String definition = this.moduleDefinition("FN,IF,TF,FS,FT,AF", database, schema, functionName);
         return StringUtil.isBlank(definition) ? "" : definition;
     }
 
     @Override
     public String showCreateProcedure(DBProcedure procedure) {
+        String database = procedure.getDbName();
         String schema = procedure.getSchema();
         String procedureName = procedure.getName();
-        return this.moduleDefinition("P", schema, procedureName);
+        return this.moduleDefinition("P", database, schema, procedureName);
     }
 
     @Override
@@ -5482,10 +5671,12 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                     String cacheKey = targetSchema + "." + target[1];
                     Boolean identity = identityCache.get(cacheKey);
                     if (identity == null) {
-                        identity = this.hasAlwaysIdentityColumn(targetSchema, target[1]);
+                        // 【修复】connectByDatabase 方言按库切连接，identity 检测必须带 database，
+                        // 否则落默认库 master 查不到列、误判非 identity（显式 ID 插入报 IDENTITY_INSERT OFF）。
+                        identity = this.hasAlwaysIdentityColumn(database, targetSchema, target[1]);
                         identityCache.put(cacheKey, identity);
                     }
-                    if (identity && this.insertContainsIdentityColumn(sql, targetSchema, target[1])) {
+                    if (identity && this.insertContainsIdentityColumn(sql, database, targetSchema, target[1])) {
                         wrappedTable = DBUtil.wrap(targetSchema, target[1], this.getDialect());
                         if (!StringUtil.equalsIgnoreCase(identityInsertTable, wrappedTable)) {
                             if (identityInsertTable != null) {
@@ -5532,7 +5723,45 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @param schema 参数
      * @param tableName 表名称
      */
-    private boolean insertContainsIdentityColumn(String sql, String schema, String tableName) throws Exception {
+    // 旧签名：库名传 null。SQLServer selectColumns 用 connection(param.getDbName(), null) 建连接，
+    // 库名为空会落默认库（master），目标库模式下的表查不到列 → isAutoIncrement 恒 false →
+    // insertBatch 不写 SET IDENTITY_INSERT ON → 显式 ID 插入报「IDENTITY_INSERT is set to OFF」。
+    // 已由下方带 database 的重载取代，原文保留待清理。
+//    private boolean insertContainsIdentityColumn(String sql, String schema, String tableName) throws Exception {
+//        String sqlText = sql;
+//        int columnsStart = sqlText.indexOf('(');
+//        if (columnsStart < 0) {
+//            return false;
+//        }
+//        int columnsEnd = sqlText.indexOf(')', columnsStart);
+//        if (columnsEnd < 0) {
+//            return false;
+//        }
+//        java.util.Set<String> insertColumns = java.util.Arrays.stream(
+//                        sqlText.substring(columnsStart + 1, columnsEnd).split(","))
+//                .map(String::trim)
+//                .map(column -> column.replace("[", "").replace("]", ""))
+//                .map(column -> column.toUpperCase(java.util.Locale.ROOT))
+//                .collect(java.util.stream.Collectors.toSet());
+//        return this.selectColumns(new DBColumnSelectParam(null, schema, tableName)).stream()
+//                .filter(DBColumn::isAutoIncrement)
+//                .map(column -> column.getName().toUpperCase(java.util.Locale.ROOT))
+//                .anyMatch(insertColumns::contains);
+//    }
+
+    /**
+     * 判断 INSERT 列清单中是否显式包含 IDENTITY 列。
+     *
+     * <p>【修复】SQLServer selectColumns 按 {@code DBColumnSelectParam.dbName} 建连接；库名为空
+     * 会落默认库（master），查不到目标库表的自增列。这里接收 insertBatch 传入的 database，
+     * 保证列元数据查询与 INSERT 落在同一库。</p>
+     *
+     * @param sql       SQL
+     * @param database  库名称（可空）
+     * @param schema    模式名称
+     * @param tableName 表名称
+     */
+    private boolean insertContainsIdentityColumn(String sql, String database, String schema, String tableName) throws Exception {
         String sqlText = sql;
         int columnsStart = sqlText.indexOf('(');
         if (columnsStart < 0) {
@@ -5548,9 +5777,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                 .map(column -> column.replace("[", "").replace("]", ""))
                 .map(column -> column.toUpperCase(java.util.Locale.ROOT))
                 .collect(java.util.stream.Collectors.toSet());
-        // SQL Server 连接按库划分，库名传 null 表示使用连接自身的库（与上面的 identity 查询一致）；
-        // schema 只参与列查询的 WHERE 过滤，不能放在库名位置
-        return this.selectColumns(new DBColumnSelectParam(null, schema, tableName)).stream()
+        return this.selectColumns(new DBColumnSelectParam(database, schema, tableName)).stream()
                 .filter(DBColumn::isAutoIncrement)
                 .map(column -> column.getName().toUpperCase(java.util.Locale.ROOT))
                 .anyMatch(insertColumns::contains);

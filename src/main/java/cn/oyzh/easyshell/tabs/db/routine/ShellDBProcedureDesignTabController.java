@@ -2,7 +2,6 @@ package cn.oyzh.easyshell.tabs.db.routine;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.routine.ShellProcedureTarget;
-import cn.oyzh.easyshell.db.routine.ShellRoutineTarget;
 import cn.oyzh.easyshell.query.ShellQueryEditor;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.listener.DBStatusListener;
@@ -16,12 +15,12 @@ import cn.oyzh.fx.db.routine.DBRoutineSchema;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.gui.tabs.RichTabController;
 import cn.oyzh.fx.plus.controls.box.FXVBox;
-import cn.oyzh.fx.plus.controls.tab.FixedTab;
 import cn.oyzh.fx.plus.controls.tab.FXTabPane;
+import cn.oyzh.fx.plus.controls.tab.FixedTab;
 import cn.oyzh.fx.plus.controls.table.FXTableColumn;
 import cn.oyzh.fx.plus.controls.text.area.FXTextArea;
-import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
+import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.node.NodeGroupUtil;
 import cn.oyzh.fx.plus.node.NodeUtil;
@@ -207,8 +206,13 @@ public class ShellDBProcedureDesignTabController extends RichTabController {
 
     private void initParamTableStyle() {
         boolean showCharset = this.target.showCharsetColumns();
-        this.charsetColumn.setVisible(showCharset);
-        this.collationColumn.setVisible(showCharset);
+        if (showCharset) {
+            this.charsetColumn.display();
+            this.collationColumn.display();
+        } else {
+            this.charsetColumn.disappear();
+            this.collationColumn.disappear();
+        }
         // 过程参数表统一展示 mode 列，选项按方言由参数对象构造
     }
 

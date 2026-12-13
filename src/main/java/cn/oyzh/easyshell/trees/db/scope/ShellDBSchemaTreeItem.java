@@ -301,6 +301,18 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
     }
 
     /**
+     * 获取类型所属数据库名称
+     * <p>
+     * 单库方言下库名可为空；SQLServer 等连接按库划分的方言必须返回真实库名，
+     * 否则 renameType 构造的类型对象缺失库名，重建 DDL 会连到默认库。
+     *
+     * @return 数据库名称
+     */
+    public String typeDbName() {
+        return this.dbName();
+    }
+
+    /**
      * 查询类型列表
      *
      * @return 类型列表
@@ -611,6 +623,17 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
 
     @Override
     public String triggerDefinition(DBTrigger trigger) {
+        // connectByDatabase 方言（SQL Server）的 showCreateTrigger 用 trigger.getDbName() 建连接。
+        // 回读触发器若缺库名会连到 master 读不到定义，改名/克隆即报 Trigger definition not found！
+        // 读定义前按当前节点作用域补齐空库名/模式（只填空，不覆盖方言已填值）。
+        if (trigger != null && this.client().getDialect().connectByDatabase()) {
+            if (trigger.getDbName() == null || trigger.getDbName().isEmpty()) {
+                trigger.setDbName(this.dbName());
+            }
+            if (trigger.getSchema() == null || trigger.getSchema().isEmpty()) {
+                trigger.setSchema(this.triggerScope());
+            }
+        }
         return ShellTriggerHelper.stripTerminator(this.client().showCreateTrigger(trigger));
     }
 

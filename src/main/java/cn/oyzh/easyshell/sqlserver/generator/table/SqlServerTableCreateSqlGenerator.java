@@ -205,7 +205,13 @@ public class SqlServerTableCreateSqlGenerator extends DBSqlGenerator {
      * @param param   建表参数
      */
     protected void primaryKeyHandle(StringBuilder builder, DBTableCreateParam<?> param) {
-        builder.append(" PRIMARY KEY (");
+        // SQL Server 一张表只允许一个聚集索引：若设计中存在聚集索引，主键必须显式 NONCLUSTERED，
+        // 否则主键默认 CLUSTERED，与后续的 CREATE CLUSTERED INDEX 冲突。
+        builder.append(" PRIMARY KEY");
+        if (this.hasClusteredIndex(param)) {
+            builder.append(" NONCLUSTERED");
+        }
+        builder.append(" (");
         for (DBColumn column : param.primaryKeys()) {
             builder.append(DBUtil.wrap(column.getName(), this.getDialect()))
                     .append(",");
@@ -213,6 +219,33 @@ public class SqlServerTableCreateSqlGenerator extends DBSqlGenerator {
         StringUtil.deleteLast(builder, ",");
         builder.append("),\n");
         this.changeFlag = true;
+    }
+
+    /**
+     * 参数中（含未删除的）是否存在聚集索引。
+     * <p>
+     * SQL Server 每张表只能有一个聚集索引，主键默认占用该位置。建表时若定义了
+     * 聚集索引，主键必须声明为 NONCLUSTERED，否则 CREATE CLUSTERED INDEX 会报
+     * 「Cannot create more than one clustered index」。覆盖 CLUSTERED 与
+     * CLUSTERED COLUMNSTORE（同为聚集索引）。
+     *
+     * @param param 表创建参数
+     * @return 是否存在聚集索引
+     */
+    private boolean hasClusteredIndex(DBTableCreateParam<?> param) {
+        if (!param.hasIndex()) {
+            return false;
+        }
+        for (DBIndex index : param.getIndexes()) {
+            if (DBObjectList.isDeleted(index)) {
+                continue;
+            }
+            String method = index.getMethod();
+            if (method != null && method.toUpperCase(Locale.ROOT).startsWith("CLUSTERED")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

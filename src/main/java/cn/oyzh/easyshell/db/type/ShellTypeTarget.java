@@ -44,6 +44,17 @@ public interface ShellTypeTarget extends DBDialectObject {
     String typeScope();
 
     /**
+     * 获取类型所属数据库名称
+     * <p>
+     * SQLServer 等「库+模式」双层方言连接按库划分，{@code typeScope()} 只是模式名，
+     * 不能通过 {@code DBScopeLevel.database(scope)} 反推库名；由模式树节点直接提供。
+     * 单库方言（Oracle/DB2 等）实现返回 {@code null} 即可。
+     *
+     * @return 数据库名称
+     */
+    String typeDbName();
+
+    /**
      * 查询类型列表（仅包含名称与对象类型，不查询完整定义）
      *
      * @return 类型列表
@@ -109,9 +120,15 @@ public interface ShellTypeTarget extends DBDialectObject {
         // 客户端按对象自带的库/模式拼 SQL，构造带完整作用域的类型对象
         DBType type = this.newType();
         String scope = this.typeScope();
-        DBScopeLevel level = this.getDialect().scopeLevel();
-        type.setDbName(level.database(scope));
-        type.setSchema(level.schema(scope));
+        // 旧实现：用 DBScopeLevel.database(scope) 反推库名，原文注释保留待清理
+        // SQLServer 的 scope 是模式名，反推会把模式当库（或留空），连接落到默认库 master，
+        // 导致 CREATE TYPE 时报错「The specified schema name ... does not exist」。
+        // DBScopeLevel level = this.getDialect().scopeLevel();
+        // type.setDbName(level.database(scope));
+        // type.setSchema(level.schema(scope));
+        // 新实现：库名直接取节点所在库，模式由方言作用域层级解析
+        type.setDbName(this.typeDbName());
+        type.setSchema(this.getDialect().scopeLevel().schema(scope));
         type.setName(oldName);
         type.setObjectType(objectType);
         // DDL 编排统一委托给客户端：先建后删 + 失败补偿
