@@ -546,7 +546,14 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                         T.TABLE_NAME = C.TABLE_NAME
                     WHERE
                         T.OWNER = ?
+                        AND T.TABLE_NAME NOT LIKE 'BM$%'
                     """);
+            // 【修复】达梦位图索引内部辅助表名形如 BM$_<数字>（如 BM$_33565266），由
+            // CREATE BITMAP INDEX 自动创建，存在于 ALL_TABLES 且 DBMS_METADATA.GET_DDL 能导出，
+            // 但达梦禁止用户 CREATE TABLE（报「无效的表名[BM$_...]」）。旧实现不过滤，UI 表列表/
+            // 导出/传输都把它们当普通表，回放转储 SQL 时建表失败并级联注释、插入失败。
+            // 按系统保留前缀 BM$ 过滤；普通用户表不会使用该前缀。不能用 IOT_TYPE 过滤：
+            // 达梦 ALL_TABLES 里连普通表也是 IOT_TYPE='IOT'。
             // 表名按参数可选收窄
             if (StringUtil.isNotBlank(tableNameFilter)) {
                 sql.append(" AND T.TABLE_NAME = ?");
@@ -2113,7 +2120,10 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                         ALL_TRIGGERS A
                     WHERE
                         A.OWNER = ?
+                        AND A.TRIGGER_NAME NOT LIKE 'BM$%'
                     """);
+            // 【修复】达梦位图索引内部触发器 BM$_TRG_<数字> 随位图索引自动生成，
+            // 不能单独 CREATE/回放，按系统保留前缀 BM$ 过滤，避免转储/传输写出无效 DDL。
             if (StringUtil.isNotBlank(param.getTableName())) {
                 sql.append(" AND A.TABLE_NAME = ?");
             }

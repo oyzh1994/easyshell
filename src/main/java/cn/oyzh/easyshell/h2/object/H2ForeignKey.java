@@ -43,14 +43,40 @@ public class H2ForeignKey extends ShellDBForeignKeyBase implements DBForeignKey,
         this.setName(name);
     }
 
+    /**
+     * 显式记录的引用模式。
+     *
+     * <p>H2 没有“引用库”，外键控件中的“引用库/模式”列实际承载引用表所属模式。
+     * 设计页隐藏了该列，因此新增外键时必须由当前设计表所在模式补写，否则引用表
+     * 下拉会一直落在连接默认模式（通常为 PUBLIC），非默认模式下的表全部看不见。</p>
+     *
+     * @return 引用模式，未显式设置时返回 null
+     */
+    public String explicitReferencedSchema() {
+        return super.getReferencedDatabase();
+    }
+
     @Override
     public String getReferencedDatabase() {
-        return null;
+        String schema = this.explicitReferencedSchema();
+        if (StringUtil.isNotBlank(schema)) {
+            return schema;
+        }
+        schema = this.getSchema();
+        if (StringUtil.isNotBlank(schema)) {
+            return schema;
+        }
+        schema = this.getDbName();
+        if (StringUtil.isNotBlank(schema)) {
+            return schema;
+        }
+        return this.dbClient instanceof ShellH2Client client ? client.schema() : null;
     }
 
     @Override
     public void setReferencedDatabase(String referencedDatabase) {
-        // H2 无引用库概念
+        // 这里不是“引用库”，而是引用表所属模式；必须保留，引用表下拉按它查询。
+        super.setReferencedDatabase(referencedDatabase);
     }
 
     @Override
@@ -76,7 +102,8 @@ public class H2ForeignKey extends ShellDBForeignKeyBase implements DBForeignKey,
         if (CollectionUtil.isNotEmpty(columns)) {
             sql.append(columns.stream().map(H2GeneratorUtil::quote).collect(Collectors.joining(", ")));
         }
-        sql.append(") REFERENCES ").append(H2GeneratorUtil.quote(this.getReferencedTable()));
+        sql.append(") REFERENCES ").append(H2GeneratorUtil.qualified(
+                this.referencedSchema(), this.getReferencedTable()));
         List<String> referencedColumns = this.getReferencedColumns();
         if (CollectionUtil.isNotEmpty(referencedColumns)) {
             sql.append(" (").append(referencedColumns.stream().map(H2GeneratorUtil::quote)
@@ -98,7 +125,7 @@ public class H2ForeignKey extends ShellDBForeignKeyBase implements DBForeignKey,
 
     @Override
     protected String referencedSchema() {
-        return this.dbClient instanceof ShellH2Client client ? client.schema() : null;
+        return this.getReferencedDatabase();
     }
 
     @Override

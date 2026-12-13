@@ -1,14 +1,20 @@
 package cn.oyzh.easyshell.data.dameng.handler;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.data.ShellDataFileUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
+import cn.oyzh.easyshell.util.dameng.ShellDamengUtil;
 import cn.oyzh.fx.db.data.handler.DBDataRunFileHandler;
 
 import java.io.BufferedReader;
-import java.util.HashSet;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
@@ -23,6 +29,16 @@ public class ShellDamengDataRunSqlFileHandler extends DBDataRunFileHandler<Strin
      * 数据库客户端
      */
     private final ShellDamengClient dbClient;
+
+    /**
+     * 【修复】本次运行已检查自引用约束的表名，避免每条 INSERT 都查库。
+     */
+    private final Set<String> checkedSelfRefTables = new LinkedHashSet<>();
+
+    /**
+     * 【修复】本次运行已禁用自引用外键的表名 -> 约束名，文件执行完毕后统一恢复。
+     */
+    private final Map<String, List<String>> disabledSelfRefConstraints = new LinkedHashMap<>();
 
     /**
      * 构造 Dameng执行SQL文件处理器
@@ -51,6 +67,8 @@ public class ShellDamengDataRunSqlFileHandler extends DBDataRunFileHandler<Strin
             AtomicBoolean createFlag1 = new AtomicBoolean(false);
             // 创建触发器、函数、过程、事件标志位
             AtomicBoolean createFlag2 = new AtomicBoolean(false);
+            // 【修复】位图索引内部对象（BM$_<数字>）的多行 DDL 块标志：累积后丢弃不执行
+            AtomicBoolean bitmapBlock = new AtomicBoolean(false);
 //            // 自增标志位
 //            AtomicBoolean identityflag = new AtomicBoolean(false);
             // 执行
@@ -83,6 +101,21 @@ public class ShellDamengDataRunSqlFileHandler extends DBDataRunFileHandler<Strin
                     if (commentFlag.get()) {
                         continue;
                     }
+                    // 【修复】位图索引内部对象（BM$_<数字>，达梦禁止单独 CREATE/INSERT）跳过。
+                    // 多行 DDL/DML 块：首行识别后累积到分号结束整块丢弃；单行语句直接跳过。
+                    if (bitmapBlock.get()) {
+                        if (line.stripTrailing().endsWith(";")) {
+                            bitmapBlock.set(false);
+                        }
+                        continue;
+                    }
+                    if (ShellDamengUtil.containsBitmapInternalObject(line)) {
+                        // 多行 CREATE/COMMENT/INSERT：首行未以分号结束时，后续行直到分号整块丢弃
+                        if (!line.stripTrailing().endsWith(";")) {
+                            bitmapBlock.set(true);
+                        }
+                        continue;
+                    }
                     // 跨行 INSERT 的后续行仍然属于同一条语句
                     if (insertBuilder.length() > 0) {
                         insertBuilder.append(line).append("\n");
@@ -111,6 +144,15 @@ public class ShellDamengDataRunSqlFileHandler extends DBDataRunFileHandler<Strin
                         }
                         // 新增记录用批量处理，跨行语句先缓存到分号结束
                         if (StringUtil.startWithAnyIgnoreCase(line, "INSERT INTO ")) {
+                            // 【修复】达梦位图索引内部辅助表（BM$_<数字>）禁止 INSERT，
+                            // 旧转储文件若含这类语句直接跳过，避免级联报错。
+                            if (ShellDamengUtil.containsBitmapInternalObject(line)) {
+                                continue;
+                            }
+                            // 【修复】首次 INSERT 某表时禁用其自引用外键约束，避免批量插入时
+                            // 子行先于父行落入触发 SREF_CON_TRIG..._AS「违反引用约束 -2672」。
+                            // 不能按单批次禁用/启用：批次的子行可能引用后批次的父行。
+                            this.disableSelfRefForInsert(line);
                             if (line.stripTrailing().endsWith(";")) {
                                 this.addInsert(line);
                             } else {
@@ -216,7 +258,63 @@ public class ShellDamengDataRunSqlFileHandler extends DBDataRunFileHandler<Strin
         } catch (Exception ex) {
             this.handleFailure(ex, true);
         } finally {
+            // 【修复】无论成功失败都恢复本次禁用的自引用约束，避免约束停留在 DISABLED。
+            // 恢复失败单独上报，不遮蔽主流程异常。
+            try {
+                this.restoreSelfRefConstraints();
+            } catch (Exception ex) {
+                this.exception(ex);
+            }
             this.message("Run Sql File Finished");
+        }
+    }
+
+    /**
+     * 【修复】首次 INSERT 某表时检查并禁用其自引用外键约束。
+     * <p>达梦为自引用外键建立语句级内部触发器 {@code SREF_CON_TRIG..._AS}，
+     * 批量插入时若子行先于其引用的父行落入，会报 -2672「违反引用约束」。
+     * 运行 SQL 文件的 INSERT 顺序由转储决定、无法保证父行优先，因此临时禁用这类约束，
+     * 待全部数据落盘后在 {@link #restoreSelfRefConstraints()} 统一启用（数据完整时校验通过）。
+     * 非自引用外键由转储表顺序保证，不在此列。</p>
+     *
+     * @param insertSql INSERT 语句
+     */
+    private void disableSelfRefForInsert(String insertSql) throws Exception {
+        String tableName = ShellDamengUtil.extractInsertTableName(insertSql);
+        if (StringUtil.isEmpty(tableName) || !this.checkedSelfRefTables.add(tableName)) {
+            return;
+        }
+        List<String> names = ShellDamengUtil.selectSelfReferenceConstraintNames(this.dbClient, this.schema, tableName);
+        if (CollectionUtil.isEmpty(names)) {
+            return;
+        }
+        this.dbClient.executeSqlList(null, this.schema,
+                ShellDamengUtil.constraintDdl(this.schema, tableName, names, false));
+        this.disabledSelfRefConstraints.put(tableName, names);
+    }
+
+    /**
+     * 【修复】恢复本次运行禁用的所有自引用外键约束。
+     */
+    private void restoreSelfRefConstraints() throws Exception {
+        Exception failure = null;
+        for (Map.Entry<String, List<String>> entry : this.disabledSelfRefConstraints.entrySet()) {
+            try {
+                this.dbClient.executeSqlList(null, this.schema,
+                        ShellDamengUtil.constraintDdl(this.schema, entry.getKey(), entry.getValue(), true));
+            } catch (Exception ex) {
+                // 逐表恢复：某表启用失败（如数据确有孤立引用）不阻断其余约束恢复，最后统一上报
+                if (failure == null) {
+                    failure = ex;
+                } else {
+                    failure.addSuppressed(ex);
+                }
+            }
+        }
+        this.disabledSelfRefConstraints.clear();
+        this.checkedSelfRefTables.clear();
+        if (failure != null) {
+            throw failure;
         }
     }
 

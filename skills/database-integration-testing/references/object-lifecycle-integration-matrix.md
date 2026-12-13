@@ -656,6 +656,176 @@ python3 /tmp/easyshell_component_env.py Db2DataWorkflowUiIntegrationTest
 # Tests run: 9, Failures: 0, Errors: 0, Skipped: 0
 ```
 
+### 17.1 Dameng dump-run: system indexes and conflicting sequence (2026-12-13)
+
+User log at 23:13 replaying a Dameng whole-schema dump reported three failures.
+Live probes on DM8 (`dm-8-jre11@8.1.5.45`, server `8.1.3.140`) classified them:
+
+| Log error | Root cause | Classification |
+| --- | --- | --- |
+| `CREATE OR REPLACE INDEX "INDEX33564036" ... 无效的索引名` / `此列列表已索引` | Dameng names PK/UNIQUE/FK-auto indexes `INDEX`+digits (`ALL_INDEXES.GENERATED='Y'` or constraint INDEX_NAME). They are created with `CREATE TABLE`, renamed on rebuild, and cannot be DROPped/replaced by the old name (`试图删除系统索引`). Dump wrote them out as normal indexes. | **Tool bug** |
+| `CREATE SEQUENCE ... START WITH 1 MAXVALUE ... MINVALUE 2 ... MINVALUE 不能大于当前值` | After NEXTVAL advances past the old min, `ALTER SEQUENCE ... MINVALUE 2` makes `GET_DDL` emit `START WITH 1 MINVALUE 2`; replaying it is rejected by Dameng itself (same class as dexp/dimp). `dumpSequence` did not normalize, while `transportSequence` already did. | **Tool bug** |
+| `违反引用约束 -2672: SREF_CON_TRIG...` | ~~Originally classified as orphan source data.~~ **Corrected in §17.2:** Dameng's self-referencing FK uses a statement-level internal trigger; `SELECT *` without `ORDER BY` returns child rows before parents, so a batch insert with child-first order fails. Live source (`DEMO.object_test`) had all parent rows present. | **Tool bug — see §17.2** |
+
+Fixes, by project convention (old lines kept as comments where replaced):
+
+- `ShellDamengUtil.isSystemGeneratedIndexName(name)` recognizes `INDEX\d+`;
+  `ShellDamengDataDumpHandler.dumpIndex(...)` now skips these alongside the
+  P/U constraint indexes. `selectConstraintIndexNames` alone was insufficient
+  because FK constraint `INDEX_NAME` does not match the actual `ALL_INDEXES` name.
+- `ShellDamengDataDumpHandler.dumpSequence(...)` now calls
+  `ShellDamengUtil.normalizeSequenceCreateDdl(...)`, matching `transportSequence`.
+
+`DamengDumpIndexSequenceTest` (live DM8) builds a table with PK/UNIQUE/self-FK
+(system indexes) plus one explicit index, and a sequence advanced then
+`ALTER ... MINVALUE 2`. It asserts the dump omits `"INDEX\d+"` definitions,
+keeps the user index, normalizes `MINVALUE 2` to `MINVALUE 0`, and that the
+file restores the table/index/sequence into a clean schema.
+
+| Scenario | Contract |
+| --- | --- |
+| `system-generated-index-recognition` | `INDEX33564036`/`INDEX33` recognized; user names and `INDEX33A` not touched. |
+| `dump-excludes-system-indexes` | Dump has no `"INDEX\d+"` DDL but keeps the explicit index. |
+| `dump-sequence-normalized-and-restored` | No `MINVALUE 2` in dump, has `MINVALUE 0`, restores into new schema. |
+
+Reverse verification (mandatory): removing the `isSystemGeneratedIndexName`
+guard fails `dump-excludes-system-indexes` with `系统自动索引不得出现在转储 SQL 中`;
+removing the `normalizeSequenceCreateDdl` call fails
+`dump-sequence-normalized-and-restored` with `原始冲突边界 MINVALUE 2 必须被归一化`.
+Both restored to green.
+
+Baseline (DM8 on 25237):
+`DamengDumpIndexSequenceTest,DamengDumpTableOrderTest,
+DamengDataWorkflowUiIntegrationTest,DamengSequenceTransportDdlTest`
+= **21 tests / 0 failures / 0 errors** (3+2+9+7).
+
+### 17.2 Dameng transport: self-referencing FK batch insert (2026-12-14)
+
+User transport log reported `-2672: SREF_CON_TRIG134223460_AS line 23 违反引用约束`
+from `ShellDamengDataTransportHandler.doBatchInsert`. This corrects the §17.1
+classification of the same error family.
+
+Live probes on DM8 established the mechanism:
+
+| Probe | Result |
+| --- | --- |
+| 3 standalone INSERTs, parent first | OK |
+| One multi-VALUES INSERT with parent+child | OK (statement-level check sees the whole statement) |
+| Orphan child (parent absent) | FAIL `SREF_CON_TRIG..._AS line 23` |
+| JDBC `addBatch` child-before-parent | FAIL `SREF_CON_TRIG..._AS line 23` |
+| JDBC `addBatch` parent-before-child | OK |
+| `ALTER TABLE ... DISABLE CONSTRAINT` → any-order batch → `ENABLE` (complete data) | OK, constraint back to `ENABLED` |
+| `SET CONSTRAINTS ALL DEFERRED` | Unsupported by Dameng (syntax error) |
+
+`SREF_CON_TRIG..._AS` is Dameng's statement-level internal trigger for a
+self-referencing FK. `SELECT *` without `ORDER BY` follows the index; on the
+user's `DEMO.object_test` (a `CLUSTER INDEX` on NAME) the order is
+`CHILD-1, CHILD-2, ROOT-1, ROOT-2` — children first. `ShellDamengClient.selectRecords`
+emits no `ORDER BY`, and data is read page-by-page (`selectLimit`), so a global
+topological sort is not possible; a per-statement multi-VALUES rewrite would
+still fail when a child and its parent land in different pages.
+
+Fix (Dameng-only, page-independent): `ShellDamengUtil.selectSelfReferenceConstraintNames`
+detects FKs whose referenced table is the table itself via `selectForeignKeys`;
+`constraintDdl` builds `ALTER TABLE ... DISABLE/ENABLE CONSTRAINT`.
+`ShellDamengDataTransportHandler.transportTable` wraps the data phase in
+`try/finally`: DISABLE self-ref constraints before inserts, ENABLE in `finally`
+after all rows land (complete data passes the enable-time check). Constraints
+are always restored; if enable fails (genuinely orphan source data) the error
+surfaces rather than being swallowed. Non-self FKs are unaffected — table-level
+dependency sorting already puts parent tables first.
+
+`DamengSelfRefTransportTest` (live DM8) builds a table structurally identical to
+`DEMO.object_test` (`NOT CLUSTER PRIMARY KEY` + `CLUSTER INDEX` on NAME so
+`SELECT *` returns children first), transports it with `selectLimit=2`, and
+asserts all 4 rows arrive, values are intact, and both self-ref constraints end
+`ENABLED`. A separate case asserts only self-referencing FKs are detected.
+
+Reverse verification (mandatory): replacing the detected constraints with an
+empty list (simulating the pre-fix code) makes the transport case fail with the
+exact `SREF_CON_TRIG..._AS line 23 违反引用约束` and `expected:<4> but was:<0>`;
+restoring the fix returns green.
+
+Baseline (DM8 on 25237), all classes:
+`DamengSelfRefTransportTest,DamengDumpIndexSequenceTest,DamengDumpTableOrderTest,
+DamengDataWorkflowUiIntegrationTest,DamengSequenceTransportDdlTest`
+= **23 tests / 0 failures / 0 errors** (2+3+2+9+7).
+
+~~Known related risk (not fixed here): `ShellDamengDataRunSqlFileHandler` parses
+a dump file line-by-line and cannot inject DISABLE/ENABLE around CREATE TABLE.
+It relies on the dump file's INSERT order; a dump whose records were read
+child-first can hit the same trigger at replay time.~~ **Fixed in §17.4:** the
+run-SQL-file handler now disables a table's self-ref constraints at its first
+INSERT and re-enables them once the whole file has replayed (batch-independent).
+
+### 17.3 Dameng bitmap-index internal table in dump / transport (2026-12-14)
+
+User 00:38 log reported `无效的表名[BM$_33565266]` on `CREATE TABLE "BM$_33565266"`
+from both `ShellDamengDataRunSqlFileHandler.doActionInternal` and
+`ShellDamengDataTransportHandler.transportTable`, followed by cascading
+`COMMENT ON COLUMN/TABLE` and `INSERT` failures against the same missing table.
+
+Live DM8 probes established the mechanism:
+
+| Probe | Result |
+| --- | --- |
+| `CREATE BITMAP INDEX idx ON t(name)` | auto-creates helper table `BM$_<objectId>` (e.g. `BM$_33565266`) + trigger `BM$_TRG_<objectId>` |
+| `ALL_TABLES` where `OWNER=DEMO` | contains `BM$_33565266`, `IOT_TYPE='IOT'`, `IOT_NAME` = itself |
+| `ALL_TABLES.IOT_TYPE` for ordinary tables | also `'IOT'` — **cannot** use IOT_TYPE to distinguish |
+| `SYSOBJECTS.SUBTYPE$` for `BM$_33565266` | `UTAB`; bitmap index itself `INDEX`, internal trigger `TRIG` |
+| `DBMS_METADATA.GET_DDL('TABLE','BM$_33565266','DEMO')` | returns a full `CREATE TABLE` (name/START_ROWID/END_ROWID/MATCH_COUNT/BITMAP_INFO + `CLUSTER KEY`) |
+| user `CREATE TABLE "BM$_33565266"` | FAIL `无效的表名[BM$_33565266]` (reserved internal prefix) |
+| `ALL_TABLES ... TABLE_NAME NOT LIKE 'BM$%'` | excludes only `BM$_*`, keeps every ordinary table |
+
+Root cause: `ShellDamengClient.selectTables` selects from `ALL_TABLES` with no
+internal-object filter, so UI table lists, dump object lists and transport
+object lists (all via `selectTables(null, schema)`) surfaced the helper table as
+a normal table. Replaying the dump then failed at its `CREATE TABLE` and every
+dependent statement. `selectTriggers` likewise could surface `BM$_TRG_*`.
+
+Fix (Dameng-only, source-level): `selectTables` adds
+`AND T.TABLE_NAME NOT LIKE 'BM$%'`, `selectTriggers` adds
+`AND A.TRIGGER_NAME NOT LIKE 'BM$%'`. `ShellDamengUtil.isBitmapInternalObjectName`
+(`BM\$_(TRG_)?\d+`) and `containsBitmapInternalObject` are the Java-side
+counterparts for tolerating old/third-party dump files. The user bitmap index
+itself (`BITMAP` index type) is a normal object and is preserved —Dameng
+rebuilds its helper table when the index is recreated.
+
+`DamengBitmapInternalTableTest` (live DM8) builds a table + bitmap index,
+asserts the helper table exists in raw `ALL_TABLES` but is absent from
+`selectTables`, and that a whole-schema dump keeps the user table/index while
+containing no `"BM$_..."` object. Reverse verification: removing the
+`NOT LIKE 'BM$%'` clause makes both cases fail with
+`位图内部表不得出现在 selectTables / 转储 SQL`; restoring returns green.
+
+### 17.4 Dameng run-SQL-file self-referencing FK replay (2026-12-14)
+
+A second user 00:38 log showed `-2672: SREF_CON_TRIG..._AS line 23 违反引用约束`
+from `ShellDamengDataRunSqlFileHandler.doBatchInsert` — the §17.2 fix covered
+transport only; replaying a dump file still hit the same statement-level
+trigger because `SELECT *`-ordered dump INSERTs can place child rows first.
+
+Fix (Dameng-only): at the first INSERT for a table,
+`disableSelfRefForInsert` parses the table name
+(`ShellDamengUtil.extractInsertTableName`), detects self-ref FKs and issues
+`ALTER TABLE ... DISABLE CONSTRAINT`; `restoreSelfRefConstraints` re-enables all
+of them once in `finally` after the whole file has replayed. Doing it per batch
+would be wrong — a batch's child row may reference a parent in a later batch.
+Old dump files containing `BM$_*` DDL are tolerated by skipping those statements
+(`containsBitmapInternalObject`, including multi-line CREATE blocks).
+
+`DamengRunSqlSelfRefTest` (live DM8) dumps a table structurally identical to
+`DEMO.object_test` (`NOT CLUSTER PRIMARY KEY` + `CLUSTER INDEX` on NAME → child
+rows first) with data, replays it into a fresh schema, and asserts all 4 rows,
+values, and `ENABLED` constraint state. Reverse verification: removing the
+`disableSelfRefForInsert` call fails with the exact
+`-2672: SREF_CON_TRIG..._AS line 23 违反引用约束`; restoring returns green.
+
+Baseline (DM8 on 25237), all six classes:
+`DamengBitmapInternalTableTest,DamengRunSqlSelfRefTest,DamengSelfRefTransportTest,
+DamengDumpIndexSequenceTest,DamengDumpTableOrderTest,DamengSequenceTransportDdlTest`
+= **18 tests / 0 failures / 0 errors** (3+1+2+3+2+7).
+
 ## 18. 数据导入 / 导出极端矩阵
 
 `qa/data/DataImportExportSupport` + `DataImportExportLocalMatrixTest` +
