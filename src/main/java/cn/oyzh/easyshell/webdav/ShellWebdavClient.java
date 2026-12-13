@@ -25,9 +25,14 @@ import javafx.beans.value.ChangeListener;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -308,19 +313,33 @@ public class ShellWebdavClient implements ShellFileClient<ShellWebdavFile> {
 
     @Override
     public void put(InputStream localFile, String remoteFile, Function<Long, Boolean> callback) throws Exception {
-        InputStream stream = localFile;
+        ShellClientActionUtil.forAction(this.connectName(), "put " + remoteFile);
+        String fullPath = this.getFullFilePath(remoteFile);
+        // 先把输入流读成字节数组：put1（Sardine 原生认证，覆盖 Basic/Digest）与
+        // put2（注入 Basic 头，兜底坚果云等原生认证失效服务）可能需要依次尝试，
+        // 而失败的第一次会消费掉不可重复的流。旧实现 put2 优先，Digest 服务端对其
+        // 注入的 Basic 头发 401 挑战，HttpClient 用不可重复流重试抛 non-repeatable，
+        // 回退 put1 时上传内容为空；put1 优先则坚果云回退 put2 时同样为空。
+        // 缓冲字节后每次尝试都用全新流，保证两种认证顺序都拿到完整内容。
+        byte[] content;
         try {
-            ShellClientActionUtil.forAction(this.connectName(), "put " + remoteFile);
-            String fullPath = this.getFullFilePath(remoteFile);
-            if (callback != null) {
-                stream = ShellFileProgressMonitor.of(localFile, callback);
-            }
-            if (!this.put2(fullPath, stream)) {
-                this.put1(fullPath, stream);
-            }
+            ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+            localFile.transferTo(buffer);
+            content = buffer.toByteArray();
         } finally {
-            IOUtil.close(stream);
+            IOUtil.close(localFile);
         }
+        if (!this.put1(fullPath, this.progressStream(content, callback))) {
+            this.put2(fullPath, this.progressStream(content, callback));
+        }
+    }
+
+    /**
+     * 为缓冲字节构造上传流，带进度回调时包装进度监听器。
+     */
+    private InputStream progressStream(byte[] content, Function<Long, Boolean> callback) throws IOException {
+        InputStream stream = new ByteArrayInputStream(content);
+        return callback == null ? stream : ShellFileProgressMonitor.of(stream, callback);
     }
 
     /**
@@ -358,7 +377,11 @@ public class ShellWebdavClient implements ShellFileClient<ShellWebdavFile> {
             this.sardine.put(fullPath, stream, Map.of("Authorization", this.getAuthorization()));
             return true;
         } catch (Exception ex) {
-            if (!ExceptionUtil.hasMessage(ex, "400", "401")) {
+            // Digest 认证下 put2 注入的 Basic 授权头会触发服务端 401 挑战，HttpClient
+            // 用不可重复的流重试时抛 non-repeatable 异常；旧实现只吞 400/401，导致异常
+            // 直接外抛、不再回退到 put1（Sardine 原生认证）。与 put1 的捕获口径对齐。
+            // if (!ExceptionUtil.hasMessage(ex, "400", "401")) {
+            if (!ExceptionUtil.hasMessage(ex, "400", "401", "non-repeatable")) {
                 throw ex;
             } else {
                 ex.printStackTrace();
@@ -586,8 +609,12 @@ public class ShellWebdavClient implements ShellFileClient<ShellWebdavFile> {
      * @return 结果
      */
     private String getFullDirPath(String path) {
+        // 旧实现直接拼接裸路径，文件名含空格等非 URI 字符时 Sardine/HttpClient 抛
+        // IllegalArgumentException: Illegal character in path；统一做 URI 路径编码。
+        // String pPath = ShellFileUtil.concat(this.connect.getHost(), path);
+        // return ShellFileUtil.concat(pPath, "/");
         String pPath = ShellFileUtil.concat(this.connect.getHost(), path);
-        return ShellFileUtil.concat(pPath, "/");
+        return this.encodeUriPath(ShellFileUtil.concat(pPath, "/"));
     }
 
     /**
@@ -597,7 +624,21 @@ public class ShellWebdavClient implements ShellFileClient<ShellWebdavFile> {
      * @return 结果
      */
     private String getFullFilePath(String path) {
-        return ShellFileUtil.concat(this.connect.getHost(), path);
+        // 旧实现：return ShellFileUtil.concat(this.connect.getHost(), path);
+        return this.encodeUriPath(ShellFileUtil.concat(this.connect.getHost(), path));
+    }
+
+    /**
+     * 对完整 URL 的路径部分做 URI 编码：空格转 %20，非 ASCII 转 UTF-8 百分号编码，
+     * 保留 "/" 分隔与合法的子定界符，避免重复编码已有 %XX。
+     */
+    private String encodeUriPath(String url) {
+        try {
+            return new URI(null, null, url, null).toASCIIString();
+        } catch (URISyntaxException ex) {
+            // 理论上 host/path 拼接不会产生非法 URI；异常时退回原值，交由 HttpClient 报错。
+            return url;
+        }
     }
 
     /**

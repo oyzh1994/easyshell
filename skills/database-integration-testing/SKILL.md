@@ -386,6 +386,54 @@ SQLServer `truncateTable` 的真实缺陷：原实现无条件 `DBCC CHECKIDENT(
 反向验证：临时改错 LOB 的 JSON 期望值、终端 `eval SELECT` 期望值，都必须精确失败，
 恢复后全绿。本批协议深挖 8 tests / 0 FAIL，终端冒烟 9 tests / 0 FAIL。
 
+## 文件协议矩阵：S3 / WebDAV / SFTP / SMB (2026-12-13)
+
+`qa/file` 对标数据库矩阵，新增 `FileEndpoints`（统一端点注册）+
+`FileProtocolSupport`（连通探测 / `checkThrows` / 显式 SKIP / 字节工具），
+四套 `*ProtocolMatrixTest` 全部走**真实产品 client**，不 mock。
+
+经典案例取自 WebDAV `litmus`（`put_get`、`put_get_utf8_segment`、`copy_overwrite`）、
+`ceph/s3-tests` 与 `minio/mint`（空对象 / 分页 / 大小写键）、
+Samba `smbtorture` 的 `RENAME`/`CASETABLE`，以及 rclone `fstests` 的跨协议
+编码与覆盖用例；按协议语义分别断言，不能把一条期望套到四种协议上。
+
+- `S3ProtocolMatrixTest`：本地 MinIO + RustFS（标准 S3），以及导出 JSON 中的
+  阿里云 OSS / 腾讯云 COS / 华为云 OBS。12 场景：连接元数据、桶生命周期、
+  建目录列举、put/get 回读、putStream、改名、删除、Unicode key、
+  **零字节对象、同键覆盖、特殊字符键、仅大小写不同的键互不影响**。
+  COS 建桶追加 appId 并回写 `ShellS3Bucket.name`，对象路径与清理必须用 `bucket.getName()`。
+- `WebdavProtocolMatrixTest`：本地 Basic / Digest + 坚果云，9 场景；
+  在原 6 场景上补**零字节 PUT、覆盖写、空格/`+&=@,;$` 特殊文件名**，并把
+  新目录列举为空纳入 `mkdir-list`。`put()` 必须先缓冲为 `byte[]`，`put1` 失败后
+  `put2` 要用**新的**输入流重试。
+- `SftpProtocolMatrixTest`：本地 docker SSH，11 场景；补零字节、覆盖、特殊文件名
+  与空目录列举；无头环境必须 `client.setHostKeyConfirmCallback(msg -> true)`。
+- `SmbProtocolMatrixTest`：本地 docker Samba，10 场景；补零字节（`EndOfFile=0`，
+  不是 `AllocationSize`）、覆盖、特殊文件名与**仅大小写改名不产生重复条目**
+  （MS-FSCC/RENAME 语义，对应用例 `smbtorture:CASETABLE`）。清理前先
+  `closeDelayResources()`，否则递归删目录报 `STATUS_DIRECTORY_NOT_EMPTY`。
+
+矩阵合计 **108 PASS / 0 FAIL / 0 SKIP**（S3 60、WebDAV 27、SFTP 11、SMB 10），
+联合命令 `mvn -o -Dtest=S3ProtocolMatrixTest,WebdavProtocolMatrixTest,SftpProtocolMatrixTest,SmbProtocolMatrixTest test`
+= 7 tests / 0 FAIL。坚果云拒绝删除目录（空目录也 403），测试子项清空后显式提示。
+
+本轮修复的真实产品缺陷：
+
+1. `ShellSMBFile.getFileSize()`：`getAllocationSize()` → `getEndOfFile()`。
+2. `ShellSMBClient.rename()`：裸 `newName` → 同父目录完整 `newPath`
+   （smbj 对裸名按 share root 解析，会把文件移到共享根目录）。
+3. `ShellWebdavClient.put()`：缓冲字节，`put1`/`put2` 每次用新流；
+   `put2` 异常识别补 `"non-repeatable"`。
+4. `ShellWebdavClient.getFullFilePath/getFullDirPath()`：裸路径拼 URL 时
+   文件名含空格会被 Sardine 拒绝（`Illegal character in path`）；统一用
+   `new URI(null, null, url, null).toASCIIString()` 做路径编码，保留 `/`
+   与合法子定界符，避免重复编码已有 `%XX`。
+
+反向验证两轮都精确失败：第一轮篡改 WebDAV 回读 `payload` 与 SMB 大小
+`payload.length + 1`；第二轮篡改 WebDAV 特殊字符回读期望与 SMB 大小写改名
+条目数 `1 → 2`。恢复后联合全绿。
+文件协议当前无独立终端 pane / handler，矩阵直接覆盖真实 client API，不伪造终端冒烟。
+
 ## Completion evidence
 
 Report:

@@ -1074,3 +1074,48 @@ MySQL/MariaDB lane。恢复后全绿——均非空转。
 恢复后全绿——非空转。
 
 含本批的全部新增套件定向联合回归共 59 tests / 0 failures / 0 errors，BUILD SUCCESS。
+
+## §28 文件协议矩阵：S3 / WebDAV / SFTP / SMB (2026-12-13)
+
+`qa/file` 复用 `CoverageMatrix` + `ScenarioAssert.checkThrows`，公共层为
+`FileEndpoints`（端点注册）与 `FileProtocolSupport`（连通探测、SKIP、字节工具）。
+四种协议均走真实产品 client，连接信息来自导出 JSON + `-D` 覆盖，云厂商凭据不落源码。
+经典案例对标 WebDAV `litmus`、ceph `s3-tests` / `minio/mint`、Samba `smbtorture`
+（`RENAME`/`CASETABLE`）与 rclone `fstests`，按协议语义分别设期望值。
+
+| 协议 | 端点 | 场景 | 结果 | 要点 |
+|---|---|---|---|---|
+| S3 | docker-minio / docker-rustfs / 阿里云 OSS / 腾讯云 COS / 华为云 OBS | 原 8 场景 + zero-byte、overwrite、special-name、case-sensitive-keys | 60 PASS / 0 FAIL / 0 SKIP | 无端口 https 探测 443；COS 追加 appId 用 `bucket.getName()`；S3 键区分大小写 |
+| WebDAV | docker Basic / docker Digest / 坚果云 | 原 6 场景 + zero-byte、overwrite、special-name | 27 PASS / 0 FAIL / 0 SKIP | `litmus:put_get/put_get_utf8_segment/copy_overwrite` 思路；路径必须 URI 编码；坚果云拒绝删目录，子项清空后显式提示 |
+| SFTP | docker SSH 127.0.0.1:2222 | 原 8 场景 + zero-byte、overwrite、special-name | 11 PASS / 0 FAIL / 0 SKIP | 无头环境 `setHostKeyConfirmCallback(msg -> true)`；空目录列举为空 |
+| SMB | docker Samba 127.0.0.1:2445 | 原 6 场景 + zero-byte、overwrite、special-name、case-only-rename | 10 PASS / 0 FAIL / 0 SKIP | `getEndOfFile()` 才是实际大小；rename 传 share-root 相对完整路径；仅大小写改名不得产生重复条目；清理前 `closeDelayResources()` |
+
+经典案例与断言口径：
+
+- **零字节**：S3 空对象 `Content-Length=0`；WebDAV/SFTP `size=0` 且 GET 回读空字节；
+  SMB 必须断言 `EndOfFile=0`，不能断言 `AllocationSize`（簇对齐可能非 0）。
+- **覆盖写**：同一 key/路径连续 PUT 两次，整数覆盖为原子语义，回读必须是第二次内容，
+  大小也应为第二次长度。
+- **特殊字符**：`qa special+&=@,;$.bin` 覆盖空格与 URL 子定界符；WebDAV 必须做 URI
+  路径编码，S3/SFTP/SMB 应逐字节保留。
+- **大小写**：S3 对象键区分大小写，`CaseKey.TXT` 与 `casekey.txt` 可共存且值不同；
+  SMB 默认不区分大小写，仅大小写改名（`CaseOnly.TXT` → `caseonly.txt`）只保留一个条目，
+  对应 MS-FSCC `FILE_RENAME_INFORMATION` 与 Samba `CASETABLE` 回归点。
+
+联合命令：
+`mvn -o -Dtest=S3ProtocolMatrixTest,WebdavProtocolMatrixTest,SftpProtocolMatrixTest,SmbProtocolMatrixTest test`
+= 7 tests / 0 FAIL，矩阵 **108 PASS / 0 FAIL / 0 SKIP**（S3 60、WebDAV 27、SFTP 11、SMB 10）。
+
+本轮产品修复：
+
+1. `ShellSMBFile.getFileSize()`：`getAllocationSize()` → `getEndOfFile()`。
+2. `ShellSMBClient.rename()`：裸 `newName` → 同父目录完整 `newPath`。
+3. `ShellWebdavClient.put()`：本地流缓冲成 `byte[]`，`put1`/`put2` 各用新流；
+   `put2` 异常识别补 `"non-repeatable"`。
+4. `ShellWebdavClient.getFullFilePath/getFullDirPath()`：用
+   `new URI(null, null, url, null).toASCIIString()` 编码路径，修复含空格文件名
+   被 Sardine 拒绝（`Illegal character in path`）。
+
+反向验证两轮都精确失败：第一轮 WebDAV 回读期望改错、SMB 大小 `+1`；
+第二轮 WebDAV 特殊字符回读期望改错、SMB 大小写改名条目数 `1→2`。
+恢复后联合全绿。

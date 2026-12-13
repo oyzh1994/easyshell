@@ -120,10 +120,14 @@ public class ShellSMBFile implements ShellFile {
         if (this.fileSize != null) {
             return this.fileSize;
         }
+        // 旧实现返回分配大小（getAllocationSize），小文件会被向上取整到 4096，
+        // 与其它文件协议客户端的「实际字节数」语义不一致，改用文件结束位置。
+        // return this.allInformation.getStandardInformation().getAllocationSize();
+        // return this.information.getAllocationSize();
         if (this.allInformation != null) {
-            return this.allInformation.getStandardInformation().getAllocationSize();
+            return this.allInformation.getStandardInformation().getEndOfFile();
         }
-        return this.information.getAllocationSize();
+        return this.information.getEndOfFile();
     }
 
     @Override
