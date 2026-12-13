@@ -4,11 +4,15 @@ import cn.oyzh.easyshell.mongo.ShellMongoUserUtil;
 import com.mongodb.client.AggregateIterable;
 import com.mongodb.client.ChangeStreamIterable;
 import com.mongodb.client.ListCollectionsIterable;
+import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.MongoIterable;
 import com.mongodb.client.model.CreateCollectionOptions;
 import com.mongodb.client.model.CreateViewOptions;
+import com.mongodb.client.model.ValidationAction;
+import com.mongodb.client.model.ValidationLevel;
+import com.mongodb.client.model.ValidationOptions;
 import org.bson.Document;
 
 import java.util.List;
@@ -18,13 +22,46 @@ public class MongoScriptDatabase {
 
     private final MongoDatabase database;
 
+    private final MongoClient mongoClient;
+
     /**
      * 构造MongoScriptDatabase实例
      *
      * @param database 数据库
      */
     public MongoScriptDatabase(MongoDatabase database) {
+        this(database, null);
+    }
+
+    /**
+     * 构造MongoScriptDatabase实例
+     *
+     * @param database    数据库
+     * @param mongoClient 客户端，用于支持 getSiblingDB
+     */
+    public MongoScriptDatabase(MongoDatabase database, MongoClient mongoClient) {
         this.database = database;
+        this.mongoClient = mongoClient;
+    }
+
+    /**
+     * mongosh 的 db.getSiblingDB(name)：切换到同一客户端下的另一个库
+     *
+     * @param name 数据库名
+     * @return 目标库包装
+     */
+    public MongoScriptDatabase getSiblingDB(String name) {
+        if (this.mongoClient == null) {
+            throw new IllegalStateException("getSiblingDB requires a MongoClient binding");
+        }
+        return new MongoScriptDatabase(this.mongoClient.getDatabase(name), this.mongoClient);
+    }
+
+    /**
+     * mongosh 的 db.dropDatabase()：删除当前数据库
+     */
+    public void dropDatabase() {
+        this.database.drop();
     }
 
     /**
@@ -73,9 +110,32 @@ public class MongoScriptDatabase {
             }
             if (optMap.containsKey("sizeInBytes")) {
                 opts.sizeInBytes(Long.parseLong(optMap.get("sizeInBytes").toString()));
+            } else if (optMap.containsKey("size")) {
+                // mongosh  capped 集合用 size 指定字节数
+                opts.sizeInBytes(Long.parseLong(optMap.get("size").toString()));
             }
             if (optMap.containsKey("maxDocuments")) {
                 opts.maxDocuments(Long.parseLong(optMap.get("maxDocuments").toString()));
+            } else if (optMap.containsKey("max")) {
+                opts.maxDocuments(Long.parseLong(optMap.get("max").toString()));
+            }
+            // mongosh 的 validator / validationLevel / validationAction
+            if (optMap.containsKey("validator")
+                    || optMap.containsKey("validationLevel")
+                    || optMap.containsKey("validationAction")) {
+                ValidationOptions validation = new ValidationOptions();
+                if (optMap.get("validator") != null) {
+                    validation.validator(MongoScriptUtil.toDocumentOrDefault(optMap.get("validator")));
+                }
+                if (optMap.get("validationLevel") != null) {
+                    validation.validationLevel(ValidationLevel.valueOf(
+                            optMap.get("validationLevel").toString().toUpperCase()));
+                }
+                if (optMap.get("validationAction") != null) {
+                    validation.validationAction(ValidationAction.valueOf(
+                            optMap.get("validationAction").toString().toUpperCase()));
+                }
+                opts.validationOptions(validation);
             }
         }
         this.database.createCollection(name, opts);

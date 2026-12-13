@@ -266,7 +266,12 @@ only through direct JDBC. Treat a skipped live test as unverified.
    usable, then retry with a valid definition. Catalog text alone is not proof.
    For sequence parameter edits, also follow §16: assert both catalog read-back and a
    real `NEXTVAL` probe for min/max/current/increment/cache/cycle/order, reject invalid
-   combinations before DDL, and keep capability gaps as explicit SKIPs.
+   combinations before DDL, and keep capability gaps as explicit SKIPs. For Dameng
+   sequence transport/dump, never replay `DBMS_METADATA.GET_DDL('SEQUENCE', ...)`
+   verbatim: normalize conflicting `MINVALUE`/`MAXVALUE` against `START WITH` before
+   execution, leave `START WITH` and all other options unchanged, and prove it with a
+   live create plus first `NEXTVAL` probe because version tolerance of `START == MIN`
+   varies.
 8. For H2/SQLite and other file-based dialects, run the same live assertions against a
    temporary database file: the behaviour must not be inferred from another dialect. See
    the file-database section of
@@ -416,9 +421,11 @@ Unicode/二进制往返。各方言要点：
 - MongoDB：`ShellConnect` 必须 `setType(ShellPrototype.MONGO)` + `setMongoAuthDatabase`，
   且先 `ShellMongoColumnUtil.init()`；`start()` 抛 Throwable。
   文档脚本引擎 `db` 已绑定库，用 `db.getCollection('x').insertOne(...)`、
-  `db.createView(...)`，**不支持** `db.getSiblingDB()` / `getIndexes()`；
-  回读索引用 `client.listCollectionIndexes(db,coll)`，计数用 `runCommand(db, count)`，
-  `eval(db,'1+1')` 返回 Number。
+  `db.createView(...)`；回读索引用 `client.listCollectionIndexes(db,coll)`，
+  计数用 `runCommand(db, count)`，`eval(db,'1+1')` 返回 Number。
+  `getSiblingDB` / `getCollection` / `dropDatabase` / `createCollection` 的
+  `validator|validationLevel|validationAction|size|max` 选项及 `NumberInt`/`NumberLong`/
+  `BinData(subtype,base64)`/`Timestamp({t,i})` 已补齐（见下节脚本兼容矩阵）。
 
 终端冒烟 `NoSqlTerminalSmokeTest` 必须走真实 pane（`RedisTerminalPane` /
 `ValkeyTerminalPane` / `ZKTerminalPane` / `MongoTerminalPane`）+ `init(真实client)`。
@@ -430,6 +437,54 @@ Redis/Valkey/ZK 的 `pane.eval(input)` 内部经 dynamic handler 执行原生命
 
 反向验证：篡改 Redis `GET` 期望值、Mongo 更新后字段值、Redis 终端回读值，
 都必须精确失败，恢复后全绿。本批协议 28 PASS / 1 SKIP，终端 9 PASS。
+
+## Mongo 查询窗口脚本兼容与结果分类 (2026-12-13)
+
+用户报告：`docker/mongo/init.js` / `complex-init.js` 原文粘进 Mongo 查询窗口执行报
+`No executable MongoDB statement found`，且修复后部分 DDL 语句（如
+`db.getSiblingDB('demo_complex').createCollection('complex_types');`）弹出"结果 N /
+数据总数: 1"的查询 tab。**两个都是产品缺陷**，Docker/mongosh 脚本本身语法无误。
+
+脚本兼容（解析 + 引擎）根因与修复：
+- `MongoScriptParser` 旧实现只收集"以 `db.` 开头、行尾分号"的语句；mongosh 脚本用
+  `const demo = db.getSiblingDB('demo')` 别名、`demo.users` 集合简写、`system.js` 函数体内
+  `return a+b;`，导致解析为空或提前截断。修复：收集别名并把行首 `alias.` 展开为
+  `db.getSiblingDB('x').`；把行首 `db.<collection>` 简写改写为 `getCollection('x')`
+  （`system.js` 合并为完整集合名）；按词法括号深度切分，分号仅在 depth=0 且不在字符串时结束语句。
+  **只改写行首**——字符串字面量里的 `complex.event.created` 不能误伤；别名声明行不单独产生语句。
+- `MongoScriptEngine` / `MongoScriptDatabase`：补 `getSiblingDB` / `dropDatabase`，
+  `createCollection` 支持 `validator|validationLevel|validationAction|size|max`（驱动 4.7 要求
+  `ValidationLevel`/`ValidationAction` 枚举）；补 `NumberInt`/`NumberLong` 别名、可调用的
+  `BinData(subtype,base64)`，`Timestamp({t,i})` 对象式参数，`new Date()` 经 ScriptObjectMirror
+  的 `Date` 判定转成 BSON 日期（否则落空文档）。
+
+结果分类（截图 bug）根因与修复：这是查询页不变式（DDL/DML 不弹结果 tab）在 Mongo 上的缺失。
+- `ShellMongoClient.parseResult` 兜底 `else` 把任何未识别返回值经 `toMongoRecord` 序列化成
+  单行 JSON → `columnList()` 非空 → `ShellDBQueryMainTabController.hasQueryResult` 判定为查询并弹 tab。
+  `createCollection` 返回的 `MongoScriptDatabase` 包装对象正是这样被误判。修复：新增
+  `isScriptWrapper`（库/集合/游标包装对象）分支，只置 success 不生成结果记录。
+- `MongoScriptCollection.createIndex` 旧实现返回驱动生成的索引名字符串，同一兜底分支会把它
+  包装成单行结果 → 误弹 tab。字符串标量在结果层无法与真实查询区分，故从源头改为不回传
+  （保留 String 签名兼容，返回 null）。
+
+**第三层缺陷（UI 层，紧接上两层修复后用户仍看到一堆空 tab）**：结果层清空后，查询页仍弹出
+一堆"表中无列"的空 tab。根因是 `ShellMongoQueryMainTabController.doRun` 对每条
+`result.isSuccess()` 的语句**无条件** `addTab`，与 SQL 页 `ShellDBQueryMainTabController.hasQueryResult`
+不变式不一致；`result.hasResult()` 只用于切换显示模式，不控制是否开 tab。修复：把判定抽到纯业务
+工具 `ShellMongoQueryUtil.hasQueryResult(DBQueryResult)`（成功且有结果集列），Mongo 控制器改用它开 tab，
+并删掉重复的 `initInfoTab(results)` 调用。教训：QL 页与 NoSQL 页各自有查询控制器，修"查询结果 tab"
+类缺陷时必须检查**所有**查询页控制器（SQL 系 + Mongo/NoSQL），别只改 SQL 那一处；判定逻辑放纯工具
+才能无头单测，UI 控制器强依赖 FXML 不可直接测。
+
+矩阵：`MongoProtocolMatrixTest` 新增 `script-init-compat`（两份初始化脚本全文隔离库执行成功）
+与 `script-result-classification`（createCollection/createIndex/insertOne 无结果集列、find 有列）
+两场景；本批 9 PASS / 0 FAIL。独立真库测试 `MongoInitScriptExecutionTest` 复用
+`ShellMongoQueryUtil.hasQueryResult` 逐条断言初始化脚本不弹 tab；纯逻辑单测
+`ShellMongoQueryResultClassificationTest` 覆盖 DDL 空结果/写入 updateCount/失败/null（不弹）与
+find 有列（弹）5 例。反向验证三轮：`isScriptWrapper` 关闭→`complex-init.js #2 createCollection` 精确失败；
+`createIndex` 恢复返回索引名→`#3 createIndex` 精确失败；`hasQueryResult` 退化为只看 isSuccess→
+DDL/写入两例精确失败；恢复全绿。教训：给脚本引擎补 mongosh 兼容 API 时，凡"看起来有返回值"
+的 DDL 都要确认查询页不会把它当结果集；包装对象在结果层统一按无结果处理，标量型 DDL 返回值要在方法源头掐断，UI 开 tab 用统一判定。
 
 ## 非 SQL 四维完整矩阵 (2026-12-13)
 
@@ -751,6 +806,26 @@ create/alert DDL 不产生非法子句、真库拒绝 AUTHID 与 SQL SECURITY、
 - **PostgreSQL / SQLServer / DB2**：DDL 参与事务，alertTable 的 setAutoCommit(false)+rollback
   真库验证有效，失败后旧索引/外键保留，安全。
 本轮仅落档结论，未改这些方言代码；达梦修复照常提交。
+
+## Dump/run-SQL: FK ordering and auto-indexes
+- A schema-level dialect's `selectForeignKeyTables(database, schema)` keyed on `schema` MUST be
+  called with `null` first (e.g. `selectForeignKeyTables(null, schema)`). Passing the schema in
+  the `database` slot and `null` in `schema` makes `WHERE OWNER = NULL` return nothing, so the
+  FK dependency graph is empty and topological sort silently keeps the original order: a child
+  table can precede its parent. The run-SQL file then fails with "referenced table does not
+  exist" and cascades. This bit both Dameng (`ShellDamengUtil.sortTablesInHandler`) and Oracle
+  (`ShellOracleUtil.sortTablesInHandler`); verify by calling both argument orders against a live
+  schema and asserting the wrong one is empty / the right one lists FK children.
+- Dameng auto-creates a system-named index on FK columns (`INDEX` + digits, e.g. `INDEX33596821`)
+  alongside the FK constraint. It is NOT the constraint's own `INDEX_NAME` (that differs).
+  Dump handlers must exclude it: `CREATE OR REPLACE INDEX "<system-name>"` fails on the target
+  with "invalid index name". Filter by name pattern `INDEX\d+` AND column-set equal to some FK's
+  columns, so a user index on the same FK column is kept. A run-SQL "clean file" must be asserted
+  by collecting the handler's messageHandler output — exceptions are reported there, not thrown.
+- Single-table dump of a child table does not carry its parent's CREATE, so restoring into an
+  EMPTY schema cannot satisfy the FK — that is an inherent scope limit, record an explicit SKIP.
+  Restore it into a schema where the parent (and referenced parent rows) already exist, then
+  assert the FK still rejects orphan rows.
 
 ## Completion evidence
 

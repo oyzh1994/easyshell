@@ -110,6 +110,21 @@ public class ShellDBIndexDesignTab extends RichTab {
         this.flush();
     }
 
+    /**
+     * 重命名后原地刷新当前设计页（不关闭 tab）。
+     * <p>
+     * 树节点与本页共享同一个 {@link DBIndex} 对象，重命名事件在树节点 setName 之前同步派发，
+     * 因此这里必须先用事件的新名称更新共享对象，再重新加载定义，否则设计页仍按旧名展示，
+     * 造成 tree 选中项与 tab 内容不一致。保留 tab 实例可维持其位置与选中态。
+     *
+     * @param newName 重命名后的新名称
+     */
+    public void reloadRenamed(String newName) {
+        this.controller().reloadRenamed(newName);
+        // 刷新标题为新名称
+        this.flush();
+    }
+
     @Override
     public ShellDBIndexDesignTabController controller() {
         return (ShellDBIndexDesignTabController) super.controller();

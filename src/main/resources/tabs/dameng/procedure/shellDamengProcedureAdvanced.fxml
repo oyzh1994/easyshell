@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- PARALLEL_ENABLE 特征已停用：达梦 DM8 的 CREATE PROCEDURE 不接受 PARALLEL_ENABLE 子句
+     （真库实测：无论参数形式、是否带 AUTHID、何种顺序，均报「PARALLEL_ENABLE 附近语法分析出错」）。
+     整段注释保留，避免用户设置无效选项导致保存失败。安全性 AUTHID 真库支持，保留。 -->
 <?import cn.oyzh.fx.db.ui.DBSecurityTypeComboBox?>
 <?import cn.oyzh.easyshell.tabs.dameng.procedure.ShellDamengProcedureAdvancedController?>
 <?import cn.oyzh.fx.gui.label.AccentLabel?>
@@ -6,7 +9,7 @@
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
-<?import cn.oyzh.fx.plus.controls.button.FXCheckBox?>
+<!-- <?import cn.oyzh.fx.plus.controls.button.FXCheckBox?> -->
 <FXVBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
         fx:controller="cn.oyzh.easyshell.tabs.dameng.procedure.ShellDamengProcedureAdvancedController" flexHeight="100%" flexWidth="100%">
     <FXHBox realHeight="50" flexWidth="100%">
@@ -17,6 +20,8 @@
             <HBox.margin><Insets left="10" top="10"/></HBox.margin>
         </DBSecurityTypeComboBox>
     </FXHBox>
+    <!-- <!__ PARALLEL_ENABLE 特征行整段停用，原因见文件头注释 __> -->
+    <!-- <!__
     <FXHBox realHeight="50" flexWidth="100%">
         <AccentLabel realWidth="85" realHeight="25" text="%base.characteristic">
             <HBox.margin><Insets left="20" top="10"/></HBox.margin>
@@ -25,4 +30,5 @@
             <HBox.margin><Insets left="10" top="12"/></HBox.margin>
         </FXCheckBox>
     </FXHBox>
+    __> -->
 </FXVBox>

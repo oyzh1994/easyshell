@@ -440,6 +440,10 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
             // TODO: 去除特定架构
             //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellDamengUtil.removeSchema(createDefinition,this.sourceSchema);
+            //【已取代】旧实现直接回放 GET_DDL 原始文本，源序列被 ALTER CURRENT VALUE/CYCLE 回绕后 START WITH
+            // 与 MINVALUE/MAXVALUE 冲突，达梦报 -3605「MINVALUE 不能大于当前值/MAXVALUE不能小于当前值」。
+            // this.targetClient.executeSqlSimple(null, this.targetSchema, createDefinition);
+            createDefinition = ShellDamengUtil.normalizeSequenceCreateDdl(createDefinition);
             this.targetClient.executeSqlSimple(null, this.targetSchema, createDefinition);
             this.message("Create Sequence " + sequenceName);
             this.processedIncr();

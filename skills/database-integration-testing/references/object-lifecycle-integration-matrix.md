@@ -1749,3 +1749,47 @@ DB2 LUW 11.5.8 目录实测（`SYSCAT.ROUTINEPARMS`，`SPECIFICNAME=SQL261210092
 
 临时把 SQL 条件还原成 `P.ORDINAL > 0` 后重跑，`function-return-readback` 精确失败：
 `DB2 函数重载后返回值丢失`；恢复 `>= 0` 后再次 `TOTAL: 11 PASS, 0 FAIL, 0 SKIP`。
+
+## §39 转储→运行 SQL 文件：外键排序与系统索引（2026-12-13）
+
+### 用户报告与真库复现
+
+用户："达梦的运行 SQL 文件随便测试都是报错（通过转储获得），带外键的或复杂表"。
+真库（达梦 127.0.0.1:15237 SYSDBA）建 PARENT/CHILD(FK→PARENT)/COMPLEX(自增+多类型+默认值+注释+用户索引)，
+走完整转储→运行文件闭环，运行期消息捕获到两级报错：
+
+1. `被引用表[PARENT]不存在` → 建 CHILD 失败 → 后续 INSERT 全部 `无效的表或视图名[CHILD]`；
+2. 排序修复后仍剩 `无效的索引名`：转储导出了外键列上的系统索引 `INDEX3359xxxx`。
+
+### 根因
+
+- **排序参数传反**：`selectForeignKeyTables(database, schema)` 的方法体用第 2 参 `schema` 做
+  `connection(null, schema)` + `setString(1, schema)`；但 `ShellDamengUtil.sortTablesInHandler`
+  与 `ShellOracleUtil.sortTablesInHandler` 均写成 `selectForeignKeyTables(schema, null)`，
+  导致 `WHERE OWNER = NULL` 恒空 → 依赖图为空 → 拓扑排序失效 → 子表排在父表前。
+  真库实测：错误顺序返回 `[]`，正确顺序返回 `[CHILD]`，`selectParentTables(CHILD)=[PARENT]`。
+- **外键自动索引未过滤**：达梦为外键列自动建 `INDEX+数字` 系统索引（列=外键列），
+  但它不等于约束自身的 `INDEX_NAME`（实测约束 R 的 INDEX_NAME=INDEX33596818，
+  实际自动索引 INDEX33596821）。`selectConstraintIndexNames` 只过滤 P/U，漏掉它；
+  运行文件用 `CREATE OR REPLACE INDEX "INDEX33596821"` 报「无效的索引名」。
+
+### 修复
+
+- `ShellDamengUtil` / `ShellOracleUtil` 的 `sortTablesInHandler`：参数改为
+  `selectForeignKeyTables(null, schema)`（原调用整段保留为注释 + 取代说明）。
+- `ShellDamengDataDumpHandler.dumpIndex`：新增 `foreignKeyColumnSets` + `isForeignKeyAutoIndex`，
+  跳过「名字匹配 `INDEX\d+` 且列集合等于某外键列集合」的索引；用户显式索引不受影响。
+
+### 矩阵与反向验证
+
+- `DamengRunSqlFileMatrixTest`（真库）：静态判定 4 + catalog 参数 3 + 整库/单表端到端
+  （零异常、父在子前、无系统索引、用户索引保留、FK 行为生效、自增列、源库不变）。
+  `TOTAL: 22 PASS, 0 FAIL, 1 SKIP`（SKIP=单表带 FK 在纯空库还原，属固有限制）。
+- `OracleDumpSortParamMatrixTest`（真库 11g XE/DEMO）：两种参数顺序对比 +
+  直接调 `sortTablesInHandler` 断言父在子前。`TOTAL: 3 PASS, 0 FAIL, 0 SKIP`。
+- 反向 1：达梦排序参数还原成 `(schema,null)` → `whole-dump-restore-fk` 精确失败
+  「父表必须排在子表之前，parent=2929 child=390」，恢复全绿。
+- 反向 2：达梦 `isForeignKeyAutoIndex` 列匹配禁用 → 3 个自动索引断言精确失败，恢复全绿。
+- 反向 3：Oracle 排序参数还原 → `sortPutsParentBeforeChild` 精确失败
+  「实际顺序=[ORDERS, USERS] (parent=1, child=0)」，恢复全绿。
+- 定向回归：`DamengDataWorkflowUiIntegrationTest` 9/9 通过。

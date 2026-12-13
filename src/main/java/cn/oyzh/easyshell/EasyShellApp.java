@@ -4,6 +4,7 @@ import cn.oyzh.common.SysConst;
 import cn.oyzh.common.dto.Project;
 import cn.oyzh.common.exception.ExceptionUtil;
 import cn.oyzh.common.file.FileUtil;
+import cn.oyzh.common.log.JulLevel;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.log.JulUtil;
 import cn.oyzh.common.object.ObjectWatcherManager;
@@ -133,6 +134,7 @@ public class EasyShellApp extends FXApplication implements EventListener {
             } else {
                 FXConst.appIcon(ShellConst.ICON_PATH);
             }
+            JulLog.setLevel(JulLevel.WARN);
             // 事件总线
             EventFactory.registerEventBus(FXEventBus.class);
             EventFactory.syncEventConfig(FXEventConfig.SYNC);

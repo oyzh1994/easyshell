@@ -54,14 +54,14 @@ public class DamengFunctionAlertSqlGenerator extends DBSqlGenerator {
                     .append(returnParam.getDefinition());
         }
         String characteristic = function.getCharacteristic();
+        // 达梦函数特征输出顺序必须为 PARALLEL_ENABLE > DETERMINISTIC > AUTHID > RESULT_CACHE > PIPELINED。
+        // PIPELINED 必须是最后一个特征（紧邻 AS），否则达梦在下一个关键字处报“语法分析出错”。
+        // AGGREGATE 达梦普通标量函数不支持（需聚集实现专用语法），不生成。
         if (StringUtil.isNotBlank(characteristic)) {
-            if (characteristic.contains("PIPELINED")) {
-                this.sqlBuilder.append(" \nPIPELINED");
-            }
-            if (characteristic.contains("PARALLEL_ENABLE")) {
+            if (StringUtil.containsIgnoreCase(characteristic, "PARALLEL_ENABLE")) {
                 this.sqlBuilder.append(" \nPARALLEL_ENABLE");
             }
-            if (characteristic.contains("DETERMINISTIC")) {
+            if (StringUtil.containsIgnoreCase(characteristic, "DETERMINISTIC")) {
                 this.sqlBuilder.append(" \nDETERMINISTIC");
             }
         }
@@ -70,11 +70,11 @@ public class DamengFunctionAlertSqlGenerator extends DBSqlGenerator {
                     .append(function.getSecurityType());
         }
         if (StringUtil.isNotBlank(characteristic)) {
-            if (characteristic.contains("RESULT_CACHE")) {
+            if (StringUtil.containsIgnoreCase(characteristic, "RESULT_CACHE")) {
                 this.sqlBuilder.append(" \nRESULT_CACHE");
             }
-            if (characteristic.contains("AGGREGATE")) {
-                this.sqlBuilder.append(" \nAGGREGATE");
+            if (StringUtil.containsIgnoreCase(characteristic, "PIPELINED")) {
+                this.sqlBuilder.append(" \nPIPELINED");
             }
         }
         // 函数体

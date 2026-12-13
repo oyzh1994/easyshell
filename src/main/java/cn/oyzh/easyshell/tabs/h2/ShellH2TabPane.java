@@ -889,7 +889,8 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
         }
         boolean hadRecordTab = this.closeTableRecordTabs(
                 dbItem.schema(), event.tableName(), event.getNewTableName());
-        this.closeTableDesignTabs(dbItem.schema(), event.tableName(), event.getNewTableName());
+        // 旧实现关闭设计页会造成 tree 与 tab 内容错开；改为按新名原地刷新
+        this.reloadTableDesignTab(dbItem.schema(), event.tableName(), event.getNewTableName());
         if (hadRecordTab) {
             this.openTableRecord(dbItem.schema(), event.getNewTableName());
         }
@@ -969,7 +970,8 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
         if (!(event.getDbItem() instanceof ShellH2SchemaTreeItem dbItem)) {
             return;
         }
-        this.closeFunctionDesignTabs(dbItem.schema(), event.functionName());
+        // 旧实现关闭设计页会造成 tree 与 tab 内容错开；改为按新名原地刷新
+        this.reloadFunctionDesignTabs(dbItem.schema(), event.functionName(), event.getNewFunctionName());
     }
 
     /**
@@ -1013,7 +1015,8 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
         if (!(event.getDbItem() instanceof ShellH2SchemaTreeItem dbItem)) {
             return;
         }
-        this.closeSequenceDesignTabs(dbItem.schema(), event.sequenceName());
+        // 旧实现关闭设计页会造成 tree 与 tab 内容错开；改为按新名原地刷新
+        this.reloadSequenceDesignTab(dbItem.schema(), event.sequenceName(), event.getNewSequenceName());
     }
 
     /**
@@ -1085,7 +1088,8 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
         }
         boolean hadRecordTab = this.closeViewRecordTabs(
                 dbItem.schema(), event.viewName(), event.getNewViewName());
-        this.closeViewDesignTabs(dbItem.schema(), event.viewName(), event.getNewViewName());
+        // 旧实现关闭设计页会造成 tree 与 tab 内容错开；改为按新名原地刷新
+        this.reloadViewDesignTab(dbItem.schema(), event.viewName(), event.getNewViewName());
         if (hadRecordTab) {
             this.openViewRecord(dbItem.schema(), event.getNewViewName());
         }
@@ -1186,7 +1190,8 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
         try {
             ShellDBTriggerDesignTab tab = this.getTriggerDesignTab(event.getTarget(), event.triggerName());
             if (tab != null) {
-                tab.closeTab();
+                // 旧实现关闭 tab 会造成 tree 与 tab 内容错开；改为原地刷新
+                tab.reloadRenamed(event.newTriggerName());
             }
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -1206,7 +1211,9 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
         try {
             ShellDBIndexDesignTab tab = this.getIndexDesignTab(event.getTarget(), event.indexName());
             if (tab != null) {
-                tab.closeTab();
+                // 旧实现直接关闭 tab，导致 tree 选中项与 tab 内容错开；改为原地刷新
+                // tab.closeTab();
+                tab.reloadRenamed(event.newIndexName());
             }
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -1511,6 +1518,40 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener, DBDi
             if (tab != null) {
                 tab.closeTab();
             }
+        }
+    }
+
+    /** 表重命名后原地刷新设计页（按旧名定位、新名重载）。 */
+    private void reloadTableDesignTab(String schema, String oldName, String newName) {
+        ShellDBTableDesignTab tab = this.getTableDesignTab(schema, oldName);
+        if (tab != null) {
+            tab.reloadRenamed(newName);
+        }
+    }
+
+    /** 视图重命名后原地刷新设计页。 */
+    private void reloadViewDesignTab(String schema, String oldName, String newName) {
+        ShellDBViewDesignTab tab = this.getViewDesignTab(schema, oldName);
+        if (tab != null) {
+            tab.reloadRenamed(newName);
+        }
+    }
+
+    /** H2 函数重命名后原地刷新各重载设计页。 */
+    private void reloadFunctionDesignTabs(String schema, String oldName, String newName) {
+        for (H2RoutineKind kind : H2RoutineKind.values()) {
+            ShellH2FunctionDesignTab tab = this.getRoutineDesignTab(schema, kind, oldName);
+            if (tab != null) {
+                tab.reloadRenamed(newName);
+            }
+        }
+    }
+
+    /** H2 序列重命名后原地刷新设计页。 */
+    private void reloadSequenceDesignTab(String schema, String oldName, String newName) {
+        ShellH2SequenceDesignTab tab = this.getSequenceDesignTab(schema, oldName);
+        if (tab != null) {
+            tab.reloadRenamed(newName);
         }
     }
 

@@ -82,6 +82,23 @@ public class ShellDBIndexDesignTabController extends RichTabController {
     }
 
     /**
+     * 重命名后原地重载：按新名称更新共享对象并重新加载定义。
+     * <p>
+     * 与 {@link #init} 不同，这里不走遮罩、不重复绑定监听（监听只在首次 init 绑定），
+     * 仅重新执行信息加载，避免重命名时弹出遮罩，也便于无窗口环境验证。
+     *
+     * @param newName 重命名后的新名称
+     */
+    public void reloadRenamed(String newName) {
+        if (this.index == null) {
+            return;
+        }
+        this.index.setName(newName);
+        this.newData = StringUtil.isBlank(this.index.getName());
+        this.initInfo();
+    }
+
+    /**
      * 执行初始化
      */
     private void doInit() {

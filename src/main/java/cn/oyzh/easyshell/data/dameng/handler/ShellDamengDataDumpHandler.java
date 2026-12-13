@@ -7,6 +7,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.object.DamengColumn;
 import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.easyshell.dameng.object.DamengForeignKey;
 import cn.oyzh.easyshell.dameng.object.DamengFunction;
 import cn.oyzh.easyshell.dameng.object.DamengIndex;
 import cn.oyzh.easyshell.dameng.object.DamengProcedure;
@@ -20,9 +21,11 @@ import cn.oyzh.easyshell.dameng.object.DamengView;
 import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBTableSelectParam;
+import cn.oyzh.fx.db.param.DBTypeSelectParam;
 import cn.oyzh.easyshell.util.dameng.ShellDamengDataUtil;
 import cn.oyzh.easyshell.util.dameng.ShellDamengUtil;
 import cn.oyzh.fx.db.DBDialect;
@@ -30,8 +33,11 @@ import cn.oyzh.fx.db.data.handler.DBDataDumpHandler;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
-import cn.oyzh.fx.db.param.DBTypeSelectParam;
+import java.util.Locale;
+import java.util.Set;
 
 /**
  * Dameng数据转储处理器
@@ -304,11 +310,16 @@ public class ShellDamengDataDumpHandler extends DBDataDumpHandler {
         }
         // 主键、唯一约束自带的索引已随建表语句创建，再写一次会因「此列列表已索引」失败
         List<String> constraintIndexes = this.dbClient.selectConstraintIndexNames(null, this.schema, table.getName());
+        // 外键约束会自动在外键列上建系统命名索引（INDEX+数字，如 INDEX33596821），
+        // 它随建表语句里的 FK 约束一起生成，且达梦禁止用 CREATE OR REPLACE INDEX
+        // 重建/替换这种系统索引（报「无效的索引名」）。转储必须跳过它，
+        // 否则目标库运行文件到这一段必然报错；用户显式建的普通索引不受影响。
+        List<Set<String>> fkColumnSets = this.foreignKeyColumnSets(table);
         this.message("Dumping Indexes of Table " + table.getName());
         for (DamengIndex index : indexes) {
             try {
                 this.checkInterrupt();
-                if (constraintIndexes.contains(index.getName())) {
+                if (constraintIndexes.contains(index.getName()) || isForeignKeyAutoIndex(index, fkColumnSets)) {
                     continue;
                 }
                 String definition = this.dbClient.selectIndexDefinition(this.dbClient.index(null, this.schema, index.getName()));
@@ -328,6 +339,68 @@ public class ShellDamengDataDumpHandler extends DBDataDumpHandler {
                 this.handleDumpError(ex);
             }
         }
+    }
+
+    /**
+     * 查询表上所有外键的列集合（大写），用于识别外键自动索引。
+     *
+     * @param table 表
+     * @return 每个外键一列集合
+     */
+    private List<Set<String>> foreignKeyColumnSets(DamengTable table) {
+        List<DamengForeignKey> foreignKeys = this.dbClient.selectForeignKeys(
+                new DBForeignKeySelectParam(null, this.schema, table.getName()));
+        List<Set<String>> sets = new ArrayList<>();
+        if (CollectionUtil.isEmpty(foreignKeys)) {
+            return sets;
+        }
+        for (DamengForeignKey fk : foreignKeys) {
+            List<String> columns = fk.getColumns();
+            if (CollectionUtil.isEmpty(columns)) {
+                continue;
+            }
+            Set<String> set = new HashSet<>();
+            for (String column : columns) {
+                set.add(column.toUpperCase(Locale.ROOT));
+            }
+            sets.add(set);
+        }
+        return sets;
+    }
+
+    /**
+     * 判定索引是否为达梦为外键自动创建的系统索引。
+     * <p>
+     * 同时满足两个条件才认定：索引名是 {@code INDEX+数字} 的系统命名，
+     * 且其列集合恰好等于某个外键的列集合。用户显式创建的普通索引即使建在外键列上，
+     * 只要名字不是系统命名格式，就不会被误判。
+     *
+     * @param index         索引
+     * @param fkColumnSets  外键列集合
+     * @return 是否外键自动索引
+     */
+    public static boolean isForeignKeyAutoIndex(DamengIndex index, List<Set<String>> fkColumnSets) {
+        String name = index.getName();
+        if (StringUtil.isBlank(name) || !name.toUpperCase(Locale.ROOT).matches("INDEX\\d+")) {
+            return false;
+        }
+        if (CollectionUtil.isEmpty(fkColumnSets)) {
+            return false;
+        }
+        List<cn.oyzh.fx.db.index.DBIndexColumn> indexColumns = index.getColumns();
+        if (CollectionUtil.isEmpty(indexColumns)) {
+            return false;
+        }
+        Set<String> indexSet = new HashSet<>();
+        for (cn.oyzh.fx.db.index.DBIndexColumn column : indexColumns) {
+            indexSet.add(column.getColumnName().toUpperCase(Locale.ROOT));
+        }
+        for (Set<String> fkColumns : fkColumnSets) {
+            if (fkColumns.equals(indexSet)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

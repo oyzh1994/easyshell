@@ -16,6 +16,7 @@
 - 表变更判定用 isXxxChanged() 非 hasXxx()；空注释归一 null；DBFiledTypeComboBox 忽略大小写。外键 dbName：纯库级填库名、库+模式填 schema 且 selectColumns/selectTablesSimple 的 dbName 留空。
 - H2 外键的 referencedDatabase 实为“引用模式”（设计页隐藏该列），getter 必须回退 显式→schema→dbName→连接默认 schema；引用表下拉和 DDL 都依赖它。SHOW CREATE 解析保留 REFERENCES 的 schema 段，未写模式的旧 DDL 回退当前表模式。
 - DB2：DROP COLUMN/类型/长度/精度/生成变更置 REORG PENDING，REORG 在列变更后索引前；ADMIN_CMD 用 execute()；主键/唯一键须 NOT NULL；catalog 回退 null 且关闭前提交，不提交 -4471 挂连接。索引方式只普通+CLUSTER（methodItems() 钩子覆写）。RESTRICT≠NO ACTION（catalog R/A），DDL 不能吞 RESTRICT。视图可更新性以 SYSCAT.VIEWS.READONLY 为准。触发器 -206 a2 非 bug。LUW 11.5.8 例程不支持 AUTHID/SQL SECURITY（-104），函数/过程高级面板安全性控件已停用，SYSCAT.ROUTINES 无 SECURITY_TYPE 列，别用 DDL 文本回退解析。标量函数返回值在 SYSCAT.ROUTINEPARMS 是 ORDINAL=0/ROWTYPE='C'，listRoutineParam 不能只取 ORDINAL>0；映射 position=0+OUT 供 Db2Function#setParams 回填，表函数 ROWTYPE='R' 行与过程 ORDINAL=0 行排除。
+- 转储→运行SQL外键坑：`selectForeignKeyTables(database, schema)` 方法体用第2参 schema，模式级方言必须传 `(null, schema)`；达梦/Oracle 的 `sortTablesInHandler` 曾传反成 `(schema,null)` 致依赖图空、子表排在父表前、运行文件报「被引用表不存在」。达梦外键列自动建 `INDEX\d+` 系统索引（≠约束 INDEX_NAME），dumpIndex 需按「名字 INDEX\d+ 且列集合==外键列」跳过，否则运行文件 `CREATE OR REPLACE INDEX` 报「无效的索引名」。运行文件异常只进 messageHandler 不抛出，矩阵须收集消息断言零异常。单表带FK转储不含父表→纯空库无法还原属固有限制(显式SKIP)，须目标库预建父表+父行。
 - 达梦：DDL 隐式提交不可回滚（rollback 无效）——约束变更必须「先建后删」否则中途失败丢旧对象。检查约束临时名 ADD→DROP→RENAME、触发器 CREATE OR REPLACE 已防护；索引曾先 DROP→CREATE 丢旧→改 CREATE OR REPLACE INDEX（失败保留旧、成功原子替换，改名先 REPLACE 后 DROP 旧）；外键曾先 DROP→ADD 丢旧→改临时名 ADD 校验→不同列 DROP 旧→RENAME（同列 ADD 会自动移除旧故跳过 DROP；同名 ADD 必冲突）。真库语义：CREATE OR REPLACE INDEX 失败保留旧/改列生效；临时名 ADD FK 同列自动移除旧、不同列共存；RENAME CONSTRAINT 可用。矩阵 DamengConstraintLossMatrixTest 真库 13 PASS（DDL6+失败4含检查/触发器对照+正常3），反向回退先删后建 6 处精确失败。CURRENT_TIMESTAMP 回读无括号；NOMINVALUE 三步改序列。
 - SQLite 删列重建过滤 isDeleted()；CHECK/FK 走 table.constraints，索引/触发器走 definition；DDL 参与事务且自动提交连接不能 commit。PG 失败语句致事务 aborted 故唯一表名不预 DROP；money setString，序列 SELECT LAST_VALUE 无 ORDER。SQLServer DROP VIEW 不带库名、中文列 NVARCHAR、双连接 READ_UNCOMMITTED、truncate 先查 isAutoIncrement 再 RESEED。
 - 记录过滤器 value() 的 valueBox==null 必须返回 setValue()（否则 NAME='='）。executeSql() 保存 autoCommit、执行期自动提交、finally 恢复。方言差异收在 DialectProfile/RecordDriver 能力方法，别散落 driver.id()。query-timeout 探针用元数据 getDatabaseProductName 别用 SELECT 1。
@@ -24,6 +25,7 @@
 - DDL：H2 SHOW CREATE 恢复 constraints 做 DROP/ADD；SQLServer DROP VIEW 去库名；24 个 DDL 生成器过滤 deleted 参数；Oracle 编译异常附 ALL_ERRORS；H2/PG 序列改范围补 START WITH；ShellSequenceUtil.validateSequence 拒步长0/min>max；SQLite 视图改 BEGIN/COMMIT 失败回滚。
 - 数据/SQL：ShellDataFileUtil 去 BOM 保留 SQL 字面量 CR；SQLServer LF 拆批+N'...'；ShellDataJsonTypeFileReader 保留 BigDecimal；传输 handleFailure(ex,isContinueWithErrors())，PG 失败分页 break；Oracle/达梦 DDL 错误需在 result 层识别补偿。
 - 查询/刷新：doRun/explain 用 hasQueryResult(isSuccess&&!columnList().isEmpty()) 开结果 tab；7 分层方言 refreshIndex 末尾补 invalidateOtherScopes 修跨库/模式补全对象不出现（H2/SQLite 免）。库/模式能力差异由 ScopeCapability 建模、不支持显式 SKIP。
+- 重命名 tree/tab 一致性：设计页与 tree 共享 DB 对象，rename 事件同步派发时对象尚未改名。各 tab 加 reloadRenamed(newName)→controller 先 setName(newName)（表=tableName/originalName、H2例程/序列=originalName、事件=event）+newData=false 再同步 initInfo()，禁止 closeTab（关闭会让 TabPane 落到相邻旧 tab）。八类对象×9 方言 on*Renamed 已接入；H2 用 reloadXxxDesignTab(s) 辅助。详见 2026-12-13 日志。
 
 ## 驱动
 - 跨方言 DDL 隐式提交约束丢失排查（真库）：达梦/Oracle 索引+外键先删后建失败即丢；MySQL/MariaDB 外键丢但索引单条 ALTER 原子安全；PG/SQLServer/DB2 DDL 事务性安全。Oracle 同列禁两索引(ORA-01408)/两外键(ORA-02275)，达梦 REPLACE/临时名方案不可套用。详见参考矩阵 §37。
@@ -35,4 +37,4 @@
 
 ## 其他
 - Linux 中文输入 toolkit 前 ImeEnv.install()；打包只留 EasyShell_v*.tar.gz。i18n：easyshell ascii+\uXXXX+LF+%s，base-i18n latin-1+CRLF+{0}，8 语言。Docker 基线 docker/postgresql/init.sql 旧卷不自动重跑。
-- 遗留：base-common:1.0.5 缺 XMLReader 致 11 FXML 测试失败；MongoComplexDataIntegrationTest 7 个无 JavaFX 失败。
+- 遗留：base-common:1.0.5 缺 XMLReader 致 11 FXML 测试失败。注：原记“MongoComplexDataIntegrationTest 7 个无 JavaFX 失败”中两例其实是真 bug（`MongoColumn.copy()` 丢 name/type 致数据页整表空白，2026-12-13 已修复，见当日日志），全类现 25/0/0。

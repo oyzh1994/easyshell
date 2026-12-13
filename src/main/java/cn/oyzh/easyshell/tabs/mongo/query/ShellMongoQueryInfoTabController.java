@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.mongo.query;
 
+import cn.oyzh.easyshell.query.mongo.ShellMongoQueryEditor;
 import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.gui.tabs.RichTabController;
@@ -20,7 +21,7 @@ public class ShellMongoQueryInfoTabController extends RichTabController {
      * 根节点
      */
     @FXML
-    private FXTextArea infoArea;
+    private ShellMongoQueryEditor infoArea;
 
     /**
      * 初始化

@@ -87,6 +87,9 @@ public class ShellSqliteFunctionDesignTabController extends RichTabController {
 
     private boolean unsaved;
 
+    /** 监听与补全是否已绑定；重命名重载会再次进入 doInit，重复绑定会让一次编辑触发多次 markUnsaved */
+    private boolean listenersBound;
+
     /**
      * 初始化
      *
@@ -98,6 +101,18 @@ public class ShellSqliteFunctionDesignTabController extends RichTabController {
     }
 
     /**
+     * 重命名后按新名称原地重载。SQLite 函数页的所有加载都在 doInit 中完成，
+     * 这里直接复用同一逻辑（不走遮罩），先更新函数名再由 doInit 重置名称字段并重载内容。
+     */
+    public void reloadRenamed(String newName) {
+        if (this.function == null) {
+            return;
+        }
+        this.function.setName(newName);
+        this.doInit(this.function, this.dbItem);
+    }
+
+    /**
      * 执行初始化
      *
      * @param function 函数对象
@@ -105,12 +120,6 @@ public class ShellSqliteFunctionDesignTabController extends RichTabController {
      */
     private void doInit(SQLiteFunction function, ShellSqliteRootTreeItem dbItem) {
         this.dbItem = dbItem;
-        // 补全需要连接的库/模式上下文，否则候选里只有关键字、搜不到表。
-        // SQLite 函数页有三个 SQL 编辑器，默认显示 expression，按种类还可能切到 generatedExpression，
-        // 三者都必须绑定，漏掉的默认页会只提示关键字、搜不到表和视图。
-        this.expression.bindCompletion(dbItem);
-        this.generatedExpression.bindCompletion(dbItem);
-        this.definition.bindCompletion(dbItem);
         this.client = dbItem.client();
         this.function = function == null ? new SQLiteFunction() : function;
         this.originalName = function == null ? null : function.getName();
@@ -143,16 +152,25 @@ public class ShellSqliteFunctionDesignTabController extends RichTabController {
         this.definition.forgetHistory();
         this.unsaved = function == null;
         this.updateKindLayout();
-        this.kind.valueProperty().addListener((observable, oldValue, newValue) -> {
-            this.updateKindLayout();
-            this.markUnsaved();
-        });
-        this.targetTable.textProperty().addListener((observable, oldValue, newValue) -> this.markUnsaved());
-        this.returnType.selectedItemProperty().addListener((observable, oldValue, newValue) -> this.markUnsaved());
-        this.generatedStorage.valueProperty().addListener((observable, oldValue, newValue) -> this.markUnsaved());
-        this.expression.textProperty().addListener((observable, oldValue, newValue) -> this.markUnsaved());
-        this.generatedExpression.textProperty().addListener((observable, oldValue, newValue) -> this.markUnsaved());
-        this.definition.textProperty().addListener((observable, oldValue, newValue) -> this.markUnsaved());
+        // 补全与监听只绑定一次：重命名重载会再次进入 doInit，重复绑定会让一次编辑触发多次 markUnsaved。
+        // 补全需要连接的库/模式上下文，否则候选里只有关键字、搜不到表；三个 SQL 编辑器
+        // （expression / generatedExpression / definition）都必须绑定，漏掉的默认页会只提示关键字、搜不到表和视图。
+        if (!this.listenersBound) {
+            this.listenersBound = true;
+            this.expression.bindCompletion(dbItem);
+            this.generatedExpression.bindCompletion(dbItem);
+            this.definition.bindCompletion(dbItem);
+            this.kind.valueProperty().addListener((observable, oldValue, newValue) -> {
+                this.updateKindLayout();
+                this.markUnsaved();
+            });
+            this.targetTable.textProperty().addListener((observable, oldValue, newValue) -> this.markUnsaved());
+            this.returnType.selectedItemProperty().addListener((observable, oldValue, newValue) -> this.markUnsaved());
+            this.generatedStorage.valueProperty().addListener((observable, oldValue, newValue) -> this.markUnsaved());
+            this.expression.textProperty().addListener((observable, oldValue, newValue) -> this.markUnsaved());
+            this.generatedExpression.textProperty().addListener((observable, oldValue, newValue) -> this.markUnsaved());
+            this.definition.textProperty().addListener((observable, oldValue, newValue) -> this.markUnsaved());
+        }
     }
 
     /**

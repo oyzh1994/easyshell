@@ -258,6 +258,21 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
     }
 
     /**
+     * 获取数据工作流作用域名称
+     * <p>
+     * 数据导入、导出、转储等页面按「作用域」定位对象：库级方言取库名，模式级方言取模式名，
+     * 库与模式分层的方言（PostgreSQL、SQL Server）取「库.模式」。对象节点自身不拥有作用域维度，
+     * 沿父链取最近 {@link ShellDBScopeItem} 的 {@code dataScope()}；作用域名称的方言差异由
+     * 作用域节点自己的 {@code dataScope()} 覆写表达，对象节点不需要也不允许再各自拼装。
+     *
+     * @return 作用域名称，未找到作用域节点时回退到库名
+     */
+    public String dataScope() {
+        ShellDBTreeItem<?, C> scope = this.scopeItem();
+        return scope instanceof ShellDBScopeItem item ? item.dataScope() : this.dbName();
+    }
+
+    /**
      * 关闭下层作用域子节点
      * <p>
      * 分层方言（库下再分模式）关闭或删除库时，先关闭模式子节点，各标签页才能感知关闭；
