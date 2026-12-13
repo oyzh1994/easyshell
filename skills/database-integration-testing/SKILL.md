@@ -752,6 +752,26 @@ create/alert DDL 不产生非法子句、真库拒绝 AUTHID 与 SQL SECURITY、
   真库验证有效，失败后旧索引/外键保留，安全。
 本轮仅落档结论，未改这些方言代码；达梦修复照常提交。
 
+## Dump/run-SQL: FK ordering and auto-indexes
+- A schema-level dialect's `selectForeignKeyTables(database, schema)` keyed on `schema` MUST be
+  called with `null` first (e.g. `selectForeignKeyTables(null, schema)`). Passing the schema in
+  the `database` slot and `null` in `schema` makes `WHERE OWNER = NULL` return nothing, so the
+  FK dependency graph is empty and topological sort silently keeps the original order: a child
+  table can precede its parent. The run-SQL file then fails with "referenced table does not
+  exist" and cascades. This bit both Dameng (`ShellDamengUtil.sortTablesInHandler`) and Oracle
+  (`ShellOracleUtil.sortTablesInHandler`); verify by calling both argument orders against a live
+  schema and asserting the wrong one is empty / the right one lists FK children.
+- Dameng auto-creates a system-named index on FK columns (`INDEX` + digits, e.g. `INDEX33596821`)
+  alongside the FK constraint. It is NOT the constraint's own `INDEX_NAME` (that differs).
+  Dump handlers must exclude it: `CREATE OR REPLACE INDEX "<system-name>"` fails on the target
+  with "invalid index name". Filter by name pattern `INDEX\d+` AND column-set equal to some FK's
+  columns, so a user index on the same FK column is kept. A run-SQL "clean file" must be asserted
+  by collecting the handler's messageHandler output — exceptions are reported there, not thrown.
+- Single-table dump of a child table does not carry its parent's CREATE, so restoring into an
+  EMPTY schema cannot satisfy the FK — that is an inherent scope limit, record an explicit SKIP.
+  Restore it into a schema where the parent (and referenced parent rows) already exist, then
+  assert the FK still rejects orphan rows.
+
 ## Completion evidence
 
 Report:

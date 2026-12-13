@@ -573,7 +573,10 @@ private ShellDamengUtil() {
 
         // 查询外键，构建依赖图：子表 -> 父表（子表依赖父表）
         // 查询有外键的表名称
-        List<String> fTables = dbClient.selectForeignKeyTables(tables.getFirst().getSchema(), null);
+        // 注意 selectForeignKeyTables(database, schema)：达梦是模式级方言，database 传 null，
+        // schema 必须落在第二个参数；传反会导致 WHERE OWNER = NULL 恒为空、跳过拓扑排序，
+        // 子表排在父表前，运行转储 SQL 时建子表因「被引用表不存在」失败。
+        List<String> fTables = dbClient.selectForeignKeyTables(null, tables.getFirst().getSchema());
         for (DamengTable table : tables) {
             if (!fTables.contains(table.getName())) {
                 continue;
