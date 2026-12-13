@@ -45,7 +45,7 @@ public class ShellMysqlDataImportHelper {
         if (value == null) {
             return null;
         }
-        if (value.toString().isEmpty()) {
+        if (value.toString().isEmpty() && !column.supportString() && !column.supportText()) {
             return null;
         }
         if (column.isDateType()) {
@@ -158,7 +158,10 @@ public class ShellMysqlDataImportHelper {
                     continue;
                 }
                 Object val = record.getValue(column.getName());
-                val = DBUtil.unwrapData(val, DBDialect.MYSQL);
+                if (!(val instanceof CharSequence text && text.isEmpty()
+                        && (column.supportString() || column.supportText()))) {
+                    val = DBUtil.unwrapData(val, DBDialect.MYSQL);
+                }
                 sql.append(toSqlLiteral(column, val, config)).append(", ");
             }
             sql.deleteCharAt(sql.length() - 2);

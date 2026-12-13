@@ -59,8 +59,11 @@ public class RenameRebuildSafetyTest {
     public void db2RoutineRenameUsesTransaction() throws IOException {
         String text = read("src/main/java/cn/oyzh/easyshell/db2/ShellDb2Client.java");
         assertTrue(text.contains("renameRoutineInTransaction"));
-        String txn = methodBody("src/main/java/cn/oyzh/easyshell/db2/ShellDb2Client.java",
+        String rename = methodBody("src/main/java/cn/oyzh/easyshell/db2/ShellDb2Client.java",
                 "private void renameRoutineInTransaction");
+        assertTrue(rename.contains("this.dropAndCreateRoutineInTransaction("));
+        String txn = methodBody("src/main/java/cn/oyzh/easyshell/db2/ShellDb2Client.java",
+                "private void dropAndCreateRoutineInTransaction");
         assertTrue(txn.contains("setAutoCommit(false)"));
         assertTrue(txn.contains("connection.commit()"));
         assertTrue(txn.contains("rollbackQuietly"));

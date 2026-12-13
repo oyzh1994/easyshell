@@ -330,3 +330,634 @@ mvn -Dtest='Db2*Test' test
 Report the test class, executed count, live database/container and driver version,
 objects and lifecycle transitions covered, observable behavior checks, server
 limitations with SQLCODE/SQLSTATE, and whether cleanup/rollback assertions passed.
+
+## 13. UI-first component lifecycle sweep (2026-12-12)
+
+The current sweep is under `src/test/java/cn/oyzh/easyshell/qa/component/`. It starts
+from real JavaFX tree items, design tabs, and query main tabs; popup shells are not
+driven headlessly, but the same business methods used by `save()` are invoked.
+
+| Matrix | Lane / baseline |
+| --- | --- |
+| `TableLifecycleMatrixTest` | H2 + SQLite; 18 PASS / 0 FAIL / 3 SKIP. Covers UI menu wiring, structure clone, clone with data, complex clone, rename, drop, create/alter from designer, clone after alter. Table-comment assertions are explicit SKIP where dialects do not reload comments. |
+| `TableCloneLiveMatrixTest` | PostgreSQL, SQL Server, DB2, Oracle, Dameng, MySQL, and MariaDB live lanes, each 7 PASS / 0 FAIL / 0 SKIP. Covers fixture query, tree menu, structure-only clone with zero rows, clone with data and value fidelity, PK enforcement on the clone, rename, and drop. |
+| `ViewLifecycleMatrixTest` | H2 + SQLite; 12 PASS / 0 FAIL / 0 SKIP. Covers designer create, tree menu, clone, definition edit, rename, drop; verifies changed query results, not only catalog text. |
+| `ViewLiveMatrixTest` | PostgreSQL, SQL Server, DB2, Oracle, Dameng, MySQL, and MariaDB live lanes, each 6 PASS / 0 FAIL / 0 SKIP. Creates a base table, then verifies view create/query, tree menu, clone, definition change, rename, and drop through real queries. |
+| `IndexLifecycleMatrixTest` | H2 + SQLite; 12 PASS / 0 FAIL / 0 SKIP. Covers designer definition persistence, tree menu, real index-column change via `rebuildIndex`, clone, rename, drop. |
+| `IndexLiveMatrixTest` | PostgreSQL, SQL Server, MySQL, MariaDB live lanes: 6 PASS / 0 FAIL / 0 SKIP each; DB2, Oracle, and Dameng: 5 PASS / 0 FAIL / 1 SKIP each. Starts from the real scope tree item and index tree item. Unique-index constraint behavior proves that create/alter/clone/rename/drop really change enforcement. Clone is an explicit SKIP on DB2/Oracle/Dameng because those engines reject a duplicate index on the same column list (SQL0605W/01550, ORA-01408, 此列列表已索引). |
+| `TriggerLifecycleMatrixTest` | H2 + SQLite; 12 PASS / 0 FAIL / 0 SKIP. Uses H2 generator-produced trigger source and an audit table to prove trigger body changes and clones actually fire. |
+| `TriggerLiveMatrixTest` | PostgreSQL, SQL Server, DB2, Oracle, Dameng, MySQL, and MariaDB live lanes, each 6 PASS / 0 FAIL / 0 SKIP. Starts from the real scope tree item and trigger tree item. Every step INSERTs a row and checks the audit table, so create, body change, clone, rename, and drop are verified by behavior rather than catalog text. PostgreSQL uses two generated trigger functions (`v1`/`v2`) to make body edits observable. |
+| `SequenceLifecycleMatrixTest` | H2 6 PASS / 6 SKIP; SQLite all 6 SKIP. Covers start/increment behavior, alter, clone, rename, drop. H2 alter requires `DBSequenceAlertParam.setOriginalSequence(original)`. |
+| `SequenceLiveMatrixTest` | PostgreSQL, SQL Server, DB2, Oracle, and Dameng live lanes, each 6 PASS / 0 FAIL / 0 SKIP. Covers create/next-value behavior, tree menu wiring, alter step/increment, clone, rename, and drop. NEXT VALUE must fail or return no record after drop; PostgreSQL `nextval` regclass literals must quote both schema and sequence names. DB2 cache 0 and Oracle/Dameng cache 2 avoid dialect minimum-cache errors. |
+| `RoutineLifecycleMatrixTest` | H2 6 PASS / 15 SKIP; SQLite all SKIP. H2 alias functions are invoked; H2 stored procedures and SQLite routines are explicit capability SKIPs. |
+| `EventLifecycleMatrixTest` | MySQL and MariaDB live lanes, each 6 PASS / 0 FAIL / 0 SKIP. Drives real event design tabs and verifies `CREATE`/`ALTER EVENT` effects through a firing audit table. `event_scheduler` must be ON. |
+| `QueryLifecycleMatrixTest` | H2 + SQLite, each 6 PASS / 0 FAIL / 0 SKIP. Saves SQL through `ShellDBQueryMainTabController`, then executes saved content to avoid a text-only assertion. |
+| `QueryLiveMatrixTest` | PostgreSQL + MySQL live lanes, each 6 PASS / 0 FAIL / 0 SKIP. Uses the real dialect schema/database tree item as the query target, saves SQL through the real query main tab, then executes the saved SQL on the live database. The client's `ShellConnect.id` is set to a per-run iid because `save()` writes it into `query.iid`. |
+| `RoutineLiveMatrixTest` | MySQL, MariaDB, and DB2 live lanes, each 10 PASS / 0 FAIL / 0 SKIP. Functions assert return values; procedures assert audit-table side effects. DB2 uses a random schema and qualified routine names. |
+| `RoutineAdditionalLiveMatrixTest` | PostgreSQL, SQL Server, Oracle, and Dameng live lanes, each 10 PASS / 0 FAIL / 0 SKIP — the four remaining dialects. Functions assert return values; procedures write an audit table. All object names carry a random suffix so Oracle/Dameng user schemas (which are not rebuilt) stay isolated across runs. Procedure invocation is dialect-aware: `CALL` on PG/Oracle/Dameng, `EXEC` on SQL Server. |
+| `SchemaChangeParityScenario` (inside `TableDesignMatrixTest`) | H2 + SQLite; 4 scenarios × 2 dialects. Verifies awkward old-shape rows survive an alter, named/anonymous CHECKs survive a rebuild, dependent views still query after the base changes, and duplicate DDL is explicitly rejected. Baseline: 438 PASS / 0 FAIL / 19 SKIP for the whole table-design matrix. |
+| `SchemaChangeParityLiveTest` | PostgreSQL live lane, 9 PASS / 0 FAIL / 0 SKIP. Same old-shape/dependent-object/idempotency cases on a real engine; `executeSql` errors are detected through result-level `isSuccess`/`msg`/`records`, not only the outer `isSuccess`. |
+
+Two real product defects were found and fixed during this sweep:
+
+- `ShellDb2Helper.buildRoutineDdl(...)` omitted `()` for parameterless DB2 routines,
+  producing `SQLCODE=-104`. DB2 LUW requires an empty argument list even for zero
+  parameters; `Db2DdlSyntaxTest` is 26 PASS / 0 FAIL / 0 SKIP after the fix.
+- `shellMariadbEventDesignTab.fxml` used `ShellDBEditor` without importing it, so
+  FXMLLoader failed with `ShellDBEditor is not a valid type`.
+- `ShellSqlServerClient.dropView(...)` generated `DROP VIEW [database].[schema].[view]`,
+  but SQL Server rejects a database prefix in `DROP VIEW`. The generated object name is
+  now only `schema.view` or `view`; the connection still carries the database.
+- DB2, Oracle, and Dameng rejected index rename because the default `DBClient.rebuildIndex`
+  uses create-new-before-drop-old when the name changes. Those engines forbid two indexes
+  on the same column list. Each client now overrides `rebuildIndex` and delegates to
+  `ShellDdlHelper.rebuildIndexDropFirst(...)`, which drops the old index first, creates the
+  new definition, and restores the original definition on failure.
+- Oracle and Dameng trigger definitions read from the catalog are stripped of the
+  PL/SQL `END;` terminator. Cloning or renaming replayed the stripped text and produced
+  invalid triggers (ORA-04098 / PLS-00103). `ShellTriggerHelper.ensureTerminator(...)`
+  restores the semicolon for those two dialects; it is applied by trigger clone/rename
+  and by the scope tree items' `executeTriggerSql(...)`. PostgreSQL `CREATE INDEX` names
+  cannot be schema-qualified, unlike DB2/Oracle/Dameng.
+- The data-parity sweep exposed two SQLite table-rebuild constraints now encoded in the
+  tests: a rebuild only preserves CHECKs/FKs when the caller passes the full load→save
+  object set (empty checks means "drop all checks"), and a dependent view must be removed
+  and recreated around the rebuild or the final `ALTER TABLE ... RENAME TO` fails with
+  `no such table`. These are test-fixture/UI-sequence requirements, not silently skipped
+  cells. The PostgreSQL live lane additionally confirms that a rejected DDL/DML may still
+  return an outer `isSuccess=true`, so assertions must inspect result-level messages and
+  records.
+
+Run the sweep through the connection-export environment injector (never place real
+passwords in source):
+
+```bash
+python3 /tmp/easyshell_component_env.py \
+  TableLifecycleMatrixTest,ViewLifecycleMatrixTest,IndexLifecycleMatrixTest,TriggerLifecycleMatrixTest,\
+  SequenceLifecycleMatrixTest,SequenceLiveMatrixTest,RoutineLifecycleMatrixTest,EventLifecycleMatrixTest,\
+  QueryLifecycleMatrixTest,RoutineLiveMatrixTest,ViewLiveMatrixTest,TableCloneLiveMatrixTest,\
+  IndexLiveMatrixTest,TriggerLiveMatrixTest,SchemaChangeParityLiveTest,\
+  RoutineAdditionalLiveMatrixTest,QueryLiveMatrixTest
+```
+
+The final combined focused run covered all component matrices, the record/table-design
+matrices, and the product regression contracts: **164 tests, 0 failures, 0 errors**.
+Index and trigger live lanes cover all seven JDBC dialects with real behavior checks;
+view and table-clone lanes were extended to MySQL/MariaDB as well. Function/procedure
+live lanes now cover all seven dialects (MySQL/MariaDB/DB2 in `RoutineLiveMatrixTest`,
+PostgreSQL/SQL Server/Oracle/Dameng in `RoutineAdditionalLiveMatrixTest`), and the
+query component has live lanes on PostgreSQL and MySQL. The only SKIPs are the expected
+index-clone capability gaps on DB2/Oracle/Dameng. All previously identified gaps are
+now closed; the two new lanes reported no new product defects.
+
+## 14. Routine parameter and return-value deep matrix (2026-12-12)
+
+`src/test/java/cn/oyzh/easyshell/qa/routine/` adds `RoutineParamLocalTest` and
+`RoutineParamLiveMatrixTest`. The live matrix drives the real dialect clients and
+verifies behavior, not catalog text: a function is called through `SELECT`, and a
+procedure writes an audit table. It covers parameter create/add/type/rename/delete,
+definition change, parameter length change, return type and return length change,
+PG-only OUT/INOUT parameter mode and return-parameter rename, the full procedure
+parameter lifecycle, and DB2 overloaded functions addressed by `SPECIFIC NAME`.
+SQLite has no persistent routines and every routine scenario is an explicit SKIP;
+H2 only has ALIAS functions and rejects stored procedures explicitly.
+
+| Matrix | Lane / baseline |
+| --- | --- |
+| `RoutineParamLocalTest` | H2 alias functions 2 PASS / 0 FAIL / 7 SKIP; SQLite all routine scenarios SKIP. Covers add/change/rename/delete parameter and return definition through the generated DDL and real invocation. |
+| `RoutineParamLiveMatrixTest` | PostgreSQL 12 PASS / 0 FAIL / 1 SKIP; MySQL, MariaDB, SQL Server, and Dameng 10 PASS / 0 FAIL / 3 SKIP each; DB2 11 PASS / 0 FAIL / 2 SKIP; Oracle 8 PASS / 0 FAIL / 5 SKIP. SKIPs are explicit capability gaps: OUT/INOUT mode and OUT-name rewrite, DB2-only overload lane, and Oracle PL/SQL constrained signatures. |
+
+Four real product issues were found and fixed by this matrix:
+
+- 24 routine create/alert generators iterated over deleted parameters. They now
+  skip `routineParam.isDeleted()`, so a deleted parameter really disappears from
+  the generated signature. `ShellDb2Helper.buildRoutineParams(...)` has the same fix.
+- PostgreSQL treated return length/precision as a comment-level detail, so changing
+  `VARCHAR(10)` to `VARCHAR(60)` kept `CREATE OR REPLACE FUNCTION` and failed with
+  `cannot change return type`. `returnSignature(...)` now includes size/digits and
+  the client drops/recreates the old signature.
+- DB2 `CREATE OR REPLACE FUNCTION/PROCEDURE` does not replace a different signature;
+  it leaves the old overload callable. On signature change the client now drops the
+  old routine by `SPECIFIC NAME` when available, otherwise by the original
+  parameter-type signature, and recreates it in one transaction. An already-missing
+  old signature (SQLCODE=-458) is treated as idempotent. A repeated drop must not be
+  confused with a real failure.
+- Oracle routine compilation errors were reported only by object name. The assertion
+  now appends `ALL_ERRORS` lines (`TYPE = 'FUNCTION'`). The test itself uses legal
+  unconstrained PL/SQL signature types (`INTEGER`, `NUMBER`, `VARCHAR2`); constrained
+  `NUMBER(10)`/`VARCHAR2(10)` is not valid in a PL/SQL subprogram signature, so
+  parameter/return length scenarios are explicit SKIPs on Oracle.
+
+DB2 overload read-back must call `DBFunctionSelectParam.setFull(true)`; a light
+catalog listing only carries names and `SPECIFICNAME`, not definitions and params.
+
+Combined focused regression after all fixes:
+`RoutineParamLocalTest,RoutineParamLiveMatrixTest,RoutineLifecycleMatrixTest,
+RoutineLiveMatrixTest,RoutineAdditionalLiveMatrixTest,ShellDBRoutineDesignUiTest,
+DbClientApiContractTest` = **33 tests, 0 failures, 0 errors**.
+
+## 15. Definition-change safety matrix (2026-12-12)
+
+`ViewLiveMatrixTest`, `TriggerLiveMatrixTest`, `IndexLiveMatrixTest`, and the new
+`TypeDefinitionSafetyLiveTest` now include `invalid-definition-keeps-old` and
+`retry-valid-definition` scenarios. The H2/SQLite lifecycle matrices mirror the
+same scenarios locally. The contract is stricter than catalog read-back:
+
+- a valid definition must really take effect (view rows, trigger audit rows,
+  unique constraint, or a probe column that accepts/rejects the typed value);
+- an invalid definition must be rejected;
+- the old object must still exist and still work after the rejection;
+- a subsequent valid edit must still succeed.
+
+No silent degradation is allowed: if a dialect cannot expose a behavior, use an
+explicit SKIP with a reason.
+
+| Matrix | Baseline |
+| --- | --- |
+| `ViewLifecycleMatrixTest` (H2/SQLite) | 16 PASS / 0 FAIL / 0 SKIP. Invalid view definition is a syntax error because SQLite allows views over missing tables. |
+| `TriggerLifecycleMatrixTest` (H2/SQLite) | 16 PASS / 0 FAIL / 0 SKIP. Audit counts are captured before the scenario instead of assuming 1/2. |
+| `IndexLifecycleMatrixTest` (H2/SQLite) | 16 PASS / 0 FAIL / 0 SKIP. Invalid index uses a missing base table/column. |
+| `ViewLiveMatrixTest` | Seven dialects, 8 PASS / 0 FAIL / 0 SKIP each = 56 PASS. |
+| `TriggerLiveMatrixTest` | Seven dialects, 8 PASS / 0 FAIL / 0 SKIP each = 56 PASS. The invalid body hangs the trigger on a missing base table; missing table/function references inside a body are deferred by MySQL/MariaDB/SQL Server/Oracle/Dameng. |
+| `IndexLiveMatrixTest` | PostgreSQL/SQL Server/MySQL/MariaDB 8 PASS / 0 FAIL / 0 SKIP each; DB2/Oracle/Dameng 7 PASS / 0 FAIL / 1 SKIP each (expected duplicate-index clone gap). |
+| `TypeDefinitionSafetyLiveTest` | PostgreSQL/SQL Server/DB2/Oracle 3 PASS / 0 FAIL / 0 SKIP each; Dameng 3 PASS / 0 FAIL / 1 SKIP; H2/SQLite/MySQL/MariaDB explicit unsupported SKIPs (4). |
+
+Three real product issues were found and fixed:
+
+- H2 `DROP VIEW` implicitly commits. `ShellH2Client.alertView(...)` now records the
+  existing definition and explicitly recreates it when the new definition fails.
+- SQLite view rebuild is now wrapped in `BEGIN`/`COMMIT`; failure rolls back and
+  recreates the old view if it is missing.
+- Oracle reports some DDL failures inside `DBQueryResults` instead of throwing.
+  `ShellOracleClient.executeTypeSql(...)` now detects result-level errors so
+  `DBClient.rebuildType(...)` compensation restores the old type.
+
+Dialect notes: PostgreSQL reads a `DOMAIN` back as `character varying(n)`, while
+SQL Server reads a type as lowercase `varchar(n)`; definition-size assertions use
+case-insensitive tokens. SQL Server alias types cannot be used directly in `CAST`,
+so type behavior is checked through a real probe-table column. Dameng object-type
+attributes do not enforce `VARCHAR(n)` length, so the catalog retains the length
+assertion while the value-behavior length case is an explicit SKIP.
+
+Final combined focused regression (definition matrices plus affected contracts):
+`ViewLifecycleMatrixTest,IndexLifecycleMatrixTest,TriggerLifecycleMatrixTest,
+ViewLiveMatrixTest,IndexLiveMatrixTest,TriggerLiveMatrixTest,
+TypeDefinitionSafetyLiveTest,ShellTypeRenameSafetyTest,ShellTypeSharedTest,
+RenameRebuildSafetyTest,DBClientScopeArchitectureTest,
+SqlServerSchemaScopeArchitectureTest,ShellSqliteBrokenViewNavigationTest,
+ShellSqliteViewColumnsRefreshTest,ShellDBViewDesignUiTest,
+H2ComplexTableIntegrationTest` = **88 tests, 0 failures, 0 errors**.
+
+## 16. Sequence definition and parameter deep matrix (2026-12-12)
+
+`SequenceParamLocalTest` and `SequenceParamLiveMatrixTest` enumerate every editable
+field of `ShellDBSequenceDesignTabController` (`minVal`, `maxVal`, `currentVal`,
+`incrementBy`, `cacheSize`, `cycle`, `order`; there is no data-type field in
+`DBSequence`) and verify both catalog read-back and real `NEXTVAL` behavior.
+
+The contract for each parameter change is:
+
+- catalog must reflect the new value;
+- the next real value must prove the parameter took effect (increment, range
+  restart, cycle wrap, cache/order where observable);
+- invalid combinations (`MINVALUE > MAXVALUE`, `INCREMENT BY 0`, Dameng current
+  outside the target range) must be rejected before any DDL;
+- after rejection the old sequence must still exist, keep its parameters, and
+  still produce values;
+- preview SQL for all dialect generators must contain the edited tokens, not just
+  a catalog echo.
+
+| Matrix | Baseline |
+| --- | --- |
+| `SequenceParamLocalTest` (H2/SQLite) | 13 PASS / 0 FAIL / 13 SKIP. SQLite has no sequence object and skips every scenario explicitly; H2 covers full create, alter increment/range/cache/cycle/restart, negative increment, invalid range/increment/cache, preview tokens, and Dameng SQL-order regressions. |
+| `SequenceParamLiveMatrixTest` — PostgreSQL | 8 PASS / 0 FAIL / 1 SKIP (ORDER unsupported). |
+| `SequenceParamLiveMatrixTest` — SQL Server | 8 PASS / 0 FAIL / 1 SKIP (ORDER unsupported). |
+| `SequenceParamLiveMatrixTest` — DB2 | 9 PASS / 0 FAIL / 0 SKIP. Catalog `NO CACHE` reads back as 1. |
+| `SequenceParamLiveMatrixTest` — Oracle | 9 PASS / 0 FAIL / 0 SKIP. |
+| `SequenceParamLiveMatrixTest` — Dameng | 9 PASS / 0 FAIL / 2 SKIP. CYCLE wraps by cache block and `LAST_NUMBER` is a cache-block end, so exact-boundary assertions are explicit SKIPs. |
+
+Five real product issues were found and fixed:
+
+- H2 `H2SequenceSqlGenerator.alter(...)` now emits `START WITH` when MIN/MAX
+  changes or the current value falls outside the new range; H2 validates
+  `START_VALUE` together with `BASE_VALUE`.
+- PostgreSQL `PostgresqlSequenceAlertSqlGenerator` now emits `START WITH` when
+  the range changes, avoiding `START value (1) cannot be less than MINVALUE (10)`.
+- DB2 accepts and persists `INCREMENT BY 0`. `ShellDb2Client.createSequence/alertSequence`
+  now call `ShellSequenceUtil.validateSequence(...)` up front.
+- Dameng `ALTER SEQUENCE` validates MIN/MAX against the internally issued value,
+  which can be below `LAST_NUMBER` after CYCLE/CACHE. The generator now splits a
+  combined current+range edit into `NOMINVALUE NOMAXVALUE` → `CURRENT VALUE` →
+  final range, and `ShellDamengClient.alertSequence(...)` executes the SQL list.
+- Dameng also validates sequence inputs up front so an out-of-range restart is
+  rejected before DDL, and its SQL-order regression is pinned by local assertions.
+
+Final combined focused regression (new sequence matrices, existing sequence
+lifecycle matrices, generator and affected dialect contracts):
+`SequenceParamLocalTest,SequenceParamLiveMatrixTest,SequenceLifecycleMatrixTest,
+SequenceLiveMatrixTest,SequenceBigIntegerTest,PostgresqlSequenceCurrentValueIntegrationTest,
+Db2DdlSyntaxTest` = **45 tests, 0 failures, 0 errors**.
+
+## 17. Data dump / run-SQL extreme matrix (2026-12-12)
+
+The nine dialect `*DataWorkflowUiIntegrationTest` classes already cover object
+families through the real adapter and client: table, view, function, procedure,
+trigger, sequence, custom type and event are enabled only where
+`ShellDataCapabilitiesRegistry` advertises them, then dumped, imported into a
+clean scope and checked by catalog read-back plus behavior probes. §17 adds the
+hostile payload/script layer: the tests must prove that a dump can be executed
+as a real SQL file and that every value survives the round trip. A string found
+in the dump file is not proof.
+
+Both `DataExtremeLocalMatrixTest` and `DataExtremeLiveMatrixTest` go through
+`ShellDataAdapters.of(client)`, `createDumpHandler(...)`, and
+`createRunFileHandler(...)`. They use `CoverageMatrix` /
+`ScenarioAssert.check(...)` so every step is recorded as PASS, FAIL or explicit
+SKIP. The payload includes NULL, empty string, whitespace-only string, single
+and double quotes, semicolon, comma, backslash, LF/CR/TAB, Chinese, a 4-byte
+emoji, 500 repetitions of a long Chinese+emoji string, an exact decimal with
+20 integer and 10 fractional digits, a negative decimal, and time boundaries.
+The dump query limit is deliberately small (2) to force multi-page reads and
+batched INSERTs.
+
+| Scenario | Contract |
+| --- | --- |
+| `extreme-value-dump-roundtrip` | Dump the hostile rows, execute the file in a new scope, then read back each value, row count, timestamp and exact BigDecimal. |
+| `structure-only-dump` | Structure-only dump contains the DDL but none of the hostile row values. |
+| `single-table-dump-isolation` | Single-table selection excludes a neighbouring table and leaves pre-existing target tables/rows untouched. |
+| `object-zoo-full-dump` | In a fresh H2/SQLite target, restore table/view/index/trigger/sequence/function where supported; query the view and fire the trigger to prove behaviour. |
+| `run-sql-adversarial-bom-comments` | UTF-8 BOM, mixed CRLF/LF, semicolons inside comments and string literals, quotes and backslashes must not break statement splitting. |
+| `run-sql-error-stop` / `run-sql-error-continue` | An unclassified invalid statement must really be executed, the already flushed INSERTs must remain, and `continueWithErrors` must control what happens next. |
+| `run-sql-large-batch` | 500 INSERTs in one file must all be persisted. |
+| `run-sql-empty-file` | BOM + comment-only file is a no-op, not an error. |
+
+| Matrix | Baseline |
+| --- | --- |
+| `DataExtremeLocalMatrixTest` — H2 | 12 PASS / 0 FAIL / 0 SKIP. |
+| `DataExtremeLocalMatrixTest` — SQLite | 12 PASS / 0 FAIL / 3 SKIP: no sequence, no persistent function, and `DECIMAL` is stored as REAL so exact digit-by-digit comparison is impossible. |
+| `DataExtremeLiveMatrixTest` — PostgreSQL | 11 PASS / 0 FAIL / 0 SKIP. |
+| `DataExtremeLiveMatrixTest` — SQL Server | 11 PASS / 0 FAIL / 0 SKIP. |
+| `DataExtremeLiveMatrixTest` — MySQL | 11 PASS / 0 FAIL / 0 SKIP. |
+| `DataExtremeLiveMatrixTest` — MariaDB | 11 PASS / 0 FAIL / 0 SKIP. |
+| `DataExtremeLiveMatrixTest` — DB2 | 11 PASS / 0 FAIL / 0 SKIP. |
+| `DataExtremeLiveMatrixTest` — Oracle | 11 PASS / 0 FAIL / 0 SKIP. |
+| `DataExtremeLiveMatrixTest` — Dameng | 11 PASS / 0 FAIL / 0 SKIP. |
+| Nine `*DataWorkflowUiIntegrationTest` classes | 90 tests / 0 failures / 9 skipped. The skips are the combined-run DB2 provider registration state; `Db2DataWorkflowUiIntegrationTest` passes 9/0/0 when run alone. |
+
+Product defects found by this matrix and fixed:
+
+- Add `ShellDataFileUtil`: `stripBom(...)` removes a UTF-8 BOM before parsing;
+  `readUtf8String(...)` keeps the CR inside SQL string literals;
+  `getUtf8Reader(...)` returns a line reader that only treats LF as a line end.
+  All nine `*DataRunSqlFileHandler` implementations now use these helpers, so
+  the first statement is no longer a BOM-prefixed invalid token and CRLF data
+  is not silently changed to LF.
+- `ShellSqlServerUtil.splitSqlServerBatches(...)` now splits only on LF instead
+  of `\\R`, preserving CR as data. SQL Server test literals use `N'...'`;
+  without `N`, Chinese text was persisted as `???????`. The hostile table uses
+  `DATETIME2` because `TIMESTAMP` is a rowversion column and cannot be inserted
+  explicitly.
+- MySQL, MariaDB and Dameng run-file handlers previously ignored statements
+  that did not match a known prefix. They now fall through to real execution,
+  so `THIS IS NOT VALID SQL` triggers the stop/continue path instead of being
+  silently dropped.
+- Dameng now accumulates multi-line INSERTs until the terminating semicolon;
+  previously a quoted value containing a newline truncated the INSERT.
+- `ScenarioAssert.queryScalar(...)` accepts `value / VALUE / v / V` aliases,
+  because H2 rejects `AS value` while the shared scalar helpers use `AS V`.
+
+Dialect fixture rules that must be preserved:
+
+- DB2 needs `DECIMAL(31,10)` (not 38,10) and an explicitly named table-level
+  primary key; Oracle needs `TIMESTAMP '...'` literals; Dameng's long-text
+  fixture is shortened because multi-byte emoji plus long text exceeds its row
+  limit.
+- Oracle and Dameng full-scope dumps contain system-object drops that cannot be
+  executed in a user schema. Their restore scenario deliberately uses
+  `continueWithErrors=true` and asserts the user objects rather than masking
+  the whole lane.
+- The object-zoo scenario uses a separate empty target database; reusing a
+  target already populated by full/single dump scenarios makes its CREATE TABLE
+  collide and gives a misleading "view not restored" failure.
+- `selection == null` preserves the legacy "handler fills dependencies"
+  behaviour, while an explicit empty selection means the user selected nothing
+  and must not fall back to transporting everything.
+
+Final targeted commands and results:
+
+```bash
+mvn -o -Dtest=DataExtremeLocalMatrixTest test
+# Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+
+python3 /tmp/easyshell_component_env.py DataExtremeLiveMatrixTest
+# Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+
+python3 /tmp/easyshell_component_env.py Db2DataWorkflowUiIntegrationTest
+# Tests run: 9, Failures: 0, Errors: 0, Skipped: 0
+```
+
+## 18. 数据导入 / 导出极端矩阵
+
+`qa/data/DataImportExportSupport` + `DataImportExportLocalMatrixTest` +
+`DataImportExportLiveMatrixTest` 走 `ShellDataAdapters.of(client)` 的真实
+`DataExportHandler` / `DataImportHandler` 入口，不直接拼文件。
+
+场景集合：
+
+- `all-export-formats-extreme`：全部注册导出格式（sql/json/xml/csv/html/xls/xlsx/txt）。
+- `all-import-formats-roundtrip`：全部注册导入格式（json/xml/csv/txt/excel），
+  xlsx 作为 excel 导入，xls 另走单测；导出→导入→逐列回读。
+- `custom-delimiters-roundtrip`：自定义字段/记录分隔符与文本识别符。
+- `partial-columns-export-import`：只导出三列，目标表其余字段保持 NULL。
+- `multi-table-batch-export-import`：多表同时导出、批量导入。
+- `stress-csv-roundtrip` / `stress-xlsx-roundtrip`：批量行压力导入并抽样回读。
+- `import-error-stop` / `import-error-continue`：重复主键下停止与续跑语义。
+- 显式 SKIP：SQLite DECIMAL 存储为 REAL；Excel IEEE-754 双精度；
+  CSV/TXT/Excel/XML 的 NULL 与空字段语义不可区分；Oracle 将空串存为 NULL。
+
+已修复的产品缺陷：
+
+- JSON 导入默认把小数解析为 `double`，高精度 DECIMAL 丢失；新增
+  `ShellDataJsonTypeFileReader` 启用 `UseBigDecimalForFloats` /
+  `UseBigDecimalForDoubles`，10 个导入 Handler 统一接入。
+- PG/DB2/Oracle 的 `parameterized` 曾把文本转成 `\"` / `\n` 等可见转义，
+  JSON 序列化或 XML 写出后又被当作字面量，回读得到转义串或控制字符；
+  DB2/Oracle 导入侧还再次 `TextUtil.unescape`。现按格式职责拆分：文本值保持原样，
+  JSON/XML 由各自序列化器转义，CSV/TXT 由文件写入器处理分隔符。
+- 文本列的空串不能统一转成 NULL；PG/MySQL/MariaDB/DB2/Oracle/达梦导入助手已按
+  `supportString()/supportText()` 保留空串（Oracle 数据库语义仍显式 SKIP）。
+- `continueWithErrors` 下批量插入失败会回滚/丢弃整批正常行；PG、SQLServer、
+  MySQL、MariaDB、DB2、达梦改为逐行重试；DB2/Oracle 的绑定参数路径在行级捕获，
+  保证重复键只跳过坏行。
+- 达梦导入助手不再对文本做二次 `TextUtil.escape`。
+
+测试夹具要点：
+
+- 复杂表包含命名主键、CHECK、整数索引、文本/高精度数值/时间/NULL 字段。
+  索引用定长整数列，避免 MySQL/MariaDB utf8mb4 长文本前缀超限和 DB2 索引键长度限制。
+- XML 1.0 会把 CR/CRLF 规范化为 LF，断言需按文本语义比较。
+- 重复主键 CSV 必须与导入配置的字段分隔符一致，DATE 值使用完整
+  `yyyy-MM-dd HH:mm:ss` 格式，否则先失败在解析阶段而无法覆盖续跑语义。
+
+最终定向命令与结果：
+
+```bash
+mvn -o -Dtest=DataImportExportLocalMatrixTest test
+# H2: TOTAL: 22 PASS, 0 FAIL, 2 SKIP
+# SQLite: TOTAL: 22 PASS, 0 FAIL, 3 SKIP
+
+python3 /tmp/easyshell_component_env.py \
+  'DataImportExportLiveMatrixTest#postgresqlImportExport,...,DataImportExportLiveMatrixTest#damengImportExport'
+# PG/SQLServer/MySQL/MariaDB/DB2/达梦: 各 22 PASS, 0 FAIL, 2 SKIP
+# Oracle: 22 PASS, 0 FAIL, 3 SKIP
+# 联合 7 tests / 0 failures / 0 errors
+```
+
+## §19 数据传输组合与压力矩阵
+
+入口：`ShellDataAdapters.of(client).createTransportHandler()` +
+`applyTransportHandler(handler, sourceClient, targetClient, sourceScope, targetScope,
+dataType, objects)`。H2 在同库两个 schema 间传输，SQLite 在两个真实文件库间传输，
+库型数据库在两个库间，模式型数据库在两个 schema 间。禁止只检查消息文本，
+必须从目标库逐列回读并与源值比对（数值按数值语义）。
+
+场景（`qa/data/DataTransportSupport`，本地 + 七方言真库各 13 项）：
+
+- `extreme-data-paging`：极端文本/分隔符/控制字符/中文/emoji/高精度数值/NULL，
+  `selectLimit=2` 强制分页，逐值比对。
+- `structure-only`：`dataType=1` 仅结构，目标表存在且为空。
+- `multi-table-partial-selection`：双表只勾选一张，另一张不得创建。
+- `empty-selection`：空勾选不得创建任何对象。
+- `existing-target-overwrite`：目标已有同名表与旧数据，传输后必须覆盖而非追加。
+- `repeat-transport`：连续两次传输仍等价。
+- `stress-paging`：压力行 + `selectLimit=7` / `insertLimit=11`，抽样逐值回读。
+- `error-stop` / `error-continue`：不存在对象在停止模式抛错、续跑模式不阻塞正常表。
+- `table-view-combination`：表 + 依赖视图共同传输，目标视图可查询。
+- `foreign-key-parent-child`：FK 父子表传输后约束仍生效（按父表在前顺序勾选；
+  Oracle/达梦不允许引用尚不存在的表）。
+- `long-text-stress`：长文本 + 引号/反斜杠/CRLF/Unicode，多行传输并逐值比对。
+  注意 Oracle SQL 字面量上限 4000 字节，测试负载需控制长度。
+- `interrupt-semantics`：启动消息触发中断，处理器必须立即终止并报告中断。
+
+发现并修复的产品缺陷：
+
+- 八个方言的传输处理器在 `doActionInternal` 顶层硬编码 `handleFailure(ex, true)`，
+  页面「遇到错误时继续」开关对传输完全失效；统一改为 `isContinueWithErrors()`。
+- PG 分页循环在续跑模式下捕获失败后不推进 `start`，同一批记录无限重试并刷屏；
+  失败时跳出循环后再收尾。
+- PG 没有 CLOB 类型，`TEXT` 才是长文本列；测试夹具按方言选择类型。
+
+夹具要点：
+
+- MySQL/MariaDB 的标识符引用必须用反引号；DB2 主键列必须显式 `NOT NULL`；
+  DB2 数值精度上限 31；DB2 不支持 `DROP VIEW IF EXISTS`。
+- 视图场景会在源/目标模式留下依赖视图，后续场景重建同名表前必须先删视图。
+- Oracle 长文本字面量超过 4000 字节会 ORA-01704，不能照搬其他方言的超长负载。
+
+最终定向命令与结果：
+
+```bash
+mvn -o -Dtest=DataTransportLocalMatrixTest test
+# H2 / SQLite: 各 TOTAL: 13 PASS, 0 FAIL, 0 SKIP
+
+python3 /tmp/easyshell_component_env.py \
+  'DataTransportLiveMatrixTest#postgresqlTransport,...,DataTransportLiveMatrixTest#damengTransport'
+# 七方言真库: 各 TOTAL: 13 PASS, 0 FAIL, 0 SKIP，联合 7 tests / 0 failures / 0 errors
+
+python3 /tmp/easyshell_component_env.py '...DataWorkflowUiIntegrationTest,...'
+# 九方言工作流联合 90 tests / 0 failures / 9 skipped（DB2 联合态 provider 注册问题）
+```
+
+## §20 查询执行 / 结果 tab / 美化 / 计划 / 增删改矩阵
+
+入口：`ShellQueryTarget.executeSql/explainSql`（由 `ShellQueryTargets.of(树节点)` 构造，
+各方言树节点按真实 UI 方式装配）+ 真实方言 `client.executeSql`；
+UI tab 行为用 `ShellDBQueryMainTabController#doRun` 反射驱动并检查 `resultTabPane` 的 tab 数。
+
+**结果 tab 判定缺陷**：原 `doRun()` 对每条 `isSuccess()` 的结果都无条件开查询结果 tab。
+INSERT/UPDATE/DELETE/DDL 等非查询语句虽然执行成功，但只有 updateCount、没有结果集列，
+仍会弹出一个空的结果 tab——表现就是「非查询语句被识别成查询语句，出现一个 tab」。
+注意 `DBQueryResult.hasResult()` 的语义是 `updateCount<=0 && count>0`，对 DML 其实返回 false，
+所以真正的判定必须落在「是否有结果集列」上。修复：抽出
+`ShellDBQueryMainTabController.hasQueryResult(result)`= `isSuccess && !columnList().isEmpty()`，
+`doRun()`/`explain()` 只对满足该条件的结果开 tab；DML/DDL 的影响行数继续在信息 tab 展示。
+
+场景（`qa/query/QueryExecutionSupport`，本地 H2/SQLite + 七方言真库各 13 项）：
+
+- `select-result-tab`：SELECT 有结果列 → 判定为查询结果。
+- `empty-select-result-tab`：空结果集 SELECT 仍有列 → 仍判定为查询结果（展示表头）。
+- `insert/update/delete-no-result-tab`：DML 无结果列、有 updateCount → 不得判定为查询结果。
+- `ddl-no-result-tab`：DDL 无结果列 → 不得判定为查询结果。
+- `multi-statement-mixed`：DML+SELECT 混排逐条判定，互不污染。
+- `error-no-result-tab`：失败语句不产生可展示结果 tab（错误可能在 results 层或 result 层）。
+- `pretty-format-semantics`：`DBSqlParser.prettySql` 美化后可执行且结果行数一致。
+- `explain-plan`：EXPLAIN 返回有列结果；
+  DB2 用 `EXPLAIN PLAN` 写 PLAN_TABLE、达梦未实现 `explainSql`，均显式 SKIP。
+- `record-insert/update/delete`：经 `ShellQueryTarget` 真实增删改契约落库并回读。
+
+UI 层回归（`QueryResultTabUiTest`）：反射驱动 `doRun`，断言 SELECT 打开 2 个 tab
+（信息 tab + 结果 tab），INSERT/UPDATE/DDL 只保留 1 个信息 tab。
+**反向验证**：把 `hasQueryResult` 改回 `isSuccess()` 后 `mvn clean` 重跑，
+INSERT 场景 `期望=1 实际=2` 失败，证明测试确实覆盖该缺陷（增量编译会掩盖，必须 clean）。
+
+方言夹具要点：
+
+- 所有表名/列名都经 `driver.quote()`，DDL 列定义也不能裸写，否则 PG 会把 `ID` 存成小写
+  而主键引用 `"ID"` 找不到；分层方言表名用 `DataExtremeSupport.qname(driver, schema, table)`。
+- SQLServer 的 EXPLAIN 需要带 schema 前缀的限定表名，裸表名会失败。
+- `DBRecord.putValue/getProperty` 的 key 是不带引号的列名，不能传 `driver.quote("ID")`。
+
+最终定向命令与结果：
+
+```bash
+mvn -o -Dtest=QueryResultTabUiTest,QueryExecutionLocalMatrixTest,QueryLifecycleMatrixTest test
+# 本地：生命周期各 6/0/0，执行矩阵各 13/0/0，UI tab 4/0/0
+
+python3 /tmp/easyshell_component_env.py \
+  'QueryExecutionLiveMatrixTest,QueryLiveMatrixTest,QueryExecutionLocalMatrixTest,QueryResultTabUiTest,...'
+# 七方言真库：5 方言各 13/0/0，DB2 与达梦各 12/0/1（explain SKIP）
+# 联合 18 tests / 0 failures / 0 errors，BUILD SUCCESS
+```
+
+## §21 查询补全索引组合与跨作用域失效矩阵
+
+入口：`ShellQueryIndex`（连接 → 作用域两级隔离）、各方言 `ShellXxxQueryUtil` 的
+`activateIndex/useScope/refreshIndex/refreshXxx/invalidateOtherScopes`，以及
+`ShellQueryEditor.bindCompletion`/`activateIndex`/`isIndexReady`。补全对象只在首次补全时按当前
+「库+模式」作用域延迟加载，库/模式列表属连接级数据。
+
+**缺陷（对象「不出现」）**：查询页执行 SQL DDL 后只调用 `target.refreshIndex()`，而各方言
+`refreshIndex` 原先仅全量重拉当前作用域、不失效其它作用域。SQL DDL 可作用于非当前库/模式
+（如 `CREATE TABLE other_schema.t`），此时其它作用域仍为 `loaded=true`，切回时
+`useScope` 因已加载不重新拉取，补全会读到变更前的旧数据——表/视图「不出现」。
+修复：7 个分层/库级方言（PG/SQLServer/MySQL/MariaDB/Oracle/DB2/达梦）的 `refreshIndex`
+在刷新当前作用域后调用 `invalidateOtherScopes(client)`；H2/SQLite 为单作用域，不受影响。
+反向验证：移除该调用后跨作用域测试精确失败（8 秒超时），恢复后通过。
+
+场景（`qa/query/QueryCompletionIndexSupport`，本地 H2/SQLite + 七方言真库各 14 项）：
+
+- `initial-load`：首次激活后索引含已有表与视图。
+- `create/drop-table-refresh`、`create/drop-view-refresh`：精确刷新后对象出现/消失。
+- `sql-ddl-refresh-index`：SQL DDL 后全量刷新看到新表且不丢既有对象。
+- `activate-idempotent`：重复激活不清空/不丢失。
+- `special-name-table`：中文标识符正确入库（SQLServer 双引号不支持中文+空格，改用无空格中文名）。
+- `connection-isolation`：另一连接标识看不到本连接对象。
+- `second-scope-isolation`、`function/sequence/event-refresh`：单作用域或夹具未覆盖时显式 SKIP。
+- `concurrent-refresh`：6 线程并发 DDL + 刷新 + 失效，无异常且最终索引齐全。
+
+跨作用域专项（`QueryCompletionIndexCrossScopeTest`，七方言真库各 1 项）：每个方言建两个
+库/模式，分别加载索引，在当前作用域外的库/模式用 SQL DDL 建表并只触发当前作用域 `refreshIndex`，
+重新激活目标作用域后必须能看到新表。覆盖 PG/SQLServer 的「库.模式」作用域、
+MySQL/MariaDB 的库级作用域、Oracle/DB2/达梦的模式作用域。
+
+反向验证命令：临时移除任一分层方言 `refreshIndex` 内的 `invalidateOtherScopes(client)`，
+`python3 /tmp/easyshell_component_env.py 'QueryCompletionIndexCrossScopeTest'` 应精确失败。
+
+最终定向命令与结果：
+
+```bash
+mvn -o -Dtest=QueryCompletionIndexLocalMatrixTest test         # 本地各 10/0/4
+python3 /tmp/easyshell_component_env.py \
+  'QueryCompletionIndexLocalMatrixTest,QueryCompletionIndexLiveMatrixTest,QueryCompletionIndexCrossScopeTest,\
+ShellQueryIndexTest,ShellQueryIndexesTest,ShellQueryIndexArchitectureTest,\
+QueryIndexRefreshArchitectureTest,PostgresqlQueryIndexRefreshIntegrationTest'
+# 七方言真库各 10/0/4，跨作用域 7/0/0，联合 36 tests / 0 failures，BUILD SUCCESS
+```
+
+方言夹具要点：DB2 不支持 `DROP ... IF EXISTS`（清理需忽略异常）；SQLServer 双引号内不能放
+中文+空格标识符；MySQL/MariaDB 建表用反引号；分层方言补全作用域键为「库.模式」，须由
+`DataAdapter.scopeName` 生成，读取 `getTables(connectId, scope)` 用同一键。
+
+## §22 数据库 / 模式生命周期与能力差异矩阵 (2026-12-13)
+
+不同产品对「库」与「模式」的支持范围差异极大，不能一刀切。以真实 `DBClient` 契约入口
+（`createDatabase/alterDatabase/dropDatabase/createSchema/alterSchema/dropSchema` +
+`selectDatabases/selectSchemas` 回读）狠测，能力差异由 `ScopeCapability` 显式建模，
+不支持的操作显式 SKIP 以区分「产品缺陷」与「数据库能力限制」。
+
+### 能力矩阵（scopeLevel 决定库/模式关系）
+
+| 方言 | scopeLevel | 库 CRUD | 库改名 | 模式 CRUD | 模式改名 | 删含对象模式 |
+|---|---|---|---|---|---|---|
+| PostgreSQL | SCHEMA(库+模式连接) | 全支持 | ✓ | 全支持 | ✓ RENAME | CASCADE |
+| SQLServer | SCHEMA(库连接) | 全支持 | ✓ | create/drop | ✗(TRANSFER 破坏引用) | RESTRICT |
+| MySQL | DATABASE | 全支持 | ✗(alter 改 charset) | =库别名 | ✗ | =dropDatabase |
+| MariaDB | DATABASE | 全支持 | ✗(alter 改 charset) | 无 | 无 | 无 |
+| Oracle | SCHEMA | 不可 drop | — | =USER(需口令) | ✗(仅改口令) | DROP USER CASCADE |
+| DB2 | SCHEMA | 明确抛异常 | — | create/drop | ✗(告警返回) | RESTRICT |
+| 达梦 | SCHEMA | 明确抛异常 | — | create/drop | ✗(抛异常) | CASCADE |
+| H2 | SCHEMA(单库文件) | 不可 drop | — | create/drop | ✓ RENAME | CASCADE |
+| SQLite | DATABASE | 只读 | — | 无 | 无 | 无 |
+
+### 场景（每方言按能力取子集）
+
+- db/sch-create-read：create 后目录回读可见。
+- db/sch-alter-rename：改名后新名可见、旧名消失（仅 rename 能力方言）。
+- db/sch-drop：drop 后目录回读消失。
+- db/sch-special-name：中文名创建/回读/删除，检验 `DBUtil.wrap` 各方言 quoting。
+- db/sch-spaced-name：带空格名，检验引号包裹（SQLServer 双引号内空格名有兼容问题，需用 `[]`）。
+- db/sch-duplicate-create：重复创建应抛异常；达梦 CREATE SCHEMA 幂等，退化为「目录仅一个同名对象」。
+- db/sch-drop-absent：删除不存在对象不产生目录残留。
+- db/sch-drop-with-objects：CASCADE 方言删含对象模式应成功且对象消失；RESTRICT 方言（DB2/SQLServer）应拒绝。
+- db/sch-rename-recycle：改名后原名可重建；SQLServer 因物理 .mdf 文件名不随改名改变，原名不可立即重建（引擎行为，非缺陷，SKIP）。
+- db/sch-create-drop-repeat：连续 3 轮创建-删除无残留。
+
+### 关键夹具要点（非产品缺陷，避免误判）
+
+- PG 模式名不能以 `pg_` 开头（系统保留前缀），测试 tag 用 `qpg`。
+- MySQL/MariaDB 的 `alterDatabase` 改 charset/collation 而非改名，`renameDatabase` 能力必须为 false。
+- Oracle 的 `selectSchemas(null)` 会用连接里的 database(FREEPDB1) 当 schema → ORA-01435；
+  回读传有效用户名（SYSTEM）；`createSchema` 必须给口令；建表 SQL 用 `(null, null, sql)` 避免切 CURRENT_SCHEMA。
+- DB2/达梦的 `createSchema/dropSchema` 走 `connection()`（当前库），建表 SQL 用 `(null, null, sql)`。
+- 「能否在模式内建对象」必须是无副作用的纯能力探测（`supportsSchemaObjects`），
+  不要在场景条件里调用 `createTableInSchema`（会重复建表导致失败）。
+- 达梦/Oracle 模式内表存在性用 `count(SELECT ... ALL_TABLES/INFORMATION_SCHEMA ...)`，OWNER 比较用 UPPER。
+
+最终定向命令与结果：
+
+```bash
+mvn -o -Dtest=ScopeLifecycleLocalMatrixTest test       # H2 10/0/9, SQLite 0/0/19(只读 SKIP)
+python3 /tmp/easyshell_component_env.py 'ScopeLifecycleLocalMatrixTest,ScopeLifecycleLiveMatrixTest'
+# 真库 PG 19/0/0, SQLServer 16/0/3, MySQL/MariaDB/DB2/Oracle/达梦 各 7-8 PASS, 全部 0 FAIL
+# 联合 9 tests / 0 failures / 0 errors, BUILD SUCCESS
+```
+
+反向验证：临时注释 PG `createSchema` 内的 `statement.execute(sql)`，`mvn clean` 后单跑
+`python3 /tmp/easyshell_component_env.py 'ScopeLifecycleLiveMatrixTest#postgresqlLifecycle'`
+应精确失败于 `sch-create-read`（目录不含新建模式）。恢复源码后重新全绿。
+
+## §23 对象信息加载冒烟矩阵 (2026-12-13)
+
+信息页是只读窗口（用户称「不会影响什么」），但数据源 `loadXxxInfo()` 是真查询：
+树节点 → 方言 `client.selectXxx` → `ShellInfoXxx.of(...)` 装配。既有 `ShellDBInfoArchitectureTest`
+只做结构/数据形状静态断言，本矩阵在**真实连库 + 真实树节点**下反射调用 `loadXxxInfo`
+验证信息数据能正确装配，覆盖表/视图/索引/触发器/序列/函数/过程/类型/库 10 类。
+
+### 关键陷阱
+
+- **禁止嵌套 `runOnFx`**：`loadInfo` 自带 FX 调度；若外层已在 `runOnFx` 内，必须用
+  `loadInfoDirect`（调用方已在 FX 线程直接反射），否则内层 `runLater` 排队无人执行 → 30s 死锁超时。
+- **树层级必须是 scope → group → object**：方言 `loadTableInfo/loadViewInfo` 覆写用
+  `this.parent().parent()` 取库节点。必须在 scope item 下插公共 `ShellDBTablesTreeItem`/`ShellDBViewsTreeItem`
+  分组节点，再挂对象节点。MySQL/MariaDB 缺分组会 `ClassCastException`；
+  缺 `tree.setClient(client)` 会 `client() is null` → `applyScope` NPE。
+- **方言覆写优先**：H2/SQLite 覆写了 `loadTableInfo/loadViewInfo/loadFunctionInfo`，
+  公共基类版本仅在未覆写方言生效。反向验证要破坏实际生效的那个（方言覆写），否则测试不失败。
+- 索引信息：主键索引在多数真库目录 `selectIndexes` 不回读（`NOT INDISPRIMARY`/约束索引过滤），
+  查不到应显式 SKIP（能力/目录差异），不要误判产品缺陷；本地自建普通索引可稳定覆盖。
+- 函数/过程信息：用 `selectFunctions(db,schema)`/`selectProcedures(db,schema)` 取现有例程，
+  公共基类 `ShellDBFunctionTreeItem`/`ShellDBProcedureTreeItem` 非抽象可直接构造；目录无例程 SKIP。
+- H2 例程节点 `infoSupported()=false`（`loadFunctionInfo` 返回 null）；SQLite 内置函数可查。
+- 真库 DDL 里触发器/类型方言差异大，用 dabbling 专用生成器或按能力 SKIP，别用统一 DDL 硬套。
+
+### 结果
+
+```bash
+mvn -o -Dtest=InfoSmokeLocalTest,ShellDBInfoArchitectureTest test  # 本地 10 PASS/0 FAIL/6 SKIP + 架构全绿
+python3 /tmp/easyshell_component_env.py InfoSmokeLiveTest          # 7 方言 0 FAIL，BUILD SUCCESS
+# 真库 7 方言：表/视图信息全部 PASS；函数/过程在目录有例程的方言 PASS，其余 SKIP；
+# 索引 PG PASS，其余方言主键索引不回读 SKIP
+```
+
+反向验证：破坏 H2 覆写 `ShellH2TableTreeItem#loadTableInfo`（`if(true) return null`），`mvn clean` 后
+单跑 `InfoSmokeLocalTest` 精确失败于 `info-table`（表信息不应为 null），恢复后全绿——非空转。

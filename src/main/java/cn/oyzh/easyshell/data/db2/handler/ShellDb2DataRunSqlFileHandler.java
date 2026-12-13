@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.data.db2.handler;
 
 import cn.oyzh.common.db.SqlDatabase;
 import cn.oyzh.common.db.SqlUtil;
-import cn.oyzh.common.file.FileUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.data.ShellDataFileUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.ShellDb2Helper;
 import cn.oyzh.fx.db.DBDialect;
@@ -44,7 +44,7 @@ public class ShellDb2DataRunSqlFileHandler extends DBDataRunFileHandler<String> 
     protected void doActionInternal() throws Exception {
         this.message("Run Sql File Starting");
         try {
-            String content = FileUtil.readUtf8String(this.file);
+            String content = ShellDataFileUtil.readUtf8String(this.file);
             List<String> statements = splitDb2Sql(content);
             if (!this.validateTargetSchema(content)) {
                 return;

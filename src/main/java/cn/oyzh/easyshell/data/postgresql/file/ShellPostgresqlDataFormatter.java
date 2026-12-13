@@ -54,7 +54,7 @@ public class ShellPostgresqlDataFormatter extends ShellDBDataFormatter {
             }
         }
         if (column.supportJson()) {
-            return TextUtil.escape(value.toString());
+            return value.toString();
         }
         if (column.supportBinary()) {
             // PostgreSQL bytea的十六进制文本格式
@@ -80,7 +80,7 @@ public class ShellPostgresqlDataFormatter extends ShellDBDataFormatter {
         //            return value.toString();
         //        }
         if (column.supportString()) {
-            return TextUtil.escape(value.toString());
+            return value.toString();
         }
         if (column.supportInteger() || column.supportDigits()) {
             return value;

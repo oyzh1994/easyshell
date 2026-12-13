@@ -132,6 +132,8 @@ public interface ShellTriggerTarget extends DBDialectObject {
             throw new ShellException("Trigger definition not found: " + trigger.getName());
         }
         String newDefinition = ShellTriggerHelper.renameDefinition(definition, newName);
+        // Oracle/达梦的 PL/SQL 块在目录回读时会丢掉 END 后的分号，执行前补回
+        newDefinition = ShellTriggerHelper.ensureTerminator(newDefinition, this.getDialect());
         // 客户端按对象自带的库/模式拼 SQL，重命名前补全作用域
         this.applyTriggerScope(trigger);
         // DDL 编排统一委托给客户端：先建后删 + 失败补偿
@@ -150,6 +152,7 @@ public interface ShellTriggerTarget extends DBDialectObject {
             throw new ShellException("Trigger definition not found: " + trigger.getName());
         }
         String newDefinition = ShellTriggerHelper.renameDefinition(definition, newName);
+        newDefinition = ShellTriggerHelper.ensureTerminator(newDefinition, this.getDialect());
         this.executeTriggerSql(ShellIndexHelper.parseSqlList(newDefinition, this.getDialect()));
     }
 }

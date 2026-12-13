@@ -579,6 +579,19 @@
 			]
 		},
 		{
+			"id": "mosh",
+			"name": "Mosh",
+			"protocols": [
+				"mosh"
+			],
+			"version": "4.35.1",
+			"maven": "com.google.protobuf:protobuf-java:4.35.1",
+			"driverClass": "com.google.protobuf.ByteString",
+			"libraries": [
+				"com.google.protobuf:protobuf-java:4.35.1"
+			]
+		},
+		{
 			"id": "zookeeper",
 			"name": "ZooKeeper",
 			"protocols": [

@@ -123,6 +123,16 @@ public class CoverageMatrix {
      * @return 表格字符串
      */
     public String render() {
+        return this.render("Database QA coverage matrix");
+    }
+
+    /**
+     * 渲染为终端表格（自定义标题，供非数据库测试矩阵复用）。
+     *
+     * @param title 表格标题
+     * @return 表格字符串
+     */
+    public String render(String title) {
         Map<String, Map<String, Cell>> byScenario = new LinkedHashMap<>();
         List<String> drivers = new ArrayList<>();
         for (Cell cell : this.cells) {
@@ -143,7 +153,7 @@ public class CoverageMatrix {
         int nameWidth = 34;
         int colWidth = 10;
         StringBuilder sb = new StringBuilder("\n");
-        sb.append("========== Database QA coverage matrix ==========\n");
+        sb.append("========== ").append(title).append(" ==========\n");
         sb.append(String.format("%-" + nameWidth + "s", "scenario"));
         for (String driver : drivers) {
             sb.append(String.format("%-" + colWidth + "s", driver));

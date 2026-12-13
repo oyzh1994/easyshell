@@ -162,7 +162,8 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
                 }
             }
         } catch (Exception ex) {
-            this.handleFailure(ex, true);
+            // 遵循页面「遇到错误时继续」开关，不能在处理器内部强制吞掉错误。
+            this.handleFailure(ex, this.isContinueWithErrors());
         } finally {
             this.message("Transport Finished");
         }

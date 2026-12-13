@@ -193,6 +193,21 @@ public class ShellDBQueryMainTabController extends RichTabController {
     }
 
     /**
+     * 判断执行结果是否包含可展示的结果集（查询结果列）。
+     * <p>
+     * 查询页只对返回结果集的语句（SELECT 等）开结果 tab。INSERT/UPDATE/DELETE/DDL
+     * 等非查询语句虽然执行成功（{@code isSuccess=true}），但只有 updateCount、没有结果集列，
+     * 不应弹出查询结果 tab——其执行信息（影响行数）已在信息 tab 展示。
+     * 空结果集的 SELECT 同样有列，仍会正常展示。
+     *
+     * @param result 执行结果
+     * @return 成功且有结果集列时返回 true
+     */
+    public static boolean hasQueryResult(DBQueryResult result) {
+        return result != null && result.isSuccess() && !result.columnList().isEmpty();
+    }
+
+    /**
      * 执行运行
      *
      * @param sql sql
@@ -212,12 +227,13 @@ public class ShellDBQueryMainTabController extends RichTabController {
             if (!results.isEmpty()) {
                 int index = 1;
                 for (DBQueryResult result : results.getResults()) {
-                    if (result.isSuccess()) {
+                    // 只有真正返回结果集列（SELECT 等）的语句才开查询结果 tab。
+                    // 非查询语句（DML/DDL）执行成功但没有结果集列，不应弹出空的结果 tab；
+                    // 这类语句的执行信息（影响行数）已在信息 tab 展示。
+                    if (hasQueryResult(result)) {
                         FXTab fxTab = this.initSelectTab(result, ShellI18nHelper.numberedLabel(I18nHelper.result(), index++));
                         this.resultTabPane.addTab(fxTab);
-                        if (result.hasResult()) {
-                            showType = 2;
-                        }
+                        showType = 2;
                     }
                 }
             }
@@ -249,12 +265,10 @@ public class ShellDBQueryMainTabController extends RichTabController {
             if (!results.isEmpty()) {
                 int index = 1;
                 for (DBQueryResult result : results.getResults()) {
-                    if (result.isSuccess()) {
+                    if (hasQueryResult(result)) {
                         FXTab fxTab = this.initExplainTab(result, ShellI18nHelper.numberedLabel(I18nHelper.explain(), index++));
                         this.resultTabPane.addTab(fxTab);
-                        if (result.hasResult()) {
-                            showType = 2;
-                        }
+                        showType = 2;
                     }
                 }
             }

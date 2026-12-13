@@ -152,7 +152,14 @@ public final class ScenarioAssert {
         isTrue(resultList != null && !resultList.isEmpty(), "查询无结果: " + sql);
         List<? extends DBRecord> records = resultList.getFirst().getRecords();
         isTrue(records != null && !records.isEmpty(), "查询无记录: " + sql);
-        return records.getFirst().getValue("value");
+        DBRecord record = records.getFirst();
+        for (String key : List.of("value", "VALUE", "v", "V")) {
+            Object value = record.getValue(key);
+            if (value != null) {
+                return value;
+            }
+        }
+        return record.getValue("value");
     }
 
     /**

@@ -4,7 +4,6 @@ import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.HexUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.data.db2.file.ShellDb2DataImportHelper;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
@@ -15,7 +14,7 @@ import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
 import cn.oyzh.fx.db.data.file.DBDataCsvTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataExcelTypeFileReader;
-import cn.oyzh.fx.db.data.file.DBDataJsonTypeFileReader;
+import cn.oyzh.easyshell.db.data.file.ShellDataJsonTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataTxtTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataXmlTypeFileReader;
@@ -161,7 +160,7 @@ public class ShellDb2DataImportHandler extends DBDataImportHandler<String> {
             return new DBDataCsvTypeFileReader(file, this.config);
         }
         if (this.isJsonType()) {
-            return new DBDataJsonTypeFileReader(file, this.config);
+            return new ShellDataJsonTypeFileReader(file, this.config);
         }
         if (this.isXmlType()) {
             return new DBDataXmlTypeFileReader(file, this.config);
@@ -224,8 +223,16 @@ public class ShellDb2DataImportHandler extends DBDataImportHandler<String> {
                 param.setSchema(this.schema);
                 param.setTableName(columns.tableName());
                 param.setRecord(data);
-                long count = this.dbClient.insertRecord(param);
-                this.processedIncr(count);
+                try {
+                    long count = this.dbClient.insertRecord(param);
+                    this.processedIncr(count);
+                } catch (Exception ex) {
+                    if (!this.isContinueWithErrors()) {
+                        throw ex;
+                    }
+                    // 绑定参数路径逐行执行，必须在行级捕获，否则同批后续行会被整批丢弃。
+                    this.handleFailure(ex, true);
+                }
             }
             return;
         }
@@ -317,9 +324,7 @@ public class ShellDb2DataImportHandler extends DBDataImportHandler<String> {
         if (column.supportJson()) {
             return DBDataUtil.normalizeJson(text);
         }
-        if (column.supportText() || column.supportString()) {
-            text = TextUtil.unescape(text);
-        }
+        // 文件读取层已按格式解码；这里再按文本转义反转义会把原始反斜杠序列当成控制字符。
         if (column.isDateType() || column.supportTimestamp()) {
             if (value instanceof java.util.Date || value instanceof java.time.temporal.Temporal) {
                 return value;
@@ -361,8 +366,28 @@ public class ShellDb2DataImportHandler extends DBDataImportHandler<String> {
             int result = this.dbClient.insertBatch(this.getDbName(), this.getSchema(), list, parallel);
             this.processedIncr(result);
         } catch (Exception ex) {
-            this.processedDecr(list.size());
-            throw ex;
+            if (!this.isContinueWithErrors()) {
+                this.processedDecr(list.size());
+                throw ex;
+            }
+            // 批量插入失败会回滚整批；续跑模式改为逐行重试，避免一条坏行拖累同批正常行。
+            try {
+                this.handleFailure(ex, true);
+            } catch (Exception ignored) {
+                // continueWithErrors=true 时不会重抛
+            }
+            for (String sql : list) {
+                try {
+                    int result = this.dbClient.insertBatch(this.getDbName(), this.getSchema(), List.of(sql), false);
+                    this.processedIncr(result);
+                } catch (Exception rowEx) {
+                    try {
+                        this.handleFailure(rowEx, true);
+                    } catch (Exception ignored) {
+                        // 同上
+                    }
+                }
+            }
         }
     }
 

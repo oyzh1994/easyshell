@@ -54,6 +54,9 @@ public class PostgresqlProcedureAlertSqlGenerator extends DBSqlGenerator {
         List<PostgresqlRoutineParam> params = procedure.getParams();
         if (CollectionUtil.isNotEmpty(params)) {
             for (PostgresqlRoutineParam routineParam : params) {
+                if (routineParam.isDeleted()) {
+                    continue;
+                }
                 builder.append("\n")
                         .append(this.parameterDefinition(routineParam))
                         .append(",");

@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.db.trigger;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
+import cn.oyzh.fx.db.DBDialect;
 
 import java.util.Collection;
 import java.util.regex.Matcher;
@@ -171,6 +172,29 @@ public class ShellTriggerHelper {
      */
     public static String stripTerminator(String definition) {
         return ShellIndexHelper.stripTerminator(definition);
+    }
+
+    /**
+     * 为 PL/SQL 触发器补回结尾分号。
+     * <p>
+     * Oracle/达梦的触发器体是 PL/SQL 块，{@code END} 后的分号属于语法本身；
+     * 目录回读时 {@link #stripTerminator(String)} 会把它去掉，直接拿去克隆/改名
+     * 会编译成无效触发器（ORA-04098）。其他方言的触发器是单条 SQL，不能补分号。
+     *
+     * @param definition 触发器定义
+     * @param dialect    方言
+     * @return 可直接执行的定义
+     */
+    public static String ensureTerminator(String definition, DBDialect dialect) {
+        if (StringUtil.isBlank(definition)
+                || dialect != DBDialect.ORACLE && dialect != DBDialect.DAMENG) {
+            return definition;
+        }
+        String stripped = definition.strip();
+        if (stripped.endsWith(";")) {
+            return definition;
+        }
+        return stripped.matches("(?is).*\\bEND\\s*") ? stripped + ";" : definition;
     }
 
     /**

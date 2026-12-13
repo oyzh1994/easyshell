@@ -51,6 +51,9 @@ public class MysqlProcedureAlertSqlGenerator extends DBSqlGenerator {
         List<MysqlRoutineParam> params = procedure.getParams();
         if (CollectionUtil.isNotEmpty(params)) {
             for (MysqlRoutineParam routineParam : params) {
+                if (routineParam.isDeleted()) {
+                    continue;
+                }
                 builder.append("\n")
                         .append(routineParam.getDefinition(true))
                         .append(",");

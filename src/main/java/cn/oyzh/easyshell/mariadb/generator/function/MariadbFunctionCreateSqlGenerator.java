@@ -44,6 +44,9 @@ public class MariadbFunctionCreateSqlGenerator extends DBSqlGenerator {
         List<MariadbRoutineParam> params = function.getParams();
         if (CollectionUtil.isNotEmpty(params)) {
             for (MariadbRoutineParam routineParam : params) {
+                if (routineParam.isDeleted()) {
+                    continue;
+                }
                 this.sqlBuilder.append("\n")
                         .append(routineParam.getDefinition(false))
                         .append(",");

@@ -47,7 +47,7 @@ public class ShellPostgresqlDataImportHelper {
         if (value == null) {
             return null;
         }
-        if (value.toString().isEmpty()) {
+        if (value.toString().isEmpty() && !column.supportString() && !column.supportText()) {
             return null;
         }
         if (column.isDateType()) {
@@ -191,7 +191,11 @@ public class ShellPostgresqlDataImportHelper {
             sql.append(") VALUES (");
             for (PostgresqlColumn column : insertColumns) {
                 Object val = record.getValue(column.getName());
-                val = DBUtil.unwrapData(val, DBDialect.POSTGRESQL);
+                // DBUtil.unwrapData 会把空串统一转成 null；JSON 等结构化文件里的空串是真实值，文本列必须保留。
+                if (!(val instanceof CharSequence text && text.isEmpty()
+                        && (column.supportString() || column.supportText()))) {
+                    val = DBUtil.unwrapData(val, DBDialect.POSTGRESQL);
+                }
                 val = parameterized(column, val, config);
                 sql.append(toSqlLiteral(column, val)).append(", ");
             }

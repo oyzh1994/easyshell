@@ -37,6 +37,9 @@ public class DamengFunctionAlertSqlGenerator extends DBSqlGenerator {
         List<DamengRoutineParam> params = function.getParams();
         if (CollectionUtil.isNotEmpty(params)) {
             for (DamengRoutineParam routineParam : params) {
+                if (routineParam.isDeleted()) {
+                    continue;
+                }
                 this.sqlBuilder.append("\n")
                         .append(routineParam.getDefinition())
                         .append(",");

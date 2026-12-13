@@ -3684,20 +3684,28 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
 
     @Override
     public Long getGeneratedKeys(Statement statement) throws Exception {
+        // 先持有连接引用：回退到 LAST_INSERT_ID() 时会关闭调用方传入的 statement，
+        // 关闭后再调用 statement.getConnection() 会触发 "statement closed"。
+        Connection connection = statement.getConnection();
         ResultSet rs = statement.getGeneratedKeys();
         Long newId = null;
         if (rs.next()) {
             newId = rs.getLong(1);
         } else {
+            IOUtil.close(rs);
             IOUtil.close(statement);
             String sql = "SELECT LAST_INSERT_ID();";
-            statement = statement.getConnection().createStatement();
-            ResultSet resultSet = statement.executeQuery(sql);
-            if (resultSet.next()) {
-                newId = resultSet.getLong(1);
+            Statement lastInsertStatement = connection.createStatement();
+            ResultSet resultSet = lastInsertStatement.executeQuery(sql);
+            try {
+                if (resultSet.next()) {
+                    newId = resultSet.getLong(1);
+                }
+            } finally {
+                IOUtil.close(resultSet);
+                IOUtil.close(lastInsertStatement);
             }
-            IOUtil.close(statement);
-            IOUtil.close(resultSet);
+            return newId;
         }
         IOUtil.close(rs);
         return newId;

@@ -1,14 +1,13 @@
 package cn.oyzh.easyshell.data.postgresql.handler;
 
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.common.file.FileUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.data.ShellDataFileUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlUtil;
 import cn.oyzh.fx.db.data.handler.DBDataRunFileHandler;
 
 import java.io.BufferedReader;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /**
@@ -57,7 +56,7 @@ public class ShellPostgresqlDataRunSqlFileHandler extends DBDataRunFileHandler<S
     protected void doActionInternal() throws Exception {
         this.message("Run Sql File Starting");
         // 文件读取
-        try (BufferedReader reader = FileUtil.getReader(this.file, StandardCharsets.UTF_8)) {
+        try (BufferedReader reader = ShellDataFileUtil.getUtf8Reader(this.file)) {
             // 未处理完的sql
             StringBuilder builder = new StringBuilder();
             // 执行
