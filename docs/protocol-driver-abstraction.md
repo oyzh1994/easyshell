@@ -120,9 +120,10 @@ easyshell  cn.oyzh.easyshell.driver
 | `jdkTarget` | 可选，声明最低 JDK 版本 |
 
 当前清单推荐版本：mongodb-driver-sync 4.7.2、jedis 8.1.0、valkey-java 5.5.0、jSerialComm 2.11.4、
-smbj 0.14.0、minio 9.0.3（含 okhttp-jvm 5.3.2）、sardine 5.13、commons-net 3.13.0。
+smbj 0.14.0、minio 9.0.3（含 okhttp-jvm 5.3.2）、sardine 5.13、commons-net 3.13.0、
+protobuf-java 4.35.1（mosh，绑定 base-mosh 的编译版本）。
 允许并存的第二版本（`versions`）：mongodb 4.11.5 / 5.16.0、jedis 5.2.0、jSerialComm 2.11.0、
-smbj 0.13.0、sardine 5.12、commons-net 3.11.1（Telnet/RSH/RLogin/FTP 共用）。s3 与 http 只声明一个版本。
+smbj 0.13.0、sardine 5.12、commons-net 3.11.1（Telnet/RSH/RLogin/FTP 共用）。s3、http 与 mosh 只声明一个版本。
 
 MongoDB 是唯一需要**三条版本线**的协议。服务端下限被驱动抬过两次，而代理能力又在第三个门槛才出现，
 三者不在同一个版本上：
@@ -152,7 +153,7 @@ MongoDB 是唯一需要**三条版本线**的协议。服务端下限被驱动�
 版本时用它），所以界面上的「自动 · 版本 X」就是连接真正会用的那一套。
 
 **连接表单的驱动 tab**：JDBC 与全部外部协议（mongodb / redis / valkey / serial / smb / s3 /
-http / webdav / telnet / rsh / rlogin / ftp / zookeeper）都有。JDBC 的下拉第一项是「自动」、
+http / webdav / telnet / rsh / rlogin / ftp / mosh / zookeeper）都有。JDBC 的下拉第一项是「自动」、
 其余是该类型**已安装**的驱动版本（每个版本一个独立类加载器，可以选）；扩展协议的下拉
 **只有「自动」一项**——类库接在应用类路径上，一个 JVM 只接得下一套，连接侧选版本没有意义，
 要换版本去驱动列表设默认并重启。
@@ -231,8 +232,9 @@ SocketFactory 顶掉自定义工厂，此时抛 `MongoProxyTlsUnsupportedExcepti
 驱动页的协议列**只显示协议标签**：`s3` 那一行就一个 `s3` 标签。厂商是同一协议的后端，
 不是协议，所以 `minio`/`cos`/`oss`/`obs`/`rustfs` 不进标签（只在搜索里能命中）。
 
-随应用实现的协议（ssh/sftp/mosh/vnc/rdp/zookeeper/x11）在 `DriverProtocol` 里标记 `bundled`，
-不进 `protocols` 段，也不参与驱动安装与校验。
+随应用实现的协议（ssh/sftp/vnc/rdp/x11）在 `DriverProtocol` 里标记 `bundled`，
+不进 `protocols` 段，也不参与驱动安装与校验。zookeeper 与 mosh 曾在此列，现在都已改为外置驱动：
+zookeeper 外置整个官方类库，mosh 只外置独占的 protobuf 运行库（实现代码仍随包发布）。
 
 ## 4. 「已安装版本」怎么来
 
@@ -394,13 +396,22 @@ JDBC 连接的新增/编辑页有「驱动」tab（`ShellDriverProviderPane`）�
 | `com.fazecast:jSerialComm` | serial |
 | `com.github.lookfirst:sardine` + jaxb 链（`jakarta.xml.bind-api`、`jakarta.activation-api`、`jaxb-runtime`、`jaxb-core`、`txw2`、`angus-activation`、`istack-commons-runtime`） | webdav |
 | `commons-net:commons-net` | telnet / rsh / rlogin / ftp |
+| `com.google.protobuf:protobuf-java` | mosh |
 | `org.mongodb:mongodb-driver-sync`、`mongodb-driver-core`、`bson`、`bson-record-codec` | mongodb |
 
 传递依赖只会排除「发行包里没有其他使用者」的那些：gson（tm4java）、kotlin-stdlib（fx-tty/pty4j）、
 jackson（langchain4j/curator）、error_prone_annotations、httpclient/httpcore/commons-logging
 （Gist 同步）仍随包。另外把 PostgreSQL 驱动的传递注解库 checker-qual 一并剪掉（provided，运行期用不到）。
 
-`mvn package` 后 `BOOT-INF/lib` 从 125 个降到 **108 个**，上表类库全部消失。
+mosh 这条是「代码留包、依赖外置」：`base-mosh` 的实现类与 `ShellMosh*` 随包发布，只有
+`protobuf-java:4.35.1`（约 1.76 MiB）由驱动目录提供。清单的 `driverClass` 必须写
+`com.google.protobuf.ByteString` 而不是 `org.mosh4j.*`——否则守卫看到实现代码本来就在包里，
+会把类库误判为可用，永远不引导安装。BC 虽然也被 mosh 的 `SspCipher` 使用，但
+`EasyShellApp`、`base-ssh`、jsch、fx-rdp、POI 都依赖它，不能随 mosh 一起外置。
+
+`mvn package` 后上表类库全部消失。当前 1.2.7 实测把 protobuf-java 外置后，
+fat JAR 从 107,118,867 B 降到 105,279,734 B（少 1,839,133 B），
+`BOOT-INF/lib` 不再包含 `protobuf-java-*.jar`。
 MongoDB 也纳入驱动体系：`drivers.json` 的 mongodb 条目显式声明 sync/core/bson/record-codec/snappy，
 共享池按坐标去重。`base-mongodb` 已从「同名类补丁」改为**驱动适配模块**：
 它的旧补丁类（`ConnectionString`/`SocketSettings`/`SocketStream`）会压住驱动目录里的新驱动
@@ -523,14 +534,17 @@ guava **保留**：s3 的 minio 运行时要用它，且 s3 驱动清单没声�
 - 真实下载验证：`commons-net:commons-net:3.13.0` 落到
   `lib/commons-net/commons-net/3.13.0/commons-net-3.13.0.jar`，包目录只有 `meta.json`；
   二次安装 `reused=1, downloaded=0`。
-- `easyshell`：`ShellProtocolDriverTest`（14 项）覆盖「每个外部协议都有声明」「共用 jar 的协议各自声明」
+- `easyshell`：`ShellProtocolDriverTest`（15 项）覆盖「每个外部协议都有声明」「共用 jar 的协议各自声明」
   「S3 与 HTTP 各用自己声明的 okhttp」「HTTP 带 Brotli 解压库」「声明版本必须等于运行期链接版本」
   「每个协议都能出结论」「与 JDBC 共用目录布局」「协议类库留在构建类路径上」
   「严格模式忽略构建类路径」「MongoDB 的 sync/core/bson 由清单声明」
+  「mosh 用 protobuf 类做锚点、只外置独占的 protobuf-java」
   「zk 一条线两个版本、各自声明服务端范围」「zk 的 jute 只随 3.10 安装」；
   `ProtocolLibraryClasspathTest`（2 项）是 pom/清单的一致性守卫：协议主制品在构建类路径上可见
   （直接声明的不得写 `provided`，靠 base 模块传递的按 `driverClass` 实际加载判断），
   且主制品与全部 `libraries` 都必须出现在 `excludes` 里；
+  `DriverManifestLeanTest`（3 项）禁止清单重复模型默认值：`policy=exact`、`dependencyMode=declared`、
+  `strict=false` 一律不写（mosh 条目因此只保留坐标、锚点与 `libraries`）；
   `ShellProtocolDriverRegistryTest`（16 项）覆盖安装识别、版本偏低、元数据只认 `protocols`、JDBC 目录不误认、
   多版本并存与按版本移除、拒绝未声明版本、移除只删目录并保留共享 jar，
   「mongodb 三条线都装好后，默认版本决定实际接哪一套 jar（切换后 `versionDir` 跟着变、
@@ -545,13 +559,14 @@ guava **保留**：s3 的 minio 运行时要用它，且 s3 驱动清单没声�
   `ShellDriverItemTest`（7 项：JDBC 驱动级范围、协议未安装时按推荐版本报范围、要求版本只显示推荐的那一个、
   装了显示生效版本的范围、三列版本各说各事、JDBC 默认版本独立显示、清单逐版本声明范围）、
   `ShellDriverVersionItemTest`（5 项：未安装也列出声明版本、已安装非默认、默认标记、未声明版本不编范围、
-  JDBC 版本行也能标默认）、`ShellDriverProviderPaneTest`（1 项：扩展协议面板只有「自动」、不写 JDBC 驱动选择、
-  FXML 的 `protocol` 属性能被加载）通过。
+  JDBC 版本行也能标默认）、`ShellDriverProviderPaneTest`（3 项：扩展协议面板只有「自动」、不写 JDBC 驱动选择、
+  FXML 的 `protocol` 属性能被加载、缺驱动提示按安装状态显示，mosh 新增/编辑表单也能加载驱动面板）通过。
 - 开发态实测（不带任何 IDE 配置，`mvn dependency:build-classpath -Dmdep.includeScope=runtime`
   拼出的运行类路径）：jedis / minio / smbj / okhttp / brotli / jSerialComm / sardine / commons-net /
   valkey 十个入口类全部可由 `AppClassLoader` 加载，`appendInstalled()` 返回 0（开发态不追加），
   `selfCheckInstalled()` 对真实 `redis-remote-7.1.0` 给出 `self-contained, jars=7`。
-- 发行包实测：`BOOT-INF/lib` 最终 108 个（较裁剪前 125 个少 17 个），协议类库与纯协议传递依赖均不在包内。
+- 发行包实测：`BOOT-INF/lib` 在 LLM 外置后为 108 个（较裁剪前 125 个少 17 个），协议类库与纯协议传递依赖均不在包内；
+  mosh 外置后当前实测为 90 个（fat JAR 体积见上文），`protobuf-java` 已不在包内。
 - 驱动安装实测：用本地 Maven 仓库做 fetcher 逐个安装 12 个协议，入口类都能从「只含驱动 jar 的隔离类加载器」加载；
   mongodb 解析出 5 个 jar（sync/core/bson/record-codec/snappy），webdav 解析出 12 个（sardine + jaxb 链）。
 - `base/base-pkg`：`LauncherClassLoaderTest`（2 项）现场编译一个探针 jar，证明追加前加载不到、

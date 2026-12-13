@@ -73,6 +73,33 @@ public class ShellDriverProviderPaneTest {
     }
 
     /**
+     * mosh 的新增/编辑表单也能加载驱动面板（外置 protobuf 后必须能引导安装）。
+     */
+    @Test
+    public void moshConnectFormsLoadWithDriverPane() throws Throwable {
+        AtomicReference<Throwable> error = new AtomicReference<>();
+        CountDownLatch done = new CountDownLatch(1);
+        Platform.runLater(() -> {
+            try {
+                FXMLResult add = FXMLLoaderExt.loadFromUrl(
+                        "/fxml/connect/mosh/shellAddMoshConnect.fxml");
+                Assert.assertNotNull(add.getController());
+                FXMLResult update = FXMLLoaderExt.loadFromUrl(
+                        "/fxml/connect/mosh/shellUpdateMoshConnect.fxml");
+                Assert.assertNotNull(update.getController());
+            } catch (Throwable ex) {
+                error.set(ex);
+            } finally {
+                done.countDown();
+            }
+        });
+        Assert.assertTrue(done.await(20, TimeUnit.SECONDS));
+        if (error.get() != null) {
+            throw error.get();
+        }
+    }
+
+    /**
      * 扩展协议只有「自动」一项，装了驱动就不能再提示「尚未安装」。
      */
     @Test
