@@ -1434,15 +1434,14 @@ public class ShellViewFactory {
         if (file == null || !file.isFile()) {
             return;
         }
-        try {
-            Class<?> clazz = ShellLLMFileViewController.class;
-            StageAdapter adapter = StageManager.parseStage(clazz, owner);
-            adapter.setProp("file", file);
-            adapter.show();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, owner);
-        }
+        // 不在此处吞掉异常：由聊天附件的两个调用点统一回退到系统打开，
+        // 避免查看器初始化失败时既不弹窗也不回退，表现为“点击没反应”。
+        // 与原版 fileView 一致使用模态 showAndWait：非模态 show 会在图片异步加载完成后
+        // 被聊天主窗口的 requestFocus 抢回前台，表现为“打开 1-2 秒后跳回聊天页”。
+        Class<?> clazz = ShellLLMFileViewController.class;
+        StageAdapter adapter = StageManager.parseStage(clazz, owner);
+        adapter.setProp("file", file);
+        adapter.showAndWait();
     }
 
     /**

@@ -169,4 +169,22 @@ public class LLMAttachmentTokenTest {
         // 顺序颠倒
         org.junit.Assert.assertFalse(LLMAttachmentToken.isWellFormed(E + "a.png" + S));
     }
+
+    @Test
+    public void iconUsesBmpCharacter() {
+        // 图标必须是 BMP 单字符，避免代码字体缺少 emoji 字形时渲染成方框乱码
+        assertEquals(1, LLMAttachmentToken.ICON.length());
+        assertTrue("图标不能是代理对 emoji", !Character.isSurrogate(LLMAttachmentToken.ICON.charAt(0)));
+    }
+
+    @Test
+    public void parsesLegacyEmojiIconFromPersistedToken() {
+        String legacy = LLMAttachmentToken.START + LLMAttachmentToken.GAP
+                + LLMAttachmentToken.LEGACY_ICON + "old.png"
+                + LLMAttachmentToken.GAP + LLMAttachmentToken.END;
+        List<LLMAttachmentToken.Span> spans = LLMAttachmentToken.parse(legacy);
+        assertEquals(1, spans.size());
+        assertEquals("old.png", spans.getFirst().name());
+        assertTrue(LLMAttachmentToken.isWellFormed(legacy));
+    }
 }

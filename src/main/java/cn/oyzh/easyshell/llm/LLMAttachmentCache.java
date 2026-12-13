@@ -18,6 +18,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 /**
  * Copies clipboard files and images into EasyShell's cache before attaching them.
@@ -182,6 +183,54 @@ public final class LLMAttachmentCache {
      */
     static Path cacheRoot() {
         return Path.of(ShellConst.getCachePath(), ATTACHMENT_DIRECTORY);
+    }
+
+    /**
+     * 按显示名在附件缓存中查找文件。
+     *
+     * <p>历史会话里保存的是缓存绝对路径；缓存目录被清理或路径失效时，用文件名回查可恢复附件。
+     * 显示名可能带可见序号（如 {@code picked-2.svg}），因此同时匹配原文件名。</p>
+     *
+     * @param displayName 消息或输入框中显示的附件名
+     * @return 找到的缓存文件，未找到返回 {@code null}
+     */
+    public static File findCached(String displayName) {
+        if (displayName == null || displayName.isBlank()) {
+            return null;
+        }
+        Path root = cacheRoot();
+        if (!Files.isDirectory(root)) {
+            return null;
+        }
+        String original = stripSequence(displayName);
+        try (Stream<Path> stream = Files.walk(root)) {
+            return stream.filter(Files::isRegularFile)
+                    .filter(path -> {
+                        String name = path.getFileName().toString();
+                        return name.equals(displayName) || name.equals(original);
+                    })
+                    .map(Path::toFile)
+                    .findFirst()
+                    .orElse(null);
+        } catch (IOException ex) {
+            return null;
+        }
+    }
+
+    /**
+     * 去掉显示名中的 {@code -n} 序号，还原原始文件名。
+     */
+    private static String stripSequence(String displayName) {
+        int dot = displayName.lastIndexOf('.');
+        int end = dot > 0 ? dot : displayName.length();
+        int dash = displayName.lastIndexOf('-', end - 1);
+        if (dash > 0 && dash + 1 < end) {
+            String suffix = displayName.substring(dash + 1, end);
+            if (suffix.chars().allMatch(Character::isDigit)) {
+                return displayName.substring(0, dash) + displayName.substring(end);
+            }
+        }
+        return displayName;
     }
 
     /**

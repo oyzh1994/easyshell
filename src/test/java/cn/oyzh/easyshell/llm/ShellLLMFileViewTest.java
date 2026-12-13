@@ -8,6 +8,7 @@ import javafx.application.Platform;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
+import java.lang.reflect.Field;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
@@ -59,6 +60,20 @@ public class ShellLLMFileViewTest {
     }
 
     /**
+     * 查看器控制器不得再引用已删除的工具栏字体条或 WebView/SVG 控件。
+     * fontSize 是原版 shellFileView 自带的查看字号下拉，属于合法控件，不在禁止之列。
+     */
+    @Test
+    public void viewerHasNoStaleControls() {
+        for (Field field : ShellLLMFileViewController.class.getDeclaredFields()) {
+            String name = field.getName();
+            assertTrue("stale font bar: " + name, !"fontSizeBar".equals(name));
+            assertTrue("stale webview/svg control: " + name,
+                    !"svgView".equals(name) && !"svgBox".equals(name));
+        }
+    }
+
+    /**
      * 附件 token 的可见序号解析稳定，供查看器按文件名定位文件。
      */
     @Test
@@ -70,5 +85,23 @@ public class ShellLLMFileViewTest {
         assertEquals(2, spans.getFirst().id());
         assertTrue(LLMAttachmentToken.isWellFormed(token));
         assertEquals("", LLMAttachmentToken.strip(token).trim());
+    }
+
+    /**
+     * 坚决禁用 WebView：FXML 与控制器都不得出现 WebView/WebEngine 字样。
+     * SVG 按原版 shellFileView 设计走文本视图查看。
+     */
+    @Test
+    public void noWebViewAnywhere() throws Throwable {
+        java.nio.file.Path fxml = java.nio.file.Paths.get("src", "main", "resources", "fxml", "llm", "shellLLMFileView.fxml");
+        String content = java.nio.file.Files.readString(fxml, java.nio.charset.StandardCharsets.UTF_8);
+        assertTrue("FXML must not use WebView", !content.contains("WebView"));
+        assertTrue("FXML must not import javafx.scene.web", !content.contains("javafx.scene.web"));
+
+        java.nio.file.Path controller = java.nio.file.Paths.get("src", "main", "java", "cn", "oyzh", "easyshell",
+                "controller", "llm", "ShellLLMFileViewController.java");
+        String code = java.nio.file.Files.readString(controller, java.nio.charset.StandardCharsets.UTF_8);
+        assertTrue("controller must not use WebView", !code.contains("WebView"));
+        assertTrue("controller must not use WebEngine", !code.contains("WebEngine"));
     }
 }

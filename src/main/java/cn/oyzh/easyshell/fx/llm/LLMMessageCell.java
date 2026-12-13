@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.fx.llm;
 
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.llm.LLMAttachmentCache;
 import cn.oyzh.easyshell.llm.LLMMessage;
 import cn.oyzh.easyshell.llm.agent.LLMAgentTraceFormatter;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
@@ -27,10 +28,12 @@ import javafx.scene.control.OverrunStyle;
 import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.MouseButton;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
 import javafx.stage.Popup;
@@ -57,6 +60,9 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
     private final Popup attachmentPreview = new Popup();
 
     private final ImageView attachmentPreviewImage = new ImageView();
+
+    /** 当前正在预览的附件文件，点击预览图时据此打开原文件 */
+    private File attachmentPreviewFile;
 
     /** 延迟隐藏预览，允许鼠标从文件名移到弹层上 */
     private final PauseTransition attachmentHideDelay = new PauseTransition(Duration.millis(200));
@@ -356,6 +362,9 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
     private void buildAttachmentPreview() {
         this.attachmentPreview.setAutoHide(true);
         this.attachmentPreview.setHideOnEscape(true);
+        // 弹层自动隐藏时不要吞掉鼠标事件：否则图片附件悬浮预览弹出后，
+        // 首次点击会被 Popup 消费，文件名上的打开处理器永远收不到点击。
+        this.attachmentPreview.setConsumeAutoHidingEvents(false);
         this.attachmentPreviewImage.setPreserveRatio(true);
         this.attachmentPreviewImage.setFitWidth(LLMAttachmentThumbnail.MAX_WIDTH);
         this.attachmentPreviewImage.setFitHeight(LLMAttachmentThumbnail.MAX_HEIGHT);
@@ -363,8 +372,19 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
         VBox card = new VBox(0);
         card.getStyleClass().add("llm-attachment-preview-card");
         card.getChildren().add(this.attachmentPreviewImage);
+        card.setCursor(Cursor.HAND);
         card.setOnMouseEntered(event -> this.attachmentHideDelay.stop());
         card.setOnMouseExited(event -> this.attachmentHideDelay.playFromStart());
+        // 点击预览图同样打开原文件，鼠标不必精确回到文件名上
+        card.setOnMousePressed(event -> {
+            if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 1) {
+                File previewed = this.attachmentPreviewFile;
+                this.hideAttachmentPreview();
+                if (previewed != null) {
+                    this.openAttachment(previewed);
+                }
+            }
+        });
         this.attachmentHideDelay.setOnFinished(event -> this.attachmentPreview.hide());
         this.attachmentPreview.getContent().add(card);
     }
@@ -387,7 +407,19 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
         name.setMaxWidth(220);
         name.setTooltip(new Tooltip(file.getAbsolutePath()));
         name.setCursor(Cursor.HAND);
-        name.setOnMouseClicked(event -> this.openAttachment(file));
+        // 图标是 token 文本的一部分，输入框用编辑器的完整字体（族+字号+字重）渲染。
+        // 消息气泡必须复用同一个 Font 对象，否则同一 ▤ 字形会因字号/字重差异而“看起来不一致”。
+        // 之前这里用 Font.font(family, 14) 写死字号，编辑器字号一旦不是 14 就会与输入区不符。
+        Font editorFont = this.text.getEditorFont() == null ? this.text.getFont() : this.text.getEditorFont();
+        if (editorFont != null) {
+            name.setFont(editorFont);
+        }
+        // 用 MOUSE_PRESSED + getButton 判断，避免 CLICKED 阶段按钮状态或父级事件消费导致漏开。
+        name.setOnMousePressed(event -> {
+            if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 1) {
+                this.openAttachment(file);
+            }
+        });
         if (LLMAttachmentThumbnail.isImage(file)) {
             name.setOnMouseEntered(event -> {
                 this.attachmentHideDelay.stop();
@@ -405,15 +437,20 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
      * 查看器自身异常时回退到系统默认程序，保证始终有可用的打开方式。</p>
      */
     private void openAttachment(File file) {
-        if (!file.isFile()) {
+        File target = file;
+        if (target == null || !target.isFile()) {
+            // 历史会话里的缓存绝对路径可能失效，按显示名回查缓存目录
+            target = file == null ? null : LLMAttachmentCache.findCached(file.getName());
+        }
+        if (target == null || !target.isFile()) {
             return;
         }
         try {
-            ShellViewFactory.llmFileView(file, this.getScene() == null ? null : this.getScene().getWindow());
+            ShellViewFactory.llmFileView(target, this.getScene() == null ? null : this.getScene().getWindow());
         } catch (Exception ex) {
             JulLog.error("view llm message attachment failed, fallback to system open", ex);
             try {
-                FXUtil.open(file);
+                FXUtil.open(target);
             } catch (Exception fallback) {
                 MessageBox.warn(fallback.getMessage(), this.getScene() == null
                         ? null : this.getScene().getWindow());
@@ -430,6 +467,7 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
             this.hideAttachmentPreview();
             return;
         }
+        this.attachmentPreviewFile = file;
         this.attachmentPreviewImage.setImage(thumbnail);
         Window window = this.getScene() == null ? null : this.getScene().getWindow();
         if (window == null) {
@@ -444,6 +482,7 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
     private void hideAttachmentPreview() {
         this.attachmentHideDelay.stop();
         this.attachmentPreview.hide();
+        this.attachmentPreviewFile = null;
     }
 
     /**

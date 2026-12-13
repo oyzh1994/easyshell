@@ -84,6 +84,7 @@ import javafx.scene.input.DataFormat;
 import javafx.scene.input.InputMethodEvent;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.Priority;
@@ -526,6 +527,8 @@ public class LLMView extends FXSplitPane {
     private void buildAttachmentPreview() {
         this.attachmentPreview.setAutoHide(true);
         this.attachmentPreview.setHideOnEscape(true);
+        // 自动隐藏时不要吞掉鼠标事件，否则图片缩略图层弹出后首次点击附件无反应
+        this.attachmentPreview.setConsumeAutoHidingEvents(false);
         this.attachmentPreviewImage.setPreserveRatio(true);
         this.attachmentPreviewImage.setFitWidth(LLMAttachmentThumbnail.MAX_WIDTH);
         this.attachmentPreviewImage.setFitHeight(LLMAttachmentThumbnail.MAX_HEIGHT);
@@ -563,7 +566,9 @@ public class LLMView extends FXSplitPane {
      * 点击非附件区域不做处理，保持编辑器正常的光标定位行为。
      */
     private void handleInputMouseClicked(MouseEvent event) {
-        if (event.getClickCount() != 1 || !event.isPrimaryButtonDown()) {
+        // MOUSE_CLICKED 阶段 isPrimaryButtonDown() 已随释放变为 false，
+        // 必须按 getButton() 判断；否则输入区附件永远无法打开。
+        if (event.getButton() != MouseButton.PRIMARY || event.getClickCount() != 1) {
             return;
         }
         LLMAttachmentToken.Span span = this.attachmentSpanAt(event);
@@ -586,15 +591,19 @@ public class LLMView extends FXSplitPane {
      * <p>优先使用聊天文件查看器（不依赖系统扩展名关联程序）；查看器自身异常时回退到系统默认程序。</p>
      */
     private void openAttachmentFile(File file) {
-        if (!file.isFile()) {
+        File target = file;
+        if (target == null || !target.isFile()) {
+            target = file == null ? null : LLMAttachmentCache.findCached(file.getName());
+        }
+        if (target == null || !target.isFile()) {
             return;
         }
         try {
-            ShellViewFactory.llmFileView(file, this.getWindow());
+            ShellViewFactory.llmFileView(target, this.getWindow());
         } catch (Exception ex) {
             JulLog.error("view llm attachment failed, fallback to system open", ex);
             try {
-                FXUtil.open(file);
+                FXUtil.open(target);
             } catch (Exception fallback) {
                 MessageBox.warn(fallback.getMessage(), this.getWindow());
             }

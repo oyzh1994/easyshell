@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
  *
  * <p>同名附件用可见的数字序号区分，序号插入文件名的扩展名之前（如 {@code a.png} →
  * {@code a-1.png}、{@code a-2.png}），用户可直接看到。文件名末尾与结束边界之间放一个零宽
- * 连接符（U+200D）作为防回落隔离：富文本引擎中 emoji 后紧跟数字会把图标渲染成黑块，
+ * 连接符（U+200D）作为防回落隔离：富文本引擎中图标后紧跟数字会把图标渲染异常，
  * 隔离符可阻断该行为，保证在附件后继续输入数字时图标不变。文件末尾的 U+2060 重复次数
  * 作为权威 id 编码，用于定位附件文件；解析后还原出不含序号的纯文件名。</p>
  *
@@ -31,12 +31,18 @@ public final class LLMAttachmentToken {
     /** 不可见序号字符（U+2060 字连接符）：末尾重复 id 次，作为定位附件的权威 id 编码 */
     public static final String ID = "\u2060";
 
-    /** 附件图标（📄 文档 emoji）：作为 token 文本的一部分，输入框与消息气泡天然一致 */
-    public static final String ICON = "\uD83D\uDCC4";
+    /**
+     * 附件图标：用 BMP 内的线框文档符号，避免代码字体缺少 emoji 字形时渲染成方框乱码。
+     * 作为 token 文本的一部分，输入框与消息气泡天然一致。
+     */
+    public static final String ICON = "\u25A4"; // ▤
+
+    /** 旧版图标（📄 emoji），仅用于兼容历史会话里已持久化的 token。 */
+    public static final String LEGACY_ICON = "\uD83D\uDCC4";
 
     /**
      * 防回落隔离符（U+200D 零宽连接符）：放在文件名与结束边界之间。
-     * 富文本引擎中 emoji 后紧跟数字会把图标渲染成黑块，此隔离符可阻断该行为。
+     * 富文本引擎中图标后紧跟数字会把图标渲染异常，此隔离符可阻断该行为。
      */
     public static final String GUARD = "\u200D";
 
@@ -71,8 +77,8 @@ public final class LLMAttachmentToken {
 
     /**
      * 将文件名包装为带序号的附件文本。序号以可见的 "-n" 形式插入文件名（扩展名之前），
-     * 例如 pasted-image.png 配序号 1 显示为 📄pasted-image-1.png，贴近真实文件名、观感自然。
-     * 文件名末尾追加 GUARD 隔离符防止富文本引擎把 emoji 渲染成黑块，随后以 U+2060 重复
+     * 例如 pasted-image.png 配序号 1 显示为 ▤pasted-image-1.png，贴近真实文件名、观感自然。
+     * 文件名末尾追加 GUARD 隔离符防止富文本引擎把图标渲染异常，随后以 U+2060 重复
      * id 次作为权威 id 编码。id 为 0 时不加序号与 id 编码（用于无序号的单附件）。
      *
      * @param name 文件名
@@ -151,8 +157,15 @@ public final class LLMAttachmentToken {
             if (raw.startsWith(GAP)) {
                 raw = raw.substring(GAP.length());
             }
-            // 剥离图标前缀（仅用于展示），业务文件名保持纯净
-            int nameStart = raw.startsWith(ICON) ? ICON.length() : 0;
+            // 剥离图标前缀（仅用于展示），业务文件名保持纯净；兼容历史会话里的旧 emoji 图标
+            int nameStart;
+            if (raw.startsWith(ICON)) {
+                nameStart = ICON.length();
+            } else if (raw.startsWith(LEGACY_ICON)) {
+                nameStart = LEGACY_ICON.length();
+            } else {
+                nameStart = 0;
+            }
             String body = raw.substring(nameStart);
             // 从显示名 "name-id.ext" 里去掉 "-id" 还原纯文件名
             if (id > 0) {
