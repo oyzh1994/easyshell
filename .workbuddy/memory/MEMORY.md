@@ -12,6 +12,7 @@
 - 9 JDBC 方言迁 cn.oyzh.easyshell.<feature>/<layer>；DBClient 按方法名+形参精确覆写；SQLServer 无会话级 schema；关库/模式走 ShellDBScopeTabUtil.scopeTabs()；DDL 成功后刷新 queryArea/target。
 - 设计页 ShellDBTableDesignTab / 9 方言视图页 / 7 方言函数过程页。无头 dialog 强依赖 FXML+MessageBox，改测背后纯业务工具/DTO。信息页 loadXxxInfo 用 loadInfoDirect 禁嵌套 runOnFx，树层级 scope→group→object 且 tree.setClient，方言覆写反向验证要破坏方言实现，无例程/主键索引显式 SKIP。
 - `StageManager.showMask` 的 callback 由 EmbeddedMask 在后台线程跑；设计页在回调里读写控件必须 `FXUtil.runWait(...)` 切回 FX 线程（函数设计页 init/save 已改），否则失败后 initInfo 抛 Not on FX application thread 掩盖真实错误。
+- 对象/分组树菜单统一基类：表与视图导出入口都在「分隔符后、克隆前」（分组在刷新后）；只加菜单不够——导出页 `exportObjects` 多数方言只列表，视图必须走 `exportViewObjects`（默认复用 `objects(VIEW)`）+ `viewObjects` prop 才选得到视图。H2/SQLite 曾用 appendMenuItems 补菜单，基类统一后需注释旧行避免重复。
 
 ## 方言关键坑
 - 表变更判定用 isXxxChanged() 非 hasXxx()；空注释归一 null；DBFiledTypeComboBox 忽略大小写。外键 dbName：纯库级填库名、库+模式填 schema 且 selectColumns/selectTablesSimple 的 dbName 留空。
@@ -41,6 +42,8 @@
 - qa/DbDriver+Scenario+CoverageMatrix+ScenarioAssert，PASS/FAIL/SKIP 无静默跳过；连接从导出 json 注入 env（PG_*/MYSQL_*/MARIADB_*/DAMENG_*/SQLSERVER_*/DB2_*），密码不回显；达梦 schema 用 prop("dameng.schema","DAMENG_SCHEMA",USER)。
 - 反向验证硬要求：篡改关键断言必须精确 expected/actual 失败，恢复后全绿。并行 mvn compile/clean 会删 target/classes 致 NoClassDefFoundError，构建稳定后联合运行全绿。
 - 非SQL数据流转矩阵 `qa/nosql/full/NoSqlDataFlowMatrixTest`（21场景）走 NoSqlFullSupport 模板，真服务端口 redis16379/valkey16380/zk2181/mongo27017。Valkey export 曾漏 XML 转义（含 &<> 值致导入 StAX ParseError），已补 escaped()（XmlUtil.escape）；过滤 XML 非法控制字符时勿按单 char 排除 0xD800-0xDFFF，否则 emoji 代理对丢失。ZK 导入导出按 charset 文本编解码，非UTF8二进制仅 transport 可保真（文本往返显式 SKIP）。qa-valkey 9.1.3 无 RedisJSON(JSON.SET 不可用)。详见参考矩阵 §40。
+- 查询输入卡顿根因：补全索引加载异步但判重用 isLoaded()，加载窗口期恒 false，编辑器每次按键都再启动 loadScope 线程堆积打爆连接池。修复用 `ShellQueryIndex(.Scope)` 的 CAS `tryBeginLoad/endLoad`（库列表 `tryBeginDatabasesLoad/endDatabasesLoad`），9 方言 useScope/H2-SQLite activateIndex 占用+finally 释放；`refreshIndex` 强制刷新不走 CAS。既有 activate-idempotent 只测加载完成后，覆盖不到窗口期。端到端 `qa/query/QueryTypingLoadOnceLiveTest` 用 loadCount 断言连续 N 次激活只加载一次。详见参考矩阵 §21。
+- 基线遗留：`QueryIndexScopeTest.queryPageActivatesIndexScope:144` 断言找 `editor.setScopeName(this.indexScope)`，但 HEAD 源码已是 `editor.bindCompletion(this)`，改动前即失败，勿误判为本次回归。
 
 ## 其他
 - Linux 中文输入 toolkit 前 ImeEnv.install()；打包只留 EasyShell_v*.tar.gz。i18n：easyshell ascii+\uXXXX+LF+%s，base-i18n latin-1+CRLF+{0}，8 语言。Docker 基线 docker/postgresql/init.sql 旧卷不自动重跑。

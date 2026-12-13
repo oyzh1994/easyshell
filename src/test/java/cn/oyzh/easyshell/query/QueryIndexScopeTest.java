@@ -150,4 +150,69 @@ public class QueryIndexScopeTest {
         assertTrue("SQLite 查询目标缺少索引激活", targets.contains(".index(() -> ShellSqliteQueryUtil.activateIndex(item.client()))"));
         assertEquals("9 个方言都应等待索引就绪", 9, this.count(targets, ".indexReady(indexReady("));
     }
+
+    /**
+     * 所有方言的作用域加载必须用 CAS 占用防重入，且在 finally 释放。
+     * <p>
+     * 查询编辑器每次按键释放都触发补全激活，而索引加载是异步的：
+     * 加载窗口期内 isLoaded 恒为 false，若仍用 {@code if (isLoaded()) return;}
+     * 判重，每次按键都会再启动一个 loadScope 线程，每线程执行多类元数据查询，
+     * 快速输入即可堆积几十个线程打满连接池并卡死输入。
+     */
+    @Test
+    public void everyDialectUseScopeGuardsInFlightLoad() throws Exception {
+        String[][] dialects = {
+                {"postgresql/ShellPostgresqlQueryUtil.java", "tryBeginLoad()", "index.endLoad()"},
+                {"sqlserver/ShellSqlServerQueryUtil.java", "tryBeginLoad()", "index.endLoad()"},
+                {"mysql/ShellMysqlQueryUtil.java", "tryBeginLoad()", "scopeIndex.endLoad()"},
+                {"mariadb/ShellMariadbQueryUtil.java", "tryBeginLoad()", "scopeIndex.endLoad()"},
+                {"oracle/ShellOracleQueryUtil.java", "tryBeginLoad()", "scopeIndex.endLoad()"},
+                {"dameng/ShellDamengQueryUtil.java", "tryBeginLoad()", "scopeIndex.endLoad()"},
+                {"db2/ShellDb2QueryUtil.java", "tryBeginLoad()", "scopeIndex.endLoad()"},
+        };
+        for (String[] dialect : dialects) {
+            String source = this.source(QUERY_DIR.resolve(dialect[0]).toString());
+            String useScope = source.substring(source.indexOf("public static void useScope("),
+                    source.indexOf("刷新查询索引", source.indexOf("public static void useScope(")));
+            assertTrue(dialect[0] + " useScope 未用 CAS 占用加载任务", useScope.contains(dialect[1]));
+            assertTrue(dialect[0] + " useScope 未在 finally 释放加载任务", useScope.contains("finally"));
+            assertTrue(dialect[0] + " useScope 未释放加载标志", useScope.contains(dialect[2]));
+        }
+    }
+
+    /**
+     * 库/模式列表加载同样用 CAS 防重入（Oracle/Dameng/DB2/H2/SQLite 的激活路径）。
+     */
+    @Test
+    public void databasesLoadGuardedAgainstRepeatedKeystrokes() throws Exception {
+        String[][] dialects = {
+                {"oracle/ShellOracleQueryUtil.java", "index.tryBeginDatabasesLoad()"},
+                {"dameng/ShellDamengQueryUtil.java", "index.tryBeginDatabasesLoad()"},
+                {"db2/ShellDb2QueryUtil.java", "index.tryBeginDatabasesLoad()"},
+                {"h2/ShellH2QueryUtil.java", "index.tryBeginDatabasesLoad()"},
+                {"sqlite/ShellSqliteQueryUtil.java", "index.tryBeginDatabasesLoad()"},
+        };
+        for (String[] dialect : dialects) {
+            String source = this.source(QUERY_DIR.resolve(dialect[0]).toString());
+            assertTrue(dialect[0] + " 库/模式列表加载未做 CAS 防重入", source.contains(dialect[1]));
+        }
+        // MySQL/MariaDB 库列表随作用域加载，由作用域 CAS 一并保护
+        for (String file : new String[]{"mysql/ShellMysqlQueryUtil.java", "mariadb/ShellMariadbQueryUtil.java"}) {
+            String source = this.source(QUERY_DIR.resolve(file).toString());
+            assertTrue(file + " 库列表应随作用域加载", source.contains("index.isDatabasesLoaded() ? null : client.selectDatabases()"));
+        }
+    }
+
+    /**
+     * 索引容器本身提供 CAS 占用/释放原语（防重入的落点）
+     */
+    @Test
+    public void indexExposesCasLoadPrimitives() throws Exception {
+        String source = this.source("src/main/java/cn/oyzh/easyshell/db/query/ShellQueryIndex.java");
+        assertTrue("索引缺少作用域加载 CAS 占用", source.contains("public boolean tryBeginLoad()"));
+        assertTrue("索引缺少作用域加载释放", source.contains("public void endLoad()"));
+        assertTrue("索引缺少库列表加载 CAS 占用", source.contains("public boolean tryBeginDatabasesLoad()"));
+        assertTrue("索引缺少库列表加载释放", source.contains("public void endDatabasesLoad()"));
+        assertTrue("索引缺少加载中判断（防回归用计数）", source.contains("public long loadCount()"));
+    }
 }

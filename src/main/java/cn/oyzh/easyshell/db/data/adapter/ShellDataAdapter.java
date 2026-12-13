@@ -73,6 +73,21 @@ public interface ShellDataAdapter extends DBDialectObject {
     List<? extends DBName> exportObjects(Object client, String scope);
 
     /**
+     * 查询导出页可选的视图对象。
+     * <p>
+     * 默认复用 {@link #objects(Object, String, ShellDataObjectType)} 的 VIEW 分支，
+     * 各方言无需再各写一份 selectViews；H2/SQLite 的 exportObjects 本就含视图，
+     * 这里仍只取视图，保证从视图节点进入导出页时列表里只有视图、并预选当前视图。
+     *
+     * @param client 客户端
+     * @param scope  作用域名称，可能是库名、模式名或「库.模式」组合
+     * @return 视图列表
+     */
+    default List<? extends DBName> exportViewObjects(Object client, String scope) {
+        return this.objects(client, scope, ShellDataObjectType.VIEW);
+    }
+
+    /**
      * 查询对象字段
      *
      * @param client     客户端

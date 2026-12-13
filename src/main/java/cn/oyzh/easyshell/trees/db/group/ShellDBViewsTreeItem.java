@@ -5,6 +5,7 @@ import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.thread.Task;
 import cn.oyzh.common.thread.TaskBuilder;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.event.db.view.ShellDBViewEventUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBGroupItem;
@@ -326,5 +327,16 @@ public class ShellDBViewsTreeItem<C extends ShellBaseClient & DBClient>
      * @param items 菜单列表
      */
     protected void appendMenuItems(List<MenuItem> items) {
+        // 与表分组右键菜单位置一致：刷新之后；视图只读，只导出不导入
+        items.add(MenuItemHelper.exportData(this::exportData));
+    }
+
+    /**
+     * 导出当前作用域下的视图数据
+     * <p>
+     * 作用域沿用父节点（库或模式）的 dataScope()，与表分组同源。
+     */
+    protected void exportData() {
+        ShellDataViewFactory.exportData(this.client(), this.dataScope(), null, 0, null, true);
     }
 }

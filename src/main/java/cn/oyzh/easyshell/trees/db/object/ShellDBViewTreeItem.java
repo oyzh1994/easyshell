@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.db.object;
 
+import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.event.db.view.ShellDBViewEventUtil;
@@ -182,9 +183,14 @@ public abstract class ShellDBViewTreeItem<V extends RichTreeItemValue, T extends
     /**
      * 导出视图
      * <p>
-     * 仅部分方言提供视图导出，默认不处理。
+     * 旧实现仅 H2/SQLite 方言各自覆写、其余方言为空，导致视图右键菜单没有导出入口。
+     * 现统一走数据工作流工厂，按视图对象类别打开导出页并预选当前视图；
+     * 方言若需保留自有导出页仍可覆写本方法（H2/SQLite 的覆写保留）。
      */
     public void export() {
+        // 旧实现：空方法，仅部分方言覆写
+        // ShellDataViewFactory.exportData(this.client(), this.dataScope(), this.viewName());
+        ShellDataViewFactory.exportData(this.client(), this.dataScope(), this.viewName(), 0, null, true);
     }
 
     /**
@@ -304,6 +310,8 @@ public abstract class ShellDBViewTreeItem<V extends RichTreeItemValue, T extends
         items.add(MenuItemHelper.renameView(this::rename));
         items.add(MenuItemHelper.deleteView(this::delete));
         items.add(MenuItemHelper.separator());
+        // 与表节点右键菜单位置一致：分隔符之后、克隆之前
+        items.add(MenuItemHelper.exportData(this::export));
         items.add(MenuItemHelper.cloneView(this::cloneObject));
         if (this.infoSupported()) {
             items.add(MenuItemHelper.viewInfo(this::showInfo));

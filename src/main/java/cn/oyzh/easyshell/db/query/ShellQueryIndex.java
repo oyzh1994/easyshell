@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * 查询补全索引
@@ -46,6 +48,20 @@ public class ShellQueryIndex<D, T, V, F, P, S, E> {
      * 库（模式）列表是否已加载
      */
     private volatile boolean databasesLoaded;
+
+    /**
+     * 库（模式）列表是否正在加载（CAS 防重入）
+     * <p>
+     * 库列表加载为异步任务，加载期间 {@link #databasesLoaded} 仍为 false，
+     * 查询编辑器每次按键都会触发补全激活，若仅凭 loaded 判重会在加载窗口期
+     * 重复启动大量 selectSchemas/selectDatabases 线程，打满连接池并卡住输入。
+     */
+    private final AtomicBoolean databasesLoading = new AtomicBoolean(false);
+
+    /**
+     * 库（模式）列表实际发起加载的次数（诊断用，验证防重入）
+     */
+    private final AtomicLong databasesLoadCount = new AtomicLong();
 
     /**
      * 空作用域，未激活任何作用域时使用
@@ -154,6 +170,51 @@ public class ShellQueryIndex<D, T, V, F, P, S, E> {
      */
     public void setDatabasesLoaded(boolean loaded) {
         this.databasesLoaded = loaded;
+    }
+
+    /**
+     * 尝试占用库（模式）列表加载任务（CAS 防重入）
+     * <p>
+     * 未加载且无其它加载任务在途时占用成功，调用方负责在加载结束后调用
+     * {@link #endDatabasesLoad()}；已加载或已有任务在加载时返回 false，
+     * 避免查询编辑器连续按键在加载窗口期重复发起库列表查询。
+     *
+     * @return true=本次占用成功，需要发起加载
+     */
+    public boolean tryBeginDatabasesLoad() {
+        if (this.databasesLoaded) {
+            return false;
+        }
+        if (this.databasesLoading.compareAndSet(false, true)) {
+            this.databasesLoadCount.incrementAndGet();
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * 结束库（模式）列表加载，释放防重入标志
+     */
+    public void endDatabasesLoad() {
+        this.databasesLoading.set(false);
+    }
+
+    /**
+     * 库（模式）列表是否正在加载
+     *
+     * @return 结果
+     */
+    public boolean isDatabasesLoading() {
+        return this.databasesLoading.get();
+    }
+
+    /**
+     * 库（模式）列表实际发起加载的次数（诊断用）
+     *
+     * @return 加载次数
+     */
+    public long databasesLoadCount() {
+        return this.databasesLoadCount.get();
     }
 
     /**
@@ -318,6 +379,21 @@ public class ShellQueryIndex<D, T, V, F, P, S, E> {
         private volatile boolean loaded;
 
         /**
+         * 是否正在加载（CAS 防重入）
+         * <p>
+         * 作用域加载为异步任务，加载期间 {@link #loaded} 仍为 false。
+         * 查询编辑器每次按键都会触发补全激活，若仅凭 loaded 判重，
+         * 加载窗口期内会重复启动大量 loadScope 线程，每线程执行多类元数据查询，
+         * 快速输入即可堆积几十个线程打满连接池并卡住输入。
+         */
+        private final AtomicBoolean loading = new AtomicBoolean(false);
+
+        /**
+         * 实际发起加载的次数（诊断用，验证防重入）
+         */
+        private final AtomicLong loadCount = new AtomicLong();
+
+        /**
          * 获取表列表
          *
          * @return 表列表
@@ -387,6 +463,50 @@ public class ShellQueryIndex<D, T, V, F, P, S, E> {
          */
         public void setLoaded(boolean loaded) {
             this.loaded = loaded;
+        }
+
+        /**
+         * 尝试占用作用域加载任务（CAS 防重入）
+         * <p>
+         * 未加载且无其它加载任务在途时占用成功，调用方负责在加载结束后调用
+         * {@link #endLoad()}；已加载或已有任务在加载时返回 false。
+         *
+         * @return true=本次占用成功，需要发起加载
+         */
+        public boolean tryBeginLoad() {
+            if (this.loaded) {
+                return false;
+            }
+            if (this.loading.compareAndSet(false, true)) {
+                this.loadCount.incrementAndGet();
+                return true;
+            }
+            return false;
+        }
+
+        /**
+         * 结束作用域加载，释放防重入标志
+         */
+        public void endLoad() {
+            this.loading.set(false);
+        }
+
+        /**
+         * 作用域是否正在加载
+         *
+         * @return 结果
+         */
+        public boolean isLoading() {
+            return this.loading.get();
+        }
+
+        /**
+         * 实际发起加载的次数（诊断用）
+         *
+         * @return 加载次数
+         */
+        public long loadCount() {
+            return this.loadCount.get();
         }
 
         /**

@@ -138,10 +138,18 @@ public class ShellPostgresqlQueryUtil {
         }
         ShellQueryIndex.Scope<PostgresqlTable, PostgresqlView, PostgresqlFunction,
                 PostgresqlProcedure, PostgresqlSequence, Object> index = connectionIndex(client).use(scope);
-        if (index.isLoaded()) {
+        // CAS 占用加载任务：加载是异步的，期间 isLoaded 恒为 false，
+        // 不能用 isLoaded 判重，否则快速输入会堆积大量 loadScope 线程打满连接池
+        if (!index.tryBeginLoad()) {
             return;
         }
-        ThreadUtil.start(() -> loadScope(client, scope, index));
+        ThreadUtil.start(() -> {
+            try {
+                loadScope(client, scope, index);
+            } finally {
+                index.endLoad();
+            }
+        });
     }
 
     /**

@@ -86,6 +86,21 @@ public class ShellDataViewFactory {
      * @param exportTable 导出表，各数据库自有类型，由适配器转换
      */
     public static void exportData(Object client, String dbName, String tableName, int exportMode, Object exportTable) {
+        // 旧重载固定按表对象导出；视图入口改走下方带 viewObjects 的重载，原文保留不删
+        exportData(client, dbName, tableName, exportMode, exportTable, false);
+    }
+
+    /**
+     * 导出数据（可指定对象类别）
+     *
+     * @param client      客户端
+     * @param dbName      数据库名称
+     * @param tableName   表/视图名称
+     * @param exportMode  导出模式
+     * @param exportTable 导出表，各数据库自有类型，由适配器转换
+     * @param viewObjects 是否按视图对象导出；为 true 时导出页只列视图并预选当前视图
+     */
+    public static void exportData(Object client, String dbName, String tableName, int exportMode, Object exportTable, boolean viewObjects) {
         try {
             Class<?> clazz = ShellDBDataExportController.class;
             if (StageManager.frontStage(clazz, "dbClient", client)) {
@@ -97,6 +112,7 @@ public class ShellDataViewFactory {
             adapter.setProp("tableName", tableName);
             adapter.setProp("exportMode", exportMode);
             adapter.setProp("exportTable", exportTable);
+            adapter.setProp("viewObjects", viewObjects);
             adapter.display();
         } catch (Exception ex) {
             ex.printStackTrace();

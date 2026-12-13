@@ -971,6 +971,50 @@ create/alert DDL 不产生非法子句、真库拒绝 AUTHID 与 SQL SECURITY、
 - 反向验证：把映射临时改回 BIGINT → 离线断言失败，真库精确报
   `PLS-00201: 必须声明标识符 'BIGINT'`（矩阵场景与用户日志同为 LINE 2 POSITION 8），恢复全绿。
 
+## 查询输入卡顿：补全索引加载缺 CAS 防重入 (2026-12-14)
+
+- 用户反馈：查询页一打开，输入内容特别慢甚至卡死，怀疑索引初始化。
+- 链路：`DBQueryEditor.initNode` 的 `setOnKeyReleased` → `prompt()` →
+  `activateIndex()` → `useScope()`。加载是 `ThreadUtil.start` 异步的，
+  而判重用 `if (scopeIndex.isLoaded()) return;`——**加载窗口期内 isLoaded 恒为 false**，
+  每次按键都再启动一个 `loadScope` 线程（每线程表/视图/函数/过程/序列 5 类元数据查询），
+  快速输入在几秒内堆积几十个线程打满连接池并卡住 FX 输入。库/模式列表 `refreshSchemas`
+  同样按 `isDatabasesLoaded()` 判重，加载期重复。
+- 既有 `activate-idempotent` 场景只测「加载完成后」重复激活，覆盖不到加载窗口期，故此前全绿。
+- 修复：`ShellQueryIndex.Scope` / `ShellQueryIndex` 增加 CAS 原语
+  `tryBeginLoad()/endLoad()/loadCount()`、`tryBeginDatabasesLoad()/endDatabasesLoad()/databasesLoadCount()`；
+  9 方言 `useScope`（PG/SQLServer/MySQL/MariaDB/Oracle/Dameng/DB2）与 H2/SQLite `activateIndex`
+  改用 CAS 占用，异步加载任务 `finally` 释放。加载期重复激活直接返回，交给已有的
+  `handleToken` 轮询等待就绪。强制刷新 `refreshIndex` 不走 CAS、语义不变。
+- MySQL/MariaDB 库列表随作用域在 loadScope 内加载，由作用域 CAS 一并保护；
+  Oracle/Dameng/DB2 的 `refreshSchemas` 加带占用参数的重载，确保占用与释放成对。
+- 测试：`ShellQueryIndexTest` 3 条（32 线程并发只一个占用、失败释放后可重试、库列表并发）；
+  `QueryIndexScopeTest` 3 条架构断言（各方言 useScope 用 tryBeginLoad 且 finally 释放、
+  库列表加载防重入、索引暴露 CAS 原语）；新增真库端到端 `QueryTypingLoadOnceLiveTest`
+  （PG 连续 30 次 useScope 后 loadCount 只 +1、已加载后再 30 次不增长）。
+  回归原 `QueryCompletionIndexLiveMatrixTest` 等 16 tests / 0 fail。
+- 反向验证：PG useScope 临时改回 `isLoaded()` 判重 → 端到端 `expected:<1> but was:<0>`
+  且架构断言精确报「postgresql useScope 未用 CAS 占用加载任务」，恢复全绿。
+
+## 视图导出入口统一 (2026-12-14)
+
+- 表节点右键菜单在分隔符后提供「导出数据」，视图基类菜单原本缺该项；只有 H2/SQLite
+  方言各自在 `appendMenuItems` 补了，其余 7 个方言视图节点点不到导出。
+- 修复：`ShellDBViewTreeItem.getMenuItems()` 统一在分隔符后、克隆前加
+  `MenuItemHelper.exportData(this::export)`；`export()` 基类实现改为按
+  `viewObjects=true` 走数据工作流工厂（方言覆写保留）。H2/SQLite 的
+  `appendMenuItems` 旧行注释保留，避免菜单重复。视图分组 `ShellDBViewsTreeItem`
+  在刷新后同样提供导出，作用域沿用父节点 `dataScope()`。
+- 导出页：`ShellDataAdapter.exportViewObjects` 默认复用 `objects(client,scope,VIEW)`，
+  各方言无需再写 selectViews；`ShellDataViewFactory` 加 viewObjects 重载，
+  `ShellDBDataExportController.initTables()` 按该标记只列视图并按对象名预选。
+- 测试：`ShellTreeArchitectureTest` 2 条（菜单位置、对象列表链路）、
+  `ShellDBViewTreeItemExportMenuTest` 运行时断言菜单只出现一条且在分隔符后克隆前。
+  反向移除菜单项 → 架构测试与运行时测试均精确失败，恢复全绿。
+- 已知基线问题（与本次改动无关）：`ShellTreeArchitectureTest.groupNodesShareStandardRendering`
+  因 `ShellDBTablesTreeItemValue` 富文本模式失败；`ShellDBTreeItemSqliteAlterTest`
+  因本机未安装 `sqlite-3` 驱动报 2 个 ERROR。
+
 ## Completion evidence
 
 Report:

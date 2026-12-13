@@ -233,6 +233,13 @@ public class ShellDBDataExportController extends AbstractShellDBDataController {
     private String tableName;
 
     /**
+     * 是否按视图对象导出。
+     * <p>
+     * 从视图节点进入时只列视图并预选当前视图；表节点与其它入口保持原有表列表行为。
+     */
+    private boolean viewObjects;
+
+    /**
      * 0: 正常导出
      * 1: 查询导出
      */
@@ -358,6 +365,9 @@ public class ShellDBDataExportController extends AbstractShellDBDataController {
         this.capabilities = this.adapter.capabilities();
         this.scope = this.getProp("dbName");
         this.tableName = this.getProp("tableName");
+        if (this.hasProp("viewObjects")) {
+            this.viewObjects = this.getProp("viewObjects");
+        }
         if (this.hasProp("exportMode")) {
             this.exportMode = this.getProp("exportMode");
         }
@@ -446,7 +456,10 @@ public class ShellDBDataExportController extends AbstractShellDBDataController {
         this.exportTableView.clearItems();
         // 正常导出
         if (this.exportMode == 0) {
-            List<?> objects = this.adapter.exportObjects(this.dbClient, this.scope);
+            // 视图入口只列视图，表与其它入口保持原有对象列表；两者都按 tableName 预选当前对象
+            List<?> objects = this.viewObjects
+                    ? this.adapter.exportViewObjects(this.dbClient, this.scope)
+                    : this.adapter.exportObjects(this.dbClient, this.scope);
             AtomicReference<ShellDataExportTable> ref = new AtomicReference<>();
             for (Object object : objects) {
                 String name = object instanceof cn.oyzh.fx.db.DBName nameObject ? nameObject.getName() : null;

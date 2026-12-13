@@ -92,7 +92,11 @@ public final class ShellSqliteQueryUtil {
         if (index.isDatabasesLoaded() && index.scopeOf(null).isLoaded()) {
             return;
         }
-        updateIndex(client);
+        // CAS 占用：加载是异步的，加载窗口期内 isDatabasesLoaded/scope.isLoaded 均仍为 false，
+        // 连续按键会重复触发 updateIndex 打满连接池；占用失败说明已有加载在途，直接返回
+        if (index.tryBeginDatabasesLoad()) {
+            updateIndex(client, true);
+        }
     }
 
     /**
@@ -101,7 +105,20 @@ public final class ShellSqliteQueryUtil {
      * @param client SQLite客户端
      */
     public static void updateIndex(ShellSqliteClient client) {
+        updateIndex(client, false);
+    }
+
+    /**
+     * 后台更新对象索引。
+     *
+     * @param client   客户端
+     * @param acquired 是否已通过 {@link ShellQueryIndex#tryBeginDatabasesLoad()} 占用加载任务
+     */
+    private static void updateIndex(ShellSqliteClient client, boolean acquired) {
         if (!isAvailable(client)) {
+            if (acquired) {
+                connectionIndex(client).endDatabasesLoad();
+            }
             return;
         }
         ThreadUtil.start(() -> {
@@ -128,6 +145,10 @@ public final class ShellSqliteQueryUtil {
                 index.use(null).setLoaded(true);
             } catch (Exception ex) {
                 logRefreshError("Update sqlite query index failed", client, ex);
+            } finally {
+                if (acquired) {
+                    connectionIndex(client).endDatabasesLoad();
+                }
             }
         });
     }

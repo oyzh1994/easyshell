@@ -130,16 +130,24 @@ public class ShellDamengQueryUtil {
         }
         ShellQueryIndex<DamengSchema, DamengTable, DamengView, DamengFunction,
                 DamengProcedure, DamengSequence, Object> index = connectionIndex(client);
-        // 模式列表属于连接级数据，首次激活作用域时惰性加载
-        if (!index.isDatabasesLoaded()) {
-            refreshSchemas(client);
+        // 模式列表属于连接级数据，首次激活作用域时惰性加载；CAS 防止连续按键重复发起
+        if (index.tryBeginDatabasesLoad()) {
+            refreshSchemas(client, index);
         }
         ShellQueryIndex.Scope<DamengTable, DamengView, DamengFunction,
                 DamengProcedure, DamengSequence, Object> scopeIndex = index.use(schema);
-        if (scopeIndex.isLoaded()) {
+        // CAS 占用加载任务：加载是异步的，期间 isLoaded 恒为 false，
+        // 不能用 isLoaded 判重，否则快速输入会堆积大量 loadScope 线程打满连接池
+        if (!scopeIndex.tryBeginLoad()) {
             return;
         }
-        ThreadUtil.start(() -> loadScope(client, schema, scopeIndex));
+        ThreadUtil.start(() -> {
+            try {
+                loadScope(client, schema, scopeIndex);
+            } finally {
+                scopeIndex.endLoad();
+            }
+        });
     }
 
     /**
@@ -166,20 +174,35 @@ public class ShellDamengQueryUtil {
      * @param client 客户端
      */
     public static void refreshSchemas(ShellDamengClient client) {
-        if (!isAvailable(client)) {
-            return;
+        ShellQueryIndex<DamengSchema, DamengTable, DamengView, DamengFunction,
+                DamengProcedure, DamengSequence, Object> index = connectionIndex(client);
+        if (isAvailable(client) && index.tryBeginDatabasesLoad()) {
+            refreshSchemas(client, index);
         }
+    }
+
+    /**
+     * 刷新模式索引（调用方已通过 {@link ShellQueryIndex#tryBeginDatabasesLoad()} 占用加载任务）
+     *
+     * @param client 客户端
+     * @param index  连接索引
+     */
+    private static void refreshSchemas(ShellDamengClient client,
+                                       ShellQueryIndex<DamengSchema, DamengTable, DamengView, DamengFunction,
+                                               DamengProcedure, DamengSequence, Object> index) {
         ThreadUtil.start(() -> {
             try {
                 List<DamengSchema> schemas = client.selectSchemas();
                 if (!isAvailable(client)) {
                     return;
                 }
-                connectionIndex(client).databases().clear();
-                connectionIndex(client).databases().addAll(schemas);
-                connectionIndex(client).setDatabasesLoaded(true);
+                index.databases().clear();
+                index.databases().addAll(schemas);
+                index.setDatabasesLoaded(true);
             } catch (Exception ex) {
                 logRefreshError("Refresh dameng schema query index failed", client, ex);
+            } finally {
+                index.endDatabasesLoad();
             }
         });
     }

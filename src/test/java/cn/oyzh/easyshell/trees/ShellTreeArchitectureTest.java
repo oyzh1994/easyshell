@@ -1379,6 +1379,69 @@ public class ShellTreeArchitectureTest {
     }
 
     /**
+     * 表与视图右键菜单的导出入口位置一致
+     */
+    @Test
+    public void viewExportMenuMatchesTablePosition() throws Exception {
+        String base = "src/main/java/cn/oyzh/easyshell/trees/db/";
+        String table = stripComments(Files.readString(Path.of(base + "object/ShellDBTableTreeItem.java")));
+        String view = stripComments(Files.readString(Path.of(base + "object/ShellDBViewTreeItem.java")));
+        Matcher tableMenu = Pattern.compile("public List<MenuItem> getMenuItems\\(\\) \\{(.*?)\\n    \\}", Pattern.DOTALL)
+                .matcher(table);
+        assertTrue("表节点 getMenuItems 未找到", tableMenu.find());
+        assertTrue("表节点应有导出菜单", tableMenu.group(1).contains("MenuItemHelper.exportData(this::export)"));
+
+        Matcher viewMenu = Pattern.compile("public List<MenuItem> getMenuItems\\(\\) \\{(.*?)\\n    \\}", Pattern.DOTALL)
+                .matcher(view);
+        assertTrue("视图节点 getMenuItems 未找到", viewMenu.find());
+        String body = viewMenu.group(1);
+        assertTrue("视图节点缺少导出菜单", body.contains("MenuItemHelper.exportData(this::export)"));
+        assertEquals("视图导出菜单应与表同位置：分隔符后、克隆前，且只出现一次",
+                1, body.split("MenuItemHelper\\.exportData\\(this::export\\)", -1).length - 1);
+        assertTrue("视图导出菜单位置应与表一致（分隔符之后）",
+                body.indexOf("MenuItemHelper.separator()") < body.indexOf("MenuItemHelper.exportData(this::export)"));
+        assertTrue("视图导出菜单位置应与表一致（克隆之前）",
+                body.indexOf("MenuItemHelper.exportData(this::export)") < body.indexOf("MenuItemHelper.cloneView("));
+        assertTrue("视图导出应按视图类别打开导出页", view.contains("this.viewName(), 0, null, true"));
+
+        String group = stripComments(Files.readString(Path.of(base + "group/ShellDBViewsTreeItem.java")));
+        assertTrue("视图分组缺少导出菜单", group.contains("MenuItemHelper.exportData(this::exportData)"));
+        assertTrue("视图分组导出应沿用父节点作用域", group.contains("ShellDataViewFactory.exportData(this.client(), this.dataScope()"));
+    }
+
+    /**
+     * 视图导出走视图对象列表，方言不得重复追加导出菜单
+     */
+    @Test
+    public void viewExportUsesViewObjectList() throws Exception {
+        String adapter = stripComments(Files.readString(Path.of(
+                "src/main/java/cn/oyzh/easyshell/db/data/adapter/ShellDataAdapter.java")));
+        assertTrue("适配器缺少视图对象查询", adapter.contains("default List<? extends DBName> exportViewObjects("));
+        assertTrue("视图对象查询应复用 objects(VIEW)", adapter.contains("ShellDataObjectType.VIEW"));
+
+        String factory = stripComments(Files.readString(Path.of(
+                "src/main/java/cn/oyzh/easyshell/db/data/ShellDataViewFactory.java")));
+        assertTrue("导出工厂缺少视图重载", factory.contains("boolean viewObjects"));
+        assertTrue("导出页应收到 viewObjects 标记", factory.contains("adapter.setProp(\"viewObjects\", viewObjects)"));
+
+        String controller = stripComments(Files.readString(Path.of(
+                "src/main/java/cn/oyzh/easyshell/controller/db/data/ShellDBDataExportController.java")));
+        assertTrue("导出页未按视图类别查询对象", controller.contains("this.adapter.exportViewObjects("));
+        assertTrue("导出页应读取 viewObjects 标记", controller.contains("this.getProp(\"viewObjects\")"));
+
+        // H2/SQLite 旧实现已由基类统一接入，注释保留但不得再产生第二条菜单
+        String[] legacy = {
+                "src/main/java/cn/oyzh/easyshell/trees/h2/view/ShellH2ViewTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/trees/sqlite/view/ShellSqliteViewTreeItem.java"
+        };
+        for (String file : legacy) {
+            String source = stripComments(Files.readString(Path.of(file)));
+            assertFalse("视图导出菜单已上移到基类，方言不得重复: " + file,
+                    source.contains("MenuItemHelper.exportData(this::export)"));
+        }
+    }
+
+    /**
      * 列出指定后缀的文件
      *
      * @param dir    目录

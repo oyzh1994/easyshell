@@ -2288,3 +2288,36 @@ Oracle 11g 的 SQL 层没有 BOOLEAN 类型：PL/SQL 函数能创建成功，但
 ### 反向验证
 临时把 `OracleRoutineParam.routineType` 的 `BIGINT -> BIGINT` → 23c 矩阵精确在
 `func-return-BIGINT` 失败（`PLS-00201`/编译失败）；恢复后双 lane 全绿。
+
+## 21. 查询输入卡顿：补全索引加载 CAS 防重入矩阵（2026-12-14）
+
+### 现象与根因
+查询页打开后输入内容特别慢甚至卡死。链路：`DBQueryEditor.initNode` 的
+`setOnKeyReleased` → `prompt()` → `activateIndex()` → `useScope()`；索引加载为
+`ThreadUtil.start` 异步，判重却用 `if (scopeIndex.isLoaded()) return;`，
+**加载窗口期内 isLoaded 恒为 false**，每次按键都再启动一个 `loadScope` 线程
+（每线程表/视图/函数/过程/序列 5 类元数据查询），快速输入堆积几十个线程打满连接池。
+库/模式列表 `refreshSchemas` 同理。既有 `activate-idempotent` 只测加载完成后，覆盖不到窗口期。
+
+### 修复
+`ShellQueryIndex.Scope`/`ShellQueryIndex` 增加 CAS 原语
+`tryBeginLoad()/endLoad()/loadCount()`、`tryBeginDatabasesLoad()/endDatabasesLoad()/databasesLoadCount()`；
+9 方言 `useScope` 与 H2/SQLite `activateIndex` 改用 CAS 占用，异步任务 `finally` 释放；
+加载期重复激活直接返回，由 `handleToken` 轮询等待就绪。
+`refreshIndex`（DDL 后强制刷新）不走 CAS、语义不变。
+MySQL/MariaDB 库列表随作用域在 loadScope 内加载，由作用域 CAS 保护；
+Oracle/Dameng/DB2 的 `refreshSchemas` 用带占用参数重载保证占用/释放成对。
+
+### 测试
+- `ShellQueryIndexTest`：32 线程并发只一个占用成功、loadCount==1、加载中标志置位；
+  失败释放后可重试；已加载后不再发起；库列表并发只一次。
+- `QueryIndexScopeTest`：3 条架构断言（各方言 useScope 用 tryBeginLoad 且 finally 释放、
+  库列表加载防重入、索引暴露 CAS 原语）。
+- `qa/query/QueryTypingLoadOnceLiveTest`：PG 真库连续 30 次 `useScope` 后 loadCount 只 +1、
+  isLoading 释放；已加载后再 30 次不增长。端点不可达显式 SKIP。
+- 回归 `QueryCompletionIndexLiveMatrixTest`（7 lane 各 10 PASS/4 SKIP）、
+  `QueryCompletionIndexCrossScopeTest`、`QueryCompletionIndexLocalMatrixTest`：16 tests / 0 fail。
+
+### 反向验证
+PG useScope 临时改回 `isLoaded()` 判重 → 端到端测试 `expected:<1> but was:<0>`、
+架构断言精确报「postgresql useScope 未用 CAS 占用加载任务」；恢复后全绿。

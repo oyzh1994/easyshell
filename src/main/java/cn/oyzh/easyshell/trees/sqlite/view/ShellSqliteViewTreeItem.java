@@ -397,6 +397,8 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBViewTree
 
     @Override
     protected void appendMenuItems(List<MenuItem> items) {
-        items.add(MenuItemHelper.exportData(this::export));
+        // 旧实现：基类视图菜单未接入导出时由 SQLite 方言在此补；现基类已与表节点同位置统一接入，
+        // 此处再加会出现两条「导出数据」，旧行注释保留
+        // items.add(MenuItemHelper.exportData(this::export));
     }
 }
