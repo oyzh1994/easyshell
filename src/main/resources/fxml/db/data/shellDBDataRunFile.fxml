@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import cn.oyzh.easyshell.db.data.ui.ShellDataDBComboBox?>
 <?import cn.oyzh.fx.gui.button.CloseButton?>
+<?import cn.oyzh.fx.gui.button.RunSqlFileButton?>
 <?import cn.oyzh.fx.gui.button.StopButton?>
 <?import cn.oyzh.fx.gui.label.InfoLabel?>
 <?import cn.oyzh.fx.gui.text.area.MsgTextArea?>
@@ -8,7 +9,6 @@
 <?import cn.oyzh.fx.gui.text.field.ReadOnlyTextField?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
 <?import cn.oyzh.fx.plus.controls.box.FXVBox?>
-<?import cn.oyzh.fx.plus.controls.button.FXButton?>
 <?import cn.oyzh.fx.plus.controls.button.FXCheckBox?>
 <?import cn.oyzh.fx.plus.controls.FXHeaderBar?>
 <?import cn.oyzh.fx.plus.controls.label.FXLabel?>
@@ -77,11 +77,11 @@
         </VBox.margin>
     </FXLabel>
     <FXHBox flexWidth="100%">
-        <FXButton fx:id="runFileBtn" text="%shell.db.runFile" onAction="#runFile" groupId="exec" realHeight="30">
+        <RunSqlFileButton fx:id="runFileBtn" text="%shell.db.runFile" onAction="#runFile" groupId="exec" realHeight="30">
             <HBox.margin>
                 <Insets left="30" top="15"/>
             </HBox.margin>
-        </FXButton>
+        </RunSqlFileButton>
         <StopButton disable="true" fx:id="stopFileBtn" onAction="#stopFile" realHeight="30">
             <HBox.margin>
                 <Insets left="15" top="15"/>

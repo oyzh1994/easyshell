@@ -23,6 +23,7 @@
 - DDL：H2 SHOW CREATE 恢复 constraints 做 DROP/ADD；SQLServer DROP VIEW 去库名；24 个 DDL 生成器过滤 deleted 参数；Oracle 编译异常附 ALL_ERRORS；H2/PG 序列改范围补 START WITH；ShellSequenceUtil.validateSequence 拒步长0/min>max；SQLite 视图改 BEGIN/COMMIT 失败回滚。
 - 数据/SQL：ShellDataFileUtil 去 BOM 保留 SQL 字面量 CR；SQLServer LF 拆批+N'...'；ShellDataJsonTypeFileReader 保留 BigDecimal；传输 handleFailure(ex,isContinueWithErrors())，PG 失败分页 break；Oracle/达梦 DDL 错误需在 result 层识别补偿。
 - 查询/刷新：doRun/explain 用 hasQueryResult(isSuccess&&!columnList().isEmpty()) 开结果 tab；7 分层方言 refreshIndex 末尾补 invalidateOtherScopes 修跨库/模式补全对象不出现（H2/SQLite 免）。库/模式能力差异由 ScopeCapability 建模、不支持显式 SKIP。
+- 重命名 tree/tab 一致性：设计页与 tree 共享 DB 对象，rename 事件同步派发时对象尚未改名。各 tab 加 reloadRenamed(newName)→controller 先 setName(newName)（表=tableName/originalName、H2例程/序列=originalName、事件=event）+newData=false 再同步 initInfo()，禁止 closeTab（关闭会让 TabPane 落到相邻旧 tab）。八类对象×9 方言 on*Renamed 已接入；H2 用 reloadXxxDesignTab(s) 辅助。详见 2026-12-13 日志。
 
 ## 驱动
 - 跨方言 DDL 隐式提交约束丢失排查（真库）：达梦/Oracle 索引+外键先删后建失败即丢；MySQL/MariaDB 外键丢但索引单条 ALTER 原子安全；PG/SQLServer/DB2 DDL 事务性安全。Oracle 同列禁两索引(ORA-01408)/两外键(ORA-02275)，达梦 REPLACE/临时名方案不可套用。详见参考矩阵 §37。

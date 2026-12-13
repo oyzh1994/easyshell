@@ -470,6 +470,41 @@ regressions are `DamengTriggerBodyNormalizeTest` (extraction + generators) and
 | `pureBodyStillGeneratesSingleLayer` | normal hand-entered body stays a single valid layer (no regression) |
 | `fullDdlReadbackStripsWrapper` / `noDoubleWrapAcrossDdlShapes` / `pureBodyDialectsKeepBody` | 9-dialect contract: only Dameng/Oracle GET_DDL strips; other dialects SKIP |
 
+For the Dameng function advanced-characteristic save failure, the maintained
+regressions are `DamengFunctionCharacteristicTest` (generator order) and
+`DamengFunctionCharacteristicIntegrationTest` (live create + alert). Live DM8
+probing established that `PARALLEL_ENABLE`/`DETERMINISTIC`/`AUTHID`/`RESULT_CACHE`
+and `PIPELINED` are all supported, but `PIPELINED` must be the last characteristic
+(adjacent to `AS`), while `AGGREGATE` is not valid for an ordinary scalar function.
+
+| Method | Coverage |
+| --- | --- |
+| `alertGeneratorOrdersPipelinedLastAndDropsAggregate` / `createGeneratorOrdersPipelinedLastAndDropsAggregate` | both generators emit `PARALLEL_ENABLE > DETERMINISTIC > AUTHID > RESULT_CACHE > PIPELINED` and never emit `AGGREGATE` |
+| `characteristicFromPanelIsNormalized` | panel-produced characteristic order (no AGGREGATE) is normalised correctly |
+| `pipelinedAlonePrecedesAs` | single PIPELINED still sits immediately before `AS` |
+| `createAndAlertWithAllSupportedCharacteristics` | live Dameng: all four supported characteristics + `AUTHID` survive both CREATE and CREATE OR REPLACE, definition read back |
+
+The Dameng function advanced panel (`shellDamengFunctionAdvanced.fxml`) therefore
+offers only the four supported checkboxes; `AGGREGATE` was removed from the UI.
+
+For the Dameng **procedure** `PARALLEL_ENABLE` defect, the maintained regressions are
+`DamengProcedureCharacteristicTest` (generator) and
+`DamengProcedureCharacteristicIntegrationTest` (live create + alert). Live DM8 probing
+showed `CREATE PROCEDURE` rejects `PARALLEL_ENABLE` in every form (any parameter modes,
+with or without `AUTHID`, any order), unlike functions which accept it. Note this
+corrects an earlier assumption that procedures were unaffected because their only
+checkbox was `PARALLEL_ENABLE` — function probing had not covered the procedure case.
+
+| Method | Coverage |
+| --- | --- |
+| `createGeneratorOmitsParallelEnableEvenIfCharacteristicRetained` / `alertGeneratorOmitsParallelEnableEvenIfCharacteristicRetained` | both procedure generators omit `PARALLEL_ENABLE` even when stale characteristic retains it; `AUTHID` still emitted |
+| `nullCharacteristicStillEmitsAuthId` | no characteristic still yields valid `AUTHID` + body |
+| `createAndAlertProcedureWithAuthId` | live Dameng: procedure with `AUTHID DEFINER` survives CREATE and CREATE OR REPLACE with stale `PARALLEL_ENABLE` in characteristic |
+
+The Dameng procedure advanced panel (`shellDamengProcedureAdvanced.fxml`) therefore
+disables the `PARALLEL_ENABLE` checkbox (stale code retained as XML comment); the
+security `AUTHID` dropdown stays because live DM8 accepts it.
+
 Keep this mapping current when adding tests. A matrix item without an automated test
 must be explicitly marked as UI-only or unsupported.
 

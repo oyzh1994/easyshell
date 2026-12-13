@@ -171,12 +171,16 @@ public class ShellOracleTableTreeItem extends ShellDBTableTreeItem<ShellDBTableT
 
     @Override
     public void dump() {
-        ShellOracleViewFactory.dumpData(this.client(), this.dbName(), this.tableName(), 2);
+        // 旧实现：ShellOracleViewFactory.dumpData(this.client(), this.dbName(), this.tableName(), 2);
+        // Oracle 数据工作流按模式名定位对象，库名对数据页面无效，统一改由 dataScope() 解析
+        ShellOracleViewFactory.dumpData(this.client(), this.dataScope(), this.tableName(), 2);
     }
 
     @Override
     public void export() {
-        ShellOracleViewFactory.exportData(this.client(), this.dbName(), this.tableName());
+        // 旧实现：ShellOracleViewFactory.exportData(this.client(), this.dbName(), this.tableName());
+        // 旧实现传空 scope 导致导出向导要求重新选择数据库，改用 dataScope() 预选所属模式
+        ShellOracleViewFactory.exportData(this.client(), this.dataScope(), this.tableName());
     }
 
     // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。

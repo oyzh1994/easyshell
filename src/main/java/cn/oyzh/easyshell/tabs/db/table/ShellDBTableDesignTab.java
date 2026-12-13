@@ -69,6 +69,12 @@ public class ShellDBTableDesignTab extends RichTab {
         this.flush();
     }
 
+    /** 重命名后原地刷新（不关闭 tab），保持位置与选中态。 */
+    public void reloadRenamed(String newName) {
+        this.controller().reloadRenamed(newName);
+        this.flush();
+    }
+
     @Override
     public ShellDBTableDesignTabController controller() {
         return (ShellDBTableDesignTabController) super.controller();

@@ -434,6 +434,23 @@ fail inside fx-db rather than in the dialect client. Check these first.
 - `CREATE SEQUENCE ... CURRENT VALUE 10` fails with `第 1 行, 第 N 列附近出现错误`:
   Dameng accepts only `START WITH n` when creating a sequence (`CURRENT VALUE` is not
   part of its grammar). Check the create generator separately from the alert generator.
+- `CREATE SEQUENCE ... MINVALUE 1 ... START WITH 1` fails with `-3605
+  MINVALUE 不能大于当前值/MAXVALUE不能小于当前值` during data transport: replaying
+  `DBMS_METADATA.GET_DDL('SEQUENCE', ...)` verbatim is unsafe. `START WITH` is the
+  definition's initial value, while Dameng validates the bounds against its internal
+  issued value; `ALTER SEQUENCE ... CURRENT VALUE`, `CYCLE` wrap-around and `CACHE`
+  prefetch can make the initial value equal to or outside a bound. Live DM8 8.1.3.140
+  and 8.1.5.8 accepted the exact logged DDL on a fresh object, but both rejected
+  `START WITH < MINVALUE` and `START WITH > MAXVALUE`, so do not encode "START == MIN
+  always fails" as the assertion. Normalize only conflicting bounds before execution:
+  `MINVALUE = START WITH - 1` when `START WITH <= MINVALUE`, `MAXVALUE = START WITH + 1`
+  when `START WITH >= MAXVALUE`; keep `START WITH`, `CYCLE`, `CACHE`, `NOORDER` and
+  `INCREMENT BY` untouched, use `\bMINVALUE`/`\bMAXVALUE` so `NOMINVALUE`/`NOMAXVALUE`
+  are not damaged, and return unparseable DDL unchanged for the original server error.
+  `ShellDamengDataTransportHandler.transportSequence` calls
+  `ShellDamengUtil.normalizeSequenceCreateDdl` after `removeSchema`. Regressions:
+  `DamengSequenceTransportDdlTest` (7 unit cases) and
+  `DamengSequenceTransportDdlIntegrationTest` (live normalized DDL + first `NEXTVAL`).
 - `SET IDENTITY_INSERT` fails with a bare `第1 行附近出现错误` while cloning a table that has
   no identity column: emit the statement only when the cloned table actually has an
   auto-increment column, and qualify the table name.

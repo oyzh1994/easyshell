@@ -1,5 +1,8 @@
 package cn.oyzh.easyshell.trees;
 
+import cn.oyzh.easyshell.dameng.ShellDamengClient;
+import cn.oyzh.easyshell.dameng.object.DamengSchema;
+import cn.oyzh.easyshell.dameng.object.DamengTable;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.object.H2Schema;
@@ -23,6 +26,9 @@ import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.ShellSqliteTreeView;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 import cn.oyzh.easyshell.trees.db.group.ShellDBTablesTreeItem;
+import cn.oyzh.easyshell.trees.dameng.ShellDamengTreeView;
+import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
+import cn.oyzh.easyshell.trees.dameng.table.ShellDamengTableTreeItem;
 import javafx.application.Platform;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -210,6 +216,45 @@ public class ShellScopeDimensionTest {
         assertEquals("scope_db", tableItem.dbName());
         assertEquals("scope_sch", tableItem.schema());
         assertEquals("scope_sch", tableItem.scopeName());
+    }
+
+    /**
+     * 模式型方言表节点的数据工作流作用域必须是模式名。
+     * <p>
+     * 达梦表节点曾把 {@code dbName()} 传给导出向导，而达梦没有独立库节点，
+     * 该值为空，导致「已选表仍要求重新选择数据库」。回归验证表节点与分组、
+     * 模式节点解析出同一作用域（纯模式名，不含库名）。
+     */
+    @Test
+    public void schemaDialectTableNodeDataScopeIsSchema() {
+        ShellConnect connect = new ShellConnect();
+        connect.setType(ShellPrototype.DAMENG);
+        connect.setOsType(ShellPrototype.DAMENG);
+        connect.setHost("127.0.0.1:15236");
+        connect.setConnectTimeOut(3);
+        ShellDamengClient damengClient = new ShellDamengClient(connect);
+        ShellDamengTreeView damengView = new ShellDamengTreeView();
+        damengView.setClient(damengClient);
+
+        DamengSchema damengSchema = new DamengSchema();
+        damengSchema.setName("SCOPE_DM_SCH");
+        ShellDamengSchemaTreeItem damengSchemaItem =
+                new ShellDamengSchemaTreeItem(damengSchema, damengView);
+        damengView.root().addChild(damengSchemaItem);
+        ShellDBTablesTreeItem<ShellDamengClient> damengTables =
+                new ShellDBTablesTreeItem<>(damengView);
+        damengSchemaItem.addChild(damengTables);
+        DamengTable damengTable = new DamengTable();
+        damengTable.setName("t_scope");
+        ShellDamengTableTreeItem damengTableItem =
+                new ShellDamengTableTreeItem(damengTable, damengView);
+        damengTables.addChild(damengTableItem);
+
+        // 达梦无独立库节点，dbName() 取不到值，正是旧实现传空 scope 的根因
+        assertNull("达梦表节点不应有库维度", damengTableItem.dbName());
+        assertEquals("SCOPE_DM_SCH", damengSchemaItem.dataScope());
+        assertEquals("SCOPE_DM_SCH", damengTables.dataScope());
+        assertEquals("SCOPE_DM_SCH", damengTableItem.dataScope());
     }
 
     /**

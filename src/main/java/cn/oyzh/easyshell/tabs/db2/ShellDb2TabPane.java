@@ -404,7 +404,8 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener, DBD
             }
             ShellDBTableDesignTab tab2 = this.getTableDesignTab(dbItem, event.tableName());
             if (tab2 != null) {
-                tab2.closeTab();
+                // 旧实现关闭设计页会造成 tree 与 tab 内容错开；改为原地刷新
+                tab2.reloadRenamed(event.getNewTableName());
             }
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -635,7 +636,8 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener, DBD
         try {
             ShellDBFunctionDesignTab tab = this.getFunctionDesignTab(target, event.functionName(), event.getSpecificName());
             if (tab != null) {
-                tab.closeTab();
+                // 旧实现关闭 tab 会造成 tree 与 tab 内容错开；改为原地刷新
+                tab.reloadRenamed(event.getNewFunctionName());
             }
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -659,7 +661,8 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener, DBD
         try {
             ShellDBProcedureDesignTab tab = this.getProcedureDesignTab(target, event.procedureName(), event.getSpecificName());
             if (tab != null) {
-                tab.closeTab();
+                // 旧实现关闭 tab 会造成 tree 与 tab 内容错开；改为原地刷新
+                tab.reloadRenamed(event.getNewProcedureName());
             }
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -848,7 +851,8 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener, DBD
             }
             ShellDBViewDesignTab tab2 = this.getViewDesignTab(dbItem, event.viewName());
             if (tab2 != null) {
-                tab2.closeTab();
+                // 旧实现关闭设计页会造成 tree 与 tab 内容错开；改为原地刷新
+                tab2.reloadRenamed(event.getNewViewName());
             }
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -956,7 +960,8 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener, DBD
         try {
             ShellDBTypeDesignTab tab = this.getTypeDesignTab(event.getTarget(), event.typeName());
             if (tab != null) {
-                tab.closeTab();
+                // 旧实现关闭 tab 会造成 tree 与 tab 内容错开；改为原地刷新
+                tab.reloadRenamed(event.newTypeName());
             }
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -1045,7 +1050,8 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener, DBD
         try {
             ShellDBTriggerDesignTab tab = this.getTriggerDesignTab(event.getTarget(), event.triggerName());
             if (tab != null) {
-                tab.closeTab();
+                // 旧实现关闭 tab 会造成 tree 与 tab 内容错开；改为原地刷新
+                tab.reloadRenamed(event.newTriggerName());
             }
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -1115,7 +1121,9 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener, DBD
         try {
             ShellDBIndexDesignTab tab = this.getIndexDesignTab(event.getTarget(), event.indexName());
             if (tab != null) {
-                tab.closeTab();
+                // 旧实现直接关闭 tab，导致 tree 选中项与 tab 内容错开；改为原地刷新
+                // tab.closeTab();
+                tab.reloadRenamed(event.newIndexName());
             }
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -1275,7 +1283,8 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener, DBD
         try {
             ShellDBSequenceDesignTab tab = this.getSequenceDesignTab(dbItem, event.sequenceName());
             if (tab != null) {
-                tab.closeTab();
+                // 旧实现关闭 tab 会造成 tree 与 tab 内容错开；改为原地刷新
+                tab.reloadRenamed(event.getNewSequenceName());
             }
         } catch (Exception ex) {
             ex.printStackTrace();

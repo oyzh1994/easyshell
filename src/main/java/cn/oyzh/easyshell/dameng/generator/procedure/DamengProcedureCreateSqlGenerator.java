@@ -47,12 +47,14 @@ public class DamengProcedureCreateSqlGenerator extends DBSqlGenerator {
         }
         StringUtil.deleteLast(this.sqlBuilder, ",");
         this.sqlBuilder.append("\n) ");
-        String characteristic = procedure.getCharacteristic();
-        if (StringUtil.isNotBlank(characteristic)) {
-            if (characteristic.contains("PARALLEL_ENABLE")) {
-                this.sqlBuilder.append(" \nPARALLEL_ENABLE");
-            }
-        }
+        // 【已取代】达梦 DM8 的 CREATE PROCEDURE 不接受 PARALLEL_ENABLE（真库实测任何
+        // 参数形式/顺序均报「PARALLEL_ENABLE 附近语法分析出错」），不再输出该特征。
+        // String characteristic = procedure.getCharacteristic();
+        // if (StringUtil.isNotBlank(characteristic)) {
+        //     if (characteristic.contains("PARALLEL_ENABLE")) {
+        //         this.sqlBuilder.append(" \nPARALLEL_ENABLE");
+        //     }
+        // }
         if (StringUtil.isNotBlank(procedure.getSecurityType())) {
             this.sqlBuilder.append(" \nAUTHID ")
                     .append(procedure.getSecurityType());

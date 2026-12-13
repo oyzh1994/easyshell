@@ -362,7 +362,8 @@ public class ShellDBTablesTreeItem<C extends ShellBaseClient & DBClient>
      *
      * @return 作用域名称
      */
-    protected String dataScope() {
+    @Override
+    public String dataScope() {
         return this.parent() instanceof ShellDBScopeItem scope ? scope.dataScope() : this.dbName();
     }
 }

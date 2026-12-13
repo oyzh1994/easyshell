@@ -171,12 +171,16 @@ public class ShellDamengTableTreeItem extends ShellDBTableTreeItem<ShellDBTableT
 
     @Override
     public void dump() {
-        ShellDamengViewFactory.dumpData(this.client(), this.dbName(), this.tableName(), 2);
+        // 旧实现：ShellDamengViewFactory.dumpData(this.client(), this.dbName(), this.tableName(), 2);
+        // 达梦数据工作流按模式名定位对象，库名沿父链取不到且对数据页面无效，统一改由 dataScope() 解析
+        ShellDamengViewFactory.dumpData(this.client(), this.dataScope(), this.tableName(), 2);
     }
 
     @Override
     public void export() {
-        ShellDamengViewFactory.exportData(this.client(), this.dbName(), this.tableName());
+        // 旧实现：ShellDamengViewFactory.exportData(this.client(), this.dbName(), this.tableName());
+        // 旧实现传空 scope 导致导出向导要求重新选择数据库，改用 dataScope() 预选所属模式
+        ShellDamengViewFactory.exportData(this.client(), this.dataScope(), this.tableName());
     }
 
     // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。

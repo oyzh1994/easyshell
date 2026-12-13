@@ -180,6 +180,21 @@ public class ShellDBTableDesignTabController extends ParentTabController {
         StageManager.showMask(this.getWindow(), this::doInit);
     }
 
+    /**
+     * 重命名后按新名称原地重载（不走遮罩、不重复建面板）。
+     * 表设计页按 {@link #tableName} 字段查询设计数据，因此必须同步更新该字段与原始名称。
+     */
+    public void reloadRenamed(String newName) {
+        if (this.table == null) {
+            return;
+        }
+        this.table.setName(newName);
+        this.tableName = newName;
+        this.originalName = newName;
+        this.newData = false;
+        this.initInfo();
+    }
+
     private void doInit() {
         this.initColumnVisibility();
         this.initPanels();
