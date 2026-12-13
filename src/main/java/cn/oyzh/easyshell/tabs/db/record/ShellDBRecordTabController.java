@@ -296,7 +296,9 @@ public class ShellDBRecordTabController extends RichTabController {
         record.setCreated(true);
         if (CollectionUtil.isNotEmpty(this.columns)) {
             for (DBColumn column : this.columns) {
-                Object value = column.supportDefaultValue() ? column.getDefaultValue() : null;
+                Object value = column.supportDefaultValue()
+                        ? ShellRecordUtil.normalizeNewRecordDefault(
+                        column.getDefaultValue(), this.target.getDialect()) : null;
                 record.putValue(column, value);
             }
         }

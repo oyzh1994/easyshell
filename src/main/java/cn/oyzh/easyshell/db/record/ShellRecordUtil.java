@@ -1,7 +1,9 @@
 package cn.oyzh.easyshell.db.record;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.record.DBRecord;
+import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
 
@@ -53,6 +55,23 @@ public final class ShellRecordUtil {
             }
         }
         return false;
+    }
+
+    /**
+     * 归一化新建行填入的字段默认值。
+     *
+     * <p>达梦/Oracle 等方言的数据字典（DATA_DEFAULT）会把字符型默认值回读成带引号的 SQL 字面量，
+     * 例如用户在设计页填的 {@code aaa} 会回读成 {@code 'aaa'}。设计页回显保留原文无妨（DDL 生成时
+     * wrapData 能兼容首尾引号），但新建数据行填入单元格后，INSERT 用绑定参数会把带引号的字符串
+     * 原样写进库，导致真实值变成含引号的 {@code 'aaa'}。因此仅在“新增行填默认值”这一处按方言
+     * 去掉成对首尾引号，还原为实际数据值；数字、函数、普通字符串不受影响。</p>
+     *
+     * @param defaultValue 字段默认值（可能来自数据字典的 SQL 字面量文本）
+     * @param dialect      方言
+     * @return 归一化后的默认值
+     */
+    public static Object normalizeNewRecordDefault(Object defaultValue, DBDialect dialect) {
+        return DBUtil.unwrapData(defaultValue, dialect);
     }
 
     /**
