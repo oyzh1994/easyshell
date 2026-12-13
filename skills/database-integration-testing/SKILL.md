@@ -77,7 +77,9 @@ only through direct JDBC. Treat a skipped live test as unverified.
   `tree.setClient`, or dialect overrides using `parent().parent()` throw ClassCast/NPE. Dialects
   override `loadTableInfo`/`loadViewInfo`/`loadFunctionInfo`, so reverse-verify by breaking the
   dialect override actually in effect. SKIP (not FAIL) when the catalog does not expose the object
-  (e.g. primary-key indexes, routines absent).
+  (e.g. primary-key indexes, routines absent). Event info needs the `ShellDBEventsTreeItem` group
+  under the database scope, and the event body must be valid DDL (`DO 0` is rejected by MySQL and
+  MariaDB; use the same `INSERT ...` body as the event lifecycle matrix).
 - Every defect fix must update this skill. Add the reusable failure mode, invariant,
   or verification step to the relevant reference before reporting the fix complete.
 - Every `xxSelectParam` entry must honor its parameter semantics: a non-empty name field
@@ -95,6 +97,16 @@ only through direct JDBC. Treat a skipped live test as unverified.
   makes the call look successful while doing nothing. When the dialect genuinely cannot
   support the capability, override and throw a clear exception instead of inheriting the
   silent no-op.
+- A function design page reloads with `functionParam(...)` (`setFull(true)`), so the
+  routine-parameter reader must expose the dialect's return-value row, not only input
+  parameters. DB2 LUW stores a scalar function's return value in `SYSCAT.ROUTINEPARMS`
+  as `ORDINAL=0` / `ROWTYPE='C'`; filtering `ORDINAL > 0` drops it, the 返回值 tab then
+  looks empty and `alertFunction` fails with “Db2 function return type is required”
+  even though the stored DDL is valid. Map that row to `position=0` + `OUT` so
+  `Db2Function#setParams` fills `returnParam`; keep table-function row-type rows
+  (`ROWTYPE='R'`) and procedure `ORDINAL=0` rows excluded. Before calling the fix
+  complete, assert the reloaded object carries the return type and regenerates a
+  `RETURNS <type>` clause.
 - A contract template that accepts a name must resolve the real object before delegating,
   never pass a freshly built base object (`new DBViewBase()`). Dialects cast the argument
   to their own subtype in `dropView` / record-binding paths, so a base instance fails with
@@ -314,6 +326,431 @@ python3 scripts/java_member_sorter.py both <ShellXxxClient.java>
 `<T extends DBColumn> List<T>`。方言以具体类型收窄覆写
 （`List<MysqlRecord> selectRecords(...)`），泛型父方法的返回类型无法被替换，
 会报“具有相同疑符，但两者均不覆盖对方”。`? extends` 是方言收窄返回的唯一合法写法。
+
+## Protocol-level and auxiliary matrices (2026-12-13)
+
+业务 API 矩阵之外，补一层直接 JDBC 的**驱动协议语义**矩阵（`JdbcProtocolMatrixTest`）。
+直接 JDBC 在这里只用于证明驱动/服务器协议行为，不能替代 `DBClient` 业务测试。
+`ScenarioAssert.checkThrows` 允许场景步骤抛受检异常，仍统一记 PASS/FAIL/SKIP。
+
+必须覆盖：真实驱动连接与元数据、事务回滚/提交、保存点局部回滚、批量插入、
+DDL 后目录回读、保留字引号、双连接隔离可见性、Unicode/控制字符往返、
+大结果集 `fetchSize`。方言差异要建模，不要误判为产品缺陷：
+
+- SQLite DDL 参与事务，先提交建表再验证 DML 事务边界；自动提交连接调用
+  `commit()` 会报 `database in auto-commit mode`。
+- H2 文件 URL 不接受 `CREATE_IF_MISSING`；`jdbc:h2:file:<path>` 会自动建库。
+- SQLServer `VARCHAR` 按库排序规则把中文变成 `?`，Unicode 往返必须用 `NVARCHAR`；
+  默认 `READ_COMMITTED` 基于锁，双连接验证要用 `READ_UNCOMMITTED` 显式验证脏读，
+  否则读取方会等待写方提交而造成测试自身死锁。
+- DB2 元数据 `getTables/getColumns` 的 catalog 语义可能是 `null`，需回退再查；
+  连接关闭前必须提交，否则 `-4471` 活动事务挂住连接。
+- PostgreSQL 在失败语句后事务进入 aborted 状态；不要用「先 DROP 再 CREATE」
+  清理不确定存在的表，应使用每次唯一的临时表名。
+- MySQL/MariaDB 导出连接文件的 database 可能为空；协议夹具需回退到契约测试库并执行
+  `CREATE DATABASE IF NOT EXISTS`，否则 JDBC URL 没有默认库会报 `No database selected`。
+
+辅助矩阵同样必须走真实入口：信息页除数据源 `loadXxxInfo` 外，还要验证 FXML 控制器
+`initInfo` 真正绑定了控件；表 `clearTable/truncateTable` 要覆盖幂等、缺表与自增重置；
+对象变更事件要断言 `ShellDBObjectChangedEvent.objectKind()`，且 `EventSubscriber`
+只持弱引用，测试必须保留 listener 强引用；连接生命周期要验证 connected/closed 事件与
+重复 close 幂等；`drivers.json` 默认驱动坐标按方言逐一核对，pom 的 provided 版本允许
+与运行时下载版本不同。
+
+SQLServer `truncateTable` 的真实缺陷：原实现无条件 `DBCC CHECKIDENT(..., RESEED, 0)`，
+对无 IDENTITY 列的表报错，且 `IDENTITY(1,1)` 下一行会拿到 0。修复为先查列是否存在自增，
+再按 `IDENT_SEED` 读回原种子并 RESEED，且 WITH NO_INFOMSGS。
+
+反向验证是矩阵的一部分：临时改错批量行数、Unicode 期望值等关键断言，必须精确失败，
+恢复后再跑全绿。只有反向验证过的矩阵才算非空转。
+
+## Protocol deep-dive and terminal smoke (2026-12-13)
+
+在 9 个基础协议场景之外，`JdbcProtocolDeepTest` 继续深挖，九方言共 5 场景：
+
+- `jdbc-batch-partial-failure`：批量混入重复主键，失败必须经 `executeBatch` 抛出异常或
+  `updateCounts` 含 `EXECUTE_FAILED` 被报告；之后新连接仍可用。DB2 主键列必须显式
+  `NOT NULL` 否则 `SQLCODE=-542`。
+- `jdbc-timezone-calendar-roundtrip`：对 UTC 与东京两个 Calendar 各做一次完整
+  「`setTimestamp(ts,cal)` 写入 → `getTimestamp(cal)` 读回」往返，毫秒值必须一致。
+  **不要**跨 Calendar 读同一个无时区 TIMESTAMP 再断言相等：驱动重解释「墙上时间」的行为
+  （H2 偏移 / SQLite 忽略）不一致，属驱动语义差异。MySQL/MariaDB 的 TIMESTAMP 默认秒精度
+  会截断毫秒，DDL 要写 `TIMESTAMP(3)`。
+- `jdbc-lob-json-xml-roundtrip`：>8K 大文本、8K 二进制、JSON 与 XML 文档逐字节往返。
+  类型名按方言映射：PG 二进制是 `BYTEA` 不是 `BLOB`；Oracle/DB2/达梦/H2 用 `CLOB/BLOB`；
+  SQLServer 用 `NVARCHAR(MAX)/VARBINARY(MAX)`；MySQL/MariaDB 用 `LONGTEXT/LONGBLOB`。
+- `jdbc-query-timeout`：方言慢查询函数（MySQL/MariaDB/达梦 `SLEEP(3)`、PG `pg_sleep(3)`、
+  SQLServer `WAITFOR DELAY`、H2 `SYSTEM_RANGE`、DB2 递归 CTE、Oracle `CONNECT BY`）配
+  `setQueryTimeout(1)`，超时后连接仍可用；SQLite 的驱动取消语义不稳定，显式 SKIP。
+  连接存活探针用元数据 `getDatabaseProductName()`，不要用 `SELECT 1`（DB2/Oracle 需 FROM）。
+- `jdbc-resultset-metadata-fidelity`：`ResultSetMetaData` 列数与 SQL 类型（数值/字符）回读。
+
+`TerminalSmokeLocalTest` / `TerminalSmokeLiveTest` 补终端冒烟，必须从**真实树作用域**
+经 `ShellTerminalTargets.of(item).newTerminalPane()` 构造方言终端面板，走
+`TerminalManager.findHandler(name,input)` 真实命令处理器与 `pane.eval(sql)` 真实 SQL，
+断言输出来自真实库（提示符含作用域、`eval SELECT` 含真实值、`show tables` 含新建表、
+元数据命令非空、`use` 报告切换）。全部在 FX 线程执行。方言差异：Oracle/达梦单实例连接
+没有可列举的「数据库」维度，`show databases` 为空，改用 `show schemas` 验证元数据链路，
+不要在库维度上误判为缺陷。
+
+反向验证：临时改错 LOB 的 JSON 期望值、终端 `eval SELECT` 期望值，都必须精确失败，
+恢复后全绿。本批协议深挖 8 tests / 0 FAIL，终端冒烟 9 tests / 0 FAIL。
+
+## Non-SQL protocol matrices (2026-12-13)
+
+在关系型之外，`qa/nosql` 补 Mongo / ZK / Redis / Valkey 四套真服务矩阵，
+统一走真实 client（`ShellMongoClient`、`ShellZKClient`、`ShellRedisClientV2`、
+`ShellValkeyClient`），端点用 -D 覆盖，连不上时对全部场景显式 SKIP。
+
+必须覆盖：连接元数据、数据类型 CRUD、键/集合/节点生命周期、协议特有语义、
+Unicode/二进制往返。各方言要点：
+
+- Redis / Valkey：`ShellConnect` 用 ACL `user`/`password`（compose 禁用 default 用户），
+  `startDatabase(0)` 连接。方法面一致：`set/get`、`hset/hgetAll`、`lpush/lrange`、
+  `sadd/smembers`、`zadd/zrange`、`expire/persist/ttl`、`rename/move/dbsize`。
+  二进制用 `set(db, byte[], byte[])` + `get(db, byte[])` 断言逐字节一致。
+- ZooKeeper：`createIncludeParents` 建根，`create(path,data,ACL,CreateMode)`，
+  临时节点 `getEphemeralOwner()!=0`，顺序节点路径自增，`setData(path,data,version)`
+  陈旧版本抛 `BadVersionException`。单机模式 `clusterNodes()`/`getCurrentConfig()` 为空，
+  不要断言（能力差异）。四字命令被服务端白名单限制时显式 SKIP，不误判为缺陷。
+- MongoDB：`ShellConnect` 必须 `setType(ShellPrototype.MONGO)` + `setMongoAuthDatabase`，
+  且先 `ShellMongoColumnUtil.init()`；`start()` 抛 Throwable。
+  文档脚本引擎 `db` 已绑定库，用 `db.getCollection('x').insertOne(...)`、
+  `db.createView(...)`，**不支持** `db.getSiblingDB()` / `getIndexes()`；
+  回读索引用 `client.listCollectionIndexes(db,coll)`，计数用 `runCommand(db, count)`，
+  `eval(db,'1+1')` 返回 Number。
+
+终端冒烟 `NoSqlTerminalSmokeTest` 必须走真实 pane（`RedisTerminalPane` /
+`ValkeyTerminalPane` / `ZKTerminalPane` / `MongoTerminalPane`）+ `init(真实client)`。
+Redis/Valkey/ZK 的 `pane.eval(input)` 内部经 dynamic handler 执行原生命令
+（`SET/GET`、`create/get`），断言输出含真值；**Mongo 的 `pane.eval` 直接把输入当 JS
+脚本**，元数据命令（`show dbs;`）要经 `TerminalManager.findHandler(name,input)` +
+`handler.execute(cmd,pane)` 走命令处理器，JS 求值另用 `pane.eval('1+1')` 验证。
+全部在 FX 线程执行。
+
+反向验证：篡改 Redis `GET` 期望值、Mongo 更新后字段值、Redis 终端回读值，
+都必须精确失败，恢复后全绿。本批协议 28 PASS / 1 SKIP，终端 9 PASS。
+
+## 非 SQL 四维完整矩阵 (2026-12-13)
+
+`qa/nosql/full` 对标数据库完整矩阵，把 Mongo/ZK/Redis/Valkey 各拆成
+**终端 / 数据 / 查询 / 业务** 四维（`*FullMatrixTest` + `NoSqlFullSupport`）：
+
+- 连接模板来自**真实导出连接文件**（`ShellDataExport.fromJSON`，默认桌面导出，
+  `-Deasyshell.conn` 覆盖），按 type 选真实连接，端点/凭据再用 -D 覆盖到真服务容器；
+  断言模板确实来自导出文件，避免"参考导出数据"变成空话。
+- 终端：真实 pane + init 真 client + eval 真命令（含 Mongo `show dbs` 走 findHandler）。
+- 数据：全类型 CRUD + 二进制/Unicode 往返 + 键/节点/集合生命周期 + GridFS。
+- 查询：`client.query(QueryParam)` 真实入口（含非法命令 success=false）、
+  Mongo executeScript/eval/runCommand/分页记录查询。
+- 业务：元数据/config/slowlog/scan/pubsub/ACL/quota/history/fork/函数/桶。
+
+联合 76 tests / 0 FAIL，矩阵 74 PASS / 2 SKIP（RedisJSON 模块、ZK 四字命令白名单
+属环境能力差异，显式 SKIP）。反向验证篡改期望值精确失败。
+
+本轮发现并修复的真实产品缺陷（ZK）：
+- `ShellZKQueryParam.getACL()` 用不可变 `List.of`：ZooKeeper 3.10 `validateACL` 调
+  `contains(null)` 会 NPE，终端/查询 create、setAcl 恒失败 → 改可变 ArrayList。
+  同类：`ShellZKDataUtil.addHistory`、`ShellZKAddNodeController`。
+- `stat <path>` 无 query 分发分支 → 在 `ShellZKClient.query()` 补 `isStat()` 分支。
+- 历史节点 rd-only ACL 且 cParents 同 ACL 建父节点，叶子创建无 WRITE 报 NoAuth
+  → 父路径与叶子改用 OPEN_ACL，并清理服务端残留的 ACL=9 污染节点。
+
+详细场景表与夹具要点见 §27 of object-lifecycle-integration-matrix.md。
+注意：并行 `mvn compile/clean` 会在测试中删除 target/classes 造成 NoClassDefFoundError，
+与测试无关，构建稳定后联合运行全绿。
+
+## 非 SQL 经典案例矩阵 (2026-12-13)
+
+`qa/nosql/full/NoSqlClassicCaseMatrixTest` 从业界经典一致性套件提炼可在产品客户端
+API 上复现的边界用例，用真服务验证（16 场景 / 16 PASS / 0 FAIL / 0 SKIP）：
+
+- **Redis 官方 Tcl `string.tcl`**：空串≠nil（`$0` vs `$-1`，GET 缺失键=null）、
+  SETNX 不存在=1/已存在=0 且不覆盖、二进制安全（值含 `*\r\n$\r\n` 伪协议文本 +
+  CRLF + NUL + `0xFF` 逐字节往返）、WRONGTYPE 精确错误码传播。
+- **Valkey**（Redis 协议兼容）：空串、SETNX、WRONGTYPE 同族用例。
+- **ZK 官方 `ZooKeeperTestClient`**：重复 create 精确 `NodeExistsException`、
+  删非空节点 `NotEmptyException`、临时节点建子 `NoChildrenForEphemeralsException`、
+  `create(null)` 与 `create(empty)` 读回零长度、多次 `getChildren` 一致 + cversion 校验。
+- **Mongo CRUD spec prose tests**：insert 自动生成 `_id`、重复 `_id` 报 E11000 且不新增、
+  四字节 emoji/CJK扩展B(U+20000)/RTL/零宽字符逐字符往返、含 NUL 库名不得静默截断。
+
+夹具要点：Redis SETNX/WRONGTYPE 走 `client.query(QueryParam)` 执行原生命令，结果取
+`((Number)getResult()).longValue()`，错误码断言 `getMessage().toUpperCase().contains("WRONGTYPE")`；
+Mongo duplicate-key / NUL 库名的堆栈是**预期异常路径**（E11000 / IllegalArgumentException），
+被 `ScenarioAssert.checkThrows` 正确捕获记 PASS，不是真失败。反向验证：篡改 Redis 空串
+期望值与 SETNX 首次返回值，精确失败（`期望=WRONG-SENTINEL 实际=`、`期望=999 实际=1`），恢复全绿。
+本批未发现产品缺陷，证明经典边界语义已正确实现。联合五类矩阵 92 tests / 0 FAIL，
+矩阵合计 90 PASS / 2 SKIP。详见 §28 of object-lifecycle-integration-matrix.md。
+
+## 非 SQL UI 业务矩阵 (2026-12-13)
+
+`qa/nosql/full/NoSqlUiBusinessMatrixTest` 补上之前的缺口——**UI 面板背后的实际业务
+逻辑**（13 场景 / 13 PASS / 0 FAIL / 0 SKIP）。既有四维矩阵只覆盖 Client/终端，
+增删改 dialog controller 强依赖 FXML 注入 + MessageBox 弹窗、无头驱动不稳，
+故改测 UI 真正调用的纯业务工具与 DTO，稳定且可反向验证：
+
+- **ZK 权限面板**：`ShellZKACLUtil` 权限位双向转换（31↔adcwr，大小写不敏感、非法值抛错）、
+  `parseAcl`/`toAclStr` 往返（world/digest/ip）、`ShellZKACL` DTO 权限判定、
+  `checkIP`（合法/CIDR/非法 IPv4）、`ShellZKQueryParam.getACL()` 可变列表（正对应本轮
+  ZK 3.10 `contains(null)` NPE 修复）、真服务 create→getACL 端到端回读 rw 权限位。
+- **Redis/Valkey 命令补全面板 + 服务器信息页**：`CommandUtil.getCommand` 大小写不敏感、
+  未知命令返回 null/空串；`DBInfo.parse("db0:keys=12,...")` 索引/keys/expires/avg_ttl。
+- **Mongo 记录页**：`ShellMongoUtil.getType` 全类型判定（int/long/double/string/boolean/
+  list/object/objectid/binary）、`isPrimaryType`、`ShellMongoRecordUtil.isCollection`/`isBucket`
+  集合与存储桶识别、`idValue` 的 ObjectId→十六进制格式化。
+
+反向验证：篡改 ACL 权限位 `31→999`、Mongo 类型 `objectid→WRONG-TYPE`，两场景精确失败
+并显示 `期望/实际`，恢复全绿。联合六类矩阵 105 tests / 0 FAIL，矩阵合计 103 PASS / 2 SKIP。
+
+## 文件协议矩阵：S3 / WebDAV / SFTP / SMB (2026-12-13)
+
+`qa/file` 对标数据库矩阵，新增 `FileEndpoints`（统一端点注册）+
+`FileProtocolSupport`（连通探测 / `checkThrows` / 显式 SKIP / 字节工具），
+四套 `*ProtocolMatrixTest` 全部走**真实产品 client**，不 mock。
+
+经典案例取自 WebDAV `litmus`（`put_get`、`put_get_utf8_segment`、`copy_overwrite`、
+`put_no_parent`、`copy_coll`）、`ceph/s3-tests` 与 `minio/mint`（空对象 / 分页 /
+大小写键 / 长键）、Samba `smbtorture` 的 `RENAME`/`CASETABLE`/`RW`/`DIR`、以及
+rclone `fstests` 的跨协议编码与覆盖用例；按协议语义分别断言，不能把一条期望套到四种协议上。
+OpenSSH `regress/sftp.sh` 的多 BUFFERSIZE 逐字节比较也纳入字节透明案例。
+第三轮再补三类跨协议经典案例：**二进制透明**（`binaryPayload()` 覆盖 0x00..0xFF、
+NUL、CR/LF 共 1284 字节，跨 4KB 缓冲区逐字节回读）、**嵌套目录树**（逐层 createDir
+后深层文件回读与列举，对标 `copy_coll`）、**点开头文件**（OpenSSH regress 明确缺口，自建
+`.hidden-config` 上传回读并出现在 lsFile 中）。S3 用 key 前缀 `nested-prefix-tree`
+代替真实目录；SMB 清理仍须先 `closeDelayResources()`。
+
+- `S3ProtocolMatrixTest`：本地 MinIO + RustFS（标准 S3），以及导出 JSON 中的
+  阿里云 OSS / 腾讯云 COS / 华为云 OBS。12 场景：连接元数据、桶生命周期、
+  建目录列举、put/get 回读、putStream、改名、删除、Unicode key、
+  **零字节对象、同键覆盖、特殊字符键、仅大小写不同的键互不影响**。
+  COS 建桶追加 appId 并回写 `ShellS3Bucket.name`，对象路径与清理必须用 `bucket.getName()`。
+- `WebdavProtocolMatrixTest`：本地 Basic / Digest + 坚果云，9 场景；
+  在原 6 场景上补**零字节 PUT、覆盖写、空格/`+&=@,;$` 特殊文件名**，并把
+  新目录列举为空纳入 `mkdir-list`。`put()` 必须先缓冲为 `byte[]`，`put1` 失败后
+  `put2` 要用**新的**输入流重试。
+- `SftpProtocolMatrixTest`：本地 docker SSH，11 场景；补零字节、覆盖、特殊文件名
+  与空目录列举；无头环境必须 `client.setHostKeyConfirmCallback(msg -> true)`。
+- `SmbProtocolMatrixTest`：本地 docker Samba，10 场景；补零字节（`EndOfFile=0`，
+  不是 `AllocationSize`）、覆盖、特殊文件名与**仅大小写改名不产生重复条目**
+  （MS-FSCC/RENAME 语义，对应用例 `smbtorture:CASETABLE`）。清理前先
+  `closeDelayResources()`，否则递归删目录报 `STATUS_DIRECTORY_NOT_EMPTY`。
+
+- `FileUiBusinessMatrixTest`：对标 `NoSqlUiBusinessMatrixTest`，测四个文件协议 UI
+  面板背后真实调用、但无需弹窗即可无头驱动的逻辑，10 场景：连接面板的
+  `ShellConnect` 协议判定与 S3 五变体（显式 `s3Type` 与 host 后缀两条推断路径）、
+  S3 文件页 `ShellS3Path` 路径拆解与 `ShellS3Util` region/key/prefix 解析、
+  文件列表的 `ShellFileUtil` 路径工具与 rwx/八进制/整数权限位互转、
+  `ShellS3File.getFileSizeDisplay`（目录/当前项显示 `-`）与隐藏文件判定、
+  `ShellS3RetentionMode` 下拉索引映射。纯逻辑，不依赖真服务。
+
+矩阵合计 **148 PASS / 0 FAIL / 0 SKIP**（S3 75、WebDAV 36、SFTP 14、SMB 13、
+UI 10），联合命令
+`mvn -o -Dtest=S3ProtocolMatrixTest,WebdavProtocolMatrixTest,SftpProtocolMatrixTest,SmbProtocolMatrixTest,FileUiBusinessMatrixTest test`
+= 17 tests / 0 FAIL。坚果云拒绝删除目录（空目录也 403），测试子项清空后显式提示。
+
+本轮修复的真实产品缺陷：
+
+1. `ShellSMBFile.getFileSize()`：`getAllocationSize()` → `getEndOfFile()`。
+2. `ShellSMBClient.rename()`：裸 `newName` → 同父目录完整 `newPath`
+   （smbj 对裸名按 share root 解析，会把文件移到共享根目录）。
+3. `ShellWebdavClient.put()`：缓冲字节，`put1`/`put2` 每次用新流；
+   `put2` 异常识别补 `"non-repeatable"`。
+4. `ShellWebdavClient.getFullFilePath/getFullDirPath()`：裸路径拼 URL 时
+   文件名含空格会被 Sardine 拒绝（`Illegal character in path`）；统一用
+   `new URI(null, null, url, null).toASCIIString()` 做路径编码，保留 `/`
+   与合法子定界符，避免重复编码已有 `%XX`。
+
+反向验证三轮都精确失败：第一轮篡改 WebDAV 回读 `payload` 与 SMB 大小
+`payload.length + 1`；第二轮篡改 WebDAV 特殊字符回读期望与 SMB 大小写改名
+条目数 `1 → 2`；第三轮篡改 UI 权限位整数 `755 → 999`（报期望=999 实际=755）与
+SMB 二进制大小 `binary.length + 1`（报期望=1285 实际=1284）。恢复后联合全绿。
+文件协议当前无独立终端 pane / handler，矩阵直接覆盖真实 client API，不伪造终端冒烟；
+UI 层测面板背后可无头驱动的工具/枚举/DTO，规避 FXML+MessageBox 弹窗。
+
+## 终端真服务与 UI 业务矩阵 (2026-12-13)
+
+`qa/term` 原有 `TerminalProtocolMatrixTest` 走协议适配层（ssh/telnet/rlogin/rsh/serial/mosh
+× 10 场景，68 PASS / 0 FAIL / 34 SKIP，SKIP 为协议能力不支持）。本轮新增两层：
+
+- `qa/term/TerminalRealMatrixTest`：产品 `ShellSSHClient` **真实连接**本地 docker SSH
+  （`qa-sftp` 127.0.0.1:2222 root/123456，可用 `-Dterm.ssh.host/user/password` 覆盖）。
+  11 场景覆盖连接元数据、认证失败、exec 字节透明（CRLF/LF + NUL 逐字节，Base64 包裹）、
+  UTF-8/中文/emoji、大输出（seq 1 2000 不丢行）、非 0 退出保留输出、TERM 协商
+  （exec=dumb / pty=xterm-256color）、OSC 7 工作目录上报、pty resize（stty size 反映
+  132×43）、提示符 + bracketed paste（`?2004h`）、reconnect。经典案例取自 xterm ctlseqs、
+  OpenSSH regress（connect/exit-status/rekey/envpass）、libssh2 `test_read.c`、
+  tmux regress（尺寸/UTF-8）。
+  **认证失败场景必须注入 `client.setVerifyFailureCallback(c -> null)`**：产品默认
+  `verifyFailureCallback = ShellSSHUtil::onVerifyFailure`，错误密码时走
+  `FXUtil.runWait(ShellViewFactory.sshAuth(...))` 弹模态认证窗并同步等待，会阻塞无头流程
+  （启动 toolkit 后曾挂住十几分钟）。测试统一用 `client()` 工厂禁用弹窗，让认证失败立即抛异常。
+- `qa/term/TerminalUiBusinessMatrixTest`：对标 `NoSqlUiBusinessMatrixTest`，测终端面板背后
+  可无头驱动的纯逻辑（9 场景）：终端协议判定、配置默认值（termType=xterm-256color、
+  charset=utf-8、connect/execute/session 超时下限）、OSC7/OSC9 BEL/ST 解析与分片/异常恢复、
+  提示符工作目录回退、POSIX/CMD/PowerShell 命令引用、PATH 注入各 shell 与危险字符回退、
+  服务端信息解析、心跳/OSC 开关 DTO。
+
+坑（已修正归因）：真服务矩阵**不要**在 `@BeforeClass` 调 `JavaFxToolkitSupport.ensureStarted()`——
+纯 SSH 会话不构造 FX 控件。之前误判为"toolkit 非守护线程拖住 JVM"，实际挂住根因是
+**错误密码触发认证弹窗**（`onVerifyFailure` → `FXUtil.runWait` 模态窗口同步等待）；
+启动 toolkit 只是让弹窗真正弹出来、暴露了阻塞。禁用 verifyFailureCallback 后即恢复正常，
+`ShellClientChecker` 心跳的 `Toolkit not initialized` 也是无害日志。pty resize 的
+`setPtySize` 有防抖，断言前需 sleep ~600ms。产品语义（反向验证时确认，勿当 bug）：
+Windows 盘符路径统一规范化为 `/C:/...`；`ShellExecCommandResolver` 单引号会被安全双写，
+只有 NUL/CR/LF 才触发整条 PATH 注入回退；纯文本无提示符时 `resolveWorkerDir` 返回 null。
+
+联合 `mvn -o -Dtest=TerminalRealMatrixTest,TerminalUiBusinessMatrixTest test`
+= 20 tests / 0 FAIL（12 秒稳定退出）。**不要**把 `TerminalProtocolMatrixTest` 加进联合命令：
+它 `@BeforeClass` 启动 FX toolkit，非守护线程会让 JVM 在测试结束后不退出（`mvn test` 挂住），
+该矩阵单独运行即可（68 PASS / 34 SKIP）。反向验证两处精确失败：UI 超时默认 `5→999`（期望=999 实际=5）、
+真服务 CRLF 回读追加 `-X`（期望=QQ0KQgpDLVg= 实际=QQ0KQgpD）；恢复后全绿。本轮未发现产品缺陷。
+
+## DB2 索引方式能力修复与矩阵 (2026-12-13)
+
+用户报告：DB2 表设计页把索引方式从 BTREE 改成 BITMAP/FUNCTION 后回显都是 BTREE。
+这是真 bug——通用 `DBIndexMethodComboBox` 把 DB2 与 Oracle 归为一组给出
+`BTREE/BITMAP/FUNCTION`，但 DB2 LUW 的 `CREATE INDEX` 只支持普通索引与 CLUSTER 聚簇索引
+（块索引 BLOK 由 `ORGANIZE BY DIMENSIONS` 自动生成，无 BITMAP/FUNCTION），
+选后 DDL 生成忽略该值、catalog 重载又映射回 BTREE。
+
+修复（影响面最小，不动通用 fx-db 控件、不影响 Oracle）：
+- `ShellDBIndexBase` 新增可覆写钩子 `methodItems()`（默认 null=沿用控件内置项），
+  `getMethodControl()` 用它重设下拉选项；
+- `Db2Index.methodItems()` 覆写为 `["", "BTREE", "CLUS"]`。
+
+矩阵 `qa/../db2/Db2IndexMethodMatrixTest`（包 `cn.oyzh.easyshell.db2`，5 场景 5 PASS）：
+下拉选项只含 DB2 可创建方式、选 CLUS 模型保留、Oracle 选项未受影响、
+catalog `INDEXTYPE` 映射（REG→BTREE/CLUS→CLUS/BLOK→BLOK）、
+DDL 生成 BTREE 无 CLUSTER / CLUS 带 CLUSTER / 非法类型降级普通索引。
+反向验证：把 `methodItems()` 退回 null（bug 态），`ui.method-options` 精确失败
+`expected:<[, BTREE, CLUS]> but was:<[, BTREE, BITMAP, FUNCTION]>`，恢复全绿。
+注意：本地 fx-db 1.3.8 jar 与 fx-base 源码需同步（曾因缺 `DBClient.databaseNames()` 全量编译失败，
+`mvn -o -pl fx-db -am -DskipTests install` 后恢复）。
+既存腐化测试 `DBIndexUniquePropertyTest` 两例读旧路径 `src/main/java/cn/oyzh/easyshell/fx/db/table/DBIndexMethodComboBox.java`
+（类已迁出）报 NoSuchFileException，与本修复无关。
+
+## DB2 聚簇索引 CLUSTER 关键字位置 bug (2026-12-13)
+
+用户报告：表设计保存报 `SQLCODE=-104, SQLSTATE=42601, SQLERRMC=INDEX;CREATE CLUSTER ;JOIN`，
+日志 SQL 是 `CREATE CLUSTER INDEX "DEMO"."index_1eb3d1" ON "DEMO"."t1" ("a")`。真 bug。
+
+DB2 LUW 的聚簇索引语法是 `CREATE [UNIQUE] INDEX ... (cols) CLUSTER`——CLUSTER 是**列列表之后的
+索引选项**，不是 CREATE 前缀。旧代码在三处把 CLUSTER 当前缀拼出非法的 `CREATE CLUSTER INDEX`：
+`Db2TableCreateSqlGenerator.indexTypePrefix()`（建表）、`Db2TableAlertSqlGenerator.addCreateIndexSql()`
+（表设计保存 alterTable，正是报错路径）、`ShellDb2Helper.buildCreateIndexSql()`（catalog 兜底）。
+真库验证：`CREATE CLUSTER INDEX` 精确报 -104（"unexpected token INDEX following CREATE CLUSTER,
+expected JOIN"），`CREATE INDEX ... (a) CLUSTER` 成功且 catalog `INDEXTYPE=CLUS`，唯一+聚簇组合同样成功
+（但一张表只能有一个 CLUSTER 索引，第二个报 SQL0623N）。
+
+修复：前缀只保留 UNIQUE，新增 `Db2TableCreateSqlGenerator.indexTypeSuffix(DBIndex)` 返回列后的
+`" CLUSTER"`；三个生成点在右括号后追加该后缀。保留旧前缀代码为注释+取代说明。
+
+矩阵：
+- `db2/Db2IndexMethodMatrixTest` 原 `ddl.create-index-type` 断言把错误格式 `CREATE CLUSTER INDEX`
+  固化成正确（测试也是 bug），改为断言 `CREATE INDEX` + 列后 `("A") CLUSTER`；新增
+  `ddl.cluster-suffix-position`（建表生成器：普通/唯一+聚簇、BTREE 不带 CLUSTER）、
+  `ddl.cluster-alert-path`（alterTable 真实报错路径）2 场景，共 7 PASS。
+- 新增 `db2/Db2ClusterIndexDdlLiveTest` 真库 3 场景：`CREATE INDEX ... CLUSTER` 与
+  `CREATE UNIQUE INDEX ... CLUSTER` 经产品 `executeSql` 真库执行成功、catalog 原始
+  `INDEXTYPE=CLUS`，旧 `CREATE CLUSTER INDEX` 精确报 -104。catalog 查询走原始
+  `SYSCAT.INDEXES.INDEXTYPE`，不经 `selectIndexes` 的 `CLUS→CLUSTERED` 映射层（该映射层
+  `Db2Index.type()` 不认 CLUSTERED 会回退 BTREE，是另一既有行为，不在本次修复范围）。
+
+反向验证双重：① 把 `indexTypePrefix` 临时恢复 CLUSTER 前缀，两个 DDL 场景精确 FAIL；
+② 把 `buildCreateIndexSql` 列后 CLUSTER 临时去掉，两个真库场景精确 FAIL；恢复后联合 3 类 0 FAIL。
+
+## DB2 触发器列引用保真调查 (2026-12-13)
+
+用户报告：表设计保存重建触发器报 SQLCODE=-206/SQLERRMC=a2，日志 CREATE body 是
+`insert into "t1"("a2") values('a')`。真库排查结论：**不是产品 bug**。
+证据链：catalog `SYSCAT.TRIGGERS.TEXT` 是 `("a")`（t1 有 a 列、无 a2 列）；
+产品 API 回读 definition 原样含 `("a")`；`copyTrigger`/`buildTriggerDdl`/`triggerHandle`
+全链路不改写列引用；DB2 alert 生成器里列改名只生成 `RENAME COLUMN`，不触碰 trigger body。
+根因是**提交到生成器的 definition 内容本身含 a2**（编辑器里改了跨表列引用，
+但被引用的 t1 表并无 a2 列）。反向验证：真库用 `("a2")` 建触发器精确报 -206 且不落成对象，
+与用户日志一致；用 `("a")` 成功且触发生效。矩阵 `qa/db2/Db2TriggerColumnRefMatrixTest`
+4 场景（catalog 回读/DDL 生成/真库执行/反向 a2 拒绝）4 PASS，反向篡改 sentinel 精确失败。
+
+## DB2 外键 RESTRICT 策略退化修复 (2026-12-13)
+
+用户报告：DB2 表设计把外键删除策略改为 RESTRICT 后回显变 NO ACTION。**是产品 bug**。
+真库探针：`SYSCAT.REFERENCES.DELETERULE` 中 ON DELETE RESTRICT 存 `R`、默认 NO ACTION 存 `A`，
+UPDATERULE 同理，DB2 明确区分两者。根因是三条 DDL 生成路径把 RESTRICT 并入默认 NO ACTION
+一起吞掉、不输出子句，DB2 便按默认建成 NO ACTION、catalog 回读 A、界面回显 NO ACTION。
+修复：`Db2TableCreateSqlGenerator.deletePolicy()/updatePolicy()`（RESTRICT 显式输出、
+只省略 NO ACTION，并补 updatePolicy 接入 foreignKeyHandle）、`Db2TableAlertSqlGenerator.foreignKeyHandle`
+（拼 delete+update）、`ShellDb2Client.buildRenameForeignKeySql`、`ShellDb2Helper.readForeignKeyConstraints`
+（SHOW CREATE 按 catalog 输出全部非默认策略）。矩阵 `db2/Db2ForeignKeyDeletePolicyMatrixTest`
+真库 9 PASS（建表/改表/重命名重建 DDL + catalog 回读 + UI 下拉 + 真库 RESTRICT 拒绝删除行为）。
+反向验证：临时改回吞 RESTRICT 后 ddl.create-restrict/ddl.alert-restrict/live.catalog-roundtrip
+精确失败（真库 expected R but was A），恢复全绿；表设计集成 9 tests、索引矩阵 5 tests 均 0 FAIL。详见参考矩阵 §33。
+
+## DB2 视图可更新性误判与无主键警告 (2026-12-13)
+
+用户报告：db2-docker 下 V_EMP_DEPT 记录页错误显示“缺少主键”警告。**是产品 bug**。
+真库事实：V_EMP_DEPT 是 EMP JOIN DEPT 关联视图、`SYSCAT.VIEWS.READONLY='Y'`（只读）；
+EMP 表虽有主键 EMP_ID，但关联视图无法确定单一基表主键，不能据此补主键。
+根因：`ShellDb2Client.selectView/selectViews` 在 `entry.isFull()=false` 分支无条件
+`view.setUpdatable(true)`，而视图树节点列表恰好走 `selectViewsSimple → selectViews(full=false)`，
+于是只读视图被判为可编辑；统一记录页 `ShellDBRecordTabController.doReload()` 的
+`missPrimaryKey` = `ShellRecordUtil.shouldWarnMissingPrimaryKey(editable, columns)` 因 editable=true 误报。
+对比：达梦/PG 的 SQL 直接查 READONLY 列，full=false 也正确；MySQL 视图列补主键只限单表投影。
+修复：两个方法的 SELECT 增加 `V.READONLY AS "READONLY"`，在遍历结果时用
+`blankToDefault(trim(readOnly),"Y")` 判断并设置 updatable，full 与否一致，去掉无条件 true；
+full=true 的 `getViewReadOnly` 二次核对保留。只读视图随后 editable=false，警告与编辑按钮都不显示。
+矩阵 `db2/Db2ViewUpdatableMatrixTest` 真库 6 PASS：catalog READONLY 真值、full=false 下只读关联视图
+不可编辑、单表可更新视图仍可编辑、单表视图补回基表主键不告警、只读视图不告警、可更新无主键视图仍告警。
+反向验证：把 `selectViews` 改回无条件 `setUpdatable(true)` 后 readonly-join-updatable 精确失败
+（“READONLY='Y' 的关联视图不应可编辑”），恢复全绿；定向回归 25 tests / 0 FAIL。详见参考矩阵 §34。
+
+## 达梦 DDL 隐式提交下约束丢失 (2026-12-13)
+
+用户报告：“一旦 SQL 语句异常或者不符合预期的数据，就会导致外键、触发器、索引丢失”。**是产品 bug**。
+根因：达梦 DDL 隐式提交、`alertTable` 的 rollback 无效；检查约束/触发器已防护，索引是
+「先 DROP → CREATE」、外键是「先 DROP → ADD」，中途 CREATE/ADD 因脏数据失败时旧对象永久丢失。
+真库语义（验证依据）：`CREATE OR REPLACE INDEX` 失败保留旧索引、成功原子替换；同名 ADD
+CONSTRAINT 必冲突；临时名 ADD 外键同列会自动移除旧外键、不同列共存；RENAME CONSTRAINT 可用。
+修复 `DamengTableAlertSqlGenerator`：索引 changed 改 `CREATE OR REPLACE INDEX`（去掉前置 DROP，
+改名先 REPLACE 后 DROP 旧名，删除仍 DROP）；外键 changed 改「临时名 ADD 校验 → 不同列 DROP 旧
+→ RENAME 临时名到目标」（同列跳过 DROP）。矩阵 `dameng/DamengConstraintLossMatrixTest` 真库
+13 PASS：DDL 静态 6 + 失败路径 4（含检查/触发器对照）+ 正常路径 3。反向回退「先删后建」后
+6 处精确失败（live.index-failure/live.fk-failure 报旧对象丢失），恢复全绿；达梦表变更定向回归
+11 tests / 0 FAIL。详见参考矩阵 §35。
+
+## DB2 例程安全性回显丢失：界面暴露了引擎不支持的能力 (2026-12-13)
+
+用户报告：函数设计页「高级」页签选择安全性 DEFINER / CURRENT_USER 后保存再打开回显都丢失。
+**是产品 bug，但不是普通持久化 bug**：DB2 LUW 11.5.8（SQL110580）真库实测 `CREATE FUNCTION`
+既不接受 Oracle 的 `AUTHID DEFINER/CURRENT_USER`，也不接受 ANSI 的 `SQL SECURITY DEFINER/INVOKER`
+（均 SQLCODE=-104 / SQLSTATE=42601），`SYSCAT.ROUTINES` 只有行/列访问控制标志 `SECURE`，
+没有公开可写的 `SECURITY_TYPE` 列。通用 `DBSecurityTypeComboBox` 却把 DB2 与达梦/Oracle 一起
+列入 DEFINER/CURRENT_USER；选值只写进临时 `DBRoutineSchema`，`ShellDb2Helper.buildRoutineDdl`
+明确忽略 securityType，`ShellDb2Client.selectFunction` 查询又硬编码 `NULL AS "SECURITY_TYPE"`，
+旧的 `parseSecurityType` 只认 Oracle 的 AUTHID/BEQUEATH 文本，DB2 中永远取不到值。
+
+修复沿用 DB2 视图设计页范式：函数/过程两个 `*Advanced.fxml` 整段注释保留安全性行与 import
+（不删旧代码），两个 `*AdvancedController` 去掉字段/init/select/apply 写回与监听，
+`ShellDb2Client.parseSecurityType` 整段注释停用。矩阵 `db2/Db2RoutineSecurityMatrixTest`
+真库 9 PASS：UI 不暴露控件（函数+过程）、Oracle 对照保留控件、控制器不写回、
+create/alert DDL 不产生非法子句、真库拒绝 AUTHID 与 SQL SECURITY、catalog 无 SECURITY_TYPE 列。
+反向验证：临时恢复活跃的 `DBSecurityTypeComboBox` import 与 `setSecurityType("DEFINER")`，
+矩阵精确报 `ui.function-no-security`（“函数高级面板不应有 DBSecurityTypeComboBox”）和
+`controller.no-security-writeback`（“不应再调用 setSecurityType”）两个 FAIL，恢复后全绿。
+定向回归 50 tests / 0 FAIL（设计页 UI 9、DB2 FXML 结构 6、安全性矩阵 9、DB2 DDL 语法 26）。
+排查同类问题先查「引擎是否支持该子句」，再查 UI/DDL/目录三段链路；不要试图靠解析 DDL
+文本回读一个引擎根本不存储的属性。详见参考矩阵 §36。
+
+## 跨方言 DDL 隐式提交约束丢失排查 (2026-12-13)
+
+达梦同类问题在其它方言的真库排查结论（本地 docker 实例 + 连接模板，详见参考矩阵 §37）：
+- **Oracle 11g/23c**：索引、外键先 DROP 后失败均丢失（DDL 隐式提交）。且同列不允许两索引
+  （ORA-01408）/两外键（ORA-02275），达梦的 REPLACE INDEX、临时名共存方案不可套用，需单独设计。
+- **MySQL 8 / MariaDB**：索引在产品里是单条 ALTER 内 DROP+ADD，真库验证失败时旧索引保留（安全）；
+  外键删除是独立 ALTER、ADD 在另一条，跨语句失败会丢失（同构风险）。不支持 RENAME CONSTRAINT。
+- **PostgreSQL / SQLServer / DB2**：DDL 参与事务，alertTable 的 setAutoCommit(false)+rollback
+  真库验证有效，失败后旧索引/外键保留，安全。
+本轮仅落档结论，未改这些方言代码；达梦修复照常提交。
 
 ## Completion evidence
 

@@ -79,11 +79,17 @@ public class ShellZKDataUtil {
         if (client.exists(dataPath)) {
             client.setData(dataPath, data);
         } else {
-            // 权限读删
-            int params = ShellZKACLUtil.toPermInt("rd");
-            // 类型公开
-            ACL acl = new ACL(params, ZooDefs.Ids.ANYONE_ID_UNSAFE);
-            client.create(dataPath, data, List.of(acl), null, CreateMode.PERSISTENT, true);
+            // 先用完全开放的 ACL 建好父路径：createParents 会用叶子 ACL 建中间节点，
+            // 若叶子是只读 ACL，中间节点也只读，随后创建叶子会因无 WRITE 权限报 NoAuth。
+            if (!client.exists(pPath)) {
+                client.createIncludeParents(pPath, new byte[0], CreateMode.PERSISTENT);
+            }
+            // 历史数据节点用完全开放的 ACL：ZooKeeper 要求创建节点的 ACL 授予创建者
+            // ADMIN/WRITE 权限，仅 rd（无 ADMIN）会被服务端以 NoAuth 拒绝；且该路径本就是
+            // 公开可读的内部历史存储。用可变列表：ZooKeeper 3.10 的 validateACL 会调用
+            // contains(null)，不可变 List.of 会抛 NPE。
+            client.create(dataPath, data, new java.util.ArrayList<>(ZooDefs.Ids.OPEN_ACL_UNSAFE),
+                    null, CreateMode.PERSISTENT, false);
         }
     }
 

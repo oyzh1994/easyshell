@@ -1186,10 +1186,11 @@ public class ShellDb2Helper {
         if (index.isUnique()) {
             definition.append("UNIQUE ");
         }
-        // DB2 LUW 没有 BITMAP 索引，聚簇索引使用 CLUSTER 关键字
-        if (StringUtil.equalsAnyIgnoreCase(index.methodName(), "CLUS", "CLUSTER", "CLUSTERED")) {
-            definition.append("CLUSTER ");
-        }
+        // 【已取代】CLUSTER 不能作为 CREATE 前缀（SQLCODE=-104）。
+        // DB2 聚簇索引语法为 CREATE [UNIQUE] INDEX ... (cols) CLUSTER，见下方列列表之后的输出。
+        // if (StringUtil.equalsAnyIgnoreCase(index.methodName(), "CLUS", "CLUSTER", "CLUSTERED")) {
+        //     definition.append("CLUSTER ");
+        // }
         definition.append("INDEX ");
         definition.append(DBUtil.wrap(schema, index.getName(), DBDialect.DB2));
         definition.append(" ON ");
@@ -1202,6 +1203,10 @@ public class ShellDb2Helper {
             definition.append(DBUtil.wrap(index.getColumns().get(i).getColumnName(), DBDialect.DB2));
         }
         definition.append(")");
+        // DB2 LUW 聚簇索引的 CLUSTER 是列列表之后的索引选项
+        if (StringUtil.equalsAnyIgnoreCase(index.methodName(), "CLUS", "CLUSTER", "CLUSTERED")) {
+            definition.append(" CLUSTER");
+        }
         return definition.toString();
     }
 
@@ -2316,10 +2321,13 @@ public class ShellDb2Helper {
                     .append(" FOREIGN KEY (").append(foreignKey.columns).append(")")
                     .append(" REFERENCES ").append(foreignKey.referencedTable)
                     .append(" (").append(foreignKey.referencedColumns).append(")");
-            if (StringUtil.equalsIgnoreCase("CASCADE", foreignKey.deleteRule)) {
-                definition.append(" ON DELETE CASCADE");
-            } else if (StringUtil.equalsIgnoreCase("SET NULL", foreignKey.deleteRule)) {
-                definition.append(" ON DELETE SET NULL");
+            // DB2 LUW 的 RESTRICT 与 NO ACTION 是不同的规则（catalog 分别为 R / A），
+            // 必须显式输出，否则 SHOW CREATE 回读后再建表会退化为 NO ACTION。
+            if (StringUtil.equalsIgnoreCase("NO ACTION", foreignKey.deleteRule)
+                    || StringUtil.isBlank(foreignKey.deleteRule)) {
+                // 默认规则，省略
+            } else {
+                definition.append(" ON DELETE ").append(foreignKey.deleteRule);
             }
             definitions.add(definition.toString());
         });

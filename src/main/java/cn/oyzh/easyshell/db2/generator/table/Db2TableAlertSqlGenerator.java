@@ -789,7 +789,10 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
             builder.append(",");
         }
         StringUtil.deleteLast(builder, ",");
-        builder.append(");");
+        builder.append(")");
+        // CLUSTER 必须置于列列表之后：CREATE INDEX ... (cols) CLUSTER
+        builder.append(Db2TableCreateSqlGenerator.indexTypeSuffix(index));
+        builder.append(";");
         this.sqlList.add(builder.toString());
     }
 
@@ -868,7 +871,8 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
                 }
                 StringUtil.deleteLast(builder, ",");
                 builder.append(")")
-                        .append(Db2TableCreateSqlGenerator.deletePolicy(foreignKey.getDeletePolicy()));
+                        .append(Db2TableCreateSqlGenerator.deletePolicy(foreignKey.getDeletePolicy()))
+                        .append(Db2TableCreateSqlGenerator.updatePolicy(foreignKey.getUpdatePolicy()));
                 // 拼接,
                 builder.append(";");
                 this.sqlList.add(builder.toString());

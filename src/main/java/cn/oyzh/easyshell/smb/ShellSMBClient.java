@@ -271,13 +271,25 @@ public class ShellSMBClient implements ShellFileClient<ShellSMBFile> {
         String filePath = file.getFilePath();
         String newPath = ShellFileUtil.concat(ShellFileUtil.parent(filePath), newName);
         ShellClientActionUtil.forAction(this.connectName(), "rename " + filePath + " " + newPath);
+        // smbj 的 rename(newName, ...) 会把 newName 当作相对 share root 的路径解析，
+        // 直接传裸文件名会把子目录中的文件移动到共享根目录；这里改传同父目录下的完整路径。
+        // 旧实现：
+        // if (file.isDirectory()) {
+        //     Directory directory = this.openDir(filePath);
+        //     directory.rename(newName, true);
+        //     IOUtil.close(directory);
+        // } else {
+        //     File smbFile = this.openFile(filePath);
+        //     smbFile.rename(newName, false);
+        //     IOUtil.close(smbFile);
+        // }
         if (file.isDirectory()) {
             Directory directory = this.openDir(filePath);
-            directory.rename(newName, true);
+            directory.rename(newPath, true);
             IOUtil.close(directory);
         } else {
             File smbFile = this.openFile(filePath);
-            smbFile.rename(newName, false);
+            smbFile.rename(newPath, false);
             IOUtil.close(smbFile);
         }
         return true;

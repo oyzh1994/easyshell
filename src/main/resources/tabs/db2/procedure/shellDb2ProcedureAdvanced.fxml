@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import cn.oyzh.fx.db.ui.DBSecurityTypeComboBox?>
+<!-- 安全性下拉框已移除：DB2 LUW 11.5.8 的 CREATE PROCEDURE 不接受 AUTHID / SQL SECURITY 子句
+     （真库实测均报 SQLCODE=-104），SYSCAT.ROUTINES 也无对应可写列，选择后无法持久化、回显必丢失。
+     与 DB2 视图设计页一致，整段注释保留，避免用户设置无效选项。 -->
+<!-- <?import cn.oyzh.fx.db.ui.DBSecurityTypeComboBox?> -->
 <?import cn.oyzh.easyshell.tabs.db2.procedure.ShellDb2ProcedureAdvancedController?>
 <?import cn.oyzh.fx.gui.label.AccentLabel?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
@@ -9,6 +12,8 @@
 <?import cn.oyzh.fx.plus.controls.button.FXCheckBox?>
 <FXVBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
         fx:controller="cn.oyzh.easyshell.tabs.db2.procedure.ShellDb2ProcedureAdvancedController" flexHeight="100%" flexWidth="100%">
+    <!-- <!__ 安全性行整段停用，原因见文件头注释 __> -->
+    <!-- <!__
     <FXHBox realHeight="50" flexWidth="100%">
         <AccentLabel realWidth="85" realHeight="25" text="%base.securityType">
             <HBox.margin><Insets left="20" top="10"/></HBox.margin>
@@ -17,6 +22,7 @@
             <HBox.margin><Insets left="10" top="10"/></HBox.margin>
         </DBSecurityTypeComboBox>
     </FXHBox>
+    __> -->
     <FXHBox realHeight="50" flexWidth="100%">
         <AccentLabel realWidth="85" realHeight="25" text="%base.characteristic">
             <HBox.margin><Insets left="20" top="10"/></HBox.margin>

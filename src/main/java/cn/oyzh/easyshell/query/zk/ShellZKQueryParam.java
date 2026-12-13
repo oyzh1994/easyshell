@@ -555,7 +555,9 @@ public class ShellZKQueryParam {
      * @return 获取到的ACL
      */
     public List<ACL> getACL() {
-        List<ACL> aclList = List.of(ShellZKACLUtil.OPEN_ACL);
+        // 必须是可变列表：ZooKeeper 3.10 的 validateACL 会调用 aclList.contains(null)，
+        // List.of 不可变列表对 contains(null) 抛 NPE，导致终端 create/setAcl 命令失败。
+        List<ACL> aclList = new java.util.ArrayList<>(List.of(ShellZKACLUtil.OPEN_ACL));
         if (this.isCreate()) {
             int index = 0;
             for (String param : this.params) {

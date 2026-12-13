@@ -380,10 +380,10 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
             }
         }
 
-        // 删除索引
+        // 删除索引：仅用户明确删除时才 DROP。
         for (DBIndex index : indexes) {
             // 索引删除用独立DROP INDEX语句（达梦不支持 ALTER TABLE DROP INDEX）
-            if (DBObjectList.isDeleted(index) || DBObjectList.isChanged(index)) {
+            if (DBObjectList.isDeleted(index)) {
                 StringBuilder builder = new StringBuilder("DROP INDEX ");
                 builder.append(DBUtil.wrap(index.originalName(), this.getDialect()))
                         .append(";");
@@ -391,31 +391,60 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
             }
         }
 
-        // 新增、编辑索引
+        // 新增索引：CREATE INDEX
         for (DBIndex index : indexes) {
-            // 索引新增用独立CREATE INDEX语句
-            if (DBObjectList.isCreated(index) || DBObjectList.isChanged(index)) {
-                StringBuilder builder = new StringBuilder("CREATE ");
-                if (index.isUnique()) {
-                    builder.append("UNIQUE ");
-                }
-                if (StringUtil.isNotBlank(((DamengIndex) index).methodPrefix())) {
-                    // methodPrefix() 自带尾部空格，避免生成 CREATE SPATIAL  INDEX 双空格
-                    builder.append(((DamengIndex) index).methodPrefix());
-                }
-                builder.append("INDEX ")
-                        .append(DBUtil.wrap(index.getName(), this.getDialect()))
-                        .append(" ON ").append(tableFullName)
-                        .append(" (");
-                for (DBIndexColumn column : index.getColumns()) {
-                    builder.append(DBUtil.wrap(column.getColumnName(), this.getDialect()));
-                    builder.append(",");
-                }
-                StringUtil.deleteLast(builder, ",");
-                builder.append(");");
-                this.sqlList.add(builder.toString());
+            if (DBObjectList.isCreated(index)) {
+                this.sqlList.add(this.indexCreateSql(index, tableFullName, false));
             }
         }
+
+        // 修改索引：CREATE OR REPLACE INDEX 原子替换，不再先 DROP。
+        // 达梦 DDL 隐式提交、rollback 无法回滚已执行的 DROP；若沿用「先 DROP 旧 → CREATE 新」，
+        // 一旦新索引因数据不满足（如改唯一索引遇重复值）而建失败，旧索引已永久丢失（真机验证）。
+        // CREATE OR REPLACE INDEX 在建新失败时保留旧索引、成功时原子替换（真机验证）。
+        // 改名场景：新名 REPLACE 建成后才会 DROP 旧名，避免新索引建失败时旧的先被删。
+        for (DBIndex index : indexes) {
+            if (DBObjectList.isChanged(index)) {
+                this.sqlList.add(this.indexCreateSql(index, tableFullName, true));
+                if (index.isNameChanged() && StringUtil.isNotBlank(index.originalName())) {
+                    StringBuilder drop = new StringBuilder("DROP INDEX ");
+                    drop.append(DBUtil.wrap(index.originalName(), this.getDialect())).append(";");
+                    this.sqlList.add(drop.toString());
+                }
+            }
+        }
+    }
+
+    /**
+     * 构造索引的 CREATE（或 CREATE OR REPLACE）语句
+     *
+     * @param index        索引
+     * @param tableFullName 表全名
+     * @param replace       是否为 OR REPLACE（修改场景）
+     */
+    private String indexCreateSql(DBIndex index, String tableFullName, boolean replace) {
+        StringBuilder builder = new StringBuilder("CREATE ");
+        if (replace) {
+            builder.append("OR REPLACE ");
+        }
+        if (index.isUnique()) {
+            builder.append("UNIQUE ");
+        }
+        if (StringUtil.isNotBlank(((DamengIndex) index).methodPrefix())) {
+            // methodPrefix() 自带尾部空格，避免生成 CREATE SPATIAL  INDEX 双空格
+                    builder.append(((DamengIndex) index).methodPrefix());
+        }
+        builder.append("INDEX ")
+                .append(DBUtil.wrap(index.getName(), this.getDialect()))
+                .append(" ON ").append(tableFullName)
+                .append(" (");
+        for (DBIndexColumn column : index.getColumns()) {
+            builder.append(DBUtil.wrap(column.getColumnName(), this.getDialect()));
+            builder.append(",");
+        }
+        StringUtil.deleteLast(builder, ",");
+        builder.append(");");
+        return builder.toString();
     }
 
     /**
@@ -428,15 +457,10 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
         StringBuilder builder = new StringBuilder();
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), this.getDialect());
 
-        // 删除外键
-        // 注意：达梦不允许同一列上同时存在两个外键——用临时名先 ADD 会自动移除旧外键，
-        // 导致随后的 DROP 旧名报「无效约束名」（真机验证）。因此外键无法像检查约束那样
-        // 「先建后删」，只能 DROP 旧 → ADD 新。所幸外键 ADD 一般在引用列/策略变更时校验，
-        // 不像检查约束那样容易因已有数据不满足表达式而失败，故保留此顺序。
+        // 真正删除：直接 DROP（用户明确删除，无「失败需保留旧对象」的诉求）
         for (DBForeignKey foreignKey : foreignKeys) {
-            if (DBObjectList.isDeleted(foreignKey) || DBObjectList.isChanged(foreignKey)) {
+            if (DBObjectList.isDeleted(foreignKey)) {
                 String fkName = foreignKey.originalName();
-                // 名称为null是临时数据
                 if (StringUtil.isNotBlank(fkName)) {
                     StringUtil.clear(builder);
                     builder.append("ALTER TABLE ").append(tableFullName).append(" ");
@@ -448,12 +472,56 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
             }
         }
 
-        // 新增外键
+        // 新增：直接 ADD
         for (DBForeignKey foreignKey : foreignKeys) {
-            if (DBObjectList.isCreated(foreignKey) || DBObjectList.isChanged(foreignKey)) {
+            if (DBObjectList.isCreated(foreignKey)) {
                 this.sqlList.add(this.foreignKeyAddSql(tableFullName, foreignKey.getName(), foreignKey));
             }
         }
+
+        // 修改：采用「临时名 ADD（数据校验）→ DROP 旧 → RENAME 临时名→目标名」，
+        // 让数据校验发生在 DROP 之前，失败时旧外键完好。达梦 DDL 隐式提交、rollback
+        // 无法回滚已执行的 DROP，若沿用「先 DROP 旧 → ADD 新」，一旦新外键因数据不满足
+        // （如引用列变更遇孤立值）而建失败，旧外键永久丢失（真机验证）。
+        //
+        // 达梦同列外键唯一：用临时名 ADD 时若 FK 列与原外键相同，会自动移除原外键
+        // （真机验证），此时无需也不能再 DROP 旧名；若 FK 列不同则两者共存，需显式 DROP 旧名。
+        for (DBForeignKey foreignKey : foreignKeys) {
+            if (DBObjectList.isChanged(foreignKey)) {
+                String oldName = foreignKey.originalName();
+                String tempName = this.tempForeignKeyName(foreignKey.getName());
+                StringUtil.clear(builder);
+                // 1) 临时名 ADD：数据校验发生在此步，失败则旧外键完好
+                builder.append(this.foreignKeyAddSql(tableFullName, tempName, foreignKey));
+                this.sqlList.add(builder.toString());
+                boolean sameColumns = !foreignKey.isColumnsChanged()
+                        && !foreignKey.isReferencedColumnsChanged()
+                        && !foreignKey.isReferencedTableChanged();
+                // 2) 不同列：临时名与原外键共存，需 DROP 旧名；同列：ADD 已自动移除旧名，跳过
+                if (!sameColumns && StringUtil.isNotBlank(oldName)) {
+                    StringUtil.clear(builder);
+                    builder.append("ALTER TABLE ").append(tableFullName).append(" ")
+                            .append(" DROP CONSTRAINT ")
+                            .append(DBUtil.wrap(oldName, this.getDialect())).append(";");
+                    this.sqlList.add(builder.toString());
+                }
+                // 3) RENAME 临时名为目标名（临时名一定存在）
+                StringUtil.clear(builder);
+                builder.append("ALTER TABLE ").append(tableFullName).append(" ")
+                        .append(" RENAME CONSTRAINT ")
+                        .append(DBUtil.wrap(tempName, this.getDialect()))
+                        .append(" TO ").append(DBUtil.wrap(foreignKey.getName(), this.getDialect()))
+                        .append(";");
+                this.sqlList.add(builder.toString());
+            }
+        }
+    }
+
+    /**
+     * 生成修改外键时用于「先建后删」校验的临时约束名，加固定后缀避免与目标名/其他约束重名。
+     */
+    private String tempForeignKeyName(String name) {
+        return name + "__EASYSHELL_VERIFY";
     }
 
     /**

@@ -1257,11 +1257,31 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             String sql = "TRUNCATE TABLE " + DBUtil.wrap(schema, tableName, this.getDialect());
             this.printSql(sql);
             statement.executeUpdate(sql);
-            String checkIdent = "DBCC CHECKIDENT ("
-                    + DBUtil.wrapString(DBUtil.wrap(schema, tableName, this.getDialect()), this.getDialect())
-                    + ", RESEED, 0) WITH NO_INFOMSGS";
-            this.printSql(checkIdent);
-            statement.execute(checkIdent);
+            // DBCC CHECKIDENT 对没有 IDENTITY 列的表会报 “does not contain an identity column”，
+            // 截断本身已成功却给用户抛错；只有存在自增列时才需要 RESEED。
+            boolean hasIdentity = this.selectColumns(new DBColumnSelectParam(database, schema, tableName))
+                    .stream().anyMatch(DBColumn::isAutoIncrement);
+            if (hasIdentity) {
+                String quotedName = DBUtil.wrap(schema, tableName, this.getDialect());
+                String literalName = DBUtil.wrapString(quotedName, this.getDialect());
+                // TRUNCATE 后表为空，RESEED 值直接成为下一行的 ID；必须用原 IDENTITY 种子，
+                // 固定写 0 会让 IDENTITY(1,1) 的下一行拿到 0。
+                String seedSql = "SELECT IDENT_SEED(" + literalName + ") AS \"V\"";
+                this.printSql(seedSql);
+                long seed = 1L;
+                try (ResultSet rs = statement.executeQuery(seedSql)) {
+                    if (rs.next()) {
+                        Object value = rs.getObject(1);
+                        if (value instanceof Number number) {
+                            seed = number.longValue();
+                        }
+                    }
+                }
+                String checkIdent = "DBCC CHECKIDENT (" + literalName + ", RESEED, " + seed
+                        + ") WITH NO_INFOMSGS";
+                this.printSql(checkIdent);
+                statement.execute(checkIdent);
+            }
             IOUtil.close(statement);
         } catch (Exception ex) {
             ex.printStackTrace();

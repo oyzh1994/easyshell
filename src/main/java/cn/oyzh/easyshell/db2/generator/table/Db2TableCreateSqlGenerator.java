@@ -326,7 +326,10 @@ public class Db2TableCreateSqlGenerator extends DBSqlGenerator {
                     builder.append(",");
                 }
                 StringUtil.deleteLast(builder, ",");
-                builder.append(");");
+                builder.append(")");
+                // CLUSTER 是列列表之后的索引选项，不能放在 CREATE 与 INDEX 之间（SQLCODE=-104）
+                builder.append(indexTypeSuffix(index));
+                builder.append(";");
                 this.sqlList.add(builder.toString());
             }
         }
@@ -357,7 +360,8 @@ public class Db2TableCreateSqlGenerator extends DBSqlGenerator {
             }
             StringUtil.deleteLast(builder, ",");
             builder.append(")")
-                    .append(deletePolicy(foreignKey.getDeletePolicy()));
+                    .append(deletePolicy(foreignKey.getDeletePolicy()))
+                    .append(updatePolicy(foreignKey.getUpdatePolicy()));
             // 拼接,
             builder.append(",");
             this.changeFlag = true;
@@ -386,21 +390,42 @@ public class Db2TableCreateSqlGenerator extends DBSqlGenerator {
 
     /**
      * 转换Db2支持的外键删除策略。
+     * <p>
+     * DB2 LUW 把 {@code RESTRICT} 与 {@code NO ACTION} 视为不同的删除规则
+     * （catalog 中分别为 R / A，探针已确认），因此 RESTRICT 必须显式输出，
+     * 不能并入默认的 NO ACTION 而省略，否则回读会丢失为 NO ACTION。
+     * DB2 不支持 SET DEFAULT。</p>
      *
      * @param policy 参数
      */
     protected static String deletePolicy(String policy) {
-        if (StringUtil.isBlank(policy) || StringUtil.equalsAnyIgnoreCase(policy, "NO ACTION", "RESTRICT")) {
+        if (StringUtil.isBlank(policy) || StringUtil.equalsIgnoreCase(policy, "NO ACTION")) {
             return "";
         }
         return " ON DELETE " + policy;
     }
 
     /**
+     * 转换Db2支持的外键更新策略。
+     * <p>
+     * DB2 LUW 的 ON UPDATE 仅支持 RESTRICT / NO ACTION（catalog 分别为 R / A，探针已确认），
+     * RESTRICT 必须显式输出，NO ACTION 为默认值可省略。</p>
+     *
+     * @param policy 参数
+     */
+    protected static String updatePolicy(String policy) {
+        if (StringUtil.isBlank(policy) || StringUtil.equalsIgnoreCase(policy, "NO ACTION")) {
+            return "";
+        }
+        return " ON UPDATE " + policy;
+    }
+
+    /**
      * 生成 DB2 索引类型前缀。
      * <p>
      * DB2 LUW 没有 BITMAP 索引，只有普通索引（可加 CLUSTER 聚簇属性），
-     * 因此这里仅输出 UNIQUE / CLUSTER 前缀。
+     * 因此这里仅输出 UNIQUE 前缀；聚簇属性由 {@link #indexTypeSuffix(DBIndex)}
+     * 在列列表之后输出。
      *
      * @param index 索引
      */
@@ -409,11 +434,30 @@ public class Db2TableCreateSqlGenerator extends DBSqlGenerator {
         if (index.isUnique()) {
             prefix.append("UNIQUE ");
         }
-        // DB2 的聚簇索引
-        if (StringUtil.equalsAnyIgnoreCase(index.methodName(), "CLUS", "CLUSTER", "CLUSTERED")) {
-            prefix.append("CLUSTER ");
-        }
+        // 【已取代】CLUSTER 不能作为 CREATE 前缀：DB2 聚簇索引语法为
+        // CREATE [UNIQUE] INDEX ... (cols) CLUSTER，CLUSTER 是列列表之后的索引选项。
+        // 旧实现在此拼出 CREATE CLUSTER INDEX，DB2 报 SQLCODE=-104（SQLSTATE=42601）。
+        // if (StringUtil.equalsAnyIgnoreCase(index.methodName(), "CLUS", "CLUSTER", "CLUSTERED")) {
+        //     prefix.append("CLUSTER ");
+        // }
         return prefix.toString();
+    }
+
+    /**
+     * 生成 DB2 聚簇索引后缀。
+     * <p>
+     * DB2 LUW 的聚簇索引语法为 {@code CREATE [UNIQUE] INDEX ... (cols) CLUSTER}，
+     * CLUSTER 必须置于列列表之后。置于 CREATE 与 INDEX 之间会报
+     * SQLCODE=-104, SQLSTATE=42601（SQLERRMC=INDEX;CREATE CLUSTER ;JOIN）。
+     *
+     * @param index 索引
+     * @return 聚簇后缀（含前导空格）；非聚簇索引返回空串
+     */
+    public static String indexTypeSuffix(DBIndex index) {
+        if (StringUtil.equalsAnyIgnoreCase(index.methodName(), "CLUS", "CLUSTER", "CLUSTERED")) {
+            return " CLUSTER";
+        }
+        return "";
     }
 
     /**

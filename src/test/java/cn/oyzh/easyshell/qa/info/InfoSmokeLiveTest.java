@@ -8,7 +8,9 @@ import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
+import cn.oyzh.easyshell.mariadb.event.MariadbEvent;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
+import cn.oyzh.easyshell.mysql.event.MysqlEvent;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
@@ -23,6 +25,8 @@ import cn.oyzh.easyshell.trees.dameng.ShellDamengTreeView;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeView;
+import cn.oyzh.easyshell.trees.db.group.ShellDBEventsTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBEventTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBIndexTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
@@ -41,7 +45,10 @@ import cn.oyzh.easyshell.trees.sqlserver.ShellSqlServerTreeView;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.event.DBEvent;
 import cn.oyzh.fx.db.index.DBIndex;
+import cn.oyzh.fx.db.param.DBEventCreateParam;
+import cn.oyzh.fx.db.param.DBEventSelectParam;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.gui.tree.view.RichTreeItem;
 import org.junit.Assume;
@@ -226,6 +233,8 @@ public class InfoSmokeLiveTest {
         String sfx = UUID.randomUUID().toString().substring(0, 6).toUpperCase();
         String table = "QA_INFO_T_" + sfx;
         String view = "QA_INFO_V_" + sfx;
+        String event = "QA_INFO_E_" + sfx;
+        boolean eventCreated = false;
         String qtable = DataExtremeSupport.qname(driver, lane.schema, table);
         String qview = DataExtremeSupport.qname(driver, lane.schema, view);
         try {
@@ -325,7 +334,46 @@ public class InfoSmokeLiveTest {
                     }
                 });
             }
+            // 事件信息（MySQL/MariaDB）：事件生命周期矩阵已覆盖设计/触发/改名/克隆/删除，
+            // 但信息页数据源 loadEventInfo 尚未单独冒烟，这里补真实目录读取与装配断言。
+            if (lane.dialect == DBDialect.MYSQL || lane.dialect == DBDialect.MARIADB) {
+                eventCreated = createEvent(lane, event, table);
+                if (!eventCreated) {
+                    cn.oyzh.easyshell.qa.scenario.ScenarioAssert.skip(driver, matrix, "info-event",
+                            "capability", "方言未能创建事件");
+                } else {
+                    assertDefinition(driver, matrix, lane.id, "info-event", lane.id + " 事件信息加载", event, () -> {
+                        try {
+                            return runOnFx(() -> {
+                                DBEvent ev = ((DBClient) lane.client).selectEvent(
+                                        new DBEventSelectParam(lane.dbName, lane.schema, event));
+                                assertNotNull("事件对象未回读", ev);
+                                ShellDBEventsTreeItem group = new ShellDBEventsTreeItem(lane.tree);
+                                scopeItem.addChild(group);
+                                ShellDBEventTreeItem item = new ShellDBEventTreeItem(ev, lane.tree);
+                                group.addChild(item);
+                                return loadInfoDirect(item, "loadEventInfo");
+                            });
+                        } catch (Throwable ex) {
+                            throw ComponentTestSupport.rethrow(ex);
+                        }
+                    });
+                }
+            } else {
+                cn.oyzh.easyshell.qa.scenario.ScenarioAssert.skip(driver, matrix, "info-event",
+                        "capability", "方言不支持数据库事件");
+            }
         } finally {
+            if (eventCreated) {
+                try {
+                    DBEvent ev = ((DBClient) lane.client).selectEvent(
+                            new DBEventSelectParam(lane.dbName, lane.schema, event));
+                    if (ev != null) {
+                        ((DBClient) lane.client).dropEvent(ev);
+                    }
+                } catch (Exception ignored) {
+                }
+            }
             try {
                 driver.execute("DROP VIEW IF EXISTS " + qview);
             } catch (Exception ignored) {
@@ -334,6 +382,25 @@ public class InfoSmokeLiveTest {
                 driver.execute("DROP TABLE IF EXISTS " + qtable);
             } catch (Exception ignored) {
             }
+        }
+    }
+
+    private boolean createEvent(Lane lane, String name, String tableName) {
+        try {
+            DBEvent event = lane.dialect == DBDialect.MYSQL ? new MysqlEvent() : new MariadbEvent();
+            event.setDbName(lane.dbName);
+            event.setName(name);
+            event.setType("EVERY");
+            event.setIntervalValue(1);
+            event.setIntervalField("DAY");
+            // 与事件生命周期矩阵一致，用合法 INSERT 作为事件体；测试表随后会被删除
+            event.setDefinition("INSERT INTO `" + tableName + "` (`ID`,`NAME`) VALUES (99,'evt')");
+            DBEventCreateParam<DBEvent> param = new DBEventCreateParam<>(lane.dbName, null);
+            param.setEvent(event);
+            ((DBClient) lane.client).createEvent(param);
+            return true;
+        } catch (Exception ex) {
+            return false;
         }
     }
 

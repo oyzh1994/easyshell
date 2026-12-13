@@ -1,37 +1,37 @@
 # easyshell 项目长期记忆
 
+> 详细场景表/基线/夹具坑见 skills/database-integration-testing/SKILL.md 与 references/*.md，本文件只留硬性规则与高频坑。
+
 ## 协作（硬性）
-- 禁全量 mvn test；只跑定向 mvn -o -Dtest=A,B,C test。未经明确指令禁止 commit/push。
+- 禁全量 mvn test；只跑定向 `mvn -o -Dtest=A,B,C test`。未经明确指令禁止 commit/push，授权只对应一次提交，提交前汇报范围。
 - 不删旧代码：整段 // 注释+取代说明；架构断言前 stripComments。全注释源码移 java-disabled/，旧页原目录全文注释。
-- 改 base-common/base-i18n/base-zookeeper/fx-db 后 mvn -o -pl <模块> -am -DskipTests install；改 fx-base 后 mvn -o -pl fx-plus -am -DskipTests install。
-- -Dtest= 仍编译全部测试源码；陈旧测试用 -Dmaven.test.skip=true + javac/JUnitCore 单跑。真实库按 seed provider id 取驱动，缺失放 jar+meta.json 到 ~/.easyshell_dev/drivers/<id>-remote-<version>/；独立 live 测试调 qa.JavaFxToolkitSupport.ensureStarted()。
+- 改 base-common/base-i18n/base-zookeeper/fx-db 后 `mvn -o -pl <模块> -am -DskipTests install`；改 fx-base 后 `mvn -o -pl fx-plus -am -DskipTests install`。
+- `-Dtest=` 仍编译全部测试源码；陈旧测试用 `-Dmaven.test.skip=true` + javac/JUnitCore 单跑。真库按 seed provider id 取驱动，缺失放 jar+meta.json 到 `~/.easyshell_dev/drivers/<id>-remote-<version>/`；独立 live 测试调 `qa.JavaFxToolkitSupport.ensureStarted()`。
 
 ## 架构/UI
-- 9 JDBC 方言 + http/ssh/valkey/redis/zk 迁 cn.oyzh.easyshell.<feature>/<layer>、resources/<feature>/{tabs,fxml,popups}；未迁 mongo/ftp/sftp/rdp/vnc/s3/webdav、通用 db/connect/fx。
-- DBClient 按方法名+形参精确覆写；SQLServer 无会话级 schema；关库/模式走 ShellDBScopeTabUtil.scopeTabs()；DDL 成功后刷新 queryArea/target。
-- 设计页统一：ShellDBTableDesignTab、9 方言 ShellDBViewDesignTab、7 方言函数/过程页；旧页原路径全文注释。代理/跳板共用 ShellProxyProviderPane/ShellJumpProviderPane（FXML 属性需 getter；特例 protocolIndex=0/HTTP/RDP）。树节点 extra()="(n)" 无前导空格+DARKGREY，NAME_EXTRA_GAP=2。
+- 9 JDBC 方言迁 cn.oyzh.easyshell.<feature>/<layer>；DBClient 按方法名+形参精确覆写；SQLServer 无会话级 schema；关库/模式走 ShellDBScopeTabUtil.scopeTabs()；DDL 成功后刷新 queryArea/target。
+- 设计页 ShellDBTableDesignTab / 9 方言视图页 / 7 方言函数过程页。无头 dialog 强依赖 FXML+MessageBox，改测背后纯业务工具/DTO。信息页 loadXxxInfo 用 loadInfoDirect 禁嵌套 runOnFx，树层级 scope→group→object 且 tree.setClient，方言覆写反向验证要破坏方言实现，无例程/主键索引显式 SKIP。
 
 ## 方言关键坑
-- 表变更判定用 isCommentChanged()/isTableSpaceChanged()（MySQL/MariaDB 加 isEngine/Charset/Collation/RowFormat/AutoIncrementChanged()），别用 hasXxx()；空注释归一 null；DBFiledTypeComboBox 忽略大小写。
-- 外键 dbName：纯库级填库名、库+模式填 schema 且 selectColumns/selectTablesSimple 的 dbName 留空。
-- PG IDENTITY 走 DROP IDENTITY、money setString、序列 SELECT LAST_VALUE FROM "schema"."seq" 无 ORDER、输出参数去 RETURN 0；达梦 CURRENT_TIMESTAMP 回读无括号。
-- DB2：DROP COLUMN/类型/长度/精度/生成变更置 REORG PENDING，requiresReorg 含 isDeleted()，REORG 在列变更后索引前；CALL SYSPROC.ADMIN_CMD 用 execute()。
-- SQLite 删列重建过滤 isDeleted()；CHECK/FK 走 table.constraints，索引/触发器走 definition；DBIndexSelectParam 第三参是索引名。H2 生成列 ALTER 不重建，SQLite 重建支持；H2/SQLite CREATE TABLE 过滤 isDeleted() 列。
-- PG/Oracle/SQLServer/达梦不展示索引类型。SQLServer DROP VIEW 对象名不能带库名前缀。
-- 记录过滤器 value()：valueBox==null 必须返回 setValue()，不能返回 condition.getValue()（会生成 NAME = '='）；9 方言已统一修复。
-- executeSql() 保存原 autoCommit、执行期自动提交、finally 恢复（DB2/MySQL/MariaDB/Oracle/达梦已补齐）；DB2 不提交会 -4471 挂住连接。Oracle insertRecord() 显式 identity 只在空值/默认值时跳过。方言差异统一收在 DialectProfile/RecordDriver 能力方法，别散落 driver.id()。DB2 主键/唯一键必须显式 NOT NULL。
+- 表变更判定用 isXxxChanged() 非 hasXxx()；空注释归一 null；DBFiledTypeComboBox 忽略大小写。外键 dbName：纯库级填库名、库+模式填 schema 且 selectColumns/selectTablesSimple 的 dbName 留空。
+- DB2：DROP COLUMN/类型/长度/精度/生成变更置 REORG PENDING，REORG 在列变更后索引前；ADMIN_CMD 用 execute()；主键/唯一键须 NOT NULL；catalog 回退 null 且关闭前提交，不提交 -4471 挂连接。索引方式只普通+CLUSTER（methodItems() 钩子覆写）。RESTRICT≠NO ACTION（catalog R/A），DDL 不能吞 RESTRICT。视图可更新性以 SYSCAT.VIEWS.READONLY 为准。触发器 -206 a2 非 bug。LUW 11.5.8 例程不支持 AUTHID/SQL SECURITY（-104），函数/过程高级面板安全性控件已停用，SYSCAT.ROUTINES 无 SECURITY_TYPE 列，别用 DDL 文本回退解析。标量函数返回值在 SYSCAT.ROUTINEPARMS 是 ORDINAL=0/ROWTYPE='C'，listRoutineParam 不能只取 ORDINAL>0；映射 position=0+OUT 供 Db2Function#setParams 回填，表函数 ROWTYPE='R' 行与过程 ORDINAL=0 行排除。
+- 达梦：DDL 隐式提交不可回滚（rollback 无效）——约束变更必须「先建后删」否则中途失败丢旧对象。检查约束临时名 ADD→DROP→RENAME、触发器 CREATE OR REPLACE 已防护；索引曾先 DROP→CREATE 丢旧→改 CREATE OR REPLACE INDEX（失败保留旧、成功原子替换，改名先 REPLACE 后 DROP 旧）；外键曾先 DROP→ADD 丢旧→改临时名 ADD 校验→不同列 DROP 旧→RENAME（同列 ADD 会自动移除旧故跳过 DROP；同名 ADD 必冲突）。真库语义：CREATE OR REPLACE INDEX 失败保留旧/改列生效；临时名 ADD FK 同列自动移除旧、不同列共存；RENAME CONSTRAINT 可用。矩阵 DamengConstraintLossMatrixTest 真库 13 PASS（DDL6+失败4含检查/触发器对照+正常3），反向回退先删后建 6 处精确失败。CURRENT_TIMESTAMP 回读无括号；NOMINVALUE 三步改序列。
+- SQLite 删列重建过滤 isDeleted()；CHECK/FK 走 table.constraints，索引/触发器走 definition；DDL 参与事务且自动提交连接不能 commit。PG 失败语句致事务 aborted 故唯一表名不预 DROP；money setString，序列 SELECT LAST_VALUE 无 ORDER。SQLServer DROP VIEW 不带库名、中文列 NVARCHAR、双连接 READ_UNCOMMITTED、truncate 先查 isAutoIncrement 再 RESEED。
+- 记录过滤器 value() 的 valueBox==null 必须返回 setValue()（否则 NAME='='）。executeSql() 保存 autoCommit、执行期自动提交、finally 恢复。方言差异收在 DialectProfile/RecordDriver 能力方法，别散落 driver.id()。query-timeout 探针用元数据 getDatabaseProductName 别用 SELECT 1。
+
+## 产品修复速记
+- DDL：H2 SHOW CREATE 恢复 constraints 做 DROP/ADD；SQLServer DROP VIEW 去库名；24 个 DDL 生成器过滤 deleted 参数；Oracle 编译异常附 ALL_ERRORS；H2/PG 序列改范围补 START WITH；ShellSequenceUtil.validateSequence 拒步长0/min>max；SQLite 视图改 BEGIN/COMMIT 失败回滚。
+- 数据/SQL：ShellDataFileUtil 去 BOM 保留 SQL 字面量 CR；SQLServer LF 拆批+N'...'；ShellDataJsonTypeFileReader 保留 BigDecimal；传输 handleFailure(ex,isContinueWithErrors())，PG 失败分页 break；Oracle/达梦 DDL 错误需在 result 层识别补偿。
+- 查询/刷新：doRun/explain 用 hasQueryResult(isSuccess&&!columnList().isEmpty()) 开结果 tab；7 分层方言 refreshIndex 末尾补 invalidateOtherScopes 修跨库/模式补全对象不出现（H2/SQLite 免）。库/模式能力差异由 ScopeCapability 建模、不支持显式 SKIP。
 
 ## 驱动
-- dev ~/.easyshell_dev/drivers、prod ~/.easyshell/drivers；drivers.json targets 用 serverMin/serverMaxExclusive；协议库 pom compile+spring excludes+libraries 同步（不 provided），JDBC provided；默认只对已装，协议要重启，旧 ZK→zookeeper。
+- 跨方言 DDL 隐式提交约束丢失排查（真库）：达梦/Oracle 索引+外键先删后建失败即丢；MySQL/MariaDB 外键丢但索引单条 ALTER 原子安全；PG/SQLServer/DB2 DDL 事务性安全。Oracle 同列禁两索引(ORA-01408)/两外键(ORA-02275)，达梦 REPLACE/临时名方案不可套用。详见参考矩阵 §37。
+- dev ~/.easyshell_dev/drivers、prod ~/.easyshell/drivers；drivers.json targets serverMin/serverMaxExclusive；协议库 compile+spring excludes，JDBC provided；默认只对已装，协议要重启，旧 ZK→zookeeper。mosh 锚点用 com.google.protobuf.ByteString，bcprov 留包内。
 
-- mosh 已外置但只外置依赖：`base-mosh`/`ShellMosh*` 代码随包，`drivers.json` id=mosh 绑定 protobuf-java 4.35.1，锚点必须是 `com.google.protobuf.ByteString`（写 `org.mosh4j.*` 会让守卫误判类库可用、不引导安装）；bcprov 因 SSH/RDP/POI/启动常量仍留包内。
-## QA harness与阶段基线
-- qa/DbDriver+Scenario+CoverageMatrix+ScenarioAssert，PASS/FAIL/SKIP 无静默跳过；H2Driver/SqliteDriver。连接从导出 json 注入 env（PG_*/MYSQL_*/MARIADB_*/DAMENG_*/SQLSERVER_*/DB2_*），密码不回显；达梦 schema 用 prop("dameng.schema","DAMENG_SCHEMA",USER) 别硬编码 DEMO。
-- 各阶段定向基线均 0 FAIL：表设计 438/0/19；记录页 9 方言共 405 PASS/0 FAIL/22 SKIP（本地 H2/SQLite 121/0/3）；组件生命周期联合 164/0/0；函数参数 PG12/MySQL等10/DB2 11/Oracle 8；定义安全 88/0/0；序列 45/0/0（本地13/0/13）；数据转储本地12/0/0、七方言各11/0/0；导入导出本地各22 PASS、七方言各22 PASS；数据传输本地各13/0/0、七方言各13/0/0；查询执行本地各13/0/0+UI tab4/0/0、七方言5方言各13/0/0+DB2/达梦各12/0/1(explain SKIP)；补全索引本地/七方言各10/0/4、跨作用域七方言各7/0/0；库/模式生命周期本地 H2 10/0/9+SQLite 0/0/19(只读)、真库 PG 19/0/0、SQLServer 16/0/3、其余五方言各7-8 PASS/0 FAIL；对象信息加载冒烟本地 10/0/6、真库7方言 0 FAIL(表/视图全PASS、函数/过程有例程则PASS、主键索引多方言SKIP)。九方言数据工作流联合 90/0/9（DB2 联合态 provider 问题，单跑 9/0/0）。
-- 真连接跑法见技能文档 §13；独立 JavaFX UI smoke 用 JavaFxToolkitSupport.ensureStarted() 共享 toolkit，反射驱动私有 doInit 须非 FX 线程，不无头驱动 save() 弹窗。
-- 关键产品修复速记：DB2 REORG / ADMIN_CMD execute；H2 SHOW CREATE 恢复 constraints 做 DROP/ADD；SQLServer DROP VIEW 去库名；24 个 DDL 生成器过滤 deleted 参数；DB2 SPECIFIC 重载签名变化先 DROP；Oracle 编译异常附 ALL_ERRORS；H2/PG 序列改范围补 START WITH；ShellSequenceUtil.validateSequence 拒步长0/min>max；达梦 NOMINVALUE 三步改序列；ShellDataFileUtil 去 BOM 保留 SQL 字面量 CR；SQLServer LF 拆批+N'...'；ShellDataJsonTypeFileReader 保留 BigDecimal；传输处理器统一 handleFailure(ex, isContinueWithErrors())，PG 失败分页 break；Oracle/达梦 DDL 错误需在 result 层识别以补偿；SQLite 视图改 BEGIN/COMMIT 失败回滚；查询页 doRun/explain 用 hasQueryResult(isSuccess && !columnList().isEmpty()) 判定开结果 tab，非查询语句(DML/DDL)不开 tab——hasResult()实为 updateCount<=0&&count>0 对DML返回false，根因是无条件开tab不是hasResult；7 分层方言 refreshIndex 末尾补 invalidateOtherScopes，修跨库/模式 DDL 后其它作用域补全对象「不出现」（H2/SQLite 单作用域免）。库/模式能力差异（scopeLevel DATABASE vs SCHEMA，create/alter/rename/drop 真假有别）由 ScopeCapability 显式建模、不支持显式 SKIP；引擎限制非缺陷：PG 保留 pg_ 前缀、MySQL/MariaDB alterDatabase 改 charset 非改名、SQLServer 库改名不改物理 .mdf 致原名不可立即重建、Oracle createSchema 需口令且 database 当 schema 报 ORA-01435；「模式内能否建对象」探测须无副作用。信息页 loadXxxInfo 冒烟坑：禁嵌套 runOnFx(用 loadInfoDirect)、树层级须 scope→group→object 且 tree.setClient、方言覆写优先反向验证要破坏方言实现、主键索引/无例程显式SKIP。详见技能文档 §12–§23。
+## QA harness
+- qa/DbDriver+Scenario+CoverageMatrix+ScenarioAssert，PASS/FAIL/SKIP 无静默跳过；连接从导出 json 注入 env（PG_*/MYSQL_*/MARIADB_*/DAMENG_*/SQLSERVER_*/DB2_*），密码不回显；达梦 schema 用 prop("dameng.schema","DAMENG_SCHEMA",USER)。
+- 反向验证硬要求：篡改关键断言必须精确 expected/actual 失败，恢复后全绿。并行 mvn compile/clean 会删 target/classes 致 NoClassDefFoundError，构建稳定后联合运行全绿。
 
 ## 其他
-- Linux 中文输入 toolkit 前 ImeEnv.install()，空串按缺失、overwrite=1，IBUS_ADDRESS 按 bus 文件真实地址；别改 JFX/GDK_BACKEND。打包只留 EasyShell_v*.tar.gz。
-- i18n：easyshell ascii+\uXXXX+LF+%s+ShellI18nHelper.text；base-i18n latin-1+CRLF+{0}+I18nHelper.withArgs，8 语言。Docker 基线 docker/postgresql/init.sql，旧卷不自动重跑。
-- 遗留：base-common:1.0.5 缺 XMLReader 致 11 个 FXML 测试失败；MongoComplexDataIntegrationTest 7 个无 JavaFX 失败。
+- Linux 中文输入 toolkit 前 ImeEnv.install()；打包只留 EasyShell_v*.tar.gz。i18n：easyshell ascii+\uXXXX+LF+%s，base-i18n latin-1+CRLF+{0}，8 语言。Docker 基线 docker/postgresql/init.sql 旧卷不自动重跑。
+- 遗留：base-common:1.0.5 缺 XMLReader 致 11 FXML 测试失败；MongoComplexDataIntegrationTest 7 个无 JavaFX 失败。
