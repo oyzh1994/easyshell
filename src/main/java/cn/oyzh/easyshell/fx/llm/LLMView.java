@@ -1623,19 +1623,51 @@ public class LLMView extends FXSplitPane {
      */
     private boolean pasteAttachment() {
         Clipboard clipboard = Clipboard.getSystemClipboard();
-        if (!LLMAttachmentCache.hasAttachment(clipboard)) {
+        // 文件/图片附件优先，保持原有文件管理器式粘贴行为
+        if (LLMAttachmentCache.hasAttachment(clipboard)) {
+            try {
+                List<File> attachments = LLMAttachmentCache.fromClipboardFiles(clipboard);
+                if (attachments.isEmpty()) {
+                    return false;
+                }
+                this.addSelectedFiles(attachments);
+                return true;
+            } catch (Exception ex) {
+                JulLog.error("cache pasted llm attachment failed", ex);
+                MessageBox.warn(ex.getMessage(), this.getWindow());
+                return true;
+            }
+        }
+        // 无文件/图片时检查纯文本：超大文本不直接粘进输入框，改为生成临时附件
+        return this.pasteLargeText(clipboard);
+    }
+
+    /**
+     * 剪贴板为超大纯文本时，写入临时 txt 文件并作为附件插入，返回 true 表示已处理。
+     * 普通文本返回 false，交由编辑器默认的 super.paste() 直接粘贴。
+     */
+    private boolean pasteLargeText(Clipboard clipboard) {
+        if (clipboard == null) {
+            return false;
+        }
+        String text;
+        try {
+            text = clipboard.getString();
+        } catch (Exception ex) {
+            // 某些平台在非文本格式下读取字符串会抛异常，按普通粘贴处理
+            return false;
+        }
+        if (!LLMAttachmentCache.isLargeText(text)) {
             return false;
         }
         try {
-            List<File> attachments = LLMAttachmentCache.fromClipboardFiles(clipboard);
-            if (attachments.isEmpty()) {
-                return false;
-            }
-            this.addSelectedFiles(attachments);
+            File cached = LLMAttachmentCache.cacheLargeText(text);
+            this.addSelectedFiles(List.of(cached));
             return true;
         } catch (Exception ex) {
-            JulLog.error("cache pasted llm attachment failed", ex);
+            JulLog.error("cache oversized pasted text failed", ex);
             MessageBox.warn(ex.getMessage(), this.getWindow());
+            // 已判定为超大文本，即使缓存失败也阻止原文直接粘贴，避免卡死输入框
             return true;
         }
     }

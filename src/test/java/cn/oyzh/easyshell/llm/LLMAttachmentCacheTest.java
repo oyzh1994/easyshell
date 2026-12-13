@@ -54,4 +54,49 @@ public class LLMAttachmentCacheTest {
         assertArrayEquals(content, Files.readAllBytes(cached.toPath()));
         Files.deleteIfExists(source);
     }
+
+    /**
+     * 校验普通短文本不被判为超大，避免误伤正常粘贴。
+     */
+    @Test
+    public void shortTextIsNotLarge() {
+        assertTrue(!LLMAttachmentCache.isLargeText(null));
+        assertTrue(!LLMAttachmentCache.isLargeText(""));
+        assertTrue(!LLMAttachmentCache.isLargeText("hello world"));
+        // 恰好 3000 字符、200 行都不算超大（超过才算）
+        assertTrue(!LLMAttachmentCache.isLargeText("a".repeat(LLMAttachmentCache.LARGE_TEXT_CHAR_LIMIT)));
+        assertTrue(!LLMAttachmentCache.isLargeText(
+                "x".repeat(LLMAttachmentCache.LARGE_TEXT_LINE_LIMIT - 1) + "\n"));
+    }
+
+    /**
+     * 校验超过行数或字符数阈值都被判为超大。
+     */
+    @Test
+    public void oversizedTextIsDetected() {
+        // 字符数超阈值
+        assertTrue(LLMAttachmentCache.isLargeText("a".repeat(LLMAttachmentCache.LARGE_TEXT_CHAR_LIMIT + 1)));
+        // 行数超阈值（字符数很少）
+        StringBuilder manyLines = new StringBuilder();
+        for (int i = 0; i <= LLMAttachmentCache.LARGE_TEXT_LINE_LIMIT; i++) {
+            manyLines.append("x\n");
+        }
+        assertTrue(LLMAttachmentCache.isLargeText(manyLines.toString()));
+    }
+
+    /**
+     * 校验超大文本以 UTF-8 写入缓存，内容原样保留，文件名固定便于回查。
+     */
+    @Test
+    public void cachesLargeTextAsUtf8File() throws IOException {
+        this.root = Files.createTempDirectory("llm-attachment-cache-text-");
+        String text = "第一行中文\nsecond line\n" + "z".repeat(3200);
+
+        File cached = LLMAttachmentCache.cacheLargeText(this.root, text);
+
+        assertTrue(cached.isFile());
+        assertTrue(cached.toPath().startsWith(this.root));
+        assertEquals("pasted-text.txt", cached.getName());
+        assertEquals(text, Files.readString(cached.toPath(), StandardCharsets.UTF_8));
+    }
 }
