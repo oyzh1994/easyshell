@@ -596,6 +596,30 @@ Windows 盘符路径统一规范化为 `/C:/...`；`ShellExecCommandResolver` �
 该矩阵单独运行即可（68 PASS / 34 SKIP）。反向验证两处精确失败：UI 超时默认 `5→999`（期望=999 实际=5）、
 真服务 CRLF 回读追加 `-X`（期望=QQ0KQgpDLVg= 实际=QQ0KQgpD）；恢复后全绿。本轮未发现产品缺陷。
 
+## DB2 索引方式能力修复与矩阵 (2026-12-13)
+
+用户报告：DB2 表设计页把索引方式从 BTREE 改成 BITMAP/FUNCTION 后回显都是 BTREE。
+这是真 bug——通用 `DBIndexMethodComboBox` 把 DB2 与 Oracle 归为一组给出
+`BTREE/BITMAP/FUNCTION`，但 DB2 LUW 的 `CREATE INDEX` 只支持普通索引与 CLUSTER 聚簇索引
+（块索引 BLOK 由 `ORGANIZE BY DIMENSIONS` 自动生成，无 BITMAP/FUNCTION），
+选后 DDL 生成忽略该值、catalog 重载又映射回 BTREE。
+
+修复（影响面最小，不动通用 fx-db 控件、不影响 Oracle）：
+- `ShellDBIndexBase` 新增可覆写钩子 `methodItems()`（默认 null=沿用控件内置项），
+  `getMethodControl()` 用它重设下拉选项；
+- `Db2Index.methodItems()` 覆写为 `["", "BTREE", "CLUS"]`。
+
+矩阵 `qa/../db2/Db2IndexMethodMatrixTest`（包 `cn.oyzh.easyshell.db2`，5 场景 5 PASS）：
+下拉选项只含 DB2 可创建方式、选 CLUS 模型保留、Oracle 选项未受影响、
+catalog `INDEXTYPE` 映射（REG→BTREE/CLUS→CLUS/BLOK→BLOK）、
+DDL 生成 BTREE 无 CLUSTER / CLUS 带 CLUSTER / 非法类型降级普通索引。
+反向验证：把 `methodItems()` 退回 null（bug 态），`ui.method-options` 精确失败
+`expected:<[, BTREE, CLUS]> but was:<[, BTREE, BITMAP, FUNCTION]>`，恢复全绿。
+注意：本地 fx-db 1.3.8 jar 与 fx-base 源码需同步（曾因缺 `DBClient.databaseNames()` 全量编译失败，
+`mvn -o -pl fx-db -am -DskipTests install` 后恢复）。
+既存腐化测试 `DBIndexUniquePropertyTest` 两例读旧路径 `src/main/java/cn/oyzh/easyshell/fx/db/table/DBIndexMethodComboBox.java`
+（类已迁出）报 NoSuchFileException，与本修复无关。
+
 ## Completion evidence
 
 Report:

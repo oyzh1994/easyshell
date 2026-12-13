@@ -46,6 +46,21 @@ public class Db2Index extends ShellDBIndexBase implements DBIndex, ObjectCopier<
         }
     }
 
+    /**
+     * DB2 LUW 的 CREATE INDEX 只支持普通索引与 CLUSTER 聚簇索引；
+     * 块索引（INDEXTYPE=BLOK）由建表时的 ORGANIZE BY DIMENSIONS 自动生成，
+     * 不能手动 CREATE，也没有 BITMAP/FUNCTION 索引。
+     * 通用 {@link cn.oyzh.fx.db.index.DBIndexMethodComboBox} 却把 DB2 与 Oracle
+     * 归为一组给出 BTREE/BITMAP/FUNCTION，选后 DDL 生成会被忽略、重载又映射回 BTREE。
+     * 这里覆写为可手动创建的真实选项，避免 UI 提供无效选择。
+     *
+     * @return DB2 可创建的索引方式选项
+     */
+    @Override
+    protected java.util.List<String> methodItems() {
+        return java.util.List.of("", "BTREE", "CLUS");
+    }
+
     @Override
     public boolean isInvalid() {
         return StringUtil.isBlank(this.getName()) || CollectionUtil.isEmpty(this.getColumns());

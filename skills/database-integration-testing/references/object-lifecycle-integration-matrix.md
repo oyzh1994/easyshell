@@ -1344,3 +1344,49 @@ tmux regress 的 SIGWINCH 尺寸与 UTF-8 宽字符、主流 shell 提示符形�
 反向验证两处精确失败：UI 超时默认 `5→999`（期望=999 实际=5）、
 真服务 CRLF 回读追加 `-X`（Base64 期望=QQ0KQgpDLVg= 实际=QQ0KQgpD），恢复后全绿。
 本轮未发现产品缺陷。
+
+## §31 DB2 索引方式能力修复与矩阵 (2026-12-13)
+
+用户报告：DB2 表设计页索引方式选 BITMAP/FUNCTION 后回显都是 BTREE。
+
+### 根因
+
+通用 `DBIndexMethodComboBox` 的 `switch(dialect)` 把 `ORACLE, DB2` 归为一组，
+给出 `BTREE/BITMAP/FUNCTION`（`$SwitchMap` 中 DB2→case4）。但 DB2 LUW 的
+`CREATE INDEX` 只支持普通索引与 CLUSTER 聚簇索引；块索引（INDEXTYPE=BLOK）
+由 `ORGANIZE BY DIMENSIONS` 自动生成，无 BITMAP/FUNCTION。用户选 BITMAP/FUNCTION 后：
+DDL 生成 `indexTypePrefix`/`buildCreateIndexSql` 只认 CLUS 把该值忽略→建成普通索引；
+重载时 `Db2Index.type()` 对非 CLUS/BLOK 一律映射 BTREE→回显 BTREE。属能力建模缺失型 bug。
+
+### 修复
+
+- `ShellDBIndexBase.methodItems()` 新增可覆写钩子（默认 null=沿用控件内置项）；
+  `getMethodControl()` 用它 `getItems().clear()` + `addItems()` 重设选项。
+- `Db2Index.methodItems()` 覆写为 `["", "BTREE", "CLUS"]`。
+- 不动通用 fx-db 控件，Oracle/其它方言行为零影响。
+
+### 矩阵
+
+`src/test/java/cn/oyzh/easyshell/db2/Db2IndexMethodMatrixTest`（同包以访问 package-private
+的 `ShellDb2Helper.buildCreateIndexSql`），5 场景 5 PASS / 0 FAIL：
+
+| 场景 | 验证 |
+|---|---|
+| ui.method-options | 下拉恰好 `["", "BTREE", "CLUS"]`，无 BITMAP/FUNCTION |
+| ui.method-binds-model | 选 CLUS 后 `index.getMethod()=CLUS`（真控件 FX 线程驱动） |
+| ui.oracle-unchanged | Oracle 下拉仍含 BITMAP/FUNCTION（反向证明修复仅针对 DB2） |
+| catalog.type-mapping | REG→BTREE / CLUS→CLUS / BLOK→BLOK / CLUSTER→CLUS 且 unique |
+| ddl.create-index-type | BTREE 无 CLUSTER、CLUS 带 CLUSTER、强设 BITMAP 降级普通索引 |
+
+反向验证：把 `Db2Index.methodItems()` 退回 `null`（bug 态）后 `ui.method-options`
+精确失败 `expected:<[, BTREE, CLUS]> but was:<[, BTREE, BITMAP, FUNCTION]>`，
+恢复后 5 PASS 全绿——证明矩阵真实捕获该 bug，非空转。
+
+### 环境注
+
+本地 fx-db 1.3.8 jar 曾落后于 fx-base 源码，致 easyshell 全量编译在
+`AbstractJdbcLLMTools` 的 `DBClient.databaseNames()` 报错（与本修复无关）；
+`mvn -o -pl fx-db -am -DskipTests install`（在 fx-base 工程）后恢复。
+既存腐化测试 `DBIndexUniquePropertyTest` 两例读旧路径
+`src/main/java/cn/oyzh/easyshell/fx/db/table/DBIndexMethodComboBox.java` 报
+NoSuchFileException，类已迁出 easyshell，与本修复无关，未纳入本次回归判定。

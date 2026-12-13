@@ -101,12 +101,30 @@ public abstract class ShellDBIndexBase extends DBIndexBase {
     }
 
     /**
+     * 索引方式下拉的候选选项。
+     * <p>默认返回 {@code null}，表示沿用 {@link DBIndexMethodComboBox} 按方言内置的选项。
+     * 方言的实际索引方式与通用控件枚举不一致时（如 DB2 只有 REG/CLUS/BLOK，
+     * 通用控件却把它和 Oracle 一起给了 BITMAP/FUNCTION），由方言覆写此方法返回真实支持的选项。</p>
+     *
+     * @return 候选选项，null 表示用控件默认
+     */
+    protected List<String> methodItems() {
+        return null;
+    }
+
+    /**
      * 创建方式选择控件
      *
      * @return 方式选择控件
      */
     public DBIndexMethodComboBox getMethodControl() {
-        return ShellDBIndexControlHelper.methodControl(new DBIndexMethodComboBox(this.getDialect()), this);
+        DBIndexMethodComboBox comboBox = new DBIndexMethodComboBox(this.getDialect());
+        List<String> items = this.methodItems();
+        if (items != null) {
+            comboBox.getItems().clear();
+            comboBox.addItems(items);
+        }
+        return ShellDBIndexControlHelper.methodControl(comboBox, this);
     }
 
     /**
