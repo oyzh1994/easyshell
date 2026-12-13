@@ -1,9 +1,8 @@
 package cn.oyzh.easyshell.llm;
 
 import cn.oyzh.common.util.StringUtil;
-import java.util.Locale;
-
 import cn.oyzh.common.util.UUIDUtil;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.plus.util.FXUtil;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ObjectProperty;
@@ -20,6 +19,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
@@ -70,10 +70,10 @@ public class LLMMessage {
     private transient cn.oyzh.easyshell.llm.tool.LLMAskUserRequest askUserRequest;
 
     /** 上下文压缩提示的 i18n key（渲染时按当前语言翻译；见 shell.llm.context.compacting）。 */
-    public static final String CONTEXT_COMPACTING = "shell.llm.context.compacting";
+    public static final String CONTEXT_COMPACTING = ShellI18nHelper.llmContextCompacting();
 
     /** 上下文压缩完成提示的 i18n key（见 shell.llm.context.compacted）。 */
-    public static final String CONTEXT_COMPACTED = "shell.llm.context.compacted";
+    public static final String CONTEXT_COMPACTED = ShellI18nHelper.llmContextCompacted();
 
     /**
      * 系统提示是否应被持久化。压缩进行中是瞬时状态不落库；压缩完成是会话事件，重开仍可见。
