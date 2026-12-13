@@ -1220,14 +1220,14 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
         StringUtil.deleteLast(builder, ",");
         builder.append(")");
+        // DB2 LUW 的 RESTRICT 与 NO ACTION 是不同的规则（catalog 分别为 R / A），
+        // 不能并入默认省略，否则重命名表重建外键后 RESTRICT 会退化为 NO ACTION。
         if (StringUtil.isNotBlank(foreignKey.getDeletePolicy())
-                && !StringUtil.equalsAnyIgnoreCase(
-                foreignKey.getDeletePolicy(), "NO ACTION", "RESTRICT")) {
+                && !StringUtil.equalsIgnoreCase(foreignKey.getDeletePolicy(), "NO ACTION")) {
             builder.append(" ON DELETE ").append(foreignKey.getDeletePolicy());
         }
         if (StringUtil.isNotBlank(foreignKey.getUpdatePolicy())
-                && !StringUtil.equalsAnyIgnoreCase(
-                foreignKey.getUpdatePolicy(), "NO ACTION", "RESTRICT")) {
+                && !StringUtil.equalsIgnoreCase(foreignKey.getUpdatePolicy(), "NO ACTION")) {
             builder.append(" ON UPDATE ").append(foreignKey.getUpdatePolicy());
         }
         return builder.toString();
@@ -1931,6 +1931,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             String sql = """
                     SELECT
                         V.VIEWNAME AS VIEW_NAME,
+                        V.READONLY AS "READONLY",
                         %s,
                         C.REMARKS AS TABLE_COMMENT,
                         NULL AS "DLL"
@@ -1971,7 +1972,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 view.setSchema(schema);
                 view.setComment(tableComment);
                 view.setDefinition(definition);
-                view.setUpdatable(true);
+                // 可更新性以目录 READONLY 为准，full=false（树节点列表加载）也必须读取，
+                // 否则只读视图被误判为可编辑，记录页会错误显示“缺少主键”警告与编辑按钮。
+                String readOnly = StringUtil.blankToDefault(StringUtil.trim(resultSet.getString("READONLY")), "Y");
+                view.setUpdatable(!StringUtil.equalsIgnoreCase("Y", readOnly));
             }
             // 关闭连接和释放资源
             IOUtil.close(resultSet);
@@ -2006,6 +2010,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             String sql = """
                     SELECT
                         V.VIEWNAME AS VIEW_NAME,
+                        V.READONLY AS "READONLY",
                         %s,
                         C.REMARKS AS TABLE_COMMENT,
                         NULL AS "DLL"
@@ -2046,7 +2051,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 view.setName(name);
                 view.setComment(tableComment);
                 view.setDefinition(definition);
-                view.setUpdatable(true);
+                // 可更新性以目录 READONLY 为准，full=false（树节点列表加载）也必须读取，
+                // 否则只读视图被误判为可编辑，记录页会错误显示“缺少主键”警告与编辑按钮。
+                String readOnly = StringUtil.blankToDefault(StringUtil.trim(resultSet.getString("READONLY")), "Y");
+                view.setUpdatable(!StringUtil.equalsIgnoreCase("Y", readOnly));
                 list.add(view);
             }
             // 关闭连接和释放资源

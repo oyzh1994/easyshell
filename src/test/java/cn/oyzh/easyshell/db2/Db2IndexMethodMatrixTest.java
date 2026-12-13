@@ -1,11 +1,18 @@
 package cn.oyzh.easyshell.db2;
 
+import cn.oyzh.easyshell.db2.generator.table.Db2TableAlertSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.table.Db2TableCreateSqlGenerator;
+import cn.oyzh.easyshell.db2.object.Db2Column;
 import cn.oyzh.easyshell.db2.object.Db2Index;
+import cn.oyzh.easyshell.db2.object.Db2Table;
 import cn.oyzh.easyshell.qa.CoverageMatrix;
 import cn.oyzh.easyshell.qa.JavaFxToolkitSupport;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.index.DBIndexMethodComboBox;
+import cn.oyzh.fx.db.index.DBIndexs;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
 import javafx.application.Platform;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
@@ -40,7 +47,8 @@ public class Db2IndexMethodMatrixTest {
 
     private static final String[] SCENARIOS = {
             "ui.method-options", "ui.method-binds-model", "ui.oracle-unchanged",
-            "catalog.type-mapping", "ddl.create-index-type"
+            "catalog.type-mapping", "ddl.create-index-type",
+            "ddl.cluster-suffix-position", "ddl.cluster-alert-path"
     };
 
     @BeforeClass
@@ -120,13 +128,78 @@ public class Db2IndexMethodMatrixTest {
 
             Db2Index clus = idx("IDX_C", "CLUS");
             String clusSql = ShellDb2Helper.buildCreateIndexSql("DEMO", clus);
-            assertTrue("CLUS 生成 CREATE CLUSTER INDEX", clusSql.contains("CREATE CLUSTER INDEX"));
+            assertTrue("CLUS 生成 CREATE INDEX", clusSql.contains("CREATE INDEX"));
+            assertTrue("CLUSTER 位于列列表之后", clusSql.endsWith("(\"A\") CLUSTER"));
+            assertFalse("不得生成非法 CREATE CLUSTER INDEX", clusSql.contains("CREATE CLUSTER INDEX"));
 
             // 即使被强行设为不支持的类型，DDL 也只能降级为普通索引，不能产生非法 DDL
             Db2Index bad = idx("IDX_X", "BITMAP");
             String badSql = ShellDb2Helper.buildCreateIndexSql("DEMO", bad);
             assertTrue("非法类型降级为普通索引", badSql.contains("CREATE INDEX"));
             assertFalse("不得生成 BITMAP 关键字", badSql.toUpperCase().contains("BITMAP"));
+        });
+    }
+
+    /**
+     * 回归用户报告：表设计保存报 SQLCODE=-104，日志是 CREATE CLUSTER INDEX。
+     * DB2 聚簇索引 CLUSTER 必须置于列列表之后；此处覆盖 create 生成器与唯一+聚簇组合。
+     */
+    @Test
+    public void ddlClusterSuffixPosition() {
+        check("DB2", MATRIX, "ddl.cluster-suffix-position", "CLUSTER 置于列列表之后的合法 DDL", () -> {
+            // 建表生成器的聚簇索引：CREATE INDEX ... (cols) CLUSTER
+            String createSql = createTableSqlWithIndex(idx("IDX_CREATE", "CLUS"));
+            assertTrue("create 生成器生成 CREATE INDEX", createSql.contains("CREATE INDEX"));
+            assertTrue("create 生成器 CLUSTER 在列后", createSql.contains("(\"a\") CLUSTER"));
+            assertFalse("create 生成器不得生成 CREATE CLUSTER INDEX",
+                    createSql.contains("CREATE CLUSTER INDEX"));
+
+            // 唯一 + 聚簇组合：CREATE UNIQUE INDEX ... (cols) CLUSTER
+            Db2Index uniqueClus = idx("IDX_UC", "CLUS");
+            uniqueClus.setUnique(true);
+            String uniqueClusSql = createTableSqlWithIndex(uniqueClus);
+            assertTrue("唯一+聚簇生成 CREATE UNIQUE INDEX", uniqueClusSql.contains("CREATE UNIQUE INDEX"));
+            assertTrue("唯一+聚簇 CLUSTER 在列后", uniqueClusSql.contains("(\"a\") CLUSTER"));
+            assertFalse("唯一+聚簇不得生成 CREATE CLUSTER INDEX",
+                    uniqueClusSql.toUpperCase().contains("CREATE CLUSTER"));
+
+            // 普通 BTREE 索引不带 CLUSTER
+            String btreeSql = createTableSqlWithIndex(idx("IDX_BT", "BTREE"));
+            assertFalse("BTREE 不得带 CLUSTER", btreeSql.toUpperCase().contains("CLUSTER"));
+        });
+    }
+
+    /**
+     * 覆盖用户报错的真实路径：alert 生成器（表设计保存 alterTable）。
+     */
+    @Test
+    public void ddlClusterAlertPath() {
+        check("DB2", MATRIX, "ddl.cluster-alert-path", "alterTable 重建聚簇索引不产生 -104", () -> {
+            Db2Table table = new Db2Table();
+            table.setSchema("DEMO");
+            table.setName("t_alert");
+            Db2Column a = new Db2Column("a");
+            a.setType("INTEGER");
+            a.initStatus();
+            a.setCreated(true);
+
+            Db2Index clus = idx("index_alert", "CLUS");
+            clus.setTableName("t_alert");
+            clus.setCreated(true);
+
+            DBTableAlertParam<Db2Table> param = new DBTableAlertParam<>(table);
+            param.setTable(table);
+            param.setSchema("DEMO");
+            param.setColumns(DBColumns.of(java.util.List.of(a)));
+            param.setIndexes(DBIndexs.of(java.util.List.of(clus)));
+            param.setIdentitySupported(true);
+
+            java.util.List<String> sqlList = Db2TableAlertSqlGenerator.generateSql(param);
+            String sql = String.join("\n", sqlList);
+            assertTrue("alert 生成器生成 CREATE INDEX", sql.contains("CREATE INDEX"));
+            assertTrue("alert 生成器 CLUSTER 在列后", sql.contains("(\"a\") CLUSTER"));
+            assertFalse("alert 生成器不得生成 CREATE CLUSTER INDEX（用户 -104 路径）",
+                    sql.contains("CREATE CLUSTER INDEX"));
         });
     }
 
@@ -138,6 +211,24 @@ public class Db2IndexMethodMatrixTest {
         cn.oyzh.fx.db.index.DBIndexColumn col = new cn.oyzh.fx.db.index.DBIndexColumn("A");
         index.setColumns(java.util.List.of(col));
         return index;
+    }
+
+    /** 通过建表生成器构造含单个索引的 DDL（含索引列 a）。 */
+    private static String createTableSqlWithIndex(Db2Index index) {
+        Db2Table table = new Db2Table();
+        table.setSchema("DEMO");
+        table.setName("t_create");
+        Db2Column a = new Db2Column("a");
+        a.setType("INTEGER");
+        a.initStatus();
+        index.setCreated(true);
+        // 建表生成器以参数 columns 对应的列名 wrap，索引列需与列定义同名
+        index.setColumns(java.util.List.of(new cn.oyzh.fx.db.index.DBIndexColumn("a")));
+        DBTableCreateParam<Db2Table> param = new DBTableCreateParam<>(table);
+        param.setTable(table);
+        param.setColumns(DBColumns.of(java.util.List.of(a)));
+        param.setIndexes(DBIndexs.of(java.util.List.of(index)));
+        return String.join("\n", Db2TableCreateSqlGenerator.generateSql(param));
     }
 
     private static <T> T runFx(java.util.concurrent.Callable<T> task) throws Throwable {

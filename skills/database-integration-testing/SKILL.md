@@ -620,6 +620,62 @@ DDL 生成 BTREE 无 CLUSTER / CLUS 带 CLUSTER / 非法类型降级普通索引
 既存腐化测试 `DBIndexUniquePropertyTest` 两例读旧路径 `src/main/java/cn/oyzh/easyshell/fx/db/table/DBIndexMethodComboBox.java`
 （类已迁出）报 NoSuchFileException，与本修复无关。
 
+## DB2 聚簇索引 CLUSTER 关键字位置 bug (2026-12-13)
+
+用户报告：表设计保存报 `SQLCODE=-104, SQLSTATE=42601, SQLERRMC=INDEX;CREATE CLUSTER ;JOIN`，
+日志 SQL 是 `CREATE CLUSTER INDEX "DEMO"."index_1eb3d1" ON "DEMO"."t1" ("a")`。真 bug。
+
+DB2 LUW 的聚簇索引语法是 `CREATE [UNIQUE] INDEX ... (cols) CLUSTER`——CLUSTER 是**列列表之后的
+索引选项**，不是 CREATE 前缀。旧代码在三处把 CLUSTER 当前缀拼出非法的 `CREATE CLUSTER INDEX`：
+`Db2TableCreateSqlGenerator.indexTypePrefix()`（建表）、`Db2TableAlertSqlGenerator.addCreateIndexSql()`
+（表设计保存 alterTable，正是报错路径）、`ShellDb2Helper.buildCreateIndexSql()`（catalog 兜底）。
+真库验证：`CREATE CLUSTER INDEX` 精确报 -104（"unexpected token INDEX following CREATE CLUSTER,
+expected JOIN"），`CREATE INDEX ... (a) CLUSTER` 成功且 catalog `INDEXTYPE=CLUS`，唯一+聚簇组合同样成功
+（但一张表只能有一个 CLUSTER 索引，第二个报 SQL0623N）。
+
+修复：前缀只保留 UNIQUE，新增 `Db2TableCreateSqlGenerator.indexTypeSuffix(DBIndex)` 返回列后的
+`" CLUSTER"`；三个生成点在右括号后追加该后缀。保留旧前缀代码为注释+取代说明。
+
+矩阵：
+- `db2/Db2IndexMethodMatrixTest` 原 `ddl.create-index-type` 断言把错误格式 `CREATE CLUSTER INDEX`
+  固化成正确（测试也是 bug），改为断言 `CREATE INDEX` + 列后 `("A") CLUSTER`；新增
+  `ddl.cluster-suffix-position`（建表生成器：普通/唯一+聚簇、BTREE 不带 CLUSTER）、
+  `ddl.cluster-alert-path`（alterTable 真实报错路径）2 场景，共 7 PASS。
+- 新增 `db2/Db2ClusterIndexDdlLiveTest` 真库 3 场景：`CREATE INDEX ... CLUSTER` 与
+  `CREATE UNIQUE INDEX ... CLUSTER` 经产品 `executeSql` 真库执行成功、catalog 原始
+  `INDEXTYPE=CLUS`，旧 `CREATE CLUSTER INDEX` 精确报 -104。catalog 查询走原始
+  `SYSCAT.INDEXES.INDEXTYPE`，不经 `selectIndexes` 的 `CLUS→CLUSTERED` 映射层（该映射层
+  `Db2Index.type()` 不认 CLUSTERED 会回退 BTREE，是另一既有行为，不在本次修复范围）。
+
+反向验证双重：① 把 `indexTypePrefix` 临时恢复 CLUSTER 前缀，两个 DDL 场景精确 FAIL；
+② 把 `buildCreateIndexSql` 列后 CLUSTER 临时去掉，两个真库场景精确 FAIL；恢复后联合 3 类 0 FAIL。
+
+## DB2 触发器列引用保真调查 (2026-12-13)
+
+用户报告：表设计保存重建触发器报 SQLCODE=-206/SQLERRMC=a2，日志 CREATE body 是
+`insert into "t1"("a2") values('a')`。真库排查结论：**不是产品 bug**。
+证据链：catalog `SYSCAT.TRIGGERS.TEXT` 是 `("a")`（t1 有 a 列、无 a2 列）；
+产品 API 回读 definition 原样含 `("a")`；`copyTrigger`/`buildTriggerDdl`/`triggerHandle`
+全链路不改写列引用；DB2 alert 生成器里列改名只生成 `RENAME COLUMN`，不触碰 trigger body。
+根因是**提交到生成器的 definition 内容本身含 a2**（编辑器里改了跨表列引用，
+但被引用的 t1 表并无 a2 列）。反向验证：真库用 `("a2")` 建触发器精确报 -206 且不落成对象，
+与用户日志一致；用 `("a")` 成功且触发生效。矩阵 `qa/db2/Db2TriggerColumnRefMatrixTest`
+4 场景（catalog 回读/DDL 生成/真库执行/反向 a2 拒绝）4 PASS，反向篡改 sentinel 精确失败。
+
+## DB2 外键 RESTRICT 策略退化修复 (2026-12-13)
+
+用户报告：DB2 表设计把外键删除策略改为 RESTRICT 后回显变 NO ACTION。**是产品 bug**。
+真库探针：`SYSCAT.REFERENCES.DELETERULE` 中 ON DELETE RESTRICT 存 `R`、默认 NO ACTION 存 `A`，
+UPDATERULE 同理，DB2 明确区分两者。根因是三条 DDL 生成路径把 RESTRICT 并入默认 NO ACTION
+一起吞掉、不输出子句，DB2 便按默认建成 NO ACTION、catalog 回读 A、界面回显 NO ACTION。
+修复：`Db2TableCreateSqlGenerator.deletePolicy()/updatePolicy()`（RESTRICT 显式输出、
+只省略 NO ACTION，并补 updatePolicy 接入 foreignKeyHandle）、`Db2TableAlertSqlGenerator.foreignKeyHandle`
+（拼 delete+update）、`ShellDb2Client.buildRenameForeignKeySql`、`ShellDb2Helper.readForeignKeyConstraints`
+（SHOW CREATE 按 catalog 输出全部非默认策略）。矩阵 `db2/Db2ForeignKeyDeletePolicyMatrixTest`
+真库 9 PASS（建表/改表/重命名重建 DDL + catalog 回读 + UI 下拉 + 真库 RESTRICT 拒绝删除行为）。
+反向验证：临时改回吞 RESTRICT 后 ddl.create-restrict/ddl.alert-restrict/live.catalog-roundtrip
+精确失败（真库 expected R but was A），恢复全绿；表设计集成 9 tests、索引矩阵 5 tests 均 0 FAIL。详见参考矩阵 §33。
+
 ## Completion evidence
 
 Report:
