@@ -17,10 +17,10 @@ public class LLMAttachmentTokenTest {
     @Test
     public void wrapsFileNameWithoutVisibleSymbols() {
         String wrapped = LLMAttachmentToken.wrap("a.png");
-        // 边界为零宽字符，GAP 是高亮块外的窄间隔（形成附件间距），用户看到的是图标 + 文件名
-        assertEquals(LLMAttachmentToken.START + LLMAttachmentToken.GAP + LLMAttachmentToken.ICON
+        // 边界为零宽字符，GAP 是高亮块外的窄间隔（形成附件间距），用户看到的是纯文件名
+        assertEquals(LLMAttachmentToken.START + LLMAttachmentToken.GAP
                 + "a.png" + LLMAttachmentToken.GAP + LLMAttachmentToken.END, wrapped);
-        assertEquals(LLMAttachmentToken.GAP + LLMAttachmentToken.ICON + "a.png" + LLMAttachmentToken.GAP, wrapped
+        assertEquals(LLMAttachmentToken.GAP + "a.png" + LLMAttachmentToken.GAP, wrapped
                 .replace(LLMAttachmentToken.START, "")
                 .replace(LLMAttachmentToken.END, ""));
         // 解析出的文件名不含 GAP
@@ -33,9 +33,9 @@ public class LLMAttachmentTokenTest {
         String second = LLMAttachmentToken.wrap("a.png", 2);
         assertNotEquals("同名附件应具有不同的可见序号", first, second);
         // 序号插入扩展名之前，末尾有 GUARD 隔离符与隐藏 id 编码
-        assertEquals(first, LLMAttachmentToken.START + LLMAttachmentToken.GAP + LLMAttachmentToken.ICON + "a-1.png"
+        assertEquals(first, LLMAttachmentToken.START + LLMAttachmentToken.GAP + "a-1.png"
                 + LLMAttachmentToken.GUARD + LLMAttachmentToken.ID + LLMAttachmentToken.GAP + LLMAttachmentToken.END);
-        assertEquals(second, LLMAttachmentToken.START + LLMAttachmentToken.GAP + LLMAttachmentToken.ICON + "a-2.png"
+        assertEquals(second, LLMAttachmentToken.START + LLMAttachmentToken.GAP + "a-2.png"
                 + LLMAttachmentToken.GUARD + LLMAttachmentToken.ID + LLMAttachmentToken.ID
                 + LLMAttachmentToken.GAP + LLMAttachmentToken.END);
 
@@ -45,8 +45,8 @@ public class LLMAttachmentTokenTest {
         assertEquals(1, spans.get(0).id());
         assertEquals("a.png", spans.get(1).name());
         assertEquals(2, spans.get(1).id());
-        // 用户看到的是图标 + 带序号文件名（GAP 为高亮内边距），业务文件名保持纯净
-        assertEquals(LLMAttachmentToken.GAP + LLMAttachmentToken.ICON + "a-1.png"
+        // 用户看到的是带序号文件名（GAP 为高亮内边距），业务文件名保持纯净
+        assertEquals(LLMAttachmentToken.GAP + "a-1.png"
                 + LLMAttachmentToken.GUARD + LLMAttachmentToken.ID + LLMAttachmentToken.GAP, first
                 .replace(LLMAttachmentToken.START, "")
                 .replace(LLMAttachmentToken.END, ""));
@@ -54,7 +54,7 @@ public class LLMAttachmentTokenTest {
 
     @Test
     public void guardStopsDigitFallbackAfterToken() {
-        // 附件后紧跟数字时，GUARD 隔离符应存在，保证图标不被渲染成黑块
+        // 附件后紧跟数字时，GUARD 隔离符应存在，把 id 编码与可见文件名分隔开
         String wrapped = LLMAttachmentToken.wrap("pasted-image.png", 1);
         assertTrue("token 必须含 GUARD 隔离符", wrapped.contains(LLMAttachmentToken.GUARD));
         String withFollowingDigit = wrapped + "2223";
@@ -163,28 +163,11 @@ public class LLMAttachmentTokenTest {
         org.junit.Assert.assertFalse(LLMAttachmentToken.isWellFormed(S + "a" + S + "b" + E));
         // 空文件名（边界紧贴）
         org.junit.Assert.assertFalse(LLMAttachmentToken.isWellFormed(S + E));
-        // 只有图标和间隔，没有真实文件名
+        // 只有间隔、没有真实文件名
         org.junit.Assert.assertFalse(LLMAttachmentToken.isWellFormed(
-                S + LLMAttachmentToken.GAP + LLMAttachmentToken.ICON + LLMAttachmentToken.GAP + E));
+                S + LLMAttachmentToken.GAP + LLMAttachmentToken.GAP + E));
         // 顺序颠倒
         org.junit.Assert.assertFalse(LLMAttachmentToken.isWellFormed(E + "a.png" + S));
     }
 
-    @Test
-    public void iconUsesBmpCharacter() {
-        // 图标必须是 BMP 单字符，避免代码字体缺少 emoji 字形时渲染成方框乱码
-        assertEquals(1, LLMAttachmentToken.ICON.length());
-        assertTrue("图标不能是代理对 emoji", !Character.isSurrogate(LLMAttachmentToken.ICON.charAt(0)));
-    }
-
-    @Test
-    public void parsesLegacyEmojiIconFromPersistedToken() {
-        String legacy = LLMAttachmentToken.START + LLMAttachmentToken.GAP
-                + LLMAttachmentToken.LEGACY_ICON + "old.png"
-                + LLMAttachmentToken.GAP + LLMAttachmentToken.END;
-        List<LLMAttachmentToken.Span> spans = LLMAttachmentToken.parse(legacy);
-        assertEquals(1, spans.size());
-        assertEquals("old.png", spans.getFirst().name());
-        assertTrue(LLMAttachmentToken.isWellFormed(legacy));
-    }
 }

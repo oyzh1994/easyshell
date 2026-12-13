@@ -258,14 +258,11 @@
     -fx-fill: -llm-text;
 }
 
-/* 消息内附件：与输入框一致的文档图标 + 淡蓝高亮文件名，悬停弹缩略图 */
+/* 消息内附件：淡蓝高亮文件名标签，悬停弹缩略图 */
 .llm-bubble-attachment {
     -fx-padding: 2 8 2 8;
     /* 半圆胶囊：圆角取高度一半，与浅蓝高亮背景形成 WorkBuddy 风格标签 */
     -fx-background-radius: 999;
-    -fx-font-size: 14px;
-    /* 图标是 token 文本的一部分，字体由 JavaFX 侧同步为编辑器字体，
-       保证输入区与消息气泡里同一个 ▤ 字形一致；此处不再写死字体族。 */
 }
 
 .llm-bubble-attachment-user,

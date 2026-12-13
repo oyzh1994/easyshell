@@ -118,9 +118,12 @@ public class LLMView extends FXSplitPane {
 
     private static final String TOOL_ACCESS_MODE_TOOLTIP = "llm.toolAccessMode.tooltip";
 
-    /** 附件文本高亮色：浅强调色背景，突出附件文件名 */
-    /** 输入框内附件的柔和灰底高亮：接近 WorkBuddy 的浅灰胶囊，而不是强调蓝 */
-    private static final Color ATTACHMENT_HIGHLIGHT_COLOR = Color.web("#5B8FF9", 0.30);
+    /**
+     * 输入框内附件文件名的柔和蓝底高亮，与消息区 .llm-bubble-attachment 标签同色系。
+     * 去掉图标后附件块只剩文件名，背景需要足够清晰才能与普通正文区分，
+     * 因此不透明度略高于消息区标签的 0.30。
+     */
+    private static final Color ATTACHMENT_HIGHLIGHT_COLOR = Color.web("#5B8FF9", 0.45);
 
     private final LLMListView messageListView = new LLMListView();
 
@@ -508,13 +511,14 @@ public class LLMView extends FXSplitPane {
     private void setupAttachmentHighlight() {
         // 高亮色需等编辑器皮肤/装饰器就绪后再设（initEditor 在控件加入场景时执行）
         this.inputArea.sceneProperty().addListener((observable, oldScene, newScene) -> {
-            if (newScene != null
-                    && this.inputArea.getSyntaxDecorator() instanceof EditorSyntaxDecorator decorator) {
-                decorator.setHighlightColor(ATTACHMENT_HIGHLIGHT_COLOR);
-                // 重新触发一次高亮，使新颜色立即生效
-                String pattern = this.inputArea.getHighlight();
-                this.inputArea.setHighlight(null);
-                this.inputArea.setHighlight(pattern);
+            if (newScene != null) {
+                if (this.inputArea.getSyntaxDecorator() instanceof EditorSyntaxDecorator decorator) {
+                    decorator.setHighlightColor(ATTACHMENT_HIGHLIGHT_COLOR);
+                    // 重新触发一次高亮，使新颜色立即生效
+                    String pattern = this.inputArea.getHighlight();
+                    this.inputArea.setHighlight(null);
+                    this.inputArea.setHighlight(pattern);
+                }
             }
         });
         this.inputArea.setHighlightRegex(true);

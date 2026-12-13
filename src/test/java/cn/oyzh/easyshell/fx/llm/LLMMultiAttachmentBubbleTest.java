@@ -123,8 +123,7 @@ public class LLMMultiAttachmentBubbleTest {
                 childOrder.set(order);
                 // 图片附件应注册悬停预览事件，而非直接显示缩略图
                 for (Node node : chips.get()) {
-                    if ((LLMAttachmentToken.ICON + "shot-1.png")
-                            .equals(((javafx.scene.control.Label) node).getText())) {
+                    if ("shot-1.png".equals(((javafx.scene.control.Label) node).getText())) {
                         imageHasHover.set(node.getOnMouseEntered() != null);
                         inlineWithText.set(bodyText != null
                                 && node.getParent() instanceof javafx.scene.text.TextFlow
@@ -138,8 +137,8 @@ public class LLMMultiAttachmentBubbleTest {
             assertTrue("图片附件应支持悬停预览", imageHasHover.get());
             assertTrue("附件文件名应与正文在同一行内流中", inlineWithText.get());
             assertEquals("正文与附件的原始顺序应保持不变",
-                    List.of("L:" + LLMAttachmentToken.ICON + "shot-1.png", "T:看看",
-                            "L:" + LLMAttachmentToken.ICON + "note-2.txt"), childOrder.get());
+                    List.of("L:shot-1.png", "T:看看",
+                            "L:note-2.txt"), childOrder.get());
         } finally {
             Stage stage = stageRef.get();
             if (stage != null) {

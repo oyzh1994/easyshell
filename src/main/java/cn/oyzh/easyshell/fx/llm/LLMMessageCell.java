@@ -33,7 +33,6 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
 import javafx.stage.Popup;
@@ -390,7 +389,7 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
     }
 
     /**
-     * 创建消息气泡中的附件节点：与输入框一致的文档图标 + 可见序号 + 淡色高亮文件名。
+     * 创建消息气泡中的附件节点：可见序号 + 淡色高亮文件名。
      * 图片悬停弹出缩略图，点击用系统默认程序打开本地文件。
      *
      * @param file 附件文件
@@ -398,7 +397,7 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
      * @param seq  可见序号，大于 0 时显示 "n. " 前缀
      */
     private Node createAttachmentNode(File file, boolean user, int seq) {
-        String text = LLMAttachmentToken.ICON + LLMAttachmentToken.displayName(file.getName(), seq);
+        String text = LLMAttachmentToken.displayName(file.getName(), seq);
         Label name = new Label(text);
         name.getStyleClass().add("llm-bubble-attachment");
         name.getStyleClass().add(user ? "llm-bubble-attachment-user"
@@ -407,13 +406,6 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
         name.setMaxWidth(220);
         name.setTooltip(new Tooltip(file.getAbsolutePath()));
         name.setCursor(Cursor.HAND);
-        // 图标是 token 文本的一部分，输入框用编辑器的完整字体（族+字号+字重）渲染。
-        // 消息气泡必须复用同一个 Font 对象，否则同一 ▤ 字形会因字号/字重差异而“看起来不一致”。
-        // 之前这里用 Font.font(family, 14) 写死字号，编辑器字号一旦不是 14 就会与输入区不符。
-        Font editorFont = this.text.getEditorFont() == null ? this.text.getFont() : this.text.getEditorFont();
-        if (editorFont != null) {
-            name.setFont(editorFont);
-        }
         // 用 MOUSE_PRESSED + getButton 判断，避免 CLICKED 阶段按钮状态或父级事件消费导致漏开。
         name.setOnMousePressed(event -> {
             if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 1) {
