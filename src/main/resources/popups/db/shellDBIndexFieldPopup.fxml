@@ -41,22 +41,22 @@
         </CancelSVGGlyph>
         <AddSVGGlyph onMousePrimaryClicked="#addRow">
             <HBox.margin>
-                <Insets left="15" top="3"/>
+                <Insets left="15" top="5"/>
             </HBox.margin>
         </AddSVGGlyph>
         <DeleteSVGGlyph onMousePrimaryClicked="#deleteRow">
             <HBox.margin>
-                <Insets left="15" top="3"/>
+                <Insets left="15" top="5"/>
             </HBox.margin>
         </DeleteSVGGlyph>
         <MoveUpSVGGlyph onMousePrimaryClicked="#moveUpRow">
             <HBox.margin>
-                <Insets left="15" top="3"/>
+                <Insets left="15" top="5"/>
             </HBox.margin>
         </MoveUpSVGGlyph>
         <MoveDownSVGGlyph onMousePrimaryClicked="#moveDownRow">
             <HBox.margin>
-                <Insets left="15" top="3"/>
+                <Insets left="15" top="5"/>
             </HBox.margin>
         </MoveDownSVGGlyph>
     </FXHBox>

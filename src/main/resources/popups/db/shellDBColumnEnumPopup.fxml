@@ -26,12 +26,12 @@
         </CloseSVGGlyph>
         <AddSVGGlyph  onMousePrimaryClicked="#addRow">
             <HBox.margin>
-                <Insets left="15" top="3"/>
+                <Insets left="15" top="5"/>
             </HBox.margin>
         </AddSVGGlyph>
         <DeleteSVGGlyph  onMousePrimaryClicked="#deleteRow">
             <HBox.margin>
-                <Insets left="15" top="3"/>
+                <Insets left="15" top="5"/>
             </HBox.margin>
         </DeleteSVGGlyph>
     </FXHBox>

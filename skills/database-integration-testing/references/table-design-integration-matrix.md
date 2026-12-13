@@ -85,6 +85,22 @@ column is indexed. After save, reload columns and exercise an insert using defau
 Comments on created columns must be emitted even if the comment was set before the
 column's created flag.
 
+Dameng-specific cross-family type change: with rows present, DM forbids a direct
+`MODIFY` between a high-precision numeric type (`DECIMAL`/`NUMERIC`/`NUMBER`/
+`FLOAT`/`DOUBLE`/`REAL`) and a temporal type (`DATE`/`TIMESTAMP`/`DATETIME`/`TIME`
+with its TZ variants) — `[-6119] Invalid data type`, even when every value in the
+target column is NULL; an empty table succeeds. `CAST(... AS DATE)` is also rejected
+(`[-6120] Type cast is forbidden`). Integer types (`INT`/`BIGINT`/`SMALLINT`) DO
+convert to/from temporal types directly, so the bridge must not be applied to them.
+The product fix emits a two-step `MODIFY col VARCHAR(255)` then `MODIFY col <target>`
+(char↔anything is allowed), gated by `DamengColumn.requiresTemporalTypeBridge()`.
+Cover both directions (DECIMAL→DATE from the user log, DATE→DECIMAL), a sized
+`DECIMAL(22,4)` type name, an integer→DATE no-bridge case, and a value-preserving
+rows-after-alter check. Regression: `DamengTemporalTypeBridgeSqlTest` (preview,
+8 cases) and `DamengTemporalTypeBridgeIntegrationTest` (live client `alertTable`,
+3 cases). Reverse-verify by disabling the bridge: both directions must fail with
+`无效的数据类型` while integer→DATE still passes.
+
 Include generated-column transitions separately:
 
 - normal to generated;
@@ -333,6 +349,18 @@ For DB2, the maintained live matrix is
 | `managesForeignKeysThroughClientEntry` | FK add/modify/delete, invalid child, cascade |
 | `managesTriggerTypesThroughClientEntry` | six timing/event pairs, modify/delete/add, fire all events |
 | `rollsBackFailedTableDesignChange` | late failure and full save rollback |
+
+For Dameng temporal/numeric type changes, the maintained regressions are
+`DamengTemporalTypeBridgeSqlTest` (generator preview) and
+`DamengTemporalTypeBridgeIntegrationTest` (live `alertTable`):
+
+| Method | Coverage |
+| --- | --- |
+| `decimalToDateUsesVarcharBridge` / `numberToTimestampUsesVarcharBridge` | numeric→temporal emits VARCHAR bridge then target, in order |
+| `dateToDecimalUsesVarcharBridge` / `sizedDecimalTypeStillBridges` | reverse direction and sized `DECIMAL(22,4)` |
+| `integerToDateDoesNotBridge` / `numericToNumericDoesNotBridge` / `varcharToDateDoesNotBridge` | no false-positive bridge for natively supported changes |
+| `decimalToDateWithRowsSucceeds` / `dateToDecimalWithRowsSucceeds` | live save with rows present, type read back, row count preserved |
+| `integerToDateStillSucceeds` | live no-bridge case stays green |
 
 Keep this mapping current when adding tests. A matrix item without an automated test
 must be explicitly marked as UI-only or unsupported.
