@@ -391,7 +391,7 @@ public class MongoScriptCollection {
      * 创建索引
      *
      * @param keys 参数
-     * @return 结果字符串
+     * @return 索引名（DDL 无结果集，此处始终返回 null，避免查询页误弹结果 tab）
      */
     public String createIndex(Object keys) {
         return this.createIndex(keys, null);
@@ -427,7 +427,11 @@ public class MongoScriptCollection {
                 opts.expireAfter(Long.parseLong(optMap.get("expireAfterSeconds").toString()), TimeUnit.SECONDS);
             }
         }
-        return this.collection.createIndex(k, opts);
+        this.collection.createIndex(k, opts);
+        // DDL 语句不产生结果集。旧实现直接返回驱动生成的索引名字符串，
+        // 会被 ShellMongoClient.parseResult 的兜底分支包装成单行"结果"记录，
+        // 导致查询页把 createIndex 误判为查询并弹出结果 tab，故不再回传该字符串。
+        return null;
     }
 
     /**

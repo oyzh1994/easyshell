@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.mongo.script;
 
+import cn.oyzh.easyshell.mongo.script.function.MongoScriptBinDataFunction;
 import cn.oyzh.easyshell.mongo.script.function.MongoScriptBinaryFunction;
 import cn.oyzh.easyshell.mongo.script.function.MongoScriptCodeFunction;
 import cn.oyzh.easyshell.mongo.script.function.MongoScriptISODateFunction;
@@ -52,9 +53,15 @@ public class MongoScriptEngine {
         this.bindings = this.engine.getBindings(ScriptContext.ENGINE_SCOPE);
 
         // 注入 MongoDB 特殊类型构造函数
+        MongoScriptInt32Function int32 = new MongoScriptInt32Function();
+        MongoScriptLongFunction longFn = new MongoScriptLongFunction();
         this.engine.put("Code", new MongoScriptCodeFunction());
-        this.engine.put("Long", new MongoScriptLongFunction());
-        this.engine.put("Int32", new MongoScriptInt32Function());
+        this.engine.put("Long", longFn);
+        this.engine.put("Int32", int32);
+        // mongosh 常用别名：NumberInt / NumberLong / BinData / Number
+        this.engine.put("NumberInt", int32);
+        this.engine.put("NumberLong", longFn);
+        this.engine.put("BinData", new MongoScriptBinDataFunction());
         this.engine.put("Binary", new MongoScriptBinaryFunction());
         this.engine.put("ISODate", new MongoScriptISODateFunction());
         this.engine.put("ObjectId", new MongoScriptObjectIdFunction());
@@ -82,7 +89,7 @@ public class MongoScriptEngine {
     public void db(String dbName) {
         // 注入包装后的 db 对象
         MongoDatabase database = this.mongoClient.getDatabase(dbName);
-        this.bindings.put("db", new MongoScriptDatabase(database));
+        this.bindings.put("db", new MongoScriptDatabase(database, this.mongoClient));
         this.engine.put("dbName", dbName);
     }
 

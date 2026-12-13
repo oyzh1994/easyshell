@@ -35,4 +35,4 @@
 
 ## 其他
 - Linux 中文输入 toolkit 前 ImeEnv.install()；打包只留 EasyShell_v*.tar.gz。i18n：easyshell ascii+\uXXXX+LF+%s，base-i18n latin-1+CRLF+{0}，8 语言。Docker 基线 docker/postgresql/init.sql 旧卷不自动重跑。
-- 遗留：base-common:1.0.5 缺 XMLReader 致 11 FXML 测试失败；MongoComplexDataIntegrationTest 7 个无 JavaFX 失败。
+- 遗留：base-common:1.0.5 缺 XMLReader 致 11 FXML 测试失败。注：原记“MongoComplexDataIntegrationTest 7 个无 JavaFX 失败”中两例其实是真 bug（`MongoColumn.copy()` 丢 name/type 致数据页整表空白，2026-12-13 已修复，见当日日志），全类现 25/0/0。

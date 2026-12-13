@@ -79,6 +79,11 @@ public class MongoColumn extends ShellDBColumnBase implements DBColumn, ObjectCo
     @Override
     public void copy(MongoColumn column) {
         if (column != null) {
+            //【已取代】此前仅复制 aliasName，漏掉了 name/type/dbName/tableName 等公共字段：
+            // UI 的 updateColumns 用本方法构建记录表格列，列名丢失后 cellValueFactory 走
+            // getProperty(null) 取不到值，表现为“共 N 条”但整表空白；新增记录的
+            // _idColumn()/getProperty("_id") 也因此为 null。此处与其他方言一致补齐公共字段复制。
+            this.copyColumn(column);
             this.setAliasName(column.getAliasName());
         }
     }
