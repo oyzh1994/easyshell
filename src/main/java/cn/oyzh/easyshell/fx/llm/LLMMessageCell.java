@@ -164,10 +164,14 @@ public final class LLMMessageCell extends ListCell<LLMMessage> {
 
         this.bubbleStack.getStyleClass().add("llm-bubble-stack");
         this.bubbleStack.setFillWidth(true);
+        // 气泡栈铺满整行宽度，消除右侧/左侧留白。用 hgrow 在布局阶段一次性分配宽度，
+        // 不引入 prefWidth 与 cell.width 的反向依赖（避免虚拟列表布局期反复重测导致跳动）。
+        HBox.setHgrow(this.bubbleStack, Priority.ALWAYS);
 
         this.bubble.getStyleClass().add("llm-bubble");
         this.bubble.setFillWidth(true);
-        this.bubble.maxWidthProperty().bind(this.row.widthProperty().multiply(0.78));
+        // 气泡宽度跟随铺满后的栈宽，铺满整个消息组件而非固定比例。
+        this.bubble.maxWidthProperty().bind(this.bubbleStack.widthProperty());
 
         this.text.getStyleClass().add("llm-bubble-text");
         this.text.setWrapText(true);
