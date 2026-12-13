@@ -22,6 +22,7 @@
 
 ## 驱动
 - dev ~/.easyshell_dev/drivers、prod ~/.easyshell/drivers；drivers.json targets 用 serverMin/serverMaxExclusive；协议库 pom compile+spring excludes+libraries 同步（不 provided），JDBC provided；默认只对已装，协议要重启，旧 ZK→zookeeper。
+- mosh 已外置但只外置依赖：`base-mosh`/`ShellMosh*` 代码随包，`drivers.json` id=mosh 绑定 protobuf-java 4.35.1，锚点必须是 `com.google.protobuf.ByteString`（写 `org.mosh4j.*` 会让守卫误判类库可用、不引导安装）；bcprov 因 SSH/RDP/POI/启动常量仍留包内。
 ## QA harness
 - qa/DbDriver+Scenario+CoverageMatrix+ScenarioAssert，PASS/FAIL/SKIP，无静默跳过；H2Driver/SqliteDriver；运行 mvn -o -Dtest=TableDesignMatrixTest test，详见技能文档 §15。
 - 27 场景（原 21 + round-trip-alter/sql-risk-lint/failed-alter-atomicity/schema-diff-exact/shadow-replay/large-data-rebuild）：SchemaSnapshot 结构快照、SchemaDiff 精确差异、DataFingerprint 数据指纹、SqlRiskScanner 规则码 lint；基线 410 PASS/0 FAIL/19 SKIP。

@@ -51,11 +51,31 @@ public class ShellProtocolDriverTest {
     @Test
     public void builtinProtocolsHaveNoDriverDeclaration() {
         ShellProtocolDriverRegistry registry = ShellProtocolDriverRegistry.INSTANCE;
-        // zookeeper 已改为外置驱动：3.4.14 / 3.10.0 两版由 drivers.json 声明
-        for (String protocol : List.of("ssh", "sftp", "vnc", "rdp", "mosh", "x11")) {
+        // zookeeper 与 mosh 已改为外置驱动，由 drivers.json 声明
+        for (String protocol : List.of("ssh", "sftp", "vnc", "rdp", "x11")) {
             Assert.assertTrue(protocol, DriverProtocol.isBundled(protocol));
             Assert.assertNull(protocol, registry.findByProtocol(protocol));
         }
+    }
+
+    /**
+     * Mosh 的实现代码随应用发布，只把独占的 protobuf 类库外置为协议驱动。
+     *
+     * <p>锚点必须是外置 jar 里的类：若写成 org.mosh4j.*，发行包里实现代码本来就在，
+     * 守卫会误判类库可用，用户永远不会被引导安装。</p>
+     */
+    @Test
+    public void moshDeclaresProtobufRuntimeDriver() {
+        Assert.assertFalse(DriverProtocol.isBundled("mosh"));
+        DriverPackage mosh = ShellProtocolDriverRegistry.INSTANCE.findByProtocol("mosh");
+        Assert.assertNotNull(mosh);
+        Assert.assertEquals("mosh", mosh.getId());
+        Assert.assertEquals(List.of("mosh"), mosh.getProtocols());
+        Assert.assertEquals("4.35.1", mosh.getVersion());
+        Assert.assertEquals("com.google.protobuf.ByteString", mosh.getDriverClass());
+        Assert.assertEquals(List.of("com.google.protobuf:protobuf-java:4.35.1"), mosh.getLibraries());
+        // 开发态 protobuf 仍在构建类路径上，不能把本地能跑的连接拦下来
+        Assert.assertTrue(ShellProtocolDriverGuard.classpathAvailable("mosh"));
     }
 
     /**

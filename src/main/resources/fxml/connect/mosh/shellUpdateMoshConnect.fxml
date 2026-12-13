@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.easyshell.fx.driver.ShellDriverProviderPane?>
 <?import cn.oyzh.easyshell.fx.key.ShellKeyComboBox?>
 <?import cn.oyzh.easyshell.fx.ShellOsTypeComboBox?>
 <?import cn.oyzh.easyshell.fx.ssh.ShellSSHAuthTypeComboBox?>
@@ -233,6 +234,9 @@
                     </VBox.margin>
                 </FXTextArea>
             </FXVBox>
+        </FixedTab>
+        <FixedTab text="%shell.driver">
+            <ShellDriverProviderPane protocol="mosh"/>
         </FixedTab>
         <!-- <FixedTab text="%base.background" fx:id="backgroundTab"> -->
         <!--     <FXVBox flexWidth="100%" flexHeight="100%"> -->
