@@ -1174,10 +1174,11 @@ redis-value→WRONG-VALUE，均精确失败；恢复后五类联合 33 tests / 0
 
 | 协议 | 端点 | 场景 | 结果 | 要点 |
 |---|---|---|---|---|
-| S3 | docker-minio / docker-rustfs / 阿里云 OSS / 腾讯云 COS / 华为云 OBS | 原 8 场景 + zero-byte、overwrite、special-name、case-sensitive-keys | 60 PASS / 0 FAIL / 0 SKIP | 无端口 https 探测 443；COS 追加 appId 用 `bucket.getName()`；S3 键区分大小写 |
-| WebDAV | docker Basic / docker Digest / 坚果云 | 原 6 场景 + zero-byte、overwrite、special-name | 27 PASS / 0 FAIL / 0 SKIP | `litmus:put_get/put_get_utf8_segment/copy_overwrite` 思路；路径必须 URI 编码；坚果云拒绝删目录，子项清空后显式提示 |
-| SFTP | docker SSH 127.0.0.1:2222 | 原 8 场景 + zero-byte、overwrite、special-name | 11 PASS / 0 FAIL / 0 SKIP | 无头环境 `setHostKeyConfirmCallback(msg -> true)`；空目录列举为空 |
-| SMB | docker Samba 127.0.0.1:2445 | 原 6 场景 + zero-byte、overwrite、special-name、case-only-rename | 10 PASS / 0 FAIL / 0 SKIP | `getEndOfFile()` 才是实际大小；rename 传 share-root 相对完整路径；仅大小写改名不得产生重复条目；清理前 `closeDelayResources()` |
+| S3 | docker-minio / docker-rustfs / 阿里云 OSS / 腾讯云 COS / 华为云 OBS | 原 8 + zero-byte、overwrite、special-name、case-sensitive-keys、binary-transparent、nested-prefix-tree、dotfile-key | 75 PASS / 0 FAIL / 0 SKIP | 无端口 https 探测 443；COS 追加 appId 用 `bucket.getName()`；S3 键区分大小写；无真实目录，用 key 前缀模拟树 |
+| WebDAV | docker Basic / docker Digest / 坚果云 | 原 6 + zero-byte、overwrite、special-name、binary-transparent、nested-tree、dotfile | 36 PASS / 0 FAIL / 0 SKIP | `litmus:put_get/put_get_utf8_segment/copy_overwrite/copy_coll` 思路；路径必须 URI 编码；坚果云拒绝删目录，子项清空后显式提示 |
+| SFTP | docker SSH 127.0.0.1:2222 | 原 8 + zero-byte、overwrite、special-name、binary-transparent、nested-tree、dotfile | 14 PASS / 0 FAIL / 0 SKIP | 无头环境 `setHostKeyConfirmCallback(msg -> true)`；对标 OpenSSH `regress/sftp.sh` 多 BUFFERSIZE 逐字节比较 |
+| SMB | docker Samba 127.0.0.1:2445 | 原 6 + zero-byte、overwrite、special-name、case-only-rename、binary-transparent、nested-tree、dotfile | 13 PASS / 0 FAIL / 0 SKIP | `getEndOfFile()` 才是实际大小；rename 传 share-root 相对完整路径；仅大小写改名不得产生重复条目；清理前 `closeDelayResources()` |
+| UI 业务 | `FileUiBusinessMatrixTest`（纯逻辑无端点） | ui.connect-protocol、ui.connect-s3-variant、ui.s3-path-parse、ui.s3-region-key、ui.s3-prefix、ui.file-path-util、ui.file-permission-bits、ui.file-size-display、ui.file-hidden、ui.s3-retention-mode | 10 PASS / 0 FAIL / 0 SKIP | 对标 `NoSqlUiBusinessMatrixTest`；测面板背后工具/枚举/DTO，规避 FXML+MessageBox 弹窗 |
 
 经典案例与断言口径：
 
@@ -1190,10 +1191,17 @@ redis-value→WRONG-VALUE，均精确失败；恢复后五类联合 33 tests / 0
 - **大小写**：S3 对象键区分大小写，`CaseKey.TXT` 与 `casekey.txt` 可共存且值不同；
   SMB 默认不区分大小写，仅大小写改名（`CaseOnly.TXT` → `caseonly.txt`）只保留一个条目，
   对应 MS-FSCC `FILE_RENAME_INFORMATION` 与 Samba `CASETABLE` 回归点。
+- **二进制透明**：`binaryPayload()` 覆盖 0x00..0xFF 五轮 + NUL + CR/LF + 0xFF 共 1284 字节，
+  跨 4KB 缓冲区逐字节回读；对标 litmus `put_get` 的 `memcmp`、OpenSSH `sftp.sh`
+  的 `BUFFERSIZE=5/1000/32000/64000`、smbtorture `RW1/RW2/RW3`。
+- **嵌套目录树**：逐层 createDir 后深层文件回读与 lsFile 列举；S3 无真实目录用 key 前缀
+  `nested-prefix-tree`；对标 litmus `copy_coll` 与 smbtorture `DIR1/DIR2`。
+- **点开头文件**：`.hidden-config` 上传回读并出现在 lsFile；OpenSSH regress 对该项
+  明确为缺口（`sftp-cmds.sh` 未测 dotfiles），此处自建补齐。
 
 联合命令：
-`mvn -o -Dtest=S3ProtocolMatrixTest,WebdavProtocolMatrixTest,SftpProtocolMatrixTest,SmbProtocolMatrixTest test`
-= 7 tests / 0 FAIL，矩阵 **108 PASS / 0 FAIL / 0 SKIP**（S3 60、WebDAV 27、SFTP 11、SMB 10）。
+`mvn -o -Dtest=S3ProtocolMatrixTest,WebdavProtocolMatrixTest,SftpProtocolMatrixTest,SmbProtocolMatrixTest,FileUiBusinessMatrixTest test`
+= 17 tests / 0 FAIL，矩阵 **148 PASS / 0 FAIL / 0 SKIP**（S3 75、WebDAV 36、SFTP 14、SMB 13、UI 10）。
 
 本轮产品修复：
 
@@ -1205,9 +1213,10 @@ redis-value→WRONG-VALUE，均精确失败；恢复后五类联合 33 tests / 0
    `new URI(null, null, url, null).toASCIIString()` 编码路径，修复含空格文件名
    被 Sardine 拒绝（`Illegal character in path`）。
 
-反向验证两轮都精确失败：第一轮 WebDAV 回读期望改错、SMB 大小 `+1`；
-第二轮 WebDAV 特殊字符回读期望改错、SMB 大小写改名条目数 `1→2`。
-恢复后联合全绿。
+反向验证三轮都精确失败：第一轮 WebDAV 回读期望改错、SMB 大小 `+1`；
+第二轮 WebDAV 特殊字符回读期望改错、SMB 大小写改名条目数 `1→2`；
+第三轮 UI 权限位整数 `755→999`（期望=999 实际=755）、SMB 二进制大小
+`binary.length+1`（期望=1285 实际=1284）。恢复后联合全绿。
 
 ## §28 非 SQL 经典案例矩阵：业界一致性套件边界用例 (2026-12-13)
 

@@ -28,7 +28,8 @@ public class S3ProtocolMatrixTest {
     private static final String[] SCENARIOS = {
             "conn-metadata", "bucket-lifecycle", "mkdir-list", "put-get-roundtrip",
             "put-stream", "rename", "delete", "unicode-key",
-            "zero-byte", "overwrite", "special-name", "case-sensitive-keys"
+            "zero-byte", "overwrite", "special-name", "case-sensitive-keys",
+            "binary-transparent", "nested-prefix-tree", "dotfile-key"
     };
 
     private static final CoverageMatrix MATRIX = new CoverageMatrix();
@@ -243,6 +244,45 @@ public class S3ProtocolMatrixTest {
                         FileProtocolSupport.readAll(client.getStream(upperRemote, null)));
                 org.junit.Assert.assertArrayEquals("小写键应保留自身内容", lowerPayload,
                         FileProtocolSupport.readAll(client.getStream(lowerRemote, null)));
+            });
+
+            String binaryPath = dir + "/binary.bin";
+            byte[] binary = FileProtocolSupport.binaryPayload();
+            FileProtocolSupport.check(id, MATRIX, "binary-transparent", "全字节 0x00..0xFF/NUL/CRLF 逐字节回读", () -> {
+                try (InputStream input = new ByteArrayInputStream(binary)) {
+                    client.put(input, binaryPath, null);
+                }
+                ShellS3File remote = client.fileInfo(binaryPath);
+                FileProtocolSupport.isTrue(remote != null, "二进制对象 fileInfo 不应为 null");
+                FileProtocolSupport.equals((long) binary.length, remote.getFileSize(), "二进制对象大小应一致");
+                org.junit.Assert.assertArrayEquals("全字节应逐字节一致", binary,
+                        FileProtocolSupport.readAll(client.getStream(remote, null)));
+            });
+
+            String treeRoot = dir + "/tree";
+            FileProtocolSupport.check(id, MATRIX, "nested-prefix-tree", "多层前缀下对象各自独立回读", () -> {
+                String nested = treeRoot + "/a/b/c/nested.bin";
+                byte[] data = FileProtocolSupport.bytes("nested-s3");
+                try (InputStream input = new ByteArrayInputStream(data)) {
+                    client.put(input, nested, null);
+                }
+                ShellS3File remote = client.fileInfo(nested);
+                FileProtocolSupport.isTrue(remote != null, "深层前缀对象 fileInfo 不应为 null");
+                org.junit.Assert.assertArrayEquals("深层前缀对象字节应一致", data,
+                        FileProtocolSupport.readAll(client.getStream(remote, null)));
+                FileProtocolSupport.isTrue(client.exist(treeRoot + "/a/b/c/nested.bin"), "深层前缀对象应存在");
+            });
+
+            String dotPath = dir + "/.hidden-config";
+            byte[] dotPayload = FileProtocolSupport.bytes("dot-file-s3");
+            FileProtocolSupport.check(id, MATRIX, "dotfile-key", "点开头对象键上传回读", () -> {
+                try (InputStream input = new ByteArrayInputStream(dotPayload)) {
+                    client.put(input, dotPath, null);
+                }
+                ShellS3File remote = client.fileInfo(dotPath);
+                FileProtocolSupport.isTrue(remote != null, "点开头对象 fileInfo 不应为 null");
+                org.junit.Assert.assertArrayEquals("点开头对象字节应一致", dotPayload,
+                        FileProtocolSupport.readAll(client.getStream(remote, null)));
             });
         } finally {
             try {

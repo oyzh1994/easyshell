@@ -23,7 +23,8 @@ public class WebdavProtocolMatrixTest {
 
     private static final String[] SCENARIOS = {
             "conn-metadata", "mkdir-list", "put-get-roundtrip", "rename", "delete", "unicode-name",
-            "zero-byte", "overwrite", "special-name"
+            "zero-byte", "overwrite", "special-name",
+            "binary-transparent", "nested-tree", "dotfile"
     };
 
     private static final CoverageMatrix MATRIX = new CoverageMatrix();
@@ -156,6 +157,52 @@ public class WebdavProtocolMatrixTest {
                 FileProtocolSupport.isTrue(remote != null, "特殊字符文件名 fileInfo 不应为 null");
                 org.junit.Assert.assertArrayEquals("特殊字符文件值应一致", specialPayload,
                         FileProtocolSupport.readAll(client.getStream(remote, null)));
+            });
+
+            String binaryPath = root + "/binary.bin";
+            byte[] binary = FileProtocolSupport.binaryPayload();
+            FileProtocolSupport.check(id, MATRIX, "binary-transparent", "全字节 0x00..0xFF/NUL/CRLF 逐字节回读", () -> {
+                try (InputStream input = new ByteArrayInputStream(binary)) {
+                    client.put(input, binaryPath, null);
+                }
+                ShellWebdavFile remote = client.fileInfo(binaryPath);
+                FileProtocolSupport.isTrue(remote != null, "二进制文件 fileInfo 不应为 null");
+                FileProtocolSupport.equals((long) binary.length, remote.getFileSize(), "二进制文件大小应一致");
+                org.junit.Assert.assertArrayEquals("全字节应逐字节一致", binary,
+                        FileProtocolSupport.readAll(client.getStream(remote, null)));
+            });
+
+            String treeRoot = root + "/tree";
+            FileProtocolSupport.check(id, MATRIX, "nested-tree", "多层目录各自列举与文件回读", () -> {
+                client.createDir(treeRoot);
+                client.createDir(treeRoot + "/a");
+                client.createDir(treeRoot + "/a/b");
+                FileProtocolSupport.isTrue(client.exist(treeRoot + "/a/b"), "深层目录应存在");
+                String nested = treeRoot + "/a/b/nested.bin";
+                byte[] data = FileProtocolSupport.bytes("nested-webdav");
+                try (InputStream input = new ByteArrayInputStream(data)) {
+                    client.put(input, nested, null);
+                }
+                ShellWebdavFile remote = client.fileInfo(nested);
+                FileProtocolSupport.isTrue(remote != null, "深层文件 fileInfo 不应为 null");
+                org.junit.Assert.assertArrayEquals("深层文件字节应一致", data,
+                        FileProtocolSupport.readAll(client.getStream(remote, null)));
+                FileProtocolSupport.isTrue(client.lsFile(treeRoot + "/a/b").stream()
+                        .anyMatch(item -> "nested.bin".equals(item.getFileName())), "深层目录列举应含 nested.bin");
+            });
+
+            String dotPath = root + "/.hidden-config";
+            byte[] dotPayload = FileProtocolSupport.bytes("dot-file-webdav");
+            FileProtocolSupport.check(id, MATRIX, "dotfile", "点开头文件回读并出现在列举中", () -> {
+                try (InputStream input = new ByteArrayInputStream(dotPayload)) {
+                    client.put(input, dotPath, null);
+                }
+                ShellWebdavFile remote = client.fileInfo(dotPath);
+                FileProtocolSupport.isTrue(remote != null, "点开头文件 fileInfo 不应为 null");
+                org.junit.Assert.assertArrayEquals("点开头文件字节应一致", dotPayload,
+                        FileProtocolSupport.readAll(client.getStream(remote, null)));
+                FileProtocolSupport.isTrue(client.lsFile(root).stream()
+                        .anyMatch(item -> ".hidden-config".equals(item.getFileName())), "列举应含点开头文件");
             });
         } finally {
             try {

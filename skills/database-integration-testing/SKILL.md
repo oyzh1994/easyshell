@@ -499,10 +499,16 @@ Mongo duplicate-key / NUL 库名的堆栈是**预期异常路径**（E11000 / Il
 `FileProtocolSupport`（连通探测 / `checkThrows` / 显式 SKIP / 字节工具），
 四套 `*ProtocolMatrixTest` 全部走**真实产品 client**，不 mock。
 
-经典案例取自 WebDAV `litmus`（`put_get`、`put_get_utf8_segment`、`copy_overwrite`）、
-`ceph/s3-tests` 与 `minio/mint`（空对象 / 分页 / 大小写键）、
-Samba `smbtorture` 的 `RENAME`/`CASETABLE`，以及 rclone `fstests` 的跨协议
-编码与覆盖用例；按协议语义分别断言，不能把一条期望套到四种协议上。
+经典案例取自 WebDAV `litmus`（`put_get`、`put_get_utf8_segment`、`copy_overwrite`、
+`put_no_parent`、`copy_coll`）、`ceph/s3-tests` 与 `minio/mint`（空对象 / 分页 /
+大小写键 / 长键）、Samba `smbtorture` 的 `RENAME`/`CASETABLE`/`RW`/`DIR`、以及
+rclone `fstests` 的跨协议编码与覆盖用例；按协议语义分别断言，不能把一条期望套到四种协议上。
+OpenSSH `regress/sftp.sh` 的多 BUFFERSIZE 逐字节比较也纳入字节透明案例。
+第三轮再补三类跨协议经典案例：**二进制透明**（`binaryPayload()` 覆盖 0x00..0xFF、
+NUL、CR/LF 共 1284 字节，跨 4KB 缓冲区逐字节回读）、**嵌套目录树**（逐层 createDir
+后深层文件回读与列举，对标 `copy_coll`）、**点开头文件**（OpenSSH regress 明确缺口，自建
+`.hidden-config` 上传回读并出现在 lsFile 中）。S3 用 key 前缀 `nested-prefix-tree`
+代替真实目录；SMB 清理仍须先 `closeDelayResources()`。
 
 - `S3ProtocolMatrixTest`：本地 MinIO + RustFS（标准 S3），以及导出 JSON 中的
   阿里云 OSS / 腾讯云 COS / 华为云 OBS。12 场景：连接元数据、桶生命周期、
@@ -520,9 +526,18 @@ Samba `smbtorture` 的 `RENAME`/`CASETABLE`，以及 rclone `fstests` 的跨协�
   （MS-FSCC/RENAME 语义，对应用例 `smbtorture:CASETABLE`）。清理前先
   `closeDelayResources()`，否则递归删目录报 `STATUS_DIRECTORY_NOT_EMPTY`。
 
-矩阵合计 **108 PASS / 0 FAIL / 0 SKIP**（S3 60、WebDAV 27、SFTP 11、SMB 10），
-联合命令 `mvn -o -Dtest=S3ProtocolMatrixTest,WebdavProtocolMatrixTest,SftpProtocolMatrixTest,SmbProtocolMatrixTest test`
-= 7 tests / 0 FAIL。坚果云拒绝删除目录（空目录也 403），测试子项清空后显式提示。
+- `FileUiBusinessMatrixTest`：对标 `NoSqlUiBusinessMatrixTest`，测四个文件协议 UI
+  面板背后真实调用、但无需弹窗即可无头驱动的逻辑，10 场景：连接面板的
+  `ShellConnect` 协议判定与 S3 五变体（显式 `s3Type` 与 host 后缀两条推断路径）、
+  S3 文件页 `ShellS3Path` 路径拆解与 `ShellS3Util` region/key/prefix 解析、
+  文件列表的 `ShellFileUtil` 路径工具与 rwx/八进制/整数权限位互转、
+  `ShellS3File.getFileSizeDisplay`（目录/当前项显示 `-`）与隐藏文件判定、
+  `ShellS3RetentionMode` 下拉索引映射。纯逻辑，不依赖真服务。
+
+矩阵合计 **148 PASS / 0 FAIL / 0 SKIP**（S3 75、WebDAV 36、SFTP 14、SMB 13、
+UI 10），联合命令
+`mvn -o -Dtest=S3ProtocolMatrixTest,WebdavProtocolMatrixTest,SftpProtocolMatrixTest,SmbProtocolMatrixTest,FileUiBusinessMatrixTest test`
+= 17 tests / 0 FAIL。坚果云拒绝删除目录（空目录也 403），测试子项清空后显式提示。
 
 本轮修复的真实产品缺陷：
 
@@ -536,10 +551,12 @@ Samba `smbtorture` 的 `RENAME`/`CASETABLE`，以及 rclone `fstests` 的跨协�
    `new URI(null, null, url, null).toASCIIString()` 做路径编码，保留 `/`
    与合法子定界符，避免重复编码已有 `%XX`。
 
-反向验证两轮都精确失败：第一轮篡改 WebDAV 回读 `payload` 与 SMB 大小
+反向验证三轮都精确失败：第一轮篡改 WebDAV 回读 `payload` 与 SMB 大小
 `payload.length + 1`；第二轮篡改 WebDAV 特殊字符回读期望与 SMB 大小写改名
-条目数 `1 → 2`。恢复后联合全绿。
-文件协议当前无独立终端 pane / handler，矩阵直接覆盖真实 client API，不伪造终端冒烟。
+条目数 `1 → 2`；第三轮篡改 UI 权限位整数 `755 → 999`（报期望=999 实际=755）与
+SMB 二进制大小 `binary.length + 1`（报期望=1285 实际=1284）。恢复后联合全绿。
+文件协议当前无独立终端 pane / handler，矩阵直接覆盖真实 client API，不伪造终端冒烟；
+UI 层测面板背后可无头驱动的工具/枚举/DTO，规避 FXML+MessageBox 弹窗。
 
 ## Completion evidence
 

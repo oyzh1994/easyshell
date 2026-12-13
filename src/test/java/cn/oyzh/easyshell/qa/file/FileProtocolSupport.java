@@ -113,6 +113,26 @@ public final class FileProtocolSupport {
     }
 
     /**
+     * 二进制透明测试负载：覆盖 0x00..0xFF 全字节、NUL、CR/LF，重复多轮跨越 4KB 缓冲区。
+     * 对标 litmus put_get 的逐字节比较、OpenSSH regress sftp.sh 的多种 BUFFERSIZE、
+     * smbtorture RW 家族的随机偏移读写。
+     */
+    public static byte[] binaryPayload() {
+        byte[] data = new byte[256 * 5 + 4];
+        int pos = 0;
+        for (int round = 0; round < 5; round++) {
+            for (int b = 0; b < 256; b++) {
+                data[pos++] = (byte) b;
+            }
+        }
+        data[pos++] = 0x00;
+        data[pos++] = 0x0D;
+        data[pos++] = 0x0A;
+        data[pos] = (byte) 0xFF;
+        return data;
+    }
+
+    /**
      * 从 host:port / http(s)://host:port/path 提取 host:port 用于连通探测。
      */
     public static String hostPort(String endpoint) {
