@@ -266,7 +266,12 @@ only through direct JDBC. Treat a skipped live test as unverified.
    usable, then retry with a valid definition. Catalog text alone is not proof.
    For sequence parameter edits, also follow §16: assert both catalog read-back and a
    real `NEXTVAL` probe for min/max/current/increment/cache/cycle/order, reject invalid
-   combinations before DDL, and keep capability gaps as explicit SKIPs.
+   combinations before DDL, and keep capability gaps as explicit SKIPs. For Dameng
+   sequence transport/dump, never replay `DBMS_METADATA.GET_DDL('SEQUENCE', ...)`
+   verbatim: normalize conflicting `MINVALUE`/`MAXVALUE` against `START WITH` before
+   execution, leave `START WITH` and all other options unchanged, and prove it with a
+   live create plus first `NEXTVAL` probe because version tolerance of `START == MIN`
+   varies.
 8. For H2/SQLite and other file-based dialects, run the same live assertions against a
    temporary database file: the behaviour must not be inferred from another dialect. See
    the file-database section of

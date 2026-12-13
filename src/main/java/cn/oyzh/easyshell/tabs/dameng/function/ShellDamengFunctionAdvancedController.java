@@ -26,9 +26,6 @@ public class ShellDamengFunctionAdvancedController implements ShellDBRoutineAdva
     private FXCheckBox parallelEnable;
 
     @FXML
-    private FXCheckBox aggregate;
-
-    @FXML
     private FXCheckBox pipelined;
 
     @FXML
@@ -50,9 +47,6 @@ public class ShellDamengFunctionAdvancedController implements ShellDBRoutineAdva
             if (characteristic.replace("_", "").contains("PARALLELENABLE")) {
                 this.parallelEnable.setSelected(true);
             }
-            if (characteristic.contains("AGGREGATE")) {
-                this.aggregate.setSelected(true);
-            }
             if (characteristic.contains("PIPELINED")) {
                 this.pipelined.setSelected(true);
             }
@@ -70,9 +64,6 @@ public class ShellDamengFunctionAdvancedController implements ShellDBRoutineAdva
         StringBuilder c = new StringBuilder();
         if (this.parallelEnable.isSelected()) {
             c.append(",PARALLEL_ENABLE");
-        }
-        if (this.aggregate.isSelected()) {
-            c.append(",AGGREGATE");
         }
         if (this.pipelined.isSelected()) {
             c.append(",PIPELINED");
@@ -95,7 +86,6 @@ public class ShellDamengFunctionAdvancedController implements ShellDBRoutineAdva
     public void bindChanged(DBStatusListener listener) {
         DBStatusListenerManager.bindListener(this.securityType, listener);
         DBStatusListenerManager.bindListener(this.parallelEnable, listener);
-        DBStatusListenerManager.bindListener(this.aggregate, listener);
         DBStatusListenerManager.bindListener(this.pipelined, listener);
         DBStatusListenerManager.bindListener(this.deterministic, listener);
         DBStatusListenerManager.bindListener(this.resultCache, listener);
@@ -105,7 +95,6 @@ public class ShellDamengFunctionAdvancedController implements ShellDBRoutineAdva
     public void unbindChanged(DBStatusListener listener) {
         DBStatusListenerManager.unbindListener(this.securityType, listener);
         DBStatusListenerManager.unbindListener(this.parallelEnable, listener);
-        DBStatusListenerManager.unbindListener(this.aggregate, listener);
         DBStatusListenerManager.unbindListener(this.pipelined, listener);
         DBStatusListenerManager.unbindListener(this.deterministic, listener);
         DBStatusListenerManager.unbindListener(this.resultCache, listener);

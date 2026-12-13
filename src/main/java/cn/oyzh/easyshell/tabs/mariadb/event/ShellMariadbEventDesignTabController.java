@@ -263,6 +263,16 @@ public class ShellMariadbEventDesignTabController extends RichTabController {
         StageManager.showMask(this.getWindow(), this::doInit);
     }
 
+    /** 重命名后按新名称原地重载（不走遮罩、不重复绑定监听）。 */
+    public void reloadRenamed(String newName) {
+        if (this.event == null) {
+            return;
+        }
+        this.event.setName(newName);
+        this.newData = false;
+        this.initInfo();
+    }
+
     /**
      * 执行初始化
      */

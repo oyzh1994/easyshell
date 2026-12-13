@@ -11,6 +11,7 @@ import cn.oyzh.easyshell.dameng.object.DamengRecordPrimaryKey;
 import cn.oyzh.easyshell.dameng.object.DamengTable;
 import cn.oyzh.fx.db.data.handler.DataHandler;
 
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -22,6 +23,7 @@ import java.util.Map;
 import java.util.PriorityQueue;
 import java.util.Queue;
 import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -573,9 +575,12 @@ private ShellDamengUtil() {
 
         // 查询外键，构建依赖图：子表 -> 父表（子表依赖父表）
         // 查询有外键的表名称
-        // 注意 selectForeignKeyTables(database, schema)：达梦是模式级方言，database 传 null，
-        // schema 必须落在第二个参数；传反会导致 WHERE OWNER = NULL 恒为空、跳过拓扑排序，
-        // 子表排在父表前，运行转储 SQL 时建子表因「被引用表不存在」失败。
+        // 修复：selectForeignKeyTables 签名为 (database, schema)，达梦实现只消费第二个参数 schema
+        //（connection(null, schema) + setString(1, schema)）。旧调用把 schema 传给 database、schema 传 null，
+        // 导致按 OWNER = NULL 查不到任何外键表，fTables 恒空、拓扑排序失效，转储文件退回原始字典序，
+        // 子表（如 object_test/orders）先于父表（如 t1/users）建表，运行转储 SQL 时报「被引用表不存在」。
+        // 与 sortTablesByCallback、DB2/PG/SQLServer 同路径保持一致：库名传 null、模式名传第二个参数。
+        // List<String> fTables = dbClient.selectForeignKeyTables(tables.getFirst().getSchema(), null);
         List<String> fTables = dbClient.selectForeignKeyTables(null, tables.getFirst().getSchema());
         for (DamengTable table : tables) {
             if (!fTables.contains(table.getName())) {
@@ -707,6 +712,98 @@ private ShellDamengUtil() {
      * @param schema 模式名（不带引号，大小写需与 DDL 中完全一致，例如 a）
      * @return 处理后的 SQL
      */
+    /**
+     * 归一化达梦序列 CREATE DDL，使边界与当前值一致，避免导入/传输时报
+     * {@code -3605 MINVALUE 不能大于当前值/MAXVALUE不能小于当前值}。
+     *
+     * <p>达梦用内部已发放值校验 MIN/MAX，而 DBMS_METADATA.GET_DDL 回读的
+     * {@code START WITH} 是定义初值；当序列被 ALTER CURRENT VALUE、CYCLE 回绕或
+     * CACHE 预取后，初值可能落在 {@code [MINVALUE, MAXVALUE]} 之外或与边界相等，
+     * 原样回放即失败（与达梦 dexp/dimp 已知问题同类）。本方法只调整冲突的边界：
+     * START WITH 小于等于 MINVALUE 时把 MINVALUE 降到 START WITH - 1，大于等于
+     * MAXVALUE 时把 MAXVALUE 升到 START WITH + 1，保证严格间隔；其余选项
+     * （CYCLE/CACHE/ORDER/INCREMENT 等）原样保留。无 START WITH 或无法解析关键数字
+     * 时原样返回，交由数据库给出原始错误。</p>
+     *
+     * @param ddl 原始 CREATE SEQUENCE SQL
+     * @return 边界与当前值一致的 SQL
+     */
+    public static String normalizeSequenceCreateDdl(String ddl) {
+        if (StringUtil.isEmpty(ddl)) {
+            return ddl;
+        }
+        String startWith = readSequenceOption(ddl, "(?i)\\bSTART\\s+WITH\\s+(-?\\d+)");
+        if (startWith == null) {
+            return ddl;
+        }
+        BigInteger start;
+        try {
+            start = new BigInteger(startWith);
+        } catch (NumberFormatException ex) {
+            return ddl;
+        }
+        String result = ddl;
+        String minValue = readSequenceOption(result, "(?i)\\bMINVALUE\\s+(-?\\d+)");
+        if (minValue != null) {
+            BigInteger min = parseSequenceBounds(minValue);
+            if (min != null && start.compareTo(min) <= 0) {
+                result = replaceSequenceOption(result, "(?i)(\\bMINVALUE\\s+)(-?\\d+)",
+                        start.subtract(BigInteger.ONE).toString());
+            }
+        }
+        String maxValue = readSequenceOption(result, "(?i)\\bMAXVALUE\\s+(-?\\d+)");
+        if (maxValue != null) {
+            BigInteger max = parseSequenceBounds(maxValue);
+            if (max != null && start.compareTo(max) >= 0) {
+                result = replaceSequenceOption(result, "(?i)(\\bMAXVALUE\\s+)(-?\\d+)",
+                        start.add(BigInteger.ONE).toString());
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 读取序列 DDL 中某个数值选项的值
+     *
+     * @param ddl     DDL
+     * @param pattern 匹配模式（第一个捕获组为数值）
+     * @return 数值文本，未匹配返回 null
+     */
+    private static String readSequenceOption(String ddl, String pattern) {
+        Matcher matcher = Pattern.compile(pattern).matcher(ddl);
+        return matcher.find() ? matcher.group(1) : null;
+    }
+
+    /**
+     * 安全解析序列边界数字
+     *
+     * @param value 数值文本
+     * @return BigInteger，无法解析返回 null
+     */
+    private static BigInteger parseSequenceBounds(String value) {
+        try {
+            return new BigInteger(value);
+        } catch (NumberFormatException ex) {
+            return null;
+        }
+    }
+
+    /**
+     * 替换序列 DDL 中某个数值选项的值，保留选项关键字与空白
+     *
+     * @param ddl         DDL
+     * @param pattern     匹配模式（第一组为关键字、第二组为数值）
+     * @param replacement 新数值
+     * @return 替换后的 DDL
+     */
+    private static String replaceSequenceOption(String ddl, String pattern, String replacement) {
+        Matcher matcher = Pattern.compile(pattern).matcher(ddl);
+        if (!matcher.find()) {
+            return ddl;
+        }
+        return ddl.substring(0, matcher.start(2)) + replacement + ddl.substring(matcher.end(2));
+    }
+
     public static String removeSchema(String sql, String schema) {
         if (StringUtil.isEmpty(sql) || StringUtil.isEmpty(schema)) {
             return sql;

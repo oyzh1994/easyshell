@@ -73,6 +73,17 @@ public class ShellH2FunctionDesignTabController extends RichTabController {
         StageManager.showMask(this.getWindow(), this::initInfo);
     }
 
+    /** 重命名后按新名称原地重载：H2 方言按 originalName 查询，需同步更新。 */
+    public void reloadRenamed(String newName) {
+        if (this.function == null) {
+            return;
+        }
+        this.function.setName(newName);
+        this.originalName = newName;
+        this.newData = false;
+        this.initInfo();
+    }
+
     /**
      * 初始化信息
      */

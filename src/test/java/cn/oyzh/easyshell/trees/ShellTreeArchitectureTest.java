@@ -645,6 +645,20 @@ public class ShellTreeArchitectureTest {
         }
         // 防止文件改名后守卫静默失效
         assertEquals("方言作用域节点数量不符", 8, checked);
+
+        // 模式型方言表节点导出/转储必须按 dataScope 定位：库名或空 scope 会让导出向导要求重新选库
+        for (String file : List.of(
+                "src/main/java/cn/oyzh/easyshell/trees/dameng/table/ShellDamengTableTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/trees/oracle/table/ShellOracleTableTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/trees/db2/table/ShellDb2TableTreeItem.java")) {
+            String source = stripComments(Files.readString(Path.of(file)));
+            assertTrue(file + " 表节点转储应按 dataScope 定位",
+                    source.contains("dumpData(this.client(), this.dataScope()"));
+            assertTrue(file + " 表节点导出应按 dataScope 定位",
+                    source.contains("exportData(this.client(), this.dataScope()"));
+            assertFalse(file + " 表节点不得再用 dbName 作为数据 scope",
+                    source.contains("Data(this.client(), this.dbName()"));
+        }
     }
 
     /**

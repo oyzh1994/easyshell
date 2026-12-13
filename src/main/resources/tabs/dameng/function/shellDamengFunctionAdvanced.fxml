@@ -34,11 +34,6 @@
                     <Insets left="10" top="12"/>
                 </HBox.margin>
             </FXCheckBox>
-            <FXCheckBox fx:id="aggregate" text="AGGREGATE">
-                <HBox.margin>
-                    <Insets left="10" top="12"/>
-                </HBox.margin>
-            </FXCheckBox>
             <FXCheckBox fx:id="pipelined" text="PIPELINED">
                 <HBox.margin>
                     <Insets left="10" top="12"/>

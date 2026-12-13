@@ -163,6 +163,23 @@ public class ShellDBFunctionDesignTabController extends RichTabController {
         StageManager.showMask(this.getWindow(), this::doInit);
     }
 
+    /**
+     * 重命名后原地重载：按新名称更新共享对象并重新加载信息。
+     * <p>
+     * 不走遮罩、不重复绑定监听，仅重新执行信息加载。树节点与本页共享同一对象，
+     * 因此先按新名更新对象，定义查询才能命中重命名后的对象。
+     *
+     * @param newName 重命名后的新名称
+     */
+    public void reloadRenamed(String newName) {
+        if (this.function == null) {
+            return;
+        }
+        this.function.setName(newName);
+        this.newData = false;
+        this.initInfo();
+    }
+
     private void doInit() {
         this.initDefinitionEditor();
         this.initAdvancedPane();

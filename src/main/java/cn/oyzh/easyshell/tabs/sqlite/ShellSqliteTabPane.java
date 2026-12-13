@@ -689,10 +689,11 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, 
             tab.closeTab();
             this.openTableRecord(event.getNewTableName());
         }
-        // 设计页以旧名打开，重命名后必须关闭，避免残留旧对象状态
+        // 设计页原地刷新为新名，保持与 tree 选中项一致
         ShellDBTableDesignTab designTab = this.getTableDesignTab(event.tableName());
         if (designTab != null) {
-            designTab.closeTab();
+            // 旧实现关闭设计页会造成 tree 与 tab 内容错开；改为原地刷新
+            designTab.reloadRenamed(event.getNewTableName());
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellSqliteQueryUtil.refreshTables(this.getClient());
@@ -804,10 +805,11 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, 
             tab.closeTab();
             this.openViewRecord(event.getNewViewName());
         }
-        // 设计页以旧名打开，重命名后必须关闭，避免残留旧对象状态
+        // 设计页原地刷新为新名，保持与 tree 选中项一致
         ShellDBViewDesignTab designTab = this.getViewDesignTab(event.viewName());
         if (designTab != null) {
-            designTab.closeTab();
+            // 旧实现关闭设计页会造成 tree 与 tab 内容错开；改为原地刷新
+            designTab.reloadRenamed(event.getNewViewName());
         }
         // 缓存刷新统一由对象变更事件（onObjectChanged）处理
         // ShellSqliteQueryUtil.refreshViews(this.getClient());
@@ -912,7 +914,8 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, 
         try {
             ShellDBTriggerDesignTab tab = this.getTriggerDesignTab(event.getTarget(), event.triggerName());
             if (tab != null) {
-                tab.closeTab();
+                // 旧实现关闭 tab 会造成 tree 与 tab 内容错开；改为原地刷新
+                tab.reloadRenamed(event.newTriggerName());
             }
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -1001,7 +1004,9 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, 
         try {
             ShellDBIndexDesignTab tab = this.getIndexDesignTab(event.getTarget(), event.indexName());
             if (tab != null) {
-                tab.closeTab();
+                // 旧实现直接关闭 tab，导致 tree 选中项与 tab 内容错开；改为原地刷新
+                // tab.closeTab();
+                tab.reloadRenamed(event.newIndexName());
             }
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -1116,7 +1121,8 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener, 
         }
         ShellSqliteFunctionDesignTab tab = this.getFunctionDesignTab(event.functionName());
         if (tab != null) {
-            tab.closeTab();
+            // 旧实现关闭 tab 会造成 tree 与 tab 内容错开；改为原地刷新
+            tab.reloadRenamed(event.getNewFunctionName());
         }
     }
 

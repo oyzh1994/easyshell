@@ -110,6 +110,17 @@ public class ShellDBTypeDesignTab extends RichTab {
         this.flush();
     }
 
+    /**
+     * 重命名后原地刷新当前设计页（不关闭 tab），保持位置与选中态。
+     *
+     * @param newName 重命名后的新名称
+     */
+    public void reloadRenamed(String newName) {
+        this.controller().reloadRenamed(newName);
+        // 刷新标题为新名称
+        this.flush();
+    }
+
     @Override
     public ShellDBTypeDesignTabController controller() {
         return (ShellDBTypeDesignTabController) super.controller();

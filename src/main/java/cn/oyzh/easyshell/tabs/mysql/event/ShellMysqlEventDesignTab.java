@@ -84,6 +84,12 @@ public class ShellMysqlEventDesignTab extends ShellMysqlBaseTab {
         this.flush();
     }
 
+    /** 重命名后原地刷新（不关闭 tab），保持位置与选中态。 */
+    public void reloadRenamed(String newName) {
+        this.controller().reloadRenamed(newName);
+        this.flush();
+    }
+
     @Override
     public ShellMysqlEventDesignTabController controller() {
         return (ShellMysqlEventDesignTabController) super.controller();

@@ -58,6 +58,12 @@ public class ShellH2FunctionDesignTab extends ShellH2BaseTab {
         this.flush();
     }
 
+    /** 重命名后原地刷新（不关闭 tab）。 */
+    public void reloadRenamed(String newName) {
+        this.controller().reloadRenamed(newName);
+        this.flush();
+    }
+
     /**
      * 获取function名称
      *

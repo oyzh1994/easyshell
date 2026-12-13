@@ -171,12 +171,16 @@ public class ShellDb2TableTreeItem extends ShellDBTableTreeItem<ShellDBTableTree
 
     @Override
     public void dump() {
-        ShellDb2ViewFactory.dumpData(this.client(), this.dbName(), this.tableName(), 2);
+        // 旧实现：ShellDb2ViewFactory.dumpData(this.client(), this.dbName(), this.tableName(), 2);
+        // DB2 数据工作流按模式名定位对象，库名对数据页面无效，统一改由 dataScope() 解析
+        ShellDb2ViewFactory.dumpData(this.client(), this.dataScope(), this.tableName(), 2);
     }
 
     @Override
     public void export() {
-        ShellDb2ViewFactory.exportData(this.client(), this.dbName(), this.tableName());
+        // 旧实现：ShellDb2ViewFactory.exportData(this.client(), this.dbName(), this.tableName());
+        // 旧实现传库名与数据页面按模式定位不一致，改用 dataScope() 预选所属模式
+        ShellDb2ViewFactory.exportData(this.client(), this.dataScope(), this.tableName());
     }
 
     // 旧实现：已由父类 ShellDBTableTreeItem 统一实现（作用域由 DBClient#applyScope 折算），原文注释保留待清理。
