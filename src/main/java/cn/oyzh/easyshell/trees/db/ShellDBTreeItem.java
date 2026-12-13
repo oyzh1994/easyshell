@@ -1074,7 +1074,19 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case H2 -> {
                 H2ForeignKey item = (H2ForeignKey) foreignKey;
                 item.setColumnList(columns);
-                item.setDbClient((cn.oyzh.easyshell.h2.ShellH2Client) this.client());
+                cn.oyzh.easyshell.h2.ShellH2Client h2Client =
+                        (cn.oyzh.easyshell.h2.ShellH2Client) this.client();
+                item.setDbClient(h2Client);
+                // H2 外键的“引用库/模式”列在设计页隐藏，新增外键必须按当前表所在模式定作用域，
+                // 否则引用表下拉固定查询连接默认模式（PUBLIC），非默认模式下的父表全部不可见。
+                String schema = this.schema();
+                if (StringUtil.isBlank(schema)) {
+                    schema = h2Client.schema();
+                }
+                item.setDbName(schema);
+                if (StringUtil.isBlank(item.explicitReferencedSchema())) {
+                    item.setReferencedDatabase(schema);
+                }
             }
             case SQLITE -> {
                 SQLiteForeignKey item = (SQLiteForeignKey) foreignKey;

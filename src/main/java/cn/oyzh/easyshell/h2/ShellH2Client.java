@@ -1968,6 +1968,11 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         String canonical = this.canonicalObjectName(schema, tableName);
         for (H2ForeignKey foreignKey : H2ColumnDefinitionParser.foreignKeys(this.showCreate(schema, canonical))) {
             foreignKey.setDbName(schema);
+            // SHOW CREATE 中未写模式的引用表（历史 DDL 都是这种形式）按当前表所在模式解释；
+            // 已写模式的跨模式外键保留解析结果，不能被覆盖。
+            if (StringUtil.isBlank(foreignKey.explicitReferencedSchema())) {
+                foreignKey.setReferencedDatabase(schema);
+            }
             foreignKey.setTableName(canonical);
             foreignKeys.add(foreignKey);
         }
