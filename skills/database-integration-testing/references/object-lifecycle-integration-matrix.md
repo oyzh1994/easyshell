@@ -1510,3 +1510,47 @@ live.catalog-roundtrip / live.noaction-roundtrip。真库场景验证 catalog �
 `catalog DELETERULE 应为 R expected:<[R]> but was:<[A]>`；独立的 rename/ui/noaction/cascade
 场景仍 PASS。恢复后 9 PASS 全绿。定向回归：`Db2TableDesignClientIntegrationTest` 9 tests / 0 FAIL、
 `Db2IndexMethodMatrixTest` 5 tests / 0 FAIL。未提交。
+
+## §34 DB2 视图可更新性误判与无主键警告矩阵 (2026-12-13)
+
+用户报告：db2-docker 下打开 V_EMP_DEPT 记录页， EMP_ID 明明来自有主键的 EMP 表，
+工具栏却显示"缺少主键"警告（红三角），并暴露编辑按钮。
+
+### 真库事实：是产品 bug
+
+`SYSCAT.VIEWS.READONLY`：V_EMP_DEPT=`Y`（只读，VIEWDEP 依赖 EMP+DEPT 两张基表），
+v1=`N`（可更新，依赖单表 COMPLEX_TYPES）。EMP 表主键是 EMP_ID（KEYCOLUSE TYPE=P）。
+关联视图无法用单一基表主键精确定位记录，DB2 判定其只读，产品不应显示无主键警告：
+`ShellRecordUtil.shouldWarnMissingPrimaryKey(editable, columns)` 的设计本意就是只读目标不告警。
+
+### 根因与修复
+
+`ShellDb2Client.selectView`（1974 行附近）与 `selectViews`（2049 行附近）在
+`entry.isFull()=false` 分支无条件 `view.setUpdatable(true)`。而视图树节点列表走
+`ShellDBViewsTreeItem.selectItems() → selectViewsSimple()` → `selectViews(full=false)`，
+事件 `ShellDBViewOpenEvent.data()` 直接是该树节点对象，记录页 `ShellRecordTargets.of(item)`
+取其 `isUpdatable()` → editable=true → `missPrimaryKey` 误报。对比：达梦/PG 的 SQL 直接查
+READONLY 列，full=false 也正确；MySQL 视图补主键仅覆盖单表投影（`MysqlViewPrimaryKeyLiveTest`）。
+
+| 文件 | 修复 |
+|---|---|
+| `ShellDb2Client.selectView` | SELECT 增 `V.READONLY AS "READONLY"`，结果里 `blankToDefault(trim(readOnly),"Y")` 设 updatable，去掉无条件 true |
+| `ShellDb2Client.selectViews` | 同上，列表加载也读取真实 READONLY |
+
+full=true 的 `getViewReadOnly` 二次核对保留。修复后只读视图 editable=false，
+`doReload()` 里警告与编辑按钮都不显示；单表可更新视图仍 editable=true 并由
+`initViewDerivedMetadata` 补回基表主键，不告警。
+
+### 矩阵 `db2/Db2ViewUpdatableMatrixTest`（真库 6 PASS）
+
+场景：catalog-readonly（真值基准）、readonly-join-updatable（核心修复点，full=false 只读视图不可编辑）、
+readonly-join-no-warning、simple-view-updatable（反向对照，防止过度修复）、simple-view-pk（补主键不告警）、
+updatable-no-pk-warns（可更新无主键仍告警，证明警告逻辑未被破坏）。
+夹具：既有 V_EMP_DEPT/v1 + 独立 `QA_DB2_VU_T`/`QA_DB2_VU_NOPK`（可更新无主键视图），测试后清理。
+
+### 反向验证
+
+把 `selectViews` 的 `setUpdatable(!equalsIgnoreCase("Y", readOnly))` 临时改回 `setUpdatable(true)`：
+`readonly-join-updatable` 精确失败（`READONLY='Y' 的关联视图不应可编辑`），其余场景仍 PASS，
+恢复后 6 PASS 全绿。定向回归 25 tests / 0 FAIL（含 ShellDBRecordFxmlTest、H2RecordUiSmokeTest、
+Db2TriggerColumnRefMatrixTest、Db2IndexMethodMatrixTest）。未提交。

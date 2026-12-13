@@ -676,6 +676,24 @@ UPDATERULE 同理，DB2 明确区分两者。根因是三条 DDL 生成路径把
 反向验证：临时改回吞 RESTRICT 后 ddl.create-restrict/ddl.alert-restrict/live.catalog-roundtrip
 精确失败（真库 expected R but was A），恢复全绿；表设计集成 9 tests、索引矩阵 5 tests 均 0 FAIL。详见参考矩阵 §33。
 
+## DB2 视图可更新性误判与无主键警告 (2026-12-13)
+
+用户报告：db2-docker 下 V_EMP_DEPT 记录页错误显示“缺少主键”警告。**是产品 bug**。
+真库事实：V_EMP_DEPT 是 EMP JOIN DEPT 关联视图、`SYSCAT.VIEWS.READONLY='Y'`（只读）；
+EMP 表虽有主键 EMP_ID，但关联视图无法确定单一基表主键，不能据此补主键。
+根因：`ShellDb2Client.selectView/selectViews` 在 `entry.isFull()=false` 分支无条件
+`view.setUpdatable(true)`，而视图树节点列表恰好走 `selectViewsSimple → selectViews(full=false)`，
+于是只读视图被判为可编辑；统一记录页 `ShellDBRecordTabController.doReload()` 的
+`missPrimaryKey` = `ShellRecordUtil.shouldWarnMissingPrimaryKey(editable, columns)` 因 editable=true 误报。
+对比：达梦/PG 的 SQL 直接查 READONLY 列，full=false 也正确；MySQL 视图列补主键只限单表投影。
+修复：两个方法的 SELECT 增加 `V.READONLY AS "READONLY"`，在遍历结果时用
+`blankToDefault(trim(readOnly),"Y")` 判断并设置 updatable，full 与否一致，去掉无条件 true；
+full=true 的 `getViewReadOnly` 二次核对保留。只读视图随后 editable=false，警告与编辑按钮都不显示。
+矩阵 `db2/Db2ViewUpdatableMatrixTest` 真库 6 PASS：catalog READONLY 真值、full=false 下只读关联视图
+不可编辑、单表可更新视图仍可编辑、单表视图补回基表主键不告警、只读视图不告警、可更新无主键视图仍告警。
+反向验证：把 `selectViews` 改回无条件 `setUpdatable(true)` 后 readonly-join-updatable 精确失败
+（“READONLY='Y' 的关联视图不应可编辑”），恢复全绿；定向回归 25 tests / 0 FAIL。详见参考矩阵 §34。
+
 ## Completion evidence
 
 Report:
