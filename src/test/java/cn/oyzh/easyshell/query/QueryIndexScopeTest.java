@@ -141,12 +141,16 @@ public class QueryIndexScopeTest {
         String targets = this.source("src/main/java/cn/oyzh/easyshell/db/query/ShellQueryTargets.java");
         assertTrue("查询目标缺少索引作用域设置", targets.contains(".index(() -> ShellPostgresqlQueryUtil.useScope("));
         assertTrue("查询目标缺少索引作用域设置", targets.contains(".index(() -> ShellSqlServerQueryUtil.useScope("));
-        assertTrue("编辑器补全作用域未使用补全索引作用域", targets.contains("editor.setScopeName(this.indexScope);"));
+        // 旧断言由 e60599dc9 的 bindCompletion 取代，原文注释保留待清理
+        // assertTrue("编辑器补全作用域未使用补全索引作用域", targets.contains("editor.setScopeName(this.indexScope);"));
+        assertTrue("编辑器补全作用域未使用补全索引作用域",
+                targets.contains("editor.bindCompletion(this);")
+                        && editor.contains("this.scopeName = target.indexScope();"));
         assertTrue("PostgreSQL 补全作用域与索引作用域不一致",
                 targets.contains(".indexScope(PostgresqlDataAdapter.scopeName(item.dbName(), item.schema()))"));
         assertTrue("SqlServer 补全作用域与索引作用域不一致",
                 targets.contains(".indexScope(SqlServerDataAdapter.scopeName(item.dbName(), item.schema()))"));
-        assertTrue("H2 查询目标缺少索引激活", targets.contains(".index(() -> ShellH2QueryUtil.activateIndex(item.client()))"));
+        assertTrue("H2 查询目标缺少索引激活", targets.contains(".index(() -> ShellH2QueryUtil.activateIndex(root.client()))"));
         assertTrue("SQLite 查询目标缺少索引激活", targets.contains(".index(() -> ShellSqliteQueryUtil.activateIndex(item.client()))"));
         assertEquals("9 个方言都应等待索引就绪", 9, this.count(targets, ".indexReady(indexReady("));
     }

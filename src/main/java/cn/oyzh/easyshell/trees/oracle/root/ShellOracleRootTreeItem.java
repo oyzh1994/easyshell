@@ -90,11 +90,7 @@ public class ShellOracleRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
         this.expend();
         this.doFilter();
         this.doSort();
-    }
-
-    @Override
-    public void reloadChild() {
-        this.loadChild();
+        super.loadChild();
     }
 
     @Override

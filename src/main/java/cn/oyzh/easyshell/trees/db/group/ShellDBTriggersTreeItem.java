@@ -153,13 +153,6 @@ public class ShellDBTriggersTreeItem extends RichTreeItem<ShellDBTriggersTreeIte
                 && StringUtil.equalsIgnoreCase(trigger1.getTableName(), trigger2.getTableName());
     }
 
-    @Override
-    public void reloadChild() {
-        this.clearChild();
-        this.setLoaded(false);
-        this.loadChild();
-    }
-
     /**
      * 获取触发器数量
      * <p>

@@ -313,7 +313,7 @@ public class ShellDBSequenceDesignTabController extends RichTabController {
                 this.target.getSequenceTypeChild().addSequence(created);
                 this.initDBListener();
             } else {
-                this.target.alertSequence(temp);
+                this.target.alertSequence(temp, this.sequence);
             }
             this.unsaved = false;
             this.newData = false;

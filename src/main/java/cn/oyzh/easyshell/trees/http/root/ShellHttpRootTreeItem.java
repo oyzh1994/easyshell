@@ -46,13 +46,7 @@ public class ShellHttpRootTreeItem extends ShellHttpTreeItem<ShellHttpRootTreeIt
         items.add(environments);
         items.add(new ShellHttpSettingsTreeItem(this.getTreeView()));
         this.setChild(items);
-        this.setLoaded(true);
         this.setExpanded(true);
-    }
-
-    @Override
-    public void reloadChild() {
-        this.clearChild();
-        this.loadChild();
+        super.loadChild();
     }
 }

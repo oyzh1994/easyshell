@@ -11,7 +11,6 @@ import cn.oyzh.easyshell.trees.db.scope.ShellDBScopeTarget;
 import cn.oyzh.easyshell.trees.db.value.ShellDBSequenceTreeItemValue;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBClient;
-import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.sequence.DBSequence;
 import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -154,12 +153,13 @@ public class ShellDBSequenceTreeItem<C extends ShellBaseClient & DBClient>
     /**
      * 是否展示信息菜单
      * <p>
-     * H2 的序列没有可展示的 DDL 定义，其余支持序列的方言均展示。
+     * 各支持序列的方言均展示信息页；DDL 由 {@link DBClient#showCreateSequence(DBSequence)}
+     * 统一提供，H2 现可通过生成器重建建序列语句，不再特殊关闭。
      *
      * @return 结果
      */
     protected boolean infoSupported() {
-        return this.getDialect() != DBDialect.H2;
+        return true;
     }
 
     /**
@@ -290,13 +290,6 @@ public class ShellDBSequenceTreeItem<C extends ShellBaseClient & DBClient>
         this.open();
     }
 
-    @Override
-    public void reloadChild() {
-        this.clearChild();
-        this.setLoaded(false);
-        this.loadChild();
-    }
-
     /**
      * 加载序列信息
      *
@@ -308,8 +301,12 @@ public class ShellDBSequenceTreeItem<C extends ShellBaseClient & DBClient>
         if (sequence == null) {
             return null;
         }
+        // H2 的序列元数据不直接返回 DDL，统一通过 DBClient 契约按对象重建。
+        String createDefinition = StringUtil.isBlank(sequence.getCreateDefinition())
+                ? this.client().showCreateSequence(sequence)
+                : sequence.getCreateDefinition();
         ShellInfoSequence data = ShellInfoSequence.of(this.getDialect(), sequence.getName())
-                .createDefinition(sequence.getCreateDefinition());
+                .createDefinition(createDefinition);
         if (sequence.getMinVal() != null) {
             data.minVal(sequence.getMinVal() + "");
         }

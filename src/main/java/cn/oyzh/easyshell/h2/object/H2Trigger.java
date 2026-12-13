@@ -39,6 +39,9 @@ public class H2Trigger extends ShellDBTriggerBase implements DBTrigger, ObjectCo
     private static final Pattern AS_SOURCE = Pattern.compile(
             "(?is)\\bAS\\s+((?:U&)?'(?:[^']|'')*')");
 
+    private static final Pattern DOLLAR_SOURCE = Pattern.compile(
+            "(?is)\\bAS\\s+\\$([A-Za-z_0-9]*)\\$(.*?)\\$\\1\\$");
+
     private static final Pattern JAVA_SQL = Pattern.compile(
             "(?is)statement\\.execute\\((\"(?:\\\\.|[^\"])*\")\\)");
 
@@ -137,6 +140,10 @@ public class H2Trigger extends ShellDBTriggerBase implements DBTrigger, ObjectCo
      * @return 结果字符串
      */
     private static String triggerSqlBody(String createSql) {
+        Matcher dollarMatcher = DOLLAR_SOURCE.matcher(createSql);
+        if (dollarMatcher.find()) {
+            return dollarMatcher.group(2).trim();
+        }
         Matcher sourceMatcher = AS_SOURCE.matcher(createSql);
         if (!sourceMatcher.find()) {
             return null;
@@ -155,7 +162,11 @@ public class H2Trigger extends ShellDBTriggerBase implements DBTrigger, ObjectCo
             statements.add(decodeJavaString(
                     javaLiteral.substring(1, javaLiteral.length() - 1)) + ";");
         }
-        return statements.isEmpty() ? null : String.join(System.lineSeparator(), statements);
+        if (!statements.isEmpty()) {
+            return String.join(System.lineSeparator(), statements);
+        }
+        // init.sql 风格的 Java 源码触发器直接回显源码，不能再包一层 statement.execute。
+        return isJavaSource(source) ? source.trim() : null;
     }
 
     /**
@@ -285,6 +296,25 @@ public class H2Trigger extends ShellDBTriggerBase implements DBTrigger, ObjectCo
         }
         trigger.commitCurrentData();
         return trigger;
+    }
+
+    /**
+     * 判断定义是否仍为 Java 源码形态（而不是已还原的纯 SQL 主体）。
+     *
+     * @param definition 触发器定义
+     * @return 是否为 Java 源码
+     */
+    public static boolean isJavaSource(String definition) {
+        if (StringUtil.isBlank(definition)) {
+            return false;
+        }
+        String value = definition.trim();
+        if (CALL_CLASS.matcher(value).find() || AS_SOURCE.matcher(value).find()) {
+            return true;
+        }
+        return value.contains("org.h2.api.Trigger")
+                || value.contains("java.sql.")
+                || JAVA_SQL.matcher(value).find();
     }
 
     /**

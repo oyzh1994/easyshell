@@ -598,8 +598,21 @@ public interface ShellDBScopeTarget<C extends ShellBaseClient & DBClient> {
      * @param <S>      序列类型
      */
     default <S extends DBSequence> void alertSequence(S sequence) {
+        this.alertSequence(sequence, null);
+    }
+
+    /**
+     * 修改序列，并把原始对象通过 DBClient 参数传递给方言生成器。
+     *
+     * @param sequence 序列对象
+     * @param original 原始序列，可为空
+     * @param <S>      序列类型
+     */
+    @SuppressWarnings("unchecked")
+    default <S extends DBSequence> void alertSequence(S sequence, DBSequence original) {
         DBSequenceAlertParam<S> param = new DBSequenceAlertParam<>(this.dbName(), this.schema());
         param.setSequence(sequence);
+        param.setOriginalSequence((S) original);
         this.applyScope(param);
         this.client().alertSequence(param);
         // 结构变更后统一发布变更事件，供已打开页面刷新序列缓存

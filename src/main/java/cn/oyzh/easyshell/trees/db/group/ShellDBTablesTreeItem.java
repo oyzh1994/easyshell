@@ -199,13 +199,6 @@ public class ShellDBTablesTreeItem<C extends ShellBaseClient & DBClient>
         children.addAll(addList);
     }
 
-    @Override
-    public void reloadChild() {
-        this.clearChild();
-        this.setLoaded(false);
-        this.loadChild();
-    }
-
     /**
      * 刷新数量展示
      * <p>

@@ -152,13 +152,6 @@ public class ShellDBTypesTreeItem extends RichTreeItem<ShellDBTypesTreeItemValue
         return StringUtil.equalsIgnoreCase(type1.getName(), type2.getName());
     }
 
-    @Override
-    public void reloadChild() {
-        this.clearChild();
-        this.setLoaded(false);
-        this.loadChild();
-    }
-
     /**
      * 获取类型数量
      * <p>

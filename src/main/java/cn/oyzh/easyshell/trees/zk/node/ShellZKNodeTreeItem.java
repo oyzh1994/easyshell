@@ -295,14 +295,14 @@ public class ShellZKNodeTreeItem extends ShellZKTreeItem<ShellZKNodeTreeItemValu
 
     @Override
     public void loadChild() {
-        if (!this.isLoading()) {
+        if (!this.isLoading() && !this.isLoaded()) {
             Task task = TaskBuilder.newBuilder()
                     .onStart(() -> {
                         CostUtil.record();
                         this.loadChild(false);
                         CostUtil.printCost();
                     })
-                    .onFinish(()->{
+                    .onFinish(() -> {
                         this.expend();
                         this.doFilter();
                         this.doSort();
@@ -608,7 +608,7 @@ public class ShellZKNodeTreeItem extends ShellZKTreeItem<ShellZKNodeTreeItemValu
                     this.loadChild(true, 0);
                     CostUtil.printCost();
                 })
-                .onFinish(()->{
+                .onFinish(() -> {
                     this.expend();
                     this.doFilter();
                     this.doSort();
@@ -847,7 +847,7 @@ public class ShellZKNodeTreeItem extends ShellZKTreeItem<ShellZKNodeTreeItemValu
         if (!this.isWaiting() || !this.isLoading()) {
             try {
                 this.refreshNode();
-                this.loadChild();
+                super.reloadChild();
             } catch (Exception ex) {
                 MessageBox.exception(ex, this.getWindow());
             }

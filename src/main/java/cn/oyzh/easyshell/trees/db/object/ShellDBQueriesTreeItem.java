@@ -142,10 +142,9 @@ public class ShellDBQueriesTreeItem<C extends ShellBaseClient & DBClient>
 
     @Override
     public void reloadChild() {
+        // 父类统一负责 clearChild()+loadChild()，查询数量缓存必须在这里一并失效。
         this.clearQuerySize();
-        this.clearChild();
-        this.setLoaded(false);
-        this.loadChild();
+        super.reloadChild();
     }
 
     @Override

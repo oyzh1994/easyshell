@@ -4,6 +4,8 @@ import cn.oyzh.easyshell.dameng.generator.procedure.DamengProcedureAlertSqlGener
 import cn.oyzh.easyshell.dameng.generator.procedure.DamengProcedureCreateSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.procedure.Db2ProcedureAlertSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.procedure.Db2ProcedureCreateSqlGenerator;
+import cn.oyzh.easyshell.h2.generator.procedure.H2ProcedureAlertSqlGenerator;
+import cn.oyzh.easyshell.h2.generator.procedure.H2ProcedureCreateSqlGenerator;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.mariadb.generator.procedure.MariadbProcedureAlertSqlGenerator;
 import cn.oyzh.easyshell.mariadb.generator.procedure.MariadbProcedureCreateSqlGenerator;
@@ -17,6 +19,7 @@ import cn.oyzh.easyshell.sqlserver.generator.procedure.SqlServerProcedureAlertSq
 import cn.oyzh.easyshell.sqlserver.generator.procedure.SqlServerProcedureCreateSqlGenerator;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.param.DBProcedureAlertParam;
 import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 import cn.oyzh.fx.db.param.DBProcedureSelectParam;
@@ -157,6 +160,7 @@ public interface ShellProcedureTarget<C extends ShellBaseClient & DBClient> exte
             case SQLSERVER -> SqlServerProcedureCreateSqlGenerator.generateSqlSingle(param);
             case DB2 -> Db2ProcedureCreateSqlGenerator.generateSqlSingle(param);
             case DAMENG -> DamengProcedureCreateSqlGenerator.generateSqlSingle(param);
+            case H2 -> H2ProcedureCreateSqlGenerator.generateSqlSingle(param);
             default -> throw new UnsupportedOperationException("Procedure create preview is not supported by " + this.getDialect());
         };
     }
@@ -176,6 +180,7 @@ public interface ShellProcedureTarget<C extends ShellBaseClient & DBClient> exte
             case SQLSERVER -> SqlServerProcedureAlertSqlGenerator.generateSqlSingle(param);
             case DB2 -> Db2ProcedureAlertSqlGenerator.generateSqlSingle(param);
             case DAMENG -> DamengProcedureAlertSqlGenerator.generateSqlSingle(param);
+            case H2 -> H2ProcedureAlertSqlGenerator.generateSqlSingle(param);
             default -> throw new UnsupportedOperationException("Procedure alert preview is not supported by " + this.getDialect());
         };
     }

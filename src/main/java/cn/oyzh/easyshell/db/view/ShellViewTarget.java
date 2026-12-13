@@ -212,7 +212,9 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             case SQLSERVER -> SqlServerViewCreateSqlGenerator.generateSqlSingle(param);
             case DB2 -> Db2ViewCreateSqlGenerator.generateSqlSingle(param);
             case DAMENG -> DamengViewCreateSqlGenerator.generateSqlSingle(param);
-            case H2 -> H2ViewCreateSqlGenerator.generateSqlSingle(param);
+            // 旧实现走严格生成入口，空定义预览会抛 IllegalArgumentException，原文注释保留待清理
+            // case H2 -> H2ViewCreateSqlGenerator.generateSqlSingle(param);
+            case H2 -> H2ViewCreateSqlGenerator.createViewPreview(param);
             case SQLITE -> SQLiteViewCreateSqlGenerator.generateSqlSingle(param);
             default -> throw new UnsupportedOperationException("View create preview is not supported by " + this.getDialect());
         };
@@ -233,7 +235,9 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             case SQLSERVER -> SqlServerViewAlertSqlGenerator.generateSqlSingle(param);
             case DB2 -> Db2ViewAlertSqlGenerator.generateSqlSingle(param);
             case DAMENG -> DamengViewAlertSqlGenerator.generateSqlSingle(param);
-            case H2 -> H2ViewAlertSqlGenerator.generateSqlSingle(param);
+            // 旧实现走严格生成入口，空定义预览会抛 IllegalArgumentException，原文注释保留待清理
+            // case H2 -> H2ViewAlertSqlGenerator.generateSqlSingle(param);
+            case H2 -> H2ViewAlertSqlGenerator.alertViewPreview(param);
             case SQLITE -> SQLiteViewAlertSqlGenerator.generateSqlSingle(param);
             default -> throw new UnsupportedOperationException("View alert preview is not supported by " + this.getDialect());
         };

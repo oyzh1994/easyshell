@@ -1,18 +1,25 @@
 package cn.oyzh.easyshell.trees.h2.function;
 
-import cn.oyzh.easyshell.h2.ShellH2Client;
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.easyshell.h2.ShellH2Client;
+import cn.oyzh.easyshell.h2.generator.routine.H2RoutineSqlGenerator;
+import cn.oyzh.easyshell.h2.object.H2Routine;
 import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionsTreeItem;
 import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.fx.db.param.DBRenameParam;
 import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.fx.db.util.DBUtil;
-import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;
-import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
+import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.fx.db.param.DBRenameParam;
+import javafx.scene.control.MenuItem;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * H2 函数/过程节点。
@@ -63,9 +70,57 @@ public class ShellH2RoutineTreeItem extends ShellDBFunctionTreeItem<ShellH2Clien
         return this.scopeItem();
     }
 
+    /**
+     * H2 的函数与过程共用节点，但信息页和 DDL 可按实际类型重建，
+     * 因此与其余方言一样展示信息菜单。
+     */
     @Override
     protected boolean infoSupported() {
-        return false;
+        return true;
+    }
+
+    /**
+     * 查看函数或过程信息
+     * <p>
+     * 共用节点不能沿用父类写死的函数信息页，按分组类型切换到对应的信息窗口。
+     */
+    @Override
+    public void showInfo() {
+        if (this.isProcedure()) {
+            ShellInfoViewFactory.procedureInfo(this::loadFunctionInfo);
+        } else {
+            ShellInfoViewFactory.functionInfo(this::loadFunctionInfo);
+        }
+    }
+
+    /**
+     * 获取函数或过程右键菜单
+     * <p>
+     * H2 的函数与过程虽共用节点类，右键菜单必须按分组类型给出正确的设计/重命名/
+     * 删除/克隆文案，并补上与其它方言一致的信息入口。
+     *
+     * @return 菜单列表
+     */
+    @Override
+    public List<MenuItem> getMenuItems() {
+        List<MenuItem> items = new ArrayList<>();
+        if (this.isProcedure()) {
+            items.add(MenuItemHelper.designProcedure(this::design));
+            items.add(MenuItemHelper.renameProcedure(this::rename));
+            items.add(MenuItemHelper.deleteProcedure(this::delete));
+            items.add(MenuItemHelper.separator());
+            items.add(MenuItemHelper.cloneProcedure(this::cloneObject));
+            items.add(MenuItemHelper.procedureInfo(this::showInfo));
+        } else {
+            items.add(MenuItemHelper.designFunction(this::design));
+            items.add(MenuItemHelper.renameFunction(this::rename));
+            items.add(MenuItemHelper.deleteFunction(this::delete));
+            items.add(MenuItemHelper.separator());
+            items.add(MenuItemHelper.cloneFunction(this::cloneObject));
+            items.add(MenuItemHelper.functionInfo(this::showInfo));
+        }
+        this.appendMenuItems(items);
+        return items;
     }
 
     // 旧实现：已由父类 ShellDBFunctionTreeItem#open/#design 统一为模板方法，原文注释保留待清理
@@ -145,15 +200,27 @@ public class ShellH2RoutineTreeItem extends ShellDBFunctionTreeItem<ShellH2Clien
     }
 
     /**
-     * 加载函数信息
+     * 加载函数或过程信息
      * <p>
-     * H2 例程节点不支持信息页（{@link #infoSupported()} 返回 false），故返回 null。
+     * 通过 DBClient 契约回读例程，定义直接取自元数据，DDL 由 H2 的 ALIAS 生成器重建；
+     * 函数与过程共用同一模型，因此信息数据可共用同一加载逻辑。
      *
-     * @return 函数信息
+     * @return 函数或过程信息
      */
     @Override
     protected ShellInfoDefinition loadFunctionInfo() {
-        return null;
+        String name = this.routineName();
+        if (StringUtil.isBlank(name)) {
+            return null;
+        }
+        H2Routine routine = this.client().selectRoutine(this.dbName(), this.schema(), name);
+        if (routine == null) {
+            return null;
+        }
+        String ddl = H2RoutineSqlGenerator.create(routine) + ";";
+        return ShellInfoDefinition.of(this.getDialect(), routine.getName())
+                .definition(routine.getDefinition())
+                .createDefinition(ddl);
     }
 
 }

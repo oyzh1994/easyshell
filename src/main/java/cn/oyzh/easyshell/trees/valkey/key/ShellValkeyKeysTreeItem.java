@@ -235,7 +235,7 @@ public class ShellValkeyKeysTreeItem extends ShellValkeyTreeItem<ShellValkeyKeys
 
     @Override
     public void loadChild() {
-        if (!this.isLoading()) {
+        if (!this.isLoading() && !this.isLoaded()) {
             Task task = TaskBuilder.newBuilder()
                     .onSuccess(this::refresh)
                     .onError(ex -> MessageBox.exception(ex, this.getWindow()))
@@ -403,12 +403,6 @@ public class ShellValkeyKeysTreeItem extends ShellValkeyTreeItem<ShellValkeyKeys
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
         }
-    }
-
-    @Override
-    public void reloadChild() {
-        this.clearChild();
-        this.loadChild();
     }
 
     /**

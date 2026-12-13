@@ -544,14 +544,17 @@ public class ShellH2ArchitectureTest {
                 "addFunction", DBFunction.class));
         assertNotNull(ShellH2RoutinesTreeItem.class.getMethod(
                 "addProcedure", H2Routine.class));
-        assertNotNull(cn.oyzh.easyshell.tabs.h2.ShellH2TabPane.class.getMethod(
-                "openFunctionDesign", H2Routine.class, ShellH2FunctionsTreeItem.class));
-        assertNotNull(cn.oyzh.easyshell.tabs.h2.ShellH2TabPane.class.getMethod(
-                "openRoutineDesign", H2Routine.class, ShellH2RoutinesTreeItem.class));
+        assertNotNull(cn.oyzh.easyshell.tabs.h2.ShellH2TabPane.class.getDeclaredMethod(
+                "openFunctionDesign", H2Routine.class,
+                Class.forName("cn.oyzh.easyshell.db.routine.ShellFunctionTarget")));
+        assertNotNull(cn.oyzh.easyshell.tabs.h2.ShellH2TabPane.class.getDeclaredMethod(
+                "openProcedureDesign", H2Routine.class,
+                Class.forName("cn.oyzh.easyshell.db.routine.ShellProcedureTarget")));
         assertNotNull(ShellDBSequencesTreeItem.class.getMethod(
                 "addSequence", DBSequence.class));
         assertNotNull(cn.oyzh.easyshell.tabs.h2.ShellH2TabPane.class.getMethod(
-                "openSequenceDesign", H2Sequence.class, ShellDBSequencesTreeItem.class));
+                "openSequenceDesign", DBSequence.class,
+                cn.oyzh.easyshell.db.sequence.ShellSequenceTarget.class));
         assertNotNull(cn.oyzh.easyshell.util.h2.ShellH2ViewFactory.class.getMethod(
                 "exportData", ShellH2Client.class, String.class, String.class,
                 int.class, cn.oyzh.easyshell.data.h2.dto.H2DataExportTable.class));

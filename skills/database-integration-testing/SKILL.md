@@ -1116,6 +1116,30 @@ connectionScope/scopeLevel 分组，只有「按库连接 + 模式作用域」�
 - 测试夹具坑: DROP SCHEMA 前必须先删库内表，否则残留数据造成假主键冲突。
 - Matrix: object-lifecycle-integration-matrix.md §50。
 
+## 树右键菜单生命周期（UI 类问题的排查口径）
+- 菜单文案正确但动作错绑（如「新增视图」执行「关闭模式」）时，优先查
+  `ContextMenuManager` 全局单例：下一次 show 会 destroy + setItem 改写**已显示**菜单的
+  items/onAction；`clearContextMenu()` 还会直接清空 items 造成空菜单。
+  `FXTreeView` 已改为每次右键创建独立 `FXContextMenu`，隐藏旧菜单后只
+  `setContextMenu(null)`，不能用 `clearContextMenu()`。
+- 右键取节点必须按事件命中单元格（`contextMenuTargetItem`），不能直接回退
+  `getSelectedItem()`；但即便回退发生，独立菜单也能保证文案与动作一致。
+- 回归：`TreeContextMenuReproTest` 单 FX runnable 覆盖错节点、菜单重建、延迟隐藏、
+  二次右键改写四项；反向恢复全局单例路径精确失败
+  `expected:<add-view> but was:<close-schema>`。详见矩阵 §47.1。
+- **菜单绝不能销毁借来的菜单项**：`ContextMenu#getItems().clear()` 安全，但对
+  `Destroyable` 逐个 `destroy()` 会把树节点复用的 `FXMenuItem` 改成空文本/空动作；
+  之后 `menu.show()` 仍 `showing=true`，但窗口极小不可见还抓鼠标，用户表现为
+  「菜单没出现、点哪都没反应」，切节点才恢复。`FXContextMenu` 用
+  `setDestroyItemsOnHide(false)` 标记「只借用」；`FXTreeView` 左键关闭菜单必须
+  `hide()` + `setContextMenu(null)`，禁止 `clearContextMenu()`。
+- 树节点菜单项可能返回 `null`（`MenuItemAdapter` 默认实现），filter 必须 null 安全，
+  且整段 `try/finally { e.consume(); }`；否则异常后内置 handler 会用空 `contextMenu`
+  弹空菜单并掩盖真实原因。单元格未绑定节点时用 `getTreeItem(cell.getIndex())` 兜底。
+- 回归：`RealMouseMenuReopenTest`（真实 Robot，单 Stage）覆盖 5 轮「右键 A→左键关闭→
+  左键选中 B→右键 B」、null 菜单节点、缓存菜单项复用三类；反向去掉
+  `setDestroyItemsOnHide(false)` 精确失败 `缓存菜单项被销毁，再次右键=null`。详见矩阵 §49。
+
 ## Completion evidence
 
 Report:

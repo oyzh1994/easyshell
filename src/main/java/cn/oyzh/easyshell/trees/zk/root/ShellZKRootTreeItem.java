@@ -83,14 +83,8 @@ public class ShellZKRootTreeItem extends ShellZKTreeItem<ShellZKRootTreeItemValu
         items.add(new ShellZKTerminalTreeItem(this.getTreeView()));
         items.add(new ShellZKServerTreeItem(this.getTreeView()));
         this.setChild(items);
-        this.setLoaded(true);
         this.expend();
-    }
-
-    @Override
-    public void reloadChild() {
-        this.clearChild();
-        this.loadChild();
+        super.loadChild();
     }
 
     /**

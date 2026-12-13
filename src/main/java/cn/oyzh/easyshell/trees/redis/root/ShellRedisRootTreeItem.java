@@ -71,13 +71,6 @@ public class ShellRedisRootTreeItem extends ShellRedisTreeItem<ShellRedisRootTre
         ShellRedisViewFactory.exportData(this.shellConnect(), null);
     }
 
-    @Override
-    public void reloadChild() {
-        this.clearChild();
-        this.setLoaded(false);
-        this.loadChild();
-    }
-
     /**
      * 获取当前键节点数量
      *
@@ -96,7 +89,7 @@ public class ShellRedisRootTreeItem extends ShellRedisTreeItem<ShellRedisRootTre
 
     @Override
     public void loadChild() {
-        if (!this.isLoading()) {
+        if (!this.isLoading() && !this.isLoaded()) {
             Task task = TaskBuilder.newBuilder()
                     .onSuccess(this::refresh)
                     .onStart(this::loadDatabase)

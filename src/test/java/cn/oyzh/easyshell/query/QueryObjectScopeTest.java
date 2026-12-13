@@ -69,9 +69,11 @@ public class QueryObjectScopeTest {
      * @param token 令牌
      */
     private int count(String text, String token) {
+        // 架构断言只看有效代码：整段保留的旧实现注释不参与计数。
+        String active = text.replaceAll("(?m)^\\s*//.*$", "");
         int count = 0;
         int index = 0;
-        while ((index = text.indexOf(token, index)) >= 0) {
+        while ((index = active.indexOf(token, index)) >= 0) {
             count++;
             index += token.length();
         }
@@ -148,8 +150,17 @@ public class QueryObjectScopeTest {
     @Test
     public void twoLevelDialectsTreatDatabaseNameAsSchema() throws Exception {
         String source = this.source(TARGETS);
-        // 两层结构的方言不单独记录模式
-        assertEquals("两层结构方言数量不符", 7, this.count(source, "query.setSchema(null);"));
+        // 两层结构的方言不单独记录模式；H2 单库多模式，查询已改为按「库+模式」存储。
+        assertEquals("两层结构方言数量不符", 6, this.count(source, "query.setSchema(null);"));
+        String h2 = this.branch(source,
+                "if (source instanceof ShellH2SchemaTreeItem item)",
+                "if (source instanceof ShellSqliteRootTreeItem item)");
+        assertTrue("H2 模式节点应直接构建查询目标",
+                h2.contains("h2Target(item, item.parent(), item.dbName(), item.schema())"));
+        assertTrue("H2 根节点应复用同一查询目标构建逻辑",
+                h2.contains("h2Target(item, item, item.dbName(), item.schema())"));
+        assertTrue("H2保存查询缺少库名", source.contains("query.setDbName(dbName);"));
+        assertTrue("H2保存查询缺少模式名", source.contains("query.setSchema(schema);"));
         String mysql = this.branch(source,
                 "if (source instanceof ShellMysqlDatabaseTreeItem item)",
                 "if (source instanceof ShellMariadbDatabaseTreeItem item)");

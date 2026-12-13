@@ -316,6 +316,13 @@ public class ShellDBProcedureDesignTabController extends RichTabController {
     private void doSave() {
         try {
             DBProcedure temp = this.tempData();
+            if (this.advanced != null) {
+                String validation = this.advanced.validate(temp instanceof DBRoutineSchema rs ? rs : null);
+                if (StringUtil.isNotBlank(validation)) {
+                    MessageBox.error(validation, this.getWindow());
+                    return;
+                }
+            }
             if (this.newData) {
                 this.procedureName = MessageBox.prompt(I18nHelper.pleaseInputProcedureName(), this.procedureName, this.getWindow());
                 if (this.procedureName == null) {

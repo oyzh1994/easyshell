@@ -42,6 +42,9 @@ public class H2TriggerCreateSqlGenerator extends DBSqlGenerator {
                 .append(" ON ").append(H2GeneratorUtil.quote(tableName));
         if (CLASS_NAME.matcher(body).matches()) {
             this.sqlBuilder.append(" CALL ").append(H2GeneratorUtil.quote(body)).append(';');
+        } else if (H2Trigger.isJavaSource(body)) {
+            // 原始 Java 源码触发器按原样回写，避免二次包装 statement.execute。
+            this.sqlBuilder.append(" AS ").append(H2GeneratorUtil.literal(body)).append(';');
         } else {
             this.sqlBuilder.append(" AS ")
                     .append(H2GeneratorUtil.literal(sqlTriggerSource(body)))

@@ -405,12 +405,6 @@ public class ShellRedisKeysTreeItem extends ShellRedisTreeItem<ShellRedisKeysTre
         }
     }
 
-    @Override
-    public void reloadChild() {
-        this.clearChild();
-        this.loadChild();
-    }
-
     /**
      * 键过滤
      */

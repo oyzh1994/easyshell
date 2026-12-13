@@ -90,9 +90,7 @@ public class ShellZKQueriesTreeItem extends ShellZKTreeItem<ShellZKQueriesTreeIt
     @Override
     public void reloadChild() {
         this.clearQuerySize();
-        this.clearChild();
-        this.setLoaded(false);
-        this.loadChild();
+        super.reloadChild();
     }
 
     /**

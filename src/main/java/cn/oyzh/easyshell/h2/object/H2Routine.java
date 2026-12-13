@@ -4,6 +4,7 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.fx.db.routine.DBFunction;
 import cn.oyzh.fx.db.routine.DBProcedure;
+import cn.oyzh.fx.db.routine.DBRoutineSchema;
 import cn.oyzh.fx.db.object.DBNameObject;
 import cn.oyzh.fx.db.object.DBObject;
 
@@ -13,7 +14,7 @@ import cn.oyzh.fx.db.object.DBObject;
  * @author oyzh
  * @since 2026-11-29
  */
-public class H2Routine extends DBObject implements DBFunction, DBProcedure, DBNameObject, ObjectCopier<H2Routine> {
+public class H2Routine extends DBObject implements DBFunction, DBProcedure, DBRoutineSchema, DBNameObject, ObjectCopier<H2Routine> {
 
     @Override
     public DBDialect getDialect() {
@@ -31,6 +32,12 @@ public class H2Routine extends DBObject implements DBFunction, DBProcedure, DBNa
     private String externalName;
 
     private boolean deterministic;
+
+    /**
+     * 是否通过外部 Java 方法名定义例程（对应 CREATE ALIAS ... FOR）。
+     * 该标志仅用于设计页回显，生成 SQL 仍由 externalName 决定。
+     */
+    private boolean externalMethodMode;
 
     /**
      * 获取类型
@@ -158,6 +165,24 @@ public class H2Routine extends DBObject implements DBFunction, DBProcedure, DBNa
         this.deterministic = deterministic;
     }
 
+    /**
+     * 判断是否使用外部 Java 方法名定义例程
+     *
+     * @return 是否满足条件
+     */
+    public boolean isExternalMethodMode() {
+        return externalMethodMode;
+    }
+
+    /**
+     * 设置是否使用外部 Java 方法名定义例程
+     *
+     * @param externalMethodMode 是否使用外部方法
+     */
+    public void setExternalMethodMode(boolean externalMethodMode) {
+        this.externalMethodMode = externalMethodMode;
+    }
+
     @Override
     public void copy(H2Routine routine) {
         this.setSchema(routine.getSchema());
@@ -168,6 +193,7 @@ public class H2Routine extends DBObject implements DBFunction, DBProcedure, DBNa
         this.definition = routine.definition;
         this.externalName = routine.externalName;
         this.deterministic = routine.deterministic;
+        this.externalMethodMode = routine.externalMethodMode;
     }
 
     ///**

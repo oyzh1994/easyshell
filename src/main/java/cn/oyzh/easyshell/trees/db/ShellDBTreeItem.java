@@ -629,6 +629,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case SQLSERVER -> "/tabs/sqlserver/function/shellSqlServerFunctionAdvanced.fxml";
             case DB2 -> "/tabs/db2/function/shellDb2FunctionAdvanced.fxml";
             case DAMENG -> "/tabs/dameng/function/shellDamengFunctionAdvanced.fxml";
+            case H2 -> "/tabs/h2/routine/shellH2RoutineAdvanced.fxml";
             default -> null;
         };
     }
@@ -646,6 +647,7 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
             case SQLSERVER -> "/tabs/sqlserver/procedure/shellSqlServerProcedureAdvanced.fxml";
             case DB2 -> "/tabs/db2/procedure/shellDb2ProcedureAdvanced.fxml";
             case DAMENG -> "/tabs/dameng/procedure/shellDamengProcedureAdvanced.fxml";
+            case H2 -> "/tabs/h2/routine/shellH2RoutineAdvanced.fxml";
             default -> null;
         };
     }

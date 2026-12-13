@@ -170,13 +170,6 @@ public class ShellDBFunctionsTreeItem<C extends ShellBaseClient & DBClient>
         children.addAll(addList);
     }
 
-    @Override
-    public void reloadChild() {
-        this.clearChild();
-        this.setLoaded(false);
-        this.loadChild();
-    }
-
     /**
      * 获取函数数量
      * <p>

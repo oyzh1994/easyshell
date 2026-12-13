@@ -2499,6 +2499,63 @@ Oracle 11g 的 SQL 层没有 BOOLEAN 类型：PL/SQL 函数能创建成功，但
 临时把 `OracleRoutineParam.routineType` 的 `BIGINT -> BIGINT` → 23c 矩阵精确在
 `func-return-BIGINT` 失败（`PLS-00201`/编译失败）；恢复后双 lane 全绿。
 
+## §47.1 H2 视图分组右键菜单：文案正确但动作错绑（2026-12-14）
+
+### 用户诉求
+H2 左侧数据库树「视图」分组节点右键，菜单第一项显示「新增视图」，
+点击后却执行了「关闭模式/刷新数据库」；同时菜单有时干脆不显示。
+用户从 IDE 重新编译运行后仍复现，确认不是旧产物。
+
+### 根因（不是方言回读问题，是公共树控件 + 菜单生命周期）
+- `ContextMenuManager` 持有**全局单例** `FXContextMenu`。任何控件下一次
+  `showContextMenu` 都会先 `destroy()` 再 `setItem()`，直接改写同一个菜单实例的
+  items 与 onAction。
+- 右键事件存在重复/二次派发：第一次命中视图分组单元格，显示
+  `[新增视图, 刷新数据]`；第二次事件落在树本身，`contextMenuTargetItem`
+  回退到残留选中项（模式节点），把同一菜单的 items 换成
+  `[关闭模式, ...]`。屏幕视觉仍残留「新增视图」，点击时却触发 `closeSchema`。
+- `ContextMenuManager.clearContextMenu()` 还会直接清空旧菜单的 items，
+  已显示的菜单会变成空菜单——这就是「菜单有时不显示」。
+
+### 修复（`fx-base/fx-plus/.../controls/tree/view/FXTreeView.java`）
+- 每次右键创建**独立** `FXContextMenu`，菜单项与动作在 show 时固定绑定，
+  后续任何菜单重建都不会改写已显示菜单。
+- 隐藏旧菜单后只 `setContextMenu(null)` 解除引用，**不再调用 `clearContextMenu()`**
+  （它会清 items，导致空菜单）。
+- 保留 capture 阶段过滤器、`contextMenuTargetItem` 按命中单元格取节点、consume 事件；
+  右键同步选中项仍保留（F2/Delete 与右键目标一致）。
+
+### 测试与反向验证
+- `src/test/java/cn/oyzh/easyshell/fx/TreeContextMenuReproTest` 综合用例新增第 4 步：
+  先对 B（视图分组）右键显示 `[add-view, ...]`，再派发第二次落在树本身、
+  选中项回到 A（模式节点）的右键事件，断言已显示菜单文案不变且 fire 仍执行
+  `B-add` 而非 `A-close`。单 FX runnable 避免多 Stage 生命周期导致后续用例卡死。
+- 反向验证：临时把过滤器改回 `clearContextMenu() + showContextMenu()` 全局单例路径 →
+  精确失败 `expected:<add-view> but was:<close-schema>`；恢复后全绿。
+- 定向集合 `TreeContextMenuReproTest,H2RoutineMenuTest,ShellH2ArchitectureTest,
+  H2TriggerReadbackTest,H2CheckReadbackTest` 全部通过；未跑全量、未提交。
+
+### 关键教训：右键菜单必须用**真实鼠标事件**验证（手工构造事件会漏判）
+- `CONTEXT_MENU_REQUESTED` **不由 `MouseEvent` 派生**，而是平台层（GTK/X11）
+  直接回调 `Scene.menuEvent(...)` → `Scene.processMenuEvent` → `pick()` 取
+  `res.getIntersectedNode()` 作为 eventTarget 再 fireEvent。
+  因此手工 `new ContextMenuEvent(...)` + `Event.fireEvent` 会**绕过真实 pick 链路**，
+  可能出现「测试全绿、实测仍错」。
+- 真实右键的 eventTarget 往往是单元格**内部子节点**（`LabeledText` / `RichTreeItemBox`
+  / 富文本数量 Text），不是 `TreeCell` 本身；`contextMenuTargetItem` 必须沿
+  parent 链上溯到 `TreeCell`。
+- 回归测试 `src/test/java/cn/oyzh/easyshell/fx/RealMouseH2ViewsGroupTest`：
+  用 `javafx.scene.robot.Robot` 发**真实** secondary press/release，走平台 pick，
+  断言生产节点 `ShellDBViewsTreeItem`（富文本模式 + `extra()` 数量文本）右键后菜单前两项为
+  `[添加视图, 刷新数据]`（基础分组还包含「导出数据」）且选中项同步到视图分组。
+  裸 FXTreeView 与 RichTreeView+RichTreeCell 两个中间探针在定位完成后已删除，
+  保留生产视图分组节点这一条真实鼠标回归。
+- 写 Robot 探针的两个坑：
+  1. 窗口映射后可能被窗口管理器移动，必须 `Thread.sleep(2000)` 等窗口稳定后
+     **再**用 `cell.localToScreen(...)` 取瞄准坐标，否则点击落到相邻行，得出错误结论。
+  2. 同一测试类/同一 JVM 多个用例各建 Stage 时后续 `Platform.runLater` 可能不执行，
+     故真实鼠标场景必须**单独运行**（合跑会超时）。
+
 ## §48 全项目 connectByDatabase 作用域排查 + SQL Server 回读库名遗漏 (2026-12-14)
 
 ### 用户报告与范围
@@ -2710,3 +2767,65 @@ Oracle/Dameng/DB2 的 `refreshSchemas` 用带占用参数重载保证占用/释�
 ### 反向验证
 PG useScope 临时改回 `isLoaded()` 判重 → 端到端测试 `expected:<1> but was:<0>`、
 架构断言精确报「postgresql useScope 未用 CAS 占用加载任务」；恢复后全绿。
+
+## §47.2 右键菜单「关闭后另一个节点再也弹不出菜单」：菜单项被销毁 + null 菜单（2026-12-14）
+
+### 用户报告
+在某个 treeitem 上右键弹出菜单 → 左键点该节点让菜单消失 → 再点另一个 treeitem 并右键：
+该节点**概率性不显示菜单**，一旦不显示就**怎么点都无效**；切回原来的 treeitem 通常恢复。
+
+### 根因（两条独立缺陷，均在本项目 `FXTreeView` 自维护的右键链路上）
+
+**A. 左键关闭菜单时销毁了树节点的菜单项（主因）**
+`FXTreeView.setOnMousePrimaryClicked` 里调 `clearContextMenu()`
+→ `ContextMenuManager.clearContextMenu(Control)` 会遍历 `menu.getItems()` 逐个
+`Destroyable#destroy()`（`FXMenuItem.destroy()` = `setText(null)` + `setGraphic(null)`
++ `setOnAction(null)`）后 `clear()`。
+而这些 MenuItem 是**树节点 `getMenuItems()` 提供、可能被节点复用的实例**，菜单只是借用引用。
+一旦被销毁，该节点此后每次右键都把「空文本、无动作」的菜单项塞进新菜单：
+`menu.show()` 仍返回 `showing=true`，但**窗口尺寸极小、不可见，且作为 popup 抓取鼠标**，
+于是表现为「看不到菜单 + 点哪里都没反应」，直到切换节点让布局刷新才恢复。
+
+**B. `getMenuItems()` 返回 null 时 NPE，中断事件消费**
+`MenuItemAdapter#getMenuItems()` 默认返回 **null**。旧代码 `if (!items.isEmpty())`
+直接 NPE；异常在 capture filter 里抛出后 `e.consume()` 不执行，
+Control 内置 `contextMenuHandler` 接管并 show 一个 `null`/空菜单，
+该次右键完全无菜单（且节点每次都要经历同样的异常）。
+
+**C. `contextMenuTargetItem` 在单元格未绑定节点时直接返回 null**
+命中本树 `TreeCell` 但 `cell.getTreeItem() == null`（VirtualFlow 单元格复用/尚未绑定）时
+旧实现 `return null` 且不回退，右键完全没有菜单，必须切换节点触发重新布局才恢复。
+
+### 修复
+- `FXContextMenu` 增加 `destroyItemsOnHide`（默认 **true**，其他页面行为不变）；
+  `destroy()` 仅在为 true 时销毁菜单项，否则只 `getItems().clear()` 解除引用。
+- `FXTreeView` 创建右键菜单时 `menu.setDestroyItemsOnHide(false)`——菜单项归树节点所有。
+- `FXTreeView` 左键处理改为「`menu.hide()` + `setContextMenu(null)`」，
+  **禁止 `clearContextMenu()`**（它会销毁节点菜单项）。
+- 右键 filter：`items != null && !items.isEmpty()`；并整体 `try/catch/finally`，
+  异常只打印、`finally` 始终 `consume()`，杜绝内置处理器弹空菜单。
+- `contextMenuTargetItem`：单元格未绑定节点时按 `getTreeItem(cell.getIndex())` 行号兜底。
+
+### 回归测试
+`src/test/java/cn/oyzh/easyshell/fx/RealMouseMenuReopenTest`（**真实 Robot 鼠标**，单 Stage）：
+1. 5 轮「右键 A → 左键 A 关闭 → 左键选中 B → 右键 B」，每轮断言 B 首项 `=添加视图`；
+2. 右键 `getMenuItems()==null` 的节点：菜单必须为 null、无 FX 未捕获异常，且之后右键 B 仍正常；
+3. 节点缓存菜单项（同一 `FXMenuItem` 实例复用）：右键 → 左键关闭 → 再右键，
+   首项仍 `cached-menu` 且 `fire()` 能触发 action（`cachedClicks==1`）。
+单跑 `Tests run: 1, Failures: 0, Errors: 0`（约 18s）。
+
+### 反向验证
+- 临时去掉 `setDestroyItemsOnHide(false)` 并把左键改回 `clearContextMenu()`
+  → 测试精确失败 `缓存菜单项被销毁，再次右键=null`，
+  日志 `[CACHED] menu=FXContextMenu showing=true items=null`
+  （**菜单仍在显示但条目文本全为 null**，正是用户「看不见菜单还点不动」的现象）。
+- 恢复后全绿。
+
+### 关键教训
+- 菜单**不得销毁借用来的菜单项**。`ContextMenu#getItems().clear()` 安全，
+  逐个 `Destroyable#destroy()` 会把外部复用实例改成空壳。
+- 树节点菜单项可能返回 `null`（接口默认实现），取用前必须 null 安全。
+- 右键 filter 必须有 `finally { e.consume(); }`，否则一旦异常，
+  Control 内置 handler 会用当前（可能为空的）`contextMenu` 弹空菜单，问题被掩盖。
+- 弹窗菜单会遮挡其下方行：写真实鼠标探针时，每次右键前必须先用左键关闭上一个菜单，
+  否则点击落在菜单上，会得出「右键无效」的错误结论（本轮踩过）。

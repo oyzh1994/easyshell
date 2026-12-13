@@ -4,6 +4,8 @@ import cn.oyzh.easyshell.dameng.generator.function.DamengFunctionAlertSqlGenerat
 import cn.oyzh.easyshell.dameng.generator.function.DamengFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.function.Db2FunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.function.Db2FunctionCreateSqlGenerator;
+import cn.oyzh.easyshell.h2.generator.function.H2FunctionAlertSqlGenerator;
+import cn.oyzh.easyshell.h2.generator.function.H2FunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.mariadb.generator.function.MariadbFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.mariadb.generator.function.MariadbFunctionCreateSqlGenerator;
@@ -211,6 +213,7 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
             case SQLSERVER -> SqlServerFunctionCreateSqlGenerator.generateSqlSingle(param);
             case DB2 -> Db2FunctionCreateSqlGenerator.generateSqlSingle(param);
             case DAMENG -> DamengFunctionCreateSqlGenerator.generateSqlSingle(param);
+            case H2 -> H2FunctionCreateSqlGenerator.generateSqlSingle(param);
             default -> throw new UnsupportedOperationException("Function create preview is not supported by " + this.getDialect());
         };
     }
@@ -230,6 +233,7 @@ public interface ShellFunctionTarget<C extends ShellBaseClient & DBClient> exten
             case SQLSERVER -> SqlServerFunctionAlertSqlGenerator.generateSqlSingle(param);
             case DB2 -> Db2FunctionAlertSqlGenerator.generateSqlSingle(param);
             case DAMENG -> DamengFunctionAlertSqlGenerator.generateSqlSingle(param);
+            case H2 -> H2FunctionAlertSqlGenerator.generateSqlSingle(param);
             default -> throw new UnsupportedOperationException("Function alert preview is not supported by " + this.getDialect());
         };
     }

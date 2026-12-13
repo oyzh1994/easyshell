@@ -56,13 +56,7 @@ public class ShellHttpEnvironmentsTreeItem extends ShellHttpTreeItem<ShellHttpEn
             items.add(new ShellHttpEnvironmentTreeItem(environment, this.getTreeView()));
         }
         this.setChild(items);
-        this.setLoaded(true);
-    }
-
-    @Override
-    public void reloadChild() {
-        this.clearChild();
-        this.loadChild();
+        super.loadChild();
     }
 
     /**

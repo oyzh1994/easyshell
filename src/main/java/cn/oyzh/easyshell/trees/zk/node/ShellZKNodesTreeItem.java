@@ -99,9 +99,8 @@ public class ShellZKNodesTreeItem extends ShellZKTreeItem<ShellZKNodesTreeItemVa
 
     @Override
     public void reloadChild() {
-        this.clearChild();
-        this.setLoaded(false);
         this.loadNodeRoot(this.currentPath);
+        super.reloadChild();
     }
 
     @Override

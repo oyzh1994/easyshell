@@ -217,11 +217,7 @@ public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValu
         this.expend();
         this.doFilter();
         this.doSort();
-    }
-
-    @Override
-    public void reloadChild() {
-        this.loadChild();
+        super.loadChild();
     }
 
     @Override
@@ -287,7 +283,9 @@ public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValu
      * @param query 查询对象
      */
     public void upsertQuery(ShellQuery query) {
-        ShellDBQueriesTreeItem<ShellH2Client> queryGroup = this.queryGroup(query.getDbName());
+        // 旧实现：this.queryGroup(query.getDbName())（把库名当模式名，找不到 PUBLIC 查询分组）。
+        // 查询按「库+模式」存储，这里按模式维度定位分组；历史查询 schema 为空时回退默认模式。
+        ShellDBQueriesTreeItem<ShellH2Client> queryGroup = this.queryGroup(query.getSchema());
         if (queryGroup != null) {
             queryGroup.upsertQuery(query);
         }
@@ -299,7 +297,8 @@ public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValu
      * @param query 查询对象
      */
     public void removeQuery(ShellQuery query) {
-        ShellDBQueriesTreeItem<ShellH2Client> queryGroup = this.queryGroup(query.getDbName());
+        // 旧实现：this.queryGroup(query.getDbName())（同上，库名不能当模式名）。
+        ShellDBQueriesTreeItem<ShellH2Client> queryGroup = this.queryGroup(query.getSchema());
         if (queryGroup != null) {
             queryGroup.removeQuery(query);
         }

@@ -153,13 +153,6 @@ public class ShellDBIndexesTreeItem extends RichTreeItem<ShellDBIndexesTreeItemV
                 && StringUtil.equalsIgnoreCase(index1.getTableName(), index2.getTableName());
     }
 
-    @Override
-    public void reloadChild() {
-        this.clearChild();
-        this.setLoaded(false);
-        this.loadChild();
-    }
-
     /**
      * 获取索引数量
      * <p>

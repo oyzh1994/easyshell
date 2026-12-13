@@ -350,12 +350,6 @@ public class ShellConnectRootTreeItem extends RichTreeItem<ShellConnectRootTreeI
         }
     }
 
-    @Override
-    public void reloadChild() {
-        super.reloadChild();
-        this.clearChild();
-        this.loadChild();
-    }
 
     @Override
     public void loadChild() {
@@ -384,6 +378,7 @@ public class ShellConnectRootTreeItem extends RichTreeItem<ShellConnectRootTreeI
         this.refresh();
         this.doFilter();
         this.doSort();
+        super.loadChild();
     }
 
     /**

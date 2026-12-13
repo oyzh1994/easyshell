@@ -417,6 +417,13 @@ public class ShellDBFunctionDesignTabController extends RichTabController {
     private void doSave() {
         try {
             DBFunction temp = this.tempData();
+            if (this.advanced != null) {
+                String validation = this.advanced.validate(temp instanceof DBRoutineSchema rs ? rs : null);
+                if (StringUtil.isNotBlank(validation)) {
+                    MessageBox.error(validation, this.getWindow());
+                    return;
+                }
+            }
             if (this.newData) {
                 this.functionName = MessageBox.prompt(I18nHelper.pleaseInputFunctionName(), this.functionName, this.getWindow());
                 if (this.functionName == null) {

@@ -134,9 +134,7 @@ public class ShellRedisQueriesTreeItem extends ShellRedisTreeItem<ShellRedisQuer
     @Override
     public void reloadChild() {
         this.clearQuerySize();
-        this.clearChild();
-        this.setLoaded(false);
-        this.loadChild();
+        super.reloadChild();
     }
 
     /**

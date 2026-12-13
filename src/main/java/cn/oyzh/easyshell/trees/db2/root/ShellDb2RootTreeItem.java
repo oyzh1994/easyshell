@@ -91,11 +91,6 @@ public class ShellDb2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemVal
     }
 
     @Override
-    public void reloadChild() {
-        this.loadChild();
-    }
-
-    @Override
     public void clearChild() {
         for (TreeItem<?> child : this.unfilteredChildren()) {
             if (child instanceof ShellDb2DatabaseTreeItem item) {
