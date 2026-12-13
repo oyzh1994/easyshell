@@ -128,7 +128,8 @@ public class ShellDBEventTreeItem<C extends ShellBaseClient & DBClient>
      */
     protected void doCloneEvent() {
         try {
-            String cloneName = this.eventName() + DBUtil.genCloneName();
+            String cloneName = cn.oyzh.easyshell.db.ShellDdlHelper.cloneObjectName(
+                    this.eventName(), DBUtil.genCloneName(), this.getDialect());
             this.client().cloneEvent(new DBCloneParam(this.dbName(), this.schema(), this.eventName(), cloneName, false));
             DBEvent event = this.client().selectEvent(this.client().eventParam(this.dbName(), this.schema(), cloneName));
             if (event != null && this.parent() != null) {

@@ -12,6 +12,7 @@ import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.trigger.DBTriggers;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.index.ShellIndexHelper;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerHelper;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerTable;
 import cn.oyzh.fx.db.DBDialect;
@@ -231,7 +232,10 @@ public class SqlServerTableCreateSqlGenerator extends DBSqlGenerator {
                 if (index.isUnique()) {
                     builder.append("UNIQUE ");
                 }
-                if (StringUtil.isNotBlank(index.getMethod())) {
+                // 真库实测 SQLServer 列存储索引（COLUMNSTORE 系列）不能唯一。
+                // 唯一性与方法互斥时保留唯一约束、降级方法前缀为默认非聚集唯一索引。
+                if (StringUtil.isNotBlank(index.getMethod())
+                        && ShellIndexHelper.methodAllowed(this.getDialect(), index.getMethod(), index.isUnique())) {
                     builder.append(index.getMethod()).append(" ");
                 }
                 builder.append("INDEX ")

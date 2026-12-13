@@ -62,9 +62,10 @@ public class OracleIndexDefinitionTest {
         OracleIndex bitmap = this.index("IDX_C", "T_C", "NORMAL", "BITMAP", "C1");
         assertEquals("CREATE BITMAP INDEX \"DEMO\".\"IDX_C\" ON \"DEMO\".\"T_C\" (\"C1\")",
                 ShellOracleHelper.buildCreateIndexSql("DEMO", bitmap));
-        // 唯一性与索引方式相互独立
+        // 真库实测 Oracle 不允许 UNIQUE BITMAP INDEX（ORA-00968）：唯一性与位图互斥时
+        // 保留唯一约束、降级 BITMAP 前缀，生成可执行的唯一 B-tree 索引。
         OracleIndex uniqueBitmap = this.index("IDX_D", "T_D", "UNIQUE", "BITMAP", "C1");
-        assertEquals("CREATE UNIQUE BITMAP INDEX \"DEMO\".\"IDX_D\" ON \"DEMO\".\"T_D\" (\"C1\")",
+        assertEquals("CREATE UNIQUE INDEX \"DEMO\".\"IDX_D\" ON \"DEMO\".\"T_D\" (\"C1\")",
                 ShellOracleHelper.buildCreateIndexSql("DEMO", uniqueBitmap));
     }
 

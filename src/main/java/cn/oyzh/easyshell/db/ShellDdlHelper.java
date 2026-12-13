@@ -8,6 +8,8 @@ import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.foreignKey.DBForeignKey;
 import cn.oyzh.fx.db.index.DBIndex;
+import cn.oyzh.fx.db.trigger.DBTrigger;
+import cn.oyzh.fx.db.trigger.DBTriggerBase;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.db.object.DBObjectList;
 
@@ -149,6 +151,87 @@ public class ShellDdlHelper {
                 List<String> sqlList = client.parseDdlList(snapshot[2]);
                 if (!sqlList.isEmpty()) {
                     client.executeIndexSql(snapshot[0], snapshot[1], sqlList);
+                }
+            } catch (Exception restoreEx) {
+                if (primaryFailure != null) {
+                    primaryFailure.addSuppressed(restoreEx);
+                }
+            }
+        }
+    }
+
+    /**
+     * 保存前捕获本次表修改中将被删除/变更的触发器旧定义，用于 DDL 隐式提交方言的失败补偿。
+     * <p>
+     * MySQL/MariaDB 不支持 CREATE OR REPLACE TRIGGER，改表生成器把变更触发器拆成
+     * 「DROP TRIGGER 旧 → CREATE TRIGGER 新」两条独立语句；DDL 隐式提交使 rollback 无法撤销已执行
+     * 的 DROP，一旦 CREATE 失败（如定义引用不存在的表/列），旧触发器永久丢失。本方法在批次执行
+     * <b>前</b>按 originalName 读取库中仍存在的旧定义快照，读取失败不纳入补偿、不阻断主流程。
+     *
+     * @param client   数据库客户端
+     * @param triggers 本次表修改涉及的触发器列表（含状态标记）
+     * @return 触发器原名 → [dbName, schema, oldDefinition] 的补偿快照
+     */
+    public static Map<String, String[]> captureDroppedTriggers(DBClient client,
+                                                               Collection<? extends DBTrigger> triggers) {
+        Map<String, String[]> backup = new java.util.LinkedHashMap<>();
+        if (CollectionUtil.isEmpty(triggers)) {
+            return backup;
+        }
+        for (DBTrigger trigger : triggers) {
+            if (trigger == null) {
+                continue;
+            }
+            boolean dropped = DBObjectList.isDeleted(trigger) || DBObjectList.isChanged(trigger);
+            if (!dropped) {
+                continue;
+            }
+            String name = StringUtil.isNotBlank(trigger.originalName())
+                    ? trigger.originalName() : trigger.getName();
+            if (StringUtil.isBlank(name)) {
+                continue;
+            }
+            try {
+                // 变更触发器的 getName() 已是新名，须按原名构造探针读取仍存在于库中的旧定义
+                DBTriggerBase probe = new DBTriggerBase(trigger.getDialect());
+                probe.setDbName(trigger.getDbName());
+                probe.setSchema(trigger.getSchema());
+                probe.setTableName(trigger.getTableName());
+                probe.setName(name);
+                String definition = client.showCreateTrigger(probe);
+                if (StringUtil.isBlank(definition)) {
+                    definition = trigger.getOriginalDefinition();
+                }
+                if (StringUtil.isNotBlank(definition)) {
+                    backup.put(name, new String[]{trigger.getDbName(), trigger.getSchema(), definition});
+                }
+            } catch (Exception ignored) {
+                // 旧定义读取失败则不纳入补偿，不影响主流程保存
+            }
+        }
+        return backup;
+    }
+
+    /**
+     * 批次保存失败后，按快照重建被 DROP 的触发器，恢复为保存前状态。
+     * <p>
+     * 与 {@link #restoreIndexes} 一致：每个恢复动作独立 try/catch，单个失败以 suppressed 附加，
+     * 不吞掉导致保存失败的根因。
+     *
+     * @param client         数据库客户端
+     * @param backup         {@link #captureDroppedTriggers} 捕获的快照
+     * @param primaryFailure 导致保存失败的原始异常（可为 null）
+     */
+    public static void restoreTriggers(DBClient client, Map<String, String[]> backup, Throwable primaryFailure) {
+        if (backup == null || backup.isEmpty()) {
+            return;
+        }
+        for (Map.Entry<String, String[]> entry : backup.entrySet()) {
+            String[] snapshot = entry.getValue();
+            try {
+                List<String> sqlList = client.parseDdlList(snapshot[2]);
+                if (!sqlList.isEmpty()) {
+                    client.executeTriggerSql(snapshot[0], snapshot[1], sqlList);
                 }
             } catch (Exception restoreEx) {
                 if (primaryFailure != null) {
@@ -619,6 +702,78 @@ public class ShellDdlHelper {
             return cloneSuffix;
         }
         return name + cloneSuffix;
+    }
+
+    /**
+     * 方言安全的最大标识符长度。
+     * <p>
+     * Oracle 11g 的标识符上限是 30 字符，即使 12c+ 放宽到 128，沿用 30 仍然安全；
+     * PostgreSQL 是 63，MySQL/MariaDB 常见对象名上限是 64。UI 的克隆名不能再无脑
+     * 追加时间戳后缀，否则长对象名会直接 ORA-00972 / 同名截断冲突。
+     *
+     * @param dialect 方言
+     * @return 最大标识符长度
+     */
+    public static int maxIdentifierLength(DBDialect dialect) {
+        if (dialect == null) {
+            return 128;
+        }
+        return switch (dialect) {
+            case ORACLE -> 30;
+            case POSTGRESQL -> 63;
+            case MYSQL, MARIADB -> 64;
+            case SQLSERVER, DB2, DAMENG -> 128;
+            case H2, SQLITE -> 255;
+            default -> 128;
+        };
+    }
+
+    /**
+     * 生成不超过方言标识符上限的克隆名称。
+     * <p>
+     * 截断时保留后缀尾部并给原名前段附加短哈希，既控制长度又尽量避免不同长名
+     * 被截成同一个克隆名。
+     *
+     * @param name        原对象名称
+     * @param cloneSuffix 克隆后缀
+     * @param dialect     方言
+     * @return 方言安全的克隆名称
+     */
+    public static String cloneObjectName(String name, String cloneSuffix, DBDialect dialect) {
+        return cloneObjectName(name, cloneSuffix, maxIdentifierLength(dialect));
+    }
+
+    /**
+     * 生成不超过指定长度的克隆名称。
+     *
+     * @param name        原对象名称
+     * @param cloneSuffix 克隆后缀
+     * @param maxLength   最大长度
+     * @return 截断后的克隆名称
+     */
+    public static String cloneObjectName(String name, String cloneSuffix, int maxLength) {
+        if (maxLength <= 0) {
+            return "";
+        }
+        String suffix = StringUtil.blankToDefault(cloneSuffix, "");
+        String suffixPart = suffix.length() >= maxLength
+                ? suffix.substring(suffix.length() - maxLength) : suffix;
+        int prefixLength = maxLength - suffixPart.length();
+        if (prefixLength <= 0 || StringUtil.isBlank(name)) {
+            return suffixPart;
+        }
+        if (name.length() <= prefixLength) {
+            return name + suffixPart;
+        }
+        String hash = Integer.toHexString(name.hashCode());
+        int hashLength = Math.min(hash.length(), Math.min(6, prefixLength));
+        int availablePrefixLength = prefixLength - hashLength - (hashLength > 0 ? 1 : 0);
+        if (availablePrefixLength < 0) {
+            availablePrefixLength = 0;
+        }
+        return name.substring(0, availablePrefixLength)
+                + (hashLength > 0 ? "_" + hash.substring(0, hashLength) : "")
+                + suffixPart;
     }
 
     /**

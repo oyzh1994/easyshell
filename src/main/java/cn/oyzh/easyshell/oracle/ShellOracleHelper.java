@@ -4,6 +4,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.ShellDdlHelper;
+import cn.oyzh.easyshell.db.index.ShellIndexHelper;
 import cn.oyzh.easyshell.oracle.object.OracleColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.oracle.object.OracleIndex;
@@ -858,10 +859,14 @@ public class ShellOracleHelper {
      */
     static String buildCreateIndexSql(String schema, OracleIndex index) {
         StringBuilder definition = new StringBuilder("CREATE ");
-        if (index.isUnique()) {
+        boolean unique = index.isUnique();
+        if (unique) {
             definition.append("UNIQUE ");
         }
-        if (StringUtil.equalsIgnoreCase(index.methodName(), "BITMAP")) {
+        // 真库实测 Oracle 不允许 UNIQUE BITMAP INDEX（ORA-00968）。唯一性与位图互斥时
+        // 保留唯一约束、降级 BITMAP 前缀，避免构造出数据库拒绝的定义回显。
+        if (StringUtil.equalsIgnoreCase(index.methodName(), "BITMAP")
+                && ShellIndexHelper.methodAllowed(DBDialect.ORACLE, index.methodName(), unique)) {
             definition.append("BITMAP ");
         }
         definition.append("INDEX ");

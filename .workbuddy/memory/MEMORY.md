@@ -11,6 +11,7 @@
 ## 架构/UI
 - 9 JDBC 方言迁 cn.oyzh.easyshell.<feature>/<layer>；DBClient 按方法名+形参精确覆写；SQLServer 无会话级 schema；关库/模式走 ShellDBScopeTabUtil.scopeTabs()；DDL 成功后刷新 queryArea/target。
 - 设计页 ShellDBTableDesignTab / 9 方言视图页 / 7 方言函数过程页。无头 dialog 强依赖 FXML+MessageBox，改测背后纯业务工具/DTO。信息页 loadXxxInfo 用 loadInfoDirect 禁嵌套 runOnFx，树层级 scope→group→object 且 tree.setClient，方言覆写反向验证要破坏方言实现，无例程/主键索引显式 SKIP。
+- `StageManager.showMask` 的 callback 由 EmbeddedMask 在后台线程跑；设计页在回调里读写控件必须 `FXUtil.runWait(...)` 切回 FX 线程（函数设计页 init/save 已改），否则失败后 initInfo 抛 Not on FX application thread 掩盖真实错误。
 
 ## 方言关键坑
 - 表变更判定用 isXxxChanged() 非 hasXxx()；空注释归一 null；DBFiledTypeComboBox 忽略大小写。外键 dbName：纯库级填库名、库+模式填 schema 且 selectColumns/selectTablesSimple 的 dbName 留空。
@@ -21,9 +22,11 @@
 - 记录过滤器 value() 的 valueBox==null 必须返回 setValue()（否则 NAME='='）。executeSql() 保存 autoCommit、执行期自动提交、finally 恢复。方言差异收在 DialectProfile/RecordDriver 能力方法，别散落 driver.id()。query-timeout 探针用元数据 getDatabaseProductName 别用 SELECT 1。
 
 ## 产品修复速记
-- DDL：H2 SHOW CREATE 恢复 constraints 做 DROP/ADD；SQLServer DROP VIEW 去库名；24 个 DDL 生成器过滤 deleted 参数；Oracle 编译异常附 ALL_ERRORS；H2/PG 序列改范围补 START WITH；ShellSequenceUtil.validateSequence 拒步长0/min>max；SQLite 视图改 BEGIN/COMMIT 失败回滚。
+- DDL：H2 SHOW CREATE 恢复 constraints 做 DROP/ADD；SQLServer DROP VIEW 去库名；24 个 DDL 生成器过滤 deleted 参数；Oracle 编译异常附 ALL_ERRORS；H2/PG 序列改范围补 START WITH；ShellSequenceUtil.validateSequence 拒步长0/min>max；SQLite 视图改 BEGIN/COMMIT 失败回滚。Oracle/达梦函数 create 生成器必须 `CREATE OR REPLACE FUNCTION`（裸 CREATE 同名报 ORA-00955/对象已存在），与 alter 路径一致；矩阵 `function-create-existing-name-replaces` 覆盖四方言。
+- Oracle 例程签名类型走 `OracleRoutineParam.routineType`：BIGINT→NUMBER（**不是**表列的 NUMBER(19)，PL/SQL 不接受受约束类型，否则 PLS-00103）、JSON→CLOB；BIGINT 返回值 DDL 能执行但对象 INVALID（PLS-00201），必须用 ALL_OBJECTS.STATUS 验收。详见参考矩阵 §47。
 - 数据/SQL：ShellDataFileUtil 去 BOM 保留 SQL 字面量 CR；SQLServer LF 拆批+N'...'；ShellDataJsonTypeFileReader 保留 BigDecimal；传输 handleFailure(ex,isContinueWithErrors())，PG 失败分页 break；Oracle/达梦 DDL 错误需在 result 层识别补偿。
 - 查询/刷新：doRun/explain 用 hasQueryResult(isSuccess&&!columnList().isEmpty()) 开结果 tab；7 分层方言 refreshIndex 末尾补 invalidateOtherScopes 修跨库/模式补全对象不出现（H2/SQLite 免）。库/模式能力差异由 ScopeCapability 建模、不支持显式 SKIP。
+- Oracle 函数列表刷新返回值丢失：selectFunctionsSimple(full=false) 的 source 不能以 null 覆盖树上已有 params/returnParam/definition；OracleFunction.copy 以 params!=null 判 full，simple 只刷轻量字段；克隆函数回读也走 functionParam(full=true)。
 - 重命名 tree/tab 一致性：设计页与 tree 共享 DB 对象，rename 事件同步派发时对象尚未改名。各 tab 加 reloadRenamed(newName)→controller 先 setName(newName)（表=tableName/originalName、H2例程/序列=originalName、事件=event）+newData=false 再同步 initInfo()，禁止 closeTab（关闭会让 TabPane 落到相邻旧 tab）。八类对象×9 方言 on*Renamed 已接入；H2 用 reloadXxxDesignTab(s) 辅助。详见 2026-12-13 日志。
 
 ## 驱动

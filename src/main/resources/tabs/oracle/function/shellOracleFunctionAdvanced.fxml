@@ -25,9 +25,10 @@
             <FXCheckBox fx:id="parallelEnable" text="PARALLEL_ENABLE">
                 <HBox.margin><Insets left="10" top="12"/></HBox.margin>
             </FXCheckBox>
-            <FXCheckBox fx:id="aggregate" text="AGGREGATE">
+            <!-- Oracle 普通函数不支持 AGGREGATE，生成器/保存归一化均剔除该特征；旧复选框保留注释说明 -->
+            <!-- <FXCheckBox fx:id="aggregate" text="AGGREGATE">
                 <HBox.margin><Insets left="10" top="12"/></HBox.margin>
-            </FXCheckBox>
+            </FXCheckBox> -->
             <FXCheckBox fx:id="pipelined" text="PIPELINED">
                 <HBox.margin><Insets left="10" top="12"/></HBox.margin>
             </FXCheckBox>

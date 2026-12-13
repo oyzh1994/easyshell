@@ -146,14 +146,21 @@ public class ShellDBFunctionTreeItem<C extends ShellBaseClient & DBClient>
      */
     protected void doCloneFunction() {
         try {
-            String cloneName = this.functionName() + DBUtil.genCloneName();
+            String cloneName = cn.oyzh.easyshell.db.ShellDdlHelper.cloneObjectName(
+                    this.functionName(), DBUtil.genCloneName(), this.getDialect());
             DBRenameParam param = new DBRenameParam(this.dbName(), this.schema(), this.functionName(), cloneName);
             if (this.value instanceof DBRoutineSchema routine) {
                 param.setSpecificName(routine.getSpecificName());
             }
             this.client().cloneFunction(param);
-            DBFunction function = this.client().selectFunction(
-                    new DBFunctionSelectParam(this.dbName(), this.schema(), cloneName));
+            // 克隆后挂到树上的对象必须是 full 对象；否则节点没有返回值等详情，
+            // 后续刷新列表用 simple 对象 copy 时也没有可保留的信息。
+            DBFunctionSelectParam selectParam = this.client().functionParam(this.dbName(), this.schema(), cloneName);
+            if (selectParam == null) {
+                selectParam = new DBFunctionSelectParam(this.dbName(), this.schema(), cloneName);
+                selectParam.setFull(true);
+            }
+            DBFunction function = this.client().selectFunction(selectParam);
             if (function != null && this.parent() != null) {
                 this.parent().addFunction(function);
             }

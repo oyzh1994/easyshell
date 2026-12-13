@@ -849,6 +849,128 @@ create/alert DDL 不产生非法子句、真库拒绝 AUTHID 与 SQL SECURITY、
   否则 ZooKeeper 连接被拒。`MongoComplexDataIntegrationTest` 用硬编码旧密码会认证失败，
   新矩阵统一走 `NoSqlFullSupport` 的正确凭据。
 
+## 索引方法 × 唯一性组合矩阵 (2026-12-13)
+- 用户报错：Oracle 表设计页索引勾「唯一」+ 方法 BITMAP 保存报 `ORA-00968 缺失 INDEX 关键字`
+  （`CREATE UNIQUE BITMAP INDEX`），随后重试又报 `ORA-01418 DROP INDEX 指定的索引不存在`；
+  截图确认是「唯一 + BITMAP」组合。真库探测（Oracle23c/达梦/PG/SQLServer/MySQL/MariaDB/DB2）
+  收集到的**唯一性 × 方法互斥关系**：
+  - Oracle：`UNIQUE BITMAP` → ORA-00968（位图不能唯一）；唯一函数索引/唯一 B-tree 合法。
+  - 达梦：`CREATE UNIQUE BITMAP/CLUSTER INDEX` → 语法错误；唯一 B-tree 合法。
+  - PostgreSQL：仅 BTREE 支持唯一，HASH/GIN/GIST/BRIN/SPGIST 配 UNIQUE 均报
+    `access method "xxx" does not support unique indexes`。
+  - SQLServer：COLUMNSTORE 系列（含 CLUSTERED/NONCLUSTERED COLUMNSTORE）不能唯一。
+  - MySQL/MariaDB：`UNIQUE ... USING BTREE/HASH` 真库合法；DB2 `UNIQUE INDEX ... CLUSTER` 合法。
+- **修复策略**：能力判定统一收在 `ShellIndexHelper.methodAllowed/uniqueMethodAllowed/
+  uniqueMethodPrefix`，生成器在「唯一 × 方法互斥」时**保留唯一约束、降级方法前缀为默认 B-tree**。
+  （唯一性是数据完整性，优先于访问方式优化。）改到 create + alter 两条路径：Oracle
+  `indexTypePrefix` 与 `ShellOracleHelper.buildCreateIndexSql`、达梦 `indexCreateSql` 与 create、
+  PG `USING` 后缀、SQLServer 方法前缀。**非唯一索引的方法一律照常保留**。
+- **测试矩阵**：`qa/IndexMethodUniqueMatrixTest` 生成层 52+12 PASS（能力判定 + 各方言 DDL
+  不含非法组合且唯一不丢）；`qa/component/IndexMethodUniqueLiveMatrixTest` 真库层：Oracle/
+  达梦/PG/SQLServer 降级 DDL 执行成功且唯一约束真实拦截重复写入，反向验证原始非法组合
+  被真库拒绝（3 PASS）。反向验证：把 `uniqueMethodAllowed` 的 ORACLE 分支改 always-true →
+  `capability.unique:BITMAP/ORACLE` + `ddl.oracle.unique+bitmap` 精确失败；恢复全绿；再篡改
+  PG create 去掉判定 → 仅 `ddl.pg.unique+hash` 精确失败。
+- 坑：`methodAllowed` 必须带 unique 参数，非唯一索引不能因互斥判定误丢方法（最初实现踩过）；
+  Oracle 用户报的 ORA-01418（DROP 不存在索引）是 ORA-00968 的连锁症状——首次 CREATE 失败吞掉
+  旧索引后重试再 DROP 才报，消除 ORA-00968 即断根。
+- 既有无关失败：`IndexMethodDialectMatrixTest.spatialIndexColumnMatrix` 的
+  `geometry-column` cell 为既存 FAIL（`CREATE OR REPLACE SPATIAL INDEX` 改动后断言未跟上），
+  stash 对比确认与本轮无关。
+
+## 索引丢失防回归（DDL 隐式提交方言）
+
+- 隐式提交且把索引变更拆成多条独立 DROP/CREATE 的方言（Oracle/达梦），必须在
+  `alertTable` 批次执行**前**用 `ShellDdlHelper.captureDroppedIndexDefinitions` +
+  `captureDroppedForeignKeys` 捕获旧定义快照，catch 里 rollback 后 `restoreIndexes` +
+  `restoreForeignKeys` 重建。只设 setAutoCommit(false)+rollback **救不了**已隐式提交的 DROP。
+- 达梦已接（且索引用 CREATE OR REPLACE INDEX 原子替换）；Oracle 因 ORA-01408 同列禁重索引
+  无法 OR REPLACE，本次补齐快照补偿。表名用表级 param 的 db/schema/table，不用对象自身字段。
+- 真库核实安全无需补偿：MySQL/MariaDB 单条 ALTER 内 DROP+ADD 服务器侧原子；
+  PG/SQLServer/DB2 事务性 DDL 整体回滚；SQLite 单条 SQL 参与事务。
+- 验证范式：`qa/component/OracleIndexLossMatrixTest` 造重复数据使「改唯一索引」失败，
+  断言旧索引仍在；反向移除补偿必须精确 FAIL（索引列表为空）。
+
+## 索引/触发器/检查失败丢失全方言速查
+
+- 隐式提交且拆成多条独立 DROP/CREATE 的方言必须补偿；单条 ALTER 内 DROP+ADD（MySQL 索引/检查）
+  或事务性 DDL（PG/SQLServer/DB2/H2/SQLite）天然安全。
+- MySQL/MariaDB **触发器**是独立 DROP+CREATE 两条语句且不支持 CREATE OR REPLACE → 必须补偿：
+  `ShellDdlHelper.captureDroppedTriggers`（showCreateTrigger 按 originalName 捕获）+
+  `restoreTriggers`（executeTriggerSql 重建），在 alertTable 批次前/ catch 里调用。
+- Oracle/达梦触发器用 CREATE OR REPLACE 不删旧；Oracle `CREATE OR REPLACE TRIGGER` 体非法时 DDL
+  仍成功（仅 INVALID），故安全性用 DDL 静态断言（无 DROP TRIGGER）验证，别指望抛异常。
+- Oracle/达梦检查约束用临时名先建后删，数据校验在 DROP 前，失败不丢旧约束。
+- 矩阵：`qa/component/OracleIndexLossMatrixTest`（6）、`TriggerLossMatrixTest`（MySQL/MariaDB）、
+  `dameng/DamengConstraintLossMatrixTest`（四类）、H2/SQLite 既有 DesignAndDataTest。
+
+## 改名后立即删除：DDL 名称取决于「rename 是否已执行」(2026-12-14)
+
+- 失败模式 A（删除）：用户在设计页把列 `t1_id` 改成 `t1_id1`（未单独保存）后
+  直接删除，Oracle 报 `ORA-00904: "t1_id1": 标识符无效`。被删对象不满足
+  `DBObjectList.isChanged`，重命名循环跳过它，只剩按模型新名生成的
+  `DROP COLUMN`；库里列仍叫原名。索引/触发器/检查/外键历史上各自用
+  `originalName()` 删除，同类风险必须一起纳入回归。
+- 失败模式 B（重建）：达梦生成列重建把「RENAME COLUMN 旧→新 → DROP COLUMN」
+  拆成两条，DROP 却用 `originalName()`；rename 后库中旧名已不存在，报
+  「无效列名」。Oracle 同场景用 `getName()` 正确。规则取决于本地 rename 是否已执行。
+- 硬性规则：
+  - 纯删除（rename 循环因 deleted 跳过）：DROP 名取
+    `StringUtil.blankToDefault(originalName(), getName())`；
+  - 同批次先 rename 再 drop 的重建路径（如达梦生成列）：DROP 取 `getName()`；
+  - 重建表方言（SQLite）压根不引用被删对象，只断言未保存的新名不泄漏；
+  - 未保存的新名不得进入任何 DDL。不要用「先按新名 RENAME 再 DROP」补偿删除：
+    改名未保存即不应执行，且 DDL 隐式提交方言会因此产生多余结构变更。
+- 已修：Oracle / 达梦 / DB2 / MySQL / MariaDB / PostgreSQL / SQL Server 的
+  `columnHandle` 删除列；达梦生成列重建 DROP 改 `getName()`。
+- 验证：`TableAlterColumnClauseTest.renameThenDropColumnUsesOriginalName` +
+  `damengGeneratedRebuildWithRenameDropsNewName`；`TableAlterRenameDropMatrixTest`
+  九方言 × 列/索引/触发器/检查/外键 + 「新建后立即删除」；反向验证：把 Oracle
+  索引 DROP 改回 `getName()` → 精确失败于 `DROP INDEX "new_name"`，把达梦重建
+  DROP 改回 `originalName()` → 精确失败于 `DROP COLUMN "c1"`，恢复后全绿。
+  `RenameThenDropColumnScenario` + `RenameThenDropObjectsScenario` 接入
+  `TableDesignMatrixTest`，真库 client 保存 + 目录回读 + 数据保留，
+  矩阵基线 31 场景 482 PASS / 0 FAIL / 19 SKIP。
+
+## 新建函数同名保存：create 路径必须 CREATE OR REPLACE (2026-12-14)
+
+- 用户日志：设计页保存函数报 `ORA-00955: 名称已由现有对象使用`，DDL 是裸
+  `CREATE FUNCTION "DEMO"."func1"`；随后又级联大量 `Not on FX application thread`。
+- 根因：`OracleFunctionCreateSqlGenerator` / `DamengFunctionCreateSqlGenerator`
+  固定输出裸 `CREATE FUNCTION`，而 alter 路径本来就是 `CREATE OR REPLACE FUNCTION`。
+  PG/SQLServer 的 create 路径也早就用 `CREATE OR REPLACE` / `CREATE OR ALTER`，
+  设计页同名「新建」保存无法覆盖。真库探针：第一次裸 create OK、第二次 ORA-00955、
+  replace OK；达梦同名报「对象已存在」。
+- 修复：两个 create 生成器改用 `CREATE OR REPLACE FUNCTION`（旧行注释保留）；
+  `ShellDBFunctionDesignTabController.init/save` 的 `showMask` 回调改为
+  `FXUtil.runWait(this::doInit/doSave)`，把读控件、弹输入框、刷新树/参数表等 FX 操作
+  切回 FX 线程，避免保存失败后 UI 再抛非法线程异常掩盖真实报错。
+- 矩阵：`RoutineAdditionalLiveMatrixTest` 四个 lane 新增
+  `function-create-existing-name-replaces`（同名 create 后按返回值验证函数体被替换），
+  每 lane 11 PASS；`OracleFunctionCharacteristicTest` / `DamengFunctionCharacteristicTest`
+  各加一条 create SQL 前缀断言。
+- 反向验证：Oracle 改回裸 CREATE → 离线断言失败 + 真库精确 ORA-00955；达梦改回 →
+  「对象已存在」；恢复后 15 PASS / 0 FAIL。
+
+## Oracle 函数返回值选 BIGINT 仍报 PLS-00201 (2026-12-14)
+
+- 用户反馈：同名保存修好后，返回值选 `BIGINT` 保存仍失败：
+  `Oracle function compilation failed: DEMO.func2 / PLS-00201: 必须声明标识符 'BIGINT'`。
+- 真库探针（11g XE 与 23c FREEPDB1，DEMO/SYSTEM 均一样）：
+  `CREATE OR REPLACE FUNCTION ... RETURN BIGINT` **DDL 能执行成功**，但 `ALL_OBJECTS.STATUS=INVALID`，
+  `ALL_ERRORS` 正是 `PLS-00201`；`NUMBER` 为 VALID。设计页类型清单里 BIGINT/JSON
+  都不被 Oracle PL/SQL 接受；`NUMBER(19)` 这样的受约束类型在函数签名/参数里也会
+  报 `PLS-00103: 出现符号 "("`，所以不能简单套表列的 NUMBER(19) 映射。
+- 修复：`OracleRoutineParam.routineType` 统一映射函数/过程参数与返回值类型：
+  `BIGINT -> NUMBER`（无精度），`JSON -> CLOB`；`getDefinition()`/`getTypeDefinition()`
+  都走它，create/alert 与 SQL 预览一致。旧代码注释保留；表列 DDL 不受影响。
+- 测试：`OracleFunctionCharacteristicTest` 离线断言无 BIGINT 残留、无 `NUMBER(`；
+  `OracleFunctionCharacteristicIntegrationTest` 真库 create/alert 后断言 VALID；
+  `RoutineAdditionalLiveMatrixTest` Oracle lane 新增 `oracle-function-bigint-return-valid`
+  （12 PASS）。定向 4 类共 21 PASS / 0 FAIL。
+- 反向验证：把映射临时改回 BIGINT → 离线断言失败，真库精确报
+  `PLS-00201: 必须声明标识符 'BIGINT'`（矩阵场景与用户日志同为 LINE 2 POSITION 8），恢复全绿。
+
 ## Completion evidence
 
 Report:

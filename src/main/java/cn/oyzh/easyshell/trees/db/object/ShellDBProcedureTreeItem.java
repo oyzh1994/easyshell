@@ -146,7 +146,8 @@ public class ShellDBProcedureTreeItem<C extends ShellBaseClient & DBClient>
      */
     protected void doCloneProcedure() {
         try {
-            String cloneName = this.procedureName() + DBUtil.genCloneName();
+            String cloneName = cn.oyzh.easyshell.db.ShellDdlHelper.cloneObjectName(
+                    this.procedureName(), DBUtil.genCloneName(), this.getDialect());
             DBRenameParam param = new DBRenameParam(this.dbName(), this.schema(), this.procedureName(), cloneName);
             if (this.value instanceof DBRoutineSchema routine) {
                 param.setSpecificName(routine.getSpecificName());

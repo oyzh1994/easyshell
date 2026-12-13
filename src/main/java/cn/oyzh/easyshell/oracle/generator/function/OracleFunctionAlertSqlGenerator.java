@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.oracle.generator.function;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.oracle.OracleFunctionCharacteristicHelper;
 import cn.oyzh.easyshell.oracle.object.OracleFunction;
 import cn.oyzh.easyshell.oracle.object.OracleRoutineParam;
 import cn.oyzh.fx.db.DBDialect;
@@ -55,7 +56,9 @@ public class OracleFunctionAlertSqlGenerator extends DBSqlGenerator {
             this.sqlBuilder.append(" \nRETURN ")
                     .append(returnParam.getTypeDefinition());
         }
-        String characteristic = function.getCharacteristic();
+        // 保存前 ShellOracleClient 已按元数据归一化；这里兜底保证预览也不会输出
+        // 标量返回 + PIPELINED / PIPELINED + RESULT_CACHE / OUT 参数 + RESULT_CACHE 等必然失败的组合。
+        String characteristic = OracleFunctionCharacteristicHelper.normalizeForGenerator(function);
         if (StringUtil.isNotBlank(characteristic)) {
             if (StringUtil.containsIgnoreCase(characteristic, "PIPELINED")) {
                 this.sqlBuilder.append(" \nPIPELINED");

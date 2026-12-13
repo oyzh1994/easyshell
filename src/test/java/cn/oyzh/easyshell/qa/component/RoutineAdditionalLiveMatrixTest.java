@@ -180,6 +180,7 @@ public class RoutineAdditionalLiveMatrixTest {
     private void run(Lane lane, DbDriver d, DBClient client, CoverageMatrix matrix) {
         String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 10).toUpperCase(Locale.ROOT);
         String func = "QA_COMP_LIVE_FUNC_" + suffix;
+        String funcBig = func + "_BIGINT";
         String funcRenamed = func + "_RENAMED";
         String funcClone = func + "_CLONE";
         String proc = "QA_COMP_LIVE_PROC_" + suffix;
@@ -201,6 +202,45 @@ public class RoutineAdditionalLiveMatrixTest {
                 throw rethrow(ex);
             }
         });
+
+        ScenarioAssert.check(d, matrix, "function-create-existing-name-replaces", "同名再次新建覆盖原函数并验证返回值变化", () -> {
+            try {
+                // 设计页「新建函数」保存同名对象时走 create 路径；Oracle 裸 CREATE FUNCTION
+                // 会报 ORA-00955，达梦同样拒绝。覆盖保存后必须真实替换函数体。
+                DBFunctionCreateParam<DBFunction> replace = new DBFunctionCreateParam<>(lane.database, lane.schema);
+                replace.setFunction(lane.function.create(lane.schema, func, 33));
+                client.createFunction(replace);
+                assertNotNull("覆盖后函数未回读", findFunction(client, lane, func));
+                ScenarioAssert.equals(33L, callFunction(d, lane, func), "同名新建未覆盖原函数定义");
+            } catch (Throwable ex) {
+                throw rethrow(ex);
+            }
+        });
+
+        if (lane.dialect == DBDialect.ORACLE) {
+            ScenarioAssert.check(d, matrix, "oracle-function-bigint-return-valid", "BIGINT 返回值映射后函数编译有效", () -> {
+                try {
+                    // 用户实测：返回值选 BIGINT 保存报 PLS-00201。Oracle DDL 能执行，
+                    // 但对象编译成 INVALID；create/alert 两条路径都必须映射为无精度 NUMBER。
+                    OracleFunction big = (OracleFunction) lane.function.create(lane.schema, funcBig, 44);
+                    big.getReturnParam().setType("BIGINT");
+                    DBFunctionCreateParam<DBFunction> createParam = new DBFunctionCreateParam<>(lane.database, lane.schema);
+                    createParam.setFunction(big);
+                    client.createFunction(createParam);
+                    assertNotNull("BIGINT 函数未回读", findFunction(client, lane, funcBig));
+                    ScenarioAssert.equals(44L, callFunction(d, lane, funcBig), "BIGINT 函数新建后调用失败");
+
+                    OracleFunction bigAlert = (OracleFunction) lane.function.create(lane.schema, funcBig, 55);
+                    bigAlert.getReturnParam().setType("BIGINT");
+                    DBFunctionAlertParam<DBFunction> alertParam = new DBFunctionAlertParam<>(lane.database, lane.schema);
+                    alertParam.setFunction(bigAlert);
+                    client.alertFunction(alertParam);
+                    ScenarioAssert.equals(55L, callFunction(d, lane, funcBig), "BIGINT 函数修改后调用失败");
+                } catch (Throwable ex) {
+                    throw rethrow(ex);
+                }
+            });
+        }
 
         ScenarioAssert.check(d, matrix, "function-alter-content", "修改函数定义后返回值变化", () -> {
             try {
@@ -309,6 +349,9 @@ public class RoutineAdditionalLiveMatrixTest {
 
         try {
             client.dropFunctionIfExists(findFunction(client, lane, funcClone));
+            if (lane.dialect == DBDialect.ORACLE) {
+                client.dropFunctionIfExists(findFunction(client, lane, funcBig));
+            }
             client.dropProcedureIfExists(findProcedure(client, lane, procClone));
             d.execute("DROP TABLE " + auditTable);
         } catch (Exception ignored) {

@@ -172,10 +172,12 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
         }
 
         // 删除字段：达梦同样不支持多列逗号拼接的 DROP COLUMN，每列单独一条语句。
+        // 改名后立即删除时库中仍是原名，必须按 originalName 删除，未保存的新名不得进入 DDL。
         for (DBColumn column : param.getColumns()) {
             if (DBObjectList.isDeleted(column)) {
+                String dropName = StringUtil.blankToDefault(column.originalName(), column.getName());
                 this.sqlList.add("ALTER TABLE " + fullName + " DROP COLUMN "
-                        + DBUtil.wrap(column.getName(), this.getDialect()) + ";");
+                        + DBUtil.wrap(dropName, this.getDialect()) + ";");
             }
         }
 
@@ -188,11 +190,13 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
         len = builder.length();
         for (DBColumn column : param.getColumns()) {
             if (((DamengColumn) column).requiresGeneratedColumnRebuild()) {
+                // 生成列重建发生在上面的 RENAME COLUMN 之后：若同批次改名，
+                // 库中已是新名，必须按 getName() 删除；用 originalName 会报无效列名。
+                // 未改名时 getName()==originalName()，行为不变。
                 StringBuilder drop = new StringBuilder("ALTER TABLE ")
                         .append(fullName)
                         .append(" DROP COLUMN ")
-                        .append(DBUtil.wrap(StringUtil.blankToDefault(
-                                column.originalName(), column.getName()), this.getDialect()))
+                        .append(DBUtil.wrap(column.getName(), this.getDialect()))
                         .append(";");
                 this.sqlList.add(drop.toString());
             }
@@ -430,9 +434,12 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
         if (index.isUnique()) {
             builder.append("UNIQUE ");
         }
-        if (StringUtil.isNotBlank(((DamengIndex) index).methodPrefix())) {
-            // methodPrefix() 自带尾部空格，避免生成 CREATE SPATIAL  INDEX 双空格
-                    builder.append(((DamengIndex) index).methodPrefix());
+        // 真库实测达梦不允许 CREATE UNIQUE BITMAP/CLUSTER INDEX。唯一性与这些方法
+        // 互斥时保留唯一约束、降级方法前缀（与方法前缀自带尾部空格一致）。
+        String methodPrefix = ShellIndexHelper.uniqueMethodPrefix(
+                this.getDialect(), index.getMethod(), index.isUnique());
+        if (StringUtil.isNotBlank(methodPrefix)) {
+            builder.append(methodPrefix);
         }
         builder.append("INDEX ")
                 .append(DBUtil.wrap(index.getName(), this.getDialect()))

@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.oracle.generator.function;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.oracle.OracleFunctionCharacteristicHelper;
 import cn.oyzh.easyshell.oracle.object.OracleFunction;
 import cn.oyzh.easyshell.oracle.object.OracleRoutineParam;
 import cn.oyzh.fx.db.DBDialect;
@@ -30,7 +31,12 @@ public class OracleFunctionCreateSqlGenerator extends DBSqlGenerator {
      */
     private void _generate(DBFunctionCreateParam<?> param) {
         OracleFunction function = (OracleFunction) param.getFunction();
-        this.sqlBuilder.append("CREATE FUNCTION ");
+        // 旧实现固定裸 CREATE FUNCTION：设计页「新建函数」保存时若同名对象已存在，
+        // Oracle 直接报 ORA-00955（名称已由现有对象使用），用户无法沿用同名覆盖保存。
+        // PG/SQLServer 的 create 生成器本就是 CREATE OR REPLACE / CREATE OR ALTER，
+        // Oracle 同为 DDL 隐式提交方言，用 CREATE OR REPLACE 保持各方言「保存即落库」语义一致。
+        // this.sqlBuilder.append("CREATE FUNCTION ");
+        this.sqlBuilder.append("CREATE OR REPLACE FUNCTION ");
         this.sqlBuilder.append(DBUtil.wrap(function.getSchema(), function.getName(), this.getDialect()));
         // 参数
         List<OracleRoutineParam> params = function.getParams();
@@ -55,7 +61,9 @@ public class OracleFunctionCreateSqlGenerator extends DBSqlGenerator {
             this.sqlBuilder.append(" \nRETURN ")
                     .append(returnParam.getTypeDefinition());
         }
-        String characteristic = function.getCharacteristic();
+        // 保存前 ShellOracleClient 已按元数据归一化；这里兜底保证预览也不会输出
+        // 标量返回 + PIPELINED / PIPELINED + RESULT_CACHE / OUT 参数 + RESULT_CACHE 等必然失败的组合。
+        String characteristic = OracleFunctionCharacteristicHelper.normalizeForGenerator(function);
         if (StringUtil.isNotBlank(characteristic)) {
             if (StringUtil.containsIgnoreCase(characteristic, "PIPELINED")) {
                 this.sqlBuilder.append(" \nPIPELINED");

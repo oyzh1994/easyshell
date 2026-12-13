@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.sqlserver.generator.table;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.easyshell.db.index.ShellIndexHelper;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
 import cn.oyzh.fx.db.check.DBCheck;
 import cn.oyzh.fx.db.check.DBChecks;
@@ -142,14 +143,16 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
             }
         }
 
-        // 删除字段，SqlServer不支持在一条语句中混合其他列操作
+        // 删除字段，SqlServer不支持在一条语句中混合其他列操作。
+        // 同批次改名后立即删除时库中仍是原名，按 originalName 删除。
         for (DBColumn column : param.getColumns()) {
             if (DBObjectList.isDeleted(column)) {
+                String dropName = StringUtil.blankToDefault(column.originalName(), column.getName());
                 builder = new StringBuilder();
                 builder.append("ALTER TABLE ")
                         .append(fullName)
                         .append(" DROP COLUMN ")
-                        .append(DBUtil.wrap(column.getName(), this.getDialect()))
+                        .append(DBUtil.wrap(dropName, this.getDialect()))
                         .append(";");
                 this.sqlList.add(builder.toString());
             }
@@ -379,7 +382,10 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
                 if (index.isUnique()) {
                     builder.append("UNIQUE ");
                 }
-                if (StringUtil.isNotBlank(index.getMethod())) {
+                // 真库实测 SQLServer 列存储索引（COLUMNSTORE 系列）不能唯一。
+                // 唯一性与方法互斥时保留唯一约束、降级方法前缀为默认非聚集唯一索引。
+                if (StringUtil.isNotBlank(index.getMethod())
+                        && ShellIndexHelper.methodAllowed(this.getDialect(), index.getMethod(), index.isUnique())) {
                     builder.append(index.getMethod()).append(" ");
                 }
                 builder.append("INDEX ")

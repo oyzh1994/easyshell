@@ -222,7 +222,8 @@ public abstract class ShellDBViewTreeItem<V extends RichTreeItemValue, T extends
      * @return 克隆视图名称
      */
     protected String cloneName() {
-        return this.viewName() + DBUtil.genCloneName();
+        return cn.oyzh.easyshell.db.ShellDdlHelper.cloneObjectName(
+                this.viewName(), DBUtil.genCloneName(), this.getDialect());
     }
 
     /**

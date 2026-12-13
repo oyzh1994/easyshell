@@ -181,7 +181,8 @@ public class ShellDBTriggerTreeItem extends RichTreeItem<ShellDBTriggerTreeItemV
      */
     private void doCloneTrigger() {
         try {
-            String newName = this.triggerName() + DBUtil.genCloneName();
+            String newName = cn.oyzh.easyshell.db.ShellDdlHelper.cloneObjectName(
+                    this.triggerName(), DBUtil.genCloneName(), this.target.getDialect());
             this.target.cloneTrigger(this.value, newName);
             this.target.reloadTriggers();
         } catch (Exception ex) {

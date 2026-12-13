@@ -30,7 +30,12 @@ public class DamengFunctionCreateSqlGenerator extends DBSqlGenerator {
      */
     private void _generate(DBFunctionCreateParam<?> param) {
         DamengFunction function = (DamengFunction) param.getFunction();
-        this.sqlBuilder.append("CREATE FUNCTION ");
+        // 旧实现固定裸 CREATE FUNCTION：设计页「新建函数」保存时若同名对象已存在，
+        // 达梦同样报「对象已存在」，用户无法沿用同名覆盖保存（与 alert 路径的
+        // CREATE OR REPLACE FUNCTION 不一致）。改为 CREATE OR REPLACE，保持
+        // 「保存即落库」语义与 PG/SQLServer/Oracle 一致。
+        // this.sqlBuilder.append("CREATE FUNCTION ");
+        this.sqlBuilder.append("CREATE OR REPLACE FUNCTION ");
         this.sqlBuilder.append(DBUtil.wrap(function.getSchema(), function.getName(), this.getDialect()));
         // 参数
         this.sqlBuilder.append(" (");

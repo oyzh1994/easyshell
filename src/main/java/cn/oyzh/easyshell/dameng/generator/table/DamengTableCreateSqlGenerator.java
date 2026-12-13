@@ -254,9 +254,13 @@ public class DamengTableCreateSqlGenerator extends DBSqlGenerator {
                 if (index.isUnique()) {
                     builder.append("UNIQUE ");
                 }
-                if (StringUtil.isNotBlank(((DamengIndex) index).methodPrefix())) {
-                    // methodPrefix() 自带尾部空格，避免生成 CREATE SPATIAL  INDEX 双空格
-                    builder.append(((DamengIndex) index).methodPrefix());
+                // 真库实测达梦不允许 CREATE UNIQUE BITMAP/CLUSTER INDEX。唯一性与这些方法
+                // 互斥时保留唯一约束、降级方法前缀（uniqueMethodPrefix 自带尾部空格，
+                // 避免 CREATE SPATIAL  INDEX 双空格）。能力判定统一收在 ShellIndexHelper。
+                String methodPrefix = ShellIndexHelper.uniqueMethodPrefix(
+                        this.getDialect(), index.getMethod(), index.isUnique());
+                if (StringUtil.isNotBlank(methodPrefix)) {
+                    builder.append(methodPrefix);
                 }
                 builder.append("INDEX ")
                         .append(DBUtil.wrap(index.getName(), this.getDialect()))

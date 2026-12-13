@@ -276,6 +276,67 @@ public class ShellIndexHelper {
     }
 
     /**
+     * 唯一索引是否允许保留给定的访问方法。
+     * <p>
+     * 索引方法与唯一性并非任意组合都能被数据库接受。真库实测的互斥关系：
+     * <ul>
+     *   <li>Oracle：{@code UNIQUE BITMAP INDEX} 报 ORA-00968（位图索引不能唯一）；</li>
+     *   <li>达梦：{@code CREATE UNIQUE BITMAP/CLUSTER INDEX} 语法分析出错；</li>
+     *   <li>PostgreSQL：HASH/GIN/GIST/BRIN/SPGIST 不支持唯一索引，仅 BTREE 可唯一；</li>
+     *   <li>SQLServer：COLUMNSTORE（含 CLUSTERED/NONCLUSTERED COLUMNSTORE）不能唯一。</li>
+     * </ul>
+     * MySQL/MariaDB 的 {@code USING BTREE/HASH} 与 DB2 的 {@code CLUSTER} 后缀均可配唯一，
+     * 不在互斥之列。设计页允许同时勾选「唯一」与任意「索引方法」，生成器必须在拼装 DDL 前
+     * 按此能力降级互斥的方法前缀，避免产出方言拒绝的语句（ORA-00968 等）。</p>
+     *
+     * @param dialect 方言
+     * @param method  方法名
+     * @return 唯一索引允许该方法时返回 true
+     */
+    public static boolean uniqueMethodAllowed(DBDialect dialect, String method) {
+        if (dialect == null || StringUtil.isBlank(method)) {
+            return true;
+        }
+        String m = method.toUpperCase(Locale.ROOT);
+        return switch (dialect) {
+            case ORACLE -> !"BITMAP".equals(m);
+            case DAMENG -> !StringUtil.equalsAnyIgnoreCase(m, "BITMAP", "CLUSTER");
+            case POSTGRESQL -> StringUtil.equalsAnyIgnoreCase(m, "", "BTREE");
+            case SQLSERVER -> !m.contains("COLUMNSTORE");
+            default -> true;
+        };
+    }
+
+    /**
+     * 给定的索引是否应输出其访问方法（唯一性与方法互斥时降级）。
+     * <p>非唯一索引一律保留方法；唯一索引仅在 {@link #uniqueMethodAllowed} 判定兼容时保留。</p>
+     *
+     * @param dialect 方言
+     * @param method  方法名
+     * @param unique  是否唯一索引
+     * @return 应保留方法时返回 true
+     */
+    public static boolean methodAllowed(DBDialect dialect, String method, boolean unique) {
+        return !unique || uniqueMethodAllowed(dialect, method);
+    }
+
+    /**
+     * 生成唯一索引场景下应输出的访问方法前缀（含尾部空格）。
+     * <p>方法为空、方言不支持、或与唯一性互斥时返回空串，由生成器退化为默认 B-tree 唯一索引。</p>
+     *
+     * @param dialect 方言
+     * @param method  方法名
+     * @param unique  是否唯一索引
+     * @return 唯一索引方法前缀
+     */
+    public static String uniqueMethodPrefix(DBDialect dialect, String method, boolean unique) {
+        if (!methodAllowed(dialect, method, unique)) {
+            return "";
+        }
+        return indexMethodPrefix(dialect, method);
+    }
+
+    /**
      * 达梦表设计页允许选择的索引方式。
      * <p>
      * 这里只保留当前生成器能正确落地的普通 B+ 树、位图、聚集、空间索引。HASH/FULLTEXT/

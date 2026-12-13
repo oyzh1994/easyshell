@@ -1836,3 +1836,285 @@ DB2 LUW 11.5.8 目录实测（`SYSCAT.ROUTINEPARMS`，`SPECIFICNAME=SQL261210092
 - 定向回归：`ValkeyFullMatrixTest` 18 PASS/0 FAIL/1 SKIP、`ShellRedisDataLiveTest` 通过。
   既有 `ShellZKDataLiveTest#importHandwrittenJsonWithOddRows`（\\u0001 非法路径计数）与
   `MongoComplexDataIntegrationTest`（旧密码）失败为既存问题，与本轮 valkey 改动无关。
+
+## §41 索引方法 × 唯一性组合真库能力矩阵（2026-12-13）
+
+### 背景与用户报错
+用户表设计页勾选「唯一」+ 索引方法 BITMAP 保存报 `ORA-00968 缺失 INDEX 关键字`
+（`CREATE UNIQUE BITMAP INDEX`），重试又报 `ORA-01418 DROP INDEX 指定的索引不存在`。
+索引方法与唯一性并非任意组合都能落库，旧生成器无条件拼「UNIQUE + 方法前缀」。
+
+### 真库实测能力（唯一性 × 方法）
+| 方言 | 唯一+合法 | 唯一+非法（真库拒绝） |
+|---|---|---|
+| Oracle 23c | BTREE、FUNCTION(表达式) | BITMAP → ORA-00968 |
+| 达梦 | BTREE | BITMAP、CLUSTER → 语法分析出错 |
+| PostgreSQL | BTREE | HASH/GIN/GIST/BRIN/SPGIST → `access method does not support unique indexes` |
+| SQLServer | CLUSTERED、NONCLUSTERED | COLUMNSTORE 系列 → `columnstore index cannot be unique` |
+| MySQL/MariaDB | USING BTREE/HASH | （均合法） |
+| DB2 | CLUSTER 后缀 UNIQUE | （均合法） |
+
+### 修复
+能力判定统一收在 `ShellIndexHelper.methodAllowed/uniqueMethodAllowed/uniqueMethodPrefix`：
+唯一性与方法互斥时**保留唯一约束、降级方法前缀为默认 B-tree**；非唯一索引方法照常保留。
+覆盖 create + alter 两条路径（Oracle `indexTypePrefix` + `buildCreateIndexSql`、达梦两处、
+PG `USING` 后缀、SQLServer 方法前缀）。ORA-01418 是 ORA-00968 的连锁症状（首次 CREATE
+失败吞掉旧索引、重试再 DROP 才报），消除 ORA-00968 即断根。
+
+### 测试与反向验证
+- `qa/IndexMethodUniqueMatrixTest`：能力判定 52 PASS + DDL 生成 12 PASS。
+- `qa/component/IndexMethodUniqueLiveMatrixTest`：4 真库降级 DDL 执行成功且唯一约束真实拦截
+  重复写入；反向验证原始非法组合被 Oracle/PG/SQLServer 真库拒绝（3 PASS）。
+- 反向 1：Oracle `uniqueMethodAllowed` 改 always-true → `capability.unique:BITMAP/ORACLE` +
+  `ddl.oracle.unique+bitmap` 精确失败，恢复全绿。
+- 反向 2：PG create 去掉 `methodAllowed` → 仅 `ddl.pg.unique+hash` 精确失败。
+- 坑：`methodAllowed` 必须带 unique 参数，非唯一索引不能误丢方法。
+- 既有无关：`IndexMethodDialectMatrixTest.spatialIndexColumnMatrix` 的 geometry cell 为
+  `CREATE OR REPLACE SPATIAL INDEX` 断言未跟上的既存 FAIL（stash 对比确认），已顺带修正断言。
+
+## §42 Oracle 表设计页保存失败时的索引丢失（2026-12-14）
+
+### 用户报错
+「出现错误时，索引又又又丢失了」。承接 §41：即使消除了 ORA-00968（唯一位图），
+只要新索引因**任何**原因 CREATE 失败（如改成唯一索引遇重复数据 ORA-01452），
+旧索引就已丢失；重试再 DROP 报 ORA-01418。
+
+### 根因
+`ShellDdlHelper.captureDroppedIndexDefinitions + restoreIndexes`（DDL 隐式提交方言的
+失败补偿快照）此前**只在达梦 `alertTable` 接入**；Oracle 的 `alertTable` 完全没有接。
+Oracle 检查约束/触发器已改安全方案（临时名先建后删 / CREATE OR REPLACE），
+但**索引与外键仍走生成器裸「DROP 旧 → CREATE 新」**，且 Oracle DDL 隐式提交，
+`setAutoCommit(false)`+`rollback()` 无法撤销已提交的 DROP → 失败即永久丢索引/外键。
+Oracle 同列组合禁止重复索引（ORA-01408），无法像达梦用 CREATE OR REPLACE INDEX，
+故采用「批次前快照 + catch 补偿重建」与达梦对齐。
+
+### 修复
+`ShellOracleClient.alertTable`：批次执行前 `captureDroppedIndexDefinitions` +
+`captureDroppedForeignKeys`（表名用表级 param 的 db/schema/table），catch 里 rollback 后
+`restoreIndexes` + `restoreForeignKeys` 按旧定义重建。
+
+### 跨方言能力核实（真库 + 代码）
+- MySQL/MariaDB：索引变更在**同一条 ALTER TABLE** 内 DROP+ADD，真库探测「改唯一遇重复数据」
+  失败后旧索引仍在（服务器侧语句原子）→ 无需补偿。
+- PG/SQLServer/DB2：事务性 DDL，`alertTable` 用 setAutoCommit(false)+rollback，DROP/CREATE
+  在同事务内失败整体回滚 → 安全。
+- SQLite：`generateSqlSingle` 单条 SQL、DDL 参与事务 → 安全。
+- 结论：只有隐式提交且拆成多条独立语句的 Oracle/达梦需要补偿快照；达梦既有，Oracle 本次补齐。
+
+### 测试与反向验证
+- `qa/component/OracleIndexLossMatrixTest` 3 场景真库：
+  live.unique-change-failure / live.unique-rename-failure（改唯一遇重复数据失败后旧索引保留）
+  + live.unique-change-success（唯一数据下改唯一成功且约束生效）。
+- 反向验证：移除 Oracle 的 restoreIndexes/restoreForeignKeys 后，两个失败场景精确 FAIL
+  （索引列表 `[]`，旧索引确实丢失），正常场景仍 PASS；恢复后 3 PASS。
+- 坑：`captureDroppedForeignKeys`/`restoreForeignKeys` 的表名必须取表级 param，
+  外键对象自身 schema/tableName 可能为空，直接取会拼出缺限定的补偿 SQL。
+
+## §43 三类对象（索引/触发器/检查）失败丢失全方言矩阵（2026-12-14）
+
+### 用户诉求
+「检查其他数据库是否也有类似问题，索引、触发器、检查错误可能造成丢失的，都好好冒烟测试」。
+
+### 全方言排查结论（真库 + 代码 + 事务性核实）
+| 方言 | 索引 | 触发器 | 检查约束 | 外键 |
+|---|---|---|---|---|
+| Oracle | 隐式提交，§42 快照补偿 | CREATE OR REPLACE 不删旧（安全） | 临时名先建后删（安全） | §42 快照补偿 |
+| 达梦 | CREATE OR REPLACE + 补偿 | CREATE OR REPLACE（安全） | 临时名先建后删（安全） | 快照补偿 |
+| MySQL | 单条 ALTER 内 DROP+ADD 原子（真库验证保留） | **本轮修复**：快照补偿 | 单条 ALTER 原子（安全） | 单条 ALTER 原子 |
+| MariaDB | 同 MySQL | **本轮修复**：快照补偿 | 同 MySQL | 同 MySQL |
+| PG/SQLServer/DB2 | 事务性 DDL rollback | 同左 | 同左 | 同左 |
+| H2/SQLite | 单条 SQL / 同事务（已测保留） | 同左 | 同左 | 同左 |
+
+### 本轮新发现与新修复
+- **MySQL/MariaDB 触发器丢失（真库复现）**：触发器变更是独立 `DROP TRIGGER` + `CREATE TRIGGER`
+  两条语句，DDL 隐式提交且 alertTable 无补偿。探测「DROP 旧 + CREATE 非法定义失败」后
+  触发器列表为空 → 确证丢失。
+- 修复：`ShellDdlHelper.captureDroppedTriggers` + `restoreTriggers`（按 originalName 用
+  `showCreateTrigger` 捕获旧定义，catch 里 `executeTriggerSql` 重建）；MySQL/MariaDB 的
+  `alertTable` 批次前捕获、catch 里恢复。
+
+### 测试与反向验证
+- `qa/component/TriggerLossMatrixTest`：MySQL + MariaDB 真库「改触发器定义非法失败后旧触发器
+  保留」各 1 PASS。反向：restoreTriggers 改 no-op → 两场景精确 FAIL（触发器列表空），恢复全绿。
+- `qa/component/OracleIndexLossMatrixTest` 扩展为 6 场景：索引改名/同名失败保留 + 成功 +
+  **检查约束失败保留**（CHECK VAL>10 与数据冲突，临时名先建后删）+ **触发器 DDL 静态断言**
+  （CREATE OR REPLACE 且无 DROP TRIGGER）+ 真库触发器对象保留。反向：Oracle 触发器生成器改回
+  「先 DROP 后 CREATE」→ `ddl.trigger-replace` 精确 FAIL，恢复全绿。
+- 坑：Oracle `CREATE OR REPLACE TRIGGER` 体含非法表/列时 DDL 本身仍成功（触发器仅标记 INVALID
+  不抛异常），故触发器安全性用 DDL 静态断言锁定，不能靠期望"保存抛异常"。
+- 既有无关：H2DesignAndDataTest(1)/SQLiteDesignAndDataTest(17) 的 ERROR 经 stash 基线对比确认
+  为预存测试数据问题，与本轮改动无关。
+
+## §44 克隆名称长度边界与 Oracle 类型删除矩阵（2026-12-14）
+
+### 用户诉求
+「实测很多操作与真机测试通过相悖，比如 Oracle 类型删除、触发器克隆经常提示标识符太长」。
+
+### 根因与修复
+- **触发器/类型/表等克隆名长度（确认缺陷）**：UI 树节点统一用
+  `name + DBUtil.genCloneName()`，后缀长度 12。Oracle 11g 标识符上限 30，源名超过 18 字符
+  时真库必然 `ORA-00972: 标识符过长`；此前生命周期测试使用短名，完全没有覆盖该边界。
+- 修复：`ShellDdlHelper.maxIdentifierLength(DBDialect)` 与
+  `cloneObjectName(name, suffix, dialect|maxLength)` 统一生成方言安全克隆名：Oracle 30、
+  PG 63、MySQL/MariaDB 64、SQLServer/DB2/达梦 128、H2/SQLite 255；截断时保留后缀尾部并为
+  原名前段附加短哈希，避免不同长名截成同一个名字。表/视图/索引/触发器/类型/序列/函数/过程/事件
+  树节点全部接入，源码矩阵锁定不再出现裸拼接。
+- **Oracle 类型删除**：在 Oracle 11g 真库扩展 5 类对象删除场景（对象类型、带 TYPE BODY、
+  集合类型、引号小写名、被过程依赖 FORCE 删除）及长类型名克隆后删除，均 PASS；未发现删除实现缺陷，
+  保留为防回归矩阵。
+
+### 测试与反向验证
+- `qa/CloneNameBoundaryMatrixTest`：9 方言长度 + 截断唯一性 + 9 个树节点接线，19 PASS/0 FAIL。
+- `qa/component/ObjectCloneBoundaryLiveMatrixTest`：Oracle 11g 真库 7 PASS/0 FAIL；修复前用原拼接
+  规则精确复现 `ORA-00972`，修复后方言安全名真库创建/删除成功。
+- 反向验证：把 `ShellDdlHelper.maxIdentifierLength(ORACLE)` 改为 64 后，长触发器名与长类型名
+  克隆场景精确 FAIL；恢复 30 后全绿。
+- 跨库回归：表克隆、触发器生命周期、类型定义安全、触发器中止补偿、Oracle 索引防丢失、索引方法×
+  唯一性矩阵共 60 个测试用例全 0 FAIL；跨库真库用例使用连接文件中的真实凭据注入。
+
+## §45 Oracle 函数高级特征保存失败矩阵（2026-12-14）
+
+### 用户诉求
+「Oracle 函数高级页把 PARALLEL_ENABLE / AGGREGATE / PIPELINED / DETERMINISTIC /
+RESULT_CACHE 全勾选后保存，报 PLS-00630 / PLS-00999，函数编译失败」。
+
+### 真库探测与根因
+Oracle 11g (`easyshell-oracle11`, 21521/XE) 真库逐项验证：
+
+| 组合 | 结果 | Oracle 错误 |
+|---|---|---|
+| 标量 RETURN + `PIPELINED` | INVALID | PLS-00630（管道函数必须有支持的集合返回类型） |
+| 集合类型 RETURN + `PIPELINED` + `RESULT_CACHE` | INVALID | PLS-00999（RESULT_CACHE 不允许用于管道表函数） |
+| `OUT` / `IN OUT` 参数 + `RESULT_CACHE` | INVALID | PLS-00999（RESULT_CACHE 不允许用于带 OUT/IN OUT 参数的子程序） |
+| 标量 RETURN + `PARALLEL_ENABLE` + `DETERMINISTIC` + `RESULT_CACHE` | VALID | 无 |
+
+用户截图对应第三种与第一种同时命中；设计页把特征当独立复选框，生成器原样写出必然失败的 DDL。
+`AGGREGATE` 复选框虽被勾选，但 Oracle 普通函数生成器本就不输出该子句，属于误导性无效控件。
+
+### 修复
+- `OracleFunctionCharacteristicHelper.normalizeForSave`：保存前用 `ALL_COLL_TYPES` 判定返回类型，
+  标量返回剔除 `PIPELINED`；保留管道特征时剔除 `RESULT_CACHE`；含 `OUT`/`IN OUT` 参数时剔除
+  `RESULT_CACHE`；统一剔除 `AGGREGATE`。`createFunction` / `alertFunction` 两条保存路径都调用。
+- `normalizeForGenerator`：SQL 预览与生成器离线兜底；已知标量类型剔除 `PIPELINED`，未知类型保守保留
+  交给真库判定；`PIPELINED` 与 `RESULT_CACHE` 互斥、`OUT` 参数剔除 `RESULT_CACHE`。
+- 高级面板 FXML/控制器停用 `AGGREGATE` 复选框（旧代码注释保留）；另外四个复选框不变。
+
+### 测试与反向验证
+- `oracle/OracleFunctionCharacteristicTest`：5 PASS，覆盖两个生成器对标量返回、OUT 参数、
+  集合返回 + RESULT_CACHE、AGGREGATE、未知返回类型的裁剪；临时把生成器改回
+  `function.getCharacteristic()` 后精确 FAIL 3 项（标量返回仍生成 PIPELINED、OUT 参数仍生成
+  RESULT_CACHE、管道函数仍生成 RESULT_CACHE），恢复后全绿。
+- `oracle/OracleFunctionCharacteristicIntegrationTest`：Oracle 11g 真库 3 PASS / 0 FAIL，走
+  `client.createFunction` / `client.alertFunction` 保存，断言 `ALL_OBJECTS.STATUS='VALID'` 并回读特征；
+  覆盖标量全特征新建+修改、OUT 参数 + RESULT_CACHE、集合返回 + PIPELINED + RESULT_CACHE。
+- 真库端点默认 11g `127.0.0.1:21521` / DEMO / XE（23c 用 `31521` / FREEPDB1）；可用
+  `oracle.host/oracle.port/oracle.user/oracle.password/oracle.database/oracle.schema` 或同名环境变量覆盖。
+
+## §46 新建函数同名保存矩阵：CREATE OR REPLACE 与 FX 线程异常（2026-12-14）
+
+### 用户诉求与根因
+用户保存函数时报 `ORA-00955: 名称已由现有对象使用`，SQL 为裸
+`CREATE FUNCTION "DEMO"."func1" (...)`，之后又出现大量
+`Not on FX application thread; currentThread = Thread-52`。
+
+- `OracleFunctionCreateSqlGenerator` 与 `DamengFunctionCreateSqlGenerator` 的 create 路径
+  固定输出裸 `CREATE FUNCTION`，而 alter 路径已是 `CREATE OR REPLACE FUNCTION`；
+  PG/SQLServer create 路径也分别用 `CREATE OR REPLACE` / `CREATE OR ALTER`。
+  设计页同名「新建」保存因此无法沿用覆盖语义。
+- 真库探针（Oracle 23c 31521/FREEPDB1）：第一次裸 create OK、第二次精确 ORA-00955、
+  `CREATE OR REPLACE FUNCTION` OK；达梦同名 create 报「对象已存在」。
+- `StageManager.showMask` 的 callback 由 `EmbeddedMask` 在后台线程执行，而
+  `ShellDBFunctionDesignTabController.doInit/doSave` 直接改 JavaFX 控件、
+  弹输入框并刷新参数表，失败后 `initInfo()` 在后台线程崩溃，掩盖真实数据库错误。
+
+### 修复
+- 两个 create 生成器改为 `CREATE OR REPLACE FUNCTION`（旧行整段注释保留）。
+- 函数设计页 `init/save` 的遮罩回调改为 `FXUtil.runWait(this::doInit/doSave)`，
+  使 UI 读写回到 FX 线程；原业务方法不变。
+
+### 测试与反向验证
+- `RoutineAdditionalLiveMatrixTest` 四个 lane（PG / SQLServer / Oracle / 达梦）
+  新增 `function-create-existing-name-replaces`：同名再次 create 后回读函数并按返回值
+  断言函数体已被替换；每 lane 11 PASS / 0 FAIL / 0 SKIP。
+- `OracleFunctionCharacteristicTest.createGeneratorUsesReplaceForExistingName`、
+  `DamengFunctionCharacteristicTest.createGeneratorUsesReplaceForExistingName`：
+  断言 create SQL 以 `CREATE OR REPLACE FUNCTION ` 开头。
+- 反向验证：Oracle 生成器临时改回裸 CREATE → 离线断言失败，真库 lane 精确报
+  ORA-00955；达梦临时改回 → 离线断言失败，真库 lane 精确报「对象已存在」；
+  恢复后定向运行三个测试类共 15 PASS / 0 FAIL / 0 SKIP。
+- 命令：`python3 /tmp/easyshell_component_env.py 'OracleFunctionCharacteristicTest,DamengFunctionCharacteristicTest,RoutineAdditionalLiveMatrixTest'`。
+
+## §47 Oracle 函数 BIGINT 返回值：DDL 成功但对象 INVALID（2026-12-14）
+
+### 用户诉求与根因
+用户在上一个 ORA-00955 修复后再次反馈：返回值选 BIGINT 保存仍报
+`Oracle function compilation failed: DEMO.func2 / LINE 2, POSITION 8: PLS-00201:
+必须声明标识符 'BIGINT'`。
+
+- 真库探针（Oracle 11g XE `21521` 与 23c FREEPDB1 `31521`，SYSTEM 与 DEMO 均验证）：
+  裸 `RETURN BIGINT` 的 `CREATE OR REPLACE FUNCTION` **执行成功**，但
+  `ALL_OBJECTS.STATUS = INVALID`，`ALL_ERRORS` 记录 `PLS-00201`；`RETURN NUMBER` 为 VALID。
+  这就是 `assertFunctionValid` 抛错而 DDL 本身不报错的原因。
+- 逐类型扫描 `ShellOracleColumnUtil` 注册的设计页类型：`BIGINT`、`JSON` 在 PL/SQL
+  例程签名中非法；`INT/INTEGER/SMALLINT/DECIMAL/NUMERIC/VARCHAR2/BOOLEAN/CLOB/...` 均可用。
+- 另一个坑：不能照搬表列的 `NUMBER(19)` 映射。PL/SQL 函数签名和参数声明不接受
+  受约束类型，`NUMBER(19)` 会报 `PLS-00103: 出现符号 "("`；必须用无精度 `NUMBER`。
+
+### 修复
+- `OracleRoutineParam.routineType(String)`：`BIGINT -> NUMBER`，`JSON -> CLOB`；
+  `getDefinition()`（参数）与 `getTypeDefinition()`（返回值）都调用它，
+  create/alert 生成器和 SQL 预览同时生效。旧实现按项目习惯注释保留。
+- 表列 DDL 不走此映射，仍保持原有的长整型语义。
+
+### 测试与反向验证
+- `OracleFunctionCharacteristicTest`：新增 `bigintReturnAndParamMapToPlSqlType`
+  （生成 SQL 不含 BIGINT、不含 `NUMBER(`、返回/参数均为 NUMBER）与
+  `jsonReturnMapsToClob`；共 8 PASS。
+- `OracleFunctionCharacteristicIntegrationTest.bigintReturnAndParamCompileValid`：
+  走真实 `client.createFunction` / `client.alertFunction`，断言 `ALL_OBJECTS.STATUS='VALID'`
+  并回读函数体；4 PASS。
+- `RoutineAdditionalLiveMatrixTest` Oracle lane 新增
+  `oracle-function-bigint-return-valid`，create + alert 后真实调用返回值 44/55，
+  Oracle lane 12 PASS，其余三 lane 仍 11 PASS。
+- 反向验证：临时把 `BIGINT -> BIGINT` → 离线断言失败、集成测试真库精确
+  `PLS-00201`、矩阵场景复现用户日志同一行 `LINE 2, POSITION 8`；恢复后
+  4 个测试类 21 PASS / 0 FAIL / 0 SKIP。
+- 命令：`python3 /tmp/easyshell_component_env.py 'OracleFunctionCharacteristicTest,OracleFunctionCharacteristicIntegrationTest,RoutineAdditionalLiveMatrixTest,DamengFunctionCharacteristicTest'`。
+
+## 19. SQLServer 索引 UI 路径矩阵（2026-12-14）
+
+### 背景
+用户实测「SQLServer 索引重命名、删除失败」，但既有 `IndexLiveMatrixTest` 的
+`findIndex` 显式调用 `applyIndexScope` 补齐库/模式而全绿，与实测相悖。
+真实树节点 `ShellDBIndexTreeItem` 在构造时也调用 `target.applyIndexScope(index)`，
+因此**必须按 UI 等价路径（回读后补 scope）测试**，而不是裸 `selectIndexes` 对象。
+
+### 矩阵 `qa/component/SqlServerIndexUiPathLiveTest`
+真库 SQLServer 14333，6 场景全 PASS：唯一索引 drop / 唯一索引 rename（先建后删）/
+包含列+过滤索引 drop / 聚集索引 drop（独立无主键表）/ 中文索引名 drop / 改名后立即删除。
+关键：回读索引对象只有 name+tableName，必须补 dbName/schema 后 `client.dropIndex`
+才能拼出 `DROP INDEX [name] ON [schema].[table]`。
+
+### 反向验证
+临时让 `ShellIndexHelper.renameDefinition` 返回原定义 → `ui-unique-rename`
+精确失败（新索引名未替换，SQLServer 报同名索引已存在）；恢复后全绿。
+
+## 20. Oracle 函数返回值/参数类型双 lane 矩阵（2026-12-14）
+
+### 矩阵 `qa/component/OracleFunctionReturnTypeLiveMatrixTest`
+- 23c（FREEPDB1 `31521`）：15 PASS / 0 FAIL / 0 SKIP
+- 11g（XE `21521`）：13 PASS / 0 FAIL / 2 SKIP
+
+覆盖 12 种返回类型（NUMBER/BIGINT/BIGINT(19)/INT/INTEGER/SMALLINT/VARCHAR2/
+DATE/CLOB/FLOAT/BOOLEAN/JSON）+ 3 种 IN 参数（BIGINT/JSON/BOOLEAN），
+逐一 `createFunction` 并真实 `SELECT func() FROM DUAL` 回读值。
+
+### 能力边界（显式 SKIP，非缺陷）
+Oracle 11g 的 SQL 层没有 BOOLEAN 类型：PL/SQL 函数能创建成功，但无法从
+`SELECT` 调用/传 BOOLEAN 字面量；23c 起 SQL 层支持 BOOLEAN。
+用 `client.selectVersion()` 解析主版本号，`major < 23` 时对 BOOLEAN 返回/参数场景
+`ScenarioAssert.skip`，不伪装成 PASS。
+
+### 反向验证
+临时把 `OracleRoutineParam.routineType` 的 `BIGINT -> BIGINT` → 23c 矩阵精确在
+`func-return-BIGINT` 失败（`PLS-00201`/编译失败）；恢复后双 lane 全绿。

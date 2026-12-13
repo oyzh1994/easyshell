@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.postgresql.generator.table;
 
 import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.easyshell.db.index.ShellIndexHelper;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 import cn.oyzh.fx.db.check.DBCheck;
 import cn.oyzh.fx.db.check.DBChecks;
@@ -181,14 +182,16 @@ public class PostgresqlTableAlertSqlGenerator extends DBSqlGenerator {
             }
         }
 
-        // 删除字段，PostgreSQL不支持在一条语句中混合其他列操作
+        // 删除字段，PostgreSQL不支持在一条语句中混合其他列操作。
+        // 同批次改名后立即删除时库中仍是原名，按 originalName 删除。
         for (DBColumn column : param.getColumns()) {
             if (DBObjectList.isDeleted(column)) {
+                String dropName = StringUtil.blankToDefault(column.originalName(), column.getName());
                 builder = new StringBuilder();
                 builder.append("ALTER TABLE ")
                         .append(fullName)
                         .append(" DROP COLUMN ")
-                        .append(DBUtil.wrap(column.getName(), this.getDialect()))
+                        .append(DBUtil.wrap(dropName, this.getDialect()))
                         .append(";");
                 this.sqlList.add(builder.toString());
             }
@@ -429,8 +432,12 @@ public class PostgresqlTableAlertSqlGenerator extends DBSqlGenerator {
                 builder.append("INDEX ")
                         .append(DBUtil.wrap(index.getName(), this.getDialect()))
                         .append(" ON ").append(tableFullName);
-                // PostgreSQL索引方法（BTREE/HASH/GIN/GIST/BRIN/SPGIST）
-                if (StringUtil.isNotBlank(index.methodName())) {
+                // PostgreSQL索引方法（BTREE/HASH/GIN/GIST/BRIN/SPGIST）。
+                // 真库实测只有 BTREE 支持唯一索引，其余方法配 UNIQUE 会被拒绝
+                // （access method "hash/gin/..." does not support unique indexes）。
+                // 唯一性与方法互斥时保留唯一约束、降级 USING 后缀为默认 btree。
+                if (StringUtil.isNotBlank(index.methodName())
+                        && ShellIndexHelper.methodAllowed(this.getDialect(), index.methodName(), index.isUnique())) {
                     builder.append(" USING ").append(index.methodName());
                 }
                 builder.append(" (");

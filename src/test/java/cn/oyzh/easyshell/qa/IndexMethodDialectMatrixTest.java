@@ -223,8 +223,11 @@ public class IndexMethodDialectMatrixTest {
     }
 
     private static boolean generatedWithSpatialPrefix(String columnName, String columnType) {
-        return String.join("\n", alterSpatial(columnName, columnType))
-                .toUpperCase().contains("CREATE SPATIAL INDEX");
+        // 改表路径已改为「CREATE OR REPLACE SPATIAL INDEX」原子替换（避免 DROP 后 CREATE
+        // 失败丢旧索引），断言需同时接受新语法，否则几何列场景假 FAIL。
+        String sql = String.join("\n", alterSpatial(columnName, columnType)).toUpperCase();
+        return sql.contains("CREATE SPATIAL INDEX")
+                || sql.contains("CREATE OR REPLACE SPATIAL INDEX");
     }
 
     private static List<String> alterSpatial(String columnName, String columnType) {

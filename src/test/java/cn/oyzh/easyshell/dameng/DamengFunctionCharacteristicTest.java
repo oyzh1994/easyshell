@@ -55,6 +55,17 @@ public class DamengFunctionCharacteristicTest {
     }
 
     /**
+     * 设计页「新建函数」同名保存：create 生成器必须使用 CREATE OR REPLACE。
+     * 裸 CREATE FUNCTION 在同名对象已存在时报「对象已存在」，与 alert 路径行为不一致。
+     */
+    @Test
+    public void createGeneratorUsesReplaceForExistingName() {
+        String create = createSql("DETERMINISTIC", "INVOKER");
+        assertTrue("新建函数必须用 CREATE OR REPLACE，避免同名保存被拒:\n" + create,
+                create.trim().startsWith("CREATE OR REPLACE FUNCTION "));
+    }
+
+    /**
      * PIPELINED 单独存在时仍应紧邻 AS 之前。
      */
     @Test

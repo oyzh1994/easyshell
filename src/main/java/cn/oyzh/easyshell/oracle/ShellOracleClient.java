@@ -5,6 +5,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
+import cn.oyzh.easyshell.db.ShellDdlHelper;
 import cn.oyzh.easyshell.db.type.ShellTypeHelper;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellJumpConfig;
@@ -660,6 +661,17 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     @Override
     public void alertTable(DBTableAlertParam<?> param) {
         Connection connection = null;
+        // Oracle DDL 隐式提交，事务 rollback 撤销不了已执行的 DROP INDEX / DROP CONSTRAINT。
+        // 生成器对「变更索引」沿用 DROP 旧 → CREATE 新（Oracle 同列组合禁止并重索引，无法像达梦
+        // 那样 CREATE OR REPLACE INDEX）。一旦 CREATE / ADD 失败（如改唯一索引遇重复数据、方法不被
+        // 支持），旧对象已被隐式提交的 DROP 删除 → 索引/外键永久丢失。
+        // 与达梦 ShellDamengClient.alertTable 对齐：批次执行前捕获旧定义快照，catch 里按快照重建。
+        // 表名用表级 param 的 dbName/schema/tableName，与生成器 foreignKeyHandle 一致（对象自身
+        // 的 schema/tableName 可能为空，直接拿来构造补偿 SQL 会缺限定而补偿失败）。
+        Map<String, String[]> indexBackup = ShellDdlHelper.captureDroppedIndexDefinitions(
+                this, param.getIndexes());
+        Map<String, String[]> fkBackup = ShellDdlHelper.captureDroppedForeignKeys(
+                param.getForeignKeys(), getDialect(), param.getDbName(), param.getSchema(), param.tableName());
         try {
             List<String> sqlList = OracleTableAlertSqlGenerator.generateSql(param, this.supportsIdentity());
             // 无变化
@@ -683,6 +695,9 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         } catch (Exception ex) {
             ex.printStackTrace();
             DBUtil.rollback(connection);
+            // 补偿：按快照重建批次里被 DROP 的索引/外键，恢复保存前状态（恢复失败以 suppressed 附加）
+            ShellDdlHelper.restoreIndexes(this, indexBackup, ex);
+            ShellDdlHelper.restoreForeignKeys(this, fkBackup, ex);
             throw new ShellException(ex);
         }
     }
@@ -3113,17 +3128,23 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     public String showCreateType(DBType object) {
         String database = object.getDbName();
         String schema = object.getSchema();
-                String typeName = object.getName();
-        // 复用已有的完整类型查询，避免重复拼装DDL
-        for (OracleTypeDefinition type : this.selectTypes(new DBTypeSelectParam(database, schema))) {
-            if (StringUtil.equalsIgnoreCase(type.getName(), typeName)) {
-                String definition = type.getCreateDefinition();
-                String body = type.getBodyDefinition();
-                if (StringUtil.isNotBlank(body)) {
-                    definition = definition + "\n" + body;
-                }
-                return ShellTypeHelper.stripTerminator(definition);
+        String typeName = object.getName();
+        // 旧实现：全量查询再逐个比对名称，触发全库类型的 DBMS_METADATA.GET_DDL；
+        // 类型越多越慢，反复克隆场景下高频 GET_DDL 会放大会话游标压力，原文注释保留待清理
+        // for (OracleTypeDefinition type : this.selectTypes(new DBTypeSelectParam(database, schema))) {
+        //     if (StringUtil.equalsIgnoreCase(type.getName(), typeName)) {
+        //         ...
+        //     }
+        // }
+        // 只查目标类型：selectTypes 仅对匹配项调用 getTypeDefinition，避免全库 DDL 拉取
+        DBTypeSelectParam param = new DBTypeSelectParam(database, schema, typeName);
+        for (OracleTypeDefinition type : this.selectTypes(param)) {
+            String definition = type.getCreateDefinition();
+            String body = type.getBodyDefinition();
+            if (StringUtil.isNotBlank(body)) {
+                definition = definition + "\n" + body;
             }
+            return ShellTypeHelper.stripTerminator(definition);
         }
         return null;
     }
@@ -4104,9 +4125,12 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             if (function == null || StringUtil.isBlank(function.getReturnType())) {
                 throw new ShellException("Oracle function return type is required");
             }
+            Connection connection = this.connection(null, param.getSchema());
+            // Oracle 会拒绝标量返回 + PIPELINED、PIPELINED + RESULT_CACHE、OUT 参数 + RESULT_CACHE。
+            // 设计页复选框彼此独立，保存时按真库元数据归一化，避免生成必然编译失败的 DDL。
+            OracleFunctionCharacteristicHelper.normalizeForSave(function, connection, param.getSchema());
             String sql = OracleFunctionCreateSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
-            Connection connection = this.connection(null, param.getSchema());
             Statement statement = connection.createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
@@ -4145,6 +4169,8 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                 throw new ShellException("Oracle function return type is required");
             }
             Connection connection = this.connection(null, param.getSchema());
+            // 与新建路径一致：修改保存同样归一化互不兼容的函数特征。
+            OracleFunctionCharacteristicHelper.normalizeForSave(function, connection, param.getSchema());
             Statement statement = connection.createStatement();
             String sql = OracleFunctionAlertSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);

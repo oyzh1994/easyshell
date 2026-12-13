@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.postgresql.generator.table;
 
 import cn.oyzh.fx.db.param.DBTableCreateParam;
+import cn.oyzh.easyshell.db.index.ShellIndexHelper;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 import cn.oyzh.fx.db.check.DBCheck;
 import cn.oyzh.fx.db.check.DBChecks;
@@ -256,8 +257,11 @@ public class PostgresqlTableCreateSqlGenerator extends DBSqlGenerator {
                 builder.append("INDEX ")
                         .append(DBUtil.wrap(index.getName(), this.getDialect()))
                         .append(" ON ").append(tableFullName);
-                // PostgreSQL索引方法（BTREE/HASH/GIN/GIST/BRIN/SPGIST）
-                if (StringUtil.isNotBlank(index.methodName())) {
+                // PostgreSQL索引方法（BTREE/HASH/GIN/GIST/BRIN/SPGIST）。
+                // 真库实测只有 BTREE 支持唯一索引，其余方法配 UNIQUE 会被拒绝。
+                // 唯一性与方法互斥时保留唯一约束、降级 USING 后缀为默认 btree。
+                if (StringUtil.isNotBlank(index.methodName())
+                        && ShellIndexHelper.methodAllowed(this.getDialect(), index.methodName(), index.isUnique())) {
                     builder.append(" USING ").append(index.methodName());
                 }
                 builder.append(" (");

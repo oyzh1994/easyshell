@@ -6,6 +6,12 @@ import cn.oyzh.easyshell.dameng.object.DamengTable;
 import cn.oyzh.easyshell.db2.generator.table.Db2TableAlertSqlGenerator;
 import cn.oyzh.easyshell.db2.object.Db2Column;
 import cn.oyzh.easyshell.db2.object.Db2Table;
+import cn.oyzh.easyshell.h2.generator.table.H2TableAlertSqlGenerator;
+import cn.oyzh.easyshell.h2.object.H2Column;
+import cn.oyzh.easyshell.h2.object.H2Table;
+import cn.oyzh.easyshell.mariadb.generator.table.MariadbTableAlertSqlGenerator;
+import cn.oyzh.easyshell.mariadb.object.MariadbColumn;
+import cn.oyzh.easyshell.mariadb.object.MariadbTable;
 import cn.oyzh.easyshell.mysql.generator.table.MysqlTableAlertSqlGenerator;
 import cn.oyzh.easyshell.mysql.object.MysqlColumn;
 import cn.oyzh.easyshell.mysql.object.MysqlTable;
@@ -15,6 +21,9 @@ import cn.oyzh.easyshell.oracle.object.OracleTable;
 import cn.oyzh.easyshell.postgresql.generator.table.PostgresqlTableAlertSqlGenerator;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlColumn;
 import cn.oyzh.easyshell.postgresql.object.PostgresqlTable;
+import cn.oyzh.easyshell.sqlite.generator.table.SQLiteTableAlertSqlGenerator;
+import cn.oyzh.easyshell.sqlite.object.SQLiteColumn;
+import cn.oyzh.easyshell.sqlite.object.SQLiteTable;
 import cn.oyzh.easyshell.sqlserver.generator.table.SqlServerTableAlertSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerColumn;
 import cn.oyzh.easyshell.sqlserver.object.SqlServerTable;
@@ -175,6 +184,99 @@ public class TableAlterColumnClauseTest {
         assertFalse("MySQL 不应生成 RENAME COLUMN，实际:\n" + myText, myText.contains("RENAME COLUMN"));
     }
 
+    /**
+     * 同一次保存里把列改名后立即删除：删列必须按库中仍存在的原名执行。
+     *
+     * <p>用户实测 Oracle：t1_id → t1_id1（未保存）再删除，生成
+     * {@code DROP COLUMN "t1_id1"}，库里仍是 t1_id，报 ORA-00904。
+     * 未保存的改名不应进入任何 DDL；H2/SQLite 重建表时本就不引用被删列，
+     * 只要求新名不泄漏。</p>
+     */
+    @Test
+    public void renameThenDropColumnUsesOriginalName() {
+        // 逐列 DROP 的方言：DROP COLUMN 必须指向库中原名
+        assertRenameThenDrop("Oracle", new OracleTable(), "OracleColumn", "t1",
+                param -> OracleTableAlertSqlGenerator.generateSql(param, true), true);
+        assertRenameThenDrop("Dameng", new DamengTable(), "DamengColumn", "t1",
+                param -> DamengTableAlertSqlGenerator.generateSql(param), true);
+        assertRenameThenDrop("DB2", new Db2Table(), "Db2Column", "t1",
+                param -> Db2TableAlertSqlGenerator.generateSql(param), true);
+        assertRenameThenDrop("PostgreSQL", new PostgresqlTable(), "PostgresqlColumn", "t1",
+                param -> PostgresqlTableAlertSqlGenerator.generateSql(param), true);
+        assertRenameThenDrop("SQLServer", new SqlServerTable(), "SqlServerColumn", "t1",
+                param -> SqlServerTableAlertSqlGenerator.generateSql(param), true);
+        // MySQL/MariaDB 把 DROP 合并在一条 ALTER 中，同样必须按原名
+        assertRenameThenDrop("MySQL", new MysqlTable(), "MysqlColumn", "t1",
+                param -> MysqlTableAlertSqlGenerator.generateSql(param), true);
+        assertRenameThenDrop("MariaDB", new MariadbTable(), "MariadbColumn", "t1",
+                param -> MariadbTableAlertSqlGenerator.generateSql(param), true);
+        // 重建表方言：被删列完全不进入新表定义，新名也不得出现在复制语句里
+        assertRenameThenDrop("H2", new H2Table(), "H2Column", "t1",
+                param -> H2TableAlertSqlGenerator.generateSql(param), false);
+        assertRenameThenDrop("SQLite", new SQLiteTable(), "SQLiteColumn", "t1",
+                param -> SQLiteTableAlertSqlGenerator.generateSql(param), false);
+    }
+
+    /**
+     * 构造「已改名 + 已删除」列并执行断言。
+     */
+    /**
+     * 达梦：改名 + 生成列重建时，DROP 必须发生在 rename 之后并按新名删除。
+     *
+     * <p>生成列重建走「RENAME COLUMN 旧→新 → DROP COLUMN →  ADD COLUMN 新」，
+     * 若 DROP 用 originalName，则 rename 后库中原名已不存在，报「无效列名」。
+     * 与 Oracle 的顺序保持一致。</p>
+     */
+    @Test
+    public void damengGeneratedRebuildWithRenameDropsNewName() {
+        DamengTable table = damengTable();
+        DamengColumn column = new DamengColumn("c1");
+        column.setType("VARCHAR");
+        column.setSize(32);
+        column.initStatus();
+        column.setName("c1_new");
+        column.setGenerated(true);
+        column.setGeneratedExpression("1+1");
+        column.setChanged(true);
+        DBTableAlertParam<DamengTable> param = new DBTableAlertParam<>(table);
+        param.setColumns(DBColumns.of(List.of(column)));
+
+        List<String> sqlList = DamengTableAlertSqlGenerator.generateSql(param);
+        String sql = String.join("\n", sqlList);
+
+        assertTrue(sql, sql.contains("RENAME COLUMN \"c1\" TO \"c1_new\";"));
+        assertTrue("rename 后应按新名删除生成列，实际:\n" + sql,
+                sql.contains("DROP COLUMN \"c1_new\";"));
+        assertFalse("rename 后原列已不存在，不得按原名删除，实际:\n" + sql,
+                sql.contains("DROP COLUMN \"c1\";"));
+        assertTrue(sql, sql.contains("c1_new\" VARCHAR(32) GENERATED ALWAYS AS (1+1)"));
+    }
+
+    private static void assertRenameThenDrop(String dialect, DBTable table, String columnSimpleName,
+                                             String tableName,
+                                             java.util.function.Function<DBTableAlertParam<?>, List<String>> generator,
+                                             boolean expectOriginalName) {
+        table.setSchema("DEMO");
+        table.setName(tableName);
+        DBColumn retained = newColumn(columnSimpleName, "id");
+        retained.setType("INTEGER");
+        retained.initStatus();
+        DBColumn renamedThenDeleted = newColumn(columnSimpleName, "t1_id");
+        renamedThenDeleted.setType("INTEGER");
+        renamedThenDeleted.initStatus();
+        renamedThenDeleted.setName("t1_id1");
+        renamedThenDeleted.setDeleted(true);
+        DBTableAlertParam<?> param = new DBTableAlertParam<>(table);
+        param.setColumns(DBColumns.of(List.of(retained, renamedThenDeleted)));
+        String sql = String.join("\n", generator.apply(param));
+        assertFalse(dialect + " 未保存的新列名不得进入删列 DDL，实际:\n" + sql,
+                sql.contains("t1_id1"));
+        if (expectOriginalName) {
+            assertTrue(dialect + " 应按库中原名删除列，实际:\n" + sql,
+                    sql.contains("t1_id"));
+        }
+    }
+
     private static void assertOneRenamePerStatement(String dialect, List<String> sqlList, String token) {
         String text = String.join("\n", sqlList);
         assertTrue(dialect + " 应生成重命名语句，实际:\n" + text, text.contains(token));
@@ -224,10 +326,14 @@ public class TableAlterColumnClauseTest {
     private static DBColumn newColumn(String simpleName, String name) {
         return switch (simpleName) {
             case "OracleColumn" -> new OracleColumn(name);
+            case "DamengColumn" -> new DamengColumn(name);
             case "Db2Column" -> new Db2Column(name);
             case "PostgresqlColumn" -> new PostgresqlColumn(name);
             case "SqlServerColumn" -> new SqlServerColumn(name);
             case "MysqlColumn" -> new MysqlColumn(name);
+            case "MariadbColumn" -> new MariadbColumn(name);
+            case "H2Column" -> new H2Column(name);
+            case "SQLiteColumn" -> new SQLiteColumn(name);
             default -> throw new IllegalArgumentException(simpleName);
         };
     }

@@ -5,6 +5,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
+import cn.oyzh.easyshell.db.ShellDdlHelper;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellJumpConfig;
@@ -793,6 +794,12 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     @Override
     public void alertTable(DBTableAlertParam<?> param) {
         Connection connection = null;
+        // MySQL/MariaDB 不支持 CREATE OR REPLACE TRIGGER，变更触发器被生成器拆成
+        // 「DROP TRIGGER 旧 → CREATE TRIGGER 新」两条独立语句；DDL 隐式提交使 rollback
+        // 无法撤销已执行的 DROP，一旦 CREATE 失败旧触发器永久丢失。
+        // 与索引/外键一致：批次执行前按 originalName 捕获旧定义，catch 里重建。
+        Map<String, String[]> triggerBackup = ShellDdlHelper.captureDroppedTriggers(
+                this, param.getTriggers());
         try {
             List<String> sqlList = MysqlTableAlertSqlGenerator.generateSql(param);
             // 无变化
@@ -812,6 +819,8 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         } catch (Exception ex) {
             ex.printStackTrace();
             DBUtil.rollback(connection);
+            // 补偿：按快照重建批次里被 DROP 的触发器，恢复保存前状态（恢复失败以 suppressed 附加）
+            ShellDdlHelper.restoreTriggers(this, triggerBackup, ex);
             throw new ShellException(ex);
         }
     }

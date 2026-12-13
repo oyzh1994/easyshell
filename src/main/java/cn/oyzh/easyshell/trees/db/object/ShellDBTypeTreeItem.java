@@ -180,7 +180,8 @@ public class ShellDBTypeTreeItem extends RichTreeItem<ShellDBTypeTreeItemValue> 
      */
     private void doCloneType() {
         try {
-            String newName = this.typeName() + DBUtil.genCloneName();
+            String newName = cn.oyzh.easyshell.db.ShellDdlHelper.cloneObjectName(
+                    this.typeName(), DBUtil.genCloneName(), this.target.getDialect());
             this.target.cloneType(this.typeName(), newName, this.objectType());
             this.target.reloadTypes();
         } catch (Exception ex) {

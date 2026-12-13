@@ -24,6 +24,8 @@ import cn.oyzh.easyshell.qa.scenario.GeneratedColumnScenario;
 import cn.oyzh.easyshell.qa.scenario.IndexScenario;
 import cn.oyzh.easyshell.qa.scenario.InvalidDesignItemScenario;
 import cn.oyzh.easyshell.qa.scenario.LargeDataRebuildScenario;
+import cn.oyzh.easyshell.qa.scenario.RenameThenDropColumnScenario;
+import cn.oyzh.easyshell.qa.scenario.RenameThenDropObjectsScenario;
 import cn.oyzh.easyshell.qa.scenario.RoundTripAlterScenario;
 import cn.oyzh.easyshell.qa.scenario.SchemaChangeParityScenario;
 import cn.oyzh.easyshell.qa.scenario.Scenario;
@@ -112,6 +114,8 @@ public class TableDesignMatrixTest {
                 new DeepConstraintScenario(),
                 new InitFixtureScenario(),
                 new RoundTripAlterScenario(),
+                new RenameThenDropColumnScenario(),
+                new RenameThenDropObjectsScenario(),
                 new SchemaChangeParityScenario(),
                 new SqlRiskScenario(),
                 new FailedAlterAtomicityScenario(),

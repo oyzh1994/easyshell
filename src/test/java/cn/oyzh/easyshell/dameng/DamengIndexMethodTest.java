@@ -139,9 +139,11 @@ public class DamengIndexMethodTest {
         String sql = String.join("\n", sqlList);
         assertFalse("改表 SQL 不得含 CREATE HASH INDEX:\n" + sql,
                 sql.toUpperCase().contains("CREATE HASH INDEX"));
-        assertTrue("应退化为普通 CREATE INDEX:\n" + sql,
-                sql.toUpperCase().contains("CREATE INDEX \"INDEX_CAC4D\"")
-                        || sql.contains("CREATE INDEX \"index_cac4d\""));
+        // 改表路径为 CREATE OR REPLACE INDEX 原子替换，两种语法都表示方法已降级。
+        String upper = sql.toUpperCase();
+        assertTrue("应退化为普通 CREATE [OR REPLACE] INDEX:\n" + sql,
+                upper.contains("CREATE INDEX \"INDEX_CAC4D\"")
+                        || upper.contains("CREATE OR REPLACE INDEX \"INDEX_CAC4D\""));
     }
 
     /**
@@ -196,8 +198,11 @@ public class DamengIndexMethodTest {
 
         List<String> sqlList = alterSql(List.of(spatial), List.of(column("geom", "ST_GEOMETRY")));
         String sql = String.join("\n", sqlList);
+        // 改表路径为 CREATE OR REPLACE SPATIAL INDEX，两种语法都表示前缀未被裁剪。
+        String upper = sql.toUpperCase();
         assertTrue("应保留达梦 SPATIAL 前缀:\n" + sql,
-                sql.toUpperCase().contains("CREATE SPATIAL INDEX"));
+                upper.contains("CREATE SPATIAL INDEX")
+                        || upper.contains("CREATE OR REPLACE SPATIAL INDEX"));
     }
 
     /**

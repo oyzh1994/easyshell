@@ -253,7 +253,11 @@ public class OracleRoutineParam extends DBObject implements DBRoutineParam {
                 definition += " OUT ";
             }
         }
-        definition += " " + this.getType();
+        // 旧实现直接输出 this.getType()：设计页选 BIGINT/JSON 时 Oracle 的 DDL 能执行，
+        // 但 PL/SQL 编译成 INVALID 并报 PLS-00201（必须声明标识符），保存后被
+        // assertFunctionValid 判为失败。参数与返回值统一走 routineType 映射。
+        // definition += " " + this.getType();
+        definition += " " + routineType(this.getType());
         return definition;
     }
 
@@ -266,7 +270,35 @@ public class OracleRoutineParam extends DBObject implements DBRoutineParam {
         if (StringUtil.isBlank(this.getType())) {
             return "";
         }
-        return this.getType();
+        // 旧实现直接返回 this.getType()，BIGINT/JSON 在 Oracle PL/SQL 中不可编译。
+        // return this.getType();
+        return routineType(this.getType());
+    }
+
+    /**
+     * Oracle 例程参数/返回类型映射。
+     *
+     * <p>设计页类型清单复用了表列类型，但 PL/SQL 与 SQL 的类型集合并不完全一致：
+     * BIGINT、JSON 在 Oracle 11g/23c 里可以出现在 DDL 文本中，例程却会编译成
+     * INVALID（PLS-00201: must be declared）。表列 DDL 不走这里，只修正函数/过程。</p>
+     *
+     * @param type 设计页类型
+     * @return PL/SQL 可编译类型
+     */
+    static String routineType(String type) {
+        if (StringUtil.isBlank(type)) {
+            return type;
+        }
+        String upper = type.trim().toUpperCase(Locale.ROOT);
+        return switch (upper) {
+            // Oracle 没有 BIGINT；PL/SQL 例程签名也不接受受约束的 NUMBER(19)
+            // （会报 PLS-00103: 出现符号 "("），只能用无精度 NUMBER。
+            // 表列 DDL 仍按 NUMBER(19) 映射，二者不要混用。
+            case "BIGINT" -> "NUMBER";
+            // JSON 是 SQL 侧类型，PL/SQL 例程签名用 CLOB 承载。
+            case "JSON" -> "CLOB";
+            default -> type;
+        };
     }
 
     /**

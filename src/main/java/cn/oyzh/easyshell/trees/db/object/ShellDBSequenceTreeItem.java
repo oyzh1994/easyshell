@@ -131,7 +131,8 @@ public class ShellDBSequenceTreeItem<C extends ShellBaseClient & DBClient>
      */
     protected void doCloneSequence() {
         try {
-            String cloneName = this.sequenceName() + DBUtil.genCloneName();
+            String cloneName = cn.oyzh.easyshell.db.ShellDdlHelper.cloneObjectName(
+                    this.sequenceName(), DBUtil.genCloneName(), this.getDialect());
             this.client().cloneSequence(new DBCloneParam(this.dbName(), this.schema(), this.sequenceName(), cloneName, false));
             DBSequenceSelectParam param = new DBSequenceSelectParam(this.dbName(), this.schema(), cloneName);
             DBSequence sequence = this.client().selectSequence(param);

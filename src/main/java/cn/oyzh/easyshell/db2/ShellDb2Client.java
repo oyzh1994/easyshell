@@ -3595,17 +3595,20 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     public String showCreateType(DBType object) {
         String database = object.getDbName();
         String schema = object.getSchema();
-                String typeName = object.getName();
-        // 复用已有的完整类型查询，避免重复拼装DDL
-        for (Db2TypeDefinition type : this.selectTypes(new DBTypeSelectParam(database, schema))) {
-            if (StringUtil.equalsIgnoreCase(type.getName(), typeName)) {
-                String definition = type.getCreateDefinition();
-                String body = type.getBodyDefinition();
-                if (StringUtil.isNotBlank(body)) {
-                    definition = definition + "\n" + body;
-                }
-                return ShellTypeHelper.stripTerminator(definition);
+        String typeName = object.getName();
+        // 旧实现：全量查询再逐个比对名称，触发全库类型的定义查询；原文注释保留待清理
+        // for (Db2TypeDefinition type : this.selectTypes(new DBTypeSelectParam(database, schema))) {
+        //     if (StringUtil.equalsIgnoreCase(type.getName(), typeName)) { ... }
+        // }
+        // 只查目标类型，避免为单个类型拉全库定义
+        DBTypeSelectParam param = new DBTypeSelectParam(database, schema, typeName);
+        for (Db2TypeDefinition type : this.selectTypes(param)) {
+            String definition = type.getCreateDefinition();
+            String body = type.getBodyDefinition();
+            if (StringUtil.isNotBlank(body)) {
+                definition = definition + "\n" + body;
             }
+            return ShellTypeHelper.stripTerminator(definition);
         }
         return null;
     }

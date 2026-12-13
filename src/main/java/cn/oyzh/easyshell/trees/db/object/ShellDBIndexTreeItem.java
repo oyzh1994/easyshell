@@ -185,7 +185,8 @@ public class ShellDBIndexTreeItem extends RichTreeItem<ShellDBIndexTreeItemValue
      */
     private void doCloneIndex() {
         try {
-            String newName = this.indexName() + DBUtil.genCloneName();
+            String newName = cn.oyzh.easyshell.db.ShellDdlHelper.cloneObjectName(
+                    this.indexName(), DBUtil.genCloneName(), this.target.getDialect());
             this.target.cloneIndex(this.value, newName);
             this.target.reloadIndexes();
         } catch (Exception ex) {

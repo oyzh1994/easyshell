@@ -201,12 +201,14 @@ public class MariadbTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param   参数
      */
     protected void columnHandle(StringBuilder builder, DBTableAlertParam<?> param) {
-        // 删除语句先执行，否则可能异常
+        // 删除语句先执行，否则可能异常。
+        // 同批次改名后立即删除时库中仍是原名，按 originalName 删除；未保存的新名不得进入 DDL。
         for (DBColumn column : param.getColumns()) {
             // 删除字段
             if (DBObjectList.isDeleted(column)) {
+                String dropName = StringUtil.blankToDefault(column.originalName(), column.getName());
                 builder.append(" DROP COLUMN ")
-                        .append(DBUtil.wrap(column.getName(), this.getDialect()))
+                        .append(DBUtil.wrap(dropName, this.getDialect()))
                         .append(",\n");
                 this.changeFlag = true;
             }

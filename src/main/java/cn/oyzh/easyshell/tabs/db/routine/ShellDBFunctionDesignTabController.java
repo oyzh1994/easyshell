@@ -18,6 +18,7 @@ import cn.oyzh.fx.db.ui.DBFiledTypeComboBox;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.gui.tabs.RichTabController;
 import cn.oyzh.fx.gui.text.field.NumberTextField;
+import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.controls.box.FXVBox;
 import cn.oyzh.fx.plus.controls.tab.FXTabPane;
 import cn.oyzh.fx.plus.controls.table.FXTableColumn;
@@ -105,6 +106,12 @@ public class ShellDBFunctionDesignTabController extends RichTabController {
     @FXML
     private NumberTextField returnDigits;
 
+    /**
+     * 返回值字符集整行（标签 + 下拉框），无字符集能力时整行隐藏
+     */
+    @FXML
+    private FXHBox returnCharsetBox;
+
     @FXML
     private DBCharsetComboBox returnCharset;
 
@@ -160,7 +167,10 @@ public class ShellDBFunctionDesignTabController extends RichTabController {
         if (this.function == null) {
             this.function = this.target.newFunction();
         }
-        StageManager.showMask(this.getWindow(), this::doInit);
+        // showMask 的回调由遮罩在后台线程执行，doInit 内部直接操作 JavaFX 控件
+        // （TableColumn#setVisible、编辑器与参数表填充等）。保留原 doInit 实现，
+        // 在这里把回调整体切回 FX 线程，避免初始化阶段抛 Not on FX application thread。
+        StageManager.showMask(this.getWindow(), () -> FXUtil.runWait(this::doInit));
     }
 
     /**
@@ -328,46 +338,59 @@ public class ShellDBFunctionDesignTabController extends RichTabController {
      */
     private void initReturnInfo() {
         DBRoutineParam rp = this.function == null ? null : this.target.getReturnParam(this.function);
-        if (rp == null) {
-            return;
+        if (rp != null) {
+            this.returnType.select(rp.getType());
+            if (rp.getSize() != null) {
+                this.returnSize.setValue(rp.getSize());
+            }
+            if (rp.getDigits() != null) {
+                this.returnDigits.setValue(rp.getDigits());
+            }
+            if (StringUtil.isNotBlank(rp.getCharset())) {
+                this.returnCharset.select(rp.getCharset());
+            }
+            if (StringUtil.isNotBlank(rp.getValue())) {
+                this.returnValues.setValues(java.util.List.of(rp.getValue().split(",")));
+            }
         }
-        this.returnType.select(rp.getType());
-        if (rp.getSize() != null) {
-            this.returnSize.setValue(rp.getSize());
-        }
-        if (rp.getDigits() != null) {
-            this.returnDigits.setValue(rp.getDigits());
-        }
-        if (StringUtil.isNotBlank(rp.getCharset())) {
-            this.returnCharset.select(rp.getCharset());
-        }
-        if (StringUtil.isNotBlank(rp.getValue())) {
-            this.returnValues.setValues(java.util.List.of(rp.getValue().split(",")));
-        }
+        // 即使方言无返回值参数，也要按能力隐藏字符集整行，避免留下禁用占位。
         this.applyReturnEnable();
     }
 
     /**
-     * 按返回值类型启用/禁用长度、小数、字符集、值字段
+     * 按方言能力与返回值类型启用/禁用长度、小数、字符集、值字段。
+     * <p>
+     * 字符集整行（标签+下拉框）在无字符集方言或类型不支持时直接隐藏，
+     * 而不是留下灰色的禁用控件。
      */
     private void applyReturnEnable() {
         String type = this.returnType.getValue();
-        boolean charset = this.returnType.supportCharset();
+        boolean charset = showReturnCharsetRow(this.target.showCharsetColumns(), this.returnType.supportCharset());
         boolean size = this.returnType.supportSize();
         boolean digits = this.returnType.supportDigits();
         boolean value = this.returnType.supportValue();
-        this.returnCharset.setDisable(!charset || !this.target.showCharsetColumns());
+        this.returnCharset.setDisable(!charset);
         this.returnSize.setDisable(!size);
         this.returnDigits.setDisable(!digits);
         this.returnValues.setDisable(!value);
-        // 无字符集方言隐藏该行
-        this.returnCharset.setVisible(this.target.showCharsetColumns());
-        this.returnCharset.setManaged(this.target.showCharsetColumns());
+        this.returnCharsetBox.setVisible(charset);
+        this.returnCharsetBox.setManaged(charset);
         if (StringUtil.isBlank(type)) {
             this.returnSize.setDisable(true);
             this.returnDigits.setDisable(true);
             this.returnValues.setDisable(true);
         }
+    }
+
+    /**
+     * 返回值字符集整行是否可见：方言支持字符集列且当前类型支持字符集。
+     *
+     * @param dialectSupportsCharset 方言是否支持字符集列（MySQL/MariaDB 为 true）
+     * @param typeSupportsCharset    当前返回值类型是否支持字符集
+     * @return 是否展示字符集整行
+     */
+    static boolean showReturnCharsetRow(boolean dialectSupportsCharset, boolean typeSupportsCharset) {
+        return dialectSupportsCharset && typeSupportsCharset;
     }
 
     @FXML
@@ -385,7 +408,10 @@ public class ShellDBFunctionDesignTabController extends RichTabController {
 
     @FXML
     private void save() {
-        StageManager.showMask(this.getWindow(), this::doSave);
+        // 与 init 同理：doSave 会读取输入控件、弹输入框、回读函数并刷新树/参数表，
+        // 全部属于 FX 线程操作；保存失败时尤其不能让后续 initInfo 在后台线程崩溃，
+        // 否则 ORA-00955 提示会被 Not on FX application thread 级联异常淹没。
+        StageManager.showMask(this.getWindow(), () -> FXUtil.runWait(this::doSave));
     }
 
     private void doSave() {

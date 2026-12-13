@@ -12,6 +12,7 @@ import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.trigger.DBTriggers;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.index.ShellIndexHelper;
 import cn.oyzh.easyshell.oracle.ShellOracleHelper;
 import cn.oyzh.easyshell.oracle.object.OracleTable;
 import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
@@ -361,10 +362,15 @@ public class OracleTableCreateSqlGenerator extends DBSqlGenerator {
      */
     protected static String indexTypePrefix(DBIndex index) {
         StringBuilder prefix = new StringBuilder();
-        if (index.isUnique()) {
+        boolean unique = index.isUnique();
+        if (unique) {
             prefix.append("UNIQUE ");
         }
-        if ("BITMAP".equalsIgnoreCase(index.methodName())) {
+        // 真库实测 Oracle 不允许 UNIQUE BITMAP INDEX（ORA-00968）。唯一性与位图互斥时，
+        // 保留唯一约束（数据完整性优先）、降级掉 BITMAP 前缀，生成可执行的唯一 B-tree 索引。
+        // 能力判定统一收在 ShellIndexHelper，避免 create/alter/定义构造多处各写一份。
+        if (ShellIndexHelper.methodAllowed(DBDialect.ORACLE, index.methodName(), unique)
+                && "BITMAP".equalsIgnoreCase(index.methodName())) {
             prefix.append("BITMAP ");
         }
         return prefix.toString();

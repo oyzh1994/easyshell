@@ -160,11 +160,13 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
             }
         }
 
-        // 删除字段
+        // 删除字段：同一次保存里改名后立即删除时，库中仍是原名（改名未执行），
+        // 必须按 originalName 删除，否则 ORA-00904。新名只存在于未保存的设计页模型里。
         for (DBColumn column : param.getColumns()) {
             if (DBObjectList.isDeleted(column)) {
+                String dropName = StringUtil.blankToDefault(column.originalName(), column.getName());
                 this.sqlList.add("ALTER TABLE " + fullName + " DROP COLUMN "
-                        + DBUtil.wrap(column.getName(), this.getDialect()) + ";");
+                        + DBUtil.wrap(dropName, this.getDialect()) + ";");
             }
         }
 

@@ -145,11 +145,12 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
             }
         }
 
-        // 删除字段
+        // 删除字段：同批次改名后立即删除时库中仍是原名，按 originalName 删除。
         for (DBColumn column : param.getColumns()) {
             if (DBObjectList.isDeleted(column)) {
+                String dropName = StringUtil.blankToDefault(column.originalName(), column.getName());
                 this.sqlList.add("ALTER TABLE " + fullName + " DROP COLUMN "
-                        + DBUtil.wrap(column.getName(), this.getDialect()) + ";");
+                        + DBUtil.wrap(dropName, this.getDialect()) + ";");
             }
         }
 

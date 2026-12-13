@@ -25,8 +25,9 @@ public class ShellOracleFunctionAdvancedController implements ShellDBRoutineAdva
     @FXML
     private FXCheckBox parallelEnable;
 
-    @FXML
-    private FXCheckBox aggregate;
+    // Oracle 普通函数不支持 AGGREGATE，页面已停用该复选框（旧代码保留说明）
+    // @FXML
+    // private FXCheckBox aggregate;
 
     @FXML
     private FXCheckBox pipelined;
@@ -50,9 +51,10 @@ public class ShellOracleFunctionAdvancedController implements ShellDBRoutineAdva
             if (characteristic.replace("_", "").contains("PARALLELENABLE")) {
                 this.parallelEnable.setSelected(true);
             }
-            if (characteristic.contains("AGGREGATE")) {
-                this.aggregate.setSelected(true);
-            }
+            // AGGREGATE 不是普通函数的合法特征，生成器/保存归一化均剔除，页面不再展示
+//            if (characteristic.contains("AGGREGATE")) {
+//                this.aggregate.setSelected(true);
+//            }
             if (characteristic.contains("PIPELINED")) {
                 this.pipelined.setSelected(true);
             }
@@ -71,9 +73,10 @@ public class ShellOracleFunctionAdvancedController implements ShellDBRoutineAdva
         if (this.parallelEnable.isSelected()) {
             c.append(",PARALLEL_ENABLE");
         }
-        if (this.aggregate.isSelected()) {
-            c.append(",AGGREGATE");
-        }
+        // AGGREGATE 不是普通函数的合法特征，生成器/保存归一化均剔除，页面不再展示
+//        if (this.aggregate.isSelected()) {
+//            c.append(",AGGREGATE");
+//        }
         if (this.pipelined.isSelected()) {
             c.append(",PIPELINED");
         }
@@ -95,7 +98,7 @@ public class ShellOracleFunctionAdvancedController implements ShellDBRoutineAdva
     public void bindChanged(DBStatusListener listener) {
         DBStatusListenerManager.bindListener(this.securityType, listener);
         DBStatusListenerManager.bindListener(this.parallelEnable, listener);
-        DBStatusListenerManager.bindListener(this.aggregate, listener);
+        // DBStatusListenerManager.bindListener(this.aggregate, listener);
         DBStatusListenerManager.bindListener(this.pipelined, listener);
         DBStatusListenerManager.bindListener(this.deterministic, listener);
         DBStatusListenerManager.bindListener(this.resultCache, listener);
@@ -105,7 +108,7 @@ public class ShellOracleFunctionAdvancedController implements ShellDBRoutineAdva
     public void unbindChanged(DBStatusListener listener) {
         DBStatusListenerManager.unbindListener(this.securityType, listener);
         DBStatusListenerManager.unbindListener(this.parallelEnable, listener);
-        DBStatusListenerManager.unbindListener(this.aggregate, listener);
+        // DBStatusListenerManager.unbindListener(this.aggregate, listener);
         DBStatusListenerManager.unbindListener(this.pipelined, listener);
         DBStatusListenerManager.unbindListener(this.deterministic, listener);
         DBStatusListenerManager.unbindListener(this.resultCache, listener);

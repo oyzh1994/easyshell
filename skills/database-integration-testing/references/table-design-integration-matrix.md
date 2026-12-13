@@ -78,12 +78,40 @@ Test these as one coherent save after first inserting a row:
 - change nullability;
 - change a column comment;
 - delete an unused field;
+- rename a field and delete it **in the same save** (see below);
 - preserve existing row data after rename/type changes.
 
 Assert preview includes index drops and `REORG TABLE` when a structurally changed
 column is indexed. After save, reload columns and exercise an insert using defaults.
 Comments on created columns must be emitted even if the comment was set before the
 column's created flag.
+
+**Rename-then-delete in one save.** A deleted column is excluded from the rename loop
+(`DBObjectList.isChanged` is false for deleted objects), so its `name` is still the
+*unsaved* new value while the database holds `originalName`. Emitting
+`DROP COLUMN <name>` then fails: Oracle reports `ORA-00904: "t1_id1": 标识符无效`
+for `t1_id` → `t1_id1` → delete. Every in-place-drop generator must emit
+`DROP COLUMN <originalName>` (falling back to `name` only when the snapshot is blank);
+H2/SQLite rebuild generators already skip deleted columns entirely. Regression:
+`TableAlterColumnClauseTest.renameThenDropColumnUsesOriginalName` asserts across all
+nine dialects that the unsaved new name never appears in the generated DDL, and
+`RenameThenDropColumnScenario` asserts real client save + catalog read-back + row
+survival. Reverse-verified: the statement-level test fails on the old generator with
+`ALTER TABLE "DEMO"."t1" DROP COLUMN "t1_id1";` and is green after the fix.
+
+The same failure mode applies to indexes, triggers, checks and foreign keys; all four
+are now covered by `TableAlterRenameDropMatrixTest` (nine dialects × five object kinds
+plus created-then-deleted) and `RenameThenDropObjectsScenario` (real client save).
+Those generators already used `originalName()`, so the matrix guards against regression.
+
+**Opposite rule for rebuild-after-rename.** Dameng's generated-column rebuild emits
+`RENAME COLUMN old→new` first, then `DROP COLUMN`. Here the rename already happened, so
+the DROP must use `getName()` — using `originalName()` drops a name that no longer exists
+(`[-2106] 无效列名`). Oracle's equivalent path was already correct. Regression:
+`TableAlterColumnClauseTest.damengGeneratedRebuildWithRenameDropsNewName`; reverse-
+verified by restoring the old `originalName()` DROP, which fails with
+`ALTER TABLE "DEMO"."t1" DROP COLUMN "c1";`. General rule: the DROP name is decided by
+whether a rename ran earlier in the same batch, not by the object's deleted flag alone.
 
 Dameng-specific cross-family type change: with rows present, DM forbids a direct
 `MODIFY` between a high-precision numeric type (`DECIMAL`/`NUMERIC`/`NUMBER`/
@@ -487,6 +515,25 @@ and `PIPELINED` are all supported, but `PIPELINED` must be the last characterist
 The Dameng function advanced panel (`shellDamengFunctionAdvanced.fxml`) therefore
 offers only the four supported checkboxes; `AGGREGATE` was removed from the UI.
 
+For the Oracle function advanced-characteristic save failure, the maintained regressions
+are `OracleFunctionCharacteristicTest` (generator) and
+`OracleFunctionCharacteristicIntegrationTest` (live create + alert on Oracle 11g). Live
+11g probing established that `PIPELINED` requires a collection return type (PLS-00630),
+`RESULT_CACHE` is disallowed on pipelined functions and on subprograms with `OUT`/`IN OUT`
+parameters (PLS-00999), while scalar `PARALLEL_ENABLE`/`DETERMINISTIC`/`RESULT_CACHE` is valid.
+
+| Method | Coverage |
+| --- | --- |
+| `scalarReturnDropsPipelinedButKeepsResultCache` | scalar return must never emit `PIPELINED`; `RESULT_CACHE` stays legal |
+| `outParamDropsResultCache` | `OUT`/`IN OUT` parameters must not emit `RESULT_CACHE` |
+| `collectionReturnKeepsPipelinedDropsResultCache` | collection return keeps `PIPELINED`, drops `RESULT_CACHE` |
+| `aggregateIsNeverEmitted` / `unknownReturnTypeKeepsPipelinedForOfflinePreview` | inert `AGGREGATE` removed; unknown type left to live metadata |
+| `scalarReturnWithAllCharacteristicsSurvivesCreateAndAlert` | live: all five checked → valid CREATE + CREATE OR REPLACE round trip |
+| `outParamDropsResultCache` / `pipelinedCollectionDropsResultCache` | live: OUT parameter and collection-return edge cases stay VALID |
+
+The Oracle function advanced panel (`shellOracleFunctionAdvanced.fxml`) therefore disables
+the inert `AGGREGATE` checkbox; save normalization lives in `OracleFunctionCharacteristicHelper`.
+
 For the Dameng **procedure** `PARALLEL_ENABLE` defect, the maintained regressions are
 `DamengProcedureCharacteristicTest` (generator) and
 `DamengProcedureCharacteristicIntegrationTest` (live create + alert). Live DM8 probing
@@ -535,6 +582,12 @@ executable scenarios and prints a scenario × dialect coverage matrix.
     `TRIM`, DECIMAL uses an integer value, to avoid dialect formatting differences.
   - `ColumnAlterScenario`: change default / size / type / nullability / comment /
     rename, each as an independent table.
+  - `RenameThenDropColumnScenario`: rename a column and mark it deleted in the same
+    save; preview must not leak the unsaved new name, the save must succeed, and
+    catalog read-back plus the surviving row prove the original column is gone.
+  - `RenameThenDropObjectsScenario`: the same rename+delete sequence for indexes,
+    checks, triggers and foreign keys (each on an isolated table), asserting preview,
+    real save and catalog read-back.
   - `IndexScenario`: normal + unique index create, unique-constraint data behavior,
     rename/change-columns (drop+create), type change (H2 NORMAL→HASH, SQLite SKIP),
     index-comment explicit SKIP (H2/SQLite don't support it).
@@ -589,7 +642,7 @@ mvn -o -Dtest=TableDesignMatrixTest test
 A FAIL cell is a real defect (as when the harness found that SQLite's rebuild kept a
 dropped column in the new `CREATE TABLE` definition); fix the lowest shared generator,
 add a statement-level regression, then rerun the matrix. Current baseline: H2+SQLite,
-27 scenarios, 410 PASS / 0 FAIL / 19 SKIP (SKIPs are genuine capability gaps).
+31 scenarios, 482 PASS / 0 FAIL / 19 SKIP (SKIPs are genuine capability gaps).
 
 Scenarios added for the full table-design page:
 

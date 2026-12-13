@@ -360,7 +360,8 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
      * @return 克隆表名称
      */
     protected String cloneName() {
-        return this.tableName() + DBUtil.genCloneName();
+        return cn.oyzh.easyshell.db.ShellDdlHelper.cloneObjectName(
+                this.tableName(), DBUtil.genCloneName(), this.getDialect());
     }
 
     /**
