@@ -218,43 +218,68 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
                 this.message("Transport Table " + tableName + " Starting");
                 DBColumns<DamengColumn> columns = new DBColumns<>(this.sourceClient.selectColumns(new DBColumnSelectParam(this.sourceSchema, this.sourceSchema, tableName)));
                 boolean hasIdentity = columns.hasAutoIncrement() && !StringUtil.containsIgnoreCase(createDefinition, " AUTO_INCREMENT ");
-                if (hasIdentity) {
-                    this.doBatchInsert();
-                    this.targetClient.setIdentityInsert(new DBTableIdentityParam(null, this.targetSchema, tableName, true));
-                }
-                long start = 0;
-                while (true) {
-                    this.checkInterrupt();
-                    try {
-                        DBRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> param = new DBRecordSelectParam<>(null, this.sourceSchema);
-                        param.setStart(start);
-                        param.setReadonly(true);
-                        param.setTableName(tableName);
-                        param.setSchema(this.sourceSchema);
-                        param.setLimit((long) this.selectLimit);
-                        List<DamengRecord> records = this.sourceClient.selectRecords(param);
-                        if (CollectionUtil.isEmpty(records)) {
-                            break;
-                        }
-                        List<String> list = ShellDamengDataUtil.toInsertSql(columns, records, true);
-                        this.addInsert(list);
-                        start += this.selectLimit;
-                        // 更新状态
-                        this.processed(0);
-                    } catch (Exception ex) {
-                        if (this.isContinueWithErrors()) {
-                            this.exception(ex);
-                            this.processedDecr();
-                            this.getInsertList().clear();
-                        } else {
-                            throw ex;
+                // 【修复】达梦自引用外键由语句级触发器 SREF_CON_TRIG..._AS 校验：SELECT * 无 ORDER BY
+                // 按索引顺序返回，子行可能先于父行落入 insertBatch，报 -2672「违反引用约束」。
+                // 传输前临时禁用自引用约束，数据全部落盘后再启用（数据完整时启用校验通过）。
+                // 非自引用外键由表级依赖排序保证父表先传，无需处理。
+                List<String> selfRefConstraints = ShellDamengUtil.selectSelfReferenceConstraintNames(
+                        this.targetClient, this.targetSchema, tableName);
+                boolean selfRefDisabled = false;
+                try {
+                    if (CollectionUtil.isNotEmpty(selfRefConstraints)) {
+                        this.targetClient.executeSqlList(null, this.targetSchema,
+                                ShellDamengUtil.constraintDdl(this.targetSchema, tableName, selfRefConstraints, false));
+                        selfRefDisabled = true;
+                    }
+                    if (hasIdentity) {
+                        this.doBatchInsert();
+                        this.targetClient.setIdentityInsert(new DBTableIdentityParam(null, this.targetSchema, tableName, true));
+                    }
+                    long start = 0;
+                    while (true) {
+                        this.checkInterrupt();
+                        try {
+                            DBRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> param = new DBRecordSelectParam<>(null, this.sourceSchema);
+                            param.setStart(start);
+                            param.setReadonly(true);
+                            param.setTableName(tableName);
+                            param.setSchema(this.sourceSchema);
+                            param.setLimit((long) this.selectLimit);
+                            List<DamengRecord> records = this.sourceClient.selectRecords(param);
+                            if (CollectionUtil.isEmpty(records)) {
+                                break;
+                            }
+                            List<String> list = ShellDamengDataUtil.toInsertSql(columns, records, true);
+                            this.addInsert(list);
+                            start += this.selectLimit;
+                            // 更新状态
+                            this.processed(0);
+                        } catch (Exception ex) {
+                            if (this.isContinueWithErrors()) {
+                                this.exception(ex);
+                                this.processedDecr();
+                                this.getInsertList().clear();
+                            } else {
+                                throw ex;
+                            }
                         }
                     }
-                }
-                // 收尾批量插入：自增列必须在关闭 IDENTITY_INSERT 之前落盘
-                this.doBatchInsert();
-                if (hasIdentity) {
-                    this.targetClient.setIdentityInsert(new DBTableIdentityParam(null, this.targetSchema, tableName, false));
+                    // 收尾批量插入：自增列必须在关闭 IDENTITY_INSERT 之前落盘
+                    this.doBatchInsert();
+                } finally {
+                    // 无论成功失败都尝试恢复自引用约束，避免约束停留在 DISABLED 状态。
+                    // 若启用失败（如源数据确有孤立引用），异常如实上抛，不吞错。
+                    // 嵌套 finally 保证即使启用约束失败，IDENTITY_INSERT 也一定关闭，避免连接状态泄漏。
+                    try {
+                        if (selfRefDisabled) {
+                            this.targetClient.executeSqlList(null, this.targetSchema,
+                                    ShellDamengUtil.constraintDdl(this.targetSchema, tableName, selfRefConstraints, true));
+                        }
+                    } finally {
+                        if (hasIdentity) {
+                            this.targetClient.setIdentityInsert(new DBTableIdentityParam(null, this.targetSchema, tableName, false));
+                        }
+                    }
                 }
                 this.message("Transport Table " + tableName + " Finished");
             }

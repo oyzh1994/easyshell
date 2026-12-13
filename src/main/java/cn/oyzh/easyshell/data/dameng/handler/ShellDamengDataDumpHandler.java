@@ -308,7 +308,11 @@ public class ShellDamengDataDumpHandler extends DBDataDumpHandler {
         for (DamengIndex index : indexes) {
             try {
                 this.checkInterrupt();
-                if (constraintIndexes.contains(index.getName())) {
+                // 【修复】主键/唯一/外键约束自动创建的系统索引随建表语句生成，名字形如 INDEX+数字，
+                // 目标库重建后名称变化且禁止按旧名 DROP/CREATE OR REPLACE（报「无效的索引名」）。
+                // 必须跳过，否则运行转储 SQL 失败，并与用户显式索引产生「此列列表已索引」冲突。
+                if (constraintIndexes.contains(index.getName())
+                        || ShellDamengUtil.isSystemGeneratedIndexName(index.getName())) {
                     continue;
                 }
                 String definition = this.dbClient.selectIndexDefinition(this.dbClient.index(null, this.schema, index.getName()));
@@ -545,6 +549,9 @@ public class ShellDamengDataDumpHandler extends DBDataDumpHandler {
                     // TODO: 去除特定架构
                     //                createDefinition = createDefinition.replaceFirst(DBUtil.wrap(trigger.getSchema(), this.dialect) + ".", "");
                     createDefinition = ShellDamengUtil.removeSchema(createDefinition, trigger.getSchema());
+                    // 【修复】与数据传输对齐：GET_DDL 回读的 START WITH 与 MINVALUE/MAXVALUE
+                    // 在序列值推进后可能冲突，原样写出运行报 -3605「MINVALUE 不能大于当前值」。
+                    createDefinition = ShellDamengUtil.normalizeSequenceCreateDdl(createDefinition);
                     this.fileWriter.appendLines(List.of(line0, line1, line2, line3, dropSequence, line4, createDefinition, line5, line6));
                     this.processedIncr();
                 } catch (Exception ex) {

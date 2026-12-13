@@ -804,6 +804,138 @@ private ShellDamengUtil() {
         return ddl.substring(0, matcher.start(2)) + replacement + ddl.substring(matcher.end(2));
     }
 
+    /**
+     * 判定达梦索引名是否由系统为约束自动生成。
+     *
+     * <p>达梦为主键/唯一/外键约束自动创建的索引统一命名为 {@code INDEX} + 数字序号
+     * （如 {@code INDEX33564036}，对应 {@code ALL_INDEXES.GENERATED='Y'} 或约束 INDEX_NAME）。
+     * 这类索引随建表语句一并生成，且名字在每次建表时重新分配；达梦禁止用户按系统名
+     * DROP / CREATE OR REPLACE（报「试图删除系统索引」「无效的索引名」）。整库/单表转储
+     * 若把它们当作普通索引写出，运行转储 SQL 必然失败，还会与用户显式索引产生
+     * 「此列列表已索引」冲突。因此转储时必须跳过。</p>
+     *
+     * @param name 索引名
+     * @return 系统自动生成索引返回 true
+     */
+    public static boolean isSystemGeneratedIndexName(String name) {
+        if (StringUtil.isEmpty(name)) {
+            return false;
+        }
+        return Pattern.matches("INDEX\\d+", name);
+    }
+
+    /**
+     * 查询表的自引用外键约束名（外键引用的目标表就是本表）。
+     *
+     * <p>达梦为自引用外键生成语句级内部触发器 {@code SREF_CON_TRIG..._AS}，批量插入按
+     * 逐条 INSERT 执行时，若子行先于其引用父行落盘，会报 -2672「违反引用约束」。
+     * 达梦 {@code SELECT *} 无 ORDER BY 时按索引顺序返回，无法保证父行在前，因此传输/
+     * 运行数据前需临时禁用这类约束，待数据全部落盘后再启用（数据完整时启用校验通过）。
+     * 非自引用外键由表级依赖排序保证父表先传，不在此列。</p>
+     *
+     * @param client    客户端
+     * @param schema    模式
+     * @param tableName 表名
+     * @return 自引用外键约束名列表（可能为空，永不为 null）
+     */
+    public static List<String> selectSelfReferenceConstraintNames(ShellDamengClient client, String schema, String tableName) {
+        List<String> names = new ArrayList<>();
+        if (client == null || StringUtil.isEmpty(schema) || StringUtil.isEmpty(tableName)) {
+            return names;
+        }
+        List<cn.oyzh.easyshell.dameng.object.DamengForeignKey> foreignKeys = client.selectForeignKeys(
+                new cn.oyzh.fx.db.param.DBForeignKeySelectParam(null, schema, tableName));
+        if (CollectionUtil.isEmpty(foreignKeys)) {
+            return names;
+        }
+        for (cn.oyzh.easyshell.dameng.object.DamengForeignKey fk : foreignKeys) {
+            String refTable = fk.getReferencedTable();
+            String name = fk.getName();
+            if (StringUtil.isNotEmpty(name) && StringUtil.equalsIgnoreCase(refTable, tableName)) {
+                names.add(name);
+            }
+        }
+        return names;
+    }
+
+    /**
+     * 从 INSERT 语句解析目标表名（用于运行 SQL 文件时按表禁用自引用约束）。
+     *
+     * <p>转储 INSERT 形如 {@code INSERT INTO "T" (...) VALUES (...);}；也兼容无引号、
+     * 以及 {@code "SCHEMA"."T"} 限定形式（取最后一段表名）。非 INSERT 语句返回 null。</p>
+     *
+     * @param sql SQL 语句
+     * @return 表名，无法解析返回 null
+     */
+    public static String extractInsertTableName(String sql) {
+        if (StringUtil.isEmpty(sql)) {
+            return null;
+        }
+        Matcher matcher = Pattern.compile("(?i)^\\s*INSERT\\s+INTO\\s+((?:\"[^\"]+\"|[\\w$]+)(?:\\.(?:\"[^\"]+\"|[\\w$]+))?)").matcher(sql);
+        if (!matcher.find()) {
+            return null;
+        }
+        String qualified = matcher.group(1);
+        int dot = qualified.lastIndexOf('.');
+        String name = dot >= 0 ? qualified.substring(dot + 1) : qualified;
+        if (name.length() >= 2 && name.startsWith("\"") && name.endsWith("\"")) {
+            name = name.substring(1, name.length() - 1);
+        }
+        return name.isEmpty() ? null : name;
+    }
+
+    /**
+     * 判定达梦对象名是否为位图索引内部对象（辅助表 {@code BM$_<数字>} 或触发器
+     * {@code BM$_TRG_<数字>}），这类对象由 CREATE BITMAP INDEX 自动生成，达梦禁止
+     * 用户单独 CREATE，且随位图索引存在无需导出/传输。Java 侧判定与 SQL 的
+     * {@code NOT LIKE 'BM$%'} 对齐，供解析第三方/旧转储文件时容错。
+     *
+     * @param name 对象名
+     * @return 内部对象返回 true
+     */
+    public static boolean isBitmapInternalObjectName(String name) {
+        if (StringUtil.isEmpty(name)) {
+            return false;
+        }
+        return Pattern.matches("(?i)BM\\$_(TRG_)?\\d+", name.trim());
+    }
+
+    /**
+     * 判断一条 SQL 文本是否引用了达梦位图索引内部对象（形如 {@code "BM$_33565266"}）。
+     * 用于运行旧转储文件时跳过这类无效 DDL（达梦禁止用户单独 CREATE/INSERT 内部辅助表）。
+     *
+     * @param sql SQL 语句
+     * @return 引用了内部对象返回 true
+     */
+    public static boolean containsBitmapInternalObject(String sql) {
+        if (StringUtil.isEmpty(sql)) {
+            return false;
+        }
+        return Pattern.compile("\"BM\\$_(TRG_)?\\d+\"").matcher(sql).find();
+    }
+
+    /**
+     * 生成 ALTER TABLE ... DISABLE/ENABLE CONSTRAINT 语句。
+     *
+     * @param schema     模式
+     * @param tableName  表名
+     * @param constraints 约束名列表
+     * @param enable     true 生成 ENABLE，false 生成 DISABLE
+     * @return DDL 语句列表
+     */
+    public static List<String> constraintDdl(String schema, String tableName, List<String> constraints, boolean enable) {
+        List<String> sqlList = new ArrayList<>();
+        if (CollectionUtil.isEmpty(constraints)) {
+            return sqlList;
+        }
+        String table = "\"" + tableName + "\"";
+        String action = enable ? "ENABLE" : "DISABLE";
+        for (String name : constraints) {
+            sqlList.add("ALTER TABLE " + table + " " + action + " CONSTRAINT \"" + name + "\"");
+        }
+        return sqlList;
+    }
+
     public static String removeSchema(String sql, String schema) {
         if (StringUtil.isEmpty(sql) || StringUtil.isEmpty(schema)) {
             return sql;
