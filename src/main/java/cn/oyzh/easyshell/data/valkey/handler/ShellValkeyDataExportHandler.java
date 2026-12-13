@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.data.valkey.handler;
 
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.common.xml.XmlUtil;
 import cn.oyzh.easyshell.valkey.ShellValkeyClient;
 import cn.oyzh.easyshell.valkey.ShellValkeyKeyUtil;
 import cn.oyzh.easyshell.valkey.key.ShellValkeyKey;
@@ -298,10 +299,12 @@ public class ShellValkeyDataExportHandler extends DataExportHandler {
                     FileRecord record = new FileRecord();
                     // 序列化键值
                     String value = ShellValkeyKeyUtil.serializeNode(redisKey);
-                    record.put(0, key);
-                    record.put(1, value);
+                    // XML 格式需对字段值转义，否则含 & < > 等字符的键/值会破坏 XML 文档，
+                    // 导入时 StAX 解析失败（与 Redis 导出处理器保持一致）。
+                    record.put(0, this.escaped(key));
+                    record.put(1, this.escaped(value));
                     record.put(2, redisKey.getDbIndex());
-                    record.put(3, redisKey.typeName());
+                    record.put(3, this.escaped(redisKey.typeName()));
                     if (redisKey.getTtl() != null) {
                         record.put(4, redisKey.getTtl());
                     }
@@ -441,6 +444,32 @@ public class ShellValkeyDataExportHandler extends DataExportHandler {
      */
     public void compress(boolean compress) {
         this.config.compress(compress);
+    }
+
+    /**
+     * XML 格式需要对字段值转义，其它格式原样返回。
+     * 先转义 &amp;，再转义 &lt; &gt;；并剔除 XML 1.0 禁止的控制字符，
+     * 避免导出文件无法被 StAX 解析。与 Redis 导出处理器 escaped 一致。
+     *
+     * @param value 原始值
+     * @return 写入文件的值
+     */
+    private String escaped(String value) {
+        if (value == null || !"xml".equalsIgnoreCase(this.fileType)) {
+            return value;
+        }
+        StringBuilder safe = new StringBuilder(value.length());
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (c == 0x9 || c == 0xA || c == 0xD) {
+                safe.append(c);
+            } else if (c >= 0x20 && c != 0xFFFE && c != 0xFFFF) {
+                // 保留合法字符，含 UTF-16 代理对（如 emoji 😀），不能按单 char 排除
+                safe.append(c);
+            }
+            // 其余非法控制字符（XML 1.0 禁止）丢弃，避免生成无法解析的 XML
+        }
+        return XmlUtil.escape(safe.toString());
     }
 }
 

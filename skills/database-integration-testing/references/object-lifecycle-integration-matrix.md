@@ -1793,3 +1793,46 @@ DB2 LUW 11.5.8 目录实测（`SYSCAT.ROUTINEPARMS`，`SPECIFICNAME=SQL261210092
 - 反向 3：Oracle 排序参数还原 → `sortPutsParentBeforeChild` 精确失败
   「实际顺序=[ORDERS, USERS] (parent=1, child=0)」，恢复全绿。
 - 定向回归：`DamengDataWorkflowUiIntegrationTest` 9/9 通过。
+
+## §40 非SQL四协议数据流转矩阵：导入/导出/传输/转储/运行（2026-12-13）
+
+### 背景与缺口
+用户指出「mongo 数据导出导入压根没好好测试」，要求对 mongo/redis/valkey/zk 的数据相关
+导入、导出、传输、转储、运行全部做真服务矩阵冒烟。核查发现：
+- 现有 `ShellRedisDataLiveTest`/`ShellZKDataLiveTest` 用 JUnit assert 覆盖部分往返，
+  但不是显式 PASS/FAIL/SKIP 矩阵；**valkey 数据 handler 完全无测试**；
+  **mongo 转储（DumpHandler）完全无测试**，导出/导入/运行只在 `MongoComplexDataIntegrationTest` 里。
+- 现有 live 测试用旧端点（6379/7379，已 DOWN）；实际 qa 容器映射到 16379/16380。
+
+### 矩阵 `qa/nosql/full/NoSqlDataFlowMatrixTest`（真服务，21 场景）
+连接取自导出的连接文件模板（NoSqlFullSupport），端点指向可达 qa 容器。
+每个格式独立成 cell（scene 形如 `redis.export-import.json`）：
+- **Mongo**（6）：JSON/CSV/TXT 导出→导入往返（校验 `$oid`/`$numberDecimal`/Document 保真）、
+  跨库 transport、dump→run script 闭环（转储 JS 含 drop/insert，运行零异常且行数还原）、
+  queryLimit=1 分页往返。
+- **Redis**（5）：json/csv/xml/excel 全类型往返 + 跨库 transport（TTL 保留、内容一致）。
+- **Valkey**（4）：json/csv/xml 全类型往返 + 跨库 transport。
+- **ZK**（6）：json/xml/excel 子树往返、ACL 往返、跨 chroot transport（二进制字节级保真）、
+  文本格式二进制限制 SKIP。
+结果：`TOTAL: 35 PASS, 0 FAIL, 1 SKIP`。
+
+### 发现并修复的产品 bug：Valkey XML 导出缺转义
+`ShellValkeyDataExportHandler` 从 Redis 改造时漏掉 `escaped()`：含 `& < >` 的键/值写出裸字符，
+导入 StAX 解析报 `XMLStreamException: ParseError at [row,col] entity 名称非法`。
+修复（不删旧代码）：export 写记录时 key/value/type 走 `escaped()`（XmlUtil.escape +
+剔除 XML 1.0 非法控制字符），与 Redis 对齐。
+**代理对坑**：过滤控制字符时不能按单 char 排除 `0xD800-0xDFFF`，否则 emoji（😀，合法代理对）
+被丢弃导致往返丢字符；改为 `c>=0x20 && c!=0xFFFE && c!=0xFFFF` 保留全部合法字符。
+反向验证：去掉 `escaped` 调用 → `valkey.export-import.xml` 精确 FAIL
+（`xml 导入无异常 -> XMLStreamException ParseError`），json/csv 仍 PASS，恢复全绿。
+（为此把 export/import 的 doAction 纳入 checkThrows，异常精确记为该 scene 的 FAIL。）
+
+### 固有限制与夹具坑（显式 SKIP / 记录）
+- ZK 导入导出按 charset 文本编解码，非 UTF-8 二进制无法在文件往返保真；二进制字节级保真
+  由 transport 覆盖（`zk.binary-text-limit` 显式 SKIP）。
+- qa-valkey 9.1.3 未装 RedisJSON：`JSON.SET` unknown command，夹具改用普通 string。
+- ZK client 须先 `start(timeout)`；transport 的 chroot 根节点须预先存在。
+- `MongoComplexDataIntegrationTest` 硬编码旧密码致认证失败（既有问题），新矩阵走正确凭据。
+- 定向回归：`ValkeyFullMatrixTest` 18 PASS/0 FAIL/1 SKIP、`ShellRedisDataLiveTest` 通过。
+  既有 `ShellZKDataLiveTest#importHandwrittenJsonWithOddRows`（\\u0001 非法路径计数）与
+  `MongoComplexDataIntegrationTest`（旧密码）失败为既存问题，与本轮 valkey 改动无关。

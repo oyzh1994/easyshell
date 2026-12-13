@@ -1,5 +1,8 @@
-WHENEVER SQLERROR CONTINUE
-
+-- SQL*Plus-only directives (WHENEVER SQLERROR CONTINUE, @, PROMPT, ...) are
+-- intentionally omitted: JDBC-based SQL runners would send them to the server
+-- and fail with ORA-00900 (invalid SQL statement).
+-- Docker entrypoint runs this script as SYS connected to the CDB root, so the
+-- container switch below is required before creating the application schema.
 ALTER SESSION SET CONTAINER = FREEPDB1;
 
 -- Application login: DEMO / Demo2026

@@ -33,6 +33,7 @@
 ## QA harness
 - qa/DbDriver+Scenario+CoverageMatrix+ScenarioAssert，PASS/FAIL/SKIP 无静默跳过；连接从导出 json 注入 env（PG_*/MYSQL_*/MARIADB_*/DAMENG_*/SQLSERVER_*/DB2_*），密码不回显；达梦 schema 用 prop("dameng.schema","DAMENG_SCHEMA",USER)。
 - 反向验证硬要求：篡改关键断言必须精确 expected/actual 失败，恢复后全绿。并行 mvn compile/clean 会删 target/classes 致 NoClassDefFoundError，构建稳定后联合运行全绿。
+- 非SQL数据流转矩阵 `qa/nosql/full/NoSqlDataFlowMatrixTest`（21场景）走 NoSqlFullSupport 模板，真服务端口 redis16379/valkey16380/zk2181/mongo27017。Valkey export 曾漏 XML 转义（含 &<> 值致导入 StAX ParseError），已补 escaped()（XmlUtil.escape）；过滤 XML 非法控制字符时勿按单 char 排除 0xD800-0xDFFF，否则 emoji 代理对丢失。ZK 导入导出按 charset 文本编解码，非UTF8二进制仅 transport 可保真（文本往返显式 SKIP）。qa-valkey 9.1.3 无 RedisJSON(JSON.SET 不可用)。详见参考矩阵 §40。
 
 ## 其他
 - Linux 中文输入 toolkit 前 ImeEnv.install()；打包只留 EasyShell_v*.tar.gz。i18n：easyshell ascii+\uXXXX+LF+%s，base-i18n latin-1+CRLF+{0}，8 语言。Docker 基线 docker/postgresql/init.sql 旧卷不自动重跑。

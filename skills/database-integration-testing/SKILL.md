@@ -827,6 +827,28 @@ create/alert DDL 不产生非法子句、真库拒绝 AUTHID 与 SQL SECURITY、
   Restore it into a schema where the parent (and referenced parent rows) already exist, then
   assert the FK still rejects orphan rows.
 
+## NoSQL 数据流转矩阵：导入/导出/传输/转储/运行 (2026-12-13)
+- `qa/nosql/full/NoSqlDataFlowMatrixTest` 用真服务覆盖四协议数据流转（连接仍取 `NoSqlFullSupport`
+  导出模板，端点指向 qa 容器 redis:16379 / valkey:16380 / zk:2181 / mongo:27017）：
+  - **Mongo**：JSON/CSV/TXT 导出→导入往返（BSON 扩展类型 `$oid`/`$numberDecimal` 保真）、
+    跨库 transport、dump 转储→run script 运行闭环、queryLimit=1 分页不丢行。
+  - **Redis/Valkey**：全 key 类型（string/list/set/zset/hash）导出→导入往返（json/csv/xml/excel）、
+    TTL 保留、跨库 transport。scene 按格式独立成 cell。
+  - **ZK**：多格式子树往返、ACL 往返、跨 chroot transport（二进制字节级保真）。
+- **Valkey XML 导出转义 bug**：`ShellValkeyDataExportHandler` 从 Redis 改造时漏掉 `escaped()`，
+  含 `& < >` 的键/值写出裸字符 → 导入 StAX `XMLStreamException: ParseError`（entity 名称非法）。
+  修复：写记录时对 key/value/type 走 `escaped()`（XmlUtil.escape + 剔除 XML 1.0 非法控制字符）。
+  **注意 emoji/代理对**：过滤控制字符时不能按单 `char` 排除 `0xD800-0xDFFF`，否则合法 UTF-16
+  代理对（如 😀）被丢弃；用 `c>=0x20 && c!=0xFFFE && c!=0xFFFF` 保留全部合法字符。
+  反向验证：去掉转义 → `valkey.export-import.xml` 精确 FAIL（XMLStreamException），json/csv 仍 PASS。
+- **ZK 文本格式固有限制**：导入导出处理器按 charset 把节点字节当文本编解码，非 UTF-8 二进制
+  （0xFF/0x80）无法在 json/csv/xml/excel 往返保真（变替换字符）。这不是 bug——二进制字节级
+  保真由 transport 路径覆盖，文本格式场景显式 SKIP，不静默跳过。
+- **夹具坑**：qa-valkey(Valkey 9.1.3) 未装 RedisJSON 模块，`JSON.SET` 报 unknown command；
+  ZK client 必须先 `start(timeout)` 再 create；ZK transport 目标 chroot 根节点须预先存在，
+  否则 ZooKeeper 连接被拒。`MongoComplexDataIntegrationTest` 用硬编码旧密码会认证失败，
+  新矩阵统一走 `NoSqlFullSupport` 的正确凭据。
+
 ## Completion evidence
 
 Report:

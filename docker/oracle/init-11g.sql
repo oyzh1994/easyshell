@@ -1,4 +1,6 @@
-WHENEVER SQLERROR CONTINUE
+-- SQL*Plus-only directives (WHENEVER SQLERROR CONTINUE, @, PROMPT, ...) are
+-- intentionally omitted: JDBC-based SQL runners would send them to the server
+-- and fail with ORA-00900 (invalid SQL statement).
 
 -- Application login: DEMO / Demo2026
 -- ORACLE_PASSWORD is the SYSTEM/SYS password and is not the DEMO password.
