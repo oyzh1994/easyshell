@@ -141,7 +141,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -186,6 +188,17 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * 数据库连接管理器
      */
     protected DBConnManager connManager;
+
+    /**
+     * 本客户端执行过 ALTER SEQUENCE ... RESTART WITH 后记住的当前值。
+     *
+     * <p>DB2 LUW 的 SYSCAT.SEQUENCES.START 是建序列时的起始值，RESTART WITH 不会更新它；
+     * SYSIBM.SYSSEQUENCES.LASTASSIGNEDVAL 在序列首次 NEXT VALUE 前也为空，目录里没有
+     * 任何列能立即反映 RESTART 后的当前值。设计页保存后需要马上回显刚设置的当前值，
+     * 因此这里按会话记住本客户端写入过的值（key = scope + "." + sequenceName）。
+     * 外部会话改动序列时本缓存不会感知，此时仍回退到目录的 START 值。</p>
+     */
+    private final Map<String, BigInteger> sequenceRestartValues = new ConcurrentHashMap<>();
 
     // ===== 连接与属性 =====
 
@@ -3599,6 +3612,35 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 
     // ===== 序列 =====
 
+    /**
+     * 序列 RESTART 缓存键。
+     *
+     * @param schema       作用域
+     * @param sequenceName 序列名
+     * @return 缓存键
+     */
+    private static String sequenceRestartKey(String schema, String sequenceName) {
+        return (schema == null ? "" : schema) + "." + (sequenceName == null ? "" : sequenceName);
+    }
+
+    /**
+     * 读取序列当前值：本客户端 RESTART 过的值优先，否则用目录值（DB2 为 START）。
+     *
+     * @param dbName       库名
+     * @param schema       模式
+     * @param sequenceName 序列名
+     * @param catalogValue 目录回读值
+     * @return 当前值
+     */
+    private BigInteger sequenceCurrentValue(String dbName, String schema, String sequenceName, BigInteger catalogValue) {
+        if (StringUtil.isBlank(sequenceName)) {
+            return catalogValue;
+        }
+        String scope = this.scopeOf(dbName, schema);
+        BigInteger restarted = this.sequenceRestartValues.get(sequenceRestartKey(scope, sequenceName));
+        return restarted == null ? catalogValue : restarted;
+    }
+
     @Override
     public Db2Sequence selectSequence(DBSequenceSelectParam param) {
         String schema = this.scopeOf(param.getDbName(), param.getSchema());
@@ -3641,7 +3683,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 sequence.setMinVal(sequenceNumber(resultSet, "MIN_VALUE"));
                 sequence.setMaxVal(sequenceNumber(resultSet, "MAX_VALUE"));
                 sequence.setCacheSize(sequenceNumber(resultSet, "CACHE_SIZE"));
-                sequence.setCurrentVal(sequenceNumber(resultSet, "CURRENT_VALUE"));
+                sequence.setCurrentVal(this.sequenceCurrentValue(param.getDbName(), schema, sequenceName,
+                        sequenceNumber(resultSet, "CURRENT_VALUE")));
                 sequence.setIncrementBy(sequenceNumber(resultSet, "INCREMENT_BY"));
                 sequence.setCreateDefinition(createDefinition);
                 sequence.setCycle(StringUtil.equalsIgnoreCase("Y", cycleFlag));
@@ -3706,7 +3749,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 sequence.setMinVal(sequenceNumber(resultSet, "MIN_VALUE"));
                 sequence.setMaxVal(sequenceNumber(resultSet, "MAX_VALUE"));
                 sequence.setCacheSize(sequenceNumber(resultSet, "CACHE_SIZE"));
-                sequence.setCurrentVal(sequenceNumber(resultSet, "CURRENT_VALUE"));
+                sequence.setCurrentVal(this.sequenceCurrentValue(param.getDbName(), schema, name,
+                        sequenceNumber(resultSet, "CURRENT_VALUE")));
                 sequence.setIncrementBy(sequenceNumber(resultSet, "INCREMENT_BY"));
                 sequence.setCycle(StringUtil.equalsIgnoreCase("Y", cycleFlag));
                 sequence.setOrder(StringUtil.equalsIgnoreCase("Y", orderFlag));
@@ -3780,6 +3824,15 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
         p.setRestartSupported(this.supportsSequenceRestart());
         this.alertSequenceInternal(p);
+        // RESTART WITH 已落库，但 DB2 目录在序列首次 NEXT VALUE 前不会反映新值，
+        // 记住本客户端写入的当前值供设计页保存后立即回显。
+        BigInteger currentVal = p.getSequence().getCurrentVal();
+        Db2Sequence original = p.getOriginalSequence();
+        if (currentVal != null
+                && (original == null || !Objects.equals(currentVal, original.getCurrentVal()))) {
+            String scope = this.scopeOf(param.getDbName(), param.getSchema());
+            this.sequenceRestartValues.put(sequenceRestartKey(scope, p.getSequenceName()), currentVal);
+        }
     }
 
     /**
@@ -3864,6 +3917,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             Statement statement = this.getConnManager().getConnection(sequence.getSchema()).createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
+            String scope = this.scopeOf(sequence.getDbName(), sequence.getSchema());
+            this.sequenceRestartValues.remove(sequenceRestartKey(scope, sequence.getName()));
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new ShellException(ex);
@@ -4001,9 +4056,11 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 if (StringUtil.isNotBlank(characteristic)) {
                     function.setCharacteristic(characteristic);
                 }
-                if (StringUtil.isBlank(securityType) && entry.isFull()) {
-                    securityType = this.parseSecurityType(createDefinition);
-                }
+                // 【已取代】DB2 LUW 例程无 AUTHID / SQL SECURITY 子句，安全性控件已从高级面板移除；
+                // 目录查询恒为 NULL，此回退解析永远得不到值，保留调用仅为兼容旧签名，见 parseSecurityType 注释。
+                // if (StringUtil.isBlank(securityType) && entry.isFull()) {
+                //     securityType = this.parseSecurityType(createDefinition);
+                // }
                 function.setSchema(schema);
                 function.setDefinition(definition);
                 function.setSecurityType(securityType);
@@ -4495,24 +4552,22 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         return characteristic;
     }
 
-    /**
-     * parseSecurityType
-     *
-     * @param definition 定义对象
-     * @return 结果
-     */
-    private static String parseSecurityType(String definition) {
-        if (StringUtil.containsIgnoreCase(definition, "AUTHID")
-                || StringUtil.containsIgnoreCase(definition, "BEQUEATH")) {
-            if (StringUtil.containsIgnoreCase(definition, "CURRENT_USER")) {
-                return "CURRENT_USER";
-            }
-            if (StringUtil.containsIgnoreCase(definition, "DEFINER")) {
-                return "DEFINER";
-            }
-        }
-        return null;
-    }
+    // 【已取代】DB2 LUW 的 CREATE FUNCTION/PROCEDURE 不接受 Oracle 的 AUTHID 或
+    // ANSI 的 SQL SECURITY 子句（真库 11.5.8 实测均报 SQLCODE=-104），SYSCAT.ROUTINES
+    // 也没有可写的安全属性列；安全性下拉框已从函数/过程高级面板移除，本解析再无调用方。
+    // 整段保留仅作历史参考，见 tabs/db2/{function,procedure}/*AdvancedController。
+    //    private static String parseSecurityType(String definition) {
+    //        if (StringUtil.containsIgnoreCase(definition, "AUTHID")
+    //                || StringUtil.containsIgnoreCase(definition, "BEQUEATH")) {
+    //            if (StringUtil.containsIgnoreCase(definition, "CURRENT_USER")) {
+    //                return "CURRENT_USER";
+    //            }
+    //            if (StringUtil.containsIgnoreCase(definition, "DEFINER")) {
+    //                return "DEFINER";
+    //            }
+    //        }
+    //        return null;
+    //    }
 
     /**
      * assertFunctionValid

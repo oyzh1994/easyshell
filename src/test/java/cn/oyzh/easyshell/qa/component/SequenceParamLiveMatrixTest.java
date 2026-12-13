@@ -290,6 +290,30 @@ public class SequenceParamLiveMatrixTest {
                     throw rethrow(ex);
                 }
             });
+
+            // 设计页保存后按 selectSequence 回显当前值：DB2 的 SYSCAT.SEQUENCES.START
+            // 不会随 RESTART WITH 变化，曾导致用户改完当前值又被回显成旧值。
+            ScenarioAssert.check(driver, matrix, "seq-param-alter-current-readback",
+                    "改当前值后 selectSequence 回读到新值（设计页回显路径）", () -> {
+                        try {
+                            DBSequence before = select(client, lane, name);
+                            DBSequence target = copy(lane, before);
+                            target.setCurrentVal(BigInteger.valueOf(77));
+                            thisAlter(client, lane, before, target);
+                            DBSequence after = select(client, lane, name);
+                            assertNotNull("改当前值后序列丢失", after);
+                            ScenarioAssert.equals(BigInteger.valueOf(77), after.getCurrentVal(),
+                                    "RESTART WITH 后当前值回读为旧值");
+                            if ("dameng-live".equals(lane.id)) {
+                                // 达梦 LAST_NUMBER 为缓存块末端，精确 NEXTVAL 已由 restart-next-exact 显式 SKIP。
+                                assertTrue("改当前值后无法取值", next(driver, lane, name) >= 1);
+                            } else {
+                                ScenarioAssert.equals(77L, next(driver, lane, name), "回读当前值与下一实际取值不一致");
+                            }
+                        } catch (Throwable ex) {
+                            throw rethrow(ex);
+                        }
+                    });
             if ("dameng-live".equals(lane.id)) {
                 ScenarioAssert.skip(driver, matrix, "seq-param-restart-next-exact", "dameng-live",
                         "达梦 CACHE 2 的 LAST_NUMBER 为缓存块末端，NEXTVAL 精确值不可稳定断言；当前值已按目录验证");

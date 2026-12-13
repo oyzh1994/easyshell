@@ -694,6 +694,54 @@ full=true 的 `getViewReadOnly` 二次核对保留。只读视图随后 editable
 反向验证：把 `selectViews` 改回无条件 `setUpdatable(true)` 后 readonly-join-updatable 精确失败
 （“READONLY='Y' 的关联视图不应可编辑”），恢复全绿；定向回归 25 tests / 0 FAIL。详见参考矩阵 §34。
 
+## 达梦 DDL 隐式提交下约束丢失 (2026-12-13)
+
+用户报告：“一旦 SQL 语句异常或者不符合预期的数据，就会导致外键、触发器、索引丢失”。**是产品 bug**。
+根因：达梦 DDL 隐式提交、`alertTable` 的 rollback 无效；检查约束/触发器已防护，索引是
+「先 DROP → CREATE」、外键是「先 DROP → ADD」，中途 CREATE/ADD 因脏数据失败时旧对象永久丢失。
+真库语义（验证依据）：`CREATE OR REPLACE INDEX` 失败保留旧索引、成功原子替换；同名 ADD
+CONSTRAINT 必冲突；临时名 ADD 外键同列会自动移除旧外键、不同列共存；RENAME CONSTRAINT 可用。
+修复 `DamengTableAlertSqlGenerator`：索引 changed 改 `CREATE OR REPLACE INDEX`（去掉前置 DROP，
+改名先 REPLACE 后 DROP 旧名，删除仍 DROP）；外键 changed 改「临时名 ADD 校验 → 不同列 DROP 旧
+→ RENAME 临时名到目标」（同列跳过 DROP）。矩阵 `dameng/DamengConstraintLossMatrixTest` 真库
+13 PASS：DDL 静态 6 + 失败路径 4（含检查/触发器对照）+ 正常路径 3。反向回退「先删后建」后
+6 处精确失败（live.index-failure/live.fk-failure 报旧对象丢失），恢复全绿；达梦表变更定向回归
+11 tests / 0 FAIL。详见参考矩阵 §35。
+
+## DB2 例程安全性回显丢失：界面暴露了引擎不支持的能力 (2026-12-13)
+
+用户报告：函数设计页「高级」页签选择安全性 DEFINER / CURRENT_USER 后保存再打开回显都丢失。
+**是产品 bug，但不是普通持久化 bug**：DB2 LUW 11.5.8（SQL110580）真库实测 `CREATE FUNCTION`
+既不接受 Oracle 的 `AUTHID DEFINER/CURRENT_USER`，也不接受 ANSI 的 `SQL SECURITY DEFINER/INVOKER`
+（均 SQLCODE=-104 / SQLSTATE=42601），`SYSCAT.ROUTINES` 只有行/列访问控制标志 `SECURE`，
+没有公开可写的 `SECURITY_TYPE` 列。通用 `DBSecurityTypeComboBox` 却把 DB2 与达梦/Oracle 一起
+列入 DEFINER/CURRENT_USER；选值只写进临时 `DBRoutineSchema`，`ShellDb2Helper.buildRoutineDdl`
+明确忽略 securityType，`ShellDb2Client.selectFunction` 查询又硬编码 `NULL AS "SECURITY_TYPE"`，
+旧的 `parseSecurityType` 只认 Oracle 的 AUTHID/BEQUEATH 文本，DB2 中永远取不到值。
+
+修复沿用 DB2 视图设计页范式：函数/过程两个 `*Advanced.fxml` 整段注释保留安全性行与 import
+（不删旧代码），两个 `*AdvancedController` 去掉字段/init/select/apply 写回与监听，
+`ShellDb2Client.parseSecurityType` 整段注释停用。矩阵 `db2/Db2RoutineSecurityMatrixTest`
+真库 9 PASS：UI 不暴露控件（函数+过程）、Oracle 对照保留控件、控制器不写回、
+create/alert DDL 不产生非法子句、真库拒绝 AUTHID 与 SQL SECURITY、catalog 无 SECURITY_TYPE 列。
+反向验证：临时恢复活跃的 `DBSecurityTypeComboBox` import 与 `setSecurityType("DEFINER")`，
+矩阵精确报 `ui.function-no-security`（“函数高级面板不应有 DBSecurityTypeComboBox”）和
+`controller.no-security-writeback`（“不应再调用 setSecurityType”）两个 FAIL，恢复后全绿。
+定向回归 50 tests / 0 FAIL（设计页 UI 9、DB2 FXML 结构 6、安全性矩阵 9、DB2 DDL 语法 26）。
+排查同类问题先查「引擎是否支持该子句」，再查 UI/DDL/目录三段链路；不要试图靠解析 DDL
+文本回读一个引擎根本不存储的属性。详见参考矩阵 §36。
+
+## 跨方言 DDL 隐式提交约束丢失排查 (2026-12-13)
+
+达梦同类问题在其它方言的真库排查结论（本地 docker 实例 + 连接模板，详见参考矩阵 §37）：
+- **Oracle 11g/23c**：索引、外键先 DROP 后失败均丢失（DDL 隐式提交）。且同列不允许两索引
+  （ORA-01408）/两外键（ORA-02275），达梦的 REPLACE INDEX、临时名共存方案不可套用，需单独设计。
+- **MySQL 8 / MariaDB**：索引在产品里是单条 ALTER 内 DROP+ADD，真库验证失败时旧索引保留（安全）；
+  外键删除是独立 ALTER、ADD 在另一条，跨语句失败会丢失（同构风险）。不支持 RENAME CONSTRAINT。
+- **PostgreSQL / SQLServer / DB2**：DDL 参与事务，alertTable 的 setAutoCommit(false)+rollback
+  真库验证有效，失败后旧索引/外键保留，安全。
+本轮仅落档结论，未改这些方言代码；达梦修复照常提交。
+
 ## Completion evidence
 
 Report:
