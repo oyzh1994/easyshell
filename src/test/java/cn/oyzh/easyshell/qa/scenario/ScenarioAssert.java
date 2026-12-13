@@ -30,19 +30,52 @@ public final class ScenarioAssert {
     }
 
     /**
+     * 允许场景步骤抛出受检异常（JDBC 协议层需要）。
+     */
+    @FunctionalInterface
+    public interface ThrowingRunnable {
+        void run() throws Throwable;
+    }
+
+    /**
      * 断言并记录到矩阵。
      */
     public static void check(DbDriver driver, CoverageMatrix matrix,
                              String scenario, String step, Runnable check) {
+        check(driver.id(), matrix, scenario, step, check);
+    }
+
+    /**
+     * 断言并记录到矩阵（无需 DbDriver 实例的协议层场景使用方言标识）。
+     */
+    public static void check(String driverId, CoverageMatrix matrix,
+                             String scenario, String step, Runnable check) {
+        runChecked(driverId, matrix, scenario, step, check::run);
+    }
+
+    /**
+     * 断言并记录到矩阵，步骤允许抛出受检异常（JDBC 协议层）。
+     */
+    public static void checkThrows(String driverId, CoverageMatrix matrix,
+                                   String scenario, String step, ThrowingRunnable check) {
+        runChecked(driverId, matrix, scenario, step, check);
+    }
+
+    private static void runChecked(String driverId, CoverageMatrix matrix,
+                                   String scenario, String step, ThrowingRunnable check) {
         try {
             check.run();
-            matrix.record(scenario, driver.id(), CoverageMatrix.Status.PASS, step);
+            matrix.record(scenario, driverId, CoverageMatrix.Status.PASS, step);
         } catch (AssertionError ex) {
-            matrix.record(scenario, driver.id(), CoverageMatrix.Status.FAIL,
+            matrix.record(scenario, driverId, CoverageMatrix.Status.FAIL,
                     step + " -> " + ex.getMessage());
             throw ex;
         } catch (Exception ex) {
-            matrix.record(scenario, driver.id(), CoverageMatrix.Status.FAIL,
+            matrix.record(scenario, driverId, CoverageMatrix.Status.FAIL,
+                    step + " -> " + ex);
+            throw new AssertionError(step + " 执行异常: " + ex, ex);
+        } catch (Throwable ex) {
+            matrix.record(scenario, driverId, CoverageMatrix.Status.FAIL,
                     step + " -> " + ex);
             throw new AssertionError(step + " 执行异常: " + ex, ex);
         }
@@ -53,7 +86,15 @@ public final class ScenarioAssert {
      */
     public static void skip(DbDriver driver, CoverageMatrix matrix,
                             String scenario, String step, String reason) {
-        matrix.record(scenario, driver.id(), CoverageMatrix.Status.SKIP, step + " -> " + reason);
+        skip(driver.id(), matrix, scenario, step, reason);
+    }
+
+    /**
+     * 记录一个跳过单元格（无需 DbDriver 实例的协议层场景使用方言标识）。
+     */
+    public static void skip(String driverId, CoverageMatrix matrix,
+                            String scenario, String step, String reason) {
+        matrix.record(scenario, driverId, CoverageMatrix.Status.SKIP, step + " -> " + reason);
     }
 
     /**

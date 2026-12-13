@@ -949,6 +949,10 @@ python3 /tmp/easyshell_component_env.py 'ScopeLifecycleLocalMatrixTest,ScopeLife
   公共基类 `ShellDBFunctionTreeItem`/`ShellDBProcedureTreeItem` 非抽象可直接构造；目录无例程 SKIP。
 - H2 例程节点 `infoSupported()=false`（`loadFunctionInfo` 返回 null）；SQLite 内置函数可查。
 - 真库 DDL 里触发器/类型方言差异大，用 dabbling 专用生成器或按能力 SKIP，别用统一 DDL 硬套。
+- 事件信息：生命周期矩阵只证明设计/触发/改名/克隆/删除，不覆盖信息页。`loadEventInfo` 走
+  `client.selectEvent(eventParam(db,schema,name))`，树节点必须挂在 `ShellDBEventsTreeItem` 分组下、
+  分组挂在库节点下；事件体必须是合法 DDL——`DO 0` 在 MySQL/MariaDB 都报语法错，复用生命周期矩阵的
+  `INSERT INTO ... VALUES (...)` 即可。非 MySQL/MariaDB 方言显式 SKIP。
 
 ### 结果
 
@@ -956,8 +960,117 @@ python3 /tmp/easyshell_component_env.py 'ScopeLifecycleLocalMatrixTest,ScopeLife
 mvn -o -Dtest=InfoSmokeLocalTest,ShellDBInfoArchitectureTest test  # 本地 10 PASS/0 FAIL/6 SKIP + 架构全绿
 python3 /tmp/easyshell_component_env.py InfoSmokeLiveTest          # 7 方言 0 FAIL，BUILD SUCCESS
 # 真库 7 方言：表/视图信息全部 PASS；函数/过程在目录有例程的方言 PASS，其余 SKIP；
-# 索引 PG PASS，其余方言主键索引不回读 SKIP
+# 索引 PG PASS，其余方言主键索引不回读 SKIP；事件信息 MySQL/MariaDB PASS，其余方言 SKIP
 ```
 
-反向验证：破坏 H2 覆写 `ShellH2TableTreeItem#loadTableInfo`（`if(true) return null`），`mvn clean` 后
-单跑 `InfoSmokeLocalTest` 精确失败于 `info-table`（表信息不应为 null），恢复后全绿——非空转。
+反向验证：①破坏 H2 覆写 `ShellH2TableTreeItem#loadTableInfo`（`if(true) return null`），`mvn clean` 后
+单跑 `InfoSmokeLocalTest` 精确失败于 `info-table`（表信息不应为 null）；②破坏公共
+`ShellDBEventTreeItem#loadEventInfo` 返回 null，真库单跑 `InfoSmokeLiveTest` 精确失败于
+MySQL/MariaDB lane。恢复后全绿——均非空转。
+
+补充覆盖（同阶段、未提交）：`InfoSmokeAdditionalLiveTest` 补库/触发器/序列/类型四类真库冒烟；
+`InfoUiBindingTest` 用 `FXMLLoaderExt` + `initInfo(infoProvider)` 验证 10 类信息页控件真实绑定，
+而非只验证 FXML 能加载。触发器目录查询要经 `ShellTriggerTarget.selectTriggers()`，
+`DBTriggerSelectParam.of(db,schema,table)` 与库级作用域语义不一致。
+
+## §24 协议层与辅助矩阵 (2026-12-13)
+
+### JDBC 协议矩阵（九方言）
+
+`JdbcProtocolMatrixTest` 在业务 API 之外，用真实 JDBC 驱动验证协议语义。九方言 9 场景：
+
+| 场景 | 断言 |
+| --- | --- |
+| `jdbc-connect-and-metadata` | 可连库，元数据产品名/主版本可读 |
+| `jdbc-transaction-rollback-commit` | 建表先提交，DML 回滚不落库、提交才落库 |
+| `jdbc-savepoint-partial-rollback` | 保存点后写入回滚，前序写入保留 |
+| `jdbc-batch-insert` | 25 行批量插入全部落库 |
+| `jdbc-catalog-reflects-ddl` | `getTables/getColumns` 回读新建表和字段 |
+| `jdbc-reserved-identifier-quoting` | 保留字表名/列名按方言引号可建表读写 |
+| `jdbc-isolation-two-connections` | 双物理连接未提交可见性；SQLServer 分支用 READ_UNCOMMITTED 验证脏读 |
+| `jdbc-unicode-control-roundtrip` | 中文、引号、反斜杠、换行、Tab 逐字符往返 |
+| `jdbc-large-result-fetch-size` | 500 行 `fetchSize(50)` 读取不丢行、不重复、求和正确 |
+
+方言坑与修复：
+
+- H2 URL 去掉 `CREATE_IF_MISSING`；SQLite 建表后先提交，且自动提交连接不能 `commit()`。
+- SQLServer Unicode 列用 `NVARCHAR`（`VARCHAR` 中文变 `?`）；双连接隔离场景设
+  `READ_UNCOMMITTED`，否则默认锁隔离让 reader 等待 writer 提交，测试自身死锁。
+- DB2 元数据回读在 catalog 版本失败后回退 `null catalog`；场景结束必须提交，
+  否则 `Connection.close()` 报 `SQLCODE=-4471` 活动事务。
+- PG 失败语句会把事务置 aborted，Unicode 场景改用每次唯一表名，不做不确定存在的预 DROP。
+- MySQL/MariaDB 导出连接 database 为空，夹具回退契约库名并 `CREATE DATABASE IF NOT EXISTS`。
+
+结果：本地 H2/SQLite 各 9 场景共 18 PASS；七真库方言各 9 PASS；
+合计 81 PASS / 0 FAIL / 0 SKIP，8 tests / 0 failures / 0 errors，BUILD SUCCESS。
+反向验证：①批量插入期望 25 改 26，本地精确失败；②Unicode 期望追加 `X`，本地精确失败。
+恢复后完整矩阵再次全绿——非空转。
+
+### 表清空 / 截断
+
+`TableClearTruncateMatrixTest` 覆盖九方言 `clearTable/truncateTable`：清行、幂等、缺表、
+截断、自增重置、截断幂等、截断缺表。本地 14 PASS/0 FAIL；七真库 8 tests/0 FAIL。
+发现并修复产品缺陷：`ShellSqlServerClient.truncateTable` 原无条件
+`DBCC CHECKIDENT(..., RESEED, 0)`，无 IDENTITY 表报 `does not contain an identity column`，
+且 `IDENTITY(1,1)` 下一条会拿到 0。修复为先 `selectColumns` 判断自增，再用 `IDENT_SEED`
+读原种子并 RESEED，附 `WITH NO_INFOMSGS`。
+
+### 事件链 / 连接生命周期 / 驱动配置
+
+- `DbObjectEventChainTest`：表 ADDED/ALTERED/RENAMED/DROPPED 事件均实现
+  `ShellDBObjectChangedEvent` 且 `objectKind()==TABLE`；listener 必须静态强引用，
+  因为 `EventSubscriber` 只持弱引用。2 tests/0 FAIL。
+- `ConnectionLifecycleAndDriverConfigTest`：真 H2 client start/close 派发
+  connected/closed 事件，重复 close 幂等；九方言 `drivers.json` 坐标完整。
+  pom 的 provided 版本是编译锁定，runtime 下载版本允许不同。3 tests/0 FAIL。
+
+定向联合回归（上述新增套件 + 协议矩阵之外）共 34 tests / 0 failures / 0 errors。
+
+## §25 协议深挖与终端冒烟矩阵 (2026-12-13)
+
+### JDBC 协议深挖（`JdbcProtocolDeepTest`，九方言 × 5 场景）
+
+| 场景 | 断言要点 |
+| --- | --- |
+| `jdbc-batch-partial-failure` | 批量混入重复主键，失败必须经异常或 `EXECUTE_FAILED` 报告，之后新连接可用 |
+| `jdbc-timezone-calendar-roundtrip` | UTC/东京两个 Calendar 各做一次写入-读回，毫秒值一致 |
+| `jdbc-lob-json-xml-roundtrip` | >8K 文本 + 8K 二进制 + JSON + XML 逐字节往返 |
+| `jdbc-query-timeout` | 方言慢查询 + `setQueryTimeout(1)` 被中断，之后连接可用 |
+| `jdbc-resultset-metadata-fidelity` | 元数据列数与数值/字符类型回读 |
+
+结果：本地 H2/SQLite 10 PASS/2 SKIP；七真库方言各 5 PASS（部分方言 query-timeout
+按能力 SKIP）；8 tests / 0 FAIL / 0 ERROR，BUILD SUCCESS。
+
+方言建模（均按驱动/引擎语义，非产品缺陷）：
+
+- 时区：不能跨 Calendar 读同一个无时区 TIMESTAMP 再断言相等——H2 会按目标时区重解释
+  「墙上时间」偏移 9 小时，SQLite 驱动忽略该参数。正确做法是同一 Calendar 写入并读回。
+- MySQL/MariaDB TIMESTAMP 默认秒精度截断毫秒，DDL 用 `TIMESTAMP(3)`。
+- PostgreSQL 二进制大对象是 `BYTEA` 而非 `BLOB`；DB2 主键必须显式 `NOT NULL` 否则 -542。
+- query-timeout 按方言用 `SLEEP(3)`/`pg_sleep(3)`/`WAITFOR DELAY`/`SYSTEM_RANGE`/
+  递归 CTE/`CONNECT BY`；SQLite 取消语义不稳定显式 SKIP。连接存活探针用元数据
+  `getDatabaseProductName()`，`SELECT 1` 在 DB2/Oracle 会因缺 FROM 子句报错。
+
+反向验证：JSON 期望值追加 `X`，本地精确失败；恢复后全绿——非空转。
+
+### 终端冒烟（`TerminalSmokeLocalTest` / `TerminalSmokeLiveTest`）
+
+从真实树作用域经 `ShellTerminalTargets.of(item).newTerminalPane()` 构造方言终端面板，
+走真实命令处理器注册表与 `pane.eval()`。全部在 FX 线程执行。5 场景：
+
+| 场景 | 断言要点 |
+| --- | --- |
+| `term-open-and-prompt` | 终端面板从树作用域构造，提示符含作用域名 |
+| `term-eval-select` | `eval SELECT` 输出含真实写入值 42 |
+| `term-show-tables` | `show tables;` 处理器输出含真实新建表名 |
+| `term-show-databases` | 元数据命令输出非空（Oracle/达梦改用 `show schemas;`） |
+| `term-use-scope` | `use` 命令报告切换成功 |
+
+结果：本地 H2/SQLite 各 5 PASS；七真库方言各 5 PASS；合计 9 tests / 0 FAIL / 0 ERROR。
+方言建模：Oracle/达梦单实例连接无可列举的「数据库」维度，`show databases` 为空，
+改用 `show schemas`；两方言 manager 均已注册 `DBShowSchemasTerminalCommandHandler`。
+
+反向验证：`eval SELECT` 期望值 42 改 999，H2/SQLite 均精确失败于 `term-eval-select`；
+恢复后全绿——非空转。
+
+含本批的全部新增套件定向联合回归共 59 tests / 0 failures / 0 errors，BUILD SUCCESS。

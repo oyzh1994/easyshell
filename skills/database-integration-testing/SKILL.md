@@ -77,7 +77,9 @@ only through direct JDBC. Treat a skipped live test as unverified.
   `tree.setClient`, or dialect overrides using `parent().parent()` throw ClassCast/NPE. Dialects
   override `loadTableInfo`/`loadViewInfo`/`loadFunctionInfo`, so reverse-verify by breaking the
   dialect override actually in effect. SKIP (not FAIL) when the catalog does not expose the object
-  (e.g. primary-key indexes, routines absent).
+  (e.g. primary-key indexes, routines absent). Event info needs the `ShellDBEventsTreeItem` group
+  under the database scope, and the event body must be valid DDL (`DO 0` is rejected by MySQL and
+  MariaDB; use the same `INSERT ...` body as the event lifecycle matrix).
 - Every defect fix must update this skill. Add the reusable failure mode, invariant,
   or verification step to the relevant reference before reporting the fix complete.
 - Every `xxSelectParam` entry must honor its parameter semantics: a non-empty name field
@@ -314,6 +316,75 @@ python3 scripts/java_member_sorter.py both <ShellXxxClient.java>
 `<T extends DBColumn> List<T>`。方言以具体类型收窄覆写
 （`List<MysqlRecord> selectRecords(...)`），泛型父方法的返回类型无法被替换，
 会报“具有相同疑符，但两者均不覆盖对方”。`? extends` 是方言收窄返回的唯一合法写法。
+
+## Protocol-level and auxiliary matrices (2026-12-13)
+
+业务 API 矩阵之外，补一层直接 JDBC 的**驱动协议语义**矩阵（`JdbcProtocolMatrixTest`）。
+直接 JDBC 在这里只用于证明驱动/服务器协议行为，不能替代 `DBClient` 业务测试。
+`ScenarioAssert.checkThrows` 允许场景步骤抛受检异常，仍统一记 PASS/FAIL/SKIP。
+
+必须覆盖：真实驱动连接与元数据、事务回滚/提交、保存点局部回滚、批量插入、
+DDL 后目录回读、保留字引号、双连接隔离可见性、Unicode/控制字符往返、
+大结果集 `fetchSize`。方言差异要建模，不要误判为产品缺陷：
+
+- SQLite DDL 参与事务，先提交建表再验证 DML 事务边界；自动提交连接调用
+  `commit()` 会报 `database in auto-commit mode`。
+- H2 文件 URL 不接受 `CREATE_IF_MISSING`；`jdbc:h2:file:<path>` 会自动建库。
+- SQLServer `VARCHAR` 按库排序规则把中文变成 `?`，Unicode 往返必须用 `NVARCHAR`；
+  默认 `READ_COMMITTED` 基于锁，双连接验证要用 `READ_UNCOMMITTED` 显式验证脏读，
+  否则读取方会等待写方提交而造成测试自身死锁。
+- DB2 元数据 `getTables/getColumns` 的 catalog 语义可能是 `null`，需回退再查；
+  连接关闭前必须提交，否则 `-4471` 活动事务挂住连接。
+- PostgreSQL 在失败语句后事务进入 aborted 状态；不要用「先 DROP 再 CREATE」
+  清理不确定存在的表，应使用每次唯一的临时表名。
+- MySQL/MariaDB 导出连接文件的 database 可能为空；协议夹具需回退到契约测试库并执行
+  `CREATE DATABASE IF NOT EXISTS`，否则 JDBC URL 没有默认库会报 `No database selected`。
+
+辅助矩阵同样必须走真实入口：信息页除数据源 `loadXxxInfo` 外，还要验证 FXML 控制器
+`initInfo` 真正绑定了控件；表 `clearTable/truncateTable` 要覆盖幂等、缺表与自增重置；
+对象变更事件要断言 `ShellDBObjectChangedEvent.objectKind()`，且 `EventSubscriber`
+只持弱引用，测试必须保留 listener 强引用；连接生命周期要验证 connected/closed 事件与
+重复 close 幂等；`drivers.json` 默认驱动坐标按方言逐一核对，pom 的 provided 版本允许
+与运行时下载版本不同。
+
+SQLServer `truncateTable` 的真实缺陷：原实现无条件 `DBCC CHECKIDENT(..., RESEED, 0)`，
+对无 IDENTITY 列的表报错，且 `IDENTITY(1,1)` 下一行会拿到 0。修复为先查列是否存在自增，
+再按 `IDENT_SEED` 读回原种子并 RESEED，且 WITH NO_INFOMSGS。
+
+反向验证是矩阵的一部分：临时改错批量行数、Unicode 期望值等关键断言，必须精确失败，
+恢复后再跑全绿。只有反向验证过的矩阵才算非空转。
+
+## Protocol deep-dive and terminal smoke (2026-12-13)
+
+在 9 个基础协议场景之外，`JdbcProtocolDeepTest` 继续深挖，九方言共 5 场景：
+
+- `jdbc-batch-partial-failure`：批量混入重复主键，失败必须经 `executeBatch` 抛出异常或
+  `updateCounts` 含 `EXECUTE_FAILED` 被报告；之后新连接仍可用。DB2 主键列必须显式
+  `NOT NULL` 否则 `SQLCODE=-542`。
+- `jdbc-timezone-calendar-roundtrip`：对 UTC 与东京两个 Calendar 各做一次完整
+  「`setTimestamp(ts,cal)` 写入 → `getTimestamp(cal)` 读回」往返，毫秒值必须一致。
+  **不要**跨 Calendar 读同一个无时区 TIMESTAMP 再断言相等：驱动重解释「墙上时间」的行为
+  （H2 偏移 / SQLite 忽略）不一致，属驱动语义差异。MySQL/MariaDB 的 TIMESTAMP 默认秒精度
+  会截断毫秒，DDL 要写 `TIMESTAMP(3)`。
+- `jdbc-lob-json-xml-roundtrip`：>8K 大文本、8K 二进制、JSON 与 XML 文档逐字节往返。
+  类型名按方言映射：PG 二进制是 `BYTEA` 不是 `BLOB`；Oracle/DB2/达梦/H2 用 `CLOB/BLOB`；
+  SQLServer 用 `NVARCHAR(MAX)/VARBINARY(MAX)`；MySQL/MariaDB 用 `LONGTEXT/LONGBLOB`。
+- `jdbc-query-timeout`：方言慢查询函数（MySQL/MariaDB/达梦 `SLEEP(3)`、PG `pg_sleep(3)`、
+  SQLServer `WAITFOR DELAY`、H2 `SYSTEM_RANGE`、DB2 递归 CTE、Oracle `CONNECT BY`）配
+  `setQueryTimeout(1)`，超时后连接仍可用；SQLite 的驱动取消语义不稳定，显式 SKIP。
+  连接存活探针用元数据 `getDatabaseProductName()`，不要用 `SELECT 1`（DB2/Oracle 需 FROM）。
+- `jdbc-resultset-metadata-fidelity`：`ResultSetMetaData` 列数与 SQL 类型（数值/字符）回读。
+
+`TerminalSmokeLocalTest` / `TerminalSmokeLiveTest` 补终端冒烟，必须从**真实树作用域**
+经 `ShellTerminalTargets.of(item).newTerminalPane()` 构造方言终端面板，走
+`TerminalManager.findHandler(name,input)` 真实命令处理器与 `pane.eval(sql)` 真实 SQL，
+断言输出来自真实库（提示符含作用域、`eval SELECT` 含真实值、`show tables` 含新建表、
+元数据命令非空、`use` 报告切换）。全部在 FX 线程执行。方言差异：Oracle/达梦单实例连接
+没有可列举的「数据库」维度，`show databases` 为空，改用 `show schemas` 验证元数据链路，
+不要在库维度上误判为缺陷。
+
+反向验证：临时改错 LOB 的 JSON 期望值、终端 `eval SELECT` 期望值，都必须精确失败，
+恢复后全绿。本批协议深挖 8 tests / 0 FAIL，终端冒烟 9 tests / 0 FAIL。
 
 ## Completion evidence
 
