@@ -193,6 +193,7 @@ public interface ShellViewTarget<C extends ShellBaseClient & DBClient> extends D
             case MARIADB -> "/tabs/mariadb/view/shellMariadbViewAdvanced.fxml";
             case POSTGRESQL -> "/tabs/postgresql/view/shellPostgresqlViewAdvanced.fxml";
             case ORACLE -> "/tabs/oracle/view/shellOracleViewAdvanced.fxml";
+            case DAMENG -> "/tabs/dameng/view/shellDamengViewAdvanced.fxml";
             default -> null;
         };
     }

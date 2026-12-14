@@ -43,6 +43,32 @@ public class DamengViewBequeathTest {
         assertTrue("WITH READ ONLY 达梦支持，应保留", sql.contains("WITH READ ONLY"));
     }
 
+    @Test
+    public void readOnlyModeFollowsExplicitDdlClause() {
+        assertFalse("DDL 带 WITH READ ONLY 时应回显只读",
+                ShellDamengClient.resolveViewUpdatable("Y", "CREATE VIEW \"DEMO\".\"v2\" AS SELECT 1 WITH READ ONLY;"));
+        assertTrue("DDL 无 WITH READ ONLY 时应回显非只读，忽略 DM 派生只读位",
+                ShellDamengClient.resolveViewUpdatable("Y", "CREATE VIEW \"DEMO\".\"v2\" AS SELECT 1;"));
+        assertFalse("没有 DDL 时仍按字典 READ_ONLY 兜底",
+                ShellDamengClient.resolveViewUpdatable("Y", null));
+        assertTrue("没有 DDL 且 READ_ONLY=N 时为非只读",
+                ShellDamengClient.resolveViewUpdatable("N", null));
+    }
+
+    @Test
+    public void updatableViewDoesNotAppendReadOnly() {
+        DamengView view = view();
+        view.setUpdatable(true);
+        DBViewCreateParam<DamengView> param = new DBViewCreateParam<>(view);
+        param.setSchema("DEMO");
+        param.setView(view);
+
+        String sql = DamengViewCreateSqlGenerator.generateSqlSingle(param);
+
+        assertFalse("非只读视图不应带 WITH READ ONLY", sql.contains("WITH READ ONLY"));
+        assertFalse("达梦不支持 BEQUEATH", sql.contains("BEQUEATH"));
+    }
+
     private static DamengView view() {
         DamengView view = new DamengView();
         view.setSchema("DEMO");
