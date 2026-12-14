@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.tabs.db;
 
+import cn.oyzh.easyshell.tabs.db.ShellDBTabIdentity;
+
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.query.ShellQueryTarget;
 import cn.oyzh.easyshell.db.record.ShellRecordTarget;
@@ -66,11 +68,11 @@ public final class ShellDBScopeTabUtil {
         if (tab instanceof ShellDBQueryMainTab queryTab) {
             ShellQueryTarget target = queryTab.target();
             // 来源节点优先：同连接不同库可能存在同名模式，仅按名称比较会误关
-            return target != null && (target.source() == dbItem || sameScope(target.scope(), scope));
+            return target != null && (ShellDBTabIdentity.sameScope(target.source(), dbItem) || sameScope(target.scope(), scope));
         }
         if (tab instanceof ShellDBTerminalTab terminalTab) {
             ShellTerminalTarget target = terminalTab.target();
-            return target != null && (target.source() == dbItem || sameScope(target.scope(), scope));
+            return target != null && (ShellDBTabIdentity.sameScope(target.source(), dbItem) || sameScope(target.scope(), scope));
         }
         if (tab instanceof ShellDBRecordTab recordTab) {
             ShellRecordTarget target = recordTab.target();
@@ -79,19 +81,19 @@ public final class ShellDBScopeTabUtil {
         }
         if (tab instanceof ShellDBViewDesignTab viewTab) {
             ShellViewTarget<?> target = viewTab.target();
-            return target != null && (target == dbItem || sameScope(viewTab.scope(), scope));
+            return target != null && (ShellDBTabIdentity.sameScope(target, dbItem) || sameScope(viewTab.scope(), scope));
         }
         if (tab instanceof ShellDBFunctionDesignTab functionTab) {
             ShellRoutineTarget target = functionTab.target();
-            return target != null && (target == dbItem || sameScope(functionTab.scope(), scope));
+            return target != null && (ShellDBTabIdentity.sameScope(target, dbItem) || sameScope(functionTab.scope(), scope));
         }
         if (tab instanceof ShellDBProcedureDesignTab procedureTab) {
             ShellRoutineTarget target = procedureTab.target();
-            return target != null && (target == dbItem || sameScope(procedureTab.scope(), scope));
+            return target != null && (ShellDBTabIdentity.sameScope(target, dbItem) || sameScope(procedureTab.scope(), scope));
         }
         if (tab instanceof ShellDBTableDesignTab tableTab) {
             ShellTableTarget<?> target = tableTab.target();
-            return target != null && (target == dbItem || sameScope(tableTab.scope(), scope));
+            return target != null && (ShellDBTabIdentity.sameScope(target, dbItem) || sameScope(tableTab.scope(), scope));
         }
         return false;
     }

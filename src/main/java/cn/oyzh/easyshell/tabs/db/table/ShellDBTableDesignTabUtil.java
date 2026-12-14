@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.tabs.db.table;
 
+import cn.oyzh.easyshell.tabs.db.ShellDBTabIdentity;
+
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.table.ShellTableTarget;
 import javafx.scene.control.Tab;
@@ -9,9 +11,9 @@ import java.util.Collection;
 /**
  * 统一表设计页的标签页查找工具。
  * <p>
- * 九类 TabPane 收到表设计事件后，只负责按「来源 Target + 表名」查找已有页面，
- * 其余加载、保存、预览逻辑都在统一页内。来源 Target 必须按引用比较，避免不同连接
- * 下同名库/模式共用同一个设计页。
+ * 九类 TabPane 收到表设计事件后，只负责按「来源作用域 + 表名」查找已有页面，
+ * 其余加载、保存、预览逻辑都在统一页内。作用域按连接、库、模式组成业务身份比较，
+ * 刷新重建节点后仍能定位到原页面，同时避免不同连接下同名库/模式共用设计页。
  *
  * @author oyzh
  * @since 2026-12-11
@@ -38,7 +40,7 @@ public final class ShellDBTableDesignTabUtil {
         }
         for (Tab tab : tabs) {
             if (tab instanceof ShellDBTableDesignTab designTab
-                    && designTab.target() == target
+                    && ShellDBTabIdentity.sameScope(designTab.target(), target)
                     && StringUtil.equalsIgnoreCase(tableName, designTab.tableName())) {
                 return designTab;
             }

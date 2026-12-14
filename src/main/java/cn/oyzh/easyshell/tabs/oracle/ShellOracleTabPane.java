@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.tabs.oracle;
 
+import cn.oyzh.easyshell.tabs.db.ShellDBTabIdentity;
+
 import cn.oyzh.easyshell.db.query.ShellQueryTarget;
 import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.common.thread.TaskManager;
@@ -205,7 +207,7 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener, 
      */
     private ShellDBFunctionDesignTab getFunctionDesignTab(ShellFunctionTarget<?> target, String functionName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDBFunctionDesignTab tab1 && tab1.target() == target
+            if (tab instanceof ShellDBFunctionDesignTab tab1 && ShellDBTabIdentity.sameScope(tab1.target(), target)
                     && StringUtil.equals(functionName, tab1.functionName())) {
                 return tab1;
             }
@@ -222,7 +224,7 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener, 
      */
     private ShellDBProcedureDesignTab getProcedureDesignTab(ShellProcedureTarget<?> target, String procedureName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDBProcedureDesignTab tab1 && tab1.target() == target
+            if (tab instanceof ShellDBProcedureDesignTab tab1 && ShellDBTabIdentity.sameScope(tab1.target(), target)
                     && StringUtil.equals(procedureName, tab1.procedureName())) {
                 return tab1;
             }
@@ -239,7 +241,7 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener, 
      */
     private ShellDBSequenceDesignTab getSequenceDesignTab(ShellSequenceTarget<?> target, String sequenceName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDBSequenceDesignTab tab1 && tab1.target() == target && StringUtil.equals(sequenceName, tab1.sequenceName())) {
+            if (tab instanceof ShellDBSequenceDesignTab tab1 && ShellDBTabIdentity.sameScope(tab1.target(), target) && StringUtil.equals(sequenceName, tab1.sequenceName())) {
                 return tab1;
             }
         }
@@ -255,7 +257,7 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener, 
      */
     private ShellDBIndexDesignTab getIndexDesignTab(ShellIndexTarget target, String indexName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDBIndexDesignTab tab1 && tab1.target() == target) {
+            if (tab instanceof ShellDBIndexDesignTab tab1 && ShellDBTabIdentity.sameScope(tab1.target(), target)) {
                 // 新建索引的名称为空，单独识别新建中的tab
                 if (StringUtil.isBlank(indexName) ? tab1.isNew() : StringUtil.equals(indexName, tab1.indexName())) {
                     return tab1;
@@ -274,8 +276,7 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener, 
      */
     private ShellDBRecordTab getRecordTab(Object dbItem, String tableName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDBRecordTab tab1 && tab1.target() != null
-                    && tab1.target().source() == dbItem && StringUtil.equals(tableName, tab1.target().objectName())) {
+            if (tab instanceof ShellDBRecordTab tab1 && ShellDBTabIdentity.sameRecordSource(tab1.target(), dbItem, tableName)) {
                 return tab1;
             }
         }
@@ -291,7 +292,7 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener, 
      */
     private ShellDBTableDesignTab getTableDesignTab(ShellTableTarget<?> target, String tableName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDBTableDesignTab tab1 && tab1.target() == target && StringUtil.equalsIgnoreCase(tableName, tab1.tableName())) {
+            if (tab instanceof ShellDBTableDesignTab tab1 && ShellDBTabIdentity.sameScope(tab1.target(), target) && StringUtil.equalsIgnoreCase(tableName, tab1.tableName())) {
                 return tab1;
             }
         }
@@ -307,7 +308,7 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener, 
      */
     private ShellDBViewDesignTab getViewDesignTab(ShellViewTarget<?> target, String viewName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDBViewDesignTab tab1 && tab1.target() == target
+            if (tab instanceof ShellDBViewDesignTab tab1 && ShellDBTabIdentity.sameScope(tab1.target(), target)
                     && StringUtil.equals(viewName, tab1.viewName())) {
                 return tab1;
             }
@@ -324,7 +325,7 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener, 
     private List<ShellOracleBaseTab> getBaseTabs(ShellOracleSchemaTreeItem dbItem) {
         List<ShellOracleBaseTab> list = new ArrayList<>();
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellOracleBaseTab tab1 && tab1.dbItem() == dbItem) {
+            if (tab instanceof ShellOracleBaseTab tab1 && ShellDBTabIdentity.sameScope(tab1.dbItem(), dbItem)) {
                 list.add(tab1);
             }
         }
@@ -340,7 +341,7 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener, 
     private List<ShellDBIndexDesignTab> getIndexTabs(ShellOracleSchemaTreeItem dbItem) {
         List<ShellDBIndexDesignTab> list = new ArrayList<>();
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDBIndexDesignTab tab1 && tab1.target() == dbItem) {
+            if (tab instanceof ShellDBIndexDesignTab tab1 && ShellDBTabIdentity.sameScope(tab1.target(), dbItem)) {
                 list.add(tab1);
             }
         }
@@ -876,7 +877,7 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener, 
     private List<ShellDBTriggerDesignTab> getTriggerTabs(ShellTriggerTarget target) {
         List<ShellDBTriggerDesignTab> list = new ArrayList<>();
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDBTriggerDesignTab tab1 && tab1.target() == target) {
+            if (tab instanceof ShellDBTriggerDesignTab tab1 && ShellDBTabIdentity.sameScope(tab1.target(), target)) {
                 list.add(tab1);
             }
         }
@@ -892,7 +893,7 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener, 
     private List<ShellDBTypeDesignTab> getTypeTabs(ShellTypeTarget target) {
         List<ShellDBTypeDesignTab> list = new ArrayList<>();
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDBTypeDesignTab tab1 && tab1.target() == target) {
+            if (tab instanceof ShellDBTypeDesignTab tab1 && ShellDBTabIdentity.sameScope(tab1.target(), target)) {
                 list.add(tab1);
             }
         }
@@ -932,7 +933,7 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener, 
      */
     private ShellDBTypeDesignTab getTypeDesignTab(ShellTypeTarget target, String typeName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDBTypeDesignTab tab1 && tab1.target() == target) {
+            if (tab instanceof ShellDBTypeDesignTab tab1 && ShellDBTabIdentity.sameScope(tab1.target(), target)) {
                 // 新建类型的名称为空，单独识别新建中的tab
                 if (StringUtil.isBlank(typeName) ? tab1.isNew() : StringUtil.equals(typeName, tab1.typeName())) {
                     return tab1;
@@ -1022,7 +1023,7 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener, 
      */
     private ShellDBTriggerDesignTab getTriggerDesignTab(ShellTriggerTarget target, String triggerName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDBTriggerDesignTab tab1 && tab1.target() == target) {
+            if (tab instanceof ShellDBTriggerDesignTab tab1 && ShellDBTabIdentity.sameScope(tab1.target(), target)) {
                 // 新建触发器的名称为空，单独识别新建中的tab
                 if (StringUtil.isBlank(triggerName) ? tab1.isNew() : StringUtil.equals(triggerName, tab1.triggerName())) {
                     return tab1;
@@ -1263,7 +1264,7 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener, 
      */
     private ShellDBTerminalTab getTerminalTab(ShellOracleSchemaTreeItem dbItem) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDBTerminalTab tab1 && tab1.target() != null && tab1.target().source() == dbItem){
+            if (tab instanceof ShellDBTerminalTab tab1 && tab1.target() != null && ShellDBTabIdentity.sameScope(tab1.target().source(), dbItem)){
                 return tab1;
             }
         }

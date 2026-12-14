@@ -187,7 +187,7 @@ public class ShellDBTableDesignUiTest {
         String source = Files.readString(Paths.get(
                 "src/main/java/cn/oyzh/easyshell/tabs/db/ShellDBScopeTabUtil.java"));
         assertTrue(source.contains("ShellDBTableDesignTab tableTab"));
-        assertTrue(source.contains("target == dbItem"));
+        assertTrue(source.contains("ShellDBTabIdentity.sameScope(target, dbItem)"));
         assertTrue(source.contains("sameScope(tableTab.scope(), scope)"));
     }
 

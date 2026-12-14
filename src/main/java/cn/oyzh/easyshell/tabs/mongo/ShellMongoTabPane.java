@@ -152,6 +152,15 @@ public class ShellMongoTabPane extends RichTabPane implements FXEventListener {
         }
     }
 
+    private boolean sameMongoDatabase(ShellMongoDatabaseTreeItem left, ShellMongoDatabaseTreeItem right) {
+        if (left == right) {
+            return true;
+        }
+        return left != null && right != null
+                && StringUtil.equals(left.connectName(), right.connectName())
+                && StringUtil.equals(left.dbName(), right.dbName());
+    }
+
     /**
      * 获取集合记录标签
      *
@@ -161,7 +170,7 @@ public class ShellMongoTabPane extends RichTabPane implements FXEventListener {
      */
     private ShellMongoCollectionRecordTab getMongoCollectionRecordTab(ShellMongoDatabaseTreeItem dbItem, String tableName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellMongoCollectionRecordTab tab1 && tab1.dbItem() == dbItem && StringUtil.equals(tableName, tab1.collectionName())) {
+            if (tab instanceof ShellMongoCollectionRecordTab tab1 && sameMongoDatabase(tab1.dbItem(), dbItem) && StringUtil.equals(tableName, tab1.collectionName())) {
                 return tab1;
             }
         }
@@ -196,7 +205,7 @@ public class ShellMongoTabPane extends RichTabPane implements FXEventListener {
     private ShellMongoCollectionDesignTab getMongoCollectionDesignTab(ShellMongoDatabaseTreeItem dbItem, String collectionName) {
         for (Tab tab : this.getTabs()) {
             if (tab instanceof ShellMongoCollectionDesignTab tab1
-                    && tab1.dbItem() == dbItem
+                    && sameMongoDatabase(tab1.dbItem(), dbItem)
                     && StringUtil.equals(collectionName, tab1.collectionName())) {
                 return tab1;
             }
@@ -252,7 +261,7 @@ public class ShellMongoTabPane extends RichTabPane implements FXEventListener {
     private ShellMongoViewRecordTab getMongoViewRecordTab(ShellMongoDatabaseTreeItem dbItem, String viewName) {
         for (Tab tab : this.getTabs()) {
             if (tab instanceof ShellMongoViewRecordTab tab1
-                    && tab1.dbItem() == dbItem
+                    && sameMongoDatabase(tab1.dbItem(), dbItem)
                     && StringUtil.equals(viewName, tab1.viewName())) {
                 return tab1;
             }
@@ -270,7 +279,7 @@ public class ShellMongoTabPane extends RichTabPane implements FXEventListener {
     private ShellMongoViewDesignTab getMongoViewDesignTab(ShellMongoDatabaseTreeItem dbItem, String viewName) {
         for (Tab tab : this.getTabs()) {
             if (tab instanceof ShellMongoViewDesignTab tab1
-                    && tab1.dbItem() == dbItem
+                    && sameMongoDatabase(tab1.dbItem(), dbItem)
                     && StringUtil.equals(viewName, tab1.viewName())) {
                 return tab1;
             }
@@ -331,7 +340,7 @@ public class ShellMongoTabPane extends RichTabPane implements FXEventListener {
      */
     private ShellMongoBucketRecordTab getMongoBucketRecordTab(ShellMongoDatabaseTreeItem dbItem, String bucketName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellMongoBucketRecordTab tab1 && tab1.dbItem() == dbItem && StringUtil.equals(bucketName, tab1.bucketName())) {
+            if (tab instanceof ShellMongoBucketRecordTab tab1 && sameMongoDatabase(tab1.dbItem(), dbItem) && StringUtil.equals(bucketName, tab1.bucketName())) {
                 return tab1;
             }
         }
@@ -475,7 +484,7 @@ public class ShellMongoTabPane extends RichTabPane implements FXEventListener {
      */
     private ShellMongoFunctionDesignTab getMongoFunctionDesignTab(ShellMongoDatabaseTreeItem dbItem, String functionName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellMongoFunctionDesignTab tab1 && tab1.dbItem() == dbItem && StringUtil.equals(functionName, tab1.functionName())) {
+            if (tab instanceof ShellMongoFunctionDesignTab tab1 && sameMongoDatabase(tab1.dbItem(), dbItem) && StringUtil.equals(functionName, tab1.functionName())) {
                 return tab1;
             }
         }
@@ -591,7 +600,7 @@ public class ShellMongoTabPane extends RichTabPane implements FXEventListener {
     private List<ShellMongoBaseTab> getBaseTabs(ShellMongoDatabaseTreeItem dbItem) {
         List<ShellMongoBaseTab> list = new ArrayList<>();
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellMongoBaseTab tab1 && tab1.dbItem() == dbItem) {
+            if (tab instanceof ShellMongoBaseTab tab1 && sameMongoDatabase(tab1.dbItem(), dbItem)) {
                 list.add(tab1);
             }
         }
