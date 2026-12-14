@@ -59,13 +59,13 @@
             <DBStatusTableView fx:id="paramTable" flexHeight="100%" flexWidth="100%">
                 <columns>
                     <DBStatusColumn/>
-                    <FXTableColumn fx:id="nameColumn" flexWidth="100% - 830" valueName="nameControl" text="%base.paramName"/>
+                    <FXTableColumn fx:id="nameColumn" flexWidth="100% - 800" valueName="nameControl" text="%base.paramName"/>
                     <FXTableColumn fx:id="typeColumn" realWidth="160" valueName="typeControl" text="%base.type" resizable="false"/>
                     <FXTableColumn fx:id="modeColumn" realWidth="90" valueName="modeControl" text="%base.mode" resizable="false"/>
                     <FXTableColumn fx:id="sizeColumn" realWidth="80" valueName="sizeControl" text="%base.length" resizable="false"/>
                     <FXTableColumn fx:id="digitsColumn" realWidth="80" valueName="digitsControl" text="%base.digits" resizable="false"/>
                     <FXTableColumn fx:id="charsetColumn" realWidth="120" valueName="charsetControl" text="%base.charset" resizable="false"/>
-                    <FXTableColumn fx:id="collationColumn" realWidth="180" valueName="collationControl" text="%base.collation" resizable="false"/>
+                    <FXTableColumn fx:id="collationColumn" realWidth="120" valueName="collationControl" text="%base.collation" resizable="false"/>
                     <FXTableColumn fx:id="valueColumn" realWidth="120" valueName="valueControl" text="%base.value" resizable="false"/>
                 </columns>
             </DBStatusTableView>

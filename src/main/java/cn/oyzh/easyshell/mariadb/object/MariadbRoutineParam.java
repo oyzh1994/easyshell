@@ -270,8 +270,16 @@ public class MariadbRoutineParam extends DBObject implements DBRoutineParam {
         }
         definition += " " + this.getType();
         definition += " (";
-        if (DBColumnFieldManager.supportSize(DBDialect.MARIADB, this.getType()) && this.getSize() != null) {
-            definition += this.getSize();
+        // 与建表列一致：字符串/二进制类型未填长度时回退推荐长度，
+        // 否则会生成 MariaDB 不接受的 VARCHAR（无长度）参数定义。
+        Integer size = this.getSize();
+        if (size == null && DBColumnFieldManager.supportSize(DBDialect.MARIADB, this.getType())
+                && (DBColumnFieldManager.supportString(DBDialect.MARIADB, this.getType())
+                || DBColumnFieldManager.supportBinary(DBDialect.MARIADB, this.getType()))) {
+            size = DBColumnFieldManager.suggestSize(DBDialect.MARIADB, this.getType());
+        }
+        if (DBColumnFieldManager.supportSize(DBDialect.MARIADB, this.getType()) && size != null) {
+            definition += size;
             if (DBColumnFieldManager.supportDigits(DBDialect.MARIADB, this.getType()) && this.getDigits() != null) {
                 definition += "," + this.getDigits();
             }
@@ -281,13 +289,13 @@ public class MariadbRoutineParam extends DBObject implements DBRoutineParam {
         }
         definition += ")";
         definition = definition.replaceFirst("\\(\\)", "");
-        // 字符集、排序
+        // 字符集、排序：按例程参数语法使用 CHARACTER SET/COLLATE 字符串字面量。
         if (DBColumnFieldManager.supportCharset(DBDialect.MARIADB, this.getType())) {
             if (StringUtil.isNotBlank(this.getCharset())) {
-                definition += " CHARSET " + this.getCharset();
+                definition += " CHARACTER SET " + DBUtil.wrapString(this.getCharset(), DBDialect.MARIADB);
             }
             if (StringUtil.isNotBlank(this.getCollation())) {
-                definition += " COLLATE " + this.getCollation();
+                definition += " COLLATE " + DBUtil.wrapString(this.getCollation(), DBDialect.MARIADB);
             }
         }
         return definition;

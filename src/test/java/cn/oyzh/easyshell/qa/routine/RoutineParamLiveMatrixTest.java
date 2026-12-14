@@ -79,7 +79,8 @@ import static org.junit.Assert.assertTrue;
  * 函数/过程参数与返回值深入矩阵 · 真库。
  *
  * <p>覆盖参数新增、类型/长度/名称变更、删除、返回值类型/长度/名称变更、定义变更、
- * 过程参数生命周期，以及 DB2 同名重载的 SPECIFIC NAME 精确定位。各方言按能力分流，
+ * 过程参数生命周期、MySQL/MariaDB 字符串参数「带字符集/排序规则但不填长度」的默认长度回退，
+ * 以及 DB2 同名重载的 SPECIFIC NAME 精确定位。各方言按能力分流，
  * 不支持的场景显式 SKIP 并给出原因。</p>
  *
  * @author oyzh
@@ -251,6 +252,7 @@ public class RoutineParamLiveMatrixTest {
         String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 10).toUpperCase(Locale.ROOT);
         String fn = "QA_PAR_FN_" + suffix;
         String strFn = "QA_PAR_STR_" + suffix;
+        String charFn = "QA_PAR_CHAR_" + suffix;
         String retFn = "QA_PAR_RET_" + suffix;
         String retLenFn = "QA_PAR_RETLEN_" + suffix;
         String outFn = "QA_PAR_OUT_" + suffix;
@@ -350,6 +352,20 @@ public class RoutineParamLiveMatrixTest {
                 st.strRet = nextRet;
                 ScenarioAssert.equals(longText, callFunction(l, strFn, "'" + longText + "'"), "参数长度扩展未生效");
             });
+        }
+
+        if (l.dialect == DBDialect.MYSQL || l.dialect == DBDialect.MARIADB) {
+            check(l, matrix, "function-param-charset-default-size", "字符串参数带字符集/排序规则但未填长度时可创建并调用", () -> {
+                DBRoutineParam charParam = param(l, a, strType(l), null);
+                charParam.setCharset("UTF8MB4");
+                charParam.setCollation("UTF8MB4_GENERAL_CI");
+                charParam.initStatus();
+                createFunction(l, charFn, List.of(charParam), ret(l, strType(l), 60), functionBody(l, a), null);
+                ScenarioAssert.equals("abc", callFunction(l, charFn, "'abc'"), "带字符集参数的字符串函数调用失败");
+            });
+        } else {
+            ScenarioAssert.skip(l.driver, matrix, "function-param-charset-default-size", "capability",
+                    "该方言不使用 MySQL/MariaDB 的字符集/排序规则例程参数语法");
         }
 
         check(l, matrix, "function-return-type-change", "返回值类型由整型改为大整数", () -> {
@@ -482,7 +498,7 @@ public class RoutineParamLiveMatrixTest {
                     "该方言没有 DB2 SPECIFIC NAME 重载定位契约");
         }
 
-        for (String fnName : List.of(fn, strFn, retFn, retLenFn, outFn, "QA_PAR_OVL_" + suffix)) {
+        for (String fnName : List.of(fn, strFn, charFn, retFn, retLenFn, outFn, "QA_PAR_OVL_" + suffix)) {
             for (DBFunction f : l.client.selectFunctions(new DBFunctionSelectParam(l.database, l.schema, fnName))) {
                 try {
                     l.client.dropFunction(f);

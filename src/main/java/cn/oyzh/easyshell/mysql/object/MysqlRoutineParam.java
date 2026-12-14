@@ -270,8 +270,16 @@ public class MysqlRoutineParam extends DBObject implements DBRoutineParam {
         }
         definition += " " + this.getType();
         definition += " (";
-        if (DBColumnFieldManager.supportSize(DBDialect.MYSQL, this.getType()) && this.getSize() != null) {
-            definition += this.getSize();
+        // 与建表列一致：字符串/二进制类型未填长度时回退推荐长度，
+        // 否则会生成 MySQL 不接受的无长度字符串参数定义。
+        Integer size = this.getSize();
+        if (size == null && DBColumnFieldManager.supportSize(DBDialect.MYSQL, this.getType())
+                && (DBColumnFieldManager.supportString(DBDialect.MYSQL, this.getType())
+                || DBColumnFieldManager.supportBinary(DBDialect.MYSQL, this.getType()))) {
+            size = DBColumnFieldManager.suggestSize(DBDialect.MYSQL, this.getType());
+        }
+        if (DBColumnFieldManager.supportSize(DBDialect.MYSQL, this.getType()) && size != null) {
+            definition += size;
             if (DBColumnFieldManager.supportDigits(DBDialect.MYSQL, this.getType()) && this.getDigits() != null) {
                 definition += "," + this.getDigits();
             }
@@ -281,13 +289,13 @@ public class MysqlRoutineParam extends DBObject implements DBRoutineParam {
         }
         definition += ")";
         definition = definition.replaceFirst("\\(\\)", "");
-        // 字符集、排序
+        // 字符集、排序：按例程参数语法使用 CHARACTER SET/COLLATE 字符串字面量。
         if (DBColumnFieldManager.supportCharset(DBDialect.MYSQL, this.getType())) {
             if (StringUtil.isNotBlank(this.getCharset())) {
-                definition += " CHARSET " + this.getCharset();
+                definition += " CHARACTER SET " + DBUtil.wrapString(this.getCharset(), DBDialect.MYSQL);
             }
             if (StringUtil.isNotBlank(this.getCollation())) {
-                definition += " COLLATE " + this.getCollation();
+                definition += " COLLATE " + DBUtil.wrapString(this.getCollation(), DBDialect.MYSQL);
             }
         }
         return definition;

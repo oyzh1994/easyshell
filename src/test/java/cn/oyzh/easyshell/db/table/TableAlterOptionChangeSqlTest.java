@@ -159,6 +159,42 @@ public class TableAlterOptionChangeSqlTest {
                 .contains("AUTO_INCREMENT = 100"));
     }
 
+    /**
+     * MySQL：清空表选项不得生成 {@code = null}，清空注释应生成空字符串
+     */
+    @Test
+    public void mysqlClearedTableOptionsDoNotGenerateNull() {
+        String sql = sql(MysqlTableAlertSqlGenerator.generateSql(alertParam(mysqlWith(table -> {
+            table.setCharset(null);
+            table.setCollation(null);
+            table.setEngine(null);
+            table.setRowFormat(null);
+            table.setAutoIncrement(null);
+            table.setComment(null);
+        }))));
+        assertFalse("清空表选项不应生成 null：" + sql, sql.contains("= null"));
+        assertFalse("清空自增值不应生成 DDL：" + sql, sql.contains("AUTO_INCREMENT"));
+        assertTrue("清空注释应生成空字符串：" + sql, sql.contains("COMMENT = ''"));
+    }
+
+    /**
+     * MariaDB：清空表选项不得生成 {@code = null}，清空注释应生成空字符串
+     */
+    @Test
+    public void mariadbClearedTableOptionsDoNotGenerateNull() {
+        String sql = sql(MariadbTableAlertSqlGenerator.generateSql(alertParam(mariadbWith(table -> {
+            table.setCharset(null);
+            table.setCollation(null);
+            table.setEngine(null);
+            table.setRowFormat(null);
+            table.setAutoIncrement(null);
+            table.setComment(null);
+        }))));
+        assertFalse("清空表选项不应生成 null：" + sql, sql.contains("= null"));
+        assertFalse("清空自增值不应生成 DDL：" + sql, sql.contains("AUTO_INCREMENT"));
+        assertTrue("清空注释应生成空字符串：" + sql, sql.contains("COMMENT = ''"));
+    }
+
     private static String sql(java.util.List<String> sqlList) {
         return String.join("\n", sqlList);
     }

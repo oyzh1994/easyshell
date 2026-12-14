@@ -2,11 +2,11 @@ package cn.oyzh.easyshell.db.base;
 
 import cn.oyzh.easyshell.db.ShellDBIndexControlHelper;
 import cn.oyzh.easyshell.fx.db.table.ShellDBIndexFieldTextFiled;
+import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.index.DBIndexBase;
 import cn.oyzh.fx.db.index.DBIndexMethodComboBox;
 import cn.oyzh.fx.db.index.DBIndexTypeComboBox;
-import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.index.DBIndexBase;
-import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.editor.incubator.control.EditorEnlargeTextFiled;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
@@ -134,6 +134,15 @@ public abstract class ShellDBIndexBase extends DBIndexBase {
      */
     public ClearableTextField getCommentControl() {
         return ShellDBIndexControlHelper.commentControl(this.getComment(), this::setComment);
+    }
+
+    /**
+     * 获取Where控件
+     *
+     * @return 获取到的Where控件
+     */
+    public ClearableTextField getWhereControl() {
+        return null;
     }
 
     /**

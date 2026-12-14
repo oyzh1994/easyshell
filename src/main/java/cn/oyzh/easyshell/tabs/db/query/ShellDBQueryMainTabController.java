@@ -9,9 +9,11 @@ import cn.oyzh.easyshell.store.ShellQueryStore;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.query.DBQueryResults;
-import cn.oyzh.fx.plus.flex.FlexUtil;
+import cn.oyzh.fx.editor.incubator.EditorUtil;
 import cn.oyzh.fx.gui.tabs.RichTabController;
+import cn.oyzh.fx.gui.text.field.HighlightTextField;
 import cn.oyzh.fx.plus.controls.box.FXVBox;
+import cn.oyzh.fx.plus.flex.FlexUtil;
 import cn.oyzh.fx.plus.controls.pane.FXSplitPane;
 import cn.oyzh.fx.plus.controls.tab.FXTab;
 import cn.oyzh.fx.plus.controls.tab.FXTabPane;
@@ -23,6 +25,7 @@ import cn.oyzh.i18n.I18nHelper;
 import javafx.fxml.FXML;
 import javafx.scene.control.SplitPane;
 import javafx.scene.control.Tab;
+import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 
 import java.util.ArrayList;
@@ -84,6 +87,12 @@ public class ShellDBQueryMainTabController extends RichTabController {
     private FXSplitPane splitPane;
 
     /**
+     * 搜索关键词输入框
+     */
+    @FXML
+    private HighlightTextField filter;
+
+    /**
      * 获取查询对象
      *
      * @return 查询对象
@@ -132,6 +141,8 @@ public class ShellDBQueryMainTabController extends RichTabController {
         this.queryArea.text(query.getContent());
         this.queryArea.forgetHistory();
         this.queryArea.setRunCallback(this::run);
+        // 查询内容搜索：与文件查看一致，由搜索框驱动编辑器高亮与下一个匹配定位
+        EditorUtil.bindHighlight(this.queryArea, this.filter);
         this.queryArea.addTextChangeListener((observable, oldValue, newValue) -> {
             this.unsaved = true;
             this.flushTab();
@@ -164,6 +175,35 @@ public class ShellDBQueryMainTabController extends RichTabController {
             }
         }
         this.resultTabPane.removeTab(removes);
+    }
+
+    /**
+     * 聚焦搜索框
+     */
+    private void focusSearch() {
+        this.filter.requestFocus();
+        this.filter.selectAll();
+    }
+
+    /**
+     * 搜索下一个匹配项
+     */
+    @FXML
+    private void searchNext() {
+        EditorUtil.searchNextHighlight(this.queryArea, this.filter);
+    }
+
+    /**
+     * 搜索框按键事件
+     *
+     * @param event 事件
+     */
+    @FXML
+    private void onFilterKeyPressed(KeyEvent event) {
+        if (event.getCode() == KeyCode.ENTER) {
+            this.searchNext();
+            event.consume();
+        }
     }
 
     /**
@@ -355,6 +395,9 @@ public class ShellDBQueryMainTabController extends RichTabController {
             this.save();
         } else if (KeyboardUtil.isCtrlR(e)) {
             this.run();
+        } else if (KeyboardUtil.search_keyCombination.match(e)) {
+            this.focusSearch();
+            e.consume();
         }
     }
 

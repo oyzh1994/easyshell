@@ -26,8 +26,9 @@ import static org.junit.Assert.assertTrue;
  * 外键丢失。再次保存时 DROP 旧名报「无效的约束名」。</p>
  *
  * <p>本矩阵锁定三点：①9 方言都能按各自标识符规则生成外键 ADD 语句；②失败补偿捕获的是
- * 保存前的原始策略（绝不是导致失败的 SET DEFAULT），各方言通用；③达梦在批次失败后按快照
- * 重建被 DROP 的外键、并以 suppressed 保留根因（仅达梦接线，其余方言 SKIP）。</p>
+ * 保存前的原始策略（绝不是导致失败的 SET DEFAULT），各方言通用；③DDL 隐式提交方言在批次
+ * 失败后按快照重建被 DROP 的外键、并以 suppressed 保留根因（达梦/Oracle/MySQL/MariaDB
+ * 已接线，其余方言 SKIP）。</p>
  *
  * @author oyzh
  * @since 2026-12-13
@@ -103,16 +104,18 @@ public class ForeignKeyFailureDialectMatrixTest {
     }
 
     /**
-     * 达梦批次失败后按快照重建被 DROP 的外键，恢复失败以 suppressed 附加。
-     * 补偿接线仅达梦实现（DDL 隐式提交方言），其余方言 SKIP。
+     * DDL 隐式提交方言批次失败后按快照重建被 DROP 的外键，恢复失败以 suppressed 附加。
+     * 补偿接线覆盖达梦/Oracle/MySQL/MariaDB，其余方言 SKIP。
      */
     @Test
-    public void damengFailureRestoreMatrix() {
+    public void ddlImplicitCommitFailureRestoreMatrix() {
         CoverageMatrix matrix = new CoverageMatrix();
         for (DBDialect dialect : DIALECTS) {
-            if (dialect != DBDialect.DAMENG) {
+            boolean wired = dialect == DBDialect.DAMENG || dialect == DBDialect.ORACLE
+                    || dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB;
+            if (!wired) {
                 matrix.record("fk-failure-restore", dialect.name(),
-                        CoverageMatrix.Status.SKIP, "失败补偿接线仅达梦覆盖");
+                        CoverageMatrix.Status.SKIP, "该方言无需 DROP 旧外键后重建，未接线失败补偿");
                 continue;
             }
             RecordingClient client = new RecordingClient();
@@ -137,8 +140,8 @@ public class ForeignKeyFailureDialectMatrixTest {
                     ok ? "丢失外键重建 + suppressed 保留根因"
                             : "丢失外键=" + lostRestored + ", suppressed=" + suppressed + ", 根因=" + rootKept);
         }
-        System.out.println(matrix.render("Dameng foreign key failure restore"));
-        assertFalse("达梦外键失败恢复矩阵存在失败:\n" + matrix.failureSummary(), matrix.hasFailure());
+        System.out.println(matrix.render("DDL implicit commit foreign key failure restore"));
+        assertFalse("外键失败恢复矩阵存在失败:\n" + matrix.failureSummary(), matrix.hasFailure());
     }
 
     // ===== helpers =====
